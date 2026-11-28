@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.mixin;
 
+import com.shokiteufel.shokimod.handler.BookLevels;
 import com.shokiteufel.shokimod.handler.SackValue;
 import com.shokiteufel.shokimod.handler.ShopValues;
 import com.shokiteufel.shokimod.handler.TrashBooks;
@@ -47,5 +48,7 @@ public abstract class SlotBackgroundMixin {
         VisitorWindow.onSlotDrawn(graphics, slot);
         // Inventory > Bazaar > Order icons: das kleine Zeichen oben links im Platz, ueber dem Stueck
         WindowHighlights.onSlotDrawn(graphics, slot);
+        // Inventory > Book level: die Stufe eines verzauberten Buches, unten rechts im Platz
+        BookLevels.onSlotDrawn(graphics, slot);
     }
 }

@@ -27,7 +27,7 @@ import static com.shokiteufel.shokimod.chat.CommandSuggestionTree.parent;
  *
  * <p>Abweichungen von SkyHanni: Die Spieler-Befehle bekommen ihre Woerter ({@code accept}, {@code kick}, {@code list} ...) nur, solange mindestens eine der vier
  * Spieler-Quellen (Island Players, Friends, Party, Guild) an ist - bei SkyHanni haben sie immer welche. {@code /gfs} schlaegt (seit 2.6.7 wie bei SkyHanni) die
- * Namen der Gegenstaende vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. {@code /ahs} und {@code /bz} (seit 2.7.20, Meldung des
+ * Namen der Gegenstaende vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. {@code /ahs} und {@code /bz} (seit 2.8.0, Meldung des
  * Users: "bei /ahs glo werden nur Freunde vorgeschlagen und keine Items") schlagen die Namen der Gegenstaende vor ({@link SearchNames}): hinter {@code /ahs} alle der Item-Liste
  * von Hypixel, hinter {@code /bz} die Waren des Basars; wie bei {@code /call} gilt der ganze Text hinter dem Befehl, weil die Namen Leerzeichen haben. Das ist keine Regel von
  * SkyHanni, sondern eigene Arbeit. Wer in einer ausgeschlossenen Quelle steht (die Party bei {@code /p invite}), fehlt in der Liste auch dann, wenn er in einer anderen

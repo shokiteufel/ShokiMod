@@ -57,7 +57,7 @@ class ModConfigChatTab3Test {
         assertFalse(c.chatTab.currentChatDisplay);
         assertFalse(c.chatTab.soundResponse.enabled);
         for (Field f : booleans(TabCompleteCategory.class)) assertFalse(f.getBoolean(c.chatTab.tabComplete), "Tab Complete: " + f.getName());
-        assertEquals(13, booleans(TabCompleteCategory.class).size(), "dreizehn Schalter (seit 2.6.8 mit VIP Visits, seit 2.7.20 mit Item Search)");
+        assertEquals(13, booleans(TabCompleteCategory.class).size(), "dreizehn Schalter (seit 2.6.8 mit VIP Visits, seit 2.8.0 mit Item Search)");
         assertFalse(c.chatTab.tabComplete.any());
         assertTrue(c.chatTab.tabComplete.knownFriends.isEmpty());
         assertTrue(c.chatTab.tabComplete.knownBestFriends.isEmpty());

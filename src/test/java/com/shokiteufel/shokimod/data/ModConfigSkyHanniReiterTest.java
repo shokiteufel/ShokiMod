@@ -246,7 +246,7 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(15, optionsInFoldOut(soundCategory, 136), "fuenfzehn Tierlaute");
         assertTrue(optionNames(soundCategory).contains("Enabled"));
 
-        // Tab Complete: der Infotext und dreizehn Schalter (Carry Customers fehlt mit Absicht, es braucht SkyHannis Carry Tracker; "Item Search" ist seit 2.7.20 dazu, eigene Arbeit)
+        // Tab Complete: der Infotext und dreizehn Schalter (Carry Customers fehlt mit Absicht, es braucht SkyHannis Carry Tracker; "Item Search" ist seit 2.8.0 dazu, eigene Arbeit)
         ProcessedCategory tabCategory = nach(e, "ChatTabCategory.tabComplete");
         assertNotNull(tabCategory);
         assertEquals(chat.getIdentifier(), tabCategory.getParentCategoryId(), "Tab Complete haengt unter Chat");

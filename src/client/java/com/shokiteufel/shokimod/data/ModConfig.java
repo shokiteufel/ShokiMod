@@ -206,6 +206,7 @@ public class ModConfig extends Config {
         if (c.inventory.recipeCost.position == null) c.inventory.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
         if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
         // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
+        if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
         if (c.inventory.sackValue == null) c.inventory.sackValue = new SackValueCategory();
         if (c.inventory.sackValue.mode == null) c.inventory.sackValue.mode = SackValueMode.INSTANT_SELL;
         if (c.inventory.sackValue.position == null) c.inventory.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
@@ -5850,6 +5851,28 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Sack value", desc = "In a sack window: a list next to the window with the most valuable items in the sack and the total value, with a small button to switch between Insta Sell and Sell Order. Idea from SkyHanni.")
         public SackValueCategory sackValue = new SackValueCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
+        public BookLevelCategory bookLevel = new BookLevelCategory();
+    }
+
+    /**
+     * Inventory > Book level: bei jedem verzauberten Buch eine kleine Zahl mit der Stufe in der Farbe der Seltenheit (Wunsch des Users, 28.11.: "bei Buechern soll bei dem Icon
+     * eine kleine Zahl stehen von der Stufe, in der Farbe der Rarity vom Buch"). Gelesen wird, was im Platz liegt ({@link com.shokiteufel.shokimod.handler.BookLevels}). Von Haus
+     * aus aus.
+     */
+    public static class BookLevelCategory {
+
+        @ConfigOption(name = "Book level", desc = "Puts a small number in the bottom right corner of every enchanted book: its level, in the colour of the book's rarity (the colour of its name). It works in every window with slots - your inventory, chests, the Bazaar (also the list of a search such as /bz sunset), the Auction House, sacks. The level comes from the book itself (a book with one enchantment says it), or from its name if that ends in a level (Sunset V), or from the first line of its description. A book with several enchantments has no single level and gets no number. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the level on enchanted books.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
     }
 
     /** Welcher Basarpreis fuer den Inhalt eines Sacks zaehlt */

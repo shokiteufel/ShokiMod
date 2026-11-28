@@ -388,6 +388,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Book level: die Zahl mit der Stufe auf verzauberten Buechern - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt. Wird beim Zeichnen jedes Platzes gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
+     */
+    public static boolean bookLevel() {
+        return ModConfig.INSTANCE.inventory.bookLevel.enabled;
+    }
+
+    /**
      * Inventory > Sack value: die Liste neben dem Fenster eines Sacks - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst
      * nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
