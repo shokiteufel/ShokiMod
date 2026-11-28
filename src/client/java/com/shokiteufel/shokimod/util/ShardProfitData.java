@@ -226,6 +226,80 @@ public final class ShardProfitData {
         return false;
     }
 
+    /**
+     * Die Nachschlagetabellen zu einem Stand der Daten: Basar-Kennung nach dem Code, den das Spiel in der Beschreibung nennt ("C14"), und nach dem Namen. Gebaut wird erst, wenn sich die
+     * Zahlenfelder austauschen (beim Laden), nicht bei jeder Frage.
+     */
+    private record Lookup(String[] codesRef, Shard[] shardsRef, Map<String, String> byCode, Map<String, String> byName) {
+    }
+
+    private static volatile Lookup lookup = null;
+
+    private static Lookup lookup() {
+        String[] c = codes;
+        Shard[] s = shards;
+        Lookup known = lookup;
+        if (known != null && known.codesRef() == c && known.shardsRef() == s) return known;
+        // Zwischen dem Tausch der Rezepte und dem der Preise sind die Felder kurz verschieden lang: dann ist die Tabelle leer, und der naechste Tausch baut sie neu
+        String[] names = new String[s.length];
+        String[] ids = new String[s.length];
+        for (int i = 0; i < s.length; i++) {
+            if (s[i] == null) continue;
+            names[i] = s[i].name();
+            ids[i] = s[i].bazaarId();
+        }
+        Lookup fresh = build(c, s, names, ids);
+        lookup = fresh;
+        return fresh;
+    }
+
+    /**
+     * Rein: Die Tabellen aus den drei gleich langen Feldern (Code, Name, Basar-Kennung). Ein Eintrag ohne Name oder ohne Kennung zaehlt nicht; bei zwei gleichen Namen (nach {@link #normalize})
+     * gilt der erste. Sind die Felder verschieden lang, sind die Tabellen leer.
+     */
+    private static Lookup build(String[] codesRef, Shard[] shardsRef, String[] names, String[] ids) {
+        Map<String, String> byCode = new HashMap<>();
+        Map<String, String> byName = new HashMap<>();
+        if (codesRef.length == names.length && names.length == ids.length) {
+            for (int i = 0; i < codesRef.length; i++) {
+                if (names[i] == null || ids[i] == null || ids[i].isEmpty()) continue;
+                byCode.put(codesRef[i], ids[i]);
+                byName.putIfAbsent(normalize(names[i]), ids[i]);
+            }
+        }
+        return new Lookup(codesRef, shardsRef, byCode, byName);
+    }
+
+    /** Rein, fuer die Pruefung: dieselben Tabellen aus Feldern, die der Test selbst setzt; Gegenstueck zu {@link #bazaarIdOfCode} und {@link #bazaarIdOfName} */
+    static Map<String, Map<String, String>> tablesOf(String[] codesIn, String[] names, String[] ids) {
+        Lookup built = build(codesIn, new Shard[codesIn.length], names, ids);
+        return Map.of("code", built.byCode(), "name", built.byName());
+    }
+
+    /**
+     * Sorgt dafuer, dass die Daten da sind - ohne sie bei jedem Aufruf neu zu holen. Ist schon etwas geladen (von der Platte oder aus dem Netz), geschieht nichts; sonst wird geholt, hoechstens
+     * einmal je Minute. Fuer alles, was nur die Zuordnung Name -> Basar-Kennung braucht (der Tracker, die Hunting Box): Die Preise holt dort der Basar selbst, frische Fusionspreise brauchen sie
+     * nicht. Gehoert in den Takt des Spiels, nicht in einen Chat- oder Zeichenweg: Das erste Mal liest es die Platte (1,5 MB).
+     */
+    public static void ensureLoaded() {
+        if (!ready()) prefetch();
+    }
+
+    /**
+     * Die Kennung, unter der der Basar einen Shard fuehrt, nach seinem Code aus dem Spiel ("C14" - so steht es in der Beschreibung: "COMMON WATER SHARD (ID C14)"), oder null, solange die
+     * Daten fehlen oder der Code unbekannt ist.
+     *
+     * Aus dem Namen laesst sich die Kennung nicht immer raten: Hypixel hat Shards umbenannt, der Basar fuehrt sie weiter unter dem alten Namen - Bogged ist dort SHARD_SEA_ARCHER.
+     */
+    public static String bazaarIdOfCode(String code) {
+        return code == null ? null : lookup().byCode().get(code.trim().toUpperCase(Locale.ROOT));
+    }
+
+    /** Die Kennung, unter der der Basar einen Shard fuehrt, nach seinem Namen ("Bogged"; ohne "Shard" und Stufe), oder null - wenn der Code fehlt, ist es der zweite Weg */
+    public static String bazaarIdOfName(String name) {
+        return name == null ? null : lookup().byName().get(normalize(name));
+    }
+
     /** Ab welchem Wochenumsatz ein Preis als belastbar gilt */
     public static int minVolume() {
         return minVolume;

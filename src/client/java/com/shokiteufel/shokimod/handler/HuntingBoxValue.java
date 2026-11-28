@@ -6,6 +6,7 @@ import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.util.BazaarIds;
 import com.shokiteufel.shokimod.util.ItemValue;
+import com.shokiteufel.shokimod.util.ShardProfitData;
 import com.shokiteufel.shokimod.util.ShopPrices;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 
@@ -60,6 +61,8 @@ public final class HuntingBoxValue {
     private static final Pattern TITLE = Pattern.compile("^(?:\\((\\d+)/(\\d+)\\)\\s*)?Hunting Box\\s*$", Pattern.CASE_INSENSITIVE);
     /** "Owned: 567 Shards" */
     private static final Pattern OWNED = Pattern.compile("Owned:\\s*([\\d,]+)\\s*Shards?", Pattern.CASE_INSENSITIVE);
+    /** "COMMON WATER SHARD (ID C14)": der Code des Shards, unter dem die Daten ihn kennen */
+    private static final Pattern CODE = Pattern.compile("\\(ID\\s+([A-Za-z]\\d+)\\)");
     /** "Abyssal Miner IV": der Name und dahinter die Stufe als roemische Zahl */
     private static final Pattern TIER = Pattern.compile("^(.+?)\\s+[IVXL]+$");
 
@@ -84,6 +87,8 @@ public final class HuntingBoxValue {
     private static int priceTicks = 0;
     private static boolean sawItems = false;
     private static boolean logged = false;
+    /** Ob fuer dieses Fenster schon im Log steht, welche Shards keinen Preis hatten (erst, wenn die Basar-Liste da ist) */
+    private static boolean pricesLogged = false;
     private static boolean failedOnce = false;
 
     private static ItemStack tipStack = ItemStack.EMPTY;
@@ -143,6 +148,28 @@ public final class HuntingBoxValue {
             }
         }
         return -1;
+    }
+
+    /** Der Code des Shards aus den Zeilen der Beschreibung ("COMMON WATER SHARD (ID C14)" -> "C14"), oder null */
+    static String codeOf(List<String> lore) {
+        if (lore == null) return null;
+        for (String line : lore) {
+            Matcher m = CODE.matcher(line);
+            if (m.find()) return m.group(1).toUpperCase(Locale.ROOT);
+        }
+        return null;
+    }
+
+    /**
+     * Rein: Alle Kennungen, unter denen der Basar den Shard fuehren kann, die wahrscheinlichste zuerst, ohne Doppelte: erst die aus den Shard-Daten (nach Code oder Namen - sie weiss, dass
+     * Bogged im Basar SHARD_SEA_ARCHER heisst), dann die des Stuecks selbst, dann die aus dem Namen geratenen (SHARD_BOGGED). Ein Preis gilt von der ersten, die der Basar fuehrt.
+     */
+    static List<String> shardIds(String dataId, List<String> ofStack, List<String> ofName) {
+        Set<String> out = new LinkedHashSet<>();
+        if (dataId != null && !dataId.isBlank()) out.add(dataId);
+        if (ofStack != null) out.addAll(ofStack);
+        if (ofName != null) out.addAll(ofName);
+        return List.copyOf(out);
     }
 
     /** Der Name eines Shards ohne Stufe und ohne angehaengtes "Shard": "Abyssal Miner IV" -> "Abyssal Miner", "Sprawl Shard" -> "Sprawl" */
@@ -235,8 +262,10 @@ public final class HuntingBoxValue {
             sawItems = false;
             logged = false;
             ticks = TICKS_BETWEEN_READS;
+            pricesLogged = false;
             if (inBox) {
                 ItemValue.prefetch();
+                ShardProfitData.prefetch();
                 priceTicks = 0;
             }
         }
@@ -245,6 +274,7 @@ public final class HuntingBoxValue {
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
+            ShardProfitData.prefetch();
         }
         if (sawItems && ++ticks < TICKS_BETWEEN_READS) return;
         ticks = 0;
@@ -326,26 +356,45 @@ public final class HuntingBoxValue {
             logged = true;
             ShokiMod.LOGGER.info("[HuntingBoxValue] {}: {} items, {} with an Owned line", openTitle, items, out.size());
         }
+        logUnpriced(now);
+    }
+
+    /**
+     * Einmal je Fenster, sobald die Basar-Liste da ist: welche Shards keinen Preis hatten, mit den Kennungen, die gefragt wurden. So sieht man, ob eine Kennung fehlt (der Basar fuehrt manche
+     * Shards unter ihrem alten Namen) und welche - ohne dass man raten muss.
+     */
+    private static void logUnpriced(List<SackValue.Stack> read) {
+        if (pricesLogged || read.isEmpty() || !ItemValue.BAZAAR.ready()) return;
+        pricesLogged = true;
+        ShopPrices prices = new ShopPrices(false);
+        List<String> missing = new ArrayList<>();
+        for (SackValue.Stack stack : read) {
+            if (stack.amount() > 0 && prices.valueOfItem(stack.ids()) <= 0 && missing.size() < 8) missing.add(stack.name() + " " + stack.ids());
+        }
+        if (!missing.isEmpty()) ShokiMod.LOGGER.info("[HuntingBoxValue] {}: no Bazaar price for {} (shard data ready: {})", openTitle, missing, ShardProfitData.ready());
     }
 
     // ------------------------------------------------------------------ Stueck -> Shard
 
     /** Der Shard hinter einem Stueck im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Owned:" hat (Knoepfe, Glas, Ausruestung) */
     static SackValue.Stack stackOf(ItemStack stack, int slotIndex) {
-        long owned = ownedOf(SkyBlockItems.loreOf(stack));
+        List<String> lore = SkyBlockItems.loreOf(stack);
+        long owned = ownedOf(lore);
         if (owned < 0) return null;
         String name = shardNameOf(BazaarHelpers.clean(stack.getHoverName().getString()));
         if (name.isEmpty()) return null;
-        return new SackValue.Stack(slotIndex, name, ShopValues.legacyColour(SkyBlockItems.nameColour(stack)), owned, idsOf(stack, name));
+        return new SackValue.Stack(slotIndex, name, ShopValues.legacyColour(SkyBlockItems.nameColour(stack)), owned, idsOf(stack, name, codeOf(lore)));
     }
 
-    /** Alle Kennungen, unter denen der Basar den Shard fuehren kann: erst die des Stuecks selbst (wo es eine mitbringt), dann SHARD_<NAME> und was die Namensregeln sonst ergeben */
-    private static List<String> idsOf(ItemStack stack, String shardName) {
-        Set<String> ids = new LinkedHashSet<>();
+    /**
+     * Alle Kennungen, unter denen der Basar den Shard fuehren kann ({@link #shardIds}): erst die aus den Shard-Daten - nach dem Code aus der Beschreibung ("ID C14"), sonst nach dem Namen -,
+     * dann die des Stuecks selbst (wo es eine mitbringt), dann SHARD_<NAME> und was die Namensregeln sonst ergeben.
+     */
+    private static List<String> idsOf(ItemStack stack, String shardName, String code) {
+        String data = code == null ? null : ShardProfitData.bazaarIdOfCode(code);
+        if (data == null) data = ShardProfitData.bazaarIdOfName(shardName);
         String id = SkyBlockItems.idOf(stack);
-        if (id != null) ids.addAll(SkyBlockItems.priceCandidates(id));
-        ids.addAll(BazaarIds.candidates(shardName + " Shard"));
-        return List.copyOf(ids);
+        return shardIds(data, id == null ? List.of() : SkyBlockItems.priceCandidates(id), BazaarIds.candidates(shardName + " Shard"));
     }
 
     // ------------------------------------------------------------------ Beschreibung

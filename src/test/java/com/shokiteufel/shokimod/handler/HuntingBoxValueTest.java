@@ -83,6 +83,41 @@ class HuntingBoxValueTest {
         assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Owned: 99999999999999999999999 Shards")), "eine absurd lange Zahl gibt -1 statt eines Fehlers");
     }
 
+    // ------------------------------------------------------------------ der Code und die Kennungen
+
+    @Test
+    void theCodeIsTheIdInTheLastLineOfTheDescription() {
+        assertEquals("C14", HuntingBoxValue.codeOf(List.of("Bogged", "Owned: 4,924 Shards", "COMMON WATER SHARD (ID C14)")), "das Bild des Users: Bogged");
+        assertEquals("E20", HuntingBoxValue.codeOf(List.of("EPIC WATER SHARD (ID E20)")));
+        assertEquals("L9", HuntingBoxValue.codeOf(List.of("LEGENDARY END SHARD (ID l9)")), "Gross und Klein egal, immer gross zurueck");
+    }
+
+    @Test
+    void withoutAnIdLineThereIsNoCode() {
+        assertNull(HuntingBoxValue.codeOf(List.of("Owned: 567 Shards", "Attribute Maxed!")));
+        assertNull(HuntingBoxValue.codeOf(List.of()));
+        assertNull(HuntingBoxValue.codeOf(null));
+        assertNull(HuntingBoxValue.codeOf(List.of("(ID C)")), "kein Code ohne Ziffern");
+    }
+
+    @Test
+    void theIdFromTheDataComesBeforeTheGuessedOnes() {
+        // Bogged: Der Basar fuehrt SHARD_SEA_ARCHER; SHARD_BOGGED gibt es dort nicht und kommt nur als Reserve
+        List<String> ids = HuntingBoxValue.shardIds("SHARD_SEA_ARCHER", List.of("ATTRIBUTE_SHARD_X"), List.of("SHARD_BOGGED", "BOGGED_SHARD"));
+        assertEquals(List.of("SHARD_SEA_ARCHER", "ATTRIBUTE_SHARD_X", "SHARD_BOGGED", "BOGGED_SHARD"), ids);
+    }
+
+    @Test
+    void withoutDataTheGuessedIdsAreAllThereIs() {
+        assertEquals(List.of("SHARD_BOGGED"), HuntingBoxValue.shardIds(null, List.of(), List.of("SHARD_BOGGED")));
+        assertEquals(List.of("SHARD_BOGGED"), HuntingBoxValue.shardIds("  ", null, List.of("SHARD_BOGGED")));
+    }
+
+    @Test
+    void anIdThatIsInSeveralListsComesOnce() {
+        assertEquals(List.of("SHARD_FLY", "SHARD_X"), HuntingBoxValue.shardIds("SHARD_FLY", List.of("SHARD_FLY"), List.of("SHARD_FLY", "SHARD_X")));
+    }
+
     // ------------------------------------------------------------------ der Name
 
     @Test

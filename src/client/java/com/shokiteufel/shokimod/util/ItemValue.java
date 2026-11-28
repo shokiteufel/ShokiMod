@@ -217,6 +217,17 @@ public final class ItemValue {
         CUSTOM
     }
 
+    /**
+     * Rein: Die Kennung aus den Shard-Daten zu einer aus dem Namen geratenen ({@code SHARD_BOGGED} -> {@code SHARD_SEA_ARCHER}), oder null - wenn die Daten den Namen nicht kennen oder der
+     * Basar die Kennung nicht fuehrt. Der Name ist der Teil nach {@code SHARD_}; die Daten gleichen ihn ohne Gross und Klein, Leerzeichen und Unterstriche ab (siehe
+     * {@link ShardProfitData#normalize}), "END_STONE_PROTECTOR" und "Endstone Protector" sind dort derselbe.
+     */
+    static String shardIdFromData(String guessed, java.util.function.UnaryOperator<String> idOfName, java.util.function.Predicate<String> onBazaar) {
+        if (guessed == null || !guessed.startsWith(SHARD_PREFIX) || guessed.length() <= SHARD_PREFIX.length()) return null;
+        String known = idOfName.apply(guessed.substring(SHARD_PREFIX.length()));
+        return known != null && !known.isEmpty() && onBazaar.test(known) ? known : null;
+    }
+
     /** Einmal aufgeloeste Shard-Kennungen, damit der Abgleich nicht bei jedem Fang laeuft */
     private static final Map<String, String> shardAliases = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -232,6 +243,11 @@ public final class ItemValue {
     public static String canonicalShard(String guessed) {
         if (guessed == null || !guessed.startsWith(SHARD_PREFIX)) return guessed;
         if (BAZAAR.get(guessed) != null) return guessed;
+
+        // Erst die Shard-Daten: Sie wissen, wie der Basar einen Shard wirklich fuehrt, auch wenn der Name sich geaendert hat (Bogged ist dort SHARD_SEA_ARCHER, Loch Emperor SHARD_SEA_EMPEROR) -
+        // das laesst sich aus dem Namen nicht raten, und der Buchstabenabstand unten findet es nicht. Nicht gemerkt: Die Daten koennen spaeter kommen
+        String fromData = shardIdFromData(guessed, ShardProfitData::bazaarIdOfName, id -> BAZAAR.get(id) != null);
+        if (fromData != null) return fromData;
 
         String cached = shardAliases.get(guessed);
         if (cached != null) return cached;

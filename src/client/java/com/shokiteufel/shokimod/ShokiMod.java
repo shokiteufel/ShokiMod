@@ -247,7 +247,14 @@ public class ShokiMod implements ClientModInitializer {
             com.shokiteufel.shokimod.scanner.PerformanceState.tickPing(client);
             // Die Gewinnliste im Hintergrund holen, damit sie beim Oeffnen dasteht
             // und nicht erst beim ersten Blick angefordert wird
-            if (com.shokiteufel.shokimod.data.GameState.Server.isSkyblock()) PetProfitData.prefetch();
+            if (com.shokiteufel.shokimod.data.GameState.Server.isSkyblock()) {
+                PetProfitData.prefetch();
+                // Die Zuordnung Shard-Name -> Basar-Kennung (Bogged ist dort SHARD_SEA_ARCHER) braucht der Tracker, sobald ein Shard faellt: sie soll dann schon da sein.
+                // Ist schon etwas geladen, geschieht nichts. Nur, wer den Profit Tracker oder Hunting Box value an hat: Wer beides nicht braucht, holt die Daten nicht
+                if (ModConfig.INSTANCE.profit.enabled || ModConfig.INSTANCE.inventory.huntingBoxValue.enabled) {
+                    com.shokiteufel.shokimod.util.ShardProfitData.ensureLoaded();
+                }
+            }
         });
 
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {

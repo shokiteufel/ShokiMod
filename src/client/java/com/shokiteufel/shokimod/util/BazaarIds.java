@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,8 +77,28 @@ public final class BazaarIds {
 
     /** Alle Kennungen zu einem Namen: erst die der Liste der Items, dann die abgeleiteten. Leer nur bei einem leeren Namen */
     public static List<String> candidates(String name) {
-        Set<String> out = new LinkedHashSet<>(ItemNames.idsFor(name));
+        return candidates(name, ShardProfitData::bazaarIdOfName);
+    }
+
+    /**
+     * Wie {@link #candidates(String)}, mit der Frage nach den Shard-Daten von aussen (fuer die Pruefung). Bei einem Namen auf " Shard" steht die Kennung aus den Shard-Daten an erster
+     * Stelle: Der Basar fuehrt manche Shards noch unter ihrem alten Namen ("Bogged Shard" ist SHARD_SEA_ARCHER), und das raet keine Ableitung aus dem Namen.
+     */
+    static List<String> candidates(String name, UnaryOperator<String> shardIdOfName) {
+        Set<String> out = new LinkedHashSet<>();
+        String known = shardDataId(name, shardIdOfName);
+        if (known != null) out.add(known);
+        out.addAll(ItemNames.idsFor(name));
         out.addAll(derived(name));
         return List.copyOf(out);
+    }
+
+    /** Rein: Die Kennung aus den Shard-Daten zu einem Namen auf " Shard" ("Bogged Shard" -> SHARD_SEA_ARCHER), oder null - bei einem anderen Namen oder einem, den die Daten nicht kennen */
+    static String shardDataId(String name, UnaryOperator<String> shardIdOfName) {
+        if (name == null) return null;
+        String clean = name.replaceAll("§.", "").trim();
+        if (!clean.endsWith(" Shard")) return null;
+        String known = shardIdOfName.apply(clean.substring(0, clean.length() - " Shard".length()).trim());
+        return known == null || known.isBlank() ? null : known;
     }
 }
