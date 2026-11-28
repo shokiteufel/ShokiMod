@@ -205,6 +205,11 @@ public class ModConfig extends Config {
         if (c.inventory.recipeCost.mode == null) c.inventory.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
         if (c.inventory.recipeCost.position == null) c.inventory.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
         if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
+        // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
+        if (c.inventory.sackValue == null) c.inventory.sackValue = new SackValueCategory();
+        if (c.inventory.sackValue.mode == null) c.inventory.sackValue.mode = SackValueMode.INSTANT_SELL;
+        if (c.inventory.sackValue.position == null) c.inventory.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
+        c.inventory.sackValue.entries = Math.clamp(c.inventory.sackValue.entries, 3, 20);
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -5840,6 +5845,75 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Item search", desc = "A key that opens the Bazaar or Auction House search for the item under your mouse.")
         public ItemSearchCategory itemSearch = new ItemSearchCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Sack value", desc = "In a sack window: a list next to the window with the most valuable items in the sack and the total value, with a small button to switch between Insta Sell and Sell Order. Idea from SkyHanni.")
+        public SackValueCategory sackValue = new SackValueCategory();
+    }
+
+    /** Welcher Basarpreis fuer den Inhalt eines Sacks zaehlt */
+    public enum SackValueMode {
+        INSTANT_SELL("Insta Sell"),
+        SELL_ORDER("Sell Order");
+
+        private final String label;
+
+        SackValueMode(String label) {
+            this.label = label;
+        }
+
+        /** Die andere Art - der Klick auf den Knopf im Kasten wechselt dorthin */
+        public SackValueMode other() {
+            return this == INSTANT_SELL ? SELL_ORDER : INSTANT_SELL;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /**
+     * Inventory > Sack value: eine Liste neben dem Fenster eines Sacks mit den wertvollsten Posten und der Summe (Wunsch des Users, 28.11.: "wenn man im Sack ist, soll links an
+     * der Seite eine Liste stehen ... von teuer nach billiger, Top 10, mit einem Knopf fuer Insta Sell und Sell Order, darunter Total Value; ueber einem Posten leuchtet er im Sack
+     * auf"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.SackValue}). Von Haus aus aus.
+     */
+    public static class SackValueCategory {
+
+        @ConfigOption(name = "Sack value", desc = "Opens next to the window of a sack (Fishing Sack, Mining Sack and so on): a list of the most valuable items stored in it, the best first, with the amount and what it is worth in coins, and below it the total value of everything in the sack. The small underlined button in the title switches between Insta Sell (what selling it right now brings) and Sell Order (what a sell order brings); click it to change. Point at a line and the item lights up in the sack window, so you find it at once. Items that are not sold at the Bazaar use the lowest BIN; an item without any price is left out of the list and the total, and the box says how many there are. A sack with several pages counts the page you are looking at. The amounts are read from the window itself, so it needs no list of sacks or items. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the list next to the sack windows.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Price", desc = "Which Bazaar price counts: Insta Sell takes what selling the items right now brings, Sell Order what a sell order brings (more coins, but it waits until someone buys). You can also click the small button in the title of the box.")
+        @ConfigEditorDropdown
+        public SackValueMode mode = SackValueMode.INSTANT_SELL;
+
+        @Expose
+        @ConfigOption(name = "Entries", desc = "How many items the list shows, the most valuable first. The total always counts every item in the sack.")
+        @ConfigEditorSlider(minValue = 3f, maxValue = 20f, minStep = 1f)
+        public int entries = 10;
+
+        @Expose
+        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the sack window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Sack value').")
+        @ConfigEditorDropdown
+        public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.20f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
     }
 
     /**

@@ -252,7 +252,8 @@ class Update263SwitchTest {
         // Wacht darueber, dass ein neuer Kasten bewusst eingeordnet wird: Die Liste der Kaesten ist bekannt, jeder hier zaehlt zu einer Seite
         // 30: NPC Shop Values (SHOP_VALUE) kam dazu - eine eigene Funktion, keine seit 2.4.10, also bewusst nicht in from263()
         // 31: Recipe cost (RECIPE_COST) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        int known = 31;
+        // 32: Sack value (SACK_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
+        int known = 32;
         assertEquals(known, SafariHud.Panel.values().length,
                 "ein neuer Kasten: gehoert er zu einer Funktion seit 2.4.10? Dann in SafariHud.Panel#from263() eintragen und hier die Zahl und den Test oben nachfuehren");
     }

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.mixin;
 
+import com.shokiteufel.shokimod.handler.SackValue;
 import com.shokiteufel.shokimod.handler.ShopValues;
 import com.shokiteufel.shokimod.handler.TrashBooks;
 import com.shokiteufel.shokimod.handler.VisitorWindow;
@@ -32,6 +33,8 @@ public abstract class SlotBackgroundMixin {
         WindowHighlights.onSlot(graphics, slot);
         // Inventory > NPC Shop Values: das Stueck, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet auf
         ShopValues.onSlot(graphics, slot);
+        // Inventory > Sack value: der Posten, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet im Sack auf
+        SackValue.onSlot(graphics, slot);
     }
 
     /**

@@ -110,6 +110,7 @@ class HudWhenDefaultTest {
     void theDefaultIsTheSameQuestionAsTheOneTheBoxAsks() {
         assertEquals(ModConfig.HudCategory.HudWhen.INVENTORY, ModConfig.HudCategory.defaultWhen("GARDEN_PLOTS"));
         assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, ModConfig.HudCategory.defaultWhen("RECIPE_COST"));
+        assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, ModConfig.HudCategory.defaultWhen("SACK_VALUE"));
         assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, ModConfig.HudCategory.defaultWhen(null));
     }
 }

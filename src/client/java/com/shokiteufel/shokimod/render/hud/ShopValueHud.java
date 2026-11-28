@@ -26,8 +26,8 @@ public final class ShopValueHud {
      * Der Abstand zum Fenster: Am linken Rand eines Fensters sitzen oft Knoepfe anderer Mods (Schnellzugriffe, 32 Punkte breit, ein paar Punkte vom Fenster entfernt); bei
      * einem Abstand von vier Punkten lagen sie ueber dem Ende der Zeilen und schnitten Zahlen ab (Bild des Users, Fear Mongerer, 28.11.).
      */
-    private static final int GAP = 42;
-    private static final int MARGIN = 2;
+    static final int GAP = 42;
+    static final int MARGIN = 2;
     /** Kleiner als das macht man den Kasten nicht, um ihn neben das Fenster zu bekommen */
     private static final float MIN_FIT = 0.35f;
 

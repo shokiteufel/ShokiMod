@@ -61,6 +61,8 @@ class NeueFunktionenAusTest {
         assertEquals(0f, c.fishing.frozenBlaze.plingLouderBy, 1e-6f, "Fishing: Frozen Blaze > Pling louder by (0 = unveraendert)");
         assertFalse(c.inventory.recipeCost.enabled, "Inventory: Recipe cost");
         assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
+        assertFalse(c.inventory.sackValue.enabled, "Inventory: Sack value");
+        assertFalse(FeatureGate.sackValue(), "das Lesen des Sack-Fensters");
         assertFalse(c.inventory.itemSearch.hasKey(), "Inventory: Item search (keine Taste)");
         assertFalse(FeatureGate.itemSearch(), "die Abfrage der Such-Taste in jedem Tick");
         assertFalse(c.mining.corpseTracker.enabled, "Mining: Corpse tracker");

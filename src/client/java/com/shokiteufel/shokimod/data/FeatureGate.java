@@ -388,6 +388,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Sack value: die Liste neben dem Fenster eines Sacks - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst
+     * nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
+     */
+    public static boolean sackValue() {
+        return ModConfig.INSTANCE.inventory.sackValue.enabled;
+    }
+
+    /**
      * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

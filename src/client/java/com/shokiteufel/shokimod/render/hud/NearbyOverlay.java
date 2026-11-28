@@ -72,6 +72,8 @@ public final class NearbyOverlay {
             SafariHud.render(graphics);
             // NPC Shop Values: auf welches Stueck des Fensters zeigt die Zeile unter dem Zeiger? Im naechsten Bild leuchtet es auf
             ShopValueHud.updateHover();
+            // Sack value: auf welchen Posten des Sacks zeigt die Zeile unter dem Zeiger? Im naechsten Bild leuchtet er auf
+            SackValueHud.updateHover();
             // Die Funny Map nach den Kaesten, wie im Spiel (HudRenderer): bei offenem Inventar oder Behaelter bleibt sie sichtbar
             com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
         }
@@ -193,7 +195,9 @@ public final class NearbyOverlay {
         // Die Einkaufsliste der Besucher steht auch vor dem Chat, dem Fenster eines Besuchers und dem Basar (siehe VisitorWindow.screenAllowsList)
         // ... aber nur, wo sie auch gezeichnet wird: nicht ueber dem Einstellungsfenster, dem HUD-Editor und anderen Fenstern der Mod
         // ... und die Preisart im Kasten Recipe cost (sein Fenster ist immer ein Behaelter-Fenster; er ist nur im Rezept-Fenster sichtbar)
-        boolean visitors = (SafariHud.Panel.VISITOR_LIST.visible() || SafariHud.Panel.RECIPE_COST.visible()) && panelsDrawnOver(Minecraft.getInstance().gui.screen());
+        // ... und die Preisart im Kasten Sack value (er steht nur im Fenster eines Sacks, ebenfalls ein Behaelter-Fenster)
+        boolean visitors = (SafariHud.Panel.VISITOR_LIST.visible() || SafariHud.Panel.RECIPE_COST.visible() || SafariHud.Panel.SACK_VALUE.visible())
+                && panelsDrawnOver(Minecraft.getInstance().gui.screen());
         if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
                 SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible());
@@ -224,6 +228,8 @@ public final class NearbyOverlay {
             if (!panelsDrawnOver(Minecraft.getInstance().gui.screen())) return false;
             // Der Knopf in der Ueberschrift von Recipe cost (ueber dem Rezept-Fenster): wechselt Insta Buy und Buy Order; ein Klick daneben bleibt beim Fenster
             if (SafariHud.Panel.RECIPE_COST.visible() && RecipeCostHud.handleClick(mouseX, mouseY)) return true;
+            // Der Knopf in der Ueberschrift von Sack value (neben dem Fenster eines Sacks): wechselt Insta Sell und Sell Order; ein Klick daneben bleibt beim Fenster
+            if (SafariHud.Panel.SACK_VALUE.visible() && SackValueHud.handleClick(mouseX, mouseY)) return true;
             return SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY);
         }
 
