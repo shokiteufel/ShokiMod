@@ -9,6 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.function.Function;
 
@@ -126,6 +128,26 @@ public final class ParticleHider {
                     List.of("HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE"), 16.0,
                     List.of(Look.of("explosion", 8, 8.0), Look.of("witch", 1, 0.0))));
 
+    /** Die vier Plaetze der Ruestung - einmal angelegt, statt je Frage "traegt er das?" ein neues Feld */
+    private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+
+    /**
+     * Der Name je Partikel-Art ("dust", "enchant"), wie ihn die Regeln schreiben.
+     *
+     * Er wurde bei jedem Paket neu gebaut: die Kennung aus dem Register als Text, dann "minecraft:" herausgenommen. Die Art ist
+     * ein festes Objekt des Spiels und ihr Name aendert sich nicht - also einmal je Art. Nur im Haupt-Thread (dort entscheidet decide).
+     */
+    private static final IdentityHashMap<ParticleType<?>, String> TYPE_NAMES = new IdentityHashMap<>();
+
+    static String typeName(ParticleType<?> type) {
+        String name = TYPE_NAMES.get(type);
+        if (name == null) {
+            name = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)).replace("minecraft:", "");
+            TYPE_NAMES.put(type, name);
+        }
+        return name;
+    }
+
     /** Fehler im laufenden Sekundenfenster, das beim ersten Fehler beginnt */
     private static int failures = 0;
     private static long windowStart = 0L;
@@ -230,12 +252,21 @@ public final class ParticleHider {
         // Ein Schalter fuer die Optik darf das Spiel nie selbst zum Absturz bringen
         try {
             if (!ParticlePacketView.overrideLimiter(packet)) return Action.NONE;
-            Look seen = lookOf(packet);
-            if (seen == null) return Action.NONE;
+            // Wie das Paket aussieht: Art, Anzahl, Tempo und - bei Staub - die Farbe. Hier als einzelne Werte, nicht als
+            // neues Look-Objekt je Paket; eine Art, die keine Regel kennt (Staub nur in Groesse 1), geht unberuehrt durch
+            ParticleOptions options = ParticlePacketView.particle(packet);
+            String type = typeName(options.getType());
+            int rgb = -1;
+            if (options instanceof DustParticleOptions dust) {
+                if (Math.abs(dust.getScale() - 1.0f) > 0.01f) return Action.NONE;
+                rgb = dustRgb(dust.getColor().x(), dust.getColor().y(), dust.getColor().z());
+            }
+            int count = ParticlePacketView.count(packet);
+            double speed = ParticlePacketView.maxSpeed(packet);
             for (Rule rule : RULES) {
                 HideMode mode = rule.mode.apply(cfg);
                 if (mode == null || mode == HideMode.SHOW) continue;
-                if (!matches(rule, seen)) continue;
+                if (!matches(rule, type, count, speed, rgb)) continue;
                 if (mode == HideMode.ALWAYS) {
                     if (belongs(client, packet, rule, HideMode.ALL)) {
                         rule.forced++;
@@ -312,29 +343,29 @@ public final class ParticleHider {
         return false;
     }
 
-    /** Wie das Paket aussieht - oder null, wenn es eine Art ist, die keine Regel kennt (Staub nur in Groesse 1) */
-    private static Look lookOf(ClientboundLevelParticlesPacket packet) {
-        ParticleOptions options = ParticlePacketView.particle(packet);
-        String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType())).replace("minecraft:", "");
-        int rgb = -1;
-        if (options instanceof DustParticleOptions dust) {
-            if (Math.abs(dust.getScale() - 1.0f) > 0.01f) return null;
-            int r = Math.round(dust.getColor().x() * 255f);
-            int g = Math.round(dust.getColor().y() * 255f);
-            int b = Math.round(dust.getColor().z() * 255f);
-            rgb = (r << 16) | (g << 8) | b;
-        }
-        return new Look(type, ParticlePacketView.count(packet), ParticlePacketView.maxSpeed(packet), rgb);
+    /** Die Farbe eines Staubpartikels als 0xRRGGBB, aus den drei Anteilen zwischen 0 und 1 */
+    static int dustRgb(float red, float green, float blue) {
+        int r = Math.round(red * 255f);
+        int g = Math.round(green * 255f);
+        int b = Math.round(blue * 255f);
+        return (r << 16) | (g << 8) | b;
     }
 
-    private static boolean matches(Rule rule, Look seen) {
+    /** Gehoert ein Partikel dieses Aussehens (Art, Anzahl, Tempo, Farbe oder -1) zu der Regel? */
+    private static boolean matches(Rule rule, String type, int count, double speed, int rgb) {
         for (Look wanted : rule.looks) {
-            if (!wanted.type().equals(seen.type()) || wanted.count() != seen.count()) continue;
-            if (Math.abs(wanted.speed() - seen.speed()) > SPEED_TOLERANCE) continue;
-            if (wanted.rgb() >= 0 && !sameColour(wanted.rgb(), seen.rgb())) continue;
+            if (!wanted.type().equals(type) || wanted.count() != count) continue;
+            if (Math.abs(wanted.speed() - speed) > SPEED_TOLERANCE) continue;
+            if (wanted.rgb() >= 0 && !sameColour(wanted.rgb(), rgb)) continue;
             return true;
         }
         return false;
+    }
+
+    /** Fuer die Pruefung: der Name der ersten Regel, zu der ein Partikel dieses Aussehens gehoert - oder null */
+    static String ruleFor(String type, int count, double speed, int rgb) {
+        for (Rule rule : RULES) if (matches(rule, type, count, speed, rgb)) return rule.name;
+        return null;
     }
 
     private static boolean sameColour(int wanted, int rgb) {
@@ -377,7 +408,7 @@ public final class ParticleHider {
 
     /** Traegt der Spieler mindestens ein Teil, dessen Kennung so anfaengt? */
     private static boolean wears(Player player, List<String> prefixes) {
-        for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+        for (EquipmentSlot slot : ARMOUR) {
             String id = idOf(player.getItemBySlot(slot));
             if (id == null) continue;
             for (String prefix : prefixes) if (id.startsWith(prefix)) return true;
