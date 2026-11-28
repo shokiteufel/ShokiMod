@@ -3155,7 +3155,7 @@ public class ModConfig extends Config {
      */
     public static class GardenPlotsCategory {
 
-        @ConfigOption(name = "Garden Plots Widget", desc = "A map of the 5 x 5 garden plots, drawn like the window Configure Plots: a grid of square fields, one per plot, the barn in the middle. Each field shows the icon you gave that plot in Configure Plots (melon, wood, emerald ...); open that window once and the mod remembers your icons, also after a restart (open it again after you change an icon). Until then the fields show the plot numbers (Ba is the barn). Plots with pests get a red frame, the plot you stand on a green one. With the inventory open, point at a field to see its number and click it to teleport there (/plottp). Move and resize it in /shoki hud (the box 'Garden plots'); there you can also set it to 'Inventory only', so it shows only with the inventory open, like Skyblocker's widget. The pests come from the tab list - switch on Hypixel's Pests widget and keep it visible. Skyblocker shows this map as a widget beside the inventory; here it is a box of the HUD editor. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Garden Plots Widget", desc = "A map of the 5 x 5 garden plots, drawn like the window Configure Plots: a grid of square fields, one per plot, the barn in the middle. Each field shows the icon you gave that plot in Configure Plots (melon, wood, emerald ...); open that window once and the mod remembers your icons, also after a restart (open it again after you change an icon). Until then the fields show the plot numbers (Ba is the barn). Plots with pests get a red frame, the plot you stand on a green one. With the inventory open, point at a field to see its number and click it to teleport there (/plottp). By default it shows only in the garden and only while the inventory (or another window) is open, like Skyblocker's widget; in /shoki hud (the box 'Garden plots') you can move and resize it and set it to 'Always' or 'Outside only'. The pests come from the tab list - switch on Hypixel's Pests widget and keep it visible. Skyblocker shows this map as a widget beside the inventory; here it is a box of the HUD editor. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -9028,24 +9028,33 @@ public class ModConfig extends Config {
             }
         }
 
-        /** Je Kasten, wann er erscheinen darf. Fehlt der Eintrag, gilt ALWAYS */
+        /** Je Kasten, wann er erscheinen darf. Fehlt der Eintrag, gilt die Vorgabe des Kastens ({@link #defaultWhen}), fast immer ALWAYS */
         @Expose
         public Map<String, String> panelWhen = new HashMap<>();
+
+        /**
+         * Die Vorgabe eines Kastens, solange keine eigene Wahl gespeichert ist: fast alle immer, die Karte der Plots nur bei offenem Fenster (Wunsch des Users, 28.11.: "die
+         * Plots standardmaessig nur im Garten und nur wenn das Inventar offen ist"; im Garten steht sie ohnehin nur dort). Der Name ist der des Kastens ({@code SafariHud.Panel#name()}).
+         */
+        public static HudWhen defaultWhen(String panel) {
+            return "GARDEN_PLOTS".equals(panel) ? HudWhen.INVENTORY : HudWhen.ALWAYS;
+        }
 
         public HudWhen whenFor(String panel) {
             if (panelWhen == null) panelWhen = new HashMap<>();
             String stored = panelWhen.get(panel);
-            if (stored == null) return HudWhen.ALWAYS;
+            if (stored == null) return defaultWhen(panel);
             try {
                 return HudWhen.valueOf(stored);
             } catch (IllegalArgumentException e) {
-                return HudWhen.ALWAYS;
+                return defaultWhen(panel);
             }
         }
 
+        /** Die Wahl speichern; ist es die Vorgabe des Kastens, faellt der Eintrag weg (so bleibt eine spaetere Aenderung der Vorgabe wirksam) */
         public void setWhen(String panel, HudWhen when) {
             if (panelWhen == null) panelWhen = new HashMap<>();
-            if (when == HudWhen.ALWAYS) panelWhen.remove(panel);
+            if (when == defaultWhen(panel)) panelWhen.remove(panel);
             else panelWhen.put(panel, when.name());
         }
 
