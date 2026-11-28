@@ -916,6 +916,19 @@ drinsteckt.
   Skyblockers Widget, das nur zeigt, was gerade in der Liste steht, merkt sich die Mod das Ende und zeigt es auf jeder Map.
   Auf Hypixel selbst ist das Format hier noch nicht gesehen (`ForgeTracker` schreibt unverstandene Zeilen ins Log).
 
+- **Skyblocker** (LGPL-3.0-or-later, `SkyblockerMod/Skyblocker`) — der Corpse-Profit-Tracker (Mining > Corpse tracker, seit 2.7.4, am
+  28.11.2026 gelesen: `skyblock/dwarven/profittrackers/corpse/CorpseProfitTracker.java`, `CorpseLoot.java`, `CorpseList.java`,
+  `RewardList.java`, `skyblock/dwarven/CorpseType.java`; der Befehl `/skyblocker rewardTrackers corpse list`). Von dort stammt die
+  Idee und die Rechnung: Eine Leiche ist ihre Beute aus dem Chat-Block "UMBER CORPSE LOOT!" ... Strichzeile, abzüglich des
+  Schlüssels ihrer Sorte (Lapis keinen, Umber den Umber Key, Tungsten den Tungsten Key, Vanguard den Skeleton Key); danach eine
+  Chatzeile mit dem Gewinn (grün oder rot, mit Zeigen-Text und Klick auf die Liste); eine Liste mit allen Waren und Mengen, der Zahl
+  der Leichen je Sorte, der verbrauchten Schlüssel und dem Gesamtgewinn. Ware ohne Preis (Glacite Powder, Kristalle) zählt dort
+  wie hier null. Die Umsetzung ist eigene Arbeit (`CorpseReader`, `CorpseLedger`, `CorpseTracker`): kein Code übernommen. Anders als
+  dort liegt der Stand als Zahlen in der Einstellungsdatei (je Sorte, je Ware, die letzten zehn Leichen) statt jeder Leiche einzeln
+  mit Datum, die Preise gelten beim Fund, die Liste steht im Chat (`/shoki corpsetracker`) statt in einem Fenster, die Rettung des
+  Schlüssels durch den Resourceful-Perk wird berücksichtigt (die Chatzeile wartet 1,5 s darauf), und gelesen wird mit denselben Regeln
+  wie beim Profit Tracker (`RareLootParser`).
+
 - **SkyOcean** (Quelltext `.java`/`.kt` unter MIT, "SkyOcean License v1", `meowdding/SkyOcean`) und die Bibliothek
   **SkyblockAPI** (MIT, `SkyblockAPI/SkyblockAPI`) — das Forge-Fenster als Quelle der Zeit (seit 2.7.3, am 28.11.2026
   gelesen: SkyOceans `features/mining/ForgeReminder.kt` und `CooldownHelper.kt`, SkyblockAPIs

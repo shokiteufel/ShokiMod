@@ -109,6 +109,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.FireVeil.register();
         com.shokiteufel.shokimod.handler.FrozenBlaze.register();
         com.shokiteufel.shokimod.handler.FishingHookDisplay.register();
+        com.shokiteufel.shokimod.handler.CorpseTracker.register();
         com.shokiteufel.shokimod.handler.FishingBaitDisplay.register();
         com.shokiteufel.shokimod.handler.SeaCreatureCocoon.register();
         com.shokiteufel.shokimod.handler.SlayerCocoon.register();
@@ -320,6 +321,18 @@ public class ShokiMod implements ClientModInitializer {
                             com.shokiteufel.shokimod.handler.CorpseProfitCheck.run();
                             return 1;
                         }))
+                        // /shoki corpsetracker -> was die Leichen gebracht haben: Beute, Zahl der Leichen und der verbrauchten Schluessel, Gewinn (Mining > Corpse
+                        // tracker); "reset" setzt den Stand zurueck (nach einer Frage). Auch der Klick auf die Zeile nach einer Leiche fuehrt hierher
+                        .then(ClientCommands.literal("corpsetracker")
+                                .executes(context -> {
+                                    com.shokiteufel.shokimod.handler.CorpseTracker.printList();
+                                    return 1;
+                                })
+                                .then(ClientCommands.literal("reset").executes(context -> {
+                                    // Erst nach dem Befehl: Das Fenster mit der Frage darf nicht vom Schliessen des Chats weggeraeumt werden
+                                    Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);
+                                    return 1;
+                                })))
                         // /shoki translate <Sprachcode> <Text> -> den Text in diese Sprache uebersetzen (Googles Uebersetzer) und in die Zwischenablage legen.
                         // Geht nur auf ausdruecklichen Befehl; es geht genau dieser Text raus
                         .then(ClientCommands.literal("translate")

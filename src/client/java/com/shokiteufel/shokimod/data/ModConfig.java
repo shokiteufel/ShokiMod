@@ -613,6 +613,8 @@ public class ModConfig extends Config {
         // Die Forge wohnte bis 2.2.2 in einer eigenen Kategorie, jetzt unter Mining
         if (migrateForge(INSTANCE)) INSTANCE.saveNow();
         if (INSTANCE.mining.forge == null) INSTANCE.mining.forge = new ForgeCategory();
+        if (INSTANCE.mining.corpseTracker == null) INSTANCE.mining.corpseTracker = new CorpseTrackerCategory();
+        INSTANCE.mining.corpseTracker.repair();
         // Die Vorwarnung der Forge zaehlte bis 2.4.7 in Minuten, jetzt in Sekunden
         if (migrateForgeAlert(INSTANCE.mining.forge)) INSTANCE.saveNow();
         clampForge(INSTANCE.mining.forge);
@@ -1006,6 +1008,7 @@ public class ModConfig extends Config {
         INSTANCE.ikohS.dungeon.funnyMap.openNoammMap = () -> Minecraft.getInstance().execute(
                 com.shokiteufel.shokimod.dungeonkarte.NoammBruecke::oeffnen);
         INSTANCE.profit.resetTracker = () -> Minecraft.getInstance().execute(ProfitTracker::askReset);
+        INSTANCE.mining.corpseTracker.resetTracker = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);
         INSTANCE.profit.openItems = () -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(
                         new com.shokiteufel.shokimod.gui.ProfitItemScreen(Minecraft.getInstance().gui.screen())));
@@ -1834,8 +1837,12 @@ public class ModConfig extends Config {
         public MiningReminderCategory reminder = new MiningReminderCategory();
 
         @Expose
-        @Category(name = "Forge", desc = "The Forge in the Dwarven Mines: the mod reads the Forges list of the tab list there, remembers the time of every slot, and shows it in a panel on the maps you choose. Off until you turn it on.")
+        @Category(name = "Forge", desc = "The Forge in the Dwarven Mines: the mod reads the Forge window and the Forges list of the tab list, remembers the time of every slot, and shows it in a panel on the maps you choose. Off until you turn it on.")
         public ForgeCategory forge = new ForgeCategory();
+
+        @Expose
+        @Category(name = "Corpse tracker", desc = "What your corpses in the Glacite Mineshafts bring: a chat line after each one with the coins you made or lost (the key already taken off), and a list of everything you got, how many corpses you opened and how many keys they used. Off until you turn it on.")
+        public CorpseTrackerCategory corpseTracker = new CorpseTrackerCategory();
 
         /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin uebernommen (siehe {@link #migrateIkohS}) */
         @Expose
@@ -5314,6 +5321,134 @@ public class ModConfig extends Config {
         @Override
         public String toString() {
             return label;
+        }
+    }
+
+    /** Womit der Corpse tracker die Beute und den Schluessel bewertet */
+    public enum CorpsePriceSource {
+        SELL_ORDER("Sell order"),
+        INSTANT_SELL("Instant sell");
+
+        private final String label;
+
+        CorpsePriceSource(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /** Eine Ware im Corpse tracker: wie viele davon aus den Leichen kamen und was sie beim Fund wert waren */
+    public static class CorpseItem {
+        @Expose
+        public String name = "";
+        /** Die Kennung, mit der der Preis gefunden wurde; leer bei einer Ware ohne Preis (Powder, Kristalle) */
+        @Expose
+        public String id = "";
+        @Expose
+        public long amount = 0L;
+        /** Was alle diese Stuecke beim Fund wert waren (Preis damals mal Menge), in Coins */
+        @Expose
+        public double value = 0.0;
+    }
+
+    /** Eine der letzten Leichen im Corpse tracker */
+    public static class CorpseRecent {
+        @Expose
+        public String type = "";
+        @Expose
+        public long at = 0L;
+        /** Gewinn oder Verlust dieser Leiche, der Schluessel schon abgezogen */
+        @Expose
+        public double profit = 0.0;
+    }
+
+    /**
+     * Mining > Corpse tracker: zaehlt, was die Leichen der Glacite Mineshafts bringen.
+     *
+     * Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0, {@code /skyblocker rewardTrackers corpse list}); die Umsetzung ist eigene Arbeit. Gespeichert wird nicht jede
+     * Leiche einzeln, sondern der Stand: wie viele je Sorte, wie viele Schluessel, was an Waren (mit dem Wert beim Fund) - und die letzten zehn Leichen mit ihrem Gewinn.
+     */
+    public static class CorpseTrackerCategory {
+
+        /** So viele Leichen merkt sich die Liste "recent" */
+        public static final int MAX_RECENT = 10;
+
+        @ConfigOption(name = "Corpse tracker", desc = "Counts what the corpses in the Glacite Mineshafts give you. After every corpse one chat line says how much you made or lost - the price of the key is already taken off. The list of everything you got, how many corpses you opened and how many keys they used is in /shoki corpsetracker. The idea is from Skyblocker's corpse tracker.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Reads the loot of every corpse you open and keeps the count. Off from the start: nothing in this section does anything until it is on.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Chat message", desc = "After every corpse: one line with what you made or lost, the key taken off. Hover it for the loot with its prices; a click opens the list. Needs 'Enabled'.")
+        @ConfigEditorBoolean
+        public boolean message = true;
+
+        @Expose
+        @ConfigOption(name = "Prices", desc = "What the loot and the key are worth: the sell order is what you get when you put the loot up and wait (and what the key costs to buy), instant sell is what you get right now. Items that are not on the Bazaar use the lowest Buy It Now price.")
+        @ConfigEditorDropdown
+        public CorpsePriceSource source = CorpsePriceSource.SELL_ORDER;
+
+        @ConfigOption(name = "Reset", desc = "Sets the count, the keys and the list back to zero.")
+        @ConfigEditorButton(buttonText = "Reset")
+        public transient Runnable resetTracker = () -> {
+        };
+
+        // Der Stand. Gespeichert wird er mit der Einstellung; die Maps behalten ihre Reihenfolge
+        /** Corpses opened, je Sorte (LAPIS, UMBER, TUNGSTEN, VANGUARD) */
+        @Expose
+        public java.util.Map<String, Integer> corpses = new java.util.LinkedHashMap<>();
+        /** Keys used, je Schluessel (UMBER_KEY, TUNGSTEN_KEY, SKELETON_KEY) */
+        @Expose
+        public java.util.Map<String, Integer> keysUsed = new java.util.LinkedHashMap<>();
+        /** Was die verbrauchten Schluessel zusammen gekostet haben (Preis beim Oeffnen) */
+        @Expose
+        public double keysCost = 0.0;
+        /** Wie oft der Resourceful-Perk den Schluessel gerettet hat */
+        @Expose
+        public int keysSaved = 0;
+        /** Die Waren, nach Namen */
+        @Expose
+        public java.util.Map<String, CorpseItem> items = new java.util.LinkedHashMap<>();
+        /** Was alle Waren zusammen beim Fund wert waren */
+        @Expose
+        public double itemsValue = 0.0;
+        /** Wie viele Waren keinen Preis hatten (Powder und Kristalle haben nie einen und zaehlen nicht) */
+        @Expose
+        public int unpriced = 0;
+        @Expose
+        public java.util.List<CorpseRecent> recent = new java.util.ArrayList<>();
+        /** Seit wann gezaehlt wird (Millisekunden seit 1970), 0 = noch nichts */
+        @Expose
+        public long since = 0L;
+
+        /** Fehlende Teile einer alten oder beschaedigten Datei auffuellen */
+        public void repair() {
+            if (corpses == null) corpses = new java.util.LinkedHashMap<>();
+            if (keysUsed == null) keysUsed = new java.util.LinkedHashMap<>();
+            if (items == null) items = new java.util.LinkedHashMap<>();
+            if (recent == null) recent = new java.util.ArrayList<>();
+            if (source == null) source = CorpsePriceSource.SELL_ORDER;
+        }
+
+        /** Alles auf null */
+        public void clear() {
+            corpses.clear();
+            keysUsed.clear();
+            keysCost = 0.0;
+            keysSaved = 0;
+            items.clear();
+            itemsValue = 0.0;
+            unpriced = 0;
+            recent.clear();
+            since = 0L;
         }
     }
 

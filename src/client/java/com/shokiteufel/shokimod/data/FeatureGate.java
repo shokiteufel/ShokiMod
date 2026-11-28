@@ -539,6 +539,11 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.fishing.nearby.enabled;
     }
 
+    /** Mining > Corpse tracker: die Chatzeilen der Leichen lesen - nur wenn es an ist. Die Ueberschrift "UMBER CORPSE LOOT!" ist eindeutig, einen Ort braucht es nicht */
+    public static boolean corpseTracker() {
+        return ModConfig.INSTANCE.mining.corpseTracker.enabled;
+    }
+
     /** Fishing > Frozen Blaze: Das Set wird nur erkannt, solange eine der Funktionen daraus an ist */
     public static boolean frozenBlaze() {
         ModConfig.FrozenBlazeCategory c = ModConfig.INSTANCE.fishing.frozenBlaze;

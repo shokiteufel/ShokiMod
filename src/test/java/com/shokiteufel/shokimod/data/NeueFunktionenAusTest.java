@@ -57,6 +57,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.fishing.hookDisplay.soundAlert, "Fishing: Alert from the bite sound");
         assertFalse(c.fishing.hookDisplay.quietOthers, "Fishing: Quiet other sounds");
         assertFalse(c.fishing.frozenBlaze.quietSounds, "Fishing: Frozen Blaze > Quiet other sounds");
+        assertFalse(c.mining.corpseTracker.enabled, "Mining: Corpse tracker");
+        assertFalse(FeatureGate.corpseTracker(), "das Lesen der Leichen-Chatzeilen");
         assertFalse(FeatureGate.auraSounds(), "die Anfrage bei jedem Ton fuer die Lautstaerke waehrend der Blazing Aura");
         assertFalse(FeatureGate.hookSounds(), "die Anfrage bei jedem Ton fuer die Lautstaerke beim Angeln");
         assertFalse(c.fishing.baitDisplay.enabled, "Fishing: Bait display");
