@@ -134,6 +134,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.render.VisitorRewardNames.register();
         // NPC Shop Values (eigene Funktion, keine der 26.3-Umstellung): die Liste neben dem Fenster von SkyMart, Pesthunter, Fear Mongerer, Agatha und Miria
         com.shokiteufel.shokimod.handler.ShopValues.register();
+        com.shokiteufel.shokimod.handler.RecipeCost.register();
         com.shokiteufel.shokimod.handler.DeployableReminder.register();
         com.shokiteufel.shokimod.handler.SeaCreatureHp.register();
         com.shokiteufel.shokimod.handler.TrashBooks.register();

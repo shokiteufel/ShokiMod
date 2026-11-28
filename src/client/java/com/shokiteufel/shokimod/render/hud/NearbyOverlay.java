@@ -192,7 +192,8 @@ public final class NearbyOverlay {
         boolean hunting = HuntingBoxOverlay.shown();
         // Die Einkaufsliste der Besucher steht auch vor dem Chat, dem Fenster eines Besuchers und dem Basar (siehe VisitorWindow.screenAllowsList)
         // ... aber nur, wo sie auch gezeichnet wird: nicht ueber dem Einstellungsfenster, dem HUD-Editor und anderen Fenstern der Mod
-        boolean visitors = SafariHud.Panel.VISITOR_LIST.visible() && panelsDrawnOver(Minecraft.getInstance().gui.screen());
+        // ... und die Preisart im Kasten Recipe cost (sein Fenster ist immer ein Behaelter-Fenster; er ist nur im Rezept-Fenster sichtbar)
+        boolean visitors = (SafariHud.Panel.VISITOR_LIST.visible() || SafariHud.Panel.RECIPE_COST.visible()) && panelsDrawnOver(Minecraft.getInstance().gui.screen());
         if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
                 SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible());
@@ -200,8 +201,9 @@ public final class NearbyOverlay {
 
     /**
      * Rein: Gibt es etwas Anklickbares? Im eigenen Inventar zaehlt jeder Kasten, der steht; in jedem anderen Fenster gehoert ein Klick dem Fenster - ausser auf dem
-     * Jagd-Knopf und auf der Einkaufsliste der Besucher. Die steht dort, wo man auf ihre Gegenstaende wartet (beim Besucher, im Basar), und ihr Klick schluckt nur,
-     * wenn er auf einer Zeile mit Besucher oder Gegenstand liegt.
+     * Jagd-Knopf, auf der Einkaufsliste der Besucher und auf dem Preisart-Knopf von Recipe cost ({@code visitorList} steht fuer beide Kaesten, die auch ueber fremden
+     * Fenstern Klicks annehmen). Die Einkaufsliste steht dort, wo man auf ihre Gegenstaende wartet (beim Besucher, im Basar), und ihr Klick schluckt nur, wenn er auf einer
+     * Zeile mit Besucher oder Gegenstand liegt; der von Recipe cost nur, wenn er auf dem Knopf in der Ueberschrift liegt.
      */
     static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXp,
                                 boolean visitorList, boolean gardenPlots) {
@@ -219,8 +221,10 @@ public final class NearbyOverlay {
         // Alles Weitere gehoert dem eigenen Inventar - bis auf die Einkaufsliste der Besucher: Sie steht auch vor dem Chat, dem Fenster eines Besuchers und dem
         // Basar. Ihr Klick auf einen Gegenstand sucht ihn im Basar; liegt der Klick auf keiner Zeile mit Besucher oder Gegenstand, bleibt er beim Fenster
         if (!interactive()) {
-            return panelsDrawnOver(Minecraft.getInstance().gui.screen())
-                    && SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY);
+            if (!panelsDrawnOver(Minecraft.getInstance().gui.screen())) return false;
+            // Der Knopf in der Ueberschrift von Recipe cost (ueber dem Rezept-Fenster): wechselt Insta Buy und Buy Order; ein Klick daneben bleibt beim Fenster
+            if (SafariHud.Panel.RECIPE_COST.visible() && RecipeCostHud.handleClick(mouseX, mouseY)) return true;
+            return SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY);
         }
 
         if (shown()) {

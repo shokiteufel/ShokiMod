@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -92,6 +92,8 @@ public final class SafariHud {
                 case LEGION_BOBBIN -> LegionBobbinHud.shownNow();
                 // Im Fenster eines Haendlers mit einer Liste (SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case SHOP_VALUE -> ShopValueHud.shownNow();
+                // Im Rezept-Fenster eines Gegenstands (Zutaten im 3x3-Feld, Handwerkstisch daneben); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case RECIPE_COST -> RecipeCostHud.shownNow();
             };
         }
 
@@ -140,6 +142,7 @@ public final class SafariHud {
                 case GARDEN_PLOTS -> "Garden Plots Widget";
                 case LEGION_BOBBIN -> "Legion/Bobbin Overlay";
                 case SHOP_VALUE -> "NPC Shop Values";
+                case RECIPE_COST -> "Recipe cost";
             };
         }
 
@@ -203,6 +206,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudX;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudX;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudX;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudX;
             };
         }
 
@@ -239,6 +243,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudY;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudY;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudY;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudY;
             };
         }
 
@@ -275,6 +280,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudScale;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudScale;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale;
             };
         }
 
@@ -401,6 +407,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.inventory.shopValue.hudX = x;
                     ModConfig.INSTANCE.inventory.shopValue.hudY = y;
                 }
+                case RECIPE_COST -> {
+                    ModConfig.INSTANCE.inventory.recipeCost.hudX = x;
+                    ModConfig.INSTANCE.inventory.recipeCost.hudY = y;
+                }
             }
         }
 
@@ -438,6 +448,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudAlpha;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudAlpha;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha;
             };
         }
 
@@ -477,6 +488,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudAlpha = clamped;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudAlpha = clamped;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha = clamped;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha = clamped;
             }
         }
 
@@ -514,6 +526,7 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudScale = clamped;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudScale = clamped;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale = clamped;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale = clamped;
             }
         }
 
@@ -593,6 +606,7 @@ public final class SafariHud {
                 case GARDEN_PLOTS -> GardenPlotsHud.build();
                 case LEGION_BOBBIN -> LegionBobbinHud.build();
                 case SHOP_VALUE -> ShopValueHud.build();
+                case RECIPE_COST -> RecipeCostHud.build();
             };
         }
     }
@@ -659,7 +673,9 @@ public final class SafariHud {
         if (content.isEmpty()) return;
 
         // NPC Shop Values neben dem Fenster: so klein wie noetig, damit er nicht auf das Fenster ragt
-        float scale = panel == Panel.SHOP_VALUE ? ShopValueHud.effectiveScale(panel) : panel.scale();
+        // Recipe cost ueber dem Fenster: so klein wie noetig, damit er in den Platz ueber dem Fenster passt
+        float scale = panel == Panel.SHOP_VALUE ? ShopValueHud.effectiveScale(panel)
+                : panel == Panel.RECIPE_COST ? RecipeCostHud.effectiveScale(panel) : panel.scale();
         graphics.pose().pushMatrix();
         graphics.pose().translate(originX(panel), originY(panel));
         graphics.pose().scale(scale, scale);
@@ -680,12 +696,21 @@ public final class SafariHud {
             Integer anchored = ShopValueHud.anchoredX(panel);
             if (anchored != null) return anchored;
         }
+        // Recipe cost steht je nach Einstellung dicht ueber dem Rezept-Fenster
+        if (panel == Panel.RECIPE_COST) {
+            Integer anchored = RecipeCostHud.anchoredX(panel);
+            if (anchored != null) return anchored;
+        }
         return Math.round(panel.x() * Minecraft.getInstance().getWindow().getGuiScaledWidth());
     }
 
     public static int originY(Panel panel) {
         if (panel == Panel.SHOP_VALUE) {
             Integer anchored = ShopValueHud.anchoredY();
+            if (anchored != null) return anchored;
+        }
+        if (panel == Panel.RECIPE_COST) {
+            Integer anchored = RecipeCostHud.anchoredY(panel);
             if (anchored != null) return anchored;
         }
         return Math.round(panel.y() * Minecraft.getInstance().getWindow().getGuiScaledHeight());

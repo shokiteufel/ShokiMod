@@ -388,7 +388,7 @@ public final class CraftProfitData {
      * kostet - es ist dasselbe offene Angebot, von der anderen Seite gesehen. Fuer
      * alles ohne Bazaar bleibt der Tiefstpreis im Auktionshaus.
      */
-    private static long buyPrice(String id, boolean instant) {
+    public static long buyPrice(String id, boolean instant) {
         long[] live = BazaarLive.priceOf(id);
         if (live != null) {
             // Sofortkauf: das gewichtete Mittel, denn man arbeitet sich durch mehrere

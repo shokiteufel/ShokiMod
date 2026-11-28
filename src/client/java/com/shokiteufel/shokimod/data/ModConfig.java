@@ -200,6 +200,10 @@ public class ModConfig extends Config {
         if (c.inventory.shopValue.source == null) c.inventory.shopValue.source = ShopValueSource.INSTANT_SELL;
         if (c.inventory.shopValue.position == null) c.inventory.shopValue.position = ShopValuePosition.LEFT_OF_WINDOW;
         c.inventory.shopValue.entries = Math.clamp(c.inventory.shopValue.entries, 3, 20);
+        // Recipe cost: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.recipeCost == null) c.inventory.recipeCost = new RecipeCostCategory();
+        if (c.inventory.recipeCost.mode == null) c.inventory.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
+        if (c.inventory.recipeCost.position == null) c.inventory.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -5811,6 +5815,86 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "NPC Shop Values", desc = "In the shops of SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria and the Bits Shop: a list next to the window with the best items, in coins per Copper, Pest, Candy, Coupon or Bit.")
         public ShopValueCategory shopValue = new ShopValueCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Recipe cost", desc = "In the recipe window of any craftable item: a box above the window with what the ingredients cost at the Bazaar, with a small button to switch between Instant Buy and Buy Order.")
+        public RecipeCostCategory recipeCost = new RecipeCostCategory();
+    }
+
+    /** Welcher Basarpreis fuer die Zutaten eines Rezepts zaehlt */
+    public enum RecipeCostMode {
+        INSTANT_BUY("Insta Buy"),
+        BUY_ORDER("Buy Order");
+
+        private final String label;
+
+        RecipeCostMode(String label) {
+            this.label = label;
+        }
+
+        /** Die andere Art - der Klick auf den Knopf im Kasten wechselt dorthin */
+        public RecipeCostMode other() {
+            return this == INSTANT_BUY ? BUY_ORDER : INSTANT_BUY;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /** Wo der Kasten von Recipe cost steht */
+    public enum RecipeCostPosition {
+        ABOVE_WINDOW("Above the window"),
+        HUD_EDITOR("Where I put it (/shoki hud)");
+
+        private final String label;
+
+        RecipeCostPosition(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /**
+     * Inventory > Recipe cost: ein Kasten ueber dem Rezept-Fenster (das Fenster, das ein Rezept zeigt: Zutaten im 3x3-Feld, der Handwerkstisch daneben, das Ergebnis
+     * rechts) mit den Kosten der Zutaten. Gelesen wird, was im Fenster steht - es gilt fuer jedes Rezept, nicht fuer eine Liste bestimmter Gegenstaende. Von Haus aus aus.
+     */
+    public static class RecipeCostCategory {
+
+        @ConfigOption(name = "Recipe cost", desc = "Opens a box above the recipe window of any craftable item (the window that shows the ingredients in the 3x3 grid, the crafting table next to them and the result on the right - open it from the Recipe Book, with /viewrecipe or by clicking an item in a recipe). It lists every ingredient with its amount and what it costs at the Bazaar (or the lowest BIN for things that are not sold there), and the total. The small underlined button in the title switches between Insta Buy (what buying the amount right now costs) and Buy Order (the highest open buy order, the price you have to beat); click it to change. An ingredient without a price shows ? and marks the total as incomplete. The ingredients are read from the window itself, so it works for every recipe and needs no list of items. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the cost box above recipe windows.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Price", desc = "Which Bazaar price counts for the ingredients: Insta Buy takes what buying them right now costs, Buy Order the highest open buy order (cheaper, but it waits until someone fills it). You can also click the small button in the title of the box.")
+        @ConfigEditorDropdown
+        public RecipeCostMode mode = RecipeCostMode.INSTANT_BUY;
+
+        @Expose
+        @ConfigOption(name = "Position", desc = "Above the window: the box always sits right above the recipe window and is made smaller when there is not enough room (then it moves to the left of the window). Where I put it: the place you set in /shoki hud (the box 'Recipe cost').")
+        @ConfigEditorDropdown
+        public RecipeCostPosition position = RecipeCostPosition.ABOVE_WINDOW;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        @Expose
+        public float hudX = 0.35f;
+        @Expose
+        public float hudY = 0.02f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
     }
 
     /** Wo der Kasten von NPC Shop Values steht */
