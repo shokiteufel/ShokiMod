@@ -8,6 +8,7 @@ import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -139,6 +140,81 @@ class HookSoundsTest {
         assertFalse(c.quietOthers);
         assertEquals(50f, c.quietOthersBy, 1e-6f);
         assertFalse(FeatureGate.hookSounds(), "ohne die Einstellung fragt kein Ton nach");
+    }
+
+    // ---- Pling louder by (2.7.10) ----
+
+    @Test
+    void plingLouderIsOffFromTheStartInBothCategories() {
+        assertEquals(0f, ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy, 1e-6f, "Hook display: Vorgabe 0 = unveraendert");
+        assertEquals(0f, ModConfig.INSTANCE.fishing.frozenBlaze.plingLouderBy, 1e-6f, "Frozen Blaze: Vorgabe 0 = unveraendert");
+        assertEquals(0, HookSounds.extraCopies(ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy).length, "keine Kopie, solange nichts eingestellt ist");
+    }
+
+    @Test
+    void louderCountsOnlyWhereTheCategoryApplies() {
+        assertEquals(200f, HookSounds.louderFor(true, 200f, false, 400f), 1e-6f, "nur die Hook display: Haken draussen, Aura nicht aktiv");
+        assertEquals(300f, HookSounds.louderFor(false, 100f, true, 300f), 1e-6f, "nur Frozen Blaze: die Aura wirkt, kein Haken");
+        assertEquals(0f, HookSounds.louderFor(false, 400f, false, 400f), 1e-6f, "weder Haken noch Aura");
+    }
+
+    @Test
+    void whenBothApplyTheLargerLouderCounts() {
+        assertEquals(300f, HookSounds.louderFor(true, 300f, true, 100f), 1e-6f);
+        assertEquals(400f, HookSounds.louderFor(true, 100f, true, 400f), 1e-6f);
+    }
+
+    @Test
+    void louderTakesNonsenseInStride() {
+        assertEquals(0f, HookSounds.louderFor(true, Float.NaN, false, 0f), 1e-6f, "Unsinn: nichts");
+        assertEquals(150f, HookSounds.louderFor(true, Float.NaN, true, 150f), 1e-6f, "der andere gilt trotzdem");
+        assertEquals(400f, HookSounds.louderFor(true, 900f, false, 0f), 1e-6f, "ueber 400: auf 400");
+        assertEquals(0f, HookSounds.louderFor(true, -50f, false, 0f), 1e-6f, "unter 0: nichts");
+    }
+
+    @Test
+    void theCopiesAddUpToTheWantedLoudness() {
+        // Original + Kopien = 1 + Prozent / 100
+        assertArrayEquals(new float[] {1.0f}, HookSounds.extraCopies(100f), 1e-6f, "+100 %: doppelt so laut = eine volle Kopie");
+        assertArrayEquals(new float[] {1.0f, 1.0f, 0.5f}, HookSounds.extraCopies(250f), 1e-6f, "+250 %: zwei volle und eine halbe");
+        assertArrayEquals(new float[] {1.0f, 1.0f, 1.0f, 1.0f}, HookSounds.extraCopies(400f), 1e-6f, "+400 %: fuenffach = vier volle Kopien");
+        assertArrayEquals(new float[] {0.25f}, HookSounds.extraCopies(25f), 1e-6f, "+25 %: eine Viertelkopie");
+        assertArrayEquals(new float[] {1.0f, 0.75f}, HookSounds.extraCopies(175f), 1e-6f);
+    }
+
+    @Test
+    void everyStepOfTheSliderGivesTheRightTotal() {
+        for (int percent = 0; percent <= 400; percent += 25) {
+            float[] copies = HookSounds.extraCopies(percent);
+            float sum = 0f;
+            for (float c : copies) {
+                assertTrue(c > 0f && c <= 1.0f, "jede Kopie hoechstens ganz so laut wie das Original: " + percent);
+                sum += c;
+            }
+            assertEquals(percent / 100f, sum, 1e-4f, "Summe der Kopien bei " + percent);
+            assertTrue(copies.length <= 4, "hoechstens vier Kopien: " + percent);
+        }
+    }
+
+    @Test
+    void theCopiesAreTrimmedAndNonsenseGivesNone() {
+        assertEquals(4, HookSounds.extraCopies(1000f).length, "ueber 400: auf vier Kopien");
+        assertEquals(0, HookSounds.extraCopies(0f).length);
+        assertEquals(0, HookSounds.extraCopies(-10f).length);
+        assertEquals(0, HookSounds.extraCopies(Float.NaN).length);
+    }
+
+    @Test
+    void onlyTheBiteSoundIsBoostedAndOnlyWhenNotMuted() {
+        assertTrue(HookSounds.shouldBoost(100f, true, false));
+        assertFalse(HookSounds.shouldBoost(100f, false, false), "ein gewoehnlicher Ton wird nie lauter");
+        assertFalse(HookSounds.shouldBoost(0f, true, false), "Einstellung 0: nichts");
+        assertFalse(HookSounds.shouldBoost(100f, true, true), "die Stummschaltung hat Vorrang");
+    }
+
+    @Test
+    void theBiteSoundIsStillNeverQuietedWhileItIsBoosted() {
+        assertFalse(HookSounds.shouldQuiet(true, false, true, true, false), "der Biss-Ton wird nie leiser, auch wenn er lauter gemacht wird");
     }
 
     @Test

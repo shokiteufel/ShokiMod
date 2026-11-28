@@ -2413,7 +2413,7 @@ public class ModConfig extends Config {
         public boolean soundAlert = false;
 
         @Expose
-        @ConfigOption(name = "Quiet other sounds", desc = "While your own hook is out and you hold a fishing rod, plays every other sound quieter, so Hypixel's bite sound (the pling) stands out. The bite sound itself is never touched - Minecraft cannot go above 100 %, and it already comes at full volume - and neither are the sounds the mod makes itself. Off until you turn it on.")
+        @ConfigOption(name = "Quiet other sounds", desc = "While your own hook is out and you hold a fishing rod, plays every other sound quieter, so Hypixel's bite sound (the pling) stands out. The bite sound itself is never made quieter - it already comes at full volume, and Minecraft cannot go above 100 % for one sound (Pling louder by below gets around that) - and neither are the sounds the mod makes itself. Off until you turn it on.")
         @ConfigEditorBoolean
         public boolean quietOthers = false;
 
@@ -2421,6 +2421,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Quieter by (%)", desc = "How much quieter the other sounds get while you fish: 50 halves them, 100 mutes them. Only with Quiet other sounds on.")
         @ConfigEditorSlider(minValue = 50f, maxValue = 100f, minStep = 5f)
         public float quietOthersBy = 50f;
+
+        @Expose
+        @ConfigOption(name = "Pling louder by (%)", desc = "Makes Hypixel's bite sound (the pling) louder while your hook is out: 100 plays it twice as loud, 400 five times as loud. Minecraft does not let one sound go above full volume, so the mod plays extra copies of the pling at the very same moment and they add up. 0 leaves it as it is. Only with Quiet other sounds on; the other sounds are made quieter by their own value above. Very high values can sound harsh. Off (0) until you turn it up.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 400f, minStep = 25f)
+        public float plingLouderBy = 0f;
 
         @Expose
         @ConfigOption(name = "Hide armor stand", desc = "Hides Hypixel's own text over the hook while the display on your screen is shown, so the number is not there twice.")
@@ -2583,6 +2588,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Quieter by (%)", desc = "How much quieter the other sounds get while the Blazing Aura is active: 50 halves them, 100 switches them off. Only with Quiet other sounds on. Has its own value, separate from the one in Hook display; when both apply, the stronger one counts.")
         @ConfigEditorSlider(minValue = 50f, maxValue = 100f, minStep = 5f)
         public float quietSoundsBy = 100f;
+
+        @Expose
+        @ConfigOption(name = "Pling louder by (%)", desc = "Makes Hypixel's bite sound (the pling) louder while the Blazing Aura is active: 100 plays it twice as loud, 400 five times as loud. Minecraft does not let one sound go above full volume, so the mod plays extra copies of the pling at the very same moment and they add up. 0 leaves it as it is. Only with Quiet other sounds on. Has its own value, separate from the one in Hook display; when both apply, the stronger one counts. Very high values can sound harsh. Off (0) until you turn it up.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 400f, minStep = 25f)
+        public float plingLouderBy = 0f;
 
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose

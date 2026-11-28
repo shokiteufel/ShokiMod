@@ -28,6 +28,14 @@ import net.minecraft.world.item.Items;
  * 100 %; der Biss-Ton kommt schon mit 1.00 (Fishing log), also bleibt er, wie er ist, und alles andere wird um den eingestellten Anteil leiser. Das Ergebnis ist
  * dasselbe: der Biss-Ton ist der laute.
  *
+ * <p><b>Pling louder by</b> (seit 2.7.10, Wunsch des Users, 28.11.: "ein Fishing-Pling-Sound lauter einstellbar, +100 bis +400 %", in beiden Kategorien, je mit eigenem
+ * Wert): Der Biss-Ton selbst wird nie leiser, aber auf Wunsch lauter. Eine hoehere Lautstaerke im Ton bringt nichts - {@code SoundEngine.calculateVolume} klemmt sie
+ * vor der Kategorie auf 0 bis 1 (am Bytecode von 26.3 nachgesehen: {@code Mth.clamp(volume, 0, 1) * clamp(Kategorie, 0, 1) * gainBySource}). Mehrere gleichzeitige
+ * Toene addieren sich dagegen: +100 % ist eine zusaetzliche Kopie in voller Lautstaerke, +400 % sind vier, dazwischen die letzte Kopie nur zum Teil ({@link #extraCopies}).
+ * Die Kopien spielt {@link ModSound#playCopies} (als Ton der Mod gekennzeichnet: sie loesen weder den Alarm aus dem Biss-Ton noch eine weitere Runde Kopien aus). Gilt
+ * unter denselben Bedingungen wie das Leiserstellen - die Einstellung "Quiet other sounds" der jeweiligen Kategorie an, und der Haken draussen bzw. die Aura wirkt.
+ * Eine Stummschaltung ({@link SoundMute#wouldCancel}) hat Vorrang: was sie verschluckt, wird nicht verdoppelt.
+ *
  * <p>Nie angefasst werden: der Biss-Ton selbst, jeder Ton, den die Mod selbst spielt ({@link ModSound}; Vorgabe des Users: "die Sounds, die von ShokiMod kommen,
  * sollen weiterhin abgespielt werden"), und jeder Ton, den die Stummschaltung ohnehin verschluckt ({@link SoundMute#wouldCancel}; sie erkennt das Geschenk an der
  * unveraenderten Lautstaerke). Die eigenen Audiodateien der Mod laufen nicht durch Minecrafts Tonsystem und sind davon nicht betroffen.
@@ -72,6 +80,62 @@ public final class HookSounds {
         return Math.max(0.0f, Math.min(100.0f, percent));
     }
 
+    /** Hoechstwert von "Pling louder by": 400 % = fuenffache Lautstaerke, also vier zusaetzliche Kopien */
+    static final float MAX_LOUDER = 400.0f;
+    /** Mehr Kopien als vier braucht es nie (MAX_LOUDER / 100) */
+    private static final int MAX_COPIES = 4;
+    private static final float[] NO_COPIES = new float[0];
+
+    /**
+     * Um wie viel Prozent jetzt der Biss-Ton lauter gemacht wird - der groessere Wert der Einstellungen, die gerade zutreffen; 0, wenn keine zutrifft oder keine etwas
+     * will. Ein Unsinn ({@code NaN}) zaehlt nicht, ein Wert ausserhalb von 0 bis 400 wird zurechtgerueckt.
+     *
+     * @param hookActive   ob "Quiet other sounds" bei der Hook display an ist UND der eigene Haken draussen ist
+     * @param hookPercent  sein "Pling louder by"
+     * @param auraActive   ob "Quiet other sounds" bei Frozen Blaze an ist UND die Blazing Aura wirkt
+     * @param auraPercent  sein "Pling louder by"
+     */
+    static float louderFor(boolean hookActive, float hookPercent, boolean auraActive, float auraPercent) {
+        float best = 0.0f;
+        if (hookActive && !Float.isNaN(hookPercent)) best = Math.max(best, clampLouder(hookPercent));
+        if (auraActive && !Float.isNaN(auraPercent)) best = Math.max(best, clampLouder(auraPercent));
+        return best;
+    }
+
+    private static float clampLouder(float percent) {
+        return Math.max(0.0f, Math.min(MAX_LOUDER, percent));
+    }
+
+    /**
+     * Wird zum Biss-Ton jetzt etwas dazugespielt? Rein - jede Bedingung ein Ausschluss. Ein Ton der Mod selbst kommt hier nie an ({@link ModSound#active()} schliesst ihn vorher aus).
+     *
+     * @param louder      "Pling louder by" in Prozent, wie {@link #louderFor} es nennt
+     * @param bite        ob es der Biss-Ton ist
+     * @param wouldCancel ob die Stummschaltung ihn ohnehin verschluckt
+     */
+    static boolean shouldBoost(float louder, boolean bite, boolean wouldCancel) {
+        return louder > 0.0f && bite && !wouldCancel;
+    }
+
+    /**
+     * Die zusaetzlichen Kopien fuer "Pling louder by": je Kopie der Anteil der Lautstaerke des Originals. Gleichzeitige Toene addieren sich, also ergeben das Original
+     * und die Kopien zusammen {@code 1 + percent / 100} mal die Lautstaerke: 100 gibt eine volle Kopie (doppelt so laut), 250 zwei volle und eine halbe, 400 vier volle.
+     *
+     * @param percent um wie viel Prozent lauter; 0, ein negativer Wert und {@code NaN} geben keine Kopie, ueber 400 wird auf 400 zurechtgerueckt
+     */
+    static float[] extraCopies(float percent) {
+        if (Float.isNaN(percent) || percent <= 0.0f) return NO_COPIES;
+        float remaining = Math.min(MAX_LOUDER, percent) / 100.0f;
+        float[] copies = new float[MAX_COPIES];
+        int n = 0;
+        while (remaining > 1.0e-4f && n < MAX_COPIES) {
+            float take = Math.min(1.0f, remaining);
+            copies[n++] = take;
+            remaining -= take;
+        }
+        return n == MAX_COPIES ? copies : java.util.Arrays.copyOf(copies, n);
+    }
+
     /**
      * Die Lautstaerke, um den Anteil leiser.
      *
@@ -103,15 +167,23 @@ public final class HookSounds {
                 hookOut = hook != null && !hook.isRemoved() && player.getMainHandItem().is(Items.FISHING_ROD);
             }
             boolean auraOn = auraFeature && FrozenBlaze.auraActive();
-            float percent = percentFor(hookOut, ModConfig.INSTANCE.fishing.hookDisplay.quietOthersBy, auraOn, ModConfig.INSTANCE.fishing.frozenBlaze.quietSoundsBy);
-            if (percent < 0.0f) return;
+            ModConfig.HookDisplayCategory hookCfg = ModConfig.INSTANCE.fishing.hookDisplay;
+            ModConfig.FrozenBlazeCategory auraCfg = ModConfig.INSTANCE.fishing.frozenBlaze;
+            float percent = percentFor(hookOut, hookCfg.quietOthersBy, auraOn, auraCfg.quietSoundsBy);
+            float louder = louderFor(hookOut, hookCfg.plingLouderBy, auraOn, auraCfg.plingLouderBy);
+            if (percent < 0.0f && louder <= 0.0f) return;
 
             Identifier id = sound.getIdentifier();
             float volume = accessor.shokimod$volume();
             float pitch = accessor.shokimod$pitch();
             boolean bite = id != null && FishingHookDisplay.isBiteSound(id.getNamespace(), id.getPath(), pitch, volume);
             boolean mute = SoundMute.wouldCancel(id, volume);
-            if (!shouldQuiet(true, false, true, bite, mute)) return;
+            if (bite) {
+                // Der Biss-Ton selbst wird nie leiser; auf Wunsch lauter, mit zusaetzlichen Kopien (eine hoehere Lautstaerke klemmt Minecraft ab)
+                if (shouldBoost(louder, true, mute)) ModSound.playCopies(sound, volume, pitch, extraCopies(louder));
+                return;
+            }
+            if (percent < 0.0f || !shouldQuiet(true, false, true, false, mute)) return;
             accessor.shokimod$setVolume(quieter(volume, percent));
         } catch (RuntimeException | LinkageError e) {
             // Dann bleibt der Ton, wie er ist

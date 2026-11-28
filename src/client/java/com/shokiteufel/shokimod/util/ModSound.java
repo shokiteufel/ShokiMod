@@ -3,6 +3,8 @@ package com.shokiteufel.shokimod.util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
@@ -52,5 +54,29 @@ public final class ModSound {
     /** Ein Ton der Oberflaeche (ohne Ort), wie {@code SimpleSoundInstance.forUI(event, pitch, volume)} */
     public static void playUi(SoundEvent event, float pitch, float volume) {
         run(() -> Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, volume)));
+    }
+
+    /**
+     * Zusaetzliche Kopien eines Tons, im selben Augenblick und am selben Ort, mit derselben Tonhoehe - um ihn lauter zu machen (Fishing > Pling louder by). Minecraft
+     * begrenzt einen einzelnen Ton auf 100 % (in {@code SoundEngine.calculateVolume} wird die Lautstaerke des Tons vor der Kategorie auf 0 bis 1 geklemmt), eine
+     * hoehere Zahl im Ton bringt also nichts; mehrere gleichzeitige Toene addieren sich dagegen.
+     *
+     * @param original  der Ton, der gerade abgespielt wird (Ort, Quelle und Daempfung werden von ihm uebernommen)
+     * @param volume    seine Lautstaerke
+     * @param pitch     seine Tonhoehe
+     * @param fractions je Kopie der Anteil der Lautstaerke (1.0 = ganz so laut wie das Original)
+     */
+    public static void playCopies(SoundInstance original, float volume, float pitch, float[] fractions) {
+        if (original == null || fractions == null || fractions.length == 0) return;
+        Identifier id = original.getIdentifier();
+        if (id == null) return;
+        Minecraft client = Minecraft.getInstance();
+        run(() -> {
+            for (float fraction : fractions) {
+                if (!(fraction > 0.0f)) continue;
+                client.getSoundManager().play(new SimpleSoundInstance(id, original.getSource(), volume * fraction, pitch, SoundInstance.createUnseededRandom(), false, 0,
+                        original.getAttenuation(), original.getX(), original.getY(), original.getZ(), original.isRelative()));
+            }
+        });
     }
 }
