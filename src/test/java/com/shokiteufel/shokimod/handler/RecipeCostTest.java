@@ -138,6 +138,96 @@ class RecipeCostTest {
         assertEquals(1, RecipeCost.compute(recipe, true, table(Map.of("A", new long[] {5, 4}))).yield());
     }
 
+    // ------------------------------------------------------------------ gleiche Zutaten zusammenzaehlen (Rezept "Agarimoo Artifact")
+
+    @Test
+    void severalStacksOfTheSameIngredientAreOneLine() {
+        // Das Rezept aus dem Bild: acht Stapel Agarimoo Tongue zu je 64 und ein Ring
+        List<Ingredient> stacks = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) stacks.add(ingredient("AGARIMOO_TONGUE", "Agarimoo Tongue", 64));
+        stacks.add(ingredient("AGARIMOO_RING", "Agarimoo Ring", 1));
+        for (int i = 0; i < 4; i++) stacks.add(ingredient("AGARIMOO_TONGUE", "Agarimoo Tongue", 64));
+
+        Cost cost = RecipeCost.compute(new Recipe("Agarimoo Artifact", stacks, 1), false,
+                table(Map.of("AGARIMOO_TONGUE", new long[] {6_000, 5_670}, "AGARIMOO_RING", new long[] {1_100_000, 1_000_000})));
+
+        assertEquals(2, cost.lines().size(), "zwei Zeilen statt neun");
+        assertEquals("Agarimoo Tongue", cost.lines().get(0).ingredient().name());
+        assertEquals(512, cost.lines().get(0).ingredient().count(), "acht mal 64");
+        assertEquals(5_670, cost.lines().get(0).unit());
+        assertEquals(512L * 5_670, cost.lines().get(0).total());
+        assertEquals("Agarimoo Ring", cost.lines().get(1).ingredient().name(), "der Ring bleibt, wo er zuerst stand: nach der ersten Zunge");
+        assertEquals(1, cost.lines().get(1).ingredient().count());
+        assertEquals(512L * 5_670 + 1_000_000, cost.total(), "die Summe aendert sich durch das Zusammenzaehlen nicht");
+    }
+
+    @Test
+    void mergingDoesNotChangeTheTotal() {
+        List<Ingredient> split = List.of(ingredient("A", "A", 64), ingredient("A", "A", 64), ingredient("B", "B", 3), ingredient("A", "A", 20));
+        List<Ingredient> whole = List.of(ingredient("A", "A", 148), ingredient("B", "B", 3));
+        RecipeCost.Prices prices = table(Map.of("A", new long[] {7, 6}, "B", new long[] {900, 800}));
+        assertEquals(RecipeCost.compute(new Recipe("X", whole, 1), true, prices).total(), RecipeCost.compute(new Recipe("X", split, 1), true, prices).total());
+    }
+
+    @Test
+    void thePriceIsAskedOncePerIngredientNotOncePerStack() {
+        List<Ingredient> stacks = List.of(ingredient("A", "A", 64), ingredient("A", "A", 64), ingredient("A", "A", 64));
+        int[] asked = {0};
+        RecipeCost.compute(new Recipe("X", stacks, 1), true, (id, instant) -> {
+            asked[0]++;
+            return 10L;
+        });
+        assertEquals(1, asked[0]);
+    }
+
+    @Test
+    void theOrderIsThatOfTheFirstAppearanceAndTheFirstStackGivesNameAndColour() {
+        List<Ingredient> merged = RecipeCost.merged(List.of(
+                new Ingredient("A", "First A", "§a", 2),
+                new Ingredient("B", "B", "§9", 1),
+                new Ingredient("A", "Second A", "§c", 5)));
+        assertEquals(2, merged.size());
+        assertEquals("First A", merged.get(0).name());
+        assertEquals("§a", merged.get(0).colour());
+        assertEquals(7, merged.get(0).count());
+        assertEquals("B", merged.get(1).name());
+    }
+
+    @Test
+    void differentIngredientsStaySeparate() {
+        List<Ingredient> merged = RecipeCost.merged(List.of(ingredient("A", "Same Name", 1), ingredient("B", "Same Name", 1)));
+        assertEquals(2, merged.size(), "gleicher Name, aber andere Kennung: zwei Waren");
+    }
+
+    @Test
+    void withoutAnIdTheNameDecides() {
+        List<Ingredient> merged = RecipeCost.merged(List.of(ingredient(null, "Mystery", 2), ingredient(null, "Mystery", 3), ingredient(null, "Other", 1)));
+        assertEquals(2, merged.size());
+        assertEquals(5, merged.get(0).count());
+    }
+
+    @Test
+    void aStackWithoutAnIdIsNeverMergedWithOneThatHasAnId() {
+        List<Ingredient> merged = RecipeCost.merged(List.of(ingredient("A", "Thing", 1), ingredient(null, "Thing", 1)));
+        assertEquals(2, merged.size());
+    }
+
+    @Test
+    void aCountBelowOneCountsAsOneWhenMerging() {
+        List<Ingredient> merged = RecipeCost.merged(List.of(new Ingredient("A", "A", "§a", 0), new Ingredient("A", "A", "§a", -4)));
+        assertEquals(1, merged.size());
+        assertEquals(2, merged.get(0).count());
+    }
+
+    @Test
+    void mergingLeavesTheInputAloneAndHandlesNone() {
+        List<Ingredient> input = List.of(ingredient("A", "A", 1), ingredient("A", "A", 1));
+        RecipeCost.merged(input);
+        assertEquals(2, input.size());
+        assertEquals(1, input.get(0).count());
+        assertTrue(RecipeCost.merged(List.of()).isEmpty());
+    }
+
     @Test
     void withoutAnOpenWindowThereIsNoCost() {
         assertNull(RecipeCost.cost());

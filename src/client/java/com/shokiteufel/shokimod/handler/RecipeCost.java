@@ -17,7 +17,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Recipe cost: liest das Rezept-Fenster und rechnet aus, was die Zutaten kosten; den Kasten ueber dem Fenster zeichnet {@code RecipeCostHud}.
@@ -116,14 +118,35 @@ public final class RecipeCost {
     // ------------------------------------------------------------------ Rechnen
 
     /**
-     * Rein: Was die Zutaten kosten. Eine Zutat ohne Kennung oder ohne Preis zaehlt nicht mit und macht die Summe "unvollstaendig" - der Kasten schreibt dann ein Fragezeichen
-     * dazu, statt eine zu kleine Zahl als die ganze auszugeben.
+     * Rein: Gleiche Zutaten zu einer zusammenzaehlen. Ein Rezept mit mehr als einem Stapel derselben Ware (acht Stapel Agarimoo Tongue zu je 64) steht im Fenster
+     * auf acht Plaetzen; im Kasten soll es eine Zeile sein: "512x Agarimoo Tongue" (Wunsch des Users, 28.11., am Bild des Rezepts "Agarimoo Artifact"). Gleich ist, was dieselbe
+     * Kennung hat; ohne Kennung zaehlt der Name. Die Reihenfolge bleibt die des ersten Auftretens, Name und Farbe sind die des ersten Stapels. Eine Anzahl unter eins zaehlt
+     * als eins, so wie die Rechnung sie ohnehin nimmt. Die Eingabe bleibt unveraendert.
+     */
+    static List<Ingredient> merged(List<Ingredient> ingredients) {
+        Map<String, Ingredient> byKey = new LinkedHashMap<>();
+        for (Ingredient ingredient : ingredients) {
+            // Kennung und Name tragen verschiedene Vorsilben: ein Stapel ohne Kennung wird nie mit einem mit Kennung zusammengezaehlt, der zufaellig so heisst
+            String key = ingredient.id() != null ? "id:" + ingredient.id() : "name:" + ingredient.name();
+            int count = Math.max(1, ingredient.count());
+            Ingredient first = byKey.get(key);
+            byKey.put(key, first == null
+                    ? new Ingredient(ingredient.id(), ingredient.name(), ingredient.colour(), count)
+                    : new Ingredient(first.id(), first.name(), first.colour(), first.count() + count));
+        }
+        return List.copyOf(byKey.values());
+    }
+
+    /**
+     * Rein: Was die Zutaten kosten. Gleiche Zutaten werden vorher zusammengezaehlt ({@link #merged}). Eine Zutat ohne Kennung oder ohne Preis zaehlt nicht mit und macht die
+     * Summe "unvollstaendig" - der Kasten schreibt dann ein Fragezeichen dazu, statt eine zu kleine Zahl als die ganze auszugeben.
      */
     static Cost compute(Recipe recipe, boolean instantBuy, Prices source) {
-        List<Line> lines = new ArrayList<>(recipe.ingredients().size());
+        List<Ingredient> ingredients = merged(recipe.ingredients());
+        List<Line> lines = new ArrayList<>(ingredients.size());
         long total = 0L;
         boolean complete = true;
-        for (Ingredient ingredient : recipe.ingredients()) {
+        for (Ingredient ingredient : ingredients) {
             long unit = ingredient.id() == null ? 0L : Math.max(0L, source.unit(ingredient.id(), instantBuy));
             long sum = unit * Math.max(1, ingredient.count());
             lines.add(new Line(ingredient, unit, sum));
