@@ -544,6 +544,13 @@ public class ModConfig extends Config {
         p.hudY = py;
         p.hudScale = ps;
         p.hudAlpha = pa;
+        // Die gemerkten Symbole: genau 25 Plaetze (die Scheune und 24 Plots); fehlt die Liste oder hat sie eine andere Laenge, bleibt davon, was passt
+        if (p.icons == null || p.icons.length != 25) {
+            String[] fresh = new String[25];
+            if (p.icons != null) System.arraycopy(p.icons, 0, fresh, 0, Math.min(p.icons.length, 25));
+            p.icons = fresh;
+            changed = true;
+        }
         return changed;
     }
 
@@ -3148,7 +3155,7 @@ public class ModConfig extends Config {
      */
     public static class GardenPlotsCategory {
 
-        @ConfigOption(name = "Garden Plots Widget", desc = "A map of the 5 x 5 garden plots, 5 rows of two-digit numbers (Ba is the barn in the middle). Plots with pests are red, the plot you stand on is green. With the inventory open, a click on a number teleports you there (/plottp). Move and resize it in /shoki hud (the box 'Garden plots'); there you can also set it to 'Inventory only', so it shows only with the inventory open, like Skyblocker's widget. The pests come from the tab list - switch on Hypixel's Pests widget and keep it visible. Skyblocker shows this map as a widget beside the inventory; here it is a box of the HUD editor, and it has no custom plot icons. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Garden Plots Widget", desc = "A map of the 5 x 5 garden plots, drawn like the window Configure Plots: a grid of square fields, one per plot, the barn in the middle. Each field shows the icon you gave that plot in Configure Plots (melon, wood, emerald ...); open that window once and the mod remembers your icons, also after a restart (open it again after you change an icon). Until then the fields show the plot numbers (Ba is the barn). Plots with pests get a red frame, the plot you stand on a green one. With the inventory open, point at a field to see its number and click it to teleport there (/plottp). Move and resize it in /shoki hud (the box 'Garden plots'); there you can also set it to 'Inventory only', so it shows only with the inventory open, like Skyblocker's widget. The pests come from the tab list - switch on Hypixel's Pests widget and keep it visible. Skyblocker shows this map as a widget beside the inventory; here it is a box of the HUD editor. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3161,6 +3168,13 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Close Inventory on Teleport", desc = "Whether your inventory should automatically close when teleporting to a plot using the map.")
         @ConfigEditorBoolean
         public boolean closeScreenOnPlotClick = false;
+
+        /**
+         * Die Symbole der Plots, wie sie zuletzt im Fenster Configure Plots standen: die Kennung des Gegenstands je Plot (Index 0 = Scheune, 1 bis 24 die Plots), oder null,
+         * wo keines bekannt ist. Kein Einstellungsfeld - die Mod fuellt es, wenn man das Fenster oeffnet ({@link com.shokiteufel.shokimod.garden.PlotIcons}).
+         */
+        @Expose
+        public String[] icons = new String[25];
 
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose

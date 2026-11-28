@@ -9,10 +9,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die zwei Kaesten des Gartens: die Karte der Plots (Ueberschrift, fuenf Zeilen, bei Befall eine Zaehlzeile) und die Einkaufsliste (ohne Besucher leer).
+ * Die zwei Kaesten des Gartens: die Karte der Plots (ein Raster quadratischer Felder) und die Einkaufsliste (ohne Besucher leer).
  */
 class GardenBoxesTest {
 
@@ -23,17 +24,18 @@ class GardenBoxesTest {
     }
 
     @Test
-    void theMapHasAHeaderAndFiveRows() {
+    void theMapIsAGridOfSquareFieldsNotRowsOfText() {
         PlotsState.reset();
         HudPanel panel = GardenPlotsHud.build();
-        assertEquals(1 + 5, panel.rowCount());
-        assertEquals(1, GardenPlotsHud.HEADER_ROWS, "die Klick-Rechnung zaehlt die Ueberschrift mit");
+        assertTrue(panel instanceof GardenPlotsPanel, "seit 2.7.12 ein Raster wie im Fenster Configure Plots");
+        assertFalse(panel.isEmpty());
+        assertEquals(0, ((GardenPlotsPanel) panel).infestedCount());
     }
 
     @Test
-    void infestedPlotsAddACountRow() {
+    void theMapKnowsTheInfestedPlots() {
         PlotsState.onTabList(List.of(" Plots: 4, 12"));
-        assertEquals(1 + 5 + 1, GardenPlotsHud.build().rowCount());
+        assertEquals(2, ((GardenPlotsPanel) GardenPlotsHud.build()).infestedCount());
     }
 
     @Test

@@ -84,25 +84,22 @@ class PlotGridTest {
     }
 
     @Test
-    void theRowsShowTheGridWithoutPestsAndWithoutPosition() {
-        var rows = PlotGrid.rows(Set.of(), -1);
-        assertEquals(5, rows.size());
-        assertEquals("§721§r §713§r §709§r §714§r §722§r", rows.get(0));
-        assertEquals("§710§r §702§r §eBa§r §703§r §711§r", rows.get(2), "die Scheune in Gelb");
+    void anOrdinaryPlotIsGreyAndTheBarnIsYellow() {
+        assertEquals("§7", PlotGrid.colourOf(21, Set.of(), -1));
+        assertEquals("§e", PlotGrid.colourOf(0, Set.of(), -1), "die Scheune in Gelb");
     }
 
     @Test
     void infestedPlotsAreRedAndYourPlotIsGreen() {
-        var rows = PlotGrid.rows(Set.of(4, 12), 5);
-        assertEquals("§715§r §a05§r §701§r §706§r §716§r", rows.get(1), "Plot 5 ist gruen");
-        assertEquals("§717§r §707§r §c04§r §708§r §718§r", rows.get(3), "Plot 4 ist befallen");
-        assertEquals("§723§r §719§r §c12§r §720§r §724§r", rows.get(4));
+        assertEquals("§a", PlotGrid.colourOf(5, Set.of(4, 12), 5), "Plot 5 ist gruen");
+        assertEquals("§c", PlotGrid.colourOf(4, Set.of(4, 12), 5), "Plot 4 ist befallen");
+        assertEquals("§c", PlotGrid.colourOf(12, Set.of(4, 12), 5));
+        assertEquals("§7", PlotGrid.colourOf(1, Set.of(4, 12), 5), "alle anderen grau");
     }
 
     @Test
     void anInfestedPlotYouStandOnIsRedAndUnderlined() {
-        var rows = PlotGrid.rows(Set.of(4), 4);
-        assertEquals("§717§r §707§r §c§n04§r §708§r §718§r", rows.get(3));
+        assertEquals("§c§n", PlotGrid.colourOf(4, Set.of(4), 4));
     }
 
     @Test
@@ -137,20 +134,6 @@ class PlotGridTest {
     void unreadableOrImpossibleNumbersAreLeftOut() {
         PlotGrid.Infested read = PlotGrid.parseInfested(java.util.List.of(" Plots: 4, x, 99, -1, , 7"));
         assertEquals(Set.of(4, 7), read.plots());
-    }
-
-    @Test
-    void theColumnUnderAClick() {
-        // Eine Zelle ist zwoelf breit, dazwischen vier: die Zellen beginnen bei 0, 16, 32, 48, 64
-        assertEquals(0, PlotGrid.columnAt(0, 12, 4));
-        assertEquals(0, PlotGrid.columnAt(11.9, 12, 4));
-        assertEquals(-1, PlotGrid.columnAt(12.5, 12, 4), "zwischen zwei Zellen");
-        assertEquals(1, PlotGrid.columnAt(16, 12, 4));
-        assertEquals(3, PlotGrid.columnAt(50, 12, 4));
-        assertEquals(4, PlotGrid.columnAt(75.9, 12, 4));
-        assertEquals(-1, PlotGrid.columnAt(80, 12, 4), "hinter der letzten Zelle");
-        assertEquals(-1, PlotGrid.columnAt(-1, 12, 4));
-        assertEquals(-1, PlotGrid.columnAt(5, 0, 4));
     }
 
     @Test

@@ -3,7 +3,6 @@ package com.shokiteufel.shokimod.garden;
 import com.shokiteufel.shokimod.data.PestTarget;
 import com.shokiteufel.shokimod.scanner.TabText;
 
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -15,8 +14,9 @@ import java.util.Set;
  * (LGPL-2.1) und stimmt mit der Tabelle in Skyblockers Widget ueberein. Von dort stammt die Regel: Der Garten ist ein Raster aus fuenf mal fuenf Plots zu je 96 Bloecken;
  * in der Mitte liegt die Scheune (Plot 0, "The Barn"), die anderen tragen die Nummern 1 bis 24, und die Reihenfolge im Raster ist fest (siehe {@link #MAP}). Welche Plots
  * befallen sind, nennt das Widget "Pests" der Tab-Liste mit der Zeile "Plots: 4, 12, 13". Ein Klick auf einen Plot schickt {@code /plottp <Nummer>}, auf die Scheune
- * {@code /plottp barn}. Die Umsetzung ist eigene Arbeit: Java, die Karte ist kein eigenes Fenster neben dem Inventar, sondern ein Kasten des HUD-Editors mit fuenf Textzeilen
- * (zweistellige Nummern, damit die Spalten buendig stehen); alles hier ist rein.
+ * {@code /plottp barn}. Die Umsetzung ist eigene Arbeit: Java, die Karte ist kein eigenes Fenster neben dem Inventar, sondern ein Kasten des HUD-Editors (seit 2.7.12 ein
+ * Raster aus quadratischen Feldern wie im Fenster "Configure Plots", mit den Symbolen aus {@link PlotIcons}; ohne Symbole stehen die zweistelligen Nummern darin); alles
+ * hier ist rein.
  */
 public final class PlotGrid {
 
@@ -75,49 +75,13 @@ public final class PlotGrid {
     }
 
     /** Die Farbcodes einer Zelle: befallen rot, hier gruen, beides rot und unterstrichen, sonst grau (die Scheune gelb) */
-    static String colourOf(int plot, Set<Integer> infested, int current) {
+    public static String colourOf(int plot, Set<Integer> infested, int current) {
         boolean bad = infested != null && infested.contains(plot);
         boolean here = plot == current;
         if (bad && here) return INFESTED + "§n";
         if (bad) return INFESTED;
         if (here) return CURRENT;
         return plot == BARN ? BARN_COLOUR : NORMAL;
-    }
-
-    /**
-     * Die fuenf Zeilen der Karte, mit Farbcodes.
-     *
-     * @param infested die befallenen Plots
-     * @param current  der Plot, auf dem man steht, oder -1
-     */
-    public static List<String> rows(Set<Integer> infested, int current) {
-        List<String> rows = new ArrayList<>(SIZE);
-        for (int row = 0; row < SIZE; row++) {
-            StringBuilder line = new StringBuilder();
-            for (int column = 0; column < SIZE; column++) {
-                if (column > 0) line.append(' ');
-                int plot = MAP[row][column];
-                line.append(colourOf(plot, infested, current)).append(cellText(plot)).append("§r");
-            }
-            rows.add(line.toString());
-        }
-        return rows;
-    }
-
-    /**
-     * Die Spalte unter einem waagerechten Abstand, oder -1 zwischen den Zellen und ausserhalb.
-     *
-     * @param localX    der Abstand vom linken Rand der Schrift (in den Massen des Kastens)
-     * @param cellWidth die Breite einer Zelle (zwei Ziffern)
-     * @param gap       die Breite eines Leerzeichens zwischen zwei Zellen
-     */
-    public static int columnAt(double localX, int cellWidth, int gap) {
-        if (localX < 0 || cellWidth <= 0) return -1;
-        int pitch = cellWidth + Math.max(0, gap);
-        int column = (int) (localX / pitch);
-        if (column < 0 || column >= SIZE) return -1;
-        // Die Luecke zwischen zwei Zellen ist kein Plot
-        return localX - (double) column * pitch < cellWidth ? column : -1;
     }
 
     /** Die Nummer des Plots in einer Zeile und Spalte des Rasters, oder -1 */
