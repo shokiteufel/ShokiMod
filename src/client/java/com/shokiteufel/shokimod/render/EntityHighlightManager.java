@@ -390,11 +390,14 @@ public class EntityHighlightManager {
 
             // ユーザーが Customize で追加したモブ。エリアを限定しないので毎回見る。
             // 体力表示が変わり続けるため、判定は保存時に整えた名前の部分一致で行う
+            // Der Name wird fuer alle Regeln einmal aufbereitet (und nur, wenn ueberhaupt eine Namensregel fragt), nicht je Regel neu
+            String hay = null;
             for (CustomMob custom : ModConfig.INSTANCE.mobVisuals.customTargets) {
                 if (!custom.isUsable()) continue;
                 if (!custom.anyEnabled()) continue;
                 if (!custom.isNameMode()) continue;
-                if (!custom.matches(nameStr)) continue;
+                if (hay == null) hay = CustomMob.haystack(nameStr);
+                if (!custom.matchesNormalized(hay)) continue;
                 debugMatchCount++;
                 CustomMobDebug.matched(CustomMob.normalize(custom.pattern), CustomMob.normalize(nameStr), entity);
 

@@ -182,7 +182,9 @@ public class CustomMob implements MobVisual {
         if (!enabled) return false;
         return mode == Mode.TYPE
                 ? typeId != null && !typeId.isEmpty()
-                : pattern != null && !normalize(pattern).isEmpty();
+                // Das aufbereitete Muster ist gemerkt: gefragt wird hier je Regel, je Namensschild und je Tick, und
+                // normalize(pattern) lief dabei jedes Mal neu. Leer ist das eine genau dann, wenn es das andere ist
+                : pattern != null && !preparedNeedle().isEmpty();
     }
 
     public boolean isNameMode() {
@@ -233,11 +235,28 @@ public class CustomMob implements MobVisual {
      * aufbereitet wird es deshalb einmal und nicht bei jedem Mob in jedem Tick.
      */
     public boolean matches(String rawName) {
+        if (preparedNeedle().isEmpty()) {
+            return false;
+        }
+        return matchesNormalized(haystack(rawName));
+    }
+
+    /**
+     * Ein Name, aufbereitet fuer {@link #matchesNormalized}: ohne Farbcodes und unsichtbare Zeichen, kleingeschrieben.
+     *
+     * Der Name eines Namensschilds ist fuer jede Regel derselbe. Wer viele Regeln gegen einen Namen prueft, bereitet ihn
+     * deshalb einmal auf - vorher tat das jede Regel fuer sich, je Namensschild und Tick.
+     */
+    public static String haystack(String rawName) {
+        return normalize(rawName).toLowerCase(Locale.ROOT);
+    }
+
+    /** Wie {@link #matches}, nur dass der Name schon aufbereitet ist ({@link #haystack}) */
+    public boolean matchesNormalized(String hay) {
         String needle = preparedNeedle();
         if (needle.isEmpty()) {
             return false;
         }
-        String hay = normalize(rawName).toLowerCase(Locale.ROOT);
 
         // Ganze Woerter, nicht Teile davon: "Rat" ist die Ratte, nicht der "Lift Operator" (ope-rat-or). Die Regel "Rat" hatte im Garden
         // einen Besucher mit Namensschild und Kasten versehen. Zaehlt nur an den Raendern des Musters, die selbst Buchstabe oder Ziffer sind:
