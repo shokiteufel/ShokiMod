@@ -48,10 +48,68 @@ public final class SkyBlockItems {
      */
     public static String idOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
+        return idOf(stack.get(DataComponents.CUSTOM_DATA));
+    }
+
+    /** Die Kennung aus den eigenen Daten eines Stapels, oder null wenn keine Daten da sind oder keine Kennung darin steht */
+    static String idOf(CustomData data) {
+        return data == null ? null : read(data).id;
+    }
+
+    /**
+     * Die "uuid" aus den eigenen Daten eines Stapels ("" wenn keine da steht) - aus demselben Blick in die Daten wie die Kennung.
+     * Wer beides braucht (der Paket-Anschluss je Platz eines Fensters), kopiert die Daten so einmal statt zweimal.
+     */
+    public static String uuidOf(CustomData data) {
+        return data == null ? "" : read(data).uuid;
+    }
+
+    /**
+     * Was aus den eigenen Daten eines Stapels gelesen wurde. Haelt die Daten selbst nur schwach: Liegt der Stapel nirgends mehr,
+     * gibt dieser Eintrag sie frei, und uebrig bleiben zwei kurze Texte.
+     */
+    private static final class Read extends java.lang.ref.WeakReference<CustomData> {
+        /** Die Kennung, oder null wenn es kein SkyBlock-Item ist */
+        final String id;
+        final String uuid;
+
+        Read(CustomData data, String id, String uuid) {
+            super(data);
+            this.id = id;
+            this.uuid = uuid;
+        }
+    }
+
+    /** Eine Zweierpotenz, damit der Platz mit einer Maske gefunden wird. Inventar, offener Behaelter und die Ruestung der Spieler ringsum passen bequem hinein */
+    private static final int READ_SLOTS = 1024;
+    /**
+     * Das zuletzt Gelesene je Datenobjekt, wiedererkannt an der Identitaet.
+     *
+     * Minecraft 26.3 gibt die eigenen Daten nur als Kopie heraus ({@code copyTag()}, eine Tiefkopie; einen lesenden Zugriff ohne
+     * Kopie hat CustomData dort nicht). Die Kennung wird aber fuer denselben Stapel immer wieder gefragt - je Tick fuer das Inventar,
+     * je Partikel-Paket fuer die Ruestung -, und CustomData ist unveraenderlich: dasselbe Objekt hat immer denselben Inhalt. Also wird
+     * je Objekt einmal kopiert und gelesen. Kein WeakHashMap: der fragte equals() und hashCode(), und die gehen bei CustomData
+     * durch die ganzen Daten.
+     *
+     * Feste Groesse, ein Eintrag je Platz; stossen zwei Objekte auf denselben Platz, verdraengt das neue das alte und es wird eben
+     * neu gelesen. Gefragt wird von mehreren Faeden (Spiel, Netz): Ein Eintrag aendert sich nach dem Anlegen nicht mehr, im
+     * schlimmsten Fall liest also ein Faden doppelt - nie falsch.
+     */
+    private static final Read[] READS = new Read[READ_SLOTS];
+
+    private static Read read(CustomData data) {
+        int slot = System.identityHashCode(data) & (READ_SLOTS - 1);
+        Read known = READS[slot];
+        if (known != null && known.refersTo(data)) return known;
 
         CompoundTag tag = data.copyTag();
+        Read fresh = new Read(data, idFromTag(tag), tag.getStringOr("uuid", ""));
+        READS[slot] = fresh;
+        return fresh;
+    }
+
+    /** Die Kennung aus den eigenen Daten, oder null wenn dort keine steht. Rein: gleiche Daten, gleiche Kennung */
+    static String idFromTag(CompoundTag tag) {
         String id = tag.getStringOr("id", "");
         if (id.isEmpty()) return null;
 

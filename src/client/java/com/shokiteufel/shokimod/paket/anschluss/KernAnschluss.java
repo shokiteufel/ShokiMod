@@ -266,7 +266,7 @@ public final class KernAnschluss {
             }
             CustomData daten = s.get(DataComponents.CUSTOM_DATA);
             if (daten != null) {
-                String u = daten.copyTag().getStringOr("uuid", "");
+                String u = com.shokiteufel.shokimod.util.SkyBlockItems.uuidOf(daten);
                 uuid = u.isEmpty() ? null : u;
             }
         }
