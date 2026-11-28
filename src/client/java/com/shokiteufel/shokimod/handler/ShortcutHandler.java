@@ -11,13 +11,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
+
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Tasten, die einen Befehl oder Satz abschicken: Taste druecken, Text geht in den Chat.
@@ -45,8 +43,18 @@ public final class ShortcutHandler {
     /** So viel Pause liegt mindestens zwischen zwei Sendungen: 200 ms wie bei Skyblocker, bis 1.18.9 waren es 400 */
     static final long GAP_MILLIS = 200L;
 
-    /** Welche Tasten bei der letzten Abfrage unten waren - fuer den Augenblick des Druecks */
-    private static Map<Integer, Boolean> wasDown = new HashMap<>();
+    /**
+     * Welche Tasten bei der letzten Abfrage unten waren - fuer den Augenblick des Druecks.
+     *
+     * Abgefragt wird in jedem Bild und in jedem Tick. Frueher entstanden dabei jedes Mal eine Liste, eine Tabelle Taste -> unten
+     * und eine Menge der schon gesehenen Tasten, alle mit verpackten Zahlen; jetzt sind es drei Mengen aus Zahlen, die bleiben
+     * und nur geleert werden. Was sie aussagen, ist dasselbe: Eine Taste, die hier nicht steht, war nicht unten.
+     */
+    private static IntOpenHashSet wasDown = new IntOpenHashSet();
+    /** Die Tasten, die in diesem Durchgang unten sind - wird nach dem Durchgang zu {@link #wasDown} */
+    private static IntOpenHashSet nowDown = new IntOpenHashSet();
+    /** Die Tasten, die in diesem Durchgang schon einen Eintrag hatten: je Taste zaehlt nur der erste angeschaltete */
+    private static final IntOpenHashSet seenKeys = new IntOpenHashSet();
     /** Gedrueckt, aber wegen der Pause noch nicht gesendet - in der Reihenfolge der Druecke, je Taste hoechstens einer */
     private static final java.util.ArrayDeque<Shortcut> queued = new java.util.ArrayDeque<>();
     /** Weit genug zurueck, dass der erste Druck nie in der Pause liegt - und ohne Ueberlauf bei der Rechnung */
@@ -55,7 +63,9 @@ public final class ShortcutHandler {
     private static boolean openRequested = false;
 
     // Die Abfrage "ist die Taste unten?" heisst in 26.1 und 26.2 isKeyDown(Window, int), ab 26.3
-    // isKeyDown(int). Nachgeschaut wird einmal, gerufen je Tick.
+    // isKeyDown(int). Gebaut wird fuer 26.3, dort wird sie direkt gerufen (isDown); das Nachschauen
+    // hier ist nur noch der Rueckfall, falls es die Methode zur Laufzeit doch nicht gibt.
+    private static boolean directMissing = false;
     private static boolean resolved = false;
     private static Method isDownKey;
     private static Method isDownWindowKey;
@@ -177,15 +187,21 @@ public final class ShortcutHandler {
         List<Shortcut> list = ModConfig.INSTANCE.shortcuts;
         ClientPacketListener connection = client.getConnection();
         if (list == null || list.isEmpty() || client.player == null || connection == null) {
-            if (!wasDown.isEmpty()) wasDown = new HashMap<>();
+            if (!wasDown.isEmpty()) wasDown.clear();
             queued.clear();
             return;
         }
 
         // Kein Fenster offen und das Spiel im Vordergrund: Dann gilt ein Druck
         boolean canFire = client.mouseHandler.isMouseGrabbed() && client.isWindowActive();
-        for (Shortcut shortcut : step(list, ShortcutHandler::isDown, canFire, System.currentTimeMillis())) send(connection, shortcut);
+        List<Shortcut> fire = step(list, IS_DOWN, canFire, System.currentTimeMillis());
+        // Fast immer ist nichts zu senden: dann auch keine Schleife ueber die leere Liste
+        if (fire.isEmpty()) return;
+        for (Shortcut shortcut : fire) send(connection, shortcut);
     }
+
+    /** Die Frage an die Tastatur, einmal angelegt */
+    private static final java.util.function.IntPredicate IS_DOWN = ShortcutHandler::isDown;
 
     /** Ein Durchgang: die neuen Druecke erkennen und entscheiden, was jetzt gesendet wird. Mit Uhr und Tastenstand als Parameter, damit sich das ohne Warten pruefen laesst */
     static List<Shortcut> step(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire, long now) {
@@ -205,16 +221,19 @@ public final class ShortcutHandler {
             queued.clear();
             return List.of();
         }
-        for (Shortcut press : pressed) {
-            if (press.key == lastSentKey && now - lastSent < GAP_MILLIS) continue;
-            boolean waiting = false;
-            for (Shortcut other : queued) {
-                if (other.key == press.key) {
-                    waiting = true;
-                    break;
+        // Ohne neuen Druck (der Regelfall, je Bild) gibt es hier nichts durchzugehen
+        if (!pressed.isEmpty()) {
+            for (Shortcut press : pressed) {
+                if (press.key == lastSentKey && now - lastSent < GAP_MILLIS) continue;
+                boolean waiting = false;
+                for (Shortcut other : queued) {
+                    if (other.key == press.key) {
+                        waiting = true;
+                        break;
+                    }
                 }
+                if (!waiting) queued.add(press);
             }
-            if (!waiting) queued.add(press);
         }
         if (queued.isEmpty() || now - lastSent < GAP_MILLIS) return List.of();
 
@@ -226,7 +245,9 @@ public final class ShortcutHandler {
 
     /** Alles vergessen, was von frueher uebrig ist - fuer Pruefungen */
     static void reset() {
-        wasDown = new HashMap<>();
+        wasDown.clear();
+        nowDown.clear();
+        seenKeys.clear();
         queued.clear();
         lastSent = Long.MIN_VALUE / 2;
         lastSentKey = 0;
@@ -241,19 +262,26 @@ public final class ShortcutHandler {
      * zaehlt. Je Taste kommt hoechstens ein Eintrag in Frage: der erste angeschaltete.
      */
     static List<Shortcut> due(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire) {
-        List<Shortcut> out = new java.util.ArrayList<>();
-        Map<Integer, Boolean> now = new HashMap<>();
-        Set<Integer> seen = new HashSet<>();
+        // Eine Liste entsteht erst mit dem ersten neuen Druck - in fast jedem Durchgang also keine
+        List<Shortcut> out = null;
+        IntOpenHashSet now = nowDown;
+        now.clear();
+        seenKeys.clear();
         for (Shortcut shortcut : list) {
-            if (shortcut == null || !shortcut.isActive() || !seen.add(shortcut.key)) continue;
+            if (shortcut == null || !shortcut.isActive() || !seenKeys.add(shortcut.key)) continue;
 
             boolean down = isDown.test(shortcut.key);
-            now.put(shortcut.key, down);
-            boolean before = wasDown.getOrDefault(shortcut.key, false);
-            if (down && !before && canFire) out.add(shortcut);
+            if (down) now.add(shortcut.key);
+            boolean before = wasDown.contains(shortcut.key);
+            if (down && !before && canFire) {
+                if (out == null) out = new java.util.ArrayList<>();
+                out.add(shortcut);
+            }
         }
+        // Erst jetzt gilt der neue Stand - bricht die Abfrage mittendrin ab, bleibt der alte, wie zuvor
+        nowDown = wasDown;
         wasDown = now;
-        return out;
+        return out == null ? List.of() : out;
     }
 
     private static void send(ClientPacketListener connection, Shortcut shortcut) {
@@ -265,6 +293,22 @@ public final class ShortcutHandler {
 
     /** Ist die Taste jetzt unten? Auch fuer die Hotspot-Taste */
     public static boolean isDown(int key) {
+        // 26.3: InputConstants.isKeyDown(int), direkt. Ueber Method.invoke wurde bei jeder Frage die Taste verpackt und ein
+        // Parameterfeld angelegt - und gefragt wird je Bild, je Eintrag. Es ist dieselbe Methode, die das Nachschauen fand
+        if (!directMissing) {
+            try {
+                return InputConstants.isKeyDown(key);
+            } catch (LinkageError e) {
+                // Die Methode fehlt in diesem Spiel: ab jetzt der alte Weg ueber das Nachschauen
+                directMissing = true;
+            } catch (RuntimeException e) {
+                if (!warnedKeys) {
+                    warnedKeys = true;
+                    ShokiMod.LOGGER.warn("[Shortcut] could not read the keyboard", e);
+                }
+                return false;
+            }
+        }
         try {
             if (!resolved) resolve();
             if (isDownKey != null) return (boolean) isDownKey.invoke(null, key);

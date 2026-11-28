@@ -36,7 +36,8 @@ public final class ChatPeek {
         if (!isKey(key) || !FeatureGate.update263()) return false;
         Minecraft client = Minecraft.getInstance();
         boolean playerPresent = client != null && client.player != null;
-        return peeking(key, playerPresent, playerPresent && screenAllows(client.gui.screen()), () -> ShortcutHandler.isDown(key));
+        // Erst die Regel, dann die Tastatur - wie in peeking(), nur ohne je Frage (mehrmals je Bild) ein Objekt fuer die Tastenfrage anzulegen
+        return allowed(key, playerPresent, playerPresent && screenAllows(client.gui.screen())) && ShortcutHandler.isDown(key);
     }
 
     /** Die Hoehe des offenen Chats in Pixeln (die der Spieler eingestellt hat) - mit ihr wird gerechnet, solange der Chat gezeigt wird */
@@ -61,6 +62,11 @@ public final class ChatPeek {
      * @param keyDown      fragt die Tastatur
      */
     static boolean peeking(int key, boolean playerPresent, boolean screenAllows, BooleanSupplier keyDown) {
-        return isKey(key) && playerPresent && screenAllows && keyDown.getAsBoolean();
+        return allowed(key, playerPresent, screenAllows) && keyDown.getAsBoolean();
+    }
+
+    /** Der Teil der Regel vor der Tastatur: gewaehlte Taste, Spieler in der Welt, ein Fenster, das das Tippen nicht braucht */
+    static boolean allowed(int key, boolean playerPresent, boolean screenAllows) {
+        return isKey(key) && playerPresent && screenAllows;
     }
 }
