@@ -59,10 +59,10 @@ class WindowHighlightsTest {
     }
 
     @Test
-    void theFreeColoursKeepTheirFrameAndTheirThinFill() {
-        // Die freien Farben (Auktionen) sind nicht Teil dieser Aenderung
-        assertEquals(0x55, WindowHighlights.fillOf(0xFF55FF55) >>> 24);
-        assertEquals(0xFF55FF55, WindowHighlights.edgeOf(0xFF55FF55));
+    void theFreeColoursOfTheAuctionHouseFillTheSlotJustAsEvenlyAndOpaque() {
+        // Seit 2.7.14 auch die freien Farben (Auktionen): dieselbe gleichmaessige, deckende Fuellung ohne Rand wie die festen
+        assertEquals(0xFF, WindowHighlights.fillOfColour(0xFF55FF55) >>> 24);
+        assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF55FF55));
     }
 
     // ---- Symbole (Order icons)

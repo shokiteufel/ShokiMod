@@ -83,14 +83,19 @@ class WindowHighlightsColourTest {
     }
 
     @Test
-    void theFillIsTheSameColourWithAThirdOfTheOpacityLikeGreenAndGold() {
-        // Gruen und Gold der festen Farben: Rand 0xFF, Fuellung 0x55
-        assertEquals(0x5555FF55, WindowHighlights.fillOf(0xFF55FF55));
-        assertEquals(0x55FFAA00, WindowHighlights.fillOf(0xFFFFAA00));
-        assertEquals(0xFF55FF55, WindowHighlights.edgeOf(0xFF55FF55));
-        // Eine halbe Deckkraft gibt eine halbe Fuellung
-        assertEquals(0x2A112233, WindowHighlights.fillOf(0x80112233));
-        assertEquals(0x80112233, WindowHighlights.edgeOf(0x80112233));
+    void aFreeColourFillsTheSlotEvenlyAndOpaqueLikeGreenAndGold() {
+        // Seit 2.7.14 (Wunsch des Users: das Auktionshaus soll aussehen wie der Basar): kein Drittel Deckkraft, kein Rand - die Farbe selbst, ganz deckend
+        assertEquals(0xFF55FF55, WindowHighlights.fillOfColour(0xFF55FF55));
+        assertEquals(0xFFFFAA00, WindowHighlights.fillOfColour(0xFFFFAA00));
+        assertEquals(0xFF, WindowHighlights.fillOfColour(0xFFFF5555) >>> 24, "deckend, nicht durchscheinend");
+        // Dieselben Farben wie die festen: Sold (55FF55) = Gruen, Underbid (FFAA00) = Gold
+        assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF000000 | 0x55FF55));
+        assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GOLD), WindowHighlights.fillOfColour(0xFF000000 | 0xFFAA00));
+    }
+
+    @Test
+    void aChosenTranslucentColourIsKeptAsChosen() {
+        assertEquals(0x80112233, WindowHighlights.fillOfColour(0x80112233));
     }
 
     @Test

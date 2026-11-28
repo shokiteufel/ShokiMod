@@ -16,8 +16,10 @@ import net.minecraft.world.inventory.Slot;
  * Gezeichnet wird vom Einsprung in {@code AbstractContainerScreen.extractSlot} ({@code SlotBackgroundMixin}) vor dem Stueck, damit es oben liegt; nur Plaetze
  * des Behaelters, nicht die des eigenen Inventars. Ohne Markierung kostet der Aufruf je Platz einen Zahlenvergleich.
  *
- * <p>Die festen Farben fuellen das Feld gleichmaessig und deckend (seit 2.6.10; vorher ein durchscheinendes Feld mit hartem Rand, das wie ein Leuchten aussah). Dazu
- * gibt es kleine Symbole oben links im Platz ({@link #markIcon}), die nach dem Stueck gezeichnet werden: die Order icons im Basar.
+ * <p>Die festen Farben fuellen das Feld gleichmaessig und deckend (seit 2.6.10; vorher ein durchscheinendes Feld mit hartem Rand, das wie ein Leuchten aussah). Die freien
+ * Farben tun es seit 2.7.14 auch (Wunsch des Users, 28.11., mit zwei Bildern: Basar "sehr gut geworden, das bitte auch beim AH so machen"): Das Auktionshaus hatte bis dahin
+ * die alte Form, ein Drittel Deckkraft mit einem ganz deckenden Rand. Dazu gibt es kleine Symbole oben links im Platz ({@link #markIcon}), die nach dem Stueck gezeichnet
+ * werden: die Order icons im Basar.
  */
 public final class WindowHighlights {
 
@@ -33,8 +35,6 @@ public final class WindowHighlights {
      */
     private static final int FILL_GREEN = 0xFF55FF55;
     private static final int FILL_GOLD = 0xFFFFAA00;
-    /** Die Deckkraft der Fuellung bei den freien Farben (deren Rand ist ganz deckend): ein Drittel */
-    private static final int FILL_ALPHA = 0x55;
     /** Mehr Plaetze hat auch die groesste Kiste nicht (sechs Reihen und das Inventar) */
     private static final int MAX_SLOTS = 128;
 
@@ -80,8 +80,8 @@ public final class WindowHighlights {
     // ------------------------------------------------------------------ freie Farben
 
     /**
-     * Einen Platz in einer freien Farbe markieren. {@code argb} ist die Farbe des Randes samt Deckkraft ({@code 0xFF55FF55}); die Fuellung hat dieselbe Farbe mit
-     * einem Drittel der Deckkraft. Eine Farbe ohne Deckkraft (Alpha 0) und Nummern ausserhalb des Fensters werden uebergangen.
+     * Einen Platz in einer freien Farbe markieren. {@code argb} ist die Farbe samt Deckkraft ({@code 0xFF55FF55}); das Feld wird damit gleichmaessig gefuellt, ohne Rand
+     * (wie bei den festen Farben, siehe {@link #fillOfColour}). Eine Farbe ohne Deckkraft (Alpha 0) und Nummern ausserhalb des Fensters werden uebergangen.
      */
     public static void markColour(int slotIndex, int argb) {
         if (slotIndex < 0 || slotIndex >= MAX_SLOTS || (argb >>> 24) == 0) return;
@@ -106,41 +106,22 @@ public final class WindowHighlights {
         return slotIndex >= 0 && slotIndex < MAX_SLOTS ? colours[slotIndex] : 0;
     }
 
-    /** Die Fuellung zu einer freien Farbe: dieselbe Farbe, die Deckkraft im Verhaeltnis wie bei Gruen und Gold (0x55 von 0xFF) */
-    static int fillOf(int argb) {
-        int alpha = (argb >>> 24) * FILL_ALPHA / 0xFF;
-        return (alpha << 24) | (argb & 0xFFFFFF);
-    }
-
-    /** Der Rand zu einer freien Farbe: die Farbe selbst */
-    static int edgeOf(int argb) {
+    /**
+     * Die Fuellung zu einer freien Farbe: die Farbe selbst, so wie sie gewaehlt ist - das Feld gleichmaessig gefuellt, ohne Rand, wie bei Gruen und Gold. Die Auktionen
+     * geben ihre Farben ganz deckend ({@code 0xFF000000 | rgb}); wer eine durchscheinende Farbe setzt, bekommt sie so, wie er sie gesetzt hat.
+     */
+    static int fillOfColour(int argb) {
         return argb;
     }
 
     // ------------------------------------------------------------------ Zeichnen
 
-    /** Vom Einsprung gerufen, kurz bevor das Stueck im Platz gezeichnet wird */
+    /** Vom Einsprung gerufen, kurz bevor das Stueck im Platz gezeichnet wird: das ganze Feld gleichmaessig gefuellt, ohne Rand - die freie Farbe geht vor der festen */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         if ((count == 0 && colourCount == 0) || slot.container instanceof Inventory) return;
         int colour = colourOf(slot.index);
-        if (colour != 0) {
-            box(graphics, slot, fillOf(colour), edgeOf(colour));
-            return;
-        }
-        int fill = fillOfKind(kindOf(slot.index));
-        // Die festen Farben: das ganze Feld gleichmaessig gefuellt, ohne Rand
+        int fill = colour != 0 ? fillOfColour(colour) : fillOfKind(kindOf(slot.index));
         if (fill != 0) graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, fill);
-    }
-
-    /** Die freien Farben: eine durchscheinende Fuellung und ein ganz deckender Rand, einen Punkt breit */
-    private static void box(GuiGraphicsExtractor graphics, Slot slot, int fill, int edge) {
-        int x = slot.x;
-        int y = slot.y;
-        graphics.fill(x, y, x + 16, y + 16, fill);
-        graphics.fill(x, y, x + 16, y + 1, edge);
-        graphics.fill(x, y + 15, x + 16, y + 16, edge);
-        graphics.fill(x, y + 1, x + 1, y + 15, edge);
-        graphics.fill(x + 15, y + 1, x + 16, y + 15, edge);
     }
 
     // ------------------------------------------------------------------ Symbole (Order icons)
