@@ -2,6 +2,7 @@ package com.shokiteufel.shokimod.render.hud;
 
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.gui.HudEditorScreen;
+import com.shokiteufel.shokimod.handler.ItemSearch;
 import com.shokiteufel.shokimod.handler.RecipeCost;
 import com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor;
 import com.shokiteufel.shokimod.util.ItemValue;
@@ -62,9 +63,7 @@ public final class RecipeCostHud {
     static List<Entry> entries(RecipeCost.Cost cost, boolean loading) {
         List<Entry> out = new ArrayList<>(cost.lines().size() + 3);
         for (RecipeCost.Line line : cost.lines()) {
-            RecipeCost.Ingredient ingredient = line.ingredient();
-            String label = "§7" + ingredient.count() + "x §r" + ingredient.colour() + ingredient.name();
-            out.add(new Entry(label, line.priced() ? ItemValue.format(line.total()) : "?", line.priced() ? HudColours.GOLD : HudColours.RED));
+            out.add(new Entry(labelOf(line.ingredient()), line.priced() ? ItemValue.format(line.total()) : "?", line.priced() ? HudColours.GOLD : HudColours.RED));
         }
         // Eine Summe mit einem Fragezeichen: Es fehlt ein Preis, die Zahl ist also zu klein - das muss dranstehen
         String total = ItemValue.format(cost.total()) + (cost.complete() ? "" : "+?");
@@ -74,6 +73,11 @@ public final class RecipeCostHud {
         }
         if (loading) out.add(new Entry("Loading prices...", "", HudColours.GRAY));
         return out;
+    }
+
+    /** Menge und Name einer Zutat, wie sie links in ihrer Zeile stehen: die Menge grau, der Name in seiner Farbe. Der Klick auf diesen Text sucht die Zutat ({@link ItemSearch}) */
+    static String labelOf(RecipeCost.Ingredient ingredient) {
+        return "§7" + ingredient.count() + "x §r" + ingredient.colour() + ingredient.name();
     }
 
     /** Die Ueberschrift: "Craft cost" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
@@ -122,8 +126,22 @@ public final class RecipeCostHud {
     }
 
     /**
-     * Ein Klick: Liegt er auf dem Knopf in der Ueberschrift, wechselt die Preisart, und der Klick ist verbraucht. Sonst bleibt er beim Fenster - der Kasten schluckt keinen
-     * Klick, der nicht auf seinem Knopf liegt (er liegt zwar ueber dem Fenster, aber nicht auf dessen Plaetzen).
+     * Rein: Welche Zutat liegt in dieser Zeile des Kastens? Zeile 0 ist die Ueberschrift, danach kommt je Zutat eine Zeile (die Zeilen der Summe stehen dahinter); gibt die
+     * Nummer der Zutat zurueck, oder -1, wo keine liegt.
+     */
+    static int ingredientRow(int row, int lineCount) {
+        return row >= 1 && row <= lineCount ? row - 1 : -1;
+    }
+
+    /** Rein: Liegt der Klick auf dem Namen der Zutat (Menge und Name, der Text links in der Zeile)? Der Preis rechts und der Leerraum dazwischen zaehlen nicht */
+    static boolean onName(double localX, int labelWidth) {
+        return localX >= 0 && localX < labelWidth;
+    }
+
+    /**
+     * Ein Klick: Liegt er auf dem Knopf in der Ueberschrift, wechselt die Preisart; liegt er auf dem Namen einer Zutat, wird sie gesucht - im Basar, wenn der sie fuehrt, sonst
+     * im Auktionshaus ({@link ItemSearch}). In beiden Faellen ist der Klick verbraucht. Sonst bleibt er beim Fenster - der Kasten schluckt keinen Klick, der nicht auf seinem
+     * Knopf oder einem Namen liegt (er liegt zwar ueber dem Fenster, aber nicht auf dessen Plaetzen).
      */
     public static boolean handleClick(double mouseX, double mouseY) {
         SafariHud.Panel panel = SafariHud.Panel.RECIPE_COST;
@@ -133,15 +151,27 @@ public final class RecipeCostHud {
         float scale = effectiveScale(panel);
         int left = SafariHud.originX(panel);
         int row = content.rowAt(client.font, left, SafariHud.originY(panel), scale, mouseX, mouseY);
-        if (row != 0 || scale <= 0) return false;
+        if (row < 0 || scale <= 0) return false;
 
-        ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.recipeCost;
         double localX = (mouseX - left) / scale - HudPanel.padding();
         Font font = client.font;
-        if (!onButton(localX, font.width(TITLE + TITLE_GAP), font.width(cfg.mode.toString()))) return false;
-        cfg.mode = cfg.mode.other();
-        ModConfig.INSTANCE.saveNow();
-        SafariHud.invalidate(panel);
+        if (row == 0) {
+            ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.recipeCost;
+            if (!onButton(localX, font.width(TITLE + TITLE_GAP), font.width(cfg.mode.toString()))) return false;
+            cfg.mode = cfg.mode.other();
+            ModConfig.INSTANCE.saveNow();
+            SafariHud.invalidate(panel);
+            return true;
+        }
+
+        RecipeCost.Cost cost = RecipeCost.cost();
+        if (cost == null) return false;
+        int index = ingredientRow(row, cost.lines().size());
+        if (index < 0) return false;
+        RecipeCost.Ingredient ingredient = cost.lines().get(index).ingredient();
+        if (!onName(localX, font.width(labelOf(ingredient)))) return false;
+        // Der Klick ist verbraucht, auch wenn die Suche nicht losgeht (die Basar-Liste laedt noch: dann steht eine Zeile im Chat)
+        ItemSearch.start(ingredient.id(), ingredient.name());
         return true;
     }
 

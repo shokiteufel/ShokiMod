@@ -103,6 +103,41 @@ class RecipeCostHudTest {
         assertFalse(RecipeCostHud.onButton(-3, 60, 45), "links vom Kasten");
     }
 
+    // ------------------------------------------------------------------ Klick auf den Namen einer Zutat (suchen)
+
+    @Test
+    void theRowsAfterTheTitleBelongToTheIngredientsInOrder() {
+        // Zeile 0 ist die Ueberschrift, 1 bis n die Zutaten, danach die Summe
+        assertEquals(-1, RecipeCostHud.ingredientRow(0, 3), "die Ueberschrift ist keine Zutat");
+        assertEquals(0, RecipeCostHud.ingredientRow(1, 3));
+        assertEquals(2, RecipeCostHud.ingredientRow(3, 3), "die letzte Zutat");
+        assertEquals(-1, RecipeCostHud.ingredientRow(4, 3), "die Zeile der Summe ist keine Zutat");
+        assertEquals(-1, RecipeCostHud.ingredientRow(-1, 3));
+        assertEquals(-1, RecipeCostHud.ingredientRow(1, 0), "ohne Zutaten nichts");
+    }
+
+    @Test
+    void onlyTheNameOnTheLeftIsClickableNotThePrice() {
+        // Der Text links ist 90 breit: Menge und Name
+        assertTrue(RecipeCostHud.onName(0, 90));
+        assertTrue(RecipeCostHud.onName(89.9, 90));
+        assertFalse(RecipeCostHud.onName(90, 90), "dahinter beginnt der Leerraum bis zum Preis");
+        assertFalse(RecipeCostHud.onName(150, 90), "der Preis rechts");
+        assertFalse(RecipeCostHud.onName(-0.1, 90), "links vom Text");
+    }
+
+    @Test
+    void theLabelHasTheAmountInGreyAndTheNameInItsColour() {
+        assertEquals("§7512x §r§9Agarimoo Tongue", RecipeCostHud.labelOf(new RecipeCost.Ingredient("AGARIMOO_TONGUE", "Agarimoo Tongue", "§9", 512)));
+    }
+
+    @Test
+    void theLinesAndTheirClicksUseTheSameText() {
+        RecipeCost.Ingredient ingredient = ingredient("Enchanted Ice", "§a", 16);
+        RecipeCost.Cost cost = new RecipeCost.Cost(List.of(new RecipeCost.Line(ingredient, 2_000, 32_000)), 32_000, true, 1);
+        assertEquals(RecipeCostHud.labelOf(ingredient), RecipeCostHud.entries(cost, false).get(0).label(), "der Klick misst genau den Text, der in der Zeile steht");
+    }
+
     // ------------------------------------------------------------------ Lage
 
     @Test
