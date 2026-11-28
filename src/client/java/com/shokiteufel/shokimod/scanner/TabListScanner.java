@@ -11,17 +11,12 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.ChatFormatting;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 
 public class TabListScanner {
-
-    /** Farbcodes einer Tab-Zeile. Achtzig Zeilen mal zwanzig Ticks - das lohnt vorbereitet */
-    private static final java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("(?i)§[0-9A-FK-OR]");
 
     private static List<String> previousUnformattedLines = null;
     private static List<String> previousFormattedLines = null;
@@ -64,28 +59,37 @@ public class TabListScanner {
         // Minecraft sie. Wer die Zeilen in Abschnitten liest - "Commissions:" und dann
         // die Auftraege darunter - braucht aber genau die Reihenfolge vom Bildschirm.
         // Hypixel steuert sie ueber die Team-Namen der unsichtbaren Eintraege.
-        List<PlayerInfo> entries = new ArrayList<>(unsorted);
-        entries.sort(Comparator
-                .comparing((PlayerInfo info) -> teamName(scoreboard, info))
-                .thenComparing(info -> info.getProfile().name(), String.CASE_INSENSITIVE_ORDER));
-        List<String> unformattedLines = new ArrayList<>();
-        List<String> formattedLines = new ArrayList<>();
-        // Wie unformattedLines, nur dass Eintraege ohne Anzeigenamen (sie zeigen ihren rohen Profilnamen) leer sind: fuer die Namen der Besucher (2.6.14)
-        List<String> visitorLines = new ArrayList<>();
-
-        for (PlayerInfo entry : entries) {
+        // Das Team steht je Eintrag einmal fest, bevor sortiert wird: im Vergleich nachgeschlagen waren das bei achtzig
+        // Eintraegen rund tausend Griffe ins Scoreboard je Tick, und die Schleife darunter schlug es noch einmal nach
+        @SuppressWarnings("unchecked")
+        TabZeilen.Platz<Seat>[] entries = new TabZeilen.Platz[unsorted.size()];
+        int count = 0;
+        for (PlayerInfo info : unsorted) {
+            if (count == entries.length) break;
             // 26.1.2 における修正ポイント2:
             // getName() -> name() (レコード形式のアクセサ)
-            String profileName = entry.getProfile().name();
-            Component displayName = entry.getTabListDisplayName();
+            String profileName = info.getProfile().name();
+            PlayerTeam team = scoreboard.getPlayersTeam(profileName);
+            entries[count++] = new TabZeilen.Platz<>(team == null ? "" : team.getName(), profileName, new Seat(info, team));
+        }
+        if (count < entries.length) entries = java.util.Arrays.copyOf(entries, count);
+        TabZeilen.ordnen(entries);
+        List<String> unformattedLines = new ArrayList<>(count);
+        List<String> formattedLines = new ArrayList<>(count);
+        // Wie unformattedLines, nur dass Eintraege ohne Anzeigenamen (sie zeigen ihren rohen Profilnamen) leer sind: fuer die Namen der Besucher (2.6.14)
+        List<String> visitorLines = new ArrayList<>(count);
+
+        for (TabZeilen.Platz<Seat> seat : entries) {
+            String profileName = seat.name();
+            Component displayName = seat.eintrag().info().getTabListDisplayName();
             Component nameText = displayName != null ? displayName : Component.literal(profileName);
 
-            PlayerTeam team = scoreboard.getPlayersTeam(profileName);
+            PlayerTeam team = seat.eintrag().team();
             Component decoratedText = team != null ? PlayerTeam.formatNameForTeam(team, nameText) : nameText;
 
             String legacyStr = toLegacyString(decoratedText);
             formattedLines.add(legacyStr);
-            String plain = COLOUR_CODE.matcher(legacyStr).replaceAll("").trim();
+            String plain = TabZeilen.ohneFarbcodes(legacyStr).trim();
             unformattedLines.add(plain);
             visitorLines.add(TabText.isBareProfileName(displayName != null, plain, profileName) ? "" : plain);
         }
@@ -131,10 +135,8 @@ public class TabListScanner {
         }
     }
 
-    /** Der Team-Name eines Eintrags - danach ordnet Minecraft die Tab-Liste */
-    private static String teamName(Scoreboard scoreboard, PlayerInfo info) {
-        PlayerTeam team = scoreboard.getPlayersTeam(info.getProfile().name());
-        return team == null ? "" : team.getName();
+    /** Ein Eintrag der Liste mit seinem Team (null, wenn er in keinem ist) - einmal nachgeschlagen, zum Ordnen und zum Schreiben der Zeile */
+    private record Seat(PlayerInfo info, PlayerTeam team) {
     }
 
     private static String toLegacyString(Component text) {
@@ -142,20 +144,12 @@ public class TabListScanner {
         text.visit((style, part) -> {
             TextColor color = style.getColor();
             if (color != null) {
-                int rgb = color.getValue();
-
                 // 26.2: ChatFormatting kennt seine Farbe nicht mehr selbst - isColor(),
                 // getColor() und getChar() sind weg. Die Zuordnung Farbe -> Code liefert
-                // jetzt TextColor.fromLegacyFormat(); fuer Nicht-Farben (fett, kursiv)
-                // gibt es null. Der Code selbst steckt in toString(), das weiterhin
-                // "§c" liefert - deshalb genuegt append(f) statt eines eigenen Zeichens
-                for (ChatFormatting f : ChatFormatting.values()) {
-                    TextColor legacy = TextColor.fromLegacyFormat(f);
-                    if (legacy != null && legacy.getValue() == rgb) {
-                        sb.append(f);
-                        break;
-                    }
-                }
+                // jetzt TextColor.fromLegacyFormat(); sie steht einmal in einer Tabelle
+                // (TabZeilen), statt je farbigem Stueck alle ChatFormatting durchzugehen
+                String code = TabZeilen.farbcode(color.getValue());
+                if (code != null) sb.append(code);
             }
 
             if (style.isObfuscated()) sb.append("§k");
