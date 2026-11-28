@@ -388,6 +388,14 @@ public final class FeatureGate {
     }
 
     /**
+     * HUD > Editor key: die Taste, die den HUD-Editor oeffnet - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt. Braucht keinen Ort: Wie der Befehl {@code /shoki hud} gilt sie auch ausserhalb von SkyBlock.
+     */
+    public static boolean hudEditorKey() {
+        return ModConfig.INSTANCE.hud.hasEditorKey();
+    }
+
+    /**
      * Inventory > Hunting Box value: die Preise und die Liste in der Hunting Box - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
      * bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

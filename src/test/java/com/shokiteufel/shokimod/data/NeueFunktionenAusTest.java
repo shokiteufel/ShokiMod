@@ -62,6 +62,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.recipeCost.enabled, "Inventory: Recipe cost");
         assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
         assertFalse(c.chatTab.tabComplete.searchItems, "Chat > Tab Complete > Item Search (/ahs, /bz)");
+        assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (keine Taste)");
+        assertFalse(FeatureGate.hudEditorKey(), "die Abfrage der Taste fuer den HUD-Editor in jedem Tick");
         assertFalse(c.inventory.huntingBoxValue.enabled, "Inventory: Hunting Box value");
         assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");

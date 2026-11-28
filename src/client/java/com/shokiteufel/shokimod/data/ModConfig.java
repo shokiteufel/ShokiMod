@@ -9148,6 +9148,16 @@ public class ModConfig extends Config {
         };
 
         @Expose
+        @ConfigOption(name = "Editor key", desc = "A key that opens the panel editor - the same as /shoki hud. It works while no window is open (not in the chat, an inventory or a menu), also outside SkyBlock. Pick a key that does nothing else in the game: a movement key or a hotbar key would open the editor every time you press it. No key until you pick one, so it is off until then.")
+        @ConfigEditorKeybind(defaultKey = -1)
+        public int editorKey = -1;
+
+        /** Ist eine Taste fuer den HUD-Editor gewaehlt? (Werte unter 32 sind keine Tasten, wie bei den anderen Tasten der Mod) */
+        public boolean hasEditorKey() {
+            return editorKey >= 32;
+        }
+
+        @Expose
         @ConfigOption(name = "Editor shows", desc = "In /shoki hud: all panels, so you can place them before switching them on - or only the ones that are on right now.")
         @ConfigEditorBoolean
         public boolean editorShowsAll = true;
