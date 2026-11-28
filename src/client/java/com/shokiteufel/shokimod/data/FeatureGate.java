@@ -387,6 +387,14 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.inventory.recipeCost.enabled;
     }
 
+    /**
+     * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
+     * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
+     */
+    public static boolean itemSearch() {
+        return ModConfig.INSTANCE.inventory.itemSearch.hasKey();
+    }
+
     /** Misc > NPC Daily Limit Tracker: die Verkaufszeilen im Chat zaehlen - nur wenn er an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean npcDayLimit() {
         if (!update263()) return false;

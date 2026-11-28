@@ -204,6 +204,7 @@ public class ModConfig extends Config {
         if (c.inventory.recipeCost == null) c.inventory.recipeCost = new RecipeCostCategory();
         if (c.inventory.recipeCost.mode == null) c.inventory.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
         if (c.inventory.recipeCost.position == null) c.inventory.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
+        if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -5834,6 +5835,33 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Recipe cost", desc = "In the recipe window of any craftable item: a box above the window with what the ingredients cost at the Bazaar, with a small button to switch between Instant Buy and Buy Order.")
         public RecipeCostCategory recipeCost = new RecipeCostCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Item search", desc = "A key that opens the Bazaar or Auction House search for the item under your mouse.")
+        public ItemSearchCategory itemSearch = new ItemSearchCategory();
+    }
+
+    /**
+     * Inventory > Item search: eine Taste, die fuer den Gegenstand unter dem Zeiger die Suche im Basar oder im Auktionshaus oeffnet (Wunsch des Users, 28.11.: "eine BZ/AH-Suche
+     * verbunden mit einem Hotkey; auf dem Item, ueber das man gerade hovert, soll die BZ- oder AH-Suche davon aufgehen"). Die Wahl zwischen beiden trifft {@link
+     * com.shokiteufel.shokimod.handler.ItemSearch}. Von Haus aus keine Taste, also aus.
+     */
+    public static class ItemSearchCategory {
+
+        @ConfigOption(name = "Item search", desc = "Hold the mouse over an item in any window - your inventory, a chest, the Bazaar, the Auction House, a recipe - and press the search key: the Bazaar opens with a search for it (/bz) if the Bazaar sells it, otherwise the Auction House search (/ahs). It works on every item you can point at, also on the ingredients of a recipe. The Craft cost box has the same search on a click on an ingredient's name. No key until you pick one, so it is off until then.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Search key", desc = "The key that starts the search for the item under your mouse. Pick a key that does nothing else in windows: Q drops the item, E closes the inventory, the number keys swap items. No key until you pick one.")
+        @ConfigEditorKeybind(defaultKey = -1)
+        public int searchKey = -1;
+
+        /** Ist eine Taste gewaehlt? (Werte unter 32 sind keine Tasten) */
+        public boolean hasKey() {
+            return searchKey >= 32;
+        }
     }
 
     /** Welcher Basarpreis fuer die Zutaten eines Rezepts zaehlt */

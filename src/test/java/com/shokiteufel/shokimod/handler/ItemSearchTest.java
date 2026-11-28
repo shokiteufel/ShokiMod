@@ -37,8 +37,9 @@ class ItemSearchTest {
     void aVeryLongNameIsCut() {
         String name = "A".repeat(500);
         assertEquals(ItemSearch.MAX_NAME, ItemSearch.sanitize(name).length());
-        assertTrue(ItemSearch.sanitize("word ".repeat(100)).length() <= ItemSearch.MAX_NAME);
-        assertEquals(Math.min(ItemSearch.MAX_NAME, ItemSearch.sanitize("x ".repeat(100)).length()), ItemSearch.sanitize("x ".repeat(100)).length());
+        String words = ItemSearch.sanitize("word ".repeat(100));
+        assertTrue(words.length() <= ItemSearch.MAX_NAME);
+        assertEquals(words.trim(), words, "der Schnitt laesst kein Leerzeichen am Ende stehen");
     }
 
     @Test
