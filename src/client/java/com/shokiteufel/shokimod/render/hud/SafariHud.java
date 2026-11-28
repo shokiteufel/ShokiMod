@@ -146,11 +146,36 @@ public final class SafariHud {
             };
         }
 
+        /**
+         * Meint "Inventory only" bei diesem Kasten nur das eigene Inventar (das Fenster, das man mit der Taste fuer das Inventar oeffnet) und nicht jedes offene Fenster? Bei der
+         * Karte der Plots: Sie stand mit "jedes offene Fenster" auch im Basar, im Auktionshaus und im Handwerks-Fenster (Meldung des Users, 28.11.: "das Plot-Fenster soll sich nur
+         * oeffnen, wenn das normale Inventar auf ist"). "Outside only" bleibt bei allen Kaesten: kein Fenster offen.
+         */
+        public boolean ownInventoryOnly() {
+            return this == GARDEN_PLOTS;
+        }
+
+        /**
+         * Rein: Zeigt sich ein Kasten bei dieser Wahl?
+         *
+         * @param when              die Wahl im HUD-Editor
+         * @param menuOpen          ob irgendein Fenster ausser dem Chat offen ist ({@link SafariHud#menuOpen})
+         * @param ownInventoryOpen  ob das eigene Inventar offen ist
+         * @param ownInventoryOnly  ob "Inventory only" bei diesem Kasten nur das eigene Inventar meint ({@link #ownInventoryOnly})
+         */
+        static boolean showsFor(ModConfig.HudCategory.HudWhen when, boolean menuOpen, boolean ownInventoryOpen, boolean ownInventoryOnly) {
+            return switch (when) {
+                case ALWAYS -> true;
+                case WORLD -> !menuOpen;
+                case INVENTORY -> ownInventoryOnly ? ownInventoryOpen : menuOpen;
+            };
+        }
+
         public boolean showsNow() {
             ModConfig.HudCategory.HudWhen when = ModConfig.INSTANCE.hud.whenFor(name());
             if (when == ModConfig.HudCategory.HudWhen.ALWAYS) return true;
-            boolean fensterOffen = menuOpen();
-            return when == ModConfig.HudCategory.HudWhen.INVENTORY ? fensterOffen : !fensterOffen;
+            boolean ownOnly = ownInventoryOnly();
+            return showsFor(when, menuOpen(), ownOnly && NearbyOverlay.interactive(), ownOnly);
         }
 
         public boolean showsHere() {
