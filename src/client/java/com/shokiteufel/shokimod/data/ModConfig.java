@@ -7160,6 +7160,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean stashCommand = false;
 
+        @Expose
+        @ConfigOption(name = "Item Search (/ahs, /bz)", desc = "Tab-complete item names behind /ahs (Auction House search) and /bz (Bazaar search). Without this switch the server only suggests players there. Type a part of a name - \"glo\" - and the list shows every item with it, the ones that start with it first: \"Glowstone Dust\", \"Glossy Mineral\" ... Press Tab or click a name to take it. /ahs knows every item Hypixel lists; /bz knows what the Bazaar sells, under the name the Bazaar searches for (books with a Roman numeral, such as \"Sunset V\"). The names come from the same lists the mod already loads for prices and need no extra download; until they are loaded the server's own list shows.")
+        @ConfigEditorBoolean
+        public boolean searchItems = false;
+
         /** Was die Mod aus {@code /friend list} gelesen hat: alle Freunde. Keine Einstellung */
         @Expose
         public java.util.List<String> knownFriends = new java.util.ArrayList<>();
@@ -7172,7 +7177,7 @@ public class ModConfig extends Config {
 
         /** Ist irgendein Schalter an? ("Only Best Friends" allein tut nichts) */
         public boolean any() {
-            return warps || islandPlayers || friends || party || guild || vipVisits || gfsSack || viewRecipe || showItem || call || stashCommand;
+            return warps || islandPlayers || friends || party || guild || vipVisits || gfsSack || viewRecipe || showItem || call || stashCommand || searchItems;
         }
     }
 

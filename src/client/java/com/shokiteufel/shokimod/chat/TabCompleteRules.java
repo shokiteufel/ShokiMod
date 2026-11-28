@@ -27,7 +27,10 @@ import static com.shokiteufel.shokimod.chat.CommandSuggestionTree.parent;
  *
  * <p>Abweichungen von SkyHanni: Die Spieler-Befehle bekommen ihre Woerter ({@code accept}, {@code kick}, {@code list} ...) nur, solange mindestens eine der vier
  * Spieler-Quellen (Island Players, Friends, Party, Guild) an ist - bei SkyHanni haben sie immer welche. {@code /gfs} schlaegt (seit 2.6.7 wie bei SkyHanni) die
- * Namen der Gegenstaende vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. Wer in einer ausgeschlossenen Quelle steht (die Party bei {@code /p invite}), fehlt in der Liste auch dann, wenn er in einer anderen
+ * Namen der Gegenstaende vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. {@code /ahs} und {@code /bz} (seit 2.7.20, Meldung des
+ * Users: "bei /ahs glo werden nur Freunde vorgeschlagen und keine Items") schlagen die Namen der Gegenstaende vor ({@link SearchNames}): hinter {@code /ahs} alle der Item-Liste
+ * von Hypixel, hinter {@code /bz} die Waren des Basars; wie bei {@code /call} gilt der ganze Text hinter dem Befehl, weil die Namen Leerzeichen haben. Das ist keine Regel von
+ * SkyHanni, sondern eigene Arbeit. Wer in einer ausgeschlossenen Quelle steht (die Party bei {@code /p invite}), fehlt in der Liste auch dann, wenn er in einer anderen
  * steht. Nicht gebaut sind "Carry Customers" und "VIP Visits": Beide brauchen Daten, die diese Mod nicht hat (die Kunden von SkyHannis
  * Carry Tracker, SkyHannis Liste der Spieler mit Kuchenseelen).
  */
@@ -35,7 +38,7 @@ public final class TabCompleteRules {
 
     /** Die Schalter des Reiters, so wie sie jetzt stehen */
     public record Switches(boolean warps, boolean islandPlayers, boolean friends, boolean onlyBestFriends, boolean party, boolean guild,
-                           boolean gfsSack, boolean viewRecipe, boolean showItem, boolean call, boolean stashCommand, boolean vipVisits) {
+                           boolean gfsSack, boolean viewRecipe, boolean showItem, boolean call, boolean stashCommand, boolean vipVisits, boolean searchItems) {
 
         /** Ist eine der vier Quellen fuer Spielernamen an? */
         public boolean anyPlayerSource() {
@@ -44,7 +47,7 @@ public final class TabCompleteRules {
 
         /** Ist irgendein Schalter an? */
         public boolean any() {
-            return warps || anyPlayerSource() || gfsSack || viewRecipe || showItem || call || stashCommand || vipVisits;
+            return warps || anyPlayerSource() || gfsSack || viewRecipe || showItem || call || stashCommand || vipVisits || searchItems;
         }
     }
 
@@ -82,6 +85,12 @@ public final class TabCompleteRules {
 
         /** Die Spieler mit Kuchenseelen, deren Insel man besucht ({@code /visit ...}) */
         List<String> vipVisits();
+
+        /** Die Namen aller Gegenstaende, wie Hypixels Liste sie schreibt, mit Leerzeichen ("Glowstone Dust") - die Vorschlaege hinter {@code /ahs} */
+        List<String> auctionNames();
+
+        /** Die Namen der Waren des Basars, unter denen {@code /bz} sie findet (Buecher mit roemischer Zahl: "Sunset V") - die Vorschlaege hinter {@code /bz} */
+        List<String> bazaarNames();
     }
 
     /**
@@ -98,7 +107,7 @@ public final class TabCompleteRules {
             "p", "party", "f", "friend", "g", "guild", "w", "msg", "tell", "boop", "boo", "visit", "invite", "ah", "pv", "trade");
 
     /** Die Befehle, die ein Wort bekommen */
-    private static final List<String> SINGLE_COMMANDS = List.of("call", "warp", "viewstash", "gfs", "getfromsacks", "viewrecipe", "show", "showitem", "showoff");
+    private static final List<String> SINGLE_COMMANDS = List.of("call", "warp", "viewstash", "gfs", "getfromsacks", "viewrecipe", "show", "showitem", "showoff", "ahs", "bz");
 
     /** Alle Befehle, die diese Funktion kennt - sie werden beim Start des Spiels angemeldet */
     public static final List<String> COMMANDS;
@@ -127,6 +136,8 @@ public final class TabCompleteRules {
             case "viewstash" -> s.stashCommand();
             case "gfs", "getfromsacks" -> s.gfsSack();
             case "viewrecipe" -> s.viewRecipe();
+            // Die Suche im Auktionshaus und im Basar: ohne Schalter nennt der Server hinter ihnen nur Spieler
+            case "ahs", "bz" -> s.searchItems();
             case "show", "showitem", "showoff" -> s.showItem();
             case "p", "party", "f", "friend", "g", "guild", "w", "msg", "tell", "boop", "boo", "invite", "ah", "pv", "trade" -> s.anyPlayerSource();
             // /visit hat zwei Quellen: die Spieler und die VIP-Namen
@@ -155,6 +166,10 @@ public final class TabCompleteRules {
         } else if (cmd.equals("gfs") || cmd.equals("getfromsacks")) {
             // Wie bei SkyHanni an jeder Wortstelle: wer den Namen mit Leerzeichen tippt, bekommt zum zweiten Wort auch Vorschlaege
             out = containing(src.sackNames(), last);
+        } else if (cmd.equals("ahs") || cmd.equals("bz")) {
+            // Der ganze Text hinter dem Befehl, nicht nur das letzte Wort: Die Namen haben Leerzeichen ("Glowstone Dust"), und "/ahs glowstone d" soll sie finden. Erst die, die mit
+            // dem Text anfangen, dann die, die ihn enthalten - "glo" nennt "Glowstone Dust" vor "Aspect of the Glowing ..."; der Vorschlag ersetzt den ganzen Text hinter dem Befehl
+            return new Result(0, limit(containing(cmd.equals("ahs") ? src.auctionNames() : src.bazaarNames(), typed)));
         } else if (cmd.equals("call")) {
             // Der ganze Text hinter dem Befehl, nicht nur das letzte Wort: Es gibt Namen mit Leerzeichen ("clerk seraphine"), und "/call clerk s" soll sie finden.
             // Bei einem Wort ist es dasselbe wie bisher. SkyHanni vergleicht nur das letzte Wort und fand "clerk seraphine" so nie

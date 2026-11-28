@@ -197,6 +197,30 @@ class TabCompleteCommandsTest {
     }
 
     @Test
+    void theItemSearchSwitchCarriesOverAndTurnsOnAhsAndBzOnly() {
+        assertFalse(TabCompleteCommands.active("ahs"), "von Haus aus aus");
+        assertFalse(TabCompleteCommands.active("bz"));
+        ModConfig.INSTANCE.chatTab.tabComplete.searchItems = true;
+        assertTrue(TabCompleteCommands.switches().searchItems());
+        assertTrue(TabCompleteCommands.active("ahs"));
+        assertTrue(TabCompleteCommands.active("bz"));
+        assertFalse(TabCompleteCommands.active("ah"), "/ah (die Spieler) bleibt aus");
+        assertFalse(TabCompleteCommands.active("call"));
+    }
+
+    @Test
+    void withThe263SwitchOffTheItemSearchRestsToo() {
+        ModConfig.INSTANCE.chatTab.tabComplete.searchItems = true;
+        assertTrue(TabCompleteCommands.active("ahs"));
+        ModConfig.INSTANCE.update263.enabled = false;
+        assertFalse(TabCompleteCommands.switches().searchItems());
+        assertFalse(TabCompleteCommands.active("ahs"));
+        assertFalse(TabCompleteCommands.active("bz"));
+        assertNull(complete("/ahs glo"), "die Liste des Servers gilt unveraendert");
+        assertTrue(ModConfig.INSTANCE.chatTab.tabComplete.searchItems, "der Schalter selbst bleibt, wie er war");
+    }
+
+    @Test
     void withThe263SwitchOffNoSwitchCountsAndNothingIsSuggested() {
         ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
         c.call = true;
@@ -287,6 +311,7 @@ class TabCompleteCommandsTest {
         c.guild = true;
         c.friends = true;
         c.islandPlayers = true;
+        c.searchItems = true;
         PartyRoster.INSTANCE.onLine("You'll be partying with: Plum", "Me");
         for (String name : TabCompleteRules.COMMANDS) {
             // Kein Befehl darf an einem Fehler scheitern, auch wenn seine Quellen leer sind

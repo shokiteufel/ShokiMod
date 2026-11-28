@@ -30,6 +30,8 @@ class TabCompleteRulesTest {
         List<String> items = List.of();
         List<String> sacks = List.of();
         List<String> vip = List.of();
+        List<String> auction = List.of();
+        List<String> bazaar = List.of();
 
         @Override public List<String> islandPlayers() { return island; }
         @Override public String self() { return self; }
@@ -43,20 +45,27 @@ class TabCompleteRulesTest {
         @Override public List<String> itemIds() { return items; }
         @Override public List<String> sackNames() { return sacks; }
         @Override public List<String> vipVisits() { return vip; }
+        @Override public List<String> auctionNames() { return auction; }
+        @Override public List<String> bazaarNames() { return bazaar; }
     }
 
     private static Switches none() {
-        return new Switches(false, false, false, false, false, false, false, false, false, false, false, false);
+        return new Switches(false, false, false, false, false, false, false, false, false, false, false, false, false);
+    }
+
+    /** Nur "Item Search" (/ahs, /bz) an */
+    private static Switches searchOnly() {
+        return new Switches(false, false, false, false, false, false, false, false, false, false, false, false, true);
     }
 
     private static Switches only(boolean warps, boolean island, boolean friends, boolean onlyBest, boolean party, boolean guild, boolean gfs, boolean recipe,
                                  boolean show, boolean call, boolean stash) {
-        return new Switches(warps, island, friends, onlyBest, party, guild, gfs, recipe, show, call, stash, false);
+        return new Switches(warps, island, friends, onlyBest, party, guild, gfs, recipe, show, call, stash, false, false);
     }
 
     /** Nur "VIP Visits" an, dazu (wenn verlangt) die Spieler-Quellen */
     private static Switches vipOnly(boolean island, boolean friends, boolean party, boolean guild) {
-        return new Switches(false, island, friends, false, party, guild, false, false, false, false, false, true);
+        return new Switches(false, island, friends, false, party, guild, false, false, false, false, false, true, false);
     }
 
     private static Switches players(boolean island, boolean friends, boolean party, boolean guild) {
@@ -164,6 +173,97 @@ class TabCompleteRulesTest {
         assertEquals(List.of("helmet"), candidates(TabCompleteRules.suggest("show", "he", s, new Fake())));
         assertEquals(TabCompleteRules.SHOW_SLOTS, candidates(TabCompleteRules.suggest("showitem", "", s, new Fake())));
         assertEquals(List.of("pet"), candidates(TabCompleteRules.suggest("showoff", "pe", s, new Fake())));
+    }
+
+    // ---- /ahs und /bz: Namen von Gegenstaenden statt Spielern (Meldung des Users, 28.11.)
+
+    @Test
+    void ahsCompletesItemNamesTheExampleOfTheUser() {
+        Fake f = new Fake();
+        f.auction = List.of("Aspect of the End", "Glossy Mineral", "Glowstone Dust", "Glowing Mush", "Hyperion");
+        Result r = TabCompleteRules.suggest("ahs", "glo", searchOnly(), f);
+        assertEquals(List.of("Glossy Mineral", "Glowstone Dust", "Glowing Mush"), candidates(r));
+        assertEquals(0, r.wordStart(), "der Vorschlag ersetzt den ganzen Text hinter dem Befehl, nicht nur ein Wort");
+    }
+
+    @Test
+    void ahsPutsTheNamesThatStartWithTheTextBeforeThoseThatOnlyContainIt() {
+        Fake f = new Fake();
+        f.auction = List.of("Aspect of the Glowing End", "Glowstone Dust", "Hyperion");
+        assertEquals(List.of("Glowstone Dust", "Aspect of the Glowing End"), candidates(TabCompleteRules.suggest("ahs", "glow", searchOnly(), f)));
+    }
+
+    @Test
+    void ahsFindsANameWithSpacesAsAWhole() {
+        Fake f = new Fake();
+        f.auction = List.of("Glowstone Dust", "Glowstone Gauntlet", "Gold Ingot");
+        Result r = TabCompleteRules.suggest("ahs", "glowstone d", searchOnly(), f);
+        assertEquals(List.of("Glowstone Dust"), candidates(r));
+        assertEquals(0, r.wordStart());
+        assertEquals(List.of("Glowstone Dust"), candidates(TabCompleteRules.suggest("ahs", "glowstone dust", searchOnly(), f)), "der ganze Name");
+    }
+
+    @Test
+    void ahsIgnoresCaseOfTheTypedTextAndOfTheCommand() {
+        Fake f = new Fake();
+        f.auction = List.of("Hyperion", "Hype Bow");
+        assertEquals(List.of("Hyperion", "Hype Bow"), candidates(TabCompleteRules.suggest("AHS", "HYP", searchOnly(), f)));
+    }
+
+    @Test
+    void ahsWithNothingTypedOffersTheNamesUpToTheLimit() {
+        Fake f = new Fake();
+        List<String> many = new ArrayList<>();
+        for (int i = 0; i < TabCompleteRules.MAX_SUGGESTIONS + 500; i++) many.add("Item " + i);
+        f.auction = many;
+        assertEquals(TabCompleteRules.MAX_SUGGESTIONS, candidates(TabCompleteRules.suggest("ahs", "", searchOnly(), f)).size());
+    }
+
+    @Test
+    void ahsWithNoMatchGivesAnEmptyListSoTheServersListShows() {
+        Fake f = new Fake();
+        f.auction = List.of("Hyperion");
+        assertTrue(candidates(TabCompleteRules.suggest("ahs", "zzzz", searchOnly(), f)).isEmpty());
+    }
+
+    @Test
+    void bzTakesTheBazaarNamesNotTheAuctionNames() {
+        Fake f = new Fake();
+        f.auction = List.of("Hyperion", "Sunset Sword");
+        f.bazaar = List.of("Sunset V", "Sunset IV", "Enchanted Coal");
+        Result r = TabCompleteRules.suggest("bz", "sun", searchOnly(), f);
+        assertEquals(List.of("Sunset V", "Sunset IV"), candidates(r), "der Basar kennt seine Buecher mit roemischer Zahl");
+        assertEquals(0, r.wordStart());
+        assertTrue(candidates(TabCompleteRules.suggest("ahs", "sunset v", searchOnly(), f)).isEmpty(), "/ahs nennt keine Basar-Waren, die nur der Basar kennt");
+    }
+
+    @Test
+    void theSearchCommandsAreOursOnlyWithTheSwitchOn() {
+        assertTrue(TabCompleteRules.handles("ahs", searchOnly()));
+        assertTrue(TabCompleteRules.handles("bz", searchOnly()));
+        assertTrue(TabCompleteRules.handles("AHS", searchOnly()));
+        assertFalse(TabCompleteRules.handles("ahs", none()), "ohne Schalter geht der Befehl unveraendert zum Server");
+        assertFalse(TabCompleteRules.handles("bz", none()));
+        assertNull(TabCompleteRules.suggest("ahs", "glo", none(), new Fake()));
+        assertTrue(TabCompleteRules.COMMANDS.contains("ahs"));
+        assertTrue(TabCompleteRules.COMMANDS.contains("bz"));
+    }
+
+    @Test
+    void theItemSearchSwitchDoesNotTurnOnTheOtherCommands() {
+        Switches s = searchOnly();
+        assertTrue(s.any());
+        assertFalse(s.anyPlayerSource());
+        assertFalse(TabCompleteRules.handles("ah", s), "/ah (die Spieler) ist ein anderer Befehl als /ahs");
+        assertFalse(TabCompleteRules.handles("gfs", s));
+        assertFalse(TabCompleteRules.handles("call", s));
+    }
+
+    @Test
+    void thePlayerSwitchesDoNotTurnOnTheSearchCommands() {
+        Switches s = players(true, true, true, true);
+        assertFalse(TabCompleteRules.handles("ahs", s), "Spieler-Quellen allein reichen nicht: /ahs sucht Gegenstaende");
+        assertFalse(TabCompleteRules.handles("bz", s));
     }
 
     @Test
@@ -382,13 +482,14 @@ class TabCompleteRulesTest {
 
     @Test
     void everyKnownCommandIsDecidedByHandlesNotLeftOut() {
-        Switches all = only(true, true, true, false, true, true, true, true, true, true, true);
+        // Alle Schalter an, auch "Item Search" (/ahs, /bz); VIP Visits bleibt aus, /visit gehoert auch den Spieler-Quellen
+        Switches all = new Switches(true, true, true, false, true, true, true, true, true, true, true, false, true);
         for (String command : TabCompleteRules.COMMANDS) {
             assertTrue(TabCompleteRules.handles(command, all), command);
             assertNotNull(TabCompleteRules.suggest(command, "", all, new Fake()), command);
         }
         assertTrue(TabCompleteRules.COMMANDS.containsAll(List.of("call", "warp", "viewstash", "gfs", "getfromsacks", "viewrecipe", "show", "p", "party", "f", "friend", "g",
-                "guild", "w", "msg", "visit", "invite", "ah", "pv", "trade")));
+                "guild", "w", "msg", "visit", "invite", "ah", "pv", "trade", "ahs", "bz")));
     }
 
     @Test

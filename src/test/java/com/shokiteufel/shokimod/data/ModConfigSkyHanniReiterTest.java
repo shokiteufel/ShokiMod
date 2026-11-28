@@ -246,13 +246,13 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(15, optionsInFoldOut(soundCategory, 136), "fuenfzehn Tierlaute");
         assertTrue(optionNames(soundCategory).contains("Enabled"));
 
-        // Tab Complete: der Infotext und zwoelf Schalter (Carry Customers fehlt mit Absicht, es braucht SkyHannis Carry Tracker)
+        // Tab Complete: der Infotext und dreizehn Schalter (Carry Customers fehlt mit Absicht, es braucht SkyHannis Carry Tracker; "Item Search" ist seit 2.7.20 dazu, eigene Arbeit)
         ProcessedCategory tabCategory = nach(e, "ChatTabCategory.tabComplete");
         assertNotNull(tabCategory);
         assertEquals(chat.getIdentifier(), tabCategory.getParentCategoryId(), "Tab Complete haengt unter Chat");
-        assertEquals(13, tabCategory.getOptions().size(), "Info und zwoelf Schalter: " + optionNames(tabCategory));
+        assertEquals(14, tabCategory.getOptions().size(), "Info und dreizehn Schalter: " + optionNames(tabCategory));
         assertEquals(List.of("Tab Complete", "Warps", "Island Players", "Friends", "Only Best Friends", "Party", "Guild", "VIP Visits", "/gfs Sack", "View Recipe", "Show Item",
-                "Call", "Tab Complete Stash Command"), optionNames(tabCategory), "in der Reihenfolge von SkyHanni");
+                "Call", "Tab Complete Stash Command", "Item Search (/ahs, /bz)"), optionNames(tabCategory), "in der Reihenfolge von SkyHanni, die eigene Option am Ende");
     }
 
     // ---- Chat (Teil 4): Player Messages und Translator, und die ganze Reihenfolge von SkyHannis ChatConfig ----
