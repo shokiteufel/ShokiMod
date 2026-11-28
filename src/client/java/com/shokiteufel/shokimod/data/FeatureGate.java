@@ -388,6 +388,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Hunting Box value: die Preise und die Liste in der Hunting Box - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
+     */
+    public static boolean huntingBoxValue() {
+        return ModConfig.INSTANCE.inventory.huntingBoxValue.enabled;
+    }
+
+    /**
      * Inventory > Book level: die Zahl mit der Stufe auf verzauberten Buechern - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
      * bewusst nicht gefragt. Wird beim Zeichnen jedes Platzes gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
      */

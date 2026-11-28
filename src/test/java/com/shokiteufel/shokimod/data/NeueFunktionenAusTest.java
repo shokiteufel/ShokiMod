@@ -62,6 +62,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.recipeCost.enabled, "Inventory: Recipe cost");
         assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
         assertFalse(c.chatTab.tabComplete.searchItems, "Chat > Tab Complete > Item Search (/ahs, /bz)");
+        assertFalse(c.inventory.huntingBoxValue.enabled, "Inventory: Hunting Box value");
+        assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.sackValue.enabled, "Inventory: Sack value");

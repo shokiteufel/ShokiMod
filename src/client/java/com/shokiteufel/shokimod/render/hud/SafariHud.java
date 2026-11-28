@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -96,6 +96,8 @@ public final class SafariHud {
                 case RECIPE_COST -> RecipeCostHud.shownNow();
                 // Im Fenster eines Sacks mit mindestens einem Posten; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case SACK_VALUE -> SackValueHud.shownNow();
+                // In der Hunting Box mit mindestens einem Shard; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case HUNTING_BOX_VALUE -> HuntingBoxValueHud.shownNow();
             };
         }
 
@@ -146,6 +148,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> "NPC Shop Values";
                 case RECIPE_COST -> "Recipe cost";
                 case SACK_VALUE -> "Sack value";
+                case HUNTING_BOX_VALUE -> "Hunting Box value";
             };
         }
 
@@ -236,6 +239,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudX;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudX;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudX;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudX;
             };
         }
 
@@ -274,6 +278,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudY;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudY;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudY;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudY;
             };
         }
 
@@ -312,6 +317,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale;
             };
         }
 
@@ -446,6 +452,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.inventory.sackValue.hudX = x;
                     ModConfig.INSTANCE.inventory.sackValue.hudY = y;
                 }
+                case HUNTING_BOX_VALUE -> {
+                    ModConfig.INSTANCE.inventory.huntingBoxValue.hudX = x;
+                    ModConfig.INSTANCE.inventory.huntingBoxValue.hudY = y;
+                }
             }
         }
 
@@ -485,6 +495,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha;
             };
         }
 
@@ -526,6 +537,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha = clamped;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha = clamped;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha = clamped;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha = clamped;
             }
         }
 
@@ -565,6 +577,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale = clamped;
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale = clamped;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale = clamped;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale = clamped;
             }
         }
 
@@ -646,6 +659,7 @@ public final class SafariHud {
                 case SHOP_VALUE -> ShopValueHud.build();
                 case RECIPE_COST -> RecipeCostHud.build();
                 case SACK_VALUE -> SackValueHud.build();
+                case HUNTING_BOX_VALUE -> HuntingBoxValueHud.build();
             };
         }
     }
@@ -716,7 +730,8 @@ public final class SafariHud {
         // Sack value neben dem Fenster eines Sacks: ebenso
         float scale = panel == Panel.SHOP_VALUE ? ShopValueHud.effectiveScale(panel)
                 : panel == Panel.RECIPE_COST ? RecipeCostHud.effectiveScale(panel)
-                : panel == Panel.SACK_VALUE ? SackValueHud.effectiveScale(panel) : panel.scale();
+                : panel == Panel.SACK_VALUE ? SackValueHud.effectiveScale(panel)
+                : panel == Panel.HUNTING_BOX_VALUE ? HuntingBoxValueHud.effectiveScale(panel) : panel.scale();
         graphics.pose().pushMatrix();
         graphics.pose().translate(originX(panel), originY(panel));
         graphics.pose().scale(scale, scale);
@@ -747,6 +762,11 @@ public final class SafariHud {
             Integer anchored = SackValueHud.anchoredX(panel);
             if (anchored != null) return anchored;
         }
+        // Hunting Box value steht je nach Einstellung dicht links neben dem Fenster der Box
+        if (panel == Panel.HUNTING_BOX_VALUE) {
+            Integer anchored = HuntingBoxValueHud.anchoredX(panel);
+            if (anchored != null) return anchored;
+        }
         return Math.round(panel.x() * Minecraft.getInstance().getWindow().getGuiScaledWidth());
     }
 
@@ -761,6 +781,10 @@ public final class SafariHud {
         }
         if (panel == Panel.SACK_VALUE) {
             Integer anchored = SackValueHud.anchoredY();
+            if (anchored != null) return anchored;
+        }
+        if (panel == Panel.HUNTING_BOX_VALUE) {
+            Integer anchored = HuntingBoxValueHud.anchoredY();
             if (anchored != null) return anchored;
         }
         return Math.round(panel.y() * Minecraft.getInstance().getWindow().getGuiScaledHeight());

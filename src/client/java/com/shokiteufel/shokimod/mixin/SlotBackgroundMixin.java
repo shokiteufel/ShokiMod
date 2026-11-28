@@ -1,6 +1,7 @@
 package com.shokiteufel.shokimod.mixin;
 
 import com.shokiteufel.shokimod.handler.BookLevels;
+import com.shokiteufel.shokimod.handler.HuntingBoxValue;
 import com.shokiteufel.shokimod.handler.SackValue;
 import com.shokiteufel.shokimod.handler.ShopValues;
 import com.shokiteufel.shokimod.handler.TrashBooks;
@@ -36,6 +37,8 @@ public abstract class SlotBackgroundMixin {
         ShopValues.onSlot(graphics, slot);
         // Inventory > Sack value: der Posten, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet im Sack auf
         SackValue.onSlot(graphics, slot);
+        // Inventory > Hunting Box value: der Shard, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet in der Box auf
+        HuntingBoxValue.onSlot(graphics, slot);
     }
 
     /**

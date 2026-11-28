@@ -207,6 +207,10 @@ public class ModConfig extends Config {
         if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
         // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
         if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
+        // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.huntingBoxValue == null) c.inventory.huntingBoxValue = new HuntingBoxValueCategory();
+        if (c.inventory.huntingBoxValue.mode == null) c.inventory.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
+        if (c.inventory.huntingBoxValue.position == null) c.inventory.huntingBoxValue.position = ShopValuePosition.LEFT_OF_WINDOW;
         if (c.inventory.sackValue == null) c.inventory.sackValue = new SackValueCategory();
         if (c.inventory.sackValue.mode == null) c.inventory.sackValue.mode = SackValueMode.INSTANT_SELL;
         if (c.inventory.sackValue.position == null) c.inventory.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
@@ -5856,6 +5860,53 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Hunting Box value", desc = "In the Hunting Box: the price of a shard in its description (Insta Sell and Sell Order), and a list next to the window with every shard on the page, the total, and a small button to switch between Insta Sell and Sell Order.")
+        public HuntingBoxValueCategory huntingBoxValue = new HuntingBoxValueCategory();
+    }
+
+    /**
+     * Inventory > Hunting Box value: die Preise der Shards in der Hunting Box (Wunsch des Users, 28.11.: "in der Hunting Box soll der Preis der Shards auf dem Item angezeigt werden als
+     * Insta Sell und Sell Order; dazu links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price mit einem Knopf fuer Insta Sell oder Sell Order,
+     * und wieder ein Leuchten, wenn man in der Anzeige ueber den Shard zeigt"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.HuntingBoxValue}). Von Haus aus aus.
+     */
+    public static class HuntingBoxValueCategory {
+
+        @ConfigOption(name = "Hunting Box value", desc = "In the Hunting Box: (1) the description of every shard gets two lines with its price - Insta Sell and Sell Order - each, and for all the shards you own. (2) A list opens next to the window with every shard on the page you are looking at, the most valuable first, with its amount and what it is worth, the total of the page and, below it, the total of all the pages you have looked at (the box has several pages; the mod does not flip them for you, so it says \"page on\" while pages are missing). The small underlined button in the title switches between Insta Sell (what selling right now brings) and Sell Order (what a sell order brings). Point at a line and the shard lights up in the box. A shard that is not sold at the Bazaar uses the lowest BIN; one without any price is left out and counted. The amounts are read from the window itself (\"Owned: 567 Shards\"). Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the prices and the list in the Hunting Box.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Price in description", desc = "Add the Insta Sell and Sell Order price to the description of every shard in the Hunting Box. Only counts while Enabled is on.")
+        @ConfigEditorBoolean
+        public boolean tooltip = true;
+
+        @Expose
+        @ConfigOption(name = "Price", desc = "Which Bazaar price the list and its total use: Insta Sell takes what selling the shards right now brings, Sell Order what a sell order brings (more coins, but it waits until someone buys). You can also click the small button in the title of the list.")
+        @ConfigEditorDropdown
+        public SackValueMode mode = SackValueMode.INSTANT_SELL;
+
+        @Expose
+        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the Hunting Box window, whatever your GUI scale (and is made smaller when there are many shards). Where I put it: the place you set in /shoki hud (the box 'Hunting Box value').")
+        @ConfigEditorDropdown
+        public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.20f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
     }
 
     /**
