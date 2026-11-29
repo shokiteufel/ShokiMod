@@ -62,8 +62,10 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.recipeCost.enabled, "Inventory: Recipe cost");
         assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
         assertFalse(c.chatTab.tabComplete.searchItems, "Chat > Tab Complete > Item Search (/ahs, /bz)");
-        assertFalse(c.fishing.lavaFishing.waterToLava, "Fishing: Lava fishing > Water to Lava");
-        assertFalse(FeatureGate.waterToLava(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");
+        assertFalse(c.fishing.lavaFishing.lavaToWater, "Fishing: Lava fishing > Lava to Water");
+        assertFalse(c.fishing.lavaFishing.colorTint, "Fishing: Lava fishing > Color tint");
+        assertFalse(FeatureGate.lavaToWater(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");
+        assertFalse(FeatureGate.lavaToWaterHideFog(), "der Nebel faellt nur mit Lava to Water weg, auch wenn Hide fog an ist");
         assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (keine Taste)");
         assertFalse(FeatureGate.hudEditorKey(), "die Abfrage der Taste fuer den HUD-Editor in jedem Tick");
         assertFalse(c.inventory.huntingBoxValue.enabled, "Inventory: Hunting Box value");

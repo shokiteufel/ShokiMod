@@ -335,6 +335,7 @@ public class ModConfig extends Config {
         fishing.hookDisplay.customReelInTime = Math.max(0f, Math.min(1f, fishing.hookDisplay.customReelInTime));
         if (fishing.baitDisplay == null) fishing.baitDisplay = new BaitDisplayCategory();
         if (fishing.lavaFishing == null) fishing.lavaFishing = new LavaFishingCategory();
+        fishing.lavaFishing.tintColour = ColourText.forPicker(fishing.lavaFishing.tintColour, 0x3F76E4);
         if (fishing.cocoon == null) fishing.cocoon = new SeaCocoonCategory();
         if (fishing.cocoon.bannerDesign == null) fishing.cocoon.bannerDesign = BannerDesign.ALERT_BAND;
         if (fishing.cocoon.soundFile == null) fishing.cocoon.soundFile = "";
@@ -2367,7 +2368,7 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Lava fishing", desc = "Looks for fishing in or around lava. Water to Lava draws water as lava. Idea from NoammAddons.")
+        @Category(name = "Lava fishing", desc = "Looks for fishing in lava. Lava to Water draws lava as water, so you can see through it. Idea from NoammAddons.")
         public LavaFishingCategory lavaFishing = new LavaFishingCategory();
 
         @Expose
@@ -2392,19 +2393,34 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fishing > Lava fishing: Einstellungen fuer das Angeln in und an Lava (Wunsch des Users, 29.11.: "bei dem Mod Noamm Version 1.3.2 ist ein Water to Lava replace - die Funktion haette ich
-     * gerne bei Shoki Fishing > Lava fishing"). Die Funktion selbst steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
+     * Fishing > Lava fishing: Einstellungen fuer das Angeln in Lava (Wunsch des Users, 29.11.: "Lava to Water" von NoammAddons, "so dass man auch durch die Lava gucken kann"). Die Funktion
+     * selbst steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
      */
     public static class LavaFishingCategory {
 
-        @ConfigOption(name = "Lava fishing", desc = "Settings for fishing in and around lava. They only change how things look on your screen; nothing changes for the game or the server. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from NoammAddons.")
+        @ConfigOption(name = "Lava fishing", desc = "Settings for fishing in lava. They only change how things look on your screen; nothing changes for the game or the server. Nothing happens until you turn on Lava to Water. This is a function of its own: the 26.3 switch does not touch it. Idea from NoammAddons (Lava to Water).")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Water to Lava", desc = "Draws water as lava: every water block - standing and flowing - gets the texture of lava. It is only how it looks, on your screen only: the water is still water for the game and the server, so swimming, fishing and everything else work as before. The view under water and the fog stay as they are (they would otherwise shrink your sight to a few blocks). Nothing happens to the lava itself. The blocks around you are rebuilt when you switch it. Idea from NoammAddons (Water to Lava).")
+        @ConfigOption(name = "Lava to Water", desc = "Draws lava as water: every lava block - standing and flowing - gets the texture of water and is see-through like water, so you can look into and through it. It is only how it looks, on your screen only: the lava is still lava for the game and the server, so it still burns. Be careful - you can no longer tell lava from water by looking at it. The blocks around you are rebuilt when you switch it. Idea from NoammAddons (Lava to Water).")
         @ConfigEditorBoolean
-        public boolean waterToLava = false;
+        public boolean lavaToWater = false;
+
+        @Expose
+        @ConfigOption(name = "Hide fog", desc = "Removes the thick fog you see while your eyes are inside lava, so you can see far through it. Only while Lava to Water is on, and only when you are inside lava.")
+        @ConfigEditorBoolean
+        public boolean hideFog = true;
+
+        @Expose
+        @ConfigOption(name = "Color tint", desc = "Gives the lava a colour of your own instead of the colour of water, on the blocks and for the view inside lava. Pick the colour below.")
+        @ConfigEditorBoolean
+        public boolean colorTint = false;
+
+        @Expose
+        @ConfigOption(name = "Tint colour", desc = "The colour of the lava when Color tint is on. Click the colour to pick one. Opacity and speed in the picker change nothing here.")
+        @ConfigEditorColour
+        public String tintColour = ColourText.ofRgb(0x3F76E4);
     }
 
     /** Fishing > Compact Double Hook Position: wo "DOUBLE HOOK!" in der Fang-Zeile steht */

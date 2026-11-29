@@ -388,11 +388,17 @@ public final class FeatureGate {
     }
 
     /**
-     * Fishing > Lava fishing > Water to Lava: Wasser wird als Lava gezeichnet - nur wenn der Schalter an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * Fishing > Lava fishing > Lava to Water: Lava wird als Wasser gezeichnet - nur wenn der Schalter an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
      * bewusst nicht gefragt. Wird beim Bauen jedes Fluessigkeits-Blocks gefragt, darum nur ein Feldzugriff (ohne Welt-, Ort- oder Fensterabfrage).
      */
-    public static boolean waterToLava() {
-        return ModConfig.INSTANCE.fishing.lavaFishing.waterToLava;
+    public static boolean lavaToWater() {
+        return ModConfig.INSTANCE.fishing.lavaFishing.lavaToWater;
+    }
+
+    /** Fishing > Lava fishing > Hide fog: der Lava-Nebel faellt weg - nur mit Lava to Water und dem Unterschalter. Wird je Bild gefragt, solange man in Lava ist: zwei Feldzugriffe */
+    public static boolean lavaToWaterHideFog() {
+        ModConfig.LavaFishingCategory c = ModConfig.INSTANCE.fishing.lavaFishing;
+        return c.lavaToWater && c.hideFog;
     }
 
     /**

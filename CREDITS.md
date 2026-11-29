@@ -200,8 +200,8 @@ nachgesehen; die Regel gilt, weil RFU sie so hat.
 
 ### NoammAddons (CC0-1.0, Noamm9, `Noamm9/NoammAddons`)
 
-Aus NoammAddons kommt die **Funny Map** (Reiter *Funny Map*) und die Suche des Koerpers bei den **Stern-Mobs** (ikohS > Star mobs). Beides ist in Java
-nachgebaut; die Regeln stammen aus Noamms Quelltext (Zweig `multiversion`, Ordner `features/impl/dungeon/map/` und `utils/dungeons/map/`; die
+Aus NoammAddons kommt die **Funny Map** (Reiter *Funny Map*), die Suche des Koerpers bei den **Stern-Mobs** (ikohS > Star mobs) und **Lava to Water**
+(Fishing > Lava fishing). Alles ist in Java nachgebaut; die Regeln stammen aus Noamms Quelltext (Zweig `multiversion`, Ordner `features/impl/dungeon/map/` und `utils/dungeons/map/`; die
 Stern-Mobs aus `StarMobESP` im Zweig `26.1.2-legacy`):
 
 - Das Raster (11 x 11, Ursprung -185/-185, Raumabstand 32) und der **Welt-Scan** mit dem Kern-Hash der Blocksaeule (y 140 bis 12; Kisten, Kolben,
@@ -211,6 +211,12 @@ Stern-Mobs aus `StarMobESP` im Zweig `26.1.2-legacy`):
 - **Position und Groesse** der Karte aus der Config von Noamm (Liste `hud`, Eintrag "Dungeon Map"): `NoammLage`.
 - Stern-Mobs: der Koerper steht eine Entity-ID vor dem Namensschild (beim Withermancer drei): `StarMobTarget.bodyIdOffset`. Am Mitschnitt von Schiggy
   (09.11.) bei allen 46 Schildern bestaetigt.
+- **Lava to Water** (`features/impl/visual/LavaToWater.kt`, `MixinFluidStateModelSet`, `MixinLavaFogEnvironment`, gelesen an Version 1.2.4): Lava bekommt das
+  Fluessigkeits-Modell von Wasser (Einsprung am Rueckgabewert von `FluidStateModelSet.get`), der Lava-Nebel faellt weg ("Hide fog") und auf Wunsch gibt
+  ein Farbton dem Modell und der Sicht in der Lava eine eigene Farbe ("Color tint", Vorgabe 63/118/228). Nachgebaut als `LavaFishing`,
+  `FluidStateModelSetMixin` und `LavaFogEnvironmentMixin`. Anders: Auf 26.3 liefert `getBaseColor` einen `Vector3fc` statt eines `int`, und der Nebel setzt
+  auch `skyEnd` und `cloudEnd`; die Mixins stehen in einer eigenen, nicht zwingenden Konfiguration (`shokimod-lava.mixins.json`); das Modell mit Farbton
+  wird zwischengemerkt statt bei jedem Aufruf neu gebaut; nach einem Wechsel der Einstellung werden die Abschnitte in Sichtweite neu gebaut.
 
 Die Bilder der Funny Map sind die von NoammAddons (CC0): die vier Haekchen (gruen, weiss, Kreuz, Fragezeichen) und der Pfeil des eigenen Spielers
 unter `assets/shokimod/textures/gui/dungeonmap/` (aus `assets/noammaddons/textures/gui/dungeonmap/`, unveraendert). Der Scan endet wie bei ihm, wenn

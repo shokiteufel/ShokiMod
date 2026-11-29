@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Water to Lava: Der Mixin laesst sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer neuen Fassung als
+ * Fishing > Lava fishing > Lava to Water: Der Mixin laesst sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer neuen Fassung als
  * Erstes bricht: Gibt es die Methode in Minecraft noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist (sonst bricht
  * ein Fehler dort den Spielstart ab). Dass er im laufenden Client greift, ist damit NICHT gezeigt.
  */
@@ -35,7 +35,7 @@ class FluidStateModelSetMixinTest {
     private static final String TARGET = "get(Lnet/minecraft/world/level/material/FluidState;)Lnet/minecraft/client/renderer/block/FluidModel;";
 
     private static Method handler() throws Exception {
-        return FluidStateModelSetMixin.class.getDeclaredMethod("shokimod$waterToLava", FluidState.class, CallbackInfoReturnable.class);
+        return FluidStateModelSetMixin.class.getDeclaredMethod("shokimod$lavaToWater", FluidState.class, CallbackInfoReturnable.class);
     }
 
     @Test
@@ -53,9 +53,9 @@ class FluidStateModelSetMixinTest {
         assertNotNull(inject, "@Inject muss zur Laufzeit lesbar sein");
         assertArrayEquals(new String[] {TARGET}, inject.method());
         assertEquals(0, inject.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
-        assertTrue(inject.cancellable(), "das Modell von Lava ersetzt das von Wasser");
+        assertTrue(inject.cancellable(), "das Modell von Wasser ersetzt das von Lava");
         At at = inject.at()[0];
-        assertEquals("RETURN", at.value(), "nach dem Modell, das Minecraft waehlt: nur das Wasser wird getauscht");
+        assertEquals("RETURN", at.value(), "nach dem Modell, das Minecraft waehlt: nur Lava wird getauscht");
     }
 
     private static JsonObject read(String resource) throws Exception {
