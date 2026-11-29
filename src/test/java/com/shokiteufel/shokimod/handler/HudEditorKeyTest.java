@@ -31,11 +31,42 @@ class HudEditorKeyTest {
     // ------------------------------------------------------------------ wann sie gilt
 
     @Test
-    void itWorksOnlyWithAPlayerAndNoWindowOpen() {
-        assertTrue(HudEditorKey.mayOpen(true, false));
-        assertFalse(HudEditorKey.mayOpen(true, true), "ein offenes Fenster (Chat, Inventar, Menue): nichts tun");
-        assertFalse(HudEditorKey.mayOpen(false, false), "kein Spieler: Titelbild oder Laden");
-        assertFalse(HudEditorKey.mayOpen(false, true));
+    void itWorksWithNoWindowInTheInventoryAndInChestWindowsLikeSkyHanni() {
+        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.NO_SCREEN));
+        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.INVENTORY), "im eigenen Inventar");
+        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.CONTAINER), "in den Menues von Hypixel (Basar, Sack, Hunting Box ...)");
+    }
+
+    @Test
+    void itDoesNothingInOtherWindows() {
+        assertFalse(HudEditorKey.mayOpen(true, HudEditorKey.Where.OTHER), "Chat, Schild, Menue, Fenster mit einem Eingabefeld und der Editor selbst");
+    }
+
+    @Test
+    void itDoesNothingWithoutAPlayer() {
+        for (HudEditorKey.Where where : HudEditorKey.Where.values()) {
+            assertFalse(HudEditorKey.mayOpen(false, where), "kein Spieler: Titelbild oder Laden - " + where);
+        }
+    }
+
+    @Test
+    void theWhereOfNoWindowIsNoScreen() {
+        assertEquals(HudEditorKey.Where.NO_SCREEN, HudEditorKey.whereOf(null));
+    }
+
+    @Test
+    void aSecondPressWithinHalfASecondIsTooSoon() {
+        assertTrue(HudEditorKey.tooSoon(1_000L, 700L), "300 ms nach dem Oeffnen");
+        assertTrue(HudEditorKey.tooSoon(1_199L, 700L), "499 ms");
+        assertFalse(HudEditorKey.tooSoon(1_200L, 700L), "genau eine halbe Sekunde: wieder erlaubt");
+        assertFalse(HudEditorKey.tooSoon(5_000L, 700L));
+        assertFalse(HudEditorKey.tooSoon(1_000L, 0L), "noch nie geoeffnet");
+        assertEquals(500L, HudEditorKey.DEBOUNCE_MILLIS);
+    }
+
+    @Test
+    void enterIsTheOneKeyThatIsNotAllowed() {
+        assertEquals(257, HudEditorKey.KEY_ENTER, "GLFW_KEY_ENTER, wie bei SkyHanni");
     }
 
     // ------------------------------------------------------------------ Einstellung

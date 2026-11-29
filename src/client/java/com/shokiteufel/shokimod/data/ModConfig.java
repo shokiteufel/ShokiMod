@@ -9148,7 +9148,7 @@ public class ModConfig extends Config {
         };
 
         @Expose
-        @ConfigOption(name = "Editor key", desc = "A key that opens the panel editor - the same as /shoki hud. It works while no window is open (not in the chat, an inventory or a menu), also outside SkyBlock. Pick a key that does nothing else in the game: a movement key or a hotbar key would open the editor every time you press it. No key until you pick one, so it is off until then.")
+        @ConfigOption(name = "Editor key", desc = "A key that opens the panel editor - the same as /shoki hud. It works whenever no window is open and also in your inventory and in chest-style windows (the menus of SkyBlock: Bazaar, Auction House, sacks, the Hunting Box ...) - so you can reach a panel that only shows in such a window - but not in the chat, on signs or in windows where you type. It also works outside SkyBlock. Enter cannot be used. Pick a key that does nothing else in the game: a movement key or a hotbar key would open the editor every time you press it. No key until you pick one, so it is off until then.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int editorKey = -1;
 
