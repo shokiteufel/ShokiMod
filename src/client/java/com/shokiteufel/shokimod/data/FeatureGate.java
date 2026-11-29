@@ -388,6 +388,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Fishing > Lava fishing > Water to Lava: Wasser wird als Lava gezeichnet - nur wenn der Schalter an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt. Wird beim Bauen jedes Fluessigkeits-Blocks gefragt, darum nur ein Feldzugriff (ohne Welt-, Ort- oder Fensterabfrage).
+     */
+    public static boolean waterToLava() {
+        return ModConfig.INSTANCE.fishing.lavaFishing.waterToLava;
+    }
+
+    /**
      * HUD > Editor key: die Taste, die den HUD-Editor oeffnet - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
      * bewusst nicht gefragt. Braucht keinen Ort: Wie der Befehl {@code /shoki hud} gilt sie auch ausserhalb von SkyBlock.
      */

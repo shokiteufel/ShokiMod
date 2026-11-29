@@ -334,6 +334,7 @@ public class ModConfig extends Config {
         if (fishing.hookDisplay.customAlertText == null) fishing.hookDisplay.customAlertText = "&c&l!!!";
         fishing.hookDisplay.customReelInTime = Math.max(0f, Math.min(1f, fishing.hookDisplay.customReelInTime));
         if (fishing.baitDisplay == null) fishing.baitDisplay = new BaitDisplayCategory();
+        if (fishing.lavaFishing == null) fishing.lavaFishing = new LavaFishingCategory();
         if (fishing.cocoon == null) fishing.cocoon = new SeaCocoonCategory();
         if (fishing.cocoon.bannerDesign == null) fishing.cocoon.bannerDesign = BannerDesign.ALERT_BAND;
         if (fishing.cocoon.soundFile == null) fishing.cocoon.soundFile = "";
@@ -2364,6 +2365,11 @@ public class ModConfig extends Config {
         @Category(name = "Cocoon settings", desc = "What happens when your Primordial belt or a Blood Shot reforge cocoons a sea creature: a title and a sound for you, a line in the party chat for the others. Idea from SkyHanni.")
         public SeaCocoonCategory cocoon = new SeaCocoonCategory();
 
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Lava fishing", desc = "Looks for fishing in or around lava. Water to Lava draws water as lava. Idea from NoammAddons.")
+        public LavaFishingCategory lavaFishing = new LavaFishingCategory();
+
         @Expose
         @ConfigOption(name = "Shorten Fishing Message", desc = "Shortens the chat line that says what sea creature you caught to \"You caught a Squid!\" (blue, with the name in the colour of the creature). Only the catch line of a sea creature changes; every other line stays. Off until you turn it on. Idea from SkyHanni.")
         @ConfigEditorBoolean
@@ -2383,6 +2389,22 @@ public class ModConfig extends Config {
         public boolean anyChatLine() {
             return shortenFishingMessage || compactDoubleHook;
         }
+    }
+
+    /**
+     * Fishing > Lava fishing: Einstellungen fuer das Angeln in und an Lava (Wunsch des Users, 29.11.: "bei dem Mod Noamm Version 1.3.2 ist ein Water to Lava replace - die Funktion haette ich
+     * gerne bei Shoki Fishing > Lava fishing"). Die Funktion selbst steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
+     */
+    public static class LavaFishingCategory {
+
+        @ConfigOption(name = "Lava fishing", desc = "Settings for fishing in and around lava. They only change how things look on your screen; nothing changes for the game or the server. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from NoammAddons.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Water to Lava", desc = "Draws water as lava: every water block - standing and flowing - gets the texture of lava. It is only how it looks, on your screen only: the water is still water for the game and the server, so swimming, fishing and everything else work as before. The view under water and the fog stay as they are (they would otherwise shrink your sight to a few blocks). Nothing happens to the lava itself. The blocks around you are rebuilt when you switch it. Idea from NoammAddons (Water to Lava).")
+        @ConfigEditorBoolean
+        public boolean waterToLava = false;
     }
 
     /** Fishing > Compact Double Hook Position: wo "DOUBLE HOOK!" in der Fang-Zeile steht */
