@@ -5432,6 +5432,37 @@ public class ModConfig extends Config {
         public double value = 0.0;
     }
 
+    /** Der Stand einer Sorte Leichen im Corpse tracker (fuer einen Reiter des Fensters): dieselben Zahlen wie die Summen, nur fuer diese Sorte */
+    public static class CorpseTypeStand {
+        /** Geoeffnete Leichen dieser Sorte */
+        @Expose
+        public int corpses = 0;
+        /** Verbrauchte Schluessel (eine Sorte braucht hoechstens eine Art Schluessel) */
+        @Expose
+        public int keysUsed = 0;
+        /** Was die verbrauchten Schluessel gekostet haben (Preis beim Oeffnen) */
+        @Expose
+        public double keysCost = 0.0;
+        /** Wie oft der Resourceful-Perk den Schluessel gerettet hat */
+        @Expose
+        public int keysSaved = 0;
+        /** Die Waren, nach Namen */
+        @Expose
+        public java.util.Map<String, CorpseItem> items = new java.util.LinkedHashMap<>();
+        /** Was alle Waren beim Fund wert waren */
+        @Expose
+        public double itemsValue = 0.0;
+        /** Wie viele Waren keinen Preis hatten */
+        @Expose
+        public int unpriced = 0;
+
+        /** Fehlende Teile einer alten oder beschaedigten Datei auffuellen */
+        public void repair() {
+            if (items == null) items = new java.util.LinkedHashMap<>();
+            items.values().removeIf(v -> v == null);
+        }
+    }
+
     /** Eine der letzten Leichen im Corpse tracker */
     public static class CorpseRecent {
         @Expose
@@ -5454,7 +5485,7 @@ public class ModConfig extends Config {
         /** So viele Leichen merkt sich die Liste "recent" */
         public static final int MAX_RECENT = 10;
 
-        @ConfigOption(name = "Corpse tracker", desc = "Counts what the corpses in the Glacite Mineshafts give you. After every corpse one chat line says how much you made or lost - the price of the key is already taken off. The list of everything you got, how many corpses you opened and how many keys they used is in /shoki corpsetracker. The idea is from Skyblocker's corpse tracker.")
+        @ConfigOption(name = "Corpse tracker", desc = "Counts what the corpses in the Glacite Mineshafts give you. After every corpse one chat line says how much you made or lost - the price of the key is already taken off. /shoki corpsetracker opens a window with everything you got, how many corpses you opened and how many keys they used - in four tabs: All, Vanguard, Lapis and Tungsten / Umber. /shoki corpsetracker list prints the same in chat. The idea is from Skyblocker's corpse tracker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -5505,6 +5536,12 @@ public class ModConfig extends Config {
         /** Seit wann gezaehlt wird (Millisekunden seit 1970), 0 = noch nichts */
         @Expose
         public long since = 0L;
+        /**
+         * Der Stand je Sorte (LAPIS, UMBER, TUNGSTEN, VANGUARD) fuer die Reiter des Fensters (/shoki corpsetracker). Gezaehlt wird er erst, seit es die Reiter gibt: Leichen davor stehen nur
+         * in den Summen oben (Reiter All).
+         */
+        @Expose
+        public java.util.Map<String, CorpseTypeStand> byType = new java.util.LinkedHashMap<>();
 
         /** Fehlende Teile einer alten oder beschaedigten Datei auffuellen */
         public void repair() {
@@ -5513,6 +5550,9 @@ public class ModConfig extends Config {
             if (items == null) items = new java.util.LinkedHashMap<>();
             if (recent == null) recent = new java.util.ArrayList<>();
             if (source == null) source = CorpsePriceSource.SELL_ORDER;
+            if (byType == null) byType = new java.util.LinkedHashMap<>();
+            byType.values().removeIf(v -> v == null);
+            for (CorpseTypeStand stand : byType.values()) stand.repair();
         }
 
         /** Alles auf null */
@@ -5526,6 +5566,7 @@ public class ModConfig extends Config {
             unpriced = 0;
             recent.clear();
             since = 0L;
+            if (byType != null) byType.clear();
         }
     }
 

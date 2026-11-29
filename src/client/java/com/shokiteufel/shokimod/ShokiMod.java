@@ -49,6 +49,7 @@ public class ShokiMod implements ClientModInitializer {
     private static boolean openConfigNextTick = false;
     private static boolean openHudNextTick = false;
     private static boolean askResetTrackersNextTick = false;
+    private static boolean openCorpseTrackerNextTick = false;
     private static boolean openPetProfitNextTick = false;
     private static boolean openShardProfitNextTick = false;
     private static boolean openCraftProfitNextTick = false;
@@ -186,6 +187,10 @@ public class ShokiMod implements ClientModInitializer {
             if (askResetTrackersNextTick) {
                 askResetTrackersNextTick = false;
                 com.shokiteufel.shokimod.handler.TrackerResetAll.ask();
+            }
+            if (openCorpseTrackerNextTick) {
+                openCorpseTrackerNextTick = false;
+                client.setScreenAndShow(new com.shokiteufel.shokimod.gui.CorpseTrackerScreen(null));
             }
             if (openPetProfitNextTick) {
                 openPetProfitNextTick = false;
@@ -357,13 +362,19 @@ public class ShokiMod implements ClientModInitializer {
                             com.shokiteufel.shokimod.handler.CorpseProfitCheck.run();
                             return 1;
                         }))
-                        // /shoki corpsetracker -> was die Leichen gebracht haben: Beute, Zahl der Leichen und der verbrauchten Schluessel, Gewinn (Mining > Corpse
-                        // tracker); "reset" setzt den Stand zurueck (nach einer Frage). Auch der Klick auf die Zeile nach einer Leiche fuehrt hierher
+                        // /shoki corpsetracker -> ein Fenster mit dem, was die Leichen gebracht haben: Beute, Zahl der Leichen und der verbrauchten Schluessel, Gewinn,
+                        // in vier Reitern (All, Vanguard, Lapis, Tungsten / Umber) (Mining > Corpse tracker); "list" schreibt dasselbe in den Chat, "reset" setzt den Stand
+                        // zurueck (nach einer Frage). Auch der Klick auf die Zeile nach einer Leiche fuehrt hierher. Das Fenster erst im naechsten Tick, sonst schliesst
+                        // der Chat es sofort wieder
                         .then(ClientCommands.literal("corpsetracker")
                                 .executes(context -> {
-                                    com.shokiteufel.shokimod.handler.CorpseTracker.printList();
+                                    openCorpseTrackerNextTick = true;
                                     return 1;
                                 })
+                                .then(ClientCommands.literal("list").executes(context -> {
+                                    com.shokiteufel.shokimod.handler.CorpseTracker.printList();
+                                    return 1;
+                                }))
                                 .then(ClientCommands.literal("reset").executes(context -> {
                                     // Erst nach dem Befehl: Das Fenster mit der Frage darf nicht vom Schliessen des Chats weggeraeumt werden
                                     Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);

@@ -931,7 +931,8 @@ drinsteckt.
   der Leichen je Sorte, der verbrauchten Schlüssel und dem Gesamtgewinn. Ware ohne Preis (Glacite Powder, Kristalle) zählt dort
   wie hier null. Die Umsetzung ist eigene Arbeit (`CorpseReader`, `CorpseLedger`, `CorpseTracker`): kein Code übernommen. Anders als
   dort liegt der Stand als Zahlen in der Einstellungsdatei (je Sorte, je Ware, die letzten zehn Leichen) statt jeder Leiche einzeln
-  mit Datum, die Preise gelten beim Fund, die Liste steht im Chat (`/shoki corpsetracker`) statt in einem Fenster, die Rettung des
+  mit Datum, die Preise gelten beim Fund, die Liste steht in einem Fenster mit vier Reitern (All, Vanguard, Lapis, Tungsten / Umber; `/shoki corpsetracker`, `CorpseTrackerScreen`, `CorpseView`) und im Chat
+  (`/shoki corpsetracker list`), die Rettung des
   Schlüssels durch den Resourceful-Perk wird berücksichtigt (die Chatzeile wartet 1,5 s darauf), und gelesen wird mit denselben Regeln
   wie beim Profit Tracker (`RareLootParser`).
 

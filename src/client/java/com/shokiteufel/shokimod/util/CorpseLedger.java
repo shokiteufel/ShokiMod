@@ -3,6 +3,7 @@ package com.shokiteufel.shokimod.util;
 import com.shokiteufel.shokimod.data.ModConfig.CorpseItem;
 import com.shokiteufel.shokimod.data.ModConfig.CorpseRecent;
 import com.shokiteufel.shokimod.data.ModConfig.CorpseTrackerCategory;
+import com.shokiteufel.shokimod.data.ModConfig.CorpseTypeStand;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -117,12 +118,34 @@ public final class CorpseLedger {
         }
         c.itemsValue += corpse.itemsValue();
         c.unpriced += corpse.unpriced();
+        addToType(c, corpse);
         CorpseRecent recent = new CorpseRecent();
         recent.type = corpse.type();
         recent.at = corpse.at();
         recent.profit = corpse.profit();
         c.recent.add(0, recent);
         while (c.recent.size() > CorpseTrackerCategory.MAX_RECENT) c.recent.remove(c.recent.size() - 1);
+    }
+
+    /** Dieselbe Leiche in den Stand ihrer Sorte (fuer die Reiter des Fensters): dieselben Zahlen wie in den Summen */
+    private static void addToType(CorpseTrackerCategory c, Corpse corpse) {
+        CorpseTypeStand stand = c.byType.computeIfAbsent(corpse.type(), k -> new CorpseTypeStand());
+        stand.corpses++;
+        if (corpse.usedKey()) {
+            stand.keysUsed++;
+            stand.keysCost += corpse.keyPrice();
+        } else if (corpse.keyId() != null) {
+            stand.keysSaved++;
+        }
+        for (Reward r : corpse.rewards()) {
+            CorpseItem item = stand.items.computeIfAbsent(r.name(), k -> new CorpseItem());
+            item.name = r.name();
+            if (r.id() != null && !r.id().isBlank()) item.id = r.id();
+            item.amount += r.amount();
+            item.value += r.value();
+        }
+        stand.itemsValue += corpse.itemsValue();
+        stand.unpriced += corpse.unpriced();
     }
 
     /**
@@ -138,6 +161,12 @@ public final class CorpseLedger {
         else c.keysUsed.put(corpse.keyId(), used - 1);
         c.keysCost = Math.max(0.0, c.keysCost - corpse.keyPrice());
         c.keysSaved++;
+        CorpseTypeStand stand = c.byType.get(corpse.type());
+        if (stand != null && stand.keysUsed > 0) {
+            stand.keysUsed--;
+            stand.keysCost = Math.max(0.0, stand.keysCost - corpse.keyPrice());
+            stand.keysSaved++;
+        }
         for (CorpseRecent r : c.recent) {
             if (r.at == corpse.at() && r.type.equals(corpse.type())) {
                 r.profit += corpse.keyPrice();
@@ -207,7 +236,7 @@ public final class CorpseLedger {
         return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
     }
 
-    private static String colourOf(double coins) {
+    static String colourOf(double coins) {
         return coins >= 0 ? "§a" : "§c";
     }
 
@@ -241,7 +270,7 @@ public final class CorpseLedger {
             else lines.add("§7" + keyLabel(corpse.keyId()) + ": §c" + (corpse.keyUnknown() ? "price unknown" : "-" + format(corpse.keyPrice())));
         }
         lines.add("§7Loot §6" + format(corpse.itemsValue()) + "§7, total " + colourOf(corpse.profit()) + signed(corpse.profit()));
-        lines.add("§8Click for the list of all corpses");
+        lines.add("§8Click to open the Corpse tracker");
         return lines;
     }
 
