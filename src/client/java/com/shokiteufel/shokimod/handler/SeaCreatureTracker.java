@@ -362,6 +362,24 @@ public final class SeaCreatureTracker {
         ModConfig.INSTANCE.saveNow();
     }
 
+    /**
+     * Alles leeren: die Sitzung samt Uhr, den Gesamtstand und die Staende aller Gebiete ("Total per area" fuehrt je Gebiet einen eigenen) - nicht nur die Ansicht, die gerade offen ist.
+     * Ohne zu speichern; der Teil von {@link #resetEverything}, der sich ohne Platte pruefen laesst.
+     */
+    static void clearAll() {
+        session.clear();
+        clockReset();
+        cfg().counts.clear();
+        cfg().areaCounts.clear();
+        doubleHook = false;
+    }
+
+    /** Der Reset aller Tracker ({@code /shoki resettrackers}, {@link TrackerResetAll}): Sitzung, Total und jedes Gebiet. Die Frage steht dort, nicht hier */
+    public static void resetEverything() {
+        clearAll();
+        ModConfig.INSTANCE.saveNow();
+    }
+
     /** Der Reset-Knopf, im Kasten wie in den Einstellungen: erst fragen - und sagen, welche Ansicht es trifft */
     public static void askReset() {
         com.shokiteufel.shokimod.gui.ResetConfirm.ask("Sea creature tracker",

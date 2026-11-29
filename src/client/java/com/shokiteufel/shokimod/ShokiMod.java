@@ -48,6 +48,7 @@ public class ShokiMod implements ClientModInitializer {
     // sonst schliesst der Chat es sofort wieder. Deshalb erst im naechsten Tick
     private static boolean openConfigNextTick = false;
     private static boolean openHudNextTick = false;
+    private static boolean askResetTrackersNextTick = false;
     private static boolean openPetProfitNextTick = false;
     private static boolean openShardProfitNextTick = false;
     private static boolean openCraftProfitNextTick = false;
@@ -181,6 +182,10 @@ public class ShokiMod implements ClientModInitializer {
                 openHudNextTick = false;
                 client.setScreenAndShow(new HudEditorScreen(null, false));
             }
+            if (askResetTrackersNextTick) {
+                askResetTrackersNextTick = false;
+                com.shokiteufel.shokimod.handler.TrackerResetAll.ask();
+            }
             if (openPetProfitNextTick) {
                 openPetProfitNextTick = false;
                 client.setScreenAndShow(new PetProfitScreen(null));
@@ -287,6 +292,12 @@ public class ShokiMod implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("gui").executes(context -> {
                             openHudNextTick = true;
+                            return 1;
+                        }))
+                        // /shoki resettrackers -> alle Tracker auf null, auch der Gesamtstand (Total): nur ueber diesen Befehl, mit zwei Fragen hintereinander.
+                        // Im naechsten Tick, wie die Fenster oben: Der Chat schliesst sich nach dem Befehl, eine Frage im selben Tick wuerde mit ihm wieder zugehen
+                        .then(ClientCommands.literal("resettrackers").executes(context -> {
+                            askResetTrackersNextTick = true;
                             return 1;
                         }))
                         // /shoki forge -> was die Mod zur Forge weiss und ob die Warnung geprueft wird: Zeilen im Chat, fuer den Fall "die Warnung kommt nicht"

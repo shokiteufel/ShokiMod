@@ -1950,21 +1950,9 @@ public final class ProfitTracker {
     public static void reset() {
         // Geleert wird, was man gerade ansieht - alles andere waere eine Ueberraschung
         switch (view()) {
-            case DAY -> {
-                cfg().dayCounts.clear();
-                cfg().dayCoins.clear();
-                cfg().dayUptimeMillis = 0L;
-            }
-            case TOTAL -> {
-                cfg().totalCounts.clear();
-                cfg().totalUptimeMillis = 0L;
-                cfg().totalStartedAt = 0L;
-            }
-            case SESSION -> {
-                cfg().counts.clear();
-                cfg().uptimeMillis = 0L;
-                cfg().startedAt = 0L;
-            }
+            case DAY -> clearDay();
+            case TOTAL -> clearTotal();
+            case SESSION -> clearSession();
         }
         lastActivityMillis = 0L;
         unconfirmedMillis = 0L;
@@ -1973,5 +1961,48 @@ public final class ProfitTracker {
         invalidateRows();
         ModConfig.INSTANCE.saveNow();
         ShokiMod.LOGGER.info("[Profit] {} reset", view());
+    }
+
+    private static void clearDay() {
+        cfg().dayCounts.clear();
+        cfg().dayCoins.clear();
+        cfg().dayUptimeMillis = 0L;
+    }
+
+    private static void clearTotal() {
+        cfg().totalCounts.clear();
+        cfg().totalUptimeMillis = 0L;
+        cfg().totalStartedAt = 0L;
+    }
+
+    private static void clearSession() {
+        cfg().counts.clear();
+        cfg().uptimeMillis = 0L;
+        cfg().startedAt = 0L;
+    }
+
+    /**
+     * Alle drei Zeitraeume leeren - die Sitzung, den Tag UND den Gesamtstand (Total) -, ohne zu speichern. Die Auswahl der Waren bleibt wie bei {@link #reset}. Der Teil von
+     * {@link #resetEverything}, der sich ohne Platte pruefen laesst.
+     */
+    static void clearAll() {
+        clearSession();
+        clearDay();
+        clearTotal();
+        lastActivityMillis = 0L;
+        unconfirmedMillis = 0L;
+        paused = true;
+        dirty = false;
+        invalidateRows();
+    }
+
+    /**
+     * Der Reset aller Tracker ({@code /shoki resettrackers}, {@link TrackerResetAll}): alle drei Zeitraeume auf einmal, nicht nur die Ansicht, die gerade offen ist. Die Frage steht
+     * dort, nicht hier.
+     */
+    public static void resetEverything() {
+        clearAll();
+        ModConfig.INSTANCE.saveNow();
+        ShokiMod.LOGGER.info("[Profit] session, day and total reset (all trackers)");
     }
 }
