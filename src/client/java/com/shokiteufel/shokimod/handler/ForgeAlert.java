@@ -90,15 +90,36 @@ public final class ForgeAlert {
         return rest < 5L ? minutes + "m" : minutes + "m " + rest + "s";
     }
 
+    private static boolean failedOnce = false;
+
+    /**
+     * Zeigt die Meldung. Ins Log kommt sie zuerst: Die Merker "gewarnt" und "gemeldet" sind zu diesem Zeitpunkt schon gesetzt ({@link ForgeTracker#faellige}), eine Meldung, die jetzt
+     * scheitert, kommt nicht wieder - dann soll wenigstens im Log stehen, dass sie faellig war. Banner und Ton sind getrennt abgesichert: Scheitert das eine (ein kaputtes Design, eine
+     * Ton-Datei, die sich nicht abspielen laesst), soll das andere trotzdem kommen.
+     */
     private static void announce(Minecraft client, List<Meldung> list) {
         String text = text(list);
         if (text.isEmpty()) return;
         ForgeCategory c = cfg();
-        if (c.banner) {
-            DropBanner.show(ModConfig.INSTANCE.chat.banner.designOrDefault(c.bannerDesign), text, "", "", COLOUR, ItemStack.EMPTY);
-        }
-        sound(client);
         ShokiMod.LOGGER.info("[Forge] alert: {}", text);
+        if (c.banner) {
+            try {
+                DropBanner.show(ModConfig.INSTANCE.chat.banner.designOrDefault(c.bannerDesign), text, "", "", COLOUR, ItemStack.EMPTY);
+            } catch (RuntimeException e) {
+                warnOnce("the banner", e);
+            }
+        }
+        try {
+            sound(client);
+        } catch (RuntimeException e) {
+            warnOnce("the sound", e);
+        }
+    }
+
+    private static void warnOnce(String what, RuntimeException e) {
+        if (failedOnce) return;
+        failedOnce = true;
+        ShokiMod.LOGGER.warn("[Forge] alert: {} failed: {}", what, e.toString());
     }
 
     /**

@@ -561,6 +561,44 @@ public final class ForgeTracker {
         return out;
     }
 
+    // ------------------------------------------------------------------ Zustand (/shoki forge)
+
+    /**
+     * Der Zustand der Forge-Warnung in Zeilen, fuer {@code /shoki forge}: die Schalter, ob die Warnung gerade geprueft wird, und je Platz, was die Mod weiss - Gegenstand, Restzeit,
+     * ob schon gewarnt und gemeldet wurde, ob das Ende aus dem Forge-Fenster stammt. Gedacht fuer den Fall "die Warnung kommt nicht": Wer die Zeilen schickt, zeigt, was die Mod in
+     * dem Augenblick sieht (aus, nicht in SkyBlock, schon gemeldet, kein Platz belegt ...), ohne dass man raten muss.
+     *
+     * @param inSkyblock ob die Mod gerade in SkyBlock ist (die Warnung wird nur dort geprueft)
+     */
+    public static List<String> status(long now, boolean inSkyblock) {
+        ForgeCategory c = cfg();
+        List<String> out = new ArrayList<>();
+        out.add("enabled=" + c.enabled + ", alert=" + c.alert + ", early=" + c.alertEarly + " (" + beforeMillis(c) / 1000L + "s), when ready=" + c.alertWhenReady
+                + ", banner=" + c.banner + ", sound=" + c.sound);
+        out.add("in SkyBlock=" + inSkyblock + ", the alert is checked=" + (c.enabled && c.alert && inSkyblock) + ", tab widget alive=" + lebendig(now));
+        List<ForgeSlot> stored = data();
+        boolean any = false;
+        for (int i = 0; i < stored.size(); i++) {
+            ForgeSlot slot = stored.get(i);
+            String line;
+            if (BUSY.equals(slot.state)) {
+                long rest = restMs(i, now);
+                String time = rest > 0L ? ForgeAlert.inTime(rest) + " left" : "ready since " + ForgeAlert.inTime(-rest);
+                line = slot.item + ", " + time + ", warned=" + slot.warned + ", announced=" + slot.announced + ", exact=" + slot.exact;
+            } else if (EMPTY.equals(slot.state)) {
+                line = "empty";
+            } else if (LOCKED.equals(slot.state)) {
+                line = "locked";
+            } else {
+                continue;
+            }
+            any = true;
+            out.add("slot " + (i + 1) + ": " + line);
+        }
+        if (!any) out.add("no slot seen yet - open the Forge window or go to the Dwarven Mines (tab list)");
+        return out;
+    }
+
     // ------------------------------------------------------------------ Vergessen
 
     /** Alle gemerkten Plaetze loeschen - der Knopf "Forget saved times" */

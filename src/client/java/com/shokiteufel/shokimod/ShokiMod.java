@@ -289,6 +289,17 @@ public class ShokiMod implements ClientModInitializer {
                             openHudNextTick = true;
                             return 1;
                         }))
+                        // /shoki forge -> was die Mod zur Forge weiss und ob die Warnung geprueft wird: Zeilen im Chat, fuer den Fall "die Warnung kommt nicht"
+                        .then(ClientCommands.literal("forge").executes(context -> {
+                            net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();
+                            if (game.player != null) {
+                                for (String line : com.shokiteufel.shokimod.handler.ForgeTracker.status(System.currentTimeMillis(),
+                                        com.shokiteufel.shokimod.data.GameState.Server.isSkyblock())) {
+                                    game.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("[Forge] " + line));
+                                }
+                            }
+                            return 1;
+                        }))
                         // /shoki petprofit -> welche Pets sich zu leveln lohnen.
                         // Die Liste wird nicht hier gerechnet, sondern alle halbe Stunde
                         // auf GitHub; das Holen wird schon hier angestossen, damit beim
