@@ -34,6 +34,18 @@ public class WorldTextRenderer {
         renderMineshaftCorpses(client);
         renderGemstoneVeins(client);
         renderSpawnRoute(client);
+        renderCrystalPlaces();
+    }
+
+    /**
+     * Die Orte der Crystal Hollows (Mining > Map): der Name mit der Entfernung ueber jedem gemerkten Ort, in seiner Farbe, ohne Kasten - wie bei Skyblocker. Die Texte liegen
+     * fertig in den Orten und werden alle halbe Sekunde erneuert (CrystalMap), nicht in jedem Bild.
+     */
+    private static void renderCrystalPlaces() {
+        if (!com.shokiteufel.shokimod.handler.CrystalMap.worldNames()) return;
+        for (var found : com.shokiteufel.shokimod.handler.CrystalMap.snapshot()) {
+            renderGizmoLabel(found.label(), found.pos, found.argb);
+        }
     }
 
     /**

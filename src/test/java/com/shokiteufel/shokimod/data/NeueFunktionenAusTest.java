@@ -62,6 +62,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.recipeCost.enabled, "Inventory: Recipe cost");
         assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
         assertFalse(c.chatTab.tabComplete.searchItems, "Chat > Tab Complete > Item Search (/ahs, /bz)");
+        assertFalse(c.mining.map.showMap, "Mining: Map > Show map");
+        assertFalse(c.mining.map.markOwnFinds, "Mining: Map > Mark your own founds");
         assertFalse(c.fishing.lavaFishing.lavaToWater, "Fishing: Lava fishing > Lava to Water");
         assertFalse(c.fishing.lavaFishing.colorTint, "Fishing: Lava fishing > Color tint");
         assertFalse(FeatureGate.lavaToWater(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");

@@ -13,6 +13,7 @@ public class ModConstants {
     public static final String MAP_JERRYS_WORKSHOP = "Jerry's Workshop";
     public static final String MAP_TORRHUS_CANYON = "Torrhus Canyon";
     public static final String MAP_GLACITE_MINESHAFTS = "Glacite Mineshafts";
+    public static final String MAP_CRYSTAL_HOLLOWS = "Crystal Hollows";
 
     // Zeilen der Tab-Liste, aus denen Gebiet und Server kommen
     public static final String TAB_AREA_PREFIX = "Area:";

@@ -81,6 +81,8 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.sprung.SprungMenue.chat(unformattedMsg);
             // Seltene Funde ebenso: bewerten und melden, die Zeile bleibt
             RareLootHandler.onChatMessage(unformattedMsg);
+            // Die Crystal Hollows: eine Zeile, die einen Ort belegt (ein NPC spricht, ein Kristall wird gemeldet), setzt ihn auf die eigene Stelle
+            com.shokiteufel.shokimod.handler.CrystalMap.onChatMessage(unformattedMsg);
             // Ein Pet auf Hoechststufe gehoert in den Kasten - es faellt nie ins Inventar
             com.shokiteufel.shokimod.handler.ProfitTracker.onChatMessage(msg, unformattedMsg);
             // Der Shiny-Ruf eines anderen: nur hoeren, nichts aendern

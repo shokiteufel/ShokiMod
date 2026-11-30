@@ -112,6 +112,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.FrozenBlaze.register();
         com.shokiteufel.shokimod.handler.FishingHookDisplay.register();
         com.shokiteufel.shokimod.handler.CorpseTracker.register();
+        com.shokiteufel.shokimod.handler.CrystalMap.register();
         com.shokiteufel.shokimod.handler.FishingBaitDisplay.register();
         com.shokiteufel.shokimod.handler.SeaCreatureCocoon.register();
         com.shokiteufel.shokimod.handler.SlayerCocoon.register();
@@ -380,6 +381,40 @@ public class ShokiMod implements ClientModInitializer {
                                     Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);
                                     return 1;
                                 })))
+                        // /shoki chwaypoint -> die Orte der Crystal Hollows (Mining > Map): "add" ohne Zahlen zeigt eine Zeile mit Knoepfen, als was die eigene Stelle
+                        // gemerkt werden soll; "add <x> <y> <z> <Ort>" setzt einen Ort (so fuehrt auch jeder Knopf es aus); "remove" zeigt, was man entfernen kann
+                        .then(ClientCommands.literal("chwaypoint")
+                                .then(ClientCommands.literal("add")
+                                        .executes(context -> {
+                                            com.shokiteufel.shokimod.handler.CrystalMap.commandAddHere();
+                                            return 1;
+                                        })
+                                        .then(ClientCommands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                                .then(ClientCommands.argument("y", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                                        .then(ClientCommands.argument("z", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                                                .then(ClientCommands.argument("place", StringArgumentType.greedyString())
+                                                                        .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider
+                                                                                .suggest(com.shokiteufel.shokimod.util.CrystalPlaces.labels(false), builder))
+                                                                        .executes(context -> {
+                                                                            com.shokiteufel.shokimod.handler.CrystalMap.commandAdd(
+                                                                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "x"),
+                                                                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "y"),
+                                                                                    com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "z"),
+                                                                                    StringArgumentType.getString(context, "place"));
+                                                                            return 1;
+                                                                        }))))))
+                                .then(ClientCommands.literal("remove")
+                                        .executes(context -> {
+                                            com.shokiteufel.shokimod.handler.CrystalMap.commandRemoveMenu();
+                                            return 1;
+                                        })
+                                        .then(ClientCommands.argument("place", StringArgumentType.greedyString())
+                                                .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider
+                                                        .suggest(com.shokiteufel.shokimod.util.CrystalPlaces.labels(false), builder))
+                                                .executes(context -> {
+                                                    com.shokiteufel.shokimod.handler.CrystalMap.commandRemove(StringArgumentType.getString(context, "place"));
+                                                    return 1;
+                                                }))))
                         // /shoki translate <Sprachcode> <Text> -> den Text in diese Sprache uebersetzen (Googles Uebersetzer) und in die Zwischenablage legen.
                         // Geht nur auf ausdruecklichen Befehl; es geht genau dieser Text raus
                         .then(ClientCommands.literal("translate")

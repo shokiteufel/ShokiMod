@@ -326,6 +326,13 @@ public class ModConfig extends Config {
         return true;
     }
 
+    /** Mining > Map: fehlt der Block (alte Datei, null), kommt die Vorgabe; die Groesse eines Punktes bleibt zwischen 3 und 12 */
+    static void repairCrystalMap(MiningCategory mining) {
+        if (mining == null) return;
+        if (mining.map == null) mining.map = new CrystalMapCategory();
+        mining.map.markerSize = Math.clamp(mining.map.markerSize, 3, 12);
+    }
+
     static void repairFishingExtras(FishingCategory fishing) {
         if (fishing == null) return;
         // Eine Auswahl mit unbekanntem Namen macht Gson zu null
@@ -639,6 +646,7 @@ public class ModConfig extends Config {
         if (INSTANCE.mining.forge == null) INSTANCE.mining.forge = new ForgeCategory();
         if (INSTANCE.mining.corpseTracker == null) INSTANCE.mining.corpseTracker = new CorpseTrackerCategory();
         INSTANCE.mining.corpseTracker.repair();
+        repairCrystalMap(INSTANCE.mining);
         // Die Vorwarnung der Forge zaehlte bis 2.4.7 in Minuten, jetzt in Sekunden
         if (migrateForgeAlert(INSTANCE.mining.forge)) INSTANCE.saveNow();
         clampForge(INSTANCE.mining.forge);
@@ -1867,6 +1875,11 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Corpse tracker", desc = "What your corpses in the Glacite Mineshafts bring: a chat line after each one with the coins you made or lost (the key already taken off), and a list of everything you got, how many corpses you opened and how many keys they used. Off until you turn it on.")
         public CorpseTrackerCategory corpseTracker = new CorpseTrackerCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Map", desc = "A map of the Crystal Hollows with the places you found, and their names in the world. Idea from Skyblocker's Crystal Hollows map. Off until you turn it on.")
+        public CrystalMapCategory map = new CrystalMapCategory();
 
         /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin uebernommen (siehe {@link #migrateIkohS}) */
         @Expose
@@ -5568,6 +5581,48 @@ public class ModConfig extends Config {
             since = 0L;
             if (byType != null) byType.clear();
         }
+    }
+
+    /**
+     * Mining > Map: die Karte der Crystal Hollows und die Orte darauf (Wunsch des Users, 30.11.: "eine Crystalhollows map selber ... unter Mining > Map", dazu "Mark your own
+     * founds"). Die Idee ist Skyblockers Crystal-Hollows-Karte (LGPL-3.0); die Orte und ihre Farben sind dieselben, der Austausch ueber einen Server fehlt bewusst. Die Arbeit
+     * steht in {@link com.shokiteufel.shokimod.handler.CrystalMap}. Von Haus aus aus.
+     */
+    public static class CrystalMapCategory {
+
+        @ConfigOption(name = "Map", desc = "A map of the Crystal Hollows with the places you have found: Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-d\u00fbm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar, Odawa, Key Guardian and Xalx. Nothing is shared with other players or sent to a server: the places come from what you find yourself and are forgotten when you change lobby, because every lobby has its own. The colours are the ones Skyblocker uses, so you do not have to get used to new ones. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from Skyblocker's Crystal Hollows map.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Show map", desc = "Shows the map while you are in the Crystal Hollows: a square with a coloured dot for every place you found and an arrow for you, north at the top. Move and resize it in /shoki hud (the box 'Crystal Hollows map').")
+        @ConfigEditorBoolean
+        public boolean showMap = false;
+
+        @Expose
+        @ConfigOption(name = "Mark your own founds", desc = "Marks a place when you get there: the mod reads the zone name in the sidebar every two seconds, and a chat line that confirms the place (an NPC talks, a crystal is reported) puts the mark on the spot where you stand. A place that is already marked is never moved. You can also mark a place by hand with /shoki chwaypoint add, which shows a line of buttons to click.")
+        @ConfigEditorBoolean
+        public boolean markOwnFinds = false;
+
+        @Expose
+        @ConfigOption(name = "Show names in the world", desc = "Writes the name and the distance in blocks over every marked place, in its colour, through walls. Only in the Crystal Hollows, and only for places you marked.")
+        @ConfigEditorBoolean
+        public boolean worldNames = true;
+
+        @Expose
+        @ConfigOption(name = "Marker size", desc = "How big a place is drawn on the map, in points. Small places - Fairy Grotto, King Yolkar, Corleone, Odawa, Key Guardian, Xalx - get half of it.")
+        @ConfigEditorSlider(minValue = 3f, maxValue = 12f, minStep = 1f)
+        public int markerSize = 6;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.30f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
     }
 
     public static class ForgeCategory {

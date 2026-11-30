@@ -1,0 +1,213 @@
+package com.shokiteufel.shokimod.render.hud;
+
+import com.shokiteufel.shokimod.handler.CrystalMap;
+import com.shokiteufel.shokimod.util.CrystalPlaces;
+import com.shokiteufel.shokimod.util.CrystalPlaces.Place;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Die Karte der Crystal Hollows (Mining > Map): ein Quadrat, auf dem die gefundenen Orte als farbige Punkte stehen und der Pfeil des Spielers.
+ *
+ * <p>Wunsch des Users (30.11.): "eine Crystalhollows map selber ... unter Mining > Map". Skyblockers Karte ({@code CrystalsHudWidget}, LGPL-3.0, am 30.11.2026 gelesen) legt ein Bild
+ * der Welt darunter; hier gibt es kein Bild, nur einen dunklen Grund mit einem Raster - die Orte und der Pfeil sind es, die zaehlen, und es gibt kein Bild, dessen Herkunft zu klaeren
+ * waere. Die Welt reicht von 202 bis 823 in X und Z und wird auf {@link #MAP} Punkte gelegt; Norden ist oben. Die Orte tragen die Farben von Skyblocker ({@link Place}), kleine Orte
+ * einen halb so grossen Punkt. Der Pfeil ist der der Funny Map (NoammAddons, CC0), gedreht in Blickrichtung.
+ *
+ * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst; Breite und Hoehe haengen nur von der Schrift der Ueberschrift ab.
+ * Gebaut wird er hoechstens viermal je Sekunde (SafariHud) - die Orte stehen dann in Feldern; der Pfeil liest die Stelle des Spielers in jedem Bild, damit er nicht ruckelt.
+ */
+final class CrystalMapPanel extends HudPanel {
+
+    /** Kantenlaenge der Karte in Punkten */
+    static final int MAP = 100;
+    static final String TITLE = "Crystal Hollows";
+    private static final int PAD = HudPanel.padding();
+    private static final int LINE = 10;
+    private static final int GAP = 3;
+    /** Wie viele echte Orte es gibt (ohne "Unknown") */
+    static final int PLACES = Place.values().length - 1;
+
+    private static final int PANEL_BACKGROUND = 0xFF101010;
+    private static final int TOP_EDGE = 0x50FFFFFF;
+    private static final int MAP_EDGE = 0xFF000000;
+    private static final int MAP_BACKGROUND = 0xFF1B1B1B;
+    private static final int GRID = 0x26FFFFFF;
+    private static final int DOT_EDGE = 0xFF000000;
+
+    /** Der Pfeil der Funny Map (NoammAddons, CC0): 7 mal 7, schwarzer Rand, heller Kern */
+    private static final Identifier ARROW = Identifier.fromNamespaceAndPath("shokimod", "textures/gui/dungeonmap/marker.png");
+    private static final int ARROW_SIZE = 10;
+
+    private final int[] dotX;
+    private final int[] dotY;
+    private final int[] dotColour;
+    private final int[] dotSize;
+    private final String caption;
+    /** Im HUD-Editor: der Pfeil steht in der Mitte statt an der Stelle des Spielers */
+    private final boolean sample;
+
+    private Font measuredFont = null;
+    private int titleWidth = 0;
+
+    /**
+     * @param found      die gefundenen Orte (null: kein Satz, dann gelten die Beispiele - im HUD-Editor ausserhalb der Crystal Hollows)
+     * @param markerSize die Grundgroesse eines Punktes in Punkten
+     */
+    CrystalMapPanel(CrystalMap.Found[] found, boolean sample, int markerSize) {
+        this.sample = sample;
+        int n = found == null ? SAMPLE.length : found.length;
+        dotX = new int[n];
+        dotY = new int[n];
+        dotColour = new int[n];
+        dotSize = new int[n];
+        int real = 0;
+        for (int i = 0; i < n; i++) {
+            Place place = found == null ? SAMPLE[i].place : found[i].place;
+            double x = found == null ? SAMPLE[i].x : found[i].x + 0.5;
+            double z = found == null ? SAMPLE[i].z : found[i].z + 0.5;
+            dotX[i] = CrystalPlaces.mapPos(x, MAP);
+            dotY[i] = CrystalPlaces.mapPos(z, MAP);
+            dotColour[i] = 0xFF000000 | place.rgb;
+            dotSize[i] = dotSize(place.small, markerSize);
+            if (place.real()) real++;
+        }
+        this.caption = caption(real, found == null);
+    }
+
+    /** Ein Ort im Beispiel des HUD-Editors */
+    private record Sample(Place place, int x, int z) {
+    }
+
+    private static final Sample[] SAMPLE = {
+            new Sample(Place.JUNGLE_TEMPLE, 300, 330),
+            new Sample(Place.MINES_OF_DIVAN, 700, 300),
+            new Sample(Place.GOBLIN_QUEENS_DEN, 720, 700),
+            new Sample(Place.LOST_PRECURSOR_CITY, 330, 700),
+            new Sample(Place.FAIRY_GROTTO, 450, 280),
+            new Sample(Place.KHAZAD_DUM, 560, 760)
+    };
+
+    // ------------------------------------------------------------------ Mass und Texte (rein)
+
+    /** Die Kantenlaenge eines Punktes: ein kleiner Ort hat die halbe Groesse, nie unter 2 Punkten */
+    static int dotSize(boolean small, int base) {
+        int size = Math.max(2, base);
+        return small ? Math.max(2, size / 2) : size;
+    }
+
+    /** Die Zeile unter der Karte: wie viele der Orte gefunden sind. Im Beispiel des HUD-Editors eine feste Zahl */
+    static String caption(int found, boolean sample) {
+        if (sample) return "§73 of " + PLACES + " found";
+        if (found == 0) return "§8Nothing found yet";
+        return "§7" + found + " of " + PLACES + " found";
+    }
+
+    static int widthFor(int titleWidth) {
+        return Math.max(MAP + 2, titleWidth) + PAD * 2;
+    }
+
+    static int heightFor() {
+        return PAD + LINE + GAP + MAP + 2 + GAP + LINE + PAD;
+    }
+
+    /** Wo die Karte (mit ihrem Rand) im Kasten oben beginnt */
+    static int mapTop() {
+        return PAD + LINE + GAP + 1;
+    }
+
+    /** Die linke Kante der Karte im Kasten: mittig, falls die Ueberschrift breiter sein sollte */
+    static int mapLeft(int titleWidth) {
+        return PAD + 1 + (Math.max(MAP + 2, titleWidth) - (MAP + 2)) / 2;
+    }
+
+    String captionText() {
+        return caption;
+    }
+
+    private void measure(Font font) {
+        if (font == measuredFont) return;
+        measuredFont = font;
+        titleWidth = font.width(TITLE);
+    }
+
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Override
+    public int width(Font font) {
+        measure(font);
+        return widthFor(titleWidth);
+    }
+
+    @Override
+    public int height() {
+        return heightFor();
+    }
+
+    // ------------------------------------------------------------------ Zeichnen
+
+    private static int withAlpha(int colour, float alpha) {
+        int a = Math.round(((colour >>> 24) & 0xFF) * Math.clamp(alpha, 0f, 1f));
+        return (a << 24) | (colour & 0xFFFFFF);
+    }
+
+    @Override
+    public void render(GuiGraphicsExtractor graphics, Font font, int left, int top, float alpha) {
+        measure(font);
+        int right = left + widthFor(titleWidth);
+        graphics.fill(left, top, right, top + heightFor(), withAlpha(PANEL_BACKGROUND, alpha));
+        graphics.fill(left, top, right, top + 1, withAlpha(TOP_EDGE, alpha));
+        graphics.text(font, TITLE, left + PAD, top + PAD, HudColours.GOLD, true);
+
+        int mx = left + mapLeft(titleWidth);
+        int my = top + mapTop();
+        graphics.fill(mx - 1, my - 1, mx + MAP + 1, my + MAP + 1, MAP_EDGE);
+        graphics.fill(mx, my, mx + MAP, my + MAP, MAP_BACKGROUND);
+        // Ein Raster aus vier mal vier Feldern: zum Abschaetzen, wo etwas liegt
+        for (int i = 1; i < 4; i++) {
+            int offset = i * MAP / 4;
+            graphics.fill(mx + offset, my, mx + offset + 1, my + MAP, GRID);
+            graphics.fill(mx, my + offset, mx + MAP, my + offset + 1, GRID);
+        }
+
+        for (int i = 0; i < dotX.length; i++) {
+            int half = dotSize[i] / 2;
+            int x0 = mx + dotX[i] - half;
+            int y0 = my + dotY[i] - half;
+            graphics.fill(x0 - 1, y0 - 1, x0 + dotSize[i] + 1, y0 + dotSize[i] + 1, DOT_EDGE);
+            graphics.fill(x0, y0, x0 + dotSize[i], y0 + dotSize[i], dotColour[i]);
+        }
+
+        drawPlayer(graphics, mx, my);
+
+        graphics.text(font, caption, left + PAD, my + MAP + 1 + GAP, HudColours.WHITE, true);
+    }
+
+    /** Der Pfeil des Spielers, in Blickrichtung gedreht (Norden ist oben, wie bei der Funny Map) - die Stelle wird in jedem Bild gelesen, damit er nicht ruckelt */
+    private void drawPlayer(GuiGraphicsExtractor graphics, int mx, int my) {
+        double worldX = (CrystalPlaces.MIN_XZ + CrystalPlaces.MAX_XZ) / 2.0;
+        double worldZ = worldX;
+        double yaw = 180.0;
+        if (!sample) {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return;
+            worldX = player.getX();
+            worldZ = player.getZ();
+            yaw = player.getYRot() + 180.0;
+        }
+        int px = mx + CrystalPlaces.mapPos(worldX, MAP);
+        int py = my + CrystalPlaces.mapPos(worldZ, MAP);
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(px, py);
+        graphics.pose().rotate((float) Math.toRadians(yaw));
+        graphics.blit(RenderPipelines.GUI_TEXTURED, ARROW, -ARROW_SIZE / 2, -ARROW_SIZE / 2, 0f, 0f, ARROW_SIZE, ARROW_SIZE, ARROW_SIZE, ARROW_SIZE, 0xFFFFFFFF);
+        graphics.pose().popMatrix();
+    }
+}

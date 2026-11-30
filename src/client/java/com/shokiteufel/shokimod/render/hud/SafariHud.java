@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -98,6 +98,8 @@ public final class SafariHud {
                 case SACK_VALUE -> SackValueHud.shownNow();
                 // In der Hunting Box mit mindestens einem Shard; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case HUNTING_BOX_VALUE -> HuntingBoxValueHud.shownNow();
+                // In den Crystal Hollows; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case CRYSTAL_MAP -> CrystalMapHud.shownNow();
             };
         }
 
@@ -149,6 +151,7 @@ public final class SafariHud {
                 case RECIPE_COST -> "Recipe cost";
                 case SACK_VALUE -> "Sack value";
                 case HUNTING_BOX_VALUE -> "Hunting Box value";
+                case CRYSTAL_MAP -> "Crystal Hollows map";
             };
         }
 
@@ -240,6 +243,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudX;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudX;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudX;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
             };
         }
 
@@ -279,6 +283,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudY;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudY;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudY;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
             };
         }
 
@@ -318,6 +323,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
             };
         }
 
@@ -456,6 +462,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.inventory.huntingBoxValue.hudX = x;
                     ModConfig.INSTANCE.inventory.huntingBoxValue.hudY = y;
                 }
+                case CRYSTAL_MAP -> {
+                    ModConfig.INSTANCE.mining.map.hudX = x;
+                    ModConfig.INSTANCE.mining.map.hudY = y;
+                }
             }
         }
 
@@ -496,6 +506,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
             };
         }
 
@@ -538,6 +549,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha = clamped;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha = clamped;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha = clamped;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
             }
         }
 
@@ -578,6 +590,7 @@ public final class SafariHud {
                 case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale = clamped;
                 case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale = clamped;
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale = clamped;
+                case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;
             }
         }
 
@@ -660,6 +673,7 @@ public final class SafariHud {
                 case RECIPE_COST -> RecipeCostHud.build();
                 case SACK_VALUE -> SackValueHud.build();
                 case HUNTING_BOX_VALUE -> HuntingBoxValueHud.build();
+                case CRYSTAL_MAP -> CrystalMapHud.build();
             };
         }
     }
