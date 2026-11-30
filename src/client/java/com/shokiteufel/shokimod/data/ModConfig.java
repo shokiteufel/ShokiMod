@@ -1878,7 +1878,7 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Map", desc = "A map of the Crystal Hollows with the places you found, and their names in the world. Idea from Skyblocker's Crystal Hollows map. Off until you turn it on.")
+        @Category(name = "Map", desc = "A map of the Crystal Hollows with the places you found or read from chat, their names in the world, and sharing them with your party (/shoki sharechwaypoints). Idea from Skyblocker's Crystal Hollows map. Off until you turn it on.")
         public CrystalMapCategory map = new CrystalMapCategory();
 
         /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin uebernommen (siehe {@link #migrateIkohS}) */
@@ -5590,7 +5590,7 @@ public class ModConfig extends Config {
      */
     public static class CrystalMapCategory {
 
-        @ConfigOption(name = "Map", desc = "A map of the Crystal Hollows with the places you have found: Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-d\u00fbm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar, Odawa, Key Guardian and Xalx. Nothing is shared with other players or sent to a server: the places come from what you find yourself and are forgotten when you change lobby, because every lobby has its own. The colours are the ones Skyblocker uses, so you do not have to get used to new ones. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from Skyblocker's Crystal Hollows map.")
+        @ConfigOption(name = "Map", desc = "A map of the Crystal Hollows with the places you have found: Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-d\u00fbm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar, Odawa, Key Guardian and Xalx. Nothing is sent to a server: the places come from what you find yourself, from coordinates other players post in chat, and from what you enter by hand, and they are forgotten when you change lobby, because every lobby has its own. /shoki sharechwaypoints writes the places you marked into your party chat, one short line each (for example \"Jungle Temple: 500, 70, 400\") - only when you type it; this mod and Skyblocker read such lines. The colours are the ones Skyblocker uses, so you do not have to get used to new ones. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from Skyblocker's Crystal Hollows map.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -5603,6 +5603,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Mark your own founds", desc = "Marks a place when you get there: the mod reads the zone name in the sidebar every two seconds, and a chat line that confirms the place (an NPC talks, a crystal is reported) puts the mark on the spot where you stand. A place that is already marked is never moved. You can also mark a place by hand with /shoki chwaypoint add, which shows a line of buttons to click.")
         @ConfigEditorBoolean
         public boolean markOwnFinds = false;
+
+        @Expose
+        @ConfigOption(name = "Get Structure Coordinates from Chat", desc = "Reads the chat in the Crystal Hollows for coordinates that other players post, for example \"Jungle Temple: 500, 70, 400\" or \"x: 500, y: 70, z: 400\". If the message names the place, it is marked at once; if it only has numbers, a line of buttons appears - click the place it should be saved as (the names have the colours Skyblocker uses). Messages from Skyblocker's share are understood too. Only coordinates inside the Crystal Hollows count, and a place that is already marked is never moved.")
+        @ConfigEditorBoolean
+        public boolean fromChat = false;
 
         @Expose
         @ConfigOption(name = "Show names in the world", desc = "Writes the name and the distance in blocks over every marked place, in its colour, through walls. Only in the Crystal Hollows, and only for places you marked.")

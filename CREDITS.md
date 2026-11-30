@@ -936,6 +936,19 @@ drinsteckt.
   Schlüssels durch den Resourceful-Perk wird berücksichtigt (die Chatzeile wartet 1,5 s darauf), und gelesen wird mit denselben Regeln
   wie beim Profit Tracker (`RareLootParser`).
 
+- **Skyblocker** (LGPL-3.0-or-later, `SkyblockerMod/Skyblocker`) — die Crystal-Hollows-Karte (Mining > Map, seit 2.8.11, am 30.11.2026 am Klon gelesen, Stand 23.11.:
+  `skyblock/dwarven/CrystalsLocationsManager.java`, `CrystalsHudWidget.java`, `MiningLocationLabel.java` mit `CrystalHollowsLocationsCategory`). Von dort stammen die Idee, die
+  13 Ortstypen mit ihren Namen und Farben (Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-dûm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar,
+  Odawa, Key Guardian, Xalx, Unknown; Purple und Orange aus `DyeColor#getTextColor`), die Zeilen, die einen Ort belegen (die Zeile eines NPCs oder die Kristall-Meldung), die Regeln
+  (die Zone in der Seitenleiste ist ein Fund und eine Chatzeile setzt ihn auf die eigene Stelle; ein gemerkter Ort wird nicht verschoben; ein "Unknown" nahe einem benannten Ort
+  faellt weg; die Welt reicht von 202 bis 823 in X und Z und von 31 bis 188 in Y), die Karte mit Punkten je Ort (kleine Orte halb so gross) und dem Pfeil des Spielers, die Namen mit
+  der Entfernung in der Welt und die Zeile "Mark (x y z) as: [Ort] ..." mit einem Knopf je Ort fuer Koordinaten aus dem Chat. Die Umsetzung ist eigenes Java (`CrystalPlaces`,
+  `CrystalMap`, `CrystalMapPanel`): kein Code uebernommen. Anders als dort geht nichts an einen Server - Skyblocker gleicht die Orte einer Lobby ueber einen WebSocket mit anderen Nutzern
+  ab, der nur mit seiner Anmeldung erreichbar ist und hier nicht benutzt wird; die Orte kommen aus eigenen Funden, aus dem Chat und aus dem, was man selbst eingibt. Es gibt kein Bild
+  der Welt unter der Karte (nur Grund und Raster), die Orte werden mit Befehlen (`/shoki chwaypoint`) statt `/skyblocker crystalWaypoints` gesetzt, Namen im Chat werden als ganze
+  Woerter erkannt (Skyblocker nimmt jedes Wort eines Namens, auch "of"), und die Koordinaten werden auch in der Form "x: 500, y: 70, z: 400" gelesen. Mit `/shoki sharechwaypoints`
+  gehen die gemerkten Orte als kurze Zeilen ("Jungle Temple: 500, 70, 400") in den Party-Chat, in einer Form, die Skyblocker liest.
+
 - **SkyOcean** (Quelltext `.java`/`.kt` unter MIT, "SkyOcean License v1", `meowdding/SkyOcean`) und die Bibliothek
   **SkyblockAPI** (MIT, `SkyblockAPI/SkyblockAPI`) — das Forge-Fenster als Quelle der Zeit (seit 2.7.3, am 28.11.2026
   gelesen: SkyOceans `features/mining/ForgeReminder.kt` und `CooldownHelper.kt`, SkyblockAPIs

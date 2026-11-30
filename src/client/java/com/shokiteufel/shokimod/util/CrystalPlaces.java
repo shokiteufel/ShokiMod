@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -150,6 +151,96 @@ public final class CrystalPlaces {
     public static int mapPos(double world, int size) {
         int pos = (int) ((world - MIN_XZ) / SPAN * size);
         return Math.clamp(pos, 0, size);
+    }
+
+    // ------------------------------------------------------------------ Koordinaten und Namen aus dem Chat lesen
+
+    /** Eine Stelle in der Welt */
+    public record Coords(int x, int y, int z) {
+    }
+
+    /**
+     * Was eine Chatnachricht ueber einen Ort sagt: die Koordinaten und - wenn die Nachricht ihn nennt - der Ort.
+     *
+     * @param place null, wenn die Nachricht nur Zahlen nennt; dann muss der Spieler sagen, was es ist
+     */
+    public record ChatRead(Coords coords, Place place) {
+    }
+
+    /** Der Anfang jeder Zeile, die die Mod selbst in den Chat schreibt: Daraus wird nie gelesen (die Menues nennen Zahlen) */
+    public static final String OWN_PREFIX = "[ShokiMod]";
+
+    /**
+     * Drei Zahlen, die eine Stelle in den Crystal Hollows nennen: "500, 70, 400", "500 70 400", "x: 500, y: 70, z: 400", "x500 y70 z400". X und Z haben drei Stellen (die Welt reicht von 202 bis
+     * 823), Y zwei oder drei. Eine laengere Zahl davor oder dahinter zaehlt nicht (aus "1500, 70, 400" wird nichts); wie in Skyblocker, nur ohne dessen Beschraenkung auf eine Form.
+     */
+    private static final Pattern COORDS = Pattern.compile(
+            "(?<![\\d-])(?:x\\s*[:=]?\\s*)?(\\d{3})\\s*[,\\s]\\s*(?:y\\s*[:=]?\\s*)?(\\d{2,3})\\s*[,\\s]\\s*(?:z\\s*[:=]?\\s*)?(\\d{3})(?!\\d)",
+            Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Der Text einer Spielernachricht: alles hinter dem ersten Doppelpunkt ("Party > [MVP+] Name: Jungle Temple: 500, 70, 400" gibt " Jungle Temple: 500, 70, 400"), damit weder der Name des
+     * Absenders noch sein Raenge gelesen wird. Zeilen ohne Doppelpunkt und die der Mod selbst ({@link #OWN_PREFIX}) geben null.
+     */
+    public static String userMessage(String plainLine) {
+        if (plainLine == null || plainLine.startsWith(OWN_PREFIX)) return null;
+        int colon = plainLine.indexOf(':');
+        return colon < 0 ? null : plainLine.substring(colon + 1);
+    }
+
+    /** Die erste Stelle im Text, die in den Crystal Hollows liegt; null, wenn keine dasteht */
+    public static Coords parseCoords(String text) {
+        if (text == null) return null;
+        Matcher m = COORDS.matcher(text);
+        while (m.find()) {
+            int x = Integer.parseInt(m.group(1));
+            int y = Integer.parseInt(m.group(2));
+            int z = Integer.parseInt(m.group(3));
+            if (inHollows(x, y, z)) return new Coords(x, y, z);
+        }
+        return null;
+    }
+
+    /**
+     * Der Ort, den ein Text nennt: sein Name oder ein Wort aus {@link Place#aliases()}, als ganze Woerter, ohne Apostroph und Akzente und gleich ob gross oder klein. Nennt er mehrere,
+     * gewinnt der mit der laengsten Fundstelle; bei Gleichstand der erste der Liste. Null, wenn keiner genannt ist - "Unknown" wird nie erkannt.
+     */
+    public static Place matchPlace(String text) {
+        String hay = " " + normalize(text) + " ";
+        Place best = null;
+        int bestLength = 0;
+        for (Place place : Place.values()) {
+            if (!place.real()) continue;
+            int length = longestHit(hay, place);
+            if (length > bestLength) {
+                best = place;
+                bestLength = length;
+            }
+        }
+        return best;
+    }
+
+    private static int longestHit(String paddedText, Place place) {
+        int longest = 0;
+        String name = normalize(place.label);
+        if (paddedText.contains(" " + name + " ")) longest = name.length();
+        for (String alias : place.aliases()) {
+            String n = normalize(alias);
+            if (!n.isEmpty() && n.length() > longest && paddedText.contains(" " + n + " ")) longest = n.length();
+        }
+        return longest;
+    }
+
+    /**
+     * Was eine Zeile des Chats ueber einen Ort sagt: die Koordinaten und, wenn sie genannt ist, der Ort. Null, wenn die Zeile keine Spielernachricht ist oder keine Stelle in den Crystal
+     * Hollows nennt.
+     */
+    public static ChatRead readChat(String plainLine) {
+        String message = userMessage(plainLine);
+        if (message == null) return null;
+        Coords coords = parseCoords(message);
+        if (coords == null) return null;
+        return new ChatRead(coords, matchPlace(message));
     }
 
     // ------------------------------------------------------------------ Teilen

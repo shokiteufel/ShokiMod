@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -42,6 +43,8 @@ public final class CrystalMap {
     static final int LABEL_TICKS = 10;
     /** Ein "Unknown" naeher als so viele Bloecke an einem benannten Ort ist derselbe Ort und faellt weg */
     static final double UNKNOWN_NEAR = 50.0;
+    /** Zwischen zwei Zeilen im Party-Chat vergehen so viele Ticks (1,5 Sekunden): Hypixel bremst, wer zu schnell schreibt */
+    static final int SHARE_GAP_TICKS = 30;
 
     /** Ein gefundener Ort. Position, Farbe und Block liegen fertig, die Beschriftung wird alle halbe Sekunde erneuert */
     public static final class Found {
@@ -78,6 +81,10 @@ public final class CrystalMap {
     private static Found[] snapshot = new Found[0];
     private static String lobby = "";
     private static int ticks = 0;
+    /** Die Zeilen, die noch in den Party-Chat gehen sollen */
+    private static final ArrayDeque<String> OUTBOX = new ArrayDeque<>();
+    /** Ticks seit der letzten Zeile im Party-Chat, bis {@link #SHARE_GAP_TICKS}; zaehlt immer, auch bei leerer Schlange - so gilt der Abstand auch zwischen zwei Befehlen */
+    private static int sendWait = SHARE_GAP_TICKS;
 
     private CrystalMap() {
     }
@@ -109,6 +116,8 @@ public final class CrystalMap {
 
     private static void tick(Minecraft client) {
         onLobby(GameState.Server.id);
+        String next = pollShare();
+        if (next != null && client.getConnection() != null) client.getConnection().sendCommand("pc " + next);
         if (client.player == null || !inHollows()) return;
         ticks++;
         if (snapshot.length > 0 && ticks % LABEL_TICKS == 0) {
@@ -129,6 +138,8 @@ public final class CrystalMap {
         String now = id == null ? "" : id;
         if (now.equals(lobby)) return false;
         lobby = now;
+        // Was noch in den Party-Chat sollte, gehoerte zur alten Lobby
+        OUTBOX.clear();
         if (FOUND.isEmpty()) return false;
         clear();
         return true;
@@ -153,12 +164,53 @@ public final class CrystalMap {
 
     // ------------------------------------------------------------------ Chat
 
-    /** Eine Chatzeile (ohne Farbcodes) - vom NetworkHandler. Sagt sie, dass man bei einem Ort ist, wird er auf die eigene Stelle gesetzt */
+    /**
+     * Eine Chatzeile (ohne Farbcodes) - vom NetworkHandler. Mit "Mark your own founds": Sagt sie, dass man bei einem Ort ist, wird er auf die eigene Stelle gesetzt. Mit "Get Structure
+     * Coordinates from Chat": Nennt sie Koordinaten in den Crystal Hollows, wird der Ort gemerkt oder ein Menue gezeigt.
+     */
     public static void onChatMessage(String plain) {
-        if (plain == null || !cfg().markOwnFinds || !inHollows()) return;
+        if (plain == null || !inHollows()) return;
+        CrystalMapCategory c = cfg();
+        if (!c.markOwnFinds && !c.fromChat) return;
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
-        verifyFromLine(plain, client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
+        if (c.markOwnFinds) verifyFromLine(plain, client.player.getBlockX(), client.player.getBlockY(), client.player.getBlockZ());
+        if (c.fromChat) fromChat(plain);
+    }
+
+    /** Was eine Chatzeile mit Koordinaten bewirkt hat */
+    enum ChatOutcome {
+        /** Keine Koordinaten in den Crystal Hollows, nicht von einem Spieler, oder der genannte Ort ist schon gemerkt */
+        NOTHING,
+        /** Die Nachricht nannte den Ort: er ist gemerkt */
+        ADDED,
+        /** Die Nachricht nannte nur Zahlen: eine Zeile mit Knoepfen fragt, was es ist */
+        MENU
+    }
+
+    /**
+     * Koordinaten aus dem Chat. Nennt die Nachricht den Ort, wird er gleich gemerkt - aber nur, wenn er noch fehlt: ein gemerkter Ort wandert nie, damit er nicht durch eine
+     * spaetere Nachricht verschoben wird. Nennt sie nur Zahlen, erscheint eine Zeile "Mark (x y z) as: [Ort] [Ort] ..." mit einem Knopf je Ort, der noch fehlt (wie in Skyblocker, auch
+     * mit "Unknown"); fehlt keiner mehr, bleibt es still.
+     */
+    static ChatOutcome fromChat(String plain) {
+        CrystalPlaces.ChatRead read = CrystalPlaces.readChat(plain);
+        if (read == null) return ChatOutcome.NOTHING;
+        int x = read.coords().x();
+        int y = read.coords().y();
+        int z = read.coords().z();
+        Place place = read.place();
+        if (place != null) {
+            if (FOUND.containsKey(place)) return ChatOutcome.NOTHING;
+            add(place, x, y, z, false);
+            say(prefix().append(LegacyChat.of("§7Marked ")).append(Component.literal(place.label).withColor(place.rgb))
+                    .append(LegacyChat.of("§7 at " + x + " " + y + " " + z + " (from chat).")));
+            return ChatOutcome.ADDED;
+        }
+        List<Place> open = missing(true);
+        if (open.isEmpty()) return ChatOutcome.NOTHING;
+        say(menu("§7Mark (" + x + " " + y + " " + z + ") as: ", open, p -> addCommand(x, y, z, p), "Mark as"));
+        return ChatOutcome.MENU;
     }
 
     /**
@@ -236,8 +288,77 @@ public final class CrystalMap {
         return new ArrayList<>(FOUND.keySet());
     }
 
+    // ------------------------------------------------------------------ Teilen
+
+    /**
+     * Die Zeilen fuer den Party-Chat: eine je gemerktem Ort, kurz und so, dass eine Mod den Namen und die Zahlen wieder herauslesen kann ("Jungle Temple: 500, 70, 400") - die Mod liest
+     * sie mit "Get Structure Coordinates from Chat", Skyblocker erkennt sie auch. In der Reihenfolge der Liste, ohne "Unknown" (ein Ort ohne Namen sagt niemandem etwas).
+     *
+     * @param only nur dieser Ort; null: alle
+     */
+    static List<String> shareLines(Place only) {
+        List<String> out = new ArrayList<>();
+        for (Found found : snapshot) {
+            if (!found.place.real()) continue;
+            if (only != null && found.place != only) continue;
+            out.add(CrystalPlaces.shareText(found.place, found.x, found.y, found.z));
+        }
+        return out;
+    }
+
+    /** Zeilen in die Warteschlange zum Party-Chat legen. Sie gehen im Takt von {@link #SHARE_GAP_TICKS} Ticks hinaus, auch nach einem frueheren Befehl. @return wie viele es sind */
+    static int enqueue(List<String> lines) {
+        OUTBOX.addAll(lines);
+        return lines.size();
+    }
+
+    /**
+     * Jeden Tick: ist die naechste Zeile an der Reihe? Dann steht sie hier; sonst null. Zwischen zwei Zeilen liegen {@link #SHARE_GAP_TICKS} Ticks, und die Uhr laeuft auch, wenn nichts
+     * wartet: Wer den Befehl kurz nach einem frueheren noch einmal tippt, bekommt keine Zeile ohne Abstand hinterher.
+     */
+    static String pollShare() {
+        if (sendWait < SHARE_GAP_TICKS) {
+            sendWait++;
+            return null;
+        }
+        if (OUTBOX.isEmpty()) return null;
+        sendWait = 0;
+        return OUTBOX.poll();
+    }
+
+    /** Die Namen der gemerkten Orte, ohne "Unknown" - als Vorschlaege fuer {@code /shoki sharechwaypoints <Ort>} */
+    public static List<String> foundLabels() {
+        List<String> out = new ArrayList<>();
+        for (Found found : snapshot) if (found.place.real()) out.add(found.place.label);
+        return out;
+    }
+
+    /**
+     * {@code /shoki sharechwaypoints [Ort]}: die gemerkten Orte in den Party-Chat, einer je Zeile mit 1,5 Sekunden Abstand (zu schnell, und Hypixel bremst). Ohne Namen alle, mit
+     * Namen nur dieser.
+     */
+    public static void commandShare(String name) {
+        Place only = null;
+        if (name != null && !name.isBlank()) {
+            only = CrystalPlaces.byLabel(name);
+            if (only == null) {
+                sayLegacy("§cNo place called '" + name + "'.");
+                return;
+            }
+        }
+        List<String> lines = shareLines(only);
+        if (lines.isEmpty()) {
+            sayLegacy(only == null ? "§cNothing is marked yet." : "§cThat place is not marked.");
+            return;
+        }
+        int n = enqueue(lines);
+        sayLegacy("§7Sending " + n + (n == 1 ? " place" : " places") + " to your party chat.");
+    }
+
     /** Nur fuer Tests: den Zustand vergessen, die Lobby eingeschlossen */
     static void forgetForTests() {
+        OUTBOX.clear();
+        sendWait = SHARE_GAP_TICKS;
         FOUND.clear();
         snapshot = new Found[0];
         lobby = "";

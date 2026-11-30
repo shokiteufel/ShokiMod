@@ -381,6 +381,20 @@ public class ShokiMod implements ClientModInitializer {
                                     Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);
                                     return 1;
                                 })))
+                        // /shoki sharechwaypoints [Ort] -> die gemerkten Orte der Crystal Hollows in den Party-Chat, eine kurze Zeile je Ort ("Jungle Temple: 500, 70, 400"), die die Mod
+                        // und Skyblocker lesen koennen; ohne Namen alle, mit Namen nur dieser (Mining > Map)
+                        .then(ClientCommands.literal("sharechwaypoints")
+                                .executes(context -> {
+                                    com.shokiteufel.shokimod.handler.CrystalMap.commandShare("");
+                                    return 1;
+                                })
+                                .then(ClientCommands.argument("place", StringArgumentType.greedyString())
+                                        .suggests((context, builder) -> net.minecraft.commands.SharedSuggestionProvider
+                                                .suggest(com.shokiteufel.shokimod.handler.CrystalMap.foundLabels(), builder))
+                                        .executes(context -> {
+                                            com.shokiteufel.shokimod.handler.CrystalMap.commandShare(StringArgumentType.getString(context, "place"));
+                                            return 1;
+                                        })))
                         // /shoki chwaypoint -> die Orte der Crystal Hollows (Mining > Map): "add" ohne Zahlen zeigt eine Zeile mit Knoepfen, als was die eigene Stelle
                         // gemerkt werden soll; "add <x> <y> <z> <Ort>" setzt einen Ort (so fuehrt auch jeder Knopf es aus); "remove" zeigt, was man entfernen kann
                         .then(ClientCommands.literal("chwaypoint")

@@ -17,6 +17,7 @@ class ModConfigCrystalMapTest {
         ModConfig.CrystalMapCategory m = new ModConfig().mining.map;
         assertFalse(m.showMap, "neue Funktionen sind von Haus aus aus");
         assertFalse(m.markOwnFinds);
+        assertFalse(m.fromChat, "Get Structure Coordinates from Chat: von Haus aus aus");
         assertTrue(m.worldNames, "wirkt erst, wenn ein Ort gemerkt ist - auch von Hand");
         assertEquals(6, m.markerSize);
     }
@@ -26,6 +27,7 @@ class ModConfigCrystalMapTest {
         ModConfig c = new ModConfig();
         c.mining.map.showMap = true;
         c.mining.map.markOwnFinds = true;
+        c.mining.map.fromChat = true;
         c.mining.map.worldNames = false;
         c.mining.map.markerSize = 9;
         c.mining.map.hudX = 0.5f;
@@ -35,6 +37,7 @@ class ModConfigCrystalMapTest {
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.mining.map.showMap);
         assertTrue(again.mining.map.markOwnFinds);
+        assertTrue(again.mining.map.fromChat);
         assertFalse(again.mining.map.worldNames);
         assertEquals(9, again.mining.map.markerSize);
         assertEquals(0.5f, again.mining.map.hudX, 1e-6f);
