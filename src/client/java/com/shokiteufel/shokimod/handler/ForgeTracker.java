@@ -500,16 +500,19 @@ public final class ForgeTracker {
 
     /**
      * Die Plaetze, die der Kasten wirklich zeigt. Mit "Only shortly before" nur die belegten, die in den letzten Minuten laufen oder noch
-     * nicht lange fertig sind - sonst alle aus {@link #rows}. Leer heisst: der Kasten bleibt weg.
+     * nicht lange fertig sind - sonst alle aus {@link #rows}. Mit "Hud keeps open when done" bleibt ein fertiger Platz, bis die Mod merkt, dass er abgeholt wurde (dann ist er
+     * leer und faellt weg), statt nach {@link #READY_STAYS_MS} zu gehen. Leer heisst: der Kasten bleibt weg.
      */
     public static List<Row> panelRows(long now) {
         List<Row> all = rows(now);
         if (!cfg().onlyShortly) return all;
         long window = shortlyMillis();
+        boolean keepOpen = cfg().keepOpenWhenDone;
         List<Row> out = new ArrayList<>();
         for (Row row : all) {
             if (row.empty()) continue;
-            if (row.ready() ? row.readySinceMs() <= READY_STAYS_MS : row.remainingMs() <= window) out.add(row);
+            boolean keep = row.ready() ? keepOpen || row.readySinceMs() <= READY_STAYS_MS : row.remainingMs() <= window;
+            if (keep) out.add(row);
         }
         return out;
     }

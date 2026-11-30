@@ -5684,6 +5684,12 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 100)
         public int shortlyMinutes = MAX_SHORTLY_MINUTES;
 
+        @Expose
+        @ConfigOption(name = "Hud keeps open when done", desc = "With 'Only shortly before' on: a slot that is done stays in the panel, as 'Ready!', until the mod sees that you collected it (in the Forge window, or in the Forges list of the tab list) - instead of leaving after 10 minutes. So the panel stays open as long as something is waiting for you in the forge. Off: a finished slot leaves the panel after 10 minutes. Without 'Only shortly before' the panel is always there anyway.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 100)
+        public boolean keepOpenWhenDone = false;
+
         @ConfigOption(name = "Alert", desc = "A banner and a sound when a slot is almost done and when it is ready. Works on every map, the time comes from what the mod remembers.")
         @ConfigEditorAccordion(id = 101)
         public transient boolean alertFolder = false;
