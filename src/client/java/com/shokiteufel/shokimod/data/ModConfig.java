@@ -5638,6 +5638,8 @@ public class ModConfig extends Config {
         /** Die Vorwarnung kommt fruehestens 10 Sekunden und hoechstens 10 Minuten vor dem Ende (in Sekunden) */
         public static final int MIN_ALERT_SECONDS = 10;
         public static final int MAX_ALERT_SECONDS = 600;
+        /** Der Abstand zwischen zwei Meldungen: 0 (keiner) bis 2 Minuten, in Sekunden */
+        public static final int MAX_GAP_SECONDS = 120;
 
         @ConfigOption(name = "Forge", desc = "Open the Forge window once (the Forge in the Dwarven Mines, or /call fred): it says what is in each slot and how long it takes, to the second - the mod remembers the end, so the panel and the alert count down exactly, on every map you choose. The Forges list of the tab list in the Dwarven Mines (the default there; /widget turns it on) fills in what the window did not say: it rounds up and jumps by a minute while you farm, so it never changes a time the window has set. Move the panel with /shoki hud. Everything here is off until you turn it on.")
         @ConfigEditorInfoText
@@ -5716,6 +5718,12 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 101)
         public boolean alertWhenReady = true;
+
+        @Expose
+        @ConfigOption(name = "Alert gap", desc = "At most one alert in this many seconds. When several slots are done one after the other, the later ones wait until the gap has passed and then come together in one alert (for example \"3 slots are ready!\") instead of one alert each - nothing is lost. 0: no limit, every alert comes at once. The test button ignores the gap.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 120f, minStep = 5f)
+        @ConfigAccordionId(id = 101)
+        public int alertGapSeconds = 20;
 
         @Expose
         @ConfigOption(name = "Banner", desc = "Shows a banner with the alert. The design is picked in Alerts > Banner > Sandbox. Off: the alert only plays its sound.")

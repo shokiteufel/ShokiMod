@@ -25,6 +25,10 @@ import java.util.List;
  * Alle zehn Ticks (eine halbe Sekunde) nachzusehen reicht: Die kleinste Vorwarnung ist zehn Sekunden. Was zu melden ist, entscheidet
  * {@link ForgeTracker#faellige}; hier steht nur, wie es auf den Bildschirm kommt. Mehrere Plaetze zugleich (sieben Stueck, die zusammen
  * eingelegt wurden, werden zusammen fertig) geben ein Banner und einen Ton, nicht sieben.
+ *
+ * <p>Werden die Plaetze nacheinander fertig (zwei Sekunden Abstand reichen), waeren es sieben Banner hintereinander. Darum liegt zwischen zwei Meldungen ein Abstand (Vorgabe 20
+ * Sekunden, einstellbar): Was in der Wartezeit faellig wird, bleibt liegen - {@link ForgeTracker#faellige} wird in der Zeit gar nicht gefragt, damit nichts als gemeldet gilt, was nicht
+ * gezeigt wurde - und kommt danach gemeinsam in einer Meldung ("3 slots are ready!").
  */
 public final class ForgeAlert {
 
@@ -33,6 +37,8 @@ public final class ForgeAlert {
     private static final int COLOUR = 0xFFAA00;
 
     private static int ticks = 0;
+    /** Wann zuletzt eine Meldung kam (Millisekunden seit 1970); 0: noch keine */
+    private static long lastAlertAt = 0L;
 
     private ForgeAlert() {
     }
@@ -50,7 +56,36 @@ public final class ForgeAlert {
         if (++ticks < CHECK_TICKS) return;
         ticks = 0;
         if (client == null || client.player == null || !GameState.Server.isSkyblock()) return;
-        announce(client, ForgeTracker.faellige(System.currentTimeMillis()));
+        announce(client, dueNow(System.currentTimeMillis()));
+    }
+
+    /** Der Abstand zwischen zwei Meldungen in Millisekunden: 0 bis 120 Sekunden; 0 heisst: keiner */
+    static long gapMillis(ForgeCategory c) {
+        return Math.max(0, Math.min(ForgeCategory.MAX_GAP_SECONDS, c.alertGapSeconds)) * 1000L;
+    }
+
+    /**
+     * Rein: Ist seit der letzten Meldung genug Zeit vergangen? Ohne Abstand, ohne frueheres Melden und bei einer Uhr, die zurueckgestellt wurde (sonst wartete man auf eine Zeit, die nie
+     * kommt), immer.
+     */
+    static boolean gapOver(long now, long lastAt, long gap) {
+        return gap <= 0L || lastAt <= 0L || now < lastAt || now - lastAt >= gap;
+    }
+
+    /**
+     * Was jetzt gemeldet werden darf: nichts, solange der Abstand seit der letzten Meldung nicht vorbei ist - dann wird {@link ForgeTracker#faellige} nicht gefragt, und was inzwischen
+     * faellig wird, bleibt liegen und kommt gemeinsam, sobald der Abstand vorbei ist. Gibt es etwas, beginnt damit der Abstand neu.
+     */
+    static List<Meldung> dueNow(long now) {
+        if (!gapOver(now, lastAlertAt, gapMillis(cfg()))) return List.of();
+        List<Meldung> due = ForgeTracker.faellige(now);
+        if (!due.isEmpty()) lastAlertAt = now;
+        return due;
+    }
+
+    /** Nur fuer Tests: so tun, als sei noch nie gemeldet worden */
+    static void resetGapForTests() {
+        lastAlertAt = 0L;
     }
 
     /** Die Ueberschrift des Banners fuer die Meldungen eines Durchgangs; leer, wenn es nichts zu melden gibt */
