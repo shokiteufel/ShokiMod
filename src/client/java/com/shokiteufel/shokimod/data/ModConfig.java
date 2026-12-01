@@ -341,8 +341,6 @@ public class ModConfig extends Config {
         if (fishing.hookDisplay.customAlertText == null) fishing.hookDisplay.customAlertText = "&c&l!!!";
         fishing.hookDisplay.customReelInTime = Math.max(0f, Math.min(1f, fishing.hookDisplay.customReelInTime));
         if (fishing.baitDisplay == null) fishing.baitDisplay = new BaitDisplayCategory();
-        if (fishing.lavaFishing == null) fishing.lavaFishing = new LavaFishingCategory();
-        fishing.lavaFishing.tintColour = ColourText.forPicker(fishing.lavaFishing.tintColour, 0x3F76E4);
         if (fishing.cocoon == null) fishing.cocoon = new SeaCocoonCategory();
         if (fishing.cocoon.bannerDesign == null) fishing.cocoon.bannerDesign = BannerDesign.ALERT_BAND;
         if (fishing.cocoon.soundFile == null) fishing.cocoon.soundFile = "";
@@ -396,10 +394,19 @@ public class ModConfig extends Config {
             config.mining.mist = null;
             moved = true;
         }
+        // Bis 2.8.15 stand "Lava to Water" (Noamm) unter Fishing > Lava fishing: Was dort steht, wird einmal uebernommen und an der alten Stelle gestrichen
+        if (config.fishing != null && config.fishing.lavaFishing != null) {
+            config.ikohS.lavaToWater = config.fishing.lavaFishing;
+            config.fishing.lavaFishing = null;
+            moved = true;
+        }
         if (config.ikohS.dungeon.funnyMap == null) config.ikohS.dungeon.funnyMap = new FunnyMapCategory();
         if (config.ikohS.dungeon.starMobs == null) config.ikohS.dungeon.starMobs = new StarMobsCategory();
         if (config.ikohS.dungeon.iHateDoors == null) config.ikohS.dungeon.iHateDoors = new IHateDoorsCategory();
         if (config.ikohS.mist == null) config.ikohS.mist = new MistCategory();
+        // Eine Datei ohne den Block oder mit einem leeren ("lavaToWater": null) bekommt die Vorgaben; die Farbe muss eine sein, die der Waehler kennt
+        if (config.ikohS.lavaToWater == null) config.ikohS.lavaToWater = new LavaSeeThroughCategory();
+        config.ikohS.lavaToWater.tintColour = ColourText.forPicker(config.ikohS.lavaToWater.tintColour, 0x3F76E4);
         return moved;
     }
 
@@ -2379,10 +2386,12 @@ public class ModConfig extends Config {
         @Category(name = "Cocoon settings", desc = "What happens when your Primordial belt or a Blood Shot reforge cocoons a sea creature: a title and a sound for you, a line in the party chat for the others. Idea from SkyHanni.")
         public SeaCocoonCategory cocoon = new SeaCocoonCategory();
 
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        /**
+         * Bis 2.8.15 stand "Lava to Water" (von NoammAddons) hier unter Fishing > Lava fishing. Es wohnt jetzt unter ikohS > Lava to Water ({@link IkohSCategory#lavaToWater}); dieses
+         * Feld gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateIkohS}). Ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
+         */
         @Expose
-        @Category(name = "Lava fishing", desc = "Looks for fishing in lava. Lava to Water draws lava as water, so you can see through it. Idea from NoammAddons.")
-        public LavaFishingCategory lavaFishing = new LavaFishingCategory();
+        public LavaSeeThroughCategory lavaFishing = null;
 
         @Expose
         @ConfigOption(name = "Shorten Fishing Message", desc = "Shortens the chat line that says what sea creature you caught to \"You caught a Squid!\" (blue, with the name in the colour of the creature). Only the catch line of a sea creature changes; every other line stays. Off until you turn it on. Idea from SkyHanni.")
@@ -2406,12 +2415,13 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fishing > Lava fishing: Einstellungen fuer das Angeln in Lava (Wunsch des Users, 29.11.: "Lava to Water" von NoammAddons, "so dass man auch durch die Lava gucken kann"). Die Funktion
+     * ikohS > Lava to Water (see-through): Lava wird als Wasser gezeichnet, man sieht hindurch (Wunsch des Users, 29.11.: "Lava to Water" von NoammAddons, "so dass man auch durch die Lava
+     * gucken kann"). Bis 2.8.15 stand das unter Fishing > Lava fishing; seit 2.8.16 unter ikohS, weil im normalen Bereich die Fassung von SkyHanni steht (undurchsichtig). Die Funktion
      * selbst steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
      */
-    public static class LavaFishingCategory {
+    public static class LavaSeeThroughCategory {
 
-        @ConfigOption(name = "Lava fishing", desc = "Settings for fishing in lava. They only change how things look on your screen; nothing changes for the game or the server. Nothing happens until you turn on Lava to Water. This is a function of its own: the 26.3 switch does not touch it. Idea from NoammAddons (Lava to Water).")
+        @ConfigOption(name = "Lava to Water (see-through)", desc = "Lava drawn as water that you can see through, with the settings of NoammAddons (Hide fog, Color tint). It only changes how things look on your screen; nothing changes for the game or the server. Nothing happens until you turn on Lava to Water. This is a function of its own: the 26.3 switch does not touch it. The normal Fishing tab has the opaque version of SkyHanni; if both are on, this one wins.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4912,6 +4922,11 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "The Mist", desc = "The Mist in the Dwarven Mines: shows the invisible Ghosts as Creepers and marks the Runic Ghosts. Off until you turn it on.")
         public MistCategory mist = new MistCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Lava to Water (see-through)", desc = "Lava drawn as water that you can see through, from NoammAddons: Lava to Water, Hide fog, Color tint. Off until you turn it on.")
+        public LavaSeeThroughCategory lavaToWater = new LavaSeeThroughCategory();
 
         /**
          * Bis 2.2.10 standen die Funny Map und die Stern-Mobs direkt unter ikohS. Sie wohnen jetzt unter ikohS > Dungeon

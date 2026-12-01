@@ -18,7 +18,7 @@ import net.minecraft.world.level.material.Fluids;
 import org.joml.Vector3fc;
 
 /**
- * Fishing > Lava fishing > Lava to Water: Lava wird als Wasser gezeichnet, man sieht hinein und hindurch.
+ * ikohS > Lava to Water (see-through): Lava wird als Wasser gezeichnet, man sieht hinein und hindurch (bis 2.8.15 unter Fishing > Lava fishing).
  *
  * <p>Wunsch des Users (29.11.): "bei dem Mod Noamm Version 1.3.2 ist ein Water to Lava replace" - und dann die Korrektur: "ich habe mich vertan, es soll Lava to Water sein, nicht
  * andersrum, so dass man auch durch die Lava gucken kann, quasi genau das von Noamm". Die Vorlage ist {@code LavaToWater} in NoammAddons (1.2.4 gelesen, Einstellungen "Color Tint", "Tint
@@ -205,7 +205,7 @@ public final class LavaFishing {
     }
 
     private static void tick(Minecraft client) {
-        ModConfig.LavaFishingCategory c = ModConfig.INSTANCE.fishing.lavaFishing;
+        ModConfig.LavaSeeThroughCategory c = ModConfig.INSTANCE.ikohS.lavaToWater;
         int tint = tintFor(c.lavaToWater, c.colorTint, c.tintColour);
         tintRgb = tint;
         if (WATCH.tick(key(c.lavaToWater, tint))) rebuild(client);

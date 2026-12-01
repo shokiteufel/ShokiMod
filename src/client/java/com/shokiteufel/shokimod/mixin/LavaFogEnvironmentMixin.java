@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fishing > Lava fishing > Lava to Water: Der Nebel und die Farbe der Sicht, solange der Kopf in Lava steckt (siehe {@link LavaFishing}).
+ * ikohS > Lava to Water (see-through): Der Nebel und die Farbe der Sicht, solange der Kopf in Lava steckt (siehe {@link LavaFishing}).
  *
  * <p>Wie bei NoammAddons ({@code MixinLavaFogEnvironment}) zwei Einspruenge am Anfang von {@code LavaFogEnvironment}: {@code setupFog} nimmt mit "Hide fog" den Nebel weg, {@code getBaseColor}
  * liefert statt des Lava-Rots die Farbe von Wasser oder den eigenen Farbton. Anders als bei Noamm auf 26.3: {@code getBaseColor} gibt einen {@code Vector3fc} zurueck (Noamms 26.1.2 noch

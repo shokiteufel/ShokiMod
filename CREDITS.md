@@ -201,7 +201,7 @@ nachgesehen; die Regel gilt, weil RFU sie so hat.
 ### NoammAddons (CC0-1.0, Noamm9, `Noamm9/NoammAddons`)
 
 Aus NoammAddons kommt die **Funny Map** (Reiter *Funny Map*), die Suche des Koerpers bei den **Stern-Mobs** (ikohS > Star mobs) und **Lava to Water**
-(Fishing > Lava fishing). Alles ist in Java nachgebaut; die Regeln stammen aus Noamms Quelltext (Zweig `multiversion`, Ordner `features/impl/dungeon/map/` und `utils/dungeons/map/`; die
+(ikohS > Lava to Water). Alles ist in Java nachgebaut; die Regeln stammen aus Noamms Quelltext (Zweig `multiversion`, Ordner `features/impl/dungeon/map/` und `utils/dungeons/map/`; die
 Stern-Mobs aus `StarMobESP` im Zweig `26.1.2-legacy`):
 
 - Das Raster (11 x 11, Ursprung -185/-185, Raumabstand 32) und der **Welt-Scan** mit dem Kern-Hash der Blocksaeule (y 140 bis 12; Kisten, Kolben,

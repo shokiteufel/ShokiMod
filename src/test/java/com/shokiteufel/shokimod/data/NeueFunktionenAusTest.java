@@ -65,8 +65,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.mining.map.showMap, "Mining: Map > Show map");
         assertFalse(c.mining.map.markOwnFinds, "Mining: Map > Mark your own founds");
         assertFalse(c.mining.map.fromChat, "Mining: Map > Get Structure Coordinates from Chat");
-        assertFalse(c.fishing.lavaFishing.lavaToWater, "Fishing: Lava fishing > Lava to Water");
-        assertFalse(c.fishing.lavaFishing.colorTint, "Fishing: Lava fishing > Color tint");
+        assertFalse(c.ikohS.lavaToWater.lavaToWater, "ikohS: Lava to Water (see-through) > Lava to Water");
+        assertFalse(c.ikohS.lavaToWater.colorTint, "ikohS: Lava to Water (see-through) > Color tint");
         assertFalse(FeatureGate.lavaToWater(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");
         assertFalse(FeatureGate.lavaToWaterHideFog(), "der Nebel faellt nur mit Lava to Water weg, auch wenn Hide fog an ist");
         assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (keine Taste)");

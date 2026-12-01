@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fishing > Lava fishing > Lava to Water: Gibt fuer Lava das Modell von Wasser zurueck (siehe {@link LavaFishing}).
+ * ikohS > Lava to Water (see-through): Gibt fuer Lava das Modell von Wasser zurueck (siehe {@link LavaFishing}).
  *
  * <p>Dieselbe Stelle, die NoammAddons fuer "Lava to Water" nimmt: {@code FluidStateModelSet#get(FluidState)} liefert das {@code FluidModel} - die Texturen, die Schicht und die Faerbung -
  * mit dem ein Fluessigkeits-Block gezeichnet wird. Der Mixin haengt sich an den Rueckgabewert; ohne die Funktion kostet der Aufruf eine Abfrage des Schalters, und er laeuft beim Bauen der
