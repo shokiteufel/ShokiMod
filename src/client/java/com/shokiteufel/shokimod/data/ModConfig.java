@@ -209,6 +209,8 @@ public class ModConfig extends Config {
         if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
         // Calendar real time: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
+        // Pet level number: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.petLevel == null) c.inventory.petLevel = new PetLevelCategory();
         // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.huntingBoxValue == null) c.inventory.huntingBoxValue = new HuntingBoxValueCategory();
         if (c.inventory.huntingBoxValue.mode == null) c.inventory.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
@@ -6110,6 +6112,28 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Calendar real time", desc = "In the SkyBlock calendar (Calendar and Events): under the line \"Starts in: ...\" of an event, the date and time when it starts in real life. Idea from Skyblocker (Date Calculator).")
         public CalendarRealTimeCategory calendarRealTime = new CalendarRealTimeCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Pet level number", desc = "A small number with the level on every pet that has not reached its highest level yet, for example in the Pets menu. Idea from SkyHanni (Item Number) and Skyblocker (Pet Level).")
+        public PetLevelCategory petLevel = new PetLevelCategory();
+    }
+
+    /**
+     * Inventory > Pet level number: bei jedem Pet, das noch nicht auf seiner Hoechststufe ist, eine kleine Zahl mit der Stufe im Icon (Wunsch des Users, 1.12., Bild des Pet-Menues:
+     * "bei den Pets, die noch nicht max lvl sind, soll die Level-Zahl klein im Icon mit bei stehen; war bei SH oder Skyblocker mit drin"). Beide haben es (SkyHanni: Item Number "Pet
+     * level", Skyblocker: PetLevelAdder). Gelesen wird der Name im Platz ({@link com.shokiteufel.shokimod.handler.PetLevelNumbers}). Von Haus aus aus.
+     */
+    public static class PetLevelCategory {
+
+        @ConfigOption(name = "Pet level number", desc = "Puts a small number in the bottom right corner of every pet that has not reached its highest level yet: its level, in cream like in Skyblocker. It works in every window with slots - the Pets menu, your inventory, the Auction House. The level is read from the pet's name (\"[Lvl 87] Enderman\"). A pet on its highest level gets no number: that is level 100, or 200 for the Golden, Jade and Rose Dragon - so a Golden Dragon on level 100 still gets its number. The highest level of each pet comes from the pet tables the mod loads from the internet (the same ones the pet profit uses); until they have arrived, a pet from level 100 on gets no number rather than a wrong one. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the level on pets that are not on their highest level yet.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
     }
 
     /**

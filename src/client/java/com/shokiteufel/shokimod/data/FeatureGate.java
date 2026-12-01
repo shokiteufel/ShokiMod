@@ -434,6 +434,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Pet level number: die Zahl mit der Stufe auf Pets, die noch nicht fertig sind - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird
+     * hier bewusst nicht gefragt. Wird beim Zeichnen jedes Platzes gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
+     */
+    public static boolean petLevel() {
+        return ModConfig.INSTANCE.inventory.petLevel.enabled;
+    }
+
+    /**
      * Inventory > Calendar real time: die Zeile mit dem Datum unter "Starts in:" im Kalender-Fenster - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Wird beim Aufbau jeder Beschreibung gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
      */
