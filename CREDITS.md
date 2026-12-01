@@ -317,6 +317,11 @@ Quelltext (Stand 25.11.2026, Version 7.48). **Übernommen ist jeweils die Regel*
 Geschriebene ist eigene Arbeit**: Java statt Kotlin, eigener Aufbau über die Kästen, Banner und Einstellungen dieser Mod, eigener Wortlaut, eigene
 Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dieser Mod.
 
+- **Fishing > Lava to Water** (`LavaFishing`, `FluidStateModelSetMixin`): SkyHanni „Lava Replacement" (`LavaReplacement`, `LavaReplacementConfig`, `MixinFluidStateModelSet`). Regel: Lava, stehend und
+  fliessend, bekommt das Modell von Wasser in der undurchsichtigen Schicht (man sieht nicht hindurch); nur in SkyBlock, überall oder nur auf den gewählten Inseln (Kuudra, Dungeons, Crimson Isle);
+  die Abschnitte werden beim Umschalten und beim Inselwechsel neu gebaut. Eigene Zutaten: das Modell von Wasser wird beim Aufruf geholt und einmal gemerkt (statt beim Backen der Modelle), die Insel
+  steht im Tick fest und wird von den Mixins nur gelesen, der Neubau wartet eine halbe Sekunde auf einen ruhigen Zustand, und gelten beide Fassungen (die durchsichtige von NoammAddons unter ikohS),
+  gewinnt die durchsichtige.
 - **Fishing > Hook display** (`FishingHookDisplay`, `FishingHookHud`): SkyHanni „Fishing Hook Display". Regel: Hypixels Ruestungsstaender am eigenen Haken
   traegt die Zeit; gelb und fett eine Zahl oder ein „!!!". Eigene Zutaten: Suche je Tick statt Namens-Ereignisse, einstellbarer Alarmtext mit „&"-Farbzeichen,
   Vorlaufzeit, Ausblenden des Originals ueber den vorhandenen Einsprung in `shouldRender`.

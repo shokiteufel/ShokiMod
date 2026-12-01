@@ -1,6 +1,7 @@
 package com.shokiteufel.shokimod.handler;
 
 import com.shokiteufel.shokimod.data.ColourText;
+import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.FluidModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.environment.WaterFogEnvironment;
 import net.minecraft.util.ARGB;
@@ -16,6 +18,9 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
 import org.joml.Vector3fc;
+
+import java.util.List;
+import java.util.Locale;
 
 /**
  * ikohS > Lava to Water (see-through): Lava wird als Wasser gezeichnet, man sieht hinein und hindurch (bis 2.8.15 unter Fishing > Lava fishing).
@@ -40,6 +45,12 @@ import org.joml.Vector3fc;
  * Betreten einer Welt mit eingeschalteter Funktion ist nichts neu zu bauen: Dort gilt der Zustand schon, wenn die Abschnitte entstehen.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link com.shokiteufel.shokimod.data.FeatureGate#lavaToWater()}), von Haus aus aus.
+ *
+ * <p><b>Die zweite Fassung (seit 2.8.17, Fishing > Lava to Water):</b> die von SkyHanni ({@code LavaReplacement}). Lava bekommt ebenfalls das Modell von Wasser, aber in der
+ * undurchsichtigen Schicht ({@link ChunkSectionLayer#SOLID}) - man sieht nicht hindurch, und der Nebel bleibt, wie er ist. Sie gilt nur in SkyBlock und je nach Einstellung ueberall oder auf den
+ * gewaehlten Inseln ({@link #opaqueFor}); der Tick rechnet das einmal je Tick und merkt es sich ({@link #opaqueActive()}), die Mixins fragen nur das Gemerkte. Wechselt die Insel oder die Welt,
+ * baut der Tick die Abschnitte neu ({@link Watch}): In einer neuen Welt beginnt der Zustand dort, wo er beim Bauen der ersten Abschnitte war ({@link Watch#reset}), und ein Wechsel danach
+ * - die Insel wird erst von der Tab-Liste gemeldet - loest den Neubau aus. Sind beide Fassungen an, gilt die durchsichtige aus ikohS.
  */
 public final class LavaFishing {
 
@@ -59,6 +70,18 @@ public final class LavaFishing {
 
     private record Tinted(FluidModel base, int rgb, FluidModel result) {
     }
+
+    /** Gilt die undurchsichtige Fassung (SkyHanni) gerade? Der Tick fuehrt es nach, damit der Mixin beim Bauen keine Insel nachschlagen muss */
+    private static volatile boolean opaqueActive = false;
+
+    /** Das zuletzt gebaute undurchsichtige Modell; das Modell von Wasser darunter wird nur einmal geliefert, der Bau ginge sonst in jedem Aufruf neu los */
+    private static volatile Opaque opaqueCache;
+
+    private record Opaque(FluidModel base, FluidModel result) {
+    }
+
+    /** Die Welt, mit der der Tick zuletzt rechnete: ein Wechsel der Welt setzt den Zustand des Neubaus zurueck */
+    private static ClientLevel lastLevel;
 
     /** Das Nebel-Objekt von Wasser, erst beim ersten Gebrauch gebaut (nicht beim Laden dieser Klasse) */
     private static final class WaterFog {
@@ -105,6 +128,53 @@ public final class LavaFishing {
         FluidModel made = new FluidModel(water.layer(), water.stillMaterial(), water.flowingMaterial(), water.overlayMaterial(), BlockTintSources.constant(rgb, rgb));
         cache = new Tinted(water, rgb, made);
         return made;
+    }
+
+    // ------------------------------------------------------------------ die undurchsichtige Fassung (SkyHanni)
+
+    /** Gilt die undurchsichtige Fassung gerade? Vom Mixin gefragt, einmal je Fluessigkeits-Block beim Bauen: nur ein Feldzugriff */
+    public static boolean opaqueActive() {
+        return opaqueActive;
+    }
+
+    /**
+     * Das Modell von Wasser in der undurchsichtigen Schicht (Texturen und Faerbung unveraendert, wie SkyHanni es baut). Dasselbe Modell kommt wieder, solange das von Wasser dasselbe ist - der
+     * Aufruf geschieht fuer jeden Fluessigkeits-Block beim Bauen eines Abschnitts, von mehreren Threads.
+     */
+    public static FluidModel opaque(FluidModel water) {
+        Opaque c = opaqueCache;
+        if (c != null && c.base == water) return c.result;
+        FluidModel made = new FluidModel(ChunkSectionLayer.SOLID, water.stillMaterial(), water.flowingMaterial(), water.overlayMaterial(), water.tintSource());
+        opaqueCache = new Opaque(water, made);
+        return made;
+    }
+
+    /**
+     * Rein: Gilt die undurchsichtige Fassung hier? Nur in SkyBlock und nur mit dem Schalter; dann ueberall oder auf einer der gewaehlten Inseln. Ein noch nicht gelesenes Gebiet ("Unknown", leer)
+     * zaehlt zu keiner Insel.
+     */
+    static boolean opaqueFor(boolean skyblock, boolean enabled, boolean everywhere, List<ModConfig.LavaIsland> islands, String map) {
+        if (!skyblock || !enabled) return false;
+        if (everywhere) return true;
+        if (islands == null) return false;
+        for (ModConfig.LavaIsland island : islands) {
+            if (inIsland(island, map)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Rein: Ist das Gebiet der Tab-Liste diese Insel? Klein geschrieben verglichen, beide Schreibweisen der Gebietszeile ("Dungeons"/"Catacombs", "Kuudra's Hollow"/"Kuudra", wie bei
+     * {@code HideOtherHooks}).
+     */
+    static boolean inIsland(ModConfig.LavaIsland island, String map) {
+        if (island == null || map == null) return false;
+        String m = map.trim().toLowerCase(Locale.ROOT);
+        return switch (island) {
+            case KUUDRA -> m.equals("kuudra's hollow") || m.equals("kuudra");
+            case DUNGEONS -> m.equals("dungeons") || m.equals("dungeon") || m.equals("catacombs");
+            case CRIMSON_ISLE -> m.equals("crimson isle");
+        };
     }
 
     // ------------------------------------------------------------------ der Nebel
@@ -163,6 +233,12 @@ public final class LavaFishing {
         return 1L | ((tint >= 0 ? (long) (tint & 0xFFFFFF) + 1L : 0L) << 1);
     }
 
+    /** Rein: Der Zahlenwert mit der undurchsichtigen Fassung: Gilt die durchsichtige, zaehlt nur sie (sie gewinnt); sonst ist die undurchsichtige ein eigener Zustand */
+    static long key(boolean enabled, int tint, boolean opaque) {
+        if (enabled) return key(true, tint);
+        return opaque ? 1L << 40 : 0L;
+    }
+
     /**
      * Merkt, was zuletzt umgesetzt wurde, und sagt, wann die Abschnitte neu zu bauen sind: Der Zustand muss sich von dem unterscheiden, womit zuletzt gebaut wurde, und
      * {@link #SETTLE_TICKS} Ticks lang gleich geblieben sein.
@@ -171,6 +247,13 @@ public final class LavaFishing {
         long applied = 0L;
         private long seen = 0L;
         private int stable = 0;
+
+        /** In einer neuen Welt: Die ersten Abschnitte entstehen mit dem Zustand von jetzt, es gibt nichts neu zu bauen - erst ein Wechsel danach loest es aus */
+        void reset(long now) {
+            applied = now;
+            seen = now;
+            stable = SETTLE_TICKS;
+        }
 
         /** @return true, wenn jetzt neu zu bauen ist (einmal je Wechsel) */
         boolean tick(long now) {
@@ -208,7 +291,17 @@ public final class LavaFishing {
         ModConfig.LavaSeeThroughCategory c = ModConfig.INSTANCE.ikohS.lavaToWater;
         int tint = tintFor(c.lavaToWater, c.colorTint, c.tintColour);
         tintRgb = tint;
-        if (WATCH.tick(key(c.lavaToWater, tint))) rebuild(client);
+        ModConfig.LavaReplacementCategory r = ModConfig.INSTANCE.fishing.lavaToWater;
+        boolean opaque = opaqueFor(GameState.Server.isSkyblock(), r.enabled, r.everywhere, r.islands, GameState.Server.map);
+        opaqueActive = opaque;
+        long key = key(c.lavaToWater, tint, opaque);
+        if (client.level != lastLevel) {
+            // Eine andere Welt (oder keine): ihre Abschnitte entstehen mit dem Zustand von jetzt
+            lastLevel = client.level;
+            WATCH.reset(key);
+        } else if (WATCH.tick(key)) {
+            rebuild(client);
+        }
     }
 
     /** Alle Abschnitte in Sichtweite neu bauen lassen; ohne Welt oder Spieler gibt es nichts neu zu bauen (die naechste Welt entsteht schon mit dem Zustand) */

@@ -67,6 +67,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.mining.map.fromChat, "Mining: Map > Get Structure Coordinates from Chat");
         assertFalse(c.ikohS.lavaToWater.lavaToWater, "ikohS: Lava to Water (see-through) > Lava to Water");
         assertFalse(c.ikohS.lavaToWater.colorTint, "ikohS: Lava to Water (see-through) > Color tint");
+        assertFalse(c.fishing.lavaToWater.enabled, "Fishing: Lava to Water > Enabled");
+        assertFalse(FeatureGate.lavaReplacement(), "der Schalter der Fassung von SkyHanni");
         assertFalse(FeatureGate.lavaToWater(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");
         assertFalse(FeatureGate.lavaToWaterHideFog(), "der Nebel faellt nur mit Lava to Water weg, auch wenn Hide fog an ist");
         assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (keine Taste)");

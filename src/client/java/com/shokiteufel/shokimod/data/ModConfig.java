@@ -333,6 +333,20 @@ public class ModConfig extends Config {
         mining.map.markerSize = Math.clamp(mining.map.markerSize, 3, 12);
     }
 
+    /**
+     * Die Inseln von Fishing > Lava to Water aus einer Datei: Unbekannte Namen (Gson macht sie zu null) und Doppelte fallen weg, die Reihenfolge der anderen bleibt. Eine leere Liste bleibt leer -
+     * "keine Insel" ist eine gueltige Wahl (und die Vorgabe).
+     */
+    static List<LavaIsland> cleanIslands(List<LavaIsland> islands) {
+        List<LavaIsland> out = new ArrayList<>();
+        if (islands != null) {
+            for (LavaIsland island : islands) {
+                if (island != null && !out.contains(island)) out.add(island);
+            }
+        }
+        return out;
+    }
+
     static void repairFishingExtras(FishingCategory fishing) {
         if (fishing == null) return;
         // Eine Auswahl mit unbekanntem Namen macht Gson zu null
@@ -341,6 +355,8 @@ public class ModConfig extends Config {
         if (fishing.hookDisplay.customAlertText == null) fishing.hookDisplay.customAlertText = "&c&l!!!";
         fishing.hookDisplay.customReelInTime = Math.max(0f, Math.min(1f, fishing.hookDisplay.customReelInTime));
         if (fishing.baitDisplay == null) fishing.baitDisplay = new BaitDisplayCategory();
+        if (fishing.lavaToWater == null) fishing.lavaToWater = new LavaReplacementCategory();
+        fishing.lavaToWater.islands = cleanIslands(fishing.lavaToWater.islands);
         if (fishing.cocoon == null) fishing.cocoon = new SeaCocoonCategory();
         if (fishing.cocoon.bannerDesign == null) fishing.cocoon.bannerDesign = BannerDesign.ALERT_BAND;
         if (fishing.cocoon.soundFile == null) fishing.cocoon.soundFile = "";
@@ -2386,6 +2402,11 @@ public class ModConfig extends Config {
         @Category(name = "Cocoon settings", desc = "What happens when your Primordial belt or a Blood Shot reforge cocoons a sea creature: a title and a sound for you, a line in the party chat for the others. Idea from SkyHanni.")
         public SeaCocoonCategory cocoon = new SeaCocoonCategory();
 
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Lava to Water", desc = "Draws lava with the texture of water, so it looks like water - but opaque, you cannot see through it (as in SkyHanni). Off until you turn it on. The see-through version of NoammAddons is in ikohS.")
+        public LavaReplacementCategory lavaToWater = new LavaReplacementCategory();
+
         /**
          * Bis 2.8.15 stand "Lava to Water" (von NoammAddons) hier unter Fishing > Lava fishing. Es wohnt jetzt unter ikohS > Lava to Water ({@link IkohSCategory#lavaToWater}); dieses
          * Feld gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateIkohS}). Ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
@@ -2411,6 +2432,55 @@ public class ModConfig extends Config {
         /** Greift einer der beiden Schalter in die Fang-Zeilen des Chats ein? Der Chat-Weg fragt das, bevor er die Zeile liest */
         public boolean anyChatLine() {
             return shortenFishingMessage || compactDoubleHook;
+        }
+    }
+
+    /**
+     * Fishing > Lava to Water: die Fassung von SkyHanni (Wunsch des Users, 1.12.: "in normalen Bereich das Lava to Water von SH kopieren"). Lava bekommt die Textur von Wasser und wird dabei
+     * undurchsichtig gezeichnet - man sieht nicht hindurch (anders als bei der Fassung von NoammAddons unter ikohS). Wo, bestimmen "Replace everywhere" und die Liste der Inseln. Die Funktion
+     * steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
+     *
+     * <p>Herkunft: SkyHanni (LGPL-2.1, {@code LavaReplacement}, {@code LavaReplacementConfig}). Uebernommen sind die Regel (Lava, stehend und fliessend, bekommt das Modell von Wasser in der
+     * undurchsichtigen Schicht; nur in SkyBlock; ueberall oder nur auf den gewaehlten Inseln), die drei Einstellungen und die Inseln (Kuudra, Dungeons, Crimson Isle). Die Umsetzung ist
+     * eigene Arbeit (siehe CREDITS.md).
+     */
+    public static class LavaReplacementCategory {
+
+        @ConfigOption(name = "Lava to Water", desc = "Draws lava with the texture of water, as in SkyHanni: every lava block - standing and flowing - looks like water, but it is opaque, so you cannot see through it. Only in SkyBlock, and only on your screen: the lava is still lava for the game and the server, so it still burns. Be careful - you can no longer tell lava from water by looking at it. The blocks around you are rebuilt when you switch it or change island. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from SkyHanni (Lava Replacement). The see-through version of NoammAddons is in ikohS.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Replace the lava texture with the water texture.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Replace Everywhere", desc = "Replace the lava texture in all islands, regardless of the list below.")
+        @ConfigEditorBoolean
+        public boolean everywhere = true;
+
+        @Expose
+        @ConfigOption(name = "Islands", desc = "Islands to replace lava in. Only used when Replace Everywhere is off. Delete an island to leave its lava as it is, and add it back with +.")
+        @ConfigEditorDraggableList
+        public List<LavaIsland> islands = new ArrayList<>();
+    }
+
+    /** Eine Insel der Liste von Fishing > Lava to Water > Islands (die Namen mit den Farbcodes von SkyHanni) */
+    public enum LavaIsland {
+        KUUDRA("§4Kuudra"),
+        DUNGEONS("§2Dungeons"),
+        CRIMSON_ISLE("§cCrimson Isle");
+
+        private final String label;
+
+        LavaIsland(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
         }
     }
 

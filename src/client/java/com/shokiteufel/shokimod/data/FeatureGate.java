@@ -395,6 +395,14 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.ikohS.lavaToWater.lavaToWater;
     }
 
+    /**
+     * Fishing > Lava to Water (SkyHanni): der Schalter. Eigene Funktion, keine der 26.3-Umstellung. Die Fassung braucht den Ort (SkyBlock, Insel) - darum steht er auch in
+     * {@link #location()}; ob sie gerade gilt, rechnet der Tick in {@code LavaFishing} und merkt es sich fuer die Mixins.
+     */
+    public static boolean lavaReplacement() {
+        return ModConfig.INSTANCE.fishing.lavaToWater.enabled;
+    }
+
     /** ikohS > Lava to Water (see-through) > Hide fog: der Lava-Nebel faellt weg - nur mit Lava to Water und dem Unterschalter. Wird je Bild gefragt, solange man in Lava ist: zwei Feldzugriffe */
     public static boolean lavaToWaterHideFog() {
         ModConfig.LavaSeeThroughCategory c = ModConfig.INSTANCE.ikohS.lavaToWater;
@@ -658,7 +666,7 @@ public final class FeatureGate {
                 // Die Dungeon-Funktionen fragen die Tab-Liste und die Seitenleiste (DungeonLauf, Funny Map): ohne diese Zeile stuende sie nur, solange eine der Funktionen oben an ist
                 || roomScan() || iHateDoors() || dungeonLog() || leapMenu() || hideOtherHooks() || mineshaftKeys()
                 || hookDisplay() || hookSounds() || auraSounds() || fishingLog() || baitDisplay() || seaCocoon() || slayerCocoon() || slayerSpawnParticles() || skillProgress() || auctionUnderbid() || bazaarHelpers()
-                || auctionHighlights() || fishingLines()
+                || auctionHighlights() || fishingLines() || lavaReplacement()
                 || npcDayLimit() || legionBobbin() || warpCommands() || fixDoubleClicks() || estimatedItemValue() || inputCalculator()
                 // Chat (Teil 1): die Filter nach Ort (Dungeon, Garden, Bergbau, Foraging, Spider's Den, Crystal Hollows, Kuudra)
                 // Chat (Teil 2): alles, was umschreibt, und SkyBlock XP in Chat gelten nur in SkyBlock (chatFiltersLocation schliesst die umschreibenden ein)
