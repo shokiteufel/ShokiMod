@@ -483,7 +483,13 @@ public final class RareLootParser {
             if (!enchant.isEmpty() && level > 0) {
                 String key = NOT_ID_CHARS.matcher(enchant.toUpperCase(Locale.US)).replaceAll("_");
                 key = trimUnderscores(key);
-                List<String> candidates = new ArrayList<>(2);
+                List<String> candidates = new ArrayList<>(4);
+                // Heisst das Buch im Basar anders als im Spiel ("Pyroclasm" ist dort MAGMARIZER), steht die Kennung des Basars vorn
+                String inBazaar = com.shokiteufel.shokimod.util.BazaarIds.idKeyOfBook(key);
+                if (!inBazaar.equals(key)) {
+                    candidates.add("ENCHANTMENT_" + inBazaar + "_" + level);
+                    candidates.add("ENCHANTMENT_ULTIMATE_" + inBazaar + "_" + level);
+                }
                 candidates.add("ENCHANTMENT_" + key + "_" + level);
                 candidates.add("ENCHANTMENT_ULTIMATE_" + key + "_" + level);
                 return new Drop(titleCase(enchant) + " " + roman(level), amount, context, candidates);

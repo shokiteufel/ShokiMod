@@ -3,6 +3,7 @@ package com.shokiteufel.shokimod.util;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
@@ -25,7 +26,29 @@ public final class BazaarIds {
     /** Ein Name, der auf eine Stufe endet: "Sharpness VI", "Turbo-Wheat V" (grosse roemische Zahl oder bis zu zwei Ziffern) */
     private static final Pattern LEVEL = Pattern.compile("^(.+?)\\s+([IVXLC]+|\\d{1,2})$");
 
+    /**
+     * Buecher, die im Spiel anders heissen als im Basar: Hypixel hat den Namen geaendert, die Kennung ist geblieben. "Pyroclasm VI" liegt im Basar als
+     * ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm"). Schluessel: der Name im Spiel, Wert: der Name in der Kennung.
+     */
+    private static final Map<String, String> RENAMED_BOOKS = Map.of("PYROCLASM", "MAGMARIZER");
+
     private BazaarIds() {
+    }
+
+    /** Der Name, den die Kennung im Basar fuer ein Buch traegt: "PYROCLASM" ist MAGMARIZER, alles andere bleibt, wie es ist ({@code key} gross, mit Unterstrichen) */
+    public static String idKeyOfBook(String key) {
+        if (key == null) return "";
+        String id = RENAMED_BOOKS.get(key);
+        return id == null ? key : id;
+    }
+
+    /** Der Rueckweg: der Name im Spiel zu einem Namen aus der Kennung ("MAGMARIZER" ist PYROCLASM), sonst derselbe */
+    public static String gameKeyOfBook(String key) {
+        if (key == null) return "";
+        for (Map.Entry<String, String> entry : RENAMED_BOOKS.entrySet()) {
+            if (entry.getValue().equals(key)) return entry.getKey();
+        }
+        return key;
     }
 
     /**
@@ -66,6 +89,12 @@ public final class BazaarIds {
             int level = SkillLevels.romanToDecimal(m.group(2));
             String base = key(m.group(1));
             if (level > 0 && !base.isEmpty()) {
+                // Heisst das Buch im Basar anders als im Spiel, steht die Kennung des Basars vorn
+                String inBazaar = idKeyOfBook(base);
+                if (!inBazaar.equals(base)) {
+                    out.add("ENCHANTMENT_" + inBazaar + "_" + level);
+                    out.add("ENCHANTMENT_ULTIMATE_" + inBazaar + "_" + level);
+                }
                 out.add("ENCHANTMENT_" + base + "_" + level);
                 out.add("ENCHANTMENT_ULTIMATE_" + base + "_" + level);
             }

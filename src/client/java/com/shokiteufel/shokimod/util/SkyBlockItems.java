@@ -229,6 +229,9 @@ public final class SkyBlockItems {
     public static List<String> priceCandidates(String itemId) {
         if (itemId == null || itemId.isEmpty()) return List.of();
         List<String> out = new ArrayList<>(3);
+        // Ein Buch, das im Spiel anders heisst als im Basar: erst die Kennung des Basars (ENCHANTMENT_PYROCLASM_6 liegt dort als ENCHANTMENT_MAGMARIZER_6)
+        String renamed = bazaarBookId(itemId);
+        if (renamed != null) out.add(renamed);
         // Pets stehen in der Auktionsliste als LVL_100_MYTHIC_ENDERMITE, nicht als ENDERMITE;5+100
         String pet = petAuctionKey(itemId);
         if (pet != null) out.add(pet);
@@ -239,6 +242,18 @@ public final class SkyBlockItems {
         int semicolon = itemId.indexOf(';');
         if (semicolon > 0) out.add(itemId.substring(0, semicolon));
         return out;
+    }
+
+    private static final java.util.regex.Pattern BOOK_ID =
+            java.util.regex.Pattern.compile("^ENCHANTMENT_(ULTIMATE_)?([A-Z0-9_]+?)_(\\d+)$");
+
+    /** "ENCHANTMENT_PYROCLASM_6" wird zu "ENCHANTMENT_MAGMARIZER_6"; ein Buch, das im Basar nicht anders heisst, und alles andere: null */
+    static String bazaarBookId(String itemId) {
+        java.util.regex.Matcher m = BOOK_ID.matcher(itemId);
+        if (!m.matches()) return null;
+        String inBazaar = BazaarIds.idKeyOfBook(m.group(2));
+        if (inBazaar.equals(m.group(2))) return null;
+        return "ENCHANTMENT_" + (m.group(1) == null ? "" : m.group(1)) + inBazaar + "_" + m.group(3);
     }
 
     private static final java.util.regex.Pattern PET_ID =
@@ -324,7 +339,8 @@ public final class SkyBlockItems {
             if (underscore > 0) {
                 String level = body.substring(underscore + 1);
                 if (level.chars().allMatch(Character::isDigit)) {
-                    return words(body.substring(0, underscore)) + " " + level;
+                    // So schreibt das Spiel das Buch: ENCHANTMENT_MAGMARIZER_6 heisst dort "Pyroclasm"
+                    return words(BazaarIds.gameKeyOfBook(body.substring(0, underscore))) + " " + level;
                 }
             }
             return words(body);
