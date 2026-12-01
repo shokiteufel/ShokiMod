@@ -195,6 +195,9 @@ public final class EivLive implements EivCalculator.Env {
 
     @Override
     public boolean bazaar(String id) {
-        return ItemValue.bazaarPrice(id) != null;
+        if (ItemValue.bazaarPrice(id) != null) return true;
+        // Ein Buch, das im Basar anders heisst als im Spiel (Looting VII liegt dort als ENCHANTMENT_LOOTING_NEW_7): sonst fehlte es in der Rechnung
+        String renamed = SkyBlockItems.bazaarBookId(id);
+        return renamed != null && ItemValue.bazaarPrice(renamed) != null;
     }
 }

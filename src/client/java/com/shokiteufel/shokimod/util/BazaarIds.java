@@ -28,9 +28,11 @@ public final class BazaarIds {
 
     /**
      * Buecher, die im Spiel anders heissen als im Basar: Hypixel hat den Namen geaendert, die Kennung ist geblieben. "Pyroclasm VI" liegt im Basar als
-     * ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm"). Schluessel: der Name im Spiel, Wert: der Name in der Kennung.
+     * ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm"). Ebenso "Looting VII": Hypixel hat Looting ersetzt, die Stufen 6 und 7 handelt der Basar
+     * als ENCHANTMENT_LOOTING_NEW_6 und _7 (die alten ENCHANTMENT_LOOTING_1 bis _7 stehen noch in seiner Liste, ohne Preis). Schluessel: der Name im Spiel, Wert: der Name in der
+     * Kennung. Eine Stufe, die es unter dem neuen Namen nicht gibt (Looting V), faellt bei der Preissuche auf die alte Kennung zurueck: Die Ableitung nennt beide, der Preis entscheidet.
      */
-    private static final Map<String, String> RENAMED_BOOKS = Map.of("PYROCLASM", "MAGMARIZER");
+    private static final Map<String, String> RENAMED_BOOKS = Map.of("PYROCLASM", "MAGMARIZER", "LOOTING", "LOOTING_NEW");
 
     private BazaarIds() {
     }

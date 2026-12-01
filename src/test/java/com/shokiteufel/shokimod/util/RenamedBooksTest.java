@@ -101,4 +101,44 @@ class RenamedBooksTest {
         assertNotNull(drop);
         assertEquals("ENCHANTMENT_SHARPNESS_6", drop.itemIdCandidates().get(0));
     }
+
+    // ------------------------------------------------------------------ Looting VII (2.8.18): im Basar ENCHANTMENT_LOOTING_NEW_7, die alte Kennung hat dort keinen Preis
+
+    @Test
+    void lootingIsInTheTableToo() {
+        assertEquals("LOOTING_NEW", BazaarIds.idKeyOfBook("LOOTING"));
+        assertEquals("LOOTING", BazaarIds.gameKeyOfBook("LOOTING_NEW"));
+        assertEquals("PYROCLASM", BazaarIds.gameKeyOfBook("MAGMARIZER"), "der Eintrag von 2.8.15 gilt weiter");
+    }
+
+    @Test
+    void theNameLootingVIIGivesTheBazaarIdFirstAndTheOldOneAsFallback() {
+        List<String> ids = BazaarIds.derived("Looting VII");
+        assertEquals("ENCHANTMENT_LOOTING_NEW_7", ids.get(0));
+        assertTrue(ids.contains("ENCHANTMENT_LOOTING_7"), "die alte Kennung bleibt als Reserve (Stufen, die es unter dem neuen Namen nicht gibt)");
+    }
+
+    @Test
+    void aStoredLootingIdIsPricedUnderTheNewBazaarId() {
+        List<String> candidates = SkyBlockItems.priceCandidates("ENCHANTMENT_LOOTING_7");
+        assertEquals("ENCHANTMENT_LOOTING_NEW_7", candidates.get(0));
+        assertTrue(candidates.contains("ENCHANTMENT_LOOTING_7"));
+        assertEquals(List.of("ENCHANTMENT_LOOTING_NEW_7"), SkyBlockItems.priceCandidates("ENCHANTMENT_LOOTING_NEW_7"), "die Kennung des Basars bleibt, wie sie ist");
+    }
+
+    @Test
+    void lootingIsShownAndSearchedUnderItsNameFromTheGame() {
+        assertEquals("Looting 7", SkyBlockItems.readableName("ENCHANTMENT_LOOTING_NEW_7"), "ohne das New");
+        assertEquals("Looting 7", SkyBlockItems.readableName("ENCHANTMENT_LOOTING_7"));
+        assertEquals("Looting VII", BazaarFlips.bookSearchName("ENCHANTMENT_LOOTING_NEW_7"), "so tippt man es hinter /bz, und so heisst es im Basar");
+        assertEquals("Looting VI", BazaarFlips.bookSearchName("ENCHANTMENT_LOOTING_NEW_6"));
+    }
+
+    @Test
+    void theDropLineOfLootingGivesTheBazaarIdFirst() {
+        Drop drop = RareLootParser.parse("RARE DROP! Enchanted Book (Looting VII)");
+        assertNotNull(drop);
+        assertEquals("ENCHANTMENT_LOOTING_NEW_7", drop.itemIdCandidates().get(0));
+        assertTrue(drop.itemIdCandidates().contains("ENCHANTMENT_LOOTING_7"));
+    }
 }
