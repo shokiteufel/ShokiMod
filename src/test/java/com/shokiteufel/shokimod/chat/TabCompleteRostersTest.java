@@ -43,6 +43,22 @@ class TabCompleteRostersTest {
     }
 
     @Test
+    void aRealPageWithTheArrowsInItsTitleIsRecognisedAndRead() {
+        // Die Seite so, wie Hypixel sie schickt (Bild des Users, 1.12.): Titelzeile mit ">>", jeder Eintrag mit Klick und Hover, bis 2.9.1 wurde sie nie gelesen
+        Component page = Component.literal("-----------------\n                  Friends (Page 1 of 4) >>\n")
+                .append(entry("beamerboyy7", "beamerboyy7", false))
+                .append(Component.literal(" is in SkyBlock - The Park\n"))
+                .append(entry("[MVP+] Cobnick", "[MVP+] Cobnick", false))
+                .append(Component.literal(" is in SkyBlock - Hub\n"))
+                .append(entry("Bugzilla", "Bugzilla", false))
+                .append(Component.literal(" is currently offline\n-----------------"));
+        assertTrue(FriendRoster.isFriendListBlock(page.getString()), "die Seite gilt als Liste");
+        assertTrue(FriendRoster.mightConcern(page.getString()));
+        assertTrue(TabCompleteRosters.readFriendList(page, false));
+        assertEquals(List.of("beamerboyy7", "Cobnick", "Bugzilla"), FriendRoster.INSTANCE.friends());
+    }
+
+    @Test
     void theBoldStyleOfAParentCarriesDownToItsParts() {
         MutableComponent inner = Component.literal("Bert").withStyle(style -> style
                 .withClickEvent(new ClickEvent.RunCommand("/viewprofile 22222222-2222-2222-2222-222222222222"))

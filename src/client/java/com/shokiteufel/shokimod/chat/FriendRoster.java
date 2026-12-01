@@ -23,7 +23,15 @@ public final class FriendRoster {
     private static final Pattern BEST_ADDED = Pattern.compile("^(?<name>[^:]+?) is now a best friend!$");
     private static final Pattern BEST_REMOVED = Pattern.compile("^(?<name>[^:]+?) is no longer a best friend!$");
     private static final Pattern HOVER_NAME = Pattern.compile("Click here to view (?<name>.+?)'s profile");
-    private static final Pattern LIST_HEADER = Pattern.compile("^Friends(?: \\(.*\\))?$");
+    /**
+     * Die Titelzeile einer Seite von {@code /friend list}. Auf Hypixel steht dort nicht nur "Friends (Page 1 of 4)", sondern mit den Pfeilen zum Blaettern:
+     * "Friends (Page 1 of 4) >>" auf der ersten, "<< Friends (Page 2 of 4) >>" in der Mitte, "<< Friends (Page 4 of 4)" auf der letzten Seite; bei
+     * {@code /friend list best} steht "Best" davor. Das Muster verlangte bis 2.9.1 die Zeile ohne Pfeile - eine echte Seite bestand die Pruefung nie, und die Liste
+     * blieb leer (Meldung des Users 1.12.: "Tab Complete fuer Friends klappt nicht", Bild mit "Friends (Page 1 of 4) >>"). Zeichen, die keine Buchstaben und keine Ziffern
+     * sind, duerfen davor und dahinter stehen (Pfeile "<<" ">>" oder die Zeichen "«" "»"); ein Buchstabe oder eine Ziffer davor nicht - sonst waere die Zeile eines
+     * Spielers ("[MVP+] Foo: Friends (Page 1 of 4)") eine Liste.
+     */
+    private static final Pattern LIST_HEADER = Pattern.compile("^[^\\p{L}\\p{N}]*(?:Best )?Friends(?: \\(.*\\))?[^\\p{L}\\p{N}]*$");
 
     /** Die laufende Liste der Mod */
     public static final FriendRoster INSTANCE = new FriendRoster();
@@ -65,8 +73,8 @@ public final class FriendRoster {
     }
 
     /**
-     * Ist das eine Seite von {@code /friend list}? Sie hat eine Zeile, die nur aus "Friends" und der Seite in Klammern besteht ("Friends (Page 1 of 4)"). Der
-     * Chat eines Spielers beginnt mit Rang und Name und besteht diese Pruefung nie - dort hinge sonst der Klick auf das Profil des Schreibers an der Zeile und
+     * Ist das eine Seite von {@code /friend list}? Sie hat eine Zeile, die nur aus "Friends" und der Seite in Klammern besteht ("Friends (Page 1 of 4)"), dazu die Pfeile
+     * zum Blaettern ("Friends (Page 1 of 4) >>", siehe {@link #LIST_HEADER}). Der Chat eines Spielers beginnt mit Rang und Name und besteht diese Pruefung nie - dort hinge sonst der Klick auf das Profil des Schreibers an der Zeile und
      * machte ihn zum Freund.
      */
     public static boolean isFriendListBlock(String plain) {

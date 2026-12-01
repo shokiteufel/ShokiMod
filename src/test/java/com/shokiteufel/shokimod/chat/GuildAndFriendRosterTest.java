@@ -125,6 +125,37 @@ class GuildAndFriendRosterTest {
     }
 
     @Test
+    void theTitleLineWithTheArrowsOfARealPageCounts() {
+        // So steht die Zeile auf Hypixel (Bild des Users, 1.12.): erste Seite mit ">>", Seiten in der Mitte mit beiden, die letzte mit "<<"
+        assertTrue(FriendRoster.isFriendListBlock("-----------------\n                  Friends (Page 1 of 4) >>\nbeamerboyy7 is in SkyBlock - The Park\n-----------------"));
+        assertTrue(FriendRoster.isFriendListBlock("-----\n<< Friends (Page 2 of 4) >>\nCobnick is in SkyBlock - Hub"));
+        assertTrue(FriendRoster.isFriendListBlock("-----\n<< Friends (Page 4 of 4)\nBugzilla is currently offline"));
+        assertTrue(FriendRoster.isFriendListBlock("Friends (Page 1 of 1)  >>  "), "Platz drumherum stoert nicht");
+    }
+
+    @Test
+    void theArrowsMayBeTheSingleCharacters() {
+        assertTrue(FriendRoster.isFriendListBlock("Friends (Page 1 of 4) \u00bb"));
+        assertTrue(FriendRoster.isFriendListBlock("\u00ab Friends (Page 2 of 4) \u00bb"));
+    }
+
+    @Test
+    void theListOfBestFriendsIsAListToo() {
+        assertTrue(FriendRoster.isFriendListBlock("-----\n<< Best Friends (Page 1 of 2) >>\nFred is in SkyBlock - Hub"));
+        assertTrue(FriendRoster.isFriendListBlock("Best Friends (Page 1 of 1)"));
+    }
+
+    @Test
+    void aLineOfAPlayerStaysNoListWhateverIsAroundIt() {
+        assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: Friends (Page 1 of 4) >>"));
+        assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: << Friends (Page 2 of 4) >>"));
+        assertFalse(FriendRoster.isFriendListBlock("Foo >> Friends"), "ein Buchstabe davor");
+        assertFalse(FriendRoster.isFriendListBlock("5 Friends (Page 1 of 4)"), "eine Ziffer davor");
+        assertFalse(FriendRoster.isFriendListBlock("Friends (Page 1 of 4) are great >>"), "Text dahinter");
+        assertFalse(FriendRoster.isFriendListBlock("Friends are great >>"));
+    }
+
+    @Test
     void addFriendWithTheBestFlagSetsAndClearsIt() {
         FriendRoster f = new FriendRoster();
         assertTrue(f.addFriend("Fred", true));
