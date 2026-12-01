@@ -23,6 +23,8 @@ public final class FriendRoster {
     private static final Pattern BEST_ADDED = Pattern.compile("^(?<name>[^:]+?) is now a best friend!$");
     private static final Pattern BEST_REMOVED = Pattern.compile("^(?<name>[^:]+?) is no longer a best friend!$");
     private static final Pattern HOVER_NAME = Pattern.compile("Click here to view (?<name>.+?)'s profile");
+    /** Ein Farb- oder Formatcode von Minecraft ("§e", "§b") */
+    private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /**
      * Die Titelzeile einer Seite von {@code /friend list}. Auf Hypixel steht dort nicht nur "Friends (Page 1 of 4)", sondern mit den Pfeilen zum Blaettern:
      * "Friends (Page 1 of 4) >>" auf der ersten, "<< Friends (Page 2 of 4) >>" in der Mitte, "<< Friends (Page 4 of 4)" auf der letzten Seite; bei
@@ -98,10 +100,16 @@ public final class FriendRoster {
         return changed;
     }
 
-    /** Der Name aus dem Hover-Text eines Eintrags ("Click here to view [MVP+] Throwpo's profile"), sonst null */
+    /**
+     * Der Name aus dem Hover-Text eines Eintrags ("Click here to view [MVP+] Throwpo's profile"), sonst null.
+     *
+     * <p>Der Text traegt Farbcodes, wie Hypixel ihn schickt: "§eClick here to view §bThrowpo§e's profile" (SkyHanni liest ihn mit dem Muster "§.", {@code FriendApi.rawNamePattern}).
+     * Sie fallen vor dem Lesen weg - sonst wuerde der Name "§bThrowpo§e" und, nach dem Entfernen der Sonderzeichen, "bThrowpoe". Bis 2.9.1 passierte genau das, und
+     * Tab Complete fand keinen Freund.
+     */
     public static String nameFromHover(String hoverText) {
         if (hoverText == null) return null;
-        Matcher m = HOVER_NAME.matcher(hoverText);
+        Matcher m = HOVER_NAME.matcher(COLOUR_CODE.matcher(hoverText).replaceAll(""));
         if (!m.find()) return null;
         String name = PlayerNames.clean(m.group("name"));
         return PlayerNames.isName(name) ? name : null;

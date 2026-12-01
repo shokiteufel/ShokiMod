@@ -38,6 +38,9 @@ public final class TabCompleteCommands {
 
     private static final TabCompleteRules.Sources SOURCES = new LiveSources();
     private static boolean warned = false;
+    /** Die letzte Eingabe hinter einem Befehl und was die Mod dazu tat - nur zum Anzeigen (/shoki friends) */
+    private static volatile String lastInput = null;
+    private static volatile String lastOutcome = null;
 
     private TabCompleteCommands() {
     }
@@ -73,8 +76,14 @@ public final class TabCompleteCommands {
      */
     public static Suggestions complete(String fullInput, int cursor) {
         try {
-            if (!GameState.Server.isSkyblock()) return null;
-            return complete(fullInput, cursor, switches(), SOURCES);
+            if (!GameState.Server.isSkyblock()) {
+                note(fullInput, "not in SkyBlock - the server's list shows");
+                return null;
+            }
+            Suggestions own = complete(fullInput, cursor, switches(), SOURCES);
+            note(fullInput, own == null ? "nothing from the mod (no switch for this command, or no name starts with what you typed) - the server's list shows"
+                    : own.getList().size() + " suggestions from the mod");
+            return own;
         } catch (RuntimeException e) {
             // Ein Fehler hier darf die Chat-Eingabe nie stoeren: Die Liste des Servers gilt dann wie sonst
             if (!warned) {
@@ -83,6 +92,37 @@ public final class TabCompleteCommands {
             }
             return null;
         }
+    }
+
+    /** Merkt die letzte Eingabe hinter einem Befehl ("/p beam") samt Ergebnis; Eingaben ohne Befehl und ohne Leerzeichen zaehlen nicht */
+    private static void note(String input, String outcome) {
+        if (input != null && input.startsWith("/") && input.indexOf(' ') > 0) {
+            lastInput = input;
+            lastOutcome = outcome;
+        }
+    }
+
+    private static String onOff(boolean value) {
+        return value ? "on" : "off";
+    }
+
+    /** Was die Mod zu Tab Complete und zu den Freunden weiss, als Zeilen fuer {@code /shoki friends} - fuer den Fall "Tab Complete klappt nicht" */
+    public static List<String> status(long now, boolean skyblock) {
+        List<String> out = new ArrayList<>();
+        ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
+        out.add("26.3 switch " + onOff(FeatureGate.update263()) + ", in SkyBlock: " + (skyblock ? "yes" : "no") + ", any Tab Complete switch on: " + (c.any() ? "yes" : "no")
+                + " (without the 26.3 switch, outside SkyBlock or with every switch off the mod suggests nothing)");
+        out.add("Friends " + onOff(c.friends) + ", Only Best Friends " + onOff(c.onlyBestFriends) + ", Party " + onOff(c.party) + ", Guild " + onOff(c.guild)
+                + ", Island Players " + onOff(c.islandPlayers));
+        List<String> friends = FriendRoster.INSTANCE.friends();
+        StringBuilder sample = new StringBuilder();
+        for (int i = 0; i < Math.min(5, friends.size()); i++) sample.append(i == 0 ? ": " : ", ").append(friends.get(i));
+        out.add("known friends: " + friends.size() + " (best friends: " + FriendRoster.INSTANCE.bestFriends().size() + ")" + sample + (friends.size() > 5 ? ", ..." : ""));
+        out.add(TabCompleteRosters.pageStatus(now));
+        String input = lastInput;
+        out.add(input == null ? "no command typed with a space since the game started"
+                : "last input \"" + input + "\": " + lastOutcome);
+        return out;
     }
 
     /** Wie {@link #complete(String, int)}, mit Schaltern und Quellen von aussen (fuer die Pruefungen) */

@@ -280,6 +280,23 @@ public class ModConfig extends Config {
         return out.isEmpty() ? PlayerMessagesCategory.defaultParts() : out;
     }
 
+    /**
+     * Einmal (seit 2.9.2): die gemerkten Freunde und besten Freunde leeren. Sie wurden bis 2.9.1 mit den Buchstaben der Farbcodes gelesen ("bThrowpoe" statt "Throwpo"), und
+     * solche Namen sind von richtigen nicht zu unterscheiden - sie stuenden sonst fuer immer in der Vorschlagsliste. Die Liste lernt die Mod neu, sobald man {@code /friend list}
+     * zeigt. Die Gilde bleibt, sie wurde aus dem Klartext gelesen. Danach ist die Marke gesetzt, ein zweiter Lauf aendert nichts.
+     *
+     * @return ob etwas geleert wurde (dann ist zu speichern)
+     */
+    static boolean migrateFriendNames(ModConfig config) {
+        if (config == null || config.chatTab == null || config.chatTab.tabComplete == null) return false;
+        TabCompleteCategory tab = config.chatTab.tabComplete;
+        if (tab.friendNamesVersion >= 1) return false;
+        tab.knownFriends = new ArrayList<>();
+        tab.knownBestFriends = new ArrayList<>();
+        tab.friendNamesVersion = 1;
+        return true;
+    }
+
     /** Chat (seit 2.4.18): fehlende Teile ergaenzen, unbekannte Auswahlen und Schieberegler auf das Zulaessige bringen */
     static void repairChatTab(ModConfig c) {
         if (c == null) return;
@@ -725,6 +742,8 @@ public class ModConfig extends Config {
         repairMisc(INSTANCE);
         repairUiVisuals(INSTANCE);
         repairChatTab(INSTANCE);
+        // Die Freunde, die bis 2.9.1 mit Farbbuchstaben gelernt wurden, einmal verwerfen
+        if (migrateFriendNames(INSTANCE)) INSTANCE.saveNow();
         repairUpdate263(INSTANCE);
         if (INSTANCE.logs == null) INSTANCE.logs = new LogsCategory();
         if (INSTANCE.mining.cold == null) INSTANCE.mining.cold = new ColdAlertCategory();
@@ -7539,6 +7558,13 @@ public class ModConfig extends Config {
         /** Was die Mod aus {@code /guild list} gelesen hat */
         @Expose
         public java.util.List<String> knownGuildMembers = new java.util.ArrayList<>();
+        /**
+         * Wie oft die gemerkten Freunde bereinigt wurden (seit 2.9.2: 1). Bis 2.9.1 standen dort Namen mit den Buchstaben der Farbcodes davor und dahinter ("bThrowpoe"), weil der
+         * Hover-Text der Liste Farbcodes traegt; solche Namen sind von richtigen nicht zu unterscheiden. Keine Einstellung - und bewusst kein boolean: Die Pruefungen zaehlen die
+         * Schalter dieser Kategorie an ihren boolean-Feldern.
+         */
+        @Expose
+        public int friendNamesVersion = 0;
 
         /** Ist irgendein Schalter an? ("Only Best Friends" allein tut nichts) */
         public boolean any() {

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.chat;
 
+import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.data.ModConfig.TabCompleteCategory;
 
@@ -23,6 +24,18 @@ import java.util.ArrayList;
 public final class TabCompleteRosters {
 
     private static boolean loaded = false;
+
+    // Was zuletzt mit der Freundesliste geschah - nur zum Anzeigen (/shoki friends), nichts hier haengt davon ab
+    /** Wann zuletzt eine Seite von /friend list gelesen wurde (Millisekunden), 0: noch nie seit dem Start */
+    private static long pageAt = 0;
+    /** Wie viele Eintraege mit Namen auf dieser Seite standen */
+    private static int pageEntries = 0;
+    /** Davon neue */
+    private static int pageNew = 0;
+    /** Eine Zeile mit "Friends (Page ...", die nicht als Titel einer Liste galt - sonst null */
+    private static String missedTitle = null;
+    /** Zaehler waehrend einer Seite: Eintraege, aus denen ein Name gelesen wurde */
+    private static int entriesRead = 0;
 
     private TabCompleteRosters() {
     }
@@ -53,7 +66,10 @@ public final class TabCompleteRosters {
 
         if (FriendRoster.mightConcern(plain)) {
             boolean changed = FriendRoster.INSTANCE.onLine(plain);
-            if (message != null && FriendRoster.isFriendListBlock(plain)) changed |= readFriendList(message, false);
+            if (message != null) {
+                if (FriendRoster.isFriendListBlock(plain)) changed |= readPage(message);
+                else noteMissedTitle(plain);
+            }
             if (changed) {
                 c.knownFriends = FriendRoster.INSTANCE.friends();
                 c.knownBestFriends = FriendRoster.INSTANCE.bestFriends();
@@ -62,15 +78,79 @@ public final class TabCompleteRosters {
         }
     }
 
+    /** Eine Seite von {@code /friend list} lesen und merken, was daraus wurde (fuer {@code /shoki friends}) */
+    private static boolean readPage(Component message) {
+        int before = FriendRoster.INSTANCE.friends().size();
+        entriesRead = 0;
+        boolean changed = readFriendList(message, false);
+        pageAt = System.currentTimeMillis();
+        pageEntries = entriesRead;
+        int known = FriendRoster.INSTANCE.friends().size();
+        pageNew = Math.max(0, known - before);
+        ShokiMod.LOGGER.info("[Friends] a page of the friend list was read: {} entries, {} new, {} known", pageEntries, pageNew, known);
+        return changed;
+    }
+
+    /** Die Zeile "Friends (Page ...", die nicht als Titel galt, fuer die Anzeige merken: Genau daran scheiterte Tab Complete bis 2.9.1 */
+    static void noteMissedTitle(String plain) {
+        if (plain == null) return;
+        for (String raw : plain.split("\n")) {
+            String line = raw.trim();
+            if (line.contains("Friends") && line.contains("(Page ")) {
+                missedTitle = line.length() > 80 ? line.substring(0, 80) : line;
+                return;
+            }
+        }
+    }
+
+    /** Alles zurueck auf "noch nichts gesehen" (fuer die Pruefungen) */
+    static void resetPageState() {
+        pageAt = 0;
+        pageEntries = 0;
+        pageNew = 0;
+        missedTitle = null;
+        entriesRead = 0;
+    }
+
+    /** Was mit der letzten Seite von {@code /friend list} geschah, als eine Zeile fuer {@code /shoki friends} */
+    static String pageStatus(long now) {
+        String missed = missedTitle == null ? "" : " (a title line that was not recognised: \"" + missedTitle + "\")";
+        if (pageAt == 0) {
+            return (missedTitle == null ? "no page of /friend list seen since the game started" : "no page was read, but one was seen whose title line was not recognised: \"" + missedTitle + "\"");
+        }
+        long seconds = Math.max(0, (now - pageAt) / 1000);
+        String when = seconds < 120 ? seconds + " s ago" : (seconds / 60) + " min ago";
+        if (pageEntries == 0) return "last page " + when + ": title recognised, but no entry could be read (no /viewprofile click with a name in its hover)" + missed;
+        return "last page " + when + ": " + pageEntries + " entries read, " + pageNew + " new" + missed;
+    }
+
+    /** Ist das der Klick auf das Profil, den jeder Eintrag der Liste traegt? Hypixel schickt ihn mit Schraegstrich; ohne ginge er auch */
+    private static boolean isProfileCommand(String command) {
+        return command != null && (command.startsWith("/viewprofile") || command.startsWith("viewprofile"));
+    }
+
+    /**
+     * Ein bester Freund steht fett: Hypixel schreibt das "§l" in den Text des Eintrags, und so liest es auch SkyHanni ({@code FriendApi.readFriendsList}: das erste Wort des Textes
+     * enthaelt "§l"). Bis 2.9.1 galt nur die Formatierung des Eintrags; die Funktion unten lesen beide.
+     */
+    static boolean boldCodeInFirstWord(Component entry) {
+        String text = entry.getString().trim();
+        int space = text.indexOf(' ');
+        return (space < 0 ? text : text.substring(0, space)).contains("§l");
+    }
+
     /** Die Eintraege der Freundesliste einer Seite von {@code /friend list}: Name aus dem Hover, "bester Freund" wenn der Eintrag fett geschrieben ist */
     static boolean readFriendList(Component component, boolean parentBold) {
         boolean changed = false;
         Style style = component.getStyle();
         boolean bold = parentBold || style.isBold();
-        if (style.getClickEvent() instanceof ClickEvent.RunCommand run && run.command().startsWith("/viewprofile")) {
+        if (style.getClickEvent() instanceof ClickEvent.RunCommand run && isProfileCommand(run.command())) {
             String hover = style.getHoverEvent() instanceof HoverEvent.ShowText show ? show.value().getString() : null;
             String name = FriendRoster.nameFromHover(hover);
-            if (name != null) changed |= FriendRoster.INSTANCE.addFriend(name, bold);
+            if (name != null) {
+                entriesRead++;
+                changed |= FriendRoster.INSTANCE.addFriend(name, bold || boldCodeInFirstWord(component));
+            }
         }
         for (Component sibling : component.getSiblings()) changed |= readFriendList(sibling, bold);
         return changed;

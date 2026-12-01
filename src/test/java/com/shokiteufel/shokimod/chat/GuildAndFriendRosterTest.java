@@ -115,6 +115,22 @@ class GuildAndFriendRosterTest {
     }
 
     @Test
+    void theHoverTextOfHypixelCarriesColourCodesAndTheNameStaysClean() {
+        // So steht es auf Hypixel (SkyHanni, FriendApi: REGEX-TEST "§eClick here to view §bThrowpo§e's profile"); bis 2.9.1 wurde daraus "bThrowpoe"
+        assertEquals("Throwpo", FriendRoster.nameFromHover("\n§eClick here to view §bThrowpo§e's profile"));
+        assertEquals("beamerboyy7", FriendRoster.nameFromHover("§eClick here to view §7beamerboyy7§e's profile"));
+        assertEquals("Throwpo", FriendRoster.nameFromHover("§eClick here to view §b[MVP§c+§b] Throwpo§e's profile"));
+    }
+
+    @Test
+    void colourCodesNeverEndUpInAName() {
+        assertEquals("Throwpo", PlayerNames.clean("§b[MVP§c+§b] Throwpo"));
+        assertEquals("beamerboyy7", PlayerNames.clean("§7beamerboyy7§e"));
+        assertEquals("Name", PlayerNames.clean("§a§lName"));
+        assertEquals("", PlayerNames.clean("§7 ● "));
+    }
+
+    @Test
     void onlyAPageOfTheFriendListCountsAsAList() {
         assertTrue(FriendRoster.isFriendListBlock("-----------\nFriends (Page 1 of 4)\n \n[MVP+] Foo is in Skyblock"));
         assertTrue(FriendRoster.isFriendListBlock("Friends"));

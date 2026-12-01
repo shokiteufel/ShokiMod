@@ -21,6 +21,7 @@ class TabCompleteRostersTest {
     @AfterEach
     void clean() {
         FriendRoster.INSTANCE.load(null, null);
+        TabCompleteRosters.resetPageState();
     }
 
     private static MutableComponent entry(String shown, String hoverName, boolean bold) {
@@ -56,6 +57,64 @@ class TabCompleteRostersTest {
         assertTrue(FriendRoster.mightConcern(page.getString()));
         assertTrue(TabCompleteRosters.readFriendList(page, false));
         assertEquals(List.of("beamerboyy7", "Cobnick", "Bugzilla"), FriendRoster.INSTANCE.friends());
+    }
+
+    /** Ein Eintrag, wie Hypixel ihn schickt: Farbcodes im Text und im Hover, keine Formatierung am Eintrag */
+    private static MutableComponent rawEntry(String shown, String hoverText) {
+        return Component.literal(shown).withStyle(style -> style
+                .withClickEvent(new ClickEvent.RunCommand("/viewprofile 11111111-1111-1111-1111-111111111111"))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal(hoverText))));
+    }
+
+    @Test
+    void theNamesComeOutCleanWhenTheHoverTextCarriesColourCodes() {
+        // Der Fehler bis 2.9.1: Aus "§eClick here to view §7beamerboyy7§e's profile" wurde der Name "7beamerboyy7e" - und "/p beam" fand ihn nie
+        Component page = Component.literal("-----\nFriends (Page 1 of 4) >>\n")
+                .append(rawEntry("§7beamerboyy7", "§eClick here to view §7beamerboyy7§e's profile"))
+                .append(Component.literal(" §eis in SkyBlock - The Park\n"))
+                .append(rawEntry("§b[MVP§c+§b] Cobnick", "§eClick here to view §b[MVP§c+§b] Cobnick§e's profile"))
+                .append(Component.literal(" §eis in SkyBlock - Hub\n"));
+        assertTrue(TabCompleteRosters.readFriendList(page, false));
+        assertEquals(List.of("beamerboyy7", "Cobnick"), FriendRoster.INSTANCE.friends());
+    }
+
+    @Test
+    void aBestFriendIsAlsoRecognisedByTheBoldCodeInTheText() {
+        // SkyHanni: das erste Wort des Textes enthaelt "§l"; die Formatierung des Eintrags kann leer sein
+        Component page = Component.literal("")
+                .append(rawEntry("§b§lFrida", "§eClick here to view §bFrida§e's profile"))
+                .append(rawEntry("§7Fred", "§eClick here to view §7Fred§e's profile"));
+        assertTrue(TabCompleteRosters.readFriendList(page, false));
+        assertEquals(List.of("Frida", "Fred"), FriendRoster.INSTANCE.friends());
+        assertEquals(List.of("Frida"), FriendRoster.INSTANCE.bestFriends());
+    }
+
+    @Test
+    void theCodeForBoldOnlyCountsInTheFirstWord() {
+        assertTrue(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§b§l[MVP+] Frida")));
+        assertTrue(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§lFrida")));
+        assertFalse(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§7Fred is §lhere")), "ein Wort weiter hinten ist nicht der Name");
+        assertFalse(TabCompleteRosters.boldCodeInFirstWord(Component.literal("Fred")));
+    }
+
+    @Test
+    void theClickWithoutTheSlashIsReadToo() {
+        Component noSlash = Component.literal("Fred").withStyle(style -> style
+                .withClickEvent(new ClickEvent.RunCommand("viewprofile 11111111-1111-1111-1111-111111111111"))
+                .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click here to view Fred's profile"))));
+        assertTrue(TabCompleteRosters.readFriendList(noSlash, false));
+        assertEquals(List.of("Fred"), FriendRoster.INSTANCE.friends());
+    }
+
+    @Test
+    void theStatusLineSaysWhatHappenedToThePages() {
+        TabCompleteRosters.resetPageState();
+        assertTrue(TabCompleteRosters.pageStatus(0).contains("no page of /friend list seen"));
+        // Eine Zeile mit "Friends (Page", die nicht als Titel galt, wird mit ihrem Wortlaut genannt
+        TabCompleteRosters.noteMissedTitle("-----\n  Something odd (Page 1 of 4) Friends\nFoo is in SkyBlock");
+        assertTrue(TabCompleteRosters.pageStatus(0).contains("title line was not recognised: \"Something odd (Page 1 of 4) Friends\""));
+        TabCompleteRosters.resetPageState();
+        assertTrue(TabCompleteRosters.pageStatus(0).contains("no page of /friend list seen"), "zurueckgesetzt");
     }
 
     @Test

@@ -319,6 +319,17 @@ public class ShokiMod implements ClientModInitializer {
                             }
                             return 1;
                         }))
+                        // /shoki friends -> was die Mod zu Tab Complete und zur Freundesliste weiss: Zeilen im Chat, fuer den Fall "Tab Complete klappt nicht"
+                        .then(ClientCommands.literal("friends").executes(context -> {
+                            net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();
+                            if (game.player != null) {
+                                for (String line : com.shokiteufel.shokimod.chat.TabCompleteCommands.status(System.currentTimeMillis(),
+                                        com.shokiteufel.shokimod.data.GameState.Server.isSkyblock())) {
+                                    game.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("[Friends] " + line));
+                                }
+                            }
+                            return 1;
+                        }))
                         // /shoki petprofit -> welche Pets sich zu leveln lohnen.
                         // Die Liste wird nicht hier gerechnet, sondern alle halbe Stunde
                         // auf GitHub; das Holen wird schon hier angestossen, damit beim
