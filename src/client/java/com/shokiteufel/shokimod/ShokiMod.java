@@ -140,6 +140,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.RecipeCost.register();
         com.shokiteufel.shokimod.handler.SackValue.register();
         com.shokiteufel.shokimod.handler.HuntingBoxValue.register();
+        com.shokiteufel.shokimod.handler.CalendarRealTime.register();
         com.shokiteufel.shokimod.handler.HudEditorKey.register();
         com.shokiteufel.shokimod.handler.LavaFishing.register();
         com.shokiteufel.shokimod.garden.PlotIcons.register();

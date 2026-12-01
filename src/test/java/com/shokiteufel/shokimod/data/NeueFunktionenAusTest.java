@@ -77,6 +77,8 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
+        assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");
+        assertFalse(FeatureGate.calendarRealTime(), "die Zeile mit dem Datum unter 'Starts in:' im Kalender");
         assertFalse(c.inventory.sackValue.enabled, "Inventory: Sack value");
         assertFalse(FeatureGate.sackValue(), "das Lesen des Sack-Fensters");
         assertFalse(c.inventory.itemSearch.hasKey(), "Inventory: Item search (keine Taste)");

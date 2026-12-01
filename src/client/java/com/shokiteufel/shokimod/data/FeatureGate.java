@@ -434,6 +434,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Calendar real time: die Zeile mit dem Datum unter "Starts in:" im Kalender-Fenster - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
+     * wird hier bewusst nicht gefragt. Wird beim Aufbau jeder Beschreibung gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
+     */
+    public static boolean calendarRealTime() {
+        return ModConfig.INSTANCE.inventory.calendarRealTime.enabled;
+    }
+
+    /**
      * Inventory > Sack value: die Liste neben dem Fenster eines Sacks - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst
      * nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

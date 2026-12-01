@@ -207,6 +207,8 @@ public class ModConfig extends Config {
         if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
         // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
         if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
+        // Calendar real time: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
         // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.huntingBoxValue == null) c.inventory.huntingBoxValue = new HuntingBoxValueCategory();
         if (c.inventory.huntingBoxValue.mode == null) c.inventory.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
@@ -6103,6 +6105,33 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Hunting Box value", desc = "In the Hunting Box: the price of a shard in its description (Insta Sell and Sell Order), and a list next to the window with every shard on the page, the total, and a small button to switch between Insta Sell and Sell Order.")
         public HuntingBoxValueCategory huntingBoxValue = new HuntingBoxValueCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Calendar real time", desc = "In the SkyBlock calendar (Calendar and Events): under the line \"Starts in: ...\" of an event, the date and time when it starts in real life. Idea from Skyblocker (Date Calculator).")
+        public CalendarRealTimeCategory calendarRealTime = new CalendarRealTimeCategory();
+    }
+
+    /**
+     * Inventory > Calendar real time: unter "Starts in: ..." im Kalender-Fenster steht, wann das Ereignis in echt anfaengt (Wunsch des Users, 1.12.: "in SkyBlock Calendar steht immer
+     * Event starts in xh ... bei SH wurde darunter noch angezeigt, wann in Reallife es startet; kannst du das kopieren"). Die Zeile gibt es bei Skyblocker ("Date Calculator"), nicht bei
+     * SkyHanni. Gerechnet wird in {@link com.shokiteufel.shokimod.util.CalendarDates}, eingefuegt in {@link com.shokiteufel.shokimod.handler.CalendarRealTime}. Von Haus aus aus.
+     */
+    public static class CalendarRealTimeCategory {
+
+        @ConfigOption(name = "Calendar real time", desc = "In the SkyBlock calendar (the menu \"Calendar and Events\"), every event that has not started yet says \"Starts in: 1d 14h 58m 9s\". With this on, a small grey line under it says when that is in real life, in your computer's time zone: for example \"Wed Dec 2 2026 07:55\". The time is counted from the moment you first looked at the event and rounded to the full minute, so it can be off by a few seconds. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the real-life date under \"Starts in:\" in the calendar.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "24-hour clock", desc = "On: \"07:55\", \"19:55\". Off: \"7:55 AM\", \"7:55 PM\".")
+        @ConfigEditorBoolean
+        public boolean hour24 = true;
     }
 
     /**
