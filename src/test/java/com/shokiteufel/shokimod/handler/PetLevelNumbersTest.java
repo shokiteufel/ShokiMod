@@ -2,9 +2,13 @@ package com.shokiteufel.shokimod.handler;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Pet level number (Wunsch des Users, 1.12., Bild des Pet-Menues "(4/5) Pets"): bei Pets, die noch nicht auf der Hoechststufe sind, steht die Stufe klein im Icon. Die Regel kommt
@@ -145,6 +149,60 @@ class PetLevelNumbersTest {
         assertEquals(0, PetLevelNumbers.shownLevel(0, 100));
         assertEquals(0, PetLevelNumbers.shownLevel(-5, 100));
         assertEquals(0, PetLevelNumbers.shownLevel(PetLevelNumbers.MAX_TEXT + 1, 100000));
+    }
+
+    // ------------------------------------------------------------------ das Fenster "Choose Pet" (seit 2.9.3)
+
+    @Test
+    void theChoosePetWindowIsRecognisedByItsTitleWithOrWithoutAPageNumber() {
+        // Der Titel stammt vom Bild des Users: "(4/5) Choose Pet"
+        assertTrue(PetLevelNumbers.isChoosePetTitle("(4/5) Choose Pet"));
+        assertTrue(PetLevelNumbers.isChoosePetTitle("(1/1) Choose Pet"));
+        assertTrue(PetLevelNumbers.isChoosePetTitle("Choose Pet"));
+        assertTrue(PetLevelNumbers.isChoosePetTitle("  (12/20) Choose Pet  "));
+    }
+
+    @Test
+    void otherWindowsAreNotTheChoosePetWindow() {
+        assertFalse(PetLevelNumbers.isChoosePetTitle("(4/5) Pets"), "das ist das Pet-Menue");
+        assertFalse(PetLevelNumbers.isChoosePetTitle("Pets"));
+        assertFalse(PetLevelNumbers.isChoosePetTitle("Choose Pet Item"));
+        assertFalse(PetLevelNumbers.isChoosePetTitle("Autopet Rules Choose Pet"));
+        assertFalse(PetLevelNumbers.isChoosePetTitle("(4/5) Choose Pets"));
+        assertFalse(PetLevelNumbers.isChoosePetTitle(""));
+        assertFalse(PetLevelNumbers.isChoosePetTitle(null));
+    }
+
+    @Test
+    void theLevelIsReadFromTheEquipLineWhenThereIsOne() {
+        // Wie bei Skyblocker: Die Zeile "Equip:" der Beschreibung geht dem Namen vor
+        assertEquals("[Lvl 87] Enderman", PetLevelNumbers.choosePetText("Enderman", List.of("Pet rule", "Equip: [Lvl 87] Enderman", "Click to choose")));
+        assertEquals(87, PetLevelNumbers.levelOfName(PetLevelNumbers.choosePetText("Enderman", List.of("Equip: [Lvl 87] Enderman"))));
+        assertEquals("★ [Lvl 100] Golden Dragon", PetLevelNumbers.choosePetText("Golden Dragon", List.of("Equip: ★ [Lvl 100] Golden Dragon")));
+        assertEquals("Golden Dragon", PetLevelNumbers.petNameOf(PetLevelNumbers.choosePetText("Golden Dragon", List.of("Equip: ★ [Lvl 100] Golden Dragon"))));
+    }
+
+    @Test
+    void withoutAnEquipLineTheNameOfTheHeadIsRead() {
+        assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Click to choose")));
+        assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of()));
+        assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", null));
+        // Eine Zeile "Equip:" ohne Stufe zaehlt nicht - dann gilt der Name
+        assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Equip: Tiger")));
+    }
+
+    @Test
+    void anExceptionRuleGivesNoNumberBecauseTheEquipLineNamesAnotherPet() {
+        // "Except if:" - die Zeile "Equip:" nennt das Pet der Regel, nicht den Kopf; auch der Name wird dann nicht gelesen
+        assertNull(PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Equip: [Lvl 87] Enderman", "Except if:", "Holding a pickaxe")));
+        assertNull(PetLevelNumbers.choosePetText("Tiger", List.of("Except if:")));
+    }
+
+    @Test
+    void aHeadWithoutAnyLevelGivesNone() {
+        assertNull(PetLevelNumbers.choosePetText("Close", List.of("Closes this window")));
+        assertNull(PetLevelNumbers.choosePetText("Go Back", List.of()));
+        assertNull(PetLevelNumbers.choosePetText("", null));
     }
 
     // ------------------------------------------------------------------ der Text

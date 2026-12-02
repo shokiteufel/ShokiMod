@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.util.PetLevels;
@@ -9,10 +10,14 @@ import com.shokiteufel.shokimod.util.TextCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -32,6 +37,12 @@ import java.util.regex.Pattern;
  * fertig und bekommt seine Zahl; ein Ender Dragon auf 100 schon. Skyblocker hat dafuer eine feste Regel im Code ("Dragon" im Namen, aber nicht "Ender Dragon"); hier steht keine
  * Liste von Namen im Code, damit ein viertes Pet mit 200 nicht falsch ist. Sind die Tabellen noch nicht geladen, bekommt ein Pet ab 100 vorerst keine Zahl - lieber keine als eine
  * falsche - und sie erscheint, sobald die Tabellen da sind.
+ *
+ * <p><b>"Choose Pet" (seit 2.9.3):</b> Im Fenster "(4/5) Choose Pet" - dort waehlt man ein Pet zum Beispiel fuer EXP Share oder eine Autopet-Regel - sind die Koepfe keine
+ * echten Pets: Sie tragen nicht die Kennung "PET" mit Pet-Angaben, und der Name allein nennt die Stufe nicht immer. Skyblocker hat dafuer einen eigenen Leser
+ * ({@code ChoosePetLevelAdder}): Dort steht die Stufe in der Beschreibung ("Equip: [Lvl 87] Enderman"), sonst im Namen; bei einer Ausnahme-Regel ("Except if:") steht die Zeile
+ * "Equip:" fuer ein anderes Pet, dann gibt es keine Zahl. Uebernommen ist auch das: Nur dort wird die Beschreibung gelesen, nur in den Plaetzen 9 bis 44, und es muss keine
+ * SkyBlock-Kennung am Kopf sein. Die Zahl steht an derselben Stelle wie sonst.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#petLevel()}), von Haus aus aus. Gezeichnet wird in jedem Bild je Platz, gerechnet nur, wenn dort ein anderes
  * Stueck liegt als beim letzten Mal: je Platz wird das Stueck (nach Identitaet) und sein Ergebnis gemerkt. Ohne Kopf im Platz kostet der Aufruf eine Abfrage des Gegenstands.
@@ -62,6 +73,16 @@ public final class PetLevelNumbers {
      */
     private static final Pattern NAME = Pattern.compile("^(?:\\W{1,3}\\s*)?\\[Lvl (?<lvl>\\d{1,4})(?!\\d)[^\\]]*\\]\\s*(?<pet>\\S.*)$");
 
+    /** Das Fenster, in dem man ein Pet waehlt: "Choose Pet", oder "(4/5) Choose Pet" bei mehreren Seiten */
+    private static final Pattern CHOOSE_TITLE = Pattern.compile("^(?:\\(\\d+/\\d+\\) )?Choose Pet$");
+    /** Die Zeile der Beschreibung, die das Pet nennt: "Equip: [Lvl 87] Enderman" (bei einem Favoriten mit Stern davor) */
+    private static final Pattern EQUIP_LINE = Pattern.compile("^Equip:\\s*(?<pet>.+)$");
+    /** Die Zeile, die eine Ausnahme-Regel verraet - die Zeile "Equip:" nennt dann ein anderes Pet */
+    private static final String EXCEPT_LINE = "Except if:";
+    /** Die Plaetze von "Choose Pet", in denen Pets liegen (die Reihen zwischen Rand und Knopfleiste) */
+    private static final int CHOOSE_FIRST = 9;
+    private static final int CHOOSE_LAST = 44;
+
     /** Die fertigen Texte "1" bis "999", damit beim Zeichnen kein Text entsteht */
     private static final String[] TEXT = buildText();
 
@@ -71,6 +92,12 @@ public final class PetLevelNumbers {
     private static final String[] rarityAt = new String[MAX_SLOTS];
     /** Was gezeichnet wird: die Stufe, 0 (keine Zahl) oder {@link #UNKNOWN} */
     private static final int[] shownAt = new int[MAX_SLOTS];
+
+    /** Das Fenster, fuer das {@link #choosePet} gilt; beim Wechsel wird alles Gemerkte verworfen */
+    private static Screen lastScreen;
+    private static boolean choosePet;
+    /** Ob fuer dieses Fenster schon ein Kopf ohne Stufe ins Log geschrieben wurde (einer genuegt) */
+    private static boolean loggedUnread;
 
     private PetLevelNumbers() {
     }
@@ -128,6 +155,32 @@ public final class PetLevelNumbers {
         return level < maxLevel ? level : 0;
     }
 
+    /** Ob der Titel eines Fensters der von "Choose Pet" ist ("(4/5) Choose Pet"); Farbcodes sind schon entfernt */
+    static boolean isChoosePetTitle(String title) {
+        return title != null && CHOOSE_TITLE.matcher(title.trim()).matches();
+    }
+
+    /**
+     * Der Text, aus dem im Fenster "Choose Pet" Stufe und Name des Pets gelesen werden ("[Lvl 87] Enderman"), oder null, wenn dort keine Stufe steht. Wie bei Skyblocker: Bei einer
+     * Ausnahme-Regel ("Except if:" in der Beschreibung) gibt es nichts, denn die Zeile "Equip:" nennt dort ein anderes Pet; sonst gilt die Zeile "Equip:", und fehlt sie (oder nennt sie
+     * keine Stufe), der Name des Kopfes.
+     *
+     * @param name die Namenszeile des Kopfes, ohne Farbcodes
+     * @param lore die Beschreibung, Zeile fuer Zeile und ohne Farbcodes (kann leer sein)
+     */
+    static String choosePetText(String name, List<String> lore) {
+        if (lore != null) {
+            for (String line : lore) {
+                if (EXCEPT_LINE.equals(line.trim())) return null;
+            }
+            for (String line : lore) {
+                Matcher matcher = EQUIP_LINE.matcher(line.trim());
+                if (matcher.matches() && levelOfName(matcher.group("pet")) > 0) return matcher.group("pet").trim();
+            }
+        }
+        return levelOfName(name) > 0 ? name : null;
+    }
+
     /** Der Text zu einer Stufe ("87"), oder null ausserhalb von 1 bis {@link #MAX_TEXT} */
     static String textOf(int level) {
         return level >= 1 && level <= MAX_TEXT ? TEXT[level] : null;
@@ -147,8 +200,23 @@ public final class PetLevelNumbers {
         }
     }
 
-    /** Liest ein neues Stueck im Platz: Stufe, Art, und - unter hundert sofort - das Ergebnis */
-    private static void parse(ItemStack stack, int index) {
+    /** Ob das offene Fenster "Choose Pet" ist; je Fenster einmal gelesen. Beim Wechsel des Fensters wird alles Gemerkte verworfen. */
+    private static boolean inChoosePet() {
+        Screen screen = Minecraft.getInstance().gui.screen();
+        if (screen != lastScreen) {
+            lastScreen = screen;
+            choosePet = screen instanceof AbstractContainerScreen<?> container && isChoosePetTitle(BazaarHelpers.clean(container.getTitle().getString()));
+            loggedUnread = false;
+            Arrays.fill(stackAt, null);
+        }
+        return choosePet;
+    }
+
+    /**
+     * Liest ein neues Stueck im Platz: Stufe, Art, und - unter hundert sofort - das Ergebnis. In "Choose Pet" (dort in den Plaetzen 9 bis 44) steht die Stufe in der Beschreibung
+     * oder im Namen, und der Kopf muss keine SkyBlock-Kennung tragen; sonst steht sie im Namen, und ein SkyBlock-Item muss es sein ("[Lvl 5] ..." auf einem fremden Kopf ist kein Pet).
+     */
+    private static void parse(ItemStack stack, int index, boolean inChoosePet) {
         stackAt[index] = stack;
         levelAt[index] = 0;
         typeAt[index] = null;
@@ -156,11 +224,20 @@ public final class PetLevelNumbers {
         shownAt[index] = 0;
 
         String name = BazaarHelpers.clean(stack.getHoverName().getString());
-        int level = levelOfName(name);
-        if (level < 1) return;
         String id = SkyBlockItems.idOf(stack);
-        // Ein SkyBlock-Item muss es sein: "[Lvl 5] ..." auf einem fremden Kopf ist kein Pet
-        if (id == null) return;
+        String text = name;
+        if (inChoosePet && index >= CHOOSE_FIRST && index <= CHOOSE_LAST) {
+            List<String> lore = SkyBlockItems.loreOf(stack);
+            text = choosePetText(name, lore);
+            if (text == null) {
+                noteUnread(index, name, lore);
+                return;
+            }
+        } else if (id == null) {
+            return;
+        }
+        int level = levelOfName(text);
+        if (level < 1) return;
 
         levelAt[index] = level;
         if (level < ALWAYS_BELOW) {
@@ -168,9 +245,19 @@ public final class PetLevelNumbers {
             return;
         }
         String type = typeOfId(id);
-        typeAt[index] = type != null ? type : PetLevels.idFor(petNameOf(name));
+        typeAt[index] = type != null ? type : PetLevels.idFor(petNameOf(text));
         rarityAt[index] = rarityOfId(id);
         shownAt[index] = UNKNOWN;
+    }
+
+    /**
+     * Ein Kopf in "Choose Pet", aus dem keine Stufe zu lesen war: einer je Fenster kommt ins Log (Name und Beschreibung), damit beim naechsten Mal sichtbar ist, wie das Spiel
+     * ihn schreibt - statt es zu raten. Ausnahme-Regeln und Koepfe ohne Beschreibung (Knoepfe) werden nicht gemeldet.
+     */
+    private static void noteUnread(int index, String name, List<String> lore) {
+        if (loggedUnread || lore.isEmpty() || lore.contains(EXCEPT_LINE)) return;
+        loggedUnread = true;
+        ShokiMod.LOGGER.info("[PetLevel] Choose Pet: no level read from slot {} \"{}\", lore {}", index, name, lore);
     }
 
     // ------------------------------------------------------------------ Zeichnen
@@ -188,7 +275,9 @@ public final class PetLevelNumbers {
         int index = slot.index;
         if (index < 0 || index >= MAX_SLOTS || !GameState.Server.isSkyblock()) return;
 
-        if (stackAt[index] != stack) parse(stack, index);
+        // Das Fenster wird bei jedem Kopf geprueft (eine Abfrage), damit beim Wechsel nichts Altes stehen bleibt
+        boolean choose = inChoosePet();
+        if (stackAt[index] != stack) parse(stack, index, choose);
         if (shownAt[index] == UNKNOWN) shownAt[index] = shownLevel(levelAt[index], maxLevelOf(typeAt[index], rarityAt[index]));
         String text = textOf(shownAt[index]);
         if (text == null) return;
