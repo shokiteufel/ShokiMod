@@ -21,4 +21,12 @@ public final class MouseButtons {
     public static boolean isRight(int button) {
         return button == InputConstants.MOUSE_BUTTON_RIGHT;
     }
+
+    /**
+     * Eine Maustaste, die sich als Taste fuer einen Shortcut belegen laesst (seit 2.9.4): Mitte, rechts und die Seitentasten bis Taste 8. Die linke nicht - sie ist in
+     * den Fenstern der Mod der Klick; wer in "press a key" noch einmal links klickt, bricht ab wie bisher.
+     */
+    public static boolean isBindable(int button) {
+        return button > InputConstants.MOUSE_BUTTON_LEFT && button <= InputConstants.MOUSE_BUTTON_8;
+    }
 }

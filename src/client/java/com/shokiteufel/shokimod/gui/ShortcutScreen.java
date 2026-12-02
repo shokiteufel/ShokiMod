@@ -4,6 +4,7 @@ import com.shokiteufel.shokimod.data.CommandAlias;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.data.Shortcut;
+import com.shokiteufel.shokimod.handler.MouseButtons;
 import com.shokiteufel.shokimod.handler.ShortcutHandler;
 
 import net.minecraft.ChatFormatting;
@@ -12,6 +13,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -50,7 +52,7 @@ public class ShortcutScreen extends Screen {
     private static final int ROW_WIDTH = CHECK_WIDTH + GAP + KEY_WIDTH + GAP + COMMAND_WIDTH + GAP + DELETE_WIDTH;
 
     // Feste Texte: je Zeichenkette ein geteiltes Component aus dem Zwischenspeicher (FensterText), nie je Bild neu gebaut
-    private static final String KEYS_NOTE_1 = "Press a key to send a command or a message  ·  one send per press";
+    private static final String KEYS_NOTE_1 = "Press a key or a mouse button to send a command or a message  ·  one send per press";
     private static final String KEYS_NOTE_2 = "Several on one key: only the ticked one fires. Ticking another switches.";
     private static final String ALIAS_NOTE_1 = "Type the alias in the chat and the command is sent instead  ·  /g becomes /warp garden";
     private static final String ALIAS_NOTE_2 = "What you type behind the alias is added at the end. The same alias twice: only the ticked one counts.";
@@ -181,7 +183,7 @@ public class ShortcutScreen extends Screen {
                         rebuild();
                     }).bounds(x, y, KEY_WIDTH, WIDGET_HEIGHT).build();
             key.setTooltip(Tooltip.create(Component.literal(
-                    "Click, then press the key. Esc cancels, Delete clears. A key the game already uses will do both.")));
+                    "Click, then press the key or a mouse button (middle, right or a side button - not the left one). Esc cancels, Delete clears. A key the game already uses will do both.")));
             addRenderableWidget(key);
             x += KEY_WIDTH + GAP;
 
@@ -276,12 +278,32 @@ public class ShortcutScreen extends Screen {
         if (code == KEY_DELETE || code == KEY_BACKSPACE) {
             target.key = 0;
         } else if (code != KEY_ESCAPE) {
-            target.key = code;
-            // Wer eine Taste waehlt, auf der schon einer liegt und angeschaltet bleibt, uebernimmt sie
-            if (target.enabled) target.takeOverKey(list());
+            assign(target, code);
         }
         rebuild();
         return true;
+    }
+
+    /**
+     * Waehrend eine Zeile auf ihre Taste wartet, belegt sie auch eine Maustaste (seit 2.9.4): Mitte, rechts und die Seitentasten. Die linke bleibt der Klick im Fenster:
+     * Wer noch einmal auf "press a key" klickt, bricht ab wie bisher.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (capturing != null && MouseButtons.isBindable(event.button())) {
+            Shortcut target = capturing;
+            capturing = null;
+            assign(target, ShortcutHandler.mouseCode(event.button()));
+            rebuild();
+            return true;
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    /** Legt die Taste auf die Zeile; wer eine Taste waehlt, auf der schon einer liegt und angeschaltet bleibt, uebernimmt sie */
+    private void assign(Shortcut target, int code) {
+        target.key = code;
+        if (target.enabled) target.takeOverKey(list());
     }
 
     @Override

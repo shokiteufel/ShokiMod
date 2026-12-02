@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public class Shortcut {
 
-    /** Der Tastencode (GLFW), 0 heisst: noch keine Taste gewaehlt */
+    /** Der Tastencode (GLFW), 0 heisst: noch keine Taste gewaehlt; ab 1001 eine Maustaste (1000 plus die Taste des Spiels, siehe ShortcutHandler.MOUSE_BASE) */
     @Expose
     public int key = 0;
 

@@ -44,6 +44,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "shokimod-maus.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "shokimod-lava.mixins.json",
 			"environment": "client"
 		}

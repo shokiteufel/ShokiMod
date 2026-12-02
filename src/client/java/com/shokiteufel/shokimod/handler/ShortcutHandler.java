@@ -20,6 +20,9 @@ import java.util.List;
 /**
  * Tasten, die einen Befehl oder Satz abschicken: Taste druecken, Text geht in den Chat.
  *
+ * Auch eine Maustaste kann die Taste sein (seit 2.9.4, Wunsch eines Nutzers): Mitte, rechts und die Seitentasten; sie steht als Tastencode {@link #MOUSE_BASE} plus die Taste
+ * des Spiels ({@link #mouseCode}). Ihren Stand liefert {@link MouseButtonState}.
+ *
  * Genau einmal je Druck. Gehalten wird nichts wiederholt, und zwischen zwei Sendungen liegt
  * mindestens eine kurze Pause - die Taste ist eine Abkuerzung fuer das, was man sonst tippt, kein
  * Dauerfeuer. Es zaehlt nur der Augenblick, in dem die Taste unten ankommt.
@@ -42,6 +45,12 @@ public final class ShortcutHandler {
 
     /** So viel Pause liegt mindestens zwischen zwei Sendungen: 200 ms wie bei Skyblocker, bis 1.18.9 waren es 400 */
     static final long GAP_MILLIS = 200L;
+
+    /**
+     * Eine Maustaste als Tastencode: 1000 plus die Taste des Spiels (1002 = Mitte, 1003 = rechts, 1004 = Taste 4 ...). Tastaturcodes gehen nur bis etwa 350 - die beiden
+     * Bereiche beruehren sich nicht, und eine Datei aus der Zeit davor bleibt, wie sie war.
+     */
+    public static final int MOUSE_BASE = 1000;
 
     /**
      * Welche Tasten bei der letzten Abfrage unten waren - fuer den Augenblick des Druecks.
@@ -83,9 +92,28 @@ public final class ShortcutHandler {
         openRequested = true;
     }
 
+    /** Der Tastencode einer Maustaste des Spiels (1 = links ... 8): {@link #MOUSE_BASE} plus die Taste */
+    public static int mouseCode(int button) {
+        return MOUSE_BASE + button;
+    }
+
+    /** Ist dieser Tastencode eine Maustaste? */
+    public static boolean isMouseCode(int key) {
+        return key > MOUSE_BASE && key <= MOUSE_BASE + InputConstants.MOUSE_BUTTON_8;
+    }
+
+    /** Der Name einer Maustaste, wie er in der Zeile des Shortcuts steht: "Mouse Middle", "Mouse Right", "Mouse 4" */
+    static String mouseName(int button) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) return "Mouse Left";
+        if (button == InputConstants.MOUSE_BUTTON_MIDDLE) return "Mouse Middle";
+        if (button == InputConstants.MOUSE_BUTTON_RIGHT) return "Mouse Right";
+        return "Mouse " + button;
+    }
+
     /** Der Name einer Taste, wie ihn das Spiel in der Steuerung schreibt */
     public static String keyName(int key) {
         if (key == 0) return "None";
+        if (isMouseCode(key)) return mouseName(key - MOUSE_BASE);
         String fromGame = null;
         try {
             fromGame = InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
@@ -184,6 +212,8 @@ public final class ShortcutHandler {
     }
 
     private static void poll(Minecraft client) {
+        // Ohne Fokus kommt das Loslassen einer Maustaste nicht an: Dann gilt keine als unten
+        if (!client.isWindowActive()) MouseButtonState.clear();
         List<Shortcut> list = ModConfig.INSTANCE.shortcuts;
         ClientPacketListener connection = client.getConnection();
         if (list == null || list.isEmpty() || client.player == null || connection == null) {
@@ -293,6 +323,8 @@ public final class ShortcutHandler {
 
     /** Ist die Taste jetzt unten? Auch fuer die Hotspot-Taste */
     public static boolean isDown(int key) {
+        // Eine Maustaste: Stand aus dem Mixin (die Tastatur-Abfrage des Spiels kennt sie nicht)
+        if (isMouseCode(key)) return MouseButtonState.isDown(key - MOUSE_BASE);
         // 26.3: InputConstants.isKeyDown(int), direkt. Ueber Method.invoke wurde bei jeder Frage die Taste verpackt und ein
         // Parameterfeld angelegt - und gefragt wird je Bild, je Eintrag. Es ist dieselbe Methode, die das Nachschauen fand
         if (!directMissing) {
