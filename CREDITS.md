@@ -952,7 +952,9 @@ drinsteckt.
   der Entfernung in der Welt und die Zeile "Mark (x y z) as: [Ort] ..." mit einem Knopf je Ort fuer Koordinaten aus dem Chat. Die Umsetzung ist eigenes Java (`CrystalPlaces`,
   `CrystalMap`, `CrystalMapPanel`): kein Code uebernommen. Anders als dort geht nichts an einen Server - Skyblocker gleicht die Orte einer Lobby ueber einen WebSocket mit anderen Nutzern
   ab, der nur mit seiner Anmeldung erreichbar ist und hier nicht benutzt wird; die Orte kommen aus eigenen Funden, aus dem Chat und aus dem, was man selbst eingibt. Es gibt kein Bild
-  der Welt unter der Karte (nur Grund und Raster), die Orte werden mit Befehlen (`/shoki chwaypoint`) statt `/skyblocker crystalWaypoints` gesetzt, Namen im Chat werden als ganze
+  der Welt unter der Karte: Die fuenf Gebiete (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants, Nucleus; seit 2.9.5, `CrystalAreas`) sind selbst gezeichnete Flaechen und
+  ein Kreis. Aus Skyblockers Kartenbild (`crystals_map.png`) sind nur gemessene Werte uebernommen - die Farben der fuenf Gebiete, die Mitte der Teilung (512) und der Halbmesser
+  des Kreises (58,5 Bloecke) -, das Bild selbst nicht; die Namen stehen klein in den Vierteln, hell oder dunkel je nach Grund. Die Orte werden mit Befehlen (`/shoki chwaypoint`) statt `/skyblocker crystalWaypoints` gesetzt, Namen im Chat werden als ganze
   Woerter erkannt (Skyblocker nimmt jedes Wort eines Namens, auch "of"), und die Koordinaten werden auch in der Form "x: 500, y: 70, z: 400" gelesen. Mit `/shoki sharechwaypoints`
   gehen die gemerkten Orte als kurze Zeilen ("Jungle Temple: 500, 70, 400") in den Party-Chat, in einer Form, die Skyblocker liest.
 
