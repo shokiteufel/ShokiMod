@@ -48,6 +48,10 @@
 			"environment": "client"
 		},
 		{
+			"config": "shokimod-overlay.mixins.json",
+			"environment": "client"
+		},
+		{
 			"config": "shokimod-lava.mixins.json",
 			"environment": "client"
 		}

@@ -47,7 +47,41 @@ public final class NearbyOverlay {
         return false;
     }
 
+    /** Hat der gewoehnliche Weg (der Einsprung am Ende von Screen.extractRenderState) in diesem Bild gezeichnet? Der Rueckfall ({@link #drawIfMissed}) fragt danach. */
+    private static boolean drawnThisFrame = false;
+    private static boolean fallbackNoted = false;
+
+    /** Vom Einsprung am Anfang jedes Bildes eines Fensters gerufen: In diesem Bild ist noch nichts gezeichnet */
+    public static void frameStart() {
+        drawnThisFrame = false;
+    }
+
+    /** Gemerkt, dass in diesem Bild gezeichnet wurde */
+    static void markDrawn() {
+        drawnThisFrame = true;
+    }
+
+    static boolean drawnThisFrame() {
+        return drawnThisFrame;
+    }
+
+    /**
+     * Vom Einsprung am Ende jedes Bildes eines Fensters gerufen (ScreenFallbackMixin): Hat der gewoehnliche Weg die Kaesten in diesem Bild nicht gezeichnet - weil ein Fenster ihn
+     * abbricht, wie Skysofts Lager-Uebersicht -, zeichnet sie dieser Rueckfall, in einer neuen Ebene ueber allem. Nur ueber Behaelter-Fenstern und nur, wenn ein Kasten an ist.
+     * Lief der gewoehnliche Weg, kostet der Aufruf zwei Abfragen.
+     */
+    public static void drawIfMissed(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
+        if (drawnThisFrame || !(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
+        if (!fallbackNoted) {
+            fallbackNoted = true;
+            com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Hud] a window ({}) cancels the normal drawing, so the panels are drawn after it", screen.getClass().getName());
+        }
+        graphics.nextStratum();
+        draw(graphics);
+    }
+
     public static void draw(GuiGraphicsExtractor graphics) {
+        markDrawn();
         // Der Kasten ueber der Hunting-Box gehoert nicht zu den Kaesten des Spiels
         // und folgt deren Regeln nicht: Er erscheint genau dort, wo er gebraucht wird
         HuntingBoxOverlay.draw(graphics);
