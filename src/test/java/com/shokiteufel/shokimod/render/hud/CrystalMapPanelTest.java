@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): das Mass der Karte, die Grundgroesse der Punkte, die Zeile darunter und wann der Kasten erscheint */
+/** Mining > Map (30.11.2026): das Mass der Karte (seit 2.9.11 ohne Ueberschrift und ohne Zeile darunter), die Grundgroesse der Punkte und wann der Kasten erscheint */
 class CrystalMapPanelTest {
 
     private String savedMap;
@@ -34,25 +34,37 @@ class CrystalMapPanelTest {
 
     @Test
     void theMapFitsInsideThePanelWithItsEdge() {
-        int titleWidth = 80;
-        int left = CrystalMapPanel.mapLeft(titleWidth);
+        int left = CrystalMapPanel.mapLeft();
         assertTrue(left >= 1, "links bleibt Platz fuer den Rand");
-        assertTrue(left + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.widthFor(titleWidth), "rechts auch");
-        assertTrue(CrystalMapPanel.mapTop() + CrystalMapPanel.MAP + 1 < CrystalMapPanel.heightFor(), "unten bleibt Platz fuer die Zeile darunter");
+        assertTrue(left + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.widthFor(), "rechts auch");
+        assertTrue(CrystalMapPanel.mapTop() >= 1, "oben bleibt Platz fuer den Rand");
+        assertTrue(CrystalMapPanel.mapTop() + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.heightFor(), "unten auch");
     }
 
     @Test
-    void aWideTitleCentresTheMap() {
-        int narrow = CrystalMapPanel.mapLeft(40);
-        int wide = CrystalMapPanel.mapLeft(CrystalMapPanel.MAP + 42);
-        assertTrue(wide > narrow, "eine breitere Ueberschrift schiebt die Karte nach rechts");
-        assertEquals(CrystalMapPanel.widthFor(CrystalMapPanel.MAP + 42), CrystalMapPanel.MAP + 42 + 2 * HudPanel.padding());
+    void thePanelIsOnlyAsBigAsTheMapAndItsFrame() {
+        // Seit 2.9.11: keine Ueberschrift darueber und keine Zeile darunter - nur die Karte (mit ihrem Rand von einem Punkt) und der Rahmen
+        int expected = CrystalMapPanel.MAP + 2 + 2 * HudPanel.padding();
+        assertEquals(expected, CrystalMapPanel.widthFor());
+        assertEquals(expected, CrystalMapPanel.heightFor(), "quadratisch");
     }
 
     @Test
-    void theHeightDoesNotDependOnTheContent() {
-        assertEquals(CrystalMapPanel.heightFor(), CrystalMapPanel.heightFor());
-        assertTrue(CrystalMapPanel.heightFor() > CrystalMapPanel.MAP);
+    void theMapSitsInTheMiddleOfItsFrame() {
+        // Der Rahmen um den Rand der Karte (ein Punkt links und oben, ein Punkt rechts und unten) ist auf allen vier Seiten gleich breit
+        int frame = HudPanel.padding();
+        assertEquals(frame, CrystalMapPanel.mapLeft() - 1, "links");
+        assertEquals(frame, CrystalMapPanel.mapTop() - 1, "oben");
+        assertEquals(frame, CrystalMapPanel.widthFor() - (CrystalMapPanel.mapLeft() + CrystalMapPanel.MAP + 1), "rechts");
+        assertEquals(frame, CrystalMapPanel.heightFor() - (CrystalMapPanel.mapTop() + CrystalMapPanel.MAP + 1), "unten");
+    }
+
+    @Test
+    void theSampleInTheEditorHasTheSameSize() {
+        CrystalMapPanel sample = new CrystalMapPanel(null, true, 6);
+        assertEquals(CrystalMapPanel.widthFor(), sample.width(null), "die Breite haengt von keiner Schrift ab");
+        assertEquals(CrystalMapPanel.heightFor(), sample.height());
+        assertFalse(sample.isEmpty());
     }
 
     // ------------------------------------------------------------------ Punkte
@@ -68,22 +80,6 @@ class CrystalMapPanelTest {
         assertEquals(2, CrystalMapPanel.dotSize(true, 3));
         assertEquals(2, CrystalMapPanel.dotSize(false, 0));
         assertEquals(2, CrystalMapPanel.dotSize(true, 0));
-    }
-
-    // ------------------------------------------------------------------ Zeile unter der Karte
-
-    @Test
-    void theCaptionCountsTheRealPlaces() {
-        assertEquals(12, CrystalMapPanel.PLACES, "13 Orte, ohne Unknown");
-        assertEquals("§7" + 3 + " of 12 found", CrystalMapPanel.caption(3, false));
-        assertEquals("§8Nothing found yet", CrystalMapPanel.caption(0, false));
-    }
-
-    @Test
-    void theSampleInTheEditorShowsAFixedCount() {
-        assertEquals("§73 of 12 found", CrystalMapPanel.caption(0, true));
-        CrystalMapPanel sample = new CrystalMapPanel(null, true, 6);
-        assertEquals("§73 of 12 found", sample.captionText(), "das Beispiel nennt eine feste Zahl");
     }
 
     // ------------------------------------------------------------------ wann der Kasten erscheint

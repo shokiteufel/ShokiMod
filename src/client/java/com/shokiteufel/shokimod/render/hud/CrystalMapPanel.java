@@ -23,24 +23,21 @@ import net.minecraft.resources.Identifier;
  * Die Welt reicht von 202 bis 823 in X und Z und wird auf {@link #MAP} Punkte gelegt; Norden ist oben. Die Orte tragen die Farben von Skyblocker ({@link Place}), kleine Orte
  * einen halb so grossen Punkt. Der Pfeil ist der der Funny Map (NoammAddons, CC0), gedreht in Blickrichtung.
  *
- * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst; Breite und Hoehe haengen nur von der Schrift der Ueberschrift ab.
+ * <p>Seit 2.9.11 steht nur noch die Karte da (User 3.12.: "das Gitter-Muster in den Areas noch weg machen und die Map-Beschreibung drueber und drunter braucht man nicht"): kein Raster
+ * in den Gebieten, keine Ueberschrift "Crystal Hollows" darueber und keine Zeile "Nothing found yet" / "3 of 12 found" darunter. Die Karte steht in einem dunklen Rahmen.
+ *
+ * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst; Breite und Hoehe haengen nur von der Karte ab.
  * Gebaut wird er hoechstens viermal je Sekunde (SafariHud) - die Orte stehen dann in Feldern; der Pfeil liest die Stelle des Spielers in jedem Bild, damit er nicht ruckelt.
  */
 final class CrystalMapPanel extends HudPanel {
 
     /** Kantenlaenge der Karte in Punkten */
     static final int MAP = 100;
-    static final String TITLE = "Crystal Hollows";
     private static final int PAD = HudPanel.padding();
-    private static final int LINE = 10;
-    private static final int GAP = 3;
-    /** Wie viele echte Orte es gibt (ohne "Unknown") */
-    static final int PLACES = Place.values().length - 1;
 
     private static final int PANEL_BACKGROUND = 0xFF101010;
     private static final int TOP_EDGE = 0x50FFFFFF;
     private static final int MAP_EDGE = 0xFF000000;
-    private static final int GRID = 0x26FFFFFF;
     private static final int DOT_EDGE = 0xFF000000;
     /** Die Trennlinien der Viertel und der Rand des Kreises der Nucleus */
     private static final int AREA_LINE = 0xFF000000;
@@ -60,12 +57,8 @@ final class CrystalMapPanel extends HudPanel {
     private final int[] dotY;
     private final int[] dotColour;
     private final int[] dotSize;
-    private final String caption;
     /** Im HUD-Editor: der Pfeil steht in der Mitte statt an der Stelle des Spielers */
     private final boolean sample;
-
-    private Font measuredFont = null;
-    private int titleWidth = 0;
 
     /**
      * @param found      die gefundenen Orte (null: kein Satz, dann gelten die Beispiele - im HUD-Editor ausserhalb der Crystal Hollows)
@@ -78,7 +71,6 @@ final class CrystalMapPanel extends HudPanel {
         dotY = new int[n];
         dotColour = new int[n];
         dotSize = new int[n];
-        int real = 0;
         for (int i = 0; i < n; i++) {
             Place place = found == null ? SAMPLE[i].place : found[i].place;
             double x = found == null ? SAMPLE[i].x : found[i].x + 0.5;
@@ -87,9 +79,7 @@ final class CrystalMapPanel extends HudPanel {
             dotY[i] = CrystalPlaces.mapPos(z, MAP);
             dotColour[i] = 0xFF000000 | place.rgb;
             dotSize[i] = dotSize(place.small, markerSize);
-            if (place.real()) real++;
         }
-        this.caption = caption(real, found == null);
     }
 
     /** Ein Ort im Beispiel des HUD-Editors */
@@ -113,39 +103,24 @@ final class CrystalMapPanel extends HudPanel {
         return small ? Math.max(2, size / 2) : size;
     }
 
-    /** Die Zeile unter der Karte: wie viele der Orte gefunden sind. Im Beispiel des HUD-Editors eine feste Zahl */
-    static String caption(int found, boolean sample) {
-        if (sample) return "§73 of " + PLACES + " found";
-        if (found == 0) return "§8Nothing found yet";
-        return "§7" + found + " of " + PLACES + " found";
+    /** Die Breite des Kastens: die Karte mit ihrem Rand (ein Punkt je Seite) und dem Rahmen */
+    static int widthFor() {
+        return MAP + 2 + PAD * 2;
     }
 
-    static int widthFor(int titleWidth) {
-        return Math.max(MAP + 2, titleWidth) + PAD * 2;
-    }
-
+    /** Die Hoehe des Kastens: ebenso - der Kasten ist quadratisch, ohne Zeile darueber oder darunter */
     static int heightFor() {
-        return PAD + LINE + GAP + MAP + 2 + GAP + LINE + PAD;
+        return MAP + 2 + PAD * 2;
     }
 
     /** Wo die Karte (mit ihrem Rand) im Kasten oben beginnt */
     static int mapTop() {
-        return PAD + LINE + GAP + 1;
+        return PAD + 1;
     }
 
-    /** Die linke Kante der Karte im Kasten: mittig, falls die Ueberschrift breiter sein sollte */
-    static int mapLeft(int titleWidth) {
-        return PAD + 1 + (Math.max(MAP + 2, titleWidth) - (MAP + 2)) / 2;
-    }
-
-    String captionText() {
-        return caption;
-    }
-
-    private void measure(Font font) {
-        if (font == measuredFont) return;
-        measuredFont = font;
-        titleWidth = font.width(TITLE);
+    /** Die linke Kante der Karte im Kasten */
+    static int mapLeft() {
+        return PAD + 1;
     }
 
     @Override
@@ -155,8 +130,7 @@ final class CrystalMapPanel extends HudPanel {
 
     @Override
     public int width(Font font) {
-        measure(font);
-        return widthFor(titleWidth);
+        return widthFor();
     }
 
     @Override
@@ -173,23 +147,15 @@ final class CrystalMapPanel extends HudPanel {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, Font font, int left, int top, float alpha) {
-        measure(font);
-        int right = left + widthFor(titleWidth);
+        int right = left + widthFor();
         graphics.fill(left, top, right, top + heightFor(), withAlpha(PANEL_BACKGROUND, alpha));
         graphics.fill(left, top, right, top + 1, withAlpha(TOP_EDGE, alpha));
-        graphics.text(font, TITLE, left + PAD, top + PAD, HudColours.GOLD, true);
 
-        int mx = left + mapLeft(titleWidth);
+        int mx = left + mapLeft();
         int my = top + mapTop();
         graphics.fill(mx - 1, my - 1, mx + MAP + 1, my + MAP + 1, MAP_EDGE);
         // Die vier Viertel decken die ganze Karte: ein eigener Grund darunter braeuchte jedes Bild einen Aufruf mehr
         drawQuadrants(graphics, mx, my);
-        // Ein Raster aus vier mal vier Feldern: zum Abschaetzen, wo etwas liegt
-        for (int i = 1; i < 4; i++) {
-            int offset = i * MAP / 4;
-            graphics.fill(mx + offset, my, mx + offset + 1, my + MAP, GRID);
-            graphics.fill(mx, my + offset, mx + MAP, my + offset + 1, GRID);
-        }
         drawDividersAndNucleus(graphics, mx, my);
         drawLabels(graphics, font, mx, my);
 
@@ -202,8 +168,6 @@ final class CrystalMapPanel extends HudPanel {
         }
 
         drawPlayer(graphics, mx, my);
-
-        graphics.text(font, caption, left + PAD, my + MAP + 1 + GAP, HudColours.WHITE, true);
     }
 
     /** Die vier Viertel, jedes in der Farbe seines Gebiets */
