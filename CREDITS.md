@@ -524,6 +524,13 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   (die Liste ist nach Wert absteigend, der Kasten kurz), keine Hervorhebung beim Zeigen auf eine Zeile, und die Seite wird je Fenster nur alle zehn Ticks gelesen; die Zahl der Zeilen
   (0 bis 20, bei 0 nur die Summe) und die Lage (links am Fenster oder im HUD-Editor) sind einstellbar, von Haus aus aus.
 
+- **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
+  zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
+  dahinter); die Erfahrung steht in den eigenen Daten des Pet-Items (`petInfo`). Kein Code übernommen: `PetExpTooltip` ist eigenes Java. **Abweichungen:** SkyHanni rechnet mit festen
+  Zahlen (25.353.230 bis Stufe 100 für jede Seltenheit außer Bingo, 210.255.385 bis Stufe 200); hier kommt das Ziel aus den Pet-Tabellen der Mod (`PetLevels`, NotEnoughUpdates-
+  Verzeichnis), also je Art und Seltenheit genau. Bei Pets, die bis 200 gehen, gilt erst die 100, danach die 200 (SkyHanni hat dafür die Einstellung „Show Dragon Egg“). Das Ziel steht
+  mit allen Stellen da (SkyHanni kürzt es). Einstellungen: „Enabled“ und „Show always“, beide von Haus aus aus.
+
 ---
 
 ### IQ (Apache-2.0, PeHenrii und DarkJota, `iqaddons/IQ`)

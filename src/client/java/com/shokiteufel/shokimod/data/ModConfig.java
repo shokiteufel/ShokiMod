@@ -211,6 +211,8 @@ public class ModConfig extends Config {
         if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
         // Pet level number: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.petLevel == null) c.inventory.petLevel = new PetLevelCategory();
+        // Pet exp tooltip: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.petExpTooltip == null) c.inventory.petExpTooltip = new PetExpTooltipCategory();
         // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.huntingBoxValue == null) c.inventory.huntingBoxValue = new HuntingBoxValueCategory();
         if (c.inventory.huntingBoxValue.mode == null) c.inventory.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
@@ -6145,6 +6147,11 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Pet level number", desc = "A small number with the level on every pet that has not reached its highest level yet, for example in the Pets menu. Idea from SkyHanni (Item Number) and Skyblocker (Pet Level).")
         public PetLevelCategory petLevel = new PetLevelCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its description shows how much experience it has towards level 100 (or 200). Idea from SkyHanni.")
+        public PetExpTooltipCategory petExpTooltip = new PetExpTooltipCategory();
     }
 
     /**
@@ -6307,6 +6314,28 @@ public class ModConfig extends Config {
         public float hudScale = 1.0f;
         @Expose
         public float hudAlpha = 1.0f;
+    }
+
+    /**
+     * Inventory > Pet exp tooltip: Haelt man Umschalt ueber einem Pet, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (oder 200) schon hat (Wunsch des Users,
+     * 3.12.: "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man ueber ein Pet hovert und Shift drueckt"). Vorbild SkyHannis
+     * PetExpTooltip; die Zahlen kommen aus den Pet-Tabellen der Mod ({@link com.shokiteufel.shokimod.handler.PetExpTooltip}). Von Haus aus aus.
+     */
+    public static class PetExpTooltipCategory {
+
+        @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift while you point at a pet, and two lines appear in its description: how far it is on the way to level 100 in percent, and a bar with the experience it has out of the experience it needs. Pets that go on to level 200 (Golden, Jade and Rose Dragon) show level 100 first and level 200 after that. A pet on its last level shows nothing. The goal comes from the pet tables of the mod, so it is exact for every rarity (SkyHanni counts every pet but a Bingo pet as legendary). Idea from SkyHanni (Pet Experience Tooltip).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Add the experience lines to the description of pets.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Show always", desc = "Show the lines without holding Shift.")
+        @ConfigEditorBoolean
+        public boolean showAlways = false;
     }
 
     /**

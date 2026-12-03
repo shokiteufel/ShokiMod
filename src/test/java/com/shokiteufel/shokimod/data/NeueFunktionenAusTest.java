@@ -77,6 +77,9 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
         assertFalse(c.inventory.chestValue.enabled, "Inventory: Chest value");
         assertFalse(FeatureGate.chestValue(), "das Lesen der Seite einer Enderchest oder eines Rucksacks");
+        assertFalse(c.inventory.petExpTooltip.enabled, "Inventory: Pet exp tooltip");
+        assertFalse(c.inventory.petExpTooltip.showAlways, "Pet exp tooltip: Show always");
+        assertFalse(FeatureGate.petExpTooltip(), "die Frage bei jeder Beschreibung");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");
