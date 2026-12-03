@@ -32,6 +32,36 @@ class ChestValueTest {
     }
 
     @Test
+    void aPageWithASymbolBeforeTheBracketCounts() {
+        // Skysofts Lager-Uebersicht liest diese Titel (enderChestTitlePattern, backpackTitlePattern); bis 2.9.9 fehlten sie hier
+        assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (3/9)"));
+        assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (1/9)"));
+        assertTrue(ChestValue.isStorageTitle("Greater Backpack ✦ (Slot #3)"));
+        assertTrue(ChestValue.isStorageTitle("Jumbo Backpack ✦ (Slot #12)"));
+    }
+
+    @Test
+    void theTitleIsReadLikeSkyblockerReadsIt() {
+        // Dieselben Muster wie bei Skyblocker (BackpackPreview): etwas zwischen Name und Klammer, Gross-/Kleinschreibung egal
+        assertTrue(ChestValue.isStorageTitle("Ender Chest [Page] (3/9)"));
+        assertTrue(ChestValue.isStorageTitle("ender chest (1/9)"));
+        assertTrue(ChestValue.isStorageTitle("greater backpack (slot #3)"));
+        assertTrue(ChestValue.isStorageTitle("Backpack Large (Slot #12)"));
+    }
+
+    @Test
+    void aTitleThatLooksLikeStorageIsNoted() {
+        assertTrue(ChestValue.looksLikeStorage("Storage"));
+        assertTrue(ChestValue.looksLikeStorage("Ender Chest"));
+        assertTrue(ChestValue.looksLikeStorage("Greater Backpack"));
+        assertTrue(ChestValue.looksLikeStorage("Ender Chest (3/9)"));
+        assertFalse(ChestValue.looksLikeStorage("Large Chest"));
+        assertFalse(ChestValue.looksLikeStorage("Fishing Sack"));
+        assertFalse(ChestValue.looksLikeStorage(null));
+        assertFalse(ChestValue.looksLikeStorage(""));
+    }
+
+    @Test
     void theBackpacksCount() {
         assertTrue(ChestValue.isStorageTitle("Greater Backpack (Slot #3)"));
         assertTrue(ChestValue.isStorageTitle("Jumbo Backpack (Slot #1)"));

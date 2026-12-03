@@ -21,7 +21,9 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Chest value: liest die Seite einer Enderchest (oder eines Rucksacks), die gerade offen ist, und rechnet aus, was darin liegt - die wertvollsten Gegenstaende und die Summe
@@ -49,7 +51,14 @@ public final class ChestValue {
     private static final long UNPRICED_MILLIS = 2_000L;
     /** Mehr Plaetze hat kein Behaelter-Fenster; was darueber liegt, wird nicht gelesen */
     private static final int MAX_SLOTS = 128;
-    private static final String ENDER_PREFIX = "Ender Chest (";
+    /**
+     * "Ender Chest (3/9)" - und "Ender Chest ✦ (3/9)": Hypixel setzt bei manchen Spielern ein Zeichen vor die Klammer (so liest es Skysofts Lager-Uebersicht, {@code enderChestTitlePattern}).
+     * Bis 2.9.9 verlangte die Mod "Ender Chest (" ohne etwas dazwischen und erkannte solche Seiten nie. Wie bei Skyblocker ({@code BackpackPreview}) darf zwischen dem Namen und der
+     * Klammer etwas stehen, die Gross- und Kleinschreibung gilt nicht.
+     */
+    private static final Pattern ENDER_TITLE = Pattern.compile("^Ender Chest.*\\(\\d+/\\d+\\)", Pattern.CASE_INSENSITIVE);
+    /** "Greater Backpack (Slot #3)" und "Greater Backpack ✦ (Slot #3)" */
+    private static final Pattern BACKPACK_TITLE = Pattern.compile("Backpack.*\\(Slot #\\d+\\)", Pattern.CASE_INSENSITIVE);
 
     /** Ein Gegenstand in einem Platz: Name, Farbcode des Namens, Menge und Wert je Stueck (0 oder weniger: kein Preis) */
     record Item(int slot, String name, String colour, long amount, double unit) {
@@ -92,14 +101,21 @@ public final class ChestValue {
     // ------------------------------------------------------------------ Rechnen
 
     /**
-     * Rein: Ist das der Titel einer Seite der Enderchest oder eines Rucksacks? Die Enderchest heisst "Ender Chest (3/9)", ein Rucksack traegt "Backpack" und "Slot #" im Titel
-     * (wie bei SkyHanni). Das Fenster mit allen Seiten zur Auswahl ("Ender Chest" ohne Klammer) ist keines.
+     * Rein: Ist das der Titel einer Seite der Enderchest oder eines Rucksacks? Die Enderchest heisst "Ender Chest (3/9)", ein Rucksack "... Backpack (Slot #3)" - die Muster von
+     * Skyblocker ({@code BackpackPreview.getStorageIndexFromTitle}); SkyHanni prueft dasselbe etwas enger. Das Fenster "Storage" mit allen Seiten zur Auswahl und "Ender Chest" ohne
+     * Klammer sind keine Seite.
      */
     static boolean isStorageTitle(String title) {
         if (title == null) return false;
         String trimmed = title.trim();
-        if (trimmed.startsWith(ENDER_PREFIX)) return true;
-        return trimmed.contains("Backpack") && trimmed.contains("Slot #");
+        return ENDER_TITLE.matcher(trimmed).find() || BACKPACK_TITLE.matcher(trimmed).find();
+    }
+
+    /** Rein: Koennte dieser Titel zu einem Lager gehoeren, auch wenn er keine Seite ist? Dann steht beim Oeffnen eine Zeile im Log, damit man sieht, wie das Spiel ihn schreibt */
+    static boolean looksLikeStorage(String title) {
+        if (title == null) return false;
+        String lower = title.toLowerCase(Locale.ROOT);
+        return lower.contains("ender") || lower.contains("backpack") || lower.contains("storage");
     }
 
     /**
@@ -151,6 +167,10 @@ public final class ChestValue {
             openTitle = title;
             storage = isStorageTitle(title);
             pageTitle = storage ? title : "";
+            // Ein Fenster, das nach Lager aussieht, aber keine Seite ist: einmal ins Log mit dem Titel und der Klasse des Fensters (Fremdfenster wie die Uebersicht von Skyblocker heissen anders)
+            if (!storage && looksLikeStorage(title)) {
+                ShokiMod.LOGGER.info("[ChestValue] no storage page: \"{}\" ({}) - a page is titled like \"Ender Chest (3/9)\" or \"... Backpack (Slot #3)\"", title, screen.getClass().getName());
+            }
             items = List.of();
             sawItems = false;
             logged = false;

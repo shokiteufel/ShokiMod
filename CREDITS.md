@@ -523,6 +523,8 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Gegenstände zum gleichen Wert in mehreren Plätzen sind eine Zeile (SkyHanni fasst sie nach Kennung und Wert zusammen), es gibt keinen Knopf für Sortierung, Format oder Darstellung
   (die Liste ist nach Wert absteigend, der Kasten kurz), keine Hervorhebung beim Zeigen auf eine Zeile, und die Seite wird je Fenster nur alle zehn Ticks gelesen; die Zahl der Zeilen
   (0 bis 20, bei 0 nur die Summe) und die Lage (links am Fenster oder im HUD-Editor) sind einstellbar, von Haus aus aus.
+  Seit 2.9.10 erkennt die Mod auch Titel mit einem Zeichen vor der Klammer („Ender Chest ✦ (3/9)“, „… Backpack ✦ (Slot #3)“): Die Muster der Titel sind aus Skysofts Lager-Übersicht
+  (`enderChestTitlePattern`, `backpackTitlePattern`) und Skyblockers `BackpackPreview` (beide am Klon gelesen, Stand 3.12.2026) übernommen, kein Code.
 
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei

@@ -41,6 +41,48 @@ class ChestValueHudTest {
         assertEquals(ChestValueHud.sample().rows().size() + 1, lines.size());
     }
 
+    // ------------------------------------------------------------------ eine Uebersicht, die die Plaetze verschiebt (Skysoft, Skyblocker)
+
+    @Test
+    void theSlotsOfAnOrdinaryChestAreInsideTheWindow() {
+        // Die Plaetze einer Truhe: Spalten bei 8 + 18 * n, Reihen ab 18 (die Reihen der Truhe) - sechs Reihen gehen bis 18 + 5 * 18 = 108
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 9; column++) {
+                assertFalse(ChestValueHud.slotOutside(8 + column * 18, 18 + row * 18), "Spalte " + column + " Reihe " + row);
+            }
+        }
+    }
+
+    @Test
+    void theSlotsOfAnEnderChestPageNeverLookOutside() {
+        // Drei Reihen und die Ecken: das Fenster ist 176 breit
+        assertFalse(ChestValueHud.slotOutside(0, 0));
+        assertFalse(ChestValueHud.slotOutside(176, 222));
+        assertFalse(ChestValueHud.slotOutside(-8, -8), "ein wenig darueber hinaus gilt noch als drinnen");
+        assertFalse(ChestValueHud.slotOutside(184, 230));
+    }
+
+    @Test
+    void aSlotFarOutsideMeansAnOverlayMovedIt() {
+        assertTrue(ChestValueHud.slotOutside(600, 40), "weit rechts, in der dritten Spalte der Uebersicht");
+        assertTrue(ChestValueHud.slotOutside(-300, 40), "weit links");
+        assertTrue(ChestValueHud.slotOutside(40, -200), "weit oben");
+        assertTrue(ChestValueHud.slotOutside(40, 900), "weit unten");
+        assertTrue(ChestValueHud.slotOutside(-10000, -10000), "ein Platz, der gerade nicht gezeigt wird, steht weit ausserhalb des Bildschirms");
+        assertTrue(ChestValueHud.slotOutside(Integer.MIN_VALUE, 0));
+        assertTrue(ChestValueHud.slotOutside(0, Integer.MAX_VALUE));
+    }
+
+    @Test
+    void theEdgeOfTheTolerance() {
+        assertFalse(ChestValueHud.slotOutside(-8, 0));
+        assertTrue(ChestValueHud.slotOutside(-9, 0));
+        assertFalse(ChestValueHud.slotOutside(184, 0));
+        assertTrue(ChestValueHud.slotOutside(185, 0));
+        assertFalse(ChestValueHud.slotOutside(0, 230));
+        assertTrue(ChestValueHud.slotOutside(0, 231));
+    }
+
     @Test
     void withoutAPageAndOutsideTheEditorTheBoxIsEmptyAndNotShown() {
         assertFalse(ChestValueHud.shownNow(), "von Haus aus aus");
