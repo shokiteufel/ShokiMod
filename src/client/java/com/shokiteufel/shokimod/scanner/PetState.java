@@ -569,6 +569,22 @@ public final class PetState {
     }
 
     /**
+     * Rein: Sieht diese Zeile der Tab-Liste wie der Name eines Pet-Items aus ("Lucky Clover", "Tier Boost", "Reinforced Scales")? Nein, wenn sie leer ist, mit einer eckigen Klammer
+     * beginnt (die Zeile eines Spielers mit seiner Stufe, "[308] kenche_ ♣☃", oder ein Pet "[Lvl 100] ...") oder einen Doppelpunkt hat (die Zeile eines anderen Widgets wie
+     * "Gems: 513"). Auch sehr lange Zeilen sind keine Item-Namen.
+     */
+    static boolean looksLikeItemName(String line) {
+        if (line == null) return false;
+        String text = line.trim();
+        if (text.isEmpty() || text.length() > ITEM_NAME_MAX) return false;
+        if (text.charAt(0) == '[') return false;
+        return text.indexOf(':') < 0;
+    }
+
+    /** So lang ist der Name eines Pet-Items hoechstens (der laengste, "Reinforced Scales", hat 17 Zeichen) - mit Luft */
+    private static final int ITEM_NAME_MAX = 40;
+
+    /**
      * Das aktive Pet aus der Tab-Liste.
      *
      * Was hier steht, hat Vorrang vor dem Menue: Die Tab-Liste zeigt immer das Pet,
@@ -640,7 +656,12 @@ public final class PetState {
                     abgeschlossen = true;
                     break;
                 }
-                // Weder Zahl noch Ueberschrift: das ist der Name des Items
+                // Weder Zahl noch Ueberschrift: das kann der Name des Items sein - aber nicht jede Zeile ist einer. Fehlt die Erfahrung einmal, ist die naechste Zeile der Tab-Liste
+                // womoeglich die eines Spielers ("[308] kenche_"): Bis 2.9.11 zeigte der Kasten dann den Namen dieses Spielers als gehaltenes Item
+                if (!looksLikeItemName(zeile)) {
+                    abgeschlossen = true;
+                    break;
+                }
                 if (gefundenesItem.isEmpty()) gefundenesItem = zeile;
             }
             // Die Tab-Liste nennt das Item meist gar nicht: Im Protokoll vom 26.10.2026 steht unter dem Namen nie mehr als
