@@ -114,6 +114,8 @@ public class TabListScanner {
         if (ModConfig.INSTANCE.mining.hud.showHud || FeatureGate.mineshaftKeys()) MiningState.processTabList(unformattedLines);
         // Der Stand der Pest-Fallen steht ebenfalls dort, sobald das Widget an ist
         if (FeatureGate.pestTraps()) PestTraps.processTabList(unformattedLines);
+        // Der Pest-Cooldown steht im Widget "Pests" - fuer den Kasten und die Warnung von Pest Timer
+        if (FeatureGate.pestTimer()) PestCooldownTab.processTabList(unformattedLines);
         // Und die Besucher des Gartens - dasselbe Spiel, andere Zeilen
         if (FeatureGate.gardenVisitors()) GardenVisitors.processTabList(unformattedLines);
         // Die Namen der Besucher fuer die Einkaufsliste und die Belohnungswarnung, die befallenen Plots fuer die Karte der Plots (beides nur im Garden)

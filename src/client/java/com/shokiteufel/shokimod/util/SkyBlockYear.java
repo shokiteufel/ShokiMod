@@ -59,12 +59,33 @@ public final class SkyBlockYear {
         return perks == null ? "" : perks;
     }
 
+    /**
+     * Gilt dieser Perk gerade - als Perk des Buergermeisters oder als der des Ministers? Der Name wird ohne Beachtung der Gross- und Kleinschreibung verglichen ("Pest Eradicator").
+     * Solange die Wahl-API nicht geladen ist, gilt keiner.
+     */
+    public static boolean hasPerk(String name) {
+        ELECTION.prefetch();
+        return perkIn(perks(), ELECTION.get("ministerPerk"), name);
+    }
+
+    /** Rein: Steht der Perk in der Liste des Buergermeisters (mit Komma getrennt) oder ist es der des Ministers? */
+    static boolean perkIn(String mayorPerks, String ministerPerk, String name) {
+        if (name == null || name.isBlank()) return false;
+        String wanted = name.trim();
+        if (ministerPerk != null && ministerPerk.trim().equalsIgnoreCase(wanted)) return true;
+        if (mayorPerks == null || mayorPerks.isBlank()) return false;
+        for (String perk : mayorPerks.split(",")) {
+            if (perk.trim().equalsIgnoreCase(wanted)) return true;
+        }
+        return false;
+    }
+
     public static boolean ready() {
         ELECTION.prefetch();
         return ELECTION.ready();
     }
 
-    private static Map<String, String> parse(JsonObject root) {
+    static Map<String, String> parse(JsonObject root) {
         Map<String, String> out = new LinkedHashMap<>();
         JsonObject mayor = root.getAsJsonObject("mayor");
         if (mayor == null) return out;
@@ -90,6 +111,15 @@ public final class SkyBlockYear {
             }
         }
         if (!perks.isEmpty()) out.put("perks", perks.toString());
+
+        // Der Minister (der Zweitplatzierte der Wahl) bringt einen Perk mit: "minister": {"name": "Finnegan", "perk": {"name": "Pest Eradicator", ...}}
+        JsonElement minister = mayor.get("minister");
+        if (minister != null && minister.isJsonObject()) {
+            JsonElement perk = minister.getAsJsonObject().get("perk");
+            if (perk != null && perk.isJsonObject() && perk.getAsJsonObject().has("name")) {
+                out.put("ministerPerk", perk.getAsJsonObject().get("name").getAsString());
+            }
+        }
         return out;
     }
 }

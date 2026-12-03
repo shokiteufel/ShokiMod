@@ -531,6 +531,16 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Verzeichnis), also je Art und Seltenheit genau. Bei Pets, die bis 200 gehen, gilt erst die 100, danach die 200 (SkyHanni hat dafür die Einstellung „Show Dragon Egg“). Das Ziel steht
   mit allen Stellen da (SkyHanni kürzt es). Einstellungen: „Enabled“ und „Show always“, beide von Haus aus aus.
 
+- **Pest timer (seit 2.9.8)**, `features/garden/pests/PestSpawnTimer.kt`, `PestSpawn.kt` und `PestTimerConfig.kt` (am Klon gelesen, Stand 3.12.2026): die Idee und das Verhalten - ein Kasten mit
+  „Last pest spawned: 8s ago“ und „Pest Cooldown: 1m 8s“, eine Warnung eine einstellbare Zeit vor dem Ende des Cooldowns („Warn Before Cooldown End“, 5 s), und „Custom Pest Cooldown“
+  (der Cooldown zählt ab dem Spawn statt aus der Tab-Liste, mit dem Perk „Pest Eradicator“ von Finnegan eine kürzere Zeit). Übernommen sind die Muster der Zeilen: die Chatzeilen
+  „GROSS! A Pest has appeared in Plot - 4!“ und „YUCK! 4 Pest have spawned in …!“ (die Zeile „While you were offline“ zählt nicht), das Widget „Pests“ der Tab-Liste mit den Zeilen
+  „Cooldown: 1m 58s“ / „READY“ / „MAX PESTS“ und „Alive: 8“ (acht lebende Pests heißen „MAX PESTS“) und die Reihenfolge, nach der der eigene Cooldown die Zeit des Widgets ersetzt.
+  Kein Code übernommen: `PestTimer`, `PestCooldownTab` und `PestTimerHud` sind eigenes Java. **Abweichungen:** Die Warnung ist eine Chatzeile mit Ton (wie die Erinnerung an volle
+  Pest-Fallen) statt eines Titels auf dem Bildschirm, es gibt keine Wiederholung der Warnung und keine Zeile mit der Durchschnittszeit, der Kasten hat keine Einstellung „nur mit
+  Werkzeug in der Hand“, die Standardzeiten sind 130 und 70 Sekunden (SkyHanni 135 und 75), und der Perk kommt aus den Wahldaten der Mod (`SkyBlockYear`: Perk des Bürgermeisters oder
+  des Ministers). Von Haus aus aus.
+
 ---
 
 ### IQ (Apache-2.0, PeHenrii und DarkJota, `iqaddons/IQ`)

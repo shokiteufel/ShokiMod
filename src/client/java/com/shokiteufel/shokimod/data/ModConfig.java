@@ -621,6 +621,32 @@ public class ModConfig extends Config {
             p.icons = fresh;
             changed = true;
         }
+        // Pest Timer: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        if (garden.pestTimer == null) {
+            garden.pestTimer = new GardenPestTimerCategory();
+            changed = true;
+        }
+        GardenPestTimerCategory t = garden.pestTimer;
+        int warn = Math.clamp(t.warnBefore, 1, 30);
+        int normal = Math.clamp(t.customCooldownTime, 30, 300);
+        int finnegan = Math.clamp(t.customCooldownTimeFinnegan, 30, 300);
+        float tx = clampHud(t.hudX, 0f, 1f, 0.02f);
+        float ty = clampHud(t.hudY, 0f, 1f, 0.30f);
+        float ts = clampHud(t.hudScale, 0.5f, 3f, 1.0f);
+        float ta = clampHud(t.hudAlpha, 0f, 1f, 1.0f);
+        changed |= warn != t.warnBefore || normal != t.customCooldownTime || finnegan != t.customCooldownTimeFinnegan
+                || tx != t.hudX || ty != t.hudY || ts != t.hudScale || ta != t.hudAlpha;
+        t.warnBefore = warn;
+        t.customCooldownTime = normal;
+        t.customCooldownTimeFinnegan = finnegan;
+        t.hudX = tx;
+        t.hudY = ty;
+        t.hudScale = ts;
+        t.hudAlpha = ta;
+        if (t.soundFile == null) {
+            t.soundFile = "";
+            changed = true;
+        }
         return changed;
     }
 
@@ -1109,6 +1135,9 @@ public class ModConfig extends Config {
                         picked -> INSTANCE.garden.traps.soundFile = picked,
                         1.0f)));
         INSTANCE.garden.visitors.test = () -> Minecraft.getInstance().execute(VisitorReminder::test);
+        INSTANCE.garden.pestTimer.test = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.PestTimer::test);
+        INSTANCE.garden.pestTimer.openSound = soundPicker(() -> INSTANCE.garden.pestTimer.soundFile,
+                picked -> INSTANCE.garden.pestTimer.soundFile = picked);
         INSTANCE.garden.visitors.openSound = () -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(new SoundPickerScreen(
                         Minecraft.getInstance().gui.screen(),
@@ -2823,6 +2852,80 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Garden Plots Widget", desc = "A map of the garden plots with the infested ones in red; a click teleports you to a plot. Idea from Skyblocker.")
         public GardenPlotsCategory plots = new GardenPlotsCategory();
+
+        @Expose
+        @Category(name = "Pest Timer", desc = "How long ago the last pest spawned, the pest spawn cooldown, a warning shortly before it ends, and a custom cooldown. Idea from SkyHanni.")
+        public GardenPestTimerCategory pestTimer = new GardenPestTimerCategory();
+    }
+
+    /**
+     * Garden > Pest Timer: wie lange das letzte Pest her ist, wie lange der Spawn-Cooldown noch dauert, eine Warnung kurz vor dem Ende und auf Wunsch ein eigener Cooldown (Wunsch des Users,
+     * 3.12.: "fuer den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert uebernehmen und die Funktion 'Custom Pest Cooldown': 70 Sekunden bei Finnegan mit dem Pest-CD-Perk, 130
+     * ohne den Perk"). Vorbild SkyHannis PestSpawnTimer ({@link com.shokiteufel.shokimod.handler.PestTimer}). Von Haus aus aus.
+     */
+    public static class GardenPestTimerCategory {
+
+        @ConfigOption(name = "Pest timer", desc = "Shows how long ago the last pest spawned and how long the pest spawn cooldown has left, and can warn you shortly before pests may spawn again - so you can swap to your pest gear in time. The cooldown is read from the tab list: switch on Hypixel's Pests widget with /widget, otherwise there is nothing to read (Custom Pest Cooldown works without it once a pest has spawned). Idea from SkyHanni (Pest Timer).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Show timer", desc = "Shows the box with the time since the last pest and the cooldown, in the garden. Move it with /shoki hud.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Cooldown alert", desc = "Warns in chat, with a sound, shortly before the pest spawn cooldown ends. Once for each cooldown.")
+        @ConfigEditorBoolean
+        public boolean alert = false;
+
+        @Expose
+        @ConfigOption(name = "Warn before end", desc = "Warn this many seconds before the cooldown is over.")
+        @ConfigEditorSlider(minValue = 1f, maxValue = 30f, minStep = 1f)
+        public int warnBefore = 5;
+
+        @Expose
+        @ConfigOption(name = "Custom Pest Cooldown", desc = "Counts the pest cooldown from the moment a pest spawns, instead of taking it from the tab list: 70 sec with Finnegan (Pest cooldown perk, Pest Eradicator), 130 sec without the perk. Useful for equipment swapping. Needs a pest to have spawned since you joined the garden.")
+        @ConfigEditorBoolean
+        public boolean customCooldown = false;
+
+        @Expose
+        @ConfigOption(name = "Custom cooldown time", desc = "The cooldown in seconds without the Pest Eradicator perk (130 by default).")
+        @ConfigEditorSlider(minValue = 30f, maxValue = 300f, minStep = 5f)
+        public int customCooldownTime = 130;
+
+        @Expose
+        @ConfigOption(name = "Custom cooldown time (Finnegan)", desc = "The cooldown in seconds when Finnegan's Pest Eradicator perk is active (70 by default). The perk is read from the election data of Hypixel, as the mayor's or the minister's perk.")
+        @ConfigEditorSlider(minValue = 30f, maxValue = 300f, minStep = 5f)
+        public int customCooldownTimeFinnegan = 70;
+
+        @Expose
+        @ConfigOption(name = "Alert sound", desc = "Plays a sound with the warning, at the alert volume. Off: the warning stays silent.")
+        @ConfigEditorBoolean
+        public boolean sound = true;
+
+        @ConfigOption(name = "Alert sound file", desc = "Your own file from config/shokimod/sounds. Empty (No sound) plays the standard ping.")
+        @ConfigEditorButton(buttonText = "Pick")
+        public transient Runnable openSound = () -> {
+        };
+
+        @Expose
+        public String soundFile = "";
+
+        @ConfigOption(name = "Test pest alert", desc = "Shows the warning line and plays the sound.")
+        @ConfigEditorButton(buttonText = "Test")
+        public transient Runnable test = () -> {
+        };
+
+        // Lage des Kastens, gesetzt ueber /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.30f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
     }
 
     /**

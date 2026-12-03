@@ -80,6 +80,10 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.petExpTooltip.enabled, "Inventory: Pet exp tooltip");
         assertFalse(c.inventory.petExpTooltip.showAlways, "Pet exp tooltip: Show always");
         assertFalse(FeatureGate.petExpTooltip(), "die Frage bei jeder Beschreibung");
+        assertFalse(c.garden.pestTimer.enabled, "Garden: Pest Timer, Kasten");
+        assertFalse(c.garden.pestTimer.alert, "Garden: Pest Timer, Warnung");
+        assertFalse(c.garden.pestTimer.customCooldown, "Garden: Pest Timer, Custom Pest Cooldown");
+        assertFalse(FeatureGate.pestTimer(), "das Mitlesen der Chatzeilen und der Tab-Liste");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");
