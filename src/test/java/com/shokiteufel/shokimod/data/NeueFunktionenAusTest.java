@@ -75,6 +75,8 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.hudEditorKey(), "die Abfrage der Taste fuer den HUD-Editor in jedem Tick");
         assertFalse(c.inventory.huntingBoxValue.enabled, "Inventory: Hunting Box value");
         assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
+        assertFalse(c.inventory.chestValue.enabled, "Inventory: Chest value");
+        assertFalse(FeatureGate.chestValue(), "das Lesen der Seite einer Enderchest oder eines Rucksacks");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");

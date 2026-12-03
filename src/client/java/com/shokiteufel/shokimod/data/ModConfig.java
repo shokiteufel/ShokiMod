@@ -219,6 +219,10 @@ public class ModConfig extends Config {
         if (c.inventory.sackValue.mode == null) c.inventory.sackValue.mode = SackValueMode.INSTANT_SELL;
         if (c.inventory.sackValue.position == null) c.inventory.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
         c.inventory.sackValue.entries = Math.clamp(c.inventory.sackValue.entries, 3, 20);
+        // Chest value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.chestValue == null) c.inventory.chestValue = new ChestValueCategory();
+        if (c.inventory.chestValue.position == null) c.inventory.chestValue.position = ShopValuePosition.LEFT_OF_WINDOW;
+        c.inventory.chestValue.entries = Math.clamp(c.inventory.chestValue.entries, 0, 20);
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6119,6 +6123,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Chest value", desc = "On the page of an Ender Chest or backpack: a list next to the window with the most valuable items on that page and the total value of the page.")
+        public ChestValueCategory chestValue = new ChestValueCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6286,6 +6295,43 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the sack window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Sack value').")
+        @ConfigEditorDropdown
+        public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.20f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = 1.0f;
+    }
+
+    /**
+     * Inventory > Chest value: eine Liste neben der offenen Seite einer Enderchest oder eines Rucksacks mit den wertvollsten Gegenstaenden und der Summe dieser Seite (Wunsch des
+     * Users, 3.12.: "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen, so dass nur die aktive Chest-Seite angezeigt wird, links an der Seite vom
+     * Chest-Overlay"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.ChestValue}), gerechnet mit dem Rechner von Estimated Item Value. Von Haus aus aus.
+     */
+    public static class ChestValueCategory {
+
+        @ConfigOption(name = "Chest value", desc = "Opens next to the window of an Ender Chest page or a backpack: a list of the most valuable items on that page, the best first, with the amount and what it is worth in coins, and below it the total value of everything on the page you have open - only that one page, not all of them. The value of an item is the estimate of Estimated Item Value (enchantments, reforges, stars and so on count, not only the base price), so the price type is set there. An item without any price is left out of the list and the total, and the box says how many there are. Items of the same kind with the same value are shown as one line. Idea from SkyHanni (Chest Value).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the list next to Ender Chest and backpack pages.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Entries", desc = "How many items the list shows, the most valuable first; 0 shows only the total. The total always counts every item on the page.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 20f, minStep = 1f)
+        public int entries = 10;
+
+        @Expose
+        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the chest window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Chest value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 

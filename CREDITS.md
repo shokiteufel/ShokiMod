@@ -517,6 +517,13 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Order helper; SkyHanni kennt das als „highlightsOnHoverSlots“). Der Zeiger wird im Kasten in jedem Bild gelesen (`NearbyOverlay`), gezeichnet wird in `extractSlot`
   (`SlotBackgroundMixin`).
 
+- **Chest value (seit 2.9.6)**, `features/inventory/ChestValue.kt` mit `ChestValueConfig` (am Klon gelesen, Stand 3.12.2026): die Idee, neben einem Behälter die Gegenstände mit ihrem
+  geschätzten Wert und die Summe zu zeigen; die Seiten der Enderchest (Titel „Ender Chest (3/9)“) und der Rucksäcke (Titel mit „Backpack“ und „Slot #“) zählen wie dort. Kein Code
+  übernommen: `ChestValue` und `ChestValueHud` sind eigenes Java, gerechnet wird mit dem Rechner von Estimated Item Value der Mod (`EivCalculator`). **Abweichungen:** gleiche
+  Gegenstände zum gleichen Wert in mehreren Plätzen sind eine Zeile (SkyHanni fasst sie nach Kennung und Wert zusammen), es gibt keinen Knopf für Sortierung, Format oder Darstellung
+  (die Liste ist nach Wert absteigend, der Kasten kurz), keine Hervorhebung beim Zeigen auf eine Zeile, und die Seite wird je Fenster nur alle zehn Ticks gelesen; die Zahl der Zeilen
+  (0 bis 20, bei 0 nur die Summe) und die Lage (links am Fenster oder im HUD-Editor) sind einstellbar, von Haus aus aus.
+
 ---
 
 ### IQ (Apache-2.0, PeHenrii und DarkJota, `iqaddons/IQ`)
