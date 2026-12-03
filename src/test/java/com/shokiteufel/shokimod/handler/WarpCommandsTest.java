@@ -55,9 +55,27 @@ class WarpCommandsTest {
     }
 
     @Test
-    void theListHasAllNinetySixWarps() {
-        assertEquals(96, WarpCommands.WARPS.size());
-        for (String name : new String[] {"arachne", "hub", "da", "nucleus", "workshop", "wizard", "dhub", "kuudra", "museum"}) {
+    void golemBecomesWarpGolem() {
+        // Seit 2.9.9: "/golem" geht zur Golemforge ("Spawn"), wie die anderen Warps ohne alles dahinter
+        assertEquals("warp golem", WarpCommands.replacement("golem", true, false, false));
+        assertEquals("warp golem", WarpCommands.replacement("Golem", true, false, false));
+        assertEquals("warp golem", WarpCommands.replacement("golem  ", true, false, false));
+        assertEquals("warp golem", WarpCommands.replacement("golem", true, false, true), "auch auf der privaten Insel: nur jerry ist ausgenommen");
+        assertNull(WarpCommands.replacement("golem", false, false, false), "ohne den Schalter bleibt es");
+        assertNull(WarpCommands.replacement("golem now", true, false, false), "mit etwas dahinter bleibt es");
+        assertNull(WarpCommands.replacement("warp golem", true, false, false), "der richtige Befehl bleibt");
+    }
+
+    @Test
+    void golemIsSuggestedBehindWarpToo() {
+        assertTrue(WarpCommands.warps().contains("golem"), "die Vorschlaege hinter /warp kommen aus derselben Liste");
+        assertTrue(WarpCommands.warps().indexOf("gold") < WarpCommands.warps().indexOf("golem"), "alphabetisch");
+    }
+
+    @Test
+    void theListHasAllNinetySevenWarps() {
+        assertEquals(97, WarpCommands.WARPS.size(), "die 96 von SkyHanni und golem");
+        for (String name : new String[] {"arachne", "hub", "da", "nucleus", "workshop", "wizard", "dhub", "kuudra", "museum", "golem"}) {
             assertTrue(WarpCommands.WARPS.contains(name), name);
         }
         assertFalse(WarpCommands.WARPS.contains("is"), "is ist ein eigener Befehl");

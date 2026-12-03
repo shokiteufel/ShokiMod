@@ -20,7 +20,8 @@ import java.util.Set;
  * privaten Insel bleibt "/jerry", was es dort ist. Die Umsetzung ist eigene Arbeit: Java, ein Einsprung in das Senden von Befehlen der Fabric-API
  * ({@code ALLOW_COMMAND}), der den getippten Befehl verwirft und den richtigen schickt.
  *
- * <p>Die Liste der Warps ist die, die SkyHanni fuehrt (96 Namen, von "arachne" bis "workshop"); sie steht fest hier, es wird nichts nachgeladen.
+ * <p>Die Liste der Warps ist die, die SkyHanni fuehrt (96 Namen, von "arachne" bis "workshop"), und "golem" (seit 2.9.9, Wunsch des Users: "/warp golem" zur Golemforge,
+ * "Spawn" - bei SkyHanni fehlt er); sie steht fest hier, es wird nichts nachgeladen.
  * Was Hypixel neu dazubringt, fehlt, bis es hier eingetragen ist. SkyHannis Ausnahme fuer "/barn" im Garten entfaellt: Dort gibt es hier keine eigenen
  * Warp-Befehle. Das Vervollstaendigen mit der Tab-Taste, das SkyHanni dazu anbietet, ist Chat > Tab Complete > Warps (siehe {@link #warps()}).
  */
@@ -30,7 +31,7 @@ public final class WarpCommands {
             "arachne", "atoll", "backwater", "barn", "base", "basecamp", "bayou", "camp", "canyon", "carnival", "castle", "ch", "ci", "cn",
             "crimson", "crypt", "crypts", "crystals", "da", "deep", "deeper", "desert", "dh", "dhub", "dmines", "drag", "dragon", "dragons",
             "dungeon_hub", "dungeons", "dwarves", "elizabeth", "end", "farming", "foraging", "forge", "galatea", "garden", "glacite", "glowing",
-            "gold", "gt", "hollows", "home", "howl", "howling_cave", "hub", "island", "isle", "jerry", "jungle", "kuudra", "loch", "lotus",
+            "gold", "golem", "gt", "hollows", "home", "howl", "howling_cave", "hub", "island", "isle", "jerry", "jungle", "kuudra", "loch", "lotus",
             "mines", "moby", "moonglade", "mound", "murk", "murkwater", "museum", "nest", "nether", "nuc", "nucleus", "park", "rift", "safari",
             "sepulture", "skull", "smold", "smoldering", "smoldering_tomb", "spider", "spiders", "spring", "springs", "stonks", "taylor",
             "the_rift", "top", "torrhus", "torrhus_canyon", "tower", "trap", "trapper", "trees", "tunnel", "tunnels", "village", "void",
