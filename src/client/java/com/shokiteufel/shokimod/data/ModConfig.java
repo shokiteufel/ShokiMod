@@ -225,6 +225,9 @@ public class ModConfig extends Config {
         if (c.inventory.chestValue == null) c.inventory.chestValue = new ChestValueCategory();
         if (c.inventory.chestValue.position == null) c.inventory.chestValue.position = ShopValuePosition.LEFT_OF_WINDOW;
         c.inventory.chestValue.entries = Math.clamp(c.inventory.chestValue.entries, 0, 20);
+        // Sack overview: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.sackOverview == null) c.inventory.sackOverview = new SackOverviewCategory();
+        if (c.inventory.sackOverview.mode == null) c.inventory.sackOverview.mode = SackValueMode.INSTANT_SELL;
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6233,6 +6236,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Sack overview", desc = "In the tooltip of 'Sell Sacks Now' at the Bazaar: every item beyond the best ten, ten to a page, with the arrow keys to turn the page and to switch between Insta Sell and Sell Order.")
+        public SackOverviewCategory sackOverview = new SackOverviewCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6417,6 +6425,28 @@ public class ModConfig extends Config {
         public float hudScale = 1.0f;
         @Expose
         public float hudAlpha = 1.0f;
+    }
+
+    /**
+     * Inventory > Sack overview: Im Tooltip von "Sell Sacks Now" im Basar stehen unter Hypixels zehn besten Posten alle weiteren, je zehn auf einer Seite (Wunsch des Users, 4.12.: "alle
+     * Items von Other anzeigen, so dass man 10 pro Seite hat und mit Pfeiltasten auf Seite 2 geht ... und von Insta Sell auf Sell Order stellen"). Die Posten kommen aus den Saecken, die
+     * geoeffnet wurden ({@link com.shokiteufel.shokimod.handler.SackOverview}). Von Haus aus aus.
+     */
+    public static class SackOverviewCategory {
+
+        @ConfigOption(name = "Sack overview", desc = "Point at 'Sell Sacks Now' in the Bazaar: under the best ten items of Hypixel, the tooltip lists every other item of your sacks, ten to a page, the most valuable first, with the amount and its value. Turn the page with the left and right arrow keys; the up and down arrow keys switch between Insta Sell and Sell Order. Hypixel only tells the total of 'Other items', so the items come from the sacks you have opened: the mod remembers the content of every sack window you look at (for each profile). The list is as complete as the sacks you opened, and as fresh as the last time you opened them; the tooltip says how many sacks it has read. Gemstones are priced from the Fine price, like Sack value does. Idea from Skysoft and SkyHanni (their sack contents are read the same way).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Add the list of other items to the tooltip of 'Sell Sacks Now', and remember the sacks you open.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Price", desc = "Which Bazaar price counts in the list: Insta Sell or Sell Order. The up and down arrow keys switch it while you point at 'Sell Sacks Now'.")
+        @ConfigEditorDropdown
+        public SackValueMode mode = SackValueMode.INSTANT_SELL;
     }
 
     /**

@@ -1,0 +1,75 @@
+package com.shokiteufel.shokimod.data;
+
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Sack overview: von Haus aus aus, speichern und laden, und keine Funktion der 26.3-Umstellung */
+class ModConfigSackOverviewTest {
+
+    @Test
+    void itIsOffFromTheStartWithInstaSell() {
+        ModConfig.SackOverviewCategory c = new ModConfig().inventory.sackOverview;
+        assertFalse(c.enabled);
+        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
+        assertFalse(FeatureGate.sackOverview(), "die Frage in jedem Tick");
+    }
+
+    @Test
+    void itSurvivesSavingAndLoading() {
+        ModConfig c = new ModConfig();
+        c.inventory.sackOverview.enabled = true;
+        c.inventory.sackOverview.mode = ModConfig.SackValueMode.SELL_ORDER;
+        ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
+        assertTrue(again.inventory.sackOverview.enabled);
+        assertEquals(ModConfig.SackValueMode.SELL_ORDER, again.inventory.sackOverview.mode);
+    }
+
+    @Test
+    void aFileFromBeforeGetsTheDefaults() {
+        ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{},\"bazaar\":{}}}", ModConfig.class);
+        ModConfig.repairInventory(loaded);
+        assertNotNull(loaded.inventory.sackOverview);
+        assertFalse(loaded.inventory.sackOverview.enabled);
+    }
+
+    @Test
+    void anExplicitNullBlockOrValueIsRepairedOnLoading() {
+        ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"sackOverview\":null}}", ModConfig.class);
+        ModConfig.repairInventory(loaded);
+        assertNotNull(loaded.inventory.sackOverview);
+
+        ModConfig second = ModConfig.GSON.fromJson("{\"inventory\":{\"sackOverview\":{\"mode\":null}}}", ModConfig.class);
+        ModConfig.repairInventory(second);
+        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, second.inventory.sackOverview.mode);
+    }
+
+    @Test
+    void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
+        Field field = ModConfig.InventoryCategory.class.getField("sackOverview");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Sack overview gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+    }
+
+    @Test
+    void theSwitchOf263DoesNotTouchIt() {
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig c = new ModConfig();
+            c.inventory.sackOverview.enabled = true;
+            c.update263.enabled = false;
+            ModConfig.INSTANCE = c;
+            assertTrue(FeatureGate.sackOverview(), "mit dem 26.3-Schalter aus bleibt Sack overview an");
+            c.update263.enabled = true;
+            assertTrue(FeatureGate.sackOverview());
+            c.inventory.sackOverview.enabled = false;
+            assertFalse(FeatureGate.sackOverview());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
+    }
+}

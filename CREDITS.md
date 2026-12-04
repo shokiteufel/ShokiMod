@@ -526,6 +526,14 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Seit 2.9.10 erkennt die Mod auch Titel mit einem Zeichen vor der Klammer („Ender Chest ✦ (3/9)“, „… Backpack ✦ (Slot #3)“): Die Muster der Titel sind aus Skysofts Lager-Übersicht
   (`enderChestTitlePattern`, `backpackTitlePattern`) und Skyblockers `BackpackPreview` (beide am Klon gelesen, Stand 3.12.2026) übernommen, kein Code.
 
+- **Sack overview (seit 2.9.15)**, `data/skyblock/SkyBlockSackContents.kt` und `SkyBlockSackChanges.kt` von Skysoft (am Klon gelesen, Stand 4.12.2026; Skysoft steht unter LGPL-3.0): die Idee,
+  den Inhalt der Säcke nicht von Hypixel zu erfragen, sondern aus den Fenstern der Säcke zu lesen, die man geöffnet hat (Titel endet auf „Sack“, ausgenommen „Sack of Sacks“; je Gegenstand
+  die Zeile „Stored: N“), und je Profil zu merken. Kein Code übernommen: `SackOverview` ist eigenes Java; gelesen wird mit dem Leser von Sack value (`SackValue`), gespeichert wird je Sack
+  und Seite in `config/shokimod/sack-cache.json`. In „Used Software“ von Skysoft steht dafür nichts (nur Daten-Repositories und Bibliotheken: SkyBlock API Repo, NEU-Repo, Wiki, MoulConfig,
+  Fabric, Hypixel Mod API). **Eigenes Anliegen** (Wunsch des Users, 4.12.): im Tooltip von „Sell Sacks Now“ die Posten hinter Hypixels zehn besten („N x Other items“) einzeln zeigen,
+  zehn je Seite, mit den Pfeiltasten blättern und zwischen Insta Sell und Sell Order umstellen - weder Skysoft noch SkyHanni haben das. **Abweichungen:** Die Liste ist so vollständig
+  wie die geöffneten Säcke; die Rangfolge ist die der Mod (Preise wie bei Sack value, Edelsteine aus dem Fine-Preis) und kann von Hypixels um eine Stelle abweichen. Von Haus aus aus.
+
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
   dahinter); die Erfahrung steht in den eigenen Daten des Pet-Items (`petInfo`). Kein Code übernommen: `PetExpTooltip` ist eigenes Java. **Abweichungen:** SkyHanni rechnet mit festen

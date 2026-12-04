@@ -466,6 +466,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Sack overview: die Liste der weiteren Posten im Tooltip von "Sell Sacks Now" und das Merken der geoeffneten Saecke - nur wenn sie an ist. Eigene Funktion, keine der
+     * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
+     */
+    public static boolean sackOverview() {
+        return ModConfig.INSTANCE.inventory.sackOverview.enabled;
+    }
+
+    /**
      * Inventory > Pet exp tooltip: die Zeilen mit der Erfahrung in der Beschreibung eines Pets - nur wenn sie an sind. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

@@ -165,7 +165,7 @@ public final class SackValue {
     // ------------------------------------------------------------------ Tick
 
     private static void tick(Minecraft client) {
-        if (!FeatureGate.sackValue() || client.player == null || !GameState.Server.isSkyblock()
+        if (!(FeatureGate.sackValue() || FeatureGate.sackOverview()) || client.player == null || !GameState.Server.isSkyblock()
                 || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             leave();
             return;
@@ -257,6 +257,8 @@ public final class SackValue {
         if (items == 0) return;
         sawItems = true;
         stacks = List.copyOf(out);
+        // Sack overview merkt sich den Inhalt dieses Sacks (dieser Seite) fuer die Liste im Tooltip von "Sell Sacks Now"
+        if (sack) SackOverview.update(openTitle, stacks);
         // Einmal je Fenster ins Log: wie viel gelesen und wie viel davon eine Zeile "Stored:" hatte. Steht dort "0 with a Stored line", passt der Wortlaut nicht
         if (!logged) {
             logged = true;
