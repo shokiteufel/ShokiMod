@@ -34,6 +34,14 @@ public final class SafariHud {
             };
         }
 
+        /**
+         * Liegt der Kasten bei einem Fenster mit Plaetzen (Inventar, Kiste, Storage, Skysofts Lager-Uebersicht ...) UNTER dem Fenster statt darueber? Skill progress und sein Balken: Sie lagen
+         * ueber dem Storage und verdeckten Gegenstaende (Meldung des Users, 4.12.: "exp bar soll unter inv. und storage sein"). Sie stehen weiter da, wo das Fenster sie nicht verdeckt.
+         */
+        public boolean belowWindows() {
+            return this == SKILL_PROGRESS || this == SKILL_BAR;
+        }
+
         public boolean visible() {
             // Zuerst der 26.3-Schalter: Ist er aus, wird auch das, was der Kasten sonst fragt (Fenster, Gebiet, Chat), nicht angefasst
             if (from263() && !FeatureGate.update263()) return false;
@@ -746,13 +754,51 @@ public final class SafariHud {
         cache.remove(panel);
     }
 
+    /**
+     * Rein: Ist das ein Fenster mit Plaetzen (Inventar, Kiste, Basar, das Lager ...)? Dann liegen die Kaesten von {@link Panel#belowWindows} unter ihm. Der Chat, das Pausenmenue und die
+     * Fenster dieser Mod sind keine. Die Klasse des Fensters, damit es ohne Spiel pruefbar ist.
+     */
+    public static boolean isWindowWithSlots(Class<?> screen) {
+        return screen != null && net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.isAssignableFrom(screen);
+    }
+
+    /** Ist gerade ein Fenster mit Plaetzen offen? */
+    public static boolean windowWithSlotsOpen() {
+        net.minecraft.client.gui.screens.Screen open = Minecraft.getInstance().gui.screen();
+        return open != null && isWindowWithSlots(open.getClass());
+    }
+
+    /**
+     * Rein: Zeichnet dieser Durchgang den Kasten? Es gibt zwei: den gewoehnlichen (ohne Fenster im Spielbild, mit Fenster ueber dem Fenster) und den UNTER einem Fenster mit Plaetzen
+     * ({@code below}), der nur die Kaesten von {@link Panel#belowWindows} zeichnet. Mit einem solchen Fenster offen zeichnet der gewoehnliche Durchgang sie nicht, der untere dafuer nur sie:
+     * Jeder Kasten wird in jedem Bild genau einmal gezeichnet, nie zweimal.
+     */
+    static boolean drawsInPass(Panel panel, boolean windowWithSlotsOpen, boolean below) {
+        boolean lowerBox = windowWithSlotsOpen && panel.belowWindows();
+        return below ? lowerBox : !lowerBox;
+    }
+
     /** Beim Spielen: nur was eingeschaltet ist und an diesen Ort gehoert */
     public static void render(GuiGraphicsExtractor graphics) {
+        renderPass(graphics, false);
+    }
+
+    /**
+     * Der Durchgang UNTER einem Fenster mit Plaetzen: Skill progress und sein Balken. Er laeuft im gewoehnlichen Spielbild (HudRenderer), das immer unter dem Fenster liegt - dort, wo bei offenem
+     * Fenster sonst nichts mehr gezeichnet wird.
+     */
+    public static void renderBelowWindows(GuiGraphicsExtractor graphics) {
+        renderPass(graphics, true);
+    }
+
+    private static void renderPass(GuiGraphicsExtractor graphics, boolean below) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.gui.hud.isHidden()) return;
         if (!GameState.Server.isSkyblock()) return;
 
+        boolean windowOpen = windowWithSlotsOpen();
         for (Panel panel : PANELS) {
+            if (!drawsInPass(panel, windowOpen, below)) continue;
             if (!panel.visible() || !panel.showsHere() || !panel.showsNow()) continue;
             // Der Gilden-Kasten nur, wenn es etwas zu zeigen gibt: ein laufendes Event, oder
             // ein angekuendigtes, sofern die Einstellung das will. "No event running" in der

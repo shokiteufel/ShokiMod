@@ -72,8 +72,14 @@ public class HudRenderer {
 
         // Waehrend man Banner oder Kaesten einrichtet, sollen die Kaesten nicht dazwischenliegen.
         // Bei jedem anderen offenen Fenster zeichnet sie der NearbyOverlayMixin darueber -
-        // hier noch einmal zu zeichnen kostet dieselbe Arbeit und verschwindet hinter dem Fenster
-        if (client.gui.screen() != null) return;
+        // hier noch einmal zu zeichnen kostet dieselbe Arbeit und verschwindet hinter dem Fenster.
+        // Ausnahme: Skill progress und sein Balken liegen bei Inventar, Kiste und Storage UNTER dem Fenster (Wunsch des Users, 4.12.): Dieser Durchgang liegt ohnehin darunter, also zeichnet er
+        // sie, und die Ueberlagerung ueber dem Fenster laesst sie aus (SafariHud#drawsInPass)
+        net.minecraft.client.gui.screens.Screen open = client.gui.screen();
+        if (open != null) {
+            if (SafariHud.isWindowWithSlots(open.getClass())) SafariHud.renderBelowWindows(graphics);
+            return;
+        }
         SafariHud.render(graphics);
         // Die Funny Map: der ganze Dungeon, nach den Kaesten gezeichnet, damit sie ueber der Karte von NoammAddons liegt
         com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
