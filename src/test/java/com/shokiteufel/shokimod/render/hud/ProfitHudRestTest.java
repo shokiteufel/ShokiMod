@@ -31,9 +31,42 @@ class ProfitHudRestTest {
     }
 
     @Test
-    void aNegativeItemTakesFromTheRest() {
-        List<ProfitTracker.Row> rest = List.of(row("A", "Raw Cod", 1, 100.0, true), row("BAIT", "Whale Bait", 3, -40.0, true));
+    void restValueIsAPlainSumAndTheNegativeRowsNeverReachIt() {
+        // restValue summiert nur; die Minusposten kommen erst gar nicht in die Liste (restOf)
+        List<ProfitTracker.Row> rest = List.of(row("A", "Raw Cod", 1, 100.0, true), row("BAIT", "Whale Bait", -3, -40.0, true));
         assertEquals(60.0, ProfitHud.restValue(rest));
+    }
+
+    @Test
+    void theRestLeavesOutTheNegativeRowsAndTheOnesInTheList() {
+        // Wie im Bild des Users: zehn in der Liste, danach viele Waren, ganz hinten die verbrauchten Koeder (wertvollste zuerst, die Minusposten am Ende)
+        List<ProfitTracker.Row> rows = new ArrayList<>();
+        for (int i = 0; i < 60; i++) rows.add(row("ID" + i, "Item " + i, 1, 1_000_000.0 - i, true));
+        rows.add(row("WHALE_BAIT", "Whale Bait", -900, -8_000_000.0, true));
+        rows.add(row("HOTSPOT_BAIT", "Hotspot Bait", -40, -150_000.0, true));
+        List<ProfitTracker.Row> rest = ProfitHud.restOf(rows, 10);
+        assertEquals(50, rest.size(), "60 Waren minus die zehn der Liste; die zwei Koeder zaehlen nicht");
+        assertEquals("ID10", rest.get(0).itemId());
+        assertEquals("ID59", rest.get(49).itemId());
+        double expected = 0.0;
+        for (int i = 10; i < 60; i++) expected += 1_000_000.0 - i;
+        assertEquals(expected, ProfitHud.restValue(rest), "der Wert ist die Summe der Waren darunter, nicht mehr durch die Koeder gedrueckt");
+    }
+
+    @Test
+    void anUnpricedRowStaysInTheRestAndOnlyAMinusValueLeavesIt() {
+        List<ProfitTracker.Row> rows = List.of(row("A", "A", 1, 5.0, true), row("B", "Mystery", 4, 0.0, false), row("C", "Bait", -2, -9.0, true));
+        List<ProfitTracker.Row> rest = ProfitHud.restOf(rows, 1);
+        assertEquals(1, rest.size());
+        assertEquals("B", rest.get(0).itemId());
+    }
+
+    @Test
+    void theRestIsEmptyWhenNothingIsBeyondTheLimitOrOnlyMinusRowsAre() {
+        assertTrue(ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true)), 10).isEmpty());
+        assertTrue(ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true), row("BAIT", "Bait", -1, -3.0, true)), 1).isEmpty());
+        assertTrue(ProfitHud.restOf(null, 10).isEmpty());
+        assertEquals(2, ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true), row("B", "B", 1, 4.0, true)), -3).size(), "eine negative Grenze zaehlt als null");
     }
 
     @Test

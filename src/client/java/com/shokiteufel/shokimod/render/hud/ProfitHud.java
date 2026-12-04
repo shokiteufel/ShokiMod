@@ -88,6 +88,23 @@ public final class ProfitHud {
     record RestLine(String name, String value, String itemId, boolean negative) {
     }
 
+    /**
+     * Rein: Die Waren, die "+N more" zusammenfasst: alles ab Platz {@code limit} der Liste, aber OHNE die Minusposten (verbrauchte Koeder, Schluessel, Truhen-Coins; Wert unter null). Die haben ihre
+     * eigene Zeile "Negative:" (mit Aufschluesselung im Tooltip). Sie standen bis 2.10.12 in "+N more" und zogen dessen Wert herunter: "+52 more" zeigte 3,2m, obwohl allein die ersten 25 Waren im
+     * Tooltip darunter rund 10,9m wert waren - der Rest, ein paar Millionen an verbrauchten Koedern, stand ganz hinten unter "+27 more" (Meldung des Users 4.12.: "der Others-Preis stimmt nicht").
+     * So ergeben die Zeile und der Tooltip dasselbe, und Liste, "+N more" und "Negative:" zusammen sind die Summe (Total).
+     */
+    static List<ProfitTracker.Row> restOf(List<ProfitTracker.Row> rows, int limit) {
+        List<ProfitTracker.Row> out = new ArrayList<>();
+        if (rows == null) return out;
+        for (int i = Math.max(0, limit); i < rows.size(); i++) {
+            ProfitTracker.Row row = rows.get(i);
+            if (row.value() < 0) continue;
+            out.add(row);
+        }
+        return out;
+    }
+
     /** Rein: Der Wert der Waren, die "+N more" zusammenfasst; nur Waren mit Preis zaehlen */
     static double restValue(List<ProfitTracker.Row> rest) {
         double sum = 0.0;
@@ -158,17 +175,21 @@ public final class ProfitHud {
                 ids.add(row.itemId());
             }
             if (rows.size() > limit) {
-                List<ProfitTracker.Row> rest = new ArrayList<>(rows.subList(limit, rows.size()));
                 if (cfg.showRestValue) {
                     // Der Wert der Waren, die nicht in der Liste stehen, und beim Zeigen darauf (Inventar offen) welche es sind - Wunsch des Users, 4.12.
-                    moreRow = ids.size();
-                    hiddenRows = rest;
-                    double restValue = restValue(rest);
-                    panel.pair("+" + rest.size() + " more", ItemValue.format(restValue), LABEL_COLOUR, restValue < 0 ? HudColours.RED : VALUE_COLOUR).boldValue();
+                    // Ohne die Minusposten: die stehen in "Negative:" (restOf)
+                    List<ProfitTracker.Row> rest = restOf(rows, limit);
+                    if (!rest.isEmpty()) {
+                        moreRow = ids.size();
+                        hiddenRows = rest;
+                        double restValue = restValue(rest);
+                        panel.pair("+" + rest.size() + " more", ItemValue.format(restValue), LABEL_COLOUR, restValue < 0 ? HudColours.RED : VALUE_COLOUR).boldValue();
+                        ids.add(null);
+                    }
                 } else {
-                    panel.pair("+" + rest.size() + " more", "", LABEL_COLOUR, LABEL_COLOUR);
+                    panel.pair("+" + (rows.size() - limit) + " more", "", LABEL_COLOUR, LABEL_COLOUR);
+                    ids.add(null);
                 }
-                ids.add(null);
             }
         }
 
