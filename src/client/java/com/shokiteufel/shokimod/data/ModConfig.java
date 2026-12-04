@@ -2793,6 +2793,11 @@ public class ModConfig extends Config {
         public boolean hideTribeMember = false;
 
         @Expose
+        @ConfigOption(name = "Hide trade requests", desc = "Hides the two chat lines about a trade request while you wear the full Frozen Blaze armor: \"<name> has sent you a trade request. Click here to accept!\" and \"The /trade request from <name> expired!\" (with or without a rank before the name). Only these two lines go; a trade of your own and all other chat stay. While it is on you will not see a request - turn it off to answer one.")
+        @ConfigEditorBoolean
+        public boolean hideTradeRequests = false;
+
+        @Expose
         @ConfigOption(name = "Hide damage numbers", desc = "Hides the floating damage numbers (like 1,234 with its little stars and swords) while you wear the full Frozen Blaze armor. The aura hits every mob around you every second, and the numbers would cover the screen. All damage numbers are hidden, yours and the others'. Nothing else changes: the mobs are still hit, and the numbers are only not drawn. The look of the numbers is taken from SkyHanni's Hide Damage Splash.")
         @ConfigEditorBoolean
         public boolean hideDamage = false;

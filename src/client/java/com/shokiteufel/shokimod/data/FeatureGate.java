@@ -690,7 +690,7 @@ public final class FeatureGate {
     /** Fishing > Frozen Blaze: Das Set wird nur erkannt, solange eine der Funktionen daraus an ist */
     public static boolean frozenBlaze() {
         ModConfig.FrozenBlazeCategory c = ModConfig.INSTANCE.fishing.frozenBlaze;
-        return c.hidePlayers || c.hideLootshare || c.hideTribeMember || c.hideDamage || c.auraTimer || c.quietSounds;
+        return c.hidePlayers || c.hideLootshare || c.hideTribeMember || c.hideTradeRequests || c.hideDamage || c.auraTimer || c.quietSounds;
     }
 
     /**

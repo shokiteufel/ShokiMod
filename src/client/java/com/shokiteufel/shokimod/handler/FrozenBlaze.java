@@ -226,6 +226,33 @@ public final class FrozenBlaze {
         return unformatted != null && unformatted.trim().toLowerCase(Locale.ROOT).startsWith(TRIBE_MEMBER);
     }
 
+    /**
+     * "Apodosis has sent you a trade request. Click here to accept!" - der Name wechselt, davor kann ein Rang stehen ("[VIP] Apodosis ..."); am Ende kann der Zaehler einer Chat-Mod stehen
+     * "(70)". Wunsch des Users (4.12., zwei Bilder: die Anfrage und "The /trade request from [VIP] Apodosis expired!"): Im Set kommen beim Angeln solche Anfragen dazwischen.
+     */
+    private static final java.util.regex.Pattern TRADE_REQUEST = java.util.regex.Pattern.compile(
+            "^(?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} has sent you a trade request\\. Click here to accept!(?: *[(][0-9]+[)])?$");
+    /** "The /trade request from [VIP] Apodosis expired!" - mit oder ohne Rang, mit oder ohne Zaehler */
+    private static final java.util.regex.Pattern TRADE_EXPIRED = java.util.regex.Pattern.compile(
+            "^The /trade request from (?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} expired!(?: *[(][0-9]+[)])?$");
+
+    /** Rein: Ist das eine der beiden Zeilen zu einer Handelsanfrage (die Anfrage selbst, oder dass sie abgelaufen ist)? Die Zeile ohne Farbcodes */
+    static boolean isTradeRequestLine(String unformatted) {
+        if (unformatted == null) return false;
+        String line = unformatted.trim();
+        return TRADE_REQUEST.matcher(line).matches() || TRADE_EXPIRED.matcher(line).matches();
+    }
+
+    /**
+     * Soll diese Chatzeile ausgeblendet werden, weil sie eine Handelsanfrage meldet? Der Aufruf kommt fuer jede Zeile - erst die billigen Schalter, dann der Text. Die Zeile ist ohne
+     * Farbcodes zu uebergeben. Nur diese zwei Zeilen: die Anfrage und "expired"; ein eigener Handel, eine Zusage oder ein Spieler, der den Satz im Chat anfuehrt, bleibt (verglichen wird die
+     * ganze Zeile).
+     */
+    public static boolean hidesTradeRequests(String unformatted) {
+        if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideTradeRequests) return false;
+        return isTradeRequestLine(unformatted);
+    }
+
     static boolean fullSet(Player player) {
         for (EquipmentSlot slot : SLOTS) {
             if (!isPiece(player.getItemBySlot(slot))) return false;
