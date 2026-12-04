@@ -2788,7 +2788,7 @@ public class ModConfig extends Config {
         public boolean hideLootshare = false;
 
         @Expose
-        @ConfigOption(name = "Hide Tribe Member", desc = "Hides the chat lines of the NPC \"[NPC] Tribe Member: ...\" while you wear the full Frozen Blaze armor. Only these lines go; every other NPC and all other chat stays. It does what a chat rule with the text \"[NPC] Tribe Member:\" and Hide message on does, but without a rule to set up.")
+        @ConfigOption(name = "Hide Tribe Member", desc = "Hides the chat lines of the NPC \"[NPC] Tribe Member: ...\" while you wear the full Frozen Blaze armor, and the line \"The Agarimoo's fumes are damaging you!\" as well. Only these lines go; every other NPC and all other chat stays. It does what a chat rule with the text \"[NPC] Tribe Member:\" and Hide message on does, but without a rule to set up.")
         @ConfigEditorBoolean
         public boolean hideTribeMember = false;
 

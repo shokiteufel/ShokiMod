@@ -223,7 +223,24 @@ public final class FrozenBlaze {
      */
     public static boolean hidesTribeMember(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideTribeMember) return false;
-        return unformatted != null && unformatted.trim().toLowerCase(Locale.ROOT).startsWith(TRIBE_MEMBER);
+        return isTribeMemberLine(unformatted);
+    }
+
+    /**
+     * "The Agarimoo's fumes are damaging you!" - mit oder ohne den Zaehler einer Chat-Mod am Ende ("(134)"). Wunsch des Users (4.12., Bild der Zeile zwischen Angelmeldungen): "die Nachricht auch
+     * mit hiden, einfach bei dem Punkt von Tribe Member Chat Msg Hide mit rein". Der Apostroph darf der gerade oder der typografische sein.
+     */
+    private static final java.util.regex.Pattern AGARIMOO_FUMES = java.util.regex.Pattern.compile(
+            "^The Agarimoo['\u2019]s fumes are damaging you!(?: *[(][0-9]+[)])?$", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Rein: Gehoert diese Zeile (ohne Farbcodes) zu "Hide Tribe Member"? Eine Zeile des NPC "Tribe Member" (am Anfang der Zeile, ohne Beachtung der Schreibweise) oder die Zeile "The Agarimoo's
+     * fumes are damaging you!" (die ganze Zeile).
+     */
+    static boolean isTribeMemberLine(String unformatted) {
+        if (unformatted == null) return false;
+        String line = unformatted.trim();
+        return line.toLowerCase(Locale.ROOT).startsWith(TRIBE_MEMBER) || AGARIMOO_FUMES.matcher(line).matches();
     }
 
     /**
