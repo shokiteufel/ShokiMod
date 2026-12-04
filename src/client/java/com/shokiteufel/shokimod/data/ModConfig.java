@@ -590,6 +590,9 @@ public class ModConfig extends Config {
         if (garden.shoppingList == null) garden.shoppingList = new GardenShoppingListCategory();
         if (garden.rewardWarning == null) garden.rewardWarning = new GardenRewardWarningCategory();
         if (garden.plots == null) garden.plots = new GardenPlotsCategory();
+        // Visitor chat: fehlt der Block oder die Wahl des Preises (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (garden.visitorChat == null) garden.visitorChat = new GardenVisitorChatCategory();
+        if (garden.visitorChat.priceSource == null) garden.visitorChat.priceSource = VisitorPriceSource.NPC;
         boolean changed = false;
 
         GardenRewardWarningCategory w = garden.rewardWarning;
@@ -2864,6 +2867,11 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Pest Timer", desc = "How long ago the last pest spawned, the pest spawn cooldown, a warning shortly before it ends, and a custom cooldown. Idea from SkyHanni.")
         public GardenPestTimerCategory pestTimer = new GardenPestTimerCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Visitor chat", desc = "Hide what the visitors say, show the rewards of an accepted offer in one short line, and put the coins you paid per Copper behind the Copper. Idea from SkyHanni.")
+        public GardenVisitorChatCategory visitorChat = new GardenVisitorChatCategory();
     }
 
     /**
@@ -6488,6 +6496,60 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Days", desc = "How many days the button picks. 14 is the longest time the Auction House allows; the highest normal button is 2 days, so 3 to 14.")
         @ConfigEditorSlider(minValue = 3f, maxValue = 14f, minStep = 1f)
         public int days = 14;
+    }
+
+    /** Mit welchem Preis die verlangten Gegenstaende eines Besuchers gerechnet werden (Garden > Visitor chat) */
+    public enum VisitorPriceSource {
+        NPC("NPC"),
+        INSTA_BUY("Insta Buy");
+
+        private final String label;
+
+        VisitorPriceSource(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /**
+     * Garden > Visitor chat: die Sprechzeilen der Besucher ausblenden, die Belohnungen nach "OFFER ACCEPTED" in einer Zeile und dahinter die Coins je Copper (Wunsch des Users, 4.12.: "bei SH gab es
+     * eine Funktion, Visitor-Nachrichten auszublenden und den Reward kuerzer aufgelistet zu bekommen, bitte kopieren, so dass man einstellen kann, dass hinter dem Copper-Wert steht, wie viele Coins
+     * man pro Copper bezahlt hat, einstellbar auf Material-Preis NPC oder Insta Buy, Basis NPC"). Von Haus aus aus.
+     */
+    public static class GardenVisitorChatCategory {
+
+        @ConfigOption(name = "Visitor chat", desc = "Three small helpers for the chat in your garden. 'Hide chat' hides what the visitors say. 'Compact rewards' turns the block after OFFER ACCEPTED into one line: the visitor and the rewards, with only the number for Copper, Farming XP, Garden Experience and Bits (point at it to read the original lines). 'Coins per Copper' puts what the required items cost per Copper behind the Copper, using the items of the Accept Offer window. Like SkyHanni does it, plus the price per Copper.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Turn the visitor chat helpers on. Each one below can still be switched off by itself.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Hide chat", desc = "Hide the lines the visitors say ('[NPC] Name: ...'). Jacob and the other fixed NPCs stay. Only for visitors the mod knows: the one whose window is open, and the ones in the tab list.")
+        @ConfigEditorBoolean
+        public boolean hideChat = true;
+
+        @Expose
+        @ConfigOption(name = "Compact rewards", desc = "Show OFFER ACCEPTED, REWARDS and the reward lines as one line. Point at it to read the original lines.")
+        @ConfigEditorBoolean
+        public boolean compactRewards = true;
+
+        @Expose
+        @ConfigOption(name = "Coins per Copper", desc = "Behind the Copper in the short line: what you paid per Copper. The required items of the offer, each times its price, divided by the Copper. Needs 'Compact rewards'. Nothing is shown if the price of a required item is unknown.")
+        @ConfigEditorBoolean
+        public boolean coinsPerCopper = true;
+
+        @Expose
+        @ConfigOption(name = "Price", desc = "Which price counts for the required items. NPC: what an NPC pays for the item (an item without an NPC price, like an enchanted one, uses the Bazaar price). Insta Buy: what you pay at the Bazaar to buy it right now.")
+        @ConfigEditorDropdown
+        public VisitorPriceSource priceSource = VisitorPriceSource.NPC;
     }
 
     /**

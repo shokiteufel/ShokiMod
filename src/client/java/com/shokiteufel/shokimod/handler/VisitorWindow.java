@@ -209,7 +209,10 @@ public final class VisitorWindow {
         entry.offersAccepted(VisitorOffer.offersAccepted(infoLore));
         List<String> offerLore = SkyBlockItems.loreOf(accept);
         List<String> namesBefore = entry.rewardNames();
-        List<VisitorReward> fresh = entry.applyOffer(offerLore, VisitorOffer.parse(offerLore), VisitorPrices::buyPrice, VisitorPrices.copperValue(), c);
+        VisitorOffer.Parsed offer = VisitorOffer.parse(offerLore);
+        // Garden > Visitor chat: Was der Besucher verlangt und welche Copper er bietet, steht im Tooltip von "Accept Offer" - der Chat merkt es sich fuer "OFFER ACCEPTED"
+        VisitorChat.offerSeen(name, offer);
+        List<VisitorReward> fresh = entry.applyOffer(offerLore, offer, VisitorPrices::buyPrice, VisitorPrices.copperValue(), c);
         entry.decide(VisitorDecision.rulesOf(c));
         // Einmal je Angebot ins Log: was als Belohnung gelesen wurde und welche davon gewaehlt sind. Steht dort "Visitors' Gratitude" und bei gewarnt nichts, passt der
         // Name nicht zur Auswahl (oder der Schalter ist aus) - die Zeile, die man braucht, wenn eine Belohnung nicht sperrt

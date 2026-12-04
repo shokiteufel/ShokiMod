@@ -490,6 +490,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Garden > Visitor chat: die Besucher-Sprechzeilen ausblenden, die Belohnungen in einer Zeile, die Coins je Copper - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der
+     * 26.3-Schalter wird hier bewusst nicht gefragt.
+     */
+    public static boolean visitorChat() {
+        return ModConfig.INSTANCE.garden.visitorChat.enabled;
+    }
+
+    /**
      * Inventory > Pet exp tooltip: die Zeilen mit der Erfahrung in der Beschreibung eines Pets - nur wenn sie an sind. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

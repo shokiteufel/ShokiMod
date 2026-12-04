@@ -552,6 +552,14 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Perk unter der Höchststufe, Skyblocker immer und in Gold auf der Höchststufe - hier ist SkyHannis Regel die Vorgabe und Skyblockers Weise die Einstellung „Show max level“; Tokens auf dem Herzen
   und die Anzeige der wechselnden Perks fehlen. Von Haus aus aus.
 
+- **Visitor chat (seit 2.10.2)**, SkyHanni `features/garden/visitor/GardenVisitorChat.kt` (`hideChat`), `GardenVisitorCompactChat.kt` (`compactRewardChat`) und `VisitorPriceCalculator.kt`
+  (`calculatePricePerCopper`) (am Klon gelesen, Stand 4.12.2026; LGPL-2.1): die Idee, die Sprechzeilen der Besucher auszublenden, den Block nach „OFFER ACCEPTED“ („REWARDS“ und die vier Zeichen
+  eingerückten Belohnungszeilen) zu sperren und als eine Zeile mit den Originalzeilen als Text beim Zeigen zu senden (bei Copper, Farming XP, Garden Experience und Bits nur die Zahl), dazu die
+  Rechnung Preis der verlangten Gegenstände durch Copper. Kein Code übernommen: `VisitorChat` ist eigenes Java. **Eigenes Anliegen des Users** (4.12.): die Coins je Copper stehen hinter dem Copper in
+  der kurzen Zeile, einstellbar auf den Preis eines NPC (Vorgabe) oder Insta Buy; die verlangten Gegenstände kommen aus dem Tooltip von „Accept Offer“ (nicht aus dem Besucherbuch).
+  **Abweichungen:** SkyHanni nimmt Besucher mit langen Gesprächen vom Ausblenden aus (Liste im Repo), hier gibt es die Ausnahme nicht; SkyHanni erkennt Besucher auch an ihrer Figur im Stall, hier nur
+  am offenen Fenster und an der Tab-Liste. Von Haus aus aus.
+
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
   dahinter); die Erfahrung steht in den eigenen Daten des Pet-Items (`petInfo`). Kein Code übernommen: `PetExpTooltip` ist eigenes Java. **Abweichungen:** SkyHanni rechnet mit festen
