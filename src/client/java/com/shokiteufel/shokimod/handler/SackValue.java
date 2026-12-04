@@ -263,6 +263,14 @@ public final class SackValue {
         if (!logged) {
             logged = true;
             ShokiMod.LOGGER.info("[SackValue] {}: {} items, {} with a Stored line", openTitle, items, out.size());
+            // Dazu die erste Kennung je Posten, nach der der Preis gesucht wird: Traegt ein Item im Sack die Kennung eines anderen (Whale Bait als COMMON_HOOK), sieht man es hier
+            StringBuilder firstIds = new StringBuilder();
+            for (Stack s : out) {
+                if (firstIds.length() > 0) firstIds.append(", ");
+                firstIds.append(s.name()).append('=').append(s.ids().isEmpty() ? "?" : s.ids().get(0));
+                if (firstIds.length() > 700) break;
+            }
+            ShokiMod.LOGGER.info("[SackValue] {}: first price ids: {}", openTitle, firstIds);
         }
     }
 
