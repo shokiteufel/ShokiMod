@@ -482,6 +482,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Heart perks: die farbigen Felder und die Stufen in den Fenstern Heart of the Mountain und Heart of the Forest - nur wenn sie an ist. Eigene Funktion, keine der
+     * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
+     */
+    public static boolean heartPerks() {
+        return ModConfig.INSTANCE.inventory.heartPerks.enabled;
+    }
+
+    /**
      * Inventory > Pet exp tooltip: die Zeilen mit der Erfahrung in der Beschreibung eines Pets - nur wenn sie an sind. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

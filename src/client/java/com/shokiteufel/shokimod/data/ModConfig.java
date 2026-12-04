@@ -231,6 +231,8 @@ public class ModConfig extends Config {
         // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
         if (c.inventory.auctionDuration == null) c.inventory.auctionDuration = new AuctionDurationCategory();
         c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
+        // Heart perks: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6249,6 +6251,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows: colour the perks (locked, enabled, disabled) and show their level.")
+        public HeartPerksCategory heartPerks = new HeartPerksCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6481,6 +6488,37 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Days", desc = "How many days the button picks. 14 is the longest time the Auction House allows; the highest normal button is 2 days, so 3 to 14.")
         @ConfigEditorSlider(minValue = 3f, maxValue = 14f, minStep = 1f)
         public int days = 14;
+    }
+
+    /**
+     * Inventory > Heart perks: In den Fenstern Heart of the Mountain und Heart of the Forest werden die Perks farbig hinterlegt und tragen ihre Stufe (Wunsch des Users, 4.12.: "bei SH oder
+     * Skyblocker wurde im /hotm und /hotf die Skills highlightet und die Stufe vom Perk mit angezeigt, bitte auch uebernehmen"). Von Haus aus aus.
+     */
+    public static class HeartPerksCategory {
+
+        @ConfigOption(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows, every perk gets a coloured square behind it - grey if you have not unlocked it yet, green if it is enabled, red if it is off - and a small yellow number with its level in the corner. Like SkyHanni does it; Skyblocker only shows the level.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Colour the perks and show their level in the Heart of the Mountain and Heart of the Forest windows.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Highlight perks", desc = "The coloured square behind each perk: dark grey = not unlocked yet, green = enabled (or the ability you selected), red = off.")
+        @ConfigEditorBoolean
+        public boolean highlight = true;
+
+        @Expose
+        @ConfigOption(name = "Show level", desc = "A small yellow number with the level in the corner of every enabled perk that is not on its highest level yet (like SkyHanni).")
+        @ConfigEditorBoolean
+        public boolean level = true;
+
+        @Expose
+        @ConfigOption(name = "Show max level", desc = "Also show the level of a perk on its highest level, in gold (like Skyblocker does). Off: a perk without a number is a finished one.")
+        @ConfigEditorBoolean
+        public boolean maxLevel = false;
     }
 
     /**

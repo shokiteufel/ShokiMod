@@ -2,6 +2,7 @@ package com.shokiteufel.shokimod.mixin;
 
 import com.shokiteufel.shokimod.handler.AuctionDuration;
 import com.shokiteufel.shokimod.handler.BookLevels;
+import com.shokiteufel.shokimod.handler.HeartPerks;
 import com.shokiteufel.shokimod.handler.HuntingBoxValue;
 import com.shokiteufel.shokimod.handler.PetLevelNumbers;
 import com.shokiteufel.shokimod.handler.SackOverview;
@@ -44,6 +45,8 @@ public abstract class SlotBackgroundMixin {
         SackOverview.onSlot(graphics, slot);
         // Inventory > Hunting Box value: der Shard, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet in der Box auf
         HuntingBoxValue.onSlot(graphics, slot);
+        // Inventory > Heart perks: das farbige Feld hinter dem Perk in den Fenstern Heart of the Mountain und Heart of the Forest
+        HeartPerks.onSlot(graphics, slot);
     }
 
     /**
@@ -62,5 +65,7 @@ public abstract class SlotBackgroundMixin {
         PetLevelNumbers.onSlotDrawn(graphics, slot);
         // Inventory > Auction duration: der Knopf fuer die laengste Zeit auf dem leeren Platz neben "Custom Duration"
         AuctionDuration.onSlotDrawn(graphics, slot);
+        // Inventory > Heart perks: die Stufe des Perks unten rechts im Platz
+        HeartPerks.onSlotDrawn(graphics, slot);
     }
 }

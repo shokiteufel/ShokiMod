@@ -544,6 +544,14 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Serverfenster weitergegeben. **Abweichungen:** Der Knopf liegt auf einem leeren Platz neben „Custom Duration“ (Fenster der Mod, kein Gegenstand des Servers), das Schild wird nur
   gefüllt und nicht bestätigt (ein Klick, eine Handlung am Server); die Tage sind einstellbar (3 bis 14). Von Haus aus aus.
 
+- **Heart perks (seit 2.10.1)**, SkyHanni `features/mining/HotxFeatures.kt` mit `data/hotx/HotxHandler.kt`, `HotmData.kt`, `HotfData.kt` und den Einstellungen `highlightEnabledPerks` und
+  `levelStackSize` (am Klon gelesen, Stand 4.12.2026; LGPL-2.1) sowie Skyblockers `item/slottext/adders/HeartOfTheXAdder.java` mit `HotmPerkLevelAdder` und `HotfPerkLevelAdder` (LGPL-3.0): die
+  Idee, die Perks in den Fenstern Heart of the Mountain und Heart of the Forest farbig zu hinterlegen (gesperrt dunkelgrau, aktiv grün, aus rot) und ihre Stufe in den Platz zu schreiben, dazu die
+  Muster der Beschreibung („Level N/M“, „ENABLED“ oder „SELECTED“, „Requires …“, „Click to unlock!“; auf der Höchststufe fehlt „/M“). Kein Code übernommen: `HeartPerks` ist eigenes Java.
+  **Abweichungen:** SkyHanni erkennt die Perks an einer Liste von Namen, hier gilt die Form der Beschreibung (die Namen der Kerne ausgenommen); SkyHanni zeigt die Stufe nur bei einem aktiven
+  Perk unter der Höchststufe, Skyblocker immer und in Gold auf der Höchststufe - hier ist SkyHannis Regel die Vorgabe und Skyblockers Weise die Einstellung „Show max level“; Tokens auf dem Herzen
+  und die Anzeige der wechselnden Perks fehlen. Von Haus aus aus.
+
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
   dahinter); die Erfahrung steht in den eigenen Daten des Pet-Items (`petInfo`). Kein Code übernommen: `PetExpTooltip` ist eigenes Java. **Abweichungen:** SkyHanni rechnet mit festen
