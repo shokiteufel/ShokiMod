@@ -228,6 +228,9 @@ public class ModConfig extends Config {
         // Sack overview: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.sackOverview == null) c.inventory.sackOverview = new SackOverviewCategory();
         if (c.inventory.sackOverview.mode == null) c.inventory.sackOverview.mode = SackValueMode.INSTANT_SELL;
+        // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
+        if (c.inventory.auctionDuration == null) c.inventory.auctionDuration = new AuctionDurationCategory();
+        c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6241,6 +6244,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House: a button next to 'Custom Duration' for the longest time (14 days), so you do not have to type it on the sign.")
+        public AuctionDurationCategory auctionDuration = new AuctionDurationCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6452,6 +6460,27 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Mark missing sacks", desc = "In the 'Sack of Sacks' window (/sacks), put a red square behind every sack you have not opened yet, so you know which ones the list is still missing. The tooltip names them either way. A sack counts as opened once its window has been seen with this function on.")
         @ConfigEditorBoolean
         public boolean markMissing = true;
+    }
+
+    /**
+     * Inventory > Auction duration: Im Fenster "Auction Duration" sitzt neben "Custom Duration" ein Knopf fuer die laengste Zeit (Wunsch des Users, 4.12.: "ein Button, mit dem man Items
+     * fuer 14 Tage ins AH stellt - 2 Days ist der hoechste normale Button, fuer Max muss man Custom druecken und auf einem Sign die Zeit eintragen"). Von Haus aus aus.
+     */
+    public static class AuctionDurationCategory {
+
+        @ConfigOption(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House, a gold button next to 'Custom Duration' picks the longest time: one click opens the custom duration for you and types the days on the sign. You still press Enter (or Done) yourself, so one click is only one action on the server. The button sits on the empty slot beside the clock, left of it if that one is free. Idea from the way Skyblocker fills signs with buttons.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the button in the 'Auction Duration' window.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Days", desc = "How many days the button picks. 14 is the longest time the Auction House allows; the highest normal button is 2 days, so 3 to 14.")
+        @ConfigEditorSlider(minValue = 3f, maxValue = 14f, minStep = 1f)
+        public int days = 14;
     }
 
     /**

@@ -79,6 +79,8 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.chestValue(), "das Lesen der Seite einer Enderchest oder eines Rucksacks");
         assertFalse(c.inventory.sackOverview.enabled, "Inventory: Sack overview");
         assertFalse(FeatureGate.sackOverview(), "das Merken der Saecke und der Zusatz im Tooltip von Sell Sacks Now");
+        assertFalse(c.inventory.auctionDuration.enabled, "Inventory: Auction duration");
+        assertFalse(FeatureGate.auctionDuration(), "der Knopf fuer die laengste Zeit und das Vorfuellen des Schildes");
         assertFalse(c.inventory.petExpTooltip.enabled, "Inventory: Pet exp tooltip");
         assertFalse(c.inventory.petExpTooltip.showAlways, "Pet exp tooltip: Show always");
         assertFalse(FeatureGate.petExpTooltip(), "die Frage bei jeder Beschreibung");

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.mixin;
 
+import com.shokiteufel.shokimod.handler.AuctionDuration;
 import com.shokiteufel.shokimod.handler.BookLevels;
 import com.shokiteufel.shokimod.handler.HuntingBoxValue;
 import com.shokiteufel.shokimod.handler.PetLevelNumbers;
@@ -59,5 +60,7 @@ public abstract class SlotBackgroundMixin {
         BookLevels.onSlotDrawn(graphics, slot);
         // Inventory > Pet level number: die Stufe eines Pets, das noch nicht fertig ist, unten rechts im Platz
         PetLevelNumbers.onSlotDrawn(graphics, slot);
+        // Inventory > Auction duration: der Knopf fuer die laengste Zeit auf dem leeren Platz neben "Custom Duration"
+        AuctionDuration.onSlotDrawn(graphics, slot);
     }
 }

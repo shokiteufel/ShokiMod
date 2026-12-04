@@ -1,0 +1,12 @@
+{
+	"required": false,
+	"package": "com.shokiteufel.shokimod.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"AuctionDurationClickMixin",
+		"AuctionDurationSignMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

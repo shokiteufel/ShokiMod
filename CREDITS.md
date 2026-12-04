@@ -536,6 +536,12 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Seit 2.9.17 liest die Mod die Knöpfe im Menü „Sack of Sacks“ (Name endet auf „ Sack“), um zu wissen, welche Säcke es gibt (SkyHanni `ItemUtils.isSack` und `hideSackOfSacks`, Skysoft
   `SACK_OF_SACKS_MENU`, am Klon gelesen, Stand 4.12.2026; kein Code übernommen), und hinterlegt die noch nie geöffneten rot; der Tooltip nennt sie.
 
+- **Auction duration (seit 2.9.18)**, Wunsch des Users (4.12.2026): im Fenster „Auction Duration“ ein Knopf für die längste Zeit (14 Tage), damit man nicht über „Custom Duration“ gehen und
+  die Zeit auf dem Schild tippen muss. Die Idee, ein Schild mit einem Knopf vorzufüllen (`messages[0] = value`), kennt man aus Skyblockers `BazaarQuickQuantities` (am Klon gelesen, Stand
+  4.12.2026); dort sitzen die Knöpfe im Schild selbst. Kein Code übernommen: `AuctionDuration` ist eigenes Java; der Klick wird wie beim Leap Menu als ein Klick auf einen Platz im
+  Serverfenster weitergegeben. **Abweichungen:** Der Knopf liegt auf einem leeren Platz neben „Custom Duration“ (Fenster der Mod, kein Gegenstand des Servers), das Schild wird nur
+  gefüllt und nicht bestätigt (ein Klick, eine Handlung am Server); die Tage sind einstellbar (3 bis 14). Von Haus aus aus.
+
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
   dahinter); die Erfahrung steht in den eigenen Daten des Pet-Items (`petInfo`). Kein Code übernommen: `PetExpTooltip` ist eigenes Java. **Abweichungen:** SkyHanni rechnet mit festen

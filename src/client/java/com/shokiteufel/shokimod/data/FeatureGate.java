@@ -474,6 +474,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Auction duration: der Knopf fuer die laengste Zeit im Fenster "Auction Duration" und das Vorfuellen des Schildes - nur wenn sie an ist. Eigene Funktion, keine der
+     * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
+     */
+    public static boolean auctionDuration() {
+        return ModConfig.INSTANCE.inventory.auctionDuration.enabled;
+    }
+
+    /**
      * Inventory > Pet exp tooltip: die Zeilen mit der Erfahrung in der Beschreibung eines Pets - nur wenn sie an sind. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
