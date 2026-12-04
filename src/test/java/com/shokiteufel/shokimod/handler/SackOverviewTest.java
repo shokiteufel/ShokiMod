@@ -147,6 +147,53 @@ class SackOverviewTest {
         assertEquals("Item 20", SackOverview.slice(rows(25), 99).get(0).entry().name());
     }
 
+    // ------------------------------------------------------------------ Posten je Seite einstellbar
+
+    @Test
+    void theNumberPerPageStaysBetweenFiveAndTwenty() {
+        assertEquals(5, SackOverview.clampPageSize(1));
+        assertEquals(5, SackOverview.clampPageSize(5));
+        assertEquals(12, SackOverview.clampPageSize(12));
+        assertEquals(20, SackOverview.clampPageSize(20));
+        assertEquals(20, SackOverview.clampPageSize(99));
+        assertEquals(5, SackOverview.clampPageSize(-3));
+    }
+
+    @Test
+    void theNumberOfPagesFollowsTheNumberPerPage() {
+        assertEquals(58, SackOverview.pageCount(288, 5));
+        assertEquals(29, SackOverview.pageCount(288, 10));
+        assertEquals(15, SackOverview.pageCount(288, 20));
+        assertEquals(1, SackOverview.pageCount(0, 5));
+        assertEquals(2, SackOverview.pageCount(21, 20));
+        assertEquals(29, SackOverview.pageCount(288), "ohne Angabe zehn");
+    }
+
+    @Test
+    void aPageHasAsManyItemsAsChosen() {
+        List<Row> all = rows(45);
+        assertEquals(5, SackOverview.slice(all, 0, 5).size());
+        assertEquals("Item 5", SackOverview.slice(all, 1, 5).get(0).entry().name());
+        assertEquals(20, SackOverview.slice(all, 0, 20).size());
+        assertEquals("Item 40", SackOverview.slice(all, 2, 20).get(0).entry().name());
+        assertEquals(5, SackOverview.slice(all, 2, 20).size(), "die letzte Seite ist kuerzer");
+        assertEquals(5, SackOverview.slice(all, 0, 1).size(), "unter fuenf gilt fuenf");
+    }
+
+    @Test
+    void thePageIsKeptInsideTheListForEverySize() {
+        assertEquals(57, SackOverview.clampPage(99, 288, 5));
+        assertEquals(14, SackOverview.clampPage(99, 288, 20));
+        assertEquals(0, SackOverview.clampPage(-1, 288, 5));
+    }
+
+    @Test
+    void theFootSaysThePageNumberOfTheChosenSize() {
+        List<String> foot = SackOverview.footerLines(2, 288, false, 16, 1, 1, List.of(), 16, -1L, false, 5);
+        assertTrue(foot.get(1).contains("page §e3§8/§e58"), foot.get(1));
+        assertTrue(foot.get(1).contains("288 items"), foot.get(1));
+    }
+
     // ------------------------------------------------------------------ Tooltip
 
     @Test

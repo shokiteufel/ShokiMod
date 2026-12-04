@@ -77,8 +77,10 @@ import java.util.regex.Pattern;
  */
 public final class SackOverview {
 
-    /** So viele Posten stehen auf einer Seite */
+    /** So viele Posten stehen von Haus aus auf einer Seite (einstellbar von {@link #MIN_PAGE_SIZE} bis {@link #MAX_PAGE_SIZE}) */
     static final int PAGE_SIZE = 10;
+    static final int MIN_PAGE_SIZE = 5;
+    static final int MAX_PAGE_SIZE = 20;
     /** So lange gilt eine gerechnete Rangfolge, bevor sie neu gerechnet wird (die Preise aendern sich nicht im Sekundentakt) */
     private static final long RANK_MILLIS = 3_000L;
     /** So selten wird der Cache hoechstens geschrieben */
@@ -241,20 +243,41 @@ public final class SackOverview {
         return rows;
     }
 
-    /** Rein: Wie viele Seiten es bei {@code n} Posten gibt (mindestens eine) */
+    /** Rein: Die Zahl der Posten je Seite in den erlaubten Bereich bringen (5 bis 20) */
+    static int clampPageSize(int size) {
+        return Math.max(MIN_PAGE_SIZE, Math.min(MAX_PAGE_SIZE, size));
+    }
+
+    /** Rein: Wie viele Seiten es bei {@code n} Posten gibt (mindestens eine), mit zehn je Seite */
     static int pageCount(int n) {
-        return Math.max(1, (Math.max(n, 0) + PAGE_SIZE - 1) / PAGE_SIZE);
+        return pageCount(n, PAGE_SIZE);
     }
 
-    /** Rein: Die Seite in den Bereich bringen: 0 bis letzte */
+    /** Rein: Wie viele Seiten es bei {@code n} Posten und {@code size} je Seite gibt (mindestens eine) */
+    static int pageCount(int n, int size) {
+        int s = clampPageSize(size);
+        return Math.max(1, (Math.max(n, 0) + s - 1) / s);
+    }
+
+    /** Rein: Die Seite in den Bereich bringen: 0 bis letzte (zehn je Seite) */
     static int clampPage(int page, int n) {
-        return Math.max(0, Math.min(page, pageCount(n) - 1));
+        return clampPage(page, n, PAGE_SIZE);
     }
 
-    /** Rein: Die Posten einer Seite (null-basiert) */
+    static int clampPage(int page, int n, int size) {
+        return Math.max(0, Math.min(page, pageCount(n, size) - 1));
+    }
+
+    /** Rein: Die Posten einer Seite (null-basiert), zehn je Seite */
     static List<Row> slice(List<Row> rows, int page) {
-        int from = clampPage(page, rows.size()) * PAGE_SIZE;
-        int to = Math.min(rows.size(), from + PAGE_SIZE);
+        return slice(rows, page, PAGE_SIZE);
+    }
+
+    /** Rein: Die Posten einer Seite (null-basiert) mit {@code size} Posten je Seite (5 bis 20) */
+    static List<Row> slice(List<Row> rows, int page, int size) {
+        int s = clampPageSize(size);
+        int from = clampPage(page, rows.size(), s) * s;
+        int to = Math.min(rows.size(), from + s);
         return from >= to ? List.of() : rows.subList(from, to);
     }
 
@@ -389,6 +412,12 @@ public final class SackOverview {
      * @param pvMod         ob SkyBlockPv geladen ist (dann steht der Hinweis auf {@code /pv})
      */
     static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order, List<String> missing, int sacksOwned, long scanAgeMillis, boolean pvMod) {
+        return footerLines(page, total, sellOrder, sacksRead, insta, order, missing, sacksOwned, scanAgeMillis, pvMod, PAGE_SIZE);
+    }
+
+    /** Wie oben, mit der Zahl der Posten je Seite (fuer "page 3/58" bei fuenf je Seite) */
+    static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order, List<String> missing, int sacksOwned, long scanAgeMillis, boolean pvMod,
+                                    int pageSize) {
         List<String> out = new ArrayList<>(12);
         out.add(" ");
         boolean scan = scanAgeMillis >= 0;
@@ -399,7 +428,7 @@ public final class SackOverview {
             return out;
         }
         if (total > 0) {
-            out.add("§8← → page §e" + (page + 1) + "§8/§e" + pageCount(total) + " §8(" + total + " items)");
+            out.add("§8← → page §e" + (page + 1) + "§8/§e" + pageCount(total, pageSize) + " §8(" + total + " items)");
             out.add("§8↑ ↓ price: " + (sellOrder ? "§7Insta Sell §8/ §aSell Order" : "§aInsta Sell §8/ §7Sell Order"));
         }
         if (scan) {
@@ -792,10 +821,11 @@ public final class SackOverview {
         refresh(now, hypixel, plain.subList(first, other).hashCode());
         boolean sellOrder = cfg().mode == ModConfig.SackValueMode.SELL_ORDER;
         List<Row> list = sellOrder ? listOrder : listInsta;
-        page = clampPage(page, list.size());
-        List<String> rows = rowLines(slice(list, page), indentOf(plain.get(other)));
+        int size = clampPageSize(cfg().pageSize);
+        page = clampPage(page, list.size(), size);
+        List<String> rows = rowLines(slice(list, page, size), indentOf(plain.get(other)));
         List<String> owned = ownedNow();
-        List<String> foot = footerLines(page, list.size(), sellOrder, sacksNow(), totalInsta, totalOrder, missingNow(), owned.size(), scanAgeMillis(now), pvModLoaded());
+        List<String> foot = footerLines(page, list.size(), sellOrder, sacksNow(), totalInsta, totalOrder, missingNow(), owned.size(), scanAgeMillis(now), pvModLoaded(), size);
         lines.subList(first, other).clear();
         // Hypixels Zeile "Other items" steht jetzt auf dem Platz first: der Fuss dahinter, dann die Posten davor
         lines.addAll(Math.min(first + 1, lines.size()), components(foot));

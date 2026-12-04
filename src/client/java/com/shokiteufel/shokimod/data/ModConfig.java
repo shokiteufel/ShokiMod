@@ -228,6 +228,7 @@ public class ModConfig extends Config {
         // Sack overview: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.sackOverview == null) c.inventory.sackOverview = new SackOverviewCategory();
         if (c.inventory.sackOverview.mode == null) c.inventory.sackOverview.mode = SackValueMode.INSTANT_SELL;
+        c.inventory.sackOverview.pageSize = Math.clamp(c.inventory.sackOverview.pageSize, 5, 20);
         // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
         if (c.inventory.auctionDuration == null) c.inventory.auctionDuration = new AuctionDurationCategory();
         c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
@@ -6475,6 +6476,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Mark missing sacks", desc = "In the 'Sack of Sacks' window (/sacks), put a red square behind every sack you have not opened yet, so you know which ones the list is still missing. The tooltip names them either way. A sack counts as opened once its window has been seen with this function on.")
         @ConfigEditorBoolean
         public boolean markMissing = true;
+
+        @Expose
+        @ConfigOption(name = "Items per page", desc = "How many items one page of the list shows in the tooltip of 'Sell Sacks Now' (5 to 20). The left and right arrow keys turn the page.")
+        @ConfigEditorSlider(minValue = 5f, maxValue = 20f, minStep = 1f)
+        public int pageSize = 10;
     }
 
     /**
