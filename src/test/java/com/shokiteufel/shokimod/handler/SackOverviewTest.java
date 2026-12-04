@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -188,50 +190,172 @@ class SackOverviewTest {
 
     @Test
     void theFootShowsPageKeysAndBothTotals() {
-        List<String> foot = SackOverview.footerLines(0, 279, false, 16, 8_909_372_465L, 8_100_000_000L);
+        List<String> foot = SackOverview.footerLines(0, 279, false, 16, 8_909_372_465L, 8_100_000_000L, List.of(), 16);
         assertEquals(" ", foot.get(0), "eine Leerzeile hinter Hypixels Zeile");
         assertTrue(foot.get(1).contains("page §e1§8/§e28"), foot.get(1));
         assertTrue(foot.get(1).contains("279 more items"), foot.get(1));
         assertTrue(foot.get(2).contains("↑ ↓"), foot.get(2));
-        assertEquals("§7Total: Insta Sell §68,909,372,465 coins", foot.get(3));
-        assertEquals("§7Total: Sell Order §68,100,000,000 coins", foot.get(4));
-        assertEquals("§8From 16 sacks you opened", foot.get(5));
-        assertEquals(6, foot.size());
+        assertEquals("§aAll sacks opened", foot.get(3));
+        assertEquals("§7Total: Insta Sell §68,909,372,465 coins", foot.get(4));
+        assertEquals("§7Total: Sell Order §68,100,000,000 coins", foot.get(5));
+        assertEquals("§8From 16 of 16 sacks you opened", foot.get(6));
+        assertEquals(7, foot.size());
     }
 
     @Test
     void theSecondPageIsNamedInTheFoot() {
-        assertTrue(SackOverview.footerLines(1, 25, false, 3, 1, 1).get(1).contains("page §e2§8/§e3"));
+        assertTrue(SackOverview.footerLines(1, 25, false, 3, 1, 1, List.of(), 0).get(1).contains("page §e2§8/§e3"));
     }
 
     @Test
     void theKeyLineMarksTheChosenPrice() {
-        String insta = SackOverview.footerLines(0, 3, false, 1, 1, 1).get(2);
-        String order = SackOverview.footerLines(0, 3, true, 1, 1, 1).get(2);
+        String insta = SackOverview.footerLines(0, 3, false, 1, 1, 1, List.of(), 0).get(2);
+        String order = SackOverview.footerLines(0, 3, true, 1, 1, 1, List.of(), 0).get(2);
         assertTrue(insta.contains("§aInsta Sell §8/ §7Sell Order"), insta);
         assertTrue(order.contains("§7Insta Sell §8/ §aSell Order"), order);
     }
 
     @Test
     void oneSackIsNotPluralised() {
-        List<String> foot = SackOverview.footerLines(0, 2, false, 1, 1, 1);
+        List<String> foot = SackOverview.footerLines(0, 2, false, 1, 1, 1, List.of(), 0);
         assertTrue(foot.get(foot.size() - 1).contains("From 1 sack you opened"));
     }
 
     @Test
     void withNoSackReadTheTooltipSaysHowToFillIt() {
-        List<String> foot = SackOverview.footerLines(0, 0, false, 0, 0, 0);
+        List<String> foot = SackOverview.footerLines(0, 0, false, 0, 0, 0, List.of(), 0);
         assertEquals(2, foot.size(), "keine Totals ohne gelesenen Sack");
         assertTrue(foot.get(1).contains("Open your sacks once"));
     }
 
     @Test
     void withNothingBeyondTheTenTheTotalsStillShow() {
-        List<String> foot = SackOverview.footerLines(0, 0, false, 5, 7, 6);
+        List<String> foot = SackOverview.footerLines(0, 0, false, 5, 7, 6, List.of(), 0);
         assertTrue(foot.get(1).contains("Nothing beyond the best 10"), foot.get(1));
         assertTrue(foot.stream().anyMatch(l -> l.contains("Total: Insta Sell §67 coins")));
         assertTrue(foot.stream().anyMatch(l -> l.contains("Total: Sell Order §66 coins")));
         assertFalse(foot.stream().anyMatch(l -> l.contains("↑ ↓")), "ohne Posten gibt es nichts umzustellen");
+    }
+
+    // ------------------------------------------------------------------ fehlende Saecke
+
+    @Test
+    void theMissingSacksAreNamedInRedWithTheirNumber() {
+        List<String> foot = SackOverview.footerLines(0, 10, false, 16, 1, 1, List.of("Mining Sack", "Dungeon Sack"), 18);
+        assertTrue(foot.contains("§cNot opened yet (2):"), foot.toString());
+        assertTrue(foot.contains("§c- Mining Sack"), foot.toString());
+        assertTrue(foot.contains("§c- Dungeon Sack"), foot.toString());
+        assertEquals("§8From 16 of 18 sacks you opened", foot.get(foot.size() - 1));
+        assertFalse(foot.contains("§aAll sacks opened"));
+    }
+
+    @Test
+    void onlyTheFirstFewMissingSacksAreNamedTheRestIsACount() {
+        List<String> nine = List.of("A Sack", "B Sack", "C Sack", "D Sack", "E Sack", "F Sack", "G Sack", "H Sack", "I Sack");
+        List<String> lines = SackOverview.missingLines(nine);
+        assertEquals("§cNot opened yet (9):", lines.get(0));
+        assertEquals(1 + SackOverview.MISSING_LINES + 1, lines.size());
+        assertEquals("§c- F Sack", lines.get(SackOverview.MISSING_LINES));
+        assertEquals("§c… and 3 more", lines.get(lines.size() - 1));
+        assertEquals(2, SackOverview.missingLines(List.of("A Sack")).size(), "ein fehlender: Ueberschrift und ein Name, keine Restzeile");
+    }
+
+    @Test
+    void withNothingMissingAGreenLineSaysSo() {
+        assertEquals(List.of("§aAll sacks opened"), SackOverview.missingLines(List.of()));
+        assertEquals(List.of("§aAll sacks opened"), SackOverview.missingLines(null));
+    }
+
+    @Test
+    void withoutTheMenuReadTheTooltipSaysHowToSeeWhichAreMissing() {
+        List<String> foot = SackOverview.footerLines(0, 10, false, 5, 1, 1, List.of(), 0);
+        assertTrue(foot.stream().anyMatch(l -> l.contains("Open /sacks once")), foot.toString());
+        assertFalse(foot.contains("§aAll sacks opened"), "ohne Menue weiss man nicht, ob alle gelesen sind");
+    }
+
+    @Test
+    void theMissingSacksShowEvenWhenNoSackIsReadYet() {
+        List<String> foot = SackOverview.footerLines(0, 0, false, 0, 0, 0, List.of("Mining Sack"), 1);
+        assertTrue(foot.get(1).contains("Open your sacks once"), foot.toString());
+        assertTrue(foot.contains("§c- Mining Sack"), foot.toString());
+        assertFalse(foot.stream().anyMatch(l -> l.contains("Total:")), "keine Totals ohne gelesenen Sack");
+    }
+
+    @Test
+    void aSackButtonIsRecognisedByItsName() {
+        assertEquals("Mining Sack", SackOverview.sackButtonName("Mining Sack"));
+        assertEquals("Mining Sack", SackOverview.sackButtonName("§aMining Sack"));
+        assertEquals("Enchanted Agronomy Sack", SackOverview.sackButtonName("  §9Enchanted Agronomy Sack "));
+        assertEquals("Gemstones Sack", SackOverview.sackButtonName("Gemstones Sack"));
+    }
+
+    @Test
+    void otherButtonsAreNoSack() {
+        assertNull(SackOverview.sackButtonName("Sack of Sacks"));
+        assertNull(SackOverview.sackButtonName("Insert Inventory"));
+        assertNull(SackOverview.sackButtonName("Close"));
+        assertNull(SackOverview.sackButtonName(" Sack"), "nur das Wort, kein Name");
+        assertNull(SackOverview.sackButtonName("Sack"));
+        assertNull(SackOverview.sackButtonName(null));
+    }
+
+    @Test
+    void theMenuIsRecognisedByItsTitle() {
+        assertTrue(SackOverview.isMenuTitle("Sack of Sacks"));
+        assertTrue(SackOverview.isMenuTitle("§aSack of Sacks"));
+        assertTrue(SackOverview.isMenuTitle("Sack of Sacks (1/2)"));
+        assertFalse(SackOverview.isMenuTitle("Fishing Sack"));
+        assertFalse(SackOverview.isMenuTitle("Sacks"));
+        assertFalse(SackOverview.isMenuTitle(null));
+    }
+
+    @Test
+    void namesAreComparedWithoutCaseOrCodes() {
+        assertEquals("mining sack", SackOverview.normalize("§aMining Sack "));
+        assertEquals("", SackOverview.normalize(null));
+    }
+
+    @Test
+    void aSackIsMissingUntilItsWindowWasRead() {
+        List<String> owned = List.of("Mining Sack", "Dungeon Sack", "Fishing Sack");
+        assertEquals(List.of("Dungeon Sack"), SackOverview.missingSacks(owned, Set.of("mining sack", "fishing sack")));
+        assertEquals(owned, SackOverview.missingSacks(owned, Set.of()), "ohne ein gelesenes Fenster fehlen alle");
+        assertTrue(SackOverview.missingSacks(owned, Set.of("mining sack", "dungeon sack", "fishing sack")).isEmpty());
+        assertTrue(SackOverview.missingSacks(List.of(), Set.of("x")).isEmpty());
+        assertTrue(SackOverview.missingSacks(null, Set.of("x")).isEmpty());
+    }
+
+    @Test
+    void thePagesOfAReadSackCountAsRead() {
+        Map<String, List<SackOverview.Stored>> sacks = new LinkedHashMap<>();
+        sacks.put("Fishing Sack (Page 1/2)", List.of());
+        Set<String> read = new java.util.HashSet<>();
+        for (String key : sacks.keySet()) read.add(SackOverview.normalize(SackOverview.sackName(key)));
+        assertTrue(SackOverview.missingSacks(List.of("Fishing Sack"), read).isEmpty());
+    }
+
+    @Test
+    void theOwnedSacksAreMergedWithoutDuplicates() {
+        assertEquals(List.of("A Sack", "B Sack", "C Sack"), SackOverview.mergeOwned(List.of("A Sack", "B Sack"), List.of("b sack", "C Sack", "C Sack")));
+        assertEquals(List.of("A Sack"), SackOverview.mergeOwned(null, List.of("A Sack", " ", "")));
+        assertEquals(List.of("A Sack"), SackOverview.mergeOwned(List.of("A Sack"), null));
+        assertTrue(SackOverview.mergeOwned(null, null).isEmpty());
+    }
+
+    @Test
+    void theOwnedSacksSurviveWritingAndReading() {
+        SackOverview.Store data = new SackOverview.Store();
+        data.owned.put("abc", List.of("Mining Sack", "Fishing Sack"));
+        SackOverview.Store again = SackOverview.fromJson(SackOverview.toJson(data));
+        assertEquals(List.of("Mining Sack", "Fishing Sack"), again.owned.get("abc"));
+    }
+
+    @Test
+    void aFileFromBeforeHasNoOwnedSacksButStillReads() {
+        SackOverview.Store old = SackOverview.fromJson("{\"profiles\":{\"abc\":{}}}");
+        assertTrue(old.owned.isEmpty());
+        SackOverview.Store explicit = SackOverview.fromJson("{\"profiles\":{},\"owned\":null}");
+        assertTrue(explicit.owned.isEmpty());
     }
 
     @Test

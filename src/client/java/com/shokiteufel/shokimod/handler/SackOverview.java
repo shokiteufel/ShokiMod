@@ -16,8 +16,10 @@ import com.shokiteufel.shokimod.util.ShopPrices;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 import java.io.IOException;
@@ -26,11 +28,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.ToDoubleFunction;
 import java.util.regex.Pattern;
 
@@ -50,7 +55,13 @@ import java.util.regex.Pattern;
  * <p><b>Was die Liste zeigt:</b> alle Posten mit Preis, nach Wert sortiert (die Preise wie bei Sack value: {@link ShopPrices}, Edelsteine aus dem Fine-Preis). Die ersten zehn sind die, die
  * Hypixel selbst oben nennt; ab dem elften laeuft die Liste in Hypixels Format weiter ("N x Name for W coins", gleiche Einrueckung), direkt vor Hypixels Zeile "Other items" - so wie
  * der User es wollte: "so als wuerde die erste Liste einfach weitergefuehrt". Darunter stehen die Seite, die Tasten, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten
- * Saecke zusammen, in beiden Preisarten) und wie viele Saecke gelesen sind. Die Rangfolge ist die der Mod - sie kann von Hypixels um eine Stelle abweichen. Eigene Funktion, keine der
+ * Saecke zusammen, in beiden Preisarten) und wie viele Saecke gelesen sind.
+ *
+ * <p><b>Welche Saecke fehlen (seit 2.9.17, Frage des Users: "welche Sack-Inventare fehlen? vielleicht rot markiert?"):</b> Im Menue "Sack of Sacks" ({@code /sacks}) liegt ein Knopf je Sack,
+ * den es fuer dich gibt (Name endet auf " Sack"; so erkennen es auch SkyHanni, {@code ItemUtils.isSack}, und Skysoft, {@code SACK_OF_SACKS_MENU}). Die Mod merkt sich die Namen je Profil;
+ * was dort steht, aber noch nie als Fenster gelesen wurde, fehlt: Es wird im Menue rot hinterlegt ({@link #onSlot}) und im Tooltip mit Namen genannt. Ob das stimmt, haengt daran, dass der Name
+ * des Knopfes dem Titel des Sack-Fensters entspricht. Eine Auslese ueber ein Profil-Fenster anderer Mods ({@code /pv}) gibt es nicht: Die holen ihre Daten aus der Hypixel-API, und
+ * die Mod hat dort keinen Zugriff auf Profildaten. Die Rangfolge ist die der Mod - sie kann von Hypixels um eine Stelle abweichen. Eigene Funktion, keine der
  * 26.3-Umstellung ({@link FeatureGate#sackOverview()}), von Haus aus aus.
  */
 public final class SackOverview {
@@ -64,6 +75,14 @@ public final class SackOverview {
     /** So selten wird der Cache hoechstens geschrieben */
     private static final long SAVE_MILLIS = 5_000L;
     private static final String UNKNOWN_PROFILE = "unknown";
+    /** Das Menue, aus dem man einen Sack waehlt (SkyHanni prueft mit startsWith, Skysoft nimmt den Titel ganz) */
+    private static final String MENU_TITLE = "Sack of Sacks";
+    /** So oft (in Ticks) wird das Menue neu gelesen */
+    private static final int MENU_TICKS = 5;
+    /** So viele fehlende Saecke nennt der Tooltip mit Namen, der Rest steht als Zahl */
+    static final int MISSING_LINES = 6;
+    /** Rot, deckend, das Feld gleichmaessig gefuellt - wie die Markierungen der anderen Hilfen */
+    private static final int MISSING_FILL = 0xFFFF5555;
     /** "(Page 1/2)" oder "(1/2)" am Ende eines Titels */
     private static final Pattern PAGE_SUFFIX = Pattern.compile("\\s*\\((?:Page\\s*)?\\d+/\\d+\\)\\s*$", Pattern.CASE_INSENSITIVE);
     /** Die Zeile in Hypixels Tooltip: "5,499,365x Other items for 5,178,250,806 coins" */
@@ -80,6 +99,8 @@ public final class SackOverview {
     /** Die Datei: je Profil je Sack (je Seite) die Posten */
     static final class Store {
         Map<String, Map<String, List<Stored>>> profiles = new LinkedHashMap<>();
+        /** Je Profil die Namen der Saecke, die das Menue "Sack of Sacks" gezeigt hat */
+        Map<String, List<String>> owned = new LinkedHashMap<>();
     }
 
     static final class Stored {
@@ -101,6 +122,11 @@ public final class SackOverview {
     private static long rankedAt = 0L;
     private static boolean rankedSellOrder = false;
     private static String rankedProfile = "";
+
+    /** Die Plaetze im Menue "Sack of Sacks", deren Sack noch nicht geoeffnet wurde (rot) */
+    private static volatile Set<Integer> redSlots = Set.of();
+    private static int menuTicks = 0;
+    private static String lastMenuLog = "";
 
     private static boolean leftWasDown = false;
     private static boolean rightWasDown = false;
@@ -236,22 +262,84 @@ public final class SackOverview {
         return out;
     }
 
+    /** Rein: Der Name auf einem Knopf im Menue "Sack of Sacks", wenn es ein Sack ist (ohne Farbcodes, Name endet auf " Sack"), sonst null */
+    static String sackButtonName(String hoverName) {
+        if (hoverName == null) return null;
+        String name = hoverName.replaceAll("§.", "").trim();
+        if (name.length() <= " Sack".length() || !name.endsWith(" Sack") || name.equalsIgnoreCase(MENU_TITLE)) return null;
+        return name;
+    }
+
+    /** Rein: Ist das der Titel des Menues "Sack of Sacks"? */
+    static boolean isMenuTitle(String title) {
+        return title != null && title.replaceAll("§.", "").trim().startsWith(MENU_TITLE);
+    }
+
+    /** Rein: Ein Sackname zum Vergleichen: ohne Farbcodes, ohne Leerraum am Rand, kleingeschrieben */
+    static String normalize(String name) {
+        return name == null ? "" : name.replaceAll("§.", "").trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Rein: Die gemerkten Namen und die eben gesehenen zusammen, ohne Doppelte (ohne Rucksicht auf Gross und Klein), in der Reihenfolge des Erscheinens */
+    static List<String> mergeOwned(List<String> existing, List<String> seen) {
+        List<String> out = new ArrayList<>();
+        Set<String> keys = new HashSet<>();
+        if (existing != null) {
+            for (String name : existing) {
+                if (name != null && !normalize(name).isEmpty() && keys.add(normalize(name))) out.add(name);
+            }
+        }
+        if (seen != null) {
+            for (String name : seen) {
+                if (name != null && !normalize(name).isEmpty() && keys.add(normalize(name))) out.add(name);
+            }
+        }
+        return out;
+    }
+
+    /** Rein: Welche Saecke des Besitzes noch nicht gelesen sind; {@code readNames} sind die gelesenen, schon mit {@link #normalize} gebracht */
+    static List<String> missingSacks(Collection<String> owned, Collection<String> readNames) {
+        List<String> out = new ArrayList<>();
+        if (owned == null) return out;
+        for (String name : owned) {
+            if (name != null && !readNames.contains(normalize(name))) out.add(name);
+        }
+        return out;
+    }
+
+    /** Rein: Die Zeilen zu den fehlenden Saecken: Ueberschrift mit der Zahl, die ersten Namen in Rot, der Rest als Zahl; keine fehlenden: eine gruene Zeile */
+    static List<String> missingLines(List<String> missing) {
+        List<String> out = new ArrayList<>();
+        if (missing == null || missing.isEmpty()) {
+            out.add("§aAll sacks opened");
+            return out;
+        }
+        out.add("§cNot opened yet (" + missing.size() + "):");
+        int shown = Math.min(missing.size(), MISSING_LINES);
+        for (int i = 0; i < shown; i++) out.add("§c- " + missing.get(i));
+        if (missing.size() > shown) out.add("§c… and " + (missing.size() - shown) + " more");
+        return out;
+    }
+
     /**
-     * Rein: Die Zeilen hinter Hypixels Zeile "Other items": eine Leerzeile, die Seite und die Tasten, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten Saecke zusammen) und
-     * wie viele Saecke gelesen sind. Ohne gelesenen Sack steht nur ein Hinweis, wie man die Liste fuellt.
+     * Rein: Die Zeilen hinter Hypixels Zeile "Other items": eine Leerzeile, die Seite und die Tasten, welche Saecke fehlen, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten
+     * Saecke zusammen) und wie viele Saecke gelesen sind. Ohne gelesenen Sack steht nur ein Hinweis, wie man die Liste fuellt (und, wenn das Menue schon gelesen ist, welche fehlen).
      *
-     * @param page      die Seite (null-basiert)
-     * @param total     wie viele Posten die Liste hat (ab dem elften)
-     * @param sellOrder ob die Posten gerade in Sell Order gerechnet sind
-     * @param sacksRead wie viele Saecke gelesen sind
-     * @param insta     der Wert aller gemerkten Posten im Sofortverkauf
-     * @param order     der Wert aller gemerkten Posten per Verkaufsorder
+     * @param page       die Seite (null-basiert)
+     * @param total      wie viele Posten die Liste hat (ab dem elften)
+     * @param sellOrder  ob die Posten gerade in Sell Order gerechnet sind
+     * @param sacksRead  wie viele Saecke gelesen sind
+     * @param insta      der Wert aller gemerkten Posten im Sofortverkauf
+     * @param order      der Wert aller gemerkten Posten per Verkaufsorder
+     * @param missing    die Saecke, die das Menue zeigt und die noch nicht gelesen sind
+     * @param sacksOwned wie viele Saecke das Menue gezeigt hat; 0, wenn das Menue noch nie gelesen wurde
      */
-    static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order) {
-        List<String> out = new ArrayList<>(6);
+    static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order, List<String> missing, int sacksOwned) {
+        List<String> out = new ArrayList<>(10);
         out.add(" ");
         if (sacksRead <= 0) {
             out.add("§8Open your sacks once, then every item is listed here");
+            if (sacksOwned > 0) out.addAll(missingLines(missing));
             return out;
         }
         if (total > 0) {
@@ -260,9 +348,12 @@ public final class SackOverview {
         } else {
             out.add("§8Nothing beyond the best " + HYPIXEL_TOP + " in the sacks read");
         }
+        if (sacksOwned > 0) out.addAll(missingLines(missing));
+        else out.add("§8Open /sacks once to see which sacks are missing");
         out.add("§7Total: Insta Sell §6" + amount(insta) + " coins");
         out.add("§7Total: Sell Order §6" + amount(order) + " coins");
-        out.add("§8From " + sacksRead + " sack" + (sacksRead == 1 ? "" : "s") + " you opened");
+        int of = Math.max(sacksOwned, sacksRead);
+        out.add("§8From " + sacksRead + (sacksOwned > 0 ? " of " + of : "") + " sack" + ((sacksOwned > 0 ? of : sacksRead) == 1 ? "" : "s") + " you opened");
         return out;
     }
 
@@ -275,6 +366,7 @@ public final class SackOverview {
         try {
             Store data = text == null || text.isBlank() ? null : GSON.fromJson(text, Store.class);
             if (data == null || data.profiles == null) return new Store();
+            if (data.owned == null) data.owned = new LinkedHashMap<>();
             return data;
         } catch (JsonSyntaxException | IllegalStateException e) {
             return new Store();
@@ -357,6 +449,23 @@ public final class SackOverview {
         return sacksRead(current());
     }
 
+    /** Die gelesenen Saecke dieses Profils, zum Vergleichen gebracht (ohne Seite, ohne Farbcodes, kleingeschrieben) */
+    private static synchronized Set<String> readNames() {
+        Set<String> names = new HashSet<>();
+        for (String key : current().keySet()) names.add(normalize(sackName(key)));
+        return names;
+    }
+
+    /** Die Saecke, die das Menue gezeigt hat, dieses Profils (leer, wenn es noch nie gelesen wurde) */
+    private static synchronized List<String> ownedNow() {
+        List<String> owned = data().owned.get(profile());
+        return owned == null ? List.of() : List.copyOf(owned);
+    }
+
+    private static synchronized List<String> missingNow() {
+        return missingSacks(ownedNow(), readNames());
+    }
+
     private static void saveIfDue(long now) {
         synchronized (SackOverview.class) {
             if (!dirty || now - savedAt < SAVE_MILLIS || store == null) return;
@@ -402,7 +511,8 @@ public final class SackOverview {
         List<Row> others = others(rankedNow(sellOrder, System.currentTimeMillis()));
         page = clampPage(page, others.size());
         List<String> rows = rowLines(slice(others, page), indentOf(plain.get(at)));
-        List<String> foot = footerLines(page, others.size(), sellOrder, sacksNow(), totalInsta, totalOrder);
+        List<String> owned = ownedNow();
+        List<String> foot = footerLines(page, others.size(), sellOrder, sacksNow(), totalInsta, totalOrder, missingNow(), owned.size());
         // Erst der Fuss hinter Hypixels Zeile, dann die Posten davor: So bleiben die Plaetze richtig
         lines.addAll(Math.min(at + 1, lines.size()), components(foot));
         lines.addAll(Math.min(at, lines.size()), components(rows));
@@ -412,6 +522,65 @@ public final class SackOverview {
         List<Component> out = new ArrayList<>(texts.size());
         for (String text : texts) out.add(Component.literal(text));
         return out;
+    }
+
+    /**
+     * Im Menue "Sack of Sacks": die Knoepfe der Saecke lesen (welche Saecke es gibt), je Profil merken und die, die noch nie als Fenster gelesen wurden, rot hinterlegen. Alle fuenf
+     * Ticks; ausserhalb des Menues werden die Markierungen geloescht. Ein Menue ohne einen einzigen Sack-Knopf (noch nicht gefuellt) aendert nichts.
+     */
+    private static void readMenu(Minecraft client) {
+        if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen) || !isMenuTitle(screen.getTitle().getString())) {
+            if (!redSlots.isEmpty()) redSlots = Set.of();
+            menuTicks = 0;
+            return;
+        }
+        if (menuTicks > 0) {
+            menuTicks--;
+            return;
+        }
+        menuTicks = MENU_TICKS;
+        Map<Integer, String> buttons = new LinkedHashMap<>();
+        for (Slot slot : screen.getMenu().slots) {
+            if (slot.container instanceof Inventory || slot.getItem().isEmpty()) continue;
+            String name = sackButtonName(slot.getItem().getHoverName().getString());
+            if (name != null) buttons.put(slot.index, name);
+        }
+        if (buttons.isEmpty()) return;
+        List<String> missing;
+        synchronized (SackOverview.class) {
+            List<String> before = data().owned.get(profile());
+            List<String> merged = mergeOwned(before, new ArrayList<>(buttons.values()));
+            if (!merged.equals(before)) {
+                data().owned.put(profile(), merged);
+                dirty = true;
+            }
+            missing = missingSacks(merged, readNames());
+        }
+        Set<String> missingKeys = new HashSet<>();
+        for (String name : missing) missingKeys.add(normalize(name));
+        Set<Integer> red = new HashSet<>();
+        if (cfg().markMissing) {
+            for (Map.Entry<Integer, String> button : buttons.entrySet()) {
+                if (missingKeys.contains(normalize(button.getValue()))) red.add(button.getKey());
+            }
+        }
+        redSlots = red;
+        // Einmal je Aenderung ins Log: was das Menue zeigt und was davon fehlt. Stimmt hier etwas nicht (alles "fehlt"), passen die Namen der Knoepfe nicht zu den Titeln der Fenster
+        String summary = buttons.size() + " sacks in the menu, " + missing.size() + " not opened: " + missing;
+        if (!summary.equals(lastMenuLog)) {
+            lastMenuLog = summary;
+            ShokiMod.LOGGER.info("[SackOverview] {} (read: {})", summary, readNames());
+        }
+    }
+
+    /**
+     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stueck im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Knopf eines Sacks, den es gibt und den man noch nie
+     * geoeffnet hat, bekommt ein rotes Feld dahinter. Ohne Markierung kostet der Aufruf je Platz einen Vergleich. Nur Plaetze des Menues, nicht die des eigenen Inventars.
+     */
+    public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
+        Set<Integer> red = redSlots;
+        if (red.isEmpty() || slot.container instanceof Inventory || !red.contains(slot.index)) return;
+        graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, MISSING_FILL);
     }
 
     /** Liegt der Zeiger auf dem Knopf "Sell Sacks Now"? */
@@ -427,8 +596,12 @@ public final class SackOverview {
     }
 
     private static void tick(Minecraft client) {
-        if (!FeatureGate.sackOverview() || client.player == null) return;
+        if (!FeatureGate.sackOverview() || client.player == null) {
+            if (!redSlots.isEmpty()) redSlots = Set.of();
+            return;
+        }
         saveIfDue(System.currentTimeMillis());
+        readMenu(client);
         if (!overSellSacks(client)) {
             // Auch eine noch gehaltene Taste zaehlt nicht als Druck, wenn der Zeiger spaeter auf den Knopf kommt
             leftWasDown = ShortcutHandler.isDown(InputConstants.KEY_LEFT);
@@ -461,6 +634,10 @@ public final class SackOverview {
         page = 0;
         ranked = List.of();
         rankedAt = 0L;
+    }
+
+    static Set<Integer> redSlotsForTest() {
+        return redSlots;
     }
 
     static int pageForTest() {

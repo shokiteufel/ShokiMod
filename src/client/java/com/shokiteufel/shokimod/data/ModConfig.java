@@ -6434,7 +6434,7 @@ public class ModConfig extends Config {
      */
     public static class SackOverviewCategory {
 
-        @ConfigOption(name = "Sack overview", desc = "Point at 'Sell Sacks Now' in the Bazaar: the tooltip continues the list of Hypixel's best ten items with every other item of your sacks, ten to a page, the most valuable first, in the same format, and ends with the total value of your sacks for Insta Sell and for Sell Order. Turn the page with the left and right arrow keys; the up and down arrow keys switch between Insta Sell and Sell Order. Hypixel only tells the total of 'Other items', so the items come from the sacks you have opened: the mod remembers the content of every sack window you look at (for each profile). The list is as complete as the sacks you opened, and as fresh as the last time you opened them; the tooltip says how many sacks it has read. Gemstones are priced from the Fine price, like Sack value does. Idea from Skysoft and SkyHanni (their sack contents are read the same way).")
+        @ConfigOption(name = "Sack overview", desc = "Point at 'Sell Sacks Now' in the Bazaar: the tooltip continues the list of Hypixel's best ten items with every other item of your sacks, ten to a page, the most valuable first, in the same format, and ends with the total value of your sacks for Insta Sell and for Sell Order. Turn the page with the left and right arrow keys; the up and down arrow keys switch between Insta Sell and Sell Order. Hypixel only tells the total of 'Other items', so the items come from the sacks you have opened: the mod remembers the content of every sack window you look at (for each profile). The list is as complete as the sacks you opened, and as fresh as the last time you opened them; the tooltip says how many sacks it has read. Gemstones are priced from the Fine price, like Sack value does. In the 'Sack of Sacks' window (/sacks) the sacks you have not opened yet are marked red, and the tooltip names them. Idea from Skysoft and SkyHanni (their sack contents are read the same way).")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6447,6 +6447,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Price", desc = "Which Bazaar price counts in the list: Insta Sell or Sell Order. The up and down arrow keys switch it while you point at 'Sell Sacks Now'.")
         @ConfigEditorDropdown
         public SackValueMode mode = SackValueMode.INSTANT_SELL;
+
+        @Expose
+        @ConfigOption(name = "Mark missing sacks", desc = "In the 'Sack of Sacks' window (/sacks), put a red square behind every sack you have not opened yet, so you know which ones the list is still missing. The tooltip names them either way. A sack counts as opened once its window has been seen with this function on.")
+        @ConfigEditorBoolean
+        public boolean markMissing = true;
     }
 
     /**

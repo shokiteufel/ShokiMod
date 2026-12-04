@@ -18,15 +18,18 @@ class ModConfigSackOverviewTest {
         assertFalse(c.enabled);
         assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
         assertFalse(FeatureGate.sackOverview(), "die Frage in jedem Tick");
+        assertTrue(c.markMissing, "die rote Markierung im Menue gilt, sobald die Funktion an ist");
     }
 
     @Test
     void itSurvivesSavingAndLoading() {
         ModConfig c = new ModConfig();
         c.inventory.sackOverview.enabled = true;
+        c.inventory.sackOverview.markMissing = false;
         c.inventory.sackOverview.mode = ModConfig.SackValueMode.SELL_ORDER;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.inventory.sackOverview.enabled);
+        assertFalse(again.inventory.sackOverview.markMissing);
         assertEquals(ModConfig.SackValueMode.SELL_ORDER, again.inventory.sackOverview.mode);
     }
 

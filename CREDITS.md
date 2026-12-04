@@ -533,6 +533,8 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Fabric, Hypixel Mod API). **Eigenes Anliegen** (Wunsch des Users, 4.12.): im Tooltip von „Sell Sacks Now“ die Posten hinter Hypixels zehn besten („N x Other items“) einzeln zeigen,
   zehn je Seite, mit den Pfeiltasten blättern und zwischen Insta Sell und Sell Order umstellen - weder Skysoft noch SkyHanni haben das. **Abweichungen:** Die Liste ist so vollständig
   wie die geöffneten Säcke; die Rangfolge ist die der Mod (Preise wie bei Sack value, Edelsteine aus dem Fine-Preis) und kann von Hypixels um eine Stelle abweichen. Von Haus aus aus.
+  Seit 2.9.17 liest die Mod die Knöpfe im Menü „Sack of Sacks“ (Name endet auf „ Sack“), um zu wissen, welche Säcke es gibt (SkyHanni `ItemUtils.isSack` und `hideSackOfSacks`, Skysoft
+  `SACK_OF_SACKS_MENU`, am Klon gelesen, Stand 4.12.2026; kein Code übernommen), und hinterlegt die noch nie geöffneten rot; der Tooltip nennt sie.
 
 - **Pet exp tooltip (seit 2.9.7)**, `features/pets/PetExpTooltip.kt` (am Klon gelesen, Stand 3.12.2026): die Idee, bei gehaltener Umschalttaste (oder immer) in die Beschreibung eines Pets
   zwei Zeilen einzufügen - „Progress to Level 100: 48.7 %“ und einen Balken mit Erfahrung/Ziel -, hinter der Zeile „MAX LEVEL“ (zwei Zeilen dahinter) oder „Progress to Level“ (drei
