@@ -535,6 +535,8 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   wie die geöffneten Säcke; die Rangfolge ist die der Mod (Preise wie bei Sack value, Edelsteine aus dem Fine-Preis) und kann von Hypixels um eine Stelle abweichen. Von Haus aus aus.
   Seit 2.9.17 liest die Mod die Knöpfe im Menü „Sack of Sacks“ (Name endet auf „ Sack“), um zu wissen, welche Säcke es gibt (SkyHanni `ItemUtils.isSack` und `hideSackOfSacks`, Skysoft
   `SACK_OF_SACKS_MENU`, am Klon gelesen, Stand 4.12.2026; kein Code übernommen), und hinterlegt die noch nie geöffneten rot; der Tooltip nennt sie.
+  Seit 2.9.20 liest die Mod auf Wunsch des Users auch das Fenster „Sacks“ der Mod SkyBlockPv (`me.owdding.skyblockpv`, `SacksScreen.getRawInventory`, am Jar von 1.8.9 mit javap gelesen; Reflexion ohne
+  Verweis auf die Mod, kein Code übernommen) als Voll-Scan, und Hypixels eigene zehn Posten im Tooltip gehören zur Liste. **Eigenes Anliegen**, weder bei Skysoft noch bei SkyHanni.
 
 - **Auction duration (seit 2.9.18)**, Wunsch des Users (4.12.2026): im Fenster „Auction Duration“ ein Knopf für die längste Zeit (14 Tage), damit man nicht über „Custom Duration“ gehen und
   die Zeit auf dem Schild tippen muss. Die Idee, ein Schild mit einem Knopf vorzufüllen (`messages[0] = value`), kennt man aus Skyblockers `BazaarQuickQuantities` (am Klon gelesen, Stand
