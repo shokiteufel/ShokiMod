@@ -268,11 +268,26 @@ public final class SackValue {
 
     // ------------------------------------------------------------------ Stueck -> Posten
 
+    /**
+     * Rein: Ein Edelstein im Edelstein-Sack als Posten in Fine, oder null, wenn das Stueck keiner der Stufen Rough, Flawed und Fine ist. Die Zeile "Stored:" nennt im Edelstein-Sack die Rough-Gesamtzahl
+     * einer Sorte, und zwar fuer jeden Filter (None, Rough, Flawed, Fine) dieselbe - nur das Symbol wechselt. Bis 2.9.18 wurde die Zahl bei Filter "Fine" mit dem Fine-Preis mal genommen: 128 Millionen
+     * "Fine Aquamarine" fuer 4914 Mrd. (Meldung des Users 4.12.). Jetzt zaehlt der Posten in ganzen Fine, wie Hypixel ihn beim Verkaufen nennt ("20,040x Fine Aquamarine Gemstone"): Menge durch 6.400,
+     * Name und Kennung der Fine-Stufe, Farbe Blau. Weniger als ein Fine ergibt die Menge 0 (der Posten steht dann nicht in der Liste).
+     */
+    static Stack fineGem(int slotIndex, String itemId, String name, long storedRough) {
+        String fineId = ItemValue.fineGemId(itemId, name);
+        if (fineId == null) return null;
+        return new Stack(slotIndex, ItemValue.fineGemName(fineId), "§9", ItemValue.fineCountOfRough(storedRough), List.of(fineId));
+    }
+
     /** Der Posten hinter einem Stueck im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Stored:" hat (Knoepfe, Glasscheiben, Seitenpfeile) */
     static Stack stackOf(ItemStack stack, int slotIndex) {
         long amount = storedOf(SkyBlockItems.loreOf(stack));
         if (amount < 0) return null;
         String name = BazaarHelpers.clean(stack.getHoverName().getString());
+        // Im Edelstein-Sack nennt "Stored:" die Rough-Gesamtzahl, welcher Filter auch gewaehlt ist: Der Posten zaehlt in ganzen Fine
+        Stack gem = fineGem(slotIndex, SkyBlockItems.idOf(stack), name, amount);
+        if (gem != null) return gem;
         // Erst die Kennung des Stuecks, dann was der Name hergibt: Hat die Kennung keinen Preis, kann es der Name noch haben
         Set<String> ids = new LinkedHashSet<>();
         String id = SkyBlockItems.idOf(stack);

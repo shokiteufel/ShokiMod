@@ -184,6 +184,43 @@ public final class ItemValue {
         return finePrice / teiler;
     }
 
+    /** "ROUGH_RUBY_GEM", "FLAWED_JADE_GEM", "FINE_TOPAZ_GEM" - die drei Stufen, die im Edelstein-Sack liegen */
+    private static final java.util.regex.Pattern SACK_GEM = java.util.regex.Pattern.compile("^(ROUGH|FLAWED|FINE)_([A-Z]+)_GEM$");
+    /** "Rough Ruby Gemstone", "Fine Topaz Gemstone": der Anzeigename, wenn das Stueck keine Kennung traegt */
+    private static final java.util.regex.Pattern SACK_GEM_NAME = java.util.regex.Pattern.compile("^(?:Rough|Flawed|Fine) ([A-Za-z]+) Gemstones?$");
+    /** So viele Rough sind ein Fine (achtzig mal achtzig), als ganze Zahl */
+    public static final long ROUGH_PER_FINE_COUNT = 6400L;
+
+    /**
+     * Rein: Die Fine-Kennung zu einem Edelstein der Stufen Rough, Flawed oder Fine ("ROUGH_RUBY_GEM" -> "FINE_RUBY_GEM"), nach der Kennung, ersatzweise nach dem Anzeigenamen ("Rough Ruby
+     * Gemstone"); null bei allem anderen (auch bei Flawless und Perfect, die nicht im Sack liegen).
+     */
+    public static String fineGemId(String itemId, String displayName) {
+        if (itemId != null) {
+            java.util.regex.Matcher m = SACK_GEM.matcher(itemId);
+            if (m.matches()) return "FINE_" + m.group(2) + "_GEM";
+        }
+        if (displayName != null) {
+            java.util.regex.Matcher m = SACK_GEM_NAME.matcher(displayName.trim());
+            if (m.matches()) return "FINE_" + m.group(1).toUpperCase(java.util.Locale.ROOT) + "_GEM";
+        }
+        return null;
+    }
+
+    /** Rein: Der Anzeigename zu einer Fine-Kennung: "FINE_AMETHYST_GEM" -> "Fine Amethyst Gemstone"; null, wenn es keine Fine-Kennung ist */
+    public static String fineGemName(String fineId) {
+        if (fineId == null) return null;
+        java.util.regex.Matcher m = SACK_GEM.matcher(fineId);
+        if (!m.matches() || !"FINE".equals(m.group(1))) return null;
+        String type = m.group(2);
+        return "Fine " + type.charAt(0) + type.substring(1).toLowerCase(java.util.Locale.ROOT) + " Gemstone";
+    }
+
+    /** Rein: Wie viele ganze Fine in einer Rough-Gesamtzahl stecken - wie Hypixel beim Verkaufen ("Sell Sacks Now"): 128.261.961 Rough sind 20.040 Fine */
+    public static long fineCountOfRough(long roughTotal) {
+        return roughTotal <= 0 ? 0L : roughTotal / ROUGH_PER_FINE_COUNT;
+    }
+
     public static double unitPrice(List<String> candidates, SellMode mode) {
         if (candidates == null || candidates.isEmpty()) return -1;
         SellMode chosen = mode == null ? SellMode.INSTANT_SELL : mode;
