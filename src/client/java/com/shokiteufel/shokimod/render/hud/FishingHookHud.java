@@ -19,10 +19,21 @@ public final class FishingHookHud {
     private FishingHookHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /**
+     * Rein: Liegt ein Fenster mit Plaetzen (Inventar, Kiste, Basar ...) ueber dem Spiel? Dann steht der Kasten nicht da: Er laege sonst quer ueber den Gegenstaenden (Meldung des Users, 4.12.,
+     * Bild des Inventars mit dem Alarmtext "ALARM!" darueber: "der Fishing Hook Display soll nicht ueber dem Inventar angezeigt werden"). Die Klasse des Fensters, damit es ohne Spiel pruefbar ist.
+     */
+    static boolean windowCovers(Class<?> screen) {
+        return screen != null && net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.isAssignableFrom(screen);
+    }
+
+    /** Soll der Kasten jetzt gezeichnet werden? Im HUD-Editor immer (mit dem Beispiel); sonst nur mit einer Zahl oder einem Alarm und ohne ein Fenster mit Plaetzen darueber */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.fishing.hookDisplay.enabled) return false;
-        return FishingHookDisplay.shown() != null || HudEditorScreen.isOpen();
+        if (HudEditorScreen.isOpen()) return true;
+        if (FishingHookDisplay.shown() == null) return false;
+        net.minecraft.client.gui.screens.Screen screen = net.minecraft.client.Minecraft.getInstance().gui.screen();
+        return screen == null || !windowCovers(screen.getClass());
     }
 
     public static HudPanel build() {
