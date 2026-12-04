@@ -21,8 +21,13 @@ public final class ShopPrices implements ShopValue.Prices {
     @Override
     public double valueOfItem(List<String> candidates) {
         if (candidates == null) return -1;
+        ItemValue.SellMode mode = sellOffer ? ItemValue.SellMode.SELL_ORDER : ItemValue.SellMode.INSTANT_SELL;
         for (String id : candidates) {
             if (id == null || id.isBlank()) continue;
+            // Rough und Flawed Edelsteine: aus dem Fine-Preis, wie im Profit Tracker (seit 2.9.14). Ihr eigener Kurs ist zu duenn gehandelt - ein Rough Sapphire stand mit 19,7 Coins
+            // im Sofortkauf, obwohl aus dem Fine-Preis 4,4 folgen -, und Hypixels "Sell Sacks Now" rechnet die Edelsteine als Fine
+            double gem = ItemValue.gemFromFine(id, mode);
+            if (gem > 0) return gem;
             BazaarPrice bazaar = ItemValue.bazaarPrice(id);
             if (bazaar != null) {
                 double chosen = sellOffer ? bazaar.sellOrder() : bazaar.instantSell();

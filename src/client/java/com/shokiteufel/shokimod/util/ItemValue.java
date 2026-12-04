@@ -162,15 +162,26 @@ public final class ItemValue {
         return Math.max(markt, GeorgePrices.of(itemId));
     }
 
-    /** Rough und Flawed aus dem Fine-Preis, oder -1 wenn das keine solche Kennung ist */
-    static double gemFromFine(String itemId, SellMode mode) {
+    /** Rough und Flawed aus dem Fine-Preis, oder -1 wenn das keine solche Kennung ist (oder es keinen Fine-Preis gibt) */
+    public static double gemFromFine(String itemId, SellMode mode) {
         if (itemId == null) return -1;
         java.util.regex.Matcher m = LOW_GEM.matcher(itemId);
         if (!m.matches()) return -1;
 
-        double teiler = "ROUGH".equals(m.group(1)) ? ROUGH_PER_FINE : FLAWED_PER_FINE;
         double fine = unitPrice(SkyBlockItems.priceCandidates("FINE_" + m.group(2) + "_GEM"), mode);
-        return fine > 0 ? fine / teiler : -1;
+        return gemPerUnit(itemId, fine);
+    }
+
+    /**
+     * Rein: Was ein Stueck Rough oder Flawed wert ist, wenn ein Fine {@code finePrice} kostet: bei Rough ein Sechstausendvierhundertstel, bei Flawed ein Achtzigstel. -1 bei jeder
+     * anderen Kennung (auch Fine selbst) und bei einem Fine-Preis ohne Zahl.
+     */
+    public static double gemPerUnit(String itemId, double finePrice) {
+        if (itemId == null || !(finePrice > 0)) return -1;
+        java.util.regex.Matcher m = LOW_GEM.matcher(itemId);
+        if (!m.matches()) return -1;
+        double teiler = "ROUGH".equals(m.group(1)) ? ROUGH_PER_FINE : FLAWED_PER_FINE;
+        return finePrice / teiler;
     }
 
     public static double unitPrice(List<String> candidates, SellMode mode) {
