@@ -9359,6 +9359,11 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 1f, maxValue = 20f, minStep = 1f)
         public int maxRows = 8;
 
+        @Expose
+        @ConfigOption(name = "Value of the rest", desc = "Behind '+N more' (the items that do not fit into the rows) the value of all of them together, and while a window is open, pointing at the line lists which items are in it and what each is worth.")
+        @ConfigEditorBoolean
+        public boolean showRestValue = true;
+
         @ConfigOption(name = "Reset", desc = "Clears the count and the timer. Your item choices stay.")
         @ConfigEditorButton(buttonText = "Reset")
         public transient Runnable resetTracker = () -> {

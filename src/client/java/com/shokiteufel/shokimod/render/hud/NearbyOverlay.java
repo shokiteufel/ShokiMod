@@ -168,7 +168,13 @@ public final class NearbyOverlay {
         HudPanel content = panel.build();
         int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel),
                 panel.scale(), mouseX, mouseY);
-        if (row < 0 || row != ProfitHud.negativeRow()) return;
+        if (row < 0) return;
+        // Zeiger auf "+N more": welche Waren die Zeile zusammenfasst, mit ihrem Wert
+        if (row == ProfitHud.moreRow()) {
+            drawRestTooltip(graphics, client, mouseX, mouseY);
+            return;
+        }
+        if (row != ProfitHud.negativeRow()) return;
 
         // Die Zeilen gelten, solange der Kasten derselbe ist: SafariHud baut ihn nur neu, wenn sich sein Inhalt aendert - nicht in jedem Bild
         if (content != tooltipKasten || client.font != tooltipSchrift) {
@@ -201,6 +207,43 @@ public final class NearbyOverlay {
         graphics.fill(x - 2, y - 2, x + width + 2, y + lines.size() * 10, 0xF0200030);
         for (int i = 0; i < lines.size(); i++) {
             graphics.text(client.font, lines.get(i), x, y + i * 10, 0xFFFF5555, true);
+        }
+    }
+
+    /** So viele Waren nennt der Tooltip ueber "+N more" hoechstens */
+    private static final int REST_LINES = 25;
+
+    /**
+     * Zeiger auf "+N more" im Profit-Tracker: die Waren, die die Zeile zusammenfasst, jede mit ihrem Wert (Wunsch des Users, 4.12.: "bei +x Other noch den Wert der Other Items auflisten, und
+     * wenn man das Inventar aufhat und drueberhovert, soll aufgelistet werden, welche Items mit welchem Wert"). Die Namen in der Farbe ihrer Ware, die Werte rechts in Gold.
+     */
+    private static void drawRestTooltip(GuiGraphicsExtractor graphics, Minecraft client, double mouseX, double mouseY) {
+        java.util.List<ProfitHud.RestLine> lines = ProfitHud.restLines(ProfitHud.hiddenRows(), REST_LINES);
+        if (lines.isEmpty()) return;
+        net.minecraft.client.gui.Font font = client.font;
+        int nameWidth = 0;
+        int valueWidth = 0;
+        for (ProfitHud.RestLine line : lines) {
+            nameWidth = Math.max(nameWidth, font.width(line.name()));
+            valueWidth = Math.max(valueWidth, font.width(line.value()));
+        }
+        int width = nameWidth + (valueWidth > 0 ? 12 + valueWidth : 0);
+        int x = (int) mouseX + 10;
+        int y = (int) mouseY + 10;
+        int height = lines.size() * 10 + 6;
+        int screenW = client.getWindow().getGuiScaledWidth();
+        int screenH = client.getWindow().getGuiScaledHeight();
+        if (x + width + 8 > screenW) x = Math.max(0, (int) mouseX - width - 14);
+        if (y + height > screenH) y = Math.max(0, screenH - height);
+        graphics.fill(x - 3, y - 3, x + width + 3, y + lines.size() * 10 + 1, 0xF0100010);
+        graphics.fill(x - 2, y - 2, x + width + 2, y + lines.size() * 10, 0xF0200030);
+        for (int i = 0; i < lines.size(); i++) {
+            ProfitHud.RestLine line = lines.get(i);
+            int colour = line.itemId() == null ? 0xFFAAAAAA : (com.shokiteufel.shokimod.handler.ProfitTracker.colourOf(line.itemId()) | 0xFF000000);
+            graphics.text(font, line.name(), x, y + i * 10, colour, true);
+            if (!line.value().isEmpty()) {
+                graphics.text(font, line.value(), x + width - font.width(line.value()), y + i * 10, line.negative() ? 0xFFFF5555 : 0xFFFFAA00, true);
+            }
         }
     }
 

@@ -72,6 +72,48 @@ public final class ProfitHud {
         return negativeRow;
     }
 
+    /** Die Zeile "+N more" (oder -1) und die Waren, die sie zusammenfasst - fuer den Wert dahinter und den Tooltip beim Daraufzeigen */
+    private static int moreRow = -1;
+    private static List<ProfitTracker.Row> hiddenRows = List.of();
+
+    public static int moreRow() {
+        return moreRow;
+    }
+
+    public static List<ProfitTracker.Row> hiddenRows() {
+        return hiddenRows;
+    }
+
+    /** Eine Zeile im Tooltip ueber "+N more": links der Name mit der Menge, rechts der Wert; {@code itemId} bestimmt die Farbe des Namens (null: grau); bei {@code negative} steht der Wert in Rot */
+    record RestLine(String name, String value, String itemId, boolean negative) {
+    }
+
+    /** Rein: Der Wert der Waren, die "+N more" zusammenfasst; nur Waren mit Preis zaehlen */
+    static double restValue(List<ProfitTracker.Row> rest) {
+        double sum = 0.0;
+        if (rest == null) return sum;
+        for (ProfitTracker.Row row : rest) {
+            if (row.priced()) sum += row.value();
+        }
+        return sum;
+    }
+
+    /**
+     * Rein: Die Zeilen des Tooltips ueber "+N more": jede Ware mit Menge und Wert, in der Reihenfolge der Liste (die wertvollsten zuerst), hoechstens {@code max}; bleibt mehr uebrig, steht als
+     * letzte Zeile "+N more". Eine Ware ohne Preis hat ein Fragezeichen statt des Wertes.
+     */
+    static List<RestLine> restLines(List<ProfitTracker.Row> rest, int max) {
+        List<RestLine> out = new ArrayList<>();
+        if (rest == null || rest.isEmpty()) return out;
+        int shown = Math.min(rest.size(), Math.max(1, max));
+        for (int i = 0; i < shown; i++) {
+            ProfitTracker.Row row = rest.get(i);
+            out.add(new RestLine(row.name() + " x" + HudNumbers.amount(row.count()), row.priced() ? ItemValue.format(row.value()) : "?", row.itemId(), row.priced() && row.value() < 0));
+        }
+        if (rest.size() > shown) out.add(new RestLine("+" + (rest.size() - shown) + " more", "", null, false));
+        return out;
+    }
+
     private ProfitHud() {
     }
 
@@ -83,6 +125,8 @@ public final class ProfitHud {
         rows.removeIf(r -> ProfitTracker.SPAWN_COINS.equals(r.itemId()));
         List<String> ids = new ArrayList<>();
         boolean clickable = NearbyOverlay.interactive();
+        moreRow = -1;
+        hiddenRows = List.of();
 
         // Der Zeitraum steht in der Ueberschrift, weil er alles darunter bestimmt, unterstrichen,
         // weil man ihn anklicken kann - und dahinter der Reset-Knopf, wie beim Sea-Creature-Tracker
@@ -114,7 +158,16 @@ public final class ProfitHud {
                 ids.add(row.itemId());
             }
             if (rows.size() > limit) {
-                panel.pair("+" + (rows.size() - limit) + " more", "", LABEL_COLOUR, LABEL_COLOUR);
+                List<ProfitTracker.Row> rest = new ArrayList<>(rows.subList(limit, rows.size()));
+                if (cfg.showRestValue) {
+                    // Der Wert der Waren, die nicht in der Liste stehen, und beim Zeigen darauf (Inventar offen) welche es sind - Wunsch des Users, 4.12.
+                    moreRow = ids.size();
+                    hiddenRows = rest;
+                    double restValue = restValue(rest);
+                    panel.pair("+" + rest.size() + " more", ItemValue.format(restValue), LABEL_COLOUR, restValue < 0 ? HudColours.RED : VALUE_COLOUR).boldValue();
+                } else {
+                    panel.pair("+" + rest.size() + " more", "", LABEL_COLOUR, LABEL_COLOUR);
+                }
                 ids.add(null);
             }
         }
