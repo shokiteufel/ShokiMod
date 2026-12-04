@@ -169,6 +169,31 @@ class VisitorChatTest {
         assertEquals("7", VisitorChat.number(7L));
     }
 
+    // ------------------------------------------------------------------ Kurs im Tooltip
+
+    @Test
+    void theCopperLineOfTheAcceptOfferTooltipIsFound() {
+        List<String> lines = List.of("Accept Offer", "Items Required:", " Enchanted Melon x7", "", "Rewards:", " +888 Farming XP", " +15 Garden Experience", " +43 Copper", " +10 Bits", " Honey Jar", "", "Click to give!");
+        assertEquals(7, VisitorChat.copperLineIndex(lines));
+        assertEquals(0, VisitorChat.copperLineIndex(List.of("+1,200 Copper")));
+        assertEquals(0, VisitorChat.copperLineIndex(List.of("  +1.2k Copper  ")));
+    }
+
+    @Test
+    void otherLinesAreNotTheCopperLine() {
+        assertEquals(-1, VisitorChat.copperLineIndex(List.of("Copper Dye", " +1 Copper Dye", "Copper", " Honey Jar")));
+        assertEquals(-1, VisitorChat.copperLineIndex(List.of()));
+        assertEquals(-1, VisitorChat.copperLineIndex(null));
+    }
+
+    @Test
+    void theRateStandsInBracketsBehindTheCopper() {
+        assertEquals(" §8(§66,543§8)", VisitorChat.rateSuffix(6_543));
+        assertEquals(" §8(§61§8)", VisitorChat.rateSuffix(1));
+        assertNull(VisitorChat.rateSuffix(0), "ohne Kurs nichts");
+        assertNull(VisitorChat.rateSuffix(-5));
+    }
+
     // ------------------------------------------------------------------ Welche Belohnung bleibt
 
     @Test

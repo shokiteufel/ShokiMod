@@ -79,6 +79,7 @@ public final class VisitorWindow {
         // Die Ereignisse eines Fensters werden bei jedem Aufbau neu angelegt: Jedes Mal wieder anmelden
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(screen));
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addBlockedLines(stack, lines));
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addCopperRate(stack, lines));
     }
 
     private static ModConfig.GardenRewardWarningCategory cfg() {
@@ -385,6 +386,26 @@ public final class VisitorWindow {
         graphics.fill(x, y + 15, x + 16, y + 16, colour);
         graphics.fill(x, y + 1, x + 1, y + 15, colour);
         graphics.fill(x + 15, y + 1, x + 16, y + 15, colour);
+    }
+
+    /**
+     * Garden > Visitor chat > Coins per Copper in Accept Offer: Hinter den Copper im Tooltip von "Accept Offer" steht in Klammern der Kurs - die Coins je Copper, die der Besucher kostet, dieselbe
+     * Zahl, mit der die Einkaufsliste einen Handel sperrt ({@link VisitorBook.Entry#pricePerCopper}: Preis der verlangten Gegenstaende minus Belohnungen, durch die Copper). Bei einem Preis, der
+     * nicht bekannt ist, steht nichts (Wunsch des Users, 4.12., Bild des Fensters: "hinter dem Copper in Klammern, wie viel der Copper-Coin-Kurs ist, womit auch die Shopping List arbeitet").
+     */
+    private static void addCopperRate(ItemStack stack, List<Component> lines) {
+        if (openName == null || lines == null || stack == null || !FeatureGate.visitorChat()
+                || !ModConfig.INSTANCE.garden.visitorChat.copperRateInTooltip) return;
+        if (VisitorDecision.Button.of(stack.getHoverName().getString()) != VisitorDecision.Button.ACCEPT) return;
+        VisitorBook.Entry entry = VisitorBook.INSTANCE.get(openName);
+        if (entry == null || !entry.hasCopper() || !entry.pricesKnown()) return;
+        String suffix = VisitorChat.rateSuffix(entry.pricePerCopper());
+        if (suffix == null) return;
+        List<String> plain = new java.util.ArrayList<>(lines.size());
+        for (Component line : lines) plain.add(line.getString());
+        int at = VisitorChat.copperLineIndex(plain);
+        if (at < 0) return;
+        lines.set(at, lines.get(at).copy().append(Component.literal(suffix)));
     }
 
     /** Die Beschreibung des gesperrten Knopfes: der Grund und wie man ihn umgeht */

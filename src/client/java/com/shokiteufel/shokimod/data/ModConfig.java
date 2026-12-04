@@ -6572,6 +6572,11 @@ public class ModConfig extends Config {
         public boolean showExtraItems = true;
 
         @Expose
+        @ConfigOption(name = "Coins per Copper in Accept Offer", desc = "In the tooltip of the Accept Offer button, put the rate behind the Copper in brackets: the coins per Copper the visitor costs you - the same number the shopping list uses to block a trade (the price of the required items minus the rewards, divided by the Copper). Nothing is shown while a price is unknown.")
+        @ConfigEditorBoolean
+        public boolean copperRateInTooltip = true;
+
+        @Expose
         @ConfigOption(name = "Price", desc = "Which price counts for the required items. NPC: what an NPC pays for the item (an item without an NPC price, like an enchanted one, uses the Bazaar price). Insta Buy: what you pay at the Bazaar to buy it right now.")
         @ConfigEditorDropdown
         public VisitorPriceSource priceSource = VisitorPriceSource.NPC;

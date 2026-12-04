@@ -209,6 +209,26 @@ public final class VisitorChat {
         return now - lastLineAt >= (rewardsSeen ? FLUSH_MILLIS : REWARDS_WAIT_MILLIS);
     }
 
+    // ------------------------------------------------------------------ Kurs im Tooltip von "Accept Offer"
+
+    /** Die Zeile mit den Copper im Tooltip des Knopfes (ohne Farbcodes): "+43 Copper" */
+    private static final Pattern COPPER_LINE = Pattern.compile("^\\s*\\+?[\\d,.]+k?x? Copper\\s*$");
+
+    /** Rein: Der Platz der Copper-Zeile in den Zeilen des Tooltips (ohne Farbcodes), oder -1 */
+    static int copperLineIndex(List<String> plain) {
+        if (plain == null) return -1;
+        for (int i = 0; i < plain.size(); i++) {
+            String line = plain.get(i);
+            if (line != null && COPPER_LINE.matcher(line).matches()) return i;
+        }
+        return -1;
+    }
+
+    /** Rein: Das Angehaengte an die Copper-Zeile: " (6,543)" - der Kurs, mit dem auch die Sperre rechnet; null ohne Kurs */
+    static String rateSuffix(int perCopper) {
+        return perCopper > 0 ? " §8(§6" + number(perCopper) + "§8)" : null;
+    }
+
     // ------------------------------------------------------------------ Preise
 
     /** Der Preis, den ein NPC fuer den Gegenstand zahlt, oder -1, wenn Hypixels Liste keinen kennt */
