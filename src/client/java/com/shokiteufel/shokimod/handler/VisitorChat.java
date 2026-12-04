@@ -57,14 +57,21 @@ public final class VisitorChat {
     static final Pattern REWARD = Pattern.compile("^\\+?(?:(?<amount>\\d[\\d,]*(?:\\.\\d+)?k?)x? )?(?<reward>.+?)(?: x(?<alt>\\d+))?$");
     /** Bei diesen Belohnungen steht nur die Zahl, der Name ist bekannt */
     static final Set<String> AMOUNT_ONLY = Set.of("copper", "farming xp", "farming experience", "garden experience", "bits");
-    /** So lange nach der letzten Zeile des Blocks wird gewartet, bevor die kurze Zeile gesendet wird */
+    /** So lange nach der letzten Belohnungszeile wird gewartet, bevor die kurze Zeile gesendet wird */
     private static final long FLUSH_MILLIS = 250L;
+    /**
+     * So lange wird nach "OFFER ACCEPTED" auf die Zeile "REWARDS" gewartet. Bis 2.10.2 galten auch hier nur 250 ms: Kam "REWARDS" spaeter (Meldung des Users 4.12., Bild: "OFFER ACCEPTED w/ Jamie!" allein,
+     * darunter die Belohnungen unveraendert), ging die kurze Zeile ohne Belohnungen los, und der Rest blieb stehen.
+     */
+    private static final long REWARDS_WAIT_MILLIS = 3_000L;
 
     /** Eine Belohnung: Zahl (oder null), Name, die zweite Zahl hinter dem Namen (oder null) und der Farbcode, in dem sie im Chat stand */
     record Reward(String amount, String name, String alt, String colour) {
     }
 
     private static boolean collecting = false;
+    /** Ist die Zeile "REWARDS" schon da? Erst dann gilt die kurze Wartezeit nach der letzten Zeile */
+    private static boolean rewardsSeen = false;
     private static String visitor = "";
     private static String visitorColour = "§7";
     private static final List<Reward> rewards = new ArrayList<>();
@@ -167,6 +174,41 @@ public final class VisitorChat {
         return reward.amount() == null ? "§f" : SackOverview.nameColourOf(line, reward.amount());
     }
 
+    // ------------------------------------------------------------------ Welche Belohnung steht in der kurzen Zeile
+
+    /** Die Arten von Belohnungen, die man einzeln an- und abschalten kann */
+    enum Kind { GARDEN_EXP, FARMING_XP, COPPER, BITS, EXTRA }
+
+    /** Rein: Zu welcher Art gehoert eine Belohnung: die vier bekannten nach dem Namen, alles andere sind zusaetzliche Gegenstaende */
+    static Kind kindOf(String name) {
+        String n = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        return switch (n) {
+            case "garden experience" -> Kind.GARDEN_EXP;
+            case "farming xp", "farming experience" -> Kind.FARMING_XP;
+            case "copper" -> Kind.COPPER;
+            case "bits" -> Kind.BITS;
+            default -> Kind.EXTRA;
+        };
+    }
+
+    /** Rein: Steht diese Art nach der Einstellung in der kurzen Zeile? */
+    static boolean shown(Kind kind, ModConfig.GardenVisitorChatCategory c) {
+        return switch (kind) {
+            case GARDEN_EXP -> c.showGardenExp;
+            case FARMING_XP -> c.showFarmingXp;
+            case COPPER -> c.showCopper;
+            case BITS -> c.showBits;
+            default -> c.showExtraItems;
+        };
+    }
+
+    /**
+     * Rein: Ist es Zeit, die kurze Zeile zu senden? Vor der Zeile "REWARDS" erst nach drei Sekunden (die Belohnungen kommen manchmal spaet), danach eine Viertelsekunde nach der letzten Zeile.
+     */
+    static boolean shouldFlush(boolean rewardsSeen, long now, long lastLineAt) {
+        return now - lastLineAt >= (rewardsSeen ? FLUSH_MILLIS : REWARDS_WAIT_MILLIS);
+    }
+
     // ------------------------------------------------------------------ Preise
 
     /** Der Preis, den ein NPC fuer den Gegenstand zahlt, oder -1, wenn Hypixels Liste keinen kennt */
@@ -212,29 +254,37 @@ public final class VisitorChat {
     /**
      * Vom Chatweg gerufen (nachdem alle Leser die Zeile gesehen haben): Gibt true zurueck, wenn die Zeile nicht angezeigt werden soll - eine Sprechzeile eines Besuchers oder eine Zeile des Blocks
      * nach "OFFER ACCEPTED", der als eine Zeile gesendet wird.
+     *
+     * <p>Der Block: "OFFER ACCEPTED with ..." beginnt ihn, dann wird auf "REWARDS" gewartet (bis zu drei Sekunden; fremde Zeilen dazwischen laufen ganz normal durch), danach gehoeren alle Zeilen mit
+     * vier Leerzeichen davor dazu. Eine andere Zeile nach "REWARDS" oder eine Viertelsekunde ohne Zeile beendet ihn.
      */
     public static boolean onChatMessage(Component message, String plain) {
         if (plain == null || !FeatureGate.visitorChat()) return false;
         ModConfig.GardenVisitorChatCategory c = cfg();
         String trimmed = plain.trim();
+        boolean indented = plain.startsWith("    ") && !trimmed.isEmpty();
         if (collecting) {
-            boolean indented = plain.startsWith("    ") && !trimmed.isEmpty();
-            if (trimmed.equals("REWARDS") || indented) {
+            if (trimmed.equals("REWARDS")) {
+                rewardsSeen = true;
                 original.add(plain);
                 lastLineAt = System.currentTimeMillis();
-                if (indented) {
-                    Reward reward = parseReward(trimmed);
-                    if (reward != null) rewards.add(new Reward(reward.amount(), reward.name(), reward.alt(), rewardColour(message, reward)));
-                }
                 return true;
             }
-            // Etwas anderes: Der Block ist zu Ende, die kurze Zeile kommt vor dieser
-            flush();
+            if (indented && rewardsSeen) {
+                original.add(plain);
+                lastLineAt = System.currentTimeMillis();
+                Reward reward = parseReward(trimmed);
+                if (reward != null) rewards.add(new Reward(reward.amount(), reward.name(), reward.alt(), rewardColour(message, reward)));
+                return true;
+            }
+            // Nach "REWARDS" ist jede andere Zeile das Ende des Blocks: die kurze Zeile kommt vor dieser. Davor warten wir weiter; eine neue Annahme beendet den alten Block
+            if (rewardsSeen || ACCEPTED.matcher(trimmed).matches()) flush();
         }
         if (c.compactRewards) {
             Matcher accepted = ACCEPTED.matcher(trimmed);
             if (accepted.matches()) {
                 collecting = true;
+                rewardsSeen = false;
                 visitor = accepted.group(1);
                 visitorColour = SackOverview.nameColourOf(message, visitor);
                 rewards.clear();
@@ -252,13 +302,14 @@ public final class VisitorChat {
     }
 
     private static void tick() {
-        if (collecting && System.currentTimeMillis() - lastLineAt >= FLUSH_MILLIS) flush();
+        if (collecting && shouldFlush(rewardsSeen, System.currentTimeMillis(), lastLineAt)) flush();
     }
 
     /** Die kurze Zeile in den Chat schreiben und den Block vergessen */
     private static void flush() {
         if (!collecting) return;
         collecting = false;
+        rewardsSeen = false;
         ModConfig.GardenVisitorChatCategory c = cfg();
         String suffix = null;
         if (c.coinsPerCopper) {
@@ -273,7 +324,9 @@ public final class VisitorChat {
             }
         }
         List<String> parts = new ArrayList<>();
-        for (Reward reward : rewards) parts.add(rewardText(reward, isCopper(reward) ? suffix : null));
+        for (Reward reward : rewards) {
+            if (shown(kindOf(reward.name()), c)) parts.add(rewardText(reward, isCopper(reward) ? suffix : null));
+        }
         Component hover = Component.literal(String.join("\n", original));
         Component line = Component.literal(compactLine(visitorColour, visitor, parts)).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(hover)));
         rewards.clear();

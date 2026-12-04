@@ -169,6 +169,54 @@ class VisitorChatTest {
         assertEquals("7", VisitorChat.number(7L));
     }
 
+    // ------------------------------------------------------------------ Welche Belohnung bleibt
+
+    @Test
+    void everyRewardBelongsToOneKind() {
+        assertEquals(VisitorChat.Kind.GARDEN_EXP, VisitorChat.kindOf("Garden Experience"));
+        assertEquals(VisitorChat.Kind.FARMING_XP, VisitorChat.kindOf("Farming XP"));
+        assertEquals(VisitorChat.Kind.FARMING_XP, VisitorChat.kindOf("farming experience"));
+        assertEquals(VisitorChat.Kind.COPPER, VisitorChat.kindOf("Copper"));
+        assertEquals(VisitorChat.Kind.BITS, VisitorChat.kindOf(" Bits "));
+        assertEquals(VisitorChat.Kind.EXTRA, VisitorChat.kindOf("Honey Jar"));
+        assertEquals(VisitorChat.Kind.EXTRA, VisitorChat.kindOf("Gold Essence"));
+        assertEquals(VisitorChat.Kind.EXTRA, VisitorChat.kindOf(null));
+    }
+
+    @Test
+    void theSettingsDecideWhichKindsStand() {
+        com.shokiteufel.shokimod.data.ModConfig.GardenVisitorChatCategory c = new com.shokiteufel.shokimod.data.ModConfig.GardenVisitorChatCategory();
+        for (VisitorChat.Kind kind : VisitorChat.Kind.values()) assertTrue(VisitorChat.shown(kind, c), "von Haus aus bleibt alles: " + kind);
+        c.showGardenExp = false;
+        c.showFarmingXp = false;
+        c.showBits = false;
+        assertFalse(VisitorChat.shown(VisitorChat.Kind.GARDEN_EXP, c));
+        assertFalse(VisitorChat.shown(VisitorChat.Kind.FARMING_XP, c));
+        assertFalse(VisitorChat.shown(VisitorChat.Kind.BITS, c));
+        assertTrue(VisitorChat.shown(VisitorChat.Kind.COPPER, c));
+        assertTrue(VisitorChat.shown(VisitorChat.Kind.EXTRA, c));
+        c.showExtraItems = false;
+        c.showCopper = false;
+        assertFalse(VisitorChat.shown(VisitorChat.Kind.EXTRA, c));
+        assertFalse(VisitorChat.shown(VisitorChat.Kind.COPPER, c));
+    }
+
+    // ------------------------------------------------------------------ Wann die kurze Zeile geht
+
+    @Test
+    void beforeTheRewardsLineIsThereTheLineWaitsThreeSeconds() {
+        assertFalse(VisitorChat.shouldFlush(false, 1_250L, 1_000L), "eine Viertelsekunde reicht vor REWARDS nicht (Meldung des Users 4.12.)");
+        assertFalse(VisitorChat.shouldFlush(false, 3_999L, 1_000L));
+        assertTrue(VisitorChat.shouldFlush(false, 4_000L, 1_000L));
+    }
+
+    @Test
+    void afterTheRewardsLineAQuarterSecondIsEnough() {
+        assertFalse(VisitorChat.shouldFlush(true, 1_249L, 1_000L));
+        assertTrue(VisitorChat.shouldFlush(true, 1_250L, 1_000L));
+        assertTrue(VisitorChat.shouldFlush(true, 9_999L, 1_000L));
+    }
+
     // ------------------------------------------------------------------ Farben
 
     @Test

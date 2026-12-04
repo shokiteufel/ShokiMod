@@ -6547,6 +6547,31 @@ public class ModConfig extends Config {
         public boolean coinsPerCopper = true;
 
         @Expose
+        @ConfigOption(name = "Show Garden Experience", desc = "Keep the Garden Experience in the short line.")
+        @ConfigEditorBoolean
+        public boolean showGardenExp = true;
+
+        @Expose
+        @ConfigOption(name = "Show Farming XP", desc = "Keep the Farming XP in the short line.")
+        @ConfigEditorBoolean
+        public boolean showFarmingXp = true;
+
+        @Expose
+        @ConfigOption(name = "Show Copper", desc = "Keep the Copper (with the coins per Copper) in the short line.")
+        @ConfigEditorBoolean
+        public boolean showCopper = true;
+
+        @Expose
+        @ConfigOption(name = "Show Bits", desc = "Keep the Bits in the short line.")
+        @ConfigEditorBoolean
+        public boolean showBits = true;
+
+        @Expose
+        @ConfigOption(name = "Show extra items", desc = "Keep the extra rewards (items like Honey Jar or Gold Essence) in the short line.")
+        @ConfigEditorBoolean
+        public boolean showExtraItems = true;
+
+        @Expose
         @ConfigOption(name = "Price", desc = "Which price counts for the required items. NPC: what an NPC pays for the item (an item without an NPC price, like an enchanted one, uses the Bazaar price). Insta Buy: what you pay at the Bazaar to buy it right now.")
         @ConfigEditorDropdown
         public VisitorPriceSource priceSource = VisitorPriceSource.NPC;
