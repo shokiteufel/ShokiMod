@@ -154,6 +154,55 @@ class VisitorChatTest {
     }
 
     @Test
+    void theExtraItemsOfTheRewardAreWorthTheirPriceTimesTheirAmount() {
+        List<Reward> rewards = List.of(
+                new Reward("43", "Copper", null, "§c"),
+                new Reward("888", "Farming XP", null, "§3"),
+                new Reward(null, "Honey Jar", null, "§a"),
+                new Reward("2", "Gold Essence", null, "§5"),
+                new Reward(null, "Fine Flour", "3", "§a"));
+        double value = VisitorChat.extraValue(rewards, name -> switch (name) {
+            case "Honey Jar" -> 1_000.0;
+            case "Gold Essence" -> 500.0;
+            case "Fine Flour" -> 10.0;
+            default -> 99_999.0;
+        });
+        assertEquals(1_000.0 + 2 * 500.0 + 3 * 10.0, value, "Copper und Farming XP sind keine Extra-Items, egal was ihr Preis waere");
+    }
+
+    @Test
+    void anExtraItemWithoutAPriceIsLeftOut() {
+        List<Reward> rewards = List.of(new Reward(null, "Honey Jar", null, "§a"), new Reward(null, "Mystery", null, "§f"));
+        assertEquals(1_000.0, VisitorChat.extraValue(rewards, name -> name.equals("Honey Jar") ? 1_000.0 : -1.0));
+        assertEquals(0.0, VisitorChat.extraValue(List.of(), name -> 5.0));
+        assertEquals(0.0, VisitorChat.extraValue(null, name -> 5.0));
+    }
+
+    @Test
+    void theExtraItemsComeOffTheCostButNeverBelowZero() {
+        assertEquals(700.0, VisitorChat.netCost(1_000.0, 300.0));
+        assertEquals(0.0, VisitorChat.netCost(1_000.0, 5_000.0), "mehr Extras als Kosten: null, nicht minus");
+        assertEquals(-1.0, VisitorChat.netCost(-1.0, 300.0), "unbekannte Kosten bleiben unbekannt");
+        assertEquals(1_000.0, VisitorChat.netCost(1_000.0, 0.0));
+    }
+
+    @Test
+    void theRateOfTheExampleCountsTheHoneyJar() {
+        // 7 Enchanted Melon zu je 5.000 = 35.000 Kosten, 43 Copper; ein Honey Jar zu 8.000 gleicht es zum Teil aus
+        double cost = 7 * 5_000.0;
+        long without = VisitorChat.perCopper(cost, 43);
+        long with = VisitorChat.perCopper(VisitorChat.netCost(cost, 8_000.0), 43);
+        assertEquals(814L, without);
+        assertEquals(628L, with);
+    }
+
+    @Test
+    void extrasThatCoverTheWholeCostGiveZeroCoinsPerCopper() {
+        assertEquals(0L, VisitorChat.perCopper(0.0, 32));
+        assertEquals(" §8(§60 §7coins/copper§8)", VisitorChat.perCopperSuffix(0L));
+    }
+
+    @Test
     void theCoinsPerCopperAreRounded() {
         assertEquals(7_856L, VisitorChat.perCopper(251_400.0, 32), "419 x 600 / 32 = 7.856,25");
         assertEquals(100L, VisitorChat.perCopper(1_000.0, 10));

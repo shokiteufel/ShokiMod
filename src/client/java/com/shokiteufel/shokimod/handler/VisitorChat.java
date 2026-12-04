@@ -157,9 +157,33 @@ public final class VisitorChat {
         return sum;
     }
 
-    /** Rein: Coins je Copper, gerundet; -1, wenn Kosten oder Copper fehlen */
+    /** Rein: Coins je Copper, gerundet; -1, wenn Kosten oder Copper fehlen. Kosten von null (die Extra-Items sind so viel wert wie die verlangten) ergeben null Coins je Copper */
     static long perCopper(double cost, int copper) {
-        return cost > 0 && copper > 0 ? Math.round(cost / copper) : -1L;
+        return cost >= 0 && copper > 0 ? Math.round(cost / copper) : -1L;
+    }
+
+    /**
+     * Rein: Der Wert der zusaetzlichen Gegenstaende der Belohnung (Honey Jar, Gold Essence ... - alles, was nicht Garden Experience, Farming XP, Copper oder Bits ist). Je Gegenstand Preis mal
+     * Menge (die Zahl vor dem Namen, sonst die hinter dem Namen, sonst eins); ein Gegenstand ohne Preis zaehlt nicht.
+     */
+    static double extraValue(List<Reward> rewards, ToDoubleFunction<String> unitPrice) {
+        double sum = 0.0;
+        if (rewards == null) return sum;
+        for (Reward reward : rewards) {
+            if (kindOf(reward.name()) != Kind.EXTRA) continue;
+            double unit = unitPrice.applyAsDouble(reward.name());
+            if (!(unit > 0)) continue;
+            int count = parseCount(reward.amount());
+            if (count <= 0) count = parseCount(reward.alt());
+            if (count <= 0) count = 1;
+            sum += unit * count;
+        }
+        return sum;
+    }
+
+    /** Rein: Die Kosten abzueglich des Wertes der Extra-Items, nie unter null; unbekannte Kosten (unter null) bleiben unbekannt */
+    static double netCost(double cost, double extra) {
+        return cost < 0 ? cost : Math.max(0.0, cost - extra);
     }
 
     /** Rein: Der Zusatz hinter der Zahl der Copper: " (6,543 coins/copper)" in Gold und Grau; null ohne Zahl */
@@ -340,7 +364,11 @@ public final class VisitorChat {
                     if (isCopper(reward)) copper = Math.max(copper, parseCount(reward.amount()));
                 }
                 if (copper <= 0) copper = parsed.copper();
-                suffix = perCopperSuffix(perCopper(costOf(parsed.required(), priceOf(c.priceSource)), copper));
+                ToDoubleFunction<String> price = priceOf(c.priceSource);
+                double cost = costOf(parsed.required(), price);
+                // Copper und Extra-Items zusammen: Was die zusaetzlichen Gegenstaende der Belohnung wert sind, geht von den Kosten ab (Wunsch des Users, 4.12.)
+                if (c.valueExtraItems) cost = netCost(cost, extraValue(rewards, price));
+                suffix = perCopperSuffix(perCopper(cost, copper));
             }
         }
         List<String> parts = new ArrayList<>();

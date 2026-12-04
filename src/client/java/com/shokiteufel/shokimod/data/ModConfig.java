@@ -6563,6 +6563,11 @@ public class ModConfig extends Config {
         public boolean coinsPerCopper = true;
 
         @Expose
+        @ConfigOption(name = "Count extra items", desc = "In the coins per Copper, count the extra items of the reward (Honey Jar, Gold Essence and the like) as well: their value is taken off what the required items cost, so Copper and extra items together give the rate. Off: only the required items against the Copper. An extra item without a known price is left out.")
+        @ConfigEditorBoolean
+        public boolean valueExtraItems = true;
+
+        @Expose
         @ConfigOption(name = "Show Garden Experience", desc = "Keep the Garden Experience in the short line.")
         @ConfigEditorBoolean
         public boolean showGardenExp = true;

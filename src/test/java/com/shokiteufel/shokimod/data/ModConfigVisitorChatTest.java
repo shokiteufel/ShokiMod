@@ -22,6 +22,7 @@ class ModConfigVisitorChatTest {
         assertEquals(ModConfig.VisitorPriceSource.NPC, c.priceSource, "Basis NPC");
         assertTrue(c.showGardenExp && c.showFarmingXp && c.showCopper && c.showBits && c.showExtraItems, "von Haus aus bleibt jede Belohnung in der kurzen Zeile");
         assertTrue(c.copperRateInTooltip, "der Kurs im Tooltip von Accept Offer gilt, sobald die Funktion an ist");
+        assertTrue(c.valueExtraItems, "Copper und Extra-Items zusammen ergeben das Verhaeltnis");
         assertFalse(FeatureGate.visitorChat(), "die Frage bei jeder Chatzeile");
     }
 
@@ -40,6 +41,7 @@ class ModConfigVisitorChatTest {
         c.garden.visitorChat.showFarmingXp = false;
         c.garden.visitorChat.showExtraItems = false;
         c.garden.visitorChat.copperRateInTooltip = false;
+        c.garden.visitorChat.valueExtraItems = false;
         c.garden.visitorChat.priceSource = ModConfig.VisitorPriceSource.INSTA_BUY;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.garden.visitorChat.enabled);
@@ -50,6 +52,7 @@ class ModConfigVisitorChatTest {
         assertFalse(again.garden.visitorChat.showExtraItems);
         assertTrue(again.garden.visitorChat.showCopper);
         assertFalse(again.garden.visitorChat.copperRateInTooltip);
+        assertFalse(again.garden.visitorChat.valueExtraItems);
         assertEquals(ModConfig.VisitorPriceSource.INSTA_BUY, again.garden.visitorChat.priceSource);
     }
 
