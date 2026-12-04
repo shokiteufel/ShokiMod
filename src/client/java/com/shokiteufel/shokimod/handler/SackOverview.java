@@ -797,8 +797,8 @@ public final class SackOverview {
         String profile = profile();
         if (now - rankedAt < RANK_MILLIS && key == rankedKey && profile.equals(rankedProfile)) return;
         List<Entry> entries = mergeSources(tagged(hypixel, now));
-        listInsta = rank(entries, new ShopPrices(false)::valueOfItem, true);
-        listOrder = rank(entries, new ShopPrices(true)::valueOfItem, false);
+        listInsta = rank(entries, ShopPrices.forSacks(false)::valueOfItem, true);
+        listOrder = rank(entries, ShopPrices.forSacks(true)::valueOfItem, false);
         totalInsta = total(listInsta);
         totalOrder = total(listOrder);
         rankedAt = now;

@@ -6441,6 +6441,11 @@ public class ModConfig extends Config {
         public int entries = 10;
 
         @Expose
+        @ConfigOption(name = "Auction House prices", desc = "What an item is worth that has no Bazaar price. Off (the default): only Bazaar prices count, like Hypixel's 'Sell Sacks Now', and the rest is listed as 'without a price'. On: such an item is valued at its lowest BIN on the Auction House - but that is the price of one listing, not a market, and can be far off for a big stack (for example Whale Bait: 235,000 coins each in the Auction House, while crafting one costs about 6,000). Also used by Sack overview.")
+        @ConfigEditorBoolean
+        public boolean auctionPrices = false;
+
+        @Expose
         @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the sack window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Sack value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;

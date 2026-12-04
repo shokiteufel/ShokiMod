@@ -158,7 +158,7 @@ public final class SackValue {
     public static Result result() {
         if (!active()) return null;
         ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sackValue;
-        ShopPrices prices = new ShopPrices(c.mode == ModConfig.SackValueMode.SELL_ORDER);
+        ShopPrices prices = ShopPrices.forSacks(c.mode == ModConfig.SackValueMode.SELL_ORDER);
         return rank(stacks, prices::valueOfItem, c.entries);
     }
 
