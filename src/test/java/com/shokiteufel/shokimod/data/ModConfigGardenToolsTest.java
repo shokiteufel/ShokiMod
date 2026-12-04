@@ -277,7 +277,7 @@ class ModConfigGardenToolsTest {
             assertEquals(0.12f, list.x());
             assertEquals(0.20f, list.y());
             assertEquals(1.0f, list.scale());
-            assertEquals(1.0f, list.alpha());
+            assertEquals(0.0f, list.alpha(), "ohne eigene Wahl kein Untergrund");
             assertFalse(list.visible(), "ohne den Schalter steht er nie");
 
             list.setPosition(0.5f, 0.25f);

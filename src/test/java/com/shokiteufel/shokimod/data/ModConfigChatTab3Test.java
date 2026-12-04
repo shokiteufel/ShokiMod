@@ -264,7 +264,7 @@ class ModConfigChatTab3Test {
             assertEquals(0.01f, p.x());
             assertEquals(0.93f, p.y());
             assertEquals(1.0f, p.scale());
-            assertEquals(1.0f, p.alpha());
+            assertEquals(0.0f, p.alpha(), "ohne eigene Wahl kein Untergrund");
             assertFalse(p.visible(), "ohne den Schalter steht er nie");
 
             p.setPosition(0.5f, 0.25f);

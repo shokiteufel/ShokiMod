@@ -46,6 +46,12 @@ public class ModConfig extends Config {
     // ★修正1: final を外して、ファイルから読み込んだデータで上書きできるようにします
     public static ModConfig INSTANCE = new ModConfig();
 
+    /**
+     * Die Deckkraft des Untergrunds, mit der jeder Kasten des HUDs anfaengt: null, also nur die Schrift ohne Kasten dahinter (Wunsch des Users, 4.12.: "background soll allgemein standard bei 0% sein").
+     * Vorher fing jeder mit 100 % an, vier mit 50 %. Gilt nur fuer Dateien, in denen der Wert noch nicht steht: Was schon gespeichert ist, bleibt, wie es ist.
+     */
+    public static final float HUD_BACKGROUND = 0.0f;
+
     // ★修正2: セーブ＆ロード用のGsonを準備 (@Expose が付いた変数だけを処理する設定)
     /** Paketsichtbar, damit sich das Lesen alter Dateien (Umzuege wie {@link #migrateForge}) mit echtem JSON pruefen laesst */
     static final Gson GSON = new GsonBuilder()
@@ -609,7 +615,7 @@ public class ModConfig extends Config {
         float sx = clampHud(s.hudX, 0f, 1f, 0.12f);
         float sy = clampHud(s.hudY, 0f, 1f, 0.20f);
         float ss = clampHud(s.hudScale, 0.5f, 3f, 1.0f);
-        float sa = clampHud(s.hudAlpha, 0f, 1f, 1.0f);
+        float sa = clampHud(s.hudAlpha, 0f, 1f, HUD_BACKGROUND);
         changed |= sx != s.hudX || sy != s.hudY || ss != s.hudScale || sa != s.hudAlpha;
         s.hudX = sx;
         s.hudY = sy;
@@ -620,7 +626,7 @@ public class ModConfig extends Config {
         float px = clampHud(p.hudX, 0f, 1f, 0.80f);
         float py = clampHud(p.hudY, 0f, 1f, 0.35f);
         float ps = clampHud(p.hudScale, 0.5f, 3f, 1.0f);
-        float pa = clampHud(p.hudAlpha, 0f, 1f, 1.0f);
+        float pa = clampHud(p.hudAlpha, 0f, 1f, HUD_BACKGROUND);
         changed |= px != p.hudX || py != p.hudY || ps != p.hudScale || pa != p.hudAlpha;
         p.hudX = px;
         p.hudY = py;
@@ -645,7 +651,7 @@ public class ModConfig extends Config {
         float tx = clampHud(t.hudX, 0f, 1f, 0.02f);
         float ty = clampHud(t.hudY, 0f, 1f, 0.30f);
         float ts = clampHud(t.hudScale, 0.5f, 3f, 1.0f);
-        float ta = clampHud(t.hudAlpha, 0f, 1f, 1.0f);
+        float ta = clampHud(t.hudAlpha, 0f, 1f, HUD_BACKGROUND);
         changed |= warn != t.warnBefore || normal != t.customCooldownTime || finnegan != t.customCooldownTimeFinnegan
                 || tx != t.hudX || ty != t.hudY || ts != t.hudScale || ta != t.hudAlpha;
         t.warnBefore = warn;
@@ -1685,7 +1691,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudOpacity = 0.5f;
+        public float hudOpacity = HUD_BACKGROUND;
     }
 
     /** In welcher Seltenheits-Farbe der Pet-Name steht: wie das Pet, oder fest gewaehlt */
@@ -1861,7 +1867,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudOpacity = 0.5f;
+        public float hudOpacity = HUD_BACKGROUND;
     }
 
     /**
@@ -1930,7 +1936,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudOpacity = 0.5f;
+        public float hudOpacity = HUD_BACKGROUND;
     }
 
     public static class MiningCategory {
@@ -2403,7 +2409,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudOpacity = 0.5f;
+        public float hudOpacity = HUD_BACKGROUND;
 
         /** Der zuletzt gelesene Stand, damit der Kasten ausserhalb der Minen nicht leer wird */
         @Expose
@@ -2663,7 +2669,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 3.0f;
         @Expose
-        public float hudAlpha = 0.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -2696,7 +2702,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -2830,7 +2836,7 @@ public class ModConfig extends Config {
         @Expose
         public float timerHudScale = 1.2f;
         @Expose
-        public float timerHudAlpha = 1.0f;
+        public float timerHudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -2947,7 +2953,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -3166,7 +3172,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -3480,7 +3486,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -3758,7 +3764,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 0.5f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /** Die Umberella: nur fuer Trophy Fishing, darum ein eigener Reiter */
@@ -4022,7 +4028,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -4349,7 +4355,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -4799,7 +4805,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -5098,7 +5104,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -5866,7 +5872,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     public static class ForgeCategory {
@@ -6017,7 +6023,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -6093,7 +6099,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 0.0f;
+        public float hudAlpha = HUD_BACKGROUND;
         @Expose
         public float barHudX = 0.5f;
         @Expose
@@ -6101,7 +6107,7 @@ public class ModConfig extends Config {
         @Expose
         public float barHudScale = 1.0f;
         @Expose
-        public float barHudAlpha = 0.0f;
+        public float barHudAlpha = HUD_BACKGROUND;
 
         /** Was zuletzt gelesen wurde, je Faehigkeit (Name klein): so steht der Stand schon da, bevor die erste Erfahrung kommt */
         @Expose
@@ -6372,7 +6378,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -6458,7 +6464,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -6690,7 +6696,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -6787,7 +6793,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /** Wo der Kasten von NPC Shop Values steht */
@@ -6868,7 +6874,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -6974,7 +6980,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /** Welcher Preis bei Estimated Item Value zaehlt */
@@ -7090,7 +7096,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -7182,7 +7188,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -7217,7 +7223,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -7415,7 +7421,7 @@ public class ModConfig extends Config {
         @Expose
         public float currentChatHudScale = 1.0f;
         @Expose
-        public float currentChatHudAlpha = 1.0f;
+        public float currentChatHudAlpha = HUD_BACKGROUND;
 
         @Expose
         @ConfigOption(name = "Compact Bestiary Messages", desc = "Compact the Bestiary level up message, only showing additional information when hovering. The long line above the message stays (the mod cannot take back a line that is already shown), so the long line below is written again under the short message.")
@@ -8484,7 +8490,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /** Was die Funny Map in einem Raum zeigt: dieselbe Auswahl wie bei NoammAddons ("Checkmark Style"), in derselben Reihenfolge */
@@ -9036,7 +9042,7 @@ public class ModConfig extends Config {
         @Expose
         public float fireVeilHudScale = 1.2f;
         @Expose
-        public float fireVeilHudAlpha = 1.0f;
+        public float fireVeilHudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -9546,7 +9552,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudScale = 1.0f;
         @Expose
-        public float hudAlpha = 1.0f;
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -9873,9 +9879,9 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Editor shows", desc = "In /shoki hud: all panels, so you can place them before switching them on - or only the ones that are on right now.")
+        @ConfigOption(name = "Editor shows", desc = "In /shoki hud: only the panels that are on right now - or all of them (switch on), so you can place them before switching them on.")
         @ConfigEditorBoolean
-        public boolean editorShowsAll = true;
+        public boolean editorShowsAll = false;
 
         @Expose
         @ConfigOption(name = "Ask before reset", desc = "Asks \"Reset the tracker?\" before a tracker is reset - for the Profit and Sea creature trackers, whether you click [Reset] in the panel or the Reset button in the settings. Off: a click resets right away.")
@@ -10099,7 +10105,7 @@ public class ModConfig extends Config {
         @Expose
         public float nearbyHudScale = 1.0f;
         @Expose
-        public float nearbyHudAlpha = 1.0f;
+        public float nearbyHudAlpha = HUD_BACKGROUND;
 
         /** Die Safari-Helfer als eigener Unterreiter links - verborgen wie der Reiter selbst */
         @Expose
@@ -10457,7 +10463,7 @@ public class ModConfig extends Config {
         @Expose
         public float darkAuctionHudScale = 1.0f;
         @Expose
-        public float darkAuctionHudAlpha = 1.0f;
+        public float darkAuctionHudAlpha = HUD_BACKGROUND;
 
         // Bis 1.15.14 stand hier auch die Warnung vor vollen Pest-Fallen. Sie wohnt jetzt unter
         // Garden > Traps; diese Felder gibt es nur noch, damit alte Dateien gelesen werden koennen
@@ -11229,11 +11235,11 @@ public class ModConfig extends Config {
 
         // Deckkraft je Kasten, 0.1 bis 1.0. Eingestellt wird sie im Verschiebe-Fenster
         @Expose
-        public float progressHudAlpha = 1.0f;
+        public float progressHudAlpha = HUD_BACKGROUND;
         @Expose
-        public float missingHudAlpha = 1.0f;
+        public float missingHudAlpha = HUD_BACKGROUND;
         @Expose
-        public float contestHudAlpha = 1.0f;
+        public float contestHudAlpha = HUD_BACKGROUND;
 
         // ==========================================
         @ConfigOption(name = "Shiny party call", desc = "Tell the party when you spot a shiny, and hear it when someone else does.")

@@ -75,7 +75,7 @@ class ModConfigLegionBobbinTest {
             assertEquals(0.02f, panel.x());
             assertEquals(0.30f, panel.y());
             assertEquals(1.0f, panel.scale());
-            assertEquals(1.0f, panel.alpha());
+            assertEquals(0.0f, panel.alpha(), "ohne eigene Wahl kein Untergrund");
             assertFalse(panel.visible(), "ohne den Schalter steht er nie");
 
             panel.setPosition(0.6f, 0.2f);
