@@ -240,6 +240,8 @@ public class ModConfig extends Config {
         c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
         // Heart perks: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
+        // Stats tuning: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
+        if (c.inventory.statsTuning == null) c.inventory.statsTuning = new StatsTuningCategory();
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6276,6 +6278,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Stats tuning", desc = "In the Stats Tuning window: a small number on every stat with the points you have put into it, and the points you still have free.")
+        public StatsTuningCategory statsTuning = new StatsTuningCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6638,6 +6645,37 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Show max level", desc = "Also show the level of a perk on its highest level, in gold (like Skyblocker does). Off: a perk without a number is a finished one.")
         @ConfigEditorBoolean
         public boolean maxLevel = false;
+    }
+
+    /**
+     * Inventory > Stats tuning: Im Fenster "Stats Tuning" steht bei jedem Wert eine kleine Zahl mit den Punkten darin, und bei dem Gegenstand mit den freien Punkten deren Zahl (Wunsch des Users,
+     * 5.12.: "in SH ist ein Tuning Overlay, der zeigt an, wie viele Punkte man pro Stat verteilt hat und wie viele man noch frei hat"). Von Haus aus aus.
+     */
+    public static class StatsTuningCategory {
+
+        @ConfigOption(name = "Stats tuning", desc = "In the Stats Tuning window, every stat gets a small white number in the corner: the points you have put into it. The item that tells how many points you still have free gets a small gold number. SkyHanni shows the points per stat (Tuning Points); the free points are from Skyblocker.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Show the points in the Stats Tuning window.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Points per stat", desc = "A small white number on every stat: the points you have put into it.")
+        @ConfigEditorBoolean
+        public boolean assigned = true;
+
+        @Expose
+        @ConfigOption(name = "Free points", desc = "A small gold number on the item that tells how many tuning points you still have free.")
+        @ConfigEditorBoolean
+        public boolean free = true;
+
+        @Expose
+        @ConfigOption(name = "Show zero", desc = "Also write a 0 where there are no points. Off: a stat without points stays empty (like Skyblocker; SkyHanni shows the 0).")
+        @ConfigEditorBoolean
+        public boolean showZero = false;
     }
 
     /**

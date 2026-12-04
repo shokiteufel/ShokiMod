@@ -490,6 +490,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Stats tuning: die Punkte je Wert und die freien Punkte im Fenster "Stats Tuning" - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird
+     * hier bewusst nicht gefragt.
+     */
+    public static boolean statsTuning() {
+        return ModConfig.INSTANCE.inventory.statsTuning.enabled;
+    }
+
+    /**
      * Garden > Visitor chat: die Besucher-Sprechzeilen ausblenden, die Belohnungen in einer Zeile, die Coins je Copper - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der
      * 26.3-Schalter wird hier bewusst nicht gefragt.
      */

@@ -7,6 +7,7 @@ import com.shokiteufel.shokimod.handler.HuntingBoxValue;
 import com.shokiteufel.shokimod.handler.PetLevelNumbers;
 import com.shokiteufel.shokimod.handler.SackOverview;
 import com.shokiteufel.shokimod.handler.SackValue;
+import com.shokiteufel.shokimod.handler.StatsTuning;
 import com.shokiteufel.shokimod.handler.ShopValues;
 import com.shokiteufel.shokimod.handler.TrashBooks;
 import com.shokiteufel.shokimod.handler.VisitorWindow;
@@ -67,5 +68,7 @@ public abstract class SlotBackgroundMixin {
         AuctionDuration.onSlotDrawn(graphics, slot);
         // Inventory > Heart perks: die Stufe des Perks unten rechts im Platz
         HeartPerks.onSlotDrawn(graphics, slot);
+        // Inventory > Stats tuning: die Punkte im Wert und die freien Punkte unten rechts im Platz
+        StatsTuning.onSlotDrawn(graphics, slot);
     }
 }

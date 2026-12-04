@@ -552,6 +552,13 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Perk unter der Höchststufe, Skyblocker immer und in Gold auf der Höchststufe - hier ist SkyHannis Regel die Vorgabe und Skyblockers Weise die Einstellung „Show max level“; Tokens auf dem Herzen
   und die Anzeige der wechselnden Perks fehlen. Von Haus aus aus.
 
+- **Stats tuning (seit 2.10.16)**, SkyHanni `features/inventory/StatsTuning.kt` mit der Einstellung `points` („Tuning Points“) in `config/features/inventory/StatsTuningConfig.kt` (am Klon gelesen,
+  5.12.2026; LGPL-2.1) sowie Skyblockers `item/slottext/adders/StatsTuningAdder.java` (LGPL-3.0): die Idee, im Fenster „Stats Tuning“ die Punkte je Wert als kleine Zahl in den Platz zu schreiben
+  (aus der Zeile „Stat has: N points“ der Beschreibung), dazu bei Skyblocker die freien Punkte (Zeile „Unassigned Points: N!!!“; die Einstellung heißt dort „Displays your assigned and unassigned
+  tuning points“). Kein Code übernommen: `StatsTuning` ist eigenes Java. **Abweichungen:** Die freien Punkte stehen auf dem Platz, dessen Beschreibung die Zeile trägt (bei Skyblocker nur auf dem
+  Gegenstand „Stats Tuning“); die Punkte im Wert sind weiß, die freien gold; eine Null bleibt leer (Skyblocker), SkyHanni zeigt sie - hier die Einstellung „Show zero“; SkyHannis weitere
+  Einstellungen (Werte im Thaumaturgy-Fenster, gewählte Vorlage hervorheben, Werte der Vorlagen) fehlen. Von Haus aus aus.
+
 - **Visitor chat (seit 2.10.2)**, SkyHanni `features/garden/visitor/GardenVisitorChat.kt` (`hideChat`), `GardenVisitorCompactChat.kt` (`compactRewardChat`) und `VisitorPriceCalculator.kt`
   (`calculatePricePerCopper`) (am Klon gelesen, Stand 4.12.2026; LGPL-2.1): die Idee, die Sprechzeilen der Besucher auszublenden, den Block nach „OFFER ACCEPTED“ („REWARDS“ und die vier Zeichen
   eingerückten Belohnungszeilen) zu sperren und als eine Zeile mit den Originalzeilen als Text beim Zeigen zu senden (bei Copper, Farming XP, Garden Experience und Bits nur die Zahl), dazu die
