@@ -121,23 +121,23 @@ class SackOverviewTest {
     // ------------------------------------------------------------------ Tooltip
 
     @Test
-    void theLinesGoRightBehindHypixelsLineOfTheOtherItems() {
+    void theRowsGoRightBeforeHypixelsLineOfTheOtherItems() {
         List<String> lines = List.of("Sell Sacks Now", "Instantly sell everything in your sacks on the Bazaar.", "",
                 "20,040x Fine Aquamarine Gemstone for 751,508,944 coins", "5,499,365x Other items for 5,178,250,806 coins", "", "You earn: 8,897,076,711 coins");
-        assertEquals(5, SackOverview.insertIndex(lines));
+        assertEquals(4, SackOverview.otherLineIndex(lines));
     }
 
     @Test
     void theLineIsFoundWithColourCodes() {
-        assertEquals(1, SackOverview.insertIndex(List.of("§f5,499,365x Other items for §65,178,250,806 coins")));
-        assertEquals(2, SackOverview.insertIndex(List.of("x", "§7§f5x Other items for 5 coins")));
+        assertEquals(0, SackOverview.otherLineIndex(List.of("§f5,499,365x Other items for §65,178,250,806 coins")));
+        assertEquals(1, SackOverview.otherLineIndex(List.of("x", "§7§f5x Other items for 5 coins")));
     }
 
     @Test
     void withoutThatLineThereIsNoPlace() {
-        assertEquals(-1, SackOverview.insertIndex(List.of("Sell Sacks Now", "20,040x Fine Aquamarine Gemstone for 751,508,944 coins")));
-        assertEquals(-1, SackOverview.insertIndex(List.of()));
-        assertEquals(-1, SackOverview.insertIndex(List.of("Other items for 5 coins")), "ohne Menge davor");
+        assertEquals(-1, SackOverview.otherLineIndex(List.of("Sell Sacks Now", "20,040x Fine Aquamarine Gemstone for 751,508,944 coins")));
+        assertEquals(-1, SackOverview.otherLineIndex(List.of()));
+        assertEquals(-1, SackOverview.otherLineIndex(List.of("Other items for 5 coins")), "ohne Menge davor");
     }
 
     @Test
@@ -151,49 +151,93 @@ class SackOverviewTest {
     }
 
     @Test
-    void thePageLinesShowRankAmountNameAndValue() {
-        List<Row> page = SackOverview.slice(rows(25), 0);
-        List<String> lines = SackOverview.pageLines(page, 11, 0, 25, false, 18);
-        assertEquals(" ", lines.get(0), "eine leere Zeile davor");
-        assertTrue(lines.get(1).contains("page §e1§8/§e3"), lines.get(1));
-        assertTrue(lines.get(1).contains("25 items"), lines.get(1));
-        assertTrue(lines.get(2).contains("#11"), lines.get(2));
-        assertTrue(lines.get(2).contains("Item 0"), lines.get(2));
-        assertTrue(lines.get(11).contains("#20"), lines.get(11));
-        assertEquals(1 + 1 + 10 + 2, lines.size(), "leer, Ueberschrift, zehn Posten, Tasten, Herkunft");
-        assertTrue(lines.get(lines.size() - 1).contains("From 18 sacks"), lines.get(lines.size() - 1));
+    void theRowsAreIndentedLikeHypixelsLines() {
+        assertEquals(" ", SackOverview.indentOf(" 5,643,965x Other items for 5 coins"));
+        assertEquals("  ", SackOverview.indentOf("§r  5x Other items"));
+        assertEquals("", SackOverview.indentOf("5x Other items"));
+        assertEquals("", SackOverview.indentOf(null));
+        assertEquals("", SackOverview.indentOf(""));
     }
 
     @Test
-    void theSecondPageStartsAtRankTwentyOne() {
-        List<String> lines = SackOverview.pageLines(SackOverview.slice(rows(25), 1), 21, 1, 25, false, 3);
-        assertTrue(lines.get(2).contains("#21"));
-        assertTrue(lines.get(1).contains("page §e2§8/§e3"));
+    void theRowsContinueHypixelsListInItsFormat() {
+        List<String> lines = SackOverview.rowLines(SackOverview.slice(rows(25), 0), " ");
+        assertEquals(10, lines.size(), "zehn je Seite");
+        assertEquals(" §a1§7x §aItem 0 §7for §61,000 coins", lines.get(0), "Menge, Name in der Farbe, Wert mit allen Stellen");
+        assertEquals(" §a1§7x §aItem 9 §7for §6991 coins", lines.get(9));
+    }
+
+    @Test
+    void theValueHasAllItsDigitsNotAnAbbreviation() {
+        List<Row> one = List.of(new Row(entry("Clay", 1_708, "A"), 75_809.0, 129_479_000L));
+        assertEquals("§a1,708§7x §aClay §7for §6129,479,000 coins", SackOverview.rowLines(one, "").get(0));
+    }
+
+    @Test
+    void aNameWithoutAColourIsWhite() {
+        List<Row> one = List.of(new Row(new Entry("Hay Bale", null, 83_088, List.of("A")), 1.4, 117_000_000L));
+        assertTrue(SackOverview.rowLines(one, "").get(0).contains("§7x §fHay Bale"), SackOverview.rowLines(one, "").get(0));
+        List<Row> blank = List.of(new Row(new Entry("Hay Bale", " ", 83_088, List.of("A")), 1.4, 117_000_000L));
+        assertTrue(SackOverview.rowLines(blank, "").get(0).contains("§7x §fHay Bale"));
+    }
+
+    @Test
+    void anEmptyPageGivesNoRows() {
+        assertTrue(SackOverview.rowLines(List.of(), " ").isEmpty());
+    }
+
+    @Test
+    void theFootShowsPageKeysAndBothTotals() {
+        List<String> foot = SackOverview.footerLines(0, 279, false, 16, 8_909_372_465L, 8_100_000_000L);
+        assertEquals(" ", foot.get(0), "eine Leerzeile hinter Hypixels Zeile");
+        assertTrue(foot.get(1).contains("page §e1§8/§e28"), foot.get(1));
+        assertTrue(foot.get(1).contains("279 more items"), foot.get(1));
+        assertTrue(foot.get(2).contains("↑ ↓"), foot.get(2));
+        assertEquals("§7Total: Insta Sell §68,909,372,465 coins", foot.get(3));
+        assertEquals("§7Total: Sell Order §68,100,000,000 coins", foot.get(4));
+        assertEquals("§8From 16 sacks you opened", foot.get(5));
+        assertEquals(6, foot.size());
+    }
+
+    @Test
+    void theSecondPageIsNamedInTheFoot() {
+        assertTrue(SackOverview.footerLines(1, 25, false, 3, 1, 1).get(1).contains("page §e2§8/§e3"));
     }
 
     @Test
     void theKeyLineMarksTheChosenPrice() {
-        List<String> insta = SackOverview.pageLines(rows(3), 11, 0, 3, false, 1);
-        List<String> order = SackOverview.pageLines(rows(3), 11, 0, 3, true, 1);
-        String instaKeys = insta.get(insta.size() - 2);
-        String orderKeys = order.get(order.size() - 2);
-        assertTrue(instaKeys.contains("§aInsta Sell §8/ §7Sell Order"), instaKeys);
-        assertTrue(orderKeys.contains("§7Insta Sell §8/ §aSell Order"), orderKeys);
+        String insta = SackOverview.footerLines(0, 3, false, 1, 1, 1).get(2);
+        String order = SackOverview.footerLines(0, 3, true, 1, 1, 1).get(2);
+        assertTrue(insta.contains("§aInsta Sell §8/ §7Sell Order"), insta);
+        assertTrue(order.contains("§7Insta Sell §8/ §aSell Order"), order);
     }
 
     @Test
     void oneSackIsNotPluralised() {
-        List<String> lines = SackOverview.pageLines(rows(2), 11, 0, 2, false, 1);
-        assertTrue(lines.get(lines.size() - 1).contains("From 1 sack you opened"));
+        List<String> foot = SackOverview.footerLines(0, 2, false, 1, 1, 1);
+        assertTrue(foot.get(foot.size() - 1).contains("From 1 sack you opened"));
     }
 
     @Test
-    void withNothingListedTheTooltipSaysHowToFillIt() {
-        List<String> lines = SackOverview.pageLines(List.of(), 11, 0, 0, false, 0);
-        assertTrue(lines.get(1).contains("open your sacks once"));
-        assertEquals(2, lines.size());
-        List<String> some = SackOverview.pageLines(List.of(), 11, 0, 0, false, 5);
-        assertTrue(some.get(2).contains("5 read so far"));
+    void withNoSackReadTheTooltipSaysHowToFillIt() {
+        List<String> foot = SackOverview.footerLines(0, 0, false, 0, 0, 0);
+        assertEquals(2, foot.size(), "keine Totals ohne gelesenen Sack");
+        assertTrue(foot.get(1).contains("Open your sacks once"));
+    }
+
+    @Test
+    void withNothingBeyondTheTenTheTotalsStillShow() {
+        List<String> foot = SackOverview.footerLines(0, 0, false, 5, 7, 6);
+        assertTrue(foot.get(1).contains("Nothing beyond the best 10"), foot.get(1));
+        assertTrue(foot.stream().anyMatch(l -> l.contains("Total: Insta Sell §67 coins")));
+        assertTrue(foot.stream().anyMatch(l -> l.contains("Total: Sell Order §66 coins")));
+        assertFalse(foot.stream().anyMatch(l -> l.contains("↑ ↓")), "ohne Posten gibt es nichts umzustellen");
+    }
+
+    @Test
+    void theTotalIsTheSumOfAllValues() {
+        assertEquals(0L, SackOverview.total(List.of()));
+        assertEquals(3_000L - 3L, SackOverview.total(SackOverview.slice(rows(3), 0)), "1000 + 999 + 998");
     }
 
     // ------------------------------------------------------------------ Saecke

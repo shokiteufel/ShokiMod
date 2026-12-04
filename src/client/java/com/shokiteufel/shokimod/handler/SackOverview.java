@@ -48,7 +48,9 @@ import java.util.regex.Pattern;
  * vollstaendig wie die Saecke, die du geoeffnet hast, und so aktuell wie das letzte Oeffnen; der Tooltip sagt, wie viele Saecke gelesen sind.
  *
  * <p><b>Was die Liste zeigt:</b> alle Posten mit Preis, nach Wert sortiert (die Preise wie bei Sack value: {@link ShopPrices}, Edelsteine aus dem Fine-Preis). Die ersten zehn sind die, die
- * Hypixel selbst oben nennt; ab dem elften beginnt die Liste. Die Rangfolge ist die der Mod - sie kann von Hypixels um eine Stelle abweichen. Eigene Funktion, keine der
+ * Hypixel selbst oben nennt; ab dem elften laeuft die Liste in Hypixels Format weiter ("N x Name for W coins", gleiche Einrueckung), direkt vor Hypixels Zeile "Other items" - so wie
+ * der User es wollte: "so als wuerde die erste Liste einfach weitergefuehrt". Darunter stehen die Seite, die Tasten, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten
+ * Saecke zusammen, in beiden Preisarten) und wie viele Saecke gelesen sind. Die Rangfolge ist die der Mod - sie kann von Hypixels um eine Stelle abweichen. Eigene Funktion, keine der
  * 26.3-Umstellung ({@link FeatureGate#sackOverview()}), von Haus aus aus.
  */
 public final class SackOverview {
@@ -94,6 +96,8 @@ public final class SackOverview {
 
     private static int page = 0;
     private static List<Row> ranked = List.of();
+    private static long totalInsta = 0L;
+    private static long totalOrder = 0L;
     private static long rankedAt = 0L;
     private static boolean rankedSellOrder = false;
     private static String rankedProfile = "";
@@ -187,12 +191,21 @@ public final class SackOverview {
         return from >= to ? List.of() : rows.subList(from, to);
     }
 
-    /** Rein: Wo die Zeilen eingefuegt werden: hinter Hypixels Zeile "N x Other items for ... coins", oder -1, wenn der Tooltip sie nicht hat */
-    static int insertIndex(List<String> plain) {
+    /** Rein: Der Platz von Hypixels Zeile "N x Other items for ... coins" (davor kommen die Posten, dahinter der Fuss), oder -1, wenn der Tooltip sie nicht hat */
+    static int otherLineIndex(List<String> plain) {
         for (int i = 0; i < plain.size(); i++) {
-            if (OTHER_LINE.matcher(plain.get(i).replaceAll("§.", "").trim()).matches()) return i + 1;
+            if (OTHER_LINE.matcher(plain.get(i).replaceAll("§.", "").trim()).matches()) return i;
         }
         return -1;
+    }
+
+    /** Rein: Die Leerzeichen am Anfang einer Zeile (ohne Farbcodes) - die Posten stehen genauso eingerueckt wie Hypixels */
+    static String indentOf(String line) {
+        if (line == null) return "";
+        String plain = line.replaceAll("§.", "");
+        int n = 0;
+        while (n < plain.length() && plain.charAt(n) == ' ') n++;
+        return plain.substring(0, n);
     }
 
     /** Rein: Eine Menge mit Tausenderkomma */
@@ -200,31 +213,55 @@ public final class SackOverview {
         return String.format(Locale.ROOT, "%,d", amount);
     }
 
+    /** Rein: Der Wert aller Posten zusammen */
+    static long total(List<Row> rows) {
+        long sum = 0L;
+        for (Row row : rows) sum += row.value();
+        return sum;
+    }
+
     /**
-     * Rein: Die Zeilen, die in den Tooltip kommen: die Ueberschrift mit der Seite, je Posten eine Zeile (Rang, Menge, Name, Wert), die Tasten und wie viele Saecke gelesen sind. Ohne
-     * Posten steht nur ein Hinweis, wie man die Liste fuellt.
+     * Rein: Die Zeilen mit den Posten einer Seite, im Format von Hypixels eigener Liste ("2,021x Precursor Apparatus for 482,817,010 coins": Menge gruen, Name in der Farbe des Postens,
+     * Wert in Gold mit allen Stellen), damit sie aussehen wie die Fortsetzung dieser Liste.
      *
-     * @param pageRows   die Posten dieser Seite
-     * @param firstRank  der Rang des ersten Postens der Seite (11 auf der ersten)
-     * @param total      wie viele Posten die Liste hat
-     * @param sacksRead  wie viele Saecke gelesen sind
+     * @param pageRows die Posten dieser Seite
+     * @param indent   die Einrueckung von Hypixels Zeilen
      */
-    static List<String> pageLines(List<Row> pageRows, int firstRank, int page, int total, boolean sellOrder, int sacksRead) {
-        List<String> out = new ArrayList<>(pageRows.size() + 4);
-        if (total <= 0) {
-            out.add(" ");
-            out.add("§8Other items: open your sacks once, then they are listed here");
-            if (sacksRead > 0) out.add("§8(" + sacksRead + " read so far, nothing beyond the best " + HYPIXEL_TOP + ")");
+    static List<String> rowLines(List<Row> pageRows, String indent) {
+        List<String> out = new ArrayList<>(pageRows.size());
+        for (Row row : pageRows) {
+            String colour = row.entry().colour() == null || row.entry().colour().isBlank() ? "§f" : row.entry().colour();
+            out.add(indent + "§a" + amount(row.entry().amount()) + "§7x " + colour + row.entry().name() + " §7for §6" + amount(row.value()) + " coins");
+        }
+        return out;
+    }
+
+    /**
+     * Rein: Die Zeilen hinter Hypixels Zeile "Other items": eine Leerzeile, die Seite und die Tasten, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten Saecke zusammen) und
+     * wie viele Saecke gelesen sind. Ohne gelesenen Sack steht nur ein Hinweis, wie man die Liste fuellt.
+     *
+     * @param page      die Seite (null-basiert)
+     * @param total     wie viele Posten die Liste hat (ab dem elften)
+     * @param sellOrder ob die Posten gerade in Sell Order gerechnet sind
+     * @param sacksRead wie viele Saecke gelesen sind
+     * @param insta     der Wert aller gemerkten Posten im Sofortverkauf
+     * @param order     der Wert aller gemerkten Posten per Verkaufsorder
+     */
+    static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order) {
+        List<String> out = new ArrayList<>(6);
+        out.add(" ");
+        if (sacksRead <= 0) {
+            out.add("§8Open your sacks once, then every item is listed here");
             return out;
         }
-        out.add(" ");
-        out.add("§7Other items §8- page §e" + (page + 1) + "§8/§e" + pageCount(total) + " §8(" + total + " items)");
-        int rank = firstRank;
-        for (Row row : pageRows) {
-            out.add(" §8#" + rank + " §7" + amount(row.entry().amount()) + "x §r" + row.entry().colour() + row.entry().name() + " §6" + ItemValue.format(row.value()));
-            rank++;
+        if (total > 0) {
+            out.add("§8← → page §e" + (page + 1) + "§8/§e" + pageCount(total) + " §8(" + total + " more items)");
+            out.add("§8↑ ↓ price: " + (sellOrder ? "§7Insta Sell §8/ §aSell Order" : "§aInsta Sell §8/ §7Sell Order"));
+        } else {
+            out.add("§8Nothing beyond the best " + HYPIXEL_TOP + " in the sacks read");
         }
-        out.add("§8← → page   ↑ ↓ " + (sellOrder ? "§7Insta Sell §8/ §aSell Order" : "§aInsta Sell §8/ §7Sell Order"));
+        out.add("§7Total: Insta Sell §6" + amount(insta) + " coins");
+        out.add("§7Total: Sell Order §6" + amount(order) + " coins");
         out.add("§8From " + sacksRead + " sack" + (sacksRead == 1 ? "" : "s") + " you opened");
         return out;
     }
@@ -341,8 +378,12 @@ public final class SackOverview {
     private static List<Row> rankedNow(boolean sellOrder, long now) {
         String profile = profile();
         if (now - rankedAt < RANK_MILLIS && sellOrder == rankedSellOrder && profile.equals(rankedProfile)) return ranked;
-        ShopPrices prices = new ShopPrices(sellOrder);
-        ranked = rank(allEntries(), prices::valueOfItem);
+        List<Entry> entries = allEntries();
+        ranked = rank(entries, new ShopPrices(sellOrder)::valueOfItem);
+        long chosen = total(ranked);
+        long other = total(rank(entries, new ShopPrices(!sellOrder)::valueOfItem));
+        totalInsta = sellOrder ? other : chosen;
+        totalOrder = sellOrder ? chosen : other;
         rankedAt = now;
         rankedSellOrder = sellOrder;
         rankedProfile = profile;
@@ -355,15 +396,22 @@ public final class SackOverview {
         if (lines == null || !FeatureGate.sackOverview() || !GameState.Server.isSkyblock() || !isSellSacks(hoverName)) return;
         List<String> plain = new ArrayList<>(lines.size());
         for (Component line : lines) plain.add(line.getString());
-        int at = insertIndex(plain);
+        int at = otherLineIndex(plain);
         if (at < 0) return;
         boolean sellOrder = cfg().mode == ModConfig.SackValueMode.SELL_ORDER;
         List<Row> others = others(rankedNow(sellOrder, System.currentTimeMillis()));
         page = clampPage(page, others.size());
-        List<String> add = pageLines(slice(others, page), HYPIXEL_TOP + page * PAGE_SIZE + 1, page, others.size(), sellOrder, sacksNow());
-        List<Component> components = new ArrayList<>(add.size());
-        for (String text : add) components.add(Component.literal(text));
-        lines.addAll(Math.min(at, lines.size()), components);
+        List<String> rows = rowLines(slice(others, page), indentOf(plain.get(at)));
+        List<String> foot = footerLines(page, others.size(), sellOrder, sacksNow(), totalInsta, totalOrder);
+        // Erst der Fuss hinter Hypixels Zeile, dann die Posten davor: So bleiben die Plaetze richtig
+        lines.addAll(Math.min(at + 1, lines.size()), components(foot));
+        lines.addAll(Math.min(at, lines.size()), components(rows));
+    }
+
+    private static List<Component> components(List<String> texts) {
+        List<Component> out = new ArrayList<>(texts.size());
+        for (String text : texts) out.add(Component.literal(text));
+        return out;
     }
 
     /** Liegt der Zeiger auf dem Knopf "Sell Sacks Now"? */
