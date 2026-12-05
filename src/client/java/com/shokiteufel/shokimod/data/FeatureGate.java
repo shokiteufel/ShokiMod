@@ -372,6 +372,15 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Bazaar > Custom icons: andere Bilder fuer Create Buy Order, Create Sell Offer und die Karte neben der Fackel im Fenster des Basars - nur wenn der Schalter an ist. Der Ordner
+     * Bazaar gehoert zur 26.3-Umstellung: mit deren Schalter aus ruht es. Braucht den Ort (nur in SkyBlock).
+     */
+    public static boolean bazaarCustomIcons() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.customIcons;
+    }
+
+    /**
      * Inventory > NPC Shop Values: die Liste neben dem Fenster eines Haendlers - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */

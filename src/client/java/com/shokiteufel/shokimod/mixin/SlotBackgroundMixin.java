@@ -1,6 +1,7 @@
 package com.shokiteufel.shokimod.mixin;
 
 import com.shokiteufel.shokimod.handler.AuctionDuration;
+import com.shokiteufel.shokimod.handler.BazaarCustomIcons;
 import com.shokiteufel.shokimod.handler.ChocolateFactory;
 import com.shokiteufel.shokimod.handler.BookLevels;
 import com.shokiteufel.shokimod.handler.HeartPerks;
@@ -67,6 +68,8 @@ public abstract class SlotBackgroundMixin {
         PetLevelNumbers.onSlotDrawn(graphics, slot);
         // Inventory > Auction duration: der Knopf fuer die laengste Zeit auf dem leeren Platz neben "Custom Duration"
         AuctionDuration.onSlotDrawn(graphics, slot);
+        // Inventory > Bazaar > Custom icons: "Buy" oder "Sell" auf dem Zettel statt der Karte
+        BazaarCustomIcons.onSlotDrawn(graphics, slot);
         // Inventory > Heart perks: die Stufe des Perks unten rechts im Platz
         HeartPerks.onSlotDrawn(graphics, slot);
         // Inventory > Stats tuning: die Punkte im Wert und die freien Punkte unten rechts im Platz

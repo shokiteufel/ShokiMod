@@ -127,6 +127,8 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.chat.CopyChat.register();
         // Inventory > Quick search: Knoepfe ueber dem Fenster des Basars und des Auktionshauses
         com.shokiteufel.shokimod.handler.QuickSearch.register();
+        // Inventory > Bazaar > Custom icons: Zettel Buy / Sell und eine Uhr statt der Karten im Fenster des Basars
+        com.shokiteufel.shokimod.handler.BazaarCustomIcons.register();
         com.shokiteufel.shokimod.chat.CurrentChatDisplay.register();
         com.shokiteufel.shokimod.chat.TabCompleteCommands.register();
         com.shokiteufel.shokimod.handler.EstimatedItemValue.register();

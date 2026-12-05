@@ -62,6 +62,10 @@
 		{
 			"config": "shokimod-suche.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "shokimod-symbole.mixins.json",
+			"environment": "client"
 		}
 	],
 	"accessWidener": "shokimod.accesswidener",

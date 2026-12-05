@@ -7390,6 +7390,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean orderPrices = false;
 
+        @Expose
+        @ConfigOption(name = "Custom icons", desc = "Gives some bazaar buttons a picture you can tell apart at a glance: Create Buy Order and Create Sell Offer of every product become a slip of paper that says Buy or Sell instead of the two maps, and the map next to the torch in the bottom row (the history button) becomes a clock. Only what you see changes: the description and the click are those of the real button. Off until you turn it on.")
+        @ConfigEditorBoolean
+        public boolean customIcons = false;
+
         // Lage des Kastens "Best sell method", gesetzt ueber /shoki hud
         @Expose
         public float hudX = 0.55f;
