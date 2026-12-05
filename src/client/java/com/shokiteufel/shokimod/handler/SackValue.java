@@ -157,7 +157,7 @@ public final class SackValue {
     /** Die Rechnung zum offenen Sack in der gewaehlten Preisart, oder null ohne Fenster */
     public static Result result() {
         if (!active()) return null;
-        ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sackValue;
+        ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sacks.sackValue;
         ShopPrices prices = ShopPrices.forSacks(c.mode == ModConfig.SackValueMode.SELL_ORDER);
         return rank(stacks, prices::valueOfItem, c.entries);
     }

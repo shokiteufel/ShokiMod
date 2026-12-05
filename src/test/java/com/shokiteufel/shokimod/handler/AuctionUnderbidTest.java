@@ -71,13 +71,13 @@ class AuctionUnderbidTest {
     void bothAreOffFromTheStartAndTheGateFollowsThem() {
         ModConfig c = new ModConfig();
         ModConfig.INSTANCE = c;
-        assertFalse(c.inventory.auctions.autoCopyUnderbid);
-        assertFalse(c.inventory.auctions.hasCopyKey());
+        assertFalse(c.inventory.bazaarAuction.auctions.autoCopyUnderbid);
+        assertFalse(c.inventory.bazaarAuction.auctions.hasCopyKey());
         assertFalse(FeatureGate.auctionUnderbid());
-        c.inventory.auctions.autoCopyUnderbid = true;
+        c.inventory.bazaarAuction.auctions.autoCopyUnderbid = true;
         assertTrue(FeatureGate.auctionUnderbid());
-        c.inventory.auctions.autoCopyUnderbid = false;
-        c.inventory.auctions.copyUnderbidKey = 75;
+        c.inventory.bazaarAuction.auctions.autoCopyUnderbid = false;
+        c.inventory.bazaarAuction.auctions.copyUnderbidKey = 75;
         assertTrue(FeatureGate.auctionUnderbid());
     }
 }

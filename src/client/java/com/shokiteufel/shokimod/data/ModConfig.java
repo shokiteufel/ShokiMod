@@ -187,19 +187,110 @@ public class ModConfig extends Config {
         p.bar.height = Math.max(3, Math.min(15, p.bar.height));
     }
 
+    /**
+     * Inventory (seit 2.11.9): Die Funktionen zu Basar und Auktionshaus, Saecken und Pets wohnen in eigenen Unter-Reitern ({@link BazaarAuctionCategory}, {@link SacksCategory},
+     * {@link PetsCategory}). Eine alte Datei traegt sie noch in {@link InventoryCategory} selbst (inventory.auctions, inventory.searchOverlay ...): Was dort steht, zieht einmal um,
+     * und das alte Feld wird geleert - ein leeres Feld wird nicht gespeichert, ein zweiter Lauf findet also nichts mehr. Fehlt eine der drei Gruppen (alte oder von Hand bearbeitete
+     * Datei), gilt die Vorgabe.
+     *
+     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     */
+    static boolean migrateInventoryGroups(ModConfig config) {
+        if (config == null) return false;
+        if (config.inventory == null) config.inventory = new InventoryCategory();
+        InventoryCategory inv = config.inventory;
+        if (inv.bazaarAuction == null) inv.bazaarAuction = new BazaarAuctionCategory();
+        if (inv.sacks == null) inv.sacks = new SacksCategory();
+        if (inv.pets == null) inv.pets = new PetsCategory();
+        boolean moved = false;
+        if (inv.auctions != null) {
+            inv.bazaarAuction.auctions = inv.auctions;
+            inv.auctions = null;
+            moved = true;
+        }
+        if (inv.bazaar != null) {
+            inv.bazaarAuction.bazaar = inv.bazaar;
+            inv.bazaar = null;
+            moved = true;
+        }
+        if (inv.flips != null) {
+            inv.bazaarAuction.flips = inv.flips;
+            inv.flips = null;
+            moved = true;
+        }
+        if (inv.recipeCost != null) {
+            inv.bazaarAuction.recipeCost = inv.recipeCost;
+            inv.recipeCost = null;
+            moved = true;
+        }
+        if (inv.itemSearch != null) {
+            inv.bazaarAuction.itemSearch = inv.itemSearch;
+            inv.itemSearch = null;
+            moved = true;
+        }
+        if (inv.searchOverlay != null) {
+            inv.bazaarAuction.searchOverlay = inv.searchOverlay;
+            inv.searchOverlay = null;
+            moved = true;
+        }
+        if (inv.quickSearch != null) {
+            inv.bazaarAuction.quickSearch = inv.quickSearch;
+            inv.quickSearch = null;
+            moved = true;
+        }
+        if (inv.auctionDuration != null) {
+            inv.bazaarAuction.auctionDuration = inv.auctionDuration;
+            inv.auctionDuration = null;
+            moved = true;
+        }
+        if (inv.sackValue != null) {
+            inv.sacks.sackValue = inv.sackValue;
+            inv.sackValue = null;
+            moved = true;
+        }
+        if (inv.sackOverview != null) {
+            inv.sacks.sackOverview = inv.sackOverview;
+            inv.sackOverview = null;
+            moved = true;
+        }
+        if (inv.chestValue != null) {
+            inv.sacks.chestValue = inv.chestValue;
+            inv.chestValue = null;
+            moved = true;
+        }
+        if (inv.huntingBoxValue != null) {
+            inv.sacks.huntingBoxValue = inv.huntingBoxValue;
+            inv.huntingBoxValue = null;
+            moved = true;
+        }
+        if (inv.petLevel != null) {
+            inv.pets.petLevel = inv.petLevel;
+            inv.petLevel = null;
+            moved = true;
+        }
+        if (inv.petExpTooltip != null) {
+            inv.pets.petExpTooltip = inv.petExpTooltip;
+            inv.petExpTooltip = null;
+            moved = true;
+        }
+        return moved;
+    }
+
     /** Inventory (seit 2.4.13): fehlende Teile ergaenzen */
     static void repairInventory(ModConfig c) {
         if (c == null) return;
         if (c.inventory == null) c.inventory = new InventoryCategory();
-        if (c.inventory.auctions == null) c.inventory.auctions = new AuctionHouseHelpersCategory();
+        // Seit 2.11.9 wohnen viele Funktionen in Unter-Reitern: Was eine alte Datei noch an der alten Stelle traegt, zieht zuerst um
+        migrateInventoryGroups(c);
+        if (c.inventory.bazaarAuction.auctions == null) c.inventory.bazaarAuction.auctions = new AuctionHouseHelpersCategory();
         // Die Farben der Markierungen im Auktionshaus: im Format des Waehlers (ein alter Hexwert wird umgeschrieben, Unlesbares durch die Vorgabe ersetzt)
-        AuctionHouseHelpersCategory auctions = c.inventory.auctions;
+        AuctionHouseHelpersCategory auctions = c.inventory.bazaarAuction.auctions;
         auctions.soldColour = ColourText.forPicker(auctions.soldColour, 0x55FF55);
         auctions.expiredColour = ColourText.forPicker(auctions.expiredColour, 0xFF5555);
         auctions.underbidColour = ColourText.forPicker(auctions.underbidColour, 0xFFAA00);
-        if (c.inventory.bazaar == null) c.inventory.bazaar = new BazaarHelpersCategory();
-        if (c.inventory.flips == null) c.inventory.flips = new BazaarCategory();
-        if (c.inventory.flips.tax == null) c.inventory.flips.tax = SellTax.PLAIN;
+        if (c.inventory.bazaarAuction.bazaar == null) c.inventory.bazaarAuction.bazaar = new BazaarHelpersCategory();
+        if (c.inventory.bazaarAuction.flips == null) c.inventory.bazaarAuction.flips = new BazaarCategory();
+        if (c.inventory.bazaarAuction.flips.tax == null) c.inventory.bazaarAuction.flips.tax = SellTax.PLAIN;
         if (c.inventory.itemValue == null) c.inventory.itemValue = new EstimatedItemValueCategory();
         // NPC Shop Values: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
         if (c.inventory.shopValue == null) c.inventory.shopValue = new ShopValueCategory();
@@ -207,49 +298,49 @@ public class ModConfig extends Config {
         if (c.inventory.shopValue.position == null) c.inventory.shopValue.position = ShopValuePosition.LEFT_OF_WINDOW;
         c.inventory.shopValue.entries = Math.clamp(c.inventory.shopValue.entries, 3, 20);
         // Recipe cost: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.recipeCost == null) c.inventory.recipeCost = new RecipeCostCategory();
-        if (c.inventory.recipeCost.mode == null) c.inventory.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
-        if (c.inventory.recipeCost.position == null) c.inventory.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
-        if (c.inventory.itemSearch == null) c.inventory.itemSearch = new ItemSearchCategory();
+        if (c.inventory.bazaarAuction.recipeCost == null) c.inventory.bazaarAuction.recipeCost = new RecipeCostCategory();
+        if (c.inventory.bazaarAuction.recipeCost.mode == null) c.inventory.bazaarAuction.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
+        if (c.inventory.bazaarAuction.recipeCost.position == null) c.inventory.bazaarAuction.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
+        if (c.inventory.bazaarAuction.itemSearch == null) c.inventory.bazaarAuction.itemSearch = new ItemSearchCategory();
         // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
         if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
         // Calendar real time: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
         // Pet level number: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.petLevel == null) c.inventory.petLevel = new PetLevelCategory();
+        if (c.inventory.pets.petLevel == null) c.inventory.pets.petLevel = new PetLevelCategory();
         // Pet exp tooltip: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.petExpTooltip == null) c.inventory.petExpTooltip = new PetExpTooltipCategory();
+        if (c.inventory.pets.petExpTooltip == null) c.inventory.pets.petExpTooltip = new PetExpTooltipCategory();
         // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.huntingBoxValue == null) c.inventory.huntingBoxValue = new HuntingBoxValueCategory();
-        if (c.inventory.huntingBoxValue.mode == null) c.inventory.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
-        if (c.inventory.huntingBoxValue.position == null) c.inventory.huntingBoxValue.position = ShopValuePosition.LEFT_OF_WINDOW;
-        if (c.inventory.sackValue == null) c.inventory.sackValue = new SackValueCategory();
-        if (c.inventory.sackValue.mode == null) c.inventory.sackValue.mode = SackValueMode.INSTANT_SELL;
-        if (c.inventory.sackValue.position == null) c.inventory.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
-        c.inventory.sackValue.entries = Math.clamp(c.inventory.sackValue.entries, 3, 20);
+        if (c.inventory.sacks.huntingBoxValue == null) c.inventory.sacks.huntingBoxValue = new HuntingBoxValueCategory();
+        if (c.inventory.sacks.huntingBoxValue.mode == null) c.inventory.sacks.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
+        if (c.inventory.sacks.huntingBoxValue.position == null) c.inventory.sacks.huntingBoxValue.position = ShopValuePosition.LEFT_OF_WINDOW;
+        if (c.inventory.sacks.sackValue == null) c.inventory.sacks.sackValue = new SackValueCategory();
+        if (c.inventory.sacks.sackValue.mode == null) c.inventory.sacks.sackValue.mode = SackValueMode.INSTANT_SELL;
+        if (c.inventory.sacks.sackValue.position == null) c.inventory.sacks.sackValue.position = ShopValuePosition.LEFT_OF_WINDOW;
+        c.inventory.sacks.sackValue.entries = Math.clamp(c.inventory.sacks.sackValue.entries, 3, 20);
         // Chest value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.chestValue == null) c.inventory.chestValue = new ChestValueCategory();
-        if (c.inventory.chestValue.position == null) c.inventory.chestValue.position = ShopValuePosition.LEFT_OF_WINDOW;
-        c.inventory.chestValue.entries = Math.clamp(c.inventory.chestValue.entries, 0, 20);
+        if (c.inventory.sacks.chestValue == null) c.inventory.sacks.chestValue = new ChestValueCategory();
+        if (c.inventory.sacks.chestValue.position == null) c.inventory.sacks.chestValue.position = ShopValuePosition.LEFT_OF_WINDOW;
+        c.inventory.sacks.chestValue.entries = Math.clamp(c.inventory.sacks.chestValue.entries, 0, 20);
         // Sack overview: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
-        if (c.inventory.sackOverview == null) c.inventory.sackOverview = new SackOverviewCategory();
-        if (c.inventory.sackOverview.mode == null) c.inventory.sackOverview.mode = SackValueMode.INSTANT_SELL;
-        c.inventory.sackOverview.pageSize = Math.clamp(c.inventory.sackOverview.pageSize, 5, 20);
+        if (c.inventory.sacks.sackOverview == null) c.inventory.sacks.sackOverview = new SackOverviewCategory();
+        if (c.inventory.sacks.sackOverview.mode == null) c.inventory.sacks.sackOverview.mode = SackValueMode.INSTANT_SELL;
+        c.inventory.sacks.sackOverview.pageSize = Math.clamp(c.inventory.sacks.sackOverview.pageSize, 5, 20);
         // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
-        if (c.inventory.auctionDuration == null) c.inventory.auctionDuration = new AuctionDurationCategory();
-        c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
+        if (c.inventory.bazaarAuction.auctionDuration == null) c.inventory.bazaarAuction.auctionDuration = new AuctionDurationCategory();
+        c.inventory.bazaarAuction.auctionDuration.days = Math.clamp(c.inventory.bazaarAuction.auctionDuration.days, 3, 14);
         // Search overlay: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; Vorschlaege und Verlauf bleiben zwischen 0 und 10, die Listen sind nie null
-        if (c.inventory.searchOverlay == null) c.inventory.searchOverlay = new SearchOverlayCategory();
-        c.inventory.searchOverlay.maxSuggestions = Math.clamp(c.inventory.searchOverlay.maxSuggestions, 0, 10);
-        c.inventory.searchOverlay.historyLength = Math.clamp(c.inventory.searchOverlay.historyLength, 0, 10);
-        if (c.inventory.searchOverlay.bazaarHistory == null) c.inventory.searchOverlay.bazaarHistory = new ArrayList<>();
-        if (c.inventory.searchOverlay.auctionHistory == null) c.inventory.searchOverlay.auctionHistory = new ArrayList<>();
+        if (c.inventory.bazaarAuction.searchOverlay == null) c.inventory.bazaarAuction.searchOverlay = new SearchOverlayCategory();
+        c.inventory.bazaarAuction.searchOverlay.maxSuggestions = Math.clamp(c.inventory.bazaarAuction.searchOverlay.maxSuggestions, 0, 10);
+        c.inventory.bazaarAuction.searchOverlay.historyLength = Math.clamp(c.inventory.bazaarAuction.searchOverlay.historyLength, 0, 10);
+        if (c.inventory.bazaarAuction.searchOverlay.bazaarHistory == null) c.inventory.bazaarAuction.searchOverlay.bazaarHistory = new ArrayList<>();
+        if (c.inventory.bazaarAuction.searchOverlay.auctionHistory == null) c.inventory.bazaarAuction.searchOverlay.auctionHistory = new ArrayList<>();
         // Quick search: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Vorschlaege bleiben zwischen 1 und 10; die Listen sind nie null und halten die Regeln
         // (hoechstens sechs Namen, gesaeubert, ohne leere und ohne Doppelte)
-        if (c.inventory.quickSearch == null) c.inventory.quickSearch = new QuickSearchCategory();
-        c.inventory.quickSearch.maxSuggestions = Math.clamp(c.inventory.quickSearch.maxSuggestions, 1, 10);
-        c.inventory.quickSearch.bazaarButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.quickSearch.bazaarButtons);
-        c.inventory.quickSearch.auctionButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.quickSearch.auctionButtons);
+        if (c.inventory.bazaarAuction.quickSearch == null) c.inventory.bazaarAuction.quickSearch = new QuickSearchCategory();
+        c.inventory.bazaarAuction.quickSearch.maxSuggestions = Math.clamp(c.inventory.bazaarAuction.quickSearch.maxSuggestions, 1, 10);
+        c.inventory.bazaarAuction.quickSearch.bazaarButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.bazaarAuction.quickSearch.bazaarButtons);
+        c.inventory.bazaarAuction.quickSearch.auctionButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.bazaarAuction.quickSearch.auctionButtons);
         // Heart perks: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
         // Stats tuning: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
@@ -384,7 +475,8 @@ public class ModConfig extends Config {
     static boolean migrateBazaarFlips(ModConfig config) {
         if (config == null || config.bazaar == null) return false;
         if (config.inventory == null) config.inventory = new InventoryCategory();
-        config.inventory.flips = config.bazaar;
+        if (config.inventory.bazaarAuction == null) config.inventory.bazaarAuction = new BazaarAuctionCategory();
+        config.inventory.bazaarAuction.flips = config.bazaar;
         config.bazaar = null;
         return true;
     }
@@ -809,6 +901,8 @@ public class ModConfig extends Config {
         repairSkillProgress(INSTANCE);
         // Der Bazaar-Handel wohnte bis 2.4.14 in einem eigenen Reiter oben, jetzt unter Inventory
         if (migrateBazaarFlips(INSTANCE)) INSTANCE.saveNow();
+        // Seit 2.11.9 wohnen die Funktionen zu Basar und Auktionshaus, Saecken und Pets in Unter-Reitern von Inventory
+        if (migrateInventoryGroups(INSTANCE)) INSTANCE.saveNow();
         repairInventory(INSTANCE);
         repairMisc(INSTANCE);
         repairUiVisuals(INSTANCE);
@@ -1623,7 +1717,7 @@ public class ModConfig extends Config {
 
     /**
      * Bis 2.4.14 hatte der Bazaar-Handel mit eigenen Auftraegen (Steuer, Handel je Tag) einen eigenen Reiter oben. Er wohnt jetzt unter
-     * Inventory > Bazaar flips ({@link InventoryCategory#flips}); dieses Feld gibt es nur noch, damit alte Dateien gelesen werden koennen
+     * Inventory > Bazaar / Auction House > Bazaar flips ({@link BazaarAuctionCategory#flips}); dieses Feld gibt es nur noch, damit alte Dateien gelesen werden koennen
      * (siehe {@link #migrateBazaarFlips}). Ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
      */
     @Expose
@@ -6228,10 +6322,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory: Hilfen fuer die Fenster von SkyBlock - sortiert wie bei SkyHanni (Inventory > Auction house, Inventory > Bazaar).
-     *
-     * Der Reiter "Bazaar flips" (bis 2.4.14 ein eigener Reiter oben) rechnet, was Kauf- und Verkaufsauftraege einbringen (/shoki flipprofit).
-     * Im Reiter "Bazaar" stehen die Hilfen beim Handeln selbst.
+     * Inventory: Hilfen fuer die Fenster von SkyBlock - sortiert wie bei SkyHanni. Basar und Auktionshaus, Saecke und Pets haben je einen Unter-Reiter mit einem Ordner je Funktion
+     * ({@link BazaarAuctionCategory}, {@link SacksCategory}, {@link PetsCategory}); der Reiter "Bazaar flips" ist darin ein Ordner (bis 2.4.14 ein eigener Reiter oben, rechnet, was Kauf-
+     * und Verkaufsauftraege einbringen: /shoki flipprofit), "Bazaar" die Hilfen beim Handeln selbst.
      */
     public static class InventoryCategory {
 
@@ -6240,16 +6333,16 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Auction house", desc = "Helpers for the auction house. Idea from SkyHanni.")
-        public AuctionHouseHelpersCategory auctions = new AuctionHouseHelpersCategory();
+        @Category(name = "Bazaar / Auction House", desc = "Everything for the Bazaar and the Auction House, one folder for each function.")
+        public BazaarAuctionCategory bazaarAuction = new BazaarAuctionCategory();
 
         @Expose
-        @Category(name = "Bazaar", desc = "Helpers for buying and selling at the bazaar: purchase helper, order helper, best sell method and the cancelled buy order clipboard. Idea from SkyHanni.")
-        public BazaarHelpersCategory bazaar = new BazaarHelpersCategory();
+        @Category(name = "Sacks & storage", desc = "Sack value, Sack overview, Chest value and the Hunting Box value.")
+        public SacksCategory sacks = new SacksCategory();
 
         @Expose
-        @Category(name = "Bazaar flips", desc = "Buying and selling through your own orders: what the spread leaves after tax, and how briskly a good trades. Open the list with /shoki flipprofit.")
-        public BazaarCategory flips = new BazaarCategory();
+        @Category(name = "Pets", desc = "The level number in the pet icon and the experience tooltip.")
+        public PetsCategory pets = new PetsCategory();
 
         @Expose
         @Category(name = "Estimated Item Value", desc = "What the item under your mouse is worth, with everything built into it: reforge, stars, enchantments, gemstones and more. Idea from SkyHanni.")
@@ -6259,46 +6352,6 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "NPC Shop Values", desc = "In the shops of SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel and the Bits Shop: a list next to the window with the best items, in coins per Copper, Pest, Candy, Coupon, Bit or piece of junk.")
         public ShopValueCategory shopValue = new ShopValueCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Recipe cost", desc = "In the recipe window of any craftable item: a box above the window with what the ingredients cost at the Bazaar, with a small button to switch between Instant Buy and Buy Order.")
-        public RecipeCostCategory recipeCost = new RecipeCostCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Item search", desc = "A key that opens the Bazaar or Auction House search for the item under your mouse.")
-        public ItemSearchCategory itemSearch = new ItemSearchCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Sack value", desc = "In a sack window: a list next to the window with the most valuable items in the sack and the total value, with a small button to switch between Insta Sell and Sell Order. Idea from SkyHanni.")
-        public SackValueCategory sackValue = new SackValueCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Chest value", desc = "On the page of an Ender Chest or backpack: a list next to the window with the most valuable items on that page and the total value of the page.")
-        public ChestValueCategory chestValue = new ChestValueCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Sack overview", desc = "In the tooltip of 'Sell Sacks Now' at the Bazaar: every item beyond the best ten, ten to a page, with the arrow keys to turn the page and to switch between Insta Sell and Sell Order.")
-        public SackOverviewCategory sackOverview = new SackOverviewCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House: a button next to 'Custom Duration' for the longest time (14 days), so you do not have to type it on the sign.")
-        public AuctionDurationCategory auctionDuration = new AuctionDurationCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Search overlay", desc = "In the Bazaar and the Auction House: a search window with suggestions and your recent searches instead of the search sign. Idea from Skyblocker (AH/BZ Search Overlay).")
-        public SearchOverlayCategory searchOverlay = new SearchOverlayCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
-        @Category(name = "Quick search", desc = "In the Bazaar and the Auction House: up to six buttons above the window with searches you saved. Click one to search, right-click to change or remove it; the + button adds a new one.")
-        public QuickSearchCategory quickSearch = new QuickSearchCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
@@ -6322,22 +6375,174 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Hunting Box value", desc = "In the Hunting Box: the price of a shard in its description (Insta Sell and Sell Order), and a list next to the window with every shard on the page, the total, and a small button to switch between Insta Sell and Sell Order.")
-        public HuntingBoxValueCategory huntingBoxValue = new HuntingBoxValueCategory();
-
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
-        @Expose
         @Category(name = "Calendar real time", desc = "In the SkyBlock calendar (Calendar and Events): under the line \"Starts in: ...\" of an event, the date and time when it starts in real life. Idea from Skyblocker (Date Calculator).")
         public CalendarRealTimeCategory calendarRealTime = new CalendarRealTimeCategory();
 
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        /*
+         * Bis 2.11.8 hatte jede dieser Funktionen einen eigenen Unter-Reiter hier; seit 2.11.9 wohnen sie in bazaarAuction, sacks und pets. Diese Felder gibt es nur noch, damit
+         * alte Dateien gelesen werden koennen (siehe migrateInventoryGroups). Ist der Inhalt uebernommen, stehen sie auf null und werden nicht mehr geschrieben.
+         */
         @Expose
-        @Category(name = "Pet level number", desc = "A small number with the level on every pet that has not reached its highest level yet, for example in the Pets menu. Idea from SkyHanni (Item Number) and Skyblocker (Pet Level).")
+        public AuctionHouseHelpersCategory auctions = null;
+
+        @Expose
+        public BazaarHelpersCategory bazaar = null;
+
+        @Expose
+        public BazaarCategory flips = null;
+
+        @Expose
+        public RecipeCostCategory recipeCost = null;
+
+        @Expose
+        public ItemSearchCategory itemSearch = null;
+
+        @Expose
+        public SearchOverlayCategory searchOverlay = null;
+
+        @Expose
+        public QuickSearchCategory quickSearch = null;
+
+        @Expose
+        public AuctionDurationCategory auctionDuration = null;
+
+        @Expose
+        public PetLevelCategory petLevel = null;
+
+        @Expose
+        public PetExpTooltipCategory petExpTooltip = null;
+
+        @Expose
+        public SackValueCategory sackValue = null;
+
+        @Expose
+        public SackOverviewCategory sackOverview = null;
+
+        @Expose
+        public ChestValueCategory chestValue = null;
+
+        @Expose
+        public HuntingBoxValueCategory huntingBoxValue = null;
+    }
+
+    /**
+     * Inventory > Bazaar / Auction House: alles zu Basar und Auktionshaus.
+     *
+     * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
+     *
+     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     */
+    public static class BazaarAuctionCategory {
+
+        @ConfigOption(name = "Bazaar / Auction House", desc = "Everything for the Bazaar and the Auction House, one folder for each function: the helpers of the Auction House and of the Bazaar, Bazaar flips, Recipe cost, Item search, the Search overlay, the Quick search buttons and the 14 days button of the Auction Duration window.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Auction house", desc = "Helpers for the auction house. Idea from SkyHanni.")
+        @Accordion
+        public AuctionHouseHelpersCategory auctions = new AuctionHouseHelpersCategory();
+
+        @Expose
+        @ConfigOption(name = "Bazaar", desc = "Helpers for buying and selling at the bazaar: purchase helper, order helper, best sell method and the cancelled buy order clipboard. Idea from SkyHanni.")
+        @Accordion
+        public BazaarHelpersCategory bazaar = new BazaarHelpersCategory();
+
+        @Expose
+        @ConfigOption(name = "Bazaar flips", desc = "Buying and selling through your own orders: what the spread leaves after tax, and how briskly a good trades. Open the list with /shoki flipprofit.")
+        @Accordion
+        public BazaarCategory flips = new BazaarCategory();
+
+        @Expose
+        @ConfigOption(name = "Recipe cost", desc = "In the recipe window of any craftable item: a box above the window with what the ingredients cost at the Bazaar, with a small button to switch between Instant Buy and Buy Order.")
+        @Accordion
+        public RecipeCostCategory recipeCost = new RecipeCostCategory();
+
+        @Expose
+        @ConfigOption(name = "Item search", desc = "A key that opens the Bazaar or Auction House search for the item under your mouse.")
+        @Accordion
+        public ItemSearchCategory itemSearch = new ItemSearchCategory();
+
+        @Expose
+        @ConfigOption(name = "Search overlay", desc = "In the Bazaar and the Auction House: a search window with suggestions and your recent searches instead of the search sign. Idea from Skyblocker (AH/BZ Search Overlay).")
+        @Accordion
+        public SearchOverlayCategory searchOverlay = new SearchOverlayCategory();
+
+        @Expose
+        @ConfigOption(name = "Quick search", desc = "In the Bazaar and the Auction House: up to six buttons above the window with searches you saved. Click one to search, right-click to change or remove it; the + button adds a new one.")
+        @Accordion
+        public QuickSearchCategory quickSearch = new QuickSearchCategory();
+
+        @Expose
+        @ConfigOption(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House: a button next to 'Custom Duration' for the longest time (14 days), so you do not have to type it on the sign.")
+        @Accordion
+        public AuctionDurationCategory auctionDuration = new AuctionDurationCategory();
+    }
+
+    /**
+     * Inventory > Sacks & storage: Saecke, Lager und die Hunting Box.
+     *
+     * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
+     *
+     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     */
+    public static class SacksCategory {
+
+        @ConfigOption(name = "Sacks & storage", desc = "Everything for sacks and storage, one folder for each function: Sack value, Sack overview, Chest value (Ender Chest and backpacks) and the Hunting Box value.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Sack value", desc = "In a sack window: a list next to the window with the most valuable items in the sack and the total value, with a small button to switch between Insta Sell and Sell Order. Idea from SkyHanni.")
+        @Accordion
+        public SackValueCategory sackValue = new SackValueCategory();
+
+        @Expose
+        @ConfigOption(name = "Sack overview", desc = "In the tooltip of 'Sell Sacks Now' at the Bazaar: every item beyond the best ten, ten to a page, with the arrow keys to turn the page and to switch between Insta Sell and Sell Order.")
+        @Accordion
+        public SackOverviewCategory sackOverview = new SackOverviewCategory();
+
+        @Expose
+        @ConfigOption(name = "Chest value", desc = "On the page of an Ender Chest or backpack: a list next to the window with the most valuable items on that page and the total value of the page.")
+        @Accordion
+        public ChestValueCategory chestValue = new ChestValueCategory();
+
+        @Expose
+        @ConfigOption(name = "Hunting Box value", desc = "In the Hunting Box: the price of a shard in its description (Insta Sell and Sell Order), and a list next to the window with every shard on the page, the total, and a small button to switch between Insta Sell and Sell Order.")
+        @Accordion
+        public HuntingBoxValueCategory huntingBoxValue = new HuntingBoxValueCategory();
+    }
+
+    /**
+     * Inventory > Pets: die Pet-Funktionen in den Fenstern.
+     *
+     * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
+     *
+     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     */
+    public static class PetsCategory {
+
+        @ConfigOption(name = "Pets", desc = "Everything for pets in your windows, one folder for each function: the level number in the icon and the experience towards level 100 in the tooltip.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Pet level number", desc = "A small number with the level on every pet that has not reached its highest level yet, for example in the Pets menu. Idea from SkyHanni (Item Number) and Skyblocker (Pet Level).")
+        @Accordion
         public PetLevelCategory petLevel = new PetLevelCategory();
 
-        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its description shows how much experience it has towards level 100 (or 200). Idea from SkyHanni.")
+        @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its description shows how much experience it has towards level 100 (or 200). Idea from SkyHanni.")
+        @Accordion
         public PetExpTooltipCategory petExpTooltip = new PetExpTooltipCategory();
     }
 

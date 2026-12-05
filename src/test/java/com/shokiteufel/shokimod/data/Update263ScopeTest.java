@@ -60,8 +60,8 @@ class Update263ScopeTest {
     @Test
     void everyEntryOfTheListPointsAtARealField() {
         // Die Zahlen sind eine Wache: Fiele ein Eintrag weg (Feld umbenannt), wuerde still ein Reiter von 26.3 im Menue stehen bleiben
-        assertEquals(13, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste");
-        assertEquals(5, Update263Scope.optionFields().size(), "einzelne Eintraege der Liste");
+        assertEquals(11, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste");
+        assertEquals(7, Update263Scope.optionFields().size(), "einzelne Eintraege der Liste (seit 2.11.9 auch die Ordner Auction house und Bazaar)");
         for (Field field : Update263Scope.categoryFields()) {
             assertTrue(field.isAnnotationPresent(Category.class), field + " ist kein Reiter");
         }
@@ -91,7 +91,8 @@ class Update263ScopeTest {
                     // Unter-Reiter in Reitern, die Aelteres enthalten
                     "Hook display", "Bait display", "Cocoon settings",
                     "Visitor Shopping List", "Visitor Reward Warning", "Garden Plots Widget",
-                    "Auction house", "Bazaar", "Estimated Item Value"));
+                    // (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House: sie verschwinden als Eintraege, nicht als Reiter)
+                    "Estimated Item Value"));
             assertEquals(expected, hiddenCategoryNames(processor));
         });
     }
@@ -101,8 +102,8 @@ class Update263ScopeTest {
         withSwitch(false, () -> {
             Set<String> hidden = hiddenCategoryNames(process(ModConfig.INSTANCE));
             // Der Schalter muss erreichbar bleiben, sonst kaeme man nie zurueck
-            for (String stays : List.of("26.3", "Fishing", "Garden", "Inventory", "Slayer", "Mining", "HUD", "Hotspot", "Visitors", "Pests", "Bazaar flips", "Alerts",
-                    "Guild / Party", "Profit Tracker", "Hunting")) {
+            for (String stays : List.of("26.3", "Fishing", "Garden", "Inventory", "Slayer", "Mining", "HUD", "Hotspot", "Visitors", "Pests", "Alerts",
+                    "Guild / Party", "Profit Tracker", "Hunting", "Bazaar / Auction House", "Sacks & storage", "Pets")) {
                 assertFalse(hidden.contains(stays), stays + " bleibt im Menue");
             }
         });
@@ -123,12 +124,25 @@ class Update263ScopeTest {
         Set<ProcessedOption> hide = Update263Scope.optionsToHide(allOptions(processor), processor::getOptionFromField);
         Set<String> names = new TreeSet<>();
         for (ProcessedOption option : hide) names.add(((ProcessedOption.HasField) option).getField().getName());
-        assertEquals(new TreeSet<>(Set.of(
+        Set<String> expected = new TreeSet<>(Set.of(
                 // Fishing
                 "shortenFishingMessage", "compactDoubleHook", "compactDoubleHookPosition",
                 // Slayer: der Ordner Cocoon mit allem darin, der Ordner Spawn particles mit allem darin
                 "cocoonFolder", "cocoonTitle", "cocoonDing", "openCocoonSound", "testCocoon",
-                "spawnParticleFolder", "spawnWhite", "spawnPurple", "spawnSlayer")), names);
+                "spawnParticleFolder", "spawnWhite", "spawnPurple", "spawnSlayer",
+                // Inventory > Bazaar / Auction House: die Ordner Auction house und Bazaar
+                "auctions", "bazaar"));
+        // ... mit allem darin (die Eintraege der beiden Ordner)
+        for (Class<?> folder : List.of(ModConfig.AuctionHouseHelpersCategory.class, ModConfig.BazaarHelpersCategory.class)) {
+            for (Field field : folder.getFields()) {
+                if (field.isAnnotationPresent(ConfigOption.class)) expected.add(field.getName());
+            }
+        }
+        assertEquals(expected, names);
+        // Die anderen Ordner des Unter-Reiters bleiben (Bazaar flips ist aelter, der Rest ist nicht von 26.3)
+        for (String stays : List.of("flips", "recipeCost", "itemSearch", "searchOverlay", "quickSearch", "auctionDuration")) {
+            assertFalse(names.contains(stays), stays + " bleibt im Menue");
+        }
     }
 
     @Test

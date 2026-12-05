@@ -276,7 +276,7 @@ public class ShokiMod implements ClientModInitializer {
                 PetProfitData.prefetch();
                 // Die Zuordnung Shard-Name -> Basar-Kennung (Bogged ist dort SHARD_SEA_ARCHER) braucht der Tracker, sobald ein Shard faellt: sie soll dann schon da sein.
                 // Ist schon etwas geladen, geschieht nichts. Nur, wer den Profit Tracker oder Hunting Box value an hat: Wer beides nicht braucht, holt die Daten nicht
-                if (ModConfig.INSTANCE.profit.enabled || ModConfig.INSTANCE.inventory.huntingBoxValue.enabled) {
+                if (ModConfig.INSTANCE.profit.enabled || ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.enabled) {
                     com.shokiteufel.shokimod.util.ShardProfitData.ensureLoaded();
                 }
             }

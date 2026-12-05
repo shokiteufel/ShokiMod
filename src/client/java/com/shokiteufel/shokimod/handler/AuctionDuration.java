@@ -79,7 +79,7 @@ public final class AuctionDuration {
     }
 
     private static int days() {
-        return clampDays(ModConfig.INSTANCE.inventory.auctionDuration.days);
+        return clampDays(ModConfig.INSTANCE.inventory.bazaarAuction.auctionDuration.days);
     }
 
     // ------------------------------------------------------------------ rein

@@ -257,7 +257,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudX;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudX;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudX;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudX;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudX;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudX;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudX;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudX;
@@ -265,10 +265,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudX;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudX;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudX;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudX;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudX;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudX;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudX;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudX;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudX;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudX;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudX;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudX;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudX;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
@@ -300,7 +300,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudY;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudY;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudY;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudY;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudY;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudY;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudY;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudY;
@@ -308,10 +308,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudY;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudY;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudY;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudY;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudY;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudY;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudY;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudY;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudY;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudY;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudY;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudY;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudY;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
@@ -343,7 +343,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudScale;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudScale;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudScale;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudScale;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudScale;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudScale;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudScale;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudScale;
@@ -351,10 +351,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudScale;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudScale;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudScale;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudScale;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudScale;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudScale;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudScale;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
@@ -453,8 +453,8 @@ public final class SafariHud {
                     ModConfig.INSTANCE.skillProgress.barHudY = y;
                 }
                 case BAZAAR_SELL -> {
-                    ModConfig.INSTANCE.inventory.bazaar.hudX = x;
-                    ModConfig.INSTANCE.inventory.bazaar.hudY = y;
+                    ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudX = x;
+                    ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudY = y;
                 }
                 case NPC_LIMIT -> {
                     ModConfig.INSTANCE.misc.npcLimit.hudX = x;
@@ -485,20 +485,20 @@ public final class SafariHud {
                     ModConfig.INSTANCE.inventory.shopValue.hudY = y;
                 }
                 case RECIPE_COST -> {
-                    ModConfig.INSTANCE.inventory.recipeCost.hudX = x;
-                    ModConfig.INSTANCE.inventory.recipeCost.hudY = y;
+                    ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudX = x;
+                    ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudY = y;
                 }
                 case SACK_VALUE -> {
-                    ModConfig.INSTANCE.inventory.sackValue.hudX = x;
-                    ModConfig.INSTANCE.inventory.sackValue.hudY = y;
+                    ModConfig.INSTANCE.inventory.sacks.sackValue.hudX = x;
+                    ModConfig.INSTANCE.inventory.sacks.sackValue.hudY = y;
                 }
                 case HUNTING_BOX_VALUE -> {
-                    ModConfig.INSTANCE.inventory.huntingBoxValue.hudX = x;
-                    ModConfig.INSTANCE.inventory.huntingBoxValue.hudY = y;
+                    ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudX = x;
+                    ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudY = y;
                 }
                 case CHEST_VALUE -> {
-                    ModConfig.INSTANCE.inventory.chestValue.hudX = x;
-                    ModConfig.INSTANCE.inventory.chestValue.hudY = y;
+                    ModConfig.INSTANCE.inventory.sacks.chestValue.hudX = x;
+                    ModConfig.INSTANCE.inventory.sacks.chestValue.hudY = y;
                 }
                 case PEST_TIMER -> {
                     ModConfig.INSTANCE.garden.pestTimer.hudX = x;
@@ -541,7 +541,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudAlpha;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudAlpha;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudAlpha;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudAlpha;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudAlpha;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudAlpha;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudAlpha;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudAlpha;
@@ -549,10 +549,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudAlpha;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudAlpha;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudAlpha;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudAlpha;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudAlpha;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudAlpha;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudAlpha;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
@@ -587,7 +587,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudAlpha = clamped;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudAlpha = clamped;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudAlpha = clamped;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudAlpha = clamped;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudAlpha = clamped;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudAlpha = clamped;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudAlpha = clamped;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudAlpha = clamped;
@@ -595,10 +595,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudAlpha = clamped;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudAlpha = clamped;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudAlpha = clamped;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudAlpha = clamped;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudAlpha = clamped;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha = clamped;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudAlpha = clamped;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudAlpha = clamped;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudAlpha = clamped;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudAlpha = clamped;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudAlpha = clamped;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha = clamped;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
@@ -631,7 +631,7 @@ public final class SafariHud {
                 case FISHING_BAIT -> ModConfig.INSTANCE.fishing.baitDisplay.hudScale = clamped;
                 case SKILL_PROGRESS -> ModConfig.INSTANCE.skillProgress.hudScale = clamped;
                 case SKILL_BAR -> ModConfig.INSTANCE.skillProgress.barHudScale = clamped;
-                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaar.hudScale = clamped;
+                case BAZAAR_SELL -> ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.hudScale = clamped;
                 case NPC_LIMIT -> ModConfig.INSTANCE.misc.npcLimit.hudScale = clamped;
                 case LEGION_BOBBIN -> ModConfig.INSTANCE.misc.legionBobbin.hudScale = clamped;
                 case ITEM_VALUE -> ModConfig.INSTANCE.inventory.itemValue.hudScale = clamped;
@@ -639,10 +639,10 @@ public final class SafariHud {
                 case VISITOR_LIST -> ModConfig.INSTANCE.garden.shoppingList.hudScale = clamped;
                 case GARDEN_PLOTS -> ModConfig.INSTANCE.garden.plots.hudScale = clamped;
                 case SHOP_VALUE -> ModConfig.INSTANCE.inventory.shopValue.hudScale = clamped;
-                case RECIPE_COST -> ModConfig.INSTANCE.inventory.recipeCost.hudScale = clamped;
-                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sackValue.hudScale = clamped;
-                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale = clamped;
-                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudScale = clamped;
+                case RECIPE_COST -> ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.hudScale = clamped;
+                case SACK_VALUE -> ModConfig.INSTANCE.inventory.sacks.sackValue.hudScale = clamped;
+                case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudScale = clamped;
+                case CHEST_VALUE -> ModConfig.INSTANCE.inventory.sacks.chestValue.hudScale = clamped;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale = clamped;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;

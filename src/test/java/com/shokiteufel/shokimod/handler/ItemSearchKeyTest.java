@@ -33,8 +33,8 @@ class ItemSearchKeyTest {
     @Test
     void thereIsNoKeyFromTheStartSoTheFunctionIsOff() {
         ModConfig c = new ModConfig();
-        assertEquals(-1, c.inventory.itemSearch.searchKey);
-        assertFalse(c.inventory.itemSearch.hasKey());
+        assertEquals(-1, c.inventory.bazaarAuction.itemSearch.searchKey);
+        assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey());
         ModConfig.INSTANCE = c;
         assertFalse(FeatureGate.itemSearch(), "ohne Taste fragt der Tick nach nichts");
     }
@@ -42,9 +42,9 @@ class ItemSearchKeyTest {
     @Test
     void anyRealKeyTurnsItOn() {
         ModConfig c = new ModConfig();
-        c.inventory.itemSearch.searchKey = 75;
+        c.inventory.bazaarAuction.itemSearch.searchKey = 75;
         ModConfig.INSTANCE = c;
-        assertTrue(c.inventory.itemSearch.hasKey());
+        assertTrue(c.inventory.bazaarAuction.itemSearch.hasKey());
         assertTrue(FeatureGate.itemSearch());
     }
 
@@ -52,25 +52,25 @@ class ItemSearchKeyTest {
     void valuesBelowThirtyTwoAreNoKeys() {
         ModConfig c = new ModConfig();
         for (int value : new int[] {-1, 0, 1, 31}) {
-            c.inventory.itemSearch.searchKey = value;
-            assertFalse(c.inventory.itemSearch.hasKey(), "Wert " + value);
+            c.inventory.bazaarAuction.itemSearch.searchKey = value;
+            assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey(), "Wert " + value);
         }
-        c.inventory.itemSearch.searchKey = 32;
-        assertTrue(c.inventory.itemSearch.hasKey());
+        c.inventory.bazaarAuction.itemSearch.searchKey = 32;
+        assertTrue(c.inventory.bazaarAuction.itemSearch.hasKey());
     }
 
     // ------------------------------------------------------------------ keine 26.3-Funktion
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
-        java.lang.reflect.Field field = ModConfig.InventoryCategory.class.getField("itemSearch");
+        java.lang.reflect.Field field = ModConfig.BazaarAuctionCategory.class.getField("itemSearch");
         assertFalse(com.shokiteufel.shokimod.data.Update263Scope.categoryFields().contains(field), "Item search gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
     }
 
     @Test
     void theSwitchOf263DoesNotTouchIt() {
         ModConfig c = new ModConfig();
-        c.inventory.itemSearch.searchKey = 75;
+        c.inventory.bazaarAuction.itemSearch.searchKey = 75;
         c.update263.enabled = false;
         ModConfig.INSTANCE = c;
         assertTrue(FeatureGate.itemSearch(), "mit dem 26.3-Schalter aus bleibt die Such-Taste an");

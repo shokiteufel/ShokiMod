@@ -15,6 +15,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -88,15 +89,49 @@ class ModConfigSkyHanniReiterTest {
     }
 
     @Test
-    void inventoryHasAuctionHouseBazaarAndTheFlipsBelowIt() {
+    void inventoryHasTheGroupTabsAndTheFunctionsAreFoldersInThem() {
         Ergebnis e = verarbeiten();
         ProcessedCategory inventory = nach(e, "ModConfig.inventory");
         assertNotNull(inventory, "der Reiter Inventory");
-        for (String name : new String[] {"InventoryCategory.auctions", "InventoryCategory.bazaar", "InventoryCategory.flips", "InventoryCategory.itemValue"}) {
+        // Seit 2.11.9: Basar und Auktionshaus, Saecke und Pets je ein Unter-Reiter (eine dritte Ebene von Reitern gibt es nicht - die Funktionen darin sind Ordner)
+        for (String name : new String[] {"InventoryCategory.bazaarAuction", "InventoryCategory.sacks", "InventoryCategory.pets", "InventoryCategory.itemValue"}) {
             ProcessedCategory c = nach(e, name);
             assertNotNull(c, name);
             assertEquals(inventory.getIdentifier(), c.getParentCategoryId(), name + " haengt unter Inventory");
         }
+        // Die alten Unter-Reiter je Funktion gibt es nicht mehr
+        for (String name : new String[] {"InventoryCategory.auctions", "InventoryCategory.flips", "InventoryCategory.recipeCost", "InventoryCategory.searchOverlay",
+                "InventoryCategory.quickSearch", "InventoryCategory.auctionDuration", "InventoryCategory.sackValue", "InventoryCategory.petLevel"}) {
+            assertNull(nach(e, name), name + " ist kein Unter-Reiter mehr");
+        }
+    }
+
+    @Test
+    void theGroupTabsHoldOneFolderForEachFunction() {
+        Ergebnis e = verarbeiten();
+        assertFalse(e.fehlerausgabe.contains("sub categories inside of an accordion"), e.fehlerausgabe);
+        ProcessedCategory bazaar = nach(e, "InventoryCategory.bazaarAuction");
+        assertNotNull(bazaar);
+        assertEquals(List.of("Bazaar / Auction House", "Auction house", "Bazaar", "Bazaar flips", "Recipe cost", "Item search", "Search overlay", "Quick search", "Auction duration"),
+                folderHeads(bazaar), "ein Ordner je Funktion, in dieser Reihenfolge");
+        ProcessedCategory sacks = nach(e, "InventoryCategory.sacks");
+        assertNotNull(sacks);
+        assertEquals(List.of("Sacks & storage", "Sack value", "Sack overview", "Chest value", "Hunting Box value"), folderHeads(sacks));
+        ProcessedCategory pets = nach(e, "InventoryCategory.pets");
+        assertNotNull(pets);
+        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip"), folderHeads(pets));
+    }
+
+    /** Die Kopfzeilen eines Reiters: der Infotext und je Ordner der Kopf (die Eintraege im Ordner haben eine Ordner-Nummer, der Kopf selbst keine) */
+    private static List<String> folderHeads(ProcessedCategory category) {
+        List<String> heads = new ArrayList<>();
+        for (ProcessedOption o : category.getOptions()) {
+            if (o.getAccordionId() < 0) {
+                String shown = String.valueOf(o.getName());
+                heads.add(shown.startsWith("MoulConfigText(text=") && shown.endsWith(")") ? shown.substring("MoulConfigText(text=".length(), shown.length() - 1) : shown);
+            }
+        }
+        return heads;
     }
 
     @Test

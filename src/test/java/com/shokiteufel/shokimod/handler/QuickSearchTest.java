@@ -40,8 +40,8 @@ class QuickSearchTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig c = new ModConfig();
-            c.inventory.quickSearch.enableBazaar = bazaar;
-            c.inventory.quickSearch.enableAuctionHouse = auction;
+            c.inventory.bazaarAuction.quickSearch.enableBazaar = bazaar;
+            c.inventory.bazaarAuction.quickSearch.enableAuctionHouse = auction;
             ModConfig.INSTANCE = c;
             check.run();
         } finally {

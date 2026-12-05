@@ -43,7 +43,7 @@ public final class ItemSearchKey {
             keyWasDown = false;
             return;
         }
-        boolean down = ShortcutHandler.isDown(ModConfig.INSTANCE.inventory.itemSearch.searchKey);
+        boolean down = ShortcutHandler.isDown(ModConfig.INSTANCE.inventory.bazaarAuction.itemSearch.searchKey);
         boolean press = pressed(down, keyWasDown);
         keyWasDown = down;
         if (!press) return;

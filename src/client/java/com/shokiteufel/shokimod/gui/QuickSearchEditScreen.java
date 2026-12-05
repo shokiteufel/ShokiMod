@@ -76,7 +76,7 @@ public class QuickSearchEditScreen extends Screen {
     }
 
     private int maxSuggestions() {
-        return Math.clamp(ModConfig.INSTANCE.inventory.quickSearch.maxSuggestions, 1, 10);
+        return Math.clamp(ModConfig.INSTANCE.inventory.bazaarAuction.quickSearch.maxSuggestions, 1, 10);
     }
 
     @Override

@@ -150,7 +150,7 @@ public final class ChestValue {
     /** Die Rechnung zur offenen Seite, oder null ohne Fenster */
     public static SackValue.Result result() {
         if (!active()) return null;
-        return rank(items, ModConfig.INSTANCE.inventory.chestValue.entries);
+        return rank(items, ModConfig.INSTANCE.inventory.sacks.chestValue.entries);
     }
 
     // ------------------------------------------------------------------ Tick

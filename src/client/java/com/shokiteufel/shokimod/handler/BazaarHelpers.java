@@ -121,7 +121,7 @@ public final class BazaarHelpers {
     }
 
     private static ModConfig.BazaarHelpersCategory cfg() {
-        return ModConfig.INSTANCE.inventory.bazaar;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.bazaar;
     }
 
     // ------------------------------------------------------------------ reine Teile

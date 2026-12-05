@@ -49,7 +49,7 @@ public final class RecipeCostHud {
 
     /** Soll der Kasten jetzt gezeichnet werden? */
     public static boolean shownNow() {
-        if (!ModConfig.INSTANCE.inventory.recipeCost.enabled) return false;
+        if (!ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.enabled) return false;
         return RecipeCost.active() || HudEditorScreen.isOpen();
     }
 
@@ -97,7 +97,7 @@ public final class RecipeCostHud {
     }
 
     public static HudPanel build() {
-        ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.recipeCost;
+        ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost;
         RecipeCost.Cost cost = RecipeCost.cost();
         boolean editor = HudEditorScreen.isOpen();
         if (cost == null) {
@@ -156,7 +156,7 @@ public final class RecipeCostHud {
         double localX = (mouseX - left) / scale - HudPanel.padding();
         Font font = client.font;
         if (row == 0) {
-            ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.recipeCost;
+            ModConfig.RecipeCostCategory cfg = ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost;
             if (!onButton(localX, font.width(TITLE + TITLE_GAP), font.width(cfg.mode.toString()))) return false;
             cfg.mode = cfg.mode.other();
             ModConfig.INSTANCE.saveNow();
@@ -216,7 +216,7 @@ public final class RecipeCostHud {
 
     /** Die Lage ueber dem offenen Fenster, oder null, wenn der gesetzte Platz gilt (Einstellung, HUD-Editor, kein Rezept-Fenster) */
     private static Placement placement(SafariHud.Panel panel) {
-        if (ModConfig.INSTANCE.inventory.recipeCost.position != ModConfig.RecipeCostPosition.ABOVE_WINDOW || HudEditorScreen.isOpen()) return null;
+        if (ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.position != ModConfig.RecipeCostPosition.ABOVE_WINDOW || HudEditorScreen.isOpen()) return null;
         Minecraft client = Minecraft.getInstance();
         Screen screen = client.gui.screen();
         if (!(screen instanceof AbstractContainerScreen<?> window) || !RecipeCost.active() || client.getWindow() == null) return null;

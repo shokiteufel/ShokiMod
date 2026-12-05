@@ -48,7 +48,7 @@ public final class SearchOverlay {
     }
 
     private static ModConfig.SearchOverlayCategory config() {
-        return ModConfig.INSTANCE.inventory.searchOverlay;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.searchOverlay;
     }
 
     // ------------------------------------------------------------------ Einsprung

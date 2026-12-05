@@ -175,7 +175,7 @@ public final class SackOverview {
     }
 
     private static ModConfig.SackOverviewCategory cfg() {
-        return ModConfig.INSTANCE.inventory.sackOverview;
+        return ModConfig.INSTANCE.inventory.sacks.sackOverview;
     }
 
     // ------------------------------------------------------------------ rein

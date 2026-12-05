@@ -12,25 +12,25 @@ class ModConfigItemSearchTest {
     @Test
     void theKeySurvivesSavingAndLoading() {
         ModConfig c = new ModConfig();
-        c.inventory.itemSearch.searchKey = 75;
+        c.inventory.bazaarAuction.itemSearch.searchKey = 75;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
-        assertEquals(75, again.inventory.itemSearch.searchKey);
+        assertEquals(75, again.inventory.bazaarAuction.itemSearch.searchKey);
     }
 
     @Test
     void aFileFromBeforeGetsTheCategoryWithoutAKey() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{},\"bazaar\":{}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.itemSearch);
-        assertEquals(-1, loaded.inventory.itemSearch.searchKey);
-        assertFalse(loaded.inventory.itemSearch.hasKey());
+        assertNotNull(loaded.inventory.bazaarAuction.itemSearch);
+        assertEquals(-1, loaded.inventory.bazaarAuction.itemSearch.searchKey);
+        assertFalse(loaded.inventory.bazaarAuction.itemSearch.hasKey());
     }
 
     @Test
     void anExplicitNullBlockIsRepairedOnLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"itemSearch\":null}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.itemSearch);
-        assertFalse(loaded.inventory.itemSearch.hasKey());
+        assertNotNull(loaded.inventory.bazaarAuction.itemSearch);
+        assertFalse(loaded.inventory.bazaarAuction.itemSearch.hasKey());
     }
 }

@@ -14,7 +14,7 @@ class ModConfigAuctionDurationTest {
 
     @Test
     void itIsOffFromTheStartWithFourteenDays() {
-        ModConfig.AuctionDurationCategory c = new ModConfig().inventory.auctionDuration;
+        ModConfig.AuctionDurationCategory c = new ModConfig().inventory.bazaarAuction.auctionDuration;
         assertFalse(c.enabled);
         assertEquals(14, c.days);
         assertFalse(FeatureGate.auctionDuration(), "die Frage in jedem Tick");
@@ -23,48 +23,48 @@ class ModConfigAuctionDurationTest {
     @Test
     void itSurvivesSavingAndLoading() {
         ModConfig c = new ModConfig();
-        c.inventory.auctionDuration.enabled = true;
-        c.inventory.auctionDuration.days = 7;
+        c.inventory.bazaarAuction.auctionDuration.enabled = true;
+        c.inventory.bazaarAuction.auctionDuration.days = 7;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
-        assertTrue(again.inventory.auctionDuration.enabled);
-        assertEquals(7, again.inventory.auctionDuration.days);
+        assertTrue(again.inventory.bazaarAuction.auctionDuration.enabled);
+        assertEquals(7, again.inventory.bazaarAuction.auctionDuration.days);
     }
 
     @Test
     void aFileFromBeforeGetsTheDefaults() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{},\"bazaar\":{}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.auctionDuration);
-        assertFalse(loaded.inventory.auctionDuration.enabled);
-        assertEquals(14, loaded.inventory.auctionDuration.days);
+        assertNotNull(loaded.inventory.bazaarAuction.auctionDuration);
+        assertFalse(loaded.inventory.bazaarAuction.auctionDuration.enabled);
+        assertEquals(14, loaded.inventory.bazaarAuction.auctionDuration.days);
     }
 
     @Test
     void anExplicitNullBlockIsRepairedOnLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":null}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.auctionDuration);
-        assertEquals(14, loaded.inventory.auctionDuration.days);
+        assertNotNull(loaded.inventory.bazaarAuction.auctionDuration);
+        assertEquals(14, loaded.inventory.bazaarAuction.auctionDuration.days);
     }
 
     @Test
     void theDaysAreBroughtIntoTheRangeOnLoading() {
         ModConfig low = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":1}}}", ModConfig.class);
         ModConfig.repairInventory(low);
-        assertEquals(3, low.inventory.auctionDuration.days, "2 Days gibt es schon als Knopf");
+        assertEquals(3, low.inventory.bazaarAuction.auctionDuration.days, "2 Days gibt es schon als Knopf");
 
         ModConfig high = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":40}}}", ModConfig.class);
         ModConfig.repairInventory(high);
-        assertEquals(14, high.inventory.auctionDuration.days, "14 ist das Hoechste im Auktionshaus");
+        assertEquals(14, high.inventory.bazaarAuction.auctionDuration.days, "14 ist das Hoechste im Auktionshaus");
 
         ModConfig zero = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":0}}}", ModConfig.class);
         ModConfig.repairInventory(zero);
-        assertEquals(3, zero.inventory.auctionDuration.days);
+        assertEquals(3, zero.inventory.bazaarAuction.auctionDuration.days);
     }
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
-        Field field = ModConfig.InventoryCategory.class.getField("auctionDuration");
+        Field field = ModConfig.BazaarAuctionCategory.class.getField("auctionDuration");
         assertFalse(Update263Scope.categoryFields().contains(field), "Auction duration gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
     }
 
@@ -73,13 +73,13 @@ class ModConfigAuctionDurationTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig c = new ModConfig();
-            c.inventory.auctionDuration.enabled = true;
+            c.inventory.bazaarAuction.auctionDuration.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
             assertTrue(FeatureGate.auctionDuration(), "mit dem 26.3-Schalter aus bleibt der Knopf an");
             c.update263.enabled = true;
             assertTrue(FeatureGate.auctionDuration());
-            c.inventory.auctionDuration.enabled = false;
+            c.inventory.bazaarAuction.auctionDuration.enabled = false;
             assertFalse(FeatureGate.auctionDuration());
         } finally {
             ModConfig.INSTANCE = saved;

@@ -33,7 +33,7 @@ public final class ShopPrices implements ShopValue.Prices {
      * liegt bei etwa 6.000) machte 12 Milliarden daraus.
      */
     public static ShopPrices forSacks(boolean sellOffer) {
-        return new ShopPrices(sellOffer, com.shokiteufel.shokimod.data.ModConfig.INSTANCE.inventory.sackValue.auctionPrices);
+        return new ShopPrices(sellOffer, com.shokiteufel.shokimod.data.ModConfig.INSTANCE.inventory.sacks.sackValue.auctionPrices);
     }
 
     /**

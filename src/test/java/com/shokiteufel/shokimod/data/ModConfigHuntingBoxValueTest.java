@@ -16,7 +16,7 @@ class ModConfigHuntingBoxValueTest {
 
     @Test
     void itIsOffFromTheStartWithTheChosenDefaults() {
-        ModConfig.HuntingBoxValueCategory c = new ModConfig().inventory.huntingBoxValue;
+        ModConfig.HuntingBoxValueCategory c = new ModConfig().inventory.sacks.huntingBoxValue;
         assertFalse(c.enabled, "neue Funktionen sind von Haus aus aus");
         assertTrue(c.tooltip, "ist die Funktion an, steht der Preis auch in der Beschreibung");
         assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
@@ -26,43 +26,43 @@ class ModConfigHuntingBoxValueTest {
     @Test
     void theChoicesSurviveSavingAndLoading() {
         ModConfig c = new ModConfig();
-        c.inventory.huntingBoxValue.enabled = true;
-        c.inventory.huntingBoxValue.tooltip = false;
-        c.inventory.huntingBoxValue.mode = ModConfig.SackValueMode.SELL_ORDER;
-        c.inventory.huntingBoxValue.position = ModConfig.ShopValuePosition.HUD_EDITOR;
+        c.inventory.sacks.huntingBoxValue.enabled = true;
+        c.inventory.sacks.huntingBoxValue.tooltip = false;
+        c.inventory.sacks.huntingBoxValue.mode = ModConfig.SackValueMode.SELL_ORDER;
+        c.inventory.sacks.huntingBoxValue.position = ModConfig.ShopValuePosition.HUD_EDITOR;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
-        assertTrue(again.inventory.huntingBoxValue.enabled);
-        assertFalse(again.inventory.huntingBoxValue.tooltip);
-        assertEquals(ModConfig.SackValueMode.SELL_ORDER, again.inventory.huntingBoxValue.mode);
-        assertEquals(ModConfig.ShopValuePosition.HUD_EDITOR, again.inventory.huntingBoxValue.position);
+        assertTrue(again.inventory.sacks.huntingBoxValue.enabled);
+        assertFalse(again.inventory.sacks.huntingBoxValue.tooltip);
+        assertEquals(ModConfig.SackValueMode.SELL_ORDER, again.inventory.sacks.huntingBoxValue.mode);
+        assertEquals(ModConfig.ShopValuePosition.HUD_EDITOR, again.inventory.sacks.huntingBoxValue.position);
     }
 
     @Test
     void aFileFromBeforeGetsTheDefaults() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{},\"bazaar\":{}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.huntingBoxValue);
-        assertFalse(loaded.inventory.huntingBoxValue.enabled);
-        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, loaded.inventory.huntingBoxValue.mode);
+        assertNotNull(loaded.inventory.sacks.huntingBoxValue);
+        assertFalse(loaded.inventory.sacks.huntingBoxValue.enabled);
+        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, loaded.inventory.sacks.huntingBoxValue.mode);
     }
 
     @Test
     void anExplicitNullBlockOrValueIsRepairedOnLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"huntingBoxValue\":null}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertNotNull(loaded.inventory.huntingBoxValue);
+        assertNotNull(loaded.inventory.sacks.huntingBoxValue);
 
         ModConfig second = ModConfig.GSON.fromJson("{\"inventory\":{\"huntingBoxValue\":{\"mode\":null,\"position\":null}}}", ModConfig.class);
         ModConfig.repairInventory(second);
-        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, second.inventory.huntingBoxValue.mode);
-        assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, second.inventory.huntingBoxValue.position);
+        assertEquals(ModConfig.SackValueMode.INSTANT_SELL, second.inventory.sacks.huntingBoxValue.mode);
+        assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, second.inventory.sacks.huntingBoxValue.position);
     }
 
     // ------------------------------------------------------------------ keine 26.3-Funktion
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
-        Field field = ModConfig.InventoryCategory.class.getField("huntingBoxValue");
+        Field field = ModConfig.SacksCategory.class.getField("huntingBoxValue");
         assertFalse(Update263Scope.categoryFields().contains(field), "Hunting Box value gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
     }
 
@@ -71,13 +71,13 @@ class ModConfigHuntingBoxValueTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig c = new ModConfig();
-            c.inventory.huntingBoxValue.enabled = true;
+            c.inventory.sacks.huntingBoxValue.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
             assertTrue(FeatureGate.huntingBoxValue(), "mit dem 26.3-Schalter aus bleibt Hunting Box value an");
             c.update263.enabled = true;
             assertTrue(FeatureGate.huntingBoxValue());
-            c.inventory.huntingBoxValue.enabled = false;
+            c.inventory.sacks.huntingBoxValue.enabled = false;
             assertFalse(FeatureGate.huntingBoxValue());
         } finally {
             ModConfig.INSTANCE = saved;
@@ -98,8 +98,8 @@ class ModConfigHuntingBoxValueTest {
             panel.setPosition(0.3f, 0.4f);
             panel.setScale(1.5f);
             panel.setAlpha(0.5f);
-            assertEquals(0.3f, ModConfig.INSTANCE.inventory.huntingBoxValue.hudX);
-            assertEquals(0.4f, ModConfig.INSTANCE.inventory.huntingBoxValue.hudY);
+            assertEquals(0.3f, ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudX);
+            assertEquals(0.4f, ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.hudY);
             assertEquals(1.5f, panel.scale());
             assertEquals(0.5f, panel.alpha());
             assertEquals(0.3f, panel.x());

@@ -44,9 +44,7 @@ public final class Update263Scope {
             new Entry(ModConfig.GardenCategory.class, "shoppingList"),
             new Entry(ModConfig.GardenCategory.class, "rewardWarning"),
             new Entry(ModConfig.GardenCategory.class, "plots"),
-            // Inventory (Bazaar flips ist aelter und bleibt)
-            new Entry(ModConfig.InventoryCategory.class, "auctions"),
-            new Entry(ModConfig.InventoryCategory.class, "bazaar"),
+            // Inventory: Estimated Item Value (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House, siehe unten; Bazaar flips ist aelter und bleibt)
             new Entry(ModConfig.InventoryCategory.class, "itemValue"));
 
     /** Einzelne Eintraege in Reitern, die auch Aelteres enthalten. Ein Ordner steht mit seinem Kopf hier und nimmt alles mit, was in ihm liegt */
@@ -56,7 +54,10 @@ public final class Update263Scope {
             new Entry(ModConfig.FishingCategory.class, "compactDoubleHookPosition"),
             // Slayer: die Ordner "Cocoon" und "Spawn particles"
             new Entry(ModConfig.SlayerCategory.class, "cocoonFolder"),
-            new Entry(ModConfig.SlayerCategory.class, "spawnParticleFolder"));
+            new Entry(ModConfig.SlayerCategory.class, "spawnParticleFolder"),
+            // Inventory > Bazaar / Auction House: die Ordner Auction house und Bazaar kamen mit 2.4.10 dazu
+            new Entry(ModConfig.BazaarAuctionCategory.class, "auctions"),
+            new Entry(ModConfig.BazaarAuctionCategory.class, "bazaar"));
 
     private static final List<Field> CATEGORY_FIELDS = resolve(CATEGORIES);
     private static final List<Field> OPTION_FIELDS = resolve(OPTIONS);

@@ -238,7 +238,7 @@ public final class HuntingBoxValue {
     /** Das Ergebnis zur offenen Seite in der gewaehlten Preisart, oder null ohne Fenster */
     public static Report report() {
         if (!active()) return null;
-        ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.huntingBoxValue;
+        ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         ShopPrices prices = new ShopPrices(c.mode == ModConfig.SackValueMode.SELL_ORDER);
         synchronized (pages) {
             return report(stacks, pages, totalPages, System.currentTimeMillis(), prices::valueOfItem);
@@ -402,7 +402,7 @@ public final class HuntingBoxValue {
     /** Fuer den Gegenstand unter dem Zeiger: In der Hunting Box kommen die Preise dazu. Gerufen in jedem Bild, in dem die Beschreibung steht - darum eine Sekunde gemerkt */
     private static void onTooltip(ItemStack stack, List<Component> lines) {
         if (lines == null || stack == null || stack.isEmpty() || !FeatureGate.huntingBoxValue() || !GameState.Server.isSkyblock()) return;
-        ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.huntingBoxValue;
+        ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         if (!c.tooltip) return;
         if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) || !isBoxTitle(screen.getTitle().getString().replaceAll("§.", ""))) return;
 

@@ -39,7 +39,7 @@ public final class HuntingBoxValueHud {
 
     /** Soll der Kasten jetzt gezeichnet werden? */
     public static boolean shownNow() {
-        if (!ModConfig.INSTANCE.inventory.huntingBoxValue.enabled) return false;
+        if (!ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.enabled) return false;
         return HuntingBoxValue.active() || HudEditorScreen.isOpen();
     }
 
@@ -92,7 +92,7 @@ public final class HuntingBoxValueHud {
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
-        ModConfig.HuntingBoxValueCategory cfg = ModConfig.INSTANCE.inventory.huntingBoxValue;
+        ModConfig.HuntingBoxValueCategory cfg = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         HuntingBoxValue.Report report = HuntingBoxValue.report();
         boolean editor = HudEditorScreen.isOpen();
         if (report == null) {
@@ -134,7 +134,7 @@ public final class HuntingBoxValueHud {
 
         double localX = (mouseX - left) / scale - HudPanel.padding();
         Font font = client.font;
-        ModConfig.HuntingBoxValueCategory cfg = ModConfig.INSTANCE.inventory.huntingBoxValue;
+        ModConfig.HuntingBoxValueCategory cfg = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         if (!RecipeCostHud.onButton(localX, font.width(TITLE + TITLE_GAP), font.width(cfg.mode.toString()))) return false;
         cfg.mode = cfg.mode.other();
         ModConfig.INSTANCE.saveNow();
@@ -171,7 +171,7 @@ public final class HuntingBoxValueHud {
 
     /** Das Fenster, neben dem der Kasten steht, oder null, wenn der gesetzte Platz gilt (Einstellung, HUD-Editor, keine Hunting Box offen) */
     private static AbstractContainerScreen<?> windowToAnchor() {
-        if (ModConfig.INSTANCE.inventory.huntingBoxValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
+        if (ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
         Screen screen = Minecraft.getInstance().gui.screen();
         return screen instanceof AbstractContainerScreen<?> container && HuntingBoxValue.active() ? container : null;
     }

@@ -63,7 +63,7 @@ public class SearchOverlayScreen extends Screen {
 
     @Override
     protected void init() {
-        ModConfig.SearchOverlayCategory c = ModConfig.INSTANCE.inventory.searchOverlay;
+        ModConfig.SearchOverlayCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.searchOverlay;
         int rowWidth = Math.max(220, (int) (width * 0.4));
         int left = (width - rowWidth) / 2;
         int suggestionCount = Math.max(0, c.maxSuggestions);

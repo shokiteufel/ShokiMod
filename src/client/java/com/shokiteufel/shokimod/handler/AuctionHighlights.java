@@ -67,7 +67,7 @@ public final class AuctionHighlights {
     }
 
     private static ModConfig.AuctionHouseHelpersCategory cfg() {
-        return ModConfig.INSTANCE.inventory.auctions;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
     }
 
     // ------------------------------------------------------------------ reine Teile

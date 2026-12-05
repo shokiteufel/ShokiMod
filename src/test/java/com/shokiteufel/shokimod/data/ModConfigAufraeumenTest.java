@@ -3,6 +3,7 @@ package com.shokiteufel.shokimod.data;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.notenoughupdates.moulconfig.annotations.Category;
+import io.github.notenoughupdates.moulconfig.annotations.ConfigOption;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
@@ -24,6 +25,12 @@ class ModConfigAufraeumenTest {
         Field f = in.getField(feld);
         Category c = f.getAnnotation(Category.class);
         return c == null ? null : c.name();
+    }
+
+    /** Der Name eines Ordners (Accordion): steht im Eintrag, nicht im Reiter */
+    private static String ordnerName(Class<?> in, String feld) throws Exception {
+        ConfigOption o = in.getField(feld).getAnnotation(ConfigOption.class);
+        return o == null ? null : o.name();
     }
 
     @Test
@@ -51,16 +58,19 @@ class ModConfigAufraeumenTest {
     @Test
     void theBazaarFlipsAreASubTabOfInventoryAndNoTabOnTop() throws Exception {
         assertNull(kategorieName(ModConfig.class, "bazaar"), "oben gibt es keinen Reiter Bazaar mehr");
-        assertEquals("Bazaar flips", kategorieName(ModConfig.InventoryCategory.class, "flips"));
-        assertEquals("Bazaar", kategorieName(ModConfig.InventoryCategory.class, "bazaar"), "die Hilfen im Basar heissen weiter Bazaar");
+        // Seit 2.11.9 sind beide Ordner im Unter-Reiter Bazaar / Auction House (kein eigener Unter-Reiter mehr)
+        assertEquals("Bazaar / Auction House", kategorieName(ModConfig.InventoryCategory.class, "bazaarAuction"));
+        assertNull(kategorieName(ModConfig.BazaarAuctionCategory.class, "flips"), "ein Ordner, kein Reiter");
+        assertEquals("Bazaar flips", ordnerName(ModConfig.BazaarAuctionCategory.class, "flips"));
+        assertEquals("Bazaar", ordnerName(ModConfig.BazaarAuctionCategory.class, "bazaar"), "die Hilfen im Basar heissen weiter Bazaar");
     }
 
     @Test
     void aFreshConfigCarriesTheFlipsInInventory() {
         ModConfig c = new ModConfig();
         assertNull(c.bazaar, "das alte Feld ist nur zum Uebernehmen da");
-        assertEquals(ModConfig.SellTax.PLAIN, c.inventory.flips.tax);
-        assertEquals(1000f, c.inventory.flips.minPerDay);
+        assertEquals(ModConfig.SellTax.PLAIN, c.inventory.bazaarAuction.flips.tax);
+        assertEquals(1000f, c.inventory.bazaarAuction.flips.minPerDay);
     }
 
     @Test
@@ -68,32 +78,34 @@ class ModConfigAufraeumenTest {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"bazaar\":{\"tax\":\"COMMUNITY\",\"minPerDay\":2500.0}}", ModConfig.class);
         assertNotNull(loaded.bazaar);
         assertTrue(ModConfig.migrateBazaarFlips(loaded));
-        assertEquals(ModConfig.SellTax.COMMUNITY, loaded.inventory.flips.tax);
-        assertEquals(2500f, loaded.inventory.flips.minPerDay);
+        assertEquals(ModConfig.SellTax.COMMUNITY, loaded.inventory.bazaarAuction.flips.tax);
+        assertEquals(2500f, loaded.inventory.bazaarAuction.flips.minPerDay);
         assertNull(loaded.bazaar);
         assertFalse(ModConfig.migrateBazaarFlips(loaded), "ein zweiter Lauf findet nichts mehr");
         JsonObject root = JsonParser.parseString(ModConfig.GSON.toJson(loaded)).getAsJsonObject();
         assertFalse(root.has("bazaar"), "oben wird nichts mehr geschrieben");
-        assertEquals("COMMUNITY", root.getAsJsonObject("inventory").getAsJsonObject("flips").get("tax").getAsString());
+        assertEquals("COMMUNITY", root.getAsJsonObject("inventory").getAsJsonObject("bazaarAuction").getAsJsonObject("flips").get("tax").getAsString());
     }
 
     @Test
     void aFileWithTheFlipsAlreadyInInventoryIsLeftAlone() {
+        // Eine Datei von vor 2.11.9 traegt die Flips noch in inventory.flips: Sie zieht mit den anderen in den Unter-Reiter um
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"flips\":{\"tax\":\"FLIPPER\",\"minPerDay\":300.0}}}", ModConfig.class);
         assertFalse(ModConfig.migrateBazaarFlips(loaded));
-        assertEquals(ModConfig.SellTax.FLIPPER, loaded.inventory.flips.tax);
-        assertEquals(300f, loaded.inventory.flips.minPerDay);
+        assertTrue(ModConfig.migrateInventoryGroups(loaded));
+        assertEquals(ModConfig.SellTax.FLIPPER, loaded.inventory.bazaarAuction.flips.tax);
+        assertEquals(300f, loaded.inventory.bazaarAuction.flips.minPerDay);
     }
 
     @Test
     void anUnknownTaxIsRepairedToThePlainRate() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"flips\":{\"tax\":\"NOPE\"}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertEquals(ModConfig.SellTax.PLAIN, loaded.inventory.flips.tax);
+        assertEquals(ModConfig.SellTax.PLAIN, loaded.inventory.bazaarAuction.flips.tax);
         ModConfig second = ModConfig.GSON.fromJson("{\"inventory\":{\"flips\":null}}", ModConfig.class);
         ModConfig.repairInventory(second);
-        assertNotNull(second.inventory.flips);
-        assertEquals(ModConfig.SellTax.PLAIN, second.inventory.flips.tax);
+        assertNotNull(second.inventory.bazaarAuction.flips);
+        assertEquals(ModConfig.SellTax.PLAIN, second.inventory.bazaarAuction.flips.tax);
     }
 
     @Test

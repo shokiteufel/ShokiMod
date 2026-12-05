@@ -206,7 +206,7 @@ class RecipeCostHudTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            assertFalse(ModConfig.INSTANCE.inventory.recipeCost.enabled);
+            assertFalse(ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.enabled);
             assertFalse(RecipeCostHud.shownNow());
         } finally {
             ModConfig.INSTANCE = saved;
@@ -218,7 +218,7 @@ class RecipeCostHudTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig c = new ModConfig();
-            c.inventory.recipeCost.enabled = true;
+            c.inventory.bazaarAuction.recipeCost.enabled = true;
             ModConfig.INSTANCE = c;
             assertFalse(RecipeCostHud.shownNow());
         } finally {

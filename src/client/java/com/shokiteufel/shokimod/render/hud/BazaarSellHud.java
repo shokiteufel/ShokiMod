@@ -19,7 +19,7 @@ public final class BazaarSellHud {
 
     /** Soll der Kasten jetzt gezeichnet werden? */
     public static boolean shownNow() {
-        if (!ModConfig.INSTANCE.inventory.bazaar.bestSellMethod) return false;
+        if (!ModConfig.INSTANCE.inventory.bazaarAuction.bazaar.bestSellMethod) return false;
         return BazaarHelpers.sellDifference() != null || HudEditorScreen.isOpen();
     }
 

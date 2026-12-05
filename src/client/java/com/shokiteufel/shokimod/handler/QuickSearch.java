@@ -46,7 +46,7 @@ public final class QuickSearch {
     }
 
     private static ModConfig.QuickSearchCategory config() {
-        return ModConfig.INSTANCE.inventory.quickSearch;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.quickSearch;
     }
 
     /** Beim Start: bei jedem Aufbau eines Fensters nachsehen, ob Knoepfe dazukommen (auch nach einer Groessenaenderung und nach der Rueckkehr vom Eingabefenster) */

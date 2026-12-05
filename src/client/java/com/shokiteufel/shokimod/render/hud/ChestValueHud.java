@@ -40,7 +40,7 @@ public final class ChestValueHud {
 
     /** Soll der Kasten jetzt gezeichnet werden? */
     public static boolean shownNow() {
-        if (!ModConfig.INSTANCE.inventory.chestValue.enabled) return false;
+        if (!ModConfig.INSTANCE.inventory.sacks.chestValue.enabled) return false;
         return ChestValue.active() || HudEditorScreen.isOpen();
     }
 
@@ -99,7 +99,7 @@ public final class ChestValueHud {
 
     /** Das Fenster, neben dem der Kasten steht, oder null, wenn der gesetzte Platz gilt (Einstellung, HUD-Editor, keine Seite offen) */
     private static AbstractContainerScreen<?> windowToAnchor() {
-        if (ModConfig.INSTANCE.inventory.chestValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
+        if (ModConfig.INSTANCE.inventory.sacks.chestValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
         Screen screen = Minecraft.getInstance().gui.screen();
         return screen instanceof AbstractContainerScreen<?> container && ChestValue.active() ? container : null;
     }

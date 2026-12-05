@@ -210,7 +210,7 @@ class BazaarHelpersTest {
 
     @Test
     void everythingIsOffFromTheStartAndTheGateFollows() {
-        ModConfig.BazaarHelpersCategory c = ModConfig.INSTANCE.inventory.bazaar;
+        ModConfig.BazaarHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.bazaar;
         assertFalse(c.purchaseHelper);
         assertFalse(c.orderHelper);
         assertFalse(c.bestSellMethod);

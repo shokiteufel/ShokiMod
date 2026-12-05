@@ -112,7 +112,7 @@ class ModConfigMisc5Test {
 
     @Test
     void theAuctionHighlightsAreOffFromTheStartWithSkyHannisColours() {
-        ModConfig.AuctionHouseHelpersCategory a = new ModConfig().inventory.auctions;
+        ModConfig.AuctionHouseHelpersCategory a = new ModConfig().inventory.bazaarAuction.auctions;
         assertFalse(a.highlightAuctions, "bei SkyHanni an, hier aus");
         assertFalse(a.highlightUnderbid);
         assertEquals(0x55FF55, ColourText.rgb(a.soldColour, 0), "gruen");
@@ -124,12 +124,12 @@ class ModConfigMisc5Test {
 
     @Test
     void eachAuctionSwitchOpensTheGateAndTheLocation() {
-        with(c -> c.inventory.auctions.highlightAuctions = true, () -> {
+        with(c -> c.inventory.bazaarAuction.auctions.highlightAuctions = true, () -> {
             assertTrue(FeatureGate.auctionHighlights());
             assertTrue(FeatureGate.location());
             assertFalse(FeatureGate.auctionUnderbid(), "das Kopieren des Preises ist eine andere Funktion");
         });
-        with(c -> c.inventory.auctions.highlightUnderbid = true, () -> {
+        with(c -> c.inventory.bazaarAuction.auctions.highlightUnderbid = true, () -> {
             assertTrue(FeatureGate.auctionHighlights());
             assertTrue(FeatureGate.location());
         });
@@ -138,29 +138,29 @@ class ModConfigMisc5Test {
     @Test
     void theAuctionChoicesSurviveSavingAndLoading() {
         ModConfig c = new ModConfig();
-        c.inventory.auctions.highlightAuctions = true;
-        c.inventory.auctions.highlightUnderbid = true;
-        c.inventory.auctions.soldColour = ColourText.ofRgb(0x112233);
-        c.inventory.auctions.expiredColour = ColourText.ofRgb(0x445566);
-        c.inventory.auctions.underbidColour = ColourText.ofRgb(0x778899);
+        c.inventory.bazaarAuction.auctions.highlightAuctions = true;
+        c.inventory.bazaarAuction.auctions.highlightUnderbid = true;
+        c.inventory.bazaarAuction.auctions.soldColour = ColourText.ofRgb(0x112233);
+        c.inventory.bazaarAuction.auctions.expiredColour = ColourText.ofRgb(0x445566);
+        c.inventory.bazaarAuction.auctions.underbidColour = ColourText.ofRgb(0x778899);
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         ModConfig.repairInventory(again);
-        assertTrue(again.inventory.auctions.highlightAuctions);
-        assertTrue(again.inventory.auctions.highlightUnderbid);
-        assertEquals(0x112233, ColourText.rgb(again.inventory.auctions.soldColour, 0));
-        assertEquals(0x445566, ColourText.rgb(again.inventory.auctions.expiredColour, 0));
-        assertEquals(0x778899, ColourText.rgb(again.inventory.auctions.underbidColour, 0));
+        assertTrue(again.inventory.bazaarAuction.auctions.highlightAuctions);
+        assertTrue(again.inventory.bazaarAuction.auctions.highlightUnderbid);
+        assertEquals(0x112233, ColourText.rgb(again.inventory.bazaarAuction.auctions.soldColour, 0));
+        assertEquals(0x445566, ColourText.rgb(again.inventory.bazaarAuction.auctions.expiredColour, 0));
+        assertEquals(0x778899, ColourText.rgb(again.inventory.bazaarAuction.auctions.underbidColour, 0));
     }
 
     @Test
     void anAuctionFileFromBeforeGetsTheDefaultColours() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{\"autoCopyUnderbid\":true}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertTrue(loaded.inventory.auctions.autoCopyUnderbid, "was in der Datei stand, bleibt");
-        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.auctions.soldColour, 0));
-        assertTrue(loaded.inventory.auctions.soldColour.indexOf(':') >= 0, "im Format des Waehlers");
-        assertTrue(loaded.inventory.auctions.expiredColour.indexOf(':') >= 0);
-        assertTrue(loaded.inventory.auctions.underbidColour.indexOf(':') >= 0);
+        assertTrue(loaded.inventory.bazaarAuction.auctions.autoCopyUnderbid, "was in der Datei stand, bleibt");
+        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.soldColour, 0));
+        assertTrue(loaded.inventory.bazaarAuction.auctions.soldColour.indexOf(':') >= 0, "im Format des Waehlers");
+        assertTrue(loaded.inventory.bazaarAuction.auctions.expiredColour.indexOf(':') >= 0);
+        assertTrue(loaded.inventory.bazaarAuction.auctions.underbidColour.indexOf(':') >= 0);
     }
 
     @Test
@@ -168,10 +168,10 @@ class ModConfigMisc5Test {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{\"soldColour\":null,\"expiredColour\":\"00FF00\",\"underbidColour\":\"???\"}}}",
                 ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.auctions.soldColour, 0), "null ergibt die Vorgabe");
-        assertEquals(0x00FF00, ColourText.rgb(loaded.inventory.auctions.expiredColour, 0), "ein alter Hexwert bleibt der Wert");
-        assertTrue(loaded.inventory.auctions.expiredColour.indexOf(':') >= 0, "und wird fuer den Waehler umgeschrieben");
-        assertEquals(0xFFAA00, ColourText.rgb(loaded.inventory.auctions.underbidColour, 0), "Unlesbares ergibt die Vorgabe");
+        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.soldColour, 0), "null ergibt die Vorgabe");
+        assertEquals(0x00FF00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.expiredColour, 0), "ein alter Hexwert bleibt der Wert");
+        assertTrue(loaded.inventory.bazaarAuction.auctions.expiredColour.indexOf(':') >= 0, "und wird fuer den Waehler umgeschrieben");
+        assertEquals(0xFFAA00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.underbidColour, 0), "Unlesbares ergibt die Vorgabe");
     }
 
     // ---- Skill progress ----
@@ -288,8 +288,9 @@ class ModConfigMisc5Test {
     @Test
     void theAuctionHouseHasTheNewOptionsBeforeTheOldOnesInSkyHannisOrder() {
         Ergebnis e = verarbeiten();
-        ProcessedCategory auctions = nach(e, "InventoryCategory.auctions");
-        assertNotNull(auctions, "Inventory > Auction house");
+        // Seit 2.11.9 ein Ordner im Unter-Reiter Bazaar / Auction House
+        ProcessedCategory auctions = nach(e, "InventoryCategory.bazaarAuction");
+        assertNotNull(auctions, "Inventory > Bazaar / Auction House");
         assertInOrder(optionNames(auctions), "Auction house", "Highlight Auctions", "Sold Color", "Expired Color", "Highlight Underbid Auctions", "Underbid Color",
                 "Auto copy underbid price", "Copy underbid key");
         for (String name : new String[] {"Sold Color", "Expired Color", "Underbid Color"}) {

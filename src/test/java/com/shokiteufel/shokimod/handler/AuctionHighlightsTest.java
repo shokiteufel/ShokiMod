@@ -119,7 +119,7 @@ class AuctionHighlightsTest {
 
     @Test
     void theColoursComeFromTheSettings() {
-        ModConfig.AuctionHouseHelpersCategory c = new ModConfig().inventory.auctions;
+        ModConfig.AuctionHouseHelpersCategory c = new ModConfig().inventory.bazaarAuction.auctions;
         assertEquals(0x55FF55, AuctionHighlights.rgbOf(Mark.SOLD, c), "gruen");
         assertEquals(0xFF5555, AuctionHighlights.rgbOf(Mark.EXPIRED, c), "rot");
         assertEquals(0xFFAA00, AuctionHighlights.rgbOf(Mark.UNDERBID, c), "gold");

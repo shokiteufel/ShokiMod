@@ -160,7 +160,7 @@ public final class RecipeCost {
     public static Cost cost() {
         Recipe current = recipe;
         if (current == null) return null;
-        return compute(current, ModConfig.INSTANCE.inventory.recipeCost.mode != ModConfig.RecipeCostMode.BUY_ORDER, prices);
+        return compute(current, ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.mode != ModConfig.RecipeCostMode.BUY_ORDER, prices);
     }
 
     // ------------------------------------------------------------------ Erkennen

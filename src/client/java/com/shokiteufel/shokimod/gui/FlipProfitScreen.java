@@ -108,7 +108,7 @@ public class FlipProfitScreen extends Screen {
     }
 
     private static ModConfig.BazaarCategory cfg() {
-        return ModConfig.INSTANCE.inventory.flips;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.flips;
     }
 
     private int left() {

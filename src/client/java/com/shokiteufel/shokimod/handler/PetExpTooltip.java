@@ -156,7 +156,7 @@ public final class PetExpTooltip {
 
     private static void onTooltip(ItemStack stack, List<Component> lines) {
         if (lines == null || lines.isEmpty() || !FeatureGate.petExpTooltip() || !GameState.Server.isSkyblock()) return;
-        if (!ModConfig.INSTANCE.inventory.petExpTooltip.showAlways && !shiftDown()) return;
+        if (!ModConfig.INSTANCE.inventory.pets.petExpTooltip.showAlways && !shiftDown()) return;
         Info info = infoOf(stack);
         if (info == null) return;
         // Die Tabellen laden im Hintergrund; solange sie fehlen, gibt es nichts zu zeigen

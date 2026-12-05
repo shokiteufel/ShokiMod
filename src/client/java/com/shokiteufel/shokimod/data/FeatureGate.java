@@ -347,7 +347,7 @@ public final class FeatureGate {
     /** Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions: Manage Auctions lesen und Plaetze markieren - nur wenn eines von beiden an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean auctionHighlights() {
         if (!update263()) return false;
-        ModConfig.AuctionHouseHelpersCategory c = ModConfig.INSTANCE.inventory.auctions;
+        ModConfig.AuctionHouseHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
         return c.highlightAuctions || c.highlightUnderbid;
     }
 
@@ -360,14 +360,14 @@ public final class FeatureGate {
     /** Inventory > Auction house: das Fenster zum Einstellen lesen und auf die Taste achten - nur wenn eines von beiden an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean auctionUnderbid() {
         if (!update263()) return false;
-        ModConfig.AuctionHouseHelpersCategory c = ModConfig.INSTANCE.inventory.auctions;
+        ModConfig.AuctionHouseHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
         return c.autoCopyUnderbid || c.hasCopyKey();
     }
 
     /** Inventory > Bazaar: Fenster des Basars lesen, Plaetze markieren, Suchen mitschreiben - nur wenn eine der Hilfen an ist (auch Order icons und Order prices). Braucht den Ort (nur in SkyBlock) */
     public static boolean bazaarHelpers() {
         if (!update263()) return false;
-        ModConfig.BazaarHelpersCategory c = ModConfig.INSTANCE.inventory.bazaar;
+        ModConfig.BazaarHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.bazaar;
         return c.purchaseHelper || c.orderHelper || c.orderIcons || c.bestSellMethod || c.cancelledBuyOrderClipboard || c.orderPrices;
     }
 
@@ -384,7 +384,7 @@ public final class FeatureGate {
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean recipeCost() {
-        return ModConfig.INSTANCE.inventory.recipeCost.enabled;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.enabled;
     }
 
     /**
@@ -422,7 +422,7 @@ public final class FeatureGate {
      * bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean huntingBoxValue() {
-        return ModConfig.INSTANCE.inventory.huntingBoxValue.enabled;
+        return ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.enabled;
     }
 
     /**
@@ -438,7 +438,7 @@ public final class FeatureGate {
      * hier bewusst nicht gefragt. Wird beim Zeichnen jedes Platzes gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
      */
     public static boolean petLevel() {
-        return ModConfig.INSTANCE.inventory.petLevel.enabled;
+        return ModConfig.INSTANCE.inventory.pets.petLevel.enabled;
     }
 
     /**
@@ -454,7 +454,7 @@ public final class FeatureGate {
      * nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean sackValue() {
-        return ModConfig.INSTANCE.inventory.sackValue.enabled;
+        return ModConfig.INSTANCE.inventory.sacks.sackValue.enabled;
     }
 
     /**
@@ -462,7 +462,7 @@ public final class FeatureGate {
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean chestValue() {
-        return ModConfig.INSTANCE.inventory.chestValue.enabled;
+        return ModConfig.INSTANCE.inventory.sacks.chestValue.enabled;
     }
 
     /**
@@ -470,7 +470,7 @@ public final class FeatureGate {
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean sackOverview() {
-        return ModConfig.INSTANCE.inventory.sackOverview.enabled;
+        return ModConfig.INSTANCE.inventory.sacks.sackOverview.enabled;
     }
 
     /**
@@ -478,7 +478,7 @@ public final class FeatureGate {
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean auctionDuration() {
-        return ModConfig.INSTANCE.inventory.auctionDuration.enabled;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.auctionDuration.enabled;
     }
 
     /**
@@ -487,7 +487,7 @@ public final class FeatureGate {
      * gefragt.
      */
     public static boolean searchOverlay() {
-        ModConfig.SearchOverlayCategory c = ModConfig.INSTANCE.inventory.searchOverlay;
+        ModConfig.SearchOverlayCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.searchOverlay;
         return c.enableBazaar || c.enableAuctionHouse || c.enableIronmanAuctionHouse;
     }
 
@@ -496,7 +496,7 @@ public final class FeatureGate {
      * der Titel des Fensters ({@code SearchOverlayRules.placeFor}). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean quickSearch() {
-        ModConfig.QuickSearchCategory c = ModConfig.INSTANCE.inventory.quickSearch;
+        ModConfig.QuickSearchCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.quickSearch;
         return c.enableBazaar || c.enableAuctionHouse;
     }
 
@@ -537,7 +537,7 @@ public final class FeatureGate {
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean petExpTooltip() {
-        return ModConfig.INSTANCE.inventory.petExpTooltip.enabled;
+        return ModConfig.INSTANCE.inventory.pets.petExpTooltip.enabled;
     }
 
     /**
@@ -554,7 +554,7 @@ public final class FeatureGate {
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean itemSearch() {
-        return ModConfig.INSTANCE.inventory.itemSearch.hasKey();
+        return ModConfig.INSTANCE.inventory.bazaarAuction.itemSearch.hasKey();
     }
 
     /** Misc > NPC Daily Limit Tracker: die Verkaufszeilen im Chat zaehlen - nur wenn er an ist. Braucht den Ort (nur in SkyBlock) */

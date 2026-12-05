@@ -56,7 +56,7 @@ public final class AuctionUnderbid {
     }
 
     private static ModConfig.AuctionHouseHelpersCategory cfg() {
-        return ModConfig.INSTANCE.inventory.auctions;
+        return ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
     }
 
     /** Ein Coin darunter - nie unter null */
