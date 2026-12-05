@@ -516,7 +516,7 @@ class ChocolateFactoryStatsTest {
     @Test
     void everythingElseShowsNothing() {
         assertNull(ChocolateFactoryStats.stackTip("Back", List.of("Click to go back!")));
-        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Available eggs: 3")));
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Click to open!")), "der Hitman zeigt nur Eier, wenn die Zeile da ist");
         assertNull(ChocolateFactoryStats.stackTip("Hand-Baked Chocolate", costing("1,000")));
         assertNull(ChocolateFactoryStats.stackTip("Coach Jackrabbit", costing("1,000")));
         assertNull(ChocolateFactoryStats.stackTip("Rabbit Shrine", costing("1,000")));
@@ -546,5 +546,31 @@ class ChocolateFactoryStatsTest {
         assertFalse(ChocolateFactoryStats.hasChocolateCost(MAXED_LORE));
         assertFalse(ChocolateFactoryStats.hasChocolateCost(List.of("Cost", "250 Copper")));
         assertFalse(ChocolateFactoryStats.hasChocolateCost(List.of()));
+    }
+
+    @Test
+    void theTimeTowerShowsItsChargesGreenWhileItRunsAndRedOtherwise() {
+        assertEquals(new ChocolateFactoryStats.Tip("1/3", 0xFF55FF55),
+                ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 1/3", "Status: ACTIVE 59m58s", "Next Charge: 7h59m58s")));
+        assertEquals(new ChocolateFactoryStats.Tip("2/3", 0xFFFF5555),
+                ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 2/3", "Status: INACTIVE", "Next Charge: 7h")));
+        assertEquals(new ChocolateFactoryStats.Tip("0/3", 0xFFFF5555), ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 0/3")), "ohne Zeile Status: nicht aktiv");
+    }
+
+    @Test
+    void theChargesComeBeforeTheTickOfTheHighestLevel() {
+        List<String> maxedTower = List.of("Charges: 3/3", "Status: INACTIVE", "Maxed out!");
+        assertEquals(new ChocolateFactoryStats.Tip("3/3", 0xFFFF5555), ChocolateFactoryStats.stackTip("Time Tower X", maxedTower));
+    }
+
+    @Test
+    void aTimeTowerNobodyKnowsShowsNothing() {
+        assertNull(ChocolateFactoryStats.stackTip("Time Tower", List.of("What does it do? Nobody knows...")));
+    }
+
+    @Test
+    void theHitmanShowsTheEggsToCollectOnlyWhenThereAreSome() {
+        assertEquals(new ChocolateFactoryStats.Tip("9", 0xFF55FF55), ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Available eggs: 9", "Purchased slots: 28/28")));
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Available eggs: 0", "Purchased slots: 28/28")));
     }
 }

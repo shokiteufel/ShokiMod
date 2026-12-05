@@ -567,9 +567,10 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   nicht feste Platznummern; der Stand wird nicht gespeichert, der Kasten steht nur im Fenster (und in „Hoppity“ und den Milestones mit dem letzten Stand); bei laufendem Time Tower steht die Zahl der
   Ladungen mit dabei (SkyHanni zeigt dann nur „Active“); die Plätze des Hitmans werden nie unter null gezählt. **Fehlt:** die Zeit bis zum besten Upgrade, „Full Hitman Slots“ und „Hitman Claims“
   (brauchen die Tabellen aus dem Repo von SkyHanni), das Kaninchen Mu im Time Tower (+0,7) und Einstein (7 statt 8 Stunden je Ladung); SkyHannis übrige Funktionen der Fabrik (Hervorhebung der
-  Upgrades, Warnungen, Tooltips, Tastenkürzel). Von Haus aus aus. **Seit 2.10.20 dazu** die Zahlen auf den Icons, SkyHannis „Show Stack Sizes“ (`CFInventory.onRenderItemTip`, `CFUpgrade.stackTip`:
+  Upgrades, Warnungen, Tooltips, Tastenkürzel). Von Haus aus aus. **Seit 2.11.0 dazu** die Zahlen auf den Icons, SkyHannis „Show Stack Sizes“ (`CFInventory.onRenderItemTip`, `CFUpgrade.stackTip`:
   Stufe der Mitarbeiter in der Farbe ihres Ranges, Stufe der Upgrades, grünes Häkchen auf der höchsten Stufe, ebenfalls ohne Code): erkannt an den Namen der Plätze („Rabbit Bro - [14] Employee“,
-  „Time Tower III“) statt an den Platznummern aus dem Repo; der Kasten steht nicht im HUD-Editor, sondern immer an seiner Standardlage.
+  „Time Tower III“) statt an den Platznummern aus dem Repo; der Kasten steht nicht im HUD-Editor, sondern immer an seiner Standardlage. Seit 2.11.1 zeigt der Time Tower auf seinem Icon die Ladungen (grün, solange er läuft, sonst rot) und der Hitman die Eier zum Abholen: das hat
+  SkyHanni nicht, es ist ein Wunsch.
 
 - **Visitor chat (seit 2.10.2)**, SkyHanni `features/garden/visitor/GardenVisitorChat.kt` (`hideChat`), `GardenVisitorCompactChat.kt` (`compactRewardChat`) und `VisitorPriceCalculator.kt`
   (`calculatePricePerCopper`) (am Klon gelesen, Stand 4.12.2026; LGPL-2.1): die Idee, die Sprechzeilen der Besucher auszublenden, den Block nach „OFFER ACCEPTED“ („REWARDS“ und die vier Zeichen

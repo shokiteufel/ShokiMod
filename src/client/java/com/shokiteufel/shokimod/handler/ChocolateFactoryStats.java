@@ -659,16 +659,47 @@ final class ChocolateFactoryStats {
         return false;
     }
 
+    /** Rein: Die erste Zeile, die das Muster trifft, oder null */
+    private static Matcher firstMatch(List<String> lines, Pattern pattern) {
+        for (String raw : lines) {
+            if (raw == null) continue;
+            Matcher m = pattern.matcher(raw.trim());
+            if (m.matches()) return m;
+        }
+        return null;
+    }
+
+    static final int TIP_GREEN = 0xFF55FF55;
+    static final int TIP_RED = 0xFFFF5555;
+
     /**
      * Rein: Die Zahl auf dem Icon eines Platzes, oder null (SkyHanni: "Show Stack Sizes", {@code CFUpgrade.stackTip}). Ein Mitarbeiter ("Rabbit Bro - [14] Employee") zeigt seine Stufe in der Farbe seines
      * Ranges (weiss, gruen, blau, lila, gold, hellrot, aqua, rot); ein Upgrade mit roemischer Stufe im Namen ("Time Tower III") und das Prestige ("Chocolate Factory VI") zeigen die Stufe in Weiss. Auf der
      * hoechsten Stufe steht ein gruenes Haekchen: bei Mitarbeitern und Upgrades, wenn keine Schokolade mehr kostet; beim Prestige, wenn die Zeile "Requires ... Chocolate this Prestige" fehlt. Ein Kaninchen
-     * ohne Stufe und alles andere bekommt nichts. Anders als bei SkyHanni sind es keine festen Platznummern aus dem Repo, sondern die Namen der Plaetze.
+     * ohne Stufe und alles andere bekommt nichts. Zwei Plaetze gehen eigene Wege (Wunsch des Users, 5.12.): Der Time Tower zeigt seine Ladungen "1/3" - gruen, solange er laeuft, sonst rot - und der Hitman
+     * die Eier zum Abholen (nur, wenn es welche gibt). Beides hat SkyHanni nicht. Anders als bei SkyHanni sind es keine festen Platznummern aus dem Repo, sondern die Namen der Plaetze.
      */
     static Tip stackTip(String rawName, List<String> lore) {
         String name = rawName == null ? "" : rawName.replaceAll("§.", "").trim();
         if (name.isEmpty()) return null;
         List<String> lines = lore == null ? List.of() : lore;
+
+        // Der Time Tower: seine Ladungen statt der Stufe, gruen solange er laeuft ("Status: ACTIVE ..."), sonst rot
+        Matcher charges = firstMatch(lines, TOWER_CHARGES);
+        if (charges != null) {
+            int current = toInt(charges.group(1));
+            int max = toInt(charges.group(2));
+            if (current < 0 || max < 0) return null;
+            Matcher status = firstMatch(lines, TOWER_STATUS);
+            boolean active = status != null && status.group(1).equalsIgnoreCase("ACTIVE");
+            return new Tip(current + "/" + max, active ? TIP_GREEN : TIP_RED);
+        }
+        // Der Hitman: die Eier, die man abholen kann
+        Matcher eggs = firstMatch(lines, HITMAN_EGGS);
+        if (eggs != null) {
+            int count = toInt(eggs.group(1));
+            return count > 0 ? new Tip(Integer.toString(count), TIP_GREEN) : null;
+        }
 
         Matcher employee = EMPLOYEE.matcher(name);
         if (employee.matches()) {

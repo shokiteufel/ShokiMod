@@ -6706,7 +6706,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Icon numbers", desc = "A small number in the corner of the icons in the /cf window: the level of every employee in the colour of its rank (white under 10, green, blue, purple, gold, pink, aqua, red), the tier of the upgrades and your prestige. A green tick means the highest level. Like SkyHanni's Show Stack Sizes.")
+        @ConfigOption(name = "Icon numbers", desc = "A small number in the corner of the icons in the /cf window: the level of every employee in the colour of its rank (white under 10, green, blue, purple, gold, pink, aqua, red), the tier of the upgrades and your prestige. A green tick means the highest level. The Time Tower shows its charges instead (green while it runs, red when it does not), and the Rabbit Hitman the eggs you can collect. Like SkyHanni's Show Stack Sizes.")
         @ConfigEditorBoolean
         public boolean iconNumbers = true;
 
