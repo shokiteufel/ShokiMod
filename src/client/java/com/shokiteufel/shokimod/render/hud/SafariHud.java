@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -112,6 +112,8 @@ public final class SafariHud {
                 case CHEST_VALUE -> ChestValueHud.shownNow();
                 // Im Garden; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case PEST_TIMER -> PestTimerHud.shownNow();
+                // Im Fenster /cf und in den beiden, die ihren Stand weiterzeigen; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case CHOCOLATE_FACTORY -> ChocolateFactoryHud.shownNow();
             };
         }
 
@@ -166,6 +168,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> "Crystal Hollows map";
                 case CHEST_VALUE -> "Chest value";
                 case PEST_TIMER -> "Pest timer";
+                case CHOCOLATE_FACTORY -> "Chocolate Factory";
             };
         }
 
@@ -259,6 +262,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudX;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudX;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudX;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudX;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
             };
         }
@@ -301,6 +305,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudY;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudY;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudY;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudY;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
             };
         }
@@ -343,6 +348,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudScale;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
             };
         }
@@ -490,6 +496,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.garden.pestTimer.hudX = x;
                     ModConfig.INSTANCE.garden.pestTimer.hudY = y;
                 }
+                case CHOCOLATE_FACTORY -> {
+                    ModConfig.INSTANCE.inventory.chocolateFactory.hudX = x;
+                    ModConfig.INSTANCE.inventory.chocolateFactory.hudY = y;
+                }
                 case CRYSTAL_MAP -> {
                     ModConfig.INSTANCE.mining.map.hudX = x;
                     ModConfig.INSTANCE.mining.map.hudY = y;
@@ -536,6 +546,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudAlpha;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
             };
         }
@@ -581,6 +592,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudAlpha = clamped;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudAlpha = clamped;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha = clamped;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
             }
         }
@@ -624,6 +636,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> ModConfig.INSTANCE.inventory.huntingBoxValue.hudScale = clamped;
                 case CHEST_VALUE -> ModConfig.INSTANCE.inventory.chestValue.hudScale = clamped;
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale = clamped;
+                case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;
             }
         }
@@ -709,6 +722,7 @@ public final class SafariHud {
                 case HUNTING_BOX_VALUE -> HuntingBoxValueHud.build();
                 case CHEST_VALUE -> ChestValueHud.build();
                 case PEST_TIMER -> PestTimerHud.build();
+                case CHOCOLATE_FACTORY -> ChocolateFactoryHud.build();
                 case CRYSTAL_MAP -> CrystalMapHud.build();
             };
         }

@@ -85,6 +85,8 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.heartPerks(), "die Felder und Stufen in den Fenstern Heart of the Mountain und Heart of the Forest");
         assertFalse(c.inventory.statsTuning.enabled, "Inventory: Stats tuning");
         assertFalse(FeatureGate.statsTuning(), "die Punkte je Wert und die freien Punkte im Fenster Stats Tuning");
+        assertFalse(c.inventory.chocolateFactory.enabled, "Inventory: Chocolate Factory");
+        assertFalse(FeatureGate.chocolateFactory(), "das Lesen des Fensters /cf und der Kasten mit den Zahlen der Fabrik");
         assertFalse(c.garden.visitorChat.enabled, "Garden: Visitor chat");
         assertFalse(FeatureGate.visitorChat(), "das Ausblenden der Besucher-Zeilen und die kurze Zeile nach OFFER ACCEPTED");
         assertFalse(c.inventory.petExpTooltip.enabled, "Inventory: Pet exp tooltip");

@@ -257,7 +257,8 @@ class Update263SwitchTest {
         // 34: Crystal Hollows map (CRYSTAL_MAP) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
         // 35: Chest value (CHEST_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
         // 36: Pest timer (PEST_TIMER) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        int known = 36;
+        // 37: Chocolate Factory stats (CHOCOLATE_FACTORY) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
+        int known = 37;
         assertEquals(known, SafariHud.Panel.values().length,
                 "ein neuer Kasten: gehoert er zu einer Funktion seit 2.4.10? Dann in SafariHud.Panel#from263() eintragen und hier die Zahl und den Test oben nachfuehren");
     }

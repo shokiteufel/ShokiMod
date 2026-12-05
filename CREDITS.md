@@ -559,6 +559,15 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Gegenstand „Stats Tuning“); die Punkte im Wert sind weiß, die freien gold; eine Null bleibt leer (Skyblocker), SkyHanni zeigt sie - hier die Einstellung „Show zero“; SkyHannis weitere
   Einstellungen (Werte im Thaumaturgy-Fenster, gewählte Vorlage hervorheben, Werte der Vorlagen) fehlen. Von Haus aus aus.
 
+- **Chocolate Factory stats (seit 2.10.17)**, SkyHanni `features/inventory/chocolatefactory/CFStats.kt` mit `data/CFDataLoader.kt`, `CFTimeTowerManager.kt`, `CFApi.kt` (`timeUntilNeed`) und
+  `hitman/HitmanApi.kt` (am Klon gelesen, 5.12.2026; LGPL-2.1): die Idee, im Fenster `/cf` einen Kasten mit der Schokolade, der Produktion, dem Multiplikator, dem Barn, den Ladungen des Time
+  Towers, dem Leaderboard und dem Rabbit Hitman zu zeigen, dazu die Muster der Zeilen (z. B. „Your Barn: 16/450 Rabbits“, „Charges: 2/3“, „Next Charge: 7h59m58s“, „Available eggs: 3“) und die
+  Rechnung der Zeit bis zum Prestige. Kein Code übernommen: `ChocolateFactoryStats` und `ChocolateFactory` sind eigenes Java. **Abweichungen:** Gelesen wird jeder Platz, den ein Muster trifft,
+  nicht feste Platznummern; der Stand wird nicht gespeichert, der Kasten steht nur im Fenster (und in „Hoppity“ und den Milestones mit dem letzten Stand); bei laufendem Time Tower steht die Zahl der
+  Ladungen mit dabei (SkyHanni zeigt dann nur „Active“); die Plätze des Hitmans werden nie unter null gezählt. **Fehlt:** die Zeit bis zum besten Upgrade, „Full Hitman Slots“ und „Hitman Claims“
+  (brauchen die Tabellen aus dem Repo von SkyHanni), das Kaninchen Mu im Time Tower (+0,7) und Einstein (7 statt 8 Stunden je Ladung); SkyHannis übrige Funktionen der Fabrik (Zahlen auf den
+  Plätzen, Hervorhebung der Upgrades, Warnungen, Tooltips, Tastenkürzel). Von Haus aus aus.
+
 - **Visitor chat (seit 2.10.2)**, SkyHanni `features/garden/visitor/GardenVisitorChat.kt` (`hideChat`), `GardenVisitorCompactChat.kt` (`compactRewardChat`) und `VisitorPriceCalculator.kt`
   (`calculatePricePerCopper`) (am Klon gelesen, Stand 4.12.2026; LGPL-2.1): die Idee, die Sprechzeilen der Besucher auszublenden, den Block nach „OFFER ACCEPTED“ („REWARDS“ und die vier Zeichen
   eingerückten Belohnungszeilen) zu sperren und als eine Zeile mit den Originalzeilen als Text beim Zeigen zu senden (bei Copper, Farming XP, Garden Experience und Bits nur die Zahl), dazu die

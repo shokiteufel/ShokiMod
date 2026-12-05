@@ -498,6 +498,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Chocolate Factory: das Lesen des Fensters /cf und der Kasten mit den Zahlen - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt.
+     */
+    public static boolean chocolateFactory() {
+        return ModConfig.INSTANCE.inventory.chocolateFactory.enabled;
+    }
+
+    /**
      * Garden > Visitor chat: die Besucher-Sprechzeilen ausblenden, die Belohnungen in einer Zeile, die Coins je Copper - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der
      * 26.3-Schalter wird hier bewusst nicht gefragt.
      */

@@ -146,6 +146,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.AuctionDuration.register();
         com.shokiteufel.shokimod.handler.HeartPerks.register();
         com.shokiteufel.shokimod.handler.StatsTuning.register();
+        com.shokiteufel.shokimod.handler.ChocolateFactory.register();
         com.shokiteufel.shokimod.handler.VisitorChat.register();
         com.shokiteufel.shokimod.handler.HuntingBoxValue.register();
         com.shokiteufel.shokimod.handler.CalendarRealTime.register();

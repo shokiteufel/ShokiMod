@@ -242,6 +242,13 @@ public class ModConfig extends Config {
         if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
         // Stats tuning: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.statsTuning == null) c.inventory.statsTuning = new StatsTuningCategory();
+        // Chocolate Factory: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Lage des Kastens bleibt im Bild
+        if (c.inventory.chocolateFactory == null) c.inventory.chocolateFactory = new ChocolateFactoryCategory();
+        ChocolateFactoryCategory chocolate = c.inventory.chocolateFactory;
+        chocolate.hudX = clampHud(chocolate.hudX, 0f, 1f, 0.02f);
+        chocolate.hudY = clampHud(chocolate.hudY, 0f, 1f, 0.12f);
+        chocolate.hudScale = clampHud(chocolate.hudScale, 0.5f, 3f, 1.0f);
+        chocolate.hudAlpha = clampHud(chocolate.hudAlpha, 0f, 1f, HUD_BACKGROUND);
         EstimatedItemValueCategory v = c.inventory.itemValue;
         if (v.priceSource == null) v.priceSource = EivPriceSource.INSTANT_SELL;
         v.hoverDelay = Math.max(0, Math.min(2000, v.hoverDelay));
@@ -6283,6 +6290,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Chocolate Factory", desc = "In the /cf window: a box with your chocolate, the production, the barn, the Time Tower charges, your leaderboard place and the Rabbit Hitman. Idea from SkyHanni (Chocolate Factory Stats).")
+        public ChocolateFactoryCategory chocolateFactory = new ChocolateFactoryCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
@@ -6676,6 +6688,57 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Show zero", desc = "Also write a 0 where there are no points. Off: a stat without points stays empty (like Skyblocker; SkyHanni shows the 0).")
         @ConfigEditorBoolean
         public boolean showZero = false;
+    }
+
+    /**
+     * Inventory > Chocolate Factory: Im Fenster /cf steht ein Kasten mit den Zahlen der Fabrik (Wunsch des Users, 5.12.: "in der Chocolate Factory sollen auch die Zahlen angezeigt werden wie bei SH:
+     * wie viel Tower Charges man hat, wie viele Hitmans man aufsammeln kann etc., alles von SH"). Von Haus aus aus.
+     */
+    public static class ChocolateFactoryCategory {
+
+        @ConfigOption(name = "Chocolate Factory", desc = "While the /cf window is open, a box shows your chocolate (current, this prestige, all-time), how long until the next prestige, the production per second to day, the multiplier, the barn, how many Time Tower charges you have and when it is full, your leaderboard place and the Rabbit Hitman (eggs to collect, open slots, cooldowns). It stays while you look at Hoppity or the milestones. Move it with /shoki hud. Like SkyHanni's Chocolate Factory Stats.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Show stats", desc = "The box with the numbers of the Chocolate Factory, in the /cf window.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Production", desc = "The chocolate per second, minute, hour and day.")
+        @ConfigEditorBoolean
+        public boolean production = true;
+
+        @Expose
+        @ConfigOption(name = "Barn", desc = "How many rabbits are in the barn, of how many.")
+        @ConfigEditorBoolean
+        public boolean barn = true;
+
+        @Expose
+        @ConfigOption(name = "Time Tower", desc = "How many Time Tower charges you have (also while it is running) and when it is full.")
+        @ConfigEditorBoolean
+        public boolean timeTower = true;
+
+        @Expose
+        @ConfigOption(name = "Leaderboard", desc = "Your place in the chocolate leaderboard.")
+        @ConfigEditorBoolean
+        public boolean leaderboard = true;
+
+        @Expose
+        @ConfigOption(name = "Rabbit Hitman", desc = "The eggs you can collect, the open slots and the cooldowns of the Rabbit Hitman. The numbers come from the /cf window; open the Rabbit Hitman window once to refresh the eggs.")
+        @ConfigEditorBoolean
+        public boolean hitman = true;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.12f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
