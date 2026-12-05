@@ -3,6 +3,7 @@ package com.shokiteufel.shokimod.handler;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.BannerDesign;
+import com.shokiteufel.shokimod.data.DoubleOrNothing;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.data.ModConfig.RareLootCategory;
 import com.shokiteufel.shokimod.data.ModConfig.RareLootCategory.Tier;
@@ -25,6 +26,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -136,6 +139,19 @@ public final class RareLootHandler {
     private static final Deque<String> outbox = new ArrayDeque<>();
     private static long lastSentAt = 0L;
 
+    /** Ein Fund aus dem Chat, der auf sein Ergebnis von "Double or Nothing" wartet, samt dem, was zum Melden gebraucht wird */
+    private record Held(Drop drop, String clean, boolean dye) {
+    }
+
+    /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genuegen */
+    private static final long OUTCOME_HOLD_MILLIS = 500L;
+    /** Wie lange ein Ergebnis auf seinen Fund wartet, falls seine Zeile vor der des Fundes kam */
+    private static final long OUTCOME_MEMORY_MILLIS = 2_000L;
+    /** So lange nach einem Ergebnis rechnet die Mod weiter mit weiteren (auch ohne den Helm an der Ruestung zu erkennen) */
+    private static final long OUTCOME_SESSION_MILLIS = 10 * 60_000L;
+    private static final DoubleOrNothing.Queue<Held> outcomes = new DoubleOrNothing.Queue<>(OUTCOME_HOLD_MILLIS, OUTCOME_MEMORY_MILLIS);
+    private static long lastOutcomeAt = 0L;
+
     private RareLootHandler() {
     }
 
@@ -151,6 +167,8 @@ public final class RareLootHandler {
         com.shokiteufel.shokimod.scanner.ItemChanges.listen(RareLootHandler::onInventoryGains);
         // Der Ausgang der geteilten Zeilen: eine je Pause
         ClientTickEvents.END_CLIENT_TICK.register(RareLootHandler::drainOutbox);
+        // Funde, die vergeblich auf das Ergebnis von "Double or Nothing" gewartet haben, gehen unveraendert weiter
+        ClientTickEvents.END_CLIENT_TICK.register(client -> releaseHeld());
         // Die Toene, die nacheinander laufen sollen (Einstellung "Several sounds")
         ClientTickEvents.END_CLIENT_TICK.register(client -> RareLootSounds.tick());
     }
@@ -177,6 +195,8 @@ public final class RareLootHandler {
         dyeFromLine.clear();
         // Eine Zeile, die auf einen anderen Server wartet, gehoert dort nicht mehr hin
         outbox.clear();
+        outcomes.clear();
+        lastOutcomeAt = 0L;
         RareLootSounds.clear();
     }
 
@@ -212,6 +232,11 @@ public final class RareLootHandler {
             if (recentlyAnnounced(itemId, now)) continue;
 
             List<String> candidates = SkyBlockItems.priceCandidates(itemId);
+            // Wartet derselbe Fund im Chat noch auf sein Ergebnis von "Double or Nothing", meldet ihn der Chatweg (mit der doppelten Menge oder gar nicht)
+            if (outcomes.holds(h -> overlaps(candidatesFor(h.drop()), candidates))) {
+                note("inventory " + itemId + " x" + amount + ": the chat line waits for Double or Nothing, left to it");
+                continue;
+            }
             // Eine Farbe meldet ihre Chatzeile ("WOW! ... found a ... Dye!"). Hat die Farbe Alarm und Teilen schon
             // ganz uebernommen, bleibt dem Inventarweg nichts zu tun: sonst kaeme dieselbe Farbe, wenn der Zugang
             // vor der Zeile eintrifft, ein zweites Mal als gewoehnlicher Fund
@@ -279,6 +304,13 @@ public final class RareLootHandler {
             if (clean.startsWith(prefix)) return;
         }
 
+        // Double or Nothing: "JACKPOT! You just DOUBLED a X!" / "WOMP WOMP! You just DELETED a X!". Die Zeile ist kein Fund; sie entscheidet ueber den Fund, der gerade gemeldet wurde
+        DoubleOrNothing.Outcome outcome = DoubleOrNothing.parse(clean);
+        if (outcome != null) {
+            onOutcome(outcome, now);
+            return;
+        }
+
         // Farben kommen vor dem Buendel dran.
         //
         // Sonst verschwaende eine Farbmeldung, die waehrend eines offenen Buendels
@@ -296,7 +328,7 @@ public final class RareLootHandler {
             } else {
                 // Gemerkt, damit die Beleg-Zeile "LOOT SHARE! <Farbe>" gleich danach nicht noch einmal meldet
                 remember(dyeFromLine, candidatesFor(farbe.drop()), now);
-                evaluate(farbe.drop(), clean, now, true);
+                dispatch(farbe.drop(), clean, now, true);
             }
             return;
         }
@@ -367,7 +399,71 @@ public final class RareLootHandler {
 
         Drop drop = RareLootParser.parse(clean);
         if (drop == null) return;
-        evaluate(drop, clean, now);
+        dispatch(drop, clean, now, false);
+    }
+
+    // ------------------------------------------------------------------ Double or Nothing
+
+    /**
+     * Ein Fund aus dem Chat: Haengt ein Ergebnis von "Double or Nothing" dran, wartet er kurz darauf. Das tut er, wenn der Helm getragen wird oder gerade ein Ergebnis kam (die Zeile des
+     * Ergebnisses folgt auf die des Fundes, manchmal geht sie ihr voraus); sonst geht er gleich weiter, wie immer.
+     */
+    private static void dispatch(Drop drop, String clean, long now, boolean dye) {
+        DoubleOrNothing.Offered offered = outcomes.offer(new Held(drop, clean, dye), drop.displayName(), now, expectingOutcome(now));
+        switch (offered.state()) {
+            case RESOLVED -> resolve(new Held(drop, clean, dye), offered.outcome(), now);
+            case HELD -> note("drop \"" + clean + "\" waits for Double or Nothing");
+            case PASS -> evaluate(drop, clean, now, dye);
+        }
+    }
+
+    /** Ein Ergebnis kommt: Wartet sein Fund, ist er jetzt entschieden; sonst wird es kurz gemerkt */
+    private static void onOutcome(DoubleOrNothing.Outcome outcome, long now) {
+        lastOutcomeAt = now;
+        DoubleOrNothing.Resolved<Held> resolved = outcomes.outcome(outcome, now);
+        if (resolved != null) {
+            resolve(resolved.value(), resolved.outcome(), now);
+        } else {
+            note("Double or Nothing: " + outcome.kind() + " " + outcome.item() + " x" + outcome.amount() + " (its drop line has not come yet)");
+        }
+    }
+
+    /** Geloescht: kein Alarm, kein Teilen. Verdoppelt: die doppelte Menge, im Banner ein gruenes "DOUBLED!!" */
+    private static void resolve(Held held, DoubleOrNothing.Outcome outcome, long now) {
+        Drop drop = held.drop();
+        if (outcome.kind() == DoubleOrNothing.Kind.DELETED) {
+            note("drop \"" + held.clean() + "\": deleted by Double or Nothing - no alert, no share");
+            return;
+        }
+        Drop doubled = new Drop(drop.displayName(), DoubleOrNothing.doubledAmount(drop.amount(), outcome.amount()), drop.context(), drop.itemIdCandidates());
+        note("drop \"" + held.clean() + "\": doubled by Double or Nothing -> x" + doubled.amount());
+        evaluate(doubled, held.clean(), now, held.dye(), false, true);
+    }
+
+    /** Die Funde, die vergeblich gewartet haben, gehen unveraendert weiter */
+    private static void releaseHeld() {
+        if (outcomes.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        for (Held held : outcomes.expire(now)) {
+            note("drop \"" + held.clean() + "\": no Double or Nothing line came, reported as it is");
+            evaluate(held.drop(), held.clean(), now, held.dye());
+        }
+    }
+
+    /** Ist ein Ergebnis von "Double or Nothing" zu erwarten? Der Helm ist an (Faehigkeit in der Beschreibung des Kopfstuecks) oder es kam in den letzten Minuten eines */
+    private static boolean expectingOutcome(long now) {
+        if (lastOutcomeAt > 0L && now - lastOutcomeAt <= OUTCOME_SESSION_MILLIS) return true;
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) return false;
+        ItemStack head = client.player.getItemBySlot(EquipmentSlot.HEAD);
+        return !head.isEmpty() && DoubleOrNothing.hasAbility(SkyBlockItems.loreOf(head));
+    }
+
+    private static boolean overlaps(List<String> a, List<String> b) {
+        for (String id : a) {
+            if (id != null && b.contains(id)) return true;
+        }
+        return false;
     }
 
     /**
@@ -402,6 +498,13 @@ public final class RareLootHandler {
      * @param fromInventory ob der Fund vom Nachzaehlen kommt statt aus dem Chat
      */
     private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory) {
+        evaluate(drop, clean, now, dye, fromInventory, false);
+    }
+
+    /**
+     * @param doubled ob "Double or Nothing" den Fund verdoppelt hat: Die Menge im {@code drop} ist schon die doppelte, im Banner steht ein gruenes "DOUBLED!!" dahinter
+     */
+    private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean doubled) {
         RareLootCategory cfg = cfg();
         List<String> candidates = candidatesFor(drop);
         // Ein selbst eingetragener Preis geht vor. Er steht in der Liste unter
@@ -435,7 +538,7 @@ public final class RareLootHandler {
             note("  dye alert" + (value == null ? " (no price known - showing it anyway)" : ""));
             rememberAnnounced(candidates, now);
             announce(client, cfg.dyeBanner, cfg.dyeDesign, cfg.dyeToast, cfg.dyeChat, cfg.dyeSound, DYE_SOUND_RANK,
-                    "Dye", DYE_COLOUR, headline(drop),
+                    "Dye", DYE_COLOUR, headline(drop, doubled),
                     value == null ? -1 : value.coins(),
                     value == null ? firstId(candidates) : value.itemId());
         } else if (cfg.enabled && (route == null || route.tierAlert())) {
@@ -452,7 +555,7 @@ public final class RareLootHandler {
                     note("  alert tier " + tier.number());
                     rememberAnnounced(candidates, now);
                     if (route != null && fromInventory) remember(dyeFromInventory, candidates, now);
-                    announce(client, tier, headline(drop), value.coins(), value.itemId());
+                    announce(client, tier, headline(drop, doubled), value.coins(), value.itemId());
                 }
             }
         }
@@ -567,8 +670,9 @@ public final class RareLootHandler {
         return new ArrayList<>(out);
     }
 
-    private static String headline(Drop drop) {
-        return drop.amount() > 1 ? drop.amount() + "x " + drop.displayName() : drop.displayName();
+    private static String headline(Drop drop, boolean doubled) {
+        String text = drop.amount() > 1 ? drop.amount() + "x " + drop.displayName() : drop.displayName();
+        return doubled ? text + " " + DoubleOrNothing.BADGE : text;
     }
 
     /**
@@ -869,7 +973,8 @@ public final class RareLootHandler {
 
         String out = pattern
                 .replace("{prefix}", lootshare ? "LOOTSHARE DROP!" : "RARE DROP!")
-                .replace("{item}", headline(drop))
+                // Die Meldung an Party und Gilde bleibt schlicht: Das gruene "DOUBLED!!" gehoert in den Banner (Farbcodes), die Menge ist schon die doppelte
+                .replace("{item}", headline(drop, false))
                 .replace("{name}", drop.displayName())
                 .replace("{amount}", String.valueOf(drop.amount()))
                 .replace("{mf}", mf)
