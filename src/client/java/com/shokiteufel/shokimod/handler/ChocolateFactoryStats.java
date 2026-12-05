@@ -40,31 +40,31 @@ final class ChocolateFactoryStats {
     /** Ohne gelesenen Wert gilt die erste Schwelle (SkyHanni: chocolateForPrestige = 150.000.000) */
     static final long FIRST_PRESTIGE_COST = 150_000_000L;
 
-    // ------------------------------------------------------------------ Muster (ohne Farbcodes)
+    // ------------------------------------------------------------------ Muster (ohne Farbcodes; Gross- und Kleinschreibung gilt gleich, nur die Namen der Plaetze sind streng)
 
     /** "74.15 per second" im Chocolate-Platz; Name des Platzes "5,272,230 Chocolate" */
     private static final Pattern NAME_CHOCOLATE = Pattern.compile("^([\\d,.]+[kKmMbBtT]?) Chocolate$");
-    private static final Pattern PER_SECOND = Pattern.compile("^([\\d,.]+) per second$");
-    private static final Pattern ALL_TIME = Pattern.compile("^All-time Chocolate: ([\\d,]+)$");
+    private static final Pattern PER_SECOND = Pattern.compile("^([\\d,.]+) per second$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ALL_TIME = Pattern.compile("^All-time Chocolate: ([\\d,]+)$", Pattern.CASE_INSENSITIVE);
     /** Name des Prestige-Platzes "Chocolate Factory III" */
     private static final Pattern NAME_PRESTIGE = Pattern.compile("^Chocolate Factory ([IVX]+)$");
-    private static final Pattern THIS_PRESTIGE = Pattern.compile("^Chocolate this Prestige: ([\\d,]+)$");
-    private static final Pattern MAX_CHOCOLATE = Pattern.compile("^Max Chocolate: (.+)$");
-    private static final Pattern FOR_PRESTIGE = Pattern.compile("^Requires (\\w+) Chocolate this.*$");
-    private static final Pattern MULTIPLIER = Pattern.compile("^Total Multiplier: ([\\d.]+)x$");
-    private static final Pattern LB_PLACE = Pattern.compile("^You are #([\\d,]+)(?: in all-time)?(?: Chocolate\\.)?$");
-    private static final Pattern LB_PERCENT = Pattern.compile("^You are in the top ([\\d.]+)% of players!$");
-    private static final Pattern BARN = Pattern.compile("^Your Barn: (\\d+)/(\\d+) Rabbits$");
+    private static final Pattern THIS_PRESTIGE = Pattern.compile("^Chocolate this Prestige: ([\\d,]+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MAX_CHOCOLATE = Pattern.compile("^Max Chocolate: (.+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern FOR_PRESTIGE = Pattern.compile("^Requires (\\w+) Chocolate this.*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MULTIPLIER = Pattern.compile("^Total Multiplier: ([\\d.]+)x$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LB_PLACE = Pattern.compile("^You are #([\\d,]+)(?: in all-time)?(?: Chocolate\\.)?$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LB_PERCENT = Pattern.compile("^You are in the top ([\\d.]+)% of players!$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern BARN = Pattern.compile("^Your Barn: (\\d+)/(\\d+) Rabbits$", Pattern.CASE_INSENSITIVE);
     /** Name des Time-Tower-Platzes "Time Tower III" (die Stufe des Upgrades) */
     private static final Pattern NAME_TOWER = Pattern.compile("^Time Tower ([IVX]+)$");
-    private static final Pattern TOWER_CHARGES = Pattern.compile("^Charges: (\\d+)/(\\d+)$");
-    private static final Pattern TOWER_EMPTY = Pattern.compile("^What does it do\\? Nobody knows\\.\\.\\.$");
-    private static final Pattern TOWER_STATUS = Pattern.compile("^Status: (ACTIVE|INACTIVE)\\s*([\\w ]*)$");
-    private static final Pattern TOWER_NEXT = Pattern.compile("^Next Charge: ([\\w ]+)$");
-    private static final Pattern HITMAN_EGGS = Pattern.compile("^Available eggs: (\\d+)$");
-    private static final Pattern HITMAN_PURCHASED = Pattern.compile("^Purchased slots: (\\d+)/\\d+$");
-    private static final Pattern HITMAN_SLOT_CD = Pattern.compile("^Slot cooldown: ([\\w ]+)$");
-    private static final Pattern HITMAN_ALL_CD = Pattern.compile("^All slots in: ([\\w ]+)$");
+    private static final Pattern TOWER_CHARGES = Pattern.compile("^Charges: (\\d+)/(\\d+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TOWER_EMPTY = Pattern.compile("^What does it do\\? Nobody knows\\.\\.\\.$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TOWER_STATUS = Pattern.compile("^Status: (ACTIVE|INACTIVE)\\s*([\\w ]*)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TOWER_NEXT = Pattern.compile("^Next Charge: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HITMAN_EGGS = Pattern.compile("^Available eggs: (\\d+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HITMAN_PURCHASED = Pattern.compile("^Purchased slots: (\\d+)/\\d+$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HITMAN_SLOT_CD = Pattern.compile("^Slot cooldown: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HITMAN_ALL_CD = Pattern.compile("^All slots in: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern DURATION_PART = Pattern.compile("(\\d{1,9})\\s*([dhms])");
 
     private static final DateTimeFormatter HAPPENS_AT = DateTimeFormatter.ofPattern("EEEE, MMM d h:mm a", Locale.ENGLISH);
@@ -340,7 +340,7 @@ final class ChocolateFactoryStats {
                 continue;
             }
             if (towerItem && (m = TOWER_STATUS.matcher(line)).matches()) {
-                long active = m.group(1).equals("ACTIVE") ? parseDuration(m.group(2)) : -1;
+                long active = m.group(1).equalsIgnoreCase("ACTIVE") ? parseDuration(m.group(2)) : -1;
                 d.towerEndsAt = active > 0 ? now + active : 0;
                 hit = true;
                 continue;

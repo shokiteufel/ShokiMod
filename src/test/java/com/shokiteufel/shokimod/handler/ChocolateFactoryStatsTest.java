@@ -173,6 +173,22 @@ class ChocolateFactoryStatsTest {
     }
 
     @Test
+    void theLinesAreReadWhateverTheCase() {
+        Data d = new Data();
+        assertTrue(ChocolateFactoryStats.apply(d, F, "Rabbit Hitman", List.of("Available Eggs: 3", "PURCHASED SLOTS: 28/28", "slot cooldown: 8m 6s", "All Slots In: 8h 8m 6s"), NOW));
+        assertEquals(3, d.eggs);
+        assertEquals(28, d.purchased);
+        assertEquals(NOW + (8 * 60 + 6) * 1000L, d.slotCooldownAt);
+        Data t = new Data();
+        assertTrue(ChocolateFactoryStats.apply(t, F, "Time Tower II", List.of("charges: 1/3", "Status: Active 10m", "next charge: 2h"), NOW));
+        assertEquals(1, t.towerCharges);
+        assertEquals(NOW + 600_000L, t.towerEndsAt, "auch klein geschriebenes Active zaehlt");
+        Data b = new Data();
+        assertTrue(ChocolateFactoryStats.apply(b, F, "Rabbit Barn", List.of("your barn: 5/10 rabbits"), NOW));
+        assertEquals(5, b.barnCurrent);
+    }
+
+    @Test
     void anUnrelatedItemOrAWindowOfNoInterestReadsNothing() {
         Data d = new Data();
         assertFalse(ChocolateFactoryStats.apply(d, F, "Back", List.of("Click to go back!"), NOW));

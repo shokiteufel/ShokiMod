@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Chocolate Factory stats (Inventory > Chocolate Factory, seit 2.10.17): im Fenster {@code /cf} ein Kasten mit der Schokolade, dem Prestige, der Produktion je Sekunde bis Tag, dem
@@ -40,11 +41,19 @@ public final class ChocolateFactory {
     private static final int MAX_SLOTS = 256;
     /** Wie viele erkannte Plaetze je Oeffnen ins Log kommen */
     private static final int LOG_HITS = 6;
+    /**
+     * Wie viele Plaetze je Oeffnen mit ihrer ganzen Beschreibung ins Log kommen (Meldung des Users, 5.12.: "wird nichts angezeigt, obwohl 3 Hitman eingesammelt werden koennen"): Der Wortlaut der
+     * Zeilen stammt aus den Mustern von SkyHanni, nicht aus einem eigenen Mitschnitt - so steht er beim naechsten Mal im Log, auch wenn ein Muster nicht trifft.
+     */
+    private static final int LOG_DUMPS = 10;
+    private static final Pattern DUMP_NAME = Pattern.compile("(?i).*(chocolate|hitman|time tower|barn|leaderboard|production|prestige).*");
 
     private static final Data DATA = new Data();
     private static volatile Window window = Window.NONE;
     private static Screen lastScreen;
     private static int loggedHits = 0;
+    private static int dumps = 0;
+    private static final boolean[] dumpedAt = new boolean[MAX_SLOTS];
     private static final ItemStack[] stackAt = new ItemStack[MAX_SLOTS];
 
     private ChocolateFactory() {
@@ -70,10 +79,13 @@ public final class ChocolateFactory {
         }
         if (client.player == null && DATA.any()) DATA.reset();
         if (now != window) {
-            if (now == Window.FACTORY) {
+            if (now == Window.FACTORY || now == Window.HITMAN) {
                 loggedHits = 0;
-                ShokiMod.LOGGER.info("[ChocolateFactory] window opened");
-            } else if (window == Window.FACTORY) {
+                dumps = 0;
+                Arrays.fill(dumpedAt, false);
+                ShokiMod.LOGGER.info("[ChocolateFactory] window opened: {}", now);
+            }
+            if (window == Window.FACTORY && now != Window.FACTORY) {
                 // Beim Verlassen, was gelesen wurde: So sieht man, ob und welche Muster getroffen haben
                 ShokiMod.LOGGER.info("[ChocolateFactory] window closed, read: {}", DATA.summary());
             }
@@ -100,10 +112,18 @@ public final class ChocolateFactory {
             if (stackAt[i] == stack) continue;
             stackAt[i] = stack;
             String name = stack.getHoverName().getString();
-            boolean hit = ChocolateFactoryStats.apply(DATA, w, name, SkyBlockItems.loreOf(stack), now);
+            List<String> lore = SkyBlockItems.loreOf(stack);
+            boolean hit = ChocolateFactoryStats.apply(DATA, w, name, lore, now);
             if (hit && loggedHits < LOG_HITS) {
                 loggedHits++;
                 ShokiMod.LOGGER.info("[ChocolateFactory] slot {} '{}' read", i, name);
+            }
+            // Die Plaetze, die zur Fabrik gehoeren, mit ihrer ganzen Beschreibung: je Platz einmal je Oeffnen
+            if (dumps < LOG_DUMPS && !dumpedAt[i] && DUMP_NAME.matcher(name).matches()) {
+                dumpedAt[i] = true;
+                dumps++;
+                String text = String.join(" | ", lore);
+                ShokiMod.LOGGER.info("[ChocolateFactory] dump slot {} '{}' ({}): {}", i, name, hit ? "read" : "NOT read", text.length() > 900 ? text.substring(0, 900) + "..." : text);
             }
         }
     }
