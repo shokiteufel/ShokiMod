@@ -103,6 +103,14 @@ public final class DropBanner {
         long startedAt;
         /** Ob beim Anfangen der grosse Auftritt dazugehoert */
         boolean withEffects = true;
+        /** Zusaetzlicher Faktor auf die Deckkraft (beim Zerbroeckeln faellt er je Kachel auf null); sonst 1 */
+        float alphaScale = 1.0f;
+        /** Beginn und Dauer des Zerbroeckelns (0: keines) */
+        long crumbleAt;
+        long crumbleMillis;
+        /** Das Rechteck, in dem der Kasten zuletzt gezeichnet wurde - daran teilt das Zerbroeckeln ihn auf; nur gueltig, wenn {@code rectKnown} */
+        boolean rectKnown;
+        int rx0, ry0, rx1, ry1;
         /** Die Texte und ihre Breiten: gebaut, wenn sich Design oder Fund aendern, nicht in jedem Bild */
         final Texte texte = new Texte();
     }
@@ -310,22 +318,134 @@ public final class DropBanner {
     }
 
     /**
-     * Aendert die juengste Einblendung zu einer Kennung - laufend oder noch wartend: neue Ueberschrift, Wert und Farbe; sie bleibt dann noch {@code showMillis}, damit man das Neue lesen kann
-     * ("Double or Nothing": erst der Fund, kurz darauf durchgestrichen "DELETED!" oder gruen "DOUBLED!!!"). Die Texte bauen sich von selbst neu, wenn sich die Zeichenketten aendern.
+     * Laesst die juengste laufende Einblendung zu einer Kennung zerbroeckeln: Der Kasten zerfaellt in ein Raster aus Kacheln, die zeitversetzt nach unten kippen und ausblenden ("Double or Nothing":
+     * erst der Fund, dann bricht er weg - Wunsch des Users, 5.12.). Nach {@code millis} ist die Einblendung weg. Ein Banner im Titel-Stil hat keinen Kasten und kein Rechteck: Er bleibt, wie er ist.
      *
-     * @return ob es eine solche Einblendung noch gab (eine, die schon verschwunden ist, bleibt verschwunden)
+     * @return ob eine laufende Einblendung zerbroeckelt (eine, die schon verschwunden ist oder noch wartet, nicht)
      */
-    public static boolean amend(String iconId, String headlineText, String worthText, int rgb, double value, long showMillis) {
+    public static boolean crumble(String iconId, long millis) {
         if (iconId == null) return false;
         Shown s = latestFor(iconId);
-        if (s == null) return false;
-        s.headline = headlineText == null ? "" : headlineText;
-        s.worth = worthText == null ? "" : worthText;
-        s.tint = rgb & 0xFFFFFF;
-        s.value = value;
-        long age = s.startedAt == 0L ? 0L : System.currentTimeMillis() - s.startedAt;
-        s.displayMillis = Math.max(s.displayMillis, age + Math.max(0L, showMillis));
+        if (s == null || s.startedAt == 0L || !s.rectKnown || s.crumbleAt > 0L) return false;
+        long now = System.currentTimeMillis();
+        s.crumbleAt = now;
+        s.crumbleMillis = Math.max(200L, millis);
+        s.displayMillis = (now - s.startedAt) + s.crumbleMillis;
         return true;
+    }
+
+    /** Eine Hash-Zahl zwischen 0 und 1 je Kachel: Das Zerbroeckeln sieht bei jedem Bild gleich aus, wuerfelt aber nicht neu */
+    private static float scatter(int a, int b) {
+        int h = a * 73856093 ^ b * 19349663;
+        h ^= h >>> 13;
+        h *= 0x5bd1e995;
+        h ^= h >>> 15;
+        return (h & 0xFFFF) / 65535f;
+    }
+
+    /**
+     * Der Kasten beim Zerbroeckeln: Jede Kachel des Rasters zeigt ihren Ausschnitt des Kastens (der ganze Kasten wird je Kachel gezeichnet, auf die Kachel beschnitten) und kippt zu einer eigenen
+     * Zeit nach unten - erst langsam, dann schneller - und blendet dabei aus. Die Verschiebung nimmt den Ausschnitt mit ({@code enableScissor} rechnet ihn mit der Lage der Zeichenflaeche um).
+     */
+    private static int renderCrumbling(GuiGraphicsExtractor g, Shown s, int offsetY, long now) {
+        int x0 = s.rx0;
+        int y0 = s.ry0;
+        int x1 = s.rx1;
+        int y1 = s.ry1;
+        int w = Math.max(1, x1 - x0);
+        int h = Math.max(1, y1 - y0);
+        float t = clamp((now - s.crumbleAt) / (float) s.crumbleMillis, 0f, 1f);
+        int cols = Math.clamp(w / 24, 5, 10);
+        int rows = Math.clamp(h / 18, 2, 4);
+        int cw = (w + cols - 1) / cols;
+        int ch = (h + rows - 1) / rows;
+        try {
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    float start = scatter(c, r) * 0.55f;
+                    float p = clamp((t - start) / 0.45f, 0f, 1f);
+                    if (p >= 0.98f) continue;
+                    int dx = Math.round((scatter(r + 11, c + 5) - 0.5f) * 30f * p);
+                    int dy = Math.round(p * p * (h * 0.8f + 70f));
+                    s.alphaScale = 1.0f - p;
+                    g.pose().pushMatrix();
+                    g.pose().translate(dx, dy);
+                    g.enableScissor(x0 + c * cw, y0 + r * ch, Math.min(x1, x0 + (c + 1) * cw), Math.min(y1, y0 + (r + 1) * ch));
+                    renderOne(g, s, offsetY);
+                    g.disableScissor();
+                    g.pose().popMatrix();
+                }
+            }
+        } finally {
+            s.alphaScale = 1.0f;
+        }
+        return h;
+    }
+
+    /** Ein grosser Text mitten auf dem Bildschirm, ohne Kasten: "DELETED!!" in Rot, "DOUBLED!!!" in Gruen (Double or Nothing) */
+    private static final class Titel {
+        String text;
+        String sub;
+        int rgb;
+        long startAt;
+        long millis;
+    }
+
+    private static final java.util.List<Titel> titles = new java.util.ArrayList<>();
+
+    /**
+     * Zeigt einen grossen Titel ohne Kasten: springt gross herein, steht, blendet aus.
+     *
+     * @param text      der Titel (wird fett gezeichnet)
+     * @param subtitle  eine kleine Zeile darunter (Farbcodes erlaubt), oder leer
+     * @param delayMillis nach so vielen Millisekunden beginnt er (damit er erst kommt, wenn der Kasten zerbroeckelt ist)
+     * @param millis    wie lange er steht, ab seinem Beginn
+     */
+    public static void showTitle(String text, String subtitle, int rgb, long delayMillis, long millis) {
+        Titel t = new Titel();
+        t.text = text == null ? "" : text;
+        t.sub = subtitle == null ? "" : subtitle;
+        t.rgb = rgb & 0xFFFFFF;
+        t.startAt = System.currentTimeMillis() + Math.max(0L, delayMillis);
+        t.millis = Math.max(600L, millis);
+        titles.add(t);
+        while (titles.size() > 3) titles.remove(0);
+    }
+
+    private static void renderTitles(GuiGraphicsExtractor g, long now) {
+        Font font = Minecraft.getInstance().font;
+        int width = g.guiWidth();
+        int height = g.guiHeight();
+        for (int i = titles.size() - 1; i >= 0; i--) {
+            Titel t = titles.get(i);
+            long age = now - t.startAt;
+            if (age > t.millis) {
+                titles.remove(i);
+                continue;
+            }
+            if (age < 0) continue;
+            float in = Math.min(1.0f, age / 170f);
+            float out = age > t.millis - 450L ? Math.max(0f, (t.millis - age) / 450f) : 1.0f;
+            // Springt gross herein und setzt sich: von 1,5 auf 1
+            float pop = in < 1.0f ? 1.5f - 0.5f * in : 1.0f;
+            int a = Math.round(255 * Math.min(1.0f, in * 2.0f) * out);
+            if (a < 6) continue;
+            int colour = (a << 24) | t.rgb;
+            float scale = 5.0f * pop;
+            float cy = height * 0.30f;
+            g.pose().pushMatrix();
+            g.pose().translate(width / 2f, cy);
+            g.pose().scale(scale, scale);
+            g.centeredText(font, "§l" + t.text, 0, -4, colour);
+            g.pose().popMatrix();
+            if (!t.sub.isEmpty()) {
+                g.pose().pushMatrix();
+                g.pose().translate(width / 2f, cy + 4 * 5.0f + 8);
+                g.pose().scale(1.8f, 1.8f);
+                g.centeredText(font, t.sub, 0, 0, (a << 24) | 0xFFFFFF);
+                g.pose().popMatrix();
+            }
+        }
     }
 
     private static Shown latestFor(String iconId) {
@@ -467,20 +587,20 @@ public final class DropBanner {
      * weitere darunter.
      */
     public static void render(GuiGraphicsExtractor g) {
-        // Ohne laufende und ohne wartende Einblendung gibt es nichts zu tun: keine Uhr, keine Lambda, kein Objekt in diesem Bild
-        if (running.isEmpty() && waiting.isEmpty()) return;
+        // Ohne laufende und ohne wartende Einblendung und ohne Titel gibt es nichts zu tun: keine Uhr, keine Lambda, kein Objekt in diesem Bild
+        if (running.isEmpty() && waiting.isEmpty() && titles.isEmpty()) return;
         long now = System.currentTimeMillis();
         for (int i = running.size() - 1; i >= 0; i--) {
             Shown laeuft = running.get(i);
             if (now - laeuft.startedAt > laeuft.displayMillis) running.remove(i);
         }
         if (!waiting.isEmpty() && now - lastArrival >= GRACE_MILLIS) start(now);
-        if (running.isEmpty()) return;
 
         int offset = 0;
         for (Shown s : running) {
-            offset += renderOne(g, s, offset) + STACK_GAP;
+            offset += (s.crumbleAt > 0L ? renderCrumbling(g, s, offset, now) : renderOne(g, s, offset)) + STACK_GAP;
         }
+        if (!titles.isEmpty()) renderTitles(g, now);
     }
 
     /** Eine einzelne Einblendung. Gibt ihre Hoehe zurueck, damit die naechste darunter passt */
@@ -498,6 +618,7 @@ public final class DropBanner {
         float alpha = 1.0f;
         long fadeStart = displayMillis - FADE_MILLIS;
         if (age > fadeStart) alpha = 1.0f - (age - fadeStart) / (float) FADE_MILLIS;
+        alpha *= banner.alphaScale;
 
         Font font = Minecraft.getInstance().font;
         int width = g.guiWidth();
@@ -654,6 +775,11 @@ public final class DropBanner {
         int top = cy - boxH / 2;
         int bottom = cy + boxH / 2;
         int radius = Math.clamp(d.cornerRadius, 0, 64);
+        banner.rx0 = left;
+        banner.ry0 = top;
+        banner.rx1 = right;
+        banner.ry1 = bottom;
+        banner.rectKnown = true;
 
         // ---- Hintergrund und Rahmen ----
         if (d.animation == Animation.FLASH && age < FLASH_MILLIS) {

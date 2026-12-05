@@ -152,10 +152,13 @@ public final class RareLootHandler {
     private record Flip(BannerRef banner, DoubleOrNothing.Outcome outcome, long dueAt) {
     }
 
-    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unveraendert da, bevor er wechselt (die RNG-Animation, Wunsch des Users, 5.12.) */
+    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unveraendert da, bevor er zerbroeckelt (die RNG-Animation, Wunsch des Users, 5.12.) */
     private static final long FLIP_DELAY_MILLIS = 1_100L;
-    /** So lange bleibt der gewechselte Banner mindestens stehen */
-    private static final long FLIP_SHOW_MILLIS = 2_800L;
+    /** So lange zerbroeckelt der Banner; der grosse Titel beginnt, wenn die Kacheln fast weg sind */
+    private static final long CRUMBLE_MILLIS = 900L;
+    private static final long TITLE_DELAY_MILLIS = 600L;
+    /** So lange steht der Titel "DELETED!!" oder "DOUBLED!!!" */
+    private static final long TITLE_MILLIS = 2_300L;
     private static final List<Flip> flips = new ArrayList<>();
 
     /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genuegen */
@@ -422,7 +425,7 @@ public final class RareLootHandler {
 
     /**
      * Ein Fund aus dem Chat. Der Banner (Alarm) kommt sofort, wie immer. Folgt eine Zeile von "Double or Nothing" - "JACKPOT! You just DOUBLED ..." oder "WOMP WOMP! You just DELETED ..." -, wechselt
-     * er kurz danach: durchgestrichen mit "DELETED!" oder gruen mit der doppelten Menge und "DOUBLED!!!" (Wunsch des Users, 5.12.: "erst normal, dann durchgestrichen ... wie eine RNG-Animation").
+     * er kurz danach: Er zerbroeckelt, und mitten auf dem Bildschirm steht gross "DELETED!!" in Rot oder "DOUBLED!!!" in Gruen, ohne Kasten (Wunsch des Users, 5.12.: "wie eine RNG-Animation").
      * Zurueckgehalten wird nur das Teilen in Party und Gilde, und nur wenn ein Ergebnis zu erwarten ist (Helm an, oder es kam eben eines): Eine gesendete Zeile laesst sich nicht zurueckholen.
      */
     private static void dispatch(Drop drop, String clean, long now, boolean dye) {
@@ -483,29 +486,23 @@ public final class RareLootHandler {
         }
     }
 
-    /** Der Wechsel selbst: durchgestrichen mit "DELETED!" in Rot, oder die doppelte Menge in Gruen mit "DOUBLED!!!" */
+    /** Der Wechsel selbst: Der Banner zerbroeckelt, danach steht gross "DELETED!!" in Rot oder "DOUBLED!!!" in Gruen auf dem Bildschirm (mit dem Fund klein darunter) */
     private static void flipBanner(Flip flip) {
         BannerRef banner = flip.banner();
         boolean deleted = flip.outcome().kind() == DoubleOrNothing.Kind.DELETED;
-        String headline;
-        String worth = "";
-        double coins = banner.coins();
-        int rgb;
+        boolean crumbled = DropBanner.crumble(banner.iconId(), CRUMBLE_MILLIS);
+        String subtitle;
         if (deleted) {
-            headline = DoubleOrNothing.deletedHeadline(banner.name(), banner.amount());
-            if (coins >= 0) worth = "§c§m" + ItemValue.format(coins);
-            rgb = DoubleOrNothing.DELETED_RGB;
+            subtitle = DoubleOrNothing.deletedSubtitle(banner.name(), banner.amount());
         } else {
             int amount = DoubleOrNothing.doubledAmount(banner.amount(), flip.outcome().amount());
-            headline = DoubleOrNothing.doubledHeadline(banner.name(), amount);
-            if (coins >= 0) {
-                coins = coins * amount / Math.max(1, banner.amount());
-                worth = ItemValue.format(coins);
-            }
-            rgb = DoubleOrNothing.DOUBLED_RGB;
+            String worth = banner.coins() < 0 ? "" : ItemValue.format(banner.coins() * amount / Math.max(1, banner.amount()));
+            subtitle = DoubleOrNothing.doubledSubtitle(banner.name(), amount, worth);
         }
-        boolean changed = DropBanner.amend(banner.iconId(), headline, worth, rgb, Math.max(coins, 0), FLIP_SHOW_MILLIS);
-        note("banner for " + banner.name() + " " + (changed ? "changed to " + flip.outcome().kind() : "was already gone"));
+        // Der Titel kommt auch, wenn der Banner schon weg war: Der Fund war einen Alarm wert, und das Ergebnis gehoert dazu
+        DropBanner.showTitle(deleted ? DoubleOrNothing.DELETED_TITLE : DoubleOrNothing.DOUBLED_TITLE, subtitle,
+                deleted ? DoubleOrNothing.DELETED_RGB : DoubleOrNothing.DOUBLED_RGB, crumbled ? TITLE_DELAY_MILLIS : 0L, TITLE_MILLIS);
+        note("banner for " + banner.name() + ": " + (crumbled ? "crumbles" : "was already gone or has no box") + ", title " + flip.outcome().kind());
     }
 
     /** Ist ein Ergebnis von "Double or Nothing" zu erwarten? Der Helm ist an (Faehigkeit in der Beschreibung des Kopfstuecks) oder es kam in den letzten Minuten eines */

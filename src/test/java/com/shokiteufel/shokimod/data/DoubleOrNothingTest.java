@@ -101,20 +101,24 @@ class DoubleOrNothingTest {
     }
 
     @Test
-    void aDeletedBannerIsRedStruckThroughAndSaysDeleted() {
-        String text = DoubleOrNothing.deletedHeadline("Shredded Sinew", 1);
-        assertEquals("§c§mShredded Sinew§r §c§lDELETED!", text);
-        assertTrue(text.contains("§m"), "durchgestrichen");
-        assertTrue(text.endsWith("DELETED!"));
-        assertEquals("§c§m3x Foul Flesh§r §c§lDELETED!", DoubleOrNothing.deletedHeadline("Foul Flesh", 3));
+    void theTitlesAreTheWordsOfTheUserInTheirColours() {
+        assertEquals("DELETED!!", DoubleOrNothing.DELETED_TITLE);
+        assertEquals("DOUBLED!!!", DoubleOrNothing.DOUBLED_TITLE);
+        assertEquals(0xFF5555, DoubleOrNothing.DELETED_RGB, "rot");
+        assertEquals(0x55FF55, DoubleOrNothing.DOUBLED_RGB, "gruen");
     }
 
     @Test
-    void aDoubledBannerIsGreenWithTheDoubledAmountAndSaysDoubled() {
-        assertEquals("§a2x Shredded Sinew §lDOUBLED!!!", DoubleOrNothing.doubledHeadline("Shredded Sinew", 2));
-        assertEquals("§a6x Foul Flesh §lDOUBLED!!!", DoubleOrNothing.doubledHeadline("Foul Flesh", 6));
-        assertEquals(0xFF5555, DoubleOrNothing.DELETED_RGB);
-        assertEquals(0x55FF55, DoubleOrNothing.DOUBLED_RGB);
+    void theLineUnderDeletedShowsTheLostFindStruckThrough() {
+        assertEquals("§7§mShredded Sinew", DoubleOrNothing.deletedSubtitle("Shredded Sinew", 1));
+        assertEquals("§7§m3x Foul Flesh", DoubleOrNothing.deletedSubtitle("Foul Flesh", 3));
+    }
+
+    @Test
+    void theLineUnderDoubledShowsTheDoubledAmountAndItsWorth() {
+        assertEquals("§76x Foul Flesh §8(11.6m)", DoubleOrNothing.doubledSubtitle("Foul Flesh", 6, "11.6m"));
+        assertEquals("§72x Shredded Sinew", DoubleOrNothing.doubledSubtitle("Shredded Sinew", 2, ""), "ohne Wert keine Klammer");
+        assertEquals("§72x Shredded Sinew", DoubleOrNothing.doubledSubtitle("Shredded Sinew", 2, null));
     }
 
     @Test

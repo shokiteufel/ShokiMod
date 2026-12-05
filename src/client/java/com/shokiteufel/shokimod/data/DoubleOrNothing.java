@@ -99,14 +99,18 @@ public final class DoubleOrNothing {
         return amount > 1 ? amount + "x " + name : name;
     }
 
-    /** Rein: Die Ueberschrift nach DELETED: der Fund rot und durchgestrichen, dahinter "DELETED!" (Farbcodes; §r holt den Stil des Banners zurueck) */
-    public static String deletedHeadline(String name, int amount) {
-        return "§c§m" + baseHeadline(name, amount) + "§r §c§lDELETED!";
+    /** Die grossen Titel, die nach dem Zerbroeckeln des Banners stehen (ohne Farbcode: Der Banner zeichnet sie fett) */
+    public static final String DELETED_TITLE = "DELETED!!";
+    public static final String DOUBLED_TITLE = "DOUBLED!!!";
+
+    /** Rein: Die kleine Zeile unter "DELETED!!": der verlorene Fund, grau und durchgestrichen (Farbcodes) */
+    public static String deletedSubtitle(String name, int amount) {
+        return "§7§m" + baseHeadline(name, amount);
     }
 
-    /** Rein: Die Ueberschrift nach DOUBLED: die doppelte Menge in Gruen, dahinter fett "DOUBLED!!!" */
-    public static String doubledHeadline(String name, int newAmount) {
-        return "§a" + baseHeadline(name, newAmount) + " §lDOUBLED!!!";
+    /** Rein: Die kleine Zeile unter "DOUBLED!!!": der Fund mit der doppelten Menge, dahinter in Klammern der Wert (Farbcodes) */
+    public static String doubledSubtitle(String name, int newAmount, String worth) {
+        return "§7" + baseHeadline(name, newAmount) + (worth == null || worth.isEmpty() ? "" : " §8(" + worth + ")");
     }
 
     /** Rein: Ist das der Name des Helms ("High Class Archfiend Helmet")? Eine zweite Erkennung neben der Faehigkeit in der Beschreibung */
