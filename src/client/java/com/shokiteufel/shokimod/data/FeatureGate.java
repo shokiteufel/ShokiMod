@@ -572,10 +572,11 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.misc.npcLimit.enabled;
     }
 
-    /** Misc > Legion/Bobbin Overlay: Spieler und Haken ringsum zaehlen, die Ruestung lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Misc > Legion/Bobbin Overlay: Spieler und Haken ringsum zaehlen, die Ruestung lesen - nur wenn es an ist und mindestens eine der beiden Zeilen (Legion, Bobbin') an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean legionBobbin() {
         if (!update263()) return false;
-        return ModConfig.INSTANCE.misc.legionBobbin.enabled;
+        ModConfig.LegionBobbinCategory c = ModConfig.INSTANCE.misc.legionBobbin;
+        return c.enabled && (c.showLegion || c.showBobbin);
     }
 
     /** Misc: Warp-Befehle kuerzen oder ersetzen - nur wenn einer der beiden Schalter an ist. Braucht den Ort (nur in SkyBlock) */

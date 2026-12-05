@@ -145,7 +145,7 @@ class ModConfigSkyHanniReiterTest {
         ProcessedCategory legion = nach(e, "MiscCategory.legionBobbin");
         assertNotNull(legion, "MiscCategory.legionBobbin");
         assertEquals(misc.getIdentifier(), legion.getParentCategoryId(), "das Legion/Bobbin Overlay haengt unter Misc");
-        assertEquals(3, legion.getOptions().size(), "Info, Enabled, Hide without enchant");
+        assertEquals(5, legion.getOptions().size(), "Info, Enabled, Show Legion, Show Bobbin' Time, Hide without enchant");
         assertTrue(misc.getOptions().size() >= 4, "Info, Shorten /warp, Replace /warp is, Fix item double clicks");
     }
 

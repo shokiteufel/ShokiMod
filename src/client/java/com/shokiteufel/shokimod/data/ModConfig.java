@@ -7624,7 +7624,7 @@ public class ModConfig extends Config {
      */
     public static class LegionBobbinCategory {
 
-        @ConfigOption(name = "Legion/Bobbin Overlay", desc = "Shows how many players (Legion) and fishing hooks (Bobbin' Time) are within 30 blocks of you and how much the two ultimate enchantments of your armor give you for them, e.g. Legion: 12 (4.2%). Legion counts up to 20 players, Bobbin' Time up to 5 hooks. Move and resize it in /shoki hud (search \"Legion\"). Off until you turn it on.")
+        @ConfigOption(name = "Legion/Bobbin Overlay", desc = "Shows how many players (Legion) and fishing hooks (Bobbin' Time) are within 30 blocks of you and how much the two ultimate enchantments of your armor give you for them, e.g. Legion: 12 (4.2%). Legion counts up to 20 players, Bobbin' Time up to 5 hooks. Legion and Bobbin' Time can be turned on and off one by one. Move and resize it in /shoki hud (search \"Legion\"). Off until you turn it on.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7632,6 +7632,18 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Enabled", desc = "Show the current Legion and Bobbin' Time buff.")
         @ConfigEditorBoolean
         public boolean enabled = false;
+
+        /** Die Legion-Zeile einzeln an und aus; von Haus aus an, damit ein eingeschaltetes Overlay wie bisher beide Zeilen zeigt */
+        @Expose
+        @ConfigOption(name = "Show Legion", desc = "Show the Legion line: the players within 30 blocks and what they give. Turn it off to see only Bobbin' Time.")
+        @ConfigEditorBoolean
+        public boolean showLegion = true;
+
+        /** Die Bobbin'-Zeile einzeln an und aus; von Haus aus an wie die Legion-Zeile */
+        @Expose
+        @ConfigOption(name = "Show Bobbin' Time", desc = "Show the Bobbin' Time line: the fishing hooks within 30 blocks and what they give. Turn it off to see only Legion.")
+        @ConfigEditorBoolean
+        public boolean showBobbin = true;
 
         @Expose
         @ConfigOption(name = "Hide without enchant", desc = "Hide a line while your armor does not carry that enchantment: no Legion line without Legion, no Bobbin' line without Bobbin' Time.")

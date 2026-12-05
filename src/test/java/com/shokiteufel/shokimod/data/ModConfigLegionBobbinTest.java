@@ -17,6 +17,8 @@ class ModConfigLegionBobbinTest {
         ModConfig c = new ModConfig();
         assertFalse(c.misc.legionBobbin.enabled);
         assertTrue(c.misc.legionBobbin.hideWithoutEnchant, "wie bei SkyHanni");
+        assertTrue(c.misc.legionBobbin.showLegion, "ein eingeschaltetes Overlay zeigt wie bisher beide Zeilen");
+        assertTrue(c.misc.legionBobbin.showBobbin, "ein eingeschaltetes Overlay zeigt wie bisher beide Zeilen");
         assertFalse(FeatureGate.legionBobbin());
     }
 
@@ -25,6 +27,8 @@ class ModConfigLegionBobbinTest {
         ModConfig c = new ModConfig();
         c.misc.legionBobbin.enabled = true;
         c.misc.legionBobbin.hideWithoutEnchant = false;
+        c.misc.legionBobbin.showLegion = false;
+        c.misc.legionBobbin.showBobbin = false;
         c.misc.legionBobbin.hudX = 0.4f;
         c.misc.legionBobbin.hudY = 0.5f;
         c.misc.legionBobbin.hudScale = 1.5f;
@@ -32,6 +36,8 @@ class ModConfigLegionBobbinTest {
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.misc.legionBobbin.enabled);
         assertFalse(again.misc.legionBobbin.hideWithoutEnchant);
+        assertFalse(again.misc.legionBobbin.showLegion);
+        assertFalse(again.misc.legionBobbin.showBobbin);
         assertEquals(0.4f, again.misc.legionBobbin.hudX);
         assertEquals(0.5f, again.misc.legionBobbin.hudY);
         assertEquals(1.5f, again.misc.legionBobbin.hudScale);
@@ -89,6 +95,34 @@ class ModConfigLegionBobbinTest {
             assertEquals(3.0f, panel.scale(), "die Grenze des Editors");
             panel.setAlpha(7.0f);
             assertEquals(1.0f, panel.alpha());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
+    }
+
+    @Test
+    void aFileFromBeforeKeepsBothLinesOn() {
+        // Die Datei von vorher kennt die zwei neuen Schalter nicht: wer das Overlay an hatte, sieht weiter beide Zeilen
+        ModConfig old = ModConfig.GSON.fromJson("{\"misc\":{\"legionBobbin\":{\"enabled\":true,\"hideWithoutEnchant\":false}}}", ModConfig.class);
+        ModConfig.repairMisc(old);
+        assertTrue(old.misc.legionBobbin.enabled);
+        assertTrue(old.misc.legionBobbin.showLegion);
+        assertTrue(old.misc.legionBobbin.showBobbin);
+    }
+
+    @Test
+    void theLocationReaderNeedsAtLeastOneLineOn() {
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            ModConfig.INSTANCE.misc.legionBobbin.enabled = true;
+            ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
+            assertTrue(FeatureGate.legionBobbin(), "Bobbin' allein zaehlt");
+            ModConfig.INSTANCE.misc.legionBobbin.showLegion = true;
+            ModConfig.INSTANCE.misc.legionBobbin.showBobbin = false;
+            assertTrue(FeatureGate.legionBobbin(), "Legion allein zaehlt");
+            ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
+            assertFalse(FeatureGate.legionBobbin(), "beide Zeilen aus: nichts zu zaehlen");
         } finally {
             ModConfig.INSTANCE = saved;
         }
