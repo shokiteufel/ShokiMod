@@ -68,6 +68,28 @@ class ScreenFallbackMixinTest {
         assertFalse(tail.cancellable(), "der Rueckfall aendert den Ablauf des Fensters nicht");
     }
 
+    private static final String BEHIND_TARGET = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
+
+    @Test
+    void theCallOfTheWindowItselfExistsWithTheShapeTheHookNames() throws Exception {
+        Method call = Screen.class.getMethod("extractRenderState", GuiGraphicsExtractor.class, int.class, int.class, float.class);
+        assertEquals(void.class, call.getReturnType());
+        String descriptor = "L" + Screen.class.getName().replace('.', '/') + ";extractRenderState"
+                + java.lang.invoke.MethodType.methodType(call.getReturnType(), call.getParameterTypes()).toMethodDescriptorString();
+        assertEquals(BEHIND_TARGET, descriptor);
+    }
+
+    @Test
+    void theBehindHookSitsAtThatCallSoItRunsBeforeSkysoftsLayerAndIsNotRequired() throws Exception {
+        Inject behind = handler("shokimod$drawBehindOverlay").getAnnotation(Inject.class);
+        assertNotNull(behind);
+        assertArrayEquals(new String[] {TARGET}, behind.method());
+        assertEquals("INVOKE", behind.at()[0].value());
+        assertEquals(BEHIND_TARGET, behind.at()[0].target(), "der Aufruf des Fensters selbst, nicht der der verzoegerten Elemente, an dem Skysoft haengt");
+        assertEquals(0, behind.require(), "ohne diesen Aufruf soll nichts passieren, nicht der Start abbrechen");
+        assertFalse(behind.cancellable());
+    }
+
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = ScreenFallbackMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
             assertNotNull(in, resource + " fehlt");

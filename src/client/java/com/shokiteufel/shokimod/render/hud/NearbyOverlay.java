@@ -54,6 +54,7 @@ public final class NearbyOverlay {
     /** Vom Einsprung am Anfang jedes Bildes eines Fensters gerufen: In diesem Bild ist noch nichts gezeichnet */
     public static void frameStart() {
         drawnThisFrame = false;
+        behindDrawnThisFrame = false;
     }
 
     /** Gemerkt, dass in diesem Bild gezeichnet wurde */
@@ -71,13 +72,72 @@ public final class NearbyOverlay {
      * Lief der gewoehnliche Weg, kostet der Aufruf zwei Abfragen.
      */
     public static void drawIfMissed(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
-        if (drawnThisFrame || !(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
+        if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
+        if (drawnThisFrame) {
+            // Der gewoehnliche Weg lief: Die Uebersicht bricht ihn nicht mehr ab (sie wurde ausgeschaltet) - die Kaesten liegen wieder, wie sonst
+            if (behindOverlay(screen)) forgetOverlay();
+            return;
+        }
+        // Eine Uebersicht bricht den gewoehnlichen Weg ab: Ab dem naechsten Bild zeichnet drawBehindOverlay die Kaesten HINTER ihr; hier, ueber allem, nur Chest value
+        rememberOverlay(screen);
         if (!fallbackNoted) {
             fallbackNoted = true;
-            com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Hud] a window ({}) cancels the normal drawing, so the panels are drawn after it", screen.getClass().getName());
+            com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Hud] a window ({}) cancels the normal drawing: the panels lie behind it, only Chest value in front of it", screen.getClass().getName());
         }
         graphics.nextStratum();
-        draw(graphics);
+        drawFront(graphics);
+    }
+
+    /**
+     * Das Fenster, dessen gewoehnlicher Weg in einem frueheren Bild abgebrochen wurde - Skysofts Lager-Uebersicht (Storage Overlay) zeichnet ihr Bild in einer eigenen Ebene ueber dem Fenster und
+     * bricht {@code Screen.extractRenderState} ab. Bei ihm liegen die Kaesten HINTER der Uebersicht, nur Chest value davor (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage
+     * overlay sein, nur die Chest value davor"). Schwach gehalten: Ein geschlossenes Fenster bleibt nicht haengen, ein neues ist ein anderes Fenster.
+     */
+    private static java.lang.ref.WeakReference<Object> overlayScreen = null;
+
+    /** Hat drawBehindOverlay in diesem Bild die Kaesten schon gezeichnet? Dann zeichnet der gewoehnliche Weg, falls er doch lief, nur noch Chest value */
+    private static boolean behindDrawnThisFrame = false;
+
+    /** Merkt das Fenster, dessen gewoehnlicher Weg abgebrochen wurde */
+    static void rememberOverlay(Object screen) {
+        if (screen == null) return;
+        java.lang.ref.WeakReference<Object> current = overlayScreen;
+        if (current == null || current.get() != screen) overlayScreen = new java.lang.ref.WeakReference<>(screen);
+    }
+
+    /** Vergisst es: Der gewoehnliche Weg lief wieder */
+    static void forgetOverlay() {
+        overlayScreen = null;
+    }
+
+    /** Liegen die Kaesten bei diesem Fenster hinter einer Uebersicht, die den gewoehnlichen Weg abbricht? */
+    static boolean behindOverlay(Object screen) {
+        java.lang.ref.WeakReference<Object> current = overlayScreen;
+        return screen != null && current != null && current.get() == screen;
+    }
+
+    /**
+     * Vom Einsprung vor dem Zeichnen des Fensters selbst gerufen (ScreenFallbackMixin: nach dem Hintergrund, vor {@code Screen.extractRenderState} und damit VOR Skysofts Ebene, die vor den
+     * verzoegerten Elementen folgt): Bei einem Fenster, dessen gewoehnlicher Weg in einem Bild davor abgebrochen wurde, kommen hier alle Kaesten ausser Chest value und die Funny Map - sie liegen
+     * dann unter der Uebersicht. Chest value zeichnet danach der Rueckfall ({@link #drawIfMissed}) darueber. Im ersten Bild eines solchen Fensters weiss noch niemand, dass die Uebersicht den Weg
+     * abbricht: Dort fehlen die Kaesten ein einziges Bild lang.
+     */
+    public static void drawBehindOverlay(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
+        if (!behindOverlay(screen) || !anyPanel()) return;
+        behindDrawnThisFrame = true;
+        SafariHud.renderBehindOverlay(graphics);
+        com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
+    }
+
+    /** Was ueber der Lager-Uebersicht steht: der Hinweis ueber der Hunting-Box, Chest value und die Hover-Pruefungen der Listen - die anderen Kaesten liegen dahinter */
+    private static void drawFront(GuiGraphicsExtractor graphics) {
+        markDrawn();
+        HuntingBoxOverlay.draw(graphics);
+        SafariHud.renderFrontOverlay(graphics);
+        ShopValueHud.updateHover();
+        SackValueHud.updateHover();
+        HuntingBoxValueHud.updateHover();
+        drawNegativeTooltip(graphics);
     }
 
     public static void draw(GuiGraphicsExtractor graphics) {
@@ -103,7 +163,9 @@ public final class NearbyOverlay {
         boolean schonUnterDemChat = panelsUnderChat;
         panelsUnderChat = false;
         if (!(offen instanceof net.minecraft.client.gui.screens.ChatScreen && schonUnterDemChat)) {
-            SafariHud.render(graphics);
+            // Haben drawBehindOverlay in diesem Bild die anderen Kaesten schon hinter das Fenster gelegt (die Uebersicht brach den Weg im Bild davor ab, jetzt lief er), kommt hier nur Chest value
+            if (behindDrawnThisFrame) SafariHud.renderFrontOverlay(graphics);
+            else SafariHud.render(graphics);
             // NPC Shop Values: auf welches Stueck des Fensters zeigt die Zeile unter dem Zeiger? Im naechsten Bild leuchtet es auf
             ShopValueHud.updateHover();
             // Sack value: auf welchen Posten des Sacks zeigt die Zeile unter dem Zeiger? Im naechsten Bild leuchtet er auf
@@ -111,7 +173,7 @@ public final class NearbyOverlay {
             // Hunting Box value: auf welchen Shard der Box zeigt die Zeile unter dem Zeiger? Im naechsten Bild leuchtet er auf
             HuntingBoxValueHud.updateHover();
             // Die Funny Map nach den Kaesten, wie im Spiel (HudRenderer): bei offenem Inventar oder Behaelter bleibt sie sichtbar
-            com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
+            if (!behindDrawnThisFrame) com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
         }
         drawNegativeTooltip(graphics);
     }
@@ -278,7 +340,9 @@ public final class NearbyOverlay {
         // ... und im Kasten Hunting Box value (steht nur in der Hunting Box, ebenfalls ein Behaelter-Fenster)
         boolean visitors = (SafariHud.Panel.VISITOR_LIST.visible() || SafariHud.Panel.RECIPE_COST.visible() || SafariHud.Panel.SACK_VALUE.visible()
                 || SafariHud.Panel.HUNTING_BOX_VALUE.visible())
-                && panelsDrawnOver(Minecraft.getInstance().gui.screen());
+                && panelsDrawnOver(Minecraft.getInstance().gui.screen())
+                // Was hinter der Lager-Uebersicht liegt, nimmt keine Klicks: Sie gehoeren der Uebersicht
+                && !behindOverlay(Minecraft.getInstance().gui.screen());
         if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
                 SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible());
@@ -307,6 +371,8 @@ public final class NearbyOverlay {
         // Basar. Ihr Klick auf einen Gegenstand sucht ihn im Basar; liegt der Klick auf keiner Zeile mit Besucher oder Gegenstand, bleibt er beim Fenster
         if (!interactive()) {
             if (!panelsDrawnOver(Minecraft.getInstance().gui.screen())) return false;
+            // Hinter der Lager-Uebersicht: Ein Klick gehoert der Uebersicht, nicht dem Kasten darunter
+            if (behindOverlay(Minecraft.getInstance().gui.screen())) return false;
             // Der Knopf in der Ueberschrift von Recipe cost (ueber dem Rezept-Fenster): wechselt Insta Buy und Buy Order; ein Klick daneben bleibt beim Fenster
             if (SafariHud.Panel.RECIPE_COST.visible() && RecipeCostHud.handleClick(mouseX, mouseY)) return true;
             // Der Knopf in der Ueberschrift von Sack value (neben dem Fenster eines Sacks): wechselt Insta Sell und Sell Order; ein Klick daneben bleibt beim Fenster

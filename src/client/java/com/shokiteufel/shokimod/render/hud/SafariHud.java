@@ -821,14 +821,51 @@ public final class SafariHud {
         boolean windowOpen = windowWithSlotsOpen();
         for (Panel panel : PANELS) {
             if (!drawsInPass(panel, windowOpen, below)) continue;
-            if (!panel.visible() || !panel.showsHere() || !panel.showsNow()) continue;
-            // Der Gilden-Kasten nur, wenn es etwas zu zeigen gibt: ein laufendes Event, oder
-            // ein angekuendigtes, sofern die Einstellung das will. "No event running" in der
-            // Ecke sagt nichts, was man wissen muesste. Hier und nicht in build(): Der
-            // HUD-Editor baut den Kasten auch - dort muss er zum Platzieren sichtbar bleiben
-            if (panel == Panel.GUILD && !com.shokiteufel.shokimod.handler.GuildEvents.panelWanted()) continue;
-            draw(graphics, client.font, panel, panel.build());
+            drawIfShown(graphics, client, panel);
         }
+    }
+
+    /**
+     * Rein: Zeichnet dieser Durchgang den Kasten, wenn eine Lager-Uebersicht (Skysofts Storage Overlay) das Fenster verdeckt? Es gibt zwei: den HINTER der Uebersicht ({@code behind}) mit allen Kaesten
+     * ausser Chest value und den DAVOR nur mit Chest value (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Skill progress und sein
+     * Balken ({@link Panel#belowWindows}) liegen schon im Durchgang unter dem Fenster und fehlen in beiden. Jeder Kasten ist so in genau einem Durchgang: unter dem Fenster, dahinter oder davor.
+     */
+    static boolean drawsAtStorage(Panel panel, boolean behind) {
+        if (panel.belowWindows()) return false;
+        boolean front = panel == Panel.CHEST_VALUE;
+        return behind ? !front : front;
+    }
+
+    /** Hinter der Lager-Uebersicht: alle Kaesten ausser Chest value (und Skill progress, der unter dem Fenster liegt) */
+    public static void renderBehindOverlay(GuiGraphicsExtractor graphics) {
+        renderAtStorage(graphics, true);
+    }
+
+    /** Vor der Lager-Uebersicht: nur Chest value */
+    public static void renderFrontOverlay(GuiGraphicsExtractor graphics) {
+        renderAtStorage(graphics, false);
+    }
+
+    private static void renderAtStorage(GuiGraphicsExtractor graphics, boolean behind) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.gui.hud.isHidden()) return;
+        if (!GameState.Server.isSkyblock()) return;
+
+        for (Panel panel : PANELS) {
+            if (!drawsAtStorage(panel, behind)) continue;
+            drawIfShown(graphics, client, panel);
+        }
+    }
+
+    /** Zeichnet den Kasten, wenn er an ist, hierher gehoert und etwas zu zeigen hat */
+    private static void drawIfShown(GuiGraphicsExtractor graphics, Minecraft client, Panel panel) {
+        if (!panel.visible() || !panel.showsHere() || !panel.showsNow()) return;
+        // Der Gilden-Kasten nur, wenn es etwas zu zeigen gibt: ein laufendes Event, oder
+        // ein angekuendigtes, sofern die Einstellung das will. "No event running" in der
+        // Ecke sagt nichts, was man wissen muesste. Hier und nicht in build(): Der
+        // HUD-Editor baut den Kasten auch - dort muss er zum Platzieren sichtbar bleiben
+        if (panel == Panel.GUILD && !com.shokiteufel.shokimod.handler.GuildEvents.panelWanted()) return;
+        draw(graphics, client.font, panel, panel.build());
     }
 
     /** Zeichnet einen Kasten an seiner Stelle, in seiner Groesse */

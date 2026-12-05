@@ -18,8 +18,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <p>{@code Screen.extractRenderStateWithTooltipAndSubtitles} (im 26.3-Jar per javap: nextStratum, extractBackground, nextStratum, extractRenderState, extractDeferredElements)
  * ruft {@code extractRenderState} in jedem Bild genau einmal. Am Anfang wird gemerkt, dass in diesem Bild noch nichts gezeichnet ist ({@link NearbyOverlay#frameStart()}), am
- * Ende - hinter allem, auch hinter Skysofts Ebene - zeichnet {@link NearbyOverlay#drawIfMissed} die Kaesten, falls der gewoehnliche Weg sie nicht gezeichnet hat. Lief er, geschieht
- * hier nichts.
+ * Ende - ueber allem, auch ueber Skysofts Ebene - zeichnet {@link NearbyOverlay#drawIfMissed} Chest value, falls der gewoehnliche Weg nichts gezeichnet hat (und merkt sich das
+ * Fenster). Lief er, geschieht hier nichts.
+ *
+ * <p>Seit 2.11.12 liegen alle anderen Kaesten HINTER der Uebersicht (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"):
+ * Vor dem Aufruf {@code Screen.extractRenderState} - nach dem Hintergrund, vor Skysofts Ebene, die erst vor {@code extractDeferredElements} folgt - zeichnet
+ * {@link NearbyOverlay#drawBehindOverlay} sie bei einem Fenster, dessen gewoehnlicher Weg im Bild davor abgebrochen wurde. Die Reihenfolge ist ohne Rangfolge der Mods fest: Beide
+ * Stellen liegen an verschiedenen Aufrufen derselben Methode.
  *
  * <p>Diese Datei steht in {@code shokimod-overlay.mixins.json}, einer Konfiguration, die nicht zwingend ist: Gibt es die Methode in einer Fassung nicht so, passiert nichts - die
  * Kaesten fehlen dann nur dort, wo ein Fenster den gewoehnlichen Weg abbricht -, und das Spiel startet.
@@ -28,10 +33,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ScreenFallbackMixin {
 
     private static final String TARGET = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
+    /** Der Aufruf des Fensters selbst in dieser Methode (per javap: invokevirtual Screen.extractRenderState nach dem zweiten nextStratum) */
+    private static final String BEHIND_TARGET = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
 
     @Inject(method = TARGET, at = @At("HEAD"), require = 0)
     private void shokimod$frameStart(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         NearbyOverlay.frameStart();
+    }
+
+    @Inject(method = TARGET, at = @At(value = "INVOKE", target = BEHIND_TARGET), require = 0)
+    private void shokimod$drawBehindOverlay(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
+        NearbyOverlay.drawBehindOverlay(graphics, (Screen) (Object) this);
     }
 
     @Inject(method = TARGET, at = @At("RETURN"), require = 0)
