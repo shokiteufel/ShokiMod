@@ -121,6 +121,69 @@ class AuctionDurationTest {
         assertEquals(16, AuctionDuration.layout(cells)[0]);
     }
 
+    // ------------------------------------------------------------------ Fuellscheiben (2.11.10)
+
+    /** Ein Fenster wie bei Hypixel: jeder freie Platz eine Glasscheibe ohne Namen, die Uhr auf {@code clockAt}, die Nummern in {@code blocks} mit Bloecken belegt */
+    private static List<Cell> hypixelWindow(int clockAt, int... blocks) {
+        Set<Integer> block = new HashSet<>();
+        for (int i : blocks) block.add(i);
+        List<Cell> cells = new ArrayList<>();
+        for (int i = 0; i < 36; i++) {
+            if (i == clockAt) cells.add(new Cell(i, false, true, "Custom Duration", "clock"));
+            else if (block.contains(i)) cells.add(new Cell(i, false, false, "2 Days", "red_terracotta"));
+            else cells.add(new Cell(i, false, false, " ", "black_stained_glass_pane"));
+        }
+        return cells;
+    }
+
+    @Test
+    void theButtonSitsOnAFillerPaneBesideTheClock() {
+        // Das Bild des Users vom 5.12.: Alle freien Plaetze tragen eine Scheibe - frueher "kein freier Platz", also kein Knopf
+        assertArrayEquals(new int[] {16, 15}, AuctionDuration.layout(hypixelWindow(16, 10, 11, 12, 13, 14)));
+    }
+
+    @Test
+    void theRightSideIsUsedWhenTheLeftOneHoldsRealThings() {
+        assertArrayEquals(new int[] {16, 17}, AuctionDuration.layout(hypixelWindow(16, 10, 11, 12, 13, 14, 15)));
+    }
+
+    @Test
+    void aPaneWithANameOrOtherThingsWithoutOneAreNotFree() {
+        List<Cell> cells = new ArrayList<>(hypixelWindow(16, 10, 11, 12, 13, 14));
+        cells.set(15, new Cell(15, false, false, "Go Back", "black_stained_glass_pane"));
+        cells.set(17, new Cell(17, false, false, " ", "barrier"));
+        assertArrayEquals(new int[] {16, -1}, AuctionDuration.layout(cells));
+    }
+
+    @Test
+    void theFillerTestLooksAtTheItemAndTheName() {
+        assertTrue(AuctionDuration.isFiller("black_stained_glass_pane", " "));
+        assertTrue(AuctionDuration.isFiller("black_stained_glass_pane", ""));
+        assertTrue(AuctionDuration.isFiller("gray_stained_glass_pane", "§7"));
+        assertTrue(AuctionDuration.isFiller("glass_pane", "§r §r"));
+        assertTrue(AuctionDuration.isFiller("black_stained_glass_pane", null));
+        assertFalse(AuctionDuration.isFiller("black_stained_glass_pane", "Close"));
+        assertFalse(AuctionDuration.isFiller("black_stained_glass", " "), "ein Block, keine Scheibe");
+        assertFalse(AuctionDuration.isFiller("barrier", " "));
+        assertFalse(AuctionDuration.isFiller("", " "), "ein leerer Platz ist keine Scheibe (er ist ohnehin frei)");
+        assertFalse(AuctionDuration.isFiller(null, " "));
+    }
+
+    @Test
+    void aFilledWindowWithoutAClockStillGivesNothing() {
+        List<Cell> panes = new ArrayList<>();
+        for (int i = 0; i < 36; i++) panes.add(new Cell(i, false, false, " ", "black_stained_glass_pane"));
+        assertArrayEquals(new int[] {-1, -1}, AuctionDuration.layout(panes));
+    }
+
+    @Test
+    void theLogNamesWhatLiesBesideTheClock() {
+        assertEquals("empty", AuctionDuration.describe(new Cell(15, true, false, "", "")));
+        assertEquals("black_stained_glass_pane ' '", AuctionDuration.describe(new Cell(15, false, false, "§7 ", "black_stained_glass_pane")));
+        assertEquals("red_terracotta '2 Days'", AuctionDuration.describe(new Cell(10, false, false, "§c2 Days", "red_terracotta")));
+        assertEquals("none", AuctionDuration.describe(null));
+    }
+
     // ------------------------------------------------------------------ Schild und Tooltip
 
     @Test

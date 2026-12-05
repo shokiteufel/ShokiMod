@@ -7,12 +7,14 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Inventory;
@@ -42,7 +44,12 @@ import java.util.Map;
  * dort sitzen die Knoepfe aber im Schild selbst.
  *
  * <p><b>Woher die Plaetze kommen:</b> Die Uhr wird als Platz mit einer Uhr erkannt (vom Namen "Custom" als Rueckfall), der Knopf liegt links neben ihr, wenn der Platz leer ist, sonst rechts
- * (immer in derselben Reihe). Ist beides belegt, gibt es keinen Knopf. Der Titel muss "Auction Duration" sein. Eigene Funktion, keine der 26.3-Umstellung
+ * (immer in derselben Reihe). Ist beides belegt, gibt es keinen Knopf. Der Titel muss "Auction Duration" sein.
+ *
+ * <p><b>Was "leer" heisst (seit 2.11.10):</b> Hypixel fuellt die freien Plaetze seiner Fenster mit Glasscheiben ohne Namen. Sie sehen leer aus (mit Resourcenpaket oder Mod gar nicht
+ * zu sehen), sind aber Gegenstaende - bis 2.11.9 galt dort "kein freier Platz", und es gab keinen Knopf (Meldung des Users, 5.12.: "da ist kein Button, obwohl die Funktion an ist";
+ * "wenn man draufdrueckt, taucht er kurz auf, aber es passiert nichts": Der Klick hob die Scheibe im Client kurz auf, der Platz war einen Augenblick leer, der Server stellte sie
+ * wieder her). Jetzt gilt eine Glasscheibe ohne Namen als freier Platz ({@link #isFiller}); der Knopf wird ueber sie gezeichnet, und sein Tooltip ersetzt den leeren der Scheibe. Eigene Funktion, keine der 26.3-Umstellung
  * ({@link FeatureGate#auctionDuration()}), von Haus aus aus; die Tage sind einstellbar (3 bis 14).
  */
 public final class AuctionDuration {
@@ -59,12 +66,22 @@ public final class AuctionDuration {
     private static final int FILL_HOVER = 0xFF8A5E00;
     private static final int BORDER = 0xFFFFAA00;
 
-    /** Ein Platz im Fenster, so wie ihn die Suche nach den Plaetzen braucht: Nummer, leer?, liegt eine Uhr darin?, Name */
-    record Cell(int index, boolean empty, boolean clock, String name) {
+    /** Ein Platz im Fenster, so wie ihn die Suche nach den Plaetzen braucht: Nummer, leer?, liegt eine Uhr darin?, Name, Kennung des Gegenstands (ohne "minecraft:", "" wenn leer) */
+    record Cell(int index, boolean empty, boolean clock, String name, String item) {
+        /** Ohne Kennung des Gegenstands (fuer die Suche nach den Plaetzen reicht das, solange keine Glasscheibe im Spiel ist) */
+        Cell(int index, boolean empty, boolean clock, String name) {
+            this(index, empty, clock, name, "");
+        }
     }
 
     private static volatile int customSlot = -1;
     private static volatile int buttonSlot = -1;
+    /** Liegt auf dem Platz des Knopfes eine Fuellscheibe (statt nichts)? Im Tick gelesen, im Zeichnen nur abgefragt */
+    private static volatile boolean buttonOnFiller = false;
+    /** Das Zeichen auf dem Knopf und der Tooltip, gebaut wenn sich die Tage aendern - nicht in jedem Bild */
+    private static int builtDays = -1;
+    private static Component builtLabel = Component.empty();
+    private static List<Component> builtTooltip = List.of();
     private static String lastLayoutLog = "";
     private static long pendingUntil = 0L;
     private static String pendingText = "";
@@ -76,6 +93,8 @@ public final class AuctionDuration {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(AuctionDuration::tick);
+        // Die Scheibe unter dem Knopf hat einen (leeren) Tooltip: Er wird durch den des Knopfes ersetzt
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> onTooltip(stack, lines));
     }
 
     private static int days() {
@@ -99,8 +118,28 @@ public final class AuctionDuration {
         return clampDays(days) + "d";
     }
 
+    /**
+     * Rein: Ist das eine Fuellscheibe - eine Glasscheibe (jede Farbe, auch die glatte) ohne Namen? So fuellt Hypixel die freien Plaetze seiner Fenster. Ein Platz mit einer Scheibe, die
+     * einen Namen traegt, oder mit etwas anderem ohne Namen zaehlt nicht.
+     *
+     * @param item die Kennung des Gegenstands ohne "minecraft:" ("black_stained_glass_pane"); null oder "" fuer nichts
+     * @param name der Name im Platz (mit Farbcodes)
+     */
+    static boolean isFiller(String item, String name) {
+        if (item == null || !item.endsWith("glass_pane")) return false;
+        return name == null || name.replaceAll("§.", "").isBlank();
+    }
+
+    /** Ein Platz, auf dem der Knopf sitzen darf: leer oder eine Fuellscheibe */
     private static boolean isEmptyCell(Cell cell) {
-        return cell != null && cell.empty();
+        return cell != null && (cell.empty() || isFiller(cell.item(), cell.name()));
+    }
+
+    /** Rein: Der Platz fuer das Log: "empty" oder "<Kennung> '<Name>'" (Farbcodes weg) */
+    static String describe(Cell cell) {
+        if (cell == null) return "none";
+        if (cell.empty()) return "empty";
+        return cell.item() + " '" + (cell.name() == null ? "" : cell.name().replaceAll("§.", "")) + "'";
     }
 
     /**
@@ -161,24 +200,57 @@ public final class AuctionDuration {
                 || !isDurationTitle(screen.getTitle().getString())) {
             customSlot = -1;
             buttonSlot = -1;
+            buttonOnFiller = false;
             return;
         }
         List<Cell> cells = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
             if (slot.container instanceof Inventory) continue;
             ItemStack stack = slot.getItem();
-            cells.add(new Cell(slot.index, stack.isEmpty(), stack.is(Items.CLOCK), stack.isEmpty() ? "" : stack.getHoverName().getString()));
+            String item = stack.isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+            cells.add(new Cell(slot.index, stack.isEmpty(), stack.is(Items.CLOCK), stack.isEmpty() ? "" : stack.getHoverName().getString(), item));
         }
         int[] at = layout(cells);
         customSlot = at[0];
         buttonSlot = at[1];
-        // Einmal je Aenderung ins Log: wo die Uhr liegt und wo der Knopf sitzt. Fehlt der Knopf, steht hier warum (keine Uhr gefunden, oder kein freier Platz daneben)
+        buttonOnFiller = false;
+        for (Cell cell : cells) {
+            if (cell.index() == at[1]) buttonOnFiller = !cell.empty();
+        }
+        logLayout(cells, at);
+    }
+
+    /**
+     * Einmal je Aenderung ins Log: wo die Uhr liegt und wo der Knopf sitzt. Fehlt der Knopf, steht hier warum: keine Uhr gefunden (dann die belegten Plaetze mit Kennung und Namen), oder
+     * kein freier Platz daneben (dann was links und rechts neben der Uhr liegt). Ein Fenster, das noch leer ist, wird nicht gemeldet.
+     */
+    private static void logLayout(List<Cell> cells, int[] at) {
+        String summary;
         if (at[0] >= 0) {
-            String summary = at[1] >= 0 ? "clock slot " + at[0] + ", button slot " + at[1] : "clock slot " + at[0] + ", no free slot beside it";
-            if (!summary.equals(lastLayoutLog)) {
-                lastLayoutLog = summary;
-                ShokiMod.LOGGER.info("[AuctionDuration] {}", summary);
+            if (at[1] >= 0) {
+                summary = "clock slot " + at[0] + ", button slot " + at[1] + (buttonOnFiller ? " (on a filler pane)" : " (empty)");
+            } else {
+                Cell left = null;
+                Cell right = null;
+                for (Cell cell : cells) {
+                    if (cell.index() == at[0] - 1) left = cell;
+                    if (cell.index() == at[0] + 1) right = cell;
+                }
+                summary = "clock slot " + at[0] + ", no free slot beside it: left " + describe(left) + ", right " + describe(right);
             }
+        } else {
+            StringBuilder used = new StringBuilder();
+            int shown = 0;
+            for (Cell cell : cells) {
+                if (cell.empty()) continue;
+                if (shown++ < 12) used.append(cell.index()).append('=').append(describe(cell)).append("; ");
+            }
+            if (shown == 0) return;
+            summary = "no clock slot found in the window, " + shown + " slots hold an item: " + used;
+        }
+        if (!summary.equals(lastLayoutLog)) {
+            lastLayoutLog = summary;
+            ShokiMod.LOGGER.info("[AuctionDuration] {}", summary);
         }
     }
 
@@ -188,6 +260,36 @@ public final class AuctionDuration {
         List<Component> out = new ArrayList<>(texts.size());
         for (String text : texts) out.add(Component.literal(text));
         return out;
+    }
+
+    /** Das Zeichen auf dem Knopf und den Tooltip neu bauen, wenn sich die Tage geaendert haben (selten): nie im Zeichenaufruf */
+    private static void buildTexts() {
+        int days = days();
+        if (days == builtDays) return;
+        builtLabel = Component.literal(durationText(days)).withStyle(ChatFormatting.BOLD);
+        builtTooltip = components(tooltipLines(days));
+        builtDays = days;
+    }
+
+    /**
+     * Vom Ereignis der Tooltips: Liegt der Zeiger auf dem Knopf und ist darunter eine Fuellscheibe, bekommt der Tooltip den Text des Knopfes statt des leeren der Scheibe. Eine Liste,
+     * die sich nicht aendern laesst, bleibt, wie sie ist - dann steht der Tooltip aus dem Zeichnen da.
+     */
+    private static void onTooltip(ItemStack stack, List<Component> lines) {
+        if (!buttonOnFiller || buttonSlot < 0 || stack == null) return;
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
+            Slot hovered = ((AbstractContainerScreenAccessor) screen).shokimod$hoveredSlot();
+            if (hovered == null || hovered.index != buttonSlot || hovered.container instanceof Inventory) return;
+            ItemStack under = hovered.getItem();
+            if (under != stack && !ItemStack.isSameItemSameComponents(under, stack)) return;
+            buildTexts();
+            lines.clear();
+            lines.addAll(builtTooltip);
+        } catch (RuntimeException e) {
+            // eine unveraenderliche Liste: der Tooltip aus dem Zeichnen bleibt
+        }
     }
 
     private static int[] mouse(Minecraft client) {
@@ -203,7 +305,10 @@ public final class AuctionDuration {
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         int target = buttonSlot;
-        if (target < 0 || slot.index != target || slot.container instanceof Inventory || !slot.getItem().isEmpty()) return;
+        if (target < 0 || slot.index != target || slot.container instanceof Inventory) return;
+        // Leer, oder eine Fuellscheibe (im Tick gelesen); etwas anderes bekommt keinen Knopf
+        if (!slot.getItem().isEmpty() && !buttonOnFiller) return;
+        buildTexts();
         Minecraft client = Minecraft.getInstance();
         boolean hover = client.gui.screen() instanceof AbstractContainerScreen<?> screen
                 && ((AbstractContainerScreenAccessor) screen).shokimod$hoveredSlot() == slot;
@@ -215,7 +320,7 @@ public final class AuctionDuration {
         graphics.fill(x, y, x + 1, y + 16, BORDER);
         graphics.fill(x + 15, y, x + 16, y + 16, BORDER);
         Font font = client.font;
-        Component text = Component.literal(durationText(days())).withStyle(ChatFormatting.BOLD);
+        Component text = builtLabel;
         float scale = 0.75f;
         float width = font.width(text) * scale;
         graphics.pose().pushMatrix();
@@ -225,7 +330,7 @@ public final class AuctionDuration {
         graphics.pose().popMatrix();
         if (hover) {
             int[] m = mouse(client);
-            graphics.setComponentTooltipForNextFrame(font, components(tooltipLines(days())), m[0], m[1]);
+            graphics.setComponentTooltipForNextFrame(font, builtTooltip, m[0], m[1]);
         }
     }
 
