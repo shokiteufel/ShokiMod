@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.render;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -54,5 +55,44 @@ class DropBannerOutcomeTest {
         Object handle = queue("Shredded Sinew");
         DropBanner.clearForTest();
         assertFalse(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L), "verschwunden: der Aufrufer zeigt den Titel selbst");
+    }
+
+    @Test
+    void aBannerWithAResultStartsAtOnceInsteadOfWaitingBehindBossBanners() {
+        Object bossSpawn = queue("Boss spawned");
+        Object loot = queue("Shredded Sinew");
+        Object bossCocoon = queue("Boss cocoon");
+        assertTrue(DropBanner.armOutcome(loot, 1_100L, 900L, "DOUBLED!!!", "2x Shredded Sinew", 0x55FF55, 600L, 2_000L));
+        assertEquals(1, DropBanner.promoteArmed(1_000L, false), "nur der mit Ergebnis beginnt");
+        assertTrue(DropBanner.isRunning(loot));
+        assertFalse(DropBanner.isRunning(bossSpawn), "die Boss-Banner stehen weiter an");
+        assertFalse(DropBanner.isRunning(bossCocoon));
+        assertEquals(2, DropBanner.waitingCount());
+        assertEquals(0, DropBanner.promoteArmed(1_001L, false), "ein zweites Mal gibt es nichts mehr zu beginnen");
+    }
+
+    @Test
+    void thePromotionRespectsTheLimitOfBannersOnScreen() {
+        for (int i = 0; i < 7; i++) {
+            Object handle = queue("Find " + i);
+            assertTrue(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_000L));
+        }
+        // Hoechstens fuenf zugleich (MAX_STACK); die uebrigen warten und rueckeln nach
+        assertEquals(5, DropBanner.promoteArmed(1_000L, false));
+        assertEquals(5, DropBanner.runningCount());
+        assertEquals(2, DropBanner.waitingCount());
+    }
+
+    @Test
+    void aBannerCutFromTheQueueReportsItAndItsTitleComesAtOnce() {
+        assertNull(DropBanner.pollEvent(), "nichts passiert: kein Vermerk");
+        Object first = queue("Shredded Sinew");
+        assertTrue(DropBanner.armOutcome(first, 1_100L, 900L, "DELETED!!", "Shredded Sinew", 0xFF5555, 600L, 2_000L));
+        // Die Warteliste haelt 20: Der 21. verdraengt den aeltesten, und der traegt noch ein Ergebnis
+        for (int i = 0; i < 20; i++) queue("Other " + i);
+        assertEquals(20, DropBanner.waitingCount());
+        String event = DropBanner.pollEvent();
+        assertNotNull(event, "das Verdraengen steht im Vermerk");
+        assertTrue(event.contains("removed before it could crumble"), event);
     }
 }

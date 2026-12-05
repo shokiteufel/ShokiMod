@@ -153,7 +153,7 @@ public final class RareLootHandler {
     private static final long CRUMBLE_MILLIS = 900L;
     private static final long TITLE_DELAY_MILLIS = 600L;
     /** So lange steht der Titel "DELETED!!" oder "DOUBLED!!!" */
-    private static final long TITLE_MILLIS = 2_300L;
+    private static final long TITLE_MILLIS = 2_000L;
 
     /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genuegen */
     private static final long OUTCOME_HOLD_MILLIS = 500L;
@@ -464,6 +464,8 @@ public final class RareLootHandler {
 
     /** Jeden Tick: Funde, die vergeblich auf ihr Ergebnis gewartet haben, werden (falls das Teilen wartete) unveraendert geteilt */
     private static void tickOutcomes() {
+        // Was der Banner zu seinem Ablauf zu sagen hat (Zerbroeckeln, Titel, Verdraengung) - ohne das sieht man im Vermerk nur, dass er "bereit" war
+        for (String e = DropBanner.pollEvent(); e != null; e = DropBanner.pollEvent()) note("banner: " + e);
         if (outcomes.isEmpty()) return;
         long now = System.currentTimeMillis();
         for (Held held : outcomes.expire(now)) {

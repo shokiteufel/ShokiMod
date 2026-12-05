@@ -364,6 +364,8 @@ public final class DropBanner {
     /** Die Zeit ist da: Der Kasten zerbroeckelt (hat er ein Rechteck), und der Titel wird angesetzt */
     private static void beginOutcome(Shown s, long now) {
         long delay = s.outTitleDelay;
+        event("crumbles now, " + (now - s.startedAt) + " ms after it started" + (s.rectKnown ? "" : " (no box to crumble: fades out instead)")
+                + "; " + running.size() + " running, " + waiting.size() + " waiting");
         if (s.rectKnown) {
             s.crumbleAt = now;
             s.crumbleMillis = s.crumbleFor;
@@ -381,6 +383,7 @@ public final class DropBanner {
     private static void discard(Shown s) {
         if (s == null || s.crumbleAfter < 0L) return;
         s.crumbleAfter = -1L;
+        event("was removed before it could crumble (queue cut or replaced): title at once");
         showTitle(s.outText, s.outSub, s.outRgb, 0L, s.outTitleMillis);
     }
 
@@ -396,11 +399,58 @@ public final class DropBanner {
         return null;
     }
 
+    /**
+     * Die wartenden Banner, die ein Ergebnis tragen, beginnen jetzt - neben dem, was schon laeuft (unten angefuegt), hoechstens bis {@link #MAX_STACK} zugleich.
+     *
+     * @param playEffects ob der Auftritt des Designs (Ton, fliegendes Stueck) dabei kommt wie bei jedem Beginn
+     * @return wie viele begonnen haben
+     */
+    static int promoteArmed(long now, boolean playEffects) {
+        int n = 0;
+        for (java.util.Iterator<Shown> it = waiting.iterator(); it.hasNext() && running.size() < MAX_STACK; ) {
+            Shown s = it.next();
+            if (s.crumbleAfter < 0L) continue;
+            it.remove();
+            s.startedAt = now;
+            running.add(s);
+            if (playEffects) effects(s);
+            event("carries a result, starts at once beside " + (running.size() - 1) + " running (" + waiting.size() + " still waiting)");
+            n++;
+        }
+        return n;
+    }
+
+    /** Vermerke zum Ablauf, fuer das Diagnose-Gedaechtnis des Fundes (die Mod holt sie jeden Tick ab: {@link #pollEvent}) - die Zeichnung selbst sieht man nur im Spiel */
+    private static final java.util.ArrayDeque<String> events = new java.util.ArrayDeque<>();
+
+    private static void event(String text) {
+        events.addLast(text);
+        while (events.size() > 40) events.pollFirst();
+    }
+
+    /** Der naechste Vermerk, oder null */
+    public static String pollEvent() {
+        return events.pollFirst();
+    }
+
+    static boolean isRunning(Object handle) {
+        return handle != null && running.contains(handle);
+    }
+
+    static int runningCount() {
+        return running.size();
+    }
+
+    static int waitingCount() {
+        return waiting.size();
+    }
+
     /** Nur fuer Tests: alles vergessen */
     static void clearForTest() {
         waiting.clear();
         running.clear();
         titles.clear();
+        events.clear();
         titleCursor = 0L;
     }
 
@@ -507,6 +557,7 @@ public final class DropBanner {
                 if (now >= begin) {
                     t.shownAt = begin;
                     titleCursor = begin + t.millis;
+                    event("title \"" + t.text + "\" begins" + (now - begin > 250L ? " (" + (now - begin) + " ms late)" : "") + ", " + (titles.size() - 1) + " more waiting");
                 }
                 cursor = begin + t.millis;
             }
@@ -544,6 +595,10 @@ public final class DropBanner {
      */
     private static void start(long now) {
         ModConfig.BannerCategory.MultiDrop wie = ModConfig.INSTANCE.chat.banner.multiDrop;
+        // Ein Banner, das sein Ergebnis von "Double or Nothing" traegt, reiht sich nicht ein: Hinter Boss-Bannern (Spawn, Cocoon, Tod) stuende er so lange an, dass das Ergebnis weit nach dem
+        // Fund kaeme und sich mit den naechsten haeufte (Meldung des Users zu 2.11.5). Im Modus "nur der neueste" bleibt es dabei, dass der neueste die anderen verdraengt
+        if (wie != ModConfig.BannerCategory.MultiDrop.NEWEST) promoteArmed(now, true);
+        if (waiting.isEmpty()) return;
         switch (wie) {
             case NEWEST -> {
                 Shown neuestes = waiting.get(waiting.size() - 1);
