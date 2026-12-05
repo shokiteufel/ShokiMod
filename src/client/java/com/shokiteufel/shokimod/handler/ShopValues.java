@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * NPC Shop Values: liest das Fenster eines Haendlers (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop) und rechnet je Waehrung die Liste aus
+ * NPC Shop Values: liest das Fenster eines Haendlers (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop, Junker Joel, Bits Shop) und rechnet je Waehrung die Liste aus
  * ({@link ShopValue}); den Kasten daneben zeichnet {@code ShopValueHud}.
  *
  * Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#shopValue()}). Gelesen wird beim Oeffnen jeden Tick, bis die Plaetze

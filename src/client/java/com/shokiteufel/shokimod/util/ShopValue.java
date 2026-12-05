@@ -28,7 +28,13 @@ public final class ShopValue {
         AGATHA_COUPON("Agatha's Coupon", "§e", "agathas coupon"),
         MIRIA_COUPON("Miria's Coupon", "§e", "mirias coupon"),
         // "Bits" hat vier Buchstaben und behaelt sein s (normal() kuerzt erst ab fuenf): die Mehrzahl steht daher als eigener Schluessel, die Einzahl auch
-        BITS("Bit", "§b", "bits", "bit");
+        BITS("Bit", "§b", "bits", "bit"),
+        // Junker Joel (Backwater Bayou) nimmt Junk: drei Sorten, je eine Liste. Dazu eine vierte fuer Stuecke, die mehrere Sorten zusammen kosten (Wunsch des Users, 5.12.)
+        RUSTY_COIN("Rusty Coin", "§6", "rusty coin"),
+        BUSTED_BELT_BUCKLE("Busted Belt Buckle", "§e", "busted belt buckle"),
+        OLD_LEATHER_BOOT("Old Leather Boot", "§a", "old leather boot"),
+        /** Kein Zahlungsmittel, sondern die Liste der Stuecke von Junker Joel, die zwei oder drei Sorten Junk zusammen kosten: Coins je Stueck Junk, gleich welcher Sorte */
+        JUNK_COMBINED("Junk (combined)", "§7");
 
         private final String label;
         private final List<String> keys;
@@ -53,6 +59,16 @@ public final class ShopValue {
         /** Ist das der Name dieser Waehrung, wie er in einer Kostenzeile steht? Mit und ohne Mehrzahl-s, ohne Hochkomma, gleich wie gross geschrieben */
         public boolean matches(String costName) {
             return keys.contains(normal(costName));
+        }
+
+        /** Eine der drei Sorten Junk von Junker Joel? */
+        public boolean junk() {
+            return this == RUSTY_COIN || this == BUSTED_BELT_BUCKLE || this == OLD_LEATHER_BOOT;
+        }
+
+        /** Die Liste der Stuecke, die mehrere Sorten Junk zusammen kosten? Sie hat keinen eigenen Namen in den Kostenzeilen: {@link #matches} trifft nie */
+        public boolean combined() {
+            return this == JUNK_COMBINED;
         }
     }
 
@@ -131,6 +147,8 @@ public final class ShopValue {
             case "Fear Mongerer" -> new Shop(name, List.of(Currency.GREEN_CANDY, Currency.PURPLE_CANDY));
             case "Agatha's Shop" -> new Shop(name, List.of(Currency.AGATHA_COUPON));
             case "Miria's Shop" -> new Shop(name, List.of(Currency.MIRIA_COUPON));
+            // Junker Joel: je Sorte Junk eine Liste, dazu die Stuecke mit zusammengesetztem Preis (Fenstertitel nach dem Bild des Users, 5.12.)
+            case "Junker Joel" -> new Shop(name, List.of(Currency.RUSTY_COIN, Currency.BUSTED_BELT_BUCKLE, Currency.OLD_LEATHER_BOOT, Currency.JUNK_COMBINED));
             default -> null;
         };
     }
@@ -231,10 +249,41 @@ public final class ShopValue {
         return rows.size() > limit ? new ArrayList<>(rows.subList(0, limit)) : rows;
     }
 
+    private static boolean isJunkName(String name) {
+        for (Currency c : Currency.values()) {
+            if (c.junk() && c.matches(name)) return true;
+        }
+        return false;
+    }
+
     private static Row rowOf(Currency currency, Offer offer, Prices prices, boolean subtractMaterials) {
         long spent = 0;
         for (Cost cost : offer.costs()) {
             if (currency.matches(cost.name())) spent += cost.amount();
+        }
+        // Junk (Junker Joel): Kostet ein Stueck zwei oder drei Sorten zusammen, steht es nur in der kombinierten Liste (Coins je Stueck Junk, gleich welcher Sorte) und nicht in den
+        // einzelnen - auch dann nicht, wenn die uebrigen Kosten nicht abgezogen werden: Die andere Sorte wuerde sonst unbemerkt fehlen
+        if (currency.junk() || currency.combined()) {
+            int kinds = 0;
+            long total = 0;
+            long otherKinds = 0;
+            for (Currency junk : Currency.values()) {
+                if (!junk.junk()) continue;
+                long sum = 0;
+                for (Cost cost : offer.costs()) {
+                    if (junk.matches(cost.name())) sum += cost.amount();
+                }
+                if (sum <= 0) continue;
+                kinds++;
+                total += sum;
+                if (junk != currency) otherKinds += sum;
+            }
+            if (currency.combined()) {
+                if (kinds < 2) return null;
+                spent = total;
+            } else if (otherKinds > 0) {
+                return null;
+            }
         }
         if (spent <= 0) return null;
 
@@ -245,6 +294,8 @@ public final class ShopValue {
         if (subtractMaterials) {
             for (Cost cost : offer.costs()) {
                 if (currency.matches(cost.name())) continue;
+                // In der kombinierten Liste sind alle Sorten Junk die Waehrung, nicht Rohstoffe
+                if (currency.combined() && isJunkName(cost.name())) continue;
                 if (isCoins(cost.name())) {
                     value -= cost.amount();
                     continue;

@@ -510,7 +510,8 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   der NPC-Preis); ein Stück ohne Preis, mit einem Rohstoff ohne Preis oder mit einer zweiten Währung steht nicht in der Liste. Fünf Händler: SkyMart (Copper), Pesthunter's Wares
   (Pests), Fear Mongerer (Green Candy und Purple Candy, zwei Listen), Agatha's Shop (Agatha's Coupon), Miria's Shop (Miria's Coupon) und - seit 2.6.13 - der Bits Shop von
   Elizabeth (Bits; die erste Seite heißt „Community Shop“, jede Unterseite „Bits Shop - Sacks“, „Bits Shop - Stacking Enchants“ und so weiter bekommt ihre eigene Liste); die
-  Seitenzahl im Titel („(1/2) …“) zählt nicht.
+  Seitenzahl im Titel („(1/2) …“) zählt nicht. Seit 2.10.18 dazu **Junker Joel** (Rusty Coin, Busted Belt Buckle und Old Leather Boot, je eine Liste, dazu eine vierte „Junk (combined)“
+  für Stücke, die mehrere Sorten zusammen kosten): eine eigene Erweiterung, SkyHanni und Skyblocker haben diesen Händler nicht.
   **Abweichungen:** eine Liste je Währung mit den besten zehn (einstellbar, 3 bis 20) statt einer Tabelle mit allen Stücken, der Kasten steht dicht links neben dem Fenster
   (Einstellung „Position“, sonst Platz aus `/shoki hud`), von Haus aus aus. Seit 2.6.12 steht in jeder Zeile der ganze Wert des Stücks und in Klammern der Wert je Einheit
   der Währung (sortiert wird nach dem zweiten), und das Stück, auf dessen Zeile der Zeiger liegt, leuchtet im Fenster auf (ein gleichmäßig gefülltes Feld hinter dem Stück, wie beim

@@ -98,7 +98,7 @@ public final class SafariHud {
                 case GARDEN_PLOTS -> GardenPlotsHud.shownNow();
                 // In SkyBlock, solange eine Zeile etwas zu sagen hat (Legion oder Bobbin' an der Ruestung); im HUD-Editor immer
                 case LEGION_BOBBIN -> LegionBobbinHud.shownNow();
-                // Im Fenster eines Haendlers mit einer Liste (SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                // Im Fenster eines Haendlers mit einer Liste (SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel, Bits Shop); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case SHOP_VALUE -> ShopValueHud.shownNow();
                 // Im Rezept-Fenster eines Gegenstands (Zutaten im 3x3-Feld, Handwerkstisch daneben); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case RECIPE_COST -> RecipeCostHud.shownNow();
