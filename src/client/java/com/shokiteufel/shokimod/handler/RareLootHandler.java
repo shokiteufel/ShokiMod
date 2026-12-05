@@ -40,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -140,26 +139,21 @@ public final class RareLootHandler {
     private static final Deque<String> outbox = new ArrayDeque<>();
     private static long lastSentAt = 0L;
 
-    /** Der Banner, den ein Fund ausgeloest hat - damit er sich spaeter aendern kann, wenn "JACKPOT!" oder "WOMP WOMP!" folgt (iconId: die Kennung, unter der er im Banner steht) */
-    private record BannerRef(String name, int amount, double coins, String iconId) {
+    /** Der Banner, den ein Fund ausgeloest hat - damit er sich spaeter aendern kann, wenn "JACKPOT!" oder "WOMP WOMP!" folgt (handle: der Griff auf genau diesen Banner, aus {@link DropBanner#lastShown}) */
+    private record BannerRef(String name, int amount, double coins, String iconId, Object handle) {
     }
 
     /** Ein Fund aus dem Chat, der auf sein Ergebnis von "Double or Nothing" wartet: was zum Teilen gebraucht wird, ob das Teilen wartet, und sein Banner (null: keiner) */
     private record Held(Drop drop, String clean, boolean dye, boolean shareHeld, BannerRef banner) {
     }
 
-    /** Ein Wechsel des Banners, der zu seiner Zeit noch kommt */
-    private record Flip(BannerRef banner, DoubleOrNothing.Outcome outcome, long dueAt) {
-    }
-
-    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unveraendert da, bevor er zerbroeckelt (die RNG-Animation, Wunsch des Users, 5.12.) */
-    private static final long FLIP_DELAY_MILLIS = 1_100L;
+    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unveraendert da, gezaehlt ab SEINEM Beginn (er kann hinter anderen anstehen), bevor er zerbroeckelt (die RNG-Animation, Wunsch des Users, 5.12.) */
+    private static final long CRUMBLE_AFTER_MILLIS = 1_100L;
     /** So lange zerbroeckelt der Banner; der grosse Titel beginnt, wenn die Kacheln fast weg sind */
     private static final long CRUMBLE_MILLIS = 900L;
     private static final long TITLE_DELAY_MILLIS = 600L;
     /** So lange steht der Titel "DELETED!!" oder "DOUBLED!!!" */
     private static final long TITLE_MILLIS = 2_300L;
-    private static final List<Flip> flips = new ArrayList<>();
 
     /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genuegen */
     private static final long OUTCOME_HOLD_MILLIS = 500L;
@@ -214,7 +208,6 @@ public final class RareLootHandler {
         // Eine Zeile, die auf einen anderen Server wartet, gehoert dort nicht mehr hin
         outbox.clear();
         outcomes.clear();
-        flips.clear();
         lastOutcomeAt = 0L;
         RareLootSounds.clear();
     }
@@ -453,14 +446,14 @@ public final class RareLootHandler {
         }
     }
 
-    /** Ein Fund ist entschieden: Sein Banner wechselt nach einer kurzen Pause; das Teilen, das gewartet hat, geht nicht (DELETED) oder mit der doppelten Menge (DOUBLED) raus */
+    /** Ein Fund ist entschieden: Sein Banner bekommt das Ergebnis mit (er zerbroeckelt, wenn seine Zeit da ist); das Teilen, das gewartet hat, geht nicht (DELETED) oder mit der doppelten Menge (DOUBLED) raus */
     private static void resolve(Held held, DoubleOrNothing.Outcome outcome, long now) {
         Drop drop = held.drop();
         boolean deleted = outcome.kind() == DoubleOrNothing.Kind.DELETED;
         int amount = deleted ? drop.amount() : DoubleOrNothing.doubledAmount(drop.amount(), outcome.amount());
         note("drop \"" + held.clean() + "\": " + (deleted ? "deleted" : "doubled -> x" + amount) + " by Double or Nothing"
-                + (held.banner() == null ? " (no banner to change)" : " (banner changes in " + FLIP_DELAY_MILLIS + " ms)"));
-        if (held.banner() != null) flips.add(new Flip(held.banner(), outcome, now + FLIP_DELAY_MILLIS));
+                + (held.banner() == null ? " (no banner to change)" : ""));
+        if (held.banner() != null) armBanner(held.banner(), outcome);
         if (!held.shareHeld()) return;
         if (deleted) {
             note("  not shared: the find was deleted");
@@ -469,40 +462,37 @@ public final class RareLootHandler {
         evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true);
     }
 
-    /** Jeden Tick: Funde, die vergeblich auf ihr Ergebnis gewartet haben, werden (falls das Teilen wartete) unveraendert geteilt; faellige Banner wechseln */
+    /** Jeden Tick: Funde, die vergeblich auf ihr Ergebnis gewartet haben, werden (falls das Teilen wartete) unveraendert geteilt */
     private static void tickOutcomes() {
-        if (outcomes.isEmpty() && flips.isEmpty()) return;
+        if (outcomes.isEmpty()) return;
         long now = System.currentTimeMillis();
         for (Held held : outcomes.expire(now)) {
             if (!held.shareHeld()) continue;
             note("drop \"" + held.clean() + "\": no Double or Nothing line came, shared as it is");
             evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true);
         }
-        for (Iterator<Flip> it = flips.iterator(); it.hasNext(); ) {
-            Flip flip = it.next();
-            if (now < flip.dueAt()) continue;
-            it.remove();
-            flipBanner(flip);
-        }
     }
 
-    /** Der Wechsel selbst: Der Banner zerbroeckelt, danach steht gross "DELETED!!" in Rot oder "DOUBLED!!!" in Gruen auf dem Bildschirm (mit dem Fund klein darunter) */
-    private static void flipBanner(Flip flip) {
-        BannerRef banner = flip.banner();
-        boolean deleted = flip.outcome().kind() == DoubleOrNothing.Kind.DELETED;
-        boolean crumbled = DropBanner.crumble(banner.iconId(), CRUMBLE_MILLIS);
+    /**
+     * Das Ergebnis an den Banner haengen: Er zerbroeckelt {@link #CRUMBLE_AFTER_MILLIS} nach SEINEM Beginn, danach steht gross "DELETED!!" in Rot oder "DOUBLED!!!" in Gruen auf dem Bildschirm (mit
+     * dem Fund klein darunter). Der Banner zaehlt selbst: Er kann hinter anderen anstehen, und der Titel soll nie vor ihm kommen.
+     */
+    private static void armBanner(BannerRef banner, DoubleOrNothing.Outcome outcome) {
+        boolean deleted = outcome.kind() == DoubleOrNothing.Kind.DELETED;
         String subtitle;
         if (deleted) {
             subtitle = DoubleOrNothing.deletedSubtitle(banner.name(), banner.amount());
         } else {
-            int amount = DoubleOrNothing.doubledAmount(banner.amount(), flip.outcome().amount());
+            int amount = DoubleOrNothing.doubledAmount(banner.amount(), outcome.amount());
             String worth = banner.coins() < 0 ? "" : ItemValue.format(banner.coins() * amount / Math.max(1, banner.amount()));
             subtitle = DoubleOrNothing.doubledSubtitle(banner.name(), amount, worth);
         }
-        // Der Titel kommt auch, wenn der Banner schon weg war: Der Fund war einen Alarm wert, und das Ergebnis gehoert dazu
-        DropBanner.showTitle(deleted ? DoubleOrNothing.DELETED_TITLE : DoubleOrNothing.DOUBLED_TITLE, subtitle,
-                deleted ? DoubleOrNothing.DELETED_RGB : DoubleOrNothing.DOUBLED_RGB, crumbled ? TITLE_DELAY_MILLIS : 0L, TITLE_MILLIS);
-        note("banner for " + banner.name() + ": " + (crumbled ? "crumbles" : "was already gone or has no box") + ", title " + flip.outcome().kind());
+        String title = deleted ? DoubleOrNothing.DELETED_TITLE : DoubleOrNothing.DOUBLED_TITLE;
+        int rgb = deleted ? DoubleOrNothing.DELETED_RGB : DoubleOrNothing.DOUBLED_RGB;
+        boolean armed = DropBanner.armOutcome(banner.handle(), CRUMBLE_AFTER_MILLIS, CRUMBLE_MILLIS, title, subtitle, rgb, TITLE_DELAY_MILLIS, TITLE_MILLIS);
+        // Ist der Banner schon weg, kommt der Titel gleich: Der Fund war einen Alarm wert, und das Ergebnis gehoert dazu
+        if (!armed) DropBanner.showTitle(title, subtitle, rgb, 0L, TITLE_MILLIS);
+        note("banner for " + banner.name() + ": " + (armed ? "armed, crumbles " + CRUMBLE_AFTER_MILLIS + " ms after it starts" : "already gone or fading, title at once") + ", " + outcome.kind());
     }
 
     /** Ist ein Ergebnis von "Double or Nothing" zu erwarten? Der Helm ist an (Faehigkeit in der Beschreibung des Kopfstuecks) oder es kam in den letzten Minuten eines */
@@ -615,7 +605,7 @@ public final class RareLootHandler {
                     "Dye", DYE_COLOUR, headline(drop),
                     value == null ? -1 : value.coins(),
                     value == null ? firstId(candidates) : value.itemId());
-            if (cfg.dyeBanner) banner = new BannerRef(drop.displayName(), drop.amount(), value == null ? -1 : value.coins(), value == null ? firstId(candidates) : value.itemId());
+            if (cfg.dyeBanner) banner = new BannerRef(drop.displayName(), drop.amount(), value == null ? -1 : value.coins(), value == null ? firstId(candidates) : value.itemId(), DropBanner.lastShown());
         } else if (cfg.enabled && (route == null || route.tierAlert())) {
             if (route != null && !fromInventory && anyRecent(dyeFromInventory, candidates, now)) {
                 // Der Zugang im Inventar war vor der Farbzeile da und hat schon gemeldet
@@ -631,7 +621,7 @@ public final class RareLootHandler {
                     rememberAnnounced(candidates, now);
                     if (route != null && fromInventory) remember(dyeFromInventory, candidates, now);
                     announce(client, tier, headline(drop), value.coins(), value.itemId());
-                    if (tier.banner()) banner = new BannerRef(drop.displayName(), drop.amount(), value.coins(), value.itemId());
+                    if (tier.banner()) banner = new BannerRef(drop.displayName(), drop.amount(), value.coins(), value.itemId(), DropBanner.lastShown());
                 }
             }
         }

@@ -111,6 +111,17 @@ public final class DropBanner {
         /** Das Rechteck, in dem der Kasten zuletzt gezeichnet wurde - daran teilt das Zerbroeckeln ihn auf; nur gueltig, wenn {@code rectKnown} */
         boolean rectKnown;
         int rx0, ry0, rx1, ry1;
+        /**
+         * Das Ergebnis von "Double or Nothing", das auf diesen Kasten wartet: {@code crumbleAfter} Millisekunden NACH SEINEM BEGINN zerbroeckelt er (-1: keines), danach kommt der Titel. Der Kasten
+         * zaehlt selbst, weil er hinter anderen anstehen kann: Wuerde die Uhr beim Eintreffen des Ergebnisses laufen, stuende der Titel vor dem Fund (Meldung des Users zu 2.11.4).
+         */
+        long crumbleAfter = -1L;
+        long crumbleFor;
+        String outText = "";
+        String outSub = "";
+        int outRgb;
+        long outTitleDelay;
+        long outTitleMillis;
         /** Die Texte und ihre Breiten: gebaut, wenn sich Design oder Fund aendern, nicht in jedem Bild */
         final Texte texte = new Texte();
     }
@@ -313,25 +324,84 @@ public final class DropBanner {
         s.value = value;
         waiting.add(s);
         // Wer so lange ansteht, dass niemand mehr weiss wofuer, hilft keinem mehr
-        while (waiting.size() > MAX_WAITING) waiting.remove(0);
+        while (waiting.size() > MAX_WAITING) discard(waiting.remove(0));
         lastArrival = System.currentTimeMillis();
     }
 
     /**
-     * Laesst die juengste laufende Einblendung zu einer Kennung zerbroeckeln: Der Kasten zerfaellt in ein Raster aus Kacheln, die zeitversetzt nach unten kippen und ausblenden ("Double or Nothing":
-     * erst der Fund, dann bricht er weg - Wunsch des Users, 5.12.). Nach {@code millis} ist die Einblendung weg. Ein Banner im Titel-Stil hat keinen Kasten und kein Rechteck: Er bleibt, wie er ist.
-     *
-     * @return ob eine laufende Einblendung zerbroeckelt (eine, die schon verschwunden ist oder noch wartet, nicht)
+     * Der Griff auf die Einblendung, die eben eingereiht wurde (die juengste der Wartenden) - gleich nach {@link #show} zu holen. Damit findet ein Ergebnis von "Double or Nothing" GENAU diesen Kasten:
+     * Eine Suche nach der Kennung des Gegenstands traf bei einer Warteschlange den falschen (zwei Funde desselben Gegenstands) oder einen, der noch gar nicht lief (Meldung des Users zu 2.11.4).
      */
-    public static boolean crumble(String iconId, long millis) {
-        if (iconId == null) return false;
-        Shown s = latestFor(iconId);
-        if (s == null || s.startedAt == 0L || !s.rectKnown || s.crumbleAt > 0L) return false;
+    public static Object lastShown() {
+        return waiting.isEmpty() ? null : waiting.get(waiting.size() - 1);
+    }
+
+    /**
+     * Haengt das Ergebnis von "Double or Nothing" an eine Einblendung (ihren Griff aus {@link #lastShown}): {@code crumbleAfter} Millisekunden nach IHREM Beginn zerbroeckelt sie ({@code crumbleMillis}
+     * lang, ein Raster aus Kacheln, die zeitversetzt nach unten kippen und ausblenden), und {@code titleDelay} Millisekunden danach beginnt der grosse Titel. So steht der Fund immer zuerst da - auch
+     * wenn er hinter anderen ansteht. Wird sie verdraengt, bevor sie lief, kommt der Titel gleich ({@link #discard}).
+     *
+     * @return ob es die Einblendung noch gab und sie das Ergebnis nimmt (sonst muss der Aufrufer den Titel selbst zeigen: sie war schon weg, schon beim Ausblenden oder hat ein Ergebnis)
+     */
+    public static boolean armOutcome(Object handle, long crumbleAfter, long crumbleMillis, String title, String subtitle, int rgb, long titleDelay, long titleMillis) {
+        Shown s = find(handle);
+        if (s == null || s.crumbleAfter >= 0L || s.crumbleAt > 0L) return false;
         long now = System.currentTimeMillis();
-        s.crumbleAt = now;
-        s.crumbleMillis = Math.max(200L, millis);
-        s.displayMillis = (now - s.startedAt) + s.crumbleMillis;
+        // Blendet sie schon aus, wuerde das Zerbroeckeln sie wieder voll einblenden: Dann lieber gleich der Titel
+        if (s.startedAt > 0L && now - s.startedAt > s.displayMillis - FADE_MILLIS) return false;
+        s.crumbleAfter = Math.max(0L, crumbleAfter);
+        s.crumbleFor = Math.max(200L, crumbleMillis);
+        s.outText = title == null ? "" : title;
+        s.outSub = subtitle == null ? "" : subtitle;
+        s.outRgb = rgb & 0xFFFFFF;
+        s.outTitleDelay = Math.max(0L, titleDelay);
+        s.outTitleMillis = titleMillis;
+        // Sie muss lange genug stehen, um zu zerbroeckeln
+        s.displayMillis = Math.max(s.displayMillis, s.crumbleAfter + s.crumbleFor + 200L);
         return true;
+    }
+
+    /** Die Zeit ist da: Der Kasten zerbroeckelt (hat er ein Rechteck), und der Titel wird angesetzt */
+    private static void beginOutcome(Shown s, long now) {
+        long delay = s.outTitleDelay;
+        if (s.rectKnown) {
+            s.crumbleAt = now;
+            s.crumbleMillis = s.crumbleFor;
+            s.displayMillis = (now - s.startedAt) + s.crumbleFor;
+        } else {
+            // Ein Banner im Titel-Stil hat keinen Kasten, der zerbroeckeln koennte: Er blendet aus, und der Titel kommt gleich
+            delay = 0L;
+            s.displayMillis = Math.min(s.displayMillis, (now - s.startedAt) + FADE_MILLIS);
+        }
+        s.crumbleAfter = -1L;
+        showTitle(s.outText, s.outSub, s.outRgb, delay, s.outTitleMillis);
+    }
+
+    /** Eine Einblendung, die nie (oder nicht mehr) zu sehen ist und ihr Ergebnis noch trug: Ihr Titel kommt trotzdem, gleich */
+    private static void discard(Shown s) {
+        if (s == null || s.crumbleAfter < 0L) return;
+        s.crumbleAfter = -1L;
+        showTitle(s.outText, s.outSub, s.outRgb, 0L, s.outTitleMillis);
+    }
+
+    /** Die Einblendung zu einem Griff - wartend oder laufend - oder null, wenn es sie nicht mehr gibt */
+    private static Shown find(Object handle) {
+        if (handle == null) return null;
+        for (int i = 0; i < waiting.size(); i++) {
+            if (waiting.get(i) == handle) return waiting.get(i);
+        }
+        for (int i = 0; i < running.size(); i++) {
+            if (running.get(i) == handle) return running.get(i);
+        }
+        return null;
+    }
+
+    /** Nur fuer Tests: alles vergessen */
+    static void clearForTest() {
+        waiting.clear();
+        running.clear();
+        titles.clear();
+        titleCursor = 0L;
     }
 
     /** Eine Hash-Zahl zwischen 0 und 1 je Kachel: Das Zerbroeckeln sieht bei jedem Bild gleich aus, wuerfelt aber nicht neu */
@@ -387,18 +457,23 @@ public final class DropBanner {
         String text;
         String sub;
         int rgb;
+        /** Fruehester Beginn */
         long startAt;
         long millis;
+        /** 0, bis er begonnen hat; dann sein wirklicher Beginn (er wartet auf den davor) */
+        long shownAt;
     }
 
     private static final java.util.List<Titel> titles = new java.util.ArrayList<>();
+    /** Wann der zuletzt begonnene Titel endet: Titel stehen nacheinander, nie uebereinander */
+    private static long titleCursor = 0L;
 
     /**
-     * Zeigt einen grossen Titel ohne Kasten: springt gross herein, steht, blendet aus.
+     * Zeigt einen grossen Titel ohne Kasten: springt gross herein, steht, blendet aus. Mehrere stehen nacheinander.
      *
      * @param text      der Titel (wird fett gezeichnet)
      * @param subtitle  eine kleine Zeile darunter (Farbcodes erlaubt), oder leer
-     * @param delayMillis nach so vielen Millisekunden beginnt er (damit er erst kommt, wenn der Kasten zerbroeckelt ist)
+     * @param delayMillis nach so vielen Millisekunden beginnt er fruehestens (damit er erst kommt, wenn der Kasten zerbroeckelt ist)
      * @param millis    wie lange er steht, ab seinem Beginn
      */
     public static void showTitle(String text, String subtitle, int rgb, long delayMillis, long millis) {
@@ -409,7 +484,7 @@ public final class DropBanner {
         t.startAt = System.currentTimeMillis() + Math.max(0L, delayMillis);
         t.millis = Math.max(600L, millis);
         titles.add(t);
-        while (titles.size() > 3) titles.remove(0);
+        while (titles.size() > 8) titles.remove(0);
     }
 
     private static void renderTitles(GuiGraphicsExtractor g, long now) {
@@ -418,12 +493,25 @@ public final class DropBanner {
         int height = g.guiHeight();
         for (int i = titles.size() - 1; i >= 0; i--) {
             Titel t = titles.get(i);
-            long age = now - t.startAt;
-            if (age > t.millis) {
-                titles.remove(i);
-                continue;
+            if (t.shownAt > 0L && now - t.shownAt > t.millis) titles.remove(i);
+        }
+        long cursor = titleCursor;
+        for (int i = 0; i < titles.size(); i++) {
+            Titel t = titles.get(i);
+            long begin;
+            if (t.shownAt > 0L) {
+                begin = t.shownAt;
+            } else {
+                // Er wartet auf den davor; der Beginn wird erst festgeschrieben, wenn er da ist
+                begin = Math.max(t.startAt, cursor);
+                if (now >= begin) {
+                    t.shownAt = begin;
+                    titleCursor = begin + t.millis;
+                }
+                cursor = begin + t.millis;
             }
-            if (age < 0) continue;
+            long age = now - begin;
+            if (age < 0) break;
             float in = Math.min(1.0f, age / 170f);
             float out = age > t.millis - 450L ? Math.max(0f, (t.millis - age) / 450f) : 1.0f;
             // Springt gross herein und setzt sich: von 1,5 auf 1
@@ -448,16 +536,6 @@ public final class DropBanner {
         }
     }
 
-    private static Shown latestFor(String iconId) {
-        for (int i = waiting.size() - 1; i >= 0; i--) {
-            if (iconId.equals(waiting.get(i).iconId)) return waiting.get(i);
-        }
-        for (int i = running.size() - 1; i >= 0; i--) {
-            if (iconId.equals(running.get(i).iconId)) return running.get(i);
-        }
-        return null;
-    }
-
     /**
      * Was aus den Wartenden wird - die eine Stelle, an der die Einstellung zaehlt.
      *
@@ -470,6 +548,11 @@ public final class DropBanner {
             case NEWEST -> {
                 Shown neuestes = waiting.get(waiting.size() - 1);
                 neuestes.startedAt = now;
+                // Wer so verdraengt wird, traegt vielleicht noch ein Ergebnis: Sein Titel kommt dann gleich
+                for (Shown s : running) discard(s);
+                for (Shown s : waiting) {
+                    if (s != neuestes) discard(s);
+                }
                 running.clear();
                 running.add(neuestes);
                 waiting.clear();
@@ -592,12 +675,16 @@ public final class DropBanner {
         long now = System.currentTimeMillis();
         for (int i = running.size() - 1; i >= 0; i--) {
             Shown laeuft = running.get(i);
-            if (now - laeuft.startedAt > laeuft.displayMillis) running.remove(i);
+            if (now - laeuft.startedAt > laeuft.displayMillis) {
+                discard(laeuft);
+                running.remove(i);
+            }
         }
         if (!waiting.isEmpty() && now - lastArrival >= GRACE_MILLIS) start(now);
 
         int offset = 0;
         for (Shown s : running) {
+            if (s.crumbleAfter >= 0L && now - s.startedAt >= s.crumbleAfter) beginOutcome(s, now);
             offset += (s.crumbleAt > 0L ? renderCrumbling(g, s, offset, now) : renderOne(g, s, offset)) + STACK_GAP;
         }
         if (!titles.isEmpty()) renderTitles(g, now);
@@ -617,7 +704,7 @@ public final class DropBanner {
 
         float alpha = 1.0f;
         long fadeStart = displayMillis - FADE_MILLIS;
-        if (age > fadeStart) alpha = 1.0f - (age - fadeStart) / (float) FADE_MILLIS;
+        if (age > fadeStart && banner.crumbleAt == 0L) alpha = 1.0f - (age - fadeStart) / (float) FADE_MILLIS;
         alpha *= banner.alphaScale;
 
         Font font = Minecraft.getInstance().font;
