@@ -85,6 +85,9 @@ class NeueFunktionenAusTest {
         assertFalse(c.inventory.searchOverlay.enableAuctionHouse, "Inventory: Search overlay: Auction House");
         assertFalse(c.inventory.searchOverlay.enableIronmanAuctionHouse, "Inventory: Search overlay: Ironman Cosmetics Auction House");
         assertFalse(FeatureGate.searchOverlay(), "das Fenster statt des Suchschildes");
+        assertFalse(c.inventory.quickSearch.enableBazaar, "Inventory: Quick search: Bazaar");
+        assertFalse(c.inventory.quickSearch.enableAuctionHouse, "Inventory: Quick search: Auction House");
+        assertFalse(FeatureGate.quickSearch(), "die Knoepfe ueber dem Fenster des Basars und des Auktionshauses");
         assertFalse(c.inventory.heartPerks.enabled, "Inventory: Heart perks");
         assertFalse(FeatureGate.heartPerks(), "die Felder und Stufen in den Fenstern Heart of the Mountain und Heart of the Forest");
         assertFalse(c.inventory.statsTuning.enabled, "Inventory: Stats tuning");

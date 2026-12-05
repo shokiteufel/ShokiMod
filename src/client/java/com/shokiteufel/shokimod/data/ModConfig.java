@@ -244,6 +244,12 @@ public class ModConfig extends Config {
         c.inventory.searchOverlay.historyLength = Math.clamp(c.inventory.searchOverlay.historyLength, 0, 10);
         if (c.inventory.searchOverlay.bazaarHistory == null) c.inventory.searchOverlay.bazaarHistory = new ArrayList<>();
         if (c.inventory.searchOverlay.auctionHistory == null) c.inventory.searchOverlay.auctionHistory = new ArrayList<>();
+        // Quick search: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Vorschlaege bleiben zwischen 1 und 10; die Listen sind nie null und halten die Regeln
+        // (hoechstens sechs Namen, gesaeubert, ohne leere und ohne Doppelte)
+        if (c.inventory.quickSearch == null) c.inventory.quickSearch = new QuickSearchCategory();
+        c.inventory.quickSearch.maxSuggestions = Math.clamp(c.inventory.quickSearch.maxSuggestions, 1, 10);
+        c.inventory.quickSearch.bazaarButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.quickSearch.bazaarButtons);
+        c.inventory.quickSearch.auctionButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.quickSearch.auctionButtons);
         // Heart perks: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
         // Stats tuning: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
@@ -6291,6 +6297,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Quick search", desc = "In the Bazaar and the Auction House: up to six buttons above the window with searches you saved. Click one to search, right-click to change or remove it; the + button adds a new one.")
+        public QuickSearchCategory quickSearch = new QuickSearchCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows: colour the perks (locked, enabled, disabled) and show their level.")
         public HeartPerksCategory heartPerks = new HeartPerksCategory();
 
@@ -6598,6 +6609,41 @@ public class ModConfig extends Config {
         /** Die letzten Suchen im Auktionshaus (auch im Cosmetics-Auktionshaus), die neueste zuerst. Nur gespeichert, nicht in den Einstellungen gezeigt */
         @Expose
         public List<String> auctionHistory = new ArrayList<>();
+    }
+
+    /**
+     * Inventory > Quick search: ueber dem Fenster des Basars und des Auktionshauses bis zu sechs Knoepfe mit gespeicherten Suchen (Wunsch des Users, 5.12.: "bis zu 6 Buttons, die man
+     * sich selber beschriften kann, mit Vervollstaendigung wie bei der neuen Item-Suche, und der Button soll das Icon des Items uebernehmen"; ein leerer Platz ein "+"). Von Haus aus aus,
+     * an zwei Orten einzeln einschaltbar; je Ort eine eigene Liste.
+     */
+    public static class QuickSearchCategory {
+
+        @ConfigOption(name = "Quick search", desc = "Up to six buttons above the window of the Bazaar and of the Auction House. A click on a button searches that name (/bz in the Bazaar, /ahs in the Auction House); a right-click changes or removes it. The + button adds a new one: type the name and pick one of the suggestions - the button then shows the icon of the item. The Bazaar and the Auction House each keep their own buttons.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enable for Bazaar", desc = "Show the buttons above the windows of the Bazaar.")
+        @ConfigEditorBoolean
+        public boolean enableBazaar = false;
+
+        @Expose
+        @ConfigOption(name = "Enable for Auction House", desc = "Show the buttons above the windows of the Auction House.")
+        @ConfigEditorBoolean
+        public boolean enableAuctionHouse = false;
+
+        @Expose
+        @ConfigOption(name = "Max suggestions", desc = "How many suggestions the input window shows under the name when you add or change a button. The names come from the item list of Hypixel; the ones that start with your text come first.")
+        @ConfigEditorSlider(minValue = 1f, maxValue = 10f, minStep = 1f)
+        public int maxSuggestions = 6;
+
+        /** Die Knoepfe im Basar, von links nach rechts (hoechstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
+        @Expose
+        public List<String> bazaarButtons = new ArrayList<>();
+
+        /** Die Knoepfe im Auktionshaus, von links nach rechts (hoechstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
+        @Expose
+        public List<String> auctionButtons = new ArrayList<>();
     }
 
     /** Mit welchem Preis die verlangten Gegenstaende eines Besuchers gerechnet werden (Garden > Visitor chat) */

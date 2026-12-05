@@ -492,6 +492,15 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Quick search: die Knoepfe ueber dem Fenster des Basars und des Auktionshauses - nur wenn mindestens einer der beiden Orte an ist; welcher es gerade ist, sagt erst
+     * der Titel des Fensters ({@code SearchOverlayRules.placeFor}). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
+     */
+    public static boolean quickSearch() {
+        ModConfig.QuickSearchCategory c = ModConfig.INSTANCE.inventory.quickSearch;
+        return c.enableBazaar || c.enableAuctionHouse;
+    }
+
+    /**
      * Inventory > Heart perks: die farbigen Felder und die Stufen in den Fenstern Heart of the Mountain und Heart of the Forest - nur wenn sie an ist. Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
