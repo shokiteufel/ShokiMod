@@ -81,6 +81,10 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.sackOverview(), "das Merken der Saecke und der Zusatz im Tooltip von Sell Sacks Now");
         assertFalse(c.inventory.auctionDuration.enabled, "Inventory: Auction duration");
         assertFalse(FeatureGate.auctionDuration(), "der Knopf fuer die laengste Zeit und das Vorfuellen des Schildes");
+        assertFalse(c.inventory.searchOverlay.enableBazaar, "Inventory: Search overlay: Bazaar");
+        assertFalse(c.inventory.searchOverlay.enableAuctionHouse, "Inventory: Search overlay: Auction House");
+        assertFalse(c.inventory.searchOverlay.enableIronmanAuctionHouse, "Inventory: Search overlay: Ironman Cosmetics Auction House");
+        assertFalse(FeatureGate.searchOverlay(), "das Fenster statt des Suchschildes");
         assertFalse(c.inventory.heartPerks.enabled, "Inventory: Heart perks");
         assertFalse(FeatureGate.heartPerks(), "die Felder und Stufen in den Fenstern Heart of the Mountain und Heart of the Forest");
         assertFalse(c.inventory.statsTuning.enabled, "Inventory: Stats tuning");

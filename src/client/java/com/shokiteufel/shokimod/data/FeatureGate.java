@@ -482,6 +482,16 @@ public final class FeatureGate {
     }
 
     /**
+     * Inventory > Search overlay: das Fenster statt des Suchschildes - nur wenn mindestens einer der drei Orte (Basar, Auktionshaus, Cosmetics-Auktionshaus) an ist; welcher Ort
+     * es gerade ist, sagt erst der Titel des Fensters ({@code SearchOverlayRules.placeFor}). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht
+     * gefragt.
+     */
+    public static boolean searchOverlay() {
+        ModConfig.SearchOverlayCategory c = ModConfig.INSTANCE.inventory.searchOverlay;
+        return c.enableBazaar || c.enableAuctionHouse || c.enableIronmanAuctionHouse;
+    }
+
+    /**
      * Inventory > Heart perks: die farbigen Felder und die Stufen in den Fenstern Heart of the Mountain und Heart of the Forest - nur wenn sie an ist. Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */

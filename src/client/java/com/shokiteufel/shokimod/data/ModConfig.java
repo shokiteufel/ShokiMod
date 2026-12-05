@@ -238,6 +238,12 @@ public class ModConfig extends Config {
         // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
         if (c.inventory.auctionDuration == null) c.inventory.auctionDuration = new AuctionDurationCategory();
         c.inventory.auctionDuration.days = Math.clamp(c.inventory.auctionDuration.days, 3, 14);
+        // Search overlay: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; Vorschlaege und Verlauf bleiben zwischen 0 und 10, die Listen sind nie null
+        if (c.inventory.searchOverlay == null) c.inventory.searchOverlay = new SearchOverlayCategory();
+        c.inventory.searchOverlay.maxSuggestions = Math.clamp(c.inventory.searchOverlay.maxSuggestions, 0, 10);
+        c.inventory.searchOverlay.historyLength = Math.clamp(c.inventory.searchOverlay.historyLength, 0, 10);
+        if (c.inventory.searchOverlay.bazaarHistory == null) c.inventory.searchOverlay.bazaarHistory = new ArrayList<>();
+        if (c.inventory.searchOverlay.auctionHistory == null) c.inventory.searchOverlay.auctionHistory = new ArrayList<>();
         // Heart perks: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.heartPerks == null) c.inventory.heartPerks = new HeartPerksCategory();
         // Stats tuning: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
@@ -6280,6 +6286,11 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
+        @Category(name = "Search overlay", desc = "In the Bazaar and the Auction House: a search window with suggestions and your recent searches instead of the search sign. Idea from Skyblocker (AH/BZ Search Overlay).")
+        public SearchOverlayCategory searchOverlay = new SearchOverlayCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
         @Category(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows: colour the perks (locked, enabled, disabled) and show their level.")
         public HeartPerksCategory heartPerks = new HeartPerksCategory();
 
@@ -6537,6 +6548,56 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Days", desc = "How many days the button picks. 14 is the longest time the Auction House allows; the highest normal button is 2 days, so 3 to 14.")
         @ConfigEditorSlider(minValue = 3f, maxValue = 14f, minStep = 1f)
         public int days = 14;
+    }
+
+    /**
+     * Inventory > Search overlay: Statt des Suchschildes im Basar oder im Auktionshaus geht ein Fenster mit dem Eingabefeld, Vorschlaegen zum Anklicken und den letzten Suchen auf
+     * (Wunsch des Users, 5.12., mit dem Bild von Skyblockers Einstellung "AH/BZ Search Overlay": "bitte uebernehmen"). Von Haus aus aus, an drei Orten einzeln einschaltbar.
+     * Ohne das Museum von Skyblocker (der Mod fehlt die Liste der Spenden) und ohne dessen Befehle, Pet-Stufe und Sterne.
+     */
+    public static class SearchOverlayCategory {
+
+        @ConfigOption(name = "Search overlay", desc = "When you press Search in the Bazaar or the Auction House, a search window opens instead of the sign: type the name, click one of the suggestions or one of your recent searches. Enter searches, Escape closes. The text goes to the server only when you finish, exactly as if you had typed it on the sign. Idea from Skyblocker's AH/BZ Search Overlay. Do not switch it on in both mods at once.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enable for Bazaar", desc = "Show the search window when searching in the Bazaar.")
+        @ConfigEditorBoolean
+        public boolean enableBazaar = false;
+
+        @Expose
+        @ConfigOption(name = "Enable for Auction House", desc = "Show the search window when searching in the Auction House.")
+        @ConfigEditorBoolean
+        public boolean enableAuctionHouse = false;
+
+        @Expose
+        @ConfigOption(name = "Enable for Ironman Cosmetics Auction House", desc = "Show the search window when searching in the Cosmetics Auction House.")
+        @ConfigEditorBoolean
+        public boolean enableIronmanAuctionHouse = false;
+
+        @Expose
+        @ConfigOption(name = "Keep previous searches", desc = "Keep the text that is already on the sign when the window opens, instead of starting empty.")
+        @ConfigEditorBoolean
+        public boolean keepPreviousSearches = false;
+
+        @Expose
+        @ConfigOption(name = "Max suggestions", desc = "How many suggestions the window shows under the input. 0 shows none. The names come from the item list of Hypixel; the ones that start with your text come first.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 1f)
+        public int maxSuggestions = 3;
+
+        @Expose
+        @ConfigOption(name = "History length", desc = "How many of your recent searches the window shows (and keeps) for each place. 0 shows none.")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 1f)
+        public int historyLength = 3;
+
+        /** Die letzten Suchen im Basar, die neueste zuerst. Nur gespeichert, nicht in den Einstellungen gezeigt */
+        @Expose
+        public List<String> bazaarHistory = new ArrayList<>();
+
+        /** Die letzten Suchen im Auktionshaus (auch im Cosmetics-Auktionshaus), die neueste zuerst. Nur gespeichert, nicht in den Einstellungen gezeigt */
+        @Expose
+        public List<String> auctionHistory = new ArrayList<>();
     }
 
     /** Mit welchem Preis die verlangten Gegenstaende eines Besuchers gerechnet werden (Garden > Visitor chat) */
