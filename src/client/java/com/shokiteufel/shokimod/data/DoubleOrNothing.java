@@ -26,8 +26,9 @@ public final class DoubleOrNothing {
     public record Outcome(Kind kind, String item, int amount) {
     }
 
-    /** Das gruene Abzeichen hinter dem Namen im Banner (Farbcodes) */
-    public static final String BADGE = "§a§lDOUBLED!!";
+    /** Die Farben, in die der Banner wechselt: Rot fuer DELETED, Gruen fuer DOUBLED */
+    public static final int DELETED_RGB = 0xFF5555;
+    public static final int DOUBLED_RGB = 0x55FF55;
 
     private static final Pattern DOUBLED = Pattern.compile("^JACKPOT!\\s+You just DOUBLED an?\\s+(?<item>.+?)\\s*!?(?:\\s*\\(\\d+\\))?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern DELETED = Pattern.compile("^WOMP WOMP!\\s+You just DELETED an?\\s+(?<item>.+?)\\s*!?(?:\\s*\\(\\d+\\))?$", Pattern.CASE_INSENSITIVE);
@@ -91,6 +92,28 @@ public final class DoubleOrNothing {
             if (line != null && line.trim().regionMatches(true, 0, "Ability: Double or Nothing", 0, 26)) return true;
         }
         return false;
+    }
+
+    /** Rein: Die Ueberschrift eines Fundes: "Shredded Sinew", ab zwei Stueck "3x Foul Flesh" */
+    public static String baseHeadline(String name, int amount) {
+        return amount > 1 ? amount + "x " + name : name;
+    }
+
+    /** Rein: Die Ueberschrift nach DELETED: der Fund rot und durchgestrichen, dahinter "DELETED!" (Farbcodes; §r holt den Stil des Banners zurueck) */
+    public static String deletedHeadline(String name, int amount) {
+        return "§c§m" + baseHeadline(name, amount) + "§r §c§lDELETED!";
+    }
+
+    /** Rein: Die Ueberschrift nach DOUBLED: die doppelte Menge in Gruen, dahinter fett "DOUBLED!!!" */
+    public static String doubledHeadline(String name, int newAmount) {
+        return "§a" + baseHeadline(name, newAmount) + " §lDOUBLED!!!";
+    }
+
+    /** Rein: Ist das der Name des Helms ("High Class Archfiend Helmet")? Eine zweite Erkennung neben der Faehigkeit in der Beschreibung */
+    public static boolean isHelmetName(String name) {
+        if (name == null) return false;
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.contains("archfiend") && lower.contains("helmet");
     }
 
     // ------------------------------------------------------------------ Warteschlange

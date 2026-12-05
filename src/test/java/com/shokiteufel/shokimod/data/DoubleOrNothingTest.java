@@ -94,9 +94,45 @@ class DoubleOrNothingTest {
     }
 
     @Test
-    void theBadgeIsGreenAndShouting() {
-        assertTrue(DoubleOrNothing.BADGE.startsWith("§a"));
-        assertTrue(DoubleOrNothing.BADGE.endsWith("DOUBLED!!"));
+    void aHeadlineShowsTheAmountFromTwoOn() {
+        assertEquals("Shredded Sinew", DoubleOrNothing.baseHeadline("Shredded Sinew", 1));
+        assertEquals("3x Foul Flesh", DoubleOrNothing.baseHeadline("Foul Flesh", 3));
+        assertEquals("Foul Flesh", DoubleOrNothing.baseHeadline("Foul Flesh", 0));
+    }
+
+    @Test
+    void aDeletedBannerIsRedStruckThroughAndSaysDeleted() {
+        String text = DoubleOrNothing.deletedHeadline("Shredded Sinew", 1);
+        assertEquals("§c§mShredded Sinew§r §c§lDELETED!", text);
+        assertTrue(text.contains("§m"), "durchgestrichen");
+        assertTrue(text.endsWith("DELETED!"));
+        assertEquals("§c§m3x Foul Flesh§r §c§lDELETED!", DoubleOrNothing.deletedHeadline("Foul Flesh", 3));
+    }
+
+    @Test
+    void aDoubledBannerIsGreenWithTheDoubledAmountAndSaysDoubled() {
+        assertEquals("§a2x Shredded Sinew §lDOUBLED!!!", DoubleOrNothing.doubledHeadline("Shredded Sinew", 2));
+        assertEquals("§a6x Foul Flesh §lDOUBLED!!!", DoubleOrNothing.doubledHeadline("Foul Flesh", 6));
+        assertEquals(0xFF5555, DoubleOrNothing.DELETED_RGB);
+        assertEquals(0x55FF55, DoubleOrNothing.DOUBLED_RGB);
+    }
+
+    @Test
+    void theAmountOfTheLastPictureIsDoubledOnceMore() {
+        // Bild des Users: "VERY RARE DROP! (3x Foul Flesh)" und "JACKPOT! You just DOUBLED a Foul Flesh x3!" -> 6 Stueck
+        Outcome o = DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Foul Flesh x3!");
+        assertEquals(6, DoubleOrNothing.doubledAmount(3, o.amount()));
+        // und "CRAZY RARE DROP! (Shredded Sinew)" mit "JACKPOT! You just DOUBLED a Shredded Sinew!" -> 2 Stueck
+        assertEquals(2, DoubleOrNothing.doubledAmount(1, DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Shredded Sinew!").amount()));
+    }
+
+    @Test
+    void theHelmetIsAlsoRecognisedByItsName() {
+        assertTrue(DoubleOrNothing.isHelmetName("High Class Archfiend Helmet"));
+        assertTrue(DoubleOrNothing.isHelmetName("§6High Class Archfiend Helmet"));
+        assertFalse(DoubleOrNothing.isHelmetName("Archfiend Dice"));
+        assertFalse(DoubleOrNothing.isHelmetName("Diamond Helmet"));
+        assertFalse(DoubleOrNothing.isHelmetName(null));
     }
 
     // ---- Warteschlange

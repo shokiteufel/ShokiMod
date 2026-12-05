@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -139,9 +140,23 @@ public final class RareLootHandler {
     private static final Deque<String> outbox = new ArrayDeque<>();
     private static long lastSentAt = 0L;
 
-    /** Ein Fund aus dem Chat, der auf sein Ergebnis von "Double or Nothing" wartet, samt dem, was zum Melden gebraucht wird */
-    private record Held(Drop drop, String clean, boolean dye) {
+    /** Der Banner, den ein Fund ausgeloest hat - damit er sich spaeter aendern kann, wenn "JACKPOT!" oder "WOMP WOMP!" folgt (iconId: die Kennung, unter der er im Banner steht) */
+    private record BannerRef(String name, int amount, double coins, String iconId) {
     }
+
+    /** Ein Fund aus dem Chat, der auf sein Ergebnis von "Double or Nothing" wartet: was zum Teilen gebraucht wird, ob das Teilen wartet, und sein Banner (null: keiner) */
+    private record Held(Drop drop, String clean, boolean dye, boolean shareHeld, BannerRef banner) {
+    }
+
+    /** Ein Wechsel des Banners, der zu seiner Zeit noch kommt */
+    private record Flip(BannerRef banner, DoubleOrNothing.Outcome outcome, long dueAt) {
+    }
+
+    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unveraendert da, bevor er wechselt (die RNG-Animation, Wunsch des Users, 5.12.) */
+    private static final long FLIP_DELAY_MILLIS = 1_100L;
+    /** So lange bleibt der gewechselte Banner mindestens stehen */
+    private static final long FLIP_SHOW_MILLIS = 2_800L;
+    private static final List<Flip> flips = new ArrayList<>();
 
     /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genuegen */
     private static final long OUTCOME_HOLD_MILLIS = 500L;
@@ -168,7 +183,7 @@ public final class RareLootHandler {
         // Der Ausgang der geteilten Zeilen: eine je Pause
         ClientTickEvents.END_CLIENT_TICK.register(RareLootHandler::drainOutbox);
         // Funde, die vergeblich auf das Ergebnis von "Double or Nothing" gewartet haben, gehen unveraendert weiter
-        ClientTickEvents.END_CLIENT_TICK.register(client -> releaseHeld());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tickOutcomes());
         // Die Toene, die nacheinander laufen sollen (Einstellung "Several sounds")
         ClientTickEvents.END_CLIENT_TICK.register(client -> RareLootSounds.tick());
     }
@@ -196,6 +211,7 @@ public final class RareLootHandler {
         // Eine Zeile, die auf einen anderen Server wartet, gehoert dort nicht mehr hin
         outbox.clear();
         outcomes.clear();
+        flips.clear();
         lastOutcomeAt = 0L;
         RareLootSounds.clear();
     }
@@ -232,9 +248,9 @@ public final class RareLootHandler {
             if (recentlyAnnounced(itemId, now)) continue;
 
             List<String> candidates = SkyBlockItems.priceCandidates(itemId);
-            // Wartet derselbe Fund im Chat noch auf sein Ergebnis von "Double or Nothing", meldet ihn der Chatweg (mit der doppelten Menge oder gar nicht)
-            if (outcomes.holds(h -> overlaps(candidatesFor(h.drop()), candidates))) {
-                note("inventory " + itemId + " x" + amount + ": the chat line waits for Double or Nothing, left to it");
+            // Wartet derselbe Fund im Chat mit dem Teilen noch auf sein Ergebnis von "Double or Nothing", ueberlaesst ihm der Inventarweg das Teilen (sonst ginge es doppelt oder fuer einen geloeschten Fund)
+            if (outcomes.holds(h -> h.shareHeld() && overlaps(candidatesFor(h.drop()), candidates))) {
+                note("inventory " + itemId + " x" + amount + ": the chat line holds the share for Double or Nothing, left to it");
                 continue;
             }
             // Eine Farbe meldet ihre Chatzeile ("WOW! ... found a ... Dye!"). Hat die Farbe Alarm und Teilen schon
@@ -405,19 +421,25 @@ public final class RareLootHandler {
     // ------------------------------------------------------------------ Double or Nothing
 
     /**
-     * Ein Fund aus dem Chat: Haengt ein Ergebnis von "Double or Nothing" dran, wartet er kurz darauf. Das tut er, wenn der Helm getragen wird oder gerade ein Ergebnis kam (die Zeile des
-     * Ergebnisses folgt auf die des Fundes, manchmal geht sie ihr voraus); sonst geht er gleich weiter, wie immer.
+     * Ein Fund aus dem Chat. Der Banner (Alarm) kommt sofort, wie immer. Folgt eine Zeile von "Double or Nothing" - "JACKPOT! You just DOUBLED ..." oder "WOMP WOMP! You just DELETED ..." -, wechselt
+     * er kurz danach: durchgestrichen mit "DELETED!" oder gruen mit der doppelten Menge und "DOUBLED!!!" (Wunsch des Users, 5.12.: "erst normal, dann durchgestrichen ... wie eine RNG-Animation").
+     * Zurueckgehalten wird nur das Teilen in Party und Gilde, und nur wenn ein Ergebnis zu erwarten ist (Helm an, oder es kam eben eines): Eine gesendete Zeile laesst sich nicht zurueckholen.
      */
     private static void dispatch(Drop drop, String clean, long now, boolean dye) {
-        DoubleOrNothing.Offered offered = outcomes.offer(new Held(drop, clean, dye), drop.displayName(), now, expectingOutcome(now));
-        switch (offered.state()) {
-            case RESOLVED -> resolve(new Held(drop, clean, dye), offered.outcome(), now);
-            case HELD -> note("drop \"" + clean + "\" waits for Double or Nothing");
-            case PASS -> evaluate(drop, clean, now, dye);
+        String reason = expecting(now);
+        boolean holdShare = reason != null && cfg().shareEnabled;
+        BannerRef banner = evaluate(drop, clean, now, dye, false, true, !holdShare);
+        Held held = new Held(drop, clean, dye, holdShare, banner);
+        DoubleOrNothing.Offered offered = outcomes.offer(held, drop.displayName(), now, true);
+        if (offered.state() == DoubleOrNothing.State.RESOLVED) {
+            resolve(held, offered.outcome(), now);
+        } else {
+            // Warum (nicht) gewartet wird, steht im Vermerk: Fehlt der Wechsel im Banner, sieht man hier, ob und was der Helm war
+            note("drop \"" + clean + "\" waits for a Double or Nothing line (" + (holdShare ? "share held: " + reason : "share not held: " + headInfo()) + ")");
         }
     }
 
-    /** Ein Ergebnis kommt: Wartet sein Fund, ist er jetzt entschieden; sonst wird es kurz gemerkt */
+    /** Ein Ergebnis kommt: Wartet sein Fund, ist er jetzt entschieden; sonst wird es kurz gemerkt, bis der Fund kommt */
     private static void onOutcome(DoubleOrNothing.Outcome outcome, long now) {
         lastOutcomeAt = now;
         DoubleOrNothing.Resolved<Held> resolved = outcomes.outcome(outcome, now);
@@ -428,35 +450,85 @@ public final class RareLootHandler {
         }
     }
 
-    /** Geloescht: kein Alarm, kein Teilen. Verdoppelt: die doppelte Menge, im Banner ein gruenes "DOUBLED!!" */
+    /** Ein Fund ist entschieden: Sein Banner wechselt nach einer kurzen Pause; das Teilen, das gewartet hat, geht nicht (DELETED) oder mit der doppelten Menge (DOUBLED) raus */
     private static void resolve(Held held, DoubleOrNothing.Outcome outcome, long now) {
         Drop drop = held.drop();
-        if (outcome.kind() == DoubleOrNothing.Kind.DELETED) {
-            note("drop \"" + held.clean() + "\": deleted by Double or Nothing - no alert, no share");
+        boolean deleted = outcome.kind() == DoubleOrNothing.Kind.DELETED;
+        int amount = deleted ? drop.amount() : DoubleOrNothing.doubledAmount(drop.amount(), outcome.amount());
+        note("drop \"" + held.clean() + "\": " + (deleted ? "deleted" : "doubled -> x" + amount) + " by Double or Nothing"
+                + (held.banner() == null ? " (no banner to change)" : " (banner changes in " + FLIP_DELAY_MILLIS + " ms)"));
+        if (held.banner() != null) flips.add(new Flip(held.banner(), outcome, now + FLIP_DELAY_MILLIS));
+        if (!held.shareHeld()) return;
+        if (deleted) {
+            note("  not shared: the find was deleted");
             return;
         }
-        Drop doubled = new Drop(drop.displayName(), DoubleOrNothing.doubledAmount(drop.amount(), outcome.amount()), drop.context(), drop.itemIdCandidates());
-        note("drop \"" + held.clean() + "\": doubled by Double or Nothing -> x" + doubled.amount());
-        evaluate(doubled, held.clean(), now, held.dye(), false, true);
+        evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true);
     }
 
-    /** Die Funde, die vergeblich gewartet haben, gehen unveraendert weiter */
-    private static void releaseHeld() {
-        if (outcomes.isEmpty()) return;
+    /** Jeden Tick: Funde, die vergeblich auf ihr Ergebnis gewartet haben, werden (falls das Teilen wartete) unveraendert geteilt; faellige Banner wechseln */
+    private static void tickOutcomes() {
+        if (outcomes.isEmpty() && flips.isEmpty()) return;
         long now = System.currentTimeMillis();
         for (Held held : outcomes.expire(now)) {
-            note("drop \"" + held.clean() + "\": no Double or Nothing line came, reported as it is");
-            evaluate(held.drop(), held.clean(), now, held.dye());
+            if (!held.shareHeld()) continue;
+            note("drop \"" + held.clean() + "\": no Double or Nothing line came, shared as it is");
+            evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true);
         }
+        for (Iterator<Flip> it = flips.iterator(); it.hasNext(); ) {
+            Flip flip = it.next();
+            if (now < flip.dueAt()) continue;
+            it.remove();
+            flipBanner(flip);
+        }
+    }
+
+    /** Der Wechsel selbst: durchgestrichen mit "DELETED!" in Rot, oder die doppelte Menge in Gruen mit "DOUBLED!!!" */
+    private static void flipBanner(Flip flip) {
+        BannerRef banner = flip.banner();
+        boolean deleted = flip.outcome().kind() == DoubleOrNothing.Kind.DELETED;
+        String headline;
+        String worth = "";
+        double coins = banner.coins();
+        int rgb;
+        if (deleted) {
+            headline = DoubleOrNothing.deletedHeadline(banner.name(), banner.amount());
+            if (coins >= 0) worth = "§c§m" + ItemValue.format(coins);
+            rgb = DoubleOrNothing.DELETED_RGB;
+        } else {
+            int amount = DoubleOrNothing.doubledAmount(banner.amount(), flip.outcome().amount());
+            headline = DoubleOrNothing.doubledHeadline(banner.name(), amount);
+            if (coins >= 0) {
+                coins = coins * amount / Math.max(1, banner.amount());
+                worth = ItemValue.format(coins);
+            }
+            rgb = DoubleOrNothing.DOUBLED_RGB;
+        }
+        boolean changed = DropBanner.amend(banner.iconId(), headline, worth, rgb, Math.max(coins, 0), FLIP_SHOW_MILLIS);
+        note("banner for " + banner.name() + " " + (changed ? "changed to " + flip.outcome().kind() : "was already gone"));
     }
 
     /** Ist ein Ergebnis von "Double or Nothing" zu erwarten? Der Helm ist an (Faehigkeit in der Beschreibung des Kopfstuecks) oder es kam in den letzten Minuten eines */
-    private static boolean expectingOutcome(long now) {
-        if (lastOutcomeAt > 0L && now - lastOutcomeAt <= OUTCOME_SESSION_MILLIS) return true;
+    private static String expecting(long now) {
+        if (lastOutcomeAt > 0L && now - lastOutcomeAt <= OUTCOME_SESSION_MILLIS) return "a result came in the last minutes";
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null) return false;
+        if (client.player == null) return null;
         ItemStack head = client.player.getItemBySlot(EquipmentSlot.HEAD);
-        return !head.isEmpty() && DoubleOrNothing.hasAbility(SkyBlockItems.loreOf(head));
+        if (head.isEmpty()) return null;
+        if (DoubleOrNothing.hasAbility(SkyBlockItems.loreOf(head))) return "helmet ability";
+        // Der Name genuegt auch, falls die Beschreibung des Kopfstuecks nicht (oder anders) ankommt
+        if (DoubleOrNothing.isHelmetName(head.getHoverName().getString())) return "helmet name";
+        return null;
+    }
+
+    /** Fuer den Vermerk: was auf dem Kopf liegt, damit man sieht, warum der Helm erkannt wurde oder nicht */
+    private static String headInfo() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null) return "no player";
+        ItemStack head = client.player.getItemBySlot(EquipmentSlot.HEAD);
+        if (head.isEmpty()) return "head: empty";
+        List<String> lore = SkyBlockItems.loreOf(head);
+        return "head: '" + head.getHoverName().getString() + "', " + lore.size() + " lore lines, first: '" + (lore.isEmpty() ? "" : lore.get(0)) + "'";
     }
 
     private static boolean overlaps(List<String> a, List<String> b) {
@@ -498,14 +570,17 @@ public final class RareLootHandler {
      * @param fromInventory ob der Fund vom Nachzaehlen kommt statt aus dem Chat
      */
     private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory) {
-        evaluate(drop, clean, now, dye, fromInventory, false);
+        evaluate(drop, clean, now, dye, fromInventory, true, true);
     }
 
     /**
-     * @param doubled ob "Double or Nothing" den Fund verdoppelt hat: Die Menge im {@code drop} ist schon die doppelte, im Banner steht ein gruenes "DOUBLED!!" dahinter
+     * @param alerts ob Banner, Toast, Chatzeile und Ton kommen (false: nur Teilen - der Alarm kam schon, das Ergebnis von "Double or Nothing" ist jetzt da)
+     * @param shares ob in Party und Gilde geteilt werden darf (false: das Teilen wartet auf das Ergebnis)
+     * @return der Banner, der dabei eingeblendet wurde (damit er sich spaeter aendern kann), oder null
      */
-    private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean doubled) {
+    private static BannerRef evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean alerts, boolean shares) {
         RareLootCategory cfg = cfg();
+        BannerRef banner = null;
         List<String> candidates = candidatesFor(drop);
         // Ein selbst eingetragener Preis geht vor. Er steht in der Liste unter
         // /shoki profit, und wer ihn dort setzt, sagt damit, was die Ware ihm wert ist -
@@ -528,7 +603,9 @@ public final class RareLootHandler {
         boolean dyeFind = dye || (fromInventory && cfg.dyeDrops && isDyeItem(candidates));
         DyeRoute route = dyeFind ? dyeRoute(cfg, fromInventory) : null;
 
-        if (route != null && route.dyeAlert()) {
+        if (!alerts) {
+            // Nur teilen: Der Alarm kam schon
+        } else if (route != null && route.dyeAlert()) {
             // Farben laufen nicht ueber die Schwellen.
             //
             // Ihr Wert sagt wenig: Eine Tentacle Dye steht heute in keiner Auktion und
@@ -538,9 +615,10 @@ public final class RareLootHandler {
             note("  dye alert" + (value == null ? " (no price known - showing it anyway)" : ""));
             rememberAnnounced(candidates, now);
             announce(client, cfg.dyeBanner, cfg.dyeDesign, cfg.dyeToast, cfg.dyeChat, cfg.dyeSound, DYE_SOUND_RANK,
-                    "Dye", DYE_COLOUR, headline(drop, doubled),
+                    "Dye", DYE_COLOUR, headline(drop),
                     value == null ? -1 : value.coins(),
                     value == null ? firstId(candidates) : value.itemId());
+            if (cfg.dyeBanner) banner = new BannerRef(drop.displayName(), drop.amount(), value == null ? -1 : value.coins(), value == null ? firstId(candidates) : value.itemId());
         } else if (cfg.enabled && (route == null || route.tierAlert())) {
             if (route != null && !fromInventory && anyRecent(dyeFromInventory, candidates, now)) {
                 // Der Zugang im Inventar war vor der Farbzeile da und hat schon gemeldet
@@ -555,20 +633,21 @@ public final class RareLootHandler {
                     note("  alert tier " + tier.number());
                     rememberAnnounced(candidates, now);
                     if (route != null && fromInventory) remember(dyeFromInventory, candidates, now);
-                    announce(client, tier, headline(drop, doubled), value.coins(), value.itemId());
+                    announce(client, tier, headline(drop), value.coins(), value.itemId());
+                    if (tier.banner()) banner = new BannerRef(drop.displayName(), drop.amount(), value.coins(), value.itemId());
                 }
             }
         }
 
         // Eine Farbe wird geteilt, wenn ihr eigener Schalter das sagt - auch wenn das Teilen sonst aus ist und auch
         // ohne den Farb-Alarm. Die Kanaele bleiben die eingestellten
-        if (route != null && route.dyeShare()) share(client, drop, value, lootshare, true);
+        if (shares && route != null && route.dyeShare()) share(client, drop, value, lootshare, true);
 
         // Ein Fund aus dem Inventar wird nur geteilt, wenn "Share inventory finds" an ist - siehe
         // onInventoryGains. Teilt die Farbe schon selbst, ist der gewoehnliche Weg fuer sie gesperrt:
         // zweimal dieselbe Zeile ist Spam, und die Farbe hat Vorrang
         boolean farbeSchonGeteilt = route != null && !route.ordinaryShare();
-        if (cfg.shareEnabled && (!fromInventory || cfg.shareInventory) && !farbeSchonGeteilt) {
+        if (shares && cfg.shareEnabled && (!fromInventory || cfg.shareInventory) && !farbeSchonGeteilt) {
             // Derselbe Fund steht oft als Chatzeile und als Zugang im Inventar da. Was der andere Weg
             // schon geteilt hat, teilt dieser nicht noch einmal
             Map<String, Long> other = fromInventory ? sharedFromChat : sharedFromInventory;
@@ -579,6 +658,7 @@ public final class RareLootHandler {
                 remember(fromInventory ? sharedFromInventory : sharedFromChat, candidates, now);
             }
         }
+        return banner;
     }
 
     /**
@@ -670,9 +750,8 @@ public final class RareLootHandler {
         return new ArrayList<>(out);
     }
 
-    private static String headline(Drop drop, boolean doubled) {
-        String text = drop.amount() > 1 ? drop.amount() + "x " + drop.displayName() : drop.displayName();
-        return doubled ? text + " " + DoubleOrNothing.BADGE : text;
+    private static String headline(Drop drop) {
+        return DoubleOrNothing.baseHeadline(drop.displayName(), drop.amount());
     }
 
     /**
@@ -973,8 +1052,7 @@ public final class RareLootHandler {
 
         String out = pattern
                 .replace("{prefix}", lootshare ? "LOOTSHARE DROP!" : "RARE DROP!")
-                // Die Meldung an Party und Gilde bleibt schlicht: Das gruene "DOUBLED!!" gehoert in den Banner (Farbcodes), die Menge ist schon die doppelte
-                .replace("{item}", headline(drop, false))
+                .replace("{item}", headline(drop))
                 .replace("{name}", drop.displayName())
                 .replace("{amount}", String.valueOf(drop.amount()))
                 .replace("{mf}", mf)

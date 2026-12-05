@@ -310,6 +310,35 @@ public final class DropBanner {
     }
 
     /**
+     * Aendert die juengste Einblendung zu einer Kennung - laufend oder noch wartend: neue Ueberschrift, Wert und Farbe; sie bleibt dann noch {@code showMillis}, damit man das Neue lesen kann
+     * ("Double or Nothing": erst der Fund, kurz darauf durchgestrichen "DELETED!" oder gruen "DOUBLED!!!"). Die Texte bauen sich von selbst neu, wenn sich die Zeichenketten aendern.
+     *
+     * @return ob es eine solche Einblendung noch gab (eine, die schon verschwunden ist, bleibt verschwunden)
+     */
+    public static boolean amend(String iconId, String headlineText, String worthText, int rgb, double value, long showMillis) {
+        if (iconId == null) return false;
+        Shown s = latestFor(iconId);
+        if (s == null) return false;
+        s.headline = headlineText == null ? "" : headlineText;
+        s.worth = worthText == null ? "" : worthText;
+        s.tint = rgb & 0xFFFFFF;
+        s.value = value;
+        long age = s.startedAt == 0L ? 0L : System.currentTimeMillis() - s.startedAt;
+        s.displayMillis = Math.max(s.displayMillis, age + Math.max(0L, showMillis));
+        return true;
+    }
+
+    private static Shown latestFor(String iconId) {
+        for (int i = waiting.size() - 1; i >= 0; i--) {
+            if (iconId.equals(waiting.get(i).iconId)) return waiting.get(i);
+        }
+        for (int i = running.size() - 1; i >= 0; i--) {
+            if (iconId.equals(running.get(i).iconId)) return running.get(i);
+        }
+        return null;
+    }
+
+    /**
      * Was aus den Wartenden wird - die eine Stelle, an der die Einstellung zaehlt.
      *
      * Gereiht wird hier und nicht beim Eintreffen: Erst wenn eine Weile nichts mehr
