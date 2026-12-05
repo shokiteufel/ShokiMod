@@ -350,6 +350,8 @@ public class HudEditorScreen extends Screen {
      * sehen und sich fragen, warum er im Spiel fehlt.
      */
     private static boolean editorShows(SafariHud.Panel panel) {
+        // Was sich nicht verschieben laesst, gehoert nicht in den Editor (Chocolate Factory: feste Lage)
+        if (!panel.editable()) return false;
         // Die Kaesten von 26.3 fehlen auch mit "Show: All panels", solange der 26.3-Schalter aus ist: der Editor sieht aus wie vor 2.4.10
         if (panel.from263() && !FeatureGate.update263()) return false;
         if (panel.visible()) return true;

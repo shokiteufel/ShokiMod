@@ -6696,14 +6696,19 @@ public class ModConfig extends Config {
      */
     public static class ChocolateFactoryCategory {
 
-        @ConfigOption(name = "Chocolate Factory", desc = "While the /cf window is open, a box shows your chocolate (current, this prestige, all-time), how long until the next prestige, the production per second to day, the multiplier, the barn, how many Time Tower charges you have and when it is full, your leaderboard place and the Rabbit Hitman (eggs to collect, open slots, cooldowns). It stays while you look at Hoppity or the milestones. Move it with /shoki hud. Like SkyHanni's Chocolate Factory Stats.")
+        @ConfigOption(name = "Chocolate Factory", desc = "While the /cf window is open, a box shows your chocolate (current, this prestige, all-time), how long until the next prestige, the production per second to day, the multiplier, the barn, how many Time Tower charges you have and when it is full, your leaderboard place and the Rabbit Hitman (eggs to collect, open slots, cooldowns). It stays while you look at Hoppity or the milestones. The box always stands at the same place, left of the window. Small numbers in the corner of the icons show the level of every employee and upgrade. Like SkyHanni's Chocolate Factory Stats and Show Stack Sizes.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Show stats", desc = "The box with the numbers of the Chocolate Factory, in the /cf window.")
+        @ConfigOption(name = "Show stats", desc = "Switches the Chocolate Factory on: the box with the numbers, in the /cf window, and the numbers on the icons.")
         @ConfigEditorBoolean
         public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Icon numbers", desc = "A small number in the corner of the icons in the /cf window: the level of every employee in the colour of its rank (white under 10, green, blue, purple, gold, pink, aqua, red), the tier of the upgrades and your prestige. A green tick means the highest level. Like SkyHanni's Show Stack Sizes.")
+        @ConfigEditorBoolean
+        public boolean iconNumbers = true;
 
         @Expose
         @ConfigOption(name = "Production", desc = "The chocolate per second, minute, hour and day.")
@@ -6730,7 +6735,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean hitman = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Feste Lage des Kastens: Er steht nicht im HUD-Editor (SafariHud.Panel#editable), die Werte gelten, wie sie sind
         @Expose
         public float hudX = 0.02f;
         @Expose

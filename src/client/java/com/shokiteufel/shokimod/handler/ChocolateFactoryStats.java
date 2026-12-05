@@ -1,5 +1,7 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.ShopValue;
+
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -66,6 +68,10 @@ final class ChocolateFactoryStats {
     private static final Pattern HITMAN_SLOT_CD = Pattern.compile("^Slot cooldown: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern HITMAN_ALL_CD = Pattern.compile("^All slots in: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern DURATION_PART = Pattern.compile("(\\d{1,9})\\s*([dhms])");
+    /** Name eines Mitarbeiters: "Rabbit Bro - [14] Employee" (ein Kaninchen ohne Stufe heisst "Rabbit Bro - Unemployed") */
+    private static final Pattern EMPLOYEE = Pattern.compile("^Rabbit \\S+ - \\[(\\d+)\\].*$");
+    /** Name eines Upgrades mit Stufe als roemischer Zahl hinten: "Time Tower III", "Rabbit Barn CCXXI", auch "Chocolate Factory VI" (das Prestige) */
+    private static final Pattern TIERED = Pattern.compile("^(.+)\\s([IVXLCDM]+)$");
 
     private static final DateTimeFormatter HAPPENS_AT = DateTimeFormatter.ofPattern("EEEE, MMM d h:mm a", Locale.ENGLISH);
 
@@ -595,32 +601,89 @@ final class ChocolateFactoryStats {
         return out;
     }
 
-    /** Das Beispiel im HUD-Editor (die Beispielwerte aus SkyHannis Liste) */
-    static List<String> sample() {
-        return List.of(
-                "§6§lChocolate Factory IV",
-                "§eCurrent Chocolate: §65,272,230",
-                "§eThis Prestige: §6483,023,853",
-                "§eAll-time: §6641,119,115",
-                "§eTime To Prestige: §b1d 13h 59m 4s",
-                "",
-                "§ePer Second: §63,780.72",
-                "§ePer Minute: §6226,843.2",
-                "§ePer Hour: §613,610,592",
-                "§ePer Day: §6326,654,208",
-                "",
-                "§eChocolate Multiplier: §61.77",
-                "§eBarn: §6171/190 Rabbits",
-                "§eTime Tower: §62/3 Charges",
-                "§eFull Tower Charges: §b5h 13m 59s",
-                "§eHappens at: §bMonday, May 13 5:32 AM",
-                "§ePosition: §b#103 §7Top §a0.87%",
-                "",
-                "§c§lRabbit Hitman",
-                "§eAvailable Hitman Eggs: §63",
-                "§eOpen Hitman Slots: §63",
-                "§eHitman Slot Cooldown: §b8m 6s",
-                "§eAll Hitman Slots Cooldown: §b8h 8m 6s");
+    // ------------------------------------------------------------------ Zahlen auf den Icons
+
+    /** Was auf ein Icon geschrieben wird: der Text und seine Farbe (ARGB) */
+    record Tip(String text, int colour) {
+    }
+
+    static final int TIP_WHITE = 0xFFFFFFFF;
+    /** Das Haekchen auf der hoechsten Stufe (SkyHanni: "§a✔") */
+    static final Tip MAXED = new Tip("✔", 0xFF55FF55);
+
+    /** Rein: Die Farbe der Stufe eines Mitarbeiters nach seinem Rang (SkyHanni: stackTip eines Kaninchens); unter 10 weiss */
+    static int employeeColour(int level) {
+        if (level < 10) return TIP_WHITE;
+        if (level <= 74) return 0xFF55FF55;
+        if (level <= 124) return 0xFF5555FF;
+        if (level <= 174) return 0xFFAA00AA;
+        if (level <= 199) return 0xFFFFAA00;
+        if (level <= 219) return 0xFFFF55FF;
+        if (level <= 225) return 0xFF55FFFF;
+        return 0xFFFF5555;
+    }
+
+    /** Rein: Die roemische Zahl bis 3999 ("CCXXI" wird 221); 0, wenn es keine gueltige ist */
+    static int romanToInt(String token) {
+        if (token == null || token.isEmpty()) return 0;
+        int total = 0;
+        int previous = 0;
+        for (int i = token.length() - 1; i >= 0; i--) {
+            int value = switch (token.charAt(i)) {
+                case 'I' -> 1;
+                case 'V' -> 5;
+                case 'X' -> 10;
+                case 'L' -> 50;
+                case 'C' -> 100;
+                case 'D' -> 500;
+                case 'M' -> 1000;
+                default -> 0;
+            };
+            if (value == 0) return 0;
+            if (value < previous) {
+                total -= value;
+            } else {
+                total += value;
+                previous = value;
+            }
+        }
+        // "MIX" oder "IIII" sind keine Zahlen: gueltig ist nur die uebliche Schreibweise
+        return total > 0 && roman(total).equals(token) ? total : 0;
+    }
+
+    /** Rein: Kostet das Stueck noch Schokolade? Dann steht unter "Cost" eine Zeile mit "Chocolate"; ein Upgrade auf der hoechsten Stufe hat keine (SkyHanni: price == null) */
+    static boolean hasChocolateCost(List<String> lines) {
+        for (ShopValue.Cost cost : ShopValue.readCosts(lines)) {
+            if (cost.name().toLowerCase(Locale.ROOT).contains("chocolate")) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Rein: Die Zahl auf dem Icon eines Platzes, oder null (SkyHanni: "Show Stack Sizes", {@code CFUpgrade.stackTip}). Ein Mitarbeiter ("Rabbit Bro - [14] Employee") zeigt seine Stufe in der Farbe seines
+     * Ranges (weiss, gruen, blau, lila, gold, hellrot, aqua, rot); ein Upgrade mit roemischer Stufe im Namen ("Time Tower III") und das Prestige ("Chocolate Factory VI") zeigen die Stufe in Weiss. Auf der
+     * hoechsten Stufe steht ein gruenes Haekchen: bei Mitarbeitern und Upgrades, wenn keine Schokolade mehr kostet; beim Prestige, wenn die Zeile "Requires ... Chocolate this Prestige" fehlt. Ein Kaninchen
+     * ohne Stufe und alles andere bekommt nichts. Anders als bei SkyHanni sind es keine festen Platznummern aus dem Repo, sondern die Namen der Plaetze.
+     */
+    static Tip stackTip(String rawName, List<String> lore) {
+        String name = rawName == null ? "" : rawName.replaceAll("§.", "").trim();
+        if (name.isEmpty()) return null;
+        List<String> lines = lore == null ? List.of() : lore;
+
+        Matcher employee = EMPLOYEE.matcher(name);
+        if (employee.matches()) {
+            int level = toInt(employee.group(1));
+            if (level <= 0) return null;
+            return hasChocolateCost(lines) ? new Tip(Integer.toString(level), employeeColour(level)) : MAXED;
+        }
+        Matcher tiered = TIERED.matcher(name);
+        if (tiered.matches()) {
+            int level = romanToInt(tiered.group(2));
+            if (level <= 0) return null;
+            boolean going = NAME_PRESTIGE.matcher(name).matches() ? has(lines, FOR_PRESTIGE) : hasChocolateCost(lines);
+            return going ? new Tip(Integer.toString(level), TIP_WHITE) : MAXED;
+        }
+        return null;
     }
 
     private ChocolateFactoryStats() {

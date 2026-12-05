@@ -42,6 +42,14 @@ public final class SafariHud {
             return this == SKILL_PROGRESS || this == SKILL_BAR;
         }
 
+        /**
+         * Laesst sich der Kasten im HUD-Editor ({@code /shoki hud}) verschieben? Der Kasten der Chocolate Factory nicht: Er steht immer an seiner Standardlage, damit der Editor nicht voll wird (Wunsch des
+         * Users, 5.12.).
+         */
+        public boolean editable() {
+            return this != CHOCOLATE_FACTORY;
+        }
+
         public boolean visible() {
             // Zuerst der 26.3-Schalter: Ist er aus, wird auch das, was der Kasten sonst fragt (Fenster, Gebiet, Chat), nicht angefasst
             if (from263() && !FeatureGate.update263()) return false;
@@ -112,7 +120,7 @@ public final class SafariHud {
                 case CHEST_VALUE -> ChestValueHud.shownNow();
                 // Im Garden; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case PEST_TIMER -> PestTimerHud.shownNow();
-                // Im Fenster /cf und in den beiden, die ihren Stand weiterzeigen; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                // Im Fenster /cf und in den beiden, die ihren Stand weiterzeigen; nicht im HUD-Editor (feste Lage, siehe editable()). Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case CHOCOLATE_FACTORY -> ChocolateFactoryHud.shownNow();
             };
         }

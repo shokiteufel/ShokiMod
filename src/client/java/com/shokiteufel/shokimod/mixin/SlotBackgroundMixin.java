@@ -1,6 +1,7 @@
 package com.shokiteufel.shokimod.mixin;
 
 import com.shokiteufel.shokimod.handler.AuctionDuration;
+import com.shokiteufel.shokimod.handler.ChocolateFactory;
 import com.shokiteufel.shokimod.handler.BookLevels;
 import com.shokiteufel.shokimod.handler.HeartPerks;
 import com.shokiteufel.shokimod.handler.HuntingBoxValue;
@@ -70,5 +71,7 @@ public abstract class SlotBackgroundMixin {
         HeartPerks.onSlotDrawn(graphics, slot);
         // Inventory > Stats tuning: die Punkte im Wert und die freien Punkte unten rechts im Platz
         StatsTuning.onSlotDrawn(graphics, slot);
+        // Inventory > Chocolate Factory: die Stufe der Mitarbeiter und Upgrades unten rechts im Platz
+        ChocolateFactory.onSlotDrawn(graphics, slot);
     }
 }

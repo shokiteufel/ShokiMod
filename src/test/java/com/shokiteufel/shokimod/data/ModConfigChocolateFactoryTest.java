@@ -23,6 +23,7 @@ class ModConfigChocolateFactoryTest {
         assertTrue(c.timeTower);
         assertTrue(c.leaderboard);
         assertTrue(c.hitman);
+        assertTrue(c.iconNumbers, "die Zahlen auf den Icons gehoeren zum Einschalten dazu");
         assertEquals(0.02f, c.hudX);
         assertEquals(0.12f, c.hudY);
         assertEquals(1.0f, c.hudScale);
@@ -40,6 +41,7 @@ class ModConfigChocolateFactoryTest {
         f.timeTower = false;
         f.leaderboard = false;
         f.hitman = false;
+        f.iconNumbers = false;
         f.hudX = 0.4f;
         f.hudY = 0.6f;
         f.hudScale = 1.5f;
@@ -52,6 +54,7 @@ class ModConfigChocolateFactoryTest {
         assertFalse(a.timeTower);
         assertFalse(a.leaderboard);
         assertFalse(a.hitman);
+        assertFalse(a.iconNumbers);
         assertEquals(0.4f, a.hudX);
         assertEquals(0.6f, a.hudY);
         assertEquals(1.5f, a.hudScale);
@@ -111,30 +114,22 @@ class ModConfigChocolateFactoryTest {
     }
 
     @Test
-    void theBoxIsABoxOfTheHudEditor() {
-        assertFalse(SafariHud.Panel.CHOCOLATE_FACTORY.from263());
+    void theBoxHasAFixedPlaceAndIsNotInTheHudEditor() {
+        SafariHud.Panel box = SafariHud.Panel.CHOCOLATE_FACTORY;
+        assertFalse(box.from263());
+        assertFalse(box.editable(), "Wunsch des Users: nicht im HUD-Editor, sonst wird er zugemuellt");
+        for (SafariHud.Panel panel : SafariHud.Panel.values()) {
+            if (panel != box) assertTrue(panel.editable(), panel + " bleibt im Editor");
+        }
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            SafariHud.Panel panel = SafariHud.Panel.CHOCOLATE_FACTORY;
-            assertEquals("Chocolate Factory", panel.settingsSearch());
-            assertEquals(0.02f, panel.x());
-            assertEquals(0.12f, panel.y());
-            assertEquals(1.0f, panel.scale());
-            assertEquals(0.0f, panel.alpha());
-            assertFalse(panel.visible(), "ohne den Schalter steht er nie");
-
-            panel.setPosition(0.6f, 0.2f);
-            panel.setScale(2.0f);
-            panel.setAlpha(0.5f);
-            assertEquals(0.6f, ModConfig.INSTANCE.inventory.chocolateFactory.hudX);
-            assertEquals(0.2f, ModConfig.INSTANCE.inventory.chocolateFactory.hudY);
-            assertEquals(2.0f, ModConfig.INSTANCE.inventory.chocolateFactory.hudScale);
-            assertEquals(0.5f, ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha);
-            panel.setScale(9.0f);
-            assertEquals(3.0f, panel.scale(), "die Grenze des Editors");
-            panel.setAlpha(7.0f);
-            assertEquals(1.0f, panel.alpha());
+            assertEquals("Chocolate Factory", box.settingsSearch());
+            assertEquals(0.02f, box.x());
+            assertEquals(0.12f, box.y());
+            assertEquals(1.0f, box.scale());
+            assertEquals(0.0f, box.alpha());
+            assertFalse(box.visible(), "ohne den Schalter steht er nie");
         } finally {
             ModConfig.INSTANCE = saved;
         }

@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -447,12 +448,103 @@ class ChocolateFactoryStatsTest {
         assertEquals("§eCurrent Chocolate: §6" + ChocolateFactoryStats.separated(expected), lines.get(1));
     }
 
+    // ---- Zahlen auf den Icons
+
+    private static List<String> costing(String amount) {
+        return List.of("Some text", "", "Cost", amount + " Chocolate", "", "Click to upgrade!");
+    }
+
+    private static final List<String> MAXED_LORE = List.of("Some text", "", "Maxed out!");
+
     @Test
-    void theSampleOfTheEditorHasNoBlankAtTheEnds() {
-        List<String> sample = ChocolateFactoryStats.sample();
-        assertEquals("§6§lChocolate Factory IV", sample.get(0));
-        assertFalse(sample.get(sample.size() - 1).isEmpty());
-        assertTrue(sample.contains("§eAvailable Hitman Eggs: §63"));
-        assertTrue(sample.contains("§eTime Tower: §62/3 Charges"));
+    void anEmployeeShowsItsLevelInTheColourOfItsRank() {
+        assertEquals(new ChocolateFactoryStats.Tip("5", 0xFFFFFFFF), ChocolateFactoryStats.stackTip("Rabbit Bro - [5] Employee", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("14", 0xFF55FF55), ChocolateFactoryStats.stackTip("Rabbit Bro - [14] Employee", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("100", 0xFF5555FF), ChocolateFactoryStats.stackTip("§9Rabbit Cousin§8 - §7[100] §9Manager", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("150", 0xFFAA00AA), ChocolateFactoryStats.stackTip("Rabbit Sis - [150] Director", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("190", 0xFFFFAA00), ChocolateFactoryStats.stackTip("Rabbit Dog - [190] Director", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("210", 0xFFFF55FF), ChocolateFactoryStats.stackTip("Rabbit Daddy - [210] Executive", costing("1,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("225", 0xFF55FFFF), ChocolateFactoryStats.stackTip("Rabbit Bro - [225] Board Member", costing("1.5M")));
+        assertEquals(new ChocolateFactoryStats.Tip("230", 0xFFFF5555), ChocolateFactoryStats.stackTip("Rabbit Bro - [230] Board Member", costing("1,000")));
+    }
+
+    @Test
+    void theColoursChangeAtTheEdgesOfTheRanks() {
+        assertEquals(0xFFFFFFFF, ChocolateFactoryStats.employeeColour(9));
+        assertEquals(0xFF55FF55, ChocolateFactoryStats.employeeColour(10));
+        assertEquals(0xFF55FF55, ChocolateFactoryStats.employeeColour(74));
+        assertEquals(0xFF5555FF, ChocolateFactoryStats.employeeColour(75));
+        assertEquals(0xFF5555FF, ChocolateFactoryStats.employeeColour(124));
+        assertEquals(0xFFAA00AA, ChocolateFactoryStats.employeeColour(125));
+        assertEquals(0xFFAA00AA, ChocolateFactoryStats.employeeColour(174));
+        assertEquals(0xFFFFAA00, ChocolateFactoryStats.employeeColour(175));
+        assertEquals(0xFFFFAA00, ChocolateFactoryStats.employeeColour(199));
+        assertEquals(0xFFFF55FF, ChocolateFactoryStats.employeeColour(200));
+        assertEquals(0xFFFF55FF, ChocolateFactoryStats.employeeColour(219));
+        assertEquals(0xFF55FFFF, ChocolateFactoryStats.employeeColour(220));
+        assertEquals(0xFF55FFFF, ChocolateFactoryStats.employeeColour(225));
+        assertEquals(0xFFFF5555, ChocolateFactoryStats.employeeColour(226));
+    }
+
+    @Test
+    void anEmployeeOnTheHighestLevelShowsATickInsteadOfTheNumber() {
+        assertEquals(ChocolateFactoryStats.MAXED, ChocolateFactoryStats.stackTip("Rabbit Bro - [225] Board Member", MAXED_LORE));
+        assertEquals("✔", ChocolateFactoryStats.MAXED.text());
+        assertEquals(0xFF55FF55, ChocolateFactoryStats.MAXED.colour());
+    }
+
+    @Test
+    void aRabbitWithoutALevelShowsNothing() {
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Bro - Unemployed", costing("1,000")));
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Bro - [0] Employee", costing("1,000")));
+    }
+
+    @Test
+    void anUpgradeShowsItsTierAndATickWhenItCostsNothingMore() {
+        assertEquals(new ChocolateFactoryStats.Tip("3", 0xFFFFFFFF), ChocolateFactoryStats.stackTip("Time Tower III", costing("50,000,000")));
+        assertEquals(new ChocolateFactoryStats.Tip("221", 0xFFFFFFFF), ChocolateFactoryStats.stackTip("§aRabbit Barn CCXXI", costing("1.2B")));
+        assertEquals(ChocolateFactoryStats.MAXED, ChocolateFactoryStats.stackTip("Time Tower X", MAXED_LORE));
+    }
+
+    @Test
+    void thePrestigeShowsItsLevelWhileThereIsARequirementAndATickOtherwise() {
+        List<String> going = List.of("Chocolate this Prestige: 1,000", "", "Requires 4B Chocolate this Prestige!");
+        assertEquals(new ChocolateFactoryStats.Tip("4", 0xFFFFFFFF), ChocolateFactoryStats.stackTip("Chocolate Factory IV", going));
+        assertEquals(ChocolateFactoryStats.MAXED, ChocolateFactoryStats.stackTip("Chocolate Factory VI", List.of("Chocolate this Prestige: 9,999")));
+    }
+
+    @Test
+    void everythingElseShowsNothing() {
+        assertNull(ChocolateFactoryStats.stackTip("Back", List.of("Click to go back!")));
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Available eggs: 3")));
+        assertNull(ChocolateFactoryStats.stackTip("Hand-Baked Chocolate", costing("1,000")));
+        assertNull(ChocolateFactoryStats.stackTip("Coach Jackrabbit", costing("1,000")));
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Shrine", costing("1,000")));
+        assertNull(ChocolateFactoryStats.stackTip("Chocolate Production", List.of("Total Multiplier: 1.77x")));
+        assertNull(ChocolateFactoryStats.stackTip("", List.of()));
+        assertNull(ChocolateFactoryStats.stackTip(null, null));
+    }
+
+    @Test
+    void romanNumbersAreReadOnlyInTheUsualSpelling() {
+        assertEquals(221, ChocolateFactoryStats.romanToInt("CCXXI"));
+        assertEquals(4, ChocolateFactoryStats.romanToInt("IV"));
+        assertEquals(42, ChocolateFactoryStats.romanToInt("XLII"));
+        assertEquals(1994, ChocolateFactoryStats.romanToInt("MCMXCIV"));
+        assertEquals(0, ChocolateFactoryStats.romanToInt("IIII"), "IV ist die Schreibweise");
+        assertEquals(0, ChocolateFactoryStats.romanToInt("VX"));
+        assertEquals(0, ChocolateFactoryStats.romanToInt("IC"));
+        assertEquals(0, ChocolateFactoryStats.romanToInt("ABC"));
+        assertEquals(0, ChocolateFactoryStats.romanToInt(""));
+        assertEquals(0, ChocolateFactoryStats.romanToInt(null));
+    }
+
+    @Test
+    void aChocolateCostIsFoundWhateverItsFormat() {
+        assertTrue(ChocolateFactoryStats.hasChocolateCost(costing("1,234,567")));
+        assertTrue(ChocolateFactoryStats.hasChocolateCost(costing("1.5M")));
+        assertFalse(ChocolateFactoryStats.hasChocolateCost(MAXED_LORE));
+        assertFalse(ChocolateFactoryStats.hasChocolateCost(List.of("Cost", "250 Copper")));
+        assertFalse(ChocolateFactoryStats.hasChocolateCost(List.of()));
     }
 }

@@ -8,9 +8,12 @@ import com.shokiteufel.shokimod.handler.ChocolateFactoryStats.Data;
 import com.shokiteufel.shokimod.handler.ChocolateFactoryStats.Groups;
 import com.shokiteufel.shokimod.handler.ChocolateFactoryStats.Window;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
+import com.shokiteufel.shokimod.util.TextCache;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,6 +49,10 @@ public final class ChocolateFactory {
      * Zeilen stammt aus den Mustern von SkyHanni, nicht aus einem eigenen Mitschnitt - so steht er beim naechsten Mal im Log, auch wenn ein Muster nicht trifft.
      */
     private static final int LOG_DUMPS = 10;
+    /** Dieselbe Lage und Groesse wie bei Heart perks, Book level und Pet level number */
+    private static final float SCALE = 0.75f;
+    private static final float RIGHT_EDGE = 17.0f;
+    private static final float TOP = 10.5f;
     private static final Pattern DUMP_NAME = Pattern.compile("(?i).*(chocolate|hitman|time tower|barn|leaderboard|production|prestige).*");
 
     private static final Data DATA = new Data();
@@ -55,6 +62,8 @@ public final class ChocolateFactory {
     private static int dumps = 0;
     private static final boolean[] dumpedAt = new boolean[MAX_SLOTS];
     private static final ItemStack[] stackAt = new ItemStack[MAX_SLOTS];
+    private static final ItemStack[] tipStackAt = new ItemStack[MAX_SLOTS];
+    private static final ChocolateFactoryStats.Tip[] tipAt = new ChocolateFactoryStats.Tip[MAX_SLOTS];
 
     private ChocolateFactory() {
     }
@@ -142,8 +151,29 @@ public final class ChocolateFactory {
         return ChocolateFactoryStats.lines(DATA, System.currentTimeMillis(), new Groups(c.production, c.barn, c.timeTower, c.leaderboard, c.hitman));
     }
 
-    /** Das Beispiel im HUD-Editor */
-    public static List<String> sample() {
-        return ChocolateFactoryStats.sample();
+    // ------------------------------------------------------------------ Zahlen auf den Icons
+
+    /**
+     * Vom Einsprung gerufen, nachdem das Stueck gezeichnet ist ({@code SlotBackgroundMixin}): die Zahl unten rechts im Platz - bei einem Mitarbeiter seine Stufe in der Farbe seines Ranges, bei einem
+     * Upgrade die Stufe, auf der hoechsten Stufe ein gruenes Haekchen (SkyHanni: "Show Stack Sizes"). Nur im Fenster der Fabrik; je Platz wird nur neu gelesen, wenn dort ein anderes Stueck liegt.
+     */
+    public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
+        if (window != Window.FACTORY || slot.container instanceof Inventory || !cfg().iconNumbers) return;
+        int index = slot.index;
+        if (index < 0 || index >= MAX_SLOTS) return;
+        ItemStack stack = slot.getItem();
+        if (stack.isEmpty()) return;
+        if (tipStackAt[index] != stack) {
+            tipStackAt[index] = stack;
+            tipAt[index] = ChocolateFactoryStats.stackTip(stack.getHoverName().getString(), SkyBlockItems.loreOf(stack));
+        }
+        ChocolateFactoryStats.Tip tip = tipAt[index];
+        if (tip == null) return;
+        Font font = Minecraft.getInstance().font;
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(slot.x + RIGHT_EDGE - TextCache.breite(font, tip.text()) * SCALE, slot.y + TOP);
+        graphics.pose().scale(SCALE, SCALE);
+        graphics.text(font, tip.text(), 0, 0, tip.colour(), true);
+        graphics.pose().popMatrix();
     }
 }
