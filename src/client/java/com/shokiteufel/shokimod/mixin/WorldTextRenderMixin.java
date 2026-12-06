@@ -34,6 +34,8 @@ public class WorldTextRenderMixin {
         HotspotRenderer.emitGizmos(client);
         // Dojo > Force helper: die Zeit ueber den Zombies
         com.shokiteufel.shokimod.handler.DojoForce.emitLabels(client, partialTicks);
+        // Dojo > Swiftness helper: der Kasten um den neuesten gruenen Block
+        com.shokiteufel.shokimod.handler.DojoSwiftness.emitGizmos(client);
         com.shokiteufel.shokimod.render.DeployableRangeRenderer.emitGizmos(client);
         FireVeilRenderer.emitGizmos(client, partialTicks);
         com.shokiteufel.shokimod.render.SeaCreatureBoxRenderer.emitGizmos(client, partialTicks);

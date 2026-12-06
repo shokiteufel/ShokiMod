@@ -11553,6 +11553,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Force helper", desc = "In the Test of Force: writes the time each zombie has left above it (green, yellow from one second, red at zero) - it starts when you first see the zombie and starts again every time you hit it. Zombies that cost points (a minus in the name) are outlined in red. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean force = false;
+
+        @Expose
+        @ConfigOption(name = "Swiftness helper", desc = "In the Test of Swiftness: puts a green box, visible through walls, around the newest green wool block - the one to run to next. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean swiftness = false;
     }
 
     public static class SafariCategory {
