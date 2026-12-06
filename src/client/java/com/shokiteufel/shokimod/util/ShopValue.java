@@ -29,6 +29,8 @@ public final class ShopValue {
         MIRIA_COUPON("Miria's Coupon", "§e", "mirias coupon"),
         // "Bits" hat vier Buchstaben und behaelt sein s (normal() kuerzt erst ab fuenf): die Mehrzahl steht daher als eigener Schluessel, die Einzahl auch
         BITS("Bit", "§b", "bits", "bit"),
+        // Grand Bakery: man zahlt mit Kernels (Wunsch des Users, 6.12., Bild des Fensters). "Kernels" wird von normal() zu "kernel"
+        KERNEL("Kernel", "§6", "kernel"),
         // Junker Joel (Backwater Bayou) nimmt Junk: drei Sorten, je eine Liste. Dazu eine vierte fuer Stuecke, die mehrere Sorten zusammen kosten (Wunsch des Users, 5.12.)
         RUSTY_COIN("Rusty Coin", "§6", "rusty coin"),
         BUSTED_BELT_BUCKLE("Busted Belt Buckle", "§e", "busted belt buckle"),
@@ -149,6 +151,8 @@ public final class ShopValue {
             case "Miria's Shop" -> new Shop(name, List.of(Currency.MIRIA_COUPON));
             // Junker Joel: je Sorte Junk eine Liste, dazu die Stuecke mit zusammengesetztem Preis (Fenstertitel nach dem Bild des Users, 5.12.)
             case "Junker Joel" -> new Shop(name, List.of(Currency.RUSTY_COIN, Currency.BUSTED_BELT_BUCKLE, Currency.OLD_LEATHER_BOOT, Currency.JUNK_COMBINED));
+            // Grand Bakery: eine Liste, Coins je Kernel (Fenstertitel nach dem Bild des Users, 6.12.)
+            case "Grand Bakery" -> new Shop(name, List.of(Currency.KERNEL));
             default -> null;
         };
     }
