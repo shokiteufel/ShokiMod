@@ -49,7 +49,7 @@ public final class PartyHud {
         List<String> others = roster.members();
         // Keine Party: nichts weiter fragen (der eigene Name braucht das Spiel)
         if (others.isEmpty()) return List.of();
-        return PartyPanelLines.entries(others, roster.leader(), selfName());
+        return PartyPanelLines.entries(others, roster.leader(), selfName(), roster.offline());
     }
 
     private static String selfName() {

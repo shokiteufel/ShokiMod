@@ -183,6 +183,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.MistBoden.register();
         com.shokiteufel.shokimod.handler.HotspotShare.register();
         com.shokiteufel.shokimod.handler.PartyInvites.register();
+        com.shokiteufel.shokimod.handler.PartySync.register();
         com.shokiteufel.shokimod.handler.ShortcutHandler.register();
         com.shokiteufel.shokimod.handler.CommandAliasHandler.register();
         com.shokiteufel.shokimod.scanner.MineshaftState.register();

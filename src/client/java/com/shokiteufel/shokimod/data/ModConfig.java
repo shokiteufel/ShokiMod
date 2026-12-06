@@ -5065,9 +5065,14 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first, then you, then the others. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list), so after you start the game type /party list once. Move it with /shoki hud. Off from the start.")
+        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first, then you, then the others. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join). A member who lost the connection stays listed as offline for a few minutes. Move it with /shoki hud. Off from the start.")
         @ConfigEditorBoolean
         public boolean showPanel = false;
+
+        @Expose
+        @ConfigOption(name = "Read party on join", desc = "When the mod does not know your party (just started the game, or came back to SkyBlock), it sends /party list once, about five seconds after you enter SkyBlock, and hides the answer from the chat - the idea is Skysoft's Party Display. Without it, the party panel and Only party members stay empty until a party message goes by or you type /party list yourself. Only counts while the party panel or Only party members is on.")
+        @ConfigEditorBoolean
+        public boolean autoList = true;
 
         @Expose
         @ConfigOption(name = "Right-click menu", desc = "With your own inventory open, a right click on a name in the party panel opens a small menu: Player Kick (/party kick), Open PV (/pv - the profile viewer of Skyblocker, for example) and Trade Request (/trade). Kick is not offered for yourself or the leader, Trade not for yourself. While this is on, a click on the panel never reaches the inventory behind it. Only counts while the panel is shown.")
@@ -9660,7 +9665,7 @@ public class ModConfig extends Config {
         public boolean hidePlayers = false;
 
         @Expose
-        @ConfigOption(name = "Only party members", desc = "Test: hides only the players who are in your party - everyone else stays visible. The other settings still apply on top: Only in Dungeons, Hide all and Distance say when and how far. The mod knows your party from the chat (joins, leaves, /party list), so after you start the game type /party list once. Needs Enabled.")
+        @ConfigOption(name = "Only party members", desc = "Test: hides only the players who are in your party - everyone else stays visible. The other settings still apply on top: Only in Dungeons, Hide all and Distance say when and how far. The mod knows your party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join under Guild / Party). Needs Enabled.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 90)
         public boolean hidePlayersOnlyParty = false;

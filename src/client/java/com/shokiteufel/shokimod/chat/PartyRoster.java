@@ -1,7 +1,10 @@
 package com.shokiteufel.shokimod.chat;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,7 +32,10 @@ public final class PartyRoster {
     private static final Pattern TRANSFER_ON_LEAVE = Pattern.compile("^The party was transferred to (?<owner>[^:]+?) because (?<name>[^:]+?) left$");
     private static final Pattern TRANSFER_VOLUNTARY = Pattern.compile("^The party was transferred to (?<owner>[^:]+?) by (?<name>[^:]+)$");
     private static final Pattern DISBANDED = Pattern.compile("^[^:]+ has disbanded the party!$");
-    private static final Pattern YOU_KICKED = Pattern.compile("^You have been kicked from the party by [^:]+$");
+    private static final Pattern YOU_KICKED = Pattern.compile("^You have been (?:removed|kicked) from the party.*$");
+    private static final Pattern DISBANDED_ANY = Pattern.compile("^The party was disbanded.*$");
+    private static final Pattern MEMBER_DISCONNECTED = Pattern.compile("^(?:The party leader, )?(?<name>[^:]+?) has disconnected, they have \\d+ minutes to rejoin before (?:they are removed from the party|the party is disbanded)\\.$");
+    private static final Pattern MEMBER_REJOINED = Pattern.compile("^(?<name>[^:]+?) has rejoined\\.$");
     private static final Pattern LIST_START = Pattern.compile("^Party Members \\(\\d+\\)$");
     private static final Pattern LIST_LINE = Pattern.compile("^Party (?<kind>Leader|Moderators|Members): (?<names>.*)$");
     private static final Pattern PARTY_CHAT = Pattern.compile("^Party > (?:\\[[^\\]]+\\]\\s*)?(?<name>[A-Za-z0-9_]{1,16}): .*$");
@@ -38,15 +44,22 @@ public final class PartyRoster {
     private static final List<String> LEFT_THE_PARTY = List.of(
             "You left the party.",
             "The party was disbanded because all invites expired and the party was empty.",
+            "The party was disbanded because the party leader disconnected.");
+
+    /** Hypixels Antworten, wenn man in keiner Party ist */
+    private static final List<String> NOT_IN_PARTY = List.of(
             "You are not currently in a party.",
             "You are not in a party.",
-            "The party was disbanded because the party leader disconnected.");
+            "You are not in a party right now.");
 
     /** Die laufende Party der Mod: ein Spiel, eine Party */
     public static final PartyRoster INSTANCE = new PartyRoster();
 
     private final List<String> members = new ArrayList<>();
+    private final Set<String> disconnected = new HashSet<>();
     private String leader;
+    /** Weiss die Mod, wie es um die Party steht - aus einer Liste, einem Beitritt, einem Ende? Ohne das ist "keine Mitglieder" nur "nichts gesehen" */
+    private boolean known = false;
 
     /** Die anderen Mitglieder, in der Reihenfolge, in der sie gesehen wurden (ohne einen selbst) */
     public List<String> members() {
@@ -62,6 +75,26 @@ public final class PartyRoster {
         return !members.isEmpty();
     }
 
+    /** Weiss die Mod, wie es um die Party steht? Nein heisst: Sie hat seit dem Start (oder der Verbindung) nichts Eindeutiges gesehen - die Liste kann leer sein, obwohl man in einer Party ist */
+    public boolean isKnown() {
+        return known;
+    }
+
+    /** Die Mitglieder, deren Verbindung weg ist ("has disconnected, they have 5 minutes to rejoin"), kleingeschrieben - nur solche, die noch in der Party stehen */
+    public Set<String> offline() {
+        if (disconnected.isEmpty()) return Set.of();
+        Set<String> out = new HashSet<>();
+        for (String member : members) {
+            String key = key(member);
+            if (disconnected.contains(key)) out.add(key);
+        }
+        return out;
+    }
+
+    private static String key(String name) {
+        return name.toLowerCase(Locale.ROOT);
+    }
+
     /** Ist dieser Spieler in der Party (Gross- und Kleinschreibung zaehlt nicht)? Einen selbst fuehrt die Liste nicht - dafuer ist die Frage nicht gedacht */
     public boolean contains(String name) {
         if (name == null || members.isEmpty()) return false;
@@ -71,15 +104,41 @@ public final class PartyRoster {
         return false;
     }
 
-    /** Die Party ist vorbei oder unbekannt */
+    /** Alles vergessen: Die Party ist unbekannt (neue Verbindung, Start). Kommt die Mod nach einem Ende der Party zu dem Schluss "keine Party", ist das {@link #isKnown() bekannt} */
     public void clear() {
         members.clear();
+        disconnected.clear();
         leader = null;
+        known = false;
+    }
+
+    /** Hypixel hat gesagt, dass man in keiner Party ist (oder sie endete): leer, und das ist bekannt */
+    private void endParty() {
+        clear();
+        known = true;
+    }
+
+    /** Ein Mitglied geht (Austritt, Rauswurf, Verbindung weg): aus der Liste und aus den Abwesenden */
+    private void drop(String name) {
+        members.removeIf(member -> member.equalsIgnoreCase(name));
+        disconnected.remove(key(name));
+    }
+
+    /** Ist das Hypixels Antwort, wenn man in keiner Party ist? */
+    public static boolean isNotInPartyLine(String line) {
+        return line != null && NOT_IN_PARTY.contains(line.trim());
+    }
+
+    /** Gehoert die Zeile zur Antwort auf {@code /party list} (die Ueberschrift "Party Members (3)" und die Zeilen mit den Namen)? */
+    public static boolean isPartyListLine(String line) {
+        if (line == null) return false;
+        String text = line.trim();
+        return LIST_START.matcher(text).matches() || LIST_LINE.matcher(text).matches();
     }
 
     /** Ist an der Zeile etwas, das die Party betrifft? Ein billiger Blick, damit nicht jede Chatzeile durch alle Muster geht */
     public static boolean mightConcern(String plain) {
-        return plain != null && (plain.contains("arty") || plain.contains("Kicked ") || plain.contains("group!"));
+        return plain != null && (plain.contains("arty") || plain.contains("Kicked ") || plain.contains("group!") || plain.contains("rejoined"));
     }
 
     /**
@@ -100,6 +159,7 @@ public final class PartyRoster {
         if ((m = YOU_JOINED.matcher(line)).matches()) {
             String name = PlayerNames.clean(m.group("name"));
             leader = name;
+            known = true;
             add(name, self);
             return;
         }
@@ -110,6 +170,7 @@ public final class PartyRoster {
         }
         if ((m = IN_PARTY.matcher(line)).matches()) {
             for (String name : m.group("names").split(", ")) add(PlayerNames.clean(name), self);
+            known = true;
             return;
         }
         if ((m = FINDER_JOIN.matcher(line)).matches()) {
@@ -117,36 +178,50 @@ public final class PartyRoster {
             return;
         }
         if ((m = OTHER_LEFT.matcher(line)).matches()) {
-            members.remove(PlayerNames.clean(m.group("name")));
+            drop(PlayerNames.clean(m.group("name")));
             return;
         }
         if ((m = OTHER_REMOVED.matcher(line)).matches()) {
-            members.remove(PlayerNames.clean(m.group("name")));
+            drop(PlayerNames.clean(m.group("name")));
             return;
         }
         if ((m = OTHER_OFFLINE.matcher(line)).matches()) {
-            members.remove(PlayerNames.clean(m.group("name")));
+            drop(PlayerNames.clean(m.group("name")));
             return;
         }
         if ((m = OTHER_DISCONNECTED.matcher(line)).matches()) {
-            members.remove(PlayerNames.clean(m.group("name")));
+            drop(PlayerNames.clean(m.group("name")));
+            return;
+        }
+        // Skysoft: Die Verbindung eines Mitglieds ist weg, es hat ein paar Minuten, um zurueckzukommen - es bleibt in der Liste, als abwesend gemerkt
+        if ((m = MEMBER_DISCONNECTED.matcher(line)).matches()) {
+            String name = PlayerNames.clean(m.group("name"));
+            if (self != null && name.equalsIgnoreCase(self)) return;
+            add(name, self);
+            if (PlayerNames.isName(name)) disconnected.add(key(name));
+            return;
+        }
+        if ((m = MEMBER_REJOINED.matcher(line)).matches()) {
+            disconnected.remove(key(PlayerNames.clean(m.group("name"))));
             return;
         }
         if ((m = TRANSFER_ON_LEAVE.matcher(line)).matches()) {
             leader = PlayerNames.clean(m.group("owner"));
-            members.remove(PlayerNames.clean(m.group("name")));
+            drop(PlayerNames.clean(m.group("name")));
             return;
         }
         if ((m = TRANSFER_VOLUNTARY.matcher(line)).matches()) {
             leader = PlayerNames.clean(m.group("owner"));
             return;
         }
-        if (DISBANDED.matcher(line).matches() || YOU_KICKED.matcher(line).matches() || LEFT_THE_PARTY.contains(line)) {
-            clear();
+        if (DISBANDED.matcher(line).matches() || DISBANDED_ANY.matcher(line).matches() || YOU_KICKED.matcher(line).matches() || LEFT_THE_PARTY.contains(line)
+                || NOT_IN_PARTY.contains(line)) {
+            endParty();
             return;
         }
         if (LIST_START.matcher(line).matches()) {
             members.clear();
+            known = true;
             return;
         }
         if ((m = LIST_LINE.matcher(line)).matches()) {

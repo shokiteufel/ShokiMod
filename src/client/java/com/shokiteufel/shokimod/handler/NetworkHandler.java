@@ -150,6 +150,8 @@ public class NetworkHandler {
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesTribeMember(unformattedMsg)) zeigen = false;
             // Fishing > Frozen Blaze: Handelsanfragen und ihr "expired" auf Wunsch auch
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesTradeRequests(unformattedMsg)) zeigen = false;
+            // Party: die Antwort auf den eigenen, stillen /party list ist gelesen (ChatLineReaders oben) und darf weg
+            if (zeigen && PartySync.hides(unformattedMsg)) zeigen = false;
             // Garden > Visitor chat: die Sprechzeilen der Besucher weg, der Block nach "OFFER ACCEPTED" als eine kurze Zeile - nach allen Lesern
             if (zeigen && com.shokiteufel.shokimod.handler.VisitorChat.onChatMessage(message, unformattedMsg)) zeigen = false;
             // Inventory > Bazaar: Hypixels Abbruchzeile weicht der Zeile mit dem Klick

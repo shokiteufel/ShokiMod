@@ -72,6 +72,35 @@ class ModConfigPartyPanelTest {
     }
 
     @Test
+    void readingThePartyOnJoinIsOnFromTheStartButDoesNothingAlone() {
+        assertTrue(new ModConfig().guild.party.autoList);
+        withConfig(x -> {
+        }, () -> assertFalse(FeatureGate.partyAutoList(), "ohne Kasten und ohne Only party members fragt nichts"));
+    }
+
+    @Test
+    void theAutomaticListNeedsAFeatureThatUsesTheParty() {
+        withConfig(c -> c.guild.party.showPanel = true, () -> assertTrue(FeatureGate.partyAutoList()));
+        withConfig(c -> {
+            c.guild.party.showPanel = true;
+            c.guild.party.autoList = false;
+        }, () -> assertFalse(FeatureGate.partyAutoList(), "der Schalter ist aus"));
+        withConfig(c -> {
+            c.odin.hidePlayers = true;
+            c.odin.hidePlayersOnlyParty = true;
+        }, () -> assertTrue(FeatureGate.partyAutoList(), "auch Only party members braucht die Party"));
+        withConfig(c -> c.odin.hidePlayersOnlyParty = true, () -> assertFalse(FeatureGate.partyAutoList(), "Only party members allein tut nichts"));
+    }
+
+    @Test
+    void theAutomaticListNeedsThePlaceBecauseItOnlyAsksInSkyBlock() {
+        withConfig(c -> {
+            c.odin.hidePlayers = true;
+            c.odin.hidePlayersOnlyParty = true;
+        }, () -> assertTrue(FeatureGate.location(), "SkyBlock kommt aus der Seitenleiste, die nur laeuft, wenn ein Schalter den Ort braucht"));
+    }
+
+    @Test
     void thePanelIsNotAFunctionOfThe263Switch() {
         assertFalse(SafariHud.Panel.PARTY_LIST.from263());
         assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, ModConfig.HudCategory.defaultWhen("PARTY_LIST"));
@@ -130,12 +159,14 @@ class ModConfigPartyPanelTest {
         ModConfig c = new ModConfig();
         c.guild.party.showPanel = true;
         c.guild.party.rightClickMenu = false;
+        c.guild.party.autoList = false;
         c.guild.party.hudX = 0.3f;
         c.odin.hidePlayers = true;
         c.odin.hidePlayersOnlyParty = true;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.guild.party.showPanel);
         assertFalse(again.guild.party.rightClickMenu);
+        assertFalse(again.guild.party.autoList);
         assertEquals(0.3f, again.guild.party.hudX);
         assertTrue(again.odin.hidePlayersOnlyParty);
     }
@@ -145,6 +176,7 @@ class ModConfigPartyPanelTest {
         ModConfig again = ModConfig.GSON.fromJson("{\"guild\":{\"party\":{\"acceptKey\":70}},\"odin\":{\"hidePlayers\":true}}", ModConfig.class);
         assertFalse(again.guild.party.showPanel);
         assertTrue(again.guild.party.rightClickMenu);
+        assertTrue(again.guild.party.autoList);
         assertEquals(70, again.guild.party.acceptKey);
         assertTrue(again.odin.hidePlayers);
         assertFalse(again.odin.hidePlayersOnlyParty);

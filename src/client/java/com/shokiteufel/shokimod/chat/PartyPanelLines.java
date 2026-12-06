@@ -2,6 +2,8 @@ package com.shokiteufel.shokimod.chat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 /**
  * Die Zeilen des Party-Kastens (Guild / Party > Party > Show party panel): wer in der Party ist, der Leiter zuerst. Rein: keine Minecraft-Typen.
@@ -12,8 +14,11 @@ import java.util.List;
  */
 public final class PartyPanelLines {
 
-    /** Ein Platz im Kasten */
-    public record Entry(String name, boolean leader, boolean self) {
+    /** Ein Platz im Kasten; {@code offline}: die Verbindung des Mitglieds ist weg, es hat ein paar Minuten zurueckzukommen (Skysoft zeigt das auch) */
+    public record Entry(String name, boolean leader, boolean self, boolean offline) {
+        public Entry(String name, boolean leader, boolean self) {
+            this(name, leader, self, false);
+        }
     }
 
     private PartyPanelLines() {
@@ -27,6 +32,11 @@ public final class PartyPanelLines {
      * @param self   der eigene Name, soweit bekannt, sonst null
      */
     public static List<Entry> entries(List<String> others, String leader, String self) {
+        return entries(others, leader, self, Set.of());
+    }
+
+    /** Wie {@link #entries(List, String, String)}; {@code offline}: kleingeschriebene Namen der Mitglieder, deren Verbindung weg ist (man selbst gilt nie als abwesend) */
+    public static List<Entry> entries(List<String> others, String leader, String self, Set<String> offline) {
         List<Entry> out = new ArrayList<>();
         if (others == null || others.isEmpty()) return out;
         boolean haveSelf = self != null && !self.isBlank();
@@ -39,16 +49,17 @@ public final class PartyPanelLines {
             names.add(other);
         }
         int leaderAt = leader == null ? -1 : indexOf(names, leader);
-        if (leaderAt >= 0) out.add(entry(names.get(leaderAt), true, haveSelf, self));
+        if (leaderAt >= 0) out.add(entry(names.get(leaderAt), true, haveSelf, self, offline));
         for (int i = 0; i < names.size(); i++) {
             if (i == leaderAt) continue;
-            out.add(entry(names.get(i), false, haveSelf, self));
+            out.add(entry(names.get(i), false, haveSelf, self, offline));
         }
         return out;
     }
 
-    private static Entry entry(String name, boolean leader, boolean haveSelf, String self) {
-        return new Entry(name, leader, haveSelf && name.equalsIgnoreCase(self));
+    private static Entry entry(String name, boolean leader, boolean haveSelf, String self, Set<String> offline) {
+        boolean isSelf = haveSelf && name.equalsIgnoreCase(self);
+        return new Entry(name, leader, isSelf, !isSelf && offline != null && offline.contains(name.toLowerCase(Locale.ROOT)));
     }
 
     private static int indexOf(List<String> names, String name) {
@@ -63,11 +74,12 @@ public final class PartyPanelLines {
         return "Party (" + count + ")";
     }
 
-    /** Der Text einer Zeile mit Farbcodes: der Leiter in Gold, man selbst in Gruen, die anderen in Weiss; dahinter in Grau, was der Platz ist */
+    /** Der Text einer Zeile mit Farbcodes: der Leiter in Gold, man selbst in Gruen, die anderen in Weiss, wer abwesend ist in Grau mit rotem "(offline)"; dahinter in Grau, was der Platz ist */
     public static String text(Entry entry) {
-        String colour = entry.leader() ? "§6" : entry.self() ? "§a" : "§f";
+        String colour = entry.offline() ? "§7" : entry.leader() ? "§6" : entry.self() ? "§a" : "§f";
         String role = entry.leader() && entry.self() ? "Leader, you" : entry.leader() ? "Leader" : entry.self() ? "you" : "";
-        return role.isEmpty() ? colour + entry.name() : colour + entry.name() + " §7(" + role + ")";
+        String text = role.isEmpty() ? colour + entry.name() : colour + entry.name() + " §7(" + role + ")";
+        return entry.offline() ? text + " §c(offline)" : text;
     }
 
     /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Ueberschrift; null, wo keiner steht */
