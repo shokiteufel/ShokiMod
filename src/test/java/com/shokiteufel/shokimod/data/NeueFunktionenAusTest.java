@@ -113,6 +113,7 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.hidePlayersOnlyParty(), "nur die Party ausblenden");
         assertFalse(FeatureGate.partyRoster(), "das Lesen der Party aus dem Chat");
         assertFalse(FeatureGate.partyAutoList(), "die eigene Abfrage /party list");
+        assertFalse(FeatureGate.partyFriends(), "das Lesen der Freundesliste fuer Add Friend");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");

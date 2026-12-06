@@ -27,6 +27,10 @@ public final class ChatLineReaders {
         if (FeatureGate.chatSoundResponses()) ChatSoundResponse.onChatMessage(plain);
         if (FeatureGate.chatRosters()) TabCompleteRosters.onChatMessage(message, plain);
         // Nur der Party-Kasten oder Only party members: nur die Party lesen, Gilde und Freunde bleiben unberuehrt (ihre Listen wuerden in die Einstellungsdatei geschrieben)
-        else if (FeatureGate.partyRoster()) TabCompleteRosters.onPartyLine(plain);
+        else {
+            if (FeatureGate.partyRoster()) TabCompleteRosters.onPartyLine(plain);
+            // Add Friend im Menue des Party-Kastens: Die Freundesliste muss stimmen, sonst wuerde es jedem angeboten
+            if (FeatureGate.partyFriends()) TabCompleteRosters.onFriendLine(message, plain);
+        }
     }
 }

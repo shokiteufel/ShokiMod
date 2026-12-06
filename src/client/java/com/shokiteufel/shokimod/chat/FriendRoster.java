@@ -53,6 +53,15 @@ public final class FriendRoster {
         return new ArrayList<>(best);
     }
 
+    /** Steht dieser Spieler auf der Freundesliste, soweit die Mod sie kennt (Gross- und Kleinschreibung zaehlt nicht)? Eine Mod, die keinen Freund kennt, sagt immer nein */
+    public boolean isFriend(String name) {
+        if (name == null || friends.isEmpty()) return false;
+        for (String friend : friends) {
+            if (friend.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     /** Die gespeicherten Listen einsetzen; was kein Spielername ist, faellt weg */
     public void load(Collection<String> allFriends, Collection<String> bestFriends) {
         friends.clear();

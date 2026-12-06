@@ -593,6 +593,12 @@ public final class FeatureGate {
         return partyRoster() && ModConfig.INSTANCE.guild.party.autoList;
     }
 
+    /** Add Friend im Rechtsklick-Menue des Party-Kastens braucht die Freundesliste aus dem Chat (/friend list, "You are now friends with ...") - nur mit Kasten und Menue */
+    public static boolean partyFriends() {
+        ModConfig.PartyInvitesCategory p = ModConfig.INSTANCE.guild.party;
+        return p.showPanel && p.rightClickMenu;
+    }
+
     /**
      * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).

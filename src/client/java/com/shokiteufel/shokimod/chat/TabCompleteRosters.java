@@ -64,17 +64,29 @@ public final class TabCompleteRosters {
             ModConfig.INSTANCE.saveNow();
         }
 
-        if (FriendRoster.mightConcern(plain)) {
-            boolean changed = FriendRoster.INSTANCE.onLine(plain);
-            if (message != null) {
-                if (FriendRoster.isFriendListBlock(plain)) changed |= readPage(message);
-                else noteMissedTitle(plain);
-            }
-            if (changed) {
-                c.knownFriends = FriendRoster.INSTANCE.friends();
-                c.knownBestFriends = FriendRoster.INSTANCE.bestFriends();
-                ModConfig.INSTANCE.saveNow();
-            }
+        readFriends(message, plain, c);
+    }
+
+    /** Eine Chatzeile nur auf die Freunde hin lesen - ohne Gilde und Party (fuer "Add Friend" im Menue des Party-Kastens, siehe {@code ChatLineReaders}) */
+    public static void onFriendLine(Component message, String plain) {
+        if (plain == null || plain.isEmpty()) return;
+        TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
+        if (c == null) return;
+        load();
+        readFriends(message, plain, c);
+    }
+
+    private static void readFriends(Component message, String plain, TabCompleteCategory c) {
+        if (!FriendRoster.mightConcern(plain)) return;
+        boolean changed = FriendRoster.INSTANCE.onLine(plain);
+        if (message != null) {
+            if (FriendRoster.isFriendListBlock(plain)) changed |= readPage(message);
+            else noteMissedTitle(plain);
+        }
+        if (changed) {
+            c.knownFriends = FriendRoster.INSTANCE.friends();
+            c.knownBestFriends = FriendRoster.INSTANCE.bestFriends();
+            ModConfig.INSTANCE.saveNow();
         }
     }
 

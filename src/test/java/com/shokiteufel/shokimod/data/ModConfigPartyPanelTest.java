@@ -101,6 +101,21 @@ class ModConfigPartyPanelTest {
     }
 
     @Test
+    void theFriendListIsReadForAddFriendOnlyWithThePanelAndTheMenu() {
+        withConfig(x -> {
+        }, () -> assertFalse(FeatureGate.partyFriends()));
+        withConfig(c -> c.guild.party.showPanel = true, () -> {
+            assertTrue(FeatureGate.partyFriends(), "Kasten und Menue (Vorgabe an)");
+            assertFalse(FeatureGate.chatRosters(), "nur die Freunde, nicht alles andere");
+        });
+        withConfig(c -> {
+            c.guild.party.showPanel = true;
+            c.guild.party.rightClickMenu = false;
+        }, () -> assertFalse(FeatureGate.partyFriends(), "ohne Menue braucht niemand die Freunde"));
+        withConfig(c -> c.guild.party.rightClickMenu = true, () -> assertFalse(FeatureGate.partyFriends(), "das Menue allein tut nichts"));
+    }
+
+    @Test
     void thePanelIsNotAFunctionOfThe263Switch() {
         assertFalse(SafariHud.Panel.PARTY_LIST.from263());
         assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, ModConfig.HudCategory.defaultWhen("PARTY_LIST"));

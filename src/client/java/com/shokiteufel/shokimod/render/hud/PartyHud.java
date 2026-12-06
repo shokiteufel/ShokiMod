@@ -1,8 +1,10 @@
 package com.shokiteufel.shokimod.render.hud;
 
+import com.shokiteufel.shokimod.chat.FriendRoster;
 import com.shokiteufel.shokimod.chat.PartyActions;
 import com.shokiteufel.shokimod.chat.PartyPanelLines;
 import com.shokiteufel.shokimod.chat.PartyRoster;
+import com.shokiteufel.shokimod.chat.TabCompleteRosters;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.MouseButtons;
@@ -73,11 +75,17 @@ public final class PartyHud {
 
     // ------------------------------------------------------------------ Menue
 
-    /** Das Menue: der Name als Ueberschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine) */
-    static HudPanel menuPanel(PartyPanelLines.Entry entry, int hovered) {
+    /** Steht dieser Platz auf der Freundesliste, soweit die Mod sie kennt? (Die gespeicherte Liste wird dafuer bei Bedarf eingesetzt.) */
+    private static boolean friend(PartyPanelLines.Entry entry) {
+        TabCompleteRosters.load();
+        return FriendRoster.INSTANCE.isFriend(entry.name());
+    }
+
+    /** Das Menue: der Name als Ueberschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine); {@code friend}: dann ohne "Add Friend" */
+    static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, int hovered) {
         HudPanel panel = new HudPanel();
         panel.title(entry.name(), HudColours.AQUA);
-        List<PartyActions.Action> actions = PartyActions.actionsFor(entry);
+        List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend);
         for (int i = 0; i < actions.size(); i++) {
             panel.line(actions.get(i).label(), i == hovered ? HudColours.YELLOW : HudColours.WHITE);
         }
@@ -123,12 +131,13 @@ public final class PartyHud {
         if (entry == null || client.getWindow() == null) return;
         SafariHud.Panel panel = SafariHud.Panel.PARTY_LIST;
         float scale = panel.scale();
-        HudPanel plain = menuPanel(entry, -1);
+        boolean friend = friend(entry);
+        HudPanel plain = menuPanel(entry, friend, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         double[] mouse = mouse(client);
         int row = plain.rowAt(client.font, left, top, scale, mouse[0], mouse[1]);
-        HudPanel content = menuPanel(entry, row - 1);
+        HudPanel content = menuPanel(entry, friend, row - 1);
         graphics.pose().pushMatrix();
         graphics.pose().translate(left, top);
         graphics.pose().scale(scale, scale);
@@ -146,7 +155,8 @@ public final class PartyHud {
         if (entry == null || client.getWindow() == null) return false;
         SafariHud.Panel panel = SafariHud.Panel.PARTY_LIST;
         float scale = panel.scale();
-        HudPanel plain = menuPanel(entry, -1);
+        boolean friend = friend(entry);
+        HudPanel plain = menuPanel(entry, friend, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         int row = plain.rowAt(client.font, left, top, scale, mouseX, mouseY);
@@ -155,7 +165,7 @@ public final class PartyHud {
             return false;
         }
         if (row >= 1 && MouseButtons.isLeft(button)) {
-            List<PartyActions.Action> actions = PartyActions.actionsFor(entry);
+            List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend);
             String command = row - 1 < actions.size() ? PartyActions.command(actions.get(row - 1), entry.name()) : null;
             closeMenu();
             if (command != null && client.getConnection() != null) client.getConnection().sendCommand(command);
