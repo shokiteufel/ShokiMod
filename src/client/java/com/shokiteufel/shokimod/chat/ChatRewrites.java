@@ -154,6 +154,11 @@ final class ChatRewrites {
                 if (wrapped != null) cur = wrapped;
             }
         }
+        // Chat Tabs: Die Reiter sehen erst die neue Zeile. Ob ein Spieler sie schrieb, weiss nur, wer die Zeile des Servers noch vor sich hat - also hier
+        if (cur != null) {
+            ChatLineKind kind = player != null ? ChatLineClassifier.kindOf(player, p.ownName()) : ChatLineClassifier.classifyPlain(plain.trim());
+            ChatLineMemory.remember(cur.plain(), kind);
+        }
         return cur == null ? ChatVerdict.SHOW : ChatVerdict.replace(ChatVerdict.Line.ofComponent(cur.toComponent()));
     }
 

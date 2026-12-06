@@ -166,7 +166,9 @@ public final class ChatTabs {
         try {
             StyledText line = StyledText.of(message.content());
             if (line.plain().startsWith(OWN_PREFIX)) return true;
-            ChatLineKind kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));
+            // Eine umgeschriebene Zeile (Player Messages) kennt ihre Art schon: ihre Teile stehen in freier Reihenfolge, ein Muster dafuer waere geraten
+            ChatLineKind kind = ChatLineMemory.recall(line.plain());
+            if (kind == null) kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));
             return ChatTabRouter.visible(tab, kind, custom);
         } catch (RuntimeException e) {
             warnOnce("reading a chat line failed", e);
@@ -226,6 +228,7 @@ public final class ChatTabs {
 
     /** Die Verbindung endet oder die Wahl wird zurueckgesetzt: der Filter faellt weg, die Wahl ist wieder All */
     static void reset() {
+        ChatLineMemory.clear();
         selected = ChatTab.ALL;
         waitingTicks = 0;
         if (!applied) return;

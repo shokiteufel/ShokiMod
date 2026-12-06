@@ -113,7 +113,8 @@ final class ChatLineClassifier {
         return ChatLineKind.OTHER;
     }
 
-    private static ChatLineKind kindOf(PlayerChatParser.Parsed parsed, String ownName) {
+    /** Rein: Die Art einer zerlegten Spielerzeile (auch {@link ChatRewrites} liest sie, wenn es die Zeile umschreibt) */
+    static ChatLineKind kindOf(PlayerChatParser.Parsed parsed, String ownName) {
         return switch (parsed.kind()) {
             case PARTY -> ChatLineKind.PARTY_CHAT;
             case GUILD -> ChatLineKind.GUILD_CHAT;
