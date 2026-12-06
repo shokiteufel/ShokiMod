@@ -92,8 +92,17 @@ final class ChatRewrites {
      * @param f die Einstellungen von Fishing (Shorten Fishing Message, Compact Double Hook); null heisst, die Fang-Zeilen bleiben, wie sie sind
      */
     ChatVerdict modify(Incoming in, ChatTabCategory t, FishingCategory f, ChatPlace p, long now) {
+        return modify(in, t, f, false, p, now);
+    }
+
+    /**
+     * Wie oben, dazu mit Inventory > Pets > Pet Drop Rarity (kommt von dort, gehoert nicht zu Chat).
+     *
+     * @param petRarity ob die Seltenheit in die Pet-Meldungen geschrieben werden soll
+     */
+    ChatVerdict modify(Incoming in, ChatTabCategory t, FishingCategory f, boolean petRarity, ChatPlace p, long now) {
         boolean fishing = f != null && f.anyChatLine();
-        if ((!t.anyRewrite() && !fishing) || !p.skyblock()) return ChatVerdict.SHOW;
+        if ((!t.anyRewrite() && !fishing && !petRarity) || !p.skyblock()) return ChatVerdict.SHOW;
         String plain = in.plain;
         RareDropMessagesCategory rd = t.rareDrop;
         boolean rare = rd != null && plain.startsWith("RARE DROP!");
@@ -121,7 +130,7 @@ final class ChatRewrites {
             cur = or(cur, PlayerChatFormatter.hideRanks(in.styled()));
         }
 
-        if (rd != null && rd.petRarity && RareDropMessages.mayBePet(plain)) {
+        if (petRarity && RareDropMessages.mayBePet(plain)) {
             cur = or(cur, RareDropMessages.petRarity(cur != null ? cur : in.styled()));
         }
         if (t.darkAuctionItemDisplay && plain.startsWith("[NPC] Sirius:") && ChatPlace.isDarkAuction(p.area())) {

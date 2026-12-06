@@ -106,6 +106,8 @@ final class Chat2Support {
         final ChatTabCategory config;
         final Place place;
         long now = 100_000L;
+        /** Inventory > Pets > Pet Drop Rarity: kommt nicht aus dem Chat-Reiter, sondern als eigener Wert (seit 2.12.8) */
+        boolean petRarity = false;
 
         Run(ChatTabCategory config, Place place) {
             this.config = config;
@@ -115,7 +117,7 @@ final class Chat2Support {
         /** Eine Zeile (mit Farbcodes) 20 Millisekunden nach der vorigen */
         ChatVerdict line(String legacy) {
             now += 20;
-            return engine.decide(plain(legacy), component(legacy), config, place, now);
+            return engine.decide(plain(legacy), component(legacy), config, null, petRarity, place, now);
         }
 
         /** Die Uhr vorstellen und fragen, was faellig ist */

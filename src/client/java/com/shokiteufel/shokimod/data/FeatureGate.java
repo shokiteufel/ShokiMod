@@ -694,13 +694,22 @@ public final class FeatureGate {
     public static boolean chatFilters() {
         if (!update263()) return false;
         // Fishing > Shorten Fishing Message / Compact Double Hook laufen ueber denselben Weg, auch wenn kein Schalter von Chat an ist
-        return ModConfig.INSTANCE.chatTab.anyFilter() || fishingLines();
+        return ModConfig.INSTANCE.chatTab.anyFilter() || fishingLines() || petRarity();
+    }
+
+    /**
+     * Inventory > Pets > Pet Drop Rarity: die Seltenheit in die Meldung ueber einen Pet-Drop schreiben. Es laeuft ueber die Chat-Umschreibung (eine Chatzeile wird neu gebaut),
+     * steht aber nicht bei Chat: darum ein eigener Wert fuer den Chat-Weg, und er schaltet ihn und das Lesen des Ortes (nur in SkyBlock) mit ein (26.3)
+     */
+    public static boolean petRarity() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.inventory.pets.petRarity;
     }
 
     /** Chat (Teil 1): braucht ein eingeschalteter Schalter das Gebiet? Dann liest die Mod die Tab-Liste (in SkyBlock) */
     public static boolean chatFiltersLocation() {
         if (!update263()) return false;
-        return ModConfig.INSTANCE.chatTab.needsLocation();
+        return ModConfig.INSTANCE.chatTab.needsLocation() || petRarity();
     }
 
     /** Chat (Teil 1): fragt ein eingeschalteter Schalter, ob man in einem Dungeon steht? Dann liest {@code DungeonLauf} mit */

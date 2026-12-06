@@ -119,8 +119,8 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(List.of("Sacks & storage", "Sack value", "Sack overview", "Chest value", "Hunting Box value"), folderHeads(sacks));
         ProcessedCategory pets = nach(e, "InventoryCategory.pets");
         assertNotNull(pets);
-        // Seit 2.12.7 auch die Pet-Funktionen aus HUD (Pet panel), Alerts (Pet maxed) und Logs (Pet log, ein Schalter ohne Ordner)
-        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log"), folderHeads(pets));
+        // Seit 2.12.7 auch die Pet-Funktionen aus HUD (Pet panel), Alerts (Pet maxed) und Logs (Pet log, ein Schalter ohne Ordner), seit 2.12.8 Pet Drop Rarity aus Chat (ebenso ein Schalter)
+        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log", "Pet Drop Rarity"), folderHeads(pets));
     }
 
     /** Die Kopfzeilen eines Reiters: der Infotext und je Ordner der Kopf (die Eintraege im Ordner haben eine Ordner-Nummer, der Kopf selbst keine) */
@@ -193,7 +193,7 @@ class ModConfigSkyHanniReiterTest {
         assertNotNull(potion, "ChatTabCategory.compactPotion");
         assertEquals(chat.getIdentifier(), rare.getParentCategoryId(), "Rare Drop Messages haengt unter Chat");
         assertEquals(chat.getIdentifier(), potion.getParentCategoryId(), "Compact Potion Messages haengt unter Chat");
-        assertEquals(4, rare.getOptions().size(), "Info und drei Schalter");
+        assertEquals(3, rare.getOptions().size(), "Info und zwei Schalter (die Buecher; Pet Drop Rarity wohnt seit 2.12.8 unter Inventory > Pets)");
         assertEquals(3, potion.getOptions().size(), "Info und zwei Schalter");
 
         // Die Unterreiter stehen wie bei SkyHanni: Chat Filter Types, dann Rare Drop Messages, dann Compact Potion Messages

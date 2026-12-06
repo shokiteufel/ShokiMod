@@ -113,6 +113,7 @@ class Update263SwitchTest {
         g.put("chatRosters", FeatureGate::chatRosters);
         g.put("chatPlayerMessages", FeatureGate::chatPlayerMessages);
         g.put("chatTranslator", FeatureGate::chatTranslator);
+        g.put("petRarity", FeatureGate::petRarity);
         return g;
     }
 

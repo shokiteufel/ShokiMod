@@ -132,6 +132,73 @@ class ModConfigPetsMoveTest {
         assertNotNull(c.inventory.pets.petMax);
     }
 
+    // ------------------------------------------------------------------ Pet Drop Rarity (seit 2.12.8)
+
+    @Test
+    void petDropRarityLivesUnderPetsOffFromTheStartAndTheOldPlaceIsEmpty() {
+        ModConfig c = new ModConfig();
+        assertFalse(c.inventory.pets.petRarity);
+        assertNull(c.chatTab.rareDrop.petRarity, "Chat > Rare Drop Messages hat den Schalter nicht mehr");
+    }
+
+    @Test
+    void aFileFromBeforeMovesPetDropRarityAndLeavesTheBookSwitchesWhereTheyAre() {
+        ModConfig old = ModConfig.GSON.fromJson("{\"chatTab\":{\"rareDrop\":{\"petRarity\":true,\"enchantedBook\":true}}}", ModConfig.class);
+        assertTrue(ModConfig.migrateInventoryGroups(old));
+        assertTrue(old.inventory.pets.petRarity);
+        assertNull(old.chatTab.rareDrop.petRarity);
+        assertTrue(old.chatTab.rareDrop.enchantedBook, "die Buch-Schalter bleiben bei Chat");
+        assertFalse(ModConfig.migrateInventoryGroups(old), "nur einmal");
+    }
+
+    @Test
+    void aStoredOffPetDropRarityDoesNotSwitchTheNewOneOn() {
+        ModConfig old = ModConfig.GSON.fromJson("{\"chatTab\":{\"rareDrop\":{\"petRarity\":false}}}", ModConfig.class);
+        assertTrue(ModConfig.migrateInventoryGroups(old), "das alte Feld wird trotzdem geleert");
+        assertFalse(old.inventory.pets.petRarity);
+        assertNull(old.chatTab.rareDrop.petRarity);
+    }
+
+    @Test
+    void theRareDropGroupOfChatNoLongerCountsPetDropRarity() {
+        ModConfig c = new ModConfig();
+        c.inventory.pets.petRarity = true;
+        assertFalse(c.chatTab.rareDrop.any(), "Chat > Rare Drop Messages kennt nur noch die Buch-Schalter");
+        assertFalse(c.chatTab.anyRewrite(), "die Chat-Umschreibung der Chat-Reiters laeuft dafuer nicht an - Pet Drop Rarity kommt als eigener Wert");
+        c.chatTab.rareDrop.enchantedBook = true;
+        assertTrue(c.chatTab.rareDrop.any());
+    }
+
+    @Test
+    void savingWritesPetDropRarityOnlyUnderPets() {
+        ModConfig c = new ModConfig();
+        c.inventory.pets.petRarity = true;
+        JsonObject root = JsonParser.parseString(ModConfig.GSON.toJson(c)).getAsJsonObject();
+        assertTrue(root.getAsJsonObject("inventory").getAsJsonObject("pets").get("petRarity").getAsBoolean());
+        assertFalse(root.getAsJsonObject("chatTab").getAsJsonObject("rareDrop").has("petRarity"), "Chat traegt den Schalter nicht mehr");
+    }
+
+    @Test
+    void thePetDropRarityGateNeedsTheSwitchAndTheSwitchOf263AndOpensTheChatWay() {
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            assertFalse(FeatureGate.petRarity(), "Schalter aus");
+            boolean chatWayBefore = FeatureGate.chatFilters();
+            boolean placeBefore = FeatureGate.chatFiltersLocation();
+            ModConfig.INSTANCE.inventory.pets.petRarity = true;
+            assertTrue(FeatureGate.petRarity());
+            assertTrue(FeatureGate.chatFilters(), "der Chat-Weg laeuft an, obwohl kein Schalter von Chat an ist");
+            assertTrue(FeatureGate.chatFiltersLocation(), "und die Mod liest das Gebiet (Pet-Zeilen gelten nur in SkyBlock)");
+            assertFalse(chatWayBefore || placeBefore, "vorher war beides aus");
+            ModConfig.INSTANCE.update263.enabled = false;
+            assertFalse(FeatureGate.petRarity(), "mit dem 26.3-Schalter aus ruht es");
+            assertFalse(FeatureGate.chatFilters());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
+    }
+
     // ------------------------------------------------------------------ das Menue
 
     @Test
@@ -148,5 +215,6 @@ class ModConfigPetsMoveTest {
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petHud")), "Pet panel");
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petMax")), "Pet maxed");
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petLog")), "Pet log");
+        assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petRarity")), "Pet Drop Rarity");
     }
 }

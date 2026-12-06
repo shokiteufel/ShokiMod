@@ -290,6 +290,12 @@ public class ModConfig extends Config {
             config.logs.petLog = null;
             moved = true;
         }
+        // Seit 2.12.8 steht auch Pet Drop Rarity (vorher Chat > Rare Drop Messages) dort
+        if (config.chatTab != null && config.chatTab.rareDrop != null && config.chatTab.rareDrop.petRarity != null) {
+            if (config.chatTab.rareDrop.petRarity) inv.pets.petRarity = true;
+            config.chatTab.rareDrop.petRarity = null;
+            moved = true;
+        }
         return moved;
     }
 
@@ -6560,7 +6566,7 @@ public class ModConfig extends Config {
      */
     public static class PetsCategory {
 
-        @ConfigOption(name = "Pets", desc = "Everything about pets, one folder for each function: the pet panel on screen, the level number in the icon, the experience towards level 100 in the tooltip and the alert when a pet reaches its highest level; plus the pet log.")
+        @ConfigOption(name = "Pets", desc = "Everything about pets, one folder for each function: the pet panel on screen, the level number in the icon, the experience towards level 100 in the tooltip and the alert when a pet reaches its highest level; plus the pet log and the rarity in pet drop messages.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6591,6 +6597,12 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Pet log", desc = "Writes what the mod reads and decides about your pets - the Autopet line with its hover text, the tab list, the pet menu - into logs/shokimod-pet.log, next to latest.log. Small, pets only. Hand the file over when the panel shows the wrong pet. (Until 2.12.6 this was under Logs.)")
         @ConfigEditorBoolean
         public boolean petLog = false;
+
+        /** Die Seltenheit in der Meldung ueber einen Pet-Drop: bis 2.12.7 unter Chat > Rare Drop Messages, seit 2.12.8 hier. Sie wirkt ueber die Chat-Umschreibung (chat/ChatRewrites) */
+        @Expose
+        @ConfigOption(name = "Pet Drop Rarity", desc = "Shows what rarity the pet drop is in the pet drop message, e.g. PET DROP! EPIC Slug (+1300). Also for pets you catch, claim, or hear about from other players. Idea from SkyHanni. (Until 2.12.7 this was under Chat > Rare Drop Messages.)")
+        @ConfigEditorBoolean
+        public boolean petRarity = false;
     }
 
     /**
@@ -8184,14 +8196,16 @@ public class ModConfig extends Config {
      */
     public static class RareDropMessagesCategory {
 
-        @ConfigOption(name = "Rare Drop Messages", desc = "Make the messages about rare pets and enchanted books say more. Everything is off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Rare Drop Messages", desc = "Make the messages about rare enchanted books say more. Everything is off until you turn it on. Idea from SkyHanni. (The pet drop rarity moved to Inventory > Pets in 2.12.8.)")
         @ConfigEditorInfoText
         public transient String about = "";
 
+        /**
+         * Bis 2.12.7 stand der Schalter hier; seit 2.12.8 steht er unter Inventory > Pets > Pet Drop Rarity ({@link PetsCategory#petRarity}). Nur noch zum Lesen alter Dateien
+         * ({@link ModConfig#migrateInventoryGroups}): ein gespeichertes "an" zieht einmal um, danach ist das Feld leer und wird nicht mehr gespeichert.
+         */
         @Expose
-        @ConfigOption(name = "Pet Drop Rarity", desc = "Shows what rarity the pet drop is in the pet drop message, e.g. PET DROP! EPIC Slug (+1300). Also for pets you catch, claim, or hear about from other players.")
-        @ConfigEditorBoolean
-        public boolean petRarity = false;
+        public Boolean petRarity = null;
 
         @Expose
         @ConfigOption(name = "Enchanted Book Name", desc = "Shows what enchantment the dropped enchanted book is. The mod cannot change a line that is already shown, so it holds the 'RARE DROP! Enchanted Book' line back for up to 1.5 seconds until the book is in your inventory and then writes it with the name; without a book it writes the line as it was.")
@@ -8203,9 +8217,9 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean enchantedBookMissingMessage = false;
 
-        /** Ist einer der drei Schalter an? */
+        /** Ist einer der zwei Schalter an? (Pet Drop Rarity steht seit 2.12.8 unter Inventory > Pets und kommt als eigener Wert in die Chat-Umschreibung) */
         public boolean any() {
-            return petRarity || enchantedBook || enchantedBookMissingMessage;
+            return enchantedBook || enchantedBookMissingMessage;
         }
     }
 

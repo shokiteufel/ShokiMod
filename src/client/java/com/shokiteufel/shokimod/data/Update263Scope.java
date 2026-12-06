@@ -61,7 +61,9 @@ public final class Update263Scope {
             new Entry(ModConfig.SlayerCategory.class, "spawnParticleFolder"),
             // Inventory > Bazaar / Auction House: die Ordner Auction house und Bazaar kamen mit 2.4.10 dazu
             new Entry(ModConfig.BazaarAuctionCategory.class, "auctions"),
-            new Entry(ModConfig.BazaarAuctionCategory.class, "bazaar"));
+            new Entry(ModConfig.BazaarAuctionCategory.class, "bazaar"),
+            // Inventory > Pets: Pet Drop Rarity kam mit dem Chat-Reiter (26.3) und wohnt seit 2.12.8 hier
+            new Entry(ModConfig.PetsCategory.class, "petRarity"));
 
     private static final List<Field> CATEGORY_FIELDS = resolve(CATEGORIES);
     private static final List<Field> OPTION_FIELDS = resolve(OPTIONS);

@@ -27,7 +27,10 @@ class RareDropMessagesTest {
     private static final String GLYPH = "";
 
     private static Run pets() {
-        return new Run(config(c -> c.rareDrop.petRarity = true), new Place("Hub"));
+        Run run = new Run(config(c -> {
+        }), new Place("Hub"));
+        run.petRarity = true;
+        return run;
     }
 
     private static void assertRewritten(String before, String after) {
@@ -82,7 +85,8 @@ class RareDropMessagesTest {
         assertKind(ChatVerdict.Kind.SHOW, run.line("§7Hello PET DROP"), "chat");
         assertKind(ChatVerdict.Kind.SHOW, run.line("§aYou claimed a §5Tarantula Pet§a!"), "claim without the Pets Menu sentence");
         // Der alte Aufruf ohne Komponente hat keine Farben: dann bleibt die Zeile
-        ChatVerdict plain = new ChatFilterEngine().decide("PET DROP! Baby Yeti (+168% ✯ Magic Find)", config(c -> c.rareDrop.petRarity = true), new Place("Hub"), 1000L);
+        ChatVerdict plain = new ChatFilterEngine().decide("PET DROP! Baby Yeti (+168% ✯ Magic Find)", null, config(c -> {
+        }), null, true, new Place("Hub"), 1000L);
         assertEquals(ChatVerdict.Kind.SHOW, plain.kind());
     }
 
@@ -92,7 +96,23 @@ class RareDropMessagesTest {
         assertKind(ChatVerdict.Kind.SHOW, new Run(new ChatTabCategory(), new Place("Hub")).line(line), "off by default");
         Place lobby = new Place("Hub");
         lobby.skyblock = false;
-        assertKind(ChatVerdict.Kind.SHOW, new Run(config(c -> c.rareDrop.petRarity = true), lobby).line(line), "not SkyBlock");
+        Run inLobby = new Run(config(c -> {
+        }), lobby);
+        inLobby.petRarity = true;
+        assertKind(ChatVerdict.Kind.SHOW, inLobby.line(line), "not SkyBlock");
+    }
+
+    @Test
+    void petDropRarityIsAnExtraValueOfTheEngineAndNeedsNoSwitchOfChat() {
+        // Seit 2.12.8 wohnt der Schalter unter Inventory > Pets: Der Chat-Reiter ist ganz aus, und die Seltenheit kommt trotzdem
+        Run run = new Run(new ChatTabCategory(), new Place("Hub"));
+        assertFalse(run.config.anyRewrite(), "kein Schalter von Chat schreibt um");
+        run.petRarity = true;
+        ChatVerdict v = run.line("§6§lPET DROP! §r§6Rat");
+        assertKind(ChatVerdict.Kind.REPLACE, v, "mit dem eigenen Wert kommt die Seltenheit");
+        assertEquals("§6§lPET DROP! LEGENDARY §6Rat", v.lines().get(0).legacyText());
+        run.petRarity = false;
+        assertKind(ChatVerdict.Kind.SHOW, run.line("§6§lPET DROP! §r§6Rat"), "ohne ihn bleibt die Zeile");
     }
 
     @Test

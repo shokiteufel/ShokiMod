@@ -58,7 +58,7 @@ class ChatFiltersRewriteWayTest {
             c.chatTab.shortenCoinAmounts = true;
             c.chatTab.compactBestiary = true;
             c.chatTab.compactPotion.enabled = true;
-            c.chatTab.rareDrop.petRarity = true;
+            c.inventory.pets.petRarity = true;
         }, () -> {
             assertFalse(ChatFilters.hides("You earned 50,000 coins!", Component.literal("You earned 50,000 coins!")));
             assertFalse(ChatFilters.hides(" ".repeat(34) + "BESTIARY", Component.literal(" ".repeat(34) + "BESTIARY")));

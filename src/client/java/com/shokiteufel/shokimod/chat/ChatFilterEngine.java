@@ -112,6 +112,16 @@ public final class ChatFilterEngine {
      * @param fishing die Einstellungen des Reiters Fishing, oder null
      */
     public ChatVerdict decide(String plain, Component message, ChatTabCategory t, FishingCategory fishing, ChatPlace p, long now) {
+        return decide(plain, message, t, fishing, false, p, now);
+    }
+
+    /**
+     * Wie {@link #decide(String, Component, ChatTabCategory, FishingCategory, ChatPlace, long)}, dazu mit Inventory > Pets > Pet Drop Rarity: Auch das schreibt eine
+     * Chatzeile um (die Seltenheit in die Meldung ueber ein Pet), gehoert aber nicht zu Chat und kommt deshalb als eigener Wert.
+     *
+     * @param petRarity ob Pet Drop Rarity an ist
+     */
+    public ChatVerdict decide(String plain, Component message, ChatTabCategory t, FishingCategory fishing, boolean petRarity, ChatPlace p, long now) {
         if (plain == null || t == null || t.filterTypes == null) return ChatVerdict.SHOW;
         ChatFilterTypesCategory f = t.filterTypes;
 
@@ -139,7 +149,7 @@ public final class ChatFilterEngine {
         boolean rewriting = t.anyRewrite();
         // Fishing > Shorten Fishing Message / Compact Double Hook: eigene Schalter, derselbe Weg
         boolean seaLines = fishing != null && fishing.anyChatLine();
-        Incoming in = rewriting || seaLines ? new Incoming(plain, message) : null;
+        Incoming in = rewriting || seaLines || petRarity ? new Incoming(plain, message) : null;
         if (rewriting) {
             v = rewrites.compact(in, t, p, now);
             if (v != null) return v;
@@ -156,7 +166,7 @@ public final class ChatFilterEngine {
         if (hidesChat(plain, t, p, now)) return ChatVerdict.HIDE;
 
         // 5. Chat (Teil 2), zweite Stufe: eine Zeile, die bis hierher stehen blieb, umschreiben
-        return rewriting || seaLines ? rewrites.modify(in, t, fishing, p, now) : ChatVerdict.SHOW;
+        return rewriting || seaLines || petRarity ? rewrites.modify(in, t, fishing, petRarity, p, now) : ChatVerdict.SHOW;
     }
 
     /** Die einfachen Schalter: eine Gruppe von Zeilen je Schalter (Reihenfolge wie bei SkyHanni) */

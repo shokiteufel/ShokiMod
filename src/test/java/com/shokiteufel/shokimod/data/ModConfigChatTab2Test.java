@@ -46,7 +46,7 @@ class ModConfigChatTab2Test {
     void everyNewSwitchIsOffFromTheStartExceptTheClickOfThePotionLine() throws Exception {
         ModConfig c = new ModConfig();
         for (Field f : booleans(RareDropMessagesCategory.class)) assertFalse(f.getBoolean(c.chatTab.rareDrop), "Rare Drop Messages: " + f.getName());
-        assertEquals(3, booleans(RareDropMessagesCategory.class).size());
+        assertEquals(2, booleans(RareDropMessagesCategory.class).size(), "die zwei Buch-Schalter; Pet Drop Rarity wohnt seit 2.12.8 unter Inventory > Pets");
         assertFalse(c.chatTab.compactPotion.enabled, "Compact Potion Messages: Enabled");
         // Wirkt erst, wenn "Enabled" an ist: SkyHannis Vorgabe bleibt
         assertTrue(c.chatTab.compactPotion.clickableChatMessage);
@@ -77,7 +77,7 @@ class ModConfigChatTab2Test {
         c.chatTab.hideClickableHints = true;
         c.chatTab.compactPotion.enabled = true;
         c.chatTab.compactPotion.clickableChatMessage = false;
-        c.chatTab.rareDrop.petRarity = true;
+        c.inventory.pets.petRarity = true;
         c.chatTab.rareDrop.enchantedBookMissingMessage = true;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.chatTab.compactBestiary);
@@ -90,7 +90,7 @@ class ModConfigChatTab2Test {
         assertFalse(again.chatTab.darkAuctionItemDisplay);
         assertTrue(again.chatTab.compactPotion.enabled);
         assertFalse(again.chatTab.compactPotion.clickableChatMessage);
-        assertTrue(again.chatTab.rareDrop.petRarity);
+        assertTrue(again.inventory.pets.petRarity, "seit 2.12.8 unter Inventory > Pets");
         assertFalse(again.chatTab.rareDrop.enchantedBook);
         assertTrue(again.chatTab.rareDrop.enchantedBookMissingMessage);
     }
@@ -134,7 +134,9 @@ class ModConfigChatTab2Test {
         assertNotNull(empty.chatTab.compactPotion);
         // Ein Schalter mit einem falschen Wert (kein Wahrheitswert) bricht das Lesen nicht: er bleibt aus
         ModConfig weird = ModConfig.GSON.fromJson("{\"chatTab\":{\"rareDrop\":{\"petRarity\":true}}}", ModConfig.class);
-        assertTrue(weird.chatTab.rareDrop.petRarity);
+        // Eine Datei von vorher traegt den Schalter noch hier: Er zieht beim Laden nach Inventory > Pets um
+        assertTrue(ModConfig.migrateInventoryGroups(weird));
+        assertTrue(weird.inventory.pets.petRarity);
         assertFalse(weird.chatTab.rareDrop.enchantedBook);
     }
 
@@ -143,7 +145,7 @@ class ModConfigChatTab2Test {
         List<Consumer<ModConfig>> rewriting = List.of(
                 c -> c.chatTab.compactBestiary = true, c -> c.chatTab.compactExperiments = true, c -> c.chatTab.compactJacobClaim = true,
                 c -> c.chatTab.showEffectivePowder = true, c -> c.chatTab.shortenCoinAmounts = true, c -> c.chatTab.darkAuctionItemDisplay = true,
-                c -> c.chatTab.compactPotion.enabled = true, c -> c.chatTab.rareDrop.petRarity = true, c -> c.chatTab.rareDrop.enchantedBook = true,
+                c -> c.chatTab.compactPotion.enabled = true, c -> c.inventory.pets.petRarity = true, c -> c.chatTab.rareDrop.enchantedBook = true,
                 c -> c.chatTab.rareDrop.enchantedBookMissingMessage = true);
         for (int i = 0; i < rewriting.size(); i++) {
             int index = i;
@@ -189,7 +191,7 @@ class ModConfigChatTab2Test {
         }
         for (Consumer<ModConfig> off : List.<Consumer<ModConfig>>of(c -> c.chatTab.compactBestiary = true, c -> c.chatTab.compactPotion.enabled = true,
                 c -> c.chatTab.shortenCoinAmounts = true, c -> c.chatTab.showEffectivePowder = true, c -> c.chatTab.darkAuctionItemDisplay = true,
-                c -> c.chatTab.rareDrop.petRarity = true)) {
+                c -> c.inventory.pets.petRarity = true)) {
             withConfig(off, () -> assertFalse(FeatureGate.chatTick()));
         }
     }
