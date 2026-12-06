@@ -11558,6 +11558,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Swiftness helper", desc = "In the Test of Swiftness: puts a green box, visible through walls, around the newest green wool block - the one to run to next. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean swiftness = false;
+
+        @Expose
+        @ConfigOption(name = "Mastery helper", desc = "In the Test of Mastery: draws a line from your crosshair to the green block to shoot first and on to the next one, and writes the seconds left above every green block - that is the time to release the bow. The delay of your connection and the flight of the arrow are already taken off. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean mastery = false;
     }
 
     public static class SafariCategory {

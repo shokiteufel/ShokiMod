@@ -587,7 +587,7 @@ public final class FeatureGate {
 
     /** Dojo: Master Taos Zeilen im Chat lesen (welcher Test laeuft) - nur wenn mindestens ein Helfer an ist. Kommt mit jedem neuen Helfer eine Zeile dazu */
     public static boolean dojo() {
-        return dojoDiscipline() || dojoForce() || dojoSwiftness();
+        return dojoDiscipline() || dojoForce() || dojoSwiftness() || dojoMastery();
     }
 
     /** Dojo > Force helper: die Zeit ueber jedem Zombie und der rote Umriss der Minus-Zombies. Braucht weder die Tab-Liste noch den Ort (26.3) */
@@ -600,6 +600,12 @@ public final class FeatureGate {
     public static boolean dojoSwiftness() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.swiftness;
+    }
+
+    /** Dojo > Mastery helper: der Weg zu den gruenen Bloecken und die Zeit zum Loslassen; liest die Block-Updates aus dem Paket-Bus und nimmt den Ping. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    public static boolean dojoMastery() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.dojo.mastery;
     }
 
     /** Dojo > Discipline helper: die Zombies zum Schwert in der Hand umranden. Braucht weder die Tab-Liste noch den Ort (26.3) */

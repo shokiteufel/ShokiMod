@@ -16,6 +16,7 @@ class ModConfigDojoTest {
         assertFalse(c.dojo.discipline, "Discipline helper");
         assertFalse(c.dojo.force, "Force helper");
         assertFalse(c.dojo.swiftness, "Swiftness helper");
+        assertFalse(c.dojo.mastery, "Mastery helper");
     }
 
     @Test
@@ -73,6 +74,28 @@ class ModConfigDojoTest {
             assertTrue(FeatureGate.dojo(), "Swiftness allein reicht, dass die Chatzeilen gelesen werden");
             ModConfig.INSTANCE.update263.enabled = false;
             assertFalse(FeatureGate.dojoSwiftness(), "mit dem 26.3-Schalter aus: ruht");
+            assertFalse(FeatureGate.dojo());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
+    }
+
+    @Test
+    void theMasterySwitchSurvivesSavingAndLoadingAndTheGateNeedsItAndTheSwitchOf263() {
+        ModConfig fresh = new ModConfig();
+        fresh.dojo.mastery = true;
+        assertTrue(ModConfig.GSON.fromJson(ModConfig.GSON.toJson(fresh), ModConfig.class).dojo.mastery);
+        ModConfig old = ModConfig.GSON.fromJson("{\"dojo\":{\"discipline\":true,\"force\":true,\"swiftness\":true}}", ModConfig.class);
+        assertFalse(old.dojo.mastery, "eine Datei von vorher kennt den Schalter nicht: aus");
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            assertFalse(FeatureGate.dojoMastery(), "Schalter aus");
+            ModConfig.INSTANCE.dojo.mastery = true;
+            assertTrue(FeatureGate.dojoMastery());
+            assertTrue(FeatureGate.dojo(), "Mastery allein reicht, dass die Chatzeilen gelesen werden");
+            ModConfig.INSTANCE.update263.enabled = false;
+            assertFalse(FeatureGate.dojoMastery(), "mit dem 26.3-Schalter aus: ruht");
             assertFalse(FeatureGate.dojo());
         } finally {
             ModConfig.INSTANCE = saved;
