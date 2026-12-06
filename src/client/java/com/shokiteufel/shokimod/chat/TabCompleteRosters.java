@@ -57,7 +57,7 @@ public final class TabCompleteRosters {
         if (c == null) return;
         load();
 
-        if (PartyRoster.mightConcern(plain)) PartyRoster.INSTANCE.onLine(plain, selfName());
+        onPartyLine(plain);
 
         if (GuildRoster.INSTANCE.mightConcern(plain) && GuildRoster.INSTANCE.onLine(plain)) {
             c.knownGuildMembers = new ArrayList<>(GuildRoster.INSTANCE.members());
@@ -76,6 +76,12 @@ public final class TabCompleteRosters {
                 ModConfig.INSTANCE.saveNow();
             }
         }
+    }
+
+    /** Eine Chatzeile nur auf die Party hin lesen - ohne Gilde und Freunde (fuer den Party-Kasten und Only party members, siehe {@code ChatLineReaders}) */
+    public static void onPartyLine(String plain) {
+        if (plain == null || plain.isEmpty()) return;
+        if (PartyRoster.mightConcern(plain)) PartyRoster.INSTANCE.onLine(plain, selfName());
     }
 
     /** Eine Seite von {@code /friend list} lesen und merken, was daraus wurde (fuer {@code /shoki friends}) */

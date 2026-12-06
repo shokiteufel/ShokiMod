@@ -343,26 +343,33 @@ public final class NearbyOverlay {
                 && panelsDrawnOver(Minecraft.getInstance().gui.screen())
                 // Was hinter der Lager-Uebersicht liegt, nimmt keine Klicks: Sie gehoeren der Uebersicht
                 && !behindOverlay(Minecraft.getInstance().gui.screen());
-        if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false);
+        if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
-                SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible());
+                SafariHud.Panel.SKILL_XP.visible(), visitors, SafariHud.Panel.GARDEN_PLOTS.visible(), SafariHud.Panel.PARTY_LIST.visible());
     }
 
     /**
      * Rein: Gibt es etwas Anklickbares? Im eigenen Inventar zaehlt jeder Kasten, der steht; in jedem anderen Fenster gehoert ein Klick dem Fenster - ausser auf dem
      * Jagd-Knopf, auf der Einkaufsliste der Besucher und auf dem Preisart-Knopf von Recipe cost ({@code visitorList} steht fuer beide Kaesten, die auch ueber fremden
-     * Fenstern Klicks annehmen). Die Einkaufsliste steht dort, wo man auf ihre Gegenstaende wartet (beim Besucher, im Basar), und ihr Klick schluckt nur, wenn er auf einer
+     * Fenstern Klicks annehmen; {@code partyList}: der Party-Kasten, nur im eigenen Inventar). Die Einkaufsliste steht dort, wo man auf ihre Gegenstaende wartet (beim Besucher, im Basar), und ihr Klick schluckt nur, wenn er auf einer
      * Zeile mit Besucher oder Gegenstand liegt; der von Recipe cost nur, wenn er auf dem Knopf in der Ueberschrift liegt.
      */
     static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXp,
-                                boolean visitorList, boolean gardenPlots) {
+                                boolean visitorList, boolean gardenPlots, boolean partyList) {
         if (!ownInventory) return hunting || visitorList;
-        return hunting || nearby || profit || seaTracker || skillXp || visitorList || gardenPlots;
+        return hunting || nearby || profit || seaTracker || skillXp || visitorList || gardenPlots || partyList;
     }
 
-    /** Sitzt der Zeiger auf einer Zeile? Dann handeln und den Klick schlucken */
+    /** Sitzt der Zeiger auf einer Zeile? Dann handeln und den Klick schlucken (jede Maustaste, ausser beim Party-Kasten: dort entscheidet die Taste) */
     public static boolean handleClick(double mouseX, double mouseY) {
+        return handleClick(mouseX, mouseY, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+    }
+
+    /** Wie {@link #handleClick(double, double)}, mit der gedrueckten Taste: Der Party-Kasten oeffnet sein Menue mit der rechten, der Rest fragt nicht danach */
+    public static boolean handleClick(double mouseX, double mouseY, int button) {
         if (Minecraft.getInstance().gui.screen() instanceof HudEditorScreen) return false;
+        // Das Menue des Party-Kastens liegt ueber allem, auch ueber dem Knopf der Box: Es bekommt den Klick als erstes (nur im eigenen Inventar, dort geht es auf)
+        if (interactive() && PartyHud.handleMenuClick(mouseX, mouseY, button)) return true;
         // Zuerst der Knopf ueber der Box: Er liegt ueber allem anderen, also bekommt
         // er den Klick auch zuerst
         if (HuntingBoxOverlay.handleClick(mouseX, mouseY)) return true;
@@ -473,6 +480,8 @@ public final class NearbyOverlay {
         // Garden: ein Klick auf eine Nummer der Karte der Plots teleportiert; einer auf die Liste der Besucher nimmt einen Namen heraus oder sucht einen Gegenstand im Basar
         if (SafariHud.Panel.GARDEN_PLOTS.visible() && GardenPlotsHud.handleClick(mouseX, mouseY)) return true;
         if (SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY)) return true;
+        // Party: ein Rechtsklick auf einen Namen der Party oeffnet dessen Menue (Kick, PV, Trade)
+        if (SafariHud.Panel.PARTY_LIST.visible() && PartyHud.handleClick(mouseX, mouseY, button)) return true;
 
         // Zuletzt: Ist der Auswahlmodus an, nimmt ein Klick auf einen Stapel im eigenen Inventar ihn in den Profit Tracker. Erst hier,
         // damit ein Kasten, der ueber dem Inventar liegt, seine Klicks behaelt

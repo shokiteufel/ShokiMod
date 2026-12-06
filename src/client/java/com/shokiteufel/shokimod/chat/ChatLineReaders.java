@@ -26,5 +26,7 @@ public final class ChatLineReaders {
         if (FeatureGate.currentChatDisplay()) CurrentChatDisplay.onChatMessage(plain);
         if (FeatureGate.chatSoundResponses()) ChatSoundResponse.onChatMessage(plain);
         if (FeatureGate.chatRosters()) TabCompleteRosters.onChatMessage(message, plain);
+        // Nur der Party-Kasten oder Only party members: nur die Party lesen, Gilde und Freunde bleiben unberuehrt (ihre Listen wuerden in die Einstellungsdatei geschrieben)
+        else if (FeatureGate.partyRoster()) TabCompleteRosters.onPartyLine(plain);
     }
 }

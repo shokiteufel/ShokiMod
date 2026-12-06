@@ -5025,7 +5025,7 @@ public class ModConfig extends Config {
         public GuildEventsCategory events = new GuildEventsCategory();
 
         @Expose
-        @Category(name = "Party", desc = "Party invites: accept one with a key, and get an invite button when a guild member writes a word.")
+        @Category(name = "Party", desc = "Party invites: accept one with a key, and get an invite button when a guild member writes a word. And a panel with the people in your party, where a right click on a name opens a menu (kick, profile, trade).")
         public PartyInvitesCategory party = new PartyInvitesCategory();
     }
 
@@ -5063,6 +5063,26 @@ public class ModConfig extends Config {
         public boolean hasInviteKey() {
             return inviteKey >= 32;
         }
+
+        @Expose
+        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first, then you, then the others. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list), so after you start the game type /party list once. Move it with /shoki hud. Off from the start.")
+        @ConfigEditorBoolean
+        public boolean showPanel = false;
+
+        @Expose
+        @ConfigOption(name = "Right-click menu", desc = "With your own inventory open, a right click on a name in the party panel opens a small menu: Player Kick (/party kick), Open PV (/pv - the profile viewer of Skyblocker, for example) and Trade Request (/trade). Kick is not offered for yourself or the leader, Trade not for yourself. While this is on, a click on the panel never reaches the inventory behind it. Only counts while the panel is shown.")
+        @ConfigEditorBoolean
+        public boolean rightClickMenu = true;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.30f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = HUD_BACKGROUND;
     }
 
     /**
@@ -9638,6 +9658,12 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 90)
         public boolean hidePlayers = false;
+
+        @Expose
+        @ConfigOption(name = "Only party members", desc = "Test: hides only the players who are in your party - everyone else stays visible. The other settings still apply on top: Only in Dungeons, Hide all and Distance say when and how far. The mod knows your party from the chat (joins, leaves, /party list), so after you start the game type /party list once. Needs Enabled.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 90)
+        public boolean hidePlayersOnlyParty = false;
 
         @Expose
         @ConfigOption(name = "Only in Dungeons", desc = "Only hides players while you are in a dungeon (the Catacombs). Read from the tab list and the sidebar.")

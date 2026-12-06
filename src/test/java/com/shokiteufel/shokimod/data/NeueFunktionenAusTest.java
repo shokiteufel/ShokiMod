@@ -107,6 +107,11 @@ class NeueFunktionenAusTest {
         assertFalse(FeatureGate.pestTimer(), "das Mitlesen der Chatzeilen und der Tab-Liste");
         assertFalse(c.garden.farmingHud.enabled, "Garden: Farming HUD");
         assertFalse(FeatureGate.farmingHud(), "das Zaehlen der Schlaege auf Erntebloecke und das Lesen von Winkel und Tempo");
+        assertFalse(c.guild.party.showPanel, "Guild / Party: Show party panel");
+        assertFalse(c.odin.hidePlayersOnlyParty, "Odin: Hide Players, Only party members");
+        assertFalse(FeatureGate.partyPanel(), "der Party-Kasten");
+        assertFalse(FeatureGate.hidePlayersOnlyParty(), "nur die Party ausblenden");
+        assertFalse(FeatureGate.partyRoster(), "das Lesen der Party aus dem Chat");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");

@@ -1,0 +1,36 @@
+package com.shokiteufel.shokimod.render.hud;
+
+import com.shokiteufel.shokimod.chat.PartyPanelLines.Entry;
+
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** Das Menue des Party-Kastens: wo es steht (immer ganz auf dem Bildschirm) und was es zeigt */
+class PartyHudTest {
+
+    @Test
+    void theMenuStandsWhereTheClickWasIfThereIsRoom() {
+        assertEquals(100, PartyHud.fit(100.4, 60, 400));
+        assertEquals(100, PartyHud.fit(99.6, 60, 400), "gerundet");
+    }
+
+    @Test
+    void theMenuIsPushedBackOntoTheScreenAtTheRightAndBottomEdge() {
+        assertEquals(340, PartyHud.fit(390, 60, 400), "rechts: so weit zurueck, dass es endet, wo der Bildschirm endet");
+        assertEquals(0, PartyHud.fit(-5, 60, 400), "nie vor den linken Rand");
+    }
+
+    @Test
+    void aMenuLargerThanTheScreenStartsAtTheEdge() {
+        assertEquals(0, PartyHud.fit(50, 500, 400));
+    }
+
+    @Test
+    void theMenuHasTheNameAsTitleAndOneRowPerAction() {
+        // Ueberschrift + drei Zeilen bei einem gewoehnlichen Mitglied; Ueberschrift + eine bei einem selbst
+        assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), -1).rowCount());
+        assertEquals(3, PartyHud.menuPanel(new Entry("Steve", true, false), -1).rowCount());
+        assertEquals(2, PartyHud.menuPanel(new Entry("Me", false, true), -1).rowCount());
+    }
+}

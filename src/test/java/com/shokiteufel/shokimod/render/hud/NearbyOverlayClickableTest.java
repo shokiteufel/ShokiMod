@@ -15,31 +15,31 @@ class NearbyOverlayClickableTest {
     @Test
     void theVisitorListTakesClicksInAnyWindowItStandsIn() {
         // Nicht das eigene Inventar (Chat, Besucher, Basar), nur die Liste steht
-        assertTrue(NearbyOverlay.anyClickable(false, false, false, false, false, false, true, false));
+        assertTrue(NearbyOverlay.anyClickable(false, false, false, false, false, false, true, false, false));
     }
 
     @Test
     void inAForeignWindowNoOtherBoxTakesClicks() {
         // Wie bisher: Profit, Sea Tracker, Skill XP, Plots und Nearby gehoeren in einem fremden Fenster dem Fenster
-        assertFalse(NearbyOverlay.anyClickable(false, false, true, true, true, true, false, true));
-        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false));
+        assertFalse(NearbyOverlay.anyClickable(false, false, true, true, true, true, false, true, false));
+        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, false));
     }
 
     @Test
     void theHuntingButtonStillWorksEverywhere() {
-        assertTrue(NearbyOverlay.anyClickable(false, true, false, false, false, false, false, false));
-        assertTrue(NearbyOverlay.anyClickable(true, true, false, false, false, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(false, true, false, false, false, false, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, true, false, false, false, false, false, false, false));
     }
 
     @Test
     void inTheOwnInventoryEveryBoxThatStandsCounts() {
-        assertTrue(NearbyOverlay.anyClickable(true, false, true, false, false, false, false, false));
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, true, false, false, false, false));
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, true, false, false, false));
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, true, false, false));
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, true, false));
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, true));
-        assertFalse(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false), "ohne Kasten nichts");
+        assertTrue(NearbyOverlay.anyClickable(true, false, true, false, false, false, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, true, false, false, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, true, false, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, true, false, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, true, false, false));
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, true, false));
+        assertFalse(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, false), "ohne Kasten nichts");
     }
 
     // ---- seit 2.6.4: Klicks nimmt nur an, wo die Kaesten auch gezeichnet werden
@@ -59,5 +59,13 @@ class NearbyOverlayClickableTest {
         assertFalse(NearbyOverlay.panelsDrawnOver(com.shokiteufel.shokimod.gui.EffectsScreen.class), "ein weiteres Fenster der Mod");
         assertFalse(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.Screen.class), "jedes andere Fenster");
         assertFalse(NearbyOverlay.panelsDrawnOver((Class<?>) null), "kein Fenster: es gibt keinen Klick");
+    }
+
+    // ---- Party panel (6.12.): ein Klick auf einen Namen im eigenen Inventar oeffnet /pv
+
+    @Test
+    void thePartyPanelTakesClicksOnlyInTheOwnInventory() {
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, true), "eigenes Inventar: ein Klick auf einen Namen");
+        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, true), "in jedem fremden Fenster gehoert ein Klick dem Fenster");
     }
 }

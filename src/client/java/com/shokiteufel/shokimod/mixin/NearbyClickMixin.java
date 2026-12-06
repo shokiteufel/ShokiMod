@@ -33,7 +33,7 @@ public class NearbyClickMixin {
                 / client.getWindow().getScreenHeight();
 
         if (NearbyOverlay.handleClick(client.mouseHandler.xpos() * scaleX,
-                client.mouseHandler.ypos() * scaleY)) {
+                client.mouseHandler.ypos() * scaleY, info.button())) {
             ci.cancel();
         }
     }

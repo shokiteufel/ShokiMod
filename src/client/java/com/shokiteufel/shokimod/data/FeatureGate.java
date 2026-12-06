@@ -567,6 +567,25 @@ public final class FeatureGate {
     }
 
     /**
+     * Guild / Party > Party > Show party panel: der Kasten mit den Leuten der Party. Eigene Funktion, keine der 26.3-Umstellung. Braucht den Ort (nur in SkyBlock) und die Party aus dem Chat
+     * ({@link #partyRoster()}).
+     */
+    public static boolean partyPanel() {
+        return ModConfig.INSTANCE.guild.party.showPanel;
+    }
+
+    /** Odin > Hide Players > Only party members: nur mit Hide Players an. Braucht die Party aus dem Chat ({@link #partyRoster()}); einen Ort braucht es nicht */
+    public static boolean hidePlayersOnlyParty() {
+        ModConfig.OdinCategory o = ModConfig.INSTANCE.odin;
+        return o.hidePlayers && o.hidePlayersOnlyParty;
+    }
+
+    /** Die Party aus den Chatzeilen lesen (Beitritt, Austritt, /party list) - fuer den Party-Kasten und fuer Only party members. Liest nur die Party, nicht Gilde und Freunde */
+    public static boolean partyRoster() {
+        return partyPanel() || hidePlayersOnlyParty();
+    }
+
+    /**
      * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
@@ -858,7 +877,7 @@ public final class FeatureGate {
 
     public static boolean location() {
         return forge() || forgeAlert() || funnyMap() || contest() || safari() || nearbyPanel() || rareLoot() || mobMarkers() || chatRules()
-                || cakeReminder() || hotspots() || pestTraps() || pestTimer() || farmingHud() || gardenVisitors() || visitorBook() || gardenPlots() || seaHp() || mute() || outOfAir() || coldAlert() || petHud() || deployableHud() || hotspotShare()
+                || cakeReminder() || hotspots() || pestTraps() || pestTimer() || farmingHud() || partyPanel() || gardenVisitors() || visitorBook() || gardenPlots() || seaHp() || mute() || outOfAir() || coldAlert() || petHud() || deployableHud() || hotspotShare()
                 // Die Kampfzeiten brauchen die Server-Kennung: Die Sitzung beginnt neu, wenn die Lobby wechselt
                 || slayerSpawn() || slayerKillTime() || darkAuction() || darkAuctionTimer() || hidePlayersDungeon() || nearbyRare() || ModConfig.INSTANCE.effects.enabled || mineshaftAnnounce()
                 // Die Dungeon-Funktionen fragen die Tab-Liste und die Seitenleiste (DungeonLauf, Funny Map): ohne diese Zeile stuende sie nur, solange eine der Funktionen oben an ist

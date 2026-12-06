@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.chat.PartyRoster;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.data.ModConstants;
 import com.shokiteufel.shokimod.scanner.TabListScanner;
@@ -76,6 +77,14 @@ public final class HidePlayers {
         return false;
     }
 
+    /**
+     * Rein: Darf dieser Spieler ausgeblendet werden? Ohne "Only party members" jeder; mit nur einer, der in der eigenen Party ist. Entfernung, "Hide all" und "Only in Dungeons" entscheiden danach,
+     * wann und wie weit - die Auswahl der Spieler und das Wann/Wie weit sind zwei getrennte Fragen.
+     */
+    static boolean inScope(boolean onlyParty, boolean partyMember) {
+        return !onlyParty || partyMember;
+    }
+
     /** Soll diese Figur gezeichnet werden? Vom Einsprung in {@code EntityRenderer.shouldRender} gerufen */
     public static boolean shouldRender(Entity entity) {
         // Fishing > Hooks > Hide other players' fishing hooks: Ein fremder Haken wird nicht gezeichnet (nach Feesh)
@@ -101,6 +110,8 @@ public final class HidePlayers {
         // Fishing > Frozen Blaze: Im ganzen Set werden alle echten Spieler ausgeblendet, ganz gleich wie weit und ob im Dungeon
         if (frozenBlaze) return false;
         if (cfg.hidePlayersOnlyInDungeons && !inDungeons) return true;
+        // Only party members: wer nicht in der eigenen Party ist, bleibt sichtbar (die Frage nach dem Namen erst hier, nach allem Billigen)
+        if (!inScope(cfg.hidePlayersOnlyParty, cfg.hidePlayersOnlyParty && PartyRoster.INSTANCE.contains(entity.getName().getString()))) return true;
         if (cfg.hidePlayersAll) return false;
         if (client.player == null) return true;
         double reach = cfg.hidePlayersDistance;

@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -124,6 +124,8 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ChocolateFactoryHud.shownNow();
                 // Im Garden mit einem Farming-Werkzeug in der Hand (oder kurz nach dem letzten Schlag); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case FARMING_HUD -> FarmingHud.shownNow();
+                // Solange die Mod eine Party kennt; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case PARTY_LIST -> PartyHud.shownNow();
             };
         }
 
@@ -180,6 +182,7 @@ public final class SafariHud {
                 case PEST_TIMER -> "Pest timer";
                 case CHOCOLATE_FACTORY -> "Chocolate Factory";
                 case FARMING_HUD -> "Farming HUD";
+                case PARTY_LIST -> "Show party panel";
             };
         }
 
@@ -276,6 +279,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudX;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudX;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudX;
             };
         }
 
@@ -320,6 +324,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudY;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudY;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudY;
             };
         }
 
@@ -364,6 +369,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale;
             };
         }
 
@@ -522,6 +528,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.garden.farmingHud.hudX = x;
                     ModConfig.INSTANCE.garden.farmingHud.hudY = y;
                 }
+                case PARTY_LIST -> {
+                    ModConfig.INSTANCE.guild.party.hudX = x;
+                    ModConfig.INSTANCE.guild.party.hudY = y;
+                }
             }
         }
 
@@ -567,6 +577,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha;
             };
         }
 
@@ -614,6 +625,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha = clamped;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha = clamped;
             }
         }
 
@@ -659,6 +671,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale = clamped;
+                case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale = clamped;
             }
         }
 
@@ -747,6 +760,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> ChocolateFactoryHud.build();
                 case CRYSTAL_MAP -> CrystalMapHud.build();
                 case FARMING_HUD -> FarmingHud.build();
+                case PARTY_LIST -> PartyHud.build();
             };
         }
     }
@@ -881,6 +895,8 @@ public final class SafariHud {
         // HUD-Editor baut den Kasten auch - dort muss er zum Platzieren sichtbar bleiben
         if (panel == Panel.GUILD && !com.shokiteufel.shokimod.handler.GuildEvents.panelWanted()) return;
         draw(graphics, client.font, panel, panel.build());
+        // Das Menue des Party-Kastens (Rechtsklick auf einen Namen) gleich danach: Der Kasten ist der letzte der Liste, es liegt also ueber allen
+        if (panel == Panel.PARTY_LIST) PartyHud.drawMenu(graphics, client);
     }
 
     /** Zeichnet einen Kasten an seiner Stelle, in seiner Groesse */

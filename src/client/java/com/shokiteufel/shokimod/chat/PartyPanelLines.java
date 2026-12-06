@@ -1,0 +1,83 @@
+package com.shokiteufel.shokimod.chat;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Die Zeilen des Party-Kastens (Guild / Party > Party > Show party panel): wer in der Party ist, der Leiter zuerst. Rein: keine Minecraft-Typen.
+ *
+ * <p>Wunsch des Users (6.12.): "eine Party-Anzeige"; dazu das Rechtsklick-Menue ({@link PartyActions}). Die Liste kommt aus {@link PartyRoster}
+ * (die Mod kennt nur, was sie im Chat gesehen hat; einen selbst fuehrt sie nicht, deshalb kommt der eigene Name hier dazu). Reihenfolge: der Leiter, dann man selbst, dann die anderen in der
+ * Reihenfolge, in der sie gesehen wurden. Ist sonst niemand in der Party, gibt es keine Zeilen - allein ist man in keiner Party.
+ */
+public final class PartyPanelLines {
+
+    /** Ein Platz im Kasten */
+    public record Entry(String name, boolean leader, boolean self) {
+    }
+
+    private PartyPanelLines() {
+    }
+
+    /**
+     * Die Plaetze im Kasten.
+     *
+     * @param others die anderen Mitglieder (ohne einen selbst)
+     * @param leader der Leiter, soweit bekannt (kann man selbst sein), sonst null
+     * @param self   der eigene Name, soweit bekannt, sonst null
+     */
+    public static List<Entry> entries(List<String> others, String leader, String self) {
+        List<Entry> out = new ArrayList<>();
+        if (others == null || others.isEmpty()) return out;
+        boolean haveSelf = self != null && !self.isBlank();
+        // Erst alle Namen in der Reihenfolge: man selbst, dann die anderen (ohne Doppelte, ohne den eigenen noch einmal)
+        List<String> names = new ArrayList<>();
+        if (haveSelf) names.add(self);
+        for (String other : others) {
+            if (other == null || other.isBlank()) continue;
+            if (indexOf(names, other) >= 0) continue;
+            names.add(other);
+        }
+        int leaderAt = leader == null ? -1 : indexOf(names, leader);
+        if (leaderAt >= 0) out.add(entry(names.get(leaderAt), true, haveSelf, self));
+        for (int i = 0; i < names.size(); i++) {
+            if (i == leaderAt) continue;
+            out.add(entry(names.get(i), false, haveSelf, self));
+        }
+        return out;
+    }
+
+    private static Entry entry(String name, boolean leader, boolean haveSelf, String self) {
+        return new Entry(name, leader, haveSelf && name.equalsIgnoreCase(self));
+    }
+
+    private static int indexOf(List<String> names, String name) {
+        for (int i = 0; i < names.size(); i++) {
+            if (names.get(i).equalsIgnoreCase(name)) return i;
+        }
+        return -1;
+    }
+
+    /** Die Ueberschrift: "Party (3)" */
+    public static String title(int count) {
+        return "Party (" + count + ")";
+    }
+
+    /** Der Text einer Zeile mit Farbcodes: der Leiter in Gold, man selbst in Gruen, die anderen in Weiss; dahinter in Grau, was der Platz ist */
+    public static String text(Entry entry) {
+        String colour = entry.leader() ? "§6" : entry.self() ? "§a" : "§f";
+        String role = entry.leader() && entry.self() ? "Leader, you" : entry.leader() ? "Leader" : entry.self() ? "you" : "";
+        return role.isEmpty() ? colour + entry.name() : colour + entry.name() + " §7(" + role + ")";
+    }
+
+    /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Ueberschrift; null, wo keiner steht */
+    public static String nameAtRow(List<Entry> entries, int row) {
+        if (entries == null || row < 1 || row > entries.size()) return null;
+        return entries.get(row - 1).name();
+    }
+
+    /** Das Beispiel im HUD-Editor */
+    public static List<Entry> sample() {
+        return entries(List.of("Friend_One", "Friend_Two"), "Friend_One", "You");
+    }
+}

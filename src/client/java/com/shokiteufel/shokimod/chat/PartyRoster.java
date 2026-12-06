@@ -62,6 +62,15 @@ public final class PartyRoster {
         return !members.isEmpty();
     }
 
+    /** Ist dieser Spieler in der Party (Gross- und Kleinschreibung zaehlt nicht)? Einen selbst fuehrt die Liste nicht - dafuer ist die Frage nicht gedacht */
+    public boolean contains(String name) {
+        if (name == null || members.isEmpty()) return false;
+        for (String known : members) {
+            if (known.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     /** Die Party ist vorbei oder unbekannt */
     public void clear() {
         members.clear();
