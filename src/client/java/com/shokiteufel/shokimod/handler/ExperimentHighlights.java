@@ -17,6 +17,10 @@ public final class ExperimentHighlights {
 
     /** Gruen (wie bei den festen Farben der Fenster): das gesuchte Stueck */
     public static final int GREEN = 0xFF55FF55;
+    /** Gelb: ein bekanntes Paar (Superpairs) */
+    public static final int YELLOW = 0xFFFFFF55;
+    /** Rot: gesehen, aber der Partner fehlt noch (Superpairs) */
+    public static final int RED = 0xFFFF5555;
     /** Mehr Plaetze hat auch die groesste Kiste nicht (sechs Reihen und das Inventar) */
     private static final int MAX_SLOTS = 128;
 

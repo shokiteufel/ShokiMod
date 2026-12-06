@@ -47,6 +47,17 @@ class ExperimentTableTest {
     }
 
     @Test
+    void theSuperpairsWindowIsRecognisedByItsTitle() {
+        assertTrue(ExperimentTable.isSuperpairsTitle("Superpairs (High)"));
+        assertTrue(ExperimentTable.isSuperpairsTitle("Superpairs (Metaphysical)"));
+        assertFalse(ExperimentTable.isSuperpairsTitle("Superpairs"), "ohne die Stufe");
+        assertFalse(ExperimentTable.isSuperpairsTitle("Chronomatron (High)"));
+        assertFalse(ExperimentTable.isSuperpairsTitle("Ultrasequencer (High)"));
+        assertFalse(ExperimentTable.isSuperpairsTitle("Superpairs (High) extra"));
+        assertFalse(ExperimentTable.isSuperpairsTitle(null));
+    }
+
+    @Test
     void onlyAWrongClickIsBlockedAndOnlyWithTheSwitchOn() {
         assertTrue(ExperimentTable.shouldBlock(true, true));
         assertFalse(ExperimentTable.shouldBlock(true, false), "Sperre aus: der falsche Klick geht durch");

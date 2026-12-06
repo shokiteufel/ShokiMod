@@ -133,6 +133,7 @@ class NeueFunktionenAusTest {
         assertFalse(c.dojo.stamina, "Dojo: Stamina helper");
         assertFalse(c.experiments.chronomatron, "Experiments: Chronomatron helper");
         assertFalse(c.experiments.ultrasequencer, "Experiments: Ultrasequencer helper");
+        assertFalse(c.experiments.superpairs, "Experiments: Superpairs helper");
         assertFalse(FeatureGate.experiments(), "das Lesen der Fenster des Experimentation Table");
         assertFalse(FeatureGate.dojo(), "das Lesen von Master Taos Zeilen im Chat");
         assertFalse(c.mining.reminder.drillRefuel, "Drill fuel");

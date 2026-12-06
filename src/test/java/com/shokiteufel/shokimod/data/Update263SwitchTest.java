@@ -97,6 +97,7 @@ class Update263SwitchTest {
         g.put("experiments", FeatureGate::experiments);
         g.put("experimentChronomatron", FeatureGate::experimentChronomatron);
         g.put("experimentUltrasequencer", FeatureGate::experimentUltrasequencer);
+        g.put("experimentSuperpairs", FeatureGate::experimentSuperpairs);
         g.put("experimentsBlock", FeatureGate::experimentsBlock);
         g.put("chatFilters", FeatureGate::chatFilters);
         g.put("chatFiltersLocation", FeatureGate::chatFiltersLocation);

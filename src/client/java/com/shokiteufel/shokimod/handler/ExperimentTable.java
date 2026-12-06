@@ -15,22 +15,25 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
  * Die Helfer fuer die Spiele am Experimentation Table (Wunsch des Users, 6.12.: ein eigener Solver fuer 26.3, der perfekt funktioniert und falsche Klicks sperrt; Vorbild
  * SkyHanni "Chronomatron and Ultrasequencer helpers" und Skyblocker). Hier laeuft, was alle Spiele teilen: welches Fenster offen ist, das Lesen, das Markieren und das Sperren
- * falscher Klicks. Die Regeln je Spiel stehen in ihren Zustandsautomaten ({@link ChronomatronCore}, {@link UltrasequencerCore}).
+ * falscher Klicks. Die Regeln je Spiel stehen in ihren Zustandsautomaten ({@link ChronomatronCore}, {@link UltrasequencerCore}, {@link SuperpairsCore}).
  *
  * <p>Es wird immer nur ein Fenster verfolgt. Das Chronomatron liest seine Plaetze aus den Paketen (der Bus der Mod, Haupt-Thread, vor der Bearbeitung durch das Spiel): Das
- * Aufleuchten einer Farbe dauert nur kurz, und der genaue Augenblick, in dem ein Platz glaenzt oder aufhoert, ist der Inhalt des Spiels. Der Ultrasequencer liest das Fenster
- * einmal je Tick (wie Skyblocker): Er braucht den Stand aller Plaetze auf einmal, nicht den Weg dorthin.
+ * Aufleuchten einer Farbe dauert nur kurz, und der genaue Augenblick, in dem ein Platz glaenzt oder aufhoert, ist der Inhalt des Spiels. Ultrasequencer und Superpairs lesen das
+ * Fenster einmal je Tick (wie Skyblocker): Sie brauchen den Stand aller Plaetze auf einmal, nicht den Weg dorthin.
  */
 public final class ExperimentTable {
 
     private static final Pattern CHRONOMATRON_TITLE = Pattern.compile("^Chronomatron \\(\\w+\\)$");
     private static final Pattern ULTRASEQUENCER_TITLE = Pattern.compile("^Ultrasequencer \\(\\w+\\)$");
+    private static final Pattern SUPERPAIRS_TITLE = Pattern.compile("^Superpairs \\(\\w+\\)$");
     /** Das Inventar des Spielers unter dem Fenster: so viele Plaetze (drei Reihen und die Schnellleiste) */
     private static final int PLAYER_SLOTS = 36;
     /** Wie viele Zeilen das Protokoll je Fenster hoechstens schreibt */
@@ -38,11 +41,12 @@ public final class ExperimentTable {
 
     /** Welches Spiel gerade verfolgt wird */
     enum Kind {
-        NONE, CHRONOMATRON, ULTRASEQUENCER
+        NONE, CHRONOMATRON, ULTRASEQUENCER, SUPERPAIRS
     }
 
     private static final ChronomatronCore chronomatron = new ChronomatronCore();
     private static final UltrasequencerCore ultrasequencer = new UltrasequencerCore();
+    private static final SuperpairsCore superpairs = new SuperpairsCore();
     private static Kind kind = Kind.NONE;
     /** Die Nummer des Fensters, das gerade verfolgt wird (-1: keins) */
     private static int trackedId = -1;
@@ -63,6 +67,11 @@ public final class ExperimentTable {
         return title != null && ULTRASEQUENCER_TITLE.matcher(title).matches();
     }
 
+    /** Ist das der Titel des Superpairs-Fensters ("Superpairs (High)" usw.)? */
+    static boolean isSuperpairsTitle(String title) {
+        return title != null && SUPERPAIRS_TITLE.matcher(title).matches();
+    }
+
     /** Soll ein Klick gesperrt werden? Nur ein falscher Klick, und nur wenn die Sperre an ist */
     static boolean shouldBlock(boolean wrong, boolean blockEnabled) {
         return blockEnabled && wrong;
@@ -78,6 +87,13 @@ public final class ExperimentTable {
     private static String paneColourOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         return UltrasequencerCore.paneColourOf(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
+    }
+
+    /** Ein Platz im Superpairs: Schluessel aus Gegenstand, Name und Anzahl, der Name der Anzeige, und ob es ein verdeckter Knopf oder Rahmen ist */
+    private static SuperpairsCore.Cell cellOf(ItemStack stack) {
+        String path = stack == null || stack.isEmpty() ? "air" : BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+        String name = nameOf(stack);
+        return new SuperpairsCore.Cell(SuperpairsCore.keyOf(path, name, stack == null ? 0 : stack.getCount()), name, SuperpairsCore.hiddenPath(path));
     }
 
     // ------------------------------------------------------------------ Anbindung
@@ -119,17 +135,21 @@ public final class ExperimentTable {
         return true;
     }
 
-    /** Beginnt den Ultrasequencer, wenn sein Fenster offen ist und der Helfer an ist (jeden Tick geprueft, solange nichts verfolgt wird) */
-    private static void tryStartUltrasequencer(Minecraft client) {
-        if (!FeatureGate.experimentUltrasequencer()) return;
+    /** Beginnt Ultrasequencer oder Superpairs, wenn ihr Fenster offen ist und der Helfer an ist (jeden Tick geprueft, solange nichts verfolgt wird) */
+    private static void tryStartPolled(Minecraft client) {
+        boolean ultra = FeatureGate.experimentUltrasequencer();
+        boolean pairs = FeatureGate.experimentSuperpairs();
+        if (!ultra && !pairs) return;
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
         String title = screen.getTitle().getString();
-        if (!isUltrasequencerTitle(title)) return;
-        kind = Kind.ULTRASEQUENCER;
+        Kind found = ultra && isUltrasequencerTitle(title) ? Kind.ULTRASEQUENCER : pairs && isSuperpairsTitle(title) ? Kind.SUPERPAIRS : Kind.NONE;
+        if (found == Kind.NONE) return;
+        kind = found;
         trackedId = screen.getMenu().containerId;
         logged = 0;
         ultrasequencer.reset();
-        log("Ultrasequencer: window opened (container {})", trackedId);
+        superpairs.reset();
+        log("{}: window opened (container {})", found == Kind.ULTRASEQUENCER ? "Ultrasequencer" : "Superpairs", trackedId);
     }
 
     private static void stop() {
@@ -138,6 +158,7 @@ public final class ExperimentTable {
         kind = Kind.NONE;
         chronomatron.reset();
         ultrasequencer.reset();
+        superpairs.reset();
         ExperimentHighlights.clear();
     }
 
@@ -159,21 +180,35 @@ public final class ExperimentTable {
         }
     }
 
-    /** Einmal je Tick: Fenster zu oder anderes Fenster - alles vergessen; sonst lesen (Ultrasequencer) und die Plaetze der naechsten Antwort markieren */
+    /** Ist der Helfer des verfolgten Spiels noch an? */
+    private static boolean stillOn() {
+        return switch (kind) {
+            case CHRONOMATRON -> FeatureGate.experimentChronomatron();
+            case ULTRASEQUENCER -> FeatureGate.experimentUltrasequencer();
+            case SUPERPAIRS -> FeatureGate.experimentSuperpairs();
+            default -> false;
+        };
+    }
+
+    /** Einmal je Tick: Fenster zu oder anderes Fenster - alles vergessen; sonst lesen (Ultrasequencer, Superpairs) und die Plaetze der naechsten Antwort markieren */
     private static void tick(Minecraft client) {
         if (trackedId < 0) {
-            tryStartUltrasequencer(client);
+            tryStartPolled(client);
             return;
         }
         AbstractContainerScreen<?> screen = screenWithId(client, trackedId);
-        boolean on = kind == Kind.CHRONOMATRON ? FeatureGate.experimentChronomatron() : FeatureGate.experimentUltrasequencer();
-        if (screen == null || !on) {
+        if (screen == null || !stillOn()) {
             stop();
             return;
         }
         ExperimentHighlights.clear();
-        if (kind == Kind.CHRONOMATRON) tickChronomatron(screen);
-        else tickUltrasequencer(screen);
+        switch (kind) {
+            case CHRONOMATRON -> tickChronomatron(screen);
+            case ULTRASEQUENCER -> tickUltrasequencer(screen);
+            case SUPERPAIRS -> tickSuperpairs(screen);
+            default -> {
+            }
+        }
     }
 
     private static void tickChronomatron(AbstractContainerScreen<?> screen) {
@@ -207,6 +242,26 @@ public final class ExperimentTable {
         if (next > 0) ExperimentHighlights.mark(next, ExperimentHighlights.GREEN);
     }
 
+    private static void tickSuperpairs(AbstractContainerScreen<?> screen) {
+        List<Slot> slots = screen.getMenu().slots;
+        int top = slots.size() - PLAYER_SLOTS;
+        Map<Integer, SuperpairsCore.Cell> display = new LinkedHashMap<>();
+        for (int i = 0; i < top && i < slots.size(); i++) display.put(slots.get(i).index, cellOf(slots.get(i).getItem()));
+        int known = superpairs.known();
+        superpairs.tick(display);
+        if (superpairs.known() != known) {
+            log("Superpairs: {} buttons known, {} of them in pairs", superpairs.known(), superpairs.duplicates().size());
+        }
+        for (Map.Entry<Integer, SuperpairsCore.Colour> e : superpairs.colours(display).entrySet()) {
+            int argb = switch (e.getValue()) {
+                case GREEN -> ExperimentHighlights.GREEN;
+                case YELLOW -> ExperimentHighlights.YELLOW;
+                case RED -> ExperimentHighlights.RED;
+            };
+            ExperimentHighlights.mark(e.getKey(), argb);
+        }
+    }
+
     private static String nameOf(ItemStack stack) {
         return stack == null || stack.isEmpty() ? "" : stack.getHoverName().getString();
     }
@@ -218,7 +273,12 @@ public final class ExperimentTable {
         if (menu.containerId != trackedId) return false;
         // Nur das Fenster selbst, nicht das Inventar des Spielers darunter
         if (slot.index >= menu.slots.size() - PLAYER_SLOTS) return false;
-        return kind == Kind.CHRONOMATRON ? clickChronomatron(slot) : kind == Kind.ULTRASEQUENCER && clickUltrasequencer(slot);
+        return switch (kind) {
+            case CHRONOMATRON -> clickChronomatron(slot);
+            case ULTRASEQUENCER -> clickUltrasequencer(slot);
+            case SUPERPAIRS -> clickSuperpairs(slot);
+            default -> false;
+        };
     }
 
     private static boolean clickChronomatron(Slot slot) {
@@ -246,5 +306,11 @@ public final class ExperimentTable {
             log("Ultrasequencer: wrong click on slot {} (state {}), next is slot {}{}", slot.index, state, expected, block ? " - blocked" : "");
         }
         return block;
+    }
+
+    /** Superpairs: Beim Suchen ist jeder Klick erlaubt; hier wird nur gemerkt, welcher Platz angeklickt wurde */
+    private static boolean clickSuperpairs(Slot slot) {
+        if (FeatureGate.experimentSuperpairs()) superpairs.onClick(slot.index);
+        return false;
     }
 }
