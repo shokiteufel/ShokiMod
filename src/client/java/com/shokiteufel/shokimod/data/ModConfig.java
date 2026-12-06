@@ -470,6 +470,7 @@ public class ModConfig extends Config {
         // Chat Tabs: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
         if (c.chatTab.channelTabs == null) c.chatTab.channelTabs = new ChatTabsCategory();
         if (c.chatTab.channelTabs.position == null) c.chatTab.channelTabs.position = ChatTabsPosition.ABOVE;
+        if (c.chatTab.channelTabs.customName == null) c.chatTab.channelTabs.customName = "Custom";
         c.chatTab.channelTabs.historyLines = Math.clamp(c.chatTab.channelTabs.historyLines, 100, 1000);
         // Chat (Teil 4): die Reihenfolge der Teile muss eine Liste gueltiger Teile sein; beim Uebersetzer eine Sprache und ein Code, der einer ist
         if (c.chatTab.playerMessages == null) c.chatTab.playerMessages = new PlayerMessagesCategory();
@@ -2094,7 +2095,7 @@ public class ModConfig extends Config {
      */
     public static class ChatTabsCategory {
 
-        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
+        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Custom is your own tab: you choose which kinds of lines it shows (off from the start). Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -2137,6 +2138,46 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Tab: NPC", desc = "The opposite of General: everything no player wrote - NPC dialogue, drop messages and the server's messages.")
         @ConfigEditorBoolean
         public boolean showNpc = true;
+
+        @Expose
+        @ConfigOption(name = "Tab: Custom", desc = "Your own tab: you pick below which kinds of lines it shows - for example only guild and party. Off from the start.")
+        @ConfigEditorBoolean
+        public boolean showCustom = false;
+
+        @Expose
+        @ConfigOption(name = "Custom tab name", desc = "What the button of the custom tab says (up to 12 characters).")
+        @ConfigEditorText
+        public String customName = "Custom";
+
+        @Expose
+        @ConfigOption(name = "Custom: Public chat", desc = "The custom tab shows what players write to everyone.")
+        @ConfigEditorBoolean
+        public boolean customPublic = false;
+
+        @Expose
+        @ConfigOption(name = "Custom: Party", desc = "The custom tab shows the party chat and the server's party messages.")
+        @ConfigEditorBoolean
+        public boolean customParty = true;
+
+        @Expose
+        @ConfigOption(name = "Custom: Guild", desc = "The custom tab shows the guild chat, the officer chat and the server's guild messages.")
+        @ConfigEditorBoolean
+        public boolean customGuild = true;
+
+        @Expose
+        @ConfigOption(name = "Custom: DM", desc = "The custom tab shows private messages and the server's friend messages.")
+        @ConfigEditorBoolean
+        public boolean customDirect = false;
+
+        @Expose
+        @ConfigOption(name = "Custom: Co-op", desc = "The custom tab shows the co-op chat.")
+        @ConfigEditorBoolean
+        public boolean customCoop = false;
+
+        @Expose
+        @ConfigOption(name = "Custom: Other", desc = "The custom tab shows everything no player wrote: NPC dialogue, drop messages and the server's other messages.")
+        @ConfigEditorBoolean
+        public boolean customOther = false;
 
         @Expose
         @ConfigOption(name = "History lines", desc = "How many chat lines are kept while the tabs are on (the game keeps 100). A longer history lets an old party message still show after many other lines.")

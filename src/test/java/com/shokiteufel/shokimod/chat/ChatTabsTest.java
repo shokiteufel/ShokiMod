@@ -126,4 +126,72 @@ class ChatTabsTest {
         assertFalse(ChatTabs.active());
         assertFalse(ChatTabs.filterApplied());
     }
+
+    // ------------------------------------------------------------------ der Custom-Reiter
+
+    @Test
+    void theCustomTabIsNotInTheStripFromTheStartAndComesLastWhenSwitchedOn() {
+        assertFalse(ChatTabs.shownTabs(new ModConfig().chatTab.channelTabs).contains(ChatTab.CUSTOM));
+        ModConfig.ChatTabsCategory c = new ModConfig().chatTab.channelTabs;
+        c.showCustom = true;
+        List<ChatTab> strip = ChatTabs.shownTabs(c);
+        assertEquals(ChatTab.CUSTOM, strip.get(strip.size() - 1));
+    }
+
+    @Test
+    void theCustomTabShowsGuildAndPartyFromTheStart() {
+        ModConfig.ChatTabsCategory c = new ModConfig().chatTab.channelTabs;
+        assertEquals(new ChatTabRouter.Custom(false, true, true, false, false, false), ChatTabs.customOf(c));
+    }
+
+    @Test
+    void theCustomChoiceFollowsTheSwitches() {
+        ModConfig.ChatTabsCategory c = new ModConfig().chatTab.channelTabs;
+        c.customPublic = true;
+        c.customParty = false;
+        c.customGuild = false;
+        c.customDirect = true;
+        c.customCoop = true;
+        c.customOther = true;
+        assertEquals(new ChatTabRouter.Custom(true, false, false, true, true, true), ChatTabs.customOf(c));
+    }
+
+    @Test
+    void theCustomTabNameIsTheOneSetUpToTwelveCharactersAndCustomWhenEmpty() {
+        assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, "Custom"));
+        assertEquals("Gilde", ChatTabs.labelOf(ChatTab.CUSTOM, "  Gilde "));
+        assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, ""));
+        assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, "   "));
+        assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, null));
+        assertEquals("Eins zwei dr", ChatTabs.labelOf(ChatTab.CUSTOM, "Eins zwei drei vier"), "nach zwoelf Zeichen ist Schluss");
+        assertTrue(ChatTabs.labelOf(ChatTab.CUSTOM, "Ein sehr langer Name").length() <= ChatTabs.MAX_CUSTOM_NAME);
+    }
+
+    @Test
+    void theNameOfTheCustomTabDoesNotChangeTheOtherLabels() {
+        assertEquals("Party", ChatTabs.labelOf(ChatTab.PARTY, "Gilde"));
+        assertEquals("All", ChatTabs.labelOf(ChatTab.ALL, null));
+    }
+
+    @Test
+    void theCustomTabFilterShowsOnlyTheChosenKinds() {
+        ChatTabRouter.Custom guildAndParty = new ChatTabRouter.Custom(false, true, true, false, false, false);
+        GuiMessage party = message("§9Party §8> §b[MVP§d+§b] lrg89§f: peee");
+        GuiMessage guild = message("§2Guild > §b[MVP§d+§b] lrg89 §e[Iron]§f: h");
+        GuiMessage publicChat = message("§8[§6290§8] §b[MVP§d+§b] lrg89§f: hallo");
+        GuiMessage drop = message("§6§lRARE DROP! §f Enchanted Diamond");
+        assertTrue(ChatTabs.visible(ChatTab.CUSTOM, guildAndParty, party));
+        assertTrue(ChatTabs.visible(ChatTab.CUSTOM, guildAndParty, guild));
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, guildAndParty, publicChat));
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, guildAndParty, drop));
+    }
+
+    @Test
+    void theCustomTabUsesTheChoiceOfTheSettingsWhenNoneIsGiven() {
+        ModConfig.INSTANCE.chatTab.channelTabs.customPublic = true;
+        ModConfig.INSTANCE.chatTab.channelTabs.customParty = false;
+        ModConfig.INSTANCE.chatTab.channelTabs.customGuild = false;
+        assertTrue(ChatTabs.visible(ChatTab.CUSTOM, message("§8[§6290§8] §b[MVP§d+§b] lrg89§f: hallo")));
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, message("§9Party §8> §b[MVP§d+§b] lrg89§f: peee")));
+    }
 }

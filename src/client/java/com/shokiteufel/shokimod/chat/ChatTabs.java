@@ -56,6 +56,7 @@ public final class ChatTabs {
     private static boolean warnedAboutHook = false;
     private static boolean applied = false;
     private static ChatTab appliedTab = ChatTab.ALL;
+    private static ChatTabRouter.Custom appliedCustom = ChatTabRouter.Custom.NONE;
     private static boolean failedOnce = false;
 
     private ChatTabs() {
@@ -83,7 +84,24 @@ public final class ChatTabs {
         if (c.showGuild) out.add(ChatTab.GUILD);
         if (c.showDirect) out.add(ChatTab.DIRECT);
         if (c.showNpc) out.add(ChatTab.NPC);
+        if (c.showCustom) out.add(ChatTab.CUSTOM);
         return out;
+    }
+
+    /** So lang darf der Name des Custom-Reiters sein */
+    static final int MAX_CUSTOM_NAME = 12;
+
+    /** Rein: Die Beschriftung des Knopfes; beim Custom-Reiter der eigene Name (hoechstens zwoelf Zeichen; leer: "Custom") */
+    static String labelOf(ChatTab tab, String customName) {
+        if (tab != ChatTab.CUSTOM) return tab.label();
+        String name = customName == null ? "" : customName.trim();
+        if (name.isEmpty()) return ChatTab.CUSTOM.label();
+        return name.length() > MAX_CUSTOM_NAME ? name.substring(0, MAX_CUSTOM_NAME).trim() : name;
+    }
+
+    /** Rein: Was der Custom-Reiter zeigt, nach den Schaltern */
+    static ChatTabRouter.Custom customOf(ModConfig.ChatTabsCategory c) {
+        return new ChatTabRouter.Custom(c.customPublic, c.customParty, c.customGuild, c.customDirect, c.customCoop, c.customOther);
     }
 
     /** Rein: Welcher Reiter gilt? Der gewaehlte, wenn er in der Leiste steht, sonst der erste der Leiste (ist keiner an: All) */
@@ -125,11 +143,16 @@ public final class ChatTabs {
 
     /** Steht die Zeile in diesem Reiter? Ein Fehler beim Lesen zeigt die Zeile (lieber eine zu viel als eine verschluckte) */
     static boolean visible(ChatTab tab, GuiMessage message) {
+        return visible(tab, customOf(cfg()), message);
+    }
+
+    /** Wie {@link #visible(ChatTab, GuiMessage)}, mit dem, was der Custom-Reiter zeigt (der Filter merkt es sich beim Setzen) */
+    static boolean visible(ChatTab tab, ChatTabRouter.Custom custom, GuiMessage message) {
         try {
             StyledText line = StyledText.of(message.content());
             if (line.plain().startsWith(OWN_PREFIX)) return true;
             ChatLineKind kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));
-            return ChatTabRouter.visible(tab, kind);
+            return ChatTabRouter.visible(tab, kind, custom);
         } catch (RuntimeException e) {
             warnOnce("reading a chat line failed", e);
             return true;
@@ -148,6 +171,7 @@ public final class ChatTabs {
         boolean running = active();
         ChatTab tab = running ? currentTab() : ChatTab.ALL;
         boolean wantFilter = running && tab != ChatTab.ALL;
+        ChatTabRouter.Custom custom = customOf(cfg());
         if (wantFilter && !hookSeen) {
             // Ohne den Einsprung wuerde der Filter Zeilen fuer immer wegwerfen: Er wird erst gesetzt, wenn eine Zeile durch ihn gekommen ist
             if (!warnedAboutHook && client.level != null && ++waitingTicks > WAIT_FOR_HOOK_TICKS) {
@@ -156,25 +180,28 @@ public final class ChatTabs {
             }
             return;
         }
-        if (wantFilter == applied && (!wantFilter || tab == appliedTab)) return;
-        apply(client, wantFilter, tab);
+        // Beim Custom-Reiter setzt auch eine geaenderte Auswahl in den Einstellungen den Filter neu
+        if (wantFilter == applied && (!wantFilter || (tab == appliedTab && (tab != ChatTab.CUSTOM || custom.equals(appliedCustom))))) return;
+        apply(client, wantFilter, tab, custom);
     }
 
     private static int waitingTicks = 0;
     private static final int WAIT_FOR_HOOK_TICKS = 1200;
 
-    private static void apply(Minecraft client, boolean filter, ChatTab tab) {
+    private static void apply(Minecraft client, boolean filter, ChatTab tab, ChatTabRouter.Custom custom) {
         try {
             ChatComponent chat = client.gui.hud.getChat();
             if (filter) {
                 // Zuerst merken, dann setzen: Ab dem Setzen soll jede neue Zeile im Verlauf bleiben, auch die abgelehnte
                 applied = true;
                 appliedTab = tab;
-                chat.setVisibleMessageFilter(message -> visible(tab, message));
+                appliedCustom = custom;
+                chat.setVisibleMessageFilter(message -> visible(tab, custom, message));
             } else {
                 chat.setVisibleMessageFilter(message -> true);
                 applied = false;
                 appliedTab = ChatTab.ALL;
+                appliedCustom = ChatTabRouter.Custom.NONE;
             }
             chat.resetChatScroll();
         } catch (RuntimeException e) {
@@ -188,7 +215,7 @@ public final class ChatTabs {
         waitingTicks = 0;
         if (!applied) return;
         Minecraft client = Minecraft.getInstance();
-        if (client != null) apply(client, false, ChatTab.ALL);
+        if (client != null) apply(client, false, ChatTab.ALL, ChatTabRouter.Custom.NONE);
         else applied = false;
     }
 
@@ -202,7 +229,7 @@ public final class ChatTabs {
             List<ChatTab> shown = shownTabs(c);
             if (shown.isEmpty()) return;
             List<Integer> widths = new ArrayList<>(shown.size());
-            for (ChatTab tab : shown) widths.add(ChatTabLayout.buttonWidth(client.font.width(tab.label())));
+            for (ChatTab tab : shown) widths.add(ChatTabLayout.buttonWidth(client.font.width(labelOf(tab, c.customName))));
             double scale = client.options.chatScale().get();
             int chatWidth = (int) Math.round(ChatComponent.getWidth(client.options.chatWidth().get()) * scale);
             int chatHeight = (int) Math.round(ChatComponent.getHeight(client.options.chatHeightFocused().get()) * scale);
@@ -211,7 +238,7 @@ public final class ChatTabs {
             for (int i = 0; i < shown.size(); i++) {
                 ChatTab tab = shown.get(i);
                 Bounds b = bounds.get(i);
-                widgets.add(new ChatTabButton(b.x(), b.y(), b.width(), b.height(), tab.label(), () -> currentTab() == tab, () -> select(tab, screen)));
+                widgets.add(new ChatTabButton(b.x(), b.y(), b.width(), b.height(), labelOf(tab, c.customName), () -> currentTab() == tab, () -> select(tab, screen)));
             }
         } catch (RuntimeException e) {
             warnOnce("adding the tab buttons failed", e);

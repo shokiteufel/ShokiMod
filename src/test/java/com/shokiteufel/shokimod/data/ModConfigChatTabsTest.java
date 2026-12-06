@@ -46,6 +46,37 @@ class ModConfigChatTabsTest {
     }
 
     @Test
+    void theCustomTabIsOffFromTheStartAndShowsGuildAndParty() {
+        ModConfig.ChatTabsCategory c = new ModConfig().chatTab.channelTabs;
+        assertFalse(c.showCustom);
+        assertEquals("Custom", c.customName);
+        assertFalse(c.customPublic);
+        assertTrue(c.customParty);
+        assertTrue(c.customGuild);
+        assertFalse(c.customDirect);
+        assertFalse(c.customCoop);
+        assertFalse(c.customOther);
+    }
+
+    @Test
+    void theCustomChoicesSurviveSavingAndLoadingAndANullNameIsRepaired() {
+        ModConfig c = new ModConfig();
+        c.chatTab.channelTabs.showCustom = true;
+        c.chatTab.channelTabs.customName = "Gilde";
+        c.chatTab.channelTabs.customPublic = true;
+        c.chatTab.channelTabs.customParty = false;
+        ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
+        assertTrue(again.chatTab.channelTabs.showCustom);
+        assertEquals("Gilde", again.chatTab.channelTabs.customName);
+        assertTrue(again.chatTab.channelTabs.customPublic);
+        assertFalse(again.chatTab.channelTabs.customParty);
+        assertTrue(again.chatTab.channelTabs.customGuild);
+        ModConfig broken = ModConfig.GSON.fromJson("{\"chatTab\":{\"channelTabs\":{\"customName\":null}}}", ModConfig.class);
+        ModConfig.repairChatTab(broken);
+        assertEquals("Custom", broken.chatTab.channelTabs.customName);
+    }
+
+    @Test
     void theSwitchTurnsOnTheGateAndTheLocationReading() {
         withConfig(c -> c.chatTab.channelTabs.enabled = true, () -> {
             assertTrue(FeatureGate.chatTabs());
