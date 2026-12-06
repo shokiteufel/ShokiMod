@@ -276,6 +276,16 @@ public class WorldTextRenderer {
         }
     }
 
+    /** Wie renderGizmoLabel, aber an einer Stelle der Welt statt ueber einem Block (Dojo: die Zeit ueber dem Zombie) */
+    public static void renderGizmoLabelAt(String text, Vec3 pos, int argbColor) {
+        // Die Groesse folgt der Entfernung zur Kamera (die wird je Bild fortgeschrieben, die des Spielers nur je Tick): so bleibt der Text gleich gross und ruckelt nicht
+        Vec3 cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        float textScale = (float) Math.max(0.02, cameraPos.distanceTo(pos) * 0.0025);
+        TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(argbColor).withScale(textScale * 20.0F);
+        GizmoProperties properties = Gizmos.billboardText(text, pos, style);
+        properties.setAlwaysOnTop();
+    }
+
     public static Vec3 labelPos(BlockPos renderPos) {
         return new Vec3(renderPos.getX() + 0.5, renderPos.getY() + 1.5, renderPos.getZ() + 0.5);
     }

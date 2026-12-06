@@ -96,6 +96,8 @@ public class ShokiMod implements ClientModInitializer {
         LocationScanner.register();
         TabListScanner.register();
         EntityHighlightManager.register();
+        // Dojo > Force helper: ein Schlag auf einen Zombie setzt seine Zeit zurueck
+        com.shokiteufel.shokimod.handler.DojoForce.register();
         FloorDropHandler.register();
         com.shokiteufel.shokimod.handler.ParticleTracer.register();
         RareLootHandler.register();

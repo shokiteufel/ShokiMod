@@ -120,6 +120,28 @@ class DojoStateTest {
     }
 
     @Test
+    void theGenerationChangesWithEveryBeginAndEndOfArenaAndTest() {
+        int g0 = DojoState.generation();
+        DojoState.onChatMessage(START);
+        int g1 = DojoState.generation();
+        assertTrue(g1 != g0, "die Arena beginnt");
+        DojoState.onChatMessage("  Test of Force OBJECTIVES");
+        int g2 = DojoState.generation();
+        assertTrue(g2 != g1, "der Test wird genannt");
+        DojoState.onChatMessage("  CHALLENGE COMPLETED");
+        assertTrue(DojoState.generation() != g2, "der Test endet");
+    }
+
+    @Test
+    void anIdleResetDoesNotChangeTheGeneration() {
+        // Ohne Helfer laeuft reset bei jeder Chatzeile: Das darf die Zahl nicht in die Hoehe treiben
+        int before = DojoState.generation();
+        DojoState.reset();
+        DojoState.reset();
+        assertEquals(before, DojoState.generation());
+    }
+
+    @Test
     void resetForgetsTheArena() {
         DojoState.onChatMessage(START);
         DojoState.onChatMessage("  Test of Tenacity OBJECTIVES");

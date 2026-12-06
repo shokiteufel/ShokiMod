@@ -14,6 +14,7 @@ class ModConfigDojoTest {
         ModConfig c = new ModConfig();
         assertNotNull(c.dojo);
         assertFalse(c.dojo.discipline, "Discipline helper");
+        assertFalse(c.dojo.force, "Force helper");
     }
 
     @Test
@@ -24,6 +25,35 @@ class ModConfigDojoTest {
         assertTrue(again.dojo.discipline);
         c.dojo.discipline = false;
         assertFalse(ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class).dojo.discipline);
+    }
+
+    @Test
+    void theForceSwitchSurvivesSavingAndLoadingAndAnOlderDojoFileKeepsItOff() {
+        ModConfig fresh = new ModConfig();
+        fresh.dojo.force = true;
+        assertTrue(ModConfig.GSON.fromJson(ModConfig.GSON.toJson(fresh), ModConfig.class).dojo.force);
+        // Eine Datei aus 2.11.16 kennt nur Discipline: Force bleibt aus
+        ModConfig old = ModConfig.GSON.fromJson("{\"dojo\":{\"discipline\":true}}", ModConfig.class);
+        assertTrue(old.dojo.discipline);
+        assertFalse(old.dojo.force, "eine Datei von vorher kennt den Schalter nicht: aus");
+    }
+
+    @Test
+    void theForceGateNeedsItsOwnSwitchAndTheSwitchOf263() {
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            assertFalse(FeatureGate.dojoForce(), "Schalter aus");
+            ModConfig.INSTANCE.dojo.force = true;
+            assertTrue(FeatureGate.dojoForce());
+            assertTrue(FeatureGate.dojo(), "Force allein reicht, dass die Chatzeilen gelesen werden");
+            assertFalse(FeatureGate.dojoDiscipline(), "Discipline bleibt aus");
+            ModConfig.INSTANCE.update263.enabled = false;
+            assertFalse(FeatureGate.dojoForce(), "mit dem 26.3-Schalter aus: ruht");
+            assertFalse(FeatureGate.dojo());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
     }
 
     @Test

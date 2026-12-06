@@ -37,8 +37,15 @@ public final class DojoState {
 
     private static boolean inArena = false;
     private static Challenge challenge = Challenge.NONE;
+    /** Zaehlt hoch, wenn sich Arena oder Test aendern: Wer sich Nummern von Wesen merkt (Force), leert seine Liste, sobald die Zahl eine andere ist */
+    private static int generation = 0;
 
     private DojoState() {
+    }
+
+    /** Die Zahl, die bei jedem Beginn und Ende von Arena und Test eine andere wird */
+    public static int generation() {
+        return generation;
     }
 
     /** Steht man in der Arena (Startzeile gesehen, Ende noch nicht)? */
@@ -53,6 +60,8 @@ public final class DojoState {
 
     /** Alles vergessen: beim Weltwechsel und wenn kein Dojo-Helfer mehr an ist */
     public static void reset() {
+        // Ohne Aenderung bleibt die Zahl (reset laeuft bei jeder Chatzeile, solange kein Helfer an ist)
+        if (inArena || challenge != Challenge.NONE) generation++;
         inArena = false;
         challenge = Challenge.NONE;
     }
@@ -85,6 +94,7 @@ public final class DojoState {
         if (isStart(line)) {
             inArena = true;
             challenge = Challenge.NONE;
+            generation++;
             com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Dojo] arena entered");
             return;
         }
@@ -98,6 +108,7 @@ public final class DojoState {
         Challenge found = challengeIn(line);
         if (found != null && found != Challenge.NONE) {
             challenge = found;
+            generation++;
             com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Dojo] Test of {} started", found);
         }
     }

@@ -11548,6 +11548,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Discipline helper", desc = "In the Test of Discipline: outlines the zombies that the sword in your hand is right for - Wood, Iron, Gold or Diamond - in the colour of that sword, so you do not hit the wrong ones. Change the sword and the outline changes with it. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean discipline = false;
+
+        @Expose
+        @ConfigOption(name = "Force helper", desc = "In the Test of Force: writes the time each zombie has left above it (green, yellow from one second, red at zero) - it starts when you first see the zombie and starts again every time you hit it. Zombies that cost points (a minus in the name) are outlined in red. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean force = false;
     }
 
     public static class SafariCategory {

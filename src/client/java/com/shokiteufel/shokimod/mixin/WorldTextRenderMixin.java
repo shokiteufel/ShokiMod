@@ -32,6 +32,8 @@ public class WorldTextRenderMixin {
         EntityTracerRenderer.emitGizmos(client, partialTicks);
         BoxHighlightRenderer.emitGizmos(client, partialTicks);
         HotspotRenderer.emitGizmos(client);
+        // Dojo > Force helper: die Zeit ueber den Zombies
+        com.shokiteufel.shokimod.handler.DojoForce.emitLabels(client, partialTicks);
         com.shokiteufel.shokimod.render.DeployableRangeRenderer.emitGizmos(client);
         FireVeilRenderer.emitGizmos(client, partialTicks);
         com.shokiteufel.shokimod.render.SeaCreatureBoxRenderer.emitGizmos(client, partialTicks);

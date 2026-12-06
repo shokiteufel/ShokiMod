@@ -6,23 +6,17 @@ import com.shokiteufel.shokimod.render.EntityHighlightManager;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * Dojo > Discipline helper (Idee und Regeln von Skyblocker, DisciplineTestHelper): In Master Taos Test of Discipline tragen die Zombies den Namen eines Schwerts
  * (Wood, Iron, Gold, Diamond). Treffen darf man jeden nur mit dem passenden Schwert; ein falscher Schlag kostet Punkte. Der Helfer umrandet die Zombies, die zu
  * dem Schwert in der Hand passen, in der Farbe dieses Schwerts - wechselt man das Schwert, wechselt der Umriss.
  *
- * Der Name steht nicht am Zombie selbst, sondern an einem Armor Stand darueber. Die Zuordnung und das Schwert sind rein und ohne Spiel pruefbar;
+ * Der Name steht nicht am Zombie selbst, sondern an einem Armor Stand darueber (DojoNames). Die Zuordnung und das Schwert sind rein und ohne Spiel pruefbar;
  * {@link #mark} laeuft im Tick der Mob-Markierung (EntityHighlightManager) und schreibt nur in dessen Umriss-Mengen.
  */
 public final class DojoDiscipline {
@@ -45,13 +39,6 @@ public final class DojoDiscipline {
         }
     }
 
-    private static final Pattern COLOUR_CODE = Pattern.compile("§.");
-
-    /** Der Armor Stand mit dem Namen steht ueber dem Zombie: so weit daneben (Bloecke, waagrecht) und so weit darueber/darunter (senkrecht) wird er ihm zugeordnet */
-    private static final double NAME_NEAR_SQR = 1.5 * 1.5;
-    private static final double NAME_BELOW = 1.0;
-    private static final double NAME_ABOVE = 4.0;
-
     /** Wie viele Zeilen das Protokoll hoechstens schreibt: Es soll zeigen, ob die Namen gefunden werden, nicht jeden Tick fuellen */
     private static final int LOG_MAX = 12;
     private static int logged = 0;
@@ -65,7 +52,7 @@ public final class DojoDiscipline {
     /** Welches Schwert verlangt ein Zombie mit diesem Namen ("<Zeichen> Wood" usw.)? null, wenn der Name keins nennt */
     static Sword needed(String zombieName) {
         if (zombieName == null) return null;
-        String text = COLOUR_CODE.matcher(zombieName).replaceAll("");
+        String text = DojoNames.plain(zombieName);
         // Nur die Buchstaben zaehlen: Das Zeichen vor dem Namen (Untoten-Symbol) und die Abstaende sind Beiwerk
         StringBuilder letters = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
@@ -113,21 +100,13 @@ public final class DojoDiscipline {
         ItemStack stack = client.player.getMainHandItem();
         Sword held = stack.isEmpty() ? null : held(SkyBlockItems.idOf(stack), BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath());
 
-        List<Zombie> zombies = new ArrayList<>();
-        List<ArmorStand> stands = new ArrayList<>();
-        for (Entity e : client.level.entitiesForRendering()) {
-            if (e instanceof Zombie z) {
-                zombies.add(z);
-            } else if (e instanceof ArmorStand s && s.getCustomName() != null) {
-                stands.add(s);
-            }
-        }
-        if (zombies.isEmpty()) return;
+        DojoNames.Scene scene = DojoNames.scan(client);
+        if (scene.zombies().isEmpty()) return;
 
         int named = 0;
         int marked = 0;
-        for (Zombie zombie : zombies) {
-            Sword needed = needed(nameAbove(zombie, stands));
+        for (Zombie zombie : scene.zombies()) {
+            Sword needed = needed(DojoNames.nameAbove(zombie, scene.stands()));
             if (needed == null) continue;
             named++;
             if (shouldGlow(needed, held)) {
@@ -135,43 +114,18 @@ public final class DojoDiscipline {
                 marked++;
             }
         }
-        log(zombies.size(), named, marked, held, stands);
-    }
-
-    /** Der Name des Armor Stands, der zu diesem Zombie gehoert: der naechste ueber ihm; "" wenn keiner da ist */
-    private static String nameAbove(Zombie zombie, List<ArmorStand> stands) {
-        String best = "";
-        double bestDist = Double.MAX_VALUE;
-        for (ArmorStand stand : stands) {
-            double dy = stand.getY() - zombie.getY();
-            if (dy < -NAME_BELOW || dy > NAME_ABOVE) continue;
-            double dx = stand.getX() - zombie.getX();
-            double dz = stand.getZ() - zombie.getZ();
-            double d = dx * dx + dz * dz;
-            if (d > NAME_NEAR_SQR || d >= bestDist) continue;
-            Component name = stand.getCustomName();
-            if (name == null) continue;
-            bestDist = d;
-            best = name.getString();
-        }
-        return best;
+        log(scene.zombies().size(), named, marked, held, scene);
     }
 
     /** Das Protokoll: wenn sich der Stand aendert, hoechstens zwolfmal; ohne Zeile zu "Zombies, aber keine Namen" bliebe ein falsches Namensformat unsichtbar */
-    private static void log(int zombies, int named, int marked, Sword held, List<ArmorStand> stands) {
+    private static void log(int zombies, int named, int marked, Sword held, DojoNames.Scene scene) {
         if (logged >= LOG_MAX) return;
         String key = zombies + "/" + named + "/" + marked + "/" + held;
         if (key.equals(lastLog)) return;
         lastLog = key;
         logged++;
-        StringBuilder sample = new StringBuilder();
-        if (named == 0) {
-            // Kein Name erkannt: ein paar Namen aus der Naehe zeigen, damit das Format sichtbar wird
-            for (int i = 0; i < stands.size() && i < 4; i++) {
-                Component n = stands.get(i).getCustomName();
-                sample.append(" '").append(n == null ? "" : n.getString()).append('\'');
-            }
-        }
+        // Kein Name erkannt: ein paar Namen aus der Naehe zeigen, damit das Format sichtbar wird
+        String sample = named == 0 ? DojoNames.sample(scene.stands()) : "";
         ShokiMod.LOGGER.info("[Dojo] Discipline: {} zombies, {} with a sword name, {} outlined, sword in hand {}{}",
                 zombies, named, marked, held == null ? "none of the four" : held, sample);
     }
