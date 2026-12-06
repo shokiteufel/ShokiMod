@@ -113,6 +113,12 @@ public final class RareLootHandler {
      */
     private static final Map<String, Long> announced = new HashMap<>();
     private static final long DOUBLE_WINDOW_MILLIS = 20_000L;
+    /**
+     * Der umgekehrte Fall: Mob-Beute kommt zuerst ins Inventar, die Chatzeile folgt ein bis zwei Sekunden spaeter. So lange nach dem Alarm des Inventarwegs alarmiert die Chatzeile
+     * desselben Funds nicht noch einmal (siehe {@link InventoryAlerts}; Meldung des Users 5.12.: "2x Loot nachricht und danach dann Doubled").
+     */
+    private static final long INVENTORY_FIRST_WINDOW_MILLIS = 10_000L;
+    private static final InventoryAlerts<BannerRef> inventoryAlerts = new InventoryAlerts<>(INVENTORY_FIRST_WINDOW_MILLIS);
 
     /**
      * Was schon in einen Chat gegangen ist, getrennt nach dem Weg, auf dem der Fund kam.
@@ -201,6 +207,7 @@ public final class RareLootHandler {
         bundleUntil = 0L;
         bundleLines = 0;
         announced.clear();
+        inventoryAlerts.clear();
         sharedFromChat.clear();
         sharedFromInventory.clear();
         dyeFromInventory.clear();
@@ -609,7 +616,13 @@ public final class RareLootHandler {
                     value == null ? firstId(candidates) : value.itemId());
             if (cfg.dyeBanner) banner = new BannerRef(drop.displayName(), drop.amount(), value == null ? -1 : value.coins(), value == null ? firstId(candidates) : value.itemId(), DropBanner.lastShown());
         } else if (cfg.enabled && (route == null || route.tierAlert())) {
-            if (route != null && !fromInventory && anyRecent(dyeFromInventory, candidates, now)) {
+            // Mob-Beute (Slayer-Boss, RNG-Meter) kommt zuerst ins Inventar, die Chatzeile ein bis zwei Sekunden danach. Hat der Inventarweg schon gemeldet, bestaetigt die Zeile nur: kein
+            // zweiter Alarm, aber der Banner des ersten bleibt in der Hand, damit "Double or Nothing" ihn noch aendern kann. Farben haben ihren eigenen Weg (dyeFromInventory)
+            InventoryAlerts.Taken<BannerRef> earlier = route == null && !fromInventory ? inventoryAlerts.take(candidates, now) : null;
+            if (earlier != null) {
+                note("  no alert: the inventory already announced this find, the chat line only confirms it");
+                banner = earlier.payload();
+            } else if (route != null && !fromInventory && anyRecent(dyeFromInventory, candidates, now)) {
                 // Der Zugang im Inventar war vor der Farbzeile da und hat schon gemeldet
                 note("  no alert: the inventory already announced this dye");
             } else if (value == null) {
@@ -624,6 +637,8 @@ public final class RareLootHandler {
                     if (route != null && fromInventory) remember(dyeFromInventory, candidates, now);
                     announce(client, tier, headline(drop), value.coins(), value.itemId());
                     if (tier.banner()) banner = new BannerRef(drop.displayName(), drop.amount(), value.coins(), value.itemId(), DropBanner.lastShown());
+                    // Der Alarm des Inventarwegs: die Chatzeile desselben Funds holt ihn ab, statt noch einmal zu alarmieren
+                    if (fromInventory && route == null) inventoryAlerts.remember(candidates, now, banner);
                 }
             }
         }
