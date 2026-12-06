@@ -11563,6 +11563,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Mastery helper", desc = "In the Test of Mastery: draws a line from your crosshair to the green block to shoot first and on to the next one, and writes the seconds left above every green block - that is the time to release the bow. The delay of your connection and the flight of the arrow are already taken off. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean mastery = false;
+
+        @Expose
+        @ConfigOption(name = "Control helper", desc = "In the Test of Control: draws a box where to aim at the wither skeleton - a little ahead of where it is running, as far as it gets while your arrow flies and your connection's delay passes. The box turns green when your crosshair is on it. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean control = false;
     }
 
     public static class SafariCategory {

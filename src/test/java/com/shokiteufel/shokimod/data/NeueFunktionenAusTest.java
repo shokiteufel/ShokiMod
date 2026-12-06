@@ -128,6 +128,7 @@ class NeueFunktionenAusTest {
         assertFalse(c.dojo.force, "Dojo: Force helper");
         assertFalse(c.dojo.swiftness, "Dojo: Swiftness helper");
         assertFalse(c.dojo.mastery, "Dojo: Mastery helper");
+        assertFalse(c.dojo.control, "Dojo: Control helper");
         assertFalse(FeatureGate.dojo(), "das Lesen von Master Taos Zeilen im Chat");
         assertFalse(c.mining.reminder.drillRefuel, "Drill fuel");
         assertFalse(FeatureGate.drillRefuel(), "die Zeile zum Auftanken des Drills");
