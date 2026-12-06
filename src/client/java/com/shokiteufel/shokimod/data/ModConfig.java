@@ -5065,7 +5065,7 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first, then you, then the others. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join). A member who lost the connection stays listed as offline for a few minutes. Move it with /shoki hud. Off from the start.")
+        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first (orange), then you, then the others - all in white. A member who lost the connection is red for a few minutes. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join). Move it with /shoki hud. Off from the start.")
         @ConfigEditorBoolean
         public boolean showPanel = false;
 

@@ -77,11 +77,24 @@ class PartyPanelLinesTest {
     }
 
     @Test
-    void theTextShowsWhoIsWhoInColour() {
-        assertEquals("§6Steve §7(Leader)", PartyPanelLines.text(new Entry("Steve", true, false)));
-        assertEquals("§6Me §7(Leader, you)", PartyPanelLines.text(new Entry("Me", true, true)));
-        assertEquals("§aMe §7(you)", PartyPanelLines.text(new Entry("Me", false, true)));
+    void theTextIsOnlyTheNameAndTheLeaderIsOrange() {
+        assertEquals("§6Steve", PartyPanelLines.text(new Entry("Steve", true, false)));
+        assertEquals("§6Me", PartyPanelLines.text(new Entry("Me", true, true)), "auch der eigene Leiter: Orange, nichts dahinter");
         assertEquals("§fAlex", PartyPanelLines.text(new Entry("Alex", false, false)));
+    }
+
+    @Test
+    void youHaveNoColourOfYourOwn() {
+        assertEquals("§fMe", PartyPanelLines.text(new Entry("Me", false, true)), "alle Member gleiche Farbe");
+    }
+
+    @Test
+    void nothingStandsBehindTheName() {
+        for (Entry entry : List.of(new Entry("Steve", true, false), new Entry("Me", false, true), new Entry("Alex", false, false), new Entry("Bob", false, false, true),
+                new Entry("Lead", true, false, true))) {
+            String text = PartyPanelLines.text(entry);
+            assertEquals(entry.name(), text.substring(2), "hinter dem Namen steht nichts");
+        }
     }
 
     @Test

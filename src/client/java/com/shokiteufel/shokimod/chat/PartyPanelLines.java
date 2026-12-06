@@ -74,12 +74,13 @@ public final class PartyPanelLines {
         return "Party (" + count + ")";
     }
 
-    /** Der Text einer Zeile mit Farbcodes: der Leiter in Gold, man selbst in Gruen, die anderen in Weiss, wer abwesend ist in Grau mit rotem "(offline)"; dahinter in Grau, was der Platz ist */
+    /**
+     * Der Text einer Zeile mit Farbcodes - nur der Name, nichts dahinter (Wunsch des Users, 7.12.: "alle Member gleiche Farbe, nur der Leader Orange und offline Rot, und nicht mehr das Zeug hinter
+     * dem Namen"). Alle in Weiss, der Leiter in Orange (Gold), wer abwesend ist in Rot. Ist der Leiter abwesend, gilt Rot: das ist die Meldung, die man sehen muss. Man selbst hat keine eigene Farbe.
+     */
     public static String text(Entry entry) {
-        String colour = entry.offline() ? "§7" : entry.leader() ? "§6" : entry.self() ? "§a" : "§f";
-        String role = entry.leader() && entry.self() ? "Leader, you" : entry.leader() ? "Leader" : entry.self() ? "you" : "";
-        String text = role.isEmpty() ? colour + entry.name() : colour + entry.name() + " §7(" + role + ")";
-        return entry.offline() ? text + " §c(offline)" : text;
+        String colour = entry.offline() ? "§c" : entry.leader() ? "§6" : "§f";
+        return colour + entry.name();
     }
 
     /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Ueberschrift; null, wo keiner steht */
@@ -88,8 +89,8 @@ public final class PartyPanelLines {
         return entries.get(row - 1).name();
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** Das Beispiel im HUD-Editor: ein Leiter, man selbst und einer, dessen Verbindung weg ist - alle drei Farben */
     public static List<Entry> sample() {
-        return entries(List.of("Friend_One", "Friend_Two"), "Friend_One", "You");
+        return entries(List.of("Friend_One", "Friend_Two"), "Friend_One", "You", Set.of("friend_two"));
     }
 }
