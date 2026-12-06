@@ -60,6 +60,52 @@ class SearchNamesTest {
         assertTrue(SearchNames.namesOf(List.of(), id -> id).isEmpty());
     }
 
+    // ------------------------------------------------------------------ Auktionshaus ohne die Ware des Basars (6.12.)
+
+    @Test
+    void whatTheBazaarSellsIsNotAnAuctionItem() {
+        List<String> ids = List.of("ENCHANTED_BONE", "HYPERION", "ENCHANTED_COAL", "ASPECT_OF_THE_END");
+        List<String> bazaar = List.of("ENCHANTED_BONE", "ENCHANTED_COAL");
+        assertEquals(List.of("HYPERION", "ASPECT_OF_THE_END"), SearchNames.auctionIdsOf(ids, bazaar), "die Reihenfolge der Item-Liste bleibt");
+    }
+
+    @Test
+    void theAuctionNamesLeaveOutEveryBazaarGood() {
+        Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "HYPERION", "Hyperion", "ENCHANTED_COAL", "Enchanted Coal", "ASPECT_OF_THE_END", "Aspect of the End");
+        List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_BONE", "HYPERION", "ENCHANTED_COAL", "ASPECT_OF_THE_END"),
+                List.of("ENCHANTED_BONE", "ENCHANTED_COAL"), names::get, List.of("Enchanted Bone", "Enchanted Coal"));
+        assertEquals(List.of("Aspect of the End", "Hyperion"), out, "im Auktionshaus keine Ware des Basars, sortiert wie sonst");
+    }
+
+    @Test
+    void aBazaarNameIsLeftOutEvenIfTheItemListGivesItAnotherId() {
+        // Die Item-Liste fuehrt die Ware unter einer Kennung, die der Basar nicht kennt; der Name ist derselbe
+        Map<String, String> names = Map.of("ENCHANTED_RABBIT_FOOT_ITEM", "Enchanted Rabbit Foot", "HYPERION", "Hyperion");
+        List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_RABBIT_FOOT_ITEM", "HYPERION"), List.of("ENCHANTED_RABBIT_FOOT"), names::get,
+                List.of("enchanted rabbit foot"));
+        assertEquals(List.of("Hyperion"), out, "Gross und Klein egal");
+    }
+
+    @Test
+    void withoutTheBazaarListNothingCanBeTakenAway() {
+        Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "HYPERION", "Hyperion");
+        List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_BONE", "HYPERION"), List.of(), names::get, List.of());
+        assertEquals(List.of("Enchanted Bone", "Hyperion"), out, "solange der Basar nicht geladen ist, steht die ganze Liste da");
+    }
+
+    @Test
+    void theAuctionNamesOfNothingAreNothing() {
+        assertTrue(SearchNames.auctionNamesOf(List.of(), List.of("ENCHANTED_BONE"), id -> id, List.of("Enchanted Bone")).isEmpty());
+        assertTrue(SearchNames.auctionIdsOf(List.of(), List.of()).isEmpty());
+    }
+
+    @Test
+    void theBazaarNamesStayTheOnesOfTheBazaarAlone() {
+        // Die Liste des Basars wird aus den Kennungen des Basars gebaut und von der des Auktionshauses nicht beruehrt
+        Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "ENCHANTED_COAL", "Enchanted Coal");
+        assertEquals(List.of("Enchanted Bone", "Enchanted Coal"), SearchNames.namesOf(List.of("ENCHANTED_BONE", "ENCHANTED_COAL"), names::get));
+    }
+
     @Test
     void theListIsACopyThatCanBeKept() {
         List<String> out = SearchNames.namesOf(List.of("A"), id -> "Hyperion");

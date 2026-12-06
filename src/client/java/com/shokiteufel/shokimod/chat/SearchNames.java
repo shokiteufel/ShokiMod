@@ -6,8 +6,11 @@ import com.shokiteufel.shokimod.util.ItemValue;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.function.UnaryOperator;
 
 /**
@@ -16,7 +19,8 @@ import java.util.function.UnaryOperator;
  *
  * <p>Zwei Listen, beide aus Daten, die die Mod ohnehin laedt - kein eigener Abruf, keine eigene Datei:
  * <ul>
- *   <li>{@link #auction()}: jeder Gegenstand der Item-Liste von Hypixel ({@link ItemNames}), unter seinem Anzeigenamen ("Glowstone Dust"); so sucht {@code /ahs}.</li>
+ *   <li>{@link #auction()}: jeder Gegenstand der Item-Liste von Hypixel ({@link ItemNames}), unter seinem Anzeigenamen ("Glowstone Dust"), <b>ausser dem, was der Basar
+ *       fuehrt</b> - Ware des Basars gibt es im Auktionshaus nicht (Meldung des Users, 6.12.: "im BZ soll man nur BZ finden und AH halt nur AH"); so sucht {@code /ahs}.</li>
  *   <li>{@link #bazaar()}: jede Ware des Basars ({@link ItemValue#BAZAAR}), unter dem Namen, den {@code /bz} versteht ({@link BazaarFlips#searchName}) - bei Buechern mit
  *       roemischer Zahl ("Sunset V"), derselbe Name, mit dem {@code ItemSearch} sucht.</li>
  * </ul>
@@ -60,14 +64,50 @@ public final class SearchNames {
 
     // ------------------------------------------------------------------ jetzt
 
-    /** Die Namen hinter {@code /ahs}: alle Gegenstaende der Item-Liste von Hypixel; leer, solange die nicht geladen ist */
+    /**
+     * Die Kennungen, die ins Auktionshaus gehoeren: alle der Item-Liste ausser denen, die der Basar fuehrt. Die Item-Liste von Hypixel kennt beides, Ware des Basars
+     * (Enchanted Bone, Buecher, Shards ...) steht dort neben den Gegenstaenden der Auktionen; im Auktionshaus kann man sie nicht verkaufen.
+     */
+    static List<String> auctionIdsOf(Collection<String> ids, Collection<String> bazaarIds) {
+        Set<String> sold = new HashSet<>(bazaarIds);
+        List<String> out = new ArrayList<>(ids.size());
+        for (String id : ids) {
+            if (!sold.contains(id)) out.add(id);
+        }
+        return out;
+    }
+
+    /**
+     * Die Namen hinter {@code /ahs}: die der Gegenstaende, die der Basar nicht fuehrt, ohne die Namen, die der Basar unter seinem Suchnamen kennt (Gross und Klein egal) -
+     * so rutscht auch eine Ware nicht durch, deren Kennung in der Item-Liste anders heisst als im Basar.
+     *
+     * @param bazaarIds   die Kennungen des Basars; leer, solange seine Liste nicht geladen ist (dann laesst sich nichts abziehen)
+     * @param bazaarNames die Namen hinter {@code /bz}
+     */
+    static List<String> auctionNamesOf(Collection<String> ids, Collection<String> bazaarIds, UnaryOperator<String> nameOf, Collection<String> bazaarNames) {
+        Set<String> bazaarSet = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        bazaarSet.addAll(bazaarNames);
+        List<String> out = new ArrayList<>();
+        for (String name : namesOf(auctionIdsOf(ids, bazaarIds), nameOf)) {
+            if (!bazaarSet.contains(name)) out.add(name);
+        }
+        return out;
+    }
+
+    /**
+     * Die Namen hinter {@code /ahs}: alle Gegenstaende der Item-Liste von Hypixel, die der Basar nicht fuehrt; leer, solange die Item-Liste nicht geladen ist. Ist die Liste des
+     * Basars noch nicht da, laesst sich nichts abziehen: dann steht die ganze Liste da, bis sie kommt (die Zahl ihrer Eintraege gehoert zur Pruefung, ob neu gebaut wird).
+     */
     public static List<String> auction() {
+        // Die Liste des Basars holt sich selbst nach; hier wird sie nur angefragt
+        ItemValue.prefetch();
         Collection<String> ids = ItemNames.allIds();
-        long basis = ids.size();
+        Collection<String> bazaarIds = ItemValue.BAZAAR.keys();
+        long basis = ids.size() * 1_000_003L + bazaarIds.size();
         Built built = auction;
         if (built.basis() == basis) return built.names();
         // Auch eine leere Liste wird gemerkt: Solange die Quelle leer ist, gibt es nichts neu zu bauen
-        Built fresh = new Built(basis, List.copyOf(namesOf(ids, ItemNames::displayName)));
+        Built fresh = new Built(basis, List.copyOf(auctionNamesOf(ids, bazaarIds, ItemNames::displayName, bazaar())));
         auction = fresh;
         return fresh.names();
     }
