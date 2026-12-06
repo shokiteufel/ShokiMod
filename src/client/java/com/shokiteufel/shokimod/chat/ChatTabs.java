@@ -104,6 +104,21 @@ public final class ChatTabs {
         return new ChatTabRouter.Custom(c.customPublic, c.customParty, c.customGuild, c.customDirect, c.customCoop, c.customOther);
     }
 
+    /**
+     * Rein: Welcher Befehl wechselt den Chat bei Hypixel, wenn man auf diesen Reiter klickt? Party: {@code chat party}, Guild: {@code chat guild}, All und General: {@code chat all} - je
+     * nach Schalter. DM, NPC und Custom haben keinen Chat bei Hypixel: null. Auch null, wenn der Reiter schon der gewaehlte war (ein zweiter Klick schickt nichts). Der Befehl ohne
+     * Schraegstrich, wie ihn {@code sendCommand} nimmt.
+     */
+    static String channelCommand(ChatTab before, ChatTab clicked, boolean party, boolean guild, boolean all) {
+        if (before == clicked) return null;
+        return switch (clicked) {
+            case PARTY -> party ? "chat party" : null;
+            case GUILD -> guild ? "chat guild" : null;
+            case ALL, GENERAL -> all ? "chat all" : null;
+            case DIRECT, NPC, CUSTOM -> null;
+        };
+    }
+
     /** Rein: Welcher Reiter gilt? Der gewaehlte, wenn er in der Leiste steht, sonst der erste der Leiste (ist keiner an: All) */
     static ChatTab effective(List<ChatTab> shown, ChatTab chosen) {
         if (shown.contains(chosen)) return chosen;
@@ -248,9 +263,23 @@ public final class ChatTabs {
     /** Ein Klick auf einen Knopf: der Reiter gilt, der Filter wird gleich gesetzt, und das Eingabefeld bekommt den Fokus zurueck */
     static void select(ChatTab tab, Screen screen) {
         Minecraft client = Minecraft.getInstance();
+        ChatTab before = currentTab();
         selected = tab;
         tick(client);
+        sendChannelCommand(client, before, tab);
         client.execute(() -> refocus(client, screen));
+    }
+
+    /**
+     * Der Klick wechselt auch den Chat bei Hypixel: Party und Guild schicken {@code /chat party} und {@code /chat guild}, damit das, was man tippt, dorthin geht; All und General
+     * schicken {@code /chat all}, wenn der Schalter an ist (von Haus aus nicht). Es geht genau ein Befehl je Klick auf einen anderen Reiter, nie von selbst. Hypixels Antwort ("You are now
+     * in the PARTY channel") liest Current Chat Display mit, falls es an ist.
+     */
+    private static void sendChannelCommand(Minecraft client, ChatTab before, ChatTab clicked) {
+        ModConfig.ChatTabsCategory c = cfg();
+        String command = channelCommand(before, clicked, c.autoChatParty, c.autoChatGuild, c.autoChatAll);
+        if (command == null || client.getConnection() == null) return;
+        client.getConnection().sendCommand(command);
     }
 
     /** Nach dem Klick steht der Fokus wieder im Eingabefeld des Chats (wer tippt, tippt weiter) */

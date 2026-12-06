@@ -2095,7 +2095,7 @@ public class ModConfig extends Config {
      */
     public static class ChatTabsCategory {
 
-        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Custom is your own tab: you choose which kinds of lines it shows (off from the start). Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
+        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Custom is your own tab: you choose which kinds of lines it shows (off from the start). Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Party and Guild also switch your chat with /chat party and /chat guild, so what you type goes there (All and General can send /chat all, a switch below). Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -2108,6 +2108,21 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Position", desc = "Where the tabs sit around the chat.")
         @ConfigEditorDropdown
         public ChatTabsPosition position = ChatTabsPosition.ABOVE;
+
+        @Expose
+        @ConfigOption(name = "Party tab: /chat party", desc = "Clicking the Party tab also sends /chat party, so what you type goes to the party. One command for each click on another tab, never by itself.")
+        @ConfigEditorBoolean
+        public boolean autoChatParty = true;
+
+        @Expose
+        @ConfigOption(name = "Guild tab: /chat guild", desc = "Clicking the Guild tab also sends /chat guild, so what you type goes to the guild.")
+        @ConfigEditorBoolean
+        public boolean autoChatGuild = true;
+
+        @Expose
+        @ConfigOption(name = "All and General tab: /chat all", desc = "Clicking the All or General tab also sends /chat all, so what you type goes to everyone again. Off from the start: then you stay in the party or guild chat after the Party or Guild tab until you switch (the Current Chat Display shows where you are).")
+        @ConfigEditorBoolean
+        public boolean autoChatAll = false;
 
         @Expose
         @ConfigOption(name = "Tab: All", desc = "Every line.")

@@ -14,6 +14,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Chat Tabs: die Leiste nach den Schaltern, welcher Reiter gilt, die Laenge des Verlaufs, und welche Zeile in welchem Reiter steht */
@@ -125,6 +126,50 @@ class ChatTabsTest {
     void theTabsAreNotRunningWhileSwitchedOff() {
         assertFalse(ChatTabs.active());
         assertFalse(ChatTabs.filterApplied());
+    }
+
+    // ------------------------------------------------------------------ der Befehl beim Klick
+
+    @Test
+    void partyAndGuildSendTheirChatCommandWhenSwitchedTo() {
+        assertEquals("chat party", ChatTabs.channelCommand(ChatTab.ALL, ChatTab.PARTY, true, true, false));
+        assertEquals("chat guild", ChatTabs.channelCommand(ChatTab.ALL, ChatTab.GUILD, true, true, false));
+        assertEquals("chat party", ChatTabs.channelCommand(ChatTab.GUILD, ChatTab.PARTY, true, true, false));
+    }
+
+    @Test
+    void allAndGeneralSendChatAllOnlyWhenTheSwitchIsOn() {
+        assertNull(ChatTabs.channelCommand(ChatTab.PARTY, ChatTab.ALL, true, true, false));
+        assertNull(ChatTabs.channelCommand(ChatTab.PARTY, ChatTab.GENERAL, true, true, false));
+        assertEquals("chat all", ChatTabs.channelCommand(ChatTab.PARTY, ChatTab.ALL, true, true, true));
+        assertEquals("chat all", ChatTabs.channelCommand(ChatTab.GUILD, ChatTab.GENERAL, true, true, true));
+    }
+
+    @Test
+    void theSwitchesTurnTheCommandsOffOneByOne() {
+        assertNull(ChatTabs.channelCommand(ChatTab.ALL, ChatTab.PARTY, false, true, true));
+        assertNull(ChatTabs.channelCommand(ChatTab.ALL, ChatTab.GUILD, true, false, true));
+        assertEquals("chat guild", ChatTabs.channelCommand(ChatTab.ALL, ChatTab.GUILD, false, true, false));
+    }
+
+    @Test
+    void dmNpcAndCustomHaveNoChatOfTheirOwnAndSendNothing() {
+        for (ChatTab tab : new ChatTab[] {ChatTab.DIRECT, ChatTab.NPC, ChatTab.CUSTOM}) {
+            assertNull(ChatTabs.channelCommand(ChatTab.ALL, tab, true, true, true), tab.name());
+        }
+    }
+
+    @Test
+    void aSecondClickOnTheSameTabSendsNothing() {
+        for (ChatTab tab : ChatTab.values()) assertNull(ChatTabs.channelCommand(tab, tab, true, true, true), tab.name());
+    }
+
+    @Test
+    void theCommandsAreOnFromTheStartExceptChatAll() {
+        ModConfig.ChatTabsCategory c = new ModConfig().chatTab.channelTabs;
+        assertTrue(c.autoChatParty);
+        assertTrue(c.autoChatGuild);
+        assertFalse(c.autoChatAll);
     }
 
     // ------------------------------------------------------------------ der Custom-Reiter

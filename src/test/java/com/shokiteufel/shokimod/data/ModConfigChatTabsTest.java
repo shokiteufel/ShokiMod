@@ -77,6 +77,21 @@ class ModConfigChatTabsTest {
     }
 
     @Test
+    void theChatCommandsSurviveSavingAndLoading() {
+        ModConfig c = new ModConfig();
+        c.chatTab.channelTabs.autoChatParty = false;
+        c.chatTab.channelTabs.autoChatGuild = false;
+        c.chatTab.channelTabs.autoChatAll = true;
+        ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
+        assertFalse(again.chatTab.channelTabs.autoChatParty);
+        assertFalse(again.chatTab.channelTabs.autoChatGuild);
+        assertTrue(again.chatTab.channelTabs.autoChatAll);
+        ModConfig old = ModConfig.GSON.fromJson("{\"chatTab\":{\"channelTabs\":{\"enabled\":true}}}", ModConfig.class);
+        assertTrue(old.chatTab.channelTabs.autoChatParty, "eine Datei von vorher bekommt die Vorgabe");
+        assertFalse(old.chatTab.channelTabs.autoChatAll);
+    }
+
+    @Test
     void theSwitchTurnsOnTheGateAndTheLocationReading() {
         withConfig(c -> c.chatTab.channelTabs.enabled = true, () -> {
             assertTrue(FeatureGate.chatTabs());
