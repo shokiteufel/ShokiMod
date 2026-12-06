@@ -1,0 +1,74 @@
+package com.shokiteufel.shokimod.gui;
+
+import com.shokiteufel.shokimod.handler.MouseButtons;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.BooleanSupplier;
+
+/**
+ * Der Knopf eines Reiters ueber dem Chat (Chat > Chat Tabs, siehe {@code ChatTabs}). Gezeichnet wie die Knoepfe von Quick search (Rahmen, dunkler Grund); der gewaehlte Reiter hat einen
+ * hellen Rahmen und eine helle Schrift, der unter der Maus einen helleren Grund.
+ *
+ * <p><b>Ein Klick nimmt dem Eingabefeld des Chats den Fokus nicht:</b> {@link #mouseClicked} tut, was der Knopf soll, und meldet den Klick dann als nicht behandelt - so setzt das Fenster den
+ * Fokus nicht auf den Knopf, und wer gerade tippt, tippt weiter (bei Skysoft ist dafuer ein eigener Einsprung noetig).
+ *
+ * <p>Alles, was gezeichnet wird, steht beim Bau fertig in Feldern - im Zeichenaufruf wird nichts gebaut.
+ */
+public class ChatTabButton extends AbstractWidget {
+
+    private static final int BORDER = 0xFF555555;
+    private static final int BORDER_SELECTED = 0xFFFFAA00;
+    private static final int BACK = 0xC0101010;
+    private static final int BACK_LIT = 0xC0383838;
+    private static final int BACK_SELECTED = 0xE0402800;
+    private static final int TEXT = 0xFFAAAAAA;
+    private static final int TEXT_LIT = 0xFFFFFFFF;
+    private static final int TEXT_SELECTED = 0xFFFFAA00;
+
+    private final Component label;
+    private final int labelX;
+    private final int labelY;
+    private final BooleanSupplier selected;
+    private final Runnable onSelect;
+
+    public ChatTabButton(int x, int y, int width, int height, String label, BooleanSupplier selected, Runnable onSelect) {
+        super(x, y, width, height, Component.literal(label));
+        this.label = Component.literal(label);
+        this.selected = selected;
+        this.onSelect = onSelect;
+        this.labelX = (width - Minecraft.getInstance().font.width(label)) / 2;
+        // Die Schrift ist acht Punkte hoch
+        this.labelY = (height - 8) / 2 + 1;
+    }
+
+    /** Der Klick: tun, was der Knopf soll, und dem Fenster sagen, dass er nicht behandelt ist (siehe oben) */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (!active || !visible || !MouseButtons.isLeft(event.button()) || !isMouseOver(event.x(), event.y())) return false;
+        playDownSound(Minecraft.getInstance().getSoundManager());
+        onSelect.run();
+        return false;
+    }
+
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        int x = getX();
+        int y = getY();
+        boolean chosen = selected.getAsBoolean();
+        boolean lit = isHovered();
+        graphics.fill(x, y, x + width, y + height, chosen ? BORDER_SELECTED : BORDER);
+        graphics.fill(x + 1, y + 1, x + width - 1, y + height - 1, chosen ? BACK_SELECTED : lit ? BACK_LIT : BACK);
+        graphics.text(Minecraft.getInstance().font, label, x + labelX, y + labelY, chosen ? TEXT_SELECTED : lit ? TEXT_LIT : TEXT, true);
+    }
+
+    @Override
+    protected void updateWidgetNarration(NarrationElementOutput output) {
+        defaultButtonNarrationText(output);
+    }
+}

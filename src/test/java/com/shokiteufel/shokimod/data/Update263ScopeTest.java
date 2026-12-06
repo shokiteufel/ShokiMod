@@ -84,7 +84,7 @@ class Update263ScopeTest {
             MoulConfigProcessor<ModConfig> processor = process(ModConfig.INSTANCE);
             Set<String> expected = new TreeSet<>(Set.of(
                     // ganze Reiter und was darunter liegt
-                    "Chat", "Chat Filter Types", "Player Messages", "Sound Responses", "Rare Drop Messages", "Compact Potion Messages", "Translator", "Tab Complete",
+                    "Chat", "Chat Filter Types", "Player Messages", "Sound Responses", "Rare Drop Messages", "Compact Potion Messages", "Translator", "Chat Tabs", "Tab Complete",
                     "Skill progress", "Progress bar", "Overflow",
                     "Misc", "NPC Daily Limit Tracker", "Legion/Bobbin Overlay",
                     "UI & Visuals", "Input Calculator",

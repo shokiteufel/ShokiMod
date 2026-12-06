@@ -795,6 +795,16 @@ public final class FeatureGate {
         return c != null && c.translateOnClick;
     }
 
+    /**
+     * Chat > Chat Tabs: die Leiste am Chat und der Filter nach Reiter - nur wenn sie an sind. Gehoert zum Reiter Chat, also mit dem 26.3-Schalter. Braucht den Ort (nur in SkyBlock:
+     * ChatTabs fragt es selbst)
+     */
+    public static boolean chatTabs() {
+        if (!update263()) return false;
+        ModConfig.ChatTabsCategory c = ModConfig.INSTANCE.chatTab.channelTabs;
+        return c != null && c.enabled;
+    }
+
     /** Die Kampfzeiten der Slayer-Bosse lesen alle fuenf Ticks die Seitenleiste und den Chat - nur wenn eine der Zeilen an ist */
     public static boolean slayerKillTime() {
         return ModConfig.INSTANCE.slayer.bossKillTime || ModConfig.INSTANCE.slayer.questKillTime;
@@ -891,6 +901,6 @@ public final class FeatureGate {
                 // Chat (Teil 3): Sound Responses, der Kasten Current Chat Display und Tab Complete gelten nur in SkyBlock
                 || chatSoundResponses() || currentChatDisplay() || chatTabComplete()
                 // Chat (Teil 4): Player Messages und der Klick zum Uebersetzen gelten nur in SkyBlock (chatFiltersLocation schliesst sie als umschreibende Funktionen schon ein)
-                || chatPlayerMessages() || chatTranslator();
+                || chatPlayerMessages() || chatTranslator() || chatTabs();
     }
 }

@@ -467,6 +467,10 @@ public class ModConfig extends Config {
         // Chat (Teil 3): Sound Responses und Tab Complete; die gemerkten Namen muessen Spielernamen sein
         if (c.chatTab.soundResponse == null) c.chatTab.soundResponse = new ChatSoundResponseCategory();
         if (c.chatTab.tabComplete == null) c.chatTab.tabComplete = new TabCompleteCategory();
+        // Chat Tabs: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        if (c.chatTab.channelTabs == null) c.chatTab.channelTabs = new ChatTabsCategory();
+        if (c.chatTab.channelTabs.position == null) c.chatTab.channelTabs.position = ChatTabsPosition.ABOVE;
+        c.chatTab.channelTabs.historyLines = Math.clamp(c.chatTab.channelTabs.historyLines, 100, 1000);
         // Chat (Teil 4): die Reihenfolge der Teile muss eine Liste gueltiger Teile sein; beim Uebersetzer eine Sprache und ein Code, der einer ist
         if (c.chatTab.playerMessages == null) c.chatTab.playerMessages = new PlayerMessagesCategory();
         c.chatTab.playerMessages.partsOrder = cleanParts(c.chatTab.playerMessages.partsOrder);
@@ -2063,6 +2067,81 @@ public class ModConfig extends Config {
         public String toString() {
             return label;
         }
+    }
+
+    /** Wo die Leiste der Reiter sitzt (Chat > Chat Tabs) */
+    public enum ChatTabsPosition {
+        ABOVE("Above the chat"),
+        UNDER("Under the chat"),
+        RIGHT("Right of the chat");
+
+        private final String label;
+
+        ChatTabsPosition(String label) {
+            this.label = label;
+        }
+
+        @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    /**
+     * Chat > Chat Tabs (seit 2.12.10): eine Leiste mit Reitern am Chat, die je nur einen Teil der Zeilen zeigen - All, General (nur was Spieler schreiben), Party, Guild, DM und NPC (alles, was
+     * kein Spieler schrieb). Wunsch des Users (6.12.): "guck dir bitte Chat tabs von Skysoft an das soweit kopieren aber noch ein 'General' Chat einfuegen ... NPC dann das Gegenteil zu
+     * General". Vorbild Skysofts Chat Tabs; Stand und Rechnung in {@link com.shokiteufel.shokimod.chat.ChatTabs}. Von Haus aus aus.
+     */
+    public static class ChatTabsCategory {
+
+        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Shows the tabs when the chat is open and sorts the chat by them. Only in SkyBlock.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Position", desc = "Where the tabs sit around the chat.")
+        @ConfigEditorDropdown
+        public ChatTabsPosition position = ChatTabsPosition.ABOVE;
+
+        @Expose
+        @ConfigOption(name = "Tab: All", desc = "Every line.")
+        @ConfigEditorBoolean
+        public boolean showAll = true;
+
+        @Expose
+        @ConfigOption(name = "Tab: General", desc = "Only what players wrote: public chat, party, guild, co-op and private messages. No NPC dialogue, no drop messages, no server messages.")
+        @ConfigEditorBoolean
+        public boolean showGeneral = true;
+
+        @Expose
+        @ConfigOption(name = "Tab: Party", desc = "The party chat and the server's party messages (invites, who joined or left).")
+        @ConfigEditorBoolean
+        public boolean showParty = true;
+
+        @Expose
+        @ConfigOption(name = "Tab: Guild", desc = "The guild chat, the officer chat and the server's guild messages (who joined or left).")
+        @ConfigEditorBoolean
+        public boolean showGuild = true;
+
+        @Expose
+        @ConfigOption(name = "Tab: DM", desc = "Private messages and the server's friend messages (requests, who joined). Off from the start.")
+        @ConfigEditorBoolean
+        public boolean showDirect = false;
+
+        @Expose
+        @ConfigOption(name = "Tab: NPC", desc = "The opposite of General: everything no player wrote - NPC dialogue, drop messages and the server's messages.")
+        @ConfigEditorBoolean
+        public boolean showNpc = true;
+
+        @Expose
+        @ConfigOption(name = "History lines", desc = "How many chat lines are kept while the tabs are on (the game keeps 100). A longer history lets an old party message still show after many other lines.")
+        @ConfigEditorSlider(minValue = 100f, maxValue = 1000f, minStep = 50f)
+        public int historyLines = 500;
     }
 
     public static class PerformanceHudCategory {
@@ -8110,6 +8189,10 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Translator", desc = "Translate chat lines of players by clicking them. Off until you turn it on - and it sends the text of the clicked line to Google's translation service. Idea from SkyHanni.")
         public TranslatorCategory translator = new TranslatorCategory();
+
+        @Expose
+        @Category(name = "Chat Tabs", desc = "A row of tabs at the chat: All, General (only what players wrote), Party, Guild, DM and NPC (everything no player wrote). Off until you turn it on. Only in SkyBlock. Idea from Skysoft.")
+        public ChatTabsCategory channelTabs = new ChatTabsCategory();
 
         @Expose
         @Category(name = "Tab Complete", desc = "Type the start of a name behind a command and the chat suggests it: /call eli gives elizabeth, /warp, /p, /f, /g, /msg and more. Only in SkyBlock. Everything is off until you turn it on. Idea from SkyHanni.")

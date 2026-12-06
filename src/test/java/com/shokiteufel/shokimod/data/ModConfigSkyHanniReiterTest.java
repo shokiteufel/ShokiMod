@@ -313,12 +313,12 @@ class ModConfigSkyHanniReiterTest {
         assertNotNull(chat, "der Reiter Chat");
 
         // Die Unterreiter (eigene Reiter, also nicht zwischen den Schaltern): Chat Filter Types, Player Messages, Sound Responses, Rare Drop Messages,
-        // Compact Potion Messages, Translator - und Tab Complete (bei SkyHanni "Commands") ganz hinten
+        // Compact Potion Messages, Translator, Chat Tabs (seit 2.12.10) - und Tab Complete (bei SkyHanni "Commands") ganz hinten
         List<String> subTabs = new ArrayList<>();
         for (var k : e.kategorien.entrySet()) {
             if (chat.getIdentifier().equals(k.getValue().getParentCategoryId())) subTabs.add(k.getKey());
         }
-        String[] expectedTabs = {"filterTypes", "playerMessages", "soundResponse", "rareDrop", "compactPotion", "translator", "tabComplete"};
+        String[] expectedTabs = {"filterTypes", "playerMessages", "soundResponse", "rareDrop", "compactPotion", "translator", "channelTabs", "tabComplete"};
         assertEquals(expectedTabs.length, subTabs.size(), "genau diese Unterreiter: " + subTabs);
         int last = -1;
         for (String tab : expectedTabs) {
