@@ -70,6 +70,8 @@ public final class ProfitTracker {
     private static boolean paused = true;
     private static boolean dirty = false;
     private static long lastSaveMillis = 0L;
+    /** Stand man im letzten Tick im Dungeon oder in Kuudra? Fuer den Augenblick, in dem man hinausgeht */
+    private static boolean wasInstance = false;
 
     private ProfitTracker() {
     }
@@ -84,6 +86,8 @@ public final class ProfitTracker {
 
     public static void register() {
         ItemChanges.listen(ProfitTracker::onGains);
+        // Vor dem Tick des Trackers, damit er die Antwort dieses Ticks schon hat
+        InstanceClock.register();
         ClientTickEvents.END_CLIENT_TICK.register(ProfitTracker::tick);
         // Die Tage lesen, bevor das Fenster sie braucht
         ProfitLog.preload();
@@ -167,6 +171,29 @@ public final class ProfitTracker {
         lastActivityMillis = 0L;
     }
 
+    /**
+     * Laeuft die Uhr dieses Laufs gerade? Im Dungeon oder in Kuudra immer: weder die Pause nach Untaetigkeit noch ein Fenster im Hintergrund halten sie dort an. Sonst bis
+     * {@code pauseAfter} nach dem letzten Fund, solange das Fenster vorn liegt; bei "Pause after" 0 ohne Ende. Ohne Uhr oder ohne Beginn nie.
+     */
+    static boolean clockActive(boolean clockRuns, long lastActivity, long now, long pauseAfter, boolean neverPause, boolean instance, boolean windowActive) {
+        if (!clockRuns || lastActivity <= 0L) return false;
+        return neverPause || instance || (now - lastActivity <= pauseAfter && windowActive);
+    }
+
+    /** Laeuft die Uhr des Tages? Im Dungeon oder in Kuudra immer, sonst bis dreissig Sekunden nach dem letzten Fund, solange das Fenster vorn liegt */
+    static boolean dayClockActive(boolean instance, long lastActivity, long now, boolean windowActive) {
+        return instance || (lastActivity > 0L && now - lastActivity <= DAY_PAUSE_MILLIS && windowActive);
+    }
+
+    /** Der Lauf beginnt an der Tuer von Dungeon oder Kuudra, nicht erst mit dem ersten Fund */
+    private static void startInstanceRun(long now) {
+        if (cfg().startedAt <= 0L) cfg().startedAt = now;
+        if (cfg().totalStartedAt <= 0L) cfg().totalStartedAt = now;
+        paused = false;
+        dayPaused = false;
+        dirty = true;
+    }
+
     private static void markActivity(long fensterMillis) {
         long now = System.currentTimeMillis();
         if (cfg().startedAt <= 0L) cfg().startedAt = now;
@@ -191,6 +218,7 @@ public final class ProfitTracker {
 
         if (!enabled()) {
             paused = true;
+            wasInstance = false;
             return;
         }
 
@@ -204,12 +232,28 @@ public final class ProfitTracker {
         ProfitLog.tick(now);
         retryPendingPets(now);
 
+        // Dungeon und Kuudra: die Uhr laeuft von der Tuer bis zur Truhe durch (siehe InstanceClock). Nach den Funden allein zaehlte sie erst ab dem ersten Stueck Beute, und
+        // die kommt im Dungeon am Ende: Profit/h mit den Truhen stuende auf wenigen Sekunden. Was hier laeuft, ist bestaetigt - nichts davon wird bei einer Pause zurueckgerechnet
+        boolean instance = InstanceClock.inside();
+        if (instance) {
+            lastActivityMillis = now;
+            if (clockRuns()) {
+                if (paused) startInstanceRun(now);
+                unconfirmedMillis = 0L;
+            }
+            if (!wasInstance) ShokiMod.LOGGER.info("[Profit] in a dungeon or Kuudra - the clock runs until you leave");
+        } else if (wasInstance) {
+            // Hinaus: die Uhr haelt an (der Gebietswechsel hat es meist schon getan); es steht nichts Unbestaetigtes aus
+            pauseNow();
+            ShokiMod.LOGGER.info("[Profit] left the dungeon or Kuudra - the clock stops");
+        }
+        wasInstance = instance;
+
         // Bei 0 laeuft die Uhr durch: kein Anhalten bei Stille, und auch nicht, wenn das
         // Fenster im Hintergrund liegt. Wer das einstellt, will eine durchlaufende Uhr
         boolean neverPause = cfg().pauseAfterSeconds <= 0;
         long pauseAfter = Math.max(5, cfg().pauseAfterSeconds) * 1000L;
-        boolean active = clockRuns() && lastActivityMillis > 0L
-                && (neverPause || (now - lastActivityMillis <= pauseAfter && client.isWindowActive()));
+        boolean active = clockActive(clockRuns(), lastActivityMillis, now, pauseAfter, neverPause, instance, client.isWindowActive());
 
         // Ohne Anhalten gibt es auch nichts zurueckzurechnen - sonst zieht ein spaeteres
         // Umstellen auf "mit Pause" die ganze durchgelaufene Zeit wieder ab
@@ -240,8 +284,7 @@ public final class ProfitTracker {
         // Funde dichter beieinander, laeuft die Uhr durch. Der Lauf rechnet die Wartezeit
         // zurueck, damit Profit je Stunde nicht verwaessert - der Tag will aber wissen,
         // wie lange man dran war, und ein einzelner Fund war eben keine Null.
-        boolean dayActive = lastActivityMillis > 0L
-                && now - lastActivityMillis <= DAY_PAUSE_MILLIS && client.isWindowActive();
+        boolean dayActive = dayClockActive(instance, lastActivityMillis, now, client.isWindowActive());
         if (dayActive) {
             if (delta > 0 && delta < 5_000L) cfg().dayUptimeMillis += delta;
             dayPaused = false;

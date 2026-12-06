@@ -579,6 +579,12 @@ public final class FeatureGate {
         return c.enabled && (c.showLegion || c.showBobbin);
     }
 
+    /** Profit Tracker: die Seitenleiste lesen, ob man im Dungeon oder in Kuudra steht, damit die Uhr dort durchlaeuft - nur wenn der Tracker und "Run in Dungeons and Kuudra" an sind */
+    public static boolean profitInstanceClock() {
+        ModConfig.ProfitCategory c = ModConfig.INSTANCE.profit;
+        return c.enabled && c.runInInstances;
+    }
+
     /** Misc: Warp-Befehle kuerzen oder ersetzen - nur wenn einer der beiden Schalter an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean warpCommands() {
         if (!update263()) return false;

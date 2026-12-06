@@ -9810,6 +9810,13 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 0f, maxValue = 600f, minStep = 5f)
         public int pauseAfterSeconds = 120;
 
+        /** Dungeon und Kuudra: die Uhr laeuft von der Tuer bis zur Truhe durch (Wunsch des Users, 6.12.); von Haus aus an, solange der Tracker selbst aus ist */
+        @Expose
+        @ConfigOption(name = "Run in Dungeons and Kuudra", desc = "While you are in a dungeon (the Catacombs) or in Kuudra's Hollow the timer runs from the moment you step in until you leave, with or without finds - so Profit/h counts the whole run and the chests at the end add to it. "
+                + "Pause after and a window in the background do not stop it there. Outside of them the timer works as before. Needs the Timer on.")
+        @ConfigEditorBoolean
+        public boolean runInInstances = true;
+
         @Expose
         @ConfigOption(name = "Rows", desc = "How many items the panel lists, most valuable first.")
         @ConfigEditorSlider(minValue = 1f, maxValue = 20f, minStep = 1f)
