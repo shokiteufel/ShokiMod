@@ -38,6 +38,8 @@ public final class Update263Scope {
             new Entry(ModConfig.class, "uiVisuals"),
             // Dojo (seit 2.11.16): alles darin kam mit 26.3
             new Entry(ModConfig.class, "dojo"),
+            // Experiments (seit 2.12.3): alles darin kam mit 26.3
+            new Entry(ModConfig.class, "experiments"),
             // Fishing: die drei Unter-Reiter
             new Entry(ModConfig.FishingCategory.class, "hookDisplay"),
             new Entry(ModConfig.FishingCategory.class, "baitDisplay"),

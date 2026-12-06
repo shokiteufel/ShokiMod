@@ -1669,6 +1669,10 @@ public class ModConfig extends Config {
     public DojoCategory dojo = new DojoCategory();
 
     @Expose
+    @Category(name = "Experiments", desc = "Helpers for the Experimentation Table (Chronomatron, Ultrasequencer, Superpairs): one switch per game, and one switch that keeps wrong clicks from reaching the server. Everything is off until you turn it on. Idea from SkyHanni and Skyblocker.")
+    public ExperimentsCategory experiments = new ExperimentsCategory();
+
+    @Expose
     @Category(name = "Effects", desc = "Remembers your potion effects that are not God Potions, shows what is left and warns you before one runs out. Open /shoki effects to pick which ones.")
     public EffectsCategory effects = new EffectsCategory();
 
@@ -11578,6 +11582,28 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Stamina helper", desc = "In the Test of Stamina: colours the holes in the walls that rush at you - green while the hole is still coming at you, orange once you are through the wall. The walls and holes are read from the blocks around the middle of the arena, every third tick. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean stamina = false;
+    }
+
+    /**
+     * Experimentation Table (Wunsch des Users, 6.12.: ein eigener Solver fuer 26.3, der perfekt funktioniert und falsche Klicks sperrt; Vorbild SkyHanni "Chronomatron and
+     * Ultrasequencer helpers" und Skyblocker): je Spiel ein Schalter, dazu einer, der falsche Klicks sperrt. Die Spiele selbst werden am Titel des Fensters erkannt
+     * (handler/ExperimentTable).
+     */
+    public static class ExperimentsCategory {
+
+        @ConfigOption(name = "Experiments", desc = "Helpers for the games of the Experimentation Table. They read the window as the game fills it, show you the next click and can keep a wrong click from being sent. One switch per game; every game arrives in its own version. Off until you turn it on. Idea from SkyHanni and Skyblocker.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Chronomatron helper", desc = "In Chronomatron: remembers the colours as the game shows them and, when it is your turn, lights up the slot to click next in green. Off until you turn it on. Idea from SkyHanni and Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean chronomatron = false;
+
+        @Expose
+        @ConfigOption(name = "Block wrong clicks", desc = "While a helper above is on and it is your turn: a click that is not the next one is not sent to the server, so a slip does not end the round. Only the window itself is blocked, never your inventory below it. If something seems stuck, close the window and open it again. On from the start; it does nothing as long as no helper is on.")
+        @ConfigEditorBoolean
+        public boolean blockWrongClicks = true;
     }
 
     public static class SafariCategory {

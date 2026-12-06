@@ -13,6 +13,7 @@
 		"ChatScreenPanelsMixin",
 		"NearbyClickMixin",
 		"DungeonChestClickMixin",
+		"ExperimentClickMixin",
 		"FloorDropParticleMixin",
 		"HotspotParticleMixin",
 		"ParticleTraceMixin",

@@ -626,6 +626,23 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.dojo.stamina;
     }
 
+    /** Experiments: die Plaetze der Fenster des Experimentation Table aus den Paketen lesen - nur wenn mindestens ein Helfer an ist. Kommt mit jedem neuen Spiel eine Zeile dazu (26.3) */
+    public static boolean experiments() {
+        return experimentChronomatron();
+    }
+
+    /** Experiments > Chronomatron helper: die Farben merken und die naechste Farbe markieren. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    public static boolean experimentChronomatron() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.experiments.chronomatron;
+    }
+
+    /** Experiments > Block wrong clicks: ein falscher Klick wird nicht an den Server gegeben. Gilt nur mit einem Helfer an (der fragt zuerst, ob er laeuft) (26.3) */
+    public static boolean experimentsBlock() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.experiments.blockWrongClicks;
+    }
+
     /** Dojo > Discipline helper: die Zombies zum Schwert in der Hand umranden. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoDiscipline() {
         if (!update263()) return false;
