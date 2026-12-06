@@ -559,6 +559,14 @@ public final class FeatureGate {
     }
 
     /**
+     * Garden > Farming HUD: die Schlaege auf Erntebloecke zaehlen, Winkel und Tempo lesen - nur wenn der Kasten an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird
+     * hier bewusst nicht gefragt. Braucht den Ort (nur im Garden, aus der Tab-Liste).
+     */
+    public static boolean farmingHud() {
+        return ModConfig.INSTANCE.garden.farmingHud.enabled;
+    }
+
+    /**
      * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
@@ -869,7 +877,7 @@ public final class FeatureGate {
 
     public static boolean location() {
         return forge() || forgeAlert() || funnyMap() || contest() || safari() || nearbyPanel() || rareLoot() || mobMarkers() || chatRules()
-                || cakeReminder() || hotspots() || pestTraps() || pestTimer() || gardenVisitors() || visitorBook() || gardenPlots() || seaHp() || mute() || outOfAir() || coldAlert() || petHud() || deployableHud() || hotspotShare()
+                || cakeReminder() || hotspots() || pestTraps() || pestTimer() || farmingHud() || gardenVisitors() || visitorBook() || gardenPlots() || seaHp() || mute() || outOfAir() || coldAlert() || petHud() || deployableHud() || hotspotShare()
                 // Die Kampfzeiten brauchen die Server-Kennung: Die Sitzung beginnt neu, wenn die Lobby wechselt
                 || slayerSpawn() || slayerKillTime() || darkAuction() || darkAuctionTimer() || hidePlayersDungeon() || nearbyRare() || ModConfig.INSTANCE.effects.enabled || mineshaftAnnounce()
                 // Die Dungeon-Funktionen fragen die Tab-Liste und die Seitenleiste (DungeonLauf, Funny Map): ohne diese Zeile stuende sie nur, solange eine der Funktionen oben an ist

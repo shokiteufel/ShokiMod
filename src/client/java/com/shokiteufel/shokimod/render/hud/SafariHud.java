@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD;
 
         /**
          * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -122,6 +122,8 @@ public final class SafariHud {
                 case PEST_TIMER -> PestTimerHud.shownNow();
                 // Im Fenster /cf und in den beiden, die ihren Stand weiterzeigen; nicht im HUD-Editor (feste Lage, siehe editable()). Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case CHOCOLATE_FACTORY -> ChocolateFactoryHud.shownNow();
+                // Im Garden mit einem Farming-Werkzeug in der Hand (oder kurz nach dem letzten Schlag); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case FARMING_HUD -> FarmingHud.shownNow();
             };
         }
 
@@ -177,6 +179,7 @@ public final class SafariHud {
                 case CHEST_VALUE -> "Chest value";
                 case PEST_TIMER -> "Pest timer";
                 case CHOCOLATE_FACTORY -> "Chocolate Factory";
+                case FARMING_HUD -> "Farming HUD";
             };
         }
 
@@ -272,6 +275,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudX;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudX;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudX;
             };
         }
 
@@ -315,6 +319,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudY;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudY;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudY;
             };
         }
 
@@ -358,6 +363,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale;
             };
         }
 
@@ -512,6 +518,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.mining.map.hudX = x;
                     ModConfig.INSTANCE.mining.map.hudY = y;
                 }
+                case FARMING_HUD -> {
+                    ModConfig.INSTANCE.garden.farmingHud.hudX = x;
+                    ModConfig.INSTANCE.garden.farmingHud.hudY = y;
+                }
             }
         }
 
@@ -556,6 +566,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha;
             };
         }
 
@@ -602,6 +613,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudAlpha = clamped;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudAlpha = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha = clamped;
             }
         }
 
@@ -646,6 +658,7 @@ public final class SafariHud {
                 case PEST_TIMER -> ModConfig.INSTANCE.garden.pestTimer.hudScale = clamped;
                 case CHOCOLATE_FACTORY -> ModConfig.INSTANCE.inventory.chocolateFactory.hudScale = clamped;
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;
+                case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale = clamped;
             }
         }
 
@@ -682,13 +695,14 @@ public final class SafariHud {
 
         /** Kaesten, deren Zahlen mit jedem Tick gleichmaessig herunterlaufen und deshalb mit jedem Tick neu gebaut werden */
         private boolean tickBound() {
-            return this == FIRE_VEIL || this == DEPLOYABLES || this == FISHING_HOOK || this == SKILL_BAR;
+            return this == FIRE_VEIL || this == DEPLOYABLES || this == FISHING_HOOK || this == SKILL_BAR || this == FARMING_HUD;
         }
 
         /** Die Uhr des letzten Ticks, nach der ein tickgebundener Kasten gebaut wird */
         private long tickClock() {
             if (this == FISHING_HOOK) return com.shokiteufel.shokimod.handler.FishingHookDisplay.tickTime();
             if (this == SKILL_BAR) return com.shokiteufel.shokimod.handler.SkillProgress.tickTime();
+            if (this == FARMING_HUD) return com.shokiteufel.shokimod.handler.FarmingHudState.tickTime();
             return this == FIRE_VEIL ? com.shokiteufel.shokimod.handler.FireVeil.tickTime()
                     : com.shokiteufel.shokimod.handler.DeployableTimers.tickTime();
         }
@@ -732,6 +746,7 @@ public final class SafariHud {
                 case PEST_TIMER -> PestTimerHud.build();
                 case CHOCOLATE_FACTORY -> ChocolateFactoryHud.build();
                 case CRYSTAL_MAP -> CrystalMapHud.build();
+                case FARMING_HUD -> FarmingHud.build();
             };
         }
     }

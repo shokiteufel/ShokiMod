@@ -105,6 +105,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.garden.pestTimer.alert, "Garden: Pest Timer, Warnung");
         assertFalse(c.garden.pestTimer.customCooldown, "Garden: Pest Timer, Custom Pest Cooldown");
         assertFalse(FeatureGate.pestTimer(), "das Mitlesen der Chatzeilen und der Tab-Liste");
+        assertFalse(c.garden.farmingHud.enabled, "Garden: Farming HUD");
+        assertFalse(FeatureGate.farmingHud(), "das Zaehlen der Schlaege auf Erntebloecke und das Lesen von Winkel und Tempo");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
         assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");

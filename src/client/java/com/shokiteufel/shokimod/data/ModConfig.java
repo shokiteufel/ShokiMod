@@ -804,6 +804,29 @@ public class ModConfig extends Config {
             t.soundFile = "";
             changed = true;
         }
+        // Farming HUD: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        if (garden.farmingHud == null) {
+            garden.farmingHud = new GardenFarmingHudCategory();
+            changed = true;
+        }
+        GardenFarmingHudCategory f = garden.farmingHud;
+        int decimals = Math.clamp(f.decimals, 0, 6);
+        int bpsSeconds = Math.clamp(f.bpsSeconds, 2, 15);
+        float fx = clampHud(f.hudX, 0f, 1f, 0.02f);
+        float fy = clampHud(f.hudY, 0f, 1f, 0.40f);
+        float fs = clampHud(f.hudScale, 0.5f, 3f, 1.0f);
+        float fa = clampHud(f.hudAlpha, 0f, 1f, HUD_BACKGROUND);
+        changed |= decimals != f.decimals || bpsSeconds != f.bpsSeconds || fx != f.hudX || fy != f.hudY || fs != f.hudScale || fa != f.hudAlpha;
+        f.decimals = decimals;
+        f.bpsSeconds = bpsSeconds;
+        f.hudX = fx;
+        f.hudY = fy;
+        f.hudScale = fs;
+        f.hudAlpha = fa;
+        if (f.arrangement == null) {
+            f.arrangement = HudArrangement.STACKED;
+            changed = true;
+        }
         return changed;
     }
 
@@ -3034,6 +3057,11 @@ public class ModConfig extends Config {
         @Expose
         @Category(name = "Visitor chat", desc = "Hide what the visitors say, show the rewards of an accepted offer in one short line, and put the coins you paid per Copper behind the Copper. Idea from SkyHanni.")
         public GardenVisitorChatCategory visitorChat = new GardenVisitorChatCategory();
+
+        // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
+        @Expose
+        @Category(name = "Farming HUD", desc = "A small panel for farming: your yaw and pitch and the blocks you break per second (BPS) - optionally also the blocks broken so far and your walking speed. Idea from SkyHanni and Skyblocker.")
+        public GardenFarmingHudCategory farmingHud = new GardenFarmingHudCategory();
     }
 
     /**
@@ -3100,6 +3128,78 @@ public class ModConfig extends Config {
         public float hudX = 0.02f;
         @Expose
         public float hudY = 0.30f;
+        @Expose
+        public float hudScale = 1.0f;
+        @Expose
+        public float hudAlpha = HUD_BACKGROUND;
+    }
+
+    /**
+     * Garden > Farming HUD (seit 2.12.9): ein kleiner Kasten zum Farmen - Yaw, Pitch und BPS (Bloecke je Sekunde), auf Wunsch die gezaehlten Bloecke und das Tempo. Wunsch des Users (6.12.):
+     * "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD fuer Farming raus (Garden -> Farming Hud)". Vorbild SkyHanni (GardenYawAndPitch, GardenCropSpeed,
+     * MovementSpeedDisplay) und Skyblocker (FarmingHud); Stand und Rechnung in {@link com.shokiteufel.shokimod.handler.FarmingHudState}. Von Haus aus aus.
+     */
+    public static class GardenFarmingHudCategory {
+
+        @ConfigOption(name = "Farming HUD", desc = "Yaw and pitch are the two angles you look in: farm layouts and guides give them as numbers, and this panel lets you set yours exactly. BPS is blocks broken per second - counted from your own hits on crops, the way SkyHanni does it, averaged over the last few seconds; young plants that give nothing do not count. Optionally the blocks broken so far and your walking speed. Everything is read from your own game, nothing from the server. Idea from SkyHanni (Yaw and Pitch display, Crop Break Tracker, Movement Speed) and Skyblocker (Farming HUD).")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Show Farming HUD", desc = "Shows the panel in the garden. Move it with /shoki hud.")
+        @ConfigEditorBoolean
+        public boolean enabled = false;
+
+        @Expose
+        @ConfigOption(name = "Only with a farming tool", desc = "Shows the panel only while you hold a farming tool (a hoe, Cactus Knife, Melon Dicer, Pumpkin Dicer, Fungi Cutter, Coco Chopper, a garden axe) - or for a few seconds after you broke a crop with something else. Off: always in the garden.")
+        @ConfigEditorBoolean
+        public boolean onlyWithTool = true;
+
+        @Expose
+        @ConfigOption(name = "Show yaw", desc = "Where you look sideways, from -180 to 180 - read the same way as SkyHanni's Yaw and Pitch display.")
+        @ConfigEditorBoolean
+        public boolean showYaw = true;
+
+        @Expose
+        @ConfigOption(name = "Show pitch", desc = "How far you look up or down: -90 is straight up, 90 straight down.")
+        @ConfigEditorBoolean
+        public boolean showPitch = true;
+
+        @Expose
+        @ConfigOption(name = "Show BPS", desc = "Blocks you break per second, counted from your own hits on crops (a young plant that gives nothing does not count, the same block twice in a row counts once). The game breaks at most one block per tick, so the top is 20.")
+        @ConfigEditorBoolean
+        public boolean showBps = true;
+
+        @Expose
+        @ConfigOption(name = "Show blocks broken", desc = "How many crops you have broken since you came into the garden.")
+        @ConfigEditorBoolean
+        public boolean showBlocks = false;
+
+        @Expose
+        @ConfigOption(name = "Show speed", desc = "How fast you move over the ground, in blocks per second (SkyHanni's Movement Speed). Falling does not count.")
+        @ConfigEditorBoolean
+        public boolean showSpeed = false;
+
+        @Expose
+        @ConfigOption(name = "Angle decimals", desc = "How many digits after the point yaw and pitch show (SkyHanni shows 4).")
+        @ConfigEditorSlider(minValue = 0f, maxValue = 6f, minStep = 1f)
+        public int decimals = 2;
+
+        @Expose
+        @ConfigOption(name = "BPS average over", desc = "The number of seconds BPS is averaged over. Shorter reacts faster, longer is steadier.")
+        @ConfigEditorSlider(minValue = 2f, maxValue = 15f, minStep = 1f)
+        public int bpsSeconds = 5;
+
+        @Expose
+        @ConfigOption(name = "Arrangement", desc = "Below each other, one per line - or side by side in a single line.")
+        @ConfigEditorDropdown
+        public HudArrangement arrangement = HudArrangement.STACKED;
+
+        // Lage des Kastens, gesetzt ueber /shoki hud
+        @Expose
+        public float hudX = 0.02f;
+        @Expose
+        public float hudY = 0.40f;
         @Expose
         public float hudScale = 1.0f;
         @Expose
