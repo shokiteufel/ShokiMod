@@ -585,6 +585,17 @@ public final class FeatureGate {
         return c.enabled && c.runInInstances;
     }
 
+    /** Dojo: Master Taos Zeilen im Chat lesen (welcher Test laeuft) - nur wenn mindestens ein Helfer an ist. Kommt mit jedem neuen Helfer eine Zeile dazu */
+    public static boolean dojo() {
+        return dojoDiscipline();
+    }
+
+    /** Dojo > Discipline helper: die Zombies zum Schwert in der Hand umranden. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    public static boolean dojoDiscipline() {
+        if (!update263()) return false;
+        return ModConfig.INSTANCE.dojo.discipline;
+    }
+
     /** Misc: Warp-Befehle kuerzen oder ersetzen - nur wenn einer der beiden Schalter an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean warpCommands() {
         if (!update263()) return false;

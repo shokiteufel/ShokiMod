@@ -124,6 +124,8 @@ class NeueFunktionenAusTest {
         assertFalse(c.fishing.cocoon.share, "Fishing: Cocoon share");
         assertFalse(c.misc.legionBobbin.enabled, "Misc: Legion/Bobbin Overlay");
         assertFalse(FeatureGate.legionBobbin(), "das Zaehlen von Spielern und Haken fuer das Overlay");
+        assertFalse(c.dojo.discipline, "Dojo: Discipline helper");
+        assertFalse(FeatureGate.dojo(), "das Lesen von Master Taos Zeilen im Chat");
         assertFalse(c.mining.reminder.drillRefuel, "Drill fuel");
         assertFalse(FeatureGate.drillRefuel(), "die Zeile zum Auftanken des Drills");
     }

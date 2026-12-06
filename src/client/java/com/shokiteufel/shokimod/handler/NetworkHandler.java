@@ -58,6 +58,8 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.scanner.MineshaftState.worldJoined();
             // Chat (Teil 1): was ein Chat-Filter ueber mehrere Zeilen hinweg merkt (offene Bloecke, Stash-Stand), gilt nur fuer diese Welt
             com.shokiteufel.shokimod.chat.ChatFilters.worldChanged();
+            // Dojo: die Arena und der Test gelten nur fuer diese Welt
+            DojoState.reset();
         });
 
         // Die Action Bar: alle Leser UND die Aenderung (Skill progress > Hide in action bar) stehen in MODIFY_GAME. Dort wird das ORIGINAL gelesen, danach erst
@@ -73,6 +75,9 @@ public class NetworkHandler {
 
             String unformattedMsg = COLOUR_CODE.matcher(msg).replaceAll("");
 
+            // Dojo: Master Taos Zeilen sagen, ob man in der Arena steht und welcher Test laeuft - nur mit einem Helfer an; sonst bleibt der Stand leer
+            if (com.shokiteufel.shokimod.data.FeatureGate.dojo()) DojoState.onChatMessage(unformattedMsg);
+            else DojoState.reset();
             // Die Lauf-Mitschrift liest nur mit und aendert an der Zeile nichts
             SessionManager.onChatMessage(msg);
             // Das Dungeon log merkt sich, was fuer den Lauf wichtig ist (Tueren, Boss, Tode, Wertung) - nur waehrend eines Laufs

@@ -60,7 +60,7 @@ class Update263ScopeTest {
     @Test
     void everyEntryOfTheListPointsAtARealField() {
         // Die Zahlen sind eine Wache: Fiele ein Eintrag weg (Feld umbenannt), wuerde still ein Reiter von 26.3 im Menue stehen bleiben
-        assertEquals(11, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste");
+        assertEquals(12, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste (seit 2.11.16 auch Dojo)");
         assertEquals(7, Update263Scope.optionFields().size(), "einzelne Eintraege der Liste (seit 2.11.9 auch die Ordner Auction house und Bazaar)");
         for (Field field : Update263Scope.categoryFields()) {
             assertTrue(field.isAnnotationPresent(Category.class), field + " ist kein Reiter");
@@ -88,6 +88,7 @@ class Update263ScopeTest {
                     "Skill progress", "Progress bar", "Overflow",
                     "Misc", "NPC Daily Limit Tracker", "Legion/Bobbin Overlay",
                     "UI & Visuals", "Input Calculator",
+                    "Dojo",
                     // Unter-Reiter in Reitern, die Aelteres enthalten
                     "Hook display", "Bait display", "Cocoon settings",
                     "Visitor Shopping List", "Visitor Reward Warning", "Garden Plots Widget",

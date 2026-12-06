@@ -177,7 +177,8 @@ public class EntityHighlightManager {
         // faellt ueberhaupt Arbeit an
         // Die Fehlersuche ist selbst eine Funktion: ist sie an, darf sie melden, dass
         // gerade nichts eingestellt ist - sonst schwiege genau der Fall, den man sucht
-        boolean wanted = FeatureGate.mobMarkers();
+        // Dojo > Discipline helper: laeuft nur im Test, schreibt aber in dieselben Mengen - darum hier mit gefragt
+        boolean wanted = FeatureGate.mobMarkers() || com.shokiteufel.shokimod.handler.DojoDiscipline.active();
         if (!wanted && nothingHeld() && !CustomMobDebug.enabled()) return;
 
         customGlowColors.clear();
@@ -217,6 +218,9 @@ public class EntityHighlightManager {
             highlightedEntities.clear();
             return;
         }
+
+        // Dojo: die Zombies zum Schwert in der Hand (vor allen Frueh-Enden unten)
+        com.shokiteufel.shokimod.handler.DojoDiscipline.mark(client);
 
         // Die Stern-Mobs im Dungeon: ob man dort steht, kommt aus der Tab-Liste und der Seitenleiste und wird zweimal je Sekunde gelesen
         if (StarMobTarget.enabled() && ++starTicks >= 10) {
@@ -867,6 +871,13 @@ public class EntityHighlightManager {
     private static String nameplateLabel(MobVisual target, String text) {
         String label = BossNameplateRenderer.colorCode(target.tracerColorARGB()) + "§l" + text;
         return BossNameplateRenderer.buildLabel(label, null);
+    }
+
+    /** Ein Umriss fuer diesen Tick in einer Farbe (0xRRGGBB), ohne eigenes Ziel - fuer die Dojo-Helfer. Wie registerHighlight wird er jeden Tick neu gesetzt */
+    public static void markGlow(Entity entity, int rgb) {
+        highlightedEntities.add(entity);
+        rebuiltVisuals.add(entity);
+        customGlowColors.put(entity, rgb);
     }
 
     private static void registerHighlight(Entity visual, MobVisual target) {

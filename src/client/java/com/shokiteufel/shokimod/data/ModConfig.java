@@ -1665,6 +1665,10 @@ public class ModConfig extends Config {
     public SafariCategory safari = new SafariCategory();
 
     @Expose
+    @Category(name = "Dojo", desc = "Helpers for Master Tao's Dojo on the Crimson Isle, one switch per test. Each helper comes in its own version; the ones that are not here yet are on the way. Everything is off until you turn it on. Idea from Skyblocker.")
+    public DojoCategory dojo = new DojoCategory();
+
+    @Expose
     @Category(name = "Effects", desc = "Remembers your potion effects that are not God Potions, shows what is left and warns you before one runs out. Open /shoki effects to pick which ones.")
     public EffectsCategory effects = new EffectsCategory();
 
@@ -11529,6 +11533,22 @@ public class ModConfig extends Config {
         }
     }
 
+
+    /**
+     * Dojo auf der Crimson Isle (Wunsch des Users, 6.12.: "die besten Solver" aus den Mods, Vorbild Skyblocker): je Test ein Schalter, alle von Haus aus aus.
+     * Der Test selbst wird an Master Taos Zeilen im Chat erkannt (handler/DojoState).
+     */
+    public static class DojoCategory {
+
+        @ConfigOption(name = "Dojo", desc = "Helpers for the tests of Master Tao's Dojo on the Crimson Isle (Challenges). The test is recognised from Master Tao's lines in chat, so nothing else is needed. One switch per test; every helper arrives in its own version. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorInfoText
+        public transient String about = "";
+
+        @Expose
+        @ConfigOption(name = "Discipline helper", desc = "In the Test of Discipline: outlines the zombies that the sword in your hand is right for - Wood, Iron, Gold or Diamond - in the colour of that sword, so you do not hit the wrong ones. Change the sword and the outline changes with it. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean discipline = false;
+    }
 
     public static class SafariCategory {
 
