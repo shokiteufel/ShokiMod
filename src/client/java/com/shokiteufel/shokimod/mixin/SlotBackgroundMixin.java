@@ -50,8 +50,6 @@ public abstract class SlotBackgroundMixin {
         HuntingBoxValue.onSlot(graphics, slot);
         // Inventory > Heart perks: das farbige Feld hinter dem Perk in den Fenstern Heart of the Mountain und Heart of the Forest
         HeartPerks.onSlot(graphics, slot);
-        // Experiments: im Fenster des Experimentation Table der Platz mit der naechsten Farbe
-        com.shokiteufel.shokimod.handler.ExperimentHighlights.onSlot(graphics, slot);
     }
 
     /**
