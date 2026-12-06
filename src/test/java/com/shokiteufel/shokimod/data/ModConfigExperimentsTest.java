@@ -14,6 +14,7 @@ class ModConfigExperimentsTest {
         ModConfig c = new ModConfig();
         assertNotNull(c.experiments);
         assertFalse(c.experiments.chronomatron, "Chronomatron helper");
+        assertFalse(c.experiments.ultrasequencer, "Ultrasequencer helper");
         assertTrue(c.experiments.blockWrongClicks, "die Sperre ist von Haus aus an - sie tut nichts, solange kein Helfer an ist");
     }
 
@@ -25,6 +26,29 @@ class ModConfigExperimentsTest {
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.experiments.chronomatron);
         assertFalse(again.experiments.blockWrongClicks);
+    }
+
+    @Test
+    void theUltrasequencerSwitchSurvivesSavingAndLoadingAndNeedsTheSwitchOf263() {
+        ModConfig fresh = new ModConfig();
+        fresh.experiments.ultrasequencer = true;
+        assertTrue(ModConfig.GSON.fromJson(ModConfig.GSON.toJson(fresh), ModConfig.class).experiments.ultrasequencer);
+        ModConfig old = ModConfig.GSON.fromJson("{\"experiments\":{\"chronomatron\":true}}", ModConfig.class);
+        assertFalse(old.experiments.ultrasequencer, "eine Datei aus 2.12.3 kennt den Schalter nicht: aus");
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            assertFalse(FeatureGate.experimentUltrasequencer(), "Schalter aus");
+            ModConfig.INSTANCE.experiments.ultrasequencer = true;
+            assertTrue(FeatureGate.experimentUltrasequencer());
+            assertTrue(FeatureGate.experiments(), "Ultrasequencer allein reicht, dass die Mod hinschaut");
+            assertFalse(FeatureGate.experimentChronomatron(), "Chronomatron bleibt aus");
+            ModConfig.INSTANCE.update263.enabled = false;
+            assertFalse(FeatureGate.experimentUltrasequencer(), "mit dem 26.3-Schalter aus: ruht");
+            assertFalse(FeatureGate.experiments());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
     }
 
     @Test

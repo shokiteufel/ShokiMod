@@ -11601,6 +11601,11 @@ public class ModConfig extends Config {
         public boolean chronomatron = false;
 
         @Expose
+        @ConfigOption(name = "Ultrasequencer helper", desc = "In Ultrasequencer: remembers where the numbers stood while the game showed them and, when it is your turn, lights up the slot with the next number in green. Off until you turn it on. Idea from SkyHanni and Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean ultrasequencer = false;
+
+        @Expose
         @ConfigOption(name = "Block wrong clicks", desc = "While a helper above is on and it is your turn: a click that is not the next one is not sent to the server, so a slip does not end the round. Only the window itself is blocked, never your inventory below it. If something seems stuck, close the window and open it again. On from the start; it does nothing as long as no helper is on.")
         @ConfigEditorBoolean
         public boolean blockWrongClicks = true;

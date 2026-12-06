@@ -1,6 +1,5 @@
 package com.shokiteufel.shokimod.handler;
 
-import com.shokiteufel.shokimod.handler.ChronomatronCore.Verdict;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,10 +30,27 @@ class ExperimentTableTest {
     }
 
     @Test
+    void theUltrasequencerWindowIsRecognisedByItsTitle() {
+        assertTrue(ExperimentTable.isUltrasequencerTitle("Ultrasequencer (High)"));
+        assertTrue(ExperimentTable.isUltrasequencerTitle("Ultrasequencer (Metaphysical)"));
+        assertTrue(ExperimentTable.isUltrasequencerTitle("Ultrasequencer (Transcendent)"));
+    }
+
+    @Test
+    void otherWindowsAreNotTheUltrasequencer() {
+        assertFalse(ExperimentTable.isUltrasequencerTitle("Ultrasequencer"), "ohne die Stufe");
+        assertFalse(ExperimentTable.isUltrasequencerTitle("Chronomatron (High)"));
+        assertFalse(ExperimentTable.isUltrasequencerTitle("Superpairs (High)"));
+        assertFalse(ExperimentTable.isUltrasequencerTitle("Ultrasequencer (High) extra"));
+        assertFalse(ExperimentTable.isUltrasequencerTitle(""));
+        assertFalse(ExperimentTable.isUltrasequencerTitle(null));
+    }
+
+    @Test
     void onlyAWrongClickIsBlockedAndOnlyWithTheSwitchOn() {
-        assertTrue(ExperimentTable.shouldBlock(Verdict.WRONG, true));
-        assertFalse(ExperimentTable.shouldBlock(Verdict.WRONG, false), "Sperre aus: der falsche Klick geht durch");
-        assertFalse(ExperimentTable.shouldBlock(Verdict.CORRECT, true));
-        assertFalse(ExperimentTable.shouldBlock(Verdict.IGNORED, true), "nicht dran: nichts sperren");
+        assertTrue(ExperimentTable.shouldBlock(true, true));
+        assertFalse(ExperimentTable.shouldBlock(true, false), "Sperre aus: der falsche Klick geht durch");
+        assertFalse(ExperimentTable.shouldBlock(false, true), "kein falscher Klick: nichts sperren");
+        assertFalse(ExperimentTable.shouldBlock(false, false));
     }
 }
