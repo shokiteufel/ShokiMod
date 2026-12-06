@@ -305,7 +305,7 @@ public final class FeatureGate {
      * und der Kasten kannte nur, was Chat und Pet-Menue hergaben.
      */
     public static boolean petHud() {
-        return ModConfig.INSTANCE.hud.pet.showHud;
+        return ModConfig.INSTANCE.inventory.pets.petHud.showHud;
     }
 
     /** Der Teilen-Vorschlag sucht alle halbe Sekunde den naechsten Hotspot, die Taste fragt jeden Tick - nur wenn eines an ist */

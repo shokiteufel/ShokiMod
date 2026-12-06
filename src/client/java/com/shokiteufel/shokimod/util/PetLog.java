@@ -41,7 +41,7 @@ public final class PetLog {
 
     /** Ist das Protokoll an? Von Haus aus nein (seit 1.19.13); der Schalter steht im verborgenen Reiter "Logs" - Suchwort "log" */
     public static boolean enabled() {
-        return ModConfig.INSTANCE.logs.petLog;
+        return ModConfig.INSTANCE.inventory.pets.petLog;
     }
 
     /** Wo die Datei liegt - fuer die Diagnose */

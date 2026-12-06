@@ -273,6 +273,23 @@ public class ModConfig extends Config {
             inv.petExpTooltip = null;
             moved = true;
         }
+        // Seit 2.12.7 stehen die Pet-Funktionen aus HUD, Alerts und Logs unter Inventory > Pets
+        if (config.hud != null && config.hud.pet != null) {
+            inv.pets.petHud = config.hud.pet;
+            config.hud.pet = null;
+            moved = true;
+        }
+        if (config.chat != null && config.chat.petMax != null) {
+            inv.pets.petMax = config.chat.petMax;
+            config.chat.petMax = null;
+            moved = true;
+        }
+        if (config.logs != null && config.logs.petLog != null) {
+            // Ein gespeichertes "aus" aendert nichts (die Vorgabe ist aus), ein "an" zieht mit um
+            if (config.logs.petLog) inv.pets.petLog = true;
+            config.logs.petLog = null;
+            moved = true;
+        }
         return moved;
     }
 
@@ -310,6 +327,9 @@ public class ModConfig extends Config {
         if (c.inventory.pets.petLevel == null) c.inventory.pets.petLevel = new PetLevelCategory();
         // Pet exp tooltip: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.pets.petExpTooltip == null) c.inventory.pets.petExpTooltip = new PetExpTooltipCategory();
+        // Pet panel und Pet maxed (seit 2.12.7 hier): fehlt der Block, gilt die Vorgabe
+        if (c.inventory.pets.petHud == null) c.inventory.pets.petHud = new PetHudCategory();
+        if (c.inventory.pets.petMax == null) c.inventory.pets.petMax = new PetMaxCategory();
         // Hunting Box value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.sacks.huntingBoxValue == null) c.inventory.sacks.huntingBoxValue = new HuntingBoxValueCategory();
         if (c.inventory.sacks.huntingBoxValue.mode == null) c.inventory.sacks.huntingBoxValue.mode = SackValueMode.INSTANT_SELL;
@@ -1056,13 +1076,14 @@ public class ModConfig extends Config {
 
         // Das Pet-Item steht seit 1.19.4 von Haus aus in einer eigenen Zeile unter dem Namen. Einmal auch fuer
         // alle, die es bisher nicht eingeschaltet hatten - der Schalter bleibt, wer es danach abschaltet, behaelt das
-        if (INSTANCE.hud.pet != null && (INSTANCE.hud.pet.heldItemIconScale < 0.4f || INSTANCE.hud.pet.heldItemIconScale > 1.0f)) {
-            INSTANCE.hud.pet.heldItemIconScale = 0.75f;
+        PetHudCategory petHud = INSTANCE.inventory.pets.petHud;
+        if (petHud != null && (petHud.heldItemIconScale < 0.4f || petHud.heldItemIconScale > 1.0f)) {
+            petHud.heldItemIconScale = 0.75f;
         }
-        if (INSTANCE.hud.pet != null && INSTANCE.hud.pet.heldItemLineVersion < 1) {
-            INSTANCE.hud.pet.showHeldItem = true;
-            INSTANCE.hud.pet.heldItemOwnLine = true;
-            INSTANCE.hud.pet.heldItemLineVersion = 1;
+        if (petHud != null && petHud.heldItemLineVersion < 1) {
+            petHud.showHeldItem = true;
+            petHud.heldItemOwnLine = true;
+            petHud.heldItemLineVersion = 1;
             INSTANCE.saveNow();
         }
 
@@ -1152,11 +1173,11 @@ public class ModConfig extends Config {
                         () -> INSTANCE.fishing.rareCatch.sound,
                         picked -> INSTANCE.fishing.rareCatch.sound = picked,
                         1.0f)));
-        INSTANCE.chat.petMax.openSound = () -> Minecraft.getInstance().execute(() ->
+        INSTANCE.inventory.pets.petMax.openSound = () -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(new SoundPickerScreen(
                         Minecraft.getInstance().gui.screen(),
-                        () -> INSTANCE.chat.petMax.sound,
-                        picked -> INSTANCE.chat.petMax.sound = picked,
+                        () -> INSTANCE.inventory.pets.petMax.sound,
+                        picked -> INSTANCE.inventory.pets.petMax.sound = picked,
                         1.0f)));
         INSTANCE.effects.openSound = () -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(new SoundPickerScreen(
@@ -1181,7 +1202,7 @@ public class ModConfig extends Config {
                 Minecraft.getInstance().setScreenAndShow(new com.shokiteufel.shokimod.gui.AreaPickerScreen(
                         Minecraft.getInstance().gui.screen(), "Maps: Forge panel", INSTANCE.hud.areasFor("FORGE"),
                         "Nothing selected - the panel shows on every map", INSTANCE::saveNow)));
-        INSTANCE.chat.petMax.test = () -> Minecraft.getInstance().execute(
+        INSTANCE.inventory.pets.petMax.test = () -> Minecraft.getInstance().execute(
                 com.shokiteufel.shokimod.handler.PetMaxAlert::test);
         INSTANCE.bugHunt.testSound = () -> Minecraft.getInstance().execute(() ->
                 com.shokiteufel.shokimod.util.ModSound.playUi(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f,
@@ -6539,7 +6560,7 @@ public class ModConfig extends Config {
      */
     public static class PetsCategory {
 
-        @ConfigOption(name = "Pets", desc = "Everything for pets in your windows, one folder for each function: the level number in the icon and the experience towards level 100 in the tooltip.")
+        @ConfigOption(name = "Pets", desc = "Everything about pets, one folder for each function: the pet panel on screen, the level number in the icon, the experience towards level 100 in the tooltip and the alert when a pet reaches its highest level; plus the pet log.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6552,6 +6573,24 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its description shows how much experience it has towards level 100 (or 200). Idea from SkyHanni.")
         @Accordion
         public PetExpTooltipCategory petExpTooltip = new PetExpTooltipCategory();
+
+        /** Der Pet-Kasten: bis 2.12.6 ein eigener Reiter "Pet" im HUD, seit 2.12.7 hier (Auftrag des Users, 6.12.: alle Pet-Funktionen in einen Reiter) */
+        @Expose
+        @ConfigOption(name = "Pet panel", desc = "The active pet on screen: name, level and how far it is to the next one. The progress comes from the pet menu, so it updates whenever you open it. Move and resize it in /shoki hud. (Until 2.12.6 this was the tab Pet under HUD.)")
+        @Accordion
+        public PetHudCategory petHud = new PetHudCategory();
+
+        /** Die Meldung bei Hoechststufe: bis 2.12.6 ein eigener Reiter "Pet maxed" unter Alerts, seit 2.12.7 hier */
+        @Expose
+        @ConfigOption(name = "Pet maxed", desc = "Announces a pet reaching its highest level, with what levelling it brought. Ported from Feesh. (Until 2.12.6 this was the tab Pet maxed under Alerts.)")
+        @Accordion
+        public PetMaxCategory petMax = new PetMaxCategory();
+
+        /** Das Pet-Protokoll: bis 2.12.6 im Reiter Logs, seit 2.12.7 hier (der Reiter Logs zeigt sich weiter bei der Suche nach "log") */
+        @Expose
+        @ConfigOption(name = "Pet log", desc = "Writes what the mod reads and decides about your pets - the Autopet line with its hover text, the tab list, the pet menu - into logs/shokimod-pet.log, next to latest.log. Small, pets only. Hand the file over when the panel shows the wrong pet. (Until 2.12.6 this was under Logs.)")
+        @ConfigEditorBoolean
+        public boolean petLog = false;
     }
 
     /**
@@ -9544,10 +9583,12 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean positionLog = false;
 
+        /**
+         * Bis 2.12.6 stand der Schalter hier; seit 2.12.7 steht er unter Inventory > Pets > Pet log ({@link PetsCategory#petLog}). Nur noch zum Lesen alter Dateien
+         * ({@link ModConfig#migrateInventoryGroups}): ein gespeichertes "an" zieht einmal um, danach ist das Feld leer und wird nicht mehr gespeichert.
+         */
         @Expose
-        @ConfigOption(name = "Pet log", desc = "Writes what the mod reads and decides about your pets - the Autopet line with its hover text, the tab list, the pet menu - into logs/shokimod-pet.log, next to latest.log. Small, pets only. Hand the file over when the panel shows the wrong pet.")
-        @ConfigEditorBoolean
-        public boolean petLog = false;
+        public Boolean petLog = null;
 
         @Expose
         @ConfigOption(name = "Profit diagnostics", desc = "Writes every counted find, every suppressed one and every batch that came in through a window into the log. Only for troubleshooting - switch it on for one run, then send the log.")
@@ -10349,9 +10390,12 @@ public class ModConfig extends Config {
         @Expose
         public DayHudCategory day = new DayHudCategory();
 
+        /**
+         * Bis 2.12.6 ein eigener Reiter "Pet" im HUD; seit 2.12.7 steht der Kasten unter Inventory > Pets > Pet panel ({@link PetsCategory#petHud}). Dieses Feld gibt es nur noch,
+         * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um, danach ist es leer und wird nicht mehr gespeichert.
+         */
         @Expose
-        @Category(name = "Pet", desc = "The active pet: name, level and how far it is to the next one. The progress comes from the pet menu, so it updates whenever you open it.")
-        public PetHudCategory pet = new PetHudCategory();
+        public PetHudCategory pet = null;
 
         @Expose
         @Category(name = "Performance", desc = "Frames per second, how fast the server is running, and the ping - each one on its own.")
@@ -10676,9 +10720,12 @@ public class ModConfig extends Config {
         @Category(name = "Rare Loot", desc = "Rare drops from chat, priced on the bazaar and auction house. Three tiers with their own reactions, and sharing to your party or guild.")
         public RareLootCategory rareLoot = new RareLootCategory();
 
+        /**
+         * Bis 2.12.6 ein eigener Reiter "Pet maxed" unter Alerts; seit 2.12.7 steht die Funktion unter Inventory > Pets > Pet maxed ({@link PetsCategory#petMax}). Nur noch zum Lesen
+         * alter Dateien ({@link ModConfig#migrateInventoryGroups}): was dort steht, zieht einmal um, danach ist es leer.
+         */
         @Expose
-        @Category(name = "Pet maxed", desc = "Announces a pet reaching its highest level, with what levelling it brought. Ported from Feesh.")
-        public PetMaxCategory petMax = new PetMaxCategory();
+        public PetMaxCategory petMax = null;
 
         @Expose
         @Category(name = "Banner", desc = "How the drop banners look: try all twenty, then place, size and colour each tier in the HUD editor.")

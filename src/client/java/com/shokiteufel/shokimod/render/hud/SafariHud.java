@@ -63,7 +63,7 @@ public final class SafariHud {
                 case PROFIT -> ModConfig.INSTANCE.profit.enabled && ModConfig.INSTANCE.profit.showHud
                         && !(ModConfig.INSTANCE.profit.hideInDungeons && com.shokiteufel.shokimod.handler.DungeonLauf.imDungeon());
                 case MINING -> ModConfig.INSTANCE.mining.hud.showHud;
-                case PET -> ModConfig.INSTANCE.hud.pet.showHud;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.showHud;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.showHud;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.enabled && ModConfig.INSTANCE.fishing.tracker.showHud
                         && com.shokiteufel.shokimod.handler.SeaCreatureTracker.shownNow();
@@ -222,7 +222,7 @@ public final class SafariHud {
                         || com.shokiteufel.shokimod.scanner.MiningState.onMiningIsland();
             }
             if (this == PET) {
-                return ModConfig.INSTANCE.hud.pet.visibility == ModConfig.HudVisibility.EVERYWHERE
+                return ModConfig.INSTANCE.inventory.pets.petHud.visibility == ModConfig.HudVisibility.EVERYWHERE
                         || com.shokiteufel.shokimod.scanner.MiningState.onMiningIsland();
             }
             if (this == PERFORMANCE) {
@@ -242,7 +242,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudX;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudX;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudX;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudX;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudX;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudX;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudX;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudX;
@@ -285,7 +285,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudY;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudY;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudY;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudY;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudY;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudY;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudY;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudY;
@@ -328,7 +328,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudScale;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudScale;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudScale;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudScale;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudScale;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudScale;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudScale;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudScale;
@@ -393,8 +393,8 @@ public final class SafariHud {
                     ModConfig.INSTANCE.mining.hud.hudY = y;
                 }
                 case PET -> {
-                    ModConfig.INSTANCE.hud.pet.hudX = x;
-                    ModConfig.INSTANCE.hud.pet.hudY = y;
+                    ModConfig.INSTANCE.inventory.pets.petHud.hudX = x;
+                    ModConfig.INSTANCE.inventory.pets.petHud.hudY = y;
                 }
                 case PERFORMANCE -> {
                     ModConfig.INSTANCE.hud.performance.hudX = x;
@@ -526,7 +526,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudAlpha;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudAlpha;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudOpacity;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudOpacity;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudOpacity;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudOpacity;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudAlpha;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudAlpha;
@@ -572,7 +572,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudAlpha = clamped;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudAlpha = clamped;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudOpacity = clamped;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudOpacity = clamped;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudOpacity = clamped;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudOpacity = clamped;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudAlpha = clamped;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudAlpha = clamped;
@@ -616,7 +616,7 @@ public final class SafariHud {
                 case GUILD -> ModConfig.INSTANCE.guild.events.hudScale = clamped;
                 case PROFIT -> ModConfig.INSTANCE.profit.hudScale = clamped;
                 case MINING -> ModConfig.INSTANCE.mining.hud.hudScale = clamped;
-                case PET -> ModConfig.INSTANCE.hud.pet.hudScale = clamped;
+                case PET -> ModConfig.INSTANCE.inventory.pets.petHud.hudScale = clamped;
                 case PERFORMANCE -> ModConfig.INSTANCE.hud.performance.hudScale = clamped;
                 case SEATRACKER -> ModConfig.INSTANCE.fishing.tracker.hudScale = clamped;
                 case EFFECTS -> ModConfig.INSTANCE.effects.hudScale = clamped;

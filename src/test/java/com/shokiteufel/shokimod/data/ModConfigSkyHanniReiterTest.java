@@ -119,7 +119,8 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(List.of("Sacks & storage", "Sack value", "Sack overview", "Chest value", "Hunting Box value"), folderHeads(sacks));
         ProcessedCategory pets = nach(e, "InventoryCategory.pets");
         assertNotNull(pets);
-        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip"), folderHeads(pets));
+        // Seit 2.12.7 auch die Pet-Funktionen aus HUD (Pet panel), Alerts (Pet maxed) und Logs (Pet log, ein Schalter ohne Ordner)
+        assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log"), folderHeads(pets));
     }
 
     /** Die Kopfzeilen eines Reiters: der Infotext und je Ordner der Kopf (die Eintraege im Ordner haben eine Ordner-Nummer, der Kopf selbst keine) */

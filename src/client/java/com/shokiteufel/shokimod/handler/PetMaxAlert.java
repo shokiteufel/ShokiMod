@@ -35,7 +35,7 @@ public final class PetMaxAlert {
     }
 
     private static ModConfig.PetMaxCategory cfg() {
-        return ModConfig.INSTANCE.chat.petMax;
+        return ModConfig.INSTANCE.inventory.pets.petMax;
     }
 
     /**

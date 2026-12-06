@@ -79,7 +79,7 @@ public final class PetHud {
     }
 
     private static ModConfig.PetHudCategory cfg() {
-        return ModConfig.INSTANCE.hud.pet;
+        return ModConfig.INSTANCE.inventory.pets.petHud;
     }
 
     /**

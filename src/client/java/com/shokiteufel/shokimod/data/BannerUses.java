@@ -107,10 +107,10 @@ public final class BannerUses {
                 "Classic band",
                 () -> resolved(ModConfig.INSTANCE.fishing.hotspot.warningDesign)));
         out.add(new Use("Pet maxed", "Pet", "A pet reaches its top level",
-                () -> ModConfig.INSTANCE.chat.petMax.bannerDesign,
-                name -> ModConfig.INSTANCE.chat.petMax.bannerDesign = name,
+                () -> ModConfig.INSTANCE.inventory.pets.petMax.bannerDesign,
+                name -> ModConfig.INSTANCE.inventory.pets.petMax.bannerDesign = name,
                 "",
-                () -> resolved(ModConfig.INSTANCE.chat.petMax.bannerDesign)));
+                () -> resolved(ModConfig.INSTANCE.inventory.pets.petMax.bannerDesign)));
         out.add(new Use("Guild events", "Guild", "The guild event start and end banners",
                 () -> ModConfig.INSTANCE.guild.events.bannerDesign,
                 name -> ModConfig.INSTANCE.guild.events.bannerDesign = name,

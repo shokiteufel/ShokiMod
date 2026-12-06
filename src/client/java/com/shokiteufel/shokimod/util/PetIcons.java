@@ -248,7 +248,7 @@ public final class PetIcons {
      * Systemnachricht, die nur hier ankommt.
      */
     private static void announceOverflow(String petName, int level) {
-        if (!ModConfig.INSTANCE.hud.pet.announceOverflow) return;
+        if (!ModConfig.INSTANCE.inventory.pets.petHud.announceOverflow) return;
         lastAnnounced = "Your " + petName + " leveled up to level " + level + "!";
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         if (client == null) return;   // ohne laufendes Spiel gibt es niemanden zu benachrichtigen

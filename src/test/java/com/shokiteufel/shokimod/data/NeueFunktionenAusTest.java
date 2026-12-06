@@ -28,7 +28,7 @@ class NeueFunktionenAusTest {
             gezaehlt++;
             assertFalse(f.getBoolean(logs), "Log-Schalter muss von Haus aus aus sein: " + f.getName());
         }
-        assertEquals(true, gezaehlt >= 6, "gefunden: " + gezaehlt + " Schalter (petLog, profitDiagnostics, mobGlowDiagnostics, deployableLog, perfLog, kernLog)");
+        assertEquals(true, gezaehlt >= 5, "gefunden: " + gezaehlt + " Schalter (profitDiagnostics, mobGlowDiagnostics, deployableLog, perfLog, kernLog; der Pet-Schalter wohnt seit 2.12.7 unter Inventory > Pets)");
     }
 
     @Test
