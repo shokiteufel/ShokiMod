@@ -1665,7 +1665,7 @@ public class ModConfig extends Config {
     public SafariCategory safari = new SafariCategory();
 
     @Expose
-    @Category(name = "Dojo", desc = "Helpers for Master Tao's Dojo on the Crimson Isle, one switch per test. Each helper comes in its own version; the ones that are not here yet are on the way. Everything is off until you turn it on. Idea from Skyblocker.")
+    @Category(name = "Dojo", desc = "Helpers for Master Tao's Dojo on the Crimson Isle, one switch per test: Force, Stamina, Mastery, Discipline, Swiftness, Control and Tenacity. Everything is off until you turn it on. Idea from Skyblocker.")
     public DojoCategory dojo = new DojoCategory();
 
     @Expose
@@ -11540,7 +11540,7 @@ public class ModConfig extends Config {
      */
     public static class DojoCategory {
 
-        @ConfigOption(name = "Dojo", desc = "Helpers for the tests of Master Tao's Dojo on the Crimson Isle (Challenges). The test is recognised from Master Tao's lines in chat, so nothing else is needed. One switch per test; every helper arrives in its own version. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Dojo", desc = "Helpers for the tests of Master Tao's Dojo on the Crimson Isle (Challenges). The test is recognised from Master Tao's lines in chat, so nothing else is needed. One switch per test. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -11573,6 +11573,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Tenacity helper", desc = "In the Test of Tenacity: draws a red line along the path of every fireball and colours the block it is going to hit red, so you can see which paths to dodge. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean tenacity = false;
+
+        @Expose
+        @ConfigOption(name = "Stamina helper", desc = "In the Test of Stamina: colours the holes in the walls that rush at you - green while the hole is still coming at you, orange once you are through the wall. The walls and holes are read from the blocks around the middle of the arena, every third tick. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean stamina = false;
     }
 
     public static class SafariCategory {

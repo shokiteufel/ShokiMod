@@ -42,6 +42,8 @@ public class WorldTextRenderMixin {
         com.shokiteufel.shokimod.handler.DojoControl.emitGizmos(client, partialTicks);
         // Dojo > Tenacity helper: die Bahnen der Feuerbaelle
         com.shokiteufel.shokimod.handler.DojoTenacity.emitGizmos(client);
+        // Dojo > Stamina helper: die Loecher in den Waenden
+        com.shokiteufel.shokimod.handler.DojoStamina.emitGizmos(client);
         com.shokiteufel.shokimod.render.DeployableRangeRenderer.emitGizmos(client);
         FireVeilRenderer.emitGizmos(client, partialTicks);
         com.shokiteufel.shokimod.render.SeaCreatureBoxRenderer.emitGizmos(client, partialTicks);
