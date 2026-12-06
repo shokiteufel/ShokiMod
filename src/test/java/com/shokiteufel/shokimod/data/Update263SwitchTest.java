@@ -92,6 +92,7 @@ class Update263SwitchTest {
         g.put("dojoSwiftness", FeatureGate::dojoSwiftness);
         g.put("dojoMastery", FeatureGate::dojoMastery);
         g.put("dojoControl", FeatureGate::dojoControl);
+        g.put("dojoTenacity", FeatureGate::dojoTenacity);
         g.put("chatFilters", FeatureGate::chatFilters);
         g.put("chatFiltersLocation", FeatureGate::chatFiltersLocation);
         g.put("chatFiltersDungeon", FeatureGate::chatFiltersDungeon);

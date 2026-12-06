@@ -11568,6 +11568,11 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Control helper", desc = "In the Test of Control: draws a box where to aim at the wither skeleton - a little ahead of where it is running, as far as it gets while your arrow flies and your connection's delay passes. The box turns green when your crosshair is on it. Off until you turn it on. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean control = false;
+
+        @Expose
+        @ConfigOption(name = "Tenacity helper", desc = "In the Test of Tenacity: draws a red line along the path of every fireball and colours the block it is going to hit red, so you can see which paths to dodge. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigEditorBoolean
+        public boolean tenacity = false;
     }
 
     public static class SafariCategory {

@@ -40,6 +40,8 @@ public class WorldTextRenderMixin {
         com.shokiteufel.shokimod.handler.DojoMastery.emitGizmos(client);
         // Dojo > Control helper: der Zielkasten am Wither-Skelett
         com.shokiteufel.shokimod.handler.DojoControl.emitGizmos(client, partialTicks);
+        // Dojo > Tenacity helper: die Bahnen der Feuerbaelle
+        com.shokiteufel.shokimod.handler.DojoTenacity.emitGizmos(client);
         com.shokiteufel.shokimod.render.DeployableRangeRenderer.emitGizmos(client);
         FireVeilRenderer.emitGizmos(client, partialTicks);
         com.shokiteufel.shokimod.render.SeaCreatureBoxRenderer.emitGizmos(client, partialTicks);

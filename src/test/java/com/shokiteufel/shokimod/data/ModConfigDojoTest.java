@@ -18,6 +18,7 @@ class ModConfigDojoTest {
         assertFalse(c.dojo.swiftness, "Swiftness helper");
         assertFalse(c.dojo.mastery, "Mastery helper");
         assertFalse(c.dojo.control, "Control helper");
+        assertFalse(c.dojo.tenacity, "Tenacity helper");
     }
 
     @Test
@@ -119,6 +120,28 @@ class ModConfigDojoTest {
             assertTrue(FeatureGate.dojo(), "Control allein reicht, dass die Chatzeilen gelesen werden");
             ModConfig.INSTANCE.update263.enabled = false;
             assertFalse(FeatureGate.dojoControl(), "mit dem 26.3-Schalter aus: ruht");
+            assertFalse(FeatureGate.dojo());
+        } finally {
+            ModConfig.INSTANCE = saved;
+        }
+    }
+
+    @Test
+    void theTenacitySwitchSurvivesSavingAndLoadingAndTheGateNeedsItAndTheSwitchOf263() {
+        ModConfig fresh = new ModConfig();
+        fresh.dojo.tenacity = true;
+        assertTrue(ModConfig.GSON.fromJson(ModConfig.GSON.toJson(fresh), ModConfig.class).dojo.tenacity);
+        ModConfig old = ModConfig.GSON.fromJson("{\"dojo\":{\"discipline\":true,\"force\":true,\"swiftness\":true,\"mastery\":true,\"control\":true}}", ModConfig.class);
+        assertFalse(old.dojo.tenacity, "eine Datei von vorher kennt den Schalter nicht: aus");
+        ModConfig saved = ModConfig.INSTANCE;
+        try {
+            ModConfig.INSTANCE = new ModConfig();
+            assertFalse(FeatureGate.dojoTenacity(), "Schalter aus");
+            ModConfig.INSTANCE.dojo.tenacity = true;
+            assertTrue(FeatureGate.dojoTenacity());
+            assertTrue(FeatureGate.dojo(), "Tenacity allein reicht, dass die Chatzeilen gelesen werden");
+            ModConfig.INSTANCE.update263.enabled = false;
+            assertFalse(FeatureGate.dojoTenacity(), "mit dem 26.3-Schalter aus: ruht");
             assertFalse(FeatureGate.dojo());
         } finally {
             ModConfig.INSTANCE = saved;

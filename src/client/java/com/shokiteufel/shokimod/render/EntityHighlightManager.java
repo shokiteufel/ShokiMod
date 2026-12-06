@@ -178,7 +178,7 @@ public class EntityHighlightManager {
         // Die Fehlersuche ist selbst eine Funktion: ist sie an, darf sie melden, dass
         // gerade nichts eingestellt ist - sonst schwiege genau der Fall, den man sucht
         // Dojo > Discipline helper: laeuft nur im Test, schreibt aber in dieselben Mengen - darum hier mit gefragt
-        boolean wanted = FeatureGate.mobMarkers() || com.shokiteufel.shokimod.handler.DojoDiscipline.active() || com.shokiteufel.shokimod.handler.DojoForce.active() || com.shokiteufel.shokimod.handler.DojoControl.active();
+        boolean wanted = FeatureGate.mobMarkers() || com.shokiteufel.shokimod.handler.DojoDiscipline.active() || com.shokiteufel.shokimod.handler.DojoForce.active() || com.shokiteufel.shokimod.handler.DojoControl.active() || com.shokiteufel.shokimod.handler.DojoTenacity.active();
         if (!wanted && nothingHeld() && !CustomMobDebug.enabled()) return;
 
         customGlowColors.clear();
@@ -224,6 +224,8 @@ public class EntityHighlightManager {
         com.shokiteufel.shokimod.handler.DojoForce.mark(client);
         // Dojo > Control helper: alle drei Ticks messen, wohin das Skelett laeuft
         com.shokiteufel.shokimod.handler.DojoControl.tick(client);
+        // Dojo > Tenacity helper: die Bahnen der Feuerbaelle jeden Tick neu berechnen
+        com.shokiteufel.shokimod.handler.DojoTenacity.tick(client);
 
         // Die Stern-Mobs im Dungeon: ob man dort steht, kommt aus der Tab-Liste und der Seitenleiste und wird zweimal je Sekunde gelesen
         if (StarMobTarget.enabled() && ++starTicks >= 10) {

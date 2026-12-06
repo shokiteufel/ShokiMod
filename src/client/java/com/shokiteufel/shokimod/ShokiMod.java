@@ -91,6 +91,8 @@ public class ShokiMod implements ClientModInitializer {
             com.shokiteufel.shokimod.handler.RubberbandLog.init();
             // Dojo: die Block-Updates fuer die Helfer, die auf Bloecke schauen (nur gelesen, nur mit einem Helfer an)
             com.shokiteufel.shokimod.handler.DojoBlocks.init();
+            // Dojo > Tenacity helper: neue und verschwundene Armor Stands, Flammen-Partikel
+            com.shokiteufel.shokimod.handler.DojoTenacity.init();
         } catch (Throwable t) {
             com.mojang.logging.LogUtils.getLogger().error("ShokiMod Pakete: Start fehlgeschlagen, die Paket-Schicht bleibt aus", t);
         }
