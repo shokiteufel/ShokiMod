@@ -215,6 +215,19 @@ public final class SackOverview {
     }
 
     /**
+     * Rein: Wie {@link #entriesOf}, aber mit den leeren Posten (Menge 0). Ein leerer Posten sagt, dass der Sack diesen Gegenstand jetzt nicht mehr hat: ein aelterer Scan von /pv, der noch eine
+     * Menge nennt, darf dann nicht mehr gelten (Meldung des Users 7.12., Bild: Red Gift 19.319x in der Liste, im Events Sack "Stored: 0/155.2k - Empty sack!").
+     */
+    static List<Entry> entriesWithEmpty(List<SackValue.Stack> stacks) {
+        List<Entry> out = new ArrayList<>(stacks.size());
+        for (SackValue.Stack stack : stacks) {
+            if (stack.amount() < 0) continue;
+            out.add(new Entry(stack.name(), stack.colour(), stack.amount(), stack.ids()));
+        }
+        return out;
+    }
+
+    /**
      * Rein: Alle Posten mit Preis, nach Wert sortiert, der groesste zuerst (bei gleichem Wert nach dem Namen). Posten ohne Preis stehen nicht darin. {@code price} nennt den Preis je Stueck
      * zu den Kennungen eines Postens, oder null/0/negativ, wenn es keinen gibt.
      */
@@ -561,12 +574,14 @@ public final class SackOverview {
     /**
      * Rein: Die Posten aller Quellen zu einer Liste, ein Posten je Name ({@link #itemKey}). Hypixels eigene Zeile gilt immer (sie ist gerade gelesen). Sonst gilt je Name der neuere Stand: der
      * Scan von /pv, wenn er nicht aelter ist als der letzte gelesene Sack mit diesem Gegenstand, sonst die Summe der Saecke (derselbe Gegenstand in zwei Saecken wird zusammengezaehlt).
+     * Ein leerer Posten (Menge 0) aus einem Sack-Fenster zaehlt mit: ist er neuer als der Scan, ist die Summe 0 und der Gegenstand steht nicht in der Liste. Leere Posten aus anderen Quellen
+     * werden uebergangen.
      */
     static List<Entry> mergeSources(List<Tagged> all) {
         Map<String, Group> groups = new LinkedHashMap<>();
         for (Tagged t : all) {
             Entry entry = t.entry();
-            if (entry == null || entry.amount() <= 0) continue;
+            if (entry == null || entry.amount() < 0 || (entry.amount() == 0 && t.source() != WINDOW)) continue;
             String key = itemKey(entry.name());
             if (key.isEmpty()) continue;
             Group g = groups.computeIfAbsent(key, k -> new Group());
@@ -588,9 +603,11 @@ public final class SackOverview {
         }
         List<Entry> out = new ArrayList<>(groups.size());
         for (Group g : groups.values()) {
-            if (g.hypixel != null) out.add(g.hypixel);
-            else if (g.scan != null && (g.window == null || g.scanAt >= g.windowAt)) out.add(withAmount(g.scan, g.scanAmount));
-            else out.add(withAmount(g.window, g.windowAmount));
+            Entry pick;
+            if (g.hypixel != null) pick = g.hypixel;
+            else if (g.scan != null && (g.window == null || g.scanAt >= g.windowAt)) pick = withAmount(g.scan, g.scanAmount);
+            else pick = withAmount(g.window, g.windowAmount);
+            if (pick.amount() > 0) out.add(pick);
         }
         return out;
     }
@@ -646,7 +663,7 @@ public final class SackOverview {
         String key = sackKey(title);
         if (key.isEmpty()) return;
         List<Stored> now = new ArrayList<>();
-        for (Entry entry : entriesOf(stacks)) {
+        for (Entry entry : entriesWithEmpty(stacks)) {
             Stored stored = new Stored();
             stored.name = entry.name();
             stored.colour = entry.colour();
@@ -690,7 +707,7 @@ public final class SackOverview {
         for (Map.Entry<String, List<Stored>> sack : current().entrySet()) {
             int source = PV_KEY.equals(sack.getKey()) ? SCAN : WINDOW;
             for (Stored stored : sack.getValue()) {
-                if (stored.name == null || stored.amount <= 0 || isLegacyGem(stored)) continue;
+                if (stored.name == null || stored.amount < 0 || isLegacyGem(stored)) continue;
                 out.add(new Tagged(new Entry(stored.name, stored.colour == null ? "§f" : stored.colour, stored.amount, stored.ids == null ? List.of() : List.copyOf(stored.ids)), stored.at, source));
             }
         }

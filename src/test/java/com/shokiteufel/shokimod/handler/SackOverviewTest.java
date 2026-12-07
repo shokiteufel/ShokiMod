@@ -399,6 +399,40 @@ class SackOverviewTest {
     }
 
     @Test
+    void anEmptiedItemInASackOpenedAfterTheScanDropsTheScanAmount() {
+        // Red Gift: der Scan von /pv nennt 19.319, der danach geoeffnete Events Sack hat 0 ("Empty sack!")
+        List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 19_319, "R"), 200, SackOverview.SCAN), tag(entry("Red Gift", 0, "R"), 300, SackOverview.WINDOW)));
+        assertTrue(merged.isEmpty());
+    }
+
+    @Test
+    void anEmptyItemInASackOpenedBeforeTheScanLeavesTheScanAmount() {
+        List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 0, "R"), 100, SackOverview.WINDOW), tag(entry("Red Gift", 19_319, "R"), 200, SackOverview.SCAN)));
+        assertEquals(1, merged.size());
+        assertEquals(19_319L, merged.get(0).amount());
+    }
+
+    @Test
+    void anEmptyItemInOneSackDoesNotHideTheSameItemInAnother() {
+        List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 0, "B"), 300, SackOverview.WINDOW), tag(entry("Raw Salmon", 5, "B"), 300, SackOverview.WINDOW)));
+        assertEquals(1, merged.size());
+        assertEquals(5L, merged.get(0).amount());
+    }
+
+    @Test
+    void hypixelsOwnLineStillBeatsAnEmptyWindow() {
+        Entry hypixel = new Entry("Red Gift", "§c", 100, List.of("R"), 5_000L);
+        List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 0, "R"), 400, SackOverview.WINDOW), tag(hypixel, 300, SackOverview.HYPIXEL)));
+        assertEquals(1, merged.size());
+        assertEquals(100L, merged.get(0).amount());
+    }
+
+    @Test
+    void anEmptyLineFromHypixelOrTheScanIsLeftOut() {
+        assertTrue(SackOverview.mergeSources(List.of(tag(entry("Zero", 0, "A"), 1, SackOverview.SCAN), tag(entry("Zero", 0, "A"), 1, SackOverview.HYPIXEL))).isEmpty());
+    }
+
+    @Test
     void emptyItemsAreLeftOut() {
         assertTrue(SackOverview.mergeSources(List.of(tag(entry("Zero", 0, "A"), 1, SackOverview.WINDOW), tag(entry("   ", 5, "A"), 1, SackOverview.WINDOW))).isEmpty());
     }
@@ -576,6 +610,15 @@ class SackOverviewTest {
         assertEquals(1, entries.size());
         assertEquals("Raw Salmon", entries.get(0).name());
         assertEquals(4096L, entries.get(0).amount());
+    }
+
+    @Test
+    void theEntriesWithEmptyOnesKeepTheEmptyItemsToo() {
+        List<SackValue.Stack> stacks = List.of(new SackValue.Stack(10, "Raw Salmon", "§f", 4096, List.of("RAW_SALMON")), new SackValue.Stack(11, "Red Gift", "§c", 0, List.of("RED_GIFT")));
+        List<Entry> entries = SackOverview.entriesWithEmpty(stacks);
+        assertEquals(2, entries.size());
+        assertEquals("Red Gift", entries.get(1).name());
+        assertEquals(0L, entries.get(1).amount());
     }
 
     // ------------------------------------------------------------------ Namen der Saecke
