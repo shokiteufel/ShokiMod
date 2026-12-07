@@ -72,7 +72,7 @@ public final class ShinyAlert {
         if (connection == null) return;
 
         ShokiMod.LOGGER.info("[Shiny] calling the party: {}", CALL);
-        connection.sendCommand("pc " + CALL);
+        com.shokiteufel.shokimod.handler.PartyChat.send(connection, CALL);
     }
 
     /**

@@ -195,8 +195,7 @@ public final class RareCatchAlert {
         String text = doppelt
                 ? "--> DOUBLE HOOK! Two " + gross + "s have spawned <--"
                 : "--> " + artikel(gross) + " " + gross + " has spawned <--";
-        client.getConnection().sendCommand("pc " + text);
-        ShokiMod.LOGGER.info("[RareCatch] shared to party: {}", text);
+        if (PartyChat.send(client.getConnection(), text)) ShokiMod.LOGGER.info("[RareCatch] shared to party: {}", text);
     }
 
     /** "An" vor einem Selbstlaut, sonst "A" - so steht es auch in Feeshs Zeilen */

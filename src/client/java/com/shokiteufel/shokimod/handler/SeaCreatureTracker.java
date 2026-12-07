@@ -239,7 +239,7 @@ public final class SeaCreatureTracker {
         } else {
             text = "to less Hooks to post \uD83D\uDE1E";
         }
-        client.getConnection().sendCommand("pc " + text);
+        PartyChat.send(client.getConnection(), text);
     }
 
     /** Meeresbewohner je Stunde: Double Hooks sind schon doppelt gezaehlt, Blood Shots kommen dazu */

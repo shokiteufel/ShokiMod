@@ -402,7 +402,7 @@ public final class MiningState {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return;
         ShokiMod.LOGGER.info("[Mining] telling the party: {}", text);
-        connection.sendCommand("pc " + text);
+        com.shokiteufel.shokimod.handler.PartyChat.send(connection, text.toString());
     }
 
     /** Eine Chatzeile auf die Sky-Mall-Ankuendigung pruefen */

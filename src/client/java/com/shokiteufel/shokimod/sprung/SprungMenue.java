@@ -339,7 +339,7 @@ public final class SprungMenue {
         Minecraft client = Minecraft.getInstance();
         if (c.announceLeap && client.getConnection() != null) {
             String text = c.leapMessage == null ? "" : c.leapMessage.replace("{name}", name);
-            if (!text.isBlank()) client.getConnection().sendCommand("pc " + text);
+            if (!text.isBlank()) com.shokiteufel.shokimod.handler.PartyChat.send(client.getConnection(), text);
         }
         if (c.hideAfterLeap) versteckenBis = System.currentTimeMillis() + (long) (c.hideTime * 1000L);
     }

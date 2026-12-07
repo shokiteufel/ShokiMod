@@ -380,6 +380,9 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   (in einer Party ja/nein, UUID und Rolle LEADER/MOD/MEMBER je Mitglied); „Player Kick" steht im Menü nur für Leiter und Moderatoren. Die Art der Nutzung (beim Hello-Paket, alle 30 Sekunden, nach Party-Meldungen,
   höchstens alle 5 Sekunden) ist bei Skysoft (`HypixelPartyApi`) gelesen. Eigene Zutaten: keine Klassen der Mod API außerhalb der Brücke (`PartyInfoBridge`), ein Fehler beim Anmelden schaltet die Quelle ab,
   eine unbekannte Rolle versteckt nichts, eigener Wortlaut.
+- **Guild / Party › Party › Skip party chat without party** (`PartyChat`): Wunsch des Users. Regel: Hypixel antwortet auf `/pc ...` ohne Party mit „You are not in a party"; die Mod schickt ihre
+  eigenen Nachrichten an den Party-Chat (Rare Loot, Shiny-Alert, Mineshaft, Cocoon, Leap-Menü u. a.) dann nicht, wenn Hypixels Mod API (`ClientboundPartyInfoPacket`, wie bei „Kick by role") sagt, dass man
+  in keiner Party ist. Eigene Arbeit: ein Weg für alle zehn Stellen (`PartyChat#send`), ohne Auskunft oder ohne die Fabric-Mod geht alles hinaus wie vorher, Befehle, die der Spieler selbst tippt, bleiben unberührt.
 - **Misc > Legion/Bobbin Overlay** (`LegionBobbin`, `LegionBobbinHud`): SkyHanni „Legion/Bobbin Overlay" (`LegionBobbinOverlay`, aus dem GUI-Bereich). Regeln: Legion zählt echte Spieler (UUID-Version 4) im Umkreis von
   30 Blöcken ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken; die Stufen
   (`ultimate_legion`, `ultimate_bobbin_time` in den `enchantments` der vier Rüstungsteile) werden addiert, die Zeile steht mit „Hide without enchant" nur mit der Verzauberung an der Rüstung. Die Zahlen

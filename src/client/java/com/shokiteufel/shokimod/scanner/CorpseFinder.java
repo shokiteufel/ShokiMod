@@ -353,7 +353,7 @@ public final class CorpseFinder {
 
         String text = shareText(corpse.type(), corpse.pos());
         ShokiMod.LOGGER.info("[Mineshaft] telling the party: {}", text);
-        connection.sendCommand("pc " + text);
+        com.shokiteufel.shokimod.handler.PartyChat.send(connection, text);
     }
 
     /**

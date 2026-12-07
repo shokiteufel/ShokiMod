@@ -91,8 +91,7 @@ public final class SeaCreatureCocoon {
             announce(client, creature.name());
         }
         if (cfg().share && wantsShare(creature) && client.getConnection() != null) {
-            client.getConnection().sendCommand("pc " + shareText(creature.name()));
-            ShokiMod.LOGGER.info("[Cocoon] shared to party: {}", creature.name());
+            if (PartyChat.send(client.getConnection(), shareText(creature.name()))) ShokiMod.LOGGER.info("[Cocoon] shared to party: {}", creature.name());
         }
     }
 

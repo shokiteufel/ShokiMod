@@ -5094,6 +5094,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean kickByRole = false;
 
+        @Expose
+        @ConfigOption(name = "Skip party chat without party", desc = "Mod messages to the party chat (rare loot, cocoon, shiny, ...) are skipped while Hypixel says you are in no party. Needs Hypixel Mod API.")
+        @ConfigEditorBoolean
+        public boolean skipPartyChat = false;
+
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose
         public float hudX = 0.02f;

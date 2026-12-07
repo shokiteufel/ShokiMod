@@ -929,8 +929,12 @@ public final class RareLootHandler {
 
         boolean sent = false;
         if (channels.party()) {
-            note("  sharing to party: " + message);
-            sent |= send(connection, "pc " + message);
+            if (!PartyChat.allowed()) {
+                note("  not shared to party: Hypixel says you are in no party");
+            } else {
+                note("  sharing to party: " + message);
+                sent |= send(connection, "pc " + message);
+            }
         }
         if (channels.guild()) {
             note("  sharing to guild: " + message);

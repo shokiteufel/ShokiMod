@@ -89,7 +89,7 @@ public final class MineshaftProfit {
         net.minecraft.core.BlockPos at = client.player.blockPosition();
         String text = campfireText(at);
         ShokiMod.LOGGER.info("[Mineshaft] telling the party: {}", text);
-        client.getConnection().sendCommand("pc " + text);
+        PartyChat.send(client.getConnection(), text);
     }
 
     /** Ein Schluessel wurde an einer Leiche verbraucht: zieht von der Bilanz des Schachts ab */

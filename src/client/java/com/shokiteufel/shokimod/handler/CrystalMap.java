@@ -117,7 +117,7 @@ public final class CrystalMap {
     private static void tick(Minecraft client) {
         onLobby(GameState.Server.id);
         String next = pollShare();
-        if (next != null && client.getConnection() != null) client.getConnection().sendCommand("pc " + next);
+        if (next != null) PartyChat.send(client.getConnection(), next);
         if (client.player == null || !inHollows()) return;
         ticks++;
         if (snapshot.length > 0 && ticks % LABEL_TICKS == 0) {
