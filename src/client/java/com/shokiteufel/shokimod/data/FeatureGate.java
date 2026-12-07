@@ -691,6 +691,11 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.misc.preventEarlyCommands;
     }
 
+    /** Misc > Transfer cooldown: /is, /warp, /hub und /warpforge kurz nach dem Serverwechsel halten - nur wenn es an ist. Braucht den Ort (nur in SkyBlock); keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter */
+    public static boolean transferCooldown() {
+        return ModConfig.INSTANCE.misc.transferCooldown;
+    }
+
     /** Misc > Fix item double clicks: jedes gesendete Block-Paket pruefen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean fixDoubleClicks() {
         if (!update263()) return false;
@@ -910,6 +915,8 @@ public final class FeatureGate {
                 || hookDisplay() || hookSounds() || auraSounds() || fishingLog() || baitDisplay() || seaCocoon() || slayerCocoon() || slayerSpawnParticles() || skillProgress() || auctionUnderbid() || bazaarHelpers()
                 || auctionHighlights() || fishingLines() || lavaReplacement()
                 || npcDayLimit() || legionBobbin() || warpCommands() || fixDoubleClicks() || estimatedItemValue() || inputCalculator()
+                // Misc > Transfer cooldown: ob man in SkyBlock ist, entscheidet, ob ein Befehl gehalten wird
+                || transferCooldown()
                 // Chat (Teil 1): die Filter nach Ort (Dungeon, Garden, Bergbau, Foraging, Spider's Den, Crystal Hollows, Kuudra)
                 // Chat (Teil 2): alles, was umschreibt, und SkyBlock XP in Chat gelten nur in SkyBlock (chatFiltersLocation schliesst die umschreibenden ein)
                 || chatFiltersLocation() || skyblockXpInChat()

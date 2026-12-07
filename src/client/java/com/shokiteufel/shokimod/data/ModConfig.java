@@ -7881,6 +7881,17 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean preventEarlyCommands = false;
 
+        /** Seit 2.13.7, nach SkyHanni ("Transfer Cooldown"): siehe {@code TransferCooldown} */
+        @Expose
+        @ConfigOption(name = "Transfer cooldown", desc = "Waits for the 3 s transfer cooldown after a server change before /is, /warp, /hub and /warpforge, then sends the last one. Idea from SkyHanni.")
+        @ConfigEditorBoolean
+        public boolean transferCooldown = false;
+
+        @Expose
+        @ConfigOption(name = "Transfer cooldown message", desc = "Tells you in chat when a command waits for the transfer cooldown and when it is sent. Needs Transfer cooldown.")
+        @ConfigEditorBoolean
+        public boolean transferCooldownMessage = false;
+
         @Expose
         @ConfigOption(name = "Fix item double clicks", desc = "Fixes a Hypixel double click on right-clicking a block with a blaze dagger or fishing rod (with autopet). Only the item click is sent.")
         @ConfigEditorBoolean
