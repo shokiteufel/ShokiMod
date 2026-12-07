@@ -612,7 +612,15 @@ public final class FeatureGate {
 
     /** Braucht eine Funktion Hypixels Auskunft ueber die Party (Mod API)? Nur dann fragt die Mod. Keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht */
     public static boolean partyInfoApi() {
-        return partyKickByRole() || partySkipChat();
+        return partyKickByRole() || partySkipChat() || partyFromHypixel();
+    }
+
+    /**
+     * Guild / Party > Party > Party from Hypixel: der Party-Kasten und "Only party members" lesen die Party aus Hypixels Mod API statt aus dem Chat (kein {@code /party list}). Nur zusammen mit etwas, das die
+     * Party braucht ({@link #partyRoster()}). Braucht Hypixels Mod API (PartyInfoApi)
+     */
+    public static boolean partyFromHypixel() {
+        return ModConfig.INSTANCE.guild.party.partyFromHypixel && partyRoster();
     }
 
     /** Guild / Party > Party > Skip party chat without party: Nachrichten der Mod an den Party-Chat (/pc) gehen nicht hinaus, solange Hypixel sagt, dass man in keiner Party ist. Braucht Hypixels Mod API (PartyInfoApi) */

@@ -129,6 +129,8 @@ public final class PartyInfoApi {
             return;
         }
         if (!ensureBridge() || !GameState.Server.isSkyblock()) return;
+        // Party from Hypixel: die Auskunft in die Liste der Party uebernehmen (jeden Tick nachsehen, bis alle Namen da sind)
+        if (FeatureGate.partyFromHypixel()) PartyApiRoster.sync(client);
         long now = System.currentTimeMillis();
         if (now < nextRefreshAt) return;
         Result result = request(now);
@@ -190,6 +192,7 @@ public final class PartyInfoApi {
     /** Alles vergessen: Verbindung zu Ende, Schalter aus, Mod nicht mehr da */
     static void reset() {
         state = State.EMPTY;
+        PartyApiRoster.reset();
         lastRequestAt = 0L;
         nextRefreshAt = 0L;
         lastLog = "";

@@ -5099,6 +5099,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean skipPartyChat = false;
 
+        @Expose
+        @ConfigOption(name = "Party from Hypixel", desc = "The party panel and Only party members read the party from Hypixel's Mod API instead of /party list. Needs Hypixel Mod API.")
+        @ConfigEditorBoolean
+        public boolean partyFromHypixel = false;
+
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose
         public float hudX = 0.02f;

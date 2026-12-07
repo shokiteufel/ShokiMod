@@ -118,6 +118,38 @@ public final class PartyRoster {
         known = true;
     }
 
+    /**
+     * Aus Hypixels Mod API (Party from Hypixel): ersetzt die anderen Mitglieder (ohne einen selbst) und den Leiter durch das, was Hypixel gesagt hat. Die Abwesenden bleiben nur fuer Namen, die noch in
+     * der Liste stehen. Danach ist die Party {@link #isKnown() bekannt}. Die Chatzeilen lesen weiter mit und aendern die Liste, bis Hypixel den naechsten Stand nennt.
+     *
+     * @param others     die Namen der anderen Mitglieder (der Leiter dabei, wenn er ein anderer ist); was kein Name ist, wird uebergangen
+     * @param leaderName der Leiter (bei einem selbst der eigene Name) oder null
+     */
+    public void applyApi(List<String> others, String leaderName) {
+        members.clear();
+        if (others != null) {
+            for (String name : others) {
+                if (!PlayerNames.isName(name) || containsName(name)) continue;
+                members.add(name);
+            }
+        }
+        disconnected.removeIf(gone -> members.stream().noneMatch(member -> key(member).equals(gone)));
+        leader = leaderName == null || leaderName.isBlank() ? null : leaderName;
+        known = true;
+    }
+
+    /** Aus Hypixels Mod API: man ist in keiner Party - leer, und das ist bekannt */
+    public void applyApiEnd() {
+        endParty();
+    }
+
+    private boolean containsName(String name) {
+        for (String member : members) {
+            if (member.equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     /** Ein Mitglied geht (Austritt, Rauswurf, Verbindung weg): aus der Liste und aus den Abwesenden */
     private void drop(String name) {
         members.removeIf(member -> member.equalsIgnoreCase(name));

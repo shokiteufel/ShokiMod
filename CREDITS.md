@@ -383,6 +383,10 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
 - **Guild / Party › Party › Skip party chat without party** (`PartyChat`): Wunsch des Users. Regel: Hypixel antwortet auf `/pc ...` ohne Party mit „You are not in a party"; die Mod schickt ihre
   eigenen Nachrichten an den Party-Chat (Rare Loot, Shiny-Alert, Mineshaft, Cocoon, Leap-Menü u. a.) dann nicht, wenn Hypixels Mod API (`ClientboundPartyInfoPacket`, wie bei „Kick by role") sagt, dass man
   in keiner Party ist. Eigene Arbeit: ein Weg für alle zehn Stellen (`PartyChat#send`), ohne Auskunft oder ohne die Fabric-Mod geht alles hinaus wie vorher, Befehle, die der Spieler selbst tippt, bleiben unberührt.
+- **Guild / Party › Party › Party from Hypixel** (`PartyApiRoster`, `PartyNames`): Skysoft (`PartyDisplay`, `HypixelPartyApi`) liest die Party aus Hypixels Mod API (UUID und Rolle je Mitglied, siehe „Kick by role"); die Namen
+  holt Skysoft für Leute in derselben Lobby aus der Tab-Liste und schickt für alle anderen selbst `/party list`. Hier: Namen aus der Tab-Liste, sonst aus der Profilsuche des Spiels (`Services#profileResolver`, auf einem
+  eigenen Faden, höchstens eine Anfrage je UUID und Minute) - es geht nichts in den Chat. Eigene Zutaten: die Liste wird erst übernommen, wenn alle Namen da sind, sonst gilt der Chat und „Read party on join" fragt wie
+  bisher; Moderatoren vor Mitgliedern, dann nach dem Namen; die Chatzeilen halten die Liste bis zum nächsten Stand von Hypixel auf dem Laufenden; eigener Wortlaut.
 - **Misc > Legion/Bobbin Overlay** (`LegionBobbin`, `LegionBobbinHud`): SkyHanni „Legion/Bobbin Overlay" (`LegionBobbinOverlay`, aus dem GUI-Bereich). Regeln: Legion zählt echte Spieler (UUID-Version 4) im Umkreis von
   30 Blöcken ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken; die Stufen
   (`ultimate_legion`, `ultimate_bobbin_time` in den `enchantments` der vier Rüstungsteile) werden addiert, die Zeile steht mit „Hide without enchant" nur mit der Verzauberung an der Rüstung. Die Zahlen

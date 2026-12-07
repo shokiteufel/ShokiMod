@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
  *
  * <p>Herkunft der Idee: Skysoft ({@code PartyDisplay}, {@code HypixelPartyApi}). Skysoft fragt Hypixels Mod-API nach den UUIDs der Party (alle 30 Sekunden und nach jeder Party-Meldung),
  * bekommt die Namen aber nur fuer Leute, die in derselben Lobby auf der Tab-Liste stehen; fuer die anderen schickt es selbst {@code /party list} und blendet die Antwort aus. Die Mod-API
- * braucht eine zusaetzliche Mod und eine neue Abhaengigkeit - hier wird nur der zweite Teil uebernommen: Weiss {@link PartyRoster} nach dem Betreten von SkyBlock noch nichts (nichts
+ * braucht eine zusaetzliche Mod und eine neue Abhaengigkeit - hier wird zuerst nur der zweite Teil uebernommen (der erste folgt seit 2.13.13 als "Party from Hypixel" - dann ist die Party meist schon bekannt, ehe hier gefragt wird): Weiss {@link PartyRoster} nach dem Betreten von SkyBlock noch nichts (nichts
  * gesehen, kein Beitritt, keine Liste), kommt einmal {@code /party list}; seine Antwort liest die Mod wie jede andere Party-Zeile und blendet sie dann aus ({@link PartyListCapture}).
  * Danach halten die Chatzeilen (Beitritt, Austritt, Rauswurf, Uebergabe, Verbindung weg) die Liste auf dem Laufenden.
  *
