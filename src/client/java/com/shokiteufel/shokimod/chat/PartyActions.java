@@ -7,10 +7,10 @@ import java.util.List;
 
 /**
  * Das Menue, das ein Rechtsklick auf einen Namen im Party-Kasten oeffnet (Guild / Party > Party > Right-click menu): "Player Kick", "Open PV", "Trade Request" und - fuer wen noch nicht
- * auf der Freundesliste steht - "Add Friend", und welche Befehle dahinter stehen. Rein: keine Minecraft-Typen.
+ * auf der Freundesliste steht - "Add Friend"; bei einem selbst "Open PV" und ganz unten "Leave Party". Dazu die Befehle dahinter. Rein: keine Minecraft-Typen.
  *
  * <p>Wunsch des Users (6.12.): "wenn man rechtsklick auf eine Person macht im Party-Overlay, soll man Player Kick, Open PV und Trade Request haben" (statt eines Klicks, der gleich
- * {@code /pv} oeffnet). Was zu wem passt: Man selbst kann sich weder rauswerfen noch Handel anbieten - bei einem selbst steht nur "Open PV". Der Leiter laesst sich nicht rauswerfen. Ob man
+ * {@code /pv} oeffnet). Was zu wem passt: Man selbst kann sich weder rauswerfen noch Handel anbieten - bei einem selbst steht "Open PV" und ganz unten "Leave Party" (Wunsch des Users, 7.12.: "wenn man auf sich selber klickt, soll ganz unten noch Leave Party stehen"). Der Leiter laesst sich nicht rauswerfen. Ob man
  * selbst Leiter oder Moderator ist und rauswerfen darf, weiss die Mod nicht sicher (sie kennt den Leiter nur, soweit sie ihn gesehen hat); sie bietet es an, und Hypixel sagt, wenn es
  * nicht geht.
  */
@@ -21,7 +21,8 @@ public final class PartyActions {
         KICK("Player Kick"),
         OPEN_PV("Open PV"),
         TRADE("Trade Request"),
-        ADD_FRIEND("Add Friend");
+        ADD_FRIEND("Add Friend"),
+        LEAVE("Leave Party");
 
         private final String label;
 
@@ -39,11 +40,11 @@ public final class PartyActions {
 
     /**
      * Was das Menue bei diesem Platz anbietet; leer, wo es keinen Platz gibt. {@code friend}: Der Spieler steht auf der Freundesliste, soweit die Mod sie kennt - dann fehlt "Add Friend"
-     * (Wunsch des Users, 7.12.: "falls die Person noch nicht auf der Freundesliste ist, noch den Add-Friend-Knopf dazu"). Bei einem selbst steht nur "Open PV".
+     * (Wunsch des Users, 7.12.: "falls die Person noch nicht auf der Freundesliste ist, noch den Add-Friend-Knopf dazu"). Bei einem selbst stehen "Open PV" und - ganz unten - "Leave Party" (Wunsch des Users, 7.12.).
      */
     public static List<Action> actionsFor(Entry entry, boolean friend) {
         if (entry == null) return List.of();
-        if (entry.self()) return List.of(Action.OPEN_PV);
+        if (entry.self()) return List.of(Action.OPEN_PV, Action.LEAVE);
         List<Action> out = new ArrayList<>(4);
         if (!entry.leader()) out.add(Action.KICK);
         out.add(Action.OPEN_PV);
@@ -57,12 +58,14 @@ public final class PartyActions {
      * koennte). {@code /pv Name} ist der Profile Viewer von Skyblocker.
      */
     public static String command(Action action, String name) {
-        if (action == null || !PlayerNames.isName(name)) return null;
+        // "Leave Party" nennt keinen Namen im Befehl: nichts aus der Anzeige geht hinein
+        if (action == null || (action != Action.LEAVE && !PlayerNames.isName(name))) return null;
         return switch (action) {
             case KICK -> "party kick " + name;
             case OPEN_PV -> "pv " + name;
             case TRADE -> "trade " + name;
             case ADD_FRIEND -> "friend add " + name;
+            case LEAVE -> "party leave";
         };
     }
 }

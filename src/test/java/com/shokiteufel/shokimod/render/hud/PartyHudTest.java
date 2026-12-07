@@ -28,16 +28,16 @@ class PartyHudTest {
 
     @Test
     void theMenuHasTheNameAsTitleAndOneRowPerAction() {
-        // Ueberschrift + drei Zeilen bei einem Mitglied, das schon Freund ist; Ueberschrift + eine bei einem selbst
+        // Ueberschrift + drei Zeilen bei einem Mitglied, das schon Freund ist; Ueberschrift + zwei bei einem selbst (Open PV, Leave Party)
         assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), true, -1).rowCount());
         assertEquals(3, PartyHud.menuPanel(new Entry("Steve", true, false), true, -1).rowCount());
-        assertEquals(2, PartyHud.menuPanel(new Entry("Me", false, true), true, -1).rowCount());
+        assertEquals(3, PartyHud.menuPanel(new Entry("Me", false, true), true, -1).rowCount());
     }
 
     @Test
     void someoneWhoIsNoFriendYetGetsOneRowMoreForAddFriend() {
         assertEquals(5, PartyHud.menuPanel(new Entry("Alex", false, false), false, -1).rowCount());
         assertEquals(4, PartyHud.menuPanel(new Entry("Steve", true, false), false, -1).rowCount());
-        assertEquals(2, PartyHud.menuPanel(new Entry("Me", false, true), false, -1).rowCount(), "bei einem selbst nie");
+        assertEquals(3, PartyHud.menuPanel(new Entry("Me", false, true), false, -1).rowCount(), "bei einem selbst nie Add Friend - aber immer Leave Party");
     }
 }
