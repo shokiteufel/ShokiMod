@@ -580,9 +580,15 @@ public final class FeatureGate {
         return o.hidePlayers && o.hidePlayersOnlyParty;
     }
 
-    /** Die Party aus den Chatzeilen lesen (Beitritt, Austritt, /party list) - fuer den Party-Kasten und fuer Only party members. Liest nur die Party, nicht Gilde und Freunde */
+    /** Fishing > Frozen Blaze > Hide players > Only party members: nur mit Hide players an. Braucht die Party aus dem Chat ({@link #partyRoster()}) */
+    public static boolean frozenBlazeOnlyParty() {
+        ModConfig.FrozenBlazeCategory c = ModConfig.INSTANCE.fishing.frozenBlaze;
+        return c.hidePlayers && c.hidePlayersOnlyParty;
+    }
+
+    /** Die Party aus den Chatzeilen lesen (Beitritt, Austritt, /party list) - fuer den Party-Kasten und fuer Only party members (Odin und Frozen Blaze). Liest nur die Party, nicht Gilde und Freunde */
     public static boolean partyRoster() {
-        return partyPanel() || hidePlayersOnlyParty();
+        return partyPanel() || hidePlayersOnlyParty() || frozenBlazeOnlyParty();
     }
 
     /**

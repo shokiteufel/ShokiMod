@@ -85,6 +85,15 @@ public final class HidePlayers {
         return !onlyParty || partyMember;
     }
 
+    /**
+     * Rein: Was sagt Fishing > Frozen Blaze > Hide players zu einer Spielerfigur, solange das Set getragen wird? FALSE = nicht zeichnen; TRUE = zeichnen (Only party members, die Figur ist nicht in
+     * der Party, und Odins Hide Players ist aus); null = Odins Hide Players entscheidet (Entfernung, Only in Dungeons, Hide all). Ohne Only party members ist es immer FALSE - wie bisher.
+     */
+    static Boolean frozenBlazeVerdict(boolean onlyParty, boolean partyMember, boolean odinHidePlayers) {
+        if (inScope(onlyParty, partyMember)) return Boolean.FALSE;
+        return odinHidePlayers ? null : Boolean.TRUE;
+    }
+
     /** Soll diese Figur gezeichnet werden? Vom Einsprung in {@code EntityRenderer.shouldRender} gerufen */
     public static boolean shouldRender(Entity entity) {
         // Fishing > Hooks > Hide other players' fishing hooks: Ein fremder Haken wird nicht gezeichnet (nach Feesh)
@@ -107,8 +116,12 @@ public final class HidePlayers {
         if (entity.getUUID().version() != 4) return true;
         Minecraft client = Minecraft.getInstance();
         if (entity == client.player) return true;
-        // Fishing > Frozen Blaze: Im ganzen Set werden alle echten Spieler ausgeblendet, ganz gleich wie weit und ob im Dungeon
-        if (frozenBlaze) return false;
+        // Fishing > Frozen Blaze: Im ganzen Set werden alle echten Spieler ausgeblendet, ganz gleich wie weit und ob im Dungeon - mit Only party members nur die der eigenen Party
+        if (frozenBlaze) {
+            boolean onlyParty = ModConfig.INSTANCE.fishing.frozenBlaze.hidePlayersOnlyParty;
+            Boolean verdict = frozenBlazeVerdict(onlyParty, onlyParty && PartyRoster.INSTANCE.contains(entity.getName().getString()), cfg.hidePlayers);
+            if (verdict != null) return verdict;
+        }
         if (cfg.hidePlayersOnlyInDungeons && !inDungeons) return true;
         // Only party members: wer nicht in der eigenen Party ist, bleibt sichtbar (die Frage nach dem Namen erst hier, nach allem Billigen)
         if (!inScope(cfg.hidePlayersOnlyParty, cfg.hidePlayersOnlyParty && PartyRoster.INSTANCE.contains(entity.getName().getString()))) return true;

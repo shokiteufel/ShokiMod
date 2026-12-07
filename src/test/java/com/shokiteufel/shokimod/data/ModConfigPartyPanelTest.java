@@ -72,6 +72,29 @@ class ModConfigPartyPanelTest {
     }
 
     @Test
+    void frozenBlazeOnlyPartyMembersIsOffFromTheStartAndNeedsHidePlayers() {
+        assertFalse(new ModConfig().fishing.frozenBlaze.hidePlayersOnlyParty);
+        withConfig(x -> {
+        }, () -> assertFalse(FeatureGate.frozenBlazeOnlyParty()));
+        withConfig(c -> c.fishing.frozenBlaze.hidePlayersOnlyParty = true, () -> {
+            assertFalse(FeatureGate.frozenBlazeOnlyParty(), "allein tut es nichts");
+            assertFalse(FeatureGate.partyRoster());
+        });
+        withConfig(c -> {
+            c.fishing.frozenBlaze.hidePlayers = true;
+            c.fishing.frozenBlaze.hidePlayersOnlyParty = true;
+        }, () -> {
+            assertTrue(FeatureGate.frozenBlazeOnlyParty());
+            assertTrue(FeatureGate.partyRoster(), "die Party muss aus dem Chat gelesen werden");
+            assertTrue(FeatureGate.partyAutoList(), "auch hier fragt die Mod einmal selbst /party list");
+            assertTrue(FeatureGate.location(), "SkyBlock kommt aus der Seitenleiste");
+            assertFalse(FeatureGate.chatRosters(), "nur die Party");
+            assertFalse(FeatureGate.hidePlayersOnlyParty(), "Odins Schalter bleibt unberuehrt");
+            assertFalse(FeatureGate.partyPanel());
+        });
+    }
+
+    @Test
     void readingThePartyOnJoinIsOnFromTheStartButDoesNothingAlone() {
         assertTrue(new ModConfig().guild.party.autoList);
         withConfig(x -> {
@@ -178,12 +201,15 @@ class ModConfigPartyPanelTest {
         c.guild.party.hudX = 0.3f;
         c.odin.hidePlayers = true;
         c.odin.hidePlayersOnlyParty = true;
+        c.fishing.frozenBlaze.hidePlayers = true;
+        c.fishing.frozenBlaze.hidePlayersOnlyParty = true;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertTrue(again.guild.party.showPanel);
         assertFalse(again.guild.party.rightClickMenu);
         assertFalse(again.guild.party.autoList);
         assertEquals(0.3f, again.guild.party.hudX);
         assertTrue(again.odin.hidePlayersOnlyParty);
+        assertTrue(again.fishing.frozenBlaze.hidePlayersOnlyParty);
     }
 
     @Test
@@ -195,5 +221,6 @@ class ModConfigPartyPanelTest {
         assertEquals(70, again.guild.party.acceptKey);
         assertTrue(again.odin.hidePlayers);
         assertFalse(again.odin.hidePlayersOnlyParty);
+        assertFalse(again.fishing.frozenBlaze.hidePlayersOnlyParty);
     }
 }

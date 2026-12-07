@@ -3088,9 +3088,14 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Hide players", desc = "Hides all other players while you wear the full Frozen Blaze armor, so a crowded fishing spot is easy to look through. NPCs, mobs and your own figure stay; nothing else changes - the others still see you, and the hidden ones are still there. It uses the same mechanism as Hide Players in the Odin tab, but does not need that switch to be on.")
+        @ConfigOption(name = "Hide players", desc = "Hides all other players while you wear the full Frozen Blaze armor, so a crowded fishing spot is easy to look through. NPCs, mobs and your own figure stay; nothing else changes - the others still see you, and the hidden ones are still there. It uses the same mechanism as Hide Players in the Odin tab, but does not need that switch to be on. With Only party members on, it hides only the players of your party.")
         @ConfigEditorBoolean
         public boolean hidePlayers = false;
+
+        @Expose
+        @ConfigOption(name = "Only party members", desc = "Test: with Hide players on, hides only the players who are in your party - everyone else stays visible. The mod knows your party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join under Guild / Party). If Hide Players in the Odin tab is on as well, the players outside your party follow its rules (Only in Dungeons, Hide all, Distance). Needs Hide players. Off until you turn it on.")
+        @ConfigEditorBoolean
+        public boolean hidePlayersOnlyParty = false;
 
         @Expose
         @ConfigOption(name = "Hide lootshare messages", desc = "Hides the chat lines \"LOOT SHARE You received ... for assisting <player>!\" while you wear the full Frozen Blaze armor: its aura kills sea creatures for the whole party, and every kill would add such a line. Lines about loot from somebody else's catch (\"... from <player> catching ...\") stay. The rare loot alert still reads the lines first, so it keeps counting. From Feesh.")
