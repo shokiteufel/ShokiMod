@@ -17,9 +17,9 @@ import java.util.function.UnaryOperator;
  * Der Kasten der Einkaufsliste der Besucher (Garden > Visitor Shopping List).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, "Visitor Shopping List"). Was in der Liste steht und wo sie steht, regelt {@link ShoppingListText}; hier ist der Kasten des
- * HUD-Editors ({@code /shoki hud}) dazu - im Editor immer, mit einem Beispiel, damit er sich setzen laesst. Er ist anklickbar, solange ein Fenster mit freiem Zeiger
+ * HUD-Editors ({@code /shoki hud}) dazu - im Editor immer, mit einem Beispiel, damit er sich setzen lässt. Er ist anklickbar, solange ein Fenster mit freiem Zeiger
  * offen ist, vor dem die Liste steht: das eigene Inventar, der Chat, das Fenster eines Besuchers und der Basar (bis 2.5.10 nur das Inventar - im Fenster des
- * Besuchers und im Basar, wo man auf die Gegenstaende wartet, ging der Klick ins Leere). Ein Klick auf den Namen eines Besuchers nimmt ihn aus der Summe
+ * Besuchers und im Basar, wo man auf die Gegenstände wartet, ging der Klick ins Leere). Ein Klick auf den Namen eines Besuchers nimmt ihn aus der Summe
  * (durchgestrichen) und wieder hinein, ein Klick auf einen Gegenstand sucht ihn im Basar ({@code /bazaar <Gegenstand>}, die Suche geht gleich auf).
  */
 public final class VisitorShoppingHud {
@@ -27,7 +27,7 @@ public final class VisitorShoppingHud {
     /** Das Beispiel im HUD-Editor, solange kein Besucher da ist */
     static final List<String> SAMPLE = sample(UnaryOperator.identity());
 
-    /** Das Beispiel; {@code number} formt jede Zahl (Menge, Preis) fuer die Anzeige - schlicht oder fett */
+    /** Das Beispiel; {@code number} formt jede Zahl (Menge, Preis) für die Anzeige - schlicht oder fett */
     static List<String> sample(UnaryOperator<String> number) {
         return List.of(
                 "§7Visitor Shopping List: §7(§6" + number.apply("125k") + "§7)",
@@ -52,7 +52,7 @@ public final class VisitorShoppingHud {
     static ShoppingListText.Built built() {
         boolean showPrice = ModConfig.INSTANCE.garden.shoppingList.showPrice;
         // HUD > Bold numbers: Menge und Preise fett, nur in dieser Anzeige. ItemValue.format selbst bleibt schlicht (es geht auch in Chat und
-        // Befehle); der Fettdruck wird hier um das Ergebnis gelegt. "§l" nach dem Farbcode: "§6" + "§l100k", das naechste "§7" beendet es.
+        // Befehle); der Fettdruck wird hier um das Ergebnis gelegt. "§l" nach dem Farbcode: "§6" + "§l100k", das nächste "§7" beendet es.
         if (!HudNumbers.bold()) {
             return ShoppingListText.build(VisitorBook.INSTANCE, showPrice, VisitorPrices::buyPrice, ItemValue::format);
         }

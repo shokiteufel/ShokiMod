@@ -8,9 +8,9 @@ import com.shokiteufel.shokimod.handler.FarmingHudState;
 import java.util.List;
 
 /**
- * Der Kasten zu Farming HUD (Garden > Farming HUD): Yaw, Pitch und BPS - auf Wunsch auch die gezaehlten Bloecke und das Tempo (siehe {@link FarmingHudState}).
+ * Der Kasten zu Farming HUD (Garden > Farming HUD): Yaw, Pitch und BPS - auf Wunsch auch die gezählten Blöcke und das Tempo (siehe {@link FarmingHudState}).
  *
- * <p>Gebaut wie der Kasten "Performance": Beschriftung in Gold, der Wert in Weiss; untereinander oder in einer Zeile nebeneinander (dann stecken die Farben als Codes im Text, weil eine
+ * <p>Gebaut wie der Kasten "Performance": Beschriftung in Gold, der Wert in Weiß; untereinander oder in einer Zeile nebeneinander (dann stecken die Farben als Codes im Text, weil eine
  * Zeile nur eine Farbe kennt). Eigene Funktion, keine der 26.3-Umstellung. Er steht dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat, nur im Garden; im HUD-Editor steht er
  * immer, mit einem Beispiel.
  */

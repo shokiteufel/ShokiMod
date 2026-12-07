@@ -74,7 +74,7 @@ class FrozenBlazeTradeRequestTest {
             ModConfig c = new ModConfig();
             c.fishing.frozenBlaze.hideTradeRequests = true;
             ModConfig.INSTANCE = c;
-            // Das Set ist im Test nie an: der billige Schalter vorweg haelt die Zeile
+            // Das Set ist im Test nie an: der billige Schalter vorweg hält die Zeile
             assertFalse(FrozenBlaze.hidesTradeRequests("Apodosis has sent you a trade request. Click here to accept!"));
         } finally {
             ModConfig.INSTANCE = saved;

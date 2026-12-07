@@ -24,39 +24,39 @@ import java.util.List;
  * String" eintippt, will die dreiundzwanzig Rezepte sehen, die es verbrauchen -
  * nicht nur das eine, das es herstellt.
  *
- * Ein Klick auf eine Zeile oeffnet das Rezept im Spiel, mit dem sich das Ding gleich
- * bauen laesst.
+ * Ein Klick auf eine Zeile öffnet das Rezept im Spiel, mit dem sich das Ding gleich
+ * bauen lässt.
  *
  * Die Preise kommen aus {@link ItemValue} und {@link com.shokiteufel.shokimod.util.BazaarLive}:
  * Bazaar, wo es einen gibt, sonst der Tiefstpreis im Auktionshaus. Was sich gar
- * nicht bewerten laesst, steht unten und sagt das auch.
+ * nicht bewerten lässt, steht unten und sagt das auch.
  */
 public class CraftProfitScreen extends Screen {
 
     private static final int ROW_HEIGHT = 22;
     // Breiter geworden mit der Forge: Zeit und Stundenlohn sind zwei Spalten, die
-    // es vorher nicht gab, und beide zu quetschen haette die Zahlen unleserlich
+    // es vorher nicht gab, und beide zu quetschen hätte die Zahlen unleserlich
     // gemacht, auf die es gerade ankommt
     private static final int LIST_WIDTH = 600;
     private static final int LIMIT = 500;
 
-    /** Ueberdauert das Schliessen - wer weitersucht, faengt nicht von vorn an */
+    /** Überdauert das Schließen - wer weitersucht, fängt nicht von vorn an */
     private static String search = "";
     private static boolean onlyProfitable = true;
     /**
      * Wo das Ergebnis verkauft wird.
      *
      * Nicht dasselbe wie sofort oder per Auftrag - das ist die Frage nach dem Haus.
-     * Manches laesst sich an beiden Orten losschlagen, und die Preise gehen weit
+     * Manches lässt sich an beiden Orten losschlagen, und die Preise gehen weit
      * auseinander: Was im Bazaar zu Tausenden gehandelt wird, bringt im Auktionshaus
-     * mitunter das Doppelte, dafuer einzeln und mit Wartezeit.
+     * mitunter das Doppelte, dafür einzeln und mit Wartezeit.
      */
     private static boolean sellToBazaar = true;
     /**
      * Welche Rezeptart die Liste zeigt.
      *
      * Zwei verschiedene Fragen: Am Handwerkstisch steht man einmal und hat es
-     * gleich; in der Forge legt man etwas hin und kommt Stunden spaeter wieder.
+     * gleich; in der Forge legt man etwas hin und kommt Stunden später wieder.
      */
     private static CraftProfitData.Kind kind = CraftProfitData.Kind.ALL;
     /** Nach Gewinn je Stunde reihen statt nach Gewinn */
@@ -65,27 +65,27 @@ public class CraftProfitScreen extends Screen {
     private final Screen parent;
     private EditBox searchBox;
     private List<Row> cached;
-    /** Wie alt der Live-Stand beim letzten Bild war - fuer das Neuberechnen */
+    /** Wie alt der Live-Stand beim letzten Bild war - für das Neuberechnen */
     private int lastLiveAge = -1;
     private int listTop = 74;
     private int page;
-    /** Zaehlt mit, wie oft ein neuer Live-Stand eingetroffen ist (das Alter wurde kleiner) - die Zeilentexte haengen an ihm */
+    /** Zählt mit, wie oft ein neuer Live-Stand eingetroffen ist (das Alter wurde kleiner) - die Zeilentexte hängen an ihm */
     private int liveStand;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen aendern, nicht in jedem Bild
+    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
     /** Die graue Statuszeile oben ("12 of 2500 sellable ...") */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
     private int infoFarbe = 0xFF888888;
-    /** "Nothing found for ..." - gebaut nur, wenn sich der Suchtext aendert */
+    /** "Nothing found for ..." - gebaut nur, wenn sich der Suchtext ändert */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
-    /** Die Forge-Rezepte werden gezaehlt (Schleife ueber alle Rezepte), aber nur, wenn sich die Zahl der Rezepte aendert */
+    /** Die Forge-Rezepte werden gezählt (Schleife über alle Rezepte), aber nur, wenn sich die Zahl der Rezepte ändert */
     private int forgeFuerRezepte = -1;
     private int forgeAnzahl;
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekuerzte Namen, Zahlen mit "k/m/b", Farben.
+     * Die fertig geformten Texte einer Zeile: gekürzte Namen, Zahlen mit "k/m/b", Farben.
      *
-     * Eine Zeile aendert sich nicht, solange es dieselbe {@link Row} ist - Preise, Dauer und Gewinn stehen in ihr. Gerechnet wird also
+     * Eine Zeile ändert sich nicht, solange es dieselbe {@link Row} ist - Preise, Dauer und Gewinn stehen in ihr. Gerechnet wird also
      * einmal, wenn die Zeile auf die Seite kommt, nicht in jedem Bild.
      */
     private static final class ZeilenText {
@@ -107,7 +107,7 @@ public class CraftProfitScreen extends Screen {
         ZeilenText(Row row, long proTag) {
             ergebnis = cut(row.yield(), 22);
             teile = cut(row.partsText(), 26);
-            // Die Wartezeit. Ein Strich heisst: sofort fertig, es gibt keine
+            // Die Wartezeit. Ein Strich heißt: sofort fertig, es gibt keine
             boolean wartet = row.seconds() > 0;
             dauer = wartet ? row.durationText() : "-";
             dauerFarbe = wartet ? 0xFFFFAA00 : 0xFF666666;
@@ -136,7 +136,7 @@ public class CraftProfitScreen extends Screen {
     }
 
     // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang, die Zeilenzahl je
-    // Seite, der Live-Zustand der Preise oder der Live-Stand aendert - die Spalte "Sold/day" kommt aus den Live-Preisen und nicht aus der Zeile
+    // Seite, der Live-Zustand der Preise oder der Live-Stand ändert - die Spalte "Sold/day" kommt aus den Live-Preisen und nicht aus der Zeile
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
@@ -159,7 +159,7 @@ public class CraftProfitScreen extends Screen {
         return ModConfig.INSTANCE.hunting.fusion;
     }
 
-    /** Dieselbe Wahl wie bei den Fusionen - zwei Schalter fuer dasselbe waeren einer zu viel */
+    /** Dieselbe Wahl wie bei den Fusionen - zwei Schalter für dasselbe wären einer zu viel */
     private static boolean instantBuy() {
         return cfg().ingredientMode == ModConfig.FusionCategory.BuyMode.INSTANT_BUY;
     }
@@ -194,8 +194,8 @@ public class CraftProfitScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes (Statuszeile, "Nothing found"): gebaut nur, wenn sich ihre Quellen aendern.
-     * Der Schluessel fasst alles zusammen, was in die Statuszeile eingeht: Zahl der Zeilen, Rezeptart, Verkaufsort, Live-Zustand mit Alter
+     * Die zusammengesetzten Texte des Bildes (Statuszeile, "Nothing found"): gebaut nur, wenn sich ihre Quellen ändern.
+     * Der Schlüssel fasst alles zusammen, was in die Statuszeile eingeht: Zahl der Zeilen, Rezeptart, Verkaufsort, Live-Zustand mit Alter
      * (nur wo es angezeigt wird), ob gesucht wird, Zahl der Rezepte.
      */
     private void texteAktualisieren(int anzahl, boolean live, int liveAlter) {
@@ -205,7 +205,7 @@ public class CraftProfitScreen extends Screen {
             forgeFuerRezepte = rezepte;
         }
         boolean gruen = sellToBazaar && live;
-        // Das Alter ist nur dort im Schluessel, wo die Zeile es zeigt (Bazaar mit frischem Stand) - sonst wuerde sie jede Sekunde neu gebaut
+        // Das Alter ist nur dort im Schlüssel, wo die Zeile es zeigt (Bazaar mit frischem Stand) - sonst würde sie jede Sekunde neu gebaut
         int alter = gruen ? Math.clamp(liveAlter, 0, 999_999) : 0;
         long schluessel = anzahl;
         schluessel = schluessel * 8 + kind.ordinal();
@@ -215,7 +215,7 @@ public class CraftProfitScreen extends Screen {
         schluessel = schluessel * 1_000_000L + alter;
         schluessel = schluessel * 100_000L + (rezepte % 100_000);
         if (!info.gilt(schluessel)) {
-            // Wie frisch die Zahlen sind, gehoert daneben. Beim Bazaar sind es Sekunden,
+            // Wie frisch die Zahlen sind, gehört daneben. Beim Bazaar sind es Sekunden,
             // beim Auktionshaus Minuten - das ist ein Unterschied, den man kennen sollte
             String stand = sellToBazaar
                     ? (live ? ", live prices " + alter + "s old"
@@ -242,7 +242,7 @@ public class CraftProfitScreen extends Screen {
 
     /**
      * Die Texte der Zeilen auf der gezeigten Seite: gerechnet, wenn eine andere Seite oder Liste gezeigt wird oder sich die Live-Preise
-     * aendern (Sold/day) - sonst kommt dasselbe Feld zurueck wie im Bild davor.
+     * ändern (Sold/day) - sonst kommt dasselbe Feld zurück wie im Bild davor.
      */
     private void zeilenTexteAktualisieren(List<Row> zeilen, int start, int proSeite, boolean live) {
         if (zeilen == zeilenTexteListe && start == zeilenTexteStart && proSeite == zeilenTexteProSeite
@@ -255,7 +255,7 @@ public class CraftProfitScreen extends Screen {
             Row row = zeilen.get(start + i);
             // Der Tagesumsatz. Liegt kein frischer Bazaar-Stand vor, steht hier ein
             // Strich statt einer erfundenen Zahl - der Wochenwert kommt nur mit den
-            // Live-Daten, die gespeicherte Datei fuehrt ihn nicht
+            // Live-Daten, die gespeicherte Datei führt ihn nicht
             neu[i] = new ZeilenText(row, BazaarLive.soldPerDay(row.id()));
         }
         zeilenTexte = neu;
@@ -267,8 +267,8 @@ public class CraftProfitScreen extends Screen {
     }
 
     /**
-     * Der Tooltip zu einer Zeile: Was jedes Teil kostet, einzeln und mal Menge. Die Zeile ist unveraenderlich (Preise stehen in ihren Teilen),
-     * also genuegt es, neu zu bauen, wenn der Mauszeiger auf eine andere Zeile wechselt oder die Schrift eine andere ist (Breite).
+     * Der Tooltip zu einer Zeile: Was jedes Teil kostet, einzeln und mal Menge. Die Zeile ist unveränderlich (Preise stehen in ihren Teilen),
+     * also genügt es, neu zu bauen, wenn der Mauszeiger auf eine andere Zeile wechselt oder die Schrift eine andere ist (Breite).
      */
     private void tooltipAktualisieren(Row row) {
         if (row == tipZeile && font == tipSchrift) return;
@@ -336,8 +336,8 @@ public class CraftProfitScreen extends Screen {
                     rebuild();
                 }).bounds(left + 330, sucheY, 80, 18).build());
 
-        // Handwerkstisch oder Forge. Wer wissen will, was sich ueber Nacht lohnt,
-        // will die zweitausendfuenfhundert Handwerksrezepte nicht dazwischen haben
+        // Handwerkstisch oder Forge. Wer wissen will, was sich über Nacht lohnt,
+        // will die zweitausendfünfhundert Handwerksrezepte nicht dazwischen haben
         addRenderableWidget(Button.builder(
                 Component.literal("Type: " + kind.label).withStyle(ChatFormatting.GOLD),
                 button -> {
@@ -361,10 +361,10 @@ public class CraftProfitScreen extends Screen {
                     invalidate();
                     rebuild();
                 }).bounds(left + 504, sucheY, 96, 18).build();
-        // Der Hinweis gehoert dazu, sonst ist die Liste irrefuehrend: Ganz oben
-        // stehen die Rezepte von dreissig Sekunden, und ihr Stundenlohn geht in die
+        // Der Hinweis gehört dazu, sonst ist die Liste irreführend: Ganz oben
+        // stehen die Rezepte von dreißig Sekunden, und ihr Stundenlohn geht in die
         // Milliarden - aber ihre Teile entstehen anderswo und brauchen selbst Tage.
-        // Die Zahl stimmt, sie ist nur keine Verdienstmoeglichkeit
+        // Die Zahl stimmt, sie ist nur keine Verdienstmöglichkeit
         reihung.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                 Component.literal("Coins per hour of forge time. The thirty-second "
                         + "recipes lead this list because their parts are forged "
@@ -373,7 +373,7 @@ public class CraftProfitScreen extends Screen {
 
         int unten = height - 28;
         // Die Pfeile links und rechts der Seitenzahl, nicht in der Ecke: Wo man ist
-        // und wie man weiterkommt, gehoert zusammen
+        // und wie man weiterkommt, gehört zusammen
         if (pageCount() > 1) {
             int mitte = width / 2;
             addRenderableWidget(Button.builder(Component.literal("◀"), button -> {
@@ -409,8 +409,8 @@ public class CraftProfitScreen extends Screen {
                     rebuild();
                 }).bounds(left + 186, unten, 130, 20).build());
 
-        // Die eigene Forge laeuft schneller, wenn der Perk sitzt. Der Schritt von
-        // fuenf reicht: Es geht darum, dass die angezeigte Zeit ungefaehr die eigene
+        // Die eigene Forge läuft schneller, wenn der Perk sitzt. Der Schritt von
+        // fünf reicht: Es geht darum, dass die angezeigte Zeit ungefähr die eigene
         // ist, nicht um das letzte Prozent
         addRenderableWidget(Button.builder(
                 Component.literal("Quick Forge: "
@@ -432,14 +432,14 @@ public class CraftProfitScreen extends Screen {
     /**
      * Ein Klick auf eine Zeile zeigt das Rezept im Spiel.
      *
-     * Hypixel kennt dafuer /recipe mit dem Namen des Gegenstands und macht dabei
-     * gleich das Handwerksfenster auf, aus dem sich das Ding bauen laesst. Das
-     * Fenster schliesst vorher, sonst laege es darueber - dieselbe Regel wie beim
+     * Hypixel kennt dafür /recipe mit dem Namen des Gegenstands und macht dabei
+     * gleich das Handwerksfenster auf, aus dem sich das Ding bauen lässt. Das
+     * Fenster schließt vorher, sonst läge es darüber - dieselbe Regel wie beim
      * Sprung in eine Auktion.
      */
     @Override
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-        // Erst die Knoepfe fragen: Sonst faengt die Liste einen Klick ab, der einem
+        // Erst die Knöpfe fragen: Sonst fängt die Liste einen Klick ab, der einem
         // Schalter galt - und statt der Einstellung ginge ein Rezept auf
         if (super.mouseClicked(event, doubleClick)) return true;
         if (!CraftProfitData.ready()) return false;
@@ -457,8 +457,8 @@ public class CraftProfitScreen extends Screen {
         Row row = zeilen.get(start + index);
         if (minecraft == null || minecraft.player == null) return false;
         minecraft.setScreenAndShow(null);
-        // Buecher haben kein Rezept - sie werden am Amboss zusammengelegt. Dort fuehrt
-        // der Basar weiter als ein Fenster, das es fuer sie gar nicht gibt
+        // Bücher haben kein Rezept - sie werden am Amboss zusammengelegt. Dort führt
+        // der Basar weiter als ein Fenster, das es für sie gar nicht gibt
         minecraft.player.connection.sendCommand(
                 CraftProfitData.BOOK.equals(row.type())
                         ? "bz " + com.shokiteufel.shokimod.util.BazaarFlips.searchName(row.id())
@@ -482,11 +482,11 @@ public class CraftProfitScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         // Solange jemand hinsieht, werden die Preise direkt bei Hypixel geholt
         BazaarLive.wanted();
-        // Frische Preise heissen andere Zahlen - eine festgehaltene Auswahl zeigte
-        // sonst den Stand vom Oeffnen, waehrend daneben "3s old" steht
+        // Frische Preise heißen andere Zahlen - eine festgehaltene Auswahl zeigte
+        // sonst den Stand vom Öffnen, während daneben "3s old" steht
         int alter = BazaarLive.ageSeconds();
         if (alter >= 0 && alter != lastLiveAge) {
-            // Ein kleineres Alter als zuvor heisst: ein neuer Stand ist eingetroffen - die Zeilentexte (Sold/day) haengen daran
+            // Ein kleineres Alter als zuvor heißt: ein neuer Stand ist eingetroffen - die Zeilentexte (Sold/day) hängen daran
             if (alter < lastLiveAge) liveStand++;
             lastLiveAge = alter;
             if (alter <= 1) invalidate();
@@ -503,26 +503,26 @@ public class CraftProfitScreen extends Screen {
 
         List<Row> zeilen = visible();
         boolean live = BazaarLive.fresh();
-        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen aendern
+        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen ändern
         texteAktualisieren(zeilen.size(), live, alter);
         graphics.centeredText(font, info.component(), centerX, 28, infoFarbe);
 
         graphics.text(font, "Craft", left + 4, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Materials", left + 140, listTop - 12, 0xFF888888, false);
-        // Die Forge-Zeit. Ohne sie waere ein Gewinn nichtssagend: Zehn Millionen in
-        // dreissig Sekunden und zehn Millionen in fuenfzig Stunden sind nicht
-        // dasselbe Geschaeft
+        // Die Forge-Zeit. Ohne sie wäre ein Gewinn nichtssagend: Zehn Millionen in
+        // dreißig Sekunden und zehn Millionen in fünfzig Stunden sind nicht
+        // dasselbe Geschäft
         graphics.text(font, "Time", left + 300, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Cost", left + 340, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Sells for", left + 396, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Profit", left + 452, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Coins/h", left + 508, listTop - 12, 0xFF888888, false);
-        // Wie viele Stueck taeglich weggehen. Der Gewinn allein sagt nicht, ob sich
-        // die Ware ueberhaupt bewegt - wer hundert baut und taeglich fuenf verkauft,
+        // Wie viele Stück täglich weggehen. Der Gewinn allein sagt nicht, ob sich
+        // die Ware überhaupt bewegt - wer hundert baut und täglich fünf verkauft,
         // sitzt lange darauf
         graphics.text(font, "Sold/day", left + 560, listTop - 12, 0xFF888888, false);
 
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekuerzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen,
+        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen,
         // Seite oder Live-Preise wechseln
         int proSeite = perPage();
         int start = page * proSeite;
@@ -559,7 +559,7 @@ public class CraftProfitScreen extends Screen {
                     centerX, listTop + 20, 0xFFAAAAAA);
         }
         if (pageCount() > 1) {
-            // Mittig zwischen den beiden Pfeilen, auf ihrer Hoehe
+            // Mittig zwischen den beiden Pfeilen, auf ihrer Höhe
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 44, 0xFFAAAAAA);
         }
     }
@@ -596,7 +596,7 @@ public class CraftProfitScreen extends Screen {
     /**
      * Die Farbe des Tagesumsatzes.
      *
-     * Rot heisst: Hier bewegt sich fast nichts, und ein Gewinn auf dem Papier nuetzt
+     * Rot heißt: Hier bewegt sich fast nichts, und ein Gewinn auf dem Papier nützt
      * wenig, wenn die Ware tagelang liegt. Die Schwellen sind grob und sollen nur
      * den Blick lenken.
      */

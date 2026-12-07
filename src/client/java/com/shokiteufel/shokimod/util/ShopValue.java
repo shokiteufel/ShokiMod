@@ -8,18 +8,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * NPC Shop Values: Was ist das, was ein Haendler anbietet, in Coins je ausgegebener Waehrung wert?
+ * NPC Shop Values: Was ist das, was ein Händler anbietet, in Coins je ausgegebener Währung wert?
  *
- * Eigene Funktion (kein Teil der 26.3-Umstellung, der 26.3-Schalter beruehrt sie nicht). Die Idee, in SkyMart zu zeigen, wie viele Coins ein Copper bringt, kennt
+ * Eigene Funktion (kein Teil der 26.3-Umstellung, der 26.3-Schalter berührt sie nicht). Die Idee, in SkyMart zu zeigen, wie viele Coins ein Copper bringt, kennt
  * SkyHanni ({@code SkyMartCopperPrice}, {@code PesthunterProfit}, LGPL-2.1); die Umsetzung ist eigene Arbeit: reines Java ohne Spielklassen, die Kosten werden aus der
- * Beschreibung der Stuecke gelesen (Zeile "Cost" und die Zeilen darunter), die Preise kommen von aussen ({@link Prices}).
+ * Beschreibung der Stücke gelesen (Zeile "Cost" und die Zeilen darunter), die Preise kommen von aussen ({@link Prices}).
  *
- * <p>Die Rechnung je Stueck: (Wert des Stuecks - Wert der uebrigen Kosten) / Menge der Waehrung. Wert = Basar oder niedrigste BIN, nie der NPC-Preis: Ein Stueck ohne Basar-
+ * <p>Die Rechnung je Stück: (Wert des Stücks - Wert der übrigen Kosten) / Menge der Währung. Wert = Basar oder niedrigste BIN, nie der NPC-Preis: Ein Stück ohne Basar-
  * und Auktionspreis kommt nicht in die Liste. Gleiches gilt, wenn ein Rohstoff in den Kosten keinen Preis hat - dann liesse sich der Gewinn nicht rechnen.
  */
 public final class ShopValue {
 
-    /** Die Waehrungen der Haendler, fuer die es eine Liste gibt */
+    /** Die Währungen der Händler, für die es eine Liste gibt */
     public enum Currency {
         COPPER("Copper", "§c", "copper"),
         PESTS("Pest", "§2", "pest"),
@@ -27,15 +27,15 @@ public final class ShopValue {
         PURPLE_CANDY("Purple Candy", "§5", "purple candy"),
         AGATHA_COUPON("Agatha's Coupon", "§e", "agathas coupon"),
         MIRIA_COUPON("Miria's Coupon", "§e", "mirias coupon"),
-        // "Bits" hat vier Buchstaben und behaelt sein s (normal() kuerzt erst ab fuenf): die Mehrzahl steht daher als eigener Schluessel, die Einzahl auch
+        // "Bits" hat vier Buchstaben und behält sein s (normal() kürzt erst ab fünf): die Mehrzahl steht daher als eigener Schlüssel, die Einzahl auch
         BITS("Bit", "§b", "bits", "bit"),
         // Grand Bakery: man zahlt mit Kernels (Wunsch des Users, 6.12., Bild des Fensters). "Kernels" wird von normal() zu "kernel"
         KERNEL("Kernel", "§6", "kernel"),
-        // Junker Joel (Backwater Bayou) nimmt Junk: drei Sorten, je eine Liste. Dazu eine vierte fuer Stuecke, die mehrere Sorten zusammen kosten (Wunsch des Users, 5.12.)
+        // Junker Joel (Backwater Bayou) nimmt Junk: drei Sorten, je eine Liste. Dazu eine vierte für Stücke, die mehrere Sorten zusammen kosten (Wunsch des Users, 5.12.)
         RUSTY_COIN("Rusty Coin", "§6", "rusty coin"),
         BUSTED_BELT_BUCKLE("Busted Belt Buckle", "§e", "busted belt buckle"),
         OLD_LEATHER_BOOT("Old Leather Boot", "§a", "old leather boot"),
-        /** Kein Zahlungsmittel, sondern die Liste der Stuecke von Junker Joel, die zwei oder drei Sorten Junk zusammen kosten: Coins je Stueck Junk, gleich welcher Sorte */
+        /** Kein Zahlungsmittel, sondern die Liste der Stücke von Junker Joel, die zwei oder drei Sorten Junk zusammen kosten: Coins je Stück Junk, gleich welcher Sorte */
         JUNK_COMBINED("Junk (combined)", "§7");
 
         private final String label;
@@ -48,17 +48,17 @@ public final class ShopValue {
             this.colour = colour;
         }
 
-        /** Der Name in der Ueberschrift ("Coins per Copper") */
+        /** Der Name in der Überschrift ("Coins per Copper") */
         public String label() {
             return label;
         }
 
-        /** Der Farbcode, in dem die Menge dieser Waehrung steht */
+        /** Der Farbcode, in dem die Menge dieser Währung steht */
         public String colour() {
             return colour;
         }
 
-        /** Ist das der Name dieser Waehrung, wie er in einer Kostenzeile steht? Mit und ohne Mehrzahl-s, ohne Hochkomma, gleich wie gross geschrieben */
+        /** Ist das der Name dieser Währung, wie er in einer Kostenzeile steht? Mit und ohne Mehrzahl-s, ohne Hochkomma, gleich wie groß geschrieben */
         public boolean matches(String costName) {
             return keys.contains(normal(costName));
         }
@@ -68,13 +68,13 @@ public final class ShopValue {
             return this == RUSTY_COIN || this == BUSTED_BELT_BUCKLE || this == OLD_LEATHER_BOOT;
         }
 
-        /** Die Liste der Stuecke, die mehrere Sorten Junk zusammen kosten? Sie hat keinen eigenen Namen in den Kostenzeilen: {@link #matches} trifft nie */
+        /** Die Liste der Stücke, die mehrere Sorten Junk zusammen kosten? Sie hat keinen eigenen Namen in den Kostenzeilen: {@link #matches} trifft nie */
         public boolean combined() {
             return this == JUNK_COMBINED;
         }
     }
 
-    /** Ein Haendler: wie sein Fenster heisst (ohne Seitenzahl) und welche Listen er bekommt */
+    /** Ein Händler: wie sein Fenster heißt (ohne Seitenzahl) und welche Listen er bekommt */
     public record Shop(String name, List<Currency> currencies) {
     }
 
@@ -82,7 +82,7 @@ public final class ShopValue {
     public record Cost(String name, long amount) {
     }
 
-    /** Ein Stueck im Fenster: Name, Menge, Kennungen zum Suchen des Preises, die Kosten aus der Beschreibung und der Platz im Fenster (-1: unbekannt) */
+    /** Ein Stück im Fenster: Name, Menge, Kennungen zum Suchen des Preises, die Kosten aus der Beschreibung und der Platz im Fenster (-1: unbekannt) */
     public record Offer(String name, String nameColour, int amount, List<String> priceIds, List<Cost> costs, int slot) {
 
         /** Ohne Platz */
@@ -91,7 +91,7 @@ public final class ShopValue {
         }
     }
 
-    /** Eine Zeile der Liste; {@code slot} ist der Platz des Stuecks im Fenster (-1: unbekannt) - ueber ihn leuchtet es auf, wenn man die Zeile anfasst */
+    /** Eine Zeile der Liste; {@code slot} ist der Platz des Stücks im Fenster (-1: unbekannt) - über ihn leuchtet es auf, wenn man die Zeile anfasst */
     public record Row(String name, String nameColour, int amount, long cost, double ratio, int slot) {
 
         /** Ohne Platz */
@@ -99,20 +99,20 @@ public final class ShopValue {
             this(name, nameColour, amount, cost, ratio, -1);
         }
 
-        /** Der ganze Wert des Stuecks nach Abzug der Rohstoffe: Coins je Waehrung mal die Kosten - ohne Rohstoffe der Verkaufswert des Stuecks */
+        /** Der ganze Wert des Stücks nach Abzug der Rohstoffe: Coins je Währung mal die Kosten - ohne Rohstoffe der Verkaufswert des Stücks */
         public double total() {
             return ratio * cost;
         }
     }
 
-    /** Eine Liste je Waehrung */
+    /** Eine Liste je Währung */
     public record Section(Currency currency, List<Row> rows) {
     }
 
-    /** Woher die Preise kommen. Eine Zahl bis null heisst: unbekannt */
+    /** Woher die Preise kommen. Eine Zahl bis null heißt: unbekannt */
     public interface Prices {
 
-        /** Der Wert eines Stuecks, aus den Kennungen (Basar, sonst niedrigste BIN) */
+        /** Der Wert eines Stücks, aus den Kennungen (Basar, sonst niedrigste BIN) */
         double valueOfItem(List<String> candidates);
 
         /** Der Wert eines Rohstoffs aus einer Kostenzeile, nach seinem Namen */
@@ -137,11 +137,11 @@ public final class ShopValue {
         return PAGE.matcher(clean).replaceFirst("").trim();
     }
 
-    /** Der Haendler zu einem Fenstertitel, oder null, wenn es keiner von denen mit einer Liste ist */
+    /** Der Händler zu einem Fenstertitel, oder null, wenn es keiner von denen mit einer Liste ist */
     public static Shop shopOf(String title) {
         String name = stripPage(title).replace('’', '\'');
         if (name.startsWith("SkyMart")) return new Shop("SkyMart", List.of(Currency.COPPER));
-        // Der Bits Shop (Elizabeth): die erste Seite heisst "Community Shop", die Unterseiten "Bits Shop - Sacks", "Bits Shop - Stacking Enchants" und so weiter
+        // Der Bits Shop (Elizabeth): die erste Seite heißt "Community Shop", die Unterseiten "Bits Shop - Sacks", "Bits Shop - Stacking Enchants" und so weiter
         if (name.startsWith("Bits Shop")) return new Shop("Bits Shop", List.of(Currency.BITS));
         return switch (name) {
             case "Community Shop" -> new Shop("Bits Shop", List.of(Currency.BITS));
@@ -149,7 +149,7 @@ public final class ShopValue {
             case "Fear Mongerer" -> new Shop(name, List.of(Currency.GREEN_CANDY, Currency.PURPLE_CANDY));
             case "Agatha's Shop" -> new Shop(name, List.of(Currency.AGATHA_COUPON));
             case "Miria's Shop" -> new Shop(name, List.of(Currency.MIRIA_COUPON));
-            // Junker Joel: je Sorte Junk eine Liste, dazu die Stuecke mit zusammengesetztem Preis (Fenstertitel nach dem Bild des Users, 5.12.)
+            // Junker Joel: je Sorte Junk eine Liste, dazu die Stücke mit zusammengesetztem Preis (Fenstertitel nach dem Bild des Users, 5.12.)
             case "Junker Joel" -> new Shop(name, List.of(Currency.RUSTY_COIN, Currency.BUSTED_BELT_BUCKLE, Currency.OLD_LEATHER_BOOT, Currency.JUNK_COMBINED));
             // Grand Bakery: eine Liste, Coins je Kernel (Fenstertitel nach dem Bild des Users, 6.12.)
             case "Grand Bakery" -> new Shop(name, List.of(Currency.KERNEL));
@@ -238,9 +238,9 @@ public final class ShopValue {
     }
 
     /**
-     * Die Liste zu einer Waehrung: alle Stuecke, die diese Waehrung kosten und einen Preis haben, nach Coins je Waehrung, das beste zuerst, hoechstens {@code limit}.
+     * Die Liste zu einer Währung: alle Stücke, die diese Währung kosten und einen Preis haben, nach Coins je Währung, das beste zuerst, höchstens {@code limit}.
      *
-     * @param subtractMaterials ob die uebrigen Kosten (Rohstoffe, Coins) vom Wert abgehen; ein Rohstoff ohne Preis oder eine andere Waehrung lassen das Stueck dann weg
+     * @param subtractMaterials ob die übrigen Kosten (Rohstoffe, Coins) vom Wert abgehen; ein Rohstoff ohne Preis oder eine andere Währung lassen das Stück dann weg
      */
     public static List<Row> rank(Currency currency, List<Offer> offers, Prices prices, boolean subtractMaterials, int limit) {
         List<Row> rows = new ArrayList<>();
@@ -265,8 +265,8 @@ public final class ShopValue {
         for (Cost cost : offer.costs()) {
             if (currency.matches(cost.name())) spent += cost.amount();
         }
-        // Junk (Junker Joel): Kostet ein Stueck zwei oder drei Sorten zusammen, steht es nur in der kombinierten Liste (Coins je Stueck Junk, gleich welcher Sorte) und nicht in den
-        // einzelnen - auch dann nicht, wenn die uebrigen Kosten nicht abgezogen werden: Die andere Sorte wuerde sonst unbemerkt fehlen
+        // Junk (Junker Joel): Kostet ein Stück zwei oder drei Sorten zusammen, steht es nur in der kombinierten Liste (Coins je Stück Junk, gleich welcher Sorte) und nicht in den
+        // einzelnen - auch dann nicht, wenn die übrigen Kosten nicht abgezogen werden: Die andere Sorte würde sonst unbemerkt fehlen
         if (currency.junk() || currency.combined()) {
             int kinds = 0;
             long total = 0;
@@ -298,13 +298,13 @@ public final class ShopValue {
         if (subtractMaterials) {
             for (Cost cost : offer.costs()) {
                 if (currency.matches(cost.name())) continue;
-                // In der kombinierten Liste sind alle Sorten Junk die Waehrung, nicht Rohstoffe
+                // In der kombinierten Liste sind alle Sorten Junk die Währung, nicht Rohstoffe
                 if (currency.combined() && isJunkName(cost.name())) continue;
                 if (isCoins(cost.name())) {
                     value -= cost.amount();
                     continue;
                 }
-                // Eine andere Waehrung hat keinen Preis in Coins: Das Stueck liesse sich nicht rechnen
+                // Eine andere Währung hat keinen Preis in Coins: Das Stück liesse sich nicht rechnen
                 if (isAnyCurrency(cost.name())) return null;
                 double material = prices.valueOfName(cost.name());
                 if (material <= 0) return null;
@@ -318,13 +318,13 @@ public final class ShopValue {
 
     // ------------------------------------------------------------------ Anzeige
 
-    /** Die Ueberschrift einer Liste: "Coins per Copper:" */
+    /** Die Überschrift einer Liste: "Coins per Copper:" */
     public static String heading(Currency currency) {
         return "§eCoins per " + currency.label() + "§f:";
     }
 
     /**
-     * Eine Zeile der Liste: Rang, Name (mit Menge ab 2), die Kosten in Klammern, dann der ganze Wert des Stuecks und in Klammern, was eine Einheit der Waehrung bringt
+     * Eine Zeile der Liste: Rang, Name (mit Menge ab 2), die Kosten in Klammern, dann der ganze Wert des Stücks und in Klammern, was eine Einheit der Währung bringt
      * ("1. Torrhus Ring (30): 1.6m (53k)") - mit {@code bold} der ganze Wert fett. Sortiert wird nach dem Wert je Einheit.
      */
     public static String line(Currency currency, Row row, int rank, boolean bold) {
@@ -334,6 +334,6 @@ public final class ShopValue {
                 + " §7(§6" + ItemValue.format(row.ratio()) + "§7)";
     }
 
-    /** Der Hinweis, wenn zu einer Waehrung nichts zu rechnen war */
+    /** Der Hinweis, wenn zu einer Währung nichts zu rechnen war */
     public static final String NOTHING = "§7Nothing with a price on this page";
 }

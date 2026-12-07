@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Baukasten fuer den Pet-Kasten: was erscheint, in welcher Reihenfolge, wie gross.
+ * Der Baukasten für den Pet-Kasten: was erscheint, in welcher Reihenfolge, wie groß.
  *
- * Links die Teile mit Pfeilen zum Verschieben und einem Schalter zum An- und Abwaehlen,
- * rechts eine Vorschau, die sich sofort mitaendert. Wer sortiert, soll nicht raten
- * muessen, wie es hinterher aussieht - deshalb steht die Vorschau daneben und wird aus
+ * Links die Teile mit Pfeilen zum Verschieben und einem Schalter zum An- und Abwählen,
+ * rechts eine Vorschau, die sich sofort mitändert. Wer sortiert, soll nicht raten
+ * müssen, wie es hinterher aussieht - deshalb steht die Vorschau daneben und wird aus
  * demselben Bauplan gezeichnet wie der Kasten im Spiel.
  */
 public class PetHudBuilderScreen extends Screen {
@@ -46,7 +46,7 @@ public class PetHudBuilderScreen extends Screen {
      *
      * Eingaben: die Einstellungen dieses Fensters - jede endet in {@link #rebuild()} und damit in {@link #init()}, das die Vorschau verwirft -
      * und die Pet-Daten ({@code PetState}: Name, Stufe, Fortschritt, Bild), die im Hintergrund aus Chat und Tab-Liste kommen und keinen
-     * Versionszaehler haben. Dafuer gilt die Obergrenze von einer Sekunde.
+     * Versionszähler haben. Dafür gilt die Obergrenze von einer Sekunde.
      */
     private HudPanel vorschauCache;
     private long vorschauAt;
@@ -68,7 +68,7 @@ public class PetHudBuilderScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heisst: eine Einstellung hat sich geaendert - die Vorschau neu bauen lassen
+        // Jeder Neuaufbau heißt: eine Einstellung hat sich geändert - die Vorschau neu bauen lassen
         vorschauCache = null;
         ModConfig.PetHudCategory c = cfg();
         List<Part> teile = PetHud.order(c);
@@ -125,7 +125,7 @@ public class PetHudBuilderScreen extends Screen {
                     rebuild();
                 }).bounds(left + LIST_WIDTH / 2 + 2, unten + 24, LIST_WIDTH / 2 - 2, 20).build());
 
-        // Groesse in Schritten von einem Zehntel - feiner braucht es niemand
+        // Größe in Schritten von einem Zehntel - feiner braucht es niemand
         addRenderableWidget(Button.builder(Component.literal("−"), b -> {
             c.hudScale = clamp(Math.round((c.hudScale - 0.1f) * 10f) / 10f);
             rebuild();
@@ -140,7 +140,7 @@ public class PetHudBuilderScreen extends Screen {
             rebuild();
         }).bounds(left + LIST_WIDTH - 20, unten + 48, 20, 20).build());
 
-        // Die Bildgroesse getrennt von der Textgroesse
+        // Die Bildgröße getrennt von der Textgröße
         addRenderableWidget(Button.builder(Component.literal("−"), b -> {
             c.iconScale = clamp(Math.round((c.iconScale - 0.1f) * 10f) / 10f);
             rebuild();
@@ -182,7 +182,7 @@ public class PetHudBuilderScreen extends Screen {
         graphics.centeredText(font, FensterText.gold("Pet display"), width / 2, 14, 0xFFFFAA00);
         graphics.centeredText(font, FensterText.dunkelgrau("Order the parts, pick what shows, set the size"), width / 2, 28, 0xFF888888);
 
-        // Die Vorschau kommt aus demselben Bauplan wie der Kasten im Spiel; sie liegt fertig vor und wird nur neu gebaut, wenn sich etwas aendert
+        // Die Vorschau kommt aus demselben Bauplan wie der Kasten im Spiel; sie liegt fertig vor und wird nur neu gebaut, wenn sich etwas ändert
         int previewLeft = width / 2 + 12;
         graphics.text(font, "Preview", previewLeft, LIST_TOP - 14, 0xFF888888, false);
         HudPanel vorschau = vorschau();

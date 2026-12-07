@@ -9,21 +9,21 @@ import java.util.regex.Pattern;
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). Von dort stammt die Regel: Hypixel sagt "You are now in the PARTY channel" (jedes
  * {@code /chat ...}), "You are not in a party and were moved to the ALL channel." und "The conversation you were in expired and you have been moved back to
- * the ALL channel." (zurueck zu allen), und "Opened a chat conversation with [MVP+] Name for the next 5 minutes." (ein Gespraech, das fuenf Minuten haelt und
+ * the ALL channel." (zurück zu allen), und "Opened a chat conversation with [MVP+] Name for the next 5 minutes." (ein Gespräch, das fünf Minuten hält und
  * mit jeder Nachricht "From Name: ..." oder "To Name: ..." neu beginnt). Die Beispiele der Tests sind SkyHannis {@code REGEX-TEST}-Zeilen ohne Farbcodes. Die
  * Umsetzung ist eigene Arbeit: Java; die Zeilen werden im Klartext gelesen. Anders als bei SkyHanni gilt eine unbekannte Chat-Art nicht als Fehler: Die Meldung
- * wird uebergangen.
+ * wird übergangen.
  *
- * <p>Eigene Befehle liest SkyHanni nicht: Hypixel bestaetigt jeden Wechsel mit einer Zeile, und diese Zeile zaehlt. Seit 2.5.12 liest die Mod zusaetzlich
- * {@code /chat <Chat>} als Vorgriff ({@link #onOwnCommand}): Kommt die Bestaetigung nicht an oder in anderer Form, steht der Kasten trotzdem richtig; kommt sie, gilt sie
+ * <p>Eigene Befehle liest SkyHanni nicht: Hypixel bestätigt jeden Wechsel mit einer Zeile, und diese Zeile zählt. Seit 2.5.12 liest die Mod zusätzlich
+ * {@code /chat <Chat>} als Vorgriff ({@link #onOwnCommand}): Kommt die Bestätigung nicht an oder in anderer Form, steht der Kasten trotzdem richtig; kommt sie, gilt sie
  * (auch die Meldung "moved to the ALL channel", wenn der Wechsel nicht ging). Der Anlass war der Bericht "der Kasten steht die ganze Zeit auf Chat: All".
  */
 public final class ChatChannelTracker {
 
-    /** Wie lange ein Gespraech unter vier Augen haelt, ohne dass jemand schreibt */
+    /** Wie lange ein Gespräch unter vier Augen hält, ohne dass jemand schreibt */
     public static final long PRIVATE_MILLIS = 5L * 60_000L;
 
-    /** Leerraum jeder Art, auch das geschuetzte Leerzeichen, das ein Server statt eines gewoehnlichen schicken kann */
+    /** Leerraum jeder Art, auch das geschützte Leerzeichen, das ein Server statt eines gewöhnlichen schicken kann */
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\\u00a0\\u202f]+");
     private static final Pattern CHANGED = Pattern.compile("^You are now in the (?<chat>.+?) channel\\.?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern BACK_TO_ALL = Pattern.compile(
@@ -37,31 +37,31 @@ public final class ChatChannelTracker {
     private String privatePlayer;
     private long privateEnd;
 
-    /** Der Chat, soweit bekannt; null heisst: noch nichts gelesen */
+    /** Der Chat, soweit bekannt; null heißt: noch nichts gelesen */
     public ChatChannel channel() {
         return channel;
     }
 
-    /** Mit wem das Gespraech laeuft (nur im Chat PRIVATE), sonst null */
+    /** Mit wem das Gespräch läuft (nur im Chat PRIVATE), sonst null */
     public String privatePlayer() {
         return privatePlayer;
     }
 
-    /** Wann das Gespraech ablaeuft (Millisekunden der Uhr, die an {@link #onLine} ging) */
+    /** Wann das Gespräch abläuft (Millisekunden der Uhr, die an {@link #onLine} ging) */
     public long privateEnd() {
         return privateEnd;
     }
 
     /**
-     * Nach dem Betreten des Servers, solange noch nichts gelesen wurde: Es gilt der Chat "All" (Hypixel setzt einen dorthin; eine spaetere Meldung ueberschreibt
-     * das). Ohne das stuende der Kasten leer, bis man das erste Mal {@code /chat} tippt - und wer ihn einschaltet, will ihn sehen. Ein bekannter Chat bleibt unberuehrt:
+     * Nach dem Betreten des Servers, solange noch nichts gelesen wurde: Es gilt der Chat "All" (Hypixel setzt einen dorthin; eine spätere Meldung überschreibt
+     * das). Ohne das stünde der Kasten leer, bis man das erste Mal {@code /chat} tippt - und wer ihn einschaltet, will ihn sehen. Ein bekannter Chat bleibt unberührt:
      * Das Betreten kommt bei einem Wechsel zwischen Servern noch einmal.
      */
     public void assumeAllIfUnknown() {
         if (channel == null) set(ChatChannel.ALL, null);
     }
 
-    /** Vergisst alles: der naechste Wechsel, den Hypixel meldet, ist wieder der erste */
+    /** Vergisst alles: der nächste Wechsel, den Hypixel meldet, ist wieder der erste */
     public void reset() {
         channel = null;
         privatePlayer = null;
@@ -72,11 +72,11 @@ public final class ChatChannelTracker {
      * Eine Chatzeile (Klartext, ohne Farbcodes) lesen.
      *
      * @param now Uhrzeit in Millisekunden
-     * @return ob sich dadurch etwas geaendert hat
+     * @return ob sich dadurch etwas geändert hat
      */
     public boolean onLine(String plain, long now) {
         if (plain == null) return false;
-        // Mehrfacher und geschuetzter Leerraum zaehlt wie ein Leerzeichen: Die Zeile soll an dem erkannt werden, was sie sagt, nicht an ihrer Schreibweise
+        // Mehrfacher und geschützter Leerraum zählt wie ein Leerzeichen: Die Zeile soll an dem erkannt werden, was sie sagt, nicht an ihrer Schreibweise
         String line = WHITESPACE.matcher(plain).replaceAll(" ").trim();
         if (line.isEmpty()) return false;
 
@@ -108,13 +108,13 @@ public final class ChatChannelTracker {
     }
 
     /**
-     * Ein Befehl, den man selbst schickt (ohne Schraegstrich, ein fuehrender wird verziehen): {@code chat party} und seine Kurzformen wechseln den Chat. Ein Vorgriff:
-     * Hypixel antwortet mit "You are now in the PARTY channel" (oder, ohne Party, mit "moved to the ALL channel"), und diese Zeile ueberschreibt ihn.
+     * Ein Befehl, den man selbst schickt (ohne Schrägstrich, ein führender wird verziehen): {@code chat party} und seine Kurzformen wechseln den Chat. Ein Vorgriff:
+     * Hypixel antwortet mit "You are now in the PARTY channel" (oder, ohne Party, mit "moved to the ALL channel"), und diese Zeile überschreibt ihn.
      *
-     * <p>Nur die vier Chats, deren Kurznamen sicher sind (all/a, party/p, guild/g, officer/o). Alles andere - der Coop, ein Gespraech unter vier Augen, {@code /pc}
-     * ohne Wort - bleibt der Meldung von Hypixel ueberlassen.
+     * <p>Nur die vier Chats, deren Kurznamen sicher sind (all/a, party/p, guild/g, officer/o). Alles andere - der Coop, ein Gespräch unter vier Augen, {@code /pc}
+     * ohne Wort - bleibt der Meldung von Hypixel überlassen.
      *
-     * @return ob der Befehl einen Chat gewaehlt hat
+     * @return ob der Befehl einen Chat gewählt hat
      */
     public boolean onOwnCommand(String command) {
         if (command == null) return false;
@@ -141,7 +141,7 @@ public final class ChatChannelTracker {
     }
 
     /**
-     * Die Zeile fuer den Kasten, mit Farbcodes - leer, solange noch kein Chat gelesen wurde.
+     * Die Zeile für den Kasten, mit Farbcodes - leer, solange noch kein Chat gelesen wurde.
      *
      * @param now          Uhrzeit in Millisekunden
      * @param partyOthers  wie viele andere Spieler die Mod in der Party kennt (ohne einen selbst)
@@ -156,7 +156,7 @@ public final class ChatChannelTracker {
         }
         out.append(channel.display());
         if (channel == ChatChannel.PARTY) {
-            // Einen mehr als bekannt: Die Liste der Mod enthaelt einen selbst nicht
+            // Einen mehr als bekannt: Die Liste der Mod enthält einen selbst nicht
             out.append(partyOthers <= 0 ? " §c(NOT IN PARTY)" : " §a(" + (partyOthers + 1) + " members)");
         }
         return out.toString();

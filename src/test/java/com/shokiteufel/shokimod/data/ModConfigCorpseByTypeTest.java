@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Corpse tracker: der Stand je Sorte fuer die Reiter des Fensters - speichern, laden, alte und beschaedigte Dateien */
+/** Corpse tracker: der Stand je Sorte für die Reiter des Fensters - speichern, laden, alte und beschädigte Dateien */
 class ModConfigCorpseByTypeTest {
 
     private static CorpseTrackerCategory loadTracker(String json) {

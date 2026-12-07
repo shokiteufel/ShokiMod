@@ -9,14 +9,14 @@ import java.util.List;
 /**
  * Die Preise, mit denen die Besucher-Funktionen im Garden rechnen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorPriceCalculator}). Von dort stammt die Regel: Ein verlangter Gegenstand kostet, was man fuer ihn zahlt (der Preis zum
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorPriceCalculator}). Von dort stammt die Regel: Ein verlangter Gegenstand kostet, was man für ihn zahlt (der Preis zum
  * Kaufen), und ein Copper ist so viel wert wie Green Thumb I durch 1500. Die Umsetzung ist eigene Arbeit: Java, die Preise kommen aus den Listen, die die Mod ohnehin
- * holt ({@link ItemValue}); der Name des Gegenstands wird ueber {@link BazaarIds} zu den Kennungen des Basars (auch Buecher und Shards), der Kaufpreis ist das billigste
+ * holt ({@link ItemValue}); der Name des Gegenstands wird über {@link BazaarIds} zu den Kennungen des Basars (auch Bücher und Shards), der Kaufpreis ist das billigste
  * Angebot im Basar - fehlt es, der Sofortverkauf -, dann der Tiefstpreis aus dem Auktionshaus. Ein Gegenstand ohne Preis ist unbekannt (eine Zahl unter null), nicht null Coins.
  */
 public final class VisitorPrices {
 
-    /** Der Basar fuehrt Green Thumb I unter dieser Kennung (bei SkyHanni GREEN_THUMB;1) */
+    /** Der Basar führt Green Thumb I unter dieser Kennung (bei SkyHanni GREEN_THUMB;1) */
     static final String GREEN_THUMB = "ENCHANTMENT_GREEN_THUMB_1";
     /** So viele Copper bringt Green Thumb I */
     static final double COPPER_PER_GREEN_THUMB = 1500.0;

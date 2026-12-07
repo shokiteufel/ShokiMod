@@ -13,13 +13,13 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hypixels Mod API als Quelle fuer die Party (optional): Ist die Fabric-Mod "Hypixel Mod API" installiert, fragt die Mod Hypixel selbst, ob man in einer Party ist und welche Rolle jedes Mitglied
- * hat (Leiter, Moderator, Mitglied). Ohne sie aendert sich nichts: alles laeuft wie bisher ueber den Chat.
+ * Hypixels Mod API als Quelle für die Party (optional): Ist die Fabric-Mod "Hypixel Mod API" installiert, fragt die Mod Hypixel selbst, ob man in einer Party ist und welche Rolle jedes Mitglied
+ * hat (Leiter, Moderator, Mitglied). Ohne sie ändert sich nichts: alles läuft wie bisher über den Chat.
  *
- * <p>Wunsch des Users (7.12., nach meiner Liste, was die Mod API verbessern koennte): "ja bau das bei 0" (die Mod API als optionale Abhaengigkeit), dazu "ok, auch als Nicht-Lead steht Player Kick".
+ * <p>Wunsch des Users (7.12., nach meiner Liste, was die Mod API verbessern könnte): "ja bau das bei 0" (die Mod API als optionale Abhängigkeit), dazu "ok, auch als Nicht-Lead steht Player Kick".
  * Gelesen bei Skysoft ({@code HypixelPartyApi}): Paket {@code ServerboundPartyInfoPacket}, Antwort {@code ClientboundPartyInfoPacket} mit UUID und Rolle je Mitglied; gefragt wird beim Hello-Paket,
- * alle 30 Sekunden und nach jeder Party-Meldung, nie oefter als alle 5 Sekunden. Eigene Arbeit: keine Klassen der Mod API in dieser Klasse (die stehen nur in {@link PartyInfoBridge}, die erst
- * geladen wird, wenn die Fabric-Mod da ist), ein Fehler beim Anmelden schaltet die Quelle ab statt die Mod zu stoeren, der Zustand ist ein unveraenderlicher Wert.
+ * alle 30 Sekunden und nach jeder Party-Meldung, nie öfter als alle 5 Sekunden. Eigene Arbeit: keine Klassen der Mod API in dieser Klasse (die stehen nur in {@link PartyInfoBridge}, die erst
+ * geladen wird, wenn die Fabric-Mod da ist), ein Fehler beim Anmelden schaltet die Quelle ab statt die Mod zu stören, der Zustand ist ein unveränderlicher Wert.
  *
  * <p>Nur mit einer Funktion, die die Auskunft braucht ({@link FeatureGate#partyInfoApi()}) und nur in SkyBlock; sonst fragt die Mod nie.
  */
@@ -46,11 +46,11 @@ public final class PartyInfoApi {
 
     /** Die Kennung der Fabric-Mod "Hypixel Mod API" */
     public static final String MOD_ID = "hypixel-mod-api";
-    /** Nie oefter fragen als alle fuenf Sekunden (der Wert von Skysoft) */
+    /** Nie öfter fragen als alle fünf Sekunden (der Wert von Skysoft) */
     static final long COOLDOWN_MILLIS = 5_000L;
-    /** Auch ohne Meldung alle dreissig Sekunden fragen (der Wert von Skysoft) */
+    /** Auch ohne Meldung alle dreißig Sekunden fragen (der Wert von Skysoft) */
     static final long REFRESH_MILLIS = 30_000L;
-    /** Nach einer Party-Meldung kurz warten, bis Hypixel die Party selbst geaendert hat */
+    /** Nach einer Party-Meldung kurz warten, bis Hypixel die Party selbst geändert hat */
     static final long AFTER_LINE_MILLIS = 500L;
 
     /** Wie eine Frage ausging */
@@ -76,10 +76,10 @@ public final class PartyInfoApi {
         return state;
     }
 
-    // ------------------------------------------------------------------ rein (fuer Pruefungen)
+    // ------------------------------------------------------------------ rein (für Prüfungen)
 
     /**
-     * Rein: Darf "Player Kick" im Menue stehen? Nur dann nicht, wenn Hypixel gesagt hat, dass man in einer Party ist und selbst nur Mitglied (weder Leiter noch Moderator). Ist nichts bekannt
+     * Rein: Darf "Player Kick" im Menü stehen? Nur dann nicht, wenn Hypixel gesagt hat, dass man in einer Party ist und selbst nur Mitglied (weder Leiter noch Moderator). Ist nichts bekannt
      * (keine Antwort, keine Party, die eigene UUID oder Rolle fehlt), steht es wie bisher: Hypixel sagt dann selbst, wenn es nicht geht.
      */
     static boolean kickAllowed(State s, UUID self) {
@@ -98,7 +98,7 @@ public final class PartyInfoApi {
         };
     }
 
-    /** Rein: Wann wird wieder gefragt? Nach einer Frage in dreissig Sekunden, nach einer abgelehnten (zu frueh) sobald es wieder geht, nach einem Fehler in fuenf Sekunden */
+    /** Rein: Wann wird wieder gefragt? Nach einer Frage in dreißig Sekunden, nach einer abgelehnten (zu früh) sobald es wieder geht, nach einem Fehler in fünf Sekunden */
     static long nextAfter(Result result, long now, long lastRequest) {
         return switch (result) {
             case SENT -> now + REFRESH_MILLIS;
@@ -107,9 +107,9 @@ public final class PartyInfoApi {
         };
     }
 
-    // ------------------------------------------------------------------ fuer die Funktionen
+    // ------------------------------------------------------------------ für die Funktionen
 
-    /** Darf "Player Kick" jetzt im Menue des Party-Kastens stehen? Ohne den Schalter "Kick by role" immer */
+    /** Darf "Player Kick" jetzt im Menü des Party-Kastens stehen? Ohne den Schalter "Kick by role" immer */
     public static boolean kickAllowed() {
         return !FeatureGate.partyKickByRole() || kickAllowed(state, selfUuid());
     }
@@ -129,7 +129,7 @@ public final class PartyInfoApi {
             return;
         }
         if (!ensureBridge() || !GameState.Server.isSkyblock()) return;
-        // Party from Hypixel: die Auskunft in die Liste der Party uebernehmen (jeden Tick nachsehen, bis alle Namen da sind)
+        // Party from Hypixel: die Auskunft in die Liste der Party übernehmen (jeden Tick nachsehen, bis alle Namen da sind)
         if (FeatureGate.partyFromHypixel()) PartyApiRoster.sync(client);
         long now = System.currentTimeMillis();
         if (now < nextRefreshAt) return;
@@ -145,7 +145,7 @@ public final class PartyInfoApi {
         }
     }
 
-    /** Meldet die Handler bei der Mod API an, einmal - erst hier wird {@link PartyInfoBridge} geladen. Ein Fehler (andere Fassung der Mod API) schaltet die Quelle fuer diese Sitzung ab */
+    /** Meldet die Handler bei der Mod API an, einmal - erst hier wird {@link PartyInfoBridge} geladen. Ein Fehler (andere Fassung der Mod API) schaltet die Quelle für diese Sitzung ab */
     private static boolean ensureBridge() {
         if (bridgeReady) return true;
         try {

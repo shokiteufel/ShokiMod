@@ -35,7 +35,7 @@ class TabListeZustandTest {
         eintrag("zeta", true, 0);
         eintrag("Alpha", true, 0);
         eintrag("spaeter", true, -5);                // niedrigere Ordnung: weiter unten
-        eintrag("oben", true, 10);                   // hoehere Ordnung: zuerst
+        eintrag("oben", true, 10);                   // höhere Ordnung: zuerst
         UUID zuschauer = eintrag("zuschauer", true, 0);
         tab.spielmodus(zuschauer, true);             // Zuschauer nach den anderen derselben Ordnung
         teams.anlegen("b-team", "", "", List.of("Alpha"));   // Alpha liegt im Team "b-team", zeta in "a-team":
@@ -93,7 +93,7 @@ class TabListeZustandTest {
         tab.anzeigename(id, "Area: Hub");
         tab.anzeigename(id, "Area: Hub");            // gleich: keine Meldung
         tab.anzeigename(id, "Area: Your Island");
-        tab.anzeigename(id, null);                    // geloescht
+        tab.anzeigename(id, null);                    // gelöscht
 
         assertEquals(List.of("w: null -> Area: Hub", "w: Area: Hub -> Area: Your Island", "w: Area: Your Island -> null"), geaendert);
     }

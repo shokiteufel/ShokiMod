@@ -27,10 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Der Reiter UI & Visuals (nach Skyblocker): Reparatur einer Datei von vorher, was in der Datei steht, wie der Editor ihn liest - direkt nach Misc, vor ikohS, mit seiner einen
- * Unterkategorie (Input Calculator, dessen Schalter ModConfigInputCalculatorTest prueft).
+ * Unterkategorie (Input Calculator, dessen Schalter ModConfigInputCalculatorTest prüft).
  *
  * <p>Bis 2.5.13 stand hier auch "Skyblock Inventory Screen" mit "Show Equipment in Inventory" (2.5.7). Das ist auf Wunsch des Users entfernt (eine andere Mod macht es besser);
- * die Pruefungen dazu sind mit entfallen, und {@link #showEquipmentInInventoryIsGoneForGood} haelt fest, dass nichts davon zurueckblieb.
+ * die Prüfungen dazu sind mit entfallen, und {@link #showEquipmentInInventoryIsGoneForGood} hält fest, dass nichts davon zurückblieb.
  */
 class ModConfigUiVisualsTest {
 
@@ -75,13 +75,13 @@ class ModConfigUiVisualsTest {
 
     @Test
     void aFileOfTheEquipmentTimeStillLoadsAndItsLeftoverIsIgnored() {
-        // Eine Datei von 2.5.7 bis 2.5.13 kennt noch "inventoryScreen": Gson ueberliest den Eintrag, der Rest der Datei bleibt, und der Schalter des Rechners wird nicht angefasst
+        // Eine Datei von 2.5.7 bis 2.5.13 kennt noch "inventoryScreen": Gson überliest den Eintrag, der Rest der Datei bleibt, und der Schalter des Rechners wird nicht angefasst
         ModConfig loaded = assertDoesNotThrow(() -> ModConfig.GSON.fromJson(
                 "{\"misc\":{\"shortenWarp\":true},\"uiVisuals\":{\"inventoryScreen\":{\"showEquipment\":true},\"inputCalculator\":{\"enabled\":true}}}", ModConfig.class));
         ModConfig.repairUiVisuals(loaded);
         assertTrue(loaded.misc.shortenWarp, "der Rest der Datei bleibt");
         assertTrue(loaded.uiVisuals.inputCalculator.enabled, "ein eigenes Ja beim Rechner bleibt");
-        // Beim naechsten Speichern ist der alte Eintrag weg
+        // Beim nächsten Speichern ist der alte Eintrag weg
         JsonObject again = JsonParser.parseString(ModConfig.GSON.toJson(loaded)).getAsJsonObject().getAsJsonObject("uiVisuals");
         assertFalse(again.has("inventoryScreen"), "der entfernte Eintrag wird nicht mehr geschrieben");
     }
@@ -213,7 +213,7 @@ class ModConfigUiVisualsTest {
 
     /**
      * Seit 2.5.14 hat UI & Visuals genau eine Unterkategorie, den Input Calculator (2.5.8 bis 2.5.13: zwei, dazu Skyblock Inventory Screen). Die Zahl ist die der Anforderung von
-     * heute: Die entfernte Unterkategorie darf nirgends im Editor stehen, die uebrige behaelt Infotext und einen Schalter, von Haus aus aus.
+     * heute: Die entfernte Unterkategorie darf nirgends im Editor stehen, die übrige behält Infotext und einen Schalter, von Haus aus aus.
      */
     @Test
     void uiAndVisualsHasOneSubCategoryWithExactlyOneSwitch() {

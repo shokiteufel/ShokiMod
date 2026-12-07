@@ -29,7 +29,7 @@ class DropWiderrufTest {
 
     @Test
     void anArmorPieceThatNeverArrivedAnywhereIsRevoked() {
-        // Rampart Helmet: im Chat (RARE DROP), nie ein Zugang im Inventar, die Sack-Meldung nennt ihn nicht - der Deletor hat ihn zerstoert
+        // Rampart Helmet: im Chat (RARE DROP), nie ein Zugang im Inventar, die Sack-Meldung nennt ihn nicht - der Deletor hat ihn zerstört
         Urteil u = urteil(List.of(RAMPART), Set.of("ENCHANTED_CARROT"), false, false);
         assertEquals(List.of(RAMPART), u.widerrufen());
         assertTrue(u.bestaetigt().isEmpty());

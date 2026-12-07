@@ -24,10 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat > Tab Complete: Das Mixin laesst sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer neuen
+ * Chat > Tab Complete: Das Mixin lässt sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer neuen
  * Fassung als Erstes bricht: Gibt es die Methode in Brigadier noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer Konfiguration, die
  * nicht zwingend ist (sonst bricht ein Fehler dort den Spielstart ab). Dass es im laufenden 26.3-Client greift, zeigte der Entwicklungs-Client am 28.11.2026
- * (Brigadiers Klasse bekam {@code handler$...$shokimod$tabComplete}; ein Parse ueber Hypixel-artige Befehle lieferte die Vorschlaege der Mod).
+ * (Brigadiers Klasse bekam {@code handler$...$shokimod$tabComplete}; ein Parse über Hypixel-artige Befehle lieferte die Vorschläge der Mod).
  */
 class CommandDispatcherMixinTest {
 

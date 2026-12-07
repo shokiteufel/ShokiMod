@@ -3,23 +3,23 @@ package com.shokiteufel.shokimod.garden;
 import java.util.Set;
 
 /**
- * Welche Bloecke im Garden Ernte sind und welches Werkzeug ein Farming-Werkzeug ist - fuer das Farming HUD (Garden > Farming HUD).
+ * Welche Blöcke im Garden Ernte sind und welches Werkzeug ein Farming-Werkzeug ist - für das Farming HUD (Garden > Farming HUD).
  *
- * <p><b>Bloecke:</b> die Liste ist die von SkyHanni ({@code CropType.getCropType}): Weizen, Karotten, Kartoffeln, der geschnitzte Kuerbis, Zuckerrohr, Melone, Kaktus, Kakao, beide Pilze,
+ * <p><b>Blöcke:</b> die Liste ist die von SkyHanni ({@code CropType.getCropType}): Weizen, Karotten, Kartoffeln, der geschnitzte Kürbis, Zuckerrohr, Melone, Kaktus, Kakao, beide Pilze,
  * Netherwarze, Wildrose, Sonnenblume (Mond- und Sonnenblume sind derselbe Block). Der Name ist der Registername ohne "minecraft:".
  *
- * <p><b>Junge Pflanzen:</b> Wie bei SkyHanni zaehlt eine Pflanze im Alter 0 nicht (sie gibt nichts, ein Schlag darauf ist kein Ernten) - ausser Zuckerrohr und Kaktus: Sie wachsen in die Hoehe,
- * auch ihr unterstes Stueck wird geerntet. Bloecke ohne Alter (Melone, Kuerbis, Pilze, Wildrose, Sonnenblume) zaehlen immer.
+ * <p><b>Junge Pflanzen:</b> Wie bei SkyHanni zählt eine Pflanze im Alter 0 nicht (sie gibt nichts, ein Schlag darauf ist kein Ernten) - außer Zuckerrohr und Kaktus: Sie wachsen in die Höhe,
+ * auch ihr unterstes Stück wird geerntet. Blöcke ohne Alter (Melone, Kürbis, Pilze, Wildrose, Sonnenblume) zählen immer.
  *
  * <p><b>Werkzeuge:</b> Die Kennungen sind die in Skyblockers {@code FarmingHudWidget.FARMING_TOOLS} (Hacken mit THEORETICAL_HOE_..., Fungi Cutter, Cactus Knife, Melon Dicer, Pumpkin Dicer,
- * Coco Chopper, die Gartenhacke und die Gartenaxt, die Bingo-Hacke). Verglichen wird der Anfang, damit die Stufen (_1, _2, _3, _2 ...) alle zaehlen.
+ * Coco Chopper, die Gartenhacke und die Gartenaxt, die Bingo-Hacke). Verglichen wird der Anfang, damit die Stufen (_1, _2, _3, _2 ...) alle zählen.
  */
 public final class FarmingBlocks {
 
     private static final Set<String> CROPS = Set.of("wheat", "carrots", "potatoes", "carved_pumpkin", "pumpkin", "sugar_cane", "melon", "cactus", "cocoa",
             "red_mushroom", "brown_mushroom", "nether_wart", "rose_bush", "sunflower");
 
-    /** Diese wachsen in die Hoehe: auch im Alter 0 ist es Ernte */
+    /** Diese wachsen in die Höhe: auch im Alter 0 ist es Ernte */
     private static final Set<String> TALL = Set.of("sugar_cane", "cactus");
 
     private static final String[] TOOL_PREFIXES = {"THEORETICAL_HOE", "FUNGI_CUTTER", "CACTUS_KNIFE", "MELON_DICER", "PUMPKIN_DICER", "COCO_CHOPPER",
@@ -28,13 +28,13 @@ public final class FarmingBlocks {
     private FarmingBlocks() {
     }
 
-    /** Rein: Ist das ein Erntestueck? (Registername ohne "minecraft:") */
+    /** Rein: Ist das ein Erntestück? (Registername ohne "minecraft:") */
     public static boolean isCrop(String blockPath) {
         return blockPath != null && CROPS.contains(blockPath);
     }
 
     /**
-     * Rein: Zaehlt ein Schlag auf diesen Block als geerntet? {@code age} ist das Alter des Blocks, oder -1, wenn er keines hat. Kein Erntestueck zaehlt nie; eine junge Pflanze (Alter 0) nur
+     * Rein: Zählt ein Schlag auf diesen Block als geerntet? {@code age} ist das Alter des Blocks, oder -1, wenn er keines hat. Kein Erntestück zählt nie; eine junge Pflanze (Alter 0) nur
      * bei Zuckerrohr und Kaktus.
      */
     public static boolean counts(String blockPath, int age) {

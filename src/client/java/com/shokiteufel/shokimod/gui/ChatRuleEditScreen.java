@@ -15,8 +15,8 @@ import net.minecraft.network.chat.Component;
 /**
  * Editor einer einzelnen Chatregel.
  *
- * Links die Bedingung, rechts die Reaktionen - jede fuer sich abschaltbar,
- * indem man das Feld leer laesst.
+ * Links die Bedingung, rechts die Reaktionen - jede für sich abschaltbar,
+ * indem man das Feld leer lässt.
  */
 public class ChatRuleEditScreen extends Screen {
 
@@ -25,7 +25,7 @@ public class ChatRuleEditScreen extends Screen {
     private static final int COLUMN_WIDTH = 220;
 
     private final ChatRuleScreen parent;
-    /** Voll deckendes Rot - 26.1 liest die Textfarbe als ARGB, ohne Alpha bleibt nichts uebrig */
+    /** Voll deckendes Rot - 26.1 liest die Textfarbe als ARGB, ohne Alpha bleibt nichts übrig */
     private static final int INVALID_COLOR = 0xFFFF5555;
 
     private final ChatRule rule;
@@ -184,7 +184,7 @@ public class ChatRuleEditScreen extends Screen {
     }
 
     /**
-     * Lautstaerke: Schieberegler und Zahlenfeld nebeneinander, beide auf denselben Wert.
+     * Lautstärke: Schieberegler und Zahlenfeld nebeneinander, beide auf denselben Wert.
      * Intern rechnet der Abspieler mit 0.0 bis 1.0, angezeigt wird 1 bis 100.
      */
     private void addVolumeRow(int x, int y) {
@@ -193,7 +193,7 @@ public class ChatRuleEditScreen extends Screen {
 
         EditBox box = new EditBox(font, x + sliderWidth + 6, y, boxWidth, WIDGET_HEIGHT,
                 Component.literal("Volume"));
-        // Reichlich Platz, sonst laesst sich bei vollem Feld nichts mehr tippen
+        // Reichlich Platz, sonst lässt sich bei vollem Feld nichts mehr tippen
         box.setMaxLength(8);
         box.setValue(String.valueOf(percent()));
         box.setTooltip(Tooltip.create(Component.literal("Volume from 1 to 100")));
@@ -246,7 +246,7 @@ public class ChatRuleEditScreen extends Screen {
         protected void applyValue() {
             int percent = (int) Math.round(1 + value * 99.0);
             rule.volume = Math.clamp(percent, 1, 100) / 100f;
-            // Nur den Text setzen, nicht den Responder ausloesen - sonst schieben
+            // Nur den Text setzen, nicht den Responder auslösen - sonst schieben
             // sich Regler und Feld gegenseitig hin und her
             box.setValue(String.valueOf(percent));
             box.setTextColor(EditBox.DEFAULT_TEXT_COLOR);
@@ -282,10 +282,10 @@ public class ChatRuleEditScreen extends Screen {
     }
 
     /**
-     * Ob Filter und Ausnahme als Regex lesbar sind, gemerkt: ChatRule haelt ein ungueltiges Muster nicht fest (compiled bleibt
-     * null) und uebersetzt es deshalb bei jedem Aufruf neu - mit einer PatternSyntaxException, also in jedem Bild, solange der
-     * Fehler dasteht. Neu geprueft wird nur, wenn sich Filtertext, Ausnahmetext oder einer der beiden Schalter geaendert hat
-     * (die Texte werden bei jeder Eingabe durch eine neue Zeichenkette ersetzt, darum genuegt der Identitaetsvergleich).
+     * Ob Filter und Ausnahme als Regex lesbar sind, gemerkt: ChatRule hält ein ungültiges Muster nicht fest (compiled bleibt
+     * null) und übersetzt es deshalb bei jedem Aufruf neu - mit einer PatternSyntaxException, also in jedem Bild, solange der
+     * Fehler dasteht. Neu geprüft wird nur, wenn sich Filtertext, Ausnahmetext oder einer der beiden Schalter geändert hat
+     * (die Texte werden bei jeder Eingabe durch eine neue Zeichenkette ersetzt, darum genügt der Identitätsvergleich).
      */
     private String geprueftFilter;
     private String geprueftExcept;
@@ -324,7 +324,7 @@ public class ChatRuleEditScreen extends Screen {
             graphics.centeredText(font, FensterText.rot("Invalid regex - the rule will not fire"),
                     centerX, height - 44, 0xFFFF5555);
         } else if (!exceptGueltig) {
-            // Eine kaputte Ausnahme haelt nichts auf - die Regel feuert dann wieder ueberall
+            // Eine kaputte Ausnahme hält nichts auf - die Regel feuert dann wieder überall
             graphics.centeredText(font, FensterText.rot("Invalid regex in Except - nothing is excluded"),
                     centerX, height - 44, 0xFFFF5555);
         }

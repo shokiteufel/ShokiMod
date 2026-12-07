@@ -10,8 +10,8 @@ import java.util.Set;
  * die Tests setzen einen festen.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code IslandType}, {@code IslandTypeTag}). Von dort stammen die Gruppen: Bergbau-Inseln, Foraging-Inseln und
- * die Inseln mit eigenen Baeumen. Die Namen sind die der Gebietszeile der Tab-Liste ("Area: Dwarven Mines"). Die Umsetzung ist eigene Arbeit: Java,
- * ein Vergleich ohne Beachtung der Gross- und Kleinschreibung statt eines Aufzaehlungstyps.
+ * die Inseln mit eigenen Bäumen. Die Namen sind die der Gebietszeile der Tab-Liste ("Area: Dwarven Mines"). Die Umsetzung ist eigene Arbeit: Java,
+ * ein Vergleich ohne Beachtung der Groß- und Kleinschreibung statt eines Aufzählungstyps.
  */
 public interface ChatPlace {
 
@@ -37,12 +37,12 @@ public interface ChatPlace {
         return false;
     }
 
-    /** Die verzauberten Buecher im Inventar: ihr Name mit Farbcodes ("§9Angler VI") und wie viele davon da sind */
+    /** Die verzauberten Bücher im Inventar: ihr Name mit Farbcodes ("§9Angler VI") und wie viele davon da sind */
     default Map<String, Integer> enchantedBooks() {
         return Map.of();
     }
 
-    /** Ist ein Fenster (Truhe, Menue) offen? Was dann ins Inventar kommt, ist meist gekauft oder verschoben, kein Drop */
+    /** Ist ein Fenster (Truhe, Menü) offen? Was dann ins Inventar kommt, ist meist gekauft oder verschoben, kein Drop */
     default boolean menuOpen() {
         return false;
     }
@@ -53,7 +53,7 @@ public interface ChatPlace {
     }
 
     /**
-     * Die Quellen fuer "Show Actual Powder Gained": Sky Mall mit mehr Powder, die Stufe des Scatha-Pets (legendaer; -1, wenn es nicht das aktive ist), der Name des
+     * Die Quellen für "Show Actual Powder Gained": Sky Mall mit mehr Powder, die Stufe des Scatha-Pets (legendär; -1, wenn es nicht das aktive ist), der Name des
      * Gegenstands in der Hand mit Farbcodes und seine Beschreibung ohne
      */
     record PowderContext(boolean skyMallExtraPowder, int scathaLevel, String heldNameLegacy, List<String> heldLore) {
@@ -67,17 +67,17 @@ public interface ChatPlace {
         return "";
     }
 
-    /** Steht man auf einer Privatinsel? Nur dort tragen die Namen den Gast-Hinweis und die Raenge der Insel */
+    /** Steht man auf einer Privatinsel? Nur dort tragen die Namen den Gast-Hinweis und die Ränge der Insel */
     default boolean privateIsland() {
         return isPrivateIsland(area());
     }
 
-    /** Was die Tab-Liste ueber die Spieler weiss (Ironman, Fraktion); die echte Fassung liest sie erst, wenn danach gefragt wird */
+    /** Was die Tab-Liste über die Spieler weiß (Ironman, Fraktion); die echte Fassung liest sie erst, wenn danach gefragt wird */
     default Map<String, TabPlayers.Extra> tabPlayers() {
         return Map.of();
     }
 
-    /** Ein fester Ort, fuer Tests */
+    /** Ein fester Ort, für Tests */
     static ChatPlace of(boolean skyblock, String area, boolean dungeon) {
         return new Fixed(skyblock, area, dungeon, false, false);
     }
@@ -108,7 +108,7 @@ public interface ChatPlace {
         return area == null ? "" : area.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Ist das Gebiet gelesen? Ein noch unbekanntes zaehlt bei "ausserhalb von ..." nicht als ausserhalb */
+    /** Ist das Gebiet gelesen? Ein noch unbekanntes zählt bei "außerhalb von ..." nicht als außerhalb */
     static boolean known(String area) {
         String k = key(area);
         return !k.isEmpty() && !k.equals("unknown");

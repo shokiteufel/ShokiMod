@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Hide Clickable Hints: der Hinweis haengt an der Zeile - oder fehlt, und Klick und Hover liegen auf der ganzen Zeile. */
+/** Chat > Hide Clickable Hints: der Hinweis hängt an der Zeile - oder fehlt, und Klick und Hover liegen auf der ganzen Zeile. */
 class ClickableHintsTest {
 
     private static MutableComponent line() {
@@ -44,7 +44,7 @@ class ClickableHintsTest {
         assertEquals("[ShokiMod] Name wrote hello in the guild chat ", out.getString());
         assertEquals("/party invite Name", ((ClickEvent.RunCommand) out.getStyle().getClickEvent()).command());
         assertNotNull(out.getStyle().getHoverEvent());
-        // Jedes Stueck der Zeile traegt ihn (durch die Vererbung vom Kopf)
+        // Jedes Stück der Zeile trägt ihn (durch die Vererbung vom Kopf)
         for (StyledText.Run run : StyledText.of(out).runs()) {
             assertEquals("/party invite Name", ((ClickEvent.RunCommand) run.style().getClickEvent()).command(), run.text());
         }

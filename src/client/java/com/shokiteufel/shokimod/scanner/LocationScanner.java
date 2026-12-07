@@ -14,16 +14,16 @@ import org.slf4j.Logger;
 import java.util.List;
 
 /**
- * Wo wir gerade sind: Gebiet (Map), Server-ID und Spielart, die Quelle fuer {@code GameState.Server}, auf die sich alles stuetzt, was von
- * der Map abhaengt (Anzeige- und Alarmregeln je Gebiet, Tracker-Pausen, Marker).
+ * Wo wir gerade sind: Gebiet (Map), Server-ID und Spielart, die Quelle für {@code GameState.Server}, auf die sich alles stützt, was von
+ * der Map abhängt (Anzeige- und Alarmregeln je Gebiet, Tracker-Pausen, Marker).
  *
- * <p>Quelle sind die Pakete: Hypixel setzt "Area: ..." und "Server: ..." als Anzeigenamen unsichtbarer Tab-Eintraege und schickt den
- * Titel der Seitenleiste ("SKYBLOCK"); der Paket-Zustand ({@link PaketZustaende}) meldet jede Aenderung, und der Standort steht im selben
- * Tick, in dem das Paket ankommt. Frueher wurde die Tab-Liste jeden Tick abgetastet (jede Zeile in Text umgewandelt, sortiert, verglichen).
+ * <p>Quelle sind die Pakete: Hypixel setzt "Area: ..." und "Server: ..." als Anzeigenamen unsichtbarer Tab-Einträge und schickt den
+ * Titel der Seitenleiste ("SKYBLOCK"); der Paket-Zustand ({@link PaketZustaende}) meldet jede Änderung, und der Standort steht im selben
+ * Tick, in dem das Paket ankommt. Früher wurde die Tab-Liste jeden Tick abgetastet (jede Zeile in Text umgewandelt, sortiert, verglichen).
  *
- * <p>Die Abtastung bleibt als Rueckfall: solange noch kein Paket einen Standort geliefert hat, laeuft sie wie bisher, und sie springt
+ * <p>Die Abtastung bleibt als Rückfall: solange noch kein Paket einen Standort geliefert hat, läuft sie wie bisher, und sie springt
  * wieder an, wenn die Paket-Schicht ausgeschaltet ist oder der Bus wegen Fehlern abgeschaltet wurde. So bleibt der Standort nie leer,
- * weil eine Seite ausfaellt.
+ * weil eine Seite ausfällt.
  */
 public class LocationScanner {
     private static final Logger LOG = LogUtils.getLogger();
@@ -38,7 +38,7 @@ public class LocationScanner {
         anmelden();
     }
 
-    /** Haengt sich an die Spiegel der Paket-Schicht. Laeuft sie nicht, kommt nie ein Ereignis und die Abtastung bleibt in Betrieb. */
+    /** Hängt sich an die Spiegel der Paket-Schicht. Läuft sie nicht, kommt nie ein Ereignis und die Abtastung bleibt in Betrieb. */
     public static void anmelden() {
         try {
             PaketZustaende.tabListe().hoeren((id, name, alt, neu) -> anzeigenameGeaendert(neu));
@@ -71,17 +71,17 @@ public class LocationScanner {
         }
     }
 
-    /** Nur fuer Tests: hat ein Tab-Paket den Standort schon geliefert (ohne Pruefung, ob die Paket-Schicht laeuft)? */
+    /** Nur für Tests: hat ein Tab-Paket den Standort schon geliefert (ohne Prüfung, ob die Paket-Schicht läuft)? */
     static boolean tabPaketGesehen() {
         return tabAusPaketen;
     }
 
-    /** Nur fuer Tests: hat ein Seitenleisten-Paket die Spielart schon geliefert? */
+    /** Nur für Tests: hat ein Seitenleisten-Paket die Spielart schon geliefert? */
     static boolean titelPaketGesehen() {
         return titelAusPaketen;
     }
 
-    /** Ein Anzeigename der Tab-Liste hat sich geaendert (Paket). Nur "Area: ..." und "Server: ..." sagen etwas. */
+    /** Ein Anzeigename der Tab-Liste hat sich geändert (Paket). Nur "Area: ..." und "Server: ..." sagen etwas. */
     static void anzeigenameGeaendert(String neu) {
         String gebiet = Standort.gebiet(neu);
         String server = Standort.serverId(neu);
@@ -98,7 +98,7 @@ public class LocationScanner {
         uebernehmen(gebiet, server);
     }
 
-    /** Der Titel der Seitenleiste ist da oder hat sich geaendert (Paket). */
+    /** Der Titel der Seitenleiste ist da oder hat sich geändert (Paket). */
     static void titelGeaendert(String titel) {
         String art = Standort.spielart(titel);
         // Ohne Seitenleiste (kurz nach einem Weltwechsel) bleibt der letzte Wert, sonst flackerte die Anzeige
@@ -109,7 +109,7 @@ public class LocationScanner {
         GameState.Server.gametype = art;
     }
 
-    // Rueckfall: der Titel der Seitenleiste, jeden Tick gelesen - nur solange keine Pakete ihn liefern
+    // Rückfall: der Titel der Seitenleiste, jeden Tick gelesen - nur solange keine Pakete ihn liefern
     private static void scanSidebar(Minecraft client) {
         if (client.level == null || client.player == null) return;
         // Ist alles abgeschaltet, muss auch niemand wissen, wo wir gerade sind
@@ -117,19 +117,19 @@ public class LocationScanner {
         if (titelAusPaketen && paketeLaufen()) return;
 
         String title = ScoreboardUtils.stripColor(ScoreboardUtils.getSidebarTitle(client)).trim();
-        // Direkt nach dem Weltwechsel gibt es die Seitenleiste noch nicht. Wuerde man hier auf Unknown fallen,
-        // verschwaende das HUD kurz; was nicht lesbar war, laesst den letzten Wert stehen
+        // Direkt nach dem Weltwechsel gibt es die Seitenleiste noch nicht. Würde man hier auf Unknown fallen,
+        // verschwände das HUD kurz; was nicht lesbar war, lässt den letzten Wert stehen
         String art = Standort.spielart(title);
         if (art != null) {
             GameState.Server.gametype = art;
         }
     }
 
-    // Rueckfall: Gebiet und Server-ID aus den Zeilen der Tab-Liste (TabListScanner ruft das nur bei einer Aenderung der Liste auf)
+    // Rückfall: Gebiet und Server-ID aus den Zeilen der Tab-Liste (TabListScanner ruft das nur bei einer Änderung der Liste auf)
     public static void processTabList(List<String> unformattedLines) {
         Standort.Treffer treffer = Standort.ausZeilen(unformattedLines);
-        // Fehlt eine der Zeilen (gerade beim Wechsel), wird nichts ueberschrieben: ein leerer Wert liesse fuer ein paar Ticks
-        // alle Funktionen "ausserhalb" sein und die Anzeige flackern
+        // Fehlt eine der Zeilen (gerade beim Wechsel), wird nichts überschrieben: ein leerer Wert liesse für ein paar Ticks
+        // alle Funktionen "außerhalb" sein und die Anzeige flackern
         uebernehmen(treffer.gebiet(), treffer.serverId());
     }
 
@@ -141,7 +141,7 @@ public class LocationScanner {
 
     private static Folgen folgen = LocationScanner::standardFolgen;
 
-    /** Nur fuer Tests: ersetzt die Folgen eines Gebietswechsels; null stellt die echten wieder her. */
+    /** Nur für Tests: ersetzt die Folgen eines Gebietswechsels; null stellt die echten wieder her. */
     static void folgenFuerTests(Folgen f) {
         folgen = f != null ? f : LocationScanner::standardFolgen;
     }
@@ -165,18 +165,18 @@ public class LocationScanner {
         if (serverId != null && !serverId.isEmpty()) applyServerId(serverId);
     }
 
-    // Wechselt der Server, ist, was auf dem vorigen zusammengetragen wurde, hinfaellig
+    // Wechselt der Server, ist, was auf dem vorigen zusammengetragen wurde, hinfällig
     private static void applyServerId(String newId) {
         if (newId.equals(GameState.Server.id)) return;
 
         String before = GameState.Server.id;
         GameState.Server.id = newId;
-        // Anderer Server, auch im selben Gebiet (Lobbywechsel): die Fischzeit haelt an, bis wieder gefangen wird
+        // Anderer Server, auch im selben Gebiet (Lobbywechsel): die Fischzeit hält an, bis wieder gefangen wird
         if (before != null && !before.isEmpty()) com.shokiteufel.shokimod.handler.SeaCreatureTracker.pauseNow();
         // Die Sitzung der Slayer-Kampfzeiten beginnt mit jeder Lobby neu; nur wenn die Funktion an ist
         if (before != null && !before.isEmpty() && com.shokiteufel.shokimod.data.FeatureGate.slayerKillTime()) {
             com.shokiteufel.shokimod.handler.SlayerKillTime.newLobby();
         }
-        // Auch der Fangfortschritt der Critter gehoert zur Safari-Instanz und wird nicht mitgenommen
+        // Auch der Fangfortschritt der Critter gehört zur Safari-Instanz und wird nicht mitgenommen
     }
 }

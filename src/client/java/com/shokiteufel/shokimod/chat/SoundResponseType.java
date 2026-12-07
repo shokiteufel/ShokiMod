@@ -4,12 +4,12 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
- * Die Tierlaute, die "Sound Responses" spielt, und die Woerter im Chat, bei denen sie spielen.
+ * Die Tierlaute, die "Sound Responses" spielt, und die Wörter im Chat, bei denen sie spielen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}, {@code SoundResponseTypes}). Von dort stammen die fuenfzehn Arten, ihre Namen, die Laute
- * (Eintraege aus Minecrafts {@code sounds.json}, "entity.cat.ambient" ...) und die Woerter, bei denen sie spielen (als Muster: "m+e*o*w+" trifft "meow", "meooow",
- * "mmeww"). Die Regel: Die Zeile muss das Wort als ganzes Wort enthalten - am Anfang oder hinter einem Leerzeichen, danach hoechstens Leerzeichen und "!", "?"
- * und "." bis zum Ende oder zum naechsten Wort, Gross und Klein egal. Die Umsetzung ist eigene Arbeit: Java; gelesen wird die Zeile im Klartext, ohne Farbcodes,
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}, {@code SoundResponseTypes}). Von dort stammen die fünfzehn Arten, ihre Namen, die Laute
+ * (Einträge aus Minecrafts {@code sounds.json}, "entity.cat.ambient" ...) und die Wörter, bei denen sie spielen (als Muster: "m+e*o*w+" trifft "meow", "meooow",
+ * "mmeww"). Die Regel: Die Zeile muss das Wort als ganzes Wort enthalten - am Anfang oder hinter einem Leerzeichen, danach höchstens Leerzeichen und "!", "?"
+ * und "." bis zum Ende oder zum nächsten Wort, Groß und Klein egal. Die Umsetzung ist eigene Arbeit: Java; gelesen wird die Zeile im Klartext, ohne Farbcodes,
  * darum fehlen im Muster die Farbcodes, die SkyHannis Muster vor und nach dem Wort dulden.
  */
 public enum SoundResponseType {

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Tab Complete: die Eintraege einer Seite von {@code /friend list}, gelesen aus Klick und Hover der Komponente. */
+/** Chat (Teil 3) > Tab Complete: die Einträge einer Seite von {@code /friend list}, gelesen aus Klick und Hover der Komponente. */
 class TabCompleteRostersTest {
 
     @BeforeEach
@@ -80,7 +80,7 @@ class TabCompleteRostersTest {
 
     @Test
     void aBestFriendIsAlsoRecognisedByTheBoldCodeInTheText() {
-        // SkyHanni: das erste Wort des Textes enthaelt "§l"; die Formatierung des Eintrags kann leer sein
+        // SkyHanni: das erste Wort des Textes enthält "§l"; die Formatierung des Eintrags kann leer sein
         Component page = Component.literal("")
                 .append(rawEntry("§b§lFrida", "§eClick here to view §bFrida§e's profile"))
                 .append(rawEntry("§7Fred", "§eClick here to view §7Fred§e's profile"));

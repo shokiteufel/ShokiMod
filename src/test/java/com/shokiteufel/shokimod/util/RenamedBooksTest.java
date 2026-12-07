@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Buch, das im Spiel anders heisst als im Basar (1.12.2026, Rueckmeldung mit Bild: "Pyroclasm 6 x2 ?" im Profit Tracker, "hat einen anderen Namen im BZ"):
- * Hypixel nennt das Buch "Pyroclasm", der Basar fuehrt es weiter als ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm").
+ * Ein Buch, das im Spiel anders heißt als im Basar (1.12.2026, Rückmeldung mit Bild: "Pyroclasm 6 x2 ?" im Profit Tracker, "hat einen anderen Namen im BZ"):
+ * Hypixel nennt das Buch "Pyroclasm", der Basar führt es weiter als ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm").
  */
 class RenamedBooksTest {
 

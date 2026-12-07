@@ -11,9 +11,9 @@ import java.util.regex.Pattern;
 /**
  * Das Rechnen hinter "Calendar real time": aus der Zeile "Starts in: 1d 14h 58m 9s" im Fenster "Calendar and Events" den Zeitpunkt, an dem das Ereignis in echt beginnt.
  *
- * <p>Herkunft: Skyblocker ({@code DateCalculatorTooltip}, Abschnitt {@code Events}). Uebernommen ist die Regel (die Zeit bis zum Beginn zur jetzigen Uhrzeit zaehlen, 30 Sekunden
- * dazu und auf die Minute abschneiden, also auf die naechste Minute runden; Schreibweise "Wed Dec 2 2026 07:55"). Die Umsetzung ist eigene Arbeit: reines Rechnen ohne Minecraft, und der
- * Bezugspunkt wird gemerkt ({@link Baselines}), statt bei jedem Bild neu zu zaehlen.
+ * <p>Herkunft: Skyblocker ({@code DateCalculatorTooltip}, Abschnitt {@code Events}). Übernommen ist die Regel (die Zeit bis zum Beginn zur jetzigen Uhrzeit zählen, 30 Sekunden
+ * dazu und auf die Minute abschneiden, also auf die nächste Minute runden; Schreibweise "Wed Dec 2 2026 07:55"). Die Umsetzung ist eigene Arbeit: reines Rechnen ohne Minecraft, und der
+ * Bezugspunkt wird gemerkt ({@link Baselines}), statt bei jedem Bild neu zu zählen.
  */
 public final class CalendarDates {
 
@@ -30,7 +30,7 @@ public final class CalendarDates {
     private CalendarDates() {
     }
 
-    /** Ist das der Titel des Kalender-Fensters (Farbcodes und Raender stoeren nicht)? */
+    /** Ist das der Titel des Kalender-Fensters (Farbcodes und Ränder stören nicht)? */
     public static boolean isCalendarTitle(String title) {
         if (title == null) return false;
         return WINDOW_TITLE.equals(title.replaceAll("§.", "").trim());
@@ -38,7 +38,7 @@ public final class CalendarDates {
 
     /**
      * Die Sekunden, die in einer Zeile "Starts in: ..." stehen - oder -1, wenn es keine solche Zeile ist (oder keine Zahl da steht). Die Zeile muss damit anfangen; was dahinter kommt,
-     * stoert nicht.
+     * stört nicht.
      */
     public static long secondsUntil(String line) {
         if (line == null) return -1;
@@ -62,7 +62,7 @@ public final class CalendarDates {
         }
     }
 
-    /** Wann es anfaengt: {@code base} plus die Sekunden, auf die naechste ganze Minute gerundet (wie Skyblocker: 30 Sekunden dazu, auf die Minute abschneiden) */
+    /** Wann es anfängt: {@code base} plus die Sekunden, auf die nächste ganze Minute gerundet (wie Skyblocker: 30 Sekunden dazu, auf die Minute abschneiden) */
     public static long startMillis(long base, long seconds) {
         long raw = base + seconds * 1000L + MINUTE / 2;
         return Math.floorDiv(raw, MINUTE) * MINUTE;
@@ -76,11 +76,11 @@ public final class CalendarDates {
 
     /**
      * Der Bezugspunkt je Ereignis: "Starts in: 1d 14h" gilt von dem Augenblick an, in dem die Zeile erstmals zu sehen war, und das Datum soll sich nicht verschieben, nur weil man
-     * laenger mit der Maus darauf bleibt. Aendert sich der Text einer Zeile (Hypixel erneuert die Zeit), gilt ab da der neue Augenblick. Ein anderes Fenster beginnt von vorn.
+     * länger mit der Maus darauf bleibt. Ändert sich der Text einer Zeile (Hypixel erneuert die Zeit), gilt ab da der neue Augenblick. Ein anderes Fenster beginnt von vorn.
      */
     public static final class Baselines {
 
-        /** Mehr Ereignisse zeigt das Fenster nie; darueber wird geleert */
+        /** Mehr Ereignisse zeigt das Fenster nie; darüber wird geleert */
         static final int MAX_ENTRIES = 128;
 
         private record Seen(String text, long at) {
@@ -97,7 +97,7 @@ public final class CalendarDates {
             }
             Seen old = seen.get(key);
             if (old != null && old.text().equals(text)) return old.at();
-            // Ein Fenster hat nur wenige Ereignisse; waechst die Liste trotzdem (Schluessel, die nie wiederkehren), wird sie geleert statt gross
+            // Ein Fenster hat nur wenige Ereignisse; wächst die Liste trotzdem (Schlüssel, die nie wiederkehren), wird sie geleert statt groß
             if (seen.size() >= MAX_ENTRIES) seen.clear();
             seen.put(key, new Seen(text, now));
             return now;

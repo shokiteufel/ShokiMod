@@ -11,11 +11,11 @@ import java.util.regex.Pattern;
  * Datum und Uhrzeit von SkyBlock, aus der Seitenleiste.
  *
  * Das ist Hypixels eigene Zeit, nicht die der Minecraft-Welt - die beiden laufen
- * nicht synchron, gemessen lagen sie Minuten auseinander. Die Seitenleiste fuehrt
- * beides ueberall, auch im Hub, und ist damit die Quelle, auf die man sich verlassen
+ * nicht synchron, gemessen lagen sie Minuten auseinander. Die Seitenleiste führt
+ * beides überall, auch im Hub, und ist damit die Quelle, auf die man sich verlassen
  * kann.
  *
- * Ein SkyBlock-Tag dauert 20 echte Minuten. Aus der Uhrzeit laesst sich also
+ * Ein SkyBlock-Tag dauert 20 echte Minuten. Aus der Uhrzeit lässt sich also
  * ausrechnen, wie lange er noch geht.
  */
 public final class SkyblockClock {

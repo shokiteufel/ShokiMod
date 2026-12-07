@@ -72,7 +72,7 @@ class LegionBobbinHudTest {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.legionBobbin.enabled = true;
             GameState.Server.gametype = "SKYBLOCK";
-            // Vorgabe: ohne die Verzauberung an der Ruestung nichts zu sagen
+            // Vorgabe: ohne die Verzauberung an der Rüstung nichts zu sagen
             assertFalse(LegionBobbinHud.shownNow(), "versteckt ohne Verzauberung");
             ModConfig.INSTANCE.misc.legionBobbin.hideWithoutEnchant = false;
             assertTrue(LegionBobbinHud.shownNow(), "ohne Hide without enchant steht er");

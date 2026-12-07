@@ -9,21 +9,21 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Was beim Blick in die Hunting-Box ueber ihr steht.
+ * Was beim Blick in die Hunting-Box über ihr steht.
  *
  * Zwei Angaben und ein Knopf. Die Angaben beantworten die Frage, die man sich genau
- * hier stellt - "habe ich schon alles?" -, und der Knopf fuehrt zurueck zur Liste,
- * ohne den Umweg ueber den Chat.
+ * hier stellt - "habe ich schon alles?" -, und der Knopf führt zurück zur Liste,
+ * ohne den Umweg über den Chat.
  *
  * <p>Gelesen wird nur, was im Fenster steht: Eine Seite, die niemand aufgeschlagen
- * hat, sieht die Mod nicht. Automatisch durchzublaettern waere die bequemere Loesung
- * und kommt nicht in Frage - Klicks in Menues zu schicken, die niemand ausgeloest
+ * hat, sieht die Mod nicht. Automatisch durchzublättern wäre die bequemere Lösung
+ * und kommt nicht in Frage - Klicks in Menüs zu schicken, die niemand ausgelöst
  * hat, gilt bei Hypixel als Makro. Also sagt die Anzeige stattdessen offen, was noch
  * fehlt.
  */
 public final class HuntingBoxOverlay {
 
-    /** Wo der Kasten sitzt: ueber dem Fenster, in der Mitte */
+    /** Wo der Kasten sitzt: über dem Fenster, in der Mitte */
     private static final int WIDTH = 260;
     private static final int HEIGHT = 34;
     private static final int BUTTON_WIDTH = 74;
@@ -32,7 +32,7 @@ public final class HuntingBoxOverlay {
     private HuntingBoxOverlay() {
     }
 
-    /** Die beiden Textzeilen, gerechnet fuer einen Stand des Bestands - neu nur, wenn sich der Bestand aendert, nicht in jedem Bild */
+    /** Die beiden Textzeilen, gerechnet für einen Stand des Bestands - neu nur, wenn sich der Bestand ändert, nicht in jedem Bild */
     private static int textStand = -1;
     private static int erkanntGemerkt;
     private static int sortenGemerkt;
@@ -43,7 +43,7 @@ public final class HuntingBoxOverlay {
     private static Font textSchrift;
 
     private static void textePruefen(Font font) {
-        // Auch die Fusionsdaten gehoeren zum Stand: kommen sie spaeter als der Bestand, aendert sich die Zahl der erkannten Sorten
+        // Auch die Fusionsdaten gehören zum Stand: kommen sie später als der Bestand, ändert sich die Zahl der erkannten Sorten
         int stand = ShardStock.stand() * 31 + ShardProfitData.combinations();
         if (stand == textStand && font == textSchrift) return;
         textStand = stand;
@@ -97,7 +97,7 @@ public final class HuntingBoxOverlay {
                 erkannt == 0 && sorten > 0 ? 0xFFFF5555 : 0xFF55FF55, false);
 
         // Was noch fehlt. Die Box nennt ihre Seitenzahl im eigenen Titel, deshalb
-        // laesst sich das genau sagen statt nur zu ahnen
+        // lässt sich das genau sagen statt nur zu ahnen
         if (!seitenGemerkt.isEmpty()) {
             graphics.text(font, seitenGemerkt,
                     left + 6, top + 19,
@@ -134,7 +134,7 @@ public final class HuntingBoxOverlay {
     }
 
     /**
-     * Ein Klick auf den Knopf fuehrt zur Liste zurueck.
+     * Ein Klick auf den Knopf führt zur Liste zurück.
      *
      * @return wahr, wenn der Klick hier verbraucht wurde - dann darf ihn das Fenster
      *         darunter nicht noch einmal bekommen, sonst wandert nebenbei ein Shard

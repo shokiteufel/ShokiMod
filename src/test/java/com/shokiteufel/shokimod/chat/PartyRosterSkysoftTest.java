@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was die Party-Liste von Skysofts Party Display uebernommen hat (6.12.): "ist die Party bekannt?", wer die Verbindung verloren hat ("has disconnected, they have 5 minutes to rejoin" und "has
+ * Was die Party-Liste von Skysofts Party Display übernommen hat (6.12.): "ist die Party bekannt?", wer die Verbindung verloren hat ("has disconnected, they have 5 minutes to rejoin" und "has
  * rejoined"), und die weiteren Zeilen, an denen eine Party endet.
  */
 class PartyRosterSkysoftTest {

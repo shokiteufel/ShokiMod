@@ -16,20 +16,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Koeder, mit dem man gerade angelt: Bild, Anzahl und Name, solange man eine Angel haelt.
+ * Der Köder, mit dem man gerade angelt: Bild, Anzahl und Name, solange man eine Angel hält.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Fishing Bait Display"). Von dort stammt die Regel: Der Koeder liegt im letzten Platz der
- * Schnellzugriffsleiste (dem neunten, Index 8), und in seiner Beschreibung steht "Bait Remaining: 49". Liegt dort kein Koeder, steht "No Bait"
- * da. Die Umsetzung ist eigene Arbeit: Java, ein Lesen alle fuenf Ticks statt Ereignissen fuer jede Inventaraenderung, eigene Anzeige.
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, "Fishing Bait Display"). Von dort stammt die Regel: Der Köder liegt im letzten Platz der
+ * Schnellzugriffsleiste (dem neunten, Index 8), und in seiner Beschreibung steht "Bait Remaining: 49". Liegt dort kein Köder, steht "No Bait"
+ * da. Die Umsetzung ist eigene Arbeit: Java, ein Lesen alle fünf Ticks statt Ereignissen für jede Inventaränderung, eigene Anzeige.
  */
 public final class FishingBaitDisplay {
 
-    /** Der Platz der Leiste, in den der Koeder gehoert (0 bis 8) */
+    /** Der Platz der Leiste, in den der Köder gehört (0 bis 8) */
     static final int BAIT_SLOT = 8;
     private static final int READ_EVERY_TICKS = 5;
     private static final Pattern REMAINING = Pattern.compile("^Bait Remaining: ([\\d,]+)$");
 
-    /** Der Koeder: sein Bild (ein Stueck), seine Anzahl und sein Name in Farbcodes */
+    /** Der Köder: sein Bild (ein Stück), seine Anzahl und sein Name in Farbcodes */
     public record Bait(ItemStack icon, int amount, String name) {
     }
 
@@ -45,8 +45,8 @@ public final class FishingBaitDisplay {
     }
 
     /**
-     * Wie viele Koeder noch da sind, nach der Beschreibung des Gegenstands - oder -1, wenn dort kein "Bait Remaining" steht und der
-     * Gegenstand also kein Koeder ist. Die Zeilen kommen ohne Farbcodes.
+     * Wie viele Köder noch da sind, nach der Beschreibung des Gegenstands - oder -1, wenn dort kein "Bait Remaining" steht und der
+     * Gegenstand also kein Köder ist. Die Zeilen kommen ohne Farbcodes.
      */
     static int amountOf(List<String> lore) {
         if (lore == null) return -1;
@@ -95,12 +95,12 @@ public final class FishingBaitDisplay {
         bait = new Bait(icon, amount, ScoreboardUtils.toLegacyString(stack.getHoverName()));
     }
 
-    /** Haelt der Spieler eine Angel? Dann hat der Kasten etwas zu sagen: den Koeder oder "No Bait" */
+    /** Hält der Spieler eine Angel? Dann hat der Kasten etwas zu sagen: den Köder oder "No Bait" */
     public static boolean holdingRod() {
         return holdingRod;
     }
 
-    /** Der Koeder, oder null, wenn im letzten Platz keiner liegt */
+    /** Der Köder, oder null, wenn im letzten Platz keiner liegt */
     public static Bait current() {
         return bait;
     }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Sound Responses: Jede Art hat genau einen Schalter in den Einstellungen, und der gehoert zu ihr. */
+/** Chat (Teil 3) > Sound Responses: Jede Art hat genau einen Schalter in den Einstellungen, und der gehört zu ihr. */
 class ChatSoundResponseSwitchesTest {
 
     private static List<Field> typeSwitches() {

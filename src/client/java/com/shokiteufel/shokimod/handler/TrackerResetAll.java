@@ -13,19 +13,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Alle Tracker auf einmal zuruecksetzen - {@code /shoki resettrackers}.
+ * Alle Tracker auf einmal zurücksetzen - {@code /shoki resettrackers}.
  *
- * <p>Wunsch des Users (29.11.): "gibt es einen Reset-Button, um alle Tracker zu resetten? Nur ueber einen Befehl und mit doppelter Bestaetigung, also auch Total usw.". Bis dahin hatte
+ * <p>Wunsch des Users (29.11.): "gibt es einen Reset-Button, um alle Tracker zu resetten? Nur über einen Befehl und mit doppelter Bestätigung, also auch Total usw.". Bis dahin hatte
  * jeder Tracker seinen eigenen Reset ({@code askReset}, mit einer Frage), und der traf nur die Ansicht, die gerade offen war: Beim Profit Tracker die Sitzung ODER den Tag ODER das Total.
  * Hier werden dagegen alle Ansichten aller Tracker auf einmal geleert.
  *
- * <p><b>Zwei Fragen hintereinander</b> ({@link ResetConfirm#confirm}, dasselbe Fenster wie beim einzelnen Reset, aber ohne den Schalter "Ask before reset": Wer alles auf einmal loescht, wird
+ * <p><b>Zwei Fragen hintereinander</b> ({@link ResetConfirm#confirm}, dasselbe Fenster wie beim einzelnen Reset, aber ohne den Schalter "Ask before reset": Wer alles auf einmal löscht, wird
  * immer zweimal gefragt). Die erste nennt, was verschwindet; die zweite ist die letzte Gelegenheit. Es gibt bewusst keinen Knopf in den Einstellungen, nur den Befehl.
  *
  * <p><b>Was geleert wird:</b> der Profit Tracker (Sitzung, Tag und Total; die Auswahl der Waren bleibt), der Sea-Creature-Tracker (Sitzung, Total und jedes Gebiet), der Skill-XP-Tracker, der
- * Corpse Tracker und die Kill-Zeiten der Slayer (alle persoenlichen Bestzeiten) - das sind die Tracker, die auch einzeln einen Reset-Knopf in den Einstellungen haben. <b>Was bleibt:</b> das
- * Tagebuch der Tage des Profit Trackers ({@code config/shokimod/profit-days.log}, eine Datei mit abgelaufenen Tagen - der Reset loescht keine Dateien), der NPC Daily Limit Tracker (er spiegelt,
- * was Hypixel am Tag erlaubt, kein eigener Zaehler), die Forge, die Effekte und alles, was die Mod nur aus dem Spiel liest.
+ * Corpse Tracker und die Kill-Zeiten der Slayer (alle persönlichen Bestzeiten) - das sind die Tracker, die auch einzeln einen Reset-Knopf in den Einstellungen haben. <b>Was bleibt:</b> das
+ * Tagebuch der Tage des Profit Trackers ({@code config/shokimod/profit-days.log}, eine Datei mit abgelaufenen Tagen - der Reset löscht keine Dateien), der NPC Daily Limit Tracker (er spiegelt,
+ * was Hypixel am Tag erlaubt, kein eigener Zähler), die Forge, die Effekte und alles, was die Mod nur aus dem Spiel liest.
  */
 public final class TrackerResetAll {
 
@@ -50,7 +50,7 @@ public final class TrackerResetAll {
     }
 
     /**
-     * Rein: Jeden Schritt einzeln ausfuehren; scheitert einer, laufen die anderen trotzdem - ein halber Reset, der nach dem ersten Fehler stehenbleibt, waere schlimmer als einer mit einem
+     * Rein: Jeden Schritt einzeln ausführen; scheitert einer, laufen die anderen trotzdem - ein halber Reset, der nach dem ersten Fehler stehenbleibt, wäre schlimmer als einer mit einem
      * gemeldeten Fehler.
      *
      * @return die Namen der Schritte, die gescheitert sind (leer: alles gelungen)

@@ -16,8 +16,8 @@ import java.util.List;
 /**
  * Was im Biom, in dem man gerade steht, noch fehlt - und was dort noch zu tun ist.
  *
- * Nachbau von crittermods MissingHud. Die Zeilen unter der Artenliste zaehlen genau
- * das, was die Marker in der Welt zeigen: Huegel, Waende und Bienenstoecke.
+ * Nachbau von crittermods MissingHud. Die Zeilen unter der Artenliste zählen genau
+ * das, was die Marker in der Welt zeigen: Hügel, Wände und Bienenstöcke.
  */
 public final class MissingHud {
 
@@ -27,7 +27,7 @@ public final class MissingHud {
     private MissingHud() {
     }
 
-    /** In welchem Biom man steht, oder null ausserhalb der Safari */
+    /** In welchem Biom man steht, oder null außerhalb der Safari */
     public static SafariBiome currentBiome() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return null;
@@ -56,7 +56,7 @@ public final class MissingHud {
         } else {
             panel.title(biome.displayName() + " Biome - " + missing.size() + " left", biomeText(biome));
             for (Critter critter : missing) {
-                // Bei Arten mit Stueckzahl steht dahinter, wie viele noch fehlen
+                // Bei Arten mit Stückzahl steht dahinter, wie viele noch fehlen
                 int left = session == null
                         ? critter.required(firstCatchIsEnough)
                         : session.remaining(critter, firstCatchIsEnough);
@@ -77,7 +77,7 @@ public final class MissingHud {
 
         Minecraft client = Minecraft.getInstance();
         int standing = SafariExtras.mounds(client).size();
-        // Keine in Reichweite heisst nicht "keine mehr da" - dann lieber gar nichts sagen
+        // Keine in Reichweite heißt nicht "keine mehr da" - dann lieber gar nichts sagen
         if (standing == 0) return;
 
         panel.blank();
@@ -115,7 +115,7 @@ public final class MissingHud {
         }
     }
 
-    /** Die Biomfarben liegen als reines RGB vor; fuer Text muss das Alpha-Byte dazu */
+    /** Die Biomfarben liegen als reines RGB vor; für Text muss das Alpha-Byte dazu */
     private static int biomeText(SafariBiome biome) {
         return 0xFF000000 | biome.textColour();
     }

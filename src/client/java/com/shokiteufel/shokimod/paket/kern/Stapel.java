@@ -5,13 +5,13 @@ import java.util.Objects;
 /**
  * Eine Ware an einem Platz, so wie der Kern sie kennt (keine Minecraft-Typen).
  *
- * @param id      SkyBlock-Kennung ({@code custom_data.id}); {@code null} fuer Bedienelemente und alles, was nie zaehlt
- * @param vanilla Vanilla-Item ({@code minecraft:rotten_flesh}); {@code null} heisst leer
+ * @param id      SkyBlock-Kennung ({@code custom_data.id}); {@code null} für Bedienelemente und alles, was nie zählt
+ * @param vanilla Vanilla-Item ({@code minecraft:rotten_flesh}); {@code null} heißt leer
  * @param name    Anzeigename ohne Farbcodes, {@code null} wenn unbekannt
- * @param menge   Stueckzahl
+ * @param menge   Stückzahl
  * @param uuid    {@code custom_data.uuid} nicht stapelbarer Items, sonst {@code null}
- * @param unklar  Die Identitaet (Kennung, uuid, Name) ist unbekannt, weil der Stapel nur aus der Vorhersage eines eigenen Klicks
- *                stammt (Vanilla-Item und Menge, sonst nichts). Der naechste volle Stapel am Platz ersetzt ihn ohne Zugang.
+ * @param unklar  Die Identität (Kennung, uuid, Name) ist unbekannt, weil der Stapel nur aus der Vorhersage eines eigenen Klicks
+ *                stammt (Vanilla-Item und Menge, sonst nichts). Der nächste volle Stapel am Platz ersetzt ihn ohne Zugang.
  */
 public record Stapel(String id, String vanilla, String name, int menge, String uuid, boolean unklar) {
 
@@ -40,7 +40,7 @@ public record Stapel(String id, String vanilla, String name, int menge, String u
         return neueMenge <= 0 ? LEER : new Stapel(id, vanilla, name, neueMenge, uuid, unklar);
     }
 
-    /** Derselbe Stapel, aber als Bedienelement (zaehlt nie). */
+    /** Derselbe Stapel, aber als Bedienelement (zählt nie). */
     public Stapel ohneKennung() {
         return leer() ? LEER : new Stapel(null, vanilla, name, menge, null, false);
     }

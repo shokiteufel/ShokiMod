@@ -8,16 +8,16 @@ import java.util.List;
 /**
  * Ein Banner, wie es der Sandbox baut: jede Besonderheit ist eine Einstellung.
  *
- * Frueher gab es zwanzig feste Stile, jeder ein eigenes Stueck Zeichencode. Jetzt
+ * Früher gab es zwanzig feste Stile, jeder ein eigenes Stück Zeichencode. Jetzt
  * gibt es ein Modell, und die alten Stile sind Vorlagen darin - wer "Side card"
- * mag, aber gruen und oben links, kopiert die Vorlage und dreht an drei Reglern.
+ * mag, aber grün und oben links, kopiert die Vorlage und dreht an drei Reglern.
  *
  * Alles hier ist reine Ablage. Gezeichnet wird in DropBanner, bearbeitet in
  * BannerDesignScreen, verschoben im HUD-Editor.
  */
 public class BannerDesign {
 
-    /** Wo das Banner haengt */
+    /** Wo das Banner hängt */
     public enum Anchor {
         FREE("Free (X/Y)"),
         BAND("Band across screen"),
@@ -57,10 +57,10 @@ public class BannerDesign {
     /**
      * Der Umriss von Hintergrund und Rahmen.
      *
-     * Gezeichnet wird zeilenweise: Fuer alles ausser dem Rechteck gibt es im Spiel
-     * keinen Fuellbefehl, also bekommt jede Bildzeile ihre eigene Breite. Das kostet
+     * Gezeichnet wird zeilenweise: Für alles außer dem Rechteck gibt es im Spiel
+     * keinen Füllbefehl, also bekommt jede Bildzeile ihre eigene Breite. Das kostet
      * so viel wie hundert Rechtecke - also nichts, was man merkt - und braucht keine
-     * eigenen Bilddateien, die mit jedem Bannermass neu skaliert werden muessten.
+     * eigenen Bilddateien, die mit jedem Bannermaß neu skaliert werden müssten.
      */
     public enum Shape {
         RECTANGLE("Rectangle"),
@@ -166,9 +166,9 @@ public class BannerDesign {
      *
      * Abgelegt wird der Name aus dem Spiel, nicht der Typ selbst: Diese Klasse ist
      * reine Ablage und soll nichts aus Minecraft kennen - sonst wandert beim Teilen
-     * eines Designs am Ende halb Minecraft durch die Zwischenablage. Aufgeloest wird
+     * eines Designs am Ende halb Minecraft durch die Zwischenablage. Aufgelöst wird
      * er beim Abspielen; kennt das Spiel den Namen einmal nicht mehr, bleibt es eben
-     * still, statt abzustuerzen.
+     * still, statt abzustürzen.
      */
     public enum Particles {
         NONE("None", ""),
@@ -200,7 +200,7 @@ public class BannerDesign {
     }
 
     /**
-     * Die Truhen, die aufspringen koennen.
+     * Die Truhen, die aufspringen können.
      *
      * Alle aus dem Spiel, keine gemalten: Ein bekanntes Ding wirkt vertrauter, und
      * die Bilder kommen ohne eigene Dateien aus.
@@ -237,12 +237,12 @@ public class BannerDesign {
         TYPEWRITER("Typewriter"),
         FLASH("Flash"),
         /**
-         * Die grosse Nummer: eine Kiste, die aufspringt.
+         * Die große Nummer: eine Kiste, die aufspringt.
          *
-         * Vier Abschnitte nacheinander - die Kiste wackelt und platzt, das Stueck
-         * schiesst heraus und faellt auf seine Groesse zurueck, der Name faehrt von
-         * links ein, zuletzt der Wert. Zusammen knapp zwei Sekunden; dafuer bleibt
-         * sie laenger stehen als die anderen, sonst waere sie vorbei, bevor der Preis
+         * Vier Abschnitte nacheinander - die Kiste wackelt und platzt, das Stück
+         * schiesst heraus und fällt auf seine Größe zurück, der Name fährt von
+         * links ein, zuletzt der Wert. Zusammen knapp zwei Sekunden; dafür bleibt
+         * sie länger stehen als die anderen, sonst wäre sie vorbei, bevor der Preis
          * steht.
          */
         CHEST("Chest opening");
@@ -267,12 +267,12 @@ public class BannerDesign {
     /** Deckkraft des Hintergrunds, 0 bis 1 */
     @Expose public float backgroundAlpha = 0.75f;
     @Expose public Shape shape = Shape.RECTANGLE;
-    /** Wie stark die Ecken gerundet oder geschnitten sind. Nur fuer ROUNDED und CUT */
+    /** Wie stark die Ecken gerundet oder geschnitten sind. Nur für ROUNDED und CUT */
     @Expose public int cornerRadius = 8;
     @Expose public Frame frame = Frame.NONE;
     @Expose public Accent accent = Accent.NONE;
 
-    /** Schriftgroessen als Vielfache der Standardschrift */
+    /** Schriftgrößen als Vielfache der Standardschrift */
     @Expose public float headlineSize = 2.0f;
     @Expose public float valueSize = 1.2f;
     @Expose public TextColour headlineColour = TextColour.ACCENT;
@@ -285,8 +285,8 @@ public class BannerDesign {
      *
      * Minecraft kennt keine zweite Schriftart, aber vier Schnitte: fett, kursiv,
      * unterstrichen, durchgestrichen. Sie stehen als Steuerzeichen vor dem Text und
-     * werden beim Messen der Breite mitgezaehlt - fett ist je Zeichen einen Punkt
-     * breiter, und ohne diese Zaehlung saesse der Kasten daneben.
+     * werden beim Messen der Breite mitgezählt - fett ist je Zeichen einen Punkt
+     * breiter, und ohne diese Zählung sässe der Kasten daneben.
      */
     @Expose public boolean headlineBold = false;
     @Expose public boolean headlineItalic = false;
@@ -297,13 +297,13 @@ public class BannerDesign {
     @Expose public boolean valueUnderline = false;
     @Expose public boolean valueStrike = false;
 
-    /** Vor und hinter der Ueberschrift, etwa "[ " und " ]" */
+    /** Vor und hinter der Überschrift, etwa "[ " und " ]" */
     @Expose public String prefix = "";
     @Expose public String suffix = "";
     /**
      * Was links und rechts vom Wert steht.
      *
-     * Die Klammern standen frueher fest im Code, der den Fund meldet - wer sie nicht
+     * Die Klammern standen früher fest im Code, der den Fund meldet - wer sie nicht
      * wollte, konnte nichts machen. Hier sind sie nur noch die Vorgabe.
      */
     @Expose public String valuePrefix = "(";
@@ -311,10 +311,10 @@ public class BannerDesign {
     @Expose public boolean showValue = true;
     @Expose public boolean showTier = true;
     /**
-     * Wer es gefangen hat, steht ueber dem Namen statt darunter.
+     * Wer es gefangen hat, steht über dem Namen statt darunter.
      *
      * Nur beim Titel-Aussehen (Background.TITLE) von Belang: Dort steht der Fangende von Haus aus in der unteren
-     * Zeile, wie bei den Titeln des Spiels. Alle anderen Aussehen zeigen ihn ohnehin klein darueber.
+     * Zeile, wie bei den Titeln des Spiels. Alle anderen Aussehen zeigen ihn ohnehin klein darüber.
      */
     @Expose public boolean nameAbove = false;
 
@@ -322,17 +322,17 @@ public class BannerDesign {
     @Expose public float iconScale = 2.0f;
 
     @Expose public Animation animation = Animation.NONE;
-    /** Welche Truhe aufspringt - gilt nur fuer die Chest-Animation */
+    /** Welche Truhe aufspringt - gilt nur für die Chest-Animation */
     @Expose public Chest chest = Chest.ENDER;
     @Expose public int durationMillis = 3000;
     /** Hex wie FFD700. Leer: die Farbe der Stufe */
     @Expose public String colour = "";
 
     /**
-     * Der grosse Auftritt ausserhalb des Banners.
+     * Der große Auftritt außerhalb des Banners.
      *
-     * Das Stueck fliegt gross ueber den Bildschirm, so wie es der Totem der
-     * Unsterblichkeit tut, und Funken steigen um den Spieler auf. Beides gehoert zum
+     * Das Stück fliegt groß über den Bildschirm, so wie es der Totem der
+     * Unsterblichkeit tut, und Funken steigen um den Spieler auf. Beides gehört zum
      * Design und nicht zur Stufe: Wer sein Banner weitergibt, gibt den ganzen
      * Auftritt weiter.
      */
@@ -342,9 +342,9 @@ public class BannerDesign {
     @Expose public int particleTicks = 12;
 
     public BannerDesign copy() {
-        // Feld fuer Feld, damit eine Kopie wirklich eine ist. Frueher standen hier
-        // nur die Felder von damals: Truhe, Klammern um den Wert und alles Spaetere
-        // fielen beim Kopieren still auf die Vorgabe zurueck
+        // Feld für Feld, damit eine Kopie wirklich eine ist. Früher standen hier
+        // nur die Felder von damals: Truhe, Klammern um den Wert und alles Spätere
+        // fielen beim Kopieren still auf die Vorgabe zurück
         BannerDesign d = new BannerDesign();
         d.name = name;
         d.anchor = anchor;
@@ -391,7 +391,7 @@ public class BannerDesign {
         return d;
     }
 
-    /** Gson laesst fehlende oder unbekannte Werte als null stehen - dann gilt der Standard */
+    /** Gson lässt fehlende oder unbekannte Werte als null stehen - dann gilt der Standard */
     public void repair() {
         BannerDesign def = new BannerDesign();
         if (name == null || name.isBlank()) name = def.name;
@@ -453,11 +453,11 @@ public class BannerDesign {
     /** Die Vorlagen, in der alten Reihenfolge - Namen bleiben, damit alte Einstellungen passen */
     /** Die schlichte Fang-Vorlage: bis 1.16.14 die Vorgabe des Fang-Alarms, jetzt eine Vorlage unter vielen */
     public static final String PLAIN_CATCH = "Plain catch";
-    /** Die Vorlage, die der Fang-Alarm nimmt, solange niemand etwas anderes waehlt */
+    /** Die Vorlage, die der Fang-Alarm nimmt, solange niemand etwas anderes wählt */
     public static final String SEA_CREATURE = "Sea creature";
     /**
-     * Die Vorlage fuer alles, was frueher ein einfaches Band quer ueber den Bildschirm war (Deployables, Effekte,
-     * Chatregeln, Faehigkeit bereit): dasselbe Band, ohne Klammern um die zweite Zeile, vier Sekunden.
+     * Die Vorlage für alles, was früher ein einfaches Band quer über den Bildschirm war (Deployables, Effekte,
+     * Chatregeln, Fähigkeit bereit): dasselbe Band, ohne Klammern um die zweite Zeile, vier Sekunden.
      */
     public static final String ALERT_BAND = "Alert band";
     /** Dasselbe sieben Sekunden lang - so lange stand der SHINY-Banner schon immer */
@@ -487,7 +487,7 @@ public class BannerDesign {
         out.add(preset("Chevrons", Anchor.FREE, Background.NONE, 0f, Frame.NONE, Accent.NONE, 2.2f, 1.2f, TextColour.ACCENT, TextColour.WHITE, TextEffect.SHADOW, ">> ", " <<", Icon.NONE, Animation.NONE));
         out.add(preset("Icon card", Anchor.FREE, Background.BOX, 0.75f, Frame.SINGLE, Accent.NONE, 1.6f, 1.6f, TextColour.ACCENT, TextColour.WHITE, TextEffect.SHADOW, "", "", Icon.MIDDLE, Animation.NONE));
 
-        // ---- Die neuen Formen und der grosse Auftritt ----
+        // ---- Die neuen Formen und der große Auftritt ----
         //
         // Sie stehen hinten, damit die alten Nummern bleiben, wo sie waren
         BannerDesign pille = preset("Pill", Anchor.FREE, Background.FILL, 0.8f, Frame.NONE, Accent.NONE, 1.6f, 1.2f, TextColour.DARK, TextColour.DARK, TextEffect.PLAIN, "  ", "  ", Icon.NONE, Animation.POP);
@@ -508,7 +508,7 @@ public class BannerDesign {
         out.add(karte);
 
         // Der Farb-Alarm, wie ShokiTeufel ihn am 12.09.2026 gebaut und geteilt hat.
-        // Uebernommen sind seine Werte, nicht meine Vorstellung davon
+        // Übernommen sind seine Werte, nicht meine Vorstellung davon
         BannerDesign farbe = preset("Dye alert", Anchor.BAND, Background.NONE, 1.0f, Frame.NONE, Accent.NONE,
                 2.62f, 2.46f, TextColour.ACCENT, TextColour.WHITE, TextEffect.PLAIN, "", "", Icon.MIDDLE, Animation.CHEST);
         farbe.shape = Shape.CUT;
@@ -524,7 +524,7 @@ public class BannerDesign {
 
         // Der Fang-Alarm: nur der Name, klar und klein.
         //
-        // Die anderen Vorlagen zeigen einen Fund her - Kiste, Funken, grosse Schrift.
+        // Die anderen Vorlagen zeigen einen Fund her - Kiste, Funken, große Schrift.
         // Beim Angeln taucht alle paar Minuten etwas auf, und dann will man lesen, was
         // da ist, nicht einem Auftritt zusehen. Also keine Animation, kein Bild, kein
         // Hintergrund, und eine Schrift, die neben dem Spiel nicht im Weg steht
@@ -544,9 +544,9 @@ public class BannerDesign {
         auftritt.particleTicks = 20;
         out.add(auftritt);
 
-        // Der Banner von Feesh: Er ist der Titel des Spiels. Der Name vierfach gross und fett in der Farbe der
-        // Seltenheit, darunter doppelt gross, wer es gefangen hat; in der Mitte, zwei Sekunden voll und eine
-        // halbe Sekunde zum Ausblenden. Die Masse sind die des Spiels (Gui.extractTitle), nicht geschaetzt
+        // Der Banner von Feesh: Er ist der Titel des Spiels. Der Name vierfach groß und fett in der Farbe der
+        // Seltenheit, darunter doppelt groß, wer es gefangen hat; in der Mitte, zwei Sekunden voll und eine
+        // halbe Sekunde zum Ausblenden. Die Maße sind die des Spiels (Gui.extractTitle), nicht geschätzt
         BannerDesign feesh = preset("Feesh", Anchor.CENTER, Background.TITLE, 0f, Frame.NONE, Accent.NONE,
                 4.0f, 2.0f, TextColour.ACCENT, TextColour.WHITE, TextEffect.SHADOW, "", "", Icon.NONE, Animation.NONE);
         feesh.headlineBold = true;
@@ -557,8 +557,8 @@ public class BannerDesign {
         out.add(feesh);
 
         // Der Fang-Banner, den ShokiTeufel am 19.10.2026 gebaut und als Code geteilt hat: das Aussehen von Feesh (der
-        // Titel des Spiels), der Fangende grau und fett ueber dem Namen, hoeher auf dem Bildschirm und mit Drachenatem.
-        // Uebernommen sind seine Werte, nicht meine Vorstellung davon. Er ist die Vorgabe des Fang-Alarms
+        // Titel des Spiels), der Fangende grau und fett über dem Namen, höher auf dem Bildschirm und mit Drachenatem.
+        // Übernommen sind seine Werte, nicht meine Vorstellung davon. Er ist die Vorgabe des Fang-Alarms
         BannerDesign meer = preset(SEA_CREATURE, Anchor.FREE, Background.TITLE, 0.25797874f, Frame.NONE, Accent.DIVIDER,
                 4.0425534f, 1.9242021f, TextColour.ACCENT, TextColour.GREY, TextEffect.SHADOW, "", "", Icon.NONE,
                 Animation.NONE);

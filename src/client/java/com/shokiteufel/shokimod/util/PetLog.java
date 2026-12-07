@@ -12,21 +12,21 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Das Pet-Protokoll: eine eigene Datei mit allem, was die Mod ueber die Pets liest und entscheidet.
+ * Das Pet-Protokoll: eine eigene Datei mit allem, was die Mod über die Pets liest und entscheidet.
  *
- * Das Spiel-Log ist dafuer zu voll, und wer es weitergibt, soll nicht erst die Pet-Zeilen heraussuchen muessen.
+ * Das Spiel-Log ist dafür zu voll, und wer es weitergibt, soll nicht erst die Pet-Zeilen heraussuchen müssen.
  * Die Datei liegt neben dem latest.log: {@code logs/shokimod-pet.log} im Ordner des Profils. Sie nennt je Wechsel
- * des Pets (Autopet-Zeile mit ihrem Mauszeiger-Text, Tab-Liste, Pet-Menue), wie die Mod es zugeordnet hat und
- * warum - damit sich ein falsches Bild oder eine falsche Zahl beim naechsten Mal nachvollziehen laesst, statt sie
- * raten zu muessen.
+ * des Pets (Autopet-Zeile mit ihrem Mauszeiger-Text, Tab-Liste, Pet-Menü), wie die Mod es zugeordnet hat und
+ * warum - damit sich ein falsches Bild oder eine falsche Zahl beim nächsten Mal nachvollziehen lässt, statt sie
+ * raten zu müssen.
  *
  * Zeilen: CHAT (Zeilen zum Pet-Wechsel mit Farbcodes, Mauszeiger-Text und Klick-Ziel, dazu Hypixels eigene Aufstiegsmeldung),
  * ID (was die Mod daraus macht und was danach im Kasten steht), TAB (der Pet-Block der Tab-Liste: nach jedem Ereignis zwanzig
- * Sekunden lang jeder neue Stand mit den Millisekunden seit dem Ereignis, sonst bei Aenderung und einmal je Minute), MENU,
+ * Sekunden lang jeder neue Stand mit den Millisekunden seit dem Ereignis, sonst bei Änderung und einmal je Minute), MENU,
  * LEVEL.
  *
  * Gespeichert wird nur, was die Pets betrifft: keine Chatzeilen anderer Spieler, keine Zugangsdaten. Die Datei bleibt
- * unter {@link #MAX_BYTES}; wird sie groesser, faellt die aelteste Haelfte weg.
+ * unter {@link #MAX_BYTES}; wird sie größer, fällt die älteste Hälfte weg.
  */
 public final class PetLog {
 
@@ -44,7 +44,7 @@ public final class PetLog {
         return ModConfig.INSTANCE.inventory.pets.petLog;
     }
 
-    /** Wo die Datei liegt - fuer die Diagnose */
+    /** Wo die Datei liegt - für die Diagnose */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
@@ -70,7 +70,7 @@ public final class PetLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu gross: die aeltere Haelfte weg, ab dem naechsten Zeilenanfang */
+    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

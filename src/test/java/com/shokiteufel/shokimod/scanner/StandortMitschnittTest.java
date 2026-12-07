@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Die Standort-Zeilen aus zwei echten Sitzungen (Mitschnitt vom 08.11., Hypixel SkyBlock) durch den Tab-Zustand: Was der Zustand meldet,
- * ist genau das, was der {@link LocationScanner} aus Paketen erfaehrt. Gepruft wird, dass jede Aenderung ankommt, nichts doppelt und
+ * ist genau das, was der {@link LocationScanner} aus Paketen erfährt. Gepruft wird, dass jede Änderung ankommt, nichts doppelt und
  * dass die Reihenfolge der Gebietswechsel stimmt.
  */
 class StandortMitschnittTest {
@@ -101,7 +101,7 @@ class StandortMitschnittTest {
                 for (int i = 0; i < z.wiederholungen(); i++) {
                     tab.anzeigename(z.id(), z.text());
                 }
-                // Erwartung unabhaengig vom Zustand: eine Meldung je echter Aenderung eines Eintrags
+                // Erwartung unabhängig vom Zustand: eine Meldung je echter Änderung eines Eintrags
                 if (!z.text().equals(letzter.put(z.id(), z.text()))) {
                     meldungen++;
                     (z.art() == 'A' ? erwarteteGebiete : erwarteteServer).add(z.art() == 'A'

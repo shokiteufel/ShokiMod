@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 3) > Tab Complete: was die Mod fuer die Chat-Eingabe vorschlaegt, so wie das Mixin es fragt - ohne Spiel. Was hier nicht geprueft werden kann (dass das
- * Mixin im laufenden Minecraft greift, Hypixels echte Befehlsliste), steht im Bericht; das Mixin selbst prueft {@code CommandDispatcherMixinTest} auf seine Form
+ * Chat (Teil 3) > Tab Complete: was die Mod für die Chat-Eingabe vorschlägt, so wie das Mixin es fragt - ohne Spiel. Was hier nicht geprüft werden kann (dass das
+ * Mixin im laufenden Minecraft greift, Hypixels echte Befehlsliste), steht im Bericht; das Mixin selbst prüft {@code CommandDispatcherMixinTest} auf seine Form
  * und der Entwicklungs-Client auf seine Wirkung.
  */
 class TabCompleteCommandsTest {
@@ -55,7 +55,7 @@ class TabCompleteCommandsTest {
         return out;
     }
 
-    // ---- die Vorschlaege
+    // ---- die Vorschläge
 
     @Test
     void callElCompletesToElizabethTheExampleOfTheUser() {
@@ -88,7 +88,7 @@ class TabCompleteCommandsTest {
     void visitWithOnlyTheVipSwitchOnOffersTheVipNames() {
         ModConfig.INSTANCE.chatTab.tabComplete.vipVisits = true;
         Suggestions s = complete("/visit p");
-        // Brigadier sortiert die Vorschlaege (Gross und Klein egal); nachgeladene Namen koennen dazukommen, darum nur "enthaelt"
+        // Brigadier sortiert die Vorschläge (Groß und Klein egal); nachgeladene Namen können dazukommen, darum nur "enthält"
         assertTrue(texts(s).containsAll(List.of("prtlhub", "PortalHub")), texts(s).toString());
         assertFalse(texts(s).contains("Minikloon"), "beginnt nicht mit p");
         assertEquals(7, s.getRange().getStart());
@@ -243,9 +243,9 @@ class TabCompleteCommandsTest {
         assertTrue(TabCompleteCommands.active("call"), "wieder an: gleich wieder da");
     }
 
-    // ---- zusammen mit Brigadier, so wie das Mixin es einhaengt
+    // ---- zusammen mit Brigadier, so wie das Mixin es einhängt
 
-    /** Wie die Chat-Eingabe: Schraegstrich ueberspringen, parsen. Der Text im Parse behaelt den Schraegstrich */
+    /** Wie die Chat-Eingabe: Schrägstrich überspringen, parsen. Der Text im Parse behält den Schrägstrich */
     private static ParseResults<Object> parseLikeTheChat(CommandDispatcher<Object> d, String typed) {
         StringReader reader = new StringReader(typed);
         if (reader.canRead() && reader.peek() == '/') reader.skip();
@@ -278,7 +278,7 @@ class TabCompleteCommandsTest {
 
     @Test
     void aCommandTheServerAlreadyKnowsStillGetsTheModsList() throws Exception {
-        // Das war der Fehler bis 2.6.5: Ein Befehl, den der Server schon kennt, verdraengte den der Mod
+        // Das war der Fehler bis 2.6.5: Ein Befehl, den der Server schon kennt, verdrängte den der Mod
         CommandDispatcher<Object> d = serverLike();
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
         assertEquals(List.of("elizabeth", "elle"), asTheMixinDoes(d, "/call el"));

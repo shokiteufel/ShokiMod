@@ -6,13 +6,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Gemerkte Texte fuer die Fenster der Mod. Ein Fenster zeichnet in jedem Bild; was sich zwischen zwei Bildern nicht aendert (Ueberschriften,
- * Hinweise, "2 / 5"), wird nicht in jedem Bild neu gebaut, sondern hier einmal und danach nur noch zurueckgegeben.
+ * Gemerkte Texte für die Fenster der Mod. Ein Fenster zeichnet in jedem Bild; was sich zwischen zwei Bildern nicht ändert (Überschriften,
+ * Hinweise, "2 / 5"), wird nicht in jedem Bild neu gebaut, sondern hier einmal und danach nur noch zurückgegeben.
  *
  * <ul>
- *   <li><b>Feste Texte</b> ({@code gold("Day profit")}): je Zeichenkette und Formatierung ein Component, geteilt - nie veraendern.</li>
- *   <li><b>Seitenzahl</b> ({@link #seite}): "2 / 5" in Grau, gebaut nur, wenn sich eine der beiden Zahlen aendert.</li>
- *   <li><b>Zusammengesetzte Texte</b> (Zahlen, Namen im Text): in einem {@link Gemerkt}, gebaut nur, wenn sich sein Schluessel aendert.</li>
+ *   <li><b>Feste Texte</b> ({@code gold("Day profit")}): je Zeichenkette und Formatierung ein Component, geteilt - nie verändern.</li>
+ *   <li><b>Seitenzahl</b> ({@link #seite}): "2 / 5" in Grau, gebaut nur, wenn sich eine der beiden Zahlen ändert.</li>
+ *   <li><b>Zusammengesetzte Texte</b> (Zahlen, Namen im Text): in einem {@link Gemerkt}, gebaut nur, wenn sich sein Schlüssel ändert.</li>
  * </ul>
  */
 public final class FensterText {
@@ -22,7 +22,7 @@ public final class FensterText {
 
     // ------------------------------------------------------------------ feste Texte
 
-    /** Ein Text ohne Formatierung (weiss, wie ihn das Fenster sonst zeichnet) */
+    /** Ein Text ohne Formatierung (weiß, wie ihn das Fenster sonst zeichnet) */
     public static Component text(String text) {
         return TextCache.literal(text);
     }
@@ -51,7 +51,7 @@ public final class FensterText {
         return TextCache.literal(text, ChatFormatting.GREEN);
     }
 
-    /** Ein Text in einer frei gewaehlten Formatierung */
+    /** Ein Text in einer frei gewählten Formatierung */
     public static Component format(String text, ChatFormatting format) {
         return TextCache.literal(text, format);
     }
@@ -62,7 +62,7 @@ public final class FensterText {
     private static int seiteSeiten = -1;
     private static Component seiteText;
 
-    /** "2 / 5" in Grau (seite ab 0): gebaut, wenn sich die Seite oder die Zahl der Seiten aendert, sonst dasselbe Component wie im Bild davor */
+    /** "2 / 5" in Grau (seite ab 0): gebaut, wenn sich die Seite oder die Zahl der Seiten ändert, sonst dasselbe Component wie im Bild davor */
     public static Component seite(int seite, int seiten) {
         if (seiteText == null || seite != seiteSeite || seiten != seiteSeiten) {
             seiteText = Component.literal((seite + 1) + " / " + seiten).withStyle(ChatFormatting.GRAY);
@@ -75,8 +75,8 @@ public final class FensterText {
     // ------------------------------------------------------------------ zusammengesetzte Texte
 
     /**
-     * Ein Text, der aus Zahlen und Namen entsteht und nur neu gebaut wird, wenn sich seine Quellen aendern. Der Schluessel fasst die Zahlen
-     * zusammen (zum Beispiel {@code gewaehlt * 1000L + gesamt}), dazu kann ein Objekt kommen, das ueber seine Identitaet verglichen wird (eine
+     * Ein Text, der aus Zahlen und Namen entsteht und nur neu gebaut wird, wenn sich seine Quellen ändern. Der Schlüssel fasst die Zahlen
+     * zusammen (zum Beispiel {@code gewaehlt * 1000L + gesamt}), dazu kann ein Objekt kommen, das über seine Identität verglichen wird (eine
      * Zeichenkette aus einem Feld, die sich nur durch eine neue ersetzt).
      *
      * <pre>{@code
@@ -113,7 +113,7 @@ public final class FensterText {
             setze(schluessel, null, component);
         }
 
-        /** Dasselbe fuer eine einfache Zeichenkette (Text, der mit {@code graphics.text} gezeichnet wird) */
+        /** Dasselbe für eine einfache Zeichenkette (Text, der mit {@code graphics.text} gezeichnet wird) */
         public void setze(long schluessel, Object bezug, String text) {
             this.schluessel = schluessel;
             this.bezug = bezug;

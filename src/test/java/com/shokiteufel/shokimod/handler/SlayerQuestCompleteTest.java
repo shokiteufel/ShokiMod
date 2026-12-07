@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Seit 2.5.17: Die Zeit der ganzen Quest laeuft wie bei SkyHanni von der Annahme ("SLAYER QUEST STARTED!") bis zur Zeile "SLAYER QUEST COMPLETE!", nicht bis zum Tod des Bosses;
- * und eine Quest, die laenger als zwei Minuten dauert, ist "nicht gewertet" und geht nicht in den Durchschnitt der Sitzung ein.
+ * Seit 2.5.17: Die Zeit der ganzen Quest läuft wie bei SkyHanni von der Annahme ("SLAYER QUEST STARTED!") bis zur Zeile "SLAYER QUEST COMPLETE!", nicht bis zum Tod des Bosses;
+ * und eine Quest, die länger als zwei Minuten dauert, ist "nicht gewertet" und geht nicht in den Durchschnitt der Sitzung ein.
  *
  * <p>Anlass war ein Bild des Users: SkyHanni meldete "Slayer quest took 9s to complete", die ShokiMod "Quest Kill time: 8,12Sec" - dieselbe Quest, zwei Marken (Abschlussmeldung
  * gegen Tod, rund eine Sekunde auseinander).
@@ -106,7 +106,7 @@ class SlayerQuestCompleteTest {
         clock.bossGone(S);
         clock.bossSeen(KEY, 10 * S);
         clock.finished(20 * S);
-        // Die Abschlussmeldung kam nie (zum Beispiel abgebrochen); die naechste Quest beginnt neu
+        // Die Abschlussmeldung kam nie (zum Beispiel abgebrochen); die nächste Quest beginnt neu
         clock.questStarted(100 * S);
         clock.bossGone(101 * S);
         clock.bossSeen(KEY, 110 * S);
@@ -134,7 +134,7 @@ class SlayerQuestCompleteTest {
         clock.bossSeen("Tarantula Broodfather V", 10 * S);
         clock.finished(20 * S);
         assertEquals("Tarantula Broodfather V", clock.questCompleted(21 * S).key());
-        // Die naechste Quest kennt den Namen der vorigen nicht
+        // Die nächste Quest kennt den Namen der vorigen nicht
         clock.questStarted(30 * S);
         assertEquals("Slayer boss", clock.questCompleted(40 * S).key());
     }

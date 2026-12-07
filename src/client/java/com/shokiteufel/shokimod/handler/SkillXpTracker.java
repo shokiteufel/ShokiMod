@@ -12,30 +12,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zaehlt, wie viel Erfahrung jede Faehigkeit (Fishing, Farming, Mining ...) in dieser Sitzung gebracht hat, und rechnet sie auf die Stunde um.
+ * Zählt, wie viel Erfahrung jede Fähigkeit (Fishing, Farming, Mining ...) in dieser Sitzung gebracht hat, und rechnet sie auf die Stunde um.
  *
  * Die Zahlen kommen aus der Aktionsleiste: Bei jedem Zugewinn steht dort "+3,909.8 Fishing (1,846,023,505/0)" - der Zugewinn, der Name,
- * dahinter Stand und Ziel der Stufe (bei einer vollen Faehigkeit steht das Ziel auf 0). Hypixel schickt dieselbe Leiste mehrmals,
- * solange sie steht (im Mitschnitt vom 09.11. 114 Mal dieselbe Zeile); gezaehlt wird darum jeder Zugewinn nur einmal: ein neuer, wenn
- * sich Stand oder Ziel gegenueber dem letzten dieser Faehigkeit geaendert haben.
+ * dahinter Stand und Ziel der Stufe (bei einer vollen Fähigkeit steht das Ziel auf 0). Hypixel schickt dieselbe Leiste mehrmals,
+ * solange sie steht (im Mitschnitt vom 09.11. 114 Mal dieselbe Zeile); gezählt wird darum jeder Zugewinn nur einmal: ein neuer, wenn
+ * sich Stand oder Ziel gegenüber dem letzten dieser Fähigkeit geändert haben.
  *
- * Die Zeit je Faehigkeit ist die aktive: zwischen zwei Zugewinnen zaehlt der Abstand, hoechstens aber die eingestellte Pause (Vorgabe 60 s) -
- * wer zwischendurch AFK ist oder etwas anderes macht, drueckt die Rate nicht. Das laufende Stueck seit dem letzten Zugewinn zaehlt mit,
- * auch hier bis zur Pause. Es gibt keine Datei dazu: Der Stand gilt fuer diese Sitzung und geht mit dem Reset oder dem Beenden.
+ * Die Zeit je Fähigkeit ist die aktive: zwischen zwei Zugewinnen zählt der Abstand, höchstens aber die eingestellte Pause (Vorgabe 60 s) -
+ * wer zwischendurch AFK ist oder etwas anderes macht, drückt die Rate nicht. Das laufende Stück seit dem letzten Zugewinn zählt mit,
+ * auch hier bis zur Pause. Es gibt keine Datei dazu: Der Stand gilt für diese Sitzung und geht mit dem Reset oder dem Beenden.
  */
 public final class SkillXpTracker {
 
-    /** "+3,909.8 Fishing (1,846,023,505/0)" - das Wort davor und dahinter darf alles sein, die Leiste traegt auch Leben und Mana */
+    /** "+3,909.8 Fishing (1,846,023,505/0)" - das Wort davor und dahinter darf alles sein, die Leiste trägt auch Leben und Mana */
     private static final Pattern GAIN = Pattern.compile("\\+([\\d,]+(?:\\.\\d+)?)\\s+([A-Za-z]+)\\s+\\(([\\d,.]+)/([\\d,.]+)\\)");
-    /** Mehr Faehigkeiten gibt es nicht; die Grenze schuetzt vor einer Leiste, die jedes Mal anders aussieht */
+    /** Mehr Fähigkeiten gibt es nicht; die Grenze schützt vor einer Leiste, die jedes Mal anders aussieht */
     private static final int MAX_SKILLS = 24;
-    /** Eine Rate sagt erst etwas, wenn so lange gezaehlt wurde */
+    /** Eine Rate sagt erst etwas, wenn so lange gezählt wurde */
     static final long MIN_ACTIVE_FOR_RATE_MS = 5_000L;
 
     /**
-     * Zwei Zugewinne kurz hintereinander zeigt die Leiste nur mit dem letzten (bei einem Double Hook kommen beide Faenge im selben Augenblick),
-     * der Stand dahinter steigt aber um beide. Steigt er zwischen zwei Leisten desselben Ziels um mehr als der gezeigte Zugewinn, zaehlt die
-     * Differenz - aber nur, wenn die Leisten nicht weiter als dieses Fenster auseinanderliegen und die Differenz nicht absurd gross ist
+     * Zwei Zugewinne kurz hintereinander zeigt die Leiste nur mit dem letzten (bei einem Double Hook kommen beide Fänge im selben Augenblick),
+     * der Stand dahinter steigt aber um beide. Steigt er zwischen zwei Leisten desselben Ziels um mehr als der gezeigte Zugewinn, zählt die
+     * Differenz - aber nur, wenn die Leisten nicht weiter als dieses Fenster auseinanderliegen und die Differenz nicht absurd groß ist
      * (anderes Profil, lange Pause). An Schiggys Aufnahme vom 09.11.: Fishing 271.760 gezeigt gegen 323.200 nach dem Stand, in 12 von 68
      * Zugewinnen war der Stand doppelt so weit gestiegen wie gezeigt.
      */
@@ -44,11 +44,11 @@ public final class SkillXpTracker {
     /** Der Stand ist auf ganze Zahlen gerundet, der Zugewinn hat eine Nachkommastelle: darunter ist es dasselbe */
     static final double STAND_TOLERANZ = 1.0;
 
-    /** Ein erkannter Zugewinn: {@code key} ist "Stand/Ziel" der Leiste, damit dieselbe Leiste nicht zweimal zaehlt */
+    /** Ein erkannter Zugewinn: {@code key} ist "Stand/Ziel" der Leiste, damit dieselbe Leiste nicht zweimal zählt */
     record Gain(String skill, double xp, String key, double stand, double ziel) {
     }
 
-    /** Eine Zeile des Kastens: die Faehigkeit, ihre Erfahrung, die aktive Zeit und die Rate je Stunde (0, solange noch zu wenig gezaehlt ist) */
+    /** Eine Zeile des Kastens: die Fähigkeit, ihre Erfahrung, die aktive Zeit und die Rate je Stunde (0, solange noch zu wenig gezählt ist) */
     public record Row(String skill, double xp, long activeMs, double perHour) {
     }
 
@@ -70,7 +70,7 @@ public final class SkillXpTracker {
         return ModConfig.INSTANCE.skillXp;
     }
 
-    /** Die Pause in Millisekunden, auf 10 bis 600 Sekunden zurechtgerueckt */
+    /** Die Pause in Millisekunden, auf 10 bis 600 Sekunden zurechtgerückt */
     static long gapMillis() {
         return Math.max(10, Math.min(SkillXpCategory.MAX_IDLE_SECONDS, cfg().idleSeconds)) * 1000L;
     }
@@ -106,7 +106,7 @@ public final class SkillXpTracker {
             entry = new Entry();
             entries.put(gain.skill(), entry);
         }
-        // Dieselbe Leiste noch einmal: schon gezaehlt
+        // Dieselbe Leiste noch einmal: schon gezählt
         if (gain.key().equals(entry.lastKey)) return;
         double add = gain.xp();
         // Gleiches Ziel, kurz nach der letzten Leiste, und der Stand ist weiter gestiegen als gezeigt: Es kamen Zugewinne dazwischen
@@ -125,11 +125,11 @@ public final class SkillXpTracker {
     // ------------------------------------------------------------------ Zeigen
 
     private static long active(Entry e, long now) {
-        // Das laufende Stueck seit dem letzten Zugewinn zaehlt bis zur Pause mit
+        // Das laufende Stück seit dem letzten Zugewinn zählt bis zur Pause mit
         return e.activeMs + (e.lastAt > 0L ? Math.min(Math.max(0L, now - e.lastAt), gapMillis()) : 0L);
     }
 
-    /** Die Faehigkeiten dieser Sitzung, die mit der meisten Erfahrung zuerst */
+    /** Die Fähigkeiten dieser Sitzung, die mit der meisten Erfahrung zuerst */
     public static synchronized List<Row> rows(long now) {
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Entry> e : entries.entrySet()) {
@@ -142,7 +142,7 @@ public final class SkillXpTracker {
         return out;
     }
 
-    /** Wie lange der Tracker in dieser Sitzung gearbeitet hat: die laengste aktive Zeit einer Faehigkeit */
+    /** Wie lange der Tracker in dieser Sitzung gearbeitet hat: die längste aktive Zeit einer Fähigkeit */
     public static synchronized long longestActiveMs(long now) {
         long longest = 0L;
         for (Entry e : entries.values()) longest = Math.max(longest, active(e, now));
@@ -153,7 +153,7 @@ public final class SkillXpTracker {
         return !entries.isEmpty();
     }
 
-    // ------------------------------------------------------------------ Zuruecksetzen
+    // ------------------------------------------------------------------ Zurücksetzen
 
     public static synchronized void reset() {
         entries.clear();

@@ -13,25 +13,25 @@ import java.util.Set;
  * vollen Stats 4,902 (Lapis), 5,902 (Umber/Tungsten) oder 6,902 (Vanguard) Runden. Der Erwartungswert
  * ist also Runden mal die Summe aus Chance mal Menge mal Preis.
  *
- * Bewertet wird so, wie der Spieler es sieht: Schluessel zum Preis des hoechsten Kaufauftrags (man
+ * Bewertet wird so, wie der Spieler es sieht: Schlüssel zum Preis des höchsten Kaufauftrags (man
  * kauft sie per Buy Order), alles andere zum niedrigsten Verkaufsangebot nach 1,25 % Bazaar-Steuer
- * (man verkauft per Sell Order), Auktionswaren zum niedrigsten BIN ohne Gebuehren. Eine Ware ohne Preis
- * zaehlt null und steht in {@link Result#missing()} - sie wird nicht stillschweigend weggelassen.
+ * (man verkauft per Sell Order), Auktionswaren zum niedrigsten BIN ohne Gebühren. Eine Ware ohne Preis
+ * zählt null und steht in {@link Result#missing()} - sie wird nicht stillschweigend weggelassen.
  *
- * Der Frozen Corpse RNG Meter: jede Leiche fuellt ihn, bei 2,5 Mio XP ist das naechste Shattered
- * Locket in einer Vanguard-Leiche sicher (nur deren Tabelle fuehrt es). Ein Shard bringt 10 % mehr XP.
- * Gerechnet wird der Dauerbetrieb ab 0 XP, bei dem jedes Locket den Meter zuruecksetzt.
+ * Der Frozen Corpse RNG Meter: jede Leiche füllt ihn, bei 2,5 Mio XP ist das nächste Shattered
+ * Locket in einer Vanguard-Leiche sicher (nur deren Tabelle führt es). Ein Shard bringt 10 % mehr XP.
+ * Gerechnet wird der Dauerbetrieb ab 0 XP, bei dem jedes Locket den Meter zurücksetzt.
  *
- * Reine Rechnung ohne Minecraft-Bezug, damit sie ausserhalb des Spiels geprueft werden kann.
+ * Reine Rechnung ohne Minecraft-Bezug, damit sie außerhalb des Spiels geprüft werden kann.
  */
 public final class CorpseProfit {
 
-    /** Woher die Preise kommen - die Rechnung weiss nichts vom Netz */
+    /** Woher die Preise kommen - die Rechnung weiß nichts vom Netz */
     public interface Prices {
         /** Niedrigstes Verkaufsangebot im Bazaar (genau), 0 wenn es keins gibt */
         double offer(String bazaarId);
 
-        /** Hoechster Kaufauftrag im Bazaar (genau), 0 wenn es keinen gibt */
+        /** Höchster Kaufauftrag im Bazaar (genau), 0 wenn es keinen gibt */
         double bid(String bazaarId);
 
         /** Niedrigster BIN im Auktionshaus, 0 wenn nichts gelistet ist */
@@ -49,7 +49,7 @@ public final class CorpseProfit {
     /**
      * @param rows    eine Zeile je Leichenart, in der Reihenfolge Lapis, Umber, Tungsten, Vanguard
      * @param locket  Preis des Shattered Locket, 0 wenn unbekannt (dann gibt es keine Meter-Spalte)
-     * @param missing Waren ohne Preis, die als null gezaehlt wurden
+     * @param missing Waren ohne Preis, die als null gezählt wurden
      */
     public record Result(List<Row> rows, double locket, double naturalLocketChance, Set<String> missing) {
     }
@@ -61,7 +61,7 @@ public final class CorpseProfit {
     public static final double ROLLS_VANGUARD = 6.902;
     /** Bazaar-Steuer beim Verkaufsangebot, ohne Perks */
     public static final double BAZAAR_TAX = 0.0125;
-    /** Fuer ein Shattered Locket noetige XP im Frozen Corpse RNG Meter */
+    /** Für ein Shattered Locket nötige XP im Frozen Corpse RNG Meter */
     public static final double METER_NEED = 2_500_000;
     /** Ein Shard bringt zehn Prozent mehr Meter-XP */
     public static final double METER_BONUS = 1.10;
@@ -81,7 +81,7 @@ public final class CorpseProfit {
     private static final List<Drop> VANGUARD = new ArrayList<>();
 
     static {
-        // Lapis-Leiche, kein Schluessel
+        // Lapis-Leiche, kein Schlüssel
         for (String g : GEMS) {
             LAPIS.add(new Drop(20, "FLAWED_" + g + "_GEM", 1000));
             LAPIS.add(new Drop(40, "FLAWED_" + g + "_GEM", 500));
@@ -113,7 +113,7 @@ public final class CorpseProfit {
         LAPIS.add(new Drop(2, "BEJEWELED_HANDLE", 50));
         LAPIS.add(new Drop(4, "BEJEWELED_HANDLE", 25));
 
-        // Umber- und Tungsten-Leiche teilen sich die Tabelle (ohne die fuenf Kristalle: geblockt)
+        // Umber- und Tungsten-Leiche teilen sich die Tabelle (ohne die fünf Kristalle: geblockt)
         for (String g : GEMS) {
             UMBER_TUNGSTEN.add(new Drop(4, "FINE_" + g + "_GEM", 700));
             UMBER_TUNGSTEN.add(new Drop(8, "FINE_" + g + "_GEM", 350));
@@ -173,7 +173,7 @@ public final class CorpseProfit {
     private CorpseProfit() {
     }
 
-    /** Die Gewichtssumme einer Tabelle - Pruefwert fuer die Abschrift aus dem Wiki */
+    /** Die Gewichtssumme einer Tabelle - Prüfwert für die Abschrift aus dem Wiki */
     static int totalWeight(List<Drop> table) {
         int sum = 0;
         for (Drop d : table) sum += d.weight();
@@ -192,7 +192,7 @@ public final class CorpseProfit {
         return totalWeight(VANGUARD);
     }
 
-    /** Der Wert eines Stuecks - und ob es einen Preis gab. Fehlendes steht in {@code missing} */
+    /** Der Wert eines Stücks - und ob es einen Preis gab. Fehlendes steht in {@code missing} */
     private static double value(String id, Prices prices, Set<String> missing) {
         double v;
         if (AUCTION.contains(id)) {
@@ -200,7 +200,7 @@ public final class CorpseProfit {
         } else {
             double offer = prices.offer(id);
             double bid = prices.bid(id);
-            // Beide Seiten muessen es geben, sonst ist der Preis nicht verlaesslich
+            // Beide Seiten müssen es geben, sonst ist der Preis nicht verlässlich
             if (offer <= 0 || bid <= 0) {
                 v = 0;
             } else {
@@ -246,7 +246,7 @@ public final class CorpseProfit {
 
         boolean meter = locket > 0;
 
-        // Eine Vanguard-Leiche, in der das Locket sicher faellt - sie loest den Meter ein
+        // Eine Vanguard-Leiche, in der das Locket sicher fällt - sie löst den Meter ein
         double cashIn = evVgEx - keySkeleton + locket;
 
         List<Row> rows = new ArrayList<>();
@@ -254,8 +254,8 @@ public final class CorpseProfit {
         rows.add(row("Umber", evUt, keyUmber, XP_UMBER_TUNGSTEN, meter, cashIn));
         rows.add(row("Tungsten", evUt, keyTungsten, XP_UMBER_TUNGSTEN, meter, cashIn));
 
-        // Vanguard: ohne Meter faellt das Locket nur zufaellig, mit Meter nach durchschnittlich
-        // (1 - (1 - q)^(k + 1)) / q Leichen, spaetestens in der k + 1.
+        // Vanguard: ohne Meter fällt das Locket nur zufällig, mit Meter nach durchschnittlich
+        // (1 - (1 - q)^(k + 1)) / q Leichen, spätestens in der k + 1.
         double plainVg = evVgAll - keySkeleton;
         double meteredVg = 0;
         if (meter && natural > 0) {
@@ -270,7 +270,7 @@ public final class CorpseProfit {
     }
 
     /**
-     * Umber, Tungsten, Lapis: n Leichen fuellen den Meter, dann eine Vanguard-Leiche mit sicherem
+     * Umber, Tungsten, Lapis: n Leichen füllen den Meter, dann eine Vanguard-Leiche mit sicherem
      * Locket. Der Gewinn des ganzen Zyklus geteilt durch n + 1 Leichen.
      */
     private static Row row(String name, double ev, double key, double xp, boolean meter, double cashIn) {

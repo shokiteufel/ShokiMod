@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Mastery helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): wie lange der Pfeil fliegt, wann man loslassen muss, welche Bloecke in der Reihe stehen und wann
+ * Dojo > Mastery helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): wie lange der Pfeil fliegt, wann man loslassen muss, welche Blöcke in der Reihe stehen und wann
  * der Helfer arbeitet. Linien und Zeiten zeichnen braucht das Spiel; hier stehen die reinen Teile.
  */
 class DojoMasteryTest {
@@ -50,7 +50,7 @@ class DojoMasteryTest {
 
     @Test
     void thePingAndTheFlightComeOffTheLifeOfTheBlock() {
-        // 6550 ms Leben, 100 ms Ping, 30 Bloecke = 500 ms Flug
+        // 6550 ms Leben, 100 ms Ping, 30 Blöcke = 500 ms Flug
         assertEquals(NOW + 6550L - 100L - 500L, DojoMastery.endTime(NOW, 100L, 30.0));
         assertEquals(NOW + 6550L, DojoMastery.endTime(NOW, 0L, 0.0), "ohne Ping und ohne Weg die ganze Zeit");
     }
@@ -75,7 +75,7 @@ class DojoMasteryTest {
         assertEquals("3.00", DojoMastery.text(3f));
     }
 
-    // ------------------------------------------------------------------ Reihe der Bloecke
+    // ------------------------------------------------------------------ Reihe der Blöcke
 
     @Test
     void greenBlocksJoinTheLineInTheOrderTheyCame() {
@@ -116,7 +116,7 @@ class DojoMasteryTest {
     void otherBlocksChangeNothing() {
         BlockPos a = new BlockPos(1, 64, 1);
         DojoMastery.apply(a, true, false, NOW, 0L, 5.0);
-        // Der Block wird rot: weder gruen noch Luft - er bleibt in der Reihe, bis er verschwindet
+        // Der Block wird rot: weder grün noch Luft - er bleibt in der Reihe, bis er verschwindet
         DojoMastery.apply(a, false, false, NOW + 7000L, 0L, 5.0);
         DojoMastery.apply(null, true, false, NOW, 0L, 5.0);
         assertEquals(List.of(a), DojoMastery.order());

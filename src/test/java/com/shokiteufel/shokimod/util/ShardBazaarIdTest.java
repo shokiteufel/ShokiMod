@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Shards, die der Basar unter einem anderen Namen fuehrt als das Spiel zeigt (Meldung des Users, 28.11.: Bogged, Loch Emperor und Endstone Protector hatten in der Hunting Box "no price",
- * Bogged und Loch Emperor im Tracker schon immer ein "?"): Bogged ist im Basar SHARD_SEA_ARCHER, Loch Emperor SHARD_SEA_EMPEROR. Aus dem Namen laesst sich das nicht raten, die Shard-Daten
+ * Shards, die der Basar unter einem anderen Namen führt als das Spiel zeigt (Meldung des Users, 28.11.: Bogged, Loch Emperor und Endstone Protector hatten in der Hunting Box "no price",
+ * Bogged und Loch Emperor im Tracker schon immer ein "?"): Bogged ist im Basar SHARD_SEA_ARCHER, Loch Emperor SHARD_SEA_EMPEROR. Aus dem Namen lässt sich das nicht raten, die Shard-Daten
  * kennen es - nach dem Code aus der Beschreibung ("ID C14") und nach dem Namen.
  */
 class ShardBazaarIdTest {
@@ -72,7 +72,7 @@ class ShardBazaarIdTest {
     @Test
     void theGuessedIdBecomesTheRealOneThroughTheData() {
         Map<String, String> byName = tables().get("name");
-        // Der Tracker raet SHARD_BOGGED aus dem Namen; die Daten sagen, was der Basar fuehrt
+        // Der Tracker rät SHARD_BOGGED aus dem Namen; die Daten sagen, was der Basar führt
         assertEquals("SHARD_SEA_ARCHER", ItemValue.shardIdFromData("SHARD_BOGGED", name -> byName.get(ShardProfitData.normalize(name)), id -> true));
         assertEquals("SHARD_SEA_EMPEROR", ItemValue.shardIdFromData("SHARD_LOCH_EMPEROR", name -> byName.get(ShardProfitData.normalize(name)), id -> true));
         assertEquals("SHARD_ENDSTONE_PROTECTOR", ItemValue.shardIdFromData("SHARD_END_STONE_PROTECTOR", name -> byName.get(ShardProfitData.normalize(name)), id -> true));

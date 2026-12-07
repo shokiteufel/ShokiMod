@@ -9,15 +9,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Wer in der Party ist, soweit die Mod es aus dem Chat weiss - fuer die Vorschlaege von {@code /p kick ...} und die Zeile "Party (3 members)" im Kasten
+ * Wer in der Party ist, soweit die Mod es aus dem Chat weiß - für die Vorschläge von {@code /p kick ...} und die Zeile "Party (3 members)" im Kasten
  * "Current Chat Display". Rein: keine Minecraft-Typen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PartyApi}). Von dort stammen die Zeilen, an denen Hypixel Beitritt, Austritt, Rauswurf, Uebergabe und Ende der
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PartyApi}). Von dort stammen die Zeilen, an denen Hypixel Beitritt, Austritt, Rauswurf, Übergabe und Ende der
  * Party meldet, und die Liste von {@code /party list} ("Party Members (2)" und "Party Leader: ...", "Party Moderators: ...", "Party Members: ..." mit "●" hinter
  * jedem Namen); die Beispielzeilen der Tests sind SkyHannis {@code REGEX-TEST}-Zeilen ohne Farbcodes. Die Umsetzung ist eigene Arbeit: Java, im Klartext; ein
  * Name darf hier keinen Doppelpunkt enthalten, damit eine Zeile, die ein Spieler schreibt und die so aussieht wie eine Meldung, nichts verstellt.
  *
- * <p>Die Mod kennt nur, was sie gesehen hat: Wer vor dem Start der Mod in einer Party war, fehlt, bis {@code /party list} gelaufen ist. Die Liste enthaelt einen
+ * <p>Die Mod kennt nur, was sie gesehen hat: Wer vor dem Start der Mod in einer Party war, fehlt, bis {@code /party list} gelaufen ist. Die Liste enthält einen
  * selbst nicht.
  */
 public final class PartyRoster {
@@ -58,7 +58,7 @@ public final class PartyRoster {
     private final List<String> members = new ArrayList<>();
     private final Set<String> disconnected = new HashSet<>();
     private String leader;
-    /** Weiss die Mod, wie es um die Party steht - aus einer Liste, einem Beitritt, einem Ende? Ohne das ist "keine Mitglieder" nur "nichts gesehen" */
+    /** Weiß die Mod, wie es um die Party steht - aus einer Liste, einem Beitritt, einem Ende? Ohne das ist "keine Mitglieder" nur "nichts gesehen" */
     private boolean known = false;
 
     /** Die anderen Mitglieder, in der Reihenfolge, in der sie gesehen wurden (ohne einen selbst) */
@@ -75,7 +75,7 @@ public final class PartyRoster {
         return !members.isEmpty();
     }
 
-    /** Weiss die Mod, wie es um die Party steht? Nein heisst: Sie hat seit dem Start (oder der Verbindung) nichts Eindeutiges gesehen - die Liste kann leer sein, obwohl man in einer Party ist */
+    /** Weiß die Mod, wie es um die Party steht? Nein heißt: Sie hat seit dem Start (oder der Verbindung) nichts Eindeutiges gesehen - die Liste kann leer sein, obwohl man in einer Party ist */
     public boolean isKnown() {
         return known;
     }
@@ -95,7 +95,7 @@ public final class PartyRoster {
         return name.toLowerCase(Locale.ROOT);
     }
 
-    /** Ist dieser Spieler in der Party (Gross- und Kleinschreibung zaehlt nicht)? Einen selbst fuehrt die Liste nicht - dafuer ist die Frage nicht gedacht */
+    /** Ist dieser Spieler in der Party (Groß- und Kleinschreibung zählt nicht)? Einen selbst führt die Liste nicht - dafür ist die Frage nicht gedacht */
     public boolean contains(String name) {
         if (name == null || members.isEmpty()) return false;
         for (String known : members) {
@@ -119,10 +119,10 @@ public final class PartyRoster {
     }
 
     /**
-     * Aus Hypixels Mod API (Party from Hypixel): ersetzt die anderen Mitglieder (ohne einen selbst) und den Leiter durch das, was Hypixel gesagt hat. Die Abwesenden bleiben nur fuer Namen, die noch in
-     * der Liste stehen. Danach ist die Party {@link #isKnown() bekannt}. Die Chatzeilen lesen weiter mit und aendern die Liste, bis Hypixel den naechsten Stand nennt.
+     * Aus Hypixels Mod API (Party from Hypixel): ersetzt die anderen Mitglieder (ohne einen selbst) und den Leiter durch das, was Hypixel gesagt hat. Die Abwesenden bleiben nur für Namen, die noch in
+     * der Liste stehen. Danach ist die Party {@link #isKnown() bekannt}. Die Chatzeilen lesen weiter mit und ändern die Liste, bis Hypixel den nächsten Stand nennt.
      *
-     * @param others     die Namen der anderen Mitglieder (der Leiter dabei, wenn er ein anderer ist); was kein Name ist, wird uebergangen
+     * @param others     die Namen der anderen Mitglieder (der Leiter dabei, wenn er ein anderer ist); was kein Name ist, wird übergangen
      * @param leaderName der Leiter (bei einem selbst der eigene Name) oder null
      */
     public void applyApi(List<String> others, String leaderName) {
@@ -161,7 +161,7 @@ public final class PartyRoster {
         return line != null && NOT_IN_PARTY.contains(line.trim());
     }
 
-    /** Gehoert die Zeile zur Antwort auf {@code /party list} (die Ueberschrift "Party Members (3)" und die Zeilen mit den Namen)? */
+    /** Gehört die Zeile zur Antwort auf {@code /party list} (die Überschrift "Party Members (3)" und die Zeilen mit den Namen)? */
     public static boolean isPartyListLine(String line) {
         if (line == null) return false;
         String text = line.trim();
@@ -174,7 +174,7 @@ public final class PartyRoster {
     }
 
     /**
-     * Eine Chatzeile lesen (Klartext). Enthaelt der Text mehrere Zeilen, wird jede einzeln gelesen.
+     * Eine Chatzeile lesen (Klartext). Enthält der Text mehrere Zeilen, wird jede einzeln gelesen.
      *
      * @param self der eigene Name: er steht nie in der Liste
      */
@@ -225,7 +225,7 @@ public final class PartyRoster {
             drop(PlayerNames.clean(m.group("name")));
             return;
         }
-        // Skysoft: Die Verbindung eines Mitglieds ist weg, es hat ein paar Minuten, um zurueckzukommen - es bleibt in der Liste, als abwesend gemerkt
+        // Skysoft: Die Verbindung eines Mitglieds ist weg, es hat ein paar Minuten, um zurückzukommen - es bleibt in der Liste, als abwesend gemerkt
         if ((m = MEMBER_DISCONNECTED.matcher(line)).matches()) {
             String name = PlayerNames.clean(m.group("name"));
             if (self != null && name.equalsIgnoreCase(self)) return;

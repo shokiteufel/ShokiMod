@@ -22,17 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Stamina helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): Die Suche nach Mitte, Waenden und Loechern, die Richtung der Loecher und wann der Helfer arbeitet.
- * Gepruft an einem Testgitter statt der Welt: eine kleine Arena mit Boden, gemeisseltem Stein in der Mitte und Waenden mit Loechern.
+ * Dojo > Stamina helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): Die Suche nach Mitte, Wänden und Löchern, die Richtung der Löcher und wann der Helfer arbeitet.
+ * Gepruft an einem Testgitter statt der Welt: eine kleine Arena mit Boden, gemeisseltem Stein in der Mitte und Wänden mit Löchern.
  */
 class DojoStaminaTest {
 
     private static final String START = "[NPC] Master Tao: Ahhh, here we go! Let's get you into the Arena.";
-    /** Mitte der Testarena: der gemeisselte Stein; die Waende beginnen eine Ebene darueber */
+    /** Mitte der Testarena: der gemeisselte Stein; die Wände beginnen eine Ebene darüber */
     private static final Pos CENTRE = new Pos(0, 64, 0);
     private ModConfig saved;
 
-    /** Ein Gitter aus Bloecken, die nicht Luft sind; dazu die Stellen mit gemeisseltem Stein */
+    /** Ein Gitter aus Blöcken, die nicht Luft sind; dazu die Stellen mit gemeisseltem Stein */
     private static final class TestGrid implements Grid {
         private final Set<Pos> solid = new HashSet<>();
         private final Set<Pos> chiselled = new HashSet<>();
@@ -53,7 +53,7 @@ class DojoStaminaTest {
             return this;
         }
 
-        /** Eine Wand in z-Richtung bei festem x: von z0 bis z1, ab y0 mit der Hoehe h */
+        /** Eine Wand in z-Richtung bei festem x: von z0 bis z1, ab y0 mit der Höhe h */
         TestGrid wallAlongZ(int x, int z0, int z1, int y0, int h) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y < y0 + h; y++) set(x, y, z);
@@ -69,7 +69,7 @@ class DojoStaminaTest {
             return this;
         }
 
-        /** Ein Loch in z-Richtung: Luft fuer z0..z1 und y0..y1 bei festem x */
+        /** Ein Loch in z-Richtung: Luft für z0..z1 und y0..y1 bei festem x */
         TestGrid holeAlongZ(int x, int z0, int z1, int y0, int y1) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y <= y1; y++) clearAt(x, y, z);
@@ -95,7 +95,7 @@ class DojoStaminaTest {
         }
     }
 
-    /** Boden unter den Waenden (y = 64, die Ebene der Mitte) im Bereich der Suche */
+    /** Boden unter den Wänden (y = 64, die Ebene der Mitte) im Bereich der Suche */
     private static TestGrid arenaWithFloor() {
         TestGrid g = new TestGrid();
         for (int x = -15; x < 15; x++) {
@@ -129,7 +129,7 @@ class DojoStaminaTest {
 
     @Test
     void theCentreSearchKeepsToItsRange() {
-        // waagrecht +-10 (10 selbst nicht mehr), senkrecht die fuenf Bloecke unter den Fuessen (nicht auf Fusshoehe)
+        // waagrecht +-10 (10 selbst nicht mehr), senkrecht die fünf Blöcke unter den Füßen (nicht auf Fußhöhe)
         assertEquals(new Pos(-10, 60, -10), DojoStamina.findCentre(new TestGrid().chiselledAt(-10, 60, -10), 0, 62, 0), "-10 gehoert dazu");
         assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(10, 60, 0), 0, 62, 0), "genau +10: nicht mehr");
         assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(0, 62, 0), 0, 62, 0), "auf Fusshoehe nicht");
@@ -146,7 +146,7 @@ class DojoStaminaTest {
         assertFalse(DojoStamina.isChiselledPath(null));
     }
 
-    // ------------------------------------------------------------------ Waende
+    // ------------------------------------------------------------------ Wände
 
     @Test
     void theBottomRowOfTheWallsIsWhatIsNotAirOnePlaneAboveTheCentre() {
@@ -172,7 +172,7 @@ class DojoStaminaTest {
     void aWallIsABoxFiveBlocksAboveItsBottomRow() {
         TestGrid g = new TestGrid().wallAlongZ(10, -6, 7, 65, 1);
         Box wall = DojoStamina.walls(DojoStamina.wallBottoms(g, CENTRE)).get(0);
-        // x: ein Block (10..11); y: von 65 an sechs Reihen (die unterste plus fuenf); z: -6 bis 7 einschliesslich
+        // x: ein Block (10..11); y: von 65 an sechs Reihen (die unterste plus fünf); z: -6 bis 7 einschließlich
         assertEquals(new Box(10, 65, -6, 11, 71, 8), wall);
     }
 
@@ -185,13 +185,13 @@ class DojoStaminaTest {
         assertTrue(walls.contains(new Box(-9, 65, -12, 10, 71, -11)));
     }
 
-    // ------------------------------------------------------------------ Loecher
+    // ------------------------------------------------------------------ Löcher
 
     @Test
     void aHoleInAWallAlongZIsFoundWithItsWholeSize() {
         TestGrid g = arenaWithFloor().wallAlongZ(10, -14, 14, 65, 5).holeAlongZ(10, 2, 4, 65, 67);
         List<Box> holes = DojoStamina.scan(g, CENTRE);
-        // x: 10..11, y: 65..68 (drei Reihen), z: 2..5 (drei Bloecke)
+        // x: 10..11, y: 65..68 (drei Reihen), z: 2..5 (drei Blöcke)
         assertEquals(List.of(new Box(10, 65, 2, 11, 68, 5)), holes);
     }
 
@@ -199,7 +199,7 @@ class DojoStaminaTest {
     void aHoleInAWallAlongXIsFoundToo() {
         TestGrid g = arenaWithFloor().wallAlongX(-10, -14, 14, 65, 5).holeAlongX(-10, -3, 0, 65, 68);
         List<Box> holes = DojoStamina.scan(g, CENTRE);
-        // z: -10..-9, x: -3..1 (vier Bloecke), y: 65..69 (vier Reihen)
+        // z: -10..-9, x: -3..1 (vier Blöcke), y: 65..69 (vier Reihen)
         assertEquals(List.of(new Box(-3, 65, -10, 1, 69, -9)), holes);
     }
 

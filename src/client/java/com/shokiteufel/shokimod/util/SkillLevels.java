@@ -3,12 +3,12 @@ package com.shokiteufel.shokimod.util;
 import java.util.Locale;
 
 /**
- * Wie viel Erfahrung eine Faehigkeit-Stufe in SkyBlock kostet - und was daraus folgt, auch ueber die letzte Stufe hinaus (Overflow).
+ * Wie viel Erfahrung eine Fähigkeit-Stufe in SkyBlock kostet - und was daraus folgt, auch über die letzte Stufe hinaus (Overflow).
  *
  * Herkunft der Regel: SkyHanni (LGPL-2.1, {@code SkillUtil}, {@code SkillApi}). Bis Stufe 60 steht der Preis jeder einzelnen Stufe in einer Tabelle
- * (50, 125, 200 ... 7.000.000; zusammen 111.672.425). Danach kostet die naechste Stufe 7.000.000 plus einen Zuschlag, der mit jeder Stufe
- * um 600.000 waechst - und sich bei jeder zehnten Stufe verdoppelt. Die Tabelle selbst ist die der Hypixel-Wiki; dass sie stimmt, belegt ihre
- * Summe (Test). Reine Rechnung ohne Spiel, damit sie sich nachrechnen laesst.
+ * (50, 125, 200 ... 7.000.000; zusammen 111.672.425). Danach kostet die nächste Stufe 7.000.000 plus einen Zuschlag, der mit jeder Stufe
+ * um 600.000 wächst - und sich bei jeder zehnten Stufe verdoppelt. Die Tabelle selbst ist die der Hypixel-Wiki; dass sie stimmt, belegt ihre
+ * Summe (Test). Reine Rechnung ohne Spiel, damit sie sich nachrechnen lässt.
  */
 public final class SkillLevels {
 
@@ -24,11 +24,11 @@ public final class SkillLevels {
     /** Die Erfahrung bis Stufe 60 - SkyHannis Konstante {@code XP_NEEDED_FOR_60} */
     public static final long XP_FOR_60 = 111_672_425L;
     static final int TABLE_LEVELS = 60;
-    /** Der Preis der ersten Stufe ueber 60, und der Zuschlag, um den jede weitere mehr kostet */
+    /** Der Preis der ersten Stufe über 60, und der Zuschlag, um den jede weitere mehr kostet */
     private static final long OVERFLOW_BASE = 7_000_000L;
     private static final long OVERFLOW_SLOPE = 600_000L;
 
-    /** Eine Faehigkeit mit ihrer eingebauten Obergrenze (die Stufe, bis zu der sie ohne Overflow geht) */
+    /** Eine Fähigkeit mit ihrer eingebauten Obergrenze (die Stufe, bis zu der sie ohne Overflow geht) */
     public enum Skill {
         COMBAT("Combat", 60),
         FARMING("Farming", 60),
@@ -57,7 +57,7 @@ public final class SkillLevels {
             return maxLevel;
         }
 
-        /** Die Faehigkeit mit diesem Namen (Gross- und Kleinschreibung egal), oder null */
+        /** Die Fähigkeit mit diesem Namen (Groß- und Kleinschreibung egal), oder null */
         public static Skill byName(String name) {
             if (name == null) return null;
             for (Skill skill : values()) {
@@ -70,10 +70,10 @@ public final class SkillLevels {
     /**
      * Wo man bei einer Menge Erfahrung steht.
      *
-     * @param level      die Stufe, nicht auf die Obergrenze gekuerzt
+     * @param level      die Stufe, nicht auf die Obergrenze gekürzt
      * @param xpCurrent  wie viel auf dieser Stufe schon da ist
-     * @param xpForNext  wie viel die naechste Stufe kostet (0, wenn die Tabelle endet)
-     * @param overflowXp die Erfahrung ueber der Obergrenze der Faehigkeit
+     * @param xpForNext  wie viel die nächste Stufe kostet (0, wenn die Tabelle endet)
+     * @param overflowXp die Erfahrung über der Obergrenze der Fähigkeit
      */
     public record Level(int level, long xpCurrent, long xpForNext, long overflowXp) {
     }
@@ -87,7 +87,7 @@ public final class SkillLevels {
     }
 
     /**
-     * Was Stufe {@code level} kostet, auch ueber 60: 7.000.000 plus ein Zuschlag, der mit jeder Stufe um 600.000 waechst und sich bei jeder zehnten
+     * Was Stufe {@code level} kostet, auch über 60: 7.000.000 plus ein Zuschlag, der mit jeder Stufe um 600.000 wächst und sich bei jeder zehnten
      * verdoppelt (Stufe 61: 7.600.000, 62: 8.200.000 ... 71: 13.600.000, 72: 14.800.000). Unter 1 ist es 0.
      */
     public static long costOfLevelUncapped(int level) {
@@ -103,7 +103,7 @@ public final class SkillLevels {
     }
 
     /**
-     * Welche Stufe diesen Preis hat (1 bis 60), sonst -1. Die Leiste zeigt als Ziel den Preis der naechsten Stufe; so laesst sich daraus die Stufe lesen.
+     * Welche Stufe diesen Preis hat (1 bis 60), sonst -1. Die Leiste zeigt als Ziel den Preis der nächsten Stufe; so lässt sich daraus die Stufe lesen.
      */
     public static int levelWithCost(long cost) {
         for (int i = 0; i < TABLE_LEVELS; i++) {
@@ -112,7 +112,7 @@ public final class SkillLevels {
         return -1;
     }
 
-    /** Die gesamte Erfahrung, die man fuer die gewuenschte Stufe braucht - auch ueber 60 */
+    /** Die gesamte Erfahrung, die man für die gewünschte Stufe braucht - auch über 60 */
     public static long xpRequiredForLevel(int desiredLevel) {
         long total = 0L;
         if (desiredLevel <= TABLE_LEVELS) {
@@ -133,10 +133,10 @@ public final class SkillLevels {
     }
 
     /**
-     * Stufe, Stand auf der Stufe, Preis der naechsten und Erfahrung ueber der Obergrenze fuer eine Menge Gesamterfahrung.
+     * Stufe, Stand auf der Stufe, Preis der nächsten und Erfahrung über der Obergrenze für eine Menge Gesamterfahrung.
      *
-     * Die Stufe zaehlt ueber die Obergrenze hinaus weiter; nur {@code overflowXp} ist auf die Obergrenze bezogen. Wer die gekuerzte Stufe will,
-     * kuerzt sie selbst ({@code Math.min(level, cap)}).
+     * Die Stufe zählt über die Obergrenze hinaus weiter; nur {@code overflowXp} ist auf die Obergrenze bezogen. Wer die gekürzte Stufe will,
+     * kürzt sie selbst ({@code Math.min(level, cap)}).
      */
     public static Level calculate(long currentXp, int maxSkillCap) {
         long xpCurrent = currentXp;
@@ -164,7 +164,7 @@ public final class SkillLevels {
     }
 
     /**
-     * Eine Zahl mit Kuerzel, wie Hypixel sie schreibt: "75k", "4M", "1.5B", "12,345". Null, wenn es keine ist.
+     * Eine Zahl mit Kürzel, wie Hypixel sie schreibt: "75k", "4M", "1.5B", "12,345". Null, wenn es keine ist.
      */
     public static Long parseAmount(String text) {
         if (text == null) return null;
@@ -183,7 +183,7 @@ public final class SkillLevels {
         }
     }
 
-    /** Eine roemische Zahl ("XIV") als Zahl; eine gewoehnliche Zahl bleibt, alles andere ist 0 */
+    /** Eine römische Zahl ("XIV") als Zahl; eine gewöhnliche Zahl bleibt, alles andere ist 0 */
     public static int romanToDecimal(String text) {
         if (text == null || text.isBlank()) return 0;
         String t = text.trim().toUpperCase(Locale.ROOT);
@@ -217,7 +217,7 @@ public final class SkillLevels {
         return total;
     }
 
-    /** Eine Zahl als roemische Zahl (1 bis 3999), sonst die Zahl selbst - fuer die Titel im Menue der Faehigkeiten */
+    /** Eine Zahl als römische Zahl (1 bis 3999), sonst die Zahl selbst - für die Titel im Menü der Fähigkeiten */
     public static String toRoman(int number) {
         if (number <= 0 || number >= 4000) return Integer.toString(number);
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};

@@ -10,8 +10,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Die einzige Stelle, die Klassen von Hypixels Mod API kennt (Fabric-Mod "Hypixel Mod API", Maven {@code net.hypixel:mod-api}, MIT). {@link PartyInfoApi} laedt diese Klasse erst, wenn die Fabric-Mod
- * da ist: ohne sie wird sie nie angefasst, und die Mod laeuft ohne die Klassen der Mod API. Nur Anmelden, Fragen und Antwort umsetzen - alles andere steht in {@link PartyInfoApi}.
+ * Die einzige Stelle, die Klassen von Hypixels Mod API kennt (Fabric-Mod "Hypixel Mod API", Maven {@code net.hypixel:mod-api}, MIT). {@link PartyInfoApi} lädt diese Klasse erst, wenn die Fabric-Mod
+ * da ist: ohne sie wird sie nie angefasst, und die Mod läuft ohne die Klassen der Mod API. Nur Anmelden, Fragen und Antwort umsetzen - alles andere steht in {@link PartyInfoApi}.
  */
 final class PartyInfoBridge {
 

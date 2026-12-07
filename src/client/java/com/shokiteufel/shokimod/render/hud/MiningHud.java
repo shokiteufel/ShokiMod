@@ -6,11 +6,11 @@ import com.shokiteufel.shokimod.scanner.MiningState;
 import java.util.List;
 
 /**
- * Der Mining-Kasten: laufende Auftraege, die Spitzhacken-Faehigkeit mit ihrer Abklingzeit
+ * Der Mining-Kasten: laufende Aufträge, die Spitzhacken-Fähigkeit mit ihrer Abklingzeit
  * und der Sky-Mall-Buff des Tages.
  *
- * Jede Zeile laesst sich einzeln abschalten. Steht nichts an, bleibt der Kasten leer -
- * das faengt {@link com.shokiteufel.shokimod.render.hud.SafariHud} ab und zeichnet ihn
+ * Jede Zeile lässt sich einzeln abschalten. Steht nichts an, bleibt der Kasten leer -
+ * das fängt {@link com.shokiteufel.shokimod.render.hud.SafariHud} ab und zeichnet ihn
  * dann gar nicht erst, damit kein leerer Rahmen herumsteht.
  */
 public final class MiningHud {
@@ -69,12 +69,12 @@ public final class MiningHud {
                     }
                     String name = entry.substring(0, split).trim();
                     String progress = entry.substring(split + 1).trim();
-                    // Fertig ist gruen, alles andere rot - so sieht man im Vorbeigehen,
+                    // Fertig ist grün, alles andere rot - so sieht man im Vorbeigehen,
                     // was noch offen ist, ohne die Zahlen zu lesen
                     boolean done = "DONE".equalsIgnoreCase(progress) || "100%".equals(progress);
-                    // Drei Stufen: rot bis 30 Prozent, dann orange, fertig gruen. Der Name
-                    // bleibt weiss, damit er lesbar bleibt - erst wenn der Auftrag fertig
-                    // ist, faerbt er sich mit, weil dann die ganze Zeile erledigt ist
+                    // Drei Stufen: rot bis 30 Prozent, dann orange, fertig grün. Der Name
+                    // bleibt weiß, damit er lesbar bleibt - erst wenn der Auftrag fertig
+                    // ist, färbt er sich mit, weil dann die ganze Zeile erledigt ist
                     panel.pair(name, progress,
                             done ? HudColours.GREEN : LABEL_COLOUR,
                             done ? HudColours.GREEN
@@ -101,10 +101,10 @@ public final class MiningHud {
         if (!corpses.isEmpty()) {
             if (cfg.showCommissions || ability || cooldown) panel.blank();
             for (MiningState.Corpse corpse : corpses) {
-                // Offen ist rot, gepluendert gruen - dieselbe Lesart wie bei den Auftraegen
+                // Offen ist rot, geplündert grün - dieselbe Lesart wie bei den Aufträgen
                 boolean done = corpse.open() == 0;
                 int looted = corpse.total() - corpse.open();
-                // Ohne Schluessel steht die Leiche da wie eine Wand: das gehoert in die Zeile
+                // Ohne Schlüssel steht die Leiche da wie eine Wand: das gehört in die Zeile
                 boolean noKey = !done && com.shokiteufel.shokimod.scanner.CorpseKeys.missing(corpse.type());
                 panel.pair(corpse.type() + (noKey ? " (no key)" : ""), looted + "/" + corpse.total(),
                         corpseColour(corpse.type()), done ? HudColours.GREEN : HudColours.RED);
@@ -116,7 +116,7 @@ public final class MiningHud {
             }
         }
 
-        // Die Adern des Schachts, je Sorte zusammengezaehlt. Die Frage beim Ausminen ist,
+        // Die Adern des Schachts, je Sorte zusammengezählt. Die Frage beim Ausminen ist,
         // wie viel drin liegt - nicht, was ein einzelner Block bringt
         java.util.List<com.shokiteufel.shokimod.scanner.OreVeins.Vein> veins =
                 com.shokiteufel.shokimod.scanner.OreVeins.veins();

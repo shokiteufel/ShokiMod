@@ -40,14 +40,14 @@ import java.util.Map;
  * Welche Partikel kommen von welchem Item?
  *
  * Hypixel schickt jeden Effekt als Partikel-Paket, und die Pakete verraten ihre Herkunft nicht: Das Paket der Flaming
- * Flay, einer Ruestung mit Powder Coating und eines Tranks koennen gleich aussehen. Wer einen Schalter "Partikel dieses
- * Items ausblenden" bauen will, muss deshalb wissen, woran sich die Quellen unterscheiden - und das laesst sich nicht
+ * Flay, einer Rüstung mit Powder Coating und eines Tranks können gleich aussehen. Wer einen Schalter "Partikel dieses
+ * Items ausblenden" bauen will, muss deshalb wissen, woran sich die Quellen unterscheiden - und das lässt sich nicht
  * raten, sondern nur messen.
  *
- * Der Mitschreiber fasst die Pakete in deiner Naehe nach ihrer Art zusammen (Typ, Farbe, Anzahl, Tempo, Versatz) und
+ * Der Mitschreiber fasst die Pakete in deiner Nähe nach ihrer Art zusammen (Typ, Farbe, Anzahl, Tempo, Versatz) und
  * schreibt alle zwei Sekunden eine Tabelle ins Log: wie oft, in welchem Abstand, ob sie in den drei Sekunden nach
- * einem Rechtsklick kamen, und dazu das Item in der Hand und die getragene Ruestung. Wer die Ruestung ohne das Item traegt
- * und danach das Item ohne die Ruestung benutzt, sieht an den beiden Tabellen, was die Quellen trennt.
+ * einem Rechtsklick kamen, und dazu das Item in der Hand und die getragene Rüstung. Wer die Rüstung ohne das Item trägt
+ * und danach das Item ohne die Rüstung benutzt, sieht an den beiden Tabellen, was die Quellen trennt.
  *
  * Die Tabellen gehen in eine eigene Datei, {@code logs/shokimod-particles.log} neben der latest.log: Wer sie weitergibt,
  * schickt nur diese eine Datei und nicht das ganze Spiel-Log. Die letzte Tabelle wird auch dann geschrieben, wenn danach
@@ -61,11 +61,11 @@ public final class ParticleTracer {
     private static final int REPORT_ROWS = 14;
     /** So lange nach einem Rechtsklick gilt ein Partikel als "danach gekommen" */
     private static final long USE_WINDOW_MILLIS = 3_000L;
-    /** Mehr verschiedene Arten merkt sich eine Runde nicht - ein Gewitter von Partikeln soll den Speicher nicht fuellen */
+    /** Mehr verschiedene Arten merkt sich eine Runde nicht - ein Gewitter von Partikeln soll den Speicher nicht füllen */
     private static final int MAX_ROWS = 500;
     private static final double DEFAULT_RADIUS = 16.0;
     private static final String LOG_NAME = "shokimod-particles.log";
-    /** Ist die Datei so gross, wandert sie nach shokimod-particles.old.log - eine Messung ist nie so lang */
+    /** Ist die Datei so groß, wandert sie nach shokimod-particles.old.log - eine Messung ist nie so lang */
     private static final long MAX_LOG_BYTES = 8L * 1024 * 1024;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -93,7 +93,7 @@ public final class ParticleTracer {
     /** Beim Start: Rechtsklicks merken, damit zu jedem Partikel steht, wie lange der letzte her war */
     public static void register() {
         // Nur die Haupthand: Nach einem Rechtsklick fragt der Server oft noch die leere Nebenhand, und deren "Benutzung"
-        // ueberschriebe sonst, womit man zuletzt benutzt hat
+        // überschriebe sonst, womit man zuletzt benutzt hat
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (hand == InteractionHand.MAIN_HAND) noteUse(player.getItemInHand(hand));
             return InteractionResult.PASS;
@@ -108,11 +108,11 @@ public final class ParticleTracer {
     /**
      * Jeden Tick: eine Messung, die zu Ende ist, wird abgeschlossen, und die Tabelle, die noch aussteht, kommt in die Datei.
      *
-     * Ohne das wuerde eine Tabelle nur geschrieben, wenn danach noch ein Partikel eintrifft: Hoert ein Effekt auf, bliebe
-     * seine letzte Tabelle fuer immer im Speicher, und gerade sie wollte man lesen.
+     * Ohne das würde eine Tabelle nur geschrieben, wenn danach noch ein Partikel eintrifft: Hört ein Effekt auf, bliebe
+     * seine letzte Tabelle für immer im Speicher, und gerade sie wollte man lesen.
      */
     private static void tick(Minecraft client) {
-        // Eine Markierung "Show always" gilt hoechstens fuer ein Paket - bleibt sie je stehen, endet sie spaetestens hier
+        // Eine Markierung "Show always" gilt höchstens für ein Paket - bleibt sie je stehen, endet sie spätestens hier
         ParticleForce.disarm();
         ModConfig.LogsCategory cfg = ModConfig.INSTANCE.logs;
         if (!cfg.particleTracer) {
@@ -162,7 +162,7 @@ public final class ParticleTracer {
     /**
      * Eine Zeile mit Uhrzeit ans Ende der Datei.
      *
-     * Ist die Datei nicht beschreibbar, geht die Zeile ins gewoehnliche Log - eine Messung soll nicht verloren sein,
+     * Ist die Datei nicht beschreibbar, geht die Zeile ins gewöhnliche Log - eine Messung soll nicht verloren sein,
      * nur weil ein Ordner gesperrt ist.
      */
     private static void write(String line) {
@@ -203,12 +203,12 @@ public final class ParticleTracer {
         return lastUseItem;
     }
 
-    /** Vom Mixin an {@code handleParticleEvent} - laeuft bei jedem Partikel-Paket, also zuerst die billigen Pruefungen */
+    /** Vom Mixin an {@code handleParticleEvent} - läuft bei jedem Partikel-Paket, also zuerst die billigen Prüfungen */
     public static void onPacket(ClientboundLevelParticlesPacket packet) {
         ModConfig.LogsCategory cfg = ModConfig.INSTANCE.logs;
         if (!cfg.particleTracer) return;
         Minecraft client = Minecraft.getInstance();
-        // Das Paket kommt erst im Netzwerk-Thread an und wird dann auf den Haupt-Thread gelegt: Gezaehlt wird beim zweiten Mal
+        // Das Paket kommt erst im Netzwerk-Thread an und wird dann auf den Haupt-Thread gelegt: Gezählt wird beim zweiten Mal
         if (client.player == null || !client.isSameThread()) return;
         // Ein Werkzeug zum Fehlersuchen darf das Spiel nie selbst zum Absturz bringen
         try {
@@ -273,7 +273,7 @@ public final class ParticleTracer {
         return out.toString();
     }
 
-    /** Die Tabelle seit dem letzten Mal ins Log, die haeufigste Art zuerst - und danach von vorn zaehlen */
+    /** Die Tabelle seit dem letzten Mal ins Log, die häufigste Art zuerst - und danach von vorn zählen */
     private static void report(Player player, long now, boolean toChat) {
         if (rows.isEmpty()) return;
         List<Map.Entry<String, Row>> sorted = new ArrayList<>(rows.entrySet());

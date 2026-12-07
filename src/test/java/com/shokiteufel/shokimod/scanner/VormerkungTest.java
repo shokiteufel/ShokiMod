@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Beute einer Leiche darf nicht zweimal zaehlen: aus der Chatzeile ("UMBER CORPSE LOOT!") und aus dem Inventar oder der Sack-Meldung
+ * Die Beute einer Leiche darf nicht zweimal zählen: aus der Chatzeile ("UMBER CORPSE LOOT!") und aus dem Inventar oder der Sack-Meldung
  * (User 16.11.: "der Loot der direkt ins Inventar kommt wird 2x gerechnet vom Corpse loot").
  */
 class VormerkungTest {
@@ -21,7 +21,7 @@ class VormerkungTest {
     private final List<Vormerkung> vorgebucht = new ArrayList<>();
     private final List<Vormerkung> inventarFunde = new ArrayList<>();
 
-    /** Was ItemChanges.bucheLeiche tut: erst im Inventar nachsehen, den Rest vormerken. Gibt zurueck, wie viel gebucht wird. */
+    /** Was ItemChanges.bucheLeiche tut: erst im Inventar nachsehen, den Rest vormerken. Gibt zurück, wie viel gebucht wird. */
     private int leichenZeile(List<String> ids, int menge, long nanos) {
         int gedeckt = Vormerkung.gedeckt(inventarFunde, ids, menge, nanos, FENSTER);
         int zuBuchen = menge - gedeckt;
@@ -32,7 +32,7 @@ class VormerkungTest {
         return zuBuchen;
     }
 
-    /** Was ItemChanges.zugang tut: gegen die Vormerkung abziehen, den Rest als Fund merken. Gibt zurueck, wie viel zaehlt. */
+    /** Was ItemChanges.zugang tut: gegen die Vormerkung abziehen, den Rest als Fund merken. Gibt zurück, wie viel zählt. */
     private int inventarZugang(String id, int menge, long nanos) {
         int zaehlt = Vormerkung.vomInventarAbziehen(vorgebucht, id, menge, nanos, FENSTER);
         if (zaehlt > 0) inventarFunde.add(new Vormerkung(id, zaehlt, nanos, null));
@@ -63,11 +63,11 @@ class VormerkungTest {
     @Test
     void theSackMessageAndTheInventoryShareOnePool() {
         leichenZeile(List.of("FINE_JADE_GEM"), 20, 100 * S);
-        // 20 laut Chat: 8 ins Inventar, die Sack-Meldung nennt 12 - zusammen 20, nichts bleibt uebrig
+        // 20 laut Chat: 8 ins Inventar, die Sack-Meldung nennt 12 - zusammen 20, nichts bleibt übrig
         assertEquals(0, inventarZugang("FINE_JADE_GEM", 8, 101 * S));
         assertEquals(0, Vormerkung.fuerSack(vorgebucht, List.of("FINE_JADE_GEM"), 12, 110 * S, LEBEN));
         assertTrue(vorgebucht.isEmpty(), "die Vormerkung ist aufgebraucht");
-        // ein spaeterer echter Fund derselben Ware zaehlt wieder voll
+        // ein späterer echter Fund derselben Ware zählt wieder voll
         assertEquals(5, inventarZugang("FINE_JADE_GEM", 5, 120 * S));
     }
 
@@ -80,7 +80,7 @@ class VormerkungTest {
 
     @Test
     void severalIdsOfOneLineAreOneAmount() {
-        // eine Zeile mit zwei moeglichen Kennungen: das Inventar nennt die eine, die Sack-Meldung spaeter beide - nichts bleibt uebrig
+        // eine Zeile mit zwei möglichen Kennungen: das Inventar nennt die eine, die Sack-Meldung später beide - nichts bleibt übrig
         leichenZeile(List.of("FINE_JADE_GEM", "JADE_GEM_FINE"), 6, 100 * S);
         assertEquals(0, inventarZugang("FINE_JADE_GEM", 6, 101 * S));
         assertEquals(4, Vormerkung.fuerSack(vorgebucht, List.of("FINE_JADE_GEM", "JADE_GEM_FINE"), 4, 105 * S, LEBEN),
@@ -93,7 +93,7 @@ class VormerkungTest {
         leichenZeile(List.of("FINE_JADE_GEM"), 20, 100 * S);
         assertEquals(20, inventarZugang("FINE_JADE_GEM", 20, 100 * S + FENSTER + S), "erst nach dem Fenster: ein anderer Fund");
         assertEquals(20, leichenZeile(List.of("FINE_TOPAZ_GEM"), 20, 200 * S));
-        // und umgekehrt: ein alter Fund deckt die spaetere Zeile nicht
+        // und umgekehrt: ein alter Fund deckt die spätere Zeile nicht
         List<Vormerkung> alt = new ArrayList<>();
         alt.add(new Vormerkung("FINE_RUBY_GEM", 9, 0, null));
         assertEquals(0, Vormerkung.gedeckt(alt, List.of("FINE_RUBY_GEM"), 9, FENSTER + S, FENSTER));

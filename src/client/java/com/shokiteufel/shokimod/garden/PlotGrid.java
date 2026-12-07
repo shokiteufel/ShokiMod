@@ -8,10 +8,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Die Karte der Plots im Garden fuer das "Garden Plots Widget".
+ * Die Karte der Plots im Garden für das "Garden Plots Widget".
  *
  * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code GardenPlotsWidget}, {@code GardenPlots}); die Anordnung der Nummern stammt aus SkyHannis {@code GardenPlotApi}
- * (LGPL-2.1) und stimmt mit der Tabelle in Skyblockers Widget ueberein. Von dort stammt die Regel: Der Garten ist ein Raster aus fuenf mal fuenf Plots zu je 96 Bloecken;
+ * (LGPL-2.1) und stimmt mit der Tabelle in Skyblockers Widget überein. Von dort stammt die Regel: Der Garten ist ein Raster aus fünf mal fünf Plots zu je 96 Blöcken;
  * in der Mitte liegt die Scheune (Plot 0, "The Barn"), die anderen tragen die Nummern 1 bis 24, und die Reihenfolge im Raster ist fest (siehe {@link #MAP}). Welche Plots
  * befallen sind, nennt das Widget "Pests" der Tab-Liste mit der Zeile "Plots: 4, 12, 13". Ein Klick auf einen Plot schickt {@code /plottp <Nummer>}, auf die Scheune
  * {@code /plottp barn}. Die Umsetzung ist eigene Arbeit: Java, die Karte ist kein eigenes Fenster neben dem Inventar, sondern ein Kasten des HUD-Editors (seit 2.7.12 ein
@@ -20,7 +20,7 @@ import java.util.Set;
  */
 public final class PlotGrid {
 
-    /** Die Nummern der Plots, Zeile fuer Zeile von Norden nach Sueden und Spalte fuer Spalte von Westen nach Osten (x waechst nach Osten, z nach Sueden) */
+    /** Die Nummern der Plots, Zeile für Zeile von Norden nach Süden und Spalte für Spalte von Westen nach Osten (x wächst nach Osten, z nach Süden) */
     public static final int[][] MAP = {
             {21, 13, 9, 14, 22},
             {15, 5, 1, 6, 16},
@@ -32,16 +32,16 @@ public final class PlotGrid {
     public static final int BARN = 0;
     public static final int SIZE = 5;
 
-    /** Der Gruen, Rot und Grau der Zellen */
+    /** Der Grün, Rot und Grau der Zellen */
     static final String CURRENT = "§a";
     static final String INFESTED = "§c";
     static final String NORMAL = "§7";
     static final String BARN_COLOUR = "§e";
 
     /**
-     * Was die Tab-Liste ueber die befallenen Plots sagt.
+     * Was die Tab-Liste über die befallenen Plots sagt.
      *
-     * @param known ob das Widget "Pests" in der Liste steht (sonst weiss man nichts und behaelt den letzten Stand)
+     * @param known ob das Widget "Pests" in der Liste steht (sonst weiß man nichts und behält den letzten Stand)
      * @param plots die Nummern der befallenen Plots
      */
     public record Infested(boolean known, Set<Integer> plots) {
@@ -50,7 +50,7 @@ public final class PlotGrid {
     private PlotGrid() {
     }
 
-    /** Die Nummer des Plots, auf dem diese Stelle liegt, oder -1 ausserhalb des Rasters */
+    /** Die Nummer des Plots, auf dem diese Stelle liegt, oder -1 außerhalb des Rasters */
     public static int plotAt(double x, double z) {
         int column = PestTarget.plotCell(x);
         int row = PestTarget.plotCell(z);
@@ -63,7 +63,7 @@ public final class PlotGrid {
         return plotAt(x, z) == BARN;
     }
 
-    /** Der Befehl, der zu einem Plot fuehrt (ohne Schraegstrich) */
+    /** Der Befehl, der zu einem Plot führt (ohne Schrägstrich) */
     public static String teleportCommand(int plot) {
         return plot == BARN ? "plottp barn" : "plottp " + plot;
     }
@@ -74,7 +74,7 @@ public final class PlotGrid {
         return plot < 10 ? "0" + plot : Integer.toString(plot);
     }
 
-    /** Die Farbcodes einer Zelle: befallen rot, hier gruen, beides rot und unterstrichen, sonst grau (die Scheune gelb) */
+    /** Die Farbcodes einer Zelle: befallen rot, hier grün, beides rot und unterstrichen, sonst grau (die Scheune gelb) */
     public static String colourOf(int plot, Set<Integer> infested, int current) {
         boolean bad = infested != null && infested.contains(plot);
         boolean here = plot == current;
@@ -100,7 +100,7 @@ public final class PlotGrid {
                 int number = Integer.parseInt(text);
                 if (number >= 0 && number < SIZE * SIZE) out.add(number);
             } catch (NumberFormatException e) {
-                // keine Zahl: gehoert nicht zu den Plots
+                // keine Zahl: gehört nicht zu den Plots
             }
         }
         return out;
@@ -109,7 +109,7 @@ public final class PlotGrid {
     /**
      * Die befallenen Plots aus den Zeilen der Tab-Liste (ohne Farbcodes).
      *
-     * Steht die Zeile "Plots: ..." da, sind es diese; steht nur das Widget "Pests:" ohne sie, ist kein Plot befallen; fehlt beides, weiss man nichts.
+     * Steht die Zeile "Plots: ..." da, sind es diese; steht nur das Widget "Pests:" ohne sie, ist kein Plot befallen; fehlt beides, weiß man nichts.
      */
     public static Infested parseInfested(List<String> lines) {
         boolean sawPests = false;

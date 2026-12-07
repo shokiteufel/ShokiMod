@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Einsprung von Custom icons (2.11.11). Er laesst sich im Test nicht anwenden - hier steht, was ohne Spiel pruefbar ist: Gibt es die Methode und den Aufruf in den echten Klassen von
- * 26.3 noch genau so, passt die Beschreibung im Mixin dazu, gibt es die Gegenstaende, die erkannt und gezeichnet werden, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
+ * Der Einsprung von Custom icons (2.11.11). Er lässt sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methode und den Aufruf in den echten Klassen von
+ * 26.3 noch genau so, passt die Beschreibung im Mixin dazu, gibt es die Gegenstände, die erkannt und gezeichnet werden, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
  */
 class BazaarIconsMixinTest {
 

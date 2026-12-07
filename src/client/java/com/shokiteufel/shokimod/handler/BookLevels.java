@@ -18,29 +18,29 @@ import java.util.regex.Pattern;
 /**
  * Book level: bei jedem verzauberten Buch eine kleine Zahl mit der Stufe, in der Farbe der Seltenheit des Buches.
  *
- * <p>Wunsch des Users (28.11.): "bei Buechern soll bei dem Icon eine kleine Zahl stehen von der Stufe, die sie haben, in der Farbe der Rarity vom Buch; war vorher, glaube ich,
- * auch bei SkyHanni mit drin" - dort heisst es "Item Number". Die Zahl steht in der rechten unteren Ecke des Platzes, kleiner als die Menge eines Stapels, und in jedem Fenster mit
- * Plaetzen: Inventar, Kisten, Basar (auch die Liste einer Suche, "Bazaar > sunset"), Auktionshaus, Sack ...
+ * <p>Wunsch des Users (28.11.): "bei Büchern soll bei dem Icon eine kleine Zahl stehen von der Stufe, die sie haben, in der Farbe der Rarity vom Buch; war vorher, glaube ich,
+ * auch bei SkyHanni mit drin" - dort heißt es "Item Number". Die Zahl steht in der rechten unteren Ecke des Platzes, kleiner als die Menge eines Stapels, und in jedem Fenster mit
+ * Plätzen: Inventar, Kisten, Basar (auch die Liste einer Suche, "Bazaar > sunset"), Auktionshaus, Sack ...
  *
- * <p>Woher die Stufe kommt, der Reihe nach: (1) die Kennung des Buches - ein Buch mit genau einer Verzauberung traegt sie ({@code ENCHANTMENT_SHARPNESS_5}, siehe {@link
- * SkyBlockItems#idOf}); (2) der Name des Stuecks, wenn er auf eine Stufe endet ("Sunset V" oder "Sunset 5"); (3) die erste Zeile der Beschreibung, wo bei einem Buch die
+ * <p>Woher die Stufe kommt, der Reihe nach: (1) die Kennung des Buches - ein Buch mit genau einer Verzauberung trägt sie ({@code ENCHANTMENT_SHARPNESS_5}, siehe {@link
+ * SkyBlockItems#idOf}); (2) der Name des Stücks, wenn er auf eine Stufe endet ("Sunset V" oder "Sunset 5"); (3) die erste Zeile der Beschreibung, wo bei einem Buch die
  * Verzauberung steht ("Sharpness VII"). Ein Buch mit mehreren Verzauberungen hat keine einzelne Stufe und bekommt keine Zahl. Die Farbe ist die des Namens, wie das Spiel sie
  * schreibt - die Seltenheit.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#bookLevel()}), von Haus aus aus. Gezeichnet wird in jedem Bild je Platz, gerechnet nur, wenn dort ein anderes
- * Stueck liegt als beim letzten Mal: je Platz wird das Stueck (nach Identitaet) und sein Ergebnis gemerkt. Ohne Buch im Platz kostet der Aufruf eine Abfrage des Gegenstands.
+ * Stück liegt als beim letzten Mal: je Platz wird das Stück (nach Identität) und sein Ergebnis gemerkt. Ohne Buch im Platz kostet der Aufruf eine Abfrage des Gegenstands.
  */
 public final class BookLevels {
 
-    /** Mehr Plaetze hat kein Fenster samt Inventar; was darueber liegt, bekommt keine Zahl */
+    /** Mehr Plätze hat kein Fenster samt Inventar; was darüber liegt, bekommt keine Zahl */
     private static final int MAX_SLOTS = 256;
-    /** Die groesste Stufe, die eine Zahl bekommt; die Texte dazu stehen fertig da */
+    /** Die größte Stufe, die eine Zahl bekommt; die Texte dazu stehen fertig da */
     static final int MAX_LEVEL = 99;
-    /** Kleiner als die Menge eines Stapels (Schrifthoehe 8), damit sie kaum etwas vom Bild verdeckt */
+    /** Kleiner als die Menge eines Stapels (Schrifthöhe 8), damit sie kaum etwas vom Bild verdeckt */
     private static final float SCALE = 0.75f;
-    /** Die rechte Kante der Zahl: wie bei der Menge eines Stapels einen Punkt ueber das 16er Feld hinaus */
+    /** Die rechte Kante der Zahl: wie bei der Menge eines Stapels einen Punkt über das 16er Feld hinaus */
     private static final float RIGHT_EDGE = 17.0f;
-    /** Die obere Kante der Zahl im Feld; unten schliesst sie mit dem Feld ab */
+    /** Die obere Kante der Zahl im Feld; unten schließt sie mit dem Feld ab */
     private static final float TOP = 10.5f;
 
     private static final Pattern ROMAN = Pattern.compile("^X{0,3}(IX|IV|V?I{0,3})$");
@@ -66,7 +66,7 @@ public final class BookLevels {
 
     /**
      * Die Stufe aus der Kennung eines Buches ({@code ENCHANTMENT_SHARPNESS_5} -> 5, {@code ENCHANTMENT_ULTIMATE_WISE_5} -> 5), oder 0 - bei einer Kennung, die kein Buch ist,
-     * ohne Zahl am Ende oder mit einer Stufe ueber {@link #MAX_LEVEL}.
+     * ohne Zahl am Ende oder mit einer Stufe über {@link #MAX_LEVEL}.
      */
     static int levelOfId(String id) {
         if (id == null || !id.startsWith("ENCHANTMENT_")) return 0;
@@ -77,7 +77,7 @@ public final class BookLevels {
         return Integer.parseInt(tail);
     }
 
-    /** Die Stufe aus dem letzten Wort eines Namens: roemisch ("Sunset V" -> 5) oder arabisch ("Sunset 5" -> 5); sonst 0. Nur Grossbuchstaben zaehlen als roemisch */
+    /** Die Stufe aus dem letzten Wort eines Namens: römisch ("Sunset V" -> 5) oder arabisch ("Sunset 5" -> 5); sonst 0. Nur Großbuchstaben zählen als römisch */
     static int levelOfName(String name) {
         if (name == null) return 0;
         String trimmed = name.trim();
@@ -92,7 +92,7 @@ public final class BookLevels {
         return romanValue(last);
     }
 
-    /** Der Wert einer roemischen Zahl bis 39 ("IV" -> 4, "XIX" -> 19), oder 0, wenn es keine ist (leer, Kleinbuchstaben, Unsinn wie "IIII") */
+    /** Der Wert einer römischen Zahl bis 39 ("IV" -> 4, "XIX" -> 19), oder 0, wenn es keine ist (leer, Kleinbuchstaben, Unsinn wie "IIII") */
     static int romanValue(String token) {
         if (token == null || token.isEmpty() || !ROMAN.matcher(token).matches()) return 0;
         int total = 0;
@@ -116,11 +116,11 @@ public final class BookLevels {
     /**
      * Rein: Die Stufe eines Buches - erst aus der Kennung, dann aus dem Namen, dann aus der ersten Zeile der Beschreibung; 0, wenn keine etwas sagt.
      *
-     * @param id        die SkyBlock-Kennung des Stuecks, oder null
-     * @param hoverName der Name des Stuecks ohne Farbcodes ("Enchanted Book" sagt nichts, dann zaehlt die Beschreibung)
+     * @param id        die SkyBlock-Kennung des Stücks, oder null
+     * @param hoverName der Name des Stücks ohne Farbcodes ("Enchanted Book" sagt nichts, dann zählt die Beschreibung)
      * @param firstLine die erste Zeile der Beschreibung, die etwas sagt (ohne den Hinweis "Combinable in Anvil"), oder null; wird nur gefragt, wenn Kennung und Name nichts
      *                  gesagt haben - die Beschreibung zu lesen kostet mehr. Bei einem Buch mit mehreren Verzauberungen (Kennung {@code ENCHANTED_BOOK}) wird sie gar nicht
-     *                  gefragt: Es hat keine einzelne Stufe, und die erste Zeile waere nur eine von mehreren.
+     *                  gefragt: Es hat keine einzelne Stufe, und die erste Zeile wäre nur eine von mehreren.
      */
     static int levelOf(String id, String hoverName, Supplier<String> firstLine) {
         int level = levelOfId(id);
@@ -131,14 +131,14 @@ public final class BookLevels {
         return levelOfName(firstLine.get());
     }
 
-    /** Der Text zu einer Stufe ("5"), oder null ausserhalb von 1 bis {@link #MAX_LEVEL} */
+    /** Der Text zu einer Stufe ("5"), oder null außerhalb von 1 bis {@link #MAX_LEVEL} */
     static String textOf(int level) {
         return level >= 1 && level <= MAX_LEVEL ? TEXT[level] : null;
     }
 
     // ------------------------------------------------------------------ Lesen
 
-    /** Das Ergebnis fuer ein Stueck: Stufe (0: keine) und Farbe des Namens (ARGB, 0: keine) */
+    /** Das Ergebnis für ein Stück: Stufe (0: keine) und Farbe des Namens (ARGB, 0: keine) */
     private record Read(int level, int colour) {
     }
 
@@ -152,8 +152,8 @@ public final class BookLevels {
     // ------------------------------------------------------------------ Zeichnen
 
     /**
-     * Vom Einsprung gerufen, nachdem das Stueck im Platz gezeichnet ist ({@code SlotBackgroundMixin}): Liegt dort ein verzaubertes Buch mit einer Stufe, steht die Zahl unten
-     * rechts im Platz, ueber dem Stueck. Je Platz wird das Ergebnis zum Stueck gemerkt; es wird neu gelesen, wenn dort ein anderes Stueck liegt.
+     * Vom Einsprung gerufen, nachdem das Stück im Platz gezeichnet ist ({@code SlotBackgroundMixin}): Liegt dort ein verzaubertes Buch mit einer Stufe, steht die Zahl unten
+     * rechts im Platz, über dem Stück. Je Platz wird das Ergebnis zum Stück gemerkt; es wird neu gelesen, wenn dort ein anderes Stück liegt.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (!FeatureGate.bookLevel()) return;

@@ -15,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Auction duration (2.9.18, Wunsch des Users: "ein Button, mit dem man Items fuer 14 Tage ins AH stellt"): Fenstertitel, die Tage, die Suche nach den Plaetzen und der Tooltip. Das
- * Zeichnen und der Klick brauchen das Spiel und sind hier nicht pruefbar.
+ * Auction duration (2.9.18, Wunsch des Users: "ein Button, mit dem man Items für 14 Tage ins AH stellt"): Fenstertitel, die Tage, die Suche nach den Plätzen und der Tooltip. Das
+ * Zeichnen und der Klick brauchen das Spiel und sind hier nicht prüfbar.
  */
 class AuctionDurationTest {
 
-    /** Ein Fenster mit 36 Plaetzen: die Uhr auf {@code clockAt}, die Nummern in {@code occupied} belegt, der Rest leer */
+    /** Ein Fenster mit 36 Plätzen: die Uhr auf {@code clockAt}, die Nummern in {@code occupied} belegt, der Rest leer */
     private static List<Cell> window(int clockAt, int... occupied) {
         Set<Integer> full = new HashSet<>();
         for (int i : occupied) full.add(i);
@@ -63,11 +63,11 @@ class AuctionDurationTest {
         assertEquals("3d", AuctionDuration.durationText(0));
     }
 
-    // ------------------------------------------------------------------ Plaetze
+    // ------------------------------------------------------------------ Plätze
 
     @Test
     void theButtonSitsBetweenTwoDaysAndTheClockAsInTheScreenshot() {
-        // Bild des Users: fuenf Bloecke auf 10 bis 14 (bis "2 Days"), die Uhr auf 16, 15 ist leer
+        // Bild des Users: fünf Blöcke auf 10 bis 14 (bis "2 Days"), die Uhr auf 16, 15 ist leer
         assertArrayEquals(new int[] {16, 15}, AuctionDuration.layout(window(16, 10, 11, 12, 13, 14)));
     }
 
@@ -83,9 +83,9 @@ class AuctionDurationTest {
 
     @Test
     void theButtonStaysInTheRowOfTheClock() {
-        // Uhr in der ersten Spalte: links waere schon die Reihe davor - also rechts
+        // Uhr in der ersten Spalte: links wäre schon die Reihe davor - also rechts
         assertArrayEquals(new int[] {9, 10}, AuctionDuration.layout(window(9)));
-        // Uhr in der letzten Spalte: rechts waere die naechste Reihe - also links
+        // Uhr in der letzten Spalte: rechts wäre die nächste Reihe - also links
         assertArrayEquals(new int[] {17, 16}, AuctionDuration.layout(window(17)));
         assertArrayEquals(new int[] {17, -1}, AuctionDuration.layout(window(17, 16)), "links belegt, rechts ist die naechste Reihe");
         assertArrayEquals(new int[] {9, -1}, AuctionDuration.layout(window(9, 10)));
@@ -121,9 +121,9 @@ class AuctionDurationTest {
         assertEquals(16, AuctionDuration.layout(cells)[0]);
     }
 
-    // ------------------------------------------------------------------ Fuellscheiben (2.11.10)
+    // ------------------------------------------------------------------ Füllscheiben (2.11.10)
 
-    /** Ein Fenster wie bei Hypixel: jeder freie Platz eine Glasscheibe ohne Namen, die Uhr auf {@code clockAt}, die Nummern in {@code blocks} mit Bloecken belegt */
+    /** Ein Fenster wie bei Hypixel: jeder freie Platz eine Glasscheibe ohne Namen, die Uhr auf {@code clockAt}, die Nummern in {@code blocks} mit Blöcken belegt */
     private static List<Cell> hypixelWindow(int clockAt, int... blocks) {
         Set<Integer> block = new HashSet<>();
         for (int i : blocks) block.add(i);
@@ -138,7 +138,7 @@ class AuctionDurationTest {
 
     @Test
     void theButtonSitsOnAFillerPaneBesideTheClock() {
-        // Das Bild des Users vom 5.12.: Alle freien Plaetze tragen eine Scheibe - frueher "kein freier Platz", also kein Knopf
+        // Das Bild des Users vom 5.12.: Alle freien Plätze tragen eine Scheibe - früher "kein freier Platz", also kein Knopf
         assertArrayEquals(new int[] {16, 15}, AuctionDuration.layout(hypixelWindow(16, 10, 11, 12, 13, 14)));
     }
 

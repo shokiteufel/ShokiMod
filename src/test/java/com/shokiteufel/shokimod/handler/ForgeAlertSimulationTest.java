@@ -15,9 +15,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Forge-Alarm ueber einen ganzen Ablauf (29.11.2026, Meldung des Users: "der Alert Forge klappt nicht, aber die Zeit scheint richtig zu funktionieren"): Ein Stueck wird
- * eingelegt, die Zeit laeuft in kleinen Schritten, die Tab-Liste zeigt sie so, wie Hypixel es tut (Minuten, unter einer Minute Sekunden, am Ende "Ready!"), und {@code faellige}
- * wird im Takt des Spiels gefragt - genau wie {@code ForgeAlert}. Gezaehlt wird, wie oft was gemeldet wird: einmal "gleich fertig", einmal "fertig".
+ * Der Forge-Alarm über einen ganzen Ablauf (29.11.2026, Meldung des Users: "der Alert Forge klappt nicht, aber die Zeit scheint richtig zu funktionieren"): Ein Stück wird
+ * eingelegt, die Zeit läuft in kleinen Schritten, die Tab-Liste zeigt sie so, wie Hypixel es tut (Minuten, unter einer Minute Sekunden, am Ende "Ready!"), und {@code faellige}
+ * wird im Takt des Spiels gefragt - genau wie {@code ForgeAlert}. Gezählt wird, wie oft was gemeldet wird: einmal "gleich fertig", einmal "fertig".
  */
 class ForgeAlertSimulationTest {
 
@@ -56,13 +56,13 @@ class ForgeAlertSimulationTest {
         ForgeTracker.processSlots(ForgeTab.parse(lines), now);
     }
 
-    /** Zaehlt die Meldungen ueber den Ablauf: {gleich, fertig} */
+    /** Zählt die Meldungen über den Ablauf: {gleich, fertig} */
     private static int[] run(long from, long to, long finishAt, boolean tabShows) {
         int soon = 0;
         int ready = 0;
         for (long now = from; now <= to; now += STEP) {
             if (tabShows) {
-                // Der Tab liefert seine Zeile, wenn sich die Anzeige aendert; sonst das Lebenszeichen
+                // Der Tab liefert seine Zeile, wenn sich die Anzeige ändert; sonst das Lebenszeichen
                 tab(now, tabText(finishAt - now));
                 ForgeTracker.lebenszeichen(now);
             }
@@ -138,9 +138,9 @@ class ForgeAlertSimulationTest {
         int[] first = run(T0 + STEP, finishAt + 20 * SEC, finishAt, true);
         assertEquals(1, first[1]);
 
-        // Das Fenster wird erst wieder geoeffnet, wenn das naechste Stueck schon laeuft: Der Platz war nie "leer" zu sehen
+        // Das Fenster wird erst wieder geöffnet, wenn das nächste Stück schon läuft: Der Platz war nie "leer" zu sehen
         long t1 = finishAt + 5 * MIN;
-        // Das Fenster war zu und geht wieder auf (windowClosed): Ohne das hielte die Mod zwei gleiche Restzeiten nacheinander fuer dieselbe Beschreibung
+        // Das Fenster war zu und geht wieder auf (windowClosed): Ohne das hielte die Mod zwei gleiche Restzeiten nacheinander für dieselbe Beschreibung
         ForgeTracker.windowClosed();
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 3 * MIN)), true, t1);
         int[] again = run(t1 + STEP, t1 + 3 * MIN + 30 * SEC, t1 + 3 * MIN, false);
@@ -152,10 +152,10 @@ class ForgeAlertSimulationTest {
     void aReadyPieceSeenFirstInTheTabAfterWalkingIntoTheMinesIsNotAnnouncedAgain() {
         long finishAt = T0 + 3 * MIN;
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 3 * MIN)), true, T0);
-        // Weg aus den Minen, das Stueck wird fertig, die Meldung kommt ueber die gemerkte Zeit
+        // Weg aus den Minen, das Stück wird fertig, die Meldung kommt über die gemerkte Zeit
         int[] away = run(T0 + STEP, finishAt + 20 * SEC, finishAt, false);
         assertEquals(1, away[1]);
-        // Zurueck in den Minen: Der Tab zeigt "Ready!" - das ist schon gemeldet
+        // Zurück in den Minen: Der Tab zeigt "Ready!" - das ist schon gemeldet
         int[] back = run(finishAt + MIN, finishAt + MIN + 20 * SEC, finishAt, true);
         assertEquals(0, back[0] + back[1]);
     }

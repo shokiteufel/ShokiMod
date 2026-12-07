@@ -107,7 +107,7 @@ class RecipeCostHudTest {
 
     @Test
     void theRowsAfterTheTitleBelongToTheIngredientsInOrder() {
-        // Zeile 0 ist die Ueberschrift, 1 bis n die Zutaten, danach die Summe
+        // Zeile 0 ist die Überschrift, 1 bis n die Zutaten, danach die Summe
         assertEquals(-1, RecipeCostHud.ingredientRow(0, 3), "die Ueberschrift ist keine Zutat");
         assertEquals(0, RecipeCostHud.ingredientRow(1, 3));
         assertEquals(2, RecipeCostHud.ingredientRow(3, 3), "die letzte Zutat");
@@ -142,7 +142,7 @@ class RecipeCostHudTest {
 
     @Test
     void aBoxThatFitsAboveSitsInTheMiddleAboveTheWindow() {
-        // Fenster 176 breit bei x=100, Oberkante y=80; der Kasten 120 x 60 passt in die 74 Punkte darueber (80 - 4 Abstand - 2 Rand)
+        // Fenster 176 breit bei x=100, Oberkante y=80; der Kasten 120 x 60 passt in die 74 Punkte darüber (80 - 4 Abstand - 2 Rand)
         Placement placed = RecipeCostHud.place(100, 80, 176, 400, 120, 60, 1.0f);
         assertEquals(1.0f, placed.scale());
         assertEquals(128, placed.x(), "100 + (176 - 120) / 2: in der Mitte");
@@ -155,7 +155,7 @@ class RecipeCostHudTest {
         Placement placed = RecipeCostHud.place(100, 80, 176, 400, 120, 100, 1.0f);
         assertEquals(0.74f, placed.scale(), 1e-5f);
         assertEquals(2, placed.y(), "die Oberkante des Kastens liegt am Rand, die Unterkante 4 Punkte ueber dem Fenster");
-        // 120 * 0,74 = 88,8: gerundet 89 breit, in der Mitte ueber dem Fenster
+        // 120 * 0,74 = 88,8: gerundet 89 breit, in der Mitte über dem Fenster
         assertEquals(100 + (176 - 89) / 2, placed.x());
     }
 
@@ -178,7 +178,7 @@ class RecipeCostHudTest {
 
     @Test
     void theBoxNeverLeavesTheScreenSideways() {
-        // Ein breiter Kasten ueber einem Fenster am linken Rand: die Mitte laege bei -62
+        // Ein breiter Kasten über einem Fenster am linken Rand: die Mitte läge bei -62
         assertEquals(2, RecipeCostHud.place(0, 80, 176, 400, 300, 40, 1.0f).x(), "links bleibt der Rand");
         // und am rechten Rand
         Placement right = RecipeCostHud.place(380, 80, 176, 400, 300, 40, 1.0f);
@@ -187,7 +187,7 @@ class RecipeCostHudTest {
 
     @Test
     void aBoxIsNeverMadeBiggerThanChosenNorShrunkBelowTheMinimumOfTheSideRoom() {
-        // Wer ohnehin klein gewaehlt hat (0,4 liegt unter dem Mindestanteil 0,6): passt er in die Hoehe, bleibt es 0,4
+        // Wer ohnehin klein gewählt hat (0,4 liegt unter dem Mindestanteil 0,6): passt er in die Höhe, bleibt es 0,4
         assertEquals(0.4f, RecipeCostHud.place(100, 80, 176, 400, 50, 30, 0.4f).scale(), 1e-6f);
         // Links geht es nie unter 0,35, auch wenn der Platz noch kleiner ist
         assertEquals(0.35f, RecipeCostHud.place(45, 5, 176, 400, 1000, 500, 1.0f).scale(), 1e-6f);

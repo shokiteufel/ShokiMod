@@ -16,13 +16,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dojo > Control helper (Idee und Regeln von Skyblocker, ControlTestHelper): Im Test of Control laeuft ein Wither-Skelett herum, das man mit dem Bogen treffen muss.
- * Der Pfeil braucht Zeit, das Skelett laeuft weiter - zielt man auf das Skelett, trifft man hinter ihm vorbei. Der Helfer zeichnet einen Kasten dorthin, wo man hinzielen
- * muss: ein Stueck vor das Skelett, so weit, wie es sich in der Zeit des Pfeils und der Laufzeit zum Server (Ping) weiterbewegt. Zeigt das Fadenkreuz in den Kasten,
- * wird er gruen.
+ * Dojo > Control helper (Idee und Regeln von Skyblocker, ControlTestHelper): Im Test of Control läuft ein Wither-Skelett herum, das man mit dem Bogen treffen muss.
+ * Der Pfeil braucht Zeit, das Skelett läuft weiter - zielt man auf das Skelett, trifft man hinter ihm vorbei. Der Helfer zeichnet einen Kasten dorthin, wo man hinzielen
+ * muss: ein Stück vor das Skelett, so weit, wie es sich in der Zeit des Pfeils und der Laufzeit zum Server (Ping) weiterbewegt. Zeigt das Fadenkreuz in den Kasten,
+ * wird er grün.
  *
- * Alle drei Ticks wird gemessen, wie weit das Skelett gelaufen ist (die Hoehe nur zu einem Zehntel: Es huepft, aber das Ziel ist die Mitte); im Bild fliesst der
- * Kasten zwischen der letzten und der vorletzten Messung hin und her, damit er nicht ruckt. Die Rechnung ist rein und ohne Spiel pruefbar. Gemerkt wird nur die Nummer
+ * Alle drei Ticks wird gemessen, wie weit das Skelett gelaufen ist (die Höhe nur zu einem Zehntel: Es hüpft, aber das Ziel ist die Mitte); im Bild fließt der
+ * Kasten zwischen der letzten und der vorletzten Messung hin und her, damit er nicht ruckt. Die Rechnung ist rein und ohne Spiel prüfbar. Gemerkt wird nur die Nummer
  * des Skeletts, nicht das Skelett - sonst hielte die Mod nach dem Test die ganze Welt fest.
  */
 public final class DojoControl {
@@ -30,15 +30,15 @@ public final class DojoControl {
     /** So viele Ticks liegen zwischen zwei Messungen (Skyblocker: alle 3 Ticks) und so viele Millisekunden sind das */
     static final int UPDATE_TICKS = 3;
     static final long UPDATE_MS = 150L;
-    /** Der Kasten ist einen Block gross, um die Zielstelle herum */
+    /** Der Kasten ist einen Block groß, um die Zielstelle herum */
     static final double HALF_BOX = 0.5;
-    /** So weit sucht der Blick nach dem Kasten (Bloecke) */
+    /** So weit sucht der Blick nach dem Kasten (Blöcke) */
     static final double LOOK_RANGE = 30.0;
-    /** Das Skelett zaehlt nur, wenn es beim ersten Sehen so nah ist (Bloecke waagrecht, senkrecht) - wie bei Skyblocker */
+    /** Das Skelett zählt nur, wenn es beim ersten Sehen so nah ist (Blöcke waagrecht, senkrecht) - wie bei Skyblocker */
     private static final double NEAR_SQR = 50.0 * 50.0;
     private static final double NEAR_Y = 5.0;
     private static final float LINE_WIDTH = 3.0F;
-    /** Gruen, wenn man hinschaut, sonst hellgrau */
+    /** Grün, wenn man hinschaut, sonst hellgrau */
     private static final int LOOKING_ARGB = 0xFF00FF00;
     private static final int IDLE_ARGB = 0xFFC0C0C0;
     private static final int LOG_MAX = 6;
@@ -57,12 +57,12 @@ public final class DojoControl {
 
     // ------------------------------------------------------------------ rein
 
-    /** Wie weit das Skelett seit der letzten Messung gelaufen ist; die Hoehe zaehlt nur zu einem Zehntel (Skyblocker) */
+    /** Wie weit das Skelett seit der letzten Messung gelaufen ist; die Höhe zählt nur zu einem Zehntel (Skyblocker) */
     static Vec3 movement(Vec3 now, Vec3 last) {
         return now.subtract(last).multiply(1.0, 0.1, 1.0);
     }
 
-    /** Wohin das Skelett bis zum Treffer weiterlaeuft: die Bewegung, vergroessert um die Zeit bis zur naechsten Messung (3 Ticks = 0,15 s) und den Ping in Sekunden */
+    /** Wohin das Skelett bis zum Treffer weiterläuft: die Bewegung, vergrößert um die Zeit bis zur nächsten Messung (3 Ticks = 0,15 s) und den Ping in Sekunden */
     static Vec3 lead(Vec3 movement, double pingSeconds) {
         return movement.scale(1.0 + UPDATE_TICKS / 20.0 + Math.max(0.0, pingSeconds));
     }
@@ -83,12 +83,12 @@ public final class DojoControl {
         return new AABB(centre.add(-HALF_BOX, -HALF_BOX, -HALF_BOX), centre.add(HALF_BOX, HALF_BOX, HALF_BOX));
     }
 
-    /** Zeigt der Blick (von den Augen aus in Blickrichtung, {@link #LOOK_RANGE} Bloecke weit) in den Kasten? */
+    /** Zeigt der Blick (von den Augen aus in Blickrichtung, {@link #LOOK_RANGE} Blöcke weit) in den Kasten? */
     static boolean looking(AABB box, Vec3 eye, Vec3 view) {
         return box.clip(eye, eye.add(view.scale(LOOK_RANGE))).isPresent();
     }
 
-    /** Die Farbe des Kastens: gruen, wenn man hinschaut, sonst hellgrau */
+    /** Die Farbe des Kastens: grün, wenn man hinschaut, sonst hellgrau */
     static int colour(boolean looking) {
         return looking ? LOOKING_ARGB : IDLE_ARGB;
     }
@@ -117,7 +117,7 @@ public final class DojoControl {
         logged = 0;
     }
 
-    /** Ein neuer Test macht alles ungueltig. Gibt zurueck, ob geleert wurde */
+    /** Ein neuer Test macht alles ungültig. Gibt zurück, ob geleert wurde */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         int keep = current;
@@ -126,14 +126,14 @@ public final class DojoControl {
         return true;
     }
 
-    /** Die Nummer des Skeletts, dem gefolgt wird, oder -1 (fuer den Test) */
+    /** Die Nummer des Skeletts, dem gefolgt wird, oder -1 (für den Test) */
     static int selectedId() {
         return selectedId;
     }
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Laeuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Control? */
+    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Control? */
     public static boolean active() {
         return FeatureGate.dojoControl() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.CONTROL;
     }
@@ -145,7 +145,7 @@ public final class DojoControl {
         if (++ticks < UPDATE_TICKS) return;
         ticks = 0;
 
-        // Welches Skelett: das bisherige, solange es da ist, sonst das zuerst angelegte in der Naehe
+        // Welches Skelett: das bisherige, solange es da ist, sonst das zuerst angelegte in der Nähe
         boolean alive = false;
         List<Integer> candidates = new ArrayList<>();
         for (Entity e : client.level.entitiesForRendering()) {
@@ -188,7 +188,7 @@ public final class DojoControl {
     public static void emitGizmos(Minecraft client, float partialTicks) {
         if (client == null || client.level == null || client.player == null || !active()) return;
         syncGeneration(DojoState.generation());
-        // Erst nach drei Messungen: Die Vorhalte der letzten und der vorletzten gehoeren zusammen
+        // Erst nach drei Messungen: Die Vorhalte der letzten und der vorletzten gehören zusammen
         if (selectedId < 0 || pingOffset == null || lastPingOffset == null) return;
         Entity skeleton = client.level.getEntity(selectedId);
         if (!(skeleton instanceof WitherSkeleton) || skeleton.isRemoved()) return;

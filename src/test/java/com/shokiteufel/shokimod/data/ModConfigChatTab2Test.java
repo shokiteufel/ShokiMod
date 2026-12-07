@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 2): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Datei, und was den Chat-Weg, den Ort und den Tick einschaltet. Der
- * Teil-1-Test {@code ModConfigChatTabTest} prueft ueber alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - die neuen sind dabei.
+ * Teil-1-Test {@code ModConfigChatTabTest} prüft über alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - die neuen sind dabei.
  */
 class ModConfigChatTab2Test {
 
@@ -134,7 +134,7 @@ class ModConfigChatTab2Test {
         assertNotNull(empty.chatTab.compactPotion);
         // Ein Schalter mit einem falschen Wert (kein Wahrheitswert) bricht das Lesen nicht: er bleibt aus
         ModConfig weird = ModConfig.GSON.fromJson("{\"chatTab\":{\"rareDrop\":{\"petRarity\":true}}}", ModConfig.class);
-        // Eine Datei von vorher traegt den Schalter noch hier: Er zieht beim Laden nach Inventory > Pets um
+        // Eine Datei von vorher trägt den Schalter noch hier: Er zieht beim Laden nach Inventory > Pets um
         assertTrue(ModConfig.migrateInventoryGroups(weird));
         assertTrue(weird.inventory.pets.petRarity);
         assertFalse(weird.chatTab.rareDrop.enchantedBook);
@@ -170,7 +170,7 @@ class ModConfigChatTab2Test {
 
     @Test
     void hideClickableHintsTouchesNoGate() {
-        // Andere Reiter koennen den Ort von Haus aus brauchen: verglichen wird mit einer frischen Einstellung, nicht mit "aus"
+        // Andere Reiter können den Ort von Haus aus brauchen: verglichen wird mit einer frischen Einstellung, nicht mit "aus"
         boolean[] baseline = new boolean[1];
         withConfig(c -> {
         }, () -> baseline[0] = FeatureGate.location());

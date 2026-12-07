@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Discipline helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welches Schwert ein Zombie verlangt, welches in der Hand liegt und wann der Helfer laeuft.
+ * Dojo > Discipline helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welches Schwert ein Zombie verlangt, welches in der Hand liegt und wann der Helfer läuft.
  * Das Umranden selbst braucht das Spiel; hier stehen die reinen Teile.
  */
 class DojoDisciplineTest {
@@ -111,7 +111,7 @@ class DojoDisciplineTest {
         assertEquals(0x00FFFF, Sword.DIAMOND.rgb);
     }
 
-    // ------------------------------------------------------------------ wann der Helfer laeuft
+    // ------------------------------------------------------------------ wann der Helfer läuft
 
     @Test
     void itRunsOnlyWithTheSwitchInTheArenaAndInTheTestOfDiscipline() {

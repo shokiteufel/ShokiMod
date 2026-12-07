@@ -19,7 +19,7 @@ class DungeonChatFiltersTest {
 
     private static void kind(Consumer<ChatTabCategory> on, String[] hidden, String... kept) {
         assertChatHides(on, DUNGEON, hidden);
-        // Ausserhalb des Dungeons (Hub) bleibt alles
+        // Außerhalb des Dungeons (Hub) bleibt alles
         for (String line : hidden) assertChatShows(on, HUB, line);
         assertChatShows(on, DUNGEON, kept);
     }
@@ -202,7 +202,7 @@ class DungeonChatFiltersTest {
                 "[BOSS] Wither King: You... again?",
                 "The Crystal withers your soul as you hold it in your hands!",
                 "It doesn't seem like that is supposed to go there.");
-        // Die Tuer zum naechsten Raum und fremde Zeilen bleiben
+        // Die Tür zum nächsten Raum und fremde Zeilen bleiben
         assertChatShows(c -> c.dungeonBossMessages = true, DUNGEON,
                 "[BOSS] The Watcher: You have proven yourself. You may pass.",
                 "[NPC] Foo: hello", "[BOSS] Somebody: nothing");

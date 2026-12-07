@@ -26,7 +26,7 @@ class InventoryAlertsTest {
     void theChatLineTakesTheAlertOfTheInventoryWayAndGetsItsBanner() {
         InventoryAlerts<String> a = alerts();
         a.remember(OVERFLUX, 1_000L, "banner#1");
-        // die Chatzeile kommt eine Sekunde spaeter (so im Log vom 6.12.: 21:51:59 Zugang, 21:52:00 Zeile)
+        // die Chatzeile kommt eine Sekunde später (so im Log vom 6.12.: 21:51:59 Zugang, 21:52:00 Zeile)
         InventoryAlerts.Taken<String> taken = a.take(OVERFLUX, 2_000L);
         assertNotNull(taken, "kein zweiter Alarm: der erste wird abgeholt");
         assertEquals("banner#1", taken.payload(), "Double or Nothing aendert den Banner des ersten Alarms");
@@ -115,7 +115,7 @@ class InventoryAlertsTest {
     void theMemoryStaysSmallAndDropsWhatIsOldFirst() {
         InventoryAlerts<String> a = alerts();
         for (int i = 0; i < 150; i++) a.remember(List.of("OLD_" + i), 1_000L, "x");
-        // alles Alte ist abgelaufen, wenn die Grenze ueberschritten wird
+        // alles Alte ist abgelaufen, wenn die Grenze überschritten wird
         long later = 1_000L + WINDOW + 5_000L;
         for (int i = 0; i < 150; i++) a.remember(List.of("NEW_" + i), later, "y");
         assertTrue(a.size() <= 200, "hoechstens 200 Eintraege, ist " + a.size());

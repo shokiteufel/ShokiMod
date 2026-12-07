@@ -47,7 +47,7 @@ class BazaarOrderPricesTest {
 
     @Test
     void anOfferJustAboveTheTopIsOutbid() {
-        // Das billigste Angebot liegt bei 694.1, das Mittel bei 720: mit dem Mittel galt ein Angebot zu 700 noch nicht als ueberboten
+        // Das billigste Angebot liegt bei 694.1, das Mittel bei 720: mit dem Mittel galt ein Angebot zu 700 noch nicht als überboten
         Order sell = new Order(false, "Enchanted Brown Mushroom", 70_000, false, 0, 700.0);
         assertEquals(WindowHighlights.GOLD, BazaarHelpers.colourFor(sell, new BazaarPrice(540, 720, 694.1, 549.9)));
         assertEquals(0, BazaarHelpers.colourFor(sell, new BazaarPrice(540, 720, 720, 540)), "mit dem Mittel war es unentdeckt");

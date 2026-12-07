@@ -21,53 +21,53 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Die Edelstein-Adern im Schacht, aus den Bloecken selbst gelesen.
+ * Die Edelstein-Adern im Schacht, aus den Blöcken selbst gelesen.
  *
- * Eine Ader ist ein Klumpen gefaerbtes Glas. Gesucht wird sie nicht in einer Punktliste
- * von aussen, sondern dort, wo sie liegt: in den geladenen Bloecken. Das hat drei
- * Vorteile. Es gilt in jedem Bauplan, auch in denen, fuer die niemand eine Route
- * aufgeschrieben hat. Es zeigt, was wirklich da ist, nicht was da sein koennte. Und es
+ * Eine Ader ist ein Klumpen gefärbtes Glas. Gesucht wird sie nicht in einer Punktliste
+ * von aussen, sondern dort, wo sie liegt: in den geladenen Blöcken. Das hat drei
+ * Vorteile. Es gilt in jedem Bauplan, auch in denen, für die niemand eine Route
+ * aufgeschrieben hat. Es zeigt, was wirklich da ist, nicht was da sein könnte. Und es
  * findet auch die Adern in der Wand, die man von aussen nicht sieht - die haben keinen
  * Luft-Nachbarn und werden als solche angeschrieben.
  *
- * Damit das nicht das Spiel kostet: Ein Abschnitt von 16x16x16 Bloecken wird zuerst
- * gefragt, ob er ueberhaupt so einen Block enthalten koennte (maybeHas prueft nur die
- * Palette des Abschnitts, nicht seine 4096 Bloecke). Fast alle Abschnitte fallen dabei
- * sofort weg; nur der Rest wird durchgezaehlt, und das einmal je Sekunde.
+ * Damit das nicht das Spiel kostet: Ein Abschnitt von 16x16x16 Blöcken wird zuerst
+ * gefragt, ob er überhaupt so einen Block enthalten könnte (maybeHas prüft nur die
+ * Palette des Abschnitts, nicht seine 4096 Blöcke). Fast alle Abschnitte fallen dabei
+ * sofort weg; nur der Rest wird durchgezählt, und das einmal je Sekunde.
  */
 public final class OreVeins {
 
-    /** Eine Ader: was sie ist, wo sie liegt, wie gross sie ist */
+    /** Eine Ader: was sie ist, wo sie liegt, wie groß sie ist */
     public record Vein(Gemstones.Kind kind, BlockPos anchor, AABB box, int size, boolean hidden, double distance) {
     }
 
     /** Einmal je Sekunde reicht: Adern wandern nicht */
     private static final int SCAN_INTERVAL_TICKS = 20;
     /**
-     * Das Abhaken laeuft zweimal je Sekunde, nicht einmal.
+     * Das Abhaken läuft zweimal je Sekunde, nicht einmal.
      *
-     * Gesucht wird weiter nur einmal je Sekunde - das Durchsehen der Bloecke ist die
+     * Gesucht wird weiter nur einmal je Sekunde - das Durchsehen der Blöcke ist die
      * Arbeit. Ob man an einer schon gefundenen Ader steht, sind dagegen ein paar
-     * Abstaende, und die entscheiden, wie schnell der Marker weitergeht. Eine Ader ist
-     * gross und steht still: Zweimal je Sekunde trifft sie, ein Vorbeilaufen wie bei
+     * Abstände, und die entscheiden, wie schnell der Marker weitergeht. Eine Ader ist
+     * groß und steht still: Zweimal je Sekunde trifft sie, ein Vorbeilaufen wie bei
      * einer Leichen-Stelle gibt es hier nicht.
      */
     private static final int REACHED_INTERVAL_TICKS = 10;
     /** Mehr als das zeigt kein Mensch mehr an - und ein Schacht hat nie so viele */
     private static final int MAX_VEINS = 40;
     /**
-     * Wie weit gesucht wird, in Bloecken.
+     * Wie weit gesucht wird, in Blöcken.
      *
      * Fest, nicht einstellbar: Vierzig deckt einen Schacht ab, ohne dass die Suche je
-     * Sekunde ueber Abschnitte laeuft, in denen man nie sein wird.
+     * Sekunde über Abschnitte läuft, in denen man nie sein wird.
      */
     private static final int RANGE = 40;
     /**
-     * Ab so vielen Bloecken gilt ein Klumpen als Ader.
+     * Ab so vielen Blöcken gilt ein Klumpen als Ader.
      *
      * Fest, nicht einstellbar: Kleinere Reste stehen in jedem Schacht herum und machen
-     * aus der Fuehrung eine Schnitzeljagd ueber lauter Einzelbloecke. Gefiltert wird
-     * hier und nicht beim Zeichnen, damit der Kasten dieselben Adern zaehlt, die auch
+     * aus der Führung eine Schnitzeljagd über lauter Einzelblöcke. Gefiltert wird
+     * hier und nicht beim Zeichnen, damit der Kasten dieselben Adern zählt, die auch
      * markiert werden.
      */
     private static final int MIN_BLOCKS = 10;
@@ -80,9 +80,9 @@ public final class OreVeins {
      * Die Adern, an denen man schon war.
      *
      * Jede Ader hat einen festen Andockpunkt - ihren obersten Block. Steht man davor,
-     * gilt sie als erreicht, und die Fuehrung nimmt die naechste. Ohne dieses Gedaechtnis
-     * zeigte die Linie immer auf die naechstgelegene, also waehrend des Abbauens
-     * unverrueckbar auf die, in der man gerade steht.
+     * gilt sie als erreicht, und die Führung nimmt die nächste. Ohne dieses Gedächtnis
+     * zeigte die Linie immer auf die nächstgelegene, also während des Abbauens
+     * unverrückbar auf die, in der man gerade steht.
      */
     private static final java.util.Set<BlockPos> reached = new java.util.HashSet<>();
     /** So nah muss man dem Andockpunkt kommen, damit die Ader als erreicht gilt */
@@ -95,7 +95,7 @@ public final class OreVeins {
         ClientTickEvents.END_CLIENT_TICK.register(OreVeins::tick);
     }
 
-    /** Die gefundenen Adern, die naechste zuerst */
+    /** Die gefundenen Adern, die nächste zuerst */
     public static List<Vein> veins() {
         return veins;
     }
@@ -107,25 +107,25 @@ public final class OreVeins {
     }
 
     /**
-     * Die Kristalle, die die Mod schon kennt: je Bauplan und Ausfuehrung ein Kasten, wie bei den eigenen
+     * Die Kristalle, die die Mod schon kennt: je Bauplan und Ausführung ein Kasten, wie bei den eigenen
      * ignorierten Adern ("minX,minY,minZ,maxX,maxY,maxZ").
      *
-     * Der Kristall der Kristall-Ausfuehrung steht in jedem Schacht dieses Bauplans an derselben Stelle (die
-     * Bauplaene sind feste Welten, wie bei den Leichen). Wer ihn einmal ignoriert hat, hat ihn damit fuer sich
-     * weg - fuer alle anderen soll er von Anfang an weg sein.
+     * Der Kristall der Kristall-Ausführung steht in jedem Schacht dieses Bauplans an derselben Stelle (die
+     * Baupläne sind feste Welten, wie bei den Leichen). Wer ihn einmal ignoriert hat, hat ihn damit für sich
+     * weg - für alle anderen soll er von Anfang an weg sein.
      *
      * Jasper C: ShokiTeufel hat ihn am 19.10.2026 ignoriert; die Meldung nannte den obersten Block, (-121, 20, -175),
-     * und 182 Bloecke. Der Kasten ist daraus geschaetzt, grosszuegig nach unten und zur Seite, denn ein Haufen am
-     * Rand der Suchweite wird in Stuecken gefunden, und auch deren oberster Block muss darin liegen. Eine genauere
-     * Zahl kommt mit der naechsten Meldung "Ignoring the ... vein", die den Kasten jetzt mit nennt.
+     * und 182 Blöcke. Der Kasten ist daraus geschätzt, großzügig nach unten und zur Seite, denn ein Haufen am
+     * Rand der Suchweite wird in Stücken gefunden, und auch deren oberster Block muss darin liegen. Eine genauere
+     * Zahl kommt mit der nächsten Meldung "Ignoring the ... vein", die den Kasten jetzt mit nennt.
      */
     private static final java.util.Map<String, List<String>> KNOWN_CRYSTALS = java.util.Map.of(
             "JASP_C", List.of("-127,8,-181,-115,20,-169"));
 
-    /** Was in den Kaesten der ignorierten Adern liegt, fliegt heraus */
+    /** Was in den Kästen der ignorierten Adern liegt, fliegt heraus */
     private static List<Vein> withoutIgnored(List<Vein> found, ModConfig.MineshaftCategory cfg) {
         if (found.isEmpty() || !MineshaftState.inMineshaft()) return found;
-        // Eigene Kaesten und, solange nicht abgeschaltet, die bekannten Kristalle dieses Bauplans
+        // Eigene Kästen und, solange nicht abgeschaltet, die bekannten Kristalle dieses Bauplans
         List<String> ignored = new ArrayList<>();
         List<String> own = cfg.ignoredVeins.get(layoutKey());
         if (own != null) ignored.addAll(own);
@@ -144,7 +144,7 @@ public final class OreVeins {
                 for (int i = 0; i < 6; i++) box[i] = Integer.parseInt(part[i].trim());
                 boxes.add(box);
             } catch (NumberFormatException e) {
-                // ein kaputter Eintrag stoert die anderen nicht
+                // ein kaputter Eintrag stört die anderen nicht
             }
         }
         if (boxes.isEmpty()) return found;
@@ -156,7 +156,7 @@ public final class OreVeins {
         return out;
     }
 
-    /** Liegt der Punkt in einem der Kaesten - mit einem Block Luft rundherum? */
+    /** Liegt der Punkt in einem der Kästen - mit einem Block Luft rundherum? */
     private static boolean insideAny(BlockPos p, List<int[]> boxes) {
         for (int[] b : boxes) {
             if (p.getX() >= b[0] - 1 && p.getX() <= b[3] + 1
@@ -167,7 +167,7 @@ public final class OreVeins {
     }
 
     /**
-     * Die naechste angezeigte Ader auf die Liste setzen.
+     * Die nächste angezeigte Ader auf die Liste setzen.
      *
      * @return was dem Spieler gesagt werden soll
      */
@@ -202,11 +202,11 @@ public final class OreVeins {
     }
 
     /**
-     * Die Groessen der gefundenen Adern, einmal je Schacht ins Log.
+     * Die Größen der gefundenen Adern, einmal je Schacht ins Log.
      *
-     * Ein Kristall ist ein grosser, frei stehender Haufen aus denselben Bloecken. Welche
-     * Groesse ihn von einer echten Ader trennt, steht nirgends - die Zahlen hier sollen es
-     * zeigen, bevor ueber eine Grenze entschieden wird.
+     * Ein Kristall ist ein großer, frei stehender Haufen aus denselben Blöcken. Welche
+     * Größe ihn von einer echten Ader trennt, steht nirgends - die Zahlen hier sollen es
+     * zeigen, bevor über eine Grenze entschieden wird.
      */
     private static void logSizes() {
         if (veins.isEmpty() || !MineshaftState.inMineshaft()) return;
@@ -221,9 +221,9 @@ public final class OreVeins {
     private static String loggedFor = "";
 
     /**
-     * Die Ader, zu der gefuehrt wird: die naechste, an der man noch nicht war.
+     * Die Ader, zu der geführt wird: die nächste, an der man noch nicht war.
      *
-     * Null heisst: keine offen. Dann fuehrt nichts mehr, die Kaesten der Adern stehen
+     * Null heißt: keine offen. Dann führt nichts mehr, die Kästen der Adern stehen
      * aber weiter da - abgebaut wird ja noch.
      */
     public static Vein target() {
@@ -237,7 +237,7 @@ public final class OreVeins {
         return null;
     }
 
-    /** Beim Schachtwechsel faengt die Runde von vorn an */
+    /** Beim Schachtwechsel fängt die Runde von vorn an */
     public static void forgetReached() {
         reached.clear();
     }
@@ -246,7 +246,7 @@ public final class OreVeins {
      * Steht noch eine Lapis-Leiche offen?
      *
      * Ohne Leichen-Zeilen in der Tab-Liste ist die Antwort nein - lieber zeigen als
-     * wegen einer fehlenden Zahl verschweigen, wie ueberall sonst auch.
+     * wegen einer fehlenden Zahl verschweigen, wie überall sonst auch.
      */
     static boolean lapisOpen(java.util.List<MiningState.Corpse> corpses) {
         for (int i = 0; i < corpses.size(); i++) {
@@ -273,7 +273,7 @@ public final class OreVeins {
             veins = List.of();
             return;
         }
-        // Vor der Drossel: Das Abhaken ist billig und soll frueh greifen
+        // Vor der Drossel: Das Abhaken ist billig und soll früh greifen
         if (++reachedTicks >= REACHED_INTERVAL_TICKS) {
             reachedTicks = 0;
             noteReached(client);
@@ -290,7 +290,7 @@ public final class OreVeins {
     /**
      * Was in Reichweite des Andockpunkts liegt, ist abgehakt.
      *
-     * Gemessen wird zum Andockpunkt, nicht zur Ader: Sonst gaelte eine lange Ader schon
+     * Gemessen wird zum Andockpunkt, nicht zur Ader: Sonst gälte eine lange Ader schon
      * als erreicht, wenn man ihr anderes Ende streift.
      */
     private static void noteReached(Minecraft client) {
@@ -318,7 +318,7 @@ public final class OreVeins {
         int range = RANGE;
         BlockPos middle = client.player.blockPosition();
 
-        // Je Sorte ein eigener Haufen: Zwei Farben, die sich beruehren, sind zwei Adern
+        // Je Sorte ein eigener Haufen: Zwei Farben, die sich berühren, sind zwei Adern
         java.util.Map<Gemstones.Kind, Set<BlockPos>> found = new java.util.EnumMap<>(Gemstones.Kind.class);
         int chunkRadius = (range >> 4) + 1;
         int centerChunkX = middle.getX() >> 4;
@@ -336,7 +336,7 @@ public final class OreVeins {
                     int baseY = (level.getMinSectionY() + index) << 4;
                     // Weit weg vom Spieler lohnt der Abschnitt nicht
                     if (baseY + 16 < middle.getY() - range || baseY > middle.getY() + range) continue;
-                    // Die Palette des Abschnitts fragen, nicht seine 4096 Bloecke
+                    // Die Palette des Abschnitts fragen, nicht seine 4096 Blöcke
                     if (!section.maybeHas(state -> matches(state, only))) continue;
 
                     collect(section, cx << 4, baseY, cz << 4, only, middle, range, found);
@@ -381,10 +381,10 @@ public final class OreVeins {
     }
 
     /**
-     * Aus einzelnen Bloecken werden Adern.
+     * Aus einzelnen Blöcken werden Adern.
      *
-     * Was sich beruehrt, gehoert zusammen - auch ueber die Ecke, denn eine Ader ist
-     * gewachsen und nicht gemauert. Gezaehlt wird dabei gleich mit, ob irgendein Block
+     * Was sich berührt, gehört zusammen - auch über die Ecke, denn eine Ader ist
+     * gewachsen und nicht gemauert. Gezählt wird dabei gleich mit, ob irgendein Block
      * der Ader an Luft grenzt: Wenn nicht, steckt sie in der Wand.
      */
     static List<Vein> cluster(Gemstones.Kind kind, Set<BlockPos> found,
@@ -436,7 +436,7 @@ public final class OreVeins {
             maxX = Math.max(maxX, pos.getX());
             maxY = Math.max(maxY, pos.getY());
             maxZ = Math.max(maxZ, pos.getZ());
-            // Die Schrift haengt ueber dem hoechsten Block, nicht mitten in der Ader
+            // Die Schrift hängt über dem höchsten Block, nicht mitten in der Ader
             if (pos.getY() > anchor.getY()) anchor = pos;
             if (!open) open = touchesAir(isAir, pos);
         }

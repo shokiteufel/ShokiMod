@@ -44,7 +44,7 @@ class CompactJacobClaimTest {
         assertKind(ChatVerdict.Kind.REPLACE, v, "the bits are always the last line");
         assertEquals(1, v.lines().size());
         String expected = "§6§lContest Rewards §8§l| §rTickets: §a271 Ja§7, §a21 Ca"
-                // Die Buecher stehen nach ihrem Text ohne Farbcodes sortiert ("1 Sf" vor "4 Wh"), nicht in der Reihenfolge der Zeilen
+                // Die Bücher stehen nach ihrem Text ohne Farbcodes sortiert ("1 Sf" vor "4 Wh"), nicht in der Reihenfolge der Zeilen
                 + " §8§l| §rBooks: §61 Sf§7, §64 Wh"
                 + " §8§l| §rMedals: §68§7, §f7§7, §c5"
                 + " §8§l| §rBits: §b2293"
@@ -130,7 +130,7 @@ class CompactJacobClaimTest {
         run.line("    4x Turbo-Warts I Book");
         run.line("    9x Turbo-Rose I Book");
         ChatVerdict v = run.poll(CompactJacobClaim.QUIET_MS);
-        // "3 Pu", "4 Ne", dann die beiden Fuenfer: "5 Ca" vor "5 Wh", obwohl der Code von Gold (6) vor dem von Gruen (a) steht; zuletzt "9 Wr"
+        // "3 Pu", "4 Ne", dann die beiden Fünfer: "5 Ca" vor "5 Wh", obwohl der Code von Gold (6) vor dem von Grün (a) steht; zuletzt "9 Wr"
         assertEquals(normal("§6§lContest Rewards §8§l| §rBooks: §63 Pu§7, §c4 Ne§7, §a5 Ca§7, §65 Wh§7, §c9 Wr"), v.lines().get(0).legacyText());
     }
 

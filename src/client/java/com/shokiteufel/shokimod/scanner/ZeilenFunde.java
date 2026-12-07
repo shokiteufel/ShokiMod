@@ -13,9 +13,9 @@ import java.util.regex.Pattern;
  * Regel je Quelle - gemessen an drei Aufnahmen (09.11., rund neun Stunden) gibt es nur diese Familien; eine neue Quelle, die in derselben Form
  * schreibt, wird ohne weitere Arbeit mitgelesen.
  *
- * <p>Ein Anspruch bucht nichts allein. Die Sack-Meldung ist das Buch (siehe {@link SackErgaenzung}); die Zeilen ergaenzen nur, was der Server
- * in "+N other items" abschneidet. Darum darf diese Erkennung grosszuegig sein: Sie liest "You ..." und nichts von anderen Spielern, und sie
- * laesst Geld (Coins), Powder und Shards weg - die haben eigene Wege.
+ * <p>Ein Anspruch bucht nichts allein. Die Sack-Meldung ist das Buch (siehe {@link SackErgaenzung}); die Zeilen ergänzen nur, was der Server
+ * in "+N other items" abschneidet. Darum darf diese Erkennung großzügig sein: Sie liest "You ..." und nichts von anderen Spielern, und sie
+ * lässt Geld (Coins), Powder und Shards weg - die haben eigene Wege.
  */
 public final class ZeilenFunde {
     private ZeilenFunde() {
@@ -25,7 +25,7 @@ public final class ZeilenFunde {
     public record Anspruch(String name, int menge) {
     }
 
-    /** "RAT! ", "HIVE! ", "GOOD CATCH! ": ein Ausruf in Grossbuchstaben vorn, der die Art des Fundes nennt */
+    /** "RAT! ", "HIVE! ", "GOOD CATCH! ": ein Ausruf in Großbuchstaben vorn, der die Art des Fundes nennt */
     private static final Pattern ETIKETT = Pattern.compile("^[A-Z][A-Z' ]{1,24}!\\s+");
     private static final Pattern ZUSATZ = Pattern.compile("^You dropped an additional (.+?)!?$");
     private static final Pattern LISTE = Pattern.compile("^You (?:found|caught|received|obtained) (.+?)(?: (?:for|from) killing .+?)?[!.]?$");
@@ -33,13 +33,13 @@ public final class ZeilenFunde {
     private static final Pattern MENGE_HINTEN = Pattern.compile("^(.+?)\\s+x(\\d[\\d,]*)$");
     private static final Pattern ZAHL_VORNE = Pattern.compile("^(\\d[\\d,]*)\\s+(.+)$");
     private static final Pattern ARTIKEL = Pattern.compile("^(?:an?|the)\\s+", Pattern.CASE_INSENSITIVE);
-    /** Komma nur mit Leerzeichen dahinter: "2,160 Coins" ist eine Zahl, keine Aufzaehlung */
+    /** Komma nur mit Leerzeichen dahinter: "2,160 Coins" ist eine Zahl, keine Aufzählung */
     private static final Pattern TRENNER = Pattern.compile("\\s*,\\s+(?:and\\s+)?|\\s+and\\s+");
 
     /**
      * @param zeile   die Chatzeile ohne Farbcodes
-     * @param bekannt ob ein Name eine bekannte Ware ist - nur um "Slow and Groovy Vinyl" nicht an seinem "and" zu zerreissen
-     * @return die Ansprueche der Zeile, leer wenn sie keine Ware nennt
+     * @param bekannt ob ein Name eine bekannte Ware ist - nur um "Slow and Groovy Vinyl" nicht an seinem "and" zu zerreißen
+     * @return die Ansprüche der Zeile, leer wenn sie keine Ware nennt
      */
     public static List<Anspruch> lesen(String zeile, Predicate<String> bekannt) {
         List<Anspruch> out = new ArrayList<>();
@@ -52,7 +52,7 @@ public final class ZeilenFunde {
         Matcher e = ETIKETT.matcher(t);
         if (e.find()) {
             // Der Fang in der Safari ("CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard!") nennt Tier und Shard, keine Ware: der Shard
-            // zaehlt ueber seine Zeile, und "Bloodbat" waere ein Anspruch auf eine Ware, die es nicht gibt
+            // zählt über seine Zeile, und "Bloodbat" wäre ein Anspruch auf eine Ware, die es nicht gibt
             if (e.group().trim().equals("CAPTURE!")) {
                 return out;
             }
@@ -68,7 +68,7 @@ public final class ZeilenFunde {
             return out;
         }
         String rest = l.group(1).trim();
-        // Erst als Ganzes: ein Name mit "and" darin ist eine Ware, keine Aufzaehlung
+        // Erst als Ganzes: ein Name mit "and" darin ist eine Ware, keine Aufzählung
         Anspruch ganz = term(rest);
         if (ganz != null && bekannt.test(ganz.name())) {
             hinzu(out, ganz.name(), ganz.menge());
@@ -83,7 +83,7 @@ public final class ZeilenFunde {
         return out;
     }
 
-    /** Ein Glied der Aufzaehlung: "22x Name", "Name x29", "2,160 Coins", "a Sponge", "Name" */
+    /** Ein Glied der Aufzählung: "22x Name", "Name x29", "2,160 Coins", "a Sponge", "Name" */
     private static Anspruch term(String t) {
         if (t.isEmpty()) {
             return null;
@@ -106,7 +106,7 @@ public final class ZeilenFunde {
     private static String name(String roh) {
         String n = roh.trim();
         n = ARTIKEL.matcher(n).replaceFirst("");
-        // Zeichen am Ende ("!", ".") und vor einem Namen (Symbole wie das Powder-Zeichen) gehoeren nicht dazu
+        // Zeichen am Ende ("!", ".") und vor einem Namen (Symbole wie das Powder-Zeichen) gehören nicht dazu
         n = n.replaceAll("[!.\\s]+$", "").replaceAll("^[^\\p{L}\\p{N}]+", "");
         return n.trim();
     }
@@ -119,7 +119,7 @@ public final class ZeilenFunde {
         }
     }
 
-    /** Geld, Powder und Shards sind keine Saecke-Ware: sie haben eigene Wege (Geldbeutel, Tab-Liste, Shard-Kiste) */
+    /** Geld, Powder und Shards sind keine Säcke-Ware: sie haben eigene Wege (Geldbeutel, Tab-Liste, Shard-Kiste) */
     private static void hinzu(List<Anspruch> out, String name, int menge) {
         if (name.isEmpty()) {
             return;

@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Die Fine-Hilfen fuer den Edelstein-Sack (2.9.19) */
+/** Die Fine-Hilfen für den Edelstein-Sack (2.9.19) */
 class ItemValueFineGemTest {
 
     @Test

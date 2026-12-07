@@ -27,25 +27,25 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Dojo > Tenacity helper (Idee und Regeln von Skyblocker, TenacityTestHelper): Im Test of Tenacity fliegen Feuerbaelle auf den Spieler zu, jeder ein Armor Stand.
- * Der Helfer zieht fuer jeden eine rote Linie in seine Flugrichtung und faerbt den Block rot, in den er einschlaegt - so sieht man, welchen Bahnen man ausweichen muss.
+ * Dojo > Tenacity helper (Idee und Regeln von Skyblocker, TenacityTestHelper): Im Test of Tenacity fliegen Feuerbälle auf den Spieler zu, jeder ein Armor Stand.
+ * Der Helfer zieht für jeden eine rote Linie in seine Flugrichtung und färbt den Block rot, in den er einschlägt - so sieht man, welchen Bahnen man ausweichen muss.
  *
- * Die Richtung ist die Strecke vom Ort, an dem der Feuerball auftauchte, bis dorthin, wo er jetzt ist. Die Flammen-Partikel, die er hinter sich laesst, verschieben die
+ * Die Richtung ist die Strecke vom Ort, an dem der Feuerball auftauchte, bis dorthin, wo er jetzt ist. Die Flammen-Partikel, die er hinter sich lässt, verschieben die
  * ganze Linie um den Versatz zwischen Partikel und Armor Stand (der Armor Stand sitzt neben der sichtbaren Flamme). Wie bei Skyblocker gilt jeder Armor Stand in der
  * Arena als Feuerball.
  *
  * Gemerkt werden nur Nummern und Orte, nicht die Armor Stands selbst - sonst hielte die Mod nach dem Test die Welt fest. Die Linien werden im Tick berechnet (der
- * Strahl bis zum Block ist teuer), im Bild nur gezeichnet. Die Rechnung ist rein und ohne Spiel pruefbar.
+ * Strahl bis zum Block ist teuer), im Bild nur gezeichnet. Die Rechnung ist rein und ohne Spiel prüfbar.
  */
 public final class DojoTenacity {
 
-    /** Eine Linie muss mindestens so lang sein (Bloecke), sonst fehlt die Richtung (Skyblocker: 0,02) */
+    /** Eine Linie muss mindestens so lang sein (Blöcke), sonst fehlt die Richtung (Skyblocker: 0,02) */
     static final double MIN_DISTANCE = 0.02;
-    /** So lang wird die Linie gezogen (Bloecke): weit genug, um jede Wand der Arena zu treffen */
+    /** So lang wird die Linie gezogen (Blöcke): weit genug, um jede Wand der Arena zu treffen */
     static final double LINE_LENGTH = 100.0;
-    /** So weit darf ein Partikel von einem Feuerball entfernt sein, um zu ihm zu gehoeren (Bloecke) */
+    /** So weit darf ein Partikel von einem Feuerball entfernt sein, um zu ihm zu gehören (Blöcke) */
     static final double PARTICLE_RANGE = 50.0;
-    /** Ein Armor Stand zaehlt nur, wenn er beim Auftauchen so nah ist (Bloecke waagrecht, senkrecht) - wie bei Skyblocker */
+    /** Ein Armor Stand zählt nur, wenn er beim Auftauchen so nah ist (Blöcke waagrecht, senkrecht) - wie bei Skyblocker */
     private static final double NEAR_SQR = 50.0 * 50.0;
     private static final double NEAR_Y = 5.0;
     private static final int LINE_ARGB = 0xFFFF0000;
@@ -53,14 +53,14 @@ public final class DojoTenacity {
     private static final float LINE_WIDTH = 3.0F;
     private static final int LOG_MAX = 5;
 
-    /** Eine berechnete Bahn: von wo bis wo, und der Block, in den sie einschlaegt (oder null) */
+    /** Eine berechnete Bahn: von wo bis wo, und der Block, in den sie einschlägt (oder null) */
     private record Path(Vec3 from, Vec3 to, BlockPos hit) {
     }
 
     /** Der Ort je Feuerball (Nummer), an dem er auftauchte, und der Versatz seiner Flammen-Partikel */
     private static final Map<Integer, Vec3> starts = new HashMap<>();
     private static final Map<Integer, Vec3> offsets = new HashMap<>();
-    /** Die Bahnen dieses Ticks, fuer das Bild */
+    /** Die Bahnen dieses Ticks, für das Bild */
     private static List<Path> paths = new ArrayList<>();
     private static int generation = -1;
     private static int loggedBalls = 0;
@@ -71,13 +71,13 @@ public final class DojoTenacity {
 
     // ------------------------------------------------------------------ rein
 
-    /** Liegt ein Armor Stand beim Auftauchen nah genug am Spieler (Abstaende zum Spieler)? */
+    /** Liegt ein Armor Stand beim Auftauchen nah genug am Spieler (Abstände zum Spieler)? */
     static boolean spawnNear(double dx, double dy, double dz) {
         return dx * dx + dz * dz < NEAR_SQR && Math.abs(dy) < NEAR_Y;
     }
 
     /**
-     * Die Linie eines Feuerballs: von seinem Startort (um den Versatz verschoben) in Richtung seiner jetzigen Lage, {@link #LINE_LENGTH} Bloecke lang. null, wenn er sich
+     * Die Linie eines Feuerballs: von seinem Startort (um den Versatz verschoben) in Richtung seiner jetzigen Lage, {@link #LINE_LENGTH} Blöcke lang. null, wenn er sich
      * noch nicht weit genug bewegt hat, um eine Richtung zu haben. Der Versatz verschiebt die Linie als Ganzes.
      */
     static Vec3[] trajectory(Vec3 start, Vec3 current, Vec3 offset) {
@@ -87,7 +87,7 @@ public final class DojoTenacity {
         return new Vec3[]{from, from.add(delta.normalize().scale(LINE_LENGTH))};
     }
 
-    /** Der Feuerball, zu dem ein Partikel gehoert: der naechste unter {@link #PARTICLE_RANGE} Bloecken; -1, wenn keiner nah genug ist */
+    /** Der Feuerball, zu dem ein Partikel gehört: der nächste unter {@link #PARTICLE_RANGE} Blöcken; -1, wenn keiner nah genug ist */
     static int nearestFireball(Vec3 particle, Map<Integer, Vec3> positions) {
         int best = -1;
         double bestDistance = PARTICLE_RANGE;
@@ -132,7 +132,7 @@ public final class DojoTenacity {
         loggedParticles = 0;
     }
 
-    /** Ein neuer Test macht alles ungueltig. Gibt zurueck, ob geleert wurde */
+    /** Ein neuer Test macht alles ungültig. Gibt zurück, ob geleert wurde */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         clear();
@@ -142,7 +142,7 @@ public final class DojoTenacity {
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Laeuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Tenacity? */
+    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Tenacity? */
     public static boolean active() {
         return FeatureGate.dojoTenacity() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.TENACITY;
     }
@@ -220,11 +220,11 @@ public final class DojoTenacity {
         paths = next;
     }
 
-    /** Linien und Einschlagbloecke zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
+    /** Linien und Einschlagblöcke zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
     public static void emitGizmos(Minecraft client) {
         if (client == null || client.level == null || paths.isEmpty() || !active()) return;
         for (Path path : paths) {
-            // Wie bei Skyblocker nicht durch Waende (ohne setAlwaysOnTop); die Bahn endet an der Wand, in die sie einschlaegt
+            // Wie bei Skyblocker nicht durch Wände (ohne setAlwaysOnTop); die Bahn endet an der Wand, in die sie einschlägt
             Vec3 to = path.hit() == null ? path.to() : Vec3.atCenterOf(path.hit());
             Gizmos.line(path.from(), to, LINE_ARGB, LINE_WIDTH);
             if (path.hit() != null) Gizmos.cuboid(path.hit(), GizmoStyle.fill(HIT_ARGB));

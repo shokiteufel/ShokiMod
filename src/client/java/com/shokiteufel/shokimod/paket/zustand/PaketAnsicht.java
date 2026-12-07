@@ -23,9 +23,9 @@ import net.minecraft.world.scores.DisplaySlot;
 /**
  * Alle Zugriffe auf die Felder der Pakete, an einer einzigen Stelle (wie {@code ParticlePacketView}).
  *
- * <p>Pakete heissen ihre Felder je nach Minecraft-Version anders (Record-Zugriff {@code owner()} gegen {@code getOwner()},
+ * <p>Pakete heißen ihre Felder je nach Minecraft-Version anders (Record-Zugriff {@code owner()} gegen {@code getOwner()},
  * ein Paket wird zum Record, ...). Statt das in jeder Klasse zu wissen, steht es nur hier: Auf jedem Zweig ist diese Datei
- * (mit {@code PaketAbgriff} und dem Mixin) die einzige, die sich unterscheidet. Gebaut und geprueft auf Minecraft 26.2.
+ * (mit {@code PaketAbgriff} und dem Mixin) die einzige, die sich unterscheidet. Gebaut und geprüft auf Minecraft 26.2.
  */
 public final class PaketAnsicht {
 
@@ -61,7 +61,7 @@ public final class PaketAnsicht {
         return p.getDisplayName();
     }
 
-    /** 0 anlegen, 1 entfernen, 2 aendern. */
+    /** 0 anlegen, 1 entfernen, 2 ändern. */
     static int zielMethode(ClientboundSetObjectivePacket p) {
         return p.getMethod();
     }
@@ -86,7 +86,7 @@ public final class PaketAnsicht {
         return p.owner();
     }
 
-    /** Ziel, in dem geloescht wird; null = in allen. */
+    /** Ziel, in dem gelöscht wird; null = in allen. */
     static String loeschenZiel(ClientboundResetScorePacket p) {
         return p.objectiveName();
     }
@@ -191,7 +191,7 @@ public final class PaketAnsicht {
 
     /**
      * Die Dimensionsart als Kennung, zum Beispiel {@code hypixel:dimension_switch} (Hypixels Zwischenwelt beim
-     * Serverwechsel) oder {@code minecraft:overworld}. Aus dem Textbild des Schluessels gelesen, damit sie unabhaengig von
+     * Serverwechsel) oder {@code minecraft:overworld}. Aus dem Textbild des Schlüssels gelesen, damit sie unabhängig von
      * Methodennamen der Minecraft-Version ist.
      */
     static String weltart(ClientboundRespawnPacket p) {

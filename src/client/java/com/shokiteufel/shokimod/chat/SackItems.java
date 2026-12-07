@@ -20,19 +20,19 @@ import java.util.TreeSet;
 import java.util.function.UnaryOperator;
 
 /**
- * Die Gegenstaende, die in einen Sack passen - die Vorschlaege hinter {@code /gfs} (Chat > Tab Complete > /gfs Sack).
+ * Die Gegenstände, die in einen Sack passen - die Vorschläge hinter {@code /gfs} (Chat > Tab Complete > /gfs Sack).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SackApi.sackListNames}, {@code GetFromSacksTabComplete}). SkyHanni liest die Sacks aus den NEU-Daten
- * ({@code constants/sacks.json}), nimmt von jedem Gegenstand den Anzeigenamen in Grossbuchstaben ohne Sonderzeichen und ersetzt darin Leerzeichen durch
- * Unterstriche ("ENCHANTED_COAL"), weil die Chat-Eingabe wortweise vorschlaegt. Beim Senden macht {@link GfsUnderscores} die Unterstriche wieder zu Leerzeichen.
+ * ({@code constants/sacks.json}), nimmt von jedem Gegenstand den Anzeigenamen in Großbuchstaben ohne Sonderzeichen und ersetzt darin Leerzeichen durch
+ * Unterstriche ("ENCHANTED_COAL"), weil die Chat-Eingabe wortweise vorschlägt. Beim Senden macht {@link GfsUnderscores} die Unterstriche wieder zu Leerzeichen.
  * Die Umsetzung ist eigene Arbeit: Java.
  *
- * <p>Zwei Quellen, wie bei der Mod sonst auch: die mitgelieferte Datei {@code sack-items.txt} (Stand 28.11.2026, 681 Gegenstaende, damit gleich beim ersten
+ * <p>Zwei Quellen, wie bei der Mod sonst auch: die mitgelieferte Datei {@code sack-items.txt} (Stand 28.11.2026, 681 Gegenstände, damit gleich beim ersten
  * Mal etwas da ist) und die NEU-Daten aus dem Netz, einmal am Tag aufgefrischt ({@link RemoteMap}); beide zusammen, ohne Doppelte. Die Anzeigenamen kommen aus
  * Hypixels Item-Liste ({@link ItemNames}); kennt die sie noch nicht (solange sie nicht geladen ist), steht der Name der Kennung da ("MITHRIL ORE" statt
  * "MITHRIL") - Hypixel nimmt beides.
  *
- * <p>Bis 2.6.6 schlug die Mod hinter {@code /gfs} jeden der 5.655 Gegenstaende vor, die Hypixel kennt ("ench" traf auch "BEAR_BENCH"), und bei einer noch nicht
+ * <p>Bis 2.6.6 schlug die Mod hinter {@code /gfs} jeden der 5.655 Gegenstände vor, die Hypixel kennt ("ench" traf auch "BEAR_BENCH"), und bei einer noch nicht
  * geladenen Liste gar nichts.
  */
 public final class SackItems {
@@ -40,7 +40,7 @@ public final class SackItems {
     private static final String RESOURCE = "/assets/shokimod/sack-items.txt";
     private static final String NEU_SACKS = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/sacks.json";
 
-    /** Die Kennungen aus dem Netz (nur die Schluessel zaehlen); der letzte Stand bleibt auf der Platte */
+    /** Die Kennungen aus dem Netz (nur die Schlüssel zählen); der letzte Stand bleibt auf der Platte */
     static final RemoteMap<Boolean> FEED = new RemoteMap<>("sack items", NEU_SACKS, "sack-items.json", 24 * 60 * 60 * 1000L, SackItems::parse);
 
     private static volatile List<String> bundled;
@@ -88,7 +88,7 @@ public final class SackItems {
     /**
      * Alle Kennungen: die mitgelieferten und die aus dem Netz, sortiert, ohne Doppelte.
      *
-     * Versagt das Netz-Teil (Zwischenspeicher nicht lesbar, kein Ordner), gelten die mitgelieferten allein: Die Vorschlaege duerfen nie an dem haengen, was
+     * Versagt das Netz-Teil (Zwischenspeicher nicht lesbar, kein Ordner), gelten die mitgelieferten allein: Die Vorschläge dürfen nie an dem hängen, was
      * nachgeladen wird.
      */
     static List<String> ids() {
@@ -121,7 +121,7 @@ public final class SackItems {
     }
 
     /**
-     * Der Name, wie er in {@code /gfs} steht: Anzeigename, Grossbuchstaben, ohne Sonderzeichen, einfache Leerzeichen ("ENCHANTED COAL").
+     * Der Name, wie er in {@code /gfs} steht: Anzeigename, Großbuchstaben, ohne Sonderzeichen, einfache Leerzeichen ("ENCHANTED COAL").
      *
      * @param displayName Kennung auf Anzeigenamen, oder null; Hypixels Liste schreibt "INK_SACK:3", wo die NEU-Daten "INK_SACK-3" haben - beides wird gefragt
      */
@@ -132,13 +132,13 @@ public final class SackItems {
         return clean(shown);
     }
 
-    /** Nur ASCII, einfache Leerzeichen, Grossbuchstaben - wie SkyHanni ({@code removeNonAsciiNonColorCode().trim().uppercase()}) */
+    /** Nur ASCII, einfache Leerzeichen, Großbuchstaben - wie SkyHanni ({@code removeNonAsciiNonColorCode().trim().uppercase()}) */
     static String clean(String text) {
         String ascii = text.replaceAll("[^\\x20-\\x7E]", "");
         return ascii.trim().replaceAll(" {2,}", " ").toUpperCase(Locale.ROOT);
     }
 
-    /** Die echten Namen (mit Leerzeichen) aller Gegenstaende: alphabetisch, ohne Doppelte, ohne leere */
+    /** Die echten Namen (mit Leerzeichen) aller Gegenstände: alphabetisch, ohne Doppelte, ohne leere */
     static Set<String> realNames(List<String> ids, UnaryOperator<String> displayName) {
         TreeSet<String> sorted = new TreeSet<>();
         for (String id : ids) {
@@ -148,7 +148,7 @@ public final class SackItems {
         return new LinkedHashSet<>(sorted);
     }
 
-    /** Die Namen fuer die Vorschlaege: Leerzeichen durch Unterstriche ("ENCHANTED_COAL") */
+    /** Die Namen für die Vorschläge: Leerzeichen durch Unterstriche ("ENCHANTED_COAL") */
     static List<String> suggestionNames(Set<String> realNames) {
         List<String> out = new ArrayList<>(realNames.size());
         for (String name : realNames) out.add(name.replace(' ', '_'));
@@ -160,7 +160,7 @@ public final class SackItems {
         return realNames(ids(), SackItems::shownName);
     }
 
-    /** Die Vorschlaege hinter {@code /gfs} jetzt */
+    /** Die Vorschläge hinter {@code /gfs} jetzt */
     public static List<String> suggestionNames() {
         return suggestionNames(realNames());
     }

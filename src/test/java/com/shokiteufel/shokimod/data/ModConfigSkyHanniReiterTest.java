@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Wie der Editor die Reiter sieht, die seit 2.4.10 nach SkyHanni dazukamen (Fishing: Hook display, Bait display, Cocoon settings; Slayer: Cocoon und
- * Spawn particles; Skill progress mit Progress bar und Overflow; Inventory mit Auction house und Bazaar). Derselbe Weg wie beim Oeffnen des Fensters:
- * Ein Fehler in den Annotationen (doppelte Gruppe, falscher Feldtyp, eine dritte Ebene) wuerde dort das Fenster zerbrechen - hier faellt er vorher auf.
+ * Spawn particles; Skill progress mit Progress bar und Overflow; Inventory mit Auction house und Bazaar). Derselbe Weg wie beim Öffnen des Fensters:
+ * Ein Fehler in den Annotationen (doppelte Gruppe, falscher Feldtyp, eine dritte Ebene) würde dort das Fenster zerbrechen - hier fällt er vorher auf.
  */
 class ModConfigSkyHanniReiterTest {
 
@@ -93,7 +93,7 @@ class ModConfigSkyHanniReiterTest {
         Ergebnis e = verarbeiten();
         ProcessedCategory inventory = nach(e, "ModConfig.inventory");
         assertNotNull(inventory, "der Reiter Inventory");
-        // Seit 2.11.9: Basar und Auktionshaus, Saecke und Pets je ein Unter-Reiter (eine dritte Ebene von Reitern gibt es nicht - die Funktionen darin sind Ordner)
+        // Seit 2.11.9: Basar und Auktionshaus, Säcke und Pets je ein Unter-Reiter (eine dritte Ebene von Reitern gibt es nicht - die Funktionen darin sind Ordner)
         for (String name : new String[] {"InventoryCategory.bazaarAuction", "InventoryCategory.sacks", "InventoryCategory.pets", "InventoryCategory.itemValue"}) {
             ProcessedCategory c = nach(e, name);
             assertNotNull(c, name);
@@ -123,7 +123,7 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(List.of("Pets", "Pet level number", "Pet exp tooltip", "Pet panel", "Pet maxed", "Pet log", "Pet Drop Rarity"), folderHeads(pets));
     }
 
-    /** Die Kopfzeilen eines Reiters: der Infotext und je Ordner der Kopf (die Eintraege im Ordner haben eine Ordner-Nummer, der Kopf selbst keine) */
+    /** Die Kopfzeilen eines Reiters: der Infotext und je Ordner der Kopf (die Einträge im Ordner haben eine Ordner-Nummer, der Kopf selbst keine) */
     private static List<String> folderHeads(ProcessedCategory category) {
         List<String> heads = new ArrayList<>();
         for (ProcessedOption o : category.getOptions()) {
@@ -168,13 +168,13 @@ class ModConfigSkyHanniReiterTest {
         assertEquals(chat.getIdentifier(), types.getParentCategoryId(), "Chat Filter Types haengt unter Chat");
         // Dungeon Filters: ein Akkordeon mit den elf Arten
         assertEquals(11, optionsInFoldOut(chat, 130), "Dungeon Filters: elf Arten");
-        // Chat Filter Types: Powder Mining (Hauptschalter, zwei Schieber, zehn Listeneintraege, Goblin Egg, Stronger Tool, sieben Edelsteine)
+        // Chat Filter Types: Powder Mining (Hauptschalter, zwei Schieber, zehn Listeneinträge, Goblin Egg, Stronger Tool, sieben Edelsteine)
         assertEquals(22, optionsInFoldOut(types, 131), "Powder Mining");
         assertEquals(9, optionsInFoldOut(types, 132), "Crystal Nucleus: Hauptschalter und acht Arten");
         assertEquals(1, optionsInFoldOut(types, 133), "Foraging");
         assertEquals(2, optionsInFoldOut(types, 134), "Hunting");
         assertEquals(7, optionsInFoldOut(types, 135), "Stash Messages");
-        // Die Alerts-Kategorie (Feld chat) ist unberuehrt und eine andere
+        // Die Alerts-Kategorie (Feld chat) ist unberührt und eine andere
         ProcessedCategory alerts = null;
         for (var k : e.kategorien.entrySet()) {
             if (k.getKey().contains("ModConfig.chat") && !k.getKey().contains("ModConfig.chatTab")) alerts = k.getValue();
@@ -275,7 +275,7 @@ class ModConfigSkyHanniReiterTest {
         assertTrue(farDeaths >= 0 && farDeaths < display && display < bestiary, "Current Chat Display nach Hide Far Deaths: " + names);
         assertEquals(11, optionsInFoldOut(chat, 130), "Dungeon Filters: weiter elf Arten");
 
-        // Sound Responses: Enabled und ein Akkordeon mit fuenfzehn Arten
+        // Sound Responses: Enabled und ein Akkordeon mit fünfzehn Arten
         ProcessedCategory soundCategory = nach(e, "ChatTabCategory.soundResponse");
         assertNotNull(soundCategory);
         assertEquals(chat.getIdentifier(), soundCategory.getParentCategoryId(), "Sound Responses haengt unter Chat");
@@ -365,21 +365,21 @@ class ModConfigSkyHanniReiterTest {
         int orderAt = optionNames(pm).indexOf("Part Order");
         assertTrue(orderAt >= 0, "Part Order");
         ProcessedOption order = pm.getOptions().get(orderAt);
-        // Der Editor ist die ziehbare Liste, und sie bekommt die Liste der Einstellung selbst (kein Abbild): Aenderungen im Fenster landen in der Einstellung
+        // Der Editor ist die ziehbare Liste, und sie bekommt die Liste der Einstellung selbst (kein Abbild): Änderungen im Fenster landen in der Einstellung
         assertEquals("GuiOptionEditorDraggableList", order.getEditor().getClass().getSimpleName());
         assertTrue(order.get() instanceof List<?>, "der Wert ist eine Liste");
         List<?> live = (List<?>) order.get();
         assertEquals(new ModConfig().chatTab.playerMessages.partsOrder, live, "die Vorgabe");
 
-        // Der Editor schlaegt jedes Element der Liste und jedes Teil zum Hinzufuegen ueber seine Beschriftung nach - findet er eines nicht, warnt er beim Zeichnen
+        // Der Editor schlägt jedes Element der Liste und jedes Teil zum Hinzufügen über seine Beschriftung nach - findet er eines nicht, warnt er beim Zeichnen
         java.lang.reflect.Method lookup = order.getEditor().getClass().getDeclaredMethod("getExampleText", Object.class);
         lookup.setAccessible(true);
         for (ModConfig.MessagePart part : ModConfig.MessagePart.values()) {
             String shown = String.valueOf(lookup.invoke(order.getEditor(), part));
             assertFalse(shown.contains("<unknown"), "Beschriftung fuer " + part + ": " + shown);
         }
-        // Jedes Element der Vorgabe ist ein Teil, das der Editor kennt (ein null aus einer Datei kennt er nicht - deshalb raeumt repairChatTab es weg, und dass es das tut,
-        // prueft ModConfigChatTab4Test; die Warnung des Editors selbst laesst sich ohne Fenster nicht ausloesen)
+        // Jedes Element der Vorgabe ist ein Teil, das der Editor kennt (ein null aus einer Datei kennt er nicht - deshalb räumt repairChatTab es weg, und dass es das tut,
+        // prüft ModConfigChatTab4Test; die Warnung des Editors selbst lässt sich ohne Fenster nicht auslösen)
         for (Object element : live) {
             assertTrue(element instanceof ModConfig.MessagePart, "Element " + element);
             assertFalse(String.valueOf(lookup.invoke(order.getEditor(), element)).contains("<unknown"), "Beschriftung fuer " + element);

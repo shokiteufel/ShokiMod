@@ -17,9 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Schiggys echter Verlauf des Forge-Widgets (Mitschnitt 09.11.2026, 13:16 bis 13:34, sieben Plaetze Glacite Amalgamation, erst beim
+ * Schiggys echter Verlauf des Forge-Widgets (Mitschnitt 09.11.2026, 13:16 bis 13:34, sieben Plätze Glacite Amalgamation, erst beim
  * Ghost-Farmen mit dem Gauntlet, dann in Ruhe) wird dem Kasten so vorgespielt, wie ihn der Tab geliefert hat - und der Kasten dabei
- * viermal je Sekunde abgefragt, wie es der Bildschirm tut. Gemeldet hatte Schiggy: "die Sekunden sollen wieder fluessig runter laufen,
+ * viermal je Sekunde abgefragt, wie es der Bildschirm tut. Gemeldet hatte Schiggy: "die Sekunden sollen wieder flüssig runter laufen,
  * nicht alle 3 Sekunden".
  */
 class ForgeReplayTest {
@@ -54,7 +54,7 @@ class ForgeReplayTest {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] teile = line.split("\t", 3);
                 long t = Long.parseLong(teile[1]);
-                // Der Tab liefert die Plaetze einer Runde innerhalb weniger Millisekunden: das ist ein Ereignis
+                // Der Tab liefert die Plätze einer Runde innerhalb weniger Millisekunden: das ist ein Ereignis
                 if (out.isEmpty() || t - out.get(out.size() - 1).t() > 10L) out.add(new Ereignis(t, new ArrayList<>()));
                 out.get(out.size() - 1).zeilen().add(teile[2]);
             }
@@ -62,7 +62,7 @@ class ForgeReplayTest {
         return out;
     }
 
-    /** Was beim Abfragen auffaellt */
+    /** Was beim Abfragen auffällt */
     private static final class Messung {
         final long[] letzte = new long[ForgeTab.MAX_SLOTS + 1];
         final long[] angezeigt = new long[ForgeTab.MAX_SLOTS + 1];
@@ -100,14 +100,14 @@ class ForgeReplayTest {
                     if (rest != letzte[s]) letzteAenderung[s] = t;
                 }
                 if (letzteAenderung[s] == 0L) letzteAenderung[s] = t;
-                // Stillstand der Anzeige waehrend des Farmens (die Zeit laeuft dort ja)
+                // Stillstand der Anzeige während des Farmens (die Zeit läuft dort ja)
                 if (t >= FARMEN_VON && t <= FARMEN_BIS && t - letzteAenderung[s] > laengsterStillstand) {
                     laengsterStillstand = t - letzteAenderung[s];
                     stillWo = "Platz " + s + " bei +" + (t - 1_794_226_612_615L) + " ms";
                 }
                 letzte[s] = rest;
-                // Solange der Tab frisch ist, liegt die Restzeit in der Spanne, die seine Anzeige zulaesst - oben darf sie nach einem
-                // Tempowechsel noch einen Wechsel lang ueberstehen (die Anzeige gleitet dann nach unten, statt zu springen)
+                // Solange der Tab frisch ist, liegt die Restzeit in der Spanne, die seine Anzeige zulässt - oben darf sie nach einem
+                // Tempowechsel noch einen Wechsel lang überstehen (die Anzeige gleitet dann nach unten, statt zu springen)
                 if (t - letztesEreignis <= 5_000L && angezeigt[s] > 0L) {
                     long[] g = ForgeTab.spanne(angezeigt[s]);
                     if (rest < g[0] || rest > g[1] + (g[1] - g[0])) {
@@ -143,9 +143,9 @@ class ForgeReplayTest {
         String[] aktuell = new String[ForgeTab.MAX_SLOTS + 1];
         long now = events.get(0).t();
         for (Ereignis e : events) {
-            // Zwischen den Ereignissen liest der Scanner jeden Tick die unveraenderte Liste (Lebenszeichen). Eine Luecke von ueber anderthalb
+            // Zwischen den Ereignissen liest der Scanner jeden Tick die unveränderte Liste (Lebenszeichen). Eine Lücke von über anderthalb
             // Minuten ist kein Stillstand der Anzeige - in Ruhe wechselt sie jede Minute -, sondern das Widget war weg (hier: Schiggy war nicht
-            // in den Minen, 13:26 bis 13:34): drei Sekunden nach dem letzten Ereignis aendert sich die Liste ohne Widget.
+            // in den Minen, 13:26 bis 13:34): drei Sekunden nach dem letzten Ereignis ändert sich die Liste ohne Widget.
             boolean weg = m.letztesEreignis > 0L && e.t() - m.letztesEreignis > 90_000L;
             boolean wegGemeldet = false;
             for (long t = now; t < e.t(); t += SCHRITT) {
@@ -188,8 +188,8 @@ class ForgeReplayTest {
     @Test
     void theDisplayKeepsMovingWhileFarming() throws Exception {
         Messung m = abspielen();
-        // Waehrend des Farmens steht die Anzeige eines Platzes nie laenger still, als der Tab seine Zeilen verspaetet: bis zu drei Sekunden
-        // kommt ein Wechsel spaeter an, als er geschah - bis dahin wartet die Anzeige an der unteren Grenze, statt vorzulaufen
+        // Während des Farmens steht die Anzeige eines Platzes nie länger still, als der Tab seine Zeilen verspätet: bis zu drei Sekunden
+        // kommt ein Wechsel später an, als er geschah - bis dahin wartet die Anzeige an der unteren Grenze, statt vorzulaufen
         assertTrue(m.laengsterStillstand <= 4000L, m.toString());
     }
 

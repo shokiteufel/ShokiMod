@@ -82,7 +82,7 @@ class SoundResponseTypeTest {
     void onlyTheEnabledKindsSpeakAndTheFirstOneInTheOrderOfSkyHanniWins() {
         assertNull(SoundResponseType.match("meow", t -> t == SoundResponseType.COW));
         assertEquals(SoundResponseType.CAT, SoundResponseType.match("meow", t -> t == SoundResponseType.CAT || t == SoundResponseType.COW));
-        // Eine Zeile mit zwei Woertern: es spielt nur die erste Art der Liste
+        // Eine Zeile mit zwei Wörtern: es spielt nur die erste Art der Liste
         assertEquals(SoundResponseType.CAT, first("meow moo"));
         assertEquals(SoundResponseType.COW, SoundResponseType.match("meow moo", t -> t != SoundResponseType.CAT));
     }

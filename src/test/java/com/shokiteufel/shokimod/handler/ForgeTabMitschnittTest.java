@@ -10,11 +10,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Das Forge-Widget der Tab-Liste so, wie Hypixel es am 09.11. geschickt hat (Mitschnitt von Schiggy, 11:42 bis 11:44 in den Dwarven Mines):
- * die Ueberschrift "Forges:", darunter sieben Zeilen. Bis dahin war das Format nur nach Skyblockers Quelltext gebaut.
+ * die Überschrift "Forges:", darunter sieben Zeilen. Bis dahin war das Format nur nach Skyblockers Quelltext gebaut.
  */
 class ForgeTabMitschnittTest {
 
-    /** 11:42:58, beim Betreten der Minen: alle sieben Plaetze zeigen "Ready!" (so stand es im Tab, bevor er sie abholte) */
+    /** 11:42:58, beim Betreten der Minen: alle sieben Plätze zeigen "Ready!" (so stand es im Tab, bevor er sie abholte) */
     private static final List<String> BEIM_BETRETEN = List.of("Forges:",
             "1) Glacite Amalgamation: Ready!", "2) Glacite Amalgamation: Ready!", "3) Glacite Amalgamation: Ready!",
             "4) Glacite Amalgamation: Ready!", "5) Glacite Amalgamation: Ready!", "6) Glacite Amalgamation: Ready!",
@@ -83,7 +83,7 @@ class ForgeTabMitschnittTest {
 
     @Test
     void theSpanOfADisplayedTimeIsOneUnitBelowIt() {
-        // "1h 14m" heisst: mehr als 1h 13m, hoechstens 1h 14m
+        // "1h 14m" heißt: mehr als 1h 13m, höchstens 1h 14m
         assertEquals(74 * MIN - MIN, ForgeTab.spanne(74 * MIN)[0]);
         assertEquals(74 * MIN, ForgeTab.spanne(74 * MIN)[1]);
         assertEquals(3_000L, ForgeTab.spanne(4_000L)[0], "unter einer Minute zaehlt die Sekunde");
@@ -115,7 +115,7 @@ class ForgeTabMitschnittTest {
 
     @Test
     void aFlipBetweenTwoHourDisplaysHappensAtTheHourAboveTheNewOne() {
-        // "3h" wird zu "2h", wenn die Restzeit unter drei Stunden faellt
+        // "3h" wird zu "2h", wenn die Restzeit unter drei Stunden fällt
         assertEquals(180 * MIN - 1500L, ForgeTab.nachWechsel(180 * MIN, 120 * MIN));
         // der Wechsel von "2h" auf "1h 59m" folgt der Minutenregel
         assertEquals(119 * MIN - 1500L, ForgeTab.nachWechsel(120 * MIN, 119 * MIN));

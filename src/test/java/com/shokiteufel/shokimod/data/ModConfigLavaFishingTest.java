@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ModConfigLavaFishingTest {
 
-    /** Wie beim Laden der Datei: erst der Umzug alter Stellen, der auch fehlende Bloecke und die Farbe in Ordnung bringt */
+    /** Wie beim Laden der Datei: erst der Umzug alter Stellen, der auch fehlende Blöcke und die Farbe in Ordnung bringt */
     private static ModConfig loaded(String json) {
         ModConfig c = ModConfig.GSON.fromJson(json, ModConfig.class);
         ModConfig.migrateIkohS(c);
@@ -126,7 +126,7 @@ class ModConfigLavaFishingTest {
 
     @Test
     void theOldSwitchFromVersion288IsIgnoredWhenLoading() {
-        // 2.8.8 hatte "waterToLava" (die falsche Richtung); in einer Datei von dort steht der Schluessel noch
+        // 2.8.8 hatte "waterToLava" (die falsche Richtung); in einer Datei von dort steht der Schlüssel noch
         ModConfig c = loaded("{\"fishing\":{\"lavaFishing\":{\"waterToLava\":true}}}");
         assertFalse(c.ikohS.lavaToWater.lavaToWater, "kein Uebertrag: Lava to Water bleibt aus");
     }

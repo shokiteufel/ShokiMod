@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Leichen-Schluessel ist nur als Beute einer Leiche ein Fund. Der Skeleton Key stand bis 2.3.7 nicht im Filter: Ein Zugang im Schacht
- * zaehlte als Gewinn und hob den Abzug an der Vanguard-Leiche auf (User 16.11.: "bei Skeleton sieht es aus, als wuerde nicht abgezogen").
+ * Ein Leichen-Schlüssel ist nur als Beute einer Leiche ein Fund. Der Skeleton Key stand bis 2.3.7 nicht im Filter: Ein Zugang im Schacht
+ * zählte als Gewinn und hob den Abzug an der Vanguard-Leiche auf (User 16.11.: "bei Skeleton sieht es aus, als würde nicht abgezogen").
  */
 class SchluesselKeinFundTest {
 

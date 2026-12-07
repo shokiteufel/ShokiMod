@@ -10,18 +10,18 @@ import net.minecraft.client.Minecraft;
  * Der Kasten zu Chat > Current Chat Display: "Chat: Party (3 members)".
  *
  * Herkunft der Idee: SkyHanni ("Current Chat Display"). Er steht in SkyBlock bei offenem Chat und zwei Sekunden danach, sobald die Mod gelesen hat, in welchem
- * Chat man ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen laesst.
+ * Chat man ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt.
  *
- * <p>Ort: Standard ist wie bei SkyHanni kurz ueber der Chat-Eingabe ("Current Chat Display Free Position" aus): links am Rand des Chats, mit zwei Punkten Luft ueber dem
- * Eingabefeld. Das Feld des Spiels beginnt {@value #INPUT_HEIGHT} Punkte ueber dem unteren Rand des Bildschirms; die Rechnung haengt also an der Hoehe des Bildschirms
- * (in Spielpunkten), nicht an einem festen Bruchteil - der waere bei jeder Aufloesung und Skalierung ein anderer Ort. Mit "Free Position" an gilt die Lage des Kastens
- * aus dem HUD-Editor. (Die Einstellung heisst so herum, weil jeder Schalter dieser Gruppe von Haus aus aus ist.)
+ * <p>Ort: Standard ist wie bei SkyHanni kurz über der Chat-Eingabe ("Current Chat Display Free Position" aus): links am Rand des Chats, mit zwei Punkten Luft über dem
+ * Eingabefeld. Das Feld des Spiels beginnt {@value #INPUT_HEIGHT} Punkte über dem unteren Rand des Bildschirms; die Rechnung hängt also an der Höhe des Bildschirms
+ * (in Spielpunkten), nicht an einem festen Bruchteil - der wäre bei jeder Auflösung und Skalierung ein anderer Ort. Mit "Free Position" an gilt die Lage des Kastens
+ * aus dem HUD-Editor. (Die Einstellung heißt so herum, weil jeder Schalter dieser Gruppe von Haus aus aus ist.)
  */
 public final class CurrentChatHud {
 
     static final String SAMPLE = "§aChat: §eAll";
 
-    /** Das Eingabefeld des Chats beginnt so weit ueber dem unteren Rand des Bildschirms ({@code height - 14}, wie in {@code ChatScreen}) */
+    /** Das Eingabefeld des Chats beginnt so weit über dem unteren Rand des Bildschirms ({@code height - 14}, wie in {@code ChatScreen}) */
     static final int INPUT_HEIGHT = 14;
     /** Luft zwischen dem Kasten und dem Eingabefeld */
     static final int GAP = 2;
@@ -57,7 +57,7 @@ public final class CurrentChatHud {
         return width > 0 ? anchoredX(width) : c.currentChatHudX;
     }
 
-    /** Der obere Rand als Bruchteil der Bildschirmhoehe: (Vorgabe) so, dass der Kasten auf dem Eingabefeld aufsitzt, mit "Free Position" aus der Einstellung */
+    /** Der obere Rand als Bruchteil der Bildschirmhöhe: (Vorgabe) so, dass der Kasten auf dem Eingabefeld aufsitzt, mit "Free Position" aus der Einstellung */
     public static float y() {
         ModConfig.ChatTabCategory c = ModConfig.INSTANCE.chatTab;
         int height = c.currentChatFreePosition ? 0 : guiHeight();
@@ -74,7 +74,7 @@ public final class CurrentChatHud {
         return client == null || client.getWindow() == null ? 0 : client.getWindow().getGuiScaledHeight();
     }
 
-    /** Die Hoehe des einzeiligen Kastens auf dem Bildschirm (mit Skalierung), gerundet wie beim Zeichnen */
+    /** Die Höhe des einzeiligen Kastens auf dem Bildschirm (mit Skalierung), gerundet wie beim Zeichnen */
     static int boxHeight(float scale) {
         return Math.round(HudPanel.singleLineHeight() * scale);
     }
@@ -84,7 +84,7 @@ public final class CurrentChatHud {
         return (float) LEFT_EDGE / guiWidth;
     }
 
-    /** Rein: der obere Rand (als Bruchteil) eines Kastens dieser Hoehe, der {@link #GAP} Punkte ueber dem Eingabefeld endet */
+    /** Rein: der obere Rand (als Bruchteil) eines Kastens dieser Höhe, der {@link #GAP} Punkte über dem Eingabefeld endet */
     static float anchoredY(int guiHeight, int boxHeight) {
         return (float) (guiHeight - INPUT_HEIGHT - GAP - boxHeight) / guiHeight;
     }

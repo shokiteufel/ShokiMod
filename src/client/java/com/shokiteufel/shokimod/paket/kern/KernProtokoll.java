@@ -12,9 +12,9 @@ import java.util.TreeMap;
 /**
  * Das Protokoll des Kerns: jede Entscheidung mit ihrem Beleg (JSON je Zeile) und jeder Fund, den der Profit-Tracker bekommen hat.
  *
- * <p>Zeilen: {@code {"q":"kern","art":"zugang",...}} und {@code "abgang"} fuer das, was der Kern aus den Paketen liest,
- * {@code {"q":"fund",...}} fuer jeden Fund, der an den Profit-Tracker ging (Inventar, Sack, Leiche, Shard), und beim Trennen eine
- * Summenzeile. Damit laesst sich nach einer Sitzung pruefen, warum etwas gezaehlt wurde oder fehlte. Keine Minecraft-Typen. Nur auf dem
+ * <p>Zeilen: {@code {"q":"kern","art":"zugang",...}} und {@code "abgang"} für das, was der Kern aus den Paketen liest,
+ * {@code {"q":"fund",...}} für jeden Fund, der an den Profit-Tracker ging (Inventar, Sack, Leiche, Shard), und beim Trennen eine
+ * Summenzeile. Damit lässt sich nach einer Sitzung prüfen, warum etwas gezählt wurde oder fehlte. Keine Minecraft-Typen. Nur auf dem
  * Haupt-Thread benutzen; ein Fehler beim Schreiben schaltet die Datei ab, nie das Spiel.
  */
 public final class KernProtokoll {
@@ -28,7 +28,7 @@ public final class KernProtokoll {
     private KernProtokoll() {
     }
 
-    /** Oeffnet die Datei (anhaengend). Ohne Aufruf bleibt alles aus. */
+    /** Öffnet die Datei (anhängend). Ohne Aufruf bleibt alles aus. */
     public static void init(Path datei) {
         schliessen();
         try {
@@ -50,9 +50,9 @@ public final class KernProtokoll {
     }
 
     /**
-     * Ein Wechsel der Ruestung am Koerper (Slots 5 bis 8 des Spielerinventars), den der Kern nicht erklaeren muss: Wer beim Angeln dauernd
+     * Ein Wechsel der Rüstung am Körper (Slots 5 bis 8 des Spielerinventars), den der Kern nicht erklären muss: Wer beim Angeln dauernd
      * zwischen zwei Sets tauscht, erzeugte 63.000 von 65.000 Zeilen einer Aufnahme (Schiggy, 09.11., Magma Lord gegen Sorrow, 17.000 Wechsel).
-     * Solche Wechsel werden nur gezaehlt, nicht einzeln geschrieben; die Zahl steht in der Summe ("ruestungswechsel").
+     * Solche Wechsel werden nur gezählt, nicht einzeln geschrieben; die Zahl steht in der Summe ("rüstungswechsel").
      */
     private static boolean ruestungsRauschen(int container, int platz, Kern.Ursache u) {
         return container == 0 && Kern.AUSRUESTUNGS_PLAETZE.contains(platz)
@@ -105,7 +105,7 @@ public final class KernProtokoll {
     }
 
     /**
-     * Ein Chat-Beleg: Drop-Zeile (gepaart oder nachgetragen), Stash-Zeile, verbrauchter Koeder. Die Paketnummer macht den Abstand
+     * Ein Chat-Beleg: Drop-Zeile (gepaart oder nachgetragen), Stash-Zeile, verbrauchter Köder. Die Paketnummer macht den Abstand
      * zwischen Chatzeile und Platz-Update messbar.
      */
     public static void beleg(String art, long nr, String text) {

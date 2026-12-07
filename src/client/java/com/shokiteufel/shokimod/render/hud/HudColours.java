@@ -4,11 +4,11 @@ package com.shokiteufel.shokimod.render.hud;
  * Die Schriftfarben der Anzeigen - Minecrafts eigene Palette.
  *
  * Hypixel schreibt seine Seitenleiste mit den Standard-Farbcodes, und die wirken
- * kraeftiger als selbst gemischte Toene. Der Grund ist die Saettigung: 55FF55 hat
- * einen tiefen Boden und volle Spitze, waehrend ein aufgehelltes 7CFF7C Richtung
- * Weiss zieht und dabei matt wird. Wer daneben steht, sieht den Unterschied sofort.
+ * kräftiger als selbst gemischte Töne. Der Grund ist die Sättigung: 55FF55 hat
+ * einen tiefen Boden und volle Spitze, während ein aufgehelltes 7CFF7C Richtung
+ * Weiß zieht und dabei matt wird. Wer daneben steht, sieht den Unterschied sofort.
  *
- * Deshalb dieselben Werte wie das Spiel, damit die eigenen Kaesten neben Hypixels
+ * Deshalb dieselben Werte wie das Spiel, damit die eigenen Kästen neben Hypixels
  * Anzeigen nicht abfallen.
  */
 public final class HudColours {

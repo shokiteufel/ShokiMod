@@ -17,18 +17,18 @@ import net.minecraft.world.item.ItemStack;
 import java.util.regex.Pattern;
 
 /**
- * Titel und Ton, wenn der eigene Slayer-Boss eingesponnen wird (Guertel The Primordial, Umschmiedung Blood Shot).
+ * Titel und Ton, wenn der eigene Slayer-Boss eingesponnen wird (Gürtel The Primordial, Umschmiedung Blood Shot).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SlayerCocoonWarning}, "Slayer Cocoon Title" und "Slayer Cocoon Notification Sound"). Die Regel von dort:
- * Hypixel schreibt "YOU COCOONED YOUR SLAYER BOSS" - dann kommt der Titel "Slayer Boss Cocooned!" und zehn Toene hintereinander (im Abstand von hundert
- * Millisekunden). Die Umsetzung ist eigene Arbeit: Der Titel laeuft ueber die Banner dieser Mod (Design im Sandkasten), der Ton ist waehlbar
- * (eigene Datei oder die zehn Toene), beides ist einzeln einzuschalten.
+ * Hypixel schreibt "YOU COCOONED YOUR SLAYER BOSS" - dann kommt der Titel "Slayer Boss Cocooned!" und zehn Töne hintereinander (im Abstand von hundert
+ * Millisekunden). Die Umsetzung ist eigene Arbeit: Der Titel läuft über die Banner dieser Mod (Design im Sandkasten), der Ton ist wählbar
+ * (eigene Datei oder die zehn Töne), beides ist einzeln einzuschalten.
  */
 public final class SlayerCocoon {
 
     private static final Pattern COCOONED = Pattern.compile("^YOU COCOONED YOUR SLAYER BOSS");
     private static final int COLOUR = 0x55FFFF;
-    /** Zehn Toene, alle zwei Ticks einer - hundert Millisekunden Abstand wie bei SkyHanni */
+    /** Zehn Töne, alle zwei Ticks einer - hundert Millisekunden Abstand wie bei SkyHanni */
     static final int PINGS = 10;
     static final int TICKS_BETWEEN_PINGS = 2;
 
@@ -42,7 +42,7 @@ public final class SlayerCocoon {
         ClientTickEvents.END_CLIENT_TICK.register(SlayerCocoon::tick);
     }
 
-    /** Ist das die Cocoon-Zeile des Slayer-Bosses? Hypixel rueckt sie mit Leerzeichen ein */
+    /** Ist das die Cocoon-Zeile des Slayer-Bosses? Hypixel rückt sie mit Leerzeichen ein */
     static boolean isCocoonLine(String plain) {
         return plain != null && COCOONED.matcher(plain.trim()).find();
     }
@@ -63,7 +63,7 @@ public final class SlayerCocoon {
         ShokiMod.LOGGER.info("[Slayer] boss cocooned - title {}, sound {}", title, sound);
     }
 
-    /** Die gewaehlte Datei, sonst zehn Toene hintereinander (einer alle zwei Ticks, im Tick-Ereignis) */
+    /** Die gewählte Datei, sonst zehn Töne hintereinander (einer alle zwei Ticks, im Tick-Ereignis) */
     private static void startSound() {
         String file = ModConfig.INSTANCE.slayer.cocoonSoundFile;
         if (file != null && !file.isBlank() && GardenReminder.soundExists(file.trim())) {

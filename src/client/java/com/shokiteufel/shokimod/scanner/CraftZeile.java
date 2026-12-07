@@ -5,12 +5,12 @@ import java.util.regex.Pattern;
 
 /**
  * Die Chatzeile, mit der Hypixel ein Craften meldet: "You Supercrafted Whale Bait x1,298!". Das Ergebnis landet meist direkt im Sack
- * ("[Sacks] +1,298 items, -10,384 items. (Last 5s.)" fuenf Sekunden spaeter) und sah fuer den Profit-Tracker wie ein Fund aus -
+ * ("[Sacks] +1,298 items, -10,384 items. (Last 5s.)" fünf Sekunden später) und sah für den Profit-Tracker wie ein Fund aus -
  * selbst gebaute Ware ist aber nie Beute (Schiggy, 09.11., 14:00: 1.298 Whale Bait im Tracker).
  */
 final class CraftZeile {
 
-    /** "You Supercrafted Whale Bait x1,298!" - die Menge fehlt bei einem einzelnen Stueck */
+    /** "You Supercrafted Whale Bait x1,298!" - die Menge fehlt bei einem einzelnen Stück */
     private static final Pattern GECRAFTET = Pattern.compile("^You (?:Super)?[Cc]rafted (.+?)(?: x([\\d,]+))?!?$");
 
     private CraftZeile() {

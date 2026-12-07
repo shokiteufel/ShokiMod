@@ -12,13 +12,13 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Was das Fenster des Corpse trackers (/shoki corpsetracker) in einem seiner vier Reiter zeigt - ohne Minecraft-Klassen, damit es sich ohne Spiel pruefen laesst.
+ * Was das Fenster des Corpse trackers (/shoki corpsetracker) in einem seiner vier Reiter zeigt - ohne Minecraft-Klassen, damit es sich ohne Spiel prüfen lässt.
  *
- * <p>Wunsch des Users (29.11.): "bei /shoki corpsetracker soll sich ein extra Fenster oeffnen mit dem Loot mit 4 Tabs: All - Vanguard - Lapis - Tungsten / Umber". Die Reiter sind
+ * <p>Wunsch des Users (29.11.): "bei /shoki corpsetracker soll sich ein extra Fenster öffnen mit dem Loot mit 4 Tabs: All - Vanguard - Lapis - Tungsten / Umber". Die Reiter sind
  * {@link Tab}: Der erste zeigt die Summen des Trackers, die anderen den Stand je Sorte ({@link CorpseTrackerCategory#byType}); "Tungsten / Umber" fasst beide Sorten zu einem Reiter
  * zusammen. Die Zeilen sind die Waren, die wertvollste zuerst, mit den Texten, die das Fenster zeichnet - gebaut hier, nicht im Fenster.
  *
- * <p>Der Stand je Sorte wird erst gezaehlt, seit es die Reiter gibt. Leichen davor stehen nur in den Summen; {@link View#older()} sagt, wie viele das sind, damit ein Reiter mit
+ * <p>Der Stand je Sorte wird erst gezählt, seit es die Reiter gibt. Leichen davor stehen nur in den Summen; {@link View#older()} sagt, wie viele das sind, damit ein Reiter mit
  * weniger Leichen als "All" nicht wie ein Fehler aussieht.
  */
 public final class CorpseView {
@@ -58,14 +58,14 @@ public final class CorpseView {
     /**
      * Ein Reiter, fertig gerechnet.
      *
-     * @param older Leichen, die nur in den Summen stehen (gezaehlt vor den Reitern); immer 0 im Reiter "All"
+     * @param older Leichen, die nur in den Summen stehen (gezählt vor den Reitern); immer 0 im Reiter "All"
      */
     public record View(Tab tab, int corpses, int keysUsed, int keysSaved, double keysCost, double itemsValue, double profit, int unpriced, int older, List<Line> lines) {
     }
 
     // ------------------------------------------------------------------ Rechnen
 
-    /** Wie viele Leichen ein Reiter zaehlt - fuer die Zahl im Knopf */
+    /** Wie viele Leichen ein Reiter zählt - für die Zahl im Knopf */
     public static int corpseCount(CorpseTrackerCategory c, Tab tab) {
         c.repair();
         if (tab.showsAll()) return CorpseLedger.totalCorpses(c);
@@ -147,7 +147,7 @@ public final class CorpseView {
 
     // ------------------------------------------------------------------ Texte
 
-    /** Erste Zeile unter den Reitern (mit Farbcodes): Leichen, verbrauchte Schluessel mit ihren Kosten, gerettete Schluessel */
+    /** Erste Zeile unter den Reitern (mit Farbcodes): Leichen, verbrauchte Schlüssel mit ihren Kosten, gerettete Schlüssel */
     public static String headline(View v) {
         StringBuilder out = new StringBuilder();
         out.append("§f").append(v.corpses()).append(v.corpses() == 1 ? " §7corpse" : " §7corpses");
@@ -157,7 +157,7 @@ public final class CorpseView {
         return out.toString();
     }
 
-    /** Zweite Zeile (mit Farbcodes): der Wert der Beute und der Gesamtgewinn, der Schluessel schon abgezogen */
+    /** Zweite Zeile (mit Farbcodes): der Wert der Beute und der Gesamtgewinn, der Schlüssel schon abgezogen */
     public static String totals(View v) {
         return "§7Loot §6" + CorpseLedger.format(v.itemsValue()) + "§7  ·  total " + CorpseLedger.colourOf(v.profit()) + CorpseLedger.signed(v.profit()) + " §7coins";
     }

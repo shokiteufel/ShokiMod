@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (18.11.): Faellt eine Farbe ueber der Schwelle (zum Beispiel ueber 100M), reagierten der Farb-Post und der Rare-Loot-Post
+ * Wunsch des Users (18.11.): Fällt eine Farbe über der Schwelle (zum Beispiel über 100M), reagierten der Farb-Post und der Rare-Loot-Post
  * mit dem Wert. Die Farbe soll immer Vorrang haben und nur einmal gepostet werden.
  */
 class RareLootFarbeVorrangTest {
@@ -73,11 +73,11 @@ class RareLootFarbeVorrangTest {
                     DyeRoute chat = RareLootHandler.dyeRoute(c, false);
                     DyeRoute inventory = RareLootHandler.dyeRoute(c, true);
 
-                    // Auf einem Weg: Farbe oder Stufe, Farb-Post oder gewoehnlicher Post - nie beides
+                    // Auf einem Weg: Farbe oder Stufe, Farb-Post oder gewöhnlicher Post - nie beides
                     assertFalse(chat.dyeAlert() && chat.tierAlert(), "Alarm doppelt im Chat: " + was);
                     assertFalse(chat.dyeShare() && chat.ordinaryShare(), "Post doppelt im Chat: " + was);
 
-                    // Ueber beide Wege: was die Farbe uebernimmt, darf der Inventarweg nicht noch einmal tun (die Farbzeile gibt es nur,
+                    // Über beide Wege: was die Farbe übernimmt, darf der Inventarweg nicht noch einmal tun (die Farbzeile gibt es nur,
                     // wenn die Farbzeilen gelesen werden)
                     if (drops && alert) assertFalse(inventory.tierAlert(), "Stufen-Alarm zusaetzlich zum Farb-Alarm: " + was);
                     if (drops && share) assertFalse(inventory.ordinaryShare(), "gewoehnlicher Post zusaetzlich zum Farb-Post: " + was);

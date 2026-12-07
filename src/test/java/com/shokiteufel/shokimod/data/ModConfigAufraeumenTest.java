@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 2.4.15: der Hunting Tracker und die Kategorie Collections (mit dem Collection Tracker) sind weg, "Profit" heisst "Profit Tracker", und der
+ * 2.4.15: der Hunting Tracker und die Kategorie Collections (mit dem Collection Tracker) sind weg, "Profit" heißt "Profit Tracker", und der
  * Bazaar-Handel (Steuer, Handel je Tag) wohnt unter Inventory statt in einem eigenen Reiter oben.
  */
 class ModConfigAufraeumenTest {
@@ -89,7 +89,7 @@ class ModConfigAufraeumenTest {
 
     @Test
     void aFileWithTheFlipsAlreadyInInventoryIsLeftAlone() {
-        // Eine Datei von vor 2.11.9 traegt die Flips noch in inventory.flips: Sie zieht mit den anderen in den Unter-Reiter um
+        // Eine Datei von vor 2.11.9 trägt die Flips noch in inventory.flips: Sie zieht mit den anderen in den Unter-Reiter um
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"flips\":{\"tax\":\"FLIPPER\",\"minPerDay\":300.0}}}", ModConfig.class);
         assertFalse(ModConfig.migrateBazaarFlips(loaded));
         assertTrue(ModConfig.migrateInventoryGroups(loaded));

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Die Uhr des Profit Trackers im Dungeon und in Kuudra (Wunsch des Users, 6.12.: "wenn erkannt wird das man im Dungeon oder in Kuudra soll der Tracker laufen damit es mit dem
- * Money/h mit den Kisten richtig passt"): woran man erkennt, dass man dort steht, und wann die Uhr dann laeuft. Der Tick selbst braucht das Spiel; hier stehen die reinen Teile.
+ * Money/h mit den Kisten richtig passt"): woran man erkennt, dass man dort steht, und wann die Uhr dann läuft. Der Tick selbst braucht das Spiel; hier stehen die reinen Teile.
  */
 class ProfitInstanceClockTest {
 
@@ -59,7 +59,7 @@ class ProfitInstanceClockTest {
 
     @Test
     void insideTheClockRunsWithoutAnyFindForAsLongAsYouStay() {
-        // Der letzte Fund liegt zehn Minuten zurueck, das Fenster liegt hinten: ausserhalb stuende die Uhr, im Dungeon laeuft sie
+        // Der letzte Fund liegt zehn Minuten zurück, das Fenster liegt hinten: außerhalb stünde die Uhr, im Dungeon läuft sie
         long lastActivity = NOW - 600_000L;
         assertFalse(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, false, false));
         assertTrue(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, true, false), "Dungeon oder Kuudra: durchlaufen");

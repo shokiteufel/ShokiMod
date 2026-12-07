@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Prueft, wie die Diagnose-Datei gelesen wird (der Schalter fuer die Diagnose ohne Startoptionen). */
+/** Prüft, wie die Diagnose-Datei gelesen wird (der Schalter für die Diagnose ohne Startoptionen). */
 class PaketDiagnoseTest {
     @Test
     void theFirstLineWithContentThatIsNoCommentIsTheMode() {

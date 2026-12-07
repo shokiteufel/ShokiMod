@@ -10,7 +10,7 @@ public enum Beziehung {
     FREMD,
     /** Betrifft den eigenen Spieler und andere zugleich. */
     GEMISCHT,
-    /** Hat kein Subjekt (Zeit, Bloecke, Chunks, Meldungen ...). */
+    /** Hat kein Subjekt (Zeit, Blöcke, Chunks, Meldungen ...). */
     WELT;
 
     public String kurz() {

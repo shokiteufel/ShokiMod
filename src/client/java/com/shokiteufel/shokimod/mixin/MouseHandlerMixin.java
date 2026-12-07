@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Fuer "No Cursor Reset" (Reiter Odin): merkt sich, wo der Zeiger stand, als sich das letzte Fenster schloss, und kann ihn dorthin zurueckstellen.
+ * Für "No Cursor Reset" (Reiter Odin): merkt sich, wo der Zeiger stand, als sich das letzte Fenster schloss, und kann ihn dorthin zurückstellen.
  *
- * Odin haengt sich dafuer mitten in {@code grabMouse} (an das erste Schreiben von {@code xpos}) und in {@code releaseMouse} (an den
- * Aufruf von {@code getWindow}) - Stellen, die sich mit jeder Umformung der Methoden verschieben. Hier stehen die Einspruenge an
- * den Raendern der Methoden: am Anfang von {@code grabMouse} (die Maus wird gleich gegriffen, wenn das Fenster aktiv ist und sie noch
+ * Odin hängt sich dafür mitten in {@code grabMouse} (an das erste Schreiben von {@code xpos}) und in {@code releaseMouse} (an den
+ * Aufruf von {@code getWindow}) - Stellen, die sich mit jeder Umformung der Methoden verschieben. Hier stehen die Einsprünge an
+ * den Rändern der Methoden: am Anfang von {@code grabMouse} (die Maus wird gleich gegriffen, wenn das Fenster aktiv ist und sie noch
  * nicht gegriffen war - dann steht der Zeiger noch dort, wo der Spieler ihn zuletzt hatte) und am Anfang und Ende von
- * {@code releaseMouse} (war die Maus vorher gegriffen, oeffnet sich gerade ein Fenster). Alle mit {@code require = 0}, und die Datei
+ * {@code releaseMouse} (war die Maus vorher gegriffen, öffnet sich gerade ein Fenster). Alle mit {@code require = 0}, und die Datei
  * steht in der nicht zwingenden Mixin-Konfiguration: Passt eine Methode nicht, fehlt nur diese Funktion.
  */
 @Mixin(MouseHandler.class)

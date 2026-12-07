@@ -13,8 +13,8 @@ import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
  * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code Shortcuts}, dort hakt sich dieselbe Stelle in {@code ClientSendMessageEvents.MODIFY_COMMAND} ein). Die Regel
  * steht rein in {@link CommandAlias#rewrite}; hier ist nur der Haken ins Senden. Ohne Eintrag in der Liste kostet ein Befehl einen Vergleich.
  *
- * <p>Grenzen: Das Ereignis laeuft, nachdem andere Mods den Befehl schon gesehen haben koennen ({@code ALLOW_COMMAND}, zum Beispiel {@code WarpCommands}); ein Alias, dessen
- * Ziel erst von so einer Stelle umgeschrieben wuerde, kommt dort nicht mehr an. Ein Ziel, das ein Client-Befehl einer Mod ist (etwa {@code /shoki ...}), geht an den
+ * <p>Grenzen: Das Ereignis läuft, nachdem andere Mods den Befehl schon gesehen haben können ({@code ALLOW_COMMAND}, zum Beispiel {@code WarpCommands}); ein Alias, dessen
+ * Ziel erst von so einer Stelle umgeschrieben würde, kommt dort nicht mehr an. Ein Ziel, das ein Client-Befehl einer Mod ist (etwa {@code /shoki ...}), geht an den
  * Server statt in die Mod, weil es nach dem Auswerten der Client-Befehle ersetzt wird.
  */
 public final class CommandAliasHandler {
@@ -30,7 +30,7 @@ public final class CommandAliasHandler {
         });
     }
 
-    /** Der Befehl, der wirklich geschickt wird (ohne Schraegstrich) - mit den Eintraegen der Einstellungen */
+    /** Der Befehl, der wirklich geschickt wird (ohne Schrägstrich) - mit den Einträgen der Einstellungen */
     static String rewrite(String command) {
         ModConfig config = ModConfig.INSTANCE;
         // Mit dem 26.3-Schalter aus ersetzt die Mod nichts (die Liste bleibt gespeichert)

@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Jedes Partikel-Paket, das der Server schickt: erst fuer den Partikel-Mitschreiber (Einstellungen, Reiter "Particles"), dann
- * fuer das Ausblenden einzelner Items. Der Mitschreiber greift nicht ein; das Ausblenden verwirft nur Pakete, die zu einem
+ * Jedes Partikel-Paket, das der Server schickt: erst für den Partikel-Mitschreiber (Einstellungen, Reiter "Particles"), dann
+ * für das Ausblenden einzelner Items. Der Mitschreiber greift nicht ein; das Ausblenden verwirft nur Pakete, die zu einem
  * eingeschalteten Schalter passen. Ausgeschaltet kostet der Aufruf je Paket wenige Feldzugriffe.
  */
 @Mixin(ClientPacketListener.class)
@@ -28,12 +28,12 @@ public class ParticleTraceMixin {
         if (action == ParticleHider.Action.HIDE) {
             ci.cancel();
         } else if (action == ParticleHider.Action.FORCE) {
-            // "Show always": Waehrend dieses Paket verarbeitet wird, erzeugt ParticleEngineForceMixin die Partikel selbst
+            // "Show always": Während dieses Paket verarbeitet wird, erzeugt ParticleEngineForceMixin die Partikel selbst
             ParticleForce.arm();
         }
     }
 
-    /** Die Markierung gilt nur fuer dieses eine Paket */
+    /** Die Markierung gilt nur für dieses eine Paket */
     @Inject(method = "handleParticleEvent", at = @At("RETURN"))
     private void shokimod$disarm(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         if (Minecraft.getInstance().isSameThread()) ParticleForce.disarm();

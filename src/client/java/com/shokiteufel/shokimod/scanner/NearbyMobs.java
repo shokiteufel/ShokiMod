@@ -15,24 +15,24 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Die Mobs in der Naehe, zusammengefasst fuer die Anzeige.
+ * Die Mobs in der Nähe, zusammengefasst für die Anzeige.
  *
  * Dieselbe Einteilung wie im Auswahlfenster: benannte Mobs nach ihrem bereinigten
  * Namen, namenlose nach Typ, Variante und Sichtbarkeit. Gleiche kommen als ein
- * Eintrag mit Anzahl - sonst stuenden zwanzig Zeilen "Zombie" untereinander.
+ * Eintrag mit Anzahl - sonst stünden zwanzig Zeilen "Zombie" untereinander.
  */
 public final class NearbyMobs {
 
-    /** Neu gesucht wird hoechstens zweimal je Sekunde; jeder Frame waere Verschwendung */
+    /** Neu gesucht wird höchstens zweimal je Sekunde; jeder Frame wäre Verschwendung */
     private static final long SCAN_INTERVAL_MILLIS = 500L;
 
     /**
-     * Ein gefundener Mob samt allem, was zum Aufnehmen in die eigene Liste noetig ist.
+     * Ein gefundener Mob samt allem, was zum Aufnehmen in die eigene Liste nötig ist.
      *
      * @param pattern    Suchname bei benannten Mobs, sonst leer
      * @param typeId     Entity-Typ bei namenlosen, sonst leer
      * @param count      wie viele davon in Reichweite sind
-     * @param distance   Entfernung zum naechsten
+     * @param distance   Entfernung zum nächsten
      */
     public record Entry(String label, String pattern, String typeId, String variant,
                         boolean invisible, int count, double distance) {
@@ -41,7 +41,7 @@ public final class NearbyMobs {
             return !pattern.isEmpty();
         }
 
-        /** Baut daraus den Eintrag fuer die eigene Liste */
+        /** Baut daraus den Eintrag für die eigene Liste */
         public CustomMob toCustomMob() {
             return isNamed()
                     ? CustomMob.byName(pattern, CustomMob.DEFAULT_COLOR)
@@ -88,7 +88,7 @@ public final class NearbyMobs {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return List.of();
 
-        // Der unter /shoki eingestellte Radius, ungekuerzt. Bezahlbar ist das, weil der
+        // Der unter /shoki eingestellte Radius, ungekürzt. Bezahlbar ist das, weil der
         // Kasten gepuffert wird - gesucht wird zweimal je Sekunde, nicht in jedem Bild
         double reach = ModConfig.INSTANCE.mobVisuals.pickRadiusBlocks();
         double reachSqr = reach * reach;
@@ -109,7 +109,7 @@ public final class NearbyMobs {
                 key = "name|" + pattern;
                 fresh = new Entry(pattern, pattern, "", "", false, 1, distance);
             } else {
-                // Namenlose nach Typ. Spieler und leere Namensschild-Staender sind keine Mobs
+                // Namenlose nach Typ. Spieler und leere Namensschild-Ständer sind keine Mobs
                 if (entity instanceof Player) continue;
                 if (entity instanceof ArmorStand stand && stand.isMarker()) continue;
 

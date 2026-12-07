@@ -28,26 +28,26 @@ import java.util.regex.Pattern;
  *
  * <p><b>Herkunft.</b> Der Ablauf stammt aus RiccioFishingUtils ("Outdated cake
  * alert", GPL-3.0, Riccio) - abgeglichen am 13.09.2026 gegen dessen
- * CakeExpiredAlert.kt. Uebernommen ist die Vorgehensweise: Wer einen New Year Cake
+ * CakeExpiredAlert.kt. Übernommen ist die Vorgehensweise: Wer einen New Year Cake
  * isst, bekommt "Yum! You gain +X ... for 48 hours!" in den Chat; je Kuchen wird der
  * Zeitpunkt gemerkt, nach 48 Stunden gilt er als abgelaufen; neu Abgelaufenes wird
- * sofort gemeldet, danach in Abstaenden; steht in der Tab-Liste wieder die volle Zahl
+ * sofort gemeldet, danach in Abständen; steht in der Tab-Liste wieder die volle Zahl
  * Century Cakes, wird die Liste geleert.
  *
- * <p>Die Umsetzung ist eigene Arbeit und sieht anders aus: RFU haengt drei getrennte
+ * <p>Die Umsetzung ist eigene Arbeit und sieht anders aus: RFU hängt drei getrennte
  * Tick-Schleifen ein (20, 300, 3000 Ticks) und legt die Kuchen in eigenen
- * Datenklassen mit Instant ab; hier laeuft eine Schleife alle zwanzig Ticks und
+ * Datenklassen mit Instant ab; hier läuft eine Schleife alle zwanzig Ticks und
  * verzweigt darin, und gemerkt wird in der Mod-Einstellung als Name auf Zeitstempel.
- * Der Wiederholungsabstand ist einstellbar statt fest, zurueckgesetzt wird ueber
- * einen Knopf statt ueber einen eigenen Befehl.
+ * Der Wiederholungsabstand ist einstellbar statt fest, zurückgesetzt wird über
+ * einen Knopf statt über einen eigenen Befehl.
  *
- * <p>Woertlich gleich sind allein die beiden Muster - und die beschreiben Hypixels
+ * <p>Wörtlich gleich sind allein die beiden Muster - und die beschreiben Hypixels
  * Chat- und Tab-Zeilen, nicht RFUs Erfindung. Die Meldungstexte waren anfangs
  * ebenfalls RFUs; sie sind durch eigene ersetzt, damit nichts Geschriebenes aus einer
  * GPL-Mod in dieser LGPL-Mod steht.
  *
- * <p>Neu gegenueber RFU: der anklickbare Text [Get Cakes!], der einen Befehl
- * ausfuehrt - standardmaessig /visit SchiggyMobil -, ein Ton und der Testknopf.
+ * <p>Neu gegenüber RFU: der anklickbare Text [Get Cakes!], der einen Befehl
+ * ausführt - standardmäßig /visit SchiggyMobil -, ein Ton und der Testknopf.
  */
 public final class CakeReminder {
 
@@ -129,7 +129,7 @@ public final class CakeReminder {
         return out;
     }
 
-    /** "Century Cakes: 5h (12/12)" in der Tab-Liste heisst: alle wieder aktiv */
+    /** "Century Cakes: 5h (12/12)" in der Tab-Liste heißt: alle wieder aktiv */
     private static boolean allCakesActiveInTab() {
         for (String line : TabListScanner.lastLines()) {
             Matcher m = CENTURY.matcher(line);
@@ -150,7 +150,7 @@ public final class CakeReminder {
         }
     }
 
-    /** Die Zeile: Text, dann der anklickbare Teil, der den Befehl ausfuehrt */
+    /** Die Zeile: Text, dann der anklickbare Teil, der den Befehl ausführt */
     static Component message(String text, List<String> outdated) {
         String command = cfg().cakeCommand == null ? "" : cfg().cakeCommand.trim();
         StringBuilder hover = new StringBuilder("Ran out:");

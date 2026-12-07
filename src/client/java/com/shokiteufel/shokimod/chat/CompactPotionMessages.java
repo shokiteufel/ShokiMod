@@ -7,12 +7,12 @@ import java.util.regex.Pattern;
 
 /**
  * Chat > Compact Potion Messages: "BUFF! You were splashed by Name with Speed IV! Press TAB or type /effects to view your active effects!" wird zu
- * "Potion Effect! Speed IV by Name" - eine kurze Zeile, auf Wunsch mit einem Klick, der /effects oeffnet.
+ * "Potion Effect! Speed IV by Name" - eine kurze Zeile, auf Wunsch mit einem Klick, der /effects öffnet.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactSplashPotionMessage}). Von dort stammt die Regel: Die sechs Meldungen (von jemandem angespritzt,
  * selbst bekommen, selbst gespritzt - je mit dem Hinweis auf TAB und /effects, und die drei Zeilen des Poisoned Candy ohne ihn) werden gelesen und durch
- * "Potion Effect! <Wirkung>" ersetzt, bei einem fremden Spritzer mit "by <Name>"; der Klick fuehrt zu /effects. Die Umsetzung ist eigene Arbeit: Java, Muster
- * fuer die Zeile ohne Farbcodes; die Farben von Wirkung und Name kommen aus dem Abschnitt, den das Muster getroffen hat, nicht aus einem Muster mit Codes.
+ * "Potion Effect! <Wirkung>" ersetzt, bei einem fremden Spritzer mit "by <Name>"; der Klick führt zu /effects. Die Umsetzung ist eigene Arbeit: Java, Muster
+ * für die Zeile ohne Farbcodes; die Farben von Wirkung und Name kommen aus dem Abschnitt, den das Muster getroffen hat, nicht aus einem Muster mit Codes.
  */
 final class CompactPotionMessages {
 

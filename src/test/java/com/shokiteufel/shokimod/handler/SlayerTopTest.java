@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** {@code /shoki topslayer}: die drei schnellsten Boss-Zeiten je Slayer (und Stufe), in der Reihenfolge des Spiels. */
 class SlayerTopTest {
 
-    /** Eine veraenderbare Liste; anders als List.of erlaubt sie null (so kaputt kann eine Datei von Hand sein) */
+    /** Eine veränderbare Liste; anders als List.of erlaubt sie null (so kaputt kann eine Datei von Hand sein) */
     private static List<Long> times(Long... millis) {
         return new ArrayList<>(java.util.Arrays.asList(millis));
     }
@@ -58,7 +58,7 @@ class SlayerTopTest {
         return SlayerKillStats.top(records, 3).stream().map(SlayerKillStats.Top::key).toList();
     }
 
-    // ---- seit 2.6.9: je Slayer nur die hoechste Stufe (Meldung des Users 28.11.)
+    // ---- seit 2.6.9: je Slayer nur die höchste Stufe (Meldung des Users 28.11.)
 
     @Test
     void onlyTheHighestTierOfASlayerIsShownOnceItIsDone() {
@@ -128,7 +128,7 @@ class SlayerTopTest {
 
     @Test
     void aKeyWithoutATierIsItsOwnSlayerAndStays() {
-        // "Atoned Horror" steht ohne Stufe in den Daten; die Mod kann nicht wissen, zu welchem Slayer er gehoert - er bleibt, wie er ist
+        // "Atoned Horror" steht ohne Stufe in den Daten; die Mod kann nicht wissen, zu welchem Slayer er gehört - er bleibt, wie er ist
         Map<String, List<Long>> records = new LinkedHashMap<>();
         records.put("Revenant Horror V", times(600L));
         records.put("Atoned Horror", times(500L));
@@ -151,7 +151,7 @@ class SlayerTopTest {
         records.put("Sven Packmaster IV", times(900L));
         records.put("Sven Packmaster V", times(11_000L));
         assertEquals(List.of("Sven Packmaster V"), keys(records));
-        // Die Zeiten selbst werden nicht angefasst: nach dem Loeschen von V steht IV wieder da
+        // Die Zeiten selbst werden nicht angefasst: nach dem Löschen von V steht IV wieder da
         records.remove("Sven Packmaster V");
         assertEquals(List.of("Sven Packmaster IV"), keys(records));
         assertEquals(List.of(900L), SlayerKillStats.top(records, 3).get(0).best());

@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * "I hate doors" (von NoammAddons): wo eine Tuer liegt, nach seiner Rechnung - von der Ecke des ersten Raums an in Schritten von 16 Bloecken,
- * ein Platz ist eine Tuer, wenn Zeile und Spalte zusammen ungerade sind, drei Bloecke breit, Hoehe 69 bis 72 - und dass von Haus aus nichts ersetzt wird.
+ * "I hate doors" (von NoammAddons): wo eine Tür liegt, nach seiner Rechnung - von der Ecke des ersten Raums an in Schritten von 16 Blöcken,
+ * ein Platz ist eine Tür, wenn Zeile und Spalte zusammen ungerade sind, drei Blöcke breit, Höhe 69 bis 72 - und dass von Haus aus nichts ersetzt wird.
  */
 class IHateDoorsTest {
 
@@ -81,7 +81,7 @@ class IHateDoorsTest {
 
     @Test
     void nothingIsReplacedByDefault() {
-        // Von Haus aus ist nichts eingestellt: der Block geht unveraendert zurueck, ohne dass er auch nur angesehen wird (null waere sonst ein Fehler)
+        // Von Haus aus ist nichts eingestellt: der Block geht unverändert zurück, ohne dass er auch nur angesehen wird (null wäre sonst ein Fehler)
         assertNull(IHateDoors.renderState(START + 16, 70, START, null));
     }
 

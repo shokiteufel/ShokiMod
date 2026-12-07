@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Pet ueber den Weltwechsel: Im Dungeon steht in der Tab-Liste kein Pet-Widget (Schiggy, 09.11.: "im Dungeon soll das Pet erkannt werden,
+ * Das Pet über den Weltwechsel: Im Dungeon steht in der Tab-Liste kein Pet-Widget (Schiggy, 09.11.: "im Dungeon soll das Pet erkannt werden,
  * welches man draussen hat"). Es bleibt, bis ein anderes gemeldet wird; ein anderes Profil vergisst es.
  */
 class PetStateWeltwechselTest {

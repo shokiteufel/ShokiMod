@@ -6,11 +6,11 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
- * Zeichenhilfen fuer das Leap Menu, nach {@code Render2D} und {@code Resolution} von NoammAddons (CC0): Alles wird in einer Bezugsaufloesung von
- * 960 x 540 gezeichnet und auf das Fenster gezogen, damit das Menue bei jeder GUI-Groesse gleich gross wirkt.
+ * Zeichenhilfen für das Leap Menu, nach {@code Render2D} und {@code Resolution} von NoammAddons (CC0): Alles wird in einer Bezugsauflösung von
+ * 960 x 540 gezeichnet und auf das Fenster gezogen, damit das Menü bei jeder GUI-Größe gleich groß wirkt.
  *
- * <p>Das Menue zeichnet nur, solange das Fenster des Leaps offen ist (Sekunden, nicht das ganze Spiel); ein Bild darin sind eine Handvoll Flaechen
- * und Texte, nichts, was gerechnet und gemerkt werden muesste.
+ * <p>Das Menü zeichnet nur, solange das Fenster des Leaps offen ist (Sekunden, nicht das ganze Spiel); ein Bild darin sind eine Handvoll Flächen
+ * und Texte, nichts, was gerechnet und gemerkt werden müsste.
  */
 final class SprungZeichnen {
 
@@ -20,12 +20,12 @@ final class SprungZeichnen {
     private SprungZeichnen() {
     }
 
-    /** Wie viele GUI-Punkte eine Einheit der Bezugsaufloesung ist ({@code Resolution.scale}) */
+    /** Wie viele GUI-Punkte eine Einheit der Bezugsauflösung ist ({@code Resolution.scale}) */
     static float faktor(int guiBreite, int guiHoehe) {
         return Math.min(guiBreite / BEZUG_BREITE, guiHoehe / BEZUG_HOEHE);
     }
 
-    /** Eine Flaeche mit Kommazahlen: ein Punkt, gezogen und verschoben ({@code drawRect}) */
+    /** Eine Fläche mit Kommazahlen: ein Punkt, gezogen und verschoben ({@code drawRect}) */
     static void rechteck(GuiGraphicsExtractor g, float x, float y, float breite, float hoehe, int argb) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -34,7 +34,7 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Ein Rahmen innerhalb der Flaeche, {@code dicke} dick ({@code drawBorder}) */
+    /** Ein Rahmen innerhalb der Fläche, {@code dicke} dick ({@code drawBorder}) */
     static void rahmen(GuiGraphicsExtractor g, float x, float y, float breite, float hoehe, int argb, float dicke) {
         rechteck(g, x, y, breite, dicke, argb);
         rechteck(g, x, y + hoehe - dicke, breite, dicke, argb);
@@ -98,13 +98,13 @@ final class SprungZeichnen {
         PlayerFaceExtractor.extractRenderState(g, haut, x, y, groesse);
     }
 
-    /** Die Zeilen des Ringstuecks, das gerade gezeichnet wird: je Stueck drei Zahlen (xs, xe, zeile) - wiederverwendet, nicht je Bild neu */
+    /** Die Zeilen des Ringstücks, das gerade gezeichnet wird: je Stück drei Zahlen (xs, xe, zeile) - wiederverwendet, nicht je Bild neu */
     private static int[] puffer = new int[6 * 600];
 
     /**
-     * Ein Stueck eines Rings, von {@code a0} bis {@code a1} (Bogenmass, weniger als ein halber Kreis), Zeile fuer Zeile in halben Einheiten
-     * gefuellt ({@code drawAnnularSegment}): Noamm baut es aus Dreiecken; hier gibt es keine freie Flaeche, und Zeilen ueberlappen nie - ein
-     * Stueck mit Deckkraft hat darum keine dunkleren Nahtstellen.
+     * Ein Stück eines Rings, von {@code a0} bis {@code a1} (Bogenmaß, weniger als ein halber Kreis), Zeile für Zeile in halben Einheiten
+     * gefüllt ({@code drawAnnularSegment}): Noamm baut es aus Dreiecken; hier gibt es keine freie Fläche, und Zeilen überlappen nie - ein
+     * Stück mit Deckkraft hat darum keine dunkleren Nahtstellen.
      */
     static void ringstueck(GuiGraphicsExtractor g, float mx, float my, float innen, float aussen, double a0, double a1, int argb) {
         int noetig = ringPlatz(aussen);
@@ -118,16 +118,16 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Wie viele Zahlen {@link #ringZeilen} hoechstens schreibt: zwei Stuecke je Zeile, je drei Zahlen */
+    /** Wie viele Zahlen {@link #ringZeilen} höchstens schreibt: zwei Stücke je Zeile, je drei Zahlen */
     static int ringPlatz(float aussen) {
         return 6 * ((int) Math.ceil(aussen * 4.0) + 4);
     }
 
     /**
-     * Die Zeilen eines Ringstuecks in halben Einheiten, also in einem Raster mit doppelten Koordinaten (Mitte (2*mx, 2*my), Radien mal zwei): je
-     * Zeile ein Stueck, oder zwei, wo die Zeile durch das Loch des Rings geht. Reine Rechnung.
+     * Die Zeilen eines Ringstücks in halben Einheiten, also in einem Raster mit doppelten Koordinaten (Mitte (2*mx, 2*my), Radien mal zwei): je
+     * Zeile ein Stück, oder zwei, wo die Zeile durch das Loch des Rings geht. Reine Rechnung.
      *
-     * @param aus Platz fuer mindestens {@link #ringPlatz} Zahlen; je Stueck steht dort xs, xe (nicht eingeschlossen) und die Zeile
+     * @param aus Platz für mindestens {@link #ringPlatz} Zahlen; je Stück steht dort xs, xe (nicht eingeschlossen) und die Zeile
      * @return wie viele Zahlen geschrieben wurden
      */
     static int ringZeilen(float mx, float my, float innen, float aussen, double a0, double a1, int[] aus) {
@@ -135,7 +135,7 @@ final class SprungZeichnen {
         double cy = my * 2.0;
         double ri = innen * 2.0;
         double ra = aussen * 2.0;
-        // Die Grenzen des Keils: Punkte p mit  A*px + B*py >= 0  fuer beide Kanten
+        // Die Grenzen des Keils: Punkte p mit  A*px + B*py >= 0  für beide Kanten
         double a1x = -Math.sin(a0);
         double b1x = Math.cos(a0);
         double a2x = Math.sin(a1);
@@ -152,7 +152,7 @@ final class SprungZeichnen {
             double innenQuadrat = ri * ri - dy * dy;
             double xi = innenQuadrat > 0 ? Math.sqrt(innenQuadrat) : -1.0;
 
-            // Der Keil begrenzt die Zeile auf ein Stueck [lo, hi]
+            // Der Keil begrenzt die Zeile auf ein Stück [lo, hi]
             double lo = -Double.MAX_VALUE;
             double hi = Double.MAX_VALUE;
             double c1 = b1x * dy;

@@ -7,10 +7,10 @@ import com.shokiteufel.shokimod.handler.EstimatedItemValue;
 import java.util.List;
 
 /**
- * Der Kasten zu Estimated Item Value: der Wert des Gegenstands unter der Maus, Posten fuer Posten.
+ * Der Kasten zu Estimated Item Value: der Wert des Gegenstands unter der Maus, Posten für Posten.
  *
  * Herkunft der Idee: SkyHanni ("Estimated Item Value"). Er steht, solange die Maus auf einem Gegenstand liegt, der mehr wert ist als sein Grundpreis, und je
- * nach Einstellung immer oder nur mit der Taste; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen laesst.
+ * nach Einstellung immer oder nur mit der Taste; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt.
  */
 public final class EstimatedItemValueHud {
 
@@ -37,8 +37,8 @@ public final class EstimatedItemValueHud {
         List<String> lines = EstimatedItemValue.display();
         if (lines.isEmpty() && HudEditorScreen.isOpen()) lines = SAMPLE;
         HudPanel panel = new HudPanel();
-        // HUD > Bold numbers: die Coin-Betraege der Posten fett wie die Summe "§6§l...". Die Zeilen selbst (EivCalculator, display()) bleiben
-        // unveraendert - Tests pruefen ihren Text; der Fettdruck kommt erst hier, beim Bau des Kastens (nicht in jedem Bild)
+        // HUD > Bold numbers: die Coin-Beträge der Posten fett wie die Summe "§6§l...". Die Zeilen selbst (EivCalculator, display()) bleiben
+        // unverändert - Tests prüfen ihren Text; der Fettdruck kommt erst hier, beim Bau des Kastens (nicht in jedem Bild)
         boolean bold = HudNumbers.bold();
         for (String line : lines) panel.line(bold ? HudNumbers.boldCoins(line) : line, HudColours.WHITE);
         return panel;

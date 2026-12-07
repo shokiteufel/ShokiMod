@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Meldung des Users (20.11.): "die Rarity von den Items sieht falsch aus - bei Gold Ingot ist es Rot und Divine-Farbe, aber es ist glaube ich
- * grau und gruen". Hypixels Item-Liste fuehrt GOLD_INGOT ohne Seltenheit (gewoehnlich) und ENCHANTED_GOLD (Enchanted Gold Ingot) als UNCOMMON.
+ * grau und grün". Hypixels Item-Liste führt GOLD_INGOT ohne Seltenheit (gewöhnlich) und ENCHANTED_GOLD (Enchanted Gold Ingot) als UNCOMMON.
  */
 class ProfitTrackerFarbeTest {
 
@@ -21,10 +21,10 @@ class ProfitTrackerFarbeTest {
 
     @Test
     void theListBeatsAColourSeenInAMenu() {
-        // Enchanted Gold Ingot: UNCOMMON in der Liste, in einem Menue rot gesehen -> gruen
+        // Enchanted Gold Ingot: UNCOMMON in der Liste, in einem Menü rot gesehen -> grün
         assertEquals(GRUEN, ProfitTracker.farbeAus(true, "UNCOMMON", ROT, ROT));
         assertEquals(GRUEN, ProfitTracker.farbeAus(true, "UNCOMMON", null, ROT));
-        // Gold Ingot: in der Liste ohne Seltenheit, in einem Menue cyan gesehen -> weiss
+        // Gold Ingot: in der Liste ohne Seltenheit, in einem Menü cyan gesehen -> weiß
         assertEquals(WEISS, ProfitTracker.farbeAus(true, null, CYAN, CYAN));
         assertEquals(WEISS, ProfitTracker.farbeAus(true, null, null, CYAN));
     }
@@ -42,7 +42,7 @@ class ProfitTrackerFarbeTest {
 
     @Test
     void whatTheListDoesNotKnowKeepsItsOwnColour() {
-        // Shards, Buecher, Runen: nicht in der Liste. Die gemerkte Farbe geht vor der gesehenen
+        // Shards, Bücher, Runen: nicht in der Liste. Die gemerkte Farbe geht vor der gesehenen
         assertEquals(BLAU, ProfitTracker.farbeAus(false, null, BLAU, GRUEN));
         assertEquals(GRUEN, ProfitTracker.farbeAus(false, null, null, GRUEN));
         assertEquals(WEISS, ProfitTracker.farbeAus(false, null, null, 0), "niemand weiss etwas: weiss");

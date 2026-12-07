@@ -5,10 +5,10 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.BazaarHelpers;
 
 /**
- * Der Kasten "Best sell method": was man verliert, wenn man das, was man traegt, sofort verkauft statt ueber ein Angebot.
+ * Der Kasten "Best sell method": was man verliert, wenn man das, was man trägt, sofort verkauft statt über ein Angebot.
  *
  * Herkunft der Idee: SkyHanni ("Best Sell Method"). Er steht nur im Fenster eines Basar-Produkts und nur, wenn man davon etwas im Inventar hat; im
- * HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen laesst.
+ * HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt.
  */
 public final class BazaarSellHud {
 
@@ -27,7 +27,7 @@ public final class BazaarSellHud {
         String text = BazaarHelpers.sellDifference();
         if (text == null) text = SAMPLE;
         HudPanel panel = new HudPanel();
-        // HUD > Bold numbers: der Betrag ("§6120k coins" -> "§6§l120k coins"); BazaarHelpers.sellDifference() bleibt unveraendert
+        // HUD > Bold numbers: der Betrag ("§6120k coins" -> "§6§l120k coins"); BazaarHelpers.sellDifference() bleibt unverändert
         panel.line(HudNumbers.styleCoins(text), HudColours.WHITE);
         return panel;
     }

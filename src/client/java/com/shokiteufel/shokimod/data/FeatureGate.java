@@ -3,14 +3,14 @@ package com.shokiteufel.shokimod.data;
 import java.util.List;
 
 /**
- * Was ist eingeschaltet, und was darf deshalb ueberhaupt Arbeit machen.
+ * Was ist eingeschaltet, und was darf deshalb überhaupt Arbeit machen.
  *
  * Jeder Scanner fragt hier zuerst nach. Ist sein Bereich aus, kehrt er sofort um -
  * ohne Listen zu bauen, ohne die Tab-Liste zu lesen, ohne die Welt anzufassen. Eine
  * abgeschaltete Funktion soll sich nicht bemerkbar machen, auch nicht in der
  * Bildrate.
  *
- * Die Abfragen laufen jeden Tick, deshalb legen sie nichts an: gezaehlte Schleifen
+ * Die Abfragen laufen jeden Tick, deshalb legen sie nichts an: gezählte Schleifen
  * statt Streams, billige Schalter vor teuren Listen.
  */
 public final class FeatureGate {
@@ -19,9 +19,9 @@ public final class FeatureGate {
     }
 
     /**
-     * Der 26.3-Schalter (ModConfig {@code update263}, seit 2.6.2): Arbeiten die Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen? Aus heisst: keine tut
-     * etwas - ihre eigenen Schalter bleiben dabei unberuehrt. Ein fehlender Eintrag (alte Datei, Tests) gilt als an. Jede Abfrage unten, die zu so einer Funktion gehoert,
-     * fragt zuerst hier; Kaesten tun es ueber {@code SafariHud.Panel#visible()}.
+     * Der 26.3-Schalter (ModConfig {@code update263}, seit 2.6.2): Arbeiten die Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen? Aus heißt: keine tut
+     * etwas - ihre eigenen Schalter bleiben dabei unberührt. Ein fehlender Eintrag (alte Datei, Tests) gilt als an. Jede Abfrage unten, die zu so einer Funktion gehört,
+     * fragt zuerst hier; Kästen tun es über {@code SafariHud.Panel#visible()}.
      */
     public static boolean update263() {
         ModConfig config = ModConfig.INSTANCE;
@@ -31,13 +31,13 @@ public final class FeatureGate {
 
     /** Soll noch irgendein Mob markiert werden - eigener Eintrag, seltenes Exemplar oder etwas aus dem Slayer-Reiter? */
     public static boolean mobMarkers() {
-        // Der Slayer-Reiter hat seine eigenen Schalter und haengt nicht am Hauptschalter der Mobs
+        // Der Slayer-Reiter hat seine eigenen Schalter und hängt nicht am Hauptschalter der Mobs
         if (ModConfig.INSTANCE.slayer.anyMarker()) return true;
-        // Die Pests im Garden haben eigene Schalter und haengen nicht am Hauptschalter der Mobs
+        // Die Pests im Garden haben eigene Schalter und hängen nicht am Hauptschalter der Mobs
         if (PestTarget.scanning()) return true;
         // Die Runic Ghosts der Mist haben ebenfalls eigene Schalter
         if (RunicGhostTarget.scanning()) return true;
-        // Ebenso die Stern-Mobs im Dungeon (ikohS): Sie haengen nicht am Hauptschalter der Mobs
+        // Ebenso die Stern-Mobs im Dungeon (ikohS): Sie hängen nicht am Hauptschalter der Mobs
         if (StarMobTarget.enabled()) return true;
         if (!ModConfig.INSTANCE.mobVisuals.masterEnabled) return false;
         if (ModConfig.INSTANCE.mobVisuals.safari.hideyhoFinder) return true;
@@ -55,7 +55,7 @@ public final class FeatureGate {
         return c.showContestHud || c.contestWarning;
     }
 
-    /** Irgendetwas aus der Safari - Kaesten, Markierungen oder das Mitschreiben */
+    /** Irgendetwas aus der Safari - Kästen, Markierungen oder das Mitschreiben */
     public static boolean safari() {
         ModConfig.SafariCategory c = ModConfig.INSTANCE.safari;
         return c.trackRuns || c.showProgressHud || c.showMissingHud
@@ -65,13 +65,13 @@ public final class FeatureGate {
     }
 
     /**
-     * Soll das Inventar ueberhaupt beobachtet werden?
+     * Soll das Inventar überhaupt beobachtet werden?
      *
-     * Ist der Profit-Tracker aus, wird nicht gezaehlt - und dann faellt das Auslesen
-     * der Kennungen weg, das sonst bei jeder Aenderung im Inventar anfaellt.
+     * Ist der Profit-Tracker aus, wird nicht gezählt - und dann fällt das Auslesen
+     * der Kennungen weg, das sonst bei jeder Änderung im Inventar anfällt.
      */
     public static boolean itemChanges() {
-        // Auch fuer die Schacht-Bilanz: Sie zaehlt dieselben Zugaenge und braucht deshalb
+        // Auch für die Schacht-Bilanz: Sie zählt dieselben Zugänge und braucht deshalb
         // denselben Vergleich. Wer die Mineshaft-Sachen anhat, bekommt sie ohne Zutun
         return ModConfig.INSTANCE.profit.enabled
                 || rareLootBrauchtInventar()
@@ -80,14 +80,14 @@ public final class FeatureGate {
 
     /**
      * Braucht Rare Loot die Funde aus dem Inventar? "Watch inventory" ist von Haus aus an, ohne dass Alarm oder Teilen laufen: Dann wirft
-     * {@code RareLootHandler.onInventoryGains} alles weg, und der Paket-Kern muss fuer nichts mitrechnen.
+     * {@code RareLootHandler.onInventoryGains} alles weg, und der Paket-Kern muss für nichts mitrechnen.
      */
     private static boolean rareLootBrauchtInventar() {
         ModConfig.RareLootCategory r = ModConfig.INSTANCE.chat.rareLoot;
         return r.watchInventory && (r.enabled || (r.shareEnabled && r.shareInventory));
     }
 
-    /** Der Kasten mit den Mobs in der Naehe */
+    /** Der Kasten mit den Mobs in der Nähe */
     public static boolean nearbyPanel() {
         return ModConfig.INSTANCE.mobVisuals.masterEnabled && ModConfig.INSTANCE.mobVisuals.showNearbyHud;
     }
@@ -102,7 +102,7 @@ public final class FeatureGate {
         return false;
     }
 
-    /** Die Gilden-Events: aus heisst kein Request und kein Kasten */
+    /** Die Gilden-Events: aus heißt kein Request und kein Kasten */
     public static boolean guildEvents() {
         return ModConfig.INSTANCE.guild.events.enabled;
     }
@@ -112,12 +112,12 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chat.reminder.cakeAlert;
     }
 
-    /** Angel-Hotspots: Staender suchen, Partikel lesen, Kreise zeichnen - nur wenn an */
+    /** Angel-Hotspots: Ständer suchen, Partikel lesen, Kreise zeichnen - nur wenn an */
     public static boolean hotspots() {
         return ModConfig.INSTANCE.fishing.hotspot.enabled;
     }
 
-    /** Seltene Funde: Alarm oder Teilen. Aus heisst: kein Preis, kein Request */
+    /** Seltene Funde: Alarm oder Teilen. Aus heißt: kein Preis, kein Request */
     public static boolean rareLoot() {
         ModConfig.RareLootCategory c = ModConfig.INSTANCE.chat.rareLoot;
         return c.enabled || c.shareEnabled;
@@ -126,7 +126,7 @@ public final class FeatureGate {
     /**
      * Braucht noch irgendetwas zu wissen, wo man ist?
      *
-     * Gebiet und Server stehen in der Tab-Liste. Die zu lesen heisst, jede Zeile in
+     * Gebiet und Server stehen in der Tab-Liste. Die zu lesen heißt, jede Zeile in
      * Text zu verwandeln - der teuerste Handgriff dieser Mod, und ohne Abnehmer
      * reine Verschwendung. Billige Schalter stehen deshalb vorn.
      */
@@ -136,7 +136,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Muss ueberhaupt bekannt sein, in welchem Schacht man steht?
+     * Muss überhaupt bekannt sein, in welchem Schacht man steht?
      *
      * Beides braucht es: Die Leichen-Stellen kommen je Bauplan, und die Erz-Marker
      * suchen den Stein, den der Bauplan nennt. Ist keines von beiden an, muss die
@@ -158,7 +158,7 @@ public final class FeatureGate {
 
     /**
      * Die Zeile "[Get Keys from Sacks]" liest die Leichen aus der Tab-Liste - auch ohne Mining-Kasten - und braucht den Ort.
-     * Sie hat ihren eigenen Schalter und haengt nicht an mineshaftKnown(): Wer nur sie anhat, bekommt weder Marker noch Abruf der Leichen-Liste.
+     * Sie hat ihren eigenen Schalter und hängt nicht an mineshaftKnown(): Wer nur sie anhat, bekommt weder Marker noch Abruf der Leichen-Liste.
      */
     public static boolean mineshaftKeys() {
         return ModConfig.INSTANCE.mining.mineshaft.keysFromSack;
@@ -179,13 +179,13 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.garden.visitors.alert;
     }
 
-    /** Garden > Visitor Shopping List: die Besucher mitfuehren und die Liste zeichnen - nur wenn sie an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Garden > Visitor Shopping List: die Besucher mitführen und die Liste zeichnen - nur wenn sie an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean visitorShoppingList() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.garden.shoppingList.enabled;
     }
 
-    /** Garden > Visitor Reward Warning: eine der sechs Sperren fuer die Knoepfe im Besucherfenster ist an */
+    /** Garden > Visitor Reward Warning: eine der sechs Sperren für die Knöpfe im Besucherfenster ist an */
     public static boolean visitorBlocking() {
         if (!update263()) return false;
         ModConfig.GardenRewardWarningCategory c = ModConfig.INSTANCE.garden.rewardWarning;
@@ -200,7 +200,7 @@ public final class FeatureGate {
         return c.notifyInChat || c.showOverName || visitorBlocking();
     }
 
-    /** Die Besucher im Garden mitfuehren (Namen aus der Tab-Liste, Angebote aus dem Fenster): fuer die Einkaufsliste oder die Belohnungswarnung. Braucht den Ort */
+    /** Die Besucher im Garden mitführen (Namen aus der Tab-Liste, Angebote aus dem Fenster): für die Einkaufsliste oder die Belohnungswarnung. Braucht den Ort */
     public static boolean visitorBook() {
         return visitorShoppingList() || visitorRewardWarning();
     }
@@ -211,7 +211,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.garden.plots.enabled;
     }
 
-    /** Die Forge-Zeiten kommen aus der Tab-Liste: Ohne den Schalter wird sie dafuer nicht gelesen */
+    /** Die Forge-Zeiten kommen aus der Tab-Liste: Ohne den Schalter wird sie dafür nicht gelesen */
     public static boolean forge() {
         return ModConfig.INSTANCE.mining.forge.enabled;
     }
@@ -226,7 +226,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.ikohS.dungeon.funnyMap.enabled;
     }
 
-    /** Das Dungeon log schreibt nur waehrend eines Laufs - und fragt dafuer den Dungeon-Zustand ab (DungeonLauf), nur wenn es an ist */
+    /** Das Dungeon log schreibt nur während eines Laufs - und fragt dafür den Dungeon-Zustand ab (DungeonLauf), nur wenn es an ist */
     public static boolean dungeonLog() {
         return ModConfig.INSTANCE.logs.dungeonLog;
     }
@@ -237,12 +237,12 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.fishing.hookDisplay.quietOthers;
     }
 
-    /** Das Fishing log liest den Haken und die Ruestungsstaender um ihn - nur wenn es an ist. Braucht den Ort (nur in SkyBlock), auch bei ausgeschalteter Hook display */
+    /** Das Fishing log liest den Haken und die Rüstungsständer um ihn - nur wenn es an ist. Braucht den Ort (nur in SkyBlock), auch bei ausgeschalteter Hook display */
     public static boolean fishingLog() {
         return ModConfig.INSTANCE.logs.fishingLog;
     }
 
-    /** "I hate doors" ersetzt die Tueren im Dungeon durch Glas - nur wenn es an ist (dann fragt DungeonLauf, ob man in einem Dungeon steht) */
+    /** "I hate doors" ersetzt die Türen im Dungeon durch Glas - nur wenn es an ist (dann fragt DungeonLauf, ob man in einem Dungeon steht) */
     public static boolean iHateDoors() {
         return ModConfig.INSTANCE.ikohS.dungeon.iHateDoors.enabled;
     }
@@ -253,15 +253,15 @@ public final class FeatureGate {
     }
 
     /**
-     * Der Welt-Scan der Funny Map (die Raeume des Dungeons) laeuft fuer die Karte und fuer die Stern-Mobs (Raum-Regel, und die Namen der Raeume, in
-     * denen die benannten Figuren nicht zaehlen). Die Karte selbst wird nur mit {@link #funnyMap()} gezeichnet.
+     * Der Welt-Scan der Funny Map (die Räume des Dungeons) läuft für die Karte und für die Stern-Mobs (Raum-Regel, und die Namen der Räume, in
+     * denen die benannten Figuren nicht zählen). Die Karte selbst wird nur mit {@link #funnyMap()} gezeichnet.
      */
     public static boolean roomScan() {
         ModConfig.DungeonCategory d = ModConfig.INSTANCE.ikohS.dungeon;
         return d.funnyMap.enabled || d.starMobs.enabled;
     }
 
-    /** Der Skill-XP-Zaehler liest die Aktionsleiste - nur wenn er an ist */
+    /** Der Skill-XP-Zähler liest die Aktionsleiste - nur wenn er an ist */
     public static boolean skillXp() {
         return ModConfig.INSTANCE.skillXp.enabled;
     }
@@ -272,19 +272,19 @@ public final class FeatureGate {
     }
 
     /**
-     * Der Zeitkasten der Deployables liest jeden Tick die Namen der Ruestungsstaender, die er kennt, und sucht alle zehn Ticks neue - nur wenn er
-     * an ist. Braucht den Ort (nur in SkyBlock). Dieselbe Liste speist den Reichweiten-Ring, der auch ohne den Kasten laeuft.
+     * Der Zeitkasten der Deployables liest jeden Tick die Namen der Rüstungsständer, die er kennt, und sucht alle zehn Ticks neue - nur wenn er
+     * an ist. Braucht den Ort (nur in SkyBlock). Dieselbe Liste speist den Reichweiten-Ring, der auch ohne den Kasten läuft.
      */
     public static boolean deployableHud() {
         return ModConfig.INSTANCE.deployables.hud.enabled || ModConfig.INSTANCE.deployables.hud.rangeRing;
     }
 
-    /** Die HP-Anzeige der Meeresbewohner liest die Namensschilder in der Naehe - nur wenn sie an ist */
+    /** Die HP-Anzeige der Meeresbewohner liest die Namensschilder in der Nähe - nur wenn sie an ist */
     public static boolean seaHp() {
         return ModConfig.INSTANCE.fishing.hp.enabled;
     }
 
-    /** Die Buecher-Markierung liest das Inventar und zeichnet in den Fenstern - nur wenn sie an ist */
+    /** Die Bücher-Markierung liest das Inventar und zeichnet in den Fenstern - nur wenn sie an ist */
     public static boolean trashBooks() {
         return ModConfig.INSTANCE.fishing.books.enabled;
     }
@@ -294,7 +294,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.fishing.air.enabled;
     }
 
-    /** Die Kaelte-Warnung liest viermal je Sekunde die Seitenleiste - nur wenn sie an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Die Kälte-Warnung liest viermal je Sekunde die Seitenleiste - nur wenn sie an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean coldAlert() {
         return ModConfig.INSTANCE.mining.cold.enabled;
     }
@@ -302,19 +302,19 @@ public final class FeatureGate {
     /**
      * Der Pet-Kasten liest Name, Item und Erfahrung des Pets aus der Tab-Liste - nur wenn er an ist.
      * Bis 1.19.4 fehlte er in der Ortserkennung: Wer sonst nichts eingeschaltet hatte, bekam die Tab-Liste nie zu sehen,
-     * und der Kasten kannte nur, was Chat und Pet-Menue hergaben.
+     * und der Kasten kannte nur, was Chat und Pet-Menü hergaben.
      */
     public static boolean petHud() {
         return ModConfig.INSTANCE.inventory.pets.petHud.showHud;
     }
 
-    /** Der Teilen-Vorschlag sucht alle halbe Sekunde den naechsten Hotspot, die Taste fragt jeden Tick - nur wenn eines an ist */
+    /** Der Teilen-Vorschlag sucht alle halbe Sekunde den nächsten Hotspot, die Taste fragt jeden Tick - nur wenn eines an ist */
     public static boolean hotspotShare() {
         ModConfig.HotspotCategory c = ModConfig.INSTANCE.fishing.hotspot;
         return c.offerShare || c.hasShareKey();
     }
 
-    /** Das Banner beim Boss-Spawn liest alle fuenf Ticks die Seitenleiste - nur wenn es an ist */
+    /** Das Banner beim Boss-Spawn liest alle fünf Ticks die Seitenleiste - nur wenn es an ist */
     public static boolean slayerSpawn() {
         return ModConfig.INSTANCE.slayer.spawnBanner;
     }
@@ -325,13 +325,13 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.slayer.cocoonTitle || ModConfig.INSTANCE.slayer.cocoonDing;
     }
 
-    /** Die Spawn-Partikel des Slayers: tote Mobs suchen und Partikel-Pakete pruefen - nur wenn eine der drei Arten verstellt ist. Braucht den Ort (nur in SkyBlock) */
+    /** Die Spawn-Partikel des Slayers: tote Mobs suchen und Partikel-Pakete prüfen - nur wenn eine der drei Arten verstellt ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean slayerSpawnParticles() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.slayer.anySpawnParticle();
     }
 
-    /** Skill progress liest die Aktionsleiste, die Tab-Liste und das Menue der Faehigkeiten - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Skill progress liest die Aktionsleiste, die Tab-Liste und das Menü der Fähigkeiten - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean skillProgress() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.skillProgress.enabled;
@@ -344,7 +344,7 @@ public final class FeatureGate {
         return c.enabled && c.hideInActionBar;
     }
 
-    /** Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions: Manage Auctions lesen und Plaetze markieren - nur wenn eines von beiden an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions: Manage Auctions lesen und Plätze markieren - nur wenn eines von beiden an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean auctionHighlights() {
         if (!update263()) return false;
         ModConfig.AuctionHouseHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
@@ -364,7 +364,7 @@ public final class FeatureGate {
         return c.autoCopyUnderbid || c.hasCopyKey();
     }
 
-    /** Inventory > Bazaar: Fenster des Basars lesen, Plaetze markieren, Suchen mitschreiben - nur wenn eine der Hilfen an ist (auch Order icons und Order prices). Braucht den Ort (nur in SkyBlock) */
+    /** Inventory > Bazaar: Fenster des Basars lesen, Plätze markieren, Suchen mitschreiben - nur wenn eine der Hilfen an ist (auch Order icons und Order prices). Braucht den Ort (nur in SkyBlock) */
     public static boolean bazaarHelpers() {
         if (!update263()) return false;
         ModConfig.BazaarHelpersCategory c = ModConfig.INSTANCE.inventory.bazaarAuction.bazaar;
@@ -372,8 +372,8 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Bazaar > Custom icons: andere Bilder fuer Create Buy Order, Create Sell Offer und die Karte neben der Fackel im Fenster des Basars - nur wenn der Schalter an ist. Der Ordner
-     * Bazaar gehoert zur 26.3-Umstellung: mit deren Schalter aus ruht es. Braucht den Ort (nur in SkyBlock).
+     * Inventory > Bazaar > Custom icons: andere Bilder für Create Buy Order, Create Sell Offer und die Karte neben der Fackel im Fenster des Basars - nur wenn der Schalter an ist. Der Ordner
+     * Bazaar gehört zur 26.3-Umstellung: mit deren Schalter aus ruht es. Braucht den Ort (nur in SkyBlock).
      */
     public static boolean bazaarCustomIcons() {
         if (!update263()) return false;
@@ -381,7 +381,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > NPC Shop Values: die Liste neben dem Fenster eines Haendlers - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
+     * Inventory > NPC Shop Values: die Liste neben dem Fenster eines Händlers - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean shopValue() {
@@ -389,7 +389,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Recipe cost: den Kasten mit den Zutatenkosten ueber dem Rezept-Fenster - nur wenn er an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
+     * Inventory > Recipe cost: den Kasten mit den Zutatenkosten über dem Rezept-Fenster - nur wenn er an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter
      * wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean recipeCost() {
@@ -398,7 +398,7 @@ public final class FeatureGate {
 
     /**
      * ikohS > Lava to Water (see-through): Lava wird als Wasser gezeichnet, durchsichtig - nur wenn der Schalter an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
-     * bewusst nicht gefragt. Wird beim Bauen jedes Fluessigkeits-Blocks gefragt, darum nur ein Feldzugriff (ohne Welt-, Ort- oder Fensterabfrage).
+     * bewusst nicht gefragt. Wird beim Bauen jedes Flüssigkeits-Blocks gefragt, darum nur ein Feldzugriff (ohne Welt-, Ort- oder Fensterabfrage).
      */
     public static boolean lavaToWater() {
         return ModConfig.INSTANCE.ikohS.lavaToWater.lavaToWater;
@@ -406,21 +406,21 @@ public final class FeatureGate {
 
     /**
      * Fishing > Lava to Water (SkyHanni): der Schalter. Eigene Funktion, keine der 26.3-Umstellung. Die Fassung braucht den Ort (SkyBlock, Insel) - darum steht er auch in
-     * {@link #location()}; ob sie gerade gilt, rechnet der Tick in {@code LavaFishing} und merkt es sich fuer die Mixins.
+     * {@link #location()}; ob sie gerade gilt, rechnet der Tick in {@code LavaFishing} und merkt es sich für die Mixins.
      */
     public static boolean lavaReplacement() {
         return ModConfig.INSTANCE.fishing.lavaToWater.enabled;
     }
 
-    /** ikohS > Lava to Water (see-through) > Hide fog: der Lava-Nebel faellt weg - nur mit Lava to Water und dem Unterschalter. Wird je Bild gefragt, solange man in Lava ist: zwei Feldzugriffe */
+    /** ikohS > Lava to Water (see-through) > Hide fog: der Lava-Nebel fällt weg - nur mit Lava to Water und dem Unterschalter. Wird je Bild gefragt, solange man in Lava ist: zwei Feldzugriffe */
     public static boolean lavaToWaterHideFog() {
         ModConfig.LavaSeeThroughCategory c = ModConfig.INSTANCE.ikohS.lavaToWater;
         return c.lavaToWater && c.hideFog;
     }
 
     /**
-     * HUD > Editor key: die Taste, die den HUD-Editor oeffnet - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
-     * bewusst nicht gefragt. Braucht keinen Ort: Wie der Befehl {@code /shoki hud} gilt sie auch ausserhalb von SkyBlock.
+     * HUD > Editor key: die Taste, die den HUD-Editor öffnet - nur wenn eine Taste gewählt ist (von Haus aus keine). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * bewusst nicht gefragt. Braucht keinen Ort: Wie der Befehl {@code /shoki hud} gilt sie auch außerhalb von SkyBlock.
      */
     public static boolean hudEditorKey() {
         return ModConfig.INSTANCE.hud.hasEditorKey();
@@ -435,7 +435,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Book level: die Zahl mit der Stufe auf verzauberten Buechern - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
+     * Inventory > Book level: die Zahl mit der Stufe auf verzauberten Büchern - nur wenn sie an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier
      * bewusst nicht gefragt. Wird beim Zeichnen jedes Platzes gefragt, darum nur ein Feldzugriff. Braucht keinen Ort (der Aufrufer fragt "in SkyBlock").
      */
     public static boolean bookLevel() {
@@ -475,7 +475,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Sack overview: die Liste der weiteren Posten im Tooltip von "Sell Sacks Now" und das Merken der geoeffneten Saecke - nur wenn sie an ist. Eigene Funktion, keine der
+     * Inventory > Sack overview: die Liste der weiteren Posten im Tooltip von "Sell Sacks Now" und das Merken der geöffneten Säcke - nur wenn sie an ist. Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean sackOverview() {
@@ -483,7 +483,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Auction duration: der Knopf fuer die laengste Zeit im Fenster "Auction Duration" und das Vorfuellen des Schildes - nur wenn sie an ist. Eigene Funktion, keine der
+     * Inventory > Auction duration: der Knopf für die längste Zeit im Fenster "Auction Duration" und das Vorfüllen des Schildes - nur wenn sie an ist. Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean auctionDuration() {
@@ -501,7 +501,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Quick search: die Knoepfe ueber dem Fenster des Basars und des Auktionshauses - nur wenn mindestens einer der beiden Orte an ist; welcher es gerade ist, sagt erst
+     * Inventory > Quick search: die Knöpfe über dem Fenster des Basars und des Auktionshauses - nur wenn mindestens einer der beiden Orte an ist; welcher es gerade ist, sagt erst
      * der Titel des Fensters ({@code SearchOverlayRules.placeFor}). Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt.
      */
     public static boolean quickSearch() {
@@ -559,7 +559,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Garden > Farming HUD: die Schlaege auf Erntebloecke zaehlen, Winkel und Tempo lesen - nur wenn der Kasten an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird
+     * Garden > Farming HUD: die Schläge auf Ernteblöcke zählen, Winkel und Tempo lesen - nur wenn der Kasten an ist. Eigene Funktion, keine der 26.3-Umstellung: Der 26.3-Schalter wird
      * hier bewusst nicht gefragt. Braucht den Ort (nur im Garden, aus der Tab-Liste).
      */
     public static boolean farmingHud() {
@@ -586,7 +586,7 @@ public final class FeatureGate {
         return c.hidePlayers && c.hidePlayersOnlyParty;
     }
 
-    /** Die Party aus den Chatzeilen lesen (Beitritt, Austritt, /party list) - fuer den Party-Kasten und fuer Only party members (Odin und Frozen Blaze). Liest nur die Party, nicht Gilde und Freunde */
+    /** Die Party aus den Chatzeilen lesen (Beitritt, Austritt, /party list) - für den Party-Kasten und für Only party members (Odin und Frozen Blaze). Liest nur die Party, nicht Gilde und Freunde */
     public static boolean partyRoster() {
         return partyPanel() || hidePlayersOnlyParty() || frozenBlazeOnlyParty();
     }
@@ -599,18 +599,18 @@ public final class FeatureGate {
         return partyRoster() && ModConfig.INSTANCE.guild.party.autoList;
     }
 
-    /** Add Friend im Rechtsklick-Menue des Party-Kastens braucht die Freundesliste aus dem Chat (/friend list, "You are now friends with ...") - nur mit Kasten und Menue */
+    /** Add Friend im Rechtsklick-Menü des Party-Kastens braucht die Freundesliste aus dem Chat (/friend list, "You are now friends with ...") - nur mit Kasten und Menü */
     public static boolean partyFriends() {
         ModConfig.PartyInvitesCategory p = ModConfig.INSTANCE.guild.party;
         return p.showPanel && p.rightClickMenu;
     }
 
-    /** Guild / Party > Party > Kick by role: "Player Kick" im Menue des Party-Kastens nur fuer Leiter und Moderatoren. Braucht Hypixels Mod API (PartyInfoApi) und den Ort */
+    /** Guild / Party > Party > Kick by role: "Player Kick" im Menü des Party-Kastens nur für Leiter und Moderatoren. Braucht Hypixels Mod API (PartyInfoApi) und den Ort */
     public static boolean partyKickByRole() {
         return ModConfig.INSTANCE.guild.party.kickByRole;
     }
 
-    /** Braucht eine Funktion Hypixels Auskunft ueber die Party (Mod API)? Nur dann fragt die Mod. Keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht */
+    /** Braucht eine Funktion Hypixels Auskunft über die Party (Mod API)? Nur dann fragt die Mod. Keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht */
     public static boolean partyInfoApi() {
         return partyKickByRole() || partySkipChat() || partyFromHypixel();
     }
@@ -629,50 +629,50 @@ public final class FeatureGate {
     }
 
     /**
-     * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
+     * Inventory > Item search: die Taste für die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewählt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
      */
     public static boolean itemSearch() {
         return ModConfig.INSTANCE.inventory.bazaarAuction.itemSearch.hasKey();
     }
 
-    /** Misc > NPC Daily Limit Tracker: die Verkaufszeilen im Chat zaehlen - nur wenn er an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Misc > NPC Daily Limit Tracker: die Verkaufszeilen im Chat zählen - nur wenn er an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean npcDayLimit() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.misc.npcLimit.enabled;
     }
 
-    /** Misc > Legion/Bobbin Overlay: Spieler und Haken ringsum zaehlen, die Ruestung lesen - nur wenn es an ist und mindestens eine der beiden Zeilen (Legion, Bobbin') an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Misc > Legion/Bobbin Overlay: Spieler und Haken ringsum zählen, die Rüstung lesen - nur wenn es an ist und mindestens eine der beiden Zeilen (Legion, Bobbin') an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean legionBobbin() {
         if (!update263()) return false;
         ModConfig.LegionBobbinCategory c = ModConfig.INSTANCE.misc.legionBobbin;
         return c.enabled && (c.showLegion || c.showBobbin);
     }
 
-    /** Profit Tracker: die Seitenleiste lesen, ob man im Dungeon oder in Kuudra steht, damit die Uhr dort durchlaeuft - nur wenn der Tracker und "Run in Dungeons and Kuudra" an sind */
+    /** Profit Tracker: die Seitenleiste lesen, ob man im Dungeon oder in Kuudra steht, damit die Uhr dort durchläuft - nur wenn der Tracker und "Run in Dungeons and Kuudra" an sind */
     public static boolean profitInstanceClock() {
         ModConfig.ProfitCategory c = ModConfig.INSTANCE.profit;
         return c.enabled && c.runInInstances;
     }
 
-    /** Dojo: Master Taos Zeilen im Chat lesen (welcher Test laeuft) - nur wenn mindestens ein Helfer an ist. Kommt mit jedem neuen Helfer eine Zeile dazu */
+    /** Dojo: Master Taos Zeilen im Chat lesen (welcher Test läuft) - nur wenn mindestens ein Helfer an ist. Kommt mit jedem neuen Helfer eine Zeile dazu */
     public static boolean dojo() {
         return dojoDiscipline() || dojoForce() || dojoSwiftness() || dojoMastery() || dojoControl() || dojoTenacity() || dojoStamina();
     }
 
-    /** Dojo > Force helper: die Zeit ueber jedem Zombie und der rote Umriss der Minus-Zombies. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    /** Dojo > Force helper: die Zeit über jedem Zombie und der rote Umriss der Minus-Zombies. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoForce() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.force;
     }
 
-    /** Dojo > Swiftness helper: der Kasten um den neuesten gruenen Wollblock; liest die Block-Updates aus dem Paket-Bus. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    /** Dojo > Swiftness helper: der Kasten um den neuesten grünen Wollblock; liest die Block-Updates aus dem Paket-Bus. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoSwiftness() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.swiftness;
     }
 
-    /** Dojo > Mastery helper: der Weg zu den gruenen Bloecken und die Zeit zum Loslassen; liest die Block-Updates aus dem Paket-Bus und nimmt den Ping. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    /** Dojo > Mastery helper: der Weg zu den grünen Blöcken und die Zeit zum Loslassen; liest die Block-Updates aus dem Paket-Bus und nimmt den Ping. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoMastery() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.mastery;
@@ -684,13 +684,13 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.dojo.control;
     }
 
-    /** Dojo > Tenacity helper: die Bahnen der Feuerbaelle und ihre Einschlagbloecke; liest die Flammen-Partikel aus dem Paket-Bus. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    /** Dojo > Tenacity helper: die Bahnen der Feuerbälle und ihre Einschlagblöcke; liest die Flammen-Partikel aus dem Paket-Bus. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoTenacity() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.tenacity;
     }
 
-    /** Dojo > Stamina helper: die Loecher in den Waenden; liest alle drei Ticks die Bloecke rund um die Mitte der Arena. Braucht weder die Tab-Liste noch den Ort (26.3) */
+    /** Dojo > Stamina helper: die Löcher in den Wänden; liest alle drei Ticks die Blöcke rund um die Mitte der Arena. Braucht weder die Tab-Liste noch den Ort (26.3) */
     public static boolean dojoStamina() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.dojo.stamina;
@@ -702,7 +702,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.dojo.discipline;
     }
 
-    /** Misc: Warp-Befehle kuerzen oder ersetzen - nur wenn einer der beiden Schalter an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Misc: Warp-Befehle kürzen oder ersetzen - nur wenn einer der beiden Schalter an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean warpCommands() {
         if (!update263()) return false;
         ModConfig.MiscCategory c = ModConfig.INSTANCE.misc;
@@ -719,7 +719,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.misc.transferCooldown;
     }
 
-    /** Misc > Fix item double clicks: jedes gesendete Block-Paket pruefen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Misc > Fix item double clicks: jedes gesendete Block-Paket prüfen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean fixDoubleClicks() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.misc.fixDoubleClicks;
@@ -741,16 +741,16 @@ public final class FeatureGate {
         return c.enabled || c.showTooltip || c.armor || c.equipment;
     }
 
-    /** Chat (Teil 1): greift irgendein Schalter in den Chat ein? Der Chat-Weg fragt das fuer jede Zeile als Erstes - ist es nein, kostet eine Zeile nichts weiter */
+    /** Chat (Teil 1): greift irgendein Schalter in den Chat ein? Der Chat-Weg fragt das für jede Zeile als Erstes - ist es nein, kostet eine Zeile nichts weiter */
     public static boolean chatFilters() {
         if (!update263()) return false;
-        // Fishing > Shorten Fishing Message / Compact Double Hook laufen ueber denselben Weg, auch wenn kein Schalter von Chat an ist
+        // Fishing > Shorten Fishing Message / Compact Double Hook laufen über denselben Weg, auch wenn kein Schalter von Chat an ist
         return ModConfig.INSTANCE.chatTab.anyFilter() || fishingLines() || petRarity();
     }
 
     /**
-     * Inventory > Pets > Pet Drop Rarity: die Seltenheit in die Meldung ueber einen Pet-Drop schreiben. Es laeuft ueber die Chat-Umschreibung (eine Chatzeile wird neu gebaut),
-     * steht aber nicht bei Chat: darum ein eigener Wert fuer den Chat-Weg, und er schaltet ihn und das Lesen des Ortes (nur in SkyBlock) mit ein (26.3)
+     * Inventory > Pets > Pet Drop Rarity: die Seltenheit in die Meldung über einen Pet-Drop schreiben. Es läuft über die Chat-Umschreibung (eine Chatzeile wird neu gebaut),
+     * steht aber nicht bei Chat: darum ein eigener Wert für den Chat-Weg, und er schaltet ihn und das Lesen des Ortes (nur in SkyBlock) mit ein (26.3)
      */
     public static boolean petRarity() {
         if (!update263()) return false;
@@ -781,13 +781,13 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chatTab.needsTick();
     }
 
-    /** Chat > Hide Far Deaths: einmal in der Sekunde die Spieler in der Naehe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Chat > Hide Far Deaths: einmal in der Sekunde die Spieler in der Nähe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean farDeaths() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.chatTab.hideFarDeaths;
     }
 
-    /** Chat (Teil 3) > Peek Chat: eine Taste gewaehlt? Dann fragen die zwei Einspruenge des Chats, ob sie gehalten wird */
+    /** Chat (Teil 3) > Peek Chat: eine Taste gewählt? Dann fragen die zwei Einsprünge des Chats, ob sie gehalten wird */
     public static boolean chatPeek() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.chatTab.hasPeekKey();
@@ -805,21 +805,21 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chatTab.currentChatDisplay;
     }
 
-    /** Chat (Teil 3) > Sound Responses: jede Chatzeile auf die Woerter der Tiere lesen - nur wenn es an ist und eine Art. Braucht den Ort (nur in SkyBlock) */
+    /** Chat (Teil 3) > Sound Responses: jede Chatzeile auf die Wörter der Tiere lesen - nur wenn es an ist und eine Art. Braucht den Ort (nur in SkyBlock) */
     public static boolean chatSoundResponses() {
         if (!update263()) return false;
         ModConfig.ChatSoundResponseCategory c = ModConfig.INSTANCE.chatTab.soundResponse;
         return c != null && c.enabled && c.anyType();
     }
 
-    /** Chat (Teil 3) > Tab Complete: die Befehle fuehren nur aus, wenn einer der Schalter an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Chat (Teil 3) > Tab Complete: die Befehle führen nur aus, wenn einer der Schalter an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean chatTabComplete() {
         if (!update263()) return false;
         ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
         return c != null && c.any();
     }
 
-    /** Chat (Teil 3): Die Listen der Party, der Gilde und der Freunde aus den Chatzeilen lesen - fuer Tab Complete und fuer die Party-Zahl im Kasten Current Chat Display */
+    /** Chat (Teil 3): Die Listen der Party, der Gilde und der Freunde aus den Chatzeilen lesen - für Tab Complete und für die Party-Zahl im Kasten Current Chat Display */
     public static boolean chatRosters() {
         return chatTabComplete() || currentChatDisplay();
     }
@@ -831,7 +831,7 @@ public final class FeatureGate {
         return c != null && c.any();
     }
 
-    /** Chat (Teil 4) > Translator: jede Spielerzeile bekommt den Klick zum Uebersetzen - nur wenn "Translate On Click" an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Chat (Teil 4) > Translator: jede Spielerzeile bekommt den Klick zum Übersetzen - nur wenn "Translate On Click" an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean chatTranslator() {
         if (!update263()) return false;
         ModConfig.TranslatorCategory c = ModConfig.INSTANCE.chatTab.translator;
@@ -839,7 +839,7 @@ public final class FeatureGate {
     }
 
     /**
-     * Chat > Chat Tabs: die Leiste am Chat und der Filter nach Reiter - nur wenn sie an sind. Gehoert zum Reiter Chat, also mit dem 26.3-Schalter. Braucht den Ort (nur in SkyBlock:
+     * Chat > Chat Tabs: die Leiste am Chat und der Filter nach Reiter - nur wenn sie an sind. Gehört zum Reiter Chat, also mit dem 26.3-Schalter. Braucht den Ort (nur in SkyBlock:
      * ChatTabs fragt es selbst)
      */
     public static boolean chatTabs() {
@@ -848,7 +848,7 @@ public final class FeatureGate {
         return c != null && c.enabled;
     }
 
-    /** Die Kampfzeiten der Slayer-Bosse lesen alle fuenf Ticks die Seitenleiste und den Chat - nur wenn eine der Zeilen an ist */
+    /** Die Kampfzeiten der Slayer-Bosse lesen alle fünf Ticks die Seitenleiste und den Chat - nur wenn eine der Zeilen an ist */
     public static boolean slayerKillTime() {
         return ModConfig.INSTANCE.slayer.bossKillTime || ModConfig.INSTANCE.slayer.questKillTime;
     }
@@ -863,7 +863,7 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chat.reminder.darkAuctionHud;
     }
 
-    /** "Hide Players" nur im Dungeon muss wissen, wo man ist: Der Tab-Listen-Leser laeuft nur, wenn der Ort gebraucht wird */
+    /** "Hide Players" nur im Dungeon muss wissen, wo man ist: Der Tab-Listen-Leser läuft nur, wenn der Ort gebraucht wird */
     public static boolean hidePlayersDungeon() {
         ModConfig.OdinCategory o = ModConfig.INSTANCE.odin;
         return o.hidePlayers && o.hidePlayersOnlyInDungeons;
@@ -874,12 +874,12 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.iq.fireVeil;
     }
 
-    /** Fishing > Nearby rare: die Mobs in der Naehe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Fishing > Nearby rare: die Mobs in der Nähe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean nearbyRare() {
         return ModConfig.INSTANCE.fishing.nearby.enabled;
     }
 
-    /** Mining > Corpse tracker: die Chatzeilen der Leichen lesen - nur wenn es an ist. Die Ueberschrift "UMBER CORPSE LOOT!" ist eindeutig, einen Ort braucht es nicht */
+    /** Mining > Corpse tracker: die Chatzeilen der Leichen lesen - nur wenn es an ist. Die Überschrift "UMBER CORPSE LOOT!" ist eindeutig, einen Ort braucht es nicht */
     public static boolean corpseTracker() {
         return ModConfig.INSTANCE.mining.corpseTracker.enabled;
     }
@@ -892,7 +892,7 @@ public final class FeatureGate {
 
     /**
      * Fishing > Frozen Blaze > Quiet other sounds: jeder Ton fragt nach, ob er leiser soll, solange die Blazing Aura wirkt - nur wenn es an ist. Braucht den Ort (nur in SkyBlock)
-     * und das Set samt Aura-Uhr (FrozenBlaze, siehe {@link #frozenBlaze()}). Unabhaengig von {@link #hookSounds()}, und - wie die ganze Kategorie - nicht im 26.3-Schalter.
+     * und das Set samt Aura-Uhr (FrozenBlaze, siehe {@link #frozenBlaze()}). Unabhängig von {@link #hookSounds()}, und - wie die ganze Kategorie - nicht im 26.3-Schalter.
      */
     public static boolean auraSounds() {
         return ModConfig.INSTANCE.fishing.frozenBlaze.quietSounds;
@@ -903,13 +903,13 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.fishing.hooks.hideOthers;
     }
 
-    /** Fishing > Hook display: Jeden Tick die Ruestungsstaender am eigenen Haken lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Fishing > Hook display: Jeden Tick die Rüstungsständer am eigenen Haken lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean hookDisplay() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.fishing.hookDisplay.enabled;
     }
 
-    /** Fishing > Bait display: alle fuenf Ticks den Koeder in der Leiste lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
+    /** Fishing > Bait display: alle fünf Ticks den Köder in der Leiste lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean baitDisplay() {
         if (!update263()) return false;
         return ModConfig.INSTANCE.fishing.baitDisplay.enabled;
@@ -933,7 +933,7 @@ public final class FeatureGate {
                 || cakeReminder() || hotspots() || pestTraps() || pestTimer() || farmingHud() || partyRoster() || gardenVisitors() || visitorBook() || gardenPlots() || seaHp() || mute() || outOfAir() || coldAlert() || petHud() || deployableHud() || hotspotShare()
                 // Die Kampfzeiten brauchen die Server-Kennung: Die Sitzung beginnt neu, wenn die Lobby wechselt
                 || slayerSpawn() || slayerKillTime() || darkAuction() || darkAuctionTimer() || hidePlayersDungeon() || nearbyRare() || ModConfig.INSTANCE.effects.enabled || mineshaftAnnounce()
-                // Die Dungeon-Funktionen fragen die Tab-Liste und die Seitenleiste (DungeonLauf, Funny Map): ohne diese Zeile stuende sie nur, solange eine der Funktionen oben an ist
+                // Die Dungeon-Funktionen fragen die Tab-Liste und die Seitenleiste (DungeonLauf, Funny Map): ohne diese Zeile stünde sie nur, solange eine der Funktionen oben an ist
                 || roomScan() || iHateDoors() || dungeonLog() || leapMenu() || hideOtherHooks() || mineshaftKeys()
                 || hookDisplay() || hookSounds() || auraSounds() || fishingLog() || baitDisplay() || seaCocoon() || slayerCocoon() || slayerSpawnParticles() || skillProgress() || auctionUnderbid() || bazaarHelpers()
                 || auctionHighlights() || fishingLines() || lavaReplacement()
@@ -943,11 +943,11 @@ public final class FeatureGate {
                 // Hypixels Party-Auskunft (Mod API): gefragt wird nur in SkyBlock
                 || partyInfoApi()
                 // Chat (Teil 1): die Filter nach Ort (Dungeon, Garden, Bergbau, Foraging, Spider's Den, Crystal Hollows, Kuudra)
-                // Chat (Teil 2): alles, was umschreibt, und SkyBlock XP in Chat gelten nur in SkyBlock (chatFiltersLocation schliesst die umschreibenden ein)
+                // Chat (Teil 2): alles, was umschreibt, und SkyBlock XP in Chat gelten nur in SkyBlock (chatFiltersLocation schließt die umschreibenden ein)
                 || chatFiltersLocation() || skyblockXpInChat()
                 // Chat (Teil 3): Sound Responses, der Kasten Current Chat Display und Tab Complete gelten nur in SkyBlock
                 || chatSoundResponses() || currentChatDisplay() || chatTabComplete()
-                // Chat (Teil 4): Player Messages und der Klick zum Uebersetzen gelten nur in SkyBlock (chatFiltersLocation schliesst sie als umschreibende Funktionen schon ein)
+                // Chat (Teil 4): Player Messages und der Klick zum Übersetzen gelten nur in SkyBlock (chatFiltersLocation schließt sie als umschreibende Funktionen schon ein)
                 || chatPlayerMessages() || chatTranslator() || chatTabs();
     }
 }

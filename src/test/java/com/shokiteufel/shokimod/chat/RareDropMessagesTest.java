@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat > Rare Drop Messages: die Beispielzeilen von SkyHanni fuer die Seltenheit der Pets, der zurueckgehaltene Buchname mit seinem Inventar, und die fehlende
- * Meldung fuer ein Slayer-Buch.
+ * Chat > Rare Drop Messages: die Beispielzeilen von SkyHanni für die Seltenheit der Pets, der zurückgehaltene Buchname mit seinem Inventar, und die fehlende
+ * Meldung für ein Slayer-Buch.
  */
 class RareDropMessagesTest {
 
@@ -159,7 +159,7 @@ class RareDropMessagesTest {
         run.place.books.put("§9Angler VI", 1);
         assertKind(ChatVerdict.Kind.HIDE, run.line(BOOK_LINE), "held back");
         run.poll(100);
-        // Eine zweite Kopie waere neu, die erste war schon da
+        // Eine zweite Kopie wäre neu, die erste war schon da
         run.place.books.put("§9Angler VI", 2);
         ChatVerdict v = run.poll(100);
         assertEquals("§6§lRARE DROP! §9Angler VI§f §b(+208% ✯ Magic Find)", v.lines().get(0).legacyText());

@@ -9,13 +9,13 @@ import net.minecraft.network.chat.Component;
 /**
  * Die Sicherheitsfrage vor dem Reset eines Trackers.
  *
- * Ein Klick auf [Reset] im Kasten oder auf "Reset" in den Einstellungen loescht Zaehlstand und Zeit, und das laesst sich nicht
- * rueckgaengig machen. Darum fragt jeder Tracker erst nach, in demselben Fenster, egal woher der Klick kommt: Die Kaesten nehmen
- * Klicks nur im eigenen Inventar an, die Knoepfe sitzen im Einstellungsfenster - in beiden Faellen liegt der Chat hinter dem Fenster,
- * eine Frage dort waere nicht zu erreichen. Nach der Antwort geht es dorthin zurueck, wo der Klick herkam.
+ * Ein Klick auf [Reset] im Kasten oder auf "Reset" in den Einstellungen löscht Zählstand und Zeit, und das lässt sich nicht
+ * rückgängig machen. Darum fragt jeder Tracker erst nach, in demselben Fenster, egal woher der Klick kommt: Die Kästen nehmen
+ * Klicks nur im eigenen Inventar an, die Knöpfe sitzen im Einstellungsfenster - in beiden Fällen liegt der Chat hinter dem Fenster,
+ * eine Frage dort wäre nicht zu erreichen. Nach der Antwort geht es dorthin zurück, wo der Klick herkam.
  *
- * Ausschalten laesst sich die Frage mit "Ask before reset" im Reiter HUD - dann geschieht der Reset wieder sofort. Die Frage vor dem
- * Entfernen einer einzelnen Ware ({@link #confirm}) laesst sich nicht abschalten.
+ * Ausschalten lässt sich die Frage mit "Ask before reset" im Reiter HUD - dann geschieht der Reset wieder sofort. Die Frage vor dem
+ * Entfernen einer einzelnen Ware ({@link #confirm}) lässt sich nicht abschalten.
  *
  * Alle Tracker gehen durch diese eine Stelle: Ein neuer braucht nur den Aufruf, keine eigene Frage und keinen eigenen Schalter.
  */
@@ -25,7 +25,7 @@ public final class ResetConfirm {
     }
 
     /**
-     * @param tracker der Name fuer die Frage, etwa "Profit tracker"
+     * @param tracker der Name für die Frage, etwa "Profit tracker"
      * @param effect  was verschwindet - ein Satz, hinter den "This cannot be undone." kommt
      * @param reset   was bei "Yes" geschieht (oder sofort, wenn die Frage aus ist)
      */
@@ -43,7 +43,7 @@ public final class ResetConfirm {
      * Dasselbe Fenster wie beim Reset, aber ohne Schalter: Diese Frage gab es schon, bevor es "Ask before reset" gab, und sie
      * ging nie ab - ein Klick daneben soll die Ware nicht kosten.
      *
-     * @param question die Frage als Ueberschrift, etwa "Remove Enchanted Hay Bale x120?"
+     * @param question die Frage als Überschrift, etwa "Remove Enchanted Hay Bale x120?"
      * @param effect   was verschwindet - ein Satz, hinter den "This cannot be undone." kommt
      * @param yes      was bei "Yes" geschieht
      */
@@ -56,7 +56,7 @@ public final class ResetConfirm {
     private static void show(Minecraft client, String title, String effect, Runnable yes) {
         Screen back = currentScreen(client);
         client.setScreenAndShow(new ConfirmScreen(answer -> {
-            // Erst zurueck, dann die Tat: So steht der Kasten schon wieder da, wenn sich sein Stand aendert
+            // Erst zurück, dann die Tat: So steht der Kasten schon wieder da, wenn sich sein Stand ändert
             client.setScreenAndShow(back);
             if (answer) yes.run();
         }, Component.literal(title), Component.literal(effect + " This cannot be undone.")));

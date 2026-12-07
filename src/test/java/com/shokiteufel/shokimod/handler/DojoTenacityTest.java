@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Tenacity helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welche Armor Stands zaehlen, in welche Richtung die Linie eines Feuerballs zeigt, zu welchem
- * Feuerball ein Partikel gehoert und wann der Helfer arbeitet. Der Strahl bis zum Block und das Zeichnen brauchen das Spiel; hier stehen die reinen Teile.
+ * Dojo > Tenacity helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welche Armor Stands zählen, in welche Richtung die Linie eines Feuerballs zeigt, zu welchem
+ * Feuerball ein Partikel gehört und wann der Helfer arbeitet. Der Strahl bis zum Block und das Zeichnen brauchen das Spiel; hier stehen die reinen Teile.
  */
 class DojoTenacityTest {
 
@@ -46,7 +46,7 @@ class DojoTenacityTest {
         assertEquals(z, actual.z, EPS, "z");
     }
 
-    // ------------------------------------------------------------------ welche Armor Stands zaehlen
+    // ------------------------------------------------------------------ welche Armor Stands zählen
 
     @Test
     void anArmorStandCountsOnlyIfItAppearsCloseToThePlayer() {
@@ -65,7 +65,7 @@ class DojoTenacityTest {
         Vec3[] line = DojoTenacity.trajectory(new Vec3(0, 10, 0), new Vec3(3, 10, 4), Vec3.ZERO);
         assertNotNull(line);
         assertVec(0, 10, 0, line[0]);
-        // Richtung (3,0,4) / 5 = (0,6; 0; 0,8), 100 Bloecke lang
+        // Richtung (3,0,4) / 5 = (0,6; 0; 0,8), 100 Blöcke lang
         assertVec(60, 10, 80, line[1]);
         assertEquals(DojoTenacity.LINE_LENGTH, line[0].distanceTo(line[1]), 1e-9);
     }

@@ -20,9 +20,9 @@ public class WorldTextRenderer {
      * Eine gefüllte Box verdeckt genau das, was man sehen will.
      */
     private static final float MARKER_LINE_WIDTH = 2.0F;
-    /** Wie weit eine Leichen-Stelle noch angeschrieben wird, in Bloecken. Fest */
+    /** Wie weit eine Leichen-Stelle noch angeschrieben wird, in Blöcken. Fest */
     private static final double CORPSE_RANGE = 80.0;
-    /** Die Farbe des uebernaechsten Punktes einer Runde */
+    /** Die Farbe des übernächsten Punktes einer Runde */
     private static final int ROUTE_NEXT = 0xFFFF5555;
 
     public static void render(Minecraft client) {
@@ -38,7 +38,7 @@ public class WorldTextRenderer {
     }
 
     /**
-     * Die Orte der Crystal Hollows (Mining > Map): der Name mit der Entfernung ueber jedem gemerkten Ort, in seiner Farbe, ohne Kasten - wie bei Skyblocker. Die Texte liegen
+     * Die Orte der Crystal Hollows (Mining > Map): der Name mit der Entfernung über jedem gemerkten Ort, in seiner Farbe, ohne Kasten - wie bei Skyblocker. Die Texte liegen
      * fertig in den Orten und werden alle halbe Sekunde erneuert (CrystalMap), nicht in jedem Bild.
      */
     private static void renderCrystalPlaces() {
@@ -49,7 +49,7 @@ public class WorldTextRenderer {
     }
 
     /**
-     * Der naechste Punkt der Spawn-Runde.
+     * Der nächste Punkt der Spawn-Runde.
      *
      * Dieselbe Sprache wie bei den Adern - Linie vom Fadenkreuz, Block als Umriss -,
      * damit man nicht zwei Zeichensysteme im Kopf behalten muss. Die Nummer daneben
@@ -71,7 +71,7 @@ public class WorldTextRenderer {
 
         renderGizmoLabel(com.shokiteufel.shokimod.scanner.RouteGuide.progress(), ziel, argb);
 
-        // Der uebernaechste Punkt in Rot: Er sagt die Richtung, bevor man am naechsten
+        // Der übernächste Punkt in Rot: Er sagt die Richtung, bevor man am nächsten
         // ankommt - ohne Linie, sonst zeigen zwei Striche gleichzeitig irgendwohin
         BlockPos danach = com.shokiteufel.shokimod.scanner.RouteGuide.following();
         if (danach != null && !danach.equals(ziel)) {
@@ -84,18 +84,18 @@ public class WorldTextRenderer {
      * Die Edelstein-Adern des Schachts.
      *
      * Jede Ader bekommt ihren Rahmen und ihren Namen in ihrer eigenen Farbe, die
-     * naechste dazu die Entfernung und einen Strich vom Spieler dorthin - die Frage
-     * beim Ausminen ist nicht, wo ueberall etwas liegt, sondern wohin man als
-     * Naechstes laeuft. Was in der Wand steckt, steht dabei, damit man weiss, dass
+     * nächste dazu die Entfernung und einen Strich vom Spieler dorthin - die Frage
+     * beim Ausminen ist nicht, wo überall etwas liegt, sondern wohin man als
+     * Nächstes läuft. Was in der Wand steckt, steht dabei, damit man weiß, dass
      * man graben muss.
      */
     private static void renderGemstoneVeins(Minecraft client) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
         if (cfg.veins == ModConfig.VeinFilter.OFF) return;
 
-        // Gezeigt wird eine Ader, nicht alle: die, zu der gefuehrt wird, bis man dort war.
-        // Kaesten um jede gefundene Ader standen im Schacht uebereinander und liessen den
-        // Blick nirgends mehr durch - und gebraucht wird ohnehin nur die naechste
+        // Gezeigt wird eine Ader, nicht alle: die, zu der geführt wird, bis man dort war.
+        // Kästen um jede gefundene Ader standen im Schacht übereinander und liessen den
+        // Blick nirgends mehr durch - und gebraucht wird ohnehin nur die nächste
         var ziel = com.shokiteufel.shokimod.scanner.OreVeins.target();
         if (ziel == null) return;
 
@@ -107,7 +107,7 @@ public class WorldTextRenderer {
         GizmoProperties ende = Gizmos.cuboid(andock, GizmoStyle.stroke(argb, staerke));
         ende.setAlwaysOnTop();
 
-        // Die Fuehrungslinie beginnt am Fadenkreuz. Von den Fuessen aus lief sie quer durchs
+        // Die Führungslinie beginnt am Fadenkreuz. Von den Füßen aus lief sie quer durchs
         // Bild und wanderte bei jedem Schritt mit; vom Blickpunkt aus zeigt sie dorthin, wo
         // man sowieso hinsieht. So macht es SkyHanni, und darum sieht es dort ruhig aus
         if (cfg.veinArrow) {
@@ -118,10 +118,10 @@ public class WorldTextRenderer {
     }
 
     /**
-     * Die moeglichen Leichen-Stellen im Glacite Mineshaft.
+     * Die möglichen Leichen-Stellen im Glacite Mineshaft.
      *
      * Gezeigt wird, wo eine stehen kann - nicht, wo eine steht. Das ist der Sinn der
-     * Sache: Der Schacht hat ein festes Muster, und wer die fuenf Stellen abgeht,
+     * Sache: Der Schacht hat ein festes Muster, und wer die fünf Stellen abgeht,
      * sucht nicht den ganzen Bau ab.
      */
     private static void renderMineshaftCorpses(Minecraft client) {
@@ -142,11 +142,11 @@ public class WorldTextRenderer {
                 continue;
             }
             // Jede Sorte in ihrer Farbe: Lapis blau, Umber gold, Tungsten grau, Vanguard
-            // weiss - so sieht man schon von weitem, ob der Weg sich lohnt
+            // weiß - so sieht man schon von weitem, ob der Weg sich lohnt
             int colour = corpseColour(corpse.type(), argb);
             GizmoProperties box = Gizmos.cuboid(pos, GizmoStyle.stroke(colour, MARKER_LINE_WIDTH));
             box.setAlwaysOnTop();
-            // Fehlt der Schluessel, steht es dran, statt vor der Leiche aufzufallen
+            // Fehlt der Schlüssel, steht es dran, statt vor der Leiche aufzufallen
             String text = corpse.type()
                     + (com.shokiteufel.shokimod.scanner.CorpseKeys.missing(corpse.type()) ? " (no key)" : "");
             renderGizmoLabel(text, pos, colour);
@@ -174,7 +174,7 @@ public class WorldTextRenderer {
             if (eye.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > rangeSquared) {
                 continue;
             }
-            // Steht dort schon eine erkannte Leiche, ist das Wort "Corpse" daneben nur Laerm
+            // Steht dort schon eine erkannte Leiche, ist das Wort "Corpse" daneben nur Lärm
             if (standsThere(real, pos)) continue;
             // Wo man schon stand, ist die Frage beantwortet
             if (com.shokiteufel.shokimod.scanner.CorpseFinder.wasVisited(pos)) continue;
@@ -186,10 +186,10 @@ public class WorldTextRenderer {
     }
 
     /**
-     * Zwei Bloecke vor der Kamera - dort, wo das Fadenkreuz steht.
+     * Zwei Blöcke vor der Kamera - dort, wo das Fadenkreuz steht.
      *
-     * Derselbe Ansatzpunkt, den SkyHanni fuer seine Wegweiser nimmt (abgelesen, kein
-     * Code uebernommen): Eine Linie, die am Blickpunkt beginnt, laeuft mit dem Blick
+     * Derselbe Ansatzpunkt, den SkyHanni für seine Wegweiser nimmt (abgelesen, kein
+     * Code übernommen): Eine Linie, die am Blickpunkt beginnt, läuft mit dem Blick
      * statt quer durchs Bild.
      */
     public static Vec3 crosshair() {
@@ -202,8 +202,8 @@ public class WorldTextRenderer {
      * Die Farbe einer Leichensorte.
      *
      * Dieselbe Zuordnung, die auch Hypixel im Chat benutzt und die SkyHanni abliest:
-     * Lapis blau, Tungsten grau, Umber gold, Vanguard weiss. Eine unbekannte Sorte
-     * behaelt die eingestellte Farbe, statt geraten zu werden.
+     * Lapis blau, Tungsten grau, Umber gold, Vanguard weiß. Eine unbekannte Sorte
+     * behält die eingestellte Farbe, statt geraten zu werden.
      */
     private static int corpseColour(String type, int fallback) {
         if (type == null) return fallback;
@@ -225,7 +225,7 @@ public class WorldTextRenderer {
         return false;
     }
 
-    // Bienenstoecke im Forest. Abgeerntete bleiben stehen, die zeigen wir nicht mehr
+    // Bienenstöcke im Forest. Abgeerntete bleiben stehen, die zeigen wir nicht mehr
     private static void renderNests() {
         if (!NestTracker.isActive()) return;
 
@@ -276,9 +276,9 @@ public class WorldTextRenderer {
         }
     }
 
-    /** Wie renderGizmoLabel, aber an einer Stelle der Welt statt ueber einem Block (Dojo: die Zeit ueber dem Zombie) */
+    /** Wie renderGizmoLabel, aber an einer Stelle der Welt statt über einem Block (Dojo: die Zeit über dem Zombie) */
     public static void renderGizmoLabelAt(String text, Vec3 pos, int argbColor) {
-        // Die Groesse folgt der Entfernung zur Kamera (die wird je Bild fortgeschrieben, die des Spielers nur je Tick): so bleibt der Text gleich gross und ruckelt nicht
+        // Die Größe folgt der Entfernung zur Kamera (die wird je Bild fortgeschrieben, die des Spielers nur je Tick): so bleibt der Text gleich groß und ruckelt nicht
         Vec3 cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
         float textScale = (float) Math.max(0.02, cameraPos.distanceTo(pos) * 0.0025);
         TextGizmo.Style style = TextGizmo.Style.forColorAndCentered(argbColor).withScale(textScale * 20.0F);

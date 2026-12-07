@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welche Pets sich zu leveln lohnen, nach Sparte auswaehlbar.
+ * Welche Pets sich zu leveln lohnen, nach Sparte auswählbar.
  *
  * Die Zahlen kommen fertig gerechnet aus dem Netz (siehe {@link PetProfitData}); hier
- * wird nur ausgewaehlt und angezeigt. Gereiht wird nach Gewinn je Erfahrungspunkt -
+ * wird nur ausgewählt und angezeigt. Gereiht wird nach Gewinn je Erfahrungspunkt -
  * das ist die Zahl, die sagt, wo sich die Arbeit lohnt, nicht der Gewinn allein: ein
- * Drache mit dreihundert Millionen Gewinn braucht auch dreissig Millionen Erfahrung.
+ * Drache mit dreihundert Millionen Gewinn braucht auch dreißig Millionen Erfahrung.
  */
 public class PetProfitScreen extends Screen {
 
@@ -29,13 +29,13 @@ public class PetProfitScreen extends Screen {
     /** Wo die Liste beginnt - wird bei zwei Reihen Reiter nach unten geschoben */
     private int listTop = 74;
     private static final int LIST_WIDTH = 470;
-    /** Die Sparte, die zuletzt gewaehlt war - ueberdauert das Schliessen des Fensters */
+    /** Die Sparte, die zuletzt gewählt war - überdauert das Schließen des Fensters */
     private static String category = "";
     /**
-     * Nur frisch geschluepfte Pets - die ohne Vorgeschichte.
+     * Nur frisch geschlüpfte Pets - die ohne Vorgeschichte.
      *
-     * Dass dabei Pets fehlten, lag nicht an diesem Haken: Die Liste selbst fuehrte je
-     * Pet nur das beste Angebot, und war das ein Vierziger mit besserem Verhaeltnis,
+     * Dass dabei Pets fehlten, lag nicht an diesem Haken: Die Liste selbst führte je
+     * Pet nur das beste Angebot, und war das ein Vierziger mit besserem Verhältnis,
      * kam die Stufe 1 gar nicht erst mit. Seit dem 30.09. liefert der Ablaufplan beides.
      */
     private static boolean onlyLevelOne = false;
@@ -59,16 +59,16 @@ public class PetProfitScreen extends Screen {
     }
 
     // Die gefilterte Liste, einmal gebaut und gehalten (vorher baute jede Frage eine neue, und ein Bild fragt mehrmals). Eingaben: die Liste aus
-    // dem Netz (PetProfitData.rows() ist eine unveraenderliche Kopie, die bei jedem neuen Stand durch eine neue ersetzt wird - ihre Identitaet
-    // ist der Versionszaehler) und die drei Schalter dieses Fensters (Sparte, "Level 1 only", "No pet candy"). Beides wird in jedem Bild
-    // verglichen, gebaut wird nur bei einer Aenderung.
+    // dem Netz (PetProfitData.rows() ist eine unveränderliche Kopie, die bei jedem neuen Stand durch eine neue ersetzt wird - ihre Identität
+    // ist der Versionszähler) und die drei Schalter dieses Fensters (Sparte, "Level 1 only", "No pet candy"). Beides wird in jedem Bild
+    // verglichen, gebaut wird nur bei einer Änderung.
     private List<Row> sichtbar;
     private List<Row> sichtbarQuelle;
     private String sichtbarSparte;
     private boolean sichtbarNurEins;
     private boolean sichtbarOhneBonbon;
 
-    /** Die Zeilen der gewaehlten Sparte, beste zuerst */
+    /** Die Zeilen der gewählten Sparte, beste zuerst */
     private List<Row> visible() {
         // rows() holt auch nach, solange das Fenster offen ist (prefetch) - deshalb in jedem Bild gerufen, nicht nur beim Bauen
         List<Row> quelle = PetProfitData.rows();
@@ -90,12 +90,12 @@ public class PetProfitScreen extends Screen {
         return sichtbar;
     }
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen aendern, nicht in jedem Bild
+    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
     /** Die graue Statuszeile oben ("123 auctions checked - updated 3 minutes ago ...") */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
     /**
-     * "updated 3 minutes ago": age() parst bei jedem Aufruf den Zeitstempel, also hoechstens einmal je Sekunde gefragt (das Alter zaehlt in
-     * Minuten) und nur bei geaendertem Text ein neues Objekt
+     * "updated 3 minutes ago": age() parst bei jedem Aufruf den Zeitstempel, also höchstens einmal je Sekunde gefragt (das Alter zählt in
+     * Minuten) und nur bei geändertem Text ein neues Objekt
      */
     private String standText = "";
     private String standQuelle;
@@ -121,9 +121,9 @@ public class PetProfitScreen extends Screen {
     }
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekuerzter Name, Zahlen mit "k/m/b", Farbe der Seltenheit.
+     * Die fertig geformten Texte einer Zeile: gekürzter Name, Zahlen mit "k/m/b", Farbe der Seltenheit.
      *
-     * Eine {@link Row} ist unveraenderlich (ein Record), und ein neuer Stand bringt neue Zeilen - gerechnet wird also einmal, wenn die Zeile
+     * Eine {@link Row} ist unveränderlich (ein Record), und ein neuer Stand bringt neue Zeilen - gerechnet wird also einmal, wenn die Zeile
      * auf die Seite kommt, nicht in jedem Bild.
      */
     private static final class ZeilenText {
@@ -142,7 +142,7 @@ public class PetProfitScreen extends Screen {
             preis = ItemValue.format(row.price());
             gewinn = ItemValue.format(row.profit());
             // Was dasselbe Pet fertig kostet. Die Drachen gehen bis 200, dort steht
-            // zusaetzlich der Preis eines Hundertsten - da steigen die meisten ein
+            // zusätzlich der Preis eines Hundertsten - da steigen die meisten ein
             ziel = row.twoTargets()
                     ? ItemValue.format(row.price100()) + "/" + ItemValue.format(row.targetPrice())
                     : ItemValue.format(row.targetPrice());
@@ -151,7 +151,7 @@ public class PetProfitScreen extends Screen {
     }
 
     // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang oder die Zeilenzahl
-    // je Seite aendert
+    // je Seite ändert
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
@@ -186,7 +186,7 @@ public class PetProfitScreen extends Screen {
         int left = left();
         int y = 46;
 
-        // "Alle" und je ein Knopf fuer die Sparten, die wirklich vorkommen
+        // "Alle" und je ein Knopf für die Sparten, die wirklich vorkommen
         List<String> sparten = new ArrayList<>();
         sparten.add("");
         sparten.addAll(PetProfitData.categories());
@@ -195,7 +195,7 @@ public class PetProfitScreen extends Screen {
         for (String sparte : sparten) {
             String beschriftung = sparte.isEmpty() ? "All" : pretty(sparte);
             int breite = Math.max(38, font.width(beschriftung) + 12);
-            // Was nicht mehr in die Zeile passt, kommt in die naechste. Vorher fiel es
+            // Was nicht mehr in die Zeile passt, kommt in die nächste. Vorher fiel es
             // weg - und damit fehlte ausgerechnet Mining, der letzte in der Reihe
             if (x + breite > left + LIST_WIDTH) {
                 x = left;
@@ -215,14 +215,14 @@ public class PetProfitScreen extends Screen {
             x += breite + 2;
         }
 
-        // Unter dem letzten Reiter faengt die Liste an. Die Reiter sind achtzehn hoch,
-        // darunter brauchen die Spaltenkoepfe noch eine Zeile - sonst haengen sie in
-        // den Knoepfen
+        // Unter dem letzten Reiter fängt die Liste an. Die Reiter sind achtzehn hoch,
+        // darunter brauchen die Spaltenköpfe noch eine Zeile - sonst hängen sie in
+        // den Knöpfen
         listTop = y + 40;
 
         int unten = height - 28;
         // Die Pfeile links und rechts der Seitenzahl, nicht in der Ecke: Wo man ist
-        // und wie man weiterkommt, gehoert zusammen
+        // und wie man weiterkommt, gehört zusammen
         if (pageCount() > 1) {
             int mitte = width / 2;
             addRenderableWidget(Button.builder(Component.literal("◀"), button -> {
@@ -253,17 +253,17 @@ public class PetProfitScreen extends Screen {
     }
 
     /**
-     * Ein Klick auf eine Zeile oeffnet die Auktion im Spiel.
+     * Ein Klick auf eine Zeile öffnet die Auktion im Spiel.
      *
-     * Hypixel kennt dafuer /viewauction mit der Kennung der Auktion - die steht in den
-     * Daten. Das Fenster schliesst sich davor, sonst laege es ueber dem, was der Server
+     * Hypixel kennt dafür /viewauction mit der Kennung der Auktion - die steht in den
+     * Daten. Das Fenster schließt sich davor, sonst läge es über dem, was der Server
      * gleich aufmacht. Ist die Auktion inzwischen verkauft, sagt das der Server selbst;
      * die Liste ist bis zu eine halbe Stunde alt.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // Erst die Knoepfe fragen. Sonst faengt die Liste einen Klick ab, der einem
-        // Reiter galt - und statt der Sparte oeffnete sich die oberste Auktion
+        // Erst die Knöpfe fragen. Sonst fängt die Liste einen Klick ab, der einem
+        // Reiter galt - und statt der Sparte öffnete sich die oberste Auktion
         if (super.mouseClicked(event, doubleClick)) return true;
         if (PetProfitData.ready()) {
             int start = page * perPage();
@@ -271,9 +271,9 @@ public class PetProfitScreen extends Screen {
             int left = left();
             double x = event.x();
             double y = event.y();
-            // Nur die Liste selbst zaehlt. Der gerade gewaehlte Reiter ist ein
+            // Nur die Liste selbst zählt. Der gerade gewählte Reiter ist ein
             // abgeschalteter Knopf und gibt den Klick weiter - ohne diese Grenze
-            // oeffnete ein zweiter Klick auf denselben Reiter die oberste Auktion
+            // öffnete ein zweiter Klick auf denselben Reiter die oberste Auktion
             if (y >= listTop - 3 && x >= left && x <= left + LIST_WIDTH) {
                 int index = (int) ((y - listTop + 3) / ROW_HEIGHT);
                 if (index >= 0 && index < perPage() && start + index < zeilen.size()) {
@@ -303,12 +303,12 @@ public class PetProfitScreen extends Screen {
             return;
         }
 
-        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen oder der Stand aendern
+        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen oder der Stand ändern
         texteAktualisieren();
         graphics.centeredText(font, info.component(), centerX, 28, 0xFF888888);
 
-        // Spaltenkoepfe: dieselben x-Werte wie die Zeilen darunter, damit beides nie
-        // auseinanderlaeuft
+        // Spaltenköpfe: dieselben x-Werte wie die Zeilen darunter, damit beides nie
+        // auseinanderläuft
         graphics.text(font, "Pet", left + 4, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Lvl", left + 186, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Buy", left + 216, listTop - 12, 0xFF888888, false);
@@ -317,7 +317,7 @@ public class PetProfitScreen extends Screen {
         graphics.text(font, "per XP", left + 424, listTop - 12, 0xFF888888, false);
 
         List<Row> zeilen = visible();
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekuerzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
+        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
         int proSeite = perPage();
         int start = page * proSeite;
         zeilenTexteAktualisieren(zeilen, start, proSeite);
@@ -344,7 +344,7 @@ public class PetProfitScreen extends Screen {
         }
         int seiten = Math.max(1, (anzahl + perPage() - 1) / perPage());
         if (seiten > 1) {
-            // Mittig zwischen den beiden Pfeilen und ueber der Knopfreihe. Vorher lag
+            // Mittig zwischen den beiden Pfeilen und über der Knopfreihe. Vorher lag
             // sie bei height-22 und damit mitten im Knopf "No pet candy"
             graphics.centeredText(font, FensterText.seite(page, seiten), centerX, height - 44, 0xFFAAAAAA);
         }

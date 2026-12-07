@@ -21,25 +21,25 @@ import java.util.regex.Pattern;
  * Hypixel schreibt "Your Auspicious Divan's Drill has 50% fuel remaining!". Darauf folgt eine
  * Zeile mit {@code [Refuel ...]}; der Klick holt die fehlenden Oil Barrels aus dem Sack
  * ({@code /gfs OIL_BARREL 5}), wartet eine Sekunde und ruft dann Jotraeline an
- * ({@code /call jotraeline}), die den Drill fuellt (siehe {@link CommandSequence}).
+ * ({@code /call jotraeline}), die den Drill füllt (siehe {@link CommandSequence}).
  *
- * Die Rechnung nach Angabe des Users: Ein Tank fasst 100.000 Treibstoff, ein Oil Barrel fuellt 10.000
+ * Die Rechnung nach Angabe des Users: Ein Tank fasst 100.000 Treibstoff, ein Oil Barrel füllt 10.000
  * nach - also zehn Prozentpunkte. Bei 50 % fehlen 50.000, das sind 5 Barrels. Es wird abgerundet: Ein
- * Barrel zu viel liefe ueber und ginge verloren. Bei 95 % ist kein ganzes Barrel noetig, dann kommt keine Zeile.
+ * Barrel zu viel liefe über und ginge verloren. Bei 95 % ist kein ganzes Barrel nötig, dann kommt keine Zeile.
  *
- * Der Klick fuehrt zu {@code /shoki refuel}, nicht zu den Befehlen selbst: Die Menge steht in der Mod, nicht in
+ * Der Klick führt zu {@code /shoki refuel}, nicht zu den Befehlen selbst: Die Menge steht in der Mod, nicht in
  * der Zeile, und ein zweiter Klick auf dieselbe Zeile holt nicht noch einmal Barrels.
  */
 public final class DrillRefuel {
 
-    /** Das Kommando, das die Chatzeile ausfuehrt */
+    /** Das Kommando, das die Chatzeile ausführt */
     public static final String CLICK_COMMAND = "/shoki refuel";
 
     /** "Your Auspicious Divan's Drill has 50% fuel remaining!" - der Name des Drills wechselt, die Prozent auch */
     private static final Pattern LOW = Pattern.compile(
             "^Your (?<drill>.+?) has (?<percent>\\d{1,3})% fuel remaining!$");
 
-    /** So viel Treibstoff fasst der Tank, und so viel fuellt ein Oil Barrel nach (Angabe des Users) */
+    /** So viel Treibstoff fasst der Tank, und so viel füllt ein Oil Barrel nach (Angabe des Users) */
     static final int TANK_FUEL = 100_000;
     static final int BARREL_FUEL = 10_000;
     static final String BARREL_ID = "OIL_BARREL";
@@ -55,7 +55,7 @@ public final class DrillRefuel {
     private DrillRefuel() {
     }
 
-    /** Wie viele ganze Barrels in den Tank passen, wenn er bei {@code percent} Prozent steht. Abgerundet; 0 heisst: es lohnt sich nicht */
+    /** Wie viele ganze Barrels in den Tank passen, wenn er bei {@code percent} Prozent steht. Abgerundet; 0 heißt: es lohnt sich nicht */
     static int barrels(int percent) {
         if (percent < 0 || percent >= 100) return 0;
         long missing = (long) TANK_FUEL * (100 - percent) / 100;
@@ -73,7 +73,7 @@ public final class DrillRefuel {
         return new Refill(m.group("drill").trim(), percent, barrels);
     }
 
-    /** Die Befehle, die der Klick ausfuehrt: erst die Barrels holen, dann anrufen (eine Sekunde dazwischen macht die Folge) */
+    /** Die Befehle, die der Klick ausführt: erst die Barrels holen, dann anrufen (eine Sekunde dazwischen macht die Folge) */
     static List<String> commands(Refill refill) {
         return List.of("gfs " + BARREL_ID + " " + refill.barrels(), "call " + CONTACT);
     }
@@ -126,7 +126,7 @@ public final class DrillRefuel {
         CommandSequence.enqueue(commands(refill));
     }
 
-    /** Nur fuer die Tests */
+    /** Nur für die Tests */
     static void resetForTests() {
         pending = null;
     }

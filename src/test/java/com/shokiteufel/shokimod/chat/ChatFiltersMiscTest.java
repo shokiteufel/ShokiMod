@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat: Arachne Hider, Sack Change Hider, Hide Far Deaths, Watchdog, Event Level Up (der Block) und der Weg ins Spiel ({@code ChatFilters.hides}) -
- * die Teile, die sich etwas merken oder vom Ort abhaengen.
+ * die Teile, die sich etwas merken oder vom Ort abhängen.
  */
 class ChatFiltersMiscTest {
 
@@ -99,7 +99,7 @@ class ChatFiltersMiscTest {
         String[] lines = {"[Sacks] +269 items. (Last 5s.)", "[Sacks] +1 item. (Last 5s.)", "[Sacks] +10,144 items, -812,640 items. (Last 10s.)",
                 "[Sacks] -3 items. (Last 5s.)"};
         assertChatHides(c -> c.hideSacksChange = true, HUB, lines);
-        // Andere Zeilen ueber die Saecke bleiben
+        // Andere Zeilen über die Säcke bleiben
         assertChatShows(c -> c.hideSacksChange = true, HUB, "Moved 9 Enchanted Bone from your Sacks to your inventory.", "[Sacks] something else",
                 "Foo: [Sacks] +269 items. (Last 5s.)");
     }
@@ -115,7 +115,7 @@ class ChatFiltersMiscTest {
             c.hideSacksChange = true;
             c.onlyHideSacksChangeOnGarden = true;
         }, HUB, line);
-        // Die Beschraenkung allein blendet nichts aus
+        // Die Beschränkung allein blendet nichts aus
         assertChatShows(c -> c.onlyHideSacksChangeOnGarden = true, at("Garden"), line);
     }
 
@@ -127,11 +127,11 @@ class ChatFiltersMiscTest {
         ChatTabCategory c = chat(x -> x.hideFarDeaths = true);
         String death = " ☠ ZeroHazel was killed by Ashfang.";
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(death, c, HUB, 100_000L), "never seen");
-        // Gesehen vor fuenf Sekunden: bleibt
+        // Gesehen vor fünf Sekunden: bleibt
         engine.playerSeen("ZeroHazel", 100_000L);
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(death, c, HUB, 105_000L), "seen five seconds ago");
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(death, c, HUB, 130_000L), "seen exactly 30 seconds ago");
-        // Mehr als dreissig Sekunden her: weg
+        // Mehr als dreißig Sekunden her: weg
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(death, c, HUB, 130_001L), "seen 30.001 seconds ago");
         // Ein anderer Spieler war nie da
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(" ☠ Someone burned to death.", c, HUB, 105_000L), "someone else");

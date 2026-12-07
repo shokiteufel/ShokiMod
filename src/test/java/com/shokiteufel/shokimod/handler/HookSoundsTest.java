@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Hook display > Quiet other sounds (28.11.2026): Solange der eigene Haken draussen ist, werden alle Toene leiser - nie der Biss-Ton, nie ein Ton der Mod
+ * Fishing > Hook display > Quiet other sounds (28.11.2026): Solange der eigene Haken draussen ist, werden alle Töne leiser - nie der Biss-Ton, nie ein Ton der Mod
  * selbst ("die Sounds, die von ShokiMod kommen, sollen weiterhin abgespielt werden"), nie einer, den die Stummschaltung ohnehin verschluckt.
  */
 class HookSoundsTest {
@@ -47,7 +47,7 @@ class HookSoundsTest {
 
     @Test
     void aSoundTheMuteSwallowsAnywayIsLeftAlone() {
-        // Die Stummschaltung erkennt das Reindrake-Geschenk an der unveraenderten Lautstaerke 0,5
+        // Die Stummschaltung erkennt das Reindrake-Geschenk an der unveränderten Lautstärke 0,5
         assertFalse(HookSounds.shouldQuiet(true, false, true, false, true));
     }
 
@@ -59,7 +59,7 @@ class HookSoundsTest {
 
     @Test
     void theAuraAloneQuietsWithItsOwnAmountAndWithoutAHook() {
-        // Wunsch des Users (28.11.): in der Frozen-Blaze-Kategorie, unabhaengig von der anderen - zwischen den Wuerfen gibt es keinen Haken
+        // Wunsch des Users (28.11.): in der Frozen-Blaze-Kategorie, unabhängig von der anderen - zwischen den Würfen gibt es keinen Haken
         assertEquals(100f, HookSounds.percentFor(false, 50f, true, 100f), 1e-6f, "kein Haken, die Aura wirkt: nur der Anteil von Frozen Blaze");
         assertEquals(60f, HookSounds.percentFor(false, 50f, true, 60f), 1e-6f);
     }

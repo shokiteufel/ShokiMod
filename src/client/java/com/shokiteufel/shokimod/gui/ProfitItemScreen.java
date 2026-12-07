@@ -20,21 +20,21 @@ import java.util.Locale;
 
 /**
  * Die Liste des Profit-Trackers: was gefunden wurde, was davon im Kasten steht und
- * wie jedes Stueck zu Geld gemacht wird.
+ * wie jedes Stück zu Geld gemacht wird.
  *
  * Eine Zeile je Fund. Links der Name mit Haken - ein Klick nimmt ihn heraus oder
  * holt ihn herein, je nachdem, welche Betriebsart eingestellt ist. Rechts daneben
- * die Verkaufsart: Default, Insta, Order, NPC, Custom, im Kreis. Default heisst,
+ * die Verkaufsart: Default, Insta, Order, NPC, Custom, im Kreis. Default heißt,
  * dass das Item der Voreinstellung des Kastens folgt; sie steht oben, damit man sie
  * sieht, bevor man vierzig Items einzeln einstellt.
  *
- * Bei Custom erscheint ein Feld fuer den eigenen Preis je Stueck. Kurzformen sind
- * erlaubt - 550k und 1.2m werden gelesen wie ueberall sonst in dieser Mod. Bleibt
+ * Bei Custom erscheint ein Feld für den eigenen Preis je Stück. Kurzformen sind
+ * erlaubt - 550k und 1.2m werden gelesen wie überall sonst in dieser Mod. Bleibt
  * das Feld leer, gilt weiter der Marktpreis; so steht nach einem versehentlichen
  * Klick keine Null im Kasten.
  *
- * Aufgelistet wird, was seit dem Reset tatsaechlich angekommen ist. Eine Liste
- * aller 5.000 SkyBlock-Items waere nutzlos: man richtet sie fuer den Lauf ein, den
+ * Aufgelistet wird, was seit dem Reset tatsächlich angekommen ist. Eine Liste
+ * aller 5.000 SkyBlock-Items wäre nutzlos: man richtet sie für den Lauf ein, den
  * man gerade macht.
  */
 public class ProfitItemScreen extends Screen {
@@ -42,9 +42,9 @@ public class ProfitItemScreen extends Screen {
     private static final int ROW_HEIGHT = 22;
     private static final int NAME_WIDTH = 210;
     private static final int MODE_WIDTH = 64;
-    /** Der Knopf fuer "als was gezaehlt wird" - schmal, es stehen nur zwei Zeichen drin */
+    /** Der Knopf für "als was gezählt wird" - schmal, es stehen nur zwei Zeichen drin */
     private static final int CRAFT_WIDTH = 40;
-    /** Der Knopf fuer den eigenen Klang - ein Zeichen breit, links vor der Ware */
+    /** Der Knopf für den eigenen Klang - ein Zeichen breit, links vor der Ware */
     private static final int SOUND_WIDTH = 20;
     private static final int PRICE_WIDTH = 72;
     private static final int LIST_TOP = 74;
@@ -63,19 +63,19 @@ public class ProfitItemScreen extends Screen {
     }
 
     /**
-     * Die Reihenfolge, die beim Oeffnen dieses Fensters galt: wertvollste Ware zuerst, so wie der Kasten sie ordnet.
+     * Die Reihenfolge, die beim Öffnen dieses Fensters galt: wertvollste Ware zuerst, so wie der Kasten sie ordnet.
      *
-     * Sie wird einmal festgehalten und bleibt, bis das Fenster zu ist. Wer die Verkaufsart oder die Stufe einer Ware aendert,
-     * aendert ihren Wert - und die Zeile sprang dann unter der Maus davon, noch bevor man die naechste Ware einstellen konnte.
-     * Beim naechsten Oeffnen ist es ein neues Fenster und die Preisreihenfolge gilt wieder.
+     * Sie wird einmal festgehalten und bleibt, bis das Fenster zu ist. Wer die Verkaufsart oder die Stufe einer Ware ändert,
+     * ändert ihren Wert - und die Zeile sprang dann unter der Maus davon, noch bevor man die nächste Ware einstellen konnte.
+     * Beim nächsten Öffnen ist es ein neues Fenster und die Preisreihenfolge gilt wieder.
      */
     private final List<String> order = new ArrayList<>();
     private final java.util.Set<String> ordered = new java.util.HashSet<>();
 
     // Die Liste, einmal gebaut und gehalten (vorher baute das Bild sie bis zu viermal je Bild neu: Kopie aller Kennungen, Namen klein
-    // geschrieben, Sortierung). Eingaben: der Zaehlstand des Trackers (ProfitTracker hat keinen Versionszaehler - Identitaet und Groesse
-    // der Zaehl-Tabelle zeigen, dass Funde dazukamen oder wegfielen, und sonst gilt die Obergrenze von einer Sekunde, falls sich nur
-    // ein Vorzeichen oder eine Menge geaendert hat), der Suchtext dieses Fensters und jeder init() (jede Eingabe endet in rebuild()).
+    // geschrieben, Sortierung). Eingaben: der Zählstand des Trackers (ProfitTracker hat keinen Versionszähler - Identität und Größe
+    // der Zähl-Tabelle zeigen, dass Funde dazukamen oder wegfielen, und sonst gilt die Obergrenze von einer Sekunde, falls sich nur
+    // ein Vorzeichen oder eine Menge geändert hat), der Suchtext dieses Fensters und jeder init() (jede Eingabe endet in rebuild()).
     private List<String> sichtbar;
     private java.util.Map<String, Integer> sichtbarQuelle;
     private int sichtbarGroesse = -1;
@@ -83,7 +83,7 @@ public class ProfitItemScreen extends Screen {
     private long sichtbarAt;
     private static final long SICHTBAR_MILLIS = 1_000L;
 
-    /** Alle Funde in der Reihenfolge dieses Fensters; was waehrend es offen ist neu dazukommt, steht unten (nach Wert untereinander) */
+    /** Alle Funde in der Reihenfolge dieses Fensters; was während es offen ist neu dazukommt, steht unten (nach Wert untereinander) */
     private List<String> visible() {
         long now = System.currentTimeMillis();
         java.util.Map<String, Integer> quelle = ProfitTracker.activeCounts();
@@ -100,13 +100,13 @@ public class ProfitItemScreen extends Screen {
         List<String> fresh = new ArrayList<>();
         for (String itemId : ProfitTracker.seen()) {
             int menge = ProfitTracker.countOf(itemId);
-            // Auch was im Minus steht (Koeder, Schluessel, Lagerfeuer): Wer seine Schluessel
-            // selbst baut, traegt hier ein, was sie ihn kosten
+            // Auch was im Minus steht (Köder, Schlüssel, Lagerfeuer): Wer seine Schlüssel
+            // selbst baut, trägt hier ein, was sie ihn kosten
             if (menge == 0 || (menge < 0 && !ProfitTracker.mayBeNegative(itemId))) continue;
             present.add(itemId);
             if (!ordered.contains(itemId)) fresh.add(itemId);
         }
-        // Zum ersten Mal gesehen (beim Oeffnen: alle): in der Preisreihenfolge hinten anhaengen
+        // Zum ersten Mal gesehen (beim Öffnen: alle): in der Preisreihenfolge hinten anhängen
         if (!fresh.isEmpty()) {
             fresh.sort(Comparator.comparingDouble((String id) -> worth(id)).reversed()
                     .thenComparing(ProfitTracker::nameOf));
@@ -149,7 +149,7 @@ public class ProfitItemScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heisst: Suche, Schalter oder eine Ware haben sich geaendert - die Liste neu bauen lassen
+        // Jeder Neuaufbau heißt: Suche, Schalter oder eine Ware haben sich geändert - die Liste neu bauen lassen
         sichtbar = null;
         page = Math.min(page, pageCount() - 1);
 
@@ -169,7 +169,7 @@ public class ProfitItemScreen extends Screen {
         addRenderableWidget(search);
 
         // Die Betriebsart steht neben dem Suchfeld: sie entscheidet, was ein Klick
-        // auf eine Zeile ueberhaupt bedeutet
+        // auf eine Zeile überhaupt bedeutet
         addRenderableWidget(Button.builder(selectionLabel(), button -> {
             cfg().selection = cfg().selection == ModConfig.ProfitSelection.ALL
                     ? ModConfig.ProfitSelection.PICKED : ModConfig.ProfitSelection.ALL;
@@ -182,8 +182,8 @@ public class ProfitItemScreen extends Screen {
             String itemId = items.get(start + i);
             int y = LIST_TOP + i * ROW_HEIGHT;
 
-            // Ganz links der Klang: Ein Klick oeffnet dieselbe Liste wie bei den Alarmen,
-            // und was dort gewaehlt wird, laeuft beim naechsten Fund dieser Ware
+            // Ganz links der Klang: Ein Klick öffnet dieselbe Liste wie bei den Alarmen,
+            // und was dort gewählt wird, läuft beim nächsten Fund dieser Ware
             Button sound = Button.builder(soundLabel(itemId), button -> {
                 if (minecraft != null) {
                     minecraft.setScreenAndShow(new SoundPickerScreen(this,
@@ -206,7 +206,7 @@ public class ProfitItemScreen extends Screen {
                 rebuild();
             }).bounds(left + SOUND_WIDTH + 8 + NAME_WIDTH, y, MODE_WIDTH, 20).build());
 
-            // Als was die Ware zaehlt: so wie sie ist, eine Stufe hoeher, zwei Stufen
+            // Als was die Ware zählt: so wie sie ist, eine Stufe höher, zwei Stufen
             Button craft = Button.builder(craftLabel(itemId), button -> {
                 ProfitTracker.setCountAs(itemId, nextTier(itemId));
                 rebuild();
@@ -214,7 +214,7 @@ public class ProfitItemScreen extends Screen {
             craft.setTooltip(craftTooltip(itemId));
             addRenderableWidget(craft);
 
-            // Das Feld gehoert nur zu Custom - sonst stuenden vierzig leere Kaesten da
+            // Das Feld gehört nur zu Custom - sonst stünden vierzig leere Kästen da
             if (ProfitTracker.hasOwnMode(itemId) && ProfitTracker.modeOf(itemId) == SellMode.CUSTOM) {
                 EditBox price = new EditBox(font,
                         left + SOUND_WIDTH + 16 + NAME_WIDTH + MODE_WIDTH + CRAFT_WIDTH, y,
@@ -285,7 +285,7 @@ public class ProfitItemScreen extends Screen {
         String ziel = ProfitTracker.countAsOf(itemId);
         List<String> stufen = ProfitTracker.upgradeTiers(itemId);
         if (ziel == null) {
-            // Keine eigene Einstellung, aber eine Stufe darueber zieht diese Ware mit hoch
+            // Keine eigene Einstellung, aber eine Stufe darüber zieht diese Ware mit hoch
             String geerbt = ProfitTracker.inheritedTarget(itemId);
             if (geerbt != null && stufen.indexOf(geerbt) >= 0) {
                 return Component.literal("(x" + (stufen.indexOf(geerbt) + 1) + ")")
@@ -302,7 +302,7 @@ public class ProfitItemScreen extends Screen {
                 .withStyle(ChatFormatting.AQUA);
     }
 
-    /** Am Mauszeiger steht, was der Knopf bedeutet - im Knopf ist dafuer kein Platz */
+    /** Am Mauszeiger steht, was der Knopf bedeutet - im Knopf ist dafür kein Platz */
     private static net.minecraft.client.gui.components.Tooltip craftTooltip(String itemId) {
         List<String> stufen = ProfitTracker.upgradeTiers(itemId);
         if (stufen.isEmpty()) {
@@ -325,7 +325,7 @@ public class ProfitItemScreen extends Screen {
         return net.minecraft.client.gui.components.Tooltip.create(Component.literal(text.toString()));
     }
 
-    /** Der naechste Schritt des Knopfes: aus, x1, x2, wieder aus */
+    /** Der nächste Schritt des Knopfes: aus, x1, x2, wieder aus */
     private static String nextTier(String itemId) {
         List<String> stufen = ProfitTracker.upgradeTiers(itemId);
         if (stufen.isEmpty()) return null;
@@ -341,7 +341,7 @@ public class ProfitItemScreen extends Screen {
                 .withStyle(picked ? ChatFormatting.AQUA : ChatFormatting.GRAY);
     }
 
-    /** Haken, Name, Stueckzahl und was der Stapel gerade bringt */
+    /** Haken, Name, Stückzahl und was der Stapel gerade bringt */
     private Component rowLabel(String itemId) {
         boolean on = ProfitTracker.shown(itemId);
         double value = worth(itemId);
@@ -353,7 +353,7 @@ public class ProfitItemScreen extends Screen {
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
     }
 
-    /** Lieber den Namen kuerzen als den Preis aus dem Knopf schieben */
+    /** Lieber den Namen kürzen als den Preis aus dem Knopf schieben */
     private String trimToWidth(String text, String tail) {
         int room = NAME_WIDTH - 12 - font.width(tail);
         if (font.width(text) <= room) return text;
@@ -405,7 +405,7 @@ public class ProfitItemScreen extends Screen {
                         : "Everything but hidden: click an item to take it out"),
                 centerX, 60, 0xFFAAAAAA);
 
-        // Die Liste liegt fertig vor (neu gebaut nur bei Aenderung, siehe visible()); der Fuss mit der Betriebsart wird nur bei Wechsel gebaut
+        // Die Liste liegt fertig vor (neu gebaut nur bei Änderung, siehe visible()); der Fuß mit der Betriebsart wird nur bei Wechsel gebaut
         List<String> liste = visible();
         boolean leer = liste.isEmpty();
         graphics.centeredText(font, leer
@@ -419,7 +419,7 @@ public class ProfitItemScreen extends Screen {
         }
     }
 
-    /** "Default follows the panel setting: INSTANT_SELL" - gebaut nur, wenn sich die Voreinstellung des Kastens aendert */
+    /** "Default follows the panel setting: INSTANT_SELL" - gebaut nur, wenn sich die Voreinstellung des Kastens ändert */
     private final FensterText.Gemerkt fuss = new FensterText.Gemerkt();
 
     private Component fussText() {

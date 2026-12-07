@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Rechner fuer die Zahlenschilder: Zahlen, k/m/b/t, Rangfolge, Klammern, Fehler, die Schreibweise des Ergebnisses und was beim Fertigmachen ins Schild kommt. */
+/** Der Rechner für die Zahlenschilder: Zahlen, k/m/b/t, Rangfolge, Klammern, Fehler, die Schreibweise des Ergebnisses und was beim Fertigmachen ins Schild kommt. */
 class InputCalculatorTest {
 
     private static double value(String input) {

@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Profit tracker: der Wert hinter "+N more" und die Zeilen des Tooltips darueber (Wunsch des Users, 4.12., Bild des Kastens mit "+130 more": "bei +x Other noch den Wert der Other Items auflisten,
- * und wenn man das Inventar aufhat und drueberhovert, soll aufgelistet werden, welche Items mit welchem Wert"). Das Zeichnen braucht das Spiel und ist hier nicht pruefbar.
+ * Profit tracker: der Wert hinter "+N more" und die Zeilen des Tooltips darüber (Wunsch des Users, 4.12., Bild des Kastens mit "+130 more": "bei +x Other noch den Wert der Other Items auflisten,
+ * und wenn man das Inventar aufhat und drüberhovert, soll aufgelistet werden, welche Items mit welchem Wert"). Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
  */
 class ProfitHudRestTest {
 
@@ -39,7 +39,7 @@ class ProfitHudRestTest {
 
     @Test
     void theRestLeavesOutTheNegativeRowsAndTheOnesInTheList() {
-        // Wie im Bild des Users: zehn in der Liste, danach viele Waren, ganz hinten die verbrauchten Koeder (wertvollste zuerst, die Minusposten am Ende)
+        // Wie im Bild des Users: zehn in der Liste, danach viele Waren, ganz hinten die verbrauchten Köder (wertvollste zuerst, die Minusposten am Ende)
         List<ProfitTracker.Row> rows = new ArrayList<>();
         for (int i = 0; i < 60; i++) rows.add(row("ID" + i, "Item " + i, 1, 1_000_000.0 - i, true));
         rows.add(row("WHALE_BAIT", "Whale Bait", -900, -8_000_000.0, true));

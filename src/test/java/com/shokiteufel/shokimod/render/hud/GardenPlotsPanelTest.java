@@ -9,10 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Karte der Plots als Raster (28.11.2026, "eher wie das Fenster Configure Plots"): Mass, Klick auf ein Feld, Rahmen, Grund und die Zeile unter dem Raster */
+/** Die Karte der Plots als Raster (28.11.2026, "eher wie das Fenster Configure Plots"): Maß, Klick auf ein Feld, Rahmen, Grund und die Zeile unter dem Raster */
 class GardenPlotsPanelTest {
 
-    // ------------------------------------------------------------------ Mass
+    // ------------------------------------------------------------------ Maß
 
     @Test
     void theGridIsFiveFieldsWideAndHigh() {

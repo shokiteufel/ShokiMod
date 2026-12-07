@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Drop-Zeilen und Funde zusammenfuehren (Chatzeile gegen Platz-Update), in beiden Reihenfolgen, und das Stash-Fenster. */
+/** Drop-Zeilen und Funde zusammenführen (Chatzeile gegen Platz-Update), in beiden Reihenfolgen, und das Stash-Fenster. */
 class FundBuchTest {
     private static final List<String> FLASH = List.of("ENCHANTMENT_FLASH_1", "ENCHANTMENT_ULTIMATE_FLASH_1");
 
@@ -56,13 +56,13 @@ class FundBuchTest {
         assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 1_050L), "schon aus der Zeile gebucht");
         assertEquals(50, buch.fenster(), "das Platz-Update kam 50 Pakete nach der Zeile: das Fenster waechst darauf");
 
-        // die naechste Zeile wartet entsprechend laenger
+        // die nächste Zeile wartet entsprechend länger
         buch.dropZeile(FLASH, 1, 2_000L);
         assertTrue(buch.takt(2_050L).isEmpty());
         assertEquals(1, buch.takt(2_051L).size());
     }
 
-    /** Mitschnitt Schiggy 08.11., "Clipped Wings": Platz-Update 84 Pakete nach der Zeile, mit festem Fenster 19/78 zaehlte der Drop doppelt. */
+    /** Mitschnitt Schiggy 08.11., "Clipped Wings": Platz-Update 84 Pakete nach der Zeile, mit festem Fenster 19/78 zählte der Drop doppelt. */
     @Test
     void theMeasuredLongestDelayOf84PacketsIsPairedNotCountedTwice() {
         FundBuch echt = new FundBuch(com.shokiteufel.shokimod.paket.kern.Kern.DROP_FENSTER_STANDARD,
@@ -72,13 +72,13 @@ class FundBuchTest {
         assertEquals(1, echt.fund("CLIPPED_WINGS", 1, 1_084L), "der Fund belegt die Zeile und zaehlt einmal");
         assertEquals(0, echt.wartend());
 
-        // und kam das Update noch spaeter, nach dem Nachtrag: gebucht ist gebucht
+        // und kam das Update noch später, nach dem Nachtrag: gebucht ist gebucht
         echt.dropZeile(List.of("CLIPPED_WINGS"), 1, 5_000L);
         assertEquals(1, echt.takt(5_085L).size(), "nachgetragen");
         assertEquals(0, echt.fund("CLIPPED_WINGS", 1, 5_150L), "65 Pakete nach dem Nachtrag: schon gebucht");
     }
 
-    /** Das Fenster lernt, aber die Aufbewahrung der Nachtraege muss mitwachsen, sonst stoppt das Lernen bei {@code spaet}. */
+    /** Das Fenster lernt, aber die Aufbewahrung der Nachträge muss mitwachsen, sonst stoppt das Lernen bei {@code spaet}. */
     @Test
     void theKeepTimeOfARescueGrowsWithTheLearnedWindow() {
         buch.dropZeile(FLASH, 1, 1_000L);
@@ -142,7 +142,7 @@ class FundBuchTest {
         assertEquals(1, buch.wartend());
     }
 
-    /** Ein Sack-Fund kommt aus einer Sammelmeldung ("Last 21s"); er bekommt keine Uhr und belegt keine spaetere, unabhaengige Zeile. */
+    /** Ein Sack-Fund kommt aus einer Sammelmeldung ("Last 21s"); er bekommt keine Uhr und belegt keine spätere, unabhängige Zeile. */
     @Test
     void aFindWithoutAClockKeepsOnlyThePacketWindow() {
         buch.fund("ENCHANTED_STRING", 1, 1_000L, 0L);

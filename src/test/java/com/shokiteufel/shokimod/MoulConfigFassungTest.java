@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * Ursache war: Der Zweig 26.3.x lieferte {@code modern-26.2} mit. Die ruft {@code InputConstants.isKeyDown(Window, int)} auf, das es auf
  * 26.3 (SDL statt GLFW) nicht gibt - {@code NoSuchMethodError} in jedem Frame, sobald das Einstellungsfenster offen ist. Beim Bauen und beim
- * Start faellt das nicht auf, nur beim Oeffnen des Fensters. Dieser Test liest die Baudatei und die Versionsdatei und vergleicht
+ * Start fällt das nicht auf, nur beim Öffnen des Fensters. Dieser Test liest die Baudatei und die Versionsdatei und vergleicht
  * "Haupt.Neben" der Spielversion mit dem Namen der Fassung ({@code modern-26.3} zu {@code minecraft_version=26.3}).
  */
 class MoulConfigFassungTest {

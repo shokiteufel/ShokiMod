@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Alle 68 Vorlagen von Chatzeilen mit Menge und Beute-Wort aus Schiggys Aufnahmen vom 09.11. (113246, 131537, 150546; rund neun Stunden):
- * Jede Familie wird richtig gelesen oder richtig uebergangen. Kommt eine neue Form dazu, steht sie hier nicht - dann fehlt sie dem Parser auch.
+ * Jede Familie wird richtig gelesen oder richtig übergangen. Kommt eine neue Form dazu, steht sie hier nicht - dann fehlt sie dem Parser auch.
  */
 class ZeilenFundeMitschnittTest {
 

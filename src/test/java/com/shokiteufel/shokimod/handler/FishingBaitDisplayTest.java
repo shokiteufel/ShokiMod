@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Wunsch des Users (26.11.): der Koeder-Kasten wie bei SkyHanni ("Fishing Bait Display"): Der Koeder liegt im letzten Platz der Leiste, und in
+ * Wunsch des Users (26.11.): der Köder-Kasten wie bei SkyHanni ("Fishing Bait Display"): Der Köder liegt im letzten Platz der Leiste, und in
  * seiner Beschreibung steht "Bait Remaining: 49".
  */
 class FishingBaitDisplayTest {

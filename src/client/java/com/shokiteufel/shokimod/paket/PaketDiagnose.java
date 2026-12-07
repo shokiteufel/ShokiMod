@@ -14,15 +14,15 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import org.slf4j.Logger;
 
 /**
- * Pruefstand der Paket-Schicht, nur mit {@code -Dshokimod.pakete=...} oder der Datei
+ * Prüfstand der Paket-Schicht, nur mit {@code -Dshokimod.pakete=...} oder der Datei
  * {@code logs/shokimod-pakete/diagnose.txt} im Spielordner (ohne einen der beiden Schalter passiert nichts und nichts
  * kostet etwas). Werte, auch kombinierbar ({@code zaehlen,reihenfolge}):
  * <ul>
- *   <li>{@code zaehlen}: alle 10 s eine Logzeile mit Zahl der Pakete, dem groessten Tick und den haeufigsten Typen.
- *       Meldet zusaetzlich, wenn gar keine Pakete ankommen (Abgriff nicht eingehaengt).</li>
- *   <li>{@code reihenfolge}: prueft an Chatnachrichten, dass die Phasen zur Spielreihenfolge passen: {@code VOR}, dann
+ *   <li>{@code zaehlen}: alle 10 s eine Logzeile mit Zahl der Pakete, dem größten Tick und den häufigsten Typen.
+ *       Meldet zusätzlich, wenn gar keine Pakete ankommen (Abgriff nicht eingehängt).</li>
+ *   <li>{@code reihenfolge}: prüft an Chatnachrichten, dass die Phasen zur Spielreihenfolge passen: {@code VOR}, dann
  *       das Chatereignis von Fabric, dann {@code NACH}. Meldet die Zahlen alle 10 s und die ersten Abweichungen.</li>
- *   <li>{@code alle} (mit {@code zaehlen}): die ganze Typ-Tabelle statt der sechs haeufigsten. {@code zaehlen} zaehlt
+ *   <li>{@code alle} (mit {@code zaehlen}): die ganze Typ-Tabelle statt der sechs häufigsten. {@code zaehlen} zählt
  *       eingehende Spielpakete getrennt von allem anderen (ausgehend, Handshake, Login, Konfiguration) und gibt beim
  *       Trennen die Summe der Verbindung je Richtung, Phase und Typ aus ({@code ein|aus/PHASE:Klasse xN}).</li>
  *   <li>{@code ablauf}: schreibt jedes Paket in der Reihenfolge des Busses in {@code logs/shokimod-pakete/bus-ablauf.txt}
@@ -36,7 +36,7 @@ public final class PaketDiagnose {
     private static final long FENSTER_NANOS = 10_000_000_000L;
 
     private static final Map<Class<?>, int[]> ZAEHLER = new HashMap<>();
-    /** Ausgehende Pakete und eingehende ausserhalb der Spiel-Phase, Schluessel {@code ein|aus/PHASE:Klasse}. */
+    /** Ausgehende Pakete und eingehende außerhalb der Spiel-Phase, Schlüssel {@code ein|aus/PHASE:Klasse}. */
     private static final Map<String, int[]> ZAEHLER_ANDERE = new HashMap<>();
     /** Alle Pakete der laufenden Verbindung nach {@code ein|aus/PHASE:Klasse}; wird beim Trennen ausgegeben und geleert. */
     private static final Map<String, int[]> GESAMT = new HashMap<>();
@@ -66,7 +66,7 @@ public final class PaketDiagnose {
     /**
      * Die Schalter der Diagnose: zuerst {@code -Dshokimod.pakete=...}; ist der nicht gesetzt, die erste nicht leere Zeile
      * (ohne Kommentarzeilen mit {@code #}) der Datei {@code <Spielordner>/logs/shokimod-pakete/diagnose.txt}. Die Datei ist der
-     * bequeme Weg in einem Launcher, in dem man keine Startoptionen setzen will; sie loeschen oder leeren schaltet die
+     * bequeme Weg in einem Launcher, in dem man keine Startoptionen setzen will; sie löschen oder leeren schaltet die
      * Diagnose wieder ab. Ohne beides: aus, und die Diagnose kostet nichts.
      */
     private static String modusLesen() {
@@ -88,7 +88,7 @@ public final class PaketDiagnose {
 
     /**
      * Die erste Zeile mit Inhalt, die kein Kommentar ({@code #}) ist, kleingeschrieben; sonst leer. Eine Byte-Order-Marke am
-     * Dateianfang (die Windows-Editoren wie Notepad und mancher Skriptaufruf setzen) wird ueberlesen: Sie ist kein Leerzeichen
+     * Dateianfang (die Windows-Editoren wie Notepad und mancher Skriptaufruf setzen) wird überlesen: Sie ist kein Leerzeichen
      * und liesse sonst eine Kommentarzeile wie einen Schalter aussehen.
      */
     static String modusAusZeilen(java.util.List<String> zeilen) {
@@ -130,13 +130,13 @@ public final class PaketDiagnose {
         return name.substring(name.lastIndexOf('.') + 1);
     }
 
-    /** Schluessel {@code ein|aus/PHASE:Klasse} (zum Beispiel {@code aus/PLAY:ServerboundMovePlayerPacket$Pos}). */
+    /** Schlüssel {@code ein|aus/PHASE:Klasse} (zum Beispiel {@code aus/PLAY:ServerboundMovePlayerPacket$Pos}). */
     private static String schluessel(net.minecraft.network.protocol.Packet<?> paket, PaketKopf kopf) {
         return (kopf.richtung() == PaketRichtung.EINGEHEND ? "ein/" : "aus/")
                 + (kopf.protokoll() == null ? "?" : kopf.protokoll().name()) + ":" + kurzname(paket.getClass());
     }
 
-    /** Beim Trennen: alle Pakete dieser Verbindung je Richtung, Phase und Typ, fuer den Vergleich mit dem Recorder. */
+    /** Beim Trennen: alle Pakete dieser Verbindung je Richtung, Phase und Typ, für den Vergleich mit dem Recorder. */
     private static void summeAusgeben() {
         if (GESAMT.isEmpty()) {
             return;
@@ -172,7 +172,7 @@ public final class PaketDiagnose {
                 ablaufLeeren();
             });
         } catch (java.io.IOException e) {
-            LOG.warn("ShokiMod Pakete: Ablaufdatei nicht geoeffnet", e);
+            LOG.warn("ShokiMod Pakete: Ablaufdatei nicht geöffnet", e);
         }
     }
 
@@ -275,7 +275,7 @@ public final class PaketDiagnose {
                     zeilen.append(i == 0 ? "" : " | ").append(index).append(": '")
                             .append(index < a.neu().size() ? a.neu().get(index) : "(weg)").append("'");
                 }
-                LOG.info("ShokiMod Pakete: Seitenleiste '{}' {} Zeilen, geaendert: {}", a.titelNeu(), a.neu().size(), zeilen);
+                LOG.info("ShokiMod Pakete: Seitenleiste '{}' {} Zeilen, geändert: {}", a.titelNeu(), a.neu().size(), zeilen);
             }
         });
         com.shokiteufel.shokimod.paket.zustand.PaketZustaende.tabListe().hoeren((id, name, alt, neu) -> {
@@ -302,25 +302,25 @@ public final class PaketDiagnose {
         double sekunden = (jetzt - fensterStart) / 1e9;
         if (MODUS.contains("zaehlen")) {
             if (pakete == 0 && net.minecraft.client.Minecraft.getInstance().level != null) {
-                LOG.warn("ShokiMod Pakete: in {} s kam kein Paket an, obwohl eine Welt geladen ist: Der Abgriff ist vermutlich nicht eingehaengt",
+                LOG.warn("ShokiMod Pakete: in {} s kam kein Paket an, obwohl eine Welt geladen ist: Der Abgriff ist vermutlich nicht eingehängt",
                         String.format("%.1f", sekunden));
             }
             List<Map.Entry<Class<?>, int[]>> sortiert = new ArrayList<>(ZAEHLER.entrySet());
             sortiert.sort((a, b) -> Integer.compare(b.getValue()[0], a.getValue()[0]));
             StringBuilder top = new StringBuilder();
-            // Mit dem Schalter "alle" (zum Beispiel zaehlen,alle) die ganze Typ-Tabelle statt der sechs haeufigsten
+            // Mit dem Schalter "alle" (zum Beispiel zählen,alle) die ganze Typ-Tabelle statt der sechs häufigsten
             int grenze = MODUS.contains("alle") ? sortiert.size() : 6;
             for (int i = 0; i < Math.min(grenze, sortiert.size()); i++) {
                 top.append(i == 0 ? "" : ", ").append(kurzname(sortiert.get(i).getKey())).append(" x").append(sortiert.get(i).getValue()[0]);
             }
-            LOG.info("ShokiMod Pakete: {} Pakete in {} s, groesster Tick {}, laufende Nummer {}, Tick {}, Fehler {}; haeufigste: {}",
+            LOG.info("ShokiMod Pakete: {} Pakete in {} s, größter Tick {}, laufende Nummer {}, Tick {}, Fehler {}; häufigste: {}",
                     pakete, String.format("%.1f", sekunden), groessterTick, PaketBus.laufendeNummer(), PaketBus.tick(),
                     PaketBus.fehlerGesamt(), top);
             LOG.info("ShokiMod Pakete: Einordnung der eingehenden Spielpakete: eigen {}, fremd {}, gemischt {}, welt {}, ohne Einordnung {}",
                     beziehungen[Beziehung.EIGEN.ordinal()], beziehungen[Beziehung.FREMD.ordinal()],
                     beziehungen[Beziehung.GEMISCHT.ordinal()], beziehungen[Beziehung.WELT.ordinal()], beziehungen[4]);
             java.util.Arrays.fill(beziehungen, 0);
-            // Alles ausserhalb der eingehenden Spiel-Phase: ausgehend sowie Handshake, Login, Konfiguration, Status
+            // Alles außerhalb der eingehenden Spiel-Phase: ausgehend sowie Handshake, Login, Konfiguration, Status
             List<Map.Entry<String, int[]>> weitere = new ArrayList<>(ZAEHLER_ANDERE.entrySet());
             weitere.sort((a, b) -> Integer.compare(b.getValue()[0], a.getValue()[0]));
             StringBuilder weitereText = new StringBuilder();
@@ -328,10 +328,10 @@ public final class PaketDiagnose {
             for (int i = 0; i < Math.min(grenzeWeitere, weitere.size()); i++) {
                 weitereText.append(i == 0 ? "" : ", ").append(weitere.get(i).getKey()).append(" x").append(weitere.get(i).getValue()[0]);
             }
-            LOG.info("ShokiMod Pakete: Weitere {} Pakete in {} s (ausgehend {}), direkt geliefert {} (alle Phasen); haeufigste: {}",
+            LOG.info("ShokiMod Pakete: Weitere {} Pakete in {} s (ausgehend {}), direkt geliefert {} (alle Phasen); häufigste: {}",
                     andere, String.format("%.1f", sekunden), ausgehendImFenster, direktImFenster, weitereText);
             if (pakete > 0 && ausgehendImFenster == 0 && net.minecraft.client.Minecraft.getInstance().level != null) {
-                LOG.warn("ShokiMod Pakete: in {} s kam ein Paket an, aber keines ging hinaus: Der Haken fuer ausgehende Pakete (Connection.sendPacket) ist vermutlich nicht eingehaengt",
+                LOG.warn("ShokiMod Pakete: in {} s kam ein Paket an, aber keines ging hinaus: Der Haken für ausgehende Pakete (Connection.sendPacket) ist vermutlich nicht eingehängt",
                         String.format("%.1f", sekunden));
             }
             ZAEHLER.clear();
@@ -349,10 +349,10 @@ public final class PaketDiagnose {
         if (MODUS.contains("zustand")) {
             var seite = com.shokiteufel.shokimod.paket.zustand.PaketZustaende.seitenleiste();
             var tab = com.shokiteufel.shokimod.paket.zustand.PaketZustaende.tabListe();
-            LOG.info("ShokiMod Pakete: Zustand: Seitenleiste '{}' {} Zeilen ({} Aenderungen), Tab-Liste {} Eintraege, {} Zeilen ({} Anzeigename-Aenderungen), {} Teams",
+            LOG.info("ShokiMod Pakete: Zustand: Seitenleiste '{}' {} Zeilen ({} Änderungen), Tab-Liste {} Einträge, {} Zeilen ({} Anzeigename-Änderungen), {} Teams",
                     seite.titel(), seite.zeilen().size(), seitenleisteAenderungen, tab.anzahl(), tab.zeilen().size(), tabAenderungen,
                     com.shokiteufel.shokimod.paket.zustand.PaketZustaende.teams().anzahl());
-            // Der ganze Stand, fuer den Vergleich mit dem, was ein Server gesendet hat (Zeilen mit " | " getrennt)
+            // Der ganze Stand, für den Vergleich mit dem, was ein Server gesendet hat (Zeilen mit " | " getrennt)
             if (!seite.zeilen().isEmpty()) {
                 LOG.info("ShokiMod Pakete: Zustand-Seitenleiste: {}", String.join(" | ", seite.zeilen()));
             }

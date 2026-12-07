@@ -1,16 +1,16 @@
 """Legt die Handwerks-Rezepte ab, aus denen die Mod den Gewinn rechnet.
 
-Laeuft als GitHub Action. Geholt wird das Verzeichnis von NotEnoughUpdates - rund
+Läuft als GitHub Action. Geholt wird das Verzeichnis von NotEnoughUpdates - rund
 neun Megabyte gepackt, achttausend Item-Dateien, davon gut dreitausend mit Rezept.
-Das gehoert nicht auf den Rechner eines Spielers; heraus faellt eine Datei, die die
+Das gehört nicht auf den Rechner eines Spielers; heraus fällt eine Datei, die die
 Mod in einem Zug holt.
 
-Preise stehen hier bewusst nicht drin. Die Mod fuehrt laengst beide Quellen, die es
-dafuer braucht - den Bazaar und die Auktions-Tiefstpreise -, und beide sind dort
-frischer als alles, was hier alle paar Minuten entstehen koennte. Rezepte aendern
-sich nur, wenn Hypixel etwas aendert.
+Preise stehen hier bewusst nicht drin. Die Mod führt längst beide Quellen, die es
+dafür braucht - den Bazaar und die Auktions-Tiefstpreise -, und beide sind dort
+frischer als alles, was hier alle paar Minuten entstehen könnte. Rezepte ändern
+sich nur, wenn Hypixel etwas ändert.
 
-Zwei Formen kommen vor. Die aeltere legt ein einzelnes Rezept unter "recipe" ab,
+Zwei Formen kommen vor. Die ältere legt ein einzelnes Rezept unter "recipe" ab,
 die neuere eine Liste unter "recipes" - mit Typ, Ausbeute und mitunter einem
 abweichenden Ergebnis. Beide werden gelesen.
 
@@ -19,18 +19,18 @@ neun Felder A1 bis C3; in der Forge eine schlichte Liste unter "inputs", weil do
 kein Gitter steht, sondern nur ein Trichter. Wer nur die Felder liest, sieht von
 der Forge kein einziges Rezept - und genau das war bisher der Fall.
 
-Die Forge zaehlt ausserdem in Kommazahlen: "GLOSSY_GEMSTONE:32.0". Wer daraus
-stumpf eine ganze Zahl machen will, bekommt einen Fehler und faellt auf eins
-zurueck - zweiunddreissig Gemstones waeren zu einem geworden, und die Rechnung
-haette einen Gewinn behauptet, den es nicht gibt.
+Die Forge zählt außerdem in Kommazahlen: "GLOSSY_GEMSTONE:32.0". Wer daraus
+stumpf eine ganze Zahl machen will, bekommt einen Fehler und fällt auf eins
+zurück - zweiunddreißig Gemstones wären zu einem geworden, und die Rechnung
+hätte einen Gewinn behauptet, den es nicht gibt.
 
-Mit den Forge-Rezepten kommt die Dauer mit, in Sekunden. Ohne sie waere ein
-Gewinn nichtssagend: Zehn Millionen in dreissig Sekunden und zehn Millionen in
-fuenfzig Stunden sind nicht dasselbe Geschaeft.
+Mit den Forge-Rezepten kommt die Dauer mit, in Sekunden. Ohne sie wäre ein
+Gewinn nichtssagend: Zehn Millionen in dreißig Sekunden und zehn Millionen in
+fünfzig Stunden sind nicht dasselbe Geschäft.
 
-Die neun Felder eines Rezepts werden zusammengefasst: Fuenfmal "STRING:32" in
+Die neun Felder eines Rezepts werden zusammengefasst: Fünfmal "STRING:32" in
 verschiedenen Feldern ist einmal 160 String. Das spart Platz und ist ohnehin die
-Zahl, die zaehlt.
+Zahl, die zählt.
 
     python craftprofit.py [ziel.json]
 """
@@ -62,13 +62,13 @@ MAX_ZUTATEN = 9
 
 
 def holen() -> Path:
-    """Das Verzeichnis holen und auspacken. Gibt den Ordner mit den Items zurueck."""
+    """Das Verzeichnis holen und auspacken. Gibt den Ordner mit den Items zurück."""
     ziel = Path(tempfile.mkdtemp(prefix="neu-repo-"))
     anfrage = urllib.request.Request(REPO, headers=KOPF)
     with urllib.request.urlopen(anfrage, timeout=300) as antwort:
         daten = antwort.read()
     with tarfile.open(fileobj=io.BytesIO(daten), mode="r:gz") as tar:
-        # Nur die Item-Dateien - alles andere waere Ballast
+        # Nur die Item-Dateien - alles andere wäre Ballast
         mitglieder = [m for m in tar.getmembers()
                       if "/items/" in m.name and m.name.endswith(".json")]
         tar.extractall(ziel, members=mitglieder, filter="data")
@@ -79,10 +79,10 @@ def holen() -> Path:
 
 
 def anzahl_aus(text: str) -> int:
-    """"32" und "32.0" sind beide zweiunddreissig.
+    """"32" und "32.0" sind beide zweiunddreißig.
 
-    Die Forge schreibt Kommazahlen. int() wirft darauf, und der alte Rueckfall auf
-    eins haette aus zweiunddreissig Gemstones einen gemacht.
+    Die Forge schreibt Kommazahlen. int() wirft darauf, und der alte Rückfall auf
+    eins hätte aus zweiunddreißig Gemstones einen gemacht.
     """
     try:
         return int(float(text))
@@ -95,9 +95,9 @@ def kennung_aus(text: str) -> str:
     kennung = text.split(":")[0].split(";")[0].strip()
     # Das Verzeichnis schreibt alte Minecraft-Varianten mit Bindestrich, der
     # Bazaar mit Doppelpunkt: RAW_FISH-1 dort ist RAW_FISH:1 hier, beides Raw
-    # Salmon. Wer das nicht umschreibt, findet fuer ein Viertel aller Varianten
-    # keinen Preis - bei Whale Bait war genau das der Grund fuer "no price".
-    # Abschneiden waere falsch: RAW_FISH ist Raw Cod und kostet etwas anderes
+    # Salmon. Wer das nicht umschreibt, findet für ein Viertel aller Varianten
+    # keinen Preis - bei Whale Bait war genau das der Grund für "no price".
+    # Abschneiden wäre falsch: RAW_FISH ist Raw Cod und kostet etwas anderes
     m = VARIANTE.match(kennung)
     return m.group("basis") + ":" + m.group("nr") if m else kennung
 
@@ -159,7 +159,7 @@ def lesen(ordner: Path) -> dict:
         if not eigen:
             continue
         # Auch hier die Varianten-Schreibweise angleichen, sonst steht der Name unter
-        # "RAW_FISH-1" und die Zutat heisst "RAW_FISH:1" - und im Fenster stuende die
+        # "RAW_FISH-1" und die Zutat heißt "RAW_FISH:1" - und im Fenster stünde die
         # nackte Kennung statt "Raw Salmon"
         m = VARIANTE.match(eigen)
         if m:
@@ -185,12 +185,12 @@ def lesen(ordner: Path) -> dict:
             z = zutaten(feld)
             if not z or len(z) > MAX_ZUTATEN or menge <= 0:
                 continue
-            # Ein Rezept, das sich selbst als Zutat hat, fuehrt zu nichts
+            # Ein Rezept, das sich selbst als Zutat hat, führt zu nichts
             if ergebnis in z:
                 continue
             eintrag = {"a": art, "c": menge, "z": z}
             # Nur wo es eine gibt: Neunzehn Zwanzigstel der Rezepte haben keine
-            # Dauer, und eine Null je Zeile waere unnoetiger Ballast in der Datei
+            # Dauer, und eine Null je Zeile wäre unnötiger Ballast in der Datei
             if dauer > 0:
                 eintrag["d"] = dauer
             rezepte[ergebnis].append(eintrag)
@@ -213,7 +213,7 @@ def main() -> int:
         return 1
 
     # Nur Namen behalten, die wirklich vorkommen: als Ergebnis oder als Zutat.
-    # Achttausend Anzeigenamen waeren dreimal so viel Datei fuer nichts
+    # Achttausend Anzeigenamen wären dreimal so viel Datei für nichts
     gebraucht = set(rezepte)
     for liste in rezepte.values():
         for r in liste:

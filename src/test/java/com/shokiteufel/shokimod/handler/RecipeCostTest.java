@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Recipe cost (28.11.2026, Wunsch des Users: "ueber dem Craft-Fenster die Craft-Kosten, mit einem Knopf fuer Insta Buy oder Buy Order, fuer alle Crafts"): die Rechnung und das
+ * Recipe cost (28.11.2026, Wunsch des Users: "über dem Craft-Fenster die Craft-Kosten, mit einem Knopf für Insta Buy oder Buy Order, für alle Crafts"): die Rechnung und das
  * Erkennen des Rezept-Fensters. Das Lesen des Fensters selbst und die Preise vom Basar brauchen das Spiel.
  */
 class RecipeCostTest {
@@ -33,7 +33,7 @@ class RecipeCostTest {
         };
     }
 
-    // ------------------------------------------------------------------ die Plaetze
+    // ------------------------------------------------------------------ die Plätze
 
     @Test
     void theIngredientsSitInTheThreeByThreeGridOfTheSixRowWindow() {
@@ -138,7 +138,7 @@ class RecipeCostTest {
         assertEquals(1, RecipeCost.compute(recipe, true, table(Map.of("A", new long[] {5, 4}))).yield());
     }
 
-    // ------------------------------------------------------------------ gleiche Zutaten zusammenzaehlen (Rezept "Agarimoo Artifact")
+    // ------------------------------------------------------------------ gleiche Zutaten zusammenzählen (Rezept "Agarimoo Artifact")
 
     @Test
     void severalStacksOfTheSameIngredientAreOneLine() {

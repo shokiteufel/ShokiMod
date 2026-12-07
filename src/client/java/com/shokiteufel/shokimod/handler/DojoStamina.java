@@ -18,30 +18,30 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Dojo > Stamina helper (Idee und Regeln von Skyblocker, StaminaTestHelper): Im Test of Stamina rasen Waende mit Loechern auf den Spieler zu, durch die er laufen muss.
- * Der Helfer faerbt die Loecher ein: gruen, solange das Loch noch auf einen zukommt, orange, sobald man schon durch die Wand ist (das Loch entfernt sich).
+ * Dojo > Stamina helper (Idee und Regeln von Skyblocker, StaminaTestHelper): Im Test of Stamina rasen Wände mit Löchern auf den Spieler zu, durch die er laufen muss.
+ * Der Helfer färbt die Löcher ein: grün, solange das Loch noch auf einen zukommt, orange, sobald man schon durch die Wand ist (das Loch entfernt sich).
  *
- * So wird gesucht (jede dritte Tick): Zuerst die Mitte der Arena - der erste Block aus gemeisseltem Stein in der Naehe unter den Fuessen. Dann alle Bloecke in der
- * Ebene ueber ihr (30 x 30), die nicht Luft sind: Liegen davon mindestens 13 in einer Reihe (gleiches x oder gleiches z), ist das eine Wand, fuenf Bloecke hoch. In jeder
- * Wand werden die Luftbloecke gesucht, die oben, links, rechts oder unten an Stein stossen - daraus die Ecken der Loecher. Aus dem Vergleich mit dem letzten Mal folgt,
+ * So wird gesucht (jede dritte Tick): Zuerst die Mitte der Arena - der erste Block aus gemeisseltem Stein in der Nähe unter den Füßen. Dann alle Blöcke in der
+ * Ebene über ihr (30 x 30), die nicht Luft sind: Liegen davon mindestens 13 in einer Reihe (gleiches x oder gleiches z), ist das eine Wand, fünf Blöcke hoch. In jeder
+ * Wand werden die Luftblöcke gesucht, die oben, links, rechts oder unten an Stein stoßen - daraus die Ecken der Löcher. Aus dem Vergleich mit dem letzten Mal folgt,
  * aus welcher Richtung ein Loch kommt (bewegt es sich um einen Block, ist es das alte Loch eine Stelle weiter).
  *
- * Die ganze Suche ist rein (ein {@link Grid} statt der Welt) und deshalb ohne Spiel an einem Testgitter pruefbar; {@link #tick} liest die Welt und {@link #emitGizmos}
+ * Die ganze Suche ist rein (ein {@link Grid} statt der Welt) und deshalb ohne Spiel an einem Testgitter prüfbar; {@link #tick} liest die Welt und {@link #emitGizmos}
  * zeichnet.
  */
 public final class DojoStamina {
 
-    /** Wie viele Bloecke in einer Reihe eine Wand ausmachen (Skyblocker: 13) und wie hoch die Wand ueber ihrer untersten Reihe reicht (5) */
+    /** Wie viele Blöcke in einer Reihe eine Wand ausmachen (Skyblocker: 13) und wie hoch die Wand über ihrer untersten Reihe reicht (5) */
     static final int WALL_THRESHOLD = 13;
     static final int WALL_HEIGHT = 5;
-    /** Die Mitte wird in diesem Umkreis um den Spieler gesucht: waagrecht +-10, die fuenf Bloecke unter seinen Fuessen */
+    /** Die Mitte wird in diesem Umkreis um den Spieler gesucht: waagrecht +-10, die fünf Blöcke unter seinen Füßen */
     static final int CENTRE_RADIUS = 10;
     static final int CENTRE_DEPTH = 5;
-    /** Die Waende werden in diesem Umkreis um die Mitte gesucht: x und z von -15 bis unter +15 */
+    /** Die Wände werden in diesem Umkreis um die Mitte gesucht: x und z von -15 bis unter +15 */
     static final int SCAN_RADIUS = 15;
     /** Alle so viele Ticks wird gesucht (Skyblocker: 3) */
     static final int UPDATE_TICKS = 3;
-    /** Gruen (kommt auf einen zu) und orange (schon durch), beide mit 30 % Deckkraft wie bei Skyblocker */
+    /** Grün (kommt auf einen zu) und orange (schon durch), beide mit 30 % Deckkraft wie bei Skyblocker */
     private static final int INCOMING_ARGB = 0x4D00FF00;
     private static final int OUTGOING_ARGB = 0x4DFFA300;
     private static final int LOG_MAX = 8;
@@ -58,7 +58,7 @@ public final class DojoStamina {
     record Pos(int x, int y, int z) {
     }
 
-    /** Ein Kasten aus ganzen Bloecken: von minX bis unter maxX usw. (so wie ein Spiel-AABB aus ganzen Bloecken) */
+    /** Ein Kasten aus ganzen Blöcken: von minX bis unter maxX usw. (so wie ein Spiel-AABB aus ganzen Blöcken) */
     record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         Box move(int dx, int dy, int dz) {
             return new Box(minX + dx, minY + dy, minZ + dz, maxX + dx, maxY + dy, maxZ + dz);
@@ -68,19 +68,19 @@ public final class DojoStamina {
             return maxX - minX;
         }
 
-        /** Der kleinste Kasten aus ganzen Bloecken, der beide Bloecke enthaelt */
+        /** Der kleinste Kasten aus ganzen Blöcken, der beide Blöcke enthält */
         static Box encapsulating(Pos a, Pos b) {
             return new Box(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.min(a.z(), b.z()),
                     Math.max(a.x(), b.x()) + 1, Math.max(a.y(), b.y()) + 1, Math.max(a.z(), b.z()) + 1);
         }
 
-        /** Nach oben (dy > 0) oder unten (dy < 0) verlaengern */
+        /** Nach oben (dy > 0) oder unten (dy < 0) verlängern */
         Box expandY(int dy) {
             return dy < 0 ? new Box(minX, minY + dy, minZ, maxX, maxY, maxZ) : new Box(minX, minY, minZ, maxX, maxY + dy, maxZ);
         }
     }
 
-    /** Aus welcher Richtung ein Loch kommt: POSITIVE_X = von der Seite mit dem groesseren x (es wandert zu kleinerem x); NEW = noch nicht gesehen; UNCHANGED = steht still */
+    /** Aus welcher Richtung ein Loch kommt: POSITIVE_X = von der Seite mit dem größeren x (es wandert zu kleinerem x); NEW = noch nicht gesehen; UNCHANGED = steht still */
     enum Direction {
         POSITIVE_X, POSITIVE_Z, NEGATIVE_X, NEGATIVE_Z, NEW, UNCHANGED
     }
@@ -100,7 +100,7 @@ public final class DojoStamina {
         return null;
     }
 
-    /** Die Bloecke in der Ebene ueber der Mitte (30 x 30), die nicht Luft sind: die unterste Reihe der Waende */
+    /** Die Blöcke in der Ebene über der Mitte (30 x 30), die nicht Luft sind: die unterste Reihe der Wände */
     static List<Pos> wallBottoms(Grid grid, Pos centre) {
         List<Pos> out = new ArrayList<>();
         int y = centre.y() + 1;
@@ -112,7 +112,7 @@ public final class DojoStamina {
         return out;
     }
 
-    /** Die Waende: jede Reihe aus mindestens {@link #WALL_THRESHOLD} Bloecken mit gleichem x oder gleichem z, als Kasten fuenf Bloecke hoch */
+    /** Die Wände: jede Reihe aus mindestens {@link #WALL_THRESHOLD} Blöcken mit gleichem x oder gleichem z, als Kasten fünf Blöcke hoch */
     static List<Box> walls(List<Pos> bottoms) {
         TreeMap<Integer, List<Pos>> byX = new TreeMap<>();
         TreeMap<Integer, List<Pos>> byZ = new TreeMap<>();
@@ -146,13 +146,13 @@ public final class DojoStamina {
     }
 
     /**
-     * Die Loecher in einer Wand. Gesucht werden Luftbloecke, die oben (Stein darueber oder oberste Reihe), links oder rechts (in Richtung der Wand) oder unten an Stein
-     * stossen: oben links und oben rechts geben die obere Reihe eines Lochs, unten links seine Unterkante. Die Ecken werden der Reihe nach zusammengesetzt (Skyblocker:
-     * die i-te mit der i-ten); die Reihenfolge der Suche (z, dann x, dann y) haelt sie beieinander.
+     * Die Löcher in einer Wand. Gesucht werden Luftblöcke, die oben (Stein darüber oder oberste Reihe), links oder rechts (in Richtung der Wand) oder unten an Stein
+     * stoßen: oben links und oben rechts geben die obere Reihe eines Lochs, unten links seine Unterkante. Die Ecken werden der Reihe nach zusammengesetzt (Skyblocker:
+     * die i-te mit der i-ten); die Reihenfolge der Suche (z, dann x, dann y) hält sie beieinander.
      */
     static List<Box> holesIn(Grid grid, Box wall) {
         List<Box> holes = new ArrayList<>();
-        // Die Wand verlaeuft in z-Richtung, wenn sie einen Block dick in x ist, sonst in x-Richtung
+        // Die Wand verläuft in z-Richtung, wenn sie einen Block dick in x ist, sonst in x-Richtung
         int dx = wall.sizeX() == 1 ? 0 : 1;
         int dz = wall.sizeX() == 1 ? 1 : 0;
         List<Pos> topLeft = new ArrayList<>();
@@ -175,7 +175,7 @@ public final class DojoStamina {
             }
         }
         for (int i = 0; i < topLeft.size(); i++) {
-            // Fehlt eine Ecke, hoert die Suche auf (wie bei Skyblocker)
+            // Fehlt eine Ecke, hört die Suche auf (wie bei Skyblocker)
             if (topRight.size() <= i || bottomLeft.size() <= i) break;
             Box top = Box.encapsulating(topLeft.get(i), topRight.get(i));
             holes.add(top.expandY(bottomLeft.get(i).y() - topLeft.get(i).y()));
@@ -183,7 +183,7 @@ public final class DojoStamina {
         return holes;
     }
 
-    /** Alle Loecher aller Waende rund um die Mitte */
+    /** Alle Löcher aller Wände rund um die Mitte */
     static List<Box> scan(Grid grid, Pos centre) {
         List<Box> holes = new ArrayList<>();
         for (Box wall : walls(wallBottoms(grid, centre))) holes.addAll(holesIn(grid, wall));
@@ -191,7 +191,7 @@ public final class DojoStamina {
     }
 
     /**
-     * Aus welcher Richtung kommt dieses Loch, verglichen mit den Loechern vom letzten Mal? Steht es wie vorher: UNCHANGED. War es vorher einen Block weiter in +x, ist es nach
+     * Aus welcher Richtung kommt dieses Loch, verglichen mit den Löchern vom letzten Mal? Steht es wie vorher: UNCHANGED. War es vorher einen Block weiter in +x, ist es nach
      * -x gewandert, kommt also von +x (POSITIVE_X), usw.; war es nirgends: NEW.
      */
     static Direction directionOf(Box hole, Collection<Box> last) {
@@ -203,7 +203,7 @@ public final class DojoStamina {
         return Direction.NEW;
     }
 
-    /** Die Richtungen aller Loecher: ein Loch, das still steht, behaelt seine alte Richtung (kannte man es nicht, gilt NEW) */
+    /** Die Richtungen aller Löcher: ein Loch, das still steht, behält seine alte Richtung (kannte man es nicht, gilt NEW) */
     static Map<Box, Direction> updateDirections(List<Box> holes, List<Box> last, Map<Box, Direction> lastDirections) {
         Map<Box, Direction> out = new HashMap<>();
         for (Box hole : holes) {
@@ -251,7 +251,7 @@ public final class DojoStamina {
         lastLog = "";
     }
 
-    /** Ein neuer Test macht alles ungueltig. Gibt zurueck, ob geleert wurde */
+    /** Ein neuer Test macht alles ungültig. Gibt zurück, ob geleert wurde */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         clear();
@@ -269,7 +269,7 @@ public final class DojoStamina {
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Laeuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Stamina? */
+    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Stamina? */
     public static boolean active() {
         return FeatureGate.dojoStamina() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.STAMINA;
     }
@@ -298,7 +298,7 @@ public final class DojoStamina {
 
         Grid grid = gridOf(client.level);
         if (centre == null) {
-            // Erst die Mitte finden; die Waende folgen im naechsten Durchgang
+            // Erst die Mitte finden; die Wände folgen im nächsten Durchgang
             BlockPos feet = client.player.blockPosition();
             centre = findCentre(grid, feet.getX(), feet.getY(), feet.getZ());
             if (centre != null && logged < LOG_MAX) {
@@ -321,7 +321,7 @@ public final class DojoStamina {
         }
     }
 
-    /** Die Loecher zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
+    /** Die Löcher zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
     public static void emitGizmos(Minecraft client) {
         if (client == null || client.level == null || client.player == null || holes.isEmpty() || !active()) return;
         syncGeneration(DojoState.generation());
@@ -329,7 +329,7 @@ public final class DojoStamina {
         for (Box hole : holes) {
             Direction direction = directions.getOrDefault(hole, Direction.NEW);
             int argb = incoming(hole, direction, feet.getX(), feet.getZ()) ? INCOMING_ARGB : OUTGOING_ARGB;
-            // Nicht durch Waende (ohne setAlwaysOnTop), wie bei Skyblocker
+            // Nicht durch Wände (ohne setAlwaysOnTop), wie bei Skyblocker
             Gizmos.cuboid(new AABB(hole.minX(), hole.minY(), hole.minZ(), hole.maxX(), hole.maxY(), hole.maxZ()), GizmoStyle.fill(argb));
         }
     }

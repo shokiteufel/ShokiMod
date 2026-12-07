@@ -13,18 +13,18 @@ import java.util.regex.Pattern;
  * Linie), wird zu einer Zeile "BESTIARY <Zeile mit der Stufe>"; die ganze Beschreibung steht beim Zeigen, der Klick des Servers bleibt.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactBestiaryChatMessage}). Von dort stammt die Regel: Die Zeile "BESTIARY" (34 Leerzeichen davor) beginnt
- * den Block, alles bis zur schliessenden langen Linie wird gelesen und ausgeblendet (hoechstens 15 Zeilen), die erste Zeile danach ist die Stufe, die
- * Zeilen davor ausser der letzten sind der Text beim Zeigen; eine Zeile, die auf "<alt>➡<neu>" in Grau und Gelb endet, ist ein Meilenstein (sie und was
- * danach kommt zaehlt nicht mehr zur Beschreibung) und wird als eigene Zeile "BESTIARY MILESTONE <alt>➡<neu>" geschrieben. Die Umsetzung ist eigene Arbeit: Java,
- * der Zustand kommt nach zehn Sekunden und beim Weltwechsel zurueck, und eine Abweichung: Die OEFFNENDE lange Linie steht VOR der Zeile "BESTIARY" und ist
- * dann schon gezeigt - nachtraegliches Loeschen gibt es hier nicht. Deshalb bleibt sie stehen, und die schliessende Linie wird hinter der kurzen Zeile noch
+ * den Block, alles bis zur schließenden langen Linie wird gelesen und ausgeblendet (höchstens 15 Zeilen), die erste Zeile danach ist die Stufe, die
+ * Zeilen davor außer der letzten sind der Text beim Zeigen; eine Zeile, die auf "<alt>➡<neu>" in Grau und Gelb endet, ist ein Meilenstein (sie und was
+ * danach kommt zählt nicht mehr zur Beschreibung) und wird als eigene Zeile "BESTIARY MILESTONE <alt>➡<neu>" geschrieben. Die Umsetzung ist eigene Arbeit: Java,
+ * der Zustand kommt nach zehn Sekunden und beim Weltwechsel zurück, und eine Abweichung: Die OEFFNENDE lange Linie steht VOR der Zeile "BESTIARY" und ist
+ * dann schon gezeigt - nachträgliches Löschen gibt es hier nicht. Deshalb bleibt sie stehen, und die schließende Linie wird hinter der kurzen Zeile noch
  * einmal geschrieben: Die Zeile steht zwischen zwei Linien wie der Block vorher.
  */
 final class CompactBestiary {
 
-    /** Wie lange ein Block hoechstens dauert; er ist in Millisekunden da */
+    /** Wie lange ein Block höchstens dauert; er ist in Millisekunden da */
     static final long MAX_MS = 10_000L;
-    /** Wie viele Zeilen ein Block hoechstens hat */
+    /** Wie viele Zeilen ein Block höchstens hat */
     static final int MAX_LINES = 15;
 
     /** "§f" + 34 Leerzeichen + "BESTIARY" - im Klartext 34 Leerzeichen und das Wort */
@@ -50,11 +50,11 @@ final class CompactBestiary {
         lines.clear();
     }
 
-    /** Eine Zeile; null heisst, der Block hat dazu nichts zu sagen */
+    /** Eine Zeile; null heißt, der Block hat dazu nichts zu sagen */
     ChatVerdict line(Incoming in, long now) {
         if (inside && now - openedAt > MAX_MS) reset();
         String plain = in.plain;
-        // Billig zuerst: ausserhalb des Blocks interessiert nur die Zeile mit dem Titel
+        // Billig zuerst: außerhalb des Blocks interessiert nur die Zeile mit dem Titel
         if (!inside && plain.length() != TITLE.length()) return null;
         if (plain.equals(TITLE)) {
             reset();
@@ -90,7 +90,7 @@ final class CompactBestiary {
         return out.isEmpty() ? ChatVerdict.HIDE : new ChatVerdict(ChatVerdict.Kind.REPLACE, out);
     }
 
-    /** Die schliessende Linie: die kurze Zeile, danach die Linie noch einmal */
+    /** Die schließende Linie: die kurze Zeile, danach die Linie noch einmal */
     private ChatVerdict finish(StyledText border) {
         List<String> list = new ArrayList<>(lines.size());
         for (String l : lines) list.add(l.replace("§f", "").strip());
@@ -106,7 +106,7 @@ final class CompactBestiary {
             MutableComponent compact = StyledText.ofLegacy("§6§lBESTIARY §r" + title).toComponent();
             out.add(ChatVerdict.Line.ofComponent(StyledText.withEvents(compact, clickEvent, StyledText.hoverOf(hover))));
         } else {
-            // Es fehlt die Zeile mit der Stufe: nichts zu kuerzen, die Linie bleibt wie sie ist
+            // Es fehlt die Zeile mit der Stufe: nichts zu kürzen, die Linie bleibt wie sie ist
             if (out.isEmpty()) return null;
         }
         out.add(ChatVerdict.Line.ofComponent(border.toComponent()));

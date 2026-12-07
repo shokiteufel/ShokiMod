@@ -22,19 +22,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Warnt, wenn die Kaelte in den eisigen Gebieten auf 90 steigt - kurz bevor man bei 100 erfriert.
+ * Warnt, wenn die Kälte in den eisigen Gebieten auf 90 steigt - kurz bevor man bei 100 erfriert.
  *
- * Gelesen wird die Zeile "Cold" in der Seitenleiste (so auch bei SkyHanni, dessen Muster dafuer als Vorbild
- * diente); die Rechnung steht in {@link ColdWatch}. Viermal je Sekunde nachzusehen reicht: Die Kaelte steigt
- * langsam, und zwischen 90 und 100 bleibt Zeit genug fuer das naechste Lagerfeuer.
+ * Gelesen wird die Zeile "Cold" in der Seitenleiste (so auch bei SkyHanni, dessen Muster dafür als Vorbild
+ * diente); die Rechnung steht in {@link ColdWatch}. Viermal je Sekunde nachzusehen reicht: Die Kälte steigt
+ * langsam, und zwischen 90 und 100 bleibt Zeit genug für das nächste Lagerfeuer.
  *
  * Wie bei den anderen Warnungen gilt: nur in SkyBlock, nur wenn der Schalter an ist, ein Banner, auf Wunsch
- * eine Chatzeile und ein Ton - die gewaehlte Datei, sonst der Ton, mit dem das Spiel das Frieren anzeigt.
+ * eine Chatzeile und ein Ton - die gewählte Datei, sonst der Ton, mit dem das Spiel das Frieren anzeigt.
  */
 public final class ColdAlert {
 
     private static final int READ_EVERY_TICKS = 5;
-    /** Eisblau: die Farbe der Kaelte in der Seitenleiste */
+    /** Eisblau: die Farbe der Kälte in der Seitenleiste */
     private static final int COLOUR = 0x55FFFF;
 
     private static final ColdWatch watch = new ColdWatch();
@@ -53,7 +53,7 @@ public final class ColdAlert {
     }
 
     private static void tick(Minecraft client) {
-        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim naechsten Mal neu anfangen
+        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim nächsten Mal neu anfangen
         if (client == null || client.level == null || client.player == null || !FeatureGate.coldAlert()
                 || !GameState.Server.isSkyblock()) {
             watch.reset();
@@ -81,7 +81,7 @@ public final class ColdAlert {
         return out;
     }
 
-    /** Die Schwelle aus den Einstellungen, auf 1 bis 99 begrenzt: Bei 100 ist es schon zu spaet */
+    /** Die Schwelle aus den Einstellungen, auf 1 bis 99 begrenzt: Bei 100 ist es schon zu spät */
     static int threshold() {
         return Math.max(1, Math.min(99, cfg().atCold));
     }
@@ -105,7 +105,7 @@ public final class ColdAlert {
         ShokiMod.LOGGER.info("[Cold] warned at {}", cold);
     }
 
-    /** Der Ton: die gewaehlte Datei, sonst der Frier-Ton des Spiels */
+    /** Der Ton: die gewählte Datei, sonst der Frier-Ton des Spiels */
     private static void sound(Minecraft client) {
         ColdAlertCategory c = cfg();
         if (!c.sound) return;
@@ -117,7 +117,7 @@ public final class ColdAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.PLAYER_HURT_FREEZE, AlertVolume.factor(), 1.0f);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren, auch wenn die Warnung aus ist */
+    /** Der Knopf in den Einstellungen: einmal vorführen, auch wenn die Warnung aus ist */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client != null) fire(client, threshold());

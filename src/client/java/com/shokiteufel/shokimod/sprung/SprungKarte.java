@@ -6,16 +6,16 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Das Menue als Karte ("Map" bei NoammAddons, {@code MapLeapRenderer}, CC0): Man klickt den Kopf eines Mitspielers auf der Karte an. Bei Noamm
+ * Das Menü als Karte ("Map" bei NoammAddons, {@code MapLeapRenderer}, CC0): Man klickt den Kopf eines Mitspielers auf der Karte an. Bei Noamm
  * zeichnet seine eigene Karte, und er bietet den Modus nur an, wenn sie an ist; hier zeichnet die Funny Map ({@link FunnyKarteHud}), und das
- * Menue haengt nicht an der Karte von NoammAddons.
+ * Menü hängt nicht an der Karte von NoammAddons.
  */
 final class SprungKarte extends SprungDarstellung {
 
     static final SprungKarte INSTANZ = new SprungKarte();
 
     private static final float LEINWAND = 128f;
-    /** Wo das Raster auf der Leinwand beginnt - von {@link FunnyKarteHud#zeichneFuerSprung} gelesen, fuer die Treffer des Zeigers */
+    /** Wo das Raster auf der Leinwand beginnt - von {@link FunnyKarteHud#zeichneFuerSprung} gelesen, für die Treffer des Zeigers */
     private static int[] verschiebung;
 
     private SprungKarte() {
@@ -53,7 +53,7 @@ final class SprungKarte extends SprungDarstellung {
         g.pose().popMatrix();
     }
 
-    /** Wo der Kopf des Spielers steht, in Einheiten der Bezugsaufloesung; null, wenn die Karte ihn nicht kennt */
+    /** Wo der Kopf des Spielers steht, in Einheiten der Bezugsauflösung; null, wenn die Karte ihn nicht kennt */
     private static float[] punkt(SprungSpieler spieler, float ox, float oy, float massstab) {
         float[] karte = FunnyKarteHud.punktDesSpielers(spieler.name, verschiebung);
         if (karte == null) return null;

@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Mitspieler, die nicht in der Naehe stehen, fehlten auf der Funny Map: Das Spiel kennt nur geladene Spieler. Ihr Ort kommt jetzt aus den
+ * Mitspieler, die nicht in der Nähe stehen, fehlten auf der Funny Map: Das Spiel kennt nur geladene Spieler. Ihr Ort kommt jetzt aus den
  * Markierungen der Karte von Hypixel, zugeordnet wie bei NoammAddons (die Tab-Liste gibt die Reihenfolge der lebenden Mitspieler ohne einen
- * selbst, die letzte Ziffer des Schluessels "player-N" den Platz darin).
+ * selbst, die letzte Ziffer des Schlüssels "player-N" den Platz darin).
  */
 class MitspielerTest {
 
@@ -93,7 +93,7 @@ class MitspielerTest {
         Mitspieler.tabLesen(TAB, "Ich");
         Mitspieler.tabLesen(List.of("[310] Anna (DEAD)"), "Ich");
         Map<String, Marke> marken = new LinkedHashMap<>();
-        marken.put("player-0", new Marke(false, 40, 40, 0));   // jetzt Bert: Anna ist tot und zaehlt nicht mit
+        marken.put("player-0", new Marke(false, 40, 40, 0));   // jetzt Bert: Anna ist tot und zählt nicht mit
         marken.put("player-1", new Marke(false, 0, 0, 0));     // Carl
 
         Mitspieler.markenLesen(marken, K, 0L);
@@ -124,7 +124,7 @@ class MitspielerTest {
     @Test
     void theWorldPlaceComesBackFromTheMapPoint() {
         // Ein Spieler bei x = -100, z = -50 liegt auf der Karte bei (x + 185 + 15) * 0,625 + 22 = 84,5 und (z + 200) * 0,625 + 22 = 115,75
-        // Die Markierung traegt (kartenpunkt * 2 - 128) als Rohwert
+        // Die Markierung trägt (kartenpunkt * 2 - 128) als Rohwert
         float erwartetX = -100f;
         float erwartetZ = -50f;
         int kartenX = 84;
@@ -139,7 +139,7 @@ class MitspielerTest {
 
     @Test
     void theScaleFollowsTheRoomSizeOfTheMap() {
-        // Bei 18 Punkten je Raum (Stockwerke mit grosser Karte) sind es 0,6875 Punkte je Block
+        // Bei 18 Punkten je Raum (Stockwerke mit großer Karte) sind es 0,6875 Punkte je Block
         KartenLeser.Kalibrierung gross = new KartenLeser.Kalibrierung(22, 22, 18);
         assertEquals(0.6875f, Mitspieler.malFaktor(gross), 0.0001f);
         assertEquals(0.625f, Mitspieler.malFaktor(K), 0.0001f);
@@ -186,7 +186,7 @@ class MitspielerTest {
         Eintrag anna = eintrag("Anna");
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS / 2);
         float halb = anna.x;
-        // dieselbe Markierung noch einmal, spaeter: darf den Weg nicht von vorn anfangen lassen
+        // dieselbe Markierung noch einmal, später: darf den Weg nicht von vorn anfangen lassen
         Mitspieler.markenLesen(Map.of("player-0", new Marke(false, 40, 0, 0)), K, t0 + Mitspieler.GLEITEN_NANOS / 2);
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS / 2);
         assertEquals(halb, anna.x, 0.001f);

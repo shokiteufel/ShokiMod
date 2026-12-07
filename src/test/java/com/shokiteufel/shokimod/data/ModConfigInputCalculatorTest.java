@@ -60,7 +60,7 @@ class ModConfigInputCalculatorTest {
 
     @Test
     void aFileFromBeforeHasNoSubCategoryAndGetsItFromTheRepair() {
-        // Eine Datei von 2.5.7 und frueher kennt nur Skyblock Inventory Screen - die Unterkategorie gibt es seit 2.5.14 nicht mehr: Gson ueberliest den Eintrag, nichts bricht
+        // Eine Datei von 2.5.7 und früher kennt nur Skyblock Inventory Screen - die Unterkategorie gibt es seit 2.5.14 nicht mehr: Gson überliest den Eintrag, nichts bricht
         ModConfig loaded = assertDoesNotThrow(() -> ModConfig.GSON.fromJson("{\"uiVisuals\":{\"inventoryScreen\":{\"showEquipment\":true}}}", ModConfig.class));
         assertNotNull(loaded.uiVisuals.inputCalculator, "Gson laesst das Feld der Vorgabe");
         assertFalse(loaded.uiVisuals.inputCalculator.enabled);

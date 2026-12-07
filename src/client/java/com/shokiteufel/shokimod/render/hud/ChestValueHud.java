@@ -16,23 +16,23 @@ import net.minecraft.world.inventory.Slot;
 import java.util.List;
 
 /**
- * Der Kasten zu Chest value: links neben der offenen Seite einer Enderchest (oder eines Rucksacks) die wertvollsten Gegenstaende, darunter die Summe dieser einen Seite (siehe
+ * Der Kasten zu Chest value: links neben der offenen Seite einer Enderchest (oder eines Rucksacks) die wertvollsten Gegenstände, darunter die Summe dieser einen Seite (siehe
  * {@link ChestValue}).
  *
  * <p>Wunsch des Users (3.12.): "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen, so dass nur die aktive Chest-Seite angezeigt wird, links an der Seite vom
- * Chest-Overlay". Die Zeilen sind die von Sack value ({@link SackValueHud#entries}); ueber ihnen steht, welche Seite gemeint ist ("Ender Chest (3/9)"). Es gibt keinen Knopf in der
- * Ueberschrift: Der Wert eines Gegenstands kommt aus dem Rechner von Estimated Item Value, dessen Preisart dort eingestellt wird.
+ * Chest-Overlay". Die Zeilen sind die von Sack value ({@link SackValueHud#entries}); über ihnen steht, welche Seite gemeint ist ("Ender Chest (3/9)"). Es gibt keinen Knopf in der
+ * Überschrift: Der Wert eines Gegenstands kommt aus dem Rechner von Estimated Item Value, dessen Preisart dort eingestellt wird.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des Fensters, oben bei
- * der Oberkante), egal wie gross die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit einem Beispiel.
+ * der Oberkante), egal wie groß die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit einem Beispiel.
  */
 public final class ChestValueHud {
 
     private static final String TITLE = "Chest value";
-    /** So gross ist das gewoehnliche Fenster einer Truhe: 176 Punkte breit, mit sechs Reihen 222 hoch; die Plaetze der Truhe liegen darin */
+    /** So groß ist das gewöhnliche Fenster einer Truhe: 176 Punkte breit, mit sechs Reihen 222 hoch; die Plätze der Truhe liegen darin */
     private static final int WINDOW_WIDTH = 176;
     private static final int WINDOW_HEIGHT = 222;
-    /** So weit darf ein Platz ueber den Rand hinaus liegen, ohne dass es auffaellt */
+    /** So weit darf ein Platz über den Rand hinaus liegen, ohne dass es auffällt */
     private static final int SLACK = 8;
 
     private ChestValueHud() {
@@ -78,16 +78,16 @@ public final class ChestValueHud {
     // ------------------------------------------------------------------ Lage
 
     /**
-     * Rein: Liegt ein Platz (Lage im Fenster) ausserhalb dessen, was ein gewoehnliches Truhen-Fenster hat? Eine Lager-Uebersicht, die die Seiten einer Enderchest ueber den ganzen
-     * Bildschirm verteilt (Skysoft, Skyblocker), schiebt die Plaetze weit hinaus - bis weit ausserhalb des Bildschirms, wenn ein Platz gerade nicht gezeigt wird.
+     * Rein: Liegt ein Platz (Lage im Fenster) außerhalb dessen, was ein gewöhnliches Truhen-Fenster hat? Eine Lager-Übersicht, die die Seiten einer Enderchest über den ganzen
+     * Bildschirm verteilt (Skysoft, Skyblocker), schiebt die Plätze weit hinaus - bis weit außerhalb des Bildschirms, wenn ein Platz gerade nicht gezeigt wird.
      */
     static boolean slotOutside(int x, int y) {
         return x < -SLACK || x > WINDOW_WIDTH + SLACK || y < -SLACK || y > WINDOW_HEIGHT + SLACK;
     }
 
     /**
-     * Hat eine Uebersicht die Plaetze dieses Fensters verschoben? Dann ist die Kante des Fensters (176 Punkte in der Mitte) nicht die der Uebersicht: Der Kasten stuende mitten in ihr
-     * und ginge unter. Er steht dann am linken Rand des Bildschirms. Es wird nach keiner bestimmten Mod gefragt - nur nach den Plaetzen der Truhe selbst, nicht denen des Inventars.
+     * Hat eine Übersicht die Plätze dieses Fensters verschoben? Dann ist die Kante des Fensters (176 Punkte in der Mitte) nicht die der Übersicht: Der Kasten stünde mitten in ihr
+     * und ginge unter. Er steht dann am linken Rand des Bildschirms. Es wird nach keiner bestimmten Mod gefragt - nur nach den Plätzen der Truhe selbst, nicht denen des Inventars.
      */
     private static boolean rearranged(AbstractContainerScreen<?> window) {
         for (Slot slot : window.getMenu().slots) {
@@ -105,13 +105,13 @@ public final class ChestValueHud {
     }
 
     /**
-     * Die Groesse, in der der Kasten gezeichnet wird: die gewaehlte; steht er neben dem Fenster und ist zu breit fuer den Platz links davon, kleiner - so liegt er nie auf dem
+     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon, kleiner - so liegt er nie auf dem
      * Fenster. Dieselbe Rechnung wie bei NPC Shop Values ({@link ShopValueHud#fitted}).
      */
     public static float effectiveScale(SafariHud.Panel panel) {
         float chosen = panel.scale();
         AbstractContainerScreen<?> window = windowToAnchor();
-        // Am linken Rand des Bildschirms (neben einer Uebersicht) gilt die gewaehlte Groesse: Wie breit die Uebersicht ist, weiss die Mod nicht
+        // Am linken Rand des Bildschirms (neben einer Übersicht) gilt die gewählte Größe: Wie breit die Übersicht ist, weiß die Mod nicht
         if (window == null || rearranged(window)) return chosen;
         int natural = Math.round(panel.build().width(Minecraft.getInstance().font) * chosen);
         int room = ((AbstractContainerScreenAccessor) window).shokimod$leftPos() - ShopValueHud.GAP - ShopValueHud.MARGIN;
@@ -122,7 +122,7 @@ public final class ChestValueHud {
     public static Integer anchoredX(SafariHud.Panel panel) {
         AbstractContainerScreen<?> window = windowToAnchor();
         if (window == null) return null;
-        // Eine Uebersicht hat die Plaetze verschoben: der Kasten steht am linken Rand des Bildschirms, nicht an der Kante des Fensters in der Mitte
+        // Eine Übersicht hat die Plätze verschoben: der Kasten steht am linken Rand des Bildschirms, nicht an der Kante des Fensters in der Mitte
         if (rearranged(window)) return ShopValueHud.MARGIN;
         int width = Math.round(panel.build().width(Minecraft.getInstance().font) * effectiveScale(panel));
         return Math.max(ShopValueHud.MARGIN, ((AbstractContainerScreenAccessor) window).shokimod$leftPos() - width - ShopValueHud.GAP);

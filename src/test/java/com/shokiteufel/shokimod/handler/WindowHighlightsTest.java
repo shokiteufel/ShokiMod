@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Die Markierungen hinter einzelnen Plaetzen (Purchase helper, Order helper). */
+/** Die Markierungen hinter einzelnen Plätzen (Purchase helper, Order helper). */
 class WindowHighlightsTest {
 
     @BeforeEach
@@ -43,7 +43,7 @@ class WindowHighlightsTest {
         assertEquals(0, WindowHighlights.kindOf(2));
     }
 
-    // ---- seit 2.6.10: gleichmaessig und deckend gefuellt (Meldung des Users 28.11.: der Glow gefaellt nicht)
+    // ---- seit 2.6.10: gleichmäßig und deckend gefüllt (Meldung des Users 28.11.: der Glow gefällt nicht)
 
     @Test
     void theFixedColoursFillTheSlotEvenlyAndOpaque() {
@@ -60,7 +60,7 @@ class WindowHighlightsTest {
 
     @Test
     void theFreeColoursOfTheAuctionHouseFillTheSlotJustAsEvenlyAndOpaque() {
-        // Seit 2.7.14 auch die freien Farben (Auktionen): dieselbe gleichmaessige, deckende Fuellung ohne Rand wie die festen
+        // Seit 2.7.14 auch die freien Farben (Auktionen): dieselbe gleichmäßige, deckende Füllung ohne Rand wie die festen
         assertEquals(0xFF, WindowHighlights.fillOfColour(0xFF55FF55) >>> 24);
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF55FF55));
     }
@@ -88,7 +88,7 @@ class WindowHighlightsTest {
         assertEquals(0, WindowHighlights.kindOf(3));
         WindowHighlights.mark(4, WindowHighlights.GREEN);
         assertEquals(0, WindowHighlights.iconOf(4), "eine Farbe ist kein Symbol");
-        // Beides auf einem Platz geht: das Feld ist gefuellt, das Zeichen steht oben links
+        // Beides auf einem Platz geht: das Feld ist gefüllt, das Zeichen steht oben links
         WindowHighlights.mark(3, WindowHighlights.GOLD);
         assertEquals(WindowHighlights.GOLD, WindowHighlights.kindOf(3));
         assertEquals(WindowHighlights.ICON_FULL, WindowHighlights.iconOf(3));
@@ -110,7 +110,7 @@ class WindowHighlightsTest {
         assertEquals(0, WindowHighlights.iconCount());
         assertEquals(0, WindowHighlights.iconOf(1));
         assertEquals(0, WindowHighlights.count());
-        // Nur die Symbole loeschen geht auch, und die Farben bleiben
+        // Nur die Symbole löschen geht auch, und die Farben bleiben
         WindowHighlights.markIcon(1, WindowHighlights.ICON_FULL);
         WindowHighlights.mark(2, WindowHighlights.GREEN);
         WindowHighlights.clearIcons();

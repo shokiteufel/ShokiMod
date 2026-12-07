@@ -7,7 +7,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 abstract class SprungDarstellung {
 
     /**
-     * Zeichnet das Menue. Die Plaetze stehen in {@link SprungMenue#platz}.
+     * Zeichnet das Menü. Die Plätze stehen in {@link SprungMenue#platz}.
      *
      * @param guiBreite GUI-Punkte des Fensters
      * @param mausX     Zeigerort in GUI-Punkten

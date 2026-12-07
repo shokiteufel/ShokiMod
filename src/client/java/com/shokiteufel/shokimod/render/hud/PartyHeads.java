@@ -14,24 +14,24 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Koepfe vor den Namen im Party-Kasten (Guild / Party > Party > Show heads). Wunsch des Users (7.12.): "bei der Party-Anzeige soll wie bei Skysoft der Player head noch vor dem
+ * Die Köpfe vor den Namen im Party-Kasten (Guild / Party > Party > Show heads). Wunsch des Users (7.12.): "bei der Party-Anzeige soll wie bei Skysoft der Player head noch vor dem
  * Namen stehen".
  *
- * <p>Woher das Bild kommt, wie bei Skysoft: Steht der Spieler in der Tab-Liste (er ist in deiner Naehe), ist es seine Haut von dort. Sonst fragt das Spiel selbst nach - ueber
- * {@link ResolvableProfile#createUnresolved(String)}, wie bei einem Spielerkopf als Gegenstand: Es schlaegt den Namen bei Mojang nach (nur der Name des Mitglieds geht hinaus), holt die Haut
+ * <p>Woher das Bild kommt, wie bei Skysoft: Steht der Spieler in der Tab-Liste (er ist in deiner Nähe), ist es seine Haut von dort. Sonst fragt das Spiel selbst nach - über
+ * {@link ResolvableProfile#createUnresolved(String)}, wie bei einem Spielerkopf als Gegenstand: Es schlägt den Namen bei Mojang nach (nur der Name des Mitglieds geht hinaus), holt die Haut
  * und merkt sie sich; bis sie da ist (oder wenn es den Namen nicht gibt, etwa bei einem Nick), zeigt es den Standardkopf.
  *
- * <p>Je Bild wird nichts gerechnet: Quelle und Profil werden beim Bau des Kastens gewaehlt ({@link #of}, hoechstens eine Viertelsekunde alt, siehe SafariHud), gezeichnet wird nur noch
+ * <p>Je Bild wird nichts gerechnet: Quelle und Profil werden beim Bau des Kastens gewählt ({@link #of}, höchstens eine Viertelsekunde alt, siehe SafariHud), gezeichnet wird nur noch
  * das fertige Objekt. Das Nachschlagen macht das Spiel im Hintergrund.
  */
 final class PartyHeads {
 
-    /** Wie viele Namen sich die Mod als Profil merkt - eine Party hat wenige, der Rest ist Reserve fuer wechselnde Mitglieder */
+    /** Wie viele Namen sich die Mod als Profil merkt - eine Party hat wenige, der Rest ist Reserve für wechselnde Mitglieder */
     private static final int MAX_PROFILES = 64;
 
     /**
-     * Das Profil je Name (klein geschrieben), damit das Spiel zu jedem Namen EINEN Schluessel sieht und seine Haut nicht bei jedem Bau neu anfragt. Gebraucht und
-     * geaendert wird es nur beim Bau des Kastens (ein Faden); die aeltesten fallen heraus.
+     * Das Profil je Name (klein geschrieben), damit das Spiel zu jedem Namen EINEN Schlüssel sieht und seine Haut nicht bei jedem Bau neu anfragt. Gebraucht und
+     * geändert wird es nur beim Bau des Kastens (ein Faden); die ältesten fallen heraus.
      */
     private static final Map<String, ResolvableProfile> PROFILES = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
@@ -46,7 +46,7 @@ final class PartyHeads {
     private PartyHeads() {
     }
 
-    /** Ein fertiger Kopf: entweder der Eintrag der Tab-Liste (seine Haut wird beim Zeichnen gelesen, sie kann nachladen) oder das Profil, das das Spiel nachschlaegt */
+    /** Ein fertiger Kopf: entweder der Eintrag der Tab-Liste (seine Haut wird beim Zeichnen gelesen, sie kann nachladen) oder das Profil, das das Spiel nachschlägt */
     private static final class Face implements HudPanel.Head {
         private final PlayerInfo info;
         private final ResolvableProfile profile;
@@ -73,7 +73,7 @@ final class PartyHeads {
         return new Face(null, PROFILES.computeIfAbsent(name.toLowerCase(Locale.ROOT), key -> ResolvableProfile.createUnresolved(name)));
     }
 
-    /** Der Standardkopf - fuer das Beispiel im HUD-Editor, dessen Namen erfunden sind und nichts nachschlagen sollen */
+    /** Der Standardkopf - für das Beispiel im HUD-Editor, dessen Namen erfunden sind und nichts nachschlagen sollen */
     static HudPanel.Head placeholder(String name) {
         return DEFAULT;
     }

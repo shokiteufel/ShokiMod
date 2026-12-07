@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Paket-Kern rechnet nur mit, wenn jemand die Funde aus dem Inventar braucht (Profit Tracker, Rare-Loot-Ueberwachung, Schacht-Bilanz) */
+/** Der Paket-Kern rechnet nur mit, wenn jemand die Funde aus dem Inventar braucht (Profit Tracker, Rare-Loot-Überwachung, Schacht-Bilanz) */
 class KernBedarfTest {
 
     @AfterEach
@@ -57,7 +57,7 @@ class KernBedarfTest {
         KernAnschluss.spiegelFuellen(kern, 1L, lokal);
         assertTrue(zugaenge.isEmpty(), "das Inventar beim Start ist die Ausgangslage, kein Zugang");
 
-        // Danach zaehlt nur noch, was dazukommt: drei Fische mehr auf demselben Platz, nicht alle acht
+        // Danach zählt nur noch, was dazukommt: drei Fische mehr auf demselben Platz, nicht alle acht
         kern.bei(new Ereignis.Platz(2L, 0, 13, fisch(8)));
         assertEquals(1, zugaenge.size(), () -> "gesehen: " + zugaenge);
         assertEquals(3, zugaenge.get(0).menge());

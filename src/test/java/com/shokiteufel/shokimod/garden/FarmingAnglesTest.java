@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Yaw und Pitch fuer das Farming HUD: der Yaw wie bei SkyHanni auf -180 bis 180, feste Nachkommastellen */
+/** Yaw und Pitch für das Farming HUD: der Yaw wie bei SkyHanni auf -180 bis 180, feste Nachkommastellen */
 class FarmingAnglesTest {
 
     @Test

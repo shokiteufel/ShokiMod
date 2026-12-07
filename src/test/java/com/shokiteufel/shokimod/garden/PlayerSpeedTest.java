@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tempo fuer das Farming HUD: gemittelt ueber eine halbe Sekunde, nur auf dem Boden, Teleports leeren */
+/** Tempo für das Farming HUD: gemittelt über eine halbe Sekunde, nur auf dem Boden, Teleports leeren */
 class PlayerSpeedTest {
 
     @Test
@@ -26,7 +26,7 @@ class PlayerSpeedTest {
     void walkingIsTheDistancePerTickTimesTwenty() {
         PlayerSpeed speed = new PlayerSpeed();
         for (int i = 0; i < PlayerSpeed.TICKS + 1; i++) speed.sample(i * 0.28, 0.0);
-        // 0,28 Bloecke je Tick = 5,6 Bloecke je Sekunde
+        // 0,28 Blöcke je Tick = 5,6 Blöcke je Sekunde
         assertEquals(5.6, speed.blocksPerSecond(), 1e-6);
     }
 
@@ -44,7 +44,7 @@ class PlayerSpeedTest {
     void diagonalWalkingUsesBothDirections() {
         PlayerSpeed speed = new PlayerSpeed();
         for (int i = 0; i < PlayerSpeed.TICKS + 1; i++) speed.sample(i * 0.3, i * 0.4);
-        // 0,5 Bloecke je Tick (3-4-5) = 10 Bloecke je Sekunde
+        // 0,5 Blöcke je Tick (3-4-5) = 10 Blöcke je Sekunde
         assertEquals(10.0, speed.blocksPerSecond(), 1e-6);
     }
 

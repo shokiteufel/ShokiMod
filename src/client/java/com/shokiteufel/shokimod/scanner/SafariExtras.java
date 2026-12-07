@@ -40,7 +40,7 @@ public final class SafariExtras {
 
     // Mound 判定のしきい値。すべて crittermod の実測値に合わせている
     private static final double MOUND_RANGE_SQR = 4096.0;   // 64 ブロック
-    /** Der Cavern liegt unter Tage. Alles darueber ist kein Huegel */
+    /** Der Cavern liegt unter Tage. Alles darüber ist kein Hügel */
     private static final double MOUND_MAX_Y = 65.0;
     private static final double MOUND_MIN_WIDTH = 0.35;
     private static final double MOUND_MAX_WIDTH = 1.1;
@@ -51,7 +51,7 @@ public final class SafariExtras {
     // Ein Mob gilt als "in dieser Box", wenn er fast genau darin steht
     private static final double INSIDE_RADIUS = 0.35;
     private static final double INSIDE_HEIGHT = 1.0;
-    /** Jeden Frame alle Entities durchzugehen waere Verschwendung */
+    /** Jeden Frame alle Entities durchzugehen wäre Verschwendung */
     private static final long MOUND_CACHE_MILLIS = 500L;
 
     private SafariExtras() {
@@ -73,8 +73,8 @@ public final class SafariExtras {
         List<BlockPos> out = new ArrayList<>();
         if (client.level == null || client.player == null) return out;
 
-        // Standardmaessig nur die Waende des Bioms zeigen, in dem man gerade steht.
-        // Ohne das leuchten die Icy-Waende auch im Cavern durch die Wand hindurch.
+        // Standardmäßig nur die Wände des Bioms zeigen, in dem man gerade steht.
+        // Ohne das leuchten die Icy-Wände auch im Cavern durch die Wand hindurch.
         boolean lock = ModConfig.INSTANCE.safari.safariBiomeOnly;
         BlockPos player = client.player.blockPosition();
 
@@ -106,7 +106,7 @@ public final class SafariExtras {
     private static List<BlockPos> cachedMounds = new ArrayList<>();
     private static long cachedMoundsAt = 0L;
 
-    /** Ergebnis aus dem Zwischenspeicher, hoechstens alle halbe Sekunde neu gesucht */
+    /** Ergebnis aus dem Zwischenspeicher, höchstens alle halbe Sekunde neu gesucht */
     public static List<BlockPos> mounds(Minecraft client) {
         long now = System.currentTimeMillis();
         if (now - cachedMoundsAt < MOUND_CACHE_MILLIS) return cachedMounds;
@@ -179,10 +179,10 @@ public final class SafariExtras {
     }
 
     /**
-     * Steckt in dieser Box ein Mob? Dann ist es dessen Trefferbox und kein Huegel.
+     * Steckt in dieser Box ein Mob? Dann ist es dessen Trefferbox und kein Hügel.
      *
-     * Verglichen wird der Standpunkt, nicht die Ueberschneidung der Boxen - ein Mob, der
-     * nur zufaellig neben einem Huegel steht, soll ihn nicht verschwinden lassen.
+     * Verglichen wird der Standpunkt, nicht die Überschneidung der Boxen - ein Mob, der
+     * nur zufällig neben einem Hügel steht, soll ihn nicht verschwinden lassen.
      */
     private static boolean wrapsACreature(Entity box, List<Entity> creatures) {
         for (Entity creature : creatures) {

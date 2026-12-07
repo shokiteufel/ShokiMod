@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Was im Fenster eines Besuchers gezeichnet wird, und der Name der Umgehungstaste. Seit 2.5.16 liegt das graue Quadrat des gesperrten Knopfes nicht mehr ueber der Beschreibung
- * (es wird beim Platz gezeichnet, nach dem Stueck und vor der Beschreibung), und die Umgehungstaste heisst "Left Control" statt "key.keyboard.341".
+ * Was im Fenster eines Besuchers gezeichnet wird, und der Name der Umgehungstaste. Seit 2.5.16 liegt das graue Quadrat des gesperrten Knopfes nicht mehr über der Beschreibung
+ * (es wird beim Platz gezeichnet, nach dem Stück und vor der Beschreibung), und die Umgehungstaste heißt "Left Control" statt "key.keyboard.341".
  */
 class VisitorWindowPaintTest {
 

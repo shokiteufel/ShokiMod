@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 /**
  * Die Geheimnisse des Raums, in dem man steht: Hypixel zeigt sie in der Aktionsleiste im Dungeon als "0/1 Secrets" ("§70/1 Secrets" in grau,
- * Mitschnitt 09.11., 17:05). Erste Zahl: schon gefunden, zweite: im Raum. Nur dort steht, wie viele man schon hat - die Karte der Raeume
+ * Mitschnitt 09.11., 17:05). Erste Zahl: schon gefunden, zweite: im Raum. Nur dort steht, wie viele man schon hat - die Karte der Räume
  * kennt nur die Gesamtzahl.
  */
 public final class SecretsLeiste {
@@ -16,7 +16,7 @@ public final class SecretsLeiste {
     public record Stand(int gefunden, int gesamt) {
     }
 
-    /** Nicht der Schwanz einer laengeren Zahl: davor steht "127/127", die Gesundheit-Zahlen derselben Leiste */
+    /** Nicht der Schwanz einer längeren Zahl: davor steht "127/127", die Gesundheit-Zahlen derselben Leiste */
     private static final Pattern SECRETS = Pattern.compile("(?<![\\d,])(\\d+)\\s*/\\s*(\\d+)\\s+Secrets?\\b");
 
     /** Den Stand aus dem Text der Aktionsleiste (ohne Farbcodes) lesen; null, wenn die Leiste keinen nennt */
@@ -38,8 +38,8 @@ public final class SecretsLeiste {
     }
 
     /**
-     * Auf welchem Platz des Rasters (Zeile * 11 + Spalte, immer eine Raummitte: gerade Zeile, gerade Spalte) liegt eine Weltstelle? -1 ausserhalb
-     * des Rasters (Boss-Raum, Vorraum). Der erste Raum ist um {@link Raster#START} zentriert, ein Raum ist {@link Raster#RAUM} Bloecke gross.
+     * Auf welchem Platz des Rasters (Zeile * 11 + Spalte, immer eine Raummitte: gerade Zeile, gerade Spalte) liegt eine Weltstelle? -1 außerhalb
+     * des Rasters (Boss-Raum, Vorraum). Der erste Raum ist um {@link Raster#START} zentriert, ein Raum ist {@link Raster#RAUM} Blöcke groß.
      */
     public static int platz(double weltX, double weltZ) {
         int spalte = raum(weltX);
@@ -50,7 +50,7 @@ public final class SecretsLeiste {
         return (2 * zeile) * Raster.KANTE + 2 * spalte;
     }
 
-    /** Der Raum (0 bis 5) einer Weltkoordinate in einer Richtung, -1 ausserhalb */
+    /** Der Raum (0 bis 5) einer Weltkoordinate in einer Richtung, -1 außerhalb */
     static int raum(double welt) {
         int r = (int) Math.floor((welt - Raster.START + Raster.RAUM / 2.0) / Raster.RAUM);
         return r >= 0 && r <= (Raster.KANTE - 1) / 2 ? r : -1;

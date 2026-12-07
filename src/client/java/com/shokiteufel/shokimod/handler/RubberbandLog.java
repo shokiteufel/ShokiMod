@@ -25,36 +25,36 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Locale;
 
 /**
- * Protokoll der Serverkorrekturen der eigenen Position ("Rubberband", die Figur schnappt zurueck) - nur zum Finden einer
- * Ursache, es veraendert nichts.
+ * Protokoll der Serverkorrekturen der eigenen Position ("Rubberband", die Figur schnappt zurück) - nur zum Finden einer
+ * Ursache, es verändert nichts.
  *
  * Der Server schickt {@code ClientboundPlayerPositionPacket}, wenn er die Figur woanders haben will, als der Client sie
  * sieht. Hier steht bei jeder solchen Korrektur, wie weit sie ging und was kurz davor geschah: Hotbar-Wechsel, Rechtsklick
  * mit dem Gegenstand und auf einen Block, Abbau begonnen / abgebrochen / beendet, und ob der Server einen Block
- * wiederhergestellt hat, den der Client schon als abgebaut gezeigt hat (der Block ist dann wieder da, wo die Figur hinlaeuft -
- * das haelt sie auf). So laesst sich an den Abstaenden ablesen, woran es haengt.
+ * wiederhergestellt hat, den der Client schon als abgebaut gezeigt hat (der Block ist dann wieder da, wo die Figur hinläuft -
+ * das hält sie auf). So lässt sich an den Abständen ablesen, woran es hängt.
  *
- * Der Abgriff liest nur ({@link PaketBus}); ein Paket wird nie veraendert oder zurueckgehalten. Je Minute hoechstens
- * {@value #MAX_LINES} Zeilen, damit eine Teleport-Faehigkeit das Log nicht fuellt.
+ * Der Abgriff liest nur ({@link PaketBus}); ein Paket wird nie verändert oder zurückgehalten. Je Minute höchstens
+ * {@value #MAX_LINES} Zeilen, damit eine Teleport-Fähigkeit das Log nicht füllt.
  */
 public final class RubberbandLog {
 
     /** Kleinere Korrekturen sind Rauschen (Rundung, Kollision) und bekommen keine Zeile */
     static final double MIN_BLOCKS = 0.25;
-    /** Ab dieser Weite ist es ein Teleport (Warp, Faehigkeit), keine Korrektur */
+    /** Ab dieser Weite ist es ein Teleport (Warp, Fähigkeit), keine Korrektur */
     static final double TELEPORT_BLOCKS = 10.0;
-    /** Wiederhergestellte Bloecke weiter weg als das sind fuer die Figur ohne Belang */
+    /** Wiederhergestellte Blöcke weiter weg als das sind für die Figur ohne Belang */
     static final double RESTORE_REACH = 8.0;
     static final int MAX_LINES = 30;
     static final long MINUTE_NANOS = 60_000_000_000L;
-    /** Was in der Zeile als "vor X s" steht, wenn es laenger her ist, steht dort "-" */
+    /** Was in der Zeile als "vor X s" steht, wenn es länger her ist, steht dort "-" */
     static final long LOOKBACK_NANOS = 30_000_000_000L;
-    /** Das Fenster fuer "n-mal in den letzten Sekunden" */
+    /** Das Fenster für "n-mal in den letzten Sekunden" */
     static final long BURST_NANOS = 5_000_000_000L;
 
     private static final long NEVER = Long.MIN_VALUE;
 
-    /** Die letzten Zeitpunkte eines Ereignisses (Ring), fuer "wann zuletzt" und "wie oft in letzter Zeit" */
+    /** Die letzten Zeitpunkte eines Ereignisses (Ring), für "wann zuletzt" und "wie oft in letzter Zeit" */
     static final class Recent {
         private final long[] times = new long[32];
         private int next = 0;
@@ -140,7 +140,7 @@ public final class RubberbandLog {
             }
         });
         // Der Takt des Clients: Stockt das Spiel kurz, holt es die Ticks nachher in einem Rutsch nach und schickt die Bewegung
-        // gebuendelt - der Server sieht dann zwei, drei Ticks Weg auf einmal
+        // gebündelt - der Server sieht dann zwei, drei Ticks Weg auf einmal
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.START_CLIENT_TICK.register(c -> tickStart(System.nanoTime()));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(c -> tickEnd(System.nanoTime()));
     }
@@ -184,9 +184,9 @@ public final class RubberbandLog {
     // ------------------------------------------------------------------ Takt des Clients
 
     private static final int TICKS = 128;
-    /** Ein Tick dauert 50 ms; so viel Abstand zwischen zwei Tickanfaengen gilt noch als gleichmaessig (Rundung, Bildtakt) */
+    /** Ein Tick dauert 50 ms; so viel Abstand zwischen zwei Tickanfängen gilt noch als gleichmäßig (Rundung, Bildtakt) */
     static final long LONG_GAP_NANOS = 60_000_000L;
-    /** So weit zurueck zaehlt der Takt in der Zeile */
+    /** So weit zurück zählt der Takt in der Zeile */
     static final long TICK_WINDOW_NANOS = 2_000_000_000L;
     private static final long[] tickAt = new long[TICKS];
     private static final long[] tickGap = new long[TICKS];
@@ -218,8 +218,8 @@ public final class RubberbandLog {
     }
 
     /**
-     * Der Takt der letzten zwei Sekunden: wie viele Ticks, wie viele mit zu grossem Abstand, der groesste Abstand, die laengste
-     * Arbeit eines Ticks, wann der letzte zu grosse Abstand war - und die Bilder je Sekunde.
+     * Der Takt der letzten zwei Sekunden: wie viele Ticks, wie viele mit zu großem Abstand, der größte Abstand, die längste
+     * Arbeit eines Ticks, wann der letzte zu große Abstand war - und die Bilder je Sekunde.
      */
     static String ticksText(long now, int fps) {
         int count = 0;
@@ -262,7 +262,7 @@ public final class RubberbandLog {
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (distance > RESTORE_REACH) return;
         BlockState mine = client.level.getBlockState(pos);
-        // Gleicher Zustand: nichts hat sich geaendert (Bestaetigung)
+        // Gleicher Zustand: nichts hat sich geändert (Bestätigung)
         if (mine == server) return;
         addChange(now, blockName(mine), blockName(server), distance);
         // Der Server sagt "hier steht ein Block", der Client zeigt Luft: Der Block war schon als abgebaut vorhergesagt
@@ -291,7 +291,7 @@ public final class RubberbandLog {
 
     // ------------------------------------------------------------------ Zeile
 
-    /** Die Zeile zu einer Korrektur. Rein, damit sie sich pruefen laesst. */
+    /** Die Zeile zu einer Korrektur. Rein, damit sie sich prüfen lässt. */
     static String line(double dx, double dy, double dz, double yaw, double speed, boolean onGround, int slot, String item, long now) {
         double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
         StringBuilder sb = new StringBuilder(320);
@@ -323,14 +323,14 @@ public final class RubberbandLog {
         return sb.toString();
     }
 
-    // ------------------------------------------------------------------ Orte und Blockaenderungen
+    // ------------------------------------------------------------------ Orte und Blockänderungen
 
-    /** Eine Blockaenderung in der Naehe der Figur, die der Server geschickt hat (Zustand vorher beim Client, Zustand vom Server) */
+    /** Eine Blockänderung in der Nähe der Figur, die der Server geschickt hat (Zustand vorher beim Client, Zustand vom Server) */
     private record Change(long nanos, String from, String to, double distance) {
     }
 
     private static final int CHANGES = 16;
-    /** Das Fenster, in dem Blockaenderungen in der Zeile erscheinen */
+    /** Das Fenster, in dem Blockänderungen in der Zeile erscheinen */
     static final long CHANGE_WINDOW_NANOS = 2_000_000_000L;
     private static final Change[] changes = new Change[CHANGES];
     private static int changeNext = 0;
@@ -340,7 +340,7 @@ public final class RubberbandLog {
         changeNext = (changeNext + 1) % CHANGES;
     }
 
-    /** Die Blockaenderungen der letzten zwei Sekunden: wie viele, und die jeweils drei juengsten */
+    /** Die Blockänderungen der letzten zwei Sekunden: wie viele, und die jeweils drei jüngsten */
     static String changesText(long now) {
         int count = 0;
         StringBuilder last = new StringBuilder();
@@ -360,7 +360,7 @@ public final class RubberbandLog {
         return (count >= CHANGES ? CHANGES + "+" : String.valueOf(count)) + " (" + last + ")";
     }
 
-    /** Richtung der Korrektur zur eigenen Bewegung: zurueck, vor oder zur Seite */
+    /** Richtung der Korrektur zur eigenen Bewegung: zurück, vor oder zur Seite */
     static String heading(double dx, double dz, double motionX, double motionZ) {
         double correction = Math.sqrt(dx * dx + dz * dz);
         double motion = Math.sqrt(motionX * motionX + motionZ * motionZ);
@@ -371,7 +371,7 @@ public final class RubberbandLog {
         return where + " (cos " + f(cos) + ")";
     }
 
-    /** Wo die Figur stand, wohin der Server sie schob, was sie ansah und welche Blockaenderungen kurz davor kamen */
+    /** Wo die Figur stand, wohin der Server sie schob, was sie ansah und welche Blockänderungen kurz davor kamen */
     static String extra(double x, double y, double z, double dx, double dz, double motionX, double motionZ,
                         double speedAttribute, String target, long now) {
         return " | at " + String.format(Locale.ROOT, "%.1f %.1f %.1f", x, y, z)
@@ -407,7 +407,7 @@ public final class RubberbandLog {
 
     /**
      * Darf noch eine Zeile geschrieben werden? -1 = nein; sonst, wie viele in der Minute davor weggelassen wurden (0 meistens).
-     * Je Fenster von einer Minute hoechstens {@value #MAX_LINES}.
+     * Je Fenster von einer Minute höchstens {@value #MAX_LINES}.
      */
     static int take(long now) {
         if (windowStart == NEVER || now - windowStart >= MINUTE_NANOS || now - windowStart < 0) {
@@ -426,7 +426,7 @@ public final class RubberbandLog {
         return 0;
     }
 
-    /** Nur fuer Tests: setzt alles zurueck */
+    /** Nur für Tests: setzt alles zurück */
     static void resetForTests() {
         SWAP.clear();
         USE.clear();
@@ -453,24 +453,24 @@ public final class RubberbandLog {
         tickStartPrev = 0;
     }
 
-    /** Nur fuer Tests */
+    /** Nur für Tests */
     static void markTickForTests(long at, long gap, long work) {
         recordTick(at, gap, work);
     }
 
-    /** Nur fuer Tests */
+    /** Nur für Tests */
     static void markChangeForTests(long now, String from, String to, double distance) {
         addChange(now, from, to, distance);
     }
 
-    /** Nur fuer Tests */
+    /** Nur für Tests */
     static void markRestoreForTests(long now, double distance, String block) {
         restoreDistance = distance;
         restoreBlock = block;
         RESTORE.mark(now);
     }
 
-    /** Nur fuer Tests */
+    /** Nur für Tests */
     static void markSwapForTests(long now, int slot) {
         swapTo = slot;
         SWAP.mark(now);

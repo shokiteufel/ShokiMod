@@ -19,18 +19,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 /**
- * Eine Nachschlagetabelle aus dem Netz: Schluessel auf Wert.
+ * Eine Nachschlagetabelle aus dem Netz: Schlüssel auf Wert.
  *
  * Basarpreise, niedrigste BINs und Item-Namen unterscheiden sich nur in Adresse
  * und Antwortform - alles andere ist gleich: nur holen, solange jemand fragt; nie
  * im Tick warten; den letzten Stand auf der Platte behalten, damit direkt nach dem
  * Einloggen schon etwas dasteht. Deshalb eine Klasse, drei Instanzen.
  *
- * Geholt wird in einem eigenen Thread. Wer nachschlaegt, stoesst das Nachladen an,
+ * Geholt wird in einem eigenen Thread. Wer nachschlägt, stößt das Nachladen an,
  * bekommt aber sofort eine Antwort - notfalls "unbekannt".
  *
  * Was zuletzt geschah, steht in {@link #status()}: der Tester sieht das Spiel, nicht
- * den Code, und soll trotzdem sagen koennen, ob die Liste da war.
+ * den Code, und soll trotzdem sagen können, ob die Liste da war.
  */
 public final class RemoteMap<V> {
 
@@ -43,7 +43,7 @@ public final class RemoteMap<V> {
     private final String endpoint;
     private final String cacheFile;
     private final long refreshMillis;
-    /** Macht aus der Antwort die Tabelle. Leer heisst: nichts Brauchbares */
+    /** Macht aus der Antwort die Tabelle. Leer heißt: nichts Brauchbares */
     private final Function<JsonObject, Map<String, V>> parser;
 
     private final Map<String, V> entries = new ConcurrentHashMap<>();
@@ -63,7 +63,7 @@ public final class RemoteMap<V> {
         this.parser = parser;
     }
 
-    /** Der Wert zu einem Schluessel, oder null wenn die Tabelle ihn nicht fuehrt */
+    /** Der Wert zu einem Schlüssel, oder null wenn die Tabelle ihn nicht führt */
     public V get(String key) {
         if (key == null || key.isBlank()) return null;
         prefetch();
@@ -78,7 +78,7 @@ public final class RemoteMap<V> {
         return entries.size();
     }
 
-    /** Alle Schluessel, zum Abgleich ungenauer Kennungen. Nicht veraenderbar */
+    /** Alle Schlüssel, zum Abgleich ungenauer Kennungen. Nicht veränderbar */
     public java.util.Set<String> keys() {
         return java.util.Collections.unmodifiableSet(entries.keySet());
     }
@@ -86,8 +86,8 @@ public final class RemoteMap<V> {
     /**
      * Holt nach, wenn der Stand alt genug ist - und immer nur einmal gleichzeitig.
      *
-     * Gedacht fuer den Tick: die erste Antwort dauert Sekunden, genau die, in
-     * denen der erste Fund nach dem Einloggen faellt.
+     * Gedacht für den Tick: die erste Antwort dauert Sekunden, genau die, in
+     * denen der erste Fund nach dem Einloggen fällt.
      */
     public void prefetch() {
         if (!cacheRead) {
@@ -101,14 +101,14 @@ public final class RemoteMap<V> {
         if (!fetching.compareAndSet(false, true)) return;
 
         // Der Zeitstempel wird sofort gesetzt, nicht erst nach der Antwort: sonst
-        // liefe bei jedem gescheiterten Versuch gleich der naechste hinterher
+        // liefe bei jedem gescheiterten Versuch gleich der nächste hinterher
         attemptedAt = now;
         Thread worker = new Thread(this::fetch, "ShokiMod " + name);
         worker.setDaemon(true);
         worker.start();
     }
 
-    /** Eine Zeile fuer den Diagnosebericht: was da ist, woher, und was zuletzt schiefging */
+    /** Eine Zeile für den Diagnosebericht: was da ist, woher, und was zuletzt schiefging */
     public String status() {
         StringBuilder out = new StringBuilder(name).append(": ");
         if (entries.isEmpty()) {

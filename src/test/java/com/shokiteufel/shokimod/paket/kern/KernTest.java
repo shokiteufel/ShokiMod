@@ -65,7 +65,7 @@ class KernTest {
         return new ArrayList<>(Collections.nCopies(n, Stapel.LEER));
     }
 
-    /** Container 0 mit den angegebenen Plaetzen (Rest leer) als Ausgangsstand. */
+    /** Container 0 mit den angegebenen Plätzen (Rest leer) als Ausgangsstand. */
     private void inventarSetzen(long nr, Map<Integer, Stapel> plaetze) {
         List<Stapel> l = leer(Kern.PLAETZE);
         plaetze.forEach(l::set);
@@ -76,8 +76,8 @@ class KernTest {
     }
 
     /**
-     * Menue mit 90 Plaetzen (54 Menue, 36 Spieler): erst alle Plaetze einzeln, dann der Komplettbestand, wie Hypixel es beim Oeffnen tut.
-     * {@code teil} = Inhalt des Menues, {@code spieler} = Plaetze 0 bis 35 des Spielerteils.
+     * Menü mit 90 Plätzen (54 Menü, 36 Spieler): erst alle Plätze einzeln, dann der Komplettbestand, wie Hypixel es beim Öffnen tut.
+     * {@code teil} = Inhalt des Menüs, {@code spieler} = Plätze 0 bis 35 des Spielerteils.
      */
     private void menueOeffnen(long nr, int id, Map<Integer, Stapel> teil, Map<Integer, Stapel> spieler) {
         kern.bei(new Ereignis.MenueAuf(nr, id, "Menue"));
@@ -104,7 +104,7 @@ class KernTest {
         assertTrue(zugaenge.isEmpty(), "Oeffnen und Komplettbestand sind kein Zugang");
 
         kern.bei(new Ereignis.MobTod(10_079_408L, 9255));
-        // Menue-Platz 85 = Spielerteil Index 31 = Hotbar-Platz 4 = Container-0-Platz 40
+        // Menü-Platz 85 = Spielerteil Index 31 = Hotbar-Platz 4 = Container-0-Platz 40
         kern.bei(new Ereignis.Platz(10_079_416L, ENDER, 85, revenant(3)));
 
         Zugang z = einziger();
@@ -124,7 +124,7 @@ class KernTest {
         assertEquals(1, zugaenge.size());
 
         kern.bei(new Ereignis.MenueZu(10_079_900L, ENDER));
-        // 800 Pakete spaeter dasselbe nochmal ueber Container 0
+        // 800 Pakete später dasselbe nochmal über Container 0
         kern.bei(new Ereignis.Platz(10_080_216L, 0, 40, revenant(3)));
         assertEquals(1, zugaenge.size(), "kein zweiter Zugang beim Resync");
     }
@@ -134,7 +134,7 @@ class KernTest {
         inventarSetzen(10_078_000L, Map.of(39, fleisch(12)));
         menueOeffnen(10_078_274L, ENDER, Map.of(), Map.of(30, fleisch(12)));
         kern.bei(new Ereignis.MobTod(10_079_408L, 9255));
-        // Menue-Platz 84 = Index 30 = Container-0-Platz 39
+        // Menü-Platz 84 = Index 30 = Container-0-Platz 39
         kern.bei(new Ereignis.Platz(10_079_416L, ENDER, 84, fleisch(15)));
         Zugang z = einziger();
         assertEquals(Ursache.MOB_DROP, z.ursache());
@@ -146,7 +146,7 @@ class KernTest {
         inventarSetzen(10_078_000L, Map.of());
         menueOeffnen(10_078_274L, ENDER, Map.of(50, schwert("U-1")), Map.of());
 
-        // Shift-Klick: Platz 50 leer, Hotbar-Platz 88 (Index 34 = Container-0-Platz 43) gefuellt; der Server antwortet nicht
+        // Shift-Klick: Platz 50 leer, Hotbar-Platz 88 (Index 34 = Container-0-Platz 43) gefüllt; der Server antwortet nicht
         kern.bei(new Ereignis.Klick(10_078_500L, ENDER, 50, "QUICK_MOVE",
                 Map.of(50, Kurz.LEER, 88, new Kurz("minecraft:stone_sword", 1)), Kurz.LEER));
         assertEquals(1, zugaenge.size());
@@ -154,7 +154,7 @@ class KernTest {
         assertEquals("U-1", kern.inventar(43).uuid(), "die Identitaet wandert mit");
         assertTrue(kern.imBesitz("U-1"));
 
-        // Schliessen, danach der volle Stapel ueber Container 0: gleich dem Spiegel, also nichts Neues
+        // Schließen, danach der volle Stapel über Container 0: gleich dem Spiegel, also nichts Neues
         zugaenge.clear();
         kern.bei(new Ereignis.MenueZu(10_078_900L, ENDER));
         kern.bei(new Ereignis.Platz(10_079_700L, 0, 43, schwert("U-1")));
@@ -275,7 +275,7 @@ class KernTest {
         assertTrue(zugaenge.isEmpty(), "Platz 10 ist Ender-Chest-Inhalt");
     }
 
-    // ------------------------------------------------------------------ Ohne Menue (Container 0)
+    // ------------------------------------------------------------------ Ohne Menü (Container 0)
 
     @Test
     void mobDropWithoutAMenuHasTheSameChain() {
@@ -313,22 +313,22 @@ class KernTest {
         assertEquals(Ursache.AUFGESAMMELT, einziger().ursache());
     }
 
-    // ------------------------------------------------------------------ Identitaet statt Zaehlen
+    // ------------------------------------------------------------------ Identität statt Zählen
 
     @Test
     void armourSwapInEitherOrderIsNeverAFind() {
-        // Helm mit uuid steckt im Ruestungsplatz 5; Hypixel zerlegt den Wechsel in zwei Pakete, manchmal eine Sekunde dazwischen
+        // Helm mit uuid steckt im Rüstungsplatz 5; Hypixel zerlegt den Wechsel in zwei Pakete, manchmal eine Sekunde dazwischen
         Stapel helm = ware("HELM", "minecraft:diamond_helmet", "Helm", 1, "U-H");
         inventarSetzen(1L, Map.of(5, helm));
-        kern.bei(new Ereignis.Platz(100L, 0, 12, helm));        // erst das Inventar, der Ruestungsplatz hat ihn noch
-        kern.bei(new Ereignis.Platz(900L, 0, 5, Stapel.LEER));  // dann der Ruestungsplatz
+        kern.bei(new Ereignis.Platz(100L, 0, 12, helm));        // erst das Inventar, der Rüstungsplatz hat ihn noch
+        kern.bei(new Ereignis.Platz(900L, 0, 5, Stapel.LEER));  // dann der Rüstungsplatz
         assertEquals(1, zugaenge.size());
         assertEquals(Ursache.UMZUG, zugaenge.get(0).ursache());
         assertEquals(Ursache.UMZUG, abgaenge.get(abgaenge.size() - 1).ursache());
 
         zugaenge.clear();
         abgaenge.clear();
-        // umgekehrt: erst der Ruestungsplatz, dann das Inventar
+        // umgekehrt: erst der Rüstungsplatz, dann das Inventar
         kern.bei(new Ereignis.Platz(2_000L, 0, 5, helm));
         kern.bei(new Ereignis.Platz(2_100L, 0, 12, Stapel.LEER));
         zugaenge.clear();
@@ -341,7 +341,7 @@ class KernTest {
         inventarSetzen(1L, Map.of(12, schwert("U-1")));
         kern.bei(new Ereignis.Platz(100L, 0, 12, Stapel.LEER));   // weg
         kern.bei(new Ereignis.MobTod(5_000L, 1));
-        kern.bei(new Ereignis.Platz(5_005L, 0, 14, schwert("U-1"))); // Jahre spaeter wieder da, sogar mit Mob-Tod davor
+        kern.bei(new Ereignis.Platz(5_005L, 0, 14, schwert("U-1"))); // Jahre später wieder da, sogar mit Mob-Tod davor
         assertEquals(Ursache.RUECKKEHR, einziger().ursache());
     }
 
@@ -349,7 +349,7 @@ class KernTest {
     void anUnclearIdentityFromAPredictionIsReplacedByTheFullStackWithoutAGain() {
         inventarSetzen(1L, Map.of());
         menueOeffnen(10L, ENDER, Map.of(), Map.of());
-        // Klick fuellt Platz 85 mit einem Item, dessen Quelle der Kern nicht kennt (nur Vanilla-ID und Menge)
+        // Klick füllt Platz 85 mit einem Item, dessen Quelle der Kern nicht kennt (nur Vanilla-ID und Menge)
         kern.bei(new Ereignis.Klick(1_000L, ENDER, 60, "PICKUP", Map.of(85, new Kurz("minecraft:paper", 2)), Kurz.LEER));
         assertTrue(zugaenge.isEmpty(), "unklare Ware zaehlt nie");
         kern.bei(new Ereignis.Platz(1_500L, ENDER, 85, ware("PAPER_X", "minecraft:paper", "Paper X", 2, null)));
@@ -367,7 +367,7 @@ class KernTest {
         kern.bei(new Ereignis.Welt(1L));
         kern.bei(new Ereignis.Inhalt(2L, 0, l));
         assertTrue(zugaenge.isEmpty());
-        // ein spaeterer Komplettbestand mit einem Unterschied ist ein Resync, kein Fund
+        // ein späterer Komplettbestand mit einem Unterschied ist ein Resync, kein Fund
         List<Stapel> l2 = new ArrayList<>(l);
         l2.set(11, revenant(5));
         kern.bei(new Ereignis.Inhalt(500L, 0, l2));
@@ -382,7 +382,7 @@ class KernTest {
         assertFalse(zugaenge.stream().anyMatch(z -> "SOMETHING".equals(z.id())));
     }
 
-    /** Der Server schickt die getragene Ruestung dauernd neu, abwechselnd voll (mit uuid) und gekuerzt (ohne): nie ein Fund. */
+    /** Der Server schickt die getragene Rüstung dauernd neu, abwechselnd voll (mit uuid) und gekürzt (ohne): nie ein Fund. */
     @Test
     void wornArmourNeverCountsWhenTheServerResendsItInTwoVersions() {
         Stapel voll = ware("MAGMA_LORD_CHESTPLATE", "minecraft:leather_chestplate", "Festive Magma Lord Chestplate", 1,
@@ -398,7 +398,7 @@ class KernTest {
         assertTrue(zugaenge.stream().noneMatch(FundRegel::istFund), () -> "Ruestung darf nie ein Fund sein, gesehen: " + zugaenge);
     }
 
-    /** Ein Mob-Tod kurz davor machte aus dem Neusenden der Ruestung einen "Mob-Drop" (beim Angeln stirbt dauernd etwas). */
+    /** Ein Mob-Tod kurz davor machte aus dem Neusenden der Rüstung einen "Mob-Drop" (beim Angeln stirbt dauernd etwas). */
     @Test
     void wornArmourResentRightAfterAMobDeathIsNoMobDrop() {
         Stapel voll = ware("MAGMA_LORD_BOOTS", "minecraft:leather_boots", "Festive Magma Lord Boots", 1, "378bfd79-d81a-4ebb-b587-b87db6036322");
@@ -416,7 +416,7 @@ class KernTest {
         long nr = 100L;
         String[] vanilla = {"minecraft:player_head", "minecraft:leather_chestplate", "minecraft:leather_leggings", "minecraft:leather_boots"};
         for (int slot = 5; slot <= 8; slot++) {
-            // kein Mob-Tod, kein Klick davor: bei jedem anderen Platz waere das "server (source unknown)" und damit ein Fund
+            // kein Mob-Tod, kein Klick davor: bei jedem anderen Platz wäre das "server (source unknown)" und damit ein Fund
             kern.bei(new Ereignis.Platz(nr++, 0, slot, ware("INFERNAL_CRIMSON_PIECE_" + slot, vanilla[slot - 5], "Infernal Crimson", 1, "uuid-" + slot)));
             kern.bei(new Ereignis.Platz(nr++, 0, slot, ware("SORROW_PIECE_" + slot, vanilla[slot - 5], "Sorrow", 1, "uuid-s" + slot)));
             kern.bei(new Ereignis.Platz(nr++, 0, slot, Stapel.LEER));
@@ -427,7 +427,7 @@ class KernTest {
 
     @Test
     void anItemNextToTheArmourSlotsStillCounts() {
-        // Gegenprobe: der Fix gilt nur fuer 5 bis 8, Platz 9 (erster Hauptplatz) bleibt ein normaler Platz
+        // Gegenprobe: der Fix gilt nur für 5 bis 8, Platz 9 (erster Hauptplatz) bleibt ein normaler Platz
         inventarSetzen(1L, Map.of());
         kern.bei(new Ereignis.MobTod(100L, 1));
         kern.bei(new Ereignis.Platz(105L, 0, 9, fleisch(2)));
@@ -444,7 +444,7 @@ class KernTest {
         assertEquals(44, Kern.invPlatz(35));
     }
 
-    // ------------------------------------------------------------------ Befehl, Menue-Nummer, Abgang-Konto
+    // ------------------------------------------------------------------ Befehl, Menü-Nummer, Abgang-Konto
 
     @Test
     void anOwnCommandExplainsTheAnswerLikeAClickAndAMobDeathMakesItAmbiguous() {
@@ -484,7 +484,7 @@ class KernTest {
 
     @Test
     void shardsPutIntoASackByAClickInAMenuAreCreditedAndTheSackMessageDrawsFromThem() {
-        // Schiggy 09.11., 18:39: 36 Snoozling-Shards vom Basar, 12 verbraucht, die restlichen 24 per Klick in einem Menue eingelagert
+        // Schiggy 09.11., 18:39: 36 Snoozling-Shards vom Basar, 12 verbraucht, die restlichen 24 per Klick in einem Menü eingelagert
         Stapel shards = ware("SNOOZLING", "minecraft:player_head", "Snoozling Shard", 24, null);
         inventarSetzen(1L, Map.of(37, shards));
         menueOeffnen(10L, 1, Map.of(), Map.of(28, shards));
@@ -515,7 +515,7 @@ class KernTest {
 
     @Test
     void whatWasMovedInTheInventoryOrThrownIsNoDepositByHand() {
-        // ohne offenes Menue ist ein Abgang keine Einlagerung von Hand (der Server legt selbst in den Sack, oder man schiebt Stapel herum)
+        // ohne offenes Menü ist ein Abgang keine Einlagerung von Hand (der Server legt selbst in den Sack, oder man schiebt Stapel herum)
         inventarSetzen(1L, Map.of(12, ware("RAW_FISH", "minecraft:cod", "Raw Fish", 5, null)));
         kern.uhr(1_000_000_000L);
         kern.bei(new Ereignis.Platz(100L, 0, 12, Stapel.LEER));
@@ -535,7 +535,7 @@ class KernTest {
     void whatCameIntoTheInventoryByAnOwnStepIsCreditedAndARemovedLineDrawsFromIt() {
         inventarSetzen(1L, Map.of());
         kern.uhr(1_000_000_000L);
-        kern.bei(new Ereignis.Befehl(100L)); // /gfs: der Koeder wandert aus dem Sack ins Inventar
+        kern.bei(new Ereignis.Befehl(100L)); // /gfs: der Köder wandert aus dem Sack ins Inventar
         kern.bei(new Ereignis.Platz(104L, 0, 12, ware("BLESSED_BAIT", "minecraft:lime_dye", "Blessed Bait", 10, null)));
         assertEquals(Ursache.KLICK_ANTWORT, einziger().ursache());
 
@@ -622,7 +622,7 @@ class KernTest {
 
     @Test
     void placingAndTakingBackFiveTimesGivesNoFindAtAll() {
-        // 11:55:07 bis 11:55:19: fuenfmal abnehmen und wieder hinstellen
+        // 11:55:07 bis 11:55:19: fünfmal abnehmen und wieder hinstellen
         inventarSetzen(1_044_000L, Map.of());
         long nr = 1_044_100L;
         for (int i = 0; i < 5; i++) {

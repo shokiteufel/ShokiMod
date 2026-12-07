@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Merkt sich im Netzwerk-Thread, welches Paket das Spiel gerade in die Warteschlange des Haupt-Threads stellt. So weiss
- * {@link PaketDirekt}, welche Pakete das Spiel schon im Netzwerk-Thread erledigt hat. Nur lesend; aendert nichts am Einreihen.
+ * Merkt sich im Netzwerk-Thread, welches Paket das Spiel gerade in die Warteschlange des Haupt-Threads stellt. So weiß
+ * {@link PaketDirekt}, welche Pakete das Spiel schon im Netzwerk-Thread erledigt hat. Nur lesend; ändert nichts am Einreihen.
  *
  * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0).
  */

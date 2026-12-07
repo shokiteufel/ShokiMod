@@ -22,34 +22,34 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Kaesten oder Fund-Banner an die gewuenschte Stelle ziehen - eines von beiden.
+ * Kästen oder Fund-Banner an die gewünschte Stelle ziehen - eines von beiden.
  *
- * Der Editor kennt zwei Ansichten. In der Kasten-Ansicht liegen nur die Kaesten
+ * Der Editor kennt zwei Ansichten. In der Kasten-Ansicht liegen nur die Kästen
  * auf dem Bildschirm; in der Banner-Ansicht nur das eine Design, das unten
- * ausgewaehlt ist. So verdeckt nichts das, woran man gerade arbeitet.
+ * ausgewählt ist. So verdeckt nichts das, woran man gerade arbeitet.
  *
- * Ziehen verschiebt, Scrollen ueber einem Element aendert seine Groesse. Beim
+ * Ziehen verschiebt, Scrollen über einem Element ändert seine Größe. Beim
  * Banner gilt: nur die Verankerung "Free" folgt dem Ziehen - alle anderen haben
- * ihren festen Platz und nehmen von hier nur Groesse und Farbe.
+ * ihren festen Platz und nehmen von hier nur Größe und Farbe.
  */
 public class HudEditorScreen extends Screen {
 
     private static final int BANNER_BASE_WIDTH = 120;
     private static final int BANNER_BASE_HEIGHT = 26;
 
-    /** Alle Kaesten und alle Zeitpunkte, einmal geholt: values() legt bei jedem Aufruf eine neue Kopie an, und das Bild fragt sie mehrfach */
+    /** Alle Kästen und alle Zeitpunkte, einmal geholt: values() legt bei jedem Aufruf eine neue Kopie an, und das Bild fragt sie mehrfach */
     private static final SafariHud.Panel[] PANELS = SafariHud.Panel.values();
     private static final ModConfig.HudCategory.HudWhen[] WHENS = ModConfig.HudCategory.HudWhen.values();
 
     private final Screen parent;
     private final Map<SafariHud.Panel, HudPanel> content = new EnumMap<>(SafariHud.Panel.class);
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen aendern, nicht in jedem Bild
+    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
     /** "Anchor Top edge has a fixed place ..." - gebaut nur, wenn die Verankerung des Designs wechselt */
     private final FensterText.Gemerkt ankerHinweis = new FensterText.Gemerkt();
-    /** "progress   size 120%" ueber einem Kasten unter der Maus - gebaut nur, wenn der Kasten oder seine Groesse wechselt */
+    /** "progress   size 120%" über einem Kasten unter der Maus - gebaut nur, wenn der Kasten oder seine Größe wechselt */
     private final FensterText.Gemerkt panelGroesse = new FensterText.Gemerkt();
-    /** Dasselbe fuer das Banner-Design */
+    /** Dasselbe für das Banner-Design */
     private final FensterText.Gemerkt bannerGroesse = new FensterText.Gemerkt();
 
     /** Wahr: Banner-Ansicht. Falsch: Kasten-Ansicht */
@@ -76,8 +76,8 @@ public class HudEditorScreen extends Screen {
     /**
      * Steht der Editor gerade auf dem Bildschirm?
      *
-     * Fuer Kaesten, die dort immer ihre Vorschau zeigen sollen, auch wenn sie ausserhalb gerade nichts haetten. Ein eigenes Flag statt der
-     * Frage an Minecraft, welcher Bildschirm offen ist: Der Zugriff darauf heisst auf den Spielversionen verschieden, das hier nicht.
+     * Für Kästen, die dort immer ihre Vorschau zeigen sollen, auch wenn sie außerhalb gerade nichts hätten. Ein eigenes Flag statt der
+     * Frage an Minecraft, welcher Bildschirm offen ist: Der Zugriff darauf heißt auf den Spielversionen verschieden, das hier nicht.
      */
     private static boolean open = false;
 
@@ -203,7 +203,7 @@ public class HudEditorScreen extends Screen {
         return Component.literal(tiers.isEmpty() ? d.name : d.name + "  -  " + tiers);
     }
 
-    /** "Tier 1, 3" wenn diese Stufen das Design ziehen, sonst leer - damit man nicht das falsche Design faerbt */
+    /** "Tier 1, 3" wenn diese Stufen das Design ziehen, sonst leer - damit man nicht das falsche Design färbt */
     static String tiersUsing(String name) {
         ModConfig.RareLootCategory rare = ModConfig.INSTANCE.chat.rareLoot;
         StringBuilder out = new StringBuilder();
@@ -216,21 +216,21 @@ public class HudEditorScreen extends Screen {
     }
 
     /**
-     * Welche Kaesten der Editor zeigt.
+     * Welche Kästen der Editor zeigt.
      *
      * Alle: auch die abgeschalteten, damit man sie vorher an ihren Platz legen kann.
      * Nur aktive: was gerade wirklich auf dem Bildschirm steht.
-     * Map active: die aktiven, die auf der Map, auf der man gerade steht, erscheinen duerfen (Wunsch des Users, 7.12.).
+     * Map active: die aktiven, die auf der Map, auf der man gerade steht, erscheinen dürfen (Wunsch des Users, 7.12.).
      */
     private static ModConfig.HudCategory.EditorShows mode() {
         return ModConfig.INSTANCE.hud.editorMode();
     }
 
     /**
-     * Wo der gewaehlte Kasten erscheinen darf.
+     * Wo der gewählte Kasten erscheinen darf.
      *
      * Ohne Auswahl gilt die eingebaute Vorgabe - der Knopf sagt dann "default", damit
-     * niemand denkt, der Kasten laufe garantiert ueberall.
+     * niemand denkt, der Kasten laufe garantiert überall.
      */
     private void openAreas() {
         if (minecraft == null || selectedPanel == null) return;
@@ -269,7 +269,7 @@ public class HudEditorScreen extends Screen {
             if (!editorShows(panel)) continue;
             content.put(panel, panel.build());
         }
-        // Der ausgewaehlte Kasten darf nicht auf einen liegen, den man gerade nicht sieht
+        // Der ausgewählte Kasten darf nicht auf einen liegen, den man gerade nicht sieht
         if (!content.containsKey(selectedPanel)) {
             selectedPanel = content.isEmpty() ? SafariHud.Panel.PROGRESS : content.keySet().iterator().next();
         }
@@ -306,7 +306,7 @@ public class HudEditorScreen extends Screen {
         return (int) (BANNER_BASE_HEIGHT * design().scale);
     }
 
-    /** Freie Designs haengen an X/Y; feste bekommen einen Platz, der ihrer Verankerung entspricht */
+    /** Freie Designs hängen an X/Y; feste bekommen einen Platz, der ihrer Verankerung entspricht */
     private int bannerCentreX() {
         BannerDesign d = design();
         return switch (d.anchor) {
@@ -347,14 +347,14 @@ public class HudEditorScreen extends Screen {
     /**
      * Zeigt der Editor diesen Kasten gerade?
      *
-     * "Alle Kaesten zeigen" hilft beim Einrichten, soll aber nichts vorspiegeln: Der
-     * Mob-Kasten haengt an den Mob-Visuals, und wer die aus hat, soll ihn hier nicht
+     * "Alle Kästen zeigen" hilft beim Einrichten, soll aber nichts vorspiegeln: Der
+     * Mob-Kasten hängt an den Mob-Visuals, und wer die aus hat, soll ihn hier nicht
      * sehen und sich fragen, warum er im Spiel fehlt.
      */
     private static boolean editorShows(SafariHud.Panel panel) {
-        // Was sich nicht verschieben laesst, gehoert nicht in den Editor (Chocolate Factory: feste Lage)
+        // Was sich nicht verschieben lässt, gehört nicht in den Editor (Chocolate Factory: feste Lage)
         if (!panel.editable()) return false;
-        // Die Kaesten von 26.3 fehlen auch mit "Show: All panels", solange der 26.3-Schalter aus ist: der Editor sieht aus wie vor 2.4.10
+        // Die Kästen von 26.3 fehlen auch mit "Show: All panels", solange der 26.3-Schalter aus ist: der Editor sieht aus wie vor 2.4.10
         if (panel.from263() && !FeatureGate.update263()) return false;
         // Gefragt wird nur beim Aufbau (Start, Klick auf den Knopf), nie je Bild - "showsHere" kostet hier nichts
         return mode().shows(panel.visible(), panel.showsHere(), panel == SafariHud.Panel.NEARBY);
@@ -371,16 +371,16 @@ public class HudEditorScreen extends Screen {
                 && mouseY >= top && mouseY <= top + SafariHud.scaledHeight(panel, built);
     }
 
-    /** Der Kasten, fuer den gerade das kleine Menue offen ist - null heisst: keines */
+    /** Der Kasten, für den gerade das kleine Menü offen ist - null heißt: keines */
     private SafariHud.Panel menuPanel = null;
     private int menuX = 0;
     private int menuY = 0;
 
     private static final int MENU_WIDTH = 108;
     private static final int MENU_ROW = 14;
-    /** Die Zeilen des Menues: die drei Zeitpunkte, dann der Weg zu den Einstellungen */
+    /** Die Zeilen des Menüs: die drei Zeitpunkte, dann der Weg zu den Einstellungen */
     private static final String[] MENU_ROWS = {"Always", "Outside only", "Inventory only", "Settings ..."};
-    /** Dieselben Zeilen mit "> " (die gewaehlte) und mit zwei Leerzeichen davor - einmal zusammengesetzt statt in jedem Bild */
+    /** Dieselben Zeilen mit "> " (die gewählte) und mit zwei Leerzeichen davor - einmal zusammengesetzt statt in jedem Bild */
     private static final String[] MENU_ROWS_GEWAEHLT = new String[MENU_ROWS.length];
     private static final String[] MENU_ROWS_FREI = new String[MENU_ROWS.length];
 
@@ -400,7 +400,7 @@ public class HudEditorScreen extends Screen {
             boolean drin = event.x() >= menuX && event.x() <= menuX + MENU_WIDTH
                     && zeile >= 0 && zeile < MENU_ROWS.length;
             SafariHud.Panel panel = menuPanel;
-            menuPanel = null;   // ein Klick schliesst das Menue in jedem Fall
+            menuPanel = null;   // ein Klick schließt das Menü in jedem Fall
             if (drin) {
                 if (zeile == MENU_ROWS.length - 1) {
                     ModConfig.INSTANCE.saveNow();
@@ -502,7 +502,7 @@ public class HudEditorScreen extends Screen {
         drawPanelMenu(graphics);
     }
 
-    /** Der graue Hinweis unter der Ueberschrift; nur der mit dem Namen der Verankerung ist zusammengesetzt und wird gemerkt */
+    /** Der graue Hinweis unter der Überschrift; nur der mit dem Namen der Verankerung ist zusammengesetzt und wird gemerkt */
     private Component hinweis() {
         if (!bannerMode) return FensterText.grau("Drag to move  ·  scroll to resize  ·  slider below for the background");
         if (freeAnchor()) return FensterText.grau("Drag to move  ·  scroll to resize  ·  pick the design below");
@@ -515,7 +515,7 @@ public class HudEditorScreen extends Screen {
         return ankerHinweis.component();
     }
 
-    /** "progress   size 120%": gebaut nur, wenn sich der Kasten unter der Maus oder seine Groesse aendert (der Schluessel haelt die Bits der Groesse) */
+    /** "progress   size 120%": gebaut nur, wenn sich der Kasten unter der Maus oder seine Größe ändert (der Schlüssel hält die Bits der Größe) */
     private Component panelGroesseText(SafariHud.Panel panel) {
         long schluessel = ((long) panel.ordinal() << 32) | (Float.floatToIntBits(panel.scale()) & 0xFFFFFFFFL);
         if (!panelGroesse.gilt(schluessel)) {
@@ -525,7 +525,7 @@ public class HudEditorScreen extends Screen {
         return panelGroesse.component();
     }
 
-    /** Dasselbe fuer das Banner-Design: Name (ueber seine Identitaet verglichen) und Groesse bestimmen den Text */
+    /** Dasselbe für das Banner-Design: Name (über seine Identität verglichen) und Größe bestimmen den Text */
     private Component bannerGroesseText() {
         BannerDesign d = design();
         long schluessel = Float.floatToIntBits(d.scale) & 0xFFFFFFFFL;
@@ -537,7 +537,7 @@ public class HudEditorScreen extends Screen {
     }
 
     private void drawPanels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        // Der erste Kasten unter der Maus bekommt am Ende die Groessenangabe; die Frage "liegt die Maus drauf?" wird je Kasten nur einmal gestellt
+        // Der erste Kasten unter der Maus bekommt am Ende die Größenangabe; die Frage "liegt die Maus drauf?" wird je Kasten nur einmal gestellt
         SafariHud.Panel unterMaus = null;
         for (SafariHud.Panel panel : PANELS) {
             HudPanel built = content.get(panel);
@@ -603,13 +603,13 @@ public class HudEditorScreen extends Screen {
 
         @Override
         protected void applyValue() {
-            // Bis ganz nach unten: Null heisst kein Untergrund, die Schrift steht weiter
+            // Bis ganz nach unten: Null heißt kein Untergrund, die Schrift steht weiter
             selectedPanel.setAlpha((float) value);
             updateMessage();
         }
     }
 
-    /** Das kleine Menue nach einem Rechtsklick auf einen Kasten */
+    /** Das kleine Menü nach einem Rechtsklick auf einen Kasten */
     private void drawPanelMenu(GuiGraphicsExtractor graphics) {
         if (menuPanel == null) return;
         int hoehe = MENU_ROWS.length * MENU_ROW + 4;

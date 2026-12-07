@@ -15,9 +15,9 @@ import net.minecraft.sounds.SoundEvent;
  * Chat > Sound Responses: Sagt jemand im Chat "meow" oder "moo", spielt die Mod den Laut des Tiers.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}). Von dort stammt die Regel (Art, Wort, Laut: siehe {@link SoundResponseType}); sie gilt nur in
- * SkyBlock. Die Umsetzung ist eigene Arbeit: Java; der Laut wird ueber seine Kennung in {@code sounds.json} gespielt, weil die Laute der Katzen, Woelfe, Kuehe,
- * Schweine und Huehner in dieser Minecraft-Fassung nicht mehr als einzelne Konstanten in {@code SoundEvents} stehen (je Tier mehrere Varianten). Die Lautstaerke
- * ist der Regler fuer alle Alarmtoene ({@link AlertVolume}), damit "Alerts > Alert volume" auch hier gilt - SkyHanni spielt immer in voller Lautstaerke.
+ * SkyBlock. Die Umsetzung ist eigene Arbeit: Java; der Laut wird über seine Kennung in {@code sounds.json} gespielt, weil die Laute der Katzen, Wölfe, Kühe,
+ * Schweine und Hühner in dieser Minecraft-Fassung nicht mehr als einzelne Konstanten in {@code SoundEvents} stehen (je Tier mehrere Varianten). Die Lautstärke
+ * ist der Regler für alle Alarmtöne ({@link AlertVolume}), damit "Alerts > Alert volume" auch hier gilt - SkyHanni spielt immer in voller Lautstärke.
  */
 public final class ChatSoundResponse {
 
@@ -32,7 +32,7 @@ public final class ChatSoundResponse {
         if (type != null) play(type);
     }
 
-    /** Ist die Art in der Einstellung eingeschaltet? Sie wirkt erst, wenn "Enabled" an ist - das prueft der Aufrufer */
+    /** Ist die Art in der Einstellung eingeschaltet? Sie wirkt erst, wenn "Enabled" an ist - das prüft der Aufrufer */
     static boolean isOn(ChatSoundResponseCategory c, SoundResponseType type) {
         return switch (type) {
             case CAT -> c.cat;
@@ -62,7 +62,7 @@ public final class ChatSoundResponse {
             SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(type.soundId()));
             com.shokiteufel.shokimod.util.ModSound.playUi(event, 1.0f, volume);
         } catch (RuntimeException e) {
-            // Ein Laut, der sich nicht spielen laesst, darf den Chat nie stoeren
+            // Ein Laut, der sich nicht spielen lässt, darf den Chat nie stören
             ShokiMod.LOGGER.warn("[Chat] could not play the sound {}: {}", type.soundId(), e.toString());
         }
     }

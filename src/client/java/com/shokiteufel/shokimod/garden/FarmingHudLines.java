@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Die Zeilen des Farming HUD (Garden > Farming HUD): Yaw, Pitch, BPS, die gezaehlten Bloecke und das Tempo - je nach Wahl einzeln.
+ * Die Zeilen des Farming HUD (Garden > Farming HUD): Yaw, Pitch, BPS, die gezählten Blöcke und das Tempo - je nach Wahl einzeln.
  *
  * <p>Rein: Was gezeigt werden soll ({@link Show}) und die Werte ({@link Values}) kommen als Parameter; hier steht nur, wie eine Zeile aussieht und in welcher Reihenfolge sie stehen.
  * Die Reihenfolge ist die von SkyHanni und Skyblocker: erst die Winkel, dann das, was man schafft.
@@ -20,7 +20,7 @@ public final class FarmingHudLines {
     public record Show(boolean yaw, boolean pitch, boolean bps, boolean blocks, boolean speed, int decimals) {
     }
 
-    /** Die Werte, jetzt: Winkel in Grad (der Yaw schon im Bereich -180 bis 180), BPS, die Bloecke seit dem Betreten des Gartens und das Tempo in Bloecken je Sekunde */
+    /** Die Werte, jetzt: Winkel in Grad (der Yaw schon im Bereich -180 bis 180), BPS, die Blöcke seit dem Betreten des Gartens und das Tempo in Blöcken je Sekunde */
     public record Values(float yaw, float pitch, double bps, long blocks, double speed) {
     }
 

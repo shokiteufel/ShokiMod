@@ -58,7 +58,7 @@ class CrystalMapChatTest {
 
     @Test
     void theQuestionIsSilentWhenEveryPlaceIsMarkedAlready() {
-        // Die echten Orte zuerst: Ein benannter Ort in der Naehe nimmt ein "Unknown" mit (wie bei Skyblocker), das kommt darum zuletzt
+        // Die echten Orte zuerst: Ein benannter Ort in der Nähe nimmt ein "Unknown" mit (wie bei Skyblocker), das kommt darum zuletzt
         for (Place place : Place.values()) if (place.real()) CrystalMap.add(place, 300, 70, 300, false);
         CrystalMap.add(Place.UNKNOWN, 300, 70, 300, false);
         assertEquals(ChatOutcome.NOTHING, CrystalMap.fromChat("[VIP] Someone: 500, 70, 400"));

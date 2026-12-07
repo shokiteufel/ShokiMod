@@ -21,27 +21,27 @@ import java.util.zip.GZIPInputStream;
 /**
  * Die Bazaar-Preise, direkt von Hypixel und so frisch wie sie zu haben sind.
  *
- * <p><b>Warum das ueberhaupt geht:</b> Der Bazaar ist dreieinhalb Megabyte gross -
- * zu viel, um ihn dauernd zu holen. Komprimiert sind es aber nur fuenfhundert
+ * <p><b>Warum das überhaupt geht:</b> Der Bazaar ist dreieinhalb Megabyte groß -
+ * zu viel, um ihn dauernd zu holen. Komprimiert sind es aber nur fünfhundert
  * Kilobyte, und Hypixel liefert die Komprimierung auf Wunsch. Der Java-Client fragt
- * sie nicht von selbst an, deshalb steht sie hier ausdruecklich im Kopf und wird
+ * sie nicht von selbst an, deshalb steht sie hier ausdrücklich im Kopf und wird
  * hier ausgepackt.
  *
- * <p><b>Warum nicht dauernd:</b> Fuenfhundert Kilobyte alle fuenfzehn Sekunden sind
- * rund hundert Megabyte in der Stunde - fuer Zahlen, die meist niemand ansieht.
+ * <p><b>Warum nicht dauernd:</b> Fünfhundert Kilobyte alle fünfzehn Sekunden sind
+ * rund hundert Megabyte in der Stunde - für Zahlen, die meist niemand ansieht.
  * Geholt wird deshalb nur, solange jemand hinsieht: Die Profit-Fenster melden sich
- * an, und mit dem Schliessen hoert es wieder auf. Wer eine Viertelstunde blaettert,
- * verbraucht rund dreissig Megabyte; wer sie nie oeffnet, gar nichts.
+ * an, und mit dem Schließen hört es wieder auf. Wer eine Viertelstunde blättert,
+ * verbraucht rund dreißig Megabyte; wer sie nie öffnet, gar nichts.
  *
- * <p>Wer die Genauigkeit ueberall will, schaltet "Live bazaar prices" ein - dann
- * laeuft es durchgehend, und jede Bewertung in der Mod bekommt die frischen Zahlen.
- * Der Preis dafuer steht bei der Einstellung.
+ * <p>Wer die Genauigkeit überall will, schaltet "Live bazaar prices" ein - dann
+ * läuft es durchgehend, und jede Bewertung in der Mod bekommt die frischen Zahlen.
+ * Der Preis dafür steht bei der Einstellung.
  *
  * <p><b>Warum zwanzig Sekunden:</b> Gemessen. Hypixel setzt den Stand in genau
- * diesem Takt neu - haeufiger zu fragen bringt dieselben Zahlen noch einmal.
+ * diesem Takt neu - häufiger zu fragen bringt dieselben Zahlen noch einmal.
  *
  * <p>Solange nichts hiervon vorliegt, gelten die Preise aus der GitHub-Datei. Sie
- * sind bis zu fuenf Minuten alt, dafuer immer da.
+ * sind bis zu fünf Minuten alt, dafür immer da.
  */
 public final class BazaarLive {
 
@@ -59,15 +59,15 @@ public final class BazaarLive {
      * Kennung der Ware -> sofort kaufen, sofort verkaufen, Woche verkauft, Woche gekauft.
      *
      * Vier Zahlen in einem Feld statt eines eigenen Typs: Bei zweitausend Waren, die
-     * alle fuenfzehn Sekunden neu entstehen, spart das eine Menge kleiner Objekte.
+     * alle fünfzehn Sekunden neu entstehen, spart das eine Menge kleiner Objekte.
      */
     private static volatile Map<String, long[]> prices = Map.of();
     /**
      * Dieselben beiden Spitzen des Auftragsbuchs, nur ungerundet: {Angebot, Auftrag}.
      *
-     * Fuer alles Bisherige genuegen ganze Muenzen - bei einem Gold Lotus fuer 555.555
-     * aendert eine Nachkommastelle nichts. Beim Weiterverkaufen schon: Dort ist die
-     * Spanne zwischen beiden Seiten oft selbst nur Bruchteile einer Muenze gross, und
+     * Für alles Bisherige genügen ganze Münzen - bei einem Gold Lotus für 555.555
+     * ändert eine Nachkommastelle nichts. Beim Weiterverkaufen schon: Dort ist die
+     * Spanne zwischen beiden Seiten oft selbst nur Bruchteile einer Münze groß, und
      * gerundet wird aus einem Gewinn von 0,4 entweder nichts oder das Doppelte.
      * Deshalb liegen die beiden Zahlen hier ein zweites Mal genau daneben.
      */
@@ -87,7 +87,7 @@ public final class BazaarLive {
      * "Jemand sieht gerade hin."
      *
      * Vom Fusions-Fenster bei jedem Bild gerufen. Solange das geschieht, wird geholt;
-     * danach laeuft es von selbst aus.
+     * danach läuft es von selbst aus.
      */
     public static void wanted() {
         interestedAt = System.currentTimeMillis();
@@ -97,7 +97,7 @@ public final class BazaarLive {
     /**
      * Im Takt des Spiels gerufen - holt, wenn die Einstellung es verlangt.
      *
-     * Ohne sie geschieht hier nichts: Der schnelle Weg laeuft dann nur, solange
+     * Ohne sie geschieht hier nichts: Der schnelle Weg läuft dann nur, solange
      * eines der Profit-Fenster offen ist und sich selbst meldet.
      */
     public static void tickAlways() {
@@ -141,14 +141,14 @@ public final class BazaarLive {
         return erster.get("pricePerUnit").getAsDouble();
     }
 
-    /** Das guenstigste Angebot auf die Nachkommastelle genau - 0, wenn nichts da ist */
+    /** Das günstigste Angebot auf die Nachkommastelle genau - 0, wenn nichts da ist */
     public static double cheapestOfferExact(String bazaarId) {
         if (!fresh()) return 0.0;
         double[] p = tops.get(bazaarId);
         return p == null ? 0.0 : p[0];
     }
 
-    /** Der hoechste Auftrag auf die Nachkommastelle genau - 0, wenn nichts da ist */
+    /** Der höchste Auftrag auf die Nachkommastelle genau - 0, wenn nichts da ist */
     public static double highestBidExact(String bazaarId) {
         if (!fresh()) return 0.0;
         double[] p = tops.get(bazaarId);
@@ -161,7 +161,7 @@ public final class BazaarLive {
     }
 
     /**
-     * Das guenstigste offene Verkaufsangebot - was eine eigene Verkaufsorder
+     * Das günstigste offene Verkaufsangebot - was eine eigene Verkaufsorder
      * unterbieten muss, um zuerst bedient zu werden.
      *
      * @return 0, wenn kein frischer Stand vorliegt oder niemand etwas anbietet
@@ -172,7 +172,7 @@ public final class BazaarLive {
     }
 
     /**
-     * Der hoechste offene Kaufauftrag - was ein eigener Kaufauftrag ueberbieten muss.
+     * Der höchste offene Kaufauftrag - was ein eigener Kaufauftrag überbieten muss.
      *
      * @return 0, wenn kein frischer Stand vorliegt oder niemand etwas sucht
      */
@@ -182,21 +182,21 @@ public final class BazaarLive {
     }
 
     /**
-     * Wie viele Stueck an einem Tag verkauft werden, im Schnitt der letzten Woche.
+     * Wie viele Stück an einem Tag verkauft werden, im Schnitt der letzten Woche.
      *
-     * Hypixel fuehrt keinen Tageswert, nur die Summe der letzten sieben Tage. Geteilt
-     * durch sieben ist das eine brauchbare Auskunft darueber, ob sich eine Ware
-     * ueberhaupt bewegt: Wer hundert Stueck bauen will und sieht, dass taeglich
-     * fuenfzig weggehen, weiss, dass er zwei Tage braucht.
+     * Hypixel führt keinen Tageswert, nur die Summe der letzten sieben Tage. Geteilt
+     * durch sieben ist das eine brauchbare Auskunft darüber, ob sich eine Ware
+     * überhaupt bewegt: Wer hundert Stück bauen will und sieht, dass täglich
+     * fünfzig weggehen, weiß, dass er zwei Tage braucht.
      *
-     * @return Stueck je Tag, oder -1 wenn gerade keine frischen Zahlen vorliegen
+     * @return Stück je Tag, oder -1 wenn gerade keine frischen Zahlen vorliegen
      */
     public static long soldPerDay(String bazaarId) {
         long[] p = priceOf(bazaarId);
         return p == null || p.length < 3 ? -1 : p[2] / 7;
     }
 
-    /** Dasselbe fuer die Kaufseite - wie viele Stueck taeglich gekauft werden */
+    /** Dasselbe für die Kaufseite - wie viele Stück täglich gekauft werden */
     public static long boughtPerDay(String bazaarId) {
         long[] p = priceOf(bazaarId);
         return p == null || p.length < 4 ? -1 : p[3] / 7;
@@ -207,7 +207,7 @@ public final class BazaarLive {
         return fetchedAt > 0 && System.currentTimeMillis() - fetchedAt < STALE_MILLIS;
     }
 
-    /** Wie alt der frische Stand ist, in Sekunden. -1 heisst: keiner da */
+    /** Wie alt der frische Stand ist, in Sekunden. -1 heißt: keiner da */
     public static int ageSeconds() {
         if (fetchedAt == 0) return -1;
         return (int) ((System.currentTimeMillis() - fetchedAt) / 1000L);
@@ -219,7 +219,7 @@ public final class BazaarLive {
             HttpRequest request = HttpRequest.newBuilder(URI.create(URL))
                     .header("User-Agent", "ShokiMod")
                     // Ohne diesen Kopf schickt Hypixel dreieinhalb Megabyte statt
-                    // fuenfhundert Kilobyte. Der Java-Client fragt ihn nicht von
+                    // fünfhundert Kilobyte. Der Java-Client fragt ihn nicht von
                     // selbst an und packt auch nicht selbst aus
                     .header("Accept-Encoding", "gzip")
                     .timeout(TIMEOUT)
@@ -248,8 +248,8 @@ public final class BazaarLive {
             //
             // Anfangs ging es hier allein um die Fusionen, und dreihundert Shards
             // waren alles, was gebraucht wurde. Inzwischen rechnen auch die
-            // Handwerksrezepte damit, der Rare Loot und der Profit Tracker - fuer
-            // die waere ein Bazaar ohne ihre Waren nutzlos. Zweitausend Eintraege
+            // Handwerksrezepte damit, der Rare Loot und der Profit Tracker - für
+            // die wäre ein Bazaar ohne ihre Waren nutzlos. Zweitausend Einträge
             // kosten ein paar hundert Kilobyte und sind damit billiger als ein
             // einziges erneutes Holen
             Map<String, long[]> frisch = new HashMap<>(4096);
@@ -261,10 +261,10 @@ public final class BazaarLive {
                 if (stand == null) continue;
                 // Die Spitze des Auftragsbuchs, beide Seiten.
                 //
-                // quick_status liefert gewichtete Mittel ueber viele Auftraege. Fuer
+                // quick_status liefert gewichtete Mittel über viele Aufträge. Für
                 // "jetzt kaufen" oder "jetzt verkaufen" ist das richtig - man arbeitet
-                // sich ohnehin durch mehrere. Fuer einen eigenen Auftrag ist es falsch:
-                // Dort zaehlt allein, wen man ueberbieten oder unterbieten muss, und
+                // sich ohnehin durch mehrere. Für einen eigenen Auftrag ist es falsch:
+                // Dort zählt allein, wen man überbieten oder unterbieten muss, und
                 // das ist der oberste Eintrag.
                 //
                 // Beim Gold Lotus lagen zwischen beidem 53.966 und 555.555 - das
@@ -272,9 +272,9 @@ public final class BazaarLive {
                 // jemand 555.555 bietet; die Rechnung stand auf einem Preis, den es
                 // nicht gibt.
                 //
-                // Die Namen sind aus Sicht des Spielers gewaehlt: buy_summary sind die
+                // Die Namen sind aus Sicht des Spielers gewählt: buy_summary sind die
                 // Angebote, aus denen man kauft (aufsteigend), sell_summary die
-                // Auftraege, in die man verkauft (absteigend).
+                // Aufträge, in die man verkauft (absteigend).
                 double angebotGenau = ersterPreis(eintrag, "buy_summary");
                 double auftragGenau = ersterPreis(eintrag, "sell_summary");
                 long guenstigstesAngebot = Math.round(angebotGenau);
@@ -284,7 +284,7 @@ public final class BazaarLive {
                         : stand.get("buyPrice").getAsDouble());
                 long verkaufen = Math.round(stand.get("sellPrice") == null ? 0
                         : stand.get("sellPrice").getAsDouble());
-                // Was in sieben Tagen ueber die Theke ging. Einen Tageswert fuehrt
+                // Was in sieben Tagen über die Theke ging. Einen Tageswert führt
                 // Hypixel nicht - die Woche ist das Feinste, was zu haben ist
                 long wocheVerkauft = stand.get("sellMovingWeek") == null ? 0
                         : stand.get("sellMovingWeek").getAsLong();
@@ -317,7 +317,7 @@ public final class BazaarLive {
      * Auspacken, falls komprimiert geliefert wurde.
      *
      * Manche Zwischenstationen packen von sich aus aus und lassen den Hinweis stehen,
-     * andere lassen beides unberuehrt. Entschieden wird deshalb nach dem, was wirklich
+     * andere lassen beides unberührt. Entschieden wird deshalb nach dem, was wirklich
      * ankommt: Eine gzip-Sendung beginnt immer mit denselben zwei Bytes.
      */
     private static String unpack(HttpResponse<byte[]> response, byte[] roh) throws IOException {
@@ -334,7 +334,7 @@ public final class BazaarLive {
         }
     }
 
-    /** Eine Zeile fuer den Diagnosebericht */
+    /** Eine Zeile für den Diagnosebericht */
     public static String status() {
         boolean immer = com.shokiteufel.shokimod.data.ModConfig.INSTANCE
                 .chat.rareLoot.liveBazaarAlways;

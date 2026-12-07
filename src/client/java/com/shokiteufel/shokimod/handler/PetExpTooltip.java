@@ -21,22 +21,22 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Pet exp tooltip: Haelt man Umschalt, waehrend man ueber einem Pet zeigt, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (bei den Pets, die bis 200
+ * Pet exp tooltip: Hält man Umschalt, während man über einem Pet zeigt, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (bei den Pets, die bis 200
  * gehen, danach von der Stufe 200) schon hat - der Fortschritt in Prozent, ein Balken und "Erfahrung/Ziel".
  *
- * <p>Wunsch des Users (3.12.): "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man ueber ein Pet hovert und Shift drueckt (sollte SH einmal
- * selber ueberpruefen)". Nachgesehen bei SkyHanni ({@code features/pets/PetExpTooltip.kt}, am Klon gelesen): Dort haengt sich die Mod an die Beschreibung jedes Pets und fuegt bei
+ * <p>Wunsch des Users (3.12.): "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt (sollte SH einmal
+ * selber überprüfen)". Nachgesehen bei SkyHanni ({@code features/pets/PetExpTooltip.kt}, am Klon gelesen): Dort hängt sich die Mod an die Beschreibung jedes Pets und fügt bei
  * gehaltener Umschalttaste (oder immer, mit "Show always") zwei Zeilen ein - "Progress to Level 100: 48.7%" und einen Balken mit "Erfahrung/Ziel" -, und zwar hinter der Zeile
- * "MAX LEVEL" oder der Zeile "Progress to Level" des Spiels. Die Erfahrung kommt aus den eigenen Daten des Pet-Items ({@code petInfo}). Uebernommen ist die Anzeige, nicht der
+ * "MAX LEVEL" oder der Zeile "Progress to Level" des Spiels. Die Erfahrung kommt aus den eigenen Daten des Pet-Items ({@code petInfo}). Übernommen ist die Anzeige, nicht der
  * Code.
  *
- * <p><b>Anders als SkyHanni:</b> SkyHanni rechnet fuer jede Seltenheit ausser Bingo mit den Zahlen eines legendaeren Pets (25.353.230 bis Stufe 100); die Erfahrung bis Stufe 100
- * ist aber je Seltenheit eine andere (ein seltenes Pet braucht 12.626.665, ein gewoehnliches 5.624.785). Hier kommt das Ziel aus den Tabellen der Mod ({@link PetLevels}, aus dem
+ * <p><b>Anders als SkyHanni:</b> SkyHanni rechnet für jede Seltenheit außer Bingo mit den Zahlen eines legendären Pets (25.353.230 bis Stufe 100); die Erfahrung bis Stufe 100
+ * ist aber je Seltenheit eine andere (ein seltenes Pet braucht 12.626.665, ein gewöhnliches 5.624.785). Hier kommt das Ziel aus den Tabellen der Mod ({@link PetLevels}, aus dem
  * NotEnoughUpdates-Verzeichnis): je Art und Seltenheit genau. Bei einem Pet, das bis 200 geht (Golden, Jade, Rose Dragon), gilt erst die Stufe 100 als Ziel und danach die Stufe 200
- * - SkyHanni hat dafuer eine eigene Einstellung ("Show Dragon Egg"), hier ist es der Verlauf selbst. Ein Pet auf seiner letzten Stufe bekommt keine Zeilen.
+ * - SkyHanni hat dafür eine eigene Einstellung ("Show Dragon Egg"), hier ist es der Verlauf selbst. Ein Pet auf seiner letzten Stufe bekommt keine Zeilen.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#petExpTooltip()}), von Haus aus aus. Die Tabellen laden im Hintergrund: Solange sie nicht da sind, bekommt ein Pet
- * keine Zeilen, und sie erscheinen, sobald sie da sind. Die Daten eines Stuecks werden je Stueck (nach Identitaet) gemerkt, damit das Lesen nicht in jedem Bild neu geschieht.
+ * keine Zeilen, und sie erscheinen, sobald sie da sind. Die Daten eines Stücks werden je Stück (nach Identität) gemerkt, damit das Lesen nicht in jedem Bild neu geschieht.
  */
 public final class PetExpTooltip {
 
@@ -45,7 +45,7 @@ public final class PetExpTooltip {
     /** So viele Zeichen hat der Balken */
     static final int BAR_WIDTH = 20;
 
-    /** Was das Pet-Item ueber sich weiss: Art ("GOLDEN_DRAGON"), Seltenheit ("LEGENDARY") und die Erfahrung auf die Nachkommastelle genau */
+    /** Was das Pet-Item über sich weiß: Art ("GOLDEN_DRAGON"), Seltenheit ("LEGENDARY") und die Erfahrung auf die Nachkommastelle genau */
     record Info(String type, String tier, double exp) {
     }
 
@@ -81,7 +81,7 @@ public final class PetExpTooltip {
 
     /**
      * Rein: Auf welche Stufe zielt die Anzeige? Auf die 100, solange das Pet sie nicht hat; hat es sie und geht bis 200, auf die 200; hat es auch die, oder geht es nicht weiter,
-     * auf keine (0). Die Stufe ist hoechstens die letzte des Pets - ein Pet, das nur bis 100 geht, zielt nie weiter.
+     * auf keine (0). Die Stufe ist höchstens die letzte des Pets - ein Pet, das nur bis 100 geht, zielt nie weiter.
      */
     static int goalLevel(double exp, PetLevels.Table table) {
         int max = table.maxLevel();
@@ -97,7 +97,7 @@ public final class PetExpTooltip {
         return String.format(Locale.ROOT, "%.1f%%", Math.floor(clamped * 1000.0) / 10.0);
     }
 
-    /** Rein: Die Zahl der gefuellten Zeichen des Balkens, abgerundet, von 0 bis {@link #BAR_WIDTH} */
+    /** Rein: Die Zahl der gefüllten Zeichen des Balkens, abgerundet, von 0 bis {@link #BAR_WIDTH} */
     static int filled(double ratio) {
         return Math.max(0, Math.min(BAR_WIDTH, (int) Math.floor(ratio * BAR_WIDTH)));
     }
@@ -109,7 +109,7 @@ public final class PetExpTooltip {
 
     /**
      * Rein: Die Zeilen, die in die Beschreibung kommen: der Fortschritt in Prozent, der Balken mit "Erfahrung/Ziel", und eine leere Zeile dahinter. Der Balken ist wie der des Spiels
-     * (durchgestrichene Leerzeichen: gruen der gefuellte Teil, weiss der Rest).
+     * (durchgestrichene Leerzeichen: grün der gefüllte Teil, weiß der Rest).
      *
      * @param exp     die Erfahrung des Pets
      * @param level   die Stufe, auf die die Anzeige zielt (100 oder 200)
@@ -127,7 +127,7 @@ public final class PetExpTooltip {
 
     /**
      * Rein: Wo die Zeilen in die Beschreibung kommen, oder -1, wenn es keinen Anhaltspunkt gibt: zwei Zeilen hinter "MAX LEVEL", drei hinter "Progress to Level" (dort stehen
-     * der Balken und eine leere Zeile dazwischen) - wie bei SkyHanni. Kann hinter das Ende der Liste zeigen; der Aufrufer kuerzt.
+     * der Balken und eine leere Zeile dazwischen) - wie bei SkyHanni. Kann hinter das Ende der Liste zeigen; der Aufrufer kürzt.
      */
     static int insertIndex(List<String> plain) {
         for (int i = 0; i < plain.size(); i++) {
@@ -145,7 +145,7 @@ public final class PetExpTooltip {
         return ShortcutHandler.isDown(InputConstants.KEY_LSHIFT) || ShortcutHandler.isDown(InputConstants.KEY_RSHIFT);
     }
 
-    /** Die Daten des Pets im Stueck, oder null, wenn es kein Pet ist; je Stueck (nach Identitaet) einmal gelesen */
+    /** Die Daten des Pets im Stück, oder null, wenn es kein Pet ist; je Stück (nach Identität) einmal gelesen */
     private static Info infoOf(ItemStack stack) {
         if (stack == lastStack) return lastInfo;
         lastStack = stack;

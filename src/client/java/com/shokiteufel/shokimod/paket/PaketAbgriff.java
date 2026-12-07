@@ -15,34 +15,34 @@ import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
  * Auf jedem Zweig unterscheiden sich nur diese Dateien, der Bus und alles, was ihn nutzt, bleibt gleich.
  *
  * <p><b>Weg 1, eingehende Pakete, die das Spiel im Haupt-Thread bearbeitet</b> ({@link #vor(Packet, PacketListener)}): Das
- * Spiel haengt sie in einen {@code PacketProcessor} ein und ruft {@code packet.handle(listener)} dann im Haupt-Thread auf,
+ * Spiel hängt sie in einen {@code PacketProcessor} ein und ruft {@code packet.handle(listener)} dann im Haupt-Thread auf,
  * genau einmal je Paket und in Ankunftsreihenfolge. Das Mixin meldet dort {@link #vor} und {@link #nach}. (Die Methoden der
  * {@code ClientPacketListener} laufen dagegen zweimal, erst im Netzwerk-Thread, dann im Haupt-Thread; dort einzuhaken
- * wuerde jedes Paket doppelt zaehlen.)
+ * würde jedes Paket doppelt zählen.)
  *
  * <p><b>Weg 2, alles andere</b> ({@link #direkt}): Eingehende Pakete, die Vanilla schon im Netzwerk-Thread bearbeitet und nie
- * in den {@code PacketProcessor} stellt (ChunkBatch, KeepAlive, Pong, Disconnect, Custom Payloads unbekannter Kanaele,
+ * in den {@code PacketProcessor} stellt (ChunkBatch, KeepAlive, Pong, Disconnect, Custom Payloads unbekannter Kanäle,
  * Pakete der Login- und Konfigurationsphase), und alle ausgehenden Pakete. Sie kommen als eigener Eintrag in dieselbe
  * Warteschlange des {@code PacketProcessor} (siehe {@link PaketDirekt}) und stehen damit in genau der Ankunftsreihenfolge
  * zwischen den anderen Paketen; ausgehende Pakete aus dem Haupt-Thread werden gleich beim Senden geliefert
  * ({@link PaketAusgang}). {@code VOR} und {@code NACH} kommen dort unmittelbar nacheinander ({@link PaketKopf#direkt()}).
  *
- * <p>Buendel: Hypixel schickt viele Pakete als {@code ClientboundBundlePacket}. Das Spiel ruft deren Teilpakete direkt
- * auf, ohne die zentrale Stelle zu passieren. Der Abgriff loest ein Buendel deshalb auf und meldet jedes Teilpaket mit
- * eigener laufender Nummer: {@code VOR} aller Teilpakete vor dem Buendel, {@code NACH} aller danach. Das Buendel selbst und
+ * <p>Bündel: Hypixel schickt viele Pakete als {@code ClientboundBundlePacket}. Das Spiel ruft deren Teilpakete direkt
+ * auf, ohne die zentrale Stelle zu passieren. Der Abgriff löst ein Bündel deshalb auf und meldet jedes Teilpaket mit
+ * eigener laufender Nummer: {@code VOR} aller Teilpakete vor dem Bündel, {@code NACH} aller danach. Das Bündel selbst und
  * die Trennpakete ({@code BundleDelimiter}) erscheinen nicht.
  *
- * <p>Alles hier laeuft im Haupt-Thread. Fehler werden gefangen; ein Fehler im Abgriff darf nie die Verarbeitung eines
- * Pakets durch das Spiel stoeren.
+ * <p>Alles hier läuft im Haupt-Thread. Fehler werden gefangen; ein Fehler im Abgriff darf nie die Verarbeitung eines
+ * Pakets durch das Spiel stören.
  */
 public final class PaketAbgriff {
-    /** Das Paket (oder Buendel), das gerade bearbeitet wird; null, wenn nichts gemeldet wurde. */
+    /** Das Paket (oder Bündel), das gerade bearbeitet wird; null, wenn nichts gemeldet wurde. */
     private static Packet<?> aktuell;
     private static ConnectionProtocol aktuellesProtokoll;
     private static Packet<?>[] teile = new Packet<?>[8];
     /** Die vergebenen Nummern je Teilpaket: Sendet ein Abonnent beim {@code VOR} selbst ein Paket, steht dessen Nummer mittendrin. */
     private static long[] nummern = new long[8];
-    /** Die Einordnung je Teilpaket, wie das {@code VOR} sie geliefert hat (null, wenn es keinen Empfaenger gab). */
+    /** Die Einordnung je Teilpaket, wie das {@code VOR} sie geliefert hat (null, wenn es keinen Empfänger gab). */
     private static Einordnung[] einordnungen = new Einordnung[8];
     private static int anzahl;
 
@@ -50,8 +50,8 @@ public final class PaketAbgriff {
     }
 
     /**
-     * Das Spiel bearbeitet gleich dieses Paket (Weg 1). Meldet nur Pakete, die ein Client-Empfaenger bearbeitet; Eintraege
-     * des Servers im Einzelspieler und die eigenen Eintraege von {@link PaketDirekt} werden nicht gemeldet.
+     * Das Spiel bearbeitet gleich dieses Paket (Weg 1). Meldet nur Pakete, die ein Client-Empfänger bearbeitet; Einträge
+     * des Servers im Einzelspieler und die eigenen Einträge von {@link PaketDirekt} werden nicht gemeldet.
      */
     public static void vor(Packet<?> paket, PacketListener empfaenger) {
         ConnectionProtocol protokoll = null;
@@ -68,7 +68,7 @@ public final class PaketAbgriff {
     }
 
     /**
-     * Wie {@link #vor(Packet, PacketListener)}, wenn der Aufrufer schon weiss, ob es ein Paket der Spiel-Phase des Clients
+     * Wie {@link #vor(Packet, PacketListener)}, wenn der Aufrufer schon weiß, ob es ein Paket der Spiel-Phase des Clients
      * ist (andere werden nicht gemeldet).
      */
     public static void vor(Packet<?> paket, boolean spielPhase) {
@@ -94,14 +94,14 @@ public final class PaketAbgriff {
             }
             aktuell = paket;
             aktuellesProtokoll = protokoll;
-            // Anzahl und Teile stehen fest, bevor ein Abonnent laeuft; ein Abonnent darf also senden, ohne die Liste zu stoeren
+            // Anzahl und Teile stehen fest, bevor ein Abonnent läuft; ein Abonnent darf also senden, ohne die Liste zu stören
             int n = anzahl;
             Packet<?>[] meine = teile;
             long[] nr = nummern;
             Einordnung[] eo = einordnungen;
             for (int i = 0; i < n; i++) {
                 nr[i] = PaketBus.vor(meine[i], PaketRichtung.EINGEHEND, protokoll, false);
-                eo[i] = PaketBus.letzteEinordnung(); // fuer das NACH: VOR und NACH tragen dieselbe Einordnung
+                eo[i] = PaketBus.letzteEinordnung(); // für das NACH: VOR und NACH tragen dieselbe Einordnung
             }
         } catch (Throwable t) {
             aktuell = null;
@@ -139,7 +139,7 @@ public final class PaketAbgriff {
         }
         try {
             if (richtung == PaketRichtung.AUSGEHEND && paket instanceof ClientIntentionPacket) {
-                PaketBus.neueVerbindung(); // das Handshake-Paket eroeffnet eine Verbindung und traegt wieder die Nummer 1
+                PaketBus.neueVerbindung(); // das Handshake-Paket eröffnet eine Verbindung und trägt wieder die Nummer 1
             }
             long nummer = PaketBus.vor(paket, richtung, protokoll, true);
             PaketBus.nach(paket, nummer, richtung, protokoll, true, PaketBus.letzteEinordnung());
@@ -157,7 +157,7 @@ public final class PaketAbgriff {
         teile[anzahl++] = teil;
     }
 
-    /** Gibt die gemerkten Pakete frei, damit der Abgriff keines festhaelt. */
+    /** Gibt die gemerkten Pakete frei, damit der Abgriff keines festhält. */
     private static void leeren() {
         Arrays.fill(teile, 0, anzahl, null);
         Arrays.fill(einordnungen, 0, anzahl, null);

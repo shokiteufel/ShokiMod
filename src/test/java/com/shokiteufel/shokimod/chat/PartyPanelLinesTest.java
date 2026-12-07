@@ -45,7 +45,7 @@ class PartyPanelLinesTest {
 
     @Test
     void aLeaderWhoIsNotInTheListIsNotInvented() {
-        // Der Leiter ging, die Liste kennt ihn nicht mehr: kein Platz fuer ihn
+        // Der Leiter ging, die Liste kennt ihn nicht mehr: kein Platz für ihn
         List<Entry> entries = PartyPanelLines.entries(List.of("Alex"), "Gone", "Me");
         assertEquals(List.of("Me", "Alex"), names(entries));
         for (Entry entry : entries) assertFalse(entry.leader());

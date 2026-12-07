@@ -13,10 +13,10 @@ import java.util.regex.Pattern;
  * steht, was mit seinen Zeilen geschieht ({@link WrapperBlocks} sagt, wann man im Block ist).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PowderMiningChatFilter}, {@code ChatFilter}). Von dort stammen die Regeln: die drei Zeilen vor der Truhe
- * ("You uncovered a treasure chest!" ...) und die Warnung zur Abbaustaerke fallen weg; im Block fallen die leeren Zeilen und die Ueberschriften weg; eine
- * Belohnung faellt weg, wenn sie unter der Schwelle (Powder, Essence), in der Liste der unwichtigen (Seile, Kompasse ...), unter der gewaehlten Farbe
- * (Goblin-Eier) oder unter der gewaehlten Guete (Edelsteine) liegt; was bleibt, steht als eine kurze Zeile "+ 537 Gemstone Powder". Die Umsetzung ist
- * eigene Arbeit: Java, Muster fuer die Zeile ohne Farbcodes (die Farbe der kurzen Zeile kommt aus dem Namen der Belohnung), und eine Abweichung:
+ * ("You uncovered a treasure chest!" ...) und die Warnung zur Abbaustärke fallen weg; im Block fallen die leeren Zeilen und die Überschriften weg; eine
+ * Belohnung fällt weg, wenn sie unter der Schwelle (Powder, Essence), in der Liste der unwichtigen (Seile, Kompasse ...), unter der gewählten Farbe
+ * (Goblin-Eier) oder unter der gewählten Güte (Edelsteine) liegt; was bleibt, steht als eine kurze Zeile "+ 537 Gemstone Powder". Die Umsetzung ist
+ * eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes (die Farbe der kurzen Zeile kommt aus dem Namen der Belohnung), und eine Abweichung:
  * Bei SkyHanni blendet "Show all" bei den Edelsteinen die rohen trotzdem aus (der Kommentar dort sagt das Gegenteil), hier zeigt es alle.
  */
 final class PowderMiningFilter {
@@ -35,7 +35,7 @@ final class PowderMiningFilter {
     private static final Pattern ESSENCE = Pattern.compile("(?:Gold|Diamond) Essence" + AMOUNT);
     private static final Pattern GOBLIN_EGG = Pattern.compile("(?:([a-zA-Z]+) )?Goblin Egg" + AMOUNT);
     private static final Pattern GEMSTONE = Pattern.compile(". (Rough|Flawed|Fine|Flawless) (Ruby|Amethyst|Jade|Amber|Sapphire|Topaz|Jasper) Gemstone" + AMOUNT);
-    /** Jede Belohnung: der Name (so kurz wie moeglich), dahinter die Menge */
+    /** Jede Belohnung: der Name (so kurz wie möglich), dahinter die Menge */
     private static final Pattern ANY_REWARD = Pattern.compile("(.+?)" + AMOUNT);
 
     /** Die Belohnungen, die eine eigene Wahl haben, in der Reihenfolge der Schalter (siehe {@link #simpleHidden}) */
@@ -52,18 +52,18 @@ final class PowderMiningFilter {
             Pattern.compile("Treasurite" + AMOUNT),
     };
 
-    /** Faellt diese einzelne Zeile weg, ob in einem Block oder nicht? */
+    /** Fällt diese einzelne Zeile weg, ob in einem Block oder nicht? */
     static boolean hidesSingle(String line, ChatFilterTypesCategory c) {
         if (line.equals(UNCOVERED) || line.equals(PICKED) || line.equals(ALREADY_LOOTED)) return true;
         return c.powderStrongerTool && BREAKING_POWER.hits(line);
     }
 
-    /** Gehoert die Zeile zum Kopf des Blocks (die Zeilen "CHEST LOCKPICKED", "LOOT CHEST COLLECTED" und "REWARDS")? Sie sagt auch, dass der Block eine Truhe ist */
+    /** Gehört die Zeile zum Kopf des Blocks (die Zeilen "CHEST LOCKPICKED", "LOOT CHEST COLLECTED" und "REWARDS")? Sie sagt auch, dass der Block eine Truhe ist */
     static boolean isBlockHeader(String line) {
         return line.contains("CHEST LOCKPICKED") || line.contains("LOOT CHEST COLLECTED") || line.contains("REWARDS");
     }
 
-    /** Eine Zeile im Block einer Truhe: null heisst, sie bleibt wie sie ist */
+    /** Eine Zeile im Block einer Truhe: null heißt, sie bleibt wie sie ist */
     static ChatVerdict inside(String line, ChatFilterTypesCategory c) {
         if (line.isBlank() || isBlockHeader(line)) return ChatVerdict.HIDE;
         return reward(line, c);
@@ -71,7 +71,7 @@ final class PowderMiningFilter {
 
     /** Eine Belohnung: weg, kurz geschrieben, oder null (bleibt wie sie ist) */
     static ChatVerdict reward(String line, ChatFilterTypesCategory c) {
-        // Alle Belohnungen stehen mit vier Leerzeichen eingerueckt
+        // Alle Belohnungen stehen mit vier Leerzeichen eingerückt
         if (!line.startsWith("    ")) return null;
         String reward = line.substring(4);
         Matcher m = POWDER.matcher(reward);
@@ -122,7 +122,7 @@ final class PowderMiningFilter {
         }
     }
 
-    /** Ein Goblin-Ei: "Green Goblin Egg" hat die Farbe Green; ein Ei ohne Farbe wird nie gezeigt (ausser bei "Show all") */
+    /** Ein Goblin-Ei: "Green Goblin Egg" hat die Farbe Green; ein Ei ohne Farbe wird nie gezeigt (außer bei "Show all") */
     private static ChatVerdict goblinEgg(String colour, PowderGoblinEggs entry, String reward) {
         if (entry == null || entry == PowderGoblinEggs.SHOW_ALL) return compact(reward);
         if (entry == PowderGoblinEggs.HIDE_ALL) return ChatVerdict.HIDE;
@@ -140,7 +140,7 @@ final class PowderMiningFilter {
         }
     }
 
-    /** Ein Edelstein: die Wahl gilt je Sorte; rohe Steine fallen weg, ausser bei "Show all" */
+    /** Ein Edelstein: die Wahl gilt je Sorte; rohe Steine fallen weg, außer bei "Show all" */
     private static ChatVerdict gemstone(String tier, String gem, ChatFilterTypesCategory c, String reward) {
         PowderGemstones entry = entryFor(gem, c);
         if (entry == PowderGemstones.HIDE_ALL) return ChatVerdict.HIDE;

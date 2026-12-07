@@ -1,16 +1,16 @@
-"""Legt die Daten fuer die Shard-Fusionen ab: einmal die Rezepte, oft die Preise.
+"""Legt die Daten für die Shard-Fusionen ab: einmal die Rezepte, oft die Preise.
 
-Laeuft als GitHub Action, nicht auf dem Spieler-PC - der Bazaar allein sind
+Läuft als GitHub Action, nicht auf dem Spieler-PC - der Bazaar allein sind
 dreieinhalb Megabyte, die niemand im Spieltakt holen will.
 
 Herausgeschrieben werden zwei Dateien, und die Trennung ist der ganze Witz:
 
     shardrecipes.json   alle rund 128.000 Kombinationen, etwa anderthalb Megabyte.
-                        Aendert sich nur, wenn Hypixel neue Shards bringt.
+                        Ändert sich nur, wenn Hypixel neue Shards bringt.
     shardprices.json    gut dreihundert Shards mit Preis, Name, Sparte und
-                        Stueckzahl - vierzehn Kilobyte, alle zehn Minuten frisch.
+                        Stückzahl - vierzehn Kilobyte, alle zehn Minuten frisch.
 
-Frueher stand hier eine fertig gerechnete Bestenliste mit vierhundert Zeilen. Das
+Früher stand hier eine fertig gerechnete Bestenliste mit vierhundert Zeilen. Das
 war bequem und falsch: Wer nach einem bestimmten Shard suchte, fand nichts, weil
 dessen Fusionen nicht unter den besten vierhundert waren - Abyssal Miner etwa kommt
 in 1.373 Kombinationen vor und in keiner einzigen davon. Eine Liste, die nur die
@@ -23,7 +23,7 @@ war nie das Rechnen, sondern das Holen der Bazaar-Daten - und genau das bleibt h
 Die Rezepte kommen von SkyShards (https://github.com/Campionnn/SkyShards, MIT).
 Wie viele Shards eine Fusion verschlingt, steht nicht im Rezept, sondern beim Shard
 selbst: fuse_amount, meist 5, bei manchen 2. Eine Fusion nimmt von jeder Zutat diese
-Menge - "Sun Fish + Sun Fish" heisst fuenf plus fuenf, nicht eins plus eins.
+Menge - "Sun Fish + Sun Fish" heißt fünf plus fünf, nicht eins plus eins.
 
     python shardprofit.py [verzeichnis]
 """
@@ -44,7 +44,7 @@ BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
 KOPF = {"User-Agent": "ShokiMod-shardprofit (+https://github.com/shokiteufel/ShokiMod)"}
 
 # Was seltener als das gehandelt wird, ist keine Gelegenheit, sondern eine Falle:
-# Der Preis stammt dann von einem einzelnen Angebot und haelt keiner Menge stand.
+# Der Preis stammt dann von einem einzelnen Angebot und hält keiner Menge stand.
 # Aussortiert wird nicht mehr hier - die Mod bekommt den Umsatz mitgeliefert und
 # entscheidet selbst, damit der Wert auch im Fenster sichtbar gemacht werden kann
 MINDESTUMSATZ = 1000
@@ -60,7 +60,7 @@ def rezepte_bauen(fusionen: dict, handelbar: set) -> dict:
     """Alle Kombinationen, deren drei beteiligte Shards sich handeln lassen.
 
     Gruppiert nach Ergebnis und Ausbeute; die Zutaten stehen flach hintereinander,
-    immer paarweise. Das spart gegenueber verschachtelten Paaren ein gutes halbes
+    immer paarweise. Das spart gegenüber verschachtelten Paaren ein gutes halbes
     Megabyte an Klammern, und die Mod liest es in einem Durchlauf.
     """
     out = {}
@@ -85,15 +85,15 @@ def preise_bauen(fusionen: dict, eigenschaften: dict, produkte: dict,
                  handelbar: set) -> dict:
     """Je Shard alles, was die Mod zum Rechnen und Anzeigen braucht.
 
-    Die beiden Bazaar-Zahlen heissen je nach Richtung etwas anderes:
+    Die beiden Bazaar-Zahlen heißen je nach Richtung etwas anderes:
 
-        buyPrice   was ein Stueck kostet, wenn man es sofort nimmt (Instabuy),
+        buyPrice   was ein Stück kostet, wenn man es sofort nimmt (Instabuy),
                    und zugleich das, was eine Sell Order einbringt
-        sellPrice  was ein Stueck bringt, wenn man es sofort abgibt (Instasell),
+        sellPrice  was ein Stück bringt, wenn man es sofort abgibt (Instasell),
                    und zugleich das, was eine Buy Order kostet
 
-    Deshalb stehen beide da, statt einer vorgerechneten Spanne. Die Schluessel sind
-    einbuchstabig: Bei dreihundert Shards macht das ein Drittel der Dateigroesse aus.
+    Deshalb stehen beide da, statt einer vorgerechneten Spanne. Die Schlüssel sind
+    einbuchstabig: Bei dreihundert Shards macht das ein Drittel der Dateigröße aus.
     """
     shards = fusionen["shards"]
     out = {}
@@ -104,13 +104,13 @@ def preise_bauen(fusionen: dict, eigenschaften: dict, produkte: dict,
         out[code] = {
             "n": s.get("name", code),
             # Die Bazaar-Kennung: Mit ihr kann die Mod die Preise auch direkt bei
-            # Hypixel holen, statt auf den naechsten Lauf hier zu warten
+            # Hypixel holen, statt auf den nächsten Lauf hier zu warten
             "i": s["internal_id"],
             "s": (s.get("type") or "").upper(),
             "r": (s.get("rarity") or "").upper(),
-            # Wie viele Stueck eine Fusion von diesem Shard nimmt
+            # Wie viele Stück eine Fusion von diesem Shard nimmt
             "f": int(s.get("fuse_amount") or 5),
-            # sofort kaufen / sofort verkaufen, je Stueck
+            # sofort kaufen / sofort verkaufen, je Stück
             "k": round(q.get("buyPrice") or 0),
             "v": round(q.get("sellPrice") or 0),
             # Wochenumsatz, der kleinere der beiden Wege
@@ -149,9 +149,9 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
-    # Die Kennung der Rezepte: Aendert sie sich nicht, muss die Mod die anderthalb
+    # Die Kennung der Rezepte: Ändert sie sich nicht, muss die Mod die anderthalb
     # Megabyte nicht erneut holen. Sie steht in der kleinen Datei, die ohnehin alle
-    # zehn Minuten kommt - so kostet die Pruefung nichts Zusaetzliches
+    # zehn Minuten kommt - so kostet die Prüfung nichts Zusätzliches
     roh = json.dumps(rezepte, separators=(",", ":"), sort_keys=True)
     kennung = hashlib.sha256(roh.encode("utf-8")).hexdigest()[:16]
 

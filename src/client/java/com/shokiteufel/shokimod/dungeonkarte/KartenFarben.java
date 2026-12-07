@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.dungeonkarte;
 import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.*;
 
 /**
- * Die Farben der Karte (ARGB). Welche Farbe ein Raum oder eine Tuer hat, bestimmen die {@link KartenEinstellungen} - die von NoammAddons oder
- * die eigenen; ohne Angabe gelten seine Vorgaben. Noch nicht betretene Raeume werden zur Farbe "Undiscovered Room" hin gemischt, damit man
+ * Die Farben der Karte (ARGB). Welche Farbe ein Raum oder eine Tür hat, bestimmen die {@link KartenEinstellungen} - die von NoammAddons oder
+ * die eigenen; ohne Angabe gelten seine Vorgaben. Noch nicht betretene Räume werden zur Farbe "Undiscovered Room" hin gemischt, damit man
  * sieht, was schon gesehen wurde.
  */
 public final class KartenFarben {
@@ -19,11 +19,11 @@ public final class KartenFarben {
         return OPAK | (r << 16) | (g << 8) | b;
     }
 
-    /** Die Vorgaben von Noamm - fuer Aufrufer ohne Einstellungen */
+    /** Die Vorgaben von Noamm - für Aufrufer ohne Einstellungen */
     public static final int GESCHLOSSEN = rgb(65, 65, 65);
     public static final int WITHER_TUER = rgb(16, 16, 16);
 
-    // ------------------------------------------------------------------ Raeume
+    // ------------------------------------------------------------------ Räume
 
     public static int raum(RaumTyp typ) {
         return raum(typ, STANDARD);
@@ -42,9 +42,9 @@ public final class KartenFarben {
         });
     }
 
-    // ------------------------------------------------------------------ Tueren
+    // ------------------------------------------------------------------ Türen
 
-    /** Die Farbe einer Tuer, ohne Rucksicht auf die Raeume daneben: Blut rot, Wither schwarz, Eingang gruen, sonst wie ein normaler Raum */
+    /** Die Farbe einer Tür, ohne Rucksicht auf die Räume daneben: Blut rot, Wither schwarz, Eingang grün, sonst wie ein normaler Raum */
     public static int tuer(TuerTyp typ) {
         return tuer(typ, STANDARD);
     }
@@ -58,7 +58,7 @@ public final class KartenFarben {
         });
     }
 
-    /** Mischt zwei Farben: {@code anteil} 0 gibt {@code a}, 1 gibt {@code b} (nur die Farbkanaele, undurchsichtig) */
+    /** Mischt zwei Farben: {@code anteil} 0 gibt {@code a}, 1 gibt {@code b} (nur die Farbkanäle, undurchsichtig) */
     public static int mischen(int a, int b, float anteil) {
         float t = Math.max(0f, Math.min(1f, anteil));
         int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
@@ -68,11 +68,11 @@ public final class KartenFarben {
     }
 
     /**
-     * Die Farbe einer Tuer im Raster. Eine normale Tuer traegt die Farbe des besonderen Raums daneben (Puzzle, Miniboss ...; ist es ein
-     * Fairy-Raum und daneben noch ein anderer, der andere), sonst die der normalen Tuer. Eine schon geoeffnete Wither-Tuer hat ihre eigene
+     * Die Farbe einer Tür im Raster. Eine normale Tür trägt die Farbe des besonderen Raums daneben (Puzzle, Miniboss ...; ist es ein
+     * Fairy-Raum und daneben noch ein anderer, der andere), sonst die der normalen Tür. Eine schon geöffnete Wither-Tür hat ihre eigene
      * Farbe ("Opened Wither Door").
      *
-     * @param index Platz der Tuer im Raster (Zeile mal 11 plus Spalte)
+     * @param index Platz der Tür im Raster (Zeile mal 11 plus Spalte)
      */
     public static int tuer(Raster raster, int index, Kachel k, int dunkelProzent) {
         return tuer(raster, index, k, STANDARD, dunkelProzent);
@@ -108,9 +108,9 @@ public final class KartenFarben {
         return farbe;
     }
 
-    // ------------------------------------------------------------------ Plaetze
+    // ------------------------------------------------------------------ Plätze
 
-    /** Die Farbe eines Platzes: seine Art, bei noch nicht betretenen Raeumen zum Dunklen hin gemischt (Anteil in Prozent) */
+    /** Die Farbe eines Platzes: seine Art, bei noch nicht betretenen Räumen zum Dunklen hin gemischt (Anteil in Prozent) */
     public static int kachel(Kachel k, int dunkelProzent) {
         return kachel(k, STANDARD, dunkelProzent);
     }

@@ -1,17 +1,17 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Ein Platz im 11 x 11 grossen Raster des Dungeons. Gerade Spalten und Zeilen sind Raeume, die ungeraden dazwischen Tueren,
- * Verbindungen grosser Raeume und die Mitte eines 2 x 2 grossen Raums.
+ * Ein Platz im 11 x 11 großen Raster des Dungeons. Gerade Spalten und Zeilen sind Räume, die ungeraden dazwischen Türen,
+ * Verbindungen großer Räume und die Mitte eines 2 x 2 großen Raums.
  *
- * {@code x} und {@code z} sind Weltkoordinaten des Platzes (Raummitte oder Mitte der Tuer).
+ * {@code x} und {@code z} sind Weltkoordinaten des Platzes (Raummitte oder Mitte der Tür).
  */
 public final class Kachel {
 
     public enum Art {
         /** Die Kachel eines Raums */
         RAUM,
-        /** Eine Verbindung zwischen Kacheln desselben grossen Raums (oder die Mitte eines 2 x 2) - gehoert zum Raum, ist aber keine Raummitte */
+        /** Eine Verbindung zwischen Kacheln desselben großen Raums (oder die Mitte eines 2 x 2) - gehört zum Raum, ist aber keine Raummitte */
         TRENNER,
         TUER
     }
@@ -24,7 +24,7 @@ public final class Kachel {
     /** Bei TUER: die Art */
     public TuerTyp tuer;
     public Zustand zustand = Zustand.UNENTDECKT;
-    /** Bei einer Wither- oder Blut-Tuer: schon aufgemacht? */
+    /** Bei einer Wither- oder Blut-Tür: schon aufgemacht? */
     public boolean offen;
 
     private Kachel(Art art, int x, int z) {

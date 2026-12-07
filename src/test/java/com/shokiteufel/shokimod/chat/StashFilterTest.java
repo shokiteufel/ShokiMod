@@ -45,7 +45,7 @@ class StashFilterTest {
         assertEquals(kind, v.kind(), line);
     }
 
-    /** Die Warnung einmal durchspielen und das Urteil der Zeile mit dem Klick zurueckgeben */
+    /** Die Warnung einmal durchspielen und das Urteil der Zeile mit dem Klick zurückgeben */
     private static ChatVerdict warn(Run run, String count, String types, String pickup) {
         assertKind(ChatVerdict.Kind.HIDE, run.line(count), "count");
         if (types != null) assertKind(ChatVerdict.Kind.HIDE, run.line(types), "types");
@@ -62,7 +62,7 @@ class StashFilterTest {
         assertEquals("§bYou have §3226 §bmaterials in stash, §btotalling §33 types§b. §bClick to §3pickup §byour stash!", line.text());
         assertEquals("/pickupstash", line.command());
         assertEquals("§eClick to pickup your material stash!", line.hover());
-        // Die leere Zeile danach geht mit - nur die naechste
+        // Die leere Zeile danach geht mit - nur die nächste
         assertKind(ChatVerdict.Kind.HIDE, run.line(""), "empty after");
         assertKind(ChatVerdict.Kind.SHOW, run.line("Hello"), "other");
     }
@@ -145,7 +145,7 @@ class StashFilterTest {
         assertKind(ChatVerdict.Kind.REPLACE, warn(run, MATERIALS, TYPES, PICKUP), "first");
         run.engine.worldChanged(run.config);
         assertKind(ChatVerdict.Kind.REPLACE, warn(run, MATERIALS, TYPES, PICKUP), "after a world change");
-        // Mit "Once Per World" aus bleibt der Stand ueber den Weltwechsel
+        // Mit "Once Per World" aus bleibt der Stand über den Weltwechsel
         Run keep = new Run(stash(f -> f.stashOncePerWorld = false));
         assertKind(ChatVerdict.Kind.REPLACE, warn(keep, MATERIALS, TYPES, PICKUP), "first");
         keep.engine.worldChanged(keep.config);

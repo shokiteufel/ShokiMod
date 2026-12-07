@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prueft den Abgriff: ein Paket, ein Buendel, fremde Phasen, Fehler bei der Bearbeitung, Fehler im Abonnenten. */
+/** Prüft den Abgriff: ein Paket, ein Bündel, fremde Phasen, Fehler bei der Bearbeitung, Fehler im Abonnenten. */
 class PaketAbgriffTest {
     private final List<String> ereignisse = new ArrayList<>();
 
@@ -130,7 +130,7 @@ class PaketAbgriffTest {
         PaketAbgriff.vor(paket, true);
         PaketAbgriff.nach(paket);
 
-        // Ein zweites nach() fuer dasselbe Paket darf nichts mehr melden: der Abgriff hat alles freigegeben
+        // Ein zweites nach() für dasselbe Paket darf nichts mehr melden: der Abgriff hat alles freigegeben
         ereignisse.clear();
         PaketAbgriff.nach(paket);
 

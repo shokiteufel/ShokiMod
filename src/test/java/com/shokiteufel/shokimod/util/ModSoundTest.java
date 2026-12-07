@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Toene der Mod sind gekennzeichnet (28.11.2026): "die Sounds, die von ShokiMod kommen, sollen weiterhin abgespielt werden" - der Alarm aus dem Biss-Ton und die
- * Lautstaerke-Einstellung muessen sie von denen des Servers unterscheiden koennen.
+ * Die Töne der Mod sind gekennzeichnet (28.11.2026): "die Sounds, die von ShokiMod kommen, sollen weiterhin abgespielt werden" - der Alarm aus dem Biss-Ton und die
+ * Lautstärke-Einstellung müssen sie von denen des Servers unterscheiden können.
  */
 class ModSoundTest {
 

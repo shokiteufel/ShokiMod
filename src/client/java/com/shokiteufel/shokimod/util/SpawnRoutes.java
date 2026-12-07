@@ -21,8 +21,8 @@ import java.util.stream.Stream;
 /**
  * Abgelaufene Routen: eine Reihe von Punkten, die man der Reihe nach besucht.
  *
- * Gedacht fuer die Runde in den Glacite Tunnels, mit der man Mineshafts spawnt - der
- * Weg ist immer derselbe, und wer ihn kennt, laeuft ihn ab, statt zu suchen. Die
+ * Gedacht für die Runde in den Glacite Tunnels, mit der man Mineshafts spawnt - der
+ * Weg ist immer derselbe, und wer ihn kennt, läuft ihn ab, statt zu suchen. Die
  * Punkte stammen nicht aus dieser Mod: Sie werden im Spiel abgelaufen und
  * aufgeschrieben, und wer eine bessere Runde hat, legt seine Datei daneben.
  *
@@ -37,20 +37,20 @@ public final class SpawnRoutes {
             {"/assets/shokimod/routes/glacite-spawn.json", "Glacite spawn"},
             {"/assets/shokimod/routes/coal-hollows.json", "Coal Hollows"},
     };
-    /** Wo eigene Runden liegen duerfen - eine Datei je Runde */
+    /** Wo eigene Runden liegen dürfen - eine Datei je Runde */
     private static final String FOLDER = "routes";
 
     /**
      * Eine Runde: Name, Gebiete, Farbe und ihre Punkte in Reihenfolge.
      *
      * Die Gebiete stehen so da, wie die Seitenleiste sie nennt - "Glacite Tunnels",
-     * "Dwarven Base Camp". Mehrere, weil eine Runde ueber eine Zonengrenze laufen
-     * kann: Die Spawn-Runde faengt im Basislager an und geht in die Tunnels.
+     * "Dwarven Base Camp". Mehrere, weil eine Runde über eine Zonengrenze laufen
+     * kann: Die Spawn-Runde fängt im Basislager an und geht in die Tunnels.
      *
      * Absichtlich die Zone und nicht die Insel: "Dwarven Mines" steht in beiden Zeilen
-     * und wuerde die Runde ueber die ganze Insel zeigen.
+     * und würde die Runde über die ganze Insel zeigen.
      *
-     * Leer heisst "ueberall, wo ich in der Naehe bin" - die Notloesung fuer Dateien,
+     * Leer heißt "überall, wo ich in der Nähe bin" - die Notlösung für Dateien,
      * die ohne Gebiet geschrieben wurden.
      */
     public record Route(String name, List<String> areas, int argb, List<BlockPos> points,
@@ -148,12 +148,12 @@ public final class SpawnRoutes {
             if (!element.isJsonObject()) continue;
             JsonObject point = element.getAsJsonObject();
             if (!point.has("x") || !point.has("y") || !point.has("z")) continue;
-            // Ein Punkt mit null-Koordinaten (so schreibt ihn mancher Exporter am Ende) zaehlt nicht
+            // Ein Punkt mit null-Koordinaten (so schreibt ihn mancher Exporter am Ende) zählt nicht
             if (point.get("x").isJsonNull() || point.get("y").isJsonNull() || point.get("z").isJsonNull()) continue;
 
             points.add(new BlockPos(point.get("x").getAsInt(), point.get("y").getAsInt(),
                     point.get("z").getAsInt()));
-            // Die Farbe des ersten Punktes gilt fuer die Runde: eine Runde, eine Farbe
+            // Die Farbe des ersten Punktes gilt für die Runde: eine Runde, eine Farbe
             if (!farbeGelesen && point.has("r") && point.has("g") && point.has("b")) {
                 argb = 0xFF000000
                         | (Math.round(point.get("r").getAsFloat() * 255) << 16)

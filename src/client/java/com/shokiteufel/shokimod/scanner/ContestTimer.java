@@ -6,13 +6,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Zeitquellen fuer den Contest.
+ * Die Zeitquellen für den Contest.
  *
  * Zwei gibt es. Hypixel schreibt die Restzeit in die Seitenleiste - das ist die
  * genaue. Fehlt sie, bleibt die Rechnung aus dem Tageszyklus: 19:30 Laufzeit plus
  * 30 Sekunden Pause sind 20 Minuten, also genau ein SkyBlock-Tag. Gemessen liegt die
  * aber daneben, weil der Contest offenbar nicht punktgenau am Tageswechsel beginnt.
- * Sie taugt deshalb nur als Notnagel, bevor man zum ersten Mal etwas gehoert hat.
+ * Sie taugt deshalb nur als Notnagel, bevor man zum ersten Mal etwas gehört hat.
  */
 public final class ContestTimer {
 
@@ -41,7 +41,7 @@ public final class ContestTimer {
         return timeOfDay() >= 0;
     }
 
-    /** Fortlaufende Tagesnummer. Wechselt sie, faengt ein neuer Contest an */
+    /** Fortlaufende Tagesnummer. Wechselt sie, fängt ein neuer Contest an */
     public static long day() {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return -1;

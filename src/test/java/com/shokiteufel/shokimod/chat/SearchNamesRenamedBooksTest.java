@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Tab Complete hinter /bz (Meldung des Users, 1.12.2026: "Looting VII wird bei Tab Complete nicht genommen"): Der Basar fuehrt das Buch als ENCHANTMENT_LOOTING_NEW_7, und die Liste der Mod
+ * Tab Complete hinter /bz (Meldung des Users, 1.12.2026: "Looting VII wird bei Tab Complete nicht genommen"): Der Basar führt das Buch als ENCHANTMENT_LOOTING_NEW_7, und die Liste der Mod
  * kennt nur Waren mit Preis - der Vorschlag hiess "Looting New VII", unter "Looting VII" fand man nichts.
  */
 class SearchNamesRenamedBooksTest {

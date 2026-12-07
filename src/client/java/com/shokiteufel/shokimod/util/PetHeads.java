@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 /**
  * Die Kopf-Texturen der Pets, wie sie im Inventar liegen: BABY_YETI;3.
  *
- * Ein Pet ist ein Kopf mit dem Gesicht des Tiers. Hypixels Item-Liste fuehrt Pets nicht;
+ * Ein Pet ist ein Kopf mit dem Gesicht des Tiers. Hypixels Item-Liste führt Pets nicht;
  * das NEU-Repo hat je Pet und Seltenheit eine Datei unter items/BABY_YETI;3.json, in
  * deren NBT die Textur steht. Dasselbe Verfahren wie bei den Jagd-Shards (ShardIcons):
  * beim ersten Bedarf im Hintergrund holen, auf die Platte legen, danach nicht mehr holen.
@@ -37,13 +37,13 @@ public final class PetHeads {
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
     private static final Pattern TEXTURE_VALUE = Pattern.compile("Value:\"([A-Za-z0-9+/=]+)\"");
-    /** Ein Pet im Inventar: Name in Grossbuchstaben, Semikolon, Seltenheit 0 bis 5 */
+    /** Ein Pet im Inventar: Name in Großbuchstaben, Semikolon, Seltenheit 0 bis 5 */
     private static final Pattern PET_ID = Pattern.compile("^([A-Z0-9_]+);([0-5])$");
 
     private static final Map<String, String> textures = new ConcurrentHashMap<>();
     private static final Set<String> loading = ConcurrentHashMap.newKeySet();
     private static final Set<String> missing = ConcurrentHashMap.newKeySet();
-    /** Pet -> frueheste Zeit fuer den naechsten Versuch, nachdem das Netz versagt hat (kein Fund, aber auch kein "gibt es nicht") */
+    /** Pet -> früheste Zeit für den nächsten Versuch, nachdem das Netz versagt hat (kein Fund, aber auch kein "gibt es nicht") */
     private static final Map<String, Long> retryAt = new ConcurrentHashMap<>();
     private static final long RETRY_MILLIS = 30_000L;
 
@@ -53,8 +53,8 @@ public final class PetHeads {
     /**
      * Ist das die Kennung eines Pets?
      *
-     * Buecher, Runen und Attribut-Shards tragen ebenfalls ein Semikolon, aber mit anderen
-     * Vorsaetzen und Endungen - sie fallen hier heraus.
+     * Bücher, Runen und Attribut-Shards tragen ebenfalls ein Semikolon, aber mit anderen
+     * Vorsätzen und Endungen - sie fallen hier heraus.
      */
     public static boolean isPet(String itemId) {
         if (itemId == null) return false;
@@ -65,13 +65,13 @@ public final class PetHeads {
         return PET_ID.matcher(itemId).matches();
     }
 
-    /** Der Name ohne Seltenheit, "BABY YETI" statt BABY_YETI;3 - so schluesselt PetIcons */
+    /** Der Name ohne Seltenheit, "BABY YETI" statt BABY_YETI;3 - so schlüsselt PetIcons */
     public static String nameOf(String itemId) {
         Matcher m = PET_ID.matcher(itemId == null ? "" : itemId);
         return m.matches() ? m.group(1).replace('_', ' ') : "";
     }
 
-    /** Die Base64-Textur oder null, solange sie noch nicht da ist. Der erste Aufruf stoesst das Laden an */
+    /** Die Base64-Textur oder null, solange sie noch nicht da ist. Der erste Aufruf stößt das Laden an */
     public static String texture(String petId) {
         if (!isPet(petId)) return null;
         String cached = textures.get(petId);
@@ -93,7 +93,7 @@ public final class PetHeads {
         return null;
     }
 
-    /** Ob die Suche abgeschlossen ist, mit oder ohne Fund - sonst bliebe ein Ersatzbild fuer immer haengen */
+    /** Ob die Suche abgeschlossen ist, mit oder ohne Fund - sonst bliebe ein Ersatzbild für immer hängen */
     public static boolean settled(String petId) {
         return textures.containsKey(petId) || missing.contains(petId);
     }
@@ -106,7 +106,7 @@ public final class PetHeads {
             int tier = Integer.parseInt(m.group(2));
 
             HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-            // Erst die eigene Stufe, dann die uebrigen: das Gesicht ist dasselbe
+            // Erst die eigene Stufe, dann die übrigen: das Gesicht ist dasselbe
             int[] order = new int[6];
             order[0] = tier;
             int n = 1;

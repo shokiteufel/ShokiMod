@@ -20,15 +20,15 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 
 /**
- * Das Fundament fuer Funktionen aus Paketen: baut aus dem Strom des {@link PaketBus} den Zustand nach, den ShokiMod heute
+ * Das Fundament für Funktionen aus Paketen: baut aus dem Strom des {@link PaketBus} den Zustand nach, den ShokiMod heute
  * durch Abtasten holt (Seitenleiste, Tab-Liste, Teams), und liefert Chat, Aktionsleiste und Weltwechsel als Ereignisse.
  *
- * <p>Alle Spiegel haengen an der Phase {@code VOR}: Sie bilden den Zustand <i>einschliesslich</i> des gerade eintreffenden
- * Pakets ab, unabhaengig vom Spielzustand. Der Zustand wird zurueckgesetzt, wo auch Vanilla seine Welt neu anlegt
+ * <p>Alle Spiegel hängen an der Phase {@code VOR}: Sie bilden den Zustand <i>einschließlich</i> des gerade eintreffenden
+ * Pakets ab, unabhängig vom Spielzustand. Der Zustand wird zurückgesetzt, wo auch Vanilla seine Welt neu anlegt
  * (Login, Respawn in eine andere Dimension, Trennen).
  *
- * <p>Nur auf dem Haupt-Thread benutzen. Fehler eines Hoerers fangen der Bus beziehungsweise die Aufrufe hier ab, sie
- * stoeren weder das Spiel noch andere Hoerer.
+ * <p>Nur auf dem Haupt-Thread benutzen. Fehler eines Hörers fangen der Bus beziehungsweise die Aufrufe hier ab, sie
+ * stören weder das Spiel noch andere Hörer.
  */
 public final class PaketZustaende {
 
@@ -90,7 +90,7 @@ public final class PaketZustaende {
     }
 
     /**
-     * Laufen die Spiegel (init ist gelaufen, nicht mit {@code -Dshokimod.pakete.zustand=aus} abgeschaltet)? Wer sich auf sie stuetzt,
+     * Laufen die Spiegel (init ist gelaufen, nicht mit {@code -Dshokimod.pakete.zustand=aus} abgeschaltet)? Wer sich auf sie stützt,
      * muss sonst selbst abtasten.
      */
     public static boolean laeuft() {
@@ -98,7 +98,7 @@ public final class PaketZustaende {
     }
 
     /**
-     * Einmal beim Start. Die Spiegel muessen von Beginn der Verbindung an mitlaufen, sonst fehlt ihnen der Anfang; sie kosten
+     * Einmal beim Start. Die Spiegel müssen von Beginn der Verbindung an mitlaufen, sonst fehlt ihnen der Anfang; sie kosten
      * je Paket nur ein paar Tabellenzugriffe. Mit {@code -Dshokimod.pakete.zustand=aus} bleiben sie ganz aus.
      */
     public static void init() {
@@ -114,7 +114,7 @@ public final class PaketZustaende {
         });
     }
 
-    /** Meldet die Spiegel am Bus an (ohne Fabric-Ereignisse; auch fuer Tests). */
+    /** Meldet die Spiegel am Bus an (ohne Fabric-Ereignisse; auch für Tests). */
     static void anmelden() {
         PaketBus.abonnieren(ClientboundSystemChatPacket.class, PaketPhase.VOR, "Zustand Chat", PaketZustaende::chat);
         PaketBus.abonnieren(ClientboundSetDisplayObjectivePacket.class, PaketPhase.VOR, "Zustand Seitenleiste", (p, k) -> {
@@ -231,7 +231,7 @@ public final class PaketZustaende {
         TEAMS.leeren();
     }
 
-    /** Nur fuer Tests. */
+    /** Nur für Tests. */
     static void zuruecksetzenFuerTests() {
         alleLeeren();
         SEITENLEISTE.hoererLeeren();

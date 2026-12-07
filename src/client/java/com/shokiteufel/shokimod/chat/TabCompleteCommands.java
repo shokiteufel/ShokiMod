@@ -18,21 +18,21 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Chat > Tab Complete: schlaegt beim Tippen eines Befehls Namen vor ("/call eli" gibt "elizabeth").
+ * Chat > Tab Complete: schlägt beim Tippen eines Befehls Namen vor ("/call eli" gibt "elizabeth").
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TabComplete} und die Klassen dazu; die Regeln stehen in {@link TabCompleteRules}). Auch der Weg ins Spiel ist
  * der von SkyHanni: Ein Mixin ({@code CommandDispatcherMixin}) fragt vor jeder Vorschlagsliste von Brigadier {@link #complete(String, int)}; hat die Mod dazu
  * etwas, ersetzt ihre Liste die des Servers, sonst bleibt alles, wie es ist. Das Mixin liegt in einer eigenen, nicht zwingenden Konfiguration: Passt Brigadier in
  * einer Fassung nicht, fehlt nur diese Funktion.
  *
- * <p><b>Warum nicht mehr ueber Client-Befehle (bis 2.6.5):</b> Bis dahin meldete die Mod je Befehl einen eigenen Fabric-Client-Befehl an, dessen Vorschlaege die Chat-Eingabe
+ * <p><b>Warum nicht mehr über Client-Befehle (bis 2.6.5):</b> Bis dahin meldete die Mod je Befehl einen eigenen Fabric-Client-Befehl an, dessen Vorschläge die Chat-Eingabe
  * zeigen sollte. Fabric mischt diese Befehle aber in die Liste, die der Server schickt - und hat der Server zu {@code call}, {@code gfs} oder {@code warp} schon
  * einen Eintrag, bleibt der der Mod draussen: im Entwicklungs-Client an einer Befehlsliste nachgestellt, in der {@code call} schon ein Rest-Argument hat, kamen zu
- * sechs Eingaben ({@code /call el}, {@code /warp ho}, {@code /gfs ench} ...) null Vorschlaege. Darum klappte fast nichts. Wer den Befehl dann abschickt, geht jetzt
+ * sechs Eingaben ({@code /call el}, {@code /warp ho}, {@code /gfs ench} ...) null Vorschläge. Darum klappte fast nichts. Wer den Befehl dann abschickt, geht jetzt
  * ganz normal an den Server, mit allen Ereignissen anderer Mods ({@code /warp is} wird wie sonst von {@code WarpCommands} umgeschrieben).
  *
- * <p><b>Wenn nichts davon an ist, aendert sich nichts:</b> Ist kein Schalter zum Befehl an (oder man nicht in SkyBlock, oder der 26.3-Schalter aus), gibt {@link
- * #complete(String, int)} nichts zurueck, und die Liste des Servers erscheint unveraendert.
+ * <p><b>Wenn nichts davon an ist, ändert sich nichts:</b> Ist kein Schalter zum Befehl an (oder man nicht in SkyBlock, oder der 26.3-Schalter aus), gibt {@link
+ * #complete(String, int)} nichts zurück, und die Liste des Servers erscheint unverändert.
  */
 public final class TabCompleteCommands {
 
@@ -45,7 +45,7 @@ public final class TabCompleteCommands {
     private TabCompleteCommands() {
     }
 
-    /** Beim Start: die gemerkten Listen (Freunde, Gilde) laden. Mehr braucht der Weg ueber das Mixin nicht */
+    /** Beim Start: die gemerkten Listen (Freunde, Gilde) laden. Mehr braucht der Weg über das Mixin nicht */
     public static void register() {
         TabCompleteRosters.load();
         // Beim Senden von /gfs werden Unterstriche in Sack-Namen zu Leerzeichen (wie bei SkyHanni)
@@ -63,16 +63,16 @@ public final class TabCompleteCommands {
                 c.call, c.stashCommand, c.vipVisits, c.searchItems);
     }
 
-    /** Fuehrt die Mod bei diesem Befehl Vorschlaege? Nur in SkyBlock und nur, wenn ein Schalter dazu an ist */
+    /** Führt die Mod bei diesem Befehl Vorschläge? Nur in SkyBlock und nur, wenn ein Schalter dazu an ist */
     static boolean active(String name) {
         return GameState.Server.isSkyblock() && TabCompleteRules.handles(name, switches());
     }
 
     /**
-     * Die Vorschlaege der Mod fuer das, was in der Chat-Eingabe steht - oder null, wenn sie nichts hat und die Liste des Servers gelten soll.
+     * Die Vorschläge der Mod für das, was in der Chat-Eingabe steht - oder null, wenn sie nichts hat und die Liste des Servers gelten soll.
      *
-     * @param fullInput die ganze Eingabe, mit dem Schraegstrich ("/call el"); so liegt sie im Parse von Brigadier
-     * @param cursor    wo der Cursor steht; nur was davor steht, zaehlt
+     * @param fullInput die ganze Eingabe, mit dem Schrägstrich ("/call el"); so liegt sie im Parse von Brigadier
+     * @param cursor    wo der Cursor steht; nur was davor steht, zählt
      */
     public static Suggestions complete(String fullInput, int cursor) {
         try {
@@ -85,7 +85,7 @@ public final class TabCompleteCommands {
                     : own.getList().size() + " suggestions from the mod");
             return own;
         } catch (RuntimeException e) {
-            // Ein Fehler hier darf die Chat-Eingabe nie stoeren: Die Liste des Servers gilt dann wie sonst
+            // Ein Fehler hier darf die Chat-Eingabe nie stören: Die Liste des Servers gilt dann wie sonst
             if (!warned) {
                 warned = true;
                 ShokiMod.LOGGER.warn("[Chat] Tab Complete could not build suggestions for \"{}\"", fullInput, e);
@@ -94,7 +94,7 @@ public final class TabCompleteCommands {
         }
     }
 
-    /** Merkt die letzte Eingabe hinter einem Befehl ("/p beam") samt Ergebnis; Eingaben ohne Befehl und ohne Leerzeichen zaehlen nicht */
+    /** Merkt die letzte Eingabe hinter einem Befehl ("/p beam") samt Ergebnis; Eingaben ohne Befehl und ohne Leerzeichen zählen nicht */
     private static void note(String input, String outcome) {
         if (input != null && input.startsWith("/") && input.indexOf(' ') > 0) {
             lastInput = input;
@@ -106,7 +106,7 @@ public final class TabCompleteCommands {
         return value ? "on" : "off";
     }
 
-    /** Was die Mod zu Tab Complete und zu den Freunden weiss, als Zeilen fuer {@code /shoki friends} - fuer den Fall "Tab Complete klappt nicht" */
+    /** Was die Mod zu Tab Complete und zu den Freunden weiß, als Zeilen für {@code /shoki friends} - für den Fall "Tab Complete klappt nicht" */
     public static List<String> status(long now, boolean skyblock) {
         List<String> out = new ArrayList<>();
         ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
@@ -125,7 +125,7 @@ public final class TabCompleteCommands {
         return out;
     }
 
-    /** Wie {@link #complete(String, int)}, mit Schaltern und Quellen von aussen (fuer die Pruefungen) */
+    /** Wie {@link #complete(String, int)}, mit Schaltern und Quellen von aussen (für die Prüfungen) */
     static Suggestions complete(String fullInput, int cursor, TabCompleteRules.Switches s, TabCompleteRules.Sources src) {
         if (fullInput == null || cursor <= 0) return null;
         String before = fullInput.substring(0, Math.min(cursor, fullInput.length()));
@@ -202,7 +202,7 @@ public final class TabCompleteCommands {
         @Override
         public List<String> craftableIds() {
             List<String> recipes = CraftProfitData.craftableIds();
-            // Solange die Rezepte nicht geladen sind, sind alle Gegenstaende besser als nichts
+            // Solange die Rezepte nicht geladen sind, sind alle Gegenstände besser als nichts
             return recipes.isEmpty() ? itemIds() : recipes;
         }
 

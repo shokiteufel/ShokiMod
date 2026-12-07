@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Slayer > Cocoon und Spawn particles (2.4.11): von Haus aus aus, speichern und laden, beschaedigte Dateien. */
+/** Slayer > Cocoon und Spawn particles (2.4.11): von Haus aus aus, speichern und laden, beschädigte Dateien. */
 class ModConfigSlayerCocoonTest {
 
     @Test

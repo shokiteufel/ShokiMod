@@ -19,11 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * ikohS > Lava to Water (see-through): Der Nebel und die Farbe der Sicht, solange der Kopf in Lava steckt (siehe {@link LavaFishing}).
  *
- * <p>Wie bei NoammAddons ({@code MixinLavaFogEnvironment}) zwei Einspruenge am Anfang von {@code LavaFogEnvironment}: {@code setupFog} nimmt mit "Hide fog" den Nebel weg, {@code getBaseColor}
- * liefert statt des Lava-Rots die Farbe von Wasser oder den eigenen Farbton. Anders als bei Noamm auf 26.3: {@code getBaseColor} gibt einen {@code Vector3fc} zurueck (Noamms 26.1.2 noch
- * einen {@code int}). Die Klasse wird nur gewaehlt, wenn die Kamera in Lava steckt ({@code FogType.LAVA}) - ausserhalb ruft sie niemand auf.
+ * <p>Wie bei NoammAddons ({@code MixinLavaFogEnvironment}) zwei Einsprünge am Anfang von {@code LavaFogEnvironment}: {@code setupFog} nimmt mit "Hide fog" den Nebel weg, {@code getBaseColor}
+ * liefert statt des Lava-Rots die Farbe von Wasser oder den eigenen Farbton. Anders als bei Noamm auf 26.3: {@code getBaseColor} gibt einen {@code Vector3fc} zurück (Noamms 26.1.2 noch
+ * einen {@code int}). Die Klasse wird nur gewählt, wenn die Kamera in Lava steckt ({@code FogType.LAVA}) - außerhalb ruft sie niemand auf.
  *
- * <p>Steht wie {@link FluidStateModelSetMixin} in der nicht zwingenden Konfiguration {@code shokimod-lava.mixins.json}; mit {@code require = 0} bricht eine geaenderte Methode den Start nicht ab.
+ * <p>Steht wie {@link FluidStateModelSetMixin} in der nicht zwingenden Konfiguration {@code shokimod-lava.mixins.json}; mit {@code require = 0} bricht eine geänderte Methode den Start nicht ab.
  */
 @Mixin(LavaFogEnvironment.class)
 public abstract class LavaFogEnvironmentMixin {

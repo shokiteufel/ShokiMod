@@ -38,7 +38,7 @@ class FundRegelTest {
 
     @Test
     void armourOnTheBodyIsNeverAFindWhileAMenuIsOpenEither() {
-        // Schiggy 09.11., 19:12: Set-Wechsel bei offenem Fenster 12 (Container-0-Update traegt die Nummer des Fensters) und ein Mob stirbt gerade
+        // Schiggy 09.11., 19:12: Set-Wechsel bei offenem Fenster 12 (Container-0-Update trägt die Nummer des Fensters) und ein Mob stirbt gerade
         for (int platz : Kern.AUSRUESTUNGS_PLAETZE) {
             for (Ursache u : Ursache.values()) {
                 Zugang z = new Zugang(1L, u, "MAGMA_LORD_CHESTPLATE", 1, null, "Magma Lord Chestplate", 12, platz, "b");
@@ -55,7 +55,7 @@ class FundRegelTest {
 
     @Test
     void whatADungeonRunHandsOutItselfIsNeverAFindWhateverTheCause() {
-        // Gemessen am Dungeon-Lauf vom 09.11.: Klassenfaehigkeiten und Traenke standen sonst als "Quelle unbekannt" im Profit-Tracker
+        // Gemessen am Dungeon-Lauf vom 09.11.: Klassenfähigkeiten und Tränke standen sonst als "Quelle unbekannt" im Profit-Tracker
         for (Ursache u : Ursache.values()) {
             assertFalse(FundRegel.istFund(mit("MAGE_DUNGEON_ABILITY_1", u)), u.name());
             assertFalse(FundRegel.istFund(mit("MAGE_DUNGEON_ABILITY_3", u)), u.name());

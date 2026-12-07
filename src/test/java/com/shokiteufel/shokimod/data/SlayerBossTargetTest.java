@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sven Stufe 5 (Alpha-Server, 21.11.): Der Boss heisst "Packmaster Soul" und steht mit vier Doppelgaengern da, die denselben Besitzer
+ * Sven Stufe 5 (Alpha-Server, 21.11.): Der Boss heißt "Packmaster Soul" und steht mit vier Doppelgängern da, die denselben Besitzer
  * ("Name's SLAYER BOSS") und eigene Namen tragen. Die Mod kannte nur "Sven Packmaster": Das Schild des echten Bosses wurde nie als Boss erkannt.
  */
 class SlayerBossTargetTest {

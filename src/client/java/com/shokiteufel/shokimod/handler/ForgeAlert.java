@@ -23,17 +23,17 @@ import java.util.List;
  * {@link ForgeTracker} (gelesen werden sie nur in den Dwarven Mines, aus der Tab-Liste).
  *
  * Alle zehn Ticks (eine halbe Sekunde) nachzusehen reicht: Die kleinste Vorwarnung ist zehn Sekunden. Was zu melden ist, entscheidet
- * {@link ForgeTracker#faellige}; hier steht nur, wie es auf den Bildschirm kommt. Mehrere Plaetze zugleich (sieben Stueck, die zusammen
+ * {@link ForgeTracker#faellige}; hier steht nur, wie es auf den Bildschirm kommt. Mehrere Plätze zugleich (sieben Stück, die zusammen
  * eingelegt wurden, werden zusammen fertig) geben ein Banner und einen Ton, nicht sieben.
  *
- * <p>Werden die Plaetze nacheinander fertig (zwei Sekunden Abstand reichen), waeren es sieben Banner hintereinander. Darum liegt zwischen zwei Meldungen ein Abstand (Vorgabe 20
- * Sekunden, einstellbar): Was in der Wartezeit faellig wird, bleibt liegen - {@link ForgeTracker#faellige} wird in der Zeit gar nicht gefragt, damit nichts als gemeldet gilt, was nicht
+ * <p>Werden die Plätze nacheinander fertig (zwei Sekunden Abstand reichen), wären es sieben Banner hintereinander. Darum liegt zwischen zwei Meldungen ein Abstand (Vorgabe 20
+ * Sekunden, einstellbar): Was in der Wartezeit fällig wird, bleibt liegen - {@link ForgeTracker#faellige} wird in der Zeit gar nicht gefragt, damit nichts als gemeldet gilt, was nicht
  * gezeigt wurde - und kommt danach gemeinsam in einer Meldung ("3 slots are ready!").
  */
 public final class ForgeAlert {
 
     private static final int CHECK_TICKS = 10;
-    /** Das Orange der Forge-Ueberschrift im Kasten */
+    /** Das Orange der Forge-Überschrift im Kasten */
     private static final int COLOUR = 0xFFAA00;
 
     private static int ticks = 0;
@@ -59,13 +59,13 @@ public final class ForgeAlert {
         announce(client, dueNow(System.currentTimeMillis()));
     }
 
-    /** Der Abstand zwischen zwei Meldungen in Millisekunden: 0 bis 120 Sekunden; 0 heisst: keiner */
+    /** Der Abstand zwischen zwei Meldungen in Millisekunden: 0 bis 120 Sekunden; 0 heißt: keiner */
     static long gapMillis(ForgeCategory c) {
         return Math.max(0, Math.min(ForgeCategory.MAX_GAP_SECONDS, c.alertGapSeconds)) * 1000L;
     }
 
     /**
-     * Rein: Ist seit der letzten Meldung genug Zeit vergangen? Ohne Abstand, ohne frueheres Melden und bei einer Uhr, die zurueckgestellt wurde (sonst wartete man auf eine Zeit, die nie
+     * Rein: Ist seit der letzten Meldung genug Zeit vergangen? Ohne Abstand, ohne früheres Melden und bei einer Uhr, die zurückgestellt wurde (sonst wartete man auf eine Zeit, die nie
      * kommt), immer.
      */
     static boolean gapOver(long now, long lastAt, long gap) {
@@ -74,7 +74,7 @@ public final class ForgeAlert {
 
     /**
      * Was jetzt gemeldet werden darf: nichts, solange der Abstand seit der letzten Meldung nicht vorbei ist - dann wird {@link ForgeTracker#faellige} nicht gefragt, und was inzwischen
-     * faellig wird, bleibt liegen und kommt gemeinsam, sobald der Abstand vorbei ist. Gibt es etwas, beginnt damit der Abstand neu.
+     * fällig wird, bleibt liegen und kommt gemeinsam, sobald der Abstand vorbei ist. Gibt es etwas, beginnt damit der Abstand neu.
      */
     static List<Meldung> dueNow(long now) {
         if (!gapOver(now, lastAlertAt, gapMillis(cfg()))) return List.of();
@@ -83,12 +83,12 @@ public final class ForgeAlert {
         return due;
     }
 
-    /** Nur fuer Tests: so tun, als sei noch nie gemeldet worden */
+    /** Nur für Tests: so tun, als sei noch nie gemeldet worden */
     static void resetGapForTests() {
         lastAlertAt = 0L;
     }
 
-    /** Die Ueberschrift des Banners fuer die Meldungen eines Durchgangs; leer, wenn es nichts zu melden gibt */
+    /** Die Überschrift des Banners für die Meldungen eines Durchgangs; leer, wenn es nichts zu melden gibt */
     static String text(List<Meldung> list) {
         if (list == null || list.isEmpty()) return "";
         int ready = 0;
@@ -114,8 +114,8 @@ public final class ForgeAlert {
     }
 
     /**
-     * Die Restzeit fuer das Banner: unter einer Minute in Sekunden ("30s"), sonst in Minuten ("2m"), und mit den Sekunden dahinter, wenn
-     * mehr als ein paar uebrig sind ("1m 30s"). Die Vorwarnung kommt seit 2.4.8 auch 10 bis 59 Sekunden vor dem Ende.
+     * Die Restzeit für das Banner: unter einer Minute in Sekunden ("30s"), sonst in Minuten ("2m"), und mit den Sekunden dahinter, wenn
+     * mehr als ein paar übrig sind ("1m 30s"). Die Vorwarnung kommt seit 2.4.8 auch 10 bis 59 Sekunden vor dem Ende.
      */
     static String inTime(long ms) {
         long seconds = Math.max(1L, Math.round(ms / 1000.0));
@@ -129,8 +129,8 @@ public final class ForgeAlert {
 
     /**
      * Zeigt die Meldung. Ins Log kommt sie zuerst: Die Merker "gewarnt" und "gemeldet" sind zu diesem Zeitpunkt schon gesetzt ({@link ForgeTracker#faellige}), eine Meldung, die jetzt
-     * scheitert, kommt nicht wieder - dann soll wenigstens im Log stehen, dass sie faellig war. Banner und Ton sind getrennt abgesichert: Scheitert das eine (ein kaputtes Design, eine
-     * Ton-Datei, die sich nicht abspielen laesst), soll das andere trotzdem kommen.
+     * scheitert, kommt nicht wieder - dann soll wenigstens im Log stehen, dass sie fällig war. Banner und Ton sind getrennt abgesichert: Scheitert das eine (ein kaputtes Design, eine
+     * Ton-Datei, die sich nicht abspielen lässt), soll das andere trotzdem kommen.
      */
     private static void announce(Minecraft client, List<Meldung> list) {
         String text = text(list);
@@ -158,7 +158,7 @@ public final class ForgeAlert {
     }
 
     /**
-     * Der Ton: die gewaehlte Datei, sonst das Pling. Fehlt die Datei (umbenannt, geloescht), faellt es aufs Pling zurueck - eine
+     * Der Ton: die gewählte Datei, sonst das Pling. Fehlt die Datei (umbenannt, gelöscht), fällt es aufs Pling zurück - eine
      * Warnung, die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
      */
     private static void sound(Minecraft client) {
@@ -172,7 +172,7 @@ public final class ForgeAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Der Testknopf: die Warnung einmal, so wie sie kurz vor dem Ende kaeme - auch bei ausgeschalteter Warnung */
+    /** Der Testknopf: die Warnung einmal, so wie sie kurz vor dem Ende käme - auch bei ausgeschalteter Warnung */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;

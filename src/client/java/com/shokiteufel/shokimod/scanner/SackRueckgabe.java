@@ -6,24 +6,24 @@ import java.util.ArrayList;
 /**
  * Was man aus dem Sack nimmt und wieder hineinlegt, ist nie ein Fund.
  *
- * <p>Die Sack-Meldung fasst eine Spanne zusammen ("Last 5s") und kommt erst an ihrem Ende. Beginnt die Spanne mit dem Zuruecklegen, ist der
- * Abgang aus dem Inventar bei der Meldung schon so alt wie ihr Fenster oder knapp aelter, und der Abgleich gegen die Abgaenge greift nicht
+ * <p>Die Sack-Meldung fasst eine Spanne zusammen ("Last 5s") und kommt erst an ihrem Ende. Beginnt die Spanne mit dem Zurücklegen, ist der
+ * Abgang aus dem Inventar bei der Meldung schon so alt wie ihr Fenster oder knapp älter, und der Abgleich gegen die Abgänge greift nicht
  * (Schiggy 09.11., 19:37: 13 Lotus Gold geholt, auf die Meldung der Entnahme gewartet, wieder eingelegt: gebucht als Fund). Zwei Dinge fangen das:
  *
  * <ul>
  *   <li>Ein Spielraum von {@link #ABGANG_SPIELRAUM_NANOS} auf das Fenster der Meldung (das Fenster ist auf Sekunden genau, ihr Zeitpunkt streut).</li>
- *   <li>Das Konto der Entnahmen: Was der Sack kuerzlich als herausgenommen gemeldet hat ("Removed items"), darf bei einer spaeteren "+"-Meldung
+ *   <li>Das Konto der Entnahmen: Was der Sack kürzlich als herausgenommen gemeldet hat ("Removed items"), darf bei einer späteren "+"-Meldung
  *       gegen einen Abgang derselben Ware aus dem Inventar bis {@link #RUECKGABE_FENSTER_NANOS} davor verrechnet werden. Es braucht beides,
- *       die Entnahme <b>und</b> den Abgang: Wer nur Beute in den Sack bekommt, ohne dass etwas das Inventar verlaesst, verliert nichts.</li>
+ *       die Entnahme <b>und</b> den Abgang: Wer nur Beute in den Sack bekommt, ohne dass etwas das Inventar verlässt, verliert nichts.</li>
  * </ul>
  */
 final class SackRueckgabe {
 
-    /** Zugabe zum Fenster der Sack-Meldung beim Abgleich gegen die Abgaenge aus dem Inventar */
+    /** Zugabe zum Fenster der Sack-Meldung beim Abgleich gegen die Abgänge aus dem Inventar */
     static final long ABGANG_SPIELRAUM_NANOS = 3_000_000_000L;
-    /** So lange gilt eine gemeldete Entnahme als Grundlage fuer eine Rueckgabe */
+    /** So lange gilt eine gemeldete Entnahme als Grundlage für eine Rückgabe */
     static final long ENTNOMMEN_LEBEN_NANOS = 600_000_000_000L;
-    /** So weit darf der Abgang der Rueckgabe vor der Meldung liegen, wenn die Ware zuvor aus dem Sack genommen wurde */
+    /** So weit darf der Abgang der Rückgabe vor der Meldung liegen, wenn die Ware zuvor aus dem Sack genommen wurde */
     static final long RUECKGABE_FENSTER_NANOS = 30_000_000_000L;
 
     private static final int MAX_POSTEN = 128;
@@ -54,7 +54,7 @@ final class SackRueckgabe {
         entnommen.add(new Posten(id, menge, nanos));
     }
 
-    /** Wie viel dieser Ware der Sack kuerzlich als herausgenommen gemeldet hat und noch nicht zurueckgerechnet ist */
+    /** Wie viel dieser Ware der Sack kürzlich als herausgenommen gemeldet hat und noch nicht zurückgerechnet ist */
     int entnommenOffen(String id, long nanos) {
         int summe = 0;
         for (Posten p : entnommen) {
@@ -66,10 +66,10 @@ final class SackRueckgabe {
     }
 
     /**
-     * Rechnet eine "+"-Meldung ({@code rest} Stueck) gegen Waren auf, die zuvor aus dem Sack genommen wurden und jetzt wieder aus dem Inventar
-     * verschwunden sind. Nur so viel, wie die Entnahmen hergeben, und nur gegen Abgaenge der letzten {@link #RUECKGABE_FENSTER_NANOS}.
+     * Rechnet eine "+"-Meldung ({@code rest} Stück) gegen Waren auf, die zuvor aus dem Sack genommen wurden und jetzt wieder aus dem Inventar
+     * verschwunden sind. Nur so viel, wie die Entnahmen hergeben, und nur gegen Abgänge der letzten {@link #RUECKGABE_FENSTER_NANOS}.
      *
-     * @return was uebrig bleibt, also was als Fund gilt
+     * @return was übrig bleibt, also was als Fund gilt
      */
     int verrechnen(Kern kern, String id, int rest, long nanos) {
         if (kern == null || rest <= 0) {

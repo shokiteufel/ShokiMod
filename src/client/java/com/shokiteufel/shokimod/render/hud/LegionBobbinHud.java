@@ -9,19 +9,19 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * Der Kasten zum Legion/Bobbin Overlay: je eine Zeile fuer Legion (Spieler in der Naehe und was sie geben) und fuer Bobbin' Time (Haken
- * in der Naehe und was sie geben), etwa "Legion: 12 (4.2%)".
+ * Der Kasten zum Legion/Bobbin Overlay: je eine Zeile für Legion (Spieler in der Nähe und was sie geben) und für Bobbin' Time (Haken
+ * in der Nähe und was sie geben), etwa "Legion: 12 (4.2%)".
  *
  * Herkunft der Idee: SkyHanni ("Legion/Bobbin Overlay"). Legion und Bobbin' Time lassen sich einzeln an und aus schalten ("Show Legion",
- * "Show Bobbin' Time"). Mit "Hide without enchant" steht eine Zeile nur da, wenn die Ruestung die Verzauberung traegt; im HUD-Editor
- * ({@code /shoki hud}) immer, mit Beispielwerten, damit sich der Kasten setzen laesst.
+ * "Show Bobbin' Time"). Mit "Hide without enchant" steht eine Zeile nur da, wenn die Rüstung die Verzauberung trägt; im HUD-Editor
+ * ({@code /shoki hud}) immer, mit Beispielwerten, damit sich der Kasten setzen lässt.
  */
 public final class LegionBobbinHud {
 
     private LegionBobbinHud() {
     }
 
-    /** Steht die Zeile da? Ohne "Hide without enchant" immer, sonst nur mit der Verzauberung an der Ruestung */
+    /** Steht die Zeile da? Ohne "Hide without enchant" immer, sonst nur mit der Verzauberung an der Rüstung */
     static boolean showsLine(boolean hideWithoutEnchant, boolean wearing) {
         return !hideWithoutEnchant || wearing;
     }
@@ -31,7 +31,7 @@ public final class LegionBobbinHud {
         return switchedOn && showsLine(hideWithoutEnchant, wearing);
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? In SkyBlock, solange er an ist und eine Zeile zu sagen hat; im HUD-Editor immer (ausser beide Zeilen sind aus) */
+    /** Soll der Kasten jetzt gezeichnet werden? In SkyBlock, solange er an ist und eine Zeile zu sagen hat; im HUD-Editor immer (außer beide Zeilen sind aus) */
     public static boolean shownNow() {
         ModConfig.LegionBobbinCategory c = ModConfig.INSTANCE.misc.legionBobbin;
         if (!c.enabled || !(c.showLegion || c.showBobbin)) return false;
@@ -61,7 +61,7 @@ public final class LegionBobbinHud {
         ModConfig.LegionBobbinCategory c = ModConfig.INSTANCE.misc.legionBobbin;
         boolean legion = lineStands(c.showLegion, c.hideWithoutEnchant, LegionBobbin.wearingLegion());
         boolean bobbin = lineStands(c.showBobbin, c.hideWithoutEnchant, LegionBobbin.wearingBobbin());
-        // Im Editor ohne etwas zu sagen stehen Beispielwerte da, aber nur fuer die Zeilen, die an sind:
+        // Im Editor ohne etwas zu sagen stehen Beispielwerte da, aber nur für die Zeilen, die an sind:
         // Legion V (0,35 je Spieler) mit 12 Spielern, Bobbin' III (0,6 je Haken) mit 3 Haken
         if (!legion && !bobbin && HudEditorScreen.isOpen()) {
             if (c.showLegion) panel.line(legionLine(12, 12 * 0.35), HudColours.WHITE);

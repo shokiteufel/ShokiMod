@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Die Block-Updates fuer die Dojo-Helfer, die auf Bloecke schauen (Swiftness, Mastery). Hypixel setzt die gruenen Wollbloecke der Tests mit Block-Updates; die
- * Pakete kommen ueber den Paket-Bus der Mod (wie beim Position log), im Haupt-Thread und vor der Bearbeitung durch das Spiel. Gelesen wird nur, solange ein Dojo-Helfer an
- * ist - und weitergereicht nur an den Helfer, dessen Test gerade laeuft.
+ * Die Block-Updates für die Dojo-Helfer, die auf Blöcke schauen (Swiftness, Mastery). Hypixel setzt die grünen Wollblöcke der Tests mit Block-Updates; die
+ * Pakete kommen über den Paket-Bus der Mod (wie beim Position log), im Haupt-Thread und vor der Bearbeitung durch das Spiel. Gelesen wird nur, solange ein Dojo-Helfer an
+ * ist - und weitergereicht nur an den Helfer, dessen Test gerade läuft.
  */
 public final class DojoBlocks {
 
@@ -40,7 +40,7 @@ public final class DojoBlocks {
         if (mastery) DojoMastery.onBlockUpdate(pos, lime, state.isAir());
     }
 
-    /** Ist das der gruene Wollblock der Tests? Nach dem Namen im Register, nicht nach einer Konstante: So haengt es an keiner Fassung des Spiels */
+    /** Ist das der grüne Wollblock der Tests? Nach dem Namen im Register, nicht nach einer Konstante: So hängt es an keiner Fassung des Spiels */
     static boolean isLimeWool(Block block) {
         return block != null && isLimeWoolPath(BuiltInRegistries.BLOCK.getKey(block).getPath());
     }

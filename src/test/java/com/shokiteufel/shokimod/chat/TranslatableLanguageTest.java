@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 4) > Translator > Your Language: die Liste der Sprachen von SkyHanni mit ihren Codes und was in welche Sprache uebersetzt wird. */
+/** Chat (Teil 4) > Translator > Your Language: die Liste der Sprachen von SkyHanni mit ihren Codes und was in welche Sprache übersetzt wird. */
 class TranslatableLanguageTest {
 
     @Test

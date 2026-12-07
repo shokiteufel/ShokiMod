@@ -18,19 +18,19 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.UUID;
 
 /**
- * Legion und Bobbin' Time: wie viele Spieler und wie viele Angelhaken in der Naehe sind, und was die beiden Ultimate-Verzauberungen der
- * Ruestung daraus machen.
+ * Legion und Bobbin' Time: wie viele Spieler und wie viele Angelhaken in der Nähe sind, und was die beiden Ultimate-Verzauberungen der
+ * Rüstung daraus machen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"). Von dort stammen die Regeln: Legion zaehlt echte Spieler (UUID-Version 4,
- * also keine NPCs) im Umkreis von 30 Bloecken, ohne einen selbst, hoechstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time
- * zaehlt Angelhaken im Umkreis von 30 Bloecken, hoechstens 5, und gibt je Stufe 0,2 Prozent je Haken. Die Stufen stehen in den Daten der
- * vier Ruestungsteile ({@code enchantments}: {@code ultimate_legion}, {@code ultimate_bobbin_time}) und werden addiert. Die Umsetzung ist
- * eigene Arbeit: Java, Zaehlen alle fuenf Ticks und Ruestung lesen einmal je Sekunde statt je Tick, die Zahlen fest im Code (SkyHanni holt
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"). Von dort stammen die Regeln: Legion zählt echte Spieler (UUID-Version 4,
+ * also keine NPCs) im Umkreis von 30 Blöcken, ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time
+ * zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken. Die Stufen stehen in den Daten der
+ * vier Rüstungsteile ({@code enchantments}: {@code ultimate_legion}, {@code ultimate_bobbin_time}) und werden addiert. Die Umsetzung ist
+ * eigene Arbeit: Java, Zählen alle fünf Ticks und Rüstung lesen einmal je Sekunde statt je Tick, die Zahlen fest im Code (SkyHanni holt
  * sie aus seiner Datenbank; sie lauten dort genauso).
  */
 public final class LegionBobbin {
 
-    /** Umkreis in Bloecken, in dem Spieler und Haken zaehlen */
+    /** Umkreis in Blöcken, in dem Spieler und Haken zählen */
     static final double DISTANCE = 30.0;
     static final int LEGION_LIMIT = 20;
     static final double LEGION_PER_LEVEL = 0.07;
@@ -40,7 +40,7 @@ public final class LegionBobbin {
     private static final int ARMOR_EVERY_TICKS = 20;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** Die Stufen beider Verzauberungen, addiert ueber die Ruestung (oder eines Teils) */
+    /** Die Stufen beider Verzauberungen, addiert über die Rüstung (oder eines Teils) */
     public record Levels(int legion, int bobbin) {
         Levels plus(Levels other) {
             return new Levels(legion + other.legion, bobbin + other.bobbin);
@@ -104,7 +104,7 @@ public final class LegionBobbin {
             reset();
             return;
         }
-        // Gleich beim Einschalten lesen (die Zaehler stehen nach reset() schon am Ziel), danach im Takt
+        // Gleich beim Einschalten lesen (die Zähler stehen nach reset() schon am Ziel), danach im Takt
         if (++armorTicks >= ARMOR_EVERY_TICKS) {
             armorTicks = 0;
             Levels sum = new Levels(0, 0);
@@ -137,22 +137,22 @@ public final class LegionBobbin {
         return data == null ? new Levels(0, 0) : levelsOf(data.copyTag());
     }
 
-    /** Traegt die Ruestung Legion? */
+    /** Trägt die Rüstung Legion? */
     public static boolean wearingLegion() {
         return legionLevels > 0;
     }
 
-    /** Traegt die Ruestung Bobbin' Time? */
+    /** Trägt die Rüstung Bobbin' Time? */
     public static boolean wearingBobbin() {
         return bobbinLevels > 0;
     }
 
-    /** Spieler in der Naehe, hoechstens 20 (mehr zaehlen nicht) */
+    /** Spieler in der Nähe, höchstens 20 (mehr zählen nicht) */
     public static int players() {
         return players;
     }
 
-    /** Angelhaken in der Naehe, hoechstens 5 (mehr zaehlen nicht) */
+    /** Angelhaken in der Nähe, höchstens 5 (mehr zählen nicht) */
     public static int bobbers() {
         return bobbers;
     }

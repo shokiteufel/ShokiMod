@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water: Der Mixin laesst sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer neuen Fassung als
+ * Fishing > Lava fishing > Lava to Water: Der Mixin lässt sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer neuen Fassung als
  * Erstes bricht: Gibt es die Methode in Minecraft noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist (sonst bricht
  * ein Fehler dort den Spielstart ab). Dass er im laufenden Client greift, ist damit NICHT gezeigt.
  */

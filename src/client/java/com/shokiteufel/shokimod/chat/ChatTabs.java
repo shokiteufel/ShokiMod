@@ -27,20 +27,20 @@ import java.util.List;
  * Chat > Chat Tabs (seit 2.12.10): eine Leiste mit Reitern am Chat, die jeweils nur einen Teil der Zeilen zeigen - All, General (nur was Spieler schreiben), Party, Guild, DM, NPC
  * (alles, was kein Spieler schrieb).
  *
- * <p>Wunsch des Users (6.12.): "guck dir bitte Chat tabs von Skysoft an das soweit kopieren aber noch ein 'General' Chat einfuegen in dem man nur von spielern geschriebenes sieht ...
+ * <p>Wunsch des Users (6.12.): "guck dir bitte Chat tabs von Skysoft an das soweit kopieren aber noch ein 'General' Chat einfügen in dem man nur von spielern geschriebenes sieht ...
  * als standart tabs (All / General / Party / Guild / NPC), NPC dann das Gegenteil zu General". Nachgesehen bei Skysoft ({@code ChatTabs}, {@code ChatTabMessageRouter},
  * {@code ChatScreenMixin}, {@code ChatComponentMixin}; am Klon gelesen):
  * <ul>
- *   <li><b>Filter:</b> Seit 26.1 kennt der Chat selbst einen Filter ({@code ChatComponent.setVisibleMessageFilter}); er baut beim Setzen die Anzeige neu. Der Filter laeuft auch bei
- *       geschlossenem Chat - wer Party gewaehlt hat, sieht auch im Spielbild nur die Party.</li>
- *   <li><b>Gespeichert wird alles:</b> Das Spiel wirft eine Zeile, die der Filter ablehnt, ganz weg ({@code addMessage}). Damit der Wechsel zu All sie zurueckbringt, haelt ein kleiner
- *       Einsprung ({@code ChatComponentTabsMixin}) auch die abgelehnten Zeilen im Verlauf und zeigt nur die passenden; der Verlauf ist bei eingeschalteten Reitern laenger als die 100
+ *   <li><b>Filter:</b> Seit 26.1 kennt der Chat selbst einen Filter ({@code ChatComponent.setVisibleMessageFilter}); er baut beim Setzen die Anzeige neu. Der Filter läuft auch bei
+ *       geschlossenem Chat - wer Party gewählt hat, sieht auch im Spielbild nur die Party.</li>
+ *   <li><b>Gespeichert wird alles:</b> Das Spiel wirft eine Zeile, die der Filter ablehnt, ganz weg ({@code addMessage}). Damit der Wechsel zu All sie zurückbringt, hält ein kleiner
+ *       Einsprung ({@code ChatComponentTabsMixin}) auch die abgelehnten Zeilen im Verlauf und zeigt nur die passenden; der Verlauf ist bei eingeschalteten Reitern länger als die 100
  *       Zeilen des Spiels ({@link #historyLimit()}). Greift der Einsprung nicht, wird der Filter nie gesetzt ({@link #noteStorageHook()}): lieber keine Reiter als verlorene Zeilen.</li>
- *   <li><b>Knoepfe:</b> echte Bauteile ({@link ChatTabButton}), die beim Aufbau des Chat-Fensters dazukommen (Ereignis {@code ScreenEvents.AFTER_INIT} der Fabric-API) - ohne weiteren
+ *   <li><b>Knöpfe:</b> echte Bauteile ({@link ChatTabButton}), die beim Aufbau des Chat-Fensters dazukommen (Ereignis {@code ScreenEvents.AFTER_INIT} der Fabric-API) - ohne weiteren
  *       Einsprung in das Fenster.</li>
  * </ul>
  *
- * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehoert, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen
+ * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehört, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen
  * nur in All und NPC (sie sind nicht von einem Spieler geschrieben) und im Custom-Reiter, wenn dort "Other" an ist ({@link #ownLineVisible}); General, Party, Guild und DM zeigen nur ihren Chat.
  *
  * <p>Eigene Funktion unter dem Reiter Chat, also mit dem 26.3-Schalter ({@link FeatureGate#chatTabs()}); von Haus aus aus; nur in SkyBlock.
@@ -73,7 +73,7 @@ public final class ChatTabs {
         return ModConfig.INSTANCE.chatTab.channelTabs;
     }
 
-    // ------------------------------------------------------------------ rein (fuer Pruefungen)
+    // ------------------------------------------------------------------ rein (für Prüfungen)
 
     /** Rein: Die Reiter der Leiste in ihrer Reihenfolge, nach den Schaltern */
     static List<ChatTab> shownTabs(ModConfig.ChatTabsCategory c) {
@@ -91,7 +91,7 @@ public final class ChatTabs {
     /** So lang darf der Name des Custom-Reiters sein */
     static final int MAX_CUSTOM_NAME = 12;
 
-    /** Rein: Die Beschriftung des Knopfes; beim Custom-Reiter der eigene Name (hoechstens zwoelf Zeichen; leer: "Custom") */
+    /** Rein: Die Beschriftung des Knopfes; beim Custom-Reiter der eigene Name (höchstens zwölf Zeichen; leer: "Custom") */
     static String labelOf(ChatTab tab, String customName) {
         if (tab != ChatTab.CUSTOM) return tab.label();
         String name = customName == null ? "" : customName.trim();
@@ -106,8 +106,8 @@ public final class ChatTabs {
 
     /**
      * Rein: Welcher Befehl wechselt den Chat bei Hypixel, wenn man auf diesen Reiter klickt? Party: {@code chat party}, Guild: {@code chat guild}, All und General: {@code chat all} - je
-     * nach Schalter. DM, NPC und Custom haben keinen Chat bei Hypixel: null. Auch null, wenn der Reiter schon der gewaehlte war (ein zweiter Klick schickt nichts). Der Befehl ohne
-     * Schraegstrich, wie ihn {@code sendCommand} nimmt.
+     * nach Schalter. DM, NPC und Custom haben keinen Chat bei Hypixel: null. Auch null, wenn der Reiter schon der gewählte war (ein zweiter Klick schickt nichts). Der Befehl ohne
+     * Schrägstrich, wie ihn {@code sendCommand} nimmt.
      */
     static String channelCommand(ChatTab before, ChatTab clicked, boolean party, boolean guild, boolean all) {
         if (before == clicked) return null;
@@ -119,7 +119,7 @@ public final class ChatTabs {
         };
     }
 
-    /** Rein: Welcher Reiter gilt? Der gewaehlte, wenn er in der Leiste steht, sonst der erste der Leiste (ist keiner an: All) */
+    /** Rein: Welcher Reiter gilt? Der gewählte, wenn er in der Leiste steht, sonst der erste der Leiste (ist keiner an: All) */
     static ChatTab effective(List<ChatTab> shown, ChatTab chosen) {
         if (shown.contains(chosen)) return chosen;
         return shown.isEmpty() ? ChatTab.ALL : shown.get(0);
@@ -137,7 +137,7 @@ public final class ChatTabs {
         return effective(shownTabs(cfg()), selected);
     }
 
-    /** Steht der Filter (ein anderer Reiter als All)? Dann haelt der Einsprung auch die abgelehnten Zeilen im Verlauf. */
+    /** Steht der Filter (ein anderer Reiter als All)? Dann hält der Einsprung auch die abgelehnten Zeilen im Verlauf. */
     public static boolean filterApplied() {
         return applied;
     }
@@ -148,7 +148,7 @@ public final class ChatTabs {
     }
 
     /**
-     * Wie viele Zeilen der Verlauf haelt: das Spiel hat 100, mit den Reitern so viele, wie eingestellt sind (mindestens 100). Der Einsprung fragt das bei jeder neuen Zeile, darum nur zwei
+     * Wie viele Zeilen der Verlauf hält: das Spiel hat 100, mit den Reitern so viele, wie eingestellt sind (mindestens 100). Der Einsprung fragt das bei jeder neuen Zeile, darum nur zwei
      * Zahlen und eine Frage.
      */
     public static int historyLimit() {
@@ -157,7 +157,7 @@ public final class ChatTabs {
     }
 
     /**
-     * Rein: Steht eine Mitteilung der Mod ("[ShokiMod] ...") in diesem Reiter? Sie zaehlt wie jede Zeile, die kein Spieler schrieb ({@link ChatLineKind#OTHER}): in All und NPC, im Custom-Reiter
+     * Rein: Steht eine Mitteilung der Mod ("[ShokiMod] ...") in diesem Reiter? Sie zählt wie jede Zeile, die kein Spieler schrieb ({@link ChatLineKind#OTHER}): in All und NPC, im Custom-Reiter
      * mit "Other", sonst nicht. Wunsch des Users: am 7.12. "Shokimod nachrichten sind aktuell noch im DM tab drinne" (2.13.8: nicht in DM), danach "nur in All und npc klingt gut" (2.13.12). Die
      * Warnung der Mod steht also im Reiter All - wer in Party oder Guild liest, sieht sie dort nicht.
      */
@@ -175,7 +175,7 @@ public final class ChatTabs {
         try {
             StyledText line = StyledText.of(message.content());
             if (line.plain().startsWith(OWN_PREFIX)) return ownLineVisible(tab, custom);
-            // Eine umgeschriebene Zeile (Player Messages) kennt ihre Art schon: ihre Teile stehen in freier Reihenfolge, ein Muster dafuer waere geraten
+            // Eine umgeschriebene Zeile (Player Messages) kennt ihre Art schon: ihre Teile stehen in freier Reihenfolge, ein Muster dafür wäre geraten
             ChatLineKind kind = ChatLineMemory.recall(line.plain());
             if (kind == null) kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));
             return ChatTabRouter.visible(tab, kind, custom);
@@ -199,14 +199,14 @@ public final class ChatTabs {
         boolean wantFilter = running && tab != ChatTab.ALL;
         ChatTabRouter.Custom custom = customOf(cfg());
         if (wantFilter && !hookSeen) {
-            // Ohne den Einsprung wuerde der Filter Zeilen fuer immer wegwerfen: Er wird erst gesetzt, wenn eine Zeile durch ihn gekommen ist
+            // Ohne den Einsprung würde der Filter Zeilen für immer wegwerfen: Er wird erst gesetzt, wenn eine Zeile durch ihn gekommen ist
             if (!warnedAboutHook && client.level != null && ++waitingTicks > WAIT_FOR_HOOK_TICKS) {
                 warnedAboutHook = true;
                 ShokiMod.LOGGER.warn("[ChatTabs] no chat line came through the storage hook after {} ticks - the filter stays off so no line is lost", waitingTicks);
             }
             return;
         }
-        // Beim Custom-Reiter setzt auch eine geaenderte Auswahl in den Einstellungen den Filter neu
+        // Beim Custom-Reiter setzt auch eine geänderte Auswahl in den Einstellungen den Filter neu
         if (wantFilter == applied && (!wantFilter || (tab == appliedTab && (tab != ChatTab.CUSTOM || custom.equals(appliedCustom))))) return;
         apply(client, wantFilter, tab, custom);
     }
@@ -235,7 +235,7 @@ public final class ChatTabs {
         }
     }
 
-    /** Die Verbindung endet oder die Wahl wird zurueckgesetzt: der Filter faellt weg, die Wahl ist wieder All */
+    /** Die Verbindung endet oder die Wahl wird zurückgesetzt: der Filter fällt weg, die Wahl ist wieder All */
     static void reset() {
         ChatLineMemory.clear();
         selected = ChatTab.ALL;
@@ -272,7 +272,7 @@ public final class ChatTabs {
         }
     }
 
-    /** Ein Klick auf einen Knopf: der Reiter gilt, der Filter wird gleich gesetzt, und das Eingabefeld bekommt den Fokus zurueck */
+    /** Ein Klick auf einen Knopf: der Reiter gilt, der Filter wird gleich gesetzt, und das Eingabefeld bekommt den Fokus zurück */
     static void select(ChatTab tab, Screen screen) {
         Minecraft client = Minecraft.getInstance();
         ChatTab before = currentTab();

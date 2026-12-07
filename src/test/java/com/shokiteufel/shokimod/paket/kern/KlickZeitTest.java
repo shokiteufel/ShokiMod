@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Ein Klick gilt als Beleg, solange er im Paketfenster oder in der Zeit liegt. Der Fall aus dem Mitschnitt vom 12.11. (Schiggy, Glacite Mineshaft):
- * Klick im Bazaar-Menue (Fenster 3, Platz 16) um 17:37:47.112, das Fenster 4 geoeffnet und wieder geschlossen, um 17:37:47.590 liegen 10 Plasma
+ * Klick im Bazaar-Menü (Fenster 3, Platz 16) um 17:37:47.112, das Fenster 4 geöffnet und wieder geschlossen, um 17:37:47.590 liegen 10 Plasma
  * aus dem Sack im Inventar (Container 0, Platz 11) - 0,48 s und 344 Pakete nach dem Klick. Das Paketfenster (78) war zu eng, das Plasma kam als Fund.
  */
 class KlickZeitTest {
@@ -99,7 +99,7 @@ class KlickZeitTest {
     @Test
     void withoutAClockOnlyThePacketWindowCounts() {
         ausgang();
-        // keine Uhr (jetzt = 0): wie vor der Aenderung
+        // keine Uhr (jetzt = 0): wie vor der Änderung
         kern.bei(new Ereignis.MenueAuf(33_504L, 3, "Bazaar"));
         kern.bei(new Ereignis.Inhalt(33_698L, 3, leer(90)));
         kern.bei(new Ereignis.Klick(34_078L, 3, 16, "PICKUP", Map.of(16, Kurz.LEER), Kurz.LEER));
@@ -114,7 +114,7 @@ class KlickZeitTest {
         kern.bei(new Ereignis.MenueAuf(33_504L, 3, "Bazaar"));
         kern.bei(new Ereignis.Inhalt(33_698L, 3, leer(90)));
         kern.bei(new Ereignis.Klick(34_078L, 3, 16, "PICKUP", Map.of(16, Kurz.LEER), Kurz.LEER));
-        // Das Menue bleibt offen: der Klick steht noch, die Ankunft traegt die Nummer des Fensters
+        // Das Menü bleibt offen: der Klick steht noch, die Ankunft trägt die Nummer des Fensters
         kern.bei(new Ereignis.Platz(34_120L, 0, 11, plasma(10)));
         Zugang z = einziger();
         assertEquals(Ursache.KLICK_ANTWORT, z.ursache());

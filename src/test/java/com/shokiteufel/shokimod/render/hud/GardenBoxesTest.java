@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die zwei Kaesten des Gartens: die Karte der Plots (ein Raster quadratischer Felder) und die Einkaufsliste (ohne Besucher leer).
+ * Die zwei Kästen des Gartens: die Karte der Plots (ein Raster quadratischer Felder) und die Einkaufsliste (ohne Besucher leer).
  */
 class GardenBoxesTest {
 
@@ -48,7 +48,7 @@ class GardenBoxesTest {
     void theShoppingListHasOneRowPerLineOfTheText() {
         VisitorBook.INSTANCE.getOrCreate("Jacob");
         VisitorBook.INSTANCE.getOrCreate("Anita");
-        // Ein neuer Besucher je Zeile plus Ueberschrift: zwei Besucher, keine Gegenstaende
+        // Ein neuer Besucher je Zeile plus Überschrift: zwei Besucher, keine Gegenstände
         assertEquals(1 + 2, VisitorShoppingHud.build().rowCount());
     }
 }

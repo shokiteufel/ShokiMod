@@ -168,7 +168,7 @@ class StandortPaketTest {
                 }
                 geprueft++;
             }
-            // Die Folgen eines Gebietswechsels kamen genau bei den echten Wechseln (Wiederholungen derselben Zeile aendern nichts)
+            // Die Folgen eines Gebietswechsels kamen genau bei den echten Wechseln (Wiederholungen derselben Zeile ändern nichts)
             List<String> gemeldeteZiele = new ArrayList<>();
             for (String w : wechsel) {
                 gemeldeteZiele.add(w.substring(w.indexOf(" -> ") + 4));
@@ -208,9 +208,9 @@ class StandortPaketTest {
         ein(lesen(gebiet.bytes()));
         assertTrue(LocationScanner.tabPaketGesehen(), "ein Paket hat den Standort geliefert");
 
-        LocationScanner.weltGewechselt(false);   // ein Respawn in derselben Welt aendert nichts
+        LocationScanner.weltGewechselt(false);   // ein Respawn in derselben Welt ändert nichts
         assertTrue(LocationScanner.tabPaketGesehen());
-        LocationScanner.weltGewechselt(true);    // eine neue Welt: bis zum naechsten Paket wieder die Abtastung
+        LocationScanner.weltGewechselt(true);    // eine neue Welt: bis zum nächsten Paket wieder die Abtastung
         assertFalse(LocationScanner.tabPaketGesehen());
         assertFalse(LocationScanner.titelPaketGesehen());
     }
@@ -228,7 +228,7 @@ class StandortPaketTest {
 
     @Test
     void anUnknownEntryIsIgnored() throws IOException {
-        // Ein Anzeigename fuer einen Eintrag, den der Zustand nicht kennt, aendert den Standort nicht
+        // Ein Anzeigename für einen Eintrag, den der Zustand nicht kennt, ändert den Standort nicht
         Roh gebiet = sitzungen().get(1).stream().filter(r -> r.art() == 'A').findFirst().orElseThrow();
         ein(lesen(gebiet.bytes()));
         assertEquals("Unknown", GameState.Server.map);
@@ -244,7 +244,7 @@ class StandortPaketTest {
         assertEquals("SKYBLOCK", GameState.Server.gametype);
         assertTrue(GameState.Server.isSkyblock());
 
-        // Faellt die Seitenleiste weg (Weltwechsel), bleibt der letzte Wert stehen
+        // Fällt die Seitenleiste weg (Weltwechsel), bleibt der letzte Wert stehen
         ein(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, null));
         assertEquals("SKYBLOCK", GameState.Server.gametype);
     }

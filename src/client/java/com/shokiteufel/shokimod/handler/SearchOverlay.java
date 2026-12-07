@@ -20,23 +20,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Inventory > Search overlay: Tippt man im Basar oder im Auktionshaus auf "Search", geht kein Schild auf, sondern ein eigenes Fenster mit dem Eingabefeld, ein paar Vorschlaegen
- * zum Anklicken und den letzten Suchen. Beim Fertigmachen (Enter oder Knopf) schickt es den Text an den Server, als haette man ihn auf das Schild getippt.
+ * Inventory > Search overlay: Tippt man im Basar oder im Auktionshaus auf "Search", geht kein Schild auf, sondern ein eigenes Fenster mit dem Eingabefeld, ein paar Vorschlägen
+ * zum Anklicken und den letzten Suchen. Beim Fertigmachen (Enter oder Knopf) schickt es den Text an den Server, als hätte man ihn auf das Schild getippt.
  *
  * <p>Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code OverlayScreen}, {@code LocalPlayerMixin}, am Klon gelesen, Stand 23.11.2026; Einstellung "AH/BZ
  * Search Overlay"). Die Umsetzung ist eigenes Java; der Einsprung ist ein Mixin in der nicht erforderlichen Konfiguration ({@link
  * com.shokiteufel.shokimod.mixin.SearchOverlayMixin}): Ein Fehler hier kann den Start nicht verhindern, und wo etwas schiefgeht, geht das Schild ganz normal auf. Die Regeln
- * (welches Schild, welche Vorschlaege, wie der Text auf die Zeilen kommt) stehen in {@link SearchOverlayRules}.
+ * (welches Schild, welche Vorschläge, wie der Text auf die Zeilen kommt) stehen in {@link SearchOverlayRules}.
  *
  * <p><b>Ein Klick oder eine Eingabe ist eine Handlung am Server:</b> Das Fenster schickt genau einmal beim Fertigmachen, nie von selbst. Ein Klick auf einen Vorschlag setzt den
  * Namen ein und macht fertig - wie bei Skyblocker.
  *
- * <p>Abweichungen von Skyblocker: kein Museum (dafuer fehlt der Mod die Liste der Spenden), keine Befehle {@code /ahs} und {@code /bzs}, kein Knopf fuer Pet-Stufe 100 und keine
- * Sterne; die Vorschlaege kommen aus der Item-Liste von Hypixel ({@link SearchNames}), nicht aus dem NEU-Repo, und stehen mit den Namen, die mit der Eingabe beginnen, zuerst.
+ * <p>Abweichungen von Skyblocker: kein Museum (dafür fehlt der Mod die Liste der Spenden), keine Befehle {@code /ahs} und {@code /bzs}, kein Knopf für Pet-Stufe 100 und keine
+ * Sterne; die Vorschläge kommen aus der Item-Liste von Hypixel ({@link SearchNames}), nicht aus dem NEU-Repo, und stehen mit den Namen, die mit der Eingabe beginnen, zuerst.
  */
 public final class SearchOverlay {
 
-    /** Das Schild, das uebernommen wurde (null: keines offen) und welche Seite (in 26.3 ein {@link SignTextSlot}, vorn oder hinten) */
+    /** Das Schild, das übernommen wurde (null: keines offen) und welche Seite (in 26.3 ein {@link SignTextSlot}, vorn oder hinten) */
     private static SignBlockEntity sign;
     private static SignTextSlot slot;
     private static Place place = Place.BAZAAR;
@@ -54,9 +54,9 @@ public final class SearchOverlay {
     // ------------------------------------------------------------------ Einsprung
 
     /**
-     * Vom Mixin aus, wenn ein Schild aufgehen soll: Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafuer an, geht stattdessen das Fenster auf.
+     * Vom Mixin aus, wenn ein Schild aufgehen soll: Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafür an, geht stattdessen das Fenster auf.
      *
-     * @return ob das Schild uebernommen wurde (das Mixin laesst dann das Schild zu); false bei jedem Zweifel
+     * @return ob das Schild übernommen wurde (das Mixin lässt dann das Schild zu); false bei jedem Zweifel
      */
     public static boolean open(SignBlockEntity signEntity, SignTextSlot side) {
         try {
@@ -93,7 +93,7 @@ public final class SearchOverlay {
         return lines;
     }
 
-    // ------------------------------------------------------------------ Zustand fuer das Fenster
+    // ------------------------------------------------------------------ Zustand für das Fenster
 
     public static Place place() {
         return place;
@@ -103,7 +103,7 @@ public final class SearchOverlay {
         return search;
     }
 
-    /** Die Eingabe hat sich geaendert: neu vorschlagen */
+    /** Die Eingabe hat sich geändert: neu vorschlagen */
     public static void setSearch(String text) {
         search = text == null ? "" : text;
         refresh();
@@ -122,14 +122,14 @@ public final class SearchOverlay {
         suggestions = SearchOverlayRules.suggestions(place == Place.BAZAAR ? SearchNames.bazaar() : SearchNames.auction(), search, max);
     }
 
-    /** Die letzten Suchen an diesem Ort, die neueste zuerst, hoechstens so viele, wie die Einstellung sagt */
+    /** Die letzten Suchen an diesem Ort, die neueste zuerst, höchstens so viele, wie die Einstellung sagt */
     public static List<String> history() {
         List<String> all = place == Place.BAZAAR ? config().bazaarHistory : config().auctionHistory;
         int length = Math.max(0, config().historyLength);
         return all.size() > length ? new ArrayList<>(all.subList(0, length)) : new ArrayList<>(all);
     }
 
-    /** Einen Eintrag aus dem Verlauf loeschen (der Index zaehlt in {@link #history()}) */
+    /** Einen Eintrag aus dem Verlauf löschen (der Index zählt in {@link #history()}) */
     public static void removeHistory(int index) {
         List<String> shown = history();
         if (index < 0 || index >= shown.size()) return;
@@ -148,7 +148,7 @@ public final class SearchOverlay {
     // ------------------------------------------------------------------ Fertigmachen
 
     /**
-     * Das Fenster schliesst: Der Text geht auf das Schild (bei "abgebrochen" ein leerer - wie bei Skyblocker mit Escape; am Spiel ungeprueft, was Hypixel daraus macht).
+     * Das Fenster schließt: Der Text geht auf das Schild (bei "abgebrochen" ein leerer - wie bei Skyblocker mit Escape; am Spiel ungeprüft, was Hypixel daraus macht).
      * Geschieht nur einmal je Schild.
      */
     public static void finish(boolean cancelled) {
@@ -165,7 +165,7 @@ public final class SearchOverlay {
             Minecraft client = Minecraft.getInstance();
             if (client.getConnection() == null) return;
             String[] lines = SearchOverlayRules.splitForSign(SearchOverlayRules.forSign(text));
-            // Die dritte und vierte Zeile bleiben, wie das Schild sie traegt ("^^^^^^^^^^^^^^^", "Enter query"); die Eingabe steht in den ersten beiden
+            // Die dritte und vierte Zeile bleiben, wie das Schild sie trägt ("^^^^^^^^^^^^^^^", "Enter query"); die Eingabe steht in den ersten beiden
             String[] kept = linesOf(target.getText(slot).getMessages(client.isTextFilteringEnabled()));
             client.getConnection().send(new ServerboundSignUpdatePacket(target.getBlockPos(), List.of(lines[0], lines[1], kept[2], kept[3]), slot));
         } catch (RuntimeException e) {

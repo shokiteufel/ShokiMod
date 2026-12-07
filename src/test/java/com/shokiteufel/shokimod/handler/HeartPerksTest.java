@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Heart perks (2.10.1, Wunsch des Users: "bei SH oder Skyblocker wurde im /hotm und /hotf die Skills highlightet und die Stufe vom Perk mit angezeigt"): Fenstertitel, Erkennung aus der
- * Beschreibung, Farben und Stufentext. Das Zeichnen braucht das Spiel und ist hier nicht pruefbar.
+ * Beschreibung, Farben und Stufentext. Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
  */
 class HeartPerksTest {
 

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Chatzeilen, auf die die Slayer-Kampfzeiten hoeren (Wortlaut aus den Mitschnitten vom 20./21.11. und aus Skyblocker). */
+/** Die Chatzeilen, auf die die Slayer-Kampfzeiten hören (Wortlaut aus den Mitschnitten vom 20./21.11. und aus Skyblocker). */
 class SlayerKillTimeTest {
 
     @Test

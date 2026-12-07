@@ -1,9 +1,9 @@
 package com.shokiteufel.shokimod.gui;
 
 /**
- * Die Knopfleiste unten im Fenster /shoki effects: Open /effects, Enabled, Show panel, Sound - und rechts Done. Rein: nur die Breiten, damit sie sich ohne Minecraft pruefen lassen.
+ * Die Knopfleiste unten im Fenster /shoki effects: Open /effects, Enabled, Show panel, Sound - und rechts Done. Rein: nur die Breiten, damit sie sich ohne Minecraft prüfen lassen.
  *
- * <p>Wunsch des Users (7.12., Bild des Fensters): "unten zwischen Enabled und Sound soll noch ein Button sein fuer 'Show Panel', damit man das auch ueber den Command an und aus machen kann".
+ * <p>Wunsch des Users (7.12., Bild des Fensters): "unten zwischen Enabled und Sound soll noch ein Button sein für 'Show Panel', damit man das auch über den Command an und aus machen kann".
  */
 final class EffectsBar {
 
@@ -18,20 +18,20 @@ final class EffectsBar {
     private static final int[] WANT_NARROW = {92, 76, 62, 52, 56};
     /** So schmal darf jeder werden: "Open /effects", "Enabled ☑", "Panel ☑", "Sound ♪", "Done" passen noch hinein */
     private static final int[] MIN = {78, 62, 50, 40, 44};
-    /** In dieser Reihenfolge geben die Knoepfe nach, wenn der Platz nicht reicht */
+    /** In dieser Reihenfolge geben die Knöpfe nach, wenn der Platz nicht reicht */
     private static final int[] GIVE_WAY = {OPEN, ENABLED, SOUND, PANEL, DONE};
 
     private EffectsBar() {
     }
 
-    /** Der Abstand zwischen zwei Knoepfen */
+    /** Der Abstand zwischen zwei Knöpfen */
     static int gap(boolean narrow) {
         return narrow ? 4 : 6;
     }
 
     /**
-     * Rein: Die Breiten der fuenf Knoepfe bei {@code avail} Pixeln Platz (die Breite der Liste). Zuerst die Wunschbreiten; reicht der Platz nicht (schmales Fenster), geben der Reihe nach
-     * Open /effects, Enabled, Sound, Show panel und Done nach, jeder bis zu seinem Mindestmass. Dazwischen liegen vier Luecken ({@link #gap}). Wird es auch dann zu eng, bleiben die Mindestmasse.
+     * Rein: Die Breiten der fünf Knöpfe bei {@code avail} Pixeln Platz (die Breite der Liste). Zuerst die Wunschbreiten; reicht der Platz nicht (schmales Fenster), geben der Reihe nach
+     * Open /effects, Enabled, Sound, Show panel und Done nach, jeder bis zu seinem Mindestmaß. Dazwischen liegen vier Lücken ({@link #gap}). Wird es auch dann zu eng, bleiben die Mindestmaße.
      */
     static int[] widths(int avail, boolean narrow) {
         int[] width = (narrow ? WANT_NARROW : WANT_WIDE).clone();

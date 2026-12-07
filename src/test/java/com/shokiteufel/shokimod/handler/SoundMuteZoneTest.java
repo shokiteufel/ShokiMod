@@ -13,7 +13,7 @@ class SoundMuteZoneTest {
 
     @Test
     void theZoneWithThePrivateUseSymbolOfTheMarshIsFound() {
-        // Aufnahme Schiggy 09.11.: Praefix " §7 §2Murkwater", Suffix "§2 Loch" - die Seitenleiste fuegt beides zusammen
+        // Aufnahme Schiggy 09.11.: Präfix " §7 §2Murkwater", Suffix "§2 Loch" - die Seitenleiste fügt beides zusammen
         assertEquals("Murkwater Loch", SoundMute.zoneOf(List.of("§7Moonglade", " §7 §2Murkwater§2 Loch")));
     }
 

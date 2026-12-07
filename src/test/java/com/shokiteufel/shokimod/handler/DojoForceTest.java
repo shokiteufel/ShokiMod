@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Force helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welche Zombies Punkte kosten, wie die Zeit ueber ihnen laeuft und aussieht, wann der Helfer
- * arbeitet. Das Schreiben ueber den Zombies und der Umriss brauchen das Spiel; hier stehen die reinen Teile.
+ * Dojo > Force helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welche Zombies Punkte kosten, wie die Zeit über ihnen läuft und aussieht, wann der Helfer
+ * arbeitet. Das Schreiben über den Zombies und der Umriss brauchen das Spiel; hier stehen die reinen Teile.
  */
 class DojoForceTest {
 

@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prueft die Einordnung eigen/fremd/gemischt/Welt im Kopf des Busses: mit der echten Logik und echten Paketen, und mit einer
- * Attrappe fuer Reihenfolge des Lernens und Fehlerfaelle.
+ * Prüft die Einordnung eigen/fremd/gemischt/Welt im Kopf des Busses: mit der echten Logik und echten Paketen, und mit einer
+ * Attrappe für Reihenfolge des Lernens und Fehlerfälle.
  */
 class PaketEinordnerTest {
     private final List<PaketKopf> koepfe = new ArrayList<>();
@@ -37,7 +37,7 @@ class PaketEinordnerTest {
     @BeforeEach
     @AfterEach
     void zuruecksetzen() {
-        PaketBus.zuruecksetzenFuerTests();   // setzt auch den Einordner zurueck
+        PaketBus.zuruecksetzenFuerTests();   // setzt auch den Einordner zurück
         koepfe.clear();
     }
 

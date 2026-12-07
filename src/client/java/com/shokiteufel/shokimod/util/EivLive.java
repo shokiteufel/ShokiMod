@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * Estimated Item Value im Spiel: die Preise, Namen und Tabellen, die der Rechner ({@link EivCalculator}) fragt, aus dem, was die Mod schon hat -
  * Basarpreise und niedrigste BIN des Profit-Trackers ({@link ItemValue}), die Item-Liste ({@link ItemNames}) und die Tabellen aus {@link EivData}.
  *
- * Der Preis folgt SkyHannis Regel: Waehrung zuerst, ein paar feste Preise, dann der Basar nach der gewaehlten Quelle (Sofortkauf, Sofortverkauf), dann
+ * Der Preis folgt SkyHannis Regel: Währung zuerst, ein paar feste Preise, dann der Basar nach der gewählten Quelle (Sofortkauf, Sofortverkauf), dann
  * die niedrigste BIN, dann der Preis beim NPC.
  */
 public final class EivLive implements EivCalculator.Env {
@@ -36,7 +36,7 @@ public final class EivLive implements EivCalculator.Env {
 
     // ------------------------------------------------------------------ Gegenstand
 
-    /** Der Gegenstand fuer den Rechner, oder null, wenn es kein SkyBlock-Gegenstand ist */
+    /** Der Gegenstand für den Rechner, oder null, wenn es kein SkyBlock-Gegenstand ist */
     public static EivCalculator.Subject subjectOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -95,7 +95,7 @@ public final class EivLive implements EivCalculator.Env {
                 return (pumpkin == null ? 0.0 : pumpkin) + 1;
             }
         }
-        // 6,8 fuer manche Spieler; der NPC zahlt 7
+        // 6,8 für manche Spieler; der NPC zahlt 7
         if (id.equals("GOLDEN_CARROT")) return 7.0;
         double npc = ItemNames.npcSellPrice(id);
         return npc > 0 ? npc : null;
@@ -128,7 +128,7 @@ public final class EivLive implements EivCalculator.Env {
         };
     }
 
-    /** Der Name zu einer Kennung, in der Farbe der Seltenheit; Buecher als "Sharpness VI" in Blau, Ultimates in Rosa, Essenzen in Rosa */
+    /** Der Name zu einer Kennung, in der Farbe der Seltenheit; Bücher als "Sharpness VI" in Blau, Ultimates in Rosa, Essenzen in Rosa */
     static String coloured(String id) {
         if (id.equals("SKYBLOCK_COIN")) return "§6Coins";
         if (id.startsWith("ENCHANTMENT_")) {
@@ -196,7 +196,7 @@ public final class EivLive implements EivCalculator.Env {
     @Override
     public boolean bazaar(String id) {
         if (ItemValue.bazaarPrice(id) != null) return true;
-        // Ein Buch, das im Basar anders heisst als im Spiel (Looting VII liegt dort als ENCHANTMENT_LOOTING_NEW_7): sonst fehlte es in der Rechnung
+        // Ein Buch, das im Basar anders heißt als im Spiel (Looting VII liegt dort als ENCHANTMENT_LOOTING_NEW_7): sonst fehlte es in der Rechnung
         String renamed = SkyBlockItems.bazaarBookId(id);
         return renamed != null && ItemValue.bazaarPrice(renamed) != null;
     }

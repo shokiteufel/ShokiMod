@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water, der Nebel: Die Einspruenge lassen sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer
+ * Fishing > Lava fishing > Lava to Water, der Nebel: Die Einsprünge lassen sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer
  * neuen Fassung als Erstes bricht: Gibt es die beiden Methoden in Minecraft noch genau so (auf 26.3 liefert {@code getBaseColor} einen {@code Vector3fc}, bei NoammAddons' 26.1.2 war es noch
  * ein {@code int}), passt die Beschreibung in den Mixins dazu, und steht die Klasse in einer Konfiguration, die nicht zwingend ist. Dass sie im laufenden Client greifen, ist damit NICHT gezeigt.
  */

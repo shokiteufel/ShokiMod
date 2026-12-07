@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * Alle Einstellungen der Karte auf einmal, so wie sie gelten: entweder die von NoammAddons ({@link #ausNoamm}) oder die eigenen der
- * Funny Map ({@link #ausFeldern}). Die Anzeige fragt nur hier und weiss nicht, woher ein Wert kommt.
+ * Funny Map ({@link #ausFeldern}). Die Anzeige fragt nur hier und weiß nicht, woher ein Wert kommt.
  */
 public final class KartenEinstellungen {
 
@@ -19,7 +19,7 @@ public final class KartenEinstellungen {
     private KartenEinstellungen() {
     }
 
-    /** Noamms Vorgaben, wie sie ohne jede Aenderung gelten */
+    /** Noamms Vorgaben, wie sie ohne jede Änderung gelten */
     public static KartenEinstellungen standard() {
         KartenEinstellungen e = new KartenEinstellungen();
         for (KartenOption o : KartenOption.values()) {
@@ -47,14 +47,14 @@ public final class KartenEinstellungen {
         return ((Number) werte.get(o)).intValue();
     }
 
-    /** Fuer Tests: der Wert unveraendert */
+    /** Für Tests: der Wert unverändert */
     public Object roh(KartenOption o) {
         return werte.get(o);
     }
 
     // ------------------------------------------------------------------ Vergleichen
 
-    /** Sind alle Werte gleich? Zahlen mit Komma auf drei Stellen genau (Gleitkomma-Reste zaehlen nicht als Aenderung) */
+    /** Sind alle Werte gleich? Zahlen mit Komma auf drei Stellen genau (Gleitkomma-Reste zählen nicht als Änderung) */
     public boolean gleich(KartenEinstellungen anderer) {
         if (anderer == null) return false;
         for (KartenOption o : KartenOption.values()) {
@@ -72,10 +72,10 @@ public final class KartenEinstellungen {
     // ------------------------------------------------------------------ Schreiben in die eigenen Felder
 
     /**
-     * Gegenstueck zu {@link #ausFeldern}: schreibt die Werte in die Felder der Funny Map (Schalter, Zahlen, Auswahl ueber ihre Nummer, Farben als
-     * Text des Farbwaehlers). Was nicht passt, bleibt, wie es ist.
+     * Gegenstück zu {@link #ausFeldern}: schreibt die Werte in die Felder der Funny Map (Schalter, Zahlen, Auswahl über ihre Nummer, Farben als
+     * Text des Farbwählers). Was nicht passt, bleibt, wie es ist.
      *
-     * @return ob sich ein Feld geaendert hat
+     * @return ob sich ein Feld geändert hat
      */
     public boolean inFelder(Object felder) {
         if (felder == null) return false;
@@ -96,7 +96,7 @@ public final class KartenEinstellungen {
                         yield (Object) ganz(o);
                     }
                     case FARBE -> {
-                        // Der Text des Waehlers bleibt, wenn er dieselbe Farbe nennt (er traegt noch Tempo und Schreibweise)
+                        // Der Text des Wählers bleibt, wenn er dieselbe Farbe nennt (er trägt noch Tempo und Schreibweise)
                         String text = alt instanceof String s ? s : null;
                         yield text != null && ColourText.argb(text, ~farbe(o)) == farbe(o) ? text : ColourText.ofArgb(farbe(o));
                     }
@@ -113,7 +113,7 @@ public final class KartenEinstellungen {
         return geaendert;
     }
 
-    /** Eine Kopie mit einem geaenderten Wert - fuer Tests und den Abgleich */
+    /** Eine Kopie mit einem geänderten Wert - für Tests und den Abgleich */
     public KartenEinstellungen mit(KartenOption o, Object wert) {
         KartenEinstellungen e = new KartenEinstellungen();
         e.werte.putAll(werte);
@@ -164,7 +164,7 @@ public final class KartenEinstellungen {
 
     /**
      * Die Einstellungen aus den Feldern der Funny Map. Zu jeder {@link KartenOption} steht dort ein Feld unter dem Namen {@link KartenOption#feld()}:
-     * ein Schalter, eine Zahl, eine Auswahl (ihre Nummer) oder eine Farbe als Text des Farbwaehlers.
+     * ein Schalter, eine Zahl, eine Auswahl (ihre Nummer) oder eine Farbe als Text des Farbwählers.
      */
     public static KartenEinstellungen ausFeldern(Object felder) {
         KartenEinstellungen e = standard();

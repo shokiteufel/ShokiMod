@@ -12,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code /shoki forge}: Die Zeilen, die zeigen, was die Mod zur Forge weiss und ob die Warnung geprueft wird (29.11.2026) */
+/** {@code /shoki forge}: Die Zeilen, die zeigen, was die Mod zur Forge weiß und ob die Warnung geprüft wird (29.11.2026) */
 class ForgeStatusTest {
 
     private static final long SEC = 1_000L;
@@ -62,7 +62,7 @@ class ForgeStatusTest {
         assertTrue(ForgeTracker.status(T0, true).get(1).contains("the alert is checked=false"), "die Forge ist aus: nicht geprueft");
     }
 
-    // ------------------------------------------------------------------ die Plaetze
+    // ------------------------------------------------------------------ die Plätze
 
     @Test
     void nothingSeenYetSaysHowToFillIt() {
@@ -81,7 +81,7 @@ class ForgeStatusTest {
     @Test
     void aFinishedPieceShowsSinceWhenAndThatItWasAnnounced() {
         running(T0, 2 * MIN);
-        // Eine Minute nach dem Ende: gewarnt und gemeldet wird durch die Abfrage von faellige gesetzt
+        // Eine Minute nach dem Ende: gewarnt und gemeldet wird durch die Abfrage von fällige gesetzt
         ForgeTracker.faellige(T0 + 2 * MIN + 30 * SEC);
         List<String> lines = ForgeTracker.status(T0 + 3 * MIN + 30 * SEC, true);
         assertEquals("slot 1: Refined Diamond, ready since 1m 30s, warned=true, announced=true, exact=true", lines.get(2));

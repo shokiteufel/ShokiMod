@@ -33,30 +33,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die HP der Meeresbewohner in der Naehe, als Liste auf dem Bildschirm.
+ * Die HP der Meeresbewohner in der Nähe, als Liste auf dem Bildschirm.
  *
  * <p>Nachgebaut aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), und zwar aus der
- * Fassung 1.13.0 - die, die hier installiert ist. Gelesen werden die Namensschilder, die Hypixel ueber
- * jeden Bewohner stellt: "[Lv600] Symbole Name 69M/100M Herz". Wer in 30 Bloecken Umkreis steht (der
- * Reindrake zaehlt immer), gehoert zur Loot-Teilung und kommt in die Liste - sofern er in der Auswahl
+ * Fassung 1.13.0 - die, die hier installiert ist. Gelesen werden die Namensschilder, die Hypixel über
+ * jeden Bewohner stellt: "[Lv600] Symbole Name 69M/100M Herz". Wer in 30 Blöcken Umkreis steht (der
+ * Reindrake zählt immer), gehört zur Loot-Teilung und kommt in die Liste - sofern er in der Auswahl
  * steht ({@code /shoki seacreatures}, Spalte HP).
  *
  * <p>Drei Unterschiede zu Feesh, alle gewollt: Die Symbole links vom Namen und das Herz hinter den
- * Lebenspunkten fehlen, die Reihenfolge ist waehlbar, und die Namen stehen in der Farbe ihrer Seltenheit
+ * Lebenspunkten fehlen, die Reihenfolge ist wählbar, und die Namen stehen in der Farbe ihrer Seltenheit
  * (abschaltbar - dann die Farben des Namensschilds wie dort). Alles andere steht wie dort: die Farben der
- * Lebenspunkte, der Stern fuer den Shuriken, die rote Anzeige "[Immune 4s]".
+ * Lebenspunkte, der Stern für den Shuriken, die rote Anzeige "[Immune 4s]".
  *
- * <p>Immun: Manche Bewohner nehmen in den ersten fuenf Sekunden kaum Schaden. Feesh schliesst das daraus,
+ * <p>Immun: Manche Bewohner nehmen in den ersten fünf Sekunden kaum Schaden. Feesh schließt das daraus,
  * dass das Wesen jung ist und man es eben erst gesehen hat - also "nicht auf die Sekunde genau".
  */
 public final class SeaCreatureHp {
 
     /** So weit reicht die Loot-Teilung - wer weiter weg steht, bekommt nichts */
     static final double RANGE = 30.0;
-    /** Alle fuenf Ticks nachsehen, wie bei Feesh */
+    /** Alle fünf Ticks nachsehen, wie bei Feesh */
     private static final int SCAN_TICKS = 5;
     private static final int CLEANUP_TICKS = 30 * 20;
-    /** So lange bleibt ein gesehener Bewohner im Gedaechtnis */
+    /** So lange bleibt ein gesehener Bewohner im Gedächtnis */
     private static final long SEEN_MILLIS = 6 * 60 * 1000L;
     private static final int IMMUNITY_TICKS = 20 * 5;
     private static final long IMMUNITY_MILLIS = 5000L;
@@ -69,7 +69,7 @@ public final class SeaCreatureHp {
             "Giant Isopod");
 
     /**
-     * Wer ohne eigene Wahl in der Liste steht: Feeshs Voreinstellung (1.13.0), achtundzwanzig Stueck.
+     * Wer ohne eigene Wahl in der Liste steht: Feeshs Voreinstellung (1.13.0), achtundzwanzig Stück.
      * Alles, was nicht darin steht, ist von Haus aus aus.
      */
     private static final Set<String> DEFAULT_ON = Set.of(
@@ -86,7 +86,7 @@ public final class SeaCreatureHp {
     private static final Pattern NON_NAME = Pattern.compile("[^a-zA-Z\\s'-]");
     private static final Pattern HAS_LETTER = Pattern.compile("[A-Za-z0-9]");
     private static final Pattern HEART_WITH_CODES = Pattern.compile("(?:§.)*❤");
-    /** Ein Farbcode oder das Zuruecksetzen - Formate wie Fett (§l) sind es nicht und bleiben */
+    /** Ein Farbcode oder das Zurücksetzen - Formate wie Fett (§l) sind es nicht und bleiben */
     private static final Pattern COLOUR_OR_RESET = Pattern.compile("(?i)§[0-9a-fr]");
 
     /**
@@ -94,13 +94,13 @@ public final class SeaCreatureHp {
      *
      * @param line     die Zeile, wie das Namensschild sie malt (Name und Rest zusammen)
      * @param nameText nur der Name, mit den Farbcodes des Schilds
-     * @param tail     alles hinter dem Namen, mit dem Zustand der Farbcodes davor - so behaelt es seine Farben, auch wenn es
-     *                 im Schild zusammen mit dem Namen in einem Stueck stand und die Farbe nur vom Namen erbte
+     * @param tail     alles hinter dem Namen, mit dem Zustand der Farbcodes davor - so behält es seine Farben, auch wenn es
+     *                 im Schild zusammen mit dem Namen in einem Stück stand und die Farbe nur vom Namen erbte
      */
     record Parsed(int id, String name, String line, double hp, double maxHp, String nameText, String tail) {
     }
 
-    /** Was in der Liste steht - samt dem, was fuers Sortieren gebraucht wird */
+    /** Was in der Liste steht - samt dem, was fürs Sortieren gebraucht wird */
     public record Mob(int id, String name, String line, double hp, double maxHp, boolean immune,
                       int immuneSeconds, double distance, String nameText, String tail) {
 
@@ -139,7 +139,7 @@ public final class SeaCreatureHp {
         return ModConfig.INSTANCE.fishing.hp;
     }
 
-    /** Die Zeilen, wie die Liste sie zeigt - hoechstens "Zeilen" an der Zahl */
+    /** Die Zeilen, wie die Liste sie zeigt - höchstens "Zeilen" an der Zahl */
     public static List<Mob> rows() {
         return shown;
     }
@@ -210,11 +210,11 @@ public final class SeaCreatureHp {
         List<Double> distances = new ArrayList<>();
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof ArmorStand stand) || stand.getCustomName() == null) continue;
-            // Billig zuerst: ein Namensschild eines Bewohners traegt "Lv" - alles andere faellt hier raus
+            // Billig zuerst: ein Namensschild eines Bewohners trägt "Lv" - alles andere fällt hier raus
             String raw = stand.getCustomName().getString();
             if (!raw.contains("Lv")) continue;
             double distance = client.player.distanceTo(stand);
-            // Der Reindrake fliegt aus der Sichtweite der Namensschilder und kommt wieder: er zaehlt immer
+            // Der Reindrake fliegt aus der Sichtweite der Namensschilder und kommt wieder: er zählt immer
             if (distance > RANGE && !raw.contains("Reindrake")) continue;
 
             String formatted = legacy(stand.getCustomName());
@@ -248,7 +248,7 @@ public final class SeaCreatureHp {
         return false;
     }
 
-    /** Wer zum ersten Mal auftaucht, wird vermerkt - daran haengt die Immune-Anzeige */
+    /** Wer zum ersten Mal auftaucht, wird vermerkt - daran hängt die Immune-Anzeige */
     private static void remember(List<Parsed> found) {
         long now = System.currentTimeMillis();
         for (Parsed p : found) {
@@ -284,8 +284,8 @@ public final class SeaCreatureHp {
     }
 
     /**
-     * Soll ein Ton spielen? Ja, wenn die Liste laenger wird - nicht, wenn nur der Reindrake dazukommt:
-     * Er fliegt immer wieder aus der Sichtweite der Namensschilder und kommt zurueck.
+     * Soll ein Ton spielen? Ja, wenn die Liste länger wird - nicht, wenn nur der Reindrake dazukommt:
+     * Er fliegt immer wieder aus der Sichtweite der Namensschilder und kommt zurück.
      */
     static boolean joined(List<Mob> before, List<Mob> after) {
         if (after.size() <= before.size()) return false;
@@ -312,9 +312,9 @@ public final class SeaCreatureHp {
     /**
      * Das Namensschild als Text mit Farbcodes.
      *
-     * Vor jedem Stueck steht ein Zuruecksetzen: Die Stuecke einer Komponente erben nichts voneinander,
-     * ein Text mit Codes aber schon - ohne das Zuruecksetzen bliebe die Fettschrift eines Stuecks im
-     * naechsten haengen.
+     * Vor jedem Stück steht ein Zurücksetzen: Die Stücke einer Komponente erben nichts voneinander,
+     * ein Text mit Codes aber schon - ohne das Zurücksetzen bliebe die Fettschrift eines Stücks im
+     * nächsten hängen.
      */
     static String legacy(Component text) {
         StringBuilder sb = new StringBuilder();
@@ -404,8 +404,8 @@ public final class SeaCreatureHp {
         if (hpAt >= 0) {
             // Ohne das Herz: "§a69M§f/§a100M" statt "§a69M§f/§a100M§c❤"
             String lives = HEART_WITH_CODES.matcher(tokens[hpAt]).replaceAll("");
-            // Vor jedem Stueck steht, was an seiner Stelle galt: Stand es im Schild im selben Stueck wie der Name, erbte es dessen
-            // Farbe - und die wird beim Faerben des Namens ausgetauscht
+            // Vor jedem Stück steht, was an seiner Stelle galt: Stand es im Schild im selben Stück wie der Name, erbte es dessen
+            // Farbe - und die wird beim Färben des Namens ausgetauscht
             if (!plainOf(lives).isBlank()) tail.append(' ').append(stateBefore(tokens, hpAt)).append(lives);
             // Der Stern des Shurikens bleibt; was sonst noch hinter dem Herz steht, nicht
             for (int i = hpAt + 1; i < tokens.length; i++) {
@@ -418,7 +418,7 @@ public final class SeaCreatureHp {
     /**
      * Die Farbcodes, die nach diesem Text gelten: der letzte Farbcode und die Formate danach.
      *
-     * So rechnet auch das Spiel beim Zeichnen: Ein Zuruecksetzen loescht alles, ein Farbcode loescht die Formate davor.
+     * So rechnet auch das Spiel beim Zeichnen: Ein Zurücksetzen löscht alles, ein Farbcode löscht die Formate davor.
      */
     static String stateAfter(String text) {
         String colour = "";
@@ -447,14 +447,14 @@ public final class SeaCreatureHp {
     /**
      * Der Farbcode der Seltenheit dieses Bewohners, oder null.
      *
-     * Die Farbe steht in der Tabelle (SeaCreatures) und ist dort Hypixels Farbe der Seltenheit: gewoehnlich weiss, ungewoehnlich gruen, selten
-     * blau, episch lila, legendaer gold, mythisch rosa. Wer nicht in der Tabelle steht - die vier, die man nur sieht und deren Seltenheit nur
-     * angenommen ist -, hat keine und behaelt die Farben seines Namensschilds.
+     * Die Farbe steht in der Tabelle (SeaCreatures) und ist dort Hypixels Farbe der Seltenheit: gewöhnlich weiß, ungewöhnlich grün, selten
+     * blau, episch lila, legendär gold, mythisch rosa. Wer nicht in der Tabelle steht - die vier, die man nur sieht und deren Seltenheit nur
+     * angenommen ist -, hat keine und behält die Farben seines Namensschilds.
      */
     static String rarityCode(String name) {
         SeaCreatures.Creature creature = SeaCreatures.byName(name);
         if (creature == null) return null;
-        // 26.2: ChatFormatting.isColor()/getColor()/getChar() sind weg - wie in legacy() ueber TextColor.fromLegacyFormat,
+        // 26.2: ChatFormatting.isColor()/getColor()/getChar() sind weg - wie in legacy() über TextColor.fromLegacyFormat,
         // und toString() einer ChatFormatting ist "§c"
         for (ChatFormatting f : ChatFormatting.values()) {
             TextColor legacy = TextColor.fromLegacyFormat(f);
@@ -464,8 +464,8 @@ public final class SeaCreatureHp {
     }
 
     /**
-     * Den Namen in diese Farbe bringen: Jeder Farbcode im Text wird dieser, und nach jedem Zuruecksetzen gilt sie wieder. Formate wie Fett
-     * bleiben. Vorn steht sie noch einmal, falls der Text gar keinen Code traegt.
+     * Den Namen in diese Farbe bringen: Jeder Farbcode im Text wird dieser, und nach jedem Zurücksetzen gilt sie wieder. Formate wie Fett
+     * bleiben. Vorn steht sie noch einmal, falls der Text gar keinen Code trägt.
      */
     static String paint(String text, String code) {
         return code + COLOUR_OR_RESET.matcher(text).replaceAll(match ->
@@ -507,18 +507,18 @@ public final class SeaCreatureHp {
             CustomSoundPlayer.play(file.trim(), AlertVolume.factor(), SeaCreatureHp.class);
             return;
         }
-        // Wie bei Feesh, wenn nichts gewaehlt ist: der Erfahrungskugel-Ton
+        // Wie bei Feesh, wenn nichts gewählt ist: der Erfahrungskugel-Ton
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.EXPERIENCE_ORB_PICKUP, AlertVolume.factor(), 1.0f);
     }
 
-    /** Zwei Beispielzeilen fuer den HUD-Editor, wenn gerade nichts in der Naehe steht */
+    /** Zwei Beispielzeilen für den HUD-Editor, wenn gerade nichts in der Nähe steht */
     public static List<String> sample() {
         return List.of(
                 "§c§lJawbus Follower §a3M§f/§a3M",
                 "§d§lLord Jawbus §a1M§f/§a2M");
     }
 
-    /** Fuer die Probe: die Liste direkt setzen */
+    /** Für die Probe: die Liste direkt setzen */
     static void setShownForTest(List<Mob> mobs) {
         shown = List.copyOf(mobs);
     }

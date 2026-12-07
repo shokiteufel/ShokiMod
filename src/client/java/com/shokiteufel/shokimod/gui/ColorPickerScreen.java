@@ -83,7 +83,7 @@ public class ColorPickerScreen extends Screen {
         brightness = hsv[2];
     }
 
-    // Der RGB-Wert zu Farbton/Saettigung/Helligkeit, gemerkt: die Vorschau fragt ihn mehrmals je Bild, er aendert sich nur beim Ziehen/Klicken
+    // Der RGB-Wert zu Farbton/Sättigung/Helligkeit, gemerkt: die Vorschau fragt ihn mehrmals je Bild, er ändert sich nur beim Ziehen/Klicken
     private float rgbHue = Float.NaN;
     private float rgbSaturation;
     private float rgbBrightness;
@@ -99,8 +99,8 @@ public class ColorPickerScreen extends Screen {
         return rgbWert;
     }
 
-    // Die Farbe jeder Spalte des Saettigung/Helligkeit-Feldes (oben, ohne Helligkeitsverlauf): haengt nur von Farbton und Feldbreite ab,
-    // wird also nur beim Ziehen am Farbbalken oder nach einem Groessenwechsel neu gerechnet, nicht in jedem Bild
+    // Die Farbe jeder Spalte des Sättigung/Helligkeit-Feldes (oben, ohne Helligkeitsverlauf): hängt nur von Farbton und Feldbreite ab,
+    // wird also nur beim Ziehen am Farbbalken oder nach einem Größenwechsel neu gerechnet, nicht in jedem Bild
     private int[] feldFarben = new int[0];
     private float feldFarbenHue = Float.NaN;
 

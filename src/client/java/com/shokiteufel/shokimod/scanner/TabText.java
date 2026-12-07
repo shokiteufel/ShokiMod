@@ -3,15 +3,15 @@ package com.shokiteufel.shokimod.scanner;
 import java.util.regex.Pattern;
 
 /**
- * Handgriffe fuer Tab-Zeilen, die mehrere Leser brauchen.
+ * Handgriffe für Tab-Zeilen, die mehrere Leser brauchen.
  *
- * String.trim() laesst geschuetzte Leerzeichen und Zeichen ohne Breite stehen - und Hypixel
+ * String.trim() lässt geschützte Leerzeichen und Zeichen ohne Breite stehen - und Hypixel
  * schreibt gern damit. Wer eine Zeile mit "Pest Traps:" oder "Visitors:" sucht, soll daran nicht
  * scheitern.
  */
 public final class TabText {
 
-    /** Geschuetzte und schmale Leerzeichen, die String.trim() stehen laesst */
+    /** Geschützte und schmale Leerzeichen, die String.trim() stehen lässt */
     private static final Pattern ODD_SPACE = Pattern.compile("[\\u00A0\\u2007\\u202F\\u2009\\u200A]");
     /** Unsichtbare Zeichen ohne Breite */
     private static final Pattern INVISIBLE = Pattern.compile("[\\u200B-\\u200D\\u2060\\uFEFF]");
@@ -19,7 +19,7 @@ public final class TabText {
     private TabText() {
     }
 
-    /** Die Zeile ohne unsichtbare Zeichen und mit gewoehnlichen Leerzeichen */
+    /** Die Zeile ohne unsichtbare Zeichen und mit gewöhnlichen Leerzeichen */
     public static String tidy(String line) {
         if (line == null) return "";
         String text = INVISIBLE.matcher(line).replaceAll("");
@@ -29,7 +29,7 @@ public final class TabText {
     /**
      * Zeigt dieser Eintrag der Tab-Liste nur seinen rohen Profilnamen ("mmo7fa864z")?
      *
-     * Hypixel fuellt die Liste mit Eintraegen auf, die keinen Anzeigenamen haben; die Mod zeigt fuer sie den Profilnamen, und er sah aus wie ein Name in der Liste
+     * Hypixel füllt die Liste mit Einträgen auf, die keinen Anzeigenamen haben; die Mod zeigt für sie den Profilnamen, und er sah aus wie ein Name in der Liste
      * (2.6.14: sie kamen als "Besucher" in die Einkaufsliste). Ein echter Eintrag hat einen Anzeigenamen, oder der Text weicht vom Profilnamen ab.
      *
      * @param hasDisplayName ob der Eintrag einen Anzeigenamen hat
@@ -42,7 +42,7 @@ public final class TabText {
     }
 
     /**
-     * Die Zeile mit Zeichencodes fuers Log: gewoehnliche Zeichen bleiben stehen, alle anderen
+     * Die Zeile mit Zeichencodes fürs Log: gewöhnliche Zeichen bleiben stehen, alle anderen
      * kommen als \\uXXXX. So sieht man, was Hypixel wirklich geschickt hat.
      */
     public static String codes(String raw) {

@@ -15,7 +15,7 @@ import java.util.Set;
  */
 public class Shortcut {
 
-    /** Der Tastencode (GLFW), 0 heisst: noch keine Taste gewaehlt; ab 1001 eine Maustaste (1000 plus die Taste des Spiels, siehe ShortcutHandler.MOUSE_BASE) */
+    /** Der Tastencode (GLFW), 0 heißt: noch keine Taste gewählt; ab 1001 eine Maustaste (1000 plus die Taste des Spiels, siehe ShortcutHandler.MOUSE_BASE) */
     @Expose
     public int key = 0;
 
@@ -26,7 +26,7 @@ public class Shortcut {
     @Expose
     public boolean enabled = true;
 
-    /** Noch nichts eingetragen: So ein Eintrag wird beim Schliessen des Fensters verworfen */
+    /** Noch nichts eingetragen: So ein Eintrag wird beim Schließen des Fensters verworfen */
     public boolean isUntouched() {
         return key == 0 && (command == null || command.isBlank());
     }
@@ -39,8 +39,8 @@ public class Shortcut {
     /**
      * Macht diesen Eintrag zum einzigen angeschalteten auf seiner Taste.
      *
-     * Gilt fuer jede Beruehrung, die den Eintrag an lassen oder anmachen will: den Haken setzen
-     * und auch eine Taste waehlen, auf der schon ein anderer liegt. Der zuletzt angefasste
+     * Gilt für jede Berührung, die den Eintrag an lassen oder anmachen will: den Haken setzen
+     * und auch eine Taste wählen, auf der schon ein anderer liegt. Der zuletzt angefasste
      * gewinnt - was man gerade tut, ist das, was man meint.
      */
     public void takeOverKey(List<Shortcut> all) {
@@ -51,7 +51,7 @@ public class Shortcut {
     }
 
     /**
-     * Nach dem Laden: Auf jeder Taste bleibt hoechstens der erste angeschaltete Eintrag an.
+     * Nach dem Laden: Auf jeder Taste bleibt höchstens der erste angeschaltete Eintrag an.
      * Eine von Hand bearbeitete Datei soll nicht zwei Befehle auf einen Druck legen.
      */
     public static void normalize(List<Shortcut> all) {

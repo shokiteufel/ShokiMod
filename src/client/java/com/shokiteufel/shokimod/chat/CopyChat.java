@@ -29,16 +29,16 @@ import java.util.List;
  * Chat > Copy Chat: Ein Rechtsklick auf eine Chatzeile kopiert sie in die Zwischenablage; mit Strg nur die Zeile unter dem Zeiger statt der ganzen Nachricht.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CopyChat}). Von dort stammen die Regel (Rechtsklick im Chatfenster; ohne Taste die ganze Nachricht, mit Strg nur
- * eine Zeile; der Text ohne Farbcodes) und der Weg zur Zeile unter dem Zeiger: Das Spiel zaehlt die Textstuecke des Chats auf, und die Zeile ist die, deren
- * Rechteck den Zeiger enthaelt. Die Umsetzung ist eigene Arbeit: Java; der Klick kommt aus dem Ereignis der Fabric-API ({@code ScreenMouseEvents.allowMouseClick}),
- * es gibt kein Mixin; das Rechteck der Zeile wird hier selbst gerechnet (Lage des Textes durch die Matrix des Chats zurueckgerechnet).
+ * eine Zeile; der Text ohne Farbcodes) und der Weg zur Zeile unter dem Zeiger: Das Spiel zählt die Textstücke des Chats auf, und die Zeile ist die, deren
+ * Rechteck den Zeiger enthält. Die Umsetzung ist eigene Arbeit: Java; der Klick kommt aus dem Ereignis der Fabric-API ({@code ScreenMouseEvents.allowMouseClick}),
+ * es gibt kein Mixin; das Rechteck der Zeile wird hier selbst gerechnet (Lage des Textes durch die Matrix des Chats zurückgerechnet).
  *
  * <p>Abweichungen: SkyHanni kopiert mit Umschalt die Nachricht mit den Wort-Ersetzungen seiner "Visual Words" ("Shwords"); die gibt es hier nicht, Umschalt kopiert
- * wie ohne Taste. SkyHannis Zweig fuer die Menue-Taste (Nachricht mit Formatierung) fehlt auch. Die Meldung "Copied ... to clipboard!" kommt mit dem Namen der Mod.
+ * wie ohne Taste. SkyHannis Zweig für die Menü-Taste (Nachricht mit Formatierung) fehlt auch. Die Meldung "Copied ... to clipboard!" kommt mit dem Namen der Mod.
  */
 public final class CopyChat {
 
-    /** Hoehe einer Chatzeile in Pixeln (die Schrift ist neun hoch) */
+    /** Höhe einer Chatzeile in Pixeln (die Schrift ist neun hoch) */
     static final int LINE_HEIGHT = 9;
 
     private static Field trimmedMessages;
@@ -48,7 +48,7 @@ public final class CopyChat {
     }
 
     public static void register() {
-        // Die Ereignisse eines Fensters werden bei jedem Aufbau neu angelegt (auch nach einer Groessenaenderung): Jedes Mal wieder anmelden
+        // Die Ereignisse eines Fensters werden bei jedem Aufbau neu angelegt (auch nach einer Größenänderung): Jedes Mal wieder anmelden
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
             if (screen instanceof ChatScreen) ScreenMouseEvents.allowMouseClick(screen).register(CopyChat::onClick);
         });
@@ -69,7 +69,7 @@ public final class CopyChat {
     }
 
     /**
-     * Kopiert nur der Rechtsklick. Auf 26.3 ist das nicht die Taste 1 (die zaehlt dort nach SDL: links = 1, rechts = 3) - bis 2.5.18 stand hier eine 1, und es kopierte
+     * Kopiert nur der Rechtsklick. Auf 26.3 ist das nicht die Taste 1 (die zählt dort nach SDL: links = 1, rechts = 3) - bis 2.5.18 stand hier eine 1, und es kopierte
      * der Linksklick, der Rechtsklick nie. Die Taste kommt jetzt aus {@link MouseButtons}.
      */
     static boolean isCopyClick(MouseButtonEvent click) {
@@ -103,7 +103,7 @@ public final class CopyChat {
 
     /**
      * Der Text ohne die Farb- und Formatcodes des Servers ("§e", "§l", "§r", auch die Folge eines Hex-Farbcodes "§x§1§2§3§4§5§6"). Hypixel schickt den Text mit solchen
-     * Codes; {@code Component.getString()} gibt sie unveraendert zurueck, und was in der Zwischenablage liegt, behaelt sie. Beim Einfuegen in den Chat nimmt das Spiel
+     * Codes; {@code Component.getString()} gibt sie unverändert zurück, und was in der Zwischenablage liegt, behält sie. Beim Einfügen in den Chat nimmt das Spiel
      * das "§" heraus, und es bleiben die Buchstaben und Ziffern dahinter stehen ("f eMONTHLY 6MVP6++" statt "MONTHLY MVP++") - bis 2.6.0 kopierte die ganze Nachricht so.
      * Die Zeile mit Strg war davon nie betroffen (ihre Zeichen kommen aus der Darstellung, in der die Codes schon ausgewertet sind).
      */
@@ -122,8 +122,8 @@ public final class CopyChat {
     }
 
     /**
-     * Liegt der Punkt im Rechteck eines Textes? Der Text steht in den Koordinaten, die der Chat vergibt (nach seiner Matrix: Groesse des Chats, Einrueckung); die
-     * Matrix rechnet den Punkt des Fensters dorthin zurueck.
+     * Liegt der Punkt im Rechteck eines Textes? Der Text steht in den Koordinaten, die der Chat vergibt (nach seiner Matrix: Größe des Chats, Einrückung); die
+     * Matrix rechnet den Punkt des Fensters dorthin zurück.
      *
      * @param pose   die Matrix, mit der der Text auf den Bildschirm kommt
      * @param left   linker Rand des Textes
@@ -147,7 +147,7 @@ public final class CopyChat {
         return (List<GuiMessage.Line>) trimmedMessages.get(chat);
     }
 
-    /** Sammelt die Textstuecke, die der Chat meldet, und merkt sich das, dessen Rechteck den Zeiger enthaelt */
+    /** Sammelt die Textstücke, die der Chat meldet, und merkt sich das, dessen Rechteck den Zeiger enthält */
     private static final class HoveredLine implements ActiveTextCollector {
         private final Font font;
         private final double mouseX;
@@ -183,7 +183,7 @@ public final class CopyChat {
 
         @Override
         public void acceptScrolling(Component message, int centerX, int left, int right, int top, int bottom, Parameters params) {
-            // Der Chat laesst keinen Text laufen
+            // Der Chat lässt keinen Text laufen
         }
     }
 }

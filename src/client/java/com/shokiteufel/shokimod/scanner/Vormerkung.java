@@ -4,11 +4,11 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Eine Menge, die ein Weg schon gebucht hat und die ein anderer Weg nicht noch einmal zaehlen darf. Keine Minecraft-Typen.
+ * Eine Menge, die ein Weg schon gebucht hat und die ein anderer Weg nicht noch einmal zählen darf. Keine Minecraft-Typen.
  *
  * <p>Die Beute einer Leiche kommt auf drei Wegen an: als Chatzeile ("UMBER CORPSE LOOT!" ... je Ware eine Zeile), als Zugang ins Inventar
- * (der Kern sieht das Platz-Update) und - was in einen Sack faellt - als Posten der Sack-Meldung. Die Chatzeile bucht sofort und legt eine
- * Vormerkung an; wer die Ware danach auf einem anderen Weg sieht, zieht von der Vormerkung ab, statt noch einmal zu zaehlen. Bis 2.3.7
+ * (der Kern sieht das Platz-Update) und - was in einen Sack fällt - als Posten der Sack-Meldung. Die Chatzeile bucht sofort und legt eine
+ * Vormerkung an; wer die Ware danach auf einem anderen Weg sieht, zieht von der Vormerkung ab, statt noch einmal zu zählen. Bis 2.3.7
  * zog nur die Sack-Meldung ab: Beute, die direkt ins Inventar fiel, stand zweimal im Kasten und in der Bilanz des Schachts (User 16.11.).
  *
  * <p>Beide Reihenfolgen laufen: Chat zuerst ({@link #vomInventarAbziehen}) und Inventar zuerst ({@link #gedeckt}).
@@ -18,7 +18,7 @@ final class Vormerkung {
     int menge;
     final long nanos;
     /**
-     * Die Chatzeile der Leiche, aus der die Vormerkung stammt. Eine Zeile mit mehreren moeglichen Kennungen legt je Kennung einen Eintrag an,
+     * Die Chatzeile der Leiche, aus der die Vormerkung stammt. Eine Zeile mit mehreren möglichen Kennungen legt je Kennung einen Eintrag an,
      * es ist aber eine Menge: Wer einen davon verbraucht, verbraucht alle. {@code null}: keine Leichen-Zeile (Craft, Nachtrag).
      */
     final Object linie;
@@ -30,7 +30,7 @@ final class Vormerkung {
         this.linie = linie;
     }
 
-    /** Zieht {@code n} von dieser Vormerkung ab, und von allen Eintraegen derselben Chatzeile */
+    /** Zieht {@code n} von dieser Vormerkung ab, und von allen Einträgen derselben Chatzeile */
     private void abbuchen(List<Vormerkung> alle, int n) {
         for (Vormerkung v : alle) {
             if (v == this || (linie != null && v.linie == linie)) {
@@ -42,8 +42,8 @@ final class Vormerkung {
     /**
      * Die Sack-Meldung nennt eine Ware: von der Vormerkung abziehen, was ein anderer Weg schon gebucht hat.
      *
-     * @param leben so lange bleibt eine Vormerkung stehen; aeltere fallen heraus
-     * @return was von {@code menge} noch zaehlt
+     * @param leben so lange bleibt eine Vormerkung stehen; ältere fallen heraus
+     * @return was von {@code menge} noch zählt
      */
     static int fuerSack(List<Vormerkung> vorgebucht, Collection<String> ids, int menge, long nanos, long leben) {
         int rest = menge;
@@ -60,13 +60,13 @@ final class Vormerkung {
     }
 
     /**
-     * Chat zuerst: Der Kern zaehlt einen Zugang ins Inventar. Hat eine Leichen-Zeile diese Ware gerade gebucht, ist es dieselbe Beute.
+     * Chat zuerst: Der Kern zählt einen Zugang ins Inventar. Hat eine Leichen-Zeile diese Ware gerade gebucht, ist es dieselbe Beute.
      *
-     * <p>Nur Vormerkungen einer Leichen-Zeile ({@code linie != null}) und nur mit genau dieser Kennung: Craft-Zeilen und Nachtraege haben
+     * <p>Nur Vormerkungen einer Leichen-Zeile ({@code linie != null}) und nur mit genau dieser Kennung: Craft-Zeilen und Nachträge haben
      * ihren eigenen Weg. Das Fenster ist kurz - Chatzeile und Platz-Update liegen Ticks auseinander, und eine fremde Ware gleicher Sorte
      * soll nicht lange auf eine Vormerkung treffen.
      *
-     * @return was von {@code menge} noch als Fund zaehlt
+     * @return was von {@code menge} noch als Fund zählt
      */
     static int vomInventarAbziehen(List<Vormerkung> vorgebucht, String id, int menge, long nanos, long fenster) {
         int rest = menge;
@@ -85,12 +85,12 @@ final class Vormerkung {
     }
 
     /**
-     * Inventar zuerst: Eine Leichen-Zeile kommt, und der Kern hat die Ware schon als Fund gezaehlt. Die Menge ist gedeckt und wird aus der
+     * Inventar zuerst: Eine Leichen-Zeile kommt, und der Kern hat die Ware schon als Fund gezählt. Die Menge ist gedeckt und wird aus der
      * Liste genommen, damit sie nicht eine zweite Zeile deckt.
      *
-     * @param inventarFunde was der Kern als Fund gezaehlt hat und noch keine Leichen-Zeile gedeckt hat
-     * @param ids           die moeglichen Kennungen der Ware der Zeile
-     * @return wie viel der Zeile das Inventar schon gezaehlt hat
+     * @param inventarFunde was der Kern als Fund gezählt hat und noch keine Leichen-Zeile gedeckt hat
+     * @param ids           die möglichen Kennungen der Ware der Zeile
+     * @return wie viel der Zeile das Inventar schon gezählt hat
      */
     static int gedeckt(List<Vormerkung> inventarFunde, Collection<String> ids, int menge, long nanos, long fenster) {
         int rest = menge;

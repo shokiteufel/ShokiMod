@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * HUD > Bold numbers bei Order prices: Die Zahl in den Preiszeilen unter einem Auftrag steht fett, wenn der Aufrufer es verlangt; ohne ist der Text der alte
- * (BazaarOrderPricesTest prueft ihn weiter), und coins() selbst bekommt nie ein "§l".
+ * (BazaarOrderPricesTest prüft ihn weiter), und coins() selbst bekommt nie ein "§l".
  */
 class BazaarOrderPricesBoldTest {
 

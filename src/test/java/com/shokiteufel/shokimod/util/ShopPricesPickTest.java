@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Preis fuer Saecke (2.10.9, Meldung des Users mit dem Bild des Bait Sack: "50,990x Whale Bait 12b, warum? sieht falsch aus"): Der Basar zaehlt immer, die niedrigste BIN der Auktion nur auf
+ * Der Preis für Säcke (2.10.9, Meldung des Users mit dem Bild des Bait Sack: "50,990x Whale Bait 12b, warum? sieht falsch aus"): Der Basar zählt immer, die niedrigste BIN der Auktion nur auf
  * Wunsch.
  */
 class ShopPricesPickTest {

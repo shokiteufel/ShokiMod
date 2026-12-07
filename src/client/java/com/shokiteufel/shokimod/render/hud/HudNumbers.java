@@ -5,14 +5,14 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import java.util.Locale;
 
 /**
- * Stueckzahlen, wie sie in einen Kasten passen.
+ * Stückzahlen, wie sie in einen Kasten passen.
  *
  * Ein Kasten ist schmal, und eine Zahl wie 1.284.393 schiebt die Spalte daneben aus dem
- * Bild. Ab zehntausend wird deshalb gekuerzt - darunter nicht, weil "9.999" noch passt
+ * Bild. Ab zehntausend wird deshalb gekürzt - darunter nicht, weil "9.999" noch passt
  * und genauer ist als "10,0k".
  *
  * Abgeschnitten wird nichts, was etwas aussagt: "10k" statt "10,0k", "1,25M" statt
- * "1,3M". Was hinter dem Komma nur eine Null ist, faellt weg.
+ * "1,3M". Was hinter dem Komma nur eine Null ist, fällt weg.
  */
 public final class HudNumbers {
 
@@ -31,7 +31,7 @@ public final class HudNumbers {
 
         int einheit = abs >= 1_000_000_000L ? 2 : abs >= 1_000_000L ? 1 : 0;
         String text = trim(value / TEILER[einheit], STELLEN[einheit]);
-        // Gerundet wird aus 999.999 sonst ein "1000k" - das gehoert eine Einheit hoeher
+        // Gerundet wird aus 999.999 sonst ein "1000k" - das gehört eine Einheit höher
         if (einheit + 1 < TEILER.length && vierstellig(text)) {
             einheit++;
             text = trim(value / TEILER[einheit], STELLEN[einheit]);
@@ -42,7 +42,7 @@ public final class HudNumbers {
     // ------------------------------------------------------------------ Fettdruck (HUD > Bold numbers)
 
     /**
-     * Ist der Schalter "Bold numbers" an? Ohne Konfiguration (ganz frueher Start, Test) gilt die Vorgabe: an.
+     * Ist der Schalter "Bold numbers" an? Ohne Konfiguration (ganz früher Start, Test) gilt die Vorgabe: an.
      *
      * Fett gibt es nur beim Anzeigen (Kasten, Tooltip): Der Wert selbst - ItemValue.format, ShortenCoins, alles, was auch als Klartext in Chat oder
      * Befehle geht - bekommt nie ein "§l".
@@ -52,10 +52,10 @@ public final class HudNumbers {
         return c == null || c.hud == null || c.hud.boldNumbers;
     }
 
-    /** Das Steuerzeichen fuer Fettdruck */
+    /** Das Steuerzeichen für Fettdruck */
     private static final String BOLD = "§l";
 
-    /** Ein Farbcode oder "Zurueck" (§0-9, a-f, r): Er hebt den Fettdruck auf, nach ihm muss er neu gesetzt werden */
+    /** Ein Farbcode oder "Zurück" (§0-9, a-f, r): Er hebt den Fettdruck auf, nach ihm muss er neu gesetzt werden */
     private static boolean colourCode(char code) {
         return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f') || (code >= 'A' && code <= 'F') || code == 'r' || code == 'R';
     }
@@ -93,8 +93,8 @@ public final class HudNumbers {
             "(§[67cC])(-?\\d[\\d,]*(?:\\.\\d+)?[kKmMbBtTpPeE]?)(?=§|$| coins)");
 
     /**
-     * Die Betraege in einer fertigen Zeile fett, der Rest bleibt: "§7(§6150k§7)" wird "§7(§6§l150k§7)". Fuer Zeilen, die ein anderer Teil schon
-     * mit Farbcodes gebaut hat (Estimated Item Value, Basar) und die dort - weil auch Tests ihren Text pruefen - unveraendert bleiben. Gilt
+     * Die Beträge in einer fertigen Zeile fett, der Rest bleibt: "§7(§6150k§7)" wird "§7(§6§l150k§7)". Für Zeilen, die ein anderer Teil schon
+     * mit Farbcodes gebaut hat (Estimated Item Value, Basar) und die dort - weil auch Tests ihren Text prüfen - unverändert bleiben. Gilt
      * immer, ohne den Schalter zu fragen.
      */
     public static String boldCoins(String line) {
@@ -114,7 +114,7 @@ public final class HudNumbers {
         return (punkt < 0 ? zahl.length() : punkt) >= 4;
     }
 
-    /** Die Zahl mit hoechstens so vielen Stellen, ohne Nullen am Ende */
+    /** Die Zahl mit höchstens so vielen Stellen, ohne Nullen am Ende */
     private static String trim(double value, int stellen) {
         String text = String.format(Locale.ROOT, "%." + stellen + "f", value);
         if (text.indexOf('.') < 0) return text;

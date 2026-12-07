@@ -13,13 +13,13 @@ import java.util.Map;
 /**
  * Die zweite Hervorhebung: ein Kasten um den Mob statt eines Umrisses.
  *
- * Der Glow braucht einen sichtbaren Koerper und faerbt nur dessen Kanten; der
+ * Der Glow braucht einen sichtbaren Körper und färbt nur dessen Kanten; der
  * Kasten zeichnet die Trefferbox und ist auch bei unsichtbaren oder winzigen
- * Mobs zu sehen. Beide duerfen zugleich an sein.
+ * Mobs zu sehen. Beide dürfen zugleich an sein.
  *
  * Wer den Kasten bekommt, entscheidet der Tick (EntityHighlightManager); hier
  * wird nur gezeichnet. Die Box wird um den Bildanteil verschoben, den der Mob
- * seit dem letzten Tick zurueckgelegt hat - sonst hinkt sie ihm hinterher.
+ * seit dem letzten Tick zurückgelegt hat - sonst hinkt sie ihm hinterher.
  */
 public final class BoxHighlightRenderer {
 

@@ -8,12 +8,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Orte der Crystal Hollows, die die Karte (Mining > Map) kennt - ohne Minecraft-Klassen, damit sich alles ohne Spiel pruefen laesst.
+ * Die Orte der Crystal Hollows, die die Karte (Mining > Map) kennt - ohne Minecraft-Klassen, damit sich alles ohne Spiel prüfen lässt.
  *
  * <p>Wunsch des Users (30.11.): eine eigene Karte der Crystal Hollows unter Mining > Map, mit den Orten, die man selbst findet, und denen aus dem Chat, "mit den gleichen Farben wie
- * aus Skyblocker, damit man sich nicht umgewoehnen muss". Die Idee, die 13 Ortstypen und ihre Farben stammen aus Skyblockers Crystal-Hollows-Karte (LGPL-3.0,
+ * aus Skyblocker, damit man sich nicht umgewöhnen muss". Die Idee, die 13 Ortstypen und ihre Farben stammen aus Skyblockers Crystal-Hollows-Karte (LGPL-3.0,
  * {@code MiningLocationLabel.CrystalHollowsLocationsCategory}, {@code CrystalsLocationsManager}, {@code CrystalsHudWidget}; am 30.11.2026 gelesen); die Umsetzung ist eigenes Java.
- * Anders als dort teilt die Mod nichts ueber einen Server: Orte kommen nur aus eigenen Funden, aus dem Chat und aus dem, was man selbst eingibt.
+ * Anders als dort teilt die Mod nichts über einen Server: Orte kommen nur aus eigenen Funden, aus dem Chat und aus dem, was man selbst eingibt.
  *
  * <p>Die Welt der Crystal Hollows reicht von 202 bis 823 in X und Z und von 31 bis 188 in Y; darin liegen alle Orte.
  */
@@ -24,7 +24,7 @@ public final class CrystalPlaces {
     public static final int MAX_XZ = 823;
     public static final int MIN_Y = 31;
     public static final int MAX_Y = 188;
-    /** So breit ist die Welt der Crystal Hollows in Bloecken (fuer die Karte) */
+    /** So breit ist die Welt der Crystal Hollows in Blöcken (für die Karte) */
     public static final int SPAN = MAX_XZ - MIN_XZ;
 
     private CrystalPlaces() {
@@ -33,11 +33,11 @@ public final class CrystalPlaces {
     /**
      * Ein Ort. Name und Farbe sind die von Skyblocker.
      *
-     * @param label       der Name, wie er im Chat und im Menue steht
+     * @param label       der Name, wie er im Chat und im Menü steht
      * @param rgb         die Farbe (RGB, ohne Deckkraft)
      * @param linked      der Anfang der Chatzeile, die sagt, dass man dort ist (ein NPC spricht, ein Kristall wird gemeldet); null, wenn es keine gibt
-     * @param small       ein kleiner Ort - sein Marker auf der Karte ist halb so gross
-     * @param aliases     Woerter, an denen eine Chatnachricht den Ort erkennt (klein geschrieben, ohne Apostroph); der Name selbst zaehlt immer
+     * @param small       ein kleiner Ort - sein Marker auf der Karte ist halb so groß
+     * @param aliases     Wörter, an denen eine Chatnachricht den Ort erkennt (klein geschrieben, ohne Apostroph); der Name selbst zählt immer
      */
     public enum Place {
         UNKNOWN("Unknown", 0xFFFFFF, null, true),
@@ -70,7 +70,7 @@ public final class CrystalPlaces {
             this.normalized = normalize(label);
         }
 
-        /** Die Woerter, an denen eine Chatnachricht diesen Ort erkennt, laengste zuerst gleichwertig - der Aufrufer nimmt die laengste Fundstelle */
+        /** Die Wörter, an denen eine Chatnachricht diesen Ort erkennt, längste zuerst gleichwertig - der Aufrufer nimmt die längste Fundstelle */
         public List<String> aliases() {
             return aliases;
         }
@@ -111,7 +111,7 @@ public final class CrystalPlaces {
         return null;
     }
 
-    /** Die Namen aller Orte in der Reihenfolge der Liste - fuer Vorschlaege beim Tippen eines Befehls */
+    /** Die Namen aller Orte in der Reihenfolge der Liste - für Vorschläge beim Tippen eines Befehls */
     public static List<String> labels(boolean withUnknown) {
         List<String> out = new ArrayList<>();
         for (Place place : Place.values()) {
@@ -121,7 +121,7 @@ public final class CrystalPlaces {
     }
 
     /**
-     * Der Ort, dessen Namen eine Zeile der Seitenleiste ist ("Jungle Temple" hinter dem Ortszeichen). Der Platzhalter "Unknown" kommt nie heraus: Eine Zone, die so heisst,
+     * Der Ort, dessen Namen eine Zeile der Seitenleiste ist ("Jungle Temple" hinter dem Ortszeichen). Der Platzhalter "Unknown" kommt nie heraus: Eine Zone, die so heißt,
      * ist kein Fund.
      */
     public static Place placeOfZone(String zoneLine) {
@@ -133,7 +133,7 @@ public final class CrystalPlaces {
 
     /**
      * Sagt diese Chatzeile, dass man bei diesem Ort ist? Ein NPC spricht ("[NPC] Xalx: ...") oder ein Kristall wird gemeldet ("Jade Crystal ..."; die Zeile beginnt mit vielen
-     * Leerzeichen, die hier nicht zaehlen). Orte ohne so eine Zeile sagen nie ja.
+     * Leerzeichen, die hier nicht zählen). Orte ohne so eine Zeile sagen nie ja.
      */
     public static boolean linkedLine(Place place, String plainLine) {
         if (place == null || place.linked == null || plainLine == null) return false;
@@ -147,7 +147,7 @@ public final class CrystalPlaces {
         return x >= MIN_XZ && x <= MAX_XZ && z >= MIN_XZ && z <= MAX_XZ && y >= MIN_Y && y <= MAX_Y;
     }
 
-    /** Ein Weltwert (X oder Z) als Punkt auf einer Karte der Kantenlaenge {@code size}: 0 bis {@code size}, ausserhalb der Welt an den Rand gedrueckt */
+    /** Ein Weltwert (X oder Z) als Punkt auf einer Karte der Kantenlänge {@code size}: 0 bis {@code size}, außerhalb der Welt an den Rand gedrückt */
     public static int mapPos(double world, int size) {
         int pos = (int) ((world - MIN_XZ) / SPAN * size);
         return Math.clamp(pos, 0, size);
@@ -160,19 +160,19 @@ public final class CrystalPlaces {
     }
 
     /**
-     * Was eine Chatnachricht ueber einen Ort sagt: die Koordinaten und - wenn die Nachricht ihn nennt - der Ort.
+     * Was eine Chatnachricht über einen Ort sagt: die Koordinaten und - wenn die Nachricht ihn nennt - der Ort.
      *
      * @param place null, wenn die Nachricht nur Zahlen nennt; dann muss der Spieler sagen, was es ist
      */
     public record ChatRead(Coords coords, Place place) {
     }
 
-    /** Der Anfang jeder Zeile, die die Mod selbst in den Chat schreibt: Daraus wird nie gelesen (die Menues nennen Zahlen) */
+    /** Der Anfang jeder Zeile, die die Mod selbst in den Chat schreibt: Daraus wird nie gelesen (die Menüs nennen Zahlen) */
     public static final String OWN_PREFIX = "[ShokiMod]";
 
     /**
      * Drei Zahlen, die eine Stelle in den Crystal Hollows nennen: "500, 70, 400", "500 70 400", "x: 500, y: 70, z: 400", "x500 y70 z400". X und Z haben drei Stellen (die Welt reicht von 202 bis
-     * 823), Y zwei oder drei. Eine laengere Zahl davor oder dahinter zaehlt nicht (aus "1500, 70, 400" wird nichts); wie in Skyblocker, nur ohne dessen Beschraenkung auf eine Form.
+     * 823), Y zwei oder drei. Eine längere Zahl davor oder dahinter zählt nicht (aus "1500, 70, 400" wird nichts); wie in Skyblocker, nur ohne dessen Beschränkung auf eine Form.
      */
     private static final Pattern COORDS = Pattern.compile(
             "(?<![\\d-])(?:x\\s*[:=]?\\s*)?(\\d{3})\\s*[,\\s]\\s*(?:y\\s*[:=]?\\s*)?(\\d{2,3})\\s*[,\\s]\\s*(?:z\\s*[:=]?\\s*)?(\\d{3})(?!\\d)",
@@ -180,7 +180,7 @@ public final class CrystalPlaces {
 
     /**
      * Der Text einer Spielernachricht: alles hinter dem ersten Doppelpunkt ("Party > [MVP+] Name: Jungle Temple: 500, 70, 400" gibt " Jungle Temple: 500, 70, 400"), damit weder der Name des
-     * Absenders noch sein Raenge gelesen wird. Zeilen ohne Doppelpunkt und die der Mod selbst ({@link #OWN_PREFIX}) geben null.
+     * Absenders noch sein Ränge gelesen wird. Zeilen ohne Doppelpunkt und die der Mod selbst ({@link #OWN_PREFIX}) geben null.
      */
     public static String userMessage(String plainLine) {
         if (plainLine == null || plainLine.startsWith(OWN_PREFIX)) return null;
@@ -202,8 +202,8 @@ public final class CrystalPlaces {
     }
 
     /**
-     * Der Ort, den ein Text nennt: sein Name oder ein Wort aus {@link Place#aliases()}, als ganze Woerter, ohne Apostroph und Akzente und gleich ob gross oder klein. Nennt er mehrere,
-     * gewinnt der mit der laengsten Fundstelle; bei Gleichstand der erste der Liste. Null, wenn keiner genannt ist - "Unknown" wird nie erkannt.
+     * Der Ort, den ein Text nennt: sein Name oder ein Wort aus {@link Place#aliases()}, als ganze Wörter, ohne Apostroph und Akzente und gleich ob groß oder klein. Nennt er mehrere,
+     * gewinnt der mit der längsten Fundstelle; bei Gleichstand der erste der Liste. Null, wenn keiner genannt ist - "Unknown" wird nie erkannt.
      */
     public static Place matchPlace(String text) {
         String hay = " " + normalize(text) + " ";
@@ -232,7 +232,7 @@ public final class CrystalPlaces {
     }
 
     /**
-     * Was eine Zeile des Chats ueber einen Ort sagt: die Koordinaten und, wenn sie genannt ist, der Ort. Null, wenn die Zeile keine Spielernachricht ist oder keine Stelle in den Crystal
+     * Was eine Zeile des Chats über einen Ort sagt: die Koordinaten und, wenn sie genannt ist, der Ort. Null, wenn die Zeile keine Spielernachricht ist oder keine Stelle in den Crystal
      * Hollows nennt.
      */
     public static ChatRead readChat(String plainLine) {
@@ -247,7 +247,7 @@ public final class CrystalPlaces {
 
     /**
      * Die Nachricht, die einen Ort in den Chat bringt: "Jungle Temple: 500, 70, 400". Kurz, und so, dass eine Mod den Namen und die Zahlen wieder herauslesen kann - Skyblocker
-     * erkennt Zahlen in der Form "500, 70, 400" und den Namen an seinen Woertern.
+     * erkennt Zahlen in der Form "500, 70, 400" und den Namen an seinen Wörtern.
      */
     public static String shareText(Place place, int x, int y, int z) {
         return place.label + ": " + x + ", " + y + ", " + z;

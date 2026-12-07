@@ -13,11 +13,11 @@ import java.util.function.IntConsumer;
 
 /**
  * Das kleine Fenster zum Farbe-Aussuchen: Farbrad, Helligkeit und ein Hexfeld darin - derselbe Baustein, den die
- * Einstellungen (MoulConfig) bei jedem Farbfeld oeffnen.
+ * Einstellungen (MoulConfig) bei jedem Farbfeld öffnen.
  *
- * Die Einstellungen haengen ihn an ihre eigenen Zeilen; die Fenster dieser Mod haben keine solche Zeile und
- * bekommen ihn hier als eigenes Fenster in der Mitte. Jede Aenderung geht sofort an den Empfaenger; ein Klick
- * daneben oder Esc bringt zum Fenster davor zurueck.
+ * Die Einstellungen hängen ihn an ihre eigenen Zeilen; die Fenster dieser Mod haben keine solche Zeile und
+ * bekommen ihn hier als eigenes Fenster in der Mitte. Jede Änderung geht sofort an den Empfänger; ein Klick
+ * daneben oder Esc bringt zum Fenster davor zurück.
  */
 public final class ColourPopup {
 
@@ -25,9 +25,9 @@ public final class ColourPopup {
     }
 
     /**
-     * @param parent das Fenster, zu dem es zurueckgeht
+     * @param parent das Fenster, zu dem es zurückgeht
      * @param rgb    die Farbe, mit der es aufgeht
-     * @param picked bekommt die gewaehlte Farbe (RGB), sobald sie sich aendert
+     * @param picked bekommt die gewählte Farbe (RGB), sobald sie sich ändert
      */
     public static Screen create(Screen parent, int rgb, IntConsumer picked) {
         Minecraft client = Minecraft.getInstance();

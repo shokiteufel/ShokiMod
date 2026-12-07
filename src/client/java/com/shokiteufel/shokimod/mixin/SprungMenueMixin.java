@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Ereignisse {@code ScreenEvent.PreRender}, {@code ContainerEvent.MouseClick} und {@code ContainerEvent.Keyboard}.
  *
  * <p>Alle drei Methoden stehen in {@code AbstractContainerScreen} selbst und haben auf 26.1, 26.2 und 26.3 dieselbe Signatur (in den Jars nachgesehen).
- * Die Signatur steht vollstaendig im Ziel; fehlt sie in einer anderen Spielversion, wird der Einsprung uebersprungen ({@code require = 0}), und
+ * Die Signatur steht vollständig im Ziel; fehlt sie in einer anderen Spielversion, wird der Einsprung übersprungen ({@code require = 0}), und
  * diese Datei steht in der Mixin-Konfiguration, die nicht zwingend ist: dann fehlt nur das Leap Menu.
  *
  * <p>Ohne Leap Menu (oder in einem anderen Fenster) fragt jeder Einsprung nur {@link SprungMenue#uebernimmt} und tut nichts.
@@ -30,7 +30,7 @@ public abstract class SprungMenueMixin {
     private void shokimod$zeichnen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
         if (SprungMenue.uebernimmt(screen)) {
-            // Ein Fehler im Menue soll nie das Spiel beenden: dann gilt von jetzt an wieder das Fenster des Servers
+            // Ein Fehler im Menü soll nie das Spiel beenden: dann gilt von jetzt an wieder das Fenster des Servers
             try {
                 SprungMenue.zeichnen(graphics, screen, mouseX, mouseY);
                 ci.cancel();

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 3): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Werte, und was die Gates einschaltet. Der Test {@code ModConfigChatTabTest}
- * prueft ueber alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - Copy Chat und Current Chat Display sind dabei.
+ * prüft über alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - Copy Chat und Current Chat Display sind dabei.
  */
 class ModConfigChatTab3Test {
 

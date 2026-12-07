@@ -3,12 +3,12 @@ package com.shokiteufel.shokimod.data;
 /**
  * Der eigene Slayer-Boss: ein fester Eintrag, der nicht in der Mob-Liste steht.
  *
- * Woran der eigene Boss erkannt wird, steht in EntityHighlightManager.markOwnSlayerBoss. Hypixel haengte frueher unter jeden
- * Slayer-Boss eine Zeile "Spawned by: <Name>"; heute tragen sie vor allem die gewoehnlichen Mobs der Quest, und beim eigenen
+ * Woran der eigene Boss erkannt wird, steht in EntityHighlightManager.markOwnSlayerBoss. Hypixel hängte früher unter jeden
+ * Slayer-Boss eine Zeile "Spawned by: <Name>"; heute tragen sie vor allem die gewöhnlichen Mobs der Quest, und beim eigenen
  * Boss steht nur "SLAYER BOSS" und die Restzeit da. Die Zeile wird deshalb nur noch neben dem Schild eines Bosses gelesen, und
  * fehlt sie, entscheidet die Seitenleiste ("Slay the boss!"). SkyHanni und Skyblocker lesen dieselbe Zeile.
  *
- * Gezeigt wird der Umriss und, wenn man will, eine Linie zum Boss. Kasten und Namensschild gehoeren nicht dazu.
+ * Gezeigt wird der Umriss und, wenn man will, eine Linie zum Boss. Kasten und Namensschild gehören nicht dazu.
  */
 public final class SlayerBossTarget implements MobVisual {
 
@@ -18,13 +18,13 @@ public final class SlayerBossTarget implements MobVisual {
 
     /**
      * Die Namen der Slayer-Bosse. Nur sie machen ein Schild zum Schild eines Bosses: Der Totenkopf davor steht auf jedem
-     * Untoten, auch auf den gewoehnlichen Mobs der Quest, und die tragen ebenfalls "Spawned by: <ich>"
+     * Untoten, auch auf den gewöhnlichen Mobs der Quest, und die tragen ebenfalls "Spawned by: <ich>"
      * (so gesehen: "Crypt Ghoul" mit der Zeile des Spielers).
      *
      * <p>"Packmaster Soul" ist der Boss der Stufe 5 von Sven (Alpha-Server, 21.11.): Schild "[Lv487] ☠ Packmaster Soul 13.1M/40M❤". Er
-     * steht in fuenf Gestalten da - dem echten Boss und vier Doppelgaengern, die denselben Besitzer ("Name's SLAYER BOSS") tragen, aber
+     * steht in fünf Gestalten da - dem echten Boss und vier Doppelgängern, die denselben Besitzer ("Name's SLAYER BOSS") tragen, aber
      * eigene Namen und Stufen ("[Lv356] ☠ Ranger Wolf ..."). Der Besitzer unterscheidet sie also nicht, der Name tut es: Nur das Schild
-     * des echten Bosses nennt "Packmaster Soul", die der Doppelgaenger tragen andere Namen und fallen aus der Suche.
+     * des echten Bosses nennt "Packmaster Soul", die der Doppelgänger tragen andere Namen und fallen aus der Suche.
      */
     private static final String[] BOSS_NAMES = {
             "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster", "Packmaster Soul",
@@ -47,7 +47,7 @@ public final class SlayerBossTarget implements MobVisual {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss;
     }
 
-    /** Muss ueberhaupt nach ihm gesucht werden - fuer den Umriss oder die Linie? */
+    /** Muss überhaupt nach ihm gesucht werden - für den Umriss oder die Linie? */
     public static boolean scanning() {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss || ModConfig.INSTANCE.slayer.lineToBoss;
     }
@@ -63,7 +63,7 @@ public final class SlayerBossTarget implements MobVisual {
         if (at < 0) return null;
 
         String name = clean.substring(at + MARKER.length()).trim();
-        // Ein Rang gehoert nicht zum Namen: "[MVP+] Name"
+        // Ein Rang gehört nicht zum Namen: "[MVP+] Name"
         while (name.startsWith("[")) {
             int close = name.indexOf(']');
             if (close < 0) break;
@@ -75,7 +75,7 @@ public final class SlayerBossTarget implements MobVisual {
         return name.isEmpty() ? null : name;
     }
 
-    /** Gehoert die Zeile "Spawned by: ..." dem Spieler mit diesem Namen? */
+    /** Gehört die Zeile "Spawned by: ..." dem Spieler mit diesem Namen? */
     public static boolean isOwn(String rawName, String ownName) {
         if (ownName == null || ownName.isEmpty()) return false;
         String owner = owner(rawName);

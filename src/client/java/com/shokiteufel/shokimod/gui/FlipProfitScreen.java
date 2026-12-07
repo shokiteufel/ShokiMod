@@ -19,11 +19,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Was der Bazaar zwischen Kaufauftrag und Verkaufsangebot uebrig laesst.
+ * Was der Bazaar zwischen Kaufauftrag und Verkaufsangebot übrig lässt.
  *
- * Gerechnet wird in {@link BazaarFlips}; hier wird ausgewaehlt, gereiht und gezeigt.
+ * Gerechnet wird in {@link BazaarFlips}; hier wird ausgewählt, gereiht und gezeigt.
  * Die Preise kommen live von Hypixel, solange das Fenster offen ist - bei einem
- * Geschaeft, das von der Spanne zwischen zwei Auftraegen lebt, waere ein zehn Minuten
+ * Geschäft, das von der Spanne zwischen zwei Aufträgen lebt, wäre ein zehn Minuten
  * alter Stand wertlos.
  */
 public class FlipProfitScreen extends Screen {
@@ -32,7 +32,7 @@ public class FlipProfitScreen extends Screen {
     private static final int LIST_WIDTH = 560;
     private int listTop = 82;
 
-    /** Wonach gereiht wird - ueberdauert das Schliessen des Fensters */
+    /** Wonach gereiht wird - überdauert das Schließen des Fensters */
     private static Sort sort = Sort.PROFIT;
     private static String search = "";
     private int page = 0;
@@ -41,16 +41,16 @@ public class FlipProfitScreen extends Screen {
     private List<Row> cached = null;
     private int lastLiveAge = -1;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen aendern, nicht in jedem Bild
-    /** Die graue Statuszeile oben ("12 goods worth the spread, live prices 3s old ...") - neu gebaut, wenn sich die Zahl der Waren oder das Alter aendert */
+    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
+    /** Die graue Statuszeile oben ("12 goods worth the spread, live prices 3s old ...") - neu gebaut, wenn sich die Zahl der Waren oder das Alter ändert */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - gebaut nur, wenn sich der Suchtext aendert */
+    /** "Nothing found for ..." - gebaut nur, wenn sich der Suchtext ändert */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekuerzter Name, Preise, Marge, Mengen.
+     * Die fertig geformten Texte einer Zeile: gekürzter Name, Preise, Marge, Mengen.
      *
-     * Eine {@link Row} ist unveraenderlich (ein Record), und eine neue Liste bekommt neue Zeilen - gerechnet wird also einmal, wenn die
+     * Eine {@link Row} ist unveränderlich (ein Record), und eine neue Liste bekommt neue Zeilen - gerechnet wird also einmal, wenn die
      * Zeile auf die Seite kommt, nicht in jedem Bild.
      */
     private static final class ZeilenText {
@@ -74,7 +74,7 @@ public class FlipProfitScreen extends Screen {
     }
 
     // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang oder die Zeilenzahl
-    // je Seite aendert
+    // je Seite ändert
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
@@ -83,10 +83,10 @@ public class FlipProfitScreen extends Screen {
     /**
      * Die drei Fragen, die eine Spanne beantworten kann.
      *
-     * Der Gewinn je Stueck sagt, wie viel ein einzelner Durchgang bringt; die Marge
-     * sagt, wie viel Geld dafuer gebunden ist; der Tageswert sagt, was die Ware
-     * ueberhaupt hergibt. Oben steht je nach Frage etwas anderes, und keine der drei
-     * Reihungen ist die richtige fuer alle.
+     * Der Gewinn je Stück sagt, wie viel ein einzelner Durchgang bringt; die Marge
+     * sagt, wie viel Geld dafür gebunden ist; der Tageswert sagt, was die Ware
+     * überhaupt hergibt. Oben steht je nach Frage etwas anderes, und keine der drei
+     * Reihungen ist die richtige für alle.
      */
     private enum Sort {
         PROFIT("Profit"),
@@ -149,7 +149,7 @@ public class FlipProfitScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes (Statuszeile, "Nothing found"): gebaut nur, wenn sich ihre Quellen aendern (Zahl der Waren,
+     * Die zusammengesetzten Texte des Bildes (Statuszeile, "Nothing found"): gebaut nur, wenn sich ihre Quellen ändern (Zahl der Waren,
      * Alter des Live-Stands, Suchtext).
      */
     private void texteAktualisieren(int anzahl) {
@@ -219,8 +219,8 @@ public class FlipProfitScreen extends Screen {
                         + "everyone running the same orders.")));
         addRenderableWidget(reihung);
 
-        // Die Steuer sitzt in den Einstellungen, weil sie fuer jeden Verkauf gilt -
-        // aber sie gehoert auch hierher: Wer sie falsch stehen hat, liest eine Liste,
+        // Die Steuer sitzt in den Einstellungen, weil sie für jeden Verkauf gilt -
+        // aber sie gehört auch hierher: Wer sie falsch stehen hat, liest eine Liste,
         // die bei den billigen Waren in der Reihenfolge nicht stimmt
         addRenderableWidget(Button.builder(
                 Component.literal("Tax: " + cfg().tax.percent + "%").withStyle(ChatFormatting.GOLD),
@@ -238,7 +238,7 @@ public class FlipProfitScreen extends Screen {
                         .withStyle(ChatFormatting.GRAY),
                 button -> {
                     // Die Stufen, nach denen man wirklich entscheidet: gar kein Filter,
-                    // "bewegt sich", "laeuft gut", "laeuft staendig"
+                    // "bewegt sich", "läuft gut", "läuft ständig"
                     float[] stufen = {0f, 100f, 1000f, 10000f, 50000f};
                     float jetzt = cfg().minPerDay;
                     float naechste = stufen[0];
@@ -277,7 +277,7 @@ public class FlipProfitScreen extends Screen {
         if (minecraft != null) minecraft.setScreenAndShow(parent);
     }
 
-    /** Ein Klick auf eine Zeile oeffnet die Ware im Bazaar */
+    /** Ein Klick auf eine Zeile öffnet die Ware im Bazaar */
     @Override
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
@@ -332,7 +332,7 @@ public class FlipProfitScreen extends Screen {
         }
 
         List<Row> zeilen = visible();
-        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen aendern
+        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen ändern
         texteAktualisieren(zeilen.size());
         graphics.centeredText(font, info.component(), centerX, 28, 0xFF77DD77);
 
@@ -342,8 +342,8 @@ public class FlipProfitScreen extends Screen {
         graphics.text(font, "Profit", left + 318, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Margin", left + 374, listTop - 12, 0xFF888888, false);
         // Beide Seiten, nicht nur eine: Gekauft werden muss ebenso wie verkauft, und
-        // eine Ware, die taeglich tausendmal weggeht, aber nur zehnmal hereinkommt,
-        // laesst den eigenen Kaufauftrag stehen
+        // eine Ware, die täglich tausendmal weggeht, aber nur zehnmal hereinkommt,
+        // lässt den eigenen Kaufauftrag stehen
         graphics.text(font, "Bought/day", left + 428, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Sold/day", left + 500, listTop - 12, 0xFF888888, false);
 
@@ -355,7 +355,7 @@ public class FlipProfitScreen extends Screen {
             return;
         }
 
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekuerzt, formatiert) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
+        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
         int proSeite = perPage();
         int start = page * proSeite;
         zeilenTexteAktualisieren(zeilen, start, proSeite);
@@ -380,7 +380,7 @@ public class FlipProfitScreen extends Screen {
     }
 
     /**
-     * Kuerzt, und vertraegt auch gar keinen Text.
+     * Kürzt, und verträgt auch gar keinen Text.
      *
      * Ein fehlender Name hat das ganze Spiel abgeschossen, als eine Bazaar-Ware keinen
      * in der Item-Liste hatte. Namen kommen jetzt aus BazaarFlips.nameOf und sind nie

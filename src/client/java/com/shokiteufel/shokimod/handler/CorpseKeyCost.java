@@ -8,13 +8,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was die Schluessel einer gepluenderten Leiche kosten - nach dem Chat, nicht nach dem Inventar.
+ * Was die Schlüssel einer geplünderten Leiche kosten - nach dem Chat, nicht nach dem Inventar.
  *
- * Fruehere Fassung: Ein Schluessel, der aus dem Inventar verschwand, zaehlte als verbraucht. Die
- * Leiche oeffnet aber ein Fenster, und bei offenem Fenster vergleicht die Mod das Inventar nicht -
- * Umber, Tungsten und Skeleton Key blieben so oft ungezaehlt. SkyHanni macht es wie hier: Eine
- * Leiche, die ihre Beute ausschuettet ("UMBER CORPSE LOOT!" ... Strich), hat ihren Schluessel
- * gekostet, ausser der Resourceful-Perk hat ihn gerettet. Lapis braucht keinen.
+ * Frühere Fassung: Ein Schlüssel, der aus dem Inventar verschwand, zählte als verbraucht. Die
+ * Leiche öffnet aber ein Fenster, und bei offenem Fenster vergleicht die Mod das Inventar nicht -
+ * Umber, Tungsten und Skeleton Key blieben so oft ungezählt. SkyHanni macht es wie hier: Eine
+ * Leiche, die ihre Beute ausschüttet ("UMBER CORPSE LOOT!" ... Strich), hat ihren Schlüssel
+ * gekostet, außer der Resourceful-Perk hat ihn gerettet. Lapis braucht keinen.
  */
 public final class CorpseKeyCost {
 
@@ -22,7 +22,7 @@ public final class CorpseKeyCost {
     private static final Pattern END = Pattern.compile("^▬{20,}$");
     private static final Pattern SAVED = Pattern.compile(
             "^LUCKY! Your Resourceful perk saved your key from being consumed!");
-    /** So lange nach der Buchung kann eine verspaetete Rettungs-Meldung sie noch zuruecknehmen */
+    /** So lange nach der Buchung kann eine verspätete Rettungs-Meldung sie noch zurücknehmen */
     private static final long SAVE_WINDOW_MILLIS = 5_000L;
 
     private static boolean inLoot = false;

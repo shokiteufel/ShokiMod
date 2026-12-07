@@ -22,9 +22,9 @@ import java.util.regex.Pattern;
  * Was eine Belohnungstruhe aus einem Dungeon oder von Kuudra gebracht und gekostet hat.
  *
  * Gelesen wird in dem Augenblick, in dem man auf "Open Reward Chest" klickt: Die Beute
- * liegt dann als Gegenstaende in der Truhe, der Preis steht in der Lore des Knopfes.
+ * liegt dann als Gegenstände in der Truhe, der Preis steht in der Lore des Knopfes.
  * So machen es auch Skyblocker und SkyBlockAddons - die zeigen es nur vorher an, statt es
- * zu buchen (nachgelesen im Bytecode, kein Code uebernommen).
+ * zu buchen (nachgelesen im Bytecode, kein Code übernommen).
  *
  * Gebucht wird die Beute als Zugang, die Coins der Truhe als Ausgabe und der Dungeon
  * Chest Key, wenn die Truhe einen braucht, als verbrauchte Ware. Der Inventar-Vergleich
@@ -32,9 +32,9 @@ import java.util.regex.Pattern;
  */
 public final class DungeonChestProfit {
 
-    /** Der Knopf, der die Truhe oeffnet */
+    /** Der Knopf, der die Truhe öffnet */
     private static final String OPEN_BUTTON = "Open Reward Chest";
-    /** Knoepfe und Fuellmaterial in der Truhe: keine Beute */
+    /** Knöpfe und Füllmaterial in der Truhe: keine Beute */
     private static final java.util.Set<String> NOT_LOOT = java.util.Set.of(
             "Open Reward Chest", "Reroll Chest", "Close", "Go Back", "Rewards", "Reward Chest");
     private static final Pattern COINS = Pattern.compile("^([0-9][0-9,]*) Coins?$");
@@ -121,7 +121,7 @@ public final class DungeonChestProfit {
         loot.merge(id, Math.max(1, stack.getCount()), Integer::sum);
     }
 
-    /** Glasscheiben und Barrieren fuellen die Luecken im Fenster */
+    /** Glasscheiben und Barrieren füllen die Lücken im Fenster */
     private static boolean isFiller(ItemStack stack) {
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         return path.endsWith("glass_pane") || path.equals("barrier");

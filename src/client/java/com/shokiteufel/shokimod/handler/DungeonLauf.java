@@ -13,20 +13,20 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Steht man gerade in einem Dungeon-Lauf? Die Antwort fuer Anzeigen, die waehrend eines Laufs weichen sollen (Profit Tracker: "Hide in Dungeons")
- * und fuer das Dungeon log - dazu, ob man im Boss-Raum steht (ausserhalb des Raster-Rechtecks) und in welchem Stockwerk.
+ * Steht man gerade in einem Dungeon-Lauf? Die Antwort für Anzeigen, die während eines Laufs weichen sollen (Profit Tracker: "Hide in Dungeons")
+ * und für das Dungeon log - dazu, ob man im Boss-Raum steht (außerhalb des Raster-Rechtecks) und in welchem Stockwerk.
  *
  * Erkannt wird der Dungeon wie bei "Hide Players" ({@link HidePlayers#detectDungeon}): Tab-Liste "Dungeon: Catacombs" oder Seitenleiste
- * "The Catacombs (F7)". Gelesen wird fuenfmal je Sekunde und nur, solange eine Einstellung die Antwort braucht - sonst kostet es nichts.
+ * "The Catacombs (F7)". Gelesen wird fünfmal je Sekunde und nur, solange eine Einstellung die Antwort braucht - sonst kostet es nichts.
  */
 public final class DungeonLauf {
 
     private static final int CHECK_TICKS = 4;
-    /** Ausserhalb dieses Rechtecks (Bloecke) steht man nicht mehr im Raster, sondern im Boss-Raum oder sonst wo (wie bei der Funny Map) */
+    /** Außerhalb dieses Rechtecks (Blöcke) steht man nicht mehr im Raster, sondern im Boss-Raum oder sonst wo (wie bei der Funny Map) */
     private static final int BOSS_GRENZE_MIN = Raster.START - 40;
     private static final int BOSS_GRENZE_MAX = Raster.START + 10 * (Raster.RAUM / 2) + 40;
 
-    // Von den Zeichenfaeden der Chunks gelesen (I hate doors): darum volatile
+    // Von den Zeichenfäden der Chunks gelesen (I hate doors): darum volatile
     private static volatile boolean drin;
     private static volatile boolean imBoss;
     private static Integer stockwerk;
@@ -86,7 +86,7 @@ public final class DungeonLauf {
         return drin;
     }
 
-    /** Steht man im Boss-Raum (ausserhalb des Rasters)? Gilt nur im Dungeon und solange eine Einstellung danach fragt */
+    /** Steht man im Boss-Raum (außerhalb des Rasters)? Gilt nur im Dungeon und solange eine Einstellung danach fragt */
     public static boolean imBoss() {
         return imBoss;
     }

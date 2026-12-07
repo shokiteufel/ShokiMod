@@ -13,7 +13,7 @@ import java.util.List;
 /**
  * Die Erinnerung, wenn die Pest-Fallen voll sind.
  *
- * Eine volle Falle faengt nichts mehr - sie steht herum, bis jemand sie leert. Wann gewarnt wird,
+ * Eine volle Falle fängt nichts mehr - sie steht herum, bis jemand sie leert. Wann gewarnt wird,
  * und warum nur im Garten und beim Verlassen, steht in {@link GardenReminder}; hier steht, was
  * nur die Fallen betrifft: welche Zeilen gelesen werden und wie die Warnung klingt.
  */
@@ -65,7 +65,7 @@ public final class PestReminder extends GardenReminder {
         return PestTraps.fullCount();
     }
 
-    /** Gestellte Fallen. Ohne gestellte gibt es nichts, was voll werden koennte */
+    /** Gestellte Fallen. Ohne gestellte gibt es nichts, was voll werden könnte */
     @Override
     int total() {
         return PestTraps.placed();

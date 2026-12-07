@@ -199,7 +199,7 @@ class ModConfigPetsMoveTest {
         }
     }
 
-    // ------------------------------------------------------------------ das Menue
+    // ------------------------------------------------------------------ das Menü
 
     @Test
     void theMenuHasNoLongerATabPetUnderHudNorPetMaxedUnderAlerts() throws NoSuchFieldException {
@@ -211,7 +211,7 @@ class ModConfigPetsMoveTest {
         assertFalse(names.contains("Pet"), "den Reiter Pet unter HUD gibt es nicht mehr: " + names);
         assertFalse(names.contains("Pet maxed"), "den Reiter Pet maxed unter Alerts gibt es nicht mehr: " + names);
         assertTrue(names.contains("Pets"), "Inventory > Pets bleibt: " + names);
-        // Die drei Eintraege stehen im Menue (als Ordner bzw. Schalter in Inventory > Pets)
+        // Die drei Einträge stehen im Menü (als Ordner bzw. Schalter in Inventory > Pets)
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petHud")), "Pet panel");
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petMax")), "Pet maxed");
         assertNotNull(processor.getOptionFromField(ModConfig.PetsCategory.class.getField("petLog")), "Pet log");

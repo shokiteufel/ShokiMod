@@ -13,7 +13,7 @@ class TabTextBareNameTest {
     @Test
     void anEntryWithoutDisplayNameShowsItsProfileName() {
         assertTrue(TabText.isBareProfileName(false, "mmo7fa864z", "mmo7fa864z"));
-        // Der Scanner trimmt, Hypixel schreibt gern geschuetzte Leerzeichen
+        // Der Scanner trimmt, Hypixel schreibt gern geschützte Leerzeichen
         assertTrue(TabText.isBareProfileName(false, " mmo7fa864z ", "mmo7fa864z"));
     }
 
@@ -25,7 +25,7 @@ class TabTextBareNameTest {
 
     @Test
     void textThatDiffersFromTheProfileNameIsARealLine() {
-        // Ein Widget, das seinen Text ueber das Team setzt (Anzeigename fehlt), steht nicht im Weg
+        // Ein Widget, das seinen Text über das Team setzt (Anzeigename fehlt), steht nicht im Weg
         assertFalse(TabText.isBareProfileName(false, " Sam", "mmo7fa864z"));
         assertFalse(TabText.isBareProfileName(false, "Visitors: (2)", "kelzcty991"));
     }

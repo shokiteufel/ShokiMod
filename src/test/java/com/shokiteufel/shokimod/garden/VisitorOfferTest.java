@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Das Angebot eines Besuchers aus der Beschreibung des Knopfes "Accept Offer": Gegenstandszeilen (SkyHannis REGEX-TEST-Beispiele und die Schreibweisen
- * des Spiels), die Liste der verlangten Gegenstaende, die Belohnungen, Copper und Garden Experience, "Click to give!" und das Schild des Besuchers.
+ * des Spiels), die Liste der verlangten Gegenstände, die Belohnungen, Copper und Garden Experience, "Click to give!" und das Schild des Besuchers.
  */
 class VisitorOfferTest {
 
@@ -43,7 +43,7 @@ class VisitorOfferTest {
 
     @Test
     void aBookLineIsTheEnchantment() {
-        // SkyHannis Umweg fuer 'Turbo Cacti I Book'
+        // SkyHannis Umweg für 'Turbo Cacti I Book'
         assertEquals(new VisitorOffer.ItemAmount("Turbo-Cacti I", 1), VisitorOffer.parseItem("Turbo-Cacti I Book"));
     }
 
@@ -76,7 +76,7 @@ class VisitorOfferTest {
 
     @Test
     void aCharmedVisitorsCopperLineHasAHeartBehindIt() {
-        // WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤" - und das Herz steht auch hinter den Gegenstaenden
+        // WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤" - und das Herz steht auch hinter den Gegenständen
         VisitorOffer.Parsed offer = VisitorOffer.parse(List.of("Items Required:", "Wheat x10", "", "Rewards:", "+150 Copper ❤", "Overgrown Grass ❤"));
         assertEquals(150, offer.copper());
         assertEquals(List.of(new VisitorOffer.ItemAmount("Overgrown Grass", 1)), offer.rewards());

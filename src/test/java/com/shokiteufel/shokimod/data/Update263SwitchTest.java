@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der 26.3-Schalter (seit 2.6.2): ein Schalter fuer alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen. Aus heisst: keine tut etwas; die Schalter in
- * den Reitern bleiben dabei, wie sie sind - wer ihn wieder einschaltet, hat genau das zurueck, was an war.
+ * Der 26.3-Schalter (seit 2.6.2): ein Schalter für alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen. Aus heißt: keine tut etwas; die Schalter in
+ * den Reitern bleiben dabei, wie sie sind - wer ihn wieder einschaltet, hat genau das zurück, was an war.
  */
 class Update263SwitchTest {
 
@@ -61,7 +61,7 @@ class Update263SwitchTest {
         }
     }
 
-    /** Alle Abfragen des FeatureGate, die zu einer Funktion seit 2.4.10 gehoeren */
+    /** Alle Abfragen des FeatureGate, die zu einer Funktion seit 2.4.10 gehören */
     private static Map<String, BooleanSupplier> gates() {
         Map<String, BooleanSupplier> g = new LinkedHashMap<>();
         g.put("visitorShoppingList", FeatureGate::visitorShoppingList);
@@ -168,7 +168,7 @@ class Update263SwitchTest {
             for (Map.Entry<String, BooleanSupplier> gate : gates().entrySet()) {
                 if (!gate.getValue().getAsBoolean()) idle.add(gate.getKey());
             }
-            // Der Beweis, dass die Pruefung unten nicht leer laeuft: Mit dem Schalter an und allem eingeschaltet arbeitet jede
+            // Der Beweis, dass die Prüfung unten nicht leer läuft: Mit dem Schalter an und allem eingeschaltet arbeitet jede
             assertTrue(idle.isEmpty(), "diese laufen trotz allem nicht (Einrichtung des Tests): " + idle);
         });
     }
@@ -220,7 +220,7 @@ class Update263SwitchTest {
 
     @Test
     void aSleepingFunctionDoesNotMakeTheModReadTheLocation() {
-        // Der Ort (die Tab-Liste lesen, das teuerste, was die Mod tut) wird fuer eine schlafende Funktion nicht gebraucht
+        // Der Ort (die Tab-Liste lesen, das teuerste, was die Mod tut) wird für eine schlafende Funktion nicht gebraucht
         boolean[] baseline = new boolean[1];
         withConfig(c -> {
         }, () -> baseline[0] = FeatureGate.location());
@@ -231,7 +231,7 @@ class Update263SwitchTest {
         }, () -> assertEquals(baseline[0], FeatureGate.location(), "mit dem 26.3-Schalter aus aendern zwei eingeschaltete Funktionen am Ort nichts"));
     }
 
-    // ------------------------------------------------------------------ die Kaesten
+    // ------------------------------------------------------------------ die Kästen
 
     @Test
     void theElevenPanelsOfThe263FunctionsAreTheOnesThatRest() {
@@ -258,7 +258,7 @@ class Update263SwitchTest {
 
     @Test
     void aNewPanelIsNotCountedAs263WithoutSayingSo() {
-        // Wacht darueber, dass ein neuer Kasten bewusst eingeordnet wird: Die Liste der Kaesten ist bekannt, jeder hier zaehlt zu einer Seite
+        // Wacht darüber, dass ein neuer Kasten bewusst eingeordnet wird: Die Liste der Kästen ist bekannt, jeder hier zählt zu einer Seite
         // 30: NPC Shop Values (SHOP_VALUE) kam dazu - eine eigene Funktion, keine seit 2.4.10, also bewusst nicht in from263()
         // 31: Recipe cost (RECIPE_COST) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
         // 32: Sack value (SACK_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()

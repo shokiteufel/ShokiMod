@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.verkehr;
 import java.util.UUID;
 
 /**
- * Was die Einordnung ueber den eigenen Spieler weiss. Wird waehrend der Verbindung gelernt:
- * die eigene Entity-ID aus dem Login-Paket, die eigene UUID aus der Spielerliste (ueber den Namen).
+ * Was die Einordnung über den eigenen Spieler weiß. Wird während der Verbindung gelernt:
+ * die eigene Entity-ID aus dem Login-Paket, die eigene UUID aus der Spielerliste (über den Namen).
  * Die Werte werden auf dem Netzwerk-Thread geschrieben und anderswo gelesen, deshalb volatile.
  */
 public final class Kontext {
@@ -21,7 +21,7 @@ public final class Kontext {
         this.eigeneId = id;
     }
 
-    /** Eigene UUID so, wie der Server sie in der Spielerliste fuehrt (auf Offline-Servern anders als das Konto). */
+    /** Eigene UUID so, wie der Server sie in der Spielerliste führt (auf Offline-Servern anders als das Konto). */
     public UUID eigeneUuid() {
         return eigeneUuid;
     }
@@ -44,7 +44,7 @@ public final class Kontext {
         this.kontoUuid = uuid;
     }
 
-    /** Die UUID, mit der eigene Eintraege erkannt werden: erst die aus der Spielerliste, sonst die des Kontos. */
+    /** Die UUID, mit der eigene Einträge erkannt werden: erst die aus der Spielerliste, sonst die des Kontos. */
     public UUID wirksameUuid() {
         UUID aus = eigeneUuid;
         return aus != null ? aus : kontoUuid;

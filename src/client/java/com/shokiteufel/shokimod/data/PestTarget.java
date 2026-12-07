@@ -6,13 +6,13 @@ import java.util.Set;
 /**
  * Die Pests im Garden: ein fester Eintrag, der nicht in der Mob-Liste steht.
  *
- * Wie der Hideyho-Finder, nur fuer alle Pests zugleich und ohne den Hauptschalter der Mobs: Ein Umriss und eine Linie zu jedem, der im
- * Garden auftaucht. Die Eintraege der eigenen Liste ("Mite", "Cricket" ...) zeichnen je Eintrag nur eine Linie zum naechsten Mob; hier
+ * Wie der Hideyho-Finder, nur für alle Pests zugleich und ohne den Hauptschalter der Mobs: Ein Umriss und eine Linie zu jedem, der im
+ * Garden auftaucht. Die Einträge der eigenen Liste ("Mite", "Cricket" ...) zeichnen je Eintrag nur eine Linie zum nächsten Mob; hier
  * bekommt jeder Pest seine.
  *
  * Erkannt wird am Namen, genau und ohne Farbcodes, Lebensanzeige und Klammern: "Rat" ist ein Pest, "Rat Catcher" nicht. Die Namen sind
- * die der Pests im Spiel (Wiki und SkyHanni: PestType). Der Name allein genuegt nicht: Zum Pest gehoert ein Silverfisch oder eine Fledermaus
- * in der Naehe - das eigene Pet "Mosquito" traegt denselben Namen, hat aber keinen (EntityHighlightManager.markPests).
+ * die der Pests im Spiel (Wiki und SkyHanni: PestType). Der Name allein genügt nicht: Zum Pest gehört ein Silverfisch oder eine Fledermaus
+ * in der Nähe - das eigene Pet "Mosquito" trägt denselben Namen, hat aber keinen (EntityHighlightManager.markPests).
  */
 public final class PestTarget implements MobVisual {
 
@@ -45,18 +45,18 @@ public final class PestTarget implements MobVisual {
         return lower.equals("garden") || lower.equals("the garden");
     }
 
-    /** Geht die Linie zu jedem Pest (Vorgabe) - oder nur zum naechsten? */
+    /** Geht die Linie zu jedem Pest (Vorgabe) - oder nur zum nächsten? */
     public static boolean lineToAll() {
         return cfg().lineMode != ModConfig.PestLineMode.NEAREST;
     }
 
-    /** Lohnt sich der Durchgang durch die Mobs: an, im Garden, und wenigstens eine Anzeige gewaehlt */
+    /** Lohnt sich der Durchgang durch die Mobs: an, im Garden, und wenigstens eine Anzeige gewählt */
     public static boolean scanning() {
         return enabled() && INSTANCE.anyEnabled() && inGarden();
     }
 
     /**
-     * Die Plots des Gartens: ein Raster aus 5 x 5 Feldern zu je 96 Bloecken, von -240 bis 240 (so rechnet auch SkyHanni, GardenPlotApi).
+     * Die Plots des Gartens: ein Raster aus 5 x 5 Feldern zu je 96 Blöcken, von -240 bis 240 (so rechnet auch SkyHanni, GardenPlotApi).
      * Die Mitte des Rasters ist der Hof mit der Scheune; sie ist ein Feld wie die anderen.
      */
     private static final double PLOT_SIZE = 96.0;
@@ -64,17 +64,17 @@ public final class PestTarget implements MobVisual {
     private static final double GRID_MAX = 240.0;
     private static final int GRID_LAST = 4;
 
-    /** Das Feld des Rasters, in dem diese Koordinate liegt (0 bis 4); -1, wenn sie ausserhalb des Gartens liegt */
+    /** Das Feld des Rasters, in dem diese Koordinate liegt (0 bis 4); -1, wenn sie außerhalb des Gartens liegt */
     public static int plotCell(double v) {
         if (v < GRID_MIN || v > GRID_MAX) return -1;
         return Math.min(GRID_LAST, (int) Math.floor((v - GRID_MIN) / PLOT_SIZE));
     }
 
     /**
-     * Gehoert ein Pest an dieser Stelle zur Markierung? Nur, wenn er auf dem Plot steht, auf dem man selbst steht - die Reichweite ist immer
-     * der aktuelle Plot und nicht einstellbar (so wollte es der Auftrag; 2.0.13 bis 2.0.16 hatten dafuer eine Auswahl). Steht man ausserhalb
-     * des Rasters, gibt es keinen eigenen Plot - dann zaehlt jeder, statt alle zu verschlucken. Die Hoehe zaehlt nicht: Ein Plot ist eine
-     * Saeule.
+     * Gehört ein Pest an dieser Stelle zur Markierung? Nur, wenn er auf dem Plot steht, auf dem man selbst steht - die Reichweite ist immer
+     * der aktuelle Plot und nicht einstellbar (so wollte es der Auftrag; 2.0.13 bis 2.0.16 hatten dafür eine Auswahl). Steht man außerhalb
+     * des Rasters, gibt es keinen eigenen Plot - dann zählt jeder, statt alle zu verschlucken. Die Höhe zählt nicht: Ein Plot ist eine
+     * Säule.
      */
     public static boolean inRange(double playerX, double playerZ, double x, double z) {
         int mineX = plotCell(playerX);

@@ -90,7 +90,7 @@ class CopyChatTest {
 
     @Test
     void theMatrixOfTheChatIsUndoneBeforeTheCheck() {
-        // Chatgroesse 50 Prozent: ein Text, der in den Koordinaten des Chats 0..50 breit ist, ist auf dem Bildschirm 25 breit
+        // Chatgröße 50 Prozent: ein Text, der in den Koordinaten des Chats 0..50 breit ist, ist auf dem Bildschirm 25 breit
         Matrix3x2f half = new Matrix3x2f().scale(0.5f, 0.5f);
         assertTrue(CopyChat.hit(half, 0, 0, 50, 9, 20, 2));
         assertFalse(CopyChat.hit(half, 0, 0, 50, 9, 40, 2));

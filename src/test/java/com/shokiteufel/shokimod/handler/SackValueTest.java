@@ -81,7 +81,7 @@ class SackValueTest {
     @Test
     void theListIsSortedByTheValueOfTheWholeStackTheMostValuableFirst() {
         List<Stack> stacks = List.of(stack(10, "Cheap", 1_000), stack(11, "Rare", 10), stack(12, "Middle", 100));
-        // 1 000 * 1 = 1 000; 10 * 500 = 5 000; 100 * 20 = 2 000: nicht der Preis je Stueck entscheidet, sondern der Wert des Postens
+        // 1 000 * 1 = 1 000; 10 * 500 = 5 000; 100 * 20 = 2 000: nicht der Preis je Stück entscheidet, sondern der Wert des Postens
         Result result = SackValue.rank(stacks, prices(Map.of("Cheap", 1.0, "Rare", 500.0, "Middle", 20.0)), 10);
         assertEquals(List.of("Rare", "Middle", "Cheap"), result.rows().stream().map(r -> r.stack().name()).toList());
         assertEquals(List.of(5_000L, 2_000L, 1_000L), result.rows().stream().map(SackValue.Row::value).toList());
@@ -157,7 +157,7 @@ class SackValueTest {
 
     @Test
     void fractionalPricesAreRoundedOnTheValueOfTheWholeStack() {
-        // 3 Stueck zu 3,3333 Coins: gerundet wird der Posten, nicht das Stueck
+        // 3 Stück zu 3,3333 Coins: gerundet wird der Posten, nicht das Stück
         Result result = SackValue.rank(List.of(stack(10, "A", 3)), prices(Map.of("A", 3.3333)), 10);
         assertEquals(10L, result.total());
     }

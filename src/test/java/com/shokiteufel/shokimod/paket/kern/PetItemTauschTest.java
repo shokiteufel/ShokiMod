@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet Item getauscht: Das neue wird per Rechtsklick auf das Pet verbraucht, das alte kommt ohne Chatzeile, Klick und Mob-Tod zurueck.
- * Das sah wie ein Fund aus und stand im Profit-Tracker (Rueckmeldung 12.11.).
+ * Pet Item getauscht: Das neue wird per Rechtsklick auf das Pet verbraucht, das alte kommt ohne Chatzeile, Klick und Mob-Tod zurück.
+ * Das sah wie ein Fund aus und stand im Profit-Tracker (Rückmeldung 12.11.).
  */
 class PetItemTauschTest {
     private Kern kern;
@@ -52,7 +52,7 @@ class PetItemTauschTest {
         return new Stapel("DIAMOND_THING", "minecraft:diamond", "Shiny Diamond Thing", 1, null);
     }
 
-    /** Container 0 mit den angegebenen Plaetzen (Rest leer) als Ausgangsstand */
+    /** Container 0 mit den angegebenen Plätzen (Rest leer) als Ausgangsstand */
     private void inventarSetzen(long nr, Map<Integer, Stapel> plaetze) {
         List<Stapel> l = new ArrayList<>(Collections.nCopies(Kern.PLAETZE, Stapel.LEER));
         plaetze.forEach(l::set);

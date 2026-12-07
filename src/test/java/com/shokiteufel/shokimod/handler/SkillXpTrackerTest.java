@@ -20,10 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Skill-XP-Zaehler mit der Aktionsleiste aus dem Mitschnitt von Schiggy (09.11.2026). */
+/** Der Skill-XP-Zähler mit der Aktionsleiste aus dem Mitschnitt von Schiggy (09.11.2026). */
 class SkillXpTrackerTest {
 
-    /** Die Leiste, wie Hypixel sie beim Angeln schickt - ohne Farbcodes, mit den Symbolen fuer Leben, Mana und Verteidigung */
+    /** Die Leiste, wie Hypixel sie beim Angeln schickt - ohne Farbcodes, mit den Symbolen für Leben, Mana und Verteidigung */
     private static final String FISHING_1 = "6,423/6,423     +3,909.8 Fishing (1,846,019,595/0)     482/1,019 600     89/152     ";
     private static final String FISHING_2 = "6,423/6,423     +3,909.8 Fishing (1,846,023,505/0)     331/1,616 600     105/152     ";
     private static final long SECOND = 1000L;
@@ -75,7 +75,7 @@ class SkillXpTrackerTest {
 
     @Test
     void aDoubleHookShowsOnlyOneGainButTheStandRoseByBothSoBothCount() {
-        // Wie am 13:28 vom 09.11.: die Leiste zeigt +5.175,2, der Stand ist aber um 10.350 gestiegen - zwei Faenge im selben Augenblick
+        // Wie am 13:28 vom 09.11.: die Leiste zeigt +5.175,2, der Stand ist aber um 10.350 gestiegen - zwei Fänge im selben Augenblick
         SkillXpTracker.onActionBar("+5,175.2 Fishing (1,846,344,064/0)", 1_000_000L);
         SkillXpTracker.onActionBar("+5,175.2 Fishing (1,846,354,414/0)", 1_004_000L);
         assertEquals(5175.2 + 10_350.0, SkillXpTracker.rows(1_004_000L).get(0).xp(), 0.01);
@@ -84,7 +84,7 @@ class SkillXpTrackerTest {
     @Test
     void theStandIsNotUsedAfterALongBreakOrWhenTheJumpIsAbsurd() {
         SkillXpTracker.onActionBar("+100 Mining (1,000,000/0)", 1_000_000L);
-        // 20 s spaeter: ausserhalb des Fensters, es zaehlt nur der gezeigte Zugewinn
+        // 20 s später: außerhalb des Fensters, es zählt nur der gezeigte Zugewinn
         SkillXpTracker.onActionBar("+100 Mining (1,005,000/0)", 1_020_000L);
         assertEquals(200.0, SkillXpTracker.rows(1_020_000L).get(0).xp(), 0.01);
         // im Fenster, aber 50-mal so viel wie gezeigt (anderes Profil, fremde Quelle): auch nicht
@@ -109,11 +109,11 @@ class SkillXpTrackerTest {
     @Test
     void theClockCountsTheGapsBetweenGainsAndTheCurrentPieceUpToThePause() {
         SkillXpTracker.onActionBar(FISHING_1, 1_000_000L);
-        // ein einziger Zugewinn: nur das laufende Stueck zaehlt
+        // ein einziger Zugewinn: nur das laufende Stück zählt
         assertEquals(10 * SECOND, SkillXpTracker.rows(1_000_000L + 10 * SECOND).get(0).activeMs());
 
         SkillXpTracker.onActionBar(FISHING_2, 1_000_000L + 10 * SECOND);
-        // der Abstand von 10 s ist aktive Zeit; danach laeuft das neue Stueck
+        // der Abstand von 10 s ist aktive Zeit; danach läuft das neue Stück
         assertEquals(10 * SECOND, SkillXpTracker.rows(1_000_000L + 10 * SECOND).get(0).activeMs());
         assertEquals(15 * SECOND, SkillXpTracker.rows(1_000_000L + 15 * SECOND).get(0).activeMs());
     }
@@ -124,7 +124,7 @@ class SkillXpTrackerTest {
         SkillXpTracker.onActionBar(FISHING_1, 1_000_000L);
         SkillXpTracker.onActionBar(FISHING_2, 1_000_000L + 3_600_000L);
         assertEquals(60 * SECOND, SkillXpTracker.rows(1_000_000L + 3_600_000L).get(0).activeMs(), "eine Stunde AFK zaehlt hoechstens die Pause");
-        // und die laufende Zeit haelt nach der Pause an
+        // und die laufende Zeit hält nach der Pause an
         assertEquals(120 * SECOND, SkillXpTracker.rows(1_000_000L + 3_600_000L + 600 * SECOND).get(0).activeMs());
     }
 
@@ -158,7 +158,7 @@ class SkillXpTrackerTest {
         // 302 Leisten aus 22 Minuten: Farming, Hunting, Combat (Dungeon) und Fishing (Crimson Isle). Erwartung vorher mit eigenem Skript gerechnet,
         // mit 60 Sekunden Pause (die Vorgabe ist seit 0.2.1 30)
         ModConfig.INSTANCE.skillXp.idleSeconds = 60;
-        // Der Zeitpunkt des letzten NEUEN Zugewinns je Faehigkeit (eine wiederholte Leiste danach setzt die Uhr nicht zurueck)
+        // Der Zeitpunkt des letzten NEUEN Zugewinns je Fähigkeit (eine wiederholte Leiste danach setzt die Uhr nicht zurück)
         Map<String, Long> lastGain = new HashMap<>();
         Map<String, String> lastKey = new HashMap<>();
         long lastT = 0L;
@@ -178,7 +178,7 @@ class SkillXpTrackerTest {
         assertEquals(List.of("Fishing", "Farming", "Combat", "Hunting"), rows.stream().map(Row::skill).toList(), "die meiste Erfahrung zuerst");
         Map<String, Row> je = new HashMap<>();
         rows.forEach(r -> je.put(r.skill(), r));
-        // Mit der Stand-Differenz gerechnet (Zugewinne, die die Leiste nicht zeigte, zaehlen mit); nur gezeigte +X waeren 271.760 / 72.191 / 36.817,5 / 29.039,5
+        // Mit der Stand-Differenz gerechnet (Zugewinne, die die Leiste nicht zeigte, zählen mit); nur gezeigte +X wären 271.760 / 72.191 / 36.817,5 / 29.039,5
         assertEquals(323_203.2, je.get("Fishing").xp(), 0.01);
         assertEquals(107_020.0, je.get("Farming").xp(), 0.01);
         assertEquals(36_817.5, je.get("Hunting").xp(), 0.01);

@@ -11,14 +11,14 @@ import java.util.regex.Pattern;
  * Liest einen Fund aus Hypixels Chatzeile.
  *
  * "RARE DROP! Enchanted Book (Flash I) (+289 Magic Find)" wird zu: Anzeigename
- * "Flash I", Stueckzahl 1, Kontext "+289 MF" und einer Liste moeglicher Kennungen,
- * unter denen der Basar oder das Auktionshaus den Fund fuehren koennte. Die
- * Kennung steht nicht in der Zeile; sie wird aus dem Namen gebildet und spaeter
- * gegen die Preislisten geprueft - die erste mit Preis gewinnt.
+ * "Flash I", Stückzahl 1, Kontext "+289 MF" und einer Liste möglicher Kennungen,
+ * unter denen der Basar oder das Auktionshaus den Fund führen könnte. Die
+ * Kennung steht nicht in der Zeile; sie wird aus dem Namen gebildet und später
+ * gegen die Preislisten geprüft - die erste mit Preis gewinnt.
  *
  * Portiert aus Skysofts RareLootChatParser, RareLootItemIds und
- * RareLootDisplayNames (LGPL-3.0, Akinsoft), ohne die Pet-Aufloesung: die braucht
- * ein Item-Repo, das diese Mod nicht mitfuehrt.
+ * RareLootDisplayNames (LGPL-3.0, Akinsoft), ohne die Pet-Auflösung: die braucht
+ * ein Item-Repo, das diese Mod nicht mitführt.
  */
 public final class RareLootParser {
 
@@ -32,7 +32,7 @@ public final class RareLootParser {
     /**
      * Ein Pet als Beute: "PET DROP! COMMON Baby Yeti".
      *
-     * Pets fallen nicht als "RARE DROP!", sondern unter eigener Ueberschrift, und die
+     * Pets fallen nicht als "RARE DROP!", sondern unter eigener Überschrift, und die
      * Seltenheit steht als Wort vor dem Namen. Die Form liest auch Feesh (Apache-2.0,
      * Sleepy-Panda) in seinem RareDropsPublisher; hier ist sie eigen umgesetzt. Die
      * Seltenheit ist dort wie hier freiwillig - fehlt sie, bleibt sie offen.
@@ -51,11 +51,11 @@ public final class RareLootParser {
     /**
      * Ein Zuschlag in Klammern hinter dem Namen, der kein Magic Find nennt: "(+162.9)".
      *
-     * Hypixel haengt an die Zeile, was den Fund beguenstigt hat. Im Garten steht dort eine Zahl ohne den Namen "Magic Find"
+     * Hypixel hängt an die Zeile, was den Fund begünstigt hat. Im Garten steht dort eine Zahl ohne den Namen "Magic Find"
      * ("RARE DROP! Slow and Groovy Vinyl (+162.9)"), und ohne diese Stelle blieb die Klammer im Namen: Aus ihr wurde die
      * Kennung SLOW_AND_GROOVY_VINYL_162_9, die es nirgends gibt - kein Preis, kein Treffer im Inventar, dieselbe Beute stand
      * danach ein zweites Mal im Profit-Kasten. Gelesen wird die Form, nicht der Inhalt: eine Klammer, die mit einem Plus und
-     * einer Zahl anfaengt. Eine Klammer, die zum Namen gehoert ("Enchanted Book (Flash I)"), hat kein Plus.
+     * einer Zahl anfängt. Eine Klammer, die zum Namen gehört ("Enchanted Book (Flash I)"), hat kein Plus.
      */
     private static final Pattern BONUS = Pattern.compile(
             "^(?<drop>.+?)\\s*\\(\\s*\\+\\s*[0-9][^()]*\\)\\s*$");
@@ -74,7 +74,7 @@ public final class RareLootParser {
     /**
      * Ein gefangener Shard: "CHARM! You charmed the Ghost and received 3 Ghost Shards!"
      *
-     * Hypixels Item-Liste fuehrt Shards nicht als Items, der Basar aber als Ware
+     * Hypixels Item-Liste führt Shards nicht als Items, der Basar aber als Ware
      * SHARD_<NAME>. "Ghost Shard" wird also zu SHARD_GHOST, "Wiki Tiki Shard" zu
      * SHARD_WIKI_TIKI - gebildet aus dem Namen ohne das Wort Shard.
      */
@@ -85,26 +85,26 @@ public final class RareLootParser {
      * Was beim Angeln herauskommt.
      *
      * Hypixel meldet jeden Fang als "<GUT> JUNK CATCH! You caught an Old Leather Boot!"
-     * oder mit TREASURE statt JUNK, dahinter manchmal ein Zaehler in Klammern. Das ist
+     * oder mit TREASURE statt JUNK, dahinter manchmal ein Zähler in Klammern. Das ist
      * keine "RARE DROP!"-Zeile, und damit sah der Alarm bisher keinen einzigen Fang -
      * gemeldet wurde es an einem Old Leather Boot, der still blieb.
      *
-     * Das Wort vor CATCH wird nicht aufgezaehlt: Hypixel hat GOOD, GREAT, OUTSTANDING
+     * Das Wort vor CATCH wird nicht aufgezählt: Hypixel hat GOOD, GREAT, OUTSTANDING
      * und kann morgen ein weiteres haben. Gelesen wird deshalb "irgendein Wort, dann
-     * CATCH!" - so traegt die Erkennung auch die Stufe, die es heute noch nicht gibt.
+     * CATCH!" - so trägt die Erkennung auch die Stufe, die es heute noch nicht gibt.
      */
     private static final Pattern FISH_CATCH = Pattern.compile(
             // Vor dem Wort darf ein Zeichen aus Hypixels eigener Schrift stehen (das Angel-Symbol der Zeile); ein Name oder eine Vorsilbe aus
-            // Buchstaben davor macht die Zeile dagegen zur Zeile eines anderen Kanals ("Party > ...") - die faellt weiter durch
+            // Buchstaben davor macht die Zeile dagegen zur Zeile eines anderen Kanals ("Party > ...") - die fällt weiter durch
             "^(?:[^A-Za-z0-9_\\s]\\s*)*(?:\\w+\\s+)?(?:JUNK|TREASURE)?\\s*CATCH!\\s+You caught (?:an?|the)\\s+(?<drop>.+?)!"
                     + "(?:\\s*\\(\\d+\\))?$",
             Pattern.CASE_INSENSITIVE);
     /**
      * Ein Shard im Angel-Fang: "GOOD CATCH! You caught a Stingray Shard x3!" (beim Treasure-Fischen; GOOD, GREAT und OUTSTANDING).
      *
-     * Die Menge steht hinter dem Namen, nicht davor wie bei "You caught x3 Timil Shards!". Ohne diese Erkennung galt die Zeile als gewoehnlicher
-     * Fang mit der Kennung STINGRAY_SHARD - die Shards des Treasure-Fischens kamen weder in den Profit Tracker noch in den Jagd-Zaehler
-     * (User 19.11.). Gelesen wird der Teil, den FISH_CATCH als Fang herausgeloest hat.
+     * Die Menge steht hinter dem Namen, nicht davor wie bei "You caught x3 Timil Shards!". Ohne diese Erkennung galt die Zeile als gewöhnlicher
+     * Fang mit der Kennung STINGRAY_SHARD - die Shards des Treasure-Fischens kamen weder in den Profit Tracker noch in den Jagd-Zähler
+     * (User 19.11.). Gelesen wird der Teil, den FISH_CATCH als Fang herausgelöst hat.
      */
     private static final Pattern SHARD_CATCH = Pattern.compile(
             "^(?<shard>.+?) Shards?(?:\\s+x?(?<amount>[0-9][0-9,]*)x?)?$", Pattern.CASE_INSENSITIVE);
@@ -118,7 +118,7 @@ public final class RareLootParser {
      *
      * Hypixel schreibt sie nicht immer gleich: "2", "x2" (wie in "You caught x3 Timil Shards!"), "2x" (wie in der Safari-Zeile
      * "3x Rockmite Shard"), mit Tausenderkomma ("1,234") und bei einem einzelnen Shard als Artikel ("a", "an"). Wer nur die
-     * Ziffer kennt, verliert jede Zeile in einer anderen Schreibweise - ohne Fehler, sie faellt still durch, und der Zaehler steht.
+     * Ziffer kennt, verliert jede Zeile in einer anderen Schreibweise - ohne Fehler, sie fällt still durch, und der Zähler steht.
      */
     private static final String SHARE_AMOUNT = "(?<amount>x?[0-9][0-9,]*x?|an?)";
 
@@ -126,7 +126,7 @@ public final class RareLootParser {
      * Geteilte Beute: "LOOT SHARE You received 3 Silkbreeze Shards for assisting Outyc!"
      *
      * Bei Shards ist diese Zeile die einzige Meldung - es folgt kein eigener Fund. Wer sie
-     * uebergeht, verliert die Shards fuer Anzeige und Jagd-Zaehler.
+     * übergeht, verliert die Shards für Anzeige und Jagd-Zähler.
      */
     private static final Pattern LOOT_SHARE = Pattern.compile(
             // Das Ausrufezeichen hinter "LOOT SHARE" ist neu und war der Grund, warum
@@ -138,7 +138,7 @@ public final class RareLootParser {
      * Dieselbe Beute, anders gemeldet.
      *
      * "LOOT SHARE! You received a Doomspiral Shard from DatingPreposing catching a
-     * Doomspiral!" - beim Fangen steht "from ... catching", beim Toeten "for
+     * Doomspiral!" - beim Fangen steht "from ... catching", beim Töten "for
      * assisting". Wer nur die zweite Form kennt, verliert jede gefangene Beute aus
      * der Party.
      */
@@ -149,8 +149,8 @@ public final class RareLootParser {
     /**
      * Der Fang in der Safari: "CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard! (3)".
      *
-     * Die Shards kommen dort nur ueber diese Zeile: Sie wandern still in die Hunting Box der normalen Welt, ohne eine weitere Meldung (User,
-     * 11.11.) - wer die Zeile nicht liest, verliert jeden Safari-Fang im Profit Tracker. Das Tier steht vorn und gehoert nicht zum Shard; ein
+     * Die Shards kommen dort nur über diese Zeile: Sie wandern still in die Hunting Box der normalen Welt, ohne eine weitere Meldung (User,
+     * 11.11.) - wer die Zeile nicht liest, verliert jeden Safari-Fang im Profit Tracker. Das Tier steht vorn und gehört nicht zum Shard; ein
      * Zusatz wie "SPARKLING" darf davor stehen. Die Zahl in Klammern am Ende ist nicht die Menge.
      */
     private static final Pattern SAFARI_CAPTURE = Pattern.compile(
@@ -161,13 +161,13 @@ public final class RareLootParser {
     /**
      * Die Farbmeldung: "WOW! Shokiteufel found a Necron Dye!"
      *
-     * Farben fallen nicht als "RARE DROP!", sondern unter eigener Ueberschrift - und
+     * Farben fallen nicht als "RARE DROP!", sondern unter eigener Überschrift - und
      * sie geht an den ganzen Server, nicht nur an den Finder. Deshalb steht der Name
      * mit im Muster: Ohne ihn meldete die Mod jede Farbe, die irgendwo auf Hypixel
-     * faellt, und das waren die meiste Zeit fremde.
+     * fällt, und das waren die meiste Zeit fremde.
      *
-     * Hinter dem Namen kann eine laufende Nummer stehen ("#1,204") - die zaehlt, die
-     * wievielte dieser Farbe es auf dem Server ist, und gehoert nicht zum Namen.
+     * Hinter dem Namen kann eine laufende Nummer stehen ("#1,204") - die zählt, die
+     * wievielte dieser Farbe es auf dem Server ist, und gehört nicht zum Namen.
      *
      * Das Muster stammt aus Skyblocker (LGPL-3.0, hysky): dort war abzulesen, wie
      * Hypixel die Zeile baut. Die Beschreibung eines fremden Zeilenformats ist eine
@@ -175,14 +175,14 @@ public final class RareLootParser {
      */
     private static final Pattern DYE_DROP = Pattern.compile(
             // Seit 22.11. gibt es eine zweite Form: "SUPER WOW! [MVP+] Name lootshared an Iceberg Dye!" - der Finder teilt die Farbe mit der
-            // Party, und die Ueberschrift ist "SUPER WOW!" statt "WOW!". Beides gilt fuer beide Verben, damit auch "SUPER WOW! ... found"
+            // Party, und die Überschrift ist "SUPER WOW!" statt "WOW!". Beides gilt für beide Verben, damit auch "SUPER WOW! ... found"
             // und "WOW! ... lootshared" nicht durchfallen, falls Hypixel sie so mischt
             "^(?:SUPER\\s+)?WOW!\\s+(?:\\[[A-Za-z0-9+]{1,10}]\\s*)?"
                     // Zwischen Rang und Namen steht bei vielen Spielern ein Wappen -
                     // ein Zeichen aus Hypixels eigener Schrift, das kein Buchstabe ist.
                     // Ohne diese Stelle sprang das Muster bei genau denen nicht an, die
-                    // eines tragen, und das sind die meisten. Aufgezaehlt wird es nicht:
-                    // Welche Zeichen Hypixel dafuer nimmt, aendert sich, und ein Name
+                    // eines tragen, und das sind die meisten. Aufgezählt wird es nicht:
+                    // Welche Zeichen Hypixel dafür nimmt, ändert sich, und ein Name
                     // besteht ohnehin nur aus Buchstaben, Ziffern und Unterstrich -
                     // alles davor kann also getrost weg
                     + "(?:[^A-Za-z0-9_\\s]\\s*)*"
@@ -201,11 +201,11 @@ public final class RareLootParser {
             "^LOOT SHARE!?\\s+(?!You )(?<dye>[A-Za-z][A-Za-z' -]*? Dye)\\s*$", Pattern.CASE_INSENSITIVE);
 
     /**
-     * Prismarin ist kein Jagd-Shard, sondern gewoehnliches Material.
+     * Prismarin ist kein Jagd-Shard, sondern gewöhnliches Material.
      *
-     * Ohne diese Ausnahme wuerde "Enchanted Prismarine Shard" zu SHARD_ENCHANTED_PRISMARINE
-     * und damit im Jagd-Zaehler landen. Mit ihr bekommt es seine normale Kennung: der Fund
-     * wird weiterhin gemeldet und bewertet, nur eben nicht als Jagdbeute gezaehlt.
+     * Ohne diese Ausnahme würde "Enchanted Prismarine Shard" zu SHARD_ENCHANTED_PRISMARINE
+     * und damit im Jagd-Zähler landen. Mit ihr bekommt es seine normale Kennung: der Fund
+     * wird weiterhin gemeldet und bewertet, nur eben nicht als Jagdbeute gezählt.
      */
     private static final java.util.Set<String> NOT_HUNTING = java.util.Set.of(
             "PRISMARINE", "ENCHANTED_PRISMARINE", "EARTH");
@@ -214,7 +214,7 @@ public final class RareLootParser {
     private static final Pattern NOT_ID_CHARS = Pattern.compile("[^A-Z0-9]+");
     private static final Pattern NOT_ASCII = Pattern.compile("[^\\x20-\\x7E]");
 
-    /** Hypixel nennt manche Items anders, als ihr Anzeigename vermuten laesst */
+    /** Hypixel nennt manche Items anders, als ihr Anzeigename vermuten lässt */
     private static final Map<String, String> ID_OVERRIDES = Map.of(
             "CARROT", "CARROT_ITEM",
             "CARROTS", "CARROT_ITEM",
@@ -226,68 +226,68 @@ public final class RareLootParser {
 
     /** Der Fund aus der Zeile, oder null wenn sie keiner ist */
     /**
-     * Die Ueberschrift des Beutebuendels aus dem Crystal Nucleus.
+     * Die Überschrift des Beutebündels aus dem Crystal Nucleus.
      *
-     * Der Fund faellt dort nicht als einzelne "RARE DROP!"-Zeile, sondern als Liste:
-     * eine Ueberschrift, dann je eine Zeile pro Gegenstand. Ohne diese Erkennung sieht
+     * Der Fund fällt dort nicht als einzelne "RARE DROP!"-Zeile, sondern als Liste:
+     * eine Überschrift, dann je eine Zeile pro Gegenstand. Ohne diese Erkennung sieht
      * die Mod dort nie einen Fund, wie wertvoll er auch sei.
      */
     private static final Pattern BUNDLE_START = Pattern.compile(
             "^(?:CRYSTAL NUCLEUS LOOT BUNDLE"
-            // Die Leichen in den Gletscherschaechten melden nach demselben Muster,
-            // nur mit eigener Ueberschrift: "LAPIS CORPSE LOOT!". Vor dem Wort steht
-            // die Sorte - Lapis, Tungsten, Umber, Vanguard -, und welche es kuenftig
-            // noch gibt, weiss heute niemand. Deshalb wird die Sorte nicht
-            // aufgezaehlt, sondern offen gelassen
+            // Die Leichen in den Gletscherschächten melden nach demselben Muster,
+            // nur mit eigener Überschrift: "LAPIS CORPSE LOOT!". Vor dem Wort steht
+            // die Sorte - Lapis, Tungsten, Umber, Vanguard -, und welche es künftig
+            // noch gibt, weiß heute niemand. Deshalb wird die Sorte nicht
+            // aufgezählt, sondern offen gelassen
             + "|.{0,32} CORPSE LOOT!?"
             + ")$", Pattern.CASE_INSENSITIVE);
-    /** Die Zwischenzeile ueber der Liste - kein Gegenstand */
+    /** Die Zwischenzeile über der Liste - kein Gegenstand */
     private static final Pattern BUNDLE_HEADING = Pattern.compile(
-            // "+1 bonus drop!" steht bei den Leichen zwischen Ueberschrift und Liste
+            // "+1 bonus drop!" steht bei den Leichen zwischen Überschrift und Liste
             // und ist kein Gegenstand. Ohne diese Zeile hier landete sie als Fund in
             // der Auswertung und suchte vergeblich nach einem Preis
             "^(?:REWARDS|\\+\\d+ bonus drops?!?)$", Pattern.CASE_INSENSITIVE);
     /**
-     * Das Symbol der Edelsteinsorte vor dem Namen. Statt die zwoelf Sorten aufzuzaehlen,
-     * faellt jedes Zeichen aus Hypixels eigenem Zeichenvorrat weg - dann traegt die
+     * Das Symbol der Edelsteinsorte vor dem Namen. Statt die zwölf Sorten aufzuzählen,
+     * fällt jedes Zeichen aus Hypixels eigenem Zeichenvorrat weg - dann trägt die
      * Erkennung auch eine Sorte, die es heute noch nicht gibt.
      */
     private static final Pattern BUNDLE_LEAD = Pattern.compile("^[\\uE000-\\uF8FF\\s]+");
     /**
-     * Die Stueckzahl am Ende: "Flawed Ruby Gemstone x58", auch "Mithril Powder x6,387".
+     * Die Stückzahl am Ende: "Flawed Ruby Gemstone x58", auch "Mithril Powder x6,387".
      *
-     * Das Leerzeichen vor dem x ist entscheidend - ohne es wuerde die Zeile
+     * Das Leerzeichen vor dem x ist entscheidend - ohne es würde die Zeile
      * "Fine Onyx Gemstone" mitten im Namen zerschnitten.
      */
     private static final Pattern BUNDLE_AMOUNT = Pattern.compile(
             "^(?<drop>.*?)\\s+x(?<amount>[0-9][0-9,.]*)$");
-    /** Woran das Buendel endet: die Trennlinie oder der Hinweis darunter */
+    /** Woran das Bündel endet: die Trennlinie oder der Hinweis darunter */
     private static final Pattern BUNDLE_END = Pattern.compile(
             "^(?:[\\u25AC\\u2500-\\u257F=-]{4,}"
             + "|Pick it up near the Nucleus Vault!.*"
-            // Bei den Leichen folgt die Gewinnmeldung anderer Mods; sie gehoert nicht
-            // mehr zum Buendel und beendet es sicher
+            // Bei den Leichen folgt die Gewinnmeldung anderer Mods; sie gehört nicht
+            // mehr zum Bündel und beendet es sicher
             + "|\\[SkyHanni\\].*"
             + ")$",
             Pattern.CASE_INSENSITIVE);
-    /** Ein Gegenstandsname faengt mit einem Buchstaben oder einer Ziffer an */
+    /** Ein Gegenstandsname fängt mit einem Buchstaben oder einer Ziffer an */
     private static final Pattern BUNDLE_NAME = Pattern.compile("^[A-Za-z0-9].*");
 
-    /** Beginnt hier das Beutebuendel aus dem Nucleus? */
+    /** Beginnt hier das Beutebündel aus dem Nucleus? */
     public static boolean isBundleStart(String clean) {
         return BUNDLE_START.matcher(clean).matches();
     }
 
-    /** Ist das die Zeile, hinter der das Buendel sicher zu Ende ist? */
+    /** Ist das die Zeile, hinter der das Bündel sicher zu Ende ist? */
     public static boolean isBundleEnd(String clean) {
         return BUNDLE_END.matcher(clean).matches();
     }
 
     /**
-     * Eine Zeile aus dem Buendel als Fund - oder null, wenn sie keiner ist.
+     * Eine Zeile aus dem Bündel als Fund - oder null, wenn sie keiner ist.
      *
-     * Die Ueberschrift und die Leerzeile in der Mitte liefern null, ohne dass das
-     * Buendel deshalb zu Ende waere; darueber entscheidet allein der Aufrufer.
+     * Die Überschrift und die Leerzeile in der Mitte liefern null, ohne dass das
+     * Bündel deshalb zu Ende wäre; darüber entscheidet allein der Aufrufer.
      */
     public static Drop parseBundleLine(String clean) {
         if (clean == null) return null;
@@ -308,7 +308,7 @@ public final class RareLootParser {
         if (rest.length() < 3 || !BUNDLE_NAME.matcher(rest).matches()) return null;
 
         // Denselben Weg gehen wie ein einzelner Fund: so gelten hier dieselben Kennungen,
-        // Buecher und Shard-Namen, ohne dass die Regeln ein zweites Mal dastehen
+        // Bücher und Shard-Namen, ohne dass die Regeln ein zweites Mal dastehen
         Drop base = build(rest, null);
         if (base == null) return null;
         return amount == 1 ? base
@@ -319,7 +319,7 @@ public final class RareLootParser {
      * Wer welche Farbe gefunden hat.
      *
      * @param shared ob der Finder sie mit der Party geteilt hat ("lootshared"): Dann haben sie auch andere im Inventar, und der
-     *               Beleg dafuer ist die Zeile {@link #parseDyeShare}
+     *               Beleg dafür ist die Zeile {@link #parseDyeShare}
      */
     public record DyeFind(String player, Drop drop, boolean shared) {
     }
@@ -328,7 +328,7 @@ public final class RareLootParser {
      * Die Farbmeldung lesen - oder null, wenn die Zeile keine ist.
      *
      * Getrennt von {@link #parse}, weil der Finder mitkommen muss: Ob die Meldung
-     * ueberhaupt eine ist, haengt daran, wer sie ausgeloest hat, und das entscheidet
+     * überhaupt eine ist, hängt daran, wer sie ausgelöst hat, und das entscheidet
      * nicht der Parser, sondern die Einstellung.
      */
     public static DyeFind parseDye(String plain) {
@@ -400,8 +400,8 @@ public final class RareLootParser {
             body = withContext.group("drop").trim();
             context = normalizeContext(withContext.group("context"));
         }
-        // Was dann noch in Klammern mit einem Plus am Ende steht, ist ein Zuschlag ohne Magic Find und gehoert nicht zum Namen.
-        // Als Zusatz wird er nicht uebernommen: {mf} der Teilen-Zeile heisst Magic Find, und eine Zahl ohne diesen Namen waere
+        // Was dann noch in Klammern mit einem Plus am Ende steht, ist ein Zuschlag ohne Magic Find und gehört nicht zum Namen.
+        // Als Zusatz wird er nicht übernommen: {mf} der Teilen-Zeile heißt Magic Find, und eine Zahl ohne diesen Namen wäre
         // dort falsch beschriftet
         body = withoutBonus(body);
 
@@ -423,13 +423,13 @@ public final class RareLootParser {
     /**
      * "Baby Yeti" und "COMMON" werden zu BABY_YETI;0.
      *
-     * So heisst das Pet im Inventar (SkyBlockItems.petId) und in den Preislisten - die
+     * So heißt das Pet im Inventar (SkyBlockItems.petId) und in den Preislisten - die
      * Stufe hinter dem Semikolon ist die Seltenheit. Ohne Seltenheit in der Zeile kommen
-     * alle Stufen als Kandidaten, die gewoehnliche zuerst.
+     * alle Stufen als Kandidaten, die gewöhnliche zuerst.
      */
     private static Drop petDrop(String rarity, String petName) {
         // Hinter dem Namen kann ein Anhang stehen - "(+250 Magic Find)" oder "(Lvl 1)" -, und
-        // vor ihm "[Lvl 1]". Beides gehoert nicht zur Kennung: sonst hiesse das Pet
+        // vor ihm "[Lvl 1]". Beides gehört nicht zur Kennung: sonst hiesse das Pet
         // BABY_YETI_250_MAGIC_FIND und fande sich nirgends
         String stripped = petName.trim();
         String previous;
@@ -484,7 +484,7 @@ public final class RareLootParser {
                 String key = NOT_ID_CHARS.matcher(enchant.toUpperCase(Locale.US)).replaceAll("_");
                 key = trimUnderscores(key);
                 List<String> candidates = new ArrayList<>(4);
-                // Heisst das Buch im Basar anders als im Spiel ("Pyroclasm" ist dort MAGMARIZER), steht die Kennung des Basars vorn
+                // Heißt das Buch im Basar anders als im Spiel ("Pyroclasm" ist dort MAGMARIZER), steht die Kennung des Basars vorn
                 String inBazaar = com.shokiteufel.shokimod.util.BazaarIds.idKeyOfBook(key);
                 if (!inBazaar.equals(key)) {
                     candidates.add("ENCHANTMENT_" + inBazaar + "_" + level);
@@ -497,11 +497,11 @@ public final class RareLootParser {
         }
 
         List<String> candidates = new ArrayList<>(2);
-        // Farben heissen bei Hypixel umgekehrt: "Necron Dye" liegt als DYE_NECRON
+        // Farben heißen bei Hypixel umgekehrt: "Necron Dye" liegt als DYE_NECRON
         // vor, nicht als NECRON_DYE. Nachgesehen an allen sechsundsechzig Farben der
         // Item-Liste - keine einzige Ausnahme. Die Regel steht trotzdem nur als
-        // zusaetzliche Kandidatin da: Findet sich unter ihr kein Preis, greift die
-        // gewoehnliche Bildung weiterhin
+        // zusätzliche Kandidatin da: Findet sich unter ihr kein Preis, greift die
+        // gewöhnliche Bildung weiterhin
         String dye = dyeIdFor(displayName);
         if (dye != null) candidates.add(dye);
         String id = idFromDisplayName(displayName);
@@ -512,7 +512,7 @@ public final class RareLootParser {
     /** "3" und "Ghost" werden zu 3x "Ghost Shard" mit der Kennung SHARD_GHOST */
     private static Drop shardDrop(String amountText, String shardName) {
         int amount = 1;
-        // "2", "x2", "2x" und "1,234": nur die Ziffern zaehlen. "a" und "an" haben keine und bleiben bei eins
+        // "2", "x2", "2x" und "1,234": nur die Ziffern zählen. "a" und "an" haben keine und bleiben bei eins
         String digits = amountText == null ? "" : amountText.replaceAll("[^0-9]", "");
         if (!digits.isEmpty()) {
             try {
@@ -525,13 +525,13 @@ public final class RareLootParser {
         String key = trimUnderscores(NOT_ID_CHARS.matcher(name.toUpperCase(Locale.US)).replaceAll("_"));
         List<String> candidates = new ArrayList<>(1);
         if (!key.isEmpty()) {
-            // Prismarin bekommt seine gewoehnliche Kennung, damit der Jagd-Zaehler es auslaesst
+            // Prismarin bekommt seine gewöhnliche Kennung, damit der Jagd-Zähler es auslässt
             candidates.add(NOT_HUNTING.contains(key) ? key + "_SHARD" : SHARD_PREFIX + key);
         }
         return new Drop(name + " Shard", amount, null, candidates);
     }
 
-    /** Ohne Ausrufezeichen, Klammern und Artikel. Null fuer Zeilen, die kein Fund sind */
+    /** Ohne Ausrufezeichen, Klammern und Artikel. Null für Zeilen, die kein Fund sind */
     private static String cleanDropName(String text) {
         String clean = text.trim();
         if (clean.endsWith("!")) clean = clean.substring(0, clean.length() - 1).trim();
@@ -545,7 +545,7 @@ public final class RareLootParser {
 
         // Blanke Coins sind kein Gegenstand und haben keinen Preis. Bis 1.7.13 fiel
         // deshalb alles mit "coin" darin weg - und damit auch der Rusty Coin, den man
-        // angelt und der im Basar 20k bringt. Weg faellt jetzt nur, was selbst nichts
+        // angelt und der im Basar 20k bringt. Weg fällt jetzt nur, was selbst nichts
         // als Coins ist: "2,000 Coins" ja, "Rusty Coin" nein
         String ohneZahlen = clean.replaceAll("[\\d.,]", "").trim();
         if (ohneZahlen.equalsIgnoreCase("coin") || ohneZahlen.equalsIgnoreCase("coins")) return null;
@@ -564,7 +564,7 @@ public final class RareLootParser {
         return rest.isEmpty() ? null : "DYE_" + rest;
     }
 
-    /** "Enchanted Diamond" wird zu ENCHANTED_DIAMOND - so heisst es im Basar */
+    /** "Enchanted Diamond" wird zu ENCHANTED_DIAMOND - so heißt es im Basar */
     public static String idFromDisplayName(String displayName) {
         if (displayName == null) return null;
         String id = COLOUR_CODE.matcher(displayName).replaceAll("");

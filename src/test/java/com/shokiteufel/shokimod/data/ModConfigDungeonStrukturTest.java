@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wie der Editor die Konfiguration sieht (derselbe Weg wie beim Oeffnen des Fensters): ikohS hat die Unterkategorien Dungeon und The Mist; die
+ * Wie der Editor die Konfiguration sieht (derselbe Weg wie beim Öffnen des Fensters): ikohS hat die Unterkategorien Dungeon und The Mist; die
  * Funny Map und die Stern-Mobs sind einklappbare Gruppen in Dungeon, keine Kategorien. MoulConfig kennt nur zwei Ebenen von Kategorien und
- * meldet eine dritte als Warnung ("double recursive sub category"), die Gruppen dagegen duerfen verschachtelt sein.
+ * meldet eine dritte als Warnung ("double recursive sub category"), die Gruppen dagegen dürfen verschachtelt sein.
  */
 class ModConfigDungeonStrukturTest {
 
@@ -97,7 +97,7 @@ class ModConfigDungeonStrukturTest {
         Ergebnis e = verarbeiten();
         ProcessedCategory dungeon = nach(e, "IkohSCategory.dungeon");
         assertNotNull(dungeon);
-        // Die Gruppen der Funny Map (Position and size, General ...) haengen in der Gruppe Funny Map: ihre accordionId ist die der aeusseren Gruppe
+        // Die Gruppen der Funny Map (Position and size, General ...) hängen in der Gruppe Funny Map: ihre accordionId ist die der äußeren Gruppe
         int verschachtelt = 0;
         for (ProcessedOption o : dungeon.getOptions()) {
             String editor = o.getEditor() == null ? "" : o.getEditor().getClass().getSimpleName();

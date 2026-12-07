@@ -7,11 +7,11 @@ import java.util.Locale;
  *
  * Hideyhos verstecken sich; wer sie sucht, will Umriss und Linie, sonst nichts.
  * Das ist genau das, was ein Eintrag "Hideyho" in "Your Mobs" mit Highlight und
- * Line taete - nur ohne dass man ihn anlegen, faerben und pflegen muss. Ein
+ * Line täte - nur ohne dass man ihn anlegen, färben und pflegen muss. Ein
  * Schalter im versteckten Bereich, fertig.
  *
- * Sparkling-Hideyhos gehoeren weiter dem Sparkling-Eintrag; der laeuft zuerst
- * und faengt sie, bevor dieser hier sie sieht.
+ * Sparkling-Hideyhos gehören weiter dem Sparkling-Eintrag; der läuft zuerst
+ * und fängt sie, bevor dieser hier sie sieht.
  */
 public final class HideyhoTarget implements MobVisual {
 

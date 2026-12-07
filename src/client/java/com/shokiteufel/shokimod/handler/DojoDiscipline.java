@@ -16,8 +16,8 @@ import java.util.Locale;
  * (Wood, Iron, Gold, Diamond). Treffen darf man jeden nur mit dem passenden Schwert; ein falscher Schlag kostet Punkte. Der Helfer umrandet die Zombies, die zu
  * dem Schwert in der Hand passen, in der Farbe dieses Schwerts - wechselt man das Schwert, wechselt der Umriss.
  *
- * Der Name steht nicht am Zombie selbst, sondern an einem Armor Stand darueber (DojoNames). Die Zuordnung und das Schwert sind rein und ohne Spiel pruefbar;
- * {@link #mark} laeuft im Tick der Mob-Markierung (EntityHighlightManager) und schreibt nur in dessen Umriss-Mengen.
+ * Der Name steht nicht am Zombie selbst, sondern an einem Armor Stand darüber (DojoNames). Die Zuordnung und das Schwert sind rein und ohne Spiel prüfbar;
+ * {@link #mark} läuft im Tick der Mob-Markierung (EntityHighlightManager) und schreibt nur in dessen Umriss-Mengen.
  */
 public final class DojoDiscipline {
 
@@ -39,7 +39,7 @@ public final class DojoDiscipline {
         }
     }
 
-    /** Wie viele Zeilen das Protokoll hoechstens schreibt: Es soll zeigen, ob die Namen gefunden werden, nicht jeden Tick fuellen */
+    /** Wie viele Zeilen das Protokoll höchstens schreibt: Es soll zeigen, ob die Namen gefunden werden, nicht jeden Tick füllen */
     private static final int LOG_MAX = 12;
     private static int logged = 0;
     private static String lastLog = "";
@@ -53,7 +53,7 @@ public final class DojoDiscipline {
     static Sword needed(String zombieName) {
         if (zombieName == null) return null;
         String text = DojoNames.plain(zombieName);
-        // Nur die Buchstaben zaehlen: Das Zeichen vor dem Namen (Untoten-Symbol) und die Abstaende sind Beiwerk
+        // Nur die Buchstaben zählen: Das Zeichen vor dem Namen (Untoten-Symbol) und die Abstände sind Beiwerk
         StringBuilder letters = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -88,7 +88,7 @@ public final class DojoDiscipline {
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Laeuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Discipline? */
+    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Discipline? */
     public static boolean active() {
         return FeatureGate.dojoDiscipline() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.DISCIPLINE;
     }
@@ -117,14 +117,14 @@ public final class DojoDiscipline {
         log(scene.zombies().size(), named, marked, held, scene);
     }
 
-    /** Das Protokoll: wenn sich der Stand aendert, hoechstens zwolfmal; ohne Zeile zu "Zombies, aber keine Namen" bliebe ein falsches Namensformat unsichtbar */
+    /** Das Protokoll: wenn sich der Stand ändert, höchstens zwolfmal; ohne Zeile zu "Zombies, aber keine Namen" bliebe ein falsches Namensformat unsichtbar */
     private static void log(int zombies, int named, int marked, Sword held, DojoNames.Scene scene) {
         if (logged >= LOG_MAX) return;
         String key = zombies + "/" + named + "/" + marked + "/" + held;
         if (key.equals(lastLog)) return;
         lastLog = key;
         logged++;
-        // Kein Name erkannt: ein paar Namen aus der Naehe zeigen, damit das Format sichtbar wird
+        // Kein Name erkannt: ein paar Namen aus der Nähe zeigen, damit das Format sichtbar wird
         String sample = named == 0 ? DojoNames.sample(scene.stands()) : "";
         ShokiMod.LOGGER.info("[Dojo] Discipline: {} zombies, {} with a sword name, {} outlined, sword in hand {}{}",
                 zombies, named, marked, held == null ? "none of the four" : held, sample);

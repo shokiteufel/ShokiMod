@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4): Player Messages und Translator im Chat-Weg ({@link ChatFilterEngine#decide}): wann eine Zeile ersetzt wird, wann sie bleibt, und was der Klick traegt.
+ * Chat (Teil 4): Player Messages und Translator im Chat-Weg ({@link ChatFilterEngine#decide}): wann eine Zeile ersetzt wird, wann sie bleibt, und was der Klick trägt.
  */
 class ChatPlayerMessagesWayTest {
 
@@ -113,7 +113,7 @@ class ChatPlayerMessagesWayTest {
         assertEquals(normal("§8[§6290§8]§r §blrg89§f: a"), replaced(decide(RANKED, c, SKYBLOCK)).legacy());
     }
 
-    // ---- der Klick zum Uebersetzen ----
+    // ---- der Klick zum Übersetzen ----
 
     private static int numberIn(StyledText line) {
         ClickEvent click = line.firstClick();
@@ -172,7 +172,7 @@ class ChatPlayerMessagesWayTest {
 
     @Test
     void theSwitchesKeepTheirOwnEffects() {
-        // Der Klick allein aendert den Text nicht; das Umbauen allein haengt keinen Klick an
+        // Der Klick allein ändert den Text nicht; das Umbauen allein hängt keinen Klick an
         StyledText clickOnly = replaced(decide(RANKED, config(x -> x.translator.translateOnClick = true), SKYBLOCK));
         assertEquals(line(RANKED).plain(), clickOnly.plain());
         StyledText formatOnly = replaced(decide(RANKED, config(ChatPlayerMessagesWayTest::reversed), SKYBLOCK));

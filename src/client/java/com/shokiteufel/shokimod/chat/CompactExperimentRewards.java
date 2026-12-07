@@ -12,9 +12,9 @@ import java.util.regex.Pattern;
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactExperimentRewards}). Von dort stammt die Regel: Sie gilt nur, solange der Experimentation Table (oder eines
  * seiner Spiele: Superpairs, Chronomatron, Ultrasequencer) in den letzten drei Sekunden offen war; die Zeile "You claimed the X rewards!" und jede Zeile "+..." danach
  * werden ausgeblendet und gemerkt, und 100 Millisekunden nach der letzten Belohnung steht die Zeile mit dem Anspruch da, mit den Belohnungen beim Zeigen. Die
- * Umsetzung ist eigene Arbeit: Java, die Uhr ist der Tick des Chats ({@code poll}) statt einer verzoegerten Aufgabe, und zwei Abweichungen: Eine Belohnung zaehlt
- * erst, wenn die Zeile mit dem Anspruch vorher kam (sonst verschwaenden alle Zeilen "+..." der drei Sekunden), und kommt nach dem Anspruch eine Sekunde lang keine
- * Belohnung, wird die Zeile mit dem Anspruch unveraendert nachgeschrieben, damit nichts verloren geht.
+ * Umsetzung ist eigene Arbeit: Java, die Uhr ist der Tick des Chats ({@code poll}) statt einer verzögerten Aufgabe, und zwei Abweichungen: Eine Belohnung zählt
+ * erst, wenn die Zeile mit dem Anspruch vorher kam (sonst verschwänden alle Zeilen "+..." der drei Sekunden), und kommt nach dem Anspruch eine Sekunde lang keine
+ * Belohnung, wird die Zeile mit dem Anspruch unverändert nachgeschrieben, damit nichts verloren geht.
  */
 final class CompactExperimentRewards {
 
@@ -40,7 +40,7 @@ final class CompactExperimentRewards {
         return claim != null;
     }
 
-    /** Eine Zeile; null heisst, sie geht den Filter nichts an. {@code windowOpen}: war der Experimentation Table gerade offen? */
+    /** Eine Zeile; null heißt, sie geht den Filter nichts an. {@code windowOpen}: war der Experimentation Table gerade offen? */
     ChatVerdict line(Incoming in, boolean windowOpen, long now) {
         if (!windowOpen) return null;
         String plain = in.plain;

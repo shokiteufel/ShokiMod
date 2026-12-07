@@ -32,7 +32,7 @@ public final class ChatRuleHandler {
     }
 
     /**
-     * @return false, wenn die Originalnachricht unterdrueckt werden soll
+     * @return false, wenn die Originalnachricht unterdrückt werden soll
      */
     public static boolean handleMessage(Component message, String formatted, String plain) {
         var rules = ModConfig.INSTANCE.chat.chatRules;
@@ -43,7 +43,7 @@ public final class ChatRuleHandler {
         boolean keepOriginal = true;
 
         // Regeln, die eine vorherige gesperrt hat. Die Reihenfolge der Liste entscheidet
-        // also, wer zuerst zuschlaegt und damit wen aussperren darf
+        // also, wer zuerst zuschlägt und damit wen aussperren darf
         Set<String> blocked = new HashSet<>();
 
         for (ChatRule rule : rules) {
@@ -77,7 +77,7 @@ public final class ChatRuleHandler {
         }
 
         if (!rule.announcement.isBlank()) {
-            // Die Dauer stellt man je Regel ein und sie geht vor; das Aussehen ist eines fuer alle Regeln
+            // Die Dauer stellt man je Regel ein und sie geht vor; das Aussehen ist eines für alle Regeln
             DropBanner.show(ModConfig.INSTANCE.chat.banner.designOrDefault(ModConfig.INSTANCE.chat.announcementDesign),
                     "", ChatRule.applyGroups(rule.announcement, matcher), "", "", 0xFFFFFF, ItemStack.EMPTY, 0d,
                     rule.announcementMillis);
@@ -95,7 +95,7 @@ public final class ChatRuleHandler {
         }
 
         if (!rule.soundFile.isBlank()) {
-            // Jede Regel ist ein eigener Kanal - zwei Treffer kurz nacheinander sollen beide hoerbar sein
+            // Jede Regel ist ein eigener Kanal - zwei Treffer kurz nacheinander sollen beide hörbar sein
             CustomSoundPlayer.play(rule.soundFile, AlertVolume.scale(rule.volume), rule);
         }
     }

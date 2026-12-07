@@ -22,10 +22,10 @@ import java.util.Locale;
 public class CustomMob implements MobVisual {
 
     /**
-     * Die Muster fuer das Aufraeumen von Namen, einmal gebaut.
+     * Die Muster für das Aufräumen von Namen, einmal gebaut.
      *
-     * String.replaceAll kompiliert sein Muster bei jedem Aufruf neu. Das faellt hier
-     * je Mob, je Regel und je Tick an - gemessen dreimal so teuer wie noetig.
+     * String.replaceAll kompiliert sein Muster bei jedem Aufruf neu. Das fällt hier
+     * je Mob, je Regel und je Tick an - gemessen dreimal so teuer wie nötig.
      */
     private static final java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("§.");
     private static final java.util.regex.Pattern INVISIBLE_CHARS = java.util.regex.Pattern.compile("[\\p{Cf}\\p{Co}]");
@@ -206,7 +206,7 @@ public class CustomMob implements MobVisual {
             return "";
         }
         // Dieselben Schritte wie zuvor, nur mit vorbereiteten Mustern: String.replaceAll
-        // baut sein Muster bei jedem Aufruf neu, und das faellt je Mob und Tick an
+        // baut sein Muster bei jedem Aufruf neu, und das fällt je Mob und Tick an
         String out = raw;
         if (out.indexOf('§') >= 0) out = COLOUR_CODE.matcher(out).replaceAll("");
         out = INVISIBLE_CHARS.matcher(out).replaceAll("");
@@ -231,7 +231,7 @@ public class CustomMob implements MobVisual {
     /**
      * NAME モードの照合。両辺を同じ土俵に載せてから比べる
      *
-     * Das eigene Muster aendert sich nur, wenn man es in den Einstellungen anfasst -
+     * Das eigene Muster ändert sich nur, wenn man es in den Einstellungen anfasst -
      * aufbereitet wird es deshalb einmal und nicht bei jedem Mob in jedem Tick.
      */
     public boolean matches(String rawName) {
@@ -242,10 +242,10 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * Ein Name, aufbereitet fuer {@link #matchesNormalized}: ohne Farbcodes und unsichtbare Zeichen, kleingeschrieben.
+     * Ein Name, aufbereitet für {@link #matchesNormalized}: ohne Farbcodes und unsichtbare Zeichen, kleingeschrieben.
      *
-     * Der Name eines Namensschilds ist fuer jede Regel derselbe. Wer viele Regeln gegen einen Namen prueft, bereitet ihn
-     * deshalb einmal auf - vorher tat das jede Regel fuer sich, je Namensschild und Tick.
+     * Der Name eines Namensschilds ist für jede Regel derselbe. Wer viele Regeln gegen einen Namen prüft, bereitet ihn
+     * deshalb einmal auf - vorher tat das jede Regel für sich, je Namensschild und Tick.
      */
     public static String haystack(String rawName) {
         return normalize(rawName).toLowerCase(Locale.ROOT);
@@ -258,9 +258,9 @@ public class CustomMob implements MobVisual {
             return false;
         }
 
-        // Ganze Woerter, nicht Teile davon: "Rat" ist die Ratte, nicht der "Lift Operator" (ope-rat-or). Die Regel "Rat" hatte im Garden
-        // einen Besucher mit Namensschild und Kasten versehen. Zaehlt nur an den Raendern des Musters, die selbst Buchstabe oder Ziffer sind:
-        // ein Muster, das mit einer Klammer oder einem Satzzeichen anfaengt oder aufhoert, bleibt, wie es war
+        // Ganze Wörter, nicht Teile davon: "Rat" ist die Ratte, nicht der "Lift Operator" (ope-rat-or). Die Regel "Rat" hatte im Garden
+        // einen Besucher mit Namensschild und Kasten versehen. Zählt nur an den Rändern des Musters, die selbst Buchstabe oder Ziffer sind:
+        // ein Muster, das mit einer Klammer oder einem Satzzeichen anfängt oder aufhört, bleibt, wie es war
         char first = needle.charAt(0);
         char last = needle.charAt(needle.length() - 1);
         int from = 0;
@@ -275,7 +275,7 @@ public class CustomMob implements MobVisual {
         }
     }
 
-    /** Das eigene Muster, normalisiert und kleingeschrieben - gemerkt, bis es sich aendert */
+    /** Das eigene Muster, normalisiert und kleingeschrieben - gemerkt, bis es sich ändert */
     private String preparedNeedle() {
         String raw = pattern == null ? "" : pattern;
         // Referenzvergleich reicht nicht: Gson legt beim Laden einen neuen String an

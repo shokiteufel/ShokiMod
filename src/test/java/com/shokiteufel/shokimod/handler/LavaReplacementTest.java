@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava to Water, die Fassung von SkyHanni (1.12.2026, Wunsch des Users: "in normalen Bereich das Lava to Water von SH kopieren"): wann sie gilt (SkyBlock, Schalter, ueberall oder
- * auf den gewaehlten Inseln), welches Modell sie liefert (das von Wasser in der undurchsichtigen Schicht) und wann der Tick neu bauen laesst (auch beim Wechsel der Welt und der Insel).
+ * Fishing > Lava to Water, die Fassung von SkyHanni (1.12.2026, Wunsch des Users: "in normalen Bereich das Lava to Water von SH kopieren"): wann sie gilt (SkyBlock, Schalter, überall oder
+ * auf den gewählten Inseln), welches Modell sie liefert (das von Wasser in der undurchsichtigen Schicht) und wann der Tick neu bauen lässt (auch beim Wechsel der Welt und der Insel).
  */
 class LavaReplacementTest {
 
@@ -105,7 +105,7 @@ class LavaReplacementTest {
     // ------------------------------------------------------------------ das Modell
 
     private static FluidModel model() {
-        // Die Teile sind fuer den Austausch der Schicht gleichgueltig, solange sie unveraendert uebernommen werden
+        // Die Teile sind für den Austausch der Schicht gleichgültig, solange sie unverändert übernommen werden
         return new FluidModel(null, null, null, null, null);
     }
 

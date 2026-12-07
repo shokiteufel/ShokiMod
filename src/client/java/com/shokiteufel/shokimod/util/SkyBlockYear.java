@@ -9,15 +9,15 @@ import java.util.Map;
 /**
  * Das SkyBlock-Jahr zu einem Zeitpunkt - und wer es regiert.
  *
- * Ein Jahr dauert 124 Stunden echter Zeit: zwoelf Monate zu 31 Tagen, ein Tag zwanzig
+ * Ein Jahr dauert 124 Stunden echter Zeit: zwölf Monate zu 31 Tagen, ein Tag zwanzig
  * Minuten. Gerechnet wird vom Anfang des ersten Jahres aus, und das liegt fest; Hypixel
  * verschiebt es nicht. Gegengerechnet am 03.10.2026 mit der Wahl-Schnittstelle: Die
- * Formel ergibt Jahr 517, und dort steht ein Buergermeister, der im Jahr 516 gewaehlt
- * wurde - gewaehlt wird im Spaetsommer, angetreten wird im Jahr darauf. Beides passt.
+ * Formel ergibt Jahr 517, und dort steht ein Bürgermeister, der im Jahr 516 gewählt
+ * wurde - gewählt wird im Spätsommer, angetreten wird im Jahr darauf. Beides passt.
  *
- * Wer gerade regiert, steht in einer Liste, die ohne Schluessel abrufbar ist. Vergangene
- * Buergermeister fuehrt sie nicht; deshalb schreibt die Mod sie beim Tageswechsel selbst
- * mit, solange sie laeuft.
+ * Wer gerade regiert, steht in einer Liste, die ohne Schlüssel abrufbar ist. Vergangene
+ * Bürgermeister führt sie nicht; deshalb schreibt die Mod sie beim Tageswechsel selbst
+ * mit, solange sie läuft.
  */
 public final class SkyBlockYear {
 
@@ -47,20 +47,20 @@ public final class SkyBlockYear {
         return EPOCH + (long) (year - 1) * YEAR_MILLIS;
     }
 
-    /** Der Buergermeister, der gerade regiert - oder "" */
+    /** Der Bürgermeister, der gerade regiert - oder "" */
     public static String mayor() {
         String name = ELECTION.get("mayor");
         return name == null ? "" : name;
     }
 
-    /** Die Vergünstigungen des laufenden Buergermeisters, mit Komma getrennt - oder "" */
+    /** Die Vergünstigungen des laufenden Bürgermeisters, mit Komma getrennt - oder "" */
     public static String perks() {
         String perks = ELECTION.get("perks");
         return perks == null ? "" : perks;
     }
 
     /**
-     * Gilt dieser Perk gerade - als Perk des Buergermeisters oder als der des Ministers? Der Name wird ohne Beachtung der Gross- und Kleinschreibung verglichen ("Pest Eradicator").
+     * Gilt dieser Perk gerade - als Perk des Bürgermeisters oder als der des Ministers? Der Name wird ohne Beachtung der Groß- und Kleinschreibung verglichen ("Pest Eradicator").
      * Solange die Wahl-API nicht geladen ist, gilt keiner.
      */
     public static boolean hasPerk(String name) {
@@ -68,7 +68,7 @@ public final class SkyBlockYear {
         return perkIn(perks(), ELECTION.get("ministerPerk"), name);
     }
 
-    /** Rein: Steht der Perk in der Liste des Buergermeisters (mit Komma getrennt) oder ist es der des Ministers? */
+    /** Rein: Steht der Perk in der Liste des Bürgermeisters (mit Komma getrennt) oder ist es der des Ministers? */
     static boolean perkIn(String mayorPerks, String ministerPerk, String name) {
         if (name == null || name.isBlank()) return false;
         String wanted = name.trim();
@@ -95,7 +95,7 @@ public final class SkyBlockYear {
 
         JsonObject election = mayor.getAsJsonObject("election");
         if (election != null && election.has("year")) {
-            // Gewaehlt wird im Spaetsommer, regiert wird das Jahr darauf
+            // Gewählt wird im Spätsommer, regiert wird das Jahr darauf
             out.put("year", String.valueOf(election.get("year").getAsInt() + 1));
         }
 

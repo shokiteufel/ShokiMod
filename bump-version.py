@@ -1,11 +1,11 @@
-"""Zaehlt die Versionsnummer eine Stelle hoch.
+"""Zählt die Versionsnummer eine Stelle hoch.
 
-Gezaehlt wird zur Basis 20 statt zur Basis 10: eine Stelle laeuft von 0 bis 19
-und traegt danach in die naechsthoehere weiter. 1.0.19 wird also zu 1.1.0,
+Gezählt wird zur Basis 20 statt zur Basis 10: eine Stelle läuft von 0 bis 19
+und trägt danach in die nächsthöhere weiter. 1.0.19 wird also zu 1.1.0,
 nicht zu 1.0.20, und 1.19.0 wird zu 2.0.0.
 
 Aufruf im Projektverzeichnis:  python bump-version.py
-Nur anzeigen, nichts aendern:  python bump-version.py --dry-run
+Nur anzeigen, nichts ändern:  python bump-version.py --dry-run
 """
 import io
 import re

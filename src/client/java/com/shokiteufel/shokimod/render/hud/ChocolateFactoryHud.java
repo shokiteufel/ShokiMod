@@ -9,7 +9,7 @@ import java.util.List;
  * Der Kasten zu Chocolate Factory stats (Inventory > Chocolate Factory): die Zahlen der Fabrik, solange {@code /cf} offen ist (siehe {@link ChocolateFactory}).
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht immer an seiner Standardlage links neben dem Fenster und taucht <b>nicht im HUD-Editor</b> auf (Wunsch des Users, 5.12.: "es reicht mit der
- * Standard-Position, dass es immer da ist, sonst wird /shoki hud so zugemuellt"; siehe {@link SafariHud.Panel#editable()}). Die Zeilen tragen ihre Farben im Text (§-Codes), wie bei SkyHanni.
+ * Standard-Position, dass es immer da ist, sonst wird /shoki hud so zugemüllt"; siehe {@link SafariHud.Panel#editable()}). Die Zeilen tragen ihre Farben im Text (§-Codes), wie bei SkyHanni.
  */
 public final class ChocolateFactoryHud {
 

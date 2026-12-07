@@ -42,7 +42,7 @@ class FrozenBlazeTribeMemberTest {
 
     @Test
     void withoutTheSetNothingIsHidden() {
-        // Das Set ist im Test nie an: der billige Schalter vorweg haelt die Zeile
+        // Das Set ist im Test nie an: der billige Schalter vorweg hält die Zeile
         assertFalse(FrozenBlaze.hidesTribeMember("The Agarimoo's fumes are damaging you!"));
     }
 }

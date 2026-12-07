@@ -29,11 +29,11 @@ import java.util.function.Function;
  *
  * <p>Wunsch des Users (30.11.): eine Karte der Crystal Hollows unter Mining > Map, dazu "Mark your own founds" und "Get Structure Coordinates from Chat", mit denselben Farben wie
  * in Skyblocker. Die Idee und die Wege sind die von Skyblockers {@code CrystalsLocationsManager} (LGPL-3.0, am 30.11.2026 gelesen): Die Zone in der Seitenleiste ist ein Fund, eine
- * Chatzeile eines NPCs oder eines Kristalls bestaetigt ihn und setzt ihn auf die eigene Stelle, und ein Ort, der schon dasteht, wird nicht mehr verschoben. Die Umsetzung ist eigenes
+ * Chatzeile eines NPCs oder eines Kristalls bestätigt ihn und setzt ihn auf die eigene Stelle, und ein Ort, der schon dasteht, wird nicht mehr verschoben. Die Umsetzung ist eigenes
  * Java. Anders als dort geht nichts an einen Server: Die Orte stehen nur hier, bis man die Lobby wechselt (jede Lobby hat ihre eigenen).
  *
  * <p>Die Orte liegen in einer Tabelle je Ort; was die Bilder und Beschriftungen jedes Bild brauchen ({@link #snapshot}), liegt fertig in einem Feld und wird nur bei einer
- * Aenderung neu gebaut. Die Beschriftung mit der Entfernung wird alle halbe Sekunde neu geschrieben, nicht in jedem Bild.
+ * Änderung neu gebaut. Die Beschriftung mit der Entfernung wird alle halbe Sekunde neu geschrieben, nicht in jedem Bild.
  */
 public final class CrystalMap {
 
@@ -41,7 +41,7 @@ public final class CrystalMap {
     static final int ZONE_TICKS = 40;
     /** Alle halbe Sekunde: die Entfernung in den Beschriftungen */
     static final int LABEL_TICKS = 10;
-    /** Ein "Unknown" naeher als so viele Bloecke an einem benannten Ort ist derselbe Ort und faellt weg */
+    /** Ein "Unknown" näher als so viele Blöcke an einem benannten Ort ist derselbe Ort und fällt weg */
     static final double UNKNOWN_NEAR = 50.0;
     /** Zwischen zwei Zeilen im Party-Chat vergehen so viele Ticks (1,5 Sekunden): Hypixel bremst, wer zu schnell schreibt */
     static final int SHARE_GAP_TICKS = 30;
@@ -55,7 +55,7 @@ public final class CrystalMap {
         public final BlockPos pos;
         /** Die Farbe mit Deckkraft */
         public final int argb;
-        /** Durch eine Chatzeile bestaetigt (dann steht er auf der Stelle, an der man war) */
+        /** Durch eine Chatzeile bestätigt (dann steht er auf der Stelle, an der man war) */
         public final boolean verified;
         private String label;
 
@@ -77,13 +77,13 @@ public final class CrystalMap {
     }
 
     private static final Map<Place, Found> FOUND = new EnumMap<>(Place.class);
-    /** Die Orte als Feld, fertig fuer jeden, der in jedem Bild liest; neu gebaut bei jeder Aenderung */
+    /** Die Orte als Feld, fertig für jeden, der in jedem Bild liest; neu gebaut bei jeder Änderung */
     private static Found[] snapshot = new Found[0];
     private static String lobby = "";
     private static int ticks = 0;
     /** Die Zeilen, die noch in den Party-Chat gehen sollen */
     private static final ArrayDeque<String> OUTBOX = new ArrayDeque<>();
-    /** Ticks seit der letzten Zeile im Party-Chat, bis {@link #SHARE_GAP_TICKS}; zaehlt immer, auch bei leerer Schlange - so gilt der Abstand auch zwischen zwei Befehlen */
+    /** Ticks seit der letzten Zeile im Party-Chat, bis {@link #SHARE_GAP_TICKS}; zählt immer, auch bei leerer Schlange - so gilt der Abstand auch zwischen zwei Befehlen */
     private static int sendWait = SHARE_GAP_TICKS;
 
     private CrystalMap() {
@@ -102,7 +102,7 @@ public final class CrystalMap {
         return GameState.Server.isSkyblock() && ModConstants.MAP_CRYSTAL_HOLLOWS.equals(GameState.Server.map);
     }
 
-    /** Die gefundenen Orte als Feld - nicht veraendern. Gebaut bei jeder Aenderung, nicht bei jedem Aufruf */
+    /** Die gefundenen Orte als Feld - nicht verändern. Gebaut bei jeder Änderung, nicht bei jedem Aufruf */
     public static Found[] snapshot() {
         return snapshot;
     }
@@ -138,7 +138,7 @@ public final class CrystalMap {
         String now = id == null ? "" : id;
         if (now.equals(lobby)) return false;
         lobby = now;
-        // Was noch in den Party-Chat sollte, gehoerte zur alten Lobby
+        // Was noch in den Party-Chat sollte, gehörte zur alten Lobby
         OUTBOX.clear();
         if (FOUND.isEmpty()) return false;
         clear();
@@ -155,7 +155,7 @@ public final class CrystalMap {
         return null;
     }
 
-    /** Ein Ort, in dessen Zone man steht: gemerkt auf der eigenen Stelle, aber nur, wenn er noch fehlt - sonst wuerde ein gemerkter Ort wandern. @return ob er neu war */
+    /** Ein Ort, in dessen Zone man steht: gemerkt auf der eigenen Stelle, aber nur, wenn er noch fehlt - sonst würde ein gemerkter Ort wandern. @return ob er neu war */
     static boolean markZone(Place zone, int x, int y, int z) {
         if (FOUND.containsKey(zone)) return false;
         add(zone, x, y, z, false);
@@ -166,7 +166,7 @@ public final class CrystalMap {
 
     /**
      * Eine Chatzeile (ohne Farbcodes) - vom NetworkHandler. Mit "Mark your own founds": Sagt sie, dass man bei einem Ort ist, wird er auf die eigene Stelle gesetzt. Mit "Get Structure
-     * Coordinates from Chat": Nennt sie Koordinaten in den Crystal Hollows, wird der Ort gemerkt oder ein Menue gezeigt.
+     * Coordinates from Chat": Nennt sie Koordinaten in den Crystal Hollows, wird der Ort gemerkt oder ein Menü gezeigt.
      */
     public static void onChatMessage(String plain) {
         if (plain == null || !inHollows()) return;
@@ -184,13 +184,13 @@ public final class CrystalMap {
         NOTHING,
         /** Die Nachricht nannte den Ort: er ist gemerkt */
         ADDED,
-        /** Die Nachricht nannte nur Zahlen: eine Zeile mit Knoepfen fragt, was es ist */
+        /** Die Nachricht nannte nur Zahlen: eine Zeile mit Knöpfen fragt, was es ist */
         MENU
     }
 
     /**
      * Koordinaten aus dem Chat. Nennt die Nachricht den Ort, wird er gleich gemerkt - aber nur, wenn er noch fehlt: ein gemerkter Ort wandert nie, damit er nicht durch eine
-     * spaetere Nachricht verschoben wird. Nennt sie nur Zahlen, erscheint eine Zeile "Mark (x y z) as: [Ort] [Ort] ..." mit einem Knopf je Ort, der noch fehlt (wie in Skyblocker, auch
+     * spätere Nachricht verschoben wird. Nennt sie nur Zahlen, erscheint eine Zeile "Mark (x y z) as: [Ort] [Ort] ..." mit einem Knopf je Ort, der noch fehlt (wie in Skyblocker, auch
      * mit "Unknown"); fehlt keiner mehr, bleibt es still.
      */
     static ChatOutcome fromChat(String plain) {
@@ -215,7 +215,7 @@ public final class CrystalMap {
 
     /**
      * Eine Zeile, die einen Ort belegt (ein NPC spricht, ein Kristall wird gemeldet): Der Ort steht von da an auf der eigenen Stelle - genauer, als wenn nur die Zone gelesen
-     * wurde. Ein Ort, der schon so bestaetigt ist, bleibt, wo er ist. @return ob sich etwas geaendert hat
+     * wurde. Ein Ort, der schon so bestätigt ist, bleibt, wo er ist. @return ob sich etwas geändert hat
      */
     static boolean verifyFromLine(String plain, int x, int y, int z) {
         for (Place place : Place.values()) {
@@ -230,7 +230,7 @@ public final class CrystalMap {
 
     // ------------------------------------------------------------------ Zustand
 
-    /** Einen Ort setzen (oder ersetzen). Ein benannter Ort nimmt ein "Unknown" in seiner Naehe mit: Es war derselbe */
+    /** Einen Ort setzen (oder ersetzen). Ein benannter Ort nimmt ein "Unknown" in seiner Nähe mit: Es war derselbe */
     static void add(Place place, int x, int y, int z, boolean verified) {
         FOUND.put(place, new Found(place, x, y, z, verified));
         if (place.real()) removeUnknownNear(x, y, z);
@@ -263,7 +263,7 @@ public final class CrystalMap {
         snapshot = FOUND.values().toArray(new Found[0]);
     }
 
-    /** Die Beschriftungen neu schreiben: der Name und die Entfernung zur eigenen Stelle in Bloecken */
+    /** Die Beschriftungen neu schreiben: der Name und die Entfernung zur eigenen Stelle in Blöcken */
     static void refreshLabels(double px, double py, double pz) {
         for (Found found : snapshot) {
             double dx = found.x + 0.5 - px;
@@ -291,7 +291,7 @@ public final class CrystalMap {
     // ------------------------------------------------------------------ Teilen
 
     /**
-     * Die Zeilen fuer den Party-Chat: eine je gemerktem Ort, kurz und so, dass eine Mod den Namen und die Zahlen wieder herauslesen kann ("Jungle Temple: 500, 70, 400") - die Mod liest
+     * Die Zeilen für den Party-Chat: eine je gemerktem Ort, kurz und so, dass eine Mod den Namen und die Zahlen wieder herauslesen kann ("Jungle Temple: 500, 70, 400") - die Mod liest
      * sie mit "Get Structure Coordinates from Chat", Skyblocker erkennt sie auch. In der Reihenfolge der Liste, ohne "Unknown" (ein Ort ohne Namen sagt niemandem etwas).
      *
      * @param only nur dieser Ort; null: alle
@@ -306,15 +306,15 @@ public final class CrystalMap {
         return out;
     }
 
-    /** Zeilen in die Warteschlange zum Party-Chat legen. Sie gehen im Takt von {@link #SHARE_GAP_TICKS} Ticks hinaus, auch nach einem frueheren Befehl. @return wie viele es sind */
+    /** Zeilen in die Warteschlange zum Party-Chat legen. Sie gehen im Takt von {@link #SHARE_GAP_TICKS} Ticks hinaus, auch nach einem früheren Befehl. @return wie viele es sind */
     static int enqueue(List<String> lines) {
         OUTBOX.addAll(lines);
         return lines.size();
     }
 
     /**
-     * Jeden Tick: ist die naechste Zeile an der Reihe? Dann steht sie hier; sonst null. Zwischen zwei Zeilen liegen {@link #SHARE_GAP_TICKS} Ticks, und die Uhr laeuft auch, wenn nichts
-     * wartet: Wer den Befehl kurz nach einem frueheren noch einmal tippt, bekommt keine Zeile ohne Abstand hinterher.
+     * Jeden Tick: ist die nächste Zeile an der Reihe? Dann steht sie hier; sonst null. Zwischen zwei Zeilen liegen {@link #SHARE_GAP_TICKS} Ticks, und die Uhr läuft auch, wenn nichts
+     * wartet: Wer den Befehl kurz nach einem früheren noch einmal tippt, bekommt keine Zeile ohne Abstand hinterher.
      */
     static String pollShare() {
         if (sendWait < SHARE_GAP_TICKS) {
@@ -326,7 +326,7 @@ public final class CrystalMap {
         return OUTBOX.poll();
     }
 
-    /** Die Namen der gemerkten Orte, ohne "Unknown" - als Vorschlaege fuer {@code /shoki sharechwaypoints <Ort>} */
+    /** Die Namen der gemerkten Orte, ohne "Unknown" - als Vorschläge für {@code /shoki sharechwaypoints <Ort>} */
     public static List<String> foundLabels() {
         List<String> out = new ArrayList<>();
         for (Found found : snapshot) if (found.place.real()) out.add(found.place.label);
@@ -355,7 +355,7 @@ public final class CrystalMap {
         sayLegacy("§7Sending " + n + (n == 1 ? " place" : " places") + " to your party chat.");
     }
 
-    /** Nur fuer Tests: den Zustand vergessen, die Lobby eingeschlossen */
+    /** Nur für Tests: den Zustand vergessen, die Lobby eingeschlossen */
     static void forgetForTests() {
         OUTBOX.clear();
         sendWait = SHARE_GAP_TICKS;
@@ -365,7 +365,7 @@ public final class CrystalMap {
         ticks = 0;
     }
 
-    // ------------------------------------------------------------------ Befehle und Menues
+    // ------------------------------------------------------------------ Befehle und Menüs
 
     private static MutableComponent prefix() {
         return LegacyChat.of("§3[ShokiMod] ");
@@ -381,10 +381,10 @@ public final class CrystalMap {
     }
 
     /**
-     * Eine Chatzeile mit einem Knopf je Ort: der Name in der Farbe des Ortes in eckigen Klammern, ein Klick fuehrt den Befehl aus, den {@code command} fuer den Ort nennt. Wie die Zeile in
+     * Eine Chatzeile mit einem Knopf je Ort: der Name in der Farbe des Ortes in eckigen Klammern, ein Klick führt den Befehl aus, den {@code command} für den Ort nennt. Wie die Zeile in
      * Skyblocker ("Mark (x y z) as: [Jungle Temple] [Mines of Divan] ...").
      *
-     * @param intro Text vor den Knoepfen, mit Farbcodes
+     * @param intro Text vor den Knöpfen, mit Farbcodes
      * @param hover der Text, der beim Zeigen auf einen Knopf erscheint
      */
     static MutableComponent menu(String intro, List<Place> places, Function<Place, String> command, String hover) {
@@ -401,17 +401,17 @@ public final class CrystalMap {
         return out;
     }
 
-    /** Der Befehl, den ein Knopf "als diesen Ort markieren" ausfuehrt */
+    /** Der Befehl, den ein Knopf "als diesen Ort markieren" ausführt */
     static String addCommand(int x, int y, int z, Place place) {
         return "/shoki chwaypoint add " + x + " " + y + " " + z + " " + place.label;
     }
 
-    /** Der Befehl, den ein Knopf "diesen Ort entfernen" ausfuehrt */
+    /** Der Befehl, den ein Knopf "diesen Ort entfernen" ausführt */
     static String removeCommand(Place place) {
         return "/shoki chwaypoint remove " + place.label;
     }
 
-    /** {@code /shoki chwaypoint add}: ein Menue, als was die eigene Stelle gemerkt werden soll */
+    /** {@code /shoki chwaypoint add}: ein Menü, als was die eigene Stelle gemerkt werden soll */
     public static void commandAddHere() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -430,7 +430,7 @@ public final class CrystalMap {
         say(menu("§7Mark here (" + x + " " + y + " " + z + ") as: ", open, place -> addCommand(x, y, z, place), "Mark here"));
     }
 
-    /** {@code /shoki chwaypoint add <x> <y> <z> <Ort>}: den Ort an diese Stelle setzen (auch ein Klick auf einen Knopf der Menues kommt hierher) */
+    /** {@code /shoki chwaypoint add <x> <y> <z> <Ort>}: den Ort an diese Stelle setzen (auch ein Klick auf einen Knopf der Menüs kommt hierher) */
     public static void commandAdd(int x, int y, int z, String name) {
         Place place = CrystalPlaces.byLabel(name);
         if (place == null) {
@@ -446,7 +446,7 @@ public final class CrystalMap {
                 .append(LegacyChat.of("§7 at " + x + " " + y + " " + z + ".")));
     }
 
-    /** {@code /shoki chwaypoint remove}: ein Menue mit den Orten, die man gemerkt hat */
+    /** {@code /shoki chwaypoint remove}: ein Menü mit den Orten, die man gemerkt hat */
     public static void commandRemoveMenu() {
         List<Place> have = found();
         if (have.isEmpty()) {

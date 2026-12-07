@@ -21,30 +21,30 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * "I hate doors": die Tueren des Dungeons (Eingang, Wither, Blut) werden im Client durch Glas ersetzt. Eins zu eins von NoammAddons
- * (CC0, {@code IHateDoors.kt} samt den Mixins {@code MixinRenderSectionRegion} und {@code MixinSodiumLevelSlice}; dort gehoert es zum "cheat"-Bau).
+ * "I hate doors": die Türen des Dungeons (Eingang, Wither, Blut) werden im Client durch Glas ersetzt. Eins zu eins von NoammAddons
+ * (CC0, {@code IHateDoors.kt} samt den Mixins {@code MixinRenderSectionRegion} und {@code MixinSodiumLevelSlice}; dort gehört es zum "cheat"-Bau).
  *
  * <p>Es ist nur die Darstellung: Die Mixins tauschen den Block, den der Zeichner eines Chunk-Abschnitts beim Bauen des Netzes liest
  * ({@code RenderSectionRegion.getBlockState}, bei Sodium {@code LevelSlice.getBlockState}). Die Welt, die Kollision und alles, was der Server
- * sieht, bleiben wie sie sind. Ersetzt wird nur im Dungeon und nicht im Boss-Raum, nur in Hoehe 69 bis 72 und nur dort, wo ein Tuer-Platz des
- * Rasters liegt (jeder zweite Platz in Schritten von 16 Bloecken, ab dem ersten Raum).
+ * sieht, bleiben wie sie sind. Ersetzt wird nur im Dungeon und nicht im Boss-Raum, nur in Höhe 69 bis 72 und nur dort, wo ein Tür-Platz des
+ * Rasters liegt (jeder zweite Platz in Schritten von 16 Blöcken, ab dem ersten Raum).
  *
- * <p>Damit ein Wechsel (Einstellung, Betreten des Dungeons) sichtbar wird, markiert {@link #tick} die Abschnitte der Tueren zum Neuzeichnen -
+ * <p>Damit ein Wechsel (Einstellung, Betreten des Dungeons) sichtbar wird, markiert {@link #tick} die Abschnitte der Türen zum Neuzeichnen -
  * genau wie bei Noamm nur dort, wo sich der Block wirklich anders darstellt.
  */
 public final class IHateDoors {
 
-    /** Der Abstand zwischen zwei Rasterplaetzen: eine halbe Raumgroesse (bei Noamm {@code DungeonScanner.roomSize / 2}) */
+    /** Der Abstand zwischen zwei Rasterplätzen: eine halbe Raumgröße (bei Noamm {@code DungeonScanner.roomSize / 2}) */
     static final int TUER_SCHRITT = Raster.RAUM / 2;
     private static final int UNTEN = 69;
     private static final int OBEN = 72;
-    /** Zehn Plaetze in Schritten, dazu die zwei Bloecke einer Tuer hinter dem letzten Platz (Noamm: {@code 10 * doorStep + 2}) */
+    /** Zehn Plätze in Schritten, dazu die zwei Blöcke einer Tür hinter dem letzten Platz (Noamm: {@code 10 * doorStep + 2}) */
     private static final int GRENZE = 10 * TUER_SCHRITT + 2;
-    /** Hoehe 69 bis 72 liegt im Abschnitt mit dem Index 4 (Hoehe 64 bis 79) */
+    /** Höhe 69 bis 72 liegt im Abschnitt mit dem Index 4 (Höhe 64 bis 79) */
     private static final int ABSCHNITT_Y = 4;
 
     private static final Map<Block, BlockState> LEER = Map.of();
-    /** Welcher Block als welches Glas gezeichnet wird; wird atomar getauscht, weil die Zeichenfaeden der Chunks mitlesen */
+    /** Welcher Block als welches Glas gezeichnet wird; wird atomar getauscht, weil die Zeichenfäden der Chunks mitlesen */
     private static volatile Map<Block, BlockState> ersatz = LEER;
 
     private static int ticks;
@@ -59,11 +59,11 @@ public final class IHateDoors {
         ClientTickEvents.END_CLIENT_TICK.register(IHateDoors::tick);
     }
 
-    // ------------------------------------------------------------------ der Hook der Mixins (von den Zeichenfaeden gerufen)
+    // ------------------------------------------------------------------ der Hook der Mixins (von den Zeichenfäden gerufen)
 
     /**
-     * Der Block, den der Zeichner an dieser Stelle sehen soll. Gerufen fuer jeden Block, den der Zeichner liest: darum zuerst die billigen
-     * Fragen (ist etwas eingestellt, liegt die Hoehe richtig), dann die Zuordnung des Blocks, zuletzt der Ort.
+     * Der Block, den der Zeichner an dieser Stelle sehen soll. Gerufen für jeden Block, den der Zeichner liest: darum zuerst die billigen
+     * Fragen (ist etwas eingestellt, liegt die Höhe richtig), dann die Zuordnung des Blocks, zuletzt der Ort.
      */
     public static BlockState renderState(int x, int y, int z, BlockState original) {
         Map<Block, BlockState> karte = ersatz;
@@ -76,8 +76,8 @@ public final class IHateDoors {
     }
 
     /**
-     * Liegt diese Stelle auf einem Tuer-Platz des Rasters? Die Rechnung von Noamm: von der Ecke des ersten Raums (eins davor) an in Schritten von
-     * 16 Bloecken; ein Platz zaehlt als Tuer, wenn Zeile und Spalte zusammen ungerade sind, und die Tuer ist drei Bloecke breit.
+     * Liegt diese Stelle auf einem Tür-Platz des Rasters? Die Rechnung von Noamm: von der Ecke des ersten Raums (eins davor) an in Schritten von
+     * 16 Blöcken; ein Platz zählt als Tür, wenn Zeile und Spalte zusammen ungerade sind, und die Tür ist drei Blöcke breit.
      */
     static boolean tuerPlatz(int x, int y, int z) {
         if (y < UNTEN || y > OBEN) return false;
@@ -96,7 +96,7 @@ public final class IHateDoors {
         if (++ticks % 10 != 0) return;
         ClientLevel welt = client.level;
         if (welt == null || !FeatureGate.iHateDoors()) {
-            // Ausgeschaltet: das Glas muss wieder zur Tuer werden - die schon gebauten Abschnitte neu zeichnen lassen (nur wenn man im Dungeon stand)
+            // Ausgeschaltet: das Glas muss wieder zur Tür werden - die schon gebauten Abschnitte neu zeichnen lassen (nur wenn man im Dungeon stand)
             Map<Block, BlockState> vorher = ersatz;
             if (vorher != LEER) {
                 ersatz = LEER;
@@ -118,7 +118,7 @@ public final class IHateDoors {
             Map<Block, BlockState> vorher = ersatz;
             Map<Block, BlockState> nachher = bauen(c);
             ersatz = nachher;
-            // Noamm: eine Aenderung der Einstellung markiert die Tueren nur im Dungeon (ausserhalb gibt es keine)
+            // Noamm: eine Änderung der Einstellung markiert die Türen nur im Dungeon (außerhalb gibt es keine)
             if (imDungeon) tuerenNeuZeichnen(welt, vorher, nachher);
         } else if (imDungeon && !warImDungeon && ersatz != LEER) {
             // Beim Betreten des Dungeons waren die ersten Chunk-Abschnitte schon gebaut, bevor klar war, dass man im Dungeon steht
@@ -127,7 +127,7 @@ public final class IHateDoors {
         warImDungeon = imDungeon;
     }
 
-    /** Ein Zahlenwert, der sich aendert, sobald sich etwas an den Einstellungen aendert - so wird die Karte nicht in jedem Takt neu gebaut */
+    /** Ein Zahlenwert, der sich ändert, sobald sich etwas an den Einstellungen ändert - so wird die Karte nicht in jedem Takt neu gebaut */
     private static int unterschrift(IHateDoorsCategory c) {
         int u = (c.glassEntrance ? 1 : 0) | (c.glassWither ? 2 : 0) | (c.glassBlood ? 4 : 0);
         u = u * 32 + ordinal(c.entranceGlass);
@@ -140,7 +140,7 @@ public final class IHateDoors {
         return g == null ? GlassColour.DEFAULT.ordinal() : g.ordinal();
     }
 
-    /** Welcher Block als welches Glas gezeichnet wird, nach den Einstellungen (leer, wenn keine Tuerart gewaehlt ist) */
+    /** Welcher Block als welches Glas gezeichnet wird, nach den Einstellungen (leer, wenn keine Türart gewählt ist) */
     private static Map<Block, BlockState> bauen(IHateDoorsCategory c) {
         Map<Block, BlockState> karte = new HashMap<>();
         if (c.glassEntrance) karte.put(block("infested_chiseled_stone_bricks"), glas(c.entranceGlass));
@@ -149,7 +149,7 @@ public final class IHateDoors {
         return karte.isEmpty() ? LEER : Map.copyOf(karte);
     }
 
-    /** Ein Block ueber seinen Namen: 26.1 hat je Farbe ein Feld in {@code Blocks}, 26.2 eine Farbsammlung - nur das Register kennt in allen Fassungen denselben Weg */
+    /** Ein Block über seinen Namen: 26.1 hat je Farbe ein Feld in {@code Blocks}, 26.2 eine Farbsammlung - nur das Register kennt in allen Fassungen denselben Weg */
     private static Block block(String name) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:" + name));
     }
@@ -159,8 +159,8 @@ public final class IHateDoors {
     }
 
     /**
-     * Die Abschnitte der Tueren neu zeichnen lassen, deren Blocks sich in der Darstellung unterscheiden (vorher gegen nachher) - wie
-     * {@code invalidateDoors} bei Noamm. Eine Tuer ist drei mal drei Bloecke breit und vier hoch (Hoehe 69 bis 72).
+     * Die Abschnitte der Türen neu zeichnen lassen, deren Blocks sich in der Darstellung unterscheiden (vorher gegen nachher) - wie
+     * {@code invalidateDoors} bei Noamm. Eine Tür ist drei mal drei Blöcke breit und vier hoch (Höhe 69 bis 72).
      */
     private static void tuerenNeuZeichnen(ClientLevel welt, Map<Block, BlockState> vorher, Map<Block, BlockState> nachher) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

@@ -19,14 +19,14 @@ import java.util.Locale;
 /**
  * Der Wurf des Fire Veil Wand und was danach kommt - nach IQs "Fire Veil Overlay".
  *
- * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayFeature} und {@code FireVeilOverlayManager}. Uebernommen sind
+ * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayFeature} und {@code FireVeilOverlayManager}. Übernommen sind
  * die Zahlen und die Regeln: Der Zauber wirkt 5 Sekunden, die Flammen des Spiels werden 9 Sekunden lang ausgeblendet (solange etwas
  * Eigenes gezeichnet wird), und in den 2 Sekunden nach dem Ende steht "READY" da und einmal ein Ton. Erkannt wird der Wurf wie bei IQ:
- * Rechtsklick mit dem Stab in der Haupthand, am Item {@code FIRE_VEIL_WAND} oder - wie bei IQ als Rueckfall - am Namen.
+ * Rechtsklick mit dem Stab in der Haupthand, am Item {@code FIRE_VEIL_WAND} oder - wie bei IQ als Rückfall - am Namen.
  *
  * Anders als bei IQ: Der Wurf kommt aus dem Rechtsklick-Ereignis von Fabric statt aus einem eigenen Ereignis; ausgeblendet werden die
  * Flammen, die der Server schickt (das Partikel-Paket), nicht jede Flamme, die im Spiel entsteht - Fackeln und Feuer in der Welt
- * bleiben, wie sie sind. Die Zeiten sind Methoden mit der Uhrzeit als Parameter, damit sie sich ohne Warten pruefen lassen.
+ * bleiben, wie sie sind. Die Zeiten sind Methoden mit der Uhrzeit als Parameter, damit sie sich ohne Warten prüfen lassen.
  */
 public final class FireVeil {
 
@@ -92,7 +92,7 @@ public final class FireVeil {
      *
      * Bei IQ setzt das Widget die Zahl in jedem Tick (zwanzigmal je Sekunde), und das HUD zeichnet den gemerkten
      * Text. Rechnete der Kasten mit der Uhr jedes Bildes, sprangen die Hundertstel so schnell, dass man sie nicht lesen
-     * kann; hier wechselt die Zahl in gleichmaessigen Schritten, alle fuenfzig Millisekunden. Nach dem Wurf gilt
+     * kann; hier wechselt die Zahl in gleichmäßigen Schritten, alle fünfzig Millisekunden. Nach dem Wurf gilt
      * dessen Zeit, bis der erste Tick kommt - zuerst steht "5.00s" da und nie mehr als das.
      */
     public static long tickTime() {

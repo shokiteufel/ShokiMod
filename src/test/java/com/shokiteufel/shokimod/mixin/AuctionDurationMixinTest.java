@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die zwei Einspruenge von Auction duration (2.9.18). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel pruefbar ist: Gibt es die Methoden und Felder in den echten
+ * Die zwei Einsprünge von Auction duration (2.9.18). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methoden und Felder in den echten
  * Klassen von 26.3 noch genau so, passt die Beschreibung im Mixin dazu, und stehen die Dateien in einer Konfiguration, die nicht zwingend ist.
  */
 class AuctionDurationMixinTest {

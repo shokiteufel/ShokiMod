@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Welche Schilder sind Zahlenschilder: die beiden aus den Bildern des Users (Auktion, Basar), kurze Form, Suchschilder, Namensschild, gewoehnliche Schilder. */
+/** Welche Schilder sind Zahlenschilder: die beiden aus den Bildern des Users (Auktion, Basar), kurze Form, Suchschilder, Namensschild, gewöhnliche Schilder. */
 class SignInputRulesTest {
 
     private static final String ARROWS = "^^^^^^^^^^^^^^^";

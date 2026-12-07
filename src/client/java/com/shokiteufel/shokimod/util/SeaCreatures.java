@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * Die Liste stammt aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh) -
  * dort steht sie in constants/SeaCreatures.kt, und sie ist der Teil, auf den es
  * ankommt: Jeder Fang hat seinen eigenen Satz, und ohne die gesammelten neunzig
- * Saetze erkennt eine Mod gar nichts. Uebernommen wurden Name, Seltenheit, Satz und
+ * Sätze erkennt eine Mod gar nichts. Übernommen wurden Name, Seltenheit, Satz und
  * die Angabe, ob der Fang selten ist; die Farben sind auf die Werte dieser Mod
  * gebracht.
  */
@@ -19,7 +19,7 @@ public final class SeaCreatures {
     /**
      * Ein Meeresbewohner.
      *
-     * @param rare ob er zu den seltenen zaehlt - nur die melden sich von selbst
+     * @param rare ob er zu den seltenen zählt - nur die melden sich von selbst
      */
     public record Creature(String name, String rarity, int colour, boolean rare, Pattern pattern) {
 
@@ -29,7 +29,7 @@ public final class SeaCreatures {
         }
     }
 
-    /** Ein Satz, der nie passt - fuer die, die man nicht faengt */
+    /** Ein Satz, der nie passt - für die, die man nicht fängt */
     private static final Pattern NEVER = Pattern.compile("(?!)");
 
     private static Creature neu(String name, String rarity, int colour, boolean rare, String regex) {
@@ -228,9 +228,9 @@ public final class SeaCreatures {
     }
 
     /**
-     * Vier, die man nicht faengt, sondern nur sieht: Die Gefolgsleute des Lord Jawbus, das Laser-Totem
-     * des Wiki Tiki, Flipflopper und Seashine. Feesh fuehrt sie in seiner HP-Anzeige, und so stehen sie
-     * hier auch - in der Liste der Anzeige, nicht im Alarm und nicht im Zaehler.
+     * Vier, die man nicht fängt, sondern nur sieht: Die Gefolgsleute des Lord Jawbus, das Laser-Totem
+     * des Wiki Tiki, Flipflopper und Seashine. Feesh führt sie in seiner HP-Anzeige, und so stehen sie
+     * hier auch - in der Liste der Anzeige, nicht im Alarm und nicht im Zähler.
      *
      * Die Seltenheit ist hier angenommen, nicht abgelesen: Sie entscheidet nur die Reihenfolge, wenn
      * nach Seltenheit geordnet wird, und die vier stehen damit unter den Bossen.
@@ -254,7 +254,7 @@ public final class SeaCreatures {
         return WITH_HP_ONLY;
     }
 
-    /** Wie selten: 0 gewoehnlich bis 5 mythisch. Unbekannte zaehlen als gewoehnlich */
+    /** Wie selten: 0 gewöhnlich bis 5 mythisch. Unbekannte zählen als gewöhnlich */
     public static int rarityRank(String name) {
         if (name == null) return 0;
         for (Creature c : WITH_HP_ONLY) {
@@ -290,11 +290,11 @@ public final class SeaCreatures {
         return null;
     }
 
-    /** Inseln und Gebiete mit eigenen Bewohnern: dort fangen die gewoehnlichen nicht */
+    /** Inseln und Gebiete mit eigenen Bewohnern: dort fangen die gewöhnlichen nicht */
     private static final java.util.Set<String> OWN_WATERS = java.util.Set.of(
             "Backwater Bayou", "Lotus Atoll", "Moonglade Marsh", "Torrhus Canyon", "Jerry's Workshop");
 
-    /** Name -> Gebiete, in denen es ihn gibt. Was hier fehlt, faengt man ueberall (siehe availableIn) */
+    /** Name -> Gebiete, in denen es ihn gibt. Was hier fehlt, fängt man überall (siehe availableIn) */
     private static final java.util.Map<String, java.util.Set<String>> REGIONAL = new java.util.HashMap<>();
 
     private static void region(String areas, String... names) {
@@ -302,14 +302,14 @@ public final class SeaCreatures {
         for (String name : names) REGIONAL.put(name, set);
     }
 
-    /** Die gewoehnlichen Bewohner: Wasser auf allen Inseln ausser den eigenen Gebieten */
+    /** Die gewöhnlichen Bewohner: Wasser auf allen Inseln außer den eigenen Gebieten */
     private static final java.util.Set<String> BASIC = java.util.Set.of(
             "Squid", "Night Squid", "Sea Walker", "Sea Guardian", "Sea Witch", "Sea Archer",
             "Rider of the Deep", "Catfish", "Sea Leech", "Guardian Defender", "Deep Sea Protector",
             "Water Hydra", "Oasis Rabbit");
 
     static {
-        // Quelle: SkyBlock-Wiki (Sea Creatures). Feste, Hotspots und Koeder-Fange (Carrot King,
+        // Quelle: SkyBlock-Wiki (Sea Creatures). Feste, Hotspots und Köder-Fange (Carrot King,
         // Agarimoo, Haie, Spooky, Frog Man ...) gibt es auf jeder Insel und stehen deshalb nicht hier
         region("Backwater Bayou", "Trash Gobbler", "Dumpster Diver", "Banshee", "Bayou Sludge", "Alligator", "Titanoboa");
         region("Lotus Atoll", "Atoll Croaker", "Lotus Guardian", "gorF", "Drowned Captain", "Puddle Jumper", "Frog Prince");

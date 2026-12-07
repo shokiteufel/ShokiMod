@@ -4,7 +4,7 @@ package com.shokiteufel.shokimod.data;
  * Die Runic Ghosts in der Mist (Dwarven Mines): ein fester Eintrag, der nicht in der Mob-Liste steht.
  *
  * Die Ghosts der Mist sind Creeper ohne Namensschild. Das Wort "Runic" kommt in nichts vor, was der Server schickt (Mitschnitt Schiggy
- * 09.11., 13:16 bis 14:01) - unterscheiden laesst sich nur das Leben: ein Ghost hat 1.000.000, drei Creeper hatten 4.000.000
+ * 09.11., 13:16 bis 14:01) - unterscheiden lässt sich nur das Leben: ein Ghost hat 1.000.000, drei Creeper hatten 4.000.000
  * (13:17:13, 13:22:18, 13:22:29), also das Vierfache. Wer mehr als {@link #RUNIC_ABOVE} Leben gezeigt hat, gilt als Runic - und bleibt
  * es, auch wenn er danach heruntergeschlagen wird ({@code EntityHighlightManager} merkt sich den Mob selbst, nicht die Zahl).
  *
@@ -16,12 +16,12 @@ public final class RunicGhostTarget implements MobVisual {
 
     private static final int COLOUR = 0xAA55FF;
 
-    /** Das Leben eines gewoehnlichen Ghosts in der Mist (Mitschnitt 09.11.) */
+    /** Das Leben eines gewöhnlichen Ghosts in der Mist (Mitschnitt 09.11.) */
     static final float NORMAL_HEALTH = 1_000_000f;
-    /** Ab hier gilt ein Ghost als Runic: anderthalbmal das Leben eines gewoehnlichen - die gesehenen Runic hatten das Vierfache */
+    /** Ab hier gilt ein Ghost als Runic: anderthalbmal das Leben eines gewöhnlichen - die gesehenen Runic hatten das Vierfache */
     static final float RUNIC_ABOVE = 1.5f * NORMAL_HEALTH;
 
-    /** Der Koerper eines Ghosts: ein Creeper (die Kennung der Art, ohne dass die Klasse der Version gebraucht wird) */
+    /** Der Körper eines Ghosts: ein Creeper (die Kennung der Art, ohne dass die Klasse der Version gebraucht wird) */
     private static final String GHOST_BODY = "entity.minecraft.creeper";
 
     private RunicGhostTarget() {
@@ -47,7 +47,7 @@ public final class RunicGhostTarget implements MobVisual {
 
     /**
      * Soll ein Wesen dieser Art sichtbar gezeichnet werden, obwohl Hypixel es unsichtbar macht? Ja bei einem Creeper, wenn der Schalter
-     * "Show Ghosts" an ist und man in SkyBlock steht. Gefragt wird fuer jede unsichtbare Entity in jedem Bild: Der Schalter steht vorn.
+     * "Show Ghosts" an ist und man in SkyBlock steht. Gefragt wird für jede unsichtbare Entity in jedem Bild: Der Schalter steht vorn.
      */
     public static boolean showGhosts(String typeId) {
         return cfg().showGhosts && isGhostBody(typeId) && GameState.Server.isSkyblock();

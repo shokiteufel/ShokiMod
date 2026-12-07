@@ -20,30 +20,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sack overview: der Voll-Scan ueber die Mod SkyBlockPv ({@code /pv}, Reiter "Sacks"), seit 2.9.20.
+ * Sack overview: der Voll-Scan über die Mod SkyBlockPv ({@code /pv}, Reiter "Sacks"), seit 2.9.20.
  *
  * <p>Wunsch des Users (4.12.): "wenn ich mit der Profile-View-Mod /pv nutze, seh ich die ganzen Sack-Inhalte, und jeder nutzt diese Mod - kannst du die Infos davon nehmen? (ohne selber PV
  * einzubauen, nur sagen: /pv for full scan)". SkyBlockPv (Meowdding, {@code me.owdding.skyblockpv}) holt die Profildaten aus der Hypixel-API und zeigt sie in eigenen Fenstern; das Fenster
- * "Sacks" ist {@code SacksScreen} mit der oeffentlichen Methode {@code getRawInventory()}: Kennung des Gegenstands zu Anzahl, alle Saecke zusammen (am Jar von 1.8.9 mit javap
+ * "Sacks" ist {@code SacksScreen} mit der öffentlichen Methode {@code getRawInventory()}: Kennung des Gegenstands zu Anzahl, alle Säcke zusammen (am Jar von 1.8.9 mit javap
  * nachgesehen). Dazu liefert {@code BasePvScreen.getProfile()} das angezeigte Profil mit {@code getId()}, {@code getUserId()} und {@code isOwnProfile()}.
  *
- * <p>Die Mod haengt nicht an SkyBlockPv: Es gibt keinen Verweis auf dessen Klassen, nur Reflexion auf die Namen oben, und das erst, wenn das offene Fenster genau diese Klasse ist. Fehlt die
- * Mod oder passt ein Name nicht mehr, passiert nichts (ein Eintrag im Log, einmal). Gemerkt wird nur das Profil des eigenen Kontos. Die Daten sind so frisch wie die der API (Hypixel haelt
- * sie ein paar Minuten); die Mod merkt sich, wann sie das Fenster gesehen hat, und {@link SackOverview} nimmt je Gegenstand den neueren Stand: einen Sack, den man danach selbst oeffnet, oder
+ * <p>Die Mod hängt nicht an SkyBlockPv: Es gibt keinen Verweis auf dessen Klassen, nur Reflexion auf die Namen oben, und das erst, wenn das offene Fenster genau diese Klasse ist. Fehlt die
+ * Mod oder passt ein Name nicht mehr, passiert nichts (ein Eintrag im Log, einmal). Gemerkt wird nur das Profil des eigenen Kontos. Die Daten sind so frisch wie die der API (Hypixel hält
+ * sie ein paar Minuten); die Mod merkt sich, wann sie das Fenster gesehen hat, und {@link SackOverview} nimmt je Gegenstand den neueren Stand: einen Sack, den man danach selbst öffnet, oder
  * den Scan.
  */
 public final class PvSacks {
 
     /** Das Fenster "Sacks" von SkyBlockPv */
     static final String SCREEN = "me.owdding.skyblockpv.screens.windowed.tabs.inventory.SacksScreen";
-    /** Die Kennung der Mod fuer den Hinweis "/pv > Sacks for a full scan" */
+    /** Die Kennung der Mod für den Hinweis "/pv > Sacks for a full scan" */
     static final String MOD_ID = "skyblockpv";
     /** So oft (in Ticks) wird das offene Fenster gelesen */
     private static final int SCAN_TICKS = 20;
     private static final Pattern DASHED = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     private static final Pattern PLAIN = Pattern.compile("(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])");
 
-    /** Was das Fenster zeigt: die Kennung des Profils (oder null), ob es das eigene Konto ist, und die Gegenstaende mit ihrer Anzahl */
+    /** Was das Fenster zeigt: die Kennung des Profils (oder null), ob es das eigene Konto ist, und die Gegenstände mit ihrer Anzahl */
     public record Scan(String profileKey, boolean own, Map<String, Long> counts) {
     }
 
@@ -72,7 +72,7 @@ public final class PvSacks {
         return null;
     }
 
-    /** Rein: Der Farbcode zur Seltenheit ("LEGENDARY" -> "§6"); unbekannt gilt als gewoehnlich (weiss) */
+    /** Rein: Der Farbcode zur Seltenheit ("LEGENDARY" -> "§6"); unbekannt gilt als gewöhnlich (weiß) */
     static String colourOfTier(String tier) {
         if (tier == null) return "§f";
         return switch (tier.toUpperCase(Locale.ROOT)) {
@@ -102,7 +102,7 @@ public final class PvSacks {
     /**
      * Rein: Die Posten zu den Anzahlen aus dem Fenster. Edelsteine kommen je Sorte in einen Posten in ganzen Fine (Rough durch 6.400, Flawed durch 80, Fine eins zu eins - die Anzahlen der
      * API sind je Stufe), so wie Hypixels "Sell Sacks Now" sie nennt; alle anderen mit dem Namen aus Hypixels Liste ({@code nameOf}, ersatzweise aus der Kennung), der Farbe der Seltenheit
-     * ({@code tierOf}) und den Kennungen fuer den Preis ({@code idsOf}). Anzahlen ab null werden uebergangen.
+     * ({@code tierOf}) und den Kennungen für den Preis ({@code idsOf}). Anzahlen ab null werden übergangen.
      */
     static List<SackOverview.Entry> entriesOf(Map<String, Long> counts, Function<String, String> nameOf, Function<String, String> tierOf, Function<String, List<String>> idsOf) {
         Map<String, Long> gems = new LinkedHashMap<>();
@@ -177,7 +177,7 @@ public final class PvSacks {
 
     // ------------------------------------------------------------------ Tick
 
-    /** Ist das offene Fenster das "Sacks" von SkyBlockPv, wird es alle zwanzig Ticks gelesen und, wenn es das eigene Profil zeigt und sich etwas geaendert hat, an {@link SackOverview} gegeben */
+    /** Ist das offene Fenster das "Sacks" von SkyBlockPv, wird es alle zwanzig Ticks gelesen und, wenn es das eigene Profil zeigt und sich etwas geändert hat, an {@link SackOverview} gegeben */
     public static void tick(Minecraft client) {
         if (client.player == null || !FeatureGate.sackOverview()) return;
         Object screen = client.gui.screen();

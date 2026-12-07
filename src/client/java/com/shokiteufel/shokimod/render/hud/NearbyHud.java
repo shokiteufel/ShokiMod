@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Mobs in der Naehe, waehrend des Spielens - mit denselben Reitern wie das
+ * Die Mobs in der Nähe, während des Spielens - mit denselben Reitern wie das
  * Auswahlfenster hinter /shoki.
  *
- * Waehrend des Spielens nimmt ein HUD keine Klicks entgegen, der Zeiger ist gefangen.
- * Sobald aber irgendein Fenster offen ist - Inventar, Truhe, Menue - ist der Zeiger
+ * Während des Spielens nimmt ein HUD keine Klicks entgegen, der Zeiger ist gefangen.
+ * Sobald aber irgendein Fenster offen ist - Inventar, Truhe, Menü - ist der Zeiger
  * frei, und dann werden die Zeilen anklickbar. Der Kasten bleibt dabei im Vordergrund.
  */
 public final class NearbyHud {
@@ -24,7 +24,7 @@ public final class NearbyHud {
     private static final int ACTIVE_COLOUR = HudColours.GREEN;
     private static final int ADDED_COLOUR = HudColours.GREEN;
 
-    /** Mehr Zeilen verdecken mehr Bild, als sie nuetzen */
+    /** Mehr Zeilen verdecken mehr Bild, als sie nützen */
     private static final int MAX_ROWS = 8;
 
     /** Dieselben Reiter wie im Auswahlfenster */
@@ -46,7 +46,7 @@ public final class NearbyHud {
 
     private static Tab tab = Tab.NAMED;
 
-    /** Was in einer Zeile steht - fuer den Klick darauf */
+    /** Was in einer Zeile steht - für den Klick darauf */
     private sealed interface Row {
         record Tabs() implements Row {
         }
@@ -61,7 +61,7 @@ public final class NearbyHud {
         }
     }
 
-    /** Zeile fuer Zeile, gleiche Reihenfolge wie im gebauten Kasten */
+    /** Zeile für Zeile, gleiche Reihenfolge wie im gebauten Kasten */
     private static final List<Row> rows = new ArrayList<>();
 
     private NearbyHud() {
@@ -117,7 +117,7 @@ public final class NearbyHud {
         int shown = Math.min(MAX_ROWS, entries.size());
         for (int i = 0; i < shown; i++) {
             NearbyMobs.Entry entry = entries.get(i);
-            // Was schon in der Liste steht, wird gruen markiert statt doppelt aufgenommen
+            // Was schon in der Liste steht, wird grün markiert statt doppelt aufgenommen
             String prefix = entry.alreadyAdded() ? "§a✔ " : "";
             String label = prefix + entry.label()
                     + (entry.count() > 1 ? " §7x" + entry.count() : "");
@@ -169,7 +169,7 @@ public final class NearbyHud {
                 return true;
             }
             case Row.Nearby nearby -> {
-                // Derselbe Klick nimmt auf und wieder heraus - das Haekchen zeigt an, was gilt
+                // Derselbe Klick nimmt auf und wieder heraus - das Häkchen zeigt an, was gilt
                 NearbyMobs.Entry entry = nearby.entry();
                 List<CustomMob> targets = ModConfig.INSTANCE.mobVisuals.customTargets;
                 if (entry.alreadyAdded()) {
@@ -182,7 +182,7 @@ public final class NearbyHud {
                 return true;
             }
             case Row.Own own -> {
-                // Umschalten statt loeschen: ein Fehlklick soll nicht Arbeit vernichten
+                // Umschalten statt löschen: ein Fehlklick soll nicht Arbeit vernichten
                 own.mob().enabled = !own.mob().enabled;
                 ModConfig.INSTANCE.saveNow();
                 invalidate();

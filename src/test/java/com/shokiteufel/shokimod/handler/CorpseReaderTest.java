@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Chat-Block einer geoeffneten Leiche (Format aus Schiggys latest.log, seit 2.1.13 belegt): Strichzeile, Ueberschrift, Leerzeile, "REWARDS", je Ware eine
+ * Der Chat-Block einer geöffneten Leiche (Format aus Schiggys latest.log, seit 2.1.13 belegt): Strichzeile, Überschrift, Leerzeile, "REWARDS", je Ware eine
  * Zeile, Strichzeile.
  */
 class CorpseReaderTest {
@@ -123,7 +123,7 @@ class CorpseReaderTest {
     void aBlockWithoutAnEndGivesUpAfterTheTimeout() {
         reader.feed("UMBER CORPSE LOOT!", T0);
         assertTrue(reader.active());
-        // Der Block bleibt offen und eine viel spaetere Strichzeile gehoert nicht mehr dazu
+        // Der Block bleibt offen und eine viel spätere Strichzeile gehört nicht mehr dazu
         assertNull(reader.feed(BAR, T0 + CorpseReader.TIMEOUT_MS + 1));
         assertFalse(reader.active());
     }

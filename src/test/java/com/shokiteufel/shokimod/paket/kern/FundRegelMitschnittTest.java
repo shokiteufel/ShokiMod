@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Zugaenge, die der Kern in zwei echten Sitzungen gemeldet hat (Mitschnitt vom 08.11., vor der Ruestungsregel), durch die heutige
- * {@link FundRegel}. Damals gingen 661 davon als Fund an den Profit-Tracker, fast alle Ruestungsteile, die der Server fast jede Sekunde
- * abwechselnd voll (mit uuid) und gekuerzt (ohne uuid) neu schickt. Was bleibt, sind die echten Beutestuecke und ein paar offene Faelle.
+ * Die Zugänge, die der Kern in zwei echten Sitzungen gemeldet hat (Mitschnitt vom 08.11., vor der Rüstungsregel), durch die heutige
+ * {@link FundRegel}. Damals gingen 661 davon als Fund an den Profit-Tracker, fast alle Rüstungsteile, die der Server fast jede Sekunde
+ * abwechselnd voll (mit uuid) und gekürzt (ohne uuid) neu schickt. Was bleibt, sind die echten Beutestücke und ein paar offene Fälle.
  */
 class FundRegelMitschnittTest {
 
@@ -39,7 +39,7 @@ class FundRegelMitschnittTest {
         return aus;
     }
 
-    /** Die Regel vor der Ruestungsausnahme: dieselbe Entscheidung nach Ursache, ohne den Platz anzusehen. */
+    /** Die Regel vor der Rüstungsausnahme: dieselbe Entscheidung nach Ursache, ohne den Platz anzusehen. */
     private static boolean frueher(Zugang z) {
         return switch (z.ursache()) {
             case MOB_DROP, MEHRERE_TODE, AUFGESAMMELT -> true;
@@ -83,7 +83,7 @@ class FundRegelMitschnittTest {
         assertEquals(18, funde.size());
         long unbekannt = funde.stream().filter(z -> z.ursache() == Ursache.UNBEKANNT).count();
         // 5 davon sind Nether Brick, die beim Abbau direkt ins Inventar kamen (Block-Abbau-Pakete davor, kein Aufsammeln): echte Beute.
-        // Offen bleiben Clipped Wings, zwei Teile End-Ruestung und ein Vampirism-Buch ohne erkennbare Ursache.
+        // Offen bleiben Clipped Wings, zwei Teile End-Rüstung und ein Vampirism-Buch ohne erkennbare Ursache.
         assertEquals(9, unbekannt, "Quelle unbekannt");
         // Alles andere hat einen Beleg: Mob-Tod oder Aufsammeln
         assertEquals(9, funde.stream().filter(z -> z.ursache() != Ursache.UNBEKANNT).count());

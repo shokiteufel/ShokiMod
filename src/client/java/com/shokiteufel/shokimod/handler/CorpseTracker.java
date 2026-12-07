@@ -23,47 +23,47 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Mining > Corpse tracker: Nach jeder geoeffneten Leiche eine Chatzeile mit dem Gewinn oder Verlust - der Schluessel schon abgezogen -, dazu die Summe aller Leichen:
- * was man bekommen hat, wie viele Leichen und wie viele Schluessel.
+ * Mining > Corpse tracker: Nach jeder geöffneten Leiche eine Chatzeile mit dem Gewinn oder Verlust - der Schlüssel schon abgezogen -, dazu die Summe aller Leichen:
+ * was man bekommen hat, wie viele Leichen und wie viele Schlüssel.
  *
- * Wunsch des Users (28.11.2026): "bei Mining Corpse soll nach dem Oeffnen von einem Corpse im Chat eine Nachricht stehen, wie viel man + oder - gemacht hat; von der
- * Menge soll der Key-Preis schon abgezogen sein" und "bei Skyblocker /skyblocker rewardTrackers corpse list - das als extra Tracker nur fuer Corpse, damit man genau
- * sieht, was man bekommen hat, wie viele Corpse man geoeffnet hat und wie viele Keys man verbraucht hat". Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0);
+ * Wunsch des Users (28.11.2026): "bei Mining Corpse soll nach dem Öffnen von einem Corpse im Chat eine Nachricht stehen, wie viel man + oder - gemacht hat; von der
+ * Menge soll der Key-Preis schon abgezogen sein" und "bei Skyblocker /skyblocker rewardTrackers corpse list - das als extra Tracker nur für Corpse, damit man genau
+ * sieht, was man bekommen hat, wie viele Corpse man geöffnet hat und wie viele Keys man verbraucht hat". Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0);
  * die Umsetzung ist eigene Arbeit.
  *
  * <p>Gelesen wird der Chat-Block der Leiche ({@link CorpseReader}), bewertet wird mit denselben Preisen wie im Profit Tracker ({@link ItemValue#trackedUnitPrice}):
- * die Waren beim Fund, der Schluessel zum Preis, den er jetzt kostet. Lapis braucht keinen Schluessel. Rettet der Resourceful-Perk den Schluessel, kostet er nichts - die
- * Meldung dazu kommt vor oder bis zu fuenf Sekunden nach dem Block ({@link CorpseKeyCost} kennt beides), darum steht die Chatzeile erst {@link #MESSAGE_DELAY_MS} nach
- * der Strichzeile; kommt die Rettung noch spaeter, wird nur der Stand berichtigt.
+ * die Waren beim Fund, der Schlüssel zum Preis, den er jetzt kostet. Lapis braucht keinen Schlüssel. Rettet der Resourceful-Perk den Schlüssel, kostet er nichts - die
+ * Meldung dazu kommt vor oder bis zu fünf Sekunden nach dem Block ({@link CorpseKeyCost} kennt beides), darum steht die Chatzeile erst {@link #MESSAGE_DELAY_MS} nach
+ * der Strichzeile; kommt die Rettung noch später, wird nur der Stand berichtigt.
  *
- * <p>Der Profit Tracker und die Schacht-Bilanz laufen unabhaengig davon weiter; der Corpse tracker liest nur mit und aendert dort nichts.
+ * <p>Der Profit Tracker und die Schacht-Bilanz laufen unabhängig davon weiter; der Corpse tracker liest nur mit und ändert dort nichts.
  */
 public final class CorpseTracker {
 
-    /** Die Chatzeile kommt so lange nach der Strichzeile, damit eine Rettung des Schluessels sie noch beeinflusst */
+    /** Die Chatzeile kommt so lange nach der Strichzeile, damit eine Rettung des Schlüssels sie noch beeinflusst */
     static final long MESSAGE_DELAY_MS = 1_500L;
-    /** So lange nach der Strichzeile nimmt eine Rettungsmeldung den Schluessel noch aus dem Stand (wie in CorpseKeyCost) */
+    /** So lange nach der Strichzeile nimmt eine Rettungsmeldung den Schlüssel noch aus dem Stand (wie in CorpseKeyCost) */
     static final long SAVE_WINDOW_MS = 5_000L;
     /** So viele Waren stehen in der Liste im Chat einzeln */
     static final int LIST_ITEMS = 14;
     static final String COMMAND = "/shoki corpsetracker";
 
-    /** Der Preis je Stueck - ein Haken, damit sich die Rechnung ohne Spiel pruefen laesst. 0 oder weniger: kein Preis */
+    /** Der Preis je Stück - ein Haken, damit sich die Rechnung ohne Spiel prüfen lässt. 0 oder weniger: kein Preis */
     interface Prices {
         double unit(String id);
     }
 
     static Prices prices = id -> ItemValue.trackedUnitPrice(id, mode());
-    /** Die Kennungen, unter denen eine Ware im Preis gesucht wird - fuer den Test austauschbar */
+    /** Die Kennungen, unter denen eine Ware im Preis gesucht wird - für den Test austauschbar */
     static Function<Drop, List<String>> idsFor = RareLootHandler::candidatesFor;
     static Runnable speichern = () -> ModConfig.INSTANCE.saveNow();
-    /** Die Preislisten warm halten, wenn eine Leiche aufgeht - fuer den Test austauschbar (er soll nichts aus dem Netz holen) */
+    /** Die Preislisten warm halten, wenn eine Leiche aufgeht - für den Test austauschbar (er soll nichts aus dem Netz holen) */
     static Runnable warm = ItemValue::prefetch;
-    /** Wie die Meldung zum User kommt - fuer den Test austauschbar */
+    /** Wie die Meldung zum User kommt - für den Test austauschbar */
     static Consumer<Corpse> zeigen = CorpseTracker::send;
 
     private static final CorpseReader reader = new CorpseReader();
-    /** Die zuletzt gezaehlte Leiche: Eine verspaetete Rettungsmeldung berichtigt sie */
+    /** Die zuletzt gezählte Leiche: Eine verspätete Rettungsmeldung berichtigt sie */
     private static Corpse last = null;
     private static long lastAt = 0L;
     /** Die Leiche, deren Chatzeile noch aussteht, und wann sie kommt */
@@ -107,7 +107,7 @@ public final class CorpseTracker {
         }
     }
 
-    /** Aus der Beute eine Leiche machen, zaehlen und die Chatzeile vormerken */
+    /** Aus der Beute eine Leiche machen, zählen und die Chatzeile vormerken */
     static void finish(CorpseReader.Loot loot, long now) {
         String keyId = CorpseKeys.keyFor(loot.type());
         double keyPrice = keyId == null ? 0.0 : Math.max(0.0, prices.unit(keyId));
@@ -142,7 +142,7 @@ public final class CorpseTracker {
         return out;
     }
 
-    /** "LUCKY! Your Resourceful perk saved your key ..." nach der Strichzeile: der Schluessel hat nichts gekostet */
+    /** "LUCKY! Your Resourceful perk saved your key ..." nach der Strichzeile: der Schlüssel hat nichts gekostet */
     static void lateSaved(long now) {
         if (last == null || now - lastAt > SAVE_WINDOW_MS || !last.usedKey()) return;
         Corpse fixed = new Corpse(last.type(), last.at(), last.rewards(), last.keyId(), last.keyPrice(), true);
@@ -164,7 +164,7 @@ public final class CorpseTracker {
         if (cfg().message && FeatureGate.corpseTracker()) zeigen.accept(corpse);
     }
 
-    /** Die Chatzeile nach einer Leiche: Gewinn oder Verlust, der Schluessel schon abgezogen; beim Zeigen die Beute, ein Klick oeffnet die Liste */
+    /** Die Chatzeile nach einer Leiche: Gewinn oder Verlust, der Schlüssel schon abgezogen; beim Zeigen die Beute, ein Klick öffnet die Liste */
     private static void send(Corpse corpse) {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -204,7 +204,7 @@ public final class CorpseTracker {
                 "Sets the count of corpses, keys and loot back to zero.", CorpseTracker::reset);
     }
 
-    /** Nur fuer Tests: die austauschbaren Haken wieder auf die echten Werte setzen */
+    /** Nur für Tests: die austauschbaren Haken wieder auf die echten Werte setzen */
     static void restoreDefaults() {
         prices = id -> ItemValue.trackedUnitPrice(id, mode());
         idsFor = RareLootHandler::candidatesFor;
@@ -213,7 +213,7 @@ public final class CorpseTracker {
         zeigen = CorpseTracker::send;
     }
 
-    /** Nur fuer Tests: den Zustand vergessen */
+    /** Nur für Tests: den Zustand vergessen */
     static void forgetForTests() {
         last = null;
         lastAt = 0L;

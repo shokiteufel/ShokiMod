@@ -11,7 +11,7 @@ public enum SafariBiome {
     CAVERN("Cavern", 0xFFAA00, 0xFFAA00),
     ICY("Icy", 0x55FFFF, 0x55FFFF),
     // Das Dunkelviolett von crittermod verschwindet auf dem dunklen Kasten fast.
-    // Fuer die Schrift daher Minecrafts helles Violett, der Balken behaelt den Originalton
+    // Für die Schrift daher Minecrafts helles Violett, der Balken behält den Originalton
     HAUNTED("Haunted", 0xAA00AA, 0xFF55FF);
 
     private final String displayName;
@@ -24,7 +24,7 @@ public enum SafariBiome {
         this.textColour = textColour;
     }
 
-    /** Hellere Fassung fuer Schrift auf dunklem Grund */
+    /** Hellere Fassung für Schrift auf dunklem Grund */
     public int textColour() {
         return textColour;
     }

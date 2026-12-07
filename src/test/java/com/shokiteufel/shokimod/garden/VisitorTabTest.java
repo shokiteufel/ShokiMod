@@ -32,7 +32,7 @@ class VisitorTabTest {
 
     @Test
     void aListInTheMakingIsNotComplete() {
-        // Die Kopfzeile sagt drei, zwei Namen sind da, dann beginnt schon die naechste Zeile mit Doppelpunkt
+        // Die Kopfzeile sagt drei, zwei Namen sind da, dann beginnt schon die nächste Zeile mit Doppelpunkt
         VisitorTab.Result r = VisitorTab.read(List.of("Visitors: (3)", " Jacob", " Anita", "Next Visitor: 3m"));
         assertTrue(r.found());
         assertEquals(List.of("Jacob", "Anita"), r.names());
@@ -58,7 +58,7 @@ class VisitorTabTest {
 
     @Test
     void blankAndOddLinesDoNotCountAsNames() {
-        // Eine Leerzeile und ein geschuetztes Leerzeichen am Rand: gelesen wird wie bei den anderen Widgets ueber TabText
+        // Eine Leerzeile und ein geschütztes Leerzeichen am Rand: gelesen wird wie bei den anderen Widgets über TabText
         VisitorTab.Result r = VisitorTab.read(List.of(" Visitors: (2) ", "", " Jacob", "   ", " Anita"));
         assertTrue(r.found());
         assertEquals(List.of("Jacob", "Anita"), r.names());
@@ -67,7 +67,7 @@ class VisitorTabTest {
 
     @Test
     void aPlayerLineEndsTheListEvenIfTheHeaderSaysMore() {
-        // Der Fall aus dem Spiel (2.6.14): Die Kopfzeile sagt sieben, darunter steht ein Besucher, dann kommen Fuellzeilen (leer, der Scanner nimmt ihre rohen
+        // Der Fall aus dem Spiel (2.6.14): Die Kopfzeile sagt sieben, darunter steht ein Besucher, dann kommen Füllzeilen (leer, der Scanner nimmt ihre rohen
         // Profilnamen heraus) und ein Spieler - und das alles wurde als "neue Besucher" gelesen
         VisitorTab.Result r = VisitorTab.read(List.of("Visitors: (7)", " Sam", "", "", "", "", " [592] SchiggyMobil", " Farmhand"));
         assertTrue(r.found());
@@ -100,7 +100,7 @@ class VisitorTabTest {
 
     @Test
     void realVisitorNamesAreStillNames() {
-        // Namen mit Punkt, Zahl in roemischer Schreibweise und Bindestrich duerfen nicht herausfallen
+        // Namen mit Punkt, Zahl in römischer Schreibweise und Bindestrich dürfen nicht herausfallen
         for (String name : List.of("Madame Eleanor Q. Goldsworth III", "Emissary Carlton", "Lazy Miner", "Dr. Paws", "Jotraeline Greatforge", "Mr. Nikiforov")) {
             assertTrue(VisitorTab.looksLikeName(name), name);
         }

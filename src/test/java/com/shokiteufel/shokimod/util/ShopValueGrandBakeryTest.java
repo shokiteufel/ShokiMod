@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * NPC Shop Values, Grand Bakery (Wunsch des Users, 6.12., Bild des Fensters "Grand Bakery": "noch ein npc shop fuer value umrechnung Kernels : Coins"): eine Liste, Coins je Kernel.
- * Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Haendler gebaut.
+ * NPC Shop Values, Grand Bakery (Wunsch des Users, 6.12., Bild des Fensters "Grand Bakery": "noch ein npc shop für value umrechnung Kernels : Coins"): eine Liste, Coins je Kernel.
+ * Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Händler gebaut.
  */
 class ShopValueGrandBakeryTest {
 

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing Hook Display (2.10.10, Meldung des Users mit Bild des Inventars und dem Alarmtext "ALARM!" quer darueber): Bei einem offenen Fenster mit Plaetzen steht der Kasten nicht da.
+ * Fishing Hook Display (2.10.10, Meldung des Users mit Bild des Inventars und dem Alarmtext "ALARM!" quer darüber): Bei einem offenen Fenster mit Plätzen steht der Kasten nicht da.
  */
 class FishingHookHudWindowTest {
 

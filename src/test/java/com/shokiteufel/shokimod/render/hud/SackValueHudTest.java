@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von Sack value: was in ihm steht und welche Zeile zu welchem Platz im Sack gehoert */
+/** Der Kasten von Sack value: was in ihm steht und welche Zeile zu welchem Platz im Sack gehört */
 class SackValueHudTest {
 
     private static SackValue.Row row(int slot, String name, String colour, long amount, long value) {
@@ -74,7 +74,7 @@ class SackValueHudTest {
         assertEquals("1,234,567", SackValueHud.amount(1_234_567));
     }
 
-    // ------------------------------------------------------------------ Ueberschrift und Beispiel
+    // ------------------------------------------------------------------ Überschrift und Beispiel
 
     @Test
     void theTitleCarriesTheUnderlinedPriceKind() {

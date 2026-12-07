@@ -11,9 +11,9 @@ import java.util.function.Supplier;
 /**
  * Welche Meldungen einen Banner zeigen - und welches Design jede davon gerade nimmt.
  *
- * Frueher stand das Design bei jeder Meldung in ihren eigenen Einstellungen, vier Stufen des Fundalarms im
- * Sandkasten ausgenommen. Der Sandkasten fuehrt jetzt eine Liste aller Meldungen mit Haken: Wer ein Design
- * waehlt, hakt an, fuer welche Meldungen es gilt. Diese Klasse ist die eine Stelle, die weiss, wo jede Meldung
+ * Früher stand das Design bei jeder Meldung in ihren eigenen Einstellungen, vier Stufen des Fundalarms im
+ * Sandkasten ausgenommen. Der Sandkasten führt jetzt eine Liste aller Meldungen mit Haken: Wer ein Design
+ * wählt, hakt an, für welche Meldungen es gilt. Diese Klasse ist die eine Stelle, die weiß, wo jede Meldung
  * ihr Design ablegt.
  *
  * Die Zugriffe lesen {@code ModConfig.INSTANCE} erst beim Aufruf: Die Einstellungen werden beim Laden ersetzt,
@@ -28,7 +28,7 @@ public final class BannerUses {
      * @param tag       die kurze Marke hinter dem Namen eines Designs in der Liste links
      * @param stored    was in den Einstellungen steht (kann leer sein)
      * @param store     schreibt den Namen dorthin
-     * @param fallback  der Name, auf den "nicht mehr dieses Design" zurueckfaellt; leer heisst: die Vorgabe der Meldung
+     * @param fallback  der Name, auf den "nicht mehr dieses Design" zurückfällt; leer heißt: die Vorgabe der Meldung
      * @param effective das Design, das die Meldung wirklich zieht
      */
     public record Use(String label, String tag, String hint, Supplier<String> stored, Consumer<String> store,
@@ -48,7 +48,7 @@ public final class BannerUses {
             return same;
         }
 
-        /** Haken setzen: dieses Design nehmen. Haken nehmen: zurueck auf die Vorgabe der Meldung */
+        /** Haken setzen: dieses Design nehmen. Haken nehmen: zurück auf die Vorgabe der Meldung */
         public void toggle(String design) {
             if (uses(design)) store.accept(fallback);
             else store.accept(design);
@@ -62,7 +62,7 @@ public final class BannerUses {
         return ModConfig.INSTANCE.chat.banner;
     }
 
-    /** Der Name des Designs, das ein eingetragener Name wirklich meint - ein unbekannter Name faellt aufs erste */
+    /** Der Name des Designs, das ein eingetragener Name wirklich meint - ein unbekannter Name fällt aufs erste */
     private static String resolved(String name) {
         return banner().designOrDefault(name).name.trim().toLowerCase(Locale.ROOT);
     }
@@ -93,7 +93,7 @@ public final class BannerUses {
                 name -> ModConfig.INSTANCE.fishing.air.bannerDesign = name,
                 "Feesh",
                 () -> resolved(ModConfig.INSTANCE.fishing.air.bannerDesign)));
-        // Beide Cocoon-Meldungen gehoeren zu 26.3: Mit dem Schalter aus stehen sie nicht in der Liste (die Einstellung bleibt gespeichert)
+        // Beide Cocoon-Meldungen gehören zu 26.3: Mit dem Schalter aus stehen sie nicht in der Liste (die Einstellung bleibt gespeichert)
         if (FeatureGate.update263()) {
             out.add(new Use("Cocoon", "Cocoon", "A sea creature of yours was cocooned",
                     () -> ModConfig.INSTANCE.fishing.cocoon.bannerDesign,
@@ -209,7 +209,7 @@ public final class BannerUses {
 
     /**
      * Ein Design wird umbenannt: Die Meldungen, die es unter dem alten Namen ziehen, ziehen es danach unter dem
-     * neuen. Sonst fielen sie still aufs erste Design zurueck, sobald man ein Zeichen im Namen aendert.
+     * neuen. Sonst fielen sie still aufs erste Design zurück, sobald man ein Zeichen im Namen ändert.
      */
     public static void rename(String oldName, String newName) {
         if (oldName == null || newName == null || oldName.equalsIgnoreCase(newName)) return;

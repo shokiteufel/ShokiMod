@@ -13,15 +13,15 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Was im Einstellungsmenue zu 26.3 gehoert - und damit verschwindet, solange der Schalter im Reiter "26.3" aus ist (Auftrag des Users, 27.11.: "wenn man es
- * ausmacht soll es auch alle Funktionen ausblenden die dazu gehoeren, so dass es wieder alt aussieht").
+ * Was im Einstellungsmenü zu 26.3 gehört - und damit verschwindet, solange der Schalter im Reiter "26.3" aus ist (Auftrag des Users, 27.11.: "wenn man es
+ * ausmacht soll es auch alle Funktionen ausblenden die dazu gehören, so dass es wieder alt aussieht").
  *
- * <p>Zwei Arten von Eintraegen: ganze Reiter und Unter-Reiter (gefuehrt unter dem Feld in {@link ModConfig}, so nennt sie MoulConfig - {@code Field.toString()}) und
- * einzelne Eintraege in Reitern, die auch Aelteres enthalten (Fishing, Slayer). Zu den Unter-Reitern eines ausgeblendeten Reiters gilt dasselbe wie zu ihm. Ein
- * Ordner (Accordion) nimmt seine Eintraege mit.
+ * <p>Zwei Arten von Einträgen: ganze Reiter und Unter-Reiter (geführt unter dem Feld in {@link ModConfig}, so nennt sie MoulConfig - {@code Field.toString()}) und
+ * einzelne Einträge in Reitern, die auch Älteres enthalten (Fishing, Slayer). Zu den Unter-Reitern eines ausgeblendeten Reiters gilt dasselbe wie zu ihm. Ein
+ * Ordner (Accordion) nimmt seine Einträge mit.
  *
- * <p>Die Liste steht nur hier. Wer eine Funktion seit 2.4.10 neu baut, traegt ihren Reiter oder ihre Eintraege hier ein (und im Test der Liste); der Test
- * schlaegt an, wenn ein Feld umbenannt wird und die Liste ins Leere zeigt. Die Einstellungen selbst werden nie angefasst: nur die Anzeige.
+ * <p>Die Liste steht nur hier. Wer eine Funktion seit 2.4.10 neu baut, trägt ihren Reiter oder ihre Einträge hier ein (und im Test der Liste); der Test
+ * schlägt an, wenn ein Feld umbenannt wird und die Liste ins Leere zeigt. Die Einstellungen selbst werden nie angefasst: nur die Anzeige.
  */
 public final class Update263Scope {
 
@@ -29,7 +29,7 @@ public final class Update263Scope {
     private record Entry(Class<?> owner, String field) {
     }
 
-    /** Reiter und Unter-Reiter, die ganz zu 26.3 gehoeren. Ihre Unter-Reiter (Chat: Tab Complete ...) gehen mit */
+    /** Reiter und Unter-Reiter, die ganz zu 26.3 gehören. Ihre Unter-Reiter (Chat: Tab Complete ...) gehen mit */
     private static final List<Entry> CATEGORIES = List.of(
             // Ganze Reiter: alles darin kam seit 2.4.10 dazu (Misc und UI & Visuals bestehen nur aus 26.3-Funktionen)
             new Entry(ModConfig.class, "chatTab"),
@@ -46,10 +46,10 @@ public final class Update263Scope {
             new Entry(ModConfig.GardenCategory.class, "shoppingList"),
             new Entry(ModConfig.GardenCategory.class, "rewardWarning"),
             new Entry(ModConfig.GardenCategory.class, "plots"),
-            // Inventory: Estimated Item Value (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House, siehe unten; Bazaar flips ist aelter und bleibt)
+            // Inventory: Estimated Item Value (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House, siehe unten; Bazaar flips ist älter und bleibt)
             new Entry(ModConfig.InventoryCategory.class, "itemValue"));
 
-    /** Einzelne Eintraege in Reitern, die auch Aelteres enthalten. Ein Ordner steht mit seinem Kopf hier und nimmt alles mit, was in ihm liegt */
+    /** Einzelne Einträge in Reitern, die auch Älteres enthalten. Ein Ordner steht mit seinem Kopf hier und nimmt alles mit, was in ihm liegt */
     private static final List<Entry> OPTIONS = List.of(
             new Entry(ModConfig.FishingCategory.class, "shortenFishingMessage"),
             new Entry(ModConfig.FishingCategory.class, "compactDoubleHook"),
@@ -71,7 +71,7 @@ public final class Update263Scope {
     }
 
     /**
-     * Die Felder zu den Eintraegen. Ein Feld, das es nicht mehr gibt, fehlt hier einfach (das Menue bleibt bedienbar); der Test der Liste schlaegt dann an.
+     * Die Felder zu den Einträgen. Ein Feld, das es nicht mehr gibt, fehlt hier einfach (das Menü bleibt bedienbar); der Test der Liste schlägt dann an.
      */
     private static List<Field> resolve(List<Entry> entries) {
         List<Field> fields = new ArrayList<>();
@@ -91,18 +91,18 @@ public final class Update263Scope {
         return Set.copyOf(ids);
     }
 
-    /** Die Felder der Reiter und Unter-Reiter der Liste (fuer den Test) */
+    /** Die Felder der Reiter und Unter-Reiter der Liste (für den Test) */
     public static List<Field> categoryFields() {
         return CATEGORY_FIELDS;
     }
 
-    /** Die Felder der einzelnen Eintraege der Liste (fuer den Test) */
+    /** Die Felder der einzelnen Einträge der Liste (für den Test) */
     public static List<Field> optionFields() {
         return OPTION_FIELDS;
     }
 
     /**
-     * Ist dieser Reiter ausgeblendet? Nur mit dem 26.3-Schalter aus, und nur fuer die Reiter der Liste und ihre Unter-Reiter.
+     * Ist dieser Reiter ausgeblendet? Nur mit dem 26.3-Schalter aus, und nur für die Reiter der Liste und ihre Unter-Reiter.
      *
      * Je Bild mehrmals gefragt: nur ein Feld lesen und in einer Menge nachsehen, nichts bauen.
      *
@@ -115,11 +115,11 @@ public final class Update263Scope {
     }
 
     /**
-     * Die einzelnen Eintraege, die zu 26.3 gehoeren: die der Liste und alles, was in einem ihrer Ordner liegt (auch Ordner in Ordnern).
+     * Die einzelnen Einträge, die zu 26.3 gehören: die der Liste und alles, was in einem ihrer Ordner liegt (auch Ordner in Ordnern).
      *
      * Rein: sie fragt den Schalter nicht. Wer sie ruft, entscheidet, ob sie gelten.
      *
-     * @param all     alle Eintraege des Menues
+     * @param all     alle Einträge des Menüs
      * @param byField sucht den Eintrag zu einem Feld (MoulConfig: {@code getOptionFromField}); null, wenn es keinen gibt
      */
     public static Set<ProcessedOption> optionsToHide(Collection<? extends ProcessedOption> all, Function<Field, ProcessedOption> byField) {
@@ -131,7 +131,7 @@ public final class Update263Scope {
             hide.add(option);
             addFolder(option, folders);
         }
-        // Was in einem Ordner liegt, geht mit. Ein Ordner darin bringt seine Eintraege mit: so lange wiederholen, bis nichts mehr dazukommt
+        // Was in einem Ordner liegt, geht mit. Ein Ordner darin bringt seine Einträge mit: so lange wiederholen, bis nichts mehr dazukommt
         boolean grew = !folders.isEmpty();
         while (grew) {
             grew = false;

@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Forge > Alert gap (30.11.2026, Wunsch des Users: "der Alert soll nur 1x alle 20 Sekunden auftauchen koennen, damit man nicht 7x in Folge den Alert bekommt, wenn alles gerade
- * nacheinander fertig wird"): der Abstand zwischen zwei Meldungen, und dass das, was in der Wartezeit faellig wird, nicht verloren geht, sondern gemeinsam kommt.
+ * Forge > Alert gap (30.11.2026, Wunsch des Users: "der Alert soll nur 1x alle 20 Sekunden auftauchen können, damit man nicht 7x in Folge den Alert bekommt, wenn alles gerade
+ * nacheinander fertig wird"): der Abstand zwischen zwei Meldungen, und dass das, was in der Wartezeit fällig wird, nicht verloren geht, sondern gemeinsam kommt.
  */
 class ForgeAlertGapTest {
 
@@ -39,7 +39,7 @@ class ForgeAlertGapTest {
         ForgeAlert.resetGapForTests();
     }
 
-    /** Sieben Plaetze, jeder zwei Sekunden nach dem davor fertig, der erste nach einer Minute */
+    /** Sieben Plätze, jeder zwei Sekunden nach dem davor fertig, der erste nach einer Minute */
     private static void sevenSlotsOneAfterTheOther() {
         List<Entry> entries = new ArrayList<>();
         for (int n = 1; n <= 7; n++) entries.add(new Entry(n, Kind.RUNNING, "Refined Diamond", 60 * SEC + (n - 1) * 2 * SEC, ""));
@@ -104,7 +104,7 @@ class ForgeAlertGapTest {
         assertTrue(ForgeAlert.gapOver(T0 - 5_000L, T0, 20_000L));
     }
 
-    // ------------------------------------------------------------------ sieben Plaetze nacheinander
+    // ------------------------------------------------------------------ sieben Plätze nacheinander
 
     @Test
     void sevenSlotsFinishingOneAfterTheOtherGiveTwoAlertsNotSeven() {
@@ -143,7 +143,7 @@ class ForgeAlertGapTest {
 
     @Test
     void theGapStartsAgainAfterEveryAlert() {
-        // Drei Plaetze, je 30 Sekunden nach dem davor: jeder liegt ausserhalb des Abstands, also kommt jeder einzeln
+        // Drei Plätze, je 30 Sekunden nach dem davor: jeder liegt außerhalb des Abstands, also kommt jeder einzeln
         List<Entry> entries = new ArrayList<>();
         for (int n = 1; n <= 3; n++) entries.add(new Entry(n, Kind.RUNNING, "Refined Diamond", 60 * SEC + (n - 1) * 30 * SEC, ""));
         ForgeTracker.processWindow(entries, true, T0);
@@ -179,7 +179,7 @@ class ForgeAlertGapTest {
 
     @Test
     void aCheckThatFindsNothingDoesNotStartTheGap() {
-        // Nichts faellig: dueNow gibt nichts zurueck und setzt keinen Abstand - der erste Platz meldet sich im ersten Takt nach seinem Ende
+        // Nichts fällig: dueNow gibt nichts zurück und setzt keinen Abstand - der erste Platz meldet sich im ersten Takt nach seinem Ende
         assertTrue(ForgeAlert.dueNow(T0).isEmpty());
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0 + 1, T0 + 61 * SEC);

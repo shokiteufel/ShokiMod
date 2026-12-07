@@ -18,20 +18,20 @@ import java.util.regex.Pattern;
  * No Bait: None
  * </pre>
  *
- * Damit braucht niemand zu rechnen, wie lange eine Falle bis zur naechsten Pest
- * braucht. Eine solche Rechnung waere ohnehin eine Behauptung: Die Zeit haengt am
- * Koeder und an der Falle, und was davon wie viel ausmacht, steht nirgends. Die
- * Tab-Liste sagt stattdessen, was tatsaechlich drin ist - und das ist immer richtig.
+ * Damit braucht niemand zu rechnen, wie lange eine Falle bis zur nächsten Pest
+ * braucht. Eine solche Rechnung wäre ohnehin eine Behauptung: Die Zeit hängt am
+ * Köder und an der Falle, und was davon wie viel ausmacht, steht nirgends. Die
+ * Tab-Liste sagt stattdessen, was tatsächlich drin ist - und das ist immer richtig.
  *
  * Fehlt das Widget, bleibt hier alles leer. Einmal je Welt steht dann ein Hinweis im
- * Log; ohne ihn koennte man ewig auf eine Erinnerung warten, die nie kommt, weil das
+ * Log; ohne ihn könnte man ewig auf eine Erinnerung warten, die nie kommt, weil das
  * Spiel die Zahl gar nicht schickt.
  */
 public final class PestTraps {
 
     // Gesucht wird im Zeilentext, nicht auf die ganze Zeile: Ein vorangestelltes Zeichen oder eine
-    // Schreibweise in Grossbuchstaben soll die Erkennung nicht kippen
-    /** "Pest Traps: 2/3" - wie viele Fallen stehen, und wie viele stehen duerften */
+    // Schreibweise in Großbuchstaben soll die Erkennung nicht kippen
+    /** "Pest Traps: 2/3" - wie viele Fallen stehen, und wie viele stehen dürften */
     private static final Pattern TRAPS = Pattern.compile("Pest Traps:\\s*(\\d+)\\s*/\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
     /** "Full Traps: None" oder "Full Traps: #1, #2" */
     private static final Pattern FULL = Pattern.compile("Full Traps:\\s*(.+)$", Pattern.CASE_INSENSITIVE);
@@ -58,12 +58,12 @@ public final class PestTraps {
         return full.size();
     }
 
-    /** Welche - fuer die Zeile "#1, #2" in der Erinnerung */
+    /** Welche - für die Zeile "#1, #2" in der Erinnerung */
     public static List<Integer> fullTraps() {
         return List.copyOf(full);
     }
 
-    /** Fallen ohne Koeder. Die fangen nichts, egal wie lange man wartet */
+    /** Fallen ohne Köder. Die fangen nichts, egal wie lange man wartet */
     public static List<Integer> trapsWithoutBait() {
         return List.copyOf(withoutBait);
     }
@@ -124,7 +124,7 @@ public final class PestTraps {
         logUnreadable(lines);
         // Nichts gefunden: entweder ist der Spieler nicht im Garden, oder das Widget
         // ist aus. Nach einer Minute im Garden ist das zweite die wahrscheinlichere
-        // Erklaerung, und die soll nicht im Stillen bleiben
+        // Erklärung, und die soll nicht im Stillen bleiben
         if (firstAskedAt == 0L) firstAskedAt = System.currentTimeMillis();
     }
 
@@ -144,7 +144,7 @@ public final class PestTraps {
         }
     }
 
-    /** "None" heisst keine; sonst stehen dort die Nummern */
+    /** "None" heißt keine; sonst stehen dort die Nummern */
     private static void collect(String text, List<Integer> out) {
         out.clear();
         if (text.equalsIgnoreCase("None")) return;

@@ -40,7 +40,7 @@ class PanelShowsWhenTest {
         assertFalse(shows(HudWhen.INVENTORY, false, false, true));
     }
 
-    // ------------------------------------------------------------------ alle anderen Kaesten: wie bisher
+    // ------------------------------------------------------------------ alle anderen Kästen: wie bisher
 
     @Test
     void everyOtherBoxStillMeansAnyOpenWindow() {
@@ -53,7 +53,7 @@ class PanelShowsWhenTest {
         assertFalse(shows(HudWhen.INVENTORY, false, false, false), "kein Fenster");
     }
 
-    // ------------------------------------------------------------------ Outside only und Always: fuer alle gleich
+    // ------------------------------------------------------------------ Outside only und Always: für alle gleich
 
     @Test
     void outsideOnlyMeansNoWindowAtAll() {

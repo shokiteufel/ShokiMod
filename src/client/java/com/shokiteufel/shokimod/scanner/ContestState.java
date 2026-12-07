@@ -11,11 +11,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 /**
  * Der gemerkte Stand des laufenden Contests.
  *
- * Die Tab-Liste fuehrt den Contest nur dort, wo er stattfindet - anderswo faellt sie
+ * Die Tab-Liste führt den Contest nur dort, wo er stattfindet - anderswo fällt sie
  * weg und mit ihr die Zahlen. Gemerkt wird deshalb der zuletzt gesehene Stand, und
- * zwar in der Config: so ueberlebt er auch einen Neustart mitten im Contest.
+ * zwar in der Config: so überlebt er auch einen Neustart mitten im Contest.
  *
- * Zurueckgesetzt wird beim Tageswechsel, denn dann faengt der Contest von vorn an.
+ * Zurückgesetzt wird beim Tageswechsel, denn dann fängt der Contest von vorn an.
  */
 public final class ContestState {
 
@@ -29,19 +29,19 @@ public final class ContestState {
      * Ab dieser Abweichung wird der Endzeitpunkt nachgezogen.
      *
      * Die SkyBlock-Uhr springt in Stufen von 8,3 Sekunden, die eigene Rechnung weicht
-     * dadurch um bis zu einer Sekunde ab. Wer bei jeder Abweichung nachzieht, laesst die
+     * dadurch um bis zu einer Sekunde ab. Wer bei jeder Abweichung nachzieht, lässt die
      * Anzeige auf die grobe Quelle einrasten - sichtbar als Sprung um ein, zwei Sekunden.
-     * Nachgezogen wird deshalb nur, wenn die Abweichung groesser ist als das Rauschen.
+     * Nachgezogen wird deshalb nur, wenn die Abweichung größer ist als das Rauschen.
      */
     private static final long RESYNC_TOLERANCE_MILLIS = 2500L;
 
     /**
      * Der zuletzt gesehene Quellwert.
      *
-     * Zwischen ihren Spruengen steht die Quelle still: sagt sie "noch 20 Sekunden",
+     * Zwischen ihren Sprüngen steht die Quelle still: sagt sie "noch 20 Sekunden",
      * sagt sie das acht Sekunden lang. Wer daraus laufend einen Endzeitpunkt rechnet,
      * bekommt einen, der mitwandert. Verglichen wird deshalb nur im Moment des
-     * Sprungs - dann, und nur dann, traegt die Quelle eine neue Information.
+     * Sprungs - dann, und nur dann, trägt die Quelle eine neue Information.
      */
     private static long lastSourceSeconds = Long.MIN_VALUE;
 
@@ -73,10 +73,10 @@ public final class ContestState {
     }
 
     /**
-     * Restsekunden bis zum naechsten Wechsel.
+     * Restsekunden bis zum nächsten Wechsel.
      *
      * Gerechnet wird gegen einen festen Endzeitpunkt, nicht gegen einen nachgezogenen
-     * Restwert. Dadurch faellt die Zahl gleichmaessig, unabhaengig davon in welchen
+     * Restwert. Dadurch fällt die Zahl gleichmäßig, unabhängig davon in welchen
      * Stufen die Quelle springt.
      */
     public static long secondsRemaining() {
@@ -91,7 +91,7 @@ public final class ContestState {
         return Math.max(0, (cfg().contestEndsAt + PAUSE_SECONDS * 1000L - now) / 1000L);
     }
 
-    /** Laeuft gerade einer, oder ist die Pause dazwischen? */
+    /** Läuft gerade einer, oder ist die Pause dazwischen? */
     public static boolean running() {
         return cfg().contestEndsAt > 0 && cfg().contestRunning
                 && cfg().contestEndsAt > System.currentTimeMillis();
@@ -103,7 +103,7 @@ public final class ContestState {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** Was die Quellen gerade sagen, ohne Glaettung. -1 wenn keine etwas hergibt */
+    /** Was die Quellen gerade sagen, ohne Glättung. -1 wenn keine etwas hergibt */
     private static long sourceSeconds() {
         long stated = ContestTimer.statedSeconds();
         if (stated >= 0) return stated;
@@ -113,18 +113,18 @@ public final class ContestState {
         return toDayEnd < 0 ? -1 : Math.max(0, toDayEnd - PAUSE_SECONDS);
     }
 
-    /** Wie viel bis zum naechsten Bracket fehlt, aus der Schwelle abzueglich der Menge */
+    /** Wie viel bis zum nächsten Bracket fehlt, aus der Schwelle abzüglich der Menge */
     public static int needed() {
         int threshold = nextThreshold();
         return threshold <= 0 ? 0 : Math.max(0, threshold - amount());
     }
 
     /**
-     * Die gelernte Schwelle des naechsten Brackets.
+     * Die gelernte Schwelle des nächsten Brackets.
      *
-     * Hypixel nennt sie nicht direkt, aber die Tab-Liste verraet sie: steht dort
+     * Hypixel nennt sie nicht direkt, aber die Tab-Liste verrät sie: steht dort
      * "COMMON with 205" und "Uncommon requires +45", liegt Uncommon bei 250. Einmal
-     * gesehen, gilt sie den ganzen Contest ueber - auch wenn die Tab-Liste weg ist.
+     * gesehen, gilt sie den ganzen Contest über - auch wenn die Tab-Liste weg ist.
      */
     public static int nextThreshold() {
         return Math.max(0, cfg().contestNextThreshold);
@@ -138,11 +138,11 @@ public final class ContestState {
         if (!FeatureGate.contest()) return;
 
         SkyblockClock.tick();
-        // Die Seitenleiste fuehrt die Restzeit; die Tab-Liste tut das nicht
+        // Die Seitenleiste führt die Restzeit; die Tab-Liste tut das nicht
         TabContest.processSidebar(ScoreboardUtils.getSidebarLines(Minecraft.getInstance()));
         observe();
 
-        // Der Tageswechsel haengt am SkyBlock-Datum, nicht an der Uhr der Minecraft-Welt:
+        // Der Tageswechsel hängt am SkyBlock-Datum, nicht an der Uhr der Minecraft-Welt:
         // die beiden laufen nicht synchron
         String date = SkyblockClock.date();
         if (date.isEmpty()) return;
@@ -151,9 +151,9 @@ public final class ContestState {
         // dabei zugesehen haben oder Minecraft zu war.
         //
         // Der Datumsvergleich allein reicht aber nicht: die Namen wiederholen sich alle
-        // 372 SkyBlock-Tage, also alle 5,2 echten Tage. Waere Minecraft so lange zu,
-        // passte "Winter 7th" wieder und der alte Stand ueberlebte. Deshalb gilt ein
-        // Stand, der aelter als ein SkyBlock-Tag ist, ohnehin als abgelaufen.
+        // 372 SkyBlock-Tage, also alle 5,2 echten Tage. Wäre Minecraft so lange zu,
+        // passte "Winter 7th" wieder und der alte Stand überlebte. Deshalb gilt ein
+        // Stand, der älter als ein SkyBlock-Tag ist, ohnehin als abgelaufen.
         boolean stale = cfg().contestEndsAt > 0
                 && System.currentTimeMillis() - cfg().contestEndsAt > DAY_MILLIS;
 
@@ -167,7 +167,7 @@ public final class ContestState {
         warnIfDue(date);
     }
 
-    /** Neuer Tag heisst neuer Contest: die Zahlen von gestern gelten nicht mehr */
+    /** Neuer Tag heißt neuer Contest: die Zahlen von gestern gelten nicht mehr */
     private static void startNewDay(String date) {
         cfg().contestDate = date;
         cfg().contestAmount = 0;
@@ -185,7 +185,7 @@ public final class ContestState {
      * Zieht den Endzeitpunkt nach, wenn die Quelle deutlich etwas anderes sagt.
      *
      * Kleine Abweichungen bleiben unbeachtet - sie sind das Rauschen der grob
-     * springenden Quelle und wuerden die Anzeige zappeln lassen.
+     * springenden Quelle und würden die Anzeige zappeln lassen.
      */
     private static void anchorTime() {
         long stated = ContestTimer.statedSeconds();
@@ -193,7 +193,7 @@ public final class ContestState {
         long seconds;
 
         if (stated >= 0) {
-            // Steht der Contest in der Seitenleiste, laeuft er auch
+            // Steht der Contest in der Seitenleiste, läuft er auch
             seconds = stated;
             isRunning = true;
         } else {
@@ -201,12 +201,12 @@ public final class ContestState {
             if (toDayEnd < 0) return;
 
             // Der Contest endet eine halbe Minute vor dem Tageswechsel. Darunter
-            // laeuft die Pause, und dann zaehlt die Uhr bis zum Tagesende selbst
+            // läuft die Pause, und dann zählt die Uhr bis zum Tagesende selbst
             isRunning = toDayEnd > PAUSE_SECONDS;
             seconds = isRunning ? toDayEnd - PAUSE_SECONDS : toDayEnd;
         }
 
-        // Nur wenn die Quelle etwas Neues sagt, ist ihr Wert ueberhaupt aussagekraeftig
+        // Nur wenn die Quelle etwas Neues sagt, ist ihr Wert überhaupt aussagekräftig
         if (seconds == lastSourceSeconds && isRunning == cfg().contestRunning) return;
         lastSourceSeconds = seconds;
 
@@ -222,7 +222,7 @@ public final class ContestState {
     /**
      * Der Ton eine Minute vor Schluss.
      *
-     * Einmal je Contest: das Datum, an dem gewarnt wurde, wird vermerkt - sonst kaeme
+     * Einmal je Contest: das Datum, an dem gewarnt wurde, wird vermerkt - sonst käme
      * der Ton in jedem Tick der letzten Minute.
      */
     private static void warnIfDue(String date) {
@@ -243,10 +243,10 @@ public final class ContestState {
     }
 
     /**
-     * Uebernimmt, was die Tab-Liste gerade hergibt. Fehlendes bleibt stehen.
+     * Übernimmt, was die Tab-Liste gerade hergibt. Fehlendes bleibt stehen.
      *
-     * Die Punkte stehen nur im Canyon in der Liste. Ausserhalb greift diese Methode
-     * nicht, der gemerkte Stand bleibt also unveraendert stehen - er soll ja nur dort
+     * Die Punkte stehen nur im Canyon in der Liste. Außerhalb greift diese Methode
+     * nicht, der gemerkte Stand bleibt also unverändert stehen - er soll ja nur dort
      * steigen, wo man auch sammelt.
      */
     public static void observe() {

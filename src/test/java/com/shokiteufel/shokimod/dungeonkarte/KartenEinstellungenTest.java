@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Funny Map kann alles einstellen, was die Dungeon Map von NoammAddons kann, und uebernimmt seine Werte (Schiggy, 09.11.: "die
- * Einstellungsmoeglichkeiten von Noamm 1:1 uebernommen, und die Einstellungen so, wie sie aktuell bei Noamm sind").
+ * Die Funny Map kann alles einstellen, was die Dungeon Map von NoammAddons kann, und übernimmt seine Werte (Schiggy, 09.11.: "die
+ * Einstellungsmöglichkeiten von Noamm 1:1 übernommen, und die Einstellungen so, wie sie aktuell bei Noamm sind").
  */
 class KartenEinstellungenTest {
 

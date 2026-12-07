@@ -7,9 +7,9 @@ import com.shokiteufel.shokimod.scanner.TabContest;
 /**
  * Der laufende Contest mit Punktestand und Restzeit.
  *
- * Beides steht ueberall zur Verfuegung: die Uhr rechnet sich aus dem Tageszyklus, der
- * Punktestand kommt aus dem gemerkten Stand. Die Tab-Liste fuehrt ihn nur am Ort des
- * Contests - waere sie die einzige Quelle, wuerde die Anzeige beim Weggehen verschwinden.
+ * Beides steht überall zur Verfügung: die Uhr rechnet sich aus dem Tageszyklus, der
+ * Punktestand kommt aus dem gemerkten Stand. Die Tab-Liste führt ihn nur am Ort des
+ * Contests - wäre sie die einzige Quelle, würde die Anzeige beim Weggehen verschwinden.
  */
 public final class ContestHud {
 
@@ -25,12 +25,12 @@ public final class ContestHud {
         HudPanel panel = new HudPanel();
         if (!SkyblockClock.known() && ContestState.secondsRemaining() < 0) return panel;
 
-        // Fest, nicht aus der Zeile gelesen: das Panel fuehrt genau diesen einen
+        // Fest, nicht aus der Zeile gelesen: das Panel führt genau diesen einen
         // Contest. Wo Hypixel einen fremden nennt - im Garden Jacobs - soll hier
         // weder der Name noch die Zahl wechseln
         panel.title(TabContest.HOST + "'s Contest", TITLE_COLOUR);
 
-        // Waehrend der halben Minute dazwischen zaehlt die Uhr zum naechsten Start
+        // Während der halben Minute dazwischen zählt die Uhr zum nächsten Start
         panel.pair(ContestState.running() ? "Ends In:" : "Starts In:",
                 ContestState.remaining(), LABEL_COLOUR, TIME_COLOUR);
 

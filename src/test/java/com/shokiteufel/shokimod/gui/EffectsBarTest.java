@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Knopfleiste unten im Effects-Fenster: Breiten, die nie ueberlappen, und die Beschriftung von "Show panel" */
+/** Die Knopfleiste unten im Effects-Fenster: Breiten, die nie überlappen, und die Beschriftung von "Show panel" */
 class EffectsBarTest {
 
     private static int used(int[] widths, boolean narrow) {

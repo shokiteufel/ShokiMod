@@ -9,12 +9,12 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Toene, die der Mod beiliegen.
+ * Töne, die der Mod beiliegen.
  *
  * Der Soundspieler liest nur aus config/shokimod/sounds - so kann jeder seine eigenen
  * Dateien dazulegen. Was die Mod selbst mitbringt, wird beim Start einmal dorthin
  * kopiert, sofern dort noch nichts gleichen Namens liegt. Wer die Datei ersetzt,
- * behaelt seine; wer sie loescht, bekommt beim naechsten Start wieder die Vorlage.
+ * behält seine; wer sie löscht, bekommt beim nächsten Start wieder die Vorlage.
  */
 public final class BundledSounds {
 

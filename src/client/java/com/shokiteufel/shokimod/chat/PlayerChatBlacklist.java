@@ -4,14 +4,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Chat (Teil 4) > Player Messages > Chat Filter: die Woerter, bei denen die Nachricht eines Spielers grau wird.
+ * Chat (Teil 4) > Player Messages > Chat Filter: die Wörter, bei denen die Nachricht eines Spielers grau wird.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerChatFilter}, {@code MultiFilter}). Von dort stammt die Art des Abgleichs: die Nachricht in Kleinbuchstaben gegen
- * fuenf Listen - gleich, beginnt mit, endet mit, enthaelt, enthaelt als ganzes Wort -, ein Treffer in irgendeiner genuegt. Die Umsetzung ist eigene Arbeit: Java.
+ * fünf Listen - gleich, beginnt mit, endet mit, enthält, enthält als ganzes Wort -, ein Treffer in irgendeiner genügt. Die Umsetzung ist eigene Arbeit: Java.
  *
- * <p>Die Woerter sind NICHT die von SkyHanni: Seine Liste liegt nicht im Quelltext, sondern in einer Datei seines Repos ({@code PlayerChatFilter}, wird beim Start
- * geladen) - sie steht dieser Mod nicht zur Verfuegung. Diese kleine Liste ist eigene Arbeit und deckt nur das Offensichtliche ab: Werbung fuer Server und Konten, Gratis-
- * Koeder. Sie laesst sich hier an einer Stelle erweitern.
+ * <p>Die Wörter sind NICHT die von SkyHanni: Seine Liste liegt nicht im Quelltext, sondern in einer Datei seines Repos ({@code PlayerChatFilter}, wird beim Start
+ * geladen) - sie steht dieser Mod nicht zur Verfügung. Diese kleine Liste ist eigene Arbeit und deckt nur das Offensichtliche ab: Werbung für Server und Konten, Gratis-
+ * Köder. Sie lässt sich hier an einer Stelle erweitern.
  */
 final class PlayerChatBlacklist {
 
@@ -21,17 +21,17 @@ final class PlayerChatBlacklist {
     private static final List<String> STARTS_WITH = List.of("guild recruiting", "recruiting for", "lf guild");
     /** Die Nachricht endet so */
     private static final List<String> ENDS_WITH = List.of();
-    /** Die Nachricht enthaelt das irgendwo */
+    /** Die Nachricht enthält das irgendwo */
     private static final List<String> CONTAINS = List.of(
             "discord.gg/", "discord.com/invite", "free coins", "free gems", "free rank", "selling account", "selling my account",
             "buying account", "buy my account", "sell your account");
-    /** Die Nachricht enthaelt das als ganzes Wort (durch Leerzeichen getrennt) */
+    /** Die Nachricht enthält das als ganzes Wort (durch Leerzeichen getrennt) */
     private static final List<String> CONTAINS_WORD = List.of("giveaway", "giveaways");
 
     private PlayerChatBlacklist() {
     }
 
-    /** Steht ein Wort der Sperrliste in der Nachricht? Gross und Klein ist egal */
+    /** Steht ein Wort der Sperrliste in der Nachricht? Groß und Klein ist egal */
     static boolean matches(String message) {
         if (message == null || message.isEmpty()) return false;
         String s = message.toLowerCase(Locale.ROOT);

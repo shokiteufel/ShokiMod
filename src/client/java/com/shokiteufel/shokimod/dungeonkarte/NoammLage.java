@@ -13,28 +13,28 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Wo NoammAddons seine Dungeon-Karte hinlegt: Lage (x, y in Bildschirmpunkten der GUI) und Groesse (Faktor) aus seiner Config.
+ * Wo NoammAddons seine Dungeon-Karte hinlegt: Lage (x, y in Bildschirmpunkten der GUI) und Größe (Faktor) aus seiner Config.
  *
  * Die Funny Map legt sich auf diese Stelle und ersetzt dort seine Karte. Die Datei liegt in {@code config/<NoammAddons>/config.json}
- * (der Ordnername wird beim Bau von Noamm eingesetzt, darum wird jeder Ordner genommen, dessen Name "noamm" enthaelt); gibt es mehrere
- * Configs, steht der Name der gewaehlten in {@code currentConfig.json} und die Datei in {@code configs/<Name>.json}. Darin steht unter
- * {@code hud} je Anzeige {@code name, x, y, scale}; die Karte heisst "Dungeon Map".
+ * (der Ordnername wird beim Bau von Noamm eingesetzt, darum wird jeder Ordner genommen, dessen Name "noamm" enthält); gibt es mehrere
+ * Configs, steht der Name der gewählten in {@code currentConfig.json} und die Datei in {@code configs/<Name>.json}. Darin steht unter
+ * {@code hud} je Anzeige {@code name, x, y, scale}; die Karte heißt "Dungeon Map".
  *
- * Grenze: Noamm schreibt seine Config nur alle fuenf Minuten und beim Beenden. Wer die Karte dort eben erst verschoben hat, sieht die
- * Funny Map erst nach einer Weile (oder nach dem naechsten Beenden) an der neuen Stelle.
+ * Grenze: Noamm schreibt seine Config nur alle fünf Minuten und beim Beenden. Wer die Karte dort eben erst verschoben hat, sieht die
+ * Funny Map erst nach einer Weile (oder nach dem nächsten Beenden) an der neuen Stelle.
  */
 public final class NoammLage {
 
     public static final String HUD_NAME = "Dungeon Map";
 
-    /** Wie der Schalter bei Noamm heisst, der die Zeile unter der Karte einblendet (Vorgabe dort: aus) */
+    /** Wie der Schalter bei Noamm heißt, der die Zeile unter der Karte einblendet (Vorgabe dort: aus) */
     private static final String EXTRA_INFO = "Show Extra Info Under Map";
 
-    /** Noamm legt alle HUD-Anzeigen in einer Referenzaufloesung von 960 x 540 Punkten an (seine Klasse Resolution) */
+    /** Noamm legt alle HUD-Anzeigen in einer Referenzauflösung von 960 x 540 Punkten an (seine Klasse Resolution) */
     private static final float REFERENZ_BREITE = 960f;
     private static final float REFERENZ_HOEHE = 540f;
 
-    /** Lage und Groesse einer HUD-Anzeige von Noamm; {@code extraInfo}: die Zeile unter der Karte ist an (der Rahmen ist dann 140 statt 128 hoch) */
+    /** Lage und Größe einer HUD-Anzeige von Noamm; {@code extraInfo}: die Zeile unter der Karte ist an (der Rahmen ist dann 140 statt 128 hoch) */
     public record Lage(float x, float y, float scale, boolean extraInfo) {
         public Lage(float x, float y, float scale) {
             this(x, y, scale, false);
@@ -45,9 +45,9 @@ public final class NoammLage {
     }
 
     /**
-     * Der Faktor, mit dem Noamm seine Koordinaten auf den Bildschirm legt: x, y und Groesse in seiner Config gelten in der Referenzaufloesung
+     * Der Faktor, mit dem Noamm seine Koordinaten auf den Bildschirm legt: x, y und Größe in seiner Config gelten in der Referenzauflösung
      * 960 x 540 und werden mit {@code min(Breite / 960, Hoehe / 540)} der GUI umgerechnet. Wer sie unverrechnet nimmt, liegt bei jeder anderen
-     * GUI-Groesse als 2 auf einem Full-HD-Bild neben der Karte von Noamm (Schiggy, 09.11.: "liegt nicht uebereinander").
+     * GUI-Größe als 2 auf einem Full-HD-Bild neben der Karte von Noamm (Schiggy, 09.11.: "liegt nicht übereinander").
      */
     public static float referenzFaktor(int guiBreite, int guiHoehe) {
         if (guiBreite <= 0 || guiHoehe <= 0) return 1f;
@@ -81,7 +81,7 @@ public final class NoammLage {
 
     /**
      * Alle Einstellungen der Karte aus dem Text einer Noamm-Config: der Teil {@code config[Dungeon Map].configSettings}. Null, wenn die Datei keinen
-     * Eintrag fuer die Karte hat (dann gelten die eigenen Einstellungen der Funny Map); ein Eintrag ohne einzelne Werte ergibt seine Vorgaben.
+     * Eintrag für die Karte hat (dann gelten die eigenen Einstellungen der Funny Map); ein Eintrag ohne einzelne Werte ergibt seine Vorgaben.
      */
     public static KartenEinstellungen einstellungenAusJson(String json, String hudName) {
         if (json == null || json.isBlank()) return null;
@@ -171,9 +171,9 @@ public final class NoammLage {
     }
 
     /**
-     * Ein Wert, der sich aendert, sobald Noamm seine Config schreibt oder eine andere Config waehlt (der Zeitpunkt der letzten Aenderung der
-     * benutzten Datei und des Zeigers darauf); 0, wenn es keine Datei gibt. Noamm schreibt beim Schliessen seines HUD-Editors (/na hud),
-     * beim Beenden und alle fuenf Minuten - wer das hier jede Sekunde fragt, sieht eine verschobene Karte gleich.
+     * Ein Wert, der sich ändert, sobald Noamm seine Config schreibt oder eine andere Config wählt (der Zeitpunkt der letzten Änderung der
+     * benutzten Datei und des Zeigers darauf); 0, wenn es keine Datei gibt. Noamm schreibt beim Schließen seines HUD-Editors (/na hud),
+     * beim Beenden und alle fünf Minuten - wer das hier jede Sekunde fragt, sieht eine verschobene Karte gleich.
      */
     public static long aenderung(Path configOrdner) {
         return aenderungVon(configDatei(configOrdner));
@@ -187,9 +187,9 @@ public final class NoammLage {
     private static final long GEMERKT_NANOS = 30_000_000_000L;
 
     /**
-     * Wie {@link #configDatei}, aber das Ergebnis gilt 30 Sekunden. Die Funny Map fragt jede Sekunde (auch ausserhalb des Dungeons), und das
+     * Wie {@link #configDatei}, aber das Ergebnis gilt 30 Sekunden. Die Funny Map fragt jede Sekunde (auch außerhalb des Dungeons), und das
      * Auflisten des config-Ordners kostet auf dem Spiel-Thread je Eintrag einen Dateizugriff: gemessen 0,9 ms bei 55, 3,5 ms bei 150 und 7,9 ms
-     * bei 400 Eintraegen - jede Sekunde, solange NoammAddons nicht live erreichbar ist.
+     * bei 400 Einträgen - jede Sekunde, solange NoammAddons nicht live erreichbar ist.
      */
     public static synchronized Path configDateiGemerkt(Path ordner) {
         long jetzt = System.nanoTime();
@@ -217,7 +217,7 @@ public final class NoammLage {
     private static long aenderungVon(Path datei) {
         if (datei == null) return 0L;
         long stand = zeit(datei);
-        // Der Zeiger auf die gewaehlte Config liegt im Ordner von Noamm, neben der Standard-Config oder zwei Ebenen hoeher neben configs/
+        // Der Zeiger auf die gewählte Config liegt im Ordner von Noamm, neben der Standard-Config oder zwei Ebenen höher neben configs/
         Path ordner = datei.getParent();
         if (ordner != null && "configs".equals(ordner.getFileName().toString()) && ordner.getParent() != null) ordner = ordner.getParent();
         if (ordner != null) stand = Math.max(stand, zeit(ordner.resolve("currentConfig.json")));

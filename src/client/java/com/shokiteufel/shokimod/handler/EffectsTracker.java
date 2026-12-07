@@ -29,17 +29,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Merkt sich die Traenke und Effekte, die keine God Potion sind, und sagt Bescheid, wenn einer
+ * Merkt sich die Tränke und Effekte, die keine God Potion sind, und sagt Bescheid, wenn einer
  * ausgeht - nach dem Vorbild "Non-God Pot Effects" von SkyHanni (LGPL-3.0).
  *
- * Gelesen wird auf zwei Wegen, die SkyHanni auch nimmt: das Menue /effects ("Active Effects"),
+ * Gelesen wird auf zwei Wegen, die SkyHanni auch nimmt: das Menü /effects ("Active Effects"),
  * in dem zu jedem Effekt "Remaining: 12:34:56" steht, und die Tab-Liste, die die Zeit
- * bei jedem Takt grob nachfuehrt. Jeder Effekt, der im Menue auftaucht, wird gemerkt;
+ * bei jedem Takt grob nachführt. Jeder Effekt, der im Menü auftaucht, wird gemerkt;
  * was angezeigt wird und wann es Alarm gibt, stellt man je Effekt ein (/shoki effects). Die Liste dort
  * trennt, was die God Potion verleiht, von allem anderen (siehe groups).
  *
- * Gespeichert wird der Zeitpunkt des Endes, nicht die Restzeit: So laeuft die Uhr auch,
- * waehrend das Spiel zu ist, und ein Effekt, der inzwischen aus ist, steht auch so da.
+ * Gespeichert wird der Zeitpunkt des Endes, nicht die Restzeit: So läuft die Uhr auch,
+ * während das Spiel zu ist, und ein Effekt, der inzwischen aus ist, steht auch so da.
  */
 public final class EffectsTracker {
 
@@ -57,7 +57,7 @@ public final class EffectsTracker {
     private static long lastSecond = 0L;
     private static String lastOddTitle = "";
 
-    /** Der Vorab-Alarm ("noch x Minuten") ist fuer diesen Effekt schon gekommen */
+    /** Der Vorab-Alarm ("noch x Minuten") ist für diesen Effekt schon gekommen */
     private static final Set<String> earlyFired = new HashSet<>();
     /** Der Alarm "ist aus" ist schon gekommen */
     private static final Set<String> expiredFired = new HashSet<>();
@@ -101,8 +101,8 @@ public final class EffectsTracker {
 
     /**
      * Was die God Potion verleiht, mit Stufe - so steht es im Wiki (hypixelskyblock.minecraft.wiki/w/God_Potion)
-     * und so heissen die Effekte auch im Menue und in der Tab-Liste. Kleingeschrieben, damit ein Vergleich
-     * nicht an der Schreibweise haengt.
+     * und so heißen die Effekte auch im Menü und in der Tab-Liste. Kleingeschrieben, damit ein Vergleich
+     * nicht an der Schreibweise hängt.
      */
     private static final Set<String> GOD_POTION_EFFECTS = Set.of(
             "critical iv", "regeneration ix", "strength viii", "agility iv", "night vision i", "absorption viii",
@@ -111,19 +111,19 @@ public final class EffectsTracker {
             "fishing xp boost iii", "foraging xp boost iii", "mining xp boost iii", "rabbit vi", "resistance viii",
             "archery iv", "jump boost iv", "magic find iv", "pet luck iv", "spirit iv", "spelunker v",
             "adrenaline viii", "fire resistance i", "haste iv", "true resistance iv",
-            // Das Wiki fuehrt Regeneration IX; im Spiel steht es auch als Healing IX (Rueckmeldung Cobnick 2026-11-11: gleiche Restzeit wie Jerry Candy)
+            // Das Wiki führt Regeneration IX; im Spiel steht es auch als Healing IX (Rückmeldung Cobnick 2026-11-11: gleiche Restzeit wie Jerry Candy)
             "healing ix");
 
     /**
-     * Effekte, die das Wiki ohne Stufe fuehrt: Im Spiel steht "Jerry Candy I", das Wiki schreibt nur "Jerry Candy".
-     * Hier zaehlt der Name allein, welche Stufe auch dahinter steht.
+     * Effekte, die das Wiki ohne Stufe führt: Im Spiel steht "Jerry Candy I", das Wiki schreibt nur "Jerry Candy".
+     * Hier zählt der Name allein, welche Stufe auch dahinter steht.
      */
     private static final Set<String> GOD_POTION_ANY_LEVEL = Set.of("jerry candy");
 
     /**
-     * Gehoert der Effekt zur God Potion? Name und Stufe muessen stimmen: Ein "Speed VI" aus einem
-     * gewoehnlichen Trank bleibt bei den anderen, ein "Speed VIII" zaehlt zur God Potion.
-     * Ausnahme: Effekte ohne Stufe im Wiki (GOD_POTION_ANY_LEVEL) zaehlen mit jeder Stufe.
+     * Gehört der Effekt zur God Potion? Name und Stufe müssen stimmen: Ein "Speed VI" aus einem
+     * gewöhnlichen Trank bleibt bei den anderen, ein "Speed VIII" zählt zur God Potion.
+     * Ausnahme: Effekte ohne Stufe im Wiki (GOD_POTION_ANY_LEVEL) zählen mit jeder Stufe.
      */
     public static boolean isGodPotion(String name) {
         if (name == null) return false;
@@ -151,9 +151,9 @@ public final class EffectsTracker {
     }
 
     /**
-     * Die Mixins, wie das Wiki sie fuehrt (hypixelskyblock.minecraft.wiki/w/Mixins), samt den Tonics, Glaesern, Flaschen und Flasks, die es dort
-     * mit aufzaehlt, und was SkyHanni als Mixin fuehrt. Das Menue /effects schreibt die Namen mit Stufe ("Spider Egg Mixin I"); verglichen wird
-     * ohne Stufe und ohne das Wort "Mixin" (siehe baseOf), denn nicht jeder Name traegt es.
+     * Die Mixins, wie das Wiki sie führt (hypixelskyblock.minecraft.wiki/w/Mixins), samt den Tonics, Gläsern, Flaschen und Flasks, die es dort
+     * mit aufzählt, und was SkyHanni als Mixin führt. Das Menü /effects schreibt die Namen mit Stufe ("Spider Egg Mixin I"); verglichen wird
+     * ohne Stufe und ohne das Wort "Mixin" (siehe baseOf), denn nicht jeder Name trägt es.
      */
     private static final List<String> MIXINS = List.of(
             "Zombie Brain Mixin", "Spider Egg Mixin", "Wolf Fur Mixin", "End Portal Fumes", "Gabagoey", "Deepterror",
@@ -166,7 +166,7 @@ public final class EffectsTracker {
         for (String name : MIXINS) MIXIN_BASES.add(baseOf(name));
     }
 
-    /** Welche Fassung der Liste oben gilt: Kommen Mixins dazu, wird sie hochgezaehlt, und die neuen werden einmal eingetragen */
+    /** Welche Fassung der Liste oben gilt: Kommen Mixins dazu, wird sie hochgezählt, und die neuen werden einmal eingetragen */
     private static final int CATALOGUE_VERSION = 1;
 
     /** Der Name ohne Stufe ("I", "IV") und ohne das Wort "Mixin", kleingeschrieben: "Spider Egg Mixin I" und "Spider Egg" sind derselbe Effekt */
@@ -179,8 +179,8 @@ public final class EffectsTracker {
     }
 
     /**
-     * Ist das ein Mixin? Die Liste oben entscheidet; was sie nicht kennt, aber "Mixin" im Namen traegt oder ein Glas, eine Flasche, eine
-     * Flasche ist, zaehlt mit - Hypixel bringt neue, und sie gehoeren in denselben Reiter.
+     * Ist das ein Mixin? Die Liste oben entscheidet; was sie nicht kennt, aber "Mixin" im Namen trägt oder ein Glas, eine Flasche, eine
+     * Flasche ist, zählt mit - Hypixel bringt neue, und sie gehören in denselben Reiter.
      */
     public static boolean isMixin(String name) {
         if (name == null) return false;
@@ -266,7 +266,7 @@ public final class EffectsTracker {
                 if (!god.isEmpty()) out.add(new Group(GOD_GROUP, god));
             }
             default -> {
-                // Zuerst die Effekte, um die es hier geht: die Traenke ohne God Potion
+                // Zuerst die Effekte, um die es hier geht: die Tränke ohne God Potion
                 List<EffectEntry> nonGod = new ArrayList<>(mixins);
                 nonGod.addAll(other);
                 nonGod.sort(Comparator.comparing((EffectEntry e) -> e.name.toLowerCase(Locale.ROOT)));
@@ -284,12 +284,12 @@ public final class EffectsTracker {
         return n;
     }
 
-    /** Wie lange der Effekt noch laeuft, in Millisekunden - negativ, wenn er aus ist; null, wenn unbekannt */
+    /** Wie lange der Effekt noch läuft, in Millisekunden - negativ, wenn er aus ist; null, wenn unbekannt */
     public static Long remaining(EffectEntry entry) {
         return entry.expiry <= 0L ? null : entry.expiry - System.currentTimeMillis();
     }
 
-    /** Die Gebiete (Maps) eines Effekts, immer vorhanden - zum Bearbeiten im Waehler */
+    /** Die Gebiete (Maps) eines Effekts, immer vorhanden - zum Bearbeiten im Wähler */
     public static List<String> areasOf(EffectEntry entry) {
         if (entry.areas == null) entry.areas = new ArrayList<>();
         return entry.areas;
@@ -298,8 +298,8 @@ public final class EffectsTracker {
     /**
      * Darf der Effekt auf der Map, auf der man gerade ist, im Kasten stehen?
      *
-     * Ohne Auswahl ueberall. Mit Auswahl nur dort, und ist die Map noch nicht bekannt, nirgends - wie bei den
-     * Kaesten im HUD-Editor. Der Alarm fragt das nicht: Eine Map-Wahl verschiebt, was man sieht, nicht, wovor man gewarnt wird.
+     * Ohne Auswahl überall. Mit Auswahl nur dort, und ist die Map noch nicht bekannt, nirgends - wie bei den
+     * Kästen im HUD-Editor. Der Alarm fragt das nicht: Eine Map-Wahl verschiebt, was man sieht, nicht, wovor man gewarnt wird.
      */
     public static boolean showsHere(EffectEntry entry) {
         Boolean chosen = AreaFilter.allows(entry.areas, GameState.Server.map);
@@ -314,8 +314,8 @@ public final class EffectsTracker {
 
     /**
      * Versteckt einen Effekt: weg aus Liste und Kasten, kein Alarm mehr. Der Eintrag bleibt, damit
-     * /effects ihn nicht noch einmal als neu merkt - Entfernen allein brachte ihn beim naechsten
-     * Oeffnen zurueck.
+     * /effects ihn nicht noch einmal als neu merkt - Entfernen allein brachte ihn beim nächsten
+     * Öffnen zurück.
      */
     public static void hide(EffectEntry entry) {
         hideQuietly(entry);
@@ -330,7 +330,7 @@ public final class EffectsTracker {
         forget(key(entry.name));
     }
 
-    /** Holt einen versteckten Effekt zurueck. HUD und Alarm bleiben aus, bis man sie wieder anhakt */
+    /** Holt einen versteckten Effekt zurück. HUD und Alarm bleiben aus, bis man sie wieder anhakt */
     public static void unhide(EffectEntry entry) {
         entry.hidden = false;
         captureQuiet();
@@ -339,7 +339,7 @@ public final class EffectsTracker {
 
     /**
      * Versteckt alles, was weder im Kasten steht noch Alarm gibt - also alles, was man nie
-     * ausgesucht hat. Gedacht fuer den Fall, dass /effects eine lange Liste auf einmal gemerkt hat.
+     * ausgesucht hat. Gedacht für den Fall, dass /effects eine lange Liste auf einmal gemerkt hat.
      *
      * @return wie viele versteckt wurden
      */
@@ -372,14 +372,14 @@ public final class EffectsTracker {
 
     // ------------------------------------------------------------------ Voreinstellungen
 
-    /** So viele Plaetze gibt es von Anfang an */
+    /** So viele Plätze gibt es von Anfang an */
     public static final int PRESET_SLOTS = 5;
-    /** So viele werden es hoechstens - mehr passen nicht in die Spalte links im Fenster */
+    /** So viele werden es höchstens - mehr passen nicht in die Spalte links im Fenster */
     public static final int PRESET_MAX = 8;
     public static final int PRESET_NAME_MAX = 14;
 
     /**
-     * Die Plaetze der Voreinstellungen, mindestens fuenf. Beim ersten Mal wird der laufende Stand der erste Platz: Wer schon Haken gesetzt
+     * Die Plätze der Voreinstellungen, mindestens fünf. Beim ersten Mal wird der laufende Stand der erste Platz: Wer schon Haken gesetzt
      * hat, verliert sie nicht.
      */
     public static List<ModConfig.EffectPreset> presets() {
@@ -400,7 +400,7 @@ public final class EffectsTracker {
         return cfg().activePreset;
     }
 
-    /** Der laufende Stand (Kasten und Alarm je Effekt) in einen Platz schreiben. Versteckte Effekte gehoeren zu keinem Platz */
+    /** Der laufende Stand (Kasten und Alarm je Effekt) in einen Platz schreiben. Versteckte Effekte gehören zu keinem Platz */
     private static void snapshot(ModConfig.EffectPreset p) {
         p.hud.clear();
         p.alert.clear();
@@ -413,22 +413,22 @@ public final class EffectsTracker {
         p.used = true;
     }
 
-    /** Haken oder Verstecken haben sich geaendert: der gewaehlte Platz folgt. Gibt es noch keine Plaetze, ist nichts zu sichern */
+    /** Haken oder Verstecken haben sich geändert: der gewählte Platz folgt. Gibt es noch keine Plätze, ist nichts zu sichern */
     private static void captureQuiet() {
         ModConfig.EffectsCategory c = cfg();
         if (c.presets.isEmpty()) return;
         snapshot(presets().get(c.activePreset));
     }
 
-    /** Den gewaehlten Platz sichern, zum Beispiel beim Schliessen des Fensters */
+    /** Den gewählten Platz sichern, zum Beispiel beim Schließen des Fensters */
     public static void captureActive() {
         snapshot(presets().get(cfg().activePreset));
         ModConfig.INSTANCE.saveNow();
     }
 
     /**
-     * Einen anderen Platz waehlen: Der bisherige sichert den laufenden Stand, dann gelten die Haken des neuen. Ein Platz, der noch nie
-     * benutzt wurde, schaltet erst einmal alles ab - wer fuer Mining andere Effekte sehen will, fuellt ihn von da aus.
+     * Einen anderen Platz wählen: Der bisherige sichert den laufenden Stand, dann gelten die Haken des neuen. Ein Platz, der noch nie
+     * benutzt wurde, schaltet erst einmal alles ab - wer für Mining andere Effekte sehen will, füllt ihn von da aus.
      */
     public static void selectPreset(int index) {
         List<ModConfig.EffectPreset> slots = presets();
@@ -453,7 +453,7 @@ public final class EffectsTracker {
                 target.hud.size(), target.alert.size());
     }
 
-    /** Einen weiteren Platz anlegen und waehlen. False, wenn es schon so viele sind, wie in die Spalte passen */
+    /** Einen weiteren Platz anlegen und wählen. False, wenn es schon so viele sind, wie in die Spalte passen */
     public static boolean addPreset() {
         List<ModConfig.EffectPreset> slots = presets();
         if (slots.size() >= PRESET_MAX) return false;
@@ -464,7 +464,7 @@ public final class EffectsTracker {
         return true;
     }
 
-    /** Den Namen eines Platzes aendern - gespeichert wird beim Schliessen des Fensters (der Name wird beim Tippen laufend gemeldet) */
+    /** Den Namen eines Platzes ändern - gespeichert wird beim Schließen des Fensters (der Name wird beim Tippen laufend gemeldet) */
     public static void renamePreset(int index, String name) {
         List<ModConfig.EffectPreset> slots = presets();
         if (index < 0 || index >= slots.size()) return;
@@ -473,7 +473,7 @@ public final class EffectsTracker {
         slots.get(index).name = clean.isEmpty() ? "Preset " + (index + 1) : clean;
     }
 
-    /** Ein Effekt bekommt einen anderen Namen (ein Mixin aus der Liste wird zum ersten Mal gesehen): Die Plaetze folgen ihm */
+    /** Ein Effekt bekommt einen anderen Namen (ein Mixin aus der Liste wird zum ersten Mal gesehen): Die Plätze folgen ihm */
     private static void renameInPresets(String from, String to) {
         for (ModConfig.EffectPreset p : cfg().presets) {
             for (List<String> names : List.of(p.hud, p.alert)) {
@@ -505,7 +505,7 @@ public final class EffectsTracker {
 
         if (client.gui.screen() instanceof AbstractContainerScreen<?> screen && now - lastMenuLook >= MENU_GAP_MILLIS) {
             lastMenuLook = now;
-            // Das Menue wird auch bei ausgeschalteter Funktion gelesen: Wer /effects oeffnet,
+            // Das Menü wird auch bei ausgeschalteter Funktion gelesen: Wer /effects öffnet,
             // will, dass es gemerkt wird, und schaltet den Rest danach ein
             readMenu(screen, now);
         }
@@ -529,7 +529,7 @@ public final class EffectsTracker {
 
     // ------------------------------------------------------------------ Lesen
 
-    /** Das Menue /effects: jeder Effekt mit "Remaining: ..." wird gemerkt oder aufgefrischt */
+    /** Das Menü /effects: jeder Effekt mit "Remaining: ..." wird gemerkt oder aufgefrischt */
     private static void readMenu(AbstractContainerScreen<?> screen, long now) {
         String title = clean(screen.getTitle().getString());
         if (!INVENTORY_TITLE.matcher(title).matches()) {
@@ -588,7 +588,7 @@ public final class EffectsTracker {
         }
     }
 
-    /** Die Tab-Liste: nur bei Effekten, die schon gemerkt sind. Die Zeit dort ist auf die letzte Einheit gekuerzt */
+    /** Die Tab-Liste: nur bei Effekten, die schon gemerkt sind. Die Zeit dort ist auf die letzte Einheit gekürzt */
     private static void readTab(long now) {
         boolean changed = false;
         for (String line : TabListScanner.lastLines()) {
@@ -609,15 +609,15 @@ public final class EffectsTracker {
                     : shown % 86_400_000L != 0L ? 3_600_000L : 86_400_000L;
             long upper = shown + unit;
             long estimate = entry.expiry <= 0L ? 0L : entry.expiry - now;
-            // Die Schaetzung bleibt, solange sie in dem Bereich liegt, den die Anzeige zulaesst
+            // Die Schätzung bleibt, solange sie in dem Bereich liegt, den die Anzeige zulässt
             long fixed = estimate < shown ? shown : estimate >= upper ? upper - 1000L : estimate;
             if (Math.abs(fixed - estimate) > 1000L || entry.expiry <= 0L) {
                 long before = entry.expiry;
                 entry.expiry = now + fixed;
                 // Die Alarme gelten wieder, wenn der Effekt wirklich aufgefrischt wurde. Eine Anzeige,
-                // die stehen bleibt (Smoldering Polarization zaehlt nicht immer herunter), schiebt
+                // die stehen bleibt (Smoldering Polarization zählt nicht immer herunter), schiebt
                 // das Ende nur Sekunde um Sekunde nach hinten - das ist kein neuer Effekt, und
-                // jedes Vergessen liess den Alarm jede Sekunde neu ausloesen
+                // jedes Vergessen liess den Alarm jede Sekunde neu auslösen
                 if (before <= 0L || entry.expiry - before > REFRESH_MILLIS) forget(key(entry.name));
                 changed = true;
             }
@@ -717,7 +717,7 @@ public final class EffectsTracker {
         }
     }
 
-    /** "5 minutes", "1 minute" - fuer die Chatzeile */
+    /** "5 minutes", "1 minute" - für die Chatzeile */
     private static String minutesLong(long millis) {
         long minutes = Math.max(1L, Math.round(millis / 60_000.0));
         return minutes + (minutes == 1L ? " minute" : " minutes");
@@ -750,7 +750,7 @@ public final class EffectsTracker {
         ShokiMod.LOGGER.info("[Effects] {}: {} - {}", entry.name, headline, detail);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren */
+    /** Der Knopf in den Einstellungen: einmal vorführen */
     public static void test() {
         EffectEntry probe = new EffectEntry();
         probe.name = "Spelunker V";

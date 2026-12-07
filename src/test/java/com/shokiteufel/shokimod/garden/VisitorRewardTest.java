@@ -88,7 +88,7 @@ class VisitorRewardTest {
         for (Field field : ModConfig.GardenRewardWarningCategory.class.getDeclaredFields()) {
             if (!field.getName().startsWith("reward")) continue;
             fields++;
-            // Alle aus, nur diesen an: genau eine Belohnung ist gewaehlt
+            // Alle aus, nur diesen an: genau eine Belohnung ist gewählt
             for (Field other : ModConfig.GardenRewardWarningCategory.class.getDeclaredFields()) {
                 if (other.getName().startsWith("reward")) other.setBoolean(c, false);
             }

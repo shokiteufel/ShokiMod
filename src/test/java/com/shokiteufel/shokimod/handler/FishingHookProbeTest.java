@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Das Fishing log (28.11.2026): die Zeitanzeige am Haken fehlte zwischendurch im Overlay, obwohl der Haken sie zeigte. Das Protokoll schreibt auf, was um den
- * Haken steht - hier die Teile, die sich ohne Spiel pruefen lassen.
+ * Haken steht - hier die Teile, die sich ohne Spiel prüfen lassen.
  */
 class FishingHookProbeTest {
 
@@ -72,11 +72,11 @@ class FishingHookProbeTest {
 
     @Test
     void theSignatureIgnoresTheCountdownOfAReadTimerButNotAnUnreadOne() {
-        // Gelesen: jeder Zehntelschritt waere sonst eine eigene Zeile
+        // Gelesen: jeder Zehntelschritt wäre sonst eine eigene Zeile
         String a = FishingHookProbe.signatureOf(List.of(stand(12, "§e§l2.4", true, true)), "time");
         String b = FishingHookProbe.signatureOf(List.of(stand(12, "§e§l2.3", true, true)), "time");
         assertEquals(a, b);
-        // Nicht gelesen: in der Luecke will man jeden Schritt sehen
+        // Nicht gelesen: in der Lücke will man jeden Schritt sehen
         String c = FishingHookProbe.signatureOf(List.of(stand(12, "§a§l2.4", true, false)), null);
         String d = FishingHookProbe.signatureOf(List.of(stand(12, "§a§l2.3", true, false)), null);
         assertNotEquals(c, d);
@@ -130,7 +130,7 @@ class FishingHookProbeTest {
 
     @Test
     void aWholeNumberIsADamageNumberNotATimer() {
-        // Bis 2.6.15 zaehlte jede Zahl: Jeder Treffer auf einen Mob war eine falsche Luecke
+        // Bis 2.6.15 zählte jede Zahl: Jeder Treffer auf einen Mob war eine falsche Lücke
         assertFalse(FishingHookProbe.looksLikeTimer("§719"));
         assertFalse(FishingHookProbe.looksLikeTimer("§6540"));
         assertTrue(FishingHookProbe.looksLikeTimer("§a2.4"), "mit Dezimalpunkt");

@@ -42,7 +42,7 @@ class ShopValuesTest {
     void aColourWithoutACodeTakesTheNearestOne() {
         // fast Gold
         assertEquals("§6", ShopValues.legacyColour(0xFFFFA500));
-        // fast Gruen
+        // fast Grün
         assertEquals("§a", ShopValues.legacyColour(0xFF50F050));
     }
 

@@ -7,28 +7,28 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Inventory > Quick search: die Regeln fuer die Knoepfe ueber dem Fenster des Basars und des Auktionshauses - rein, ohne Minecraft-Typen.
+ * Inventory > Quick search: die Regeln für die Knöpfe über dem Fenster des Basars und des Auktionshauses - rein, ohne Minecraft-Typen.
  *
- * <p>Wunsch des Users (5.12.): "ueber dem Fenster bis zu 6 Buttons, die man sich selber beschriften kann, um schnell zu suchen - mit Vervollstaendigung wie bei der neuen Item-Suche -
- * und der Button soll das Icon des Items uebernehmen"; ein leerer Platz zeigt ein "+". Je Ort (Basar, Auktionshaus) eine eigene Liste mit hoechstens {@link #MAX_BUTTONS} Namen:
+ * <p>Wunsch des Users (5.12.): "über dem Fenster bis zu 6 Buttons, die man sich selber beschriften kann, um schnell zu suchen - mit Vervollständigung wie bei der neuen Item-Suche -
+ * und der Button soll das Icon des Items übernehmen"; ein leerer Platz zeigt ein "+". Je Ort (Basar, Auktionshaus) eine eigene Liste mit höchstens {@link #MAX_BUTTONS} Namen:
  * Ein Name, der im Basar steht, gibt es im Auktionshaus nicht.
  *
- * <p>Die Liste hat keine Luecken: Zuerst kommen die Knoepfe mit Namen, dahinter - solange Platz ist - ein "+" zum Hinzufuegen ({@link #shown}). Loescht man einen, rueckt der Rest auf.
+ * <p>Die Liste hat keine Lücken: Zuerst kommen die Knöpfe mit Namen, dahinter - solange Platz ist - ein "+" zum Hinzufügen ({@link #shown}). Löscht man einen, rückt der Rest auf.
  */
 public final class QuickSearchRules {
 
-    /** So viele Knoepfe hat ein Ort hoechstens */
+    /** So viele Knöpfe hat ein Ort höchstens */
     public static final int MAX_BUTTONS = 6;
-    /** Laenger ist kein Name, den man hier speichert; die Grenze schuetzt den Befehl, der daraus wird */
+    /** Länger ist kein Name, den man hier speichert; die Grenze schützt den Befehl, der daraus wird */
     public static final int MAX_NAME = 40;
-    /** Kantenlaenge eines Knopfes in GUI-Punkten (so gross wie ein Platz im Fenster) */
+    /** Kantenlänge eines Knopfes in GUI-Punkten (so groß wie ein Platz im Fenster) */
     public static final int SIZE = 18;
-    /** Abstand zwischen zwei Knoepfen */
+    /** Abstand zwischen zwei Knöpfen */
     public static final int GAP = 2;
 
-    /** Zwischen den Knoepfen und der Oberkante des Fensters */
+    /** Zwischen den Knöpfen und der Oberkante des Fensters */
     static final int GAP_ABOVE = 2;
-    /** Zwischen der Spalte der Knoepfe und der linken Kante des Fensters (wenn ueber dem Fenster kein Platz ist) */
+    /** Zwischen der Spalte der Knöpfe und der linken Kante des Fensters (wenn über dem Fenster kein Platz ist) */
     static final int GAP_SIDE = 4;
     /** So nah kommt ein Knopf dem Rand des Bildschirms */
     static final int MARGIN = 2;
@@ -42,7 +42,7 @@ public final class QuickSearchRules {
 
     // ------------------------------------------------------------------ Namen
 
-    /** Ein Name, wie er gespeichert und gesucht wird: ohne Farbcodes, ohne Steuerzeichen, Leerraum auf ein Leerzeichen, nicht laenger als {@link #MAX_NAME}; "" fuer nichts */
+    /** Ein Name, wie er gespeichert und gesucht wird: ohne Farbcodes, ohne Steuerzeichen, Leerraum auf ein Leerzeichen, nicht länger als {@link #MAX_NAME}; "" für nichts */
     public static String cleanName(String name) {
         if (name == null) return "";
         String text = name.replaceAll("§.", "").replaceAll("\\p{Cntrl}", " ").replaceAll("\\s+", " ").trim();
@@ -55,7 +55,7 @@ public final class QuickSearchRules {
         return false;
     }
 
-    /** Die Liste, wie sie sein darf: gesaeubert, ohne leere und ohne Doppelte (Gross und Klein egal, die erste Schreibweise gilt), hoechstens {@link #MAX_BUTTONS}; eine neue Liste, nie null */
+    /** Die Liste, wie sie sein darf: gesäubert, ohne leere und ohne Doppelte (Groß und Klein egal, die erste Schreibweise gilt), höchstens {@link #MAX_BUTTONS}; eine neue Liste, nie null */
     public static List<String> normalize(List<String> names) {
         List<String> out = new ArrayList<>();
         if (names == null) return out;
@@ -68,7 +68,7 @@ public final class QuickSearchRules {
         return out;
     }
 
-    /** Einen Namen hinten anfuegen. Ein leerer Name, ein schon vorhandener und eine volle Liste aendern nichts */
+    /** Einen Namen hinten anfügen. Ein leerer Name, ein schon vorhandener und eine volle Liste ändern nichts */
     public static List<String> add(List<String> names, String name) {
         List<String> list = normalize(names);
         String clean = cleanName(name);
@@ -78,7 +78,7 @@ public final class QuickSearchRules {
     }
 
     /**
-     * Den Namen an dieser Stelle ersetzen. Ein leerer Name loescht den Knopf; ein Name, den ein anderer Knopf schon traegt, aendert nichts; eine Stelle ausserhalb der Liste auch nicht.
+     * Den Namen an dieser Stelle ersetzen. Ein leerer Name löscht den Knopf; ein Name, den ein anderer Knopf schon trägt, ändert nichts; eine Stelle außerhalb der Liste auch nicht.
      */
     public static List<String> replace(List<String> names, int index, String name) {
         List<String> list = normalize(names);
@@ -95,28 +95,28 @@ public final class QuickSearchRules {
         return list;
     }
 
-    /** Den Knopf an dieser Stelle loeschen; die dahinter ruecken auf. Eine Stelle ausserhalb der Liste aendert nichts */
+    /** Den Knopf an dieser Stelle löschen; die dahinter rücken auf. Eine Stelle außerhalb der Liste ändert nichts */
     public static List<String> remove(List<String> names, int index) {
         List<String> list = normalize(names);
         if (index >= 0 && index < list.size()) list.remove(index);
         return list;
     }
 
-    /** Wie viele Knoepfe zu sehen sind: die mit Namen und ein "+" dahinter, solange noch Platz ist */
+    /** Wie viele Knöpfe zu sehen sind: die mit Namen und ein "+" dahinter, solange noch Platz ist */
     public static int shown(int filled) {
         return Math.min(MAX_BUTTONS, Math.max(0, filled) + 1);
     }
 
     // ------------------------------------------------------------------ Suche
 
-    /** Der Befehl (ohne Schraegstrich) zu einem Namen: {@code bz <Name>} im Basar, {@code ahs <Name>} im Auktionshaus; null, wo kein Name da ist */
+    /** Der Befehl (ohne Schrägstrich) zu einem Namen: {@code bz <Name>} im Basar, {@code ahs <Name>} im Auktionshaus; null, wo kein Name da ist */
     public static String commandFor(Place place, String name) {
         String clean = cleanName(name);
         if (clean.isEmpty() || place == null) return null;
         return (place == Place.BAZAAR ? "bz " : "ahs ") + clean;
     }
 
-    /** Der Buchstabe auf einem Knopf, dessen Gegenstand die Liste nicht kennt: der erste Buchstabe oder die erste Ziffer, gross; "?" wo es keinen gibt */
+    /** Der Buchstabe auf einem Knopf, dessen Gegenstand die Liste nicht kennt: der erste Buchstabe oder die erste Ziffer, groß; "?" wo es keinen gibt */
     public static String letterOf(String name) {
         String clean = cleanName(name);
         for (int i = 0; i < clean.length(); i++) {
@@ -129,15 +129,15 @@ public final class QuickSearchRules {
     // ------------------------------------------------------------------ Lage
 
     /**
-     * Wo die Knoepfe stehen: in einer Reihe ueber dem Fenster, mit dessen linker Kante buendig - so bleibt jeder Knopf an seinem Platz, auch wenn einer dazukommt. Ist ueber dem
-     * Fenster kein Platz (der Bildschirm ist zu klein oder die GUI zu gross), stehen sie in einer Spalte links neben dem Fenster, mit seiner Oberkante.
+     * Wo die Knöpfe stehen: in einer Reihe über dem Fenster, mit dessen linker Kante bündig - so bleibt jeder Knopf an seinem Platz, auch wenn einer dazukommt. Ist über dem
+     * Fenster kein Platz (der Bildschirm ist zu klein oder die GUI zu groß), stehen sie in einer Spalte links neben dem Fenster, mit seiner Oberkante.
      *
      * @param leftPos      linke Kante des Fensters
      * @param topPos       obere Kante des Fensters
      * @param screenWidth  Breite des Bildschirms in GUI-Punkten
-     * @param screenHeight Hoehe des Bildschirms in GUI-Punkten
-     * @param count        wie viele Knoepfe ({@link #shown})
-     * @return die Ecken der Knoepfe, der erste zuerst; leer bei {@code count <= 0}
+     * @param screenHeight Höhe des Bildschirms in GUI-Punkten
+     * @param count        wie viele Knöpfe ({@link #shown})
+     * @return die Ecken der Knöpfe, der erste zuerst; leer bei {@code count <= 0}
      */
     public static List<Spot> layout(int leftPos, int topPos, int screenWidth, int screenHeight, int count) {
         List<Spot> spots = new ArrayList<>();

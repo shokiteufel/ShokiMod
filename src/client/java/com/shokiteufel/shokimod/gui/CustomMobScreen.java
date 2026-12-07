@@ -63,7 +63,7 @@ public class CustomMobScreen extends Screen {
     private int page;
     private boolean hideNpcs = true;
     private List<Candidate> candidates = new ArrayList<>();
-    /** "Named mobs within 48 blocks ..." - neu gebaut nur, wenn sich die Radius-Eingabe in der Config aendert */
+    /** "Named mobs within 48 blocks ..." - neu gebaut nur, wenn sich die Radius-Eingabe in der Config ändert */
     private final FensterText.Gemerkt hinweisNamed = new FensterText.Gemerkt();
 
     /** 周囲でまとめた候補。名前モードでは pattern を、型モードでは残りを使う */
@@ -174,7 +174,7 @@ public class CustomMobScreen extends Screen {
         labelBox.setResponder(value -> mob.label = value);
         addRenderableWidget(labelBox);
 
-        // Zuruecksetzen auf den Namen, den ShokiMod beim Uebernehmen geliefert hat
+        // Zurücksetzen auf den Namen, den ShokiMod beim Übernehmen geliefert hat
         Button reset = Button.builder(Component.literal("Def"), button -> {
             mob.label = mob.fallbackLabel();
             rebuild();
@@ -206,7 +206,7 @@ public class CustomMobScreen extends Screen {
             addRenderableWidget(info);
         }
 
-        // Die drei Anzeigen dieses einen Mobs. Gruen heisst an
+        // Die drei Anzeigen dieses einen Mobs. Grün heißt an
         addFlag(x + COLUMN_FLAGS, y, "N", "Name plate", mob.showName, value -> mob.showName = value);
         addFlag(x + COLUMN_FLAGS + 20, y, "H", "Highlight (glow)", mob.showHighlight, value -> mob.showHighlight = value);
         addFlag(x + COLUMN_FLAGS + 40, y, "L", "Line to the nearest one", mob.showLine, value -> mob.showLine = value);
@@ -346,7 +346,7 @@ public class CustomMobScreen extends Screen {
                 String variant = CustomMob.variantOf(entity);
                 boolean invisible = entity.isInvisible();
 
-                // ShokiMod kennt viele dieser Mobs bereits beim Namen. Dann uebernehmen wir
+                // ShokiMod kennt viele dieser Mobs bereits beim Namen. Dann übernehmen wir
                 // dessen Bezeichnung und Farbe als Vorgabe, statt "Tropical Fish" anzuzeigen.
                 String known = EntityHighlightManager.describe(entity);
                 String display = known != null
@@ -406,7 +406,7 @@ public class CustomMobScreen extends Screen {
         // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), nicht aus einem neuen Aufbau je Bild
         graphics.centeredText(font, hinweis(), centerX, LIST_TOP - 24, 0xFF808080);
 
-        // Spaltenueberschriften, damit klar ist welches Feld was tut
+        // Spaltenüberschriften, damit klar ist welches Feld was tut
         if (tab == Tab.LIST && !targets().isEmpty()) {
             int left = centerX - ROW_WIDTH / 2;
             graphics.text(font, FensterText.dunkelgrau("Shown name"),
@@ -422,14 +422,14 @@ public class CustomMobScreen extends Screen {
         }
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl aendern
+            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }
 
     /**
-     * Der Hinweis unter dem Titel. Je Reiter ein fester Text; nur der des Namen-Reiters enthaelt den Radius, und der kommt aus
-     * einer frei getippten Zeichenkette der Config (pickRadiusBlocks liest sie mit parseDouble) - deshalb ueber ihre Identitaet
+     * Der Hinweis unter dem Titel. Je Reiter ein fester Text; nur der des Namen-Reiters enthält den Radius, und der kommt aus
+     * einer frei getippten Zeichenkette der Config (pickRadiusBlocks liest sie mit parseDouble) - deshalb über ihre Identität
      * gemerkt statt in jedem Bild gelesen und umgerechnet.
      */
     private Component hinweis() {

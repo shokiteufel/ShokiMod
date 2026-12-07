@@ -13,12 +13,12 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Inventory > Item search: Die Taste, die fuer den Gegenstand unter dem Zeiger die Suche im Basar oder im Auktionshaus oeffnet ({@link ItemSearch}).
+ * Inventory > Item search: Die Taste, die für den Gegenstand unter dem Zeiger die Suche im Basar oder im Auktionshaus öffnet ({@link ItemSearch}).
  *
- * <p>Wunsch des Users (28.11.): "eine BZ/AH-Suche verbunden mit einem Hotkey - auf dem Item, ueber das man gerade hovert, soll die BZ- oder AH-Suche davon aufgehen". Gelten soll
- * sie in jedem Fenster mit Plaetzen (eigenes Inventar, Kisten, Basar, Auktionshaus, Rezept-Fenster ...), fuer jeden Platz, auf dem etwas liegt - der Zeiger-Platz kommt aus dem
+ * <p>Wunsch des Users (28.11.): "eine BZ/AH-Suche verbunden mit einem Hotkey - auf dem Item, über das man gerade hovert, soll die BZ- oder AH-Suche davon aufgehen". Gelten soll
+ * sie in jedem Fenster mit Plätzen (eigenes Inventar, Kisten, Basar, Auktionshaus, Rezept-Fenster ...), für jeden Platz, auf dem etwas liegt - der Zeiger-Platz kommt aus dem
  * Fenster selbst ({@code AbstractContainerScreenAccessor#shokimod$hoveredSlot}), wie bei der Taste "Copy underbid key" ({@link AuctionUnderbid}). Gefragt wird in jedem Tick; eine
- * Suche geht erst los, wenn die Taste von oben nach unten wechselt (einmal je Druck, nicht solange man sie haelt). Ohne gewaehlte Taste ({@link FeatureGate#itemSearch}) kostet der Tick
+ * Suche geht erst los, wenn die Taste von oben nach unten wechselt (einmal je Druck, nicht solange man sie hält). Ohne gewählte Taste ({@link FeatureGate#itemSearch}) kostet der Tick
  * eine Abfrage.
  */
 public final class ItemSearchKey {
@@ -32,7 +32,7 @@ public final class ItemSearchKey {
         ClientTickEvents.END_CLIENT_TICK.register(ItemSearchKey::tick);
     }
 
-    /** Rein: Hat jemand die Taste gerade erst gedrueckt? Nur der Wechsel von oben nach unten zaehlt, nicht das Halten */
+    /** Rein: Hat jemand die Taste gerade erst gedrückt? Nur der Wechsel von oben nach unten zählt, nicht das Halten */
     static boolean pressed(boolean down, boolean wasDown) {
         return down && !wasDown;
     }

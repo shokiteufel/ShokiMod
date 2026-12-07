@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Das Dungeon log: wann eine Zeile "zu oft" meldet, was als Chatzeile des Laufs zaehlt, und dass ohne Lauf nichts kostet */
+/** Das Dungeon log: wann eine Zeile "zu oft" meldet, was als Chatzeile des Laufs zählt, und dass ohne Lauf nichts kostet */
 class DungeonLogTest {
 
     private static long[] zaehler() {
@@ -29,7 +29,7 @@ class DungeonLogTest {
         return new int[Zeit.values().length];
     }
 
-    /** Ein ganz gewoehnliches Fenster: zehn Sekunden, nicht das erste des Laufs, 1400 Bilder gezeichnet */
+    /** Ein ganz gewöhnliches Fenster: zehn Sekunden, nicht das erste des Laufs, 1400 Bilder gezeichnet */
     private static List<String> fenster(long[] z, long[] t, double fps) {
         return DungeonLog.bewerten(z, t, 10.0, fps, 1400, false, reihe(), reiheZeit());
     }
@@ -80,7 +80,7 @@ class DungeonLogTest {
     @Test
     void drawingThatCostsTooMuchInEveryFrameIsReported() {
         long[] t = zeiten();
-        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 700_000_000L;   // 700 ms ueber 1400 Bilder = 0,5 ms je Bild, Grenze 0,4
+        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 700_000_000L;   // 700 ms über 1400 Bilder = 0,5 ms je Bild, Grenze 0,4
         List<String> w = fenster(zaehler(), t, 140.0);
         assertEquals(1, w.size());
         assertTrue(w.get(0).contains("map drawing takes 0.50 ms per frame (limit 0.40 ms)"), w.get(0));
@@ -91,7 +91,7 @@ class DungeonLogTest {
         // Gemessen an einem echten Lauf (Floor 5): 0,08 bis 0,18 ms je Bild bei rund 140 Bildern je Sekunde = bis 25 ms je Sekunde.
         // Eine Grenze je Sekunde hatte das einmal gemeldet, obwohl jedes Bild nur 0,18 ms kostete.
         long[] t = zeiten();
-        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 254_000_000L;   // 25,4 ms je Sekunde ueber zehn Sekunden
+        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 254_000_000L;   // 25,4 ms je Sekunde über zehn Sekunden
         List<String> w = DungeonLog.bewerten(zaehler(), t, 10.0, 139.0, 1390, false, reihe(), reiheZeit());
         assertTrue(w.isEmpty(), w.toString());
     }
@@ -118,13 +118,13 @@ class DungeonLogTest {
 
     @Test
     void theFirstWindowOfARunIsNotJudgedByTheCounters() {
-        // Echter Lauf: im ersten Fenster fuellt sich die Karte - 46 bis 71 Rasteraenderungen in zehn Sekunden, danach 0 bis 8
+        // Echter Lauf: im ersten Fenster füllt sich die Karte - 46 bis 71 Rasteränderungen in zehn Sekunden, danach 0 bis 8
         long[] z = zaehler();
         z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 66;
         int[] serie = reihe();
         assertTrue(DungeonLog.bewerten(z, zeiten(), 10.0, 137.0, 1370, true, serie, reiheZeit()).isEmpty(), "der Anlauf ist kein Fehler");
         assertEquals(0, serie[Zaehler.RASTER_AENDERUNGEN.ordinal()], "und zaehlt nicht als Anfang einer Reihe");
-        // dieselbe Menge in einem spaeteren Fenster ist eine Meldung wert
+        // dieselbe Menge in einem späteren Fenster ist eine Meldung wert
         List<String> spaeter = DungeonLog.bewerten(z, zeiten(), 10.0, 137.0, 1370, false, reihe(), reiheZeit());
         assertEquals(1, spaeter.size());
         assertTrue(spaeter.get(0).startsWith("TOO OFTEN: grid changes 6.6/s (limit 6/s)"), spaeter.get(0));
@@ -141,7 +141,7 @@ class DungeonLogTest {
     void aWindowShorterThanThreeSecondsIsNotJudged() {
         // Der Rest am Ende eines Laufs: 0,4 s mit 35 Bildern wurden als "78 fps" geschrieben, und ein Ruckler macht aus so einem Fenster alles
         long[] z = zaehler();
-        z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 45;    // 15 je Sekunde bei 3 s - aber das Fenster ist kuerzer
+        z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 45;    // 15 je Sekunde bei 3 s - aber das Fenster ist kürzer
         assertTrue(DungeonLog.bewerten(z, zeiten(), 2.9, 5.0, 15, false, reihe(), reiheZeit()).isEmpty());
         assertEquals(1, DungeonLog.bewerten(z, zeiten(), 3.0, 140.0, 420, false, reihe(), reiheZeit()).size(), "ab drei Sekunden gilt es");
     }

@@ -25,11 +25,11 @@ class PlotIconsTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ die Plaetze des Fensters
+    // ------------------------------------------------------------------ die Plätze des Fensters
 
     @Test
     void theGridSitsInTheFirstFiveRowsAndColumnsTwoToSixOfTheWindow() {
-        // Aus dem Bild des Fensters: fuenf Spalten ab der dritten, die ersten fuenf von sechs Reihen
+        // Aus dem Bild des Fensters: fünf Spalten ab der dritten, die ersten fünf von sechs Reihen
         assertEquals(2, PlotIcons.slotOf(0, 0));
         assertEquals(6, PlotIcons.slotOf(0, 4));
         assertEquals(11, PlotIcons.slotOf(1, 0));

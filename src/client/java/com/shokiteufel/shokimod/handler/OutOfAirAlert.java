@@ -19,11 +19,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Warnt, wenn beim Tauchen die Luft knapp wird - bevor man zu ertrinken anfaengt.
+ * Warnt, wenn beim Tauchen die Luft knapp wird - bevor man zu ertrinken anfängt.
  *
  * <p>Nachgebaut aus Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/alerts/OutOfAirAlert.kt}): Einmal in
- * der Sekunde wird nachgesehen, wie viel Luft der Spieler noch hat. Faellt sie auf 15 Prozent oder darunter,
- * kommt die Meldung - einmal. Erst wenn die Luft wieder ueber die Schwelle gestiegen ist, kann sie noch einmal
+ * der Sekunde wird nachgesehen, wie viel Luft der Spieler noch hat. Fällt sie auf 15 Prozent oder darunter,
+ * kommt die Meldung - einmal. Erst wenn die Luft wieder über die Schwelle gestiegen ist, kann sie noch einmal
  * kommen. Wie bei Feesh gilt das nur in den beiden Gebieten, in denen man unter Wasser angelt: im Moonglade
  * Marsh und im Torrhus Canyon.
  *
@@ -90,7 +90,7 @@ public final class OutOfAirAlert {
         return true;
     }
 
-    /** Fuer die Probe: das Gedaechtnis loeschen */
+    /** Für die Probe: das Gedächtnis löschen */
     static void resetForTest() {
         alerted = false;
         ticks = 0;
@@ -103,7 +103,7 @@ public final class OutOfAirAlert {
         OutOfAirCategory c = cfg();
         if (c.banner) {
             BannerDesign look = ModConfig.INSTANCE.chat.banner.designOrDefault(c.bannerDesign);
-            // Feesh zeigt den Titel nicht fett: das "§r" setzt die Fettschrift des Designs zurueck, die Farbe
+            // Feesh zeigt den Titel nicht fett: das "§r" setzt die Fettschrift des Designs zurück, die Farbe
             // (rot, vom Banner) bleibt
             String headline = look.background == BannerDesign.Background.TITLE ? "§rOut of air soon!" : "Out of air soon!";
             DropBanner.show(look, "", headline, "", "", 0xFF5555, ItemStack.EMPTY, 0d);
@@ -118,7 +118,7 @@ public final class OutOfAirAlert {
         ShokiMod.LOGGER.info("[OutOfAir] warned");
     }
 
-    /** Der Ton: die gewaehlte Datei, sonst der Ertrink-Ton wie bei Feesh */
+    /** Der Ton: die gewählte Datei, sonst der Ertrink-Ton wie bei Feesh */
     private static void sound(Minecraft client) {
         OutOfAirCategory c = cfg();
         if (!c.sound) return;
@@ -130,7 +130,7 @@ public final class OutOfAirAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.PLAYER_HURT_DROWN, AlertVolume.factor(), 1.0f);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren, auch wenn die Warnung aus ist */
+    /** Der Knopf in den Einstellungen: einmal vorführen, auch wenn die Warnung aus ist */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client != null) fire(client);

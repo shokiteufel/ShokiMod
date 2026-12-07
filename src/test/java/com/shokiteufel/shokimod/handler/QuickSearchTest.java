@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Quick search: welcher Ort es ist, und - was ohne Spiel pruefbar ist - ob es die Teile, auf denen die Knoepfe ruhen, in den echten Klassen von 26.3 und der Fabric-API noch genau
- * so gibt (Bauteil, Ereignis beim Aufbau eines Fensters, Menue des Spielers, Befehl senden).
+ * Quick search: welcher Ort es ist, und - was ohne Spiel prüfbar ist - ob es die Teile, auf denen die Knöpfe ruhen, in den echten Klassen von 26.3 und der Fabric-API noch genau
+ * so gibt (Bauteil, Ereignis beim Aufbau eines Fensters, Menü des Spielers, Befehl senden).
  */
 class QuickSearchTest {
 
@@ -133,7 +133,7 @@ class QuickSearchTest {
         assertNotNull(AbstractContainerScreen.class.getMethod("getMenu"));
         assertNotNull(Player.class.getField("containerMenu"));
         assertNotNull(Minecraft.class.getMethod("setScreenAndShow", Screen.class));
-        // Schliesst das Fenster beim Server, tut es onClose (closeContainer); removed, das beim Wechsel des Fensters laeuft, ist dort nicht ueberschrieben
+        // Schließt das Fenster beim Server, tut es onClose (closeContainer); removed, das beim Wechsel des Fensters läuft, ist dort nicht überschrieben
         assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("onClose"));
         assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("removed"));
     }

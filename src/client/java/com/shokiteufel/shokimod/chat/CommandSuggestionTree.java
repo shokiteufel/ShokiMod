@@ -12,9 +12,9 @@ import java.util.function.Supplier;
  * Minecraft-Typen.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SuggestionProvider} und {@code SuggestionEntry}). Von dort stammt der Aufbau: ein Eintrag ist ein Wort, ein Wort mit
- * Folgeeintraegen ("kick" und dahinter die Mitglieder), eine Liste, die erst beim Fragen entsteht, oder eine Gruppe, die nur gilt, solange eine Bedingung stimmt;
- * gefragt wird mit dem getippten Befehl, die Woerter davor fuehren durch den Baum, das letzte filtert. Die Umsetzung ist eigene Arbeit: Java. Anders als bei
- * SkyHanni sind Gruppen mit Bedingung beim Weg durch den Baum durchlaessig - bei SkyHanni findet {@code /p kick Na} deshalb nie die Mitglieder, weil die Gruppe
+ * Folgeeinträgen ("kick" und dahinter die Mitglieder), eine Liste, die erst beim Fragen entsteht, oder eine Gruppe, die nur gilt, solange eine Bedingung stimmt;
+ * gefragt wird mit dem getippten Befehl, die Wörter davor führen durch den Baum, das letzte filtert. Die Umsetzung ist eigene Arbeit: Java. Anders als bei
+ * SkyHanni sind Gruppen mit Bedingung beim Weg durch den Baum durchlässig - bei SkyHanni findet {@code /p kick Na} deshalb nie die Mitglieder, weil die Gruppe
  * "nur in einer Party" den Weg zum Wort "kick" versperrt.
  */
 final class CommandSuggestionTree {
@@ -28,7 +28,7 @@ final class CommandSuggestionTree {
         List<String> suggestions();
     }
 
-    /** Ein oder mehrere feste Woerter */
+    /** Ein oder mehrere feste Wörter */
     record Literal(List<String> words) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -44,7 +44,7 @@ final class CommandSuggestionTree {
         }
     }
 
-    /** Ein Wort (oder mehrere Schreibweisen), hinter dem weitere Eintraege folgen */
+    /** Ein Wort (oder mehrere Schreibweisen), hinter dem weitere Einträge folgen */
     record Parent(List<String> words, List<Entry> children) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -52,7 +52,7 @@ final class CommandSuggestionTree {
         }
     }
 
-    /** Eintraege, die nur gelten, solange die Bedingung stimmt */
+    /** Einträge, die nur gelten, solange die Bedingung stimmt */
     record Conditional(BooleanSupplier condition, List<Entry> entries) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -83,8 +83,8 @@ final class CommandSuggestionTree {
      * Was nach dem getippten Befehl vorgeschlagen wird.
      *
      * @param roots       die Befehle ("p" und "party" als Parent mit ihren Unterbefehlen)
-     * @param commandLine der Befehl ohne Schraegstrich, bis zum Cursor ("p kick Pl"; ein Leerzeichen am Ende heisst: das naechste Wort ist noch leer)
-     * @return die Vorschlaege fuer das letzte Wort, gefiltert nach dessen Anfang (Gross und Klein egal), ohne Doppelte
+     * @param commandLine der Befehl ohne Schrägstrich, bis zum Cursor ("p kick Pl"; ein Leerzeichen am Ende heißt: das nächste Wort ist noch leer)
+     * @return die Vorschläge für das letzte Wort, gefiltert nach dessen Anfang (Groß und Klein egal), ohne Doppelte
      */
     static List<String> suggest(List<Entry> roots, String commandLine) {
         String[] words = commandLine.toLowerCase(Locale.ROOT).split(" ", -1);
@@ -97,7 +97,7 @@ final class CommandSuggestionTree {
         return out;
     }
 
-    /** Was an der Stelle steht, zu der die Woerter des Pfads fuehren */
+    /** Was an der Stelle steht, zu der die Wörter des Pfads führen */
     private static List<String> suggestionsAt(List<Entry> level, List<String> path) {
         List<Entry> flat = new ArrayList<>();
         flatten(level, flat);
@@ -115,7 +115,7 @@ final class CommandSuggestionTree {
         return List.of();
     }
 
-    /** Gruppen mit Bedingung aufloesen: stimmt die Bedingung, stehen ihre Eintraege auf dieser Ebene, sonst keiner */
+    /** Gruppen mit Bedingung auflösen: stimmt die Bedingung, stehen ihre Einträge auf dieser Ebene, sonst keiner */
     private static void flatten(List<Entry> entries, List<Entry> into) {
         for (Entry entry : entries) {
             if (entry instanceof Conditional conditional) {

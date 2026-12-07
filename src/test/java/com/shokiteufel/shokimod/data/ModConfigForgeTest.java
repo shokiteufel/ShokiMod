@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Die Forge wohnt seit 2.2.3 unter Mining > Forge und ist von Haus aus aus; alte Dateien mit der eigenen Kategorie ziehen mit um. */
 class ModConfigForgeTest {
 
-    /** So sah die Datei bis 2.2.2 aus: die Forge als eigene Kategorie, von Haus aus an, mit einem laufenden Stueck in Platz 2 */
+    /** So sah die Datei bis 2.2.2 aus: die Forge als eigene Kategorie, von Haus aus an, mit einem laufenden Stück in Platz 2 */
     private static final String ALT = """
             {"forge":{"enabled":true,"showHud":true,"slots":5,
               "slotData":[{"state":"EMPTY","item":"","finishAt":0},

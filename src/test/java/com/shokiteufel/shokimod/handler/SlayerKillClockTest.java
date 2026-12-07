@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Uhr eines Slayer-Kampfes: Beginn, Tod, Quest, und die Faelle, in denen sie nichts zaehlen darf. */
+/** Die Uhr eines Slayer-Kampfes: Beginn, Tod, Quest, und die Fälle, in denen sie nichts zählen darf. */
 class SlayerKillClockTest {
 
     private static final long S = 1_000_000_000L;
@@ -44,8 +44,8 @@ class SlayerKillClockTest {
     }
 
     /**
-     * Das Ende ist die Meldung, nicht die Seitenleiste: Mit deren Raster (alle fuenf Ticks) lagen die Zeiten auf ,00 ,25 ,99, und eine Aenderung der
-     * Seitenleiste vor dem Tod haette den Kampf verkuerzt. Skyblocker nimmt ebenfalls den Eingang der Meldung.
+     * Das Ende ist die Meldung, nicht die Seitenleiste: Mit deren Raster (alle fünf Ticks) lagen die Zeiten auf ,00 ,25 ,99, und eine Änderung der
+     * Seitenleiste vor dem Tod hätte den Kampf verkürzt. Skyblocker nimmt ebenfalls den Eingang der Meldung.
      */
     @Test
     void theEndIsTheTimeTheMessageArrivedNotTheMomentTheSidebarLostTheLine() {
@@ -56,7 +56,7 @@ class SlayerKillClockTest {
         assertEquals(115_730_000_000L, kill.questNanos());
     }
 
-    /** Mitschnitt 20./21.11., alle 69 Kaempfe: "Your Slayer Kill gave you ..." kommt im Moment des Todes, die Abschlussmeldung 1 bis 2 s danach */
+    /** Mitschnitt 20./21.11., alle 69 Kämpfe: "Your Slayer Kill gave you ..." kommt im Moment des Todes, die Abschlussmeldung 1 bis 2 s danach */
     @Test
     void theSlayerKillLineIsTheEndWhenThereIsOne() {
         questUndBoss(0L, 100 * S);
@@ -67,7 +67,7 @@ class SlayerKillClockTest {
         assertTrue(kill.byKillLine());
     }
 
-    /** 15 von 20 "COCOONED"-Kaempfen: die Meldung kommt gleichzeitig mit der Zeile, die Abschlussmeldung 6 s spaeter */
+    /** 15 von 20 "COCOONED"-Kämpfen: die Meldung kommt gleichzeitig mit der Zeile, die Abschlussmeldung 6 s später */
     @Test
     void cocoonedAtTheMomentOfDeathCountsOnceWithTheKillLineTime() {
         questUndBoss(0L, 100 * S);
@@ -86,7 +86,7 @@ class SlayerKillClockTest {
         assertEquals(20 * S, kill.bossNanos(), "die Zeile ist der Tod, nicht die Meldung 0,2 s danach");
     }
 
-    /** 5 von 20 "COCOONED"-Kaempfen: der Boss war nur eingesponnen und starb 8 bis 9 s spaeter - "COCOONED" als Ende waere zu kurz */
+    /** 5 von 20 "COCOONED"-Kämpfen: der Boss war nur eingesponnen und starb 8 bis 9 s später - "COCOONED" als Ende wäre zu kurz */
     @Test
     void aCocoonedBossThatDiesLaterCountsFromTheKillLine() {
         questUndBoss(0L, 100 * S);
@@ -136,7 +136,7 @@ class SlayerKillClockTest {
         clock.deathMessage(120 * S, false); // COCOONED
         clock.killMark(120 * S); // der Tod
         clock.finished(126 * S); // COMPLETE
-        clock.questStarted(127 * S); // die naechste Quest
+        clock.questStarted(127 * S); // die nächste Quest
         clock.bossGone(128 * S);
         clock.bossSeen(KEY, 200 * S);
         SlayerKillClock.Kill kill = clock.finished(215 * S);
@@ -189,7 +189,7 @@ class SlayerKillClockTest {
 
     @Test
     void turningTheFeatureOnInTheMiddleOfAFightStartsNothing() {
-        // Die Zeile steht schon beim ersten Lesen da: der Beginn waere falsch
+        // Die Zeile steht schon beim ersten Lesen da: der Beginn wäre falsch
         clock.bossSeen(KEY, 100 * S);
         assertFalse(clock.running());
         assertNull(clock.finished(110 * S), "kein bekannter Beginn: keine Zeit");

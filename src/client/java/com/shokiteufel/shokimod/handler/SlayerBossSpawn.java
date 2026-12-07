@@ -20,30 +20,30 @@ import java.util.List;
  * nutzt sie nur, um sie auszublenden. Dieselbe Zeile lesen SkyHanni und Skyblocker, um den Boss-Kampf
  * zu erkennen.
  *
- * Gemeldet wird einmal, wenn die Zeile erscheint - nur dass der Boss da ist, nicht welcher: Man weiss,
+ * Gemeldet wird einmal, wenn die Zeile erscheint - nur dass der Boss da ist, nicht welcher: Man weiß,
  * welchen Slayer man gerufen hat. Damit nichts doppelt kommt:
  * - Was beim ersten Lesen schon da ist (Welt betreten, Schalter eingeschaltet), ist nur die Ausgangslage.
- * - Eine kurze Luecke in der Seitenleiste (sie wird Zeile fuer Zeile neu gebaut) zaehlt nicht als Ende;
- *   erst wenn die Zeile eine Sekunde fehlt, gilt der naechste Boss wieder als neu.
+ * - Eine kurze Lücke in der Seitenleiste (sie wird Zeile für Zeile neu gebaut) zählt nicht als Ende;
+ *   erst wenn die Zeile eine Sekunde fehlt, gilt der nächste Boss wieder als neu.
  * - Fehlt die Seitenleiste ganz, wird nichts geschlossen.
  */
 public final class SlayerBossSpawn {
 
     private static final String BOSS_LINE = "Slay the boss!";
-    /** Alle fuenf Ticks lesen reicht: Das Banner kommt hoechstens eine Viertelsekunde nach der Zeile */
+    /** Alle fünf Ticks lesen reicht: Das Banner kommt höchstens eine Viertelsekunde nach der Zeile */
     private static final int READ_EVERY_TICKS = 5;
-    /** So viele Lesungen ohne die Zeile, bis der naechste Boss wieder neu ist: eine Sekunde */
+    /** So viele Lesungen ohne die Zeile, bis der nächste Boss wieder neu ist: eine Sekunde */
     private static final int ABSENT_READS = 4;
     private static final int COLOUR = 0xFF5555;
 
     private static int ticks = 0;
     /** Ist die Ausgangslage gelesen? */
     private static boolean known = false;
-    /** Darf der naechste Spawn gemeldet werden? */
+    /** Darf der nächste Spawn gemeldet werden? */
     private static boolean armed = false;
     private static int absentReads = 0;
     private static Object lastLevel = null;
-    /** Fuer bossPhase: wann zuletzt gelesen und was dabei herauskam */
+    /** Für bossPhase: wann zuletzt gelesen und was dabei herauskam */
     private static long phaseReadAt = 0L;
     private static boolean phase = false;
 
@@ -51,7 +51,7 @@ public final class SlayerBossSpawn {
     }
 
     public static void tick(Minecraft client) {
-        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim naechsten Mal neu anfangen
+        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim nächsten Mal neu anfangen
         if (client == null || client.level == null || !FeatureGate.slayerSpawn() || !GameState.Server.isSkyblock()) {
             known = false;
             return;
@@ -89,8 +89,8 @@ public final class SlayerBossSpawn {
     /**
      * Zeigt die Seitenleiste gerade "Slay the boss!" - ist der eigene Boss da?
      *
-     * Fuer die Markierung des Bosses (EntityHighlightManager): Hypixel schreibt dem eigenen Boss keine Zeile "Spawned by" mehr
-     * unter das Schild - nur "SLAYER BOSS" und die Restzeit (so auf Bildern gesehen); die Seitenleiste sagt es dann. Hoechstens
+     * Für die Markierung des Bosses (EntityHighlightManager): Hypixel schreibt dem eigenen Boss keine Zeile "Spawned by" mehr
+     * unter das Schild - nur "SLAYER BOSS" und die Restzeit (so auf Bildern gesehen); die Seitenleiste sagt es dann. Höchstens
      * viermal je Sekunde gelesen; ist die Seitenleiste gerade nicht da, gilt der letzte Stand.
      */
     public static boolean bossPhase(Minecraft client) {

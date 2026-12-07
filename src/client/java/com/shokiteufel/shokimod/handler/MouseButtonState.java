@@ -3,14 +3,14 @@ package com.shokiteufel.shokimod.handler;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * Welche Maustasten gerade unten sind - fuer Shortcuts, die auf einer Maustaste liegen (seit 2.9.4).
+ * Welche Maustasten gerade unten sind - für Shortcuts, die auf einer Maustaste liegen (seit 2.9.4).
  *
  * <p>Wunsch eines Nutzers (Discord): "bei den Shortcuts von Shoki kann ich meine Maus nicht als Key belegen". Das Spiel merkt sich nur links, Mitte und rechts
- * ({@code MouseHandler.isLeftPressed} ...) und fragt die Seitentasten nirgends ab; eine Abfrage wie {@code InputConstants.isKeyDown} gibt es fuer die Maus nicht. Darum
+ * ({@code MouseHandler.isLeftPressed} ...) und fragt die Seitentasten nirgends ab; eine Abfrage wie {@code InputConstants.isKeyDown} gibt es für die Maus nicht. Darum
  * ruft {@code MouseButtonStateMixin} bei jedem Druck und jedem Loslassen {@link #onButton} - hier steht je Taste ein Bit, und {@link ShortcutHandler#isDown} fragt es ab.
  *
- * <p>Die Tasten zaehlt das Spiel auf 26.3 nach SDL (1 = links ... 8); die Grenzen kommen aus den Konstanten des Spiels, nicht aus dem Kopf (siehe {@link MouseButtons}).
- * Alles laeuft im Haupt-Thread des Spiels: Das Mixin und die Abfrage der Shortcuts.
+ * <p>Die Tasten zählt das Spiel auf 26.3 nach SDL (1 = links ... 8); die Grenzen kommen aus den Konstanten des Spiels, nicht aus dem Kopf (siehe {@link MouseButtons}).
+ * Alles läuft im Haupt-Thread des Spiels: Das Mixin und die Abfrage der Shortcuts.
  */
 public final class MouseButtonState {
 
@@ -25,7 +25,7 @@ public final class MouseButtonState {
         return button >= InputConstants.MOUSE_BUTTON_LEFT && button <= InputConstants.MOUSE_BUTTON_8;
     }
 
-    /** Vom Mixin gerufen: eine Taste wurde gedrueckt oder losgelassen. Das Wiederholen ({@code REPEAT}) und jede unbekannte Taste aendern nichts. */
+    /** Vom Mixin gerufen: eine Taste wurde gedrückt oder losgelassen. Das Wiederholen ({@code REPEAT}) und jede unbekannte Taste ändern nichts. */
     public static void onButton(int button, int action) {
         if (!isKnown(button)) return;
         if (action == InputConstants.PRESS) down |= 1 << button;

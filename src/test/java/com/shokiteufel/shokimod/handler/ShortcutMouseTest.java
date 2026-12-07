@@ -47,7 +47,7 @@ class ShortcutMouseTest {
         for (int button = InputConstants.MOUSE_BUTTON_LEFT; button <= InputConstants.MOUSE_BUTTON_8; button++) {
             assertTrue(ShortcutHandler.isMouseCode(ShortcutHandler.mouseCode(button)), "Taste " + button);
         }
-        // Tastaturcodes (GLFW) gehen bis 348 (Menu): kein Zusammenstoss
+        // Tastaturcodes (GLFW) gehen bis 348 (Menu): kein Zusammenstoß
         for (int key = 0; key <= 400; key++) {
             assertFalse(ShortcutHandler.isMouseCode(key), "Tastaturcode " + key);
         }
@@ -78,7 +78,7 @@ class ShortcutMouseTest {
 
     @Test
     void aNameFitsIntoTheKeyButton() {
-        // Die Taste im Fenster ist 84 Punkte breit, "Mouse Middle" ist der laengste Name: zwoelf Zeichen
+        // Die Taste im Fenster ist 84 Punkte breit, "Mouse Middle" ist der längste Name: zwölf Zeichen
         for (int button = InputConstants.MOUSE_BUTTON_LEFT; button <= InputConstants.MOUSE_BUTTON_8; button++) {
             assertTrue(ShortcutHandler.keyName(ShortcutHandler.mouseCode(button)).length() <= 12, "Taste " + button);
         }
@@ -137,7 +137,7 @@ class ShortcutMouseTest {
         keyboard.command = "/b";
         List<Shortcut> list = List.of(mouse, keyboard);
 
-        // Beide Tasten werden gleichzeitig gedrueckt (die Taste G ist als gedrueckt vorgegeben): Gesendet wird einer je Durchgang, der andere wartet die Pause ab
+        // Beide Tasten werden gleichzeitig gedrückt (die Taste G ist als gedrückt vorgegeben): Gesendet wird einer je Durchgang, der andere wartet die Pause ab
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.PRESS);
         java.util.function.IntPredicate bothDown = key -> key == 71 || ShortcutHandler.isDown(key);
         assertEquals(List.of(mouse), ShortcutHandler.step(list, bothDown, true, 1_000L), "der erste der Liste zuerst");
@@ -145,7 +145,7 @@ class ShortcutMouseTest {
         assertTrue(ShortcutHandler.step(list, bothDown, true, 5_000L).isEmpty(), "und danach nichts mehr, solange sie gehalten werden");
     }
 
-    // ------------------------------------------------------------------ welche Tasten das Fenster belegen laesst
+    // ------------------------------------------------------------------ welche Tasten das Fenster belegen lässt
 
     @Test
     void theWindowBindsMiddleRightAndTheSideButtonsButNotTheLeftOne() {

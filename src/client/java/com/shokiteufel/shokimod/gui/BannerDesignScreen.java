@@ -22,17 +22,17 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Der Banner-Sandbox: ein Design auswaehlen oder anlegen und jede Eigenschaft drehen.
+ * Der Banner-Sandbox: ein Design auswählen oder anlegen und jede Eigenschaft drehen.
  *
  * Links die Liste der Designs - die Vorlagen und alles, was man selbst gebaut hat.
  * In der Mitte die Eigenschaften, auf vier Karteikarten verteilt: Aufbau, Form, Schrift,
- * Bewegung. Frueher standen alle Regler in zwei langen Spalten untereinander; mit
- * Formen, Schnitten und dem grossen Auftritt waeren daraus vierzig geworden, und wer
- * die Schriftgroesse suchte, scrollte an Kistenarten vorbei. Die Karten trennen, was
+ * Bewegung. Früher standen alle Regler in zwei langen Spalten untereinander; mit
+ * Formen, Schnitten und dem großen Auftritt wären daraus vierzig geworden, und wer
+ * die Schriftgröße suchte, scrollte an Kistenarten vorbei. Die Karten trennen, was
  * ohnehin nicht zusammen eingestellt wird.
  *
  * "Preview" zeigt das Banner samt Auftritt sofort hinter dem Fenster; "Tier 1-4"
- * haengt es an eine Stufe. Ort und Groesse zieht man im HUD-Editor, hier gibt es nur
+ * hängt es an eine Stufe. Ort und Größe zieht man im HUD-Editor, hier gibt es nur
  * den Regler.
  *
  * Kein Abdunkeln des Hintergrunds, damit die Vorschau so aussieht wie im Spiel.
@@ -42,16 +42,16 @@ public class BannerDesignScreen extends Screen {
     /**
      * Woran ein geteilter Code zu erkennen ist.
      *
-     * Die Eins ist die Fassung des Formats. Kommt spaeter eine zweite, laesst sich
-     * am Praefix ablesen, was vorliegt - statt an einem Fehler zu scheitern, den
+     * Die Eins ist die Fassung des Formats. Kommt später eine zweite, lässt sich
+     * am Präfix ablesen, was vorliegt - statt an einem Fehler zu scheitern, den
      * niemand deuten kann.
      */
     private static final String SHARE_PREFIX = "SHOKI1:";
     /**
      * Nur die Felder, die auch gespeichert werden.
      *
-     * Ohne diese Einschraenkung wanderten auch die fluechtigen Felder mit, die
-     * MoulConfig fuer Knoepfe braucht - und ein Code traege Dinge, die auf einem
+     * Ohne diese Einschränkung wanderten auch die flüchtigen Felder mit, die
+     * MoulConfig für Knöpfe braucht - und ein Code träge Dinge, die auf einem
      * anderen Rechner nichts bedeuten.
      */
     private static final com.google.gson.Gson SHARE_GSON = new com.google.gson.GsonBuilder()
@@ -66,7 +66,7 @@ public class BannerDesignScreen extends Screen {
     private static final int LIST_WIDTH = 150;
     private static final int LIST_TOP = 30;
     /**
-     * Die Breite einer Spalte. Wie breit sie hoechstens und mindestens ist, und wie viel Platz die Liste rechts
+     * Die Breite einer Spalte. Wie breit sie höchstens und mindestens ist, und wie viel Platz die Liste rechts
      * braucht - die Spalten geben nach, wenn das Fenster schmaler ist, damit die Liste noch hineinpasst.
      */
     private static final int MAX_COLUMN = 196;
@@ -100,16 +100,16 @@ public class BannerDesignScreen extends Screen {
     /** Die Seite der Liste "Use for", wenn nicht alle Meldungen auf einmal passen */
     private int usePage = 0;
     /**
-     * Die offene Karte bleibt ueber das Fenster hinaus stehen.
+     * Die offene Karte bleibt über das Fenster hinaus stehen.
      *
-     * Wer an der Schrift arbeitet, macht das Fenster mehrmals auf und zu. Faellt es
-     * jedesmal auf die erste Karte zurueck, sucht man jedesmal von vorn.
+     * Wer an der Schrift arbeitet, macht das Fenster mehrmals auf und zu. Fällt es
+     * jedesmal auf die erste Karte zurück, sucht man jedesmal von vorn.
      */
     private static Tab tab = Tab.LAYOUT;
 
-    /** Rechter Rand des dunklen Grundes hinter Liste und Reglern: haengt nur von Fensterbreite und Spaltenbreite ab, also in init() gerechnet */
+    /** Rechter Rand des dunklen Grundes hinter Liste und Reglern: hängt nur von Fensterbreite und Spaltenbreite ab, also in init() gerechnet */
     private int panelRechts;
-    /** "Design: Name" - neu gebaut nur, wenn sich der Name aendert (Namensfeld, anderes Design gewaehlt) */
+    /** "Design: Name" - neu gebaut nur, wenn sich der Name ändert (Namensfeld, anderes Design gewählt) */
     private final FensterText.Gemerkt entwurfName = new FensterText.Gemerkt();
 
     public BannerDesignScreen(Screen parent) {
@@ -174,7 +174,7 @@ public class BannerDesignScreen extends Screen {
             BannerDesign entry = designs().get(index);
             String tags = BannerUses.tags(entry.name);
             String rowText = (index == selected ? "▶ " : "") + entry.name + (tags.isEmpty() ? "" : "  [" + tags + "]");
-            // Passt es nicht in die Zeile, wird hinten gekuerzt - die ganze Liste steht rechts
+            // Passt es nicht in die Zeile, wird hinten gekürzt - die ganze Liste steht rechts
             if (font.width(rowText) > LIST_WIDTH - 12) {
                 rowText = font.plainSubstrByWidth(rowText, LIST_WIDTH - 12 - font.width("…")) + "…";
             }
@@ -222,7 +222,7 @@ public class BannerDesignScreen extends Screen {
         addRenderableWidget(delete);
 
         // Teilen: Ein Design ist knapp vierhundert Zeichen und passt damit in jede
-        // Nachricht. Der Weg fuehrt ueber die Zwischenablage, weil der von jedem
+        // Nachricht. Der Weg führt über die Zwischenablage, weil der von jedem
         // Fenster aus funktioniert - Discord, Chat, Notizzettel
         Button teilen = Button.builder(Component.literal("Share")
                         .withStyle(ChatFormatting.AQUA), button -> shareDesign(d))
@@ -289,8 +289,8 @@ public class BannerDesignScreen extends Screen {
         y2 += ROW;
         toggle(col2, y2, "Show tier", () -> d.showTier, v -> d.showTier = v);
         y2 += ROW;
-        // Nur beim Titel-Aussehen: Alle anderen zeigen den Fangenden ohnehin klein ueber dem Namen. Eine Wahl
-        // ohne Wirkung stuende hier nur im Weg
+        // Nur beim Titel-Aussehen: Alle anderen zeigen den Fangenden ohnehin klein über dem Namen. Eine Wahl
+        // ohne Wirkung stünde hier nur im Weg
         if (d.background == BannerDesign.Background.TITLE) {
             toggle(col2, y2, "Name above", () -> d.nameAbove, v -> d.nameAbove = v,
                     "Puts the player who caught it above the creature's name instead of below. "
@@ -329,8 +329,8 @@ public class BannerDesignScreen extends Screen {
     }
 
     /**
-     * Die Farbe des Designs: ein Farbfeld statt eines Hexwerts. Ein Klick oeffnet das Fenster mit dem Farbrad; das
-     * Kreuz daneben nimmt die eigene Farbe wieder weg, dann gilt die der Stufe (gruen, gold, lila oder tuerkis).
+     * Die Farbe des Designs: ein Farbfeld statt eines Hexwerts. Ein Klick öffnet das Fenster mit dem Farbrad; das
+     * Kreuz daneben nimmt die eigene Farbe wieder weg, dann gilt die der Stufe (grün, gold, lila oder türkis).
      */
     private void buildColourRow(BannerDesign d, int x, int y) {
         labels.add(new Label(x, y + 6, "Colour"));
@@ -342,7 +342,7 @@ public class BannerDesignScreen extends Screen {
 
         Runnable open = () -> {
             if (minecraft == null) return;
-            // Ohne eigene Farbe faengt das Rad bei Gruen an
+            // Ohne eigene Farbe fängt das Rad bei Grün an
             int start = ColourText.rgb(d.colour, 0x55FF55);
             minecraft.setScreenAndShow(ColourPopup.create(this, start, picked -> d.colour = ColourText.toHex(picked)));
         };
@@ -400,8 +400,8 @@ public class BannerDesignScreen extends Screen {
         y2 += ROW;
         toggle(col2, y2, "Show value", () -> d.showValue, v -> d.showValue = v);
         y2 += ROW;
-        // Was um den Wert steht. Leer heisst: nackte Zahl - die Klammern standen
-        // frueher fest im Code und liessen sich nicht abwaehlen
+        // Was um den Wert steht. Leer heißt: nackte Zahl - die Klammern standen
+        // früher fest im Code und liessen sich nicht abwählen
         box(col2, y2, "Value left", d.valuePrefix, 4, value -> d.valuePrefix = value);
         y2 += ROW;
         box(col2, y2, "Value right", d.valueSuffix, 4, value -> d.valueSuffix = value);
@@ -414,8 +414,8 @@ public class BannerDesignScreen extends Screen {
                     rebuild();
                 }, a -> a.label, "How the banner arrives.");
         y1 += ROW;
-        // Nur zeigen, wenn eine Kiste aufspringt - sonst stuende hier eine Wahl
-        // ohne Wirkung, und man suchte spaeter, warum sie nichts tut
+        // Nur zeigen, wenn eine Kiste aufspringt - sonst stünde hier eine Wahl
+        // ohne Wirkung, und man suchte später, warum sie nichts tut
         if (d.animation == BannerDesign.Animation.CHEST) {
             cycle(col1, y1, "Chest", BannerDesign.Chest.values(), () -> d.chest,
                     v -> d.chest = v, c -> c.label, "Which container bursts open.");
@@ -431,8 +431,8 @@ public class BannerDesignScreen extends Screen {
         slider(col2, y2, "Particle length", 1f, 60f, () -> (float) d.particleTicks,
                 v -> d.particleTicks = Math.round(v), "%.0f ticks", 1f);
         y2 += ROW;
-        // Der Ton steht bei der Stufe und nicht hier. Zwei Toene aus zwei Quellen
-        // laegen sonst uebereinander, und keiner wuesste, welcher woher kam
+        // Der Ton steht bei der Stufe und nicht hier. Zwei Töne aus zwei Quellen
+        // lägen sonst übereinander, und keiner wüsste, welcher woher kam
         labels.add(new Label(col2, y2 + 6, "§8Sound: per tier, in Rare Loot"));
     }
 
@@ -450,8 +450,8 @@ public class BannerDesignScreen extends Screen {
                 "Plays it once with a drop (3x Ghost Shard), with the flourish and particles. The still preview behind this window runs without them.")));
         addRenderableWidget(vorschau);
 
-        // Der Fang-Alarm im Sandkasten: ein Spieler klein darueber, der Bewohner gross darunter.
-        // Damit stellt man die Groesse des Namens so ein, wie sie beim Angeln wirklich steht
+        // Der Fang-Alarm im Sandkasten: ein Spieler klein darüber, der Bewohner groß darunter.
+        // Damit stellt man die Größe des Namens so ein, wie sie beim Angeln wirklich steht
         Button fang = Button.builder(Component.literal(DropBanner.catchSample() ? "✔ Catch" : "Catch"),
                         button -> {
                             DropBanner.useCatchSample(true);
@@ -468,23 +468,23 @@ public class BannerDesignScreen extends Screen {
                 .bounds(col2 + columnWidth - 80, bottom, 80, 20).build());
     }
 
-    // ---- Die Liste rechts: fuer welche Meldungen dieses Design gilt ----
+    // ---- Die Liste rechts: für welche Meldungen dieses Design gilt ----
 
     /**
-     * Eine Zeile je Meldung mit Banner, mit Haken, wenn sie das gewaehlte Design zieht.
+     * Eine Zeile je Meldung mit Banner, mit Haken, wenn sie das gewählte Design zieht.
      *
-     * Ein Klick auf eine Zeile ohne Haken nimmt dieses Design fuer die Meldung. Ein Klick auf eine mit Haken
-     * nimmt es ihr wieder weg: Sie faellt auf die eigene Vorgabe zurueck - eine Meldung hat immer genau ein
-     * Design, ein Haken ohne Ersatz gaebe es nicht. Die vier Stufen des Fundalarms standen frueher als T1 bis
+     * Ein Klick auf eine Zeile ohne Haken nimmt dieses Design für die Meldung. Ein Klick auf eine mit Haken
+     * nimmt es ihr wieder weg: Sie fällt auf die eigene Vorgabe zurück - eine Meldung hat immer genau ein
+     * Design, ein Haken ohne Ersatz gäbe es nicht. Die vier Stufen des Fundalarms standen früher als T1 bis
      * T4 unten im Fenster; sie sind jetzt Zeilen dieser Liste.
      */
     private void buildUses(BannerDesign d, int x) {
         List<BannerUses.Use> all = BannerUses.all();
         int top = LIST_TOP + 22;
-        // Die Fusszeile (Preview, Done) liegt rechts nicht im Weg: Die Liste endet etwas darueber
+        // Die Fußzeile (Preview, Done) liegt rechts nicht im Weg: Die Liste endet etwas darüber
         int fit = Math.max(3, (height - 34 - top) / 18);
         boolean paged = all.size() > fit;
-        // Mit mehreren Seiten braucht die Blaetterzeile einen Platz
+        // Mit mehreren Seiten braucht die Blätterzeile einen Platz
         int perPage = paged ? fit - 1 : all.size();
         int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
         usePage = Math.clamp(usePage, 0, pages - 1);
@@ -494,7 +494,7 @@ public class BannerDesignScreen extends Screen {
         for (int i = usePage * perPage; i < Math.min(all.size(), (usePage + 1) * perPage); i++) {
             BannerUses.Use use = all.get(i);
             boolean on = use.uses(d.name);
-            // Mit Haken gruen, ohne weiss: Grau saehe aus wie ein Knopf, der nicht geht
+            // Mit Haken grün, ohne weiß: Grau sähe aus wie ein Knopf, der nicht geht
             Component text = on ? Component.literal("✔ " + use.label()).withStyle(ChatFormatting.GREEN)
                     : Component.literal(use.label());
             Button button = Button.builder(text,
@@ -531,13 +531,13 @@ public class BannerDesignScreen extends Screen {
     /**
      * Das Design als Code in die Zwischenablage.
      *
-     * Zusammengepackt und in Buchstaben umgeschrieben - roh waeren es fast
-     * fuenfhundert Zeichen JSON mit Anfuehrungszeichen, die beim Einfuegen in einen
+     * Zusammengepackt und in Buchstaben umgeschrieben - roh wären es fast
+     * fünfhundert Zeichen JSON mit Anführungszeichen, die beim Einfügen in einen
      * Chat zerbrechen. So sind es rund vierhundert harmlose Zeichen.
      *
-     * Die Kennung am Anfang sagt, wie der Rest zu lesen ist. Aendert sich das Format
-     * einmal, erkennt eine spaetere Fassung am Praefix, was sie vor sich hat, statt
-     * an einem unverstaendlichen Fehler zu scheitern.
+     * Die Kennung am Anfang sagt, wie der Rest zu lesen ist. Ändert sich das Format
+     * einmal, erkennt eine spätere Fassung am Präfix, was sie vor sich hat, statt
+     * an einem unverständlichen Fehler zu scheitern.
      */
     private void shareDesign(BannerDesign d) {
         try {
@@ -559,8 +559,8 @@ public class BannerDesignScreen extends Screen {
     /**
      * Ein geteiltes Design aus der Zwischenablage holen.
      *
-     * Angelegt wird immer ein neues - ein Code soll nie still ueberschreiben, woran
-     * jemand gerade gearbeitet hat. Traegt der Code einen Namen, den es schon gibt,
+     * Angelegt wird immer ein neues - ein Code soll nie still überschreiben, woran
+     * jemand gerade gearbeitet hat. Trägt der Code einen Namen, den es schon gibt,
      * bekommt er eine Nummer.
      */
     private void importDesign() {
@@ -588,9 +588,9 @@ public class BannerDesignScreen extends Screen {
                 note("The code did not contain a usable design", ChatFormatting.RED);
                 return;
             }
-            // Ein Code kann aus einer aelteren Fassung stammen und Felder gar nicht
+            // Ein Code kann aus einer älteren Fassung stammen und Felder gar nicht
             // kennen. repair setzt die auf die Vorgabe, statt sie als null stehen zu
-            // lassen - sonst faellt das Zeichnen darueber
+            // lassen - sonst fällt das Zeichnen darüber
             neu.repair();
             neu.name = uniqueName(neu.name);
             designs().add(neu);
@@ -604,7 +604,7 @@ public class BannerDesignScreen extends Screen {
         }
     }
 
-    /** Eine kurze Rueckmeldung im Chat, damit man weiss, ob es geklappt hat */
+    /** Eine kurze Rückmeldung im Chat, damit man weiß, ob es geklappt hat */
     private void note(String text, ChatFormatting colour) {
         if (minecraft == null || minecraft.player == null) return;
         minecraft.player.sendSystemMessage(
@@ -673,9 +673,9 @@ public class BannerDesignScreen extends Screen {
     /**
      * Fett, kursiv, unterstrichen, durchgestrichen - vier Schalter in einer Zeile.
      *
-     * Vier eigene Zeilen je Text waeren acht Zeilen fuer etwas, das man mit einem
+     * Vier eigene Zeilen je Text wären acht Zeilen für etwas, das man mit einem
      * Blick erfassen will. Nebeneinander sieht man den Schnitt, wie man ihn aus jedem
-     * Schreibprogramm kennt: an ist gruen, aus ist grau.
+     * Schreibprogramm kennt: an ist grün, aus ist grau.
      */
     private void styleRow(int x, int y, String label,
                           BooleanSupplier bold, Consumer<Boolean> setBold,
@@ -765,7 +765,7 @@ public class BannerDesignScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    /** Das gewaehlte Design fuer dieses Bild; der Text "Design: Name" wird dabei nur neu gebaut, wenn sich der Name geaendert hat */
+    /** Das gewählte Design für dieses Bild; der Text "Design: Name" wird dabei nur neu gebaut, wenn sich der Name geändert hat */
     private BannerDesign vorbereiten() {
         BannerDesign d = design();
         if (!entwurfName.gilt(0L, d.name)) {
@@ -788,7 +788,7 @@ public class BannerDesignScreen extends Screen {
             graphics.text(font, label.text(), label.x(), label.y(), 0xFFCCCCCC, true);
         }
         // Die Vorschau steht, solange das Fenster offen ist, und zuletzt gezeichnet liegt sie
-        // ueber dem Fenster - der HUD-Durchgang laesst sie hier aus
+        // über dem Fenster - der HUD-Durchgang lässt sie hier aus
         DropBanner.keepPreview(d);
         DropBanner.render(graphics);
     }

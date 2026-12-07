@@ -13,11 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Stellen, an denen das Einstellungsfenster auf MoulConfig aufsetzt, um mit dem 26.3-Schalter aus Eintraege auszublenden (seit 2.6.3).
+ * Die Stellen, an denen das Einstellungsfenster auf MoulConfig aufsetzt, um mit dem 26.3-Schalter aus Einträge auszublenden (seit 2.6.3).
  *
- * Den Editor selbst baut ein Test nicht auf: MoulConfig holt dabei die Schrift des laufenden Spiels. Was sich pruefen laesst, ist das, worauf die Mod sich stuetzt - ein
- * privates Feld und eine ueberschreibbare Methode von MoulConfig. Aendert sich das bei einer neuen MoulConfig-Fassung, schlaegt dieser Test an, statt dass das Ausblenden
- * still aufhoert. Die Zusammenarbeit mit dem echten Editor ist am laufenden Client geprueft.
+ * Den Editor selbst baut ein Test nicht auf: MoulConfig holt dabei die Schrift des laufenden Spiels. Was sich prüfen lässt, ist das, worauf die Mod sich stützt - ein
+ * privates Feld und eine überschreibbare Methode von MoulConfig. Ändert sich das bei einer neuen MoulConfig-Fassung, schlägt dieser Test an, statt dass das Ausblenden
+ * still aufhört. Die Zusammenarbeit mit dem echten Editor ist am laufenden Client geprüft.
  */
 class ShokiConfigEditorUpdate263Test {
 
@@ -33,7 +33,7 @@ class ShokiConfigEditorUpdate263Test {
         Method method = MoulConfigEditor.class.getMethod("updateSearchResults", boolean.class);
         assertTrue(Modifier.isPublic(method.getModifiers()));
         assertFalse(Modifier.isFinal(method.getModifiers()), "sonst greift unser Einsprung nicht");
-        // und die Mod ueberschreibt genau sie
+        // und die Mod überschreibt genau sie
         assertEquals(ShokiConfigEditor.class, ShokiConfigEditor.class.getMethod("updateSearchResults", boolean.class).getDeclaringClass());
     }
 

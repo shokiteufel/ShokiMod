@@ -79,7 +79,7 @@ class SearchNamesTest {
 
     @Test
     void aBazaarNameIsLeftOutEvenIfTheItemListGivesItAnotherId() {
-        // Die Item-Liste fuehrt die Ware unter einer Kennung, die der Basar nicht kennt; der Name ist derselbe
+        // Die Item-Liste führt die Ware unter einer Kennung, die der Basar nicht kennt; der Name ist derselbe
         Map<String, String> names = Map.of("ENCHANTED_RABBIT_FOOT_ITEM", "Enchanted Rabbit Foot", "HYPERION", "Hyperion");
         List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_RABBIT_FOOT_ITEM", "HYPERION"), List.of("ENCHANTED_RABBIT_FOOT"), names::get,
                 List.of("enchanted rabbit foot"));
@@ -101,7 +101,7 @@ class SearchNamesTest {
 
     @Test
     void theBazaarNamesStayTheOnesOfTheBazaarAlone() {
-        // Die Liste des Basars wird aus den Kennungen des Basars gebaut und von der des Auktionshauses nicht beruehrt
+        // Die Liste des Basars wird aus den Kennungen des Basars gebaut und von der des Auktionshauses nicht berührt
         Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "ENCHANTED_COAL", "Enchanted Coal");
         assertEquals(List.of("Enchanted Bone", "Enchanted Coal"), SearchNames.namesOf(List.of("ENCHANTED_BONE", "ENCHANTED_COAL"), names::get));
     }
@@ -109,7 +109,7 @@ class SearchNamesTest {
     @Test
     void theListIsACopyThatCanBeKept() {
         List<String> out = SearchNames.namesOf(List.of("A"), id -> "Hyperion");
-        out.add("Other");   // eine eigene Liste: darf man aendern, ohne dass die Quelle sich aendert
+        out.add("Other");   // eine eigene Liste: darf man ändern, ohne dass die Quelle sich ändert
         assertEquals(2, out.size());
     }
 }

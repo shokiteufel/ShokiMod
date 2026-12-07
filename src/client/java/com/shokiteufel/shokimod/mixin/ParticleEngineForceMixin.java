@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Fuer "Show always": erzeugt ein Partikel selbst, bevor ein Filter (Sodium Extra) es abbrechen kann.
+ * Für "Show always": erzeugt ein Partikel selbst, bevor ein Filter (Sodium Extra) es abbrechen kann.
  *
- * Die Prioritaet 500 liegt unter dem Standard 1000: Je kleiner die Zahl, desto frueher laeuft der Einsprung. Sodium Extra
- * haengt sich mit dem Standard an denselben Punkt ({@code createParticle}, Anfang, abbrechbar) - wer hier zuerst einen
- * Rueckgabewert setzt und abbricht, nach dem laufen die anderen Einspruenge dieses Punktes nicht mehr.
+ * Die Priorität 500 liegt unter dem Standard 1000: Je kleiner die Zahl, desto früher läuft der Einsprung. Sodium Extra
+ * hängt sich mit dem Standard an denselben Punkt ({@code createParticle}, Anfang, abbrechbar) - wer hier zuerst einen
+ * Rückgabewert setzt und abbricht, nach dem laufen die anderen Einsprünge dieses Punktes nicht mehr.
  *
- * Nur wenn {@link ParticleForce#armed()} steht - also waehrend ein Paket verarbeitet wird, das zu einem Item auf "Show always"
- * gehoert. Sonst kostet der Aufruf einen Feldzugriff. {@code require = 0}: Heisst die Methode auf einer Version anders, faellt
+ * Nur wenn {@link ParticleForce#armed()} steht - also während ein Paket verarbeitet wird, das zu einem Item auf "Show always"
+ * gehört. Sonst kostet der Aufruf einen Feldzugriff. {@code require = 0}: Heißt die Methode auf einer Version anders, fällt
  * nur dieses Feature aus, das Spiel startet trotzdem.
  */
 @Mixin(value = ParticleEngine.class, priority = 500)

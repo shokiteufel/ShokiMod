@@ -9,22 +9,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest den Chat-Block einer geoeffneten Leiche: Ueberschrift "UMBER CORPSE LOOT!", darunter "REWARDS" und je Ware eine Zeile, zum Schluss die Strichzeile -
- * ohne Minecraft-Klassen, damit es sich mit Beispielzeilen pruefen laesst.
+ * Liest den Chat-Block einer geöffneten Leiche: Überschrift "UMBER CORPSE LOOT!", darunter "REWARDS" und je Ware eine Zeile, zum Schluss die Strichzeile -
+ * ohne Minecraft-Klassen, damit es sich mit Beispielzeilen prüfen lässt.
  *
- * Das Format steht seit 2.1.13 aus Schiggys latest.log fest ({@link com.shokiteufel.shokimod.scanner.ItemChanges}, {@link CorpseKeyCost}: Strichzeile, Ueberschrift,
- * Leerzeile, "REWARDS", je Ware eine Zeile - Gemstones mit Symbol davor, die Menge als "x20" -, Strichzeile) und stimmt mit dem ueberein, was Skyblockers
+ * Das Format steht seit 2.1.13 aus Schiggys latest.log fest ({@link com.shokiteufel.shokimod.scanner.ItemChanges}, {@link CorpseKeyCost}: Strichzeile, Überschrift,
+ * Leerzeile, "REWARDS", je Ware eine Zeile - Gemstones mit Symbol davor, die Menge als "x20" -, Strichzeile) und stimmt mit dem überein, was Skyblockers
  * Corpse-Tracker liest. Die einzelnen Zeilen liest {@link RareLootParser#parseBundleLine}, dieselbe Regel wie beim Profit Tracker: So gelten dieselben Namen und
  * Kennungen, und "+1 bonus drop!" und die HotM-XP-Zeilen sind keine Ware.
  *
- * Ein Block ohne Strichzeile am Ende (der Chat wurde unterbrochen) verfaellt nach {@link #TIMEOUT_MS}, damit eine spaeter gelesene Strichzeile nicht fremde Zeilen
+ * Ein Block ohne Strichzeile am Ende (der Chat wurde unterbrochen) verfällt nach {@link #TIMEOUT_MS}, damit eine später gelesene Strichzeile nicht fremde Zeilen
  * dazurechnet.
  */
 final class CorpseReader {
 
     /** "UMBER CORPSE LOOT!" - mit oder ohne Ausrufezeichen, die Sorte vorn */
     private static final Pattern START = Pattern.compile("^(?<type>LAPIS|TUNGSTEN|UMBER|VANGUARD) CORPSE LOOT!?");
-    /** Die Rettung des Schluessels durch den Resourceful-Perk (so schreibt es auch {@link CorpseKeyCost}) */
+    /** Die Rettung des Schlüssels durch den Resourceful-Perk (so schreibt es auch {@link CorpseKeyCost}) */
     private static final Pattern SAVED = Pattern.compile("^LUCKY! Your Resourceful perk saved your key from being consumed!");
     /** Zeilen aus einem Chat dazwischen sind keine Beute */
     private static final String[] FOREIGN_PREFIXES = {"Party >", "Guild >", "Co-op >", "From ", "To "};
@@ -33,7 +33,7 @@ final class CorpseReader {
     static final long TIMEOUT_MS = 8_000L;
     static final int MAX_LINES = 60;
 
-    /** Die fertige Beute einer Leiche. {@code saved}: Der Perk hat den Schluessel gerettet, bevor die Strichzeile kam */
+    /** Die fertige Beute einer Leiche. {@code saved}: Der Perk hat den Schlüssel gerettet, bevor die Strichzeile kam */
     record Loot(String type, List<Drop> drops, boolean saved) {
     }
 
@@ -65,7 +65,7 @@ final class CorpseReader {
 
         Matcher start = START.matcher(line);
         if (start.find()) {
-            // Eine neue Ueberschrift verwirft einen angefangenen Block
+            // Eine neue Überschrift verwirft einen angefangenen Block
             in = true;
             type = start.group("type");
             drops.clear();

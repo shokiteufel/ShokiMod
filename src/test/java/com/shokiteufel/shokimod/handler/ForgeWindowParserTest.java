@@ -88,7 +88,7 @@ class ForgeWindowParserTest {
 
     @Test
     void aSlotWithoutAnItemIdIsNone() {
-        // Rand, Knoepfe, leere und gesperrte Plaetze haben keine SkyBlock-Kennung
+        // Rand, Knöpfe, leere und gesperrte Plätze haben keine SkyBlock-Kennung
         Entry e = ForgeWindowParser.read(10, false, "Locked Slot", List.of("Time Remaining: 2h"));
         assertEquals(Kind.NONE, e.kind());
         assertEquals("", e.item());

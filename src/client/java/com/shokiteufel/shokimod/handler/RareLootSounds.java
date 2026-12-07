@@ -7,32 +7,32 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Toene des Rare-Loot-Alarms, wenn sie nacheinander laufen sollen (Rare Loot > Several sounds).
+ * Die Töne des Rare-Loot-Alarms, wenn sie nacheinander laufen sollen (Rare Loot > Several sounds).
  *
- * Ein Beutebuendel oder zwei Zeilen kurz hintereinander loesen mehrere Toene aus. Hier wird erst einen Augenblick gesammelt - aus einem
- * Buendel kommen die Funde dicht hintereinander, aber nicht im selben Moment, und der erste soll nicht schon laufen, waehrend die anderen noch
- * eintreffen (dieselbe Pause wie bei den Bannern) -, dann kommt die hoechste Stufe zuerst und die naechste erst, wenn die laufende zu Ende ist.
- * Wer waehrend eines laufenden Tons dazukommt, steht an und wird eingereiht: der hoechste der Wartenden ist als Naechster dran.
+ * Ein Beutebündel oder zwei Zeilen kurz hintereinander lösen mehrere Töne aus. Hier wird erst einen Augenblick gesammelt - aus einem
+ * Bündel kommen die Funde dicht hintereinander, aber nicht im selben Moment, und der erste soll nicht schon laufen, während die anderen noch
+ * eintreffen (dieselbe Pause wie bei den Bannern) -, dann kommt die höchste Stufe zuerst und die nächste erst, wenn die laufende zu Ende ist.
+ * Wer während eines laufenden Tons dazukommt, steht an und wird eingereiht: der höchste der Wartenden ist als Nächster dran.
  *
- * Dieselbe Stufe steht nur einmal an: Fuenf gleiche Funde aus einem Buendel sind nicht fuenfmal derselbe Ton hintereinander.
+ * Dieselbe Stufe steht nur einmal an: Fünf gleiche Funde aus einem Bündel sind nicht fünfmal derselbe Ton hintereinander.
  */
 final class RareLootSounds {
 
-    /** So lange wird nach dem letzten Zugang noch gesammelt, bevor der erste Ton anfaengt */
+    /** So lange wird nach dem letzten Zugang noch gesammelt, bevor der erste Ton anfängt */
     private static final long GATHER_MILLIS = 200L;
-    /** Notausgang: Meldet sich ein Ton so lange nicht als beendet, laeuft die Schlange weiter - sonst bliebe sie fuer immer stehen */
+    /** Notausgang: Meldet sich ein Ton so lange nicht als beendet, läuft die Schlange weiter - sonst bliebe sie für immer stehen */
     private static final long MAX_PLAY_MILLIS = 20_000L;
 
     private record Entry(String file, String channel, double rank, double coins, long arrivedAt) {
     }
 
-    /** Der Rueckruf des Players kommt von einem anderen Faden als der Tick: alles hier geht durch diese Sperre */
+    /** Der Rückruf des Players kommt von einem anderen Faden als der Tick: alles hier geht durch diese Sperre */
     private static final Object LOCK = new Object();
     private static final List<Entry> waiting = new ArrayList<>();
     private static boolean playing = false;
     private static long playingSince = 0L;
     private static long lastArrival = 0L;
-    /** Zaehlt die gestarteten Toene: Ein Rueckruf eines Tons, den der Notausgang schon abgeloest hat, gilt nicht mehr */
+    /** Zählt die gestarteten Töne: Ein Rückruf eines Tons, den der Notausgang schon abgelöst hat, gilt nicht mehr */
     private static long generation = 0L;
 
     private RareLootSounds() {
@@ -42,7 +42,7 @@ final class RareLootSounds {
      * Reiht einen Ton ein.
      *
      * @param rank  wonach gereiht wird: die Schwelle der Stufe, beim Farb-Alarm unendlich
-     * @param coins der Wert des Fundes - entscheidet zwischen zwei Toenen gleichen Rangs
+     * @param coins der Wert des Fundes - entscheidet zwischen zwei Tönen gleichen Rangs
      */
     static void add(String file, String channel, double rank, double coins) {
         long now = System.currentTimeMillis();
@@ -51,7 +51,7 @@ final class RareLootSounds {
             for (int i = 0; i < waiting.size(); i++) {
                 Entry old = waiting.get(i);
                 if (!old.channel().equals(channel)) continue;
-                // Dieselbe Stufe steht schon an: der wertvollere Fund haelt den Platz
+                // Dieselbe Stufe steht schon an: der wertvollere Fund hält den Platz
                 if (coins > old.coins()) waiting.set(i, new Entry(file, channel, rank, coins, old.arrivedAt()));
                 return;
             }
@@ -59,7 +59,7 @@ final class RareLootSounds {
         }
     }
 
-    /** Jeden Tick: fangen die Wartenden an, wenn nichts mehr nachkam und gerade nichts laeuft? */
+    /** Jeden Tick: fangen die Wartenden an, wenn nichts mehr nachkam und gerade nichts läuft? */
     static void tick() {
         long now = System.currentTimeMillis();
         synchronized (LOCK) {
@@ -68,7 +68,7 @@ final class RareLootSounds {
         }
     }
 
-    /** Nach einem Weltwechsel gilt nichts Wartendes mehr. Ein laufender Ton laeuft zu Ende */
+    /** Nach einem Weltwechsel gilt nichts Wartendes mehr. Ein laufender Ton läuft zu Ende */
     static void clear() {
         synchronized (LOCK) {
             waiting.clear();
@@ -87,7 +87,7 @@ final class RareLootSounds {
         playing = true;
         playingSince = now;
         long mine = ++generation;
-        // Fehlt die Datei oder scheitert der Ton, ruft der Player den Rueckruf sofort: dann geht es mit dem naechsten weiter
+        // Fehlt die Datei oder scheitert der Ton, ruft der Player den Rückruf sofort: dann geht es mit dem nächsten weiter
         CustomSoundPlayer.playThen(best.file(), AlertVolume.factor(), best.channel(), () -> finished(mine));
     }
 
@@ -95,12 +95,12 @@ final class RareLootSounds {
         synchronized (LOCK) {
             if (mine != generation) return;
             playing = false;
-            // Wer waehrend des Tons dazukam, kommt ohne weitere Pause dran
+            // Wer während des Tons dazukam, kommt ohne weitere Pause dran
             if (!waiting.isEmpty()) startNext(System.currentTimeMillis());
         }
     }
 
-    /** Hoeherer Rang zuerst, dann der wertvollere Fund, dann der frueher eingetroffene */
+    /** Höherer Rang zuerst, dann der wertvollere Fund, dann der früher eingetroffene */
     private static boolean better(Entry a, Entry b) {
         int byRank = Double.compare(a.rank(), b.rank());
         if (byRank != 0) return byRank > 0;

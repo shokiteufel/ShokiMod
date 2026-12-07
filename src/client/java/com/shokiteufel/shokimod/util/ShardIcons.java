@@ -27,13 +27,13 @@ import java.util.regex.Pattern;
  *
  * Ein Shard ist im Spiel ein Kopf mit dem Gesicht des Mobs. Hypixels Item-Liste und
  * das Server-Pack kennen die Shards nicht; das NEU-Repo auf GitHub schon - dort
- * heisst der Ghost-Shard aber nach seinem Attribut, ATTRIBUTE_SHARD_VEIL, nicht
- * nach dem Mob. Die Bruecke schlaegt eine Tabelle im selben Repo, die zu jeder
+ * heißt der Ghost-Shard aber nach seinem Attribut, ATTRIBUTE_SHARD_VEIL, nicht
+ * nach dem Mob. Die Brücke schlägt eine Tabelle im selben Repo, die zu jeder
  * Basar-Kennung (SHARD_GHOST) den NEU-Namen nennt.
  *
  * Zwei Schritte also: die Tabelle einmal am Tag, dann je Shard beim ersten Bedarf
  * seine Datei mit der Textur. Beides landet auf der Platte und wird danach nicht
- * mehr geholt. Alles laeuft in eigenen Threads; wer eine Textur abfragt, bekommt
+ * mehr geholt. Alles läuft in eigenen Threads; wer eine Textur abfragt, bekommt
  * sofort eine Antwort - notfalls "noch nicht da".
  */
 public final class ShardIcons {
@@ -58,7 +58,7 @@ public final class ShardIcons {
     private static final Set<String> loading = ConcurrentHashMap.newKeySet();
     private static final Set<String> missing = ConcurrentHashMap.newKeySet();
 
-    /** Aufgeloeste Umkehrungen: NEU-Name im Inventar auf die Basar-Kennung */
+    /** Aufgelöste Umkehrungen: NEU-Name im Inventar auf die Basar-Kennung */
     private static final Map<String, String> bazaarByInternal = new ConcurrentHashMap<>();
 
     private ShardIcons() {
@@ -67,9 +67,9 @@ public final class ShardIcons {
     /**
      * Die Basar-Kennung zu einem Shard aus dem Inventar.
      *
-     * Im Inventar heisst ein Shard nach seinem Attribut (ATTRIBUTE_SHARD_COCOON_CHANCE;1 ist der
-     * Primordial Shard), der Basar fuehrt ihn nach dem Namen (SHARD_PRIMORDIAL). Ohne diese
-     * Bruecke fand der Kasten fuer einen Shard, der ohne Chatzeile ins Inventar fiel, keinen
+     * Im Inventar heißt ein Shard nach seinem Attribut (ATTRIBUTE_SHARD_COCOON_CHANCE;1 ist der
+     * Primordial Shard), der Basar führt ihn nach dem Namen (SHARD_PRIMORDIAL). Ohne diese
+     * Brücke fand der Kasten für einen Shard, der ohne Chatzeile ins Inventar fiel, keinen
      * Preis. Null, solange die Tabelle noch nicht da ist oder der Shard darin fehlt.
      */
     public static String bazaarIdOf(String internalId) {
@@ -94,7 +94,7 @@ public final class ShardIcons {
     /**
      * Die Base64-Textur eines Shards, oder null wenn sie noch nicht da ist.
      *
-     * Der erste Aufruf stoesst das Laden an; ein spaeterer bekommt sie dann.
+     * Der erste Aufruf stößt das Laden an; ein späterer bekommt sie dann.
      */
     public static String texture(String bazaarId) {
         if (bazaarId == null || !bazaarId.startsWith("SHARD_")) return null;

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Quick search: Namen saeubern, die Liste mit hoechstens sechs Plaetzen, der Befehl, der Buchstabe und die Lage der Knoepfe */
+/** Quick search: Namen säubern, die Liste mit höchstens sechs Plätzen, der Befehl, der Buchstabe und die Lage der Knöpfe */
 class QuickSearchRulesTest {
 
     // ------------------------------------------------------------------ Namen
@@ -183,13 +183,13 @@ class QuickSearchRulesTest {
 
     @Test
     void theRowStaysOnTheScreen() {
-        // Das Fenster steht ganz rechts: Die Reihe wird nach links geschoben, damit sie nicht ueber den Rand ragt
+        // Das Fenster steht ganz rechts: Die Reihe wird nach links geschoben, damit sie nicht über den Rand ragt
         List<Spot> spots = QuickSearchRules.layout(390, 40, 400, 300, 6);
         assertEquals(400 - 118 - QuickSearchRules.MARGIN, spots.get(0).x());
         // Ein Fenster links am Rand mit Spalte: nicht kleiner als der Rand
         List<Spot> side = QuickSearchRules.layout(0, 5, 400, 300, 2);
         assertEquals(QuickSearchRules.MARGIN, side.get(0).x());
-        // Ganz oben: nicht ueber den Rand
+        // Ganz oben: nicht über den Rand
         assertEquals(QuickSearchRules.MARGIN, QuickSearchRules.layout(100, 0, 400, 300, 2).get(0).y());
     }
 

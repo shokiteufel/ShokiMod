@@ -8,14 +8,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Double or Nothing: die Faehigkeit des High Class Archfiend Helmet ("While worn, items obtained from the following sources have a 50% chance to be DOUBLED, and a 50% chance to be DELETED").
+ * Double or Nothing: die Fähigkeit des High Class Archfiend Helmet ("While worn, items obtained from the following sources have a 50% chance to be DOUBLED, and a 50% chance to be DELETED").
  * Hypixel sagt es im Chat, nachdem es die Beute gemeldet hat: "JACKPOT! You just DOUBLED a Shredded Sinew!" oder "WOMP WOMP! You just DELETED a Shredded Sinew!" - manchmal auch davor.
  *
- * <p>Meldung des Users (5.12., drei Bilder): Im Profit Tracker stimmt es von selbst (er zaehlt, was ins Inventar kommt: ein geloeschter Fund fehlt, ein verdoppelter kommt zweimal), die
- * Rare-Loot-Meldung aber las nur die Zeile "CRAZY RARE DROP! (Shredded Sinew)" und meldete den Fund auch, wenn er geloescht wurde, und bei einem verdoppelten nur mit der Menge eins.
- * Gewuenscht: kein Alarm bei DELETED; bei DOUBLED die doppelte Menge und ein gruenes "DOUBLED!!".
+ * <p>Meldung des Users (5.12., drei Bilder): Im Profit Tracker stimmt es von selbst (er zählt, was ins Inventar kommt: ein gelöschter Fund fehlt, ein verdoppelter kommt zweimal), die
+ * Rare-Loot-Meldung aber las nur die Zeile "CRAZY RARE DROP! (Shredded Sinew)" und meldete den Fund auch, wenn er gelöscht wurde, und bei einem verdoppelten nur mit der Menge eins.
+ * Gewünscht: kein Alarm bei DELETED; bei DOUBLED die doppelte Menge und ein grünes "DOUBLED!!".
  *
- * <p>Dieser Teil ist rein (ohne Spiel): die Zeilen lesen, Namen vergleichen, die Menge rechnen und {@link Queue}, die einen Fund kurz warten laesst, bis sein Ergebnis da ist.
+ * <p>Dieser Teil ist rein (ohne Spiel): die Zeilen lesen, Namen vergleichen, die Menge rechnen und {@link Queue}, die einen Fund kurz warten lässt, bis sein Ergebnis da ist.
  */
 public final class DoubleOrNothing {
 
@@ -26,7 +26,7 @@ public final class DoubleOrNothing {
     public record Outcome(Kind kind, String item, int amount) {
     }
 
-    /** Die Farben, in die der Banner wechselt: Rot fuer DELETED, Gruen fuer DOUBLED */
+    /** Die Farben, in die der Banner wechselt: Rot für DELETED, Grün für DOUBLED */
     public static final int DELETED_RGB = 0xFF5555;
     public static final int DOUBLED_RGB = 0x55FF55;
 
@@ -70,7 +70,7 @@ public final class DoubleOrNothing {
         return s.length() > 3 && s.endsWith("s") ? s.substring(0, s.length() - 1) : s;
     }
 
-    /** Rein: Ist das derselbe Gegenstand? Gleich gross geschrieben, ohne Sonderzeichen und mit oder ohne Mehrzahl-s ("Golden Ghoul Shards" und "Golden Ghoul Shard") */
+    /** Rein: Ist das derselbe Gegenstand? Gleich groß geschrieben, ohne Sonderzeichen und mit oder ohne Mehrzahl-s ("Golden Ghoul Shards" und "Golden Ghoul Shard") */
     public static boolean sameItem(String a, String b) {
         String x = normal(a);
         return !x.isEmpty() && x.equals(normal(b));
@@ -85,7 +85,7 @@ public final class DoubleOrNothing {
         return Math.max(1, dropAmount) * 2;
     }
 
-    /** Rein: Traegt der Gegenstand die Faehigkeit? Eine Zeile "Ability: Double or Nothing" in der Beschreibung (ohne Farbcodes) */
+    /** Rein: Trägt der Gegenstand die Fähigkeit? Eine Zeile "Ability: Double or Nothing" in der Beschreibung (ohne Farbcodes) */
     public static boolean hasAbility(List<String> lore) {
         if (lore == null) return false;
         for (String line : lore) {
@@ -94,12 +94,12 @@ public final class DoubleOrNothing {
         return false;
     }
 
-    /** Rein: Die Ueberschrift eines Fundes: "Shredded Sinew", ab zwei Stueck "3x Foul Flesh" */
+    /** Rein: Die Überschrift eines Fundes: "Shredded Sinew", ab zwei Stück "3x Foul Flesh" */
     public static String baseHeadline(String name, int amount) {
         return amount > 1 ? amount + "x " + name : name;
     }
 
-    /** Die grossen Titel, die nach dem Zerbroeckeln des Banners stehen (ohne Farbcode: Der Banner zeichnet sie fett) */
+    /** Die großen Titel, die nach dem Zerbröckeln des Banners stehen (ohne Farbcode: Der Banner zeichnet sie fett) */
     public static final String DELETED_TITLE = "DELETED!!";
     public static final String DOUBLED_TITLE = "DOUBLED!!!";
 
@@ -113,7 +113,7 @@ public final class DoubleOrNothing {
         return "§7" + baseHeadline(name, newAmount) + (worth == null || worth.isEmpty() ? "" : " §8(" + worth + ")");
     }
 
-    /** Rein: Ist das der Name des Helms ("High Class Archfiend Helmet")? Eine zweite Erkennung neben der Faehigkeit in der Beschreibung */
+    /** Rein: Ist das der Name des Helms ("High Class Archfiend Helmet")? Eine zweite Erkennung neben der Fähigkeit in der Beschreibung */
     public static boolean isHelmetName(String name) {
         if (name == null) return false;
         String lower = name.toLowerCase(Locale.ROOT);
@@ -141,10 +141,10 @@ public final class DoubleOrNothing {
     }
 
     /**
-     * Laesst Funde kurz auf ihr Ergebnis warten. Die Zeile des Ergebnisses kommt meist hinter der des Fundes, manchmal davor: Kommt das Ergebnis zuerst, wird es kurz gemerkt, bis der Fund
-     * es abholt; kommt der Fund zuerst, wartet er bis zu {@code holdMillis}, dann geht er unveraendert weiter ({@link #expire}).
+     * Lässt Funde kurz auf ihr Ergebnis warten. Die Zeile des Ergebnisses kommt meist hinter der des Fundes, manchmal davor: Kommt das Ergebnis zuerst, wird es kurz gemerkt, bis der Fund
+     * es abholt; kommt der Fund zuerst, wartet er bis zu {@code holdMillis}, dann geht er unverändert weiter ({@link #expire}).
      *
-     * @param <T> was am Fund haengt (die Daten, mit denen er spaeter gemeldet wird)
+     * @param <T> was am Fund hängt (die Daten, mit denen er später gemeldet wird)
      */
     public static final class Queue<T> {
 
@@ -192,7 +192,7 @@ public final class DoubleOrNothing {
             return new Offered(State.HELD, null);
         }
 
-        /** Ein Ergebnis kommt. Wartet sein Fund, wird er zurueckgegeben (und wartet nicht mehr); sonst wird das Ergebnis kurz gemerkt und es kommt null */
+        /** Ein Ergebnis kommt. Wartet sein Fund, wird er zurückgegeben (und wartet nicht mehr); sonst wird das Ergebnis kurz gemerkt und es kommt null */
         public Resolved<T> outcome(Outcome outcome, long now) {
             for (Iterator<Held<T>> it = held.iterator(); it.hasNext(); ) {
                 Held<T> h = it.next();
@@ -206,7 +206,7 @@ public final class DoubleOrNothing {
             return null;
         }
 
-        /** Die Funde, die lange genug gewartet haben: Sie gehen unveraendert weiter und warten nicht mehr */
+        /** Die Funde, die lange genug gewartet haben: Sie gehen unverändert weiter und warten nicht mehr */
         public List<T> expire(long now) {
             List<T> out = new ArrayList<>();
             for (Iterator<Held<T>> it = held.iterator(); it.hasNext(); ) {
@@ -219,7 +219,7 @@ public final class DoubleOrNothing {
             return out;
         }
 
-        /** Wartet noch ein Fund, auf den das Prueffeld passt? */
+        /** Wartet noch ein Fund, auf den das Prüffeld passt? */
         public boolean holds(java.util.function.Predicate<T> test) {
             for (Held<T> h : held) {
                 if (test.test(h.value())) return true;

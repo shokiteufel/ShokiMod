@@ -13,7 +13,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code /shoki resettrackers} (29.11.2026): alle Tracker auf null, auch Tag und Total - die Daten wirklich leer, ein gescheiterter Schritt haelt die anderen nicht auf */
+/** {@code /shoki resettrackers} (29.11.2026): alle Tracker auf null, auch Tag und Total - die Daten wirklich leer, ein gescheiterter Schritt hält die anderen nicht auf */
 class TrackerResetAllTest {
 
     @BeforeEach
@@ -81,7 +81,7 @@ class TrackerResetAllTest {
         assertTrue(t.areaCounts.isEmpty(), "jedes Gebiet, nicht nur das, in dem man steht");
     }
 
-    // ------------------------------------------------------------------ jeder Schritt fuer sich
+    // ------------------------------------------------------------------ jeder Schritt für sich
 
     @Test
     void everyStepRunsOnceInOrderWhenAllSucceed() {

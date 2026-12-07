@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo (Wunsch des Users, 6.12.): woran die Mod merkt, dass man in Master Taos Arena steht und welcher Test laeuft. Die Zeilen sind die von Skyblocker
+ * Dojo (Wunsch des Users, 6.12.): woran die Mod merkt, dass man in Master Taos Arena steht und welcher Test läuft. Die Zeilen sind die von Skyblocker
  * (DojoManager); alles kommt aus dem Chat.
  */
 class DojoStateTest {
@@ -134,7 +134,7 @@ class DojoStateTest {
 
     @Test
     void anIdleResetDoesNotChangeTheGeneration() {
-        // Ohne Helfer laeuft reset bei jeder Chatzeile: Das darf die Zahl nicht in die Hoehe treiben
+        // Ohne Helfer läuft reset bei jeder Chatzeile: Das darf die Zahl nicht in die Höhe treiben
         int before = DojoState.generation();
         DojoState.reset();
         DojoState.reset();

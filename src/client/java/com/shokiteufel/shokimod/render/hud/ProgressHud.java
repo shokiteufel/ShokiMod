@@ -62,7 +62,7 @@ public final class ProgressHud {
 
         if (ModConfig.INSTANCE.safari.showPerPlayer) {
             Map<String, Integer> perPlayer = session.uniquePerPlayer();
-            // Allein braucht es die Aufschluesselung nicht - sie steht schon oben als "You"
+            // Allein braucht es die Aufschlüsselung nicht - sie steht schon oben als "You"
             if (perPlayer.size() > 1) {
                 panel.blank();
                 perPlayer.forEach((player, count) ->
@@ -78,7 +78,7 @@ public final class ProgressHud {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** Die Biomfarben liegen als reines RGB vor; fuer Text muss das Alpha-Byte dazu */
+    /** Die Biomfarben liegen als reines RGB vor; für Text muss das Alpha-Byte dazu */
     private static int biomeText(SafariBiome biome) {
         return 0xFF000000 | biome.textColour();
     }

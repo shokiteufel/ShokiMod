@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Inventory > Auction duration: der Klick auf den Knopf im Fenster "Auction Duration". Am Anfang von {@code slotClicked}; gilt der Klick dem Knopf, wird er nicht an den Server gegeben,
  * sondern ein Klick auf die Uhr ({@link AuctionDuration#onSlotClick}).
  *
- * <p>Die Beschreibung steht vollstaendig im Ziel, aus demselben Grund wie bei {@code DungeonChestClickMixin}: Auf 26.3 gibt es zwei Methoden namens {@code slotClicked}, und mit dem blossen
+ * <p>Die Beschreibung steht vollständig im Ziel, aus demselben Grund wie bei {@code DungeonChestClickMixin}: Auf 26.3 gibt es zwei Methoden namens {@code slotClicked}, und mit dem bloßen
  * Namen bricht Mixin bei der zweiten ab. Eigene, nicht zwingende Konfiguration ({@code shokimod-dauer.mixins.json}): Passt die Stelle in einer Version nicht, fehlt nur der Knopf.
  */
 @Mixin(AbstractContainerScreen.class)

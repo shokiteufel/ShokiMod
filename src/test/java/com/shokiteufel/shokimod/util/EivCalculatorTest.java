@@ -388,7 +388,7 @@ class EivCalculatorTest {
                 Map.of("HOT", Map.of("ESSENCE_CRIMSON", 150, "KUUDRA_TEETH", 10),
                         "BURNING", Map.of("ESSENCE_CRIMSON", 800, "KUUDRA_TEETH", 20)), Set.of());
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("BURNING_CRIMSON_BOOTS", new CompoundTag(), "LEGENDARY BOOTS"));
-        // HOT und BURNING: 950 Essenz zu 10 und 30 Zaehne zu 1000
+        // HOT und BURNING: 950 Essenz zu 10 und 30 Zähne zu 1000
         assertEquals(1.0 + 9_500.0 + 30_000.0, r.total());
         assertTrue(has(r, "§7Prestige Tier: Burning"), r.lines().toString());
     }
@@ -592,7 +592,7 @@ class EivCalculatorTest {
         enchants.put("scavenger", 5);
         Map<String, Integer> items = calculator.enchantmentItems(enchants, "EARTH_SHARD", env.values);
         assertEquals(Map.of("ENCHANTMENT_SHARPNESS_6", 1), items);
-        // Auf einem anderen Gegenstand zaehlt Scavenger
+        // Auf einem anderen Gegenstand zählt Scavenger
         Map<String, Integer> other = calculator.enchantmentItems(enchants, "SOME_SWORD", env.values);
         assertTrue(other.containsKey("ENCHANTMENT_SCAVENGER_5"));
     }
@@ -684,7 +684,7 @@ class EivCalculatorTest {
     }
 
     /**
-     * Der Fall des Users (27.11.): Magnet VI und Frail VI fuehrt der Basar, aber ohne Kaufauftrag - bei "BZ Instant Sell" gibt es keinen Preis. Die Zeilen standen
+     * Der Fall des Users (27.11.): Magnet VI und Frail VI führt der Basar, aber ohne Kaufauftrag - bei "BZ Instant Sell" gibt es keinen Preis. Die Zeilen standen
      * mit "Unknown price!" ganz oben; jetzt stehen sie mit 0 ganz unten.
      */
     @Test
@@ -710,7 +710,7 @@ class EivCalculatorTest {
         assertEquals(" §r§fENCHANTMENT_SHARPNESS_6 §7(§60§7)", all.lines().get(header + 3), "ganz unten, mit 0");
         assertFalse(all.lines().stream().anyMatch(l -> l.contains("Unknown price")));
 
-        // Mit einer Obergrenze faellt der ohne Preis zuerst unter "more enchantments"
+        // Mit einer Obergrenze fällt der ohne Preis zuerst unter "more enchantments"
         EivCalculator.Result capped = new EivCalculator(env, new EivCalculator.Options(EivPriceSource.INSTANT_SELL, 2, 3, false, false, false))
                 .calculate(subject("SOME_SWORD", tag));
         int cappedHeader = lineWith(capped, "§7Enchantments: ");

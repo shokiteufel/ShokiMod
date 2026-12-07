@@ -12,11 +12,11 @@ import java.util.Map;
  * Die Belohnungen der Besucher im Garden, vor denen "Visitor Reward Warning" warnt.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorReward.kt}). Von dort stammt die Liste der Belohnungen (Namen und Kennungen der
- * Gegenstaende, die ein Besucher geben kann) und die Vorauswahl: Overgrown Grass, Green Bandana, Dedication IV, Music Rune, Space Helmet,
+ * Gegenstände, die ein Besucher geben kann) und die Vorauswahl: Overgrown Grass, Green Bandana, Dedication IV, Music Rune, Space Helmet,
  * Cultivating I, Replenish I, Copper Dye, Farming Exp Boost und Wild Strawberry Dye. Die Umsetzung ist eigene Arbeit: Java; SkyHanni
- * fuehrt eine ziehbare Liste, hier hat jede Belohnung einen eigenen Schalter in der Einstellung ({@link #chosen}). Erkannt wird eine
- * Belohnung am Namen in der Beschreibung des Knopfes "Accept Offer" (ohne Farbcodes, Gross- und Kleinschreibung egal), nicht an einer
- * Kennung - die Mod kennt die Gegenstaende des Fensters nur als Text.
+ * führt eine ziehbare Liste, hier hat jede Belohnung einen eigenen Schalter in der Einstellung ({@link #chosen}). Erkannt wird eine
+ * Belohnung am Namen in der Beschreibung des Knopfes "Accept Offer" (ohne Farbcodes, Groß- und Kleinschreibung egal), nicht an einer
+ * Kennung - die Mod kennt die Gegenstände des Fensters nur als Text.
  */
 public enum VisitorReward {
     FLOWERING_BOUQUET(false, "Flowering Bouquet"),
@@ -75,7 +75,7 @@ public enum VisitorReward {
         return byDefault;
     }
 
-    /** Hat der Spieler die Belohnung in der Einstellung gewaehlt? */
+    /** Hat der Spieler die Belohnung in der Einstellung gewählt? */
     public boolean chosen(ModConfig.GardenRewardWarningCategory c) {
         return switch (this) {
             case FLOWERING_BOUQUET -> c.rewardFloweringBouquet;
@@ -121,7 +121,7 @@ public enum VisitorReward {
     /** Ein Name, wie er verglichen wird: ohne Farbcodes und ein Herz (oder ein anderes Symbol) am Ende, kleingeschrieben, mit geraden Hochkommas */
     static String normalize(String name) {
         if (name == null) return "";
-        // Ein Herz hinten (in jeder Schreibweise, siehe VisitorOffer.stripMarker) gehoert nicht zum Namen
+        // Ein Herz hinten (in jeder Schreibweise, siehe VisitorOffer.stripMarker) gehört nicht zum Namen
         String text = VisitorOffer.stripMarker(name.replaceAll("§.", "").trim());
         return text.replace('\u2019', '\'').toLowerCase(Locale.ROOT);
     }

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Legion/Bobbin Overlay: die Stufen aus den Daten der Ruestung, die Rechnung, echte Spieler, der Umkreis, die Grenzen. */
+/** Legion/Bobbin Overlay: die Stufen aus den Daten der Rüstung, die Rechnung, echte Spieler, der Umkreis, die Grenzen. */
 class LegionBobbinTest {
 
     private static CompoundTag piece(String enchantment, int level) {
@@ -47,7 +47,7 @@ class LegionBobbinTest {
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf(piece("sharpness", 7)));
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf(new CompoundTag()));
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf((CompoundTag) null));
-        // eine Verzauberung, die kein Zahlenwert ist, zaehlt nicht (und wirft nichts)
+        // eine Verzauberung, die kein Zahlenwert ist, zählt nicht (und wirft nichts)
         CompoundTag wrong = new CompoundTag();
         CompoundTag enchantments = new CompoundTag();
         enchantments.putString("ultimate_legion", "five");
@@ -107,7 +107,7 @@ class LegionBobbinTest {
 
     @Test
     void nothingIsWornAndNothingCountedFromTheStart() {
-        // Aufruf ohne Spiel: die Zaehler stehen auf 0, solange nichts gelesen wurde
+        // Aufruf ohne Spiel: die Zähler stehen auf 0, solange nichts gelesen wurde
         assertFalse(LegionBobbin.wearingLegion());
         assertFalse(LegionBobbin.wearingBobbin());
         assertEquals(0, LegionBobbin.players());

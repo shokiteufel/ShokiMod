@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Die Gutschrift am Anfang einer Reihe der Profit-Uhr. Hintergrund: Schiggys Aufnahme vom 09.11. (13:15 bis 14:46) - Hypixel fasst die Saecke in
- * Schuben von dreissig Sekunden zusammen ("[Sacks] +254 items. (Last 30s.)"), die erste Meldung einer Reihe kam 18 bis 58 Sekunden nach dem
+ * Die Gutschrift am Anfang einer Reihe der Profit-Uhr. Hintergrund: Schiggys Aufnahme vom 09.11. (13:15 bis 14:46) - Hypixel fasst die Säcke in
+ * Schuben von dreißig Sekunden zusammen ("[Sacks] +254 items. (Last 30s.)"), die erste Meldung einer Reihe kam 18 bis 58 Sekunden nach dem
  * Beginn der Arbeit, und die Uhr stand bis dahin.
  */
 class ProfitClockCreditTest {
@@ -40,7 +40,7 @@ class ProfitClockCreditTest {
 
     @Test
     void theCreditNeverReachesBackBeyondTheLastFind() {
-        // Ein Gebietswechsel hat die Reihe beendet; der naechste Fund kommt 8 Sekunden nach dem letzten: nur diese 8 Sekunden sind neu
+        // Ein Gebietswechsel hat die Reihe beendet; der nächste Fund kommt 8 Sekunden nach dem letzten: nur diese 8 Sekunden sind neu
         assertEquals(8_000L, ProfitTracker.startGutschrift(true, true, 30_000L, 8_000L));
         assertEquals(30_000L, ProfitTracker.startGutschrift(true, true, 30_000L, 90_000L));
     }

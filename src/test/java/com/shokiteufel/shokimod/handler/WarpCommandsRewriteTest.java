@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 3) > Tab Complete: {@code WarpCommands.rewrite} schreibt {@code /warp is} bei "Replace /warp is" um (seit 2.6.6 geht jeder Befehl wieder den normalen Weg
- * zum Server, auch der, den Tab Complete vorgeschlagen hat); und {@code warps()} liefert die Vorschlaege hinter {@code /warp}.
+ * zum Server, auch der, den Tab Complete vorgeschlagen hat); und {@code warps()} liefert die Vorschläge hinter {@code /warp}.
  */
 class WarpCommandsRewriteTest {
 

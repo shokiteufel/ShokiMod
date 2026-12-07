@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** "Add Friend" im Menue des Party-Kastens fragt die Freundesliste: Wer steht drauf? */
+/** "Add Friend" im Menü des Party-Kastens fragt die Freundesliste: Wer steht drauf? */
 class FriendRosterIsFriendTest {
 
     @Test

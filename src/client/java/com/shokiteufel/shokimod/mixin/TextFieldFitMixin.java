@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Eingabefelder der Einstellungen, die ihren Text ganz zeigen.
  *
  * MoulConfig gibt dem Zahlenfeld neben einem Schieberegler fest 20 Pixel Breite (und dem
- * Textfeld 80). Abzueglich des Rands bleiben beim Zahlenfeld zwei Zeichen: Aus "0.4" wurde
+ * Textfeld 80). Abzüglich des Rands bleiben beim Zahlenfeld zwei Zeichen: Aus "0.4" wurde
  * "0." zu sehen. Breiter wird das Feld dort nur, solange man tippt.
  *
- * Hier waechst jedes Feld immer so weit, dass sein Text hineinpasst - nie schmaler als vorher,
+ * Hier wächst jedes Feld immer so weit, dass sein Text hineinpasst - nie schmaler als vorher,
  * und nur bis zu einer Grenze, damit es nicht in die Beschreibung daneben ragt. Was dann noch
  * nicht passt, scrollt wie bisher.
  */

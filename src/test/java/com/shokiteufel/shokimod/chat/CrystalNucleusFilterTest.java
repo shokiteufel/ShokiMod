@@ -13,8 +13,8 @@ import static com.shokiteufel.shokimod.chat.ChatTestSupport.types;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Chat Filter Types > Crystal Nucleus: die einzelnen Zeilen, die Zeilen der Bloecke (Kristall gefunden, Lauf beendet) und die Unterscheidung der
- * Bloecke im Klartext. Die Beispielzeilen sind SkyHannis "REGEX-TEST"-Zeilen ohne Farbcodes.
+ * Chat Filter Types > Crystal Nucleus: die einzelnen Zeilen, die Zeilen der Blöcke (Kristall gefunden, Lauf beendet) und die Unterscheidung der
+ * Blöcke im Klartext. Die Beispielzeilen sind SkyHannis "REGEX-TEST"-Zeilen ohne Farbcodes.
  */
 class CrystalNucleusFilterTest {
 
@@ -97,7 +97,7 @@ class CrystalNucleusFilterTest {
 
     @Test
     void theTwoBlocksAreToldApartByTheirFirstLine() {
-        // Mit nur "Crystal Collected" an bleibt ein Lauf-Block unberuehrt (bis auf die obere Linie)
+        // Mit nur "Crystal Collected" an bleibt ein Lauf-Block unberührt (bis auf die obere Linie)
         Run onlyCrystals = new Run(nucleus(f -> f.nucleusRunCompleted = false), HOLLOWS);
         assertKind(ChatVerdict.Kind.HIDE, onlyCrystals.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.SHOW, onlyCrystals.line("                         Crystal Nucleus run summary"), "run content stays");

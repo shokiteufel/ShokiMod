@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Der Forge-Kasten: je Platz der Gegenstand und wie lange er noch braucht - auf jeder Map, denn die Zeit liegt gemerkt
- * in {@link ForgeTracker}. Fertig steht gruen da, die letzten fuenf Minuten gelb.
+ * in {@link ForgeTracker}. Fertig steht grün da, die letzten fünf Minuten gelb.
  *
  * Im HUD-Editor stehen Beispielzeilen da, solange die Forge noch nie gelesen wurde, sonst liesse sich der Kasten nie setzen.
  */
@@ -36,7 +36,7 @@ public final class ForgeHud {
         panel.title("Forge", TITLE_COLOUR);
 
         List<Row> rows = ForgeTracker.panelRows(System.currentTimeMillis());
-        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heisst auf 26.2 und 26.3 anders, das Flag nicht
+        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heißt auf 26.2 und 26.3 anders, das Flag nicht
         if (rows.isEmpty() && HudEditorScreen.isOpen()) {
             panel.pair("1. Refined Diamond", EffectsHud.format(2 * 3_600_000L + 15 * 60_000L), HudColours.GOLD, HudColours.WHITE);
             panel.pair("2. Mithril Plate", "Ready!", HudColours.GOLD, HudColours.GREEN);

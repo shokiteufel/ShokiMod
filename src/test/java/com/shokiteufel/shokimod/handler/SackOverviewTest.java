@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sack overview: Rangfolge, Seiten, Tooltip, die einheitliche Liste mit Hypixels eigenen Posten (2.9.20), das Zusammenfuehren der Quellen (Saecke, Scan von /pv, Hypixel), der Fuss und der Cache.
+ * Sack overview: Rangfolge, Seiten, Tooltip, die einheitliche Liste mit Hypixels eigenen Posten (2.9.20), das Zusammenführen der Quellen (Säcke, Scan von /pv, Hypixel), der Fuß und der Cache.
  */
 class SackOverviewTest {
 
@@ -344,7 +344,7 @@ class SackOverviewTest {
         assertEquals("", SackOverview.plainName(null));
     }
 
-    // ------------------------------------------------------------------ Zusammenfuehren
+    // ------------------------------------------------------------------ Zusammenführen
 
     @Test
     void theNameKeyIgnoresCodesSignsAndCase() {
@@ -400,7 +400,7 @@ class SackOverviewTest {
 
     @Test
     void anEmptiedItemInASackOpenedAfterTheScanDropsTheScanAmount() {
-        // Red Gift: der Scan von /pv nennt 19.319, der danach geoeffnete Events Sack hat 0 ("Empty sack!")
+        // Red Gift: der Scan von /pv nennt 19.319, der danach geöffnete Events Sack hat 0 ("Empty sack!")
         List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 19_319, "R"), 200, SackOverview.SCAN), tag(entry("Red Gift", 0, "R"), 300, SackOverview.WINDOW)));
         assertTrue(merged.isEmpty());
     }
@@ -470,7 +470,7 @@ class SackOverviewTest {
         assertFalse(SackOverview.isLegacyGem(empty));
     }
 
-    // ------------------------------------------------------------------ Fuss
+    // ------------------------------------------------------------------ Fuß
 
     @Test
     void theFootShowsPageKeysAndBothTotals() {
@@ -581,7 +581,7 @@ class SackOverviewTest {
         assertEquals(3_000L - 3L, SackOverview.total(SackOverview.slice(rows(3), 0)), "1000 + 999 + 998");
     }
 
-    // ------------------------------------------------------------------ Saecke
+    // ------------------------------------------------------------------ Säcke
 
     @Test
     void theNameOfASackHasNoPage() {
@@ -621,7 +621,7 @@ class SackOverviewTest {
         assertEquals(0L, entries.get(1).amount());
     }
 
-    // ------------------------------------------------------------------ Namen der Saecke
+    // ------------------------------------------------------------------ Namen der Säcke
 
     @Test
     void aTierWordInFrontOfASackNameIsLeftOutWhenComparing() {

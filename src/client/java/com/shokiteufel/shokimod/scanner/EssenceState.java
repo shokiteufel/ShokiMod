@@ -14,8 +14,8 @@ import java.util.regex.Pattern;
  *
  * Essence ist kein Gegenstand. Sie liegt im Profil, nicht im Inventar und nicht in
  * einem Sack, und Hypixel schreibt beim Abbauen auch keine Chatzeile dazu. Der
- * Inventar-Vergleich, an dem Profit-Tracker und Schacht-Bilanz haengen, sieht sie
- * deshalb nie - wer Knochenbloecke abbaut, bekommt Fossil Essence und im Kasten
+ * Inventar-Vergleich, an dem Profit-Tracker und Schacht-Bilanz hängen, sieht sie
+ * deshalb nie - wer Knochenblöcke abbaut, bekommt Fossil Essence und im Kasten
  * steht nichts.
  *
  * Die Tab-Liste kennt den Stand dagegen, sobald das Essence-Widget an ist:
@@ -27,36 +27,36 @@ import java.util.regex.Pattern;
  * </pre>
  *
  * Gemeldet wird nicht der Stand, sondern sein Zuwachs: Wer von 1.200 auf 1.234 geht,
- * hat 34 gefunden. Der erste gelesene Stand zaehlt nie mit - sonst stuende beim
+ * hat 34 gefunden. Der erste gelesene Stand zählt nie mit - sonst stünde beim
  * Einloggen das ganze Profil als Fund im Kasten.
  *
- * Die Zuordnung "Fossil" zu ESSENCE_FOSSIL macht die Mod selbst: Der Basar fuehrt
+ * Die Zuordnung "Fossil" zu ESSENCE_FOSSIL macht die Mod selbst: Der Basar führt
  * jede Sorte unter ESSENCE_<NAME>, und so wird aus der Zeile eine Ware mit Preis.
  *
- * Wer das Widget nicht anhat, wird trotzdem gezaehlt - dann aus der Action Bar, wo beim
- * Abbauen "+3 Fossil Essence" ueber der Hotbar steht. Das ist die ungenauere Quelle:
- * Dasselbe Segment steht mehrere Sekunden, also zaehlen zwei gleich grosse Gewinne
+ * Wer das Widget nicht anhat, wird trotzdem gezählt - dann aus der Action Bar, wo beim
+ * Abbauen "+3 Fossil Essence" über der Hotbar steht. Das ist die ungenauere Quelle:
+ * Dasselbe Segment steht mehrere Sekunden, also zählen zwei gleich große Gewinne
  * direkt hintereinander als einer. Sobald das Widget etwas liefert, gilt nur es - zwei
- * Quellen gleichzeitig wuerden denselben Fund zweimal zaehlen.
+ * Quellen gleichzeitig würden denselben Fund zweimal zählen.
  */
 public final class EssenceState {
 
-    /** Die Ueberschrift des Widgets */
+    /** Die Überschrift des Widgets */
     private static final Pattern HEADER = Pattern.compile("^\\s*Essence\\s*:?\\s*$", Pattern.CASE_INSENSITIVE);
     /**
      * Eine Zeile darunter: " Fossil: 1,234".
      *
-     * Abgekuerzte Zahlen wie "17k" fallen durch - sie haetten keine Genauigkeit, und
-     * ein Zuwachs daraus waere geraten.
+     * Abgekürzte Zahlen wie "17k" fallen durch - sie hätten keine Genauigkeit, und
+     * ein Zuwachs daraus wäre geraten.
      */
     private static final Pattern LINE = Pattern.compile("^\\s*(?<type>[A-Za-z ]{3,20}):\\s*(?<amount>[\\d,.]+)\\s*$");
-    /** Weiter als so viele Zeilen unter der Ueberschrift steht keine Sorte mehr */
+    /** Weiter als so viele Zeilen unter der Überschrift steht keine Sorte mehr */
     private static final int MAX_LINES = 20;
 
     /**
      * Ein Zugang in der Action Bar: "+3 Fossil Essence".
      *
-     * Er steht zwischen Leben, Abwehr und Mana, deshalb wird ueberall in der Zeile
+     * Er steht zwischen Leben, Abwehr und Mana, deshalb wird überall in der Zeile
      * gesucht und nicht am Anfang verankert.
      */
     private static final Pattern BAR_GAIN = Pattern.compile(
@@ -64,7 +64,7 @@ public final class EssenceState {
     /**
      * So lange nach dem letzten Blick in das Widget gilt nur das Widget.
      *
-     * Die Tab-Liste aendert sich ohnehin dauernd - Uhrzeit, Powder, Mitspieler -, also
+     * Die Tab-Liste ändert sich ohnehin dauernd - Uhrzeit, Powder, Mitspieler -, also
      * wird darin auch dauernd gelesen. Eine Minute Nachlauf deckt eine Pause ab und
      * merkt trotzdem, wenn jemand das Widget abschaltet.
      */
@@ -81,14 +81,14 @@ public final class EssenceState {
     private EssenceState() {
     }
 
-    /** Beim Wechsel des Profils oder der Welt gilt der naechste Stand wieder als Anfang */
+    /** Beim Wechsel des Profils oder der Welt gilt der nächste Stand wieder als Anfang */
     public static void reset() {
         totals.clear();
         lastBarGain.clear();
         widgetSeenAt = 0L;
     }
 
-    /** Liefert das Widget gerade Zahlen? Dann ist die Action Bar nicht noetig */
+    /** Liefert das Widget gerade Zahlen? Dann ist die Action Bar nicht nötig */
     public static boolean widgetInUse() {
         return widgetSeenAt > 0L && System.currentTimeMillis() - widgetSeenAt < WIDGET_TRUST_MILLIS;
     }
@@ -96,19 +96,19 @@ public final class EssenceState {
     /**
      * Die Action Bar lesen, wenn das Widget aus ist.
      *
-     * Dasselbe Segment kommt in jedem Tick wieder an, solange es steht - gezaehlt wird
-     * deshalb nur, was sich gegenueber dem letzten Mal geaendert hat. Verschwindet es,
-     * wird die Sorte vergessen, damit derselbe Betrag spaeter wieder zaehlt.
+     * Dasselbe Segment kommt in jedem Tick wieder an, solange es steht - gezählt wird
+     * deshalb nur, was sich gegenüber dem letzten Mal geändert hat. Verschwindet es,
+     * wird die Sorte vergessen, damit derselbe Betrag später wieder zählt.
      *
-     * @return was dazugekommen ist, als Ware und Stueckzahl
+     * @return was dazugekommen ist, als Ware und Stückzahl
      */
     public static Map<String, Integer> processActionBar(String text) {
         if (text == null || text.isEmpty() || !text.contains("Essence")) {
-            // Kein Segment mehr da: Der naechste gleich grosse Zugang zaehlt wieder
+            // Kein Segment mehr da: Der nächste gleich große Zugang zählt wieder
             lastBarGain.clear();
             return Map.of();
         }
-        // Das Widget ist die genauere Quelle. Beides zaehlen hiesse doppelt zaehlen
+        // Das Widget ist die genauere Quelle. Beides zählen hiesse doppelt zählen
         if (widgetInUse()) return Map.of();
 
         Map<String, Integer> gesehen = new LinkedHashMap<>();
@@ -135,7 +135,7 @@ public final class EssenceState {
         return zuwachs;
     }
 
-    /** Der zuletzt gelesene Stand, fuer die Fehlersuche */
+    /** Der zuletzt gelesene Stand, für die Fehlersuche */
     public static Map<String, Long> totals() {
         return totals;
     }
@@ -143,7 +143,7 @@ public final class EssenceState {
     /**
      * Die Tab-Liste lesen und den Zuwachs melden.
      *
-     * @return was seit dem letzten Lesen dazugekommen ist, als Ware und Stueckzahl
+     * @return was seit dem letzten Lesen dazugekommen ist, als Ware und Stückzahl
      */
     public static Map<String, Integer> processTabList(List<String> lines) {
         Map<String, Long> gelesen = read(lines);
@@ -164,12 +164,12 @@ public final class EssenceState {
         return zuwachs;
     }
 
-    /** "Fossil" wird zu ESSENCE_FOSSIL - so fuehrt der Basar sie */
+    /** "Fossil" wird zu ESSENCE_FOSSIL - so führt der Basar sie */
     static String itemId(String type) {
         return "ESSENCE_" + type.trim().toUpperCase(Locale.ROOT).replace(' ', '_');
     }
 
-    /** Die Zeilen unter der Ueberschrift, bis etwas kommt, das keine Sorte mehr ist */
+    /** Die Zeilen unter der Überschrift, bis etwas kommt, das keine Sorte mehr ist */
     static Map<String, Long> read(List<String> lines) {
         Map<String, Long> out = new LinkedHashMap<>();
         for (int i = 0; i < lines.size(); i++) {

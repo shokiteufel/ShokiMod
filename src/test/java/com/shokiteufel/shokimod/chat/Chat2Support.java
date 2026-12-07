@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Gemeinsames fuer die Tests von Chat (Teil 2): Zeilen mit Farbcodes als Komponente, ein Ort mit allem, was die umschreibenden Funktionen lesen, und ein Ablauf mit
+ * Gemeinsames für die Tests von Chat (Teil 2): Zeilen mit Farbcodes als Komponente, ein Ort mit allem, was die umschreibenden Funktionen lesen, und ein Ablauf mit
  * eigener Uhr. Die Zeilen der Tests sind Text mit {@code §}-Codes: Daraus werden Komponenten mit echten Stilen, der Klartext dazu ist deren Text.
  */
 final class Chat2Support {
@@ -30,7 +30,7 @@ final class Chat2Support {
         return StyledText.ofLegacy(legacy).plain();
     }
 
-    /** So schreibt der Chat-Weg einen Text mit Farbcodes in der Normalform auf (Code nur bei Aenderung) - fuer den Vergleich */
+    /** So schreibt der Chat-Weg einen Text mit Farbcodes in der Normalform auf (Code nur bei Änderung) - für den Vergleich */
     static String normal(String legacy) {
         return StyledText.ofLegacy(legacy).legacy();
     }
@@ -120,7 +120,7 @@ final class Chat2Support {
             return engine.decide(plain(legacy), component(legacy), config, null, petRarity, place, now);
         }
 
-        /** Die Uhr vorstellen und fragen, was faellig ist */
+        /** Die Uhr vorstellen und fragen, was fällig ist */
         ChatVerdict poll(long advanceMillis) {
             now += advanceMillis;
             return engine.poll(config, place, now);

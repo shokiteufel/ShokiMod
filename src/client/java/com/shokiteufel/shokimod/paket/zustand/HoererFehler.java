@@ -4,8 +4,8 @@ import com.mojang.logging.LogUtils;
 import org.slf4j.Logger;
 
 /**
- * Fehler von Hoerern der Zustandsspiegel. Jedes Feature hoert fuer sich: Wirft eines, werden die anderen trotzdem
- * bedient und der Spiegel selbst bleibt unversehrt ("Mod darf nie abstuerzen"). Gemeldet werden nur die ersten Fehler.
+ * Fehler von Hörern der Zustandsspiegel. Jedes Feature hört für sich: Wirft eines, werden die anderen trotzdem
+ * bedient und der Spiegel selbst bleibt unversehrt ("Mod darf nie abstürzen"). Gemeldet werden nur die ersten Fehler.
  */
 final class HoererFehler {
     private static final Logger LOG = LogUtils.getLogger();
@@ -17,11 +17,11 @@ final class HoererFehler {
 
     static void melden(String quelle, Throwable fehler) {
         if (gemeldet++ < MAX_GEMELDET) {
-            LOG.error("ShokiMod Pakete: Ein Hoerer von '{}' warf einen Fehler (die anderen werden weiter bedient)", quelle, fehler);
+            LOG.error("ShokiMod Pakete: Ein Hörer von '{}' warf einen Fehler (die anderen werden weiter bedient)", quelle, fehler);
         }
     }
 
-    /** Nur fuer Tests. */
+    /** Nur für Tests. */
     static int gemeldetFuerTests() {
         return gemeldet;
     }

@@ -6,12 +6,12 @@ import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.BORDER_WIDTH;
 import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.DOOR_WIDTH;
 
 /**
- * Malt den Teil der Funny Map, der sich nur bei einer Aenderung veraendert - Untergrund, Rand, Raeume und Tueren - einmal in einen Pixelpuffer
- * (ARGB, 128 Punkte breit). Das Bild geht danach als Textur auf den Bildschirm: ein Zeichenaufruf statt bis zu 121 Flaechen in jedem Bild.
- * Reine Rechnung ohne Minecraft, deshalb zu pruefen.
+ * Malt den Teil der Funny Map, der sich nur bei einer Änderung verändert - Untergrund, Rand, Räume und Türen - einmal in einen Pixelpuffer
+ * (ARGB, 128 Punkte breit). Das Bild geht danach als Textur auf den Bildschirm: ein Zeichenaufruf statt bis zu 121 Flächen in jedem Bild.
+ * Reine Rechnung ohne Minecraft, deshalb zu prüfen.
  *
- * <p>Gemalt wird mit denselben Regeln wie vorher beim direkten Zeichnen: eine Flaeche liegt ueber den vorigen (Alpha-Mischung), und die
- * Textur liegt danach ueber der Welt - das Ergebnis sieht aus wie die einzelnen Flaechen.
+ * <p>Gemalt wird mit denselben Regeln wie vorher beim direkten Zeichnen: eine Fläche liegt über den vorigen (Alpha-Mischung), und die
+ * Textur liegt danach über der Welt - das Ergebnis sieht aus wie die einzelnen Flächen.
  */
 final class KartenMaler {
 
@@ -24,7 +24,7 @@ final class KartenMaler {
 
     /**
      * @param px     {@code BREITE * HOEHE_MAX} Punkte, wird ganz neu beschrieben
-     * @param hoehe  128 oder 140, die Hoehe der Leinwand (der Rest des Puffers bleibt durchsichtig)
+     * @param hoehe  128 oder 140, die Höhe der Leinwand (der Rest des Puffers bleibt durchsichtig)
      * @param versch Verschiebung des Rasters auf der Leinwand
      */
     static void malen(int[] px, int hoehe, Raster raster, int[] versch, KartenEinstellungen e) {
@@ -48,7 +48,7 @@ final class KartenMaler {
         }
     }
 
-    /** Eine Flaeche von (x0, y0) bis ausschliesslich (x1, y1) in den Puffer, auf die Leinwand beschnitten, gemischt mit dem, was schon dort liegt */
+    /** Eine Fläche von (x0, y0) bis ausschließlich (x1, y1) in den Puffer, auf die Leinwand beschnitten, gemischt mit dem, was schon dort liegt */
     static void flaeche(int[] px, int hoehe, int x0, int y0, int x1, int y1, int farbe) {
         int von = Math.max(0, x0);
         int bis = Math.min(BREITE, x1);
@@ -67,7 +67,7 @@ final class KartenMaler {
         }
     }
 
-    /** {@code oben} ueber {@code unten} (ARGB, nicht vormultipliziert) - dieselbe Mischung wie beim Zeichnen von Flaechen uebereinander */
+    /** {@code oben} über {@code unten} (ARGB, nicht vormultipliziert) - dieselbe Mischung wie beim Zeichnen von Flächen übereinander */
     static int ueber(int unten, int oben) {
         int ao = oben >>> 24;
         if (ao == 255) return oben;

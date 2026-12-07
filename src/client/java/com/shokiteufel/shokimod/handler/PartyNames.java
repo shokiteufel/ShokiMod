@@ -19,13 +19,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Die Namen zu den UUIDs, die Hypixels Mod API fuer die Party nennt (Guild / Party > Party > Party from Hypixel). Zwei Wege, in dieser Reihenfolge:
+ * Die Namen zu den UUIDs, die Hypixels Mod API für die Party nennt (Guild / Party > Party > Party from Hypixel). Zwei Wege, in dieser Reihenfolge:
  * <ol>
  *   <li>die Tab-Liste: wer in derselben Lobby ist, steht dort mit seinem Namen ({@code ClientPacketListener#getPlayerInfo(UUID)}) - gleich da, ohne Anfrage;</li>
- *   <li>die Profilsuche des Spiels ({@code Services#profileResolver()}, dieselbe, mit der das Spiel Koepfe holt): schlaegt die UUID bei Mojang nach, auf einem eigenen Faden, damit der Tick nie
- *       wartet. Eine UUID wird hoechstens einmal je Minute gefragt.</li>
+ *   <li>die Profilsuche des Spiels ({@code Services#profileResolver()}, dieselbe, mit der das Spiel Köpfe holt): schlägt die UUID bei Mojang nach, auf einem eigenen Faden, damit der Tick nie
+ *       wartet. Eine UUID wird höchstens einmal je Minute gefragt.</li>
  * </ol>
- * Was einmal bekannt ist, bleibt im Speicher (ein Mitglied in einer anderen Lobby steht nicht auf der Tab-Liste). Bei Skysoft schickt sich die Mod dafuer {@code /party list}; hier geht nichts in
+ * Was einmal bekannt ist, bleibt im Speicher (ein Mitglied in einer anderen Lobby steht nicht auf der Tab-Liste). Bei Skysoft schickt sich die Mod dafür {@code /party list}; hier geht nichts in
  * den Chat. Nur die UUID eines Party-Mitglieds geht an Mojang, wie bei jedem Spielerkopf.
  */
 public final class PartyNames {
@@ -49,7 +49,7 @@ public final class PartyNames {
         return askedAt == null || now - askedAt >= RETRY_MILLIS;
     }
 
-    /** Merkt einen Namen zur UUID; ein Name, der keiner ist, wird uebergangen (ein leeres oder fremdes Ergebnis darf nichts verstellen) */
+    /** Merkt einen Namen zur UUID; ein Name, der keiner ist, wird übergangen (ein leeres oder fremdes Ergebnis darf nichts verstellen) */
     static void remember(UUID id, String name) {
         if (id != null && PlayerNames.isName(name)) RESOLVED.put(id, name);
     }
@@ -66,7 +66,7 @@ public final class PartyNames {
     }
 
     /**
-     * Der Name zu dieser UUID, oder null, wenn er noch nicht bekannt ist - dann ist eine Anfrage unterwegs (hoechstens einmal je Minute). Auf dem Spielfaden rufen.
+     * Der Name zu dieser UUID, oder null, wenn er noch nicht bekannt ist - dann ist eine Anfrage unterwegs (höchstens einmal je Minute). Auf dem Spielfaden rufen.
      */
     static String nameOf(Minecraft client, UUID id, long now) {
         if (id == null) return null;

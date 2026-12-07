@@ -19,13 +19,13 @@ import java.util.Locale;
  * Der Kasten zu Sack value: links neben dem Fenster eines Sacks die wertvollsten Posten, darunter die Summe (siehe {@link SackValue}).
  *
  * <p>Wunsch des Users (28.11.): "links an der Seite eine Liste mit den Items, die im Sack drin sind, von teuer nach billiger (Top 10), mit einem Knopf, an dem man Insta Sell
- * oder Sell Order einstellt, darunter Total Value; ueber einem Item soll es im Sack aufleuchten". Der Knopf ist die unterstrichene Preisart in der Ueberschrift, wie bei Recipe
+ * oder Sell Order einstellt, darunter Total Value; über einem Item soll es im Sack aufleuchten". Der Knopf ist die unterstrichene Preisart in der Überschrift, wie bei Recipe
  * cost und beim Profit Tracker: Ein Klick wechselt zwischen Insta Sell und Sell Order ({@link ModConfig.SackValueMode#other()}); die Wahl steht auch in den Einstellungen.
  * Zeigt der Zeiger auf die Zeile eines Postens, leuchtet er im Sack auf ({@link #updateHover}).
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des
- * Fensters, oben bei der Oberkante), egal wie gross die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit
- * einem Beispiel, damit er sich setzen laesst.
+ * Fensters, oben bei der Oberkante), egal wie groß die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit
+ * einem Beispiel, damit er sich setzen lässt.
  */
 public final class SackValueHud {
 
@@ -58,13 +58,13 @@ public final class SackValueHud {
         return String.format(Locale.ROOT, "%,d", amount);
     }
 
-    /** Die Ueberschrift: "Sack value" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
+    /** Die Überschrift: "Sack value" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
     static String titleText(ModConfig.SackValueMode mode) {
         return TITLE + TITLE_GAP + "§n" + mode + "§r";
     }
 
     /**
-     * Die Zeilen unter der Ueberschrift, rein: je Posten eine (mit seinem Platz im Sack), dann die Summe; dahinter, wenn etwas fehlt, ein Hinweis - Posten ohne Preis stehen
+     * Die Zeilen unter der Überschrift, rein: je Posten eine (mit seinem Platz im Sack), dann die Summe; dahinter, wenn etwas fehlt, ein Hinweis - Posten ohne Preis stehen
      * nicht in der Summe, das muss dastehen, sonst gilt eine zu kleine Zahl als die ganze.
      */
     static List<Entry> entries(SackValue.Result result, boolean loading) {
@@ -76,7 +76,7 @@ public final class SackValueHud {
         out.add(new Entry("Total value:", ItemValue.format(result.total()) + (result.unpriced() > 0 ? "+?" : ""),
                 result.unpriced() > 0 ? HudColours.YELLOW : HudColours.GOLD, -1));
         if (result.unpriced() > 0) out.add(new Entry(result.unpriced() + " without a price", "", HudColours.GRAY, -1));
-        // Solange der Basar nicht geladen ist, steht "kein Preis" nicht fuer "kein Preis"
+        // Solange der Basar nicht geladen ist, steht "kein Preis" nicht für "kein Preis"
         if (loading) out.add(new Entry("Loading prices...", "", HudColours.GRAY, -1));
         return out;
     }
@@ -92,7 +92,7 @@ public final class SackValueHud {
                 new SackValue.Row(flesh, 3.0, 12_288)), 274_143, 0, 3);
     }
 
-    /** Die Plaetze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde (Index 0 ist die Ueberschrift) - ueber sie findet der Zeiger seinen Posten */
+    /** Die Plätze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde (Index 0 ist die Überschrift) - über sie findet der Zeiger seinen Posten */
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
@@ -123,7 +123,7 @@ public final class SackValueHud {
     // ------------------------------------------------------------------ Knopf
 
     /**
-     * Ein Klick: Liegt er auf der Preisart in der Ueberschrift, wechselt sie zwischen Insta Sell und Sell Order, und der Klick ist verbraucht. Sonst bleibt er beim Fenster -
+     * Ein Klick: Liegt er auf der Preisart in der Überschrift, wechselt sie zwischen Insta Sell und Sell Order, und der Klick ist verbraucht. Sonst bleibt er beim Fenster -
      * der Kasten steht neben dem Sack und schluckt keinen Klick, der nicht auf seinem Knopf liegt.
      */
     public static boolean handleClick(double mouseX, double mouseY) {
@@ -149,7 +149,7 @@ public final class SackValueHud {
     // ------------------------------------------------------------------ Zeiger
 
     /**
-     * In jedem Bild gerufen (nach dem Zeichnen der Kaesten): Liegt der Zeiger auf der Zeile eines Postens, merkt sich {@link SackValue}, welchen Platz er hat; im naechsten
+     * In jedem Bild gerufen (nach dem Zeichnen der Kästen): Liegt der Zeiger auf der Zeile eines Postens, merkt sich {@link SackValue}, welchen Platz er hat; im nächsten
      * Bild leuchtet er im Sack auf. Ein Bild Verzug sieht man nicht. Ohne Sack-Fenster kostet der Aufruf eine Abfrage.
      */
     public static void updateHover() {
@@ -181,7 +181,7 @@ public final class SackValueHud {
     }
 
     /**
-     * Die Groesse, in der der Kasten gezeichnet wird: die gewaehlte; steht er neben dem Fenster und ist zu breit fuer den Platz links davon, kleiner - so liegt er nie auf dem
+     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon, kleiner - so liegt er nie auf dem
      * Fenster. Dieselbe Rechnung wie bei NPC Shop Values ({@link ShopValueHud#fitted}).
      */
     public static float effectiveScale(SafariHud.Panel panel) {

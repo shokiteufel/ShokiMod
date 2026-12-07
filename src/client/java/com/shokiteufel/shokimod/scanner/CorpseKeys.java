@@ -13,19 +13,19 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Welche Leichen-Schluessel man dabei hat - und fuer welche Leiche im Schacht keiner da ist.
+ * Welche Leichen-Schlüssel man dabei hat - und für welche Leiche im Schacht keiner da ist.
  *
- * Eine Lapis-Leiche braucht keinen Schluessel, eine Tungsten einen TUNGSTEN_KEY, eine
+ * Eine Lapis-Leiche braucht keinen Schlüssel, eine Tungsten einen TUNGSTEN_KEY, eine
  * Umber einen UMBER_KEY und eine Vanguard einen SKELETON_KEY. Das ist eine Tatsache
- * ueber Hypixel, nachgesehen in SkyHannis CorpseType (AGPL, kein Code uebernommen) -
- * und eine, die man leicht falsch raet: Der Skeleton Key gehoert nicht zu Lapis.
+ * über Hypixel, nachgesehen in SkyHannis CorpseType (AGPL, kein Code übernommen) -
+ * und eine, die man leicht falsch rät: Der Skeleton Key gehört nicht zu Lapis.
  *
- * Der Sinn: Vor einer Umber-Leiche zu stehen und den Schluessel nicht dabei zu haben,
+ * Der Sinn: Vor einer Umber-Leiche zu stehen und den Schlüssel nicht dabei zu haben,
  * merkt man sonst erst dort. Im Schacht steht die Zahl neben der Leiche.
  */
 public final class CorpseKeys {
 
-    /** Welche Leichensorte welchen Schluessel braucht. Lapis steht nicht dabei - sie braucht keinen */
+    /** Welche Leichensorte welchen Schlüssel braucht. Lapis steht nicht dabei - sie braucht keinen */
     private static final Map<String, String> KEYS = Map.of(
             "tungsten", "TUNGSTEN_KEY",
             "umber", "UMBER_KEY",
@@ -37,7 +37,7 @@ public final class CorpseKeys {
             "UMBER_KEY", "Umber",
             "SKELETON_KEY", "Skeleton");
 
-    /** Zweimal je Sekunde reicht: Das Inventar durchzuzaehlen ist billig, aber nicht umsonst */
+    /** Zweimal je Sekunde reicht: Das Inventar durchzuzählen ist billig, aber nicht umsonst */
     private static final long SCAN_INTERVAL_MILLIS = 500L;
 
     private static Map<String, Integer> counts = Map.of();
@@ -47,7 +47,7 @@ public final class CorpseKeys {
     }
 
     /**
-     * Wie viele Schluessel dieser Art man dabei hat.
+     * Wie viele Schlüssel dieser Art man dabei hat.
      *
      * @param keyId TUNGSTEN_KEY, UMBER_KEY oder SKELETON_KEY
      */
@@ -56,17 +56,17 @@ public final class CorpseKeys {
         return found == null ? 0 : found;
     }
 
-    /** Ist das ein Leichen-Schluessel? */
+    /** Ist das ein Leichen-Schlüssel? */
     public static boolean isKey(String itemId) {
         return itemId != null && LABELS.containsKey(itemId);
     }
 
-    /** Der Schluessel, den diese Leichensorte braucht - oder null, wenn keiner noetig ist */
+    /** Der Schlüssel, den diese Leichensorte braucht - oder null, wenn keiner nötig ist */
     public static String keyFor(String corpseType) {
         return corpseType == null ? null : KEYS.get(corpseType.toLowerCase(Locale.ROOT));
     }
 
-    /** Fehlt fuer diese Leichensorte ein Schluessel? */
+    /** Fehlt für diese Leichensorte ein Schlüssel? */
     public static boolean missing(String corpseType) {
         String key = keyFor(corpseType);
         return key != null && count(key) <= 0;
@@ -85,9 +85,9 @@ public final class CorpseKeys {
     }
 
     /**
-     * Die Schluessel im Inventar, hoechstens zweimal je Sekunde neu gezaehlt.
+     * Die Schlüssel im Inventar, höchstens zweimal je Sekunde neu gezählt.
      *
-     * Gezaehlt wird nur das Inventar, nicht die Ender-Kiste: Was dort liegt, hilft vor
+     * Gezählt wird nur das Inventar, nicht die Ender-Kiste: Was dort liegt, hilft vor
      * einer Leiche nicht weiter.
      */
     private static Map<String, Integer> counts() {
@@ -114,10 +114,10 @@ public final class CorpseKeys {
     }
 
     /**
-     * Die Leichen des Schachts, fuer die ein Schluessel fehlt.
+     * Die Leichen des Schachts, für die ein Schlüssel fehlt.
      *
-     * Gefragt wird nur nach den noch offenen: Eine gepluenderte Leiche braucht keinen
-     * Schluessel mehr.
+     * Gefragt wird nur nach den noch offenen: Eine geplünderte Leiche braucht keinen
+     * Schlüssel mehr.
      */
     public static List<String> missingFor(List<MiningState.Corpse> corpses) {
         if (corpses == null || corpses.isEmpty()) return List.of();

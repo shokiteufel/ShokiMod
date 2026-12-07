@@ -8,9 +8,9 @@ import java.util.regex.Pattern;
 /**
  * Wer in der Gilde ist, gelesen aus der Ausgabe von {@code /guild list}. Rein: keine Minecraft-Typen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GuildApi}). Von dort stammt die Regel: Hypixel schickt jede Zeile einzeln; "Guild Name: ..." eroeffnet die
- * Liste, jede Zeile mit "●" nennt Mitglieder (jeder Name steht vor einem "●"), und die lange Trennlinie danach schliesst sie ab - erst dann gilt die neue Liste.
- * Kommt statt der Linie die Zeile "Offline Members: ..." (so endet die Ausgabe von {@code /guild online}), ist die Liste unvollstaendig und wird verworfen. Die
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GuildApi}). Von dort stammt die Regel: Hypixel schickt jede Zeile einzeln; "Guild Name: ..." eröffnet die
+ * Liste, jede Zeile mit "●" nennt Mitglieder (jeder Name steht vor einem "●"), und die lange Trennlinie danach schließt sie ab - erst dann gilt die neue Liste.
+ * Kommt statt der Linie die Zeile "Offline Members: ..." (so endet die Ausgabe von {@code /guild online}), ist die Liste unvollständig und wird verworfen. Die
  * Umsetzung ist eigene Arbeit: Java, im Klartext.
  */
 public final class GuildRoster {
@@ -24,7 +24,7 @@ public final class GuildRoster {
     private final List<String> pending = new ArrayList<>();
     private List<String> members = List.of();
 
-    /** Die Mitglieder der letzten vollstaendig gelesenen Liste (mit einem selbst, wenn Hypixel ihn nennt) */
+    /** Die Mitglieder der letzten vollständig gelesenen Liste (mit einem selbst, wenn Hypixel ihn nennt) */
     public List<String> members() {
         return members;
     }
@@ -40,9 +40,9 @@ public final class GuildRoster {
     }
 
     /**
-     * Eine Chatzeile (Klartext) lesen. Enthaelt der Text mehrere Zeilen, wird jede einzeln gelesen.
+     * Eine Chatzeile (Klartext) lesen. Enthält der Text mehrere Zeilen, wird jede einzeln gelesen.
      *
-     * @return ob dadurch eine neue vollstaendige Liste gilt (dann ist zu speichern)
+     * @return ob dadurch eine neue vollständige Liste gilt (dann ist zu speichern)
      */
     public boolean onLine(String plain) {
         if (plain == null) return false;

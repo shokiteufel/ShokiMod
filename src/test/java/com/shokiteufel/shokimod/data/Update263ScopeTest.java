@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was im Menue zu 26.3 gehoert (seit 2.6.3): mit dem Schalter im Reiter "26.3" aus verschwinden die Reiter und Eintraege der Funktionen seit 2.4.10, damit das Menue
- * wieder aussieht wie vorher. Die Einstellungen selbst bleiben unberuehrt. Geprueft wird am echten Menue-Aufbau von MoulConfig (derselbe Weg wie beim Oeffnen).
+ * Was im Menü zu 26.3 gehört (seit 2.6.3): mit dem Schalter im Reiter "26.3" aus verschwinden die Reiter und Einträge der Funktionen seit 2.4.10, damit das Menü
+ * wieder aussieht wie vorher. Die Einstellungen selbst bleiben unberührt. Geprüft wird am echten Menü-Aufbau von MoulConfig (derselbe Weg wie beim Öffnen).
  */
 class Update263ScopeTest {
 
@@ -59,7 +59,7 @@ class Update263ScopeTest {
 
     @Test
     void everyEntryOfTheListPointsAtARealField() {
-        // Die Zahlen sind eine Wache: Fiele ein Eintrag weg (Feld umbenannt), wuerde still ein Reiter von 26.3 im Menue stehen bleiben
+        // Die Zahlen sind eine Wache: Fiele ein Eintrag weg (Feld umbenannt), würde still ein Reiter von 26.3 im Menü stehen bleiben
         assertEquals(12, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste (seit 2.11.16 auch Dojo)");
         assertEquals(8, Update263Scope.optionFields().size(), "einzelne Eintraege der Liste (seit 2.11.9 auch die Ordner Auction house und Bazaar, seit 2.12.8 Pet Drop Rarity)");
         for (Field field : Update263Scope.categoryFields()) {
@@ -89,10 +89,10 @@ class Update263ScopeTest {
                     "Misc", "NPC Daily Limit Tracker", "Legion/Bobbin Overlay",
                     "UI & Visuals", "Input Calculator",
                     "Dojo",
-                    // Unter-Reiter in Reitern, die Aelteres enthalten
+                    // Unter-Reiter in Reitern, die Älteres enthalten
                     "Hook display", "Bait display", "Cocoon settings",
                     "Visitor Shopping List", "Visitor Reward Warning", "Garden Plots Widget",
-                    // (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House: sie verschwinden als Eintraege, nicht als Reiter)
+                    // (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House: sie verschwinden als Einträge, nicht als Reiter)
                     "Estimated Item Value"));
             assertEquals(expected, hiddenCategoryNames(processor));
         });
@@ -102,7 +102,7 @@ class Update263ScopeTest {
     void theTabOfTheSwitchItselfAndTheOlderTabsStay() {
         withSwitch(false, () -> {
             Set<String> hidden = hiddenCategoryNames(process(ModConfig.INSTANCE));
-            // Der Schalter muss erreichbar bleiben, sonst kaeme man nie zurueck
+            // Der Schalter muss erreichbar bleiben, sonst käme man nie zurück
             for (String stays : List.of("26.3", "Fishing", "Garden", "Inventory", "Slayer", "Mining", "HUD", "Hotspot", "Visitors", "Pests", "Alerts",
                     "Guild / Party", "Profit Tracker", "Hunting", "Bazaar / Auction House", "Sacks & storage", "Pets")) {
                 assertFalse(hidden.contains(stays), stays + " bleibt im Menue");
@@ -135,14 +135,14 @@ class Update263ScopeTest {
                 "auctions", "bazaar",
                 // Inventory > Pets: Pet Drop Rarity
                 "petRarity"));
-        // ... mit allem darin (die Eintraege der beiden Ordner)
+        // ... mit allem darin (die Einträge der beiden Ordner)
         for (Class<?> folder : List.of(ModConfig.AuctionHouseHelpersCategory.class, ModConfig.BazaarHelpersCategory.class)) {
             for (Field field : folder.getFields()) {
                 if (field.isAnnotationPresent(ConfigOption.class)) expected.add(field.getName());
             }
         }
         assertEquals(expected, names);
-        // Die anderen Ordner des Unter-Reiters bleiben (Bazaar flips ist aelter, der Rest ist nicht von 26.3)
+        // Die anderen Ordner des Unter-Reiters bleiben (Bazaar flips ist älter, der Rest ist nicht von 26.3)
         for (String stays : List.of("flips", "recipeCost", "itemSearch", "searchOverlay", "quickSearch", "auctionDuration")) {
             assertFalse(names.contains(stays), stays + " bleibt im Menue");
         }
@@ -152,10 +152,10 @@ class Update263ScopeTest {
     void otherFoldersOfTheSameTabsStayAsTheyWere() throws NoSuchFieldException {
         MoulConfigProcessor<ModConfig> processor = process(new ModConfig());
         Set<ProcessedOption> hide = Update263Scope.optionsToHide(allOptions(processor), processor::getOptionFromField);
-        // Der Ordner "Kill time" im selben Reiter Slayer ist aelter und bleibt
+        // Der Ordner "Kill time" im selben Reiter Slayer ist älter und bleibt
         ProcessedOption killTime = processor.getOptionFromField(ModConfig.SlayerCategory.class.getField("killTimeFolder"));
         assertFalse(hide.contains(killTime), "Kill time bleibt");
-        // Auch der Reiter Fishing hat Aelteres, das stehen bleibt
+        // Auch der Reiter Fishing hat Älteres, das stehen bleibt
         for (ProcessedOption option : allOptions(processor)) {
             Field field = ((ProcessedOption.HasField) option).getField();
             if (field.getDeclaringClass() == ModConfig.FishingCategory.class && field.getName().equals("about")) {

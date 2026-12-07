@@ -20,16 +20,16 @@ import java.util.regex.Pattern;
  *
  * Hypixel schreibt es in die unterste Zeile der Seitenleiste, hinter Datum und
  * Server: "12/07/25 mini123 TUNG_1". Die vier Buchstaben sind der Bauplan
- * (Tungsten, Peridot, Ruby ...), das Zeichen danach die Ausfuehrung. Beides
- * zusammen sagt, welcher Schacht steht - und damit, wo die Leichen sein koennen.
+ * (Tungsten, Peridot, Ruby ...), das Zeichen danach die Ausführung. Beides
+ * zusammen sagt, welcher Schacht steht - und damit, wo die Leichen sein können.
  *
- * Woher das Muster stammt: SkyBlock API von thatgravyboat (MIT), die es fuer
- * dieselbe Sache liest. Es ist eine Tatsache ueber Hypixels Seitenleiste, kein
+ * Woher das Muster stammt: SkyBlock API von thatgravyboat (MIT), die es für
+ * dieselbe Sache liest. Es ist eine Tatsache über Hypixels Seitenleiste, kein
  * fremder Code.
  */
 public final class MineshaftState {
 
-    /** "12/07/25 mini123AB TUNG_1" - Datum, Server, Bauplan und Ausfuehrung */
+    /** "12/07/25 mini123AB TUNG_1" - Datum, Server, Bauplan und Ausführung */
     private static final Pattern SHAFT = Pattern.compile(
             "^\\d+/\\d+/\\d+\\s+\\S+\\s+([A-Za-z]{4})_([A-Za-z0-9])$");
     /** Nur alle paar Ticks: die Seitenleiste in Text zu verwandeln ist nicht umsonst */
@@ -38,16 +38,16 @@ public final class MineshaftState {
     private static String type = null;
     private static String variant = null;
     private static int ticks = 0;
-    /** Hoechstens eine Erklaerung je Schacht - sie soll helfen, nicht zutexten */
+    /** Höchstens eine Erklärung je Schacht - sie soll helfen, nicht zutexten */
     private static boolean explained = false;
     /** Ob in dieser Welt schon gesagt wurde, in welchem Schacht man steht */
     private static boolean announced = false;
-    /** Wie viele Durchgaenge in Folge (je etwa eine Sekunde) die Zeile des Schachts fehlte */
+    /** Wie viele Durchgänge in Folge (je etwa eine Sekunde) die Zeile des Schachts fehlte */
     private static int missingScans = 0;
     private static final int MISSING_SCANS_BEFORE_LEFT = 5;
     /** Wie oft in diesem Schacht schon keine Leichen-Zeilen in der Tab-Liste standen */
     private static int blindScans = 0;
-    /** So viele Durchgaenge (je etwa eine Sekunde) ohne Zeilen, bevor es als Fehlen gilt */
+    /** So viele Durchgänge (je etwa eine Sekunde) ohne Zeilen, bevor es als Fehlen gilt */
     private static final int BLIND_SCANS_BEFORE_NOTE = 6;
 
     private MineshaftState() {
@@ -62,7 +62,7 @@ public final class MineshaftState {
         return type;
     }
 
-    /** Die Ausfuehrung: 1, 2 oder C */
+    /** Die Ausführung: 1, 2 oder C */
     public static String variant() {
         return variant;
     }
@@ -71,12 +71,12 @@ public final class MineshaftState {
         return type != null && variant != null;
     }
 
-    /** Die bekannten Stellen fuer den Schacht, in dem man steht */
+    /** Die bekannten Stellen für den Schacht, in dem man steht */
     public static List<net.minecraft.core.BlockPos> corpses() {
         return inMineshaft() ? CorpseFinder.spots() : List.of();
     }
 
-    /** "TUNG" wird zu "Tungsten" - die Seitenleiste kuerzt, Menue und Chat nicht */
+    /** "TUNG" wird zu "Tungsten" - die Seitenleiste kürzt, Menü und Chat nicht */
     public static String readable(String shaft) {
         if (shaft == null) return "";
         return switch (shaft.toUpperCase(java.util.Locale.ROOT)) {
@@ -106,9 +106,9 @@ public final class MineshaftState {
      *
      * Ein leerer Schacht sieht aus wie eine kaputte Mod, und genau so wurde er auch
      * gemeldet: "bei Amethyst mit 2 Lapis keine Waypoints, obwohl ab 1 eingestellt".
-     * Es lag an der geteilten Liste, die Amethyst nur in der ersten Ausfuehrung kennt -
-     * das haette dastehen muessen, statt es raten zu lassen. Also steht es jetzt da,
-     * hoechstens eine Zeile je Schacht.
+     * Es lag an der geteilten Liste, die Amethyst nur in der ersten Ausführung kennt -
+     * das hätte dastehen müssen, statt es raten zu lassen. Also steht es jetzt da,
+     * höchstens eine Zeile je Schacht.
      */
     private static void explain(Minecraft client) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
@@ -116,7 +116,7 @@ public final class MineshaftState {
         if (!cfg.corpseWaypoints && cfg.veins == ModConfig.VeinFilter.OFF) return;
 
         String where = readable(type) + " " + variant;
-        // Die Regel haelt die Erz-Marker zurueck, nicht die Leichen-Stellen
+        // Die Regel hält die Erz-Marker zurück, nicht die Leichen-Stellen
         if (cfg.veins != ModConfig.VeinFilter.OFF && !cfg.shaftAllowed(type)) {
             MineshaftRule rule = cfg.shaftRules.get(type);
             say(client, where + ": your rule wants " + (rule == null ? "more corpses" : rule.describe())
@@ -124,8 +124,8 @@ public final class MineshaftState {
             explained = true;
             return;
         }
-        // Eine Regel, die nicht geprueft werden konnte: ohne Leichen-Zeilen in der Tab-Liste
-        // gilt der Schacht als erfuellt - und genau so kam es zu "3 eingestellt, 2 Lapis, trotzdem
+        // Eine Regel, die nicht geprüft werden konnte: ohne Leichen-Zeilen in der Tab-Liste
+        // gilt der Schacht als erfüllt - und genau so kam es zu "3 eingestellt, 2 Lapis, trotzdem
         // Marker". Das muss dastehen, statt nach einem Fehler der Regel auszusehen. Ursache ist
         // meist eine andere Mod oder Einstellung, die die Tab-Liste umbaut oder ausblendet
         MineshaftRule gestellt = cfg.shaftRules.get(type);
@@ -164,8 +164,8 @@ public final class MineshaftState {
     }
 
     /**
-     * "Tungsten", "Vanguard", "Topaz 2", "Ruby Crystal" - so, wie ihn auch SkyHanni nennt. Die Seitenleiste kuerzt auf vier
-     * Buchstaben und eine Ausfuehrung; hier wird daraus der Name. Der Fairy-Schacht heisst im Spiel Vanguard.
+     * "Tungsten", "Vanguard", "Topaz 2", "Ruby Crystal" - so, wie ihn auch SkyHanni nennt. Die Seitenleiste kürzt auf vier
+     * Buchstaben und eine Ausführung; hier wird daraus der Name. Der Fairy-Schacht heißt im Spiel Vanguard.
      */
     public static String displayName(String shaft, String variant) {
         if (shaft == null) return "";
@@ -173,7 +173,7 @@ public final class MineshaftState {
         if (code.equals("LITT")) return "Littlefoot's Den";
         String name = code.equals("FAIR") ? "Vanguard" : readable(code);
         if ("C".equalsIgnoreCase(variant)) return name + " Crystal";
-        // Diese Bauplaene gibt es nur in einer Ausfuehrung, dort steht keine Zahl
+        // Diese Baupläne gibt es nur in einer Ausführung, dort steht keine Zahl
         boolean single = switch (code) {
             case "TITA", "UMBE", "TUNG", "FAIR", "JASP", "OPAL" -> true;
             default -> false;
@@ -200,7 +200,7 @@ public final class MineshaftState {
         };
     }
 
-    /** Dieselben Farben als Zahl, fuer das Banner. ChatFormatting.getColor() gibt es nicht in jeder Version */
+    /** Dieselben Farben als Zahl, für das Banner. ChatFormatting.getColor() gibt es nicht in jeder Version */
     private static int rgb(net.minecraft.ChatFormatting colour) {
         return switch (colour) {
             case YELLOW -> 0xFFFF55;
@@ -222,8 +222,8 @@ public final class MineshaftState {
     /**
      * Sagt, in welchem Schacht man ist - einmal je Welt, im Chat, als Banner oder beides (Einstellung "Announce the shaft").
      *
-     * Wird bei jedem Lesen der Seitenleiste gerufen, solange man im Schacht steht; das Merkzeichen {@link #announced} haelt es auf
-     * einmal. Es faellt erst beim Serverwechsel, nicht wenn die Zeile in der Seitenleiste einen Augenblick fehlt.
+     * Wird bei jedem Lesen der Seitenleiste gerufen, solange man im Schacht steht; das Merkzeichen {@link #announced} hält es auf
+     * einmal. Es fällt erst beim Serverwechsel, nicht wenn die Zeile in der Seitenleiste einen Augenblick fehlt.
      */
     private static void announce(Minecraft client, String shaft, String shaftVariant) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
@@ -281,14 +281,14 @@ public final class MineshaftState {
         }
 
         if (foundType == null) {
-            // Fehlt die Zeile eine Weile, ist man draussen: der naechste Schacht bekommt seine Meldung, auch wenn kein Serverwechsel
+            // Fehlt die Zeile eine Weile, ist man draussen: der nächste Schacht bekommt seine Meldung, auch wenn kein Serverwechsel
             // bemerkt wurde. Ein einzelner Durchgang ohne Zeile ist noch kein Verlassen
             if (++missingScans >= MISSING_SCANS_BEFORE_LEFT) announced = false;
             forget();
             return;
         }
         missingScans = 0;
-        // Die Meldung hat ihren eigenen Schalter: Wer nur sie anhat, bekommt nichts von dem, was sonst am Schacht haengt
+        // Die Meldung hat ihren eigenen Schalter: Wer nur sie anhat, bekommt nichts von dem, was sonst am Schacht hängt
         announce(client, foundType, foundVariant);
         if (!known) {
             forget();
@@ -302,7 +302,7 @@ public final class MineshaftState {
             CorpseFinder.forgetVisited();
             OreVeins.forgetReached();
             com.shokiteufel.shokimod.handler.MineshaftProfit.enter(type, variant);
-            // Die Liste liegt auf der Platte; der Abruf laeuft nur, wenn sie alt ist
+            // Die Liste liegt auf der Platte; der Abruf läuft nur, wenn sie alt ist
             MineshaftCorpses.prefetch();
             ShokiMod.LOGGER.info("[Mineshaft] {}_{} - {} known corpse spots ({} of them your own finds)",
                     type, variant, corpses().size(), CorpseFinder.learnedCount(type, variant));

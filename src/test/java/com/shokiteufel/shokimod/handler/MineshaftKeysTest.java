@@ -14,7 +14,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Schluessel fuer den Schacht: was gezaehlt wird, was der Klick holt und wie die Zeile aussieht. */
+/** Die Schlüssel für den Schacht: was gezählt wird, was der Klick holt und wie die Zeile aussieht. */
 class MineshaftKeysTest {
 
     private static MiningState.Corpse corpse(String type, int open, int total) {
@@ -86,7 +86,7 @@ class MineshaftKeysTest {
         assertEquals("[ShokiMod] Corpses here: 2 Umber, 1 Tungsten [Get Keys from Sacks]", line.getString());
         Component click = line.getSiblings().get(line.getSiblings().size() - 1);
         assertEquals("[Get Keys from Sacks]", click.getString());
-        // Der Klick traegt keine Menge: die steht in der Mod, nicht in einer Zeile, die jemand nachbauen koennte
+        // Der Klick trägt keine Menge: die steht in der Mod, nicht in einer Zeile, die jemand nachbauen könnte
         assertEquals("/shoki sackkeys", ((ClickEvent.RunCommand) click.getStyle().getClickEvent()).command());
     }
 }

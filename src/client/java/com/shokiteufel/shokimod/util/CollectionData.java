@@ -28,36 +28,36 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * Zwei Fragen, zwei Quellen:
  *
- * Erstens die Liste der Collections - Hypixels eigene Ressourcen-Liste, ohne Schluessel
+ * Erstens die Liste der Collections - Hypixels eigene Ressourcen-Liste, ohne Schlüssel
  * abrufbar. Sie nennt zu jeder Kennung (HELIX_LOG, INK_SACK:3) den Namen aus dem Spiel
  * ("Helix Log", "Cocoa Beans") und die Kategorie.
  *
  * Zweitens die Umrechnung. In den Sack wandert selten das rohe Item, sondern die
- * verzauberte Fassung: ein Enchanted Helix Log zaehlt 160 Helix Log. Diese Zahl steht
- * nirgends als Zahl - sie steckt im Bauplan. Das NEU-Repo fuehrt zu jedem Item sein
- * Rezept, und daraus faellt sie heraus: fuenfmal 32 Helix Log ergeben ein verzaubertes.
+ * verzauberte Fassung: ein Enchanted Helix Log zählt 160 Helix Log. Diese Zahl steht
+ * nirgends als Zahl - sie steckt im Bauplan. Das NEU-Repo führt zu jedem Item sein
+ * Rezept, und daraus fällt sie heraus: fünfmal 32 Helix Log ergeben ein verzaubertes.
  * Bei mehrfach verzauberten Sachen (Enchanted Diamond Block) geht es rekursiv weiter.
  *
- * Geholt wird nur, was tatsaechlich vorkommt, und das Ergebnis bleibt auf der Platte.
- * Wer eine Stunde Helix-Baeume faellt, verursacht genau eine Anfrage.
+ * Geholt wird nur, was tatsächlich vorkommt, und das Ergebnis bleibt auf der Platte.
+ * Wer eine Stunde Helix-Bäume fällt, verursacht genau eine Anfrage.
  */
 public final class CollectionData {
 
     /**
      * Eine Collection: Anzeigename, Kategorie (FARMING, MINING, ...) und ihre Stufen.
      *
-     * Die Stufen sind die Mengen, ab denen Hypixel die naechste Belohnung gibt - fuer
+     * Die Stufen sind die Mengen, ab denen Hypixel die nächste Belohnung gibt - für
      * Cobblestone 50, 100, 250, 1000 und so weiter. Sie stehen in derselben Liste wie
-     * Name und Kategorie, also kosten sie keine zusaetzliche Anfrage.
+     * Name und Kategorie, also kosten sie keine zusätzliche Anfrage.
      */
     public record Collection(String id, String name, String category, List<Long> tiers) {
     }
 
     /**
-     * Die naechste Stufe einer Collection.
+     * Die nächste Stufe einer Collection.
      *
      * @param tier    die Nummer, wie sie im Spiel steht
-     * @param needed  wie viel dafuer insgesamt gebraucht wird
+     * @param needed  wie viel dafür insgesamt gebraucht wird
      * @param missing wie viel davon noch fehlt
      */
     public record Tier(int tier, long needed, long missing) {
@@ -73,14 +73,14 @@ public final class CollectionData {
     private static final String CACHE_FILE = "collection-recipes.json";
     private static final int MAX_DEPTH = 6;
 
-    /** Kennung -> Collection. Gefuellt aus Hypixels Liste */
+    /** Kennung -> Collection. Gefüllt aus Hypixels Liste */
     private static final Map<String, Collection> collections = new ConcurrentHashMap<>();
     /** Anzeigename (klein) -> Kennung */
     private static final Map<String, String> byName = new ConcurrentHashMap<>();
 
     /** Item-Kennung -> "COLLECTION_ID:Anzahl". Auf der Platte, damit es nur einmal geholt wird */
     private static final Map<String, String> resolved = new ConcurrentHashMap<>();
-    /** Was gerade geholt wird - damit dasselbe Item nicht zweimal gleichzeitig laeuft */
+    /** Was gerade geholt wird - damit dasselbe Item nicht zweimal gleichzeitig läuft */
     private static final Set<String> pending = ConcurrentHashMap.newKeySet();
     private static volatile boolean cacheRead = false;
     private static volatile boolean cacheDirty = false;
@@ -120,11 +120,11 @@ public final class CollectionData {
     }
 
     /**
-     * Die naechste Stufe zu einem Stand, oder null.
+     * Die nächste Stufe zu einem Stand, oder null.
      *
-     * Null heisst: Die Liste kennt die Collection nicht, der Stand ist unbekannt, oder es
-     * gibt keine hoehere Stufe mehr. Alle drei Faelle sind "nichts anzuzeigen" - eine
-     * geratene Stufe waere schlechter als keine.
+     * Null heißt: Die Liste kennt die Collection nicht, der Stand ist unbekannt, oder es
+     * gibt keine höhere Stufe mehr. Alle drei Fälle sind "nichts anzuzeigen" - eine
+     * geratene Stufe wäre schlechter als keine.
      */
     public static Tier nextTier(String id, long total) {
         Collection collection = byId(id);
@@ -191,13 +191,13 @@ public final class CollectionData {
         return out;
     }
 
-    // ---- Umrechnung ueber die Rezepte ----
+    // ---- Umrechnung über die Rezepte ----
 
     /**
-     * Was ein Stueck dieses Items fuer die Collection bringt.
+     * Was ein Stück dieses Items für die Collection bringt.
      *
-     * Null heisst: noch nicht bekannt. Der Bauplan wird dann im Hintergrund geholt; beim
-     * naechsten Mal steht die Antwort da. Kein Warten im Tick, keine halbe Zaehlung -
+     * Null heißt: noch nicht bekannt. Der Bauplan wird dann im Hintergrund geholt; beim
+     * nächsten Mal steht die Antwort da. Kein Warten im Tick, keine halbe Zählung -
      * lieber einmal nichts als eine falsche Zahl.
      */
     public static Yield yieldOf(String itemId) {
@@ -242,9 +242,9 @@ public final class CollectionData {
     /**
      * Sammel-Collections: viele Items, eine Collection.
      *
-     * Gemstones sind der Fall dafuer. Saphir, Bernstein, Jade und die anderen zahlen alle
-     * auf dieselbe Collection ein, und keiner ihrer Baeuplaene fuehrt dorthin. Die Regel
-     * gilt nur fuer die unterste Stufe (Rough); die hoeheren finden von selbst dorthin,
+     * Gemstones sind der Fall dafür. Saphir, Bernstein, Jade und die anderen zahlen alle
+     * auf dieselbe Collection ein, und keiner ihrer Bäupläne führt dorthin. Die Regel
+     * gilt nur für die unterste Stufe (Rough); die höheren finden von selbst dorthin,
      * weil ihr Bauplan sie in Rough zerlegt.
      */
     private static final Map<java.util.regex.Pattern, String> BASE_ALIASES = Map.of(
@@ -269,11 +269,11 @@ public final class CollectionData {
     }
 
     /**
-     * Der Weg von einer Ware zu einer hoeheren, Stufe fuer Stufe.
+     * Der Weg von einer Ware zu einer höheren, Stufe für Stufe.
      *
      * Von Bone zu Enchanted Bone Block sind das zwei Stufen - 160 Bones ergeben ein
      * Enchanted Bone, 160 davon einen Block. Wer nur bis zum Enchanted Bone will, bekommt
-     * eine Stufe. Die leere Liste heisst "kein Weg" oder "noch nicht nachgesehen": Der
+     * eine Stufe. Die leere Liste heißt "kein Weg" oder "noch nicht nachgesehen": Der
      * Bauplan wird im Hintergrund geholt und liegt danach auf der Platte.
      *
      * Die Stufen stehen in der Reihenfolge, in der man sie craftet.
@@ -290,8 +290,8 @@ public final class CollectionData {
         if (cached != null && isNegative(cached)) return List.of();
         if (cached != null) {
             List<Step> steps = parseChain(cached);
-            // Leer und leer sind zweierlei: "" heisst "es gibt keinen Weg", ein Text, der
-            // sich nicht lesen laesst, heisst "alte Schreibweise" - die wird neu geholt
+            // Leer und leer sind zweierlei: "" heißt "es gibt keinen Weg", ein Text, der
+            // sich nicht lesen lässt, heißt "alte Schreibweise" - die wird neu geholt
             if (!steps.isEmpty() || cached.isEmpty()) return steps;
             resolved.remove(key);
         }
@@ -316,10 +316,10 @@ public final class CollectionData {
     }
 
     /**
-     * Wie viele Stueck von {@code from} in einem {@code to} stecken - oder -1.
+     * Wie viele Stück von {@code from} in einem {@code to} stecken - oder -1.
      *
      * Das Produkt aller Stufen dazwischen: 160 mal 160 sind die 25.600 Bones eines
-     * Enchanted Bone Block. Minus eins heisst "die beiden haben nichts miteinander zu
+     * Enchanted Bone Block. Minus eins heißt "die beiden haben nichts miteinander zu
      * tun" oder "der Bauplan wird gerade geholt".
      */
     public static long ratio(String from, String to) {
@@ -388,7 +388,7 @@ public final class CollectionData {
         Long direkt = ingredients.get(from);
         if (direkt != null) return List.of(new Step(to, Math.max(1, direkt / Math.max(1, output))));
 
-        // Sonst weiter ueber die Zutat, von der am meisten hineingeht
+        // Sonst weiter über die Zutat, von der am meisten hineingeht
         Map.Entry<String, Long> main = null;
         for (Map.Entry<String, Long> entry : ingredients.entrySet()) {
             if (main == null || entry.getValue() > main.getValue()) main = entry;
@@ -422,7 +422,7 @@ public final class CollectionData {
                 JsonObject recipe = element.getAsJsonObject();
                 Map<String, Long> single = new HashMap<>();
                 collectIngredients(recipe, single);
-                // Das erste brauchbare Rezept genuegt; mehrere Wege enden beim selben Rohstoff
+                // Das erste brauchbare Rezept genügt; mehrere Wege enden beim selben Rohstoff
                 if (!single.isEmpty()) {
                     ingredients = single;
                     output = outputCount(recipe);
@@ -441,12 +441,12 @@ public final class CollectionData {
 
         Yield base = fetchYield(main.getKey(), depth + 1);
         if (base == null) return null;
-        // Ein Bauplan, der zwei Stueck auswirft, bringt je Stueck nur die Haelfte
+        // Ein Bauplan, der zwei Stück auswirft, bringt je Stück nur die Hälfte
         long perPiece = Math.max(1, base.amount() * main.getValue() / Math.max(1, output));
         return new Yield(base.collectionId(), perPiece);
     }
 
-    /** Wie viele Stueck ein Bauplan auswirft. Ohne Angabe eines */
+    /** Wie viele Stück ein Bauplan auswirft. Ohne Angabe eines */
     private static long outputCount(JsonObject recipe) {
         try {
             return recipe.has("count") && recipe.get("count").isJsonPrimitive()
@@ -456,7 +456,7 @@ public final class CollectionData {
         }
     }
 
-    /** Die neun Felder eines Bauplans zusammenzaehlen: "HELIX_LOG:32" fuenfmal ergibt 160 */
+    /** Die neun Felder eines Bauplans zusammenzählen: "HELIX_LOG:32" fünfmal ergibt 160 */
     private static void collectIngredients(JsonObject recipe, Map<String, Long> out) {
         if (recipe == null) return;
         for (String row : new String[]{"A", "B", "C"}) {
@@ -496,11 +496,11 @@ public final class CollectionData {
     /**
      * Der Bauplan einer Ware aus dem NEU-Repo.
      *
-     * Null heisst "die gibt es dort nicht" - das ist eine Antwort und wird gemerkt. Eine
-     * Ausnahme heisst "gerade nicht erreichbar", und die wird nicht gemerkt: Sonst haette
-     * eine Minute ohne Netz zur Folge, dass eine Ware fuer immer als unumrechenbar gilt.
-     * Genau das ist beim Pruefen passiert - zwoelf Anfragen auf einmal, ein paar liefen
-     * ins Leere, und danach stand fuer Rough-zu-Fine dauerhaft "weiss ich nicht".
+     * Null heißt "die gibt es dort nicht" - das ist eine Antwort und wird gemerkt. Eine
+     * Ausnahme heißt "gerade nicht erreichbar", und die wird nicht gemerkt: Sonst hätte
+     * eine Minute ohne Netz zur Folge, dass eine Ware für immer als unumrechenbar gilt.
+     * Genau das ist beim Prüfen passiert - zwölf Anfragen auf einmal, ein paar liefen
+     * ins Leere, und danach stand für Rough-zu-Fine dauerhaft "weiß ich nicht".
      */
     private static JsonObject fetchItem(String itemId) {
         String url = String.format(NEU_ITEM, itemId.replace(":", "-"));
@@ -530,7 +530,7 @@ public final class CollectionData {
     /**
      * Die Ablage einmal einlesen.
      *
-     * Der schnelle Weg steht vor dem Schloss: {@link #chain} wird vom Zeichenfaden gerufen, und {@link #writeCache} haelt das Schloss,
+     * Der schnelle Weg steht vor dem Schloss: {@link #chain} wird vom Zeichenfaden gerufen, und {@link #writeCache} hält das Schloss,
      * solange es die ganze Ablage auf die Platte schreibt. Wer hier nur "ist schon gelesen" fragen will und trotzdem auf das Schloss
      * wartet, steht so lange still, wie die Platte braucht - das war ein Standbild im Profit Tracker, jedes Mal, wenn im Hintergrund
      * ein Bauplan ankam.
@@ -551,9 +551,9 @@ public final class CollectionData {
             for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
                 if (!entry.getValue().isJsonPrimitive()) continue;
                 String value = entry.getValue().getAsString();
-                // Ein "gibt es nicht" gilt nur zwei Tage. Fuer immer gemerkt, blieb eine Stufe
-                // fuer immer unbekannt, wenn das Repo sie damals noch nicht fuehrte - oder
-                // wenn die Antwort an einem schlechten Tag ausfiel. Aeltere Eintraege und die
+                // Ein "gibt es nicht" gilt nur zwei Tage. Für immer gemerkt, blieb eine Stufe
+                // für immer unbekannt, wenn das Repo sie damals noch nicht führte - oder
+                // wenn die Antwort an einem schlechten Tag ausfiel. Ältere Einträge und die
                 // alte Schreibweise (leerer Text) fallen hier heraus und werden neu geholt
                 if (isNegative(value) && !freshNegative(value)) continue;
                 resolved.put(entry.getKey(), value);
@@ -574,10 +574,10 @@ public final class CollectionData {
     }
 
     /**
-     * Die Ablage bald schreiben - einmal fuer alles, was bis dahin ankommt.
+     * Die Ablage bald schreiben - einmal für alles, was bis dahin ankommt.
      *
-     * Vorher schrieb jeder fertige Bauplan die ganze Ablage neu: Beim ersten Blick auf einen grossen Gesamtstand sind das
-     * Tausende Antworten, also Tausende Schreibvorgaenge hintereinander. Jetzt sammeln sie sich fuer ein paar Sekunden.
+     * Vorher schrieb jeder fertige Bauplan die ganze Ablage neu: Beim ersten Blick auf einen großen Gesamtstand sind das
+     * Tausende Antworten, also Tausende Schreibvorgänge hintereinander. Jetzt sammeln sie sich für ein paar Sekunden.
      */
     private static final java.util.concurrent.atomic.AtomicBoolean writeScheduled =
             new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -592,10 +592,10 @@ public final class CollectionData {
     }
 
     /**
-     * Wer die Bauplaene holt: wenige Faeden, nicht einer je Frage.
+     * Wer die Baupläne holt: wenige Fäden, nicht einer je Frage.
      *
-     * Vorher startete jede offene Frage einen eigenen Faden mit eigener Netzanfrage - beim ersten Blick auf einen grossen
-     * Gesamtstand waren das ueber dreitausend in einer Minute. Vier arbeiten die Fragen jetzt der Reihe nach ab.
+     * Vorher startete jede offene Frage einen eigenen Faden mit eigener Netzanfrage - beim ersten Blick auf einen großen
+     * Gesamtstand waren das über dreitausend in einer Minute. Vier arbeiten die Fragen jetzt der Reihe nach ab.
      */
     private static final java.util.concurrent.ScheduledThreadPoolExecutor LOOKUPS = newLookupPool();
 
@@ -613,7 +613,7 @@ public final class CollectionData {
     private static final Map<String, Long> failedAt = new ConcurrentHashMap<>();
     private static final long RETRY_AFTER_MILLIS = 60_000L;
 
-    /** Darf diese Frage jetzt gestellt werden? Nein, wenn sie gerade eben gescheitert ist (kein Netz, Repo gestoert) */
+    /** Darf diese Frage jetzt gestellt werden? Nein, wenn sie gerade eben gescheitert ist (kein Netz, Repo gestört) */
     private static boolean mayAsk(String key) {
         Long failed = failedAt.get(key);
         if (failed == null) return true;
@@ -645,7 +645,7 @@ public final class CollectionData {
         }
     }
 
-    /** Fuer den Diagnosebericht */
+    /** Für den Diagnosebericht */
     public static String status() {
         return "collections: " + (FEED.ready() ? collections.size() + " known" : "EMPTY")
                 + ", " + resolved.size() + " recipes cached";

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chest value (2.9.6, Wunsch des Users: "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen ... nur die aktive Chest-Seite"): welches Fenster zaehlt, und die
+ * Chest value (2.9.6, Wunsch des Users: "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen ... nur die aktive Chest-Seite"): welches Fenster zählt, und die
  * Liste und die Summe der offenen Seite.
  */
 class ChestValueTest {
@@ -21,7 +21,7 @@ class ChestValueTest {
         return new Item(slot, name, "§f", amount, unit);
     }
 
-    // ------------------------------------------------------------------ welches Fenster zaehlt
+    // ------------------------------------------------------------------ welches Fenster zählt
 
     @Test
     void thePagesOfTheEnderChestCount() {
@@ -33,7 +33,7 @@ class ChestValueTest {
 
     @Test
     void aPageWithASymbolBeforeTheBracketCounts() {
-        // Skysofts Lager-Uebersicht liest diese Titel (enderChestTitlePattern, backpackTitlePattern); bis 2.9.9 fehlten sie hier
+        // Skysofts Lager-Übersicht liest diese Titel (enderChestTitlePattern, backpackTitlePattern); bis 2.9.9 fehlten sie hier
         assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (3/9)"));
         assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (1/9)"));
         assertTrue(ChestValue.isStorageTitle("Greater Backpack ✦ (Slot #3)"));
@@ -42,7 +42,7 @@ class ChestValueTest {
 
     @Test
     void theTitleIsReadLikeSkyblockerReadsIt() {
-        // Dieselben Muster wie bei Skyblocker (BackpackPreview): etwas zwischen Name und Klammer, Gross-/Kleinschreibung egal
+        // Dieselben Muster wie bei Skyblocker (BackpackPreview): etwas zwischen Name und Klammer, Groß-/Kleinschreibung egal
         assertTrue(ChestValue.isStorageTitle("Ender Chest [Page] (3/9)"));
         assertTrue(ChestValue.isStorageTitle("ender chest (1/9)"));
         assertTrue(ChestValue.isStorageTitle("greater backpack (slot #3)"));

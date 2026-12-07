@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Erntebloecke und Farming-Werkzeuge fuer das Farming HUD (Listen von SkyHanni und Skyblocker) */
+/** Ernteblöcke und Farming-Werkzeuge für das Farming HUD (Listen von SkyHanni und Skyblocker) */
 class FarmingBlocksTest {
 
     @Test

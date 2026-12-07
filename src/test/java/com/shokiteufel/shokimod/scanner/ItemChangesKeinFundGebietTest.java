@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Meldung des Users (18.11.): "wenn man in der Dark Auction etwas ersteigert, kommt das Item in den Tracker, was es nicht soll".
- * Dort faellt nichts: was ins Inventar kommt, ist gekauft oder aus dem Stash geholt - kein Fund, fuer keinen Hoerer.
+ * Dort fällt nichts: was ins Inventar kommt, ist gekauft oder aus dem Stash geholt - kein Fund, für keinen Hörer.
  */
 class ItemChangesKeinFundGebietTest {
 
@@ -63,8 +63,8 @@ class ItemChangesKeinFundGebietTest {
 
     @Test
     void whatComesInTheDarkAuctionReachesNobody() {
-        // Die Vorbedingungen des Kerns: Er laeuft, und wir sind in SkyBlock. Sonst schwiege der Test, ohne dass die Regel etwas taete
-        // (eine Gegenprobe ueber einen anderen Ort geht hier nicht: dort fragt der Kern den Preis-Cache des Spiels, den es im Test nicht gibt)
+        // Die Vorbedingungen des Kerns: Er läuft, und wir sind in SkyBlock. Sonst schwiege der Test, ohne dass die Regel etwas täte
+        // (eine Gegenprobe über einen anderen Ort geht hier nicht: dort fragt der Kern den Preis-Cache des Spiels, den es im Test nicht gibt)
         assertTrue(FeatureGate.itemChanges(), "der Kern laeuft");
         assertTrue(GameState.Server.isSkyblock(), "wir sind in SkyBlock");
 

@@ -3,18 +3,18 @@ package com.shokiteufel.shokimod.data;
 /**
  * Die Slayer-Minibosse: ein fester Eintrag, der nicht in der Mob-Liste steht.
  *
- * Wer Kills fuer einen Slayer sammelt, dem begegnen zwischendurch staerkere Gegner - beim Revenant
+ * Wer Kills für einen Slayer sammelt, dem begegnen zwischendurch stärkere Gegner - beim Revenant
  * etwa der Sycophant und der Champion. Sie haben einen eigenen Namen, an dem man sie erkennt; sie
- * gehoeren keinem Spieler, also gilt das fuer alle, die in Sicht sind. SkyHanni und Skyblocker fuehren
+ * gehören keinem Spieler, also gilt das für alle, die in Sicht sind. SkyHanni und Skyblocker führen
  * dieselben Namen.
  *
- * Gezeigt wird der Umriss und, wenn man will, eine Linie zum naechsten Miniboss.
+ * Gezeigt wird der Umriss und, wenn man will, eine Linie zum nächsten Miniboss.
  */
 public final class SlayerMinibossTarget implements MobVisual {
 
     public static final SlayerMinibossTarget INSTANCE = new SlayerMinibossTarget();
 
-    /** Je Slayer von der kleinsten Stufe bis zur groessten; die Namen sind in beiden Mods gleich */
+    /** Je Slayer von der kleinsten Stufe bis zur größten; die Namen sind in beiden Mods gleich */
     private static final String[] NAMES = {
             // Revenant Horror
             "Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant",
@@ -35,13 +35,13 @@ public final class SlayerMinibossTarget implements MobVisual {
         return ModConfig.INSTANCE.slayer.highlightMinibosses;
     }
 
-    /** Muss ueberhaupt nach ihnen gesucht werden - fuer den Umriss oder die Linie? */
+    /** Muss überhaupt nach ihnen gesucht werden - für den Umriss oder die Linie? */
     public static boolean scanning() {
         return ModConfig.INSTANCE.slayer.highlightMinibosses || ModConfig.INSTANCE.slayer.lineToMinibosses;
     }
 
     /**
-     * Ist das die Zeile "SLAYER MINIBOSS", die Hypixel ueber jeden Miniboss setzt (so auf Bildern gesehen)? Sie nennt keinen Namen,
+     * Ist das die Zeile "SLAYER MINIBOSS", die Hypixel über jeden Miniboss setzt (so auf Bildern gesehen)? Sie nennt keinen Namen,
      * zeigt aber auch einen Miniboss, der in keiner Liste steht - etwa einen neuen.
      */
     public static boolean isLabel(String rawName) {
@@ -49,7 +49,7 @@ public final class SlayerMinibossTarget implements MobVisual {
         return "SLAYER MINIBOSS".equals(COLOUR_CODE.matcher(rawName).replaceAll("").trim());
     }
 
-    /** Traegt das Namensschild den Namen eines Slayer-Minibosses? Level und Leben davor und dahinter stoeren nicht */
+    /** Trägt das Namensschild den Namen eines Slayer-Minibosses? Level und Leben davor und dahinter stören nicht */
     public static boolean matches(String rawName) {
         if (rawName == null) return false;
         String clean = COLOUR_CODE.matcher(rawName).replaceAll("");

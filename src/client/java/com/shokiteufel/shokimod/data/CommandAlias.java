@@ -9,15 +9,15 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Ein Alias: ein kurzer Befehl, der beim Abschicken durch einen laengeren ersetzt wird - {@code /g} schickt {@code /warp garden}.
+ * Ein Alias: ein kurzer Befehl, der beim Abschicken durch einen längeren ersetzt wird - {@code /g} schickt {@code /warp garden}.
  *
  * Herkunft der Idee: Skyblocker (LGPL-3.0, "Shortcuts" > "Command Shortcuts", {@code Shortcuts.modifyCommand}); dort steht im Fenster neben den Tasten eine Liste, in der
  * man einen Befehl zu einem anderen umbiegt ("/ga" -> "/warp garden"). Hier ist es der zweite Reiter des Fensters {@code /shoki shortcut}. Die Umsetzung ist eigene Arbeit:
  * Java, die Regel steht rein in {@link #rewrite}.
  *
- * <p>Die Regel: Ein Alias gilt fuer das erste Wort des Befehls (oder die ersten Woerter, wenn er aus mehreren besteht, wie {@code p a}); Gross und Klein sind egal,
- * ein Schraegstrich davor ist egal. <b>Was hinter dem Alias steht, wird an den Befehl gehaengt:</b> mit {@code /pa} fuer {@code /p accept} wird aus {@code /pa Foo}
- * der Befehl {@code /p accept Foo}. Gilt mehr als ein Alias, gewinnt der laengste. Es wird nur einmal ersetzt - ein Alias, dessen Ziel wieder ein Alias ist, gibt
+ * <p>Die Regel: Ein Alias gilt für das erste Wort des Befehls (oder die ersten Wörter, wenn er aus mehreren besteht, wie {@code p a}); Groß und Klein sind egal,
+ * ein Schrägstrich davor ist egal. <b>Was hinter dem Alias steht, wird an den Befehl gehängt:</b> mit {@code /pa} für {@code /p accept} wird aus {@code /pa Foo}
+ * der Befehl {@code /p accept Foo}. Gilt mehr als ein Alias, gewinnt der längste. Es wird nur einmal ersetzt - ein Alias, dessen Ziel wieder ein Alias ist, gibt
  * keine Schleife, sondern bleibt beim ersten Schritt.
  *
  * <p>Auf einem Alias kann mehr als ein Eintrag liegen, aber nur einer ist an (wie bei den Tasten): Wer den Haken bei einem setzt, nimmt ihn bei den anderen mit
@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  */
 public class CommandAlias {
 
-    /** Leerraum jeder Art, auch das geschuetzte Leerzeichen */
+    /** Leerraum jeder Art, auch das geschützte Leerzeichen */
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\\u00a0\\u202f]+");
 
     /** Der kurze Befehl, wie man ihn tippt ({@code /g} oder {@code g}) */
@@ -39,7 +39,7 @@ public class CommandAlias {
     @Expose
     public boolean enabled = true;
 
-    /** Noch nichts eingetragen: So ein Eintrag wird beim Schliessen des Fensters verworfen */
+    /** Noch nichts eingetragen: So ein Eintrag wird beim Schließen des Fensters verworfen */
     public boolean isUntouched() {
         return key(alias).isEmpty() && target(command).isEmpty();
     }
@@ -49,7 +49,7 @@ public class CommandAlias {
         return enabled && !key(alias).isEmpty() && !target(command).isEmpty();
     }
 
-    /** Das Alias, wie es verglichen wird: klein, ohne Schraegstrich davor, ein Leerzeichen zwischen den Woertern; leer, wenn nichts da ist */
+    /** Das Alias, wie es verglichen wird: klein, ohne Schrägstrich davor, ein Leerzeichen zwischen den Wörtern; leer, wenn nichts da ist */
     public static String key(String alias) {
         if (alias == null) return "";
         String text = WHITESPACE.matcher(alias).replaceAll(" ").trim();
@@ -57,7 +57,7 @@ public class CommandAlias {
         return text.toLowerCase(Locale.ROOT);
     }
 
-    /** Das Ziel, wie es geschickt wird: ohne Schraegstrich davor (die Mod schickt Befehle ohne), ein Leerzeichen zwischen den Woertern, die Schreibweise bleibt */
+    /** Das Ziel, wie es geschickt wird: ohne Schrägstrich davor (die Mod schickt Befehle ohne), ein Leerzeichen zwischen den Wörtern, die Schreibweise bleibt */
     public static String target(String command) {
         if (command == null) return "";
         String text = WHITESPACE.matcher(command).replaceAll(" ").trim();
@@ -68,7 +68,7 @@ public class CommandAlias {
     /**
      * Macht diesen Eintrag zum einzigen angeschalteten mit seinem Alias.
      *
-     * Gilt fuer jede Beruehrung, die den Eintrag an lassen oder anmachen will: der zuletzt angefasste gewinnt.
+     * Gilt für jede Berührung, die den Eintrag an lassen oder anmachen will: der zuletzt angefasste gewinnt.
      */
     public void takeOver(List<CommandAlias> all) {
         String mine = key(alias);
@@ -79,7 +79,7 @@ public class CommandAlias {
     }
 
     /**
-     * Nach dem Laden und beim Schliessen des Fensters: leere Stellen werden Text, und bei gleichem Alias bleibt hoechstens der erste angeschaltete Eintrag an.
+     * Nach dem Laden und beim Schließen des Fensters: leere Stellen werden Text, und bei gleichem Alias bleibt höchstens der erste angeschaltete Eintrag an.
      * Eine von Hand bearbeitete Datei soll nicht zwei Befehle auf ein Alias legen.
      */
     public static void normalize(List<CommandAlias> all) {
@@ -97,9 +97,9 @@ public class CommandAlias {
     /**
      * Der Befehl, der wirklich geschickt wird.
      *
-     * @param aliases die Eintraege; null oder leer heisst: nichts ersetzen
-     * @param command der Befehl, wie ihn der Spieler schickt, ohne Schraegstrich ({@code "g"}, {@code "pa Foo"})
-     * @return der ersetzte Befehl (ohne Schraegstrich), oder {@code command} selbst, wenn kein Alias passt
+     * @param aliases die Einträge; null oder leer heißt: nichts ersetzen
+     * @param command der Befehl, wie ihn der Spieler schickt, ohne Schrägstrich ({@code "g"}, {@code "pa Foo"})
+     * @return der ersetzte Befehl (ohne Schrägstrich), oder {@code command} selbst, wenn kein Alias passt
      */
     public static String rewrite(List<CommandAlias> aliases, String command) {
         if (aliases == null || aliases.isEmpty() || command == null) return command;
@@ -113,7 +113,7 @@ public class CommandAlias {
         for (CommandAlias alias : aliases) {
             if (alias == null || !alias.isActive()) continue;
             String key = key(alias.alias);
-            // Ganze Woerter: "g" gilt fuer "g" und "g hallo", nicht fuer "gc" oder "guild"
+            // Ganze Wörter: "g" gilt für "g" und "g hallo", nicht für "gc" oder "guild"
             boolean matches = lower.equals(key) || lower.startsWith(key + " ");
             if (matches && key.length() > bestKey.length()) {
                 best = alias;

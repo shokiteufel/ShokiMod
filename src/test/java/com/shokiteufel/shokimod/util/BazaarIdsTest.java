@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Kennungen aus dem Namen einer Ware im Basar (2.4.17): Shards, Essenzen und Buecher stehen nicht in der Liste der Items. */
+/** Kennungen aus dem Namen einer Ware im Basar (2.4.17): Shards, Essenzen und Bücher stehen nicht in der Liste der Items. */
 class BazaarIdsTest {
 
     @Test

@@ -14,12 +14,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Verschluckt die Toene, die in den Einstellungen unter Fishing > Mute stumm geschaltet sind.
+ * Verschluckt die Töne, die in den Einstellungen unter Fishing > Mute stumm geschaltet sind.
  *
- * Dieselbe Stelle wie bei Feesh, {@code SoundEngine.play}: Hier laufen alle Toene durch, auch die, die der
- * Server schickt. Statt nichts zurueckzugeben meldet der Mixin "nicht gestartet" - das ist ein gueltiger Wert,
+ * Dieselbe Stelle wie bei Feesh, {@code SoundEngine.play}: Hier laufen alle Töne durch, auch die, die der
+ * Server schickt. Statt nichts zurückzugeben meldet der Mixin "nicht gestartet" - das ist ein gültiger Wert,
  * mit dem jeder Aufrufer rechnen muss. Am Bytecode von 26.1.2, 26.2 und 26.3 nachgesehen: Methode und
- * Rueckgabewert sind in allen dreien gleich.
+ * Rückgabewert sind in allen dreien gleich.
  */
 @Mixin(SoundEngine.class)
 public class SoundMuteMixin {
@@ -30,12 +30,12 @@ public class SoundMuteMixin {
         if (!FeatureGate.mute()) return;
         try {
             Identifier id = sound.getIdentifier();
-            // getVolume() rechnet mit dem noch nicht aufgeloesten Ton und wirft hier; das Feld selbst steht fest
+            // getVolume() rechnet mit dem noch nicht aufgelösten Ton und wirft hier; das Feld selbst steht fest
             float volume = sound instanceof AbstractSoundInstance && sound instanceof AbstractSoundInstanceAccessor accessor
                     ? accessor.shokimod$volume() : 1.0f;
             if (SoundMute.shouldCancel(id, volume)) cir.setReturnValue(SoundEngine.PlayResult.NOT_STARTED);
         } catch (RuntimeException ignored) {
-            // Ein Ton, den wir nicht lesen koennen, wird einfach gespielt
+            // Ein Ton, den wir nicht lesen können, wird einfach gespielt
         }
     }
 }

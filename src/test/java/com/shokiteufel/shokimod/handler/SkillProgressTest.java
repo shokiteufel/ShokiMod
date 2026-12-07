@@ -155,7 +155,7 @@ class SkillProgressTest {
         assertNull(apply("", NO_TAB, new HashMap<>()));
     }
 
-    // ------------------------------------------------------------------ Menue der Faehigkeiten
+    // ------------------------------------------------------------------ Menü der Fähigkeiten
 
     @Test
     void theSkillsMenuGivesTheStandBeforeAnyGain() {

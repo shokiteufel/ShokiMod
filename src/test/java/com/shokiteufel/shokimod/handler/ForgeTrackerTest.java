@@ -17,7 +17,7 @@ class ForgeTrackerTest {
 
     private static final long MIN = 60_000L;
     private static final long T0 = 1_000_000_000_000L;
-    /** Die erste Schaetzung eines Stuecks ist die Mitte seiner Spanne: eine halbe Minute unter der angezeigten Zeit */
+    /** Die erste Schätzung eines Stücks ist die Mitte seiner Spanne: eine halbe Minute unter der angezeigten Zeit */
     private static final long HALBE = 30_000L;
 
     private int gespeichert;
@@ -143,7 +143,7 @@ class ForgeTrackerTest {
 
     @Test
     void aSlotSeenReadyInTheTabListIsNotAnnounced() {
-        // Wer in den Minen steht, sieht es dort; ein Stueck, das wir nicht haben laufen sehen, meldet nichts
+        // Wer in den Minen steht, sieht es dort; ein Stück, das wir nicht haben laufen sehen, meldet nichts
         lesen(T0, "1) Glacite Amalgamation: Ready!");
         assertTrue(ForgeTracker.faellige(T0 + 1000L).isEmpty());
     }
@@ -153,7 +153,7 @@ class ForgeTrackerTest {
         cfg().alertEarly = false;
         lesen(T0, "1) Refined Diamond: 5m");
         long finish = T0 + 5 * MIN - HALBE;
-        // Das Spiel war zwei Stunden zu: nichts von gestern melden, und auch spaeter nicht mehr
+        // Das Spiel war zwei Stunden zu: nichts von gestern melden, und auch später nicht mehr
         assertTrue(ForgeTracker.faellige(finish + 120 * MIN).isEmpty());
         assertTrue(ForgeTracker.faellige(finish + 121 * MIN).isEmpty());
     }
@@ -185,7 +185,7 @@ class ForgeTrackerTest {
         cfg().alertEarly = false;
         lesen(T0, "1) Refined Diamond: 10m");
         assertEquals(1, ForgeTracker.faellige(T0 + 10 * MIN).size());
-        // Dasselbe Stueck noch einmal eingelegt, ohne dass "EMPTY" zu sehen war: das neue Ende liegt weit hinter dem alten
+        // Dasselbe Stück noch einmal eingelegt, ohne dass "EMPTY" zu sehen war: das neue Ende liegt weit hinter dem alten
         lesen(T0 + 11 * MIN, "1) Refined Diamond: 30m");
         assertEquals(1, ForgeTracker.faellige(T0 + 41 * MIN).size());
     }

@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Garden > Visitor Shopping List, Visitor Reward Warning und Garden Plots Widget: von Haus aus aus, die Zahlen von SkyHanni, Schalter und Tore, speichern und laden, eine Datei von
- * vorher, beschaedigte Werte, die drei Kaesten des HUD-Editors - und wie der Editor die Reiter und das Akkordeon liest.
+ * vorher, beschädigte Werte, die drei Kästen des HUD-Editors - und wie der Editor die Reiter und das Akkordeon liest.
  */
 class ModConfigGardenToolsTest {
 
@@ -266,7 +266,7 @@ class ModConfigGardenToolsTest {
         assertEquals(0.25f, ModConfig.clampHud(0.25f, 0f, 1f, 0.5f));
     }
 
-    // ---- die Kaesten des HUD-Editors ----
+    // ---- die Kästen des HUD-Editors ----
 
     @Test
     void theTwoNewBoxesAreBoxesOfTheHudEditor() {

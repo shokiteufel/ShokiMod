@@ -23,13 +23,13 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Die Einblendung fuer seltene Funde - gezeichnet nach einem {@link BannerDesign}.
+ * Die Einblendung für seltene Funde - gezeichnet nach einem {@link BannerDesign}.
  *
- * Ein Zeichenweg fuer alle Banner: das Design sagt, wo es haengt, welchen Umriss es
+ * Ein Zeichenweg für alle Banner: das Design sagt, wo es hängt, welchen Umriss es
  * hat, was dahinter liegt, wie die Schrift aussieht und wie es hereinkommt. Die
- * frueheren zwanzig Stile sind Vorlagen desselben Modells, kein eigener Code mehr.
+ * früheren zwanzig Stile sind Vorlagen desselben Modells, kein eigener Code mehr.
  *
- * Alle Banner des Mods laufen hierueber: Jede Meldung hat ein Design, gewaehlt im Sandkasten (BannerUses).
+ * Alle Banner des Mods laufen hierüber: Jede Meldung hat ein Design, gewählt im Sandkasten (BannerUses).
  * Kein Timer: nur ein Zeitstempel, aus dem beim Zeichnen Deckkraft, Lage und
  * Animationsfortschritt folgen. Das Design wird beim Zeichnen gelesen - wer im
  * Sandbox oder Editor dreht, sieht es sofort.
@@ -48,18 +48,18 @@ public final class DropBanner {
      * Die vier Abschnitte der Kisten-Animation, als Zeitpunkte vom Anfang gerechnet.
      *
      * Bis CHEST_BURST wackelt die Kiste, dann platzt sie. Ab CHEST_ITEM schiesst das
-     * Stueck heraus, ab CHEST_NAME faehrt der Name ein, ab CHEST_VALUE steht der
-     * Wert. Die Ueberlappung ist Absicht: Die Kiste vergeht noch, waehrend das Stueck
-     * schon kommt - sonst entstuende eine Luecke, in der nichts passiert.
+     * Stück heraus, ab CHEST_NAME fährt der Name ein, ab CHEST_VALUE steht der
+     * Wert. Die Überlappung ist Absicht: Die Kiste vergeht noch, während das Stück
+     * schon kommt - sonst entstünde eine Lücke, in der nichts passiert.
      */
     private static final long CHEST_BURST = 2100L;
     /**
-     * Erst nach dem Platzen kommt das Stueck.
+     * Erst nach dem Platzen kommt das Stück.
      *
-     * Frueher lag dieser Zeitpunkt davor - die Ueberlappung sollte eine Luecke
+     * Früher lag dieser Zeitpunkt davor - die Überlappung sollte eine Lücke
      * vermeiden, zeigte aber den Fund, bevor die Kiste ihn hergab. Das nimmt der
-     * ganzen Sache die Pointe. Jetzt beginnt es, waehrend die Kiste vergeht: spaet
-     * genug, dass sie zuerst aufgeht, frueh genug, dass nichts stockt.
+     * ganzen Sache die Pointe. Jetzt beginnt es, während die Kiste vergeht: spät
+     * genug, dass sie zuerst aufgeht, früh genug, dass nichts stockt.
      */
     private static final long CHEST_ITEM = CHEST_BURST + 90L;
     private static final long CHEST_NAME = CHEST_BURST + 520L;
@@ -68,26 +68,26 @@ public final class DropBanner {
     private static final long CHEST_TOTAL = CHEST_BURST + 1100L;
 
     /**
-     * So lange wird auf Nachzuegler gewartet, bevor abgespielt wird.
+     * So lange wird auf Nachzügler gewartet, bevor abgespielt wird.
      *
      * Aus einem Bundle kommen die Zeilen dicht hintereinander, aber nicht im selben
-     * Augenblick. Ohne diese Pause liefe der erste schon, waehrend die anderen noch
-     * eintreffen - und "von billig nach teuer" waere nicht mehr zu halten, weil der
-     * erste eben schon laeuft. Ein Fuenftel einer Sekunde faellt niemandem auf.
+     * Augenblick. Ohne diese Pause liefe der erste schon, während die anderen noch
+     * eintreffen - und "von billig nach teuer" wäre nicht mehr zu halten, weil der
+     * erste eben schon läuft. Ein Fünftel einer Sekunde fällt niemandem auf.
      */
     private static final long GRACE_MILLIS = 200L;
-    /** Mehr als das ueberdeckt den halben Bildschirm */
+    /** Mehr als das überdeckt den halben Bildschirm */
     private static final int MAX_STACK = 5;
     /** Luft zwischen zwei gestapelten Einblendungen */
     private static final int STACK_GAP = 6;
-    /** So viele duerfen hoechstens anstehen */
+    /** So viele dürfen höchstens anstehen */
     private static final int MAX_WAITING = 20;
 
-    /** Eine Einblendung mit allem, was sie braucht - frueher waren das statische Felder */
+    /** Eine Einblendung mit allem, was sie braucht - früher waren das statische Felder */
     private static final class Shown {
         BannerDesign design;
         String headline = "";
-        /** Kleine graue Zeile ueber der Ueberschrift (zum Beispiel wer es gefangen hat) */
+        /** Kleine graue Zeile über der Überschrift (zum Beispiel wer es gefangen hat) */
         String byline = "";
         String worth = "";
         String tierLabel = "";
@@ -97,23 +97,23 @@ public final class DropBanner {
         String iconId;
         boolean iconReady = true;
         long displayMillis = 3000L;
-        /** Wonach gereiht wird. Bei allem ausser Beute egal */
+        /** Wonach gereiht wird. Bei allem außer Beute egal */
         double value;
-        /** 0 heisst: wartet noch */
+        /** 0 heißt: wartet noch */
         long startedAt;
-        /** Ob beim Anfangen der grosse Auftritt dazugehoert */
+        /** Ob beim Anfangen der große Auftritt dazugehört */
         boolean withEffects = true;
-        /** Zusaetzlicher Faktor auf die Deckkraft (beim Zerbroeckeln faellt er je Kachel auf null); sonst 1 */
+        /** Zusätzlicher Faktor auf die Deckkraft (beim Zerbröckeln fällt er je Kachel auf null); sonst 1 */
         float alphaScale = 1.0f;
-        /** Beginn und Dauer des Zerbroeckelns (0: keines) */
+        /** Beginn und Dauer des Zerbröckelns (0: keines) */
         long crumbleAt;
         long crumbleMillis;
-        /** Das Rechteck, in dem der Kasten zuletzt gezeichnet wurde - daran teilt das Zerbroeckeln ihn auf; nur gueltig, wenn {@code rectKnown} */
+        /** Das Rechteck, in dem der Kasten zuletzt gezeichnet wurde - daran teilt das Zerbröckeln ihn auf; nur gültig, wenn {@code rectKnown} */
         boolean rectKnown;
         int rx0, ry0, rx1, ry1;
         /**
-         * Das Ergebnis von "Double or Nothing", das auf diesen Kasten wartet: {@code crumbleAfter} Millisekunden NACH SEINEM BEGINN zerbroeckelt er (-1: keines), danach kommt der Titel. Der Kasten
-         * zaehlt selbst, weil er hinter anderen anstehen kann: Wuerde die Uhr beim Eintreffen des Ergebnisses laufen, stuende der Titel vor dem Fund (Meldung des Users zu 2.11.4).
+         * Das Ergebnis von "Double or Nothing", das auf diesen Kasten wartet: {@code crumbleAfter} Millisekunden NACH SEINEM BEGINN zerbröckelt er (-1: keines), danach kommt der Titel. Der Kasten
+         * zählt selbst, weil er hinter anderen anstehen kann: Würde die Uhr beim Eintreffen des Ergebnisses laufen, stünde der Titel vor dem Fund (Meldung des Users zu 2.11.4).
          */
         long crumbleAfter = -1L;
         long crumbleFor;
@@ -122,14 +122,14 @@ public final class DropBanner {
         int outRgb;
         long outTitleDelay;
         long outTitleMillis;
-        /** Die Texte und ihre Breiten: gebaut, wenn sich Design oder Fund aendern, nicht in jedem Bild */
+        /** Die Texte und ihre Breiten: gebaut, wenn sich Design oder Fund ändern, nicht in jedem Bild */
         final Texte texte = new Texte();
     }
 
     /**
-     * Die Texte einer Einblendung - Ueberschrift, Wert, Stufe, die Zeilen des Titel-Stils samt ihren Breiten und Components. Sie haengen nur an
-     * Design und Fund; das Bild fragt sie in jedem Bild, und neu gebaut werden sie nur, wenn sich eine Quelle aendert (Vergleich der
-     * Zeichenketten ueber ihre Identitaet: eine Aenderung im Einrichtungsfenster setzt ein neues Objekt, sonst bleibt es dasselbe).
+     * Die Texte einer Einblendung - Überschrift, Wert, Stufe, die Zeilen des Titel-Stils samt ihren Breiten und Components. Sie hängen nur an
+     * Design und Fund; das Bild fragt sie in jedem Bild, und neu gebaut werden sie nur, wenn sich eine Quelle ändert (Vergleich der
+     * Zeichenketten über ihre Identität: eine Änderung im Einrichtungsfenster setzt ein neues Objekt, sonst bleibt es dasselbe).
      */
     private static final class Texte {
         private BannerDesign design;
@@ -142,14 +142,14 @@ public final class DropBanner {
         String head = "";
         String value = "";
         String tier = "";
-        /** Die Ueberschrift ohne die Steuerzeichen vorn - davon wird beim Tippen ein Stueck gezeigt */
+        /** Die Überschrift ohne die Steuerzeichen vorn - davon wird beim Tippen ein Stück gezeigt */
         private String rumpf = "";
         int farbe;
         int headBreite;
         int bylineBreite;
         int valueBreite;
         int tierBreite;
-        /** Titel-Stil: die Zeile ueber dem Kopf, die darunter */
+        /** Titel-Stil: die Zeile über dem Kopf, die darunter */
         String oben = "";
         String unten = "";
 
@@ -201,7 +201,7 @@ public final class DropBanner {
             tierBreite = tier.isEmpty() ? 0 : f.width(tier);
             tippAnzahl = -1;
 
-            // Titel-Stil: Der Fangende traegt dieselben Klammern wie der Wert (im Spiel kam er bisher als Wert herein und sah so aus)
+            // Titel-Stil: Der Fangende trägt dieselben Klammern wie der Wert (im Spiel kam er bisher als Wert herein und sah so aus)
             String nameLine = b.byline.isEmpty() ? "" : valueStyle + d.valuePrefix + b.byline + d.valueSuffix;
             String worthLine = value;
             if (d.nameAbove) {
@@ -213,7 +213,7 @@ public final class DropBanner {
             }
         }
 
-        /** Die Ueberschrift beim Tippen: die Steuerzeichen bleiben stehen, nur der sichtbare Text wird gekuerzt */
+        /** Die Überschrift beim Tippen: die Steuerzeichen bleiben stehen, nur der sichtbare Text wird gekürzt */
         String tippen(int gezeigt, boolean cursor) {
             if (gezeigt != tippAnzahl || cursor != tippCursor) {
                 tippAnzahl = gezeigt;
@@ -244,16 +244,16 @@ public final class DropBanner {
         }
     }
 
-    /** Hilfsfelder fuer die Form-Rechnung: Der Render-Thread ist der einzige, der sie braucht - ein Feld statt eines neuen Feldes je Bildzeile */
+    /** Hilfsfelder für die Form-Rechnung: Der Render-Thread ist der einzige, der sie braucht - ein Feld statt eines neuen Feldes je Bildzeile */
     private static final int[] SPAN_A = new int[2];
     private static final int[] SPAN_B = new int[2];
-    /** Die Kiste: das Stueck wird je Kennung einmal gebaut */
+    /** Die Kiste: das Stück wird je Kennung einmal gebaut */
     private static String truheKennung;
     private static ItemStack truheStueck;
 
     /** Eingetroffen, aber noch nicht angefangen - in der Reihenfolge des Eintreffens */
     private static final java.util.List<Shown> waiting = new java.util.ArrayList<>();
-    /** Laeuft gerade auf dem Bild */
+    /** Läuft gerade auf dem Bild */
     private static final java.util.List<Shown> running = new java.util.ArrayList<>();
     private static long lastArrival = 0L;
 
@@ -275,23 +275,23 @@ public final class DropBanner {
      * Dasselbe, mit dem Wert des Fundes - danach wird gereiht.
      *
      * Eingereiht statt gezeigt: Was daraus wird, entscheidet sich einen Augenblick
-     * spaeter in {@link #start}, wenn feststeht, ob noch etwas nachkommt.
+     * später in {@link #start}, wenn feststeht, ob noch etwas nachkommt.
      */
     public static void show(BannerDesign chosen, String headlineText, String worthText, String tierText,
                             int rgb, ItemStack iconStack, double value) {
         show(chosen, "", headlineText, worthText, tierText, rgb, iconStack, value);
     }
 
-    /** Dasselbe mit einer kleinen grauen Zeile ueber der Ueberschrift */
+    /** Dasselbe mit einer kleinen grauen Zeile über der Überschrift */
     public static void show(BannerDesign chosen, String bylineText, String headlineText, String worthText,
                             String tierText, int rgb, ItemStack iconStack, double value) {
         show(chosen, bylineText, headlineText, worthText, tierText, rgb, iconStack, value, 0L);
     }
 
     /**
-     * Dasselbe mit eigener Anzeigedauer in Millisekunden. Null oder weniger heisst: die des Designs.
+     * Dasselbe mit eigener Anzeigedauer in Millisekunden. Null oder weniger heißt: die des Designs.
      *
-     * Fuer die Chatregeln: Dort stellt man die Dauer je Regel ein, und die geht vor.
+     * Für die Chatregeln: Dort stellt man die Dauer je Regel ein, und die geht vor.
      */
     public static void show(BannerDesign chosen, String bylineText, String headlineText, String worthText,
                             String tierText, int rgb, ItemStack iconStack, double value, long millis) {
@@ -301,7 +301,7 @@ public final class DropBanner {
     /**
      * Dasselbe mit der Kennung hinter dem Bild.
      *
-     * Ist das Bild noch ein Ersatz, sucht die Einblendung es waehrend des Zeigens weiter und tauscht es ein, sobald es da ist.
+     * Ist das Bild noch ein Ersatz, sucht die Einblendung es während des Zeigens weiter und tauscht es ein, sobald es da ist.
      */
     public static void show(BannerDesign chosen, String bylineText, String headlineText, String worthText,
                             String tierText, int rgb, ItemStack iconStack, double value, long millis, String iconId) {
@@ -316,20 +316,20 @@ public final class DropBanner {
         s.tint = rgb & 0xFFFFFF;
         s.icon = iconStack;
         s.displayMillis = Math.max(millis > 0 ? millis : s.design.durationMillis, FADE_MILLIS + 300L);
-        // Eine Kiste, die aufspringt, braucht ihre Zeit. Bliebe die uebliche Dauer
-        // stehen, waere sie ausgeblendet, bevor der Wert erscheint
+        // Eine Kiste, die aufspringt, braucht ihre Zeit. Bliebe die übliche Dauer
+        // stehen, wäre sie ausgeblendet, bevor der Wert erscheint
         if (s.design.animation == Animation.CHEST) {
             s.displayMillis = Math.max(s.displayMillis, CHEST_TOTAL + FADE_MILLIS + 600L);
         }
         s.value = value;
         waiting.add(s);
-        // Wer so lange ansteht, dass niemand mehr weiss wofuer, hilft keinem mehr
+        // Wer so lange ansteht, dass niemand mehr weiß wofür, hilft keinem mehr
         while (waiting.size() > MAX_WAITING) discard(waiting.remove(0));
         lastArrival = System.currentTimeMillis();
     }
 
     /**
-     * Der Griff auf die Einblendung, die eben eingereiht wurde (die juengste der Wartenden) - gleich nach {@link #show} zu holen. Damit findet ein Ergebnis von "Double or Nothing" GENAU diesen Kasten:
+     * Der Griff auf die Einblendung, die eben eingereiht wurde (die jüngste der Wartenden) - gleich nach {@link #show} zu holen. Damit findet ein Ergebnis von "Double or Nothing" GENAU diesen Kasten:
      * Eine Suche nach der Kennung des Gegenstands traf bei einer Warteschlange den falschen (zwei Funde desselben Gegenstands) oder einen, der noch gar nicht lief (Meldung des Users zu 2.11.4).
      */
     public static Object lastShown() {
@@ -337,9 +337,9 @@ public final class DropBanner {
     }
 
     /**
-     * Haengt das Ergebnis von "Double or Nothing" an eine Einblendung (ihren Griff aus {@link #lastShown}): {@code crumbleAfter} Millisekunden nach IHREM Beginn zerbroeckelt sie ({@code crumbleMillis}
-     * lang, ein Raster aus Kacheln, die zeitversetzt nach unten kippen und ausblenden), und {@code titleDelay} Millisekunden danach beginnt der grosse Titel. So steht der Fund immer zuerst da - auch
-     * wenn er hinter anderen ansteht. Wird sie verdraengt, bevor sie lief, kommt der Titel gleich ({@link #discard}).
+     * Hängt das Ergebnis von "Double or Nothing" an eine Einblendung (ihren Griff aus {@link #lastShown}): {@code crumbleAfter} Millisekunden nach IHREM Beginn zerbröckelt sie ({@code crumbleMillis}
+     * lang, ein Raster aus Kacheln, die zeitversetzt nach unten kippen und ausblenden), und {@code titleDelay} Millisekunden danach beginnt der große Titel. So steht der Fund immer zuerst da - auch
+     * wenn er hinter anderen ansteht. Wird sie verdrängt, bevor sie lief, kommt der Titel gleich ({@link #discard}).
      *
      * @return ob es die Einblendung noch gab und sie das Ergebnis nimmt (sonst muss der Aufrufer den Titel selbst zeigen: sie war schon weg, schon beim Ausblenden oder hat ein Ergebnis)
      */
@@ -347,7 +347,7 @@ public final class DropBanner {
         Shown s = find(handle);
         if (s == null || s.crumbleAfter >= 0L || s.crumbleAt > 0L) return false;
         long now = System.currentTimeMillis();
-        // Blendet sie schon aus, wuerde das Zerbroeckeln sie wieder voll einblenden: Dann lieber gleich der Titel
+        // Blendet sie schon aus, würde das Zerbröckeln sie wieder voll einblenden: Dann lieber gleich der Titel
         if (s.startedAt > 0L && now - s.startedAt > s.displayMillis - FADE_MILLIS) return false;
         s.crumbleAfter = Math.max(0L, crumbleAfter);
         s.crumbleFor = Math.max(200L, crumbleMillis);
@@ -356,12 +356,12 @@ public final class DropBanner {
         s.outRgb = rgb & 0xFFFFFF;
         s.outTitleDelay = Math.max(0L, titleDelay);
         s.outTitleMillis = titleMillis;
-        // Sie muss lange genug stehen, um zu zerbroeckeln
+        // Sie muss lange genug stehen, um zu zerbröckeln
         s.displayMillis = Math.max(s.displayMillis, s.crumbleAfter + s.crumbleFor + 200L);
         return true;
     }
 
-    /** Die Zeit ist da: Der Kasten zerbroeckelt (hat er ein Rechteck), und der Titel wird angesetzt */
+    /** Die Zeit ist da: Der Kasten zerbröckelt (hat er ein Rechteck), und der Titel wird angesetzt */
     private static void beginOutcome(Shown s, long now) {
         long delay = s.outTitleDelay;
         event("crumbles now, " + (now - s.startedAt) + " ms after it started" + (s.rectKnown ? "" : " (no box to crumble: fades out instead)")
@@ -371,7 +371,7 @@ public final class DropBanner {
             s.crumbleMillis = s.crumbleFor;
             s.displayMillis = (now - s.startedAt) + s.crumbleFor;
         } else {
-            // Ein Banner im Titel-Stil hat keinen Kasten, der zerbroeckeln koennte: Er blendet aus, und der Titel kommt gleich
+            // Ein Banner im Titel-Stil hat keinen Kasten, der zerbröckeln könnte: Er blendet aus, und der Titel kommt gleich
             delay = 0L;
             s.displayMillis = Math.min(s.displayMillis, (now - s.startedAt) + FADE_MILLIS);
         }
@@ -400,9 +400,9 @@ public final class DropBanner {
     }
 
     /**
-     * Die wartenden Banner, die ein Ergebnis tragen, beginnen jetzt - neben dem, was schon laeuft (unten angefuegt), hoechstens bis {@link #MAX_STACK} zugleich.
+     * Die wartenden Banner, die ein Ergebnis tragen, beginnen jetzt - neben dem, was schon läuft (unten angefügt), höchstens bis {@link #MAX_STACK} zugleich.
      *
-     * @param playEffects ob der Auftritt des Designs (Ton, fliegendes Stueck) dabei kommt wie bei jedem Beginn
+     * @param playEffects ob der Auftritt des Designs (Ton, fliegendes Stück) dabei kommt wie bei jedem Beginn
      * @return wie viele begonnen haben
      */
     static int promoteArmed(long now, boolean playEffects) {
@@ -420,7 +420,7 @@ public final class DropBanner {
         return n;
     }
 
-    /** Vermerke zum Ablauf, fuer das Diagnose-Gedaechtnis des Fundes (die Mod holt sie jeden Tick ab: {@link #pollEvent}) - die Zeichnung selbst sieht man nur im Spiel */
+    /** Vermerke zum Ablauf, für das Diagnose-Gedächtnis des Fundes (die Mod holt sie jeden Tick ab: {@link #pollEvent}) - die Zeichnung selbst sieht man nur im Spiel */
     private static final java.util.ArrayDeque<String> events = new java.util.ArrayDeque<>();
 
     private static void event(String text) {
@@ -428,7 +428,7 @@ public final class DropBanner {
         while (events.size() > 40) events.pollFirst();
     }
 
-    /** Der naechste Vermerk, oder null */
+    /** Der nächste Vermerk, oder null */
     public static String pollEvent() {
         return events.pollFirst();
     }
@@ -445,7 +445,7 @@ public final class DropBanner {
         return waiting.size();
     }
 
-    /** Nur fuer Tests: alles vergessen */
+    /** Nur für Tests: alles vergessen */
     static void clearForTest() {
         waiting.clear();
         running.clear();
@@ -454,7 +454,7 @@ public final class DropBanner {
         titleCursor = 0L;
     }
 
-    /** Eine Hash-Zahl zwischen 0 und 1 je Kachel: Das Zerbroeckeln sieht bei jedem Bild gleich aus, wuerfelt aber nicht neu */
+    /** Eine Hash-Zahl zwischen 0 und 1 je Kachel: Das Zerbröckeln sieht bei jedem Bild gleich aus, würfelt aber nicht neu */
     private static float scatter(int a, int b) {
         int h = a * 73856093 ^ b * 19349663;
         h ^= h >>> 13;
@@ -464,8 +464,8 @@ public final class DropBanner {
     }
 
     /**
-     * Der Kasten beim Zerbroeckeln: Jede Kachel des Rasters zeigt ihren Ausschnitt des Kastens (der ganze Kasten wird je Kachel gezeichnet, auf die Kachel beschnitten) und kippt zu einer eigenen
-     * Zeit nach unten - erst langsam, dann schneller - und blendet dabei aus. Die Verschiebung nimmt den Ausschnitt mit ({@code enableScissor} rechnet ihn mit der Lage der Zeichenflaeche um).
+     * Der Kasten beim Zerbröckeln: Jede Kachel des Rasters zeigt ihren Ausschnitt des Kastens (der ganze Kasten wird je Kachel gezeichnet, auf die Kachel beschnitten) und kippt zu einer eigenen
+     * Zeit nach unten - erst langsam, dann schneller - und blendet dabei aus. Die Verschiebung nimmt den Ausschnitt mit ({@code enableScissor} rechnet ihn mit der Lage der Zeichenfläche um).
      */
     private static int renderCrumbling(GuiGraphicsExtractor g, Shown s, int offsetY, long now) {
         int x0 = s.rx0;
@@ -502,12 +502,12 @@ public final class DropBanner {
         return h;
     }
 
-    /** Ein grosser Text mitten auf dem Bildschirm, ohne Kasten: "DELETED!!" in Rot, "DOUBLED!!!" in Gruen (Double or Nothing) */
+    /** Ein großer Text mitten auf dem Bildschirm, ohne Kasten: "DELETED!!" in Rot, "DOUBLED!!!" in Grün (Double or Nothing) */
     private static final class Titel {
         String text;
         String sub;
         int rgb;
-        /** Fruehester Beginn */
+        /** Frühester Beginn */
         long startAt;
         long millis;
         /** 0, bis er begonnen hat; dann sein wirklicher Beginn (er wartet auf den davor) */
@@ -515,15 +515,15 @@ public final class DropBanner {
     }
 
     private static final java.util.List<Titel> titles = new java.util.ArrayList<>();
-    /** Wann der zuletzt begonnene Titel endet: Titel stehen nacheinander, nie uebereinander */
+    /** Wann der zuletzt begonnene Titel endet: Titel stehen nacheinander, nie übereinander */
     private static long titleCursor = 0L;
 
     /**
-     * Zeigt einen grossen Titel ohne Kasten: springt gross herein, steht, blendet aus. Mehrere stehen nacheinander.
+     * Zeigt einen großen Titel ohne Kasten: springt groß herein, steht, blendet aus. Mehrere stehen nacheinander.
      *
      * @param text      der Titel (wird fett gezeichnet)
      * @param subtitle  eine kleine Zeile darunter (Farbcodes erlaubt), oder leer
-     * @param delayMillis nach so vielen Millisekunden beginnt er fruehestens (damit er erst kommt, wenn der Kasten zerbroeckelt ist)
+     * @param delayMillis nach so vielen Millisekunden beginnt er frühestens (damit er erst kommt, wenn der Kasten zerbröckelt ist)
      * @param millis    wie lange er steht, ab seinem Beginn
      */
     public static void showTitle(String text, String subtitle, int rgb, long delayMillis, long millis) {
@@ -565,7 +565,7 @@ public final class DropBanner {
             if (age < 0) break;
             float in = Math.min(1.0f, age / 170f);
             float out = age > t.millis - 450L ? Math.max(0f, (t.millis - age) / 450f) : 1.0f;
-            // Springt gross herein und setzt sich: von 1,5 auf 1
+            // Springt groß herein und setzt sich: von 1,5 auf 1
             float pop = in < 1.0f ? 1.5f - 0.5f * in : 1.0f;
             int a = Math.round(255 * Math.min(1.0f, in * 2.0f) * out);
             if (a < 6) continue;
@@ -588,22 +588,22 @@ public final class DropBanner {
     }
 
     /**
-     * Was aus den Wartenden wird - die eine Stelle, an der die Einstellung zaehlt.
+     * Was aus den Wartenden wird - die eine Stelle, an der die Einstellung zählt.
      *
      * Gereiht wird hier und nicht beim Eintreffen: Erst wenn eine Weile nichts mehr
-     * kam, steht fest, was zusammengehoert.
+     * kam, steht fest, was zusammengehört.
      */
     private static void start(long now) {
         ModConfig.BannerCategory.MultiDrop wie = ModConfig.INSTANCE.chat.banner.multiDrop;
-        // Ein Banner, das sein Ergebnis von "Double or Nothing" traegt, reiht sich nicht ein: Hinter Boss-Bannern (Spawn, Cocoon, Tod) stuende er so lange an, dass das Ergebnis weit nach dem
-        // Fund kaeme und sich mit den naechsten haeufte (Meldung des Users zu 2.11.5). Im Modus "nur der neueste" bleibt es dabei, dass der neueste die anderen verdraengt
+        // Ein Banner, das sein Ergebnis von "Double or Nothing" trägt, reiht sich nicht ein: Hinter Boss-Bannern (Spawn, Cocoon, Tod) stünde er so lange an, dass das Ergebnis weit nach dem
+        // Fund käme und sich mit den nächsten häufte (Meldung des Users zu 2.11.5). Im Modus "nur der neueste" bleibt es dabei, dass der neueste die anderen verdrängt
         if (wie != ModConfig.BannerCategory.MultiDrop.NEWEST) promoteArmed(now, true);
         if (waiting.isEmpty()) return;
         switch (wie) {
             case NEWEST -> {
                 Shown neuestes = waiting.get(waiting.size() - 1);
                 neuestes.startedAt = now;
-                // Wer so verdraengt wird, traegt vielleicht noch ein Ergebnis: Sein Titel kommt dann gleich
+                // Wer so verdrängt wird, trägt vielleicht noch ein Ergebnis: Sein Titel kommt dann gleich
                 for (Shown s : running) discard(s);
                 for (Shown s : waiting) {
                     if (s != neuestes) discard(s);
@@ -616,8 +616,8 @@ public final class DropBanner {
             case STACKED -> {
                 waiting.sort(java.util.Comparator.comparingDouble(s -> s.value));
                 // Nur die entnehmen, die auch wirklich anfangen: Wer nicht mehr auf den
-                // Bildschirm passt, bleibt stehen und rueckt nach, sobald oben einer
-                // ablaeuft. Ein pauschales Leeren haette ihn verschluckt
+                // Bildschirm passt, bleibt stehen und rückt nach, sobald oben einer
+                // abläuft. Ein pauschales Leeren hätte ihn verschluckt
                 java.util.Iterator<Shown> es = waiting.iterator();
                 Shown reichstes = null;
                 while (es.hasNext() && running.size() < MAX_STACK) {
@@ -627,11 +627,11 @@ public final class DropBanner {
                     es.remove();
                     if (reichstes == null || s.value > reichstes.value) reichstes = s;
                 }
-                // Alle auf einmal heisst: ein Auftritt, und zwar der des wertvollsten.
-                // Fuenf Totems uebereinander waeren kein Auftritt, sondern ein Gewitter
+                // Alle auf einmal heißt: ein Auftritt, und zwar der des wertvollsten.
+                // Fünf Totems übereinander wären kein Auftritt, sondern ein Gewitter
                 effects(reichstes);
             }
-            // Einer nach dem anderen: Der naechste kommt erst, wenn der laufende durch ist
+            // Einer nach dem anderen: Der nächste kommt erst, wenn der laufende durch ist
             default -> {
                 if (!running.isEmpty()) return;
                 waiting.sort(wie == ModConfig.BannerCategory.MultiDrop.RICH_FIRST
@@ -650,24 +650,24 @@ public final class DropBanner {
     }
 
     /**
-     * Sandbox und Befehl: ein Beispiel im gewuenschten Design, laenger als im Spiel.
+     * Sandbox und Befehl: ein Beispiel im gewünschten Design, länger als im Spiel.
      *
-     * Ohne den grossen Auftritt: Die Vorschau laeuft bei jedem Reglerzug neu an, und
-     * ein Stueck, das bei jedem Millimeter ueber den Bildschirm fliegt, macht das
-     * Einstellen unmoeglich. Wer ihn sehen will, nimmt {@link #previewWithEffects}.
+     * Ohne den großen Auftritt: Die Vorschau läuft bei jedem Reglerzug neu an, und
+     * ein Stück, das bei jedem Millimeter über den Bildschirm fliegt, macht das
+     * Einstellen unmöglich. Wer ihn sehen will, nimmt {@link #previewWithEffects}.
      */
     public static void preview(BannerDesign chosen) {
         preview(chosen, false);
     }
 
-    /** Dasselbe mit Auftritt - fuer den Knopf, der ihn ausdruecklich zeigen soll */
+    /** Dasselbe mit Auftritt - für den Knopf, der ihn ausdrücklich zeigen soll */
     public static void previewWithEffects(BannerDesign chosen) {
         preview(chosen, true);
     }
 
     /**
      * Welche Probe die Vorschau zeigt: ein Fund aus der Beute (Ghost Shard) oder ein Fang
-     * beim Angeln (Spieler klein darueber, Bewohner gross darunter, wie der Fang-Alarm ihn
+     * beim Angeln (Spieler klein darüber, Bewohner groß darunter, wie der Fang-Alarm ihn
      * schreibt). Der Sandkasten stellt das um, damit man den Namen eines Fangs so einrichtet,
      * wie er im Spiel dann steht.
      */
@@ -682,7 +682,7 @@ public final class DropBanner {
     }
 
     private static void preview(BannerDesign chosen, boolean mitAuftritt) {
-        // Die Vorschau steht fuer sich - was noch wartet, hat hier nichts zu suchen
+        // Die Vorschau steht für sich - was noch wartet, hat hier nichts zu suchen
         waiting.clear();
         running.clear();
         if (catchSample) {
@@ -702,7 +702,7 @@ public final class DropBanner {
     /**
      * Der Sandbox: die Vorschau bleibt stehen, solange das Fenster offen ist.
      *
-     * Kurz bevor sie ausblenden wuerde, faengt sie von vorn an - so laufen auch die
+     * Kurz bevor sie ausblenden würde, fängt sie von vorn an - so laufen auch die
      * Animationen immer wieder, und man sieht, was man gerade eingestellt hat.
      */
     public static void keepPreview(BannerDesign chosen) {
@@ -718,10 +718,10 @@ public final class DropBanner {
     }
 
     /**
-     * Zeichnet, was gerade laeuft - und laesst nachruecken, was wartet.
+     * Zeichnet, was gerade läuft - und lässt nachrücken, was wartet.
      *
      * Gestapelt wird nach unten, in der Reihenfolge, in der {@link #start} sie gereiht
-     * hat: Die erste sitzt an der Stelle, an der frueher die einzige sass, jede
+     * hat: Die erste sitzt an der Stelle, an der früher die einzige saß, jede
      * weitere darunter.
      */
     public static void render(GuiGraphicsExtractor g) {
@@ -745,7 +745,7 @@ public final class DropBanner {
         if (!titles.isEmpty()) renderTitles(g, now);
     }
 
-    /** Eine einzelne Einblendung. Gibt ihre Hoehe zurueck, damit die naechste darunter passt */
+    /** Eine einzelne Einblendung. Gibt ihre Höhe zurück, damit die nächste darunter passt */
     private static int renderOne(GuiGraphicsExtractor g, Shown banner, int offsetY) {
         if (banner.design == null) return 0;
 
@@ -775,7 +775,7 @@ public final class DropBanner {
         Align align = d.align == null ? Align.CENTER : d.align;
         int padding = Math.clamp(d.padding, 0, 60);
 
-        // ---- Texte und Groessen ----
+        // ---- Texte und Größen ----
         //
         // Die Schnitte stehen als Steuerzeichen vor dem Text. Das Spiel liest sie beim
         // Zeichnen und beim Messen gleichermassen - fett ist je Zeichen einen Punkt
@@ -791,18 +791,18 @@ public final class DropBanner {
 
         // ---- Die Kiste, wenn sie dran ist ----
         //
-        // Gezeichnet wird sie vor allem anderen und ausserhalb des Kastens: Sie
-        // gehoert nicht zum Text, sondern geht ihm voraus.
+        // Gezeichnet wird sie vor allem anderen und außerhalb des Kastens: Sie
+        // gehört nicht zum Text, sondern geht ihm voraus.
         boolean kiste = d.animation == Animation.CHEST;
         float itemAuf = 1.0f;
         float nameAuf = 1.0f;
         boolean zeigeWert = true;
         if (kiste) {
-            // Vor dem Platzen nur die Kiste, danach das Stueck
+            // Vor dem Platzen nur die Kiste, danach das Stück
             if (age < CHEST_ITEM) {
                 itemAuf = 0f;
             } else {
-                // Herausschiessen und zurueckfallen: erst ueber die Zielgroesse
+                // Herausschiessen und zurückfallen: erst über die Zielgröße
                 // hinaus, dann darauf einpendeln
                 float t = Math.min(1.0f, (age - CHEST_ITEM) / 320f);
                 itemAuf = t < 0.6f ? t / 0.6f * 1.35f : 1.35f - (t - 0.6f) / 0.4f * 0.35f;
@@ -820,8 +820,8 @@ public final class DropBanner {
         String shownHead = head;
         boolean typing = false;
         if (d.animation == Animation.TYPEWRITER) {
-            // Nur der sichtbare Text wird gekuerzt, die Steuerzeichen bleiben stehen -
-            // sonst faellt der Schnitt mitten im Tippen weg
+            // Nur der sichtbare Text wird gekürzt, die Steuerzeichen bleiben stehen -
+            // sonst fällt der Schnitt mitten im Tippen weg
             int laenge = head.length() - tex.headStyle.length();
             float progress = Math.min(1.0f, age / (float) TYPE_MILLIS);
             int shown = Math.min(laenge, Math.round(laenge * progress));
@@ -841,7 +841,7 @@ public final class DropBanner {
         int gap = (int) (4 * scale);
         boolean iconBeside = (d.icon == Icon.LEFT || d.icon == Icon.RIGHT) && iconSize > 0;
 
-        // Der Textblock: Ueberschrift, (Bild), Wert, Stufe untereinander
+        // Der Textblock: Überschrift, (Bild), Wert, Stufe untereinander
         int textW = Math.max(Math.max(headW, bylineW), Math.max(valueW, tierW));
         int textH = (bylineH > 0 ? bylineH + gap / 2 : 0) + headH + (valueH > 0 ? gap + valueH : 0) + (tierH > 0 ? gap + tierH : 0);
         int blockW;
@@ -862,13 +862,13 @@ public final class DropBanner {
 
         // ---- Lage ----
         //
-        // Ueber die ganze Breite gibt es keine Rundung: Ein Oval, das den Bildschirm
-        // ausfuellt, ist keine Form mehr, sondern ein Zufall
+        // Über die ganze Breite gibt es keine Rundung: Ein Oval, das den Bildschirm
+        // ausfüllt, ist keine Form mehr, sondern ein Zufall
         boolean fullWidth = d.anchor == Anchor.BAND || d.anchor == Anchor.TOP;
         Shape umriss = fullWidth ? Shape.RECTANGLE : shape;
 
         // Runde Formen brauchen mehr Luft als ein Rechteck: In der Ecke eines Ovals
-        // ist kein Platz, und ohne Zuschlag stuende der Text ueber dem Rand
+        // ist kein Platz, und ohne Zuschlag stünde der Text über dem Rand
         if (umriss == Shape.OVAL || umriss == Shape.DIAMOND) {
             boxW = (int) (boxW * 1.45f);
             boxH = (int) (boxH * 1.35f);
@@ -939,8 +939,8 @@ public final class DropBanner {
                 int mid = left + (right - left) * 3 / 5;
                 fillShape(g, umriss, left, top, right, bottom, radius,
                         argb(bgAlpha, 0x101010), argb(bgAlpha, 0x101010));
-                // Die rechte Haelfte liegt darueber und wird auf die Form beschnitten,
-                // damit sie bei einem Oval nicht ueber den Rand steht
+                // Die rechte Hälfte liegt darüber und wird auf die Form beschnitten,
+                // damit sie bei einem Oval nicht über den Rand steht
                 fillShapeClipped(g, umriss, left, top, right, bottom, radius, mid, right,
                         argb(bgAlpha, colour), argb(bgAlpha, colour));
             }
@@ -968,7 +968,7 @@ public final class DropBanner {
         }
         if (d.accent == Accent.LEFT_BAR) g.fill(left, top, left + (int) (3 * scale) + 1, bottom, argb(alpha, colour));
 
-        // Die Kiste: wackelt, waechst, platzt. Gezeichnet ueber dem Kasten, damit
+        // Die Kiste: wackelt, wächst, platzt. Gezeichnet über dem Kasten, damit
         // sie nicht hinter dessen Hintergrund verschwindet
         if (kiste && age < CHEST_BURST + 220L) {
             drawChest(g, d.chest, cx, cy - boxH / 4, scale, age, alpha);
@@ -1004,7 +1004,7 @@ public final class DropBanner {
         y += bylineSpace;
         if (nameAuf > 0f) {
             // Von links hereinfahren und dabei aufklaren. Bei allen anderen
-            // Animationen ist nameAuf eins, also aendert sich dort nichts
+            // Animationen ist nameAuf eins, also ändert sich dort nichts
             int versatz = Math.round((1.0f - nameAuf) * -60 * scale);
             drawText(g, font, shownHead, headCentre + versatz, y, hs * pop,
                     textColour(d.headlineColour, colour), d.textEffect,
@@ -1019,7 +1019,7 @@ public final class DropBanner {
         }
         if (d.icon == Icon.MIDDLE && iconSize > 0) {
             y += gap;
-            // Bei der Kiste schiesst das Stueck heraus, statt einfach dazustehen
+            // Bei der Kiste schiesst das Stück heraus, statt einfach dazustehen
             int gezeigt = Math.round(iconSize * itemAuf);
             if (gezeigt > 0) {
                 drawIcon(g, banner.icon, lineCentre(align, textLeft, textW, iconSize) - gezeigt / 2,
@@ -1050,20 +1050,20 @@ public final class DropBanner {
     /**
      * Ein Banner wie die Titel des Spiels (/title) - so zeigt Feesh seine Funde.
      *
-     * Gezeichnet wird mit dem Aufruf, den das Spiel fuer seine eigenen Titel nimmt
+     * Gezeichnet wird mit dem Aufruf, den das Spiel für seine eigenen Titel nimmt
      * ({@code textWithBackdrop}): hinter jeder Zeile ein dunkler Streifen in der Abdunklung, die man in
-     * den Barrierefreiheits-Einstellungen waehlt, die Schrift mit Schatten. Dazu die Masse des Spiels
-     * (Gui.extractTitle): die Mitte des Bildschirms, die obere Zeile ab zehn Schriftpunkten darueber, die
-     * untere ab fuenf darunter - beide in der Schriftgroesse der Zeile -, und nach 2 Sekunden eine halbe
-     * Sekunde linear zum Ausblenden. Vierfach und doppelt gross sind die Vorgaben des Spiels; das Design
-     * darf sie aendern.
+     * den Barrierefreiheits-Einstellungen wählt, die Schrift mit Schatten. Dazu die Maße des Spiels
+     * (Gui.extractTitle): die Mitte des Bildschirms, die obere Zeile ab zehn Schriftpunkten darüber, die
+     * untere ab fünf darunter - beide in der Schriftgröße der Zeile -, und nach 2 Sekunden eine halbe
+     * Sekunde linear zum Ausblenden. Vierfach und doppelt groß sind die Vorgaben des Spiels; das Design
+     * darf sie ändern.
      *
      * Die untere Zeile ist der Wert, und fehlt er, wer es gefangen hat. Wer das Design so einstellt
-     * ({@link BannerDesign#nameAbove}), bekommt den Fangenden stattdessen ueber dem Namen, in derselben Schrift
+     * ({@link BannerDesign#nameAbove}), bekommt den Fangenden stattdessen über dem Namen, in derselben Schrift
      * und mit demselben Abstand wie sonst darunter; der Wert bleibt dann unten. Die Stufe, Form, Rahmen, Akzent,
      * Bild und Animation des Designs gibt es hier nicht: das Spiel kennt sie bei seinen Titeln auch nicht.
      *
-     * @return die Hoehe, die der Banner belegt - fuer die, die darunter stehen
+     * @return die Höhe, die der Banner belegt - für die, die darunter stehen
      */
     private static int renderTitle(GuiGraphicsExtractor g, Shown banner, long age, int offsetY, Texte tex) {
         BannerDesign d = banner.design;
@@ -1076,15 +1076,15 @@ public final class DropBanner {
         int a = Math.clamp((int) (alpha * 255), 0, 255);
         if (a <= 0) return 0;
 
-        // Die Zeilen (Kopf, darunter, darueber) sind in Texte fertig gebaut
+        // Die Zeilen (Kopf, darunter, darüber) sind in Texte fertig gebaut
         String head = tex.head;
         String sub = tex.unten;
         String above = tex.oben;
         float hs = clamp(d.headlineSize, 0.5f, 6.0f) * scale;
         float vs = clamp(d.valueSize, 0.5f, 6.0f) * scale;
-        // Der Fangende darueber: Zwischen der Unterkante seiner Zeile und der Oberkante des Namens liegt derselbe
-        // sichtbare Abstand wie unten zwischen Name und Zeile - fuenf Punkte der kleinen Schrift plus zwei der
-        // grossen (die Buchstaben des Namens sind acht Punkte hoch, nicht neun, und enden zwei Punkte ueber der Mitte)
+        // Der Fangende darüber: Zwischen der Unterkante seiner Zeile und der Oberkante des Namens liegt derselbe
+        // sichtbare Abstand wie unten zwischen Name und Zeile - fünf Punkte der kleinen Schrift plus zwei der
+        // großen (die Buchstaben des Namens sind acht Punkte hoch, nicht neun, und enden zwei Punkte über der Mitte)
         float aboveGap = 5f * vs + 2f * hs;
 
         int cx;
@@ -1098,16 +1098,16 @@ public final class DropBanner {
         }
         cy += offsetY;
 
-        // Auf dem Bildschirm halten: Steht der Block hoch oder tief, schiebt ihn das ein Stueck zurueck, statt
-        // die Zeile ueber dem Namen oder die unter ihm abzuschneiden. In einem kleinen Fenster ist die Lage nach
-        // einem Anteil der Hoehe, die Schrift aber hat feste Groesse - ohne das ragte der Fangende oben hinaus
+        // Auf dem Bildschirm halten: Steht der Block hoch oder tief, schiebt ihn das ein Stück zurück, statt
+        // die Zeile über dem Namen oder die unter ihm abzuschneiden. In einem kleinen Fenster ist die Lage nach
+        // einem Anteil der Höhe, die Schrift aber hat feste Größe - ohne das ragte der Fangende oben hinaus
         float topExtent = 10f * hs + (above.isEmpty() ? 0f : aboveGap + 9f * vs);
         float bottomExtent = sub.isEmpty() ? 0f : 14f * vs;
         float lowest = topExtent + 2f;
         float highest = g.guiHeight() - bottomExtent - 2f;
         if (lowest <= highest) cy = Math.round(Math.clamp((float) cy, lowest, highest));
 
-        // Weiss mit der Deckkraft: Die Farbe des Namens steckt im Text selbst, so wie beim Titel des Spiels
+        // Weiß mit der Deckkraft: Die Farbe des Namens steckt im Text selbst, so wie beim Titel des Spiels
         int white = (a << 24) | 0xFFFFFF;
         g.pose().pushMatrix();
         g.pose().translate(cx, cy);
@@ -1148,41 +1148,41 @@ public final class DropBanner {
     /**
      * Die Kiste, die aufspringt.
      *
-     * Drei Abschnitte in einem: Sie waechst heran, zittert kurz - je naeher das
-     * Platzen, desto staerker - und faellt dann auseinander, indem sie sich schnell
-     * aufblaeht und verschwindet. Gezeichnet wird eine gewoehnliche Truhe; ein
-     * eigenes Bild braucht es dafuer nicht, und ein bekanntes Ding wirkt ohnehin
+     * Drei Abschnitte in einem: Sie wächst heran, zittert kurz - je näher das
+     * Platzen, desto stärker - und fällt dann auseinander, indem sie sich schnell
+     * aufbläht und verschwindet. Gezeichnet wird eine gewöhnliche Truhe; ein
+     * eigenes Bild braucht es dafür nicht, und ein bekanntes Ding wirkt ohnehin
      * vertrauter als ein gemaltes.
      */
     private static void drawChest(GuiGraphicsExtractor g, BannerDesign.Chest art,
                                   int cx, int cy, float scale, long age, float alpha) {
-        // Laenger heranwachsen, passend zur laengeren Spannung davor
+        // Länger heranwachsen, passend zur längeren Spannung davor
         float wachsen = Math.min(1.0f, age / 700f);
         float groesse = 48f * scale * wachsen;
         float deckkraft = alpha;
 
         if (age >= CHEST_BURST) {
-            // Auseinanderfallen: schnell groesser und dabei durchsichtig
+            // Auseinanderfallen: schnell größer und dabei durchsichtig
             float t = Math.min(1.0f, (age - CHEST_BURST) / 220f);
             groesse = 48f * scale * (1.0f + t * 1.6f);
             deckkraft = alpha * (1.0f - t);
         }
         if (deckkraft <= 0.01f || groesse < 1f) return;
 
-        // Zittern: nimmt zu, je naeher das Platzen kommt
+        // Zittern: nimmt zu, je näher das Platzen kommt
         int ruettel = 0;
         if (age < CHEST_BURST) {
-            // Hoch vier statt hoch zwei: Bei zwei Sekunden Anlauf begaenne das
-            // Zittern sonst viel zu frueh und waere die halbe Zeit ueber da. So
-            // bleibt die Kiste lange ruhig und faengt erst zum Schluss an zu beben
+            // Hoch vier statt hoch zwei: Bei zwei Sekunden Anlauf begänne das
+            // Zittern sonst viel zu früh und wäre die halbe Zeit über da. So
+            // bleibt die Kiste lange ruhig und fängt erst zum Schluss an zu beben
             float naehe = Math.min(1.0f, age / (float) CHEST_BURST);
             float staerke = naehe * naehe * naehe * naehe * 5f * scale;
             ruettel = Math.round((float) Math.sin(age / 26.0) * staerke);
         }
 
         // Was das Design will. Kennt das Spiel die Kennung nicht - etwa nach einer
-        // Umbenennung -, bleibt die Endertruhe als Rueckfall
-        // Das Stueck je Kennung einmal bauen (Suche in der Registrierung, neue Zeichenketten und ein neuer Stapel in jedem Bild sind unnoetig)
+        // Umbenennung -, bleibt die Endertruhe als Rückfall
+        // Das Stück je Kennung einmal bauen (Suche in der Registrierung, neue Zeichenketten und ein neuer Stapel in jedem Bild sind unnötig)
         String kennung = art == null ? "ender_chest" : art.item;
         if (truheStueck == null || truheKennung != kennung) {
             net.minecraft.world.item.Item gewaehlt = net.minecraft.core.registries.BuiltInRegistries.ITEM
@@ -1214,13 +1214,13 @@ public final class DropBanner {
     /**
      * Wie breit die Form in dieser Bildzeile ist.
      *
-     * Zeilenweise, weil das Spiel nur Rechtecke fuellen kann: Ein Oval ist nichts
-     * anderes als hundert verschieden breite Rechtecke uebereinander. Das kostet so
+     * Zeilenweise, weil das Spiel nur Rechtecke füllen kann: Ein Oval ist nichts
+     * anderes als hundert verschieden breite Rechtecke übereinander. Das kostet so
      * viel wie hundert Rechtecke - also nichts - und kommt ohne eigene Bilddateien
-     * aus, die bei jeder Bannergroesse neu gestreckt werden muessten.
+     * aus, die bei jeder Bannergröße neu gestreckt werden müssten.
      *
      * @param out nimmt Anfang und Ende auf, gemessen vom linken Rand
-     * @return falsch, wenn diese Zeile gar nichts traegt - oben und unten am Oval
+     * @return falsch, wenn diese Zeile gar nichts trägt - oben und unten am Oval
      */
     private static boolean span(Shape shape, int w, int h, int y, int radius, int[] out) {
         out[0] = 0;
@@ -1254,13 +1254,13 @@ public final class DropBanner {
         return out[1] > out[0];
     }
 
-    /** Die Form fuellen, oben in der einen und unten in der anderen Farbe */
+    /** Die Form füllen, oben in der einen und unten in der anderen Farbe */
     private static void fillShape(GuiGraphicsExtractor g, Shape shape, int left, int top, int right, int bottom,
                                   int radius, int colourTop, int colourBottom) {
         fillShapeClipped(g, shape, left, top, right, bottom, radius, left, right, colourTop, colourBottom);
     }
 
-    /** Dasselbe, aber nur zwischen zwei senkrechten Schnitten - fuer den geteilten Hintergrund */
+    /** Dasselbe, aber nur zwischen zwei senkrechten Schnitten - für den geteilten Hintergrund */
     private static void fillShapeClipped(GuiGraphicsExtractor g, Shape shape, int left, int top, int right, int bottom,
                                          int radius, int clipLeft, int clipRight, int colourTop, int colourBottom) {
         int w = right - left;
@@ -1284,9 +1284,9 @@ public final class DropBanner {
     /**
      * Den Umriss nachziehen.
      *
-     * Gezeichnet wird die Form einmal gross und einmal um die Stichstaerke kleiner;
-     * uebrig bleibt der Ring dazwischen. So stimmt der Rand bei jeder Form, ohne dass
-     * fuer Oval, Raute und gerundete Ecke je eine eigene Rechnung dastuende.
+     * Gezeichnet wird die Form einmal groß und einmal um die Stichstärke kleiner;
+     * übrig bleibt der Ring dazwischen. So stimmt der Rand bei jeder Form, ohne dass
+     * für Oval, Raute und gerundete Ecke je eine eigene Rechnung dastünde.
      */
     private static void strokeShape(GuiGraphicsExtractor g, Shape shape, int left, int top, int right, int bottom,
                                     int radius, int thick, int colour) {
@@ -1331,7 +1331,7 @@ public final class DropBanner {
 
     // ---- Helfer ----
 
-    /** Die Steuerzeichen fuer die gewaehlten Schnitte, etwa "§l§n" */
+    /** Die Steuerzeichen für die gewählten Schnitte, etwa "§l§n" */
     private static String style(boolean bold, boolean italic, boolean underline, boolean strike) {
         StringBuilder out = new StringBuilder(8);
         if (bold) out.append("§l");
@@ -1408,7 +1408,7 @@ public final class DropBanner {
         g.fill(right - thick, top, right, bottom, colour);
     }
 
-    /** "FFD700", "#ffd700" oder der Text des Farbwaehlers - leer oder unlesbar heisst: Farbe der Stufe */
+    /** "FFD700", "#ffd700" oder der Text des Farbwählers - leer oder unlesbar heißt: Farbe der Stufe */
     public static int parseColour(String text, int fallback) {
         return com.shokiteufel.shokimod.data.ColourText.rgb(text, fallback);
     }
@@ -1422,7 +1422,7 @@ public final class DropBanner {
         return ((int) (Math.max(0f, Math.min(1f, alpha)) * 255) << 24) | (rgb & 0xFFFFFF);
     }
 
-    /** Zwei Farben mischen, mit Deckkraft - fuer den weichen Verlauf */
+    /** Zwei Farben mischen, mit Deckkraft - für den weichen Verlauf */
     private static int blend(int a, int b, float t) {
         if (a == b) return a;
         float k = Math.max(0f, Math.min(1f, t));

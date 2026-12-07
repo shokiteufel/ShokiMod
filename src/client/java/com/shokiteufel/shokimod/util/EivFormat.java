@@ -7,7 +7,7 @@ import java.util.Locale;
  * Wie Estimated Item Value Zahlen schreibt.
  *
  * Herkunft der Regel: SkyHanni ({@code NumberUtil.shortFormat}). Ab tausend steht ein Buchstabe (k, M, B, T, P, E); dazu eine Nachkommastelle, solange
- * die Zahl darunter klein genug ist (bei k unter 10k, bei M unter 100M, bei B immer, bei T und darueber unter 10 Einheiten) - abgeschnitten, nicht
+ * die Zahl darunter klein genug ist (bei k unter 10k, bei M unter 100M, bei B immer, bei T und darüber unter 10 Einheiten) - abgeschnitten, nicht
  * gerundet. So steht 56.1M da, 9.9k, aber 12k statt 12.3k.
  */
 public final class EivFormat {
@@ -49,7 +49,7 @@ public final class EivFormat {
         return NumberFormat.getIntegerInstance(Locale.US).format(Math.round(value));
     }
 
-    /** 6 wird "VI", 10 wird "X"; ausser 1 bis 3999 gibt es keine Schreibweise, dann die Zahl */
+    /** 6 wird "VI", 10 wird "X"; außer 1 bis 3999 gibt es keine Schreibweise, dann die Zahl */
     public static String roman(int number) {
         if (number < 1 || number > 3999) return Integer.toString(number);
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
@@ -65,12 +65,12 @@ public final class EivFormat {
         return out.toString();
     }
 
-    /** "§7(§6150k§7)": eine Summe in Klammern, grau umrahmt. Mit {@code gray} ganz grau (Preis, der nicht zaehlt) */
+    /** "§7(§6150k§7)": eine Summe in Klammern, grau umrahmt. Mit {@code gray} ganz grau (Preis, der nicht zählt) */
     public static String coinsInBrackets(double value, boolean gray) {
         return "§7(" + coin(value, gray) + "§7)";
     }
 
-    /** "§6150k" - rot, wenn die Summe unter null liegt, grau, wenn sie nicht zaehlt */
+    /** "§6150k" - rot, wenn die Summe unter null liegt, grau, wenn sie nicht zählt */
     public static String coin(double value, boolean gray) {
         String colour = gray ? "§7" : value < 0 ? "§c" : "§6";
         return colour + shortFormat(value);

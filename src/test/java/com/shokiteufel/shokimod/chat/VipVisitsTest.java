@@ -32,7 +32,7 @@ class VipVisitsTest {
 
     @Test
     void theLiveListHasTheBundledNamesEvenWhenTheDownloadSideCannotRun() {
-        // Im Test laeuft kein Fabric: Der Zwischenspeicher ist nicht zu lesen. Die mitgelieferten Namen gelten trotzdem, gleich beim ersten Aufruf, in ihrer Reihenfolge
+        // Im Test läuft kein Fabric: Der Zwischenspeicher ist nicht zu lesen. Die mitgelieferten Namen gelten trotzdem, gleich beim ersten Aufruf, in ihrer Reihenfolge
         List<String> names = VipVisits.names();
         assertTrue(names.size() >= VipVisits.BUNDLED.size(), names.toString());
         assertEquals(VipVisits.BUNDLED, names.subList(0, VipVisits.BUNDLED.size()));

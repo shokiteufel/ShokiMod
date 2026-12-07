@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chocolate Factory stats (2.10.17): Die Zeilen der Beschreibungen sind die Beispiele aus SkyHannis Mustern ("REGEX-TEST"), ohne Farbcodes; der Wortlaut im Spiel ist hier nicht gesehen.
- * Das Zeichnen braucht das Spiel und ist hier nicht pruefbar.
+ * Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
  */
 class ChocolateFactoryStatsTest {
 
@@ -61,7 +61,7 @@ class ChocolateFactoryStatsTest {
         assertEquals(-1L, ChocolateFactoryStats.parseDuration(null));
     }
 
-    // ---- Plaetze lesen
+    // ---- Plätze lesen
 
     @Test
     void theChocolateItemGivesTheAmountTheProductionAndTheAllTime() {
@@ -240,14 +240,14 @@ class ChocolateFactoryStatsTest {
 
     @Test
     void theTimeToAGoalUsesTheTowerRateWhileItRunsAndTheBaseRateAfterwards() {
-        // Multiplikator 1.2 mit dem Tower der Stufe 2 (+0.2): Ohne ihn 1.0; er laeuft noch 3 Sekunden
+        // Multiplikator 1.2 mit dem Tower der Stufe 2 (+0.2): Ohne ihn 1.0; er läuft noch 3 Sekunden
         Data d = producing(120, 1.2, 0, NOW);
         d.towerLevel = 2;
         d.towerEndsAt = NOW + 3_000;
         assertEquals(100, ChocolateFactoryStats.rawPerSecond(d));
-        // 600 noetig: 3 s mit 120/s = 360, Rest 240 mit 100/s = 2.4 s
+        // 600 nötig: 3 s mit 120/s = 360, Rest 240 mit 100/s = 2.4 s
         assertEquals(5.4, ChocolateFactoryStats.secondsUntil(d, 600, NOW), 1e-9);
-        // 60 noetig: schon in 0.5 s, noch waehrend der Tower laeuft
+        // 60 nötig: schon in 0.5 s, noch während der Tower läuft
         assertEquals(0.5, ChocolateFactoryStats.secondsUntil(d, 60, NOW), 1e-9);
     }
 
@@ -378,7 +378,7 @@ class ChocolateFactoryStatsTest {
         assertTrue(at > 0);
         assertEquals("", lines.get(at - 1));
         assertEquals("§eAvailable Hitman Eggs: §63", lines.get(at + 1));
-        // 28 gekaufte Plaetze - 3 Eier zum Abholen - 25 auf Wartezeit (488 Minuten zu je 20) = 0
+        // 28 gekaufte Plätze - 3 Eier zum Abholen - 25 auf Wartezeit (488 Minuten zu je 20) = 0
         assertEquals("§eOpen Hitman Slots: §60", lines.get(at + 2));
         assertEquals("§eHitman Slot Cooldown: §b8m 6s", lines.get(at + 3));
         assertEquals("§eAll Hitman Slots Cooldown: §b8h 8m 6s", lines.get(at + 4));

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 4) > Translator: der Klick auf einer Zeile, die Nummern der gemerkten Zeilen und die Zeilen, die die Mod als Antwort schreibt. Das Senden ans Netz ist hier nicht
- * zu pruefen (und wird nicht aufgerufen).
+ * zu prüfen (und wird nicht aufgerufen).
  */
 class TranslateOnClickTest {
 
@@ -136,7 +136,7 @@ class TranslateOnClickTest {
 
     @Test
     void aTranslationWithColourSignsIsNotReadAsColours() {
-        // Der Text kommt aus dem Netz: ein Paragraphzeichen darin faerbt nichts
+        // Der Text kommt aus dem Netz: ein Paragraphzeichen darin färbt nichts
         Component line = Translator.resultLine("x", new GoogleTranslate.Result("§cred", "de"), "en", false);
         assertEquals("[ShokiMod] Found translation: §cred", line.getString());
     }

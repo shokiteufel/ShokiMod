@@ -10,24 +10,24 @@ import java.util.Set;
 /**
  * Inventory > Bazaar > Custom icons: die Regeln, welcher Knopf im Fenster des Basars ein anderes Bild bekommt - rein, ohne Minecraft-Typen.
  *
- * <p>Wunsch des Users (5.12., zwei Bilder: eine Produktseite "Shards -> Abyssal Miner Shard" und die Kategorie "Bazaar -> Farming"): Die zwei Knoepfe rechts neben dem Produkt - links
- * "Create Buy Order" (eine gefuellte Karte), rechts "Create Sell Offer" (eine leere Karte) - sollen ein Zettel mit "Buy" und ein Zettel mit "Sell" sein, "damit man es besser erkennt",
- * bei jedem Produkt; und die Karte in der unteren Reihe links von der Fackel soll ein passenderes Bild fuer "Historie" bekommen.
+ * <p>Wunsch des Users (5.12., zwei Bilder: eine Produktseite "Shards -> Abyssal Miner Shard" und die Kategorie "Bazaar -> Farming"): Die zwei Knöpfe rechts neben dem Produkt - links
+ * "Create Buy Order" (eine gefüllte Karte), rechts "Create Sell Offer" (eine leere Karte) - sollen ein Zettel mit "Buy" und ein Zettel mit "Sell" sein, "damit man es besser erkennt",
+ * bei jedem Produkt; und die Karte in der unteren Reihe links von der Fackel soll ein passenderes Bild für "Historie" bekommen.
  *
- * <p>Die Namen "Create Buy Order" und "Create Sell Offer" stehen so bei Skyblocker ({@code BazaarOrderTracker}). Wie die Karte neben der Fackel heisst, ist nicht belegt (am Spiel
- * nicht gesehen): Sie wird am Namen erkannt, wenn er "History" enthaelt, sonst an der Lage - eine Karte, hinter der in derselben Reihe eine Fackel liegt.
+ * <p>Die Namen "Create Buy Order" und "Create Sell Offer" stehen so bei Skyblocker ({@code BazaarOrderTracker}). Wie die Karte neben der Fackel heißt, ist nicht belegt (am Spiel
+ * nicht gesehen): Sie wird am Namen erkannt, wenn er "History" enthält, sonst an der Lage - eine Karte, hinter der in derselben Reihe eine Fackel liegt.
  */
 public final class BazaarIconRules {
 
     /** Welches Bild ein Platz bekommt */
     public enum Kind {
-        /** Nichts aendert sich */
+        /** Nichts ändert sich */
         NONE,
         /** Create Buy Order: ein Zettel mit "Buy" */
         BUY,
         /** Create Sell Offer: ein Zettel mit "Sell" */
         SELL,
-        /** Die Karte neben der Fackel: ein Bild fuer die Historie */
+        /** Die Karte neben der Fackel: ein Bild für die Historie */
         HISTORY
     }
 
@@ -49,7 +49,7 @@ public final class BazaarIconRules {
 
     /**
      * Ist das ein Fenster des Basars? Alle seine Seiten tragen " ➜ " im Titel (die Kategorie "Bazaar -> Farming", die Produktseite "Shards -> Abyssal Miner Shard"); die Hauptseite
-     * heisst "Bazaar". Auch die Auftragsliste ("Your Bazaar Orders") enthaelt das Wort.
+     * heißt "Bazaar". Auch die Auftragsliste ("Your Bazaar Orders") enthält das Wort.
      */
     public static boolean isBazaarTitle(String title) {
         String clean = clean(title);
@@ -69,8 +69,8 @@ public final class BazaarIconRules {
      * Welcher Platz bekommt welches Bild? Zuerst der Name; hat er nichts zu sagen, gilt eine Karte, hinter der in derselben Reihe eine Fackel liegt, als Historie (die Karte links von der
      * Fackel in der unteren Reihe). Eine Karte am Ende der Reihe hat keinen Platz mehr rechts neben sich.
      *
-     * @param slots die belegten Plaetze des Fensters (ohne das Inventar des Spielers)
-     * @return Nummer des Platzes -> Bild; nur Plaetze, die ein anderes Bild bekommen
+     * @param slots die belegten Plätze des Fensters (ohne das Inventar des Spielers)
+     * @return Nummer des Platzes -> Bild; nur Plätze, die ein anderes Bild bekommen
      */
     public static Map<Integer, Kind> kinds(List<Info> slots) {
         Map<Integer, Kind> out = new HashMap<>();

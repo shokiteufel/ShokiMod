@@ -17,9 +17,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Vollstaendigkeits-Test: Jede Clientbound-Spielpaketklasse in der Minecraft-Jar muss in der Tabelle des
+ * Vollständigkeits-Test: Jede Clientbound-Spielpaketklasse in der Minecraft-Jar muss in der Tabelle des
  * Klassifizierers stehen. Kommt mit einer neuen Minecraft-Version ein Paket dazu, scheitert dieser Test,
- * bis es eingeordnet ist. So bleibt keine Luecke unbemerkt.
+ * bis es eingeordnet ist. So bleibt keine Lücke unbemerkt.
  */
 class AbdeckungTest {
     private static final String PAKET_PFAD = "net/minecraft/network/protocol/game/";

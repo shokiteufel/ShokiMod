@@ -41,7 +41,7 @@ class CommandSuggestionTreeTest {
         assertTrue(CommandSuggestionTree.suggest(roots, "p kick ").isEmpty());
         inParty.set(true);
         assertEquals(List.of("invite", "kick", "leave"), CommandSuggestionTree.suggest(roots, "p "));
-        // Durchlaessig: das Wort hinter der Bedingung fuehrt weiter (bei SkyHanni versperrt die Gruppe den Weg)
+        // Durchlässig: das Wort hinter der Bedingung führt weiter (bei SkyHanni versperrt die Gruppe den Weg)
         assertEquals(List.of("member"), CommandSuggestionTree.suggest(roots, "p kick m"));
     }
 

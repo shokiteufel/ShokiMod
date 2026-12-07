@@ -3,10 +3,10 @@ package com.shokiteufel.shokimod.chat;
 import java.util.Locale;
 
 /**
- * Der Chat, in den man auf Hypixel gerade schreibt: alle, die Party, die Gilde, die Offiziere, ein Gespraech unter vier Augen oder der Coop.
+ * Der Chat, in den man auf Hypixel gerade schreibt: alle, die Party, die Gilde, die Offiziere, ein Gespräch unter vier Augen oder der Coop.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). Von dort stammen die sechs Arten, ihre Farben ("All" gelb, "Party" blau, "Guild" dunkelgruen,
- * "Officer" dunkeltuerkis, "CO-OP" tuerkis) und die Namen, mit denen Hypixel sie meldet ("SKYBLOCK CO-OP" fuer den Coop). Die Umsetzung ist eigene Arbeit: Java.
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). Von dort stammen die sechs Arten, ihre Farben ("All" gelb, "Party" blau, "Guild" dunkelgrün,
+ * "Officer" dunkeltürkis, "CO-OP" türkis) und die Namen, mit denen Hypixel sie meldet ("SKYBLOCK CO-OP" für den Coop). Die Umsetzung ist eigene Arbeit: Java.
  */
 public enum ChatChannel {
     ALL("§e", "All", "ALL"),
@@ -31,7 +31,7 @@ public enum ChatChannel {
         return colour + label;
     }
 
-    /** Der Chat zu dem Namen, den Hypixel in "You are now in the X channel" nennt - oder null, wenn die Mod ihn nicht kennt (Gross und Klein egal) */
+    /** Der Chat zu dem Namen, den Hypixel in "You are now in the X channel" nennt - oder null, wenn die Mod ihn nicht kennt (Groß und Klein egal) */
     public static ChatChannel fromServerName(String name) {
         if (name == null) return null;
         String wanted = name.trim().toUpperCase(Locale.ROOT);

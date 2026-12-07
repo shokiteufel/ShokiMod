@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Formen des Leap Menus: Farben der Kaesten, Viertel des Rasters, Stuecke des Rads, Ring aus Zeilen */
+/** Die Formen des Leap Menus: Farben der Kästen, Viertel des Rasters, Stücke des Rads, Ring aus Zeilen */
 class SprungMenueFormenTest {
 
     private static SprungSpieler s(String name, SprungKlasse klasse) {
@@ -30,7 +30,7 @@ class SprungMenueFormenTest {
     void theLastDoorOpenerComesBeforeEverythingElse() {
         assertEquals(SprungFarben.OEFFNER, SprungFarben.kasten(false, true, true, true, true, true, true, true));
         assertEquals(SprungFarben.OEFFNER_ZEIGER, SprungFarben.kasten(true, true, true, true, true, true, true, true));
-        // ohne die Einstellung zaehlt er nicht
+        // ohne die Einstellung zählt er nicht
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, true, true, false, true, false, false));
     }
 
@@ -41,7 +41,7 @@ class SprungMenueFormenTest {
         // 20 % Rot in 0x212121: 0x4D (77), 0x1A (26), 0x1A
         assertEquals(0xFF4D1A1A, tot);
         assertEquals(SprungFarben.heller(tot), SprungFarben.kasten(true, false, false, true, true, true, false, false));
-        // im Kern gruen, aber nur mit der Einstellung und nur wenn der Kern offen ist
+        // im Kern grün, aber nur mit der Einstellung und nur wenn der Kern offen ist
         assertEquals(SprungFarben.IM_KERN, SprungFarben.kasten(false, false, false, true, false, true, true, true));
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, false, true, false, true, false, true));
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, false, true, false, false, true, true));
@@ -54,7 +54,7 @@ class SprungMenueFormenTest {
         assertEquals(0xFF2F2F2F, SprungFarben.heller(0xFF212121));    // 33 / 0,7 = 47
         assertEquals(0xFF171717, SprungFarben.dunkler(0xFF212121));   // 33 * 0,7 = 23
         assertEquals(0xFF030303, SprungFarben.heller(0xFF000000));    // reines Schwarz wird dunkelgrau
-        assertEquals(0xFFFFFFFF, SprungFarben.heller(0xFFFFFFFF));    // hoechstens 255
+        assertEquals(0xFFFFFFFF, SprungFarben.heller(0xFFFFFFFF));    // höchstens 255
         assertEquals(0xBEFF8800 & 0xFF000000, SprungFarben.heller(0xBEFF8800) & 0xFF000000, "die Deckkraft bleibt");
         assertEquals(0xBE212121, SprungFarben.mitDeckkraft(0xFF212121, 190));
     }
@@ -102,7 +102,7 @@ class SprungMenueFormenTest {
         List<SprungSpieler> team = List.of(
                 s("Mage2", SprungKlasse.MAGE), s("Mage1", SprungKlasse.MAGE), s("Arch1", SprungKlasse.ARCHER), s("Tank1", SprungKlasse.TANK));
         SprungSpieler[] p = SprungRad.plaetze(team, LeapOrder.CLASS, null, new SprungMenue.Sortierdaten(LeapCustomType.NAME, List.of()));
-        // nach Name: Arch1, Mage1, Mage2, Tank1 - Mage2 findet sein Stueck belegt und rueckt in das erste freie (Berserk)
+        // nach Name: Arch1, Mage1, Mage2, Tank1 - Mage2 findet sein Stück belegt und rückt in das erste freie (Berserk)
         assertEquals("Arch1", p[0].name);
         assertEquals("Mage2", p[1].name);
         assertNull(p[2]);
@@ -129,7 +129,7 @@ class SprungMenueFormenTest {
         float innen = 58.5f;
         float aussen = 130f;
         double stueck = Math.PI * 2.0 / 5;
-        // Alle Punkte der doppelten Rasters, die ein Stueck deckt, in einer Menge: kein Punkt darf zweimal vorkommen
+        // Alle Punkte der doppelten Rasters, die ein Stück deckt, in einer Menge: kein Punkt darf zweimal vorkommen
         java.util.Set<Long> gedeckt = new java.util.HashSet<>();
         long summe = 0;
         for (int i = 0; i < 5; i++) {
@@ -143,7 +143,7 @@ class SprungMenueFormenTest {
                 }
             }
         }
-        // Die Flaeche des Rings in doppelten Koordinaten: pi * (R^2 - r^2) mit R = 260, r = 117
+        // Die Fläche des Rings in doppelten Koordinaten: pi * (R^2 - r^2) mit R = 260, r = 117
         double soll = Math.PI * (260.0 * 260.0 - 117.0 * 117.0);
         assertEquals(soll, (double) summe, soll * 0.01, "die fuenf Stuecke decken den Ring auf ein Prozent genau");
     }
@@ -152,7 +152,7 @@ class SprungMenueFormenTest {
     void aSingleRingPieceStaysInsideItsWedge() {
         float mx = 0f;
         float my = 0f;
-        // Das Stueck oben: von -126 bis -54 Grad (Mitte -90, also oberhalb der Mitte)
+        // Das Stück oben: von -126 bis -54 Grad (Mitte -90, also oberhalb der Mitte)
         double stueck = Math.PI * 2.0 / 5;
         int[] aus = new int[SprungZeichnen.ringPlatz(130f)];
         int n = SprungZeichnen.ringZeilen(mx, my, 58.5f, 130f, -Math.PI / 2.0 - stueck / 2.0, -Math.PI / 2.0 + stueck / 2.0, aus);

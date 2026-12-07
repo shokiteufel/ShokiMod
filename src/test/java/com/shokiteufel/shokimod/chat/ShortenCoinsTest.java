@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Shorten Coin Amounts: die Beispielzeilen von SkyHanni (mit den Teilen, in denen Hypixel die Muenzen golden schreibt) und die Gegenbeispiele. */
+/** Chat > Shorten Coin Amounts: die Beispielzeilen von SkyHanni (mit den Teilen, in denen Hypixel die Münzen golden schreibt) und die Gegenbeispiele. */
 class ShortenCoinsTest {
 
     private static StyledText rewrite(String legacy) {
@@ -51,7 +51,7 @@ class ShortenCoinsTest {
 
     @Test
     void theFailingSamplesOfSkyHanniStayAsTheyAre() {
-        // Schon gekuerzt (10.5k, 991.1M): keine Zahl mit Leerzeichen dahinter, die das Muster nimmt
+        // Schon gekürzt (10.5k, 991.1M): keine Zahl mit Leerzeichen dahinter, die das Muster nimmt
         assertUnchanged("§aYou have withdrawn §610.5k coins§r§a! You now have §6991.1M coins §ain your account!");
         assertUnchanged(":typing:  -  ✎...");
         assertUnchanged("Profile ID: 23a8da75-5655-49b2-89e7-31b9d2a7ab7b");
@@ -59,7 +59,7 @@ class ShortenCoinsTest {
 
     @Test
     void onlyANumberAtTheStartOfAGoldenPartIsShortened() {
-        // Steht die Zahl mitten in einem goldenen Teil, ist es keine Muenze im Sinne der Regel
+        // Steht die Zahl mitten in einem goldenen Teil, ist es keine Münze im Sinne der Regel
         assertUnchanged("§6You earned 50,000 coins!");
         // Nicht golden
         assertUnchanged("§e50,000 coins");

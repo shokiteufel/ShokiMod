@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers, die reinen Teile: den Text fett machen (nach jedem Farbcode neu, denn der nimmt den Fettdruck weg), die Betraege in einer fertigen Zeile finden -
+ * HUD > Bold numbers, die reinen Teile: den Text fett machen (nach jedem Farbcode neu, denn der nimmt den Fettdruck weg), die Beträge in einer fertigen Zeile finden -
  * und dass der Wert selbst nie ein "§l" bekommt.
  */
 class HudNumbersBoldTest {
@@ -30,7 +30,7 @@ class HudNumbersBoldTest {
 
     @Test
     void aColourCodeTakesTheBoldAwayAndSoItIsSetAgainBehindEveryCode() {
-        // "§l§6100k" waere schlicht gold: der Farbcode kommt nach dem Fettdruck und loescht ihn
+        // "§l§6100k" wäre schlicht gold: der Farbcode kommt nach dem Fettdruck und löscht ihn
         assertEquals("§f§l4", HudNumbers.bolden("§f4"));
         assertEquals("§6§l100k§7§l)", HudNumbers.bolden("§6100k§7)"));
         assertEquals("§6§l1§r§l2", HudNumbers.bolden("§61§r2"));
@@ -55,7 +55,7 @@ class HudNumbersBoldTest {
         assertEquals("§l§n5", HudNumbers.bolden("§n5"));
     }
 
-    // ---- Betraege in fertigen Zeilen ----
+    // ---- Beträge in fertigen Zeilen ----
 
     @Test
     void theCoinsInBracketsOfEstimatedItemValueAreBold() {

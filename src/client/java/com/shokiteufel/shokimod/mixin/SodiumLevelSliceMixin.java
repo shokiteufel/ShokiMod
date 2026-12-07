@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * "I hate doors" mit Sodium: Sodium baut die Chunk-Netze selbst und liest die Bloecke durch seinen {@code LevelSlice}, nicht durch die Region des Spiels.
- * Wie bei NoammAddons ({@code MixinSodiumLevelSlice}). Ohne Sodium gibt es die Klasse nicht: {@code @Pseudo} laesst den Mixin dann ruhen, und
- * {@code require = 0} sorgt dafuer, dass auch eine andere Fassung von Sodium (andere Methode) nichts zum Absturz bringt.
+ * "I hate doors" mit Sodium: Sodium baut die Chunk-Netze selbst und liest die Blöcke durch seinen {@code LevelSlice}, nicht durch die Region des Spiels.
+ * Wie bei NoammAddons ({@code MixinSodiumLevelSlice}). Ohne Sodium gibt es die Klasse nicht: {@code @Pseudo} lässt den Mixin dann ruhen, und
+ * {@code require = 0} sorgt dafür, dass auch eine andere Fassung von Sodium (andere Methode) nichts zum Absturz bringt.
  */
 @Pseudo
 @Mixin(targets = "net.caffeinemc.mods.sodium.client.world.LevelSlice", remap = false)

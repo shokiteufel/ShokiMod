@@ -13,11 +13,11 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Waechter: Kein Ton der Mod darf am {@link ModSound} vorbei in Minecrafts Tonsystem gehen. Sonst haelt ihn der Alarm aus dem Biss-Ton fuer einen Biss, und die
- * Lautstaerke-Einstellung wuerde ihn leiser stellen (Vorgabe des Users, 28.11.: die Sounds von ShokiMod sollen weiterhin abgespielt werden).
+ * Wächter: Kein Ton der Mod darf am {@link ModSound} vorbei in Minecrafts Tonsystem gehen. Sonst hält ihn der Alarm aus dem Biss-Ton für einen Biss, und die
+ * Lautstärke-Einstellung würde ihn leiser stellen (Vorgabe des Users, 28.11.: die Sounds von ShokiMod sollen weiterhin abgespielt werden).
  *
  * Gesucht wird im Quelltext der Mod nach den Wegen, einen Ton zu starten. Erlaubt sind sie nur in {@code ModSound} selbst. Wer einen neuen Ton braucht, nimmt
- * {@code ModSound.play} oder {@code ModSound.playUi}; die eigenen Audiodateien ({@code CustomSoundPlayer}) laufen ueber Javas Audio und sind davon nicht betroffen.
+ * {@code ModSound.play} oder {@code ModSound.playUi}; die eigenen Audiodateien ({@code CustomSoundPlayer}) laufen über Javas Audio und sind davon nicht betroffen.
  */
 class ModSoundSourceTest {
 
@@ -35,7 +35,7 @@ class ModSoundSourceTest {
                 List<String> lines = Files.readAllLines(file);
                 for (int i = 0; i < lines.size(); i++) {
                     String line = lines.get(i).trim();
-                    // Kommentare und Dokumentation duerfen davon reden
+                    // Kommentare und Dokumentation dürfen davon reden
                     if (line.startsWith("*") || line.startsWith("//") || line.startsWith("/*")) continue;
                     for (String pattern : FORBIDDEN) {
                         if (line.contains(pattern)) offenders.add(file.getFileName() + ":" + (i + 1) + " " + line);

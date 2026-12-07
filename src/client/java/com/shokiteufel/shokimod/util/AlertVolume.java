@@ -7,11 +7,11 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Ein Regler fuer alle Alarmtoene.
+ * Ein Regler für alle Alarmtöne.
  *
- * Chatregeln, seltene Funde und die Contest-Warnung spielen ihre Toene alle ueber
+ * Chatregeln, seltene Funde und die Contest-Warnung spielen ihre Töne alle über
  * diesen Faktor. Wer nachts leiser spielen will, dreht an einer Stelle, nicht an
- * jeder Regel einzeln. Die Lautstaerke einer einzelnen Regel bleibt erhalten und
+ * jeder Regel einzeln. Die Lautstärke einer einzelnen Regel bleibt erhalten und
  * wird nur skaliert.
  */
 public final class AlertVolume {
@@ -26,16 +26,16 @@ public final class AlertVolume {
         return Math.max(0.0f, Math.min(1.0f, value));
     }
 
-    /** Eine Regel-Lautstaerke durch den Regler geschickt */
+    /** Eine Regel-Lautstärke durch den Regler geschickt */
     public static float scale(float volume) {
         return Math.max(0.0f, Math.min(1.0f, volume)) * factor();
     }
 
     /**
-     * Der Testknopf: spielt einen eigenen Alarmton in der eingestellten Lautstaerke.
+     * Der Testknopf: spielt einen eigenen Alarmton in der eingestellten Lautstärke.
      *
      * Genommen wird die erste Datei, die bei den seltenen Funden oder dem Contest
-     * eingetragen ist - so hoert man, was man spaeter auch hoeren wird. Ist keine
+     * eingetragen ist - so hört man, was man später auch hören wird. Ist keine
      * eingetragen, tut es Minecrafts Notenblock.
      */
     public static void test() {

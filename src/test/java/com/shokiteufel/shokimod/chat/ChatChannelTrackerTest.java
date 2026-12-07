@@ -59,7 +59,7 @@ class ChatChannelTrackerTest {
         ChatChannelTracker t = new ChatChannelTracker();
         t.onLine("You are now in the PARTY channel", T0);
         assertEquals("§aChat: §9Party §c(NOT IN PARTY)", t.text(T0, 0));
-        // Die Liste der Mod enthaelt einen selbst nicht: zwei andere sind drei Mitglieder
+        // Die Liste der Mod enthält einen selbst nicht: zwei andere sind drei Mitglieder
         assertEquals("§aChat: §9Party §a(3 members)", t.text(T0, 2));
     }
 
@@ -74,7 +74,7 @@ class ChatChannelTrackerTest {
         assertEquals("§aChat: §6martimavocado §b3m 59s", t.text(T0 + 61_000L, 0));
         assertEquals("§aChat: §6martimavocado §c(EXPIRED)", t.text(T0 + ChatChannelTracker.PRIVATE_MILLIS, 0));
 
-        // Eine Nachricht von ihm oder an ihn beginnt die fuenf Minuten neu; die eines anderen nicht
+        // Eine Nachricht von ihm oder an ihn beginnt die fünf Minuten neu; die eines anderen nicht
         assertTrue(t.onLine("From [MVP+] martimavocado: hello", T0 + 100_000L));
         assertEquals(T0 + 100_000L + ChatChannelTracker.PRIVATE_MILLIS, t.privateEnd());
         assertTrue(t.onLine("To martimavocado: hi", T0 + 150_000L));

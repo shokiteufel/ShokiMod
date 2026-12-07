@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * NPC Shop Values, Junker Joel (2.10.18; Wunsch des Users, 5.12.: "Preise per Rusty Coin, Busted Belt Buckle und Old Leather Boot, bei manchen Items auch combined price"): je Sorte Junk eine Liste
- * und eine vierte fuer Stuecke, die mehrere Sorten zusammen kosten. Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Haendler gebaut.
+ * und eine vierte für Stücke, die mehrere Sorten zusammen kosten. Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Händler gebaut.
  */
 class ShopValueJunkerTest {
 
@@ -124,9 +124,9 @@ class ShopValueJunkerTest {
     void coinsAndMaterialsAreTakenOffInTheCombinedListToo() {
         Offer ring = offer("Junk Ring", "RING", new Cost("Rusty Coin", 5), new Cost("Busted Belt Buckle", 5), new Cost("Coins", 1_000), new Cost("Enchanted Fig Log", 5));
         List<Row> combined = rank(Currency.JUNK_COMBINED, true, ring);
-        // 5.000 - 1.000 Coins - 5 mal 160 = 3.200 durch 10 Stueck
+        // 5.000 - 1.000 Coins - 5 mal 160 = 3.200 durch 10 Stück
         assertEquals(320.0, combined.get(0).ratio(), 1e-9);
-        // Ohne Abzug zaehlt der volle Wert
+        // Ohne Abzug zählt der volle Wert
         assertEquals(500.0, rank(Currency.JUNK_COMBINED, false, ring).get(0).ratio(), 1e-9);
     }
 
@@ -145,7 +145,7 @@ class ShopValueJunkerTest {
 
     @Test
     void theOtherShopsAreNotTouched() {
-        // Ein Stueck mit zwei Waehrungen im Fear Mongerer verhaelt sich wie bisher: mit Abzug raus, ohne Abzug in beiden Listen
+        // Ein Stück mit zwei Währungen im Fear Mongerer verhält sich wie bisher: mit Abzug raus, ohne Abzug in beiden Listen
         Offer candy = offer("Candy Thing", "PLAIN", new Cost("Green Candy", 10), new Cost("Purple Candy", 20));
         assertTrue(rank(Currency.GREEN_CANDY, true, candy).isEmpty());
         assertEquals(1, rank(Currency.GREEN_CANDY, false, candy).size());

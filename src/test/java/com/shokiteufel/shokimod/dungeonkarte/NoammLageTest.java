@@ -50,13 +50,13 @@ class NoammLageTest {
 
     @Test
     void noammCountsInAReferenceResolutionOf960By540() {
-        // GUI-Groesse 2 auf Full HD = 960 x 540: Faktor 1, sonst weicht die Lage ab
+        // GUI-Größe 2 auf Full HD = 960 x 540: Faktor 1, sonst weicht die Lage ab
         assertEquals(1f, NoammLage.referenzFaktor(960, 540));
-        // GUI-Groesse 3 auf Full HD = 640 x 360: seine Koordinaten schrumpfen auf zwei Drittel
+        // GUI-Größe 3 auf Full HD = 640 x 360: seine Koordinaten schrumpfen auf zwei Drittel
         assertEquals(2f / 3f, NoammLage.referenzFaktor(640, 360), 0.0001f);
-        // GUI-Groesse 1 auf Full HD = 1920 x 1080: doppelt
+        // GUI-Größe 1 auf Full HD = 1920 x 1080: doppelt
         assertEquals(2f, NoammLage.referenzFaktor(1920, 1080));
-        // Das kleinere Verhaeltnis gilt: ein breites Fenster wird von der Hoehe begrenzt
+        // Das kleinere Verhältnis gilt: ein breites Fenster wird von der Höhe begrenzt
         assertEquals(1f, NoammLage.referenzFaktor(1280, 540));
         assertEquals(1f, NoammLage.referenzFaktor(0, 0), "ohne Fenstermasse: nicht umrechnen");
     }
@@ -123,7 +123,7 @@ class NoammLageTest {
 
     @Test
     void theChangeValueMovesWhenNoammSavesItsConfig(@TempDir Path config) throws IOException {
-        // Noamm schreibt beim Schliessen seines HUD-Editors (/na hud): die Funny Map fragt das jede Sekunde und liest dann neu
+        // Noamm schreibt beim Schließen seines HUD-Editors (/na hud): die Funny Map fragt das jede Sekunde und liest dann neu
         Path datei = config.resolve("NoammAddons").resolve("config.json");
         schreiben(datei, CONFIG);
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(1_000_000L));
@@ -171,7 +171,7 @@ class NoammLageTest {
         // Nach dem Vergessen (neue Welt) wird neu aufgelistet und die Datei gefunden
         NoammLage.gemerktesVergessen();
         assertEquals(3_000_000L, NoammLage.aenderungGemerkt(config));
-        // Eine gefundene Datei: die Zeit wird weiter jedes Mal gefragt (zwei Abfragen), nur das Auflisten entfaellt
+        // Eine gefundene Datei: die Zeit wird weiter jedes Mal gefragt (zwei Abfragen), nur das Auflisten entfällt
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(4_000_000L));
         assertEquals(4_000_000L, NoammLage.aenderungGemerkt(config));
         NoammLage.gemerktesVergessen();

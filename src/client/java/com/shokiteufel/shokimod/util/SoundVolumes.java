@@ -6,15 +6,15 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Die Lautstaerke je Sounddatei im Ordner (config/shokimod/sounds), eingestellt im Fenster "Sound Settings" unter Alerts.
+ * Die Lautstärke je Sounddatei im Ordner (config/shokimod/sounds), eingestellt im Fenster "Sound Settings" unter Alerts.
  *
- * Sie gilt fuer die Datei, nicht fuer eine Regel: CustomSoundPlayer.play schickt jeden Ton einer Datei durch diesen Faktor, ganz gleich
+ * Sie gilt für die Datei, nicht für eine Regel: CustomSoundPlayer.play schickt jeden Ton einer Datei durch diesen Faktor, ganz gleich
  * wer ihn spielt - Chatregel, seltener Fund, Contest, Deployable. Ist eine Datei insgesamt zu laut, dreht man sie einmal herunter und
- * nicht in jeder Regel. Der Faktor kommt zum Alert Volume (AlertVolume) und zur Lautstaerke der einzelnen Regel hinzu und ersetzt
+ * nicht in jeder Regel. Der Faktor kommt zum Alert Volume (AlertVolume) und zur Lautstärke der einzelnen Regel hinzu und ersetzt
  * beides nicht.
  *
  * Gespeichert wird nur, was von 100 abweicht - eine Datei ohne Eintrag spielt wie immer. Der Bereich ist 0 bis 100: Der Regler
- * macht eine Datei leiser, nie lauter, denn der Abspieler deckelt jede Lautstaerke bei 1,0 (CustomSoundPlayer.applyVolume).
+ * macht eine Datei leiser, nie lauter, denn der Abspieler deckelt jede Lautstärke bei 1,0 (CustomSoundPlayer.applyVolume).
  */
 public final class SoundVolumes {
 
@@ -31,7 +31,7 @@ public final class SoundVolumes {
         return Math.max(0, Math.min(FULL, percent));
     }
 
-    /** Die Lautstaerke dieser Datei in Prozent, 0 bis 100; ohne Eintrag 100 */
+    /** Die Lautstärke dieser Datei in Prozent, 0 bis 100; ohne Eintrag 100 */
     public static int percent(String fileName) {
         if (fileName == null || fileName.isBlank()) return FULL;
         Map<String, Integer> map = table();
@@ -39,7 +39,7 @@ public final class SoundVolumes {
 
         Integer found = map.get(fileName);
         if (found == null) {
-            // Windows unterscheidet bei Dateinamen nicht zwischen gross und klein
+            // Windows unterscheidet bei Dateinamen nicht zwischen groß und klein
             for (Map.Entry<String, Integer> entry : map.entrySet()) {
                 if (entry.getKey().equalsIgnoreCase(fileName)) {
                     found = entry.getValue();
@@ -50,12 +50,12 @@ public final class SoundVolumes {
         return found == null ? FULL : clamp(found);
     }
 
-    /** Der Faktor fuer den Abspieler, 0,0 bis 1,0 */
+    /** Der Faktor für den Abspieler, 0,0 bis 1,0 */
     public static float factor(String fileName) {
         return percent(fileName) / 100f;
     }
 
-    /** Stellt die Lautstaerke einer Datei ein; 100 loescht den Eintrag */
+    /** Stellt die Lautstärke einer Datei ein; 100 löscht den Eintrag */
     public static void set(String fileName, int percent) {
         if (fileName == null || fileName.isBlank()) return;
         Map<String, Integer> map = table();

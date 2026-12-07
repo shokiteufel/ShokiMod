@@ -7,14 +7,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat (Teil 4) > Player Messages > Part Order: was die Tab-Liste ueber die Spieler weiss, die die Chatzeile nicht sagt - ob einer Ironman spielt (das Zeichen
- * {@code ♲} hinter dem Namen) und, auf der Crimson Isle, zu welcher Fraktion er gehoert (Barbar {@code ⚒}, Magier {@code ቾ}).
+ * Chat (Teil 4) > Player Messages > Part Order: was die Tab-Liste über die Spieler weiß, die die Chatzeile nicht sagt - ob einer Ironman spielt (das Zeichen
+ * {@code ♲} hinter dem Namen) und, auf der Crimson Isle, zu welcher Fraktion er gehört (Barbar {@code ⚒}, Magier {@code ቾ}).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code AdvancedPlayerList}: {@code levelPattern}, {@code readPlayerData}, {@code CrimsonIsleFaction}). Von dort stammen die Regel
- * (eine Zeile mit {@code [Stufe] Name ...}, ohne "SB Level"), die Stelle des Namens (das Wort hinter der Stufe, bei einem Rang in Klammern das uebernaechste) und die
- * Zeichen. Die Umsetzung ist eigene Arbeit: Java, gelesen wird der Klartext der Zeilen, die {@code TabListScanner} schon vorhaelt.
+ * (eine Zeile mit {@code [Stufe] Name ...}, ohne "SB Level"), die Stelle des Namens (das Wort hinter der Stufe, bei einem Rang in Klammern das übernächste) und die
+ * Zeichen. Die Umsetzung ist eigene Arbeit: Java, gelesen wird der Klartext der Zeilen, die {@code TabListScanner} schon vorhält.
  *
- * <p>Nicht gebaut: das Bingo-Rang-Zeichen (Teil "Bingo Level"). SkyHanni liest die Zeichen und ihre Raenge aus einer Datei seines Repos ({@code BingoRanks}), die nicht
+ * <p>Nicht gebaut: das Bingo-Rang-Zeichen (Teil "Bingo Level"). SkyHanni liest die Zeichen und ihre Ränge aus einer Datei seines Repos ({@code BingoRanks}), die nicht
  * im Quelltext liegt.
  */
 public final class TabPlayers {
@@ -22,7 +22,7 @@ public final class TabPlayers {
     /** Die Fraktion auf der Crimson Isle */
     public enum Faction { NONE, BARBARIAN, MAGE }
 
-    /** Was ueber einen Spieler bekannt ist */
+    /** Was über einen Spieler bekannt ist */
     public record Extra(boolean ironman, Faction faction) {
     }
 
@@ -37,7 +37,7 @@ public final class TabPlayers {
      *
      * @param lines       die Zeilen
      * @param crimsonIsle ob man auf der Crimson Isle steht (nur dort gibt es Fraktionen)
-     * @return je Spielername, was die Liste ueber ihn sagt; leer, wenn nichts da ist
+     * @return je Spielername, was die Liste über ihn sagt; leer, wenn nichts da ist
      */
     public static Map<String, Extra> read(List<String> lines, boolean crimsonIsle) {
         if (lines == null || lines.isEmpty()) return Map.of();
@@ -47,7 +47,7 @@ public final class TabPlayers {
             Matcher m = LEVEL_LINE.matcher(line);
             if (!m.matches()) continue;
             String[] words = m.group(2).split(" ");
-            // Ein Rang in Klammern steht vor dem Namen: der Name ist dann das naechste Wort
+            // Ein Rang in Klammern steht vor dem Namen: der Name ist dann das nächste Wort
             int index = m.group(2).contains("[") ? 1 : 0;
             if (index >= words.length) continue;
             String name = words[index];
@@ -66,7 +66,7 @@ public final class TabPlayers {
     }
 
     /**
-     * Der Spielername aus dem Namen einer Chatzeile ("[MVP+] lrg89" oder "lrg89"): Bei mehr als einem Wort das zweite, sonst das erste; ein {@code 's} faellt weg.
+     * Der Spielername aus dem Namen einer Chatzeile ("[MVP+] lrg89" oder "lrg89"): Bei mehr als einem Wort das zweite, sonst das erste; ein {@code 's} fällt weg.
      */
     public static String nameOf(String author) {
         String[] split = author.trim().split(" ");

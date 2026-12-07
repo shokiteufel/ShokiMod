@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Skill progress und sein Balken liegen bei Inventar, Kiste und Storage UNTER dem Fenster (Meldung des Users, 4.12., Bild des Skysoft-Lagers mit der Zeile "[105] +901.4 Fishing" und dem roten Balken
- * darueber: "exp bar soll unter inv. und storage sein"). Das Zeichnen braucht das Spiel; geprueft wird hier, wer in welchem Durchgang gezeichnet wird.
+ * darüber: "exp bar soll unter inv. und storage sein"). Das Zeichnen braucht das Spiel; geprüft wird hier, wer in welchem Durchgang gezeichnet wird.
  */
 class SafariHudBelowWindowsTest {
 

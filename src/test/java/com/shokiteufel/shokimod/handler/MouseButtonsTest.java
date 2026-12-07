@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * Die Maustasten auf 26.3: Das Spiel zaehlt sie nach SDL (links = 1, Mitte = 2, rechts = 3), nicht mehr nach GLFW (links = 0, rechts = 1). Bis 2.5.18 stand in
- * Copy Chat und im HUD-Editor "button() == 1" fuer rechts - dort traf es die LINKE Taste.
+ * Die Maustasten auf 26.3: Das Spiel zählt sie nach SDL (links = 1, Mitte = 2, rechts = 3), nicht mehr nach GLFW (links = 0, rechts = 1). Bis 2.5.18 stand in
+ * Copy Chat und im HUD-Editor "button() == 1" für rechts - dort traf es die LINKE Taste.
  */
 class MouseButtonsTest {
 
     @Test
     void thisGameVersionCountsTheButtonsTheSdlWay() {
-        // Der Anker: aendert eine kuenftige Version die Zahlen wieder, soll dieser Test auffallen, bevor ein Klick danebengeht
+        // Der Anker: ändert eine künftige Version die Zahlen wieder, soll dieser Test auffallen, bevor ein Klick danebengeht
         assertEquals(1, InputConstants.MOUSE_BUTTON_LEFT);
         assertEquals(2, InputConstants.MOUSE_BUTTON_MIDDLE);
         assertEquals(3, InputConstants.MOUSE_BUTTON_RIGHT);
@@ -54,7 +54,7 @@ class MouseButtonsTest {
     }
 
     /**
-     * Wacht darueber, dass keine Stelle der Mod wieder eine Maustaste als Zahl vergleicht ("button() == 1", "!= 0" ...): Das ging bei der Umstellung auf SDL still
+     * Wacht darüber, dass keine Stelle der Mod wieder eine Maustaste als Zahl vergleicht ("button() == 1", "!= 0" ...): Das ging bei der Umstellung auf SDL still
      * schief. Wer die Taste braucht, fragt MouseButtons.
      */
     @Test

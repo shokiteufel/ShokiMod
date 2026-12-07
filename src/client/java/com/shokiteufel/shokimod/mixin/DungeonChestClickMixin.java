@@ -14,14 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Meldet jeden Klick auf einen Platz in einem Container-Fenster.
  *
- * Gebraucht fuer die Belohnungstruhen: Beute und Preis stehen nur im Fenster, und der
+ * Gebraucht für die Belohnungstruhen: Beute und Preis stehen nur im Fenster, und der
  * Augenblick, in dem sie ausgegeben werden, ist der Klick auf "Open Reward Chest".
  * Der Mixin liest nur und greift nicht ein.
  *
- * Die Signatur steht vollstaendig im Ziel: Auf 26.3 gibt es in AbstractContainerScreen zwei Methoden namens slotClicked (eine private mit
- * MouseButtonEvent statt der Maustaste als int). Mit dem blossen Namen versucht Mixin, beide zu bestuecken, und bricht bei der zweiten mit
- * "Invalid descriptor" ab - das stuerzt das Spiel beim Start ab, auch mit require = 0. Mit der Signatur trifft der Mixin nur die richtige
- * Methode; fehlt sie in einer anderen Spielversion, wird er (wegen require = 0) uebersprungen, statt das Spiel zu beenden.
+ * Die Signatur steht vollständig im Ziel: Auf 26.3 gibt es in AbstractContainerScreen zwei Methoden namens slotClicked (eine private mit
+ * MouseButtonEvent statt der Maustaste als int). Mit dem bloßen Namen versucht Mixin, beide zu bestücken, und bricht bei der zweiten mit
+ * "Invalid descriptor" ab - das stürzt das Spiel beim Start ab, auch mit require = 0. Mit der Signatur trifft der Mixin nur die richtige
+ * Methode; fehlt sie in einer anderen Spielversion, wird er (wegen require = 0) übersprungen, statt das Spiel zu beenden.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class DungeonChestClickMixin {

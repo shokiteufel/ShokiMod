@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Rueckfall fuer die Kaesten (2.9.13): Skysofts Lager-Uebersicht bricht {@code Screen.extractRenderState} ab, der Einsprung am Ende lief dort nie. Das Mixin laesst sich im Test
- * nicht anwenden - hier steht, was ohne Spiel pruefbar ist: Gibt es die Methode in der echten Klasse noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer
+ * Der Rückfall für die Kästen (2.9.13): Skysofts Lager-Übersicht bricht {@code Screen.extractRenderState} ab, der Einsprung am Ende lief dort nie. Das Mixin lässt sich im Test
+ * nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methode in der echten Klasse noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer
  * Konfiguration, die nicht zwingend ist.
  */
 class ScreenFallbackMixinTest {

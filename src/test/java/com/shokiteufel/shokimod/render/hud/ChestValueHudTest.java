@@ -41,11 +41,11 @@ class ChestValueHudTest {
         assertEquals(ChestValueHud.sample().rows().size() + 1, lines.size());
     }
 
-    // ------------------------------------------------------------------ eine Uebersicht, die die Plaetze verschiebt (Skysoft, Skyblocker)
+    // ------------------------------------------------------------------ eine Übersicht, die die Plätze verschiebt (Skysoft, Skyblocker)
 
     @Test
     void theSlotsOfAnOrdinaryChestAreInsideTheWindow() {
-        // Die Plaetze einer Truhe: Spalten bei 8 + 18 * n, Reihen ab 18 (die Reihen der Truhe) - sechs Reihen gehen bis 18 + 5 * 18 = 108
+        // Die Plätze einer Truhe: Spalten bei 8 + 18 * n, Reihen ab 18 (die Reihen der Truhe) - sechs Reihen gehen bis 18 + 5 * 18 = 108
         for (int row = 0; row < 6; row++) {
             for (int column = 0; column < 9; column++) {
                 assertFalse(ChestValueHud.slotOutside(8 + column * 18, 18 + row * 18), "Spalte " + column + " Reihe " + row);

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Taste fuer den HUD-Editor (HUD > Editor key, 29.11.2026): von Haus aus keine Taste, einmal je Druck, nur ohne offenes Fenster, und keine Funktion der 26.3-Umstellung */
+/** Die Taste für den HUD-Editor (HUD > Editor key, 29.11.2026): von Haus aus keine Taste, einmal je Druck, nur ohne offenes Fenster, und keine Funktion der 26.3-Umstellung */
 class HudEditorKeyTest {
 
     @AfterEach

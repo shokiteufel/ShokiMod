@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): die Zeit ueber dem Angelhaken gross auf dem Bildschirm, wie bei SkyHanni ("Fishing Hook Display").
+ * Wunsch des Users (26.11.): die Zeit über dem Angelhaken groß auf dem Bildschirm, wie bei SkyHanni ("Fishing Hook Display").
  *
- * Die Regel von dort: Der Name des Ruestungsstaenders am Haken ist entweder gelb und fett eine Zahl ("3.0") oder ein "!!!" in beliebiger
+ * Die Regel von dort: Der Name des Rüstungsständers am Haken ist entweder gelb und fett eine Zahl ("3.0") oder ein "!!!" in beliebiger
  * Farbe. Alles andere (Schadenszahlen, Mob-Namen) ist es nicht.
  */
 class FishingHookDisplayTest {

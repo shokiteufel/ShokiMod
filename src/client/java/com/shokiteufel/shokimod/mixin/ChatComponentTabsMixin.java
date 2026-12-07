@@ -16,17 +16,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.util.function.Predicate;
 
 /**
- * Chat > Chat Tabs: die Einspruenge am Verlauf des Chats ({@code ChatComponent}). Am Bytecode von 26.3 nachgesehen:
+ * Chat > Chat Tabs: die Einsprünge am Verlauf des Chats ({@code ChatComponent}). Am Bytecode von 26.3 nachgesehen:
  *
  * <ul>
  *   <li>{@code addMessage} baut die Zeile, fragt den Filter ({@code visibleMessageFilter.test}) und schreibt sie NUR bei "ja" in die Anzeige und in den Verlauf; eine abgelehnte Zeile ist
- *       fuer immer weg. Mit einem Reiter als Filter fehlte sie dann im Reiter All. Der erste Einsprung ersetzt die Frage: Solange ein Reiter gilt, kommt die Zeile in jedem Fall in den
+ *       für immer weg. Mit einem Reiter als Filter fehlte sie dann im Reiter All. Der erste Einsprung ersetzt die Frage: Solange ein Reiter gilt, kommt die Zeile in jedem Fall in den
  *       Verlauf; der zweite zeigt sie nur dann in der Anzeige, wenn der Filter sie wollte.</li>
  *   <li>{@code addMessageToQueue} (der Verlauf) und {@code addMessageToDisplayQueue} (die Anzeige) schneiden bei hundert ab; mit Reitern bleibt mehr stehen ({@link ChatTabs#historyLimit()}).</li>
  * </ul>
  *
  * <p>Vorbild: Skysofts {@code ChatComponentMixin} (am Klon gelesen); dort ist es mit {@code WrapOperation} geschrieben, hier mit {@code Redirect} und einem Merker, damit es ohne MixinExtras
- * geht. Die Zeile wird auf dem Haupt-Thread hinzugefuegt, ein Merker je Chat genuegt.
+ * geht. Die Zeile wird auf dem Haupt-Thread hinzugefügt, ein Merker je Chat genügt.
  *
  * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-chattabs.mixins.json}, in {@code fabric.mod.json} eingetragen): Passt eine Stelle in einer Version nicht, fehlen nur die Reiter
  * - der Start bricht nicht ab. Wichtiger: {@link ChatTabs} setzt den Filter erst, wenn der erste Einsprung gerufen hat ({@link ChatTabs#noteStorageHook()}); greift er nicht, geht keine
@@ -38,7 +38,7 @@ public abstract class ChatComponentTabsMixin {
     @Shadow
     protected abstract void addMessageToDisplayQueue(GuiMessage message);
 
-    /** Wollte der Filter die Zeile, die gerade hinzugefuegt wird? */
+    /** Wollte der Filter die Zeile, die gerade hinzugefügt wird? */
     @Unique
     private boolean shokimod$lastWanted = true;
 

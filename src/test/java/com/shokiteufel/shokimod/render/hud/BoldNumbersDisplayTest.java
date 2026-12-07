@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers an den Anzeigestellen, die fertige Texte bekommen: die Beispiele der Kaesten (Einkaufsliste, Estimated Item Value, Best sell method) und die
+ * HUD > Bold numbers an den Anzeigestellen, die fertige Texte bekommen: die Beispiele der Kästen (Einkaufsliste, Estimated Item Value, Best sell method) und die
  * Zeile des NPC Daily Limit. Die Texte der Beispiele selbst bleiben die alten; fett wird erst beim Bau des Kastens.
  */
 class BoldNumbersDisplayTest {

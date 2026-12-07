@@ -12,7 +12,7 @@ class SackZeilenTest {
 
     @org.junit.jupiter.api.Test
     void theCutOffRestIsReadAsItsOwnAmount() {
-        // Mitschnitt 09.11. 13:18:33: Hypixel zeigt hoechstens etwa fuenfzehn Posten und nennt den Rest nur als Zahl
+        // Mitschnitt 09.11. 13:18:33: Hypixel zeigt höchstens etwa fünfzehn Posten und nennt den Rest nur als Zahl
         SackZeilen.Meldung m = SackZeilen.lesen("[Sacks] +254 items, -13 items. (Last 30s.)", List.of(
                 "Added items:\n  +9 Chum (Fishing Sack)\n  +2 Dark Bait (Bait Sack)\n  +36 other items.\n\nRemoved items:\n  -13 Whale Bait (Bait Sack)"));
         assertEquals(2, m.hinzu().size());

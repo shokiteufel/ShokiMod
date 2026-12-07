@@ -116,7 +116,7 @@ Die gesamte Safari-Seite geht auf crittermod zurück.
 | Order icons (seit 2.6.10) | Die kleinen Zeichen oben links im Feld eines Auftrags in „Your/Co-op Bazaar Orders“ (`BazaarHelpers.iconFor`, `WindowHighlights.markIcon`/`onSlotDrawn`; Einstellung „Order icons“ in `BazaarHelpersCategory`): Skyblockers `BazaarHelper`. Regeln: Liegt etwas zum Abholen bereit (die letzte Zeile der Beschreibung ist „Click to claim!“) und steht „Filled: … n%“ da, so ist es ein gelbes Prozentzeichen unter hundert Prozent und ein grünes Häkchen bei hundert; sonst ein roter Wecker bei „Expired!“ und ein gelber bei „Expires in …“; Farben 0xE6BA0B, 0x1EE60B, 0xE60B1E, fett. Eigene Zutaten: die Zeichen kommen aus dem Einlesen des Fensters (alle fünf Ticks) statt aus Skyblockers Slot-Text-Mechanismus und werden mit dem Einsprung in `extractSlot` nach dem Stück gezeichnet (75 Prozent der Schriftgröße); sie gelten nur für Plätze, die „BUY …“ oder „SELL …“ heißen. Die Füllung des „Order helper“ ist seit 2.6.10 gleichmäßig und deckend wie bei SkyHanni (`Slot.highlight`), vorher durchscheinend mit hartem Rand |
 | Calendar real time (seit 2.8.19) | Die graue Zeile mit dem Datum unter „Starts in:“ im Fenster „Calendar and Events“ (`CalendarRealTime`, `CalendarDates`; Einstellung `CalendarRealTimeCategory`): Skyblockers `DateCalculatorTooltip` (Abschnitt `Events`, Einstellung „Enable Date Calculator“). Der User kannte sie als Funktion von SkyHanni; SkyHanni hat sie nicht (am 01.12.2026 im Quelltext gesucht), sie kommt von Skyblocker. Regeln: Die Zeit aus „Starts in: 1d 14h 58m 9s“ wird zur jetzigen Uhrzeit gezählt, 30 Sekunden kommen dazu und auf die Minute wird abgeschnitten (also auf die nächste Minute gerundet); die Zeile steht direkt unter „Starts in:“, grau und schräg, in der Schreibweise „Wed Dec 2 2026 07:55“ in der Zeitzone des Rechners. Eigene Zutaten: Der Bezugspunkt wird je Ereignis gemerkt (das Datum wandert nicht, wenn man länger mit der Maus auf dem Ereignis bleibt; ändert Hypixel den Text, gilt der neue Augenblick), das Rechnen steht ohne Minecraft in `CalendarDates` und ist getestet, ein Schalter „24-hour clock“ (Vorgabe an), und die Funktion ist von Haus aus aus. **Nicht übernommen:** der zweite Teil von Skyblockers `DateCalculatorTooltip` (die Monatsansicht „Autumn, Year 498“, wo bei jedem Tag das Datum steht) |
 | Pet level number (seit 2.9.0) | Die kleine Zahl mit der Stufe auf Pets, die noch nicht fertig sind (`PetLevelNumbers`; Einstellung `PetLevelCategory`): Skyblockers `PetLevelAdder` und `ChoosePetLevelAdder` und SkyHannis „Item Number“ „Pet level“ (`ItemDisplayOverlayFeatures`, `PET_LEVEL`) - beide haben es, der User wusste nicht, bei welcher Mod er es gesehen hatte. Regeln: Die Stufe steht im Namen des Pets („[Lvl 87] Enderman“); bei der Höchststufe steht keine Zahl; Skyblocker schreibt sie in der Farbe CREAM (0xFFDDC1), SkyHanni rechnet die Stufe aus der Erfahrung des Pets und vergleicht sie mit der Höchststufe der Art. Eigene Zutaten: die Zahl steht unten rechts im Platz wie bei „Book level“ (bei Skyblocker oben links, im Fenster „Choose Pet“ unten rechts; seit 2.9.3 liest die Mod dort die Stufe wie `ChoosePetLevelAdder` aus der Zeile „Equip:“ der Beschreibung und verlangt keine SkyBlock-Kennung am Kopf); die Höchststufe kommt nicht aus einer Namensregel im Code (Skyblocker: „Dragon“ im Namen, aber nicht „Ender Dragon“, sonst 100 oder 200 als fertig), sondern aus denselben Pet-Tabellen, aus denen auch der Pet-Gewinn rechnet (`PetLevels`, NotEnoughUpdates-Verzeichnis: Golden, Jade und Rose Dragon 200); fehlen die Tabellen noch, bekommt ein Pet ab 100 vorerst keine Zahl; das Rechnen steht ohne Minecraft in `PetLevelNumbers` und ist getestet; die Funktion ist von Haus aus aus. **Nicht übernommen:** SkyHannis Bedingung „mehr als 10 Erfahrung oder im Pet-Menü“ (ein Pet mit der Stufe 1 bekommt hier überall seine „1“), die Stufe aus der Erfahrung und die Zahl oben links |
-| Command Aliases | Der zweite Reiter des Fensters `/shoki shortcut` (`CommandAlias`, `CommandAliasHandler`, `ShortcutScreen`; die Liste `aliases` der Config): Skyblockers „Shortcuts“, Gruppe „Command Shortcuts“ (`Shortcuts.modifyCommand`, `ShortcutsConfigScreen`). Regel: Ein kurzer Befehl wird beim Abschicken durch einen anderen ersetzt (`/g` schickt `/warp garden`), über `ClientSendMessageEvents.MODIFY_COMMAND`. Eigene Zutaten: Was hinter dem Alias steht, wird angehängt (bei Skyblocker gilt ein Eintrag nur für den ganzen Befehl; das Anhängen entspricht dort der Gruppe „Command Arg Shortcuts“), Gross und Klein und ein Schrägstrich davor zählen nicht, ein Alias darf aus mehreren Wörtern bestehen (der längste gewinnt), es wird nur einmal ersetzt (keine Kette, keine Schleife), und derselbe Haken wie bei den Tasten: von zwei gleichen Aliasen gilt nur das mit Haken (bei Skyblocker sperrt ein Doppelter den Knopf „Done“); der Reiter ist ein Teil des vorhandenen Fensters statt einer Liste mit Gruppen. **Nicht übernommen:** Skyblockers Vorgabeliste (`/s`, `/i`, `/h`, `/ga` ...: hier startet die Liste leer), die Wortersetzung in jedem Wort eines Befehls, die Rückfrage beim Löschen und beim Schliessen mit Änderungen, und die Befehlsvorschläge für die Aliase (Skyblocker meldet sie als Client-Befehle an) |
+| Command Aliases | Der zweite Reiter des Fensters `/shoki shortcut` (`CommandAlias`, `CommandAliasHandler`, `ShortcutScreen`; die Liste `aliases` der Config): Skyblockers „Shortcuts“, Gruppe „Command Shortcuts“ (`Shortcuts.modifyCommand`, `ShortcutsConfigScreen`). Regel: Ein kurzer Befehl wird beim Abschicken durch einen anderen ersetzt (`/g` schickt `/warp garden`), über `ClientSendMessageEvents.MODIFY_COMMAND`. Eigene Zutaten: Was hinter dem Alias steht, wird angehängt (bei Skyblocker gilt ein Eintrag nur für den ganzen Befehl; das Anhängen entspricht dort der Gruppe „Command Arg Shortcuts“), Groß und Klein und ein Schrägstrich davor zählen nicht, ein Alias darf aus mehreren Wörtern bestehen (der längste gewinnt), es wird nur einmal ersetzt (keine Kette, keine Schleife), und derselbe Haken wie bei den Tasten: von zwei gleichen Aliasen gilt nur das mit Haken (bei Skyblocker sperrt ein Doppelter den Knopf „Done“); der Reiter ist ein Teil des vorhandenen Fensters statt einer Liste mit Gruppen. **Nicht übernommen:** Skyblockers Vorgabeliste (`/s`, `/i`, `/h`, `/ga` ...: hier startet die Liste leer), die Wortersetzung in jedem Wort eines Befehls, die Rückfrage beim Löschen und beim Schließen mit Änderungen, und die Befehlsvorschläge für die Aliase (Skyblocker meldet sie als Client-Befehle an) |
 | Search overlay (seit 2.11.7) | Das Fenster statt des Suchschildes im Basar und im Auktionshaus, mit Vorschlägen und den letzten Suchen (`SearchOverlay`, `SearchOverlayRules`, `SearchOverlayScreen`, `SearchOverlayMixin`; Einstellung `SearchOverlayCategory`): Skyblockers „AH/BZ Search Overlay“ (`SearchOverManager`, `OverlayScreen`, `LocalPlayerMixin`, am Klon gelesen, Stand 23.11.2026; Wunsch des Users mit dem Bild der Einstellung). Regeln: Das Suchschild von Hypixel trägt in der vierten Zeile „Enter query“; die ersten beiden Zeilen nehmen die Eingabe (je bis zu fünfzehn Zeichen, am letzten Leerzeichen getrennt, nie mitten im Wort); ob es der Basar oder das Auktionshaus ist, sagt der Titel des Fensters dahinter („Bazaar“, „Auction“, „Cosmetics“); der Einsprung ist der Anfang von `LocalPlayer.openTextEdit`; eine Suche, die mit „null“ beginnt, geht in Anführungszeichen. Kein Code übernommen: eigenes Java. **Abweichungen:** kein Museum (der Mod fehlt die Liste der Spenden), keine Befehle `/ahs` und `/bzs`, kein Knopf für Pet-Stufe 100, keine Sterne; die Vorschläge kommen aus der Item-Liste von Hypixel statt aus dem NEU-Repo und stehen mit den Namen, die mit der Eingabe beginnen, zuerst; die Suchen werden in der Config gemerkt. Von Haus aus aus. |
 
 ### SkyOcean (SkyOcean License v1 — Quelltext MIT, meowdding)
@@ -131,17 +131,17 @@ SkyOcean stammt der Gedanke, nicht der Code.
 
 ### SkyblockCollectionTracker (LGPL-2.1-only, ChindeaOne)
 
-Der Gedanke, die Schacht-Marker an eine Bedingung zu haengen: Dort erscheinen die
-Routen nur in Schaechten mit genug Lapis-Leichen. Übernommen ist die Idee, nicht der
+Der Gedanke, die Schacht-Marker an eine Bedingung zu hängen: Dort erscheinen die
+Routen nur in Schächten mit genug Lapis-Leichen. Übernommen ist die Idee, nicht der
 Code — und hier steht die Bedingung nicht fest, sondern je Bauplan mit eigener Zahl
 je Leichen-Sorte (`MineshaftRule`, `MineshaftRuleScreen`).
 
-Dazu der Gedanke, neben Zuwachs und Tempo auch die naechste Stufe der Collection zu
+Dazu der Gedanke, neben Zuwachs und Tempo auch die nächste Stufe der Collection zu
 zeigen und aus dem Tempo zu sagen, wann sie erreicht ist. Wie die Stufe gefunden wird,
-ist hier anders: SCT holt den Stand ueber seinen eigenen Server
-(`api.skyblockcollections.com`, Anmeldung per Mojang-Sitzung) und stellt das Zaehlen ein,
-wenn der nicht erreichbar ist; hier stehen die Stufen in Hypixels eigener, schluessellos
-abrufbarer Liste, die die Mod fuer die Namen ohnehin schon holt (`CollectionData`).
+ist hier anders: SCT holt den Stand über seinen eigenen Server
+(`api.skyblockcollections.com`, Anmeldung per Mojang-Sitzung) und stellt das Zählen ein,
+wenn der nicht erreichbar ist; hier stehen die Stufen in Hypixels eigener, schlüssellos
+abrufbarer Liste, die die Mod für die Namen ohnehin schon holt (`CollectionData`).
 
 ### Meowdding-Repo (MIT, meowdding)
 
@@ -203,55 +203,55 @@ nachgesehen; die Regel gilt, weil RFU sie so hat.
 
 ### NoammAddons (CC0-1.0, Noamm9, `Noamm9/NoammAddons`)
 
-Aus NoammAddons kommt die **Funny Map** (Reiter *Funny Map*), die Suche des Koerpers bei den **Stern-Mobs** (ikohS > Star mobs) und **Lava to Water**
+Aus NoammAddons kommt die **Funny Map** (Reiter *Funny Map*), die Suche des Körpers bei den **Stern-Mobs** (ikohS > Star mobs) und **Lava to Water**
 (ikohS > Lava to Water). Alles ist in Java nachgebaut; die Regeln stammen aus Noamms Quelltext (Zweig `multiversion`, Ordner `features/impl/dungeon/map/` und `utils/dungeons/map/`; die
 Stern-Mobs aus `StarMobESP` im Zweig `26.1.2-legacy`):
 
-- Das Raster (11 x 11, Ursprung -185/-185, Raumabstand 32) und der **Welt-Scan** mit dem Kern-Hash der Blocksaeule (y 140 bis 12; Kisten, Kolben,
-  Wasser, Lava, Feuer und Bretter zaehlen als Luft): `KernHash`, `WeltScanner`.
-- Die **Raumtabelle** `rooms-modern.json` (Zweig `data`, unveraendert als Ressource `dungeonkarte/rooms-modern.json`): `RaumTabelle`.
-- Das Lesen der Hypixel-Karte (Eingangsreihe, Farbnummern, Zustaende, Kalibrierung je Stockwerk): `KartenLeser`.
-- **Position und Groesse** der Karte aus der Config von Noamm (Liste `hud`, Eintrag "Dungeon Map"): `NoammLage`.
-- Stern-Mobs: der Koerper steht eine Entity-ID vor dem Namensschild (beim Withermancer drei): `StarMobTarget.bodyIdOffset`. Am Mitschnitt von Schiggy
-  (09.11.) bei allen 46 Schildern bestaetigt.
+- Das Raster (11 x 11, Ursprung -185/-185, Raumabstand 32) und der **Welt-Scan** mit dem Kern-Hash der Blocksäule (y 140 bis 12; Kisten, Kolben,
+  Wasser, Lava, Feuer und Bretter zählen als Luft): `KernHash`, `WeltScanner`.
+- Die **Raumtabelle** `rooms-modern.json` (Zweig `data`, unverändert als Ressource `dungeonkarte/rooms-modern.json`): `RaumTabelle`.
+- Das Lesen der Hypixel-Karte (Eingangsreihe, Farbnummern, Zustände, Kalibrierung je Stockwerk): `KartenLeser`.
+- **Position und Größe** der Karte aus der Config von Noamm (Liste `hud`, Eintrag "Dungeon Map"): `NoammLage`.
+- Stern-Mobs: der Körper steht eine Entity-ID vor dem Namensschild (beim Withermancer drei): `StarMobTarget.bodyIdOffset`. Am Mitschnitt von Schiggy
+  (09.11.) bei allen 46 Schildern bestätigt.
 - **Lava to Water** (`features/impl/visual/LavaToWater.kt`, `MixinFluidStateModelSet`, `MixinLavaFogEnvironment`, gelesen an Version 1.2.4): Lava bekommt das
-  Fluessigkeits-Modell von Wasser (Einsprung am Rueckgabewert von `FluidStateModelSet.get`), der Lava-Nebel faellt weg ("Hide fog") und auf Wunsch gibt
+  Flüssigkeits-Modell von Wasser (Einsprung am Rückgabewert von `FluidStateModelSet.get`), der Lava-Nebel fällt weg ("Hide fog") und auf Wunsch gibt
   ein Farbton dem Modell und der Sicht in der Lava eine eigene Farbe ("Color tint", Vorgabe 63/118/228). Nachgebaut als `LavaFishing`,
   `FluidStateModelSetMixin` und `LavaFogEnvironmentMixin`. Anders: Auf 26.3 liefert `getBaseColor` einen `Vector3fc` statt eines `int`, und der Nebel setzt
   auch `skyEnd` und `cloudEnd`; die Mixins stehen in einer eigenen, nicht zwingenden Konfiguration (`shokimod-lava.mixins.json`); das Modell mit Farbton
   wird zwischengemerkt statt bei jedem Aufruf neu gebaut; nach einem Wechsel der Einstellung werden die Abschnitte in Sichtweite neu gebaut.
 
-Die Bilder der Funny Map sind die von NoammAddons (CC0): die vier Haekchen (gruen, weiss, Kreuz, Fragezeichen) und der Pfeil des eigenen Spielers
-unter `assets/shokimod/textures/gui/dungeonmap/` (aus `assets/noammaddons/textures/gui/dungeonmap/`, unveraendert). Der Scan endet wie bei ihm, wenn
+Die Bilder der Funny Map sind die von NoammAddons (CC0): die vier Häkchen (grün, weiß, Kreuz, Fragezeichen) und der Pfeil des eigenen Spielers
+unter `assets/shokimod/textures/gui/dungeonmap/` (aus `assets/noammaddons/textures/gui/dungeonmap/`, unverändert). Der Scan endet wie bei ihm, wenn
 alle Chunks geladen waren (`hasScanned`), und die Karte von Hypixel wird nur bei einem Kartenpaket gelesen (`MapUpdater`).
 
-Eigen sind die Darstellung (Flaechen und Text im HUD), die Einstellungen, das Erkennen des Dungeons (wie "Hide Players") und die
+Eigen sind die Darstellung (Flächen und Text im HUD), die Einstellungen, das Erkennen des Dungeons (wie "Hide Players") und die
 Tests an echten Daten.
 
 **Lizenz:** CC0 1.0 Universal (Public Domain; Datei `LICENSE` im Repository). Es gibt keine Bedingungen; die Herkunft steht trotzdem hier.
-**Eine Besonderheit:** Noamm baut seine Karte in zwei Fassungen (`LEGIT` und `CHEAT`). Unentdeckte Raeume zeigt nur die `CHEAT`-Fassung; das ist hier der
+**Eine Besonderheit:** Noamm baut seine Karte in zwei Fassungen (`LEGIT` und `CHEAT`). Unentdeckte Räume zeigt nur die `CHEAT`-Fassung; das ist hier der
 Zweck der Funktion, darum steht sie hinter einem eigenen Schalter (von Haus aus aus) mit einem Hinweis auf die Regeln des Servers.
 
 ### Odin (BSD-3-Clause, Odtheking, `OdinFabric`)
 
 Aus Odin kommen die Funktionen im Reiter **Odin**. Jede ist in Java nachgebaut; die Regel stammt aus Odins Kotlin-Quelltext, und was
-anders ist, steht dabei. Der Lizenztext folgt unten, wie die Lizenz es fuer die ausgelieferte Mod verlangt (Bedingung 2).
+anders ist, steht dabei. Der Lizenztext folgt unten, wie die Lizenz es für die ausgelieferte Mod verlangt (Bedingung 2).
 
 - **Hide Players** (`features/impl/render/HidePlayers.kt`, `EntityRendererMixin`) — Version 1.18.2. Ein Spieler wird nicht gezeichnet, wenn er
   ein echter Spieler ist (Kennung der Version 4; NPCs haben eine andere), nicht man selbst, und entweder alle ausgeblendet werden oder er
-  naeher als die eingestellte Entfernung steht; auf Wunsch nur im Dungeon. Nachgebaut als `HidePlayers` und `HidePlayersMixin`. Anders: Der
+  näher als die eingestellte Entfernung steht; auf Wunsch nur im Dungeon. Nachgebaut als `HidePlayers` und `HidePlayersMixin`. Anders: Der
   Dungeon wird aus der Zeile der Tab-Liste ("Area: ..." oder "Dungeon: ..." mit "Catacombs") **und** aus dem Kasten der Seitenleiste
   gelesen, zweimal je Sekunde zwischengespeichert; der Einsprung versucht beide Formen von `shouldRender` (mit und ohne Teilticks) und steht in
-  einer eigenen, nicht zwingenden Mixin-Konfiguration, damit eine geaenderte Methode das Spiel nicht beim Start abbricht.
+  einer eigenen, nicht zwingenden Mixin-Konfiguration, damit eine geänderte Methode das Spiel nicht beim Start abbricht.
 - **Camera** (`features/impl/render/Camera.kt`) — Version 1.18.3. Steht die Kamera am Ende eines Ticks auf der dritten Person von vorn, wird sie auf
-  die erste Person zurueckgesetzt. Nachgebaut als `FrontCamera`; die Regel ist dieselbe, die Einstellung ist ein Schalter in der Klappe "Camera"
+  die erste Person zurückgesetzt. Nachgebaut als `FrontCamera`; die Regel ist dieselbe, die Einstellung ist ein Schalter in der Klappe "Camera"
   im Reiter Odin.
-- **No Cursor Reset** (`features/impl/skyblock/NoCursorReset.kt`, `MouseHandlerMixin`) — Version 1.18.4. Oeffnet sich ein Kisten-Fenster weniger als die
-  eingestellte Zeit (Standard 150 ms, 0 bis 1000 in Zehnerschritten) nach dem Schliessen des letzten Fensters, wird der Mauszeiger an die Stelle gestellt, an
-  der er beim Schliessen stand, statt in die Mitte. Nachgebaut als `NoCursorReset` und `MouseHandlerMixin`. Anders: Die Zeit nimmt der Mixin beim Schliessen
-  selbst (Odin fuehrt sie jeden Tick nach); die Einspruenge sitzen an den Raendern von `grabMouse` und `releaseMouse` statt mitten in den Methoden; der
-  Zeiger wird ueber GLFW gesetzt (`InputConstants.releaseMouse` gibt es nicht in jeder Version); und welches Fenster sich oeffnet, kommt aus dem Fabric-Ereignis
-  `ScreenEvents.AFTER_INIT`, weil der Zugriff auf das aktuelle Fenster je Version anders heisst.
+- **No Cursor Reset** (`features/impl/skyblock/NoCursorReset.kt`, `MouseHandlerMixin`) — Version 1.18.4. Öffnet sich ein Kisten-Fenster weniger als die
+  eingestellte Zeit (Standard 150 ms, 0 bis 1000 in Zehnerschritten) nach dem Schließen des letzten Fensters, wird der Mauszeiger an die Stelle gestellt, an
+  der er beim Schließen stand, statt in die Mitte. Nachgebaut als `NoCursorReset` und `MouseHandlerMixin`. Anders: Die Zeit nimmt der Mixin beim Schließen
+  selbst (Odin führt sie jeden Tick nach); die Einsprünge sitzen an den Rändern von `grabMouse` und `releaseMouse` statt mitten in den Methoden; der
+  Zeiger wird über GLFW gesetzt (`InputConstants.releaseMouse` gibt es nicht in jeder Version); und welches Fenster sich öffnet, kommt aus dem Fabric-Ereignis
+  `ScreenEvents.AFTER_INIT`, weil der Zugriff auf das aktuelle Fenster je Version anders heißt.
 - **Player Size** und die Ping-Anzeige: siehe weiter unten unter "Nur nachgeschlagen". Seit 1.18.1 steht Player Size als Unterreiter im Reiter Odin.
 
 Der Lizenztext von Odin (Quelle: `LICENSE` im Odin-Repository):
@@ -289,24 +289,24 @@ Der Lizenztext von Odin (Quelle: `LICENSE` im Odin-Repository):
 
 Feesh ist die Fischerei-Mod, aus der die Funktionen unter **Fishing** (Rare catch, Sea creature HP, Trash books, Mute, Out of air, Frozen Blaze) und
 Teile des Profit-Trackers stammen. Die Lizenz ist die **Apache License 2.0**: `LICENSE` im Repository und `"license": "Apache 2.0"` in `fabric.mod.json`
-sagen dasselbe. Der Text ist derselbe wie beim Abschnitt IQ weiter unten und steht dort einmal vollstaendig. Ein eigener Urheberhinweis steht weder in
-Feeshs `LICENSE` (die Vorlage am Ende ist nicht ausgefuellt) noch in den Quelldateien, und es gibt keine NOTICE-Datei; als Autor nennt `fabric.mod.json`
-MoonTheSadFisher. Die Funktionen sind in Java nachgebaut; uebernommen sind nur Daten und Muster, und wo das so ist, steht es bei der Funktion
+sagen dasselbe. Der Text ist derselbe wie beim Abschnitt IQ weiter unten und steht dort einmal vollständig. Ein eigener Urheberhinweis steht weder in
+Feeshs `LICENSE` (die Vorlage am Ende ist nicht ausgefüllt) noch in den Quelldateien, und es gibt keine NOTICE-Datei; als Autor nennt `fabric.mod.json`
+MoonTheSadFisher. Die Funktionen sind in Java nachgebaut; übernommen sind nur Daten und Muster, und wo das so ist, steht es bei der Funktion
 (zum Beispiel die Tabelle der Meeresbewohner bei "Rare catch").
 
-Die aelteren Feesh-Eintraege (Pet-Stufen, Rare catch, HP-Anzeige, Banner, Buecher, Mute, Out of air, Hotspot teilen) stehen weiter unten unter
-"Nur nachgeschlagen"; fuer sie gilt dieselbe Lizenz auf dieselbe Weise.
+Die älteren Feesh-Einträge (Pet-Stufen, Rare catch, HP-Anzeige, Banner, Bücher, Mute, Out of air, Hotspot teilen) stehen weiter unten unter
+"Nur nachgeschlagen"; für sie gilt dieselbe Lizenz auf dieselbe Weise.
 
 - **Frozen Blaze erkennen** (`utils/PlayerUtils.kt`, `isInFrozenBlaze`, `FROZEN_BLAZE_ARMOR_IDS`) — Version 1.18.7. Das Set gilt als getragen, wenn alle vier
-  Ruestungsplaetze ein Stueck der Frozen Blaze tragen: erkannt an der Kennung `FROZEN_BLAZE_HELMET`, `_CHESTPLATE`, `_LEGGINGS` oder `_BOOTS`, ersatzweise am Namen,
-  und das alle fuenf Ticks statt bei jeder Abfrage. Nachgebaut als `FrozenBlaze`. Anders: Die Erkennung laeuft nur, solange eine der Funktionen unter
-  Fishing > Frozen Blaze an ist. Darauf setzt die erste eigene Funktion dieses Unterreiters auf, "Hide players": Wer das Set traegt, sieht keine anderen
+  Rüstungsplätze ein Stück der Frozen Blaze tragen: erkannt an der Kennung `FROZEN_BLAZE_HELMET`, `_CHESTPLATE`, `_LEGGINGS` oder `_BOOTS`, ersatzweise am Namen,
+  und das alle fünf Ticks statt bei jeder Abfrage. Nachgebaut als `FrozenBlaze`. Anders: Die Erkennung läuft nur, solange eine der Funktionen unter
+  Fishing > Frozen Blaze an ist. Darauf setzt die erste eigene Funktion dieses Unterreiters auf, "Hide players": Wer das Set trägt, sieht keine anderen
   Spieler (Feesh blendet an dieser Stelle nur Chatzeilen aus; das Ausblenden der Spieler ist eigen und nutzt den Einsprung von "Hide Players" aus dem Reiter Odin).
 - **Hide lootshare messages when in Frozen Blaze armor** (`features/chat/HideLootshareMessages.kt`, `settings/categories/Chat.kt`) — Version 1.18.8. Solange das ganze
-  Set getragen wird, werden die Chatzeilen "LOOT SHARE You received ... for assisting <Spieler>!" ausgeblendet, die jeder Kill der Party bringt. Feesh hat dafuer ein
+  Set getragen wird, werden die Chatzeilen "LOOT SHARE You received ... for assisting <Spieler>!" ausgeblendet, die jeder Kill der Party bringt. Feesh hat dafür ein
   Muster (`LOOTSHARE_ASSIST_PATTERN`) und blendet nur diese Zeilen aus - das README sagt zwar "all LOOT SHARE messages", der Quelltext tut es nicht; hier gilt der
   Quelltext. Nachgebaut als `FrozenBlaze.hidesLootshare`. Anders: Das Muster kennt auch die Schreibweise, die Hypixel heute verwendet (ein Ausrufezeichen hinter "LOOT SHARE",
-  ein Zaehler in Klammern am Ende), und die Zeile wird erst ausgeblendet, nachdem der Jagd-Zaehler und der Rare-Loot-Alarm sie gelesen haben - bei Shards ist sie die einzige
+  ein Zähler in Klammern am Ende), und die Zeile wird erst ausgeblendet, nachdem der Jagd-Zähler und der Rare-Loot-Alarm sie gelesen haben - bei Shards ist sie die einzige
   Meldung. Die Zeilen "from ... catching ..." bleiben.
 - **Nearby rare** (`features/overlays/SeaCreatureHpTracker.kt`, `utils/EntityUtils.kt`: Namensschild "[Lv600] Name 69M/100M", Mob-Kennung = Kennung des Schildes minus eins) — Version 1.18.12.
   Die Erkennung der Bewohner aus den Namensschildern ist die der HP-Anzeige (siehe unten, "die HP-Anzeige der Meeresbewohner"), nachgebaut als `SeaCreatureHp.parse`.
@@ -321,18 +321,18 @@ Geschriebene ist eigene Arbeit**: Java statt Kotlin, eigener Aufbau über die K�
 Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dieser Mod.
 
 - **Fishing > Lava to Water** (`LavaFishing`, `FluidStateModelSetMixin`): SkyHanni „Lava Replacement" (`LavaReplacement`, `LavaReplacementConfig`, `MixinFluidStateModelSet`). Regel: Lava, stehend und
-  fliessend, bekommt das Modell von Wasser in der undurchsichtigen Schicht (man sieht nicht hindurch); nur in SkyBlock, überall oder nur auf den gewählten Inseln (Kuudra, Dungeons, Crimson Isle);
+  fließend, bekommt das Modell von Wasser in der undurchsichtigen Schicht (man sieht nicht hindurch); nur in SkyBlock, überall oder nur auf den gewählten Inseln (Kuudra, Dungeons, Crimson Isle);
   die Abschnitte werden beim Umschalten und beim Inselwechsel neu gebaut. Eigene Zutaten: das Modell von Wasser wird beim Aufruf geholt und einmal gemerkt (statt beim Backen der Modelle), die Insel
   steht im Tick fest und wird von den Mixins nur gelesen, der Neubau wartet eine halbe Sekunde auf einen ruhigen Zustand, und gelten beide Fassungen (die durchsichtige von NoammAddons unter ikohS),
   gewinnt die durchsichtige.
-- **Fishing > Hook display** (`FishingHookDisplay`, `FishingHookHud`): SkyHanni „Fishing Hook Display". Regel: Hypixels Ruestungsstaender am eigenen Haken
-  traegt die Zeit; gelb und fett eine Zahl oder ein „!!!". Eigene Zutaten: Suche je Tick statt Namens-Ereignisse, einstellbarer Alarmtext mit „&"-Farbzeichen,
-  Vorlaufzeit, Ausblenden des Originals ueber den vorhandenen Einsprung in `shouldRender`.
-- **Fishing > Bait display** (`FishingBaitDisplay`, `FishingBaitHud`): SkyHanni „Fishing Bait Display". Regel: Der Koeder liegt im letzten Platz der Schnellzugriffsleiste, in seiner
-  Beschreibung steht „Bait Remaining: N"; ohne Koeder „No Bait". Eigene Zutaten: Lesen alle fuenf Ticks, ein Kasten des HUD-Editors.
+- **Fishing > Hook display** (`FishingHookDisplay`, `FishingHookHud`): SkyHanni „Fishing Hook Display". Regel: Hypixels Rüstungsständer am eigenen Haken
+  trägt die Zeit; gelb und fett eine Zahl oder ein „!!!". Eigene Zutaten: Suche je Tick statt Namens-Ereignisse, einstellbarer Alarmtext mit „&"-Farbzeichen,
+  Vorlaufzeit, Ausblenden des Originals über den vorhandenen Einsprung in `shouldRender`.
+- **Fishing > Bait display** (`FishingBaitDisplay`, `FishingBaitHud`): SkyHanni „Fishing Bait Display". Regel: Der Köder liegt im letzten Platz der Schnellzugriffsleiste, in seiner
+  Beschreibung steht „Bait Remaining: N"; ohne Köder „No Bait". Eigene Zutaten: Lesen alle fünf Ticks, ein Kasten des HUD-Editors.
 - **Fishing > Cocoon settings** (`SeaCreatureCocoon`, `CocoonScreen`): SkyHanni „Cocoon Settings". Regel: Die Chatzeile „CAUGHT! You cocooned a X!"; je Bewohner Titel
-  („X Has Been Cocooned") und Gruppenchat („My X has been cocooned!"), ohne eigene Wahl die seltenen. Eigene Zutaten: Titel ueber die Banner dieser Mod mit
-  waehlbarem Design und Ton, ein eigenes Fenster fuer die Liste (`/shoki cocoons`).
+  („X Has Been Cocooned") und Gruppenchat („My X has been cocooned!"), ohne eigene Wahl die seltenen. Eigene Zutaten: Titel über die Banner dieser Mod mit
+  wählbarem Design und Ton, ein eigenes Fenster für die Liste (`/shoki cocoons`).
 - **Slayer > Cocoon** (`SlayerCocoon`): SkyHanni „Slayer Cocoon Title" und „Slayer Cocoon Notification Sound". Regel: die Chatzeile „YOU COCOONED YOUR SLAYER BOSS"; Titel
   „Slayer Boss Cocooned!", zehn Töne im Abstand von hundert Millisekunden. Eigene Zutaten: Titel über die Banner dieser Mod (Design im Sandkasten), wählbare Tondatei, beides einzeln schaltbar, Testknopf.
 - **Slayer > Spawn particles** (`SlayerSpawnParticles`, Einsprung in `ParticleHider.decide`): SkyHanni „Spawn Particles" (`HideSlayerSpawnParticles`). Regel: drei Arten (enchant = weiß,
@@ -373,7 +373,7 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   mit Abstand hinaus, die Fabric-Ereignisse (`COMMAND`, `JOIN`, Tick) statt SkyHannis Zeitgeber, eigener Wortlaut.
 - **Misc › Transfer cooldown** (`TransferCooldown`): SkyHanni „Transfer Cooldown" (`TransferCooldown`). Regel: In den ersten drei Sekunden nach einem Serverwechsel gehen `/is`, `/warp Ziel`,
   `/warpforge` und `/hub` nicht hinaus, sondern der letzte von ihnen wird nach den drei Sekunden gesendet (`/warpforge` als `/warp forge`, `/hub` als `/warp hub`; die drei Sekunden sind SkyHannis
-  Wert, eine Tatsache über Hypixel). Eigene Zutaten: ein blosses `/warp` (Menü) wird nicht gehalten, ein Wechsel der Welt verwirft den Wartenden, der Ort „SkyBlock" wird über den Wechsel gemerkt,
+  Wert, eine Tatsache über Hypixel). Eigene Zutaten: ein bloßes `/warp` (Menü) wird nicht gehalten, ein Wechsel der Welt verwirft den Wartenden, der Ort „SkyBlock" wird über den Wechsel gemerkt,
   Hinweise schon beim Halten, die Fabric-Ereignisse (`ALLOW_COMMAND`, `JOIN`, Tick) statt SkyHannis Zeitgeber, eigener Wortlaut.
 - **Guild / Party › Party › Kick by role** (`PartyInfoApi`, `PartyInfoBridge`): Hypixels Mod API (`net.hypixel:mod-api`, MIT, github.com/HypixelDev/ModAPI) als optionale Abhängigkeit - nicht eingebaut, die
   Fabric-Mod „Hypixel Mod API" liefert die Klassen, ohne sie läuft alles wie vorher (`suggests` in der `fabric.mod.json`). Die Mod fragt mit `ServerboundPartyInfoPacket` und liest `ClientboundPartyInfoPacket`
@@ -519,7 +519,7 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   die ein Klick auf den Platz wären) aus `ScreenKeyboardEvents.allowKeyPress`, gezeichnet wird nach dem Fenster (`ScreenEvents.afterExtract`, mit zwei Zugriffen auf Lage und
   Platz unter dem Zeiger); das Fenster wird alle fünf Ticks gelesen; ein Besucher ist über seinen Namen geführt, nicht über die angeklickte Entität; die Preisregeln gelten nur,
   wenn alle verlangten Gegenstände und Green Thumb I einen Preis haben; der gesperrte Knopf nennt in seiner Beschreibung den Grund und die Umgehungstaste; „Show over Name“ ist ein
-  Text auf dem Bildschirm über dem Ruestungsstaender des Besuchers. **Abweichungen:** alle Schalter außer den Unteroptionen sind von Haus aus aus (SkyHanni: Enable, Notify in Chat,
+  Text auf dem Bildschirm über dem Rüstungsständer des Besuchers. **Abweichungen:** alle Schalter außer den Unteroptionen sind von Haus aus aus (SkyHanni: Enable, Notify in Chat,
   Show over Name, Block Refusing Reward und Block Refusing New Visitors an); ein Bingo-Profil erkennt die Mod nicht, „Block Refusing New Visitors“ gilt dort auch; was aus der Summe
   genommen wurde, gilt nur bis zum Neustart. **Nicht übernommen:** Show Sack Count, Show Super Craft und Item Preview (die Mod kennt weder die Mengen im Sack noch Rezepte noch
   das Verzeichnis der Besucher mit ihren Wünschen), die Menge in ein Schild einsetzen, die Zeilen im Tooltip („Visitor Inventory“), Accept Hotkey, das Einfärben der Besucher.
@@ -622,32 +622,32 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
 
 ### IQ (Apache-2.0, PeHenrii und DarkJota, `iqaddons/IQ`)
 
-Aus IQ, einer Kuudra-Mod fuer Hypixel SkyBlock, kommen die Funktionen im Reiter **IQ**. Sie sind in Java nachgebaut; die Regeln, Zahlen und der
+Aus IQ, einer Kuudra-Mod für Hypixel SkyBlock, kommen die Funktionen im Reiter **IQ**. Sie sind in Java nachgebaut; die Regeln, Zahlen und der
 Wortlaut stammen aus IQs Quelltext (Zweig `ver/26.1.x`), und was anders ist, steht dabei. Die Entwickler sind PeHenrii (Lead) und DarkJota.
 
 **Zur Lizenz:** IQ ist nicht eindeutig ausgezeichnet. Die Datei `LICENSE` im Repository und die in IQs Jar mitgelieferte `LICENSE_IQ` sind der
 Text der **Apache License 2.0**, und GitHub erkennt sie so; `fabric.mod.json` und das README nennen dagegen "MIT". Befolgt wird die strengere, die Apache
-License 2.0 - was sie verlangt, erfuellt auch die MIT-Bedingung. Verlangt (Abschnitt 4): den Lizenztext mitzugeben (unten, und diese Datei liegt im
-Jar), geaenderte Dateien als geaendert zu kennzeichnen (alle Dateien unten sind neu geschrieben und tragen den Hinweis auf IQ im Kopf), die Hinweise
+License 2.0 - was sie verlangt, erfüllt auch die MIT-Bedingung. Verlangt (Abschnitt 4): den Lizenztext mitzugeben (unten, und diese Datei liegt im
+Jar), geänderte Dateien als geändert zu kennzeichnen (alle Dateien unten sind neu geschrieben und tragen den Hinweis auf IQ im Kopf), die Hinweise
 des Originals zu behalten (die Quelltextdateien tragen keinen Urheberhinweis; die Entwickler stehen hier und im Kopf jeder Datei) und eine
-NOTICE-Datei zu uebernehmen, falls es eine gibt (im IQ-Repository gibt es keine). Die Namen "IQ", PeHenrii und DarkJota stehen nur als
+NOTICE-Datei zu übernehmen, falls es eine gibt (im IQ-Repository gibt es keine). Die Namen "IQ", PeHenrii und DarkJota stehen nur als
 Herkunftsangabe da (Abschnitt 6).
 
 - **Fire Veil Overlay** (`FireVeilOverlayFeature`, `FireVeilOverlayManager`, `FireVeilOverlayWidget`, `PhaseTwoConfig.FireVeilOverlayConfig`,
   `WorldRenderUtils.drawThickCircleOutline` und `drawCircleWireframeWall`) — Version 1.18.5. Nach einem Rechtsklick mit dem Fire Veil Wand (Item
-  `FIRE_VEIL_WAND`, Rueckfall: der Name enthaelt "fire veil") zeichnet die Mod fuenf Sekunden lang den Wirkungskreis um die Spielerfigur: ein dicker
-  Ring (Radius 3,5 Bloecke, Dicke 0,08, 60 Segmente) oder eine Wand (drei Ringe auf Boden, halber und voller Hoehe von einem Block, dazu senkrechte
-  Striche), neun Sekunden lang werden die Flammen des Spiels ausgeblendet, ein Kasten zaehlt die Zeit herunter ("Fire Veil: 4.83s", Farbstufen
-  gruen, gelb, orange, rot; danach zwei Sekunden "READY"), und beim Wiederwerfen kommt ein Ton (Notenblock-Pling, Lautstaerke 2, Tonhoehe 1,6).
+  `FIRE_VEIL_WAND`, Rückfall: der Name enthält "fire veil") zeichnet die Mod fünf Sekunden lang den Wirkungskreis um die Spielerfigur: ein dicker
+  Ring (Radius 3,5 Blöcke, Dicke 0,08, 60 Segmente) oder eine Wand (drei Ringe auf Boden, halber und voller Höhe von einem Block, dazu senkrechte
+  Striche), neun Sekunden lang werden die Flammen des Spiels ausgeblendet, ein Kasten zählt die Zeit herunter ("Fire Veil: 4.83s", Farbstufen
+  grün, gelb, orange, rot; danach zwei Sekunden "READY"), und beim Wiederwerfen kommt ein Ton (Notenblock-Pling, Lautstärke 2, Tonhöhe 1,6).
   Einstellungen wie bei IQ: Render (Default / Wall / Circle, Standard Circle), Farbe (Standard orange, 255/170/0), Deckkraft (IQ: 200 von 255), durch
-  Waende, Countdown, Ton. Nachgebaut als `FireVeil`, `FireVeilRenderer`, `FireVeilHud` und die Klappe "Fire Veil Overlay" im Reiter IQ.
-  Anders: Der Hauptschalter steht standardmaessig **aus** (bei IQ an); die Deckkraft ist ein eigener Regler in Prozent (Standard 78), weil der
-  Farbwaehler hier keine Deckkraft kennt; gezeichnet wird mit Minecrafts Gizmos statt mit IQs eigenen Zeichenschichten; der Wurf kommt aus dem
+  Wände, Countdown, Ton. Nachgebaut als `FireVeil`, `FireVeilRenderer`, `FireVeilHud` und die Klappe "Fire Veil Overlay" im Reiter IQ.
+  Anders: Der Hauptschalter steht standardmäßig **aus** (bei IQ an); die Deckkraft ist ein eigener Regler in Prozent (Standard 78), weil der
+  Farbwähler hier keine Deckkraft kennt; gezeichnet wird mit Minecrafts Gizmos statt mit IQs eigenen Zeichenschichten; der Wurf kommt aus dem
   Rechtsklick-Ereignis von Fabric; ausgeblendet werden die Flammen, die der Server schickt (das Partikel-Paket), nicht jede Flamme im Spiel - Fackeln und
-  Feuer in der Welt bleiben; der Kasten ist ein Kasten des HUD-Editors (`/shoki hud`) mit Lage, Groesse und Deckkraft.
+  Feuer in der Welt bleiben; der Kasten ist ein Kasten des HUD-Editors (`/shoki hud`) mit Lage, Größe und Deckkraft.
 
 Der Lizenztext von IQ (Quelle: `LICENSE` im IQ-Repository, gleichlautend mit `LICENSE_IQ` in IQs Jar; die Vorlage am Ende ist von der Lizenz selbst
-und nicht ausgefuellt, ein eigener Urheberhinweis steht dort nicht):
+und nicht ausgefüllt, ein eigener Urheberhinweis steht dort nicht):
 
     Apache License
                                Version 2.0, January 2004
@@ -905,11 +905,11 @@ drinsteckt.
   und angelegt wird der Mob ohnehin ohne diese Prüfung); Skyblocker (`BossFight`) sucht den Boss nach
   Art (Zombie, Spinne, Wolf, Enderman, Blaze) und ohne Sichtbarkeitsprüfung. Beides nur abgelesen;
   die Zuordnung der Schilder zu einer Art (`SlayerMobKind`) und die Bewertung sind eigener Code.
-- **Feesh** (Apache-2.0, `Sleepy-Panda/Feesh`) — dort wird ein Pet, das die Hoechststufe
+- **Feesh** (Apache-2.0, `Sleepy-Panda/Feesh`) — dort wird ein Pet, das die Höchststufe
   erreicht, in den Tracker gelegt: Die Zeile "Your … leveled up to level 100!" wird
-  gelesen, und nur 100 und 200 zaehlen. Auch die Schreibweise der Kennung ist von dort
-  uebernommen (`FLYING_FISH;4+100`) — zwei Mods, die dieselbe Ware gleich benennen,
-  ersparen dem naechsten Leser eine Uebersetzung. Der Preis kommt hier aus der eigenen
+  gelesen, und nur 100 und 200 zählen. Auch die Schreibweise der Kennung ist von dort
+  übernommen (`FLYING_FISH;4+100`) — zwei Mods, die dieselbe Ware gleich benennen,
+  ersparen dem nächsten Leser eine Übersetzung. Der Preis kommt hier aus der eigenen
   Auktions-Auswertung, nicht aus einer fremden Schnittstelle.
 - **Feesh** (Apache-2.0, `Sleepy-Panda/Feesh`) — die Einblendung, wenn ein Pet seine
   Höchststufe erreicht (`features/alerts/PetLevelUpAlert.kt`): ein Titel „X is maxed"
@@ -1049,14 +1049,14 @@ drinsteckt.
   13 Ortstypen mit ihren Namen und Farben (Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-dûm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar,
   Odawa, Key Guardian, Xalx, Unknown; Purple und Orange aus `DyeColor#getTextColor`), die Zeilen, die einen Ort belegen (die Zeile eines NPCs oder die Kristall-Meldung), die Regeln
   (die Zone in der Seitenleiste ist ein Fund und eine Chatzeile setzt ihn auf die eigene Stelle; ein gemerkter Ort wird nicht verschoben; ein "Unknown" nahe einem benannten Ort
-  faellt weg; die Welt reicht von 202 bis 823 in X und Z und von 31 bis 188 in Y), die Karte mit Punkten je Ort (kleine Orte halb so gross) und dem Pfeil des Spielers, die Namen mit
-  der Entfernung in der Welt und die Zeile "Mark (x y z) as: [Ort] ..." mit einem Knopf je Ort fuer Koordinaten aus dem Chat. Die Umsetzung ist eigenes Java (`CrystalPlaces`,
-  `CrystalMap`, `CrystalMapPanel`): kein Code uebernommen. Anders als dort geht nichts an einen Server - Skyblocker gleicht die Orte einer Lobby ueber einen WebSocket mit anderen Nutzern
+  fällt weg; die Welt reicht von 202 bis 823 in X und Z und von 31 bis 188 in Y), die Karte mit Punkten je Ort (kleine Orte halb so groß) und dem Pfeil des Spielers, die Namen mit
+  der Entfernung in der Welt und die Zeile "Mark (x y z) as: [Ort] ..." mit einem Knopf je Ort für Koordinaten aus dem Chat. Die Umsetzung ist eigenes Java (`CrystalPlaces`,
+  `CrystalMap`, `CrystalMapPanel`): kein Code übernommen. Anders als dort geht nichts an einen Server - Skyblocker gleicht die Orte einer Lobby über einen WebSocket mit anderen Nutzern
   ab, der nur mit seiner Anmeldung erreichbar ist und hier nicht benutzt wird; die Orte kommen aus eigenen Funden, aus dem Chat und aus dem, was man selbst eingibt. Es gibt kein Bild
-  der Welt unter der Karte: Die fuenf Gebiete (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants, Nucleus; seit 2.9.5, `CrystalAreas`) sind selbst gezeichnete Flaechen und
-  ein Kreis. Aus Skyblockers Kartenbild (`crystals_map.png`) sind nur gemessene Werte uebernommen - die Farben der fuenf Gebiete, die Mitte der Teilung (512) und der Halbmesser
-  des Kreises (58,5 Bloecke) -, das Bild selbst nicht; die Namen stehen klein in den Vierteln, hell oder dunkel je nach Grund. Die Orte werden mit Befehlen (`/shoki chwaypoint`) statt `/skyblocker crystalWaypoints` gesetzt, Namen im Chat werden als ganze
-  Woerter erkannt (Skyblocker nimmt jedes Wort eines Namens, auch "of"), und die Koordinaten werden auch in der Form "x: 500, y: 70, z: 400" gelesen. Mit `/shoki sharechwaypoints`
+  der Welt unter der Karte: Die fünf Gebiete (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants, Nucleus; seit 2.9.5, `CrystalAreas`) sind selbst gezeichnete Flächen und
+  ein Kreis. Aus Skyblockers Kartenbild (`crystals_map.png`) sind nur gemessene Werte übernommen - die Farben der fünf Gebiete, die Mitte der Teilung (512) und der Halbmesser
+  des Kreises (58,5 Blöcke) -, das Bild selbst nicht; die Namen stehen klein in den Vierteln, hell oder dunkel je nach Grund. Die Orte werden mit Befehlen (`/shoki chwaypoint`) statt `/skyblocker crystalWaypoints` gesetzt, Namen im Chat werden als ganze
+  Wörter erkannt (Skyblocker nimmt jedes Wort eines Namens, auch "of"), und die Koordinaten werden auch in der Form "x: 500, y: 70, z: 400" gelesen. Mit `/shoki sharechwaypoints`
   gehen die gemerkten Orte als kurze Zeilen ("Jungle Temple: 500, 70, 400") in den Party-Chat, in einer Form, die Skyblocker liest.
 
 - **SkyOcean** (Quelltext `.java`/`.kt` unter MIT, "SkyOcean License v1", `meowdding/SkyOcean`) und die Bibliothek

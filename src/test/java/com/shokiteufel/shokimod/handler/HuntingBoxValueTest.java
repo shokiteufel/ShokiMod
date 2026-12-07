@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hunting Box value: ob ein Fenster die Hunting Box ist, wie die Menge gelesen wird, wie die Summen ueber die Seiten entstehen und was in der Beschreibung steht */
+/** Hunting Box value: ob ein Fenster die Hunting Box ist, wie die Menge gelesen wird, wie die Summen über die Seiten entstehen und was in der Beschreibung steht */
 class HuntingBoxValueTest {
 
     private static Stack shard(int slot, String name, long amount) {
@@ -102,7 +102,7 @@ class HuntingBoxValueTest {
 
     @Test
     void theIdFromTheDataComesBeforeTheGuessedOnes() {
-        // Bogged: Der Basar fuehrt SHARD_SEA_ARCHER; SHARD_BOGGED gibt es dort nicht und kommt nur als Reserve
+        // Bogged: Der Basar führt SHARD_SEA_ARCHER; SHARD_BOGGED gibt es dort nicht und kommt nur als Reserve
         List<String> ids = HuntingBoxValue.shardIds("SHARD_SEA_ARCHER", List.of("ATTRIBUTE_SHARD_X"), List.of("SHARD_BOGGED", "BOGGED_SHARD"));
         assertEquals(List.of("SHARD_SEA_ARCHER", "ATTRIBUTE_SHARD_X", "SHARD_BOGGED", "BOGGED_SHARD"), ids);
     }

@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Liste der Anrufnamen: vollstaendig (85 Kontakte des Wikis plus die Namen von NotEnoughUpdates, damit alles darin ist, was SkyHanni vorschlaegt), sauber
- * geschrieben, und jeder Kontakt ist ueber mindestens einen Namen erreichbar.
+ * Die Liste der Anrufnamen: vollständig (85 Kontakte des Wikis plus die Namen von NotEnoughUpdates, damit alles darin ist, was SkyHanni vorschlägt), sauber
+ * geschrieben, und jeder Kontakt ist über mindestens einen Namen erreichbar.
  */
 class AbiphoneContactsTest {
 
-    /** Ein Kontakt je Zeile, mit allen einwortigen Namen, die das Wiki dafuer nennt (Stand 27.11.2026) */
+    /** Ein Kontakt je Zeile, mit allen einwortigen Namen, die das Wiki dafür nennt (Stand 27.11.2026) */
     private static final String[][] CONTACTS = {
             {"agatha"}, {"alc", "alch", "alchemist"}, {"alda"}, {"anita"}, {"aranya"}, {"archie"}, {"bartender"}, {"blacksmith"}, {"brynmor"},
             {"build", "builder"}, {"bulvar"}, {"ahone", "captain"}, {"carrolyn"}, {"clerk", "clerk_seraphine", "seraphine"}, {"crag", "kuudra", "kuudra_gatekeeper"},
@@ -70,7 +70,7 @@ class AbiphoneContactsTest {
 
     @Test
     void theEightThatSkyHanniOfferedAndWeLackedAreThere() {
-        // Bis 2.6.7 fehlten diese acht gegenueber SkyHanni
+        // Bis 2.6.7 fehlten diese acht gegenüber SkyHanni
         for (String name : List.of("alixer", "bingo", "clerk seraphine", "mad redstone engineer", "professor wynd", "spider tamer", "thaumaturgist", "wool weaver")) {
             assertTrue(AbiphoneContacts.NAMES.contains(name), name);
         }

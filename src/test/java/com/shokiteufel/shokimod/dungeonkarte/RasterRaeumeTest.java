@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Die Karte wird in jedem Bild gezeichnet: die Raeume werden nur neu gerechnet, wenn sich das Raster aendert */
+/** Die Karte wird in jedem Bild gezeichnet: die Räume werden nur neu gerechnet, wenn sich das Raster ändert */
 class RasterRaeumeTest {
 
     private static Kachel raum(int spalte, int zeile) {

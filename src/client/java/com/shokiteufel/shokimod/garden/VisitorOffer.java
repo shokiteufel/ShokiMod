@@ -12,10 +12,10 @@ import java.util.regex.Pattern;
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code VisitorTooltipParser}, {@code GardenVisitorTooltip}, {@code UtilsPatterns}). Von dort stammen die
  * Tatsachen: Das Fenster hat auf Platz 13 das Schild des Besuchers (vier Zeilen, die letzte "Offers Accepted: N"), auf Platz 29 den Knopf "Accept Offer" und auf Platz
- * 33 "Refuse Offer"; in der Beschreibung des ersten steht "Items Required:" mit den verlangten Gegenstaenden ("Enchanted Carrot x3"), nach einer Leerzeile "Rewards:" mit
- * "+20 Copper", "+15 Garden Experience" und eventuellen Gegenstaenden, und "Click to give!", sobald alles da ist. Eine Zeile nennt einen Gegenstand mit Menge entweder
- * hinten ("Name x3") oder vorn ("8x Name"); ein Buch heisst "Turbo-Cacti I Book", sein Gegenstand "Turbo-Cacti I". Die Umsetzung ist eigene Arbeit: Java, der Abgleich
- * laeuft gegen den Text ohne Farbcodes, alles hier ist rein (ohne Spielzustand).
+ * 33 "Refuse Offer"; in der Beschreibung des ersten steht "Items Required:" mit den verlangten Gegenständen ("Enchanted Carrot x3"), nach einer Leerzeile "Rewards:" mit
+ * "+20 Copper", "+15 Garden Experience" und eventuellen Gegenständen, und "Click to give!", sobald alles da ist. Eine Zeile nennt einen Gegenstand mit Menge entweder
+ * hinten ("Name x3") oder vorn ("8x Name"); ein Buch heißt "Turbo-Cacti I Book", sein Gegenstand "Turbo-Cacti I". Die Umsetzung ist eigene Arbeit: Java, der Abgleich
+ * läuft gegen den Text ohne Farbcodes, alles hier ist rein (ohne Spielzustand).
  */
 public final class VisitorOffer {
 
@@ -33,7 +33,7 @@ public final class VisitorOffer {
 
     /** "Enchanted Carrot x3": der Name, dann " x" und die Menge am Ende */
     private static final Pattern AMOUNT_BEHIND = Pattern.compile("^(?<name>.+?) x(?<amount>[\\d,]+)$");
-    /** "8x Enchanted Pork" oder "+8 Name": die Menge vorn, mit k oder m moeglich */
+    /** "8x Enchanted Pork" oder "+8 Name": die Menge vorn, mit k oder m möglich */
     private static final Pattern AMOUNT_BEFORE = Pattern.compile("^\\+?(?<amount>\\d[\\d.,]*[km]?)x? (?<name>.+)$");
     private static final Pattern BOOK = Pattern.compile("^(?<name>.* [IVX]+) Book$");
     private static final Pattern COPPER = Pattern.compile("^\\+?(?<amount>[\\d,]+) Copper(?: .*)?$");
@@ -47,8 +47,8 @@ public final class VisitorOffer {
     /**
      * Was in der Beschreibung von "Accept Offer" steht.
      *
-     * @param required     die verlangten Gegenstaende in der Reihenfolge der Beschreibung
-     * @param rewards      die Gegenstaende unter "Rewards:" (ohne Copper und Garden Experience)
+     * @param required     die verlangten Gegenstände in der Reihenfolge der Beschreibung
+     * @param rewards      die Gegenstände unter "Rewards:" (ohne Copper und Garden Experience)
      * @param copper       die Copper-Belohnung, oder -1, wenn die Beschreibung keine nennt
      * @param gardenExp    die Garden Experience, oder -1
      * @param readyToGive  steht "Click to give!" dort - hat man alles dabei?
@@ -72,7 +72,7 @@ public final class VisitorOffer {
     /**
      * Nimmt das Zeichen weg, das Hypixel hinter eine Belohnung setzt: ein Herz ("Visitors' Gratitude ♥"). Bis 2.5.14 hiess das nur {@code ❤} (U+2764, SkyHannis
      * Zeichen); Hypixel kann ebenso {@code ♥} (U+2665) oder ein Herz mit Varianten-Zeichen (U+FE0F) schreiben, und dann passte der Name keiner Belohnung mehr - sie
-     * blieb unerkannt und nichts wurde gesperrt. Darum faellt jetzt jedes Zeichen der Art "Symbol" am Ende weg, samt Leerraum und Varianten-Zeichen davor.
+     * blieb unerkannt und nichts wurde gesperrt. Darum fällt jetzt jedes Zeichen der Art "Symbol" am Ende weg, samt Leerraum und Varianten-Zeichen davor.
      * Buchstaben, Ziffern und Satzzeichen ("Click to give!", "Rewards:", "Dedication IV") bleiben.
      */
     static String stripMarker(String text) {
@@ -87,7 +87,7 @@ public final class VisitorOffer {
     }
 
     private static boolean isMarker(int codePoint) {
-        // Leerraum (auch das geschuetzte Leerzeichen), Varianten-Zeichen und der Verbinder, die ein Herz begleiten koennen
+        // Leerraum (auch das geschützte Leerzeichen), Varianten-Zeichen und der Verbinder, die ein Herz begleiten können
         if (Character.isWhitespace(codePoint) || codePoint == 0x00A0 || codePoint == 0x202F) return true;
         if (codePoint == 0xFE0E || codePoint == 0xFE0F || codePoint == 0x200D) return true;
         return Character.getType(codePoint) == Character.OTHER_SYMBOL;
@@ -156,7 +156,7 @@ public final class VisitorOffer {
         int copper = -1;
         int gardenExp = -1;
         boolean ready = false;
-        // 0: vor der Liste, 1: in der Liste der verlangten Gegenstaende, 2: unter "Rewards:", 3: dahinter
+        // 0: vor der Liste, 1: in der Liste der verlangten Gegenstände, 2: unter "Rewards:", 3: dahinter
         int section = 0;
         if (lore != null) {
             for (String raw : lore) {
@@ -174,7 +174,7 @@ public final class VisitorOffer {
                     continue;
                 }
                 if (line.isEmpty()) {
-                    // Eine Leerzeile beendet die Liste; hinter den Belohnungen steht nichts mehr, was zaehlt
+                    // Eine Leerzeile beendet die Liste; hinter den Belohnungen steht nichts mehr, was zählt
                     if (section == 1) section = 0;
                     else if (section == 2) section = 3;
                     continue;
@@ -207,7 +207,7 @@ public final class VisitorOffer {
         return OFFERS_ACCEPTED.matcher(clean(lore.get(3))).matches();
     }
 
-    /** Wie viele Angebote man diesem Besucher schon erfuellt hat, oder -1 */
+    /** Wie viele Angebote man diesem Besucher schon erfüllt hat, oder -1 */
     public static int offersAccepted(List<String> lore) {
         if (!isInfoLore(lore)) return -1;
         Matcher m = OFFERS_ACCEPTED.matcher(clean(lore.get(3)));

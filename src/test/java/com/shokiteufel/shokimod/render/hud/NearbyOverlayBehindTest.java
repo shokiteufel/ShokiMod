@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Welches Fenster bricht den gewoehnlichen Zeichenweg ab (Skysofts Lager-Uebersicht)? Bei ihm liegen die Kaesten hinter der Uebersicht und nehmen keine Klicks. Das Merken ist rein - hier mit
- * gewoehnlichen Objekten statt Fenstern geprueft.
+ * Welches Fenster bricht den gewöhnlichen Zeichenweg ab (Skysofts Lager-Übersicht)? Bei ihm liegen die Kästen hinter der Übersicht und nehmen keine Klicks. Das Merken ist rein - hier mit
+ * gewöhnlichen Objekten statt Fenstern geprüft.
  */
 class NearbyOverlayBehindTest {
 

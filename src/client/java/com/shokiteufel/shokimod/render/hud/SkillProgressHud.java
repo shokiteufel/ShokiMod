@@ -11,10 +11,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Die Zeile zum Fortschritt der Faehigkeit: "[35] +12.4 Mining (12,345/40,000)", mit dem Symbol der Faehigkeit davor.
+ * Die Zeile zum Fortschritt der Fähigkeit: "[35] +12.4 Mining (12,345/40,000)", mit dem Symbol der Fähigkeit davor.
  *
  * Herkunft der Idee: SkyHanni ("Skill Progress Display"). Er steht nach jedem Zugewinn drei Sekunden da (mit "Always show" immer) und nur, wenn
- * der Stand der Faehigkeit gelesen ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen laesst. Der Balken darunter
+ * der Stand der Fähigkeit gelesen ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt. Der Balken darunter
  * ist ein eigener Kasten ({@link SkillBarHud}).
  */
 public final class SkillProgressHud {
@@ -22,7 +22,7 @@ public final class SkillProgressHud {
     private SkillProgressHud() {
     }
 
-    /** Hat die Anzeige jetzt etwas zu sagen? Ohne den Editor: eine Faehigkeit mit gelesenem Stand, frisch oder mit "Always show" */
+    /** Hat die Anzeige jetzt etwas zu sagen? Ohne den Editor: eine Fähigkeit mit gelesenem Stand, frisch oder mit "Always show" */
     static boolean hasContent(long now) {
         SkillProgressCategory c = ModConfig.INSTANCE.skillProgress;
         Skill skill = SkillProgress.activeSkill();
@@ -36,7 +36,7 @@ public final class SkillProgressHud {
         return hasContent(System.currentTimeMillis()) || HudEditorScreen.isOpen();
     }
 
-    /** Das Symbol der Faehigkeit: dasselbe, das SkyHanni nimmt */
+    /** Das Symbol der Fähigkeit: dasselbe, das SkyHanni nimmt */
     static ItemStack iconOf(Skill skill) {
         return new ItemStack(switch (skill) {
             case COMBAT -> Items.GOLDEN_SWORD;

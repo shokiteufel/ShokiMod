@@ -6,12 +6,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 
 /**
- * Chat (Teil 4) > Translator > Translate On Click: macht eine Chatzeile anklickbar. Der Klick fuehrt {@code /shoki translateline <Nummer>} aus, der Text beim Zeigen
+ * Chat (Teil 4) > Translator > Translate On Click: macht eine Chatzeile anklickbar. Der Klick führt {@code /shoki translateline <Nummer>} aus, der Text beim Zeigen
  * sagt "Click to translate!".
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TranslatorCommand.replaceChatComponent}): Dort bekommt die Zeile eines Spielers den Klick und den Text "Click to
  * translate!". Die Umsetzung ist eigene Arbeit: Java; der Befehl nennt eine Nummer ({@link TranslateLines}) statt des Textes, und eine Zeile, die schon einen eigenen
- * Klick traegt (eine andere Funktion, ein Link), bleibt, wie sie ist - hier wird nichts ueberschrieben.
+ * Klick trägt (eine andere Funktion, ein Link), bleibt, wie sie ist - hier wird nichts überschrieben.
  */
 final class TranslateOnClick {
 
@@ -21,15 +21,15 @@ final class TranslateOnClick {
     private TranslateOnClick() {
     }
 
-    /** Der Befehl, der die Zeile mit dieser Nummer uebersetzt */
+    /** Der Befehl, der die Zeile mit dieser Nummer übersetzt */
     static String commandFor(int id) {
         return COMMAND + id;
     }
 
     /**
-     * Die Zeile mit dem Klick auf jedem Stueck. Ein Stueck, das schon einen Text beim Zeigen hat, behaelt ihn.
+     * Die Zeile mit dem Klick auf jedem Stück. Ein Stück, das schon einen Text beim Zeigen hat, behält ihn.
      *
-     * @return die neue Zeile, oder null, wenn die Zeile schon einen Klick traegt
+     * @return die neue Zeile, oder null, wenn die Zeile schon einen Klick trägt
      */
     static StyledText wrap(StyledText line, int id) {
         if (line.isEmpty() || line.firstClick() != null) return null;

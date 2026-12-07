@@ -19,9 +19,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Welche verzauberten Buecher markiert werden - eines je Zeile.
+ * Welche verzauberten Bücher markiert werden - eines je Zeile.
  *
- * Die Liste sind die Buecher, die schon im eigenen Inventar lagen, und "Corruption I" von Feesh. Wer eines
+ * Die Liste sind die Bücher, die schon im eigenen Inventar lagen, und "Corruption I" von Feesh. Wer eines
  * markieren will, das noch nicht dabei war, tippt den Namen unten ein (genau wie im Spiel, mit Stufe: "Frail VI").
  * Aufbau und Bedienung wie bei den anderen Auswahlfenstern: Suchfeld, Seiten, "Done".
  */
@@ -40,7 +40,7 @@ public class TrashBooksScreen extends Screen {
     private static String typed = "";
     private static int page = 0;
 
-    /** So oft wird das Inventar hoechstens nach Buechern abgesucht (Stueck holen, Beschreibung lesen) - nicht in jedem Bild */
+    /** So oft wird das Inventar höchstens nach Büchern abgesucht (Stück holen, Beschreibung lesen) - nicht in jedem Bild */
     private static final long BUECHER_NANOS = 250_000_000L;
 
     /**
@@ -48,32 +48,32 @@ public class TrashBooksScreen extends Screen {
      * Suchtext klein schreiben und je Eintrag den Namen klein schreiben - und visible() steckt auch in pageCount(), das das Fenster mehrfach
      * je Bild fragt.
      *
-     * Ihre Eingaben: Suchtext, "Marked/All" und die Markierungen aendern sich ueber die Knoepfe dieses Fensters, und jede dieser Aktionen endet
-     * in {@link #rebuild()}, das {@link #init()} neu laufen laesst - dort wird die Liste verworfen. Die Liste der bekannten Buecher waechst aber
-     * auch im Hintergrund: TrashBooks.tick merkt alle 20 Ticks neue Buecher aus dem Inventar (nur Hinzufuegen in dieselbe Tabelle). Das zeigt
-     * sich an der Groesse der Tabelle (oder daran, dass es eine andere ist, wenn die Einstellungen neu geladen wurden), also wird die Liste
+     * Ihre Eingaben: Suchtext, "Marked/All" und die Markierungen ändern sich über die Knöpfe dieses Fensters, und jede dieser Aktionen endet
+     * in {@link #rebuild()}, das {@link #init()} neu laufen lässt - dort wird die Liste verworfen. Die Liste der bekannten Bücher wächst aber
+     * auch im Hintergrund: TrashBooks.tick merkt alle 20 Ticks neue Bücher aus dem Inventar (nur Hinzufügen in dieselbe Tabelle). Das zeigt
+     * sich an der Größe der Tabelle (oder daran, dass es eine andere ist, wenn die Einstellungen neu geladen wurden), also wird die Liste
      * auch dann neu gebaut.
      */
     private List<String> sichtbar;
     private Map<String, BookMark> sichtbarQuelle;
     private int sichtbarGroesse = -1;
-    /** Gezaehlt zusammen mit der Liste: rote, gruene und alle bekannten Buecher */
+    /** Gezählt zusammen mit der Liste: rote, grüne und alle bekannten Bücher */
     private int rot;
     private int gruen;
     private int bekannt;
 
-    /** Wie viele Buecher im Inventar liegen und wie viele davon lesbar sind - hoechstens alle 250 ms gelesen, nicht in jedem Bild */
+    /** Wie viele Bücher im Inventar liegen und wie viele davon lesbar sind - höchstens alle 250 ms gelesen, nicht in jedem Bild */
     private int[] buecher = {0, 0};
     private long buecherGelesen;
     private boolean buecherDa;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen aendern, nicht in jedem Bild
-    /** "In your inventory: ..." - neu gebaut nur, wenn sich eine der beiden Zahlen aendert */
+    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
+    /** "In your inventory: ..." - neu gebaut nur, wenn sich eine der beiden Zahlen ändert */
     private final FensterText.Gemerkt inventar = new FensterText.Gemerkt();
     private int inventarFarbe = 0xFF888888;
-    /** "2 red, 1 green of 14 books ..." - neu gebaut nur, wenn sich eine der drei Zahlen aendert */
+    /** "2 red, 1 green of 14 books ..." - neu gebaut nur, wenn sich eine der drei Zahlen ändert */
     private final FensterText.Gemerkt zaehler = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext aendert */
+    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     public TrashBooksScreen(Screen parent) {
@@ -104,7 +104,7 @@ public class TrashBooksScreen extends Screen {
         gruen = TrashBooks.count(BookMark.GREEN);
     }
 
-    /** Das Inventar nach Buechern absuchen - hoechstens alle 250 ms; dazwischen gilt das Ergebnis von vorhin */
+    /** Das Inventar nach Büchern absuchen - höchstens alle 250 ms; dazwischen gilt das Ergebnis von vorhin */
     private void buecherLesen() {
         long jetzt = System.nanoTime();
         if (buecherDa && jetzt - buecherGelesen < BUECHER_NANOS) return;
@@ -114,8 +114,8 @@ public class TrashBooksScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahlen, Suchtext) geaendert haben. Die Zahlen der Liste
-     * (rot, gruen, bekannt) kommen mit der Liste aus visible().
+     * Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahlen, Suchtext) geändert haben. Die Zahlen der Liste
+     * (rot, grün, bekannt) kommen mit der Liste aus visible().
      */
     private void texteAktualisieren() {
         boolean leer = visible().isEmpty();
@@ -161,7 +161,7 @@ public class TrashBooksScreen extends Screen {
     protected void init() {
         // Was gerade im Inventar liegt, soll schon da stehen, wenn das Fenster aufgeht
         TrashBooks.scan(Minecraft.getInstance());
-        // Jeder Neuaufbau heisst: Suche, Schalter oder eine Markierung haben sich geaendert - die Liste neu bauen lassen
+        // Jeder Neuaufbau heißt: Suche, Schalter oder eine Markierung haben sich geändert - die Liste neu bauen lassen
         sichtbar = null;
         page = Math.clamp(page, 0, pageCount() - 1);
 
@@ -193,7 +193,7 @@ public class TrashBooksScreen extends Screen {
             int y = LIST_TOP + i * ROW_HEIGHT;
             BookMark mark = TrashBooks.markOf(name);
 
-            // Der Name zeigt, wie das Buch steht, und ein Klick darauf geht weiter: neutral, rot, gruen
+            // Der Name zeigt, wie das Buch steht, und ein Klick darauf geht weiter: neutral, rot, grün
             Button state = Button.builder(
                     Component.literal((mark == BookMark.NEUTRAL ? "☐ " : "☑ ") + name)
                             .withStyle(mark == BookMark.RED ? ChatFormatting.RED
@@ -280,7 +280,7 @@ public class TrashBooksScreen extends Screen {
         int centerX = width / 2;
 
         // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component); Zahlen und Suchtext liegen fertig in gemerkten
-        // Feldern und werden nur neu gebaut, wenn sich ihre Quellen aendern
+        // Feldern und werden nur neu gebaut, wenn sich ihre Quellen ändern
         graphics.centeredText(font, FensterText.gold("Trash books"), centerX, 14, 0xFFFFAA00);
         texteAktualisieren();
         // Eine stille Funktion sieht aus wie eine kaputte: Hier steht, woran es liegt

@@ -29,7 +29,7 @@ public final class GardenVisitors {
 
     /** So viele passten bisher in die Warteschlange: die Vorgabe der Einstellung */
     public static final int DEFAULT_CAPACITY = 6;
-    /** Kleinste und groesste Warteschlange, die sich einstellen laesst */
+    /** Kleinste und größte Warteschlange, die sich einstellen lässt */
     public static final int MIN_CAPACITY = 5;
     public static final int MAX_CAPACITY = 10;
 
@@ -56,7 +56,7 @@ public final class GardenVisitors {
         return clampCapacity(ModConfig.INSTANCE.garden.visitors.queueSize);
     }
 
-    /** Eine Zahl auf den Bereich zurechtruecken, den die Warteschlange haben kann */
+    /** Eine Zahl auf den Bereich zurechtrücken, den die Warteschlange haben kann */
     public static int clampCapacity(int size) {
         return Math.max(MIN_CAPACITY, Math.min(MAX_CAPACITY, size));
     }
@@ -116,7 +116,7 @@ public final class GardenVisitors {
         }
         logUnreadable(lines);
         // Nichts gefunden: entweder ist der Spieler nicht im Garden, oder das Widget ist aus.
-        // Nach einer Minute im Garden ist das zweite die wahrscheinlichere Erklaerung
+        // Nach einer Minute im Garden ist das zweite die wahrscheinlichere Erklärung
         if (firstAskedAt == 0L) firstAskedAt = System.currentTimeMillis();
     }
 

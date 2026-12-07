@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CustomMobMatchTest {
 
-    /** Die Regel, wie sie vor der Trennung in einem Stueck stand: beide Seiten aufbereiten, dann ganze Woerter suchen. */
+    /** Die Regel, wie sie vor der Trennung in einem Stück stand: beide Seiten aufbereiten, dann ganze Wörter suchen. */
     private static boolean matchesAlt(String pattern, String rawName) {
         String needle = CustomMob.normalize(pattern == null ? "" : pattern).toLowerCase(Locale.ROOT);
         if (needle.isEmpty()) return false;
@@ -67,7 +67,7 @@ class CustomMobMatchTest {
         assertFalse(ratte.matchesNormalized(hay));
         assertTrue(zombie.matchesNormalized(hay));
         assertFalse(wolf.matchesNormalized(hay));
-        // Und in anderer Reihenfolge noch einmal: keine Regel veraendert, was die naechste sieht
+        // Und in anderer Reihenfolge noch einmal: keine Regel verändert, was die nächste sieht
         assertFalse(wolf.matchesNormalized(hay));
         assertTrue(zombie.matchesNormalized(hay));
         assertFalse(ratte.matchesNormalized(hay));

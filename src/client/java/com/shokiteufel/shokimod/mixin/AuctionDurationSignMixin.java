@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * und in das Bild des Schildes zugleich; {@code messages} sind die vier Zeilen.
  *
  * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-dauer.mixins.json}), getrennt vom Input Calculator ({@code SignCalculatorMixin}): Passen die Felder in einer Version nicht,
- * faellt nur das Vorfuellen aus.
+ * fällt nur das Vorfüllen aus.
  */
 @Mixin(AbstractSignEditScreen.class)
 public abstract class AuctionDurationSignMixin {

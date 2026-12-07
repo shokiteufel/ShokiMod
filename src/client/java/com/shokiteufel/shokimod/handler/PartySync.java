@@ -11,20 +11,20 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 
 /**
- * Fragt die Party einmal selbst ab, wenn die Mod sie nicht kennt (Guild / Party > Party > Read party on join) - fuer den Party-Kasten und Odin > Hide Players > Only party members.
+ * Fragt die Party einmal selbst ab, wenn die Mod sie nicht kennt (Guild / Party > Party > Read party on join) - für den Party-Kasten und Odin > Hide Players > Only party members.
  *
  * <p>Herkunft der Idee: Skysoft ({@code PartyDisplay}, {@code HypixelPartyApi}). Skysoft fragt Hypixels Mod-API nach den UUIDs der Party (alle 30 Sekunden und nach jeder Party-Meldung),
- * bekommt die Namen aber nur fuer Leute, die in derselben Lobby auf der Tab-Liste stehen; fuer die anderen schickt es selbst {@code /party list} und blendet die Antwort aus. Die Mod-API
- * braucht eine zusaetzliche Mod und eine neue Abhaengigkeit - hier wird zuerst nur der zweite Teil uebernommen (der erste folgt seit 2.13.13 als "Party from Hypixel" - dann ist die Party meist schon bekannt, ehe hier gefragt wird): Weiss {@link PartyRoster} nach dem Betreten von SkyBlock noch nichts (nichts
+ * bekommt die Namen aber nur für Leute, die in derselben Lobby auf der Tab-Liste stehen; für die anderen schickt es selbst {@code /party list} und blendet die Antwort aus. Die Mod-API
+ * braucht eine zusätzliche Mod und eine neue Abhängigkeit - hier wird zuerst nur der zweite Teil übernommen (der erste folgt seit 2.13.13 als "Party from Hypixel" - dann ist die Party meist schon bekannt, ehe hier gefragt wird): Weiß {@link PartyRoster} nach dem Betreten von SkyBlock noch nichts (nichts
  * gesehen, kein Beitritt, keine Liste), kommt einmal {@code /party list}; seine Antwort liest die Mod wie jede andere Party-Zeile und blendet sie dann aus ({@link PartyListCapture}).
- * Danach halten die Chatzeilen (Beitritt, Austritt, Rauswurf, Uebergabe, Verbindung weg) die Liste auf dem Laufenden.
+ * Danach halten die Chatzeilen (Beitritt, Austritt, Rauswurf, Übergabe, Verbindung weg) die Liste auf dem Laufenden.
  *
- * <p>Nur wenn der Kasten oder "Only party members" an ist und "Read party on join" auch; nur in SkyBlock, fuenf Sekunden nach dem Betreten (die Seitenleiste braucht Zeit), einmal je
+ * <p>Nur wenn der Kasten oder "Only party members" an ist und "Read party on join" auch; nur in SkyBlock, fünf Sekunden nach dem Betreten (die Seitenleiste braucht Zeit), einmal je
  * Verbindung. Kommt keine Antwort, bleibt die Liste unbekannt - es gibt keinen zweiten Versuch.
  */
 public final class PartySync {
 
-    /** Wie lange SkyBlock stehen muss, ehe gefragt wird (Ticks): fuenf Sekunden */
+    /** Wie lange SkyBlock stehen muss, ehe gefragt wird (Ticks): fünf Sekunden */
     static final int SETTLE_TICKS = 100;
     /** So lange wartet das Fenster auf die Antwort */
     static final long WINDOW_MILLIS = 3_000L;
@@ -38,11 +38,11 @@ public final class PartySync {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(PartySync::tick);
-        // Eine neue Verbindung: die Party kann sich geaendert haben, solange man weg war
+        // Eine neue Verbindung: die Party kann sich geändert haben, solange man weg war
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
     }
 
-    /** Alles zurueck auf "nichts gewusst, noch nicht gefragt" */
+    /** Alles zurück auf "nichts gewusst, noch nicht gefragt" */
     static void reset() {
         asked = false;
         settled = 0;

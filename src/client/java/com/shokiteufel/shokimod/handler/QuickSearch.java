@@ -25,16 +25,16 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Inventory > Quick search: ueber dem Fenster des Basars und des Auktionshauses bis zu sechs Knoepfe mit Suchen, die man sich selbst gespeichert hat - ein Klick sucht
- * ({@code /bz <Name>} im Basar, {@code /ahs <Name>} im Auktionshaus), ein Rechtsklick aendert oder loescht den Knopf, das "+" legt einen neuen an. Der Knopf traegt das Bild des
+ * Inventory > Quick search: über dem Fenster des Basars und des Auktionshauses bis zu sechs Knöpfe mit Suchen, die man sich selbst gespeichert hat - ein Klick sucht
+ * ({@code /bz <Name>} im Basar, {@code /ahs <Name>} im Auktionshaus), ein Rechtsklick ändert oder löscht den Knopf, das "+" legt einen neuen an. Der Knopf trägt das Bild des
  * Gegenstands.
  *
- * <p>Wunsch des Users (5.12.): "ueber dem Fenster bis zu 6 Buttons, die man sich selber beschriften kann, um schnell zu suchen, mit Vervollstaendigung wie bei der neuen Item-Suche; der
- * Button soll das Icon des Items uebernehmen" - und "Standard-Icon soll einfach ein + sein".
+ * <p>Wunsch des Users (5.12.): "über dem Fenster bis zu 6 Buttons, die man sich selber beschriften kann, um schnell zu suchen, mit Vervollständigung wie bei der neuen Item-Suche; der
+ * Button soll das Icon des Items übernehmen" - und "Standard-Icon soll einfach ein + sein".
  *
- * <p>Die Knoepfe sind echte Bauteile ({@link QuickSearchButton}), die beim Aufbau des Fensters dazukommen (Ereignis {@code ScreenEvents.AFTER_INIT} der Fabric-API): Sie zeichnen und
- * nehmen den Klick selbst an, ohne Einsprung in das Spiel. Das Eingabefenster ({@link QuickSearchEditScreen}) legt sich kurz ueber das Fenster des Basars und kehrt danach zu
- * ihm zurueck: Dabei schliesst {@code AbstractContainerScreen.removed()} das Fenster nicht beim Server (das tut erst {@code onClose()}, per javap in 26.3 nachgesehen).
+ * <p>Die Knöpfe sind echte Bauteile ({@link QuickSearchButton}), die beim Aufbau des Fensters dazukommen (Ereignis {@code ScreenEvents.AFTER_INIT} der Fabric-API): Sie zeichnen und
+ * nehmen den Klick selbst an, ohne Einsprung in das Spiel. Das Eingabefenster ({@link QuickSearchEditScreen}) legt sich kurz über das Fenster des Basars und kehrt danach zu
+ * ihm zurück: Dabei schließt {@code AbstractContainerScreen.removed()} das Fenster nicht beim Server (das tut erst {@code onClose()}, per javap in 26.3 nachgesehen).
  *
  * <p><b>Ein Klick ist eine Handlung am Server:</b> Es geht genau ein Befehl je Klick, nie von selbst.
  */
@@ -49,14 +49,14 @@ public final class QuickSearch {
         return ModConfig.INSTANCE.inventory.bazaarAuction.quickSearch;
     }
 
-    /** Beim Start: bei jedem Aufbau eines Fensters nachsehen, ob Knoepfe dazukommen (auch nach einer Groessenaenderung und nach der Rueckkehr vom Eingabefenster) */
+    /** Beim Start: bei jedem Aufbau eines Fensters nachsehen, ob Knöpfe dazukommen (auch nach einer Größenänderung und nach der Rückkehr vom Eingabefenster) */
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> onInit(screen));
     }
 
     // ------------------------------------------------------------------ Aufbau
 
-    /** Welcher Ort ist es, nach dem Titel des Fensters und den Schaltern? null: keiner (die Knoepfe fuer diesen Ort sind aus, oder es ist kein Fenster des Basars oder des Auktionshauses) */
+    /** Welcher Ort ist es, nach dem Titel des Fensters und den Schaltern? null: keiner (die Knöpfe für diesen Ort sind aus, oder es ist kein Fenster des Basars oder des Auktionshauses) */
     static Place placeOf(String title) {
         ModConfig.QuickSearchCategory c = config();
         return SearchOverlayRules.placeFor(title, c.enableBazaar, c.enableAuctionHouse, false);
@@ -87,7 +87,7 @@ public final class QuickSearch {
         }
     }
 
-    /** Das Bild zum Namen: das erste Item der Liste, das so heisst; null, wo die Liste keines kennt (dann steht der erste Buchstabe auf dem Knopf) */
+    /** Das Bild zum Namen: das erste Item der Liste, das so heißt; null, wo die Liste keines kennt (dann steht der erste Buchstabe auf dem Knopf) */
     public static ItemStack iconFor(String name) {
         if (name == null || name.isEmpty()) return null;
         List<String> ids = ItemNames.idsFor(name);
@@ -98,7 +98,7 @@ public final class QuickSearch {
 
     // ------------------------------------------------------------------ Liste
 
-    /** Die Knoepfe dieses Ortes, in der Reihenfolge, in der sie stehen */
+    /** Die Knöpfe dieses Ortes, in der Reihenfolge, in der sie stehen */
     public static List<String> names(Place place) {
         return QuickSearchRules.normalize(place == Place.BAZAAR ? config().bazaarButtons : config().auctionButtons);
     }
@@ -109,13 +109,13 @@ public final class QuickSearch {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Den Namen an dieser Stelle setzen; {@code index < 0} hat noch keinen Knopf und haengt hinten an. Ein leerer Name loescht den Knopf */
+    /** Den Namen an dieser Stelle setzen; {@code index < 0} hat noch keinen Knopf und hängt hinten an. Ein leerer Name löscht den Knopf */
     public static void save(Place place, int index, String name) {
         List<String> old = names(place);
         setNames(place, index < 0 || index >= old.size() ? QuickSearchRules.add(old, name) : QuickSearchRules.replace(old, index, name));
     }
 
-    /** Den Knopf an dieser Stelle loeschen */
+    /** Den Knopf an dieser Stelle löschen */
     public static void remove(Place place, int index) {
         setNames(place, QuickSearchRules.remove(names(place), index));
     }
@@ -135,7 +135,7 @@ public final class QuickSearch {
         return true;
     }
 
-    /** Das Eingabefenster auf, ueber dem Fenster des Basars; {@code index < 0}: ein neuer Knopf */
+    /** Das Eingabefenster auf, über dem Fenster des Basars; {@code index < 0}: ein neuer Knopf */
     private static void edit(Screen parent, Place place, int index) {
         try {
             Minecraft.getInstance().setScreenAndShow(new QuickSearchEditScreen(parent, place, index));
@@ -145,7 +145,7 @@ public final class QuickSearch {
     }
 
     /**
-     * Wohin das Eingabefenster zurueckkehrt: zum Fenster des Basars, wenn der Server es noch offen haelt (sein Menue ist noch das des Spielers), sonst zu keinem - dann ginge ein
+     * Wohin das Eingabefenster zurückkehrt: zum Fenster des Basars, wenn der Server es noch offen hält (sein Menü ist noch das des Spielers), sonst zu keinem - dann ginge ein
      * Fenster auf, das der Server schon geschlossen hat.
      */
     public static Screen returnTarget(Screen parent) {

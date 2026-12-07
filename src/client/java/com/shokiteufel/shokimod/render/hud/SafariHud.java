@@ -11,19 +11,19 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Platziert die Kaesten dieser Mod und zeichnet sie.
+ * Platziert die Kästen dieser Mod und zeichnet sie.
  *
- * Die Lage wird als Anteil der Bildschirmgroesse gespeichert, nicht in Pixeln - sonst
- * wandert der Kasten beim Wechsel der Aufloesung oder der GUI-Skalierung aus dem Bild.
+ * Die Lage wird als Anteil der Bildschirmgröße gespeichert, nicht in Pixeln - sonst
+ * wandert der Kasten beim Wechsel der Auflösung oder der GUI-Skalierung aus dem Bild.
  */
 public final class SafariHud {
 
-    /** Ein Kasten auf dem Bildschirm. Traegt seine eigene Lage und Groesse in der Config */
+    /** Ein Kasten auf dem Bildschirm. Trägt seine eigene Lage und Größe in der Config */
     public enum Panel {
         PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST;
 
         /**
-         * Gehoert der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
+         * Gehört der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
          * Schalter der Funktion selbst bleiben dabei, wie sie sind.
          */
         public boolean from263() {
@@ -35,15 +35,15 @@ public final class SafariHud {
         }
 
         /**
-         * Liegt der Kasten bei einem Fenster mit Plaetzen (Inventar, Kiste, Storage, Skysofts Lager-Uebersicht ...) UNTER dem Fenster statt darueber? Skill progress und sein Balken: Sie lagen
-         * ueber dem Storage und verdeckten Gegenstaende (Meldung des Users, 4.12.: "exp bar soll unter inv. und storage sein"). Sie stehen weiter da, wo das Fenster sie nicht verdeckt.
+         * Liegt der Kasten bei einem Fenster mit Plätzen (Inventar, Kiste, Storage, Skysofts Lager-Übersicht ...) UNTER dem Fenster statt darüber? Skill progress und sein Balken: Sie lagen
+         * über dem Storage und verdeckten Gegenstände (Meldung des Users, 4.12.: "exp bar soll unter inv. und storage sein"). Sie stehen weiter da, wo das Fenster sie nicht verdeckt.
          */
         public boolean belowWindows() {
             return this == SKILL_PROGRESS || this == SKILL_BAR;
         }
 
         /**
-         * Laesst sich der Kasten im HUD-Editor ({@code /shoki hud}) verschieben? Der Kasten der Chocolate Factory nicht: Er steht immer an seiner Standardlage, damit der Editor nicht voll wird (Wunsch des
+         * Lässt sich der Kasten im HUD-Editor ({@code /shoki hud}) verschieben? Der Kasten der Chocolate Factory nicht: Er steht immer an seiner Standardlage, damit der Editor nicht voll wird (Wunsch des
          * Users, 5.12.).
          */
         public boolean editable() {
@@ -69,21 +69,21 @@ public final class SafariHud {
                         && com.shokiteufel.shokimod.handler.SeaCreatureTracker.shownNow();
                 case EFFECTS -> ModConfig.INSTANCE.effects.enabled && ModConfig.INSTANCE.effects.showHud
                         && EffectsHud.hasRows();
-                // Nur wenn gerade einer in der Naehe steht - im HUD-Editor immer, sonst liesse er sich nicht setzen
+                // Nur wenn gerade einer in der Nähe steht - im HUD-Editor immer, sonst liesse er sich nicht setzen
                 case SEAHP -> ModConfig.INSTANCE.fishing.hp.enabled
                         && (com.shokiteufel.shokimod.handler.SeaCreatureHp.hasRows()
                         || Minecraft.getInstance().gui.screen() instanceof com.shokiteufel.shokimod.gui.HudEditorScreen);
-                // Immer oder nur kurz vor der Eroeffnung - je nach Einstellung; im HUD-Editor immer
+                // Immer oder nur kurz vor der Eröffnung - je nach Einstellung; im HUD-Editor immer
                 case DARK_AUCTION -> DarkAuctionHud.shownNow();
-                // Waehrend des Zaubers und der Bereit-Anzeige; im HUD-Editor immer
+                // Während des Zaubers und der Bereit-Anzeige; im HUD-Editor immer
                 case FIRE_VEIL -> FireVeilHud.shownNow();
                 // Nur mit etwas darin (eigene oder nahe Deployables); im HUD-Editor immer
                 case DEPLOYABLES -> DeployableHud.shownNow();
                 // Erst, wenn die Forge einmal gelesen wurde; dann auf jeder Map, denn die Zeit liegt gemerkt vor
                 case FORGE -> ModConfig.INSTANCE.mining.forge.enabled && ModConfig.INSTANCE.mining.forge.showHud && ForgeHud.hasRows();
-                // Erst, wenn die erste Erfahrung gezaehlt wurde
+                // Erst, wenn die erste Erfahrung gezählt wurde
                 case SKILL_XP -> ModConfig.INSTANCE.skillXp.enabled && ModConfig.INSTANCE.skillXp.showHud && SkillXpHud.hasRows();
-                // Nur mit dem ganzen Set am Koerper; im HUD-Editor immer
+                // Nur mit dem ganzen Set am Körper; im HUD-Editor immer
                 case FROZEN_BLAZE -> FrozenBlazeHud.shownNow();
                 // Nur solange der Haken etwas sagt; im HUD-Editor immer
                 case FISHING_HOOK -> FishingHookHud.shownNow();
@@ -104,9 +104,9 @@ public final class SafariHud {
                 case VISITOR_LIST -> VisitorShoppingHud.shownNow();
                 // Im Garden; im HUD-Editor immer
                 case GARDEN_PLOTS -> GardenPlotsHud.shownNow();
-                // In SkyBlock, solange eine Zeile etwas zu sagen hat (Legion oder Bobbin' an der Ruestung); im HUD-Editor immer
+                // In SkyBlock, solange eine Zeile etwas zu sagen hat (Legion oder Bobbin' an der Rüstung); im HUD-Editor immer
                 case LEGION_BOBBIN -> LegionBobbinHud.shownNow();
-                // Im Fenster eines Haendlers mit einer Liste (SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel, Grand Bakery, Bits Shop); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                // Im Fenster eines Händlers mit einer Liste (SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel, Grand Bakery, Bits Shop); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case SHOP_VALUE -> ShopValueHud.shownNow();
                 // Im Rezept-Fenster eines Gegenstands (Zutaten im 3x3-Feld, Handwerkstisch daneben); im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case RECIPE_COST -> RecipeCostHud.shownNow();
@@ -130,11 +130,11 @@ public final class SafariHud {
         }
 
         /**
-         * Gehoert der Kasten hierher?
+         * Gehört der Kasten hierher?
          *
-         * Zuerst zaehlt, was im HUD-Editor unter "Areas" gewaehlt wurde. Ist dort nichts
-         * gesetzt, gilt die eingebaute Vorgabe: die beiden Safari-Kaesten haben ausserhalb
-         * der Safari nichts zu sagen, der Rest laeuft ueberall in SkyBlock.
+         * Zuerst zählt, was im HUD-Editor unter "Areas" gewählt wurde. Ist dort nichts
+         * gesetzt, gilt die eingebaute Vorgabe: die beiden Safari-Kästen haben außerhalb
+         * der Safari nichts zu sagen, der Rest läuft überall in SkyBlock.
          */
         /**
          * Passt der Kasten zu dem, was gerade auf dem Bildschirm ist?
@@ -187,9 +187,9 @@ public final class SafariHud {
         }
 
         /**
-         * Meint "Inventory only" bei diesem Kasten nur das eigene Inventar (das Fenster, das man mit der Taste fuer das Inventar oeffnet) und nicht jedes offene Fenster? Bei der
+         * Meint "Inventory only" bei diesem Kasten nur das eigene Inventar (das Fenster, das man mit der Taste für das Inventar öffnet) und nicht jedes offene Fenster? Bei der
          * Karte der Plots: Sie stand mit "jedes offene Fenster" auch im Basar, im Auktionshaus und im Handwerks-Fenster (Meldung des Users, 28.11.: "das Plot-Fenster soll sich nur
-         * oeffnen, wenn das normale Inventar auf ist"). "Outside only" bleibt bei allen Kaesten: kein Fenster offen.
+         * öffnen, wenn das normale Inventar auf ist"). "Outside only" bleibt bei allen Kästen: kein Fenster offen.
          */
         public boolean ownInventoryOnly() {
             return this == GARDEN_PLOTS;
@@ -199,7 +199,7 @@ public final class SafariHud {
          * Rein: Zeigt sich ein Kasten bei dieser Wahl?
          *
          * @param when              die Wahl im HUD-Editor
-         * @param menuOpen          ob irgendein Fenster ausser dem Chat offen ist ({@link SafariHud#menuOpen})
+         * @param menuOpen          ob irgendein Fenster außer dem Chat offen ist ({@link SafariHud#menuOpen})
          * @param ownInventoryOpen  ob das eigene Inventar offen ist
          * @param ownInventoryOnly  ob "Inventory only" bei diesem Kasten nur das eigene Inventar meint ({@link #ownInventoryOnly})
          */
@@ -222,7 +222,7 @@ public final class SafariHud {
             Boolean chosen = ModConfig.INSTANCE.hud.allowsHere(name(), GameState.Server.map);
             if (chosen != null) return chosen;
             // Der Mining-Kasten folgt seiner eigenen Einstellung: nur in den Minen, oder
-            // ueberall mit dem zuletzt gelesenen Stand
+            // überall mit dem zuletzt gelesenen Stand
             if (this == MINING) {
                 return ModConfig.INSTANCE.mining.hud.visibility == ModConfig.HudVisibility.EVERYWHERE
                         || com.shokiteufel.shokimod.scanner.MiningState.onMiningIsland();
@@ -535,7 +535,7 @@ public final class SafariHud {
             }
         }
 
-        /** Deckkraft des Untergrunds, 0.0 bis 1.0. Die Schrift bleibt davon unberuehrt */
+        /** Deckkraft des Untergrunds, 0.0 bis 1.0. Die Schrift bleibt davon unberührt */
         public float alpha() {
             ModConfig.SafariCategory c = ModConfig.INSTANCE.safari;
             return switch (this) {
@@ -584,7 +584,7 @@ public final class SafariHud {
         public void setAlpha(float alpha) {
             ModConfig.SafariCategory c = ModConfig.INSTANCE.safari;
             // Null ist erlaubt: Das nimmt den Kasten weg, nicht den Text. Geschrieben
-            // wird ohnehin in voller Deckkraft, die Zahl gilt nur fuer den Untergrund
+            // wird ohnehin in voller Deckkraft, die Zahl gilt nur für den Untergrund
             float clamped = Math.clamp(alpha, 0.0f, 1.0f);
             switch (this) {
                 case PROGRESS -> c.progressHudAlpha = clamped;
@@ -678,10 +678,10 @@ public final class SafariHud {
         /**
          * Der fertige Kasten, gepuffert.
          *
-         * Gezeichnet wird in jedem Bild. Neu gebaut werden muss dafuer nichts: die
-         * Inhalte aendern sich hoechstens im Sekundentakt, das Ausmessen der Zeilen
-         * ist aber teuer. Viermal je Sekunde genuegt - auch fuer die Uhr im
-         * Contest-Kasten, die im Sekundentakt weiterzaehlt.
+         * Gezeichnet wird in jedem Bild. Neu gebaut werden muss dafür nichts: die
+         * Inhalte ändern sich höchstens im Sekundentakt, das Ausmessen der Zeilen
+         * ist aber teuer. Viermal je Sekunde genügt - auch für die Uhr im
+         * Contest-Kasten, die im Sekundentakt weiterzählt.
          */
         public HudPanel build() {
             long now = System.currentTimeMillis();
@@ -697,8 +697,8 @@ public final class SafariHud {
         }
 
         /**
-         * Ist der gemerkte Kasten noch aktuell? Meist heisst das: hoechstens eine Viertelsekunde alt. Der Zeitkasten
-         * des Fire Veil dagegen wird mit jedem Tick neu gebaut und nur dann: So zaehlen seine Hundertstel gleichmaessig
+         * Ist der gemerkte Kasten noch aktuell? Meist heißt das: höchstens eine Viertelsekunde alt. Der Zeitkasten
+         * des Fire Veil dagegen wird mit jedem Tick neu gebaut und nur dann: So zählen seine Hundertstel gleichmäßig
          * herunter, wie bei IQ, statt im Viertelsekundentakt zu springen.
          */
         private boolean fresh(long now) {
@@ -706,7 +706,7 @@ public final class SafariHud {
             return tickBound() ? at == tickClock() : now - at < REBUILD_INTERVAL_MILLIS;
         }
 
-        /** Kaesten, deren Zahlen mit jedem Tick gleichmaessig herunterlaufen und deshalb mit jedem Tick neu gebaut werden */
+        /** Kästen, deren Zahlen mit jedem Tick gleichmäßig herunterlaufen und deshalb mit jedem Tick neu gebaut werden */
         private boolean tickBound() {
             return this == FIRE_VEIL || this == DEPLOYABLES || this == FISHING_HOOK || this == SKILL_BAR || this == FARMING_HUD;
         }
@@ -765,12 +765,12 @@ public final class SafariHud {
         }
     }
 
-    /** Hoechstens viermal je Sekunde neu bauen */
+    /** Höchstens viermal je Sekunde neu bauen */
     private static final long REBUILD_INTERVAL_MILLIS = 250L;
 
     /**
-     * Einmal geholt statt je Bild: values() gibt jedes Mal eine frische Kopie zurueck,
-     * und diese Schleife laeuft in jedem Bild - zweimal, sobald ein Fenster offen ist
+     * Einmal geholt statt je Bild: values() gibt jedes Mal eine frische Kopie zurück,
+     * und diese Schleife läuft in jedem Bild - zweimal, sobald ein Fenster offen ist
      */
     private static final Panel[] PANELS = Panel.values();
 
@@ -780,7 +780,7 @@ public final class SafariHud {
     private SafariHud() {
     }
 
-    /** Die Kaesten, ohne bei jedem Aufruf eine neue Kopie anzulegen */
+    /** Die Kästen, ohne bei jedem Aufruf eine neue Kopie anzulegen */
     public static Panel[] panels() {
         return PANELS;
     }
@@ -789,10 +789,10 @@ public final class SafariHud {
      * Verdeckt das, was gerade offen ist, die Sicht?
      *
      * Der Chat nicht: Er legt sich in eine Ecke, die Welt bleibt sichtbar, und wer
-     * etwas tippt, will die Kaesten weiter sehen. Ein Inventar oder ein Menue schon.
+     * etwas tippt, will die Kästen weiter sehen. Ein Inventar oder ein Menü schon.
      *
-     * Diese eine Stelle beantwortet die Frage fuer alle - sonst laufen die
-     * Zeichenwege auseinander, und ein Kasten faellt zwischen ihnen hindurch.
+     * Diese eine Stelle beantwortet die Frage für alle - sonst laufen die
+     * Zeichenwege auseinander, und ein Kasten fällt zwischen ihnen hindurch.
      */
     public static boolean menuOpen() {
         net.minecraft.client.gui.screens.Screen offen = Minecraft.getInstance().gui.screen();
@@ -800,28 +800,28 @@ public final class SafariHud {
                 && !(offen instanceof net.minecraft.client.gui.screens.ChatScreen);
     }
 
-    /** Nach einer Aenderung stimmt der gepufferte Kasten nicht mehr */
+    /** Nach einer Änderung stimmt der gepufferte Kasten nicht mehr */
     public static void invalidate(Panel panel) {
         cache.remove(panel);
     }
 
     /**
-     * Rein: Ist das ein Fenster mit Plaetzen (Inventar, Kiste, Basar, das Lager ...)? Dann liegen die Kaesten von {@link Panel#belowWindows} unter ihm. Der Chat, das Pausenmenue und die
-     * Fenster dieser Mod sind keine. Die Klasse des Fensters, damit es ohne Spiel pruefbar ist.
+     * Rein: Ist das ein Fenster mit Plätzen (Inventar, Kiste, Basar, das Lager ...)? Dann liegen die Kästen von {@link Panel#belowWindows} unter ihm. Der Chat, das Pausenmenü und die
+     * Fenster dieser Mod sind keine. Die Klasse des Fensters, damit es ohne Spiel prüfbar ist.
      */
     public static boolean isWindowWithSlots(Class<?> screen) {
         return screen != null && net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.isAssignableFrom(screen);
     }
 
-    /** Ist gerade ein Fenster mit Plaetzen offen? */
+    /** Ist gerade ein Fenster mit Plätzen offen? */
     public static boolean windowWithSlotsOpen() {
         net.minecraft.client.gui.screens.Screen open = Minecraft.getInstance().gui.screen();
         return open != null && isWindowWithSlots(open.getClass());
     }
 
     /**
-     * Rein: Zeichnet dieser Durchgang den Kasten? Es gibt zwei: den gewoehnlichen (ohne Fenster im Spielbild, mit Fenster ueber dem Fenster) und den UNTER einem Fenster mit Plaetzen
-     * ({@code below}), der nur die Kaesten von {@link Panel#belowWindows} zeichnet. Mit einem solchen Fenster offen zeichnet der gewoehnliche Durchgang sie nicht, der untere dafuer nur sie:
+     * Rein: Zeichnet dieser Durchgang den Kasten? Es gibt zwei: den gewöhnlichen (ohne Fenster im Spielbild, mit Fenster über dem Fenster) und den UNTER einem Fenster mit Plätzen
+     * ({@code below}), der nur die Kästen von {@link Panel#belowWindows} zeichnet. Mit einem solchen Fenster offen zeichnet der gewöhnliche Durchgang sie nicht, der untere dafür nur sie:
      * Jeder Kasten wird in jedem Bild genau einmal gezeichnet, nie zweimal.
      */
     static boolean drawsInPass(Panel panel, boolean windowWithSlotsOpen, boolean below) {
@@ -829,13 +829,13 @@ public final class SafariHud {
         return below ? lowerBox : !lowerBox;
     }
 
-    /** Beim Spielen: nur was eingeschaltet ist und an diesen Ort gehoert */
+    /** Beim Spielen: nur was eingeschaltet ist und an diesen Ort gehört */
     public static void render(GuiGraphicsExtractor graphics) {
         renderPass(graphics, false);
     }
 
     /**
-     * Der Durchgang UNTER einem Fenster mit Plaetzen: Skill progress und sein Balken. Er laeuft im gewoehnlichen Spielbild (HudRenderer), das immer unter dem Fenster liegt - dort, wo bei offenem
+     * Der Durchgang UNTER einem Fenster mit Plätzen: Skill progress und sein Balken. Er läuft im gewöhnlichen Spielbild (HudRenderer), das immer unter dem Fenster liegt - dort, wo bei offenem
      * Fenster sonst nichts mehr gezeichnet wird.
      */
     public static void renderBelowWindows(GuiGraphicsExtractor graphics) {
@@ -855,8 +855,8 @@ public final class SafariHud {
     }
 
     /**
-     * Rein: Zeichnet dieser Durchgang den Kasten, wenn eine Lager-Uebersicht (Skysofts Storage Overlay) das Fenster verdeckt? Es gibt zwei: den HINTER der Uebersicht ({@code behind}) mit allen Kaesten
-     * ausser Chest value und den DAVOR nur mit Chest value (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Skill progress und sein
+     * Rein: Zeichnet dieser Durchgang den Kasten, wenn eine Lager-Übersicht (Skysofts Storage Overlay) das Fenster verdeckt? Es gibt zwei: den HINTER der Übersicht ({@code behind}) mit allen Kästen
+     * außer Chest value und den DAVOR nur mit Chest value (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Skill progress und sein
      * Balken ({@link Panel#belowWindows}) liegen schon im Durchgang unter dem Fenster und fehlen in beiden. Jeder Kasten ist so in genau einem Durchgang: unter dem Fenster, dahinter oder davor.
      */
     static boolean drawsAtStorage(Panel panel, boolean behind) {
@@ -865,12 +865,12 @@ public final class SafariHud {
         return behind ? !front : front;
     }
 
-    /** Hinter der Lager-Uebersicht: alle Kaesten ausser Chest value (und Skill progress, der unter dem Fenster liegt) */
+    /** Hinter der Lager-Übersicht: alle Kästen außer Chest value (und Skill progress, der unter dem Fenster liegt) */
     public static void renderBehindOverlay(GuiGraphicsExtractor graphics) {
         renderAtStorage(graphics, true);
     }
 
-    /** Vor der Lager-Uebersicht: nur Chest value */
+    /** Vor der Lager-Übersicht: nur Chest value */
     public static void renderFrontOverlay(GuiGraphicsExtractor graphics) {
         renderAtStorage(graphics, false);
     }
@@ -886,25 +886,25 @@ public final class SafariHud {
         }
     }
 
-    /** Zeichnet den Kasten, wenn er an ist, hierher gehoert und etwas zu zeigen hat */
+    /** Zeichnet den Kasten, wenn er an ist, hierher gehört und etwas zu zeigen hat */
     private static void drawIfShown(GuiGraphicsExtractor graphics, Minecraft client, Panel panel) {
         if (!panel.visible() || !panel.showsHere() || !panel.showsNow()) return;
         // Der Gilden-Kasten nur, wenn es etwas zu zeigen gibt: ein laufendes Event, oder
-        // ein angekuendigtes, sofern die Einstellung das will. "No event running" in der
-        // Ecke sagt nichts, was man wissen muesste. Hier und nicht in build(): Der
+        // ein angekündigtes, sofern die Einstellung das will. "No event running" in der
+        // Ecke sagt nichts, was man wissen müsste. Hier und nicht in build(): Der
         // HUD-Editor baut den Kasten auch - dort muss er zum Platzieren sichtbar bleiben
         if (panel == Panel.GUILD && !com.shokiteufel.shokimod.handler.GuildEvents.panelWanted()) return;
         draw(graphics, client.font, panel, panel.build());
-        // Das Menue des Party-Kastens (Rechtsklick auf einen Namen) gleich danach: Der Kasten ist der letzte der Liste, es liegt also ueber allen
+        // Das Menü des Party-Kastens (Rechtsklick auf einen Namen) gleich danach: Der Kasten ist der letzte der Liste, es liegt also über allen
         if (panel == Panel.PARTY_LIST) PartyHud.drawMenu(graphics, client);
     }
 
-    /** Zeichnet einen Kasten an seiner Stelle, in seiner Groesse */
+    /** Zeichnet einen Kasten an seiner Stelle, in seiner Größe */
     public static void draw(GuiGraphicsExtractor graphics, Font font, Panel panel, HudPanel content) {
         if (content.isEmpty()) return;
 
-        // NPC Shop Values neben dem Fenster: so klein wie noetig, damit er nicht auf das Fenster ragt
-        // Recipe cost ueber dem Fenster: so klein wie noetig, damit er in den Platz ueber dem Fenster passt
+        // NPC Shop Values neben dem Fenster: so klein wie nötig, damit er nicht auf das Fenster ragt
+        // Recipe cost über dem Fenster: so klein wie nötig, damit er in den Platz über dem Fenster passt
         // Sack value neben dem Fenster eines Sacks: ebenso
         float scale = panel == Panel.SHOP_VALUE ? ShopValueHud.effectiveScale(panel)
                 : panel == Panel.RECIPE_COST ? RecipeCostHud.effectiveScale(panel)
@@ -917,21 +917,21 @@ public final class SafariHud {
         // Einmal zeichnen, nicht zweimal.
         //
         // Der Kasten wird ohnehin nur einmal je Bild gezeichnet: ohne offenes Fenster
-        // im gewoehnlichen Durchgang, mit offenem Fenster ueber dem Fenster - der
-        // gewoehnliche Durchgang hoert dann vorher auf (HudRenderer). Eine zweite Lage
-        // macht die Schrift nicht kraeftiger, sondern matschiger: der dunkle Umriss des
-        // zweiten Durchgangs legt sich auf die Raender der Schrift des ersten
+        // im gewöhnlichen Durchgang, mit offenem Fenster über dem Fenster - der
+        // gewöhnliche Durchgang hört dann vorher auf (HudRenderer). Eine zweite Lage
+        // macht die Schrift nicht kräftiger, sondern matschiger: der dunkle Umriss des
+        // zweiten Durchgangs legt sich auf die Ränder der Schrift des ersten
         content.render(graphics, font, 0, 0, panel.alpha());
         graphics.pose().popMatrix();
     }
 
     public static int originX(Panel panel) {
-        // NPC Shop Values steht je nach Einstellung dicht links neben dem Fenster des Haendlers
+        // NPC Shop Values steht je nach Einstellung dicht links neben dem Fenster des Händlers
         if (panel == Panel.SHOP_VALUE) {
             Integer anchored = ShopValueHud.anchoredX(panel);
             if (anchored != null) return anchored;
         }
-        // Recipe cost steht je nach Einstellung dicht ueber dem Rezept-Fenster
+        // Recipe cost steht je nach Einstellung dicht über dem Rezept-Fenster
         if (panel == Panel.RECIPE_COST) {
             Integer anchored = RecipeCostHud.anchoredX(panel);
             if (anchored != null) return anchored;
@@ -978,7 +978,7 @@ public final class SafariHud {
         return Math.round(panel.y() * Minecraft.getInstance().getWindow().getGuiScaledHeight());
     }
 
-    /** Groesse des Kastens auf dem Bildschirm, mit Skalierung */
+    /** Größe des Kastens auf dem Bildschirm, mit Skalierung */
     public static int scaledWidth(Panel panel, HudPanel content, Font font) {
         return Math.round(content.width(font) * panel.scale());
     }

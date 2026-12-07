@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Swiftness helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welcher Block der gruene Wollblock ist, welcher Block der neueste bleibt und wann der Helfer
+ * Dojo > Swiftness helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welcher Block der grüne Wollblock ist, welcher Block der neueste bleibt und wann der Helfer
  * arbeitet. Der Kasten selbst und die Pakete brauchen das Spiel; hier stehen die reinen Teile.
  */
 class DojoSwiftnessTest {
@@ -41,7 +41,7 @@ class DojoSwiftnessTest {
         DojoState.onChatMessage("  Test of " + test + " OBJECTIVES");
     }
 
-    // ------------------------------------------------------------------ der gruene Block
+    // ------------------------------------------------------------------ der grüne Block
 
     @Test
     void theGreenWoolIsRecognisedByItsNameInTheRegister() {
@@ -80,7 +80,7 @@ class DojoSwiftnessTest {
 
     @Test
     void theBlockIsAFixedCopyOfThePosition() {
-        // Das Paket mit vielen Updates reicht dieselbe veraenderliche Position wieder und wieder weiter
+        // Das Paket mit vielen Updates reicht dieselbe veränderliche Position wieder und wieder weiter
         ModConfig.INSTANCE.dojo.swiftness = true;
         startTest("Swiftness");
         BlockPos.MutableBlockPos moving = new BlockPos.MutableBlockPos(3, 70, 4);

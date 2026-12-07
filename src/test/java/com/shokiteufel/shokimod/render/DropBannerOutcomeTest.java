@@ -12,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Das Ergebnis von "Double or Nothing" findet GENAU seinen Banner (Meldung des Users zu 2.11.4: bei einer Warteschlange stand "DOUBLED!!!" ueber einem Banner, der nicht zerbroeckelte, und manchmal
+ * Das Ergebnis von "Double or Nothing" findet GENAU seinen Banner (Meldung des Users zu 2.11.4: bei einer Warteschlange stand "DOUBLED!!!" über einem Banner, der nicht zerbröckelte, und manchmal
  * kam der Titel vor dem Banner - die Suche ging nach der Kennung des Gegenstands und traf den falschen oder einen, der noch nicht lief).
  */
 class DropBannerOutcomeTest {
@@ -77,7 +77,7 @@ class DropBannerOutcomeTest {
             Object handle = queue("Find " + i);
             assertTrue(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_000L));
         }
-        // Hoechstens fuenf zugleich (MAX_STACK); die uebrigen warten und rueckeln nach
+        // Höchstens fünf zugleich (MAX_STACK); die übrigen warten und rückeln nach
         assertEquals(5, DropBanner.promoteArmed(1_000L, false));
         assertEquals(5, DropBanner.runningCount());
         assertEquals(2, DropBanner.waitingCount());
@@ -88,7 +88,7 @@ class DropBannerOutcomeTest {
         assertNull(DropBanner.pollEvent(), "nichts passiert: kein Vermerk");
         Object first = queue("Shredded Sinew");
         assertTrue(DropBanner.armOutcome(first, 1_100L, 900L, "DELETED!!", "Shredded Sinew", 0xFF5555, 600L, 2_000L));
-        // Die Warteliste haelt 20: Der 21. verdraengt den aeltesten, und der traegt noch ein Ergebnis
+        // Die Warteliste hält 20: Der 21. verdrängt den ältesten, und der trägt noch ein Ergebnis
         for (int i = 0; i < 20; i++) queue("Other " + i);
         assertEquals(20, DropBanner.waitingCount());
         String event = DropBanner.pollEvent();

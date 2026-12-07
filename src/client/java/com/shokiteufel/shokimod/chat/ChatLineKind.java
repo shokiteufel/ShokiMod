@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.chat;
 /**
  * Was eine Chatzeile ist - die Grundlage der Reiter (Chat > Chat Tabs).
  *
- * <p>Die ersten fuenf Arten sind Zeilen, die ein Spieler geschrieben hat ({@link #playerWritten()}); die drei "System"-Arten sind Zeilen des Servers, die zu einem Chat gehoeren (eine
- * Einladung in die Party, "X joined the guild", eine Freundschaftsanfrage): Sie stehen im Reiter ihres Chats, zaehlen aber nicht als von einem Spieler geschrieben. Alles andere ist
+ * <p>Die ersten fünf Arten sind Zeilen, die ein Spieler geschrieben hat ({@link #playerWritten()}); die drei "System"-Arten sind Zeilen des Servers, die zu einem Chat gehören (eine
+ * Einladung in die Party, "X joined the guild", eine Freundschaftsanfrage): Sie stehen im Reiter ihres Chats, zählen aber nicht als von einem Spieler geschrieben. Alles andere ist
  * {@link #OTHER}.
  */
 public enum ChatLineKind {

@@ -6,57 +6,57 @@ import com.shokiteufel.shokimod.scanner.MiningState;
 import java.util.List;
 
 /**
- * Wann ein Schacht die Muehe wert ist.
+ * Wann ein Schacht die Mühe wert ist.
  *
  * Eine Zahl und zwei Haken, je Bauplan: ab wie vielen Leichen die Marker erscheinen,
- * und ob Umber und Tungsten dabei mitgezaehlt werden. Null heisst "ist mir egal" -
+ * und ob Umber und Tungsten dabei mitgezählt werden. Null heißt "ist mir egal" -
  * dann zeigt der Bauplan seine Stellen wie vorher.
  *
  * Bis 1.7.8 standen hier vier Mindestzahlen und daneben ein Schalter "alle oder eine".
  * Das war eine Frage zu viel: Gefragt ist "ab zwei Lapis", nicht eine Matrix. Die
  * alten Zahlen bleiben als Felder stehen, damit eine bestehende Config einmal
- * uebernommen werden kann - danach sind sie leer.
+ * übernommen werden kann - danach sind sie leer.
  *
  * Vanguard steht nicht mehr dabei: Es gibt ihn nur in einem Bauplan, und dort ist er
- * kein Kriterium, sondern der Grund, ueberhaupt hinzugehen.
+ * kein Kriterium, sondern der Grund, überhaupt hinzugehen.
  */
 public class MineshaftRule {
 
     /**
      * Ab wie vielen Leichen die Marker erscheinen.
      *
-     * Null heisst immer, minus eins heisst nie: Es gibt Bauplaene, in denen man gar
+     * Null heißt immer, minus eins heißt nie: Es gibt Baupläne, in denen man gar
      * nicht ausminen will, und "nie" ist etwas anderes als "ab einer sehr hohen Zahl" -
-     * das waere geraten und ginge bei einem vollen Schacht doch wieder an.
+     * das wäre geraten und ginge bei einem vollen Schacht doch wieder an.
      */
     @Expose
     public int min = 0;
 
-    /** Dieser Wert in {@link #min} heisst: in diesem Bauplan nie */
+    /** Dieser Wert in {@link #min} heißt: in diesem Bauplan nie */
     public static final int NEVER = -1;
     /**
      * Mehr Leichen als das hat kein Schacht.
      *
-     * Vier ist die Obergrenze des Spiels, nicht der Mod - und sie gilt fuer alle
-     * Leichen zusammen. Ob Umber und Tungsten mitzaehlen, aendert also nur, was in
-     * die vier hineinzaehlt, nicht wie viele es sein koennen.
+     * Vier ist die Obergrenze des Spiels, nicht der Mod - und sie gilt für alle
+     * Leichen zusammen. Ob Umber und Tungsten mitzählen, ändert also nur, was in
+     * die vier hineinzählt, nicht wie viele es sein können.
      */
     public static final int MAX = 4;
 
-    /** Zaehlen Umber-Leichen mit? */
+    /** Zählen Umber-Leichen mit? */
     @Expose
     public boolean withUmber = false;
 
-    /** Zaehlen Tungsten-Leichen mit? */
+    /** Zählen Tungsten-Leichen mit? */
     @Expose
     public boolean withTungsten = false;
 
     /**
      * Die vier Zahlen aus 1.7.7/1.7.8.
      *
-     * Sie werden nur noch gelesen, einmal, beim Uebernehmen der alten Config. Ihre
-     * Namen und Typen bleiben unveraendert - eine Zahl, die ploetzlich ein Haken ist,
-     * wuerde Gson beim Einlesen zerreissen und die ganze Config mitnehmen.
+     * Sie werden nur noch gelesen, einmal, beim Übernehmen der alten Config. Ihre
+     * Namen und Typen bleiben unverändert - eine Zahl, die plötzlich ein Haken ist,
+     * würde Gson beim Einlesen zerreißen und die ganze Config mitnehmen.
      */
     @Expose
     public int lapis = 0;
@@ -76,7 +76,7 @@ public class MineshaftRule {
         this.withTungsten = withTungsten;
     }
 
-    /** Steht ueberhaupt eine Bedingung drin? Eine leere Regel laesst alles durch */
+    /** Steht überhaupt eine Bedingung drin? Eine leere Regel lässt alles durch */
     public boolean empty() {
         return min == 0;
     }
@@ -89,20 +89,20 @@ public class MineshaftRule {
     /**
      * Die alten vier Zahlen in die neue Form bringen.
      *
-     * Die Lapis-Zahl war die gemeinte Schwelle; stand dort nichts, nimmt die groesste
-     * der anderen ihren Platz. Welche Sorten mitzaehlen, sagt, wo ueberhaupt eine Zahl
+     * Die Lapis-Zahl war die gemeinte Schwelle; stand dort nichts, nimmt die größte
+     * der anderen ihren Platz. Welche Sorten mitzählen, sagt, wo überhaupt eine Zahl
      * stand. Vanguard fliegt dabei heraus - so war er nie gemeint.
      *
-     * @return true, wenn etwas uebernommen wurde
+     * @return true, wenn etwas übernommen wurde
      */
     /**
-     * Eine zu hohe Zahl auf das Moegliche zurueckholen.
+     * Eine zu hohe Zahl auf das Mögliche zurückholen.
      *
      * Bis 1.9.5 liess sich mit angehakten Sorten bis acht stellen - eine Zahl, die kein
      * Schacht je erreicht, also zeigte die Regel nie etwas an. Wer sie stehen hat,
-     * bekommt die hoechste sinnvolle.
+     * bekommt die höchste sinnvolle.
      *
-     * @return true, wenn etwas geaendert wurde
+     * @return true, wenn etwas geändert wurde
      */
     public boolean clamp() {
         if (min <= MAX) return false;
@@ -123,7 +123,7 @@ public class MineshaftRule {
     /**
      * Passt der Schacht zu dieser Regel?
      *
-     * Gezaehlt wird, was der Schacht insgesamt hat, nicht was noch offen ist: Die
+     * Gezählt wird, was der Schacht insgesamt hat, nicht was noch offen ist: Die
      * Frage ist, ob er sich lohnt, nicht wie weit man schon ist.
      */
     public boolean matches(List<MiningState.Corpse> corpses) {
@@ -145,12 +145,12 @@ public class MineshaftRule {
     }
 
     /**
-     * Eine Zeile fuer Menue und Chat: "3 corpses (Lapis + Umber)" oder "any".
+     * Eine Zeile für Menü und Chat: "3 corpses (Lapis + Umber)" oder "any".
      *
-     * Die Zahl ist eine Leichenzahl, keine Lapis-Zahl: Sind die Haken gesetzt, zaehlen
-     * Umber und Tungsten mit hinein. In Klammern steht deshalb, was mitgezaehlt wird -
+     * Die Zahl ist eine Leichenzahl, keine Lapis-Zahl: Sind die Haken gesetzt, zählen
+     * Umber und Tungsten mit hinein. In Klammern steht deshalb, was mitgezählt wird -
      * sonst liest man "3 Lapis" und wundert sich, warum zwei Lapis und eine Umber
-     * genuegen.
+     * genügen.
      */
     public String describe() {
         if (never()) return "nothing here";

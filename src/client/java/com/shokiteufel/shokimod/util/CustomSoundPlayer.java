@@ -127,15 +127,15 @@ public final class CustomSoundPlayer {
 
 	/**
 	 * Wie {@link #play}, ruft aber danach {@code done} auf - genau einmal, wenn der Ton zu Ende ist, ersetzt wurde oder gar nicht
-	 * erst spielen konnte (Datei weg, Fehler). Fuer Aufrufer, die Toene nacheinander spielen wollen und wissen muessen, wann der
-	 * naechste dran ist. Der Rueckruf kommt von einem anderen Faden als dem des Spiels.
+	 * erst spielen konnte (Datei weg, Fehler). Für Aufrufer, die Töne nacheinander spielen wollen und wissen müssen, wann der
+	 * nächste dran ist. Der Rückruf kommt von einem anderen Faden als dem des Spiels.
 	 */
 	public static void playThen(String fileName, float volume, Object channel, Runnable done) {
 		start(fileName, effective(fileName, volume), channel, done);
 	}
 
 	/**
-	 * Die Lautstaerke, mit der {@link #play} eine Datei wirklich spielt: die des Aufrufers mal die der Datei selbst
+	 * Die Lautstärke, mit der {@link #play} eine Datei wirklich spielt: die des Aufrufers mal die der Datei selbst
 	 * (Alerts > Sound Settings, siehe {@link SoundVolumes}).
 	 */
 	public static float effective(String fileName, float volume) {
@@ -143,8 +143,8 @@ public final class CustomSoundPlayer {
 	}
 
 	/**
-	 * Wie {@link #play}, aber genau in dieser Lautstaerke: Die Lautstaerke der Datei aus Sound Settings wird nicht noch einmal
-	 * dazugerechnet. Fuer das Fenster selbst, in dem der Regler die Lautstaerke ist.
+	 * Wie {@link #play}, aber genau in dieser Lautstärke: Die Lautstärke der Datei aus Sound Settings wird nicht noch einmal
+	 * dazugerechnet. Für das Fenster selbst, in dem der Regler die Lautstärke ist.
 	 */
 	public static void playAt(String fileName, float volume, Object channel) {
 		start(fileName, volume, channel, null);
@@ -166,7 +166,7 @@ public final class CustomSoundPlayer {
 		AUDIO_EXECUTOR.execute(() -> playBlocking(file, volume, channel, once));
 	}
 
-	/** Ein Rueckruf, der hoechstens einmal laeuft: Ende, Fehler und Ersetzen durch einen neuen Ton koennen ihn alle ausloesen */
+	/** Ein Rückruf, der höchstens einmal läuft: Ende, Fehler und Ersetzen durch einen neuen Ton können ihn alle auslösen */
 	private static Runnable once(Runnable done) {
 		if (done == null) return () -> {
 		};

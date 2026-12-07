@@ -9,22 +9,22 @@ import java.util.List;
 /**
  * "Visitor Reward Warning": ob ein Knopf im Besucherfenster gesperrt wird.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi.blockReason}, {@code VisitorRewardWarning}). Von dort stammt die Regel, Punkt fuer Punkt und in dieser
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi.blockReason}, {@code VisitorRewardWarning}). Von dort stammt die Regel, Punkt für Punkt und in dieser
  * Reihenfolge, der erste Treffer gewinnt:
  * <ol>
- * <li>"Block Refusing Reward" und eine der gewaehlten Belohnungen steht im Angebot: Ablehnen gesperrt.</li>
- * <li>"Block Refusing New Visitors" und man hat mit ihm noch nie ein Angebot erfuellt ("Offers Accepted: 0"; nicht in einem Bingo-Profil): Ablehnen gesperrt.</li>
+ * <li>"Block Refusing Reward" und eine der gewählten Belohnungen steht im Angebot: Ablehnen gesperrt.</li>
+ * <li>"Block Refusing New Visitors" und man hat mit ihm noch nie ein Angebot erfüllt ("Offers Accepted: 0"; nicht in einem Bingo-Profil): Ablehnen gesperrt.</li>
  * <li>"Block Refusing Copper" und der Preis je Copper liegt bei oder unter "Coins per Copper": Ablehnen gesperrt (billiges Copper).</li>
- * <li>"Block Accepting Copper" und der Preis je Copper liegt ueber "Coins per Copper": Annehmen gesperrt (teures Copper).</li>
- * <li>"Block Refusing Low Loss" und der Verlust (Preis der Gegenstaende minus Wert des Copper) liegt bei oder unter "Acceptable Coin Loss": Ablehnen gesperrt.</li>
- * <li>"Block Accepting High Loss" und der Verlust liegt darueber: Annehmen gesperrt.</li>
+ * <li>"Block Accepting Copper" und der Preis je Copper liegt über "Coins per Copper": Annehmen gesperrt (teures Copper).</li>
+ * <li>"Block Refusing Low Loss" und der Verlust (Preis der Gegenstände minus Wert des Copper) liegt bei oder unter "Acceptable Coin Loss": Ablehnen gesperrt.</li>
+ * <li>"Block Accepting High Loss" und der Verlust liegt darüber: Annehmen gesperrt.</li>
  * </ol>
  * Die Umsetzung ist eigene Arbeit: Java, alles hier ist rein (ohne Spielzustand), die Regeln kommen als {@link Rules} aus der Einstellung. Anders als bei SkyHanni, wo
- * ein Angebot ohne Copper-Zeile einen Fehler wirft, zaehlen die Punkte drei bis sechs dann einfach nicht.
+ * ein Angebot ohne Copper-Zeile einen Fehler wirft, zählen die Punkte drei bis sechs dann einfach nicht.
  */
 public final class VisitorDecision {
 
-    /** Warum ein Knopf gesperrt ist, mit dem Text fuer den Spieler und der Seite, die es trifft */
+    /** Warum ein Knopf gesperrt ist, mit dem Text für den Spieler und der Seite, die es trifft */
     public enum BlockReason {
         NEVER_ACCEPTED("Never accepted", true),
         RARE_REWARD("Rare visitor reward found", true),
@@ -55,7 +55,7 @@ public final class VisitorDecision {
     public enum Button {
         ACCEPT, REFUSE, OTHER;
 
-        /** Der Knopf zu dem Namen, den der Platz traegt (ohne Farbcodes); alles andere ist {@link #OTHER} */
+        /** Der Knopf zu dem Namen, den der Platz trägt (ohne Farbcodes); alles andere ist {@link #OTHER} */
         public static Button of(String plainName) {
             if (plainName == null) return OTHER;
             String name = plainName.replaceAll("§.", "").trim();
@@ -68,26 +68,26 @@ public final class VisitorDecision {
     /**
      * Die Schalter und Zahlen aus der Einstellung, die die Regel braucht.
      *
-     * @param bingo ob das Profil ein Bingo-Profil ist (dort gilt "Block Refusing New Visitors" nicht); die Mod kennt es nicht und uebergibt falsch
+     * @param bingo ob das Profil ein Bingo-Profil ist (dort gilt "Block Refusing New Visitors" nicht); die Mod kennt es nicht und übergibt falsch
      */
     public record Rules(boolean preventRefusing, boolean preventRefusingNew, boolean preventRefusingCopper, boolean preventAcceptingCopper,
                         boolean preventRefusingLowLoss, boolean preventAcceptingHighLoss, int coinsPerCopper, int lossThreshold, boolean bingo) {
 
-        /** Ist ueberhaupt eine Sperre eingeschaltet? */
+        /** Ist überhaupt eine Sperre eingeschaltet? */
         public boolean any() {
             return preventRefusing || preventRefusingNew || preventRefusingCopper || preventAcceptingCopper || preventRefusingLowLoss || preventAcceptingHighLoss;
         }
     }
 
     /**
-     * Was ueber ein Angebot bekannt ist.
+     * Was über ein Angebot bekannt ist.
      *
-     * @param hasWarnedReward  steht eine der gewaehlten Belohnungen im Angebot?
-     * @param offersAccepted   wie viele Angebote man ihm schon erfuellt hat, oder -1, wenn das nicht bekannt ist
-     * @param hasCopper        nannte die Beschreibung Copper und sind die Preise der verlangten Gegenstaende und der Wert des Copper bekannt (sonst gibt es keinen
-     *                         Preis je Copper und keinen Verlust, auf den man sich verlassen koennte)
+     * @param hasWarnedReward  steht eine der gewählten Belohnungen im Angebot?
+     * @param offersAccepted   wie viele Angebote man ihm schon erfüllt hat, oder -1, wenn das nicht bekannt ist
+     * @param hasCopper        nannte die Beschreibung Copper und sind die Preise der verlangten Gegenstände und der Wert des Copper bekannt (sonst gibt es keinen
+     *                         Preis je Copper und keinen Verlust, auf den man sich verlassen könnte)
      * @param pricePerCopper   Coins je Copper
-     * @param totalPrice       der Preis der verlangten Gegenstaende abzueglich der Belohnungen, nie unter null
+     * @param totalPrice       der Preis der verlangten Gegenstände abzüglich der Belohnungen, nie unter null
      * @param totalReward      der Wert des Copper in Coins
      */
     public record Facts(boolean hasWarnedReward, int offersAccepted, boolean hasCopper, int pricePerCopper, double totalPrice, double totalReward) {
@@ -129,7 +129,7 @@ public final class VisitorDecision {
     }
 
     /**
-     * Der Satz fuer den Spieler: der Grund und, bei den Preisregeln, die Zahl dazu ("Cheap copper (paying 4.5k per)", "Low loss (120k loss)").
+     * Der Satz für den Spieler: der Grund und, bei den Preisregeln, die Zahl dazu ("Cheap copper (paying 4.5k per)", "Low loss (120k loss)").
      *
      * @param format schreibt eine Summe kurz ("12.3k")
      */
@@ -154,7 +154,7 @@ public final class VisitorDecision {
         return reason.blockRefusing() ? VisitorOffer.ACCEPT_SLOT : VisitorOffer.REFUSE_SLOT;
     }
 
-    /** Die Belohnungen des Angebots, die der Spieler gewaehlt hat, in der Reihenfolge der Beschreibung und ohne Doppelte */
+    /** Die Belohnungen des Angebots, die der Spieler gewählt hat, in der Reihenfolge der Beschreibung und ohne Doppelte */
     public static List<VisitorReward> warnedRewards(Collection<String> rewardNames, ModConfig.GardenRewardWarningCategory chosen) {
         List<VisitorReward> out = new ArrayList<>();
         if (rewardNames == null) return out;

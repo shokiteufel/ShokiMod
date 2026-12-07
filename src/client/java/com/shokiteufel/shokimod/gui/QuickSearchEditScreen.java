@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Inventory > Quick search: das Fenster, in dem man einen Knopf anlegt oder aendert (siehe {@link QuickSearch}) - oben das Eingabefeld, darunter Vorschlaege zum Anklicken (aus
+ * Inventory > Quick search: das Fenster, in dem man einen Knopf anlegt oder ändert (siehe {@link QuickSearch}) - oben das Eingabefeld, darunter Vorschläge zum Anklicken (aus
  * der Item-Liste von Hypixel, die mit der Eingabe beginnen, zuerst - dieselben wie bei Search overlay), unten Speichern, Entfernen (nur bei einem vorhandenen Knopf) und
  * Abbrechen. Ein Klick auf einen Vorschlag speichert gleich. Enter speichert, Escape bricht ab.
  *
- * <p>Es legt sich ueber das Fenster des Basars oder des Auktionshauses und kehrt danach zu ihm zurueck ({@link QuickSearch#returnTarget}); das Fenster bleibt dabei beim Server offen.
- * Eine leere Eingabe speichert nichts - zum Loeschen gibt es "Remove".
+ * <p>Es legt sich über das Fenster des Basars oder des Auktionshauses und kehrt danach zu ihm zurück ({@link QuickSearch#returnTarget}); das Fenster bleibt dabei beim Server offen.
+ * Eine leere Eingabe speichert nichts - zum Löschen gibt es "Remove".
  *
- * <p>Gezeichnet wird nur, was fertig in Feldern steht: Namen, Beschriftungen und Bilder werden gebaut, wenn sich die Eingabe aendert, nie im Zeichenaufruf.
+ * <p>Gezeichnet wird nur, was fertig in Feldern steht: Namen, Beschriftungen und Bilder werden gebaut, wenn sich die Eingabe ändert, nie im Zeichenaufruf.
  */
 public class QuickSearchEditScreen extends Screen {
 
@@ -37,12 +37,12 @@ public class QuickSearchEditScreen extends Screen {
     private static final int GAP = 4;
     private static final int BACKGROUND = 0xE0101010;
     private static final int BORDER = 0xFF555555;
-    /** Links im Knopf bleibt Platz fuer das Bild des Gegenstands */
+    /** Links im Knopf bleibt Platz für das Bild des Gegenstands */
     private static final int ICON_SPACE = 20;
 
     private final Screen parent;
     private final Place place;
-    /** Welcher Knopf geaendert wird; -1: ein neuer */
+    /** Welcher Knopf geändert wird; -1: ein neuer */
     private final int index;
 
     private String search;
@@ -62,9 +62,9 @@ public class QuickSearchEditScreen extends Screen {
     private boolean done;
 
     /**
-     * @param parent das Fenster, zu dem es zurueckkehrt
+     * @param parent das Fenster, zu dem es zurückkehrt
      * @param place  Basar oder Auktionshaus
-     * @param index  welcher Knopf geaendert wird; ausserhalb der Liste (oder -1): ein neuer
+     * @param index  welcher Knopf geändert wird; außerhalb der Liste (oder -1): ein neuer
      */
     public QuickSearchEditScreen(Screen parent, Place place, int index) {
         super(Component.literal("Quick search"));
@@ -139,7 +139,7 @@ public class QuickSearchEditScreen extends Screen {
         setInitialFocus(field);
     }
 
-    // ------------------------------------------------------------------ Vorschlaege
+    // ------------------------------------------------------------------ Vorschläge
 
     /** Aus der Eingabe: neu vorschlagen (die Namen aus der Liste des Basars oder der Item-Liste von Hypixel, die mit der Eingabe beginnen, zuerst) */
     private void refresh() {
@@ -147,7 +147,7 @@ public class QuickSearchEditScreen extends Screen {
                 : SearchOverlayRules.suggestions(place == Place.BAZAAR ? SearchNames.bazaar() : SearchNames.auction(), search, maxSuggestions());
     }
 
-    /** Die Namen und Bilder der Vorschlaege in die Knoepfe setzen */
+    /** Die Namen und Bilder der Vorschläge in die Knöpfe setzen */
     private void showSuggestions() {
         for (int i = 0; i < suggestionButtons.length; i++) {
             boolean there = i < suggestions.size();
@@ -157,7 +157,7 @@ public class QuickSearchEditScreen extends Screen {
         }
     }
 
-    /** Das Bild zum Namen: das erste Item der Liste, das so heisst; null, wo die Liste keines kennt */
+    /** Das Bild zum Namen: das erste Item der Liste, das so heißt; null, wo die Liste keines kennt */
     private ItemStack iconFor(String name) {
         if (name == null || name.isEmpty()) return null;
         ItemStack cached = icons.get(name);
@@ -209,7 +209,7 @@ public class QuickSearchEditScreen extends Screen {
         return false;
     }
 
-    /** Speichern (der Name steht in {@link #search}); eine leere Eingabe aendert nichts. Dann zurueck zum Fenster */
+    /** Speichern (der Name steht in {@link #search}); eine leere Eingabe ändert nichts. Dann zurück zum Fenster */
     private void save() {
         if (done) return;
         if (!QuickSearchRules.cleanName(search).isEmpty()) QuickSearch.save(place, index, search);
@@ -222,13 +222,13 @@ public class QuickSearchEditScreen extends Screen {
         back();
     }
 
-    /** Abbrechen (Escape, "Cancel", jeder andere Weg, auf dem das Fenster zugeht): nichts aendern, zurueck zum Fenster */
+    /** Abbrechen (Escape, "Cancel", jeder andere Weg, auf dem das Fenster zugeht): nichts ändern, zurück zum Fenster */
     @Override
     public void onClose() {
         back();
     }
 
-    /** Zurueck zum Fenster des Basars, wenn der Server es noch offen haelt, sonst zu keinem */
+    /** Zurück zum Fenster des Basars, wenn der Server es noch offen hält, sonst zu keinem */
     private void back() {
         if (done) return;
         done = true;

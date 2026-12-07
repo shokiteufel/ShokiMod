@@ -5,18 +5,18 @@ import io.github.notenoughupdates.moulconfig.ChromaColour;
 /**
  * Farben als Text - in den Einstellungen und in den Banner-Designs.
  *
- * Der Farbwaehler der Einstellungen (MoulConfig) schreibt "Tempo:Deckkraft:R:G:B", etwa "0:255:255:85:85". Aeltere
+ * Der Farbwähler der Einstellungen (MoulConfig) schreibt "Tempo:Deckkraft:R:G:B", etwa "0:255:255:85:85". Ältere
  * Dateien und die Designs der Banner kennen nur sechs Hexstellen ("FF5555"). Beides wird gelesen. Geschrieben wird dort,
- * wo der Waehler die Farbe zeigt, sein Format - sonst koennte er den Wert nicht anzeigen.
+ * wo der Wähler die Farbe zeigt, sein Format - sonst könnte er den Wert nicht anzeigen.
  *
- * Eine Deckkraft, die der Waehler mitschreibt, bleibt unbeachtet: Ein Umriss um einen Mob oder eine Linie hat sie nicht.
+ * Eine Deckkraft, die der Wähler mitschreibt, bleibt unbeachtet: Ein Umriss um einen Mob oder eine Linie hat sie nicht.
  */
 public final class ColourText {
 
     private ColourText() {
     }
 
-    /** Die Farbe (RGB, ohne Deckkraft) aus Hexstellen oder dem Text des Waehlers; leer oder unlesbar heisst: der Ersatz */
+    /** Die Farbe (RGB, ohne Deckkraft) aus Hexstellen oder dem Text des Wählers; leer oder unlesbar heißt: der Ersatz */
     @SuppressWarnings("deprecation")
     public static int rgb(String text, int fallback) {
         if (text == null) return fallback;
@@ -33,8 +33,8 @@ public final class ColourText {
     }
 
     /**
-     * Der Text des Waehlers: fuenf Zahlen mit Doppelpunkt, "Tempo:Deckkraft:R:G:B". Die Bibliothek liest Unsinn
-     * ohne Fehler zu einer Farbe, deshalb wird hier erst geprueft, was dasteht.
+     * Der Text des Wählers: fünf Zahlen mit Doppelpunkt, "Tempo:Deckkraft:R:G:B". Die Bibliothek liest Unsinn
+     * ohne Fehler zu einer Farbe, deshalb wird hier erst geprüft, was dasteht.
      */
     @SuppressWarnings("deprecation")
     private static int pickerRgb(String text, int fallback) {
@@ -46,13 +46,13 @@ public final class ColourText {
             if (n[i] < 0) return fallback;
         }
         if (n[1] > 255 || n[2] > 255 || n[3] > 255 || n[4] > 255) return fallback;
-        // Ohne Tempo steht die Farbe fest; mit Tempo laeuft sie durch den Regenbogen und wird gelesen, wie sie gerade ist
+        // Ohne Tempo steht die Farbe fest; mit Tempo läuft sie durch den Regenbogen und wird gelesen, wie sie gerade ist
         if (n[0] == 0) return (n[2] << 16) | (n[3] << 8) | n[4];
         return ChromaColour.specialToChromaRGB(text) & 0xFFFFFF;
     }
 
     /**
-     * Die Farbe mit Deckkraft (ARGB) aus dem Text des Waehlers; die Deckkraft ist dort die zweite Zahl ("Tempo:Deckkraft:R:G:B"). Aus sechs
+     * Die Farbe mit Deckkraft (ARGB) aus dem Text des Wählers; die Deckkraft ist dort die zweite Zahl ("Tempo:Deckkraft:R:G:B"). Aus sechs
      * Hexstellen wird eine volle Deckkraft; was nicht zu lesen ist, ergibt den Ersatz.
      */
     @SuppressWarnings("deprecation")
@@ -75,7 +75,7 @@ public final class ColourText {
         }
     }
 
-    /** Der Text fuer den Waehler mit Deckkraft, ohne Tempo */
+    /** Der Text für den Wähler mit Deckkraft, ohne Tempo */
     @SuppressWarnings("deprecation")
     public static String ofArgb(int argb) {
         return ChromaColour.special(0, (argb >>> 24) & 0xFF, (argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
@@ -86,14 +86,14 @@ public final class ColourText {
         return String.format("%06X", rgb & 0xFFFFFF);
     }
 
-    /** Der Text fuer den Waehler, ohne Tempo und voll deckend */
+    /** Der Text für den Wähler, ohne Tempo und voll deckend */
     @SuppressWarnings("deprecation")
     public static String ofRgb(int rgb) {
         return ChromaColour.special(0, 255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
     }
 
     /**
-     * Was beim Laden in ein Feld mit Farbwaehler gehoert: Der Text des Waehlers bleibt, ein alter Hexwert wird
+     * Was beim Laden in ein Feld mit Farbwähler gehört: Der Text des Wählers bleibt, ein alter Hexwert wird
      * umgeschrieben, und was nicht zu lesen ist, wird durch den Ersatz ersetzt.
      */
     public static String forPicker(String text, int fallbackRgb) {

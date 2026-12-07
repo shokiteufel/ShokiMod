@@ -36,33 +36,33 @@ import java.util.regex.Pattern;
  * <p>Gelesen werden die Zeilen, die Hypixel selbst in den Chat schreibt - "Your Plasmaflux Power Orb
  * despawned." oder "Your Umberella despawned." (abgelaufen), "Your previous X was removed!" (durch ein
  * neues ersetzt) und "Your flare disappeared because you were too far away!" (zu weit weg). Sie kommen
- * nur fuer das eigene Deployable. Ein fremder Orb in der Naehe, der ablaeuft, steht dort nicht, und den
+ * nur für das eigene Deployable. Ein fremder Orb in der Nähe, der abläuft, steht dort nicht, und den
  * muss man auch nicht ersetzen.
  *
  * <p><b>Wie andere Mods es machen.</b> SkyHanni (Deployable.kt), Riccio's Fishing Utils und SkyCubed
- * lesen den Namen des Ruestungsstaenders ueber dem Deployable ("Umberella 298s", "Plasmaflux 28s") und
- * rechnen die Restzeit selbst. Das taugt fuer eine Anzeige der Restzeit, aber fuer "ist abgelaufen" ist es
- * der Umweg: Der Staender ist nur da, solange er gerendert wird - wer weitergelaufen ist, verliert ihn,
+ * lesen den Namen des Rüstungsständers über dem Deployable ("Umberella 298s", "Plasmaflux 28s") und
+ * rechnen die Restzeit selbst. Das taugt für eine Anzeige der Restzeit, aber für "ist abgelaufen" ist es
+ * der Umweg: Der Ständer ist nur da, solange er gerendert wird - wer weitergelaufen ist, verliert ihn,
  * und ein fremdes Deployable in Reichweite sieht genauso aus wie das eigene (SkyHanni fragt deshalb nach
  * der Entfernung). Die Chatzeile nennt den Zeitpunkt, an dem das eigene Deployable wirklich verschwindet,
  * und sonst nichts. Die beiden Zeilen "previous ... removed" und "too far away" kennt auch Feesh
  * (DeployablesTimer.kt, Apache 2.0); beides sind Texte von Hypixel.
  *
  * <p><b>Die Warnung vorher.</b> Die Chatzeile kommt erst, wenn das Deployable weg ist. Die Warnung davor
- * (standardmaessig zehn Sekunden) braucht die Restzeit, und die liest {@link DeployableCountdown} von den
- * Staendern in der Welt. Hat sie gewarnt, bleibt die Zeile "despawned" ohne eigene Meldung; sie springt nur
+ * (standardmäßig zehn Sekunden) braucht die Restzeit, und die liest {@link DeployableCountdown} von den
+ * Ständern in der Welt. Hat sie gewarnt, bleibt die Zeile "despawned" ohne eigene Meldung; sie springt nur
  * ein, wenn es keine Warnung gab - das Deployable war nicht in Reichweite, oder die Warnung ist aus (0).
  *
- * <p><b>Kein Alarm beim Kartenwechsel.</b> Wer die Insel wechselt, laesst alles zurueck, was er
+ * <p><b>Kein Alarm beim Kartenwechsel.</b> Wer die Insel wechselt, lässt alles zurück, was er
  * aufgestellt hat - und Hypixel schreibt dazu seine Zeilen. Das ist kein Ablauf. Ob die Zeile vor oder
- * nach dem Wechsel kommt, weiss man nicht, deshalb gilt beides: Kommt sie kurz nach einem Wechsel, wird
- * sie nicht gemeldet; und jede Meldung wartet ein paar Sekunden und verfaellt, wenn in dieser Zeit die
- * Welt wechselt. Ein Wechsel ist, wenn sich das Welt-Objekt des Clients aendert - jede Insel, jede
+ * nach dem Wechsel kommt, weiß man nicht, deshalb gilt beides: Kommt sie kurz nach einem Wechsel, wird
+ * sie nicht gemeldet; und jede Meldung wartet ein paar Sekunden und verfällt, wenn in dieser Zeit die
+ * Welt wechselt. Ein Wechsel ist, wenn sich das Welt-Objekt des Clients ändert - jede Insel, jede
  * Lobby, jeder Serverwechsel erzeugt ein neues.
  *
- * <p><b>Die Sorten.</b> Welche man hoeren will, steht in den Einstellungen. Die Umberella ist nur fuer
+ * <p><b>Die Sorten.</b> Welche man hören will, steht in den Einstellungen. Die Umberella ist nur für
  * Trophy Fishing und hat deshalb einen eigenen Reiter mit eigenem Schalter, Ton und Banner. Ein Name,
- * den keine Sorte kennt, wird nicht gemeldet, aber einmal im Log genannt - so faellt auf, wenn Hypixel
+ * den keine Sorte kennt, wird nicht gemeldet, aber einmal im Log genannt - so fällt auf, wenn Hypixel
  * ein neues Deployable bringt.
  *
  * <p><b>Ausblenden.</b> Hypixels eigene Zeilen lassen sich verstecken (je Reiter einzeln, aus). Das
@@ -90,15 +90,15 @@ public final class DeployableReminder {
     private static final Map<Kind, Long> warnedAt = new EnumMap<>(Kind.class);
     private static final List<Pending> pending = new ArrayList<>();
 
-    /** Das Welt-Objekt vom letzten Tick - ein anderes heisst: Kartenwechsel */
+    /** Das Welt-Objekt vom letzten Tick - ein anderes heißt: Kartenwechsel */
     private static Object lastLevel;
     private static long changedAt = 0L;
 
-    /** Fuer die Zeile, die zweimal durchlaeuft: einmal fuers Melden, einmal fuers Ausblenden */
+    /** Für die Zeile, die zweimal durchläuft: einmal fürs Melden, einmal fürs Ausblenden */
     private static String lastText;
     private static Hit lastHit;
 
-    /** Die Sorten, aus denen man waehlt. Die Farbe ist die des Banners */
+    /** Die Sorten, aus denen man wählt. Die Farbe ist die des Banners */
     public enum Kind {
         POWER_ORB(0xFF55FF),
         FLARE(0xFF5555),
@@ -116,13 +116,13 @@ public final class DeployableReminder {
 
     /** Wie es verschwunden ist */
     enum Ending {
-        /** Die Zeit laeuft gleich ab - die Warnung vorher, aus dem Staender gelesen */
+        /** Die Zeit läuft gleich ab - die Warnung vorher, aus dem Ständer gelesen */
         SOON,
         /** Die Zeit ist um */
         RAN_OUT,
         /** Ein neues wurde aufgestellt */
         REPLACED,
-        /** Der Flare blieb zurueck */
+        /** Der Flare blieb zurück */
         TOO_FAR
     }
 
@@ -133,7 +133,7 @@ public final class DeployableReminder {
     record Hit(Kind kind, String name, Ending ending, int seconds) {
     }
 
-    /** Wie gemeldet wird: die Schalter des Reiters, der zur Meldung gehoert */
+    /** Wie gemeldet wird: die Schalter des Reiters, der zur Meldung gehört */
     record Style(boolean banner, boolean chatLine, boolean sound, String soundFile, String design) {
     }
 
@@ -210,7 +210,7 @@ public final class DeployableReminder {
     // ==========================================
 
     /**
-     * Will man von dieser Sorte hoeren? Die Umberella entscheidet ihr eigener Reiter, alle anderen der
+     * Will man von dieser Sorte hören? Die Umberella entscheidet ihr eigener Reiter, alle anderen der
      * Hauptschalter und der Haken der Sorte.
      */
     static boolean kindOn(Kind kind) {
@@ -264,7 +264,7 @@ public final class DeployableReminder {
     static void onChatMessage(String message, long now) {
         if (!GameState.Server.isSkyblock()) return;
 
-        // Der Zeitkasten folgt Hypixels Zeilen, auch wenn kein Alarm an ist: Ein ersetztes oder zurueckgelassenes Deployable steht nicht mehr da
+        // Der Zeitkasten folgt Hypixels Zeilen, auch wenn kein Alarm an ist: Ein ersetztes oder zurückgelassenes Deployable steht nicht mehr da
         if (FeatureGate.deployableHud()) {
             Hit ended = readCached(message);
             if (ended != null) DeployableTimers.ended(ended.kind(), ended.ending(), now);
@@ -335,7 +335,7 @@ public final class DeployableReminder {
         DeployableCountdown.tick(client, now);
     }
 
-    /** Die Warnung vorher: gelesen aus dem Staender, kommt sofort und braucht keine Wartezeit */
+    /** Die Warnung vorher: gelesen aus dem Ständer, kommt sofort und braucht keine Wartezeit */
     static boolean early(Kind kind, String name, int seconds, long now) {
         Long last = warnedAt.get(kind);
         if (last != null && now - last < EARLY_COOLDOWN_MILLIS) return false;
@@ -354,7 +354,7 @@ public final class DeployableReminder {
         return last != null && now - last < DEDUPE_MILLIS;
     }
 
-    /** Fuer die Probe: wie viele Meldungen warten gerade */
+    /** Für die Probe: wie viele Meldungen warten gerade */
     static int waiting() {
         return pending.size();
     }
@@ -408,9 +408,9 @@ public final class DeployableReminder {
     }
 
     /**
-     * Der Ton: die gewaehlte Datei, sonst das eingebaute Pling.
+     * Der Ton: die gewählte Datei, sonst das eingebaute Pling.
      *
-     * Fehlt die gewaehlte Datei (umbenannt, geloescht), faellt es aufs Pling zurueck - eine Meldung,
+     * Fehlt die gewählte Datei (umbenannt, gelöscht), fällt es aufs Pling zurück - eine Meldung,
      * die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
      */
     private static void sound(Minecraft client, Style style) {
@@ -424,7 +424,7 @@ public final class DeployableReminder {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Knopf in den Einstellungen: einmal vorfuehren, mit einem Plasmaflux Power Orb */
+    /** Knopf in den Einstellungen: einmal vorführen, mit einem Plasmaflux Power Orb */
     public static void test() {
         fire(new Hit(Kind.POWER_ORB, "Plasmaflux Power Orb", Ending.SOON, Math.max(1, cfg().warnSeconds)), mainStyle());
     }

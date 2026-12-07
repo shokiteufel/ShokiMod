@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * Wunsch des Users (18.11.): der Aura-Zeitgeber aus Riccio Fishing Utils, unter Fishing > Frozen Blaze.
  *
- * Die Regel (von dort): Die Aura braucht Bewegung des Blicks UND des Koerpers, je innerhalb von dreissig Sekunden; die Restzeit ist die
- * kuerzere der beiden. Beim Anlegen des Sets beginnen beide Uhren von vorn.
+ * Die Regel (von dort): Die Aura braucht Bewegung des Blicks UND des Körpers, je innerhalb von dreißig Sekunden; die Restzeit ist die
+ * kürzere der beiden. Beim Anlegen des Sets beginnen beide Uhren von vorn.
  */
 class FrozenBlazeAuraTest {
 
@@ -50,10 +50,10 @@ class FrozenBlazeAuraTest {
     @Test
     void movingOnlyTheViewIsNotEnough() {
         putOn();
-        // Nach zwanzig Sekunden nur die Maus: die Koerper-Uhr laeuft weiter
+        // Nach zwanzig Sekunden nur die Maus: die Körper-Uhr läuft weiter
         FrozenBlaze.observe(true, true, 11f, 20f, 1.0, 64.0, 2.0, T0 + 20 * S);
         assertEquals(10 * S, left(T0 + 20 * S));
-        // Wer die ganze Zeit nur schaut, verliert die Aura nach dreissig Sekunden trotzdem
+        // Wer die ganze Zeit nur schaut, verliert die Aura nach dreißig Sekunden trotzdem
         for (long t = 21; t <= 40; t++) FrozenBlaze.observe(true, true, 11f + t, 20f, 1.0, 64.0, 2.0, T0 + t * S);
         assertEquals(0L, left(T0 + 40 * S));
     }
@@ -70,14 +70,14 @@ class FrozenBlazeAuraTest {
     @Test
     void jumpingChangesTheBodyAndThePitchChangesTheView() {
         putOn();
-        // Hoehe zaehlt als Bewegung des Koerpers, die Neigung als Bewegung des Blicks
+        // Höhe zählt als Bewegung des Körpers, die Neigung als Bewegung des Blicks
         FrozenBlaze.observe(true, true, 10f, 25f, 1.0, 65.0, 2.0, T0 + 12 * S);
         assertEquals(30 * S, left(T0 + 12 * S));
     }
 
     @Test
     void thePositionOfTheFirstTickIsOnlyRemembered() {
-        // Ohne vorige Stellung gibt es nichts zu vergleichen: der erste Tick zaehlt nicht als Bewegung
+        // Ohne vorige Stellung gibt es nichts zu vergleichen: der erste Tick zählt nicht als Bewegung
         FrozenBlaze.observe(false, false, 10f, 20f, 1.0, 64.0, 2.0, T0);
         assertEquals(0L, FrozenBlaze.lookedAtForTests());
         assertEquals(0L, FrozenBlaze.movedAtForTests());
@@ -104,7 +104,7 @@ class FrozenBlazeAuraTest {
 
     @Test
     void theClockNeverShowsMoreThanThirtySeconds() {
-        // Eine Uhr, die einmal rueckwaerts springt, darf keine Restzeit ueber dreissig Sekunden ergeben
+        // Eine Uhr, die einmal rückwärts springt, darf keine Restzeit über dreißig Sekunden ergeben
         assertEquals(30 * S, FrozenBlaze.auraLeftMillis(T0 - 5 * S, T0, T0));
     }
 }

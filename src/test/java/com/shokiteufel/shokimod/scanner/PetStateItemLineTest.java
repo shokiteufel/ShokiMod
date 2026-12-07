@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Item, das ein Pet traegt (2.9.12, Meldung des Users mit Bild der Tab-Liste: "das Pet-Item hat den Namen von einem Spieler kopiert"): Unter dem Namen des Pets stand die Zeile eines
+ * Das Item, das ein Pet trägt (2.9.12, Meldung des Users mit Bild der Tab-Liste: "das Pet-Item hat den Namen von einem Spieler kopiert"): Unter dem Namen des Pets stand die Zeile eines
  * Spielers ("[308] kenche_"), und der Kasten zeigte sie als gehaltenes Item. Eine Zeile gilt nur als Item-Name, wenn sie wie einer aussieht.
  */
 class PetStateItemLineTest {
@@ -77,7 +77,7 @@ class PetStateItemLineTest {
 
     @Test
     void aPlayerLineUnderThePetIsNotTakenAsItsItem() {
-        // Das Pet steht da, die Erfahrung fehlt, und die naechste Zeile ist die eines Spielers - wie auf dem Bild
+        // Das Pet steht da, die Erfahrung fehlt, und die nächste Zeile ist die eines Spielers - wie auf dem Bild
         read(List.of("Info", "Pet:", "[Lvl 100] [641*] Ammonite ✦", "[308] kenche_ ♣☃", "[119] _Luffyiriku"));
         assertEquals("", PetState.heldItem(), "der Name eines Spielers ist kein Item");
     }

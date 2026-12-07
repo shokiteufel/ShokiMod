@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Die Rechnung steht in {@link CorpseProfit}; hier werden nur die Preise geholt und das Ergebnis in
  * den Chat geschrieben. Geholt wird frisch: der Bazaar direkt bei Hypixel (wie in den Profit-Fenstern),
- * die niedrigsten BINs aus der Liste, die die Mod ohnehin fuehrt. Gewartet wird in einem eigenen Thread,
+ * die niedrigsten BINs aus der Liste, die die Mod ohnehin führt. Gewartet wird in einem eigenen Thread,
  * nie im Tick.
  */
 public final class CorpseProfitCheck {
@@ -51,7 +51,7 @@ public final class CorpseProfitCheck {
         try {
             long start = System.currentTimeMillis();
             while (System.currentTimeMillis() - start < WAIT_MILLIS) {
-                // Das Gesuch muss erneuert werden, solange wir warten - es laeuft sonst nach 30 s aus
+                // Das Gesuch muss erneuert werden, solange wir warten - es läuft sonst nach 30 s aus
                 BazaarLive.wanted();
                 int age = BazaarLive.ageSeconds();
                 if (age >= 0 && age <= FRESH_SECONDS && ItemValue.LOWEST_BIN.ready()) break;
@@ -145,7 +145,7 @@ public final class CorpseProfitCheck {
         return out;
     }
 
-    /** +353k gruen, -5.9m rot */
+    /** +353k grün, -5.9m rot */
     private static Component amount(double coins) {
         String text = (coins >= 0 ? "+" : "") + ItemValue.format(coins);
         return Component.literal(text).withStyle(coins >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED);

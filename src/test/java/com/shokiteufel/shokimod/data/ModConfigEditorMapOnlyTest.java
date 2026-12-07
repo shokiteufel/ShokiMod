@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * /shoki hud, Knopf "Show": die dritte Wahl "Show: Map active" (Wunsch des Users, 7.12.). Active only und All laufen wie vorher; die neue Wahl zeigt nur Kaesten, die an sind
- * und auf der aktuellen Map erscheinen duerfen.
+ * /shoki hud, Knopf "Show": die dritte Wahl "Show: Map active" (Wunsch des Users, 7.12.). Active only und All laufen wie vorher; die neue Wahl zeigt nur Kästen, die an sind
+ * und auf der aktuellen Map erscheinen dürfen.
  */
 class ModConfigEditorMapOnlyTest {
 

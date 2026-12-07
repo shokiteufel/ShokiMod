@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Profit tracker: der Wert hinter "+N more" ist von Haus aus an und laesst sich abschalten */
+/** Profit tracker: der Wert hinter "+N more" ist von Haus aus an und lässt sich abschalten */
 class ModConfigProfitRestTest {
 
     @Test

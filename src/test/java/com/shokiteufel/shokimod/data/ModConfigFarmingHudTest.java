@@ -51,7 +51,7 @@ class ModConfigFarmingHudTest {
         assertEquals(ModConfig.HudArrangement.STACKED, c.arrangement);
     }
 
-    /** Die Karte der Tab-Liste auf einen Wert stellen, solange die Pruefung laeuft */
+    /** Die Karte der Tab-Liste auf einen Wert stellen, solange die Prüfung läuft */
     private static void inArea(String map, Runnable then) {
         String saved = GameState.Server.map;
         try {

@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions (nach SkyHanni, {@code AuctionsHighlighter}): die Entscheidung je Platz aus der
- * Beschreibung - verkauft, abgelaufen, ueberboten oder nichts, mit dem Grenzfall "gleich".
+ * Beschreibung - verkauft, abgelaufen, überboten oder nichts, mit dem Grenzfall "gleich".
  */
 class AuctionHighlightsTest {
 
@@ -134,7 +134,7 @@ class AuctionHighlightsTest {
 
     @Test
     void aWholeWindowGetsOneMarkPerSlot() {
-        // Vier Plaetze eines Fensters: verkauft, abgelaufen, ueberboten (BIN 5m, Wert 2m), nicht ueberboten (BIN 1m, Wert 2m)
+        // Vier Plätze eines Fensters: verkauft, abgelaufen, überboten (BIN 5m, Wert 2m), nicht überboten (BIN 1m, Wert 2m)
         List<List<String>> window = List.of(SOLD, EXPIRED, List.of("Buy it now: 5,000,000 coins"), List.of("Buy it now: 1,000,000 coins"));
         Mark[] marks = new Mark[window.size()];
         for (int i = 0; i < window.size(); i++) marks[i] = AuctionHighlights.markOf(window.get(i), true, true, value(2_000_000));

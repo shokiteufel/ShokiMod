@@ -9,15 +9,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die 37 Arten des Critterdex, mit Biom, Seltenheit und Stueckzahl pro Lauf.
+ * Die 37 Arten des Critterdex, mit Biom, Seltenheit und Stückzahl pro Lauf.
  *
- * Uebernommen aus crittermods Critters. Die Stueckzahl ist der Punkt, der leicht
- * uebersehen wird: bei den meisten Arten reicht ein Fang, einige tauchen aber in
+ * Übernommen aus crittermods Critters. Die Stückzahl ist der Punkt, der leicht
+ * übersehen wird: bei den meisten Arten reicht ein Fang, einige tauchen aber in
  * fester Anzahl auf und gelten erst als erledigt, wenn alle gefangen sind.
  */
 public final class Critters {
 
-    /** Eine Art. Stueckzahl 0 heisst: der erste Fang genuegt */
+    /** Eine Art. Stückzahl 0 heißt: der erste Fang genügt */
     public record Critter(String name, SafariBiome biome, Rarity rarity, int spawnQuota) {
 
         public Critter(String name, SafariBiome biome, Rarity rarity) {
@@ -93,9 +93,9 @@ public final class Critters {
     private static final Map<String, Critter> BY_NAME = new LinkedHashMap<>();
     private static final Map<SafariBiome, List<Critter>> BY_BIOME = new EnumMap<>(SafariBiome.class);
     /**
-     * Nach Namenslaenge absteigend. Beim Suchen im Fliesstext muss der laengste Name
-     * zuerst geprueft werden, sonst schluckt "Hideonwall" den Treffer "Hideonfloor" nicht,
-     * aber kuerzere Namen wuerden in laengeren stecken bleiben.
+     * Nach Namenslänge absteigend. Beim Suchen im Fließtext muss der längste Name
+     * zuerst geprüft werden, sonst schluckt "Hideonwall" den Treffer "Hideonfloor" nicht,
+     * aber kürzere Namen würden in längeren stecken bleiben.
      */
     private static final List<Critter> BY_NAME_LENGTH_DESC;
 
@@ -131,7 +131,7 @@ public final class Critters {
         return name == null ? null : BY_NAME.get(name.trim().toLowerCase(Locale.ROOT));
     }
 
-    /** Die erste Art, deren Name im Text vorkommt - laengste zuerst */
+    /** Die erste Art, deren Name im Text vorkommt - längste zuerst */
     public static Critter findIn(String text) {
         if (text == null) return null;
         String haystack = text.toLowerCase(Locale.ROOT);

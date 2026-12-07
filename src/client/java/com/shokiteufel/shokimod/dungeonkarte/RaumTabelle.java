@@ -14,11 +14,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Die Raumtabelle: zu jedem Kern-Hash ({@link KernHash}) der Raum, zu dem er gehoert.
+ * Die Raumtabelle: zu jedem Kern-Hash ({@link KernHash}) der Raum, zu dem er gehört.
  *
- * Die Daten sind {@code rooms-modern.json} aus NoammAddons (Zweig {@code data}, CC0-1.0, siehe CREDITS.md): 140 Raeume mit 240 Hashes.
- * Ein Raum, der mehrere Kacheln belegt, hat je Kachel einen Hash. Geprueft am Dungeon-Lauf von Schiggy (09.11., Catacombs Floor V):
- * 27 von 36 Rasterplaetzen fanden ihren Raum, die uebrigen lagen ausserhalb des Stockwerks.
+ * Die Daten sind {@code rooms-modern.json} aus NoammAddons (Zweig {@code data}, CC0-1.0, siehe CREDITS.md): 140 Räume mit 240 Hashes.
+ * Ein Raum, der mehrere Kacheln belegt, hat je Kachel einen Hash. Geprüft am Dungeon-Lauf von Schiggy (09.11., Catacombs Floor V):
+ * 27 von 36 Rasterplätzen fanden ihren Raum, die übrigen lagen außerhalb des Stockwerks.
  */
 public final class RaumTabelle {
 
@@ -87,7 +87,7 @@ public final class RaumTabelle {
         return nachKern.get(hash);
     }
 
-    /** Irgendein Kern-Hash des Raums mit diesem Namen (fuer Proben mit gebauten Welten); null, wenn es ihn nicht gibt */
+    /** Irgendein Kern-Hash des Raums mit diesem Namen (für Proben mit gebauten Welten); null, wenn es ihn nicht gibt */
     public Integer kernVon(String raumName) {
         for (Map.Entry<Integer, RaumDaten> e : nachKern.entrySet()) {
             if (e.getValue().name().equals(raumName)) return e.getKey();

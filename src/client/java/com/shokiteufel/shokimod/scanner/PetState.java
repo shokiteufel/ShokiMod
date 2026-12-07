@@ -27,56 +27,56 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Welches Pet gerade heraussen ist, und wie weit es auf dem Weg zur naechsten Stufe ist.
+ * Welches Pet gerade heraussen ist, und wie weit es auf dem Weg zur nächsten Stufe ist.
  *
- * Zwei Quellen, weil keine allein genuegt:
+ * Zwei Quellen, weil keine allein genügt:
  *
  *   1. Die Autopet-Zeile im Chat. Sie kommt bei jedem Wechsel und nennt Stufe und Namen,
- *      aber nichts ueber den Fortschritt.
- *   2. Das Pet-Menue, sobald es offen ist. Dort steht in der Beschreibung des aktiven
- *      Pets, wie viel Erfahrung bis zur naechsten Stufe fehlt.
+ *      aber nichts über den Fortschritt.
+ *   2. Das Pet-Menü, sobald es offen ist. Dort steht in der Beschreibung des aktiven
+ *      Pets, wie viel Erfahrung bis zur nächsten Stufe fehlt.
  *
- * Der Fortschritt bleibt also stehen, bis das Menue wieder geoeffnet wird - so wie bei
- * jeder Mod, die ihn nicht selbst mitzaehlen kann. Was zuletzt erkannt wurde, steht in
+ * Der Fortschritt bleibt also stehen, bis das Menü wieder geöffnet wird - so wie bei
+ * jeder Mod, die ihn nicht selbst mitzählen kann. Was zuletzt erkannt wurde, steht in
  * {@link #status()}: der Tester sieht das Spiel, nicht den Code.
  */
 public final class PetState {
 
     /**
      * Der Wechsel des Pets in beiden Schreibweisen: "Autopet equipped your
-     * [Lvl 100] Golden Dragon!" beim selbsttaetigen Wechsel, "You summoned your
+     * [Lvl 100] Golden Dragon!" beim selbsttätigen Wechsel, "You summoned your
      * Golden Dragon!" beim Ruf von Hand. Die zweite Zeile nennt keine Stufe - SkyHanni
      * kennt sie so (Test: "You summoned your Rabbit ✦!"); das Muster verlangte sie bis
      * 1.19.4 und las damit den Ruf von Hand nie.
      *
-     * Der Anfang der Zeile entscheidet: Meldungen ueber fremde Funde lauten
-     * "[MVP+] Spieler has obtained [Lvl 1] EPIC Bal!" und duerfen nie greifen -
+     * Der Anfang der Zeile entscheidet: Meldungen über fremde Funde lauten
+     * "[MVP+] Spieler has obtained [Lvl 1] EPIC Bal!" und dürfen nie greifen -
      * sonst zeigte der Kasten das Pet eines Fremden.
      */
     private static final Pattern AUTOPET = Pattern.compile(
             "^(?:Autopet equipped your|You summoned your) (?:\\[Lvl (?<lvl>\\d+)\\] )?(?<name>.+?)!.*$", Pattern.CASE_INSENSITIVE);
     /** Dieselbe Angabe im Namen eines Pet-Feldes: "[Lvl 42] Ender Dragon" */
     /**
-     * Der Name eines Feldes im Pet-Menue: "[Lvl 87] Enderman".
+     * Der Name eines Feldes im Pet-Menü: "[Lvl 87] Enderman".
      *
-     * Ein Favorit (Shift-Linksklick im Menue) traegt vorn einen Stern: "★ [Lvl 100] Ammonite ✦". Das Muster erwartete bis
-     * 1.19.8 den Namen gleich mit "[Lvl" - Favoriten wurden uebersehen: kein Bild, kein Item, nicht einmal im Protokoll.
+     * Ein Favorit (Shift-Linksklick im Menü) trägt vorn einen Stern: "★ [Lvl 100] Ammonite ✦". Das Muster erwartete bis
+     * 1.19.8 den Namen gleich mit "[Lvl" - Favoriten wurden übersehen: kein Bild, kein Item, nicht einmal im Protokoll.
      * So fehlten bei ShokiTeufels Ammonite mit Skin (ein Favorit) Skin-Bild und Item im Kasten.
      *
-     * Zwischen Zahl und Klammer darf noch etwas stehen. Bei Pets auf Hoechststufe
+     * Zwischen Zahl und Klammer darf noch etwas stehen. Bei Pets auf Höchststufe
      * setzen Hypixel und andere Mods dort ein Zeichen ("[Lvl 100\u2726]"), und ein
-     * Muster, das nur Ziffern duldet, uebersprang das Feld stillschweigend. Getroffen
-     * hat das genau ein Pet - das getragene mit Ueberschuss - waehrend alle anderen
+     * Muster, das nur Ziffern duldet, übersprang das Feld stillschweigend. Getroffen
+     * hat das genau ein Pet - das getragene mit Überschuss - während alle anderen
      * sauber gemerkt wurden: Deshalb standen dort siebenundachtzig Bilder und
-     * ausgerechnet das gesuchte fehlte. Die Tab-Liste war laengst so tolerant;
-     * das Menue blieb streng, obwohl es dieselben Namen liest.
+     * ausgerechnet das gesuchte fehlte. Die Tab-Liste war längst so tolerant;
+     * das Menü blieb streng, obwohl es dieselben Namen liest.
      */
     private static final Pattern MENU_NAME = Pattern.compile(
             "^(?:\\W{1,3}\\s*)?\\[Lvl (?<lvl>\\d+)[^\\]]*\\]\\s*(?<name>.+)$");
     /** "Progress to Level 41: 79.9%" */
     private static final Pattern PROGRESS = Pattern.compile(
             "^Progress to Level (?<next>\\d+): (?<percent>[\\d.,]+)%$", Pattern.CASE_INSENSITIVE);
-    /** Die Zeile darunter: "18,532.1/23.2k" - erst gesammelt, dann noetig */
+    /** Die Zeile darunter: "18,532.1/23.2k" - erst gesammelt, dann nötig */
     private static final Pattern XP_LINE = Pattern.compile(
             "(?<have>[\\d.,]+[kKmMbB]?)\\s*/\\s*(?<need>[\\d.,]+[kKmMbB]?)\\s*$");
     /** Steht statt der Fortschrittszeile, sobald das Pet oben angekommen ist */
@@ -84,26 +84,26 @@ public final class PetState {
     /** Die Zeile darunter nennt die gesamte gesammelte Erfahrung: "> 18,617,563 XP" */
     private static final Pattern TOTAL_XP = Pattern.compile(
             "^[^0-9]{0,3}(?<xp>[0-9][0-9,.]*)\\s*XP$", Pattern.CASE_INSENSITIVE);
-    /** Der Gegenstand, den das Pet traegt: "Held Item: Textbook" */
+    /** Der Gegenstand, den das Pet trägt: "Held Item: Textbook" */
     private static final Pattern HELD_ITEM = Pattern.compile(
             "^Held Item:\\s*(?<item>.+)$", Pattern.CASE_INSENSITIVE);
     /**
-     * Die Ueberschrift des Pet-Blocks in der Tab-Liste. Darunter stehen zwei Zeilen:
+     * Die Überschrift des Pet-Blocks in der Tab-Liste. Darunter stehen zwei Zeilen:
      * "[Lvl 200] [332*] Golden Dragon" und "+628,040,665.1 XP".
      *
-     * Diese Quelle ist der Rechnung ueberlegen: Sie ist immer da, solange die
-     * Tab-Liste steht, nennt den Ueberschuss fertig und sagt vor allem, welches Pet
-     * WIRKLICH draussen ist - das Menue zeigt nur, was gerade angeklickt wurde.
+     * Diese Quelle ist der Rechnung überlegen: Sie ist immer da, solange die
+     * Tab-Liste steht, nennt den Überschuss fertig und sagt vor allem, welches Pet
+     * WIRKLICH draussen ist - das Menü zeigt nur, was gerade angeklickt wurde.
      */
     private static final Pattern TAB_HEAD = Pattern.compile("^Pet:$", Pattern.CASE_INSENSITIVE);
     /**
-     * Die Zeile mit Stufe, moeglicher Ueberschuss-Stufe und Namen.
+     * Die Zeile mit Stufe, möglicher Überschuss-Stufe und Namen.
      *
-     * Hinter der Zahl darf noch etwas stehen: Bei einem Pet auf Hoechststufe setzt
-     * Hypixel dort ein Zeichen, "[Lvl 100✦]". Das Muster im Menue war dafuer
-     * laengst tolerant, dieses hier nicht - und weil ein Treffer Pflicht ist, kam aus
+     * Hinter der Zahl darf noch etwas stehen: Bei einem Pet auf Höchststufe setzt
+     * Hypixel dort ein Zeichen, "[Lvl 100✦]". Das Muster im Menü war dafür
+     * längst tolerant, dieses hier nicht - und weil ein Treffer Pflicht ist, kam aus
      * der Tab-Liste gar nichts mehr an. Die Anzeige blieb auf dem Stand des letzten
-     * Menue-Besuchs stehen, waehrend im Chat weiter Stufen gemeldet wurden.
+     * Menü-Besuchs stehen, während im Chat weiter Stufen gemeldet wurden.
      */
     private static final Pattern TAB_PET = Pattern.compile(
             "^\\[Lvl (?<lvl>\\d+)[^\\]]*\\]\\s*(?:\\[(?<over>\\d+)(?<altmark>[^\\]]*)\\]\\s*)?(?<name>.+)$");
@@ -111,8 +111,8 @@ public final class PetState {
     private static final Pattern TAB_XP = Pattern.compile(
             "^\\+?(?<xp>[0-9][0-9,.]*)\\s*XP$", Pattern.CASE_INSENSITIVE);
     /**
-     * Der Fortschritt eines Pets unter der Hoechststufe: "33,915/179.7k XP (18.9%)". Diese Zeile und "MAX LEVEL"
-     * standen bis 1.19.4 fuer den Namen des Pet-Items - bei einem Pet ohne Item steht sie dort, wo sonst das Item
+     * Der Fortschritt eines Pets unter der Höchststufe: "33,915/179.7k XP (18.9%)". Diese Zeile und "MAX LEVEL"
+     * standen bis 1.19.4 für den Namen des Pet-Items - bei einem Pet ohne Item steht sie dort, wo sonst das Item
      * steht. Solange das Item nicht angezeigt wurde, fiel es nicht auf.
      */
     private static final Pattern TAB_PROGRESS = Pattern.compile(
@@ -122,57 +122,57 @@ public final class PetState {
     private static final Pattern HOVER_ITEM = Pattern.compile(
             "Held Item:\\s*(?<item>.+?)\\s*$", Pattern.CASE_INSENSITIVE);
 
-    /** Was eine Stufe oberhalb der Hoechststufe kostet - fuer jedes Pet dasselbe */
+    /** Was eine Stufe oberhalb der Höchststufe kostet - für jedes Pet dasselbe */
     private static final int OVERFLOW_STEP = 1_886_700;
-    /** Die Stufen, die Hypixel fuer Pets vergibt - in dieser Schreibweise */
+    /** Die Stufen, die Hypixel für Pets vergibt - in dieser Schreibweise */
     private static final java.util.Set<String> RARITIES = java.util.Set.of(
             "COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC", "DIVINE");
     /**
-     * Was andere Mods dem Namen voranstellen, etwa "[332*]" fuer ihre eigene
-     * Ueberschuss-Stufe. Ohne das Abstreifen hiesse das Pet spaeter so, die eigene
-     * Rechnung liefe daneben, und im Kasten staende die Zahl doppelt.
+     * Was andere Mods dem Namen voranstellen, etwa "[332*]" für ihre eigene
+     * Überschuss-Stufe. Ohne das Abstreifen hiesse das Pet später so, die eigene
+     * Rechnung liefe daneben, und im Kasten stände die Zahl doppelt.
      */
     private static final Pattern FOREIGN_TAG = Pattern.compile("^(?:\\[[^\\]]*\\]\\s*)+");
     /** Nur beim aktiven Pet steht das in der Beschreibung */
     private static final String ACTIVE_HINT = "click to despawn";
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
-    /** Oefter als das lohnt sich der Blick ins offene Menue nicht */
+    /** Öfter als das lohnt sich der Blick ins offene Menü nicht */
     private static final long MENU_GAP_MILLIS = 500L;
 
     private static volatile String name = "";
     /**
      * Derselbe Name, wie Hypixel ihn schreibt - mit dem Zeichen eines Pet-Skins.
      *
-     * Getrennt gehalten, weil beide etwas anderes sollen: Zugeordnet wird ueber den
-     * blossen Namen, sonst findet ein Pet mit Skin sein Bild nicht wieder. Gezeigt
+     * Getrennt gehalten, weil beide etwas anderes sollen: Zugeordnet wird über den
+     * bloßen Namen, sonst findet ein Pet mit Skin sein Bild nicht wieder. Gezeigt
      * wird, was im Spiel steht - sonst sieht man dem Kasten nicht mehr an, dass das
-     * Pet einen Skin traegt.
+     * Pet einen Skin trägt.
      */
     private static volatile String shown = "";
     private static volatile int level = 0;
     /**
      * Woran das Pet erkannt wird: Name, Skin-Zeichen und Item (siehe PetIdentity). Zwei Pets gleichen Namens haben
-     * zwei Schluessel - Bild und Ueberschuss gehoeren zum Schluessel, nicht zum Namen.
+     * zwei Schlüssel - Bild und Überschuss gehören zum Schlüssel, nicht zum Namen.
      */
     private static volatile String key = "";
-    /** Traegt das Pet einen Skin? Das Zeichen hinter dem Namen sagt es in jeder Quelle */
+    /** Trägt das Pet einen Skin? Das Zeichen hinter dem Namen sagt es in jeder Quelle */
     private static volatile boolean skin = false;
-    /** Wann die Autopet-Zeile oder das Pet-Menue zuletzt gesagt haben, welches Pet draussen ist - und welches */
+    /** Wann die Autopet-Zeile oder das Pet-Menü zuletzt gesagt haben, welches Pet draussen ist - und welches */
     private static volatile long assertedAt = 0L;
     private static volatile String assertedKey = "";
     /**
-     * So lange gilt die Autopet-Zeile oder das Menue mehr als die Tab-Liste. Die Tab-Liste braucht nach einem Wechsel
-     * einen Augenblick und zeigt in der Zwischenzeit noch das alte Pet; ohne die Frist sprang der Kasten zurueck und
-     * zeigte die Erfahrung des einen beim anderen. SkyHanni wartet ebenso fuenf Sekunden.
+     * So lange gilt die Autopet-Zeile oder das Menü mehr als die Tab-Liste. Die Tab-Liste braucht nach einem Wechsel
+     * einen Augenblick und zeigt in der Zwischenzeit noch das alte Pet; ohne die Frist sprang der Kasten zurück und
+     * zeigte die Erfahrung des einen beim anderen. SkyHanni wartet ebenso fünf Sekunden.
      */
     private static final long TAB_DELAY_MILLIS = 5000L;
-    /** Fuer das Protokoll: was zuletzt aus der Tab-Liste gelesen und entschieden wurde */
+    /** Für das Protokoll: was zuletzt aus der Tab-Liste gelesen und entschieden wurde */
     private static String lastTabSignature = "";
     private static String lastTabBlock = "";
     private static long lastTabXpLog = 0L;
     /**
-     * Wann zuletzt etwas am Pet geschah (Autopet-Zeile, Menue, Wechsel des Schluessels). Nach einem Ereignis schreibt das
-     * Protokoll zwanzig Sekunden lang jeden neuen Stand der Tab-Liste mit - genau dort laesst sich ablesen, wie lange sie
+     * Wann zuletzt etwas am Pet geschah (Autopet-Zeile, Menü, Wechsel des Schlüssels). Nach einem Ereignis schreibt das
+     * Protokoll zwanzig Sekunden lang jeden neuen Stand der Tab-Liste mit - genau dort lässt sich ablesen, wie lange sie
      * hinterherhinkt und in welcher Reihenfolge ihre Zeilen umspringen.
      */
     private static volatile long lastPetEventAt = 0L;
@@ -180,14 +180,14 @@ public final class PetState {
     private static boolean menuOpen = false;
     private static final Set<String> menuLogged = new HashSet<>();
     private static volatile String rarity = "";
-    /** Die Tab-Liste kennt die Seltenheit schon - dann zaehlt das Menue nicht dagegen */
+    /** Die Tab-Liste kennt die Seltenheit schon - dann zählt das Menü nicht dagegen */
     private static volatile boolean rarityFromTab = false;
     private static volatile double percent = -1.0;
     private static volatile double xpHave = -1.0;
     private static volatile double xpNeed = -1.0;
     private static volatile double totalXp = -1.0;
     /**
-     * Zu welchem Pet die gesamte Erfahrung gehoert.
+     * Zu welchem Pet die gesamte Erfahrung gehört.
      *
      * Die Zahl allein sagt das nicht, und wird sie mit der Stufentabelle eines anderen
      * verrechnet, kommt eine Stufe heraus, die es nie gab: Die 878.141.630 Erfahrung
@@ -212,7 +212,7 @@ public final class PetState {
         return !name.isEmpty();
     }
 
-    /** Fuer die Anzeige: mit dem Skin-Zeichen, falls eines dranhaengt */
+    /** Für die Anzeige: mit dem Skin-Zeichen, falls eines dranhängt */
     public static String shownName() {
         return shown.isEmpty() ? name : shown;
     }
@@ -221,7 +221,7 @@ public final class PetState {
         return name;
     }
 
-    /** Der Schluessel des aktiven Pets (Name, Skin, Item) - fuer Bild und Ueberschuss */
+    /** Der Schlüssel des aktiven Pets (Name, Skin, Item) - für Bild und Überschuss */
     public static String key() {
         return key.isEmpty() ? name : key;
     }
@@ -234,7 +234,7 @@ public final class PetState {
         return rarity;
     }
 
-    /** Fortschritt zur naechsten Stufe in Prozent, oder -1 wenn unbekannt */
+    /** Fortschritt zur nächsten Stufe in Prozent, oder -1 wenn unbekannt */
     public static double percent() {
         return percent;
     }
@@ -252,37 +252,37 @@ public final class PetState {
         return totalXp;
     }
 
-    /** Steht das Pet auf seiner Hoechststufe? */
+    /** Steht das Pet auf seiner Höchststufe? */
     public static boolean atMaxLevel() {
         return atMax;
     }
 
-    /** Stufen ueber der Hoechststufe - 0, wenn keine oder noch nicht ausgerechnet */
+    /** Stufen über der Höchststufe - 0, wenn keine oder noch nicht ausgerechnet */
     public static int overflowLevel() {
         return overflowLevel;
     }
 
-    /** Erfahrung oberhalb der Hoechststufe */
+    /** Erfahrung oberhalb der Höchststufe */
     public static double overflowXp() {
         return overflowXp;
     }
 
     /**
-     * Stufe und Ueberschuss zusammengezaehlt: aus [Lvl 200] und 332 darueber wird 532.
+     * Stufe und Überschuss zusammengezählt: aus [Lvl 200] und 332 darüber wird 532.
      *
-     * Gilt fuer jedes Pet gleich - die Drachen zaehlen ab ihrer Hoechststufe 200
+     * Gilt für jedes Pet gleich - die Drachen zählen ab ihrer Höchststufe 200
      * weiter, alle anderen ab 100.
      */
     public static int combinedLevel() {
         return level + overflowLevel;
     }
 
-    /** Der Gegenstand, den das Pet traegt, oder leer */
+    /** Der Gegenstand, den das Pet trägt, oder leer */
     public static String heldItem() {
         return heldItem;
     }
 
-    /** Das Bild des Pets aus dem Menue, oder ein leerer Gegenstand */
+    /** Das Bild des Pets aus dem Menü, oder ein leerer Gegenstand */
     public static net.minecraft.world.item.ItemStack icon() {
         return icon;
     }
@@ -292,8 +292,8 @@ public final class PetState {
     private static volatile String profileId = "";
 
     /**
-     * Die Kennung des Profils, in dem man gerade spielt (klein geschrieben), oder leer, solange Hypixel sie noch nicht genannt hat. Auch die Equipment-Plaetze
-     * neben dem Inventar (UI & Visuals) halten ihre Gegenstaende je Profil auseinander und fragen hier.
+     * Die Kennung des Profils, in dem man gerade spielt (klein geschrieben), oder leer, solange Hypixel sie noch nicht genannt hat. Auch die Equipment-Plätze
+     * neben dem Inventar (UI & Visuals) halten ihre Gegenstände je Profil auseinander und fragen hier.
      */
     public static String profileId() {
         return profileId;
@@ -302,7 +302,7 @@ public final class PetState {
     /**
      * Ein neuer Server innerhalb der SkyBlock-Sitzung (Insel, Hub, Dungeon): Welches Pet draussen ist, bleibt, bis Autopet, ein Ruf von Hand oder
      * die Tab-Liste etwas anderes sagen. Vorher wurde alles vergessen; im Dungeon steht in der Tab-Liste kein Pet-Widget, und die Mod kannte das
-     * Pet dort nicht mehr (Schiggy, 09.11.). Nur der Takt der Quellen (Frist der Tab-Liste, Menue) beginnt neu. Ein anderes Profil meldet sich mit
+     * Pet dort nicht mehr (Schiggy, 09.11.). Nur der Takt der Quellen (Frist der Tab-Liste, Menü) beginnt neu. Ein anderes Profil meldet sich mit
      * "Profile ID" (siehe {@link #profilGesehen}): Dann gilt der alte Stand wirklich nicht mehr.
      */
     public static void worldJoined() {
@@ -316,7 +316,7 @@ public final class PetState {
         if (known() && !from.startsWith("kept")) from = "kept across the world change (" + from + ")";
     }
 
-    /** Die Kennung des Profils, in dem man gerade spielt: Wechselt sie, gehoert das Pet zum anderen Profil und wird vergessen */
+    /** Die Kennung des Profils, in dem man gerade spielt: Wechselt sie, gehört das Pet zum anderen Profil und wird vergessen */
     static void profilGesehen(String id) {
         String neu = id == null ? "" : id.toLowerCase(Locale.ROOT);
         if (!neu.isEmpty() && !profileId.isEmpty() && !profileId.equals(neu)) {
@@ -354,7 +354,7 @@ public final class PetState {
         from = "nothing seen yet";
     }
 
-    /** Eine Zeile fuer den Diagnosebericht */
+    /** Eine Zeile für den Diagnosebericht */
     public static String status() {
         if (!known()) return "active pet: none seen yet";
         StringBuilder out = new StringBuilder("active pet: ")
@@ -363,8 +363,8 @@ public final class PetState {
         if (!rarity.isEmpty()) out.append(" (").append(rarity.toLowerCase(Locale.ROOT)).append(')');
         if (percent >= 0) out.append(String.format(Locale.US, ", %.1f%% to next", percent));
         if (atMax) out.append(", MAX");
-        // Auch die Erfahrung nennen, nicht nur die Stufe: Ohne sie laesst sich "keine
-        // Ueberschuss-Zeile im Tab" nicht von "Erfahrung reicht noch nicht" trennen -
+        // Auch die Erfahrung nennen, nicht nur die Stufe: Ohne sie lässt sich "keine
+        // Überschuss-Zeile im Tab" nicht von "Erfahrung reicht noch nicht" trennen -
         // und genau diese Frage stellt sich, wenn im Kasten nichts steht
         if (overflowXp > 0) {
             out.append(String.format(Locale.US, ", overflow %.0f xp = %d level(s) [%d per level]",
@@ -377,9 +377,9 @@ public final class PetState {
         out.append(", ").append(com.shokiteufel.shokimod.util.PetIcons.withImage())
            .append(" image(s) of ").append(com.shokiteufel.shokimod.util.PetIcons.size())
            .append(" entries remembered");
-        // Fehlt das Bild, sagt die blosse Anzahl nichts darueber, woran es liegt:
-        // ob der Eintrag fehlt, ob er nur die Ueberschuss-Stufe traegt, oder ob er
-        // da ist und sich bloss nicht bauen laesst. Das steht hier
+        // Fehlt das Bild, sagt die bloße Anzahl nichts darüber, woran es liegt:
+        // ob der Eintrag fehlt, ob er nur die Überschuss-Stufe trägt, oder ob er
+        // da ist und sich bloß nicht bauen lässt. Das steht hier
         if (icon.isEmpty() && !name.isEmpty()) {
             out.append(", stored: ")
                .append(com.shokiteufel.shokimod.util.PetIcons.describe(key()));
@@ -393,12 +393,12 @@ public final class PetState {
     }
 
     /**
-     * Die Chatzeilen zum Pet. Der Wechsel per Autopet ist die einzige Meldung ueber das aktive Pet, die ohne offenes
-     * Menue kommt.
+     * Die Chatzeilen zum Pet. Der Wechsel per Autopet ist die einzige Meldung über das aktive Pet, die ohne offenes
+     * Menü kommt.
      *
      * Die Zeile nennt Stufe, Namen und das Skin-Zeichen; das Item steht nur im Mauszeiger-Text hinter "VIEW RULE" (so
      * liest es auch SkyHanni). Damit ist bei zwei gleichnamigen Pets sofort das richtige gemeint - die Tab-Liste
-     * braucht dafuer eine Weile und zeigt in der Zwischenzeit noch das alte (siehe processTabList).
+     * braucht dafür eine Weile und zeigt in der Zwischenzeit noch das alte (siehe processTabList).
      */
     public static void onChatMessage(Component message, String plain) {
         String line = plain.trim();
@@ -423,12 +423,12 @@ public final class PetState {
         String hoverItem = line.regionMatches(true, 0, "Autopet", 0, 7) ? heldItemFromHover(message, neu) : null;
         PetIdentity.Resolution res = PetIdentity.resolve(PetIcons.knownKeys(), neu, neuSkin, hoverItem);
         boolean wechsel = !res.key().equalsIgnoreCase(key);
-        // Ein anderes Pet heisst: der alte Fortschritt gehoert nicht mehr dazu. Was ueber das neue Pet schon bekannt
-        // war, gilt sofort - beim Angeln mit Pet-Regeln wechselt es im Sekundentakt, und die Tab-Liste braucht laenger
+        // Ein anderes Pet heißt: der alte Fortschritt gehört nicht mehr dazu. Was über das neue Pet schon bekannt
+        // war, gilt sofort - beim Angeln mit Pet-Regeln wechselt es im Sekundentakt, und die Tab-Liste braucht länger
         // als der Chat
         if (wechsel) switchTo(res.key(), true);
-        // Ist das Pet nur geraten (Ruf von Hand ohne Item bei mehreren gleichnamigen), steht unter dem Schluessel ohne Item ein Platzhalter, dessen
-        // gemerkter Ueberschuss von einem anderen Pet stammen kann: im Protokoll vom 27.10.2026 stand kurz die 331 des Pets mit Skin beim
+        // Ist das Pet nur geraten (Ruf von Hand ohne Item bei mehreren gleichnamigen), steht unter dem Schlüssel ohne Item ein Platzhalter, dessen
+        // gemerkter Überschuss von einem anderen Pet stammen kann: im Protokoll vom 27.10.2026 stand kurz die 331 des Pets mit Skin beim
         // Ammonite ohne. Lieber nichts zeigen, bis die Tab-Liste das Pet nennt
         if (res.ambiguous()) {
             overflowLevel = 0;
@@ -442,7 +442,7 @@ public final class PetState {
         if (stufe > 0) level = stufe;
         else if (wechsel) level = 0;
         long now = System.currentTimeMillis();
-        // Nur eine sichere Zuordnung haelt die Tab-Liste auf Abstand: ein Mauszeiger-Text mit Item, oder genau ein
+        // Nur eine sichere Zuordnung hält die Tab-Liste auf Abstand: ein Mauszeiger-Text mit Item, oder genau ein
         // gemerktes Pet dieser Art
         boolean sicher = !res.ambiguous() && (hoverItem != null || res.known());
         assertedAt = sicher ? now : 0L;
@@ -457,13 +457,13 @@ public final class PetState {
                 + (icon.isEmpty() ? "no picture" : "picture"));
     }
 
-    /** Zeilen, die das Protokoll sehen soll: alles, was ein Pet wechselt oder ein Item aendert */
+    /** Zeilen, die das Protokoll sehen soll: alles, was ein Pet wechselt oder ein Item ändert */
     private static boolean isPetLine(String line) {
         return line.startsWith("Autopet") || line.startsWith("You summoned your")
                 || line.startsWith("You despawned your")
                 || line.startsWith("Your pet is now holding")
                 || (line.startsWith("You removed ") && line.endsWith(" from your pet!"))
-                // Hypixels eigene Aufstiegsmeldung: Daneben laesst sich pruefen, ob die Mod dasselbe gemeldet haette.
+                // Hypixels eigene Aufstiegsmeldung: Daneben lässt sich prüfen, ob die Mod dasselbe gemeldet hätte.
                 // Nur die eigene Zeile ("Your ..."), keine Chatzeile eines anderen
                 || (line.startsWith("Your ") && line.contains(" leveled up to level "));
     }
@@ -476,14 +476,14 @@ public final class PetState {
         if (!hover.isEmpty()) out.append(" hover=").append(hover);
         String click = clickOf(message);
         if (!click.isEmpty()) out.append(" click=").append(click);
-        // Die Aufstiegszeile der Mod selbst kommt durch dieselben Ereignisse - sie soll nicht fuer Hypixels gehalten werden
+        // Die Aufstiegszeile der Mod selbst kommt durch dieselben Ereignisse - sie soll nicht für Hypixels gehalten werden
         PetLog.line(PetIcons.isOwnAnnouncement(line) ? "CHAT (written by the mod itself)" : "CHAT", out.toString());
     }
 
     /**
      * Das Item aus dem Mauszeiger-Text der Autopet-Zeile.
      *
-     * @return null, wenn die Zeile keinen Text mitbringt, der das Pet betrifft - dann weiss die Quelle nichts zum
+     * @return null, wenn die Zeile keinen Text mitbringt, der das Pet betrifft - dann weiß die Quelle nichts zum
      *         Item; leer, wenn der Text das Pet nennt, aber kein Item; sonst der Name des Items
      */
     private static String heldItemFromHover(Component message, String petName) {
@@ -518,7 +518,7 @@ public final class PetState {
         for (Component sibling : component.getSiblings()) collectHover(sibling, out);
     }
 
-    /** Das Klick-Ziel der Zeile ("VIEW RULE"), so wie das Spiel es nennt - fuer das Protokoll */
+    /** Das Klick-Ziel der Zeile ("VIEW RULE"), so wie das Spiel es nennt - für das Protokoll */
     private static String clickOf(Component component) {
         if (component.getStyle().getClickEvent() != null) return String.valueOf(component.getStyle().getClickEvent());
         for (Component sibling : component.getSiblings()) {
@@ -529,10 +529,10 @@ public final class PetState {
     }
 
     /**
-     * Auf ein anderes Pet umstellen. Alles Gemerkte des alten gehoert nicht mehr dazu; das Item kommt aus dem
-     * Schluessel, damit die Zeile unter dem Namen gleich stimmt.
+     * Auf ein anderes Pet umstellen. Alles Gemerkte des alten gehört nicht mehr dazu; das Item kommt aus dem
+     * Schlüssel, damit die Zeile unter dem Namen gleich stimmt.
      *
-     * @param fromMemory auch die Ueberschuss-Stufe gleich vom gemerkten Stand holen (Chat) - die Tab-Liste nennt sie
+     * @param fromMemory auch die Überschuss-Stufe gleich vom gemerkten Stand holen (Chat) - die Tab-Liste nennt sie
      *                   selbst und braucht das nicht
      */
     private static void switchTo(String newKey, boolean fromMemory) {
@@ -557,9 +557,9 @@ public final class PetState {
 
     /**
      * Hat das Pet einen Skin? Hypixel setzt ein Zeichen: hinter den Namen ("Ammonite ✦") oder, bei einem Pet mit
-     * Ueberschuss-Stufe, in die Klammer davor ("[438✦] Golden Dragon"). Im Protokoll vom 26.10.2026 trugen alle 32 Pets
-     * mit Skin (laut petInfo) eines der beiden Zeichen und keines ohne Skin. Bis 1.19.6 zaehlte nur das hintere: Die
-     * Drachen hatten nie einen Skin, und ein Golden Dragon mit und einer ohne waeren ein Pet gewesen.
+     * Überschuss-Stufe, in die Klammer davor ("[438✦] Golden Dragon"). Im Protokoll vom 26.10.2026 trugen alle 32 Pets
+     * mit Skin (laut petInfo) eines der beiden Zeichen und keines ohne Skin. Bis 1.19.6 zählte nur das hintere: Die
+     * Drachen hatten nie einen Skin, und ein Golden Dragon mit und einer ohne wären ein Pet gewesen.
      *
      * @param rawName der Name, wie die Quelle ihn nennt - mit der Klammer, wenn sie dasteht
      */
@@ -581,18 +581,18 @@ public final class PetState {
         return text.indexOf(':') < 0;
     }
 
-    /** So lang ist der Name eines Pet-Items hoechstens (der laengste, "Reinforced Scales", hat 17 Zeichen) - mit Luft */
+    /** So lang ist der Name eines Pet-Items höchstens (der längste, "Reinforced Scales", hat 17 Zeichen) - mit Luft */
     private static final int ITEM_NAME_MAX = 40;
 
     /**
      * Das aktive Pet aus der Tab-Liste.
      *
-     * Was hier steht, hat Vorrang vor dem Menue: Die Tab-Liste zeigt immer das Pet,
-     * das gerade draussen ist, waehrend im Menue auch ein anderes angeklickt sein
+     * Was hier steht, hat Vorrang vor dem Menü: Die Tab-Liste zeigt immer das Pet,
+     * das gerade draussen ist, während im Menü auch ein anderes angeklickt sein
      * kann. Genau daran lag es, dass zwischendurch das falsche Pet im Kasten stand.
      *
-     * Eine Ausnahme: Gleich nach einer Autopet-Zeile oder dem Menue zeigt sie noch das alte Pet. Fuenf Sekunden lang
-     * gilt dann, was Chat und Menue gesagt haben - sonst sprang der Kasten zurueck und wieder vor, und die Erfahrung
+     * Eine Ausnahme: Gleich nach einer Autopet-Zeile oder dem Menü zeigt sie noch das alte Pet. Fünf Sekunden lang
+     * gilt dann, was Chat und Menü gesagt haben - sonst sprang der Kasten zurück und wieder vor, und die Erfahrung
      * des einen stand beim anderen.
      */
     public static void processTabList(java.util.List<String> lines, java.util.List<String> formatted) {
@@ -611,7 +611,7 @@ public final class PetState {
 
             // Die Erfahrungszeile steht darunter - aber nicht immer unmittelbar.
             //
-            // Haelt das Pet ein Item, schiebt sich dessen Name dazwischen:
+            // Hält das Pet ein Item, schiebt sich dessen Name dazwischen:
             //
             //     Pet:
             //     [Lvl 100] Black Cat
@@ -620,12 +620,12 @@ public final class PetState {
             //
             // Nachgesehen wurde bisher allein in der Zeile direkt darunter. Bei
             // einem Pet ohne Item stand die Erfahrung genau dort und alles stimmte;
-            // mit Item stand dort das Item, und die Ueberschuss-Stufe fehlte immer.
-            // Gesucht wird deshalb ueber die naechsten Zeilen, bis die Zahl kommt
-            // oder der Abschnitt endet ("Pet Training:" faengt den naechsten an).
+            // mit Item stand dort das Item, und die Überschuss-Stufe fehlte immer.
+            // Gesucht wird deshalb über die nächsten Zeilen, bis die Zahl kommt
+            // oder der Abschnitt endet ("Pet Training:" fängt den nächsten an).
             //
-            // Unter der Hoechststufe steht dort statt der Zahl der Fortschritt ("33,915/179.7k XP (18.9%)") und auf
-            // der Hoechststufe "MAX LEVEL". Beides ist kein Item - bis 1.19.4 wurde es dafuer gehalten
+            // Unter der Höchststufe steht dort statt der Zahl der Fortschritt ("33,915/179.7k XP (18.9%)") und auf
+            // der Höchststufe "MAX LEVEL". Beides ist kein Item - bis 1.19.4 wurde es dafür gehalten
             double gefundeneXp = -1.0;
             double fortschrittHat = -1.0;
             String gefundenesItem = "";
@@ -656,8 +656,8 @@ public final class PetState {
                     abgeschlossen = true;
                     break;
                 }
-                // Weder Zahl noch Ueberschrift: das kann der Name des Items sein - aber nicht jede Zeile ist einer. Fehlt die Erfahrung einmal, ist die naechste Zeile der Tab-Liste
-                // womoeglich die eines Spielers ("[308] kenche_"): Bis 2.9.11 zeigte der Kasten dann den Namen dieses Spielers als gehaltenes Item
+                // Weder Zahl noch Überschrift: das kann der Name des Items sein - aber nicht jede Zeile ist einer. Fehlt die Erfahrung einmal, ist die nächste Zeile der Tab-Liste
+                // womöglich die eines Spielers ("[308] kenche_"): Bis 2.9.11 zeigte der Kasten dann den Namen dieses Spielers als gehaltenes Item
                 if (!looksLikeItemName(zeile)) {
                     abgeschlossen = true;
                     break;
@@ -665,16 +665,16 @@ public final class PetState {
                 if (gefundenesItem.isEmpty()) gefundenesItem = zeile;
             }
             // Die Tab-Liste nennt das Item meist gar nicht: Im Protokoll vom 26.10.2026 steht unter dem Namen nie mehr als
-            // die Erfahrung, auch bei Pets mit Item. Eine fehlende Zeile heisst also "weiss nicht", nicht "kein Item".
-            // Bis 1.19.6 wurde sie als "kein Item" gelesen - und fuenf Sekunden nach jeder Autopet-Zeile sprang der Kasten
-            // auf das Pet ohne Item: Die Zeile "Held Item" verschwand, Bild und Erfahrung gehoerten zum falschen Eintrag
+            // die Erfahrung, auch bei Pets mit Item. Eine fehlende Zeile heißt also "weiß nicht", nicht "kein Item".
+            // Bis 1.19.6 wurde sie als "kein Item" gelesen - und fünf Sekunden nach jeder Autopet-Zeile sprang der Kasten
+            // auf das Pet ohne Item: Die Zeile "Held Item" verschwand, Bild und Erfahrung gehörten zum falschen Eintrag
             String itemGesehen = !gefundenesItem.isEmpty() ? gefundenesItem : null;
-            // Welches Pet es ist, sagt sonst die Erfahrung: Sie steht in der Tab-Liste und im Menue auf die Stelle genau (siehe
+            // Welches Pet es ist, sagt sonst die Erfahrung: Sie steht in der Tab-Liste und im Menü auf die Stelle genau (siehe
             // PetBook) - auch bei drei Ammonites mit demselben Namen und ohne Skin
             String tabSeltenheit = rarityFromColour(formatted.get(i + 1), gezeigt);
             double gesamt = tabTotalExp(neuerName, tabSeltenheit, stufe, gefundeneXp, fortschrittHat);
             PetBook.Match nachErfahrung = gesamt > 0 ? PetBook.match(neuerName, neuSkin, tabSeltenheit, gesamt) : null;
-            // Zeigt die Tab-Liste dasselbe Pet (Name und Skin) wie das, was Chat oder Menue gemeldet haben, bleibt es dabei
+            // Zeigt die Tab-Liste dasselbe Pet (Name und Skin) wie das, was Chat oder Menü gemeldet haben, bleibt es dabei
             String aktuelleBasis = key.isEmpty() ? "" : PetIdentity.baseKey(PetIdentity.nameOf(key), PetIdentity.skinOf(key));
             boolean gleichesPet = itemGesehen == null && !aktuelleBasis.isEmpty()
                     && aktuelleBasis.equals(PetIdentity.baseKey(neuerName, neuSkin));
@@ -702,14 +702,14 @@ public final class PetState {
             logTab(lines, i, neuerName, neuSkin, itemGesehen, stufe, res, wartet, wie);
             if (wartet) return;
 
-            // Ein anderes Pet heisst: alles Gemerkte gehoert nicht mehr dazu
+            // Ein anderes Pet heißt: alles Gemerkte gehört nicht mehr dazu
             if (anderes) switchTo(res.key(), false);
             name = neuerName;
             shown = gezeigt;
             skin = neuSkin;
             level = stufe;
             // Die Farbe des Namens in der Tab-Liste ist die Seltenheit - das gilt auch ohne
-            // je das Pet-Menue geoeffnet zu haben und stimmt immer fuer das Pet, das draussen ist
+            // je das Pet-Menü geöffnet zu haben und stimmt immer für das Pet, das draussen ist
             String tabRarity = rarityFromColour(formatted.get(i + 1), gezeigt);
             if (!tabRarity.isEmpty()) rarity = tabRarity;
             rarityFromTab = !tabRarity.isEmpty();
@@ -720,19 +720,19 @@ public final class PetState {
             overflowLevel = ueber == null ? 0 : parseInt(ueber);
             atMax = overflowLevel > 0 || atMax;
 
-            // Nur wenn die Zahl in DIESEM Durchlauf dastand, gehoert sie zu diesem Pet.
+            // Nur wenn die Zahl in DIESEM Durchlauf dastand, gehört sie zu diesem Pet.
             // Fehlt sie - beim Wechsel baut die Tab-Liste einen Augenblick lang um -,
             // bleibt der alte Wert stehen, und der ist dann der des anderen Pets
             boolean frischeXp = gefundeneXp > 0;
             if (frischeXp) overflowXp = gefundeneXp;
-            // Das Item nur setzen, nicht loeschen - beim Pet-Wechsel raeumt switchTo ohnehin auf, und das Menue
-            // weiss es manchmal besser
+            // Das Item nur setzen, nicht löschen - beim Pet-Wechsel räumt switchTo ohnehin auf, und das Menü
+            // weiß es manchmal besser
             if (!gefundenesItem.isEmpty()) heldItem = gefundenesItem;
-            // Fuer die drei Drachen nennt die Tab-Liste die Ueberschuss-Stufe selbst.
-            // Fuer alle anderen steht dort nur die Erfahrung - die Stufe ergibt sich
+            // Für die drei Drachen nennt die Tab-Liste die Überschuss-Stufe selbst.
+            // Für alle anderen steht dort nur die Erfahrung - die Stufe ergibt sich
             // daraus nach derselben Regel: je volle Kosten der letzten Stufe eine mehr.
             // Gerechnet wird nur mit Erfahrung, die eben dastand. Ein stehengebliebener
-            // Wert gehoert womoeglich zum vorigen Pet, und aus dem wuerde hier eine
+            // Wert gehört womöglich zum vorigen Pet, und aus dem würde hier eine
             // Stufe, die es nie gab
             if (overflowLevel <= 0 && overflowXp > 0 && frischeXp) {
                 int schritt = overflowStep();
@@ -755,7 +755,7 @@ public final class PetState {
                 PetIcons.rememberOverflow(key, name, overflowLevel, overflowXp, combinedLevel());
             } else {
                 // Die Tab-Liste sagt gerade nichts Belegtes dazu - dann gilt der letzte
-                // Stand DIESES Pets, statt eine Luecke zu zeigen oder eine Zahl, die vom
+                // Stand DIESES Pets, statt eine Lücke zu zeigen oder eine Zahl, die vom
                 // vorigen stammt
                 int gemerkt = PetIcons.overflowLevelFor(key);
                 overflowLevel = Math.max(0, gemerkt);
@@ -770,7 +770,7 @@ public final class PetState {
     /**
      * Die gesamte Erfahrung des Pets aus seiner Tab-Zeile, oder -1.
      *
-     * Ueber der Hoechststufe nennt die Tab-Liste nur, was darueber liegt ("+171,772.5 XP"): Dazu kommt, was bis zur Hoechststufe gesammelt
+     * Über der Höchststufe nennt die Tab-Liste nur, was darüber liegt ("+171,772.5 XP"): Dazu kommt, was bis zur Höchststufe gesammelt
      * sein muss. Darunter nennt sie, wie weit das Pet in seiner Stufe ist ("33,915/179.7k XP"): Dazu kommt, was bis zu dieser Stufe
      * gesammelt sein muss. Beides braucht die Tabelle zur Seltenheit - fehlt sie noch (nicht geladen) oder ist die Farbe des Namens
      * unbekannt, gibt es keine Zahl.
@@ -788,8 +788,8 @@ public final class PetState {
     }
 
     /**
-     * Ein Pet des Menues im PetBook festhalten: Kennung, genaue Erfahrung und Seltenheit aus seinen eigenen Daten ("petInfo").
-     * Damit laesst sich spaeter aus der Erfahrung der Tab-Liste sagen, welches von mehreren gleichnamigen Pets draussen ist.
+     * Ein Pet des Menüs im PetBook festhalten: Kennung, genaue Erfahrung und Seltenheit aus seinen eigenen Daten ("petInfo").
+     * Damit lässt sich später aus der Erfahrung der Tab-Liste sagen, welches von mehreren gleichnamigen Pets draussen ist.
      */
     private static void observePetBook(ItemStack stack, String petKey) {
         String info = petInfoRaw(stack);
@@ -806,8 +806,8 @@ public final class PetState {
     }
 
     /**
-     * Was die Tab-Liste gesagt und die Mod daraus gemacht hat - ins Protokoll, aber nur bei einer Aenderung: Die
-     * Erfahrung wandert mit jedem Kill und gehoert nicht in jede Zeile (ein Stand je Minute reicht).
+     * Was die Tab-Liste gesagt und die Mod daraus gemacht hat - ins Protokoll, aber nur bei einer Änderung: Die
+     * Erfahrung wandert mit jedem Kill und gehört nicht in jede Zeile (ein Stand je Minute reicht).
      */
     private static void logTab(java.util.List<String> lines, int at, String petName, boolean petSkin, String item,
                                int stufe, PetIdentity.Resolution res, boolean wartet, String wie) {
@@ -819,7 +819,7 @@ public final class PetState {
             block.append(clean(lines.get(j)));
         }
         boolean changed = !signature.equals(lastTabSignature);
-        // Gleich nach einem Wechsel zaehlt jeder neue Stand der Zeilen, auch wenn die Entscheidung dieselbe bleibt
+        // Gleich nach einem Wechsel zählt jeder neue Stand der Zeilen, auch wenn die Entscheidung dieselbe bleibt
         boolean burst = lastPetEventAt > 0 && now - lastPetEventAt < TAB_BURST_MILLIS;
         boolean neuerStand = !block.toString().equals(lastTabBlock);
         if (!changed && !(burst && neuerStand) && now - lastTabXpLog < 60_000L) return;
@@ -834,7 +834,7 @@ public final class PetState {
                         : (changed ? " - taken over" : (burst ? " - new state" : " - xp sample"))));
     }
 
-    /** Der Blick ins offene Pet-Menue: nur dort steht der Fortschritt */
+    /** Der Blick ins offene Pet-Menü: nur dort steht der Fortschritt */
     public static void tick(Minecraft client) {
         if (client == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
             menuOpen = false;
@@ -844,10 +844,10 @@ public final class PetState {
         if (now - lastMenuLook < MENU_GAP_MILLIS) return;
         lastMenuLook = now;
 
-        // Das Pet-Menue heisst "(1/5) Pets" - die Seitenzahl steht VOR dem Namen, ein
-        // Anfangsvergleich geht deshalb ins Leere und schloss ab 1.3.13 das ganze Menue
-        // aus. Der Plural genuegt zur Abgrenzung: der Pet-Sitter heisst "Pet Sitter"
-        // und traegt kein s, taucht hier also nicht auf
+        // Das Pet-Menü heißt "(1/5) Pets" - die Seitenzahl steht VOR dem Namen, ein
+        // Anfangsvergleich geht deshalb ins Leere und schloss ab 1.3.13 das ganze Menü
+        // aus. Der Plural genügt zur Abgrenzung: der Pet-Sitter heißt "Pet Sitter"
+        // und trägt kein s, taucht hier also nicht auf
         String title = clean(screen.getTitle().getString()).toLowerCase(Locale.ROOT);
         if (!title.contains("pets")) {
             menuOpen = false;
@@ -868,12 +868,12 @@ public final class PetState {
             if (!named.matches()) continue;
 
             ItemLore lore = stack.get(DataComponents.LORE);
-            // Jedes Pet im Menue merken, nicht nur das aktive: Wer spaeter ein anderes
-            // ausruestet, haette sonst wieder kein Bild und muesste das Menue erneut
-            // oeffnen - genau das soll das Merken ja ersparen.
+            // Jedes Pet im Menü merken, nicht nur das aktive: Wer später ein anderes
+            // ausrüstet, hätte sonst wieder kein Bild und müsste das Menü erneut
+            // öffnen - genau das soll das Merken ja ersparen.
             //
-            // Unter seinem Schluessel: Zwei Pets gleichen Namens - eines mit Skin, oder mit anderem Item - sind zwei
-            // Eintraege mit je eigenem Bild. Das Item steht in der Beschreibung des Feldes, das Skin-Zeichen im Namen
+            // Unter seinem Schlüssel: Zwei Pets gleichen Namens - eines mit Skin, oder mit anderem Item - sind zwei
+            // Einträge mit je eigenem Bild. Das Item steht in der Beschreibung des Feldes, das Skin-Zeichen im Namen
             String feldName = cleanName(named.group("name"));
             boolean feldSkin = hasSkinMark(named.group("name")) || petInfoHasSkin(stack);
             String feldItem = loreItem(lore);
@@ -882,11 +882,11 @@ public final class PetState {
             logMenuPet(slot.index, feldText, feldItem, feldKey, stack, lore);
             observePetBook(stack, feldKey);
 
-            // Rueckfall fuer das Bild: Traegt ein Feld den Schluessel des getragenen Pets und
+            // Rückfall für das Bild: Trägt ein Feld den Schlüssel des getragenen Pets und
             // fehlt uns noch ein Bild, wird es genommen - auch ohne den Hinweis auf das
             // Absetzen in der Beschreibung. Ein Pet mit Skin sieht dort anders aus als
             // erwartet, und ein Kasten ohne Bild ist schlechter als eines vom richtigen
-            // Pet mit womoeglich falschem Skin
+            // Pet mit womöglich falschem Skin
             if (icon.isEmpty() && !key.isEmpty() && feldKey.equalsIgnoreCase(key)) {
                 icon = stack.copy();
                 PetIcons.remember(key, icon, true);
@@ -898,8 +898,8 @@ public final class PetState {
     }
 
     /**
-     * Das Item aus der Beschreibung eines Feldes im Pet-Menue ("Held Item: Textbook").
-     * Leer, wenn keines drinsteht - das Menue ist dort vollstaendig; null nur ohne Beschreibung.
+     * Das Item aus der Beschreibung eines Feldes im Pet-Menü ("Held Item: Textbook").
+     * Leer, wenn keines drinsteht - das Menü ist dort vollständig; null nur ohne Beschreibung.
      */
     private static String loreItem(ItemLore lore) {
         if (lore == null) return null;
@@ -910,7 +910,7 @@ public final class PetState {
         return "";
     }
 
-    /** Ein Pet des Menues ins Protokoll - je Oeffnen einmal, mit den Daten, die das Item selbst mitbringt */
+    /** Ein Pet des Menüs ins Protokoll - je Öffnen einmal, mit den Daten, die das Item selbst mitbringt */
     private static void logMenuPet(int slotIndex, String fieldText, String item, String petKey, ItemStack stack,
                                    ItemLore lore) {
         if (!PetLog.enabled()) return;
@@ -921,7 +921,7 @@ public final class PetState {
             }
         }
         String info = petInfoOf(stack);
-        // Ein Eintrag je Feld, und nochmal, wenn sich Erfahrung oder Aktiv-Zeichen aendern
+        // Ein Eintrag je Feld, und nochmal, wenn sich Erfahrung oder Aktiv-Zeichen ändern
         if (!menuLogged.add(slotIndex + "|" + fieldText + "|" + aktiv + "|" + info)) return;
         PetLog.line("MENU", "slot " + slotIndex + " '" + fieldText + "' item "
                 + (item == null ? "unknown" : item.isEmpty() ? "none" : "'" + item + "'") + " key " + petKey
@@ -929,9 +929,9 @@ public final class PetState {
     }
 
     /**
-     * Die Daten, die das Pet-Item selbst traegt (Schluessel "petInfo" in den eigenen Daten): Art, Seltenheit,
+     * Die Daten, die das Pet-Item selbst trägt (Schlüssel "petInfo" in den eigenen Daten): Art, Seltenheit,
      * genaue Erfahrung, Item, Skin, Kennung. SkyHanni liest die Pets daraus; hier erst einmal nur ins Protokoll, damit
-     * sich belegen laesst, was Hypixel wirklich mitschickt.
+     * sich belegen lässt, was Hypixel wirklich mitschickt.
      */
     private static String petInfoOf(ItemStack stack) {
         String info = petInfoRaw(stack);
@@ -943,7 +943,7 @@ public final class PetState {
         return data == null ? "" : data.copyTag().getStringOr("petInfo", "");
     }
 
-    /** Traegt das Pet laut seinen eigenen Daten einen Skin ("skin":"GOLDEN_DRAGON_ANCIENT")? */
+    /** Trägt das Pet laut seinen eigenen Daten einen Skin ("skin":"GOLDEN_DRAGON_ANCIENT")? */
     private static boolean petInfoHasSkin(ItemStack stack) {
         String info = petInfoRaw(stack);
         if (info.isEmpty()) return false;
@@ -973,10 +973,10 @@ public final class PetState {
             String klein = text.toLowerCase(Locale.ROOT);
             if (klein.contains(ACTIVE_HINT)) active = true;
             // Die Seltenheit steht als eine der letzten Zeilen. Gesucht wird sie als
-            // ganzes Wort, nicht als ganze Zeile: andere Mods haengen dort gern etwas
-            // an ("LEGENDARY PET"), und eine Zeile, die nur auf Grossbuchstaben prueft,
-            // schluckte auch "MAX LEVEL" - dann rechnete der Ueberschuss mit dem
-            // Versatz von COMMON und laege weit daneben
+            // ganzes Wort, nicht als ganze Zeile: andere Mods hängen dort gern etwas
+            // an ("LEGENDARY PET"), und eine Zeile, die nur auf Großbuchstaben prüft,
+            // schluckte auch "MAX LEVEL" - dann rechnete der Überschuss mit dem
+            // Versatz von COMMON und läge weit daneben
             for (String stufe : RARITIES) {
                 if (text.equals(stufe) || text.startsWith(stufe + " ") || text.endsWith(" " + stufe)) {
                     seltenheit = stufe;
@@ -1018,7 +1018,7 @@ public final class PetState {
         }
         if (!active) return false;
 
-        // Das Menue sagt, welches Pet draussen ist - sicherer als jede andere Quelle, solange es offen ist
+        // Das Menü sagt, welches Pet draussen ist - sicherer als jede andere Quelle, solange es offen ist
         boolean wechsel = !feldKey.equalsIgnoreCase(key);
         if (wechsel) switchTo(feldKey, false);
         long jetzt = System.currentTimeMillis();
@@ -1040,7 +1040,7 @@ public final class PetState {
         heldItem = getragen;
         icon = stack.copy();
         // Damit der Kasten sein Bild auch nach einem Neustart hat, ohne dass jemand
-        // erst wieder das Pet-Menue oeffnen muss
+        // erst wieder das Pet-Menü öffnen muss
         com.shokiteufel.shokimod.util.PetIcons.remember(key, icon, true);
         // Nur selbst rechnen, wenn die Tab-Liste nichts geliefert hat - sie ist genauer
         if (overflowLevel <= 0) computeOverflow();
@@ -1050,39 +1050,39 @@ public final class PetState {
     }
 
     /**
-     * Was eine Ueberschuss-Stufe kostet: immer 1.886.700 Erfahrung.
+     * Was eine Überschuss-Stufe kostet: immer 1.886.700 Erfahrung.
      *
-     * Das ist die Vorgabe von ShokiTeufel (10.09.2026) und gilt fuer jedes Pet gleich,
-     * unabhaengig von der Seltenheit - so wie es auch bei den drei Drachen gerechnet
-     * wird. Die Seltenheit spielt nur bis zur Hoechststufe eine Rolle; was darueber
-     * gesammelt wird, zaehlt fuer alle nach demselben Mass.
+     * Das ist die Vorgabe von ShokiTeufel (10.09.2026) und gilt für jedes Pet gleich,
+     * unabhängig von der Seltenheit - so wie es auch bei den drei Drachen gerechnet
+     * wird. Die Seltenheit spielt nur bis zur Höchststufe eine Rolle; was darüber
+     * gesammelt wird, zählt für alle nach demselben Maß.
      */
     private static int overflowStep() {
         return OVERFLOW_STEP;
     }
 
     /**
-     * Stufen und Erfahrung oberhalb der Hoechststufe.
+     * Stufen und Erfahrung oberhalb der Höchststufe.
      *
      * Hypixel zeigt sie nicht; sie sind eine Rechnung der Mods: Wer oben angekommen ist,
-     * sammelt weiter, und je volle Kosten der letzten Stufe zaehlt eine Stufe darueber.
-     * Nachgerechnet an einem Golden Dragon mit 627.958.704,5 Erfahrung im Ueberschuss -
+     * sammelt weiter, und je volle Kosten der letzten Stufe zählt eine Stufe darüber.
+     * Nachgerechnet an einem Golden Dragon mit 627.958.704,5 Erfahrung im Überschuss -
      * geteilt durch 1.886.700 ergibt 332,8, und im Spiel stand [332].
      */
     private static void computeOverflow() {
         overflowLevel = 0;
         overflowXp = 0.0;
         if (!atMax || totalXp < 0) return;
-        // Die Erfahrung muss zu diesem Pet gehoeren. Wer im Sekundentakt wechselt, hat
+        // Die Erfahrung muss zu diesem Pet gehören. Wer im Sekundentakt wechselt, hat
         // sonst die Zahl des einen und die Tabelle des anderen in derselben Rechnung
         if (!key.equalsIgnoreCase(totalXpPet)) return;
-        // Ohne Seltenheit stimmt der Versatz nicht, und die Zahl waere frei erfunden
+        // Ohne Seltenheit stimmt der Versatz nicht, und die Zahl wäre frei erfunden
         if (rarity.isEmpty()) return;
 
         PetLevels.Table table = PetLevels.tableFor(PetLevels.idFor(name), rarity);
         if (table == null) return;   // die Tabellen sind noch nicht geladen
         double bisOben = table.totalTo(table.maxLevel());
-        // Ueber der Hoechststufe zaehlt fuer jedes Pet dasselbe Mass
+        // Über der Höchststufe zählt für jedes Pet dasselbe Maß
         int schritt = OVERFLOW_STEP;
 
         double ueber = totalXp - bisOben;
@@ -1114,21 +1114,21 @@ public final class PetState {
         return COLOUR_CODE.matcher(text == null ? "" : text).replaceAll("").trim();
     }
 
-    /** Der Name ohne was andere Mods davorgesetzt haben - fuer die Anzeige */
+    /** Der Name ohne was andere Mods davorgesetzt haben - für die Anzeige */
     private static String displayName(String text) {
         return FOREIGN_TAG.matcher(clean(text)).replaceFirst("").trim();
     }
 
-    /** Derselbe Name ohne Skin-Zeichen - darueber wird zugeordnet */
+    /** Derselbe Name ohne Skin-Zeichen - darüber wird zugeordnet */
     private static String cleanName(String text) {
         return SKIN_MARK.matcher(displayName(text)).replaceAll("").trim();
     }
 
     /**
-     * Was hinter dem Namen steht, gehoert nicht dazu.
+     * Was hinter dem Namen steht, gehört nicht dazu.
      *
-     * Ein Pet mit Skin traegt bei Hypixel ein Zeichen dahinter: "Ammonite ✦". Unter
-     * diesem Namen fand weder das gemerkte Bild noch der gemerkte Ueberschuss sein Pet
+     * Ein Pet mit Skin trägt bei Hypixel ein Zeichen dahinter: "Ammonite ✦". Unter
+     * diesem Namen fand weder das gemerkte Bild noch der gemerkte Überschuss sein Pet
      * wieder - im Kasten stand es deshalb ohne Bild da.
      */
     private static final Pattern SKIN_MARK = Pattern.compile("[^\\p{L}\\p{N}]+$");

@@ -4,7 +4,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Das gewoehnliche 2x2-Menue ("Default" bei NoammAddons, {@code GridLeapRenderer}, CC0): vier Kaesten mit Kopf, Name und Klasse. Unter dem Zeiger
+ * Das gewöhnliche 2x2-Menü ("Default" bei NoammAddons, {@code GridLeapRenderer}, CC0): vier Kästen mit Kopf, Name und Klasse. Unter dem Zeiger
  * liegt der Kasten, in dessen Viertel des Fensters er steht - nicht erst der Kasten selbst.
  */
 final class SprungGitter extends SprungDarstellung {

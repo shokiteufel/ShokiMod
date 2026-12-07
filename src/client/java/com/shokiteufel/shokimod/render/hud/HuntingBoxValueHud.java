@@ -20,9 +20,9 @@ import java.util.List;
  * Der Kasten zu Hunting Box value: links neben dem Fenster der Hunting Box jeder Shard der Seite, der wertvollste oben, darunter die Summe der Seite und die der gelesenen Seiten zusammen
  * (siehe {@link HuntingBoxValue}).
  *
- * <p>Wunsch des Users (28.11.): "links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price mit einem Knopf fuer Insta Sell oder Sell Order, und
- * wieder ein Leuchten, wenn man in der Anzeige ueber den Shard zeigt". Es ist der Kasten von Sack value ({@link SackValueHud}) - derselbe Knopf in der Ueberschrift (die unterstrichene
- * Preisart, ein Klick wechselt), dasselbe Aufleuchten -, mit zwei Unterschieden: Die Liste wird nicht gekuerzt, und weil eine Seite bis zu dreissig Shards hat, wird der Kasten nicht nur zu
+ * <p>Wunsch des Users (28.11.): "links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price mit einem Knopf für Insta Sell oder Sell Order, und
+ * wieder ein Leuchten, wenn man in der Anzeige über den Shard zeigt". Es ist der Kasten von Sack value ({@link SackValueHud}) - derselbe Knopf in der Überschrift (die unterstrichene
+ * Preisart, ein Klick wechselt), dasselbe Aufleuchten -, mit zwei Unterschieden: Die Liste wird nicht gekürzt, und weil eine Seite bis zu dreißig Shards hat, wird der Kasten nicht nur zu
  * breite, sondern auch zu hohe Listen kleiner gezeichnet, bis er neben das Fenster und auf den Bildschirm passt.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des Fensters, oben bei
@@ -45,14 +45,14 @@ public final class HuntingBoxValueHud {
 
     // ------------------------------------------------------------------ Zeilen
 
-    /** Die Ueberschrift: "Hunting Box value" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
+    /** Die Überschrift: "Hunting Box value" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
     static String titleText(ModConfig.SackValueMode mode) {
         return TITLE + TITLE_GAP + "§n" + mode + "§r";
     }
 
     /**
-     * Die Zeilen unter der Ueberschrift, rein: je Shard der Seite eine (mit seinem Platz in der Box), dann die Summe der Seite; hat die Box mehrere Seiten, dahinter die Summe aller gelesenen
-     * und - solange welche fehlen - der Hinweis, weiterzublaettern. Shards ohne Preis stehen nicht in den Summen; das steht dabei, sonst gilt eine zu kleine Zahl als die ganze.
+     * Die Zeilen unter der Überschrift, rein: je Shard der Seite eine (mit seinem Platz in der Box), dann die Summe der Seite; hat die Box mehrere Seiten, dahinter die Summe aller gelesenen
+     * und - solange welche fehlen - der Hinweis, weiterzublättern. Shards ohne Preis stehen nicht in den Summen; das steht dabei, sonst gilt eine zu kleine Zahl als die ganze.
      */
     static List<Entry> entries(HuntingBoxValue.Report report, boolean loading) {
         SackValue.Result page = report.page();
@@ -71,7 +71,7 @@ public final class HuntingBoxValueHud {
                     ItemValue.format(report.allTotal()) + (allOpen ? "+?" : ""), allOpen ? HudColours.YELLOW : HudColours.GOLD, -1));
             if (report.pagesRead() < report.pagesTotal()) out.add(new Entry("page on to read the rest", "", HudColours.GRAY, -1));
         }
-        // Solange der Basar nicht geladen ist, steht "kein Preis" nicht fuer "kein Preis"
+        // Solange der Basar nicht geladen ist, steht "kein Preis" nicht für "kein Preis"
         if (loading) out.add(new Entry("Loading prices...", "", HudColours.GRAY, -1));
         return out;
     }
@@ -88,7 +88,7 @@ public final class HuntingBoxValueHud {
         return new HuntingBoxValue.Report(page, 2_400_000, 0, 3, 5);
     }
 
-    /** Die Plaetze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde (Index 0 ist die Ueberschrift) - ueber sie findet der Zeiger seinen Shard */
+    /** Die Plätze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde (Index 0 ist die Überschrift) - über sie findet der Zeiger seinen Shard */
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
@@ -119,7 +119,7 @@ public final class HuntingBoxValueHud {
     // ------------------------------------------------------------------ Knopf
 
     /**
-     * Ein Klick: Liegt er auf der Preisart in der Ueberschrift, wechselt sie zwischen Insta Sell und Sell Order, und der Klick ist verbraucht. Sonst bleibt er beim Fenster - der Kasten
+     * Ein Klick: Liegt er auf der Preisart in der Überschrift, wechselt sie zwischen Insta Sell und Sell Order, und der Klick ist verbraucht. Sonst bleibt er beim Fenster - der Kasten
      * steht neben der Box und schluckt keinen Klick, der nicht auf seinem Knopf liegt.
      */
     public static boolean handleClick(double mouseX, double mouseY) {
@@ -145,7 +145,7 @@ public final class HuntingBoxValueHud {
     // ------------------------------------------------------------------ Zeiger
 
     /**
-     * In jedem Bild gerufen (nach dem Zeichnen der Kaesten): Liegt der Zeiger auf der Zeile eines Shards, merkt sich {@link HuntingBoxValue}, welchen Platz er hat; im naechsten Bild
+     * In jedem Bild gerufen (nach dem Zeichnen der Kästen): Liegt der Zeiger auf der Zeile eines Shards, merkt sich {@link HuntingBoxValue}, welchen Platz er hat; im nächsten Bild
      * leuchtet er in der Box auf. Ein Bild Verzug sieht man nicht. Ohne die Hunting Box kostet der Aufruf eine Abfrage.
      */
     public static void updateHover() {
@@ -177,17 +177,17 @@ public final class HuntingBoxValueHud {
     }
 
     /**
-     * Rein: Die Groesse des Kastens bei {@code naturalWidth} Punkten Breite und {@code naturalHeight} Hoehe (mit der gewaehlten Groesse) und {@code roomWidth} Punkten Platz links vom
-     * Fenster und {@code roomHeight} Punkten unter dessen Oberkante: die kleinere der beiden Groessen, mit denen er der Breite und der Hoehe nach passt ({@link ShopValueHud#fitted}), nie
-     * groesser als gewaehlt.
+     * Rein: Die Größe des Kastens bei {@code naturalWidth} Punkten Breite und {@code naturalHeight} Höhe (mit der gewählten Größe) und {@code roomWidth} Punkten Platz links vom
+     * Fenster und {@code roomHeight} Punkten unter dessen Oberkante: die kleinere der beiden Größen, mit denen er der Breite und der Höhe nach passt ({@link ShopValueHud#fitted}), nie
+     * größer als gewählt.
      */
     static float fitted(float chosen, int naturalWidth, int naturalHeight, int roomWidth, int roomHeight) {
         return Math.min(ShopValueHud.fitted(chosen, naturalWidth, roomWidth), ShopValueHud.fitted(chosen, naturalHeight, roomHeight));
     }
 
     /**
-     * Die Groesse, in der der Kasten gezeichnet wird: die gewaehlte; steht er neben dem Fenster und ist zu breit fuer den Platz links davon oder zu hoch fuer den Bildschirm (eine volle Seite
-     * hat bis zu dreissig Zeilen), kleiner - so liegt er nie auf dem Fenster und nie ueber den Rand.
+     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon oder zu hoch für den Bildschirm (eine volle Seite
+     * hat bis zu dreißig Zeilen), kleiner - so liegt er nie auf dem Fenster und nie über den Rand.
      */
     public static float effectiveScale(SafariHud.Panel panel) {
         float chosen = panel.scale();

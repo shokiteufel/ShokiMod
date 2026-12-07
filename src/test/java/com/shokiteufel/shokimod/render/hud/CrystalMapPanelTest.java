@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): das Mass der Karte (seit 2.9.11 ohne Ueberschrift und ohne Zeile darunter), die Grundgroesse der Punkte und wann der Kasten erscheint */
+/** Mining > Map (30.11.2026): das Maß der Karte (seit 2.9.11 ohne Überschrift und ohne Zeile darunter), die Grundgröße der Punkte und wann der Kasten erscheint */
 class CrystalMapPanelTest {
 
     private String savedMap;
@@ -30,7 +30,7 @@ class CrystalMapPanelTest {
         GameState.Server.gametype = savedGametype;
     }
 
-    // ------------------------------------------------------------------ Mass
+    // ------------------------------------------------------------------ Maß
 
     @Test
     void theMapFitsInsideThePanelWithItsEdge() {
@@ -43,7 +43,7 @@ class CrystalMapPanelTest {
 
     @Test
     void thePanelIsOnlyAsBigAsTheMapAndItsFrame() {
-        // Seit 2.9.11: keine Ueberschrift darueber und keine Zeile darunter - nur die Karte (mit ihrem Rand von einem Punkt) und der Rahmen
+        // Seit 2.9.11: keine Überschrift darüber und keine Zeile darunter - nur die Karte (mit ihrem Rand von einem Punkt) und der Rahmen
         int expected = CrystalMapPanel.MAP + 2 + 2 * HudPanel.padding();
         assertEquals(expected, CrystalMapPanel.widthFor());
         assertEquals(expected, CrystalMapPanel.heightFor(), "quadratisch");

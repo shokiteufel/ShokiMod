@@ -8,34 +8,34 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > SkyBlock XP in Chat: Wer SkyBlock-XP bekommt, sieht es nur kurz in der Aktionsleiste ("+7 SkyBlock XP (Kill Combo) (45/100)"). Hier steht es zusaetzlich
+ * Chat > SkyBlock XP in Chat: Wer SkyBlock-XP bekommt, sieht es nur kurz in der Aktionsleiste ("+7 SkyBlock XP (Kill Combo) (45/100)"). Hier steht es zusätzlich
  * im Chat, einmal je neuem Stand.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SkyblockXPInChat}, {@code ActionBarStatsData}). Von dort stammt die Regel: Aus der Aktionsleiste wird das Stueck
- * "+N SkyBlock XP (Quelle) (x/y)" gelesen (die Leiste wird in jedem Tick neu geschickt, der Chat bekommt die Zeile nur, wenn sich das Stueck gegenueber dem letzten
- * unterscheidet). Die Umsetzung ist eigene Arbeit: Java, das Muster laeuft gegen den Klartext der Leiste, die Farben des Stuecks kommen aus dem Abschnitt, den das Muster
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SkyblockXPInChat}, {@code ActionBarStatsData}). Von dort stammt die Regel: Aus der Aktionsleiste wird das Stück
+ * "+N SkyBlock XP (Quelle) (x/y)" gelesen (die Leiste wird in jedem Tick neu geschickt, der Chat bekommt die Zeile nur, wenn sich das Stück gegenüber dem letzten
+ * unterscheidet). Die Umsetzung ist eigene Arbeit: Java, das Muster läuft gegen den Klartext der Leiste, die Farben des Stücks kommen aus dem Abschnitt, den das Muster
  * getroffen hat ({@link StyledText}), vorn steht der Name der Mod statt dem von SkyHanni, und der Stand wird beim Weltwechsel vergessen.
  *
- * <p>Der Einsprung ist der Zweig fuer die Aktionsleiste in {@code NetworkHandler}: erst der Schalter ({@code FeatureGate.skyblockXpInChat}), dann ein {@code indexOf} auf
+ * <p>Der Einsprung ist der Zweig für die Aktionsleiste in {@code NetworkHandler}: erst der Schalter ({@code FeatureGate.skyblockXpInChat}), dann ein {@code indexOf} auf
  * das Wort "SkyBlock XP", und erst dann wird die Leiste gelesen.
  */
 public final class SkyblockXpInChat {
 
     private static final Pattern XP = Pattern.compile("\\+\\d+ SkyBlock XP \\([^()]+\\) \\(\\d+/\\d+\\)");
 
-    /** Das zuletzt gesendete Stueck (Klartext) */
+    /** Das zuletzt gesendete Stück (Klartext) */
     private static String last = "";
 
     private SkyblockXpInChat() {
     }
 
-    /** Die Aktionsleiste (als Komponente, mit Farben); schreibt das Stueck in den Chat, wenn es neu ist */
+    /** Die Aktionsleiste (als Komponente, mit Farben); schreibt das Stück in den Chat, wenn es neu ist */
     public static void onActionBar(Component bar) {
         String segment = next(StyledText.of(bar));
         if (segment != null) ChatFilters.say(line(segment));
     }
 
-    /** Das Stueck mit Farbcodes, wenn die Leiste eines traegt, das nicht schon gesendet wurde - sonst null. Merkt sich, was es zurueckgibt */
+    /** Das Stück mit Farbcodes, wenn die Leiste eines trägt, das nicht schon gesendet wurde - sonst null. Merkt sich, was es zurückgibt */
     static String next(StyledText bar) {
         Matcher m = XP.matcher(bar.plain());
         if (!m.find()) return null;
@@ -44,7 +44,7 @@ public final class SkyblockXpInChat {
         return bar.legacy(m.start(), m.end());
     }
 
-    /** Die Zeile im Chat: der Name der Mod, dahinter das Stueck */
+    /** Die Zeile im Chat: der Name der Mod, dahinter das Stück */
     static MutableComponent line(String legacySegment) {
         return Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA).append(StyledText.ofLegacy(legacySegment).toComponent());
     }

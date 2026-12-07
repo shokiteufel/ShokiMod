@@ -14,14 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Suche nach einem Gegenstand (28.11.2026, Wunsch des Users: "wenn man im Craft cost auf den Item-Namen klickt, oeffnet sich der Basar oder das Auktionshaus damit, je
+ * Die Suche nach einem Gegenstand (28.11.2026, Wunsch des Users: "wenn man im Craft cost auf den Item-Namen klickt, öffnet sich der Basar oder das Auktionshaus damit, je
  * nachdem, wo es drin ist"): wo gesucht wird und mit welchem Namen. Das Schicken des Befehls und die Listen brauchen das Spiel.
  */
 class ItemSearchTest {
 
     private static final UnaryOperator<String> SAME = id -> id;
 
-    // ------------------------------------------------------------------ Namen fuer Befehle
+    // ------------------------------------------------------------------ Namen für Befehle
 
     @Test
     void aNameForACommandHasNoColourCodesNoControlCharactersAndOneSpaceBetweenWords() {

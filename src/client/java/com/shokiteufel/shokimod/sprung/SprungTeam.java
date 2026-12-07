@@ -14,17 +14,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Mitspieler des Dungeons fuer das Leap Menu, wie {@code DungeonListener.dungeonTeammates} bei NoammAddons: aus der Tab-Liste
- * ("[420] [MVP+] Name (Mage XXV)"), in der Reihenfolge, in der sie zuerst dort erschienen; ein Toter hat "(DEAD)" statt der Klasse und behaelt
- * die, die er hatte. Unabhaengig von der Funny Map: das Menue braucht ihre Karte nur im Map-Modus.
+ * Die Mitspieler des Dungeons für das Leap Menu, wie {@code DungeonListener.dungeonTeammates} bei NoammAddons: aus der Tab-Liste
+ * ("[420] [MVP+] Name (Mage XXV)"), in der Reihenfolge, in der sie zuerst dort erschienen; ein Toter hat "(DEAD)" statt der Klasse und behält
+ * die, die er hatte. Unabhängig von der Funny Map: das Menü braucht ihre Karte nur im Map-Modus.
  *
- * <p>Gelesen wird fuenfmal je Sekunde, und nur, solange das Leap Menu an ist und man in einem Dungeon steht - sonst bleibt die Liste leer.
+ * <p>Gelesen wird fünfmal je Sekunde, und nur, solange das Leap Menu an ist und man in einem Dungeon steht - sonst bleibt die Liste leer.
  */
 public final class SprungTeam {
 
     private static final Pattern ZEILE = Pattern.compile("^\\[\\d+\\] (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16}) .*\\((\\w+)(?: (\\w+))?\\)$");
     private static final int TAKT = 4;
-    /** Das Bild eines Kopfes wird hoechstens alle zwei Sekunden neu aus der Spielerliste gelesen */
+    /** Das Bild eines Kopfes wird höchstens alle zwei Sekunden neu aus der Spielerliste gelesen */
     private static final long HAUT_NANOS = 2_000_000_000L;
 
     private static final List<SprungSpieler> TEAM = new ArrayList<>();
@@ -92,7 +92,7 @@ public final class SprungTeam {
         return null;
     }
 
-    /** Alle Mitspieler in der Reihenfolge der Tab-Liste, man selbst eingeschlossen (nicht aendern) */
+    /** Alle Mitspieler in der Reihenfolge der Tab-Liste, man selbst eingeschlossen (nicht ändern) */
     public static List<SprungSpieler> alle() {
         return TEAM;
     }
@@ -111,7 +111,7 @@ public final class SprungTeam {
         return aus;
     }
 
-    /** Der Mitspieler mit diesem Namen (ohne die eigenen Grossbuchstaben zu beachten), oder null */
+    /** Der Mitspieler mit diesem Namen (ohne die eigenen Großbuchstaben zu beachten), oder null */
     public static SprungSpieler mitName(String name) {
         for (SprungSpieler s : TEAM) {
             if (s.name.equalsIgnoreCase(name)) return s;

@@ -97,7 +97,7 @@ class BazaarOrderIconsTest {
         assertEquals(0, icon("Filled: 1.2.3/64 1.2.3%", "Click to claim!"), "eine Zahl, die keine ist, gibt kein Zeichen und keinen Fehler");
     }
 
-    // ---- welche Plaetze ueberhaupt
+    // ---- welche Plätze überhaupt
 
     @Test
     void onlyOrdersAreChecked() {

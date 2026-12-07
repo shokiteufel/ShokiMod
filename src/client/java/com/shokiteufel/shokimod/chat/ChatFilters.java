@@ -32,7 +32,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Der Reiter Chat (Teil 1) im Spiel: Die Chatzeile des Servers laeuft hier durch {@link ChatFilterEngine}; ausgeblendet wird sie, indem
+ * Der Reiter Chat (Teil 1) im Spiel: Die Chatzeile des Servers läuft hier durch {@link ChatFilterEngine}; ausgeblendet wird sie, indem
  * {@link #hides} wahr liefert, ersetzt, indem vorher die kurze Zeile in den Chat geschrieben wird.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, Chat > Chat Filter Types, Dungeon Filters, Dungeon Boss Messages, Hide Far Deaths, Arachne Hider, Sack Change
@@ -41,17 +41,17 @@ import java.util.regex.Pattern;
  * {@link WatchdogFilter}, {@link FarDeathMessages}). Die Umsetzung ist eigene Arbeit: Java, der Einsprung ist der vorhandene Chat-Weg
  * ({@code NetworkHandler}, nach allen Handlern), der Ort kommt aus der Gebietszeile der Tab-Liste und dem Dungeon-Zustand.
  *
- * <p>Der Weg laeuft bei JEDER Chatzeile: Ist kein Schalter des Reiters an, kostet er einen Feldzugriff je Schalter und sonst nichts - weder ein
- * String noch ein Muster. Ersetzen geht nur ueber Zeilen, die die Mod selbst in den Chat schreibt ({@code sendSystemMessage}); sie laufen nicht
- * durch diesen Weg zurueck, und ein Schutz gegen Schleifen steht trotzdem davor.
+ * <p>Der Weg läuft bei JEDER Chatzeile: Ist kein Schalter des Reiters an, kostet er einen Feldzugriff je Schalter und sonst nichts - weder ein
+ * String noch ein Muster. Ersetzen geht nur über Zeilen, die die Mod selbst in den Chat schreibt ({@code sendSystemMessage}); sie laufen nicht
+ * durch diesen Weg zurück, und ein Schutz gegen Schleifen steht trotzdem davor.
  *
  * <p>Chat (Teil 2): Die Zeile kommt jetzt auch als Komponente herein (mit Farben, Klick und Hover): Wer eine Zeile umschreibt, baut die neue aus den Teilen der
- * alten. Was die Funktionen vom Spiel wissen muessen (Experimentation Table offen, verzauberte Buecher im Inventar, Bohrer in der Hand), liest {@link LivePlace}
- * erst, wenn danach gefragt wird; der Tick ruft {@code poll}, damit auch schreibt, was erst spaeter feststeht.
+ * alten. Was die Funktionen vom Spiel wissen müssen (Experimentation Table offen, verzauberte Bücher im Inventar, Bohrer in der Hand), liest {@link LivePlace}
+ * erst, wenn danach gefragt wird; der Tick ruft {@code poll}, damit auch schreibt, was erst später feststeht.
  */
 public final class ChatFilters {
 
-    /** Die Spieler im Umkreis von 25 Bloecken (Quadrat) - fuer Hide Far Deaths */
+    /** Die Spieler im Umkreis von 25 Blöcken (Quadrat) - für Hide Far Deaths */
     private static final double NEAR_RADIUS_SQR = 25.0 * 25.0;
     private static final int LOOK_EVERY_TICKS = 20;
 
@@ -72,12 +72,12 @@ public final class ChatFilters {
     private ChatFilters() {
     }
 
-    /** Der Blick auf die Spieler in der Naehe, einmal in der Sekunde - nur wenn Hide Far Deaths an ist */
+    /** Der Blick auf die Spieler in der Nähe, einmal in der Sekunde - nur wenn Hide Far Deaths an ist */
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(ChatFilters::tick);
     }
 
-    /** Eine neue Welt: was der Filter ueber mehrere Zeilen gemerkt hat, gilt nicht mehr */
+    /** Eine neue Welt: was der Filter über mehrere Zeilen gemerkt hat, gilt nicht mehr */
     public static void worldChanged() {
         ENGINE.worldChanged(ModConfig.INSTANCE.chatTab);
         experimentSeenAt = 0L;
@@ -94,7 +94,7 @@ public final class ChatFilters {
     }
 
     /**
-     * Wie {@link #hides(String)}, mit der Zeile als Komponente: Wer eine Zeile umschreibt (Muenzen kuerzen, den Namen eines Pets ergaenzen ...), braucht ihre Stile.
+     * Wie {@link #hides(String)}, mit der Zeile als Komponente: Wer eine Zeile umschreibt (Münzen kürzen, den Namen eines Pets ergänzen ...), braucht ihre Stile.
      *
      * @param plain   die Zeile ohne Farbcodes
      * @param message die Zeile des Servers als Komponente; null geht (dann haben die Zeilen, die umgeschrieben werden, keinen Stil)
@@ -103,8 +103,8 @@ public final class ChatFilters {
         if (sending) return false;
         // Billig zuerst: Ist nichts an, ist hier Schluss
         if (!FeatureGate.chatFilters()) return false;
-        // Fishing > Shorten Fishing Message / Compact Double Hook gehen als eigene Einstellungen mit (sie gehoeren nicht zu Chat)
-        // Inventory > Pets > Pet Drop Rarity geht ebenso als eigener Wert mit (es gehoert nicht zu Chat)
+        // Fishing > Shorten Fishing Message / Compact Double Hook gehen als eigene Einstellungen mit (sie gehören nicht zu Chat)
+        // Inventory > Pets > Pet Drop Rarity geht ebenso als eigener Wert mit (es gehört nicht zu Chat)
         ChatVerdict verdict = ENGINE.decide(plain, message, ModConfig.INSTANCE.chatTab, ModConfig.INSTANCE.fishing, FeatureGate.petRarity(), LIVE, System.currentTimeMillis());
         if (verdict.kind() == ChatVerdict.Kind.SHOW) return false;
         if (verdict.kind() == ChatVerdict.Kind.REPLACE) sendAll(verdict);
@@ -120,7 +120,7 @@ public final class ChatFilters {
         }
     }
 
-    /** Eine Zeile der Mod in den Chat schreiben, ohne dass sie durch den Chat-Weg zurueckkommt (zum Beispiel SkyBlock XP in Chat) */
+    /** Eine Zeile der Mod in den Chat schreiben, ohne dass sie durch den Chat-Weg zurückkommt (zum Beispiel SkyBlock XP in Chat) */
     public static void say(Component text) {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -152,7 +152,7 @@ public final class ChatFilters {
     }
 
     private static void tick(Minecraft client) {
-        // Chat (Teil 2): was spaeter feststeht schreiben und den Experimentation Table beobachten - nur wenn eine der Funktionen daran an ist
+        // Chat (Teil 2): was später feststeht schreiben und den Experimentation Table beobachten - nur wenn eine der Funktionen daran an ist
         if (FeatureGate.chatTick()) rewriteTick(client);
         if (!FeatureGate.farDeaths()) return;
         if (++ticks < LOOK_EVERY_TICKS) return;
@@ -167,7 +167,7 @@ public final class ChatFilters {
         ENGINE.prunePlayers(now);
     }
 
-    /** Der Tick fuer die umschreibenden Funktionen: den Table merken, dann schreiben, was faellig ist */
+    /** Der Tick für die umschreibenden Funktionen: den Table merken, dann schreiben, was fällig ist */
     private static void rewriteTick(Minecraft client) {
         if (client == null || client.player == null) return;
         ModConfig.ChatTabCategory c = ModConfig.INSTANCE.chatTab;
@@ -241,7 +241,7 @@ public final class ChatFilters {
             return client != null && client.gui.screen() != null;
         }
 
-        /** Die verzauberten Buecher im Inventar: der Name aus der ersten Zeile der Beschreibung, mit Farbcodes, und wie viele davon da sind */
+        /** Die verzauberten Bücher im Inventar: der Name aus der ersten Zeile der Beschreibung, mit Farbcodes, und wie viele davon da sind */
         @Override
         public Map<String, Integer> enchantedBooks() {
             Minecraft client = Minecraft.getInstance();

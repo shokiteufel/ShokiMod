@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Wie ein Partikel-Paket aussieht und zu welcher Regel es gehoert: der Name der Art (einmal je Art gemerkt statt je Paket gebaut),
+ * Wie ein Partikel-Paket aussieht und zu welcher Regel es gehört: der Name der Art (einmal je Art gemerkt statt je Paket gebaut),
  * die Farbe des Staubs und der Vergleich mit den Regeln (mit einzelnen Werten statt eines neuen Objekts je Paket).
  */
 class ParticleHiderLookTest {

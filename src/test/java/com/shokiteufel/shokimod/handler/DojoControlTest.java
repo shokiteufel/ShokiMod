@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Control helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): wie weit das Skelett vorgehalten wird, wo der Kasten steht, wann er gruen wird, welches Skelett
+ * Dojo > Control helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): wie weit das Skelett vorgehalten wird, wo der Kasten steht, wann er grün wird, welches Skelett
  * gilt und wann der Helfer arbeitet. Das Messen im Tick und das Zeichnen brauchen das Spiel; hier stehen die reinen Teile.
  */
 class DojoControlTest {

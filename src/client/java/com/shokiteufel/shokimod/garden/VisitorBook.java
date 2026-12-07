@@ -15,10 +15,10 @@ import java.util.function.ToDoubleFunction;
  * Das Buch der Besucher im Garden: wer gerade da ist, was er verlangt und was er bietet.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code GardenVisitorTooltip}, {@code GardenVisitorShoppingList}). Von dort stammen die Regeln: Die Namen der
- * Besucher stehen im Widget "Visitors: (n)" der Tab-Liste; wer dort fehlt, ist weg. Was ein Besucher verlangt, steht erst fest, wenn man sein Fenster geoeffnet hat -
- * bis dahin ist er "neu". Wer angenommen oder abgelehnt wurde, zaehlt nicht mehr. Der Preis der Gegenstaende ist der Kaufpreis, der Wert des Copper der Preis von Green
- * Thumb I durch 1500; der Preis des Angebots ist der der verlangten Gegenstaende abzueglich der Belohnungen (nie unter null). Die Umsetzung ist eigene Arbeit: Java,
- * reiner Zustand ohne Minecraft (Preise kommen als Funktion herein), der Besucher ist ueber seinen Namen ohne Farbcodes gefuehrt.
+ * Besucher stehen im Widget "Visitors: (n)" der Tab-Liste; wer dort fehlt, ist weg. Was ein Besucher verlangt, steht erst fest, wenn man sein Fenster geöffnet hat -
+ * bis dahin ist er "neu". Wer angenommen oder abgelehnt wurde, zählt nicht mehr. Der Preis der Gegenstände ist der Kaufpreis, der Wert des Copper der Preis von Green
+ * Thumb I durch 1500; der Preis des Angebots ist der der verlangten Gegenstände abzüglich der Belohnungen (nie unter null). Die Umsetzung ist eigene Arbeit: Java,
+ * reiner Zustand ohne Minecraft (Preise kommen als Funktion herein), der Besucher ist über seinen Namen ohne Farbcodes geführt.
  */
 public final class VisitorBook {
 
@@ -68,12 +68,12 @@ public final class VisitorBook {
             this.status = status;
         }
 
-        /** Die verlangten Gegenstaende, nur lesen */
+        /** Die verlangten Gegenstände, nur lesen */
         public Map<String, Integer> required() {
             return java.util.Collections.unmodifiableMap(required);
         }
 
-        /** Hat man sein Fenster schon gesehen - weiss man also, was er verlangt? */
+        /** Hat man sein Fenster schon gesehen - weiß man also, was er verlangt? */
         public boolean known() {
             return !required.isEmpty();
         }
@@ -82,7 +82,7 @@ public final class VisitorBook {
             return rewardNames;
         }
 
-        /** Die gewaehlten Belohnungen, die in seinem Angebot stehen */
+        /** Die gewählten Belohnungen, die in seinem Angebot stehen */
         public List<VisitorReward> warned() {
             return warned;
         }
@@ -91,12 +91,12 @@ public final class VisitorBook {
             return offersAccepted;
         }
 
-        /** Wie viele Angebote man diesem Besucher schon erfuellt hat (-1: unbekannt) */
+        /** Wie viele Angebote man diesem Besucher schon erfüllt hat (-1: unbekannt) */
         public void offersAccepted(int count) {
             this.offersAccepted = count;
         }
 
-        /** Sind alle Preise der verlangten Gegenstaende und der Wert des Copper bekannt? Nur dann gelten die Preisregeln ({@link VisitorDecision}) */
+        /** Sind alle Preise der verlangten Gegenstände und der Wert des Copper bekannt? Nur dann gelten die Preisregeln ({@link VisitorDecision}) */
         public boolean pricesKnown() {
             return pricesKnown;
         }
@@ -130,36 +130,36 @@ public final class VisitorBook {
             return block;
         }
 
-        /** Zaehlt der Besucher noch (weder angenommen noch abgelehnt)? */
+        /** Zählt der Besucher noch (weder angenommen noch abgelehnt)? */
         public boolean active() {
             return status != Status.ACCEPTED && status != Status.REFUSED;
         }
 
-        /** Die Fakten fuer {@link VisitorDecision#decide} */
+        /** Die Fakten für {@link VisitorDecision#decide} */
         public VisitorDecision.Facts facts() {
             return new VisitorDecision.Facts(!warned.isEmpty(), offersAccepted, hasCopper && pricesKnown, pricePerCopper, totalPrice, totalReward);
         }
 
-        /** Die Sperre neu berechnen (die Regeln koennen sich zwischen zwei Lesungen aendern) */
+        /** Die Sperre neu berechnen (die Regeln können sich zwischen zwei Lesungen ändern) */
         public void decide(VisitorDecision.Rules rules) {
             this.block = VisitorDecision.decide(rules, facts());
         }
 
         /**
-         * Das Angebot aus dem Fenster uebernehmen.
+         * Das Angebot aus dem Fenster übernehmen.
          *
-         * @param lore         die Beschreibung von "Accept Offer" (ohne Farbcodes) - unveraendert seit dem letzten Mal: nichts zu tun
+         * @param lore         die Beschreibung von "Accept Offer" (ohne Farbcodes) - unverändert seit dem letzten Mal: nichts zu tun
          * @param offer        das Gelesene
          * @param unitPrice    Kaufpreis eines Gegenstands nach Namen, oder eine Zahl unter null, wenn er unbekannt ist
          * @param copperValue  Wert eines Copper in Coins
          * @param chosen       die Einstellung der Belohnungen
-         * @return die Belohnungen, die dieses Mal zum ersten Mal auftauchten (fuer "Notify in Chat"); leer, wenn nichts Neues dazukam
+         * @return die Belohnungen, die dieses Mal zum ersten Mal auftauchten (für "Notify in Chat"); leer, wenn nichts Neues dazukam
          */
         public List<VisitorReward> applyOffer(List<String> lore, VisitorOffer.Parsed offer, ToDoubleFunction<String> unitPrice, double copperValue,
                                               ModConfig.GardenRewardWarningCategory chosen) {
             if (lore != null && lore.equals(lastLore)) {
-                // Dasselbe Angebot - aber die Auswahl der Belohnungen kann sich seit der letzten Lesung geaendert haben: Wer eine Belohnung erst einschaltet, nachdem
-                // der Besucher gelesen wurde, wartete bisher, bis sich der Text aenderte (oft bis der Besucher ging), und nichts wurde gesperrt. Der Abgleich der
+                // Dasselbe Angebot - aber die Auswahl der Belohnungen kann sich seit der letzten Lesung geändert haben: Wer eine Belohnung erst einschaltet, nachdem
+                // der Besucher gelesen wurde, wartete bisher, bis sich der Text änderte (oft bis der Besucher ging), und nichts wurde gesperrt. Der Abgleich der
                 // gemerkten Namen mit der Auswahl kostet eine Handvoll Vergleiche; neu gemeldet wird dabei nichts
                 warned = List.copyOf(VisitorDecision.warnedRewards(rewardNames, chosen));
                 return List.of();
@@ -168,7 +168,7 @@ public final class VisitorBook {
 
             required.clear();
             required.putAll(offer.required());
-            // Wer schon angenommen oder abgelehnt ist, wird durch ein spaeteres Lesen nicht wieder zum Wartenden
+            // Wer schon angenommen oder abgelehnt ist, wird durch ein späteres Lesen nicht wieder zum Wartenden
             if (active()) status = offer.readyToGive() ? Status.READY : Status.WAITING;
 
             double price = 0.0;
@@ -207,11 +207,11 @@ public final class VisitorBook {
         }
     }
 
-    /** Das Buch, das die Mod im Spiel fuehrt */
+    /** Das Buch, das die Mod im Spiel führt */
     public static final VisitorBook INSTANCE = new VisitorBook();
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
-    /** Namen, die der Spieler aus der Liste genommen hat (Klick auf den Namen); sie ueberleben das Gehen und Kommen des Besuchers */
+    /** Namen, die der Spieler aus der Liste genommen hat (Klick auf den Namen); sie überleben das Gehen und Kommen des Besuchers */
     private final Set<String> ignoredNames = new LinkedHashSet<>();
 
     public VisitorBook() {
@@ -230,7 +230,7 @@ public final class VisitorBook {
         return entries.size();
     }
 
-    /** Wie viele Besucher noch zaehlen */
+    /** Wie viele Besucher noch zählen */
     public int activeCount() {
         int n = 0;
         for (Entry e : entries.values()) {
@@ -255,11 +255,11 @@ public final class VisitorBook {
     }
 
     /**
-     * Das Widget der Tab-Liste uebernehmen: neue Namen kommen dazu, fehlende gehen.
+     * Das Widget der Tab-Liste übernehmen: neue Namen kommen dazu, fehlende gehen.
      *
-     * @param complete ob die Liste vollstaendig ist (so viele Namen wie die Kopfzeile sagt): Nur dann gilt ein fehlender Name als gegangen. Eine Liste mitten im
-     *                 Aufbau fuegt Namen hinzu, nimmt aber keinen weg - sonst ginge, was man ueber einen Besucher gelesen hat, mit einem halben Bild verloren
-     * @return ob sich etwas geaendert hat
+     * @param complete ob die Liste vollständig ist (so viele Namen wie die Kopfzeile sagt): Nur dann gilt ein fehlender Name als gegangen. Eine Liste mitten im
+     *                 Aufbau fügt Namen hinzu, nimmt aber keinen weg - sonst ginge, was man über einen Besucher gelesen hat, mit einem halben Bild verloren
+     * @return ob sich etwas geändert hat
      */
     public boolean sync(List<String> namesInTab, boolean complete) {
         boolean changed = false;
@@ -283,7 +283,7 @@ public final class VisitorBook {
         if (entry != null) entry.ignored = now;
     }
 
-    /** Alle verlangten Gegenstaende der Besucher, die noch zaehlen und nicht aus der Liste genommen sind, summiert nach Namen */
+    /** Alle verlangten Gegenstände der Besucher, die noch zählen und nicht aus der Liste genommen sind, summiert nach Namen */
     public Map<String, Integer> shoppingTotals() {
         Map<String, Integer> totals = new LinkedHashMap<>();
         for (Entry e : entries.values()) {

@@ -17,17 +17,17 @@ public class HudRenderMixin {
      * Einstieg ins Zeichnen ab 26.2 (vorher: Gui#extractRenderState):
      * public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
      *
-     * Am Ende, nicht am Anfang. Vorn gezeichnet liegen die Kaesten unter allem, was das
-     * Spiel danach noch ueber den Bildschirm legt - und dazu gehoert die Vignette, der
-     * dunkle Saum zu den Raendern hin. Genau dort sitzen die Kaesten. Sie hat die Schrift
-     * matt gefaerbt, und zwar unterschiedlich stark, weil ihre Staerke am Lichtwert
-     * haengt: in der Hoehle dunkler als drueber.
+     * Am Ende, nicht am Anfang. Vorn gezeichnet liegen die Kästen unter allem, was das
+     * Spiel danach noch über den Bildschirm legt - und dazu gehört die Vignette, der
+     * dunkle Saum zu den Rändern hin. Genau dort sitzen die Kästen. Sie hat die Schrift
+     * matt gefärbt, und zwar unterschiedlich stark, weil ihre Stärke am Lichtwert
+     * hängt: in der Höhle dunkler als drüber.
      *
-     * Bei offenem Fenster fiel das nie auf - dort zeichnet der NearbyOverlay die Kaesten
-     * ueber das Fenster, also nach allem. Genau so sahen sie aus, wie sie aussehen
+     * Bei offenem Fenster fiel das nie auf - dort zeichnet der NearbyOverlay die Kästen
+     * über das Fenster, also nach allem. Genau so sahen sie aus, wie sie aussehen
      * sollen, und genau das ist jetzt auch ohne offenes Fenster der Fall.
      *
-     * Seit 2.3.15 zeichnet das Ende des Bildes nur noch Banner und Namensschilder; die Kaesten stehen davor, vor dem Chat und der Spielerliste
+     * Seit 2.3.15 zeichnet das Ende des Bildes nur noch Banner und Namensschilder; die Kästen stehen davor, vor dem Chat und der Spielerliste
      * (siehe {@link #beforeChat}) - auch das liegt hinter der Vignette, die ganz vorn kommt.
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -37,13 +37,13 @@ public class HudRenderMixin {
     }
 
     /**
-     * Die Kaesten kommen vor den Chat, damit er und die Spielerliste (Taste Tab) ueber ihnen liegen (User 18.11. fuer die Spielerliste, 19.11. fuer
+     * Die Kästen kommen vor den Chat, damit er und die Spielerliste (Taste Tab) über ihnen liegen (User 18.11. für die Spielerliste, 19.11. für
      * den Chat).
      *
      * In extractRenderState folgen aufeinander der Aufruf des privaten extractChat(GuiGraphicsExtractor, DeltaTracker) und der von
      * extractTabList; was davor extrahiert wird, liegt darunter. Der Chat beginnt dazu eine neue Ebene (nextStratum) - was ihm vorausgeht, kann
-     * ihn also nie uebermalen. Banner und Namensschilder bleiben am Ende des Bildes (siehe oben), damit ein Alarm auch bei gedruckter Taste zu
-     * sehen ist. (Ein Chat im Eingabe-Zustand zeichnet extractChat nicht; dafuer gibt es den ChatScreenPanelsMixin.)
+     * ihn also nie übermalen. Banner und Namensschilder bleiben am Ende des Bildes (siehe oben), damit ein Alarm auch bei gedruckter Taste zu
+     * sehen ist. (Ein Chat im Eingabe-Zustand zeichnet extractChat nicht; dafür gibt es den ChatScreenPanelsMixin.)
      *
      * Das Ziel ist per javap in den Jars von 26.1, 26.2 und 26.3 nachgesehen: ein Aufruf, in 26.1 in Gui, ab 26.2 in Hud.
      */

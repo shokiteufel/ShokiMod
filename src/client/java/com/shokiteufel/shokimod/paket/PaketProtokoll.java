@@ -7,11 +7,11 @@ import net.minecraft.network.protocol.Packet;
 /**
  * Bestimmt die Verbindungsphase eines <b>ausgehenden</b> Pakets.
  *
- * <p>Der Empfaenger der Verbindung allein genuegt nicht: Beim Phasenwechsel tauscht das Spiel den Empfaenger aus, bevor es das
- * letzte Paket der alten Phase sendet (LoginAcknowledged geht in der Login-Phase raus, der Empfaenger ist aber schon der der
+ * <p>Der Empfänger der Verbindung allein genügt nicht: Beim Phasenwechsel tauscht das Spiel den Empfänger aus, bevor es das
+ * letzte Paket der alten Phase sendet (LoginAcknowledged geht in der Login-Phase raus, der Empfänger ist aber schon der der
  * Konfiguration). Deshalb entscheidet zuerst das Paket selbst: Die Klassen der Phasen liegen in eigenen Paketen
  * ({@code ...protocol.login}, {@code ...configuration}, {@code ...game}, ...). Nur Pakete, die in mehreren Phasen vorkommen
- * ({@code ...common}, {@code ...cookie}, {@code ...ping}, zum Beispiel KeepAlive und CustomPayload), fragen den Empfaenger.
+ * ({@code ...common}, {@code ...cookie}, {@code ...ping}, zum Beispiel KeepAlive und CustomPayload), fragen den Empfänger.
  */
 final class PaketProtokoll {
     private static final ClassValue<ConnectionProtocol> NACH_KLASSE = new ClassValue<>() {

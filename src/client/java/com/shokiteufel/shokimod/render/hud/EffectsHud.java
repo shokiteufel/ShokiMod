@@ -52,7 +52,7 @@ public final class EffectsHud {
         return panel;
     }
 
-    /** "1d 2h", "23m 10s", "45s" - die zwei groessten Einheiten */
+    /** "1d 2h", "23m 10s", "45s" - die zwei größten Einheiten */
     public static String format(long millis) {
         long s = Math.max(0L, millis / 1000L);
         long d = s / 86_400L;

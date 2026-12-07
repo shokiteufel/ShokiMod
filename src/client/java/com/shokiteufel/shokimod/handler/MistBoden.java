@@ -24,21 +24,21 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Boden der Mist (Dwarven Mines): Hypixel legt dort weisses Glas (Bloecke "white_stained_glass" in zwei Lagen, dazwischen Barrieren;
- * Mitschnitt Schiggy 09.11.). Auf Wunsch zeigt der Client es grau oder schwarz - die weissen Ghosts sind sonst schwer zu sehen.
+ * Der Boden der Mist (Dwarven Mines): Hypixel legt dort weißes Glas (Blöcke "white_stained_glass" in zwei Lagen, dazwischen Barrieren;
+ * Mitschnitt Schiggy 09.11.). Auf Wunsch zeigt der Client es grau oder schwarz - die weißen Ghosts sind sonst schwer zu sehen.
  *
- * Gemacht wird das im Client: In den geladenen Chunks um den Spieler wird das weisse Glas durch graues oder schwarzes ersetzt; der Server
- * erfaehrt nichts davon, und die Kollision ist dieselbe (Glas bleibt Glas). Schickt der Server den Block neu, ersetzt der naechste Durchgang
- * ihn wieder. Es zaehlt nur in der Mist (Seitenleiste "The Mist"); jeder ersetzte Platz wird gemerkt, damit "White" alles zurueckgibt.
+ * Gemacht wird das im Client: In den geladenen Chunks um den Spieler wird das weiße Glas durch graues oder schwarzes ersetzt; der Server
+ * erfährt nichts davon, und die Kollision ist dieselbe (Glas bleibt Glas). Schickt der Server den Block neu, ersetzt der nächste Durchgang
+ * ihn wieder. Es zählt nur in der Mist (Seitenleiste "The Mist"); jeder ersetzte Platz wird gemerkt, damit "White" alles zurückgibt.
  */
 public final class MistBoden {
 
-    /** Ein Durchgang je Sekunde: das Glas liegt fest, und ein neu geschickter Block darf ruhig eine Sekunde weiss bleiben */
+    /** Ein Durchgang je Sekunde: das Glas liegt fest, und ein neu geschickter Block darf ruhig eine Sekunde weiß bleiben */
     private static final int TAKT = 20;
     /** Wie weit um den Spieler gesucht wird, in Chunks - Sichtweite des Servers, mehr wird nicht geschickt */
     private static final int RADIUS = 8;
 
-    /** Chunk (ChunkPos.asLong) -> Plaetze (BlockPos.asLong), an denen weisses Glas ersetzt wurde */
+    /** Chunk (ChunkPos.asLong) -> Plätze (BlockPos.asLong), an denen weißes Glas ersetzt wurde */
     private static final Long2ObjectOpenHashMap<LongOpenHashSet> ersetzt = new Long2ObjectOpenHashMap<>();
     private static Object letzteWelt;
     private static int ticks;
@@ -69,7 +69,7 @@ public final class MistBoden {
         if (soll == null) soll = MistFloor.WHITE;
 
         if (soll == MistFloor.WHITE) {
-            // Aus: alles zurueck, was ersetzt wurde - auch ausserhalb der Mist, denn die Chunks bleiben geladen
+            // Aus: alles zurück, was ersetzt wurde - auch außerhalb der Mist, denn die Chunks bleiben geladen
             if (!ersetzt.isEmpty()) zurueck(client, welt);
             return;
         }
@@ -78,7 +78,7 @@ public final class MistBoden {
     }
 
     /**
-     * Ein farbiges Glas ueber seinen Namen. 26.1 hat je Farbe ein Feld in {@code Blocks}, 26.2 eine Farbsammlung: nur das Register kennt in
+     * Ein farbiges Glas über seinen Namen. 26.1 hat je Farbe ein Feld in {@code Blocks}, 26.2 eine Farbsammlung: nur das Register kennt in
      * beiden Fassungen denselben Weg.
      */
     private static Block glas(String farbe) {
@@ -115,7 +115,7 @@ public final class MistBoden {
         return s.is(grau) || s.is(schwarz);
     }
 
-    /** Weisses Glas in den Chunks um den Spieler durch {@code ziel} ersetzen; schon Ersetztes auf eine andere Farbe stellen, wenn die gewaehlt wurde */
+    /** Weißes Glas in den Chunks um den Spieler durch {@code ziel} ersetzen; schon Ersetztes auf eine andere Farbe stellen, wenn die gewählt wurde */
     private static void durchgang(Minecraft client, ClientLevel welt, BlockState ziel) {
         int pcx = client.player.getBlockX() >> 4;
         int pcz = client.player.getBlockZ() >> 4;
@@ -131,7 +131,7 @@ public final class MistBoden {
                 LongOpenHashSet gemerkt = ersetzt.get(schluessel);
                 boolean[] schmutzig = new boolean[chunk.getSections().length];
 
-                // Schon ersetzte Plaetze: auf die jetzt gewaehlte Farbe bringen (oder, vom Server neu geschickt, wieder ersetzen)
+                // Schon ersetzte Plätze: auf die jetzt gewählte Farbe bringen (oder, vom Server neu geschickt, wieder ersetzen)
                 if (gemerkt != null) {
                     for (long p : gemerkt) {
                         pos.set(p);
@@ -141,7 +141,7 @@ public final class MistBoden {
                     }
                 }
 
-                // Neues weisses Glas suchen: nur Abschnitte, deren Palette es ueberhaupt kennt
+                // Neues weißes Glas suchen: nur Abschnitte, deren Palette es überhaupt kennt
                 LevelChunkSection[] abschnitte = chunk.getSections();
                 for (int i = 0; i < abschnitte.length; i++) {
                     LevelChunkSection a = abschnitte[i];
@@ -177,7 +177,7 @@ public final class MistBoden {
         }
     }
 
-    /** Alles Ersetzte wieder weiss machen */
+    /** Alles Ersetzte wieder weiß machen */
     private static void zurueck(Minecraft client, ClientLevel welt) {
         bloeckeHolen();
         BlockState weiss = MistBoden.weiss.defaultBlockState();
@@ -213,7 +213,7 @@ public final class MistBoden {
         return true;
     }
 
-    /** Die Abschnitte, in denen sich etwas aenderte, vom Zeichner neu bauen lassen */
+    /** Die Abschnitte, in denen sich etwas änderte, vom Zeichner neu bauen lassen */
     private static void neuZeichnen(Minecraft client, ClientLevel welt, int cx, int cz, boolean[] schmutzig) {
         for (int i = 0; i < schmutzig.length; i++) {
             if (schmutzig[i]) welt.setSectionDirtyWithNeighbors(cx, welt.getSectionYFromSectionIndex(i), cz);

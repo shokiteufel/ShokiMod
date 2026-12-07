@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Visitor chat (2.10.2, Wunsch des Users: "Visitor-Nachrichten ausblenden, den Reward kuerzer aufgelistet, hinter dem Copper-Wert die Coins pro Copper"): die Zeilen erkennen, die kurze Zeile
- * bauen, die Preise rechnen. Der Chatweg selbst braucht das Spiel und ist hier nicht pruefbar.
+ * Visitor chat (2.10.2, Wunsch des Users: "Visitor-Nachrichten ausblenden, den Reward kürzer aufgelistet, hinter dem Copper-Wert die Coins pro Copper"): die Zeilen erkennen, die kurze Zeile
+ * bauen, die Preise rechnen. Der Chatweg selbst braucht das Spiel und ist hier nicht prüfbar.
  */
 class VisitorChatTest {
 

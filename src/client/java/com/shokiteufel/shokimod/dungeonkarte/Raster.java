@@ -5,8 +5,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Das Raster des Dungeons: 11 x 11 Plaetze (Zeile mal 11 plus Spalte), gerade Zeilen und Spalten sind Raeume, die ungeraden Tueren,
- * Verbindungen und Mitten. Gefuellt wird es vom {@link WeltScanner} (Raeume und Tueren aus der Welt) und vom {@link KartenLeser}
+ * Das Raster des Dungeons: 11 x 11 Plätze (Zeile mal 11 plus Spalte), gerade Zeilen und Spalten sind Räume, die ungeraden Türen,
+ * Verbindungen und Mitten. Gefüllt wird es vom {@link WeltScanner} (Räume und Türen aus der Welt) und vom {@link KartenLeser}
  * (Zustand aus der Hypixel-Karte).
  */
 public final class Raster {
@@ -15,11 +15,11 @@ public final class Raster {
     public static final int PLAETZE = KANTE * KANTE;
     /** Weltkoordinate der Mitte des ersten Raums (x und z) */
     public static final int START = -185;
-    /** Abstand zweier Raummitten in Bloecken */
+    /** Abstand zweier Raummitten in Blöcken */
     public static final int RAUM = 32;
 
     private final Kachel[] kacheln = new Kachel[PLAETZE];
-    /** Zaehlt jede Aenderung des Rasters; die Raumliste gilt nur fuer den Stand, zu dem sie gerechnet wurde */
+    /** Zählt jede Änderung des Rasters; die Raumliste gilt nur für den Stand, zu dem sie gerechnet wurde */
     private int stand;
     private List<Raum> raeumeMerk;
     private int raeumeStand = -1;
@@ -28,12 +28,12 @@ public final class Raster {
         return kacheln[index];
     }
 
-    /** Der Stand des Rasters: aendert sich bei jeder Aenderung (neue Kachel, anderer Zustand, offene Tuer), sonst nie - wer daraus Gerechnetes merkt, rechnet nur dann neu */
+    /** Der Stand des Rasters: ändert sich bei jeder Änderung (neue Kachel, anderer Zustand, offene Tür), sonst nie - wer daraus Gerechnetes merkt, rechnet nur dann neu */
     public int stand() {
         return stand;
     }
 
-    /** Eine Kachel wurde an Ort und Stelle veraendert (zum Beispiel eine Tuer ging auf): der Stand zaehlt weiter */
+    /** Eine Kachel wurde an Ort und Stelle verändert (zum Beispiel eine Tür ging auf): der Stand zählt weiter */
     public void geaendert() {
         stand++;
     }
@@ -62,9 +62,9 @@ public final class Raster {
         return true;
     }
 
-    /** Eine Gruppe zusammenhaengender Kacheln desselben Raums */
+    /** Eine Gruppe zusammenhängender Kacheln desselben Raums */
     public record Raum(RaumDaten daten, List<Integer> plaetze, Zustand zustand) {
-        /** Die Mitte der Gruppe in Rasterkoordinaten (Spalte, Zeile) - dort steht der Name oder das Haekchen */
+        /** Die Mitte der Gruppe in Rasterkoordinaten (Spalte, Zeile) - dort steht der Name oder das Häkchen */
         public float mitteSpalte() {
             float s = 0;
             for (int p : plaetze) s += p % KANTE;
@@ -79,11 +79,11 @@ public final class Raster {
     }
 
     /**
-     * Die Raeume, die das Raster enthaelt: Kacheln mit demselben Namen, die aneinander stossen, sind ein Raum (zwei getrennte Raeume
-     * mit demselben Namen bleiben zwei). Unbekannte Raeume (nur die Karte kennt sie) stehen einzeln.
+     * Die Räume, die das Raster enthält: Kacheln mit demselben Namen, die aneinander stoßen, sind ein Raum (zwei getrennte Räume
+     * mit demselben Namen bleiben zwei). Unbekannte Räume (nur die Karte kennt sie) stehen einzeln.
      */
     public List<Raum> raeume() {
-        // Die Karte wird in jedem Bild gezeichnet, das Raster aendert sich nur ein paar Mal je Sekunde: die Raeume nur neu rechnen, wenn es sich aenderte
+        // Die Karte wird in jedem Bild gezeichnet, das Raster ändert sich nur ein paar Mal je Sekunde: die Räume nur neu rechnen, wenn es sich änderte
         if (raeumeMerk == null || raeumeStand != stand) {
             raeumeMerk = java.util.Collections.unmodifiableList(raeumeRechnen());
             raeumeStand = stand;
@@ -137,14 +137,14 @@ public final class Raster {
         return a.daten.name().equals(b.daten.name());
     }
 
-    /** Alle Geheimnisse der erkannten Raeume zusammen */
+    /** Alle Geheimnisse der erkannten Räume zusammen */
     public int geheimnisse() {
         int summe = 0;
         for (Raum r : raeume()) summe += r.daten().geheimnisse();
         return summe;
     }
 
-    /** Wie viele Raeume erkannt sind und wie viele nur als "Unknown" auf der Karte stehen: {erkannt, unbekannt} */
+    /** Wie viele Räume erkannt sind und wie viele nur als "Unknown" auf der Karte stehen: {erkannt, unbekannt} */
     public int[] zaehleRaeume() {
         int erkannt = 0;
         int unbekannt = 0;
@@ -156,12 +156,12 @@ public final class Raster {
     }
 
     /**
-     * Der Zustand der Hypixel-Karte kommt ins Raster. Plaetze, die der Scan noch nicht kennt, werden aus der Karte angelegt; bei bekannten
+     * Der Zustand der Hypixel-Karte kommt ins Raster. Plätze, die der Scan noch nicht kennt, werden aus der Karte angelegt; bei bekannten
      * gilt der weiter vorn stehende Zustand (siehe {@link Zustand}) - bei Puzzles immer der der Karte, denn dort ist "fehlgeschlagen"
-     * ein Rueckschritt, der gelten soll.
+     * ein Rückschritt, der gelten soll.
      */
     public void vonKarte(KartenLeser.Zelle[] karte) {
-        // Der Stand zaehlt nur, wenn sich etwas aendert: Die Karte wird oft gelesen (jedes Kartenpaket), meist ohne Neues
+        // Der Stand zählt nur, wenn sich etwas ändert: Die Karte wird oft gelesen (jedes Kartenpaket), meist ohne Neues
         boolean geaendert = false;
         for (int i = 0; i < PLAETZE; i++) {
             KartenLeser.Zelle m = karte[i];

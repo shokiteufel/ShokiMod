@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Belegt, was die Zustandsspiegel je Paket kosten (Nutzerregel "nur das Noetige", Wirkung messen statt behaupten). Die Mengen
+ * Belegt, was die Zustandsspiegel je Paket kosten (Nutzerregel "nur das Nötige", Wirkung messen statt behaupten). Die Mengen
  * sind die aus dem Hypixel-Mitschnitt: rund 800 Spieler in der Tab-Liste, 13 Zeilen in der Seitenleiste.
  */
 class ZustandKostenTest {

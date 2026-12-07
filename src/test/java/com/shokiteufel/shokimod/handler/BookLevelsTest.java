@@ -91,7 +91,7 @@ class BookLevelsTest {
 
     @Test
     void aBookWithSeveralEnchantmentsGetsNoNumber() {
-        // Kennung ENCHANTED_BOOK: mehrere Verzauberungen, die erste Zeile waere nur eine von ihnen
+        // Kennung ENCHANTED_BOOK: mehrere Verzauberungen, die erste Zeile wäre nur eine von ihnen
         assertEquals(0, BookLevels.levelOf("ENCHANTED_BOOK", "Enchanted Book", () -> "Sharpness VII"));
     }
 

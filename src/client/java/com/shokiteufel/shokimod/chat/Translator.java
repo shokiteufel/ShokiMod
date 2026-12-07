@@ -22,15 +22,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Chat (Teil 4) > Translator: der Weg ins Spiel - ein Klick auf eine Chatzeile oder der Befehl {@code /shoki translate <Sprachcode> <Text>} schickt GENAU DIESEN Text an
- * Googles Uebersetzungsdienst ({@code translate.googleapis.com}) und schreibt die Antwort als eigene Zeile in den Chat.
+ * Googles Übersetzungsdienst ({@code translate.googleapis.com}) und schreibt die Antwort als eigene Zeile in den Chat.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GoogleTranslator}, {@code TranslatorCommand}). Von dort stammen die Wege: ein Klick uebersetzt die Zeile in die eigene Sprache
- * (die Zeile "Found translation" kopiert beim Klick), der Befehl uebersetzt aus jeder Sprache in eine andere und kopiert das Ergebnis in die Zwischenablage ({@code
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GoogleTranslator}, {@code TranslatorCommand}). Von dort stammen die Wege: ein Klick übersetzt die Zeile in die eigene Sprache
+ * (die Zeile "Found translation" kopiert beim Klick), der Befehl übersetzt aus jeder Sprache in eine andere und kopiert das Ergebnis in die Zwischenablage ({@code
  * /shcopytranslation}). Die Umsetzung ist eigene Arbeit: Java, {@code java.net.http} in einem eigenen Thread mit zehn Sekunden Zeitlimit; Adresse und Antwort liegen in
  * {@link GoogleTranslate} (ohne Netz getestet), das Senden hier ist klein und nicht getestet.
  *
- * <p>Was rausgeht und wann: eine Anfrage je Klick oder Befehl, mit dem Text der einen Zeile und den Sprachcodes, ohne Schluessel und ohne Kennung. Ohne Klick oder
- * Befehl geht nie etwas raus; der Schalter "Translate On Click" ist von Haus aus aus. Es laeuft immer nur eine Anfrage zugleich. Fehler (kein Netz, keine Antwort in zehn
+ * <p>Was rausgeht und wann: eine Anfrage je Klick oder Befehl, mit dem Text der einen Zeile und den Sprachcodes, ohne Schlüssel und ohne Kennung. Ohne Klick oder
+ * Befehl geht nie etwas raus; der Schalter "Translate On Click" ist von Haus aus aus. Es läuft immer nur eine Anfrage zugleich. Fehler (kein Netz, keine Antwort in zehn
  * Sekunden, eine Antwort in unbekannter Form) stehen als kurze Zeile im Chat und im Protokoll, nie als Absturz.
  */
 public final class Translator {
@@ -67,7 +67,7 @@ public final class Translator {
         say(note("Usage: /shoki translate <language code> <text> - for example /shoki translate de Good luck! The text goes to Google's translation service; the result is copied."));
     }
 
-    /** Der Knopf "List of Language Codes": die Seite von Google im Browser, nach der Rueckfrage des Spiels ("Willst du diesen Link oeffnen?") */
+    /** Der Knopf "List of Language Codes": die Seite von Google im Browser, nach der Rückfrage des Spiels ("Willst du diesen Link öffnen?") */
     public static void openLanguageList() {
         Minecraft client = Minecraft.getInstance();
         if (client == null) return;
@@ -129,7 +129,7 @@ public final class Translator {
         });
     }
 
-    /** Die eine Anfrage: GET, zehn Sekunden fuer den Verbindungsaufbau und zehn fuer die Antwort */
+    /** Die eine Anfrage: GET, zehn Sekunden für den Verbindungsaufbau und zehn für die Antwort */
     private static String fetch(String url) throws IOException, InterruptedException {
         HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).header("User-Agent", "ShokiMod").timeout(TIMEOUT).GET().build();
@@ -150,7 +150,7 @@ public final class Translator {
     }
 
     /**
-     * Die Zeile mit der Uebersetzung. Beim Klick kopiert sie die Uebersetzung; der Text beim Zeigen nennt das Original und die erkannte Sprache.
+     * Die Zeile mit der Übersetzung. Beim Klick kopiert sie die Übersetzung; der Text beim Zeigen nennt das Original und die erkannte Sprache.
      *
      * @param copied ob das Ergebnis schon in der Zwischenablage liegt (der Befehl)
      */

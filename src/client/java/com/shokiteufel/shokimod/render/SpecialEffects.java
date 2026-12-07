@@ -12,30 +12,30 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Der grosse Auftritt neben dem Banner: das Stueck fliegt auf, Funken steigen.
+ * Der große Auftritt neben dem Banner: das Stück fliegt auf, Funken steigen.
  *
  * Zwei Dinge, die das Spiel schon kann und die kein Banner zeichnen kann, weil sie
- * nicht in seinem Kasten stattfinden. Das Stueck fliegt gross ueber den Bildschirm -
+ * nicht in seinem Kasten stattfinden. Das Stück fliegt groß über den Bildschirm -
  * dieselbe Vorstellung, die der Totem der Unsterblichkeit macht - und um den Spieler
  * steigen Funken auf.
  *
- * Beides gehoert zum {@link BannerDesign} und nicht zur Stufe: Wer sein Banner
+ * Beides gehört zum {@link BannerDesign} und nicht zur Stufe: Wer sein Banner
  * weitergibt, gibt den ganzen Auftritt weiter. Der Ton bleibt bei der Stufe, wo er
- * schon immer stand; zwei Toene aus zwei Quellen laegen sonst uebereinander.
+ * schon immer stand; zwei Töne aus zwei Quellen lägen sonst übereinander.
  *
- * Angeregt von Skyblockers Special Effects (LGPL-3.0, hysky). Uebernommen ist die
- * Erkenntnis, welche zwei Spielfunktionen das koennen - eine Tatsache ueber
+ * Angeregt von Skyblockers Special Effects (LGPL-3.0, hysky). Übernommen ist die
+ * Erkenntnis, welche zwei Spielfunktionen das können - eine Tatsache über
  * Minecraft, kein Code.
  */
 public final class SpecialEffects {
 
     /**
-     * So dicht duerfen zwei Auftritte nicht aufeinander folgen.
+     * So dicht dürfen zwei Auftritte nicht aufeinander folgen.
      *
-     * Aus einem Beutebuendel fallen fuenf Sachen im selben Augenblick. Ohne diese
-     * Sperre startete die Flugbahn des Stuecks fuenfmal neu - zu sehen waere nur die
-     * letzte gewesen - und fuenf Funkenquellen laegen uebereinander. Eine knappe
-     * halbe Sekunde reicht: Wer die Banner nacheinander zeigen laesst, hat zwischen
+     * Aus einem Beutebündel fallen fünf Sachen im selben Augenblick. Ohne diese
+     * Sperre startete die Flugbahn des Stücks fünfmal neu - zu sehen wäre nur die
+     * letzte gewesen - und fünf Funkenquellen lägen übereinander. Eine knappe
+     * halbe Sekunde reicht: Wer die Banner nacheinander zeigen lässt, hat zwischen
      * zwei Funden Sekunden, und dort greift sie nie.
      */
     private static final long COOLDOWN_MILLIS = 400L;
@@ -48,7 +48,7 @@ public final class SpecialEffects {
     /**
      * Spielt, was das Design will - oder nichts.
      *
-     * @param icon das Stueck, das fliegen soll; leer heisst: nur Funken
+     * @param icon das Stück, das fliegen soll; leer heißt: nur Funken
      */
     public static void play(BannerDesign design, ItemStack icon) {
         if (design == null) return;
@@ -78,13 +78,13 @@ public final class SpecialEffects {
     /**
      * Den Funken zum Namen finden.
      *
-     * Nachgeschlagen statt fest verdrahtet: Das Design traegt nur den Namen mit sich,
+     * Nachgeschlagen statt fest verdrahtet: Das Design trägt nur den Namen mit sich,
      * damit ein geteiltes Design nichts aus Minecraft in der Zwischenablage hat.
-     * Kennt das Spiel den Namen nicht - eine spaetere Fassung raeumt auf -, bleibt es
+     * Kennt das Spiel den Namen nicht - eine spätere Fassung räumt auf -, bleibt es
      * still, statt mit einer Ausnahme mitten im Fund abzubrechen.
      *
-     * Nur die einfachen Arten kommen in Frage. Staub und Bloecke brauchen zusaetzlich
-     * eine Farbe oder einen Block; ohne den waeren sie nicht zu bauen.
+     * Nur die einfachen Arten kommen in Frage. Staub und Blöcke brauchen zusätzlich
+     * eine Farbe oder einen Block; ohne den wären sie nicht zu bauen.
      */
     private static ParticleOptions particleFor(BannerDesign.Particles choice) {
         if (choice == null || choice.particle.isEmpty()) return null;

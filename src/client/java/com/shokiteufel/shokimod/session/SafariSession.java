@@ -13,8 +13,8 @@ import java.util.Map;
  * Ein Safari-Lauf: wer hat was wie oft gefangen.
  *
  * Gebucht wird pro Spieler und Art, damit sich sowohl die eigene Ausbeute als auch die
- * der ganzen Gruppe ablesen laesst. Was die Gruppe faengt, zaehlt fuer den Critterdex
- * genauso - deshalb sind zwei Sichten noetig und nicht eine.
+ * der ganzen Gruppe ablesen lässt. Was die Gruppe fängt, zählt für den Critterdex
+ * genauso - deshalb sind zwei Sichten nötig und nicht eine.
  */
 public class SafariSession {
 
@@ -94,7 +94,7 @@ public class SafariSession {
         return (int) Critters.inBiome(biome).stream().filter(c -> partyCount(c) > 0).count();
     }
 
-    /** Wie viele Faenge dieser Art noch fehlen, bis sie erledigt ist */
+    /** Wie viele Fänge dieser Art noch fehlen, bis sie erledigt ist */
     public int remaining(Critter critter, boolean firstCatchIsEnough) {
         return Math.max(0, critter.required(firstCatchIsEnough) - partyCount(critter));
     }
@@ -122,7 +122,7 @@ public class SafariSession {
         return true;
     }
 
-    /** Fangzahl je Spieler, fuer die Aufschluesselung unter den Balken */
+    /** Fangzahl je Spieler, für die Aufschlüsselung unter den Balken */
     public Map<String, Integer> uniquePerPlayer() {
         Map<String, Integer> out = new LinkedHashMap<>();
         for (Map.Entry<String, Map<Critter, Integer>> entry : caught.entrySet()) {

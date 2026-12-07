@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  * letzten Sekunden, verblassend). Hier wird dieses sechste Argument (Stelle 5) durch {@code FOREGROUND} ersetzt: alle Zeilen, ohne Verblassen - so zeichnet der Chat
  * auch im Chatfenster. Ziel und Beschreibung sind per javap in den Jars von 26.3 nachgesehen.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, {@code require = 0}): Passt die Stelle in einer anderen Fassung nicht, laeuft die Mod ohne Peek Chat
- * weiter. Die Frage, ob gezeigt wird, ist {@link ChatPeek#peek()} - ohne gewaehlte Taste ein einziger Feldzugriff.
+ * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, {@code require = 0}): Passt die Stelle in einer anderen Fassung nicht, läuft die Mod ohne Peek Chat
+ * weiter. Die Frage, ob gezeigt wird, ist {@link ChatPeek#peek()} - ohne gewählte Taste ein einziger Feldzugriff.
  */
 @Mixin(Hud.class)
 public abstract class ChatPeekHudMixin {

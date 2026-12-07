@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 2): der Weg ins Spiel mit der Komponente der Zeile ({@code ChatFilters.hides(plain, message)}): Er kostet nichts, solange kein Schalter an ist, und
- * ein Schalter, der nur in SkyBlock gilt, laesst die Zeile ausserhalb in Ruhe (ohne dass das Spiel gefragt wird). Dazu der alte Aufruf ohne Komponente und die
+ * ein Schalter, der nur in SkyBlock gilt, lässt die Zeile außerhalb in Ruhe (ohne dass das Spiel gefragt wird). Dazu der alte Aufruf ohne Komponente und die
  * Zeile ({@link ChatVerdict.Line}) mit fertiger Komponente.
  */
 class ChatFiltersRewriteWayTest {

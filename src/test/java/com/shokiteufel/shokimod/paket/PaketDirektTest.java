@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prueft Weg 2 der Paket-Schicht: ausgehende Pakete, im Netzwerk-Thread bearbeitete eingehende Pakete und die Phasen.
+ * Prüft Weg 2 der Paket-Schicht: ausgehende Pakete, im Netzwerk-Thread bearbeitete eingehende Pakete und die Phasen.
  * Die Mixins selbst laufen nur im Spiel (belegt im Dev-Client); hier die Logik dahinter, mit echten Paketobjekten.
  */
 class PaketDirektTest {

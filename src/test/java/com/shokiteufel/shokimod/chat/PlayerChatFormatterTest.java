@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Chat (Teil 4) > Player Messages: Die Zeile eines Spielers wird aus ihren Teilen neu gebaut. Jede Zeile steht im Test als Klartext UND mit Farbcodes (in der Normalform:
- * ein Code nur dort, wo sich der Stil aendert; ein Leerzeichen zwischen den Teilen hat keinen Stil und steht deshalb hinter einem {@code §r}).
+ * ein Code nur dort, wo sich der Stil ändert; ein Leerzeichen zwischen den Teilen hat keinen Stil und steht deshalb hinter einem {@code §r}).
  */
 class PlayerChatFormatterTest {
 
@@ -79,7 +79,7 @@ class PlayerChatFormatterTest {
         assertFormat(RANKED, parts(MessagePart.SKYBLOCK_LEVEL), "§8[§6290§8]§f: a");
         // Ohne die Stufe: nur der Name
         assertFormat(RANKED, parts(MessagePart.PLAYER_NAME), "§b[MVP§d+§b] lrg89§f: a");
-        // Das Emblem fehlt in der Liste: es faellt weg
+        // Das Emblem fehlt in der Liste: es fällt weg
         assertFormat("§8[§6290§8] §d♫ §b[MVP§d+§b] lrg89§f: a", parts(MessagePart.SKYBLOCK_LEVEL, MessagePart.PLAYER_NAME), "§8[§6290§8]§r §b[MVP§d+§b] lrg89§f: a");
     }
 
@@ -186,7 +186,7 @@ class PlayerChatFormatterTest {
         assertUnchanged(line, on(c -> {
         }));
         assertFormat(line, parts(MessagePart.GUILD_RANK, MessagePart.PLAYER_NAME), "§2Guild > §e[Em]§r §b[MVP§d+§b] infave§f: CEMENT");
-        // Ohne den Gildenrang in der Liste faellt er weg
+        // Ohne den Gildenrang in der Liste fällt er weg
         assertFormat(line, parts(MessagePart.PLAYER_NAME), "§2Guild > §b[MVP§d+§b] infave§f: CEMENT");
     }
 
@@ -282,7 +282,7 @@ class PlayerChatFormatterTest {
     @Test
     void theRankHiderTakesTheRankOutOfOtherLines() {
         assertHidden("§aFriend > §b[MVP§c+§b] Bob §ejoined.", "§aFriend > §bBob §ejoined.");
-        // Das Leerzeichen hinter dem Namen behaelt seine alte Farbe (gruen) - man sieht es nicht
+        // Das Leerzeichen hinter dem Namen behält seine alte Farbe (grün) - man sieht es nicht
         assertHidden("§aFriend > §a[VIP] Alice §ejoined.", "§aFriend > §bAlice§a §ejoined.");
         assertHidden("§aFriend > §6[MVP§c++§6] Carl §ejoined.", "§aFriend > §bCarl§6 §ejoined.");
         // Zwei Leerzeichen hinter dem Rang
@@ -293,7 +293,7 @@ class PlayerChatFormatterTest {
 
     @Test
     void theRankHiderLeavesWhatIsNotARankedName() {
-        // Nicht gruen, aqua oder golden
+        // Nicht grün, aqua oder golden
         assertNull(PlayerChatFormatter.hideRanks(line("§c[MVP+] Bob §ejoined.")));
         // Ein Name unter zwei Zeichen
         assertNull(PlayerChatFormatter.hideRanks(line("§b[MVP§c+§b] X §ejoined.")));

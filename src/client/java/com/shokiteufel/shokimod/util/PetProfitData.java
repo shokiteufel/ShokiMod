@@ -25,12 +25,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Welche Pets sich zu leveln lohnen - fertig gerechnet, nur noch abzuholen.
  *
- * Die Frage braucht das ganze Auktionshaus: rund vierzig Seiten und fuenfunddreissig-
- * tausend Angebote. Das gehoert nicht auf den Rechner eines Spielers, deshalb rechnet
- * ein Ablaufplan auf GitHub alle dreissig Minuten und legt das Ergebnis als kleine
+ * Die Frage braucht das ganze Auktionshaus: rund vierzig Seiten und fünfunddreißig-
+ * tausend Angebote. Das gehört nicht auf den Rechner eines Spielers, deshalb rechnet
+ * ein Ablaufplan auf GitHub alle dreißig Minuten und legt das Ergebnis als kleine
  * Datei ab (tools/petprofit.py im selben Verzeichnisbaum). Hier wird nur geholt.
  *
- * Geholt wird in einem eigenen Thread und hoechstens einmal gleichzeitig; der letzte
+ * Geholt wird in einem eigenen Thread und höchstens einmal gleichzeitig; der letzte
  * Stand liegt auf der Platte, damit direkt nach dem Einloggen schon etwas dasteht.
  */
 public final class PetProfitData {
@@ -41,16 +41,16 @@ public final class PetProfitData {
     /**
      * So oft wird nachgesehen, ob es einen neuen Stand gibt.
      *
-     * Gerechnet wird alle zehn Minuten; wer alle fuenf nachsieht, hat den neuen Stand
-     * spaetestens fuenf Minuten nach seiner Entstehung. Die Datei ist fuenfundzwanzig
-     * Kilobyte gross - das kostet nichts.
+     * Gerechnet wird alle zehn Minuten; wer alle fünf nachsieht, hat den neuen Stand
+     * spätestens fünf Minuten nach seiner Entstehung. Die Datei ist fünfundzwanzig
+     * Kilobyte groß - das kostet nichts.
      */
     private static final long REFRESH_MILLIS = 5 * 60 * 1000L;
     private static final long RETRY_MILLIS = 2 * 60 * 1000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
 
-    /** Ein Angebot mit dem, was das Hochziehen einbringen wuerde */
+    /** Ein Angebot mit dem, was das Hochziehen einbringen würde */
     public record Row(String id, String name, String category, String rarity, int level,
                       long price, long targetPrice, int targetLevel, long profit, long xp,
                       double perXp, String auction, int candy, long price100) {
@@ -61,14 +61,14 @@ public final class PetProfitData {
         }
     }
 
-    /** Ein fertiges Pet auf Hoechststufe, mit dem Preis, den es gerade kostet */
+    /** Ein fertiges Pet auf Höchststufe, mit dem Preis, den es gerade kostet */
     public record Ready(String id, String name, String category, String rarity,
                         int level, long price, String auction) {
     }
 
     private static volatile List<Row> rows = List.of();
     private static volatile List<Ready> ready = List.of();
-    /** Dieselbe Liste fuer Stufe eins - der Einstiegspreis je Pet-Art */
+    /** Dieselbe Liste für Stufe eins - der Einstiegspreis je Pet-Art */
     private static volatile List<Ready> fresh = List.of();
     private static volatile String updated = "";
     private static volatile long auctions = 0L;
@@ -82,7 +82,7 @@ public final class PetProfitData {
     private PetProfitData() {
     }
 
-    /** Alle Zeilen, bestes Angebot zuerst. Leer heisst: noch nichts geladen */
+    /** Alle Zeilen, bestes Angebot zuerst. Leer heißt: noch nichts geladen */
     public static List<Row> rows() {
         prefetch();
         return rows;
@@ -92,8 +92,8 @@ public final class PetProfitData {
      * Was ein fertiges Pet dieser Art gerade kostet, oder 0.
      *
      * Dieselbe Liste, aus der das Fenster die fertigen Pets zeigt - billigstes Angebot
-     * zuerst, also ist der erste Treffer der Marktpreis. Ohne sie waere ein frisch
-     * gelevelter Drache im Kasten so viel wert wie ein frisch geschluepfter, und das ist
+     * zuerst, also ist der erste Treffer der Marktpreis. Ohne sie wäre ein frisch
+     * gelevelter Drache im Kasten so viel wert wie ein frisch geschlüpfter, und das ist
      * er um ein paar hundert Millionen nicht.
      */
     public static long maxedPrice(String petId, String rarity, int level) {
@@ -108,14 +108,14 @@ public final class PetProfitData {
         return 0;
     }
 
-    /** Die guenstigsten Angebote auf Hoechststufe, billigstes zuerst */
+    /** Die günstigsten Angebote auf Höchststufe, billigstes zuerst */
     public static List<Ready> readyPets() {
         prefetch();
         return ready;
     }
 
     /**
-     * Was ein frisch geschluepftes Pet dieser Art kostet, oder 0.
+     * Was ein frisch geschlüpftes Pet dieser Art kostet, oder 0.
      *
      * Der Einstiegspreis - die Zahl, die vom Preis des fertigen Tiers abzuziehen ist,
      * wenn es darum geht, was das Hochziehen eingebracht hat. Das Einser war schon da,
@@ -133,7 +133,7 @@ public final class PetProfitData {
         return 0;
     }
 
-    /** Die Sparten, die in den Daten wirklich vorkommen - fuer die Auswahl im Fenster */
+    /** Die Sparten, die in den Daten wirklich vorkommen - für die Auswahl im Fenster */
     public static List<String> categories() {
         Set<String> found = new LinkedHashSet<>();
         for (Row row : rows) found.add(row.category());
@@ -169,7 +169,7 @@ public final class PetProfitData {
         }
     }
 
-    /** Wie viele Angebote dafuer durchgesehen wurden */
+    /** Wie viele Angebote dafür durchgesehen wurden */
     public static long auctionsSeen() {
         return auctions;
     }
@@ -195,7 +195,7 @@ public final class PetProfitData {
         worker.start();
     }
 
-    /** Eine Zeile fuer den Diagnosebericht */
+    /** Eine Zeile für den Diagnosebericht */
     public static String status() {
         StringBuilder out = new StringBuilder("pet profit: ");
         if (rows.isEmpty()) {
@@ -305,7 +305,7 @@ public final class PetProfitData {
         fertige.sort((a, b) -> Long.compare(a.price(), b.price()));
         ready = List.copyOf(fertige);
 
-        // Und dieselbe Liste fuer Stufe eins
+        // Und dieselbe Liste für Stufe eins
         List<Ready> frische = new ArrayList<>();
         JsonArray auchFrisch = root.getAsJsonArray("frische");
         if (auchFrisch != null) {

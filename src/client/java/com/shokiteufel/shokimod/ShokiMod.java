@@ -45,7 +45,7 @@ public class ShokiMod implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("ShokiMod");
 
     // Das Einstellungsfenster darf nicht aus der Chateingabe heraus aufgehen,
-    // sonst schliesst der Chat es sofort wieder. Deshalb erst im naechsten Tick
+    // sonst schließt der Chat es sofort wieder. Deshalb erst im nächsten Tick
     private static boolean openConfigNextTick = false;
     private static boolean openHudNextTick = false;
     private static boolean askResetTrackersNextTick = false;
@@ -60,7 +60,7 @@ public class ShokiMod implements ClientModInitializer {
     private static boolean openChatRulesNextTick = false;
     private static boolean openProfitItemsNextTick = false;
     private static boolean openDayProfitNextTick = false;
-    /** Statt der Jahresliste gleich die Waren dieses Jahres - 0 heisst: wie bisher */
+    /** Statt der Jahresliste gleich die Waren dieses Jahres - 0 heißt: wie bisher */
     private static int openYearNextTick = 0;
 
     /** Eine Antwort des Befehls /shoki ignorevein in den Chat */
@@ -79,17 +79,17 @@ public class ShokiMod implements ClientModInitializer {
         ModConfig.load();
         BundledSounds.seed();
         NetworkHandler.init();
-        // Paket-Schicht. Ohne Abonnenten und ohne Pruefschalter ohne Wirkung; ein Fehler hier darf den Start nie verhindern
+        // Paket-Schicht. Ohne Abonnenten und ohne Prüfschalter ohne Wirkung; ein Fehler hier darf den Start nie verhindern
         try {
             com.shokiteufel.shokimod.paket.PaketBus.init();
             com.shokiteufel.shokimod.paket.zustand.PaketZustaende.init();
             // Paket-Kern (Inventarspiegel und Herkunft aus Paketen), Profit-Tracker bei offenem Fenster, Schattenbetrieb
-            // (Schalter -Dshokimod.paketzugaenge=aus|beobachten|an und -Dshokimod.kern.schatten=aus)
+            // (Schalter -Dshokimod.paketzugänge=aus|beobachten|an und -Dshokimod.kern.schatten=aus)
             com.shokiteufel.shokimod.paket.anschluss.KernAnschluss.init();
             com.shokiteufel.shokimod.paket.PaketDiagnose.init();
             // Serverkorrekturen der eigenen Position ins Log (Schalter Logs > Position log), nur lesend
             com.shokiteufel.shokimod.handler.RubberbandLog.init();
-            // Dojo: die Block-Updates fuer die Helfer, die auf Bloecke schauen (nur gelesen, nur mit einem Helfer an)
+            // Dojo: die Block-Updates für die Helfer, die auf Blöcke schauen (nur gelesen, nur mit einem Helfer an)
             com.shokiteufel.shokimod.handler.DojoBlocks.init();
             // Dojo > Tenacity helper: neue und verschwundene Armor Stands, Flammen-Partikel
             com.shokiteufel.shokimod.handler.DojoTenacity.init();
@@ -100,7 +100,7 @@ public class ShokiMod implements ClientModInitializer {
         LocationScanner.register();
         TabListScanner.register();
         EntityHighlightManager.register();
-        // Dojo > Force helper: ein Schlag auf einen Zombie setzt seine Zeit zurueck
+        // Dojo > Force helper: ein Schlag auf einen Zombie setzt seine Zeit zurück
         com.shokiteufel.shokimod.handler.DojoForce.register();
         FloorDropHandler.register();
         com.shokiteufel.shokimod.handler.ParticleTracer.register();
@@ -108,7 +108,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.ProfitTracker.register();
         GuildEvents.register();
         CakeReminder.register();
-        // Befehle nacheinander mit Abstand (ein Klick im Chat fuehrt nur einen aus)
+        // Befehle nacheinander mit Abstand (ein Klick im Chat führt nur einen aus)
         com.shokiteufel.shokimod.handler.CommandSequence.register();
         com.shokiteufel.shokimod.handler.DarkAuctionReminder.register();
         com.shokiteufel.shokimod.handler.HidePlayers.register();
@@ -131,13 +131,13 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.WarpCommands.register();
         // Misc > Prevent early commands: merkt den letzten Befehl und holt ihn nach, wenn Hypixel ihn in den ersten Sekunden auf einem Server abweist
         com.shokiteufel.shokimod.handler.EarlyCommands.register();
-        // Misc > Transfer cooldown: haelt /is, /warp, /hub und /warpforge gleich nach einem Serverwechsel zurueck, bis die Sperrzeit um ist
+        // Misc > Transfer cooldown: hält /is, /warp, /hub und /warpforge gleich nach einem Serverwechsel zurück, bis die Sperrzeit um ist
         com.shokiteufel.shokimod.handler.TransferCooldown.register();
-        // Hypixels Mod API (optional): die Party und die Rollen von Hypixel selbst, fuer Guild / Party > Party > Kick by role
+        // Hypixels Mod API (optional): die Party und die Rollen von Hypixel selbst, für Guild / Party > Party > Kick by role
         com.shokiteufel.shokimod.handler.PartyInfoApi.register();
-        // Chat (Teil 3): Copy Chat (Rechtsklick im Chatfenster), Current Chat Display (merkt den Chat) und die Befehle fuer Tab Complete
+        // Chat (Teil 3): Copy Chat (Rechtsklick im Chatfenster), Current Chat Display (merkt den Chat) und die Befehle für Tab Complete
         com.shokiteufel.shokimod.chat.CopyChat.register();
-        // Inventory > Quick search: Knoepfe ueber dem Fenster des Basars und des Auktionshauses
+        // Inventory > Quick search: Knöpfe über dem Fenster des Basars und des Auktionshauses
         com.shokiteufel.shokimod.handler.QuickSearch.register();
         // Inventory > Bazaar > Custom icons: Zettel Buy / Sell und eine Uhr statt der Karten im Fenster des Basars
         com.shokiteufel.shokimod.handler.BazaarCustomIcons.register();
@@ -148,7 +148,7 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.SeaCreatureNear.register();
         com.shokiteufel.shokimod.handler.PestReminder.register();
         com.shokiteufel.shokimod.handler.VisitorReminder.register();
-        // Garden: das Fenster der Besucher (Einkaufsliste, Belohnungswarnung) und der Text ueber ihrem Namen
+        // Garden: das Fenster der Besucher (Einkaufsliste, Belohnungswarnung) und der Text über ihrem Namen
         com.shokiteufel.shokimod.handler.VisitorWindow.register();
         com.shokiteufel.shokimod.render.VisitorRewardNames.register();
         // NPC Shop Values (eigene Funktion, keine der 26.3-Umstellung): die Liste neben dem Fenster von SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel, Grand Bakery und dem Bits Shop
@@ -272,7 +272,7 @@ public class ShokiMod implements ClientModInitializer {
                 openPetBuilderNextTick = false;
                 client.setScreenAndShow(new PetHudBuilderScreen(null));
             }
-            // Der Fortschritt des Pets steht nur im Pet-Menue; solange es offen ist,
+            // Der Fortschritt des Pets steht nur im Pet-Menü; solange es offen ist,
             // wird er mitgelesen
             com.shokiteufel.shokimod.scanner.PetState.tick(client);
             com.shokiteufel.shokimod.handler.EffectsTracker.tick(client);
@@ -282,16 +282,16 @@ public class ShokiMod implements ClientModInitializer {
             com.shokiteufel.shokimod.handler.SlayerKillTime.tick(client);
             // Was an Shards im Lager liegt, sobald die Box offen ist
             com.shokiteufel.shokimod.scanner.ShardStock.tick(client);
-            // Nur wenn eingeschaltet - sonst laeuft der schnelle Bazaar-Weg allein
-            // fuer die Profit-Fenster, solange sie offen sind
+            // Nur wenn eingeschaltet - sonst läuft der schnelle Bazaar-Weg allein
+            // für die Profit-Fenster, solange sie offen sind
             com.shokiteufel.shokimod.util.BazaarLive.tickAlways();
             // Die Umlaufzeit selbst messen - die Spielerliste taugt bei Hypixel nicht
             com.shokiteufel.shokimod.scanner.PerformanceState.tickPing(client);
-            // Die Gewinnliste im Hintergrund holen, damit sie beim Oeffnen dasteht
+            // Die Gewinnliste im Hintergrund holen, damit sie beim Öffnen dasteht
             // und nicht erst beim ersten Blick angefordert wird
             if (com.shokiteufel.shokimod.data.GameState.Server.isSkyblock()) {
                 PetProfitData.prefetch();
-                // Die Zuordnung Shard-Name -> Basar-Kennung (Bogged ist dort SHARD_SEA_ARCHER) braucht der Tracker, sobald ein Shard faellt: sie soll dann schon da sein.
+                // Die Zuordnung Shard-Name -> Basar-Kennung (Bogged ist dort SHARD_SEA_ARCHER) braucht der Tracker, sobald ein Shard fällt: sie soll dann schon da sein.
                 // Ist schon etwas geladen, geschieht nichts. Nur, wer den Profit Tracker oder Hunting Box value an hat: Wer beides nicht braucht, holt die Daten nicht
                 if (ModConfig.INSTANCE.profit.enabled || ModConfig.INSTANCE.inventory.sacks.huntingBoxValue.enabled) {
                     com.shokiteufel.shokimod.util.ShardProfitData.ensureLoaded();
@@ -314,10 +314,10 @@ public class ShokiMod implements ClientModInitializer {
                             openConfigNextTick = true;
                             return 1;
                         })
-                        // /shoki hud -> die Kaesten verschieben.
+                        // /shoki hud -> die Kästen verschieben.
                         // "hub" liegt auf derselben Taste daneben und ist als Schreibweise
-                        // mit angemeldet, damit der Vertipper nicht ins Leere laeuft.
-                        // "gui" tut dasselbe - wer das Fenster der Kaesten so nennt, soll es auch so oeffnen
+                        // mit angemeldet, damit der Vertipper nicht ins Leere läuft.
+                        // "gui" tut dasselbe - wer das Fenster der Kästen so nennt, soll es auch so öffnen
                         .then(ClientCommands.literal("hud").executes(context -> {
                             openHudNextTick = true;
                             return 1;
@@ -330,13 +330,13 @@ public class ShokiMod implements ClientModInitializer {
                             openHudNextTick = true;
                             return 1;
                         }))
-                        // /shoki resettrackers -> alle Tracker auf null, auch der Gesamtstand (Total): nur ueber diesen Befehl, mit zwei Fragen hintereinander.
-                        // Im naechsten Tick, wie die Fenster oben: Der Chat schliesst sich nach dem Befehl, eine Frage im selben Tick wuerde mit ihm wieder zugehen
+                        // /shoki resettrackers -> alle Tracker auf null, auch der Gesamtstand (Total): nur über diesen Befehl, mit zwei Fragen hintereinander.
+                        // Im nächsten Tick, wie die Fenster oben: Der Chat schließt sich nach dem Befehl, eine Frage im selben Tick würde mit ihm wieder zugehen
                         .then(ClientCommands.literal("resettrackers").executes(context -> {
                             askResetTrackersNextTick = true;
                             return 1;
                         }))
-                        // /shoki forge -> was die Mod zur Forge weiss und ob die Warnung geprueft wird: Zeilen im Chat, fuer den Fall "die Warnung kommt nicht"
+                        // /shoki forge -> was die Mod zur Forge weiß und ob die Warnung geprüft wird: Zeilen im Chat, für den Fall "die Warnung kommt nicht"
                         .then(ClientCommands.literal("forge").executes(context -> {
                             net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();
                             if (game.player != null) {
@@ -347,7 +347,7 @@ public class ShokiMod implements ClientModInitializer {
                             }
                             return 1;
                         }))
-                        // /shoki friends -> was die Mod zu Tab Complete und zur Freundesliste weiss: Zeilen im Chat, fuer den Fall "Tab Complete klappt nicht"
+                        // /shoki friends -> was die Mod zu Tab Complete und zur Freundesliste weiß: Zeilen im Chat, für den Fall "Tab Complete klappt nicht"
                         .then(ClientCommands.literal("friends").executes(context -> {
                             net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();
                             if (game.player != null) {
@@ -360,9 +360,9 @@ public class ShokiMod implements ClientModInitializer {
                         }))
                         // /shoki petprofit -> welche Pets sich zu leveln lohnen.
                         // Die Liste wird nicht hier gerechnet, sondern alle halbe Stunde
-                        // auf GitHub; das Holen wird schon hier angestossen, damit beim
-                        // Oeffnen im naechsten Tick moeglichst etwas dasteht
-                        // /shoki pet -> der Baukasten fuer den Pet-Kasten
+                        // auf GitHub; das Holen wird schon hier angestoßen, damit beim
+                        // Öffnen im nächsten Tick möglichst etwas dasteht
+                        // /shoki pet -> der Baukasten für den Pet-Kasten
                         .then(ClientCommands.literal("pet").executes(context -> {
                             openPetBuilderNextTick = true;
                             return 1;
@@ -373,23 +373,23 @@ public class ShokiMod implements ClientModInitializer {
                             return 1;
                         }))
                         // /shoki shardprofit -> welche Shard-Fusionen etwas abwerfen.
-                        // Auch diese Liste kommt fertig aus dem Netz; das Holen faengt
-                        // hier an, damit beim Oeffnen schon etwas dasteht
+                        // Auch diese Liste kommt fertig aus dem Netz; das Holen fängt
+                        // hier an, damit beim Öffnen schon etwas dasteht
                         .then(ClientCommands.literal("shardprofit").executes(context -> {
                             com.shokiteufel.shokimod.util.ShardProfitData.prefetch();
                             openShardProfitNextTick = true;
                             return 1;
                         }))
                         // /shoki craftprofit -> was sich zu bauen lohnt. Die Rezepte
-                        // kommen aus dem Netz, die Preise fuehrt die Mod selbst
+                        // kommen aus dem Netz, die Preise führt die Mod selbst
                         .then(ClientCommands.literal("craftprofit").executes(context -> {
                             com.shokiteufel.shokimod.util.CraftProfitData.prefetch();
                             openCraftProfitNextTick = true;
                             return 1;
                         }))
                         // /shoki flipprofit -> was der Bazaar zwischen Kaufauftrag und
-                        // Verkaufsangebot uebrig laesst. Die Preise kommen live, solange
-                        // das Fenster offen ist - bei einer Spanne von Zehnteln waere ein
+                        // Verkaufsangebot übrig lässt. Die Preise kommen live, solange
+                        // das Fenster offen ist - bei einer Spanne von Zehnteln wäre ein
                         // zehn Minuten alter Stand wertlos
                         .then(ClientCommands.literal("flipprofit").executes(context -> {
                             com.shokiteufel.shokimod.util.BazaarLive.wanted();
@@ -403,9 +403,9 @@ public class ShokiMod implements ClientModInitializer {
                             com.shokiteufel.shokimod.handler.CorpseProfitCheck.run();
                             return 1;
                         }))
-                        // /shoki corpsetracker -> ein Fenster mit dem, was die Leichen gebracht haben: Beute, Zahl der Leichen und der verbrauchten Schluessel, Gewinn,
+                        // /shoki corpsetracker -> ein Fenster mit dem, was die Leichen gebracht haben: Beute, Zahl der Leichen und der verbrauchten Schlüssel, Gewinn,
                         // in vier Reitern (All, Vanguard, Lapis, Tungsten / Umber) (Mining > Corpse tracker); "list" schreibt dasselbe in den Chat, "reset" setzt den Stand
-                        // zurueck (nach einer Frage). Auch der Klick auf die Zeile nach einer Leiche fuehrt hierher. Das Fenster erst im naechsten Tick, sonst schliesst
+                        // zurück (nach einer Frage). Auch der Klick auf die Zeile nach einer Leiche führt hierher. Das Fenster erst im nächsten Tick, sonst schließt
                         // der Chat es sofort wieder
                         .then(ClientCommands.literal("corpsetracker")
                                 .executes(context -> {
@@ -417,12 +417,12 @@ public class ShokiMod implements ClientModInitializer {
                                     return 1;
                                 }))
                                 .then(ClientCommands.literal("reset").executes(context -> {
-                                    // Erst nach dem Befehl: Das Fenster mit der Frage darf nicht vom Schliessen des Chats weggeraeumt werden
+                                    // Erst nach dem Befehl: Das Fenster mit der Frage darf nicht vom Schließen des Chats weggeräumt werden
                                     Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.CorpseTracker::askReset);
                                     return 1;
                                 })))
                         // /shoki sharechwaypoints [Ort] -> die gemerkten Orte der Crystal Hollows in den Party-Chat, eine kurze Zeile je Ort ("Jungle Temple: 500, 70, 400"), die die Mod
-                        // und Skyblocker lesen koennen; ohne Namen alle, mit Namen nur dieser (Mining > Map)
+                        // und Skyblocker lesen können; ohne Namen alle, mit Namen nur dieser (Mining > Map)
                         .then(ClientCommands.literal("sharechwaypoints")
                                 .executes(context -> {
                                     com.shokiteufel.shokimod.handler.CrystalMap.commandShare("");
@@ -435,8 +435,8 @@ public class ShokiMod implements ClientModInitializer {
                                             com.shokiteufel.shokimod.handler.CrystalMap.commandShare(StringArgumentType.getString(context, "place"));
                                             return 1;
                                         })))
-                        // /shoki chwaypoint -> die Orte der Crystal Hollows (Mining > Map): "add" ohne Zahlen zeigt eine Zeile mit Knoepfen, als was die eigene Stelle
-                        // gemerkt werden soll; "add <x> <y> <z> <Ort>" setzt einen Ort (so fuehrt auch jeder Knopf es aus); "remove" zeigt, was man entfernen kann
+                        // /shoki chwaypoint -> die Orte der Crystal Hollows (Mining > Map): "add" ohne Zahlen zeigt eine Zeile mit Knöpfen, als was die eigene Stelle
+                        // gemerkt werden soll; "add <x> <y> <z> <Ort>" setzt einen Ort (so führt auch jeder Knopf es aus); "remove" zeigt, was man entfernen kann
                         .then(ClientCommands.literal("chwaypoint")
                                 .then(ClientCommands.literal("add")
                                         .executes(context -> {
@@ -469,8 +469,8 @@ public class ShokiMod implements ClientModInitializer {
                                                     com.shokiteufel.shokimod.handler.CrystalMap.commandRemove(StringArgumentType.getString(context, "place"));
                                                     return 1;
                                                 }))))
-                        // /shoki translate <Sprachcode> <Text> -> den Text in diese Sprache uebersetzen (Googles Uebersetzer) und in die Zwischenablage legen.
-                        // Geht nur auf ausdruecklichen Befehl; es geht genau dieser Text raus
+                        // /shoki translate <Sprachcode> <Text> -> den Text in diese Sprache übersetzen (Googles Übersetzer) und in die Zwischenablage legen.
+                        // Geht nur auf ausdrücklichen Befehl; es geht genau dieser Text raus
                         .then(ClientCommands.literal("translate")
                                 .executes(context -> {
                                     com.shokiteufel.shokimod.chat.Translator.usage();
@@ -502,7 +502,7 @@ public class ShokiMod implements ClientModInitializer {
                                                     com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "number"));
                                             return 1;
                                         })))
-                        // /shoki sackkeys -> das Ziel der Chatzeile "[Get Keys from Sacks]": holt die Schluessel
+                        // /shoki sackkeys -> das Ziel der Chatzeile "[Get Keys from Sacks]": holt die Schlüssel
                         // der Leichen im Schacht aus dem Sack (/gfs UMBER_KEY n, /gfs TUNGSTEN_KEY n). Ohne Angabe:
                         // was geholt wird, steht in der Mod, nicht in der Zeile
                         .then(ClientCommands.literal("sackkeys").executes(context -> {
@@ -521,7 +521,7 @@ public class ShokiMod implements ClientModInitializer {
                             openSeaCreaturesNextTick = true;
                             return 1;
                         }))
-                        // /shoki bzreorder -> das Ziel der Chatzeile nach einem abgebrochenen Kaufauftrag: das Stueck im Basar neu suchen
+                        // /shoki bzreorder -> das Ziel der Chatzeile nach einem abgebrochenen Kaufauftrag: das Stück im Basar neu suchen
                         .then(ClientCommands.literal("bzreorder").executes(context -> {
                             com.shokiteufel.shokimod.handler.BazaarHelpers.reorder();
                             return 1;
@@ -531,7 +531,7 @@ public class ShokiMod implements ClientModInitializer {
                             openCocoonsNextTick = true;
                             return 1;
                         }))
-                        // /shoki chatrules -> die Chat-Regeln: Woerter und was bei ihnen passiert.
+                        // /shoki chatrules -> die Chat-Regeln: Wörter und was bei ihnen passiert.
                         // Nur noch hier, nicht mehr in den Einstellungen
                         .then(ClientCommands.literal("chatrules").executes(context -> {
                             openChatRulesNextTick = true;
@@ -542,12 +542,12 @@ public class ShokiMod implements ClientModInitializer {
                             com.shokiteufel.shokimod.handler.ShortcutHandler.requestOpen();
                             return 1;
                         }))
-                        // /shoki topslayer -> die drei schnellsten Boss-Zeiten je Slayer im Chat, nur von der hoechsten Stufe (beim Vampire IV und V)
+                        // /shoki topslayer -> die drei schnellsten Boss-Zeiten je Slayer im Chat, nur von der höchsten Stufe (beim Vampire IV und V)
                         .then(ClientCommands.literal("topslayer").executes(context -> {
                             com.shokiteufel.shokimod.handler.SlayerKillTime.showTop();
                             return 1;
                         }))
-                        // /shoki effects -> die gemerkten Traenke: Kasten und Alarm je Effekt
+                        // /shoki effects -> die gemerkten Tränke: Kasten und Alarm je Effekt
                         .then(ClientCommands.literal("effects").executes(context -> {
                             openEffectsNextTick = true;
                             return 1;
@@ -567,7 +567,7 @@ public class ShokiMod implements ClientModInitializer {
                                             String bisher = builder.getRemaining().toLowerCase(java.util.Locale.ROOT);
                                             for (String name : com.shokiteufel.shokimod.handler.ProfitTracker.trackedNames()) {
                                                 // Namen mit Leerzeichen brauchen
-                                                // Anfuehrungszeichen, sonst hoert das
+                                                // Anführungszeichen, sonst hört das
                                                 // Argument beim ersten Leerzeichen auf
                                                 String vorschlag = name.contains(" ") ? "\"" + name + "\"" : name;
                                                 if (vorschlag.toLowerCase(java.util.Locale.ROOT).startsWith(bisher)
@@ -577,7 +577,7 @@ public class ShokiMod implements ClientModInitializer {
                                             }
                                             return builder.buildFuture();
                                         })
-                                        // ... countas <Ziel> -> als welche Ware sie zaehlt
+                                        // ... countas <Ziel> -> als welche Ware sie zählt
                                         .then(ClientCommands.literal("countas")
                                                 .then(ClientCommands.argument("target", StringArgumentType.string())
                                                         .suggests((context, builder) -> {
@@ -605,7 +605,7 @@ public class ShokiMod implements ClientModInitializer {
                                         .then(profitChange("add", com.shokiteufel.shokimod.handler.ProfitTracker.Change.ADD))
                                         .then(profitChange("remove", com.shokiteufel.shokimod.handler.ProfitTracker.Change.REMOVE))))
                         // /shoki dayprofit -> was die vergangenen Tage gebracht haben
-                        // /shoki dayprofit [Jahr] -> die Uebersicht, oder gleich die
+                        // /shoki dayprofit [Jahr] -> die Übersicht, oder gleich die
                         // Waren eines bestimmten SkyBlock-Jahres. Das zweite ist das Ziel
                         // der Zeile, die beim Jahreswechsel im Chat steht
                         .then(ClientCommands.literal("dayprofit")
@@ -632,8 +632,8 @@ public class ShokiMod implements ClientModInitializer {
                                     com.shokiteufel.shokimod.handler.ProfitLog.sayStatus();
                                     return 1;
                                 }))
-                        // /shoki ignorevein -> die naechste angezeigte Ader (der Kristall im
-                        // Schacht) kuenftig nicht mehr anschreiben; "clear" nimmt es zurueck
+                        // /shoki ignorevein -> die nächste angezeigte Ader (der Kristall im
+                        // Schacht) künftig nicht mehr anschreiben; "clear" nimmt es zurück
                         .then(ClientCommands.literal("ignorevein")
                                 .then(ClientCommands.literal("clear").executes(context -> {
                                     sayVein(com.shokiteufel.shokimod.scanner.OreVeins.clearIgnored());
@@ -645,13 +645,13 @@ public class ShokiMod implements ClientModInitializer {
                                 }))
                         // /shoki update -> die neueste Fassung holen. Eingesetzt wird sie
                         // beim Beenden des Spiels: Solange die laufende Jar im Ordner
-                        // liegt, faende Fabric beim Start zwei Fassungen derselben Mod
+                        // liegt, fände Fabric beim Start zwei Fassungen derselben Mod
                         .then(ClientCommands.literal("update").executes(context -> {
                             com.shokiteufel.shokimod.util.ModUpdater.run();
                             return 1;
                         }))
                         // /shoki tab -> die Tab-Liste ins Log schreiben.
-                        // Hypixels Zeilen aendern sich mit jedem Update; ohne den Blick
+                        // Hypixels Zeilen ändern sich mit jedem Update; ohne den Blick
                         // auf die echten Zeilen ist jede Auswertung geraten
                         // /shoki test 7  oder  /shoki test Side card  -> zeigt das Design mit Beispieltext
                         .then(ClientCommands.literal("test")
@@ -676,14 +676,14 @@ public class ShokiMod implements ClientModInitializer {
                                             context.getSource().sendFeedback(Component.literal("Banner: " + chosen.name));
                                             return 1;
                                         })))
-                        // /shoki menu -> das naechste Fenster ins Log schreiben.
+                        // /shoki menu -> das nächste Fenster ins Log schreiben.
                         //
-                        // Manche Auskunft steht nur in einem Menue: /dyes etwa oeffnet
+                        // Manche Auskunft steht nur in einem Menü: /dyes etwa öffnet
                         // eine Kiste, in der jeder Kopf sagt, welche Farbe gerade
-                        // beguenstigt ist. Gedumpt wird das NAECHSTE Menue, nicht das
-                        // offene - bei offener Kiste laesst sich kein Befehl tippen,
-                        // und wer sie schliesst, um ihn zu tippen, hat nichts mehr zu
-                        // lesen. Also vormerken und beim Oeffnen ausloesen
+                        // begünstigt ist. Gedumpt wird das NAECHSTE Menü, nicht das
+                        // offene - bei offener Kiste lässt sich kein Befehl tippen,
+                        // und wer sie schließt, um ihn zu tippen, hat nichts mehr zu
+                        // lesen. Also vormerken und beim Öffnen auslösen
                         .then(ClientCommands.literal("menu").executes(context -> {
                             com.shokiteufel.shokimod.scanner.DyeRotation.dumpNextMenu();
                             context.getSource().sendFeedback(Component.literal(
@@ -696,7 +696,7 @@ public class ShokiMod implements ClientModInitializer {
                             for (int i = 0; i < lines.size(); i++) {
                                 LOGGER.info("[ShokiMod]   {}: {}", i, lines.get(i));
                             }
-                            // Was der Mining-Leser daraus gemacht hat, gehoert daneben:
+                            // Was der Mining-Leser daraus gemacht hat, gehört daneben:
                             // sonst sieht man die Zeilen, aber nicht, warum sie nicht ankamen
                             String mining = com.shokiteufel.shokimod.scanner.MiningState.diagnostics();
                             LOGGER.info("[ShokiMod] Mining: {}", mining);
@@ -714,9 +714,9 @@ public class ShokiMod implements ClientModInitializer {
     }
 
     /**
-     * Das Einstellungsfenster oeffnen, wahlweise gleich bei einer Funktion.
+     * Das Einstellungsfenster öffnen, wahlweise gleich bei einer Funktion.
      *
-     * @param suche Text fuer das Suchfeld, etwa "Mining HUD" - null zeigt alles
+     * @param suche Text für das Suchfeld, etwa "Mining HUD" - null zeigt alles
      */
     public static void openConfigScreen(String suche) {
         try {
@@ -725,7 +725,7 @@ public class ShokiMod implements ClientModInitializer {
             driver.processConfig(ModConfig.INSTANCE);
 
             ShokiConfigEditor editor = new ShokiConfigEditor(processor);
-            // Erst Suche und Reiter vom letzten Mal, dann - falls gewuenscht - die Suche, die sie uebertrumpft
+            // Erst Suche und Reiter vom letzten Mal, dann - falls gewünscht - die Suche, die sie übertrumpft
             editor.restoreLast();
             editor.preset(suche);
             GuiElementComponent editorComponent = new GuiElementComponent(editor);
@@ -747,7 +747,7 @@ public class ShokiMod implements ClientModInitializer {
      * Ein Zweig des Profit-Befehls: set, add oder remove, jeder mit seiner Zahl.
      *
      * Dreimal derselbe Aufbau - einmal geschrieben, dreimal benutzt, statt ihn zu
-     * wiederholen und beim naechsten Zusatz zwei der drei zu vergessen.
+     * wiederholen und beim nächsten Zusatz zwei der drei zu vergessen.
      */
     private static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource>
             profitChange(String name, com.shokiteufel.shokimod.handler.ProfitTracker.Change change) {

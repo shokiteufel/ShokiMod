@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: das Gedaechtnis fuer umgeschriebene Zeilen - was gemerkt wird, wie lange, und dass es leer wird */
+/** Chat Tabs: das Gedächtnis für umgeschriebene Zeilen - was gemerkt wird, wie lange, und dass es leer wird */
 class ChatLineMemoryTest {
 
     @BeforeEach
@@ -62,7 +62,7 @@ class ChatLineMemoryTest {
 
     @Test
     void theCapacityIsMoreThanTheLongestHistory() {
-        // der Verlauf haelt mit den Reitern hoechstens 1000 Zeilen (Chat Tabs > History lines); sonst verloere eine alte Zeile ihren Reiter
+        // der Verlauf hält mit den Reitern höchstens 1000 Zeilen (Chat Tabs > History lines); sonst verlöre eine alte Zeile ihren Reiter
         assertTrue(ChatLineMemory.CAPACITY >= 1000);
     }
 

@@ -5,13 +5,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Kaelte aus der Seitenleiste - und die Frage, ob jetzt gewarnt wird.
+ * Die Kälte aus der Seitenleiste - und die Frage, ob jetzt gewarnt wird.
  *
  * In den kalten Gebieten (Glacite Tunnels, Mineshaft) schreibt Hypixel eine Zeile in die Seitenleiste:
  * "Cold: -45" mit einer Schneeflocke dahinter, der Wert mit Minuszeichen. Bei 100 erfriert man. Die Zeile ist
- * nur dort da, wo Kaelte gilt, und verschwindet, sobald sie abgebaut ist (Lagerfeuer, Tod, Gebietswechsel).
+ * nur dort da, wo Kälte gilt, und verschwindet, sobald sie abgebaut ist (Lagerfeuer, Tod, Gebietswechsel).
  *
- * Hier steht nur die Rechnung, ohne Spiel dahinter - so laesst sie sich ohne Spiel pruefen. Gewarnt wird einmal,
+ * Hier steht nur die Rechnung, ohne Spiel dahinter - so lässt sie sich ohne Spiel prüfen. Gewarnt wird einmal,
  * wenn der Wert die Schwelle erreicht; erst wenn er wieder darunter gefallen ist oder die Zeile kurz fehlt,
  * kann es noch einmal kommen. Ist der Wert beim ersten Lesen schon zu hoch (Schalter eben angemacht, Welt
  * betreten), wird sofort gewarnt: Anders als beim Boss-Spawn ist das hier keine Ausgangslage, sondern Gefahr.
@@ -20,7 +20,7 @@ public final class ColdWatch {
 
     /**
      * "Cold: -45" mit oder ohne Schneeflocke dahinter. Das Zeichen wird nicht verlangt: SkyHanni vermerkt, dass
-     * Hypixel an dieser Stelle noch das alte benutzt - und was Hypixel hier einmal aendert, soll die Warnung
+     * Hypixel an dieser Stelle noch das alte benutzt - und was Hypixel hier einmal ändert, soll die Warnung
      * nicht stumm machen. Das Minuszeichen darf auch das echte (U+2212) sein.
      */
     private static final Pattern LINE = Pattern.compile("^Cold:\\s*[-\\u2212]?(?<cold>\\d+)");
@@ -32,8 +32,8 @@ public final class ColdWatch {
     private int absent = 0;
 
     /**
-     * Die Kaelte aus den Zeilen der Seitenleiste (ohne Farbcodes), oder -1, wenn keine Zeile da ist.
-     * Der Wert ist die Staerke, ohne Vorzeichen.
+     * Die Kälte aus den Zeilen der Seitenleiste (ohne Farbcodes), oder -1, wenn keine Zeile da ist.
+     * Der Wert ist die Stärke, ohne Vorzeichen.
      */
     public static int read(List<String> plainLines) {
         if (plainLines == null) return -1;
@@ -54,12 +54,12 @@ public final class ColdWatch {
      * Eine Lesung einspeisen.
      *
      * @param cold      der gelesene Wert, oder -1 wenn die Zeile fehlt
-     * @param threshold ab diesem Wert wird gewarnt (der Wert selbst zaehlt schon)
+     * @param threshold ab diesem Wert wird gewarnt (der Wert selbst zählt schon)
      * @return wahr genau dann, wenn jetzt gewarnt werden soll
      */
     public boolean feed(int cold, int threshold) {
         if (cold < 0) {
-            // Die Seitenleiste baut sich Zeile fuer Zeile neu - eine kurze Luecke ist noch kein Ende
+            // Die Seitenleiste baut sich Zeile für Zeile neu - eine kurze Lücke ist noch kein Ende
             if (++absent >= ABSENT_READS) armed = true;
             return false;
         }

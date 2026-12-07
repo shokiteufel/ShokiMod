@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Mining-Kasten: Was im HUD-Editor unter "Areas" gewaehlt ist (Bild 1), hat Vorrang vor "Show where" im Einstellungsfenster (Bild 2)
+ * Der Mining-Kasten: Was im HUD-Editor unter "Areas" gewählt ist (Bild 1), hat Vorrang vor "Show where" im Einstellungsfenster (Bild 2)
  * (User 16.11.: "die Ansicht bei /shoki hud soll Vorrang haben anstelle von Screen 2").
  */
 class MiningPanelAreasVorrangTest {

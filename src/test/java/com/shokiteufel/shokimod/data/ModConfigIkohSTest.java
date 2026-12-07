@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * ikohS: Funny Map und The Mist stehen in einer eigenen Kategorie, nicht bei den normalen Funktionen (Wunsch des Users, 09.11.). Eine Datei aus
- * der ersten Fassung von 0.2.1 (Funny Map ganz oben, The Mist unter Mining) wird einmal uebernommen.
+ * der ersten Fassung von 0.2.1 (Funny Map ganz oben, The Mist unter Mining) wird einmal übernommen.
  */
 class ModConfigIkohSTest {
 

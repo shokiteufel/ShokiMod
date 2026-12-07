@@ -17,8 +17,8 @@ import java.util.Locale;
 /**
  * Welche Meeresbewohner im Tracker eine eigene Zeile bekommen - einer je Zeile.
  *
- * Alle, die hier nicht angehakt sind, werden unter "Others" zusammengezaehlt. Aufbau
- * und Bedienung wie bei der Auswahl fuer den Alarm: Suchfeld, "All on" / "Off" und
+ * Alle, die hier nicht angehakt sind, werden unter "Others" zusammengezählt. Aufbau
+ * und Bedienung wie bei der Auswahl für den Alarm: Suchfeld, "All on" / "Off" und
  * Seiten, denn neunzig Bewohner passen nicht auf einen Bildschirm.
  */
 public class SeaTrackerScreen extends Screen {
@@ -41,16 +41,16 @@ public class SeaTrackerScreen extends Screen {
     /**
      * Die gefilterte Liste, einmal gebaut und gehalten.
      *
-     * Ihre Eingaben aendern sich nur ueber die Knoepfe und das Suchfeld dieses Fensters (Suchtext, "Picked/All", Haken - auch
+     * Ihre Eingaben ändern sich nur über die Knöpfe und das Suchfeld dieses Fensters (Suchtext, "Picked/All", Haken - auch
      * {@code SeaCreatureTracker.togglePicked} wird sonst nirgends gerufen), und jede dieser Aktionen endet in {@link #rebuild()},
-     * das {@link #init()} neu laufen laesst. Dort wird sie verworfen und beim naechsten Zugriff neu gebaut - nicht in jedem Bild.
+     * das {@link #init()} neu laufen lässt. Dort wird sie verworfen und beim nächsten Zugriff neu gebaut - nicht in jedem Bild.
      */
     private List<SeaCreatures.Creature> sichtbar;
-    /** Wie viele Bewohner eine eigene Zeile haben (alle, nicht nur die gefilterten) - gezaehlt zusammen mit der Liste */
+    /** Wie viele Bewohner eine eigene Zeile haben (alle, nicht nur die gefilterten) - gezählt zusammen mit der Liste */
     private int gewaehlt;
-    /** "3 of 90 get their own line ..." - neu gebaut nur, wenn sich die Zahl aendert */
+    /** "3 of 90 get their own line ..." - neu gebaut nur, wenn sich die Zahl ändert */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext aendert */
+    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     private List<SeaCreatures.Creature> visible() {
@@ -74,7 +74,7 @@ public class SeaTrackerScreen extends Screen {
         gewaehlt = anzahl;
     }
 
-    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahl der Haken, Suchtext) geaendert haben */
+    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahl der Haken, Suchtext) geändert haben */
     private void texteAktualisieren() {
         boolean leer = visible().isEmpty();
         long schluessel = gewaehlt * 1000L + SeaCreatures.all().size();
@@ -105,7 +105,7 @@ public class SeaTrackerScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heisst: Suche, Schalter oder ein Haken haben sich geaendert - die Liste neu bauen lassen
+        // Jeder Neuaufbau heißt: Suche, Schalter oder ein Haken haben sich geändert - die Liste neu bauen lassen
         sichtbar = null;
         page = Math.clamp(page, 0, pageCount() - 1);
 
@@ -197,7 +197,7 @@ public class SeaTrackerScreen extends Screen {
 
         graphics.centeredText(font, FensterText.gold("Sea creature tracker"), centerX, 14, 0xFFFFAA00);
 
-        // Zaehler und Suchtext liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen aendern
+        // Zähler und Suchtext liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen ändern
         texteAktualisieren();
         graphics.centeredText(font, info.component(), centerX, 14 + 12, 0xFF888888);
 

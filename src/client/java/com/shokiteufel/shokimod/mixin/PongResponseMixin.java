@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Die Antwort auf die eigene Ping-Anfrage.
  *
- * Der Server schickt die mitgesendete Zeit unveraendert zurueck; die Spanne bis jetzt
+ * Der Server schickt die mitgesendete Zeit unverändert zurück; die Spanne bis jetzt
  * ist die Umlaufzeit. Gerechnet wird in {@link PerformanceState} - hier wird die Zahl
  * nur weitergereicht.
  */

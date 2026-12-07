@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Skill progress > Hide in action bar (nach SkyHanni, {@code SkillProgress.onActionBar}): Der Zugewinn "+881.8 Fishing (99.61%)" wird aus der Aktionsleiste
  * geschnitten - samt den Leerzeichen davor, der Rest bleibt mit seinen Farbcodes. Dazu der Weg im Netzwerk-Handler: jeder Leser sieht das Original genau einmal,
- * und ist der Schalter aus (oder steht der Zugewinn nicht im Kasten), kommt dieselbe Komponente zurueck.
+ * und ist der Schalter aus (oder steht der Zugewinn nicht im Kasten), kommt dieselbe Komponente zurück.
  */
 class SkillProgressHideTest {
 
@@ -56,7 +56,7 @@ class SkillProgressHideTest {
 
     @Test
     void colourCodesBetweenTheCharactersOfTheGainAreAllowed() {
-        // Hypixel faerbt das Stueck meist einheitlich, aber ein Code mitten drin darf es nicht verstecken
+        // Hypixel färbt das Stück meist einheitlich, aber ein Code mitten drin darf es nicht verstecken
         String bar = "§a282❈ Defense   §3+881.8 §bFishing §3(§e2,008,973,929§3/§e0§3)   §b563/563✎ Mana";
         assertEquals("§a282❈ Defense   §b563/563✎ Mana", SkillProgress.stripSkillGain(bar));
     }
@@ -83,7 +83,7 @@ class SkillProgressHideTest {
 
     @Test
     void onlyAGainOfAKnownSkillGoes() {
-        // Kein Zugewinn einer Faehigkeit: bleibt, auch wenn die Form passt
+        // Kein Zugewinn einer Fähigkeit: bleibt, auch wenn die Form passt
         String unknown = "§a282❈ Defense   §3+881.8 Basketweaving (99.61%)   §b563/563✎ Mana";
         assertSame(unknown, SkillProgress.stripSkillGain(unknown));
         assertTrue(SkillProgress.isGainSegment("+3.5 Mining (12,345/40,000)"));
@@ -151,7 +151,7 @@ class SkillProgressHideTest {
             assertNotSame(in, out);
             assertEquals("§a282❈ Defense   §b563/563✎ Mana", ScoreboardUtils.toLegacyString(out));
             assertEquals("282❈ Defense   563/563✎ Mana", ScoreboardUtils.stripColor(out.getString()));
-            // Der Leser von Skill progress hat die Leiste mit dem Zugewinn gesehen (sonst gaebe es keinen neuen Stand), und genau einmal
+            // Der Leser von Skill progress hat die Leiste mit dem Zugewinn gesehen (sonst gäbe es keinen neuen Stand), und genau einmal
             assertEquals(before + 1, SkillProgress.version());
             assertEquals("Fishing", ModConfig.INSTANCE.skillProgress.lastSkill);
             assertEquals("881.8", ModConfig.INSTANCE.skillProgress.skills.get("fishing").lastGain);

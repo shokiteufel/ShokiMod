@@ -10,11 +10,11 @@ import java.util.regex.Pattern;
  * Chat > Show Actual Powder Gained (Crystal Hollows): In der Truhe steht "Gemstone Powder x1,944" - hier steht dahinter in Klammern, was wirklich gutgeschrieben
  * wird ("x3,888"), und beim Zeigen die Rechnung: welche Faktoren (Bohrer, Sky Mall, Scatha ...) sie vervielfachen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ActualGemstonePowderDisplay}). Von dort stammt die Rechnung: Jede Quelle ist ein Zuschlag in Prozent; die Zuschlaege
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ActualGemstonePowderDisplay}). Von dort stammt die Rechnung: Jede Quelle ist ein Zuschlag in Prozent; die Zuschläge
  * innerhalb einer Gruppe (Bohrer: Grundwert und Goblin-Egg-Aufwertung) werden addiert, die Gruppen miteinander mal genommen; steht am Ende mehr als 1, ersetzt "Gemstone
- * Powder x1,944 (x3,888)" die Zeile. Der Bohrer zaehlt nur, wenn er in der Hand liegt und Zeilen wie "Grants +50% Gemstone Powder, and" und "Earn +25% Powder from all
- * sources." tragen; Sky Mall mit 15 Prozent; das legendaere Scatha-Pet mit 0,2 Prozent je Stufe. Die Umsetzung ist eigene Arbeit: Java, die Faktoren kommen aus einem
- * reinen Wert ({@link ChatPlace.PowderContext}), die Zeile wird ueber den Klartext erkannt.
+ * Powder x1,944 (x3,888)" die Zeile. Der Bohrer zählt nur, wenn er in der Hand liegt und Zeilen wie "Grants +50% Gemstone Powder, and" und "Earn +25% Powder from all
+ * sources." tragen; Sky Mall mit 15 Prozent; das legendäre Scatha-Pet mit 0,2 Prozent je Stufe. Die Umsetzung ist eigene Arbeit: Java, die Faktoren kommen aus einem
+ * reinen Wert ({@link ChatPlace.PowderContext}), die Zeile wird über den Klartext erkannt.
  *
  * <p>Abweichung: SkyHanni liest auch den HOTM-Zuschlag "Powder Buff", die Attribute (Atomized Crystals und seine Echos) und das Ereignis "2x Powder". ShokiMod liest
  * keines davon. Die Zahl ist deshalb zu klein, wenn man eines davon hat; der Text beim Zeigen sagt, was nicht mitgerechnet ist.
@@ -31,7 +31,7 @@ final class ActualPowder {
     private ActualPowder() {
     }
 
-    /** Ein Zuschlag: Name, Anteil (0,15 fuer +15 Prozent) und - bei einer Gruppe - die Zuschlaege darin (der Anteil der Gruppe ist ihre Summe) */
+    /** Ein Zuschlag: Name, Anteil (0,15 für +15 Prozent) und - bei einer Gruppe - die Zuschläge darin (der Anteil der Gruppe ist ihre Summe) */
     record Factor(String name, double bonus, List<Factor> children) {
 
         static Factor simple(String name, double bonus) {
@@ -48,7 +48,7 @@ final class ActualPowder {
             return 1.0 + bonus;
         }
 
-        /** Die Zeilen des Texts beim Zeigen; leer, wenn der Faktor nichts bringt. {@code level}: 1 fuer die Gruppen oben, darunter 2 und 3 */
+        /** Die Zeilen des Texts beim Zeigen; leer, wenn der Faktor nichts bringt. {@code level}: 1 für die Gruppen oben, darunter 2 und 3 */
         List<String> tooltip(int level) {
             List<String> out = new ArrayList<>();
             boolean group = !children.isEmpty();
@@ -118,7 +118,7 @@ final class ActualPowder {
     /** Die Zeile mit der wirklichen Menge, oder null (keine Powder-Zeile, keine Menge, oder nichts vervielfacht sie) */
     static StyledText rewrite(StyledText line, ChatPlace.PowderContext context) {
         String plain = line.plain();
-        // Alle Belohnungen stehen mit vier Leerzeichen eingerueckt
+        // Alle Belohnungen stehen mit vier Leerzeichen eingerückt
         if (plain.length() < 20 || plain.indexOf("Gemstone Powder") < 0) return null;
         Matcher m = REWARD.matcher(plain);
         if (!m.matches() || m.group("amount") == null) return null;

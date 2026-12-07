@@ -11,10 +11,10 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Der Kasten zum Koeder: Bild, Anzahl und Name - oder "No Bait", wenn im letzten Platz der Leiste keiner liegt.
+ * Der Kasten zum Köder: Bild, Anzahl und Name - oder "No Bait", wenn im letzten Platz der Leiste keiner liegt.
  *
- * Herkunft der Idee: SkyHanni ("Fishing Bait Display"). Er steht nur da, solange man eine Angel haelt; im HUD-Editor ({@code /shoki hud}) immer,
- * mit einem Beispiel, damit er sich setzen laesst.
+ * Herkunft der Idee: SkyHanni ("Fishing Bait Display"). Er steht nur da, solange man eine Angel hält; im HUD-Editor ({@code /shoki hud}) immer,
+ * mit einem Beispiel, damit er sich setzen lässt.
  */
 public final class FishingBaitHud {
 
@@ -27,7 +27,7 @@ public final class FishingBaitHud {
         return FishingBaitDisplay.holdingRod() || HudEditorScreen.isOpen();
     }
 
-    /** "1,234x" in Aqua, dahinter der Name des Koeders in seinen Farben */
+    /** "1,234x" in Aqua, dahinter der Name des Köders in seinen Farben */
     static String label(int amount, String name) {
         return "§b" + NumberFormat.getIntegerInstance(Locale.US).format(amount) + "x §r" + name;
     }

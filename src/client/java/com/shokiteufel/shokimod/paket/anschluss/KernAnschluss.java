@@ -44,12 +44,12 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
- * Anschluss des Paket-Kerns an den {@link PaketBus}: die einzige Stelle, die Minecraft-Pakete fuer das Inventar kennt. Uebersetzt sie in
+ * Anschluss des Paket-Kerns an den {@link PaketBus}: die einzige Stelle, die Minecraft-Pakete für das Inventar kennt. Übersetzt sie in
  * neutrale {@link Ereignis}se; was der {@link Kern} daraus liest, geht an den Profit-Tracker ({@link ItemChanges#zugang}) und in das
  * Protokoll ({@link KernProtokoll}, Datei {@code logs/shokimod-kern.jsonl}, von Haus aus aus: Schalter im Reiter Logs oder
  * {@code -Dshokimod.kern.protokoll=an}).
  *
- * <p>Der Kern ist die einzige Quelle fuer Funde aus dem Inventar. {@code -Dshokimod.paketzugaenge=aus} schaltet ihn ab (dann zaehlt
+ * <p>Der Kern ist die einzige Quelle für Funde aus dem Inventar. {@code -Dshokimod.paketzugaenge=aus} schaltet ihn ab (dann zählt
  * nichts aus dem Inventar). Braucht {@link PaketZustaende} (Chat und Weltwechsel). Nur auf dem Haupt-Thread (der Bus ruft dort auf).
  */
 public final class KernAnschluss {
@@ -106,7 +106,7 @@ public final class KernAnschluss {
             KernProtokoll.summe();
             KERN.bei(new Ereignis.Welt(PaketBus.laufendeNummer()));
         });
-        ShokiMod.LOGGER.info("[Kern] Paket-Kern laeuft, Protokoll: {}", KernProtokoll.an() ? KernProtokoll.datei() : "aus (Schalter im Reiter Logs)");
+        ShokiMod.LOGGER.info("[Kern] Paket-Kern läuft, Protokoll: {}", KernProtokoll.an() ? KernProtokoll.datei() : "aus (Schalter im Reiter Logs)");
     }
 
     private static int protokollTakt;
@@ -118,9 +118,9 @@ public final class KernAnschluss {
     private static boolean bedarfLief;
 
     /**
-     * Braucht jemand die Funde aus dem Inventar (Profit Tracker, Rare-Loot-Inventarueberwachung, Schacht-Bilanz)? Nur dann rechnet der Kern
-     * mit: Von Haus aus ist alles davon aus, und dann kostet ein Inventar-Paket nichts. Geht der Bedarf an, startet der Kern frisch und fuellt
-     * seinen Spiegel aus dem eigenen Inventar (sonst zaehlte das ganze Inventar als neu); geht er aus, wird das Zwischengemerkte verworfen.
+     * Braucht jemand die Funde aus dem Inventar (Profit Tracker, Rare-Loot-Inventarüberwachung, Schacht-Bilanz)? Nur dann rechnet der Kern
+     * mit: Von Haus aus ist alles davon aus, und dann kostet ein Inventar-Paket nichts. Geht der Bedarf an, startet der Kern frisch und füllt
+     * seinen Spiegel aus dem eigenen Inventar (sonst zählte das ganze Inventar als neu); geht er aus, wird das Zwischengemerkte verworfen.
      */
     static boolean bedarf() {
         boolean soll = bedarfFrage.getAsBoolean();
@@ -150,8 +150,8 @@ public final class KernAnschluss {
     }
 
     /**
-     * Setzt den Kern zurueck und gibt ihm den Stand des Spielerinventars (Container 0) als Ausgangslage: was schon im Inventar liegt, ist kein
-     * Zugang. Ohne Plaetze (nicht in einer Welt) bleibt es beim Zuruecksetzen; den Ausgangsstand liefert dann der naechste Komplettbestand.
+     * Setzt den Kern zurück und gibt ihm den Stand des Spielerinventars (Container 0) als Ausgangslage: was schon im Inventar liegt, ist kein
+     * Zugang. Ohne Plätze (nicht in einer Welt) bleibt es beim Zurücksetzen; den Ausgangsstand liefert dann der nächste Komplettbestand.
      */
     static void spiegelFuellen(Kern kern, long nr, List<Stapel> lokal) {
         kern.bei(new Ereignis.Welt(nr));
@@ -160,13 +160,13 @@ public final class KernAnschluss {
         }
     }
 
-    /** Nur fuer Tests: ersetzt die Frage nach dem Bedarf (null = wieder die Einstellungen) und setzt den Stand zurueck */
+    /** Nur für Tests: ersetzt die Frage nach dem Bedarf (null = wieder die Einstellungen) und setzt den Stand zurück */
     static void bedarfFuerTests(java.util.function.BooleanSupplier frage) {
         bedarfFrage = frage != null ? frage : com.shokiteufel.shokimod.data.FeatureGate::itemChanges;
         bedarfLief = false;
     }
 
-    /** Haelt das Protokoll im Einklang mit dem Schalter im Reiter Logs (von Haus aus aus): an = Datei offen, aus = zu. */
+    /** Hält das Protokoll im Einklang mit dem Schalter im Reiter Logs (von Haus aus aus): an = Datei offen, aus = zu. */
     static void protokollAbgleichen() {
         boolean soll = com.shokiteufel.shokimod.data.ModConfig.INSTANCE.logs.kernLog
                 || "an".equalsIgnoreCase(System.getProperty("shokimod.kern.protokoll", "").trim());
@@ -182,11 +182,11 @@ public final class KernAnschluss {
     private static void bei(PaketKopf kopf, Ereignis e) {
         KERN.uhr(kopf.nanos());
         KERN.bei(e);
-        // Der Takt der Pakete schliesst Drop-Zeilen, auf deren Platz-Update vergeblich gewartet wurde
+        // Der Takt der Pakete schließt Drop-Zeilen, auf deren Platz-Update vergeblich gewartet wurde
         ItemChanges.takt(kopf.laufendeNummer(), kopf.nanos());
     }
 
-    /** Ein Abonnent des Kerns: laeuft nur, wenn jemand die Funde braucht (siehe {@link #bedarf}) */
+    /** Ein Abonnent des Kerns: läuft nur, wenn jemand die Funde braucht (siehe {@link #bedarf}) */
     private static <P extends net.minecraft.network.protocol.Packet<?>> void abo(Class<P> typ, PaketPhase phase, String name,
                                                                                   com.shokiteufel.shokimod.paket.PaketAbonnent<? super P> abonnent) {
         PaketBus.abonnieren(typ, phase, name, (p, k) -> {
@@ -235,7 +235,7 @@ public final class KernAnschluss {
         });
     }
 
-    // ------------------------------------------------------------------ Uebersetzen
+    // ------------------------------------------------------------------ Übersetzen
 
     static Stapel stapel(ItemStack s) {
         return stapel(s, true);
@@ -243,7 +243,7 @@ public final class KernAnschluss {
 
     /**
      * @param eigenesInventar ob der Stapel aus dem Inventar des Spielers kommt (Fenster 0). Nur dort ist seine Namensfarbe die Seltenheit:
-     *                        Ein Menue faerbt Namen nach eigenem Geschmack, und die erste Farbe, die der Tracker merkte, stand dann fuer immer
+     *                        Ein Menü färbt Namen nach eigenem Geschmack, und die erste Farbe, die der Tracker merkte, stand dann für immer
      *                        falsch im Kasten (Gold Ingot in Cyan, User 20.11.)
      */
     static Stapel stapel(ItemStack s, boolean eigenesInventar) {
@@ -309,7 +309,7 @@ public final class KernAnschluss {
             return;
         }
         Entity tier = p.getEntity(client.level);
-        // Ein Spieler, ein Armorstand (Namensschild, Lebensbalken) oder eine unbekannte Entity laesst nichts fallen
+        // Ein Spieler, ein Armorstand (Namensschild, Lebensbalken) oder eine unbekannte Entity lässt nichts fallen
         if (tier instanceof LivingEntity && !(tier instanceof Player) && !(tier instanceof ArmorStand)) {
             bei(kopf, new Ereignis.MobTod(kopf.laufendeNummer(), tier.getId()));
         }

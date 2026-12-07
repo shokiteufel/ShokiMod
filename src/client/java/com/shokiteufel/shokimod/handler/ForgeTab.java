@@ -6,18 +6,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Das Forge-Widget der Tab-Liste lesen - ohne Minecraft-Klassen, damit es sich mit Beispielzeilen pruefen laesst.
+ * Das Forge-Widget der Tab-Liste lesen - ohne Minecraft-Klassen, damit es sich mit Beispielzeilen prüfen lässt.
  *
  * Hypixel schreibt es so: eine Zeile "Forges:", darunter je Platz eine Zeile "1) EMPTY", "3) LOCKED" oder
- * "2) Refined Diamond: 2h 15m", bei einem fertigen Stueck "2) Refined Diamond: Ready!". Es gibt sieben Plaetze;
+ * "2) Refined Diamond: 2h 15m", bei einem fertigen Stück "2) Refined Diamond: Ready!". Es gibt sieben Plätze;
  * 3 bis 7 sind bis zum Heart of the Mountain 3 bis 7 gesperrt. Das Format ist Skyblockers ForgeWidget abgelesen
  * (siehe CREDITS.md) und auf Hypixel hier noch nicht gesehen - darum meldet {@link ForgeTracker} unverstandene Zeilen
  * ins Log.
  *
- * Die Zeit steht dort auf die Minute AUFgerundet ("1h 14m" heisst mehr als 1h 13m und hoechstens 1h 14m): Ein frisch eingelegtes Stueck
- * steht sofort auf der vollen Dauer ("2h"; sieben von sieben Plaetzen in beiden Tests von Schiggy am 09.11.), und ein Wechsel auf "1h 13m"
+ * Die Zeit steht dort auf die Minute AUFgerundet ("1h 14m" heißt mehr als 1h 13m und höchstens 1h 14m): Ein frisch eingelegtes Stück
+ * steht sofort auf der vollen Dauer ("2h"; sieben von sieben Plätzen in beiden Tests von Schiggy am 09.11.), und ein Wechsel auf "1h 13m"
  * kommt genau in dem Augenblick, in dem die Restzeit 1h 13m erreicht. Unter einer Minute zeigt der Tab Sekunden ("4s", "8s", "10s"). Und die
- * Zeit laeuft nicht immer in Echtzeit: Beim Ghost-Farmen mit dem Gauntlet sprang die Anzeige alle 21 bis 27 Sekunden um eine Minute
+ * Zeit läuft nicht immer in Echtzeit: Beim Ghost-Farmen mit dem Gauntlet sprang die Anzeige alle 21 bis 27 Sekunden um eine Minute
  * (Mitschnitt, 13:17 bis 13:25), in Ruhe alle 60. {@link ForgeTracker} misst dieses Tempo an den Wechseln und rechnet die Zeit dazwischen
  * mit; {@link #erstSchaetzung} und {@link #nachWechsel} geben die Ankerpunkte.
  */
@@ -41,12 +41,12 @@ final class ForgeTab {
      * @param number  1 bis 7
      * @param item    der Gegenstand, leer bei EMPTY und LOCKED
      * @param shownMs die angezeigte Restzeit, nur bei RUNNING
-     * @param raw     die Zeile ohne die Nummer - fuer das Log, wenn sie unverstanden bleibt
+     * @param raw     die Zeile ohne die Nummer - für das Log, wenn sie unverstanden bleibt
      */
     record Slot(int number, Kind kind, String item, long shownMs, String raw) {
     }
 
-    /** Die Plaetze aus den Zeilen der Tab-Liste (ohne Farbcodes). Leer, wenn das Widget nicht da ist */
+    /** Die Plätze aus den Zeilen der Tab-Liste (ohne Farbcodes). Leer, wenn das Widget nicht da ist */
     static List<Slot> parse(List<String> lines) {
         List<Slot> out = new ArrayList<>();
         if (lines == null) return out;
@@ -77,7 +77,7 @@ final class ForgeTab {
         if (rest.equalsIgnoreCase("LOCKED")) return new Slot(number, Kind.LOCKED, "", 0L, rest);
         if (rest.equalsIgnoreCase("EMPTY")) return new Slot(number, Kind.EMPTY, "", 0L, rest);
 
-        // Am letzten ": " teilen: der Gegenstand koennte selbst einen Doppelpunkt enthalten, die Zeit nie
+        // Am letzten ": " teilen: der Gegenstand könnte selbst einen Doppelpunkt enthalten, die Zeit nie
         int cut = rest.lastIndexOf(": ");
         if (cut <= 0) return new Slot(number, Kind.UNKNOWN, "", 0L, rest);
         String item = rest.substring(0, cut).trim();
@@ -107,8 +107,8 @@ final class ForgeTab {
     }
 
     /**
-     * Die Aufloesung einer angezeigten Zeit: Minuten, wenn sie auf volle Minuten lautet, Sekunden, wenn Sekunden dabeistehen. Eine Anzeige
-     * von N Minuten heisst: mehr als N - 1 Minuten und hoechstens N. Ab einem Tag zaehlen Stunden.
+     * Die Auflösung einer angezeigten Zeit: Minuten, wenn sie auf volle Minuten lautet, Sekunden, wenn Sekunden dabeistehen. Eine Anzeige
+     * von N Minuten heißt: mehr als N - 1 Minuten und höchstens N. Ab einem Tag zählen Stunden.
      */
     static long unitOf(long shownMs) {
         if (shownMs % 60_000L != 0L) return 1000L;
@@ -119,7 +119,7 @@ final class ForgeTab {
 
     /**
      * Ab zwei Stunden zeigt der Tab nur noch volle Stunden - und rundet dabei AB, nicht auf: Im Mitschnitt vom 09.11. (17:03 bis 17:19) stand
-     * dort die ganze Zeit "2h", waehrend das Forge-Fenster "Time Remaining: 2h 20m 24s" nannte. "2h" heisst also: mindestens zwei, weniger als
+     * dort die ganze Zeit "2h", während das Forge-Fenster "Time Remaining: 2h 20m 24s" nannte. "2h" heißt also: mindestens zwei, weniger als
      * drei Stunden. Unter zwei Stunden steht wieder Stunde und Minute, und dort wird aufgerundet ("1h 59m").
      */
     static boolean nurStunden(long shownMs) {
@@ -127,16 +127,16 @@ final class ForgeTab {
     }
 
     /**
-     * Die erste Schaetzung der Restzeit, wenn die Tab-Liste jetzt {@code shownMs} nennt.
+     * Die erste Schätzung der Restzeit, wenn die Tab-Liste jetzt {@code shownMs} nennt.
      *
-     * Die wahre Restzeit liegt in (shown - Einheit, shown]. Eine bisherige Schaetzung, die darin liegt, bleibt; liegt sie darueber, gilt
-     * die obere Grenze; ohne brauchbare Schaetzung (nichts bekannt, oder sie lag darunter) gilt die Mitte. Der erste Wechsel der Anzeige
+     * Die wahre Restzeit liegt in (shown - Einheit, shown]. Eine bisherige Schätzung, die darin liegt, bleibt; liegt sie darüber, gilt
+     * die obere Grenze; ohne brauchbare Schätzung (nichts bekannt, oder sie lag darunter) gilt die Mitte. Der erste Wechsel der Anzeige
      * legt die Zeit danach genau fest.
      */
     static long erstSchaetzung(long previousRest, long shownMs) {
         long unit = unitOf(shownMs);
         if (nurStunden(shownMs)) {
-            // Abgerundet: die wahre Restzeit liegt in [shown, shown + 1h). Eine bisherige Schaetzung darin bleibt, eine darueber gilt als obere
+            // Abgerundet: die wahre Restzeit liegt in [shown, shown + 1h). Eine bisherige Schätzung darin bleibt, eine darüber gilt als obere
             // Grenze, sonst die Mitte
             long upper = shownMs + unit;
             if (previousRest >= shownMs && previousRest < upper) return previousRest;
@@ -150,8 +150,8 @@ final class ForgeTab {
     }
 
     /**
-     * Die Restzeit im Augenblick, in dem die Anzeige auf {@code shownMs} gewechselt ist: genau diese Zeit - abzueglich der Verspaetung, mit
-     * der der Tab den Wechsel meldet (er liefert die Zeilen im Abstand von etwa drei Sekunden, im Mittel also anderthalb zu spaet; bei
+     * Die Restzeit im Augenblick, in dem die Anzeige auf {@code shownMs} gewechselt ist: genau diese Zeit - abzüglich der Verspätung, mit
+     * der der Tab den Wechsel meldet (er liefert die Zeilen im Abstand von etwa drei Sekunden, im Mittel also anderthalb zu spät; bei
      * Sekundenanzeige die halbe Sekunde).
      */
     static long nachWechsel(long shownMs) {
@@ -160,7 +160,7 @@ final class ForgeTab {
 
     /**
      * Wie {@link #nachWechsel(long)}, mit dem Wert davor: Bei der abgerundeten Stundenanzeige wechselt "3h" auf "2h", wenn die Restzeit unter
-     * drei Stunden faellt - der Wechsel geschieht also bei {@code shown + 1h}, nicht bei {@code shown}.
+     * drei Stunden fällt - der Wechsel geschieht also bei {@code shown + 1h}, nicht bei {@code shown}.
      */
     static long nachWechsel(long vorherMs, long shownMs) {
         if (nurStunden(shownMs) && vorherMs >= shownMs + 3_600_000L) {

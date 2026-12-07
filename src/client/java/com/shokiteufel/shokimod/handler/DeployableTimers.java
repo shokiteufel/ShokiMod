@@ -25,35 +25,35 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Die Restzeit der Deployables in der Naehe, fuer den Zeitkasten - und zwar so, dass sie gleichmaessig herunterlaeuft.
+ * Die Restzeit der Deployables in der Nähe, für den Zeitkasten - und zwar so, dass sie gleichmäßig herunterläuft.
  *
- * <p>Hypixel schreibt die Zeit in den Namen des Ruestungsstaenders ("Plasmaflux 28s") und aendert den Namen nicht jede Sekunde:
- * Wer die Zahl so anzeigt, wie sie ankommt, sieht sie in Spruengen von drei, vier Sekunden springen. Hier wird die Zahl nur als
+ * <p>Hypixel schreibt die Zeit in den Namen des Rüstungsständers ("Plasmaflux 28s") und ändert den Namen nicht jede Sekunde:
+ * Wer die Zahl so anzeigt, wie sie ankommt, sieht sie in Sprüngen von drei, vier Sekunden springen. Hier wird die Zahl nur als
  * Messwert genommen: Jeder neue Wert legt fest, wann das Deployable endet, und die Anzeige rechnet zwischen den Messwerten selbst
- * herunter, nach der Uhr. Jeden Tick wird nachgesehen, ob der Staender eine neue Zahl traegt; die Suche nach neuen Staendern
- * (DeployableCountdown) laeuft alle zehn Ticks.
+ * herunter, nach der Uhr. Jeden Tick wird nachgesehen, ob der Ständer eine neue Zahl trägt; die Suche nach neuen Ständern
+ * (DeployableCountdown) läuft alle zehn Ticks.
  *
  * <p>Die Zahl ist auf eine Sekunde gerundet; ob Hypixel auf- oder abrundet, ist nicht bekannt. Das Ende wird deshalb eine halbe
- * Sekunde hinter die Zahl gelegt (die Mitte zwischen beiden Moeglichkeiten): Der Fehler ist hoechstens eine halbe Sekunde, in
+ * Sekunde hinter die Zahl gelegt (die Mitte zwischen beiden Möglichkeiten): Der Fehler ist höchstens eine halbe Sekunde, in
  * keiner Richtung mehr. Weicht ein neuer Messwert weniger als anderthalb Sekunden vom Ende ab, ist das Rundung - dann ruckt die
- * Anzeige nicht, die Schaetzung wandert nur zur Haelfte hin. Weicht er mehr ab, gilt der neue Wert.
+ * Anzeige nicht, die Schätzung wandert nur zur Hälfte hin. Weicht er mehr ab, gilt der neue Wert.
  *
- * <p>Der Flare traegt keine Zeit im Namen; sein Ende folgt aus dem Alter des Staenders in Ticks (wie bei der Warnung).
+ * <p>Der Flare trägt keine Zeit im Namen; sein Ende folgt aus dem Alter des Ständers in Ticks (wie bei der Warnung).
  *
- * <p>Eigene Deployables laufen weiter, auch wenn der Staender nicht mehr zu sehen ist (man ist weit weg gegangen): Das Ende steht
- * ja fest. Die anderer Spieler verschwinden mit ihrem Staender.
+ * <p>Eigene Deployables laufen weiter, auch wenn der Ständer nicht mehr zu sehen ist (man ist weit weg gegangen): Das Ende steht
+ * ja fest. Die anderer Spieler verschwinden mit ihrem Ständer.
  */
 public final class DeployableTimers {
 
-    /** Ein Flare haelt drei Minuten, in Ticks */
+    /** Ein Flare hält drei Minuten, in Ticks */
     private static final int FLARE_TICKS = 180 * 20;
-    /** Mehr als so viel weichen zwei Messwerte nur ab, wenn sich wirklich etwas geaendert hat - sonst ist es Rundung */
+    /** Mehr als so viel weichen zwei Messwerte nur ab, wenn sich wirklich etwas geändert hat - sonst ist es Rundung */
     private static final long ROUNDING_MILLIS = 1_500L;
     /** Das Ende liegt hinter der Zahl: die Mitte zwischen Auf- und Abrunden */
     private static final long HALF_SECOND = 500L;
     /** So lange bleibt ein abgelaufenes oder verschwundenes Deployable in der Liste, bevor es ausgetragen wird */
     private static final long GRACE_MILLIS = 1_500L;
-    /** So viel naeher als die Reichweite muss man wieder sein, damit die Zeile zurueckkommt - sonst flackert sie an der Grenze */
+    /** So viel näher als die Reichweite muss man wieder sein, damit die Zeile zurückkommt - sonst flackert sie an der Grenze */
     private static final double REACH_SLACK = 1.0;
     private static final Pattern COLOUR_CODE = Pattern.compile("§[0-9a-fk-or]");
 
@@ -61,7 +61,7 @@ public final class DeployableTimers {
     public record Row(String name, long remainingMs, boolean mine, double distance) {
     }
 
-    /** Ein Reichweiten-Ring: die Stelle des Deployables und wie weit es wirkt (Bloecke) */
+    /** Ein Reichweiten-Ring: die Stelle des Deployables und wie weit es wirkt (Blöcke) */
     public record Ring(double x, double y, double z, double range, boolean mine) {
     }
 
@@ -74,14 +74,14 @@ public final class DeployableTimers {
         long expiryAt;
         int lastSeconds = -1;
         boolean lost = false;
-        /** Wann sich die Zahl zuletzt geaendert hat - fuer das Protokoll: wie oft schreibt Hypixel den Namen um */
+        /** Wann sich die Zahl zuletzt geändert hat - für das Protokoll: wie oft schreibt Hypixel den Namen um */
         long changedAt = 0L;
-        /** Wann der Staender zum ersten Mal gesehen wurde - eine Chatzeile "previous ... removed" meint nie einen, der eben erst kam */
+        /** Wann der Ständer zum ersten Mal gesehen wurde - eine Chatzeile "previous ... removed" meint nie einen, der eben erst kam */
         long bornAt = 0L;
         double x, y, z;
-        /** Kein Staender dahinter: der Flare ist an seiner Rakete erkannt (siehe shot), die Zeit rechnet vom Schuss */
+        /** Kein Ständer dahinter: der Flare ist an seiner Rakete erkannt (siehe shot), die Zeit rechnet vom Schuss */
         boolean standless = false;
-        /** Wie weit das Deployable wirkt (Bloecke); 0: unbekannt, dann gilt es als in Reichweite */
+        /** Wie weit das Deployable wirkt (Blöcke); 0: unbekannt, dann gilt es als in Reichweite */
         double range = 0.0;
         /** Reicht es gerade bis zu mir? Mit einem Block Spiel an der Grenze (siehe reach) */
         boolean inRange = true;
@@ -93,12 +93,12 @@ public final class DeployableTimers {
         }
     }
 
-    /** Hoechstens so weit liegt ein neuer Staender vom alten entfernt, damit er als dessen Ersatz gilt (Bloecke) */
+    /** Höchstens so weit liegt ein neuer Ständer vom alten entfernt, damit er als dessen Ersatz gilt (Blöcke) */
     private static final double RESPAWN_REACH = 2.0;
 
-    /** Die Rakete eines Flares steigt auf, bevor der Staender da ist (gemessen: Staender 1,3 bis 1,7 s nach dem Rechtsklick gesehen) */
+    /** Die Rakete eines Flares steigt auf, bevor der Ständer da ist (gemessen: Ständer 1,3 bis 1,7 s nach dem Rechtsklick gesehen) */
     private static final long ROCKET_RISE_MILLIS = 1_000L;
-    /** Nummern fuer Eintraege ohne Staender: negativ, damit sie nie mit einer Entity-Nummer zusammenfallen */
+    /** Nummern für Einträge ohne Ständer: negativ, damit sie nie mit einer Entity-Nummer zusammenfallen */
     private static int standlessIds = 0;
 
     private static final Map<Integer, Timer> timers = new HashMap<>();
@@ -135,7 +135,7 @@ public final class DeployableTimers {
     // Messwerte
     // ==========================================
 
-    /** Ein neuer Messwert: Die Zahl, wie der Staender sie zeigt, legt das Ende fest */
+    /** Ein neuer Messwert: Die Zahl, wie der Ständer sie zeigt, legt das Ende fest */
     static void anchor(Timer t, int seconds, long now) {
         long target = now + seconds * 1000L + HALF_SECOND;
         if (t.lastSeconds < 0) {
@@ -154,14 +154,14 @@ public final class DeployableTimers {
     }
 
     /**
-     * Die Suche hat einen Staender gefunden (alle zehn Ticks). Legt ihn an oder frischt Besitz und Abstand auf.
+     * Die Suche hat einen Ständer gefunden (alle zehn Ticks). Legt ihn an oder frischt Besitz und Abstand auf.
      *
-     * Taucht statt eines Staenders, der gerade verschwunden ist, einer derselben Sorte an derselben Stelle auf (Hypixel schreibt
-     * den Namen dann nicht um, sondern setzt einen neuen Staender), erbt er dessen Besitz und loest ihn ab: Sonst waere das eigene
+     * Taucht statt eines Ständers, der gerade verschwunden ist, einer derselben Sorte an derselben Stelle auf (Hypixel schreibt
+     * den Namen dann nicht um, sondern setzt einen neuen Ständer), erbt er dessen Besitz und löst ihn ab: Sonst wäre das eigene
      * Deployable nach dem ersten Wechsel keins mehr.
      *
      * @param mine ob das Deployable von mir ist (siehe DeployableCountdown.owned)
-     * @return ob es von mir ist - auch dann, wenn es der Ersatz eines meiner Staender ist und owned() ihn nicht kennt
+     * @return ob es von mir ist - auch dann, wenn es der Ersatz eines meiner Ständer ist und owned() ihn nicht kennt
      */
     static boolean seen(ArmorStand stand, Reading reading, boolean mine, double distance, long now) {
         Timer t = timers.get(stand.getId());
@@ -180,13 +180,13 @@ public final class DeployableTimers {
                         mine ? "counts as mine" : "not mine",
                         before == null ? "" : ", replaces id " + before.id + (before.mine ? " (was mine)" : "")));
             }
-            // Man kann nur eines seiner Sorte draussen haben: Kommt ein neues, ist das alte weg - auch wenn sein Staender nur ausser Sicht ist
+            // Man kann nur eines seiner Sorte draussen haben: Kommt ein neues, ist das alte weg - auch wenn sein Ständer nur außer Sicht ist
             if (mine) dropOtherMine(reading.kind(), stand.getId(), "a new one of mine took its place");
         }
         t.x = stand.getX();
         t.y = stand.getY();
         t.z = stand.getZ();
-        // Wer einmal meiner war, bleibt es: owned() kennt einen Ersatzstaender nicht, und beim naechsten Durchgang soll er nicht wieder fremd sein
+        // Wer einmal meiner war, bleibt es: owned() kennt einen Ersatzständer nicht, und beim nächsten Durchgang soll er nicht wieder fremd sein
         t.mine |= mine;
         t.distance = distance;
         t.range = reading.range();
@@ -201,8 +201,8 @@ public final class DeployableTimers {
     }
 
     /**
-     * Ein Flare-Schuss, den die Rakete bestaetigt hat (siehe DeployableCountdown.Shot): ein eigener Eintrag ohne Staender, der drei Minuten
-     * vom Schuss an laeuft. Wird der Staender des Flares danach als meiner gelesen, loest er diesen Eintrag ab (dropOtherMine) und die Zeit
+     * Ein Flare-Schuss, den die Rakete bestätigt hat (siehe DeployableCountdown.Shot): ein eigener Eintrag ohne Ständer, der drei Minuten
+     * vom Schuss an läuft. Wird der Ständer des Flares danach als meiner gelesen, löst er diesen Eintrag ab (dropOtherMine) und die Zeit
      * folgt seinem Alter; wird er nie gelesen oder gilt er nicht als meiner, bleibt der Eintrag bis zum Ablauf - oder bis Hypixel schreibt,
      * dass der Flare weg ist. Ein neuer Schuss ersetzt den alten, man kann nur einen Flare draussen haben.
      */
@@ -226,16 +226,16 @@ public final class DeployableTimers {
         }
     }
 
-    /** Ein Staender gilt doch nicht als meiner (siehe DeployableCountdown.placedByMe): bleibt im Kasten nur im Modus "alle in der Naehe" */
+    /** Ein Ständer gilt doch nicht als meiner (siehe DeployableCountdown.placedByMe): bleibt im Kasten nur im Modus "alle in der Nähe" */
     static void revoke(int id) {
         Timer t = timers.get(id);
         if (t != null) t.mine = false;
     }
 
     /**
-     * Meine anderen Deployables dieser Sorte austragen: Man kann nur eines seiner Sorte draussen haben (Feesh fuehrt je Sorte genau eines).
+     * Meine anderen Deployables dieser Sorte austragen: Man kann nur eines seiner Sorte draussen haben (Feesh führt je Sorte genau eines).
      * Bis hierher blieben eigene, die nicht mehr zu sehen waren, bis zum Ablauf im Kasten stehen - auch wenn Hypixel sie beim Aufstellen eines
-     * neuen laengst entfernt hatte: vier SOS Flares im Kasten, obwohl nur einer draussen war.
+     * neuen längst entfernt hatte: vier SOS Flares im Kasten, obwohl nur einer draussen war.
      */
     private static void dropOtherMine(Kind kind, int keepId, String why) {
         for (Iterator<Timer> it = timers.values().iterator(); it.hasNext(); ) {
@@ -267,14 +267,14 @@ public final class DeployableTimers {
         }
     }
 
-    /** So jung ist ein Staender "neu": eine Zeile, die zeitgleich kommt, meint den Vorgaenger */
+    /** So jung ist ein Ständer "neu": eine Zeile, die zeitgleich kommt, meint den Vorgänger */
     private static final long NEW_MILLIS = 250L;
 
     // ==========================================
     // Jeden Tick
     // ==========================================
 
-    /** Jeden Tick: neue Zahlen der bekannten Staender lesen, Abgelaufene austragen */
+    /** Jeden Tick: neue Zahlen der bekannten Ständer lesen, Abgelaufene austragen */
     static void tick(Minecraft client, long now) {
         tickTime = now;
         if (client.level == null || client.player == null || !FeatureGate.deployableHud() || !GameState.Server.isSkyblock()) {
@@ -299,19 +299,19 @@ public final class DeployableTimers {
                 }
                 t.lost = true;
             }
-            // Der Abstand gilt von der Stelle des Deployables, auch wenn sein Staender nicht mehr zu sehen ist (man ist weggegangen):
-            // sonst bliebe der letzte Wert stehen, und die Zeile wuesste nie, dass man weit weg ist
+            // Der Abstand gilt von der Stelle des Deployables, auch wenn sein Ständer nicht mehr zu sehen ist (man ist weggegangen):
+            // sonst bliebe der letzte Wert stehen, und die Zeile wüsste nie, dass man weit weg ist
             t.distance = Math.sqrt(client.player.distanceToSqr(t.x, t.y, t.z));
             reach(t);
-            // Abgelaufen, oder verschwunden und nicht mein eigenes (das zaehlt weiter, bis es ablaeuft)
+            // Abgelaufen, oder verschwunden und nicht mein eigenes (das zählt weiter, bis es abläuft)
             boolean over = now > t.expiryAt + GRACE_MILLIS;
             if (over || (t.lost && !t.mine)) it.remove();
         }
     }
 
     /**
-     * Reicht das Deployable bis zu mir? Wer weiter weg steht als seine Wirkung reicht (Laterne 30 Bloecke), hat nichts davon: Die
-     * Zeile verschwindet aus dem Kasten und kommt wieder, wenn man naeher ist. Die Zeit laeuft die ganze Zeit weiter.
+     * Reicht das Deployable bis zu mir? Wer weiter weg steht als seine Wirkung reicht (Laterne 30 Blöcke), hat nichts davon: Die
+     * Zeile verschwindet aus dem Kasten und kommt wieder, wenn man näher ist. Die Zeit läuft die ganze Zeit weiter.
      */
     private static void reach(Timer t) {
         if (t.range <= 0.0) {
@@ -327,7 +327,7 @@ public final class DeployableTimers {
         }
     }
 
-    /** Ein Staender derselben Sorte an der Stelle eines gerade verschwundenen - dessen Ersatz ist der neue (siehe seen) */
+    /** Ein Ständer derselben Sorte an der Stelle eines gerade verschwundenen - dessen Ersatz ist der neue (siehe seen) */
     private static Timer replacedBy(ArmorStand stand, Kind kind) {
         Timer best = null;
         double bestDistance = RESPAWN_REACH * RESPAWN_REACH;
@@ -345,7 +345,7 @@ public final class DeployableTimers {
         return best;
     }
 
-    /** Was der Zeitkasten gerade weiss, in einer Zeile - fuer das Protokoll */
+    /** Was der Zeitkasten gerade weiß, in einer Zeile - für das Protokoll */
     static String describe(long now) {
         if (timers.isEmpty()) return "no timers";
         StringBuilder out = new StringBuilder();
@@ -379,13 +379,13 @@ public final class DeployableTimers {
     // Die Zeilen
     // ==========================================
 
-    /** Was der Kasten zeigt: nach Einstellung die eigenen oder alle in der Naehe, das nahste Ende zuerst */
+    /** Was der Kasten zeigt: nach Einstellung die eigenen oder alle in der Nähe, das nahste Ende zuerst */
     public static List<Row> rows(long now) {
         DeployableHudCategory c = cfg();
         List<Row> out = new ArrayList<>();
         if (c == null || !c.enabled) return out;
         boolean own = c.mode == ModConfig.DeployableHudMode.OWN;
-        // Im Mineshaft zaehlt die Reichweite nicht: Die Laterne wirkt dort fuer den ganzen Schacht, und wichtig ist nur noch die Zeit
+        // Im Mineshaft zählt die Reichweite nicht: Die Laterne wirkt dort für den ganzen Schacht, und wichtig ist nur noch die Zeit
         boolean shaft = MiningState.inShaft();
         for (Timer t : timers.values()) {
             if (own ? !t.mine : (!t.mine && t.distance > c.nearbyRange)) continue;
@@ -401,8 +401,8 @@ public final class DeployableTimers {
 
     /**
      * Die Ringe, die gezeichnet werden: zu jedem Deployable, das der Kasten kennt und das eine Reichweite hat - nach Einstellung die eigenen
-     * oder alle in der Naehe, wie im Kasten. Unabhaengig davon, ob der Kasten an ist und ob man gerade in der Reichweite steht: Der Ring soll
-     * ja zeigen, wo sie endet. Im Mineshaft gibt es keinen, dort wirkt die Laterne fuer den ganzen Schacht und nur die Zeit zaehlt.
+     * oder alle in der Nähe, wie im Kasten. Unabhängig davon, ob der Kasten an ist und ob man gerade in der Reichweite steht: Der Ring soll
+     * ja zeigen, wo sie endet. Im Mineshaft gibt es keinen, dort wirkt die Laterne für den ganzen Schacht und nur die Zeit zählt.
      */
     public static List<Ring> rings(long now) {
         DeployableHudCategory c = cfg();

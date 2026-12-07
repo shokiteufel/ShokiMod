@@ -21,18 +21,18 @@ import org.slf4j.Logger;
  * <p>Das Problem: Vanilla ruft bei jedem eingehenden Paket erst im Netzwerk-Thread {@code handle} auf. Die meisten Handler
  * stellen das Paket dabei in die Warteschlange des {@code PacketProcessor} (dort greift {@link PaketAbgriff} ein). Einige
  * tun das nicht und erledigen alles gleich im Netzwerk-Thread: ChunkBatchStart/Finished, KeepAlive, PongResponse,
- * DebugSample, PlayerCombatEnter/End, LowDiskSpaceWarning, Disconnect, Custom Payloads unbekannter Kanaele und die meisten
- * Pakete der Login- und Konfigurationsphase. Der Bus sieht sie auf dem ueblichen Weg nie.
+ * DebugSample, PlayerCombatEnter/End, LowDiskSpaceWarning, Disconnect, Custom Payloads unbekannter Kanäle und die meisten
+ * Pakete der Login- und Konfigurationsphase. Der Bus sieht sie auf dem üblichen Weg nie.
  *
- * <p>Die Loesung, ohne das Verhalten des Spiels zu aendern: Zwei Mixins ({@code ConnectionMixin}, {@code PacketProcessorMixin})
+ * <p>Die Lösung, ohne das Verhalten des Spiels zu ändern: Zwei Mixins ({@code ConnectionMixin}, {@code PacketProcessorMixin})
  * merken sich im Netzwerk-Thread je Paket, ob das Spiel es eingereiht hat. Wenn nicht, stellt {@link #ende} einen
- * <b>eigenen</b> Eintrag ({@link Aufgabe}) in dieselbe Warteschlange. Er traegt das Paket nur als Nutzlast; wenn der
+ * <b>eigenen</b> Eintrag ({@link Aufgabe}) in dieselbe Warteschlange. Er trägt das Paket nur als Nutzlast; wenn der
  * Haupt-Thread ihn abarbeitet, meldet er es dem Bus. Weil die Warteschlange eine FIFO ist, steht der Eintrag genau dort,
- * wo das Paket angekommen ist, zwischen den uebrigen Paketen. Das Paket selbst wird nicht noch einmal bearbeitet und nichts
- * wird verzoegert oder verschluckt.
+ * wo das Paket angekommen ist, zwischen den übrigen Paketen. Das Paket selbst wird nicht noch einmal bearbeitet und nichts
+ * wird verzögert oder verschluckt.
  *
  * <p>Absturzschutz: Die Hooks fangen alles. Der Eintrag wirft nie (Vanilla macht aus einer Ausnahme in einem Paket-Handler
- * einen Absturzbericht). Nach {@value #MAX_FEHLER} Fehlern schaltet sich dieser Weg ab; der Rest laeuft weiter.
+ * einen Absturzbericht). Nach {@value #MAX_FEHLER} Fehlern schaltet sich dieser Weg ab; der Rest läuft weiter.
  */
 public final class PaketDirekt {
     private static final Logger LOG = LogUtils.getLogger();
@@ -41,7 +41,7 @@ public final class PaketDirekt {
     private static volatile boolean aus;
     private static final Hoerer HOERER = new Hoerer();
 
-    /** Je Netzwerk-Thread: Wurde das Paket eingereiht, und in welcher Phase war der Empfaenger, bevor er es bearbeitete? */
+    /** Je Netzwerk-Thread: Wurde das Paket eingereiht, und in welcher Phase war der Empfänger, bevor er es bearbeitete? */
     private static final class Zustand {
         Packet<?> eingereiht;
         ConnectionProtocol protokoll;
@@ -49,7 +49,7 @@ public final class PaketDirekt {
 
     private static final ThreadLocal<Zustand> ZUSTAND = ThreadLocal.withInitial(Zustand::new);
 
-    /** Wohin die eigenen Eintraege gehen. Im Spiel immer die Warteschlange des Haupt-Threads; nur Tests ersetzen das. */
+    /** Wohin die eigenen Einträge gehen. Im Spiel immer die Warteschlange des Haupt-Threads; nur Tests ersetzen das. */
     @FunctionalInterface
     interface Warteschlange {
         void einreihen(Aufgabe aufgabe);
@@ -68,7 +68,7 @@ public final class PaketDirekt {
         return hauptThread.getAsBoolean();
     }
 
-    /** Nur fuer Tests: ersetzt Warteschlange und Thread-Pruefung (null = wieder die des Spiels). */
+    /** Nur für Tests: ersetzt Warteschlange und Thread-Prüfung (null = wieder die des Spiels). */
     static void ersetzenFuerTests(Warteschlange neueWarteschlange, BooleanSupplier neuerHauptThread) {
         warteschlange = neueWarteschlange != null ? neueWarteschlange
                 : aufgabe -> Minecraft.getInstance().packetProcessor().scheduleIfPossible(HOERER, aufgabe);
@@ -76,7 +76,7 @@ public final class PaketDirekt {
                 : () -> Minecraft.getInstance().packetProcessor().isSameThread();
     }
 
-    /** Netzwerk-Thread, Beginn von {@code Connection.channelRead0}: merkt die Phase des Empfaengers vor der Bearbeitung. */
+    /** Netzwerk-Thread, Beginn von {@code Connection.channelRead0}: merkt die Phase des Empfängers vor der Bearbeitung. */
     public static void beginn(PacketListener empfaenger) {
         try {
             Zustand z = ZUSTAND.get();
@@ -118,7 +118,7 @@ public final class PaketDirekt {
 
     /**
      * Reiht ein Paket als eigenen Eintrag in die Warteschlange des Haupt-Threads ein (von jedem Thread aus). Wirft nie.
-     * Auch fuer ausgehende Pakete, die nicht der Haupt-Thread sendet (zum Beispiel der Verbindungsaufbau).
+     * Auch für ausgehende Pakete, die nicht der Haupt-Thread sendet (zum Beispiel der Verbindungsaufbau).
      */
     static void einreihen(Packet<?> paket, PaketRichtung richtung, ConnectionProtocol protokoll) {
         try {
@@ -127,17 +127,17 @@ public final class PaketDirekt {
             }
             warteschlange.einreihen(new Aufgabe(paket, richtung, protokoll));
         } catch (RejectedExecutionException e) {
-            // Das Spiel faehrt herunter: nichts mehr zu melden
+            // Das Spiel fährt herunter: nichts mehr zu melden
         } catch (Throwable t) {
             fehler(t);
         }
     }
 
-    /** Zaehlt einen Fehler dieses Wegs (von jedem Thread aus); ab {@value #MAX_FEHLER} wird er abgeschaltet. */
+    /** Zählt einen Fehler dieses Wegs (von jedem Thread aus); ab {@value #MAX_FEHLER} wird er abgeschaltet. */
     static void fehler(Throwable t) {
         int n = FEHLER.incrementAndGet();
         if (n <= 3) {
-            LOG.error("ShokiMod Pakete: Fehler im Direktweg (das Spiel bearbeitet das Paket unveraendert weiter), Fehler {}", n, t);
+            LOG.error("ShokiMod Pakete: Fehler im Direktweg (das Spiel bearbeitet das Paket unverändert weiter), Fehler {}", n, t);
         }
         if (n >= MAX_FEHLER && !aus) {
             aus = true;
@@ -155,7 +155,7 @@ public final class PaketDirekt {
         return FEHLER.get();
     }
 
-    /** Nur fuer Tests. */
+    /** Nur für Tests. */
     static void zuruecksetzenFuerTests() {
         aus = false;
         FEHLER.set(0);
@@ -164,7 +164,7 @@ public final class PaketDirekt {
     // ------------------------------------------------------------------ der eigene Warteschlangeneintrag
 
     /**
-     * Der Empfaenger des eigenen Eintrags. Tut nichts ausser: nie einen Fehler weitergeben. (Vanilla wirft sonst bei einer
+     * Der Empfänger des eigenen Eintrags. Tut nichts außer: nie einen Fehler weitergeben. (Vanilla wirft sonst bei einer
      * Ausnahme im Handler einen Absturzbericht.)
      */
     public static final class Hoerer implements PacketListener {
@@ -194,7 +194,7 @@ public final class PaketDirekt {
         }
     }
 
-    /** Der eigene Eintrag: traegt ein bereits bearbeitetes oder ausgehendes Paket zum Bus. */
+    /** Der eigene Eintrag: trägt ein bereits bearbeitetes oder ausgehendes Paket zum Bus. */
     public static final class Aufgabe implements Packet<Hoerer> {
         private static final PacketType<Aufgabe> TYP =
                 new PacketType<>(PacketFlow.CLIENTBOUND, Identifier.fromNamespaceAndPath("shokimod", "verkehr_direkt"));

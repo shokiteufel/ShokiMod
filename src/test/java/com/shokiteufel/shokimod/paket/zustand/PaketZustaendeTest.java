@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prueft die Anmeldung der Spiegel am Bus mit echten Paket-Objekten: Pakete gehen durch den Abgriff, am Ende steht der
+ * Prüft die Anmeldung der Spiegel am Bus mit echten Paket-Objekten: Pakete gehen durch den Abgriff, am Ende steht der
  * nachgebaute Zustand. So wie sie Hypixel schickt: Ziel, Anzeige, Teams mit dem Text, Punkte mit unsichtbaren Namen.
  */
 class PaketZustaendeTest {

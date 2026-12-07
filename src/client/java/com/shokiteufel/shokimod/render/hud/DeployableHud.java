@@ -10,9 +10,9 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Der Zeitkasten der Deployables: wie lange die eigenen - oder alle in der Naehe - noch halten, das naechste Ende zuerst.
+ * Der Zeitkasten der Deployables: wie lange die eigenen - oder alle in der Nähe - noch halten, das nächste Ende zuerst.
  *
- * Die Zeit rechnet {@link DeployableTimers} aus den Messwerten der Staender und laeuft gleichmaessig herunter; der Kasten wird mit jedem
+ * Die Zeit rechnet {@link DeployableTimers} aus den Messwerten der Ständer und läuft gleichmäßig herunter; der Kasten wird mit jedem
  * Tick neu gebaut (siehe SafariHud), damit die Zehntel nicht im Viertelsekundentakt springen. Gelb ab 30, rot ab 10 Sekunden.
  * Im HUD-Editor stehen zwei Beispielzeilen da, sonst liesse sich der Kasten nie setzen.
  */
@@ -28,7 +28,7 @@ public final class DeployableHud {
         return ModConfig.INSTANCE.deployables.hud;
     }
 
-    /** Ist gerade der HUD-Editor offen? Die eine Stelle, die je Minecraft-Version anders heisst (26.1: screen, 26.2/26.3: gui.screen()) */
+    /** Ist gerade der HUD-Editor offen? Die eine Stelle, die je Minecraft-Version anders heißt (26.1: screen, 26.2/26.3: gui.screen()) */
     private static boolean editorOpen() {
         return Minecraft.getInstance().gui.screen() instanceof com.shokiteufel.shokimod.gui.HudEditorScreen;
     }
@@ -61,7 +61,7 @@ public final class DeployableHud {
         }
         boolean own = c.mode == ModConfig.DeployableHudMode.OWN;
         for (Row row : rows) {
-            // Im Modus "alle in der Naehe" sind die eigenen golden, die der anderen grau
+            // Im Modus "alle in der Nähe" sind die eigenen golden, die der anderen grau
             int label = own || row.mine() ? HudColours.GOLD : HudColours.GRAY;
             panel.pair(row.name(), DeployableTimers.format(row.remainingMs(), c.tenths), label, colourFor(row.remainingMs()));
         }

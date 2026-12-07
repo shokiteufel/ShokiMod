@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * Derselbe Einsprung wie in {@code ConnectionMixin} ({@code sendPacket}, die eine Stelle, durch die jedes gesendete Paket geht), nur dass dieser
  * das Senden verhindern kann. Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0): Passt die Stelle in einer anderen Version
- * nicht, laeuft die Mod ohne dieses Auslassen weiter.
+ * nicht, läuft die Mod ohne dieses Auslassen weiter.
  */
 @Mixin(Connection.class)
 public abstract class DoppelklickMixin {

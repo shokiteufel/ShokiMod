@@ -7,10 +7,10 @@ import java.util.Locale;
 
 /**
  * Inventory > Search overlay: die Regeln, rein (keine Minecraft-Typen) - welches Schild ein Suchschild ist, wo es aufging, was vorgeschlagen wird, wie der Text auf die zwei Zeilen
- * des Schildes kommt und wie der Verlauf gefuehrt wird.
+ * des Schildes kommt und wie der Verlauf geführt wird.
  *
  * <p>Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code LocalPlayerMixin}, am Klon gelesen, Stand 23.11.2026). Von dort stammen die Kennzeichen und
- * die Grenzen: Das Suchschild von Hypixel hat in der vierten Zeile "Enter query", die ersten beiden Zeilen nimmt die Eingabe (je bis zu fuenfzehn Zeichen); wo es aufging, sagt
+ * die Grenzen: Das Suchschild von Hypixel hat in der vierten Zeile "Enter query", die ersten beiden Zeilen nimmt die Eingabe (je bis zu fünfzehn Zeichen); wo es aufging, sagt
  * der Titel des Fensters dahinter ("Auction", "Cosmetics", "Bazaar"). Die Umsetzung ist eigene Arbeit.
  */
 public final class SearchOverlayRules {
@@ -21,7 +21,7 @@ public final class SearchOverlayRules {
         BAZAAR
     }
 
-    /** Die Eingabe fuellt zwei Zeilen zu je so vielen Zeichen */
+    /** Die Eingabe füllt zwei Zeilen zu je so vielen Zeichen */
     public static final int SIGN_LINE = 15;
     /** So lang darf die Suche sein: zwei Zeilen des Schildes */
     public static final int MAX_SEARCH = 30;
@@ -31,20 +31,20 @@ public final class SearchOverlayRules {
     private SearchOverlayRules() {
     }
 
-    /** Ist das ein Suchschild von SkyBlock? {@code lines} sind die vier Zeilen des Schildes; die vierte traegt "Enter query" */
+    /** Ist das ein Suchschild von SkyBlock? {@code lines} sind die vier Zeilen des Schildes; die vierte trägt "Enter query" */
     public static boolean isSearchSign(String[] lines) {
         if (lines == null || lines.length < 4 || lines[3] == null) return false;
         return QUERY_PROMPT.equalsIgnoreCase(lines[3].trim());
     }
 
     /**
-     * Wo wurde das Schild aufgemacht - und soll das Overlay es uebernehmen?
+     * Wo wurde das Schild aufgemacht - und soll das Overlay es übernehmen?
      *
      * @param title    der Titel des Fensters hinter dem Schild (Basar, Auktionshaus ...)
      * @param bazaar   Einstellung "Enable for Bazaar"
      * @param auction  Einstellung "Enable for Auction House"
      * @param cosmetic Einstellung "Enable for Ironman Cosmetics Auction House"
-     * @return der Ort, oder null, wenn das Schild unberuehrt bleibt
+     * @return der Ort, oder null, wenn das Schild unberührt bleibt
      */
     public static Place placeFor(String title, boolean bazaar, boolean auction, boolean cosmetic) {
         if (title == null) return null;
@@ -54,11 +54,11 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Vorschlaege zur Eingabe: Namen, in denen sie vorkommt (Gross und Klein egal) - erst die, die damit beginnen, dann die, in denen ein Wort damit beginnt, dann der Rest;
+     * Die Vorschläge zur Eingabe: Namen, in denen sie vorkommt (Groß und Klein egal) - erst die, die damit beginnen, dann die, in denen ein Wort damit beginnt, dann der Rest;
      * innerhalb einer Gruppe bleibt die Reihenfolge der Liste (die ist alphabetisch).
      *
      * @param names die Namen, alphabetisch
-     * @param max   so viele hoechstens; 0 oder weniger: keine
+     * @param max   so viele höchstens; 0 oder weniger: keine
      */
     public static List<String> suggestions(Collection<String> names, String search, int max) {
         if (names == null || search == null || max <= 0) return List.of();
@@ -87,8 +87,8 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Suche auf die zwei Eingabezeilen des Schildes: bis fuenfzehn Zeichen in die erste, sonst am letzten Leerzeichen davor getrennt - nie mitten im Wort. Ein Wort ohne
-     * Leerzeichen, das laenger ist, wird nach fuenfzehn Zeichen abgeschnitten. Was in die zweite Zeile nicht passt, entfaellt.
+     * Die Suche auf die zwei Eingabezeilen des Schildes: bis fünfzehn Zeichen in die erste, sonst am letzten Leerzeichen davor getrennt - nie mitten im Wort. Ein Wort ohne
+     * Leerzeichen, das länger ist, wird nach fünfzehn Zeichen abgeschnitten. Was in die zweite Zeile nicht passt, entfällt.
      *
      * @return zwei Zeilen: die erste und die zweite (leer, wenn eine reicht)
      */
@@ -101,8 +101,8 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Suche, wie sie auf das Schild geschickt wird. Beginnt sie mit "null", setzt Skyblocker sie in Anfuehrungszeichen (sein Kommentar: die Suche gehe nicht, wenn die Eingabe
-     * vom Schild "null" enthalte - gemeint sind Gegenstaende wie "Null Ovoid"); hier ebenso, am Spiel ungeprueft.
+     * Die Suche, wie sie auf das Schild geschickt wird. Beginnt sie mit "null", setzt Skyblocker sie in Anführungszeichen (sein Kommentar: die Suche gehe nicht, wenn die Eingabe
+     * vom Schild "null" enthalte - gemeint sind Gegenstände wie "Null Ovoid"); hier ebenso, am Spiel ungeprüft.
      */
     public static String forSign(String search) {
         String s = search == null ? "" : search.trim();
@@ -110,7 +110,7 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Eingabe, die ein Schild schon traegt: die ersten beiden Zeilen, mit einem Leerzeichen dazwischen (Einstellung "Keep previous searches").
+     * Die Eingabe, die ein Schild schon trägt: die ersten beiden Zeilen, mit einem Leerzeichen dazwischen (Einstellung "Keep previous searches").
      */
     public static String previousSearch(String first, String second) {
         String a = first == null ? "" : first;
@@ -120,8 +120,8 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Der Verlauf nach einer Suche: die neue vorn (steht sie schon drin, rueckt sie nach vorn, statt doppelt zu stehen), nicht laenger als {@code length}. Gibt eine neue Liste
-     * zurueck; die alte bleibt, wie sie ist. Eine leere Suche aendert nichts.
+     * Der Verlauf nach einer Suche: die neue vorn (steht sie schon drin, rückt sie nach vorn, statt doppelt zu stehen), nicht länger als {@code length}. Gibt eine neue Liste
+     * zurück; die alte bleibt, wie sie ist. Eine leere Suche ändert nichts.
      */
     public static List<String> addToHistory(List<String> history, String search, int length) {
         List<String> out = new ArrayList<>();

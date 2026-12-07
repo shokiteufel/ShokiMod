@@ -20,17 +20,17 @@ import java.util.regex.Pattern;
 
 /**
  * Pest timer (Garden > Pest Timer, seit 2.9.8): wie lange das letzte Pest her ist, wie lange der Spawn-Cooldown noch dauert, eine Warnung kurz vor dem Ende - und auf Wunsch ein
- * eigener Cooldown, der ab dem Spawn zaehlt.
+ * eigener Cooldown, der ab dem Spawn zählt.
  *
- * <p>Wunsch des Users (3.12.): "fuer den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert uebernehmen und die Funktion 'Custom Pest Cooldown' - 70 Sekunden bei
+ * <p>Wunsch des Users (3.12.): "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion 'Custom Pest Cooldown' - 70 Sekunden bei
  * Finnegan mit dem Pest-CD-Perk, 130 ohne den Perk - als Beschreibung". Nachgesehen bei SkyHanni ({@code PestSpawnTimer}, {@code PestTimerConfig}; am Klon gelesen): Der Kasten zeigt
  * "Last pest spawned: 8s ago" und "Pest Cooldown: 1m 8s"; die Warnung kommt eine einstellbare Zeit vor dem Ende ("Warn Before Cooldown End", 5 s) oder, wenn sie ausfiel, beim Ende;
- * "Custom Pest Cooldown" ersetzt die Zeit aus der Tab-Liste durch Spawn plus eine feste Zeit (mit dem Perk "Pest Eradicator" von Finnegan eine kuerzere). Uebernommen sind das Verhalten
+ * "Custom Pest Cooldown" ersetzt die Zeit aus der Tab-Liste durch Spawn plus eine feste Zeit (mit dem Perk "Pest Eradicator" von Finnegan eine kürzere). Übernommen sind das Verhalten
  * und die Muster der Zeilen, nicht der Code.
  *
  * <p><b>Woher die Zahlen kommen:</b> der Spawn aus der Chatzeile ("GROSS! A Pest has appeared in Plot - 4!", "YUCK! 4 Pest have spawned in The Barn!" - die Zeile "While you were
- * offline" zaehlt nicht), der Cooldown aus dem Widget "Pests" der Tab-Liste ({@link PestCooldownTab}), der Perk aus der Wahl-API ({@link SkyBlockYear#hasPerk}: der Perk des
- * Buergermeisters oder des Ministers). Ohne das Widget (mit /widget einzuschalten) gibt es keinen Cooldown zu lesen; mit "Custom Pest Cooldown" geht es auch ohne, sobald ein Pest
+ * offline" zählt nicht), der Cooldown aus dem Widget "Pests" der Tab-Liste ({@link PestCooldownTab}), der Perk aus der Wahl-API ({@link SkyBlockYear#hasPerk}: der Perk des
+ * Bürgermeisters oder des Ministers). Ohne das Widget (mit /widget einzuschalten) gibt es keinen Cooldown zu lesen; mit "Custom Pest Cooldown" geht es auch ohne, sobald ein Pest
  * entstanden ist.
  *
  * <p><b>Anders als SkyHanni:</b> Die Warnung ist eine Chatzeile und ein Ton (wie die Erinnerung an volle Pest-Fallen), kein Titel auf dem Bildschirm; es gibt keine Wiederholung der
@@ -45,7 +45,7 @@ public final class PestTimer {
     /** Die Zeile bei mehreren: "YUCK! 4 (Zeichen) Pest have spawned in Plot - 14!" */
     private static final Pattern MANY = Pattern.compile("^\\w+! (\\d+)\\s+(?:[^\\s\\w]\\s+)?Pests? have spawned in (?:Plot - .+|The Barn)!");
 
-    /** Der Perk von Finnegan, der den Spawn-Cooldown kuerzt */
+    /** Der Perk von Finnegan, der den Spawn-Cooldown kürzt */
     static final String PERK = "Pest Eradicator";
     /** So alt darf die letzte Ablesung des Widgets sein, damit der Spieler noch im Garden gilt */
     private static final long WIDGET_FRESH_MILLIS = 15_000L;
@@ -115,7 +115,7 @@ public final class PestTimer {
     }
 
     /**
-     * Rein: Muss jetzt gewarnt werden? Nur, wenn das Ende bekannt ist ({@code endAt} groesser 0) und noch nicht gewarnt wurde: kurz vor dem Ende ({@code warnBeforeSeconds}) mit
+     * Rein: Muss jetzt gewarnt werden? Nur, wenn das Ende bekannt ist ({@code endAt} größer 0) und noch nicht gewarnt wurde: kurz vor dem Ende ({@code warnBeforeSeconds}) mit
      * {@link Alert#SOON}, ist das Ende schon da, mit {@link Alert#EXPIRED}.
      */
     static Alert alertFor(long now, long endAt, boolean alerted, int warnBeforeSeconds) {
@@ -159,7 +159,7 @@ public final class PestTimer {
     }
 
     /**
-     * Eine Ablesung des Widgets: Bei einer Zeit zaehlt das Widget - mit "Custom Pest Cooldown" und einem bekannten Spawn aber dessen eigene Zeit (Spawn plus Cooldown). "READY" und
+     * Eine Ablesung des Widgets: Bei einer Zeit zählt das Widget - mit "Custom Pest Cooldown" und einem bekannten Spawn aber dessen eigene Zeit (Spawn plus Cooldown). "READY" und
      * "MAX PESTS" lassen das Ende weg. Beginnt ein neuer Cooldown, nachdem schon gewarnt wurde (mehr als die Vorwarnzeit plus zwei Sekunden bis zum Ende), gilt die Warnung wieder.
      */
     static void applyReading(PestCooldownTab.Reading reading, long now, long customMillis, int warnBeforeSeconds) {
@@ -195,7 +195,7 @@ public final class PestTimer {
         perkTicks = 0;
     }
 
-    /** Alles vergessen - beim Verlassen und in Pruefungen */
+    /** Alles vergessen - beim Verlassen und in Prüfungen */
     static void reset() {
         resetVisit();
         widgetSeen = false;
@@ -223,7 +223,7 @@ public final class PestTimer {
         return alerted;
     }
 
-    /** Nur fuer Pruefungen: so tun, als sei gewarnt worden (das tut sonst der Tick) */
+    /** Nur für Prüfungen: so tun, als sei gewarnt worden (das tut sonst der Tick) */
     static void markAlerted() {
         alerted = true;
     }
@@ -278,7 +278,7 @@ public final class PestTimer {
             resetVisit();
             wasInGarden = true;
         } else if (!garden) {
-            // Draussen gilt auch das Widget nicht mehr: Wer zurueckkommt und es ausgeschaltet hat, soll den Hinweis sehen
+            // Draussen gilt auch das Widget nicht mehr: Wer zurückkommt und es ausgeschaltet hat, soll den Hinweis sehen
             wasInGarden = false;
             widgetSeen = false;
             return;
@@ -310,7 +310,7 @@ public final class PestTimer {
         sound(client);
     }
 
-    /** Der Ton: die gewaehlte Datei, sonst das eingebaute Pling - eine stumme Warnung ist schlimmer als eine mit dem falschen Ton */
+    /** Der Ton: die gewählte Datei, sonst das eingebaute Pling - eine stumme Warnung ist schlimmer als eine mit dem falschen Ton */
     private static void sound(Minecraft client) {
         ModConfig.GardenPestTimerCategory c = cfg();
         if (!c.sound) return;

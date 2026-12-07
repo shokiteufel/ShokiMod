@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Zahlen hinter den Kill-Zeiten: persoenlicher Rang und Bestzeit, der Durchschnitt der Sitzung und die Schreibweise. Keine
+ * Die Zahlen hinter den Kill-Zeiten: persönlicher Rang und Bestzeit, der Durchschnitt der Sitzung und die Schreibweise. Keine
  * Minecraft-Typen.
  *
  * <p>Die Zeiten eines Bosses (Name und Stufe) liegen aufsteigend in einer Liste, die schnellste zuerst; so ist der Rang die Stelle, an
@@ -19,9 +19,9 @@ public final class SlayerKillStats {
 
     /** So viele Zeiten je Boss bleiben gespeichert; die langsamsten fallen weg */
     public static final int KEEP = 500;
-    /** Was schneller ist, kann kein Kampf sein (falsch erkannter Beginn): nicht zaehlen */
+    /** Was schneller ist, kann kein Kampf sein (falsch erkannter Beginn): nicht zählen */
     public static final long MIN_MILLIS = 500L;
-    /** Was laenger ist, ist kein Kampf, sondern ein verlorener Beginn: nicht zaehlen */
+    /** Was länger ist, ist kein Kampf, sondern ein verlorener Beginn: nicht zählen */
     public static final long MAX_MILLIS = 30L * 60_000L;
 
     public static final String BEST_TEXT = "!!NEW PERSONAL BEST!!";
@@ -40,15 +40,15 @@ public final class SlayerKillStats {
     private SlayerKillStats() {
     }
 
-    /** Ist die Zeit eine glaubwuerdige Kampfzeit? */
+    /** Ist die Zeit eine glaubwürdige Kampfzeit? */
     public static boolean plausible(long millis) {
         return millis >= MIN_MILLIS && millis <= MAX_MILLIS;
     }
 
     /**
-     * Sortiert die Zeit in die Liste ein und sagt, wo sie steht. Die Liste bleibt aufsteigend und hoechstens {@link #KEEP} lang.
+     * Sortiert die Zeit in die Liste ein und sagt, wo sie steht. Die Liste bleibt aufsteigend und höchstens {@link #KEEP} lang.
      *
-     * @param times die Zeiten dieses Bosses (veraenderbar, aufsteigend; null ist erlaubt und wird nicht gespeichert)
+     * @param times die Zeiten dieses Bosses (veränderbar, aufsteigend; null ist erlaubt und wird nicht gespeichert)
      */
     public static Standing record(List<Long> times, long millis) {
         if (times == null) {
@@ -86,8 +86,8 @@ public final class SlayerKillStats {
         }
 
         /**
-         * Eine Quest in die Sitzung aufnehmen - nur, wenn sie hoechstens {@link SlayerKillStats#SESSION_MAX_MILLIS} (zwei Minuten) dauerte: eine laengere ist "nicht
-         * gewertet" und verfaelscht den Durchschnitt nicht.
+         * Eine Quest in die Sitzung aufnehmen - nur, wenn sie höchstens {@link SlayerKillStats#SESSION_MAX_MILLIS} (zwei Minuten) dauerte: eine längere ist "nicht
+         * gewertet" und verfälscht den Durchschnitt nicht.
          *
          * @return ob die Quest gewertet wurde
          */
@@ -112,7 +112,7 @@ public final class SlayerKillStats {
     // ------------------------------------------------------------------ Schreibweise
 
     /**
-     * Eine Zeit in der Schreibweise des Users: "15,05Sec" unter einer Minute, darueber "1m 05,20Sec". Auf Hundertstel gerundet, das
+     * Eine Zeit in der Schreibweise des Users: "15,05Sec" unter einer Minute, darüber "1m 05,20Sec". Auf Hundertstel gerundet, das
      * Dezimalzeichen folgt der Sprache (Komma im Deutschen).
      */
     public static String format(long millis, Locale locale) {
@@ -156,7 +156,7 @@ public final class SlayerKillStats {
     /** Wie viele Zeiten {@code /shoki topslayer} je Boss zeigt */
     public static final int TOP_COUNT = 3;
 
-    /** Die Stufe am Ende des Namens ("Tarantula Broodfather V" = 5), oder 0, wenn dort keine roemische Zahl steht */
+    /** Die Stufe am Ende des Namens ("Tarantula Broodfather V" = 5), oder 0, wenn dort keine römische Zahl steht */
     static int tierOf(String key) {
         if (key == null) {
             return 0;
@@ -181,14 +181,14 @@ public final class SlayerKillStats {
         };
     }
 
-    /** Der Vampire-Slayer (Rift): Von ihm zeigt {@code /shoki topslayer} Stufe IV und V, von allen anderen nur die hoechste Stufe */
+    /** Der Vampire-Slayer (Rift): Von ihm zeigt {@code /shoki topslayer} Stufe IV und V, von allen anderen nur die höchste Stufe */
     static final String VAMPIRE = "Riftstalker Bloodfiend";
     /** Ab dieser Stufe zeigt die Liste den Vampire-Slayer mit jeder Stufe (IV und V) */
     static final int VAMPIRE_FIRST_TIER = 4;
 
     /**
-     * Der Slayer ohne Stufe: "Sven Packmaster V" ist "Sven Packmaster". Ein Schluessel ohne Stufe ("Atoned Horror") ist sein eigener Slayer und bleibt, wie er ist -
-     * die Mod kann nicht wissen, zu welchem anderen er gehoert.
+     * Der Slayer ohne Stufe: "Sven Packmaster V" ist "Sven Packmaster". Ein Schlüssel ohne Stufe ("Atoned Horror") ist sein eigener Slayer und bleibt, wie er ist -
+     * die Mod kann nicht wissen, zu welchem anderen er gehört.
      */
     static String slayerOf(String key) {
         if (key == null) {
@@ -202,11 +202,11 @@ public final class SlayerKillStats {
         return space > 0 ? name.substring(0, space).trim() : name;
     }
 
-    /** Steht dieser Boss in der Liste, wenn die hoechste Stufe seines Slayers {@code highest} ist? */
+    /** Steht dieser Boss in der Liste, wenn die höchste Stufe seines Slayers {@code highest} ist? */
     private static boolean shown(String key, int highest) {
         int tier = tierOf(key);
         if (VAMPIRE.equals(slayerOf(key))) {
-            // IV und V; hat der Vampire-Slayer noch keine Stufe IV, steht seine hoechste da
+            // IV und V; hat der Vampire-Slayer noch keine Stufe IV, steht seine höchste da
             return tier >= Math.min(VAMPIRE_FIRST_TIER, highest);
         }
         return tier == highest;
@@ -222,11 +222,11 @@ public final class SlayerKillStats {
     }
 
     /**
-     * Die {@code count} schnellsten Zeiten je Slayer, und zwar nur von der hoechsten Stufe, zu der es Zeiten gibt (seit 2.6.9; vorher stand jede Stufe da): Hat man
+     * Die {@code count} schnellsten Zeiten je Slayer, und zwar nur von der höchsten Stufe, zu der es Zeiten gibt (seit 2.6.9; vorher stand jede Stufe da): Hat man
      * bei Sven Packmaster Stufe V geschafft, steht dort nur V, nicht mehr IV; gibt es erst IV, steht IV. Ausnahme der Vampire-Slayer (Riftstalker Bloodfiend, Rift):
      * Von ihm stehen Stufe IV und V. Sortiert: die Slayer in der Reihenfolge des Spiels (Revenant, Tarantula, Sven, Voidgloom, Inferno, Riftstalker), dann nach
      * Stufe aufsteigend. Die Zeiten verschiedener Stufen werden nicht vermischt - eine Stufe 3 und eine Stufe 5 lassen sich nicht vergleichen; die niedrigeren
-     * bleiben gespeichert und stehen wieder da, wenn die hoehere Stufe zurueckgesetzt wird. Ein Boss ohne Zeiten steht nicht darin.
+     * bleiben gespeichert und stehen wieder da, wenn die höhere Stufe zurückgesetzt wird. Ein Boss ohne Zeiten steht nicht darin.
      *
      * @param records die gespeicherten Zeiten je Boss (aufsteigend); null ist erlaubt
      */
@@ -251,7 +251,7 @@ public final class SlayerKillStats {
             java.util.Collections.sort(sorted);
             out.add(new Top(entry.getKey(), List.copyOf(sorted.subList(0, Math.min(count, sorted.size())))));
         }
-        // Je Slayer nur die hoechste Stufe (beim Vampire IV und V): die Zeiten der niedrigeren bleiben gespeichert, stehen nur nicht in der Liste
+        // Je Slayer nur die höchste Stufe (beim Vampire IV und V): die Zeiten der niedrigeren bleiben gespeichert, stehen nur nicht in der Liste
         Map<String, Integer> highest = new HashMap<>();
         for (Top top : out) {
             highest.merge(slayerOf(top.key()), tierOf(top.key()), Math::max);
@@ -275,10 +275,10 @@ public final class SlayerKillStats {
         return questLine(millis, average, true, locale);
     }
 
-    /** Eine Quest, die laenger als zwei Minuten dauert, geht nicht in den Durchschnitt der Sitzung ein: Sie ist "nicht gewertet" (Wunsch des Users, 27.11.) */
+    /** Eine Quest, die länger als zwei Minuten dauert, geht nicht in den Durchschnitt der Sitzung ein: Sie ist "nicht gewertet" (Wunsch des Users, 27.11.) */
     public static final long SESSION_MAX_MILLIS = 2L * 60_000L;
 
-    /** Wertet die Sitzung diese Quest? Hoechstens zwei Minuten zaehlen; genau zwei Minuten noch */
+    /** Wertet die Sitzung diese Quest? Höchstens zwei Minuten zählen; genau zwei Minuten noch */
     public static boolean countsForSession(long questMillis) {
         return questMillis <= SESSION_MAX_MILLIS;
     }

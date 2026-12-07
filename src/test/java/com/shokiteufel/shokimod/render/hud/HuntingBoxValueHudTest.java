@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von Hunting Box value: was in ihm steht, welche Zeile zu welchem Platz gehoert und wie gross er neben dem Fenster wird */
+/** Der Kasten von Hunting Box value: was in ihm steht, welche Zeile zu welchem Platz gehört und wie groß er neben dem Fenster wird */
 class HuntingBoxValueHudTest {
 
     private static SackValue.Row row(int slot, String name, String colour, long amount, long value) {
@@ -91,7 +91,7 @@ class HuntingBoxValueHudTest {
         assertFalse(HuntingBoxValueHud.entries(report(page, 1_000, 0, 1, 1), false).stream().anyMatch(e -> e.label().startsWith("Loading")));
     }
 
-    // ------------------------------------------------------------------ Ueberschrift und Beispiel
+    // ------------------------------------------------------------------ Überschrift und Beispiel
 
     @Test
     void theTitleCarriesTheUnderlinedPriceKind() {
@@ -109,7 +109,7 @@ class HuntingBoxValueHudTest {
         assertTrue(HuntingBoxValueHud.entries(sample, false).stream().anyMatch(e -> e.label().startsWith("All read pages")));
     }
 
-    // ------------------------------------------------------------------ Groesse
+    // ------------------------------------------------------------------ Größe
 
     @Test
     void theBoxKeepsTheChosenSizeWhenItFits() {
@@ -118,19 +118,19 @@ class HuntingBoxValueHudTest {
 
     @Test
     void aTallListIsMadeSmallerToFitTheScreenHeight() {
-        // Breite passt (100 von 150), die Hoehe nicht (400 von 200): halb so gross
+        // Breite passt (100 von 150), die Höhe nicht (400 von 200): halb so groß
         assertEquals(0.5f, HuntingBoxValueHud.fitted(1.0f, 100, 400, 150, 200), 1e-6f);
     }
 
     @Test
     void aWideListIsMadeSmallerToFitNextToTheWindow() {
-        // Hoehe passt, die Breite nicht (200 von 100): halb so gross
+        // Höhe passt, die Breite nicht (200 von 100): halb so groß
         assertEquals(0.5f, HuntingBoxValueHud.fitted(1.0f, 200, 100, 100, 300), 1e-6f);
     }
 
     @Test
     void theSmallerOfBothSizesCounts() {
-        // Breite verlangt 0.5, Hoehe 0.4
+        // Breite verlangt 0.5, Höhe 0.4
         assertEquals(0.4f, HuntingBoxValueHud.fitted(1.0f, 200, 500, 100, 200), 1e-6f);
     }
 

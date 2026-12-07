@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 /**
  * Der Pest-Cooldown im Garden, abgelesen aus dem Widget "Pests" der Tab-Liste (seit 2.9.8).
  *
- * <p>Hypixel schreibt dort, sobald das Widget an ist (/widget), unter der Ueberschrift "Pests:" Zeilen wie
+ * <p>Hypixel schreibt dort, sobald das Widget an ist (/widget), unter der Überschrift "Pests:" Zeilen wie
  *
  * <pre>
  * Pests: (3)
@@ -18,17 +18,17 @@ import java.util.regex.Pattern;
  *  Cooldown: 1m 58s
  * </pre>
  *
- * "Cooldown:" ist die Zeit, die noch bleibt, bis wieder Pests entstehen duerfen - oder "READY", oder "MAX PESTS", wenn schon acht leben ("Alive: 8"). Die Muster sind die von
+ * "Cooldown:" ist die Zeit, die noch bleibt, bis wieder Pests entstehen dürfen - oder "READY", oder "MAX PESTS", wenn schon acht leben ("Alive: 8"). Die Muster sind die von
  * SkyHanni ({@code PestSpawnTimer}, REGEX-TEST-Zeilen: " Cooldown: READY", " Cooldown: 1m 58s", " Cooldown: 1m", " Cooldown: 58s", " Cooldown: MAX PESTS", " Alive: 8").
- * Gesucht wird nach dem Wortlaut hinter der Ueberschrift, nicht nach der Stelle in der Liste - Hypixel schiebt seine Widgets gern um eine Spalte.
+ * Gesucht wird nach dem Wortlaut hinter der Überschrift, nicht nach der Stelle in der Liste - Hypixel schiebt seine Widgets gern um eine Spalte.
  *
  * <p>Gelesen wird nur, was rein ist: {@link #read} und {@link #parseCooldown} kennen das Spiel nicht. Das Ergebnis geht an {@link PestTimer}.
  */
 public final class PestCooldownTab {
 
-    /** So viele Pests leben hoechstens zugleich: dann entsteht keiner mehr */
+    /** So viele Pests leben höchstens zugleich: dann entsteht keiner mehr */
     public static final int MAX_PESTS_ALIVE = 8;
-    /** So viele Zeilen hinter der Ueberschrift gehoeren noch zum Widget */
+    /** So viele Zeilen hinter der Überschrift gehören noch zum Widget */
     private static final int WIDGET_LINES = 6;
 
     private static final Pattern HEADER = Pattern.compile("^Pests:", Pattern.CASE_INSENSITIVE);
@@ -77,7 +77,7 @@ public final class PestCooldownTab {
 
     /**
      * Rein: Die Ablesung aus den Zeilen der Tab-Liste, oder null, wenn das Widget nicht darin steht oder keine lesbare Zeile hat. Leben schon acht Pests ("Alive: 8"), gilt das, auch
-     * wenn eine Zeile "Cooldown:" dabei steht (Hypixel schickt das Widget manchmal nur zum Teil - SkyHanni prueft dasselbe zuerst).
+     * wenn eine Zeile "Cooldown:" dabei steht (Hypixel schickt das Widget manchmal nur zum Teil - SkyHanni prüft dasselbe zuerst).
      */
     static Reading read(List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {

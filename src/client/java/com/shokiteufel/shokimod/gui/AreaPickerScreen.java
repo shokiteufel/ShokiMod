@@ -36,9 +36,9 @@ public class AreaPickerScreen extends Screen {
     }
 
     /**
-     * Derselbe Waehler fuer jede Gebietsliste.
+     * Derselbe Wähler für jede Gebietsliste.
      *
-     * @param onChange wird nach jeder Aenderung gerufen - dort gehoert das Speichern hin
+     * @param onChange wird nach jeder Änderung gerufen - dort gehört das Speichern hin
      */
     public AreaPickerScreen(Screen parent, String title, List<String> selection,
                             String emptyHint, Runnable onChange) {
@@ -63,14 +63,14 @@ public class AreaPickerScreen extends Screen {
 
     /**
      * Die Gebietsliste, einmal gebaut und gehalten: KnownAreas.all() legt bei jedem Aufruf Set und Liste neu an, und das
-     * Fenster fragt mehrmals je Bild danach. Neu gebaut wird nur, wenn ein Gebiet dazukommt (KnownAreas.observe haengt
-     * betretene Gebiete an die Liste der entdeckten an, sonst aendert sie niemand) oder die Config eine andere Liste hat -
+     * Fenster fragt mehrmals je Bild danach. Neu gebaut wird nur, wenn ein Gebiet dazukommt (KnownAreas.observe hängt
+     * betretene Gebiete an die Liste der entdeckten an, sonst ändert sie niemand) oder die Config eine andere Liste hat -
      * und bei jedem Neuaufbau des Fensters ({@link #init()}).
      */
     private List<String> gebiete;
     private List<String> gebieteQuelle;
     private int gebieteStand = -1;
-    /** "2 area(s) selected" - neu gebaut nur, wenn sich die Zahl der Haken aendert */
+    /** "2 area(s) selected" - neu gebaut nur, wenn sich die Zahl der Haken ändert */
     private final FensterText.Gemerkt auswahl = new FensterText.Gemerkt();
     /** "... 3 area(s) added by visiting them" - neu gebaut nur, wenn ein Gebiet dazukommt */
     private final FensterText.Gemerkt entdeckt = new FensterText.Gemerkt();
@@ -86,7 +86,7 @@ public class AreaPickerScreen extends Screen {
         return gebiete;
     }
 
-    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen geaendert haben */
+    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen geändert haben */
     private void texteAktualisieren() {
         int gewaehlt = selection.size();
         if (!auswahl.gilt(gewaehlt)) {
@@ -177,13 +177,13 @@ public class AreaPickerScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
 
-        // Beide Zeilen liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen aendern
+        // Beide Zeilen liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen ändern
         texteAktualisieren();
         graphics.centeredText(font, auswahl.component(), centerX, 28, 0xFFAAAAAA);
         graphics.centeredText(font, entdeckt.component(), centerX, 40, 0xFF808080);
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl aendern
+            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }

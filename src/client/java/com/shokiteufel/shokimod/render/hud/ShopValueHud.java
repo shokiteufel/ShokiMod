@@ -14,17 +14,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Der Kasten zu NPC Shop Values: neben dem Fenster eines Haendlers eine Liste je Waehrung, die besten Stuecke oben (siehe {@link ShopValue}, {@link ShopValues}).
+ * Der Kasten zu NPC Shop Values: neben dem Fenster eines Händlers eine Liste je Währung, die besten Stücke oben (siehe {@link ShopValue}, {@link ShopValues}).
  *
  * Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des
- * Fensters, oben bei der Oberkante), egal wie gross die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer,
- * mit einem Beispiel, damit er sich setzen laesst.
+ * Fensters, oben bei der Oberkante), egal wie groß die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer,
+ * mit einem Beispiel, damit er sich setzen lässt.
  */
 public final class ShopValueHud {
 
     /**
-     * Der Abstand zum Fenster: Am linken Rand eines Fensters sitzen oft Knoepfe anderer Mods (Schnellzugriffe, 32 Punkte breit, ein paar Punkte vom Fenster entfernt); bei
-     * einem Abstand von vier Punkten lagen sie ueber dem Ende der Zeilen und schnitten Zahlen ab (Bild des Users, Fear Mongerer, 28.11.).
+     * Der Abstand zum Fenster: Am linken Rand eines Fensters sitzen oft Knöpfe anderer Mods (Schnellzugriffe, 32 Punkte breit, ein paar Punkte vom Fenster entfernt); bei
+     * einem Abstand von vier Punkten lagen sie über dem Ende der Zeilen und schnitten Zahlen ab (Bild des Users, Fear Mongerer, 28.11.).
      */
     static final int GAP = 42;
     static final int MARGIN = 2;
@@ -50,11 +50,11 @@ public final class ShopValueHud {
                 ShopValue.line(copper, new ShopValue.Row("Compost", "§a", 1, 120, 95), 3, bold));
     }
 
-    /** Die Zeilen des Kastens und, gleich lang, der Platz im Fenster zu jeder (-1: Ueberschrift, Leerzeile, Hinweis) */
+    /** Die Zeilen des Kastens und, gleich lang, der Platz im Fenster zu jeder (-1: Überschrift, Leerzeile, Hinweis) */
     record Built(List<String> lines, List<Integer> slots) {
     }
 
-    /** Die Zeilen zu den Listen des offenen Fensters: je Waehrung eine Ueberschrift und die Stuecke, dazwischen eine Leerzeile - mit dem Platz jedes Stuecks im Fenster */
+    /** Die Zeilen zu den Listen des offenen Fensters: je Währung eine Überschrift und die Stücke, dazwischen eine Leerzeile - mit dem Platz jedes Stücks im Fenster */
     static Built built(List<ShopValue.Section> sections, boolean bold) {
         List<String> out = new ArrayList<>();
         List<Integer> slots = new ArrayList<>();
@@ -83,7 +83,7 @@ public final class ShopValueHud {
         return built(sections, bold).lines();
     }
 
-    /** Die Plaetze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde - ueber sie findet der Zeiger sein Stueck */
+    /** Die Plätze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde - über sie findet der Zeiger sein Stück */
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
@@ -109,8 +109,8 @@ public final class ShopValueHud {
     // ------------------------------------------------------------------ Zeiger
 
     /**
-     * In jedem Bild gerufen (nach dem Zeichnen der Kaesten): Liegt der Zeiger auf der Zeile eines Stuecks, merkt sich {@link ShopValues}, welches Platz es hat; im naechsten
-     * Bild leuchtet es im Fenster auf. Ein Bild Verzug sieht man nicht. Ohne Fenster eines Haendlers kostet der Aufruf eine Abfrage.
+     * In jedem Bild gerufen (nach dem Zeichnen der Kästen): Liegt der Zeiger auf der Zeile eines Stücks, merkt sich {@link ShopValues}, welches Platz es hat; im nächsten
+     * Bild leuchtet es im Fenster auf. Ein Bild Verzug sieht man nicht. Ohne Fenster eines Händlers kostet der Aufruf eine Abfrage.
      */
     public static void updateHover() {
         if (!ShopValues.active()) {
@@ -141,8 +141,8 @@ public final class ShopValueHud {
     }
 
     /**
-     * Rein: Die Groesse des Kastens bei {@code natural} Punkten Breite (mit der gewaehlten Groesse) und {@code room} Punkten Platz links vom Fenster. Passt er, bleibt es die
-     * gewaehlte Groesse; sonst wird er so viel kleiner, dass er passt - aber nicht unter {@link #MIN_FIT} (und nie groesser als gewaehlt).
+     * Rein: Die Größe des Kastens bei {@code natural} Punkten Breite (mit der gewählten Größe) und {@code room} Punkten Platz links vom Fenster. Passt er, bleibt es die
+     * gewählte Größe; sonst wird er so viel kleiner, dass er passt - aber nicht unter {@link #MIN_FIT} (und nie größer als gewählt).
      */
     static float fitted(float chosen, int natural, int room) {
         if (natural <= 0 || natural <= room) return chosen;
@@ -151,8 +151,8 @@ public final class ShopValueHud {
     }
 
     /**
-     * Die Groesse, in der der Kasten gezeichnet wird: die gewaehlte; steht er neben dem Fenster und ist zu breit fuer den Platz links davon (mit den laengeren Zeilen und
-     * einer grossen GUI geschieht das), kleiner - so liegt er nie auf dem Fenster.
+     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon (mit den längeren Zeilen und
+     * einer großen GUI geschieht das), kleiner - so liegt er nie auf dem Fenster.
      */
     public static float effectiveScale(SafariHud.Panel panel) {
         float chosen = panel.scale();

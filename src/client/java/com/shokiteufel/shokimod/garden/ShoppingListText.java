@@ -12,8 +12,8 @@ import java.util.function.UnaryOperator;
  * Der Text der Einkaufsliste der Besucher ("Visitor Shopping List") und die Regel, wo sie steht.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GardenVisitorShoppingList}, {@code ShoppingListConfig}). Von dort stammen der Aufbau - eine Kopfzeile mit der Summe
- * der Preise, darunter jeder Gegenstand mit Menge und Preis, dann die neuen Besucher (ohne bekanntes Angebot), dann die uebrigen mit Namen - und die Regeln: Besucher, die
- * schon angenommen oder abgelehnt sind, zaehlen nicht; wer aus der Liste genommen wurde (Klick auf den Namen, durchgestrichen), zaehlt in der Summe nicht, steht aber weiter
+ * der Preise, darunter jeder Gegenstand mit Menge und Preis, dann die neuen Besucher (ohne bekanntes Angebot), dann die übrigen mit Namen - und die Regeln: Besucher, die
+ * schon angenommen oder abgelehnt sind, zählen nicht; wer aus der Liste genommen wurde (Klick auf den Namen, durchgestrichen), zählt in der Summe nicht, steht aber weiter
  * da. Die Liste steht im Garden (nur auf dem Plot der Scheune, wenn "Only when Close" an ist), in der Bazaar Alley im Hub und, mit "Farming Areas", auf den Farming Islands
  * und auf dem Hof im Hub. Die Umsetzung ist eigene Arbeit: Java, alles hier ist rein (Preise und Zahlenformat kommen als Funktionen herein); es gibt weder Mengen im Sack
  * noch Super Craft noch die Vorschau, die SkyHanni hat.
@@ -64,9 +64,9 @@ public final class ShoppingListText {
     }
 
     /**
-     * Wie {@link #build(VisitorBook, boolean, ToDoubleFunction, DoubleFunction)}, mit einer Schrift fuer die Mengen.
+     * Wie {@link #build(VisitorBook, boolean, ToDoubleFunction, DoubleFunction)}, mit einer Schrift für die Mengen.
      *
-     * @param amountStyle formt die Zahl einer Menge ("160") fuer die Anzeige, zum Beispiel fett; steht hinter dem "x" und vor dem naechsten Farbcode, den
+     * @param amountStyle formt die Zahl einer Menge ("160") für die Anzeige, zum Beispiel fett; steht hinter dem "x" und vor dem nächsten Farbcode, den
      *                    ein "§l" darin also beendet. Die Preise formt {@code format}. Der Aufrufer macht aus beidem nur bei der Anzeige etwas
      *                    Besonderes - der Text dieser Klasse selbst bleibt schlicht
      */
@@ -156,7 +156,7 @@ public final class ShoppingListText {
         return lower.equals("garden") || lower.equals("the garden");
     }
 
-    /** Muss die Zone aus der Seitenleiste gelesen werden? Nur im Hub und nur, wenn eine der beiden Hub-Zonen gewaehlt ist */
+    /** Muss die Zone aus der Seitenleiste gelesen werden? Nur im Hub und nur, wenn eine der beiden Hub-Zonen gewählt ist */
     public static boolean needsZone(boolean inBazaarAlley, boolean inFarmingAreas, String map) {
         return MAP_HUB.equals(map) && (inBazaarAlley || inFarmingAreas);
     }

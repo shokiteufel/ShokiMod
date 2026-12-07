@@ -79,7 +79,7 @@ class StarMobTargetTest {
 
     @Test
     void itIsOffFromTheStartEvenWhenAnOldFileStillCarriesTheOdinKeys() {
-        // Bis 2.2.3 standen die Schalter bei Odin; eine alte Datei traegt sie noch. Sie werden nicht uebernommen: von Haus aus aus
+        // Bis 2.2.3 standen die Schalter bei Odin; eine alte Datei trägt sie noch. Sie werden nicht übernommen: von Haus aus aus
         ModConfig alt = new com.google.gson.Gson().fromJson("{\"odin\":{\"starMobs\":true,\"starMobsLine\":true,\"starMobsBox\":true}}", ModConfig.class);
         ModConfig.migrateIkohS(alt);
         assertFalse(alt.ikohS.dungeon.starMobs.enabled);

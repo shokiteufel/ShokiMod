@@ -12,8 +12,8 @@ import java.util.Locale;
  * Der Zeitkasten zur Dark Auction: wie lange es noch dauert, als Minuten und Sekunden.
  *
  * Die Zeit kommt von {@link DarkAuctionReminder#millisUntilOpening}, also allein aus der Uhr. Der Kasten ist
- * entweder immer da oder nur in den letzten Sekunden vor der Eroeffnung - dann ist er die meiste Zeit weg
- * und stoert nicht. Nach der Eroeffnung zaehlt er die naechste Stunde herunter (oder ist, im Modus "nur kurz
+ * entweder immer da oder nur in den letzten Sekunden vor der Eröffnung - dann ist er die meiste Zeit weg
+ * und stört nicht. Nach der Eröffnung zählt er die nächste Stunde herunter (oder ist, im Modus "nur kurz
  * vorher", wieder weg).
  */
 public final class DarkAuctionHud {
@@ -47,7 +47,7 @@ public final class DarkAuctionHud {
         return DarkAuctionReminder.millisUntilOpening(now) <= seconds() * 1000L;
     }
 
-    /** Die eingestellten Sekunden, auf 10 bis 60 zurechtgerueckt */
+    /** Die eingestellten Sekunden, auf 10 bis 60 zurechtgerückt */
     private static int seconds() {
         return Math.max(10, Math.min(60, cfg().darkAuctionHudSeconds));
     }

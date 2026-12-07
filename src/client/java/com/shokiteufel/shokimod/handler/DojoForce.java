@@ -19,7 +19,7 @@ import java.util.Set;
 
 /**
  * Dojo > Force helper (Idee und Regeln von Skyblocker, ForceTestHelper): Im Test of Force verschwindet jeder Zombie nach gut zehn Sekunden, ein Treffer setzt
- * die Zeit zurueck, und Zombies mit einem Minus im Namen kosten Punkte. Der Helfer schreibt die Restzeit in Sekunden ueber jeden Zombie (gruen, ab einer Sekunde
+ * die Zeit zurück, und Zombies mit einem Minus im Namen kosten Punkte. Der Helfer schreibt die Restzeit in Sekunden über jeden Zombie (grün, ab einer Sekunde
  * gelb, bei null rot) und umrandet die Minus-Zombies rot.
  *
  * Die Zeit je Zombie wird beim ersten Sehen gestartet und bei einem Schlag des Spielers erneuert (Fabric: AttackEntityCallback). Gemerkt werden nur die Nummern
@@ -31,11 +31,11 @@ public final class DojoForce {
     static final long LIFETIME_MS = 10_100L;
     /** Der Umriss der Minus-Zombies (rot) */
     private static final int NEGATIVE_RGB = 0xFF0000;
-    /** Die Farben der Zeit (ARGB): gruen, gelb, rot wie die Chatfarben */
+    /** Die Farben der Zeit (ARGB): grün, gelb, rot wie die Chatfarben */
     private static final int GREEN = 0xFF55FF55;
     private static final int YELLOW = 0xFFFFFF55;
     private static final int RED = 0xFFFF5555;
-    /** Die Zeit beginnt nur fuer einen Zombie, der beim ersten Sehen so nah ist (Bloecke waagrecht, senkrecht) - wie bei Skyblocker */
+    /** Die Zeit beginnt nur für einen Zombie, der beim ersten Sehen so nah ist (Blöcke waagrecht, senkrecht) - wie bei Skyblocker */
     private static final double SPAWN_NEAR_SQR = 50.0 * 50.0;
     private static final double SPAWN_NEAR_Y = 5.0;
 
@@ -52,7 +52,7 @@ public final class DojoForce {
 
     // ------------------------------------------------------------------ rein
 
-    /** Kostet dieser Zombie Punkte? Sein Name hat ein Minus (Skyblocker); Farbcodes zaehlen nicht */
+    /** Kostet dieser Zombie Punkte? Sein Name hat ein Minus (Skyblocker); Farbcodes zählen nicht */
     static boolean isNegative(String name) {
         return DojoNames.plain(name).indexOf('-') >= 0;
     }
@@ -67,26 +67,26 @@ public final class DojoForce {
         return String.format(Locale.ROOT, "%.1f", seconds);
     }
 
-    /** Die Farbe zur Zeit: ueber einer Sekunde gruen, darunter bis null gelb, bei null rot */
+    /** Die Farbe zur Zeit: über einer Sekunde grün, darunter bis null gelb, bei null rot */
     static int colour(float seconds) {
         if (seconds > 1f) return GREEN;
         if (seconds > 0f) return YELLOW;
         return RED;
     }
 
-    /** Beginnt die Zeit eines Zombies: nur wenn er noch keine hat. Gibt zurueck, ob sie neu begonnen hat */
+    /** Beginnt die Zeit eines Zombies: nur wenn er noch keine hat. Gibt zurück, ob sie neu begonnen hat */
     static boolean track(int id, long now) {
         return expiresAt.putIfAbsent(id, now + LIFETIME_MS) == null;
     }
 
-    /** Ein Schlag setzt die Zeit zurueck - nur bei einem Zombie, dessen Zeit schon laeuft. Gibt zurueck, ob sie zurueckgesetzt wurde */
+    /** Ein Schlag setzt die Zeit zurück - nur bei einem Zombie, dessen Zeit schon läuft. Gibt zurück, ob sie zurückgesetzt wurde */
     static boolean hit(int id, long now) {
         if (!expiresAt.containsKey(id)) return false;
         expiresAt.put(id, now + LIFETIME_MS);
         return true;
     }
 
-    /** Das Ende der Zeit eines Zombies, oder null, wenn er keine hat (fuer den Test) */
+    /** Das Ende der Zeit eines Zombies, oder null, wenn er keine hat (für den Test) */
     static Long expiresAtOf(int id) {
         return expiresAt.get(id);
     }
@@ -95,7 +95,7 @@ public final class DojoForce {
         expiresAt.clear();
     }
 
-    /** Ein neuer Test (oder ein Ende) macht alle Nummern ungueltig: Die Spiel-Nummern werden wiederverwendet. Gibt zurueck, ob geleert wurde */
+    /** Ein neuer Test (oder ein Ende) macht alle Nummern ungültig: Die Spiel-Nummern werden wiederverwendet. Gibt zurück, ob geleert wurde */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         generation = current;
@@ -105,7 +105,7 @@ public final class DojoForce {
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Laeuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Force? */
+    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Force? */
     public static boolean active() {
         return FeatureGate.dojoForce() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.FORCE;
     }
@@ -118,7 +118,7 @@ public final class DojoForce {
         });
     }
 
-    /** Die Zeiten fuehren und die Minus-Zombies umranden. Aus dem Tick der Mob-Markierung gerufen, einmal je Tick */
+    /** Die Zeiten führen und die Minus-Zombies umranden. Aus dem Tick der Mob-Markierung gerufen, einmal je Tick */
     public static void mark(Minecraft client) {
         if (client == null || client.level == null || client.player == null || !active()) return;
         syncGeneration(DojoState.generation());
@@ -150,7 +150,7 @@ public final class DojoForce {
         return dx * dx + dz * dz < SPAWN_NEAR_SQR && Math.abs(zombie.getY() - client.player.getY()) < SPAWN_NEAR_Y;
     }
 
-    /** Die Zeit ueber jeden Zombie schreiben. Aus dem Bild gerufen (WorldTextRenderMixin), damit sie nicht ruckelt */
+    /** Die Zeit über jeden Zombie schreiben. Aus dem Bild gerufen (WorldTextRenderMixin), damit sie nicht ruckelt */
     public static void emitLabels(Minecraft client, float partialTicks) {
         if (client == null || client.level == null || expiresAt.isEmpty() || !active()) return;
         long now = System.currentTimeMillis();
@@ -163,7 +163,7 @@ public final class DojoForce {
         }
     }
 
-    /** Das Protokoll: wenn sich der Stand aendert, hoechstens zwolfmal; ohne Namen stehen ein paar aus der Naehe dabei, damit ein anderes Format sichtbar wird */
+    /** Das Protokoll: wenn sich der Stand ändert, höchstens zwolfmal; ohne Namen stehen ein paar aus der Nähe dabei, damit ein anderes Format sichtbar wird */
     private static void log(int zombies, int named, int negative, DojoNames.Scene scene) {
         if (logged >= LOG_MAX) return;
         String key = zombies + "/" + named + "/" + negative + "/" + expiresAt.size();

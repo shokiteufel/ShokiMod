@@ -17,11 +17,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Sound Settings (Alerts): die Lautstaerke jeder Datei im Sound-Ordner, einzeln.
+ * Sound Settings (Alerts): die Lautstärke jeder Datei im Sound-Ordner, einzeln.
  *
- * Eine Zeile je Datei: Name, Regler von 0 bis 100, ein Knopf zum Anhoeren, ein Knopf zum Zuruecksetzen. Die Lautstaerke gehoert zur Datei
- * und gilt, wo immer sie gespielt wird (SoundVolumes, CustomSoundPlayer.play) - zusaetzlich zum Alert Volume und zur Lautstaerke der Regel.
- * Gespeichert wird beim Schliessen.
+ * Eine Zeile je Datei: Name, Regler von 0 bis 100, ein Knopf zum Anhören, ein Knopf zum Zurücksetzen. Die Lautstärke gehört zur Datei
+ * und gilt, wo immer sie gespielt wird (SoundVolumes, CustomSoundPlayer.play) - zusätzlich zum Alert Volume und zur Lautstärke der Regel.
+ * Gespeichert wird beim Schließen.
  */
 public class SoundSettingsScreen extends Screen {
 
@@ -32,27 +32,27 @@ public class SoundSettingsScreen extends Screen {
     private static final int RESET_WIDTH = 40;
     private static final int GAP = 4;
     private static final int MAX_LABEL = 200;
-    /** So schmal wird der Name hoechstens: Die Zeile darunter (Knoepfe) braucht gut 350 Punkte und darf sich nicht ueberlappen */
+    /** So schmal wird der Name höchstens: Die Zeile darunter (Knöpfe) braucht gut 350 Punkte und darf sich nicht überlappen */
     private static final int MIN_LABEL = 126;
 
-    /** So oft wird der Ordner im Hintergrund hoechstens neu gelesen, damit eine Datei, die man hineinlegt, in der Zeile oben auftaucht */
+    /** So oft wird der Ordner im Hintergrund höchstens neu gelesen, damit eine Datei, die man hineinlegt, in der Zeile oben auftaucht */
     private static final long NEU_LESEN_NANOS = 1_000_000_000L;
 
     private final Screen parent;
     private int page;
 
     /**
-     * Die Dateien im Sound-Ordner, einmal gelesen und gehalten. availableSounds() oeffnet das Verzeichnis, filtert und sortiert bei jedem
-     * Aufruf - und das Fenster fragte es in jedem Bild mehrfach (Seitenzahl, Zaehler, Seite). Neu gelesen wird bei jedem init() (Neuaufbau,
-     * "Rescan", "Reset") und danach hoechstens einmal je Sekunde, denn der Ordner kann sich von aussen aendern (der Knopf "Open folder"
-     * fuehrt dorthin).
+     * Die Dateien im Sound-Ordner, einmal gelesen und gehalten. availableSounds() öffnet das Verzeichnis, filtert und sortiert bei jedem
+     * Aufruf - und das Fenster fragte es in jedem Bild mehrfach (Seitenzahl, Zähler, Seite). Neu gelesen wird bei jedem init() (Neuaufbau,
+     * "Rescan", "Reset") und danach höchstens einmal je Sekunde, denn der Ordner kann sich von aussen ändern (der Knopf "Open folder"
+     * führt dorthin).
      */
     private List<String> dateien = List.of();
     private long dateienGelesen;
     private boolean dateienDa;
 
-    // Die Zeilen der gezeigten Seite: gekuerzte Namen (Textbreite messen und kuerzen) und die Farbe "von 100 abweichend". Neu gebaut, wenn eine
-    // andere Dateiliste, Seite, Zeilenzahl, Namensbreite oder Schrift gilt; die Farben zusaetzlich, wenn ein Regler bewegt wird.
+    // Die Zeilen der gezeigten Seite: gekürzte Namen (Textbreite messen und kürzen) und die Farbe "von 100 abweichend". Neu gebaut, wenn eine
+    // andere Dateiliste, Seite, Zeilenzahl, Namensbreite oder Schrift gilt; die Farben zusätzlich, wenn ein Regler bewegt wird.
     private List<String> seitenDateien = List.of();
     private String[] seitenNamen = new String[0];
     private boolean[] seitenGeaendert = new boolean[0];
@@ -62,7 +62,7 @@ public class SoundSettingsScreen extends Screen {
     private int seiteBreite = -1;
     private Font seiteSchrift;
 
-    // Die Zeilen oben: gebaut nur, wenn sich die Zahl der Dateien, die Fensterbreite oder die Schrift aendert
+    // Die Zeilen oben: gebaut nur, wenn sich die Zahl der Dateien, die Fensterbreite oder die Schrift ändert
     private final FensterText.Gemerkt kopf = new FensterText.Gemerkt();
     private final FensterText.Gemerkt hinweis = new FensterText.Gemerkt();
 
@@ -118,8 +118,8 @@ public class SoundSettingsScreen extends Screen {
     }
 
     /**
-     * Die Zeilen der gezeigten Seite, fertig fuers Bild: gekuerzter Name und Farbe je Datei. Gerechnet wird nur, wenn sich die Dateiliste, die
-     * Seite, die Zeilenzahl, die Breite des Namens oder die Schrift aendert - nicht in jedem Bild.
+     * Die Zeilen der gezeigten Seite, fertig fürs Bild: gekürzter Name und Farbe je Datei. Gerechnet wird nur, wenn sich die Dateiliste, die
+     * Seite, die Zeilenzahl, die Breite des Namens oder die Schrift ändert - nicht in jedem Bild.
      */
     private void seiteAktualisieren() {
         List<String> quelle = soundDateien();
@@ -153,7 +153,7 @@ public class SoundSettingsScreen extends Screen {
         seitenGeaendert = g;
     }
 
-    /** Die zusammengesetzten Texte oben: gebaut nur, wenn sich die Zahl der Dateien, die Breite oder die Schrift aendert */
+    /** Die zusammengesetzten Texte oben: gebaut nur, wenn sich die Zahl der Dateien, die Breite oder die Schrift ändert */
     private void texteAktualisieren(int count, int room) {
         long schluessel = count * 100_000L + room;
         if (!kopf.gilt(schluessel, font)) {
@@ -170,7 +170,7 @@ public class SoundSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau (Rescan, Reset, Fenstergroesse) liest den Ordner und die Lautstaerken neu
+        // Jeder Neuaufbau (Rescan, Reset, Fenstergröße) liest den Ordner und die Lautstärken neu
         dateienLesen();
         seiteQuelle = null;
         page = Math.min(page, pageCount() - 1);
@@ -201,7 +201,7 @@ public class SoundSettingsScreen extends Screen {
 
         int y = height - 30;
         int rowLeft = left;
-        // Links Ordner, Neu lesen, Zuruecksetzen (zusammen 228 breit); rechts Blaettern und Fertig (zusammen 118) - bei der kleinsten
+        // Links Ordner, Neu lesen, Zurücksetzen (zusammen 228 breit); rechts Blättern und Fertig (zusammen 118) - bei der kleinsten
         // Zeilenbreite (MIN_LABEL) bleiben dazwischen noch gut 100 Punkte
         addRenderableWidget(Button.builder(Component.literal("Open folder"), b ->
                 com.mojang.blaze3d.Blaze3D.openPath(CustomSoundPlayer.SOUND_DIRECTORY)
@@ -237,9 +237,9 @@ public class SoundSettingsScreen extends Screen {
     }
 
     /**
-     * Den Dateinamen auf die Breite kuerzen, mit "…" am Ende. Das Ergebnis haelt das Fenster fest (seiteAktualisieren, texteAktualisieren);
-     * gerechnet wird also nur bei neuem Namen oder neuer Breite. Die erste Messung geht ueber den Zwischenspeicher, das schrittweise Kuerzen
-     * misst direkt, damit die Zwischenschritte dessen Tabelle nicht fuellen.
+     * Den Dateinamen auf die Breite kürzen, mit "…" am Ende. Das Ergebnis hält das Fenster fest (seiteAktualisieren, texteAktualisieren);
+     * gerechnet wird also nur bei neuem Namen oder neuer Breite. Die erste Messung geht über den Zwischenspeicher, das schrittweise Kürzen
+     * misst direkt, damit die Zwischenschritte dessen Tabelle nicht füllen.
      */
     private String fit(String name, int maxWidth) {
         if (TextCache.breite(font, name) <= maxWidth) return name;
@@ -257,7 +257,7 @@ public class SoundSettingsScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 12, 0xFFFFFFFF);
 
-        // Dateiliste, gekuerzte Namen und die beiden Zeilen oben liegen fertig vor und werden nur neu gebaut, wenn sich ihre Quellen aendern
+        // Dateiliste, gekürzte Namen und die beiden Zeilen oben liegen fertig vor und werden nur neu gebaut, wenn sich ihre Quellen ändern
         int count = soundDateien().size();
         texteAktualisieren(count, width - 20);
         graphics.centeredText(font, kopf.component(), centerX, 26, 0xFFAAAAAA);
@@ -288,7 +288,7 @@ public class SoundSettingsScreen extends Screen {
         if (minecraft != null) minecraft.setScreenAndShow(parent);
     }
 
-    /** Regler von 0 bis 100 fuer eine Datei; schreibt jede Bewegung in SoundVolumes */
+    /** Regler von 0 bis 100 für eine Datei; schreibt jede Bewegung in SoundVolumes */
     private static class FileSlider extends AbstractSliderButton {
         private final String file;
         /** Wird nach jeder Bewegung gerufen: die Zeile des Fensters merkt sich daraus, ob die Datei von 100 abweicht */

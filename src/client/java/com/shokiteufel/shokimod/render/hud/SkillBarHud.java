@@ -13,15 +13,15 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Der Balken zum Fortschritt der Faehigkeit.
+ * Der Balken zum Fortschritt der Fähigkeit.
  *
- * Herkunft der Idee: SkyHanni ("Skill Progress > Progress Bar"): Ein Balken, der sich mit dem Fortschritt zur naechsten Stufe fuellt, in einer
- * einstellbaren Farbe oder im Regenbogen (Chroma), mit einstellbarer Breite und Hoehe. Mit "Overflow > Progress bar" zeigt er den Fortschritt
- * zur naechsten Stufe ueber der Obergrenze. Er steht nur da, solange auch die Zeile darueber ({@link SkillProgressHud}) da ist; im HUD-Editor
+ * Herkunft der Idee: SkyHanni ("Skill Progress > Progress Bar"): Ein Balken, der sich mit dem Fortschritt zur nächsten Stufe füllt, in einer
+ * einstellbaren Farbe oder im Regenbogen (Chroma), mit einstellbarer Breite und Höhe. Mit "Overflow > Progress bar" zeigt er den Fortschritt
+ * zur nächsten Stufe über der Obergrenze. Er steht nur da, solange auch die Zeile darüber ({@link SkillProgressHud}) da ist; im HUD-Editor
  * immer, mit einem halbvollen Balken.
  *
- * Er ist ein Kasten des HUD-Editors wie die anderen (Lage und Groesse), nur dass er seine Flaeche selbst zeichnet; der Untergrund-Regler
- * gilt hier nicht. Der Regenbogen laeuft mit dem Tick (SafariHud baut den Kasten dann mit jedem Tick neu), nicht mit der Uhr im Zeichnen: Das
+ * Er ist ein Kasten des HUD-Editors wie die anderen (Lage und Größe), nur dass er seine Fläche selbst zeichnet; der Untergrund-Regler
+ * gilt hier nicht. Der Regenbogen läuft mit dem Tick (SafariHud baut den Kasten dann mit jedem Tick neu), nicht mit der Uhr im Zeichnen: Das
  * Zeichnen liest nur fertige Zahlen.
  */
 public final class SkillBarHud {
@@ -29,7 +29,7 @@ public final class SkillBarHud {
     /** Der Rand um den Balken und der leere Teil dahinter */
     private static final int FRAME = 0xFF000000;
     private static final int EMPTY = 0xFF3A3A3A;
-    /** So viele Stuecke hat ein Balken im Regenbogen (je Stueck ein Farbton) - nicht je Bildpunkt, das waeren bis tausend Aufrufe je Bild */
+    /** So viele Stücke hat ein Balken im Regenbogen (je Stück ein Farbton) - nicht je Bildpunkt, das wären bis tausend Aufrufe je Bild */
     static final int CHROMA_SEGMENTS = 48;
     /** Ein voller Lauf durch den Regenbogen dauert so viele Ticks (sechs Sekunden) */
     static final int CHROMA_PERIOD_TICKS = 120;
@@ -37,14 +37,14 @@ public final class SkillBarHud {
     private SkillBarHud() {
     }
 
-    /** Soll der Balken jetzt gezeichnet werden? Die Zeile darueber muss da sein und der Balken eingeschaltet */
+    /** Soll der Balken jetzt gezeichnet werden? Die Zeile darüber muss da sein und der Balken eingeschaltet */
     public static boolean shownNow() {
         ModConfig c = ModConfig.INSTANCE;
         if (!c.skillProgress.enabled || !c.skillProgress.bar.enabled) return false;
         return SkillProgressHud.hasContent(System.currentTimeMillis()) || HudEditorScreen.isOpen();
     }
 
-    /** Der Anteil, den der Balken zeigt: im Editor ohne gelesenen Stand die Haelfte */
+    /** Der Anteil, den der Balken zeigt: im Editor ohne gelesenen Stand die Hälfte */
     static double fraction() {
         SkillProgressCategory c = ModConfig.INSTANCE.skillProgress;
         Skill skill = SkillProgress.activeSkill();
@@ -53,7 +53,7 @@ public final class SkillBarHud {
         return SkillProgress.barFraction(info, c.overflow.inProgressBar);
     }
 
-    /** Die Farbe eines Stuecks des Regenbogens: der Farbton laeuft ueber die Breite und mit den Ticks */
+    /** Die Farbe eines Stücks des Regenbogens: der Farbton läuft über die Breite und mit den Ticks */
     static int chromaColour(int segment, int segments, long tick) {
         float hue = ((float) segment / segments + (tick % CHROMA_PERIOD_TICKS) / (float) CHROMA_PERIOD_TICKS) % 1.0f;
         return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.85f, 1.0f) & 0xFFFFFF);
@@ -77,7 +77,7 @@ public final class SkillBarHud {
         private final int barWidth;
         private final int barHeight;
         private final int colour;
-        /** Die Farben der Stuecke im Regenbogen, oder null fuer eine feste Farbe */
+        /** Die Farben der Stücke im Regenbogen, oder null für eine feste Farbe */
         private final int[] palette;
 
         BarPanel(double fraction, int barWidth, int barHeight, int colour, int[] palette) {
@@ -117,7 +117,7 @@ public final class SkillBarHud {
             int right = left + barWidth;
             int bottom = top + barHeight;
             graphics.fill(left, top, right, bottom, FRAME);
-            // Der Rand ist einen Bildpunkt breit; bei einem sehr flachen Balken bleibt trotzdem etwas zum Fuellen
+            // Der Rand ist einen Bildpunkt breit; bei einem sehr flachen Balken bleibt trotzdem etwas zum Füllen
             int inLeft = left + 1;
             int inTop = top + 1;
             int inRight = right - 1;

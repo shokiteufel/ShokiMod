@@ -5,13 +5,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Dojo auf der Crimson Isle (Master Tao): steht man in der Arena, und welcher Test laeuft? Alle Helfer des Reiters "Dojo" fragen hier.
+ * Dojo auf der Crimson Isle (Master Tao): steht man in der Arena, und welcher Test läuft? Alle Helfer des Reiters "Dojo" fragen hier.
  *
- * Das Wissen kommt nur aus dem Chat (Idee und Zeilen von Skyblocker, DojoManager): Master Taos Startzeile oeffnet die Arena, die Zeile "Test of ... OBJECTIVES"
- * nennt den Test, "CHALLENGE COMPLETED" oder "CHALLENGE FAILED" beendet ihn. Ein Weltwechsel setzt alles zurueck. Weder Tab-Liste noch Ortserkennung werden
+ * Das Wissen kommt nur aus dem Chat (Idee und Zeilen von Skyblocker, DojoManager): Master Taos Startzeile öffnet die Arena, die Zeile "Test of ... OBJECTIVES"
+ * nennt den Test, "CHALLENGE COMPLETED" oder "CHALLENGE FAILED" beendet ihn. Ein Weltwechsel setzt alles zurück. Weder Tab-Liste noch Ortserkennung werden
  * gebraucht - die Dojo-Helfer machen die Mod nicht teurer.
  *
- * Die Auswertung der Zeilen ist rein (ohne Spiel pruefbar); nur das Protokoll schreibt.
+ * Die Auswertung der Zeilen ist rein (ohne Spiel prüfbar); nur das Protokoll schreibt.
  */
 public final class DojoState {
 
@@ -37,7 +37,7 @@ public final class DojoState {
 
     private static boolean inArena = false;
     private static Challenge challenge = Challenge.NONE;
-    /** Zaehlt hoch, wenn sich Arena oder Test aendern: Wer sich Nummern von Wesen merkt (Force), leert seine Liste, sobald die Zahl eine andere ist */
+    /** Zählt hoch, wenn sich Arena oder Test ändern: Wer sich Nummern von Wesen merkt (Force), leert seine Liste, sobald die Zahl eine andere ist */
     private static int generation = 0;
 
     private DojoState() {
@@ -60,7 +60,7 @@ public final class DojoState {
 
     /** Alles vergessen: beim Weltwechsel und wenn kein Dojo-Helfer mehr an ist */
     public static void reset() {
-        // Ohne Aenderung bleibt die Zahl (reset laeuft bei jeder Chatzeile, solange kein Helfer an ist)
+        // Ohne Änderung bleibt die Zahl (reset läuft bei jeder Chatzeile, solange kein Helfer an ist)
         if (inArena || challenge != Challenge.NONE) generation++;
         inArena = false;
         challenge = Challenge.NONE;
@@ -68,7 +68,7 @@ public final class DojoState {
 
     // ------------------------------------------------------------------ Zeilen lesen (rein)
 
-    /** Ist das Master Taos Zeile, die die Arena oeffnet? */
+    /** Ist das Master Taos Zeile, die die Arena öffnet? */
     static boolean isStart(String line) {
         return line != null && START_LINE.equals(line.trim());
     }
@@ -87,7 +87,7 @@ public final class DojoState {
 
     /**
      * Eine Chatzeile (ohne Farbcodes) lesen. Wie bei Skyblocker: den Test nennt nur eine Zeile nach der Startzeile, und er gilt, bis er endet - eine zweite
-     * "Test of"-Zeile mitten im Test aendert nichts.
+     * "Test of"-Zeile mitten im Test ändert nichts.
      */
     public static void onChatMessage(String line) {
         if (line == null) return;

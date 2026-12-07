@@ -10,16 +10,16 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 /**
- * Ein Kasten mit Zeilen, wie ihn crittermod fuer seine beiden Anzeigen benutzt.
+ * Ein Kasten mit Zeilen, wie ihn crittermod für seine beiden Anzeigen benutzt.
  *
- * Vier Zeilenarten reichen aus: Ueberschrift, freier Text, Beschriftung mit Wert
- * rechtsbuendig, und ein Fortschrittsbalken. Der Kasten misst seine Breite selbst
- * am laengsten Inhalt, damit nichts abgeschnitten wird und nichts flattert.
+ * Vier Zeilenarten reichen aus: Überschrift, freier Text, Beschriftung mit Wert
+ * rechtsbündig, und ein Fortschrittsbalken. Der Kasten misst seine Breite selbst
+ * am längsten Inhalt, damit nichts abgeschnitten wird und nichts flattert.
  *
- * <p>Fettdruck (HUD > Bold numbers): Ein Aufrufer markiert eine Zeile mit {@link #boldValue()} (oder ein Stueck einer Segment-Zeile mit
- * {@link Segment#withNumber}), dann zeichnet und MISST der Kasten den Wert fett. Der gespeicherte Text der Zeile bleibt dabei unveraendert;
+ * <p>Fettdruck (HUD > Bold numbers): Ein Aufrufer markiert eine Zeile mit {@link #boldValue()} (oder ein Stück einer Segment-Zeile mit
+ * {@link Segment#withNumber}), dann zeichnet und MISST der Kasten den Wert fett. Der gespeicherte Text der Zeile bleibt dabei unverändert;
  * der fette Text entsteht beim Ausmessen einmal je Kasten ({@link #measure}) und wird danach nur noch gezeichnet. Weil Messen und Zeichnen
- * denselben fetten Text benutzen (ein fettes Zeichen ist einen Punkt breiter), stimmen Kastenbreite und die rechtsbuendigen Spalten.
+ * denselben fetten Text benutzen (ein fettes Zeichen ist einen Punkt breiter), stimmen Kastenbreite und die rechtsbündigen Spalten.
  */
 public class HudPanel {
 
@@ -31,25 +31,25 @@ public class HudPanel {
     }
     /** Abstand zwischen Beschriftung und Wert in einer Paar-Zeile */
     private static final int GUTTER = 8;
-    /** Kantenlaenge des Kopfes vor einem Namen und sein Abstand zum Namen (wie bei Skysoft: 8 und 2) */
+    /** Kantenlänge des Kopfes vor einem Namen und sein Abstand zum Namen (wie bei Skysoft: 8 und 2) */
     private static final int HEAD_SIZE = 8;
     private static final int HEAD_GAP = 2;
     private static final int LINE_HEIGHT = 10;
 
-    /** Die Hoehe eines Kastens mit einer einzigen schlichten Zeile (ohne Skalierung): Zeile und Rand oben und unten */
+    /** Die Höhe eines Kastens mit einer einzigen schlichten Zeile (ohne Skalierung): Zeile und Rand oben und unten */
     public static int singleLineHeight() {
         return LINE_HEIGHT + PADDING * 2;
     }
     private static final int BAR_WIDTH = 60;
     /**
-     * Kraeftig deckend, nicht bloss angedeutet.
+     * Kräftig deckend, nicht bloß angedeutet.
      *
      * Bei halbdurchsichtigem Grund scheint die Welt durch und frisst den Kontrast -
-     * ueber hellem Gelaende wirkt derselbe Kasten dann matt.
+     * über hellem Gelände wirkt derselbe Kasten dann matt.
      *
-     * Voll deckend, damit die Schrift ueberall gleich aussieht: bleibt ein Rest
-     * Durchsicht, faerbt heller Untergrund die Schrift matt, und derselbe Kasten
-     * wirkt ueber Laub anders als in einer Hoehle.
+     * Voll deckend, damit die Schrift überall gleich aussieht: bleibt ein Rest
+     * Durchsicht, färbt heller Untergrund die Schrift matt, und derselbe Kasten
+     * wirkt über Laub anders als in einer Höhle.
      */
     private static final int BACKGROUND = 0xFF101010;
     /** Feine helle Kante oben, damit der Kasten eine Form hat statt zu verlaufen */
@@ -58,8 +58,8 @@ public class HudPanel {
     private enum Kind { TITLE, TEXT, PAIR, BAR, BLANK, ICON, TABLE, SEGMENTS, ALIGNED, SUBICON, HEAD }
 
     /**
-     * Ein Kopf, der sich selbst zeichnet: Der Kasten kennt weder Spieler noch Haut, er haelt nur den Platz vor dem Namen frei ({@link #head}) und ruft das hier auf.
-     * Wer den Kopf baut, weiss, woher das Bild kommt (siehe PartyHeads).
+     * Ein Kopf, der sich selbst zeichnet: Der Kasten kennt weder Spieler noch Haut, er hält nur den Platz vor dem Namen frei ({@link #head}) und ruft das hier auf.
+     * Wer den Kopf baut, weiß, woher das Bild kommt (siehe PartyHeads).
      */
     @FunctionalInterface
     public interface Head {
@@ -67,10 +67,10 @@ public class HudPanel {
     }
 
     /**
-     * Ein Stueck einer Segment-Zeile: ein Text in einer eigenen Farbe.
+     * Ein Stück einer Segment-Zeile: ein Text in einer eigenen Farbe.
      *
-     * @param boldFrom Anfang der Zahl im Text, die bei "Bold numbers" fett wird (einschliesslich)
-     * @param boldTo   Ende der Zahl (ausschliesslich); gleich oder kleiner als boldFrom: nichts wird fett
+     * @param boldFrom Anfang der Zahl im Text, die bei "Bold numbers" fett wird (einschließlich)
+     * @param boldTo   Ende der Zahl (ausschließlich); gleich oder kleiner als boldFrom: nichts wird fett
      */
     public record Segment(String text, int colour, int boldFrom, int boldTo) {
 
@@ -86,7 +86,7 @@ public class HudPanel {
 
         /**
          * Der Text, wie er gezeichnet und gemessen wird. Ohne Fettdruck genau {@link #text}; mit Fettdruck steht "§l" vor der Zahl und "§r"
-         * dahinter (das Zurueck setzt die Farbe des Stuecks wieder ein, denn die kommt vom Zeichnen, nicht aus dem Text).
+         * dahinter (das Zurück setzt die Farbe des Stücks wieder ein, denn die kommt vom Zeichnen, nicht aus dem Text).
          */
         String shown(boolean bold) {
             if (!bold || boldFrom < 0 || boldTo <= boldFrom || boldTo > text.length()) return text;
@@ -127,21 +127,21 @@ public class HudPanel {
             this(kind, label, value, labelColour, valueColour, current, max, icon, "");
         }
 
-        /** Alle Zeilen ausser der Bild-Zeile kommen ohne Gegenstand aus */
+        /** Alle Zeilen außer der Bild-Zeile kommen ohne Gegenstand aus */
         Row(Kind kind, String label, String value, int labelColour, int valueColour, int current, int max) {
             this(kind, label, value, labelColour, valueColour, current, max,
                  net.minecraft.world.item.ItemStack.EMPTY);
         }
     }
 
-    /** Kantenlaenge des Gegenstandsbildes; es ist hoeher als eine gewoehnliche Zeile */
+    /** Kantenlänge des Gegenstandsbildes; es ist höher als eine gewöhnliche Zeile */
     private static final int ICON_SIZE = 16;
 
     /**
-     * Wie gross das Bild gezeichnet wird, im Verhaeltnis zu den sechzehn Pixeln.
+     * Wie groß das Bild gezeichnet wird, im Verhältnis zu den sechzehn Pixeln.
      *
-     * Steht hier, weil Hoehe und Breite des Kastens davon abhaengen - wer nur das Bild
-     * groesser stellt, soll keinen abgeschnittenen Kasten bekommen.
+     * Steht hier, weil Höhe und Breite des Kastens davon abhängen - wer nur das Bild
+     * größer stellt, soll keinen abgeschnittenen Kasten bekommen.
      */
     private float iconScale = 1.0f;
 
@@ -158,8 +158,8 @@ public class HudPanel {
     private final List<Row> rows = new ArrayList<>();
 
     /**
-     * Ob die markierten Werte fett sind ("Bold numbers"): einmal beim Bau gelesen, nicht in jedem Bild. Ein Kasten wird oft neu gebaut (hoechstens
-     * eine Viertelsekunde alt, siehe SafariHud), also gilt eine Aenderung des Schalters sofort danach - und ein einzelner Kasten ist in sich
+     * Ob die markierten Werte fett sind ("Bold numbers"): einmal beim Bau gelesen, nicht in jedem Bild. Ein Kasten wird oft neu gebaut (höchstens
+     * eine Viertelsekunde alt, siehe SafariHud), also gilt eine Änderung des Schalters sofort danach - und ein einzelner Kasten ist in sich
      * stimmig: Er misst und zeichnet mit demselben Stand.
      */
     private final boolean boldNumbers;
@@ -168,30 +168,30 @@ public class HudPanel {
         this(HudNumbers.bold());
     }
 
-    /** Mit festem Stand des Schalters - fuer die Pruefung, die keine Konfiguration anfassen soll */
+    /** Mit festem Stand des Schalters - für die Prüfung, die keine Konfiguration anfassen soll */
     HudPanel(boolean boldNumbers) {
         this.boldNumbers = boldNumbers;
     }
 
     /**
      * Die Texte der Werte, wie sie gemessen und gezeichnet werden: die gespeicherten Werte, bei markierten Zeilen und eingeschaltetem Fettdruck mit
-     * "§l" (siehe {@link #measure}). Gefuellt beim Ausmessen, danach nur gelesen - im Zeichnen entsteht kein neuer Text.
+     * "§l" (siehe {@link #measure}). Gefüllt beim Ausmessen, danach nur gelesen - im Zeichnen entsteht kein neuer Text.
      */
     private String[] shownValue = null;
     /** Die zweite Zelle der Tabellenzeilen, wie sie gezeichnet wird */
     private String[] shownExtra = null;
-    /** Die Stuecke der Segment-Zeilen, wie sie gezeichnet werden (je Zeile ein Feld, bei anderen Zeilen null) */
+    /** Die Stücke der Segment-Zeilen, wie sie gezeichnet werden (je Zeile ein Feld, bei anderen Zeilen null) */
     private String[][] shownParts = null;
-    /** Dieselben Stuecke ohne Farbcodes fuer den Umriss ("Glowing text") */
+    /** Dieselben Stücke ohne Farbcodes für den Umriss ("Glowing text") */
     private String[][] shownPartsPlain = null;
 
     /**
-     * Gibt es eine Zeile, die buendig unter dem Text einer Bild-Zeile beginnt? Dann steht auch der Wert der Bild-Zeile
+     * Gibt es eine Zeile, die bündig unter dem Text einer Bild-Zeile beginnt? Dann steht auch der Wert der Bild-Zeile
      * links an dieser Stelle statt am rechten Rand - sonst wanderte er bei einer langen Zeile darunter nach rechts,
-     * und beide waeren nicht mehr buendig.
+     * und beide wären nicht mehr bündig.
      */
     private boolean hasAligned = false;
-    /** Gibt es eine Bild-Zeile mit Text, an der sich buendige Zeilen ausrichten koennen? */
+    /** Gibt es eine Bild-Zeile mit Text, an der sich bündige Zeilen ausrichten können? */
     private boolean anchored = false;
     /** Wo der Text der Bild-Zeile beginnt (die Beschriftung), vom linken Rand des Inhalts gerechnet */
     private int labelX = 0;
@@ -206,8 +206,8 @@ public class HudPanel {
     /**
      * Einmal ausgemessen, dann behalten.
      *
-     * Schriftbreiten sind teuer - Minecraft zerlegt dafuer die Zeichenkette und schlaegt
-     * jede Glyphe nach. Gezeichnet wird in jedem Bild, die Zeilen aendern sich dabei
+     * Schriftbreiten sind teuer - Minecraft zerlegt dafür die Zeichenkette und schlägt
+     * jede Glyphe nach. Gezeichnet wird in jedem Bild, die Zeilen ändern sich dabei
      * aber nicht: ein Kasten wird gebaut und danach nur noch angezeigt.
      */
     private int measuredWidth = -1;
@@ -217,7 +217,7 @@ public class HudPanel {
     private int secondColumn = 0;
     /**
      * Eine Zelle kann aus Zahl und Anteil bestehen, getrennt durch dieses Zeichen: Dann stehen
-     * die Zahlen in allen Zeilen rechtsbuendig untereinander und die Anteile ebenso, statt dass
+     * die Zahlen in allen Zeilen rechtsbündig untereinander und die Anteile ebenso, statt dass
      * jede Zelle als Ganzes am rechten Rand klebt.
      */
     public static final char CELL_SPLIT = '\u0001';
@@ -241,11 +241,11 @@ public class HudPanel {
         return numberOf(cell) + (shareOf(cell).isEmpty() ? "" : " " + shareOf(cell));
     }
 
-    /** Wo eine Zelle ihre Zahl und ihren Anteil zeichnet - rechtsbuendig in Zahl- und Anteilsspalte */
+    /** Wo eine Zelle ihre Zahl und ihren Anteil zeichnet - rechtsbündig in Zahl- und Anteilsspalte */
     private void drawCell(GuiGraphicsExtractor graphics, Font font, String cell, int right,
                           int numberWidth, int shareWidth, int y, int colour) {
         if (cell.isEmpty()) return;
-        // Zerlegen, Breite und Farbcodes je Zelle nur einmal (TextCache): das Zeichnen laeuft in jedem Bild
+        // Zerlegen, Breite und Farbcodes je Zelle nur einmal (TextCache): das Zeichnen läuft in jedem Bild
         String[] teile = TextCache.zelle(cell, CELL_SPLIT);
         if (teile == null) {
             text(graphics, font, cell, TextCache.ohneFarben(cell), right - TextCache.breite(font, cell), y, colour);
@@ -280,7 +280,7 @@ public class HudPanel {
         return this;
     }
 
-    /** Der Kopf dieser Zeile - null bei einer Zeile ohne Kopf und ausserhalb der Zeilen (fuer die Pruefung) */
+    /** Der Kopf dieser Zeile - null bei einer Zeile ohne Kopf und außerhalb der Zeilen (für die Prüfung) */
     Head headAt(int row) {
         return row < 0 || row >= rows.size() ? null : rows.get(row).head();
     }
@@ -292,7 +292,7 @@ public class HudPanel {
 
     /**
      * Eine Zeile mit zwei Spalten rechts: Name, dann zwei Zahlenspalten, die in allen
-     * Tabellenzeilen buendig untereinander stehen. Fuer Zaehler wie "6  0,23%   2  50%".
+     * Tabellenzeilen bündig untereinander stehen. Für Zähler wie "6  0,23%   2  50%".
      */
     public HudPanel table(String label, String first, String second, int labelColour, int valueColour) {
         rows.add(new Row(Kind.TABLE, label, first, labelColour, valueColour, 0, 0,
@@ -301,9 +301,9 @@ public class HudPanel {
     }
 
     /**
-     * Eine Zeile aus mehreren Stuecken nebeneinander, jedes in seiner Farbe, mit " | " dazwischen -
-     * wie die Summenzeile anderer Tracker. `scale` macht sie kleiner (oder groesser) als den Rest;
-     * die Zeile behaelt dabei die Hoehe einer gewoehnlichen, damit Klicks auf die Ueberschrift
+     * Eine Zeile aus mehreren Stücken nebeneinander, jedes in seiner Farbe, mit " | " dazwischen -
+     * wie die Summenzeile anderer Tracker. `scale` macht sie kleiner (oder größer) als den Rest;
+     * die Zeile behält dabei die Höhe einer gewöhnlichen, damit Klicks auf die Überschrift
      * weiter die richtige Zeile treffen.
      */
     public HudPanel segments(float scale, List<Segment> parts) {
@@ -321,7 +321,7 @@ public class HudPanel {
     /**
      * Eine Zeile mit dem Bild des Gegenstands links und Text daneben.
      *
-     * Das Bild ist sechzehn Pixel hoch und damit hoeher als eine gewoehnliche Zeile -
+     * Das Bild ist sechzehn Pixel hoch und damit höher als eine gewöhnliche Zeile -
      * {@link #height()} rechnet das mit, sonst schnitte der Kasten es unten ab.
      */
     public HudPanel icon(net.minecraft.world.item.ItemStack stack, String label, String value,
@@ -332,9 +332,9 @@ public class HudPanel {
     }
 
     /**
-     * Eine Zeile, die buendig mit dem Text der Bild-Zeile beginnt - das Pet-Item steht so genau unter dem Namen des
+     * Eine Zeile, die bündig mit dem Text der Bild-Zeile beginnt - das Pet-Item steht so genau unter dem Namen des
      * Pets, nicht am rechten Rand (wo eine Paar-Zeile ihren Wert hinsetzt) und nicht unter dem Bild. Beschriftung und
-     * Wert stehen hintereinander, linksbuendig. Gibt es keine Bild-Zeile mit Text, ist es eine gewoehnliche Paar-Zeile.
+     * Wert stehen hintereinander, linksbündig. Gibt es keine Bild-Zeile mit Text, ist es eine gewöhnliche Paar-Zeile.
      */
     public HudPanel aligned(String label, String value, int labelColour, int valueColour) {
         rows.add(new Row(Kind.ALIGNED, label, value, labelColour, valueColour, 0, 0));
@@ -344,10 +344,10 @@ public class HudPanel {
     }
 
     /**
-     * Eine Zeile mit einem kleineren Bild, wie das Pet-Item unter dem Pet: Das Bild steht mittig unter dem grossen Bild der Bild-Zeile
-     * darueber, der Text - falls einer da ist - beginnt buendig mit dem Text der Bild-Zeile (siehe {@link #aligned}).
+     * Eine Zeile mit einem kleineren Bild, wie das Pet-Item unter dem Pet: Das Bild steht mittig unter dem großen Bild der Bild-Zeile
+     * darüber, der Text - falls einer da ist - beginnt bündig mit dem Text der Bild-Zeile (siehe {@link #aligned}).
      *
-     * @param scale wie gross, im Verhaeltnis zum Bild der Bild-Zeile: 1.0 gleich gross, 0.75 ein Viertel kleiner
+     * @param scale wie groß, im Verhältnis zum Bild der Bild-Zeile: 1.0 gleich groß, 0.75 ein Viertel kleiner
      */
     public HudPanel subIcon(net.minecraft.world.item.ItemStack stack, float scale, String label, String value,
                             int labelColour, int valueColour) {
@@ -365,8 +365,8 @@ public class HudPanel {
     }
 
     /**
-     * Welche Zeilenarten einen fetten Wert kennen: die mit einer Wert-Spalte (Paar, buendige Zeile, Bild-Zeile, Tabelle). Ueberschrift und Text haben
-     * keine; der Wert eines Balkens ist "x/y", kein Betrag; eine Segment-Zeile traegt ihre fetten Zahlen in den Stuecken ({@link Segment#withNumber}).
+     * Welche Zeilenarten einen fetten Wert kennen: die mit einer Wert-Spalte (Paar, bündige Zeile, Bild-Zeile, Tabelle). Überschrift und Text haben
+     * keine; der Wert eines Balkens ist "x/y", kein Betrag; eine Segment-Zeile trägt ihre fetten Zahlen in den Stücken ({@link Segment#withNumber}).
      */
     private static boolean boldable(Kind kind) {
         return switch (kind) {
@@ -376,8 +376,8 @@ public class HudPanel {
     }
 
     /**
-     * Macht den Wert der zuletzt hinzugefuegten Zeile fett, sofern "Bold numbers" an ist. Der Aufrufer sagt damit, dass dort ein Betrag oder eine
-     * Menge steht (Coins, Stueckzahl) - Zeiten, Namen und Anteile bleiben schlicht. Bei einer Tabellenzeile werden die Zahlen beider Zellen fett,
+     * Macht den Wert der zuletzt hinzugefügten Zeile fett, sofern "Bold numbers" an ist. Der Aufrufer sagt damit, dass dort ein Betrag oder eine
+     * Menge steht (Coins, Stückzahl) - Zeiten, Namen und Anteile bleiben schlicht. Bei einer Tabellenzeile werden die Zahlen beider Zellen fett,
      * nicht ihr Anteil (hinter {@link #CELL_SPLIT}). Bei Zeilenarten ohne Wert-Spalte geschieht nichts.
      */
     public HudPanel boldValue() {
@@ -390,7 +390,7 @@ public class HudPanel {
         return this;
     }
 
-    /** Wie viele Zeilen der Kasten hat - fuer Klicks auf eine bestimmte */
+    /** Wie viele Zeilen der Kasten hat - für Klicks auf eine bestimmte */
     public int rowCount() {
         return rows.size();
     }
@@ -414,7 +414,7 @@ public class HudPanel {
         return row.kind() == Kind.ICON ? Math.max(iconSize(), LINE_HEIGHT) : LINE_HEIGHT;
     }
 
-    /** Kantenlaenge des kleineren Bildes: im Verhaeltnis zum Bild der Bild-Zeile */
+    /** Kantenlänge des kleineren Bildes: im Verhältnis zum Bild der Bild-Zeile */
     private int subSize(Row row) {
         return Math.max(4, Math.round(iconSize() * row.scale()));
     }
@@ -425,7 +425,7 @@ public class HudPanel {
         return measuredWidth;
     }
 
-    /** Wie {@link #width(Font)} (ohne den Rand), aber mit einer beliebigen Breitenfunktion - fuer die Pruefung, die keine Schrift hat */
+    /** Wie {@link #width(Font)} (ohne den Rand), aber mit einer beliebigen Breitenfunktion - für die Prüfung, die keine Schrift hat */
     int contentWidth(ToIntFunction<String> width) {
         measure(width);
         return measuredWidth;
@@ -441,7 +441,7 @@ public class HudPanel {
         return shownExtra[row];
     }
 
-    /** Ein Stueck einer Segment-Zeile, wie es gezeichnet wird; erst nach dem Ausmessen */
+    /** Ein Stück einer Segment-Zeile, wie es gezeichnet wird; erst nach dem Ausmessen */
     String shownPart(int row, int part) {
         return shownParts[row][part];
     }
@@ -459,7 +459,7 @@ public class HudPanel {
     /**
      * Ausmessen: die Texte der Werte festlegen (fett oder nicht) und alle Breiten damit rechnen. Einmal je Kasten; gezeichnet wird danach nur noch.
      *
-     * @param w die Breite eines Textes in Punkten - im Spiel die Schrift, in der Pruefung eine eigene Funktion
+     * @param w die Breite eines Textes in Punkten - im Spiel die Schrift, in der Prüfung eine eigene Funktion
      */
     private void measure(ToIntFunction<String> w) {
         if (measuredWidth >= 0) return;
@@ -497,7 +497,7 @@ public class HudPanel {
                 anchored = true;
                 labelX = iconSize() + GUTTER;
                 // Steht ein Wert in der Bild-Zeile, ist er der Name - die Beschriftung davor ("Pet:") geht ihm voraus. Die
-                // Beschriftungen der buendigen Zeilen stehen darunter in derselben Spalte ("Held Item:" unter "Pet:"), die Werte
+                // Beschriftungen der bündigen Zeilen stehen darunter in derselben Spalte ("Held Item:" unter "Pet:"), die Werte
                 // beginnen hinter der breitesten von ihnen
                 twoColumns = !row.value().isEmpty();
                 int labelWidth = w.applyAsInt(row.label());
@@ -566,7 +566,7 @@ public class HudPanel {
     }
 
     /**
-     * Wie weit der Text einer buendigen Zeile vom linken Rand des Inhalts reicht. Zwei Spalten: die Beschriftung beginnt in der Spalte der
+     * Wie weit der Text einer bündigen Zeile vom linken Rand des Inhalts reicht. Zwei Spalten: die Beschriftung beginnt in der Spalte der
      * Beschriftung, der Wert in der Spalte der Werte; eine Spalte: beides hintereinander ab dem Text der Bild-Zeile.
      */
     private int alignedTextWidth(ToIntFunction<String> w, Row row, int valueWidth) {
@@ -575,7 +575,7 @@ public class HudPanel {
         return labelX + labelWidth + (row.label().isEmpty() || valueWidth == 0 ? 0 : w.applyAsInt(" ")) + valueWidth;
     }
 
-    /** Die Breite einer Segment-Zeile in ihren eigenen Massen, vor dem Verkleinern: die Stuecke so, wie sie gezeichnet werden */
+    /** Die Breite einer Segment-Zeile in ihren eigenen Massen, vor dem Verkleinern: die Stücke so, wie sie gezeichnet werden */
     private static int segmentsWidth(ToIntFunction<String> w, String[] parts) {
         int width = 0;
         for (int i = 0; i < parts.length; i++) {
@@ -599,8 +599,8 @@ public class HudPanel {
     /**
      * Deckkraft auf eine Farbe rechnen.
      *
-     * Nur fuer den Untergrund gedacht. Die Schrift bleibt voll deckend - durchsichtig
-     * gemacht waere sie ueber hellem Gelaende nicht mehr zu lesen, und lesen will man
+     * Nur für den Untergrund gedacht. Die Schrift bleibt voll deckend - durchsichtig
+     * gemacht wäre sie über hellem Gelände nicht mehr zu lesen, und lesen will man
      * sie ja gerade.
      */
     private static int withAlpha(int colour, float alpha) {
@@ -613,18 +613,18 @@ public class HudPanel {
      * Farbcodes herausnehmen.
      *
      * Der Umriss wird mit derselben Zeichenkette gezeichnet wie die Schrift. Bliebe ein
-     * Farbcode darin, waere der Umriss dort hell statt dunkel - aus dem Leuchten wuerde
+     * Farbcode darin, wäre der Umriss dort hell statt dunkel - aus dem Leuchten würde
      * fette Schrift. Formatierungscodes (fett, kursiv) bleiben stehen, weil sie die
-     * Breite aendern und der Umriss sonst verrutschte.
+     * Breite ändern und der Umriss sonst verrutschte.
      */
     private static String stripColours(String text) {
         return TextCache.stripColours(text);
     }
 
     /**
-     * Die Farbcodes (0-9, a-f) herausnehmen, "§l" und "§r" bleiben. Fuer das Stueck einer Segment-Zeile mit fetter Zahl: Das "§r" beendet dort den
-     * Fettdruck hinter der Zahl; faellt es weg (wie bei {@link #stripColours}), laeuft der Umriss hinter der Zahl fett weiter und stimmt nicht mehr mit
-     * der Schrift ueberein.
+     * Die Farbcodes (0-9, a-f) herausnehmen, "§l" und "§r" bleiben. Für das Stück einer Segment-Zeile mit fetter Zahl: Das "§r" beendet dort den
+     * Fettdruck hinter der Zahl; fällt es weg (wie bei {@link #stripColours}), läuft der Umriss hinter der Zahl fett weiter und stimmt nicht mehr mit
+     * der Schrift überein.
      */
     static String outlineOfBold(String text) {
         if (text == null || text.indexOf('§') < 0) return text == null ? "" : text;
@@ -648,7 +648,7 @@ public class HudPanel {
      *
      * Dieselbe Farbe stark abgedunkelt, wie Minecraft es bei leuchtenden Schildern macht:
      * innen der helle Kern, aussen herum sein eigener dunkler Ton. Ein schwarzer Umriss
-     * fuer alle waere flacher - so behaelt jede Zeile ihre Farbe.
+     * für alle wäre flacher - so behält jede Zeile ihre Farbe.
      */
     private static int outlineOf(int colour) {
         int base = opaque(colour);
@@ -662,8 +662,8 @@ public class HudPanel {
      * Eine Zeile zeichnen - mit Leuchten oder ohne.
      *
      * Mit Leuchten steht die Schrift viermal versetzt (siehe {@link GlowOffsets}) im dunklen Ton
-     * darunter und einmal hell darueber. Denselben Kniff benutzt Minecraft fuer Schilder mit
-     * Leuchtender Tinte (dort achtmal). Der uebliche Schlagschatten faellt dabei weg, weil der
+     * darunter und einmal hell darüber. Denselben Kniff benutzt Minecraft für Schilder mit
+     * Leuchtender Tinte (dort achtmal). Der übliche Schlagschatten fällt dabei weg, weil der
      * Umriss ihn ersetzt.
      */
     private static void text(GuiGraphicsExtractor graphics, Font font, String text, String plain,
@@ -685,7 +685,7 @@ public class HudPanel {
      * Welche Zeile liegt unter dem Zeiger? -1, wenn keine.
      *
      * Gerechnet wird in den Massen des Kastens, deshalb wird die Skalierung
-     * herausgerechnet - gezeichnet wird er ja vergroessert.
+     * herausgerechnet - gezeichnet wird er ja vergrößert.
      */
     public int rowAt(Font font, int left, int top, float scale, double mouseX, double mouseY) {
         if (rows.isEmpty() || scale <= 0) return -1;
@@ -730,8 +730,8 @@ public class HudPanel {
                     if (iconScale == 1.0f) {
                         graphics.fakeItem(row.icon(), x, y);
                     } else {
-                        // Gegenstandsbilder gibt es nur in einer Groesse - vergroessert
-                        // wird ueber die Zeichenflaeche, sonst bliebe es bei sechzehn
+                        // Gegenstandsbilder gibt es nur in einer Größe - vergrößert
+                        // wird über die Zeichenfläche, sonst bliebe es bei sechzehn
                         graphics.pose().pushMatrix();
                         graphics.pose().translate(x, y);
                         graphics.pose().scale(iconScale, iconScale);
@@ -739,12 +739,12 @@ public class HudPanel {
                         graphics.pose().popMatrix();
                     }
                 }
-                // Der Text sitzt mittig zur Bildhoehe, sonst klebte er am oberen Rand
+                // Der Text sitzt mittig zur Bildhöhe, sonst klebte er am oberen Rand
                 int textY = y + (size - LINE_HEIGHT) / 2 + 1;
                 int textX = x + size + GUTTER;
                 text(graphics, font, row.label(), labelOutline[index], textX, textY, row.labelColour());
                 if (!row.value().isEmpty()) {
-                    // Mit einer buendigen Zeile darunter beginnt der Wert links, in der Spalte der Werte
+                    // Mit einer bündigen Zeile darunter beginnt der Wert links, in der Spalte der Werte
                     int wertX = anchored && twoColumns ? x + valueX : x + content - valueWidth;
                     text(graphics, font, shownValue[index], valueOutline[index], wertX, textY, row.valueColour());
                 }
@@ -752,7 +752,7 @@ public class HudPanel {
             case SUBICON -> {
                 int sub = subSize(row);
                 int rowH = rowHeight(row);
-                // Mittig unter dem grossen Bild; ohne Bild-Zeile darueber links
+                // Mittig unter dem großen Bild; ohne Bild-Zeile darüber links
                 int ix = x + (anchored ? Math.max(0, (iconSize() - sub) / 2) : 0);
                 if (!row.icon().isEmpty()) {
                     graphics.pose().pushMatrix();
@@ -782,7 +782,7 @@ public class HudPanel {
                         text(graphics, font, shownValue[index], valueOutline[index], vx, y, row.valueColour());
                     }
                 } else {
-                    // Kein Bild, an dem man sich ausrichten koennte: wie eine Paar-Zeile
+                    // Kein Bild, an dem man sich ausrichten könnte: wie eine Paar-Zeile
                     text(graphics, font, row.label(), labelOutline[index], x, y, row.labelColour());
                     text(graphics, font, shownValue[index], valueOutline[index], x + content - valueWidth, y, row.valueColour());
                 }
@@ -795,8 +795,8 @@ public class HudPanel {
             case TITLE, TEXT -> text(graphics, font, row.label(), labelOutline[index],
                     x, y, row.labelColour());
             case SEGMENTS -> {
-                // Verkleinert wird ueber die Zeichenflaeche, und die Schrift sitzt dann mittig in der
-                // Zeilenhoehe - sonst klebte eine kleinere Zeile oben an der Kante
+                // Verkleinert wird über die Zeichenfläche, und die Schrift sitzt dann mittig in der
+                // Zeilenhöhe - sonst klebte eine kleinere Zeile oben an der Kante
                 float shift = (LINE_HEIGHT - font.lineHeight * row.scale()) / 2f;
                 graphics.pose().pushMatrix();
                 graphics.pose().translate(x, y + shift);
@@ -830,11 +830,11 @@ public class HudPanel {
                 text(graphics, font, row.label(), labelOutline[index], x, y, row.labelColour());
 
                 // Der Balken sitzt rechts, direkt vor der Zahl - so stehen alle Balken
-                // untereinander auf gleicher Hoehe, egal wie lang die Beschriftung ist
+                // untereinander auf gleicher Höhe, egal wie lang die Beschriftung ist
                 int barLeft = x + content - valueWidth - GUTTER - BAR_WIDTH;
                 int barY = y + 2;
-                // Die leere Rinne gehoert zum Untergrund und wird mit ihm durchsichtig,
-                // der gefuellte Teil ist Inhalt und bleibt stehen
+                // Die leere Rinne gehört zum Untergrund und wird mit ihm durchsichtig,
+                // der gefüllte Teil ist Inhalt und bleibt stehen
                 graphics.fill(barLeft, barY, barLeft + BAR_WIDTH, barY + 5, withAlpha(0xFF303030, alpha));
                 if (row.max() > 0 && row.current() > 0) {
                     int filled = Math.max(1, BAR_WIDTH * Math.min(row.current(), row.max()) / row.max());

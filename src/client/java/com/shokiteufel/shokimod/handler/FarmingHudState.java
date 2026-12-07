@@ -23,18 +23,18 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * Der Stand hinter dem Farming HUD (Garden > Farming HUD, seit 2.12.9): Yaw und Pitch, die Schlaege auf Erntebloecke (BPS und die Summe) und das Tempo.
+ * Der Stand hinter dem Farming HUD (Garden > Farming HUD, seit 2.12.9): Yaw und Pitch, die Schläge auf Ernteblöcke (BPS und die Summe) und das Tempo.
  *
- * <p>Wunsch des Users (6.12.): "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD fuer Farming raus (Garden -> Farming Hud)". Nachgesehen bei SkyHanni
+ * <p>Wunsch des Users (6.12.): "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD für Farming raus (Garden -> Farming Hud)". Nachgesehen bei SkyHanni
  * ({@code GardenYawAndPitch}, {@code GardenCropSpeed}, {@code GardenBpsTracker}, {@code MovementSpeedDisplay}) und Skyblocker ({@code FarmingHud}, {@code FarmingHudWidget}; beide am Klon
  * gelesen):
  * <ul>
  *   <li><b>Yaw/Pitch:</b> beide lesen den Spieler selbst, jedes Bild bzw. jeden Tick; SkyHanni rechnet den Yaw auf -180 bis 180 um ({@link FarmingAngles#wrapYaw}), zeigt ihn nur mit einem
- *       Farming-Werkzeug in der Hand und blendet ihn nach fuenf Sekunden ohne Bewegung aus.</li>
- *   <li><b>BPS:</b> SkyHanni zaehlt die Linksklicks auf einen Erntestock (ein Haken in den Klick-Wegen des Spiels: ein Schlag auf einen neuen Block), nicht die Bloecke, die der Server
- *       entfernt; derselbe Block hintereinander zaehlt einmal, junge Pflanzen (Alter 0) gar nicht. Skyblocker zaehlt die Abbrueche, die der Client selbst macht. Hier gilt SkyHannis Weg
- *       ({@link AttackBlockCallback}: er feuert bei jedem neuen Block, auch beim gehaltenen Schlag), damit auch der Kaktus mit dem Cactus Knife zaehlt, den der Server abraeumt.</li>
- *   <li><b>Tempo:</b> SkyHannis {@code MovementSpeedDisplay} (Weg je Tick mal 20), hier gemittelt ueber eine halbe Sekunde ({@link PlayerSpeed}).</li>
+ *       Farming-Werkzeug in der Hand und blendet ihn nach fünf Sekunden ohne Bewegung aus.</li>
+ *   <li><b>BPS:</b> SkyHanni zählt die Linksklicks auf einen Erntestock (ein Haken in den Klick-Wegen des Spiels: ein Schlag auf einen neuen Block), nicht die Blöcke, die der Server
+ *       entfernt; derselbe Block hintereinander zählt einmal, junge Pflanzen (Alter 0) gar nicht. Skyblocker zählt die Abbrüche, die der Client selbst macht. Hier gilt SkyHannis Weg
+ *       ({@link AttackBlockCallback}: er feuert bei jedem neuen Block, auch beim gehaltenen Schlag), damit auch der Kaktus mit dem Cactus Knife zählt, den der Server abräumt.</li>
+ *   <li><b>Tempo:</b> SkyHannis {@code MovementSpeedDisplay} (Weg je Tick mal 20), hier gemittelt über eine halbe Sekunde ({@link PlayerSpeed}).</li>
  * </ul>
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#farmingHud()}), von Haus aus aus. Gerechnet wird nur im Garden.
@@ -72,11 +72,11 @@ public final class FarmingHudState {
         return ModConfig.INSTANCE.garden.farmingHud;
     }
 
-    // ------------------------------------------------------------------ rein (fuer Pruefungen)
+    // ------------------------------------------------------------------ rein (für Prüfungen)
 
     /**
-     * Zaehlt dieser Schlag? Nur auf ein Erntestueck ({@link FarmingBlocks#counts}), und nicht auf denselben Block wie der letzte gezaehlte Schlag (SkyHanni: {@code lastLocation == position}).
-     * {@code posKey} ist {@code BlockPos.asLong()}. Zaehlt er, geht er ins Fenster der BPS, in die Summe und in die Zeit des letzten Schlags.
+     * Zählt dieser Schlag? Nur auf ein Erntestück ({@link FarmingBlocks#counts}), und nicht auf denselben Block wie der letzte gezählte Schlag (SkyHanni: {@code lastLocation == position}).
+     * {@code posKey} ist {@code BlockPos.asLong()}. Zählt er, geht er ins Fenster der BPS, in die Summe und in die Zeit des letzten Schlags.
      */
     static boolean countBreak(String blockPath, int age, long posKey, long now) {
         if (!FarmingBlocks.counts(blockPath, age)) return false;
@@ -89,7 +89,7 @@ public final class FarmingHudState {
         return true;
     }
 
-    /** Alles vergessen: beim Betreten und beim Verlassen des Gartens, und in Pruefungen */
+    /** Alles vergessen: beim Betreten und beim Verlassen des Gartens, und in Prüfungen */
     static void reset() {
         RATE.clear();
         RATE.window(BlockRate.DEFAULT_WINDOW_MILLIS);
@@ -102,7 +102,7 @@ public final class FarmingHudState {
         wasInGarden = false;
     }
 
-    /** Nur fuer Pruefungen: so tun, als stuende der Spieler im Garten (das stellt sonst der Tick fest) */
+    /** Nur für Prüfungen: so tun, als stünde der Spieler im Garten (das stellt sonst der Tick fest) */
     static void enterGardenForTest() {
         wasInGarden = true;
     }
@@ -148,7 +148,7 @@ public final class FarmingHudState {
     }
 
     private static void tick(Minecraft client) {
-        // Zuerst weiterzaehlen, auch ausserhalb des Gartens: Der gepufferte Kasten (SafariHud) baut sich nur neu, wenn sich diese Zahl aendert - im HUD-Editor ausserhalb des Gartens sonst nie
+        // Zuerst weiterzählen, auch außerhalb des Gartens: Der gepufferte Kasten (SafariHud) baut sich nur neu, wenn sich diese Zahl ändert - im HUD-Editor außerhalb des Gartens sonst nie
         ticks++;
         if (!FeatureGate.farmingHud() || client.player == null || !GameState.Server.isSkyblock() || !inGarden()) {
             if (wasInGarden) reset();
@@ -169,7 +169,7 @@ public final class FarmingHudState {
     }
 
     private static void onAttack(Level level, BlockPos pos) {
-        // Erst der billige Teil: ausserhalb des Gartens (oder ohne den Kasten) wird kein Block angesehen
+        // Erst der billige Teil: außerhalb des Gartens (oder ohne den Kasten) wird kein Block angesehen
         if (!wasInGarden || !FeatureGate.farmingHud()) return;
         BlockState state = level.getBlockState(pos);
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();

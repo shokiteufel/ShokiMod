@@ -14,17 +14,17 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 /**
- * Blendet andere Spieler in der Naehe aus - nach Odins "Hide Players".
+ * Blendet andere Spieler in der Nähe aus - nach Odins "Hide Players".
  *
  * Herkunft: Odin (BSD-3-Clause, Odtheking), {@code features/impl/render/HidePlayers.kt} und {@code EntityRendererMixin}.
- * Uebernommen ist die Regel: Ein Spieler wird nicht gezeichnet, wenn er ein echter Spieler ist (Version-4-Kennung - NPCs
- * haben eine andere), nicht man selbst, und entweder alle ausgeblendet werden oder er naeher als die Entfernung steht;
+ * Übernommen ist die Regel: Ein Spieler wird nicht gezeichnet, wenn er ein echter Spieler ist (Version-4-Kennung - NPCs
+ * haben eine andere), nicht man selbst, und entweder alle ausgeblendet werden oder er näher als die Entfernung steht;
  * auf Wunsch nur im Dungeon. Nachgebaut in Java; anders ist das Erkennen des Dungeons (siehe {@link #detectDungeon}), die
  * Einstellung (eine Klappe im Reiter Odin) und der Einsprung ({@code HidePlayersMixin}, der beide bekannten Formen von
- * {@code shouldRender} versucht, weil sich die Parameter zwischen den Versionen aendern).
+ * {@code shouldRender} versucht, weil sich die Parameter zwischen den Versionen ändern).
  *
- * {@link #shouldRender} laeuft fuer jede Figur in jedem Bild - es rechnet nichts aus, was sich nicht schnell lesen laesst; den
- * Dungeon prueft der Tick zweimal je Sekunde und merkt sich das Ergebnis.
+ * {@link #shouldRender} läuft für jede Figur in jedem Bild - es rechnet nichts aus, was sich nicht schnell lesen lässt; den
+ * Dungeon prüft der Tick zweimal je Sekunde und merkt sich das Ergebnis.
  */
 public final class HidePlayers {
 
@@ -57,8 +57,8 @@ public final class HidePlayers {
     }
 
     /**
-     * Steht man im Dungeon? Odin liest die Zeile der Tab-Liste, die mit "Area: " oder "Dungeon: " anfaengt und
-     * "Catacombs" enthaelt. Hier zusaetzlich der Kasten der Seitenleiste ("The Catacombs (F7)") - er steht dort, solange man
+     * Steht man im Dungeon? Odin liest die Zeile der Tab-Liste, die mit "Area: " oder "Dungeon: " anfängt und
+     * "Catacombs" enthält. Hier zusätzlich der Kasten der Seitenleiste ("The Catacombs (F7)") - er steht dort, solange man
      * im Dungeon ist, auch wenn die Tab-Liste gerade nicht gelesen wurde.
      */
     public static boolean detectDungeon(List<String> tabLines, List<String> sidebarLines) {
@@ -98,12 +98,12 @@ public final class HidePlayers {
     public static boolean shouldRender(Entity entity) {
         // Fishing > Hooks > Hide other players' fishing hooks: Ein fremder Haken wird nicht gezeichnet (nach Feesh)
         if (entity instanceof net.minecraft.world.entity.projectile.FishingHook hook) return !HideOtherHooks.hides(hook);
-        // Fishing > Frozen Blaze > Hide damage numbers: Ein Ruestungsstaender mit einer Schadenszahl als Namen wird nicht gezeichnet
-        // Fishing > Hook display: Der Text ueber dem eigenen Haken steht schon gross auf dem Bildschirm
+        // Fishing > Frozen Blaze > Hide damage numbers: Ein Rüstungsständer mit einer Schadenszahl als Namen wird nicht gezeichnet
+        // Fishing > Hook display: Der Text über dem eigenen Haken steht schon groß auf dem Bildschirm
         if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand stand) {
             return !FrozenBlaze.hidesDamage(stand) && !FishingHookDisplay.hides(stand);
         }
-        // Leap Menu > Hide Players: nach einem Sprung sind die Mitspieler nebenan ein paar Sekunden weg (ein Vergleich, solange es nicht laeuft)
+        // Leap Menu > Hide Players: nach einem Sprung sind die Mitspieler nebenan ein paar Sekunden weg (ein Vergleich, solange es nicht läuft)
         if (com.shokiteufel.shokimod.sprung.SprungMenue.versteckenAktiv() && entity instanceof Player figur
                 && com.shokiteufel.shokimod.sprung.SprungMenue.versteckt(figur)) {
             return false;

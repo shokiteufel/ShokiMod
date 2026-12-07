@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Edelsteine in Saecken und Listen (2.9.14, Wunsch des Users zu Sack value in einem Edelstein-Sack: "alles in Fine Gemstones rechnen lassen, damit der Wert stimmt"): Rough und Flawed
- * sind auf dem Basar zu duenn gehandelt, ihr Wert kommt aus dem Fine-Preis - 6.400 Rough oder 80 Flawed sind ein Fine.
+ * Edelsteine in Säcken und Listen (2.9.14, Wunsch des Users zu Sack value in einem Edelstein-Sack: "alles in Fine Gemstones rechnen lassen, damit der Wert stimmt"): Rough und Flawed
+ * sind auf dem Basar zu dünn gehandelt, ihr Wert kommt aus dem Fine-Preis - 6.400 Rough oder 80 Flawed sind ein Fine.
  */
 class ItemValueGemTest {
 
@@ -24,7 +24,7 @@ class ItemValueGemTest {
 
     @Test
     void everyGemstoneOfTheSackIsRecognised() {
-        // Die zwoelf Edelsteine, die in einem Edelstein-Sack liegen
+        // Die zwölf Edelsteine, die in einem Edelstein-Sack liegen
         for (String gem : new String[] {"RUBY", "AMBER", "AMETHYST", "JADE", "SAPPHIRE", "TOPAZ", "JASPER", "OPAL", "AQUAMARINE", "CITRINE", "ONYX", "PERIDOT"}) {
             assertEquals(1.0, ItemValue.gemPerUnit("ROUGH_" + gem + "_GEM", 6_400.0), 1e-9, gem);
         }

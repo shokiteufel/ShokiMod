@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * HUD > Bold numbers im Kasten: Der Wert einer markierten Zeile wird fett gezeichnet UND gemessen, der gespeicherte Text bleibt, ein fettes Zeichen ist einen
- * Punkt breiter - und mit dem Schalter aus ist alles Byte fuer Byte wie vorher.
+ * Punkt breiter - und mit dem Schalter aus ist alles Byte für Byte wie vorher.
  *
  * Eine Schrift gibt es im Test nicht; {@link #FONT} rechnet wie Minecraft in einfachster Form: sechs Punkte je sichtbares Zeichen, ein Zeichen in Fettdruck einen mehr.
  */
@@ -102,7 +102,7 @@ class HudPanelBoldTest {
         int boldWidth = on.contentWidth(FONT);
 
         assertEquals("§l1.5m", on.shownValue(0));
-        // "Total:" 6 Zeichen (36) + Luecke 8 + "1.5m" 4 Zeichen: schlicht 24, fett 28. Waere die Beschriftung mit fett, kaemen 6 dazu
+        // "Total:" 6 Zeichen (36) + Lücke 8 + "1.5m" 4 Zeichen: schlicht 24, fett 28. Wäre die Beschriftung mit fett, kämen 6 dazu
         assertEquals(36 + 8 + 24, plainWidth);
         assertEquals(36 + 8 + 28, boldWidth);
     }
@@ -129,9 +129,9 @@ class HudPanelBoldTest {
         HudPanel panel = new HudPanel(true);
         panel.pair("L:", "§6100k", COLOUR, COLOUR).boldValue();
         panel.contentWidth(FONT);
-        // "§l§6100k" waere nicht fett: der Farbcode nimmt den Fettdruck wieder weg
+        // "§l§6100k" wäre nicht fett: der Farbcode nimmt den Fettdruck wieder weg
         assertEquals("§6§l100k", panel.shownValue(0));
-        // "L:" 2 Zeichen (12) + Luecke 8 + "100k" fett (28); die Farbcodes selbst haben keine Breite
+        // "L:" 2 Zeichen (12) + Lücke 8 + "100k" fett (28); die Farbcodes selbst haben keine Breite
         assertEquals(12 + 8 + 28, panel.contentWidth(FONT));
     }
 

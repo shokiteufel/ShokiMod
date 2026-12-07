@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Fishing log schreibt nur, wenn sich etwas geaendert hat - und von Haus aus gar nicht.
+ * Das Fishing log schreibt nur, wenn sich etwas geändert hat - und von Haus aus gar nicht.
  */
 class FishingLogTest {
 

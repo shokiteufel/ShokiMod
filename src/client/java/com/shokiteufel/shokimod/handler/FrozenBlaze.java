@@ -15,11 +15,11 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Traegt der Spieler das ganze Frozen-Blaze-Set? Davon haengen die Funktionen im Reiter Fishing > Frozen Blaze ab.
+ * Trägt der Spieler das ganze Frozen-Blaze-Set? Davon hängen die Funktionen im Reiter Fishing > Frozen Blaze ab.
  *
- * Herkunft: Feesh (Apache-2.0, MoonTheSadFisher), {@code utils/PlayerUtils.kt} ({@code isInFrozenBlaze}). Uebernommen ist die Regel: Alle vier
- * Ruestungsplaetze tragen ein Stueck der Frozen Blaze - erkannt an der Kennung {@code FROZEN_BLAZE_HELMET/CHESTPLATE/LEGGINGS/BOOTS}, ersatzweise
- * am Namen - und das alle fuenf Ticks, nicht bei jeder Abfrage. Nachgebaut in Java; anders ist nur, dass das Ergebnis ausserhalb der Funktion
+ * Herkunft: Feesh (Apache-2.0, MoonTheSadFisher), {@code utils/PlayerUtils.kt} ({@code isInFrozenBlaze}). Übernommen ist die Regel: Alle vier
+ * Rüstungsplätze tragen ein Stück der Frozen Blaze - erkannt an der Kennung {@code FROZEN_BLAZE_HELMET/CHESTPLATE/LEGGINGS/BOOTS}, ersatzweise
+ * am Namen - und das alle fünf Ticks, nicht bei jeder Abfrage. Nachgebaut in Java; anders ist nur, dass das Ergebnis außerhalb der Funktion
  * nirgends gebraucht wird: Ist keine der Funktionen an, liest der Tick gar nichts.
  */
 public final class FrozenBlaze {
@@ -53,7 +53,7 @@ public final class FrozenBlaze {
             ticks = 0;
             wearing = client.player != null && fullSet(client.player);
         }
-        // Die Aura-Uhr laeuft auch, wenn nur die Lautstaerke sie braucht (Frozen Blaze > Quiet other sounds)
+        // Die Aura-Uhr läuft auch, wenn nur die Lautstärke sie braucht (Frozen Blaze > Quiet other sounds)
         if (ModConfig.INSTANCE.fishing.frozenBlaze.auraTimer || FeatureGate.auraSounds()) {
             Player player = client.player;
             if (player == null) {
@@ -67,17 +67,17 @@ public final class FrozenBlaze {
     // ------------------------------------------------------------------ Aura-Zeitgeber
 
     /**
-     * So lange wirkt die Frozen Blazing Aura nach der letzten Bewegung: dreissig Sekunden. Danach ist sie aus, bis man sich wieder bewegt.
+     * So lange wirkt die Frozen Blazing Aura nach der letzten Bewegung: dreißig Sekunden. Danach ist sie aus, bis man sich wieder bewegt.
      *
      * Herkunft: Riccio Fishing Utils (GPL-3.0, Ricciow/RiccioFishingUtils-Modern, "Frozen Blaze aura timer", Version 1.20.2). Von dort stammt die
-     * Regel: Die Aura braucht beides - eine Bewegung der Blickrichtung (Maus) UND eine des Koerpers -, jeweils innerhalb der dreissig Sekunden;
-     * die Restzeit ist die kuerzere der beiden. Wird nur der Blick bewegt, laeuft die Koerper-Uhr ab, und umgekehrt. Beim Anlegen des Sets
-     * beginnen beide Uhren von vorn. Wie genau Hypixel das prueft, ist hier nicht nachgesehen. Die Umsetzung ist eigene Arbeit (Java, eine
+     * Regel: Die Aura braucht beides - eine Bewegung der Blickrichtung (Maus) UND eine des Körpers -, jeweils innerhalb der dreißig Sekunden;
+     * die Restzeit ist die kürzere der beiden. Wird nur der Blick bewegt, läuft die Körper-Uhr ab, und umgekehrt. Beim Anlegen des Sets
+     * beginnen beide Uhren von vorn. Wie genau Hypixel das prüft, ist hier nicht nachgesehen. Die Umsetzung ist eigene Arbeit (Java, eine
      * Beobachtung je Tick, nachrechenbar ohne Spiel), und der Wortlaut der Anzeige ist ein eigener.
      */
     static final long AURA_MILLIS = 30_000L;
 
-    /** Wann sich zuletzt der Blick, wann zuletzt der Koerper bewegt hat (Uhr: {@link #nowMillis()}) */
+    /** Wann sich zuletzt der Blick, wann zuletzt der Körper bewegt hat (Uhr: {@link #nowMillis()}) */
     private static long lookedAt = 0L;
     private static long movedAt = 0L;
     /** Gibt es schon eine Stellung vom letzten Tick, mit der verglichen werden kann? */
@@ -88,14 +88,14 @@ public final class FrozenBlaze {
     private static double lastY;
     private static double lastZ;
 
-    /** Eine gleichmaessige Uhr, die auch bei einer Umstellung der Systemzeit nicht springt */
+    /** Eine gleichmäßige Uhr, die auch bei einer Umstellung der Systemzeit nicht springt */
     private static long nowMillis() {
         return System.nanoTime() / 1_000_000L;
     }
 
     /**
-     * Der Stand dieses Ticks. Blick und Koerper werden getrennt verglichen: Aendert sich die Blickrichtung, ist die Blick-Uhr neu; aendert sich der Ort, die
-     * Koerper-Uhr. Das erste Mal nach einem Neustart der Beobachtung (kein Spieler, Funktion war aus) wird nur die Stellung gemerkt.
+     * Der Stand dieses Ticks. Blick und Körper werden getrennt verglichen: Ändert sich die Blickrichtung, ist die Blick-Uhr neu; ändert sich der Ort, die
+     * Körper-Uhr. Das erste Mal nach einem Neustart der Beobachtung (kein Spieler, Funktion war aus) wird nur die Stellung gemerkt.
      */
     static void observe(boolean wearingNow, boolean wasWearing, float yaw, float pitch, double x, double y, double z, long now) {
         // Frisch angelegt: beide Uhren beginnen mit voller Zeit
@@ -115,13 +115,13 @@ public final class FrozenBlaze {
         seen = true;
     }
 
-    /** Wie lange die Aura noch wirkt: dreissig Sekunden abzueglich der laengeren der beiden Ruhezeiten, nie unter null und nie ueber dreissig */
+    /** Wie lange die Aura noch wirkt: dreißig Sekunden abzüglich der längeren der beiden Ruhezeiten, nie unter null und nie über dreißig */
     static long auraLeftMillis(long now, long lookedAt, long movedAt) {
         long idle = Math.max(now - lookedAt, now - movedAt);
         return Math.min(AURA_MILLIS, Math.max(0L, AURA_MILLIS - idle));
     }
 
-    /** Ganze Sekunden fuer die Anzeige, aufgerundet: 0 heisst, die Aura ist aus */
+    /** Ganze Sekunden für die Anzeige, aufgerundet: 0 heißt, die Aura ist aus */
     static int auraSeconds(long leftMillis) {
         return (int) ((Math.max(0L, leftMillis) + 999L) / 1000L);
     }
@@ -136,19 +136,19 @@ public final class FrozenBlaze {
         return wearingSet && leftMillis > 0L;
     }
 
-    /** Wirkt die Blazing Aura gerade (Set an, Zeit auf der Uhr)? Fuer die Lautstaerke beim Angeln */
+    /** Wirkt die Blazing Aura gerade (Set an, Zeit auf der Uhr)? Für die Lautstärke beim Angeln */
     public static boolean auraActive() {
         return auraActive(wearing, auraLeftMillis(nowMillis(), lookedAt, movedAt));
     }
 
-    /** Nur fuer Tests: Beobachtung und Uhren zuruecksetzen */
+    /** Nur für Tests: Beobachtung und Uhren zurücksetzen */
     static void auraReset() {
         seen = false;
         lookedAt = 0L;
         movedAt = 0L;
     }
 
-    /** Nur fuer Tests: die beiden Uhren, wie {@link #auraLeftMillis} sie braucht */
+    /** Nur für Tests: die beiden Uhren, wie {@link #auraLeftMillis} sie braucht */
     static long lookedAtForTests() {
         return lookedAt;
     }
@@ -157,7 +157,7 @@ public final class FrozenBlaze {
         return movedAt;
     }
 
-    /** Traegt der Spieler gerade das ganze Set? Nur zuverlaessig, solange eine der Funktionen an ist - sonst bleibt es falsch */
+    /** Trägt der Spieler gerade das ganze Set? Nur zuverlässig, solange eine der Funktionen an ist - sonst bleibt es falsch */
     public static boolean isWearing() {
         return wearing;
     }
@@ -168,20 +168,20 @@ public final class FrozenBlaze {
     }
 
     /**
-     * Die Schadenszahl, die ueber einem getroffenen Mob schwebt: ein Ruestungsstaender mit einem Namen, der nur aus einer Zahl besteht, davor und danach hoechstens ein
+     * Die Schadenszahl, die über einem getroffenen Mob schwebt: ein Rüstungsständer mit einem Namen, der nur aus einer Zahl besteht, davor und danach höchstens ein
      * Stern oder ein paar Zeichen (Schwert, Pluszeichen, Herz, Pferd, Komet, ...). Beispiele: "86761", "1234567" mit Sternen links und rechts.
      *
      * Herkunft: SkyHanni (LGPL-2.1), {@code DamageIndicatorManager.isDamageSplash} - dort steht dieselbe Beobachtung als Muster
      * ({@code damagePattern}); hier selbst hingeschrieben, mit denselben Zeichen, weil es die Form ist, in der Hypixel die Namen schickt. Die Kommas
-     * der Tausender fallen vorher weg, und eine Zahl, die aelter als 300 Ticks ist, ist keine Schadenszahl mehr (die schweben nur kurz).
+     * der Tausender fallen vorher weg, und eine Zahl, die älter als 300 Ticks ist, ist keine Schadenszahl mehr (die schweben nur kurz).
      */
     private static final java.util.regex.Pattern DAMAGE = java.util.regex.Pattern.compile(
             "[✧✯]?\\d+[⚔+✧❤♞☄✷ﬗ✯]*");
     private static final int DAMAGE_MAX_AGE_TICKS = 300;
 
     /**
-     * Soll dieser Ruestungsstaender nicht gezeichnet werden, weil er eine Schadenszahl traegt? Vom Einsprung in {@code EntityRenderer.shouldRender}
-     * fuer jede Figur in jedem Bild gerufen - erst die billigen Schalter, dann der Name.
+     * Soll dieser Rüstungsständer nicht gezeichnet werden, weil er eine Schadenszahl trägt? Vom Einsprung in {@code EntityRenderer.shouldRender}
+     * für jede Figur in jedem Bild gerufen - erst die billigen Schalter, dann der Name.
      */
     public static boolean hidesDamage(ArmorStand stand) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideDamage) return false;
@@ -194,19 +194,19 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "LOOT SHARE You received 2 Titanoboa Shards for assisting CuzImCrzz!" - die Zeile, die jeder Kill der Party in der Naehe bringt.
+     * "LOOT SHARE You received 2 Titanoboa Shards for assisting CuzImCrzz!" - die Zeile, die jeder Kill der Party in der Nähe bringt.
      *
      * Herkunft: Feesh, {@code features/chat/HideLootshareMessages.kt}: Dort steht dieselbe Zeile als Muster
-     * ({@code LOOTSHARE_ASSIST_PATTERN}), und nur die Zeilen "for assisting" werden ausgeblendet. Hier zusaetzlich die Schreibweise, die
-     * Hypixel heute verwendet (ein Ausrufezeichen hinter "LOOT SHARE", ein Zaehler in Klammern am Ende) - dieselbe, die auch der
-     * Rare-Loot-Leser und der Jagd-Zaehler kennen. Die Zeilen "from ... catching ..." bleiben.
+     * ({@code LOOTSHARE_ASSIST_PATTERN}), und nur die Zeilen "for assisting" werden ausgeblendet. Hier zusätzlich die Schreibweise, die
+     * Hypixel heute verwendet (ein Ausrufezeichen hinter "LOOT SHARE", ein Zähler in Klammern am Ende) - dieselbe, die auch der
+     * Rare-Loot-Leser und der Jagd-Zähler kennen. Die Zeilen "from ... catching ..." bleiben.
      */
     private static final java.util.regex.Pattern LOOTSHARE_ASSIST = java.util.regex.Pattern.compile(
             "^LOOT SHARE!? +You received .+ for assisting [A-Za-z0-9_]{1,16}!?(?: *[(][0-9]+[)])?$");
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden? Der Aufruf kommt fuer jede Zeile - erst die billigen Schalter, dann der Text.
-     * Die Zeile ist ohne Farbcodes zu uebergeben.
+     * Soll diese Chatzeile ausgeblendet werden? Der Aufruf kommt für jede Zeile - erst die billigen Schalter, dann der Text.
+     * Die Zeile ist ohne Farbcodes zu übergeben.
      */
     public static boolean hidesLootshare(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare) return false;
@@ -217,9 +217,9 @@ public final class FrozenBlaze {
     private static final String TRIBE_MEMBER = "[npc] tribe member:";
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden, weil der NPC "Tribe Member" spricht? Der Aufruf kommt fuer jede Zeile - erst die billigen
-     * Schalter, dann der Text. Die Zeile ist ohne Farbcodes zu uebergeben. Gemeint ist die Zeile, die auch eine Chat-Regel mit dem Filter
-     * "[NPC] Tribe Member:" trifft; gesucht wird aber nur am Zeilenanfang, damit ein Spieler, der den Satz im Chat anfuehrt, nicht verschwindet.
+     * Soll diese Chatzeile ausgeblendet werden, weil der NPC "Tribe Member" spricht? Der Aufruf kommt für jede Zeile - erst die billigen
+     * Schalter, dann der Text. Die Zeile ist ohne Farbcodes zu übergeben. Gemeint ist die Zeile, die auch eine Chat-Regel mit dem Filter
+     * "[NPC] Tribe Member:" trifft; gesucht wird aber nur am Zeilenanfang, damit ein Spieler, der den Satz im Chat anführt, nicht verschwindet.
      */
     public static boolean hidesTribeMember(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideTribeMember) return false;
@@ -227,14 +227,14 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "The Agarimoo's fumes are damaging you!" - mit oder ohne den Zaehler einer Chat-Mod am Ende ("(134)"). Wunsch des Users (4.12., Bild der Zeile zwischen Angelmeldungen): "die Nachricht auch
+     * "The Agarimoo's fumes are damaging you!" - mit oder ohne den Zähler einer Chat-Mod am Ende ("(134)"). Wunsch des Users (4.12., Bild der Zeile zwischen Angelmeldungen): "die Nachricht auch
      * mit hiden, einfach bei dem Punkt von Tribe Member Chat Msg Hide mit rein". Der Apostroph darf der gerade oder der typografische sein.
      */
     private static final java.util.regex.Pattern AGARIMOO_FUMES = java.util.regex.Pattern.compile(
             "^The Agarimoo['\u2019]s fumes are damaging you!(?: *[(][0-9]+[)])?$", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /**
-     * Rein: Gehoert diese Zeile (ohne Farbcodes) zu "Hide Tribe Member"? Eine Zeile des NPC "Tribe Member" (am Anfang der Zeile, ohne Beachtung der Schreibweise) oder die Zeile "The Agarimoo's
+     * Rein: Gehört diese Zeile (ohne Farbcodes) zu "Hide Tribe Member"? Eine Zeile des NPC "Tribe Member" (am Anfang der Zeile, ohne Beachtung der Schreibweise) oder die Zeile "The Agarimoo's
      * fumes are damaging you!" (die ganze Zeile).
      */
     static boolean isTribeMemberLine(String unformatted) {
@@ -244,12 +244,12 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "Apodosis has sent you a trade request. Click here to accept!" - der Name wechselt, davor kann ein Rang stehen ("[VIP] Apodosis ..."); am Ende kann der Zaehler einer Chat-Mod stehen
+     * "Apodosis has sent you a trade request. Click here to accept!" - der Name wechselt, davor kann ein Rang stehen ("[VIP] Apodosis ..."); am Ende kann der Zähler einer Chat-Mod stehen
      * "(70)". Wunsch des Users (4.12., zwei Bilder: die Anfrage und "The /trade request from [VIP] Apodosis expired!"): Im Set kommen beim Angeln solche Anfragen dazwischen.
      */
     private static final java.util.regex.Pattern TRADE_REQUEST = java.util.regex.Pattern.compile(
             "^(?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} has sent you a trade request\\. Click here to accept!(?: *[(][0-9]+[)])?$");
-    /** "The /trade request from [VIP] Apodosis expired!" - mit oder ohne Rang, mit oder ohne Zaehler */
+    /** "The /trade request from [VIP] Apodosis expired!" - mit oder ohne Rang, mit oder ohne Zähler */
     private static final java.util.regex.Pattern TRADE_EXPIRED = java.util.regex.Pattern.compile(
             "^The /trade request from (?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} expired!(?: *[(][0-9]+[)])?$");
 
@@ -261,8 +261,8 @@ public final class FrozenBlaze {
     }
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden, weil sie eine Handelsanfrage meldet? Der Aufruf kommt fuer jede Zeile - erst die billigen Schalter, dann der Text. Die Zeile ist ohne
-     * Farbcodes zu uebergeben. Nur diese zwei Zeilen: die Anfrage und "expired"; ein eigener Handel, eine Zusage oder ein Spieler, der den Satz im Chat anfuehrt, bleibt (verglichen wird die
+     * Soll diese Chatzeile ausgeblendet werden, weil sie eine Handelsanfrage meldet? Der Aufruf kommt für jede Zeile - erst die billigen Schalter, dann der Text. Die Zeile ist ohne
+     * Farbcodes zu übergeben. Nur diese zwei Zeilen: die Anfrage und "expired"; ein eigener Handel, eine Zusage oder ein Spieler, der den Satz im Chat anführt, bleibt (verglichen wird die
      * ganze Zeile).
      */
     public static boolean hidesTradeRequests(String unformatted) {
@@ -277,7 +277,7 @@ public final class FrozenBlaze {
         return true;
     }
 
-    /** Ein Stueck der Frozen Blaze? Kennung zuerst, sonst der Name - wie bei Feesh, fuer jeden Platz eines der vier Stuecke */
+    /** Ein Stück der Frozen Blaze? Kennung zuerst, sonst der Name - wie bei Feesh, für jeden Platz eines der vier Stücke */
     public static boolean isPiece(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         String id = SkyBlockItems.idOf(stack);

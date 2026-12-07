@@ -14,20 +14,20 @@ import java.util.function.IntFunction;
 /**
  * Die Karte der Plots als Raster quadratischer Felder - wie das Fenster "Configure Plots" (Wunsch des Users, 28.11.: "soll eher wie das Fenster aussehen").
  *
- * <p>Fuenf mal fuenf Felder, in der Anordnung der Plots ({@link PlotGrid#MAP}), das Feld wie ein Platz im Inventar: dunkler Grund mit Rand. In jedem Feld das Symbol, das man
+ * <p>Fünf mal fünf Felder, in der Anordnung der Plots ({@link PlotGrid#MAP}), das Feld wie ein Platz im Inventar: dunkler Grund mit Rand. In jedem Feld das Symbol, das man
  * dem Plot im Fenster Configure Plots gegeben hat ({@code PlotIcons}); ist keines bekannt, steht die zweistellige Nummer darin. Der Zustand zeigt sich am Rahmen innen im Feld:
- * befallen rot, der Plot, auf dem man steht, gruen, beides rot aussen und gruen innen - und am Grund (leicht rot, leicht gruen). Der Rahmen liegt ausserhalb des Symbols (das Feld
- * ist 22 Punkte gross, das Symbol 16), denn alles, was nach einem Gegenstandsbild gezeichnet wird, kann darunter verschwinden. Bei offenem Inventar hellt das Feld unter dem Zeiger
+ * befallen rot, der Plot, auf dem man steht, grün, beides rot aussen und grün innen - und am Grund (leicht rot, leicht grün). Der Rahmen liegt außerhalb des Symbols (das Feld
+ * ist 22 Punkte groß, das Symbol 16), denn alles, was nach einem Gegenstandsbild gezeichnet wird, kann darunter verschwinden. Bei offenem Inventar hellt das Feld unter dem Zeiger
  * auf, und unter dem Raster steht seine Nummer; ein Klick darauf schickt {@code /plottp} (siehe {@link GardenPlotsHud}).
  *
- * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst. Hoehe und Breite haengen nur von der Schrift der Ueberschrift ab
- * und aendern sich nicht mit dem Inhalt - sonst wuerde der Kasten beim Zeigen auf ein Feld springen. Gebaut wird der Kasten wie die anderen hoechstens viermal je Sekunde
- * (SafariHud); alles, was vom Inhalt abhaengt - die Zahlen, die Rahmen, der Grund je Plot -, entsteht dabei einmal, und die Schriftbreiten werden einmal je Schrift gemessen. Im
+ * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst. Höhe und Breite hängen nur von der Schrift der Überschrift ab
+ * und ändern sich nicht mit dem Inhalt - sonst würde der Kasten beim Zeigen auf ein Feld springen. Gebaut wird der Kasten wie die anderen höchstens viermal je Sekunde
+ * (SafariHud); alles, was vom Inhalt abhängt - die Zahlen, die Rahmen, der Grund je Plot -, entsteht dabei einmal, und die Schriftbreiten werden einmal je Schrift gemessen. Im
  * Bild wird nur gelesen und gezeichnet.
  */
 final class GardenPlotsPanel extends HudPanel {
 
-    /** Kantenlaenge eines Felds: 16 Punkte Symbol und zwei Rahmen von je einem Punkt rundherum, dazu der Rand */
+    /** Kantenlänge eines Felds: 16 Punkte Symbol und zwei Rahmen von je einem Punkt rundherum, dazu der Rand */
     static final int CELL = 22;
     /** Das ganze Raster */
     static final int GRID = CELL * PlotGrid.SIZE;
@@ -60,12 +60,12 @@ final class GardenPlotsPanel extends HudPanel {
     /** Das Symbol je Plot, einmal beim Bau gefragt (null: keines bekannt) */
     private final ItemStack[] icon = new ItemStack[PLOTS];
 
-    /** Einmal je Schrift gemessen: die Breite der Ueberschrift und die der Nummern */
+    /** Einmal je Schrift gemessen: die Breite der Überschrift und die der Nummern */
     private Font measuredFont = null;
     private int titleWidth = 0;
     private final int[] numberWidth = new int[PLOTS];
 
-    /** Die Zeile unter dem Raster fuer den Plot unter dem Zeiger: nur neu, wenn der Zeiger auf einen anderen Plot kommt */
+    /** Die Zeile unter dem Raster für den Plot unter dem Zeiger: nur neu, wenn der Zeiger auf einen anderen Plot kommt */
     private int captionFor = Integer.MIN_VALUE;
     private String captionText = "";
 
@@ -104,7 +104,7 @@ final class GardenPlotsPanel extends HudPanel {
         for (int plot = 0; plot < PLOTS; plot++) numberWidth[plot] = font.width(numberText[plot]);
     }
 
-    // ------------------------------------------------------------------ Mass
+    // ------------------------------------------------------------------ Maß
 
     static int widthFor(int titleWidth) {
         return Math.max(GRID, titleWidth) + PAD * 2;
@@ -118,7 +118,7 @@ final class GardenPlotsPanel extends HudPanel {
         return PAD + LINE + GAP;
     }
 
-    /** Die linke Kante des Rasters im Kasten: mittig, falls die Ueberschrift breiter sein sollte als das Raster */
+    /** Die linke Kante des Rasters im Kasten: mittig, falls die Überschrift breiter sein sollte als das Raster */
     static int gridLeft(int titleWidth) {
         return PAD + (Math.max(GRID, titleWidth) - GRID) / 2;
     }
@@ -142,7 +142,7 @@ final class GardenPlotsPanel extends HudPanel {
     // ------------------------------------------------------------------ Klick und Zeiger
 
     /**
-     * Rein: Der Plot unter einem Punkt des Kastens, oder -1 ausserhalb des Rasters. Die Felder liegen ohne Luecke nebeneinander.
+     * Rein: Der Plot unter einem Punkt des Kastens, oder -1 außerhalb des Rasters. Die Felder liegen ohne Lücke nebeneinander.
      *
      * @param localX    der Abstand vom linken Rand des Kastens, in seinen Massen (ohne die Skalierung)
      * @param localY    der Abstand von seiner Oberkante
@@ -158,7 +158,7 @@ final class GardenPlotsPanel extends HudPanel {
         return PlotGrid.plotInCell(row, column);
     }
 
-    /** Der Plot unter einem Punkt des Kastens (mit der Schrift der Ueberschrift fuer die Lage des Rasters), oder -1 */
+    /** Der Plot unter einem Punkt des Kastens (mit der Schrift der Überschrift für die Lage des Rasters), oder -1 */
     int plotAt(Font font, double localX, double localY) {
         measure(font);
         return plotAt(localX, localY, gridLeft(titleWidth));
@@ -180,7 +180,7 @@ final class GardenPlotsPanel extends HudPanel {
     // ------------------------------------------------------------------ Zustand
 
     /**
-     * Rein: Die beiden Rahmen eines Felds, aussen und innen (0: keiner). Befallen rot, hier gruen; beides: rot aussen, gruen innen - so bleibt auch der Plot, auf dem man
+     * Rein: Die beiden Rahmen eines Felds, aussen und innen (0: keiner). Befallen rot, hier grün; beides: rot aussen, grün innen - so bleibt auch der Plot, auf dem man
      * steht und der befallen ist, als beides zu erkennen.
      */
     static int[] frame(boolean infested, boolean here) {
@@ -190,7 +190,7 @@ final class GardenPlotsPanel extends HudPanel {
         return new int[] {0, 0};
     }
 
-    /** Rein: Der Grund eines Felds: unter dem Zeiger hell, sonst nach Zustand getoent (befallen vor hier) */
+    /** Rein: Der Grund eines Felds: unter dem Zeiger hell, sonst nach Zustand getönt (befallen vor hier) */
     static int background(boolean hovered, boolean infested, boolean here) {
         if (hovered) return SLOT_HOVER;
         if (infested) return SLOT_INFESTED;
@@ -218,7 +218,7 @@ final class GardenPlotsPanel extends HudPanel {
 
     // ------------------------------------------------------------------ Zeichnen
 
-    /** Deckkraft nur auf den Grund des Kastens, wie bei den anderen Kaesten (die Schrift bleibt voll deckend) */
+    /** Deckkraft nur auf den Grund des Kastens, wie bei den anderen Kästen (die Schrift bleibt voll deckend) */
     private static int withAlpha(int colour, float alpha) {
         int a = Math.round(((colour >>> 24) & 0xFF) * Math.clamp(alpha, 0f, 1f));
         return (a << 24) | (colour & 0xFFFFFF);
@@ -262,7 +262,7 @@ final class GardenPlotsPanel extends HudPanel {
         graphics.text(font, numberText[plot], x + (CELL - numberWidth[plot]) / 2, y + (CELL - font.lineHeight) / 2 + 1, HudColours.WHITE, true);
     }
 
-    /** Ein Rahmen von einem Punkt Staerke: ein Quadrat der Kantenlaenge {@code size}, dessen Rand gezeichnet wird */
+    /** Ein Rahmen von einem Punkt Stärke: ein Quadrat der Kantenlänge {@code size}, dessen Rand gezeichnet wird */
     private static void ring(GuiGraphicsExtractor graphics, int x, int y, int size, int colour) {
         graphics.fill(x, y, x + size, y + 1, colour);
         graphics.fill(x, y + size - 1, x + size, y + size, colour);

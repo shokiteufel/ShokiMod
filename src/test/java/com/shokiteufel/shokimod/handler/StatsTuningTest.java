@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Stats tuning (2.10.16): Die Muster der Beschreibung sind die von SkyHanni ("Stat has: N points") und Skyblocker (dazu "Unassigned Points: N!!!"); der Wortlaut im Spiel ist hier nicht gesehen,
- * die Zeilen im Test sind aus den Mustern beider Mods gebaut. Das Zeichnen braucht das Spiel und ist hier nicht pruefbar.
+ * die Zeilen im Test sind aus den Mustern beider Mods gebaut. Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
  */
 class StatsTuningTest {
 

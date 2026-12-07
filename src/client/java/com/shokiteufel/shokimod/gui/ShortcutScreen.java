@@ -20,16 +20,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Zwei Reiter: Tasten, die Befehle schicken, und Aliase, die einen kurzen Befehl durch einen laengeren ersetzen.
+ * Zwei Reiter: Tasten, die Befehle schicken, und Aliase, die einen kurzen Befehl durch einen längeren ersetzen.
  *
  * <b>Tasten:</b> eine Zeile je Taste mit Haken, Taste und Text. Der Haken schaltet die Zeile an und aus. Liegen mehrere auf derselben Taste, gilt nur die mit
  * Haken - wer bei einer anderen den Haken setzt, nimmt ihn der ersten. So lassen sich Varianten aufheben und mit einem Klick wechseln.
  *
  * <b>Aliase</b> (seit 2.5.13, nach dem Vorbild von Skyblockers Shortcuts): eine Zeile je Alias mit Haken, dem kurzen Befehl und dem Befehl, der stattdessen geschickt
- * wird - {@code /g} wird zu {@code /warp garden}. Was man hinter dem Alias tippt, wird angehaengt. Dieselbe Regel mit dem Haken wie bei den Tasten: Dasselbe
+ * wird - {@code /g} wird zu {@code /warp garden}. Was man hinter dem Alias tippt, wird angehängt. Dieselbe Regel mit dem Haken wie bei den Tasten: Dasselbe
  * Alias zweimal, es gilt nur das mit Haken. Die Regel selbst steht in {@link CommandAlias#rewrite}.
  *
- * Ein einziges Fenster ohne Unterfenster: Die Zeilen sind gleich beschreibbar, und gespeichert wird beim Schliessen.
+ * Ein einziges Fenster ohne Unterfenster: Die Zeilen sind gleich beschreibbar, und gespeichert wird beim Schließen.
  */
 public class ShortcutScreen extends Screen {
 
@@ -102,7 +102,7 @@ public class ShortcutScreen extends Screen {
 
     @Override
     protected void init() {
-        // Die Aliase gehoeren zu 26.3: Mit dem Schalter aus gibt es nur die Tasten, das Fenster sieht aus wie vor 2.4.10
+        // Die Aliase gehören zu 26.3: Mit dem Schalter aus gibt es nur die Tasten, das Fenster sieht aus wie vor 2.4.10
         boolean aliasesOn = FeatureGate.update263();
         if (!aliasesOn && tab == Tab.ALIASES) tab = Tab.KEYS;
         page = Math.min(page, pageCount() - 1);
@@ -155,7 +155,7 @@ public class ShortcutScreen extends Screen {
                 .bounds(left + ROW_WIDTH - 90, y, 90, WIDGET_HEIGHT).build());
     }
 
-    /** Der Reiter der Tasten: Haken, Taste, Befehl, Loeschen */
+    /** Der Reiter der Tasten: Haken, Taste, Befehl, Löschen */
     private void initKeyRows(int left, int rows, int start) {
         List<Shortcut> all = list();
         for (int i = 0; i < rows && start + i < all.size(); i++) {
@@ -166,7 +166,7 @@ public class ShortcutScreen extends Screen {
             Button check = Button.builder(checkLabel(shortcut.enabled), button -> {
                 capturing = null;
                 shortcut.enabled = !shortcut.enabled;
-                // Wer anmacht, uebernimmt die Taste - der andere auf ihr geht aus
+                // Wer anmacht, übernimmt die Taste - der andere auf ihr geht aus
                 if (shortcut.enabled) shortcut.takeOverKey(all);
                 rebuild();
             }).bounds(x, y, CHECK_WIDTH, WIDGET_HEIGHT).build();
@@ -203,7 +203,7 @@ public class ShortcutScreen extends Screen {
         }
     }
 
-    /** Der Reiter der Aliase: Haken, kurzer Befehl, Befehl, der stattdessen geschickt wird, Loeschen */
+    /** Der Reiter der Aliase: Haken, kurzer Befehl, Befehl, der stattdessen geschickt wird, Löschen */
     private void initAliasRows(int left, int rows, int start) {
         List<CommandAlias> all = aliases();
         for (int i = 0; i < rows && start + i < all.size(); i++) {
@@ -213,7 +213,7 @@ public class ShortcutScreen extends Screen {
 
             Button check = Button.builder(checkLabel(entry.enabled), button -> {
                 entry.enabled = !entry.enabled;
-                // Wer anmacht, uebernimmt das Alias - ein anderer Eintrag mit demselben geht aus
+                // Wer anmacht, übernimmt das Alias - ein anderer Eintrag mit demselben geht aus
                 if (entry.enabled) entry.takeOver(all);
                 rebuild();
             }).bounds(x, y, CHECK_WIDTH, WIDGET_HEIGHT).build();
@@ -267,7 +267,7 @@ public class ShortcutScreen extends Screen {
         init();
     }
 
-    /** Waehrend eine Zeile auf ihre Taste wartet, gehoert die naechste Taste ihr - jede, auch Umschalt */
+    /** Während eine Zeile auf ihre Taste wartet, gehört die nächste Taste ihr - jede, auch Umschalt */
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (capturing == null) return super.keyPressed(event);
@@ -285,7 +285,7 @@ public class ShortcutScreen extends Screen {
     }
 
     /**
-     * Waehrend eine Zeile auf ihre Taste wartet, belegt sie auch eine Maustaste (seit 2.9.4): Mitte, rechts und die Seitentasten. Die linke bleibt der Klick im Fenster:
+     * Während eine Zeile auf ihre Taste wartet, belegt sie auch eine Maustaste (seit 2.9.4): Mitte, rechts und die Seitentasten. Die linke bleibt der Klick im Fenster:
      * Wer noch einmal auf "press a key" klickt, bricht ab wie bisher.
      */
     @Override
@@ -300,7 +300,7 @@ public class ShortcutScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    /** Legt die Taste auf die Zeile; wer eine Taste waehlt, auf der schon einer liegt und angeschaltet bleibt, uebernimmt sie */
+    /** Legt die Taste auf die Zeile; wer eine Taste wählt, auf der schon einer liegt und angeschaltet bleibt, übernimmt sie */
     private void assign(Shortcut target, int code) {
         target.key = code;
         if (target.enabled) target.takeOverKey(list());
@@ -325,8 +325,8 @@ public class ShortcutScreen extends Screen {
     }
 
     /**
-     * Gespeichert wird beim Schliessen. Es gibt kein Unterfenster, das removed() vorzeitig ausloesen
-     * koennte - dieses Fenster verlaesst man nur, um es ganz zu verlassen. Beide Reiter werden bereinigt, auch der, der nicht offen war.
+     * Gespeichert wird beim Schließen. Es gibt kein Unterfenster, das removed() vorzeitig auslösen
+     * könnte - dieses Fenster verlässt man nur, um es ganz zu verlassen. Beide Reiter werden bereinigt, auch der, der nicht offen war.
      */
     @Override
     public void removed() {

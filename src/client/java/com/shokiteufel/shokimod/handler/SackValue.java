@@ -31,16 +31,16 @@ import java.util.regex.Pattern;
  * links neben dem Fenster zeichnet {@code SackValueHud}.
  *
  * <p>Wunsch des Users (28.11.): "wenn man im Sack ist, soll links an der Seite eine Liste stehen mit den Items, die im Sack drin sind, von teuer nach billiger (Top 10), mit
- * einem Knopf, an dem man Insta Sell oder Sell Order einstellt, darunter eine Zeile Total Value - und wenn man ueber ein Item hovert, soll es im Sack aufleuchten". SkyHanni
+ * einem Knopf, an dem man Insta Sell oder Sell Order einstellt, darunter eine Zeile Total Value - und wenn man über ein Item hovert, soll es im Sack aufleuchten". SkyHanni
  * kennt das als Sack-Anzeige.
  *
  * <p>Gelesen wird, was im Fenster steht: Jeder Posten im Sack hat in seiner Beschreibung eine Zeile "Stored: 31,441/155.2k" - die erste Zahl ist die Menge, die zweite das
- * Fassungsvermoegen. Es gibt keine Liste bestimmter Saecke und keine bestimmter Gegenstaende; ein Fenster zaehlt, wenn sein Titel das Wort "Sack" traegt und mindestens ein
+ * Fassungsvermögen. Es gibt keine Liste bestimmter Säcke und keine bestimmter Gegenstände; ein Fenster zählt, wenn sein Titel das Wort "Sack" trägt und mindestens ein
  * Platz eine solche Zeile hat. Die Preise kommen wie bei NPC Shop Values aus {@link ShopPrices} (Basar, sonst die niedrigste BIN): beim Sofortverkauf das, was man jetzt
- * bekommt, bei der Verkaufsorder das, was die Order bringt. Eine Seite des Sacks ist ein eigenes Fenster - die Liste gilt fuer das, was man gerade sieht.
+ * bekommt, bei der Verkaufsorder das, was die Order bringt. Eine Seite des Sacks ist ein eigenes Fenster - die Liste gilt für das, was man gerade sieht.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#sackValue()}). Gelesen wird beim Oeffnen jeden Tick, bis die Plaetze
- * gefuellt sind, danach alle zehn Ticks (die Menge aendert sich, wenn man etwas herausnimmt); gerechnet wird erst, wenn der Kasten gebaut wird, nicht beim Lesen - so gilt ein
+ * <p>Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#sackValue()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze
+ * gefüllt sind, danach alle zehn Ticks (die Menge ändert sich, wenn man etwas herausnimmt); gerechnet wird erst, wenn der Kasten gebaut wird, nicht beim Lesen - so gilt ein
  * Wechsel der Preisart sofort.
  */
 public final class SackValue {
@@ -56,15 +56,15 @@ public final class SackValue {
     public record Stack(int slot, String name, String colour, long amount, List<String> ids) {
     }
 
-    /** Ein Posten mit Preis: der Preis je Stueck und der Wert des ganzen Postens */
+    /** Ein Posten mit Preis: der Preis je Stück und der Wert des ganzen Postens */
     public record Row(Stack stack, double unit, long value) {
     }
 
-    /** Das Ergebnis: die wertvollsten Posten (hoechstens so viele, wie gewuenscht), die Summe aller bepreisten, wie viele ohne Preis blieben und wie viele Posten etwas enthielten */
+    /** Das Ergebnis: die wertvollsten Posten (höchstens so viele, wie gewünscht), die Summe aller bepreisten, wie viele ohne Preis blieben und wie viele Posten etwas enthielten */
     public record Result(List<Row> rows, long total, int unpriced, int stored) {
     }
 
-    /** Woher der Preis je Stueck kommt - zum Austauschen im Test; 0 oder weniger: kein Preis */
+    /** Woher der Preis je Stück kommt - zum Austauschen im Test; 0 oder weniger: kein Preis */
     @FunctionalInterface
     interface Prices {
         double unit(List<String> ids);
@@ -102,8 +102,8 @@ public final class SackValue {
     // ------------------------------------------------------------------ Rechnen
 
     /**
-     * Rein: Ist das der Titel eines Sack-Fensters? Das Wort "Sack" im Titel; "Sack of Sacks" (das Menue, aus dem man einen Sack waehlt) ist keines. Ob wirklich Posten
-     * darin liegen, entscheidet erst das Lesen der Plaetze.
+     * Rein: Ist das der Titel eines Sack-Fensters? Das Wort "Sack" im Titel; "Sack of Sacks" (das Menü, aus dem man einen Sack wählt) ist keines. Ob wirklich Posten
+     * darin liegen, entscheidet erst das Lesen der Plätze.
      */
     static boolean isSackTitle(String title) {
         if (title == null) return false;
@@ -128,9 +128,9 @@ public final class SackValue {
     }
 
     /**
-     * Rein: Die Liste und die Summe. Posten ohne Inhalt (Menge 0) zaehlen nicht; einer mit Inhalt, aber ohne Preis kommt nicht in die Liste und nicht in die Summe, wird aber
-     * gezaehlt ({@code unpriced}) - der Kasten sagt es, damit eine zu kleine Summe nicht als die ganze gilt. Sortiert nach dem Wert des Postens, der groesste zuerst; bei gleichem
-     * Wert nach dem Namen, damit die Reihenfolge nicht von Bild zu Bild wechselt. Die Liste hat hoechstens {@code limit} Zeilen, die Summe zaehlt alle.
+     * Rein: Die Liste und die Summe. Posten ohne Inhalt (Menge 0) zählen nicht; einer mit Inhalt, aber ohne Preis kommt nicht in die Liste und nicht in die Summe, wird aber
+     * gezählt ({@code unpriced}) - der Kasten sagt es, damit eine zu kleine Summe nicht als die ganze gilt. Sortiert nach dem Wert des Postens, der größte zuerst; bei gleichem
+     * Wert nach dem Namen, damit die Reihenfolge nicht von Bild zu Bild wechselt. Die Liste hat höchstens {@code limit} Zeilen, die Summe zählt alle.
      */
     static Result rank(List<Stack> stacks, Prices prices, int limit) {
         List<Row> priced = new ArrayList<>(stacks.size());
@@ -154,7 +154,7 @@ public final class SackValue {
         return new Result(List.copyOf(priced.subList(0, shown)), total, unpriced, stored);
     }
 
-    /** Die Rechnung zum offenen Sack in der gewaehlten Preisart, oder null ohne Fenster */
+    /** Die Rechnung zum offenen Sack in der gewählten Preisart, oder null ohne Fenster */
     public static Result result() {
         if (!active()) return null;
         ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sacks.sackValue;
@@ -185,7 +185,7 @@ public final class SackValue {
             }
         }
         if (!sack) return;
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafuer gesorgt, dass sie angefragt werden
+        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -214,7 +214,7 @@ public final class SackValue {
 
     // ------------------------------------------------------------------ Aufleuchten
 
-    /** Die Farbe, in der der Posten aufleuchtet, auf den man in der Liste zeigt: dasselbe Gruen wie bei NPC Shop Values, das Feld gleichmaessig gefuellt */
+    /** Die Farbe, in der der Posten aufleuchtet, auf den man in der Liste zeigt: dasselbe Grün wie bei NPC Shop Values, das Feld gleichmäßig gefüllt */
     private static final int HIGHLIGHT = 0xFF55FF55;
 
     /** Der Platz im Sack, auf dessen Zeile in der Liste der Zeiger gerade liegt, oder -1 */
@@ -230,9 +230,9 @@ public final class SackValue {
     }
 
     /**
-     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stueck im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Posten, auf dessen Zeile man in der Liste
-     * zeigt, bekommt ein gleichmaessig gefuelltes Feld dahinter - so findet man ihn im Sack. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur
-     * Plaetze des Sacks, nicht die des eigenen Inventars.
+     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stück im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Posten, auf dessen Zeile man in der Liste
+     * zeigt, bekommt ein gleichmäßig gefülltes Feld dahinter - so findet man ihn im Sack. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur
+     * Plätze des Sacks, nicht die des eigenen Inventars.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int wanted = hoverSlot;
@@ -253,17 +253,17 @@ public final class SackValue {
             Stack read = stackOf(stack, slot.index);
             if (read != null) out.add(read);
         }
-        // Die Plaetze fuellen sich erst nach dem Oeffnen: noch nichts da, nichts zu lesen
+        // Die Plätze füllen sich erst nach dem Öffnen: noch nichts da, nichts zu lesen
         if (items == 0) return;
         sawItems = true;
         stacks = List.copyOf(out);
-        // Sack overview merkt sich den Inhalt dieses Sacks (dieser Seite) fuer die Liste im Tooltip von "Sell Sacks Now"
+        // Sack overview merkt sich den Inhalt dieses Sacks (dieser Seite) für die Liste im Tooltip von "Sell Sacks Now"
         if (sack) SackOverview.update(openTitle, stacks);
         // Einmal je Fenster ins Log: wie viel gelesen und wie viel davon eine Zeile "Stored:" hatte. Steht dort "0 with a Stored line", passt der Wortlaut nicht
         if (!logged) {
             logged = true;
             ShokiMod.LOGGER.info("[SackValue] {}: {} items, {} with a Stored line", openTitle, items, out.size());
-            // Dazu die erste Kennung je Posten, nach der der Preis gesucht wird: Traegt ein Item im Sack die Kennung eines anderen (Whale Bait als COMMON_HOOK), sieht man es hier
+            // Dazu die erste Kennung je Posten, nach der der Preis gesucht wird: Trägt ein Item im Sack die Kennung eines anderen (Whale Bait als COMMON_HOOK), sieht man es hier
             StringBuilder firstIds = new StringBuilder();
             for (Stack s : out) {
                 if (firstIds.length() > 0) firstIds.append(", ");
@@ -274,12 +274,12 @@ public final class SackValue {
         }
     }
 
-    // ------------------------------------------------------------------ Stueck -> Posten
+    // ------------------------------------------------------------------ Stück -> Posten
 
     /**
-     * Rein: Ein Edelstein im Edelstein-Sack als Posten in Fine, oder null, wenn das Stueck keiner der Stufen Rough, Flawed und Fine ist. Die Zeile "Stored:" nennt im Edelstein-Sack die Rough-Gesamtzahl
-     * einer Sorte, und zwar fuer jeden Filter (None, Rough, Flawed, Fine) dieselbe - nur das Symbol wechselt. Bis 2.9.18 wurde die Zahl bei Filter "Fine" mit dem Fine-Preis mal genommen: 128 Millionen
-     * "Fine Aquamarine" fuer 4914 Mrd. (Meldung des Users 4.12.). Jetzt zaehlt der Posten in ganzen Fine, wie Hypixel ihn beim Verkaufen nennt ("20,040x Fine Aquamarine Gemstone"): Menge durch 6.400,
+     * Rein: Ein Edelstein im Edelstein-Sack als Posten in Fine, oder null, wenn das Stück keiner der Stufen Rough, Flawed und Fine ist. Die Zeile "Stored:" nennt im Edelstein-Sack die Rough-Gesamtzahl
+     * einer Sorte, und zwar für jeden Filter (None, Rough, Flawed, Fine) dieselbe - nur das Symbol wechselt. Bis 2.9.18 wurde die Zahl bei Filter "Fine" mit dem Fine-Preis mal genommen: 128 Millionen
+     * "Fine Aquamarine" für 4914 Mrd. (Meldung des Users 4.12.). Jetzt zählt der Posten in ganzen Fine, wie Hypixel ihn beim Verkaufen nennt ("20,040x Fine Aquamarine Gemstone"): Menge durch 6.400,
      * Name und Kennung der Fine-Stufe, Farbe Blau. Weniger als ein Fine ergibt die Menge 0 (der Posten steht dann nicht in der Liste).
      */
     static Stack fineGem(int slotIndex, String itemId, String name, long storedRough) {
@@ -288,15 +288,15 @@ public final class SackValue {
         return new Stack(slotIndex, ItemValue.fineGemName(fineId), "§9", ItemValue.fineCountOfRough(storedRough), List.of(fineId));
     }
 
-    /** Der Posten hinter einem Stueck im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Stored:" hat (Knoepfe, Glasscheiben, Seitenpfeile) */
+    /** Der Posten hinter einem Stück im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Stored:" hat (Knöpfe, Glasscheiben, Seitenpfeile) */
     static Stack stackOf(ItemStack stack, int slotIndex) {
         long amount = storedOf(SkyBlockItems.loreOf(stack));
         if (amount < 0) return null;
         String name = BazaarHelpers.clean(stack.getHoverName().getString());
-        // Im Edelstein-Sack nennt "Stored:" die Rough-Gesamtzahl, welcher Filter auch gewaehlt ist: Der Posten zaehlt in ganzen Fine
+        // Im Edelstein-Sack nennt "Stored:" die Rough-Gesamtzahl, welcher Filter auch gewählt ist: Der Posten zählt in ganzen Fine
         Stack gem = fineGem(slotIndex, SkyBlockItems.idOf(stack), name, amount);
         if (gem != null) return gem;
-        // Erst die Kennung des Stuecks, dann was der Name hergibt: Hat die Kennung keinen Preis, kann es der Name noch haben
+        // Erst die Kennung des Stücks, dann was der Name hergibt: Hat die Kennung keinen Preis, kann es der Name noch haben
         Set<String> ids = new LinkedHashSet<>();
         String id = SkyBlockItems.idOf(stack);
         if (id != null) ids.addAll(SkyBlockItems.priceCandidates(id));

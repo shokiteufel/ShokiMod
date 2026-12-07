@@ -11,14 +11,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zaehlt die eigenen Faenge an Meeresbewohnern: wie viele insgesamt, wie viele davon
+ * Zählt die eigenen Fänge an Meeresbewohnern: wie viele insgesamt, wie viele davon
  * als Double Hook und wie viele als Cocoon.
  *
- * So liest es Feesh (Apache 2.0, Sleepy-Panda/Feesh), und so wird hier gezaehlt:
- * "It's a Double Hook!" steht eine Zeile VOR der Meldung des Bewohners und gilt fuer
- * genau diesen einen Fang - der zaehlt dann doppelt, und der Double Hook wird einmal
- * vermerkt. "CAUGHT! You cocooned a ...!" ist eine eigene Zeile; sie zaehlt nicht als
- * Fang, sondern nur im Cocoon-Zaehler.
+ * So liest es Feesh (Apache 2.0, Sleepy-Panda/Feesh), und so wird hier gezählt:
+ * "It's a Double Hook!" steht eine Zeile VOR der Meldung des Bewohners und gilt für
+ * genau diesen einen Fang - der zählt dann doppelt, und der Double Hook wird einmal
+ * vermerkt. "CAUGHT! You cocooned a ...!" ist eine eigene Zeile; sie zählt nicht als
+ * Fang, sondern nur im Cocoon-Zähler.
  *
  * Was in der Auswahl steht, bekommt eine eigene Zeile, alles andere landet in "Others".
  * Gruppenzeilen ("Party > ...") sind nie der eigene Fang und passen auf kein Muster.
@@ -28,27 +28,27 @@ public final class SeaCreatureTracker {
     private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
     private static final Pattern COCOONED = Pattern.compile("^CAUGHT! You cocooned (?:a|an) (?<name>.+)!$");
 
-    /** Der naechste Fang kommt doppelt */
+    /** Der nächste Fang kommt doppelt */
     private static boolean doubleHook = false;
 
     /**
-     * Die Zaehlung dieser Sitzung - sie wird nicht gespeichert, ein neuer Spielstart beginnt
+     * Die Zählung dieser Sitzung - sie wird nicht gespeichert, ein neuer Spielstart beginnt
      * von vorn. Der Gesamtstand (Total) liegt dagegen in der Config.
      */
     private static final java.util.Map<String, Count> session = new java.util.HashMap<>();
 
     /**
-     * Die Fischzeit der Sitzung. Sie laeuft nur, solange gefangen wird: Kommt laenger als
-     * "Pause after" kein Fang, haelt die Uhr an, und die Wartezeit seit dem letzten Fang
-     * zaehlt nicht mit - wie beim Profit Tracker. Sonst wuerde ein Warp oder eine
-     * Kaffeepause die Rate druecken.
+     * Die Fischzeit der Sitzung. Sie läuft nur, solange gefangen wird: Kommt länger als
+     * "Pause after" kein Fang, hält die Uhr an, und die Wartezeit seit dem letzten Fang
+     * zählt nicht mit - wie beim Profit Tracker. Sonst würde ein Warp oder eine
+     * Kaffeepause die Rate drücken.
      */
     private static final int PAUSE_MIN_SECONDS = 10;
     private static final int PAUSE_MAX_SECONDS = 60;
     private static long sessionActiveMillis = 0L;
     private static long lastCatchAt = 0L;
 
-    /** Ein Zaehlstand: Faenge (Double Hook doppelt gerechnet), Double Hooks, Cocoons */
+    /** Ein Zählstand: Fänge (Double Hook doppelt gerechnet), Double Hooks, Cocoons */
     public static final class Count {
         @com.google.gson.annotations.Expose
         public int total = 0;
@@ -73,7 +73,7 @@ public final class SeaCreatureTracker {
         return cfg().view == ModConfig.SeaView.SESSION;
     }
 
-    /** Der Zaehlstand, den der Kasten gerade zeigt */
+    /** Der Zählstand, den der Kasten gerade zeigt */
     private static java.util.Map<String, Count> counts() {
         if (sessionView()) return session;
         return cfg().perArea ? cfg().areaCounts.computeIfAbsent(area(), k -> new java.util.HashMap<>()) : cfg().counts;
@@ -103,13 +103,13 @@ public final class SeaCreatureTracker {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Die Einstellung "Pause after" in Millisekunden, auf den Regler (10 bis 60 s) begrenzt - auch wenn jemand die Config von Hand aendert */
+    /** Die Einstellung "Pause after" in Millisekunden, auf den Regler (10 bis 60 s) begrenzt - auch wenn jemand die Config von Hand ändert */
     static long pauseAfterMillis(int seconds) {
         return Math.max(PAUSE_MIN_SECONDS, Math.min(PAUSE_MAX_SECONDS, seconds)) * 1000L;
     }
 
     /**
-     * Wie viel eines Stuecks Zeit seit dem letzten Fang zur Fischzeit gehoert: alles, solange die
+     * Wie viel eines Stücks Zeit seit dem letzten Fang zur Fischzeit gehört: alles, solange die
      * Pause nicht erreicht ist - danach nichts, denn dann stand die Uhr, und die Wartezeit wird
      * wieder abgezogen.
      */
@@ -118,13 +118,13 @@ public final class SeaCreatureTracker {
         return sinceLastCatchMillis <= pauseAfterMillis ? sinceLastCatchMillis : 0L;
     }
 
-    /** Ein Fang zur Zeit {@code now}: das Stueck seit dem letzten Fang kommt zur Fischzeit, wenn die Uhr in der Zwischenzeit lief */
+    /** Ein Fang zur Zeit {@code now}: das Stück seit dem letzten Fang kommt zur Fischzeit, wenn die Uhr in der Zwischenzeit lief */
     static void markCatch(long now, long pauseAfterMillis) {
         if (lastCatchAt > 0L) sessionActiveMillis += countedMillis(now - lastCatchAt, pauseAfterMillis);
         lastCatchAt = now;
     }
 
-    /** Die Fischzeit zur Zeit {@code now}; das laufende Stueck seit dem letzten Fang zaehlt mit, solange die Pause nicht erreicht ist */
+    /** Die Fischzeit zur Zeit {@code now}; das laufende Stück seit dem letzten Fang zählt mit, solange die Pause nicht erreicht ist */
     static long sessionMillisAt(long now, long pauseAfterMillis) {
         long running = lastCatchAt > 0L ? countedMillis(now - lastCatchAt, pauseAfterMillis) : 0L;
         return sessionActiveMillis + running;
@@ -136,12 +136,12 @@ public final class SeaCreatureTracker {
         return (lastCatchAt > 0L || sessionActiveMillis > 0L) && !runs;
     }
 
-    /** Aktive Fischzeit dieser Sitzung; das laufende Stueck seit dem letzten Fang zaehlt mit */
+    /** Aktive Fischzeit dieser Sitzung; das laufende Stück seit dem letzten Fang zählt mit */
     public static long sessionMillis() {
         return sessionMillisAt(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
     }
 
-    /** Steht die Fischzeit gerade (Pause nach Untaetigkeit, Gebiets- oder Serverwechsel)? Der Kasten schreibt dann "(paused)" */
+    /** Steht die Fischzeit gerade (Pause nach Untätigkeit, Gebiets- oder Serverwechsel)? Der Kasten schreibt dann "(paused)" */
     public static boolean isPaused() {
         return pausedAt(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
     }
@@ -152,7 +152,7 @@ public final class SeaCreatureTracker {
         lastCatchAt = 0L;
     }
 
-    /** Wie oft die Angel in dieser Sitzung etwas gebracht hat: ein Double Hook zaehlt zwei Fange, aber ein Auswurf */
+    /** Wie oft die Angel in dieser Sitzung etwas gebracht hat: ein Double Hook zählt zwei Fange, aber ein Auswurf */
     public static int sessionHooks() {
         int sum = 0;
         for (Count c : session.values()) sum += c.total - c.dh;
@@ -184,7 +184,7 @@ public final class SeaCreatureTracker {
      * Soll der Kasten gerade stehen?
      *
      * Wie bei Feesh: nur in einem Gebiet, in dem man angeln kann, und nur wenn in den letzten
-     * fuenf Minuten eine Angel im Wasser oder in der Lava lag. Ein offenes Fenster (Inventar,
+     * fünf Minuten eine Angel im Wasser oder in der Lava lag. Ein offenes Fenster (Inventar,
      * HUD-Editor) zeigt ihn immer, damit man ihn anklicken und verschieben kann.
      */
     public static boolean shownNow() {
@@ -194,13 +194,13 @@ public final class SeaCreatureTracker {
         return lastHookAt > 0L && System.currentTimeMillis() - lastHookAt <= HIDE_AFTER_MILLIS;
     }
 
-    /** Gebiets- oder Serverwechsel: Die Fischzeit haelt an und laeuft mit dem naechsten Fang weiter; die Wartezeit seit dem letzten Fang zaehlt nicht */
+    /** Gebiets- oder Serverwechsel: Die Fischzeit hält an und läuft mit dem nächsten Fang weiter; die Wartezeit seit dem letzten Fang zählt nicht */
     public static void pauseNow() {
         lastCatchAt = 0L;
         lastHookAt = 0L;
     }
 
-    /** Wechselt zwischen Total und Session - der Klick auf die Ueberschrift */
+    /** Wechselt zwischen Total und Session - der Klick auf die Überschrift */
     public static void toggleView() {
         cfg().view = sessionView() ? ModConfig.SeaView.TOTAL : ModConfig.SeaView.SESSION;
         ModConfig.INSTANCE.saveNow();
@@ -242,7 +242,7 @@ public final class SeaCreatureTracker {
         PartyChat.send(client.getConnection(), text);
     }
 
-    /** Meeresbewohner je Stunde: Double Hooks sind schon doppelt gezaehlt, Blood Shots kommen dazu */
+    /** Meeresbewohner je Stunde: Double Hooks sind schon doppelt gezählt, Blood Shots kommen dazu */
     public static double perHour() {
         long millis = sessionMillis();
         if (millis < 1000L) return 0.0;
@@ -279,7 +279,7 @@ public final class SeaCreatureTracker {
 
     // ------------------------------------------------------------------ Anzeige
 
-    /** Die Summe ueber alle Bewohner - auch die, die nicht einzeln gezeigt werden */
+    /** Die Summe über alle Bewohner - auch die, die nicht einzeln gezeigt werden */
     public static Count total() {
         Count sum = new Count();
         for (Count c : counts().values()) {
@@ -290,7 +290,7 @@ public final class SeaCreatureTracker {
         return sum;
     }
 
-    /** Die gewaehlten Bewohner mit Fang, nach Seltenheit sortiert (Mythic zuerst) */
+    /** Die gewählten Bewohner mit Fang, nach Seltenheit sortiert (Mythic zuerst) */
     public static List<Row> rows() {
         List<Row> out = new ArrayList<>();
         for (SeaCreatures.Creature creature : SeaCreatures.all()) {
@@ -299,7 +299,7 @@ public final class SeaCreatureTracker {
             if (cfg().onlyThisArea && !SeaCreatures.availableIn(creature.name(), GameState.Server.map)) continue;
             out.add(new Row(creature.name(), 0xFF000000 | creature.colour(), count));
         }
-        // Nach Seltenheit: Mythic zuerst, dann Legendary, Epic ...; innerhalb davon der haeufigste
+        // Nach Seltenheit: Mythic zuerst, dann Legendary, Epic ...; innerhalb davon der häufigste
         out.sort(Comparator.comparingInt((Row r) -> rarityRank(r.name())).reversed()
                 .thenComparing(Comparator.comparingInt((Row r) -> r.count().total).reversed()));
         return out;
@@ -318,12 +318,12 @@ public final class SeaCreatureTracker {
         };
     }
 
-    /** Alles, was nicht einzeln gezeigt wird, zusammengezaehlt - null, wenn nichts da ist */
+    /** Alles, was nicht einzeln gezeigt wird, zusammengezählt - null, wenn nichts da ist */
     public static Count others() {
         Count sum = new Count();
         for (var entry : counts().entrySet()) {
             SeaCreatures.Creature creature = SeaCreatures.byName(entry.getKey());
-            // Ein Name, den die Liste nicht mehr kennt, gehoert zu "Others" und nirgends sonst hin
+            // Ein Name, den die Liste nicht mehr kennt, gehört zu "Others" und nirgends sonst hin
             if (creature != null && picked(creature)) continue;
             sum.total += entry.getValue().total;
             sum.dh += entry.getValue().dh;
@@ -337,8 +337,8 @@ public final class SeaCreatureTracker {
     /**
      * Bekommt dieser Bewohner eine eigene Zeile?
      *
-     * Ohne Eintrag gilt die Voreinstellung: die seltenen ja, die uebrigen landen in
-     * "Others". Ein Bewohner, den Hypixel spaeter hinzufuegt, verhaelt sich so von selbst
+     * Ohne Eintrag gilt die Voreinstellung: die seltenen ja, die übrigen landen in
+     * "Others". Ein Bewohner, den Hypixel später hinzufügt, verhält sich so von selbst
      * richtig, statt zu fehlen, bis jemand die Liste pflegt.
      */
     public static boolean picked(SeaCreatures.Creature creature) {
@@ -350,7 +350,7 @@ public final class SeaCreatureTracker {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Setzt die gerade gezeigte Ansicht zurueck - den Gesamtstand oder die Sitzung */
+    /** Setzt die gerade gezeigte Ansicht zurück - den Gesamtstand oder die Sitzung */
     public static void reset() {
         if (sessionView()) {
             session.clear();
@@ -363,8 +363,8 @@ public final class SeaCreatureTracker {
     }
 
     /**
-     * Alles leeren: die Sitzung samt Uhr, den Gesamtstand und die Staende aller Gebiete ("Total per area" fuehrt je Gebiet einen eigenen) - nicht nur die Ansicht, die gerade offen ist.
-     * Ohne zu speichern; der Teil von {@link #resetEverything}, der sich ohne Platte pruefen laesst.
+     * Alles leeren: die Sitzung samt Uhr, den Gesamtstand und die Stände aller Gebiete ("Total per area" führt je Gebiet einen eigenen) - nicht nur die Ansicht, die gerade offen ist.
+     * Ohne zu speichern; der Teil von {@link #resetEverything}, der sich ohne Platte prüfen lässt.
      */
     static void clearAll() {
         session.clear();

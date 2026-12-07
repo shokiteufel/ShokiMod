@@ -12,7 +12,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * UI & Visuals > Input Calculator: unter "Edit Sign Message" steht in Gruen "Eingabe = Ergebnis" (mit Tausenderkommas), solange man auf einem Zahlenschild von SkyBlock
+ * UI & Visuals > Input Calculator: unter "Edit Sign Message" steht in Grün "Eingabe = Ergebnis" (mit Tausenderkommas), solange man auf einem Zahlenschild von SkyBlock
  * tippt (Gebot, Preis, Menge) - und beim Fertigmachen ersetzt das Ergebnis eine Rechnung.
  *
  * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code AbstractSignEditScreenMixin}). Wie gerechnet wird, steht in {@link InputCalculator}, welches Schild
@@ -24,10 +24,10 @@ import net.minecraft.network.chat.Component;
  */
 public final class SignCalculator {
 
-    /** Der Text steht auf Hoehe 55, mittig - wie bei Skyblocker, unter dem Titel "Edit Sign Message" */
+    /** Der Text steht auf Höhe 55, mittig - wie bei Skyblocker, unter dem Titel "Edit Sign Message" */
     private static final int TEXT_Y = 55;
 
-    /** Die Eingabe, fuer die der Text unten gebaut wurde, und der Text (null: nichts zu zeigen). Neu gebaut wird nur bei einer anderen Eingabe, nie je Bild */
+    /** Die Eingabe, für die der Text unten gebaut wurde, und der Text (null: nichts zu zeigen). Neu gebaut wird nur bei einer anderen Eingabe, nie je Bild */
     private static String lastInput = null;
     private static Component shown = null;
     private static boolean failedOnce = false;
@@ -54,7 +54,7 @@ public final class SignCalculator {
         }
     }
 
-    /** Vom Mixin aus, beim Fertigmachen des Schildes: Eine Rechnung wird durch ihr Ergebnis ersetzt (die Zeile ist ein Feld des Fensters, das hier geaendert wird) */
+    /** Vom Mixin aus, beim Fertigmachen des Schildes: Eine Rechnung wird durch ihr Ergebnis ersetzt (die Zeile ist ein Feld des Fensters, das hier geändert wird) */
     public static void onDone(String[] lines) {
         try {
             if (!active() || !SignInputRules.isNumberSign(lines) || lines[0] == null) return;
@@ -64,7 +64,7 @@ public final class SignCalculator {
         }
     }
 
-    /** Der Text zur Eingabe: gruen "Eingabe = Ergebnis", rot der Fehler, null bei leerer Eingabe */
+    /** Der Text zur Eingabe: grün "Eingabe = Ergebnis", rot der Fehler, null bei leerer Eingabe */
     static Component build(String input) {
         InputCalculator.Result result = InputCalculator.evaluate(input);
         if (result.isEmpty()) return null;

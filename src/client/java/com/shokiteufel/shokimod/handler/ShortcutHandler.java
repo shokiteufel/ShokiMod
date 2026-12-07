@@ -18,28 +18,28 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 
 /**
- * Tasten, die einen Befehl oder Satz abschicken: Taste druecken, Text geht in den Chat.
+ * Tasten, die einen Befehl oder Satz abschicken: Taste drücken, Text geht in den Chat.
  *
  * Auch eine Maustaste kann die Taste sein (seit 2.9.4, Wunsch eines Nutzers): Mitte, rechts und die Seitentasten; sie steht als Tastencode {@link #MOUSE_BASE} plus die Taste
  * des Spiels ({@link #mouseCode}). Ihren Stand liefert {@link MouseButtonState}.
  *
  * Genau einmal je Druck. Gehalten wird nichts wiederholt, und zwischen zwei Sendungen liegt
- * mindestens eine kurze Pause - die Taste ist eine Abkuerzung fuer das, was man sonst tippt, kein
- * Dauerfeuer. Es zaehlt nur der Augenblick, in dem die Taste unten ankommt.
+ * mindestens eine kurze Pause - die Taste ist eine Abkürzung für das, was man sonst tippt, kein
+ * Dauerfeuer. Es zählt nur der Augenblick, in dem die Taste unten ankommt.
  *
  * Die Pause ist {@link #GAP_MILLIS} lang, so wie bei Skyblocker ({@code KEY_BINDING_COOLDOWN}); bis 1.18.9
  * waren es 400, und ein weiterer Druck in dieser Zeit ging verloren. Jetzt wartet er: Eine andere Taste, die in der
- * Pause gedrueckt wird, wird gleich danach gesendet; derselbe Druck zweimal (ein Doppeltipper, ein prellender Kontakt)
- * zaehlt einmal. Und die Tasten werden nicht nur einmal je Tick (alle 50 ms) abgefragt, sondern in jedem Bild
- * ({@link #pollFrame}): Das spart im Schnitt die halbe Tickzeit und laesst keinen kurzen Tipper zwischen zwei Ticks
+ * Pause gedrückt wird, wird gleich danach gesendet; derselbe Druck zweimal (ein Doppeltipper, ein prellender Kontakt)
+ * zählt einmal. Und die Tasten werden nicht nur einmal je Tick (alle 50 ms) abgefragt, sondern in jedem Bild
+ * ({@link #pollFrame}): Das spart im Schnitt die halbe Tickzeit und lässt keinen kurzen Tipper zwischen zwei Ticks
  * durchrutschen.
  *
  * Gesendet wird nur, wenn der Mauszeiger vom Spiel gehalten wird, also kein Fenster offen ist:
- * Wer im Chat, im Inventar oder in einem Schild tippt, loest nichts aus. Eine noch gehaltene
- * Taste zaehlt nach dem Schliessen eines Fensters nicht als neuer Druck.
+ * Wer im Chat, im Inventar oder in einem Schild tippt, löst nichts aus. Eine noch gehaltene
+ * Taste zählt nach dem Schließen eines Fensters nicht als neuer Druck.
  *
  * Die Tasten werden abgefragt, nicht als Tastenbelegung des Spiels eingetragen: So sind sie frei
- * waehlbar und tauchen nicht in den Steuerungs-Einstellungen auf.
+ * wählbar und tauchen nicht in den Steuerungs-Einstellungen auf.
  */
 public final class ShortcutHandler {
 
@@ -48,32 +48,32 @@ public final class ShortcutHandler {
 
     /**
      * Eine Maustaste als Tastencode: 1000 plus die Taste des Spiels (1002 = Mitte, 1003 = rechts, 1004 = Taste 4 ...). Tastaturcodes gehen nur bis etwa 350 - die beiden
-     * Bereiche beruehren sich nicht, und eine Datei aus der Zeit davor bleibt, wie sie war.
+     * Bereiche berühren sich nicht, und eine Datei aus der Zeit davor bleibt, wie sie war.
      */
     public static final int MOUSE_BASE = 1000;
 
     /**
-     * Welche Tasten bei der letzten Abfrage unten waren - fuer den Augenblick des Druecks.
+     * Welche Tasten bei der letzten Abfrage unten waren - für den Augenblick des Drücks.
      *
-     * Abgefragt wird in jedem Bild und in jedem Tick. Frueher entstanden dabei jedes Mal eine Liste, eine Tabelle Taste -> unten
+     * Abgefragt wird in jedem Bild und in jedem Tick. Früher entstanden dabei jedes Mal eine Liste, eine Tabelle Taste -> unten
      * und eine Menge der schon gesehenen Tasten, alle mit verpackten Zahlen; jetzt sind es drei Mengen aus Zahlen, die bleiben
      * und nur geleert werden. Was sie aussagen, ist dasselbe: Eine Taste, die hier nicht steht, war nicht unten.
      */
     private static IntOpenHashSet wasDown = new IntOpenHashSet();
     /** Die Tasten, die in diesem Durchgang unten sind - wird nach dem Durchgang zu {@link #wasDown} */
     private static IntOpenHashSet nowDown = new IntOpenHashSet();
-    /** Die Tasten, die in diesem Durchgang schon einen Eintrag hatten: je Taste zaehlt nur der erste angeschaltete */
+    /** Die Tasten, die in diesem Durchgang schon einen Eintrag hatten: je Taste zählt nur der erste angeschaltete */
     private static final IntOpenHashSet seenKeys = new IntOpenHashSet();
-    /** Gedrueckt, aber wegen der Pause noch nicht gesendet - in der Reihenfolge der Druecke, je Taste hoechstens einer */
+    /** Gedrückt, aber wegen der Pause noch nicht gesendet - in der Reihenfolge der Drücke, je Taste höchstens einer */
     private static final java.util.ArrayDeque<Shortcut> queued = new java.util.ArrayDeque<>();
-    /** Weit genug zurueck, dass der erste Druck nie in der Pause liegt - und ohne Ueberlauf bei der Rechnung */
+    /** Weit genug zurück, dass der erste Druck nie in der Pause liegt - und ohne Überlauf bei der Rechnung */
     private static long lastSent = Long.MIN_VALUE / 2;
     private static int lastSentKey = 0;
     private static boolean openRequested = false;
 
-    // Die Abfrage "ist die Taste unten?" heisst in 26.1 und 26.2 isKeyDown(Window, int), ab 26.3
-    // isKeyDown(int). Gebaut wird fuer 26.3, dort wird sie direkt gerufen (isDown); das Nachschauen
-    // hier ist nur noch der Rueckfall, falls es die Methode zur Laufzeit doch nicht gibt.
+    // Die Abfrage "ist die Taste unten?" heißt in 26.1 und 26.2 isKeyDown(Window, int), ab 26.3
+    // isKeyDown(int). Gebaut wird für 26.3, dort wird sie direkt gerufen (isDown); das Nachschauen
+    // hier ist nur noch der Rückfall, falls es die Methode zur Laufzeit doch nicht gibt.
     private static boolean directMissing = false;
     private static boolean resolved = false;
     private static Method isDownKey;
@@ -87,7 +87,7 @@ public final class ShortcutHandler {
         ClientTickEvents.END_CLIENT_TICK.register(ShortcutHandler::tick);
     }
 
-    /** /shoki shortcut: Das Fenster geht im naechsten Tick auf, wenn der Chat zu ist */
+    /** /shoki shortcut: Das Fenster geht im nächsten Tick auf, wenn der Chat zu ist */
     public static void requestOpen() {
         openRequested = true;
     }
@@ -124,8 +124,8 @@ public final class ShortcutHandler {
     }
 
     /**
-     * Rein: der Name einer Taste, wie er angezeigt wird. Das Spiel nennt eine Taste manchmal nur mit ihrem Rohschluessel ("key.keyboard.341", wenn die Sprachdatei den
-     * Namen nicht kennt - so stand es im Satz "Bypass by holding key.keyboard.341" der gesperrten Besucher-Knoepfe); dann gilt der eigene Name ("Left Control").
+     * Rein: der Name einer Taste, wie er angezeigt wird. Das Spiel nennt eine Taste manchmal nur mit ihrem Rohschlüssel ("key.keyboard.341", wenn die Sprachdatei den
+     * Namen nicht kennt - so stand es im Satz "Bypass by holding key.keyboard.341" der gesperrten Besucher-Knöpfe); dann gilt der eigene Name ("Left Control").
      *
      * @param fromGame was das Spiel als Namen lieferte, oder null
      */
@@ -204,7 +204,7 @@ public final class ShortcutHandler {
 
     /**
      * Aus dem Zeichnen jedes Bildes gerufen ({@code WorldTextRenderMixin}): Die Tasten werden nicht nur im Tick abgefragt.
-     * Ein Tick ist 50 ms lang; wer die Taste kuerzer antippt, haette zwischen zwei Abfragen gedrueckt und losgelassen.
+     * Ein Tick ist 50 ms lang; wer die Taste kürzer antippt, hätte zwischen zwei Abfragen gedrückt und losgelassen.
      * Wann eine Taste unten ist, merkt sich {@code wasDown} - ob Tick oder Bild sie zuerst sieht, ist gleich, gesendet wird einmal.
      */
     public static void pollFrame(Minecraft client) {
@@ -225,7 +225,7 @@ public final class ShortcutHandler {
         // Kein Fenster offen und das Spiel im Vordergrund: Dann gilt ein Druck
         boolean canFire = client.mouseHandler.isMouseGrabbed() && client.isWindowActive();
         List<Shortcut> fire = step(list, IS_DOWN, canFire, System.currentTimeMillis());
-        // Fast immer ist nichts zu senden: dann auch keine Schleife ueber die leere Liste
+        // Fast immer ist nichts zu senden: dann auch keine Schleife über die leere Liste
         if (fire.isEmpty()) return;
         for (Shortcut shortcut : fire) send(connection, shortcut);
     }
@@ -233,7 +233,7 @@ public final class ShortcutHandler {
     /** Die Frage an die Tastatur, einmal angelegt */
     private static final java.util.function.IntPredicate IS_DOWN = ShortcutHandler::isDown;
 
-    /** Ein Durchgang: die neuen Druecke erkennen und entscheiden, was jetzt gesendet wird. Mit Uhr und Tastenstand als Parameter, damit sich das ohne Warten pruefen laesst */
+    /** Ein Durchgang: die neuen Drücke erkennen und entscheiden, was jetzt gesendet wird. Mit Uhr und Tastenstand als Parameter, damit sich das ohne Warten prüfen lässt */
     static List<Shortcut> step(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire, long now) {
         return schedule(due(list, isDown, canFire), canFire, now);
     }
@@ -241,10 +241,10 @@ public final class ShortcutHandler {
     /**
      * Wann was gesendet wird.
      *
-     * Hoechstens eine Sendung je Durchgang, und danach {@link #GAP_MILLIS} Pause. Ein Druck in der Pause geht nicht verloren, er
+     * Höchstens eine Sendung je Durchgang, und danach {@link #GAP_MILLIS} Pause. Ein Druck in der Pause geht nicht verloren, er
      * wartet und geht beim ersten Durchgang nach der Pause hinaus - es sei denn, es ist derselbe Druck wie der eben gesendete (ein
-     * Doppeltipper) oder dieselbe Taste wartet schon: Dann zaehlt er nicht noch einmal. Ist kein Druck mehr erlaubt (ein Fenster ging
-     * auf), verfaellt, was wartete: Ein Befehl, der erst im Chat erscheint, ist nicht der, den man meinte.
+     * Doppeltipper) oder dieselbe Taste wartet schon: Dann zählt er nicht noch einmal. Ist kein Druck mehr erlaubt (ein Fenster ging
+     * auf), verfällt, was wartete: Ein Befehl, der erst im Chat erscheint, ist nicht der, den man meinte.
      */
     static List<Shortcut> schedule(List<Shortcut> pressed, boolean canFire, long now) {
         if (!canFire) {
@@ -273,7 +273,7 @@ public final class ShortcutHandler {
         return List.of(next);
     }
 
-    /** Alles vergessen, was von frueher uebrig ist - fuer Pruefungen */
+    /** Alles vergessen, was von früher übrig ist - für Prüfungen */
     static void reset() {
         wasDown.clear();
         nowDown.clear();
@@ -284,12 +284,12 @@ public final class ShortcutHandler {
     }
 
     /**
-     * Welche Eintraege diesen Tick abgeschickt werden.
+     * Welche Einträge diesen Tick abgeschickt werden.
      *
-     * Ein Eintrag ist faellig, wenn seine Taste jetzt unten ist, im Tick davor nicht war und
-     * gesendet werden darf. Der Stand der Tasten wird in jedem Fall weitergefuehrt - auch wenn ein
-     * Fenster offen ist -, damit eine noch gehaltene Taste beim Schliessen nicht als neuer Druck
-     * zaehlt. Je Taste kommt hoechstens ein Eintrag in Frage: der erste angeschaltete.
+     * Ein Eintrag ist fällig, wenn seine Taste jetzt unten ist, im Tick davor nicht war und
+     * gesendet werden darf. Der Stand der Tasten wird in jedem Fall weitergeführt - auch wenn ein
+     * Fenster offen ist -, damit eine noch gehaltene Taste beim Schließen nicht als neuer Druck
+     * zählt. Je Taste kommt höchstens ein Eintrag in Frage: der erste angeschaltete.
      */
     static List<Shortcut> due(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire) {
         // Eine Liste entsteht erst mit dem ersten neuen Druck - in fast jedem Durchgang also keine
@@ -321,17 +321,17 @@ public final class ShortcutHandler {
         else connection.sendChat(text);
     }
 
-    /** Ist die Taste jetzt unten? Auch fuer die Hotspot-Taste */
+    /** Ist die Taste jetzt unten? Auch für die Hotspot-Taste */
     public static boolean isDown(int key) {
         // Eine Maustaste: Stand aus dem Mixin (die Tastatur-Abfrage des Spiels kennt sie nicht)
         if (isMouseCode(key)) return MouseButtonState.isDown(key - MOUSE_BASE);
-        // 26.3: InputConstants.isKeyDown(int), direkt. Ueber Method.invoke wurde bei jeder Frage die Taste verpackt und ein
+        // 26.3: InputConstants.isKeyDown(int), direkt. Über Method.invoke wurde bei jeder Frage die Taste verpackt und ein
         // Parameterfeld angelegt - und gefragt wird je Bild, je Eintrag. Es ist dieselbe Methode, die das Nachschauen fand
         if (!directMissing) {
             try {
                 return InputConstants.isKeyDown(key);
             } catch (LinkageError e) {
-                // Die Methode fehlt in diesem Spiel: ab jetzt der alte Weg ueber das Nachschauen
+                // Die Methode fehlt in diesem Spiel: ab jetzt der alte Weg über das Nachschauen
                 directMissing = true;
             } catch (RuntimeException e) {
                 if (!warnedKeys) {

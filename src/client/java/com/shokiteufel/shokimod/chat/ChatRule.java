@@ -3,13 +3,13 @@ package com.shokiteufel.shokimod.chat;
 import java.util.regex.Pattern;
 
 /**
- * Eine Regel, die eine Chatzeile (ohne Farbcodes) erkennt: wortgleich, am Anfang, mit einem Wortstueck oder als Muster fuer die ganze Zeile.
+ * Eine Regel, die eine Chatzeile (ohne Farbcodes) erkennt: wortgleich, am Anfang, mit einem Wortstück oder als Muster für die ganze Zeile.
  *
- * Der Filter laeuft bei jeder Zeile des Chats, deshalb steht vor jedem Muster ein billiger Vorfilter: ein Wortstueck, das in jeder Zeile stehen muss,
- * die das Muster trifft ({@code contains} kostet einen Bruchteil eines Musters). Die Muster sind einmal uebersetzt und liegen in {@code static final}.
+ * Der Filter läuft bei jeder Zeile des Chats, deshalb steht vor jedem Muster ein billiger Vorfilter: ein Wortstück, das in jeder Zeile stehen muss,
+ * die das Muster trifft ({@code contains} kostet einen Bruchteil eines Musters). Die Muster sind einmal übersetzt und liegen in {@code static final}.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}): Dort stehen die Meldungen als Listen "genau diese Zeile", "Zeile trifft dieses Muster",
- * "Zeile beginnt so" und "Zeile enthaelt das". Die Umsetzung ist eigene Arbeit: Java, eine Regelart statt vier Listen, der Vorfilter, und alle Muster
+ * "Zeile beginnt so" und "Zeile enthält das". Die Umsetzung ist eigene Arbeit: Java, eine Regelart statt vier Listen, der Vorfilter, und alle Muster
  * gegen den Klartext der Zeile statt gegen die Fassung mit Farbcodes.
  */
 public record ChatRule(Kind kind, String text, Pattern pattern) {
@@ -28,12 +28,12 @@ public record ChatRule(Kind kind, String text, Pattern pattern) {
         return new ChatRule(Kind.STARTS_WITH, text, null);
     }
 
-    /** Die Zeile enthaelt diesen Text */
+    /** Die Zeile enthält diesen Text */
     public static ChatRule contains(String text) {
         return new ChatRule(Kind.CONTAINS, text, null);
     }
 
-    /** Die ganze Zeile trifft das Muster; {@code needle} muss in jeder Zeile stehen, die es trifft (der Vorfilter), leer heisst ohne */
+    /** Die ganze Zeile trifft das Muster; {@code needle} muss in jeder Zeile stehen, die es trifft (der Vorfilter), leer heißt ohne */
     public static ChatRule regex(String needle, String regex) {
         return new ChatRule(Kind.REGEX, needle, Pattern.compile(regex));
     }

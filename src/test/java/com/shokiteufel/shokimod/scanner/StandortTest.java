@@ -77,7 +77,7 @@ class StandortTest {
 
     @Test
     void anEmptyTitleKeepsTheLastValue() {
-        // Kurz nach einem Weltwechsel gibt es noch keine Seitenleiste: null heisst "nichts aendern"
+        // Kurz nach einem Weltwechsel gibt es noch keine Seitenleiste: null heißt "nichts ändern"
         assertNull(Standort.spielart(""));
         assertNull(Standort.spielart("   "));
         assertNull(Standort.spielart(null));

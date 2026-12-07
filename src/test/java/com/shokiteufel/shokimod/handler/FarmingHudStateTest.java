@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Farming HUD: was als Schlag zaehlt, und wann der Kasten steht */
+/** Farming HUD: was als Schlag zählt, und wann der Kasten steht */
 class FarmingHudStateTest {
 
     private ModConfig savedConfig;
@@ -79,7 +79,7 @@ class FarmingHudStateTest {
 
     @Test
     void aBlockThatDoesNotCountDoesNotTakeTheSpotOfTheLastOne() {
-        // SkyHanni merkt sich den Ort erst nach den Pruefungen: ein junges Weizenfeld dazwischen aendert nichts
+        // SkyHanni merkt sich den Ort erst nach den Prüfungen: ein junges Weizenfeld dazwischen ändert nichts
         assertTrue(FarmingHudState.countBreak("wheat", 7, 5L, 10_000L));
         assertFalse(FarmingHudState.countBreak("wheat", 0, 6L, 10_020L));
         assertFalse(FarmingHudState.countBreak("wheat", 7, 5L, 10_040L));

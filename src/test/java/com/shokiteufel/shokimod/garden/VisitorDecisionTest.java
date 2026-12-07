@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * "Ablehnen sperren?": die Regel von SkyHanni Punkt fuer Punkt - Belohnung, neuer Besucher, Copper-Preis, Verlust - mit der Reihenfolge, der Umgehungstaste und den
- * Knoepfen des Fensters.
+ * "Ablehnen sperren?": die Regel von SkyHanni Punkt für Punkt - Belohnung, neuer Besucher, Copper-Preis, Verlust - mit der Reihenfolge, der Umgehungstaste und den
+ * Knöpfen des Fensters.
  */
 class VisitorDecisionTest {
 

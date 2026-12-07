@@ -43,11 +43,11 @@ class KartenTaktTest {
     void thePollingIsMuchRarerThanBefore() {
         KartenTakt takt = new KartenTakt();
         int gelesen = 0;
-        for (int i = 0; i < 400; i++) {   // hundert Sekunden bei vier Durchgaengen je Sekunde, nur ein Paket je 20 Durchgaenge
+        for (int i = 0; i < 400; i++) {   // hundert Sekunden bei vier Durchgängen je Sekunde, nur ein Paket je 20 Durchgänge
             if (i % 20 == 0) takt.paket();
             if (takt.lesen(false)) gelesen++;
         }
-        // je 20 Durchgaenge: einmal wegen des Pakets, einmal zur Sicherheit
+        // je 20 Durchgänge: einmal wegen des Pakets, einmal zur Sicherheit
         assertEquals(true, gelesen <= 41, "gelesen: " + gelesen + " von 400 Durchgaengen (vorher alle 400)");
     }
 }

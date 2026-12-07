@@ -6,12 +6,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Kasten "Current Chat Display" sitzt (Vorgabe) kurz ueber der Chat-Eingabe: links am Rand des Chats, mit zwei Punkten Luft ueber dem Eingabefeld des Spiels, das
- * 14 Punkte ueber dem unteren Rand beginnt. Der Ort haengt an der Bildschirmhoehe in Spielpunkten, nicht an einem festen Bruchteil.
+ * Der Kasten "Current Chat Display" sitzt (Vorgabe) kurz über der Chat-Eingabe: links am Rand des Chats, mit zwei Punkten Luft über dem Eingabefeld des Spiels, das
+ * 14 Punkte über dem unteren Rand beginnt. Der Ort hängt an der Bildschirmhöhe in Spielpunkten, nicht an einem festen Bruchteil.
  */
 class CurrentChatHudAnchorTest {
 
-    /** Wie das Zeichnen rechnet (SafariHud.originX / originY): Bruchteil mal Groesse, gerundet */
+    /** Wie das Zeichnen rechnet (SafariHud.originX / originY): Bruchteil mal Größe, gerundet */
     private static int origin(float fraction, int size) {
         return Math.round(fraction * size);
     }
@@ -30,7 +30,7 @@ class CurrentChatHudAnchorTest {
         assertEquals(18, box, "eine Zeile (10) und je vier Punkte Rand");
         for (int height = 135; height <= 1080; height += 7) {
             int top = origin(CurrentChatHud.anchoredY(height, box), height);
-            // Die Unterkante des Kastens liegt zwei Punkte ueber dem Eingabefeld (height - 14)
+            // Die Unterkante des Kastens liegt zwei Punkte über dem Eingabefeld (height - 14)
             assertEquals(height - CurrentChatHud.INPUT_HEIGHT - CurrentChatHud.GAP, top + box, "Hoehe " + height);
             assertTrue(top + box < height - CurrentChatHud.INPUT_HEIGHT, "nie auf dem Eingabefeld");
         }
@@ -49,7 +49,7 @@ class CurrentChatHudAnchorTest {
 
     @Test
     void theBoxStaysBelowTheLastChatLineAtTheNormalScale() {
-        // Die letzte Chatzeile des Spiels endet etwa 40 Punkte ueber dem unteren Rand: Bei Skalierung 1 passt der Kasten dazwischen
+        // Die letzte Chatzeile des Spiels endet etwa 40 Punkte über dem unteren Rand: Bei Skalierung 1 passt der Kasten dazwischen
         int height = 270;
         int top = origin(CurrentChatHud.anchoredY(height, CurrentChatHud.boxHeight(1.0f)), height);
         assertTrue(top >= height - 40, "unter den Chatzeilen: " + top);

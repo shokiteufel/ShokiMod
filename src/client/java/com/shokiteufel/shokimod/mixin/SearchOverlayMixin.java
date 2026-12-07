@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Inventory > Search overlay: der Einsprung, wenn der Server ein Schild zum Bearbeiten oeffnet. Am Anfang von {@code LocalPlayer.openTextEdit(SignBlockEntity, SignTextSlot)} (per javap in den Jars von 26.3 nachgesehen; bei Skyblocker auf 26.2 noch mit einem {@code boolean} fuer die Seite)
- * (Skyblocker springt an derselben Stelle ein): Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafuer an, geht {@link SearchOverlay#open} statt des Schildes
- * auf und das Schild wird nicht geoeffnet ({@code cancellable}). In jedem anderen Fall, auch bei einem Fehler, geschieht hier nichts.
+ * Inventory > Search overlay: der Einsprung, wenn der Server ein Schild zum Bearbeiten öffnet. Am Anfang von {@code LocalPlayer.openTextEdit(SignBlockEntity, SignTextSlot)} (per javap in den Jars von 26.3 nachgesehen; bei Skyblocker auf 26.2 noch mit einem {@code boolean} für die Seite)
+ * (Skyblocker springt an derselben Stelle ein): Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafür an, geht {@link SearchOverlay#open} statt des Schildes
+ * auf und das Schild wird nicht geöffnet ({@code cancellable}). In jedem anderen Fall, auch bei einem Fehler, geschieht hier nichts.
  *
  * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-suche.mixins.json}, in {@code fabric.mod.json} eingetragen): Passt die Stelle in einer Version nicht, fehlt nur das
  * Overlay - der Start bricht nicht ab. Die volle Beschreibung der Methode steht da, weil Mixin bei mehreren gleichnamigen Methoden sonst abbricht.

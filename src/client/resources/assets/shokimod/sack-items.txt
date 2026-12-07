@@ -1,5 +1,5 @@
-# Kennungen aller Gegenstaende, die in einen Sack passen (/gfs). Eine je Zeile, Schreibweise der NEU-Daten (Bindestrich statt Doppelpunkt).
-# Quelle: NotEnoughUpdates-REPO, constants/sacks.json (34 Sacks, 681 Gegenstaende), Stand 28.11.2026.
+# Kennungen aller Gegenstände, die in einen Sack passen (/gfs). Eine je Zeile, Schreibweise der NEU-Daten (Bindestrich statt Doppelpunkt).
+# Quelle: NotEnoughUpdates-REPO, constants/sacks.json (34 Sacks, 681 Gegenstände), Stand 28.11.2026.
 # Die Mod frischt die Liste einmal am Tag aus dem Netz auf; diese Datei gilt, solange das nicht geklappt hat. Zeilen mit # werden nicht gelesen.
 ABSOLUTE_ENDER_PEARL
 AGARIMOO_TONGUE

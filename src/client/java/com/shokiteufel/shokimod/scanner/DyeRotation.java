@@ -19,20 +19,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Welche Farben in einem SkyBlock-Jahr haeufiger fallen - gelesen aus dem Menue von /dyes.
+ * Welche Farben in einem SkyBlock-Jahr häufiger fallen - gelesen aus dem Menü von /dyes.
  *
  * Hypixel begünstigt in jedem Jahr drei Farben; welche, steht nirgends in einer
- * Schnittstelle, sondern nur in der Kiste, die Vincent oeffnet. Jeder Kopf darin traegt
+ * Schnittstelle, sondern nur in der Kiste, die Vincent öffnet. Jeder Kopf darin trägt
  * in seiner Beschreibung die Zeile "This dye is 3x as common during SkyBlock Year 517".
  * Mehr braucht es nicht: Farbe, Faktor, Jahr.
  *
- * <p>Gelesen wird von selbst, sobald die Kiste offen ist - ein Befehl waere zwecklos, weil
- * sich bei offenem Fenster nichts tippen laesst. Dafuer merkt sich diese Klasse, welches
- * Menue sie zuletzt gesehen hat, und wartet, bis der Server die Felder gefuellt hat; beim
- * Oeffnen sind sie noch leer.
+ * <p>Gelesen wird von selbst, sobald die Kiste offen ist - ein Befehl wäre zwecklos, weil
+ * sich bei offenem Fenster nichts tippen lässt. Dafür merkt sich diese Klasse, welches
+ * Menü sie zuletzt gesehen hat, und wartet, bis der Server die Felder gefüllt hat; beim
+ * Öffnen sind sie noch leer.
  *
  * <p>Das Verfahren stammt aus DyeAddons von AlexanderMartens (Apache 2.0), das denselben
- * Satz liest. Nachgebaut, nicht uebernommen.
+ * Satz liest. Nachgebaut, nicht übernommen.
  */
 public final class DyeRotation {
 
@@ -40,9 +40,9 @@ public final class DyeRotation {
     private static final Pattern BOOST = Pattern.compile(
             "This dye is\\s*(\\d+)x as common during SkyBlock Year\\s*(\\d+)");
 
-    /** Das Fenster, das zuletzt gelesen wurde - damit jedes Menue nur einmal drankommt */
+    /** Das Fenster, das zuletzt gelesen wurde - damit jedes Menü nur einmal drankommt */
     private static Screen gelesen = null;
-    /** Auf Wunsch wandert das naechste Menue vollstaendig ins Log */
+    /** Auf Wunsch wandert das nächste Menü vollständig ins Log */
     private static boolean dumpNext = false;
 
     private DyeRotation() {
@@ -53,10 +53,10 @@ public final class DyeRotation {
     }
 
     /**
-     * Beim naechsten Menue alles ins Log schreiben.
+     * Beim nächsten Menü alles ins Log schreiben.
      *
-     * Der Befehl dafuer laesst sich nur bei geschlossenem Fenster tippen, das Menue ist
-     * aber genau dann zu. Also wird vorgemerkt und beim Oeffnen ausgeloest.
+     * Der Befehl dafür lässt sich nur bei geschlossenem Fenster tippen, das Menü ist
+     * aber genau dann zu. Also wird vorgemerkt und beim Öffnen ausgelöst.
      */
     public static void dumpNextMenu() {
         dumpNext = true;
@@ -70,7 +70,7 @@ public final class DyeRotation {
             return;
         }
         if (screen == gelesen) return;
-        // Beim Oeffnen sind die Felder noch leer; der Server schickt den Inhalt nach
+        // Beim Öffnen sind die Felder noch leer; der Server schickt den Inhalt nach
         List<ItemStack> inhalt = contents(screen);
         if (inhalt.isEmpty()) return;
 
@@ -93,22 +93,22 @@ public final class DyeRotation {
     }
 
     /**
-     * Die Koepfe im Menue durchgehen und jede Zeile mitnehmen, die den Satz traegt.
+     * Die Köpfe im Menü durchgehen und jede Zeile mitnehmen, die den Satz trägt.
      *
-     * Der Titel wird nicht geprueft. "Dyes" steht auch ueber einer Bazaar-Seite, und
-     * umgekehrt heisst die Kiste je nach Weg anders; der Satz selbst ist das sichere
+     * Der Titel wird nicht geprüft. "Dyes" steht auch über einer Bazaar-Seite, und
+     * umgekehrt heißt die Kiste je nach Weg anders; der Satz selbst ist das sichere
      * Kennzeichen. Findet sich keiner, passiert nichts.
      */
-    /** Faktor und Jahr aus einer Beschreibung - getrennt, damit es ohne Spiel pruefbar ist */
+    /** Faktor und Jahr aus einer Beschreibung - getrennt, damit es ohne Spiel prüfbar ist */
     record Boost(int factor, int year) {
     }
 
     /**
      * Faktor und Jahr aus der Beschreibung, oder null.
      *
-     * Gesucht wird in der ganzen Beschreibung am Stueck, nicht Zeile fuer Zeile.
-     * Minecraft bricht lange Saetze um, und "This dye is 3x as common during SkyBlock
-     * Year 518" passt nicht in eine Zeile - wer jede einzeln prueft, findet nie etwas.
+     * Gesucht wird in der ganzen Beschreibung am Stück, nicht Zeile für Zeile.
+     * Minecraft bricht lange Sätze um, und "This dye is 3x as common during SkyBlock
+     * Year 518" passt nicht in eine Zeile - wer jede einzeln prüft, findet nie etwas.
      * Genau daran lag es: Die Kiste war offen, gelesen wurde nichts.
      */
     static Boost boostIn(List<String> lore) {
@@ -158,7 +158,7 @@ public final class DyeRotation {
                 jahr, describe(gefunden), titel);
     }
 
-    /** Aelteste Jahre fallen heraus - die Datei soll nicht ewig wachsen */
+    /** Älteste Jahre fallen heraus - die Datei soll nicht ewig wachsen */
     private static void trim(Map<Integer, Map<String, Integer>> jahre) {
         while (jahre.size() > ModConfig.ProfitCategory.MAX_DYE_YEARS) {
             int aeltestes = Integer.MAX_VALUE;
@@ -167,7 +167,7 @@ public final class DyeRotation {
         }
     }
 
-    /** "Celeste 3x, Flame 2x, Mango 2x" - oder "", wenn fuer das Jahr nichts bekannt ist */
+    /** "Celeste 3x, Flame 2x, Mango 2x" - oder "", wenn für das Jahr nichts bekannt ist */
     public static String of(int jahr) {
         Map<String, Integer> gefunden = ModConfig.INSTANCE.profit.dyeYears.get(jahr);
         return gefunden == null ? "" : describe(gefunden);
@@ -177,7 +177,7 @@ public final class DyeRotation {
         StringBuilder out = new StringBuilder();
         for (Map.Entry<String, Integer> e : gefunden.entrySet()) {
             if (!out.isEmpty()) out.append(", ");
-            // "Celeste Dye" steht im Menue, "Celeste" genuegt in der Zeile
+            // "Celeste Dye" steht im Menü, "Celeste" genügt in der Zeile
             out.append(e.getKey().replaceAll("(?i)\\s+Dye$", "")).append(' ').append(e.getValue()).append('x');
         }
         return out.toString();

@@ -2,12 +2,12 @@ package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
  * Jede Einstellung der Dungeon Map von NoammAddons (Klasse {@code MapConfig}, Zweig multiversion) - mit dem Namen, unter dem er sie in seiner
- * Config ablegt, ihrer Art, seinem Vorgabewert und dem Feld, das die Funny Map dafuer in ihren eigenen Einstellungen hat.
+ * Config ablegt, ihrer Art, seinem Vorgabewert und dem Feld, das die Funny Map dafür in ihren eigenen Einstellungen hat.
  *
  * Eine Tabelle treibt alles: die Vorgaben, das Lesen seiner Config ({@link NoammLage}), das Lesen der eigenen ({@link KartenEinstellungen})
  * und den Test, dass zu jeder Einstellung von ihm ein Feld bei uns steht. Kommt bei ihm eine dazu, kommt sie hier dazu.
  *
- * Nicht dabei: "Map Enabled" (die Funny Map hat ihren eigenen Schalter), "Cheater Map" (die Funny Map ist immer die Karte mit allen Raeumen),
+ * Nicht dabei: "Map Enabled" (die Funny Map hat ihren eigenen Schalter), "Cheater Map" (die Funny Map ist immer die Karte mit allen Räumen),
  * "Predict Unopened 1x1s" (gilt nur ohne diese Karte), die Mimic-Einstellungen und "Player Clear Info" (brauchen Daten, die die Funny Map nicht hat).
  */
 public enum KartenOption {
@@ -95,12 +95,12 @@ public enum KartenOption {
         return vorgabe;
     }
 
-    /** Das Feld der Funny Map in ihren Einstellungen ({@code FunnyMapCategory}), das dieselbe Einstellung traegt */
+    /** Das Feld der Funny Map in ihren Einstellungen ({@code FunnyMapCategory}), das dieselbe Einstellung trägt */
     public String feld() {
         return feld;
     }
 
-    /** Haelt eine Zahl in den Grenzen, die er der Einstellung gibt; Schalter und Farben bleiben, wie sie sind */
+    /** Hält eine Zahl in den Grenzen, die er der Einstellung gibt; Schalter und Farben bleiben, wie sie sind */
     public Object begrenzt(Object wert) {
         if (wert instanceof Number n && !Double.isNaN(min)) {
             double d = Math.max(min, Math.min(max, n.doubleValue()));

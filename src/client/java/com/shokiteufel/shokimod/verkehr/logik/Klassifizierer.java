@@ -141,21 +141,21 @@ import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 /**
  * Ordnet ein empfangenes Paket in eigen, fremd, gemischt oder Welt ein.
  *
- * Grundlage ist eine geprueft gefuellte Tabelle: Fuer jede der 124 Spiel-Paketklassen von Minecraft 26.2
+ * Grundlage ist eine geprüft gefüllte Tabelle: Für jede der 124 Spiel-Paketklassen von Minecraft 26.2
  * steht fest, welches Feld eine Entity-ID oder UUID ist, ob das Paket seiner Art nach den eigenen Spieler
  * betrifft (Leben, Inventar, Position ...) oder gar kein Subjekt hat. Namen werden nicht geraten:
- * Viele {@code id}-Felder sind keine Entity-IDs (zum Beispiel die Bestaetigungsnummer in
+ * Viele {@code id}-Felder sind keine Entity-IDs (zum Beispiel die Bestätigungsnummer in
  * ClientboundPlayerPositionPacket oder containerId), und die Benennung ist uneinheitlich.
  * Quelle der Tabelle: minecraft-patched-26.2.0.72-sources.jar, gelesen 2026-11-07.
  *
- * Neue Pakete einer spaeteren Version stehen nicht in der Tabelle und erscheinen als UNBEKANNT; der
- * Vollstaendigkeits-Test (AbdeckungTest) laesst den Bau scheitern, bis sie eingeordnet sind.
+ * Neue Pakete einer späteren Version stehen nicht in der Tabelle und erscheinen als UNBEKANNT; der
+ * Vollständigkeits-Test (AbdeckungTest) lässt den Bau scheitern, bis sie eingeordnet sind.
  */
 public final class Klassifizierer {
     private Klassifizierer() {
     }
 
-    /** Was ein Paket ueber seine Subjekte verraet. */
+    /** Was ein Paket über seine Subjekte verrät. */
     private record Teile(int[] ids, UUID[] uuids, boolean eigenImplizit) {
     }
 
@@ -172,13 +172,13 @@ public final class Klassifizierer {
         reg(ClientboundAnimatePacket.class, p -> ids(p.getId()));
         reg(ClientboundSwingAnimationPacket.class, p -> ids(p.entityId())); // erst ab 26.3
         reg(ClientboundBlockDestructionPacket.class, p -> ids(p.getId())); // Entity, die den Block abbaut
-        // Schaden: Opfer plus Ursache und direkte Quelle; -1 heisst "keine" und wird von ids() verworfen
+        // Schaden: Opfer plus Ursache und direkte Quelle; -1 heißt "keine" und wird von ids() verworfen
         reg(ClientboundDamageEventPacket.class, p -> ids(p.entityId(), p.sourceCauseId(), p.sourceDirectId()));
         reg(ClientboundDebugEntityValuePacket.class, p -> ids(p.entityId()));
         reg(ClientboundEntityEventPacket.class, p -> ids(p.entityId)); // Access Transformer
         reg(ClientboundEntityPositionSyncPacket.class, p -> ids(p.id()));
         reg(ClientboundHurtAnimationPacket.class, p -> ids(p.id()));
-        reg(ClientboundMoveEntityPacket.class, p -> ids(p.entityId)); // Access Transformer; gilt auch fuer Pos, PosRot, Rot
+        reg(ClientboundMoveEntityPacket.class, p -> ids(p.entityId)); // Access Transformer; gilt auch für Pos, PosRot, Rot
         reg(ClientboundMoveMinecartPacket.class, p -> ids(p.entityId()));
         reg(ClientboundPlayerCombatKillPacket.class, p -> ids(p.playerId()));
         // Blickrichtung des eigenen Spielers: zum Ziel (Entity) oder zu einem Punkt
@@ -189,7 +189,7 @@ public final class Klassifizierer {
         reg(ClientboundRotateHeadPacket.class, p -> ids(p.entityId)); // Access Transformer
         reg(ClientboundSetCameraPacket.class, p -> ids(p.cameraId)); // Access Transformer
         reg(ClientboundSetEntityDataPacket.class, p -> ids(p.id()));
-        // destId 0 heisst "keine Verbindung"; echte Entity-IDs beginnen bei 1
+        // destId 0 heißt "keine Verbindung"; echte Entity-IDs beginnen bei 1
         reg(ClientboundSetEntityLinkPacket.class, p -> ids(p.getSourceId(), p.getDestId() == 0 ? -1 : p.getDestId()));
         reg(ClientboundSetEntityMotionPacket.class, p -> ids(p.id()));
         reg(ClientboundSetEquipmentPacket.class, p -> ids(p.getEntity()));
@@ -227,13 +227,13 @@ public final class Klassifizierer {
                 ClientboundMoveVehiclePacket.class, ClientboundCommandSuggestionsPacket.class,
                 ClientboundTagQueryPacket.class);
 
-        // --- Geprueft: kein Subjekt (Welt, Bloecke, Chunks, Meldungen, Anzeigen, Tabellen) ---
+        // --- Geprüft: kein Subjekt (Welt, Blöcke, Chunks, Meldungen, Anzeigen, Tabellen) ---
         ohneSubjekt(
                 ClientboundAddTransientBlockPacket.class, // erst ab 26.3: ein Block auf Zeit, Welt
                 ClientboundBlockEntityDataPacket.class, ClientboundBlockEventPacket.class,
                 ClientboundBlockUpdatePacket.class, ClientboundBossEventPacket.class,
                 ClientboundBundleDelimiterPacket.class,
-                ClientboundBundlePacket.class, // Behaelter; der Bus loest ihn auf und ordnet den Inhalt ein
+                ClientboundBundlePacket.class, // Behälter; der Bus löst ihn auf und ordnet den Inhalt ein
                 ClientboundChangeDifficultyPacket.class, ClientboundChunkBatchFinishedPacket.class,
                 ClientboundChunkBatchStartPacket.class, ClientboundChunksBiomesPacket.class,
                 ClientboundClearTitlesPacket.class, ClientboundCommandsPacket.class,
@@ -241,7 +241,7 @@ public final class Klassifizierer {
                 ClientboundDebugChunkValuePacket.class, ClientboundDebugEventPacket.class,
                 ClientboundDebugSamplePacket.class, ClientboundDeleteChatPacket.class,
                 ClientboundDisguisedChatPacket.class,
-                ClientboundExplodePacket.class, // enthaelt optional Rueckstoss des Spielers; hier bewusst Welt
+                ClientboundExplodePacket.class, // enthält optional Rückstoß des Spielers; hier bewusst Welt
                 ClientboundForgetLevelChunkPacket.class,
                 ClientboundGameEventPacket.class, // gemischte Ereignisse (Regen, Spielmodus ...); hier bewusst Welt
                 ClientboundGameRuleValuesPacket.class, ClientboundGameTestHighlightPosPacket.class,
@@ -290,9 +290,9 @@ public final class Klassifizierer {
         }
     }
 
-    // ---------- Bausteine fuer Teile ----------
+    // ---------- Bausteine für Teile ----------
 
-    /** Entity-IDs; negative Werte (zum Beispiel -1 fuer "keine") werden verworfen. */
+    /** Entity-IDs; negative Werte (zum Beispiel -1 für "keine") werden verworfen. */
     private static Teile ids(int... werte) {
         return new Teile(ohneNegative(werte), KEINE_UUIDS, false);
     }
@@ -333,14 +333,14 @@ public final class Klassifizierer {
         return ergebnis;
     }
 
-    // ---------- Oeffentliche Schnittstelle ----------
+    // ---------- Öffentliche Schnittstelle ----------
 
     /** Ob die Paketklasse (oder eine Oberklasse, wie bei den Unterklassen von MoveEntity) in der Tabelle steht. */
     public static boolean bekannt(Class<?> typ) {
         return suche(typ) != null;
     }
 
-    /** Protokoll-Verkehr ausserhalb des Spiels: Konfiguration, Keep-Alive, Ping, Status, Login. */
+    /** Protokoll-Verkehr außerhalb des Spiels: Konfiguration, Keep-Alive, Ping, Status, Login. */
     public static boolean istProtokollKlasse(String klassenname) {
         return klassenname.startsWith("net.minecraft.network.protocol.common.")
                 || klassenname.startsWith("net.minecraft.network.protocol.configuration.")

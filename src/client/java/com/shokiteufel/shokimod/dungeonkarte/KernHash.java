@@ -4,16 +4,16 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * Der Kern-Hash eines Raums: die Blocksaeule am Mittelpunkt einer Kachel, von y = 140 bis 12, zu einer Zahl verrechnet.
+ * Der Kern-Hash eines Raums: die Blocksäule am Mittelpunkt einer Kachel, von y = 140 bis 12, zu einer Zahl verrechnet.
  * Jeder Block geht mit dem Hash seines Registernamens ein ({@code hash = hash * 31 + token}, Start 1); Kisten, Kolben, Wasser, Lava
- * und Feuer zaehlen als Luft (sie sind je Lauf verschieden oder beweglich), ebenso alle Bretter ({@code *_planks}).
+ * und Feuer zählen als Luft (sie sind je Lauf verschieden oder beweglich), ebenso alle Bretter ({@code *_planks}).
  *
  * So rechnet NoammAddons, und genau diese Zahlen stehen in seiner Raumtabelle. An Schiggys Lauf nachgerechnet: mit den Blocknamen
- * von Minecraft 26.2 treffen 27 von 36 Rasterplaetzen einen Eintrag.
+ * von Minecraft 26.2 treffen 27 von 36 Rasterplätzen einen Eintrag.
  */
 public final class KernHash {
 
-    /** Oberste und unterste Hoehe der Saeule */
+    /** Oberste und unterste Höhe der Säule */
     public static final int OBEN = 140;
     public static final int UNTEN = 12;
 
@@ -37,7 +37,7 @@ public final class KernHash {
         return bedeutung(registername).hashCode();
     }
 
-    /** Der Hash einer Saeule, wenn der Beitrag je Hoehe schon vorliegt */
+    /** Der Hash einer Säule, wenn der Beitrag je Höhe schon vorliegt */
     public static int hashVonTokens(java.util.function.IntUnaryOperator tokenJeHoehe) {
         int hash = 1;
         for (int y = OBEN; y >= UNTEN; y--) {
@@ -46,7 +46,7 @@ public final class KernHash {
         return hash;
     }
 
-    /** Der Hash einer Saeule aus den Registernamen je Hoehe - fuer Proben ohne Welt */
+    /** Der Hash einer Säule aus den Registernamen je Höhe - für Proben ohne Welt */
     public static int hashVonNamen(IntFunction<String> nameJeHoehe) {
         return hashVonTokens(y -> token(nameJeHoehe.apply(y)));
     }

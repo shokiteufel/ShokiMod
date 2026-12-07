@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (25.11.): Das Leuchten der HUD-Schrift ist von Haus aus aus (es nahm bei grossen Panels die Haelfte der Spielzeit).
- * Alte Dateien tragen die frueher mitgeschriebene Vorgabe "an" und werden einmal auf aus gestellt.
+ * Wunsch des Users (25.11.): Das Leuchten der HUD-Schrift ist von Haus aus aus (es nahm bei großen Panels die Hälfte der Spielzeit).
+ * Alte Dateien tragen die früher mitgeschriebene Vorgabe "an" und werden einmal auf aus gestellt.
  */
 class ModConfigHudGlowTest {
 

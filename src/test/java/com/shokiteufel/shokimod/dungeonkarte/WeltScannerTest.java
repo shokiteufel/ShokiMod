@@ -17,13 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Welt-Scan mit dem Raster von Floor V aus Schiggys Lauf (09.11.): 27 Raumplaetze, die ihr Raum in Noamms Tabelle fanden, an den
- * Stellen, die der Nachrechnung an den echten Chunks entsprechen. Die Welt ist gebaut (Hash je Platz, Dachhoehen), die Plaetze stammen
+ * Der Welt-Scan mit dem Raster von Floor V aus Schiggys Lauf (09.11.): 27 Raumplätze, die ihr Raum in Noamms Tabelle fanden, an den
+ * Stellen, die der Nachrechnung an den echten Chunks entsprechen. Die Welt ist gebaut (Hash je Platz, Dachhöhen), die Plätze stammen
  * aus dem echten Lauf.
  */
 class WeltScannerTest {
 
-    /** {Spalte, Zeile, Name} der erkannten Raeume, in Raumeinheiten (0 bis 5) */
+    /** {Spalte, Zeile, Name} der erkannten Räume, in Raumeinheiten (0 bis 5) */
     private static final Object[][] FLOOR_V = {
             {0, 0, "Three Weirdos"}, {1, 0, "Entrance"}, {2, 0, "Default"}, {3, 0, "Cathedral"}, {4, 0, "Cathedral"},
             {0, 1, "Catwalk"}, {4, 1, "Cathedral"}, {5, 1, "Tic Tac Toe"},
@@ -37,7 +37,7 @@ class WeltScannerTest {
     private WeltScanner scanner;
     private GebauteWelt welt;
 
-    /** Eine Welt aus dem Layout oben: Raeume, Tueren (andere Namen nebeneinander) und Verbindungen (derselbe Name) */
+    /** Eine Welt aus dem Layout oben: Räume, Türen (andere Namen nebeneinander) und Verbindungen (derselbe Name) */
     private static final class GebauteWelt implements WeltScanner.Welt {
         final Map<Integer, String> raumAnPlatz = new HashMap<>();   // Zeile*11+Spalte (Raster) -> Name
         final RaumTabelle tabelle;
@@ -134,7 +134,7 @@ class WeltScannerTest {
     @Test
     void doorsAreDoorsAndConnectionsAreNot() {
         scanner.durchgang(welt);
-        // zwischen Entrance (1,0) und Default (2,0): andere Raeume nebeneinander, also eine Tuer
+        // zwischen Entrance (1,0) und Default (2,0): andere Räume nebeneinander, also eine Tür
         Kachel tuer = raster.get(0 * 11 + 3);
         assertNotNull(tuer);
         assertEquals(Kachel.Art.TUER, tuer.art);

@@ -35,16 +35,16 @@ import java.util.regex.Pattern;
  * zusammen, und beim Zeigen auf einen Shard sein Preis in der Beschreibung. Den Kasten links neben dem Fenster zeichnet {@code HuntingBoxValueHud}.
  *
  * <p>Wunsch des Users (28.11., mit Bild der Box und der Beschreibung des Strongarm): "in der Hunting Box soll der Preis der Shards auf dem Item angezeigt werden, als Insta Sell und
- * Sell Order; dazu links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price, mit einem Knopf fuer Insta Sell oder Sell Order, und wieder
- * ein Leuchten, wenn man in der Anzeige ueber den Shard zeigt". Das Muster ist {@link SackValue} (Liste, Summe, Knopf, Aufleuchten); anders sind der Titel, die Mengenzeile und dass die
- * Liste nicht gekuerzt wird.
+ * Sell Order; dazu links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price, mit einem Knopf für Insta Sell oder Sell Order, und wieder
+ * ein Leuchten, wenn man in der Anzeige über den Shard zeigt". Das Muster ist {@link SackValue} (Liste, Summe, Knopf, Aufleuchten); anders sind der Titel, die Mengenzeile und dass die
+ * Liste nicht gekürzt wird.
  *
- * <p>Gelesen wird, was im Fenster steht: Jeder Shard hat in seiner Beschreibung die Zeile "Owned: 567 Shards" - die Zahl ist die Menge. Ein Stueck ohne diese Zeile (Knoepfe, Pfeile,
- * Glas, die Ausruestung, die dort auch liegt) ist kein Shard. Der Name ist der des Stuecks ohne die Stufe dahinter ("Abyssal Miner IV" -> "Abyssal Miner"); der Basar fuehrt den Shard
- * unter {@code SHARD_<NAME>} ({@link BazaarIds}: "Sprawl Shard" ist SHARD_SPRAWL), dazu kommen die Kennungen des Stuecks selbst, wo es eine mitbringt. Die Preise kommen wie bei
- * {@link SackValue} aus {@link ShopPrices}. Die Box hat mehrere Seiten ("(1/5) Hunting Box"); gelesen wird nur, was man aufgeschlagen hat - Klicks in Menues, die niemand ausgeloest hat,
- * gelten bei Hypixel als Makro, darum blaettert die Mod nicht von selbst. Die Summe der Seite gilt fuer das, was man sieht; dazu merkt sich die Mod jede gelesene Seite zehn Minuten und
- * nennt die Summe ueber alle gelesenen, mit "page on", solange Seiten fehlen.
+ * <p>Gelesen wird, was im Fenster steht: Jeder Shard hat in seiner Beschreibung die Zeile "Owned: 567 Shards" - die Zahl ist die Menge. Ein Stück ohne diese Zeile (Knöpfe, Pfeile,
+ * Glas, die Ausrüstung, die dort auch liegt) ist kein Shard. Der Name ist der des Stücks ohne die Stufe dahinter ("Abyssal Miner IV" -> "Abyssal Miner"); der Basar führt den Shard
+ * unter {@code SHARD_<NAME>} ({@link BazaarIds}: "Sprawl Shard" ist SHARD_SPRAWL), dazu kommen die Kennungen des Stücks selbst, wo es eine mitbringt. Die Preise kommen wie bei
+ * {@link SackValue} aus {@link ShopPrices}. Die Box hat mehrere Seiten ("(1/5) Hunting Box"); gelesen wird nur, was man aufgeschlagen hat - Klicks in Menüs, die niemand ausgelöst hat,
+ * gelten bei Hypixel als Makro, darum blättert die Mod nicht von selbst. Die Summe der Seite gilt für das, was man sieht; dazu merkt sich die Mod jede gelesene Seite zehn Minuten und
+ * nennt die Summe über alle gelesenen, mit "page on", solange Seiten fehlen.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#huntingBoxValue()}), von Haus aus aus.
  */
@@ -52,7 +52,7 @@ public final class HuntingBoxValue {
 
     private static final int TICKS_BETWEEN_READS = 10;
     private static final int TICKS_BETWEEN_PRICE_LOADS = 200;
-    /** So lange gilt eine gelesene Seite fuer die Summe ueber alle Seiten; danach kann sich der Bestand geaendert haben */
+    /** So lange gilt eine gelesene Seite für die Summe über alle Seiten; danach kann sich der Bestand geändert haben */
     static final long PAGE_KEEP_MILLIS = 10 * 60 * 1000L;
     /** Die Zeilen der Beschreibung werden beim Zeigen in jedem Bild gefragt: Sie gelten eine Sekunde */
     private static final long TOOLTIP_MILLIS = 1000L;
@@ -63,7 +63,7 @@ public final class HuntingBoxValue {
     private static final Pattern OWNED = Pattern.compile("Owned:\\s*([\\d,]+)\\s*Shards?", Pattern.CASE_INSENSITIVE);
     /** "COMMON WATER SHARD (ID C14)": der Code des Shards, unter dem die Daten ihn kennen */
     private static final Pattern CODE = Pattern.compile("\\(ID\\s+([A-Za-z]\\d+)\\)");
-    /** "Abyssal Miner IV": der Name und dahinter die Stufe als roemische Zahl */
+    /** "Abyssal Miner IV": der Name und dahinter die Stufe als römische Zahl */
     private static final Pattern TIER = Pattern.compile("^(.+?)\\s+[IVXL]+$");
 
     /** Eine gelesene Seite: die Shards darauf und wann sie gelesen wurde */
@@ -71,7 +71,7 @@ public final class HuntingBoxValue {
     }
 
     /**
-     * Das Ergebnis: die Shards der Seite (alle, der groesste Wert zuerst) samt Summe, dazu die Summe ueber alle gelesenen Seiten, wie viele Shards darin ohne Preis blieben, wie viele
+     * Das Ergebnis: die Shards der Seite (alle, der größte Wert zuerst) samt Summe, dazu die Summe über alle gelesenen Seiten, wie viele Shards darin ohne Preis blieben, wie viele
      * Seiten gelesen sind und wie viele die Box hat (0: unbekannt).
      */
     public record Report(SackValue.Result page, long allTotal, int allUnpriced, int pagesRead, int pagesTotal) {
@@ -87,7 +87,7 @@ public final class HuntingBoxValue {
     private static int priceTicks = 0;
     private static boolean sawItems = false;
     private static boolean logged = false;
-    /** Ob fuer dieses Fenster schon im Log steht, welche Shards keinen Preis hatten (erst, wenn die Basar-Liste da ist) */
+    /** Ob für dieses Fenster schon im Log steht, welche Shards keinen Preis hatten (erst, wenn die Basar-Liste da ist) */
     private static boolean pricesLogged = false;
     private static boolean failedOnce = false;
 
@@ -161,8 +161,8 @@ public final class HuntingBoxValue {
     }
 
     /**
-     * Rein: Alle Kennungen, unter denen der Basar den Shard fuehren kann, die wahrscheinlichste zuerst, ohne Doppelte: erst die aus den Shard-Daten (nach Code oder Namen - sie weiss, dass
-     * Bogged im Basar SHARD_SEA_ARCHER heisst), dann die des Stuecks selbst, dann die aus dem Namen geratenen (SHARD_BOGGED). Ein Preis gilt von der ersten, die der Basar fuehrt.
+     * Rein: Alle Kennungen, unter denen der Basar den Shard führen kann, die wahrscheinlichste zuerst, ohne Doppelte: erst die aus den Shard-Daten (nach Code oder Namen - sie weiß, dass
+     * Bogged im Basar SHARD_SEA_ARCHER heißt), dann die des Stücks selbst, dann die aus dem Namen geratenen (SHARD_BOGGED). Ein Preis gilt von der ersten, die der Basar führt.
      */
     static List<String> shardIds(String dataId, List<String> ofStack, List<String> ofName) {
         Set<String> out = new LinkedHashSet<>();
@@ -172,7 +172,7 @@ public final class HuntingBoxValue {
         return List.copyOf(out);
     }
 
-    /** Der Name eines Shards ohne Stufe und ohne angehaengtes "Shard": "Abyssal Miner IV" -> "Abyssal Miner", "Sprawl Shard" -> "Sprawl" */
+    /** Der Name eines Shards ohne Stufe und ohne angehängtes "Shard": "Abyssal Miner IV" -> "Abyssal Miner", "Sprawl Shard" -> "Sprawl" */
     static String shardNameOf(String hoverName) {
         if (hoverName == null) return "";
         String name = hoverName.trim();
@@ -188,7 +188,7 @@ public final class HuntingBoxValue {
      * @param current    die Shards der Seite, die offen ist
      * @param seen       alle gelesenen Seiten (Nummer auf Seite)
      * @param totalPages wie viele Seiten die Box hat, laut Titel; 0: unbekannt
-     * @param now        jetzt in Millisekunden - Seiten, die laenger als {@link #PAGE_KEEP_MILLIS} her sind, zaehlen nicht mehr
+     * @param now        jetzt in Millisekunden - Seiten, die länger als {@link #PAGE_KEEP_MILLIS} her sind, zählen nicht mehr
      */
     static Report report(List<SackValue.Stack> current, Map<Integer, Page> seen, int totalPages, long now, SackValue.Prices prices) {
         SackValue.Result page = SackValue.rank(current, prices, Integer.MAX_VALUE);
@@ -205,19 +205,19 @@ public final class HuntingBoxValue {
         return new Report(page, all, unpriced, read, Math.max(totalPages, read));
     }
 
-    /** Eine Zahl mit Tausenderkomma und hoechstens einer Nachkommastelle ("5,671.4", "6,741", "4.5") - so schreibt der Basar einen Preis */
+    /** Eine Zahl mit Tausenderkomma und höchstens einer Nachkommastelle ("5,671.4", "6,741", "4.5") - so schreibt der Basar einen Preis */
     static String exact(double value) {
         String text = String.format(Locale.ROOT, "%,.1f", value);
         return text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
     }
 
     /**
-     * Rein: Die Zeilen, die unter die Beschreibung eines Shards kommen: der Preis je Stueck und fuer alle, die man hat - als Insta Sell und als Sell Order. Eine leere Zeile davor trennt sie
+     * Rein: Die Zeilen, die unter die Beschreibung eines Shards kommen: der Preis je Stück und für alle, die man hat - als Insta Sell und als Sell Order. Eine leere Zeile davor trennt sie
      * von der Beschreibung. Ohne Preis steht "no price".
      *
      * @param owned   wie viele man hat
-     * @param instant der Preis je Stueck beim Sofortverkauf, 0 oder weniger: keiner
-     * @param order   der Preis je Stueck bei der Verkaufsorder, 0 oder weniger: keiner
+     * @param instant der Preis je Stück beim Sofortverkauf, 0 oder weniger: keiner
+     * @param order   der Preis je Stück bei der Verkaufsorder, 0 oder weniger: keiner
      */
     static List<String> tooltipLines(long owned, double instant, double order) {
         List<String> out = new ArrayList<>(3);
@@ -235,7 +235,7 @@ public final class HuntingBoxValue {
 
     // ------------------------------------------------------------------ jetzt
 
-    /** Das Ergebnis zur offenen Seite in der gewaehlten Preisart, oder null ohne Fenster */
+    /** Das Ergebnis zur offenen Seite in der gewählten Preisart, oder null ohne Fenster */
     public static Report report() {
         if (!active()) return null;
         ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
@@ -270,7 +270,7 @@ public final class HuntingBoxValue {
             }
         }
         if (!inBox) return;
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafuer gesorgt, dass sie angefragt werden
+        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -300,7 +300,7 @@ public final class HuntingBoxValue {
 
     // ------------------------------------------------------------------ Aufleuchten
 
-    /** Die Farbe, in der der Shard aufleuchtet, auf den man in der Liste zeigt: dasselbe Gruen wie bei Sack value, das Feld gleichmaessig gefuellt */
+    /** Die Farbe, in der der Shard aufleuchtet, auf den man in der Liste zeigt: dasselbe Grün wie bei Sack value, das Feld gleichmäßig gefüllt */
     private static final int HIGHLIGHT = 0xFF55FF55;
 
     /** Der Platz in der Box, auf dessen Zeile in der Liste der Zeiger gerade liegt, oder -1 */
@@ -316,8 +316,8 @@ public final class HuntingBoxValue {
     }
 
     /**
-     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stueck im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Shard, auf dessen Zeile man in der Liste zeigt, bekommt
-     * ein gleichmaessig gefuelltes Feld dahinter. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur Plaetze der Box, nicht die des eigenen Inventars.
+     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stück im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Shard, auf dessen Zeile man in der Liste zeigt, bekommt
+     * ein gleichmäßig gefülltes Feld dahinter. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur Plätze der Box, nicht die des eigenen Inventars.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int wanted = hoverSlot;
@@ -338,7 +338,7 @@ public final class HuntingBoxValue {
             SackValue.Stack read = stackOf(stack, slot.index);
             if (read != null) out.add(read);
         }
-        // Die Plaetze fuellen sich erst nach dem Oeffnen: noch nichts da, nichts zu lesen
+        // Die Plätze füllen sich erst nach dem Öffnen: noch nichts da, nichts zu lesen
         if (items == 0) return;
         sawItems = true;
         List<SackValue.Stack> now = List.copyOf(out);
@@ -360,7 +360,7 @@ public final class HuntingBoxValue {
     }
 
     /**
-     * Einmal je Fenster, sobald die Basar-Liste da ist: welche Shards keinen Preis hatten, mit den Kennungen, die gefragt wurden. So sieht man, ob eine Kennung fehlt (der Basar fuehrt manche
+     * Einmal je Fenster, sobald die Basar-Liste da ist: welche Shards keinen Preis hatten, mit den Kennungen, die gefragt wurden. So sieht man, ob eine Kennung fehlt (der Basar führt manche
      * Shards unter ihrem alten Namen) und welche - ohne dass man raten muss.
      */
     private static void logUnpriced(List<SackValue.Stack> read) {
@@ -374,9 +374,9 @@ public final class HuntingBoxValue {
         if (!missing.isEmpty()) ShokiMod.LOGGER.info("[HuntingBoxValue] {}: no Bazaar price for {} (shard data ready: {})", openTitle, missing, ShardProfitData.ready());
     }
 
-    // ------------------------------------------------------------------ Stueck -> Shard
+    // ------------------------------------------------------------------ Stück -> Shard
 
-    /** Der Shard hinter einem Stueck im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Owned:" hat (Knoepfe, Glas, Ausruestung) */
+    /** Der Shard hinter einem Stück im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Owned:" hat (Knöpfe, Glas, Ausrüstung) */
     static SackValue.Stack stackOf(ItemStack stack, int slotIndex) {
         List<String> lore = SkyBlockItems.loreOf(stack);
         long owned = ownedOf(lore);
@@ -387,8 +387,8 @@ public final class HuntingBoxValue {
     }
 
     /**
-     * Alle Kennungen, unter denen der Basar den Shard fuehren kann ({@link #shardIds}): erst die aus den Shard-Daten - nach dem Code aus der Beschreibung ("ID C14"), sonst nach dem Namen -,
-     * dann die des Stuecks selbst (wo es eine mitbringt), dann SHARD_<NAME> und was die Namensregeln sonst ergeben.
+     * Alle Kennungen, unter denen der Basar den Shard führen kann ({@link #shardIds}): erst die aus den Shard-Daten - nach dem Code aus der Beschreibung ("ID C14"), sonst nach dem Namen -,
+     * dann die des Stücks selbst (wo es eine mitbringt), dann SHARD_<NAME> und was die Namensregeln sonst ergeben.
      */
     private static List<String> idsOf(ItemStack stack, String shardName, String code) {
         String data = code == null ? null : ShardProfitData.bazaarIdOfCode(code);
@@ -399,7 +399,7 @@ public final class HuntingBoxValue {
 
     // ------------------------------------------------------------------ Beschreibung
 
-    /** Fuer den Gegenstand unter dem Zeiger: In der Hunting Box kommen die Preise dazu. Gerufen in jedem Bild, in dem die Beschreibung steht - darum eine Sekunde gemerkt */
+    /** Für den Gegenstand unter dem Zeiger: In der Hunting Box kommen die Preise dazu. Gerufen in jedem Bild, in dem die Beschreibung steht - darum eine Sekunde gemerkt */
     private static void onTooltip(ItemStack stack, List<Component> lines) {
         if (lines == null || stack == null || stack.isEmpty() || !FeatureGate.huntingBoxValue() || !GameState.Server.isSkyblock()) return;
         ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;

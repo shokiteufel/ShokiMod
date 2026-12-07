@@ -1,19 +1,19 @@
 package com.shokiteufel.shokimod.garden;
 
 /**
- * Wie schnell sich der Spieler bewegt, in Bloecken je Sekunde - die Zeile "Speed" des Farming HUD (Garden > Farming HUD).
+ * Wie schnell sich der Spieler bewegt, in Blöcken je Sekunde - die Zeile "Speed" des Farming HUD (Garden > Farming HUD).
  *
- * <p>Vorbild ist SkyHannis {@code MovementSpeedDisplay} ("Movement Speed", Weg seit dem letzten Tick mal 20). Hier wird ueber die letzten zehn Ticks (eine halbe Sekunde) gerechnet statt ueber
- * einen einzelnen: Ein Tick allein springt mit jedem Ruckeln. Gezaehlt wird nur der Weg auf dem Boden (Ost-West und Nord-Sued), nicht der Fall: Wer faellt, rennt nicht schneller. Ein Sprung
- * von mehr als zehn Bloecken in einem Tick ist ein Teleport (Warp, Plot-Wechsel) und leert die Messung, damit er nicht als Tempo zaehlt.
+ * <p>Vorbild ist SkyHannis {@code MovementSpeedDisplay} ("Movement Speed", Weg seit dem letzten Tick mal 20). Hier wird über die letzten zehn Ticks (eine halbe Sekunde) gerechnet statt über
+ * einen einzelnen: Ein Tick allein springt mit jedem Ruckeln. Gezählt wird nur der Weg auf dem Boden (Ost-West und Nord-Süd), nicht der Fall: Wer fällt, rennt nicht schneller. Ein Sprung
+ * von mehr als zehn Blöcken in einem Tick ist ein Teleport (Warp, Plot-Wechsel) und leert die Messung, damit er nicht als Tempo zählt.
  *
  * <p>Rein: Die Messpunkte kommen als Parameter (einer je Tick), nichts liest das Spiel.
  */
 public final class PlayerSpeed {
 
-    /** Zehn Ticks sind eine halbe Sekunde: zehn Abstaende, elf Messpunkte */
+    /** Zehn Ticks sind eine halbe Sekunde: zehn Abstände, elf Messpunkte */
     static final int TICKS = 10;
-    /** Mehr als so viele Bloecke in einem Tick ist kein Laufen mehr, sondern ein Sprung */
+    /** Mehr als so viele Blöcke in einem Tick ist kein Laufen mehr, sondern ein Sprung */
     static final double TELEPORT_BLOCKS = 10.0;
 
     private final double[] xs = new double[TICKS + 1];
@@ -37,7 +37,7 @@ public final class PlayerSpeed {
         size++;
     }
 
-    /** Bloecke je Sekunde ueber die gemessene Zeit; 0 bei weniger als zwei Messpunkten */
+    /** Blöcke je Sekunde über die gemessene Zeit; 0 bei weniger als zwei Messpunkten */
     public double blocksPerSecond() {
         if (size < 2) return 0.0;
         int first = head;

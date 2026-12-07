@@ -17,16 +17,16 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Die Einblendung, wenn ein Pet seine Hoechststufe erreicht.
+ * Die Einblendung, wenn ein Pet seine Höchststufe erreicht.
  *
  * Nachgebaut aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), dort
  * features/alerts/PetLevelUpAlert.kt: ein Titel "X is maxed" mit der Stufe darunter,
  * dazu ein Ton und wahlweise eine Zeile, was das Hochziehen eingebracht hat.
  *
  * <p>Ein Unterschied bleibt. Feesh meldet bei Stufe 100 und 200 gleichermassen; hier
- * zaehlt die Hoechststufe des jeweiligen Pets, und die liegt bei Golden, Jade und Rose
+ * zählt die Höchststufe des jeweiligen Pets, und die liegt bei Golden, Jade und Rose
  * Dragon bei 200. Ein Golden Dragon auf 100 ist nicht fertig, sondern halb fertig -
- * "is maxed" waere dort schlicht falsch. Welche Stufe die letzte ist, steht in
+ * "is maxed" wäre dort schlicht falsch. Welche Stufe die letzte ist, steht in
  * denselben Zahlen, aus denen auch der Pet-Gewinn rechnet.
  */
 public final class PetMaxAlert {
@@ -42,7 +42,7 @@ public final class PetMaxAlert {
      * Ein Pet ist fertig.
      *
      * @param petId   Kennung wie GOLDEN_DRAGON
-     * @param rarity  COMMON bis MYTHIC - sie faerbt den Namen
+     * @param rarity  COMMON bis MYTHIC - sie färbt den Namen
      * @param level   die erreichte Stufe
      */
     public static void show(String petId, String rarity, int level) {
@@ -70,9 +70,9 @@ public final class PetMaxAlert {
     /**
      * Was das Hochziehen eingebracht hat.
      *
-     * Feesh zieht dafuer zwei Preise aus dem Auktionshaus und nennt beide. Hier kommen
-     * sie aus derselben Auswertung, die auch /shoki petprofit fuellt - der Preis des
-     * fertigen Tiers und der des frisch geschluepften, und dazwischen liegt der Gewinn.
+     * Feesh zieht dafür zwei Preise aus dem Auktionshaus und nennt beide. Hier kommen
+     * sie aus derselben Auswertung, die auch /shoki petprofit füllt - der Preis des
+     * fertigen Tiers und der des frisch geschlüpften, und dazwischen liegt der Gewinn.
      * Fehlt einer der beiden, steht das da, statt eine Zahl zu erfinden.
      */
     private static void sayPrice(String petId, String rarity, int level, String name, int farbe) {
@@ -102,7 +102,7 @@ public final class PetMaxAlert {
                 .withStyle(ChatFormatting.DARK_AQUA).append(text));
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren */
+    /** Der Knopf in den Einstellungen: einmal vorführen */
     public static void test() {
         boolean vorher = cfg().enabled;
         cfg().enabled = true;
@@ -110,7 +110,7 @@ public final class PetMaxAlert {
         cfg().enabled = vorher;
     }
 
-    /** Die Seltenheit, wie sie in der Kennung steht - fuer den Testknopf */
+    /** Die Seltenheit, wie sie in der Kennung steht - für den Testknopf */
     static String rarityName(int tier) {
         return switch (tier) {
             case 0 -> "COMMON";

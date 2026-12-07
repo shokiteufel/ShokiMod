@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Abgleich zwischen NoammAddons und der Funny Map in beide Richtungen (User, 09.11.: "wenn bei Noamm was geaendert wird bzw. bei Shoki
- * bei den Map-Optionen, soll es bei beiden geaendert werden - die erste Einstellung soll von Noamm uebernommen werden").
+ * Der Abgleich zwischen NoammAddons und der Funny Map in beide Richtungen (User, 09.11.: "wenn bei Noamm was geändert wird bzw. bei Shoki
+ * bei den Map-Optionen, soll es bei beiden geändert werden - die erste Einstellung soll von Noamm übernommen werden").
  */
 class KartenAbgleichTest {
 

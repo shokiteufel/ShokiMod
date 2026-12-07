@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wann nimmt ein Fenster Klicks auf die Kaesten an? Im eigenen Inventar jeder Kasten, in jedem anderen Fenster nur der Jagd-Knopf und - seit 2.5.11 - die
+ * Wann nimmt ein Fenster Klicks auf die Kästen an? Im eigenen Inventar jeder Kasten, in jedem anderen Fenster nur der Jagd-Knopf und - seit 2.5.11 - die
  * Einkaufsliste der Besucher (Auftrag des Users: auf den Gegenstand klicken, damit die Basar-Suche gleich aufgeht; sie steht auch vor dem Besucher-Fenster
  * und dem Basar, und dort ging der Klick bisher ins Leere).
  */
@@ -20,7 +20,7 @@ class NearbyOverlayClickableTest {
 
     @Test
     void inAForeignWindowNoOtherBoxTakesClicks() {
-        // Wie bisher: Profit, Sea Tracker, Skill XP, Plots und Nearby gehoeren in einem fremden Fenster dem Fenster
+        // Wie bisher: Profit, Sea Tracker, Skill XP, Plots und Nearby gehören in einem fremden Fenster dem Fenster
         assertFalse(NearbyOverlay.anyClickable(false, false, true, true, true, true, false, true, false));
         assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, false));
     }
@@ -42,7 +42,7 @@ class NearbyOverlayClickableTest {
         assertFalse(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, false), "ohne Kasten nichts");
     }
 
-    // ---- seit 2.6.4: Klicks nimmt nur an, wo die Kaesten auch gezeichnet werden
+    // ---- seit 2.6.4: Klicks nimmt nur an, wo die Kästen auch gezeichnet werden
 
     @Test
     void theBoxesAreDrawnOverContainerWindowsAndTheChat() {
@@ -61,7 +61,7 @@ class NearbyOverlayClickableTest {
         assertFalse(NearbyOverlay.panelsDrawnOver((Class<?>) null), "kein Fenster: es gibt keinen Klick");
     }
 
-    // ---- Party panel (6.12.): ein Klick auf einen Namen im eigenen Inventar oeffnet /pv
+    // ---- Party panel (6.12.): ein Klick auf einen Namen im eigenen Inventar öffnet /pv
 
     @Test
     void thePartyPanelTakesClicksOnlyInTheOwnInventory() {

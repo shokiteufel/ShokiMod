@@ -18,27 +18,27 @@ import net.minecraft.world.item.ItemStack;
  * Warnt kurz bevor die Dark Auction aufmacht.
  *
  * Die Dark Auction beginnt jeden dritten SkyBlock-Tag. Ein SkyBlock-Tag dauert zwanzig Minuten echte Zeit,
- * das sind genau eine Stunde, und sie beginnt immer zur Minute 55 der vollen Stunde. Der Zeitpunkt haengt
+ * das sind genau eine Stunde, und sie beginnt immer zur Minute 55 der vollen Stunde. Der Zeitpunkt hängt
  * deshalb nicht am Spiel, sondern allein an der Uhr: Es wird nichts aus dem Chat oder der Tab-Liste gelesen,
  * und die Warnung kommt auf jeder Insel. Gerechnet wird in UTC - die Minute ist dort dieselbe wie bei der
- * Ortszeit, ausser in Zeitzonen mit halben oder Viertelstunden-Versatz, und fuer die ist UTC richtig.
+ * Ortszeit, außer in Zeitzonen mit halben oder Viertelstunden-Versatz, und für die ist UTC richtig.
  *
- * Gewarnt wird einmal je Eroeffnung: Wer erst im Zeitfenster nach SkyBlock kommt, bekommt die Warnung mit
- * dem, was noch bleibt; wer nach der Eroeffnung kommt, bekommt keine - die naechste ist dann eine Stunde weg.
+ * Gewarnt wird einmal je Eröffnung: Wer erst im Zeitfenster nach SkyBlock kommt, bekommt die Warnung mit
+ * dem, was noch bleibt; wer nach der Eröffnung kommt, bekommt keine - die nächste ist dann eine Stunde weg.
  */
 public final class DarkAuctionReminder {
 
     static final long HOUR_MILLIS = 3_600_000L;
     /** Minute 55 der vollen Stunde */
     static final long OPEN_OFFSET_MILLIS = 55L * 60_000L;
-    /** Alle zehn Ticks schauen reicht: Die kuerzeste Vorwarnung sind zehn Sekunden */
+    /** Alle zehn Ticks schauen reicht: Die kürzeste Vorwarnung sind zehn Sekunden */
     private static final int CHECK_TICKS = 10;
     private static final int MIN_LEAD_SECONDS = 10;
     private static final int MAX_LEAD_SECONDS = 60;
     private static final int COLOUR = 0xAA55FF;
 
     private static int ticks = 0;
-    /** Die Eroeffnung, vor der schon gewarnt wurde (Zeitstempel) */
+    /** Die Eröffnung, vor der schon gewarnt wurde (Zeitstempel) */
     private static long announcedFor = 0L;
 
     private DarkAuctionReminder() {
@@ -52,19 +52,19 @@ public final class DarkAuctionReminder {
         return ModConfig.INSTANCE.chat.reminder;
     }
 
-    /** Der Zeitpunkt der naechsten Eroeffnung ab {@code now} (Millisekunden seit 1970). Genau zur Eroeffnung ist es dieselbe */
+    /** Der Zeitpunkt der nächsten Eröffnung ab {@code now} (Millisekunden seit 1970). Genau zur Eröffnung ist es dieselbe */
     public static long nextOpening(long now) {
         long hourStart = now - Math.floorMod(now, HOUR_MILLIS);
         long opening = hourStart + OPEN_OFFSET_MILLIS;
         return opening >= now ? opening : opening + HOUR_MILLIS;
     }
 
-    /** Wie lange es bis zur naechsten Eroeffnung dauert, in Millisekunden - nie negativ */
+    /** Wie lange es bis zur nächsten Eröffnung dauert, in Millisekunden - nie negativ */
     public static long millisUntilOpening(long now) {
         return nextOpening(now) - now;
     }
 
-    /** Die eingestellte Vorwarnung in Sekunden, auf 10 bis 60 zurechtgerueckt */
+    /** Die eingestellte Vorwarnung in Sekunden, auf 10 bis 60 zurechtgerückt */
     public static int leadSeconds() {
         return Math.max(MIN_LEAD_SECONDS, Math.min(MAX_LEAD_SECONDS, cfg().darkAuctionLeadSeconds));
     }
@@ -78,10 +78,10 @@ public final class DarkAuctionReminder {
     }
 
     /**
-     * Ist es Zeit zu warnen? Dann wird gewarnt, einmal je Eroeffnung.
+     * Ist es Zeit zu warnen? Dann wird gewarnt, einmal je Eröffnung.
      *
-     * Getrennt vom Tick, damit sich die Uhr von aussen vorgeben laesst: Die Warnung kommt nur in einem Fenster
-     * von hoechstens einer Minute je Stunde, und ein Test, der auf dieses Fenster wartet, wuerde nie laufen.
+     * Getrennt vom Tick, damit sich die Uhr von aussen vorgeben lässt: Die Warnung kommt nur in einem Fenster
+     * von höchstens einer Minute je Stunde, und ein Test, der auf dieses Fenster wartet, würde nie laufen.
      *
      * @return ob gewarnt wurde
      */
@@ -107,8 +107,8 @@ public final class DarkAuctionReminder {
     }
 
     /**
-     * Der Ton: die gewaehlte Datei, sonst das Pling. Fehlt die Datei (umbenannt, geloescht), faellt es
-     * aufs Pling zurueck - eine Warnung, die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
+     * Der Ton: die gewählte Datei, sonst das Pling. Fehlt die Datei (umbenannt, gelöscht), fällt es
+     * aufs Pling zurück - eine Warnung, die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
      */
     private static void sound(Minecraft client) {
         ReminderCategory cfg = cfg();

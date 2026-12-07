@@ -14,18 +14,18 @@ import net.minecraft.client.gui.screens.ChatScreen;
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). Von dort stammen die Regel (Hypixels Meldungen sagen, in welchem Chat man ist: siehe
  * {@link ChatChannelTracker}), die Zeile "Chat: Party (3 members)" und dass der Kasten nur bei offenem Chat und kurz danach steht - bei SkyHanni ist der Teil
- * "kurz danach" im Code vorbereitet, aber nie angeschlossen ("this is currently never called"); hier gilt er: zwei Sekunden nach dem Schliessen des Chats. Die
+ * "kurz danach" im Code vorbereitet, aber nie angeschlossen ("this is currently never called"); hier gilt er: zwei Sekunden nach dem Schließen des Chats. Die
  * Umsetzung ist eigene Arbeit: Java, der Kasten ist ein Kasten des HUD-Editors ({@code SafariHud.Panel.CURRENT_CHAT}).
  *
- * <p>Ort: Vorgabe wie bei SkyHanni kurz ueber der Chat-Eingabe (siehe {@code CurrentChatHud}). Nach dem Betreten gilt "All", bis Hypixel etwas anderes meldet.
+ * <p>Ort: Vorgabe wie bei SkyHanni kurz über der Chat-Eingabe (siehe {@code CurrentChatHud}). Nach dem Betreten gilt "All", bis Hypixel etwas anderes meldet.
  *
- * <p>Abweichungen: Der Chat wird nicht bei jedem Welt- oder Serverwechsel vergessen, sondern nur, wenn die Verbindung endet. Auf Hypixel bleibt der Chat ueber die
- * Wechsel zwischen den Servern bestehen (die Party laeuft weiter); ein Vergessen bei jedem Wechsel liesse den Kasten in SkyBlock fast immer leer. Gemerkt wird nur
+ * <p>Abweichungen: Der Chat wird nicht bei jedem Welt- oder Serverwechsel vergessen, sondern nur, wenn die Verbindung endet. Auf Hypixel bleibt der Chat über die
+ * Wechsel zwischen den Servern bestehen (die Party läuft weiter); ein Vergessen bei jedem Wechsel liesse den Kasten in SkyBlock fast immer leer. Gemerkt wird nur
  * im Speicher - SkyHanni speichert den Chat in der Datei des Spielers.
  */
 public final class CurrentChatDisplay {
 
-    /** So lange nach dem Schliessen des Chats steht der Kasten noch */
+    /** So lange nach dem Schließen des Chats steht der Kasten noch */
     static final long LINGER_MILLIS = 2000L;
 
     private static final ChatChannelTracker TRACKER = new ChatChannelTracker();
@@ -41,11 +41,11 @@ public final class CurrentChatDisplay {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(CurrentChatDisplay::tick);
-        // Die Verbindung endet: der naechste Wechsel, den Hypixel meldet, ist wieder der erste
+        // Die Verbindung endet: der nächste Wechsel, den Hypixel meldet, ist wieder der erste
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
         // Neu verbunden: bis Hypixel etwas anderes meldet, ist man im Chat "All"
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> TRACKER.assumeAllIfUnknown());
-        // Der eigene Befehl "/chat party": ein Vorgriff, den Hypixels Antwort bestaetigt oder zurechtrueckt (nur beobachtet, am Befehl aendert sich nichts)
+        // Der eigene Befehl "/chat party": ein Vorgriff, den Hypixels Antwort bestätigt oder zurechtrückt (nur beobachtet, am Befehl ändert sich nichts)
         ClientSendMessageEvents.COMMAND.register(CurrentChatDisplay::onOwnCommand);
     }
 
@@ -56,18 +56,18 @@ public final class CurrentChatDisplay {
         if (changed) {
             ShokiMod.LOGGER.info("[Chat] Chat gelesen: {} (vorher {}) aus \"{}\"", TRACKER.channel(), before, plain);
         } else if (unrecognisedLogged < MAX_UNRECOGNISED_LOGGED && plain != null && plain.contains(" channel") && plain.startsWith("You")) {
-            // Sieht nach einer Meldung ueber den Chat aus, wurde aber nicht gelesen: genau die Zeile, die man braucht, wenn der Kasten falsch steht
+            // Sieht nach einer Meldung über den Chat aus, wurde aber nicht gelesen: genau die Zeile, die man braucht, wenn der Kasten falsch steht
             unrecognisedLogged++;
-            ShokiMod.LOGGER.info("[Chat] Zeile ueber einen Chat nicht erkannt: \"{}\"", plain);
+            ShokiMod.LOGGER.info("[Chat] Zeile über einen Chat nicht erkannt: \"{}\"", plain);
         }
     }
 
-    /** Ein Befehl, den man selbst schickt (ohne Schraegstrich) */
+    /** Ein Befehl, den man selbst schickt (ohne Schrägstrich) */
     static void onOwnCommand(String command) {
         if (!FeatureGate.currentChatDisplay()) return;
         ChatChannel before = TRACKER.channel();
         if (TRACKER.onOwnCommand(command)) {
-            ShokiMod.LOGGER.info("[Chat] Befehl /{}: Chat jetzt {} (vorher {}, Hypixel bestaetigt gleich)", command, TRACKER.channel(), before);
+            ShokiMod.LOGGER.info("[Chat] Befehl /{}: Chat jetzt {} (vorher {}, Hypixel bestätigt gleich)", command, TRACKER.channel(), before);
         }
     }
 
@@ -78,7 +78,7 @@ public final class CurrentChatDisplay {
         closedAt = 0L;
     }
 
-    /** Die Zeile fuer den Kasten, mit Farbcodes; leer, solange nichts gelesen wurde */
+    /** Die Zeile für den Kasten, mit Farbcodes; leer, solange nichts gelesen wurde */
     public static String line() {
         return TRACKER.text(System.currentTimeMillis(), PartyRoster.INSTANCE.members().size());
     }

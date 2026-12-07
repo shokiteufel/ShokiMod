@@ -16,15 +16,15 @@ import java.util.Map;
 /**
  * Das Protokoll des Angelns: eine eigene Datei mit dem, was um den eigenen Haken steht und was die Hook display daraus macht.
  *
- * Die Datei liegt neben dem latest.log: {@code logs/shokimod-fishing.log} im Ordner des Profils. Anlass (28.11.2026): Die Zeit ueber dem Haken stand
- * zwischendurch nicht im Overlay, obwohl der Haken sie zeigte - ohne zu wissen, was Hypixel dort in der Luecke schreibt, laesst sich der Fehler nicht
- * eingrenzen. Zeilen: STATE (was die Hook display gerade tut oder warum nicht: Schalter, Welt, Haken, Angel), SCENE (alle benannten Ruestungsstaender und
- * anderen benannten Dinge im Umkreis von sechs Bloecken um den Haken - mit Text samt Farbcodes, Abstand, ob sie im Suchbereich liegen, ob die Mod sie liest und
- * warum nicht), GAP (wie SCENE, aber das Overlay ist leer, obwohl etwas Zeitaehnliches am Haken steht - die Zeilen, auf die es ankommt) und OVERLAY (wann das
+ * Die Datei liegt neben dem latest.log: {@code logs/shokimod-fishing.log} im Ordner des Profils. Anlass (28.11.2026): Die Zeit über dem Haken stand
+ * zwischendurch nicht im Overlay, obwohl der Haken sie zeigte - ohne zu wissen, was Hypixel dort in der Lücke schreibt, lässt sich der Fehler nicht
+ * eingrenzen. Zeilen: STATE (was die Hook display gerade tut oder warum nicht: Schalter, Welt, Haken, Angel), SCENE (alle benannten Rüstungsständer und
+ * anderen benannten Dinge im Umkreis von sechs Blöcken um den Haken - mit Text samt Farbcodes, Abstand, ob sie im Suchbereich liegen, ob die Mod sie liest und
+ * warum nicht), GAP (wie SCENE, aber das Overlay ist leer, obwohl etwas Zeitähnliches am Haken steht - die Zeilen, auf die es ankommt) und OVERLAY (wann das
  * Overlay erscheint und verschwindet, mit der Dauer des vorigen Zustands).
  *
- * Eine Zeile kommt nur, wenn sich etwas geaendert hat ({@link #lineIfChanged}); sonst stuende dort jeder Tick. Die Datei bleibt unter {@link #MAX_BYTES};
- * wird sie groesser, faellt die aelteste Haelfte weg.
+ * Eine Zeile kommt nur, wenn sich etwas geändert hat ({@link #lineIfChanged}); sonst stünde dort jeder Tick. Die Datei bleibt unter {@link #MAX_BYTES};
+ * wird sie größer, fällt die älteste Hälfte weg.
  */
 public final class FishingLog {
 
@@ -44,26 +44,26 @@ public final class FishingLog {
         return ModConfig.INSTANCE.logs.fishingLog;
     }
 
-    /** Wo die Datei liegt - fuer die Diagnose */
+    /** Wo die Datei liegt - für die Diagnose */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
 
     /**
-     * Hat sich die Unterschrift eines Platzes seit dem letzten Mal geaendert? Merkt sich die neue. Der erste Aufruf je Platz zaehlt als Aenderung.
-     * Rein - die Karte kommt herein, damit sich das ohne Spiel pruefen laesst.
+     * Hat sich die Unterschrift eines Platzes seit dem letzten Mal geändert? Merkt sich die neue. Der erste Aufruf je Platz zählt als Änderung.
+     * Rein - die Karte kommt herein, damit sich das ohne Spiel prüfen lässt.
      */
     static boolean changed(Map<String, String> last, String slot, String signature) {
         String before = last.put(slot, signature);
         return !signature.equals(before);
     }
 
-    /** Vergessen, was zuletzt geschrieben wurde - nach dem Ausschalten, damit der naechste Lauf mit einer Zeile beginnt */
+    /** Vergessen, was zuletzt geschrieben wurde - nach dem Ausschalten, damit der nächste Lauf mit einer Zeile beginnt */
     public static synchronized void forget() {
         if (!LAST.isEmpty()) LAST.clear();
     }
 
-    /** Eine Zeile schreiben, aber nur wenn sich die Unterschrift des Platzes geaendert hat. Gibt zurueck, ob geschrieben wurde */
+    /** Eine Zeile schreiben, aber nur wenn sich die Unterschrift des Platzes geändert hat. Gibt zurück, ob geschrieben wurde */
     public static synchronized boolean lineIfChanged(String slot, String signature, String tag, String text) {
         if (!enabled()) return false;
         if (!changed(LAST, slot, signature)) return false;
@@ -92,7 +92,7 @@ public final class FishingLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu gross: die aeltere Haelfte weg, ab dem naechsten Zeilenanfang */
+    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

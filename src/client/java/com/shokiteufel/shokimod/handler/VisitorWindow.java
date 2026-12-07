@@ -43,14 +43,14 @@ import java.util.List;
  * Das Fenster eines Besuchers im Garden: Hier lernen die Einkaufsliste und die Belohnungswarnung, was ein Besucher will und bietet.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorListener}, {@code VisitorRewardWarning}, {@code GardenVisitorTooltip}). Von dort stammen die Regeln: Das Fenster
- * eines Besuchers erkennt man am Schild auf Platz 13 ("Offers Accepted: N") und am Knopf "Accept Offer" auf Platz 29; "Refuse Offer" liegt auf Platz 33. Beim Oeffnen
- * wird das Angebot gelesen; steht eine gewaehlte Belohnung darin, kommt einmal eine Chatzeile ("Found Visitor Reward ...!"). Ist ein Knopf gesperrt, wird ein Klick darauf
- * geschluckt, solange die Umgehungstaste nicht gehalten wird; der gesperrte Knopf ist abgedunkelt, der bessere hat einen gruenen oder roten Rand, und die Beschreibung
- * des gesperrten nennt den Grund. Die Umsetzung ist eigene Arbeit: Java, die Entscheidung ist rein ({@link VisitorDecision}), das Lesen des Fensters alle fuenf Ticks
- * statt bei einem Ereignis, der Klick kommt aus dem Ereignis der Fabric-API ({@code ScreenMouseEvents.allowMouseClick}) und die Tasten fuer Hotbar, Werfen und Tauschen
+ * eines Besuchers erkennt man am Schild auf Platz 13 ("Offers Accepted: N") und am Knopf "Accept Offer" auf Platz 29; "Refuse Offer" liegt auf Platz 33. Beim Öffnen
+ * wird das Angebot gelesen; steht eine gewählte Belohnung darin, kommt einmal eine Chatzeile ("Found Visitor Reward ...!"). Ist ein Knopf gesperrt, wird ein Klick darauf
+ * geschluckt, solange die Umgehungstaste nicht gehalten wird; der gesperrte Knopf ist abgedunkelt, der bessere hat einen grünen oder roten Rand, und die Beschreibung
+ * des gesperrten nennt den Grund. Die Umsetzung ist eigene Arbeit: Java, die Entscheidung ist rein ({@link VisitorDecision}), das Lesen des Fensters alle fünf Ticks
+ * statt bei einem Ereignis, der Klick kommt aus dem Ereignis der Fabric-API ({@code ScreenMouseEvents.allowMouseClick}) und die Tasten für Hotbar, Werfen und Tauschen
  * aus {@code ScreenKeyboardEvents.allowKeyPress} (Mixins: der Zugriff auf Lage und Platz unter dem Zeiger und, seit 2.5.16, der Einsprung nach dem Zeichnen eines Platzes in
- * {@code SlotBackgroundMixin}); gezeichnet wird beim Platz, nach dem Stueck und vor der Beschreibung ({@link #onSlotDrawn}) - bis 2.5.15 nach dem ganzen Fenster, und dann
- * lag das graue Quadrat des gesperrten Knopfes ueber dem Text seiner Beschreibung. Welcher Besucher gemeint ist, sagt der Name auf dem Schild, nicht die Entitaet, die man angeklickt hat.
+ * {@code SlotBackgroundMixin}); gezeichnet wird beim Platz, nach dem Stück und vor der Beschreibung ({@link #onSlotDrawn}) - bis 2.5.15 nach dem ganzen Fenster, und dann
+ * lag das graue Quadrat des gesperrten Knopfes über dem Text seiner Beschreibung. Welcher Besucher gemeint ist, sagt der Name auf dem Schild, nicht die Entität, die man angeklickt hat.
  */
 public final class VisitorWindow {
 
@@ -90,7 +90,7 @@ public final class VisitorWindow {
         if (!(screen instanceof AbstractContainerScreen<?>)) return;
         ScreenMouseEvents.allowMouseClick(screen).register(VisitorWindow::allowClick);
         ScreenKeyboardEvents.allowKeyPress(screen).register(VisitorWindow::allowKey);
-        // Gezeichnet wird nicht mehr nach dem Fenster (dort laege es ueber der Beschreibung), sondern beim Platz: siehe onSlotDrawn und SlotBackgroundMixin
+        // Gezeichnet wird nicht mehr nach dem Fenster (dort läge es über der Beschreibung), sondern beim Platz: siehe onSlotDrawn und SlotBackgroundMixin
     }
 
     // ------------------------------------------------------------------ Tab-Liste
@@ -104,7 +104,7 @@ public final class VisitorWindow {
         logIncomplete(read);
     }
 
-    /** Die zuletzt gemeldete unvollstaendige Lesung - die Liste aendert sich oft, gemeldet wird nur, was neu ist */
+    /** Die zuletzt gemeldete unvollständige Lesung - die Liste ändert sich oft, gemeldet wird nur, was neu ist */
     private static String lastIncomplete = null;
 
     /**
@@ -131,7 +131,7 @@ public final class VisitorWindow {
             zone = null;
             return;
         }
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafuer gesorgt, dass sie angefragt werden
+        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -146,8 +146,8 @@ public final class VisitorWindow {
             openName = null;
             ticks = TICKS_BETWEEN_READS;
         }
-        // Solange nicht klar ist, ob es das Fenster eines Besuchers ist, jeden Tick: Die Plaetze fuellen sich erst nach dem Oeffnen, und der erste Klick soll nicht
-        // vor der ersten Lesung fallen. Ist es eines, genuegt alle fuenf Ticks (das Angebot aendert sich kaum)
+        // Solange nicht klar ist, ob es das Fenster eines Besuchers ist, jeden Tick: Die Plätze füllen sich erst nach dem Öffnen, und der erste Klick soll nicht
+        // vor der ersten Lesung fallen. Ist es eines, genügt alle fünf Ticks (das Angebot ändert sich kaum)
         if (openName != null && ++ticks < TICKS_BETWEEN_READS) return;
         ticks = 0;
         try {
@@ -211,11 +211,11 @@ public final class VisitorWindow {
         List<String> offerLore = SkyBlockItems.loreOf(accept);
         List<String> namesBefore = entry.rewardNames();
         VisitorOffer.Parsed offer = VisitorOffer.parse(offerLore);
-        // Garden > Visitor chat: Was der Besucher verlangt und welche Copper er bietet, steht im Tooltip von "Accept Offer" - der Chat merkt es sich fuer "OFFER ACCEPTED"
+        // Garden > Visitor chat: Was der Besucher verlangt und welche Copper er bietet, steht im Tooltip von "Accept Offer" - der Chat merkt es sich für "OFFER ACCEPTED"
         VisitorChat.offerSeen(name, offer);
         List<VisitorReward> fresh = entry.applyOffer(offerLore, offer, VisitorPrices::buyPrice, VisitorPrices.copperValue(), c);
         entry.decide(VisitorDecision.rulesOf(c));
-        // Einmal je Angebot ins Log: was als Belohnung gelesen wurde und welche davon gewaehlt sind. Steht dort "Visitors' Gratitude" und bei gewarnt nichts, passt der
+        // Einmal je Angebot ins Log: was als Belohnung gelesen wurde und welche davon gewählt sind. Steht dort "Visitors' Gratitude" und bei gewarnt nichts, passt der
         // Name nicht zur Auswahl (oder der Schalter ist aus) - die Zeile, die man braucht, wenn eine Belohnung nicht sperrt
         if (!entry.rewardNames().equals(namesBefore)) {
             ShokiMod.LOGGER.info("[Visitors] {}: rewards read {} - warned {}, block {}", name, entry.rewardNames(), entry.warned(), entry.block());
@@ -224,7 +224,7 @@ public final class VisitorWindow {
         if (c.notifyInChat && !fresh.isEmpty()) announce(client, fresh);
     }
 
-    /** "Found Visitor Reward X!" - eine Zeile je Belohnung, die man gewaehlt hat */
+    /** "Found Visitor Reward X!" - eine Zeile je Belohnung, die man gewählt hat */
     private static void announce(Minecraft client, List<VisitorReward> rewards) {
         for (VisitorReward reward : rewards) {
             client.player.sendSystemMessage(Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA)
@@ -259,7 +259,7 @@ public final class VisitorWindow {
 
     /**
      * Hinter welchem Fenster steht die Liste? Ohne Fenster, bei offenem Chat, im eigenen Inventar, im Fenster eines Besuchers und in dem des Basars (dort kauft man,
-     * was auf ihr steht); ein anderer Behaelter - eine Kiste, ein Menue - bekommt sie nicht.
+     * was auf ihr steht); ein anderer Behälter - eine Kiste, ein Menü - bekommt sie nicht.
      */
     static boolean screenAllowsList(Screen screen) {
         if (screen == null || screen instanceof ChatScreen || screen instanceof InventoryScreen) return true;
@@ -269,7 +269,7 @@ public final class VisitorWindow {
         return true;
     }
 
-    /** Ist die Umgehungstaste unten? Ohne gewaehlte Taste nie */
+    /** Ist die Umgehungstaste unten? Ohne gewählte Taste nie */
     static boolean bypassHeld() {
         int key = cfg().bypassKey;
         return key >= 32 && ShortcutHandler.isDown(key);
@@ -340,7 +340,7 @@ public final class VisitorWindow {
     }
 
     /**
-     * Rein: Was bekommt der Platz mit dieser Nummer? Der gesperrte Knopf wird abgedunkelt - ausser die Umgehungstaste ist gehalten (dann soll er wie ein gewoehnlicher
+     * Rein: Was bekommt der Platz mit dieser Nummer? Der gesperrte Knopf wird abgedunkelt - außer die Umgehungstaste ist gehalten (dann soll er wie ein gewöhnlicher
      * aussehen) -, der andere bekommt den Rand, wenn die Einstellung ihn will (er bleibt auch bei gehaltener Umgehungstaste).
      */
     static Paint paintFor(VisitorDecision.BlockReason reason, int slotNumber, boolean bypassHeld, boolean outlineOption) {
@@ -351,9 +351,9 @@ public final class VisitorWindow {
     }
 
     /**
-     * Ein Platz ist gezeichnet (vom Einsprung in {@code extractSlot}, nach dem Stueck): Im Fenster eines Besuchers wird der gesperrte Knopf abgedunkelt und der bessere
+     * Ein Platz ist gezeichnet (vom Einsprung in {@code extractSlot}, nach dem Stück): Im Fenster eines Besuchers wird der gesperrte Knopf abgedunkelt und der bessere
      * umrandet. Gezeichnet wird hier und nicht nach dem ganzen Fenster, damit es unter der Beschreibung des Knopfes liegt und nicht auf ihrem Text.
-     * Ausserhalb eines Besucher-Fensters kostet der Aufruf je Platz einen Vergleich.
+     * Außerhalb eines Besucher-Fensters kostet der Aufruf je Platz einen Vergleich.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (openName == null || slot == null || slot.container instanceof Inventory || !FeatureGate.visitorBlocking()) return;
@@ -362,7 +362,7 @@ public final class VisitorWindow {
             VisitorBook.Entry entry = current(screen);
             if (entry == null || entry.block() == null || !(screen instanceof AbstractContainerScreen<?> container)) return;
             List<Slot> slots = container.getMenu().slots;
-            // Bei den Plaetzen des Behaelters ist die Nummer im Fenster die im Behaelter; nur wenn das nicht stimmt, wird gesucht
+            // Bei den Plätzen des Behälters ist die Nummer im Fenster die im Behälter; nur wenn das nicht stimmt, wird gesucht
             int number = slot.index;
             if (number < 0 || number >= slots.size() || slots.get(number) != slot) number = slots.indexOf(slot);
             if (number < 0) return;
@@ -390,7 +390,7 @@ public final class VisitorWindow {
 
     /**
      * Garden > Visitor chat > Coins per Copper in Accept Offer: Hinter den Copper im Tooltip von "Accept Offer" steht in Klammern der Kurs - die Coins je Copper, die der Besucher kostet, dieselbe
-     * Zahl, mit der die Einkaufsliste einen Handel sperrt ({@link VisitorBook.Entry#pricePerCopper}: Preis der verlangten Gegenstaende minus Belohnungen, durch die Copper). Bei einem Preis, der
+     * Zahl, mit der die Einkaufsliste einen Handel sperrt ({@link VisitorBook.Entry#pricePerCopper}: Preis der verlangten Gegenstände minus Belohnungen, durch die Copper). Bei einem Preis, der
      * nicht bekannt ist, steht nichts (Wunsch des Users, 4.12., Bild des Fensters: "hinter dem Copper in Klammern, wie viel der Copper-Coin-Kurs ist, womit auch die Shopping List arbeitet").
      */
     private static void addCopperRate(ItemStack stack, List<Component> lines) {

@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Buch der Besucher: Namen aus der Tab-Liste, Angebote aus dem Fenster, Preise (Kaufpreis der Gegenstaende, Wert des Copper), die Summe der Einkaufsliste.
+ * Das Buch der Besucher: Namen aus der Tab-Liste, Angebote aus dem Fenster, Preise (Kaufpreis der Gegenstände, Wert des Copper), die Summe der Einkaufsliste.
  */
 class VisitorBookTest {
 
@@ -114,7 +114,7 @@ class VisitorBookTest {
     void aRewardIsAnnouncedOnceWhenItFirstShowsUp() {
         VisitorBook.Entry e = new VisitorBook().getOrCreate("Jacob");
         assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), apply(e, LORE, 5.0));
-        // Spaeter eine andere Beschreibung (das "Click to give!" fiel weg): nicht noch einmal melden
+        // Später eine andere Beschreibung (das "Click to give!" fiel weg): nicht noch einmal melden
         assertTrue(apply(e, List.of("Items Required:", "Enchanted Carrot x3", "", "Rewards:", "+20 Copper", "Overgrown Grass"), 5.0).isEmpty());
         assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), e.warned(), "die Warnung bleibt am Besucher");
     }
@@ -215,7 +215,7 @@ class VisitorBookTest {
         assertTrue(book.getOrCreate("Jacob").ignored(), "die Wahl gilt fuer den Namen");
         book.toggleIgnored("Jacob");
         assertFalse(book.get("Jacob").ignored());
-        // Auch ein Besucher, der noch nicht im Buch steht, laesst sich vormerken
+        // Auch ein Besucher, der noch nicht im Buch steht, lässt sich vormerken
         book.toggleIgnored("Anita");
         assertTrue(book.getOrCreate("Anita").ignored());
     }

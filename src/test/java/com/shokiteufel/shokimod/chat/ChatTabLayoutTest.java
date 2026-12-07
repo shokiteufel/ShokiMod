@@ -10,7 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: wo die Knoepfe stehen (Zahlen von Skysoft: 40 vom unteren Rand, 4 vom linken, 18 hoch, 2 Abstand) */
+/** Chat Tabs: wo die Knöpfe stehen (Zahlen von Skysoft: 40 vom unteren Rand, 4 vom linken, 18 hoch, 2 Abstand) */
 class ChatTabLayoutTest {
 
     private static final int GUI_HEIGHT = 240;
@@ -20,7 +20,7 @@ class ChatTabLayoutTest {
     @Test
     void aboveTheChatTheButtonsSitInARowOverItsTopEdge() {
         List<Bounds> b = ChatTabLayout.layout(ChatTabsPosition.ABOVE, List.of(36, 50, 40), GUI_HEIGHT, CHAT_WIDTH, CHAT_HEIGHT);
-        // Unterkante des Chats: 240 - 40 = 200; Oberkante 20; der Knopf (18) und der Abstand (2) darueber: y = 0
+        // Unterkante des Chats: 240 - 40 = 200; Oberkante 20; der Knopf (18) und der Abstand (2) darüber: y = 0
         assertEquals(new Bounds(4, 0, 36, 18), b.get(0));
         assertEquals(new Bounds(4 + 36 + 2, 0, 50, 18), b.get(1));
         assertEquals(new Bounds(4 + 36 + 2 + 50 + 2, 0, 40, 18), b.get(2));
@@ -61,7 +61,7 @@ class ChatTabLayoutTest {
     @Test
     void rightOfAShortChatTheColumnStillFitsAndStartsHighEnough() {
         List<Bounds> b = ChatTabLayout.layout(ChatTabsPosition.RIGHT, List.of(36, 36, 36, 36, 36, 36), GUI_HEIGHT, CHAT_WIDTH, 20);
-        // sechs Knoepfe: 6 * 18 + 5 * 2 = 118 hoch; die Unterkante bleibt bei 200
+        // sechs Knöpfe: 6 * 18 + 5 * 2 = 118 hoch; die Unterkante bleibt bei 200
         assertEquals(200 - 118, b.get(0).y());
         assertEquals(200 - 118 + 5 * 20, b.get(5).y());
     }

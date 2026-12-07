@@ -13,18 +13,18 @@ import net.minecraft.client.User;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Gibt jedem Paket des {@link PaketBus} seine Einordnung mit: gehoert es zum eigenen Spieler (EIGEN), zu anderen (FREMD),
- * zu beiden (GEMISCHT) oder zu keinem (WELT)? Das ist der Kern dessen, wofuer der Bus da ist: Funktionen muessen eigenen von
- * fremdem Verkehr trennen koennen, ohne die Hypixel-API.
+ * Gibt jedem Paket des {@link PaketBus} seine Einordnung mit: gehört es zum eigenen Spieler (EIGEN), zu anderen (FREMD),
+ * zu beiden (GEMISCHT) oder zu keinem (WELT)? Das ist der Kern dessen, wofür der Bus da ist: Funktionen müssen eigenen von
+ * fremdem Verkehr trennen können, ohne die Hypixel-API.
  *
- * <p>Die Regeln stecken im {@code Klassifizierer} (Tabelle aller Pakete); der Einordner fragt ihn ueber {@link Auswertung}.
+ * <p>Die Regeln stecken im {@code Klassifizierer} (Tabelle aller Pakete); der Einordner fragt ihn über {@link Auswertung}.
  *
  * <p><b>Warum ein eigener Kontext:</b> Die Einordnung braucht die eigene Entity-ID (aus dem Login-Paket) und die eigene UUID
- * (aus der Spielerliste). Waehrend zum Beispiel ein Proxy wie Hypixel den Server wechselt, stehen im Haupt-Thread noch
+ * (aus der Spielerliste). Während zum Beispiel ein Proxy wie Hypixel den Server wechselt, stehen im Haupt-Thread noch
  * Pakete der alten Verbindung an. Der Bus lernt deshalb in <b>seiner</b> Reihenfolge, also
  * der, in der das Spiel die Pakete bearbeitet; jedes Paket wird mit dem Stand eingeordnet, der zu diesem Zeitpunkt gilt.
  *
- * <p>Ausgehende Pakete sind immer {@link Beziehung#EIGEN} mit {@link Basis#AUSGEHEND}: Der Client sendet nur fuer sich.
+ * <p>Ausgehende Pakete sind immer {@link Beziehung#EIGEN} mit {@link Basis#AUSGEHEND}: Der Client sendet nur für sich.
  *
  * <p>Nur im Haupt-Thread. Ein Fehler in der Logik wird als Fehler des Abgriffs gemeldet, das Paket kommt dann ohne
  * Einordnung ({@code null}) an.
@@ -53,7 +53,7 @@ final class PaketEinordner {
     private PaketEinordner() {
     }
 
-    /** Fuer jedes eingehende Paket, bevor es geliefert wird: lernt eigene ID und UUID. Auch ohne Abonnenten. */
+    /** Für jedes eingehende Paket, bevor es geliefert wird: lernt eigene ID und UUID. Auch ohne Abonnenten. */
     static void beobachten(Packet<?> paket) {
         Auswertung logik = null;
         try {
@@ -71,7 +71,7 @@ final class PaketEinordner {
     }
 
     /**
-     * Die Einordnung des Pakets, oder {@code null}, wenn die Logik nicht laeuft oder fehlschlug. Ausgehende Pakete sind immer
+     * Die Einordnung des Pakets, oder {@code null}, wenn die Logik nicht läuft oder fehlschlug. Ausgehende Pakete sind immer
      * EIGEN. Eingehende werden mit dem Kontext des Busses eingeordnet (Stand: alle Pakete davor sind gelernt).
      */
     static Einordnung einordnen(Packet<?> paket, PaketRichtung richtung) {
@@ -119,21 +119,21 @@ final class PaketEinordner {
                 KONTEXT.setKonto(konto.getName(), konto.getProfileId());
             }
         } catch (Throwable t) {
-            // Spiel noch nicht bereit (oder kein Spiel, wie in Tests): beim naechsten Paket erneut versuchen
+            // Spiel noch nicht bereit (oder kein Spiel, wie in Tests): beim nächsten Paket erneut versuchen
         }
     }
 
-    /** Nur fuer Tests: die Standard-Einordnung (der Klassifizierer). */
+    /** Nur für Tests: die Standard-Einordnung (der Klassifizierer). */
     static Auswertung standard() {
         return STANDARD;
     }
 
-    /** Nur fuer Tests: der Kontext des Busses. */
+    /** Nur für Tests: der Kontext des Busses. */
     static Kontext kontextFuerTests() {
         return KONTEXT;
     }
 
-    /** Nur fuer Tests: ersetzt die Quelle der Logik (null = wieder die Standard-Einordnung) und leert den Zwischenspeicher. */
+    /** Nur für Tests: ersetzt die Quelle der Logik (null = wieder die Standard-Einordnung) und leert den Zwischenspeicher. */
     static void ersetzenFuerTests(Supplier<Auswertung> neueQuelle) {
         quelle = neueQuelle != null ? neueQuelle : () -> STANDARD;
         KONTEXT.zuruecksetzen();

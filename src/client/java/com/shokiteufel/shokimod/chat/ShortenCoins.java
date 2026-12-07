@@ -15,8 +15,8 @@ import java.util.regex.Pattern;
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ShortenCoins}). Von dort stammt die Regel: gesucht wird im Klartext eine Zahl mit mindestens zwei Zeichen aus
  * Ziffern, Kommas und Punkten, auf die ein Leerzeichen folgt (nicht "10.5k", nicht "991.1M"); ersetzt wird sie nur, wenn sie am ANFANG eines goldenen Teils der
- * Zeile steht - so trifft es Muenzen ("§6650,000 Coins") und nichts sonst. Die Umsetzung ist eigene Arbeit: Java, die Zeile wird nicht als Zeichenkette
- * umgebaut, sondern Stueck fuer Stueck ({@link StyledText}): Stil, Klick und Text beim Zeigen bleiben, wie sie waren. Das Satzzeichen hinter einer Zahl ("5,000.
+ * Zeile steht - so trifft es Münzen ("§6650,000 Coins") und nichts sonst. Die Umsetzung ist eigene Arbeit: Java, die Zeile wird nicht als Zeichenkette
+ * umgebaut, sondern Stück für Stück ({@link StyledText}): Stil, Klick und Text beim Zeigen bleiben, wie sie waren. Das Satzzeichen hinter einer Zahl ("5,000.
  * ") bleibt stehen, und eine Zahl unter 1000, die gleich bleibt ("250"), macht keine neue Zeile.
  */
 final class ShortenCoins {
@@ -29,7 +29,7 @@ final class ShortenCoins {
     private ShortenCoins() {
     }
 
-    /** Steht irgendwo eine Ziffer? Der billige Vorblick, ehe das Muster laeuft */
+    /** Steht irgendwo eine Ziffer? Der billige Vorblick, ehe das Muster läuft */
     static boolean mayApply(String plain) {
         for (int i = 0; i < plain.length(); i++) {
             char c = plain.charAt(i);
@@ -38,7 +38,7 @@ final class ShortenCoins {
         return false;
     }
 
-    /** Die Zeile mit gekuerzten Zahlen, oder null, wenn sich nichts aendert */
+    /** Die Zeile mit gekürzten Zahlen, oder null, wenn sich nichts ändert */
     static StyledText rewrite(StyledText line) {
         String plain = line.plain();
         Matcher m = AMOUNT.matcher(plain);
@@ -48,11 +48,11 @@ final class ShortenCoins {
 
         StyledText cur = line;
         boolean changed = false;
-        // Von hinten nach vorn: Was weiter vorn steht, behaelt seine Stelle
+        // Von hinten nach vorn: Was weiter vorn steht, behält seine Stelle
         for (int i = hits.size() - 1; i >= 0; i--) {
             int start = hits.get(i)[0];
             int end = hits.get(i)[1];
-            // Ein Satzzeichen hinter der Zahl gehoert nicht zu ihr
+            // Ein Satzzeichen hinter der Zahl gehört nicht zu ihr
             while (end > start + 1 && (plain.charAt(end - 1) == '.' || plain.charAt(end - 1) == ',')) end--;
             Double value = parse(plain.substring(start, end));
             if (value == null) continue;

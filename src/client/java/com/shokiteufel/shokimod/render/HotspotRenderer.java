@@ -11,7 +11,7 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 
 /**
- * Der Kreis auf dem Wasser: Rand und Flaeche in der Farbe der Hotspot-Art.
+ * Der Kreis auf dem Wasser: Rand und Fläche in der Farbe der Hotspot-Art.
  *
  * Gezeichnet wird nur, was der Tracker kennt und wozu er schon einen Radius hat.
  * Ohne Radius gibt es keinen Kreis - lieber kurz nichts als etwas Falsches.

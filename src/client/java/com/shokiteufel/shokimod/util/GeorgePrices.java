@@ -7,14 +7,14 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Was George fuer ein Pet zahlt.
+ * Was George für ein Pet zahlt.
  *
  * George steht im Hub und kauft Pets zu festen Preisen - ein Baby Yeti bringt dort eine
  * Million, egal was gerade im Auktionshaus steht. Damit ist das kein Marktpreis, sondern
  * ein Boden: Weniger als das ist ein Pet nie wert, weil man es immer bei ihm abgeben kann.
  *
- * Die Liste kommt aus dem NEU-Repo, das sie aus dem Wiki pflegt - 309 Eintraege, je Pet
- * und Seltenheit ({@code BABY_YETI;0} ist gewoehnlich, {@code ;4} legendaer, {@code ;5}
+ * Die Liste kommt aus dem NEU-Repo, das sie aus dem Wiki pflegt - 309 Einträge, je Pet
+ * und Seltenheit ({@code BABY_YETI;0} ist gewöhnlich, {@code ;4} legendär, {@code ;5}
  * mythisch). Sie wird zur Laufzeit geholt und liegt danach im Config-Ordner: So kommen
  * neue Pets von selbst dazu, und mitgeliefert werden fremde Daten nicht.
  */
@@ -33,7 +33,7 @@ public final class GeorgePrices {
     /**
      * Was George zahlt, oder -1.
      *
-     * Minus eins heisst "kein Pet, das er kauft" - das ist etwas anderes als null Coins.
+     * Minus eins heißt "kein Pet, das er kauft" - das ist etwas anderes als null Coins.
      */
     public static double of(String itemId) {
         if (itemId == null || itemId.indexOf(';') < 0) return -1;

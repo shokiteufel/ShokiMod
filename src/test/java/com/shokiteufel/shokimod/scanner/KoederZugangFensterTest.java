@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Der Fall aus dem Log vom 12.11. (21:28:45 bis 21:29:16): vier Mal 1.408 Whale Bait aus dem Sack geholt und im Basar verkauft. Die
- * Sack-Meldung kam mit "Last 30s", die erste Entnahme lag gut 31 s davor und fiel aus dem Fenster - 1.408 Stueck galten als beim Angeln
+ * Sack-Meldung kam mit "Last 30s", die erste Entnahme lag gut 31 s davor und fiel aus dem Fenster - 1.408 Stück galten als beim Angeln
  * verbraucht ("-1415" im Tracker).
  */
 class KoederZugangFensterTest {

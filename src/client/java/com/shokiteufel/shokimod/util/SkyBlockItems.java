@@ -17,23 +17,23 @@ import java.util.Locale;
 /**
  * Welches SkyBlock-Item hier eigentlich liegt.
  *
- * Ein Stapel im Inventar traegt seine Hypixel-Kennung in den eigenen Daten des
+ * Ein Stapel im Inventar trägt seine Hypixel-Kennung in den eigenen Daten des
  * Items ({@code custom_data}). Dort steht bei jedem SkyBlock-Item ein Feld "id" -
  * "ENCHANTED_DIAMOND", "SHARD_QUEEN_BEE", "DEEP_SEA_ORB". Ein Stein aus der Welt
- * hat kein solches Feld; daran erkennt man, was zu SkyBlock gehoert und was nicht.
+ * hat kein solches Feld; daran erkennt man, was zu SkyBlock gehört und was nicht.
  *
- * Fuenf Sorten tragen ihre eigentliche Kennung nicht im Feld "id", sondern
+ * Fünf Sorten tragen ihre eigentliche Kennung nicht im Feld "id", sondern
  * daneben - dort steht dann nur die Gattung:
  *
  * <ul>
- *   <li>ENCHANTED_BOOK: das Buch selbst ist wertlos, der Preis haengt an der
+ *   <li>ENCHANTED_BOOK: das Buch selbst ist wertlos, der Preis hängt an der
  *       Verzauberung. ENCHANTMENT_SHARPNESS_6 statt ENCHANTED_BOOK.</li>
  *   <li>PET: Art und Seltenheit stehen in einem JSON-Text daneben.</li>
  *   <li>RUNE, ATTRIBUTE_SHARD, POTION: Name und Stufe stehen in Unterlisten.</li>
  * </ul>
  *
  * Die Zerlegung entspricht Skysofts SkyBlockItemId (LGPL-3.0, Akinsoft); ohne sie
- * lagen alle Buecher, alle Pets und alle Tranke jeweils auf einem Haufen.
+ * lagen alle Bücher, alle Pets und alle Tranke jeweils auf einem Haufen.
  */
 public final class SkyBlockItems {
 
@@ -43,8 +43,8 @@ public final class SkyBlockItems {
     /**
      * Die Kennung eines Stapels, oder null wenn es kein SkyBlock-Item ist.
      *
-     * Laeuft einmal je Stapel und Tick - deshalb kein Zerlegen von Text, wo ein
-     * Blick in die Daten genuegt.
+     * Läuft einmal je Stapel und Tick - deshalb kein Zerlegen von Text, wo ein
+     * Blick in die Daten genügt.
      */
     public static String idOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
@@ -65,8 +65,8 @@ public final class SkyBlockItems {
     }
 
     /**
-     * Was aus den eigenen Daten eines Stapels gelesen wurde. Haelt die Daten selbst nur schwach: Liegt der Stapel nirgends mehr,
-     * gibt dieser Eintrag sie frei, und uebrig bleiben zwei kurze Texte.
+     * Was aus den eigenen Daten eines Stapels gelesen wurde. Hält die Daten selbst nur schwach: Liegt der Stapel nirgends mehr,
+     * gibt dieser Eintrag sie frei, und übrig bleiben zwei kurze Texte.
      */
     private static final class Read extends java.lang.ref.WeakReference<CustomData> {
         /** Die Kennung, oder null wenn es kein SkyBlock-Item ist */
@@ -80,19 +80,19 @@ public final class SkyBlockItems {
         }
     }
 
-    /** Eine Zweierpotenz, damit der Platz mit einer Maske gefunden wird. Inventar, offener Behaelter und die Ruestung der Spieler ringsum passen bequem hinein */
+    /** Eine Zweierpotenz, damit der Platz mit einer Maske gefunden wird. Inventar, offener Behälter und die Rüstung der Spieler ringsum passen bequem hinein */
     private static final int READ_SLOTS = 1024;
     /**
-     * Das zuletzt Gelesene je Datenobjekt, wiedererkannt an der Identitaet.
+     * Das zuletzt Gelesene je Datenobjekt, wiedererkannt an der Identität.
      *
      * Minecraft 26.3 gibt die eigenen Daten nur als Kopie heraus ({@code copyTag()}, eine Tiefkopie; einen lesenden Zugriff ohne
-     * Kopie hat CustomData dort nicht). Die Kennung wird aber fuer denselben Stapel immer wieder gefragt - je Tick fuer das Inventar,
-     * je Partikel-Paket fuer die Ruestung -, und CustomData ist unveraenderlich: dasselbe Objekt hat immer denselben Inhalt. Also wird
+     * Kopie hat CustomData dort nicht). Die Kennung wird aber für denselben Stapel immer wieder gefragt - je Tick für das Inventar,
+     * je Partikel-Paket für die Rüstung -, und CustomData ist unveränderlich: dasselbe Objekt hat immer denselben Inhalt. Also wird
      * je Objekt einmal kopiert und gelesen. Kein WeakHashMap: der fragte equals() und hashCode(), und die gehen bei CustomData
      * durch die ganzen Daten.
      *
-     * Feste Groesse, ein Eintrag je Platz; stossen zwei Objekte auf denselben Platz, verdraengt das neue das alte und es wird eben
-     * neu gelesen. Gefragt wird von mehreren Faeden (Spiel, Netz): Ein Eintrag aendert sich nach dem Anlegen nicht mehr, im
+     * Feste Größe, ein Eintrag je Platz; stoßen zwei Objekte auf denselben Platz, verdrängt das neue das alte und es wird eben
+     * neu gelesen. Gefragt wird von mehreren Fäden (Spiel, Netz): Ein Eintrag ändert sich nach dem Anlegen nicht mehr, im
      * schlimmsten Fall liest also ein Faden doppelt - nie falsch.
      */
     private static final Read[] READS = new Read[READ_SLOTS];
@@ -126,9 +126,9 @@ public final class SkyBlockItems {
     /**
      * Die Farbe, in der das Spiel den Namen dieses Gegenstands schreibt - oder 0.
      *
-     * SkyBlock faerbt jeden Item-Namen nach seiner Seltenheit; ein blauer Name ist
+     * SkyBlock färbt jeden Item-Namen nach seiner Seltenheit; ein blauer Name ist
      * RARE, ein lila EPIC. Das ist die genaueste Quelle, die es gibt: sie kommt vom
-     * Server selbst und gilt auch fuer Shards, Pets und Farben, die in keiner Liste
+     * Server selbst und gilt auch für Shards, Pets und Farben, die in keiner Liste
      * stehen.
      */
     public static int nameColour(ItemStack stack) {
@@ -136,7 +136,7 @@ public final class SkyBlockItems {
         return colourOf(stack.getHoverName());
     }
 
-    /** Die erste Farbe, die in einem Text vorkommt - der Name selbst oder eines seiner Stuecke */
+    /** Die erste Farbe, die in einem Text vorkommt - der Name selbst oder eines seiner Stücke */
     private static int colourOf(Component text) {
         if (text == null) return 0;
         TextColor colour = text.getStyle().getColor();
@@ -151,8 +151,8 @@ public final class SkyBlockItems {
     /**
      * Die Farbe einer Seltenheit, wie sie im Spiel aussieht.
      *
-     * Die Zuordnung ist Hypixels eigene und in jedem Menue zu sehen: gewoehnlich
-     * weiss, ungewoehnlich gruen, selten blau, episch lila, legendaer gold.
+     * Die Zuordnung ist Hypixels eigene und in jedem Menü zu sehen: gewöhnlich
+     * weiß, ungewöhnlich grün, selten blau, episch lila, legendär gold.
      */
     public static int rarityColour(String tier) {
         if (tier == null) return 0;
@@ -174,11 +174,11 @@ public final class SkyBlockItems {
      * Die Farbe, in der ein Name in einer Chatzeile steht.
      *
      * Hypixel schreibt die Farbcodes mit in die Zeile. Gesucht wird der letzte Code
-     * vor dem Namen - der gilt fuer ihn. Fuer Shards ist das die einzige Gelegenheit,
+     * vor dem Namen - der gilt für ihn. Für Shards ist das die einzige Gelegenheit,
      * ihre Seltenheit zu erfahren: sie wandern in die Hunting Box und tauchen als
      * Gegenstand nie auf.
      *
-     * Gesucht wird die letzte Erwaehnung des Namens, nicht die erste. In der
+     * Gesucht wird die letzte Erwähnung des Namens, nicht die erste. In der
      * CHARM-Zeile steht er zweimal - "You charmed the Wiki Tiki and received 3 Wiki
      * Tiki Shards!" -, und die erste ist das Tier, nicht der Shard. Dessen Farbe ist
      * die des Mobs, und die stand dann rot im Kasten.
@@ -223,19 +223,19 @@ public final class SkyBlockItems {
      * Womit man den Preis sucht: die Kennung selbst und, wo es sie gibt, die
      * Schreibweise der anderen Liste.
      *
-     * Der Basar fuehrt Attributsplitter ohne Stufe, das Auktionshaus mit. Wer nur
-     * eine Schreibweise kennt, findet die Haelfte nicht.
+     * Der Basar führt Attributsplitter ohne Stufe, das Auktionshaus mit. Wer nur
+     * eine Schreibweise kennt, findet die Hälfte nicht.
      */
     public static List<String> priceCandidates(String itemId) {
         if (itemId == null || itemId.isEmpty()) return List.of();
         List<String> out = new ArrayList<>(3);
-        // Ein Buch, das im Spiel anders heisst als im Basar: erst die Kennung des Basars (ENCHANTMENT_PYROCLASM_6 liegt dort als ENCHANTMENT_MAGMARIZER_6)
+        // Ein Buch, das im Spiel anders heißt als im Basar: erst die Kennung des Basars (ENCHANTMENT_PYROCLASM_6 liegt dort als ENCHANTMENT_MAGMARIZER_6)
         String renamed = bazaarBookId(itemId);
         if (renamed != null) out.add(renamed);
         // Pets stehen in der Auktionsliste als LVL_100_MYTHIC_ENDERMITE, nicht als ENDERMITE;5+100
         String pet = petAuctionKey(itemId);
         if (pet != null) out.add(pet);
-        // Ein Shard aus dem Inventar heisst nach seinem Attribut, der Basar nach dem Namen
+        // Ein Shard aus dem Inventar heißt nach seinem Attribut, der Basar nach dem Namen
         String shard = ShardIcons.bazaarIdOf(itemId);
         if (shard != null) out.add(shard);
         out.add(itemId);
@@ -247,7 +247,7 @@ public final class SkyBlockItems {
     private static final java.util.regex.Pattern BOOK_ID =
             java.util.regex.Pattern.compile("^ENCHANTMENT_(ULTIMATE_)?([A-Z0-9_]+?)_(\\d+)$");
 
-    /** "ENCHANTMENT_PYROCLASM_6" wird zu "ENCHANTMENT_MAGMARIZER_6"; ein Buch, das im Basar nicht anders heisst, und alles andere: null */
+    /** "ENCHANTMENT_PYROCLASM_6" wird zu "ENCHANTMENT_MAGMARIZER_6"; ein Buch, das im Basar nicht anders heißt, und alles andere: null */
     static String bazaarBookId(String itemId) {
         java.util.regex.Matcher m = BOOK_ID.matcher(itemId);
         if (!m.matches()) return null;
@@ -261,7 +261,7 @@ public final class SkyBlockItems {
     private static final String[] PET_TIERS =
             {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
 
-    /** "ENDERMITE;5+100" wird zu "LVL_100_MYTHIC_ENDERMITE"; ohne Stufe zaehlt Stufe 1. Sonst null */
+    /** "ENDERMITE;5+100" wird zu "LVL_100_MYTHIC_ENDERMITE"; ohne Stufe zählt Stufe 1. Sonst null */
     static String petAuctionKey(String itemId) {
         java.util.regex.Matcher m = PET_ID.matcher(itemId);
         if (!m.matches()) return null;
@@ -273,10 +273,10 @@ public final class SkyBlockItems {
             java.util.regex.Pattern.compile("^LVL_\\d+_(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC)_([A-Z0-9_]+)$");
 
     /**
-     * Der Rueckweg von {@link #petAuctionKey}: "LVL_1_COMMON_BABY_YETI" wird zu "BABY_YETI;0". Sonst null.
+     * Der Rückweg von {@link #petAuctionKey}: "LVL_1_COMMON_BABY_YETI" wird zu "BABY_YETI;0". Sonst null.
      *
      * Der Preis eines Pets wird unter seiner Auktionskennung gefunden, und die gibt der Rare-Loot-Alarm als Kennung des Fundes weiter -
-     * das Bild gehoert aber zur Kennung im Inventar. Ohne diesen Rueckweg war "LVL_1_COMMON_BABY_YETI" fuer das Bild kein Pet.
+     * das Bild gehört aber zur Kennung im Inventar. Ohne diesen Rückweg war "LVL_1_COMMON_BABY_YETI" für das Bild kein Pet.
      */
     public static String petIdOfAuctionKey(String key) {
         if (key == null) return null;
@@ -291,15 +291,15 @@ public final class SkyBlockItems {
     /**
      * ENCHANTED_DIAMOND wird zu "Enchanted Diamond".
      *
-     * Fuer alles, was Hypixels eigene Item-Liste nicht kennt - und das sind gerade
-     * die Sorten, die im Kasten am haeufigsten stehen: Shards, Buecher, Pets und
+     * Für alles, was Hypixels eigene Item-Liste nicht kennt - und das sind gerade
+     * die Sorten, die im Kasten am häufigsten stehen: Shards, Bücher, Pets und
      * Farben fehlen dort samt und sonders. Sie werden deshalb so geschrieben, wie
-     * sie im Spiel heissen: "Queen Bee Shard", nicht "Shard Queen Bee".
+     * sie im Spiel heißen: "Queen Bee Shard", nicht "Shard Queen Bee".
      */
     /**
-     * Die Beschreibung eines Gegenstands, Zeile fuer Zeile und ohne Farbcodes.
+     * Die Beschreibung eines Gegenstands, Zeile für Zeile und ohne Farbcodes.
      *
-     * Manche Auskunft steht nur dort: Welche Farbe gerade beguenstigt ist, sagt ein
+     * Manche Auskunft steht nur dort: Welche Farbe gerade begünstigt ist, sagt ein
      * Schild im /dyes-Fenster und sonst niemand.
      */
     public static List<String> loreOf(net.minecraft.world.item.ItemStack stack) {
@@ -327,8 +327,8 @@ public final class SkyBlockItems {
             rest = rest.substring(0, semicolon);
         }
 
-        // Ein Buch traegt Verzauberung und Stufe in der Kennung
-        // Ein Buch traegt Verzauberung und Stufe - mehr braucht es nicht. "Sunset 1"
+        // Ein Buch trägt Verzauberung und Stufe in der Kennung
+        // Ein Buch trägt Verzauberung und Stufe - mehr braucht es nicht. "Sunset 1"
         // sagt dasselbe wie "Ultimate Sunset 1 Book" und passt in eine Zeile: Das
         // "Ultimate" steht schon in der Stufe, und ein Buch ist es sowieso
         if (rest.startsWith("ENCHANTMENT_")) {
@@ -339,7 +339,7 @@ public final class SkyBlockItems {
             if (underscore > 0) {
                 String level = body.substring(underscore + 1);
                 if (level.chars().allMatch(Character::isDigit)) {
-                    // So schreibt das Spiel das Buch: ENCHANTMENT_MAGMARIZER_6 heisst dort "Pyroclasm"
+                    // So schreibt das Spiel das Buch: ENCHANTMENT_MAGMARIZER_6 heißt dort "Pyroclasm"
                     return words(BazaarIds.gameKeyOfBook(body.substring(0, underscore))) + " " + level;
                 }
             }
@@ -354,7 +354,7 @@ public final class SkyBlockItems {
         if (rest.startsWith("SHARD_")) {
             return words(rest.substring("SHARD_".length())) + " Shard";
         }
-        // Die Liste der Items kennt keine Essence - Hypixel fuehrt sie als Waehrung.
+        // Die Liste der Items kennt keine Essence - Hypixel führt sie als Währung.
         // Der Basar handelt sie trotzdem, also braucht sie hier ihren Namen: "Fossil
         // Essence", wie es auch im Spiel steht, nicht "Essence Fossil"
         if (rest.startsWith("ESSENCE_")) {
@@ -403,7 +403,7 @@ public final class SkyBlockItems {
         return preferred == null ? fallback : preferred;
     }
 
-    /** Ein Buch mit genau einer Verzauberung traegt deren Kennung; Mehrfachbuecher bleiben Buecher */
+    /** Ein Buch mit genau einer Verzauberung trägt deren Kennung; Mehrfachbücher bleiben Bücher */
     private static String enchantmentId(CompoundTag tag) {
         CompoundTag enchantments = tag.getCompoundOrEmpty("enchantments");
         if (enchantments.size() != 1) return null;

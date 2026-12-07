@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Corpse tracker (28.11.2026, Wunsch des Users nach Skyblockers Corpse-Tracker): Gewinn je Leiche mit dem Schluessel schon abgezogen, Zaehlstand, Zeilen.
+ * Der Corpse tracker (28.11.2026, Wunsch des Users nach Skyblockers Corpse-Tracker): Gewinn je Leiche mit dem Schlüssel schon abgezogen, Zählstand, Zeilen.
  */
 class CorpseLedgerTest {
 
@@ -99,7 +99,7 @@ class CorpseLedgerTest {
         assertTrue(CorpseLedger.message(corpse).contains("1 item without a price"));
     }
 
-    // ------------------------------------------------------------------ Zaehlen
+    // ------------------------------------------------------------------ Zählen
 
     @Test
     void addingCorpsesCountsByTypeKeysAndItems() {
@@ -118,7 +118,7 @@ class CorpseLedgerTest {
         assertEquals(1_000, c.items.get("Glacite Powder").amount, "Powder steht in der Liste, auch ohne Preis");
         assertEquals(0.0, c.items.get("Glacite Powder").value);
         assertEquals(T0, c.since);
-        // Beute 2,0 Mio + 70.000 aus Glacite (20+10+5 Stueck mal 2.000) minus zwei Schluessel zu 3 Mio
+        // Beute 2,0 Mio + 70.000 aus Glacite (20+10+5 Stück mal 2.000) minus zwei Schlüssel zu 3 Mio
         assertEquals(2_000_000.0 + 70_000.0 - 6_000_000.0, CorpseLedger.totalProfit(c), 1e-6);
     }
 
@@ -163,7 +163,7 @@ class CorpseLedgerTest {
 
     @Test
     void aLateSaveForAKeyNotInTheCountChangesNothing() {
-        // Nach einem Reset: der Schluessel steht nicht mehr im Stand
+        // Nach einem Reset: der Schlüssel steht nicht mehr im Stand
         assertFalse(CorpseLedger.refundKey(c, umber(T0, onyx(1))));
         assertEquals(0, c.keysSaved);
     }
@@ -224,7 +224,7 @@ class CorpseLedgerTest {
 
     @Test
     void aLossIsRedAndSaidSo() {
-        // 2.000 Beute minus 3 Mio Schluessel = -2.998.000, auf eine Stelle gerundet "-3m"
+        // 2.000 Beute minus 3 Mio Schlüssel = -2.998.000, auf eine Stelle gerundet "-3m"
         String text = CorpseLedger.message(umber(T0, glacite(1)));
         assertTrue(text.contains("§c-3m coins"), text);
     }

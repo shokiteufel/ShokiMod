@@ -13,10 +13,10 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Die Spieler, deren Insel man besuchen kann, um Kuchenseelen zu holen - die Vorschlaege hinter {@code /visit} (Chat > Tab Complete > VIP Visits).
+ * Die Spieler, deren Insel man besuchen kann, um Kuchenseelen zu holen - die Vorschläge hinter {@code /visit} (Chat > Tab Complete > VIP Visits).
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerTabComplete}, {@code VipVisitsJson}). SkyHanni liest die Namen aus seinen Repo-Daten
- * ({@code constants/VipVisits.json}, Schluessel {@code vipVisits}); sie wechseln, wenn jemand die Seelen verteilt. Die Umsetzung ist eigene Arbeit: Java.
+ * ({@code constants/VipVisits.json}, Schlüssel {@code vipVisits}); sie wechseln, wenn jemand die Seelen verteilt. Die Umsetzung ist eigene Arbeit: Java.
  *
  * <p>Zwei Quellen, wie bei {@link SackItems}: die mitgelieferten Namen (Stand 28.11.2026), damit gleich beim ersten Mal etwas da ist, und dieselbe Datei aus dem Netz,
  * einmal am Tag aufgefrischt ({@link RemoteMap}); beide zusammen, ohne Doppelte, die Schreibweise bleibt, wie sie dort steht ("PortalHub"). Versagt das Netz-Teil,
@@ -29,7 +29,7 @@ public final class VipVisits {
 
     private static final String SKYHANNI_REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/VipVisits.json";
 
-    /** Die Namen aus dem Netz (nur die Schluessel zaehlen); der letzte Stand bleibt auf der Platte */
+    /** Die Namen aus dem Netz (nur die Schlüssel zählen); der letzte Stand bleibt auf der Platte */
     static final RemoteMap<Boolean> FEED = new RemoteMap<>("vip visits", SKYHANNI_REPO, "vip-visits.json", 24 * 60 * 60 * 1000L, VipVisits::parse);
 
     private static boolean warned = false;
@@ -48,7 +48,7 @@ public final class VipVisits {
         return out;
     }
 
-    /** Die Namen jetzt: erst die mitgelieferten in ihrer Reihenfolge, dann was das Netz sonst noch nennt, alphabetisch; ohne Doppelte (Gross und Klein zaehlen als gleich) */
+    /** Die Namen jetzt: erst die mitgelieferten in ihrer Reihenfolge, dann was das Netz sonst noch nennt, alphabetisch; ohne Doppelte (Groß und Klein zählen als gleich) */
     public static List<String> names() {
         Set<String> all = new LinkedHashSet<>(BUNDLED);
         try {
@@ -58,7 +58,7 @@ public final class VipVisits {
             for (String name : BUNDLED) extra.remove(name);
             all.addAll(extra);
         } catch (RuntimeException e) {
-            // Die Vorschlaege duerfen nie am Nachgeladenen haengen
+            // Die Vorschläge dürfen nie am Nachgeladenen hängen
             if (!warned) {
                 warned = true;
                 ShokiMod.LOGGER.warn("[Chat] /visit suggestions go on without the downloaded VIP list: {}", e.toString());

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc > Fix item double clicks (2.4.16): bei welchen Gegenstaenden das Block-Paket entfaellt. */
+/** Misc > Fix item double clicks (2.4.16): bei welchen Gegenständen das Block-Paket entfällt. */
 class FixDoubleClicksTest {
 
     @Test

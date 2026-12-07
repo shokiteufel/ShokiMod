@@ -5,12 +5,12 @@ import java.util.regex.Pattern;
 /**
  * Welche Art Mob hinter einem Slayer-Namensschild steht.
  *
- * Der Mob zu einem Schild wird in der Naehe gesucht, und dort laufen oft mehrere Wesen herum - bei einem
+ * Der Mob zu einem Schild wird in der Nähe gesucht, und dort laufen oft mehrere Wesen herum - bei einem
  * Slayer-Gebiet gerade Mobs derselben Gattung, die mit dem Boss nichts zu tun haben. Die Art grenzt die Wahl
  * ein: Der Revenant ist ein Zombie, die Tarantel eine Spinne, Sven ein Wolf, der Voidgloom ein Enderman, der
  * Inferno ein Blaze. Skyblocker sucht den Boss ebenso nach Art; die Zuordnung ist eigener Code.
  *
- * Es ist nur eine Vorliebe, kein Filter: Passt keiner in der Naehe, gilt der naechste, denn die Zuordnung
+ * Es ist nur eine Vorliebe, kein Filter: Passt keiner in der Nähe, gilt der nächste, denn die Zuordnung
  * der Minibosse zu einem Mob (etwa der Primordial Jockey, ein Skelett auf einer Spinne) ist nicht gesichert.
  */
 public enum SlayerMobKind {

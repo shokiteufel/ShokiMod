@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Skill progress (2.4.12): von Haus aus aus, speichern und laden, beschaedigte Dateien. */
+/** Skill progress (2.4.12): von Haus aus aus, speichern und laden, beschädigte Dateien. */
 class ModConfigSkillProgressTest {
 
     @Test

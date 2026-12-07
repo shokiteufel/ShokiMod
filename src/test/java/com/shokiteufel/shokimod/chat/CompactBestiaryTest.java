@@ -47,7 +47,7 @@ class CompactBestiaryTest {
         assertEquals(2, v.lines().size());
         // Die kurze Zeile: BESTIARY, dahinter die Zeile mit der Stufe
         assertEquals(normal("§6§lBESTIARY §r§aZombie 4"), v.lines().get(0).legacyText());
-        // Und die schliessende Linie noch einmal, wie sie war
+        // Und die schließende Linie noch einmal, wie sie war
         assertEquals(normal(BORDER), v.lines().get(1).legacyText());
     }
 
@@ -63,7 +63,7 @@ class CompactBestiaryTest {
         Component compact = v.lines().get(0).component();
         HoverEvent hover = StyledText.of(compact).firstHover();
         Component tip = ((HoverEvent.ShowText) hover).value();
-        // Alles bis auf die letzte Zeile (die Belohnung), ohne die weisse Farbe und ohne Leerzeichen am Rand
+        // Alles bis auf die letzte Zeile (die Belohnung), ohne die weiße Farbe und ohne Leerzeichen am Rand
         assertEquals("BESTIARY\nZombie 4\nKill 100 more to reach level 5.", tip.getString());
     }
 
@@ -96,7 +96,7 @@ class CompactBestiaryTest {
         ChatVerdict v = run.line(BORDER);
         assertKind(ChatVerdict.Kind.REPLACE, v, "closing line");
         assertEquals(normal("§6§lBESTIARY §r§aZombie 4"), v.lines().get(0).legacyText());
-        // Die Zeilen nach dem Meilenstein stehen nicht mehr in der Beschreibung: es bleibt nur "BESTIARY" (die Stufe ist die letzte Zeile und faellt weg)
+        // Die Zeilen nach dem Meilenstein stehen nicht mehr in der Beschreibung: es bleibt nur "BESTIARY" (die Stufe ist die letzte Zeile und fällt weg)
         HoverEvent hover = StyledText.of(v.lines().get(0).component()).firstHover();
         assertEquals("BESTIARY", ((HoverEvent.ShowText) hover).value().getString());
     }

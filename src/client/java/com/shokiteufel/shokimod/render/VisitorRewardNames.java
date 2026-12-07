@@ -26,20 +26,20 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * "Show over Name" der Belohnungswarnung: Die Belohnung steht ueber dem Namen des Besuchers in der Welt.
+ * "Show over Name" der Belohnungswarnung: Die Belohnung steht über dem Namen des Besuchers in der Welt.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, "Show over Name", {@code VisitorRewardWarning} und {@code GardenVisitorFeatures}). Von dort stammt die Regel: Der Name eines
- * Besuchers schwebt auf einem unsichtbaren Ruestungsstaender (der Name ohne Farbcodes ist der des Besuchers) im Bereich der Scheune; der Text steht nur, solange man auf dem
- * Plot der Scheune ist, und nur bei Besuchern, in deren Angebot eine gewaehlte Belohnung steht. Die Umsetzung ist eigene Arbeit: Java; die Staender werden alle zehn Ticks
- * gesucht, der Text wird wie die Namensschilder der Mobs ({@link BossNameplateRenderer}) als HUD gezeichnet - ein Punkt ueber dem Staender wird auf den Bildschirm
- * gerechnet -, damit ihn der Umriss-Nacheffekt nicht ueberdeckt. Wie hoch der Text ueber dem Namen steht, ist geschaetzt und im Spiel nicht geprueft.
+ * Besuchers schwebt auf einem unsichtbaren Rüstungsständer (der Name ohne Farbcodes ist der des Besuchers) im Bereich der Scheune; der Text steht nur, solange man auf dem
+ * Plot der Scheune ist, und nur bei Besuchern, in deren Angebot eine gewählte Belohnung steht. Die Umsetzung ist eigene Arbeit: Java; die Ständer werden alle zehn Ticks
+ * gesucht, der Text wird wie die Namensschilder der Mobs ({@link BossNameplateRenderer}) als HUD gezeichnet - ein Punkt über dem Ständer wird auf den Bildschirm
+ * gerechnet -, damit ihn der Umriss-Nacheffekt nicht überdeckt. Wie hoch der Text über dem Namen steht, ist geschätzt und im Spiel nicht geprüft.
  */
 public final class VisitorRewardNames {
 
-    /** Der Bereich der Scheune: der mittlere Plot, 96 mal 96 Bloecke, ueber die ganze Hoehe */
+    /** Der Bereich der Scheune: der mittlere Plot, 96 mal 96 Blöcke, über die ganze Höhe */
     private static final AABB BARN = new AABB(-48.0, 0.0, -48.0, 48.0, 256.0, 48.0);
     private static final int SCAN_TICKS = 10;
-    /** Wie weit ueber dem Ruestungsstaender der Text steht (die Hoehe des Staenders und der Abstand fuer den Namen darunter), in Bloecken */
+    /** Wie weit über dem Rüstungsständer der Text steht (die Höhe des Ständers und der Abstand für den Namen darunter), in Blöcken */
     private static final double ABOVE_NAME = 0.9;
     /** Der Text ist etwas kleiner als der Name eines Mobs */
     private static final double TEXT_SIZE = 0.75;
@@ -57,7 +57,7 @@ public final class VisitorRewardNames {
         ClientTickEvents.END_CLIENT_TICK.register(VisitorRewardNames::tick);
     }
 
-    /** Der Text zu einem Besucher: seine gewaehlten Belohnungen, durch Komma getrennt, in Gold - oder null, wenn er keine hat oder nicht mehr zaehlt */
+    /** Der Text zu einem Besucher: seine gewählten Belohnungen, durch Komma getrennt, in Gold - oder null, wenn er keine hat oder nicht mehr zählt */
     static String textFor(VisitorBook.Entry entry) {
         if (entry == null || !entry.active() || entry.warned().isEmpty()) return null;
         List<String> names = new ArrayList<>();
@@ -83,7 +83,7 @@ public final class VisitorRewardNames {
         }
     }
 
-    /** Die Ruestungsstaender mit dem Namen eines Besuchers, der eine gewaehlte Belohnung bietet */
+    /** Die Rüstungsständer mit dem Namen eines Besuchers, der eine gewählte Belohnung bietet */
     private static void find(Minecraft client) {
         shown.clear();
         Map<String, String> texts = new LinkedHashMap<>();

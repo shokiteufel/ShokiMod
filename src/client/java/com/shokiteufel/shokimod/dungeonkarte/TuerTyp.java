@@ -1,10 +1,10 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
-/** Die Art einer Tuer zwischen zwei Raeumen. Erkannt wird sie am Block auf Hoehe 69 (oder an der Farbe der Hypixel-Karte) */
+/** Die Art einer Tür zwischen zwei Räumen. Erkannt wird sie am Block auf Höhe 69 (oder an der Farbe der Hypixel-Karte) */
 public enum TuerTyp {
     BLUT, WITHER, NORMAL, EINGANG;
 
-    /** Der Typ zu dem Block in der Tuer; Luft und alles Unbekannte ist eine normale Tuer */
+    /** Der Typ zu dem Block in der Tür; Luft und alles Unbekannte ist eine normale Tür */
     public static TuerTyp vonBlock(String registername) {
         if (registername == null) return NORMAL;
         return switch (registername) {
@@ -15,7 +15,7 @@ public enum TuerTyp {
         };
     }
 
-    /** Der Typ zu einer Farbe der Hypixel-Karte; null, wenn die Farbe keine Tuer meint */
+    /** Der Typ zu einer Farbe der Hypixel-Karte; null, wenn die Farbe keine Tür meint */
     public static TuerTyp vonKartenfarbe(int farbe) {
         return switch (farbe) {
             case 18 -> BLUT;

@@ -3,10 +3,10 @@ package com.shokiteufel.shokimod.chat;
 import net.minecraft.network.chat.Component;
 
 /**
- * Eine eingehende Chatzeile fuer die Regeln, die sie umschreiben: der Klartext (damit laufen die Muster) und - erst wenn eine Regel es braucht - die Zeile als
- * {@link StyledText} mit Farben, Klick und Text beim Zeigen. So kostet eine Zeile, die keine Regel trifft, keinen Aufbau der Stuecke.
+ * Eine eingehende Chatzeile für die Regeln, die sie umschreiben: der Klartext (damit laufen die Muster) und - erst wenn eine Regel es braucht - die Zeile als
+ * {@link StyledText} mit Farben, Klick und Text beim Zeigen. So kostet eine Zeile, die keine Regel trifft, keinen Aufbau der Stücke.
  *
- * Kommt die Komponente nicht mit (null) oder weicht ihr Klartext vom uebergebenen ab, besteht die Zeile aus dem Klartext allein, ohne Stil.
+ * Kommt die Komponente nicht mit (null) oder weicht ihr Klartext vom übergebenen ab, besteht die Zeile aus dem Klartext allein, ohne Stil.
  */
 final class Incoming {
 

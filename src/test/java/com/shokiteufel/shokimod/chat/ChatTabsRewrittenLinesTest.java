@@ -77,7 +77,7 @@ class ChatTabsRewrittenLinesTest {
 
     @Test
     void theCauseTheRewrittenLineAloneCannotBeReadAsAPlayerLine() {
-        // Ohne das Gedaechtnis ist die Zeile "Wort ♲: Text" fuer das Muster des Chats an alle keine Spielerzeile - genau das lag auf dem Bild im NPC-Reiter
+        // Ohne das Gedächtnis ist die Zeile "Wort ♲: Text" für das Muster des Chats an alle keine Spielerzeile - genau das lag auf dem Bild im NPC-Reiter
         StyledText shown = inHistory(LEVEL_RANK_NAME, parts(MessagePart.SKYBLOCK_LEVEL, MessagePart.PLAYER_NAME, MessagePart.MODE_IRONMAN));
         assertEquals(ChatLineKind.OTHER, ChatLineClassifier.classify(shown, "Me", false));
         ChatLineMemory.clear();
@@ -114,7 +114,7 @@ class ChatTabsRewrittenLinesTest {
 
     @Test
     void aLineThatStaysAsTheServerSentItIsReadAsBefore() {
-        // die Vorgabe von Player Messages laesst eine gewoehnliche Zeile, wie sie ist: nichts wird umgeschrieben, nichts gemerkt
+        // die Vorgabe von Player Messages lässt eine gewöhnliche Zeile, wie sie ist: nichts wird umgeschrieben, nichts gemerkt
         StyledText shown = inHistory("§8[§6290§8] §b[MVP§d+§b] lrg89§f: a", ChatTestSupport.chat(c -> c.playerMessages.enable = true));
         assertEquals(0, ChatLineMemory.size());
         assertGeneralOnly(shown);

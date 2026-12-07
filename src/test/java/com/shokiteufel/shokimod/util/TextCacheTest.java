@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die gemerkten Antworten der Oberflaeche: gleicher Text, gleiche Antwort, ohne neues Objekt - und die Tabellen bleiben begrenzt */
+/** Die gemerkten Antworten der Oberfläche: gleicher Text, gleiche Antwort, ohne neues Objekt - und die Tabellen bleiben begrenzt */
 class TextCacheTest {
 
     @AfterEach

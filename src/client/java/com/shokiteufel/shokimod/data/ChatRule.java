@@ -13,7 +13,7 @@ import java.util.regex.PatternSyntaxException;
  *
  * Funktionsumfang nach dem Vorbild von Skyblockers Chat Rules (LGPL-3.0), aber mit
  * ShokiMods eigener Infrastruktur umgesetzt: Gson statt DFU-Codecs, Vanilla-APIs statt
- * Skyblockers Titel- und Item-Klassen. Zusaetzlich kann eine eigene Audiodatei
+ * Skyblockers Titel- und Item-Klassen. Zusätzlich kann eine eigene Audiodatei
  * abgespielt werden, was Skyblocker nicht kann.
  */
 public class ChatRule {
@@ -23,7 +23,7 @@ public class ChatRule {
      * Wahr, wenn die Regel noch genau so aussieht wie frisch angelegt.
      *
      * Nur solche Regeln darf die Liste stillschweigend wegwerfen. Eine Regel, in der schon etwas
-     * steht, bleibt erhalten - auch ohne Filter, sonst waere die Arbeit beim Schliessen weg.
+     * steht, bleibt erhalten - auch ohne Filter, sonst wäre die Arbeit beim Schließen weg.
      */
     public boolean isUntouched() {
         return (filter == null || filter.isBlank())
@@ -43,7 +43,7 @@ public class ChatRule {
     }
 
     /**
-     * Unveraenderliche Kennung.
+     * Unveränderliche Kennung.
      *
      * Regeln lassen sich umbenennen und umsortieren, ihr Name taugt also nicht zum
      * Verweisen. Die Ausnahmeliste zeigt deshalb auf diese Kennung.
@@ -59,14 +59,14 @@ public class ChatRule {
 
     // ---------- Bedingung ----------
 
-    /** Suchtext oder regulaerer Ausdruck */
+    /** Suchtext oder regulärer Ausdruck */
     @Expose
     public String filter = "";
 
     /**
      * Ausnahme: steht das in der Zeile, bleibt die Regel stumm.
      *
-     * Gedacht fuer Filter, die absichtlich weit gefasst sind und deshalb hin und wieder
+     * Gedacht für Filter, die absichtlich weit gefasst sind und deshalb hin und wieder
      * auf eine Zeile passen, die nicht gemeint war. Gelesen wird das Feld nach denselben
      * Regeln wie der Filter - mit Regex also als Muster, sonst als einfacher Suchtext.
      */
@@ -87,7 +87,7 @@ public class ChatRule {
     @Expose
     public boolean includeFormatting = false;
 
-    /** Leere Liste = ueberall. Sonst Gebietsnamen aus der Tab-Liste */
+    /** Leere Liste = überall. Sonst Gebietsnamen aus der Tab-Liste */
     @Expose
     public List<String> areas = new ArrayList<>();
 
@@ -96,7 +96,7 @@ public class ChatRule {
     @Expose
     public boolean hideMessage = false;
 
-    /** Ersatztext fuer den Chat. Leer = Originalnachricht */
+    /** Ersatztext für den Chat. Leer = Originalnachricht */
     @Expose
     public String replacement = "";
 
@@ -131,22 +131,22 @@ public class ChatRule {
     public float volume = 1.0f;
 
     /**
-     * Regeln, die nicht mehr greifen duerfen, wenn diese hier zugeschlagen hat.
+     * Regeln, die nicht mehr greifen dürfen, wenn diese hier zugeschlagen hat.
      *
-     * Fuer den Fall, dass eine Zeile auf mehrere Regeln passt und man nur die eine
+     * Für den Fall, dass eine Zeile auf mehrere Regeln passt und man nur die eine
      * Reaktion will. Welche zuerst drankommt, bestimmt die Reihenfolge der Liste.
      */
     @Expose
     public List<String> blocks = new ArrayList<>();
 
     /**
-     * Der alte Mindestwert. Wird nicht mehr geprueft, nur noch einmal uebernommen.
+     * Der alte Mindestwert. Wird nicht mehr geprüft, nur noch einmal übernommen.
      *
-     * Er las die groesste Zahl aus der Chatzeile - eine Schaetzung, die daneben liegt,
+     * Er las die größte Zahl aus der Chatzeile - eine Schätzung, die daneben liegt,
      * sobald in der Zeile noch eine andere Zahl steht. Den Wert eines Fundes bestimmt
      * jetzt der Wert-Alarm am Item selbst. Beim ersten Start nach dem Wechsel wandert
-     * die hoechste hier gesetzte Schwelle dorthin, danach steht das Feld auf null und
-     * verschwindet beim naechsten Speichern aus der Datei.
+     * die höchste hier gesetzte Schwelle dorthin, danach steht das Feld auf null und
+     * verschwindet beim nächsten Speichern aus der Datei.
      */
     @Expose
     public Double minValue = null;
@@ -168,15 +168,15 @@ public class ChatRule {
     }
 
     /**
-     * Prueft die Zeile und liefert bei Treffer den Matcher, damit Capture-Gruppen
-     * spaeter in die Ausgaben eingesetzt werden koennen. Kein Treffer: null.
+     * Prüft die Zeile und liefert bei Treffer den Matcher, damit Capture-Gruppen
+     * später in die Ausgaben eingesetzt werden können. Kein Treffer: null.
      */
     public Matcher match(String formatted, String plain, String currentArea) {
         if (!isUsable()) return null;
         if (!areaMatches(currentArea)) return null;
 
         String subject = includeFormatting ? formatted : plain;
-        // Die Ausnahme zuerst: was ausgeschlossen ist, braucht gar nicht erst geprueft zu werden
+        // Die Ausnahme zuerst: was ausgeschlossen ist, braucht gar nicht erst geprüft zu werden
         if (isExcluded(subject)) return null;
 
         if (regex) {
@@ -208,9 +208,9 @@ public class ChatRule {
     }
 
     /**
-     * Traegt die Zeile die Ausnahme?
+     * Trägt die Zeile die Ausnahme?
      *
-     * Mit Regex zaehlt jeder Fund im Text, auch bei ausgeschaltetem "Partial match":
+     * Mit Regex zählt jeder Fund im Text, auch bei ausgeschaltetem "Partial match":
      * die Ausnahme beschreibt einen Bestandteil der Zeile, nicht die ganze Zeile.
      */
     private boolean isExcluded(String subject) {
@@ -232,10 +232,10 @@ public class ChatRule {
         return false;
     }
 
-    /** Ungueltige Regex darf den Chat nicht sprengen - dann greift die Regel nicht */
+    /** Ungültige Regex darf den Chat nicht sprengen - dann greift die Regel nicht */
     private Pattern compiled() {
-        // Auch ein Fehlschlag wird gemerkt (compiledFor ist gesetzt, compiled bleibt null): sonst uebersetzt jeder Aufruf - also jede Chatzeile -
-        // ein ungueltiges Muster neu und wirft dabei jedes Mal eine Ausnahme
+        // Auch ein Fehlschlag wird gemerkt (compiledFor ist gesetzt, compiled bleibt null): sonst übersetzt jeder Aufruf - also jede Chatzeile -
+        // ein ungültiges Muster neu und wirft dabei jedes Mal eine Ausnahme
         if (compiledFor == null || !filter.equals(compiledFor) || compiledIgnoreCase != ignoreCase) {
             compiledFor = filter;
             compiledIgnoreCase = ignoreCase;
@@ -248,7 +248,7 @@ public class ChatRule {
         return compiled;
     }
 
-    /** Wie compiled(), nur fuer die Ausnahme. Ungueltiges Muster heisst: keine Ausnahme */
+    /** Wie compiled(), nur für die Ausnahme. Ungültiges Muster heißt: keine Ausnahme */
     private Pattern compiledExcept() {
         if (compiledExceptFor == null || !except.equals(compiledExceptFor)
                 || compiledExceptIgnoreCase != ignoreCase) {
@@ -273,7 +273,7 @@ public class ChatRule {
 
     /**
      * Setzt $1, $2 ... aus dem Treffer in einen Ausgabetext ein und wandelt
-     * &-Codes um. So kann eine Regel Teile der Originalnachricht uebernehmen.
+     * &-Codes um. So kann eine Regel Teile der Originalnachricht übernehmen.
      */
     public static String applyGroups(String template, Matcher matcher) {
         if (template == null || template.isEmpty()) return "";

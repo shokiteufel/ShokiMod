@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): Orte erkennen, bestaetigen, vergessen, die Beschriftung, die Menues und die Befehle */
+/** Mining > Map (30.11.2026): Orte erkennen, bestätigen, vergessen, die Beschriftung, die Menüs und die Befehle */
 class CrystalMapTest {
 
     private static final String SYMBOL = "⏣";
@@ -261,7 +261,7 @@ class CrystalMapTest {
         assertEquals("Jungle Temple (30m)", CrystalMap.snapshot()[0].label());
     }
 
-    // ------------------------------------------------------------------ Menues
+    // ------------------------------------------------------------------ Menüs
 
     private static void collect(Component c, List<Component> out) {
         out.add(c);

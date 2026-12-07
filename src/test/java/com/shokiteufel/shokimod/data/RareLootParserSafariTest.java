@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Der Fang in der Safari: die Shards kommen nur ueber diese Zeile, sie gehoeren in den Profit Tracker */
+/** Der Fang in der Safari: die Shards kommen nur über diese Zeile, sie gehören in den Profit Tracker */
 class RareLootParserSafariTest {
 
     @Test

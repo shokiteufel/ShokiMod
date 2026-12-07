@@ -10,9 +10,9 @@ import static com.shokiteufel.shokimod.chat.ChatRule.startsWith;
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}, {@code GiftProfitTracker}, {@code WatchdogHider}, {@code ArachneChatMessageHider},
  * {@code DianaProfitTracker}). Von dort stammen die Regeln - welche Zeilen Hypixel schreibt und welche davon ein Schalter trifft - und die
- * Beispielzeilen der Tests. Die Umsetzung ist eigene Arbeit: Java, die Muster neu aufgeschrieben fuer die Zeile ohne Farbcodes, jedes mit einem
- * Vorfilter, und wo SkyHannis Muster nur ueber eine Farbe vom Spielerchat zu trennen war, ein Anfang mit festem Wort ("COMMON! ..." statt ".*! ...").
- * Fuer "Friend Join/Left" und "Diana" kennt SkyHannis Quelltext (Stand 25.11.2026) nur den Schalter, keine Regel: die Zeilen sind hier aus den
+ * Beispielzeilen der Tests. Die Umsetzung ist eigene Arbeit: Java, die Muster neu aufgeschrieben für die Zeile ohne Farbcodes, jedes mit einem
+ * Vorfilter, und wo SkyHannis Muster nur über eine Farbe vom Spielerchat zu trennen war, ein Anfang mit festem Wort ("COMMON! ..." statt ".*! ...").
+ * Für "Friend Join/Left" und "Diana" kennt SkyHannis Quelltext (Stand 25.11.2026) nur den Schalter, keine Regel: die Zeilen sind hier aus den
  * Meldungen von Hypixel gebaut, die SkyHanni an anderer Stelle liest (Diana-Tracker, Burrow-Helfer).
  */
 final class GeneralChatRules {
@@ -20,7 +20,7 @@ final class GeneralChatRules {
     private GeneralChatRules() {
     }
 
-    /** Eine Trennlinie aus 53 Strichen: die Linie der Party-Listen (blau) und der Auktionshaeuser (tuerkis) sieht ohne Farbe gleich aus */
+    /** Eine Trennlinie aus 53 Strichen: die Linie der Party-Listen (blau) und der Auktionshäuser (türkis) sieht ohne Farbe gleich aus */
     static final String DASHES_53 = "-".repeat(53);
 
     /** Hypixel Lobbies */
@@ -181,7 +181,7 @@ final class GeneralChatRules {
             exact("[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse."),
     };
 
-    /** Diana: Grabhuegel-Kette, Greifenfeder und Muenzen (nicht aus SkyHannis Filter, siehe oben) */
+    /** Diana: Grabhügel-Kette, Greifenfeder und Münzen (nicht aus SkyHannis Filter, siehe oben) */
     static final ChatRule[] DIANA = {
             regex("Griffin Burrow!", "You dug out a Griffin Burrow! \\(\\d+/\\d+\\)"),
             regex("Griffin burrow chain!", "You finished the Griffin burrow chain! \\(\\d+/\\d+\\)"),

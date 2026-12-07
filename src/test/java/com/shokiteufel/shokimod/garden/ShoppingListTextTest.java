@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Text der Einkaufsliste (Summe, Gegenstaende mit Menge und Preis, neue und bekannte Besucher) und wo sie steht.
+ * Der Text der Einkaufsliste (Summe, Gegenstände mit Menge und Preis, neue und bekannte Besucher) und wo sie steht.
  */
 class ShoppingListTextTest {
 
@@ -83,7 +83,7 @@ class ShoppingListTextTest {
         VisitorBook book = sample();
         book.toggleIgnored("Spaceman");
         ShoppingListText.Built built = ShoppingListText.build(book, true, PRICE, FORMAT);
-        // Nur Jacob zaehlt: drei Karotten und zwei Kakao
+        // Nur Jacob zählt: drei Karotten und zwei Kakao
         assertEquals("§7Visitor Shopping List: §7(§68000§7)", built.lines().get(0));
         assertEquals(" §7- §fEnchanted Carrot §ex3 §7(§63000§7)", built.lines().get(1));
         assertTrue(built.lines().contains(" §7- §7§mSpaceman"), "durchgestrichen, aber noch da");
@@ -115,7 +115,7 @@ class ShoppingListTextTest {
 
     @Test
     void theListStandsInTheGardenAndOnlyNearTheBarnWhenAsked() {
-        // Garden: ueberall, mit "Only when Close" nur auf dem Plot der Scheune
+        // Garden: überall, mit "Only when Close" nur auf dem Plot der Scheune
         assertTrue(ShoppingListText.locationAllows(false, false, false, "Garden", null, false));
         assertFalse(ShoppingListText.locationAllows(false, false, true, "Garden", null, false));
         assertTrue(ShoppingListText.locationAllows(false, false, true, "Garden", null, true));

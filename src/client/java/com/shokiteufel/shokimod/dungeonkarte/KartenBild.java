@@ -10,12 +10,12 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Das Bild der Funny Map (Untergrund, Rand, Raeume, Tueren) als eigene Textur. Gemalt wird es nur, wenn sich etwas aendert - das Raster, die
- * Einstellungen, die Hoehe oder die Verschiebung -, danach gibt jedes Bild nur noch einen Zeichenaufruf mit der fertigen Textur ab. Die
- * Haekchen, Texte und Spieler liegen weiter einzeln darueber: Sie aendern sich mit dem Spieler oder sind Schrift.
+ * Das Bild der Funny Map (Untergrund, Rand, Räume, Türen) als eigene Textur. Gemalt wird es nur, wenn sich etwas ändert - das Raster, die
+ * Einstellungen, die Höhe oder die Verschiebung -, danach gibt jedes Bild nur noch einen Zeichenaufruf mit der fertigen Textur ab. Die
+ * Häkchen, Texte und Spieler liegen weiter einzeln darüber: Sie ändern sich mit dem Spieler oder sind Schrift.
  *
  * <p>Geht beim Anlegen oder Hochladen etwas schief (eine andere Spielfassung, kein Grafikspeicher), meldet {@link #zeichnen} {@code false}, und die
- * Anzeige zeichnet wie bisher jede Flaeche einzeln - die Karte bleibt sichtbar.
+ * Anzeige zeichnet wie bisher jede Fläche einzeln - die Karte bleibt sichtbar.
  */
 final class KartenBild {
 
@@ -25,14 +25,14 @@ final class KartenBild {
     private static DynamicTexture textur;
     private static boolean kaputt;
 
-    // Wofuer das Bild gemalt ist
+    // Wofür das Bild gemalt ist
     private static Raster gemalFuer;
     private static int rasterStand = -1;
     private static KartenEinstellungen einstellungen;
     private static int hoehe = -1;
     private static int versch0;
     private static int versch1;
-    /** Wie oft gemalt wurde - fuer die Messung, wie selten das ist */
+    /** Wie oft gemalt wurde - für die Messung, wie selten das ist */
     private static int malungen;
 
     private KartenBild() {
@@ -56,7 +56,7 @@ final class KartenBild {
         }
     }
 
-    /** Der Weg bei einer Aenderung: malen, hochladen, die Schluessel merken - er wird nur durchlaufen, wenn sich etwas geaendert hat */
+    /** Der Weg bei einer Änderung: malen, hochladen, die Schlüssel merken - er wird nur durchlaufen, wenn sich etwas geändert hat */
     private static void neuMalen(Raster raster, int[] versch, KartenEinstellungen e, int hoeheNeu) {
         KartenMaler.malen(PIXEL, hoeheNeu, raster, versch, e);
         hochladen();
@@ -90,7 +90,7 @@ final class KartenBild {
         textur.upload();
     }
 
-    /** Wie oft das Bild bisher neu gemalt wurde (Pruefung und Messung) */
+    /** Wie oft das Bild bisher neu gemalt wurde (Prüfung und Messung) */
     static int malungen() {
         return malungen;
     }

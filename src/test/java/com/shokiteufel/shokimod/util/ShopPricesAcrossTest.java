@@ -10,8 +10,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Preis ueber alle Kennungen (2.10.11): Im Bait Sack traegt "Whale Bait" die Kennung COMMON_HOOK (eine Auktion zu 235.000, kein Basar); WHALE_BAIT aus dem Namen hat im Basar 8.888
- * (Sofortverkauf) und 9.494,9 (Verkaufsorder). Der Basar einer spaeteren Kennung geht der BIN einer frueheren vor.
+ * Der Preis über alle Kennungen (2.10.11): Im Bait Sack trägt "Whale Bait" die Kennung COMMON_HOOK (eine Auktion zu 235.000, kein Basar); WHALE_BAIT aus dem Namen hat im Basar 8.888
+ * (Sofortverkauf) und 9.494,9 (Verkaufsorder). Der Basar einer späteren Kennung geht der BIN einer früheren vor.
  */
 class ShopPricesAcrossTest {
 

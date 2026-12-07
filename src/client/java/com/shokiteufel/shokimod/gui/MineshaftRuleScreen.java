@@ -18,17 +18,17 @@ import java.util.Objects;
 /**
  * Ab wann die Leichen-Marker eines Schachts erscheinen - je Bauplan einzeln.
  *
- * Eine Zeile je Bauplan, darin drei Knoepfe: ab wie vielen Leichen, und ob Umber und
- * Tungsten mitzaehlen. Kein Tippen, keine leeren Felder - klicken, bis die Zahl passt.
- * "off" heisst: dieser Bauplan zeigt seine Stellen immer.
+ * Eine Zeile je Bauplan, darin drei Knöpfe: ab wie vielen Leichen, und ob Umber und
+ * Tungsten mitzählen. Kein Tippen, keine leeren Felder - klicken, bis die Zahl passt.
+ * "off" heißt: dieser Bauplan zeigt seine Stellen immer.
  *
  * Vanguard steht nicht dabei. Es gibt ihn nur in einem Bauplan, und dort ist er kein
- * Kriterium, sondern der Grund, ueberhaupt hinzugehen.
+ * Kriterium, sondern der Grund, überhaupt hinzugehen.
  *
  * Der Gedanke stammt vom SkyblockCollectionTracker (LGPL-2.1), der seine Routen nur in
- * Schaechten mit genug Lapis-Leichen zeigt. Dort steht die Schwelle fest; hier steht
- * sie je Bauplan, denn ein Tungsten-Schacht ist fuer andere Sachen gut als ein
- * Peridot-Schacht, und was sich lohnt, weiss der Spieler besser als die Mod.
+ * Schächten mit genug Lapis-Leichen zeigt. Dort steht die Schwelle fest; hier steht
+ * sie je Bauplan, denn ein Tungsten-Schacht ist für andere Sachen gut als ein
+ * Peridot-Schacht, und was sich lohnt, weiß der Spieler besser als die Mod.
  */
 public class MineshaftRuleScreen extends Screen {
 
@@ -38,7 +38,7 @@ public class MineshaftRuleScreen extends Screen {
     private static final int TOGGLE_WIDTH = 92;
     private static final int GAP = 4;
     private static final int LIST_TOP = 62;
-    /** Mehr als vier Leichen hat kein Schacht; danach faengt die Zahl wieder bei "off" an */
+    /** Mehr als vier Leichen hat kein Schacht; danach fängt die Zahl wieder bei "off" an */
     private static final int MAX_MIN = MineshaftRule.MAX;
 
     private final Screen parent;
@@ -54,13 +54,13 @@ public class MineshaftRuleScreen extends Screen {
     }
 
     /**
-     * Die Bauplaene, fuer die diese Regel etwas entscheidet.
+     * Die Baupläne, für die diese Regel etwas entscheidet.
      *
      * Gelesen aus derselben Liste, aus der auch die Marker kommen - so steht hier genau
-     * das, was der Mod bekannt ist, und nicht eine zweite gepflegte Aufzaehlung daneben.
+     * das, was der Mod bekannt ist, und nicht eine zweite gepflegte Aufzählung daneben.
      *
-     * Draussen bleiben die Bauplaene ohne Edelstein: Titanium, Tungsten, Umber und
-     * Fairy. Die Regel haelt Edelstein-Marker zurueck, und wo keine sind, entscheidet
+     * Draussen bleiben die Baupläne ohne Edelstein: Titanium, Tungsten, Umber und
+     * Fairy. Die Regel hält Edelstein-Marker zurück, und wo keine sind, entscheidet
      * sie nichts - eine Zeile, die nichts tut, ist eine Zeile zu viel. Kommt ein neuer
      * Edelstein-Bauplan dazu, steht er von selbst da.
      *
@@ -76,9 +76,9 @@ public class MineshaftRuleScreen extends Screen {
         return shaftsCache;
     }
 
-    // Die Bauplaene samt den Zeilentexten, einmal gebaut und gehalten (vorher je Bild mehrfach: shafts() und pageCount()). Eingaben: die Liste
-    // aus dem Netz (kommt nach dem Oeffnen im Hintergrund an - ihre Zahl steht im Schluessel), der Schacht, in dem man steht (Reihenfolge, "(here)"),
-    // und sonst spaetestens nach einer Sekunde, falls eine Aktualisierung der Liste dieselbe Zahl hat. Jeder init() baut neu.
+    // Die Baupläne samt den Zeilentexten, einmal gebaut und gehalten (vorher je Bild mehrfach: shafts() und pageCount()). Eingaben: die Liste
+    // aus dem Netz (kommt nach dem Öffnen im Hintergrund an - ihre Zahl steht im Schlüssel), der Schacht, in dem man steht (Reihenfolge, "(here)"),
+    // und sonst spätestens nach einer Sekunde, falls eine Aktualisierung der Liste dieselbe Zahl hat. Jeder init() baut neu.
     private List<String> shaftsCache;
     private Component[] shaftTexte = new Component[0];
     private int shaftsFeedSize = -1;
@@ -97,7 +97,7 @@ public class MineshaftRuleScreen extends Screen {
 
         if (current != null && out.remove(current)) out.add(0, current);
 
-        // Der Text je Zeile ("Umber (here)", gruen; sonst weiss) steht gleich mit der Liste fertig da
+        // Der Text je Zeile ("Umber (here)", grün; sonst weiß) steht gleich mit der Liste fertig da
         Component[] texte = new Component[out.size()];
         for (int i = 0; i < texte.length; i++) {
             String shaft = out.get(i);
@@ -132,7 +132,7 @@ public class MineshaftRuleScreen extends Screen {
     @Override
     protected void init() {
         MineshaftCorpses.prefetch();
-        // Jeder Neuaufbau (auch nach "Clear all" oder Groessenaenderung): die Liste neu bauen lassen
+        // Jeder Neuaufbau (auch nach "Clear all" oder Größenänderung): die Liste neu bauen lassen
         shaftsCache = null;
         page = Math.min(page, pageCount() - 1);
 
@@ -145,7 +145,7 @@ public class MineshaftRuleScreen extends Screen {
             int y = LIST_TOP + i * ROW_HEIGHT;
             int x = left + NAME_WIDTH;
 
-            // Die Zahl: ein Knopf, der weiterzaehlt. Nach der letzten Stufe wieder "off"
+            // Die Zahl: ein Knopf, der weiterzählt. Nach der letzten Stufe wieder "off"
             addRenderableWidget(Button.builder(countLabel(shaft), button -> {
                 MineshaftRule rule = rule(shaft);
                 rule.min = nextStep(rule.min);
@@ -193,11 +193,11 @@ public class MineshaftRuleScreen extends Screen {
     }
 
     /**
-     * "Corpses: off" oder "Corpses: 2" - gruen, sobald eine Schwelle steht.
+     * "Corpses: off" oder "Corpses: 2" - grün, sobald eine Schwelle steht.
      *
-     * Nicht "Lapis": Mit den Haken daneben zaehlt die Zahl alle angehakten Sorten
+     * Nicht "Lapis": Mit den Haken daneben zählt die Zahl alle angehakten Sorten
      * zusammen, ist also eine Leichenzahl. "Lapis: 3" hat genau diese Verwechslung
-     * ausgeloest - zwei Lapis und eine Umber erfuellen sie naemlich auch.
+     * ausgelöst - zwei Lapis und eine Umber erfüllen sie nämlich auch.
      */
     private static Component countLabel(String shaft) {
         int min = rule(shaft).min;
@@ -209,10 +209,10 @@ public class MineshaftRuleScreen extends Screen {
     }
 
     /**
-     * Die naechste Stufe des Knopfes: aus, eins, zwei, drei, vier, "gar nicht", wieder aus.
+     * Die nächste Stufe des Knopfes: aus, eins, zwei, drei, vier, "gar nicht", wieder aus.
      *
      * Die Vier ist fest, auch mit angehakten Sorten: Ein Schacht hat nie mehr Leichen.
-     * Die Haken sagen nur, welche davon mitzaehlen - Lapis allein, oder Lapis mit den
+     * Die Haken sagen nur, welche davon mitzählen - Lapis allein, oder Lapis mit den
      * angehakten Sorten zusammen.
      */
     static int nextStep(int min) {
@@ -221,7 +221,7 @@ public class MineshaftRuleScreen extends Screen {
         return min + 1;
     }
 
-    /** "+ Umber" gruen, wenn es mitzaehlt, sonst dunkel */
+    /** "+ Umber" grün, wenn es mitzählt, sonst dunkel */
     private static Component toggleLabel(String type, boolean on) {
         return Component.literal((on ? "+ " : "- ") + type)
                 .withStyle(on ? ChatFormatting.GREEN : ChatFormatting.DARK_GRAY);
@@ -243,7 +243,7 @@ public class MineshaftRuleScreen extends Screen {
                 "Per layout: from how many corpses in the shaft on. Lapis always counts; Umber and Tungsten add to the same number when switched on."),
                 centerX, 32, 0xFFAAAAAA);
 
-        // Liste und Zeilentexte liegen fertig vor (neu gebaut nur bei Aenderung, siehe shafts())
+        // Liste und Zeilentexte liegen fertig vor (neu gebaut nur bei Änderung, siehe shafts())
         List<String> shafts = shafts();
         Component[] texte = shaftTexte;
         int left = width / 2 - gridWidth() / 2;

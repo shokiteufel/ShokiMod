@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-/** Der Kern-Hash einer Blocksaeule. Die erwarteten Zahlen sind unabhaengig (Python) nach NoammAddons' Formel gerechnet. */
+/** Der Kern-Hash einer Blocksäule. Die erwarteten Zahlen sind unabhängig (Python) nach NoammAddons' Formel gerechnet. */
 class KernHashTest {
 
     @Test

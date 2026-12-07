@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Double or Nothing (High Class Archfiend Helmet), Meldung des Users vom 5.12. mit Bildern: Die Zeilen der Tests sind die aus dem Chat auf den Bildern. Die Rare-Loot-Meldung meldete einen
- * geloeschten Fund trotzdem und einen verdoppelten nur mit der Menge eins.
+ * gelöschten Fund trotzdem und einen verdoppelten nur mit der Menge eins.
  */
 class DoubleOrNothingTest {
 
@@ -123,10 +123,10 @@ class DoubleOrNothingTest {
 
     @Test
     void theAmountOfTheLastPictureIsDoubledOnceMore() {
-        // Bild des Users: "VERY RARE DROP! (3x Foul Flesh)" und "JACKPOT! You just DOUBLED a Foul Flesh x3!" -> 6 Stueck
+        // Bild des Users: "VERY RARE DROP! (3x Foul Flesh)" und "JACKPOT! You just DOUBLED a Foul Flesh x3!" -> 6 Stück
         Outcome o = DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Foul Flesh x3!");
         assertEquals(6, DoubleOrNothing.doubledAmount(3, o.amount()));
-        // und "CRAZY RARE DROP! (Shredded Sinew)" mit "JACKPOT! You just DOUBLED a Shredded Sinew!" -> 2 Stueck
+        // und "CRAZY RARE DROP! (Shredded Sinew)" mit "JACKPOT! You just DOUBLED a Shredded Sinew!" -> 2 Stück
         assertEquals(2, DoubleOrNothing.doubledAmount(1, DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Shredded Sinew!").amount()));
     }
 

@@ -13,12 +13,12 @@ import java.util.Set;
  * Blendet die Angelhaken anderer Spieler aus - nach Feeshs "Hide other players' fishing hooks".
  *
  * Herkunft: Feesh (Apache-2.0, Sleepy-Panda), {@code HideOtherPlayersHooks} und der Einsprung in {@code EntityRenderer.shouldRender}.
- * Uebernommen ist die Regel: Ein Haken, dessen Besitzer nicht der eigene Spieler ist, wird nicht gezeichnet (Haken und Schnur sind
+ * Übernommen ist die Regel: Ein Haken, dessen Besitzer nicht der eigene Spieler ist, wird nicht gezeichnet (Haken und Schnur sind
  * dieselbe Figur), und nur in SkyBlock und nicht dort, wo niemand angelt. Anders ist das Erkennen des Ortes (die Gebietszeile der
- * Tab-Liste, wie bei den anderen Funktionen hier) und der Einsprung: Er laeuft ueber das vorhandene {@code HidePlayersMixin}, das beide
+ * Tab-Liste, wie bei den anderen Funktionen hier) und der Einsprung: Er läuft über das vorhandene {@code HidePlayersMixin}, das beide
  * bekannten Formen von {@code shouldRender} versucht.
  *
- * {@link #hides} laeuft fuer jeden Haken in jedem Bild: erst die Einstellung, dann der Besitzer, der Ort zuletzt.
+ * {@link #hides} läuft für jeden Haken in jedem Bild: erst die Einstellung, dann der Besitzer, der Ort zuletzt.
  */
 public final class HideOtherHooks {
 
@@ -42,7 +42,7 @@ public final class HideOtherHooks {
     }
 
     /**
-     * Gilt der Ort? In SkyBlock und nicht in einem Gebiet ohne Angeln. Ein noch nicht gelesenes Gebiet ("Unknown", leer) zaehlt als
+     * Gilt der Ort? In SkyBlock und nicht in einem Gebiet ohne Angeln. Ein noch nicht gelesenes Gebiet ("Unknown", leer) zählt als
      * Angelort: Feesh blendet dann nichts aus, hier schon - sonst sah die Einstellung kaputt aus, solange die Gebietszeile fehlt, und
      * ein fremder Haken in einem Gebiet ohne Angeln kommt nicht vor.
      */

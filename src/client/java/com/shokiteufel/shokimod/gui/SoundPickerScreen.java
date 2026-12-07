@@ -33,17 +33,17 @@ public class SoundPickerScreen extends Screen {
     private final float volume;
     private int page;
 
-    /** So oft wird der Ordner im Hintergrund hoechstens neu gelesen, damit eine Datei, die man hineinlegt, in der Zeile oben auftaucht */
+    /** So oft wird der Ordner im Hintergrund höchstens neu gelesen, damit eine Datei, die man hineinlegt, in der Zeile oben auftaucht */
     private static final long NEU_LESEN_NANOS = 1_000_000_000L;
     /**
-     * Die Dateien im Sound-Ordner, einmal gelesen und gehalten. availableSounds() oeffnet das Verzeichnis, filtert und sortiert bei jedem
-     * Aufruf - und das Fenster fragte es in jedem Bild mehrfach (Seitenzahl, Zaehler). Neu gelesen wird bei jedem init() (Neuaufbau, "Rescan")
-     * und danach hoechstens einmal je Sekunde, denn der Ordner kann sich von aussen aendern (der Knopf "Open folder" fuehrt dorthin).
+     * Die Dateien im Sound-Ordner, einmal gelesen und gehalten. availableSounds() öffnet das Verzeichnis, filtert und sortiert bei jedem
+     * Aufruf - und das Fenster fragte es in jedem Bild mehrfach (Seitenzahl, Zähler). Neu gelesen wird bei jedem init() (Neuaufbau, "Rescan")
+     * und danach höchstens einmal je Sekunde, denn der Ordner kann sich von aussen ändern (der Knopf "Open folder" führt dorthin).
      */
     private List<String> dateien = List.of();
     private long dateienGelesen;
     private boolean dateienDa;
-    /** "3 file(s) in ..." - neu gebaut nur, wenn sich die Zahl der Dateien aendert */
+    /** "3 file(s) in ..." - neu gebaut nur, wenn sich die Zahl der Dateien ändert */
     private final FensterText.Gemerkt anzahl = new FensterText.Gemerkt();
 
     public SoundPickerScreen(Screen parent, Supplier<String> current, Consumer<String> apply,
@@ -68,7 +68,7 @@ public class SoundPickerScreen extends Screen {
         return dateien;
     }
 
-    /** Der Zaehler oben: gebaut nur, wenn sich die Zahl der Dateien aendert */
+    /** Der Zähler oben: gebaut nur, wenn sich die Zahl der Dateien ändert */
     private void texteAktualisieren(int count) {
         if (!anzahl.gilt(count)) {
             anzahl.setze(count, Component.literal(count + " file(s) in config/shokimod/sounds  ·  wav, mp3, ogg")
@@ -160,7 +160,7 @@ public class SoundPickerScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
 
-        // Die Dateiliste und der Zaehler liegen fertig vor (der Ordner wird nicht in jedem Bild gelesen); feste Texte kommen aus dem Zwischenspeicher
+        // Die Dateiliste und der Zähler liegen fertig vor (der Ordner wird nicht in jedem Bild gelesen); feste Texte kommen aus dem Zwischenspeicher
         int count = soundDateien().size();
         texteAktualisieren(count);
         graphics.centeredText(font, anzahl.component(), centerX, 28, 0xFF808080);

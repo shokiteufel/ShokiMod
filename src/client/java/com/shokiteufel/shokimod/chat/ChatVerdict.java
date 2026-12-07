@@ -7,12 +7,12 @@ import java.util.List;
 /**
  * Was mit einer Chatzeile geschieht: stehen lassen, ausblenden oder durch eine oder mehrere eigene Zeilen ersetzen.
  *
- * Reine Daten, ohne Minecraft: Die Filter liefern das hier, und erst {@link ChatFilters} baut daraus die Zeilen fuer den Chat. So lassen sich die
- * Filter ohne Spiel pruefen.
+ * Reine Daten, ohne Minecraft: Die Filter liefern das hier, und erst {@link ChatFilters} baut daraus die Zeilen für den Chat. So lassen sich die
+ * Filter ohne Spiel prüfen.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SkyHanniChatEvent}: {@code blockedReason} und {@code replaceComponent}). Von dort stammt die Regel, dass
  * ein Filter eine Zeile entweder ausblendet oder durch eine andere ersetzt. Die Umsetzung ist eigene Arbeit: Java, ein reiner Wert statt eines
- * Ereignisses, das man veraendert.
+ * Ereignisses, das man verändert.
  */
 public record ChatVerdict(Kind kind, List<Line> lines) {
 
@@ -26,7 +26,7 @@ public record ChatVerdict(Kind kind, List<Line> lines) {
     }
 
     /**
-     * Eine eigene Zeile. {@code text} darf Farbcodes ({@code §}) enthalten; {@code command} ist ein Befehl mit Schraegstrich, der beim Klick laeuft
+     * Eine eigene Zeile. {@code text} darf Farbcodes ({@code §}) enthalten; {@code command} ist ein Befehl mit Schrägstrich, der beim Klick läuft
      * (oder null), {@code hover} der Text beim Zeigen (oder null).
      *
      * Chat (Teil 2): Eine Zeile kann auch fertig als {@code component} kommen (mit allen Stilen, Klick und Text beim Zeigen, etwa die umgeschriebene
@@ -47,7 +47,7 @@ public record ChatVerdict(Kind kind, List<Line> lines) {
             return new Line(null, null, null, component);
         }
 
-        /** Der Text mit Farbcodes - auch bei einer fertigen Komponente (fuer die Tests und das Protokoll) */
+        /** Der Text mit Farbcodes - auch bei einer fertigen Komponente (für die Tests und das Protokoll) */
         public String legacyText() {
             return component == null ? text : StyledText.of(component).legacy();
         }

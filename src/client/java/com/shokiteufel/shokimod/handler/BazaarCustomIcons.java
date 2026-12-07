@@ -25,17 +25,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Inventory > Bazaar > Custom icons: Im Fenster des Basars bekommen einzelne Knoepfe ein Bild, das man auf einen Blick erkennt (Wunsch des Users, 5.12.): "Create Buy Order" und "Create
+ * Inventory > Bazaar > Custom icons: Im Fenster des Basars bekommen einzelne Knöpfe ein Bild, das man auf einen Blick erkennt (Wunsch des Users, 5.12.): "Create Buy Order" und "Create
  * Sell Offer" jedes Produkts sind ein Zettel mit "Buy" und ein Zettel mit "Sell" statt der zwei Karten, und die Karte links von der Fackel in der unteren Reihe ist eine Uhr statt
- * einer Karte (fuer die Historie). Welcher Platz gemeint ist, sagen die Regeln in {@link BazaarIconRules}.
+ * einer Karte (für die Historie). Welcher Platz gemeint ist, sagen die Regeln in {@link BazaarIconRules}.
  *
- * <p><b>Es aendert nur, was man sieht.</b> Der Gegenstand im Platz bleibt der echte: Beschreibung (Tooltip) und Klick sind die des Knopfes, der Server merkt nichts. Gezeichnet wird in
+ * <p><b>Es ändert nur, was man sieht.</b> Der Gegenstand im Platz bleibt der echte: Beschreibung (Tooltip) und Klick sind die des Knopfes, der Server merkt nichts. Gezeichnet wird in
  * zwei Schritten: Der Einsprung {@link com.shokiteufel.shokimod.mixin.BazaarIconsMixin} tauscht beim Zeichnen des Platzes den Gegenstand gegen ein Papier oder eine Uhr ({@link
  * #replace}, am Gegenstand selbst erkannt - dieselbe Instanz wie im Platz); danach schreibt {@link #onSlotDrawn} "Buy" oder "Sell" auf das Papier.
  *
- * <p>Gelesen wird in jedem Tick, solange ein Fenster des Basars offen ist (Hypixel fuellt die Plaetze erst nach dem Oeffnen). Zeichen, Breiten und Papier stehen fertig in Feldern: Im
- * Zeichenaufruf wird nichts gebaut und nichts gemessen. Die Namen der Karten eines Fensters stehen einmal je Aenderung im Log ({@code [BazaarIcons]}) - so steht dort auch, wie die
- * Karte neben der Fackel wirklich heisst.
+ * <p>Gelesen wird in jedem Tick, solange ein Fenster des Basars offen ist (Hypixel füllt die Plätze erst nach dem Öffnen). Zeichen, Breiten und Papier stehen fertig in Feldern: Im
+ * Zeichenaufruf wird nichts gebaut und nichts gemessen. Die Namen der Karten eines Fensters stehen einmal je Änderung im Log ({@code [BazaarIcons]}) - so steht dort auch, wie die
+ * Karte neben der Fackel wirklich heißt.
  *
  * <p>Teil des Ordners Bazaar (Inventory > Bazaar / Auction House) und damit eine Funktion der 26.3-Umstellung: ruht mit dem 26.3-Schalter aus; von Haus aus aus.
  */
@@ -53,7 +53,7 @@ public final class BazaarCustomIcons {
     private static volatile Kind[] bySlot = new Kind[0];
     private static ItemStack paper;
     private static ItemStack clock;
-    /** Die Breite der Zeichen bei {@link #LABEL_SCALE}: im Tick gemessen (die Schrift aendert sich nicht), im Zeichnen nur gelesen */
+    /** Die Breite der Zeichen bei {@link #LABEL_SCALE}: im Tick gemessen (die Schrift ändert sich nicht), im Zeichnen nur gelesen */
     private static volatile float buyWidth;
     private static volatile float sellWidth;
     private static String lastLog = "";
@@ -113,8 +113,8 @@ public final class BazaarCustomIcons {
     }
 
     /**
-     * Einmal je Aenderung ins Log: wie viele Zettel und welcher Platz die Historie ist - und alle Karten des Fensters mit Nummer und Namen, damit man sieht, wie die Karte neben der
-     * Fackel wirklich heisst (hoechstens sechs). Ein Fenster, das noch leer ist, wird nicht gemeldet.
+     * Einmal je Änderung ins Log: wie viele Zettel und welcher Platz die Historie ist - und alle Karten des Fensters mit Nummer und Namen, damit man sieht, wie die Karte neben der
+     * Fackel wirklich heißt (höchstens sechs). Ein Fenster, das noch leer ist, wird nicht gemeldet.
      */
     private static void log(String title, List<Info> infos, Map<Integer, Kind> found) {
         if (infos.isEmpty()) return;
@@ -143,7 +143,7 @@ public final class BazaarCustomIcons {
 
     /**
      * Vom Einsprung beim Zeichnen eines Platzes: der Gegenstand, der gezeichnet wird. Ein Knopf, der ein anderes Bild bekommt, liefert ein Papier (Buy, Sell) oder eine Uhr (Historie);
-     * alles andere kommt unveraendert zurueck. Je Platz ein Blick in eine Tabelle - ohne offenes Fenster des Basars ist sie leer.
+     * alles andere kommt unverändert zurück. Je Platz ein Blick in eine Tabelle - ohne offenes Fenster des Basars ist sie leer.
      */
     public static ItemStack replace(ItemStack stack) {
         Map<ItemStack, Kind> table = byStack;
@@ -158,7 +158,7 @@ public final class BazaarCustomIcons {
         return paper;
     }
 
-    /** Vom Einsprung nach dem Zeichnen eines Platzes: "Buy" (gruen) oder "Sell" (rot) mittig auf das Papier */
+    /** Vom Einsprung nach dem Zeichnen eines Platzes: "Buy" (grün) oder "Sell" (rot) mittig auf das Papier */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         Kind[] kinds = bySlot;
         int index = slot.index;

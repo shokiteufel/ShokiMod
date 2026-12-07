@@ -16,19 +16,19 @@ import java.util.concurrent.ConcurrentHashMap;
  * Die Zahlen stehen im NotEnoughUpdates-Verzeichnis, aus dem die Mod ohnehin schon
  * Item-Namen holt. Hier werden daraus die drei Fragen beantwortet, die der Kasten auf
  * dem Bildschirm stellt: Wie hoch geht dieses Pet? Wie viel Erfahrung liegt bis dahin?
- * Und was kostet die letzte Stufe - denn daran misst sich der Ueberschuss.
+ * Und was kostet die letzte Stufe - denn daran misst sich der Überschuss.
  *
- * <p><b>Ueberschuss-Stufen:</b> Hypixel zeigt sie nicht, sie sind eine Rechnung der
- * Mods. Wer die Hoechststufe erreicht hat, sammelt weiter Erfahrung; je volle Kosten
- * der letzten Stufe zaehlt eine Stufe darueber. Nachgerechnet an einem Golden Dragon
- * mit 627.958.704,5 Erfahrung im Ueberschuss: geteilt durch 1.886.700 ergibt 332,8 -
+ * <p><b>Überschuss-Stufen:</b> Hypixel zeigt sie nicht, sie sind eine Rechnung der
+ * Mods. Wer die Höchststufe erreicht hat, sammelt weiter Erfahrung; je volle Kosten
+ * der letzten Stufe zählt eine Stufe darüber. Nachgerechnet an einem Golden Dragon
+ * mit 627.958.704,5 Erfahrung im Überschuss: geteilt durch 1.886.700 ergibt 332,8 -
  * und im Spiel stand [332].
  */
 public final class PetLevels {
 
     private static final String ENDPOINT =
             "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/pets.json";
-    /** Die Tabellen aendern sich fast nie - einmal am Tag nachsehen genuegt */
+    /** Die Tabellen ändern sich fast nie - einmal am Tag nachsehen genügt */
     private static final long REFRESH_MILLIS = 24 * 60 * 60 * 1000L;
     private static final int DEFAULT_MAX_LEVEL = 100;
 
@@ -43,7 +43,7 @@ public final class PetLevels {
             return sum;
         }
 
-        /** Was die letzte regulaere Stufe kostet - das Mass fuer den Ueberschuss */
+        /** Was die letzte reguläre Stufe kostet - das Maß für den Überschuss */
         public int lastStep() {
             int index = Math.min(offset + maxLevel - 2, steps.size() - 1);
             return index >= 0 && index < steps.size() ? steps.get(index) : 0;
@@ -65,7 +65,7 @@ public final class PetLevels {
             JsonElement value = root.get(key);
             if (value != null && !value.isJsonNull()) out.put(key, value);
         }
-        // Ein neuer Stand macht die aufbereiteten Tabellen ungueltig
+        // Ein neuer Stand macht die aufbereiteten Tabellen ungültig
         if (!out.isEmpty()) cache.clear();
         return out;
     }
@@ -80,7 +80,7 @@ public final class PetLevels {
     }
 
     /**
-     * Die Tabelle fuer dieses Pet, oder null solange die Zahlen noch nicht da sind.
+     * Die Tabelle für dieses Pet, oder null solange die Zahlen noch nicht da sind.
      *
      * @param petId    Kennung wie GOLDEN_DRAGON - aus dem Namen gebildet
      * @param rarity   COMMON bis MYTHIC
@@ -108,9 +108,9 @@ public final class PetLevels {
                 if (o.has("pet_levels") && o.get("pet_levels").isJsonArray()) {
                     // Die eigene Tabelle SETZT DIE BASIS FORT, sie ersetzt sie nicht: Die
                     // Drachen steigen bis Stufe 100 wie jedes Pet ihrer Seltenheit, erst
-                    // darueber gelten ihre eigenen Kosten. Wer sie ersetzt, rechnet mit
-                    // einer Grundlage von fuenf Millionen statt zweihundertvierzehn - und
-                    // bekommt aus 332 Ueberschuss-Stufen die 2179 vom 10.09.
+                    // darüber gelten ihre eigenen Kosten. Wer sie ersetzt, rechnet mit
+                    // einer Grundlage von fünf Millionen statt zweihundertvierzehn - und
+                    // bekommt aus 332 Überschuss-Stufen die 2179 vom 10.09.
                     List<Integer> fortsetzung = toList(o.getAsJsonArray("pet_levels"));
                     List<Integer> zusammen = new ArrayList<>(
                             steps.subList(Math.min(offset, steps.size()), steps.size()));
@@ -150,8 +150,8 @@ public final class PetLevels {
     }
 
     /**
-     * Aus "Golden Dragon" wird GOLDEN_DRAGON - so heisst es in den Tabellen.
-     * Das angehaengte "Egg" der Auktionsnamen faellt weg.
+     * Aus "Golden Dragon" wird GOLDEN_DRAGON - so heißt es in den Tabellen.
+     * Das angehängte "Egg" der Auktionsnamen fällt weg.
      */
     public static String idFor(String displayName) {
         String name = displayName == null ? "" : displayName.trim();

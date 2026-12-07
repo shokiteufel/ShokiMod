@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Der Edelstein-Sack (2.9.19): "Stored:" nennt dort die Rough-Gesamtzahl, welcher Filter auch gewaehlt ist. Bei Filter "Fine" zeigte Sack value 128 Millionen "Fine Aquamarine" fuer 4914 Mrd. -
+ * Der Edelstein-Sack (2.9.19): "Stored:" nennt dort die Rough-Gesamtzahl, welcher Filter auch gewählt ist. Bei Filter "Fine" zeigte Sack value 128 Millionen "Fine Aquamarine" für 4914 Mrd. -
  * die Rough-Zahl wurde mit dem Fine-Preis mal genommen.
  */
 class SackValueGemSackTest {

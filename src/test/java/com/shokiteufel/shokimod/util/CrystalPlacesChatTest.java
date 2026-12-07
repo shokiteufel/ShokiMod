@@ -90,7 +90,7 @@ class CrystalPlacesChatTest {
 
     @Test
     void theNameOfTheSenderIsNotRead() {
-        // Ein Spieler namens "Xalx" oder mit Zahlen im Namen darf nichts ausloesen
+        // Ein Spieler namens "Xalx" oder mit Zahlen im Namen darf nichts auslösen
         ChatRead read = CrystalPlaces.readChat("[MVP+] Xalx500: 500, 70, 400");
         assertNotNull(read);
         assertNull(read.place(), "der Name des Absenders zaehlt nicht");

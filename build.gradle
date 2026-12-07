@@ -47,18 +47,18 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// 26.3 hat kein GLFW mehr (SDL): modern-26.2 ruft InputConstants.isKeyDown(Window, int) auf, das es dort nicht gibt
-	// (NoSuchMethodError in jedem Frame, sobald das Einstellungsfenster offen ist). Fuer 26.3 gibt es eine eigene Fassung.
+	// (NoSuchMethodError in jedem Frame, sobald das Einstellungsfenster offen ist). Für 26.3 gibt es eine eigene Fassung.
 	implementation("org.notenoughupdates.moulconfig:modern-26.3:4.8.0")
 	include("org.notenoughupdates.moulconfig:modern-26.3:4.8.0")
 
 	implementation("com.terraformersmc:modmenu:20.0.0-beta.4")
 
-	// Hypixels Mod API (optional): nur zum Kompilieren und fuer die Tests, kein include - nichts davon kommt in die Mod. Zur Laufzeit liefert die
-	// Fabric-Mod "Hypixel Mod API" die Klassen, falls der Spieler sie hat; ohne sie laeuft alles ueber Chat und Tab-Liste (fabric.mod.json: suggests).
-	// 1.0.2 ist die Fassung, gegen die auch die Fabric-Mod fuer 26.x gebaut ist.
+	// Hypixels Mod API (optional): nur zum Kompilieren und für die Tests, kein include - nichts davon kommt in die Mod. Zur Laufzeit liefert die
+	// Fabric-Mod "Hypixel Mod API" die Klassen, falls der Spieler sie hat; ohne sie läuft alles über Chat und Tab-Liste (fabric.mod.json: suggests).
+	// 1.0.2 ist die Fassung, gegen die auch die Fabric-Mod für 26.x gebaut ist.
 	implementation("net.hypixel:mod-api:1.0.2")
 
-	// Decoder fuer eigene Sound-Dateien. tritonus-share ist die gemeinsame Basis beider SPIs.
+	// Decoder für eigene Sound-Dateien. tritonus-share ist die gemeinsame Basis beider SPIs.
 	implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
 	include("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
 	implementation("com.googlecode.soundlibs:jlayer:1.0.1.4")
@@ -73,7 +73,7 @@ dependencies {
 	implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
 	include("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
 
-	// Tests der Paket-Schicht (Versuch ShokiMod v2). Nur fuer den Test, nichts davon kommt in die Mod.
+	// Tests der Paket-Schicht (Versuch ShokiMod v2). Nur für den Test, nichts davon kommt in die Mod.
 	testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 }

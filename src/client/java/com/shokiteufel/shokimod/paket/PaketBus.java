@@ -13,25 +13,25 @@ import net.minecraft.network.protocol.Packet;
 import org.slf4j.Logger;
 
 /**
- * Die Paket-Schicht von ShokiMod v2 (Versuch): Features melden sich fuer die Pakete an, die sie brauchen, statt Inventar,
- * Seitenleiste und Spielerliste in jedem Tick abzutasten. Ein Paket sagt direkt, was sich geaendert hat, und der Bus
+ * Die Paket-Schicht von ShokiMod v2 (Versuch): Features melden sich für die Pakete an, die sie brauchen, statt Inventar,
+ * Seitenleiste und Spielerliste in jedem Tick abzutasten. Ein Paket sagt direkt, was sich geändert hat, und der Bus
  * liefert es in der Reihenfolge, in der das Spiel es bearbeitet, im selben Thread und im selben Tick wie Chat- und
- * Tick-Ereignisse. Er liest nur: Er sendet nichts und veraendert kein Paket.
+ * Tick-Ereignisse. Er liest nur: Er sendet nichts und verändert kein Paket.
  *
  * <ul>
  *   <li>Abonnement je Pakettyp (genau diese Klasse, keine Oberklassen) und {@link PaketPhase}, dazu "alle Pakete".
- *       Reihenfolge der Aufrufe: erst die Abonnenten des Typs, dann die fuer alle, jeweils in Anmeldereihenfolge.</li>
- *   <li>Kosten: ohne Abonnent fuer ein Paket ein Zaehler und ein Tabellenzugriff, nichts wird angelegt. Der
+ *       Reihenfolge der Aufrufe: erst die Abonnenten des Typs, dann die für alle, jeweils in Anmeldereihenfolge.</li>
+ *   <li>Kosten: ohne Abonnent für ein Paket ein Zähler und ein Tabellenzugriff, nichts wird angelegt. Der
  *       {@link PaketKopf} entsteht nur, wenn jemand das Paket abonniert hat.</li>
- *   <li>Absturzsicher: Fehler eines Abonnenten werden gefangen, gezaehlt und isoliert (ab
+ *   <li>Absturzsicher: Fehler eines Abonnenten werden gefangen, gezählt und isoliert (ab
  *       {@value #MAX_FEHLER_JE_ABONNENT} Fehlern wird er abgeschaltet, ab {@value #MAX_FEHLER_GESAMT} insgesamt der ganze
  *       Bus). Aus Fehlern des Abgriffs selbst gilt dasselbe.</li>
  *   <li>Nur der Haupt-Thread ruft den Bus auf (der Abgriff sitzt dort, wo das Spiel seine Pakete bearbeitet).
- *       Anmelden und Abmelden duerfen von jedem Thread kommen.</li>
+ *       Anmelden und Abmelden dürfen von jedem Thread kommen.</li>
  *   <li>Er liefert <b>alle</b> Pakete: eingehende und ausgehende, aller Verbindungsphasen (Handshake, Login, Konfiguration,
  *       Spiel). Der {@link PaketKopf} sagt Richtung, Phase und ob das Paket {@code direkt} geliefert wurde (ausgehende
  *       und die im Netzwerk-Thread behandelten eingehenden Pakete, die nicht um den Bus herum bearbeitet werden).
- *       Wer nur ein Paket der Spiel-Phase will, abonniert dessen Klasse; wer alle abonniert, filtert ueber den Kopf.</li>
+ *       Wer nur ein Paket der Spiel-Phase will, abonniert dessen Klasse; wer alle abonniert, filtert über den Kopf.</li>
  * </ul>
  *
  * Wie Pakete in den Bus kommen, steht in {@link PaketAbgriff} (das ist die einzige Stelle, die je Minecraft-Version
@@ -75,7 +75,7 @@ public final class PaketBus {
         }
     }
 
-    /** Unveraenderlicher Stand aller Abonnements; wird bei jeder An- und Abmeldung neu gebaut und ausgetauscht. */
+    /** Unveränderlicher Stand aller Abonnements; wird bei jeder An- und Abmeldung neu gebaut und ausgetauscht. */
     private static final class Tabelle {
         static final Tabelle LEER = new Tabelle(List.of());
 
@@ -129,12 +129,12 @@ public final class PaketBus {
     }
 
     /**
-     * Einmal beim Start: zaehlt die Client-Ticks und beginnt die Nummerierung bei jeder neuen Verbindung neu.
+     * Einmal beim Start: zählt die Client-Ticks und beginnt die Nummerierung bei jeder neuen Verbindung neu.
      *
-     * <p>Zurueckgesetzt wird beim <b>Trennen</b>, nicht beim Betreten einer Welt: Das Betreten-Ereignis feuert mitten in
-     * der Bearbeitung des Login-Pakets, das schon eine Nummer hat. Ein Zuruecksetzen dort gaebe dem naechsten Paket
+     * <p>Zurückgesetzt wird beim <b>Trennen</b>, nicht beim Betreten einer Welt: Das Betreten-Ereignis feuert mitten in
+     * der Bearbeitung des Login-Pakets, das schon eine Nummer hat. Ein Zurücksetzen dort gäbe dem nächsten Paket
      * dieselbe Nummer noch einmal. Wechselt ein Proxy wie Hypixel den Server innerhalb derselben Verbindung (neues
-     * Login-Paket), laeuft die Nummerierung deshalb weiter.
+     * Login-Paket), läuft die Nummerierung deshalb weiter.
      */
     public static void init() {
         if (initialisiert) {
@@ -145,7 +145,7 @@ public final class PaketBus {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> verbindungGetrennt());
     }
 
-    /** Die Verbindung ist zu Ende: Die naechste beginnt wieder bei Nummer 1. */
+    /** Die Verbindung ist zu Ende: Die nächste beginnt wieder bei Nummer 1. */
     static void verbindungGetrennt() {
         laufendeNummer = 0;
         PaketEinordner.zuruecksetzen();
@@ -154,7 +154,7 @@ public final class PaketBus {
     // ------------------------------------------------------------------ Anmelden
 
     /**
-     * Meldet einen Abonnenten fuer genau diesen Pakettyp an.
+     * Meldet einen Abonnenten für genau diesen Pakettyp an.
      *
      * @param name zur Anzeige in Logmeldungen (zum Beispiel "Profit Tracker")
      */
@@ -163,7 +163,7 @@ public final class PaketBus {
         return anmelden(new Abo(name, typ, phase, (PaketAbonnent<Packet<?>>) (PaketAbonnent<?>) abonnent));
     }
 
-    /** Meldet einen Abonnenten fuer alle Pakete an. Nur fuer Diagnose und Mitschnitte gedacht: Er kostet bei jedem Paket. */
+    /** Meldet einen Abonnenten für alle Pakete an. Nur für Diagnose und Mitschnitte gedacht: Er kostet bei jedem Paket. */
     public static Abo abonnierenAlle(PaketPhase phase, String name, PaketAbonnent<Packet<?>> abonnent) {
         return anmelden(new Abo(name, null, phase, abonnent));
     }
@@ -190,7 +190,7 @@ public final class PaketBus {
     /**
      * Vom Abgriff: Das Spiel bearbeitet dieses Paket gleich. Vergibt die laufende Nummer und liefert {@code VOR}.
      *
-     * @return die laufende Nummer des Pakets (fuer {@link #nach})
+     * @return die laufende Nummer des Pakets (für {@link #nach})
      */
     static long vor(Packet<?> paket) {
         return vor(paket, PaketRichtung.EINGEHEND, ConnectionProtocol.PLAY, false);
@@ -198,7 +198,7 @@ public final class PaketBus {
 
     /**
      * Wie {@link #vor(Packet)}, mit Richtung, Verbindungsphase und der Angabe, ob das Paket {@code direkt} geliefert wird
-     * (siehe {@link PaketKopf}). Die laufende Nummer zaehlt in jedem Fall, auch wenn niemand das Paket abonniert hat.
+     * (siehe {@link PaketKopf}). Die laufende Nummer zählt in jedem Fall, auch wenn niemand das Paket abonniert hat.
      */
     static long vor(Packet<?> paket, PaketRichtung richtung, ConnectionProtocol protokoll, boolean direkt) {
         long nummer = ++laufendeNummer;
@@ -211,7 +211,7 @@ public final class PaketBus {
     }
 
     /**
-     * Die Einordnung, die das letzte {@link #vor} geliefert hat ({@code null}, wenn es keinen Empfaenger gab). Der Abgriff merkt
+     * Die Einordnung, die das letzte {@link #vor} geliefert hat ({@code null}, wenn es keinen Empfänger gab). Der Abgriff merkt
      * sie sich und gibt sie dem {@code NACH} mit, damit VOR und NACH eines Pakets dieselbe Einordnung tragen.
      */
     static Einordnung letzteEinordnung() {
@@ -228,7 +228,7 @@ public final class PaketBus {
         verteilen(PaketPhase.NACH, paket, nummer, richtung, protokoll, direkt, einordnungVonVor);
     }
 
-    /** Eine neue Verbindung beginnt (Handshake-Paket gesendet): Die Nummerierung faengt wieder bei 1 an, eigene ID und UUID gelten nicht mehr. */
+    /** Eine neue Verbindung beginnt (Handshake-Paket gesendet): Die Nummerierung fängt wieder bei 1 an, eigene ID und UUID gelten nicht mehr. */
     static void neueVerbindung() {
         laufendeNummer = 0;
         PaketEinordner.zuruecksetzen();
@@ -246,7 +246,7 @@ public final class PaketBus {
         if (jeTyp == null && alle.length == 0) {
             return einordnungVonVor;
         }
-        // Die Einordnung wird nur gerechnet, wenn jemand das Paket bekommt; NACH uebernimmt die von VOR
+        // Die Einordnung wird nur gerechnet, wenn jemand das Paket bekommt; NACH übernimmt die von VOR
         Einordnung einordnung = einordnungVonVor != null ? einordnungVonVor : PaketEinordner.einordnen(paket, richtung);
         PaketKopf kopf = new PaketKopf(nummer, tick, System.nanoTime(), phase, richtung, protokoll, direkt, einordnung);
         if (jeTyp != null) {
@@ -297,7 +297,7 @@ public final class PaketBus {
     private static void gesamtPruefen() {
         if (fehlerGesamt >= MAX_FEHLER_GESAMT && !aus) {
             aus = true;
-            LOG.error("ShokiMod Pakete: zu viele Fehler, die Paket-Schicht ist abgeschaltet; ShokiMod laeuft ohne sie weiter");
+            LOG.error("ShokiMod Pakete: zu viele Fehler, die Paket-Schicht ist abgeschaltet; ShokiMod läuft ohne sie weiter");
         }
     }
 
@@ -329,7 +329,7 @@ public final class PaketBus {
         return fehlerGesamt;
     }
 
-    /** Nur fuer Tests: setzt alles zurueck (ohne die Fabric-Ereignisse neu anzumelden). */
+    /** Nur für Tests: setzt alles zurück (ohne die Fabric-Ereignisse neu anzumelden). */
     static void zuruecksetzenFuerTests() {
         synchronized (SPERRE) {
             for (Abo abo : ABOS) {
@@ -346,7 +346,7 @@ public final class PaketBus {
         PaketEinordner.ersetzenFuerTests(null);
     }
 
-    /** Nur fuer Tests: setzt den Tick-Zaehler (im Spiel zaehlt ihn das Ereignis START_CLIENT_TICK). */
+    /** Nur für Tests: setzt den Tick-Zähler (im Spiel zählt ihn das Ereignis START_CLIENT_TICK). */
     static void tickFuerTests(long wert) {
         tick = wert;
     }

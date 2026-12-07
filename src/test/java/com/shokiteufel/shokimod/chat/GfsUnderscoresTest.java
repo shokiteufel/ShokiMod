@@ -99,7 +99,7 @@ class GfsUnderscoresTest {
     @Test
     void theCommandsTheModSendsItselfAreNeverRewritten() {
         ModConfig.INSTANCE.chatTab.tabComplete.gfsSack = true;
-        // OIL_BARREL und UMBER_KEY stehen in der Sack-Liste; die Mod schickt sie in genau dieser, bewaehrten Form
+        // OIL_BARREL und UMBER_KEY stehen in der Sack-Liste; die Mod schickt sie in genau dieser, bewährten Form
         String[] sent = new String[2];
         GfsUnderscores.asOwn(() -> {
             sent[0] = GfsUnderscores.modify("gfs OIL_BARREL 5");

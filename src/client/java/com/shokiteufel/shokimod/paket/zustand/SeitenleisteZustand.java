@@ -11,18 +11,18 @@ import java.util.Set;
 /**
  * Die Seitenleiste, nachgebaut aus den Paketen: welches Ziel angezeigt wird, dessen Titel, die Punkte je Eintrag und die
  * Teams, die den sichtbaren Text liefern ({@link TeamZustand}). Ersetzt das Abtasten der Seitenleiste in jedem Tick:
- * Ein Paket sagt direkt, <i>was</i> sich geaendert hat, und der Hoerer bekommt genau die geaenderten Zeilen.
+ * Ein Paket sagt direkt, <i>was</i> sich geändert hat, und der Hörer bekommt genau die geänderten Zeilen.
  *
- * <p>Regeln wie in Vanilla: Zeilen nach Punkten absteigend, bei Gleichstand nach Name (ohne Gross-/Kleinschreibung);
- * Eintraege, deren Name mit {@code #} beginnt, sind versteckt; hoechstens 15 Zeilen. Hat ein Punktestand einen eigenen
- * Anzeigetext, gilt der, sonst Praefix, Name und Suffix des Teams.
+ * <p>Regeln wie in Vanilla: Zeilen nach Punkten absteigend, bei Gleichstand nach Name (ohne Groß-/Kleinschreibung);
+ * Einträge, deren Name mit {@code #} beginnt, sind versteckt; höchstens 15 Zeilen. Hat ein Punktestand einen eigenen
+ * Anzeigetext, gilt der, sonst Präfix, Name und Suffix des Teams.
  *
  * <p>Reine Logik ohne Minecraft-Typen (testbar), nur auf dem Haupt-Thread. Die Texte sind ohne Farbcodes.
  */
 public final class SeitenleisteZustand {
     public static final int MAX_ZEILEN = 15;
 
-    /** Was sich an der sichtbaren Seitenleiste geaendert hat. */
+    /** Was sich an der sichtbaren Seitenleiste geändert hat. */
     public record Aenderung(String titelAlt, String titelNeu, List<String> alt, List<String> neu, List<Integer> geaenderteZeilen) {
     }
 
@@ -75,7 +75,7 @@ public final class SeitenleisteZustand {
         neuBerechnen();
     }
 
-    /** Ziel anlegen (0), entfernen (1) oder aendern (2). */
+    /** Ziel anlegen (0), entfernen (1) oder ändern (2). */
     public void ziel(String name, String titelText, int methode) {
         if (methode == 1) {
             titel.remove(name);
@@ -99,7 +99,7 @@ public final class SeitenleisteZustand {
         }
     }
 
-    /** Punktestand loeschen, in einem Ziel oder (null) in allen. */
+    /** Punktestand löschen, in einem Ziel oder (null) in allen. */
     public void punkteLoeschen(String eintrag, String ziel) {
         boolean sichtbar = false;
         for (Map.Entry<String, Map<String, Eintrag>> e : ziele.entrySet()) {
@@ -112,7 +112,7 @@ public final class SeitenleisteZustand {
         }
     }
 
-    /** Die Teams haben sich fuer diese Mitglieder geaendert: nur neu rechnen, wenn eines davon in der Seitenleiste steht. */
+    /** Die Teams haben sich für diese Mitglieder geändert: nur neu rechnen, wenn eines davon in der Seitenleiste steht. */
     public void teamGeaendert(Collection<String> betroffeneMitglieder) {
         if (anzeigeZiel == null || betroffeneMitglieder.isEmpty()) {
             return;

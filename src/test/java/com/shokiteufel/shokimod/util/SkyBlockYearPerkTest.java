@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pest timer (2.9.8): Der Perk "Pest Eradicator" von Finnegan kommt aus den Wahldaten von Hypixel - als Perk des Buergermeisters oder des Ministers. */
+/** Pest timer (2.9.8): Der Perk "Pest Eradicator" von Finnegan kommt aus den Wahldaten von Hypixel - als Perk des Bürgermeisters oder des Ministers. */
 class SkyBlockYearPerkTest {
 
     private static JsonObject json(String text) {

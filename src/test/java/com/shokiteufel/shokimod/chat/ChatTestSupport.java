@@ -7,10 +7,10 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Gemeinsames fuer die Tests der Chat-Filter: feste Orte, frische Einstellungen, eine Zeile durch einen Filter ohne Gedaechtnis. */
+/** Gemeinsames für die Tests der Chat-Filter: feste Orte, frische Einstellungen, eine Zeile durch einen Filter ohne Gedächtnis. */
 final class ChatTestSupport {
 
-    /** Eine lange Linie, wie Hypixel sie um Bloecke legt */
+    /** Eine lange Linie, wie Hypixel sie um Blöcke legt */
     static final String WRAP = "▬".repeat(64);
 
     static final ChatPlace HUB = ChatPlace.of(true, "Hub", false);

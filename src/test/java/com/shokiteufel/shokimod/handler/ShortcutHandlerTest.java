@@ -44,7 +44,7 @@ class ShortcutHandlerTest {
     }
 
     /**
-     * Der Weg davor, Zeile fuer Zeile: je Abfrage eine Liste, eine Tabelle Taste -> unten und eine Menge der gesehenen Tasten;
+     * Der Weg davor, Zeile für Zeile: je Abfrage eine Liste, eine Tabelle Taste -> unten und eine Menge der gesehenen Tasten;
      * dazu die Warteschlange mit der Pause. Gegen ihn wird der neue Weg gehalten.
      */
     private static final class Davor {
@@ -164,7 +164,7 @@ class ShortcutHandlerTest {
     void eineTasteDieAusDerListeVerschwindetIstDanachWiederNeu() {
         Shortcut a = taste(65, "/a");
         assertEquals(List.of(a), ShortcutHandler.due(List.of(a), unten(65), true));
-        // Der Eintrag ist einen Durchgang lang aus: der Stand seiner Taste wird nicht weitergefuehrt
+        // Der Eintrag ist einen Durchgang lang aus: der Stand seiner Taste wird nicht weitergeführt
         a.enabled = false;
         assertEquals(List.of(), ShortcutHandler.due(List.of(a), unten(65), true));
         a.enabled = true;
@@ -223,7 +223,7 @@ class ShortcutHandlerTest {
                     int key = tasten[zufall.nextInt(tasten.length)];
                     if (!down.remove(key)) down.add(key);
                 }
-                // Selten aendert sich die Liste selbst: ein Eintrag geht an oder aus, wechselt die Taste, oder die Liste ist leer
+                // Selten ändert sich die Liste selbst: ein Eintrag geht an oder aus, wechselt die Taste, oder die Liste ist leer
                 List<Shortcut> liste = alle;
                 int wurf = zufall.nextInt(30);
                 if (wurf == 0 && !alle.isEmpty()) {

@@ -16,19 +16,19 @@ import java.util.regex.Pattern;
 
 /**
  * Chat (Teil 4) > Player Messages: baut die Chatzeile eines Spielers neu zusammen - die Teile in der Reihenfolge der Einstellung, die Stufe mit oder ohne Klammern, der
- * Name in der Farbe der Stufe oder ohne Rang, die Nachricht weiss oder (bei einem Wort der Sperrliste) grau.
+ * Name in der Farbe der Stufe oder ohne Rang, die Nachricht weiß oder (bei einem Wort der Sperrliste) grau.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerNameFormatter}, {@code PlayerChatModifier}). Von dort stammen die Regeln: Der Name wird am ersten Leerzeichen in Rang
- * und Namen geteilt; "ADMIN" (und mit "Ignore YouTube Rank" auch "YOUTUBE") bleibt, wie es ist; "Level Color As Name" faerbt den Namen in der Farbe der Stufe, "Player Rank
- * Hider" nimmt den Rang weg und faerbt ihn aqua; die Stufe steht als {@code [290]} mit grauen Klammern; die Teile werden mit einem Leerzeichen verbunden; im Chat an alle
+ * und Namen geteilt; "ADMIN" (und mit "Ignore YouTube Rank" auch "YOUTUBE") bleibt, wie es ist; "Level Color As Name" färbt den Namen in der Farbe der Stufe, "Player Rank
+ * Hider" nimmt den Rang weg und färbt ihn aqua; die Stufe steht als {@code [290]} mit grauen Klammern; die Teile werden mit einem Leerzeichen verbunden; im Chat an alle
  * steht der Doppelpunkt hinter dem Namen, in Party, Gilde und Co-op kommt davor der Name des Chats ("Party > "), eine private Nachricht beginnt mit "From" oder "To" und
- * verliert dabei ihren Rang, und der Rang-Verberger wirkt auch auf Zeilen, die kein Spielerchat sind. Die Umsetzung ist eigene Arbeit: Java, die Zeile entsteht Stueck fuer
- * Stueck ({@link StyledText}) - Klick und Text beim Zeigen der Nachricht (ein gezeigter Gegenstand, ein Link) bleiben.
+ * verliert dabei ihren Rang, und der Rang-Verberger wirkt auch auf Zeilen, die kein Spielerchat sind. Die Umsetzung ist eigene Arbeit: Java, die Zeile entsteht Stück für
+ * Stück ({@link StyledText}) - Klick und Text beim Zeigen der Nachricht (ein gezeigter Gegenstand, ein Link) bleiben.
  *
- * <p>Abweichungen von SkyHanni: Ist die Nachricht auf der Sperrliste, ist sie grau, auch wenn "Same Chat Color" an ist (bei SkyHanni gewinnt dort Weiss, und das
- * Ausgrauen waere nie zu sehen). Der Name behaelt die Farben, die er hatte (SkyHanni schreibt ihn mit der Farbe des Rangs neu und wirft Farbcodes im Namen weg). Von den
- * Mustern des Rang-Verbergers fuer Zeilen, die kein Spielerchat sind, gibt es nur das mit Rang ("[MVP+] Name"): die drei fuer Namen ohne Rang ({@code §7Name§r}, {@code
- * §7Name's}, {@code §7Name §e...}) treffen auf jedes graue, gruene oder goldene einzelne Wort - ohne den Wortlaut der Zeile sind sie nicht eindeutig.
+ * <p>Abweichungen von SkyHanni: Ist die Nachricht auf der Sperrliste, ist sie grau, auch wenn "Same Chat Color" an ist (bei SkyHanni gewinnt dort Weiß, und das
+ * Ausgrauen wäre nie zu sehen). Der Name behält die Farben, die er hatte (SkyHanni schreibt ihn mit der Farbe des Rangs neu und wirft Farbcodes im Namen weg). Von den
+ * Mustern des Rang-Verbergers für Zeilen, die kein Spielerchat sind, gibt es nur das mit Rang ("[MVP+] Name"): die drei für Namen ohne Rang ({@code §7Name§r}, {@code
+ * §7Name's}, {@code §7Name §e...}) treffen auf jedes graue, grüne oder goldene einzelne Wort - ohne den Wortlaut der Zeile sind sie nicht eindeutig.
  */
 final class PlayerChatFormatter {
 
@@ -58,7 +58,7 @@ final class PlayerChatFormatter {
      * @param parsed   ihre Teile
      * @param config   die Einstellungen von Player Messages
      * @param place    wo man steht (die Tab-Liste wird nur gelesen, wenn ein Teil Ironman oder Fraktion verlangt)
-     * @return die neue Zeile, oder null, wenn sie genauso aussaehe wie die alte
+     * @return die neue Zeile, oder null, wenn sie genauso aussähe wie die alte
      */
     static StyledText format(StyledText original, Parsed parsed, PlayerMessagesCategory config, ChatPlace place) {
         StyledText message = parsed.message();
@@ -110,9 +110,9 @@ final class PlayerChatFormatter {
     }
 
     /**
-     * Player Rank Hider in einer Zeile, die kein Spielerchat ist (eine Meldung ueber Freunde, die Party, eine Auktion ...): "[MVP+] Name" wird zu "Name" in Aqua.
+     * Player Rank Hider in einer Zeile, die kein Spielerchat ist (eine Meldung über Freunde, die Party, eine Auktion ...): "[MVP+] Name" wird zu "Name" in Aqua.
      *
-     * @return die neue Zeile, oder null, wenn nichts zu aendern war
+     * @return die neue Zeile, oder null, wenn nichts zu ändern war
      */
     static StyledText hideRanks(StyledText line) {
         String plain = line.plain();
@@ -120,7 +120,7 @@ final class PlayerChatFormatter {
         Matcher m = RANKED_NAME.matcher(plain);
         List<int[]> hits = new ArrayList<>();
         while (m.find()) {
-            // Der Rang steht in Gruen (VIP), Aqua (MVP) oder Gold (MVP++); jede andere Klammer gehoert nicht zu einem Rang
+            // Der Rang steht in Grün (VIP), Aqua (MVP) oder Gold (MVP++); jede andere Klammer gehört nicht zu einem Rang
             char colour = StyledText.colourCharOf(line.styleAt(m.start()));
             if (colour == 'a' || colour == 'b' || colour == '6') hits.add(new int[] {m.start(), m.end(), m.start(1)});
         }
@@ -169,7 +169,7 @@ final class PlayerChatFormatter {
                 case PRIVATE_ISLAND_RANK -> piece = p.privateIslandRank();
                 case PRIVATE_ISLAND_GUEST -> piece = p.privateIslandGuest();
                 case CRIMSON_FACTION, MODE_IRONMAN -> {
-                    // Was die Tab-Liste ueber den Spieler weiss: erst lesen, wenn ein Teil danach fragt
+                    // Was die Tab-Liste über den Spieler weiß: erst lesen, wenn ein Teil danach fragt
                     if (tab == null) {
                         tab = place.tabPlayers();
                         extra = tab.get(TabPlayers.nameOf(author.plain()));

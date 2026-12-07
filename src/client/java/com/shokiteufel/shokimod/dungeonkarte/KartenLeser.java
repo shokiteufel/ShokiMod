@@ -2,11 +2,11 @@ package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
  * Liest die Karte, die Hypixel dem Spieler in den Hotbar-Platz 9 legt (128 x 128 Farbnummern): welcher Raum wie weit ist.
- * Hypixel zeigt dort nur, was ein Spieler der Gruppe schon gesehen hat - die Raeume selbst kennt die Funny Map aus dem Welt-Scan,
- * von der Karte kommt der Zustand (entdeckt, gesperrt, geraeumt, fertig, fehlgeschlagen).
+ * Hypixel zeigt dort nur, was ein Spieler der Gruppe schon gesehen hat - die Räume selbst kennt die Funny Map aus dem Welt-Scan,
+ * von der Karte kommt der Zustand (entdeckt, gesperrt, geräumt, fertig, fehlgeschlagen).
  *
- * Aufbau der Karte: 6 x 6 Raeume zu je 16 oder 18 Pixeln, dazwischen Tueren von 4 Pixeln. Wo sie beginnt, haengt vom Stockwerk ab; die
- * Eingangsreihe (Farbe 30, mindestens 16 Pixel am Stueck) legt Grosse und Anfang fest. Die Rechnung folgt NoammAddons (CC0).
+ * Aufbau der Karte: 6 x 6 Räume zu je 16 oder 18 Pixeln, dazwischen Türen von 4 Pixeln. Wo sie beginnt, hängt vom Stockwerk ab; die
+ * Eingangsreihe (Farbe 30, mindestens 16 Pixel am Stück) legt Große und Anfang fest. Die Rechnung folgt NoammAddons (CC0).
  */
 public final class KartenLeser {
 
@@ -16,13 +16,13 @@ public final class KartenLeser {
     private KartenLeser() {
     }
 
-    /** Anfang des Rasters in der Karte (Pixel) und Kantenlaenge eines Raums (16 oder 18) */
+    /** Anfang des Rasters in der Karte (Pixel) und Kantenlänge eines Raums (16 oder 18) */
     public record Kalibrierung(int startX, int startY, int raumGroesse) {
         int halbRaum() {
             return raumGroesse / 2;
         }
 
-        /** Abstand von Mitte zu Mitte zweier benachbarter Rasterplaetze */
+        /** Abstand von Mitte zu Mitte zweier benachbarter Rasterplätze */
         int halbKachel() {
             return halbRaum() + 2;
         }
@@ -83,7 +83,7 @@ public final class KartenLeser {
         return new Kalibrierung(sx, sy, groesse);
     }
 
-    /** Alle 121 Rasterplaetze (Zeile mal 11 plus Spalte) aus der Karte */
+    /** Alle 121 Rasterplätze (Zeile mal 11 plus Spalte) aus der Karte */
     public static Zelle[] lesen(byte[] farben, Kalibrierung k) {
         Zelle[] aus = new Zelle[121];
         java.util.Arrays.fill(aus, Zelle.LEER);

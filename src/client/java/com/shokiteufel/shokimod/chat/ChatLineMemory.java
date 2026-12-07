@@ -8,16 +8,16 @@ import java.util.Map;
  *
  * <p>Der Chat schreibt manche Zeilen um, ehe sie im Verlauf stehen - vor allem Player Messages: Die Teile vor dem Doppelpunkt kommen in der eingestellten Reihenfolge, dazu Ironman
  * ({@code ♲}), Fraktion und Emblem aus der Tab-Liste ("[326] [VIP] fr1to ♲: ..."). Die Reiter sehen erst diese neue Zeile, und aus ihr ist nicht mehr zu lesen, ob ein Spieler sie schrieb: Die
- * Reihenfolge der Teile ist frei, ein Muster dafuer waere geraten. Wer es sicher weiss, ist der Zerleger in dem Augenblick, in dem er die Zeile des Servers noch vor sich hat. Dort wird die
+ * Reihenfolge der Teile ist frei, ein Muster dafür wäre geraten. Wer es sicher weiß, ist der Zerleger in dem Augenblick, in dem er die Zeile des Servers noch vor sich hat. Dort wird die
  * Art der Zeile ({@link ChatLineKind}) mit dem Text der neuen Zeile hier eingetragen, und {@link ChatTabs} fragt zuerst hier nach, ehe es die Zeile selbst liest.
  *
- * <p>Der Schluessel ist der Klartext der fertigen Zeile (ohne Leerraum an den Enden). Zwei Zeilen mit demselben Text sind auch gleich zu behandeln. Gemerkt werden hoechstens
- * {@link #CAPACITY} Zeilen, die aeltesten fallen heraus - das sind mehr, als der Verlauf haelt (hoechstens 1000, {@code Chat Tabs > History lines}); eine Zeile, die aus dem Gedaechtnis fiel,
- * wird wieder wie eine unveraenderte gelesen. Beim Ende der Verbindung wird alles vergessen ({@link ChatTabs#reset()}), denn dann ist auch der Verlauf leer.
+ * <p>Der Schlüssel ist der Klartext der fertigen Zeile (ohne Leerraum an den Enden). Zwei Zeilen mit demselben Text sind auch gleich zu behandeln. Gemerkt werden höchstens
+ * {@link #CAPACITY} Zeilen, die ältesten fallen heraus - das sind mehr, als der Verlauf hält (höchstens 1000, {@code Chat Tabs > History lines}); eine Zeile, die aus dem Gedächtnis fiel,
+ * wird wieder wie eine unveränderte gelesen. Beim Ende der Verbindung wird alles vergessen ({@link ChatTabs#reset()}), denn dann ist auch der Verlauf leer.
  */
 final class ChatLineMemory {
 
-    /** So viele umgeschriebene Zeilen werden gemerkt (der Verlauf haelt hoechstens 1000 Zeilen) */
+    /** So viele umgeschriebene Zeilen werden gemerkt (der Verlauf hält höchstens 1000 Zeilen) */
     static final int CAPACITY = 2000;
 
     private static final Map<String, ChatLineKind> KINDS = new LinkedHashMap<>() {

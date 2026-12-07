@@ -4,11 +4,11 @@ import com.shokiteufel.shokimod.data.ModConstants;
 import java.util.List;
 
 /**
- * Gebiet, Server-ID und Spielart aus den Zeilen, die Hypixel liefert. Rein (keine Minecraft-Klassen), damit ein Mitschnitt es pruefen kann.
+ * Gebiet, Server-ID und Spielart aus den Zeilen, die Hypixel liefert. Rein (keine Minecraft-Klassen), damit ein Mitschnitt es prüfen kann.
  *
- * <p>Hypixel legt Gebiet und Server als Anzeigenamen unsichtbarer Eintraege in die Tab-Liste ("Area: Garden", "Server: mini123A") und
+ * <p>Hypixel legt Gebiet und Server als Anzeigenamen unsichtbarer Einträge in die Tab-Liste ("Area: Garden", "Server: mini123A") und
  * wiederholt sie etwa jede Sekunde; die Spielart steht im Titel der Seitenleiste ("SKYBLOCK"). Der {@link LocationScanner} bekommt sie aus
- * den Paketen (Anzeigename geaendert, Seitenleiste geaendert) und tastet nur noch ab, solange keine Pakete kommen.
+ * den Paketen (Anzeigename geändert, Seitenleiste geändert) und tastet nur noch ab, solange keine Pakete kommen.
  */
 final class Standort {
 
@@ -29,7 +29,7 @@ final class Standort {
         return hinter(zeile, ModConstants.TAB_SERVER_PREFIX);
     }
 
-    /** Sagt die Zeile etwas ueber den Standort? Billige Vorpruefung, ehe jemand etwas daraus macht. */
+    /** Sagt die Zeile etwas über den Standort? Billige Vorprüfung, ehe jemand etwas daraus macht. */
     static boolean istStandortZeile(String zeile) {
         return gebiet(zeile) != null || serverId(zeile) != null;
     }

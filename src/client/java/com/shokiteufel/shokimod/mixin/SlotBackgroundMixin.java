@@ -25,9 +25,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Ein Untergrund hinter dem Stueck in einem Slot - vor dem Zeichnen des Stuecks, damit es oben liegt.
+ * Ein Untergrund hinter dem Stück in einem Slot - vor dem Zeichnen des Stücks, damit es oben liegt.
  *
- * Dieselbe Stelle, die Feesh nimmt: in {@code extractSlot} der Aufruf, der das Stueck zeichnet. Sie ist in
+ * Dieselbe Stelle, die Feesh nimmt: in {@code extractSlot} der Aufruf, der das Stück zeichnet. Sie ist in
  * 26.1, 26.2 und 26.3 dieselbe (am Bytecode nachgesehen). Der Mixin zeichnet nur und greift nicht ein.
  */
 @Mixin(AbstractContainerScreen.class)
@@ -38,13 +38,13 @@ public abstract class SlotBackgroundMixin {
                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
     private void shokimod$beforeItem(GuiGraphicsExtractor graphics, Slot slot, int x, int y, CallbackInfo ci) {
         TrashBooks.onSlot(graphics, slot);
-        // Inventory > Bazaar: Purchase helper und Order helper markieren Plaetze des Behaelters
+        // Inventory > Bazaar: Purchase helper und Order helper markieren Plätze des Behälters
         WindowHighlights.onSlot(graphics, slot);
-        // Inventory > NPC Shop Values: das Stueck, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet auf
+        // Inventory > NPC Shop Values: das Stück, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet auf
         ShopValues.onSlot(graphics, slot);
         // Inventory > Sack value: der Posten, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet im Sack auf
         SackValue.onSlot(graphics, slot);
-        // Inventory > Sack overview: im Menue "Sack of Sacks" der Knopf eines Sacks, der noch nie geoeffnet wurde, rot hinterlegt
+        // Inventory > Sack overview: im Menü "Sack of Sacks" der Knopf eines Sacks, der noch nie geöffnet wurde, rot hinterlegt
         SackOverview.onSlot(graphics, slot);
         // Inventory > Hunting Box value: der Shard, auf dessen Zeile in der Liste der Zeiger liegt, leuchtet in der Box auf
         HuntingBoxValue.onSlot(graphics, slot);
@@ -53,20 +53,20 @@ public abstract class SlotBackgroundMixin {
     }
 
     /**
-     * Nach dem Stueck, noch vor der Beschreibung: Der gesperrte Knopf im Fenster eines Besuchers wird abgedunkelt, der bessere bekommt einen Rand. Das liegt hier und nicht
-     * nach dem ganzen Fenster, weil die Beschreibung (Tooltip) am Ende des Fensters gezeichnet wird - was danach kaeme, laege ueber ihrem Text (bis 2.5.15 ein graues
+     * Nach dem Stück, noch vor der Beschreibung: Der gesperrte Knopf im Fenster eines Besuchers wird abgedunkelt, der bessere bekommt einen Rand. Das liegt hier und nicht
+     * nach dem ganzen Fenster, weil die Beschreibung (Tooltip) am Ende des Fensters gezeichnet wird - was danach käme, läge über ihrem Text (bis 2.5.15 ein graues
      * Quadrat auf "Accept Offer"). Dieselbe Methode wie oben, dieselbe Signatur (in 26.1, 26.2 und 26.3 am Bytecode nachgesehen); RETURN gibt es in jeder Methode.
      */
     @Inject(method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V", at = @At("RETURN"))
     private void shokimod$afterSlot(GuiGraphicsExtractor graphics, Slot slot, int x, int y, CallbackInfo ci) {
         VisitorWindow.onSlotDrawn(graphics, slot);
-        // Inventory > Bazaar > Order icons: das kleine Zeichen oben links im Platz, ueber dem Stueck
+        // Inventory > Bazaar > Order icons: das kleine Zeichen oben links im Platz, über dem Stück
         WindowHighlights.onSlotDrawn(graphics, slot);
         // Inventory > Book level: die Stufe eines verzauberten Buches, unten rechts im Platz
         BookLevels.onSlotDrawn(graphics, slot);
         // Inventory > Pet level number: die Stufe eines Pets, das noch nicht fertig ist, unten rechts im Platz
         PetLevelNumbers.onSlotDrawn(graphics, slot);
-        // Inventory > Auction duration: der Knopf fuer die laengste Zeit auf dem leeren Platz neben "Custom Duration"
+        // Inventory > Auction duration: der Knopf für die längste Zeit auf dem leeren Platz neben "Custom Duration"
         AuctionDuration.onSlotDrawn(graphics, slot);
         // Inventory > Bazaar > Custom icons: "Buy" oder "Sell" auf dem Zettel statt der Karte
         BazaarCustomIcons.onSlotDrawn(graphics, slot);

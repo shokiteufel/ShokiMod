@@ -28,19 +28,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Stufe und Fortschritt der Faehigkeit, die gerade Erfahrung bekommt - samt Overflow ueber die Obergrenze hinaus.
+ * Stufe und Fortschritt der Fähigkeit, die gerade Erfahrung bekommt - samt Overflow über die Obergrenze hinaus.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, "Skill Progress", {@code SkillApi}, {@code SkillProgress}, {@code SkillTooltip}). Von dort stammt die Regel:
  * <ul>
- * <li>Die Aktionsleiste schreibt bei jedem Zugewinn "+3.5 Mining (12,345/40,000)" - Stand und Preis der naechsten Stufe - oder
- * "+1.1 Mining (48.39%)". Aus dem Preis der naechsten Stufe folgt die Stufe (die Tabelle der Preise ist eindeutig), aus der Prozentform
+ * <li>Die Aktionsleiste schreibt bei jedem Zugewinn "+3.5 Mining (12,345/40,000)" - Stand und Preis der nächsten Stufe - oder
+ * "+1.1 Mining (48.39%)". Aus dem Preis der nächsten Stufe folgt die Stufe (die Tabelle der Preise ist eindeutig), aus der Prozentform
  * die Stufe aus dem Widget der Tab-Liste ("Farming 35: 12.4%").</li>
- * <li>Bei einer vollen Faehigkeit steht als Ziel 0 und als Stand die Erfahrung ueber der Obergrenze; zur Gesamterfahrung kommt dann die Erfahrung bis zur Obergrenze.</li>
- * <li>Das Menue der Faehigkeiten ("Your Skills") liefert den Stand, bevor die erste Erfahrung kommt.</li>
- * <li>Overflow: Stufen ueber der Obergrenze zaehlen weiter ({@link SkillLevels}).</li>
+ * <li>Bei einer vollen Fähigkeit steht als Ziel 0 und als Stand die Erfahrung über der Obergrenze; zur Gesamterfahrung kommt dann die Erfahrung bis zur Obergrenze.</li>
+ * <li>Das Menü der Fähigkeiten ("Your Skills") liefert den Stand, bevor die erste Erfahrung kommt.</li>
+ * <li>Overflow: Stufen über der Obergrenze zählen weiter ({@link SkillLevels}).</li>
  * </ul>
- * Die Umsetzung ist eigene Arbeit: Java, die Anzeige in zwei Kaesten des HUD-Editors, die Zahlen in der Mod-Einstellung gespeichert, eigener
- * Wortlaut und eigene Tests. Nicht uebernommen sind die Zeile mit allen Faehigkeiten, die Zeit bis zur naechsten Stufe, die Wunschstufe und die
+ * Die Umsetzung ist eigene Arbeit: Java, die Anzeige in zwei Kästen des HUD-Editors, die Zahlen in der Mod-Einstellung gespeichert, eigener
+ * Wortlaut und eigene Tests. Nicht übernommen sind die Zeile mit allen Fähigkeiten, die Zeit bis zur nächsten Stufe, die Wunschstufe und die
  * Erfahrung aus Geschenken (Jerry-Box, Lily-Splosion).
  */
 public final class SkillProgress {
@@ -63,13 +63,13 @@ public final class SkillProgress {
     private static final String SKILLS_MENU = "Your Skills";
     /** So lange bleibt das Feld nach einem Zugewinn stehen */
     public static final long SHOW_MILLIS = 3_000L;
-    /** Der Preis der naechsten Stufe jenseits der Tabelle, wenn die Tab-Liste nichts anderes sagt (SkyHanni: 7,6 Mio.) */
+    /** Der Preis der nächsten Stufe jenseits der Tabelle, wenn die Tab-Liste nichts anderes sagt (SkyHanni: 7,6 Mio.) */
     private static final long FALLBACK_NEXT_COST = 7_600_000L;
     private static final long SAVE_EVERY_MILLIS = 60_000L;
     private static final int MENU_WAIT_TICKS = 20;
     private static final int MAX_STACK_COUNT = 99_999;
 
-    /** Was ein gelesener Zugewinn geaendert hat */
+    /** Was ein gelesener Zugewinn geändert hat */
     record Update(Skill skill, SkillInfo info, int oldOverflowLevel, boolean overflowLevelUp) {
     }
 
@@ -79,9 +79,9 @@ public final class SkillProgress {
     private static long savedAt = 0L;
     private static String menuTitle = null;
     private static int menuTicks = 0;
-    /** Zaehlt jede Aenderung, damit der Kasten sich genau dann neu baut */
+    /** Zählt jede Änderung, damit der Kasten sich genau dann neu baut */
     private static int version = 0;
-    /** Zaehlt mit jedem Tick - nach ihr baut sich der Balken im Regenbogen neu */
+    /** Zählt mit jedem Tick - nach ihr baut sich der Balken im Regenbogen neu */
     private static long tickClock = 0L;
 
     private SkillProgress() {
@@ -98,7 +98,7 @@ public final class SkillProgress {
 
     // ------------------------------------------------------------------ Zustand
 
-    /** Die Faehigkeit, die zuletzt Erfahrung bekam - aus dieser Sitzung oder, solange keine kam, aus der Einstellung */
+    /** Die Fähigkeit, die zuletzt Erfahrung bekam - aus dieser Sitzung oder, solange keine kam, aus der Einstellung */
     public static Skill activeSkill() {
         if (active == null) active = Skill.byName(cfg().lastSkill);
         return active;
@@ -117,7 +117,7 @@ public final class SkillProgress {
         return tickClock;
     }
 
-    /** Der gelesene Stand einer Faehigkeit, oder null, wenn noch nichts gelesen wurde */
+    /** Der gelesene Stand einer Fähigkeit, oder null, wenn noch nichts gelesen wurde */
     public static SkillInfo infoOf(Skill skill) {
         if (skill == null) return null;
         SkillInfo info = cfg().skills.get(key(skill));
@@ -128,7 +128,7 @@ public final class SkillProgress {
         return skill.displayName().toLowerCase(Locale.ROOT);
     }
 
-    /** Fuer die Probe: alles vergessen */
+    /** Für die Probe: alles vergessen */
     static void resetForTest() {
         active = null;
         lastUpdateAt = 0L;
@@ -162,7 +162,7 @@ public final class SkillProgress {
 
     // ------------------------------------------------------------------ Hide in action bar
 
-    /** Ist dieser Teil der Aktionsleiste (ohne Farbcodes, ohne Randleerzeichen) der Zugewinn einer bekannten Faehigkeit: "+881.8 Fishing (99.61%)" oder "(1,234/0)"? */
+    /** Ist dieser Teil der Aktionsleiste (ohne Farbcodes, ohne Randleerzeichen) der Zugewinn einer bekannten Fähigkeit: "+881.8 Fishing (99.61%)" oder "(1,234/0)"? */
     static boolean isGainSegment(String part) {
         if (part == null) return false;
         Matcher fraction = FRACTION.matcher(part);
@@ -176,13 +176,13 @@ public final class SkillProgress {
     }
 
     /**
-     * Schneidet den Zugewinn der Faehigkeit aus dem Text einer Aktionsleiste - "Hide in action bar". Die Leiste ist Text MIT Farbcodes ({@code §3+881.8 Fishing (99.61%)});
+     * Schneidet den Zugewinn der Fähigkeit aus dem Text einer Aktionsleiste - "Hide in action bar". Die Leiste ist Text MIT Farbcodes ({@code §3+881.8 Fishing (99.61%)});
      * erkannt wird der Zugewinn im Klartext (zwei oder mehr Leerzeichen trennen die Teile, wie beim Lesen in {@link #apply}), entfernt wird er samt seinen Farbcodes und den
      * Leerzeichen davor, und der Rest wird getrimmt. Alles andere (Leben, Mana, Defense ...) bleibt mit seinen Codes. Steht kein Zugewinn darin, kommt derselbe Text
-     * (dieselbe Zeichenkette) zurueck.
+     * (dieselbe Zeichenkette) zurück.
      *
-     * Die Idee ist SkyHannis ({@code SkillProgress.onActionBar}: das Stueck mit Leerzeichen davor entfernen, dann trimmen); dort wird nach einem Muster mit
-     * Farbcodes zwischen den Zeichen gesucht, hier ueber die Zuordnung Klartext-Stelle zu Stelle im Text mit Codes.
+     * Die Idee ist SkyHannis ({@code SkillProgress.onActionBar}: das Stück mit Leerzeichen davor entfernen, dann trimmen); dort wird nach einem Muster mit
+     * Farbcodes zwischen den Zeichen gesucht, hier über die Zuordnung Klartext-Stelle zu Stelle im Text mit Codes.
      */
     public static String stripSkillGain(String legacyText) {
         if (legacyText == null || legacyText.indexOf('+') < 0) return legacyText;
@@ -225,20 +225,20 @@ public final class SkillProgress {
             int[] part = gains.get(g);
             int start = at[part[0]];
             int end = at[part[1] - 1] + 1;
-            // Die Codes unmittelbar vor dem Stueck gehoeren zu ihm, dann die Leerzeichen davor
+            // Die Codes unmittelbar vor dem Stück gehören zu ihm, dann die Leerzeichen davor
             while (start >= 2 && legacyText.charAt(start - 2) == '§' && isCodeLetter(legacyText.charAt(start - 1))) start -= 2;
             while (start > 0 && Character.isWhitespace(legacyText.charAt(start - 1))) start--;
             out.delete(start, end);
         }
-        // Stand der Zugewinn vorn, bleiben die Leerzeichen dahinter - sie liegen hinter den Codes, die nicht zu ihm gehoerten
+        // Stand der Zugewinn vorn, bleiben die Leerzeichen dahinter - sie liegen hinter den Codes, die nicht zu ihm gehörten
         String rest = out.toString().replaceFirst("^((?:§[0-9a-fk-orA-FK-OR])*)\\s+", "$1");
         return rest.trim();
     }
 
     /**
-     * Liest eine Aktionsleiste und aendert den Stand der betroffenen Faehigkeit in {@code store}. Null, wenn nichts Passendes darin steht.
+     * Liest eine Aktionsleiste und ändert den Stand der betroffenen Fähigkeit in {@code store}. Null, wenn nichts Passendes darin steht.
      *
-     * @param tabLines die Tab-Liste ohne Farbcodes - gebraucht fuer die Prozentform, die die Stufe nicht nennt
+     * @param tabLines die Tab-Liste ohne Farbcodes - gebraucht für die Prozentform, die die Stufe nicht nennt
      */
     static Update apply(String plain, List<String> tabLines, Map<String, SkillInfo> store) {
         for (String part : PART_SPLIT.split(plain.trim())) {
@@ -263,13 +263,13 @@ public final class SkillProgress {
         return store.computeIfAbsent(skill.displayName().toLowerCase(Locale.ROOT), k -> new SkillInfo());
     }
 
-    /** "(12,345/40,000)": Stand und Preis der naechsten Stufe - daraus die Stufe, dann die Gesamterfahrung */
+    /** "(12,345/40,000)": Stand und Preis der nächsten Stufe - daraus die Stufe, dann die Gesamterfahrung */
     private static Update fromFraction(Skill skill, Map<String, SkillInfo> store, String gained, String currentText, String neededText) {
         Long current = SkillLevels.parseAmount(currentText);
         Long needed = SkillLevels.parseAmount(neededText);
         if (current == null || needed == null) return null;
         SkillInfo info = infoIn(store, skill);
-        // Bei einer vollen Faehigkeit steht das Ziel auf 0 - dann gibt es keine "naechste Stufe" abzuziehen
+        // Bei einer vollen Fähigkeit steht das Ziel auf 0 - dann gibt es keine "nächste Stufe" abzuziehen
         int minus = needed == 0L ? 0 : 1;
         int costLevel = SkillLevels.levelWithCost(needed);
         if (costLevel < 0) costLevel = skill.maxLevel();
@@ -291,7 +291,7 @@ public final class SkillProgress {
         return new Update(skill, info, oldOverflow, up);
     }
 
-    /** "(48.39%)": die Stufe steht im Widget der Tab-Liste, der Fortschritt in Prozent der naechsten Stufe */
+    /** "(48.39%)": die Stufe steht im Widget der Tab-Liste, der Fortschritt in Prozent der nächsten Stufe */
     private static Update fromPercent(Skill skill, Map<String, SkillInfo> store, String gained, String progressText, List<String> tabLines) {
         double percent;
         try {
@@ -310,7 +310,7 @@ public final class SkillProgress {
                 percentFound = true;
                 break;
             }
-            // "Farming 60: MAX": ueber die Obergrenze sagt die Prozentform nichts Verlaessliches - die Bruchform ("(.../0)") dagegen schon
+            // "Farming 60: MAX": über die Obergrenze sagt die Prozentform nichts Verlässliches - die Bruchform ("(.../0)") dagegen schon
             Matcher tm = TAB_MAX.matcher(line);
             if (tm.matches() && tm.group("type").equals(skill.displayName())) return null;
             Matcher tf = TAB_FRACTION.matcher(line);
@@ -344,7 +344,7 @@ public final class SkillProgress {
         return finish(skill, info, level, xpNow, xpMax, total, gained);
     }
 
-    /** Die Felder setzen und den Overflow rechnen; {@code total} ist die gesamte Erfahrung, nicht die ueber der Obergrenze */
+    /** Die Felder setzen und den Overflow rechnen; {@code total} ist die gesamte Erfahrung, nicht die über der Obergrenze */
     private static Update finish(Skill skill, SkillInfo info, int level, long xpNow, long xpMax, long total, String gained) {
         SkillLevels.Level calc = SkillLevels.calculate(total, skill.maxLevel());
         int oldOverflow = info.overflowLevel;
@@ -361,16 +361,16 @@ public final class SkillProgress {
         return new Update(skill, info, oldOverflow, up);
     }
 
-    // ------------------------------------------------------------------ das Menue der Faehigkeiten
+    // ------------------------------------------------------------------ das Menü der Fähigkeiten
 
-    /** Ein Gegenstand des Menues: sein Name und die Zeilen darunter, beides ohne Farbcodes */
+    /** Ein Gegenstand des Menüs: sein Name und die Zeilen darunter, beides ohne Farbcodes */
     record MenuItem(String name, List<String> lore) {
     }
 
     /**
-     * Liest einen Gegenstand des Menues "Your Skills": Name "Mining XIV" (Faehigkeit und Stufe als roemische Zahl) und die Zeilen
-     * "Progress to Level XV: 48.4%" und darunter "12,345/40,000" - oder, bei einer vollen Faehigkeit, "Max Skill level reached!" und darunter
-     * die gesamte Erfahrung. Null, wenn es kein Eintrag einer Faehigkeit ist.
+     * Liest einen Gegenstand des Menüs "Your Skills": Name "Mining XIV" (Fähigkeit und Stufe als römische Zahl) und die Zeilen
+     * "Progress to Level XV: 48.4%" und darunter "12,345/40,000" - oder, bei einer vollen Fähigkeit, "Max Skill level reached!" und darunter
+     * die gesamte Erfahrung. Null, wenn es kein Eintrag einer Fähigkeit ist.
      */
     static Skill readMenuItem(MenuItem item, Map<String, SkillInfo> store) {
         List<String> lore = item.lore();
@@ -408,7 +408,7 @@ public final class SkillProgress {
         return null;
     }
 
-    /** Eine volle Faehigkeit: die Zahl im Menue ist die gesamte Erfahrung */
+    /** Eine volle Fähigkeit: die Zahl im Menü ist die gesamte Erfahrung */
     private static void menuMax(Skill skill, SkillInfo info, int level, long totalXp) {
         long atCap = SkillLevels.xpRequiredForLevel(skill.maxLevel());
         SkillLevels.Level calc = SkillLevels.calculate(totalXp, skill.maxLevel());
@@ -443,7 +443,7 @@ public final class SkillProgress {
             return;
         }
         long now = System.currentTimeMillis();
-        // Was gelesen wurde, wird hoechstens einmal je Minute gespeichert (und beim Beenden) - die Leiste kommt in jedem Tick
+        // Was gelesen wurde, wird höchstens einmal je Minute gespeichert (und beim Beenden) - die Leiste kommt in jedem Tick
         if (dirty && now - savedAt >= SAVE_EVERY_MILLIS) {
             dirty = false;
             savedAt = now;
@@ -462,7 +462,7 @@ public final class SkillProgress {
             menuTitle = title;
             menuTicks = 0;
         }
-        // Eine Sekunde nach dem Oeffnen einmal lesen: der Server liefert die Plaetze kurz nach dem Fenster
+        // Eine Sekunde nach dem Öffnen einmal lesen: der Server liefert die Plätze kurz nach dem Fenster
         if (menuTicks >= 0 && ++menuTicks >= MENU_WAIT_TICKS) {
             menuTicks = -1;
             readMenu(client, screen);
@@ -486,7 +486,7 @@ public final class SkillProgress {
         }
     }
 
-    /** Die Zahl auf dem Gegenstand ist die Stufe (mit Overflow): im Menue ist sie sonst 1 */
+    /** Die Zahl auf dem Gegenstand ist die Stufe (mit Overflow): im Menü ist sie sonst 1 */
     private static void applyStackSizes(Minecraft client, AbstractContainerScreen<?> screen) {
         for (Slot slot : screen.getMenu().slots) {
             if (slot.container == client.player.getInventory()) continue;
@@ -502,7 +502,7 @@ public final class SkillProgress {
         }
     }
 
-    // ------------------------------------------------------------------ Tooltips im Menue
+    // ------------------------------------------------------------------ Tooltips im Menü
 
     private static void adjustTooltip(ItemStack stack, List<Component> lines) {
         if (!FeatureGate.skillProgress() || !cfg().overflow.inSkillMenuTooltip) return;
@@ -528,8 +528,8 @@ public final class SkillProgress {
     }
 
     /**
-     * Die Zeilen des Tooltips mit dem Overflow: "Max Skill level reached!" wird zum Fortschritt zur naechsten Stufe, darunter steht der Balken mit
-     * den Zahlen und die Erfahrung ueber der Obergrenze. Null, wenn die Faehigkeit noch nicht voll ist (dann gilt der Tooltip des Spiels).
+     * Die Zeilen des Tooltips mit dem Overflow: "Max Skill level reached!" wird zum Fortschritt zur nächsten Stufe, darunter steht der Balken mit
+     * den Zahlen und die Erfahrung über der Obergrenze. Null, wenn die Fähigkeit noch nicht voll ist (dann gilt der Tooltip des Spiels).
      */
     static List<Component> overflowTooltip(List<String> plain, List<Component> original, Skill skill, SkillInfo info, boolean roman) {
         int at = -1;
@@ -561,7 +561,7 @@ public final class SkillProgress {
 
     // ------------------------------------------------------------------ Text
 
-    /** Ein Balken aus Zeichen fuer den Tooltip: zwanzig Stellen, soviel davon grün wie der Anteil */
+    /** Ein Balken aus Zeichen für den Tooltip: zwanzig Stellen, soviel davon grün wie der Anteil */
     static String bar(double fraction) {
         int filled = (int) Math.round(Math.max(0.0, Math.min(1.0, fraction)) * 20);
         return "§2§m" + " ".repeat(filled) + "§f§m" + " ".repeat(20 - filled) + "§r";
@@ -608,7 +608,7 @@ public final class SkillProgress {
         return sb.toString();
     }
 
-    /** Wie viele Handlungen von der Groesse des letzten Zugewinns noch bis zur naechsten Stufe fehlen */
+    /** Wie viele Handlungen von der Größe des letzten Zugewinns noch bis zur nächsten Stufe fehlen */
     static String actionsLeft(String lastGain, long max, long cur) {
         if (lastGain != null && !lastGain.isEmpty()) {
             try {
@@ -624,7 +624,7 @@ public final class SkillProgress {
         return "§6∞ Left";
     }
 
-    // ------------------------------------------------------------------ Meldung bei einer neuen Stufe ueber der Obergrenze
+    // ------------------------------------------------------------------ Meldung bei einer neuen Stufe über der Obergrenze
 
     private static void announceLevelUp(Skill skill, int oldLevel, int newLevel) {
         Minecraft client = Minecraft.getInstance();

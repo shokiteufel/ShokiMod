@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  * DisplayMode.SEE_THROUGH はFOGバインドグループを持たないため、
  * ここで描画モードを差し替えて霧の影響を受けないようにする。
  */
-// 26.2: Der Text laeuft nicht mehr ueber DrawableGizmoPrimitives$Group#renderTexts,
-// sondern ueber den Glyph-Besucher des GizmoFeatureRenderer
+// 26.2: Der Text läuft nicht mehr über DrawableGizmoPrimitives$Group#renderTexts,
+// sondern über den Glyph-Besucher des GizmoFeatureRenderer
 @Mixin(targets = "net.minecraft.client.renderer.feature.GizmoFeatureRenderer$1")
 public class GizmoTextFogMixin {
 

@@ -22,7 +22,7 @@ class KartenGeometrieTest {
         // zwischen Raum (0,0) und Raum (2,0)
         assertArrayEquals(new int[] {0, 16, 16, 4}, KartenGeometrie.rechteck(1, 0, false));
         assertArrayEquals(new int[] {5, 16, 6, 4}, KartenGeometrie.rechteck(1, 0, true));
-        // die Kreuzung von vier Raeumen
+        // die Kreuzung von vier Räumen
         assertArrayEquals(new int[] {16, 16, 4, 4}, KartenGeometrie.rechteck(1, 1, false));
     }
 
@@ -42,7 +42,7 @@ class KartenGeometrieTest {
         raster.set(2 * 11 + 2, Kachel.raum(Raster.weltX(2), Raster.weltZ(2), RaumDaten.unbekannt(RaumTyp.NORMAL)));
         int[] box = KartenGeometrie.begrenzung(raster);
         assertArrayEquals(new int[] {20, 20, 36, 36}, box);
-        // 16 Punkte breit, in der Mitte der 128: (128-16)/2 = 56, abzueglich der eigenen Lage 20
+        // 16 Punkte breit, in der Mitte der 128: (128-16)/2 = 56, abzüglich der eigenen Lage 20
         assertArrayEquals(new int[] {36, 36}, KartenGeometrie.verschiebung(box));
     }
 
@@ -56,7 +56,7 @@ class KartenGeometrieTest {
         // der Raum links oben beginnt bei Block -201 (Mitte -185) und liegt bei 0 bis 16
         assertEquals(0f, KartenGeometrie.weltZuLeinwand(-201), 0.001f);
         assertEquals(10f, KartenGeometrie.weltZuLeinwand(-185), 0.001f);
-        // der naechste Raum beginnt 32 Bloecke weiter bei 20
+        // der nächste Raum beginnt 32 Blöcke weiter bei 20
         assertEquals(20f, KartenGeometrie.weltZuLeinwand(-169), 0.001f);
     }
 }

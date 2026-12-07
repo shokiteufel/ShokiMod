@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Welche Waren sind Pet Items (Tier Boost, Textbook, Lucky Clover ...)? Der Kern braucht das fuer den Tausch: Ein Pet Item bekommt das Pet
- * durch Rechtsklick auf das Pet in der Welt und wird dabei verbraucht; das alte kommt zurueck ins Inventar, ohne Chatzeile, ohne Klick und
+ * Welche Waren sind Pet Items (Tier Boost, Textbook, Lucky Clover ...)? Der Kern braucht das für den Tausch: Ein Pet Item bekommt das Pet
+ * durch Rechtsklick auf das Pet in der Welt und wird dabei verbraucht; das alte kommt zurück ins Inventar, ohne Chatzeile, ohne Klick und
  * ohne Mob-Tod davor - es sah aus wie ein Fund und stand im Profit-Tracker.
  *
  * <p>Erkannt wird ein Pet Item an der Kennung ({@code PET_ITEM_...}) oder an der letzten Zeile der Beschreibung ("LEGENDARY PET ITEM"). Viele
@@ -27,14 +27,14 @@ public final class PetItems {
         return id != null && (id.startsWith("PET_ITEM_") || GELERNT.contains(id));
     }
 
-    /** Muss die Beschreibung dieser Ware noch gelesen werden? Nein, wenn sie schon als Pet Item gilt oder schon geprueft wurde */
+    /** Muss die Beschreibung dieser Ware noch gelesen werden? Nein, wenn sie schon als Pet Item gilt oder schon geprüft wurde */
     public static boolean lesenNoetig(String id) {
         return id != null && !id.startsWith("PET_ITEM_") && !GELERNT.contains(id) && !GEPRUEFT.contains(id);
     }
 
     /**
      * Die letzte Zeile der Beschreibung einer Ware: "LEGENDARY PET ITEM" macht sie zum Pet Item. Zeilen mit Farbcodes sind erlaubt.
-     * Ein Pet selbst ("LEGENDARY PET") und alles andere zaehlt nicht.
+     * Ein Pet selbst ("LEGENDARY PET") und alles andere zählt nicht.
      */
     public static void pruefen(String id, String letzteZeile) {
         if (id == null) {
@@ -50,7 +50,7 @@ public final class PetItems {
         GEPRUEFT.add(id);
     }
 
-    /** Heisst die Zeile "<SELTENHEIT> PET ITEM"? */
+    /** Heißt die Zeile "<SELTENHEIT> PET ITEM"? */
     static boolean beschriftung(String zeile) {
         if (zeile == null) {
             return false;
@@ -59,7 +59,7 @@ public final class PetItems {
         return s.endsWith(" PET ITEM");
     }
 
-    /** Fuer Tests: alles Gelernte vergessen */
+    /** Für Tests: alles Gelernte vergessen */
     static void vergessen() {
         GELERNT.clear();
         GEPRUEFT.clear();

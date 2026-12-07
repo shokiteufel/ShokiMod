@@ -22,9 +22,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *       Warteschlange des Haupt-Threads gestellt hat; wenn nicht, bringt {@link PaketDirekt} es als eigenen Eintrag dorthin.</li>
  *   <li>{@code sendPacket}: die eine Stelle, durch die jedes gesendete Paket geht. Meldet es an {@link PaketAusgang}.</li>
  * </ul>
- * Zusammen mit {@code ListenerAndPacketMixin} und {@code PacketProcessorMixin} gehoert das zu den Dateien, die je
- * Minecraft-Version anders sein koennen. Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0): Passt eine Stelle
- * in einer anderen Version nicht, laeuft die Mod ohne diesen Weg weiter und die Diagnose meldet es.
+ * Zusammen mit {@code ListenerAndPacketMixin} und {@code PacketProcessorMixin} gehört das zu den Dateien, die je
+ * Minecraft-Version anders sein können. Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0): Passt eine Stelle
+ * in einer anderen Version nicht, läuft die Mod ohne diesen Weg weiter und die Diagnose meldet es.
  */
 @Mixin(Connection.class)
 public abstract class ConnectionMixin {

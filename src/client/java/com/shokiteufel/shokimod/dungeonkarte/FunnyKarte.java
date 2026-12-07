@@ -29,17 +29,17 @@ import java.util.Map;
 /**
  * Die Funny Map: der ganze Dungeon auf einer Karte, ab den ersten Sekunden.
  *
- * Im Dungeon viermal je Sekunde: der {@link WeltScanner} liest aus den Chunks, die der Server schon geschickt hat, die Raeume und Tueren
+ * Im Dungeon viermal je Sekunde: der {@link WeltScanner} liest aus den Chunks, die der Server schon geschickt hat, die Räume und Türen
  * ins {@link Raster} - bis alle Chunks da waren und nichts Neues mehr kam, dann ruht er (wie bei NoammAddons); die Karte, die Hypixel in den
- * Hotbar-Platz 9 legt, liefert den Zustand (entdeckt, geraeumt ...) und wird nur gelesen, wenn ein Kartenpaket kam ({@link KartenTakt}).
+ * Hotbar-Platz 9 legt, liefert den Zustand (entdeckt, geräumt ...) und wird nur gelesen, wenn ein Kartenpaket kam ({@link KartenTakt}).
  * Gezeichnet wird in {@link FunnyKarteHud}. Es wird nichts angefordert und nichts gesendet: nur gelesen, was ohnehin da ist.
  *
  * Der Dungeon wird wie bei "Hide Players" erkannt (Tab-Liste "Dungeon: Catacombs", Seitenleiste "The Catacombs (F5)"); das Stockwerk
- * steht in der Klammer der Seitenleiste. Mit NoammAddons wird dessen Platz und Groesse gelesen (alle 30 Sekunden neu, die Datei ist klein).
+ * steht in der Klammer der Seitenleiste. Mit NoammAddons wird dessen Platz und Größe gelesen (alle 30 Sekunden neu, die Datei ist klein).
  */
 public final class FunnyKarte {
 
-    /** Ausserhalb dieses Rechtecks (Bloecke) steht man nicht mehr im Raster, sondern im Boss-Raum oder sonst wo */
+    /** Außerhalb dieses Rechtecks (Blöcke) steht man nicht mehr im Raster, sondern im Boss-Raum oder sonst wo */
     private static final int BOSS_GRENZE_MIN = Raster.START - 40;
     private static final int BOSS_GRENZE_MAX = Raster.START + 10 * (Raster.RAUM / 2) + 40;
 
@@ -77,7 +77,7 @@ public final class FunnyKarte {
         }
     }
 
-    // ------------------------------------------------------------------ fuer die Anzeige
+    // ------------------------------------------------------------------ für die Anzeige
 
     public static Raster raster() {
         return RASTER;
@@ -91,7 +91,7 @@ public final class FunnyKarte {
 
     /** Die Einstellungen von NoammAddons aus seiner Config (alle Werte der Dungeon Map), oder null */
     private static volatile KartenEinstellungen noammEinst;
-    /** Die eigenen Einstellungen, einmal je halbe Sekunde aus den Feldern gelesen (Lesen ueber Felder ist nicht gratis, gezeichnet wird 60-mal je Sekunde) */
+    /** Die eigenen Einstellungen, einmal je halbe Sekunde aus den Feldern gelesen (Lesen über Felder ist nicht gratis, gezeichnet wird 60-mal je Sekunde) */
     private static KartenEinstellungen eigene;
     private static long eigeneVon;
 
@@ -108,19 +108,19 @@ public final class FunnyKarte {
         long jetzt = System.nanoTime();
         if (eigene == null || jetzt - eigeneVon > 500_000_000L) {
             KartenEinstellungen neu = KartenEinstellungen.ausFeldern(ModConfig.INSTANCE.ikohS.dungeon.funnyMap);
-            // Gleiche Werte: dasselbe Objekt behalten. Wer daraus Gerechnetes merkt (das Kartenbild), erkennt eine Aenderung an der Identitaet
+            // Gleiche Werte: dasselbe Objekt behalten. Wer daraus Gerechnetes merkt (das Kartenbild), erkennt eine Änderung an der Identität
             if (eigene == null || !eigene.gleich(neu)) eigene = neu;
             eigeneVon = jetzt;
         }
         return eigene;
     }
 
-    /** Steht man im Boss-Raum (ausserhalb des Rasters)? Gilt nur im Dungeon und solange der Scan laeuft */
+    /** Steht man im Boss-Raum (außerhalb des Rasters)? Gilt nur im Dungeon und solange der Scan läuft */
     public static boolean imBoss() {
         return imDungeon && imBoss;
     }
 
-    /** Der Name des Raums, in dem diese Weltstelle liegt, oder null (nicht im Dungeon, Boss-Raum, ausserhalb, noch nicht erkannt) */
+    /** Der Name des Raums, in dem diese Weltstelle liegt, oder null (nicht im Dungeon, Boss-Raum, außerhalb, noch nicht erkannt) */
     public static String raumNameAn(double x, double z) {
         if (!imDungeon || imBoss) return null;
         int platz = SecretsLeiste.platz(x, z);
@@ -134,8 +134,8 @@ public final class FunnyKarte {
     }
 
     /**
-     * Die Plaetze des Raums, in dem diese Weltstelle liegt (fuer die Raum-Regel der Stern-Mobs), oder null, wenn der Raum nicht bekannt ist: nicht im
-     * Dungeon, im Boss-Raum, ausserhalb des Rasters oder vom Scan noch nicht erkannt. Gerechnet wird mit den gemerkten Raeumen des Rasters.
+     * Die Plätze des Raums, in dem diese Weltstelle liegt (für die Raum-Regel der Stern-Mobs), oder null, wenn der Raum nicht bekannt ist: nicht im
+     * Dungeon, im Boss-Raum, außerhalb des Rasters oder vom Scan noch nicht erkannt. Gerechnet wird mit den gemerkten Räumen des Rasters.
      */
     public static java.util.List<Integer> raumPlaetzeAn(double x, double z) {
         if (!imDungeon || imBoss) return null;
@@ -156,12 +156,12 @@ public final class FunnyKarte {
 
     /**
      * Die Lage der Karte von NoammAddons, oder null, wenn er nicht da ist oder keine Karte in seiner Config steht. Im Abgleich stehen seine Werte
-     * in den eigenen Feldern (dieselben Zahlen wie in seinem HUD-Editor, in seiner Referenzaufloesung).
+     * in den eigenen Feldern (dieselben Zahlen wie in seinem HUD-Editor, in seiner Referenzauflösung).
      */
     public static NoammLage.Lage noamm() {
         if (abgeglichen) {
             ModConfig.FunnyMapCategory c = ModConfig.INSTANCE.ikohS.dungeon.funnyMap;
-            // Dieselben Zahlen: dasselbe Objekt (die Karte fragt in jedem Bild, ein neues Objekt braucht es nur bei einer Aenderung)
+            // Dieselben Zahlen: dasselbe Objekt (die Karte fragt in jedem Bild, ein neues Objekt braucht es nur bei einer Änderung)
             NoammLage.Lage l = abgeglicheneLage;
             if (l == null || l.x() != c.x || l.y() != c.y || l.scale() != c.scale || l.extraInfo() != c.extraLine) {
                 l = new NoammLage.Lage(c.x, c.y, c.scale, c.extraLine);
@@ -187,8 +187,8 @@ public final class FunnyKarte {
     }
 
     /**
-     * Einmal je Sekunde: Die Karteneinstellungen von Noamm und die der Funny Map gleichen sich aus. Das gilt immer, wo man sie aendern kann, auch
-     * ausserhalb eines Dungeons und mit ausgeschalteter Karte. Ohne die Bruecke zu seiner Anzeige bleibt es beim Lesen seiner Datei (nur in
+     * Einmal je Sekunde: Die Karteneinstellungen von Noamm und die der Funny Map gleichen sich aus. Das gilt immer, wo man sie ändern kann, auch
+     * außerhalb eines Dungeons und mit ausgeschalteter Karte. Ohne die Brücke zu seiner Anzeige bleibt es beim Lesen seiner Datei (nur in
      * einem Dungeon mit eingeschalteter Karte).
      */
     private static void abgleichTakt() {
@@ -238,7 +238,7 @@ public final class FunnyKarte {
 
     // ------------------------------------------------------------------ Geheimnisse je Raum
 
-    /** Wie viele Geheimnisse je Raum schon gefunden sind: Schluessel ist der kleinste Platz des Raums; nur steigende Werte zaehlen */
+    /** Wie viele Geheimnisse je Raum schon gefunden sind: Schlüssel ist der kleinste Platz des Raums; nur steigende Werte zählen */
     private static final java.util.concurrent.ConcurrentHashMap<Integer, Integer> gefunden = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
@@ -282,8 +282,8 @@ public final class FunnyKarte {
     }
 
     private static void tick(Minecraft client) {
-        // Der Abgleich mit Noamm laeuft nur mit eingeschalteter Karte (von Haus aus aus: dann tut die Funny Map nichts), dafuer ausserhalb von
-        // SkyBlock und ausserhalb eines Dungeons, wo man ihre Einstellungen aendern kann
+        // Der Abgleich mit Noamm läuft nur mit eingeschalteter Karte (von Haus aus aus: dann tut die Funny Map nichts), dafür außerhalb von
+        // SkyBlock und außerhalb eines Dungeons, wo man ihre Einstellungen ändern kann
         if (client != null && client.level != null && FeatureGate.funnyMap() && ++abgleichTicks >= 20) {
             abgleichTicks = 0;
             try {
@@ -316,7 +316,7 @@ public final class FunnyKarte {
         if (ticks % 5 == 0) arbeiten(client);
     }
 
-    /** Lage der Noamm-Karte neu lesen, wenn seine Config seit dem letzten Mal geschrieben wurde; eine Zeile ins Log, wenn sich die Lage aendert */
+    /** Lage der Noamm-Karte neu lesen, wenn seine Config seit dem letzten Mal geschrieben wurde; eine Zeile ins Log, wenn sich die Lage ändert */
     private static void noammPruefen() {
         java.nio.file.Path ordner = FabricLoader.getInstance().getConfigDir();
         long stand = NoammLage.aenderungGemerkt(ordner);
@@ -355,7 +355,7 @@ public final class FunnyKarte {
     private static int letzterStand;
 
     private static void arbeiten(Minecraft client) {
-        // Das Dungeon log zaehlt, wie oft der Scan laeuft und fragt und wie oft sich das Raster aendert, und misst die Arbeit (ohne Log: nichts davon)
+        // Das Dungeon log zählt, wie oft der Scan läuft und fragt und wie oft sich das Raster ändert, und misst die Arbeit (ohne Log: nichts davon)
         long messung = DungeonLog.beginn();
         ClientWelt welt = new ClientWelt(client.level);
         boolean neu = scanner.durchgang(welt) > 0;
@@ -389,7 +389,7 @@ public final class FunnyKarte {
 
     /**
      * Die Mitspieler, auch die weit weg: Hypixel legt alle als Markierungen in die Karte. Die Tab-Liste sagt, wer im Dungeon ist und wer tot ist; die
-     * Markierung "player-N" gehoert dem N-ten lebenden Mitspieler (siehe {@link Mitspieler}). Gelesen wird nur, wenn die Karte gelesen wurde.
+     * Markierung "player-N" gehört dem N-ten lebenden Mitspieler (siehe {@link Mitspieler}). Gelesen wird nur, wenn die Karte gelesen wurde.
      */
     private static void mitspielerLesen(Minecraft client, MapItemSavedData daten) {
         Mitspieler.tabLesen(TabListScanner.lastLines(), client.getUser() == null ? null : client.getUser().getName());
@@ -403,8 +403,8 @@ public final class FunnyKarte {
     }
 
     /**
-     * Eine Zeile ins Log, wenn sich der Stand aendert: wie viele Raeume erkannt sind und welche Hashes die Tabelle nicht kennt. So
-     * sieht man nach einem Lauf, ob und welche Raeume in der Tabelle fehlen.
+     * Eine Zeile ins Log, wenn sich der Stand ändert: wie viele Räume erkannt sind und welche Hashes die Tabelle nicht kennt. So
+     * sieht man nach einem Lauf, ob und welche Räume in der Tabelle fehlen.
      */
     private static void protokollieren() {
         int[] z = RASTER.zaehleRaeume();
@@ -414,7 +414,7 @@ public final class FunnyKarte {
         zuletztGeloggt = stand;
         ShokiMod.LOGGER.info("[FunnyMap] floor {}: {} rooms recognised, {} only on the map, all chunks loaded: {}, hashes the table does not know (grid place -> hash): {}",
                 stockwerk == null ? "?" : stockwerk, z[0], z[1], scanner.alleChunksGeladen(), scanner.unbekannteKerne());
-        // Dieselbe Zeile ins Dungeon log (nur waehrend eines Laufs): so steht dort, welche Raeume der Tabelle fehlen
+        // Dieselbe Zeile ins Dungeon log (nur während eines Laufs): so steht dort, welche Räume der Tabelle fehlen
         if (DungeonLog.aktiv()) {
             DungeonLog.ereignis("rooms: floor " + (stockwerk == null ? "?" : stockwerk) + ", " + z[0] + " recognised, " + z[1]
                     + " only on the map, all chunks loaded: " + scanner.alleChunksGeladen() + ", unknown hashes (grid place -> hash): " + scanner.unbekannteKerne());

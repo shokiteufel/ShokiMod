@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet exp tooltip (2.9.7, Wunsch des Users: "eine Anzeige, wie viel EXP das Pet hat von Lvl 100, sobald man ueber ein Pet hovert und Shift drueckt"): die Daten des Pets, auf
+ * Pet exp tooltip (2.9.7, Wunsch des Users: "eine Anzeige, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt"): die Daten des Pets, auf
  * welche Stufe die Anzeige zielt, die Zeilen und wo sie in die Beschreibung kommen.
  */
 class PetExpTooltipTest {

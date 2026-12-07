@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Fuer "Chat > Tab Complete": Vor jeder Vorschlagsliste von Brigadier fragt die Mod, ob sie dazu etwas hat.
+ * Für "Chat > Tab Complete": Vor jeder Vorschlagsliste von Brigadier fragt die Mod, ob sie dazu etwas hat.
  *
  * Der Weg ist der von SkyHanni ({@code MixinCommandDispatcher}): Die Chat-Eingabe ruft {@code getCompletionSuggestions(parse, cursor)}; hat
- * {@link TabCompleteCommands#complete} fuer die Eingabe Vorschlaege, ersetzen sie die des Servers, sonst laeuft alles wie sonst. Anders als bei SkyHanni gibt es
- * keine Ereignisse und keine Zwischenlisten - die Mod rechnet die Vorschlaege selbst und braucht dazu weder MixinExtras noch Parameter aus dem Inneren der Methode
+ * {@link TabCompleteCommands#complete} für die Eingabe Vorschläge, ersetzen sie die des Servers, sonst läuft alles wie sonst. Anders als bei SkyHanni gibt es
+ * keine Ereignisse und keine Zwischenlisten - die Mod rechnet die Vorschläge selbst und braucht dazu weder MixinExtras noch Parameter aus dem Inneren der Methode
  * (nur {@code parse} und {@code cursor}, die beiden Parameter).
  *
  * <p>Diese Datei steht in {@code shokimod-tab.mixins.json}, einer Konfiguration, die nicht zwingend ist: Gibt es die Methode in einer Fassung nicht so, passiert

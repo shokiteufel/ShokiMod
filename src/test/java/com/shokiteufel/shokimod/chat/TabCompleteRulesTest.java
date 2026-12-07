@@ -94,7 +94,7 @@ class TabCompleteRulesTest {
     @Test
     void aSecondWordGetsNothingForTheSingleWordCommands() {
         Switches s = only(true, false, false, false, false, false, true, true, true, true, true);
-        // Bei /call zaehlt seit 2.6.8 der ganze Text ("elizabeth x" ist kein Name, auch kein Anfang eines Namens)
+        // Bei /call zählt seit 2.6.8 der ganze Text ("elizabeth x" ist kein Name, auch kein Anfang eines Namens)
         assertTrue(candidates(TabCompleteRules.suggest("call", "elizabeth x", s, new Fake())).isEmpty());
         Result warp = TabCompleteRules.suggest("warp", "hub x", s, new Fake());
         assertEquals(4, warp.wordStart(), "das zweite Wort beginnt hinter 'hub '");
@@ -175,7 +175,7 @@ class TabCompleteRulesTest {
         assertEquals(List.of("pet"), candidates(TabCompleteRules.suggest("showoff", "pe", s, new Fake())));
     }
 
-    // ---- /ahs und /bz: Namen von Gegenstaenden statt Spielern (Meldung des Users, 28.11.)
+    // ---- /ahs und /bz: Namen von Gegenständen statt Spielern (Meldung des Users, 28.11.)
 
     @Test
     void ahsCompletesItemNamesTheExampleOfTheUser() {
@@ -282,7 +282,7 @@ class TabCompleteRulesTest {
         f.items = List.of("BEAR_BENCH", "CARPENTRY_BENCH", "ENCHANTED_COAL");
         f.sacks = List.of("ENCHANTED_COAL");
         Switches s = only(false, false, false, false, false, false, true, false, false, false, false);
-        // Bis 2.6.6 traf "ench" auch BEAR_BENCH und CARPENTRY_BENCH: alle Gegenstaende wurden durchsucht, nicht die der Sacks
+        // Bis 2.6.6 traf "ench" auch BEAR_BENCH und CARPENTRY_BENCH: alle Gegenstände wurden durchsucht, nicht die der Sacks
         assertEquals(List.of("ENCHANTED_COAL"), candidates(TabCompleteRules.suggest("gfs", "ench", s, f)));
     }
 
@@ -380,7 +380,7 @@ class TabCompleteRulesTest {
         // Wen man entfernt, sind immer die Freunde: auch wenn "Friends" aus ist
         assertEquals(List.of("Fred", "Frida"), candidates(TabCompleteRules.suggest("f", "remove F", s, f)));
         assertEquals(List.of("Fred", "Frida"), candidates(TabCompleteRules.suggest("f", "best ", s, f)));
-        // Wen man hinzufuegt, sind die anderen: nicht die, die schon Freunde sind
+        // Wen man hinzufügt, sind die anderen: nicht die, die schon Freunde sind
         assertEquals(List.of("Alice"), candidates(TabCompleteRules.suggest("f", "accept Al", s, f)));
     }
 
@@ -452,7 +452,7 @@ class TabCompleteRulesTest {
         assertNull(TabCompleteRules.suggest("p", "", none(), f));
         // Nur "Only Best Friends" ist keine Quelle
         assertNull(TabCompleteRules.suggest("w", "", only(false, false, false, true, false, false, false, false, false, false, false), f));
-        // Ein Schalter fuer etwas anderes schaltet diesen Befehl nicht ein
+        // Ein Schalter für etwas anderes schaltet diesen Befehl nicht ein
         assertNull(TabCompleteRules.suggest("p", "", only(true, false, false, false, false, false, false, false, false, true, true), f));
         assertNull(TabCompleteRules.suggest("call", "el", only(true, true, true, false, true, true, true, true, true, false, true), f));
     }
@@ -482,7 +482,7 @@ class TabCompleteRulesTest {
 
     @Test
     void everyKnownCommandIsDecidedByHandlesNotLeftOut() {
-        // Alle Schalter an, auch "Item Search" (/ahs, /bz); VIP Visits bleibt aus, /visit gehoert auch den Spieler-Quellen
+        // Alle Schalter an, auch "Item Search" (/ahs, /bz); VIP Visits bleibt aus, /visit gehört auch den Spieler-Quellen
         Switches all = new Switches(true, true, true, false, true, true, true, true, true, true, true, false, true);
         for (String command : TabCompleteRules.COMMANDS) {
             assertTrue(TabCompleteRules.handles(command, all), command);

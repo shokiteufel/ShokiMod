@@ -28,7 +28,7 @@ public final class PartyApiRoster {
     /**
      * Was aus Hypixels Auskunft wird.
      *
-     * @param ready   ob die Liste uebernommen werden kann (alle Namen bekannt)
+     * @param ready   ob die Liste übernommen werden kann (alle Namen bekannt)
      * @param inParty ob man in einer Party ist
      * @param others  die anderen Mitglieder (Leiter eingeschlossen, wenn er ein anderer ist), Moderatoren vor Mitgliedern, je Gruppe nach dem Namen
      * @param leader  der Leiter (bei einem selbst der eigene Name) oder null
@@ -45,7 +45,7 @@ public final class PartyApiRoster {
 
     /**
      * Rein: Die Party nach Hypixels Auskunft. Ohne Antwort oder ohne die eigene UUID noch nichts; ohne Party leer; sonst die anderen Mitglieder - erst wenn {@code nameOf} zu JEDER UUID einen Namen
-     * kennt (es wird fuer alle gefragt, auch wenn eine fehlt, damit die Anfragen zugleich laufen).
+     * kennt (es wird für alle gefragt, auch wenn eine fehlt, damit die Anfragen zugleich laufen).
      *
      * @param self     die eigene UUID
      * @param selfName der eigene Name (er steht nie in der Liste, nur als Leiter)
@@ -79,7 +79,7 @@ public final class PartyApiRoster {
         return new Plan(true, true, List.copyOf(names), leader);
     }
 
-    /** Vom Tick von {@link PartyInfoApi} gerufen, solange "Party from Hypixel" an ist: uebernimmt Hypixels Auskunft in {@link PartyRoster}, sobald sie neu ist und alle Namen bekannt sind */
+    /** Vom Tick von {@link PartyInfoApi} gerufen, solange "Party from Hypixel" an ist: übernimmt Hypixels Auskunft in {@link PartyRoster}, sobald sie neu ist und alle Namen bekannt sind */
     static void sync(Minecraft client) {
         State state = PartyInfoApi.state();
         if (!state.loaded() || client.player == null || client.getUser() == null) return;
@@ -87,7 +87,7 @@ public final class PartyApiRoster {
         long now = System.currentTimeMillis();
         Plan plan = plan(state, client.getUser().getProfileId(), client.player.getName().getString(), id -> PartyNames.nameOf(client, id, now));
         if (!plan.ready()) {
-            // Namen fehlen noch: jeden Tick wieder nachsehen (eine Anfrage laeuft), bis sie da sind
+            // Namen fehlen noch: jeden Tick wieder nachsehen (eine Anfrage läuft), bis sie da sind
             pending = true;
             return;
         }

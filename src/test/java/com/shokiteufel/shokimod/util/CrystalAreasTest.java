@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die fuenf Gebiete der Crystal-Hollows-Karte (2.9.5, Wunsch des Users: "bitte die 5 Areas einfuegen, mit den gleichen Farben"): Farben, Lage der Viertel, Teilung und Kreis
+ * Die fünf Gebiete der Crystal-Hollows-Karte (2.9.5, Wunsch des Users: "bitte die 5 Areas einfügen, mit den gleichen Farben"): Farben, Lage der Viertel, Teilung und Kreis
  * der Nucleus. Die Farben sind an Skyblockers Kartenbild gemessen (621 mal 621 Punkte, ein Punkt je Block).
  */
 class CrystalAreasTest {
@@ -60,7 +60,7 @@ class CrystalAreasTest {
 
     @Test
     void theQuadrantsLieWhereSkyblockersEntrancesOfTheNucleusSay() {
-        // Die Eingaenge der Nucleus bei Skyblocker: Precursor Remnants (551, 551), Mithril Deposits (551, 475), Goblin Holdout (475, 551)
+        // Die Eingänge der Nucleus bei Skyblocker: Precursor Remnants (551, 551), Mithril Deposits (551, 475), Goblin Holdout (475, 551)
         assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.quadrantAt(551, 551));
         assertEquals(Area.MITHRIL_DEPOSITS, CrystalAreas.quadrantAt(551, 475));
         assertEquals(Area.GOBLIN_HOLDOUT, CrystalAreas.quadrantAt(475, 551));
@@ -69,7 +69,7 @@ class CrystalAreasTest {
 
     @Test
     void thoseEntrancesLieInsideTheCircleOfTheNucleusItself() {
-        // Sie liegen 52 bis 55 Bloecke von der Mitte entfernt, der Kreis reicht 58,5 weit: dort gilt das Gebiet "Nucleus"
+        // Sie liegen 52 bis 55 Blöcke von der Mitte entfernt, der Kreis reicht 58,5 weit: dort gilt das Gebiet "Nucleus"
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(551, 551));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(551, 475));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(475, 551));
@@ -102,7 +102,7 @@ class CrystalAreasTest {
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER, CrystalAreas.CENTER - 58));
         assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.areaAt(CrystalAreas.CENTER + 59, CrystalAreas.CENTER), "knapp ausserhalb: ein Viertel");
         assertEquals(Area.JUNGLE, CrystalAreas.areaAt(CrystalAreas.CENTER - 59, CrystalAreas.CENTER - 1));
-        // Auf der Diagonale reicht der Kreis nur bis 58,5 / wurzel(2) = 41 Bloecke
+        // Auf der Diagonale reicht der Kreis nur bis 58,5 / wurzel(2) = 41 Blöcke
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER + 41, CrystalAreas.CENTER + 41));
         assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.areaAt(CrystalAreas.CENTER + 42, CrystalAreas.CENTER + 42));
     }
@@ -117,7 +117,7 @@ class CrystalAreasTest {
 
     @Test
     void theSplitIsTheMiddleOfTheWorldOnAnySize() {
-        // Bei der Groesse des Bildes von Skyblocker (621): die Mitte bei 310, wie dort
+        // Bei der Größe des Bildes von Skyblocker (621): die Mitte bei 310, wie dort
         assertEquals(310, CrystalAreas.splitAt(CrystalPlaces.SPAN));
         for (int size : new int[] {50, 80, 100, 128, 200, 621}) {
             int split = CrystalAreas.splitAt(size);
@@ -177,7 +177,7 @@ class CrystalAreasTest {
         assertNull(CrystalAreas.quadrantBounds(Area.NUCLEUS, 100));
     }
 
-    // ------------------------------------------------------------------ der Kreis, Zeile fuer Zeile
+    // ------------------------------------------------------------------ der Kreis, Zeile für Zeile
 
     @Test
     void theCircleOfNineIsNineteenWideInTheMiddleAndRoundAtTheEnds() {

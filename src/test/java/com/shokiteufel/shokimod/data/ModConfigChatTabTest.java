@@ -21,7 +21,7 @@ class ModConfigChatTabTest {
 
     /**
      * Unteroptionen eines Akkordeons, die SkyHannis Vorgabe behalten (true), weil sie erst wirken, wenn der Hauptschalter an ist. Jeder andere
-     * Schalter ist von Haus aus aus - steht hier etwas nicht, das true ist, schlaegt der Test an.
+     * Schalter ist von Haus aus aus - steht hier etwas nicht, das true ist, schlägt der Test an.
      */
     private static final Set<String> SUB_OPTIONS_WITH_SKYHANNI_DEFAULT = Set.of(
             "powderAscensionRope", "powderWishingCompass", "powderOilBarrel", "powderJungleHeart", "powderSludgeJuice", "powderYoggie", "powderTreasurite",

@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Gemeinsames fuer die Tests von Chat (Teil 4): Zeilen mit Farbcodes als {@link StyledText}, ein Ort mit Spielername und Tab-Liste, Einstellungen von Player Messages.
+ * Gemeinsames für die Tests von Chat (Teil 4): Zeilen mit Farbcodes als {@link StyledText}, ein Ort mit Spielername und Tab-Liste, Einstellungen von Player Messages.
  */
 final class Chat4Support {
 
@@ -18,12 +18,12 @@ final class Chat4Support {
         return StyledText.ofLegacy(legacy);
     }
 
-    /** Ein Text mit Farbcodes in der Normalform (Code nur bei Aenderung) - fuer den Vergleich mit {@link StyledText#legacy()} */
+    /** Ein Text mit Farbcodes in der Normalform (Code nur bei Änderung) - für den Vergleich mit {@link StyledText#legacy()} */
     static String normal(String legacy) {
         return StyledText.ofLegacy(legacy).legacy();
     }
 
-    /** Einstellungen von Player Messages, eingeschaltet, mit den Aenderungen des Tests */
+    /** Einstellungen von Player Messages, eingeschaltet, mit den Änderungen des Tests */
     static PlayerMessagesCategory on(Consumer<PlayerMessagesCategory> change) {
         PlayerMessagesCategory c = new PlayerMessagesCategory();
         c.enable = true;
@@ -94,7 +94,7 @@ final class Chat4Support {
     }
 
     /**
-     * Eine Zeile durch Zerlegen und Neuzusammensetzen: das Ergebnis, oder null, wenn die Zeile keine Spielerzeile ist oder sich nichts aendert.
+     * Eine Zeile durch Zerlegen und Neuzusammensetzen: das Ergebnis, oder null, wenn die Zeile keine Spielerzeile ist oder sich nichts ändert.
      */
     static StyledText format(String legacy, PlayerMessagesCategory config, Place place) {
         StyledText in = line(legacy);

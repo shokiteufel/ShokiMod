@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Das Menue des Rechtsklicks im Party-Kasten (Wunsch des Users, 6.12.: Player Kick, Open PV, Trade Request; 7.12.: dazu Add Friend fuer wen noch nicht auf der Freundesliste steht) - was zu wem
+ * Das Menü des Rechtsklicks im Party-Kasten (Wunsch des Users, 6.12.: Player Kick, Open PV, Trade Request; 7.12.: dazu Add Friend für wen noch nicht auf der Freundesliste steht) - was zu wem
  * passt und welche Befehle dahinter stehen
  */
 class PartyActionsTest {

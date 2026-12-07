@@ -69,7 +69,7 @@ class RubberbandLogTest {
         }
         assertEquals(-1, RubberbandLog.take(t + 20 * S));
         assertEquals(-1, RubberbandLog.take(t + 30 * S));
-        // die naechste Minute: erste Zeile meldet die beiden weggelassenen, die danach nichts mehr
+        // die nächste Minute: erste Zeile meldet die beiden weggelassenen, die danach nichts mehr
         assertEquals(2, RubberbandLog.take(t + 61 * S));
         assertEquals(0, RubberbandLog.take(t + 62 * S));
     }
@@ -114,7 +114,7 @@ class RubberbandLogTest {
     @Test
     void theTickPartCountsGapsOverSixtyMillisecondsAndNamesTheLastOne() {
         long now = 1000 * S;
-        RubberbandLog.markTickForTests(now - 3 * S, 400_000_000L, 5_000_000L);   // zu alt, zaehlt nicht
+        RubberbandLog.markTickForTests(now - 3 * S, 400_000_000L, 5_000_000L);   // zu alt, zählt nicht
         RubberbandLog.markTickForTests(now - 1_500_000_000L, 50_000_000L, 5_000_000L);
         RubberbandLog.markTickForTests(now - 500_000_000L, 138_000_000L, 22_000_000L);
         RubberbandLog.markTickForTests(now - 450_000_000L, 50_000_000L, 4_000_000L);

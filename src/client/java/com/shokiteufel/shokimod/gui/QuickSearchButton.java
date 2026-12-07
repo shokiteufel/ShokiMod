@@ -16,8 +16,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Inventory > Quick search: ein Knopf ueber dem Fenster des Basars oder des Auktionshauses (siehe {@link QuickSearch}). Mit Namen traegt er das Bild des Gegenstands (kennt die Liste
- * ihn nicht, den ersten Buchstaben); ohne Namen ist er ein "+", das einen neuen anlegt. Linksklick sucht, Rechtsklick aendert oder loescht.
+ * Inventory > Quick search: ein Knopf über dem Fenster des Basars oder des Auktionshauses (siehe {@link QuickSearch}). Mit Namen trägt er das Bild des Gegenstands (kennt die Liste
+ * ihn nicht, den ersten Buchstaben); ohne Namen ist er ein "+", das einen neuen anlegt. Linksklick sucht, Rechtsklick ändert oder löscht.
  *
  * <p>Alles, was gezeichnet wird, steht beim Bau fertig in Feldern (Bild, Zeichen, Lage, Hinweis) - im Zeichenaufruf wird nichts gebaut.
  */
@@ -40,7 +40,7 @@ public class QuickSearchButton extends AbstractWidget {
     private final int glyphX;
     private final int glyphY;
     private final int glyphColour;
-    /** Was ein Linksklick tut; null beim "+": Dort aendern beide Tasten */
+    /** Was ein Linksklick tut; null beim "+": Dort ändern beide Tasten */
     private final Runnable onSearch;
     private final Runnable onEdit;
 

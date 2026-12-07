@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Alle Shard-Fusionen, mit Preisen vom Bazaar.
  *
- * <p><b>Warum hier gerechnet wird und nicht auf GitHub:</b> Frueher kam eine fertige
+ * <p><b>Warum hier gerechnet wird und nicht auf GitHub:</b> Früher kam eine fertige
  * Bestenliste mit vierhundert Zeilen. Das war bequem und falsch - wer nach einem
  * bestimmten Shard suchte, fand nichts, weil dessen Fusionen nicht unter den besten
  * vierhundert waren. Abyssal Miner etwa kommt in 1.370 Kombinationen vor und in keiner
@@ -35,14 +35,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * mit diesem Shard" nicht beantworten.
  *
  * <p>Geholt werden deshalb zwei Dateien: die Rezepte einmal (anderthalb Megabyte, sie
- * aendern sich nur bei einem Hypixel-Update) und die Preise oft (dreissig Kilobyte,
+ * ändern sich nur bei einem Hypixel-Update) und die Preise oft (dreißig Kilobyte,
  * alle zehn Minuten). Gerechnet wird beim Anzeigen. Das klingt nach viel und ist es
  * nicht: Hunderttausend Multiplikationen kosten weniger als ein einzelnes Bild. Teuer
  * war nie das Rechnen, sondern die dreieinhalb Megabyte Bazaar-Daten - und die bleiben
  * auf GitHub.
  *
  * <p>Die Rezepte liegen als Zahlenfelder, nicht als Objekte: Hunderttausend kleine
- * Objekte waeren zwanzig Megabyte Speicher und eine Aufgabe fuer den Aufraeumer bei
+ * Objekte wären zwanzig Megabyte Speicher und eine Aufgabe für den Aufräumer bei
  * jedem Blick in die Liste. Vier int-Felder sind zwei Megabyte und bleiben liegen.
  */
 public final class ShardProfitData {
@@ -57,10 +57,10 @@ public final class ShardProfitData {
     /**
      * So oft wird nach neuen Preisen gesehen.
      *
-     * Fuenfzehn Sekunden klingen nach viel fuer eine Datei, die alle paar Minuten neu
+     * Fünfzehn Sekunden klingen nach viel für eine Datei, die alle paar Minuten neu
      * entsteht - kosten aber fast nichts: Beim Nachfragen geht die Kennung der zuletzt
-     * geholten Fassung mit, und solange sich nichts geaendert hat, antwortet GitHub mit
-     * "unveraendert" und schickt keine Daten. Gezahlt wird also nur, wenn es wirklich
+     * geholten Fassung mit, und solange sich nichts geändert hat, antwortet GitHub mit
+     * "unverändert" und schickt keine Daten. Gezahlt wird also nur, wenn es wirklich
      * etwas Neues gibt.
      */
     private static final long REFRESH_MILLIS = 15 * 1000L;
@@ -68,7 +68,7 @@ public final class ShardProfitData {
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final Gson GSON = new Gson();
 
-    /** Was ein Shard kostet, bringt und wie er heisst */
+    /** Was ein Shard kostet, bringt und wie er heißt */
     private record Shard(String name, String bazaarId, String category, String rarity,
                          int fuseAmount, long instantBuy, long instantSell,
                          int volume, String area) {
@@ -76,9 +76,9 @@ public final class ShardProfitData {
         /**
          * Der Preis, der gerade gilt - lieber der frische als der gespeicherte.
          *
-         * Liegt ein direkt bei Hypixel geholter Stand vor, zaehlt der: Er ist Sekunden
+         * Liegt ein direkt bei Hypixel geholter Stand vor, zählt der: Er ist Sekunden
          * alt statt Minuten. Fehlt er - weil niemand hinsieht oder die Verbindung
-         * klemmt -, gilt weiter, was von GitHub kam. Eine Zahl von vor fuenf Minuten
+         * klemmt -, gilt weiter, was von GitHub kam. Eine Zahl von vor fünf Minuten
          * ist immer noch besser als keine.
          */
         long buyNow() {
@@ -92,11 +92,11 @@ public final class ShardProfitData {
         }
 
         /**
-         * Was ein eigener Kaufauftrag kostet: den hoechsten offenen ueberbieten.
+         * Was ein eigener Kaufauftrag kostet: den höchsten offenen überbieten.
          *
          * Nicht dasselbe wie der Sofortverkaufspreis, auch wenn beide dieselbe Seite
-         * des Buchs meinen. Der eine ist ein gewichtetes Mittel ueber viele Auftraege,
-         * der andere die Spitze - und bei duenn gehandelten Waren liegt dazwischen das
+         * des Buchs meinen. Der eine ist ein gewichtetes Mittel über viele Aufträge,
+         * der andere die Spitze - und bei dünn gehandelten Waren liegt dazwischen das
          * Zwanzigfache.
          */
         long bidNow() {
@@ -104,7 +104,7 @@ public final class ShardProfitData {
             return hoechster > 0 ? hoechster : sellNow();
         }
 
-        /** Was eine eigene Verkaufsorder bringt: das guenstigste Angebot unterbieten */
+        /** Was eine eigene Verkaufsorder bringt: das günstigste Angebot unterbieten */
         long offerNow() {
             long guenstigstes = BazaarLive.cheapestOffer(bazaarId);
             return guenstigstes > 0 ? guenstigstes : buyNow();
@@ -114,8 +114,8 @@ public final class ShardProfitData {
     /**
      * Eine Fusion, fertig zum Anzeigen.
      *
-     * Entsteht erst beim Filtern und nur fuer die Treffer - alle 128.000 auf einmal
-     * als Objekte waeren Verschwendung.
+     * Entsteht erst beim Filtern und nur für die Treffer - alle 128.000 auf einmal
+     * als Objekte wären Verschwendung.
      */
     public record Row(String result, String resultBazaarId,
                       String first, String second, int amount,
@@ -129,8 +129,8 @@ public final class ShardProfitData {
         /**
          * Was die beiden Zutaten zusammen kosten.
          *
-         * Mal der Stueckzahl, und die ist selten eins: Eine Fusion verschlingt von
-         * jeder Zutat meist fuenf Shards, bei manchen zwei.
+         * Mal der Stückzahl, und die ist selten eins: Eine Fusion verschlingt von
+         * jeder Zutat meist fünf Shards, bei manchen zwei.
          *
          * @param instant sofort kaufen (teurer, sofort da) statt per Buy Order
          */
@@ -141,7 +141,7 @@ public final class ShardProfitData {
         }
 
         /**
-         * Was das Ergebnis einbringt - die ganze Ausbeute, nicht ein Stueck.
+         * Was das Ergebnis einbringt - die ganze Ausbeute, nicht ein Stück.
          *
          * @param instant sofort verkaufen (weniger, sofort da) statt per Sell Order
          */
@@ -149,12 +149,12 @@ public final class ShardProfitData {
             return amount * (instant ? resultInstant : resultOrder);
         }
 
-        /** Was uebrig bleibt. Die beiden Wege sind unabhaengig voneinander */
+        /** Was übrig bleibt. Die beiden Wege sind unabhängig voneinander */
         public long profit(boolean instantBuy, boolean instantSell) {
             return revenue(instantSell) - cost(instantBuy);
         }
 
-        /** "5x Sun Fish + 5x Sun Fish" - die Stueckzahl gehoert sichtbar dazu */
+        /** "5x Sun Fish + 5x Sun Fish" - die Stückzahl gehört sichtbar dazu */
         public String recipe() {
             return firstAmount + "x " + first + " + " + secondAmount + "x " + second;
         }
@@ -199,7 +199,7 @@ public final class ShardProfitData {
         return count;
     }
 
-    /** Die Sparten, die vorkommen - fuer die Reiter im Fenster */
+    /** Die Sparten, die vorkommen - für die Reiter im Fenster */
     public static List<String> categories() {
         Set<String> found = new LinkedHashSet<>();
         for (Shard s : shards) {
@@ -213,8 +213,8 @@ public final class ShardProfitData {
     /**
      * Kennt die Fusionsliste diesen Namen als Shard?
      *
-     * In der Hunting Box liegen nicht nur Shards, sondern auch Ausruestung. Wer alles
-     * zaehlt, was dort steht, bekommt "Fabled Flaming Flay" als Sorte gemeldet und
+     * In der Hunting Box liegen nicht nur Shards, sondern auch Ausrüstung. Wer alles
+     * zählt, was dort steht, bekommt "Fabled Flaming Flay" als Sorte gemeldet und
      * eine Statistik, die niemandem hilft.
      */
     public static boolean isShard(String name) {
@@ -240,7 +240,7 @@ public final class ShardProfitData {
         Shard[] s = shards;
         Lookup known = lookup;
         if (known != null && known.codesRef() == c && known.shardsRef() == s) return known;
-        // Zwischen dem Tausch der Rezepte und dem der Preise sind die Felder kurz verschieden lang: dann ist die Tabelle leer, und der naechste Tausch baut sie neu
+        // Zwischen dem Tausch der Rezepte und dem der Preise sind die Felder kurz verschieden lang: dann ist die Tabelle leer, und der nächste Tausch baut sie neu
         String[] names = new String[s.length];
         String[] ids = new String[s.length];
         for (int i = 0; i < s.length; i++) {
@@ -254,7 +254,7 @@ public final class ShardProfitData {
     }
 
     /**
-     * Rein: Die Tabellen aus den drei gleich langen Feldern (Code, Name, Basar-Kennung). Ein Eintrag ohne Name oder ohne Kennung zaehlt nicht; bei zwei gleichen Namen (nach {@link #normalize})
+     * Rein: Die Tabellen aus den drei gleich langen Feldern (Code, Name, Basar-Kennung). Ein Eintrag ohne Name oder ohne Kennung zählt nicht; bei zwei gleichen Namen (nach {@link #normalize})
      * gilt der erste. Sind die Felder verschieden lang, sind die Tabellen leer.
      */
     private static Lookup build(String[] codesRef, Shard[] shardsRef, String[] names, String[] ids) {
@@ -270,32 +270,32 @@ public final class ShardProfitData {
         return new Lookup(codesRef, shardsRef, byCode, byName);
     }
 
-    /** Rein, fuer die Pruefung: dieselben Tabellen aus Feldern, die der Test selbst setzt; Gegenstueck zu {@link #bazaarIdOfCode} und {@link #bazaarIdOfName} */
+    /** Rein, für die Prüfung: dieselben Tabellen aus Feldern, die der Test selbst setzt; Gegenstück zu {@link #bazaarIdOfCode} und {@link #bazaarIdOfName} */
     static Map<String, Map<String, String>> tablesOf(String[] codesIn, String[] names, String[] ids) {
         Lookup built = build(codesIn, new Shard[codesIn.length], names, ids);
         return Map.of("code", built.byCode(), "name", built.byName());
     }
 
     /**
-     * Sorgt dafuer, dass die Daten da sind - ohne sie bei jedem Aufruf neu zu holen. Ist schon etwas geladen (von der Platte oder aus dem Netz), geschieht nichts; sonst wird geholt, hoechstens
-     * einmal je Minute. Fuer alles, was nur die Zuordnung Name -> Basar-Kennung braucht (der Tracker, die Hunting Box): Die Preise holt dort der Basar selbst, frische Fusionspreise brauchen sie
-     * nicht. Gehoert in den Takt des Spiels, nicht in einen Chat- oder Zeichenweg: Das erste Mal liest es die Platte (1,5 MB).
+     * Sorgt dafür, dass die Daten da sind - ohne sie bei jedem Aufruf neu zu holen. Ist schon etwas geladen (von der Platte oder aus dem Netz), geschieht nichts; sonst wird geholt, höchstens
+     * einmal je Minute. Für alles, was nur die Zuordnung Name -> Basar-Kennung braucht (der Tracker, die Hunting Box): Die Preise holt dort der Basar selbst, frische Fusionspreise brauchen sie
+     * nicht. Gehört in den Takt des Spiels, nicht in einen Chat- oder Zeichenweg: Das erste Mal liest es die Platte (1,5 MB).
      */
     public static void ensureLoaded() {
         if (!ready()) prefetch();
     }
 
     /**
-     * Die Kennung, unter der der Basar einen Shard fuehrt, nach seinem Code aus dem Spiel ("C14" - so steht es in der Beschreibung: "COMMON WATER SHARD (ID C14)"), oder null, solange die
+     * Die Kennung, unter der der Basar einen Shard führt, nach seinem Code aus dem Spiel ("C14" - so steht es in der Beschreibung: "COMMON WATER SHARD (ID C14)"), oder null, solange die
      * Daten fehlen oder der Code unbekannt ist.
      *
-     * Aus dem Namen laesst sich die Kennung nicht immer raten: Hypixel hat Shards umbenannt, der Basar fuehrt sie weiter unter dem alten Namen - Bogged ist dort SHARD_SEA_ARCHER.
+     * Aus dem Namen lässt sich die Kennung nicht immer raten: Hypixel hat Shards umbenannt, der Basar führt sie weiter unter dem alten Namen - Bogged ist dort SHARD_SEA_ARCHER.
      */
     public static String bazaarIdOfCode(String code) {
         return code == null ? null : lookup().byCode().get(code.trim().toUpperCase(Locale.ROOT));
     }
 
-    /** Die Kennung, unter der der Basar einen Shard fuehrt, nach seinem Namen ("Bogged"; ohne "Shard" und Stufe), oder null - wenn der Code fehlt, ist es der zweite Weg */
+    /** Die Kennung, unter der der Basar einen Shard führt, nach seinem Namen ("Bogged"; ohne "Shard" und Stufe), oder null - wenn der Code fehlt, ist es der zweite Weg */
     public static String bazaarIdOfName(String name) {
         return name == null ? null : lookup().byName().get(normalize(name));
     }
@@ -308,13 +308,13 @@ public final class ShardProfitData {
     /**
      * Die Fusionen, die zu den Vorgaben passen - fertig gereiht.
      *
-     * Hier laufen alle Kombinationen durch. Ein Durchlauf ueber 128.000 Zahlenpaare
+     * Hier laufen alle Kombinationen durch. Ein Durchlauf über 128.000 Zahlenpaare
      * dauert im Millisekundenbereich; das Fenster ruft ihn deshalb nur, wenn sich
-     * etwas an den Vorgaben geaendert hat, und haelt das Ergebnis fest.
+     * etwas an den Vorgaben geändert hat, und hält das Ergebnis fest.
      *
-     * @param category  nur diese Sparte, oder leer fuer alle
-     * @param search    muss in Zutat, Ergebnis oder beidem vorkommen; leer fuer alle
-     * @param owned     Vorrat je Shard-Name, oder null - dann wird nicht geprueft
+     * @param category  nur diese Sparte, oder leer für alle
+     * @param search    muss in Zutat, Ergebnis oder beidem vorkommen; leer für alle
+     * @param owned     Vorrat je Shard-Name, oder null - dann wird nicht geprüft
      * @param onlyGain  nur Fusionen, die auf diesem Weg wirklich etwas abwerfen
      */
     public static List<Row> select(String category, String search, boolean searchInputsOnly,
@@ -351,10 +351,10 @@ public final class ShardProfitData {
             }
             if (owned != null && !hasEnough(owned, a, b)) continue;
 
-            // Ein Preis von null heisst nicht "kostenlos", sondern "dafuer gibt es
+            // Ein Preis von null heißt nicht "kostenlos", sondern "dafür gibt es
             // gerade kein Angebot". Wer das als Zahl nimmt, bekommt eine Fusion ohne
-            // Kosten an die Spitze gereiht - das schoenste Geschaeft des Tages, und
-            // keines, das sich machen laesst. Solche Zeilen fallen weg
+            // Kosten an die Spitze gereiht - das schönste Geschäft des Tages, und
+            // keines, das sich machen lässt. Solche Zeilen fallen weg
             long preisA = instantBuy ? a.buyNow() : a.bidNow();
             long preisB = instantBuy ? b.buyNow() : b.bidNow();
             long preisZiel = instantSell ? ziel.sellNow() : ziel.offerNow();
@@ -367,7 +367,7 @@ public final class ShardProfitData {
 
             // Dieselben Zahlen in die Zeile, mit denen eben gerechnet wurde. Nimmt
             // man hier die gespeicherten, zeigt die Liste andere Kosten an, als sie
-            // zum Reihen benutzt hat - und niemand kaeme darauf, warum
+            // zum Reihen benutzt hat - und niemand käme darauf, warum
             out.add(new Row(ziel.name(), ziel.bazaarId(), a.name(), b.name(), menge,
                     a.fuseAmount(), b.fuseAmount(),
                     ziel.rarity(), ziel.category(), ziel.area(),
@@ -385,13 +385,13 @@ public final class ShardProfitData {
     /**
      * Warum kommt mit dem Bestand nichts durch?
      *
-     * Eine leere Liste hat drei moegliche Gruende, und sie verlangen verschiedene
+     * Eine leere Liste hat drei mögliche Gründe, und sie verlangen verschiedene
      * Antworten: Der Vorrat kennt die Shards nicht (Namen passen nicht), er kennt sie
-     * und hat zu wenige (eine Fusion nimmt meist fuenf je Zutat), oder es fehlt
+     * und hat zu wenige (eine Fusion nimmt meist fünf je Zutat), oder es fehlt
      * schlicht der Partner. Von aussen sehen alle drei gleich aus - deshalb wird hier
-     * gezaehlt, statt den Betrachter raten zu lassen.
+     * gezählt, statt den Betrachter raten zu lassen.
      *
-     * @return ein Satz fuer das Fenster, oder leer wenn es nichts zu erklaeren gibt
+     * @return ein Satz für das Fenster, oder leer wenn es nichts zu erklären gibt
      */
     public static String explainEmpty(Map<String, Integer> owned) {
         if (!ready() || owned == null || owned.isEmpty()) return "";
@@ -402,8 +402,8 @@ public final class ShardProfitData {
         long beideDa = 0;
         long knapp = 0;
 
-        // Erst: Wie viele der gelagerten Sorten kennt die Fusionsliste ueberhaupt,
-        // und von wie vielen liegen genug fuer eine Fusion
+        // Erst: Wie viele der gelagerten Sorten kennt die Fusionsliste überhaupt,
+        // und von wie vielen liegen genug für eine Fusion
         for (Shard s : tabelle) {
             if (s == null) continue;
             int habe = have(owned, s.name());
@@ -439,11 +439,11 @@ public final class ShardProfitData {
     }
 
     /**
-     * Wie oft sich die Fusion mit dem Vorrat machen laesst.
+     * Wie oft sich die Fusion mit dem Vorrat machen lässt.
      *
-     * Die knappere Zutat entscheidet - wer fuenfhundert von der einen hat und zehn
+     * Die knappere Zutat entscheidet - wer fünfhundert von der einen hat und zehn
      * von der anderen, kommt zweimal durch, nicht hundertmal. Sind beide Zutaten
-     * derselbe Shard, zaehlt die Summe beider Mengen gegen den Vorrat.
+     * derselbe Shard, zählt die Summe beider Mengen gegen den Vorrat.
      */
     private static int howOften(Map<String, Integer> owned, Shard a, Shard b) {
         if (a.name().equalsIgnoreCase(b.name())) {
@@ -456,10 +456,10 @@ public final class ShardProfitData {
     }
 
     /**
-     * Reicht der Vorrat fuer beide Zutaten?
+     * Reicht der Vorrat für beide Zutaten?
      *
      * Der Sonderfall steckt in der Gleichheit: Sind beide Zutaten derselbe Shard,
-     * braucht es die Summe. Getrennt geprueft kaeme "ich habe fuenf" bei einer
+     * braucht es die Summe. Getrennt geprüft käme "ich habe fünf" bei einer
      * Fusion durch, die zehn verlangt.
      */
     private static boolean hasEnough(Map<String, Integer> owned, Shard a, Shard b) {
@@ -478,11 +478,11 @@ public final class ShardProfitData {
     /**
      * Ein Shard-Name in der Form, in der beide Seiten ihn wiedererkennen.
      *
-     * Im Spiel heisst das Feld "Abyssal Miner Shard", die Fusionsdaten fuehren
+     * Im Spiel heißt das Feld "Abyssal Miner Shard", die Fusionsdaten führen
      * "Abyssal Miner". Wer die beiden roh vergleicht, findet nie etwas - und genau
      * das war zu sehen: sechsundvierzig Sorten in der Box, null Treffer in der Liste.
-     * Abgeschnitten wird deshalb ein angehaengtes "Shard", und alles, was nicht
-     * Buchstabe oder Ziffer ist, faellt weg: Hypixel setzt vor manche Namen ein
+     * Abgeschnitten wird deshalb ein angehängtes "Shard", und alles, was nicht
+     * Buchstabe oder Ziffer ist, fällt weg: Hypixel setzt vor manche Namen ein
      * Symbol, und ein Bindestrich hier gegen ein Leerzeichen dort hat schon genug
      * Abgleiche zerlegt.
      */
@@ -499,9 +499,9 @@ public final class ShardProfitData {
     }
 
     /**
-     * Wie viele der gezaehlten Sorten sich einem Shard zuordnen lassen.
+     * Wie viele der gezählten Sorten sich einem Shard zuordnen lassen.
      *
-     * Die Zahl trennt zwei Faelle, die von aussen gleich aussehen: "die Box ist leer"
+     * Die Zahl trennt zwei Fälle, die von aussen gleich aussehen: "die Box ist leer"
      * und "die Namen passen nicht zusammen". Ohne sie bliebe nur Raten.
      */
     public static int matched(Map<String, Integer> owned) {
@@ -549,7 +549,7 @@ public final class ShardProfitData {
         worker.start();
     }
 
-    /** Eine Zeile fuer den Diagnosebericht */
+    /** Eine Zeile für den Diagnosebericht */
     public static String status() {
         StringBuilder out = new StringBuilder("shard fusions: ");
         if (!ready()) {
@@ -582,7 +582,7 @@ public final class ShardProfitData {
             HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
             String preise = get(client, PRICES_URL, priceTag);
             if (preise == null) {
-                // Unveraendert oder ein Fehler - beides ist kein Grund, den alten
+                // Unverändert oder ein Fehler - beides ist kein Grund, den alten
                 // Stand wegzuwerfen
                 if (lastError == null) succeededAt = System.currentTimeMillis();
                 return;
@@ -595,9 +595,9 @@ public final class ShardProfitData {
             }
             String wanted = string(root, "rezeptKennung");
 
-            // Die Rezepte nur holen, wenn sie sich geaendert haben. Anderthalb
-            // Megabyte alle fuenf Minuten waeren Verschwendung fuer eine Datei,
-            // die sich nur bei einem Hypixel-Update ruehrt
+            // Die Rezepte nur holen, wenn sie sich geändert haben. Anderthalb
+            // Megabyte alle fünf Minuten wären Verschwendung für eine Datei,
+            // die sich nur bei einem Hypixel-Update rührt
             if (!wanted.isEmpty() && !wanted.equals(recipeKey)) {
                 String rezepte = get(client, RECIPES_URL);
                 if (rezepte == null) return;
@@ -629,10 +629,10 @@ public final class ShardProfitData {
     }
 
     /**
-     * Eine Datei holen - und nur dann, wenn sie sich geaendert hat.
+     * Eine Datei holen - und nur dann, wenn sie sich geändert hat.
      *
-     * Geht eine Kennung mit, antwortet GitHub bei unveraendertem Inhalt mit 304 und
-     * schickt keine Daten. Das macht haeufiges Nachsehen praktisch kostenlos.
+     * Geht eine Kennung mit, antwortet GitHub bei unverändertem Inhalt mit 304 und
+     * schickt keine Daten. Das macht häufiges Nachsehen praktisch kostenlos.
      */
     private static String get(HttpClient client, String url, String tag)
             throws IOException, InterruptedException {
@@ -668,8 +668,8 @@ public final class ShardProfitData {
         JsonObject rezepte = root.getAsJsonObject("rezepte");
         if (rezepte == null || rezepte.isEmpty()) return false;
 
-        // Erst zaehlen, dann einmal belegen: Ein wachsendes Feld wuerde die
-        // hunderttausend Eintraege mehrfach umkopieren
+        // Erst zählen, dann einmal belegen: Ein wachsendes Feld würde die
+        // hunderttausend Einträge mehrfach umkopieren
         int total = 0;
         for (String ergebnis : rezepte.keySet()) {
             JsonObject nachMenge = rezepte.getAsJsonObject(ergebnis);

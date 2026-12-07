@@ -24,7 +24,7 @@ class SecretsLeisteTest {
 
     @Test
     void theHealthNumbersAreNotTheSecrets() {
-        // "127/127" steht vor dem Wort Leerzeichen und Zahlen - nur die Zahl direkt vor "Secrets" zaehlt
+        // "127/127" steht vor dem Wort Leerzeichen und Zahlen - nur die Zahl direkt vor "Secrets" zählt
         assertEquals(new SecretsLeiste.Stand(1, 3), SecretsLeiste.lesen("17,214/17,214✎ Mana     127/127          1/3 Secrets"));
     }
 
@@ -45,10 +45,10 @@ class SecretsLeisteTest {
     void theRoomOfAWorldPlaceIsTheCentreOfTheGridCell() {
         // Mitte des ersten Raums (-185|-185) ist Platz 0 (Zeile 0, Spalte 0)
         assertEquals(0, SecretsLeiste.platz(-185, -185));
-        // 15 Bloecke daneben ist man noch im selben Raum, 17 schon im naechsten (Spalte 2)
+        // 15 Blöcke daneben ist man noch im selben Raum, 17 schon im nächsten (Spalte 2)
         assertEquals(0, SecretsLeiste.platz(-185 + 15, -185));
         assertEquals(2, SecretsLeiste.platz(-185 + 17, -185));
-        // Zeile 2 = naechster Raum in z-Richtung: 2 * 11
+        // Zeile 2 = nächster Raum in z-Richtung: 2 * 11
         assertEquals(22, SecretsLeiste.platz(-185, -185 + 32));
         // Raum Nummer 6 (Index 5) ist der letzte: Zeile 10, Spalte 10
         assertEquals(10 * 11 + 10, SecretsLeiste.platz(-185 + 5 * 32, -185 + 5 * 32));

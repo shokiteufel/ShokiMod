@@ -27,13 +27,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Seltene Meeresbewohner in der Naehe - gelesen aus den Mobs um einen herum, nicht aus dem Chat.
+ * Seltene Meeresbewohner in der Nähe - gelesen aus den Mobs um einen herum, nicht aus dem Chat.
  *
- * <p>Die Erkennung ist die der HP-Anzeige ({@link SeaCreatureHp}, nachgebaut aus Feesh): Hypixel stellt ueber jeden Bewohner ein
+ * <p>Die Erkennung ist die der HP-Anzeige ({@link SeaCreatureHp}, nachgebaut aus Feesh): Hypixel stellt über jeden Bewohner ein
  * Namensschild "[Lv600] Name 69M/100M", und der Mob steht darunter (meist mit der Kennung des Schildes minus eins, siehe {@link #mobUnder}). Daraus ergibt sich, wer in der
- * Naehe ist - auch wenn ein anderer ihn hochgezogen hat und nichts in den Gruppenchat schreibt, und auch ohne dass irgendein Satz im Chat
- * vorkommt. Zwei Dinge gibt es dafuer: eine Ansage, einmal je Mob, und einen Kasten um den Mob ({@code SeaCreatureBoxRenderer}), der auch
- * durch Waende zu sehen ist, aber nur in einem kleinen Umkreis.
+ * Nähe ist - auch wenn ein anderer ihn hochgezogen hat und nichts in den Gruppenchat schreibt, und auch ohne dass irgendein Satz im Chat
+ * vorkommt. Zwei Dinge gibt es dafür: eine Ansage, einmal je Mob, und einen Kasten um den Mob ({@code SeaCreatureBoxRenderer}), der auch
+ * durch Wände zu sehen ist, aber nur in einem kleinen Umkreis.
  *
  * <p>Ansage: Der Mob muss erst eine Sekunde zu sehen sein. In dieser Zeit kommt der Satz im Chat, falls er kommt, und der Alarm im Reiter
  * "Rare catch" sagt ihn an - dann sagt dieser hier es nicht noch einmal (der Kasten bleibt). Ein Mob, der aus dem Umkreis geht und
@@ -41,26 +41,26 @@ import java.util.Set;
  */
 public final class SeaCreatureNear {
 
-    /** Alle fuenf Ticks nachsehen, wie bei der HP-Anzeige */
+    /** Alle fünf Ticks nachsehen, wie bei der HP-Anzeige */
     private static final int SCAN_TICKS = 5;
     /** So lange muss ein Mob zu sehen sein, bevor er angesagt wird - damit der Chat-Alarm vorher dran ist */
     static final long SETTLE_MILLIS = 1000L;
     /** Hat der Alarm im Chat den Bewohner in dieser Zeit schon gesagt, schweigt dieser hier */
     static final long CHAT_ALERT_WINDOW_MILLIS = 10_000L;
-    /** So lange bleibt ein angesagter Mob im Gedaechtnis */
+    /** So lange bleibt ein angesagter Mob im Gedächtnis */
     private static final long REMEMBER_MILLIS = 6 * 60 * 1000L;
     /** Ein Mob, dessen Schild so lange nicht mehr gelesen wurde, ist weg - und bekommt keinen Kasten mehr */
     private static final long GONE_MILLIS = 3000L;
-    /** Wie weit die Kennung davor vom Schild entfernt stehen darf, damit sie gilt: grosszuegig, ein schneller Mob laeuft dem Schild um einen Tick voraus */
+    /** Wie weit die Kennung davor vom Schild entfernt stehen darf, damit sie gilt: großzügig, ein schneller Mob läuft dem Schild um einen Tick voraus */
     private static final double GUESS_RADIUS = 2.5;
     /** Wie nah ein Mob unter dem Schild stehen muss, wenn die Kennung nichts ergab: knapp, damit es nicht der Nachbar ist */
     private static final double SEARCH_RADIUS = 1.0;
 
-    /** Wer gerade in der Naehe steht */
+    /** Wer gerade in der Nähe steht */
     public static final class Sighting {
-        /** Die Kennung des Namensschildes: Es bleibt, solange der Bewohner da ist, und ist darum der Schluessel */
+        /** Die Kennung des Namensschildes: Es bleibt, solange der Bewohner da ist, und ist darum der Schlüssel */
         final int standId;
-        /** Die Kennung des Mobs unter dem Schild - die der Kasten umschliesst. Wird bei jedem Durchgang neu bestimmt */
+        /** Die Kennung des Mobs unter dem Schild - die der Kasten umschließt. Wird bei jedem Durchgang neu bestimmt */
         public int mobId;
         public final SeaCreatures.Creature creature;
         final long firstSeen;
@@ -79,9 +79,9 @@ public final class SeaCreatureNear {
 
     /** Kennung des Namensschildes -> was dort steht. Nur im Haupt-Thread angefasst */
     private static final Map<Integer, Sighting> current = new HashMap<>();
-    /** Wann ein Bewohner angesagt wurde (oder haette werden sollen), nach der Kennung seines Schildes - damit er nicht noch einmal drankommt */
+    /** Wann ein Bewohner angesagt wurde (oder hätte werden sollen), nach der Kennung seines Schildes - damit er nicht noch einmal drankommt */
     private static final Map<Integer, Long> decidedAt = new HashMap<>();
-    /** Was die Ansage getan hat, fuer Pruefungen: "Yeti: shown" oder "Yeti: suppressed" */
+    /** Was die Ansage getan hat, für Prüfungen: "Yeti: shown" oder "Yeti: suppressed" */
     private static final List<String> decisions = new ArrayList<>();
     private static int ticks = 0;
 
@@ -98,7 +98,7 @@ public final class SeaCreatureNear {
 
     // ---- Die Auswahl ----
 
-    /** Zaehlt dieser Bewohner? Ohne eigene Wahl gilt: die seltenen ja, die uebrigen nein - wie im Alarm "Rare catch" */
+    /** Zählt dieser Bewohner? Ohne eigene Wahl gilt: die seltenen ja, die übrigen nein - wie im Alarm "Rare catch" */
     public static boolean wants(SeaCreatures.Creature creature) {
         if (creature == null || creature.hpOnly()) return false;
         return cfg().picks.getOrDefault(creature.name(), creature.rare());
@@ -110,24 +110,24 @@ public final class SeaCreatureNear {
         ModConfig.INSTANCE.saveNow();
     }
 
-    // ---- Was gerade in der Naehe steht (fuer den Kasten) ----
+    // ---- Was gerade in der Nähe steht (für den Kasten) ----
 
-    /** Steht gerade jemand in der Naehe? Billig: der Zeichner fragt es in jedem Bild, bevor er etwas anfasst */
+    /** Steht gerade jemand in der Nähe? Billig: der Zeichner fragt es in jedem Bild, bevor er etwas anfasst */
     public static boolean hasSightings() {
         return !current.isEmpty();
     }
 
-    /** Die Sichtungen, die jetzt einen Kasten bekommen koennen. Eine Kopie */
+    /** Die Sichtungen, die jetzt einen Kasten bekommen können. Eine Kopie */
     public static List<Sighting> sightings() {
         return new ArrayList<>(current.values());
     }
 
-    /** Fuer Pruefungen: was die Ansagen entschieden haben */
+    /** Für Prüfungen: was die Ansagen entschieden haben */
     static List<String> decisions() {
         return decisions;
     }
 
-    /** Fuer Pruefungen: alles vergessen */
+    /** Für Prüfungen: alles vergessen */
     static void reset() {
         current.clear();
         decidedAt.clear();
@@ -157,7 +157,7 @@ public final class SeaCreatureNear {
         }
     }
 
-    /** Ein Durchgang; die Uhr als Parameter, damit sich die Zeiten ohne Warten pruefen lassen */
+    /** Ein Durchgang; die Uhr als Parameter, damit sich die Zeiten ohne Warten prüfen lassen */
     static void scan(Minecraft client, long now) {
         NearbyRareCategory c = cfg();
         double range = Math.max(c.alertRange, c.hitbox ? c.hitboxRange : 0);
@@ -166,7 +166,7 @@ public final class SeaCreatureNear {
         Set<Integer> seenNow = new HashSet<>();
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof ArmorStand stand) || stand.getCustomName() == null) continue;
-            // Billig zuerst: ein Namensschild eines Bewohners traegt "Lv"
+            // Billig zuerst: ein Namensschild eines Bewohners trägt "Lv"
             String plain = stand.getCustomName().getString();
             if (!plain.contains("Lv")) continue;
             double distance = client.player.distanceTo(stand);
@@ -208,10 +208,10 @@ public final class SeaCreatureNear {
     // ---- Der Mob unter dem Schild ----
 
     /**
-     * Welcher Mob zu diesem Namensschild gehoert. Hypixel spawnt erst den Mob und gleich danach das Schild, also hat der Mob die Kennung des
+     * Welcher Mob zu diesem Namensschild gehört. Hypixel spawnt erst den Mob und gleich danach das Schild, also hat der Mob die Kennung des
      * Schildes minus eins (so liest es auch Feesh). Das gilt aber nur, solange nichts anderes dazwischen entsteht - ein Tier, das irgendwo
-     * in der Naehe aufgeht, schiebt sich in die Zaehlung und der Mob liegt dann zwei oder drei Kennungen davor. Darum zaehlt die Kennung nur,
-     * wenn dort wirklich einer unter dem Schild steht; sonst ist es der naechste, der unter dem Schild steht.
+     * in der Nähe aufgeht, schiebt sich in die Zählung und der Mob liegt dann zwei oder drei Kennungen davor. Darum zählt die Kennung nur,
+     * wenn dort wirklich einer unter dem Schild steht; sonst ist es der nächste, der unter dem Schild steht.
      */
     static int mobUnder(Minecraft client, ArmorStand stand) {
         int guessId = stand.getId() - 1;
@@ -234,7 +234,7 @@ public final class SeaCreatureNear {
         return best != null ? best.getId() : guessId;
     }
 
-    /** Steht dieses Wesen unter dem Schild? Gleiche Stelle von oben gesehen, und das Schild darueber */
+    /** Steht dieses Wesen unter dem Schild? Gleiche Stelle von oben gesehen, und das Schild darüber */
     private static boolean isUnder(Entity e, ArmorStand stand, double radius) {
         if (e == stand || e instanceof ArmorStand || e.isRemoved()) return false;
         double dx = e.getX() - stand.getX();
@@ -281,7 +281,7 @@ public final class SeaCreatureNear {
         ShokiMod.LOGGER.info("[NearRare] {} at {} blocks", creature.name(), blocks);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren, mit einem Yeti in zwoelf Bloecken */
+    /** Der Knopf in den Einstellungen: einmal vorführen, mit einem Yeti in zwölf Blöcken */
     public static void test() {
         SeaCreatures.Creature probe = SeaCreatures.byName("Yeti");
         if (probe == null) {

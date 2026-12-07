@@ -11,20 +11,20 @@ import java.util.Locale;
 
 /**
  * Der Kasten des Sea Creature Trackers, aufgebaut wie bei Feesh: je Bewohner eine Zeile
- * mit Anzahl und Anteil an allen Faengen, daneben die Spalte DH mit den Double Hooks
+ * mit Anzahl und Anteil an allen Fängen, daneben die Spalte DH mit den Double Hooks
  * und ihrem Anteil. Zuunterst "Others" und die Summe, darunter die Blood Shots (BS).
  * In der Session-Ansicht folgen Zeit, SC/h und Hooks/h.
  *
- * Die Zahl steht weiss, ihr Anteil grau; die Farbe eines Namens ist die Seltenheit des
+ * Die Zahl steht weiß, ihr Anteil grau; die Farbe eines Namens ist die Seltenheit des
  * Bewohners. Gezeigt wird nur, was schon gefangen wurde.
  *
  * Unten stehen die Summen in zwei kleineren Zeilen nebeneinander: "Total | DH | BS" und, in der
- * Session, "SC/h | Hooks/h". Jedes Stueck hat eine eigene Farbe, und Name und Zahlen gehoeren
+ * Session, "SC/h | Hooks/h". Jedes Stück hat eine eigene Farbe, und Name und Zahlen gehören
  * zusammen: Total gelb, DH blau (wie "Double Hook Chance"), BS hellrot, SC/h in der Farbe von
  * "Sea Creature Chance".
  *
- * Die Ueberschrift ist unterstrichen, weil man sie anklicken kann: sie wechselt
- * zwischen Total und Session (im eigenen Inventar, wie bei den anderen Kaesten).
+ * Die Überschrift ist unterstrichen, weil man sie anklicken kann: sie wechselt
+ * zwischen Total und Session (im eigenen Inventar, wie bei den anderen Kästen).
  */
 public final class SeaTrackerHud {
 
@@ -36,7 +36,7 @@ public final class SeaTrackerHud {
     private static final int DOUBLE_HOOK_COLOUR = HudColours.DOUBLE_HOOK;
     private static final int BLOOD_SHOT_COLOUR = HudColours.RED;
     private static final int SEA_CREATURE_COLOUR = HudColours.DARK_AQUA;
-    /** Die Summenzeilen sind ein wenig kleiner als die Tabelle darueber */
+    /** Die Summenzeilen sind ein wenig kleiner als die Tabelle darüber */
     private static final float SUMMARY_SCALE = 0.85f;
 
     private SeaTrackerHud() {
@@ -59,7 +59,7 @@ public final class SeaTrackerHud {
         if (others != null && cfg.showOthers) line(panel, "Others:", LABEL_COLOUR, others, total, cfg);
 
         // Die Summen stehen unten in einer Zeile: Total, Double Hooks und Blood Shots nebeneinander,
-        // jedes mit seinem Anteil. Die Summe selbst hat keinen - der waere immer hundert.
+        // jedes mit seinem Anteil. Die Summe selbst hat keinen - der wäre immer hundert.
         List<Segment> sums = new ArrayList<>();
         // Segment.withNumber: der Text bleibt "Total: 5", bei HUD > Bold numbers wird nur die Zahl fett (nicht der Name, nicht der Anteil)
         sums.add(Segment.withNumber("Total: ", HudNumbers.amount(total.total), "", TOTAL_COLOUR));
@@ -68,13 +68,13 @@ public final class SeaTrackerHud {
                     DOUBLE_HOOK_COLOUR));
         }
         if (cfg.showBloodShot) {
-            // Anteil an allem, was gefangen wurde: die Blood Shots kommen zu den Faengen hinzu
+            // Anteil an allem, was gefangen wurde: die Blood Shots kommen zu den Fängen hinzu
             sums.add(Segment.withNumber("BS: ", HudNumbers.amount(total.cc),
                     " " + percent(total.cc, total.total + total.cc), BLOOD_SHOT_COLOUR));
         }
         panel.segments(SUMMARY_SCALE, sums);
 
-        // Zeit und Raten gibt es nur fuer die Sitzung: der Gesamtstand hat keine Uhr
+        // Zeit und Raten gibt es nur für die Sitzung: der Gesamtstand hat keine Uhr
         if (session) {
             panel.table("Time:", clock(SeaCreatureTracker.sessionMillis()), "", LABEL_COLOUR, LABEL_COLOUR);
             panel.segments(SUMMARY_SCALE, List.of(
@@ -95,7 +95,7 @@ public final class SeaTrackerHud {
     }
 
     /**
-     * Liegt ein Klick in der Ueberschrift auf dem Reset-Knopf?
+     * Liegt ein Klick in der Überschrift auf dem Reset-Knopf?
      *
      * @param localX Abstand vom linken Rand der Schrift, in den Massen des Kastens
      */
@@ -122,9 +122,9 @@ public final class SeaTrackerHud {
         return "§f" + HudNumbers.amount(value);
     }
 
-    /** "4 14,29%" - die Zahl weiss, ihr Anteil grau */
+    /** "4 14,29%" - die Zahl weiß, ihr Anteil grau */
     private static String share(int part, int of) {
-        // Zahl und Anteil getrennt, damit sie in der Tabelle je in einer eigenen Spalte buendig stehen
+        // Zahl und Anteil getrennt, damit sie in der Tabelle je in einer eigenen Spalte bündig stehen
         return white(part) + HudPanel.CELL_SPLIT + "§7" + percent(part, of);
     }
 
@@ -137,7 +137,7 @@ public final class SeaTrackerHud {
                 : String.format(Locale.GERMANY, "%.2f%%", value);
     }
 
-    /** Millisekunden als h:mm:ss, ohne fuehrende Stunde solange noch keine voll ist */
+    /** Millisekunden als h:mm:ss, ohne führende Stunde solange noch keine voll ist */
     private static String clock(long millis) {
         long seconds = Math.max(0L, millis / 1000L);
         long hours = seconds / 3600;

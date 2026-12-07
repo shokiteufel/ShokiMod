@@ -89,7 +89,7 @@ class SackErgaenzungTest {
 
     @Test
     void theRealMessageOf0918CutOff36ItemsWithNoLinesBehindThem() {
-        // Mitschnitt 13:18:33: "+254 items", 218 aufgezaehlt, "+36 other items." - Angeln, keine Zeile nennt etwas
+        // Mitschnitt 13:18:33: "+254 items", 218 aufgezählt, "+36 other items." - Angeln, keine Zeile nennt etwas
         SackErgaenzung.Ergebnis e = lauf(36, List.of("Chum", "Dark Bait"), List.of(), new HashMap<>());
         assertTrue(e.dazu().isEmpty());
         assertEquals(36, e.ungeklaert(), "ehrlich als nicht aufgeloest gemeldet statt still verloren");

@@ -18,14 +18,14 @@ import java.util.regex.Pattern;
  * Misc > Prevent early commands: Ein Befehl, der kurz nach dem Betreten eines Servers kommt, wird nicht verloren, sondern wartet und geht nach der Sperrzeit nochmal hinaus.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PreventEarlyCommands}; Wunsch des Users, 7.12.: "wenn man ein Command eingibt, nachdem man frisch auf einer Lobby ist, hat man eine CD darauf -
- * bei SH hatte man vorher eine Command Queue, die bitte noch uebernehmen"). Hypixel antwortet auf manche Befehle in den ersten Sekunden auf einem Server mit "You may only use this command
- * after 4s on the server!" und fuehrt sie nicht aus. Die Mod merkt sich den zuletzt getippten Befehl; kommt die Antwort, blendet sie sie aus, schreibt "Cannot execute /warp hub yet. Running
+ * bei SH hatte man vorher eine Command Queue, die bitte noch übernehmen"). Hypixel antwortet auf manche Befehle in den ersten Sekunden auf einem Server mit "You may only use this command
+ * after 4s on the server!" und führt sie nicht aus. Die Mod merkt sich den zuletzt getippten Befehl; kommt die Antwort, blendet sie sie aus, schreibt "Cannot execute /warp hub yet. Running
  * it in 3 seconds." und schickt den Befehl, wenn die Zeit seit dem Betreten um ist. Die Umsetzung ist eigene Arbeit: Java, Fabric-Ereignisse ({@code COMMAND}, {@code JOIN}, der Tick) statt
  * SkyHannis Ereignis- und Zeitgeber-Klassen.
  *
- * <p>Wo sie von SkyHanni abweicht, ist es Absicht: ein Befehl wird hoechstens zweimal nochmal geschickt (SkyHanni liesse eine Antwort, die immer wiederkommt, ohne Ende weiterschicken);
- * die Antwort gehoert nur zu einem Befehl, der hoechstens fuenf Sekunden davor ging; ein Wechsel der Welt verwirft die Wartenden (sie gehoeren zur alten Welt und haetten in der neuen gleich
- * wieder eine Sperrzeit); mehrere Wartende gehen mit Abstand hinaus. Eine Antwort, zu der die Mod keinen Befehl kennt (zum Beispiel auf einen Befehl eines anderen Mods), bleibt unveraendert
+ * <p>Wo sie von SkyHanni abweicht, ist es Absicht: ein Befehl wird höchstens zweimal nochmal geschickt (SkyHanni liesse eine Antwort, die immer wiederkommt, ohne Ende weiterschicken);
+ * die Antwort gehört nur zu einem Befehl, der höchstens fünf Sekunden davor ging; ein Wechsel der Welt verwirft die Wartenden (sie gehören zur alten Welt und hätten in der neuen gleich
+ * wieder eine Sperrzeit); mehrere Wartende gehen mit Abstand hinaus. Eine Antwort, zu der die Mod keinen Befehl kennt (zum Beispiel auf einen Befehl eines anderen Mods), bleibt unverändert
  * im Chat.
  *
  * <p>Der Takt kommt aus dem Tick, nicht aus einem Schlaf oder einem eigenen Thread (wie bei {@link CommandSequence}). Nur mit dem Schalter an.
@@ -34,19 +34,19 @@ public final class EarlyCommands {
 
     /** Die Antwort des Servers, ohne Farbcodes: "You may only use this command after 4s on the server!" */
     private static final Pattern COOLDOWN = Pattern.compile("^You may only use this command after (\\d{1,3})s on the server!$");
-    /** Der Anfang der Antwort - jede Chatzeile laeuft hier durch, darum erst dieser billige Vergleich vor dem Muster */
+    /** Der Anfang der Antwort - jede Chatzeile läuft hier durch, darum erst dieser billige Vergleich vor dem Muster */
     private static final String COOLDOWN_START = "You may only use this command after ";
 
-    /** So lange nach dem Befehl darf die Antwort kommen und noch zu ihm gehoeren */
+    /** So lange nach dem Befehl darf die Antwort kommen und noch zu ihm gehören */
     static final long ANSWER_WINDOW_MILLIS = 5000L;
-    /** Wie oft ein Befehl hoechstens nochmal geschickt wird - danach bleibt Hypixels Antwort stehen */
+    /** Wie oft ein Befehl höchstens nochmal geschickt wird - danach bleibt Hypixels Antwort stehen */
     static final int MAX_RESENDS = 2;
-    /** Reserve auf die Sperrzeit: Der Server zaehlt ab seinem Betreten, die Mod ab ihrem - eine halbe Sekunde, damit der Befehl nicht knapp davor ankommt */
+    /** Reserve auf die Sperrzeit: Der Server zählt ab seinem Betreten, die Mod ab ihrem - eine halbe Sekunde, damit der Befehl nicht knapp davor ankommt */
     static final long MARGIN_MILLIS = 500L;
     /** Abstand zwischen zwei Befehlen, die gleichzeitig fertig werden */
     static final long GAP_MILLIS = 1000L;
 
-    /** Der zuletzt getippte Befehl ohne Schraegstrich - null heisst: keiner in dieser Welt */
+    /** Der zuletzt getippte Befehl ohne Schrägstrich - null heißt: keiner in dieser Welt */
     private static String lastCommand = null;
     private static long lastCommandAt = 0L;
     /** Wie oft der gemerkte Befehl schon nochmal geschickt wurde */
@@ -54,9 +54,9 @@ public final class EarlyCommands {
     /** Wann man diese Welt betreten hat (Millisekunden) */
     private static long joinedAt = 0L;
     private static final ArrayDeque<Due> pending = new ArrayDeque<>();
-    /** Fruehestens dann darf der naechste Wartende hinaus */
+    /** Frühestens dann darf der nächste Wartende hinaus */
     private static long nextSendAt = 0L;
-    /** Gerade schickt die Mod einen gemerkten Befehl: Der laeuft im selben Aufruf durch {@code COMMAND}, darum reicht ein Merker */
+    /** Gerade schickt die Mod einen gemerkten Befehl: Der läuft im selben Aufruf durch {@code COMMAND}, darum reicht ein Merker */
     private static boolean sendingOwn = false;
 
     private EarlyCommands() {
@@ -78,7 +78,7 @@ public final class EarlyCommands {
         ClientTickEvents.END_CLIENT_TICK.register(EarlyCommands::tick);
     }
 
-    /** Eine neue Welt: der gemerkte Befehl und alle Wartenden gehoeren zur alten, die Sperrzeit zaehlt von jetzt */
+    /** Eine neue Welt: der gemerkte Befehl und alle Wartenden gehören zur alten, die Sperrzeit zählt von jetzt */
     static void worldJoined(long now) {
         joinedAt = now;
         lastCommand = null;
@@ -89,10 +89,10 @@ public final class EarlyCommands {
     }
 
     /**
-     * Ein Befehl ist hinausgegangen. Ein getippter wird der gemerkte (und beginnt die Zaehlung der Wiederholungen neu); einer, den die Mod selbst nochmal schickt, bleibt derselbe -
-     * er frischt nur die Zeit auf, damit eine zweite Antwort noch zu ihm gehoert.
+     * Ein Befehl ist hinausgegangen. Ein getippter wird der gemerkte (und beginnt die Zählung der Wiederholungen neu); einer, den die Mod selbst nochmal schickt, bleibt derselbe -
+     * er frischt nur die Zeit auf, damit eine zweite Antwort noch zu ihm gehört.
      *
-     * @param command ohne Schraegstrich, so wie er hinausgeht (nach allen Umschreibungen)
+     * @param command ohne Schrägstrich, so wie er hinausgeht (nach allen Umschreibungen)
      */
     static void commandSent(String command, long now, boolean own) {
         String clean = clean(command);
@@ -103,7 +103,7 @@ public final class EarlyCommands {
         resends = 0;
     }
 
-    /** Ohne Schraegstrich und ohne Raender - "/warp hub " und "warp hub" sind derselbe Befehl */
+    /** Ohne Schrägstrich und ohne Ränder - "/warp hub " und "warp hub" sind derselbe Befehl */
     static String clean(String command) {
         if (command == null) return "";
         String c = command.trim();
@@ -112,10 +112,10 @@ public final class EarlyCommands {
     }
 
     /**
-     * Rein: Gehoert diese Zeile zu einem Befehl, den die Mod merkt? Wenn ja, wird er eingeplant.
+     * Rein: Gehört diese Zeile zu einem Befehl, den die Mod merkt? Wenn ja, wird er eingeplant.
      *
      * @param plainLine die Chatzeile ohne Farbcodes
-     * @return was zu tun ist (die Zeile ausblenden und den Hinweis zeigen) - oder null, wenn die Zeile bleibt, wie sie ist: nicht die Antwort, kein Befehl bekannt, die Antwort kam zu spaet
+     * @return was zu tun ist (die Zeile ausblenden und den Hinweis zeigen) - oder null, wenn die Zeile bleibt, wie sie ist: nicht die Antwort, kein Befehl bekannt, die Antwort kam zu spät
      *         oder der Befehl ging schon zweimal nochmal
      */
     static Retry cooldownAnswer(String plainLine, long now) {
@@ -139,7 +139,7 @@ public final class EarlyCommands {
     }
 
     /**
-     * Fuer NetworkHandler: Ist diese Chatzeile die Antwort des Servers auf einen zu frueh gesendeten Befehl, den die Mod nachholt? Dann ist die Zeile weg und der Hinweis steht im Chat.
+     * Für NetworkHandler: Ist diese Chatzeile die Antwort des Servers auf einen zu früh gesendeten Befehl, den die Mod nachholt? Dann ist die Zeile weg und der Hinweis steht im Chat.
      *
      * @param plainLine die Chatzeile ohne Farbcodes
      */
@@ -152,7 +152,7 @@ public final class EarlyCommands {
         return true;
     }
 
-    /** Ein Schritt der Warteschlange: schickt den ersten Wartenden, wenn seine Zeit da und der Abstand zum vorigen vorbei ist. Getrennt vom Tick, damit es sich ohne Spiel pruefen laesst */
+    /** Ein Schritt der Warteschlange: schickt den ersten Wartenden, wenn seine Zeit da und der Abstand zum vorigen vorbei ist. Getrennt vom Tick, damit es sich ohne Spiel prüfen lässt */
     static void step(long now, Consumer<String> sender) {
         Due head = pending.peek();
         if (head == null || now < head.dueAt() || now < nextSendAt) return;
@@ -189,12 +189,12 @@ public final class EarlyCommands {
                 .append(Component.literal("Running it in " + retry.seconds() + (retry.seconds() == 1 ? " second." : " seconds.")).withStyle(ChatFormatting.GREEN)));
     }
 
-    /** Nur fuer die Tests: alles auf Anfang */
+    /** Nur für die Tests: alles auf Anfang */
     static void resetForTests() {
         worldJoined(0L);
     }
 
-    /** Nur fuer die Tests: wie viele Befehle warten */
+    /** Nur für die Tests: wie viele Befehle warten */
     static int pendingForTests() {
         return pending.size();
     }

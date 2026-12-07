@@ -24,25 +24,25 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Das "Dungeon log" (Reiter Logs, von Haus aus aus): schreibt nur waehrend eines Dungeon-Laufs alles, was fuer die Dungeon-Funktionen wichtig
+ * Das "Dungeon log" (Reiter Logs, von Haus aus aus): schreibt nur während eines Dungeon-Laufs alles, was für die Dungeon-Funktionen wichtig
  * ist, in {@code logs/shokimod-dungeon.log}.
  *
  * <p>Drei Arten von Zeilen:
  * <ul>
- *   <li><b>Ereignisse</b> (EVENT): Lauf angefangen und zu Ende, Stockwerk, Gruppe, Boss-Raum, Tueren, Tode, die erkannten Raeume der Funny Map und
+ *   <li><b>Ereignisse</b> (EVENT): Lauf angefangen und zu Ende, Stockwerk, Gruppe, Boss-Raum, Türen, Tode, die erkannten Räume der Funny Map und
  *       die Hashes, die die Tabelle nicht kennt.</li>
- *   <li><b>Fenster</b> (alle 10 Sekunden): Bilder je Sekunde und das laengste Bild, wie oft die Karte gelesen, gescannt, veraendert und neu gemalt
- *       wurde, wie lange das Zeichnen und die Arbeit der Karte dauerten, Speicher und Muellsammlung.</li>
- *   <li><b>TOO OFTEN</b>: eine Zeile, wenn etwas haeufiger passiert, als es duerfte ({@link Zaehler#grenze}) - das ist die Stelle, an der etwas
+ *   <li><b>Fenster</b> (alle 10 Sekunden): Bilder je Sekunde und das längste Bild, wie oft die Karte gelesen, gescannt, verändert und neu gemalt
+ *       wurde, wie lange das Zeichnen und die Arbeit der Karte dauerten, Speicher und Müllsammlung.</li>
+ *   <li><b>TOO OFTEN</b>: eine Zeile, wenn etwas häufiger passiert, als es dürfte ({@link Zaehler#grenze}) - das ist die Stelle, an der etwas
  *       zu oft geladen oder gezeichnet wird und Bilder kostet. Dazu LOW FPS, wenn die Bilder je Sekunde unter 30 fallen.</li>
  * </ul>
  *
- * <p>Ist das Log aus oder man nicht im Dungeon, kosten alle Zaehler nur einen Blick auf {@link #aktiv()}: Die Stellen im Code rufen
+ * <p>Ist das Log aus oder man nicht im Dungeon, kosten alle Zähler nur einen Blick auf {@link #aktiv()}: Die Stellen im Code rufen
  * {@code DungeonLog.zaehlen(...)}, ohne vorher zu fragen.
  */
 public final class DungeonLog {
 
-    /** Was gezaehlt wird, mit der Grenze je Sekunde, ueber der es "zu oft" ist (0: nur zur Information) */
+    /** Was gezählt wird, mit der Grenze je Sekunde, über der es "zu oft" ist (0: nur zur Information) */
     public enum Zaehler {
         KARTE_GELESEN("map read from the hotbar item", 6.0,
                 "the map item is read far more often than packets arrive - check the map timer"),
@@ -69,7 +69,7 @@ public final class DungeonLog {
 
     /**
      * Gemessene Zeit, mit der Grenze in Millisekunden je Sekunde - oder je Bild ({@code jeBild}): Das Zeichnen kostet in jedem Bild gleich viel,
-     * eine Grenze je Sekunde wuerde nur sagen, wie viele Bilder der Rechner schafft (bei 140 Bildern je Sekunde mehr als bei 40).
+     * eine Grenze je Sekunde würde nur sagen, wie viele Bilder der Rechner schafft (bei 140 Bildern je Sekunde mehr als bei 40).
      */
     public enum Zeit {
         KARTE_ZEICHNEN("map drawing", 0.4, true, "drawing the map costs more than 0.4 ms in every frame"),
@@ -91,7 +91,7 @@ public final class DungeonLog {
 
     static final long FENSTER_TICKS = 200;
     static final double FPS_UNTEN = 30.0;
-    /** Kuerzere Fenster (der Rest am Ende eines Laufs) sind zu kurz zum Urteilen: ein Ruckler von 0,2 s liesse die Bilder je Sekunde abstuerzen */
+    /** Kürzere Fenster (der Rest am Ende eines Laufs) sind zu kurz zum Urteilen: ein Ruckler von 0,2 s liesse die Bilder je Sekunde abstürzen */
     static final double MIN_FENSTER_SEKUNDEN = 3.0;
     private static final long DATEI_MAX = 3_000_000L;
     private static final DateTimeFormatter UHR = DateTimeFormatter.ofPattern("HH:mm:ss.SSS", Locale.ROOT);
@@ -106,7 +106,7 @@ public final class DungeonLog {
     private static long laufBeginn;
     private static long fensterBeginn;
     private static long fensterTicks;
-    /** Das erste Fenster eines Laufs: die Karte fuellt sich, die Raeume werden erkannt - das darf in Schueben kommen */
+    /** Das erste Fenster eines Laufs: die Karte füllt sich, die Räume werden erkannt - das darf in Schüben kommen */
     private static boolean anlauf;
     private static int bilder;
     private static long letztesBild;
@@ -125,12 +125,12 @@ public final class DungeonLog {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
 
-    /** Laeuft das Log gerade (Schalter an und mitten in einem Dungeon-Lauf)? */
+    /** Läuft das Log gerade (Schalter an und mitten in einem Dungeon-Lauf)? */
     public static boolean aktiv() {
         return aktiv;
     }
 
-    // ------------------------------------------------------------------ Zaehlen und Messen (von den Stellen im Code gerufen)
+    // ------------------------------------------------------------------ Zählen und Messen (von den Stellen im Code gerufen)
 
     public static void zaehlen(Zaehler z) {
         if (aktiv) werte[z.ordinal()]++;
@@ -149,7 +149,7 @@ public final class DungeonLog {
         if (beginn != 0L) nanos[z.ordinal()] += System.nanoTime() - beginn;
     }
 
-    /** Ein Bild wurde gezeichnet (vom HudRenderer): zaehlt die Bilder und merkt sich die laengste Pause zwischen zwei Bildern */
+    /** Ein Bild wurde gezeichnet (vom HudRenderer): zählt die Bilder und merkt sich die längste Pause zwischen zwei Bildern */
     public static void bild() {
         if (!aktiv) return;
         long jetzt = System.nanoTime();
@@ -158,18 +158,18 @@ public final class DungeonLog {
         bilder++;
     }
 
-    /** Ein Ereignis des Laufs als Zeile (nur waehrend eines Laufs) */
+    /** Ein Ereignis des Laufs als Zeile (nur während eines Laufs) */
     public static void ereignis(String text) {
         if (aktiv) zeile("EVENT", text);
     }
 
-    /** Eine Chatzeile (ohne Farbcodes) - nur die, die fuer den Lauf wichtig sind, kommen ins Log */
+    /** Eine Chatzeile (ohne Farbcodes) - nur die, die für den Lauf wichtig sind, kommen ins Log */
     public static void chat(String text) {
         if (!aktiv || text == null || !wichtig(text)) return;
         zeile("CHAT", text.strip());
     }
 
-    /** Welche Chatzeilen zum Lauf gehoeren: Tueren, Watcher/Boss, Tode, Start und Ende, Wertung */
+    /** Welche Chatzeilen zum Lauf gehören: Türen, Watcher/Boss, Tode, Start und Ende, Wertung */
     static boolean wichtig(String t) {
         return t.contains("opened a WITHER door") || t.contains("BLOOD DOOR") || t.startsWith("[BOSS]")
                 || t.contains(" ☠ ") || t.contains("Mort: Here, I found this map") || t.contains("Catacombs - ")
@@ -305,7 +305,7 @@ public final class DungeonLog {
             zeile("WARN", warnung);
         }
         anlauf = false;
-        // Die Gruppe fuellt sich nach dem Start: jede Aenderung kommt als eigene Zeile, damit man sieht, wann die Mitspieler in der Tab-Liste standen
+        // Die Gruppe füllt sich nach dem Start: jede Änderung kommt als eigene Zeile, damit man sieht, wann die Mitspieler in der Tab-Liste standen
         String gruppe = gruppe();
         if (!gruppe.equals(letzteGruppe)) {
             letzteGruppe = gruppe;
@@ -335,12 +335,12 @@ public final class DungeonLog {
     }
 
     /**
-     * Welche Zeilen "zu oft" ein Fenster ausloest. {@code serie} und {@code serieZeit} zaehlen, in wie vielen Fenstern hintereinander dieselbe
+     * Welche Zeilen "zu oft" ein Fenster auslöst. {@code serie} und {@code serieZeit} zählen, in wie vielen Fenstern hintereinander dieselbe
      * Grenze verletzt wurde (wird hier fortgeschrieben); ab dem zweiten Fenster steht es dabei.
      *
-     * <p>Nicht beurteilt werden Fenster unter {@link #MIN_FENSTER_SEKUNDEN} (der Rest am Ende eines Laufs) und, bei den Zaehlern, das erste Fenster
-     * eines Laufs ({@code anlauf}): dort fuellt sich die Karte, und Dutzende Rasteraenderungen in zehn Sekunden sind der Normalfall (gemessen an
-     * einem echten Lauf: 46 bis 71 im ersten Fenster, danach 0 bis 8). {@code frames} sind die gezeichneten Bilder des Fensters (0: keine gezaehlt).
+     * <p>Nicht beurteilt werden Fenster unter {@link #MIN_FENSTER_SEKUNDEN} (der Rest am Ende eines Laufs) und, bei den Zählern, das erste Fenster
+     * eines Laufs ({@code anlauf}): dort füllt sich die Karte, und Dutzende Rasteränderungen in zehn Sekunden sind der Normalfall (gemessen an
+     * einem echten Lauf: 46 bis 71 im ersten Fenster, danach 0 bis 8). {@code frames} sind die gezeichneten Bilder des Fensters (0: keine gezählt).
      */
     static List<String> bewerten(long[] zaehlerDelta, long[] zeitDelta, double sekunden, double fps, int frames, boolean anlauf,
                                  int[] serie, int[] serieZeit) {

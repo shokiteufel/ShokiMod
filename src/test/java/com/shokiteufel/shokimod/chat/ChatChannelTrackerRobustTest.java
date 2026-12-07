@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Seit 2.5.12: Der Kasten "Chat: ..." steht auch dann richtig, wenn Hypixels Zeile etwas anders aussieht (Punkt am Ende, doppelter oder geschuetzter Leerraum,
- * andere Gross- und Kleinschreibung), und er folgt dem eigenen Befehl "/chat party" schon vor der Bestaetigung. Anlass: "der Kasten steht die ganze Zeit auf Chat: All".
+ * Seit 2.5.12: Der Kasten "Chat: ..." steht auch dann richtig, wenn Hypixels Zeile etwas anders aussieht (Punkt am Ende, doppelter oder geschützter Leerraum,
+ * andere Groß- und Kleinschreibung), und er folgt dem eigenen Befehl "/chat party" schon vor der Bestätigung. Anlass: "der Kasten steht die ganze Zeit auf Chat: All".
  */
 class ChatChannelTrackerRobustTest {
 
@@ -107,10 +107,10 @@ class ChatChannelTrackerRobustTest {
         ChatChannelTracker t = new ChatChannelTracker();
         t.onOwnCommand("chat party");
         assertEquals(ChatChannel.PARTY, t.channel());
-        // Ohne Party geht der Wechsel nicht: Hypixel schickt einen zurueck in "All"
+        // Ohne Party geht der Wechsel nicht: Hypixel schickt einen zurück in "All"
         t.onLine("You are not in a party and were moved to the ALL channel.", T0);
         assertEquals(ChatChannel.ALL, t.channel());
-        // Und die Bestaetigung desselben Chats aendert nichts mehr
+        // Und die Bestätigung desselben Chats ändert nichts mehr
         t.onOwnCommand("chat guild");
         t.onLine("You are now in the GUILD channel", T0);
         assertEquals(ChatChannel.GUILD, t.channel());

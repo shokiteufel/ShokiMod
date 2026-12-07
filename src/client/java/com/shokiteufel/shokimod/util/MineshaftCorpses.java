@@ -15,12 +15,12 @@ import java.util.Map;
 /**
  * Wo in einem Glacite Mineshaft eine Leiche stehen kann.
  *
- * Die Mineshafts sind keine Zufallshoehlen, sondern sechzehn feste Bauplaene mit je
- * ein bis drei Ausfuehrungen. Innerhalb eines Bauplans liegen die Leichen immer an
+ * Die Mineshafts sind keine Zufallshöhlen, sondern sechzehn feste Baupläne mit je
+ * ein bis drei Ausführungen. Innerhalb eines Bauplans liegen die Leichen immer an
  * denselben Stellen - nur welche davon besetzt ist, wechselt. Wer die Stellen kennt,
- * laeuft sie ab, statt den Schacht abzusuchen.
+ * läuft sie ab, statt den Schacht abzusuchen.
  *
- * Die Liste stammt aus dem Repo von Meowdding (MIT), das auch SkyOcean dafuer
+ * Die Liste stammt aus dem Repo von Meowdding (MIT), das auch SkyOcean dafür
  * benutzt - 110 Punkte, von Spielern zusammengetragen. Geholt wird sie einmal am Tag
  * und liegt zwischen den Starts auf der Platte; so kommen neu gefundene Stellen von
  * selbst dazu, ohne dass diese Mod ein Update braucht.
@@ -30,7 +30,7 @@ public final class MineshaftCorpses {
     /**
      * Die Datei im Repo.
      *
-     * Aufbau: Bauplan, darin Ausfuehrung, darin die Punkte als "x,y,z".
+     * Aufbau: Bauplan, darin Ausführung, darin die Punkte als "x,y,z".
      * <pre>
      * {"TUNG": {"ONE": ["-114,19,-166", ...]}, ...}
      * </pre>
@@ -46,8 +46,8 @@ public final class MineshaftCorpses {
     /**
      * Ein Verweis statt einer Liste.
      *
-     * Sechs Schaechte teilen sich dieselben drei Kristall-Stellen; im Repo steht dort
-     * deshalb kein Punkt, sondern {"@from": "crystal_positions"}. Aufgeloest wird der
+     * Sechs Schächte teilen sich dieselben drei Kristall-Stellen; im Repo steht dort
+     * deshalb kein Punkt, sondern {"@from": "crystal_positions"}. Aufgelöst wird der
      * Verweis beim Bauen des Repos - wer die Quelldatei liest, muss es selbst tun, und
      * genau das passiert hier.
      */
@@ -68,10 +68,10 @@ public final class MineshaftCorpses {
     }
 
     /**
-     * Die bekannten Stellen fuer diesen Schacht, oder eine leere Liste.
+     * Die bekannten Stellen für diesen Schacht, oder eine leere Liste.
      *
      * @param type    der Bauplan, vierstellig wie in der Seitenleiste (TUNG, PERI, ...)
-     * @param variant die Ausfuehrung, wie sie in der Seitenleiste steht: 1, 2 oder C
+     * @param variant die Ausführung, wie sie in der Seitenleiste steht: 1, 2 oder C
      */
     public static List<BlockPos> forShaft(String type, String variant) {
         if (type == null || variant == null) return List.of();
@@ -80,9 +80,9 @@ public final class MineshaftCorpses {
         List<BlockPos> known = FEED.get(key(type, variant));
         if (known != null && !known.isEmpty()) return known;
 
-        // Die Kristall-Ausfuehrungen teilen sich eine gemeinsame Liste. Beim Einlesen
+        // Die Kristall-Ausführungen teilen sich eine gemeinsame Liste. Beim Einlesen
         // steht die vielleicht noch nicht bereit - die beiden Dateien kommen einzeln -,
-        // deshalb wird der Verweis auch hier noch einmal aufgeloest
+        // deshalb wird der Verweis auch hier noch einmal aufgelöst
         if ("CRYSTAL".equals(variantName(variant))) {
             List<BlockPos> shared = CRYSTAL.get(INCLUDE_DEFAULT);
             if (shared != null && !shared.isEmpty()) return shared;
@@ -99,15 +99,15 @@ public final class MineshaftCorpses {
         return FEED.ready();
     }
 
-    /** "TUNG" + "1" wird zu "TUNG_ONE" - die Datei schreibt die Ausfuehrung aus */
+    /** "TUNG" + "1" wird zu "TUNG_ONE" - die Datei schreibt die Ausführung aus */
     static String key(String type, String variant) {
         return type.toUpperCase(Locale.ROOT) + "_" + variantName(variant);
     }
 
     /**
-     * Die Seitenleiste kuerzt die Ausfuehrung auf ein Zeichen, die Datei schreibt sie aus.
+     * Die Seitenleiste kürzt die Ausführung auf ein Zeichen, die Datei schreibt sie aus.
      *
-     * Ein unbekanntes Zeichen bleibt stehen, wie es ist: Kommt eine vierte Ausfuehrung
+     * Ein unbekanntes Zeichen bleibt stehen, wie es ist: Kommt eine vierte Ausführung
      * dazu, findet sie sich von selbst, sobald sie in der Datei steht.
      */
     private static String variantName(String variant) {
@@ -164,7 +164,7 @@ public final class MineshaftCorpses {
         return List.of();
     }
 
-    /** Die geteilte Datei: ein Schluessel, darunter die Punkte */
+    /** Die geteilte Datei: ein Schlüssel, darunter die Punkte */
     private static Map<String, List<BlockPos>> parseInclude(JsonObject root) {
         Map<String, List<BlockPos>> out = new HashMap<>();
         for (String key : root.keySet()) {
@@ -174,7 +174,7 @@ public final class MineshaftCorpses {
         return out;
     }
 
-    /** Jeder Punkt steht als "x,y,z" da; was sich nicht lesen laesst, faellt weg */
+    /** Jeder Punkt steht als "x,y,z" da; was sich nicht lesen lässt, fällt weg */
     private static List<BlockPos> points(JsonArray array) {
         List<BlockPos> out = new ArrayList<>(array.size());
         for (JsonElement element : array) {

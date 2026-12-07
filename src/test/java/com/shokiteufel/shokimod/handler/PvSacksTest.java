@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Voll-Scan ueber SkyBlockPv (2.9.20). Die Mod ist im Test nicht da; die Attrappen haben dieselben oeffentlichen Methoden wie dort ({@code getRawInventory}, {@code getProfile},
+ * Der Voll-Scan über SkyBlockPv (2.9.20). Die Mod ist im Test nicht da; die Attrappen haben dieselben öffentlichen Methoden wie dort ({@code getRawInventory}, {@code getProfile},
  * {@code getId}, {@code getUserId}, {@code isOwnProfile}), denn gelesen wird nur per Reflexion nach diesen Namen.
  */
 class PvSacksTest {

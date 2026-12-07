@@ -6,9 +6,9 @@ import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 /**
  * Die Felder eines Partikel-Pakets, an einer einzigen Stelle gelesen.
  *
- * Das Paket heisst seine Felder je nach Minecraft-Version anders (auf 26.1 und 26.2 getX(), auf 26.3 x() - ein Record).
+ * Das Paket heißt seine Felder je nach Minecraft-Version anders (auf 26.1 und 26.2 getX(), auf 26.3 x() - ein Record).
  * Statt das in jeder Klasse zu wissen, die ein Paket liest, steht es nur hier: Auf jedem Zweig ist diese Datei die
- * einzige, die sich unterscheidet, und die Uebernahme einer neuen Version auf einen anderen Zweig kollidiert nicht mehr
+ * einzige, die sich unterscheidet, und die Übernahme einer neuen Version auf einen anderen Zweig kollidiert nicht mehr
  * in den Klassen, die das Paket auswerten.
  */
 public final class ParticlePacketView {

@@ -8,8 +8,8 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import java.util.function.Consumer;
 
 /**
- * Der Weg, auf dem die Mod in den Party-Chat schreibt ({@code /pc ...}): Rare Loot, Shiny-Alert, Mineshaft, Cocoon, Leap-Menue und die anderen. Mit "Skip party chat without party" (Guild / Party >
- * Party) schickt die Mod nichts, solange Hypixel gesagt hat, dass man in keiner Party ist - sonst antwortet Hypixel mit "You are not in a party" (Wunsch des Users, 7.12.: "5. ja, waere gut,
+ * Der Weg, auf dem die Mod in den Party-Chat schreibt ({@code /pc ...}): Rare Loot, Shiny-Alert, Mineshaft, Cocoon, Leap-Menü und die anderen. Mit "Skip party chat without party" (Guild / Party >
+ * Party) schickt die Mod nichts, solange Hypixel gesagt hat, dass man in keiner Party ist - sonst antwortet Hypixel mit "You are not in a party" (Wunsch des Users, 7.12.: "5. ja, wäre gut,
  * dann hat man die Meldung nicht mit 'you are not in a party'").
  *
  * <p>Die Auskunft kommt aus Hypixels Mod API ({@link PartyInfoApi}); ohne die Fabric-Mod, ohne Antwort oder mit dem Schalter aus geht alles hinaus wie vorher. Nur Nachrichten der Mod laufen hier
@@ -35,7 +35,7 @@ public final class PartyChat {
         return sendVia(connection == null ? null : connection::sendCommand, text);
     }
 
-    /** Wie {@link #send}, mit dem Weg, auf dem ein Befehl (ohne Schraegstrich) hinausgeht; null heisst: keine Verbindung */
+    /** Wie {@link #send}, mit dem Weg, auf dem ein Befehl (ohne Schrägstrich) hinausgeht; null heißt: keine Verbindung */
     static boolean sendVia(Consumer<String> sender, String text) {
         if (sender == null || text == null) return false;
         if (!allowed()) {

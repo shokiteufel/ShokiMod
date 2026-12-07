@@ -23,7 +23,7 @@ class ModConfigSackAuctionTest {
 
     @Test
     void aFileFromBeforeKeepsItOff() {
-        // Die Datei traegt Sack value noch an der Stelle von vor 2.11.9 (inventory.sackValue): Es zieht beim Laden in Sacks & storage um
+        // Die Datei trägt Sack value noch an der Stelle von vor 2.11.9 (inventory.sackValue): Es zieht beim Laden in Sacks & storage um
         ModConfig old = ModConfig.GSON.fromJson("{\"inventory\":{\"sackValue\":{\"enabled\":true}}}", ModConfig.class);
         ModConfig.migrateInventoryGroups(old);
         assertTrue(old.inventory.sacks.sackValue.enabled);

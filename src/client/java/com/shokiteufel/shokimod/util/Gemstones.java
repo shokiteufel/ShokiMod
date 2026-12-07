@@ -10,10 +10,10 @@ import java.util.Locale;
 /**
  * Welcher Block welcher Edelstein ist.
  *
- * Eine Edelstein-Ader steht im Schacht als gefaerbtes Glas da - als Block oder als
+ * Eine Edelstein-Ader steht im Schacht als gefärbtes Glas da - als Block oder als
  * Scheibe -, und die Farbe sagt die Sorte: rot ist Ruby, lila Amethyst, hellblau
- * Sapphire. Das ist eine Tatsache ueber Hypixel, nachgesehen in SkyHannis OreBlock
- * (AGPL), von wo kein Code uebernommen ist - die Zuordnung Farbe zu Stein ist keine
+ * Sapphire. Das ist eine Tatsache über Hypixel, nachgesehen in SkyHannis OreBlock
+ * (AGPL), von wo kein Code übernommen ist - die Zuordnung Farbe zu Stein ist keine
  * Erfindung, sondern eine Ablesung.
  *
  * Der Bauplan des Schachts nennt seinen Stein gleich mit: In einem AMET-Schacht liegt
@@ -55,7 +55,7 @@ public final class Gemstones {
          * Die Farbe des Markers.
          *
          * Genommen wird die Farbe des Blocks - ein Amethyst-Marker ist lila. Nur Onyx
-         * bekommt ein helles Grau: Schwarze Schrift in einer dunklen Hoehle liest
+         * bekommt ein helles Grau: Schwarze Schrift in einer dunklen Höhle liest
          * niemand, und ein Marker, den man nicht sieht, ist keiner.
          */
         public int argb() {
@@ -70,8 +70,8 @@ public final class Gemstones {
     /**
      * Der Edelstein eines Bauplans, oder null.
      *
-     * Die Seitenleiste kuerzt auf vier Buchstaben: AMET, SAPP, PERI. Titanium, Tungsten,
-     * Umber, Fairy und Little tragen keinen Edelstein im Namen - dort gibt null zurueck,
+     * Die Seitenleiste kürzt auf vier Buchstaben: AMET, SAPP, PERI. Titanium, Tungsten,
+     * Umber, Fairy und Little tragen keinen Edelstein im Namen - dort gibt null zurück,
      * und der Aufrufer zeigt eben nichts, statt etwas zu erfinden.
      */
     public static Kind ofShaft(String shaft) {

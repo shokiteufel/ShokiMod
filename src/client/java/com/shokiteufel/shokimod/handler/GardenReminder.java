@@ -23,25 +23,25 @@ import java.util.Locale;
  * Die gemeinsame Mechanik der Garden-Warnungen: volle Pest-Fallen und wartende Besucher.
  *
  * Beide folgen derselben Regel. Gelesen wird der Stand aus der Tab-Liste, die Hypixel selbst
- * schreibt, und dort steht er nur im Garden - die Widgets schickt der Server ausserhalb nicht.
+ * schreibt, und dort steht er nur im Garden - die Widgets schickt der Server außerhalb nicht.
  * Eine Warnung "es ist gerade voll geworden" ist beim Angeln also nicht zu haben, ohne sie zu
- * erfinden. Was sich sagen laesst, deckt den teuren Fall ab:
+ * erfinden. Was sich sagen lässt, deckt den teuren Fall ab:
  *
  * <ul>
  *   <li><b>Im Garden:</b> sobald der Stand reicht, mit Wiederholung.</li>
- *   <li><b>Beim Verlassen:</b> einmal, wenn man den Garden mit vollem Stand zurueckgelassen hat.
+ *   <li><b>Beim Verlassen:</b> einmal, wenn man den Garden mit vollem Stand zurückgelassen hat.
  *       Genau das ist der Fehler, der Stunden kostet - weggehen und es nicht merken.</li>
  *   <li><b>Nach {@value #AWAY_MINUTES} Minuten draussen:</b> einmal, wenn der Stand beim Gehen
  *       noch nicht reichte. Von draussen sieht man ihn nicht; nach der Frist ist er es
  *       voraussichtlich.</li>
  * </ul>
  *
- * Was sich unterscheidet - welche Zeilen gelesen werden, was "reicht" heisst, der Wortlaut -
- * steht in den Unterklassen. Der Zustand gehoert je Warnung dazu, deshalb keine statischen Felder.
+ * Was sich unterscheidet - welche Zeilen gelesen werden, was "reicht" heißt, der Wortlaut -
+ * steht in den Unterklassen. Der Zustand gehört je Warnung dazu, deshalb keine statischen Felder.
  */
 abstract class GardenReminder {
 
-    /** Nur alle paar Sekunden nachsehen - die Zahlen aendern sich nicht im Tick-Takt */
+    /** Nur alle paar Sekunden nachsehen - die Zahlen ändern sich nicht im Tick-Takt */
     private static final long CHECK_INTERVAL_MILLIS = 3_000L;
     /** So lange nach dem Verlassen des Gartens, bis die Warnung von draussen kommt */
     static final long AWAY_MINUTES = 60L;
@@ -51,7 +51,7 @@ abstract class GardenReminder {
     private long lastReminder = 0L;
     private boolean armed = true;
 
-    /** Der letzte Stand aus dem Garden - er ueberlebt den Warp, der Garden ja auch */
+    /** Der letzte Stand aus dem Garden - er überlebt den Warp, der Garden ja auch */
     int lastCount = 0;
     int lastTotal = 0;
     long lastSeenAt = 0L;
@@ -61,7 +61,7 @@ abstract class GardenReminder {
 
     /**
      * Der Garten wurde mit nicht vollem Stand verlassen: seit wann, wie viel war es, und wie viel
-     * haette es sein koennen. Null heisst: kein Wecker gestellt. Ueberlebt den Weltwechsel - den
+     * hätte es sein können. Null heißt: kein Wecker gestellt. Überlebt den Weltwechsel - den
      * Garten zu verlassen ist ja einer.
      */
     long awayAt = 0L;
@@ -74,7 +74,7 @@ abstract class GardenReminder {
     // Was die Unterklassen liefern
     // ==========================================
 
-    /** Kurzname fuers Log, etwa "[Pests]" */
+    /** Kurzname fürs Log, etwa "[Pests]" */
     abstract String tag();
 
     /** Ist die Warnung eingeschaltet? */
@@ -86,10 +86,10 @@ abstract class GardenReminder {
     /** Der Stand jetzt: wie viele Fallen voll, wie viele Besucher da */
     abstract int count();
 
-    /** Wie viel es hoechstens sein kann: gestellte Fallen, Platz in der Warteschlange. 0: nichts zu fuellen */
+    /** Wie viel es höchstens sein kann: gestellte Fallen, Platz in der Warteschlange. 0: nichts zu füllen */
     abstract int total();
 
-    /** Reicht der Stand jetzt fuer eine Warnung? */
+    /** Reicht der Stand jetzt für eine Warnung? */
     abstract boolean reached();
 
     /** Soll nach dem Verlassen des Gartens gewarnt werden? */
@@ -116,7 +116,7 @@ abstract class GardenReminder {
     /** Die Warnzeile: so viele sind es, und ob man schon weg ist */
     abstract Component message(int count, boolean afterLeaving);
 
-    /** Die Zeile nach der Frist: so viele waren es beim Gehen, von so vielen moeglichen */
+    /** Die Zeile nach der Frist: so viele waren es beim Gehen, von so vielen möglichen */
     abstract Component awayMessage(long minutes, int count, int total);
 
     /** Die gelesenen Zeilen vergessen */
@@ -147,7 +147,7 @@ abstract class GardenReminder {
 
         if (!inGarden()) {
             // Draussen gibt es keine Zahl. Aber wenn die letzte aus dem Garden sagt, dass dort
-            // alles voll ist, gehoert das einmal gesagt
+            // alles voll ist, gehört das einmal gesagt
             if (!leftWarned && lastSeenAt > 0 && lastReached) {
                 leftWarned = true;
                 remind(client, lastCount, true);
@@ -157,7 +157,7 @@ abstract class GardenReminder {
             return;
         }
 
-        // Wieder im Garden: Hier gibt es echte Zahlen, der Wecker ist nicht mehr noetig
+        // Wieder im Garden: Hier gibt es echte Zahlen, der Wecker ist nicht mehr nötig
         awayAt = 0L;
         wasInGarden = true;
 
@@ -169,11 +169,11 @@ abstract class GardenReminder {
         lastTotal = total();
         lastReached = reached();
         lastSeenAt = now;
-        // Im Garden faengt die Warnung fuers Weggehen wieder von vorn an
+        // Im Garden fängt die Warnung fürs Weggehen wieder von vorn an
         leftWarned = false;
 
         if (!lastReached) {
-            // Geleert: der naechste volle Stand darf wieder melden
+            // Geleert: der nächste volle Stand darf wieder melden
             armed = true;
             return;
         }
@@ -190,9 +190,9 @@ abstract class GardenReminder {
     /**
      * Ist der Spieler im Garden? Nur dort schickt Hypixel die Zeilen.
      *
-     * Zwei Wege, und einer genuegt: der Gebietsname aus der Tab-Liste, oder die Zeilen selbst.
+     * Zwei Wege, und einer genügt: der Gebietsname aus der Tab-Liste, oder die Zeilen selbst.
      * Letztere gibt es nirgends sonst - wer sie sieht, steht im Garden, auch wenn die "Area:"-Zeile
-     * in seiner Tab-Liste fehlt oder anders heisst.
+     * in seiner Tab-Liste fehlt oder anders heißt.
      */
     final boolean inGarden() {
         if (available()) return true;
@@ -210,7 +210,7 @@ abstract class GardenReminder {
         if (!wasInGarden) return;
         wasInGarden = false;
 
-        // Ohne gelesene Zahl oder ohne etwas, das voll werden koennte, gibt es nichts zu warnen
+        // Ohne gelesene Zahl oder ohne etwas, das voll werden könnte, gibt es nichts zu warnen
         if (!awayOn() || lastSeenAt <= 0 || lastTotal <= 0 || lastReached) return;
 
         awayAt = now;
@@ -240,7 +240,7 @@ abstract class GardenReminder {
      * Der Hinweis auf das fehlende Widget - im Chat, nicht nur im Log.
      *
      * Ohne die Zeilen kann die Warnung nie kommen, und woran das liegt, sieht man nirgends.
-     * Einmal je Sitzung, und nur im Garden: dort laesst es sich auch einschalten, draussen bietet
+     * Einmal je Sitzung, und nur im Garden: dort lässt es sich auch einschalten, draussen bietet
      * Hypixel die Garden-Widgets gar nicht an.
      */
     private void hintInChat(Minecraft client) {
@@ -272,13 +272,13 @@ abstract class GardenReminder {
                 .append(goButton());
     }
 
-    /** Wann der Stand gelesen wurde - fuer den Hover der Zeile nach dem Verlassen */
+    /** Wann der Stand gelesen wurde - für den Hover der Zeile nach dem Verlassen */
     final String readAt() {
         return "\nRead at " + LocalTime.now().withNano(0).format(CLOCK)
                 + " - the garden does not report while you are away";
     }
 
-    /** [Go]: fuehrt den eingestellten Befehl aus, falls einer eingestellt ist */
+    /** [Go]: führt den eingestellten Befehl aus, falls einer eingestellt ist */
     private MutableComponent goButton() {
         String command = command() == null ? "" : command().trim();
         MutableComponent click = Component.literal("[Go]").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
@@ -292,9 +292,9 @@ abstract class GardenReminder {
     }
 
     /**
-     * Der Ton zur Warnung: die gewaehlte Datei, sonst das eingebaute Pling.
+     * Der Ton zur Warnung: die gewählte Datei, sonst das eingebaute Pling.
      *
-     * Fehlt die gewaehlte Datei (umbenannt, geloescht), faellt es aufs Pling zurueck - eine
+     * Fehlt die gewählte Datei (umbenannt, gelöscht), fällt es aufs Pling zurück - eine
      * Warnung, die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
      */
     final void sound(Minecraft client) {
@@ -308,7 +308,7 @@ abstract class GardenReminder {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Auch fuer die anderen Erinnerungen: Gibt es die gewaehlte Tondatei noch? */
+    /** Auch für die anderen Erinnerungen: Gibt es die gewählte Tondatei noch? */
     static boolean soundExists(String file) {
         try {
             return Files.isRegularFile(CustomSoundPlayer.SOUND_DIRECTORY.resolve(file));

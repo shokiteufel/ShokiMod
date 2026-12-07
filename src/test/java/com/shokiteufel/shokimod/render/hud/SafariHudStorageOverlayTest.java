@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Bei Skysofts Lager-Uebersicht (Storage Overlay) liegt von allen Kaesten nur Chest value DAVOR, alles andere dahinter (Wunsch des Users, 5.12., Bild der Uebersicht mit Profit Tracker, Gilden-Kasten,
- * Forge und Bobbin ueber den Seiten: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Das Zeichnen braucht das Spiel; geprueft wird hier, wer in welchem
+ * Bei Skysofts Lager-Übersicht (Storage Overlay) liegt von allen Kästen nur Chest value DAVOR, alles andere dahinter (Wunsch des Users, 5.12., Bild der Übersicht mit Profit Tracker, Gilden-Kasten,
+ * Forge und Bobbin über den Seiten: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Das Zeichnen braucht das Spiel; geprüft wird hier, wer in welchem
  * Durchgang gezeichnet wird.
  */
 class SafariHudStorageOverlayTest {

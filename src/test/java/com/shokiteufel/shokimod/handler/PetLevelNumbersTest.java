@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet level number (Wunsch des Users, 1.12., Bild des Pet-Menues "(4/5) Pets"): bei Pets, die noch nicht auf der Hoechststufe sind, steht die Stufe klein im Icon. Die Regel kommt
- * von Skyblocker ({@code PetLevelAdder}) und SkyHanni ("Item Number" "Pet level"): keine Zahl bei der Hoechststufe, und die ist 100 - bei Golden, Jade und Rose Dragon 200.
+ * Pet level number (Wunsch des Users, 1.12., Bild des Pet-Menüs "(4/5) Pets"): bei Pets, die noch nicht auf der Höchststufe sind, steht die Stufe klein im Icon. Die Regel kommt
+ * von Skyblocker ({@code PetLevelAdder}) und SkyHanni ("Item Number" "Pet level"): keine Zahl bei der Höchststufe, und die ist 100 - bei Golden, Jade und Rose Dragon 200.
  */
 class PetLevelNumbersTest {
 
@@ -35,7 +35,7 @@ class PetLevelNumbersTest {
 
     @Test
     void aMarkBehindTheNumberDoesNotStop() {
-        // Bei einem Pet auf Hoechststufe steht dort ein Zeichen - dasselbe, das der Pet-Menue-Leser der Mod duldet
+        // Bei einem Pet auf Höchststufe steht dort ein Zeichen - dasselbe, das der Pet-Menü-Leser der Mod duldet
         assertEquals(100, PetLevelNumbers.levelOfName("[Lvl 100✦] Golden Dragon"));
         assertEquals(100, PetLevelNumbers.levelOfName("[Lvl 100✦] Tiger"));
     }
@@ -119,7 +119,7 @@ class PetLevelNumbersTest {
 
     @Test
     void aDragonOnAHundredIsNotDoneAndGetsItsNumber() {
-        // Golden, Jade und Rose Dragon gehen bis 200 - die Hoechststufe kommt aus der Tabelle, nicht aus einer Namensliste
+        // Golden, Jade und Rose Dragon gehen bis 200 - die Höchststufe kommt aus der Tabelle, nicht aus einer Namensliste
         assertEquals(100, PetLevelNumbers.shownLevel(100, 200), "ein Golden Dragon auf 100 ist halb fertig");
         assertEquals(150, PetLevelNumbers.shownLevel(150, 200));
         assertEquals(199, PetLevelNumbers.shownLevel(199, 200));
@@ -137,7 +137,7 @@ class PetLevelNumbersTest {
 
     @Test
     void fromAHundredOnItIsUnknownUntilTheTableIsThere() {
-        // Lieber keine Zahl als eine falsche: ein Golden Dragon auf 100 darf nicht fuer fertig gehalten werden, nur weil die Tabelle fehlt
+        // Lieber keine Zahl als eine falsche: ein Golden Dragon auf 100 darf nicht für fertig gehalten werden, nur weil die Tabelle fehlt
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(100, 0));
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(150, 0));
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(200, 0));
@@ -187,7 +187,7 @@ class PetLevelNumbersTest {
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Click to choose")));
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of()));
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", null));
-        // Eine Zeile "Equip:" ohne Stufe zaehlt nicht - dann gilt der Name
+        // Eine Zeile "Equip:" ohne Stufe zählt nicht - dann gilt der Name
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Equip: Tiger")));
     }
 

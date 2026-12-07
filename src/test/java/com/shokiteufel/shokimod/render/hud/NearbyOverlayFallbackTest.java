@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Rueckfall fuer die Kaesten (2.9.13): Die Frage "wurde in diesem Bild schon gezeichnet?" - ohne sie zeichnete der Rueckfall zweimal oder gar nicht. */
+/** Der Rückfall für die Kästen (2.9.13): Die Frage "wurde in diesem Bild schon gezeichnet?" - ohne sie zeichnete der Rückfall zweimal oder gar nicht. */
 class NearbyOverlayFallbackTest {
 
     @BeforeEach

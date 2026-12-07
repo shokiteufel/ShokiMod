@@ -14,7 +14,7 @@ import static com.shokiteufel.shokimod.chat.ChatTestSupport.at;
 import static com.shokiteufel.shokimod.chat.ChatTestSupport.types;
 
 /**
- * Chat > Chat Filter Types, die einfachen Schalter: Die Beispielzeilen sind die "REGEX-TEST"-Zeilen aus SkyHannis Quelltext ohne Farbcodes (damit prueft
+ * Chat > Chat Filter Types, die einfachen Schalter: Die Beispielzeilen sind die "REGEX-TEST"-Zeilen aus SkyHannis Quelltext ohne Farbcodes (damit prüft
  * jeder Test, ob die Umschreibung der Muster auf den Klartext stimmt), dazu Gegenbeispiele und - wo es einen gibt - der Ort.
  */
 class GeneralChatFiltersTest {
@@ -103,7 +103,7 @@ class GeneralChatFiltersTest {
                 "Click a player to gift them! This isn't a player!",
                 "[MVP+] Foo disconnected, gift refunded!",
                 "This gift is for Foo, sorry!");
-        // Eine Spielerzeile, die zufaellig so aussieht, hat vorn den Namen und trifft nicht
+        // Eine Spielerzeile, die zufällig so aussieht, hat vorn den Namen und trifft nicht
         assertTypeShows(f -> f.winterGift = true, HUB, "[MVP+] Bob: RARE! this gift with you", "COMMON!", "RARE!", "Bob: An error occurred!");
     }
 
@@ -173,7 +173,7 @@ class GeneralChatFiltersTest {
                 "HOPPITY'S HUNT A Chocolate Brunch Egg has appeared!");
         assertTypeHides(f -> f.hoppityBegun = true, HUB,
                 "Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!");
-        // jeder Schalter nur fuer seine Zeile
+        // jeder Schalter nur für seine Zeile
         assertTypeShows(f -> f.hoppityBegun = true, HUB, "HOPPITY'S HUNT A Chocolate Dinner Egg has appeared!");
     }
 
@@ -211,7 +211,7 @@ class GeneralChatFiltersTest {
         assertTypeHides(f -> f.diana = true, HUB,
                 "You dug out a Griffin Burrow! (4/8)", "You finished the Griffin burrow chain! (8/8)", "Wow! You dug out 120,000 coins!",
                 "RARE DROP! You dug out a Griffin Feather!");
-        // Die Insektenkaempfe der Diana-Jagd bleiben
+        // Die Insektenkämpfe der Diana-Jagd bleiben
         assertTypeShows(f -> f.diana = true, HUB, "Uh oh! You dug out a Gaia Construct!", "RARE DROP! You dug out a Mythos Fragment!");
     }
 
@@ -258,7 +258,7 @@ class GeneralChatFiltersTest {
         for (String line : new String[] {plain, withIcon}) {
             assertChatHides(c -> c.hideAnita = true, HUB, line);
             assertChatShows(c -> c.hideAnita = true, at("Garden"), line);
-            // Das Gebiet ist noch nicht gelesen: nicht "ausserhalb"
+            // Das Gebiet ist noch nicht gelesen: nicht "außerhalb"
             assertChatShows(c -> c.hideAnita = true, at("Unknown"), line);
         }
     }

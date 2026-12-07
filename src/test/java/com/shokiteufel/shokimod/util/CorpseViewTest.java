@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Fenster des Corpse trackers mit vier Reitern (29.11.2026, Wunsch des Users: "bei /shoki corpsetracker soll sich ein extra Fenster oeffnen mit dem Loot mit 4 Tabs
- * All - Vanguard - Lapis - Tungsten / Umber"): welche Leichen in welchen Reiter gehoeren, die Summen je Reiter, die Zeilen und die Texte.
+ * Das Fenster des Corpse trackers mit vier Reitern (29.11.2026, Wunsch des Users: "bei /shoki corpsetracker soll sich ein extra Fenster öffnen mit dem Loot mit 4 Tabs
+ * All - Vanguard - Lapis - Tungsten / Umber"): welche Leichen in welchen Reiter gehören, die Summen je Reiter, die Zeilen und die Texte.
  */
 class CorpseViewTest {
 
@@ -258,7 +258,7 @@ class CorpseViewTest {
         assertEquals(4, lapis.older());
     }
 
-    // ------------------------------------------------------------------ Schluessel gerettet
+    // ------------------------------------------------------------------ Schlüssel gerettet
 
     @Test
     void aSavedKeyCountsAsSavedInTheTab() {

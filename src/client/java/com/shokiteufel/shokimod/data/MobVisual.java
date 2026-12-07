@@ -47,7 +47,7 @@ public interface MobVisual {
         return master() && ModConfig.INSTANCE.mobVisuals.enableBox;
     }
 
-    /** Der Hauptschalter des Reiters. Aus heisst: nichts davon, ohne etwas zu verlieren */
+    /** Der Hauptschalter des Reiters. Aus heißt: nichts davon, ohne etwas zu verlieren */
     static boolean master() {
         return ModConfig.INSTANCE.mobVisuals.masterEnabled;
     }

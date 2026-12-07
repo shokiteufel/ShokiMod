@@ -47,33 +47,33 @@ public class ModConfig extends Config {
     public static ModConfig INSTANCE = new ModConfig();
 
     /**
-     * Die Deckkraft des Untergrunds, mit der jeder Kasten des HUDs anfaengt: null, also nur die Schrift ohne Kasten dahinter (Wunsch des Users, 4.12.: "background soll allgemein standard bei 0% sein").
-     * Vorher fing jeder mit 100 % an, vier mit 50 %. Gilt nur fuer Dateien, in denen der Wert noch nicht steht: Was schon gespeichert ist, bleibt, wie es ist.
+     * Die Deckkraft des Untergrunds, mit der jeder Kasten des HUDs anfängt: null, also nur die Schrift ohne Kasten dahinter (Wunsch des Users, 4.12.: "background soll allgemein standard bei 0% sein").
+     * Vorher fing jeder mit 100 % an, vier mit 50 %. Gilt nur für Dateien, in denen der Wert noch nicht steht: Was schon gespeichert ist, bleibt, wie es ist.
      */
     public static final float HUD_BACKGROUND = 0.0f;
 
     // ★修正2: セーブ＆ロード用のGsonを準備 (@Expose が付いた変数だけを処理する設定)
-    /** Paketsichtbar, damit sich das Lesen alter Dateien (Umzuege wie {@link #migrateForge}) mit echtem JSON pruefen laesst */
+    /** Paketsichtbar, damit sich das Lesen alter Dateien (Umzüge wie {@link #migrateForge}) mit echtem JSON prüfen lässt */
     static final Gson GSON = new GsonBuilder()
             .excludeFieldsWithoutExposeAnnotation()
             .setPrettyPrinting()
             .create();
 
     /**
-     * Der Reiter, der im Einstellungsfenster zuletzt offen war - die Kennung, wie MoulConfig sie fuehrt.
+     * Der Reiter, der im Einstellungsfenster zuletzt offen war - die Kennung, wie MoulConfig sie führt.
      *
-     * Das Fenster merkt ihn sich beim Wechseln und schlaegt ihn beim naechsten Oeffnen wieder auf. Leer heisst:
+     * Das Fenster merkt ihn sich beim Wechseln und schlägt ihn beim nächsten Öffnen wieder auf. Leer heißt:
      * noch keiner gemerkt, dann gilt der erste. Verschwindet der Reiter einmal, bleibt es still beim ersten.
      */
     @Expose
     public String lastTab = null;
 
     /**
-     * Der Text im Suchfeld des Einstellungsfensters, wie er beim Schliessen stand.
+     * Der Text im Suchfeld des Einstellungsfensters, wie er beim Schließen stand.
      *
-     * Er kommt beim naechsten Oeffnen zurueck, samt gefilterter Liste - und mit ihm die verborgenen Reiter, die das
-     * Suchfeld freigibt. Leer oder fehlend heisst: kein Suchtext. Er steht im Klartext in der Datei: Wer das Codewort
-     * eines verborgenen Reiters eintippt und das Fenster schliesst, hat es danach auch dort stehen.
+     * Er kommt beim nächsten Öffnen zurück, samt gefilterter Liste - und mit ihm die verborgenen Reiter, die das
+     * Suchfeld freigibt. Leer oder fehlend heißt: kein Suchtext. Er steht im Klartext in der Datei: Wer das Codewort
+     * eines verborgenen Reiters eintippt und das Fenster schließt, hat es danach auch dort stehen.
      */
     @Expose
     public String lastSearch = null;
@@ -93,9 +93,9 @@ public class ModConfig extends Config {
     }
     // ★修正4: 起動時にファイルを読み込むメソッドを強化
     /**
-     * Farben bekamen ihre Kanaele bisher von den Drops: Teilen an Party und Guild war ein
-     * Schalter fuer beides. Wer "Share dyes" an hatte, bekommt die beiden Haken einmalig so
-     * gesetzt, wie sie standen - dann aendert sich fuer ihn nichts, und ab da lassen sich
+     * Farben bekamen ihre Kanäle bisher von den Drops: Teilen an Party und Guild war ein
+     * Schalter für beides. Wer "Share dyes" an hatte, bekommt die beiden Haken einmalig so
+     * gesetzt, wie sie standen - dann ändert sich für ihn nichts, und ab da lassen sich
      * Drops und Farben getrennt einstellen.
      */
     static void migrateDyeChannels(RareLootCategory c) {
@@ -108,14 +108,14 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Bis 2.2.2 hatte die Forge eine eigene Kategorie; sie wohnt jetzt unter Mining > Forge. Was dort stand (Plaetze mit ihren Zeiten,
-     * Lage und Groesse des Kastens, Zahl der Plaetze) wandert einmal mit, und das alte Feld wird geleert - ein leeres Feld wird nicht
+     * Bis 2.2.2 hatte die Forge eine eigene Kategorie; sie wohnt jetzt unter Mining > Forge. Was dort stand (Plätze mit ihren Zeiten,
+     * Lage und Größe des Kastens, Zahl der Plätze) wandert einmal mit, und das alte Feld wird geleert - ein leeres Feld wird nicht
      * gespeichert, ein zweiter Lauf findet also nichts mehr.
      *
      * Die Forge war damals von Haus aus an, jetzt ist sie von Haus aus aus. Wer sie nie angefasst hat, soll sie darum nicht ungefragt
      * behalten: Der Schalter geht beim Umzug auf aus und wird bei Bedarf neu eingeschaltet.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migrateForge(ModConfig config) {
         if (config == null || config.forge == null) return false;
@@ -129,10 +129,10 @@ public class ModConfig extends Config {
 
     /**
      * Die Vorwarnung der Forge wurde bis 2.4.7 in Minuten eingestellt (0 = keine Vorwarnung, sonst 1 bis 5), jetzt in Sekunden (10 bis 600)
-     * mit einem eigenen Schalter. Eine alte Datei traegt noch die Minuten: 0 schaltet die Vorwarnung aus und laesst die Sekunden, wie sie
+     * mit einem eigenen Schalter. Eine alte Datei trägt noch die Minuten: 0 schaltet die Vorwarnung aus und lässt die Sekunden, wie sie
      * sind; sonst werden aus den Minuten Sekunden. Danach ist das alte Feld leer und wird nicht mehr geschrieben.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migrateForgeAlert(ForgeCategory forge) {
         if (forge == null || forge.alertBeforeMinutes == null) return false;
@@ -144,12 +144,12 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Das Leuchten der HUD-Schrift war bis 2.4.8 von Haus aus an und ist es seit 2.4.9 nicht mehr (Kosten: neun Durchgaenge je Zeile, bei einem
-     * grossen Panel die Haelfte der Spielzeit). Weil die Vorgabe mit in der Datei steht, haben alle, die den Schalter nie angefasst haben, noch
+     * Das Leuchten der HUD-Schrift war bis 2.4.8 von Haus aus an und ist es seit 2.4.9 nicht mehr (Kosten: neun Durchgänge je Zeile, bei einem
+     * großen Panel die Hälfte der Spielzeit). Weil die Vorgabe mit in der Datei steht, haben alle, die den Schalter nie angefasst haben, noch
      * "an" - und sie sind es, denen das Panel die Bilder nimmt. Einmal wird deshalb auf aus gestellt; wer es mag, schaltet es wieder ein
-     * (jetzt mit vier statt acht Versaetzen) und behaelt es, denn das Merkzeichen verhindert ein zweites Mal.
+     * (jetzt mit vier statt acht Versätzen) und behält es, denn das Merkzeichen verhindert ein zweites Mal.
      *
-     * @return ob etwas geaendert wurde (dann ist zu speichern)
+     * @return ob etwas geändert wurde (dann ist zu speichern)
      */
     static boolean migrateHudGlow(HudCategory hud) {
         if (hud == null || hud.glowDefaultMoved) return false;
@@ -160,9 +160,9 @@ public class ModConfig extends Config {
 
     /**
      * Die Teile von Fishing, die seit 2.4.10 dazukamen (Hook display, Bait display, Cocoon settings): Eine Datei von vorher kennt sie nicht, und
-     * von Hand beschaedigte Werte werden auf das Zulaessige zurueckgesetzt.
+     * von Hand beschädigte Werte werden auf das Zulässige zurückgesetzt.
      */
-    /** Die Cocoon-Einstellungen des Slayer-Reiters (seit 2.4.11): fehlende Teile ergaenzen */
+    /** Die Cocoon-Einstellungen des Slayer-Reiters (seit 2.4.11): fehlende Teile ergänzen */
     static void repairSlayerCocoon(SlayerCategory slayer) {
         if (slayer == null) return;
         if (slayer.cocoonBannerDesign == null) slayer.cocoonBannerDesign = BannerDesign.ALERT_BAND;
@@ -172,7 +172,7 @@ public class ModConfig extends Config {
         if (slayer.spawnSlayer == null) slayer.spawnSlayer = SlayerCategory.SpawnParticleMode.AS_IS;
     }
 
-    /** Skill progress (seit 2.4.12): fehlende Teile ergaenzen, Masse auf das Zulaessige bringen, die Farbe fuer den Waehler schreiben */
+    /** Skill progress (seit 2.4.12): fehlende Teile ergänzen, Maße auf das Zulässige bringen, die Farbe für den Wähler schreiben */
     static void repairSkillProgress(ModConfig c) {
         if (c == null) return;
         if (c.skillProgress == null) c.skillProgress = new SkillProgressCategory();
@@ -188,12 +188,12 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory (seit 2.11.9): Die Funktionen zu Basar und Auktionshaus, Saecken und Pets wohnen in eigenen Unter-Reitern ({@link BazaarAuctionCategory}, {@link SacksCategory},
-     * {@link PetsCategory}). Eine alte Datei traegt sie noch in {@link InventoryCategory} selbst (inventory.auctions, inventory.searchOverlay ...): Was dort steht, zieht einmal um,
+     * Inventory (seit 2.11.9): Die Funktionen zu Basar und Auktionshaus, Säcken und Pets wohnen in eigenen Unter-Reitern ({@link BazaarAuctionCategory}, {@link SacksCategory},
+     * {@link PetsCategory}). Eine alte Datei trägt sie noch in {@link InventoryCategory} selbst (inventory.auctions, inventory.searchOverlay ...): Was dort steht, zieht einmal um,
      * und das alte Feld wird geleert - ein leeres Feld wird nicht gespeichert, ein zweiter Lauf findet also nichts mehr. Fehlt eine der drei Gruppen (alte oder von Hand bearbeitete
      * Datei), gilt die Vorgabe.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migrateInventoryGroups(ModConfig config) {
         if (config == null) return false;
@@ -285,7 +285,7 @@ public class ModConfig extends Config {
             moved = true;
         }
         if (config.logs != null && config.logs.petLog != null) {
-            // Ein gespeichertes "aus" aendert nichts (die Vorgabe ist aus), ein "an" zieht mit um
+            // Ein gespeichertes "aus" ändert nichts (die Vorgabe ist aus), ein "an" zieht mit um
             if (config.logs.petLog) inv.pets.petLog = true;
             config.logs.petLog = null;
             moved = true;
@@ -299,14 +299,14 @@ public class ModConfig extends Config {
         return moved;
     }
 
-    /** Inventory (seit 2.4.13): fehlende Teile ergaenzen */
+    /** Inventory (seit 2.4.13): fehlende Teile ergänzen */
     static void repairInventory(ModConfig c) {
         if (c == null) return;
         if (c.inventory == null) c.inventory = new InventoryCategory();
-        // Seit 2.11.9 wohnen viele Funktionen in Unter-Reitern: Was eine alte Datei noch an der alten Stelle traegt, zieht zuerst um
+        // Seit 2.11.9 wohnen viele Funktionen in Unter-Reitern: Was eine alte Datei noch an der alten Stelle trägt, zieht zuerst um
         migrateInventoryGroups(c);
         if (c.inventory.bazaarAuction.auctions == null) c.inventory.bazaarAuction.auctions = new AuctionHouseHelpersCategory();
-        // Die Farben der Markierungen im Auktionshaus: im Format des Waehlers (ein alter Hexwert wird umgeschrieben, Unlesbares durch die Vorgabe ersetzt)
+        // Die Farben der Markierungen im Auktionshaus: im Format des Wählers (ein alter Hexwert wird umgeschrieben, Unlesbares durch die Vorgabe ersetzt)
         AuctionHouseHelpersCategory auctions = c.inventory.bazaarAuction.auctions;
         auctions.soldColour = ColourText.forPicker(auctions.soldColour, 0x55FF55);
         auctions.expiredColour = ColourText.forPicker(auctions.expiredColour, 0xFF5555);
@@ -315,7 +315,7 @@ public class ModConfig extends Config {
         if (c.inventory.bazaarAuction.flips == null) c.inventory.bazaarAuction.flips = new BazaarCategory();
         if (c.inventory.bazaarAuction.flips.tax == null) c.inventory.bazaarAuction.flips.tax = SellTax.PLAIN;
         if (c.inventory.itemValue == null) c.inventory.itemValue = new EstimatedItemValueCategory();
-        // NPC Shop Values: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
+        // NPC Shop Values: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Einträge bleibt zwischen 3 und 20
         if (c.inventory.shopValue == null) c.inventory.shopValue = new ShopValueCategory();
         if (c.inventory.shopValue.source == null) c.inventory.shopValue.source = ShopValueSource.INSTANT_SELL;
         if (c.inventory.shopValue.position == null) c.inventory.shopValue.position = ShopValuePosition.LEFT_OF_WINDOW;
@@ -325,7 +325,7 @@ public class ModConfig extends Config {
         if (c.inventory.bazaarAuction.recipeCost.mode == null) c.inventory.bazaarAuction.recipeCost.mode = RecipeCostMode.INSTANT_BUY;
         if (c.inventory.bazaarAuction.recipeCost.position == null) c.inventory.bazaarAuction.recipeCost.position = RecipeCostPosition.ABOVE_WINDOW;
         if (c.inventory.bazaarAuction.itemSearch == null) c.inventory.bazaarAuction.itemSearch = new ItemSearchCategory();
-        // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Eintraege bleibt zwischen 3 und 20
+        // Sack value: fehlt der Block oder ein Wert (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Zahl der Einträge bleibt zwischen 3 und 20
         if (c.inventory.bookLevel == null) c.inventory.bookLevel = new BookLevelCategory();
         // Calendar real time: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe
         if (c.inventory.calendarRealTime == null) c.inventory.calendarRealTime = new CalendarRealTimeCategory();
@@ -355,14 +355,14 @@ public class ModConfig extends Config {
         // Auction duration: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Tage bleiben im Bereich 3 bis 14
         if (c.inventory.bazaarAuction.auctionDuration == null) c.inventory.bazaarAuction.auctionDuration = new AuctionDurationCategory();
         c.inventory.bazaarAuction.auctionDuration.days = Math.clamp(c.inventory.bazaarAuction.auctionDuration.days, 3, 14);
-        // Search overlay: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; Vorschlaege und Verlauf bleiben zwischen 0 und 10, die Listen sind nie null
+        // Search overlay: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; Vorschläge und Verlauf bleiben zwischen 0 und 10, die Listen sind nie null
         if (c.inventory.bazaarAuction.searchOverlay == null) c.inventory.bazaarAuction.searchOverlay = new SearchOverlayCategory();
         c.inventory.bazaarAuction.searchOverlay.maxSuggestions = Math.clamp(c.inventory.bazaarAuction.searchOverlay.maxSuggestions, 0, 10);
         c.inventory.bazaarAuction.searchOverlay.historyLength = Math.clamp(c.inventory.bazaarAuction.searchOverlay.historyLength, 0, 10);
         if (c.inventory.bazaarAuction.searchOverlay.bazaarHistory == null) c.inventory.bazaarAuction.searchOverlay.bazaarHistory = new ArrayList<>();
         if (c.inventory.bazaarAuction.searchOverlay.auctionHistory == null) c.inventory.bazaarAuction.searchOverlay.auctionHistory = new ArrayList<>();
-        // Quick search: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Vorschlaege bleiben zwischen 1 und 10; die Listen sind nie null und halten die Regeln
-        // (hoechstens sechs Namen, gesaeubert, ohne leere und ohne Doppelte)
+        // Quick search: fehlt der Block (alte oder von Hand bearbeitete Datei), gilt die Vorgabe; die Vorschläge bleiben zwischen 1 und 10; die Listen sind nie null und halten die Regeln
+        // (höchstens sechs Namen, gesäubert, ohne leere und ohne Doppelte)
         if (c.inventory.bazaarAuction.quickSearch == null) c.inventory.bazaarAuction.quickSearch = new QuickSearchCategory();
         c.inventory.bazaarAuction.quickSearch.maxSuggestions = Math.clamp(c.inventory.bazaarAuction.quickSearch.maxSuggestions, 1, 10);
         c.inventory.bazaarAuction.quickSearch.bazaarButtons = com.shokiteufel.shokimod.util.QuickSearchRules.normalize(c.inventory.bazaarAuction.quickSearch.bazaarButtons);
@@ -385,7 +385,7 @@ public class ModConfig extends Config {
         v.starMaterialCap = Math.max(1, Math.min(15, v.starMaterialCap));
     }
 
-    /** Misc (seit 2.4.16): fehlende Teile ergaenzen, Zaehler und Format auf das Zulaessige bringen */
+    /** Misc (seit 2.4.16): fehlende Teile ergänzen, Zähler und Format auf das Zulässige bringen */
     static void repairMisc(ModConfig c) {
         if (c == null) return;
         if (c.misc == null) c.misc = new MiscCategory();
@@ -397,7 +397,7 @@ public class ModConfig extends Config {
         n.gmtEpochDay = Math.max(0L, n.gmtEpochDay);
     }
 
-    /** UI & Visuals: fehlende Teile ergaenzen (eine Datei von vorher oder ein "null" aus der Hand kennt sie nicht) */
+    /** UI & Visuals: fehlende Teile ergänzen (eine Datei von vorher oder ein "null" aus der Hand kennt sie nicht) */
     static void repairUiVisuals(ModConfig c) {
         if (c == null) return;
         if (c.uiVisuals == null) c.uiVisuals = new UiVisualsCategory();
@@ -413,7 +413,7 @@ public class ModConfig extends Config {
         if (c.update263 == null) c.update263 = new Update263Category();
     }
 
-    /** Gemerkte Spielernamen (Chat > Tab Complete): nie null, nur gueltige Namen (bis 16 Buchstaben, Ziffern und Unterstriche), keine Doppelten, hoechstens 5000 */
+    /** Gemerkte Spielernamen (Chat > Tab Complete): nie null, nur gültige Namen (bis 16 Buchstaben, Ziffern und Unterstriche), keine Doppelten, höchstens 5000 */
     static java.util.List<String> cleanNames(java.util.List<String> names) {
         java.util.LinkedHashSet<String> out = new java.util.LinkedHashSet<>();
         if (names != null) {
@@ -427,7 +427,7 @@ public class ModConfig extends Config {
 
     /**
      * Die Reihenfolge der Teile von Player Messages aus einer Datei: Unbekannte Namen (Gson macht sie zu null) und Doppelte fallen weg, die Reihenfolge der anderen
-     * bleibt. Ein Teil, das fehlt, bleibt weg - wer es in der Liste geloescht hat, will es nicht sehen. Ist nichts uebrig (oder die Liste fehlt), gilt die Vorgabe.
+     * bleibt. Ein Teil, das fehlt, bleibt weg - wer es in der Liste gelöscht hat, will es nicht sehen. Ist nichts übrig (oder die Liste fehlt), gilt die Vorgabe.
      */
     static List<MessagePart> cleanParts(List<MessagePart> parts) {
         List<MessagePart> out = new ArrayList<>();
@@ -441,8 +441,8 @@ public class ModConfig extends Config {
 
     /**
      * Einmal (seit 2.9.2): die gemerkten Freunde und besten Freunde leeren. Sie wurden bis 2.9.1 mit den Buchstaben der Farbcodes gelesen ("bThrowpoe" statt "Throwpo"), und
-     * solche Namen sind von richtigen nicht zu unterscheiden - sie stuenden sonst fuer immer in der Vorschlagsliste. Die Liste lernt die Mod neu, sobald man {@code /friend list}
-     * zeigt. Die Gilde bleibt, sie wurde aus dem Klartext gelesen. Danach ist die Marke gesetzt, ein zweiter Lauf aendert nichts.
+     * solche Namen sind von richtigen nicht zu unterscheiden - sie stünden sonst für immer in der Vorschlagsliste. Die Liste lernt die Mod neu, sobald man {@code /friend list}
+     * zeigt. Die Gilde bleibt, sie wurde aus dem Klartext gelesen. Danach ist die Marke gesetzt, ein zweiter Lauf ändert nichts.
      *
      * @return ob etwas geleert wurde (dann ist zu speichern)
      */
@@ -456,7 +456,7 @@ public class ModConfig extends Config {
         return true;
     }
 
-    /** Chat (seit 2.4.18): fehlende Teile ergaenzen, unbekannte Auswahlen und Schieberegler auf das Zulaessige bringen */
+    /** Chat (seit 2.4.18): fehlende Teile ergänzen, unbekannte Auswahlen und Schieberegler auf das Zulässige bringen */
     static void repairChatTab(ModConfig c) {
         if (c == null) return;
         if (c.chatTab == null) c.chatTab = new ChatTabCategory();
@@ -464,15 +464,15 @@ public class ModConfig extends Config {
         // Chat (Teil 2): die zwei Unterkategorien (keine Auswahlen darin, also nichts weiter zu reparieren)
         if (c.chatTab.compactPotion == null) c.chatTab.compactPotion = new CompactPotionCategory();
         if (c.chatTab.rareDrop == null) c.chatTab.rareDrop = new RareDropMessagesCategory();
-        // Chat (Teil 3): Sound Responses und Tab Complete; die gemerkten Namen muessen Spielernamen sein
+        // Chat (Teil 3): Sound Responses und Tab Complete; die gemerkten Namen müssen Spielernamen sein
         if (c.chatTab.soundResponse == null) c.chatTab.soundResponse = new ChatSoundResponseCategory();
         if (c.chatTab.tabComplete == null) c.chatTab.tabComplete = new TabCompleteCategory();
-        // Chat Tabs: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        // Chat Tabs: fehlt der Block (alte Datei) oder ist eine Zahl beschädigt, gilt die Vorgabe bzw. das Zulässige
         if (c.chatTab.channelTabs == null) c.chatTab.channelTabs = new ChatTabsCategory();
         if (c.chatTab.channelTabs.position == null) c.chatTab.channelTabs.position = ChatTabsPosition.ABOVE;
         if (c.chatTab.channelTabs.customName == null) c.chatTab.channelTabs.customName = "Custom";
         c.chatTab.channelTabs.historyLines = Math.clamp(c.chatTab.channelTabs.historyLines, 100, 1000);
-        // Chat (Teil 4): die Reihenfolge der Teile muss eine Liste gueltiger Teile sein; beim Uebersetzer eine Sprache und ein Code, der einer ist
+        // Chat (Teil 4): die Reihenfolge der Teile muss eine Liste gültiger Teile sein; beim Übersetzer eine Sprache und ein Code, der einer ist
         if (c.chatTab.playerMessages == null) c.chatTab.playerMessages = new PlayerMessagesCategory();
         c.chatTab.playerMessages.partsOrder = cleanParts(c.chatTab.playerMessages.partsOrder);
         if (c.chatTab.translator == null) c.chatTab.translator = new TranslatorCategory();
@@ -501,7 +501,7 @@ public class ModConfig extends Config {
      * Was dort stand, wandert einmal mit, und das alte Feld wird geleert - ein leeres Feld wird nicht gespeichert, ein zweiter Lauf findet
      * also nichts mehr.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migrateBazaarFlips(ModConfig config) {
         if (config == null || config.bazaar == null) return false;
@@ -512,7 +512,7 @@ public class ModConfig extends Config {
         return true;
     }
 
-    /** Mining > Map: fehlt der Block (alte Datei, null), kommt die Vorgabe; die Groesse eines Punktes bleibt zwischen 3 und 12 */
+    /** Mining > Map: fehlt der Block (alte Datei, null), kommt die Vorgabe; die Größe eines Punktes bleibt zwischen 3 und 12 */
     static void repairCrystalMap(MiningCategory mining) {
         if (mining == null) return;
         if (mining.map == null) mining.map = new CrystalMapCategory();
@@ -521,7 +521,7 @@ public class ModConfig extends Config {
 
     /**
      * Die Inseln von Fishing > Lava to Water aus einer Datei: Unbekannte Namen (Gson macht sie zu null) und Doppelte fallen weg, die Reihenfolge der anderen bleibt. Eine leere Liste bleibt leer -
-     * "keine Insel" ist eine gueltige Wahl (und die Vorgabe).
+     * "keine Insel" ist eine gültige Wahl (und die Vorgabe).
      */
     static List<LavaIsland> cleanIslands(List<LavaIsland> islands) {
         List<LavaIsland> out = new ArrayList<>();
@@ -553,10 +553,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die Pause des Skill-XP-Zaehlers war in 0.2.0 von Haus aus 60 Sekunden und ist jetzt 30. Eine Datei, die noch die alten 60 traegt, hat die
-     * Vorgabe nie angefasst (ein Wert von Hand waere ein anderer) und bekommt einmalig die neue.
+     * Die Pause des Skill-XP-Zählers war in 0.2.0 von Haus aus 60 Sekunden und ist jetzt 30. Eine Datei, die noch die alten 60 trägt, hat die
+     * Vorgabe nie angefasst (ein Wert von Hand wäre ein anderer) und bekommt einmalig die neue.
      *
-     * @return ob etwas geaendert wurde (dann ist zu speichern)
+     * @return ob etwas geändert wurde (dann ist zu speichern)
      */
     static boolean migrateSkillXpIdle(SkillXpCategory c) {
         if (c == null || c.idleDefaultMoved) return false;
@@ -567,9 +567,9 @@ public class ModConfig extends Config {
 
     /**
      * Funny Map und The Mist stehen unter ikohS. Alte Dateien tragen sie noch an den alten Stellen (die Funny Map ganz oben, The Mist unter
-     * Mining): Was dort steht, wird einmal uebernommen und an der alten Stelle gestrichen. Danach gibt es immer beide Kategorien.
+     * Mining): Was dort steht, wird einmal übernommen und an der alten Stelle gestrichen. Danach gibt es immer beide Kategorien.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migrateIkohS(ModConfig config) {
         boolean moved = false;
@@ -596,7 +596,7 @@ public class ModConfig extends Config {
             config.mining.mist = null;
             moved = true;
         }
-        // Bis 2.8.15 stand "Lava to Water" (Noamm) unter Fishing > Lava fishing: Was dort steht, wird einmal uebernommen und an der alten Stelle gestrichen
+        // Bis 2.8.15 stand "Lava to Water" (Noamm) unter Fishing > Lava fishing: Was dort steht, wird einmal übernommen und an der alten Stelle gestrichen
         if (config.fishing != null && config.fishing.lavaFishing != null) {
             config.ikohS.lavaToWater = config.fishing.lavaFishing;
             config.fishing.lavaFishing = null;
@@ -606,13 +606,13 @@ public class ModConfig extends Config {
         if (config.ikohS.dungeon.starMobs == null) config.ikohS.dungeon.starMobs = new StarMobsCategory();
         if (config.ikohS.dungeon.iHateDoors == null) config.ikohS.dungeon.iHateDoors = new IHateDoorsCategory();
         if (config.ikohS.mist == null) config.ikohS.mist = new MistCategory();
-        // Eine Datei ohne den Block oder mit einem leeren ("lavaToWater": null) bekommt die Vorgaben; die Farbe muss eine sein, die der Waehler kennt
+        // Eine Datei ohne den Block oder mit einem leeren ("lavaToWater": null) bekommt die Vorgaben; die Farbe muss eine sein, die der Wähler kennt
         if (config.ikohS.lavaToWater == null) config.ikohS.lavaToWater = new LavaSeeThroughCategory();
         config.ikohS.lavaToWater.tintColour = ColourText.forPicker(config.ikohS.lavaToWater.tintColour, 0x3F76E4);
         return moved;
     }
 
-    /** Werte einer von Hand geaenderten Datei zurechtruecken: Auswahlen nie leer, Grenzen eingehalten */
+    /** Werte einer von Hand geänderten Datei zurechtrücken: Auswahlen nie leer, Grenzen eingehalten */
     static void clampFunnyMap(FunnyMapCategory c) {
         if (c.style == null) c.style = FunnyStyle.CHECKMARKS;
         if (c.playerNames == null) c.playerNames = FunnyPlayerNames.OFF;
@@ -626,7 +626,7 @@ public class ModConfig extends Config {
         c.nameScale = Math.max(0.3f, Math.min(1.5f, c.nameScale));
     }
 
-    /** Werte einer von Hand geaenderten Datei zurechtruecken; immer sieben Plaetze, nie ein leerer Eintrag */
+    /** Werte einer von Hand geänderten Datei zurechtrücken; immer sieben Plätze, nie ein leerer Eintrag */
     static void clampForge(ForgeCategory forge) {
         forge.slots = Math.max(1, Math.min(ForgeCategory.MAX_SLOTS, forge.slots));
         forge.shortlyMinutes = Math.max(1, Math.min(ForgeCategory.MAX_SHORTLY_MINUTES, forge.shortlyMinutes));
@@ -634,7 +634,7 @@ public class ModConfig extends Config {
         if (forge.bannerDesign == null) forge.bannerDesign = BannerDesign.ALERT_BAND;
         if (forge.soundFile == null) forge.soundFile = "";
         if (forge.slotData == null) forge.slotData = new ArrayList<>();
-        // Das Lesen und der Kasten greifen ohne Pruefung nach Platz 1 bis 7
+        // Das Lesen und der Kasten greifen ohne Prüfung nach Platz 1 bis 7
         while (forge.slotData.size() < ForgeCategory.MAX_SLOTS) forge.slotData.add(new ForgeSlot());
         while (forge.slotData.size() > ForgeCategory.MAX_SLOTS) forge.slotData.removeLast();
         forge.slotData.replaceAll(slot -> slot == null ? new ForgeSlot() : slot);
@@ -646,13 +646,13 @@ public class ModConfig extends Config {
 
     /**
      * Bis 1.15.14 wohnte die Fallen-Warnung unter Alerts > Reminder. Wer dort etwas eingestellt hatte,
-     * behaelt es: Die alten Werte wandern einmal nach Garden > Traps und werden dort geleert - ein
+     * behält es: Die alten Werte wandern einmal nach Garden > Traps und werden dort geleert - ein
      * leeres Feld wird nicht gespeichert, ein zweiter Lauf findet also nichts mehr.
      *
      * "Away alert minutes" war ein Regler; jetzt ist es ein Schalter mit festen 60 Minuten. Wer den
-     * Regler auf 0 hatte, hat den Schalter aus, jeder andere Wert heisst: an.
+     * Regler auf 0 hatte, hat den Schalter aus, jeder andere Wert heißt: an.
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern)
+     * @return ob etwas übernommen wurde (dann ist zu speichern)
      */
     static boolean migratePestTraps(ReminderCategory old, GardenTrapsCategory traps) {
         if (old == null || traps == null) return false;
@@ -697,11 +697,11 @@ public class ModConfig extends Config {
 
     /**
      * "Warn at" kann nicht mehr verlangen, als es gibt: drei Fallen stehen im Garten, bis zu zehn Besucher
-     * passen in die Schlange (die Groesse stellt man selbst auf 5 bis 10; der Besucher-Regler darf ueber
+     * passen in die Schlange (die Größe stellt man selbst auf 5 bis 10; der Besucher-Regler darf über
      * ihr stehen, die Warnung rechnet dann mit der vollen Schlange). Bis 1.15.14 liess sich der Regler
-     * fuer die Fallen auf vier ziehen - mit vier kam die Warnung nie.
+     * für die Fallen auf vier ziehen - mit vier kam die Warnung nie.
      *
-     * @return ob ein Wert zurechtgerueckt wurde (dann ist zu speichern)
+     * @return ob ein Wert zurechtgerückt wurde (dann ist zu speichern)
      */
     static boolean clampGarden(GardenCategory garden) {
         if (garden == null) return false;
@@ -724,7 +724,7 @@ public class ModConfig extends Config {
         return changed;
     }
 
-    /** Ein Wert des Kastens (Lage, Groesse, Deckkraft) im Zulaessigen; Unlesbares (NaN) wird zur Vorgabe */
+    /** Ein Wert des Kastens (Lage, Größe, Deckkraft) im Zulässigen; Unlesbares (NaN) wird zur Vorgabe */
     static float clampHud(float value, float min, float max, float fallback) {
         if (Float.isNaN(value) || Float.isInfinite(value)) return fallback;
         return Math.max(min, Math.min(max, value));
@@ -732,9 +732,9 @@ public class ModConfig extends Config {
 
     /**
      * Die drei Teile des Gartens, die seit 2.5.4 dazukamen (Visitor Shopping List, Visitor Reward Warning, Garden Plots Widget): Eine Datei von vorher kennt sie nicht,
-     * und von Hand beschaedigte Zahlen werden auf das Zulaessige zurueckgesetzt.
+     * und von Hand beschädigte Zahlen werden auf das Zulässige zurückgesetzt.
      *
-     * @return ob ein Wert zurechtgerueckt wurde (dann ist zu speichern)
+     * @return ob ein Wert zurechtgerückt wurde (dann ist zu speichern)
      */
     static boolean repairGardenTools(GardenCategory garden) {
         if (garden == null) return false;
@@ -776,14 +776,14 @@ public class ModConfig extends Config {
         p.hudY = py;
         p.hudScale = ps;
         p.hudAlpha = pa;
-        // Die gemerkten Symbole: genau 25 Plaetze (die Scheune und 24 Plots); fehlt die Liste oder hat sie eine andere Laenge, bleibt davon, was passt
+        // Die gemerkten Symbole: genau 25 Plätze (die Scheune und 24 Plots); fehlt die Liste oder hat sie eine andere Länge, bleibt davon, was passt
         if (p.icons == null || p.icons.length != 25) {
             String[] fresh = new String[25];
             if (p.icons != null) System.arraycopy(p.icons, 0, fresh, 0, Math.min(p.icons.length, 25));
             p.icons = fresh;
             changed = true;
         }
-        // Pest Timer: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        // Pest Timer: fehlt der Block (alte Datei) oder ist eine Zahl beschädigt, gilt die Vorgabe bzw. das Zulässige
         if (garden.pestTimer == null) {
             garden.pestTimer = new GardenPestTimerCategory();
             changed = true;
@@ -809,7 +809,7 @@ public class ModConfig extends Config {
             t.soundFile = "";
             changed = true;
         }
-        // Farming HUD: fehlt der Block (alte Datei) oder ist eine Zahl beschaedigt, gilt die Vorgabe bzw. das Zulaessige
+        // Farming HUD: fehlt der Block (alte Datei) oder ist eine Zahl beschädigt, gilt die Vorgabe bzw. das Zulässige
         if (garden.farmingHud == null) {
             garden.farmingHud = new GardenFarmingHudCategory();
             changed = true;
@@ -835,7 +835,7 @@ public class ModConfig extends Config {
         return changed;
     }
 
-    /** Der Knopf "Pick" einer Tondatei: oeffnet die Auswahl und schreibt die Wahl zurueck */
+    /** Der Knopf "Pick" einer Tondatei: öffnet die Auswahl und schreibt die Wahl zurück */
     private static Runnable soundPicker(java.util.function.Supplier<String> get,
                                         java.util.function.Consumer<String> set) {
         return () -> Minecraft.getInstance().execute(() ->
@@ -858,7 +858,7 @@ public class ModConfig extends Config {
             ModConfig loaded = read(file);
             if (loaded == null) {
                 // Datei leer oder kaputt (etwa nach einem Absturz): erst die Sicherung versuchen und
-                // die kaputte Datei beiseitelegen, statt sie mit Standardwerten zu ueberschreiben
+                // die kaputte Datei beiseitelegen, statt sie mit Standardwerten zu überschreiben
                 File backup = new File(file.getParentFile(), file.getName() + ".bak");
                 System.err.println("[ShokiMod] Config unreadable - trying the backup");
                 try {
@@ -878,7 +878,7 @@ public class ModConfig extends Config {
         if (INSTANCE.chat == null) INSTANCE.chat = new ChatRulesCategory();
         if (INSTANCE.shortcuts == null) INSTANCE.shortcuts = new ArrayList<>();
         Shortcut.normalize(INSTANCE.shortcuts);
-        // Eine Datei von vor 2.5.13 kennt die Aliase nicht (dann bleibt die leere Liste), eine von Hand bearbeitete kann sie als null fuehren
+        // Eine Datei von vor 2.5.13 kennt die Aliase nicht (dann bleibt die leere Liste), eine von Hand bearbeitete kann sie als null führen
         if (INSTANCE.aliases == null) INSTANCE.aliases = new ArrayList<>();
         CommandAlias.normalize(INSTANCE.aliases);
         if (INSTANCE.safari == null) INSTANCE.safari = new SafariCategory();
@@ -895,7 +895,7 @@ public class ModConfig extends Config {
         if (INSTANCE.guild.party.inviteText == null) INSTANCE.guild.party.inviteText = "+";
         if (INSTANCE.guild.events.seenAnnouncements == null) INSTANCE.guild.events.seenAnnouncements = new ArrayList<>();
         // Wer die Mod schon vor 1.2.11 hatte, hat das Feld leer gespeichert. Der Gist ist die
-        // oeffentliche Quelle und soll auch in alten Dateien ohne Zutun greifen
+        // öffentliche Quelle und soll auch in alten Dateien ohne Zutun greifen
         if (INSTANCE.guild.events.fallbackUrl == null || INSTANCE.guild.events.fallbackUrl.isBlank()) {
             INSTANCE.guild.events.fallbackUrl = GuildEventsCategory.DEFAULT_FALLBACK_URL;
         }
@@ -908,7 +908,7 @@ public class ModConfig extends Config {
         if (INSTANCE.mining.corpseTracker == null) INSTANCE.mining.corpseTracker = new CorpseTrackerCategory();
         INSTANCE.mining.corpseTracker.repair();
         repairCrystalMap(INSTANCE.mining);
-        // Die Vorwarnung der Forge zaehlte bis 2.4.7 in Minuten, jetzt in Sekunden
+        // Die Vorwarnung der Forge zählte bis 2.4.7 in Minuten, jetzt in Sekunden
         if (migrateForgeAlert(INSTANCE.mining.forge)) INSTANCE.saveNow();
         clampForge(INSTANCE.mining.forge);
         if (INSTANCE.skillXp == null) INSTANCE.skillXp = new SkillXpCategory();
@@ -955,7 +955,7 @@ public class ModConfig extends Config {
         repairSkillProgress(INSTANCE);
         // Der Bazaar-Handel wohnte bis 2.4.14 in einem eigenen Reiter oben, jetzt unter Inventory
         if (migrateBazaarFlips(INSTANCE)) INSTANCE.saveNow();
-        // Seit 2.11.9 wohnen die Funktionen zu Basar und Auktionshaus, Saecken und Pets in Unter-Reitern von Inventory
+        // Seit 2.11.9 wohnen die Funktionen zu Basar und Auktionshaus, Säcken und Pets in Unter-Reitern von Inventory
         if (migrateInventoryGroups(INSTANCE)) INSTANCE.saveNow();
         repairInventory(INSTANCE);
         repairMisc(INSTANCE);
@@ -971,7 +971,7 @@ public class ModConfig extends Config {
         INSTANCE.mining.cold.atCold = Math.max(10, Math.min(99, INSTANCE.mining.cold.atCold));
         if (INSTANCE.chat.reminder == null) INSTANCE.chat.reminder = new ReminderCategory();
         if (INSTANCE.chat.soundVolumes == null) INSTANCE.chat.soundVolumes = new HashMap<>();
-        // Von Hand geaenderte Datei: nur 0 bis 99 sind Eintraege, alles andere ist "wie immer"
+        // Von Hand geänderte Datei: nur 0 bis 99 sind Einträge, alles andere ist "wie immer"
         INSTANCE.chat.soundVolumes.values().removeIf(v -> v == null || v >= 100);
         INSTANCE.chat.soundVolumes.replaceAll((k, v) -> Math.max(0, v));
         if (INSTANCE.garden == null) INSTANCE.garden = new GardenCategory();
@@ -993,7 +993,7 @@ public class ModConfig extends Config {
         // Eine Config von vor 2.1.17 kennt die Form noch nicht
         if (INSTANCE.deployables.hud.ringShape == null) INSTANCE.deployables.hud.ringShape = RingShape.SPHERE;
         // Bis 1.15.17 war die Umberella ein Haken im Hauptreiter: wer den Alarm an hatte und sie nicht
-        // abgewaehlt hatte, behaelt ihn jetzt in ihrem eigenen Reiter
+        // abgewählt hatte, behält ihn jetzt in ihrem eigenen Reiter
         if (INSTANCE.deployables.umberella != null) {
             INSTANCE.deployables.umberellaAlert.alert = INSTANCE.deployables.enabled && INSTANCE.deployables.umberella;
             INSTANCE.deployables.umberella = null;
@@ -1005,14 +1005,14 @@ public class ModConfig extends Config {
         if (repairGardenTools(INSTANCE.garden)) gardenChanged = true;
         if (gardenChanged) INSTANCE.saveNow();
         if (INSTANCE.chat.reminder.cakes == null) INSTANCE.chat.reminder.cakes = new HashMap<>();
-        // Der Unterreiter fehlt in Dateien bis 1.1.17; die drei Werte lagen bis dahin eine Ebene hoeher
+        // Der Unterreiter fehlt in Dateien bis 1.1.17; die drei Werte lagen bis dahin eine Ebene höher
         MobVisualsCategory visuals = INSTANCE.mobVisuals;
         if (visuals.safari == null) visuals.safari = new MobVisualsCategory.SafariSecretCategory();
         if (visuals.mineshaft == null) visuals.mineshaft = new MobVisualsCategory.MineshaftSecretCategory();
         if (visuals.legacyShinyAlert != null) { visuals.safari.shinyAlert = visuals.legacyShinyAlert; visuals.legacyShinyAlert = null; }
         if (visuals.legacyShinyColour != null) { visuals.safari.shinyColour = visuals.legacyShinyColour; visuals.legacyShinyColour = null; }
         if (visuals.legacyHideyhoFinder != null) { visuals.safari.hideyhoFinder = visuals.legacyHideyhoFinder; visuals.legacyHideyhoFinder = null; }
-        // Der Farbwaehler zeigt nur sein eigenes Format; aeltere Dateien haben sechs Hexstellen
+        // Der Farbwähler zeigt nur sein eigenes Format; ältere Dateien haben sechs Hexstellen
         visuals.safari.shinyColour = ColourText.forPicker(visuals.safari.shinyColour, 0xFFD700);
         if (INSTANCE.odin == null) INSTANCE.odin = new OdinCategory();
         if (INSTANCE.odin.playerSize == null) INSTANCE.odin.playerSize = new PlayerSizeCategory();
@@ -1023,7 +1023,7 @@ public class ModConfig extends Config {
         if (INSTANCE.slayer == null) INSTANCE.slayer = new SlayerCategory();
         INSTANCE.slayer.highlightColour = ColourText.forPicker(INSTANCE.slayer.highlightColour, 0xFF5555);
         INSTANCE.slayer.minibossColour = ColourText.forPicker(INSTANCE.slayer.minibossColour, 0x55FFFF);
-        // Wunsch der Tester: der Shiny-Alarm soll bei allen an sein - einmal setzen, danach zaehlt die eigene Wahl
+        // Wunsch der Tester: der Shiny-Alarm soll bei allen an sein - einmal setzen, danach zählt die eigene Wahl
         if (!visuals.safari.defaultOnApplied) {
             visuals.safari.defaultOnApplied = true;
             visuals.safari.shinyAlert = true;
@@ -1036,7 +1036,7 @@ public class ModConfig extends Config {
                 visuals.safari.shinyColour = INSTANCE.safari.shinyColor;
             }
         }
-        // Gson laesst ein unbekanntes Enum-Wort als null stehen - dann gilt der Standard
+        // Gson lässt ein unbekanntes Enum-Wort als null stehen - dann gilt der Standard
         if (INSTANCE.chat.rareLoot.shardPriceMode == null) INSTANCE.chat.rareLoot.shardPriceMode = ItemValue.PriceMode.INSTANT_SELL;
         if (INSTANCE.chat.rareLoot.bazaarPriceMode == null) INSTANCE.chat.rareLoot.bazaarPriceMode = ItemValue.PriceMode.INSTANT_SELL;
         if (INSTANCE.chat.rareLoot.shareTemplate == null) INSTANCE.chat.rareLoot.shareTemplate = "{prefix} {item} {mf} {value}";
@@ -1048,7 +1048,7 @@ public class ModConfig extends Config {
         adoptLegacyCategory();
 
         // Der Inventar-Weg war bis 1.7.11 aus Vorgabe aus. Das hat genau den Fall
-        // gekostet, fuer den er gebaut wurde: ein geangelter Moby-Duck, 1,4M wert, ohne
+        // gekostet, für den er gebaut wurde: ein geangelter Moby-Duck, 1,4M wert, ohne
         // Chatzeile und damit ohne Alarm. Die neue Vorgabe erreicht nur neue Dateien,
         // deshalb wird sie hier einmal aktiv nachgezogen
         if (INSTANCE.chat.rareLoot.watchVersion < 1) {
@@ -1061,7 +1061,7 @@ public class ModConfig extends Config {
         }
 
         // Bis 1.7.8 war eine Regel vier Mindestzahlen plus "alle oder eine". Jetzt ist
-        // sie eine Zahl und zwei Haken - wer schon etwas eingetragen hatte, behaelt es
+        // sie eine Zahl und zwei Haken - wer schon etwas eingetragen hatte, behält es
         boolean adopted = false;
         for (MineshaftRule rule : INSTANCE.mining.mineshaft.shaftRules.values()) {
             if (rule.adopt()) adopted = true;
@@ -1076,8 +1076,8 @@ public class ModConfig extends Config {
         }
         if (clamped) INSTANCE.saveNow();
 
-        // Seit 1.9.12 zaehlt der Profit-Tracker Lauf, Tag und Gesamtstand getrennt. Wer
-        // vorher schon gezaehlt hat, faengt beim Gesamtstand nicht bei null an: Sein
+        // Seit 1.9.12 zählt der Profit-Tracker Lauf, Tag und Gesamtstand getrennt. Wer
+        // vorher schon gezählt hat, fängt beim Gesamtstand nicht bei null an: Sein
         // laufender Stand ist das Einzige, was es davon gibt
         if (INSTANCE.profit.totalCounts.isEmpty() && !INSTANCE.profit.counts.isEmpty()) {
             INSTANCE.profit.totalCounts.putAll(INSTANCE.profit.counts);
@@ -1086,8 +1086,8 @@ public class ModConfig extends Config {
             INSTANCE.saveNow();
         }
 
-        // Die beiden Leichen-Einstellungen standen bis 1.7.5 im Mining-HUD. Sie gehoeren
-        // zum Mineshaft und stehen jetzt dort; wer sie gesetzt hatte, behaelt sie
+        // Die beiden Leichen-Einstellungen standen bis 1.7.5 im Mining-HUD. Sie gehören
+        // zum Mineshaft und stehen jetzt dort; wer sie gesetzt hatte, behält sie
         // Seit 1.8.20 steht die Wahl wieder im Kasten, wo sie auch zu sehen ist
         if (INSTANCE.mining.mineshaft.corpses != CorpseFilter.OFF
                 && INSTANCE.mining.hud.corpses == CorpseFilter.OFF) {
@@ -1108,8 +1108,8 @@ public class ModConfig extends Config {
             INSTANCE.hud.performance.showHud = true;
         }
 
-        // Das Pet-Item steht seit 1.19.4 von Haus aus in einer eigenen Zeile unter dem Namen. Einmal auch fuer
-        // alle, die es bisher nicht eingeschaltet hatten - der Schalter bleibt, wer es danach abschaltet, behaelt das
+        // Das Pet-Item steht seit 1.19.4 von Haus aus in einer eigenen Zeile unter dem Namen. Einmal auch für
+        // alle, die es bisher nicht eingeschaltet hatten - der Schalter bleibt, wer es danach abschaltet, behält das
         PetHudCategory petHud = INSTANCE.inventory.pets.petHud;
         if (petHud != null && (petHud.heldItemIconScale < 0.4f || petHud.heldItemIconScale > 1.0f)) {
             petHud.heldItemIconScale = 0.75f;
@@ -1121,16 +1121,16 @@ public class ModConfig extends Config {
             INSTANCE.saveNow();
         }
 
-        // Die Farbe eines Shards kam bis 1.6.14 aus der falschen Haelfte der CHARM-Zeile
+        // Die Farbe eines Shards kam bis 1.6.14 aus der falschen Hälfte der CHARM-Zeile
         // und stand deshalb rot im Kasten. Gespeichert ist sie trotzdem - einmal leeren,
-        // der naechste Fund traegt sie richtig ein
+        // der nächste Fund trägt sie richtig ein
         if (INSTANCE.profit.colourVersion < 1) {
             INSTANCE.profit.colours.clear();
             INSTANCE.profit.colourVersion = 1;
         }
-        // Bis 2.4.1 merkte der Tracker die erste Farbe, die er an einem Gegenstand sah, auch in Menues, die Namen anders faerben (Gold Ingot cyan,
+        // Bis 2.4.1 merkte der Tracker die erste Farbe, die er an einem Gegenstand sah, auch in Menüs, die Namen anders färben (Gold Ingot cyan,
         // Enchanted Gold Ingot rot). Die Liste geht jetzt vor; die gemerkten Farben der Waren, die sie nicht kennt, werden einmal geleert und
-        // beim naechsten Fund aus dem eigenen Inventar neu gemerkt
+        // beim nächsten Fund aus dem eigenen Inventar neu gemerkt
         if (INSTANCE.profit.colourVersion < 2) {
             INSTANCE.profit.colours.clear();
             INSTANCE.profit.colourVersion = 2;
@@ -1142,7 +1142,7 @@ public class ModConfig extends Config {
             INSTANCE.hud.glowingHudText = INSTANCE.safari.glowingHudText;
             INSTANCE.safari.glowingHudText = null;
         }
-        // Das Leuchten ist seit 2.4.9 von Haus aus aus (es kostete bei grossen Panels die Haelfte der Spielzeit)
+        // Das Leuchten ist seit 2.4.9 von Haus aus aus (es kostete bei großen Panels die Hälfte der Spielzeit)
         if (migrateHudGlow(INSTANCE.hud)) INSTANCE.saveNow();
 
         INSTANCE.mobVisuals.resetNameplateScale =
@@ -1255,7 +1255,7 @@ public class ModConfig extends Config {
                         Minecraft.getInstance().gui.screen())));
         INSTANCE.fishing.rareCatch.test = () -> Minecraft.getInstance().execute(
                 com.shokiteufel.shokimod.handler.RareCatchAlert::test);
-        // Der Alarm in der Naehe nimmt dasselbe Auswahlfenster: wieder eine Spalte mehr
+        // Der Alarm in der Nähe nimmt dasselbe Auswahlfenster: wieder eine Spalte mehr
         INSTANCE.fishing.nearby.openPicker = INSTANCE.fishing.rareCatch.openPicker;
         INSTANCE.fishing.nearby.test = () -> Minecraft.getInstance().execute(
                 com.shokiteufel.shokimod.handler.SeaCreatureNear::test);
@@ -1359,21 +1359,21 @@ public class ModConfig extends Config {
                         1.0f)));
         INSTANCE.safari.testShinyCallSound = () -> Minecraft.getInstance().execute(ShinyAlert::testCallSound);
         INSTANCE.hunting.fusion.open = () -> Minecraft.getInstance().execute(() -> {
-            // Das Holen anstossen, bevor das Fenster aufgeht - sonst steht dort
+            // Das Holen anstoßen, bevor das Fenster aufgeht - sonst steht dort
             // im ersten Moment nur "Loading"
             com.shokiteufel.shokimod.util.ShardProfitData.prefetch();
             Minecraft.getInstance().setScreenAndShow(
                     new com.shokiteufel.shokimod.gui.ShardProfitScreen(Minecraft.getInstance().gui.screen()));
         });
 
-        // Chat (Teil 4) > Translator: der Knopf "List of Language Codes" oeffnet die Seite von Google (nach der Rueckfrage des Spiels)
+        // Chat (Teil 4) > Translator: der Knopf "List of Language Codes" öffnet die Seite von Google (nach der Rückfrage des Spiels)
         INSTANCE.chatTab.translator.langCodesUrl = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.chat.Translator::openLanguageList);
         if (INSTANCE.mobVisuals.customTargets == null) INSTANCE.mobVisuals.customTargets = new ArrayList<>();
         if (INSTANCE.chat.chatRules == null) INSTANCE.chat.chatRules = new ArrayList<>();
         if (INSTANCE.chat.discoveredAreas == null) INSTANCE.chat.discoveredAreas = new ArrayList<>();
         INSTANCE.chat.chatRules.removeIf(r -> r == null);
         INSTANCE.chat.chatRules.forEach(r -> {
-            // Regeln aus aelteren Fassungen haben noch keine Kennung und keine Sperrliste
+            // Regeln aus älteren Fassungen haben noch keine Kennung und keine Sperrliste
             if (r.id == null || r.id.isBlank()) r.id = java.util.UUID.randomUUID().toString();
             if (r.blocks == null) r.blocks = new ArrayList<>();
             if (r.except == null) r.except = "";
@@ -1398,7 +1398,7 @@ public class ModConfig extends Config {
     /**
      * Die Banner-Designs: beim ersten Start die Vorlagen anlegen, alte Einstellungen mitnehmen.
      *
-     * Bis 1.1.16 gab es feste Stile mit je einem Ort; jetzt sind es Designs. Ort, Groesse
+     * Bis 1.1.16 gab es feste Stile mit je einem Ort; jetzt sind es Designs. Ort, Größe
      * und Farbe je Stil wandern in die gleichnamige Vorlage, die Stufen zeigen auf deren
      * Namen. Danach ist die alte Ablage leer und verschwindet aus der Datei.
      */
@@ -1425,7 +1425,7 @@ public class ModConfig extends Config {
         banner.looks = null;
         topUpPresets(banner);
         // Der Name im Fang-Alarm war mit 1.4x zu klein. Wer die Vorlage nie angefasst hat,
-        // bekommt einmal die neue Groesse; wer sie umgestellt hat, behaelt seine
+        // bekommt einmal die neue Größe; wer sie umgestellt hat, behält seine
         if (!banner.plainCatchResized) {
             BannerDesign fang = banner.design(BannerDesign.PLAIN_CATCH);
             if (fang != null && Math.abs(fang.headlineSize - 1.4f) < 0.001f) fang.headlineSize = 2.4f;
@@ -1439,7 +1439,7 @@ public class ModConfig extends Config {
         if (rare.tier1Design == null || rare.tier1Design.isBlank()) rare.tier1Design = "Classic band";
         if (rare.tier2Design == null || rare.tier2Design.isBlank()) rare.tier2Design = "Classic band";
         if (rare.tier3Design == null || rare.tier3Design.isBlank()) rare.tier3Design = "Classic band";
-        // Eine Config von vor 2.1.7 kennt die Reihenfolge der Toene noch nicht
+        // Eine Config von vor 2.1.7 kennt die Reihenfolge der Töne noch nicht
         if (rare.soundOrder == null) rare.soundOrder = RareLootCategory.SoundOrder.RICH_FIRST;
     }
 
@@ -1447,14 +1447,14 @@ public class ModConfig extends Config {
      * Neue Vorlagen nachliefern - aber jede nur einmal.
      *
      * Vorlagen wurden bisher nur beim allerersten Start angelegt. Wer die Mod seit
-     * Monaten benutzt, sah deshalb keine einzige neue - die Formen und der grosse
-     * Auftritt waeren an ihm vorbeigegangen, ohne dass er je erfahren haette, dass es
+     * Monaten benutzt, sah deshalb keine einzige neue - die Formen und der große
+     * Auftritt wären an ihm vorbeigegangen, ohne dass er je erfahren hätte, dass es
      * sie gibt.
      *
-     * Geloeschtes bleibt geloescht: Was einmal geliefert wurde, steht in der Liste und
+     * Gelöschtes bleibt gelöscht: Was einmal geliefert wurde, steht in der Liste und
      * kommt nicht wieder. Beim Umstieg auf diese Liste gilt, was gerade da ist, als
-     * geliefert - wer eine alte Vorlage vorher geloescht hatte, sieht sie dieses eine
-     * Mal wieder und wird sie danach endgueltig los.
+     * geliefert - wer eine alte Vorlage vorher gelöscht hatte, sieht sie dieses eine
+     * Mal wieder und wird sie danach endgültig los.
      */
     private static void topUpPresets(BannerCategory banner) {
         List<BannerDesign> vorlagen = BannerDesign.presets();
@@ -1470,8 +1470,8 @@ public class ModConfig extends Config {
         }
         for (BannerDesign vorlage : vorlagen) {
             if (schon.contains(vorlage.name.toLowerCase(java.util.Locale.ROOT))) continue;
-            // Ein eigenes Design mit demselben Namen hat Vorrang - es zu ueberschreiben
-            // waere ein Verlust, den niemand bestellt hat
+            // Ein eigenes Design mit demselben Namen hat Vorrang - es zu überschreiben
+            // wäre ein Verlust, den niemand bestellt hat
             if (banner.design(vorlage.name) != null) continue;
             banner.designs.add(vorlage);
         }
@@ -1482,21 +1482,21 @@ public class ModConfig extends Config {
     /**
      * Der Mindestwert aus den Chatregeln wandert einmalig in den Wert-Alarm.
      *
-     * Die alte Pruefung las die groesste Zahl aus der Chatzeile; die neue liest den
-     * Basarpreis des Items, das tatsaechlich angekommen ist. Uebernommen wird
-     * deshalb nur, was sich uebertragen laesst: die hoechste eingestellte Schwelle.
-     * Sie ist die vorsichtigste Wahl - der Alarm meldet danach hoechstens seltener
-     * als vorher, nicht oefter.
+     * Die alte Prüfung las die größte Zahl aus der Chatzeile; die neue liest den
+     * Basarpreis des Items, das tatsächlich angekommen ist. Übernommen wird
+     * deshalb nur, was sich übertragen lässt: die höchste eingestellte Schwelle.
+     * Sie ist die vorsichtigste Wahl - der Alarm meldet danach höchstens seltener
+     * als vorher, nicht öfter.
      *
      * Der Filtertext bleibt in seiner Regel: die Regel selbst gilt weiter, nur ohne
      * die Wertgrenze. Wer den Alarm nicht will, schaltet ihn aus - er startet
      * ausgeschaltet nur dann, wenn nie ein Mindestwert gesetzt war.
      */
     /**
-     * Bis 1.18.0 stand Player Size direkt im Hauptreiter. Wer dort etwas eingestellt hatte, behaelt es: Die Werte
-     * werden in das Objekt unter Odin kopiert (nicht das Objekt ersetzt - die Knoepfe haengen daran).
+     * Bis 1.18.0 stand Player Size direkt im Hauptreiter. Wer dort etwas eingestellt hatte, behält es: Die Werte
+     * werden in das Objekt unter Odin kopiert (nicht das Objekt ersetzt - die Knöpfe hängen daran).
      *
-     * @return ob etwas uebernommen wurde (dann ist zu speichern und das alte Feld zu leeren)
+     * @return ob etwas übernommen wurde (dann ist zu speichern und das alte Feld zu leeren)
      */
     static boolean adoptLegacyPlayerSize(PlayerSizeCategory old, PlayerSizeCategory now) {
         if (old == null || now == null) return false;
@@ -1525,7 +1525,7 @@ public class ModConfig extends Config {
 
     /**
      * Bis 1.0.0 lag alles in einer Kategorie "ShokiTeufel". Beim ersten Start danach
-     * werden die Werte in die drei neuen Reiter uebernommen und die alte Ablage geleert.
+     * werden die Werte in die drei neuen Reiter übernommen und die alte Ablage geleert.
      */
     private static void adoptLegacyCategory() {
         LegacyCustomize old = INSTANCE.customize;
@@ -1581,8 +1581,8 @@ public class ModConfig extends Config {
     // ==========================================
     @Override
     public synchronized void saveNow() {
-        // Der Text wird hier gebaut, auf dem Faden des Aufrufers: Nur so haelt er einen in sich stimmigen Stand, waehrend
-        // anderswo weitergezaehlt wird. Die Platte dagegen macht ein eigener Faden. Auf die Platte zu zwingen (fsync), die
+        // Der Text wird hier gebaut, auf dem Faden des Aufrufers: Nur so hält er einen in sich stimmigen Stand, während
+        // anderswo weitergezählt wird. Die Platte dagegen macht ein eigener Faden. Auf die Platte zu zwingen (fsync), die
         // Sicherung zu kopieren und die Datei auszutauschen kostet je nach Rechner zehn bis mehrere hundert Millisekunden - und
         // der Aufrufer ist oft der Tick des Spiels: Der Profit Tracker speichert alle 15 Sekunden, der Sea-Creature-Tracker
         // bei jedem Fang. Das war das kleine Standbild, das im Gesamtstand alle paar Sekunden auffiel.
@@ -1601,10 +1601,10 @@ public class ModConfig extends Config {
         WRITER.execute(ModConfig::writePending);
     }
 
-    /** Der Text, der als Naechstes auf die Platte soll - null, wenn nichts wartet */
+    /** Der Text, der als Nächstes auf die Platte soll - null, wenn nichts wartet */
     private static final java.util.concurrent.atomic.AtomicReference<String> PENDING_JSON =
             new java.util.concurrent.atomic.AtomicReference<>();
-    /** Ein Schreiber, nie zwei zugleich: sonst traefen sich zwei in der Nebendatei */
+    /** Ein Schreiber, nie zwei zugleich: sonst träfen sich zwei in der Nebendatei */
     private static final Object WRITE_LOCK = new Object();
     private static final java.util.concurrent.ExecutorService WRITER =
             java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
@@ -1626,7 +1626,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Schreibt, was noch wartet, und kehrt erst zurueck, wenn es auf der Platte liegt - fuer das Beenden und fuer Proben */
+    /** Schreibt, was noch wartet, und kehrt erst zurück, wenn es auf der Platte liegt - für das Beenden und für Proben */
     public static void flush() {
         String json = PENDING_JSON.getAndSet(null);
         synchronized (WRITE_LOCK) {
@@ -1636,7 +1636,7 @@ public class ModConfig extends Config {
 
     private static void writeFile(String json) {
         // Nie direkt in die Datei: Ein Absturz oder Stromausfall mitten im Schreiben liesse sie
-        // leer zurueck, und die Mod finge mit Standardwerten an - Tagesprofit und alle Zaehler weg.
+        // leer zurück, und die Mod finge mit Standardwerten an - Tagesprofit und alle Zähler weg.
         // Deshalb erst in eine Nebendatei, auf die Platte zwingen und dann in einem Zug austauschen;
         // die Datei ist so immer entweder ganz alt oder ganz neu
         File file = getConfigFile();
@@ -1648,7 +1648,7 @@ public class ModConfig extends Config {
                 out.write(json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 out.getFD().sync();
             }
-            // Eine Sicherung des letzten guten Standes, hoechstens alle fuenf Minuten erneuert
+            // Eine Sicherung des letzten guten Standes, höchstens alle fünf Minuten erneuert
             if (java.nio.file.Files.exists(target) && java.nio.file.Files.size(target) > 2
                     && (!java.nio.file.Files.exists(backup)
                     || System.currentTimeMillis() - backup.toFile().lastModified() > 5 * 60_000L)) {
@@ -1669,11 +1669,11 @@ public class ModConfig extends Config {
     // ==========================================
     // カテゴリの定義
     //
-    // Die Reihenfolge ist die des Menues, und sie folgt der Frage "wo bin ich
-    // gerade": zuerst die Inseln und Taetigkeiten - Mining, Fishing, Hunting,
-    // Safari -, dann was ueber allen liegt: Sammlungen, Profit, Alarme, Mobs,
+    // Die Reihenfolge ist die des Menüs, und sie folgt der Frage "wo bin ich
+    // gerade": zuerst die Inseln und Tätigkeiten - Mining, Fishing, Hunting,
+    // Safari -, dann was über allen liegt: Sammlungen, Profit, Alarme, Mobs,
     // Gilde. Zuletzt das HUD, denn das ist keine Funktion, sondern die Frage, wo
-    // die Kaesten der anderen sitzen. Dieselbe Trennung machen SkyHanni und
+    // die Kästen der anderen sitzen. Dieselbe Trennung machen SkyHanni und
     // SkyOcean, und aus demselben Grund: Wer etwas sucht, sucht es beim Ort.
     // ==========================================
 
@@ -1685,8 +1685,8 @@ public class ModConfig extends Config {
     public List<Shortcut> shortcuts = new ArrayList<>();
 
     /**
-     * Aliase: ein kurzer Befehl, der beim Abschicken durch einen laengeren ersetzt wird ({@code /g} schickt {@code /warp garden}). Wie die Tasten kein Reiter in den
-     * Einstellungen: Gepflegt wird die Liste im zweiten Reiter des Fensters {@code /shoki shortcut}. Leer heisst: nichts wird ersetzt.
+     * Aliase: ein kurzer Befehl, der beim Abschicken durch einen längeren ersetzt wird ({@code /g} schickt {@code /warp garden}). Wie die Tasten kein Reiter in den
+     * Einstellungen: Gepflegt wird die Liste im zweiten Reiter des Fensters {@code /shoki shortcut}. Leer heißt: nichts wird ersetzt.
      */
     @Expose
     public List<CommandAlias> aliases = new ArrayList<>();
@@ -1757,14 +1757,14 @@ public class ModConfig extends Config {
 
     /**
      * Die Funny Map wohnte in 0.2.1 (erste Fassung) in einer eigenen Kategorie ganz oben. Sie steht jetzt unter ikohS ({@link IkohSCategory#funnyMap});
-     * dieses Feld gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateIkohS}). Ist es uebernommen, steht es auf null.
+     * dieses Feld gibt es nur noch, damit alte Dateien gelesen werden können (siehe {@link #migrateIkohS}). Ist es übernommen, steht es auf null.
      */
     @Expose
     public FunnyMapCategory funnyMap = null;
 
     /**
      * Bis 2.2.2 hatte die Forge eine eigene Kategorie. Sie wohnt jetzt unter Mining > Forge ({@link MiningCategory#forge});
-     * dieses Feld gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateForge}). Ist es uebernommen,
+     * dieses Feld gibt es nur noch, damit alte Dateien gelesen werden können (siehe {@link #migrateForge}). Ist es übernommen,
      * steht es auf null und wird nicht mehr geschrieben.
      */
     @Expose
@@ -1775,9 +1775,9 @@ public class ModConfig extends Config {
     public ProfitCategory profit = new ProfitCategory();
 
     /**
-     * Bis 2.4.14 hatte der Bazaar-Handel mit eigenen Auftraegen (Steuer, Handel je Tag) einen eigenen Reiter oben. Er wohnt jetzt unter
-     * Inventory > Bazaar / Auction House > Bazaar flips ({@link BazaarAuctionCategory#flips}); dieses Feld gibt es nur noch, damit alte Dateien gelesen werden koennen
-     * (siehe {@link #migrateBazaarFlips}). Ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
+     * Bis 2.4.14 hatte der Bazaar-Handel mit eigenen Aufträgen (Steuer, Handel je Tag) einen eigenen Reiter oben. Er wohnt jetzt unter
+     * Inventory > Bazaar / Auction House > Bazaar flips ({@link BazaarAuctionCategory#flips}); dieses Feld gibt es nur noch, damit alte Dateien gelesen werden können
+     * (siehe {@link #migrateBazaarFlips}). Ist es übernommen, steht es auf null und wird nicht mehr geschrieben.
      */
     @Expose
     public BazaarCategory bazaar = null;
@@ -1800,8 +1800,8 @@ public class ModConfig extends Config {
 
     /**
      * Bis 1.18.0 war Player Size ein eigener Reiter und steht in alten Dateien unter "playerSize". Seitdem liegt es
-     * unter Odin. Dieses Feld gibt es nur, damit alte Dateien gelesen werden koennen (siehe adoptLegacyPlayerSize);
-     * ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
+     * unter Odin. Dieses Feld gibt es nur, damit alte Dateien gelesen werden können (siehe adoptLegacyPlayerSize);
+     * ist es übernommen, steht es auf null und wird nicht mehr geschrieben.
      */
     @Expose
     @SerializedName("playerSize")
@@ -1836,22 +1836,22 @@ public class ModConfig extends Config {
     public HudCategory hud = new HudCategory();
 
     /**
-     * Der 26.3-Schalter (seit 2.6.2): ein Schalter fuer alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen. Steht ganz unten, wie das HUD: Es ist
-     * keine Funktion, sondern die Frage, ob die Funktionen der anderen Reiter arbeiten duerfen. Die Einstellungen der Funktionen selbst bleiben in ihren Reitern.
+     * Der 26.3-Schalter (seit 2.6.2): ein Schalter für alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen. Steht ganz unten, wie das HUD: Es ist
+     * keine Funktion, sondern die Frage, ob die Funktionen der anderen Reiter arbeiten dürfen. Die Einstellungen der Funktionen selbst bleiben in ihren Reitern.
      */
     @Expose
     @Category(name = "26.3", desc = "One switch for the 26.3 functions: off, they all rest.")
     public Update263Category update263 = new Update263Category();
 
     /**
-     * Der Tageszaehler, wie ihn GanKura hatte.
+     * Der Tageszähler, wie ihn GanKura hatte.
      *
-     * Gezaehlt wird die Weltzeit geteilt durch 24000. Das alte GanKura fing die Zahl per
+     * Gezählt wird die Weltzeit geteilt durch 24000. Das alte GanKura fing die Zahl per
      * Mixin direkt vom Server ab; diesen Mixin gibt es hier nicht mehr, deshalb kommt sie
-     * aus der Welt des Clients. In der Praxis ist das dieselbe Zahl - Hypixel haelt beide
+     * aus der Welt des Clients. In der Praxis ist das dieselbe Zahl - Hypixel hält beide
      * gleich - nur direkt nach dem Betreten kann sie einen Augenblick hinterherhinken.
      */
-    /** Nur noch Ablage fuer den alten Stand - siehe HudCategory.day */
+    /** Nur noch Ablage für den alten Stand - siehe HudCategory.day */
     public static class DayHudCategory {
 
         @Expose
@@ -1868,7 +1868,7 @@ public class ModConfig extends Config {
         public float hudOpacity = HUD_BACKGROUND;
     }
 
-    /** In welcher Seltenheits-Farbe der Pet-Name steht: wie das Pet, oder fest gewaehlt */
+    /** In welcher Seltenheits-Farbe der Pet-Name steht: wie das Pet, oder fest gewählt */
     public enum NameColour {
         AUTO("Pet's own rarity"), COMMON("Common"), UNCOMMON("Uncommon"), RARE("Rare"),
         EPIC("Epic"), LEGENDARY("Legendary"), MYTHIC("Mythic");
@@ -1968,8 +1968,8 @@ public class ModConfig extends Config {
 
         /**
          * Bis 1.19.3 war das Item von Haus aus aus und stand, wenn es an war, hinter dem Namen. Wer zwei Pets mit
-         * verschiedenen Items hat, sieht ohne die Zeile nicht, welches draussen ist - ShokiTeufel wollte sie fuer
-         * alle. 1 heisst: einmal umgestellt; danach gilt, was jemand selbst einstellt.
+         * verschiedenen Items hat, sieht ohne die Zeile nicht, welches draussen ist - ShokiTeufel wollte sie für
+         * alle. 1 heißt: einmal umgestellt; danach gilt, was jemand selbst einstellt.
          */
         @Expose
         public int heldItemLineVersion = 0;
@@ -2003,7 +2003,7 @@ public class ModConfig extends Config {
 
         /**
          * In welcher Reihenfolge die Teile erscheinen. Die Namen stehen in
-         * PetHud.Part; was hier fehlt, wird hinten angehaengt, damit ein neues Teil
+         * PetHud.Part; was hier fehlt, wird hinten angehängt, damit ein neues Teil
          * nach einem Update nicht unsichtbar bleibt.
          */
         @Expose
@@ -2047,7 +2047,7 @@ public class ModConfig extends Config {
     /**
      * Wie die Zahlen im Kasten stehen.
      *
-     * Untereinander liest sich jede Zahl fuer sich; nebeneinander braucht der Kasten
+     * Untereinander liest sich jede Zahl für sich; nebeneinander braucht der Kasten
      * eine Zeile statt vier und passt an den Bildschirmrand, wo sonst nichts hinpasst.
      */
     public enum HudArrangement {
@@ -2086,7 +2086,7 @@ public class ModConfig extends Config {
 
     /**
      * Chat > Chat Tabs (seit 2.12.10): eine Leiste mit Reitern am Chat, die je nur einen Teil der Zeilen zeigen - All, General (nur was Spieler schreiben), Party, Guild, DM und NPC (alles, was
-     * kein Spieler schrieb). Wunsch des Users (6.12.): "guck dir bitte Chat tabs von Skysoft an das soweit kopieren aber noch ein 'General' Chat einfuegen ... NPC dann das Gegenteil zu
+     * kein Spieler schrieb). Wunsch des Users (6.12.): "guck dir bitte Chat tabs von Skysoft an das soweit kopieren aber noch ein 'General' Chat einfügen ... NPC dann das Gegenteil zu
      * General". Vorbild Skysofts Chat Tabs; Stand und Rechnung in {@link com.shokiteufel.shokimod.chat.ChatTabs}. Von Haus aus aus.
      */
     public static class ChatTabsCategory {
@@ -2284,7 +2284,7 @@ public class ModConfig extends Config {
         @Category(name = "Map", desc = "Crystal Hollows map: found places, share via /shoki sharechwaypoints.")
         public CrystalMapCategory map = new CrystalMapCategory();
 
-        /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin uebernommen (siehe {@link #migrateIkohS}) */
+        /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin übernommen (siehe {@link #migrateIkohS}) */
         @Expose
         public MistCategory mist = null;
     }
@@ -2329,7 +2329,7 @@ public class ModConfig extends Config {
      * Welche gefundenen Leichen in den Party-Chat gehen.
      *
      * Vanguard steht in keiner Stufe: Eine Vanguard-Leiche braucht einen Skeleton Key,
-     * und den hat man selten dabei. Ihre Stelle zu verschenken, waehrend man selbst nicht
+     * und den hat man selten dabei. Ihre Stelle zu verschenken, während man selbst nicht
      * heran kann, ist nichts, was man aus Versehen tun sollte.
      */
     public enum CorpseShare {
@@ -2388,7 +2388,7 @@ public class ModConfig extends Config {
             this.label = label;
         }
 
-        /** Wie viele Lapis-Leichen es mindestens braucht. 0 heisst: nie rufen */
+        /** Wie viele Lapis-Leichen es mindestens braucht. 0 heißt: nie rufen */
         public int threshold() {
             return switch (this) {
                 case OFF -> 0;
@@ -2423,14 +2423,14 @@ public class ModConfig extends Config {
     /**
      * Das Mining-HUD.
      *
-     * Die Werte stammen aus der Tab-Liste, und die fuehrt sie nur auf den Mining-Inseln.
-     * Deshalb bleibt der zuletzt gelesene Stand stehen, wenn man die Insel verlaesst -
-     * sonst waere die Einstellung "Everywhere" wertlos, weil der Kasten dort leer bliebe.
+     * Die Werte stammen aus der Tab-Liste, und die führt sie nur auf den Mining-Inseln.
+     * Deshalb bleibt der zuletzt gelesene Stand stehen, wenn man die Insel verlässt -
+     * sonst wäre die Einstellung "Everywhere" wertlos, weil der Kasten dort leer bliebe.
      */
     /**
      * Glacite Mineshafts.
      *
-     * Die Schaechte sind sechzehn feste Bauplaene; die Leichen stehen darin immer an
+     * Die Schächte sind sechzehn feste Baupläne; die Leichen stehen darin immer an
      * denselben Stellen. Welcher Bauplan steht, sagt die Seitenleiste.
      */
     public static class MineshaftCategory {
@@ -2444,7 +2444,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShaftAnnounce announce = ShaftAnnounce.CHAT;
 
-        /** Das Design des Banners "Mineshaft" - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Banners "Mineshaft" - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String announceBannerDesign = BannerDesign.ALERT_BAND;
 
@@ -2458,16 +2458,16 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean corpseWaypoints = false;
 
-        /** Wie bei den anderen Markern: sechs Stellen, wie sie der Farbwaehler schreibt */
+        /** Wie bei den anderen Markern: sechs Stellen, wie sie der Farbwähler schreibt */
         @Expose
         public String corpseColor = "55FFFF";
 
         /**
-         * Nur zum Auf- und Zuklappen; MoulConfig haelt den Zustand selbst.
+         * Nur zum Auf- und Zuklappen; MoulConfig hält den Zustand selbst.
          *
-         * Die Kategorie hatte zwoelf Schalter in der Reihenfolge, in der sie entstanden
-         * sind - Marker, Schluessel, Adern und Kasten durcheinander. Drei Klappen trennen
-         * jetzt, was zusammengehoert: alles zu den Leichen, alles zu den Adern, und was
+         * Die Kategorie hatte zwölf Schalter in der Reihenfolge, in der sie entstanden
+         * sind - Marker, Schlüssel, Adern und Kasten durcheinander. Drei Klappen trennen
+         * jetzt, was zusammengehört: alles zu den Leichen, alles zu den Adern, und was
          * in Kasten und Party-Chat geht.
          */
         @ConfigOption(name = "Corpse details", desc = "Everything about the corpses: what gets marked, how it looks, and what the mod remembers.")
@@ -2508,7 +2508,7 @@ public class ModConfig extends Config {
 
 
 
-        /** Je Bauplan und Ausfuehrung die selbst gefundenen Stellen als "x,y,z" */
+        /** Je Bauplan und Ausführung die selbst gefundenen Stellen als "x,y,z" */
         @Expose
         public Map<String, java.util.List<String>> learnedCorpses = new HashMap<>();
 
@@ -2554,17 +2554,17 @@ public class ModConfig extends Config {
         public transient Runnable openShaftRules = () -> {
         };
 
-        /** Je Bauplan eine Regel. Was nicht drinsteht, laesst alles durch */
+        /** Je Bauplan eine Regel. Was nicht drinsteht, lässt alles durch */
         @Expose
         public Map<String, MineshaftRule> shaftRules = new HashMap<>();
 
         /**
-         * Adern, die nicht angeschrieben werden sollen - je Bauplan und Ausfuehrung ("AMET_C"),
+         * Adern, die nicht angeschrieben werden sollen - je Bauplan und Ausführung ("AMET_C"),
          * jede als Kasten "minX,minY,minZ,maxX,maxY,maxZ".
          *
-         * Gedacht fuer den Kristall in den Schaechten mit Kristall-Ausfuehrung: Er besteht aus
-         * denselben Bloecken wie eine Ader, laesst sich aber nicht abbauen. Eine Ader, deren
-         * Ankerpunkt in einem dieser Kaesten liegt, wird uebersprungen.
+         * Gedacht für den Kristall in den Schächten mit Kristall-Ausführung: Er besteht aus
+         * denselben Blöcken wie eine Ader, lässt sich aber nicht abbauen. Eine Ader, deren
+         * Ankerpunkt in einem dieser Kästen liegt, wird übersprungen.
          */
         @Expose
         public Map<String, java.util.List<String>> ignoredVeins = new HashMap<>();
@@ -2576,9 +2576,9 @@ public class ModConfig extends Config {
         /**
          * Bis 1.8.19 stand die Wahl hier.
          *
-         * Sie gehoert zum Kasten, nicht zum Schacht: Angezeigt wird sie im Mining-Kasten,
+         * Sie gehört zum Kasten, nicht zum Schacht: Angezeigt wird sie im Mining-Kasten,
          * und dort sucht man sie auch. Das Feld bleibt nur, um die Einstellung einmal
-         * zurueckzugeben.
+         * zurückzugeben.
          */
         @Expose
         public CorpseFilter corpses = CorpseFilter.OFF;
@@ -2614,14 +2614,14 @@ public class ModConfig extends Config {
         public CorpseShare corpseShare = CorpseShare.OFF;
 
         /**
-         * Erfuellt der Schacht, in dem man steht, seine Regel?
+         * Erfüllt der Schacht, in dem man steht, seine Regel?
          *
-         * Gefragt wird das fuer die Erz-Marker: Ob sich das Ausminen lohnt, entscheidet,
+         * Gefragt wird das für die Erz-Marker: Ob sich das Ausminen lohnt, entscheidet,
          * wie viel drin liegt. Die Leichen-Stellen fragen nicht - die stehen immer da,
          * solange "Corpse spots" an ist.
          *
          * Ohne Regel - und ohne Leichen-Zeilen in der Tab-Liste - gilt der Schacht als
-         * erfuellt: Lieber zeigen, als wegen einer fehlenden Zahl zu verschweigen.
+         * erfüllt: Lieber zeigen, als wegen einer fehlenden Zahl zu verschweigen.
          */
         public boolean shaftAllowed(String type) {
             if (type == null) return true;
@@ -2698,7 +2698,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean readyAlert = false;
 
-        /** Das Design des Banners "Mining Ability Ready" - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Banners "Mining Ability Ready" - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String readyBannerDesign = BannerDesign.ALERT_BAND;
 
@@ -2715,7 +2715,7 @@ public class ModConfig extends Config {
         @Expose
         public float hudOpacity = HUD_BACKGROUND;
 
-        /** Der zuletzt gelesene Stand, damit der Kasten ausserhalb der Minen nicht leer wird */
+        /** Der zuletzt gelesene Stand, damit der Kasten außerhalb der Minen nicht leer wird */
         @Expose
         public List<String> lastCommissions = new ArrayList<>();
         @Expose
@@ -2789,7 +2789,7 @@ public class ModConfig extends Config {
 
         /**
          * Bis 2.8.15 stand "Lava to Water" (von NoammAddons) hier unter Fishing > Lava fishing. Es wohnt jetzt unter ikohS > Lava to Water ({@link IkohSCategory#lavaToWater}); dieses
-         * Feld gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateIkohS}). Ist es uebernommen, steht es auf null und wird nicht mehr geschrieben.
+         * Feld gibt es nur noch, damit alte Dateien gelesen werden können (siehe {@link #migrateIkohS}). Ist es übernommen, steht es auf null und wird nicht mehr geschrieben.
          */
         @Expose
         public LavaSeeThroughCategory lavaFishing = null;
@@ -2820,8 +2820,8 @@ public class ModConfig extends Config {
      * undurchsichtig gezeichnet - man sieht nicht hindurch (anders als bei der Fassung von NoammAddons unter ikohS). Wo, bestimmen "Replace everywhere" und die Liste der Inseln. Die Funktion
      * steht in {@link com.shokiteufel.shokimod.handler.LavaFishing}. Von Haus aus aus.
      *
-     * <p>Herkunft: SkyHanni (LGPL-2.1, {@code LavaReplacement}, {@code LavaReplacementConfig}). Uebernommen sind die Regel (Lava, stehend und fliessend, bekommt das Modell von Wasser in der
-     * undurchsichtigen Schicht; nur in SkyBlock; ueberall oder nur auf den gewaehlten Inseln), die drei Einstellungen und die Inseln (Kuudra, Dungeons, Crimson Isle). Die Umsetzung ist
+     * <p>Herkunft: SkyHanni (LGPL-2.1, {@code LavaReplacement}, {@code LavaReplacementConfig}). Übernommen sind die Regel (Lava, stehend und fließend, bekommt das Modell von Wasser in der
+     * undurchsichtigen Schicht; nur in SkyBlock; überall oder nur auf den gewählten Inseln), die drei Einstellungen und die Inseln (Kuudra, Dungeons, Crimson Isle). Die Umsetzung ist
      * eigene Arbeit (siehe CREDITS.md).
      */
     public static class LavaReplacementCategory {
@@ -2914,10 +2914,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fishing > Hook display: die Zeit, die Hypixel ueber den Haken schreibt, gross auf den Bildschirm.
+     * Fishing > Hook display: die Zeit, die Hypixel über den Haken schreibt, groß auf den Bildschirm.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, "Fishing Hook Display"): Hypixel setzt einen Ruestungsstaender ueber den Haken, dessen Name von 3.0
-     * herunterzaehlt und bei "!!!" steht, wenn man einholen soll. Dieselbe Zahl steht hier, wo man sie sieht, ohne auf den Haken zu schauen.
+     * Die Idee ist SkyHanni (LGPL-2.1, "Fishing Hook Display"): Hypixel setzt einen Rüstungsständer über den Haken, dessen Name von 3.0
+     * herunterzählt und bei "!!!" steht, wenn man einholen soll. Dieselbe Zahl steht hier, wo man sie sieht, ohne auf den Haken zu schauen.
      */
     public static class HookDisplayCategory {
 
@@ -2965,7 +2965,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean hideArmorStand = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud; ohne Untergrund (Deckkraft 0), nur die Schrift
+        // Lage des Kastens, gesetzt über /shoki hud; ohne Untergrund (Deckkraft 0), nur die Schrift
         @Expose
         public float hudX = 0.5f;
         @Expose
@@ -2977,9 +2977,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fishing > Bait display: der Koeder in der letzten Schnellzugriffsleiste, mit Bild, Anzahl und Name, solange man eine Angel haelt.
+     * Fishing > Bait display: der Köder in der letzten Schnellzugriffsleiste, mit Bild, Anzahl und Name, solange man eine Angel hält.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, "Fishing Bait Display"): Der Koeder liegt im neunten Platz der Leiste, und in seiner Beschreibung
+     * Die Idee ist SkyHanni (LGPL-2.1, "Fishing Bait Display"): Der Köder liegt im neunten Platz der Leiste, und in seiner Beschreibung
      * steht "Bait Remaining: 49".
      */
     public static class BaitDisplayCategory {
@@ -2998,7 +2998,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean showIcon = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.62f;
         @Expose
@@ -3010,9 +3010,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fishing > Cocoon settings: was bei einem Cocoon geschieht - Titel und Ton fuer einen selbst, eine Zeile in den Gruppenchat fuer die anderen.
+     * Fishing > Cocoon settings: was bei einem Cocoon geschieht - Titel und Ton für einen selbst, eine Zeile in den Gruppenchat für die anderen.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, "Cocoon Settings"): Hypixel schreibt "CAUGHT! You cocooned a Yeti!", wenn der Guertel The Primordial
+     * Die Idee ist SkyHanni (LGPL-2.1, "Cocoon Settings"): Hypixel schreibt "CAUGHT! You cocooned a Yeti!", wenn der Gürtel The Primordial
      * oder die Umschmiedung Blood Shot einen Meeresbewohner einspinnt. Je Meeresbewohner steht einzeln, ob er meldet; ohne eigene Wahl melden
      * die seltenen.
      */
@@ -3041,7 +3041,7 @@ public class ModConfig extends Config {
         @ConfigEditorAccordion(id = 120)
         public transient boolean warnFolder = false;
 
-        /** Das Design des Titels - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Titels - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -3075,10 +3075,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fischen in der Frozen-Blaze-Ruestung.
+     * Fischen in der Frozen-Blaze-Rüstung.
      *
-     * Der Set-Bonus "Frozen Blazing Aura" verletzt jede Sekunde alle Mobs im Umkreis von fuenf Bloecken - beim Angeln toetet er die
-     * Meeresbewohner am Haken von allein, und rundherum wird es voll. Was hier steht, raeumt auf, solange man das ganze Set traegt.
+     * Der Set-Bonus "Frozen Blazing Aura" verletzt jede Sekunde alle Mobs im Umkreis von fünf Blöcken - beim Angeln tötet er die
+     * Meeresbewohner am Haken von allein, und rundherum wird es voll. Was hier steht, räumt auf, solange man das ganze Set trägt.
      * Das Erkennen des Sets stammt aus Feesh (Apache-2.0, "isInFrozenBlaze").
      */
     public static class FrozenBlazeCategory {
@@ -3137,7 +3137,7 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 0f, maxValue = 400f, minStep = 25f)
         public float plingLouderBy = 0f;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float timerHudX = 0.5f;
         @Expose
@@ -3202,7 +3202,7 @@ public class ModConfig extends Config {
 
     /**
      * Garden > Pest Timer: wie lange das letzte Pest her ist, wie lange der Spawn-Cooldown noch dauert, eine Warnung kurz vor dem Ende und auf Wunsch ein eigener Cooldown (Wunsch des Users,
-     * 3.12.: "fuer den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert uebernehmen und die Funktion 'Custom Pest Cooldown': 70 Sekunden bei Finnegan mit dem Pest-CD-Perk, 130
+     * 3.12.: "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion 'Custom Pest Cooldown': 70 Sekunden bei Finnegan mit dem Pest-CD-Perk, 130
      * ohne den Perk"). Vorbild SkyHannis PestSpawnTimer ({@link com.shokiteufel.shokimod.handler.PestTimer}). Von Haus aus aus.
      */
     public static class GardenPestTimerCategory {
@@ -3259,7 +3259,7 @@ public class ModConfig extends Config {
         public transient Runnable test = () -> {
         };
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -3271,8 +3271,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Garden > Farming HUD (seit 2.12.9): ein kleiner Kasten zum Farmen - Yaw, Pitch und BPS (Bloecke je Sekunde), auf Wunsch die gezaehlten Bloecke und das Tempo. Wunsch des Users (6.12.):
-     * "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD fuer Farming raus (Garden -> Farming Hud)". Vorbild SkyHanni (GardenYawAndPitch, GardenCropSpeed,
+     * Garden > Farming HUD (seit 2.12.9): ein kleiner Kasten zum Farmen - Yaw, Pitch und BPS (Blöcke je Sekunde), auf Wunsch die gezählten Blöcke und das Tempo. Wunsch des Users (6.12.):
+     * "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD für Farming raus (Garden -> Farming Hud)". Vorbild SkyHanni (GardenYawAndPitch, GardenCropSpeed,
      * MovementSpeedDisplay) und Skyblocker (FarmingHud); Stand und Rechnung in {@link com.shokiteufel.shokimod.handler.FarmingHudState}. Von Haus aus aus.
      */
     public static class GardenFarmingHudCategory {
@@ -3331,7 +3331,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public HudArrangement arrangement = HudArrangement.STACKED;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -3345,8 +3345,8 @@ public class ModConfig extends Config {
     /**
      * Die Pests im Garden: ein Umriss und eine Linie zu jedem.
      *
-     * Eigenstaendig, ohne die Schalter der Mob-Liste: Die Linie dort geht je Eintrag nur zum naechsten Mob, hier bekommt jeder Pest
-     * seine. Laeuft nur im Garden (Gebiet aus der Tab-Liste).
+     * Eigenständig, ohne die Schalter der Mob-Liste: Die Linie dort geht je Eintrag nur zum nächsten Mob, hier bekommt jeder Pest
+     * seine. Läuft nur im Garden (Gebiet aus der Tab-Liste).
      */
     public static class GardenPestsCategory {
 
@@ -3550,7 +3550,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean showPrice = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.12f;
         @Expose
@@ -3562,7 +3562,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Garden > Visitor Reward Warning: Warnung bei Besuchern mit einer gewuenschten Belohnung, und Sperre der Knoepfe im Besucherfenster.
+     * Garden > Visitor Reward Warning: Warnung bei Besuchern mit einer gewünschten Belohnung, und Sperre der Knöpfe im Besucherfenster.
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code RewardWarningConfig}, {@code VisitorRewardWarning}). Die Schalter und ihre Namen sind die von dort; die ziehbare
      * Liste "Items" ist hier ein Akkordeon mit einem Schalter je Belohnung ({@code VisitorReward}). Alles von Haus aus aus; die Zahlen sind SkyHannis Vorgaben.
@@ -3859,12 +3859,12 @@ public class ModConfig extends Config {
 
         /**
          * Die Symbole der Plots, wie sie zuletzt im Fenster Configure Plots standen: die Kennung des Gegenstands je Plot (Index 0 = Scheune, 1 bis 24 die Plots), oder null,
-         * wo keines bekannt ist. Kein Einstellungsfeld - die Mod fuellt es, wenn man das Fenster oeffnet ({@link com.shokiteufel.shokimod.garden.PlotIcons}).
+         * wo keines bekannt ist. Kein Einstellungsfeld - die Mod füllt es, wenn man das Fenster öffnet ({@link com.shokiteufel.shokimod.garden.PlotIcons}).
          */
         @Expose
         public String[] icons = new String[25];
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.80f;
         @Expose
@@ -3878,7 +3878,7 @@ public class ModConfig extends Config {
     /**
      * Die Deployables: Power Orb, Flare, Umberella, Laterne, Totem of Corruption, Black Hole.
      *
-     * Gemeldet wird, wenn eines deiner eigenen ablaeuft - gelesen aus der Chatzeile, die Hypixel
+     * Gemeldet wird, wenn eines deiner eigenen abläuft - gelesen aus der Chatzeile, die Hypixel
      * dann schreibt (siehe DeployableReminder). Welche Sorten, steht hier.
      */
     public static class DeployablesCategory {
@@ -3946,7 +3946,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 57)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt wird es im Sandkasten (Liste "Use for"), nicht hier */
+        /** Das Design des Banners - gewählt wird es im Sandkasten (Liste "Use for"), nicht hier */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -4000,7 +4000,7 @@ public class ModConfig extends Config {
 
         /**
          * Bis 1.15.17 stand die Umberella als Haken im Hauptreiter. Der Wert wird einmal in den eigenen
-         * Reiter uebernommen (siehe load) und steht danach auf null - dann wird er nicht mehr geschrieben.
+         * Reiter übernommen (siehe load) und steht danach auf null - dann wird er nicht mehr geschrieben.
          */
         @Expose
         public Boolean umberella = null;
@@ -4058,8 +4058,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Der Zeitkasten der Deployables: wie lange die eigenen - oder alle in der Naehe - noch halten. Die Zeit laeuft gleichmaessig herunter
-     * (siehe DeployableTimers), nicht in den Spruengen, in denen Hypixel den Namen des Staenders aendert.
+     * Der Zeitkasten der Deployables: wie lange die eigenen - oder alle in der Nähe - noch halten. Die Zeit läuft gleichmäßig herunter
+     * (siehe DeployableTimers), nicht in den Sprüngen, in denen Hypixel den Namen des Ständers ändert.
      */
     public static class DeployableHudCategory {
 
@@ -4153,7 +4153,7 @@ public class ModConfig extends Config {
         public float hudAlpha = HUD_BACKGROUND;
     }
 
-    /** Die Umberella: nur fuer Trophy Fishing, darum ein eigener Reiter */
+    /** Die Umberella: nur für Trophy Fishing, darum ein eigener Reiter */
     public static class UmberellaCategory {
 
         @ConfigOption(name = "Umberella", desc = "Warns when your Umberella runs out. Own switch: it needs no Deployable alert in the main tab.")
@@ -4180,7 +4180,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 59)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt wird es im Sandkasten (Liste "Use for"), nicht hier */
+        /** Das Design des Banners - gewählt wird es im Sandkasten (Liste "Use for"), nicht hier */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -4222,9 +4222,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die anderen Enden eines Deployables: durch ein neues ersetzt, oder der Flare blieb zurueck.
+     * Die anderen Enden eines Deployables: durch ein neues ersetzt, oder der Flare blieb zurück.
      *
-     * Beim Wechsel der Karte gibt es nie eine Meldung - dann bleibt alles zurueck, was man aufgestellt hat.
+     * Beim Wechsel der Karte gibt es nie eine Meldung - dann bleibt alles zurück, was man aufgestellt hat.
      */
     public static class DeployableEndingsCategory {
 
@@ -4252,7 +4252,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 61)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt wird es im Sandkasten (Liste "Use for"), nicht hier */
+        /** Das Design des Banners - gewählt wird es im Sandkasten (Liste "Use for"), nicht hier */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -4294,10 +4294,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Der Zaehler fuer Meeresbewohner: Fang, Double Hooks (DH) und Cocoons (CC).
+     * Der Zähler für Meeresbewohner: Fang, Double Hooks (DH) und Cocoons (CC).
      *
      * Abgeguckt bei Feesh (Apache 2.0). Was in der Auswahl steht, bekommt eine eigene
-     * Zeile; alles andere wird unter "Others" zusammengezaehlt.
+     * Zeile; alles andere wird unter "Others" zusammengezählt.
      */
     public enum SeaView {
         TOTAL("Total"),
@@ -4389,11 +4389,11 @@ public class ModConfig extends Config {
         @Expose
         public Map<String, Boolean> mobs = new HashMap<>();
 
-        /** Der Zaehlstand je Bewohner */
+        /** Der Zählstand je Bewohner */
         @Expose
         public Map<String, com.shokiteufel.shokimod.handler.SeaCreatureTracker.Count> counts = new HashMap<>();
 
-        /** Der Zaehlstand je Gebiet und Bewohner - was die Total-Ansicht zeigt, wenn "Total per area" an ist */
+        /** Der Zählstand je Gebiet und Bewohner - was die Total-Ansicht zeigt, wenn "Total per area" an ist */
         @Expose
         public Map<String, Map<String, com.shokiteufel.shokimod.handler.SeaCreatureTracker.Count>> areaCounts = new HashMap<>();
 
@@ -4418,7 +4418,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die Warnung vor dem Erfrieren: In den eisigen Gebieten (Glacite Tunnels, Mineshaft) steigt die Kaelte, bei
+     * Die Warnung vor dem Erfrieren: In den eisigen Gebieten (Glacite Tunnels, Mineshaft) steigt die Kälte, bei
      * 100 stirbt man. Gewarnt wird einmal, wenn sie die Schwelle erreicht - von Haus aus 90. Wie die anderen
      * Warnungen von Haus aus aus.
      */
@@ -4457,7 +4457,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 96)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Banners - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -4557,9 +4557,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Zwei Toene stumm schalten: der Jade Dragon in seiner Hoehle und die Geschenke des Reindrake.
+     * Zwei Töne stumm schalten: der Jade Dragon in seiner Höhle und die Geschenke des Reindrake.
      *
-     * Aus Feesh (Apache 2.0): dort heissen die Schalter "Mute Jade Dragon" und "Mute Reindrake gifts", beide aus.
+     * Aus Feesh (Apache 2.0): dort heißen die Schalter "Mute Jade Dragon" und "Mute Reindrake gifts", beide aus.
      */
     public static class MuteCategory {
 
@@ -4596,7 +4596,7 @@ public class ModConfig extends Config {
         public boolean hideOthers = false;
     }
 
-    /** Wie ein Buch gefaerbt wird: gar nicht, rot (loswerden) oder gruen (gut, hervorheben) */
+    /** Wie ein Buch gefärbt wird: gar nicht, rot (loswerden) oder grün (gut, hervorheben) */
     public enum BookMark {
         NEUTRAL("Neutral"),
         RED("Red"),
@@ -4615,11 +4615,11 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die Buecher, die beim Angeln das Inventar fluten.
+     * Die Bücher, die beim Angeln das Inventar fluten.
      *
-     * Aus Feesh (Apache 2.0): Slots mit Buechern, die man loswerden will, bekommen einen roten Untergrund.
-     * Feesh nimmt dafuer ein Textfeld mit Namen; hier ist es eine Liste mit drei Zustaenden je Buch: neutral,
-     * rot, gruen - mit Gruen hebt man die guten hervor.
+     * Aus Feesh (Apache 2.0): Slots mit Büchern, die man loswerden will, bekommen einen roten Untergrund.
+     * Feesh nimmt dafür ein Textfeld mit Namen; hier ist es eine Liste mit drei Zuständen je Buch: neutral,
+     * rot, grün - mit Grün hebt man die guten hervor.
      */
     public static class TrashBooksCategory {
 
@@ -4645,8 +4645,8 @@ public class ModConfig extends Config {
         public Map<String, BookMark> marks = new HashMap<>();
 
         /**
-         * Bis 1.16.6: Name -> angehakt. Wird beim Laden in {@link #marks} uebernommen (angehakt wird rot, der
-         * Rest neutral) und faellt dann aus der Datei, denn ein leeres Feld wird nicht geschrieben.
+         * Bis 1.16.6: Name -> angehakt. Wird beim Laden in {@link #marks} übernommen (angehakt wird rot, der
+         * Rest neutral) und fällt dann aus der Datei, denn ein leeres Feld wird nicht geschrieben.
          */
         @Expose
         public Map<String, Boolean> books = null;
@@ -4670,7 +4670,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die HP der Meeresbewohner in der Naehe.
+     * Die HP der Meeresbewohner in der Nähe.
      *
      * Aus Feesh (Apache 2.0): eine Liste mit Name und Lebenspunkten, solange man in der Loot-Teilung
      * steht. Welche Bewohner darin vorkommen, steht in /shoki seacreatures.
@@ -4747,7 +4747,7 @@ public class ModConfig extends Config {
     /**
      * Der Alarm bei seltenen Meeresbewohnern.
      *
-     * Die Liste der Bewohner und ihrer Fang-Saetze stammt aus Feesh (Apache 2.0); die
+     * Die Liste der Bewohner und ihrer Fang-Sätze stammt aus Feesh (Apache 2.0); die
      * Einblendung ist dieselbe wie bei einem seltenen Fund.
      */
     public static class RareCatchCategory {
@@ -4775,26 +4775,26 @@ public class ModConfig extends Config {
          * Welche Bewohner sich bei einem eigenen Fang melden.
          *
          * Steht ein Name nicht darin, gilt die Voreinstellung: die sechsundzwanzig
-         * seltenen melden sich, die uebrigen nicht. So bekommt ein Bewohner, den
-         * Hypixel spaeter hinzufuegt, von selbst das Richtige - eine Liste aller
-         * neunzig waere beim naechsten Zuwachs unvollstaendig.
+         * seltenen melden sich, die übrigen nicht. So bekommt ein Bewohner, den
+         * Hypixel später hinzufügt, von selbst das Richtige - eine Liste aller
+         * neunzig wäre beim nächsten Zuwachs unvollständig.
          */
         @Expose
         public Map<String, Boolean> own = new HashMap<>();
 
-        /** Dasselbe fuer Faenge aus der Gruppe */
+        /** Dasselbe für Fänge aus der Gruppe */
         @Expose
         public Map<String, Boolean> party = new HashMap<>();
 
-        /** Ein eigener Klang je Bewohner - leer heisst: der allgemeine aus "Sound" */
+        /** Ein eigener Klang je Bewohner - leer heißt: der allgemeine aus "Sound" */
         @Expose
         public Map<String, String> sounds = new HashMap<>();
 
         /**
-         * Welche Faenge in den Gruppenchat geschrieben werden.
+         * Welche Fänge in den Gruppenchat geschrieben werden.
          *
          * Hier ist die Voreinstellung AUS, auch bei den seltenen: Die beiden anderen
-         * Schalter aendern nur, was auf dem eigenen Bildschirm steht; dieser schickt
+         * Schalter ändern nur, was auf dem eigenen Bildschirm steht; dieser schickt
          * etwas an andere Leute. Das macht man erst, wenn man es will.
          */
         @Expose
@@ -4837,11 +4837,11 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Seltene Meeresbewohner, die in der Naehe auftauchen - aus den Mobs um einen herum gelesen, nicht aus dem Chat.
+     * Seltene Meeresbewohner, die in der Nähe auftauchen - aus den Mobs um einen herum gelesen, nicht aus dem Chat.
      *
-     * Der Alarm im Reiter "Rare catch" lebt von den Saetzen im Chat: Er meldet, was man selbst oder die Gruppe gefangen hat. Dieser hier
-     * schaut auf die Namensschilder der Mobs in der Naehe - wie die HP-Anzeige - und meldet auch, was ein anderer hochgezogen hat, der nichts
-     * in den Gruppenchat schreibt. Zusaetzlich bekommt der Mob einen Kasten, der auch durch Waende zu sehen ist, aber nur in der Naehe.
+     * Der Alarm im Reiter "Rare catch" lebt von den Sätzen im Chat: Er meldet, was man selbst oder die Gruppe gefangen hat. Dieser hier
+     * schaut auf die Namensschilder der Mobs in der Nähe - wie die HP-Anzeige - und meldet auch, was ein anderer hochgezogen hat, der nichts
+     * in den Gruppenchat schreibt. Zusätzlich bekommt der Mob einen Kasten, der auch durch Wände zu sehen ist, aber nur in der Nähe.
      */
     public static class NearbyRareCategory {
 
@@ -4864,7 +4864,7 @@ public class ModConfig extends Config {
         public transient Runnable openPicker = () -> {
         };
 
-        /** Welche Bewohner sich melden und einen Kasten bekommen. Ohne Eintrag gilt: die seltenen ja, die uebrigen nein */
+        /** Welche Bewohner sich melden und einen Kasten bekommen. Ohne Eintrag gilt: die seltenen ja, die übrigen nein */
         @Expose
         public Map<String, Boolean> picks = new HashMap<>();
 
@@ -5005,7 +5005,7 @@ public class ModConfig extends Config {
         public int shareKey = -1;
 
         /**
-         * Ist eine Tastaturtaste gewaehlt? MoulConfig fuehrt "keine" als -1 (GLFW_KEY_UNKNOWN) und die Maustasten als
+         * Ist eine Tastaturtaste gewählt? MoulConfig führt "keine" als -1 (GLFW_KEY_UNKNOWN) und die Maustasten als
          * 0 bis 7 ("Button 1" ...); die Tastaturtasten beginnen bei 32, der Leertaste. Maustasten fragt die Taste nicht ab.
          */
         public boolean hasShareKey() {
@@ -5044,7 +5044,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int acceptKey = -1;
 
-        /** Ist eine Tastaturtaste gewaehlt? MoulConfig fuehrt "keine" als -1; die Tastaturtasten beginnen bei 32, der Leertaste */
+        /** Ist eine Tastaturtaste gewählt? MoulConfig führt "keine" als -1; die Tastaturtasten beginnen bei 32, der Leertaste */
         public boolean hasAcceptKey() {
             return acceptKey >= 32;
         }
@@ -5064,7 +5064,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int inviteKey = -1;
 
-        /** Ist eine Tastaturtaste gewaehlt? Wie bei der Annehmen-Taste: MoulConfig fuehrt "keine" als -1, die Tastaturtasten beginnen bei 32 */
+        /** Ist eine Tastaturtaste gewählt? Wie bei der Annehmen-Taste: MoulConfig führt "keine" als -1, die Tastaturtasten beginnen bei 32 */
         public boolean hasInviteKey() {
             return inviteKey >= 32;
         }
@@ -5104,7 +5104,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean partyFromHypixel = false;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -5119,7 +5119,7 @@ public class ModConfig extends Config {
      * Die Anbindung an den ShokiTeufelBot.
      *
      * Zwei Adressen, feste Reihenfolge: erst der PC des Bot-Betreibers (mit dem
-     * gemeinsamen Schluessel im Header), dann der Gist als Reserve. Beide leer: aus.
+     * gemeinsamen Schlüssel im Header), dann der Gist als Reserve. Beide leer: aus.
      */
     public static class GuildEventsCategory {
 
@@ -5139,10 +5139,10 @@ public class ModConfig extends Config {
         public boolean showHud = true;
 
         /**
-         * Ob der Kasten schon fuer ein angekuendigtes Event erscheint.
+         * Ob der Kasten schon für ein angekündigtes Event erscheint.
          *
-         * An heisst: Sobald der Bot ein Event ankuendigt, steht es mit Countdown im Kasten.
-         * Aus heisst: Der Kasten zeigt nur, was gerade laeuft, und bleibt bis zum Start weg.
+         * An heißt: Sobald der Bot ein Event ankündigt, steht es mit Countdown im Kasten.
+         * Aus heißt: Der Kasten zeigt nur, was gerade läuft, und bleibt bis zum Start weg.
          */
         @Expose
         @ConfigOption(name = "Show announced", desc = "Shows the panel as soon as an event is announced, with a countdown to its start. Off means only running events appear.")
@@ -5184,7 +5184,7 @@ public class ModConfig extends Config {
         public transient Runnable testBanner = () -> {
         };
 
-        /** Der Gist, den der Bot schreibt - Voreinstellung, damit es ohne Zutun laeuft */
+        /** Der Gist, den der Bot schreibt - Voreinstellung, damit es ohne Zutun läuft */
         public static final String DEFAULT_FALLBACK_URL =
                 "https://gist.githubusercontent.com/shokiteufel/645fc250482ee832e484a56e328db125"
                         + "/raw/shokimod-events.json";
@@ -5203,7 +5203,7 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Fallback URL", desc = "Raw URL of the GitHub Gist the bot keeps updated. Asked when the primary does not answer. Empty: skipped.")
         @ConfigEditorText
         // Voreingestellt, damit die Events ohne jede Einrichtung ankommen: der Gist steht
-        // oeffentlich und wird vom Bot im Zehn-Minuten-Takt geschrieben
+        // öffentlich und wird vom Bot im Zehn-Minuten-Takt geschrieben
         @ConfigAccordionId(id = 71)
         public String fallbackUrl = DEFAULT_FALLBACK_URL;
 
@@ -5225,7 +5225,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 71)
         public int refreshSeconds = 30;
 
-        /** Ankuendigungen, die schon als Banner liefen - jede genau einmal */
+        /** Ankündigungen, die schon als Banner liefen - jede genau einmal */
         @Expose
         public List<String> seenAnnouncements = new ArrayList<>();
 
@@ -5242,10 +5242,10 @@ public class ModConfig extends Config {
     /**
      * Welche Funde der Profit-Tracker im Kasten zeigt.
      *
-     * Zwei Wege zum selben Ziel: entweder steht alles drin und man raeumt weg, was
-     * stoert, oder es steht nichts drin und man klickt sich zusammen, was einen
+     * Zwei Wege zum selben Ziel: entweder steht alles drin und man räumt weg, was
+     * stört, oder es steht nichts drin und man klickt sich zusammen, was einen
      * interessiert. Wer gezielt auf eine Sache aus ist, will das zweite; wer
-     * schauen will, was ueberhaupt faellt, das erste.
+     * schauen will, was überhaupt fällt, das erste.
      */
     public enum ProfitSelection {
         ALL("Everything but hidden"),
@@ -5266,12 +5266,12 @@ public class ModConfig extends Config {
     /**
      * Ein abgeschlossener Tag des Profit-Trackers.
      *
-     * Gespeichert werden die Stueckzahlen und, seit 2.0.6, was sie zu den Preisen von damals wert waren
-     * ({@link #coins}). Die Zeit steht daneben, damit "Profit je Stunde" auch rueckwirkend stimmt.
+     * Gespeichert werden die Stückzahlen und, seit 2.0.6, was sie zu den Preisen von damals wert waren
+     * ({@link #coins}). Die Zeit steht daneben, damit "Profit je Stunde" auch rückwirkend stimmt.
      *
      * Die abgeschlossenen Tage stehen nicht mehr in der Config, sondern in einer eigenen Textdatei
      * (siehe {@link com.shokiteufel.shokimod.handler.ProfitLog}); ein Satz gilt dort als fertig und wird nicht mehr
-     * veraendert - zusammengelegt wird, indem ein neuer Satz entsteht.
+     * verändert - zusammengelegt wird, indem ein neuer Satz entsteht.
      */
     public static class DayRecord {
         /** Anfang des Tages, in Millisekunden - die eingestellte Stunde, nicht Mitternacht */
@@ -5289,24 +5289,24 @@ public class ModConfig extends Config {
          */
         @Expose
         public Map<String, Long> coins = new HashMap<>();
-        /** Woher die Preise stammen, wenn nicht aus dem Tag selbst: "migrated 2026-10-28" fuer Tage von vor dem Log */
+        /** Woher die Preise stammen, wenn nicht aus dem Tag selbst: "migrated 2026-10-28" für Tage von vor dem Log */
         @Expose
         public String note = "";
         /**
          * Wer an diesem Tag regiert hat.
          *
-         * Die Wahl-Liste von Hypixel kennt nur den heutigen Buergermeister, keine
+         * Die Wahl-Liste von Hypixel kennt nur den heutigen Bürgermeister, keine
          * Vergangenheit - also wird er beim Tageswechsel mitgeschrieben. Tage von vor
          * dieser Neuerung haben hier nichts stehen, und das ist ehrlicher als ein Name,
-         * der geraten waere.
+         * der geraten wäre.
          */
         @Expose
         public String mayor = "";
         /**
-         * Nur fuer zusammengefasste Zeilen: der letzte Tag, der darin steckt.
+         * Nur für zusammengefasste Zeilen: der letzte Tag, der darin steckt.
          *
          * Eine Amtszeit beginnt irgendwo im Kalender und endet irgendwo - erst der letzte
-         * gezaehlte Tag sagt, wie weit sie reichte. Fuer einen einzelnen Tag bleibt das
+         * gezählte Tag sagt, wie weit sie reichte. Für einen einzelnen Tag bleibt das
          * Feld leer, der kennt ja nur sich selbst.
          */
         public transient long ende;
@@ -5330,7 +5330,7 @@ public class ModConfig extends Config {
             if (coins != null) this.coins = new HashMap<>(coins);
         }
 
-        /** Einen anderen Satz auf diesen draufrechnen: Stueckzahlen, Coins und Zeit werden summiert */
+        /** Einen anderen Satz auf diesen draufrechnen: Stückzahlen, Coins und Zeit werden summiert */
         public void add(DayRecord other) {
             uptimeMillis += other.uptimeMillis;
             for (Map.Entry<String, Integer> entry : other.counts.entrySet()) {
@@ -5343,7 +5343,7 @@ public class ModConfig extends Config {
             if ((note == null || note.isBlank()) && other.note != null) note = other.note;
         }
 
-        /** Eine Kopie, die niemand sonst anfasst - zum Zusammenlegen, ohne den gespeicherten Satz zu aendern */
+        /** Eine Kopie, die niemand sonst anfasst - zum Zusammenlegen, ohne den gespeicherten Satz zu ändern */
         public DayRecord copy() {
             DayRecord out = new DayRecord(start, uptimeMillis, counts, mayor, coins);
             out.note = note == null ? "" : note;
@@ -5373,9 +5373,9 @@ public class ModConfig extends Config {
     /**
      * Der Profit-Tracker.
      *
-     * Der Zaehlstand liegt hier, damit er einen Neustart ueberlebt - bis zum Reset.
+     * Der Zählstand liegt hier, damit er einen Neustart überlebt - bis zum Reset.
      * Auswahl und Verkaufsarten ebenso: die haben mit einem einzelnen Lauf nichts zu
-     * tun und sollen ihn ueberdauern.
+     * tun und sollen ihn überdauern.
      */
     /**
      * Die Einblendung, wenn ein Pet fertig ist.
@@ -5387,7 +5387,7 @@ public class ModConfig extends Config {
     public static class EffectEntry {
         @Expose
         public String name = "";
-        /** Wann er ausgeht, in Millisekunden seit 1970 - 0 heisst unbekannt */
+        /** Wann er ausgeht, in Millisekunden seit 1970 - 0 heißt unbekannt */
         @Expose
         public long expiry = 0L;
         @Expose
@@ -5396,19 +5396,19 @@ public class ModConfig extends Config {
         public boolean alert = true;
         /**
          * Versteckt: nicht in der Liste, nicht im Kasten, kein Alarm. Der Eintrag bleibt stehen,
-         * damit /effects ihn nicht als neu merkt und die Liste wieder fuellt.
+         * damit /effects ihn nicht als neu merkt und die Liste wieder füllt.
          */
         @Expose
         public boolean hidden = false;
         /**
          * Kommt aus der Liste der bekannten Mixins (siehe EffectsTracker.seedCatalogue) und wurde im Spiel noch nie gesehen.
-         * Beim ersten Mal, dass /effects oder die Tab-Liste ihn nennt, wird daraus ein gewoehnlicher Eintrag mit dem echten Namen.
+         * Beim ersten Mal, dass /effects oder die Tab-Liste ihn nennt, wird daraus ein gewöhnlicher Eintrag mit dem echten Namen.
          */
         @Expose
         public boolean seeded = false;
         /**
-         * Die Gebiete (Maps), in denen der Effekt im Kasten stehen darf - "Map" im Effects-Fenster, derselbe Waehler wie "Areas"
-         * im HUD-Editor. Leer: ueberall. Gilt nur fuer den Kasten, nicht fuer den Alarm, und gehoert zum Effekt, nicht zu einem
+         * Die Gebiete (Maps), in denen der Effekt im Kasten stehen darf - "Map" im Effects-Fenster, derselbe Wähler wie "Areas"
+         * im HUD-Editor. Leer: überall. Gilt nur für den Kasten, nicht für den Alarm, und gehört zum Effekt, nicht zu einem
          * Platz der Voreinstellungen.
          */
         @Expose
@@ -5417,7 +5417,7 @@ public class ModConfig extends Config {
 
     /**
      * Ein Platz der Voreinstellungen im Effects-Fenster: welche Effekte im Kasten stehen und welche Alarm geben, nach kleingeschriebenem Namen.
-     * So hat man fuer Farming andere Effekte im Kasten als fuer Mining und wechselt mit einem Klick.
+     * So hat man für Farming andere Effekte im Kasten als für Mining und wechselt mit einem Klick.
      */
     public static class EffectPreset {
         @Expose
@@ -5426,7 +5426,7 @@ public class ModConfig extends Config {
         public List<String> hud = new ArrayList<>();
         @Expose
         public List<String> alert = new ArrayList<>();
-        /** Schon einmal gewaehlt oder gesichert. Ein Platz, der es nicht ist, ist leer: Wer ihn waehlt, sieht erst einmal nichts angehakt */
+        /** Schon einmal gewählt oder gesichert. Ein Platz, der es nicht ist, ist leer: Wer ihn wählt, sieht erst einmal nichts angehakt */
         @Expose
         public boolean used = false;
     }
@@ -5490,7 +5490,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 73)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt wird es im Sandkasten (Liste "Use for"), nicht hier */
+        /** Das Design des Banners - gewählt wird es im Sandkasten (Liste "Use for"), nicht hier */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -5518,11 +5518,11 @@ public class ModConfig extends Config {
         @Expose
         public Map<String, EffectEntry> list = new java.util.LinkedHashMap<>();
 
-        /** Welche Fassung der Liste bekannter Mixins schon eingetragen wurde - so kommt ein vergessener Eintrag nicht von selbst zurueck */
+        /** Welche Fassung der Liste bekannter Mixins schon eingetragen wurde - so kommt ein vergessener Eintrag nicht von selbst zurück */
         @Expose
         public int catalogueVersion = 0;
 
-        /** Die Voreinstellungen (mindestens fuenf Plaetze) und der gerade gewaehlte. Leer, bis das Fenster sie zum ersten Mal braucht */
+        /** Die Voreinstellungen (mindestens fünf Plätze) und der gerade gewählte. Leer, bis das Fenster sie zum ersten Mal braucht */
         @Expose
         public List<EffectPreset> presets = new ArrayList<>();
         @Expose
@@ -5543,7 +5543,7 @@ public class ModConfig extends Config {
      *
      * {@code state}: leer = noch nie gesehen, "EMPTY", "LOCKED" oder "BUSY" (ein Gegenstand ist drin). Bei BUSY ist
      * {@code finishAt} der Zeitpunkt, an dem er fertig ist (Millisekunden seit 1970) - gespeichert wird das Ende, nicht
-     * die Restzeit, damit die Uhr auch auf anderen Maps und bei geschlossenem Spiel weiterlaeuft.
+     * die Restzeit, damit die Uhr auch auf anderen Maps und bei geschlossenem Spiel weiterläuft.
      */
     public static class ForgeSlot {
         @Expose
@@ -5552,15 +5552,15 @@ public class ModConfig extends Config {
         public String item = "";
         @Expose
         public long finishAt = 0L;
-        /** Vor diesem Stueck wurde schon gewarnt ("gleich fertig") - damit die Warnung je Stueck nur einmal kommt, auch nach einem Neustart */
+        /** Vor diesem Stück wurde schon gewarnt ("gleich fertig") - damit die Warnung je Stück nur einmal kommt, auch nach einem Neustart */
         @Expose
         public boolean warned = false;
-        /** Fuer dieses Stueck kam schon die Meldung "fertig" */
+        /** Für dieses Stück kam schon die Meldung "fertig" */
         @Expose
         public boolean announced = false;
         /**
          * Das Ende stammt aus dem Forge-Fenster ("Time Remaining:", auf die Sekunde) und nicht aus der Tab-Liste (aufgerundet, springt beim Farmen). Dann bleibt es,
-         * wie es ist: Die Tab-Liste aendert es nicht mehr, solange sie dasselbe Stueck nennt.
+         * wie es ist: Die Tab-Liste ändert es nicht mehr, solange sie dasselbe Stück nennt.
          */
         @Expose
         public boolean exact = false;
@@ -5591,8 +5591,8 @@ public class ModConfig extends Config {
 
         /**
          * Bis 2.2.10 standen die Funny Map und die Stern-Mobs direkt unter ikohS. Sie wohnen jetzt unter ikohS > Dungeon
-         * ({@link DungeonCategory}); diese Felder gibt es nur noch, damit alte Dateien gelesen werden koennen (siehe {@link #migrateIkohS}).
-         * Sind sie uebernommen, stehen sie auf null und werden nicht mehr geschrieben.
+         * ({@link DungeonCategory}); diese Felder gibt es nur noch, damit alte Dateien gelesen werden können (siehe {@link #migrateIkohS}).
+         * Sind sie übernommen, stehen sie auf null und werden nicht mehr geschrieben.
          */
         @Expose
         public FunnyMapCategory funnyMap = null;
@@ -5602,7 +5602,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * ikohS > Dungeon: alle Funktionen fuer die Catacombs. MoulConfig kennt nur zwei Ebenen von Kategorien (Reiter und Unterkategorie), deshalb
+     * ikohS > Dungeon: alle Funktionen für die Catacombs. MoulConfig kennt nur zwei Ebenen von Kategorien (Reiter und Unterkategorie), deshalb
      * sind die Funny Map und die Stern-Mobs hier einklappbare Gruppen (eine Gruppe in einer Gruppe geht).
      */
     public static class DungeonCategory {
@@ -5633,8 +5633,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * "I hate doors" von NoammAddons, eins zu eins: Die Tueren des Dungeons (Eingang, Wither, Blut) werden im Client durch Glas ersetzt, in der
-     * Farbe, die man waehlt. Nur die Darstellung: Der Server baut nichts anders, die Tuer bleibt so fest, wie sie ist.
+     * "I hate doors" von NoammAddons, eins zu eins: Die Türen des Dungeons (Eingang, Wither, Blut) werden im Client durch Glas ersetzt, in der
+     * Farbe, die man wählt. Nur die Darstellung: Der Server baut nichts anders, die Tür bleibt so fest, wie sie ist.
      */
     public static class IHateDoorsCategory {
 
@@ -5676,7 +5676,7 @@ public class ModConfig extends Config {
 
     /**
      * Das Leap Menu von NoammAddons ({@code LeapMenu.kt}, CC0) mit allen Einstellungen, in denselben Gruppen und mit denselben Vorgaben. Bei
-     * Noamm haengt der Map-Modus an seiner eigenen Karte (er geht nur mit ihr an); hier zeichnet die Funny Map. Die Reihenfolge nach Wahl
+     * Noamm hängt der Map-Modus an seiner eigenen Karte (er geht nur mit ihr an); hier zeichnet die Funny Map. Die Reihenfolge nach Wahl
      * ("/na leaporder" dort, ein Textfeld hier) steht als Liste in einem Feld.
      */
     public static class LeapMenuCategory {
@@ -5858,7 +5858,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 113)
         public float hideTime = 3.5f;
 
-        /** Die Taste des Platzes {@code i} (0 bis 3), oder 0, wenn keine gewaehlt ist (MoulConfig fuehrt "keine" als -1; die Tastaturtasten beginnen bei 32) */
+        /** Die Taste des Platzes {@code i} (0 bis 3), oder 0, wenn keine gewählt ist (MoulConfig führt "keine" als -1; die Tastaturtasten beginnen bei 32) */
         public int slotKey(int i) {
             int k = switch (i) {
                 case 0 -> slot1;
@@ -5956,7 +5956,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Die Glasarten zur Auswahl, in der Reihenfolge von NoammAddons: das gewoehnliche Glas und die 16 Farben */
+    /** Die Glasarten zur Auswahl, in der Reihenfolge von NoammAddons: das gewöhnliche Glas und die 16 Farben */
     public enum GlassColour {
         DEFAULT("Default", "glass"),
         WHITE("White", "white_stained_glass"),
@@ -6090,7 +6090,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Womit der Corpse tracker die Beute und den Schluessel bewertet */
+    /** Womit der Corpse tracker die Beute und den Schlüssel bewertet */
     public enum CorpsePriceSource {
         SELL_ORDER("Sell order"),
         INSTANT_SELL("Instant sell");
@@ -6116,23 +6116,23 @@ public class ModConfig extends Config {
         public String id = "";
         @Expose
         public long amount = 0L;
-        /** Was alle diese Stuecke beim Fund wert waren (Preis damals mal Menge), in Coins */
+        /** Was alle diese Stücke beim Fund wert waren (Preis damals mal Menge), in Coins */
         @Expose
         public double value = 0.0;
     }
 
-    /** Der Stand einer Sorte Leichen im Corpse tracker (fuer einen Reiter des Fensters): dieselben Zahlen wie die Summen, nur fuer diese Sorte */
+    /** Der Stand einer Sorte Leichen im Corpse tracker (für einen Reiter des Fensters): dieselben Zahlen wie die Summen, nur für diese Sorte */
     public static class CorpseTypeStand {
-        /** Geoeffnete Leichen dieser Sorte */
+        /** Geöffnete Leichen dieser Sorte */
         @Expose
         public int corpses = 0;
-        /** Verbrauchte Schluessel (eine Sorte braucht hoechstens eine Art Schluessel) */
+        /** Verbrauchte Schlüssel (eine Sorte braucht höchstens eine Art Schlüssel) */
         @Expose
         public int keysUsed = 0;
-        /** Was die verbrauchten Schluessel gekostet haben (Preis beim Oeffnen) */
+        /** Was die verbrauchten Schlüssel gekostet haben (Preis beim Öffnen) */
         @Expose
         public double keysCost = 0.0;
-        /** Wie oft der Resourceful-Perk den Schluessel gerettet hat */
+        /** Wie oft der Resourceful-Perk den Schlüssel gerettet hat */
         @Expose
         public int keysSaved = 0;
         /** Die Waren, nach Namen */
@@ -6145,7 +6145,7 @@ public class ModConfig extends Config {
         @Expose
         public int unpriced = 0;
 
-        /** Fehlende Teile einer alten oder beschaedigten Datei auffuellen */
+        /** Fehlende Teile einer alten oder beschädigten Datei auffüllen */
         public void repair() {
             if (items == null) items = new java.util.LinkedHashMap<>();
             items.values().removeIf(v -> v == null);
@@ -6158,16 +6158,16 @@ public class ModConfig extends Config {
         public String type = "";
         @Expose
         public long at = 0L;
-        /** Gewinn oder Verlust dieser Leiche, der Schluessel schon abgezogen */
+        /** Gewinn oder Verlust dieser Leiche, der Schlüssel schon abgezogen */
         @Expose
         public double profit = 0.0;
     }
 
     /**
-     * Mining > Corpse tracker: zaehlt, was die Leichen der Glacite Mineshafts bringen.
+     * Mining > Corpse tracker: zählt, was die Leichen der Glacite Mineshafts bringen.
      *
      * Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0, {@code /skyblocker rewardTrackers corpse list}); die Umsetzung ist eigene Arbeit. Gespeichert wird nicht jede
-     * Leiche einzeln, sondern der Stand: wie viele je Sorte, wie viele Schluessel, was an Waren (mit dem Wert beim Fund) - und die letzten zehn Leichen mit ihrem Gewinn.
+     * Leiche einzeln, sondern der Stand: wie viele je Sorte, wie viele Schlüssel, was an Waren (mit dem Wert beim Fund) - und die letzten zehn Leichen mit ihrem Gewinn.
      */
     public static class CorpseTrackerCategory {
 
@@ -6202,13 +6202,13 @@ public class ModConfig extends Config {
         /** Corpses opened, je Sorte (LAPIS, UMBER, TUNGSTEN, VANGUARD) */
         @Expose
         public java.util.Map<String, Integer> corpses = new java.util.LinkedHashMap<>();
-        /** Keys used, je Schluessel (UMBER_KEY, TUNGSTEN_KEY, SKELETON_KEY) */
+        /** Keys used, je Schlüssel (UMBER_KEY, TUNGSTEN_KEY, SKELETON_KEY) */
         @Expose
         public java.util.Map<String, Integer> keysUsed = new java.util.LinkedHashMap<>();
-        /** Was die verbrauchten Schluessel zusammen gekostet haben (Preis beim Oeffnen) */
+        /** Was die verbrauchten Schlüssel zusammen gekostet haben (Preis beim Öffnen) */
         @Expose
         public double keysCost = 0.0;
-        /** Wie oft der Resourceful-Perk den Schluessel gerettet hat */
+        /** Wie oft der Resourceful-Perk den Schlüssel gerettet hat */
         @Expose
         public int keysSaved = 0;
         /** Die Waren, nach Namen */
@@ -6217,22 +6217,22 @@ public class ModConfig extends Config {
         /** Was alle Waren zusammen beim Fund wert waren */
         @Expose
         public double itemsValue = 0.0;
-        /** Wie viele Waren keinen Preis hatten (Powder und Kristalle haben nie einen und zaehlen nicht) */
+        /** Wie viele Waren keinen Preis hatten (Powder und Kristalle haben nie einen und zählen nicht) */
         @Expose
         public int unpriced = 0;
         @Expose
         public java.util.List<CorpseRecent> recent = new java.util.ArrayList<>();
-        /** Seit wann gezaehlt wird (Millisekunden seit 1970), 0 = noch nichts */
+        /** Seit wann gezählt wird (Millisekunden seit 1970), 0 = noch nichts */
         @Expose
         public long since = 0L;
         /**
-         * Der Stand je Sorte (LAPIS, UMBER, TUNGSTEN, VANGUARD) fuer die Reiter des Fensters (/shoki corpsetracker). Gezaehlt wird er erst, seit es die Reiter gibt: Leichen davor stehen nur
+         * Der Stand je Sorte (LAPIS, UMBER, TUNGSTEN, VANGUARD) für die Reiter des Fensters (/shoki corpsetracker). Gezählt wird er erst, seit es die Reiter gibt: Leichen davor stehen nur
          * in den Summen oben (Reiter All).
          */
         @Expose
         public java.util.Map<String, CorpseTypeStand> byType = new java.util.LinkedHashMap<>();
 
-        /** Fehlende Teile einer alten oder beschaedigten Datei auffuellen */
+        /** Fehlende Teile einer alten oder beschädigten Datei auffüllen */
         public void repair() {
             if (corpses == null) corpses = new java.util.LinkedHashMap<>();
             if (keysUsed == null) keysUsed = new java.util.LinkedHashMap<>();
@@ -6261,7 +6261,7 @@ public class ModConfig extends Config {
 
     /**
      * Mining > Map: die Karte der Crystal Hollows und die Orte darauf (Wunsch des Users, 30.11.: "eine Crystalhollows map selber ... unter Mining > Map", dazu "Mark your own
-     * founds"). Die Idee ist Skyblockers Crystal-Hollows-Karte (LGPL-3.0); die Orte und ihre Farben sind dieselben, der Austausch ueber einen Server fehlt bewusst. Die Arbeit
+     * founds"). Die Idee ist Skyblockers Crystal-Hollows-Karte (LGPL-3.0); die Orte und ihre Farben sind dieselben, der Austausch über einen Server fehlt bewusst. Die Arbeit
      * steht in {@link com.shokiteufel.shokimod.handler.CrystalMap}. Von Haus aus aus.
      */
     public static class CrystalMapCategory {
@@ -6295,7 +6295,7 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 3f, maxValue = 12f, minStep = 1f)
         public int markerSize = 6;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -6311,7 +6311,7 @@ public class ModConfig extends Config {
         public static final int MAX_SLOTS = 7;
         /** Das Zeitfenster "kurz vor Ende" reicht bis hierher, in Minuten */
         public static final int MAX_SHORTLY_MINUTES = 5;
-        /** Die Vorwarnung kommt fruehestens 10 Sekunden und hoechstens 10 Minuten vor dem Ende (in Sekunden) */
+        /** Die Vorwarnung kommt frühestens 10 Sekunden und höchstens 10 Minuten vor dem Ende (in Sekunden) */
         public static final int MIN_ALERT_SECONDS = 10;
         public static final int MAX_ALERT_SECONDS = 600;
         /** Der Abstand zwischen zwei Meldungen: 0 (keiner) bis 2 Minuten, in Sekunden */
@@ -6413,7 +6413,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 101)
         public boolean banner = true;
 
-        /** Das Design des Banners - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Banners - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String bannerDesign = BannerDesign.ALERT_BAND;
 
@@ -6443,7 +6443,7 @@ public class ModConfig extends Config {
         public transient Runnable forget = () -> {
         };
 
-        /** Die sieben Plaetze, Platz 1 zuerst. Immer sieben Eintraege (siehe load) */
+        /** Die sieben Plätze, Platz 1 zuerst. Immer sieben Einträge (siehe load) */
         @Expose
         public List<ForgeSlot> slotData = new ArrayList<>();
 
@@ -6458,15 +6458,15 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Erfahrung je Faehigkeit und Stunde. Von Haus aus aus, wie jede neue Funktion. Der Stand liegt nicht in der Datei: Er gilt fuer die
-     * Sitzung (siehe {@link com.shokiteufel.shokimod.handler.SkillXpTracker}), die Datei haelt nur die Einstellungen und die Lage des Kastens.
+     * Erfahrung je Fähigkeit und Stunde. Von Haus aus aus, wie jede neue Funktion. Der Stand liegt nicht in der Datei: Er gilt für die
+     * Sitzung (siehe {@link com.shokiteufel.shokimod.handler.SkillXpTracker}), die Datei hält nur die Einstellungen und die Lage des Kastens.
      */
     /**
-     * Skill progress: Stufe und Fortschritt der Faehigkeit, die gerade Erfahrung bekommt, mit Fortschrittsbalken und Overflow.
+     * Skill progress: Stufe und Fortschritt der Fähigkeit, die gerade Erfahrung bekommt, mit Fortschrittsbalken und Overflow.
      *
      * Die Idee ist SkyHanni (LGPL-2.1, "Skill Progress": Anzeige, Progress Bar, Overflow). Die Zahlen kommen aus der Aktionsleiste ("+3.5 Mining
-     * (12,345/40,000)" oder "+1.1 Mining (48.39%)"), bei der Prozentform dazu die Stufe aus dem Widget der Tab-Liste und das Menue der
-     * Faehigkeiten. Was zuletzt gelesen wurde, bleibt zwischen den Sitzungen gespeichert.
+     * (12,345/40,000)" oder "+1.1 Mining (48.39%)"), bei der Prozentform dazu die Stufe aus dem Widget der Tab-Liste und das Menü der
+     * Fähigkeiten. Was zuletzt gelesen wurde, bleibt zwischen den Sitzungen gespeichert.
      */
     public static class SkillProgressCategory {
 
@@ -6522,7 +6522,7 @@ public class ModConfig extends Config {
         @Category(name = "Overflow", desc = "Keeps counting skill levels past the cap (60 for most).")
         public SkillOverflowCategory overflow = new SkillOverflowCategory();
 
-        // Lage der beiden Kaesten, gesetzt ueber /shoki hud
+        // Lage der beiden Kästen, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.5f;
         @Expose
@@ -6540,14 +6540,14 @@ public class ModConfig extends Config {
         @Expose
         public float barHudAlpha = HUD_BACKGROUND;
 
-        /** Was zuletzt gelesen wurde, je Faehigkeit (Name klein): so steht der Stand schon da, bevor die erste Erfahrung kommt */
+        /** Was zuletzt gelesen wurde, je Fähigkeit (Name klein): so steht der Stand schon da, bevor die erste Erfahrung kommt */
         @Expose
         public Map<String, SkillInfo> skills = new HashMap<>();
-        /** Die Faehigkeit, die zuletzt Erfahrung bekam */
+        /** Die Fähigkeit, die zuletzt Erfahrung bekam */
         @Expose
         public String lastSkill = "";
 
-        /** Stufe und Erfahrung einer Faehigkeit, einmal bis zur Obergrenze, einmal mit Overflow */
+        /** Stufe und Erfahrung einer Fähigkeit, einmal bis zur Obergrenze, einmal mit Overflow */
         public static class SkillInfo {
             @Expose
             public int level = 0;
@@ -6571,7 +6571,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Skill progress > Progress bar: der Balken, seine Farbe und sein Mass */
+    /** Skill progress > Progress bar: der Balken, seine Farbe und sein Maß */
     public static class SkillBarCategory {
 
         @ConfigOption(name = "Progress bar", desc = "A bar with your progress to the next level of the skill in the panel. Needs Skill progress. Move and resize it in /shoki hud.")
@@ -6604,7 +6604,7 @@ public class ModConfig extends Config {
         public int height = 6;
     }
 
-    /** Skill progress > Overflow: wo die Stufen ueber der Obergrenze mitgezaehlt werden */
+    /** Skill progress > Overflow: wo die Stufen über der Obergrenze mitgezählt werden */
     public static class SkillOverflowCategory {
 
         @ConfigOption(name = "Overflow", desc = "Skill levels past the cap keep counting. These switches choose where those levels show up.")
@@ -6638,9 +6638,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory: Hilfen fuer die Fenster von SkyBlock - sortiert wie bei SkyHanni. Basar und Auktionshaus, Saecke und Pets haben je einen Unter-Reiter mit einem Ordner je Funktion
+     * Inventory: Hilfen für die Fenster von SkyBlock - sortiert wie bei SkyHanni. Basar und Auktionshaus, Säcke und Pets haben je einen Unter-Reiter mit einem Ordner je Funktion
      * ({@link BazaarAuctionCategory}, {@link SacksCategory}, {@link PetsCategory}); der Reiter "Bazaar flips" ist darin ein Ordner (bis 2.4.14 ein eigener Reiter oben, rechnet, was Kauf-
-     * und Verkaufsauftraege einbringen: /shoki flipprofit), "Bazaar" die Hilfen beim Handeln selbst.
+     * und Verkaufsaufträge einbringen: /shoki flipprofit), "Bazaar" die Hilfen beim Handeln selbst.
      */
     public static class InventoryCategory {
 
@@ -6696,7 +6696,7 @@ public class ModConfig extends Config {
 
         /*
          * Bis 2.11.8 hatte jede dieser Funktionen einen eigenen Unter-Reiter hier; seit 2.11.9 wohnen sie in bazaarAuction, sacks und pets. Diese Felder gibt es nur noch, damit
-         * alte Dateien gelesen werden koennen (siehe migrateInventoryGroups). Ist der Inhalt uebernommen, stehen sie auf null und werden nicht mehr geschrieben.
+         * alte Dateien gelesen werden können (siehe migrateInventoryGroups). Ist der Inhalt übernommen, stehen sie auf null und werden nicht mehr geschrieben.
          */
         @Expose
         public AuctionHouseHelpersCategory auctions = null;
@@ -6745,11 +6745,11 @@ public class ModConfig extends Config {
      * Inventory > Bazaar / Auction House: alles zu Basar und Auktionshaus.
      *
      * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
-     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche für alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
      * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
      *
-     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
-     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     * Wo die Einstellungen früher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden können ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
      */
     public static class BazaarAuctionCategory {
 
@@ -6799,14 +6799,14 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Sacks & storage: Saecke, Lager und die Hunting Box.
+     * Inventory > Sacks & storage: Säcke, Lager und die Hunting Box.
      *
      * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
-     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche für alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
      * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
      *
-     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
-     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     * Wo die Einstellungen früher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden können ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
      */
     public static class SacksCategory {
 
@@ -6839,11 +6839,11 @@ public class ModConfig extends Config {
      * Inventory > Pets: die Pet-Funktionen in den Fenstern.
      *
      * Seit 2.11.9 stehen die Funktionen zu einer Sache zusammen in einem Unter-Reiter, je Funktion ein Ordner (Auftrag des Users, 5.12.: "es werden langsam zu viele Funktionen -
-     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche fuer alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
+     * Basar / AH in einer eigenen Kategorie, also Inventory -> Basar / AH -> Unterkategorien, das gleiche für alle Pet-Funktionen und anderes sich Wiederholende"). Vorher hatte
      * jede Funktion einen eigenen Unter-Reiter unter Inventory. Eine dritte Ebene von Reitern kennt MoulConfig nicht - darum Ordner (Accordion) in einem Reiter.
      *
-     * Wo die Einstellungen frueher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
-     * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
+     * Wo die Einstellungen früher standen (inventory.auctions, inventory.searchOverlay ...), steht jetzt nichts mehr: Die alten Felder in {@link InventoryCategory} gibt es nur noch,
+     * damit alte Dateien gelesen werden können ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um.
      */
     public static class PetsCategory {
 
@@ -6867,7 +6867,7 @@ public class ModConfig extends Config {
         @Accordion
         public PetHudCategory petHud = new PetHudCategory();
 
-        /** Die Meldung bei Hoechststufe: bis 2.12.6 ein eigener Reiter "Pet maxed" unter Alerts, seit 2.12.7 hier */
+        /** Die Meldung bei Höchststufe: bis 2.12.6 ein eigener Reiter "Pet maxed" unter Alerts, seit 2.12.7 hier */
         @Expose
         @ConfigOption(name = "Pet maxed", desc = "Announces a pet reaching its highest level, with what levelling it brought. Ported from Feesh.")
         @Accordion
@@ -6879,7 +6879,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean petLog = false;
 
-        /** Die Seltenheit in der Meldung ueber einen Pet-Drop: bis 2.12.7 unter Chat > Rare Drop Messages, seit 2.12.8 hier. Sie wirkt ueber die Chat-Umschreibung (chat/ChatRewrites) */
+        /** Die Seltenheit in der Meldung über einen Pet-Drop: bis 2.12.7 unter Chat > Rare Drop Messages, seit 2.12.8 hier. Sie wirkt über die Chat-Umschreibung (chat/ChatRewrites) */
         @Expose
         @ConfigOption(name = "Pet Drop Rarity", desc = "Shows the rarity in the pet drop message, e.g. PET DROP! EPIC Slug (+1300). Also for pets you catch, claim or hear about. Idea from SkyHanni.")
         @ConfigEditorBoolean
@@ -6887,7 +6887,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Pet level number: bei jedem Pet, das noch nicht auf seiner Hoechststufe ist, eine kleine Zahl mit der Stufe im Icon (Wunsch des Users, 1.12., Bild des Pet-Menues:
+     * Inventory > Pet level number: bei jedem Pet, das noch nicht auf seiner Höchststufe ist, eine kleine Zahl mit der Stufe im Icon (Wunsch des Users, 1.12., Bild des Pet-Menüs:
      * "bei den Pets, die noch nicht max lvl sind, soll die Level-Zahl klein im Icon mit bei stehen; war bei SH oder Skyblocker mit drin"). Beide haben es (SkyHanni: Item Number "Pet
      * level", Skyblocker: PetLevelAdder). Gelesen wird der Name im Platz ({@link com.shokiteufel.shokimod.handler.PetLevelNumbers}). Von Haus aus aus.
      */
@@ -6904,9 +6904,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Calendar real time: unter "Starts in: ..." im Kalender-Fenster steht, wann das Ereignis in echt anfaengt (Wunsch des Users, 1.12.: "in SkyBlock Calendar steht immer
+     * Inventory > Calendar real time: unter "Starts in: ..." im Kalender-Fenster steht, wann das Ereignis in echt anfängt (Wunsch des Users, 1.12.: "in SkyBlock Calendar steht immer
      * Event starts in xh ... bei SH wurde darunter noch angezeigt, wann in Reallife es startet; kannst du das kopieren"). Die Zeile gibt es bei Skyblocker ("Date Calculator"), nicht bei
-     * SkyHanni. Gerechnet wird in {@link com.shokiteufel.shokimod.util.CalendarDates}, eingefuegt in {@link com.shokiteufel.shokimod.handler.CalendarRealTime}. Von Haus aus aus.
+     * SkyHanni. Gerechnet wird in {@link com.shokiteufel.shokimod.util.CalendarDates}, eingefügt in {@link com.shokiteufel.shokimod.handler.CalendarRealTime}. Von Haus aus aus.
      */
     public static class CalendarRealTimeCategory {
 
@@ -6927,8 +6927,8 @@ public class ModConfig extends Config {
 
     /**
      * Inventory > Hunting Box value: die Preise der Shards in der Hunting Box (Wunsch des Users, 28.11.: "in der Hunting Box soll der Preis der Shards auf dem Item angezeigt werden als
-     * Insta Sell und Sell Order; dazu links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price mit einem Knopf fuer Insta Sell oder Sell Order,
-     * und wieder ein Leuchten, wenn man in der Anzeige ueber den Shard zeigt"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.HuntingBoxValue}). Von Haus aus aus.
+     * Insta Sell und Sell Order; dazu links vom Fenster eine Hunting Box Value von der Seite, diesmal von allen Shards, und ein Total Price mit einem Knopf für Insta Sell oder Sell Order,
+     * und wieder ein Leuchten, wenn man in der Anzeige über den Shard zeigt"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.HuntingBoxValue}). Von Haus aus aus.
      */
     public static class HuntingBoxValueCategory {
 
@@ -6956,7 +6956,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -6968,7 +6968,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Book level: bei jedem verzauberten Buch eine kleine Zahl mit der Stufe in der Farbe der Seltenheit (Wunsch des Users, 28.11.: "bei Buechern soll bei dem Icon
+     * Inventory > Book level: bei jedem verzauberten Buch eine kleine Zahl mit der Stufe in der Farbe der Seltenheit (Wunsch des Users, 28.11.: "bei Büchern soll bei dem Icon
      * eine kleine Zahl stehen von der Stufe, in der Farbe der Rarity vom Buch"). Gelesen wird, was im Platz liegt ({@link com.shokiteufel.shokimod.handler.BookLevels}). Von Haus
      * aus aus.
      */
@@ -6984,7 +6984,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
     }
 
-    /** Welcher Basarpreis fuer den Inhalt eines Sacks zaehlt */
+    /** Welcher Basarpreis für den Inhalt eines Sacks zählt */
     public enum SackValueMode {
         INSTANT_SELL("Insta Sell"),
         SELL_ORDER("Sell Order");
@@ -7008,7 +7008,7 @@ public class ModConfig extends Config {
 
     /**
      * Inventory > Sack value: eine Liste neben dem Fenster eines Sacks mit den wertvollsten Posten und der Summe (Wunsch des Users, 28.11.: "wenn man im Sack ist, soll links an
-     * der Seite eine Liste stehen ... von teuer nach billiger, Top 10, mit einem Knopf fuer Insta Sell und Sell Order, darunter Total Value; ueber einem Posten leuchtet er im Sack
+     * der Seite eine Liste stehen ... von teuer nach billiger, Top 10, mit einem Knopf für Insta Sell und Sell Order, darunter Total Value; über einem Posten leuchtet er im Sack
      * auf"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.SackValue}). Von Haus aus aus.
      */
     public static class SackValueCategory {
@@ -7042,7 +7042,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -7055,8 +7055,8 @@ public class ModConfig extends Config {
 
     /**
      * Inventory > Sack overview: Im Tooltip von "Sell Sacks Now" im Basar stehen unter Hypixels zehn besten Posten alle weiteren, je zehn auf einer Seite (Wunsch des Users, 4.12.: "alle
-     * Items von Other anzeigen, so dass man 10 pro Seite hat und mit Pfeiltasten auf Seite 2 geht ... und von Insta Sell auf Sell Order stellen"). Die Posten kommen aus den Saecken, die
-     * geoeffnet wurden ({@link com.shokiteufel.shokimod.handler.SackOverview}). Von Haus aus aus.
+     * Items von Other anzeigen, so dass man 10 pro Seite hat und mit Pfeiltasten auf Seite 2 geht ... und von Insta Sell auf Sell Order stellen"). Die Posten kommen aus den Säcken, die
+     * geöffnet wurden ({@link com.shokiteufel.shokimod.handler.SackOverview}). Von Haus aus aus.
      */
     public static class SackOverviewCategory {
 
@@ -7086,8 +7086,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Auction duration: Im Fenster "Auction Duration" sitzt neben "Custom Duration" ein Knopf fuer die laengste Zeit (Wunsch des Users, 4.12.: "ein Button, mit dem man Items
-     * fuer 14 Tage ins AH stellt - 2 Days ist der hoechste normale Button, fuer Max muss man Custom druecken und auf einem Sign die Zeit eintragen"). Von Haus aus aus.
+     * Inventory > Auction duration: Im Fenster "Auction Duration" sitzt neben "Custom Duration" ein Knopf für die längste Zeit (Wunsch des Users, 4.12.: "ein Button, mit dem man Items
+     * für 14 Tage ins AH stellt - 2 Days ist der höchste normale Button, für Max muss man Custom drücken und auf einem Sign die Zeit eintragen"). Von Haus aus aus.
      */
     public static class AuctionDurationCategory {
 
@@ -7107,8 +7107,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Search overlay: Statt des Suchschildes im Basar oder im Auktionshaus geht ein Fenster mit dem Eingabefeld, Vorschlaegen zum Anklicken und den letzten Suchen auf
-     * (Wunsch des Users, 5.12., mit dem Bild von Skyblockers Einstellung "AH/BZ Search Overlay": "bitte uebernehmen"). Von Haus aus aus, an drei Orten einzeln einschaltbar.
+     * Inventory > Search overlay: Statt des Suchschildes im Basar oder im Auktionshaus geht ein Fenster mit dem Eingabefeld, Vorschlägen zum Anklicken und den letzten Suchen auf
+     * (Wunsch des Users, 5.12., mit dem Bild von Skyblockers Einstellung "AH/BZ Search Overlay": "bitte übernehmen"). Von Haus aus aus, an drei Orten einzeln einschaltbar.
      * Ohne das Museum von Skyblocker (der Mod fehlt die Liste der Spenden) und ohne dessen Befehle, Pet-Stufe und Sterne.
      */
     public static class SearchOverlayCategory {
@@ -7157,8 +7157,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Quick search: ueber dem Fenster des Basars und des Auktionshauses bis zu sechs Knoepfe mit gespeicherten Suchen (Wunsch des Users, 5.12.: "bis zu 6 Buttons, die man
-     * sich selber beschriften kann, mit Vervollstaendigung wie bei der neuen Item-Suche, und der Button soll das Icon des Items uebernehmen"; ein leerer Platz ein "+"). Von Haus aus aus,
+     * Inventory > Quick search: über dem Fenster des Basars und des Auktionshauses bis zu sechs Knöpfe mit gespeicherten Suchen (Wunsch des Users, 5.12.: "bis zu 6 Buttons, die man
+     * sich selber beschriften kann, mit Vervollständigung wie bei der neuen Item-Suche, und der Button soll das Icon des Items übernehmen"; ein leerer Platz ein "+"). Von Haus aus aus,
      * an zwei Orten einzeln einschaltbar; je Ort eine eigene Liste.
      */
     public static class QuickSearchCategory {
@@ -7182,16 +7182,16 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 1f, maxValue = 10f, minStep = 1f)
         public int maxSuggestions = 6;
 
-        /** Die Knoepfe im Basar, von links nach rechts (hoechstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
+        /** Die Knöpfe im Basar, von links nach rechts (höchstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
         @Expose
         public List<String> bazaarButtons = new ArrayList<>();
 
-        /** Die Knoepfe im Auktionshaus, von links nach rechts (hoechstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
+        /** Die Knöpfe im Auktionshaus, von links nach rechts (höchstens sechs). Nur gespeichert, nicht in den Einstellungen gezeigt */
         @Expose
         public List<String> auctionButtons = new ArrayList<>();
     }
 
-    /** Mit welchem Preis die verlangten Gegenstaende eines Besuchers gerechnet werden (Garden > Visitor chat) */
+    /** Mit welchem Preis die verlangten Gegenstände eines Besuchers gerechnet werden (Garden > Visitor chat) */
     public enum VisitorPriceSource {
         NPC("NPC"),
         INSTA_BUY("Insta Buy");
@@ -7210,7 +7210,7 @@ public class ModConfig extends Config {
 
     /**
      * Garden > Visitor chat: die Sprechzeilen der Besucher ausblenden, die Belohnungen nach "OFFER ACCEPTED" in einer Zeile und dahinter die Coins je Copper (Wunsch des Users, 4.12.: "bei SH gab es
-     * eine Funktion, Visitor-Nachrichten auszublenden und den Reward kuerzer aufgelistet zu bekommen, bitte kopieren, so dass man einstellen kann, dass hinter dem Copper-Wert steht, wie viele Coins
+     * eine Funktion, Visitor-Nachrichten auszublenden und den Reward kürzer aufgelistet zu bekommen, bitte kopieren, so dass man einstellen kann, dass hinter dem Copper-Wert steht, wie viele Coins
      * man pro Copper bezahlt hat, einstellbar auf Material-Preis NPC oder Insta Buy, Basis NPC"). Von Haus aus aus.
      */
     public static class GardenVisitorChatCategory {
@@ -7282,7 +7282,7 @@ public class ModConfig extends Config {
 
     /**
      * Inventory > Heart perks: In den Fenstern Heart of the Mountain und Heart of the Forest werden die Perks farbig hinterlegt und tragen ihre Stufe (Wunsch des Users, 4.12.: "bei SH oder
-     * Skyblocker wurde im /hotm und /hotf die Skills highlightet und die Stufe vom Perk mit angezeigt, bitte auch uebernehmen"). Von Haus aus aus.
+     * Skyblocker wurde im /hotm und /hotf die Skills highlightet und die Stufe vom Perk mit angezeigt, bitte auch übernehmen"). Von Haus aus aus.
      */
     public static class HeartPerksCategory {
 
@@ -7399,8 +7399,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Pet exp tooltip: Haelt man Umschalt ueber einem Pet, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (oder 200) schon hat (Wunsch des Users,
-     * 3.12.: "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man ueber ein Pet hovert und Shift drueckt"). Vorbild SkyHannis
+     * Inventory > Pet exp tooltip: Hält man Umschalt über einem Pet, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (oder 200) schon hat (Wunsch des Users,
+     * 3.12.: "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt"). Vorbild SkyHannis
      * PetExpTooltip; die Zahlen kommen aus den Pet-Tabellen der Mod ({@link com.shokiteufel.shokimod.handler.PetExpTooltip}). Von Haus aus aus.
      */
     public static class PetExpTooltipCategory {
@@ -7421,7 +7421,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Chest value: eine Liste neben der offenen Seite einer Enderchest oder eines Rucksacks mit den wertvollsten Gegenstaenden und der Summe dieser Seite (Wunsch des
+     * Inventory > Chest value: eine Liste neben der offenen Seite einer Enderchest oder eines Rucksacks mit den wertvollsten Gegenständen und der Summe dieser Seite (Wunsch des
      * Users, 3.12.: "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen, so dass nur die aktive Chest-Seite angezeigt wird, links an der Seite vom
      * Chest-Overlay"). Gelesen wird, was im Fenster steht ({@link com.shokiteufel.shokimod.handler.ChestValue}), gerechnet mit dem Rechner von Estimated Item Value. Von Haus aus aus.
      */
@@ -7446,7 +7446,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -7458,8 +7458,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Item search: eine Taste, die fuer den Gegenstand unter dem Zeiger die Suche im Basar oder im Auktionshaus oeffnet (Wunsch des Users, 28.11.: "eine BZ/AH-Suche
-     * verbunden mit einem Hotkey; auf dem Item, ueber das man gerade hovert, soll die BZ- oder AH-Suche davon aufgehen"). Die Wahl zwischen beiden trifft {@link
+     * Inventory > Item search: eine Taste, die für den Gegenstand unter dem Zeiger die Suche im Basar oder im Auktionshaus öffnet (Wunsch des Users, 28.11.: "eine BZ/AH-Suche
+     * verbunden mit einem Hotkey; auf dem Item, über das man gerade hovert, soll die BZ- oder AH-Suche davon aufgehen"). Die Wahl zwischen beiden trifft {@link
      * com.shokiteufel.shokimod.handler.ItemSearch}. Von Haus aus keine Taste, also aus.
      */
     public static class ItemSearchCategory {
@@ -7473,13 +7473,13 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int searchKey = -1;
 
-        /** Ist eine Taste gewaehlt? (Werte unter 32 sind keine Tasten) */
+        /** Ist eine Taste gewählt? (Werte unter 32 sind keine Tasten) */
         public boolean hasKey() {
             return searchKey >= 32;
         }
     }
 
-    /** Welcher Basarpreis fuer die Zutaten eines Rezepts zaehlt */
+    /** Welcher Basarpreis für die Zutaten eines Rezepts zählt */
     public enum RecipeCostMode {
         INSTANT_BUY("Insta Buy"),
         BUY_ORDER("Buy Order");
@@ -7519,8 +7519,8 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Recipe cost: ein Kasten ueber dem Rezept-Fenster (das Fenster, das ein Rezept zeigt: Zutaten im 3x3-Feld, der Handwerkstisch daneben, das Ergebnis
-     * rechts) mit den Kosten der Zutaten. Gelesen wird, was im Fenster steht - es gilt fuer jedes Rezept, nicht fuer eine Liste bestimmter Gegenstaende. Von Haus aus aus.
+     * Inventory > Recipe cost: ein Kasten über dem Rezept-Fenster (das Fenster, das ein Rezept zeigt: Zutaten im 3x3-Feld, der Handwerkstisch daneben, das Ergebnis
+     * rechts) mit den Kosten der Zutaten. Gelesen wird, was im Fenster steht - es gilt für jedes Rezept, nicht für eine Liste bestimmter Gegenstände. Von Haus aus aus.
      */
     public static class RecipeCostCategory {
 
@@ -7543,7 +7543,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public RecipeCostPosition position = RecipeCostPosition.ABOVE_WINDOW;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
         @Expose
         public float hudX = 0.35f;
         @Expose
@@ -7571,7 +7571,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Welcher Basarpreis fuer den Wert eines Stuecks zaehlt */
+    /** Welcher Basarpreis für den Wert eines Stücks zählt */
     public enum ShopValueSource {
         INSTANT_SELL("BZ Instant Sell"),
         SELL_OFFER("BZ Sell Offer");
@@ -7589,7 +7589,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > NPC Shop Values: eine Liste neben dem Fenster eines Haendlers, die Stuecke nach Coins je Waehrung (Copper, Pest, Candy, Coupon), das beste oben.
+     * Inventory > NPC Shop Values: eine Liste neben dem Fenster eines Händlers, die Stücke nach Coins je Währung (Copper, Pest, Candy, Coupon), das beste oben.
      *
      * Eigene Funktion ({@link com.shokiteufel.shokimod.util.ShopValue}); die Idee kennt SkyHanni ("SkyMart Copper Price", "Pesthunter Profit"). Von Haus aus aus.
      */
@@ -7624,7 +7624,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt bei "Where I put it", und im HUD-Editor immer)
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -7636,10 +7636,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Inventory > Auction house: der Preis fuer ein Gebot knapp unter dem niedrigsten.
+     * Inventory > Auction house: der Preis für ein Gebot knapp unter dem niedrigsten.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, {@code AuctionHouseCopyUnderbidPrice}): Wer ein Stueck zum Sofortkauf einstellt ("Create BIN Auction"),
-     * will meist einen Coin unter dem billigsten Angebot liegen. Der Preis wandert in die Zwischenablage, man fuegt ihn nur noch in das Preisfeld ein.
+     * Die Idee ist SkyHanni (LGPL-2.1, {@code AuctionHouseCopyUnderbidPrice}): Wer ein Stück zum Sofortkauf einstellt ("Create BIN Auction"),
+     * will meist einen Coin unter dem billigsten Angebot liegen. Der Preis wandert in die Zwischenablage, man fügt ihn nur noch in das Preisfeld ein.
      */
     public static class AuctionHouseHelpersCategory {
 
@@ -7682,7 +7682,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int copyUnderbidKey = -1;
 
-        /** Ist eine Taste gewaehlt? (Werte unter 32 sind keine Tasten) */
+        /** Ist eine Taste gewählt? (Werte unter 32 sind keine Tasten) */
         public boolean hasCopyKey() {
             return copyUnderbidKey >= 32;
         }
@@ -7692,7 +7692,7 @@ public class ModConfig extends Config {
      * Inventory > Bazaar: die Hilfen beim Handeln im Basar.
      *
      * Die Idee ist SkyHanni (LGPL-2.1, Inventory > Bazaar: Purchase Helper, Order Helper, Best Sell Method, Cancelled Buy Order Clipboard). Der Reiter
-     * "Bazaar flips" daneben rechnet dagegen, was Auftraege einbringen (/shoki flipprofit).
+     * "Bazaar flips" daneben rechnet dagegen, was Aufträge einbringen (/shoki flipprofit).
      */
     public static class BazaarHelpersCategory {
 
@@ -7735,7 +7735,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean customIcons = false;
 
-        // Lage des Kastens "Best sell method", gesetzt ueber /shoki hud
+        // Lage des Kastens "Best sell method", gesetzt über /shoki hud
         @Expose
         public float hudX = 0.55f;
         @Expose
@@ -7746,7 +7746,7 @@ public class ModConfig extends Config {
         public float hudAlpha = HUD_BACKGROUND;
     }
 
-    /** Welcher Preis bei Estimated Item Value zaehlt */
+    /** Welcher Preis bei Estimated Item Value zählt */
     public enum EivPriceSource {
         INSTANT_BUY("BZ Instant Buy"),
         INSTANT_SELL("BZ Instant Sell"),
@@ -7791,7 +7791,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int hotkey = -1;
 
-        /** Ist eine Taste gewaehlt? (Werte unter 32 sind keine Tasten) */
+        /** Ist eine Taste gewählt? (Werte unter 32 sind keine Tasten) */
         public boolean hasHotkey() {
             return hotkey >= 32;
         }
@@ -7851,7 +7851,7 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public EivPriceSource priceSource = EivPriceSource.INSTANT_SELL;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.07f;
         @Expose
@@ -7863,7 +7863,7 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Misc: kleine Helfer, die sonst nirgends hinpassen - nach SkyHanni (Misc und Commands): der NPC Daily Limit Tracker, kuerzere Warp-Befehle
+     * Misc: kleine Helfer, die sonst nirgends hinpassen - nach SkyHanni (Misc und Commands): der NPC Daily Limit Tracker, kürzere Warp-Befehle
      * und eine Abhilfe gegen doppelte Klicks. Alles von Haus aus aus.
      */
     public static class MiscCategory {
@@ -7933,9 +7933,9 @@ public class ModConfig extends Config {
     /**
      * Misc > NPC Daily Limit Tracker: wie viel man heute an NPCs verkauft hat.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, NpcDayLimitTracker): NPCs kaufen am Tag nur bis 500 Millionen Coins ab, gezaehlt ab Mitternacht GMT. Hypixel
-     * schreibt "You sold Cicada Symphony Vinyl x1 for 50,000 Coins!"; die Summe steht im Kasten, etwa 400k/500m. Der Zaehler liegt hier, damit er
-     * einen Neustart ueberlebt - bis der Tag wechselt.
+     * Die Idee ist SkyHanni (LGPL-2.1, NpcDayLimitTracker): NPCs kaufen am Tag nur bis 500 Millionen Coins ab, gezählt ab Mitternacht GMT. Hypixel
+     * schreibt "You sold Cicada Symphony Vinyl x1 for 50,000 Coins!"; die Summe steht im Kasten, etwa 400k/500m. Der Zähler liegt hier, damit er
+     * einen Neustart überlebt - bis der Tag wechselt.
      */
     public static class NpcDayLimitCategory {
 
@@ -7953,14 +7953,14 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public NpcNumberFormat numberFormat = NpcNumberFormat.SHORT;
 
-        /** Der Tag (Tage seit 1970, nach GMT), zu dem der Zaehler gehoert */
+        /** Der Tag (Tage seit 1970, nach GMT), zu dem der Zähler gehört */
         @Expose
         public long gmtEpochDay = 0L;
         /** Was an diesem Tag schon verkauft wurde */
         @Expose
         public long soldCoins = 0L;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -7972,11 +7972,11 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Misc > Legion/Bobbin Overlay: wie viele Spieler und Angelhaken in der Naehe sind und was die Verzauberungen Legion und Bobbin' Time
+     * Misc > Legion/Bobbin Overlay: wie viele Spieler und Angelhaken in der Nähe sind und was die Verzauberungen Legion und Bobbin' Time
      * daraus machen.
      *
-     * Die Idee ist SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"): Legion gibt je Spieler im Umkreis von 30 Bloecken (hoechstens 20) einen
-     * Zuschlag auf alle Werte, Bobbin' Time je Angelhaken im Umkreis (hoechstens 5) einen auf die Angelgeschwindigkeit. Der Kasten zeigt die
+     * Die Idee ist SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"): Legion gibt je Spieler im Umkreis von 30 Blöcken (höchstens 20) einen
+     * Zuschlag auf alle Werte, Bobbin' Time je Angelhaken im Umkreis (höchstens 5) einen auf die Angelgeschwindigkeit. Der Kasten zeigt die
      * Anzahl und den Zuschlag in Prozent.
      */
     public static class LegionBobbinCategory {
@@ -8007,7 +8007,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean hideWithoutEnchant = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.02f;
         @Expose
@@ -8019,10 +8019,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * UI & Visuals: Helfer fuer SkyBlocks eigene Fenster - nach Skyblocker (UI & Visuals). Bisher eine Unterkategorie: Input Calculator. Alles von Haus aus aus.
+     * UI & Visuals: Helfer für SkyBlocks eigene Fenster - nach Skyblocker (UI & Visuals). Bisher eine Unterkategorie: Input Calculator. Alles von Haus aus aus.
      *
      * <p>Bis 2.5.13 stand hier auch "Skyblock Inventory Screen" mit "Show Equipment in Inventory" (2.5.7); sie ist auf Wunsch des Users wieder entfernt, eine andere Mod
-     * macht es besser. Eine Datei von vorher, die den Eintrag {@code inventoryScreen} noch kennt, laedt ohne Fehler: Gson ueberliest, was es nicht mehr gibt.
+     * macht es besser. Eine Datei von vorher, die den Eintrag {@code inventoryScreen} noch kennt, lädt ohne Fehler: Gson überliest, was es nicht mehr gibt.
      *
      * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code UIAndVisualsConfig}, {@code UIAndVisualsCategory}). Von dort stammen der Name der Kategorie und der Unterkategorie;
      * die Umsetzung ist eigene Arbeit: Java, die Einstellungen stehen in {@code uiVisuals.*}.
@@ -8039,14 +8039,14 @@ public class ModConfig extends Config {
     }
 
     /**
-     * 26.3: ein Schalter fuer alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen - sie waren als Zwischenloesung gedacht, solange SkyHanni
-     * und Skyblocker keine Fassung fuer 26.3 hatten (Auftrag des Users, 27.11.).
+     * 26.3: ein Schalter für alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen - sie waren als Zwischenlösung gedacht, solange SkyHanni
+     * und Skyblocker keine Fassung für 26.3 hatten (Auftrag des Users, 27.11.).
      *
-     * <p>Aus heisst: keine dieser Funktionen tut etwas (siehe {@link FeatureGate#update263()}, {@code SafariHud.Panel#from263()} und die wenigen Stellen, die ihren
-     * Schalter selbst lesen). Die Schalter in den Reitern werden dabei nicht angefasst: Wer den 26.3-Schalter wieder einschaltet, hat genau das zurueck, was an war.
-     * Seit 2.6.3 verschwinden mit dem Schalter aus auch die Reiter, Unter-Reiter und Eintraege dieser Funktionen aus dem Menue (siehe {@code Update263Scope}), sodass
+     * <p>Aus heißt: keine dieser Funktionen tut etwas (siehe {@link FeatureGate#update263()}, {@code SafariHud.Panel#from263()} und die wenigen Stellen, die ihren
+     * Schalter selbst lesen). Die Schalter in den Reitern werden dabei nicht angefasst: Wer den 26.3-Schalter wieder einschaltet, hat genau das zurück, was an war.
+     * Seit 2.6.3 verschwinden mit dem Schalter aus auch die Reiter, Unter-Reiter und Einträge dieser Funktionen aus dem Menü (siehe {@code Update263Scope}), sodass
      * es aussieht wie vor 2.4.10.
-     * Von Haus aus an, denn die einzelnen Funktionen sind alle von Haus aus aus - ein Schalter, der von Haus aus aus waere, schaltete bei jedem, der schon etwas
+     * Von Haus aus an, denn die einzelnen Funktionen sind alle von Haus aus aus - ein Schalter, der von Haus aus aus wäre, schaltete bei jedem, der schon etwas
      * eingestellt hat, nach dem Update alles ab.
      */
     public static class Update263Category {
@@ -8088,7 +8088,7 @@ public class ModConfig extends Config {
      * SkyHanni) und - als Unterkategorie von Chat statt eigener Kategorie "Commands" - Tab Complete (ganz hinten).
      * Chat (Teil 4): dazu die Unterkategorien Player Messages (hinter Chat Filter Types) und Translator (hinter Compact Potion Messages, vor Tab Complete).
      *
-     * Nicht verwechseln mit dem Reiter "Alerts" ({@link ChatRulesCategory}, Feld {@code chat}): Dort reagiert die Mod auf Zeilen, hier raeumt sie den
+     * Nicht verwechseln mit dem Reiter "Alerts" ({@link ChatRulesCategory}, Feld {@code chat}): Dort reagiert die Mod auf Zeilen, hier räumt sie den
      * Chat auf. Alles von Haus aus aus; wo SkyHanni eine Unteroption voreinstellt, die nur wirkt, wenn ihr Hauptschalter an ist, bleibt sie so.
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatConfig}). Von dort stammen die Schalter, ihre Namen und ihre Reihenfolge; die Umsetzung ist
@@ -8101,7 +8101,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int peekChat = -1;
 
-        /** Ist eine Taste gewaehlt? (Werte unter 32 sind keine Tasten) */
+        /** Ist eine Taste gewählt? (Werte unter 32 sind keine Tasten) */
         public boolean hasPeekKey() {
             return peekChat >= 32;
         }
@@ -8205,7 +8205,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean currentChatFreePosition = false;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (gilt nur, wenn "Free Position" an ist)
+        // Lage des Kastens, gesetzt über /shoki hud (gilt nur, wenn "Free Position" an ist)
         @Expose
         public float currentChatHudX = 0.01f;
         @Expose
@@ -8329,29 +8329,29 @@ public class ModConfig extends Config {
                     || hideForagingBuff || (filterTypes != null && filterTypes.anyOn()) || anyRewrite();
         }
 
-        /** Chat (Teil 2): Ist einer der Schalter an, die Zeilen kuerzen (Potion, Bestiary, Enchanting, Jacob)? */
+        /** Chat (Teil 2): Ist einer der Schalter an, die Zeilen kürzen (Potion, Bestiary, Enchanting, Jacob)? */
         public boolean anyCompact() {
             return (compactPotion != null && compactPotion.enabled) || compactBestiary || compactExperiments || compactJacobClaim;
         }
 
         /**
-         * Chat (Teil 2): Ist einer der Schalter an, die eine Chatzeile umschreiben oder kuerzen? "SkyBlock XP in Chat" und "Hide Clickable Hints" nicht: Sie lesen
+         * Chat (Teil 2): Ist einer der Schalter an, die eine Chatzeile umschreiben oder kürzen? "SkyBlock XP in Chat" und "Hide Clickable Hints" nicht: Sie lesen
          * die Aktionsleiste und stehen in den Meldungen der Mod, keine Chatzeile des Servers.
          */
         public boolean anyRewrite() {
             return anyCompact() || showEffectivePowder || shortenCoinAmounts || darkAuctionItemDisplay || (rareDrop != null && rareDrop.any())
-                    // Chat (Teil 4): die Zeilen der Spieler neu zusammensetzen, den Rang verbergen, den Klick zum Uebersetzen anhaengen
+                    // Chat (Teil 4): die Zeilen der Spieler neu zusammensetzen, den Rang verbergen, den Klick zum Übersetzen anhängen
                     || (playerMessages != null && playerMessages.any()) || (translator != null && translator.translateOnClick);
         }
 
         /** Braucht ein eingeschalteter Schalter den Ort (Gebietszeile der Tab-Liste)? Dann muss sie gelesen werden */
         public boolean needsLocation() {
-            // Alles, was umschreibt, gilt nur in SkyBlock - und das weiss die Mod erst, wenn sie den Ort liest
+            // Alles, was umschreibt, gilt nur in SkyBlock - und das weiß die Mod erst, wenn sie den Ort liest
             return anyDungeonFilter() || dungeonBossMessages || hideFarDeaths || hideArachne || (hideSacksChange && onlyHideSacksChangeOnGarden)
                     || hideAnita || hideSkyMall || hideForagingBuff || (filterTypes != null && filterTypes.needsLocation()) || anyRewrite();
         }
 
-        /** Chat (Teil 2): Muss der Tick des Chats laufen? Er schreibt, was erst spaeter feststeht (Enchanting, Jacob, Buchname) und liest den Experimentation Table */
+        /** Chat (Teil 2): Muss der Tick des Chats laufen? Er schreibt, was erst später feststeht (Enchanting, Jacob, Buchname) und liest den Experimentation Table */
         public boolean needsTick() {
             return hideFarDeaths || compactExperiments || compactJacobClaim || (rareDrop != null && (rareDrop.enchantedBook || rareDrop.enchantedBookMissingMessage));
         }
@@ -8390,7 +8390,7 @@ public class ModConfig extends Config {
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerMessagesConfig}). Von dort stammen die acht Schalter, ihre Namen, ihre Reihenfolge und die Vorgabe der
      * Reihenfolge der Teile (Stufe, Rang der Insel, Gast, Name, Gildenrang, Emblem). Die Umsetzung ist eigene Arbeit: Java; die Regeln stehen in {@code
-     * chat.PlayerChatParser} und {@code chat.PlayerChatFormatter}. Nicht gebaut: der Teil "Bingo Level" (die Zeichen und Raenge liegen in einer Datei von
+     * chat.PlayerChatParser} und {@code chat.PlayerChatFormatter}. Nicht gebaut: der Teil "Bingo Level" (die Zeichen und Ränge liegen in einer Datei von
      * SkyHannis Repo, nicht im Quelltext).
      */
     public static class PlayerMessagesCategory {
@@ -8452,11 +8452,11 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Chat > Translator: Spielerzeilen per Klick uebersetzen. Von Haus aus aus.
+     * Chat > Translator: Spielerzeilen per Klick übersetzen. Von Haus aus aus.
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TranslatorConfig}). Von dort stammen die vier Einstellungen und ihre Namen. Die Umsetzung ist eigene Arbeit: Java;
-     * der Weg steht in {@code chat.Translator}. Abweichung: Das Feld "Language Code" ist von Haus aus leer (bei SkyHanni "en") und gewinnt, wenn es gefuellt ist; ist
-     * es leer, zaehlt die Auswahl - so brauchen die beiden keinen Abgleich untereinander.
+     * der Weg steht in {@code chat.Translator}. Abweichung: Das Feld "Language Code" ist von Haus aus leer (bei SkyHanni "en") und gewinnt, wenn es gefüllt ist; ist
+     * es leer, zählt die Auswahl - so brauchen die beiden keinen Abgleich untereinander.
      */
     public static class TranslatorCategory {
 
@@ -8484,14 +8484,14 @@ public class ModConfig extends Config {
         public transient Runnable langCodesUrl = () -> {
         };
 
-        /** In welche Sprache wird uebersetzt: das Feld, wenn es einen Code enthaelt, sonst die Auswahl, sonst Englisch */
+        /** In welche Sprache wird übersetzt: das Feld, wenn es einen Code enthält, sonst die Auswahl, sonst Englisch */
         public String targetCode() {
             return TranslatableLanguage.targetCode(languageName, languageCode);
         }
     }
 
     /**
-     * Chat > Rare Drop Messages: die Meldungen ueber seltene Pets und Buecher genauer machen. Alles von Haus aus aus.
+     * Chat > Rare Drop Messages: die Meldungen über seltene Pets und Bücher genauer machen. Alles von Haus aus aus.
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code RareDropMessagesConfig}). Von dort stammen die drei Schalter, ihre Namen und ihre Reihenfolge; SkyHanni stellt
      * zwei davon von Haus aus an, hier sind alle aus. Die Umsetzung ist eigene Arbeit: Java.
@@ -8526,10 +8526,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Chat > Compact Potion Messages: die Meldungen ueber Traenke kuerzen.
+     * Chat > Compact Potion Messages: die Meldungen über Tränke kürzen.
      *
      * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactPotionConfig}). Von dort stammen die zwei Schalter, ihre Namen und ihre Vorgaben; SkyHanni stellt "Enabled" von
-     * Haus aus an, hier ist es aus ("Clickable Chat Message" behaelt die Vorgabe, es wirkt erst, wenn "Enabled" an ist). Die Umsetzung ist eigene Arbeit: Java.
+     * Haus aus an, hier ist es aus ("Clickable Chat Message" behält die Vorgabe, es wirkt erst, wenn "Enabled" an ist). Die Umsetzung ist eigene Arbeit: Java.
      */
     public static class CompactPotionCategory {
 
@@ -8550,9 +8550,9 @@ public class ModConfig extends Config {
 
     /**
      * Chat > Sound Responses: Tierlaute, die die Mod spielt, wenn jemand im Chat "meow" oder "moo" schreibt. Von Haus aus aus. Die Schalter der einzelnen Arten
-     * stehen von Haus aus an - bei SkyHanni enthaelt die Liste von Anfang an alle Arten - und wirken erst, wenn "Enabled" an ist.
+     * stehen von Haus aus an - bei SkyHanni enthält die Liste von Anfang an alle Arten - und wirken erst, wenn "Enabled" an ist.
      *
-     * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponseConfig}). Von dort stammen "Enabled" und die fuenfzehn Arten (bei SkyHanni eine Liste zum
+     * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponseConfig}). Von dort stammen "Enabled" und die fünfzehn Arten (bei SkyHanni eine Liste zum
      * Ziehen, hier ein Akkordeon mit einem Schalter je Art); die Umsetzung ist eigene Arbeit: Java; die Regeln stehen in {@code chat.SoundResponseType}.
      */
     public static class ChatSoundResponseCategory {
@@ -8757,7 +8757,7 @@ public class ModConfig extends Config {
         public java.util.List<String> knownGuildMembers = new java.util.ArrayList<>();
         /**
          * Wie oft die gemerkten Freunde bereinigt wurden (seit 2.9.2: 1). Bis 2.9.1 standen dort Namen mit den Buchstaben der Farbcodes davor und dahinter ("bThrowpoe"), weil der
-         * Hover-Text der Liste Farbcodes traegt; solche Namen sind von richtigen nicht zu unterscheiden. Keine Einstellung - und bewusst kein boolean: Die Pruefungen zaehlen die
+         * Hover-Text der Liste Farbcodes trägt; solche Namen sind von richtigen nicht zu unterscheiden. Keine Einstellung - und bewusst kein boolean: Die Prüfungen zählen die
          * Schalter dieser Kategorie an ihren boolean-Feldern.
          */
         @Expose
@@ -8790,7 +8790,7 @@ public class ModConfig extends Config {
         }
     }
 
-    /** Chat Filter Types > Powder Mining > Edelsteine: ab welcher Guete ein Stein gezeigt wird (die Reihenfolge ist die der Auswahl) */
+    /** Chat Filter Types > Powder Mining > Edelsteine: ab welcher Güte ein Stein gezeigt wird (die Reihenfolge ist die der Auswahl) */
     public enum PowderGemstones {
         SHOW_ALL("Show all"),
         HIDE_ALL("Hide all"),
@@ -8813,7 +8813,7 @@ public class ModConfig extends Config {
     /**
      * Chat > Chat Filter Types: ganze Arten von Meldungen ausblenden - in der Reihenfolge von SkyHannis {@code FilterTypesConfig}.
      *
-     * Powder Mining, Crystal Nucleus, Foraging, Hunting und Stash Messages stehen je in einem Akkordeon; SkyHannis Listen zum Auswaehlen sind hier ein
+     * Powder Mining, Crystal Nucleus, Foraging, Hunting und Stash Messages stehen je in einem Akkordeon; SkyHannis Listen zum Auswählen sind hier ein
      * Schalter je Eintrag. Von Haus aus ist jeder Hauptschalter aus; die Unteroptionen eines Akkordeons behalten SkyHannis Vorgabe, denn sie wirken erst,
      * wenn ihr Hauptschalter an ist.
      *
@@ -9245,7 +9245,7 @@ public class ModConfig extends Config {
 
     public static class SkillXpCategory {
 
-        /** Laengste einstellbare Pause in Sekunden */
+        /** Längste einstellbare Pause in Sekunden */
         public static final int MAX_IDLE_SECONDS = 600;
 
         @ConfigOption(name = "Skill XP", desc = "Counts the experience of every skill you train and the experience per hour; Reset clears it. Move the panel with /shoki hud.")
@@ -9332,7 +9332,7 @@ public class ModConfig extends Config {
     /**
      * Die Funny Map: der ganze Dungeon auf einer Karte, ab den ersten Sekunden (siehe {@link com.shokiteufel.shokimod.dungeonkarte.FunnyKarte}).
      * Von Haus aus aus. Sie ersetzt keine Hypixel-Karte, sie ist eine eigene Anzeige; wer NoammAddons nutzt, bekommt sie auf dessen
-     * Platz und in dessen Groesse.
+     * Platz und in dessen Größe.
      */
     public static class FunnyMapCategory {
 
@@ -9838,7 +9838,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 93)
         public boolean fireVeilSound = true;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud (IQs Standardlage liegt knapp unter der Bildschirmmitte)
+        // Lage des Kastens, gesetzt über /shoki hud (IQs Standardlage liegt knapp unter der Bildschirmmitte)
         @Expose
         public float fireVeilHudX = 0.5f;
         @Expose
@@ -9850,10 +9850,10 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Die Groesse der eigenen Figur - nach Odins "Player Size".
+     * Die Größe der eigenen Figur - nach Odins "Player Size".
      *
-     * Gilt nur fuer die eigene Figur und nur auf dem eigenen Bildschirm; was Odin zusaetzlich
-     * fuer dessen Entwickler vom Server holt, gibt es hier nicht.
+     * Gilt nur für die eigene Figur und nur auf dem eigenen Bildschirm; was Odin zusätzlich
+     * für dessen Entwickler vom Server holt, gibt es hier nicht.
      */
     public static class PlayerSizeCategory {
 
@@ -9974,9 +9974,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Fehlersuche: was sich nur im laufenden Spiel klaeren laesst.
+     * Fehlersuche: was sich nur im laufenden Spiel klären lässt.
      *
-     * Nichts davon wird gespeichert - ein vergessener Schalter soll nicht beim naechsten Start
+     * Nichts davon wird gespeichert - ein vergessener Schalter soll nicht beim nächsten Start
      * weiter ins Log schreiben.
      */
     public static class BugHuntCategory {
@@ -10015,7 +10015,7 @@ public class ModConfig extends Config {
      * im versteckten Reiter "Bug hunt".
      *
      * Die Schalter je Item werden gespeichert; der Mitschreiber nicht: Ein vergessener Mitschreiber soll nicht beim
-     * naechsten Start weiter in die Datei schreiben.
+     * nächsten Start weiter in die Datei schreiben.
      */
     public static class ParticlesCategory {
 
@@ -10066,9 +10066,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Der Bazaar-Handel mit eigenen Auftraegen.
+     * Der Bazaar-Handel mit eigenen Aufträgen.
      *
-     * Was hier steht, gilt fuer jeden Verkauf und nicht nur fuer ein Fenster - deshalb
+     * Was hier steht, gilt für jeden Verkauf und nicht nur für ein Fenster - deshalb
      * eine eigene Kategorie und keine Schalterreihe im Fenster selbst. Seit 2.4.15 unter Inventory > Bazaar flips (davor ein Reiter oben).
      */
     public static class BazaarCategory {
@@ -10088,7 +10088,7 @@ public class ModConfig extends Config {
         public float minPerDay = 1000f;
     }
 
-    /** Die drei Steuersaetze, die es im Spiel wirklich gibt */
+    /** Die drei Steuersätze, die es im Spiel wirklich gibt */
     public enum SellTax {
         PLAIN("1.25% - no upgrade", 1.25),
         COMMUNITY("1.125% - community upgrade", 1.125),
@@ -10159,7 +10159,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean timerEnabled = true;
 
-        /** Nur zum Auf- und Zuklappen; MoulConfig haelt den Zustand selbst */
+        /** Nur zum Auf- und Zuklappen; MoulConfig hält den Zustand selbst */
         @ConfigOption(name = "Timer details", desc = "Which of the two lines the panel shows, and when the clock pauses.")
         @ConfigEditorAccordion(id = 43)
         public transient boolean timerFolder = false;
@@ -10181,7 +10181,7 @@ public class ModConfig extends Config {
         @ConfigEditorSlider(minValue = 0f, maxValue = 600f, minStep = 5f)
         public int pauseAfterSeconds = 120;
 
-        /** Dungeon und Kuudra: die Uhr laeuft von der Tuer bis zur Truhe durch (Wunsch des Users, 6.12.); von Haus aus an, solange der Tracker selbst aus ist */
+        /** Dungeon und Kuudra: die Uhr läuft von der Tür bis zur Truhe durch (Wunsch des Users, 6.12.); von Haus aus an, solange der Tracker selbst aus ist */
         @Expose
         @ConfigOption(name = "Run in Dungeons and Kuudra", desc = "In a dungeon or Kuudra's Hollow the timer runs from entering to leaving, so Profit/h covers the whole run. Needs the Timer on.")
         @ConfigEditorBoolean
@@ -10202,7 +10202,7 @@ public class ModConfig extends Config {
         public transient Runnable resetTracker = () -> {
         };
 
-        // Zaehlstand, Auswahl und Zeit - keine Menuefelder, nur Ablage
+        // Zählstand, Auswahl und Zeit - keine Menüfelder, nur Ablage
         @Expose
         public Map<String, Integer> counts = new HashMap<>();
         /** Was bei "Everything but hidden" nicht im Kasten steht */
@@ -10217,30 +10217,30 @@ public class ModConfig extends Config {
         /**
          * Die Farbe des Namens, wie das Spiel sie schreibt - also die Seltenheit.
          *
-         * Steht hier, weil sie sonst mit jedem Neustart verloren waere: gesehen wird
+         * Steht hier, weil sie sonst mit jedem Neustart verloren wäre: gesehen wird
          * sie nur im Augenblick des Fundes, am Gegenstand selbst oder an der Chatzeile.
          */
         /**
-         * Je Ware: als welche sie gezaehlt und bewertet wird.
+         * Je Ware: als welche sie gezählt und bewertet wird.
          *
          * Wer seine Bones ohnehin zu Enchanted Bones hochcraftet, will sie auch so
-         * gerechnet sehen - und in einer Zeile, nicht in zweien. Der Schluessel ist die
+         * gerechnet sehen - und in einer Zeile, nicht in zweien. Der Schlüssel ist die
          * gefundene Ware, der Wert die, in der sie steht.
          */
         @Expose
         public Map<String, String> countAs = new HashMap<>();
 
         /**
-         * Ein eigener Klang je Ware, der beim naechsten Fund laeuft.
+         * Ein eigener Klang je Ware, der beim nächsten Fund läuft.
          *
-         * Der Alarm fuer seltene Funde haengt an Preisstufen - wer auf eine bestimmte Ware
-         * wartet, will aber genau die hoeren, egal was sie kostet. Der Schluessel ist die
+         * Der Alarm für seltene Funde hängt an Preisstufen - wer auf eine bestimmte Ware
+         * wartet, will aber genau die hören, egal was sie kostet. Der Schlüssel ist die
          * Kennung, der Wert der Dateiname aus dem Sound-Ordner.
          */
         @Expose
         public Map<String, String> sounds = new HashMap<>();
 
-        /** Selbst eingetragene Preise je Stueck, fuer die Verkaufsart Custom */
+        /** Selbst eingetragene Preise je Stück, für die Verkaufsart Custom */
         @Expose
         public Map<String, Double> customPrices = new HashMap<>();
         @Expose
@@ -10249,8 +10249,8 @@ public class ModConfig extends Config {
          * Wie die Farben zustande kamen.
          *
          * Bis 1.6.14 nahm die CHARM-Zeile die Farbe des Mobs statt die des Shards -
-         * gespeichert ist das aber schon. Steht hier eine aeltere Zahl, wird die
-         * Sammlung einmal geleert und beim naechsten Fund neu aufgebaut.
+         * gespeichert ist das aber schon. Steht hier eine ältere Zahl, wird die
+         * Sammlung einmal geleert und beim nächsten Fund neu aufgebaut.
          */
         @Expose
         public int colourVersion = 0;
@@ -10259,7 +10259,7 @@ public class ModConfig extends Config {
         @Expose
         public long startedAt = 0L;
 
-        /** Derselbe Zaehlstand fuer den laufenden Tag - geleert zur eingestellten Stunde */
+        /** Derselbe Zählstand für den laufenden Tag - geleert zur eingestellten Stunde */
         @Expose
         public Map<String, Integer> dayCounts = new HashMap<>();
         @Expose
@@ -10276,7 +10276,7 @@ public class ModConfig extends Config {
         /**
          * Was der laufende Tag wert ist, zu den Preisen im Augenblick der Funde: Ware -> Coins.
          *
-         * Beim Fund kommt Stueckzahl mal Preis dazu; beim Tageswechsel wandert das mit den Stueckzahlen ins Log, und
+         * Beim Fund kommt Stückzahl mal Preis dazu; beim Tageswechsel wandert das mit den Stückzahlen ins Log, und
          * dort bleibt der Preis von damals stehen.
          */
         @Expose
@@ -10336,16 +10336,16 @@ public class ModConfig extends Config {
         public boolean hideSackLine = false;
 
         /**
-         * Welche Farben in welchem SkyBlock-Jahr haeufiger fielen: Jahr -> Farbe -> Faktor.
+         * Welche Farben in welchem SkyBlock-Jahr häufiger fielen: Jahr -> Farbe -> Faktor.
          *
          * Steht in keiner Schnittstelle, nur in der Kiste von /dyes. Wer sie einmal im
-         * Jahr oeffnet, hat die Angabe fuer dieses Jahr fuer immer - deshalb wird sie
+         * Jahr öffnet, hat die Angabe für dieses Jahr für immer - deshalb wird sie
          * aufgehoben und nicht bei jedem Blick neu geholt.
          */
         @Expose
         public Map<Integer, Map<String, Integer>> dyeYears = new HashMap<>();
 
-        /** Zwoelf Jahre sind rund zwei Monate echter Zeit - weiter zurueck fragt niemand */
+        /** Zwölf Jahre sind rund zwei Monate echter Zeit - weiter zurück fragt niemand */
         public static final int MAX_DYE_YEARS = 12;
 
         /** Und alles zusammen, seit es den Tracker gibt. Wird nur von Hand geleert */
@@ -10356,7 +10356,7 @@ public class ModConfig extends Config {
         @Expose
         public long totalStartedAt = 0L;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float hudX = 0.75f;
         @Expose
@@ -10370,7 +10370,7 @@ public class ModConfig extends Config {
     /**
      * Slayer: der eigene Boss unter den Bossen der anderen.
      *
-     * Der Boss wird am Namen auf seinem Schild erkannt. Wem er gehoert, sagt die Zeile "Spawned by: <Name>" daneben, und fehlt
+     * Der Boss wird am Namen auf seinem Schild erkannt. Wem er gehört, sagt die Zeile "Spawned by: <Name>" daneben, und fehlt
      * sie (so beim eigenen Boss), die Seitenleiste: "Slay the boss!" - siehe SlayerBossTarget.
      */
     public static class SlayerCategory {
@@ -10433,7 +10433,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 77)
         public boolean spawnBanner = false;
 
-        /** Das Design des Spawn-Banners - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Spawn-Banners - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String spawnBannerDesign = BannerDesign.ALERT_BAND;
 
@@ -10453,7 +10453,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 121)
         public boolean cocoonTitle = false;
 
-        /** Das Design des Cocoon-Banners - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Cocoon-Banners - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String cocoonBannerDesign = BannerDesign.ALERT_BAND;
 
@@ -10545,7 +10545,7 @@ public class ModConfig extends Config {
         public transient Runnable resetKillTimes = () -> {
         };
 
-        /** Die persoenlichen Kampfzeiten je Boss und Stufe ("Tarantula Broodfather V"), in Millisekunden, die schnellste zuerst */
+        /** Die persönlichen Kampfzeiten je Boss und Stufe ("Tarantula Broodfather V"), in Millisekunden, die schnellste zuerst */
         @Expose
         public Map<String, List<Long>> killTimes = new HashMap<>();
 
@@ -10586,7 +10586,7 @@ public class ModConfig extends Config {
          * Wie die Zutaten beschafft werden.
          *
          * Der Unterschied ist kein Rundungsfehler: Bei derselben Fusion liegen zwischen
-         * dem teuersten und dem guenstigsten Weg schon einmal zwei Millionen. Wer sofort
+         * dem teuersten und dem günstigsten Weg schon einmal zwei Millionen. Wer sofort
          * kauft, zahlt den Preis der offenen Angebote; wer einen Auftrag stellt, zahlt
          * weniger und wartet, bis jemand ihn bedient.
          */
@@ -10621,14 +10621,14 @@ public class ModConfig extends Config {
         public ItemValue.PriceMode resultMode = ItemValue.PriceMode.INSTANT_SELL;
 
         /**
-         * Um wie viel Prozent die eigene Forge schneller laeuft.
+         * Um wie viel Prozent die eigene Forge schneller läuft.
          *
-         * Der Quick-Forge-Perk im Heart of the Mountain kuerzt jede Forge-Zeit. Wie
+         * Der Quick-Forge-Perk im Heart of the Mountain kürzt jede Forge-Zeit. Wie
          * viel es bei einem selbst ist, steht im Perk - die Zahl wird hier
-         * eingetragen statt geraten: Sie haengt an der Perk-Stufe, und eine
-         * hergeleitete Formel waere eine Behauptung ueber fremde Zahlen.
+         * eingetragen statt geraten: Sie hängt an der Perk-Stufe, und eine
+         * hergeleitete Formel wäre eine Behauptung über fremde Zahlen.
          *
-         * Null heisst: die Zeiten stehen so da, wie das Verzeichnis sie kennt.
+         * Null heißt: die Zeiten stehen so da, wie das Verzeichnis sie kennt.
          */
         @Expose
         @ConfigOption(name = "Quick Forge", desc = "Percent your own forge is faster, from the Quick Forge perk. Read it off the perk in the Heart of the Mountain; 0 shows the base times.")
@@ -10644,7 +10644,7 @@ public class ModConfig extends Config {
 
     /**
      * Bis 1.0.0 lagen die drei Bereiche als Akkordeon in einer Kategorie "ShokiTeufel".
-     * Nur zum Uebernehmen alter Einstellungen - traegt keine Anzeige mehr.
+     * Nur zum Übernehmen alter Einstellungen - trägt keine Anzeige mehr.
      */
     @Expose
     public LegacyCustomize customize = null;
@@ -10667,9 +10667,9 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Was fuer alle Kaesten gilt, unabhaengig davon, was in ihnen steht.
+     * Was für alle Kästen gilt, unabhängig davon, was in ihnen steht.
      *
-     * Lage, Groesse und Aussehen sind keine Eigenschaft der Safari oder der Mobs -
+     * Lage, Größe und Aussehen sind keine Eigenschaft der Safari oder der Mobs -
      * dieselbe Einstellung wirkt auf jeden Kasten. In einem Reiter neben den Inhalten
      * suchte man sie vergeblich, sobald man den falschen Inhalt im Kopf hat.
      */
@@ -10685,7 +10685,7 @@ public class ModConfig extends Config {
         @ConfigEditorKeybind(defaultKey = -1)
         public int editorKey = -1;
 
-        /** Ist eine Taste fuer den HUD-Editor gewaehlt? (Werte unter 32 sind keine Tasten, wie bei den anderen Tasten der Mod) */
+        /** Ist eine Taste für den HUD-Editor gewählt? (Werte unter 32 sind keine Tasten, wie bei den anderen Tasten der Mod) */
         public boolean hasEditorKey() {
             return editorKey >= 32;
         }
@@ -10696,16 +10696,16 @@ public class ModConfig extends Config {
         public boolean editorShowsAll = false;
 
         /**
-         * Die dritte Wahl des Knopfs "Show" im HUD-Editor (Wunsch des Users, 7.12.: "bei /shoki hud soll es bei Show only Active und Show All noch Show on map active anzeigen"): nur die Kaesten, die an sind
-         * UND auf der Map, auf der man gerade steht, erscheinen duerfen ({@code SafariHud.Panel#showsHere}, also mit den Gebieten aus dem Knopf "Areas"). Gewinnt gegen {@link #editorShowsAll}. Neues Feld,
-         * damit eine alte Datei mit {@code editorShowsAll} unveraendert weiterlaeuft.
+         * Die dritte Wahl des Knopfs "Show" im HUD-Editor (Wunsch des Users, 7.12.: "bei /shoki hud soll es bei Show only Active und Show All noch Show on map active anzeigen"): nur die Kästen, die an sind
+         * UND auf der Map, auf der man gerade steht, erscheinen dürfen ({@code SafariHud.Panel#showsHere}, also mit den Gebieten aus dem Knopf "Areas"). Gewinnt gegen {@link #editorShowsAll}. Neues Feld,
+         * damit eine alte Datei mit {@code editorShowsAll} unverändert weiterläuft.
          */
         @Expose
         @ConfigOption(name = "Editor map only", desc = "In /shoki hud: only the panels that are on and allowed on the map you are on (see Areas). Beats 'Editor shows'.")
         @ConfigEditorBoolean
         public boolean editorMapOnly = false;
 
-        /** Was der HUD-Editor an Kaesten zeigt: die drei Wahlen des Knopfs "Show", in der Reihenfolge, in der der Klick sie durchlaeuft */
+        /** Was der HUD-Editor an Kästen zeigt: die drei Wahlen des Knopfs "Show", in der Reihenfolge, in der der Klick sie durchläuft */
         public enum EditorShows {
             ACTIVE("Show: Active only"), ALL("Show: All panels"), MAP("Show: Map active");
 
@@ -10729,7 +10729,7 @@ public class ModConfig extends Config {
              *
              * @param on     der Kasten ist an ({@code SafariHud.Panel#visible})
              * @param here   der Kasten darf auf der aktuellen Map erscheinen ({@code SafariHud.Panel#showsHere})
-             * @param mobBox ist es der Mob-Kasten? Er haengt an den Mob-Visuals und steht auch bei "All" nur, wenn er an ist
+             * @param mobBox ist es der Mob-Kasten? Er hängt an den Mob-Visuals und steht auch bei "All" nur, wenn er an ist
              */
             public boolean shows(boolean on, boolean here, boolean mobBox) {
                 return switch (this) {
@@ -10740,7 +10740,7 @@ public class ModConfig extends Config {
             }
         }
 
-        /** Die gewaehlte Ansicht des Editors: die Map-Wahl gewinnt, dann "All", sonst nur die aktiven */
+        /** Die gewählte Ansicht des Editors: die Map-Wahl gewinnt, dann "All", sonst nur die aktiven */
         public EditorShows editorMode() {
             if (editorMapOnly) return EditorShows.MAP;
             return editorShowsAll ? EditorShows.ALL : EditorShows.ACTIVE;
@@ -10761,8 +10761,8 @@ public class ModConfig extends Config {
          * Bis 1.7.1 ein eigener Kasten.
          *
          * Der Tag steht jetzt im Leistungs-Kasten - eine Zahl braucht keinen eigenen
-         * Rahmen, und zwei Kaesten fuer dieselbe Zahl schon gar nicht. Das Feld bleibt
-         * nur stehen, um die alte Einstellung einmal zu uebernehmen; im Menue taucht
+         * Rahmen, und zwei Kästen für dieselbe Zahl schon gar nicht. Das Feld bleibt
+         * nur stehen, um die alte Einstellung einmal zu übernehmen; im Menü taucht
          * es nicht mehr auf.
          */
         @Expose
@@ -10770,7 +10770,7 @@ public class ModConfig extends Config {
 
         /**
          * Bis 2.12.6 ein eigener Reiter "Pet" im HUD; seit 2.12.7 steht der Kasten unter Inventory > Pets > Pet panel ({@link PetsCategory#petHud}). Dieses Feld gibt es nur noch,
-         * damit alte Dateien gelesen werden koennen ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um, danach ist es leer und wird nicht mehr gespeichert.
+         * damit alte Dateien gelesen werden können ({@link ModConfig#migrateInventoryGroups}); was dort steht, zieht einmal um, danach ist es leer und wird nicht mehr gespeichert.
          */
         @Expose
         public PetHudCategory pet = null;
@@ -10781,16 +10781,16 @@ public class ModConfig extends Config {
 
         /**
          * Je Kasten die Gebiete, in denen er erscheinen darf. Leere oder fehlende Liste
-         * heisst: die eingebaute Vorgabe gilt (Safari-Kaesten nur auf der Safari, der Rest
-         * ueberall). Eingestellt wird das im HUD-Editor, Knopf "Areas".
+         * heißt: die eingebaute Vorgabe gilt (Safari-Kästen nur auf der Safari, der Rest
+         * überall). Eingestellt wird das im HUD-Editor, Knopf "Areas".
          *
-         * Bewusst eine Tabelle statt je Kasten ein Feld: neue Kaesten brauchen dann keine
+         * Bewusst eine Tabelle statt je Kasten ein Feld: neue Kästen brauchen dann keine
          * neue Einstellung, sie stehen sofort mit drin.
          */
         @Expose
         public Map<String, List<String>> panelAreas = new HashMap<>();
 
-        /** Die Liste eines Kastens, immer vorhanden - zum Bearbeiten im Waehler */
+        /** Die Liste eines Kastens, immer vorhanden - zum Bearbeiten im Wähler */
         public List<String> areasFor(String panel) {
             if (panelAreas == null) panelAreas = new HashMap<>();
             return panelAreas.computeIfAbsent(panel, key -> new ArrayList<>());
@@ -10799,8 +10799,8 @@ public class ModConfig extends Config {
         /**
          * Wann ein Kasten zu sehen ist: draussen, bei offenem Fenster, oder immer.
          *
-         * Gedacht fuer Kaesten, die nur beim Blick ins Inventar interessieren - eine
-         * Aufstellung, die im Kampf nur Platz wegnimmt, gehoert nicht dauernd aufs Bild.
+         * Gedacht für Kästen, die nur beim Blick ins Inventar interessieren - eine
+         * Aufstellung, die im Kampf nur Platz wegnimmt, gehört nicht dauernd aufs Bild.
          */
         public enum HudWhen {
             ALWAYS("Always"), WORLD("Outside only"), INVENTORY("Inventory only");
@@ -10818,7 +10818,7 @@ public class ModConfig extends Config {
 
         /**
          * Die Vorgabe eines Kastens, solange keine eigene Wahl gespeichert ist: fast alle immer, die Karte der Plots nur bei offenem Fenster (Wunsch des Users, 28.11.: "die
-         * Plots standardmaessig nur im Garten und nur wenn das Inventar offen ist"; im Garten steht sie ohnehin nur dort). Der Name ist der des Kastens ({@code SafariHud.Panel#name()}).
+         * Plots standardmäßig nur im Garten und nur wenn das Inventar offen ist"; im Garten steht sie ohnehin nur dort). Der Name ist der des Kastens ({@code SafariHud.Panel#name()}).
          */
         public static HudWhen defaultWhen(String panel) {
             return "GARDEN_PLOTS".equals(panel) ? HudWhen.INVENTORY : HudWhen.ALWAYS;
@@ -10835,14 +10835,14 @@ public class ModConfig extends Config {
             }
         }
 
-        /** Die Wahl speichern; ist es die Vorgabe des Kastens, faellt der Eintrag weg (so bleibt eine spaetere Aenderung der Vorgabe wirksam) */
+        /** Die Wahl speichern; ist es die Vorgabe des Kastens, fällt der Eintrag weg (so bleibt eine spätere Änderung der Vorgabe wirksam) */
         public void setWhen(String panel, HudWhen when) {
             if (panelWhen == null) panelWhen = new HashMap<>();
             if (when == defaultWhen(panel)) panelWhen.remove(panel);
             else panelWhen.put(panel, when.name());
         }
 
-        /** Darf der Kasten hier erscheinen? Null heisst: keine eigene Wahl getroffen */
+        /** Darf der Kasten hier erscheinen? Null heißt: keine eigene Wahl getroffen */
         public Boolean allowsHere(String panel, String area) {
             if (panelAreas == null) return null;
             return AreaFilter.allows(panelAreas.get(panel), area);
@@ -10854,7 +10854,7 @@ public class ModConfig extends Config {
         public boolean glowingHudText = false;
 
         /**
-         * Fettdruck fuer die Zahlen in den Kaesten (Betraege, Preise, Summen) - nur beim Anzeigen, nie im Wert selbst: Chat, Befehle und
+         * Fettdruck für die Zahlen in den Kästen (Beträge, Preise, Summen) - nur beim Anzeigen, nie im Wert selbst: Chat, Befehle und
          * Party-Meldungen bekommen weiter den schlichten Text. Von Haus aus an; ein boolean braucht beim Laden keine Reparatur (fehlt das Feld
          * in einer alten Datei, gilt die Vorgabe).
          */
@@ -10864,8 +10864,8 @@ public class ModConfig extends Config {
         public boolean boldNumbers = true;
 
         /**
-         * Bis 2.4.8 war das Leuchten von Haus aus an und kostete bei grossen Panels die Haelfte der Spielzeit; seit 2.4.9 ist es von Haus aus aus.
-         * Eine alte Datei traegt noch das alte "an" (die Vorgabe wurde mitgeschrieben): {@link ModConfig#migrateHudGlow} stellt es einmal auf aus.
+         * Bis 2.4.8 war das Leuchten von Haus aus an und kostete bei großen Panels die Hälfte der Spielzeit; seit 2.4.9 ist es von Haus aus aus.
+         * Eine alte Datei trägt noch das alte "an" (die Vorgabe wurde mitgeschrieben): {@link ModConfig#migrateHudGlow} stellt es einmal auf aus.
          */
         @Expose
         public boolean glowDefaultMoved = false;
@@ -10984,17 +10984,17 @@ public class ModConfig extends Config {
         @Category(name = "Safari extras", desc = "Safari helpers: the shiny alert and the Hideyho finder.")
         public SafariSecretCategory safari = new SafariSecretCategory();
 
-        /** Dasselbe fuer den Schacht: was hier steht, steht hier mit Absicht */
+        /** Dasselbe für den Schacht: was hier steht, steht hier mit Absicht */
         @Expose
         @Category(name = "Mineshaft extras", desc = "Mineshaft helper: corpses recognised across the whole render distance.")
         public MineshaftSecretCategory mineshaft = new MineshaftSecretCategory();
 
-        /** Bis 1.1.17 lagen die drei Werte direkt hier; sie werden einmal in den Unterreiter uebernommen */
+        /** Bis 1.1.17 lagen die drei Werte direkt hier; sie werden einmal in den Unterreiter übernommen */
         @Expose @SerializedName("shinyAlert") public Boolean legacyShinyAlert = null;
         @Expose @SerializedName("shinyColour") public String legacyShinyColour = null;
         @Expose @SerializedName("hideyhoFinder") public Boolean legacyHideyhoFinder = null;
 
-        /** Einmalige Uebernahme des Shiny-Schalters aus dem Safari-Reiter */
+        /** Einmalige Übernahme des Shiny-Schalters aus dem Safari-Reiter */
         @Expose
         public boolean shinyMoved = false;
 
@@ -11005,7 +11005,7 @@ public class ModConfig extends Config {
             public transient String about = "";
 
             /**
-             * Die Leichen ueber die ganze Sichtweite erkennen.
+             * Die Leichen über die ganze Sichtweite erkennen.
              *
              * Der Scanner liest den Helm eines Armorstands, und ein Armorstand ist geladen,
              * lange bevor man ihn erkennen kann. Am anderen Ende des Schachts steht damit die
@@ -11030,7 +11030,7 @@ public class ModConfig extends Config {
             @ConfigEditorColour
             public String shinyColour = ColourText.ofRgb(0xFFD700);
 
-            /** Das Design des SHINY-Banners - gewaehlt im Sandkasten (Liste "Use for") */
+            /** Das Design des SHINY-Banners - gewählt im Sandkasten (Liste "Use for") */
             @Expose
             public String shinyBannerDesign = BannerDesign.ALERT_BAND_LONG;
 
@@ -11039,7 +11039,7 @@ public class ModConfig extends Config {
             @ConfigEditorBoolean
             public boolean hideyhoFinder = false;
 
-            /** Einmalig: der Shiny-Alarm ist ab 1.1.18 fuer alle an, auch in alten Dateien */
+            /** Einmalig: der Shiny-Alarm ist ab 1.1.18 für alle an, auch in alten Dateien */
             @Expose
             public boolean defaultOnApplied = false;
         }
@@ -11062,11 +11062,11 @@ public class ModConfig extends Config {
         @Expose
         public List<ChatRule> chatRules = new ArrayList<>();
 
-        /** Das Design der Banner aller Chatregeln - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design der Banner aller Chatregeln - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String announcementDesign = BannerDesign.ALERT_BAND;
 
-        /** Beim Spielen entdeckte Gebietsnamen. Ergaenzt den festen Grundstock in KnownAreas */
+        /** Beim Spielen entdeckte Gebietsnamen. Ergänzt den festen Grundstock in KnownAreas */
         @Expose
         public List<String> discoveredAreas = new ArrayList<>();
 
@@ -11085,7 +11085,7 @@ public class ModConfig extends Config {
         public transient Runnable openSoundSettings = () -> {
         };
 
-        /** Dateiname -> Lautstaerke in Prozent (0 bis 99). Nur Dateien, die von 100 abweichen; siehe SoundVolumes */
+        /** Dateiname -> Lautstärke in Prozent (0 bis 99). Nur Dateien, die von 100 abweichen; siehe SoundVolumes */
         @Expose
         public Map<String, Integer> soundVolumes = new HashMap<>();
 
@@ -11114,10 +11114,10 @@ public class ModConfig extends Config {
         public ReminderCategory reminder = new ReminderCategory();
 
         /**
-         * Die uebernommene Schwelle aus den alten Chatregeln.
+         * Die übernommene Schwelle aus den alten Chatregeln.
          *
-         * Damit die Uebernahme genau einmal laeuft: ohne die Marke wuerde eine spaeter
-         * von Hand geaenderte Schwelle beim naechsten Start wieder ueberschrieben.
+         * Damit die Übernahme genau einmal läuft: ohne die Marke würde eine später
+         * von Hand geänderte Schwelle beim nächsten Start wieder überschrieben.
          */
         @Expose
         public boolean valueAlertMigrated = false;
@@ -11139,9 +11139,9 @@ public class ModConfig extends Config {
         /**
          * Was geschieht, wenn mehrere Funde gleichzeitig kommen.
          *
-         * Aus einem Nucleus-Bundle fallen vier, fuenf Sachen auf einmal. Frueher hielt
-         * die Einblendung nur einen einzigen Zustand: Jeder neue Fund ueberschrieb den
-         * laufenden, und uebrig blieb, wen die Reihenfolge zufaellig zuletzt brachte -
+         * Aus einem Nucleus-Bundle fallen vier, fünf Sachen auf einmal. Früher hielt
+         * die Einblendung nur einen einzigen Zustand: Jeder neue Fund überschrieb den
+         * laufenden, und übrig blieb, wen die Reihenfolge zufällig zuletzt brachte -
          * nicht etwa der wertvollste.
          */
         public enum MultiDrop {
@@ -11162,26 +11162,26 @@ public class ModConfig extends Config {
         @ConfigEditorDropdown
         public MultiDrop multiDrop = MultiDrop.CHEAP_FIRST;
 
-        /** Alle Designs, die Vorlagen eingeschlossen. Name ist der Schluessel */
+        /** Alle Designs, die Vorlagen eingeschlossen. Name ist der Schlüssel */
         @Expose
         public List<BannerDesign> designs = new ArrayList<>();
 
         /**
          * Welche Vorlagen schon einmal angelegt wurden.
          *
-         * Ohne diese Liste bekaeme neue Vorlagen nur, wer die Mod zum ersten Mal
+         * Ohne diese Liste bekäme neue Vorlagen nur, wer die Mod zum ersten Mal
          * startet - angelegt wurden sie bisher allein, wenn die Designliste leer war.
-         * Mit ihr kommt jede neue Vorlage einmal dazu, und wer sie loescht, ist sie
+         * Mit ihr kommt jede neue Vorlage einmal dazu, und wer sie löscht, ist sie
          * dauerhaft los.
          */
         @Expose
         public List<String> seededPresets = null;
 
-        /** Die Vorlage "Plain catch" ist einmal von 1.4x auf 2.4x vergroessert worden */
+        /** Die Vorlage "Plain catch" ist einmal von 1.4x auf 2.4x vergrößert worden */
         @Expose
         public boolean plainCatchResized = false;
 
-        /** Alte Ablage bis 1.1.16: Ort und Farbe je Stil. Nur noch fuer die Uebernahme */
+        /** Alte Ablage bis 1.1.16: Ort und Farbe je Stil. Nur noch für die Übernahme */
         @Expose
         public Map<String, BannerLook> looks = null;
 
@@ -11211,13 +11211,13 @@ public class ModConfig extends Config {
     }
 
     /**
-     * Erinnerungen. Der Kuchen-Alarm aus RiccioFishingUtils, ergaenzt um den anklickbaren Text, der
+     * Erinnerungen. Der Kuchen-Alarm aus RiccioFishingUtils, ergänzt um den anklickbaren Text, der
      * zum Kuchenholen teleportiert, und der Alarm vor der Dark Auction.
      *
-     * Jede Erinnerung hat ihre eigene Klappe. Ein Unterreiter in der Baumansicht waere schoener,
+     * Jede Erinnerung hat ihre eigene Klappe. Ein Unterreiter in der Baumansicht wäre schöner,
      * geht aber nicht: MoulConfig kennt zwei Ebenen (Reiter und Unterreiter), und Reminder ist selbst
      * schon ein Unterreiter von Alerts - ein dritter Schritt bricht mit "double recursive sub category"
-     * ab und das Fenster oeffnet sich gar nicht.
+     * ab und das Fenster öffnet sich gar nicht.
      */
     public static class ReminderCategory {
 
@@ -11283,7 +11283,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 51)
         public boolean darkAuctionBanner = true;
 
-        /** Das Design des Banners - gewaehlt im Sandkasten (Liste "Use for") */
+        /** Das Design des Banners - gewählt im Sandkasten (Liste "Use for") */
         @Expose
         public String darkAuctionBannerDesign = BannerDesign.ALERT_BAND;
 
@@ -11330,7 +11330,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 81)
         public int darkAuctionHudSeconds = 30;
 
-        // Lage des Kastens, gesetzt ueber /shoki hud
+        // Lage des Kastens, gesetzt über /shoki hud
         @Expose
         public float darkAuctionHudX = 0.75f;
         @Expose
@@ -11341,8 +11341,8 @@ public class ModConfig extends Config {
         public float darkAuctionHudAlpha = HUD_BACKGROUND;
 
         // Bis 1.15.14 stand hier auch die Warnung vor vollen Pest-Fallen. Sie wohnt jetzt unter
-        // Garden > Traps; diese Felder gibt es nur noch, damit alte Dateien gelesen werden koennen
-        // (siehe migratePestTraps). Sind sie uebernommen, stehen sie auf null und werden nicht mehr
+        // Garden > Traps; diese Felder gibt es nur noch, damit alte Dateien gelesen werden können
+        // (siehe migratePestTraps). Sind sie übernommen, stehen sie auf null und werden nicht mehr
         // geschrieben
         @Expose
         public Boolean pestTrapAlert = null;
@@ -11367,9 +11367,9 @@ public class ModConfig extends Config {
     /**
      * Seltene Funde aus dem Chat: drei Stufen und das Teilen.
      *
-     * Ein Fund loest nur die hoechste Stufe aus, die er erreicht: wer 50M findet,
-     * bekommt den 50M-Alarm und nicht zusaetzlich die beiden darunter. Die Stufen
-     * duerfen in beliebiger Reihenfolge stehen - gezaehlt wird nach Schwelle, nicht
+     * Ein Fund löst nur die höchste Stufe aus, die er erreicht: wer 50M findet,
+     * bekommt den 50M-Alarm und nicht zusätzlich die beiden darunter. Die Stufen
+     * dürfen in beliebiger Reihenfolge stehen - gezählt wird nach Schwelle, nicht
      * nach Nummer.
      *
      * Die Felder wiederholen sich dreimal, weil MoulConfig nur flache Felder in
@@ -11386,28 +11386,28 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         /**
-         * Der zweite Weg zum Fund: nachsehen statt zuhoeren.
+         * Der zweite Weg zum Fund: nachsehen statt zuhören.
          *
-         * Hypixel meldet nicht jeden Fund. Was ohne Zeile ins Inventar faellt, sieht
+         * Hypixel meldet nicht jeden Fund. Was ohne Zeile ins Inventar fällt, sieht
          * der Chat nie - und damit auch dieser Alarm nicht. Mit diesem Schalter wird
-         * zusaetzlich das Inventar beobachtet; die Stufen gelten unveraendert, es
-         * kommt also nur durch, was ohnehin teuer genug waere.
+         * zusätzlich das Inventar beobachtet; die Stufen gelten unverändert, es
+         * kommt also nur durch, was ohnehin teuer genug wäre.
          *
          * An Vorgabe, seit 1.7.12. Aus war es die Vorsicht, das Verhalten nicht ohne
-         * Ansage zu aendern - gekostet hat sie genau den Fall, fuer den der Schalter
-         * gebaut wurde: Ein geangelter Moby-Duck, 1,4M im Auktionshaus, loeste keinen
+         * Ansage zu ändern - gekostet hat sie genau den Fall, für den der Schalter
+         * gebaut wurde: Ein geangelter Moby-Duck, 1,4M im Auktionshaus, löste keinen
          * Alarm aus, weil Hypixel dazu keine Zeile schreibt. Wer den Alarm anmacht,
-         * will teure Funde sehen und nicht wissen muessen, welche davon Hypixel
-         * ankuendigt. Die Stufen entscheiden weiter, es kommt also nur durch, was
+         * will teure Funde sehen und nicht wissen müssen, welche davon Hypixel
+         * ankündigt. Die Stufen entscheiden weiter, es kommt also nur durch, was
          * ohnehin teuer genug ist.
          */
         /**
          * Wie oft die Vorgabe schon durchgesetzt wurde.
          *
-         * Eine geaenderte Vorgabe hilft nur neuen Dateien: Wer den Schalter schon einmal
-         * gespeichert hatte - und das tut jede Fassung, die das Feld kannte -, behaelt
+         * Eine geänderte Vorgabe hilft nur neuen Dateien: Wer den Schalter schon einmal
+         * gespeichert hatte - und das tut jede Fassung, die das Feld kannte -, behält
          * die alte Null. Genau das war der gemeldete Fall. Deshalb wird die Umstellung
-         * einmal aktiv nachgezogen; wer sie danach selbst ausmacht, behaelt das.
+         * einmal aktiv nachgezogen; wer sie danach selbst ausmacht, behält das.
          */
         @Expose
         public int watchVersion = 0;
@@ -11431,11 +11431,11 @@ public class ModConfig extends Config {
          * Ob der Bazaar dauernd frisch geholt wird oder nur beim Hinsehen.
          *
          * Hypixel setzt den Bazaar alle zwanzig Sekunden neu, und komprimiert sind es
-         * vierhundertachtzig Kilobyte - alle fuenfzehn Sekunden macht das etwa
-         * hundert Megabyte in der Stunde. Fuer die Profit-Fenster lohnt sich das,
-         * solange man hineinsieht; rund um die Uhr fuer jeden Fund im Chat ist es
-         * viel Verkehr fuer wenig: In zehn Minuten bewegt sich ein Bazaar-Preis
-         * meist um Prozente, und ob ein Fund 41 oder 42 Millionen wert ist, aendert
+         * vierhundertachtzig Kilobyte - alle fünfzehn Sekunden macht das etwa
+         * hundert Megabyte in der Stunde. Für die Profit-Fenster lohnt sich das,
+         * solange man hineinsieht; rund um die Uhr für jeden Fund im Chat ist es
+         * viel Verkehr für wenig: In zehn Minuten bewegt sich ein Bazaar-Preis
+         * meist um Prozente, und ob ein Fund 41 oder 42 Millionen wert ist, ändert
          * an der Meldung nichts.
          *
          * Wer die Genauigkeit trotzdem will, schaltet es hier ein.
@@ -11446,10 +11446,10 @@ public class ModConfig extends Config {
         public boolean liveBazaarAlways = false;
 
         /**
-         * Was geschieht, wenn zwei Funde fast zugleich einen Ton ausloesen (ein Beutebuendel, zwei Zeilen hintereinander).
+         * Was geschieht, wenn zwei Funde fast zugleich einen Ton auslösen (ein Beutebündel, zwei Zeilen hintereinander).
          *
-         * Seit 2.1.6 hat jede Stufe ihren eigenen Kanal, die Toene liegen also uebereinander; frueher schnitt der zweite den ersten ab.
-         * Nacheinander heisst: die Schlange sammelt kurz, spielt die hoechste Stufe zuerst und die naechste erst, wenn die laufende
+         * Seit 2.1.6 hat jede Stufe ihren eigenen Kanal, die Töne liegen also übereinander; früher schnitt der zweite den ersten ab.
+         * Nacheinander heißt: die Schlange sammelt kurz, spielt die höchste Stufe zuerst und die nächste erst, wenn die laufende
          * zu Ende ist. Der Farb-Alarm geht allen Stufen vor.
          */
         public enum SoundOrder {
@@ -11474,8 +11474,8 @@ public class ModConfig extends Config {
         public SoundOrder soundOrder = SoundOrder.RICH_FIRST;
 
         /**
-         * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
-         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
+         * Nur zum Auf- und Zuklappen. MoulConfig hält den Zustand selbst und schreibt
+         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf hängen
          */
         @ConfigOption(name = "Dye alert", desc = "Gives dyes their own alert whatever their price, skipping the tiers, since a dye's worth says little.")
         @ConfigEditorAccordion(id = 26)
@@ -11540,8 +11540,8 @@ public class ModConfig extends Config {
 
 
         /**
-         * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
-         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
+         * Nur zum Auf- und Zuklappen. MoulConfig hält den Zustand selbst und schreibt
+         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf hängen
          */
         @ConfigOption(name = "Tier 1", desc = "From the threshold below up. A drop that also clears a higher tier fires only that one.")
         @ConfigEditorAccordion(id = 21)
@@ -11571,7 +11571,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 21)
         public String tier1Design = "Classic band";
 
-        /** Alte Ablage bis 1.1.16, nur fuer die Uebernahme */
+        /** Alte Ablage bis 1.1.16, nur für die Übernahme */
         @Expose
         public String tier1Style = null;
 
@@ -11604,8 +11604,8 @@ public class ModConfig extends Config {
         };
 
         /**
-         * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
-         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
+         * Nur zum Auf- und Zuklappen. MoulConfig hält den Zustand selbst und schreibt
+         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf hängen
          */
         @ConfigOption(name = "Tier 2", desc = "From the threshold below up. A drop that also clears a higher tier fires only that one.")
         @ConfigEditorAccordion(id = 22)
@@ -11635,7 +11635,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 22)
         public String tier2Design = "Classic band";
 
-        /** Alte Ablage bis 1.1.16, nur fuer die Uebernahme */
+        /** Alte Ablage bis 1.1.16, nur für die Übernahme */
         @Expose
         public String tier2Style = null;
 
@@ -11668,8 +11668,8 @@ public class ModConfig extends Config {
         };
 
         /**
-         * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
-         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
+         * Nur zum Auf- und Zuklappen. MoulConfig hält den Zustand selbst und schreibt
+         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf hängen
          */
         @ConfigOption(name = "Tier 3", desc = "From the threshold below up. A drop that also clears a higher tier fires only that one.")
         @ConfigEditorAccordion(id = 23)
@@ -11700,7 +11700,7 @@ public class ModConfig extends Config {
         public String tier3Design = "Classic band";
 
 
-        /** Alte Ablage bis 1.1.16, nur fuer die Uebernahme */
+        /** Alte Ablage bis 1.1.16, nur für die Übernahme */
         @Expose
         public String tier3Style = null;
 
@@ -11733,8 +11733,8 @@ public class ModConfig extends Config {
         };
 
         /**
-         * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
-         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
+         * Nur zum Auf- und Zuklappen. MoulConfig hält den Zustand selbst und schreibt
+         * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf hängen
          */
         @ConfigOption(name = "Tier 4", desc = "The top tier. From the threshold below up; a drop that reaches it fires only this one.")
         @ConfigEditorAccordion(id = 25)
@@ -11850,11 +11850,11 @@ public class ModConfig extends Config {
         public boolean dyeShareGuild = false;
 
         /**
-         * Ob die Kanaele fuer Farben schon uebernommen sind.
+         * Ob die Kanäle für Farben schon übernommen sind.
          *
          * Bis dahin folgte eine Farbe den Schaltern Party und Guild der Drops. Wer das so
          * eingestellt hatte, soll es behalten: Beim ersten Laden werden diese Schalter
-         * einmal kopiert. Danach sind beide Seiten unabhaengig.
+         * einmal kopiert. Danach sind beide Seiten unabhängig.
          */
         @Expose
         public boolean dyeChannelsMigrated = false;
@@ -11906,7 +11906,7 @@ public class ModConfig extends Config {
             return own == null || own.isBlank() ? shareTemplate : own;
         }
 
-        /** Die Farbe einer Stufe, wenn keine eigene gewaehlt ist: gruen, gold, violett */
+        /** Die Farbe einer Stufe, wenn keine eigene gewählt ist: grün, gold, violett */
         public static int defaultTierColour(int tier) {
             return switch (tier) {
                 case 1 -> 0x55FF55;
@@ -11920,7 +11920,7 @@ public class ModConfig extends Config {
          *
          * Die vierte Stufe fehlte hier, als sie dazukam: Gelesen und geschrieben wurde
          * bei ihr die dritte. Damit zog Stufe 4 im Spiel ein Design, das der Sandbox
-         * nie zugewiesen hatte, und wer ihr eines gab, aenderte in Wahrheit Stufe 3.
+         * nie zugewiesen hatte, und wer ihr eines gab, änderte in Wahrheit Stufe 3.
          */
         public String designFor(int tier) {
             return switch (tier) {
@@ -11954,7 +11954,7 @@ public class ModConfig extends Config {
             };
         }
 
-        /** So viele Stufen gibt es - damit niemand anderswo wieder bei drei aufhoert */
+        /** So viele Stufen gibt es - damit niemand anderswo wieder bei drei aufhört */
         public static final int TIERS = 4;
 
         public List<Tier> tiers() {
@@ -12039,7 +12039,7 @@ public class ModConfig extends Config {
          * Lag bis 1.1.0 hier und steht jetzt im Reiter HUD.
          *
          * Bleibt als leeres Fach stehen, damit ein ausgeschaltetes Leuchten beim
-         * Umzug nicht wieder angeht. Ohne Anzeige, nur zum Uebernehmen.
+         * Umzug nicht wieder angeht. Ohne Anzeige, nur zum Übernehmen.
          */
         @Expose
         public Boolean glowingHudText = null;
@@ -12099,8 +12099,8 @@ public class ModConfig extends Config {
         public boolean showNestCount = true;
 
         // ==========================================
-        // Gemerkter Contest-Stand. Die Tab-Liste fuehrt ihn nur am Ort des Contests,
-        // angezeigt werden soll er ueberall - also hier ablegen und fortschreiben
+        // Gemerkter Contest-Stand. Die Tab-Liste führt ihn nur am Ort des Contests,
+        // angezeigt werden soll er überall - also hier ablegen und fortschreiben
         // ==========================================
         @Expose
         public String contestBracket = "";
@@ -12108,10 +12108,10 @@ public class ModConfig extends Config {
         public int contestAmount = 0;
         @Expose
         public String contestNext = "";
-        /** Die gelernte Schwelle des naechsten Brackets, nicht der Abstand dorthin */
+        /** Die gelernte Schwelle des nächsten Brackets, nicht der Abstand dorthin */
         @Expose
         public int contestNextThreshold = 0;
-        /** SkyBlock-Datum, zu dem dieser Stand gehoert, etwa "Winter 7th" */
+        /** SkyBlock-Datum, zu dem dieser Stand gehört, etwa "Winter 7th" */
         @Expose
         public String contestDate = "";
         /** Tag, an dem schon gewarnt wurde - damit der Ton einmal kommt und nicht dauernd */
@@ -12122,9 +12122,9 @@ public class ModConfig extends Config {
         /**
          * Wann die laufende Phase endet, als echter Zeitpunkt.
          *
-         * Nicht als Restwert: eine Restzeit muesste staendig nachgezogen werden und
-         * rastet dabei auf die grobe Quelle ein. Ein fester Endzeitpunkt laesst sich
-         * dagegen einfach abziehen, und der Countdown laeuft glatt.
+         * Nicht als Restwert: eine Restzeit müsste ständig nachgezogen werden und
+         * rastet dabei auf die grobe Quelle ein. Ein fester Endzeitpunkt lässt sich
+         * dagegen einfach abziehen, und der Countdown läuft glatt.
          */
         @Expose
         public long contestEndsAt = 0L;
@@ -12132,7 +12132,7 @@ public class ModConfig extends Config {
         @Expose
         public boolean contestRunning = true;
 
-        // Lage als Anteil der Bildschirmgroesse, damit sie jede Aufloesung ueberlebt
+        // Lage als Anteil der Bildschirmgröße, damit sie jede Auflösung überlebt
         @Expose
         public float progressHudX = 0.01f;
         @Expose
@@ -12194,7 +12194,7 @@ public class ModConfig extends Config {
         public transient Runnable testShinyCallSound = () -> {
         };
 
-        // Werte ohne eigene Zeile. Gesetzt wird alles ueber MarkerSettingsScreen
+        // Werte ohne eigene Zeile. Gesetzt wird alles über MarkerSettingsScreen
         // ==========================================
 
         @Expose
@@ -12211,7 +12211,7 @@ public class ModConfig extends Config {
         public boolean highlightSafariWalls = true;
         /**
          * Safari-Marker nur zeigen, wenn man im passenden Biom steht.
-         * Betrifft Waende (Cavern / Icy) und Rockmite Mounds (Cavern). Abschaltbar.
+         * Betrifft Wände (Cavern / Icy) und Rockmite Mounds (Cavern). Abschaltbar.
          */
         @Expose
         public boolean safariBiomeOnly = true;

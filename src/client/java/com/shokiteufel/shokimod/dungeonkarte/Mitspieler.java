@@ -8,14 +8,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Mitspieler eines Dungeons - auch die, die nicht in der Naehe stehen. Das Spiel kennt nur Spieler, die im Sichtbereich geladen sind; wer
+ * Die Mitspieler eines Dungeons - auch die, die nicht in der Nähe stehen. Das Spiel kennt nur Spieler, die im Sichtbereich geladen sind; wer
  * weiter weg ist, fehlte deshalb auf der Funny Map. Hypixel legt aber alle Mitspieler als Markierungen in die Karte im Hotbar-Platz 9 (die
- * Kopf-Pfeile der gewoehnlichen Karte). Von dort kommt ihr Ort, wie bei NoammAddons (CC0, {@code MapUpdater.updatePlayers}):
+ * Kopf-Pfeile der gewöhnlichen Karte). Von dort kommt ihr Ort, wie bei NoammAddons (CC0, {@code MapUpdater.updatePlayers}):
  * <ul>
  *   <li>Die Mitspieler stehen in der Tab-Liste ("[420] [MVP+] Name (Mage XXV)", "(DEAD)" statt der Klasse bei einem Toten), in der
  *       Reihenfolge, in der sie zuerst dort erschienen.</li>
- *   <li>Die Markierung "player-N" der Karte gehoert dem N-ten <b>lebenden</b> Mitspieler ohne einen selbst (N ist die letzte Ziffer ihres
- *       Schluessels); die Markierung vom Typ Rahmen ist man selbst.</li>
+ *   <li>Die Markierung "player-N" der Karte gehört dem N-ten <b>lebenden</b> Mitspieler ohne einen selbst (N ist die letzte Ziffer ihres
+ *       Schlüssels); die Markierung vom Typ Rahmen ist man selbst.</li>
  *   <li>Ort und Blickrichtung: Kartenpunkt = (x + 128) / 2, Drehung = rot * 22,5 Grad.</li>
  * </ul>
  * Die Karte kommt nur ein paar Mal je Sekunde; damit ein Kopf nicht ruckt, geht er in 350 ms vom alten zum neuen Ort (wie bei Noamm).
@@ -38,7 +38,7 @@ public final class Mitspieler {
     public record Marke(boolean rahmen, int x, int y, int rot) {
     }
 
-    /** Ein Mitspieler: Name, Zustand und der Ort (Welt, Bloecke) und die Blickrichtung (Grad) aus der Karte */
+    /** Ein Mitspieler: Name, Zustand und der Ort (Welt, Blöcke) und die Blickrichtung (Grad) aus der Karte */
     public static final class Eintrag {
         public final String name;
         public boolean tot;
@@ -56,7 +56,7 @@ public final class Mitspieler {
         public float x;
         public float z;
         public float gier;
-        /** Wofuer das Bild des Kopfes gelesen wurde und wann - das Bild kommt aus der Spielerliste und aendert sich selten */
+        /** Wofür das Bild des Kopfes gelesen wurde und wann - das Bild kommt aus der Spielerliste und ändert sich selten */
         public Object haut;
         public long hautGelesen;
 
@@ -87,7 +87,7 @@ public final class Mitspieler {
             start = jetzt;
         }
 
-        /** Setzt {@link #x}, {@link #z} und {@link #gier} fuer den Zeitpunkt {@code jetzt} (Nanosekunden) */
+        /** Setzt {@link #x}, {@link #z} und {@link #gier} für den Zeitpunkt {@code jetzt} (Nanosekunden) */
         public void fortschreiben(long jetzt) {
             if (!hatOrt) return;
             float p = Math.min(1f, Math.max(0f, (jetzt - start) / (float) GLEITEN_NANOS));
@@ -97,7 +97,7 @@ public final class Mitspieler {
         }
     }
 
-    /** Der Winkelunterschied in Grad auf dem kuerzesten Weg: -180 bis 180 */
+    /** Der Winkelunterschied in Grad auf dem kürzesten Weg: -180 bis 180 */
     static float kuerzesterWinkel(float unterschied) {
         float u = unterschied % 360f;
         if (u >= 180f) u -= 360f;
@@ -141,7 +141,7 @@ public final class Mitspieler {
     /**
      * Die Markierungen der Karte den Mitspielern zuordnen und ihre Orte setzen.
      *
-     * @param marken Schluessel ("player-0" ...) -> Markierung, in der Reihenfolge der Karte
+     * @param marken Schlüssel ("player-0" ...) -> Markierung, in der Reihenfolge der Karte
      * @param k      die Eichung der Karte; ohne sie ist kein Ort zu rechnen
      * @param jetzt  Nanosekunden (System.nanoTime)
      * @return wie vielen Mitspielern ein Ort gegeben wurde
@@ -169,7 +169,7 @@ public final class Mitspieler {
         return gesetzt;
     }
 
-    /** Die Weltkoordinate (Bloecke, x) eines Kartenpunkts: die Umkehrung dessen, wie die Karte die Welt abbildet (Raumgroesse plus 4 Punkte je 32 Bloecke) */
+    /** Die Weltkoordinate (Blöcke, x) eines Kartenpunkts: die Umkehrung dessen, wie die Karte die Welt abbildet (Raumgröße plus 4 Punkte je 32 Blöcke) */
     static float weltX(int kartenPunkt, KartenLeser.Kalibrierung k) {
         return (kartenPunkt - KartenGeometrie.noammEcke(k.startX())) / malFaktor(k) + Raster.START - 15;
     }
@@ -183,9 +183,9 @@ public final class Mitspieler {
         return (k.raumGroesse() + 4f) / Raster.RAUM;
     }
 
-    // ------------------------------------------------------------------ Zugriff fuer die Anzeige
+    // ------------------------------------------------------------------ Zugriff für die Anzeige
 
-    /** Die Mitspieler in der Reihenfolge der Tab-Liste (nicht aendern) */
+    /** Die Mitspieler in der Reihenfolge der Tab-Liste (nicht ändern) */
     public static List<Eintrag> eintraege() {
         return TEAM_ANSICHT;
     }

@@ -21,14 +21,14 @@ import static com.shokiteufel.shokimod.chat.CommandSuggestionTree.parent;
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TabCompleteConfig}, {@code TabComplete}, {@code PlayerTabComplete}, {@code WarpTabComplete}, {@code
  * GetFromSacksTabComplete}, {@code ShowItemTabComplete}, {@code ViewRecipeCommand}, {@code AbiphoneFeatures}, {@code StashCompact}, {@code PartyCommands}). Von dort
  * stammen die Regeln: welche Befehle etwas bekommen, welche Unterbefehle es zu {@code /p}, {@code /f} und {@code /g} gibt, wo Spielernamen stehen und aus welchen
- * Quellen sie kommen (Insel, Freunde, beste Freunde, Party, Gilde; jede hinter ihrem Schalter), dass {@code /show} die Plaetze ("item", "helmet" ...) nennt und
- * {@code /viewstash} "item" und "material", dass {@code /gfs} Namen enthaelt statt anfaengt und dass {@code /viewrecipe} nur Gegenstaende mit Rezept nennt. Die
+ * Quellen sie kommen (Insel, Freunde, beste Freunde, Party, Gilde; jede hinter ihrem Schalter), dass {@code /show} die Plätze ("item", "helmet" ...) nennt und
+ * {@code /viewstash} "item" und "material", dass {@code /gfs} Namen enthält statt anfängt und dass {@code /viewrecipe} nur Gegenstände mit Rezept nennt. Die
  * Umsetzung ist eigene Arbeit: Java.
  *
- * <p>Abweichungen von SkyHanni: Die Spieler-Befehle bekommen ihre Woerter ({@code accept}, {@code kick}, {@code list} ...) nur, solange mindestens eine der vier
- * Spieler-Quellen (Island Players, Friends, Party, Guild) an ist - bei SkyHanni haben sie immer welche. {@code /gfs} schlaegt (seit 2.6.7 wie bei SkyHanni) die
- * Namen der Gegenstaende vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. {@code /ahs} und {@code /bz} (seit 2.8.0, Meldung des
- * Users: "bei /ahs glo werden nur Freunde vorgeschlagen und keine Items") schlagen die Namen der Gegenstaende vor ({@link SearchNames}): hinter {@code /ahs} alle der Item-Liste
+ * <p>Abweichungen von SkyHanni: Die Spieler-Befehle bekommen ihre Wörter ({@code accept}, {@code kick}, {@code list} ...) nur, solange mindestens eine der vier
+ * Spieler-Quellen (Island Players, Friends, Party, Guild) an ist - bei SkyHanni haben sie immer welche. {@code /gfs} schlägt (seit 2.6.7 wie bei SkyHanni) die
+ * Namen der Gegenstände vor, die in einen Sack passen ({@link SackItems}), mit Unterstrichen, an jeder Wortstelle. {@code /ahs} und {@code /bz} (seit 2.8.0, Meldung des
+ * Users: "bei /ahs glo werden nur Freunde vorgeschlagen und keine Items") schlagen die Namen der Gegenstände vor ({@link SearchNames}): hinter {@code /ahs} alle der Item-Liste
  * von Hypixel, hinter {@code /bz} die Waren des Basars; wie bei {@code /call} gilt der ganze Text hinter dem Befehl, weil die Namen Leerzeichen haben. Das ist keine Regel von
  * SkyHanni, sondern eigene Arbeit. Wer in einer ausgeschlossenen Quelle steht (die Party bei {@code /p invite}), fehlt in der Liste auch dann, wenn er in einer anderen
  * steht. Nicht gebaut sind "Carry Customers" und "VIP Visits": Beide brauchen Daten, die diese Mod nicht hat (die Kunden von SkyHannis
@@ -40,7 +40,7 @@ public final class TabCompleteRules {
     public record Switches(boolean warps, boolean islandPlayers, boolean friends, boolean onlyBestFriends, boolean party, boolean guild,
                            boolean gfsSack, boolean viewRecipe, boolean showItem, boolean call, boolean stashCommand, boolean vipVisits, boolean searchItems) {
 
-        /** Ist eine der vier Quellen fuer Spielernamen an? */
+        /** Ist eine der vier Quellen für Spielernamen an? */
         public boolean anyPlayerSource() {
             return islandPlayers || friends || party || guild;
         }
@@ -74,30 +74,30 @@ public final class TabCompleteRules {
         /** Die Anrufnamen der Abiphone-Kontakte */
         List<String> abiphoneContacts();
 
-        /** Die Kennungen der Gegenstaende, die ein Rezept haben ({@code /viewrecipe ...}) */
+        /** Die Kennungen der Gegenstände, die ein Rezept haben ({@code /viewrecipe ...}) */
         List<String> craftableIds();
 
-        /** Die Kennungen aller Gegenstaende (der Ersatz, solange die Rezepte hinter {@code /viewrecipe} nicht geladen sind) */
+        /** Die Kennungen aller Gegenstände (der Ersatz, solange die Rezepte hinter {@code /viewrecipe} nicht geladen sind) */
         List<String> itemIds();
 
-        /** Die Namen der Gegenstaende, die in einen Sack passen, mit Unterstrichen ("ENCHANTED_COAL") - die Vorschlaege hinter {@code /gfs} */
+        /** Die Namen der Gegenstände, die in einen Sack passen, mit Unterstrichen ("ENCHANTED_COAL") - die Vorschläge hinter {@code /gfs} */
         List<String> sackNames();
 
         /** Die Spieler mit Kuchenseelen, deren Insel man besucht ({@code /visit ...}) */
         List<String> vipVisits();
 
-        /** Die Namen aller Gegenstaende, wie Hypixels Liste sie schreibt, mit Leerzeichen ("Glowstone Dust") - die Vorschlaege hinter {@code /ahs} */
+        /** Die Namen aller Gegenstände, wie Hypixels Liste sie schreibt, mit Leerzeichen ("Glowstone Dust") - die Vorschläge hinter {@code /ahs} */
         List<String> auctionNames();
 
-        /** Die Namen der Waren des Basars, unter denen {@code /bz} sie findet (Buecher mit roemischer Zahl: "Sunset V") - die Vorschlaege hinter {@code /bz} */
+        /** Die Namen der Waren des Basars, unter denen {@code /bz} sie findet (Bücher mit römischer Zahl: "Sunset V") - die Vorschläge hinter {@code /bz} */
         List<String> bazaarNames();
     }
 
     /**
-     * Was fuer das letzte Wort vorgeschlagen wird.
+     * Was für das letzte Wort vorgeschlagen wird.
      *
-     * @param wordStart  wo das letzte Wort im getippten Text anfaengt (der Vorschlag ersetzt von dort bis zum Cursor)
-     * @param candidates die Vorschlaege
+     * @param wordStart  wo das letzte Wort im getippten Text anfängt (der Vorschlag ersetzt von dort bis zum Cursor)
+     * @param candidates die Vorschläge
      */
     public record Result(int wordStart, List<String> candidates) {
     }
@@ -118,16 +118,16 @@ public final class TabCompleteRules {
         COMMANDS = List.copyOf(all);
     }
 
-    /** Die Plaetze, die {@code /show} kennt */
+    /** Die Plätze, die {@code /show} kennt */
     static final List<String> SHOW_SLOTS = List.of("item", "helmet", "chestplate", "leggings", "boots", "necklace", "cloak", "belt", "bracelet", "gloves", "pet");
 
-    /** Hoechstens so viele Vorschlaege. Die Sack-Liste hat rund 700 Namen und soll ganz erscheinen; alles darueber (Rezepte hinter {@code /viewrecipe}) wird gekappt */
+    /** Höchstens so viele Vorschläge. Die Sack-Liste hat rund 700 Namen und soll ganz erscheinen; alles darüber (Rezepte hinter {@code /viewrecipe}) wird gekappt */
     static final int MAX_SUGGESTIONS = 1000;
 
     private TabCompleteRules() {
     }
 
-    /** Gehoert zu diesem Befehl ein Schalter, der jetzt an ist? Sonst geht der Befehl unveraendert zum Server */
+    /** Gehört zu diesem Befehl ein Schalter, der jetzt an ist? Sonst geht der Befehl unverändert zum Server */
     public static boolean handles(String command, Switches s) {
         if (command == null || s == null) return false;
         return switch (command.toLowerCase(Locale.ROOT)) {
@@ -147,11 +147,11 @@ public final class TabCompleteRules {
     }
 
     /**
-     * Die Vorschlaege zu einem Befehl.
+     * Die Vorschläge zu einem Befehl.
      *
-     * @param command der Befehl ohne Schraegstrich und ohne alles dahinter ("call", "p")
+     * @param command der Befehl ohne Schrägstrich und ohne alles dahinter ("call", "p")
      * @param typed   was hinter dem Befehl steht, bis zum Cursor ("el", "kick Pl", "" nach dem Leerzeichen)
-     * @return null, wenn dieser Befehl nichts bekommt (kein Schalter an); sonst die Vorschlaege fuer das letzte Wort, auch wenn es keine gibt
+     * @return null, wenn dieser Befehl nichts bekommt (kein Schalter an); sonst die Vorschläge für das letzte Wort, auch wenn es keine gibt
      */
     public static Result suggest(String command, String typed, Switches s, Sources src) {
         if (typed == null || !handles(command, s)) return null;
@@ -164,7 +164,7 @@ public final class TabCompleteRules {
         if (PLAYER_COMMANDS.contains(cmd)) {
             out = CommandSuggestionTree.suggest(playerTree(s, src), cmd + " " + typed);
         } else if (cmd.equals("gfs") || cmd.equals("getfromsacks")) {
-            // Wie bei SkyHanni an jeder Wortstelle: wer den Namen mit Leerzeichen tippt, bekommt zum zweiten Wort auch Vorschlaege
+            // Wie bei SkyHanni an jeder Wortstelle: wer den Namen mit Leerzeichen tippt, bekommt zum zweiten Wort auch Vorschläge
             out = containing(src.sackNames(), last);
         } else if (cmd.equals("ahs") || cmd.equals("bz")) {
             // Der ganze Text hinter dem Befehl, nicht nur das letzte Wort: Die Namen haben Leerzeichen ("Glowstone Dust"), und "/ahs glowstone d" soll sie finden. Erst die, die mit
@@ -190,7 +190,7 @@ public final class TabCompleteRules {
 
     // ---- die Spieler-Befehle ----
 
-    /** Die vier Quellen von Spielernamen, aus denen {@link #players} auswaehlt */
+    /** Die vier Quellen von Spielernamen, aus denen {@link #players} auswählt */
     private enum PlayerSource {
         FRIENDS, ISLAND, PARTY, GUILD
     }
@@ -198,8 +198,8 @@ public final class TabCompleteRules {
     /**
      * Die Namen aus den Quellen, die ihr Schalter erlaubt - ohne die ausgeschlossenen. Beste Freunde statt aller, wenn "Only Best Friends" an ist.
      *
-     * <p>Wer in einer ausgeschlossenen Quelle steht, fehlt auch dann, wenn er in einer erlaubten steht: Wer schon in der Party ist, wird fuer {@code /p invite}
-     * nicht vorgeschlagen, nur weil er auch auf der Insel ist. (SkyHanni laesst nur die Quelle weg, nicht die Namen.)
+     * <p>Wer in einer ausgeschlossenen Quelle steht, fehlt auch dann, wenn er in einer erlaubten steht: Wer schon in der Party ist, wird für {@code /p invite}
+     * nicht vorgeschlagen, nur weil er auch auf der Insel ist. (SkyHanni lässt nur die Quelle weg, nicht die Namen.)
      */
     private static List<String> players(Switches s, Sources src, Set<PlayerSource> excluded) {
         LinkedHashSet<String> out = new LinkedHashSet<>();
@@ -245,7 +245,7 @@ public final class TabCompleteRules {
                         "officerchat", "notifications", "mypermissions", "motd", "menu", "members", "log", "leave", "info", "history", "help", "discord",
                         "disband", "create", "chat", "accept"));
 
-        // Die Befehle gegen die Party gelten nur, solange die Mod jemanden in der Party kennt; "/p Name" laedt jeden ein, der nicht schon drin ist
+        // Die Befehle gegen die Party gelten nur, solange die Mod jemanden in der Party kennt; "/p Name" lädt jeden ein, der nicht schon drin ist
         Entry party = parent(List.of("p", "party"),
                 parent(List.of("accept", "invite"), lazy(() -> players(s, src, noParty))),
                 conditional(() -> !src.partyMembers().isEmpty(),

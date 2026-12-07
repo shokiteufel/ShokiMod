@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers: ein Schalter im Reiter HUD, von Haus aus an, er ueberlebt Speichern und Laden, und eine Datei von vorher (ohne das Feld) bekommt die Vorgabe -
+ * HUD > Bold numbers: ein Schalter im Reiter HUD, von Haus aus an, er überlebt Speichern und Laden, und eine Datei von vorher (ohne das Feld) bekommt die Vorgabe -
  * ein boolean braucht keine Reparatur.
  */
 class ModConfigBoldNumbersTest {

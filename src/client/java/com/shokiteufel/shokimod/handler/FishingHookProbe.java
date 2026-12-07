@@ -24,23 +24,23 @@ import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 /**
- * Das Fishing log ({@link FishingLog}) fuer die Hook display: was um den Haken steht und warum das Overlay leer ist.
+ * Das Fishing log ({@link FishingLog}) für die Hook display: was um den Haken steht und warum das Overlay leer ist.
  *
- * Gelesen wird nur, wenn das Protokoll an ist (die {@link FishingHookDisplay} fragt vorher). Alles, was sich ohne Spiel pruefen laesst - die Zeilen, die Unterschrift
- * einer Szene, die Frage, ob eine Luecke vorliegt, der Grund, warum ein Name nicht gelesen wird - ist rein und hat einen Test.
+ * Gelesen wird nur, wenn das Protokoll an ist (die {@link FishingHookDisplay} fragt vorher). Alles, was sich ohne Spiel prüfen lässt - die Zeilen, die Unterschrift
+ * einer Szene, die Frage, ob eine Lücke vorliegt, der Grund, warum ein Name nicht gelesen wird - ist rein und hat einen Test.
  *
  * <p>Seit 2.6.16 knapp gehalten: Die erste Fassung schrieb jeden Mob-Namen, jede Schadenszahl und jeden Ton einzeln und erreichte die 1-MB-Grenze der Datei nach rund
- * 30 Sekunden - dann fiel die aeltere Haelfte weg, und gerade der Anfang der Sitzung fehlte. Jetzt stehen in einer Szene nur die Dinge, die ein Zeitgeber sein
- * koennten; Mob-Namen und Schadenszahlen zaehlen nur als Anzahl. Toene stehen einzeln nur, wenn es Notenblock-Toene sind (der Pling beim Anbeissen); alle anderen
- * kommen je Wurf als eine Zeile "SOUNDS" mit Anzahl, Tonhoehe und Lautstaerke.
+ * 30 Sekunden - dann fiel die ältere Hälfte weg, und gerade der Anfang der Sitzung fehlte. Jetzt stehen in einer Szene nur die Dinge, die ein Zeitgeber sein
+ * könnten; Mob-Namen und Schadenszahlen zählen nur als Anzahl. Töne stehen einzeln nur, wenn es Notenblock-Töne sind (der Pling beim Anbeißen); alle anderen
+ * kommen je Wurf als eine Zeile "SOUNDS" mit Anzahl, Tonhöhe und Lautstärke.
  */
 final class FishingHookProbe {
 
-    /** Wie weit um den Haken nach benannten Dingen gesucht wird - mehr als der Suchbereich der Hook display (2 Bloecke), damit auch zu weit entfernte Staender auftauchen */
+    /** Wie weit um den Haken nach benannten Dingen gesucht wird - mehr als der Suchbereich der Hook display (2 Blöcke), damit auch zu weit entfernte Ständer auftauchen */
     static final double LOG_RANGE = 6.0;
-    /** Hoechstens so viele Dinge je Zeile, die naechsten zuerst */
+    /** Höchstens so viele Dinge je Zeile, die nächsten zuerst */
     private static final int MAX_SEEN = 12;
-    /** Hoechstens so viele Tonarten je Zeile "SOUNDS" */
+    /** Höchstens so viele Tonarten je Zeile "SOUNDS" */
     private static final int MAX_SOUND_KINDS = 25;
 
     private static final Pattern PLAIN_NUMBER = Pattern.compile("\\d+(?:[.,]\\d+)?");
@@ -48,7 +48,7 @@ final class FishingHookProbe {
     private static final Pattern DAMAGE_NUMBER = Pattern.compile("[\\d,✧✦\\s]+");
     private static final Pattern COLOUR_CODES = Pattern.compile("(?i)§[0-9A-FK-OR]");
 
-    /** So lange nach dem letzten Tick mit Haken werden noch Toene aufgeschrieben (das Einholen klingt, wenn der Haken schon weg ist) */
+    /** So lange nach dem letzten Tick mit Haken werden noch Töne aufgeschrieben (das Einholen klingt, wenn der Haken schon weg ist) */
     private static final long SOUND_GRACE_MS = 2000L;
 
     private static String lastOverlay = "none";
@@ -57,18 +57,18 @@ final class FishingHookProbe {
     private static long hookSince = 0L;
     private static long hookSeenAt = 0L;
     private static double hookX, hookY, hookZ;
-    /** Die Toene dieses Wurfs, die nicht einzeln aufgeschrieben werden */
+    /** Die Töne dieses Wurfs, die nicht einzeln aufgeschrieben werden */
     private static final Map<String, SoundStat> SOUNDS = new TreeMap<>();
 
     private FishingHookProbe() {
     }
 
-    /** Ein benanntes Ding in der Naehe des Hakens */
+    /** Ein benanntes Ding in der Nähe des Hakens */
     record Seen(int id, String type, String legacy, double distance, double up, boolean inSearch, boolean chosen, boolean invisible, boolean nameVisible,
                 FishingHookDisplay.Reading reading) {
     }
 
-    /** Wie oft eine Tonart in einem Wurf erklang, und in welchen Spannen von Tonhoehe und Lautstaerke */
+    /** Wie oft eine Tonart in einem Wurf erklang, und in welchen Spannen von Tonhöhe und Lautstärke */
     static final class SoundStat {
         private final String id;
         private int count = 0;
@@ -127,7 +127,7 @@ final class FishingHookProbe {
         return legacy == null ? "" : COLOUR_CODES.matcher(legacy).replaceAll("");
     }
 
-    /** Warum die Mod diesen Namen nicht liest - der Wortlaut fuer das Protokoll; fuer einen Namen, der gelesen wird, "read" */
+    /** Warum die Mod diesen Namen nicht liest - der Wortlaut für das Protokoll; für einen Namen, der gelesen wird, "read" */
     static String whyNotRead(String legacy) {
         if (legacy == null) return "no name";
         if (FishingHookDisplay.read(legacy) != null) return "read";
@@ -140,7 +140,7 @@ final class FishingHookProbe {
 
     /**
      * Sieht der Name nach einem Zeitgeber des Hakens aus, ob die Mod ihn nun liest oder nicht? Der Zeitgeber ist eine Zahl MIT Dezimalpunkt ("2.4") oder "!!!";
-     * eine ganze Zahl ist eine Schadenszahl (bis 2.6.15 zaehlten auch die, und jeder Treffer auf einen Mob war eine falsche Luecke).
+     * eine ganze Zahl ist eine Schadenszahl (bis 2.6.15 zählten auch die, und jeder Treffer auf einen Mob war eine falsche Lücke).
      */
     static boolean looksLikeTimer(String legacy) {
         String why = whyNotRead(legacy);
@@ -177,8 +177,8 @@ final class FishingHookProbe {
     }
 
     /**
-     * Die Unterschrift einer Szene: aendert sie sich, kommt eine neue Zeile. Der Text eines gelesenen Zeitgebers geht nur als Art ein ("time"), sonst brachte
-     * jeder Zehntelschritt der Zahl eine Zeile; der Text eines NICHT gelesenen geht ganz ein - in der Luecke sieht man jeden Schritt.
+     * Die Unterschrift einer Szene: ändert sie sich, kommt eine neue Zeile. Der Text eines gelesenen Zeitgebers geht nur als Art ein ("time"), sonst brachte
+     * jeder Zehntelschritt der Zahl eine Zeile; der Text eines NICHT gelesenen geht ganz ein - in der Lücke sieht man jeden Schritt.
      */
     static String signatureOf(List<Seen> seen, String overlayKind) {
         StringBuilder out = new StringBuilder("overlay=").append(overlayKind == null ? "none" : overlayKind);
@@ -190,7 +190,7 @@ final class FishingHookProbe {
         return out.toString();
     }
 
-    /** Liegt eine Luecke vor: das Overlay ist leer, aber am Haken steht etwas, das nach einem Zeitgeber aussieht? */
+    /** Liegt eine Lücke vor: das Overlay ist leer, aber am Haken steht etwas, das nach einem Zeitgeber aussieht? */
     static boolean isGap(List<Seen> seen, String overlayKind) {
         if (overlayKind != null) return false;
         for (Seen s : seen) {
@@ -200,9 +200,9 @@ final class FishingHookProbe {
     }
 
     /**
-     * Der Text einer Szene: alle Dinge, die ein Zeitgeber sein koennten, das Naechste zuerst.
+     * Der Text einer Szene: alle Dinge, die ein Zeitgeber sein könnten, das Nächste zuerst.
      *
-     * @param hidden wie viele Mob-Namen und Schadenszahlen ausgelassen wurden (nur gezaehlt)
+     * @param hidden wie viele Mob-Namen und Schadenszahlen ausgelassen wurden (nur gezählt)
      */
     static String sceneText(List<Seen> seen, int hidden, String overlayKind, String overlayText) {
         StringBuilder out = new StringBuilder();
@@ -217,8 +217,8 @@ final class FishingHookProbe {
      * Die Zeile zu einem einzeln aufgeschriebenen Ton.
      *
      * @param id        die Kennung mit Namensraum ("minecraft:block.note_block.pling")
-     * @param values    Tonhoehe und Lautstaerke, wie sie der Erzeuger eingestellt hat
-     * @param where     wo der Ton erklingt (Abstand zum Haken, oder "relative" fuer einen, der nicht an einem Ort haengt)
+     * @param values    Tonhöhe und Lautstärke, wie sie der Erzeuger eingestellt hat
+     * @param where     wo der Ton erklingt (Abstand zum Haken, oder "relative" für einen, der nicht an einem Ort hängt)
      * @param hookAgeMs wie lange der Haken schon draussen ist (seit dem Auswurf)
      * @param hookOut   ob der Haken noch draussen ist (sonst kam der Ton kurz nach dem Einholen)
      * @param overlay   der Zustand des Overlays ("none", "time", "alert")
@@ -229,12 +229,12 @@ final class FishingHookProbe {
                 + (overlayMs < 0 ? "" : " for " + overlayMs + " ms");
     }
 
-    /** Steht dieser Ton einzeln im Protokoll? Nur Notenblock-Toene (der Pling beim Anbeissen und was ihm ausser der Reihe gleicht); alles andere wird je Wurf gezaehlt */
+    /** Steht dieser Ton einzeln im Protokoll? Nur Notenblock-Töne (der Pling beim Anbeißen und was ihm außer der Reihe gleicht); alles andere wird je Wurf gezählt */
     static boolean soundIsDetailed(String id) {
         return id != null && id.contains("note_block");
     }
 
-    /** Die Zeile "SOUNDS" fuer einen Wurf: die haeufigsten Tonarten zuerst; null, wenn nichts erklang */
+    /** Die Zeile "SOUNDS" für einen Wurf: die häufigsten Tonarten zuerst; null, wenn nichts erklang */
     static String soundSummary(Map<String, SoundStat> sounds, long hookMs) {
         if (sounds.isEmpty()) return null;
         List<SoundStat> sorted = new ArrayList<>(sounds.values());
@@ -255,7 +255,7 @@ final class FishingHookProbe {
 
     // ------------------------------------------------------------------ Spiel
 
-    /** Jeden Tick, solange das Protokoll an ist: merkt sich den Haken, damit die Toene wissen, wie lange er draussen ist, und schliesst die Zeile der Toene eines Wurfs ab */
+    /** Jeden Tick, solange das Protokoll an ist: merkt sich den Haken, damit die Töne wissen, wie lange er draussen ist, und schließt die Zeile der Töne eines Wurfs ab */
     static void watch(Minecraft client) {
         FishingHook hook = OwnHook.of(client.player);
         long now = System.currentTimeMillis();
@@ -274,7 +274,7 @@ final class FishingHookProbe {
         hookZ = hook.getZ();
     }
 
-    /** Die gezaehlten Toene des letzten Wurfs als eine Zeile schreiben und von vorn beginnen */
+    /** Die gezählten Töne des letzten Wurfs als eine Zeile schreiben und von vorn beginnen */
     private static void flushSounds() {
         if (SOUNDS.isEmpty()) return;
         String line = soundSummary(SOUNDS, hookSeenAt - hookSince);
@@ -282,7 +282,7 @@ final class FishingHookProbe {
         if (line != null) FishingLog.line("SOUNDS", line);
     }
 
-    /** Ein Ton ist gestartet (vom Mixin an {@code SoundManager.play}): aufschreiben oder zaehlen, solange ein Haken draussen ist oder eben war */
+    /** Ein Ton ist gestartet (vom Mixin an {@code SoundManager.play}): aufschreiben oder zählen, solange ein Haken draussen ist oder eben war */
     static void sound(SoundInstance sound, boolean own) {
         long now = System.currentTimeMillis();
         if (hookSeenAt == 0L || now - hookSeenAt > SOUND_GRACE_MS) return;
@@ -301,7 +301,7 @@ final class FishingHookProbe {
         }
         String id = String.valueOf(sound.getIdentifier());
         if (!soundIsDetailed(id)) {
-            // Toene der Mod selbst (ModSound) stehen getrennt, damit man sie nicht fuer die des Servers haelt
+            // Töne der Mod selbst (ModSound) stehen getrennt, damit man sie nicht für die des Servers hält
             SOUNDS.computeIfAbsent(own ? "(ShokiMod) " + id : id, SoundStat::new).add(pitch, volume);
             return;
         }
@@ -317,7 +317,7 @@ final class FishingHookProbe {
                 overlaySince == 0L ? -1L : now - overlaySince) + (own ? " | ShokiMod's own sound" : ""));
     }
 
-    /** Was die Hook display gerade tut, oder warum nicht - eine Zeile, wenn sich der Grund aendert */
+    /** Was die Hook display gerade tut, oder warum nicht - eine Zeile, wenn sich der Grund ändert */
     static void state(String signature, String text) {
         FishingLog.lineIfChanged("state", signature, "STATE", text);
     }
@@ -325,7 +325,7 @@ final class FishingHookProbe {
     /**
      * Die Szene um den Haken lesen und ins Protokoll schreiben.
      *
-     * @param chosen  der Ruestungsstaender, den die Hook display gewaehlt hat, oder null
+     * @param chosen  der Rüstungsständer, den die Hook display gewählt hat, oder null
      * @param reading was die Mod aus seinem Namen liest, oder null
      * @param shown   der Text, der im Overlay steht, oder null
      */

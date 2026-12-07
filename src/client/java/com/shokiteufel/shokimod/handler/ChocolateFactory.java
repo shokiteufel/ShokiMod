@@ -26,30 +26,30 @@ import java.util.regex.Pattern;
 
 /**
  * Chocolate Factory stats (Inventory > Chocolate Factory, seit 2.10.17): im Fenster {@code /cf} ein Kasten mit der Schokolade, dem Prestige, der Produktion je Sekunde bis Tag, dem
- * Multiplikator, dem Barn, den Ladungen des Time Towers, dem Platz im Leaderboard und dem Rabbit Hitman (Eier zum Abholen, offene Plaetze, Wartezeiten).
+ * Multiplikator, dem Barn, den Ladungen des Time Towers, dem Platz im Leaderboard und dem Rabbit Hitman (Eier zum Abholen, offene Plätze, Wartezeiten).
  *
  * <p>Wunsch des Users (5.12.): "in der Chocolate Factory sollen auch die Zahlen angezeigt werden wie bei SH: wie viel Tower Charges man hat, wie viele Hitmans man aufsammeln kann etc.,
- * alles von SH". Das ist SkyHannis "Chocolate Factory Stats" ({@code CFStats}); Skyblocker hat nichts davon in dieser Form (sein {@code ChocolateFactorySolver} faerbt die Upgrades, der
- * {@code TimeTowerReminder} erinnert an den Time Tower). Das Lesen und Rechnen steht in {@link ChocolateFactoryStats}; hier das Fenster und die Plaetze.
+ * alles von SH". Das ist SkyHannis "Chocolate Factory Stats" ({@code CFStats}); Skyblocker hat nichts davon in dieser Form (sein {@code ChocolateFactorySolver} färbt die Upgrades, der
+ * {@code TimeTowerReminder} erinnert an den Time Tower). Das Lesen und Rechnen steht in {@link ChocolateFactoryStats}; hier das Fenster und die Plätze.
  *
  * <p><b>Gelesen</b> wird in den Fenstern "Chocolate Factory" (jeder Platz, den ein Muster trifft - keine festen Platznummern) und "Rabbit Hitman" (die Eier); in "Hoppity" und "Chocolate
- * Factory Milestones" bleibt der Kasten mit dem letzten Stand stehen (SkyHanni: {@code chocolateFactoryPaused}). Je Platz wird nur neu gelesen, wenn dort ein anderes Stueck liegt. Der
- * Stand wird nicht gespeichert: Ausser im Fenster zeigt der Kasten nichts, und im Fenster ist er frisch.
+ * Factory Milestones" bleibt der Kasten mit dem letzten Stand stehen (SkyHanni: {@code chocolateFactoryPaused}). Je Platz wird nur neu gelesen, wenn dort ein anderes Stück liegt. Der
+ * Stand wird nicht gespeichert: Außer im Fenster zeigt der Kasten nichts, und im Fenster ist er frisch.
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#chocolateFactory()}), von Haus aus aus.
  */
 public final class ChocolateFactory {
 
-    /** Mehr Plaetze hat kein Fenster samt Inventar */
+    /** Mehr Plätze hat kein Fenster samt Inventar */
     private static final int MAX_SLOTS = 256;
-    /** Wie viele erkannte Plaetze je Oeffnen ins Log kommen */
+    /** Wie viele erkannte Plätze je Öffnen ins Log kommen */
     private static final int LOG_HITS = 6;
     /**
-     * Wie viele Plaetze je Oeffnen mit ihrer ganzen Beschreibung ins Log kommen (Meldung des Users, 5.12.: "wird nichts angezeigt, obwohl 3 Hitman eingesammelt werden koennen"): Der Wortlaut der
-     * Zeilen stammt aus den Mustern von SkyHanni, nicht aus einem eigenen Mitschnitt - so steht er beim naechsten Mal im Log, auch wenn ein Muster nicht trifft.
+     * Wie viele Plätze je Öffnen mit ihrer ganzen Beschreibung ins Log kommen (Meldung des Users, 5.12.: "wird nichts angezeigt, obwohl 3 Hitman eingesammelt werden können"): Der Wortlaut der
+     * Zeilen stammt aus den Mustern von SkyHanni, nicht aus einem eigenen Mitschnitt - so steht er beim nächsten Mal im Log, auch wenn ein Muster nicht trifft.
      */
     private static final int LOG_DUMPS = 10;
-    /** Dieselbe Lage und Groesse wie bei Heart perks, Book level und Pet level number */
+    /** Dieselbe Lage und Größe wie bei Heart perks, Book level und Pet level number */
     private static final float SCALE = 0.75f;
     private static final float RIGHT_EDGE = 17.0f;
     private static final float TOP = 10.5f;
@@ -83,7 +83,7 @@ public final class ChocolateFactory {
         Screen screen = client.gui.screen();
         if (FeatureGate.chocolateFactory() && client.player != null && GameState.Server.isSkyblock() && screen instanceof AbstractContainerScreen<?> container) {
             now = ChocolateFactoryStats.windowOf(container.getTitle().getString());
-            // In den beiden Fenstern, die den Stand nur weiterzeigen, wird nicht gelesen: Ihre Plaetze gehoeren nicht zur Fabrik
+            // In den beiden Fenstern, die den Stand nur weiterzeigen, wird nicht gelesen: Ihre Plätze gehören nicht zur Fabrik
             if (now == Window.FACTORY || now == Window.HITMAN) scan(container, now, screen);
         }
         if (client.player == null && DATA.any()) DATA.reset();
@@ -103,7 +103,7 @@ public final class ChocolateFactory {
     }
 
     private static void scan(AbstractContainerScreen<?> container, Window w, Screen screen) {
-        // Ein neues Fenster: Die gemerkten Stuecke gehoeren zum alten
+        // Ein neues Fenster: Die gemerkten Stücke gehören zum alten
         if (screen != lastScreen) {
             Arrays.fill(stackAt, null);
             lastScreen = screen;
@@ -127,7 +127,7 @@ public final class ChocolateFactory {
                 loggedHits++;
                 ShokiMod.LOGGER.info("[ChocolateFactory] slot {} '{}' read", i, name);
             }
-            // Die Plaetze, die zur Fabrik gehoeren, mit ihrer ganzen Beschreibung: je Platz einmal je Oeffnen
+            // Die Plätze, die zur Fabrik gehören, mit ihrer ganzen Beschreibung: je Platz einmal je Öffnen
             if (dumps < LOG_DUMPS && !dumpedAt[i] && DUMP_NAME.matcher(name).matches()) {
                 dumpedAt[i] = true;
                 dumps++;
@@ -137,7 +137,7 @@ public final class ChocolateFactory {
         }
     }
 
-    // ------------------------------------------------------------------ Fuer den Kasten
+    // ------------------------------------------------------------------ Für den Kasten
 
     /** Steht der Kasten jetzt? In der Fabrik und den beiden Fenstern, die ihren Stand weiterzeigen, sobald etwas gelesen ist */
     public static boolean showing() {
@@ -154,8 +154,8 @@ public final class ChocolateFactory {
     // ------------------------------------------------------------------ Zahlen auf den Icons
 
     /**
-     * Vom Einsprung gerufen, nachdem das Stueck gezeichnet ist ({@code SlotBackgroundMixin}): die Zahl unten rechts im Platz - bei einem Mitarbeiter seine Stufe in der Farbe seines Ranges, bei einem
-     * Upgrade die Stufe, auf der hoechsten Stufe ein gruenes Haekchen (SkyHanni: "Show Stack Sizes"). Nur im Fenster der Fabrik; je Platz wird nur neu gelesen, wenn dort ein anderes Stueck liegt.
+     * Vom Einsprung gerufen, nachdem das Stück gezeichnet ist ({@code SlotBackgroundMixin}): die Zahl unten rechts im Platz - bei einem Mitarbeiter seine Stufe in der Farbe seines Ranges, bei einem
+     * Upgrade die Stufe, auf der höchsten Stufe ein grünes Häkchen (SkyHanni: "Show Stack Sizes"). Nur im Fenster der Fabrik; je Platz wird nur neu gelesen, wenn dort ein anderes Stück liegt.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (window != Window.FACTORY || slot.container instanceof Inventory || !cfg().iconNumbers) return;

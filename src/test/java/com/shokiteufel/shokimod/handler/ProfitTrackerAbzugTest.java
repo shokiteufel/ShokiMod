@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Der Compactor verdichtet Rohware in den Saecken zu Enchanted: Das Stueck steht als Fund im Kasten, die Rohware geht ab (User 19.11.:
+ * Der Compactor verdichtet Rohware in den Säcken zu Enchanted: Das Stück steht als Fund im Kasten, die Rohware geht ab (User 19.11.:
  * "jetzt steht nicht mal mehr Enchanted Coal im Tracker, dabei wird das normale immer in Enchanted umgewandelt").
  */
 class ProfitTrackerAbzugTest {

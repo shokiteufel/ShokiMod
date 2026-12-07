@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Kick by role im Menue des Party-Kastens: eine Zeile weniger, wenn "Player Kick" nicht steht */
+/** Kick by role im Menü des Party-Kastens: eine Zeile weniger, wenn "Player Kick" nicht steht */
 class PartyHudKickTest {
 
     @Test

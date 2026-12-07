@@ -11,19 +11,19 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was der Welt-Scan der Funny Map die Welt kostet, gezaehlt an der Floor-V-Welt aus Schiggys Lauf. Der Scan laeuft viermal je Sekunde; eine
- * Hoehenabfrage ({@code hoechsterBlock}) sind im Spiel bis zu 257 Blockabfragen. Urspruenglich fragte jeder Durchgang auch nach dem Abschluss
- * noch 94 leere Plaetze neu (gemessen); dann ruhten sie (7 je Durchgang); jetzt endet der Scan wie bei NoammAddons, sobald alle Chunks da waren
+ * Was der Welt-Scan der Funny Map die Welt kostet, gezählt an der Floor-V-Welt aus Schiggys Lauf. Der Scan läuft viermal je Sekunde; eine
+ * Höhenabfrage ({@code hoechsterBlock}) sind im Spiel bis zu 257 Blockabfragen. Ursprünglich fragte jeder Durchgang auch nach dem Abschluss
+ * noch 94 leere Plätze neu (gemessen); dann ruhten sie (7 je Durchgang); jetzt endet der Scan wie bei NoammAddons, sobald alle Chunks da waren
  * und nichts Neues kam.
  */
 class WeltScannerKostenTest {
 
-    /** {Spalte, Zeile} der erkannten Raeume in Raumeinheiten, wie in WeltScannerTest (Floor V) */
+    /** {Spalte, Zeile} der erkannten Räume in Raumeinheiten, wie in WeltScannerTest (Floor V) */
     private static final int[][] FLOOR_V = {
             {0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {0, 1}, {4, 1}, {5, 1}, {0, 2}, {3, 2}, {4, 2},
             {0, 3}, {1, 3}, {2, 3}, {3, 3}, {4, 3}, {0, 4}, {1, 4}, {2, 4}, {3, 4}, {4, 4}, {0, 5}, {1, 5}, {2, 5}, {3, 5}, {4, 5}, {5, 5}};
 
-    /** Eine Welt, die nur zaehlt, was gefragt wird; die Raeume sind echt (Hash aus der Tabelle), der Rest ist leer */
+    /** Eine Welt, die nur zählt, was gefragt wird; die Räume sind echt (Hash aus der Tabelle), der Rest ist leer */
     private static final class Zaehlwelt implements WeltScanner.Welt {
         final RaumTabelle tabelle = RaumTabelle.standard();
         final Map<Integer, Integer> kernAnPlatz = new HashMap<>();
@@ -80,7 +80,7 @@ class WeltScannerKostenTest {
         for (int i = 0; i < 4; i++) scanner.durchgang(welt);
         welt.hoehenFragen = 0;
 
-        for (int i = 0; i < 40; i++) scanner.durchgang(welt);   // zehn Sekunden bei vier Durchgaengen je Sekunde
+        for (int i = 0; i < 40; i++) scanner.durchgang(welt);   // zehn Sekunden bei vier Durchgängen je Sekunde
 
         System.out.println("Kosten Funny-Map-Scan (Floor V), zehn Sekunden nach dem Abschluss: " + welt.hoehenFragen
                 + " Hoehenabfragen (urspruenglich 94 je Durchgang = 3760, dann 7 je Durchgang = 282)");

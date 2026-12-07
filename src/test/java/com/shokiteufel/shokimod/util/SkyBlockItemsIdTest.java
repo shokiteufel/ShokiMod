@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Die Kennung aus den eigenen Daten eines Stapels: jede Sorte, die ihre Kennung neben dem Feld "id" traegt, und das Gemerkte je
+ * Die Kennung aus den eigenen Daten eines Stapels: jede Sorte, die ihre Kennung neben dem Feld "id" trägt, und das Gemerkte je
  * Datenobjekt (es wird je Objekt einmal kopiert und gelesen statt bei jeder Frage).
  */
 class SkyBlockItemsIdTest {
@@ -101,7 +101,7 @@ class SkyBlockItemsIdTest {
         ohneArt.putString("petInfo", "{\"tier\":\"EPIC\"}");
         assertEquals("PET", SkyBlockItems.idFromTag(ohneArt));
 
-        // Ohne Seltenheit zaehlt die gewoehnliche, eine unbekannte ebenso
+        // Ohne Seltenheit zählt die gewöhnliche, eine unbekannte ebenso
         CompoundTag ohneStufe = tag("PET");
         ohneStufe.putString("petInfo", "{\"type\":\"BEE\"}");
         assertEquals("BEE;0", SkyBlockItems.idFromTag(ohneStufe));
@@ -160,7 +160,7 @@ class SkyBlockItemsIdTest {
         assertEquals("", SkyBlockItems.uuidOf(CustomData.of(tag("ENCHANTED_DIAMOND"))));
         assertEquals("", SkyBlockItems.uuidOf(CustomData.of(new CompoundTag())));
         assertEquals("", SkyBlockItems.uuidOf(null));
-        // Auch ohne Kennung steht die uuid da (gefragt wird sie nur mit Kennung, gelesen wird sie wie zuvor unabhaengig davon)
+        // Auch ohne Kennung steht die uuid da (gefragt wird sie nur mit Kennung, gelesen wird sie wie zuvor unabhängig davon)
         CompoundTag nurUuid = new CompoundTag();
         nurUuid.putString("uuid", "abc");
         assertEquals("abc", SkyBlockItems.uuidOf(CustomData.of(nurUuid)));
@@ -168,8 +168,8 @@ class SkyBlockItemsIdTest {
 
     @Test
     void jedesDatenobjektBehaeltSeineEigenenAngabenAuchWennMehrDaSindAlsPlaetze() {
-        // Dreimal so viele Objekte wie Plaetze: sie verdraengen einander, und jedes muss trotzdem seine eigene Kennung liefern.
-        // Zwei Objekte mit gleichem Inhalt (equals) sind dabei, damit auffiele, wenn nach Gleichheit statt nach Identitaet gesucht wuerde
+        // Dreimal so viele Objekte wie Plätze: sie verdrängen einander, und jedes muss trotzdem seine eigene Kennung liefern.
+        // Zwei Objekte mit gleichem Inhalt (equals) sind dabei, damit auffiele, wenn nach Gleichheit statt nach Identität gesucht würde
         List<CustomData> daten = new ArrayList<>();
         List<String> kennungen = new ArrayList<>();
         List<String> uuids = new ArrayList<>();

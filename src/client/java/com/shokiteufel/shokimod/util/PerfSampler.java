@@ -26,14 +26,14 @@ import net.fabricmc.loader.api.FabricLoader;
  *
  * <p>Ein Hilfsfaden schaut zwanzigmal je Sekunde auf den Aufrufstapel des Spiel-Threads und merkt sich, ob ShokiMod darin vorkommt - und
  * welche Methode. Jede Minute steht eine Zusammenfassung in {@code logs/shokimod-perf.log}: wie viel Prozent der Zeit in ShokiMod lag, die
- * Einstiegsstellen (die aeusserste ShokiMod-Methode im Stapel, also "wer hat es angestossen"), die innerste (wo die Zeit wirklich lag, mit
- * Zeile), was ausserhalb von ShokiMod am meisten Zeit brauchte, dazu die Zahl der Ticks ueber 50 ms, der laengste Tick und die
- * Muellsammlung. So laesst sich "es laggt" einer Stelle zuordnen, statt zu raten. Kostet fast nichts: zwanzig Stapelabfragen je Sekunde.
+ * Einstiegsstellen (die äußerste ShokiMod-Methode im Stapel, also "wer hat es angestoßen"), die innerste (wo die Zeit wirklich lag, mit
+ * Zeile), was außerhalb von ShokiMod am meisten Zeit brauchte, dazu die Zahl der Ticks über 50 ms, der längste Tick und die
+ * Müllsammlung. So lässt sich "es laggt" einer Stelle zuordnen, statt zu raten. Kostet fast nichts: zwanzig Stapelabfragen je Sekunde.
  *
  * <p>Wer es braucht: einschalten, ein paar Minuten spielen, wo es laggt, die Datei weitergeben.
  */
 public final class PerfSampler {
-    /** Alles, was zu ShokiMod gehoert (auch die Mixins) */
+    /** Alles, was zu ShokiMod gehört (auch die Mixins) */
     static final String MOD = "com.shokiteufel.shokimod.";
     private static final long INTERVALL_NANOS = 50_000_000L;
     private static final long FENSTER_MILLIS = 60_000L;
@@ -75,7 +75,7 @@ public final class PerfSampler {
         });
     }
 
-    /** Ein Bild wurde gezeichnet (vom HudRenderer): zaehlt die Bilder und merkt sich die laengste Pause zwischen zwei Bildern */
+    /** Ein Bild wurde gezeichnet (vom HudRenderer): zählt die Bilder und merkt sich die längste Pause zwischen zwei Bildern */
     public static void bild() {
         if (!laeuft) {
             return;
@@ -97,12 +97,12 @@ public final class PerfSampler {
                 return mx.getThreadAllocatedBytes(t.threadId());
             }
         } catch (RuntimeException | LinkageError e) {
-            // nicht verfuegbar: der Wert fehlt im Bericht
+            // nicht verfügbar: der Wert fehlt im Bericht
         }
         return -1L;
     }
 
-    /** Haelt den Hilfsfaden im Einklang mit dem Schalter */
+    /** Hält den Hilfsfaden im Einklang mit dem Schalter */
     private static void abgleichen() {
         boolean soll = ModConfig.INSTANCE.logs.perfLog;
         if (soll && !laeuft) {
@@ -157,7 +157,7 @@ public final class PerfSampler {
     private static void schleife() {
         long fensterStart = System.currentTimeMillis();
         while (laeuft) {
-            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten koennte
+            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten könnte
             LockSupport.parkNanos(INTERVALL_NANOS);
             if (!laeuft) {
                 break;
@@ -218,7 +218,7 @@ public final class PerfSampler {
         }
     }
 
-    /** Die Zahlen eines Fensters; ohne Faden und Datei, damit sich das Zaehlen pruefen laesst */
+    /** Die Zahlen eines Fensters; ohne Faden und Datei, damit sich das Zählen prüfen lässt */
     static final class Fenster {
         int proben;
         int mod;
@@ -233,7 +233,7 @@ public final class PerfSampler {
         final Map<String, Integer> innerste = new HashMap<>();
         final Map<String, Integer> fremd = new HashMap<>();
 
-        /** Der Abstand zwischen zwei Bildern in Nanosekunden: ueber 33 ms sind unter 30 Bilder je Sekunde, ueber 50 ms unter 20 */
+        /** Der Abstand zwischen zwei Bildern in Nanosekunden: über 33 ms sind unter 30 Bilder je Sekunde, über 50 ms unter 20 */
         void bild(long abstand) {
             bilder++;
             if (abstand > 33_000_000L) {

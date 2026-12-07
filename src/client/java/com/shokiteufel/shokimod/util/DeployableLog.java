@@ -12,16 +12,16 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Das Protokoll der Deployables: eine eigene Datei mit dem, was die Mod an den Ruestungsstaendern liest und daraus macht.
+ * Das Protokoll der Deployables: eine eigene Datei mit dem, was die Mod an den Rüstungsständern liest und daraus macht.
  *
  * Die Datei liegt neben dem latest.log: {@code logs/shokimod-deployables.log} im Ordner des Profils. Zeilen: USE (ein Rechtsklick
- * mit einem Deployable in der Hand), STAND (ein Staender, der nach einem Deployable aussieht - sein Text, ob er gelesen wird, ob er
- * als der eigene gilt und warum), TEXT (ein Text in der Naehe, den die Mod nicht versteht), TIME (die Zahl eines Staenders hat
- * sich geaendert, mit den Millisekunden seit der letzten Aenderung), GONE (ein Staender ist weg), STATUS (was der Kasten gerade
- * weiss und warum er leer ist).
+ * mit einem Deployable in der Hand), STAND (ein Ständer, der nach einem Deployable aussieht - sein Text, ob er gelesen wird, ob er
+ * als der eigene gilt und warum), TEXT (ein Text in der Nähe, den die Mod nicht versteht), TIME (die Zahl eines Ständers hat
+ * sich geändert, mit den Millisekunden seit der letzten Änderung), GONE (ein Ständer ist weg), STATUS (was der Kasten gerade
+ * weiß und warum er leer ist).
  *
- * Gespeichert wird nur, was die Deployables betrifft. Die Datei bleibt unter {@link #MAX_BYTES}; wird sie groesser, faellt die
- * aelteste Haelfte weg.
+ * Gespeichert wird nur, was die Deployables betrifft. Die Datei bleibt unter {@link #MAX_BYTES}; wird sie größer, fällt die
+ * älteste Hälfte weg.
  */
 public final class DeployableLog {
 
@@ -39,7 +39,7 @@ public final class DeployableLog {
         return ModConfig.INSTANCE.logs.deployableLog;
     }
 
-    /** Wo die Datei liegt - fuer die Diagnose */
+    /** Wo die Datei liegt - für die Diagnose */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
@@ -65,7 +65,7 @@ public final class DeployableLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu gross: die aeltere Haelfte weg, ab dem naechsten Zeilenanfang */
+    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

@@ -5,8 +5,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 
 /**
- * Eine Chatzeile aus Text mit Farbcodes ("§a+1.2m"), mit Zeigen-Text und Klick - fuer alle, die nicht im Paket {@code chat} wohnen. {@link StyledText} ist dort
- * eingeschlossen; das hier ist die schmale oeffentliche Tuer (Corpse tracker, 2.7.4).
+ * Eine Chatzeile aus Text mit Farbcodes ("§a+1.2m"), mit Zeigen-Text und Klick - für alle, die nicht im Paket {@code chat} wohnen. {@link StyledText} ist dort
+ * eingeschlossen; das hier ist die schmale öffentliche Tür (Corpse tracker, 2.7.4).
  */
 public final class LegacyChat {
 
@@ -22,7 +22,7 @@ public final class LegacyChat {
      * Der Text mit Farbcodes, mit einem Text beim Zeigen und einem Befehl beim Klick.
      *
      * @param hoverLegacy Zeilen mit Farbcodes, mit {@code \n} getrennt; null ohne Zeigen-Text
-     * @param command     der Befehl mit Schraegstrich ("/shoki corpsetracker"); null ohne Klick
+     * @param command     der Befehl mit Schrägstrich ("/shoki corpsetracker"); null ohne Klick
      */
     public static MutableComponent of(String legacy, String hoverLegacy, String command) {
         StyledText text = StyledText.ofLegacy(legacy == null ? "" : legacy);

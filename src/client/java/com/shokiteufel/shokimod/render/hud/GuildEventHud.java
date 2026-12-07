@@ -13,7 +13,7 @@ import java.util.List;
 
 /**
  * Der Kasten zu den Gilden-Events: je laufendem Event Name, Wertung, Reward, Restzeit,
- * die vordersten Plaetze und der eigene.
+ * die vordersten Plätze und der eigene.
  *
  * Nichts wird hier geholt; {@link GuildEvents} liefert den Stand, der Kasten ordnet
  * ihn nur an. Ohne Daten steht drin, woran es liegt - der Tester sieht das Spiel,
@@ -42,8 +42,8 @@ public final class GuildEventHud {
         }
 
         List<Event> events = feed.events();
-        // Angekuendigte gehoeren nur dazu, wenn die Einstellung sie will - sonst stuende im
-        // Kasten ein Countdown, den man ausdruecklich abgewaehlt hat
+        // Angekündigte gehören nur dazu, wenn die Einstellung sie will - sonst stünde im
+        // Kasten ein Countdown, den man ausdrücklich abgewählt hat
         boolean angekuendigt = ModConfig.INSTANCE.guild.events.showUpcoming;
         if (events.isEmpty() && (!angekuendigt || feed.upcoming().isEmpty())) {
             panel.line("No event running", MUTED);
@@ -56,10 +56,10 @@ public final class GuildEventHud {
             addEvent(panel, events.get(i), limit);
         }
         if (!angekuendigt) return panel;
-        // Angekuendigte Events: Name, Wertung, Reward und wann es losgeht
+        // Angekündigte Events: Name, Wertung, Reward und wann es losgeht
         long nowSeconds = System.currentTimeMillis() / 1000L;
         for (GuildEvents.Upcoming u : feed.upcoming()) {
-            if (u.start() <= nowSeconds) continue; // laeuft gleich; der naechste Feed traegt es unter events
+            if (u.start() <= nowSeconds) continue; // läuft gleich; der nächste Feed trägt es unter events
             panel.blank();
             panel.line(u.name(), NAME_COLOUR);
             if (!u.label().isEmpty()) panel.line(u.label(), MUTED);
@@ -93,7 +93,7 @@ public final class GuildEventHud {
         }
     }
 
-    /** Ganze Zahlen ohne Nachkommastellen, grosse gekuerzt wie Coins */
+    /** Ganze Zahlen ohne Nachkommastellen, große gekürzt wie Coins */
     private static String score(double value) {
         if (value < 10_000) return String.valueOf((long) value);
         return ItemValue.format(value);

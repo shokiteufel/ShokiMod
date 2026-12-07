@@ -9,17 +9,17 @@ import java.util.Locale;
 /**
  * Der Rechner hinter UI & Visuals > Input Calculator: rechnet, was man in ein Zahlenschild von SkyBlock tippt (Gebot, Basar-Preis, Menge). Rein: keine Minecraft-Typen.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code Calculator}). Von dort stammen das Verhalten (unter der Eingabe steht in Gruen
+ * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code Calculator}). Von dort stammen das Verhalten (unter der Eingabe steht in Grün
  * "Eingabe = Ergebnis" mit Tausenderpunkten, ein Fehler steht in Rot; beim Fertigmachen des Schildes ersetzt das Ergebnis die Rechnung; Mengen werden auf ganze Zahlen
- * gerundet, Preise auf zwei Nachkommastellen) und die Schreibweise k, m, b fuer Tausend, Million, Milliarde. Die Umsetzung ist eigene Arbeit: ein kleiner Parser mit
+ * gerundet, Preise auf zwei Nachkommastellen) und die Schreibweise k, m, b für Tausend, Million, Milliarde. Die Umsetzung ist eigene Arbeit: ein kleiner Parser mit
  * Rangfolge (Potenz vor Punkt vor Strich, Klammern, ein Vorzeichen vor einer Zahl), ohne Funktionen und ohne Konstanten; Skyblocker kennt dazu sqrt, log, sin und mehr.
  *
  * <p>Zeichen: Zahlen (mit Punkt als Komma, nie mit Komma oder Unterstrich), {@code + - * / % ^}, Klammern, Leerzeichen zwischen den Teilen; ein {@code k}, {@code m},
- * {@code b} oder {@code t} direkt hinter einer Zahl (Tausend, Million, Milliarde, Billion). Gross und klein ist gleich.
+ * {@code b} oder {@code t} direkt hinter einer Zahl (Tausend, Million, Milliarde, Billion). Groß und klein ist gleich.
  */
 public final class InputCalculator {
 
-    /** Die Zeile eines Schildes hat Platz fuer so viele Zeichen */
+    /** Die Zeile eines Schildes hat Platz für so viele Zeichen */
     public static final int SIGN_LINE_LENGTH = 15;
 
     /** Das Ergebnis einer Rechnung: eine Zahl, oder ein Fehler mit Text, oder "nichts eingegeben" (weder noch) */
@@ -69,7 +69,7 @@ public final class InputCalculator {
         return format.format(value == 0d ? 0d : value);
     }
 
-    /** Steht eine Rechnung da (ein Zeichen fuer eine Rechenart oder eine Klammer), und nicht nur eine Zahl, auch eine mit k, m, b? Ein Minus vorn gehoert zur Zahl */
+    /** Steht eine Rechnung da (ein Zeichen für eine Rechenart oder eine Klammer), und nicht nur eine Zahl, auch eine mit k, m, b? Ein Minus vorn gehört zur Zahl */
     public static boolean isExpression(String input) {
         if (input == null) return false;
         String text = input.trim();
@@ -101,7 +101,7 @@ public final class InputCalculator {
     private static final class Parser {
         private final String text;
         private int pos = 0;
-        /** Wie viele Klammern gerade offen sind: Eine schliessende Klammer mitten in einer Rechnung ("()") ist eine leere Rechnung, keine ueberzaehlige Klammer */
+        /** Wie viele Klammern gerade offen sind: Eine schließende Klammer mitten in einer Rechnung ("()") ist eine leere Rechnung, keine überzählige Klammer */
         private int depth = 0;
 
         Parser(String text) {
@@ -115,7 +115,7 @@ public final class InputCalculator {
             return value;
         }
 
-        /** Hinter einer vollstaendigen Rechnung steht noch etwas: eine Klammer zu viel, ein falsches Zeichen, oder eine Zahl ohne Rechenzeichen davor */
+        /** Hinter einer vollständigen Rechnung steht noch etwas: eine Klammer zu viel, ein falsches Zeichen, oder eine Zahl ohne Rechenzeichen davor */
         private CalcException leftover(char c) {
             if (c == ')') return new CalcException("Unbalanced parenthesis");
             if (c == ',' || c == '_') return new CalcException("Invalid number (use a dot for decimals, no separators)");

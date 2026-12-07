@@ -28,7 +28,7 @@ import java.util.Map;
  * <ul>
  *   <li>Steht {@code ClientPacketListener.handleSoundEvent} (oder ein anderer
  *       {@code handle...}) im Stapel und kein fremder Code davor, hat ihn der Server geschickt.</li>
- *   <li>Steht davor Code, der nicht zu Minecraft gehoert, ist es eine Mod - mit Klasse, Methode,
+ *   <li>Steht davor Code, der nicht zu Minecraft gehört, ist es eine Mod - mit Klasse, Methode,
  *       Zeile und dem Namen der Jar, aus der sie geladen wurde.</li>
  *   <li>Sonst ist es das Spiel selbst, etwa ein Notenblock.</li>
  * </ul>
@@ -39,11 +39,11 @@ import java.util.Map;
  */
 public final class SoundTracer {
 
-    /** Mehr Zeilen je Sekunde kommen nicht ins Log - ein leerer Filter wuerde es sonst fluten */
+    /** Mehr Zeilen je Sekunde kommen nicht ins Log - ein leerer Filter würde es sonst fluten */
     private static final int LOG_PER_SECOND = 20;
     /** So viele Rahmen des Stapels stehen zur Orientierung im Log */
     private static final int TRAIL_FRAMES = 6;
-    /** So tief wird der Stapel hoechstens abgesucht */
+    /** So tief wird der Stapel höchstens abgesucht */
     private static final int MAX_DEPTH = 80;
     private static final long CHAT_GAP_MILLIS = 1_000L;
 
@@ -56,7 +56,7 @@ public final class SoundTracer {
 
     /** Wie oft welche Quelle einen gefilterten Ton gespielt hat */
     private static final Map<String, Integer> counts = new LinkedHashMap<>();
-    /** Wann dieselbe Quelle zuletzt klang - fuer den Takt */
+    /** Wann dieselbe Quelle zuletzt klang - für den Takt */
     private static final Map<String, Long> lastAt = new LinkedHashMap<>();
     private static long secondStart = 0L;
     private static int loggedThisSecond = 0;
@@ -66,7 +66,7 @@ public final class SoundTracer {
     private SoundTracer() {
     }
 
-    /** Vom Mixin an {@code SoundManager.play} - laeuft bei jedem Ton, also zuerst die billigen Pruefungen */
+    /** Vom Mixin an {@code SoundManager.play} - läuft bei jedem Ton, also zuerst die billigen Prüfungen */
     public static void onPlay(SoundInstance sound) {
         ModConfig.BugHuntCategory cfg = ModConfig.INSTANCE.bugHunt;
         if (!cfg.soundTracer || sound == null) return;
@@ -92,7 +92,7 @@ public final class SoundTracer {
         int total;
         String beat;
         synchronized (counts) {
-            // Mit Tonhoehe und Lautstaerke im Schluessel: dieselbe Mod mit zwei Einstellungen sind
+            // Mit Tonhöhe und Lautstärke im Schlüssel: dieselbe Mod mit zwei Einstellungen sind
             // zwei Quellen, und genau daran unterscheidet man ihre Funktionen
             String key = id + " <- " + origin.label() + " | " + made;
             total = counts.merge(key, 1, Integer::sum);
@@ -112,8 +112,8 @@ public final class SoundTracer {
         }
 
         if (log) {
-            // Die Lautstaerke fehlt mit Absicht: Am Eingang von play ist der Ton noch nicht aufgeloest,
-            // und getVolume() hat dann keinen Wert, auf den es zurueckgreifen koennte
+            // Die Lautstärke fehlt mit Absicht: Am Eingang von play ist der Ton noch nicht aufgelöst,
+            // und getVolume() hat dann keinen Wert, auf den es zurückgreifen könnte
             ShokiMod.LOGGER.info("[SoundTrace] {} source={} {} {} {} area={} <- {}  [{}]", id,
                     sound.getSource(), made, instance, beat, GameState.Server.map, origin.label(), origin.trail());
         }
@@ -123,7 +123,7 @@ public final class SoundTracer {
         }
     }
 
-    /** Die Zusammenfassung seit dem letzten Mal: wer wie oft, die haeufigste Quelle zuerst */
+    /** Die Zusammenfassung seit dem letzten Mal: wer wie oft, die häufigste Quelle zuerst */
     public static void summary() {
         List<Map.Entry<String, Integer>> rows;
         synchronized (counts) {
@@ -162,11 +162,11 @@ public final class SoundTracer {
     }
 
     /**
-     * Wie der Erzeuger den Ton eingestellt hat: Tonhoehe und Lautstaerke.
+     * Wie der Erzeuger den Ton eingestellt hat: Tonhöhe und Lautstärke.
      *
-     * Die Instanz-Nummer steht daneben im Log, aber nicht im Schluessel: Eine Mod, die ihren Ton
+     * Die Instanz-Nummer steht daneben im Log, aber nicht im Schlüssel: Eine Mod, die ihren Ton
      * einmal baut und immer wieder spielt, zeigt immer dieselbe, eine, die bei jedem Mal einen
-     * neuen baut, jedes Mal eine andere - und beide sollen unter einer Quelle zaehlen.
+     * neuen baut, jedes Mal eine andere - und beide sollen unter einer Quelle zählen.
      */
     private static String settingsOf(SoundInstance sound) {
         if (sound instanceof AbstractSoundInstance && sound instanceof AbstractSoundInstanceAccessor accessor) {
@@ -180,7 +180,7 @@ public final class SoundTracer {
         return "pitch=? vol=?";
     }
 
-    /** Auf den Haupt-Thread: Toene koennen von woanders kommen, der Chat nicht */
+    /** Auf den Haupt-Thread: Töne können von woanders kommen, der Chat nicht */
     private static void tell(Minecraft client, Component line) {
         client.execute(() -> {
             if (client.player != null) client.player.sendSystemMessage(line);
@@ -230,7 +230,7 @@ public final class SoundTracer {
                 || cls.startsWith("java.") || cls.startsWith("jdk.") || cls.startsWith("sun.");
     }
 
-    /** Minecraft selbst und der Lader: davon sagt der Name nichts darueber, wer den Ton wollte */
+    /** Minecraft selbst und der Lader: davon sagt der Name nichts darüber, wer den Ton wollte */
     private static boolean isVanilla(String cls) {
         return cls.startsWith("net.minecraft.") || cls.startsWith("com.mojang.")
                 || cls.startsWith("net.fabricmc.");
@@ -246,7 +246,7 @@ public final class SoundTracer {
                 if (file != null) jar = " (" + file + ")";
             }
         } catch (Exception | LinkageError e) {
-            // Ohne Jar-Namen bleibt der Klassenname - der verraet die Mod meistens ebenso
+            // Ohne Jar-Namen bleibt der Klassenname - der verrät die Mod meistens ebenso
         }
         return frame.getClassName() + "." + frame.getMethodName() + ":" + frame.getLineNumber() + jar;
     }

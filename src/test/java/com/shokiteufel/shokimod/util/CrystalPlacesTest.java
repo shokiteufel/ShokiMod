@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Mining > Map (30.11.2026): die 13 Orte der Crystal Hollows mit den Namen und Farben von Skyblocker ("damit man sich nicht umgewoehnen muss"), das Erkennen eines Namens, die
+ * Mining > Map (30.11.2026): die 13 Orte der Crystal Hollows mit den Namen und Farben von Skyblocker ("damit man sich nicht umgewöhnen muss"), das Erkennen eines Namens, die
  * Chatzeilen, die einen Ort belegen, die Grenzen der Welt und die Umrechnung auf die Karte.
  */
 class CrystalPlacesTest {
@@ -47,7 +47,7 @@ class CrystalPlacesTest {
     @Test
     void theColoursAreTheOnesSkyblockerUses() {
         assertEquals(rgb(Color.WHITE), Place.UNKNOWN.rgb);
-        // Purple und Orange nimmt Skyblocker aus dem Spiel (DyeColor#getTextColor); beide Werte zusammen pruefen, damit eine Abweichung beide zeigt
+        // Purple und Orange nimmt Skyblocker aus dem Spiel (DyeColor#getTextColor); beide Werte zusammen prüfen, damit eine Abweichung beide zeigt
         org.junit.jupiter.api.Assertions.assertAll(
                 () -> assertEquals(DyeColor.PURPLE.getTextColor() & 0xFFFFFF, Place.JUNGLE_TEMPLE.rgb, "Jungle Temple = DyeColor.PURPLE"),
                 () -> assertEquals(DyeColor.ORANGE.getTextColor() & 0xFFFFFF, Place.GOBLIN_QUEENS_DEN.rgb, "Goblin Queen's Den = DyeColor.ORANGE"));

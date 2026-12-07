@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Die Handgriffe hinter dem Lesen der Tab-Liste liefern dasselbe wie der Weg davor: die Schleife ueber alle ChatFormatting, das Muster
- * fuer die Farbcodes und das Sortieren mit Nachschlagen in jedem Vergleich.
+ * Die Handgriffe hinter dem Lesen der Tab-Liste liefern dasselbe wie der Weg davor: die Schleife über alle ChatFormatting, das Muster
+ * für die Farbcodes und das Sortieren mit Nachschlagen in jedem Vergleich.
  */
 class TabZeilenTest {
 

@@ -12,19 +12,19 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Ein Item aus dem Inventar in den Profit Tracker nehmen: "Add" in der Ueberschrift des Kastens, dann einen Stapel anklicken.
+ * Ein Item aus dem Inventar in den Profit Tracker nehmen: "Add" in der Überschrift des Kastens, dann einen Stapel anklicken.
  *
- * Der Tracker zaehlt, was ins Inventar kommt - aber nicht, was durch ein Fenster hereinkommt (Truhe, NPC, Craft, Auktionshaus), und
- * die Auswahlliste zeigt nur, was seit dem Reset angekommen ist. Was der Tracker also nicht bekommen hat, laesst sich hier von Hand
+ * Der Tracker zählt, was ins Inventar kommt - aber nicht, was durch ein Fenster hereinkommt (Truhe, NPC, Craft, Auktionshaus), und
+ * die Auswahlliste zeigt nur, was seit dem Reset angekommen ist. Was der Tracker also nicht bekommen hat, lässt sich hier von Hand
  * nachtragen, ohne die Menge zu erraten: Man sieht ja, was im Inventar liegt.
  *
  * Der Weg ist der von Skysofts Profit Tracker ("Add Item", Betriebsart "Inventory": ein Item im eigenen Inventar anklicken,
  * ProfitTrackerHudControls.wasInventoryItemAdded, LGPL-3.0, Akinsoft). Gebucht wird anders: Skysoft nimmt das Item in eine feste Liste
- * auf, hier zaehlt ohnehin alles - also kommt der Stapel als Fund in den Kasten und wird sichtbar gemacht (siehe
+ * auf, hier zählt ohnehin alles - also kommt der Stapel als Fund in den Kasten und wird sichtbar gemacht (siehe
  * {@link ProfitTracker#takeIn}).
  *
- * Der Modus gilt nur fuer das Inventar, in dem er eingeschaltet wurde. Wer es schliesst, ist ihn los - ohne dass irgendwo ein
- * Haken stehen bleibt, der beim naechsten Oeffnen den ersten Klick verschluckt.
+ * Der Modus gilt nur für das Inventar, in dem er eingeschaltet wurde. Wer es schließt, ist ihn los - ohne dass irgendwo ein
+ * Haken stehen bleibt, der beim nächsten Öffnen den ersten Klick verschluckt.
  */
 public final class InventoryPick {
 
@@ -40,7 +40,7 @@ public final class InventoryPick {
         return screen != null && client.gui.screen() == screen && ProfitTracker.enabled();
     }
 
-    /** Der Knopf in der Ueberschrift: an, wenn er aus war, aus, wenn er an war */
+    /** Der Knopf in der Überschrift: an, wenn er aus war, aus, wenn er an war */
     public static void toggle() {
         screen = active() ? null : Minecraft.getInstance().gui.screen();
     }
@@ -48,7 +48,7 @@ public final class InventoryPick {
     /**
      * Ein Klick im Inventar. Nimmt den Stapel unter der Maus in den Tracker, wenn der Modus an ist.
      *
-     * @param onePiece mit gedrueckter Umschalttaste: nur ein Stueck statt des ganzen Stapels
+     * @param onePiece mit gedrückter Umschalttaste: nur ein Stück statt des ganzen Stapels
      * @return true, wenn der Klick verbraucht ist - dann nimmt das Spiel keinen Stapel auf
      */
     public static boolean handleClick(boolean onePiece) {
@@ -57,7 +57,7 @@ public final class InventoryPick {
         if (client.player == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> container)) return false;
 
         Slot slot = ((AbstractContainerScreenAccessor) container).shokimod$hoveredSlot();
-        // Nur das eigene Inventar: Was in einer Truhe oder im Craftfeld liegt, gehoert dem Spieler noch nicht
+        // Nur das eigene Inventar: Was in einer Truhe oder im Craftfeld liegt, gehört dem Spieler noch nicht
         if (slot == null || slot.container != client.player.getInventory() || !slot.hasItem()) return false;
 
         ItemStack stack = slot.getItem();

@@ -10,12 +10,12 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Steht man in einem Dungeon (Catacombs) oder in Kuudra's Hollow? Die Antwort fuer die Uhr des Profit Trackers: Dort laeuft sie von der Tuer bis zur Truhe durch.
+ * Steht man in einem Dungeon (Catacombs) oder in Kuudra's Hollow? Die Antwort für die Uhr des Profit Trackers: Dort läuft sie von der Tür bis zur Truhe durch.
  *
- * Ohne das zaehlt die Uhr nur ab dem ersten Fund, und im Dungeon kommt die Beute am Ende (die Truhe): Profit/h stuende dann auf wenigen Sekunden statt auf dem ganzen Lauf.
+ * Ohne das zählt die Uhr nur ab dem ersten Fund, und im Dungeon kommt die Beute am Ende (die Truhe): Profit/h stünde dann auf wenigen Sekunden statt auf dem ganzen Lauf.
  * Wunsch des Users (6.12.): "wenn erkannt wird das man im Dungeon oder in Kuudra soll der Tracker laufen damit es mit dem Money/h mit den Kisten richtig passt".
  *
- * Erkannt wird an der Seitenleiste, fuenfmal je Sekunde und nur, solange {@link FeatureGate#profitInstanceClock()} es braucht: "The Catacombs (F7)" im Dungeon (wie bei
+ * Erkannt wird an der Seitenleiste, fünfmal je Sekunde und nur, solange {@link FeatureGate#profitInstanceClock()} es braucht: "The Catacombs (F7)" im Dungeon (wie bei
  * {@link DungeonLauf} und Hide Players), " ⏣ Kuudra's Hollow (T5)" in Kuudra (so liest es auch SkyHanni, {@code KuudraApi}). Die Seitenleiste braucht weder die Tab-Liste noch die
  * Ortserkennung der Mod, der Profit Tracker bleibt also ohne die teure Abtastung der Tab-Liste.
  */

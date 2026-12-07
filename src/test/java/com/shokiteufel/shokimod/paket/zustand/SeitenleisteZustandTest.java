@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prueft die Seitenleiste mit dem Aufbau, den Hypixel SkyBlock im Mitschnitt liefert: unsichtbare Namen, Text in Teams. */
+/** Prüft die Seitenleiste mit dem Aufbau, den Hypixel SkyBlock im Mitschnitt liefert: unsichtbare Namen, Text in Teams. */
 class SeitenleisteZustandTest {
     private TeamZustand teams;
     private SeitenleisteZustand seite;

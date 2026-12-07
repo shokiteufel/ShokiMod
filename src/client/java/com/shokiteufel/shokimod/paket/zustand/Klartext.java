@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 import net.minecraft.network.chat.Component;
 
 /**
- * Text ohne Farbcodes. Hypixel schreibt Farbcodes teils als Stil der Komponente, teils als buchstaeblichen Text
+ * Text ohne Farbcodes. Hypixel schreibt Farbcodes teils als Stil der Komponente, teils als buchstäblichen Text
  * ("§aYou have ..."); {@link Component#getString()} entfernt nur die ersten, deshalb werden die zweiten hier entfernt.
  */
 public final class Klartext {

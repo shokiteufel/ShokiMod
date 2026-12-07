@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Seit 2.5.15: "Visitors' Gratitude" sperrte nichts, obwohl die Belohnung und das Sperren an waren (Meldung des Users mit einem Bild von "Accept Offer"). Zwei Dinge
  * kamen in Frage und sind beide behoben: Das Herz hinter der Belohnung ("Visitors' Gratitude ♥") wurde nur als U+2764 erkannt, nicht als U+2665 oder mit
- * Varianten-Zeichen; und wer die Belohnung erst nach dem ersten Lesen des Besuchers einschaltete, wartete, bis sich der Text aenderte.
+ * Varianten-Zeichen; und wer die Belohnung erst nach dem ersten Lesen des Besuchers einschaltete, wartete, bis sich der Text änderte.
  */
 class VisitorRewardHeartTest {
 
@@ -68,7 +68,7 @@ class VisitorRewardHeartTest {
         assertEquals("", VisitorOffer.stripMarker(HEART_SUIT));
         assertEquals("", VisitorOffer.stripMarker(""));
         assertEquals("", VisitorOffer.stripMarker(null));
-        // Ein Herz mitten im Text bleibt (nur das Ende zaehlt)
+        // Ein Herz mitten im Text bleibt (nur das Ende zählt)
         assertEquals("A " + HEART_SUIT + " B", VisitorOffer.stripMarker("A " + HEART_SUIT + " B"));
     }
 
@@ -110,7 +110,7 @@ class VisitorRewardHeartTest {
         VisitorBook.Entry entry = new VisitorBook().getOrCreate("Jacob");
         List<String> lore = lore(HEART_SUIT);
 
-        // Erste Lesung: die Belohnung ist nicht gewaehlt, nichts wird gesperrt
+        // Erste Lesung: die Belohnung ist nicht gewählt, nichts wird gesperrt
         entry.applyOffer(lore, VisitorOffer.parse(lore), name -> NO_PRICE, 5.0, c);
         entry.decide(VisitorDecision.rulesOf(c));
         assertTrue(entry.warned().isEmpty());

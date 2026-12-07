@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Kick by role: "Player Kick" steht nur, wenn man laut Hypixel Leiter oder Moderator ist; sonst bleibt das Menue wie es war */
+/** Kick by role: "Player Kick" steht nur, wenn man laut Hypixel Leiter oder Moderator ist; sonst bleibt das Menü wie es war */
 class PartyActionsKickTest {
 
     @Test

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Aliase (zweiter Reiter von /shoki shortcut): {@code /g} schickt {@code /warp garden}. Die Regel ist rein und hier ganz zu pruefen. */
+/** Aliase (zweiter Reiter von /shoki shortcut): {@code /g} schickt {@code /warp garden}. Die Regel ist rein und hier ganz zu prüfen. */
 class CommandAliasTest {
 
     private static CommandAlias alias(String alias, String command) {
@@ -100,7 +100,7 @@ class CommandAliasTest {
         assertEquals("party accept Foo", CommandAlias.rewrite(aliases, "p a Foo"));
         assertEquals("party x", CommandAlias.rewrite(aliases, "p x"));
         assertEquals("party accept", CommandAlias.rewrite(aliases, "p a"));
-        // Die Reihenfolge in der Liste aendert daran nichts
+        // Die Reihenfolge in der Liste ändert daran nichts
         List<CommandAlias> reversed = list(alias("p a", "party accept"), alias("p", "party"));
         assertEquals("party accept Foo", CommandAlias.rewrite(reversed, "p a Foo"));
     }

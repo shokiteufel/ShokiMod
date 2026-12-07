@@ -15,20 +15,20 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Eine Chatzeile als Folge von Stuecken mit je einem Stil (Farbe, Format, Klick, Text beim Zeigen) - der Text ohne Farbcodes steht daneben ({@link #plain()}),
- * damit die Muster gegen den Klartext laufen und trotzdem sagen koennen, welche Farbe an einer Stelle stand.
+ * Eine Chatzeile als Folge von Stücken mit je einem Stil (Farbe, Format, Klick, Text beim Zeigen) - der Text ohne Farbcodes steht daneben ({@link #plain()}),
+ * damit die Muster gegen den Klartext laufen und trotzdem sagen können, welche Farbe an einer Stelle stand.
  *
- * Die Teile sind die der Komponente (jede Aenderung des Stils beginnt ein neues Stueck, zusammengelegt wird nichts): So kann eine Regel fragen, ob
+ * Die Teile sind die der Komponente (jede Änderung des Stils beginnt ein neues Stück, zusammengelegt wird nichts): So kann eine Regel fragen, ob
  * eine Zahl am ANFANG eines goldenen Teils steht. Was Hypixel als Zeichen {@code §} in den Text schreibt, wird beim Einlesen zu einem Stil. Beim Umschreiben
- * (ersetzen, einfuegen, anhaengen) behaelt jedes Stueck seinen Stil samt Klick und Text beim Zeigen; {@link #toComponent()} baut daraus die neue Zeile.
+ * (ersetzen, einfügen, anhängen) behält jedes Stück seinen Stil samt Klick und Text beim Zeigen; {@link #toComponent()} baut daraus die neue Zeile.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatManager}, {@code SkyHanniChatEvent.Modify}, {@code replaceComponent}): Dort wird eine Zeile als Komponente
- * veraendert und ersetzt. Die Umsetzung ist eigene Arbeit: Java, ein reiner Wert ohne Spielzustand (prueft sich ohne Minecraft-Welt), und der Text mit
- * Farbcodes entsteht erst, wenn eine Regel ihn braucht - dann mit {@link #legacy(int, int)} fuer genau den Abschnitt, den ihr Muster getroffen hat.
+ * verändert und ersetzt. Die Umsetzung ist eigene Arbeit: Java, ein reiner Wert ohne Spielzustand (prüft sich ohne Minecraft-Welt), und der Text mit
+ * Farbcodes entsteht erst, wenn eine Regel ihn braucht - dann mit {@link #legacy(int, int)} für genau den Abschnitt, den ihr Muster getroffen hat.
  */
 final class StyledText {
 
-    /** Ein Stueck Text mit seinem Stil */
+    /** Ein Stück Text mit seinem Stil */
     record Run(String text, Style style) {
     }
 
@@ -104,7 +104,7 @@ final class StyledText {
         if (buf.length() > 0) out.add(new Run(buf.toString(), style));
     }
 
-    /** Wie das Spiel einen Farbcode liest: ein Zuruecksetzen loescht alles, eine Farbe die Formate davor, ein Format kommt dazu */
+    /** Wie das Spiel einen Farbcode liest: ein Zurücksetzen löscht alles, eine Farbe die Formate davor, ein Format kommt dazu */
     private static Style apply(Style style, ChatFormatting f, Style base) {
         if (f == ChatFormatting.RESET) return reset(base);
         TextColor color = TextColor.fromLegacyFormat(f);
@@ -130,7 +130,7 @@ final class StyledText {
                 .withStrikethrough((Boolean) null).withObfuscated((Boolean) null);
     }
 
-    /** Zuruecksetzen: Farbe und Formate weg, Klick und Text beim Zeigen bleiben (sie gehoeren dem Teil, nicht dem Code) */
+    /** Zurücksetzen: Farbe und Formate weg, Klick und Text beim Zeigen bleiben (sie gehören dem Teil, nicht dem Code) */
     private static Style reset(Style base) {
         Style r = Style.EMPTY;
         if (base.getClickEvent() != null) r = r.withClickEvent(base.getClickEvent());
@@ -152,7 +152,7 @@ final class StyledText {
         return plain.isEmpty();
     }
 
-    /** Der Stil an dieser Stelle des Klartexts; hinter dem Ende der des letzten Stuecks */
+    /** Der Stil an dieser Stelle des Klartexts; hinter dem Ende der des letzten Stücks */
     Style styleAt(int index) {
         int pos = 0;
         for (Run r : runs) {
@@ -163,7 +163,7 @@ final class StyledText {
         return runs.isEmpty() ? Style.EMPTY : runs.get(runs.size() - 1).style();
     }
 
-    /** Beginnt an dieser Stelle des Klartexts ein Stueck? */
+    /** Beginnt an dieser Stelle des Klartexts ein Stück? */
     boolean startsRun(int index) {
         int pos = 0;
         for (Run r : runs) {
@@ -180,9 +180,9 @@ final class StyledText {
     }
 
     /**
-     * Der Text mit Farbcodes fuer den Abschnitt [from, to) des Klartexts.
+     * Der Text mit Farbcodes für den Abschnitt [from, to) des Klartexts.
      *
-     * Ein Code steht nur, wo sich der Stil aendert: eine Farbe loescht die Formate davor von selbst, ohne Farbe geht erst ein Zuruecksetzen voraus. So
+     * Ein Code steht nur, wo sich der Stil ändert: eine Farbe löscht die Formate davor von selbst, ohne Farbe geht erst ein Zurücksetzen voraus. So
      * gleichen sich zwei Zeilen mit demselben Aussehen auch im Text, ob Hypixel die Teile so oder anders geschnitten hat.
      */
     String legacy(int from, int to) {
@@ -235,7 +235,7 @@ final class StyledText {
         return sb.toString();
     }
 
-    /** Der Buchstabe des Farbcodes dieser Farbe ({@code '6'} fuer Gold), oder 0, wenn es keine der sechzehn ist */
+    /** Der Buchstabe des Farbcodes dieser Farbe ({@code '6'} für Gold), oder 0, wenn es keine der sechzehn ist */
     static char colourCharOf(Style s) {
         TextColor color = s.getColor();
         if (color == null) return 0;
@@ -246,7 +246,7 @@ final class StyledText {
         return 0;
     }
 
-    /** Das erste Klick-Ereignis irgendeines Stuecks, oder null */
+    /** Das erste Klick-Ereignis irgendeines Stücks, oder null */
     ClickEvent firstClick() {
         for (Run r : runs) {
             if (r.style().getClickEvent() != null) return r.style().getClickEvent();
@@ -254,7 +254,7 @@ final class StyledText {
         return null;
     }
 
-    /** Das erste Hover-Ereignis irgendeines Stuecks, oder null */
+    /** Das erste Hover-Ereignis irgendeines Stücks, oder null */
     HoverEvent firstHover() {
         for (Run r : runs) {
             if (r.style().getHoverEvent() != null) return r.style().getHoverEvent();
@@ -264,7 +264,7 @@ final class StyledText {
 
     // ---- Umschreiben (liefert immer eine neue Zeile) ----
 
-    /** Die Stuecke des Abschnitts [from, to), an den Raendern zugeschnitten */
+    /** Die Stücke des Abschnitts [from, to), an den Rändern zugeschnitten */
     private List<Run> cut(int from, int to) {
         List<Run> out = new ArrayList<>();
         int pos = 0;
@@ -278,7 +278,7 @@ final class StyledText {
         return out;
     }
 
-    /** Den Abschnitt [from, to) durch diese Stuecke ersetzen */
+    /** Den Abschnitt [from, to) durch diese Stücke ersetzen */
     StyledText replace(int from, int to, List<Run> insert) {
         List<Run> out = cut(0, from);
         for (Run r : insert) {
@@ -298,17 +298,17 @@ final class StyledText {
         return replace(from, to, with.runs);
     }
 
-    /** Text mit eigenem Stil an dieser Stelle einfuegen */
+    /** Text mit eigenem Stil an dieser Stelle einfügen */
     StyledText insert(int at, String text, Style style) {
         return replace(at, at, List.of(new Run(text, style)));
     }
 
-    /** Eine andere Zeile hinten anhaengen */
+    /** Eine andere Zeile hinten anhängen */
     StyledText append(StyledText other) {
         return replace(plain.length(), plain.length(), other.runs);
     }
 
-    /** Derselbe Text, aber auf jedem Stueck dieses Klick- und Hover-Ereignis (null laesst das vorhandene stehen) */
+    /** Derselbe Text, aber auf jedem Stück dieses Klick- und Hover-Ereignis (null lässt das vorhandene stehen) */
     StyledText withEvents(ClickEvent click, HoverEvent hover) {
         List<Run> out = new ArrayList<>(runs.size());
         for (Run r : runs) {
@@ -325,7 +325,7 @@ final class StyledText {
         return new StyledText(cut(from, to));
     }
 
-    /** Aus fertigen Stuecken (ein Stueck ohne Text faellt weg) */
+    /** Aus fertigen Stücken (ein Stück ohne Text fällt weg) */
     static StyledText ofRuns(List<Run> runs) {
         List<Run> out = new ArrayList<>();
         for (Run r : runs) {
@@ -334,7 +334,7 @@ final class StyledText {
         return new StyledText(out);
     }
 
-    /** Derselbe Text, jedes Stueck mit dem Stil, den die Funktion daraus macht (zum Beispiel eine andere Farbe) */
+    /** Derselbe Text, jedes Stück mit dem Stil, den die Funktion daraus macht (zum Beispiel eine andere Farbe) */
     StyledText restyled(java.util.function.UnaryOperator<Style> change) {
         List<Run> out = new ArrayList<>(runs.size());
         for (Run r : runs) out.add(new Run(r.text(), change.apply(r.style())));
@@ -343,7 +343,7 @@ final class StyledText {
 
     // ---- Bauen ----
 
-    /** Die Zeile als Komponente: ein leerer Kopf, darunter ein Teil je Stueck mit seinem ganzen Stil */
+    /** Die Zeile als Komponente: ein leerer Kopf, darunter ein Teil je Stück mit seinem ganzen Stil */
     MutableComponent toComponent() {
         MutableComponent root = Component.literal("");
         for (Run r : runs) {

@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Vorgabe des Users (09.11.): Alles Neue und alle Log-Funktionen sind von Haus aus aus - bei einem schwaecheren Rechner hat es sonst geruckelt.
- * Dieser Test haelt das fest: Kommt ein neuer Schalter dazu, der von Haus aus an ist, faellt er hier auf.
+ * Vorgabe des Users (09.11.): Alles Neue und alle Log-Funktionen sind von Haus aus aus - bei einem schwächeren Rechner hat es sonst geruckelt.
+ * Dieser Test hält das fest: Kommt ein neuer Schalter dazu, der von Haus aus an ist, fällt er hier auf.
  */
 class NeueFunktionenAusTest {
 

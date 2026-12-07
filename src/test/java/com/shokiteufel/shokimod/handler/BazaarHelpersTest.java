@@ -28,7 +28,7 @@ class BazaarHelpersTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ Auftraege
+    // ------------------------------------------------------------------ Aufträge
 
     @Test
     void aBuyOrderIsReadFromItsNameAndLines() {

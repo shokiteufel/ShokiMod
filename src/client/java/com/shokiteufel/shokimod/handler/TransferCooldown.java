@@ -14,38 +14,38 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /**
- * Misc > Transfer cooldown: Wer gleich nach einem Serverwechsel {@code /warp}, {@code /is} oder {@code /hub} tippt, wird von Hypixel abgewiesen - die Mod haelt den Befehl zurueck und
+ * Misc > Transfer cooldown: Wer gleich nach einem Serverwechsel {@code /warp}, {@code /is} oder {@code /hub} tippt, wird von Hypixel abgewiesen - die Mod hält den Befehl zurück und
  * schickt ihn, wenn die Wartezeit um ist.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TransferCooldown}; Wunsch des Users, 7.12.: "und einen Warp fix, falls du sowas findest bei SH"). Nach jedem Wechsel des Servers (Lobby, Insel,
- * Hub) laeuft eine kurze Sperrzeit fuer den Spielerwechsel; SkyHanni rechnet mit drei Sekunden. Waehrenddessen werden {@code /is}, {@code /warp <Ziel>}, {@code /warpforge} und {@code /hub}
+ * Hub) läuft eine kurze Sperrzeit für den Spielerwechsel; SkyHanni rechnet mit drei Sekunden. Währenddessen werden {@code /is}, {@code /warp <Ziel>}, {@code /warpforge} und {@code /hub}
  * nicht gesendet, sondern gemerkt - der letzte gewinnt - und gehen nach den drei Sekunden hinaus. Die Umsetzung ist eigene Arbeit: Java, die Fabric-Ereignisse ({@code ALLOW_COMMAND},
  * {@code JOIN}, der Tick) statt SkyHannis Zeitgeber.
  *
- * <p>Abweichungen von SkyHanni, mit Absicht: Ein blosses {@code /warp} (ohne Ziel) oeffnet nur das Menue der Warps und wird nicht gehalten. Wartet ein Befehl und die Welt wechselt noch einmal,
- * verfaellt er (er gehoerte zur alten Welt). Ob man in SkyBlock ist, merkt sich die Mod ueber den Wechsel hinweg - gleich nach dem Betreten kennt sie den neuen Ort noch nicht. Mit "Transfer
+ * <p>Abweichungen von SkyHanni, mit Absicht: Ein bloßes {@code /warp} (ohne Ziel) öffnet nur das Menü der Warps und wird nicht gehalten. Wartet ein Befehl und die Welt wechselt noch einmal,
+ * verfällt er (er gehörte zur alten Welt). Ob man in SkyBlock ist, merkt sich die Mod über den Wechsel hinweg - gleich nach dem Betreten kennt sie den neuen Ort noch nicht. Mit "Transfer
  * cooldown message" sagt die Mod beim Halten und beim Senden Bescheid (SkyHanni nur am Ende).
  *
  * <p>Der Takt kommt aus dem Tick, nicht aus einem Schlaf oder einem eigenen Thread. Nur mit dem Schalter an.
  */
 public final class TransferCooldown {
 
-    /** So lange nach dem Betreten einer Welt gilt die Sperrzeit fuer den Spielerwechsel (der Wert von SkyHanni) */
+    /** So lange nach dem Betreten einer Welt gilt die Sperrzeit für den Spielerwechsel (der Wert von SkyHanni) */
     static final long COOLDOWN_MILLIS = 3000L;
 
-    /** Wann man diese Welt betreten hat (Millisekunden) - 0 heisst: noch nie, dann gilt keine Sperrzeit */
+    /** Wann man diese Welt betreten hat (Millisekunden) - 0 heißt: noch nie, dann gilt keine Sperrzeit */
     private static long joinedAt = 0L;
-    /** Der gemerkte Befehl ohne Schraegstrich - null heisst: keiner wartet */
+    /** Der gemerkte Befehl ohne Schrägstrich - null heißt: keiner wartet */
     private static String pending = null;
-    /** War man in dieser Verbindung schon in SkyBlock? Der Wechsel setzt den Ort der Mod zurueck, darum merkt sie es sich */
+    /** War man in dieser Verbindung schon in SkyBlock? Der Wechsel setzt den Ort der Mod zurück, darum merkt sie es sich */
     private static boolean skyblockSeen = false;
-    /** Gerade schickt die Mod den gemerkten Befehl: Der laeuft im selben Aufruf durch {@code ALLOW_COMMAND}, darum reicht ein Merker */
+    /** Gerade schickt die Mod den gemerkten Befehl: Der läuft im selben Aufruf durch {@code ALLOW_COMMAND}, darum reicht ein Merker */
     private static boolean sendingOwn = false;
 
     private TransferCooldown() {
     }
 
-    /** Was beim Halten herauskommt: der Befehl, der spaeter geht, und wie viele Sekunden es noch dauert */
+    /** Was beim Halten herauskommt: der Befehl, der später geht, und wie viele Sekunden es noch dauert */
     record Hold(String command, int seconds) {
     }
 
@@ -59,7 +59,7 @@ public final class TransferCooldown {
         ClientTickEvents.END_CLIENT_TICK.register(TransferCooldown::tick);
     }
 
-    /** Eine neue Welt: die Sperrzeit zaehlt von jetzt, ein wartender Befehl der alten Welt verfaellt */
+    /** Eine neue Welt: die Sperrzeit zählt von jetzt, ein wartender Befehl der alten Welt verfällt */
     static void worldJoined(long now) {
         joinedAt = now;
         pending = null;
@@ -68,8 +68,8 @@ public final class TransferCooldown {
     /**
      * Rein: Welcher Befehl wird bei einem getippten Befehl gehalten?
      *
-     * @param command ohne Schraegstrich ("warp hub", "hub", "is", "warpforge")
-     * @return der Befehl, der spaeter hinausgeht, oder null, wenn es keiner der vier ist: {@code is} (ohne alles dahinter), {@code warp <Ziel>} (so, wie getippt), {@code warpforge} als
+     * @param command ohne Schrägstrich ("warp hub", "hub", "is", "warpforge")
+     * @return der Befehl, der später hinausgeht, oder null, wenn es keiner der vier ist: {@code is} (ohne alles dahinter), {@code warp <Ziel>} (so, wie getippt), {@code warpforge} als
      *         {@code warp forge}, {@code hub} als {@code warp hub}
      */
     static String actionFor(String command) {
@@ -87,9 +87,9 @@ public final class TransferCooldown {
     }
 
     /**
-     * Rein: Wird dieser Befehl jetzt gehalten? Wenn ja, ist er der wartende (ein frueherer ist ersetzt).
+     * Rein: Wird dieser Befehl jetzt gehalten? Wenn ja, ist er der wartende (ein früherer ist ersetzt).
      *
-     * @param command  ohne Schraegstrich, wie getippt
+     * @param command  ohne Schrägstrich, wie getippt
      * @param now      die Zeit in Millisekunden
      * @param skyblock ob man in SkyBlock ist
      * @return was gehalten wird und wie lange noch - oder null, wenn der Befehl ungehindert hinausgeht (nicht in SkyBlock, die Sperrzeit ist um, oder keiner der vier Befehle)
@@ -131,7 +131,7 @@ public final class TransferCooldown {
     }
 
     private static void tick(Minecraft client) {
-        // Der Ort wird nur gelesen, solange der Schalter an ist (FeatureGate#location sorgt dafuer, dass er gelesen wird)
+        // Der Ort wird nur gelesen, solange der Schalter an ist (FeatureGate#location sorgt dafür, dass er gelesen wird)
         if (!skyblockSeen && GameState.Server.isSkyblock()) skyblockSeen = true;
         if (pending == null) return;
         var connection = client.getConnection();
@@ -157,13 +157,13 @@ public final class TransferCooldown {
                 .append(Component.literal(text).withStyle(colour)));
     }
 
-    /** Nur fuer die Tests: alles auf Anfang */
+    /** Nur für die Tests: alles auf Anfang */
     static void resetForTests() {
         worldJoined(0L);
         skyblockSeen = false;
     }
 
-    /** Nur fuer die Tests: der wartende Befehl */
+    /** Nur für die Tests: der wartende Befehl */
     static String pendingForTests() {
         return pending;
     }

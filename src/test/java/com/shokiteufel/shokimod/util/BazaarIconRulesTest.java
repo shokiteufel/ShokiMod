@@ -75,11 +75,11 @@ class BazaarIconRulesTest {
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName(null));
     }
 
-    // ------------------------------------------------------------------ Plaetze
+    // ------------------------------------------------------------------ Plätze
 
     @Test
     void theTwoButtonsRightOfTheProductOfAProductPage() {
-        // Das Bild des Users: eine Produktseite, rechts vom Produkt die gefuellte Karte (Buy) und die leere (Sell)
+        // Das Bild des Users: eine Produktseite, rechts vom Produkt die gefüllte Karte (Buy) und die leere (Sell)
         Map<Integer, Kind> kinds = BazaarIconRules.kinds(List.of(
                 other(11, "Buy Instantly"), other(12, "Sell Instantly"), other(13, "Abyssal Miner Shard"),
                 map(15, "Create Buy Order"), map(16, "Create Sell Offer")));
@@ -110,7 +110,7 @@ class BazaarIconRulesTest {
 
     @Test
     void theTorchMustBeInTheSameRow() {
-        // 53 ist das Ende der Reihe; 54 ist schon die naechste
+        // 53 ist das Ende der Reihe; 54 ist schon die nächste
         assertTrue(BazaarIconRules.kinds(List.of(map(53, "Manage Orders"), torch(54))).isEmpty());
         assertEquals(Map.of(52, Kind.HISTORY), BazaarIconRules.kinds(List.of(map(52, "Manage Orders"), torch(53))));
         assertEquals(Map.of(0, Kind.HISTORY), BazaarIconRules.kinds(List.of(map(0, "X"), torch(1))));

@@ -35,17 +35,17 @@ import java.util.regex.Pattern;
 
 /**
  * Das Leap Menu von NoammAddons ({@code LeapMenu.kt}, CC0) mit allen seinen Einstellungen: Das Fenster des Spirit Leaps ("Spirit Leap" oder
- * "Teleport to Player") wird durch ein eigenes Menue ersetzt - Raster, Karte oder Rad -, die Mitspieler stehen in der gewaehlten Reihenfolge, ein
+ * "Teleport to Player") wird durch ein eigenes Menü ersetzt - Raster, Karte oder Rad -, die Mitspieler stehen in der gewählten Reihenfolge, ein
  * Klick oder eine Taste springt zu ihnen. Dazu die Meldung im Partychat nach einem Sprung und das Ausblenden der Spieler nebenan.
  *
- * <p>Bei Noamm haengt der Map-Modus an seiner eigenen Karte; sie auszuschalten (sie gibt es hier als Funny Map) hat ihn dort lahmgelegt. Hier
- * kommen die Mitspieler aus der Tab-Liste ({@link SprungTeam}) und die Karte aus der Funny Map, unabhaengig von der Karte von NoammAddons.
+ * <p>Bei Noamm hängt der Map-Modus an seiner eigenen Karte; sie auszuschalten (sie gibt es hier als Funny Map) hat ihn dort lahmgelegt. Hier
+ * kommen die Mitspieler aus der Tab-Liste ({@link SprungTeam}) und die Karte aus der Funny Map, unabhängig von der Karte von NoammAddons.
  *
  * <p>Der Einsprung in das Fenster steht in {@code SprungMenueMixin}; er fragt nur {@link #uebernimmt}, und ohne Leap Menu kostet er einen Vergleich.
  */
 public final class SprungMenue {
 
-    /** Ein Platz im Menue: der Platz im Fenster des Servers (der Kopf, den der Klick anklickt) und der Mitspieler dazu */
+    /** Ein Platz im Menü: der Platz im Fenster des Servers (der Kopf, den der Klick anklickt) und der Mitspieler dazu */
     public record Eintrag(int slot, SprungSpieler spieler) {
     }
 
@@ -59,10 +59,10 @@ public final class SprungMenue {
     private static final String SPRUNG = "You have teleported to ";
     private static final String BLUTTUER = "The BLOOD DOOR has been opened!";
     private static final String KERN = "The Core entrance is opening!";
-    /** Die Kernkammer von F7 (Bloecke), in der ein Mitspieler gruen steht: x 42 bis 68, y 106 bis 155, z 54 bis 119 */
+    /** Die Kernkammer von F7 (Blöcke), in der ein Mitspieler grün steht: x 42 bis 68, y 106 bis 155, z 54 bis 119 */
     private static final double[] KERN_KASTEN = {42, 106, 54, 68, 155, 119};
     private static final long AKTUALISIERUNG_NANOS = 100_000_000L;
-    /** Der Text, wenn der Server keinen Kopf zeigt - einmal gebaut, im Bild nur uebergeben */
+    /** Der Text, wenn der Server keinen Kopf zeigt - einmal gebaut, im Bild nur übergeben */
     private static final Component KEINER = Component.literal("No players found").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD);
 
     private static final Eintrag[] PLAETZE = new Eintrag[4];
@@ -91,8 +91,8 @@ public final class SprungMenue {
     // ------------------------------------------------------------------ Erkennen
 
     /**
-     * Ist dies das Fenster des Spirit Leaps, und soll das Menue es ersetzen? Der Titel wird je Fenster einmal gelesen. Noamm: nur im Dungeon, mit
-     * "Leap Menu" an, Titel enthaelt "spirit leap" oder "teleport to player".
+     * Ist dies das Fenster des Spirit Leaps, und soll das Menü es ersetzen? Der Titel wird je Fenster einmal gelesen. Noamm: nur im Dungeon, mit
+     * "Leap Menu" an, Titel enthält "spirit leap" oder "teleport to player".
      */
     public static boolean uebernimmt(AbstractContainerScreen<?> screen) {
         LeapMenuCategory c = cfg();
@@ -106,7 +106,7 @@ public final class SprungMenue {
         return istSprung;
     }
 
-    /** Welche Darstellung gilt: die Karte nur, wenn die Funny Map etwas zu zeigen hat (und, wenn gewaehlt, der Blutraum offen ist) */
+    /** Welche Darstellung gilt: die Karte nur, wenn die Funny Map etwas zu zeigen hat (und, wenn gewählt, der Blutraum offen ist) */
     private static SprungDarstellung darstellung() {
         LeapMenuCategory c = cfg();
         if (c.renderMode == LeapRender.MAP && karteMoeglich(c)) return SprungKarte.INSTANZ;
@@ -119,13 +119,13 @@ public final class SprungMenue {
         return FeatureGate.funnyMap() && !FunnyKarte.raster().leer() && !DungeonLauf.imBoss() && (!c.mapAfterBlood || blutOffen);
     }
 
-    // ------------------------------------------------------------------ Plaetze
+    // ------------------------------------------------------------------ Plätze
 
     static Eintrag platz(int i) {
         return i >= 0 && i < PLAETZE.length ? PLAETZE[i] : null;
     }
 
-    /** Auf welchem Platz des Menues steht dieser Spieler? -1, wenn auf keinem */
+    /** Auf welchem Platz des Menüs steht dieser Spieler? -1, wenn auf keinem */
     static int platzVon(SprungSpieler spieler) {
         for (int i = 0; i < PLAETZE.length; i++) {
             if (PLAETZE[i] != null && PLAETZE[i].spieler() == spieler) return i;
@@ -148,8 +148,8 @@ public final class SprungMenue {
     }
 
     /**
-     * Die Plaetze neu aus dem Fenster des Servers lesen ({@code updateLeapMenu}): welcher Platz traegt den Kopf welches Mitspielers - die ersten vier
-     * der gewaehlten Reihenfolge, soweit der Server ihren Kopf zeigt. Hoechstens zehnmal je Sekunde.
+     * Die Plätze neu aus dem Fenster des Servers lesen ({@code updateLeapMenu}): welcher Platz trägt den Kopf welches Mitspielers - die ersten vier
+     * der gewählten Reihenfolge, soweit der Server ihren Kopf zeigt. Höchstens zehnmal je Sekunde.
      */
     private static void aktualisieren(AbstractContainerMenu menu) {
         long jetzt = System.nanoTime();
@@ -177,7 +177,7 @@ public final class SprungMenue {
 
     // ------------------------------------------------------------------ Zeichnen
 
-    /** Zeichnet das Menue statt des Fensters (vom Einsprung gerufen, nachdem {@link #uebernimmt} ja gesagt hat) */
+    /** Zeichnet das Menü statt des Fensters (vom Einsprung gerufen, nachdem {@link #uebernimmt} ja gesagt hat) */
     public static void zeichnen(GuiGraphicsExtractor g, AbstractContainerScreen<?> screen, int mausX, int mausY) {
         Minecraft client = Minecraft.getInstance();
         aktualisieren(screen.getMenu());
@@ -230,7 +230,7 @@ public final class SprungMenue {
     // ------------------------------------------------------------------ Klick und Tasten
 
     /**
-     * Ein Klick im Fenster. Gilt das Menue, gehoert der Klick ihm (true): Mit "Left Click Only" springen andere Tasten nicht, und ein Klick neben
+     * Ein Klick im Fenster. Gilt das Menü, gehört der Klick ihm (true): Mit "Left Click Only" springen andere Tasten nicht, und ein Klick neben
      * einen Kasten trifft nie einen Platz des Servers darunter - bei Noamm ginge er dann doch zum Fenster durch.
      */
     public static boolean klick(AbstractContainerScreen<?> screen, int taste, double x, double y) {
@@ -243,8 +243,8 @@ public final class SprungMenue {
     }
 
     /**
-     * Eine Taste im Fenster. Nach einem Klick schliesst die erste Taste das Fenster (es soll nicht offen bleiben, wenn der Server es nicht
-     * schliesst); sonst springt eine Taste der Einstellungen zu ihrem Spieler.
+     * Eine Taste im Fenster. Nach einem Klick schließt die erste Taste das Fenster (es soll nicht offen bleiben, wenn der Server es nicht
+     * schließt); sonst springt eine Taste der Einstellungen zu ihrem Spieler.
      *
      * @return true, wenn die Taste verbraucht ist
      */
@@ -309,8 +309,8 @@ public final class SprungMenue {
     // ------------------------------------------------------------------ Chat
 
     /**
-     * Die Chatzeilen des Menues (ohne Farbcodes): der Sprung ("You have teleported to X!") schreibt in den Partychat und blendet auf Wunsch die
-     * Spieler nebenan aus; Tuer, Blutraum und Kern halten den Stand fuer die Farben und die Karte fest.
+     * Die Chatzeilen des Menüs (ohne Farbcodes): der Sprung ("You have teleported to X!") schreibt in den Partychat und blendet auf Wunsch die
+     * Spieler nebenan aus; Tür, Blutraum und Kern halten den Stand für die Farben und die Karte fest.
      */
     public static void chat(String zeile) {
         if (zeile == null || !FeatureGate.leapMenu()) return;
@@ -323,7 +323,7 @@ public final class SprungMenue {
         if (tuer.matches()) {
             letzterTuerOeffner = SprungTeam.mitName(tuer.group(1));
         } else if (BLUTTUER.equals(zeile)) {
-            // Bei Noamm endet "letzter Tuer-Oeffner", sobald der Blutraum entdeckt ist; hier mit dem Oeffnen der Tuer
+            // Bei Noamm endet "letzter Tür-Öffner", sobald der Blutraum entdeckt ist; hier mit dem Öffnen der Tür
             letzterTuerOeffner = null;
         } else if (WACHTER.matcher(zeile).matches()) {
             if (!blutOffen) blutOffen = true;
@@ -346,13 +346,13 @@ public final class SprungMenue {
 
     // ------------------------------------------------------------------ Ausblenden nach dem Sprung
 
-    /** Laeuft das Ausblenden noch? Ein einziger Vergleich, vom Einsprung in die Darstellung je Figur gefragt */
+    /** Läuft das Ausblenden noch? Ein einziger Vergleich, vom Einsprung in die Darstellung je Figur gefragt */
     public static boolean versteckenAktiv() {
         long bis = versteckenBis;
         return bis != 0L && System.currentTimeMillis() <= bis;
     }
 
-    /** Soll diese Figur nach dem Sprung nicht gezeichnet werden: ein Mitspieler, hoechstens zwei Bloecke von einem entfernt */
+    /** Soll diese Figur nach dem Sprung nicht gezeichnet werden: ein Mitspieler, höchstens zwei Blöcke von einem entfernt */
     public static boolean versteckt(Player figur) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || figur == client.player) return false;
@@ -366,12 +366,12 @@ public final class SprungMenue {
 
     // ------------------------------------------------------------------ Fehler
 
-    /** Hat das Menue einen Fehler geworfen? Dann gilt bis zum Ende des Dungeons wieder das Fenster des Servers */
+    /** Hat das Menü einen Fehler geworfen? Dann gilt bis zum Ende des Dungeons wieder das Fenster des Servers */
     private static boolean gestoert;
 
     /**
-     * Ein Fehler im Menue (Zeichnen, Klick, Taste): ins Log, ein Hinweis im Chat - und das Menue ist fuer den Rest des Laufs aus, das Fenster des
-     * Servers geht wieder. Der Einsprung sitzt in einem Fenster, das jeder oeffnet; ein Absturz dort waere schlimmer als ein fehlendes Menue.
+     * Ein Fehler im Menü (Zeichnen, Klick, Taste): ins Log, ein Hinweis im Chat - und das Menü ist für den Rest des Laufs aus, das Fenster des
+     * Servers geht wieder. Der Einsprung sitzt in einem Fenster, das jeder öffnet; ein Absturz dort wäre schlimmer als ein fehlendes Menü.
      */
     public static void gestoert(String wo, RuntimeException e) {
         if (gestoert) return;
@@ -384,7 +384,7 @@ public final class SprungMenue {
         }
     }
 
-    // ------------------------------------------------------------------ Zuruecksetzen
+    // ------------------------------------------------------------------ Zurücksetzen
 
     /** Der Dungeon ist vorbei (oder man hat ihn verlassen): alles, was der Lauf gemerkt hat, ist vergessen */
     static void dungeonVorbei() {

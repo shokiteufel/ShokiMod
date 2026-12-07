@@ -18,9 +18,9 @@ import java.util.Map;
 /**
  * Was ein Schacht gebracht hat - eine Zeile beim Hinausgehen, sonst nichts.
  *
- * Kein Kasten, keine Einstellung, kein Zaehler, der irgendwo mitlaeuft: Die Frage
- * kommt genau einmal auf, naemlich wenn man den Schacht verlaesst, und dann soll die
- * Antwort dastehen. Gezaehlt wird dasselbe, was auch der Profit-Tracker zaehlt - was
+ * Kein Kasten, keine Einstellung, kein Zähler, der irgendwo mitläuft: Die Frage
+ * kommt genau einmal auf, nämlich wenn man den Schacht verlässt, und dann soll die
+ * Antwort dastehen. Gezählt wird dasselbe, was auch der Profit-Tracker zählt - was
  * wirklich im Inventar oder in einem Sack ankommt -, bewertet zur Verkaufsorder.
  *
  * Die Verkaufsorder, nicht der Sofortverkauf: Der Schacht ist eine Stunde Arbeit, und
@@ -30,14 +30,14 @@ public final class MineshaftProfit {
 
     /** Was seit dem Betreten hereingekommen ist */
     private static final Map<String, Integer> gains = new LinkedHashMap<>();
-    /** Die Schluessel, die in diesem Schacht verbraucht wurden */
+    /** Die Schlüssel, die in diesem Schacht verbraucht wurden */
     private static final Map<String, Integer> keys = new LinkedHashMap<>();
     /** Die Lagerfeuer, die in diesem Schacht aufgestellt wurden - jedes ist eine Ausgabe */
     private static int campfires = 0;
     private static final String CAMPFIRE = "PORTABLE_CAMPFIRE";
     private static final java.util.regex.Pattern CAMPFIRE_PLACED =
             java.util.regex.Pattern.compile("^You placed a Portable Campfire!");
-    /** Der Schacht, in dem gezaehlt wird - leer heisst: gerade keiner */
+    /** Der Schacht, in dem gezählt wird - leer heißt: gerade keiner */
     private static String shaft = "";
 
     private MineshaftProfit() {
@@ -47,7 +47,7 @@ public final class MineshaftProfit {
         ItemChanges.listen(MineshaftProfit::onGains);
     }
 
-    /** Ein neuer Schacht: was vom letzten uebrig ist, ist erledigt */
+    /** Ein neuer Schacht: was vom letzten übrig ist, ist erledigt */
     public static void enter(String type, String variant) {
         String name = type + "_" + variant;
         if (name.equals(shaft)) return;
@@ -61,7 +61,7 @@ public final class MineshaftProfit {
 
     /**
      * "You placed a Portable Campfire!" im Schacht: das Lagerfeuer kostet, und der Preis
-     * gehoert in die Bilanz - im Schacht wie im Profit-Tracker.
+     * gehört in die Bilanz - im Schacht wie im Profit-Tracker.
      */
     public static void onChatMessage(String plain) {
         if (plain == null || !CAMPFIRE_PLACED.matcher(plain.trim()).find()) return;
@@ -73,7 +73,7 @@ public final class MineshaftProfit {
     }
 
     /**
-     * Die Zeile fuer den Party-Chat. Bis 2.0.13 "Campfire Placed! (x, y, z)"; jetzt in der Form, die Skyblocker im Chat erkennt
+     * Die Zeile für den Party-Chat. Bis 2.0.13 "Campfire Placed! (x, y, z)"; jetzt in der Form, die Skyblocker im Chat erkennt
      * und mit einem Klick auf einen Wegpunkt anbietet (ChatCoords)
      */
     public static String campfireText(net.minecraft.core.BlockPos at) {
@@ -92,13 +92,13 @@ public final class MineshaftProfit {
         PartyChat.send(client.getConnection(), text);
     }
 
-    /** Ein Schluessel wurde an einer Leiche verbraucht: zieht von der Bilanz des Schachts ab */
+    /** Ein Schlüssel wurde an einer Leiche verbraucht: zieht von der Bilanz des Schachts ab */
     public static void keySpent(String keyId, int amount) {
         if (shaft.isEmpty() || amount <= 0) return;
         keys.merge(keyId, amount, Integer::sum);
     }
 
-    /** Der Schluessel wurde gerettet: er kostet nichts */
+    /** Der Schlüssel wurde gerettet: er kostet nichts */
     public static void keyRefunded(String keyId, int amount) {
         if (shaft.isEmpty() || amount <= 0) return;
         keys.computeIfPresent(keyId, (k, v) -> v - amount > 0 ? v - amount : null);
@@ -107,8 +107,8 @@ public final class MineshaftProfit {
     /**
      * Raus aus dem Schacht: einmal Bescheid sagen.
      *
-     * Wird bei jedem Tick ausserhalb eines Schachts gerufen, darf also nichts tun, wenn
-     * gerade nichts laeuft - sonst stuende die Zeile zwanzigmal je Sekunde da.
+     * Wird bei jedem Tick außerhalb eines Schachts gerufen, darf also nichts tun, wenn
+     * gerade nichts läuft - sonst stünde die Zeile zwanzigmal je Sekunde da.
      */
     public static void leave() {
         if (shaft.isEmpty()) return;
@@ -139,7 +139,7 @@ public final class MineshaftProfit {
                 .append(Component.literal(" coins in that mineshaft.").withStyle(ChatFormatting.YELLOW)));
     }
 
-    /** Was die Beute zur Verkaufsorder wert ist. Was keinen Preis hat, zaehlt null */
+    /** Was die Beute zur Verkaufsorder wert ist. Was keinen Preis hat, zählt null */
     static double worth() {
         double sum = 0.0;
         for (Map.Entry<String, Integer> entry : gains.entrySet()) {
@@ -151,7 +151,7 @@ public final class MineshaftProfit {
             double unit = ItemValue.trackedUnitPrice(CAMPFIRE, SellMode.INSTANT_SELL);
             if (unit > 0) sum -= unit * campfires;
         }
-        // Und was die Schluessel gekostet haben, wenn der Tracker sie mitrechnet
+        // Und was die Schlüssel gekostet haben, wenn der Tracker sie mitrechnet
         if (com.shokiteufel.shokimod.handler.ProfitTracker.keysCounted()) {
             for (Map.Entry<String, Integer> entry : keys.entrySet()) {
                 double unit = ItemValue.trackedUnitPrice(entry.getKey(), SellMode.SELL_ORDER);
@@ -171,12 +171,12 @@ public final class MineshaftProfit {
         }
     }
 
-    /** Nur fuer die Probe: der Zaehlstand */
+    /** Nur für die Probe: der Zählstand */
     static Map<String, Integer> gains() {
         return gains;
     }
 
-    /** Nur fuer die Probe: den Schacht setzen, ohne Seitenleiste */
+    /** Nur für die Probe: den Schacht setzen, ohne Seitenleiste */
     static void openFor(String name) {
         shaft = name;
         gains.clear();

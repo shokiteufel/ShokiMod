@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.sprung;
 import java.util.Locale;
 
 /**
- * Die Klassen des Dungeons in der Reihenfolge von NoammAddons ({@code DungeonClass}): Archer, Berserk, Healer, Mage, Tank - dahinter "leer" fuer
- * einen, dessen Klasse die Tab-Liste (noch) nicht nennt. Die Farben sind seine Vorgaben (dieselben wie bei {@code DungeonKlassen} fuer die Karte).
+ * Die Klassen des Dungeons in der Reihenfolge von NoammAddons ({@code DungeonClass}): Archer, Berserk, Healer, Mage, Tank - dahinter "leer" für
+ * einen, dessen Klasse die Tab-Liste (noch) nicht nennt. Die Farben sind seine Vorgaben (dieselben wie bei {@code DungeonKlassen} für die Karte).
  */
 public enum SprungKlasse {
     ARCHER("Archer", 0xAA0000),
@@ -29,7 +29,7 @@ public enum SprungKlasse {
         return anzeige.toLowerCase(Locale.ROOT);
     }
 
-    /** Die Klasse zu einem Namen ("Mage", gleich wie gross geschrieben); unbekannt ist {@link #LEER} */
+    /** Die Klasse zu einem Namen ("Mage", gleich wie groß geschrieben); unbekannt ist {@link #LEER} */
     public static SprungKlasse aus(String name) {
         if (name != null) {
             for (SprungKlasse k : values()) {

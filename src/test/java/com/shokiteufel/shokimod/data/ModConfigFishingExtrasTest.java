@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Hook display, Bait display und Cocoon settings (2.4.10): von Haus aus aus, und eine Datei von vorher oder von Hand beschaedigt
- * wird beim Laden zurechtgerueckt.
+ * Fishing > Hook display, Bait display und Cocoon settings (2.4.10): von Haus aus aus, und eine Datei von vorher oder von Hand beschädigt
+ * wird beim Laden zurechtgerückt.
  */
 class ModConfigFishingExtrasTest {
 

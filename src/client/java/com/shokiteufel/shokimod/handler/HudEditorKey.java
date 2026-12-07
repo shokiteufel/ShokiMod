@@ -13,37 +13,37 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
 /**
- * HUD > Editor key: Die Taste, die den HUD-Editor oeffnet - dasselbe wie {@code /shoki hud}.
+ * HUD > Editor key: Die Taste, die den HUD-Editor öffnet - dasselbe wie {@code /shoki hud}.
  *
- * <p>Wunsch des Users (29.11.): "fuege die Moeglichkeit hinzu, dass man /shoki hud auf einen Hotkey setzen kann" und, nach der ersten Fassung (2.8.4, die nur ohne offenes Fenster
+ * <p>Wunsch des Users (29.11.): "füge die Möglichkeit hinzu, dass man /shoki hud auf einen Hotkey setzen kann" und, nach der ersten Fassung (2.8.4, die nur ohne offenes Fenster
  * ging): "der Key soll immer klappen, guck mal, wie die Regel bei SH aussieht". Die Regel von SkyHanni ({@code GuiEditManager.onKeyPress}) und damit auch hier: Die Taste gilt, wenn
- * kein Fenster offen ist, im eigenen Inventar und in den Kisten-Fenstern (so sind die Menues von Hypixel: Basar, Auktionshaus, Sack, Hunting Box ...) - nicht im Chat, nicht in
+ * kein Fenster offen ist, im eigenen Inventar und in den Kisten-Fenstern (so sind die Menüs von Hypixel: Basar, Auktionshaus, Sack, Hunting Box ...) - nicht im Chat, nicht in
  * Schildern und nicht in anderen Fenstern, in denen man Text tippt (Amboss, Suche). {@code Enter} ist als Taste nicht erlaubt (SkyHanni sagt es im Chat, hier auch), und nach dem
- * Oeffnen gilt eine halbe Sekunde Sperre, damit ein Druck nicht zweimal oeffnet. Im Editor selbst tut die Taste nichts (er ist keines dieser Fenster) und schliesst ihn nicht: Er
- * schliesst sich wie sonst.
+ * Öffnen gilt eine halbe Sekunde Sperre, damit ein Druck nicht zweimal öffnet. Im Editor selbst tut die Taste nichts (er ist keines dieser Fenster) und schließt ihn nicht: Er
+ * schließt sich wie sonst.
  *
  * <p>Gefragt wird in jedem Tick, wie bei den anderen Tasten der Mod ({@link ShortcutHandler#isDown}); der Editor geht erst auf, wenn die Taste von oben nach unten wechselt (einmal
- * je Druck, nicht solange man sie haelt). Von Haus aus ist keine Taste gewaehlt ({@link FeatureGate#hudEditorKey}), dann kostet der Tick eine Abfrage. Sie gilt auch ausserhalb von
- * SkyBlock, wie der Befehl. Der Editor oeffnet sich wie nach dem Befehl ohne Vorgaenger ({@code HudEditorScreen(null, false)}); ein offenes Inventar oder eine Kiste schliesst sich
+ * je Druck, nicht solange man sie hält). Von Haus aus ist keine Taste gewählt ({@link FeatureGate#hudEditorKey}), dann kostet der Tick eine Abfrage. Sie gilt auch außerhalb von
+ * SkyBlock, wie der Befehl. Der Editor öffnet sich wie nach dem Befehl ohne Vorgänger ({@code HudEditorScreen(null, false)}); ein offenes Inventar oder eine Kiste schließt sich
  * dabei, wie bei jedem Fensterwechsel.
  */
 public final class HudEditorKey {
 
-    /** Wo man gerade ist, soweit es fuer die Taste zaehlt */
+    /** Wo man gerade ist, soweit es für die Taste zählt */
     enum Where {
         /** Kein Fenster offen */
         NO_SCREEN,
         /** Das eigene Inventar */
         INVENTORY,
-        /** Ein Kisten-Fenster: so sind die Menues von Hypixel */
+        /** Ein Kisten-Fenster: so sind die Menüs von Hypixel */
         CONTAINER,
-        /** Jedes andere Fenster: Chat, Schilder, Menues, der Editor selbst, Fenster mit einem Eingabefeld */
+        /** Jedes andere Fenster: Chat, Schilder, Menüs, der Editor selbst, Fenster mit einem Eingabefeld */
         OTHER
     }
 
-    /** Die Taste "Enter" (GLFW 257, {@code InputConstants.KEY_RETURN}) darf nicht der Taste des Editors sein: Mit ihr wuerde jede Eingabe im Inventar oder in einem Menue den Editor aufmachen */
+    /** Die Taste "Enter" (GLFW 257, {@code InputConstants.KEY_RETURN}) darf nicht der Taste des Editors sein: Mit ihr würde jede Eingabe im Inventar oder in einem Menü den Editor aufmachen */
     static final int KEY_ENTER = 257;
-    /** Nach dem Oeffnen gilt diese Sperre in Millisekunden, wie bei SkyHanni */
+    /** Nach dem Öffnen gilt diese Sperre in Millisekunden, wie bei SkyHanni */
     static final long DEBOUNCE_MILLIS = 500L;
 
     private static boolean keyWasDown = false;
@@ -56,7 +56,7 @@ public final class HudEditorKey {
         ClientTickEvents.END_CLIENT_TICK.register(HudEditorKey::tick);
     }
 
-    /** Rein: Hat jemand die Taste gerade erst gedrueckt? Nur der Wechsel von oben nach unten zaehlt, nicht das Halten */
+    /** Rein: Hat jemand die Taste gerade erst gedrückt? Nur der Wechsel von oben nach unten zählt, nicht das Halten */
     static boolean pressed(boolean down, boolean wasDown) {
         return down && !wasDown;
     }
@@ -71,7 +71,7 @@ public final class HudEditorKey {
         return playerInWorld && where != Where.OTHER;
     }
 
-    /** Rein: Ist der Druck zu kurz nach dem letzten Oeffnen? Gilt eine halbe Sekunde ({@link #DEBOUNCE_MILLIS}) */
+    /** Rein: Ist der Druck zu kurz nach dem letzten Öffnen? Gilt eine halbe Sekunde ({@link #DEBOUNCE_MILLIS}) */
     static boolean tooSoon(long now, long lastOpenAt) {
         return now - lastOpenAt < DEBOUNCE_MILLIS;
     }

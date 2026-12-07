@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Welche Datei holt "/shoki update"? Die neueste mit der Endung der eigenen Minecraft-Fassung.
  *
  * Die Lage, die den Fehler brachte (Meldung des Users, 28.11.): Seit 2.4.10 gibt es nur noch
- * Dateien fuer 26.3, die letzten fuer 26.2 und 26.1.x sind 2.4.9. Der Befehl las nur die
- * ersten 30 Eintraege der Liste - lauter 26.3 - und fand fuer 26.2 und 26.1.x nichts.
+ * Dateien für 26.3, die letzten für 26.2 und 26.1.x sind 2.4.9. Der Befehl las nur die
+ * ersten 30 Einträge der Liste - lauter 26.3 - und fand für 26.2 und 26.1.x nichts.
  */
 class ModUpdaterTest {
 
@@ -45,7 +45,7 @@ class ModUpdaterTest {
         return asset;
     }
 
-    /** Eine Seite, aufgefuellt mit Eintraegen fuer 26.3, damit sie voll ist */
+    /** Eine Seite, aufgefüllt mit Einträgen für 26.3, damit sie voll ist */
     private static JsonArray fullPage(int firstMinor) {
         JsonArray page = new JsonArray();
         for (int i = 0; i < ModUpdater.PAGE_SIZE; i++) {
@@ -54,7 +54,7 @@ class ModUpdaterTest {
         return page;
     }
 
-    /** Liefert die Seiten der Reihe nach und zaehlt, wie oft gefragt wurde */
+    /** Liefert die Seiten der Reihe nach und zählt, wie oft gefragt wurde */
     private static final class Source implements ModUpdater.Pages {
         final List<JsonArray> pages;
         final List<Integer> asked = new ArrayList<>();
@@ -70,7 +70,7 @@ class ModUpdaterTest {
         }
     }
 
-    /** Wie GitHub am 28.11.: ganz vorn nur 26.3, danach 2.4.9 fuer alle drei, danach Aelteres */
+    /** Wie GitHub am 28.11.: ganz vorn nur 26.3, danach 2.4.9 für alle drei, danach Älteres */
     private static Source githubOn28November() {
         JsonArray first = fullPage(6);
         JsonArray second = new JsonArray();

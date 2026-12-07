@@ -9,12 +9,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Bilder je Sekunde, Server-Takt, Antwortzeit und der Tageszaehler - je nach Wunsch
+ * Bilder je Sekunde, Server-Takt, Antwortzeit und der Tageszähler - je nach Wunsch
  * einzeln, untereinander oder nebeneinander.
  *
  * Die Farbe sagt, ob die Zahl gut ist: Wer hinsieht, will meist wissen, ob es am
  * eigenen Rechner liegt oder am Server, und das steht schneller in der Farbe als in
- * der Zahl. Der Tag hat keine gute oder schlechte Farbe und bleibt weiss.
+ * der Zahl. Der Tag hat keine gute oder schlechte Farbe und bleibt weiß.
  *
  * Nebeneinander steht alles in einer Zeile. Die Farben stecken dann als Codes im
  * Text, weil eine Zeile nur eine Farbe kennt - dasselbe macht Hypixel in seiner
@@ -88,14 +88,14 @@ public final class PerformanceHud {
         return "§f";
     }
 
-    /** Ueber sechzig ist fluessig, unter dreissig merkt man es */
+    /** Über sechzig ist flüssig, unter dreißig merkt man es */
     private static int fpsColour(int fps) {
         if (fps >= 60) return HudColours.GREEN;
         if (fps >= 30) return HudColours.YELLOW;
         return HudColours.RED;
     }
 
-    /** Zwanzig ist voller Takt; darunter laeuft die Welt langsamer als sie soll */
+    /** Zwanzig ist voller Takt; darunter läuft die Welt langsamer als sie soll */
     private static int tpsColour(double tps) {
         if (tps >= 19.5) return HudColours.GREEN;
         if (tps >= 15.0) return HudColours.YELLOW;

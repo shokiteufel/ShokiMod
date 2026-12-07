@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Search overlay: von Haus aus aus mit je drei Vorschlaegen und Suchen, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Search overlay: von Haus aus aus mit je drei Vorschlägen und Suchen, speichern und laden, und keine Funktion der 26.3-Umstellung */
 class ModConfigSearchOverlayTest {
 
     @Test

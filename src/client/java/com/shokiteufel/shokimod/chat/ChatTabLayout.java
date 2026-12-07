@@ -6,11 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Wo die Knoepfe der Reiter stehen (Chat > Chat Tabs): ueber dem Chat, darunter oder rechts daneben.
+ * Wo die Knöpfe der Reiter stehen (Chat > Chat Tabs): über dem Chat, darunter oder rechts daneben.
  *
- * <p>Herkunft: Skysofts {@code ChatTabs.layout} (am Klon gelesen): Der Chat sitzt vierzig Punkte ueber dem unteren Rand ({@link #CHAT_BOTTOM_MARGIN}) und vier Punkte vom linken
- * ({@link #CHAT_LEFT}); der Knopf ist 18 Punkte hoch, zwischen zwei Knoepfen zwei Punkte. Anders als dort zaehlt hier die Groesse des Chats mit seiner Skalierung (Option "Chat Text Size"
- * kann ihn kleiner oder groesser machen), damit die Leiste dicht am Chat sitzt.
+ * <p>Herkunft: Skysofts {@code ChatTabs.layout} (am Klon gelesen): Der Chat sitzt vierzig Punkte über dem unteren Rand ({@link #CHAT_BOTTOM_MARGIN}) und vier Punkte vom linken
+ * ({@link #CHAT_LEFT}); der Knopf ist 18 Punkte hoch, zwischen zwei Knöpfen zwei Punkte. Anders als dort zählt hier die Größe des Chats mit seiner Skalierung (Option "Chat Text Size"
+ * kann ihn kleiner oder größer machen), damit die Leiste dicht am Chat sitzt.
  *
  * <p>Rein: Alles kommt als Zahl.
  */
@@ -23,7 +23,7 @@ public final class ChatTabLayout {
     public static final int TAB_PADDING = 12;
     public static final int MIN_TAB_WIDTH = 36;
 
-    /** Lage und Groesse eines Knopfes in Bildpunkten */
+    /** Lage und Größe eines Knopfes in Bildpunkten */
     public record Bounds(int x, int y, int width, int height) {
     }
 
@@ -36,13 +36,13 @@ public final class ChatTabLayout {
     }
 
     /**
-     * Rein: Die Lage der Knoepfe, einer je Breite in {@code widths}, in dieser Reihenfolge.
+     * Rein: Die Lage der Knöpfe, einer je Breite in {@code widths}, in dieser Reihenfolge.
      *
-     * @param position   ueber dem Chat, darunter oder rechts daneben
-     * @param widths     die Breiten der Knoepfe
-     * @param guiHeight  die Hoehe des Bildschirms (in Punkten der Oberflaeche)
+     * @param position   über dem Chat, darunter oder rechts daneben
+     * @param widths     die Breiten der Knöpfe
+     * @param guiHeight  die Höhe des Bildschirms (in Punkten der Oberfläche)
      * @param chatWidth  die Breite des Chats mit Skalierung
-     * @param chatHeight die Hoehe des Chats mit Skalierung (der geoeffneten Fassung)
+     * @param chatHeight die Höhe des Chats mit Skalierung (der geöffneten Fassung)
      */
     public static List<Bounds> layout(ChatTabsPosition position, List<Integer> widths, int guiHeight, int chatWidth, int chatHeight) {
         List<Bounds> out = new ArrayList<>(widths.size());

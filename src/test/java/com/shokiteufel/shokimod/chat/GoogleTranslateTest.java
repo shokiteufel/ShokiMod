@@ -29,7 +29,7 @@ class GoogleTranslateTest {
         assertEquals("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=en&q=Tsch%C3%BC%C3%9F+%26+mehr%3F+50%25+%3D+ok+%231&dj=1",
                 GoogleTranslate.buildUrl("Tschüß & mehr? 50% = ok #1", "en", "auto"));
         assertTrue(GoogleTranslate.buildUrl("日本語", "en", "auto").contains("q=%E6%97%A5%E6%9C%AC%E8%AA%9E&"));
-        // Ein Satz mit Anfuehrungszeichen und Zeilenumbruch
+        // Ein Satz mit Anführungszeichen und Zeilenumbruch
         String url = GoogleTranslate.buildUrl("say \"hi\"\nplease", "en", "auto");
         assertTrue(url.contains("q=say+%22hi%22%0Aplease&"), url);
     }

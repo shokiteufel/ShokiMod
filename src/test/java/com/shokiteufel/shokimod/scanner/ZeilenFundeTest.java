@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ZeilenFundeTest {
 
-    /** Jede einfache Ware ist "bekannt"; eine Aufzaehlung ("A x2 and B") ist es nicht - wie bei der echten Warenliste */
+    /** Jede einfache Ware ist "bekannt"; eine Aufzählung ("A x2 and B") ist es nicht - wie bei der echten Warenliste */
     private static final Predicate<String> ALLES = n -> !n.contains(" and ") && !n.contains(", ");
     private static final Predicate<String> NUR_SLOW_AND_GROOVY = Set.of("Slow and Groovy Vinyl")::contains;
 
@@ -53,7 +53,7 @@ class ZeilenFundeTest {
 
     @Test
     void theSafariCaptureNamesAnAnimalAndAShardButNoGood() {
-        // Ohne die Ausnahme las "and" die Zeile in "Bloodbat" und "gained 2x ... Shard" auf, und "Bloodbat" waere ein Anspruch geworden
+        // Ohne die Ausnahme las "and" die Zeile in "Bloodbat" und "gained 2x ... Shard" auf, und "Bloodbat" wäre ein Anspruch geworden
         assertTrue(ZeilenFunde.lesen("CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard! (3)", ALLES).isEmpty());
     }
 

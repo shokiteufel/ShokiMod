@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hypixels Mod API als Quelle fuer die Party (optional): wer kicken darf, die Rollen, der Takt der Fragen und der gemerkte Stand - ohne die Klassen der Mod API */
+/** Hypixels Mod API als Quelle für die Party (optional): wer kicken darf, die Rollen, der Takt der Fragen und der gemerkte Stand - ohne die Klassen der Mod API */
 class PartyInfoApiTest {
 
     private static final UUID ME = UUID.fromString("00000000-0000-0000-0000-000000000001");

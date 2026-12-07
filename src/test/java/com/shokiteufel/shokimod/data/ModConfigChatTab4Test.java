@@ -160,7 +160,7 @@ class ModConfigChatTab4Test {
     @Test
     void unknownPartsAndDoublesFallOutAndTheOrderOfTheRestStays() {
         assertEquals(List.of(MessagePart.EMBLEM, MessagePart.PLAYER_NAME), partsFromFile("[\"EMBLEM\",\"NOPE\",\"EMBLEM\",\"PLAYER_NAME\",null]"));
-        // Das Bingo-Teil von SkyHanni gibt es hier nicht: ein Name aus einer fremden Datei faellt weg
+        // Das Bingo-Teil von SkyHanni gibt es hier nicht: ein Name aus einer fremden Datei fällt weg
         assertEquals(List.of(MessagePart.PLAYER_NAME, MessagePart.GUILD_RANK), partsFromFile("[\"PLAYER_NAME\",\"BINGO_LEVEL\",\"GUILD_RANK\"]"));
     }
 

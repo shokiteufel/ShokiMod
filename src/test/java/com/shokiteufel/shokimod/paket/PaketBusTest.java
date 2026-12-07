@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prueft die Logik des Paket-Busses ohne laufendes Spiel (Reihenfolge, Typ und Phase, Nummern, Fehlerisolierung). */
+/** Prüft die Logik des Paket-Busses ohne laufendes Spiel (Reihenfolge, Typ und Phase, Nummern, Fehlerisolierung). */
 class PaketBusTest {
 
-    /** Zwei Pakettypen, die nichts koennen muessen: Der Bus schaut nur auf die Klasse. */
+    /** Zwei Pakettypen, die nichts können müssen: Der Bus schaut nur auf die Klasse. */
     static final class PaketA implements Packet<ClientGamePacketListener> {
         @Override
         public PacketType<? extends Packet<ClientGamePacketListener>> type() {
@@ -117,7 +117,7 @@ class PaketBusTest {
     void numberingRestartsWhenTheConnectionEndsAndNeverRepeatsWithinOne() {
         long a = PaketBus.vor(new PaketA());
         long b = PaketBus.vor(new PaketA());
-        // Ein neues Login-Paket innerhalb derselben Verbindung (Proxy-Serverwechsel) setzt nichts zurueck: weiter mit 3
+        // Ein neues Login-Paket innerhalb derselben Verbindung (Proxy-Serverwechsel) setzt nichts zurück: weiter mit 3
         long c = PaketBus.vor(new PaketB());
 
         PaketBus.verbindungGetrennt();
@@ -161,7 +161,7 @@ class PaketBusTest {
 
     @Test
     void theWholeBusSwitchesOffAfterTooManyErrorsInTotal() {
-        // Viele verschiedene Abonnenten, jeder bleibt unter seiner Grenze, zusammen ueberschreiten sie die Gesamtgrenze
+        // Viele verschiedene Abonnenten, jeder bleibt unter seiner Grenze, zusammen überschreiten sie die Gesamtgrenze
         int abonnenten = PaketBus.MAX_FEHLER_GESAMT / (PaketBus.MAX_FEHLER_JE_ABONNENT - 1) + 1;
         for (int i = 0; i < abonnenten; i++) {
             PaketBus.abonnieren(PaketA.class, PaketPhase.VOR, "kaputt" + i, (p, k) -> {

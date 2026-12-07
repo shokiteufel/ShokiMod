@@ -20,12 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water (29.11.2026): wann ein Modell getauscht wird, das Modell mit Farbton, der Nebel, der Farbton aus dem Text des Waehlers,
- * wann der Tick neu bauen laesst und welches Quadrat neu gebaut wird.
+ * Fishing > Lava fishing > Lava to Water (29.11.2026): wann ein Modell getauscht wird, das Modell mit Farbton, der Nebel, der Farbton aus dem Text des Wählers,
+ * wann der Tick neu bauen lässt und welches Quadrat neu gebaut wird.
  */
 class LavaFishingTest {
 
-    /** Die Fluessigkeiten stehen in Minecrafts Register */
+    /** Die Flüssigkeiten stehen in Minecrafts Register */
     @BeforeAll
     static void minecraftStarten() {
         SharedConstants.tryDetectVersion();
@@ -58,7 +58,7 @@ class LavaFishingTest {
     // ------------------------------------------------------------------ das Modell mit Farbton
 
     private static FluidModel model() {
-        // Die Teile sind fuer den Farbton gleichgueltig, solange sie unveraendert uebernommen werden
+        // Die Teile sind für den Farbton gleichgültig, solange sie unverändert übernommen werden
         return new FluidModel(null, null, null, null, null);
     }
 

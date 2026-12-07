@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** "Only in my room": ein Stern-Mob zaehlt nur im Raum, in dem man steht; ist der Raum nicht bekannt, zeigen alle */
+/** "Only in my room": ein Stern-Mob zählt nur im Raum, in dem man steht; ist der Raum nicht bekannt, zeigen alle */
 class RaumRegelTest {
 
     private static final int START = Raster.START;
@@ -29,7 +29,7 @@ class RaumRegelTest {
 
     @Test
     void aBigRoomOfSeveralPlacesCountsAsOneRoom() {
-        // Ein Raum aus zwei Plaetzen nebeneinander (1 x 2): beide Haelften zaehlen, auch der Verbinder dazwischen steht in der Liste
+        // Ein Raum aus zwei Plätzen nebeneinander (1 x 2): beide Hälften zählen, auch der Verbinder dazwischen steht in der Liste
         List<Integer> gross = List.of(platz(0, 0), platz(0, 0) + 1, platz(0, 1));
         assertTrue(RaumRegel.erlaubt(gross, START, START));
         assertTrue(RaumRegel.erlaubt(gross, START + RAUM, START));

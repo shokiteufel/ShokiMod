@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Drei kleine Funktionen nach SkyHanni: Fishing > Shorten Fishing Message / Compact Double Hook (/ Position), Inventory > Auction house > Highlight Auctions /
- * Highlight Underbid Auctions (mit drei Farben), Skill progress > Hide in action bar. Von Haus aus aus (ausser dem letzten), speichern und laden, eine Datei von
- * vorher, beschaedigte Werte, die Schalter der Gates - und wie der Editor die Reiter liest.
+ * Highlight Underbid Auctions (mit drei Farben), Skill progress > Hide in action bar. Von Haus aus aus (außer dem letzten), speichern und laden, eine Datei von
+ * vorher, beschädigte Werte, die Schalter der Gates - und wie der Editor die Reiter liest.
  */
 class ModConfigMisc5Test {
 
@@ -92,7 +92,7 @@ class ModConfigMisc5Test {
 
     @Test
     void anUnknownPositionNameBecomesLeft() {
-        // Gson macht einen Namen, den es nicht kennt, zu null: Der Editor bekaeme null und die Zeile eine Ausnahme
+        // Gson macht einen Namen, den es nicht kennt, zu null: Der Editor bekäme null und die Zeile eine Ausnahme
         ModConfig loaded = ModConfig.GSON.fromJson("{\"fishing\":{\"compactDoubleHookPosition\":\"MIDDLE\"}}", ModConfig.class);
         assertEquals(null, loaded.fishing.compactDoubleHookPosition);
         ModConfig.repairFishingExtras(loaded.fishing);

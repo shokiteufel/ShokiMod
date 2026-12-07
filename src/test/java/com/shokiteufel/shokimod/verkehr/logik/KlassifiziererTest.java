@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prueft die Einordnung mit echten Minecraft-Paketen (26.2). */
+/** Prüft die Einordnung mit echten Minecraft-Paketen (26.2). */
 class KlassifiziererTest {
     private static final UUID MEINE_UUID = UUID.fromString("095be615-a8ad-4c33-8e9c-c7612fbf6c9f");
     private static final UUID FREMDE_UUID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");

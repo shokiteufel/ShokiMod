@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Search overlay: die reinen Regeln - Schild, Ort, Vorschlaege, Zeilen, Verlauf */
+/** Search overlay: die reinen Regeln - Schild, Ort, Vorschläge, Zeilen, Verlauf */
 class SearchOverlayRulesTest {
 
     // ------------------------------------------------------------------ Schild
@@ -57,7 +57,7 @@ class SearchOverlayRulesTest {
         assertNull(SearchOverlayRules.placeFor(null, true, true, true));
     }
 
-    // ------------------------------------------------------------------ Vorschlaege
+    // ------------------------------------------------------------------ Vorschläge
 
     private static final List<String> NAMES = List.of("Enchanted Glowstone", "Glowstone", "Glowstone Dust", "Hyper Glowing Orb", "Super Glowworm", "Stone");
 

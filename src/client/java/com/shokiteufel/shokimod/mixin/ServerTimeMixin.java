@@ -14,8 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * Der einzige Weg, den Takt des Servers zu erfahren.
  *
  * Er schickt seine Uhrzeit alle zwanzig Ticks - bei vollem Takt also einmal je Sekunde.
- * Kommt sie spaeter, laeuft der Server langsamer. Gerechnet wird in
- * {@link PerformanceState}; hier wird nur mitgezaehlt, wann sie eintrifft.
+ * Kommt sie später, läuft der Server langsamer. Gerechnet wird in
+ * {@link PerformanceState}; hier wird nur mitgezählt, wann sie eintrifft.
  */
 @Mixin(ClientPacketListener.class)
 public class ServerTimeMixin {

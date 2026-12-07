@@ -11,12 +11,12 @@ import java.util.Set;
 
 /**
  * Die Verbindung zur laufenden NoammAddons: seine Karteneinstellungen im Speicher lesen und schreiben, ohne dass seine Klassen beim Bau
- * gebraucht werden (Reflection). Seine Datei liest er nur beim Start und schreibt sie beim Schliessen des HUD-Editors, alle fuenf Minuten und
- * beim Beenden; eine Aenderung dort kaeme also nie bei ihm an. Im Speicher dagegen wirkt sie sofort.
+ * gebraucht werden (Reflection). Seine Datei liest er nur beim Start und schreibt sie beim Schließen des HUD-Editors, alle fünf Minuten und
+ * beim Beenden; eine Änderung dort käme also nie bei ihm an. Im Speicher dagegen wirkt sie sofort.
  *
- * Gelesen und geschrieben wird, was in {@link KartenOption} steht, ueber den Namen, den er in seiner Config benutzt, dazu die Lage seiner Karte
- * (x, y, Groesse). Ist etwas nicht zu finden (andere Fassung, anders gebaut), ist die Bruecke nicht da, und die Funny Map faellt auf seine
- * Datei zurueck - nur lesen, wie bisher. Jede Ausnahme wird zu einer Zeile im Log, nie zu einem Absturz.
+ * Gelesen und geschrieben wird, was in {@link KartenOption} steht, über den Namen, den er in seiner Config benutzt, dazu die Lage seiner Karte
+ * (x, y, Größe). Ist etwas nicht zu finden (andere Fassung, anders gebaut), ist die Brücke nicht da, und die Funny Map fällt auf seine
+ * Datei zurück - nur lesen, wie bisher. Jede Ausnahme wird zu einer Zeile im Log, nie zu einem Absturz.
  */
 public final class NoammBruecke {
 
@@ -104,7 +104,7 @@ public final class NoammBruecke {
         return nachName;
     }
 
-    /** Die Karteneinstellungen und die Lage, wie sie bei Noamm jetzt gerade gelten; null, wenn die Bruecke nicht geht */
+    /** Die Karteneinstellungen und die Lage, wie sie bei Noamm jetzt gerade gelten; null, wenn die Brücke nicht geht */
     public static synchronized KartenAbgleich.Stand lesen() {
         if (!verfuegbar()) return null;
         try {
@@ -124,7 +124,7 @@ public final class NoammBruecke {
     }
 
     /**
-     * Schreibt die Karteneinstellungen und die Lage in NoammAddons und laesst es sie speichern. Nur, was sich unterscheidet, wird gesetzt (jedes
+     * Schreibt die Karteneinstellungen und die Lage in NoammAddons und lässt es sie speichern. Nur, was sich unterscheidet, wird gesetzt (jedes
      * Setzen ruft seine Listener); die Art der Zahl bleibt die, die der Wert dort hat.
      *
      * @return ob es gelang
@@ -155,11 +155,11 @@ public final class NoammBruecke {
     }
 
     /**
-     * Oeffnet das Menue von NoammAddons mit dem Einstellungsfenster seiner Dungeon Map (der Knopf "NoammAddons map settings" in den Einstellungen
-     * der Funny Map). Das Menue ist sein {@code ClickGuiScreen}; das Fenster der Karte oeffnet {@code openFeatureWindow}, den Bildschirm setzt
-     * er selbst ({@code GuiUtils.setScreen}), damit hier kein Aufruf steht, der je Minecraft-Fassung anders heisst.
+     * Öffnet das Menü von NoammAddons mit dem Einstellungsfenster seiner Dungeon Map (der Knopf "NoammAddons map settings" in den Einstellungen
+     * der Funny Map). Das Menü ist sein {@code ClickGuiScreen}; das Fenster der Karte öffnet {@code openFeatureWindow}, den Bildschirm setzt
+     * er selbst ({@code GuiUtils.setScreen}), damit hier kein Aufruf steht, der je Minecraft-Fassung anders heißt.
      *
-     * @return ob es sich oeffnete; sonst steht eine Zeile im Chat
+     * @return ob es sich öffnete; sonst steht eine Zeile im Chat
      */
     public static synchronized boolean oeffnen() {
         try {

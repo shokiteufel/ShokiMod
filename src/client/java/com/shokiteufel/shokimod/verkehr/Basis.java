@@ -10,13 +10,13 @@ public enum Basis {
     UUID,
     /** Das Paket betrifft seiner Art nach den eigenen Spieler (Leben, Inventar, Position ...), ohne ID. */
     IMPLIZIT,
-    /** Geprueft: das Paket hat kein Subjekt. */
+    /** Geprüft: das Paket hat kein Subjekt. */
     KEINE,
     /** Protokoll-Verkehr (Konfiguration, Keep-Alive, Ping ...), kein Spielinhalt. */
     PROTOKOLL,
-    /** Nicht in der Tabelle: Luecke, die gesichtet und eingeordnet werden muss. */
+    /** Nicht in der Tabelle: Lücke, die gesichtet und eingeordnet werden muss. */
     UNBEKANNT,
-    /** Vom eigenen Client gesendetes Paket: es gehoert immer zum eigenen Spieler. */
+    /** Vom eigenen Client gesendetes Paket: es gehört immer zum eigenen Spieler. */
     AUSGEHEND;
 
     public String kurz() {

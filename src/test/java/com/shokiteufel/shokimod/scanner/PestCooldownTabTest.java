@@ -80,7 +80,7 @@ class PestCooldownTabTest {
 
     @Test
     void eightAlivePestsMeanMaxPestsWhateverTheCooldownLineSays() {
-        // Hypixel schickt das Widget manchmal nur zum Teil: SkyHanni prueft "Alive: 8" zuerst
+        // Hypixel schickt das Widget manchmal nur zum Teil: SkyHanni prüft "Alive: 8" zuerst
         assertEquals(new Reading(Kind.MAX_PESTS, 0), PestCooldownTab.read(List.of("Pests: (8)", " Alive: 8", " Cooldown: 1m")));
         assertEquals(new Reading(Kind.MAX_PESTS, 0), PestCooldownTab.read(List.of("Pests: (8)", " Alive: 8")));
     }

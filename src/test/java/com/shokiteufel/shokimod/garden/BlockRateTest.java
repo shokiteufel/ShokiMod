@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** BPS fuer das Farming HUD: gleitendes Fenster, Auslauf nach dem Aufhoeren, Grenze 20 */
+/** BPS für das Farming HUD: gleitendes Fenster, Auslauf nach dem Aufhören, Grenze 20 */
 class BlockRateTest {
 
     private static BlockRate steady(int hitsPerSecond, long fromMs, long toMs) {
@@ -37,7 +37,7 @@ class BlockRateTest {
     @Test
     void theRampUpCountsFromTheFirstHitOfTheRun() {
         BlockRate rate = steady(10, 0, 3000);
-        // drei Sekunden gelaufen: 30 Schlaege durch 3 Sekunden, nicht durch das ganze Fenster von fuenf
+        // drei Sekunden gelaufen: 30 Schläge durch 3 Sekunden, nicht durch das ganze Fenster von fünf
         assertEquals(10.0, rate.perSecond(3000L), 0.5);
     }
 
@@ -64,7 +64,7 @@ class BlockRateTest {
     void aNewRunStartsAfterAPause() {
         BlockRate rate = steady(10, 0, 1000);
         rate.record(30_000L);
-        // die alte Runde ist vorbei: der eine Schlag zaehlt wie ein erster
+        // die alte Runde ist vorbei: der eine Schlag zählt wie ein erster
         assertEquals(1.0, rate.perSecond(30_000L), 1e-9);
     }
 
@@ -76,7 +76,7 @@ class BlockRateTest {
         rate.window(2000L);
         assertEquals(2000L, rate.window());
         for (long t = 0; t < 4000; t += 100) rate.record(t);
-        // nur die Schlaege der letzten zwei Sekunden liegen im Fenster: 2000 bis 3900 sind zwanzig
+        // nur die Schläge der letzten zwei Sekunden liegen im Fenster: 2000 bis 3900 sind zwanzig
         assertEquals(20, rate.count(3999L));
     }
 

@@ -4,9 +4,9 @@ import com.shokiteufel.shokimod.data.ModConfig.ChatFilterTypesCategory;
 import com.shokiteufel.shokimod.data.ModConfig.ChatTabCategory;
 
 /**
- * Die Bloecke zwischen zwei langen Linien ({@code ▬} 64 Mal): die Truhen der Bergbau-Inseln, die Kristalle und Laeufe des Crystal Nucleus, der Tod
- * Arachnes und das Level-Up der Events. Bei SkyHanni unterscheidet die Farbe der Linie, zu welchem Block sie gehoert (gelb/rosa, tuerkis, lila, gruen,
- * weiss); im Klartext sehen alle gleich aus. Deshalb entscheidet hier die erste Zeile im Block, was er ist:
+ * Die Blöcke zwischen zwei langen Linien ({@code ▬} 64 Mal): die Truhen der Bergbau-Inseln, die Kristalle und Läufe des Crystal Nucleus, der Tod
+ * Arachnes und das Level-Up der Events. Bei SkyHanni unterscheidet die Farbe der Linie, zu welchem Block sie gehört (gelb/rosa, türkis, lila, grün,
+ * weiß); im Klartext sehen alle gleich aus. Deshalb entscheidet hier die erste Zeile im Block, was er ist:
  *
  * <ul>
  * <li>"CRYSTAL FOUND (n/5)": ein gefundener Kristall,</li>
@@ -16,14 +16,14 @@ import com.shokiteufel.shokimod.data.ModConfig.ChatTabCategory;
  * <li>sonst, im Crystal Hollows mit der Zusammenfassung eines Laufs an: die Zusammenfassung.</li>
  * </ul>
  *
- * Leere Zeilen am Anfang entscheiden nichts. Die oeffnende Linie ist da, bevor man weiss, was folgt: Sie geht weg, wenn irgendein Block an der Stelle
+ * Leere Zeilen am Anfang entscheiden nichts. Die öffnende Linie ist da, bevor man weiß, was folgt: Sie geht weg, wenn irgendein Block an der Stelle
  * in Frage kommt - ist es dann doch ein fremder Block, fehlt ihm die obere Linie (die untere bleibt, denn sie ist als fremd erkannt). Bei den Events
  * geht nur die untere Linie mit, denn sonst verlore jeder fremde Block in SkyBlock seine obere.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PowderMiningChatFilter}, {@code CrystalNucleusChatFilter}, {@code ArachneChatMessageHider}): Dort
  * schaltet jede Linie einen Zustand um ("unclosedRewards", "unclosedCrystalCollected", "unclosedRunCompleted", "hideArachneDeadMessage"). Die Umsetzung ist
  * eigene Arbeit: ein gemeinsamer Zustand statt vier, die Entscheidung an der ersten Zeile, und eine Notbremse - ein Block, der nicht endet (die
- * schliessende Linie fehlt), gilt nach zehn Sekunden oder 60 Zeilen als beendet, damit nie der ganze Chat verschwindet.
+ * schließende Linie fehlt), gilt nach zehn Sekunden oder 60 Zeilen als beendet, damit nie der ganze Chat verschwindet.
  */
 final class WrapperBlocks {
 
@@ -31,9 +31,9 @@ final class WrapperBlocks {
         NONE, PENDING, POWDER, CRYSTAL, RUN, ARACHNE, EVENT, FOREIGN
     }
 
-    /** Wie lange ein Block hoechstens dauert; eine Truhe ist in Millisekunden da */
+    /** Wie lange ein Block höchstens dauert; eine Truhe ist in Millisekunden da */
     static final long MAX_BLOCK_MS = 10_000L;
-    /** Wie viele Zeilen ein Block hoechstens hat */
+    /** Wie viele Zeilen ein Block höchstens hat */
     static final int MAX_LINES = 60;
     /** Die Linie hat 64 Zeichen */
     static final int WRAPPER_LENGTH = 64;
@@ -66,7 +66,7 @@ final class WrapperBlocks {
         return true;
     }
 
-    /** Welche Bloecke kommen an dieser Stelle mit den eingeschalteten Schaltern in Frage? */
+    /** Welche Blöcke kommen an dieser Stelle mit den eingeschalteten Schaltern in Frage? */
     private static final class Candidates {
         boolean powder;
         boolean crystal;
@@ -74,7 +74,7 @@ final class WrapperBlocks {
         boolean arachne;
         boolean event;
 
-        /** Geht die oeffnende Linie weg? (Bei den Events nicht, siehe oben) */
+        /** Geht die öffnende Linie weg? (Bei den Events nicht, siehe oben) */
         boolean hidesOpening() {
             return powder || crystal || run || arachne;
         }
@@ -98,7 +98,7 @@ final class WrapperBlocks {
     }
 
     /**
-     * Eine Zeile. null heisst: Der Block-Zustand hat dazu nichts zu sagen, die anderen Filter sind dran.
+     * Eine Zeile. null heißt: Der Block-Zustand hat dazu nichts zu sagen, die anderen Filter sind dran.
      *
      * @param now die Uhr in Millisekunden
      */
@@ -135,7 +135,7 @@ final class WrapperBlocks {
         return k.run ? Type.RUN : Type.FOREIGN;
     }
 
-    /** Die schliessende Linie */
+    /** Die schließende Linie */
     private ChatVerdict closing(ChatTabCategory t, ChatPlace p) {
         Type was = type;
         reset();
@@ -152,7 +152,7 @@ final class WrapperBlocks {
             case EVENT:
                 return c.eventLevelUp ? ChatVerdict.HIDE : null;
             case PENDING:
-                // Zwei Linien hintereinander: wie die oeffnende
+                // Zwei Linien hintereinander: wie die öffnende
                 return candidates(t, p).hidesOpening() ? ChatVerdict.HIDE : null;
             default:
                 return null;

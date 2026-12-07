@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Tab Complete > /gfs Sack: die Gegenstaende, die in einen Sack passen, und wie ihre Namen aussehen. */
+/** Chat > Tab Complete > /gfs Sack: die Gegenstände, die in einen Sack passen, und wie ihre Namen aussehen. */
 class SackItemsTest {
 
     // ---- die mitgelieferte Liste
@@ -94,7 +94,7 @@ class SackItemsTest {
 
     @Test
     void theLiveListWorksEvenWhenTheDownloadSideCannotRun() {
-        // Im Test laeuft kein Fabric: Der Zwischenspeicher der Netzliste und Hypixels Namensliste sind nicht zu lesen (kein Konfigurationsordner). Die mitgelieferte
+        // Im Test läuft kein Fabric: Der Zwischenspeicher der Netzliste und Hypixels Namensliste sind nicht zu lesen (kein Konfigurationsordner). Die mitgelieferte
         // Liste muss trotzdem gelten - und zwar gleich beim ersten Aufruf, nicht erst beim zweiten
         Set<String> real = SackItems.realNames();
         assertTrue(real.size() > 600, "rund 680 Namen: " + real.size());
@@ -105,7 +105,7 @@ class SackItemsTest {
 
     @Test
     void theOldBugIsGone() {
-        // 2.6.6 und davor: "ench" traf auch BEAR_BENCH, weil alle 5.655 Gegenstaende durchsucht wurden. Kein Sack nimmt eine Baenke
+        // 2.6.6 und davor: "ench" traf auch BEAR_BENCH, weil alle 5.655 Gegenstände durchsucht wurden. Kein Sack nimmt eine Bänke
         List<String> suggestions = SackItems.suggestionNames(SackItems.realNames(SackItems.bundledIds(), id -> null));
         assertFalse(suggestions.contains("BEAR_BENCH"));
         assertFalse(suggestions.contains("CARPENTRY_BENCH"));

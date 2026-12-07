@@ -13,7 +13,7 @@ public final class SprungSpieler {
     public boolean tot;
     /** Das Bild des Kopfes aus der Spielerliste (null, solange es keins gibt) */
     public PlayerSkin haut;
-    /** Wann das Bild gelesen wurde (Nanosekunden) - es aendert sich selten und wird nur alle paar Sekunden neu gelesen */
+    /** Wann das Bild gelesen wurde (Nanosekunden) - es ändert sich selten und wird nur alle paar Sekunden neu gelesen */
     long hautGelesen;
 
     public SprungSpieler(String name, SprungKlasse klasse, boolean tot) {

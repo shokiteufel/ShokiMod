@@ -24,18 +24,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions: Im Fenster "Manage Auctions" werden die eigenen Auktionen eingefaerbt.
+ * Inventory > Auction house > Highlight Auctions und Highlight Underbid Auctions: Im Fenster "Manage Auctions" werden die eigenen Auktionen eingefärbt.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code AuctionsHighlighter}). Von dort stammt die Regel: Im Fenster mit dem Titel "Manage Auctions" bekommt jeder eigene
- * Eintrag eine Farbe nach seiner Beschreibung - "Status: Sold!" die Farbe fuer Verkauft, "Status: Expired!" die fuer Abgelaufen; sonst, bei eingeschaltetem
- * Underbid, die Zeile "Buy it now: N coins": ist N groesser als der geschaetzte Wert des Stuecks (die Summe von Estimated Item Value), ist die Auktion ueberboten
- * (SkyHanni: "underbid own lowest BIN auctions that are outbid"). Ein Stueck ohne bekannten Wert wird nicht eingefaerbt.
+ * Eintrag eine Farbe nach seiner Beschreibung - "Status: Sold!" die Farbe für Verkauft, "Status: Expired!" die für Abgelaufen; sonst, bei eingeschaltetem
+ * Underbid, die Zeile "Buy it now: N coins": ist N größer als der geschätzte Wert des Stücks (die Summe von Estimated Item Value), ist die Auktion überboten
+ * (SkyHanni: "underbid own lowest BIN auctions that are outbid"). Ein Stück ohne bekannten Wert wird nicht eingefärbt.
  *
- * Die Umsetzung ist eigene Arbeit: Java, die Entscheidung je Platz ist ein reiner Wert ({@link #markOf}) ueber die Beschreibung ohne Farbcodes, gezeichnet wird
- * ueber {@link WindowHighlights} (freie Farben, Einsprung vor dem Stueck), der Wert kommt aus dem Rechner von Estimated Item Value ({@link EivCalculator}) und wird
+ * Die Umsetzung ist eigene Arbeit: Java, die Entscheidung je Platz ist ein reiner Wert ({@link #markOf}) über die Beschreibung ohne Farbcodes, gezeichnet wird
+ * über {@link WindowHighlights} (freie Farben, Einsprung vor dem Stück), der Wert kommt aus dem Rechner von Estimated Item Value ({@link EivCalculator}) und wird
  * nur dort gerechnet, wo die Beschreibung einen Sofortkaufpreis nennt. Drei Abweichungen von SkyHanni: "Highlight Underbid Auctions" gilt auch ohne "Highlight
- * Auctions" (bei SkyHanni liegt es innerhalb davon), der geschaetzte Wert wird mit der Stapelgroesse malgenommen (der Sofortkaufpreis gilt fuer den ganzen Stapel),
- * und ein Wert von null oder weniger (kein Preis bekannt) zaehlt als nicht zu bestimmen.
+ * Auctions" (bei SkyHanni liegt es innerhalb davon), der geschätzte Wert wird mit der Stapelgröße malgenommen (der Sofortkaufpreis gilt für den ganzen Stapel),
+ * und ein Wert von null oder weniger (kein Preis bekannt) zählt als nicht zu bestimmen.
  */
 public final class AuctionHighlights {
 
@@ -44,7 +44,7 @@ public final class AuctionHighlights {
     static final String STATUS_SOLD = "Status: Sold!";
     static final String STATUS_EXPIRED = "Status: Expired!";
     private static final Pattern BUY_IT_NOW = Pattern.compile("^Buy it now: ([\\d,]+) coins$");
-    /** Alle zehn Ticks neu lesen: Die Plaetze kommen nach dem Oeffnen nach und nach, und die Preise bewegen sich langsam */
+    /** Alle zehn Ticks neu lesen: Die Plätze kommen nach dem Öffnen nach und nach, und die Preise bewegen sich langsam */
     private static final int TICKS_BETWEEN_READS = 10;
 
     /** Wie ein Platz markiert wird */
@@ -89,13 +89,13 @@ public final class AuctionHighlights {
     }
 
     /**
-     * Wie die Auktion mit dieser Beschreibung markiert wird. Zuerst der Status (verkauft vor abgelaufen), und nur wenn die zugehoerige Farbe an ist; eine verkaufte
-     * oder abgelaufene Auktion ist nie "ueberboten". Sonst, bei eingeschaltetem Underbid, der Sofortkaufpreis gegen den geschaetzten Wert.
+     * Wie die Auktion mit dieser Beschreibung markiert wird. Zuerst der Status (verkauft vor abgelaufen), und nur wenn die zugehörige Farbe an ist; eine verkaufte
+     * oder abgelaufene Auktion ist nie "überboten". Sonst, bei eingeschaltetem Underbid, der Sofortkaufpreis gegen den geschätzten Wert.
      *
-     * @param lore      die Beschreibung, Zeile fuer Zeile ohne Farbcodes
-     * @param statuses  ob Verkauft und Abgelaufen eingefaerbt werden (Highlight Auctions)
-     * @param underbid  ob Ueberbotene eingefaerbt werden (Highlight Underbid Auctions)
-     * @param estimate  der geschaetzte Wert des Stuecks in Coins, oder null, wenn er nicht zu bestimmen ist; wird nur gefragt, wenn die Beschreibung einen
+     * @param lore      die Beschreibung, Zeile für Zeile ohne Farbcodes
+     * @param statuses  ob Verkauft und Abgelaufen eingefärbt werden (Highlight Auctions)
+     * @param underbid  ob Überbotene eingefärbt werden (Highlight Underbid Auctions)
+     * @param estimate  der geschätzte Wert des Stücks in Coins, oder null, wenn er nicht zu bestimmen ist; wird nur gefragt, wenn die Beschreibung einen
      *                  Sofortkaufpreis nennt und Underbid an ist
      */
     static Mark markOf(List<String> lore, boolean statuses, boolean underbid, Supplier<Double> estimate) {
@@ -114,7 +114,7 @@ public final class AuctionHighlights {
         long price = buyItNowIn(lore);
         if (price < 0L) return Mark.NONE;
         Double value = estimate == null ? null : estimate.get();
-        // Gleich ist nicht ueberboten; ohne Wert wird nicht eingefaerbt
+        // Gleich ist nicht überboten; ohne Wert wird nicht eingefärbt
         return value != null && price > value ? Mark.UNDERBID : Mark.NONE;
     }
 
@@ -179,7 +179,7 @@ public final class AuctionHighlights {
         }
     }
 
-    /** Der geschaetzte Wert des Stuecks (Summe von Estimated Item Value mal Stapelgroesse), oder null, wenn er nicht zu bestimmen ist */
+    /** Der geschätzte Wert des Stücks (Summe von Estimated Item Value mal Stapelgröße), oder null, wenn er nicht zu bestimmen ist */
     private static Double estimatedValue(ItemStack stack) {
         try {
             EivCalculator.Subject subject = EivLive.subjectOf(stack);

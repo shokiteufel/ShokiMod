@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Corpse tracker mit eigener Uhr, eigenen Preisen und ohne Spiel (28.11.2026): Gewinn mit dem Schluessel schon abgezogen, die Chatzeile erst nach der Wartezeit,
- * die Rettung des Schluessels vor und nach der Strichzeile.
+ * Der Corpse tracker mit eigener Uhr, eigenen Preisen und ohne Spiel (28.11.2026): Gewinn mit dem Schlüssel schon abgezogen, die Chatzeile erst nach der Wartezeit,
+ * die Rettung des Schlüssels vor und nach der Strichzeile.
  */
 class CorpseTrackerTest {
 
@@ -80,7 +80,7 @@ class CorpseTrackerTest {
         block(T0, "UMBER", "Flawless Onyx Gemstone x3", "Enchanted Glacite x20");
         assertEquals(1, CorpseLedger.totalCorpses(cfg()));
         assertEquals(1, cfg().keysUsed.get("UMBER_KEY"));
-        // Beute 1.540.000 minus Schluessel 3.000.000
+        // Beute 1.540.000 minus Schlüssel 3.000.000
         assertEquals(-1_460_000.0, CorpseLedger.totalProfit(cfg()), 1e-6);
         assertEquals(-1_460_000.0, cfg().recent.get(0).profit, 1e-6);
         assertTrue(gespeichert > 0, "der Stand wird gespeichert");
@@ -192,7 +192,7 @@ class CorpseTrackerTest {
     @Test
     void withTheTrackerOffNothingIsReadOrCounted() {
         cfg().enabled = false;
-        // Der oeffentliche Weg, wie der NetworkHandler ihn ruft
+        // Der öffentliche Weg, wie der NetworkHandler ihn ruft
         for (String line : List.of(BAR, "UMBER CORPSE LOOT!", "Flawless Onyx Gemstone x1", BAR)) CorpseTracker.onChatMessage(line);
         assertEquals(0, CorpseLedger.totalCorpses(cfg()));
         assertEquals(0, gespeichert);
@@ -229,7 +229,7 @@ class CorpseTrackerTest {
 
     @Test
     void theFirstItemPriceThatWorksIsTaken() {
-        // Eine Ware, die unter mehreren Kennungen laufen kann: die erste mit Preis zaehlt
+        // Eine Ware, die unter mehreren Kennungen laufen kann: die erste mit Preis zählt
         CorpseTracker.idsFor = drop -> List.of("NO_SUCH_ID", "ENCHANTED_GLACITE");
         block(T0, "LAPIS", "Whatever x5");
         assertEquals("ENCHANTED_GLACITE", cfg().items.get("Whatever").id);

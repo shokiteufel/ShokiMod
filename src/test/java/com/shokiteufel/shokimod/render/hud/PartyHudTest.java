@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Das Menue des Party-Kastens: wo es steht (immer ganz auf dem Bildschirm) und was es zeigt */
+/** Das Menü des Party-Kastens: wo es steht (immer ganz auf dem Bildschirm) und was es zeigt */
 class PartyHudTest {
 
     @Test
@@ -34,7 +34,7 @@ class PartyHudTest {
 
     @Test
     void theMenuHasTheNameAsTitleAndOneRowPerAction() {
-        // Ueberschrift + drei Zeilen bei einem Mitglied, das schon Freund ist; Ueberschrift + zwei bei einem selbst (Open PV, Leave Party)
+        // Überschrift + drei Zeilen bei einem Mitglied, das schon Freund ist; Überschrift + zwei bei einem selbst (Open PV, Leave Party)
         assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), true, false, -1).rowCount());
         assertEquals(3, PartyHud.menuPanel(new Entry("Steve", true, false), true, false, -1).rowCount());
         assertEquals(3, PartyHud.menuPanel(new Entry("Me", false, true), true, false, -1).rowCount());
@@ -81,7 +81,7 @@ class PartyHudTest {
 
     @Test
     void theHeadsMakeTheBoxTenPointsWiderButNotHigher() {
-        // Sechs Punkte je sichtbares Zeichen, Farbcodes ohne Breite; ein langer Name, damit er breiter ist als die Ueberschrift
+        // Sechs Punkte je sichtbares Zeichen, Farbcodes ohne Breite; ein langer Name, damit er breiter ist als die Überschrift
         ToIntFunction<String> font = text -> text.replaceAll("§.", "").length() * 6;
         List<Entry> longName = List.of(new Entry("Wolfgang_Amadeus", true, false));
         HudPanel with = PartyHud.panel(longName, true, name -> null);

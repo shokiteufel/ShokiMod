@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Der Forge-Merker mit der genauen Zeit aus dem Fenster "The Forge" (28.11.2026): Das Ende steht auf die Sekunde fest, die Tab-Liste (aufgerundet, springt beim Farmen)
- * aendert es nicht mehr, und ein leerer Platz im Fenster heisst: abgeholt.
+ * ändert es nicht mehr, und ein leerer Platz im Fenster heißt: abgeholt.
  */
 class ForgeWindowTrackerTest {
 
@@ -77,7 +77,7 @@ class ForgeWindowTrackerTest {
     @Test
     void theTabNoLongerMovesAnEndTheWindowHasSet() {
         fenster(T0, running(1, "Refined Diamond", R));
-        // Eine Minute spaeter zeigt der Tab "2h" (er rundet ab 2 Stunden ab): Frueher wurde daraus die Mitte der Spanne, 2h 30m
+        // Eine Minute später zeigt der Tab "2h" (er rundet ab 2 Stunden ab): Früher wurde daraus die Mitte der Spanne, 2h 30m
         tab(T0 + MIN, "1) Refined Diamond: 2h");
         assertEquals(R - MIN, ForgeTracker.rows(T0 + MIN).get(0).remainingMs());
         assertEquals(1, ForgeTracker.rows(T0 + MIN).size());
@@ -94,7 +94,7 @@ class ForgeWindowTrackerTest {
     @Test
     void aNewPieceInTheTabIsNoLongerTheOneFromTheWindow() {
         fenster(T0, running(1, "Refined Diamond", 10 * MIN));
-        // Ein neues Stueck, das nicht ueber das Fenster ging: der Tab nennt acht Stunden
+        // Ein neues Stück, das nicht über das Fenster ging: der Tab nennt acht Stunden
         tab(T0 + MIN, "1) Refined Diamond: 8h");
         assertTrue(ForgeTracker.rows(T0 + MIN).get(0).remainingMs() > 7 * 60 * MIN, "die Schaetzung aus dem Tab gilt wieder");
         assertFalse(slot(1).exact);
@@ -119,7 +119,7 @@ class ForgeWindowTrackerTest {
     void readingTheSameWindowAgainDoesNotLetTheEndDrift() {
         fenster(T0, running(1, "Refined Diamond", R));
         int nachErstem = gespeichert;
-        // Die Beschreibung wurde nicht neu geschrieben: dieselbe Restzeit zehn Sekunden spaeter. Rechnete man jetzt + R, laege das Ende zehn Sekunden zu spaet
+        // Die Beschreibung wurde nicht neu geschrieben: dieselbe Restzeit zehn Sekunden später. Rechnete man jetzt + R, läge das Ende zehn Sekunden zu spät
         fenster(T0 + 10_000L, running(1, "Refined Diamond", R));
         assertEquals(R - 10_000L, ForgeTracker.rows(T0 + 10_000L).get(0).remainingMs());
         assertEquals(nachErstem, gespeichert, "nichts geaendert: nichts auf die Platte");
@@ -129,7 +129,7 @@ class ForgeWindowTrackerTest {
     void aWindowThatCountsDownKeepsTheEndSteady() {
         fenster(T0, running(1, "Refined Diamond", R));
         int nachErstem = gespeichert;
-        // Die Beschreibung wird laufend neu geschrieben: eine Sekunde spaeter eine Sekunde weniger - dasselbe Ende
+        // Die Beschreibung wird laufend neu geschrieben: eine Sekunde später eine Sekunde weniger - dasselbe Ende
         fenster(T0 + 1_000L, running(1, "Refined Diamond", R - 1_000L));
         assertEquals(R - 1_000L, ForgeTracker.rows(T0 + 1_000L).get(0).remainingMs());
         assertEquals(nachErstem, gespeichert);
@@ -139,7 +139,7 @@ class ForgeWindowTrackerTest {
     void aFreshOpeningTakesTheNewTimeEvenIfItIsMuchShorter() {
         fenster(T0, running(1, "Refined Diamond", R));
         ForgeTracker.windowClosed();
-        // Dazwischen wurde die Zeit verkuerzt (zum Beispiel durch Farmen): Das Fenster ist die Wahrheit
+        // Dazwischen wurde die Zeit verkürzt (zum Beispiel durch Farmen): Das Fenster ist die Wahrheit
         fenster(T0 + 5 * MIN, running(1, "Refined Diamond", R - 30 * MIN));
         assertEquals(R - 30 * MIN, ForgeTracker.rows(T0 + 5 * MIN).get(0).remainingMs());
     }
@@ -151,7 +151,7 @@ class ForgeWindowTrackerTest {
         fenster(T0 + 6 * MIN, ready(1, "Refined Diamond"));
         Row row = ForgeTracker.rows(T0 + 6 * MIN).get(0);
         assertTrue(row.ready());
-        // Wer vor dem Stueck steht, sieht es
+        // Wer vor dem Stück steht, sieht es
         assertTrue(ForgeTracker.faellige(T0 + 6 * MIN).isEmpty());
     }
 
@@ -184,7 +184,7 @@ class ForgeWindowTrackerTest {
     void aWindowThatIsNotFilledYetChangesNothing() {
         fenster(T0, running(1, "Refined Diamond", R));
         ForgeTracker.windowClosed();
-        // Gerade geoeffnet: der Server hat die Plaetze noch nicht geliefert, alles sieht leer aus
+        // Gerade geöffnet: der Server hat die Plätze noch nicht geliefert, alles sieht leer aus
         ForgeTracker.processWindow(List.of(none(1)), false, T0 + MIN);
         assertEquals(ForgeTracker.BUSY, slot(1).state);
         assertEquals(R - MIN, ForgeTracker.rows(T0 + MIN).get(0).remainingMs());
@@ -211,7 +211,7 @@ class ForgeWindowTrackerTest {
         fenster(T0, running(1, "Refined Diamond", 10 * MIN));
         assertEquals(1, ForgeTracker.faellige(T0 + 9 * MIN).size());
         ForgeTracker.windowClosed();
-        // Dasselbe Stueck neu eingelegt (der Platz war abgeholt und gefuellt): ein Ende weit hinter dem alten ist ein neues Stueck
+        // Dasselbe Stück neu eingelegt (der Platz war abgeholt und gefüllt): ein Ende weit hinter dem alten ist ein neues Stück
         fenster(T0 + 9 * MIN + 30_000L, running(1, "Refined Diamond", 30 * MIN));
         assertTrue(ForgeTracker.faellige(T0 + 9 * MIN + 31_000L).isEmpty());
         assertEquals(1, ForgeTracker.faellige(T0 + 9 * MIN + 30_000L + 29 * MIN).size(), "die Warnung ist wieder scharf");

@@ -18,9 +18,9 @@ import java.util.Map;
 /**
  * Woraus ein einzelner Tag bestand - eine Zeile je Ware, die wertvollste zuerst.
  *
- * Dasselbe Bild wie im Kasten, nur fuer einen Tag, der schon vorbei ist. Gerechnet wird
- * mit den Preisen von damals, wo das Log sie festhaelt (siehe ProfitLog); eine Ware ohne
- * festgehaltenen Preis zaehlt mit dem von heute.
+ * Dasselbe Bild wie im Kasten, nur für einen Tag, der schon vorbei ist. Gerechnet wird
+ * mit den Preisen von damals, wo das Log sie festhält (siehe ProfitLog); eine Ware ohne
+ * festgehaltenen Preis zählt mit dem von heute.
  */
 public class DayItemScreen extends Screen {
 
@@ -29,9 +29,9 @@ public class DayItemScreen extends Screen {
     private static final int LIST_TOP = 60;
 
     /**
-     * Eine Zeile: Ware, Stueckzahl, Wert - dazu die Texte und Farben, die das Bild zeichnet. Die werden erst gefuellt, wenn die
+     * Eine Zeile: Ware, Stückzahl, Wert - dazu die Texte und Farben, die das Bild zeichnet. Die werden erst gefüllt, wenn die
      * Zeile auf der gezeigten Seite steht, und dann einmal je Neuaufbau der Liste (nicht in jedem Bild): "x5" und der Wert als
-     * Zeichenkette (String.format) und die Farbe der Ware (ein regulaerer Ausdruck, dazu mehrere Tabellen).
+     * Zeichenkette (String.format) und die Farbe der Ware (ein regulärer Ausdruck, dazu mehrere Tabellen).
      */
     private static final class Row {
         private final String itemId;
@@ -71,12 +71,12 @@ public class DayItemScreen extends Screen {
 
     private final Screen parent;
     private final DayRecord tag;
-    /** Die Ueberschrift (Datum, Jahr, Amtszeit) in Gold - der Titel steht fest, also einmal gebaut */
+    /** Die Überschrift (Datum, Jahr, Amtszeit) in Gold - der Titel steht fest, also einmal gebaut */
     private final Component titelText;
     private int page;
     /**
-     * "12.3m in 5h 20m - priced at ..." - neu gebaut nur, wenn sich die Summe aendert. Dauer und Vermerk gehoeren zu {@code tag}, einem
-     * Satz, der beim Oeffnen des Fensters feststeht (das Log ersetzt Saetze durch Kopien, es aendert keinen an Ort und Stelle).
+     * "12.3m in 5h 20m - priced at ..." - neu gebaut nur, wenn sich die Summe ändert. Dauer und Vermerk gehören zu {@code tag}, einem
+     * Satz, der beim Öffnen des Fensters feststeht (das Log ersetzt Sätze durch Kopien, es ändert keinen an Ort und Stelle).
      */
     private final FensterText.Gemerkt untertitel = new FensterText.Gemerkt();
 
@@ -96,9 +96,9 @@ public class DayItemScreen extends Screen {
     }
 
     /**
-     * Die Zeilen, kurz gemerkt: Name und Preis je Ware und eine Sortierung bei jedem Bild waeren bei hunderten Waren
-     * Millisekunden auf dem Zeichenfaden. Der Tag, der schon vorbei ist, aendert sich nicht; nur Preise von heute (fuer
-     * Waren ohne festgehaltenen) und Namen, die nachgeladen werden, koennen sich bewegen - eine Sekunde reicht dafuer.
+     * Die Zeilen, kurz gemerkt: Name und Preis je Ware und eine Sortierung bei jedem Bild wären bei hunderten Waren
+     * Millisekunden auf dem Zeichenfaden. Der Tag, der schon vorbei ist, ändert sich nicht; nur Preise von heute (für
+     * Waren ohne festgehaltenen) und Namen, die nachgeladen werden, können sich bewegen - eine Sekunde reicht dafür.
      */
     private List<Row> rowsMemo = null;
     private long rowsMemoAt = 0L;
@@ -112,7 +112,7 @@ public class DayItemScreen extends Screen {
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : tag.counts.entrySet()) {
             int count = entry.getValue() == null ? 0 : entry.getValue();
-            // Ein verbrauchter Koeder steht im Minus - das gehoert in die Liste
+            // Ein verbrauchter Köder steht im Minus - das gehört in die Liste
             if (count == 0 || (count < 0 && !ProfitTracker.isBait(entry.getKey()))) continue;
 
             out.add(new Row(entry.getKey(), ProfitTracker.nameOf(entry.getKey()), count,
@@ -130,7 +130,7 @@ public class DayItemScreen extends Screen {
 
     /**
      * Alles, was das Bild an gemerkten Texten braucht, und die Zeilen dazu: den Untertitel (neu gebaut nur, wenn sich die Summe
-     * aendert) und die Anzeigetexte der Zeilen auf der gezeigten Seite (gefuellt nur einmal je Neuaufbau der Liste).
+     * ändert) und die Anzeigetexte der Zeilen auf der gezeigten Seite (gefüllt nur einmal je Neuaufbau der Liste).
      */
     private List<Row> vorbereiten() {
         List<Row> zeilen = rows();
@@ -214,7 +214,7 @@ public class DayItemScreen extends Screen {
         }
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl aendern
+            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 44, 0xFFAAAAAA);
         }
     }

@@ -12,9 +12,9 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Welche anderen Regeln gesperrt werden, sobald diese hier zuschlaegt.
+ * Welche anderen Regeln gesperrt werden, sobald diese hier zuschlägt.
  *
- * Gedacht fuer Zeilen, auf die mehrere Regeln passen und von denen man nur eine
+ * Gedacht für Zeilen, auf die mehrere Regeln passen und von denen man nur eine
  * Reaktion will. Wer zuerst drankommt, bestimmt die Reihenfolge der Regelliste -
  * eine gesperrte Regel weiter oben kann also nicht mehr ausgesperrt werden.
  */
@@ -32,13 +32,13 @@ public class RuleBlockScreen extends Screen {
      * Die anderen Regeln, einmal gebaut und gehalten. Stream, Filter und toList je Aufruf liefen sonst in jedem Bild, denn others() steckt in
      * pageCount(), und das fragt das Fenster mehrfach je Bild.
      *
-     * Die Quelle (die Regelliste) aendert sich nur in den Regel-Fenstern, nicht im Hintergrund: ChatRuleHandler liest sie nur. Verworfen wird
-     * die Liste bei jedem init() (jeder Neuaufbau) und sicherheitshalber, wenn die Regelliste eine andere ist oder ihre Laenge wechselt.
+     * Die Quelle (die Regelliste) ändert sich nur in den Regel-Fenstern, nicht im Hintergrund: ChatRuleHandler liest sie nur. Verworfen wird
+     * die Liste bei jedem init() (jeder Neuaufbau) und sicherheitshalber, wenn die Regelliste eine andere ist oder ihre Länge wechselt.
      */
     private List<ChatRule> andere;
     private List<ChatRule> andereQuelle;
     private int andereGroesse = -1;
-    /** "These rules stay silent when X fires" - neu gebaut nur, wenn sich der Name der Regel aendert */
+    /** "These rules stay silent when X fires" - neu gebaut nur, wenn sich der Name der Regel ändert */
     private final FensterText.Gemerkt hinweis = new FensterText.Gemerkt();
 
     public RuleBlockScreen(Screen parent, ChatRule rule) {
@@ -59,7 +59,7 @@ public class RuleBlockScreen extends Screen {
         return andere;
     }
 
-    /** Der zusammengesetzte Text des Bildes: gebaut nur, wenn sich der Name der Regel aendert (label() gibt dasselbe String-Objekt zurueck, solange er gleich ist) */
+    /** Der zusammengesetzte Text des Bildes: gebaut nur, wenn sich der Name der Regel ändert (label() gibt dasselbe String-Objekt zurück, solange er gleich ist) */
     private void texteAktualisieren() {
         String name = rule.label();
         if (!hinweis.gilt(0L, name)) {
@@ -78,7 +78,7 @@ public class RuleBlockScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau (Knopf, Fenstergroesse) laesst die Liste der anderen Regeln neu bauen
+        // Jeder Neuaufbau (Knopf, Fenstergröße) lässt die Liste der anderen Regeln neu bauen
         andere = null;
         page = Math.min(page, pageCount() - 1);
 

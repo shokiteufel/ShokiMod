@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wo in einem Raum das Haekchen oder der Text steht - nach NoammAddons ({@code UniqueRoom.addTile}, {@code getCheckmarkPosition}): in der Mitte
- * des Raums ("Center Checkmark/Text" an) oder in seiner oberen linken Ecke (aus). Gerechnet wird mit den Raummitten im 11 x 11 grossen Raster
- * (gerade Zeile, gerade Spalte); die Verbindungen innerhalb eines grossen Raums zaehlen nicht.
+ * Wo in einem Raum das Häkchen oder der Text steht - nach NoammAddons ({@code UniqueRoom.addTile}, {@code getCheckmarkPosition}): in der Mitte
+ * des Raums ("Center Checkmark/Text" an) oder in seiner oberen linken Ecke (aus). Gerechnet wird mit den Raummitten im 11 x 11 großen Raster
+ * (gerade Zeile, gerade Spalte); die Verbindungen innerhalb eines großen Raums zählen nicht.
  *
  * Reine Rechnung, ohne Minecraft. Das Ergebnis ist {Spalte, Zeile} im Raster, bei Noamm "checkPos" (Spalte zuerst).
  */
@@ -17,7 +17,7 @@ public final class RaumMitte {
     private RaumMitte() {
     }
 
-    /** Nur die Raummitten (gerade Zeile und Spalte) der Plaetze eines Raums, als {Zeile, Spalte}, in der Reihenfolge der Plaetze */
+    /** Nur die Raummitten (gerade Zeile und Spalte) der Plätze eines Raums, als {Zeile, Spalte}, in der Reihenfolge der Plätze */
     static List<int[]> zellen(List<Integer> plaetze) {
         List<int[]> aus = new ArrayList<>();
         for (int p : plaetze) {
@@ -47,9 +47,9 @@ public final class RaumMitte {
     }
 
     /**
-     * Die Mitte, wie Noamm sie rechnet: Zeilen und Spalten werden nach der Zahl ihrer Zellen gruppiert und die groesste Gruppe massgebend.
-     * Hat die groesste Zeilengruppe keinen Gleichstand, ist die Zeile die der groessten Gruppe und die Spalte der gerundete Mittelwert aller
-     * Spalten; sonst entscheiden die Spalten, und zuletzt der Mittelwert der beiden groessten Gruppen.
+     * Die Mitte, wie Noamm sie rechnet: Zeilen und Spalten werden nach der Zahl ihrer Zellen gruppiert und die größte Gruppe maßgebend.
+     * Hat die größte Zeilengruppe keinen Gleichstand, ist die Zeile die der größten Gruppe und die Spalte der gerundete Mittelwert aller
+     * Spalten; sonst entscheiden die Spalten, und zuletzt der Mittelwert der beiden größten Gruppen.
      */
     public static int[] mitte(List<Integer> plaetze) {
         List<int[]> z = zellen(plaetze);

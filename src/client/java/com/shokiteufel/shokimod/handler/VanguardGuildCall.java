@@ -16,20 +16,20 @@ import java.util.regex.Pattern;
 /**
  * Ein Vanguard-Schacht ruft die Gilde: "Vanguard + wenn ihr wollt".
  *
- * Wer im Gildenchat darauf mit einem Plus antwortet, will mit. Fuer diese Meldung gibt es
- * dann eine Zeile mit einem Klick, der ihn in die Party einlaedt - aber nur eine Weile lang
+ * Wer im Gildenchat darauf mit einem Plus antwortet, will mit. Für diese Meldung gibt es
+ * dann eine Zeile mit einem Klick, der ihn in die Party einlädt - aber nur eine Weile lang
  * nach dem Ruf, damit ein Plus von vorhin keinen Knopf mehr bekommt.
  */
 public final class VanguardGuildCall {
 
-    /** So lange nach dem Ruf zaehlen Pluszeichen */
+    /** So lange nach dem Ruf zählen Pluszeichen */
     private static final long WINDOW_MILLIS = 30_000L;
     private static final String TEXT = "Vanguard!!! schreibt \"+\" wenn ihr wollt";
     /**
      * So lange nach dem eigenen Portal-Fund gilt ein Vanguard-Schacht als der eigene.
      *
      * Wer bei jemand anderem in den Schacht geholt wird, hat kein Portal gefunden - und soll die
-     * Gilde nicht fuer einen Schacht rufen, der ihm nicht gehoert. Der Fund steht im Chat:
+     * Gilde nicht für einen Schacht rufen, der ihm nicht gehört. Der Fund steht im Chat:
      * "WOW! You found a Glacite Mineshaft portal!". Zwischen Fund und Betreten liegen wenige Sekunden
      * (25 Sekunden gelten).
      */
@@ -42,14 +42,14 @@ public final class VanguardGuildCall {
             "^Guild > (?:\\[[^\\]]+\\]\\s*)?(?<name>[A-Za-z0-9_]{1,16})(?:\\s*\\[[^\\]]+\\])?:\\s*\\+\\s*$");
 
     private static long windowUntil = 0L;
-    /** Der Schacht, fuer den schon gerufen wurde */
+    /** Der Schacht, für den schon gerufen wurde */
     private static String calledFor = "";
     private static final java.util.Set<String> invited = new java.util.HashSet<>();
 
     private VanguardGuildCall() {
     }
 
-    /** Laeuft gerade das Fenster nach einem Vanguard-Ruf? Dann hat ein Plus im Gildenchat dort schon seine eigene Zeile */
+    /** Läuft gerade das Fenster nach einem Vanguard-Ruf? Dann hat ein Plus im Gildenchat dort schon seine eigene Zeile */
     public static boolean windowOpen() {
         return System.currentTimeMillis() <= windowUntil;
     }

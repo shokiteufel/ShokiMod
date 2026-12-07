@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: die Leiste nach den Schaltern, welcher Reiter gilt, die Laenge des Verlaufs, und welche Zeile in welchem Reiter steht */
+/** Chat Tabs: die Leiste nach den Schaltern, welcher Reiter gilt, die Länge des Verlaufs, und welche Zeile in welchem Reiter steht */
 class ChatTabsTest {
 
     private ModConfig saved;
@@ -66,7 +66,7 @@ class ChatTabsTest {
         assertEquals(ChatTab.ALL, ChatTabs.effective(List.of(), ChatTab.PARTY));
     }
 
-    // ------------------------------------------------------------------ die Laenge des Verlaufs
+    // ------------------------------------------------------------------ die Länge des Verlaufs
 
     @Test
     void withTheTabsOffTheHistoryIsTheGamesHundredLines() {

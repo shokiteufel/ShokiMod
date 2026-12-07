@@ -10,15 +10,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Compact Jacob Claim (Garden): Wer im Menue von Jacob alle Preise des Farming Contests auf einmal holt, bekommt von Hypixel einen Block mit einer Zeile
+ * Chat > Compact Jacob Claim (Garden): Wer im Menü von Jacob alle Preise des Farming Contests auf einmal holt, bekommt von Hypixel einen Block mit einer Zeile
  * je Wettbewerb und je Preis. Hier bleibt eine Zeile: "Contest Rewards | Tickets: 271 Ja | Books: 1 Sf | Medals: 8 | Bits: 2293", der ganze Block steht beim Zeigen.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactJacobClaim}). Von dort stammt die Regel: Die Zeile "FARMING CONTEST REWARDS CLAIMED" beginnt, was danach
- * kommt (die Zeilen der Wettbewerbe, "REWARDS" und jede Preiszeile, die zaehlt) wird ausgeblendet und gezaehlt; die Zeile mit den Bits ist immer die letzte, sonst
- * gilt der Block 300 Millisekunden nach der letzten Zeile als zu Ende. Die Zeile nennt Tickets (Jacob's und Carnival), Buecher (Turbo-<Pflanze> I), Medaillen, Bits
+ * kommt (die Zeilen der Wettbewerbe, "REWARDS" und jede Preiszeile, die zählt) wird ausgeblendet und gezählt; die Zeile mit den Bits ist immer die letzte, sonst
+ * gilt der Block 300 Millisekunden nach der letzten Zeile als zu Ende. Die Zeile nennt Tickets (Jacob's und Carnival), Bücher (Turbo-<Pflanze> I), Medaillen, Bits
  * und Overclocker, in dieser Reihenfolge, mit "|" dazwischen. Die Umsetzung ist eigene Arbeit: Java, die Uhr ist der Tick des Chats ({@code poll}) statt einer
- * verzoegerten Aufgabe, die Tabelle der Pflanzen (Kurzname, Farbe) ist eigen, und wie beim Rest von Chat (Teil 2) werden alle Muster gegen den Klartext der Zeile
- * geprueft.
+ * verzögerten Aufgabe, die Tabelle der Pflanzen (Kurzname, Farbe) ist eigen, und wie beim Rest von Chat (Teil 2) werden alle Muster gegen den Klartext der Zeile
+ * geprüft.
  */
 final class CompactJacobClaim {
 
@@ -34,7 +34,7 @@ final class CompactJacobClaim {
     private static final Pattern BITS = Pattern.compile(" {4}\\+(?<amount>[\\d,]+) Bits");
     private static final Pattern OVERCLOCKER = Pattern.compile(" {4}Overclocker 3000(?: x(?<count>\\d+))?");
 
-    /** Eine Pflanze: wie sie in der Zeile heisst (klein geschrieben), ihr Kurzname und der Farbcode */
+    /** Eine Pflanze: wie sie in der Zeile heißt (klein geschrieben), ihr Kurzname und der Farbcode */
     enum Crop {
         WHEAT("Wh", '6', "wheat", "seeds"),
         CARROT("Ca", '6', "carrot"),
@@ -71,7 +71,7 @@ final class CompactJacobClaim {
         }
     }
 
-    /** Eine Medaille: wie sie in der Zeile heisst und ihr Farbcode (die Reihenfolge ist die der Zeile: Gold, Silber, Bronze) */
+    /** Eine Medaille: wie sie in der Zeile heißt und ihr Farbcode (die Reihenfolge ist die der Zeile: Gold, Silber, Bronze) */
     enum Medal {
         GOLD("gold", '6'),
         SILVER("silver", 'f'),
@@ -118,7 +118,7 @@ final class CompactJacobClaim {
         return inLoop;
     }
 
-    /** Eine Zeile; null heisst, der Block hat dazu nichts zu sagen (die Zeile bleibt stehen) */
+    /** Eine Zeile; null heißt, der Block hat dazu nichts zu sagen (die Zeile bleibt stehen) */
     ChatVerdict line(Incoming in, long now) {
         String plain = in.plain;
         if (!inLoop && !plain.equals(OPENING)) return null;

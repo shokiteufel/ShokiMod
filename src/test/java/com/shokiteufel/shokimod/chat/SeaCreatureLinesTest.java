@@ -196,7 +196,7 @@ class SeaCreatureLinesTest {
         assertEquals("§6", SeaCreatureLines.legacyCodeOf(0xFFAA00));
     }
 
-    // ---- das Gedaechtnis ----
+    // ---- das Gedächtnis ----
 
     @Test
     void theTimeIsForgottenAfterACatchLineButNotAfterAnotherLine() {
@@ -205,7 +205,7 @@ class SeaCreatureLinesTest {
         // Eine Zeile dazwischen, die kein Fang ist (zum Beispiel die einer Auto-Pet-Regel): der Zeitpunkt bleibt
         assertEquals(ChatVerdict.Kind.SHOW, way.line("§aAutopet equipped your §7[Lvl 100] Squid§a! §c§lVIEW RULE", 10).kind());
         assertEquals(normal("§e§lDOUBLE HOOK! §fA Squid appeared."), shown(way.line(SQUID, 10)));
-        // Danach ist er vergessen: der naechste Fang kommt ohne Zusatz
+        // Danach ist er vergessen: der nächste Fang kommt ohne Zusatz
         assertEquals(ChatVerdict.Kind.SHOW, way.line(SQUID, 10).kind(), "ohne eigene Double-Hook-Zeile kein Zusatz");
     }
 
@@ -288,8 +288,8 @@ class SeaCreatureLinesTest {
     }
 
     /**
-     * Nur die Zeile, die ausgeblendet wird (HIDE schreibt nichts in den Chat): Eine ersetzte Zeile schriebe ueber das Spiel, das es hier nicht gibt - die Urteile dazu
-     * pruefen die Tests oben.
+     * Nur die Zeile, die ausgeblendet wird (HIDE schreibt nichts in den Chat): Eine ersetzte Zeile schriebe über das Spiel, das es hier nicht gibt - die Urteile dazu
+     * prüfen die Tests oben.
      */
     @Test
     void theWayIntoTheGameHidesTheDoubleHookLineOnlyWithTheSwitchInSkyBlock() {

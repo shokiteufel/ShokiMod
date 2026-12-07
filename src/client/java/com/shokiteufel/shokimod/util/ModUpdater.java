@@ -27,25 +27,25 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Die neueste Fassung holen und beim naechsten Start einsetzen.
+ * Die neueste Fassung holen und beim nächsten Start einsetzen.
  *
- * Der Weg ist so gewaehlt, dass nie zwei Jars derselben Mod nebeneinander liegen -
- * Fabric bricht dann naemlich beim Start ab. Deshalb laedt der Befehl die neue Datei
+ * Der Weg ist so gewählt, dass nie zwei Jars derselben Mod nebeneinander liegen -
+ * Fabric bricht dann nämlich beim Start ab. Deshalb lädt der Befehl die neue Datei
  * unter einer Endung, die Fabric nicht anfasst, und getauscht wird erst beim
  * Beenden des Spiels: Die alte Datei wird zu ".jar.old" umbenannt, die neue bekommt
- * ihren Namen. Geht das Umbenennen schief - Windows haelt die laufende Jar fest -,
+ * ihren Namen. Geht das Umbenennen schief - Windows hält die laufende Jar fest -,
  * bleibt die alte Fassung liegen und die Meldung sagt, was zu tun ist.
  *
- * Nichts davon passiert von selbst: Es laeuft nur auf "/shoki update".
+ * Nichts davon passiert von selbst: Es läuft nur auf "/shoki update".
  */
 public final class ModUpdater {
 
     /** So viele Releases hat eine Seite der Liste, mehr gibt GitHub nicht her */
     static final int PAGE_SIZE = 100;
     /**
-     * So viele Seiten werden hoechstens gelesen (1000 Releases). Das ist eine Grenze gegen
+     * So viele Seiten werden höchstens gelesen (1000 Releases). Das ist eine Grenze gegen
      * Endlosschleifen, nicht das, was gebraucht wird: Die Suche endet an der ersten Seite,
-     * auf der eine Datei fuer den eigenen Zweig steht.
+     * auf der eine Datei für den eigenen Zweig steht.
      */
     static final int MAX_PAGES = 10;
     private static final String RELEASES = "https://api.github.com/repos/shokiteufel/ShokiMod/releases?per_page="
@@ -103,12 +103,12 @@ public final class ModUpdater {
         return false;
     }
 
-    /** Eine gefundene Fassung: wie sie heisst, wie die Datei heisst und wo sie liegt */
+    /** Eine gefundene Fassung: wie sie heißt, wie die Datei heißt und wo sie liegt */
     public record Release(String version, String fileName, String url) {
     }
 
     /**
-     * Die neueste Fassung fuer diesen Zweig aus den Releases.
+     * Die neueste Fassung für diesen Zweig aus den Releases.
      *
      * Gesucht wird nicht "das neueste Release", sondern die neueste Datei mit der
      * passenden Endung: Es gibt mehrere Zweige (26.1.x, 26.2, 26.3), und das oberste
@@ -146,12 +146,12 @@ public final class ModUpdater {
     }
 
     /**
-     * Was die Suche fand: die neueste Datei fuer den eigenen Zweig und die neueste
-     * ueberhaupt, gleich welcher Minecraft-Fassung (meist die fuer 26.3).
+     * Was die Suche fand: die neueste Datei für den eigenen Zweig und die neueste
+     * überhaupt, gleich welcher Minecraft-Fassung (meist die für 26.3).
      */
     record Found(Release mine, Release overall) {
 
-        /** Gibt es etwas Neueres, aber nur fuer andere Minecraft-Fassungen? */
+        /** Gibt es etwas Neueres, aber nur für andere Minecraft-Fassungen? */
         boolean newerOnlyElsewhere(String current) {
             return overall != null && newer(overall.version(), current)
                     && (mine == null || !newer(mine.version(), current));
@@ -159,14 +159,14 @@ public final class ModUpdater {
     }
 
     /**
-     * Die Seiten der Liste lesen, bis eine Datei fuer den Zweig auftaucht.
+     * Die Seiten der Liste lesen, bis eine Datei für den Zweig auftaucht.
      *
-     * Bis 2.6.4 stand hier nur die erste Seite mit 30 Eintraegen. Seit 2.4.10 gibt es aber
-     * nur noch Dateien fuer 26.3 - die letzten fuer 26.2 und 26.1.x (2.4.9) rutschten aus
+     * Bis 2.6.4 stand hier nur die erste Seite mit 30 Einträgen. Seit 2.4.10 gibt es aber
+     * nur noch Dateien für 26.3 - die letzten für 26.2 und 26.1.x (2.4.9) rutschten aus
      * diesen 30 heraus, und wer dort "/shoki update" gab, bekam "No file found" statt der
-     * neuesten Fassung seiner Minecraft-Version. Die Liste ist nach Veroeffentlichung
+     * neuesten Fassung seiner Minecraft-Version. Die Liste ist nach Veröffentlichung
      * sortiert, neueste zuerst; die erste Seite mit einem Treffer hat also auch die neueste
-     * Datei des Zweigs, aeltere Seiten muessen nicht mehr gelesen werden.
+     * Datei des Zweigs, ältere Seiten müssen nicht mehr gelesen werden.
      */
     static Found scan(Pages pages, String branch) throws IOException, InterruptedException {
         Release overall = null;
@@ -174,7 +174,7 @@ public final class ModUpdater {
             JsonArray page = pages.page(number);
             if (page == null || page.isEmpty()) break;
 
-            // Die erste Seite hat das Neueste ueberhaupt; spaetere Seiten sind aelter
+            // Die erste Seite hat das Neueste überhaupt; spätere Seiten sind älter
             if (number == 1) overall = pick(page, "");
             Release mine = pick(page, branch);
             if (mine != null) return new Found(mine, overall);
@@ -183,7 +183,7 @@ public final class ModUpdater {
         return new Found(null, overall);
     }
 
-    /** GitHub hat nicht geantwortet, wie es sollte; der Text ist fuer den Spieler gedacht */
+    /** GitHub hat nicht geantwortet, wie es sollte; der Text ist für den Spieler gedacht */
     private static final class GitHubException extends IOException {
         GitHubException(String message) {
             super(message);
@@ -229,7 +229,7 @@ public final class ModUpdater {
         try {
             String current = current();
             String branch = branch(current);
-            // Weiterleitungen muessen mit: Die Adresse aus der Release-Liste antwortet mit
+            // Weiterleitungen müssen mit: Die Adresse aus der Release-Liste antwortet mit
             // 302 und schickt auf einen Speicher-Server weiter. Ohne dieses Wort holt der
             // Client die Weiterleitung selbst und meldet 302 als Fehlschlag
             HttpClient client = HttpClient.newBuilder()
@@ -270,7 +270,7 @@ public final class ModUpdater {
                             java.nio.file.StandardOpenOption.WRITE));
             long groesse = Files.isRegularFile(pending) ? Files.size(pending) : 0;
             if (download.statusCode() != 200 || groesse < MIN_SIZE) {
-                // Die Zahlen gehoeren in die Meldung: "ging nicht" sagt niemandem, warum
+                // Die Zahlen gehören in die Meldung: "ging nicht" sagt niemandem, warum
                 ShokiMod.LOGGER.warn("[Update] download failed: status {}, {} bytes from {}",
                         download.statusCode(), groesse, newest.url());
                 say("Download failed (status " + download.statusCode() + ", " + groesse
@@ -298,8 +298,8 @@ public final class ModUpdater {
     /**
      * Beim Beenden: die alte Datei beiseite, die neue an ihren Platz.
      *
-     * Erst wird die laufende Jar umbenannt - solange sie im Ordner liegt, wuerde Fabric
-     * beim naechsten Start zwei Fassungen derselben Mod finden und abbrechen. Klappt das
+     * Erst wird die laufende Jar umbenannt - solange sie im Ordner liegt, würde Fabric
+     * beim nächsten Start zwei Fassungen derselben Mod finden und abbrechen. Klappt das
      * Umbenennen nicht, bleibt die neue Datei unter ihrer Zwischen-Endung liegen; dann
      * ist nichts kaputt, nur nichts passiert.
      */
@@ -318,9 +318,9 @@ public final class ModUpdater {
         }
         if (name.isEmpty() || !name.endsWith(".jar")) return;
 
-        // Eine liegengebliebene Datei darf nichts Neueres ueberschreiben: Wer die neue
-        // Fassung zwischendurch von Hand eingesetzt hat, bekaeme sonst beim Beenden die
-        // alte zurueck
+        // Eine liegengebliebene Datei darf nichts Neueres überschreiben: Wer die neue
+        // Fassung zwischendurch von Hand eingesetzt hat, bekäme sonst beim Beenden die
+        // alte zurück
         String wartet = name.replace("shokimod-", "").replace(".jar", "");
         if (!newer(wartet, current())) {
             ShokiMod.LOGGER.info("[Update] {} is not newer than {} - the waiting file is dropped",
@@ -354,9 +354,9 @@ public final class ModUpdater {
                     e.getClass().getSimpleName());
         }
 
-        // Windows haelt die laufende Jar fest, solange die Java-Maschine lebt: Loeschen
-        // und Umbenennen scheitern beide. Also uebernimmt es ein kleines Skript, das
-        // wartet, bis das Spiel wirklich zu ist, und sich danach selbst wegraeumt
+        // Windows hält die laufende Jar fest, solange die Java-Maschine lebt: Löschen
+        // und Umbenennen scheitern beide. Also übernimmt es ein kleines Skript, das
+        // wartet, bis das Spiel wirklich zu ist, und sich danach selbst wegräumt
         if (running == null) {
             ShokiMod.LOGGER.warn("[Update] own jar not found in {} - nothing was changed", mods);
             return;
@@ -368,7 +368,7 @@ public final class ModUpdater {
         }
     }
 
-    /** Das Skript schreiben und loslassen - es laeuft weiter, wenn das Spiel schon zu ist */
+    /** Das Skript schreiben und loslassen - es läuft weiter, wenn das Spiel schon zu ist */
     private static void handOver(Path mods, Path running, Path pending, Path ziel, Path nameFile)
             throws IOException {
         boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
@@ -389,13 +389,13 @@ public final class ModUpdater {
     /**
      * Warten, bis die alte Datei weggeht, dann die neue an ihren Platz.
      *
-     * Gewartet wird, weil das Spiel beim Start des Skripts noch laeuft; sechzig Versuche
+     * Gewartet wird, weil das Spiel beim Start des Skripts noch läuft; sechzig Versuche
      * im Sekundentakt sind mehr als genug und enden trotzdem, statt ewig zu kreisen.
      *
-     * Am Ende steht "exit" und kein Selbstloeschen: Der uebliche Trick dafuer verlaesst
-     * zwar die Datei, laesst aber die Eingabeaufforderung offen stehen - ein schwarzes
-     * Fenster, das jemand wegklicken muss. So schliesst sich das Fenster von selbst, und
-     * das Skript raeumt die Mod beim naechsten Start weg.
+     * Am Ende steht "exit" und kein Selbstlöschen: Der übliche Trick dafür verlässt
+     * zwar die Datei, lässt aber die Eingabeaufforderung offen stehen - ein schwarzes
+     * Fenster, das jemand wegklicken muss. So schließt sich das Fenster von selbst, und
+     * das Skript räumt die Mod beim nächsten Start weg.
      */
     private static String windowsScript(Path running, Path pending, Path ziel, Path nameFile) {
         String zeilenende = "\r\n";
@@ -426,7 +426,7 @@ public final class ModUpdater {
                 + "rm -f '" + nameFile + "'" + n;
     }
 
-    /** Die Jar, aus der diese Mod laeuft - oder null, wenn sie nicht im mods-Ordner liegt */
+    /** Die Jar, aus der diese Mod läuft - oder null, wenn sie nicht im mods-Ordner liegt */
     static Path ownJar(Path mods) {
         try (var files = Files.list(mods)) {
             List<Path> jars = files.filter(p -> {
@@ -440,11 +440,11 @@ public final class ModUpdater {
     }
 
     /**
-     * Ein liegengebliebenes Helfer-Skript wegraeumen.
+     * Ein liegengebliebenes Helfer-Skript wegräumen.
      *
-     * Es loescht sich nicht selbst - der uebliche Trick dafuer laesst die
-     * Eingabeaufforderung offen stehen. Also endet es sauber, und die Mod raeumt beim
-     * naechsten Start auf; bis dahin stoert eine .cmd im mods-Ordner niemanden.
+     * Es löscht sich nicht selbst - der übliche Trick dafür lässt die
+     * Eingabeaufforderung offen stehen. Also endet es sauber, und die Mod räumt beim
+     * nächsten Start auf; bis dahin stört eine .cmd im mods-Ordner niemanden.
      */
     public static void cleanupHelper() {
         Path mods = FabricLoader.getInstance().getGameDir().resolve("mods");

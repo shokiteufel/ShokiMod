@@ -15,7 +15,7 @@ class PerfSamplerTest {
     @Test
     void theOutermostShokiModFrameIsTheEntryPointAndTheInnermostIsWhereTheTimeLay() {
         PerfSampler.Fenster f = new PerfSampler.Fenster();
-        // innen -> aussen: ein Minecraft-Aufruf, eine tiefe ShokiMod-Methode, die ShokiMod-Methode, die sie anstiess, dann das Spiel
+        // innen -> aussen: ein Minecraft-Aufruf, eine tiefe ShokiMod-Methode, die ShokiMod-Methode, die sie anstieß, dann das Spiel
         StackTraceElement[] stapel = {
                 frame("net.minecraft.world.entity.Entity", "getType", 1),
                 frame("com.shokiteufel.shokimod.render.EntityHighlightManager", "registerBox", 410),
@@ -118,7 +118,7 @@ class PerfSamplerTest {
         t.start();
         PerfSampler.Fenster f = new PerfSampler.Fenster();
         for (int i = 0; i < 60; i++) {
-            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten koennte
+            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten könnte
             LockSupport.parkNanos(5_000_000L);
             f.abtasten(t.getStackTrace());
         }

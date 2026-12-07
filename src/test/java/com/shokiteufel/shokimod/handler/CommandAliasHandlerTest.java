@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Der Haken ins Senden: nimmt die Eintraege der Einstellungen, laesst alles andere unveraendert und bricht bei einer fehlenden Liste nicht. */
+/** Der Haken ins Senden: nimmt die Einträge der Einstellungen, lässt alles andere unverändert und bricht bei einer fehlenden Liste nicht. */
 class CommandAliasHandlerTest {
 
     private static CommandAlias alias(String alias, String command) {

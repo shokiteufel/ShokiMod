@@ -8,12 +8,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Wer auf der Freundesliste steht und wer davon ein bester Freund ist - gelesen aus {@code /friend list} und den Meldungen beim Hinzufuegen und Entfernen.
+ * Wer auf der Freundesliste steht und wer davon ein bester Freund ist - gelesen aus {@code /friend list} und den Meldungen beim Hinzufügen und Entfernen.
  * Rein: keine Minecraft-Typen; die Zeilen der Liste selbst (Klick auf {@code /viewprofile}, Hover "Click here to view Name's profile") liest {@code
  * TabCompleteRosters}.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code FriendApi}). Von dort stammen die Meldungen "You are now friends with ...", "You removed ... from your friends
- * list!", "... is now a best friend!" und "... is no longer a best friend!" sowie der Weg, die Namen der Liste aus dem Hover-Text der Eintraege zu lesen. Die
+ * list!", "... is now a best friend!" und "... is no longer a best friend!" sowie der Weg, die Namen der Liste aus dem Hover-Text der Einträge zu lesen. Die
  * Umsetzung ist eigene Arbeit: Java, im Klartext; die Liste liegt in der Einstellungsdatei, nicht in einer eigenen.
  */
 public final class FriendRoster {
@@ -26,11 +26,11 @@ public final class FriendRoster {
     /** Ein Farb- oder Formatcode von Minecraft ("§e", "§b") */
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /**
-     * Die Titelzeile einer Seite von {@code /friend list}. Auf Hypixel steht dort nicht nur "Friends (Page 1 of 4)", sondern mit den Pfeilen zum Blaettern:
+     * Die Titelzeile einer Seite von {@code /friend list}. Auf Hypixel steht dort nicht nur "Friends (Page 1 of 4)", sondern mit den Pfeilen zum Blättern:
      * "Friends (Page 1 of 4) >>" auf der ersten, "<< Friends (Page 2 of 4) >>" in der Mitte, "<< Friends (Page 4 of 4)" auf der letzten Seite; bei
-     * {@code /friend list best} steht "Best" davor. Das Muster verlangte bis 2.9.1 die Zeile ohne Pfeile - eine echte Seite bestand die Pruefung nie, und die Liste
-     * blieb leer (Meldung des Users 1.12.: "Tab Complete fuer Friends klappt nicht", Bild mit "Friends (Page 1 of 4) >>"). Zeichen, die keine Buchstaben und keine Ziffern
-     * sind, duerfen davor und dahinter stehen (Pfeile "<<" ">>" oder die Zeichen "«" "»"); ein Buchstabe oder eine Ziffer davor nicht - sonst waere die Zeile eines
+     * {@code /friend list best} steht "Best" davor. Das Muster verlangte bis 2.9.1 die Zeile ohne Pfeile - eine echte Seite bestand die Prüfung nie, und die Liste
+     * blieb leer (Meldung des Users 1.12.: "Tab Complete für Friends klappt nicht", Bild mit "Friends (Page 1 of 4) >>"). Zeichen, die keine Buchstaben und keine Ziffern
+     * sind, dürfen davor und dahinter stehen (Pfeile "<<" ">>" oder die Zeichen "«" "»"); ein Buchstabe oder eine Ziffer davor nicht - sonst wäre die Zeile eines
      * Spielers ("[MVP+] Foo: Friends (Page 1 of 4)") eine Liste.
      */
     private static final Pattern LIST_HEADER = Pattern.compile("^[^\\p{L}\\p{N}]*(?:Best )?Friends(?: \\(.*\\))?[^\\p{L}\\p{N}]*$");
@@ -53,7 +53,7 @@ public final class FriendRoster {
         return new ArrayList<>(best);
     }
 
-    /** Steht dieser Spieler auf der Freundesliste, soweit die Mod sie kennt (Gross- und Kleinschreibung zaehlt nicht)? Eine Mod, die keinen Freund kennt, sagt immer nein */
+    /** Steht dieser Spieler auf der Freundesliste, soweit die Mod sie kennt (Groß- und Kleinschreibung zählt nicht)? Eine Mod, die keinen Freund kennt, sagt immer nein */
     public boolean isFriend(String name) {
         if (name == null || friends.isEmpty()) return false;
         for (String friend : friends) {
@@ -62,7 +62,7 @@ public final class FriendRoster {
         return false;
     }
 
-    /** Die gespeicherten Listen einsetzen; was kein Spielername ist, faellt weg */
+    /** Die gespeicherten Listen einsetzen; was kein Spielername ist, fällt weg */
     public void load(Collection<String> allFriends, Collection<String> bestFriends) {
         friends.clear();
         best.clear();
@@ -85,7 +85,7 @@ public final class FriendRoster {
 
     /**
      * Ist das eine Seite von {@code /friend list}? Sie hat eine Zeile, die nur aus "Friends" und der Seite in Klammern besteht ("Friends (Page 1 of 4)"), dazu die Pfeile
-     * zum Blaettern ("Friends (Page 1 of 4) >>", siehe {@link #LIST_HEADER}). Der Chat eines Spielers beginnt mit Rang und Name und besteht diese Pruefung nie - dort hinge sonst der Klick auf das Profil des Schreibers an der Zeile und
+     * zum Blättern ("Friends (Page 1 of 4) >>", siehe {@link #LIST_HEADER}). Der Chat eines Spielers beginnt mit Rang und Name und besteht diese Prüfung nie - dort hinge sonst der Klick auf das Profil des Schreibers an der Zeile und
      * machte ihn zum Freund.
      */
     public static boolean isFriendListBlock(String plain) {
@@ -99,7 +99,7 @@ public final class FriendRoster {
     /**
      * Ein Eintrag der Liste (oder eine Meldung): Name und ob er ein bester Freund ist.
      *
-     * @return ob sich etwas geaendert hat
+     * @return ob sich etwas geändert hat
      */
     public boolean addFriend(String name, boolean bestFriend) {
         if (!PlayerNames.isName(name)) return false;
@@ -112,8 +112,8 @@ public final class FriendRoster {
     /**
      * Der Name aus dem Hover-Text eines Eintrags ("Click here to view [MVP+] Throwpo's profile"), sonst null.
      *
-     * <p>Der Text traegt Farbcodes, wie Hypixel ihn schickt: "§eClick here to view §bThrowpo§e's profile" (SkyHanni liest ihn mit dem Muster "§.", {@code FriendApi.rawNamePattern}).
-     * Sie fallen vor dem Lesen weg - sonst wuerde der Name "§bThrowpo§e" und, nach dem Entfernen der Sonderzeichen, "bThrowpoe". Bis 2.9.1 passierte genau das, und
+     * <p>Der Text trägt Farbcodes, wie Hypixel ihn schickt: "§eClick here to view §bThrowpo§e's profile" (SkyHanni liest ihn mit dem Muster "§.", {@code FriendApi.rawNamePattern}).
+     * Sie fallen vor dem Lesen weg - sonst würde der Name "§bThrowpo§e" und, nach dem Entfernen der Sonderzeichen, "bThrowpoe". Bis 2.9.1 passierte genau das, und
      * Tab Complete fand keinen Freund.
      */
     public static String nameFromHover(String hoverText) {
@@ -125,9 +125,9 @@ public final class FriendRoster {
     }
 
     /**
-     * Eine Chatzeile (Klartext) lesen. Enthaelt der Text mehrere Zeilen, wird jede einzeln gelesen.
+     * Eine Chatzeile (Klartext) lesen. Enthält der Text mehrere Zeilen, wird jede einzeln gelesen.
      *
-     * @return ob sich dadurch die Liste geaendert hat (dann ist zu speichern)
+     * @return ob sich dadurch die Liste geändert hat (dann ist zu speichern)
      */
     public boolean onLine(String plain) {
         if (plain == null) return false;

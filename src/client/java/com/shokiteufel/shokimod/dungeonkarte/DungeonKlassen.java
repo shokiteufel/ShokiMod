@@ -11,9 +11,9 @@ import java.util.regex.Pattern;
 
 /**
  * Welche Klasse ein Spieler im Dungeon spielt - aus der Tab-Liste ("[420] [MVP+] Name (Mage XXV)"), wie NoammAddons sie liest. Die Farben sind
- * seine Vorgaben fuer "ClassColors" (Archer dunkelrot, Berserk gold, Healer dunkellila, Mage dunkelblaugruen, Tank dunkelgruen).
+ * seine Vorgaben für "ClassColors" (Archer dunkelrot, Berserk gold, Healer dunkellila, Mage dunkelblaugrün, Tank dunkelgrün).
  *
- * Die Tab-Liste wird hoechstens einmal je halbe Sekunde ausgewertet: Gezeichnet wird 60-mal je Sekunde.
+ * Die Tab-Liste wird höchstens einmal je halbe Sekunde ausgewertet: Gezeichnet wird 60-mal je Sekunde.
  */
 public final class DungeonKlassen {
 

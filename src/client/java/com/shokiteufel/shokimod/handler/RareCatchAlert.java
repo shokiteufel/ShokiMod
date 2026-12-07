@@ -19,8 +19,8 @@ import java.util.regex.Pattern;
  * Meldet, wenn ein seltener Meeresbewohner auftaucht - der eigene und der der Gruppe.
  *
  * Nachgebaut aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), dort
- * features/alerts/RareCatchAlert.kt. Uebernommen ist das Verfahren: Jeder Fang hat
- * seinen eigenen Satz im Chat, und wer alle Saetze kennt, erkennt den Fang daran. Dazu
+ * features/alerts/RareCatchAlert.kt. Übernommen ist das Verfahren: Jeder Fang hat
+ * seinen eigenen Satz im Chat, und wer alle Sätze kennt, erkennt den Fang daran. Dazu
  * die Muster, mit denen Feesh und SkyHanni ihre Funde in den Gruppenchat schreiben -
  * so sieht man auch, was die anderen aus dem Wasser ziehen.
  *
@@ -30,13 +30,13 @@ import java.util.regex.Pattern;
  */
 public final class RareCatchAlert {
 
-    /** "It's a Double Hook!" - gilt fuer den naechsten Fang */
+    /** "It's a Double Hook!" - gilt für den nächsten Fang */
     private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
 
     /**
      * Was Feesh und SkyHanni in den Gruppenchat schreiben.
      *
-     * Beide melden ihre Faenge, nur anders formuliert. Wer mit Leuten fischt, die das
+     * Beide melden ihre Fänge, nur anders formuliert. Wer mit Leuten fischt, die das
      * eine oder das andere benutzen, sieht so trotzdem, was gerade hochkommt.
      */
     private static final Pattern PARTY_FEESH = Pattern.compile(
@@ -49,7 +49,7 @@ public final class RareCatchAlert {
     private static final Pattern PARTY_LINE = Pattern.compile(
             "^(?:Party|Партия|Компания) > (?:\\[[^\\]]*\\] )?(?<player>[A-Za-z0-9_]+): (?<text>.+)$");
 
-    /** Der naechste Fang kommt doppelt - die Meldung dazu steht eine Zeile vorher */
+    /** Der nächste Fang kommt doppelt - die Meldung dazu steht eine Zeile vorher */
     private static boolean doubleHook = false;
 
     private RareCatchAlert() {
@@ -81,7 +81,7 @@ public final class RareCatchAlert {
         boolean doppelt = doubleHook;
         doubleHook = false;
         // Teilen und anzeigen sind zwei Entscheidungen: Wer einen Fang meldet, will
-        // ihn nicht zwangslaeufig auch selbst eingeblendet bekommen - und umgekehrt
+        // ihn nicht zwangsläufig auch selbst eingeblendet bekommen - und umgekehrt
         if (wantsShare(gefangen)) shareToParty(gefangen, doppelt);
         if (!wantsOwn(gefangen)) return;
         announce(gefangen, doppelt, "");
@@ -125,7 +125,7 @@ public final class RareCatchAlert {
      * Soll sich dieser Bewohner beim eigenen Fang melden?
      *
      * Steht er nicht in der Auswahl, gilt die Voreinstellung: die seltenen ja, die
-     * uebrigen nein. Dadurch bekommt ein Bewohner, den Hypixel spaeter hinzufuegt, von
+     * übrigen nein. Dadurch bekommt ein Bewohner, den Hypixel später hinzufügt, von
      * selbst das Richtige, statt stumm zu bleiben, bis jemand die Liste pflegt.
      */
     public static boolean wantsOwn(SeaCreatures.Creature creature) {
@@ -133,20 +133,20 @@ public final class RareCatchAlert {
         return cfg().own.getOrDefault(creature.name(), creature.rare());
     }
 
-    /** Dasselbe fuer einen Fang aus der Gruppe - der Hauptschalter geht vor */
+    /** Dasselbe für einen Fang aus der Gruppe - der Hauptschalter geht vor */
     public static boolean wantsParty(SeaCreatures.Creature creature) {
         if (creature == null || !cfg().fromParty) return false;
         return cfg().party.getOrDefault(creature.name(), creature.rare());
     }
 
-    /** Den Schalter fuer den eigenen Fang umlegen */
+    /** Den Schalter für den eigenen Fang umlegen */
     public static void toggleOwn(SeaCreatures.Creature creature) {
         if (creature == null) return;
         cfg().own.put(creature.name(), !wantsOwn(creature));
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Dasselbe fuer die Gruppe - unabhaengig vom Hauptschalter, sonst liesse es sich
+    /** Dasselbe für die Gruppe - unabhängig vom Hauptschalter, sonst liesse es sich
      *  bei ausgeschalteter Gruppe nicht vorbereiten */
     public static void toggleParty(SeaCreatures.Creature creature) {
         if (creature == null) return;
@@ -155,7 +155,7 @@ public final class RareCatchAlert {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Ob die Gruppe fuer diesen Bewohner angehakt ist - ohne den Hauptschalter */
+    /** Ob die Gruppe für diesen Bewohner angehakt ist - ohne den Hauptschalter */
     public static boolean partyPicked(SeaCreatures.Creature creature) {
         if (creature == null) return false;
         return cfg().party.getOrDefault(creature.name(), creature.rare());
@@ -165,7 +165,7 @@ public final class RareCatchAlert {
      * Soll dieser Fang in den Gruppenchat?
      *
      * Anders als die beiden anderen Schalter ist dieser von Haus aus aus - auch bei den
-     * seltenen. Die anderen aendern, was auf dem eigenen Bildschirm steht; dieser
+     * seltenen. Die anderen ändern, was auf dem eigenen Bildschirm steht; dieser
      * schickt etwas an andere Leute.
      */
     public static boolean wantsShare(SeaCreatures.Creature creature) {
@@ -184,7 +184,7 @@ public final class RareCatchAlert {
      *
      * Absichtlich deren Wortlaut: "--> A YETI has spawned <--". Wer in der Gruppe Feesh
      * benutzt, bekommt die Meldung damit genauso eingeblendet wie von einem
-     * Feesh-Nutzer, und diese Mod liest sie ohnehin schon. Ein eigener Wortlaut haette
+     * Feesh-Nutzer, und diese Mod liest sie ohnehin schon. Ein eigener Wortlaut hätte
      * nur erreicht, dass niemand ihn versteht.
      */
     private static void shareToParty(SeaCreatures.Creature creature, boolean doppelt) {
@@ -220,18 +220,18 @@ public final class RareCatchAlert {
     /**
      * Die Einblendung.
      *
-     * Der Name des Bewohners steht gross, darunter wer ihn hat - bei einem eigenen Fang
+     * Der Name des Bewohners steht groß, darunter wer ihn hat - bei einem eigenen Fang
      * bleibt die Zeile leer, denn dann ist es klar.
      */
     /**
      * Das Aussehen der Einblendung.
      *
      * Wer eines benennt, bekommt es. Ohne Angabe aber nicht die allgemeine Vorlage,
-     * sondern die fuers Angeln gebaute ("Sea creature", der Titel mit dem Fangenden
-     * darueber): Beim Angeln taucht alle paar Minuten etwas auf, und dann will man lesen,
-     * was da ist, statt einer Kiste beim Oeffnen zuzusehen. Ein eigenes Design mit diesem
-     * Namen geht der Vorlage vor - so laesst es sich im Sandkasten umbauen, ohne dass hier
-     * etwas zu aendern waere.
+     * sondern die fürs Angeln gebaute ("Sea creature", der Titel mit dem Fangenden
+     * darüber): Beim Angeln taucht alle paar Minuten etwas auf, und dann will man lesen,
+     * was da ist, statt einer Kiste beim Öffnen zuzusehen. Ein eigenes Design mit diesem
+     * Namen geht der Vorlage vor - so lässt es sich im Sandkasten umbauen, ohne dass hier
+     * etwas zu ändern wäre.
      */
     public static com.shokiteufel.shokimod.data.BannerDesign design() {
         String name = cfg().bannerDesign;
@@ -252,10 +252,10 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Die Ueberschrift des Banners: "2x Yeti", bei einem Fang aus der Gruppe
+     * Die Überschrift des Banners: "2x Yeti", bei einem Fang aus der Gruppe
      * "Schiggy: 2x Yeti".
      *
-     * Der Name steht vorn in der Ueberschrift und nicht in einer zweiten Zeile: Die
+     * Der Name steht vorn in der Überschrift und nicht in einer zweiten Zeile: Die
      * schlichte Vorlage zeigt die klein, und im Vorbeigehen liest man sie nicht. Wer
      * etwas gezogen hat, ist beim Angeln mit anderen die halbe Meldung.
      */
@@ -265,10 +265,10 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Die Ueberschrift, wie Feesh sie schreibt: der Name fett, bei einem Double Hook dahinter ein rotes X2,
+     * Die Überschrift, wie Feesh sie schreibt: der Name fett, bei einem Double Hook dahinter ein rotes X2,
      * bei einem Mythic davor und dahinter ein flackerndes goldenes x.
      *
-     * Die Farbe des Namens kommt vom Banner (die der Seltenheit): Nach jedem Zuruecksetzen gilt sie wieder,
+     * Die Farbe des Namens kommt vom Banner (die der Seltenheit): Nach jedem Zurücksetzen gilt sie wieder,
      * und die Fettschrift muss neu gesetzt werden.
      */
     static String feeshTitle(SeaCreatures.Creature creature, boolean doppelt) {
@@ -284,7 +284,7 @@ public final class RareCatchAlert {
         return client == null || client.player == null ? "" : client.player.getName().getString();
     }
 
-    /** Wann zuletzt ein Bewohner angesagt wurde (eigener Fang oder Gruppe) - daran erkennt der Alarm in der Naehe, dass es schon gesagt ist */
+    /** Wann zuletzt ein Bewohner angesagt wurde (eigener Fang oder Gruppe) - daran erkennt der Alarm in der Nähe, dass es schon gesagt ist */
     private static final java.util.Map<String, Long> announcedAt = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Wurde dieser Bewohner in den letzten Millisekunden schon angesagt? */
@@ -303,13 +303,13 @@ public final class RareCatchAlert {
         if (cfg().banner) {
             com.shokiteufel.shokimod.data.BannerDesign look = design();
             if (look.background == com.shokiteufel.shokimod.data.BannerDesign.Background.TITLE) {
-                // Wie bei Feesh: der Bewohner gross, darunter wer ihn gefangen hat - auch bei einem eigenen Fang.
+                // Wie bei Feesh: der Bewohner groß, darunter wer ihn gefangen hat - auch bei einem eigenen Fang.
                 // Der Fangende kommt als der Fangende herein und nicht als Wert: So kann das Design ihn auch
-                // ueber den Namen stellen (nameAbove)
+                // über den Namen stellen (nameAbove)
                 DropBanner.show(look, catcher(spieler), feeshTitle(creature, doppelt), "", "",
                         creature.colour(), ItemStack.EMPTY, 0d);
             } else {
-                // Der Fangende steht klein und grau darueber, der Bewohner gross darunter
+                // Der Fangende steht klein und grau darüber, der Bewohner groß darunter
                 DropBanner.show(look, spieler, (doppelt ? "2x " : "") + creature.name(), unten,
                         creature.rarity(), creature.colour(), ItemStack.EMPTY, 0d);
             }
@@ -334,8 +334,8 @@ public final class RareCatchAlert {
                 spieler.isEmpty() ? " (own)" : " by " + spieler);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren */
-    /** Einen einzelnen Bewohner vorfuehren - der Knopf in der Auswahl */
+    /** Der Knopf in den Einstellungen: einmal vorführen */
+    /** Einen einzelnen Bewohner vorführen - der Knopf in der Auswahl */
     public static void preview(SeaCreatures.Creature creature) {
         if (creature != null) announce(creature, false, "");
     }

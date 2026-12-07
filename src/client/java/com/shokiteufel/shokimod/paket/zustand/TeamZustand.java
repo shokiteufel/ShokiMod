@@ -8,11 +8,11 @@ import java.util.Set;
 
 /**
  * Die Teams des Servers, nachgebaut aus den Team-Paketen. Hypixel liefert den sichtbaren Text der Seitenleiste und die
- * Namen der Tab-Liste ueber Teams: Der Eintrag hat nur einen unsichtbaren Namen, der Text steht im Praefix und Suffix
- * des Teams, dem er angehoert.
+ * Namen der Tab-Liste über Teams: Der Eintrag hat nur einen unsichtbaren Namen, der Text steht im Präfix und Suffix
+ * des Teams, dem er angehört.
  *
  * <p>Reine Logik ohne Minecraft-Typen (testbar). Jede Eingabe liefert die Mitglieder, deren Anzeige sich dadurch
- * geaendert haben kann, damit Abhaengige nur dann neu rechnen, wenn es sie betrifft. Nur auf dem Haupt-Thread.
+ * geändert haben kann, damit Abhängige nur dann neu rechnen, wenn es sie betrifft. Nur auf dem Haupt-Thread.
  */
 public final class TeamZustand {
 
@@ -43,7 +43,7 @@ public final class TeamZustand {
         return betroffen;
     }
 
-    /** Praefix und Suffix eines Teams aendern. Unbekanntes Team: nichts. */
+    /** Präfix und Suffix eines Teams ändern. Unbekanntes Team: nichts. */
     public Set<String> aendern(String name, String praefix, String suffix) {
         Team team = teams.get(name);
         if (team == null) {
@@ -65,7 +65,7 @@ public final class TeamZustand {
         return team.mitglieder;
     }
 
-    /** Mitglieder hinzufuegen; ein Mitglied gehoert immer nur einem Team und wird aus seinem alten herausgenommen. */
+    /** Mitglieder hinzufügen; ein Mitglied gehört immer nur einem Team und wird aus seinem alten herausgenommen. */
     public Set<String> hinzu(String name, Collection<String> mitglieder) {
         Team team = teams.get(name);
         return team == null ? Set.of() : hinzuInnen(name, team, mitglieder);
@@ -102,12 +102,12 @@ public final class TeamZustand {
         return betroffen;
     }
 
-    /** Name des Teams, dem das Mitglied angehoert; leer, wenn es in keinem ist. */
+    /** Name des Teams, dem das Mitglied angehört; leer, wenn es in keinem ist. */
     public String teamName(String mitglied) {
         return teamVon.getOrDefault(mitglied, "");
     }
 
-    /** Der Text, den das Spiel fuer das Mitglied zeigt: Praefix, Name, Suffix (ohne Farbcodes). */
+    /** Der Text, den das Spiel für das Mitglied zeigt: Präfix, Name, Suffix (ohne Farbcodes). */
     public String anzeige(String mitglied) {
         Team team = teams.get(teamVon.get(mitglied));
         return team == null ? Klartext.entfernen(mitglied) : team.praefix + Klartext.entfernen(mitglied) + team.suffix;

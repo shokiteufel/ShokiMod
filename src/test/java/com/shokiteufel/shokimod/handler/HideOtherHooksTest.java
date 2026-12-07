@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Wo fremde Haken ausgeblendet werden: in SkyBlock, ausser in Gebieten ohne Angeln (Feeshs NO_FISHING_WORLDS). */
+/** Wo fremde Haken ausgeblendet werden: in SkyBlock, außer in Gebieten ohne Angeln (Feeshs NO_FISHING_WORLDS). */
 class HideOtherHooksTest {
 
     @Test

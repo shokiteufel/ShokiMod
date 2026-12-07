@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
  * Purse beobachtet: Sinkt sie in dem Augenblick, in dem "SLAYER QUEST STARTED!" im Chat steht,
  * sind das die Kosten. Der Chat kommt mal einen Tick vor, mal nach der Seitenleiste, deshalb
  * gilt eine Senkung, die kurz vor oder kurz nach der Zeile liegt. Mehr als 350.000 Coins
- * kostet kein Boss - groessere Abzuege (ein Kauf, ein Wurf) werden verworfen.
+ * kostet kein Boss - größere Abzüge (ein Kauf, ein Wurf) werden verworfen.
  *
  * Beim Auto-Slayer zieht Hypixel das Geld aus der Bank und sagt es im Chat:
  * "Took 1.9k coins from your bank for auto-slayer...".
@@ -51,7 +51,7 @@ public final class SlayerSpawnCost {
 
         long drop = before - now;
         long at = System.currentTimeMillis();
-        // Kam die Zeile schon, gehoert die Senkung dazu; sonst wird sie fuer die Zeile vorgemerkt
+        // Kam die Zeile schon, gehört die Senkung dazu; sonst wird sie für die Zeile vorgemerkt
         if (at - questStartAt <= WINDOW_MILLIS) {
             book(drop);
             questStartAt = 0L;

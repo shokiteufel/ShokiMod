@@ -3,10 +3,10 @@ package com.shokiteufel.shokimod.verkehr;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Die Einordnung der Pakete, die der Paket-Bus jedem Paket mitgibt: gehoert es zum eigenen Spieler, zu anderen, zu beiden oder zu keinem
+ * Die Einordnung der Pakete, die der Paket-Bus jedem Paket mitgibt: gehört es zum eigenen Spieler, zu anderen, zu beiden oder zu keinem
  * ({@link Einordnung})? Die Regeln stecken im {@code Klassifizierer}.
  *
- * Die Schnittstelle gibt es, damit Tests eine Attrappe einsetzen koennen, die aufschreibt, wann gelernt und eingeordnet wird.
+ * Die Schnittstelle gibt es, damit Tests eine Attrappe einsetzen können, die aufschreibt, wann gelernt und eingeordnet wird.
  */
 public interface Auswertung {
 
@@ -19,8 +19,8 @@ public interface Auswertung {
 
     /**
      * Lernt aus einem vom Server kommenden Paket den Kontext (die eigene Entity-ID aus dem Login-Paket, die eigene UUID aus der
-     * Spielerliste), ohne es einzuordnen. Der Paket-Bus ruft das fuer <b>jedes</b> eingehende Paket auf, auch wenn niemand es
-     * abonniert hat, damit der Kontext bei einem spaeteren Abonnenten stimmt.
+     * Spielerliste), ohne es einzuordnen. Der Paket-Bus ruft das für <b>jedes</b> eingehende Paket auf, auch wenn niemand es
+     * abonniert hat, damit der Kontext bei einem späteren Abonnenten stimmt.
      */
     void lernen(Packet<?> paket, Kontext kontext);
 }

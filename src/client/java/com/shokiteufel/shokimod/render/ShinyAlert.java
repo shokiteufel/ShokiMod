@@ -20,15 +20,15 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Einblendung fuer seltene Critter - und der Ruf an die Party.
+ * Einblendung für seltene Critter - und der Ruf an die Party.
  *
  * Hypixel nennt die seltene Variante "Sparkling <Art>"; angezeigt wird "SHINY!".
- * Gezeichnet wird ueber DropBanner, mit dem Design, das im Sandkasten fuer den Critter gewaehlt ist.
+ * Gezeichnet wird über DropBanner, mit dem Design, das im Sandkasten für den Critter gewählt ist.
  *
  * Wer einen Shiny sieht, ruft die Party: ein fester Satz geht per /pc hinaus. Und
- * wer diesen Satz im Chat liest - von wem auch immer - hoert einen Ton. Der Satz
- * ist absichtlich nicht einstellbar: nur wenn alle denselben schicken, hoert auch
- * jeder den Ruf der anderen. Der eigene Ruf, der vom Server zurueckkommt, loest
+ * wer diesen Satz im Chat liest - von wem auch immer - hört einen Ton. Der Satz
+ * ist absichtlich nicht einstellbar: nur wenn alle denselben schicken, hört auch
+ * jeder den Ruf der anderen. Der eigene Ruf, der vom Server zurückkommt, löst
  * den Ton nicht aus; den Fund hat man ja selbst vor Augen.
  */
 public final class ShinyAlert {
@@ -40,15 +40,15 @@ public final class ShinyAlert {
     private static final String CALL_LOWER = CALL.toLowerCase(Locale.ROOT);
 
     /**
-     * Bereits gemeldete Funde. Gemerkt wird die UUID des Namenstraegers, nicht die
-     * Position - so loest derselbe Critter nicht bei jeder Bewegung erneut aus.
+     * Bereits gemeldete Funde. Gemerkt wird die UUID des Namensträgers, nicht die
+     * Position - so löst derselbe Critter nicht bei jeder Bewegung erneut aus.
      */
     private static final Set<UUID> announced = new HashSet<>();
 
     private ShinyAlert() {
     }
 
-    /** Beim Serverwechsel vergessen, sonst bleibt ein Fund fuer immer als gemeldet stehen */
+    /** Beim Serverwechsel vergessen, sonst bleibt ein Fund für immer als gemeldet stehen */
     public static void reset() {
         announced.clear();
     }
@@ -93,7 +93,7 @@ public final class ShinyAlert {
 
     /**
      * "Party > [MVP+] Name: Text" - steht der eigene Name vor dem Doppelpunkt, ist es
-     * der eigene Ruf, der vom Server zurueckkommt.
+     * der eigene Ruf, der vom Server zurückkommt.
      */
     private static boolean isOwnEcho(String line) {
         Minecraft client = Minecraft.getInstance();
@@ -104,7 +104,7 @@ public final class ShinyAlert {
         return line.substring(0, colon).contains(self);
     }
 
-    /** Der Testknopf: derselbe Ton, den ein fremder Ruf ausloest */
+    /** Der Testknopf: derselbe Ton, den ein fremder Ruf auslöst */
     public static void testCallSound() {
         playCallSound();
     }

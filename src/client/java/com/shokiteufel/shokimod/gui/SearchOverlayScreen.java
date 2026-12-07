@@ -22,12 +22,12 @@ import java.util.Map;
 
 /**
  * Inventory > Search overlay: das Fenster, das statt des Schildes aufgeht (siehe {@link SearchOverlay}) - oben das Eingabefeld mit dem Knopf zum Fertigmachen, darunter die
- * Vorschlaege zur Eingabe, darunter die letzten Suchen mit je einem Knopf zum Loeschen. Ein Klick auf einen Namen setzt ihn ein und macht fertig.
+ * Vorschläge zur Eingabe, darunter die letzten Suchen mit je einem Knopf zum Löschen. Ein Klick auf einen Namen setzt ihn ein und macht fertig.
  *
  * <p>Herkunft der Idee: Skyblockers {@code OverlayScreen} (LGPL-3.0, am Klon gelesen, Stand 23.11.2026). Aufbau und Zeichnung sind eigene Arbeit; das Bild vor jedem Namen kommt
  * aus {@link ItemIcons}. Enter macht fertig, Escape bricht ab.
  *
- * <p>Gezeichnet wird nur, was fertig in Feldern steht: Namen, Beschriftungen und Bilder werden gebaut, wenn sich die Eingabe oder der Verlauf aendert ({@link #showSuggestions},
+ * <p>Gezeichnet wird nur, was fertig in Feldern steht: Namen, Beschriftungen und Bilder werden gebaut, wenn sich die Eingabe oder der Verlauf ändert ({@link #showSuggestions},
  * {@link #showHistory}), nie im Zeichenaufruf.
  */
 public class SearchOverlayScreen extends Screen {
@@ -36,7 +36,7 @@ public class SearchOverlayScreen extends Screen {
     private static final int PAD = 8;
     private static final int BACKGROUND = 0xE0101010;
     private static final int BORDER = 0xFF555555;
-    /** Links im Knopf bleibt Platz fuer das Bild des Gegenstands */
+    /** Links im Knopf bleibt Platz für das Bild des Gegenstands */
     private static final int ICON_SPACE = 20;
     private static final Component HISTORY_LABEL = Component.literal("Recent searches");
 
@@ -91,7 +91,7 @@ public class SearchOverlayScreen extends Screen {
         go.setTooltip(Tooltip.create(Component.literal("Search (Enter). Escape closes without searching.")));
         addRenderableWidget(go);
 
-        // Vorschlaege
+        // Vorschläge
         suggestionButtons = new Button[suggestionCount];
         suggestionIcons = new ItemStack[suggestionCount];
         for (int i = 0; i < suggestionCount; i++) {
@@ -104,7 +104,7 @@ public class SearchOverlayScreen extends Screen {
             addRenderableWidget(button);
         }
 
-        // Verlauf: je Zeile ein Knopf mit dem Namen und ein kleiner zum Loeschen
+        // Verlauf: je Zeile ein Knopf mit dem Namen und ein kleiner zum Löschen
         int historyTop = top + ROW * (1 + suggestionCount) + labelSpace;
         historyLabelX = left + 2;
         historyLabelY = historyTop - labelSpace + 2;
@@ -137,7 +137,7 @@ public class SearchOverlayScreen extends Screen {
         setInitialFocus(field);
     }
 
-    /** Aus der Eingabe oder beim Aufbau: die Namen und Bilder der Vorschlaege setzen */
+    /** Aus der Eingabe oder beim Aufbau: die Namen und Bilder der Vorschläge setzen */
     private void showSuggestions() {
         List<String> names = SearchOverlay.suggestions();
         for (int i = 0; i < suggestionButtons.length; i++) {
@@ -148,7 +148,7 @@ public class SearchOverlayScreen extends Screen {
         }
     }
 
-    /** Beim Aufbau und nach dem Loeschen eines Eintrags: die Namen und Bilder des Verlaufs setzen */
+    /** Beim Aufbau und nach dem Löschen eines Eintrags: die Namen und Bilder des Verlaufs setzen */
     private void showHistory() {
         List<String> names = SearchOverlay.history();
         for (int i = 0; i < historyButtons.length; i++) {
@@ -160,7 +160,7 @@ public class SearchOverlayScreen extends Screen {
         }
     }
 
-    /** Das Bild zum Namen: das erste Item der Liste, das so heisst; null, wo die Liste keines kennt */
+    /** Das Bild zum Namen: das erste Item der Liste, das so heißt; null, wo die Liste keines kennt */
     private ItemStack iconFor(String name) {
         if (name == null || name.isEmpty()) return null;
         ItemStack cached = icons.get(name);

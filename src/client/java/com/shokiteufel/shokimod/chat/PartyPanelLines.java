@@ -8,13 +8,13 @@ import java.util.Set;
 /**
  * Die Zeilen des Party-Kastens (Guild / Party > Party > Show party panel): wer in der Party ist, der Leiter zuerst. Rein: keine Minecraft-Typen.
  *
- * <p>Wunsch des Users (6.12.): "eine Party-Anzeige"; dazu das Rechtsklick-Menue ({@link PartyActions}). Die Liste kommt aus {@link PartyRoster}
- * (die Mod kennt nur, was sie im Chat gesehen hat; einen selbst fuehrt sie nicht, deshalb kommt der eigene Name hier dazu). Reihenfolge: der Leiter, dann man selbst, dann die anderen in der
+ * <p>Wunsch des Users (6.12.): "eine Party-Anzeige"; dazu das Rechtsklick-Menü ({@link PartyActions}). Die Liste kommt aus {@link PartyRoster}
+ * (die Mod kennt nur, was sie im Chat gesehen hat; einen selbst führt sie nicht, deshalb kommt der eigene Name hier dazu). Reihenfolge: der Leiter, dann man selbst, dann die anderen in der
  * Reihenfolge, in der sie gesehen wurden. Ist sonst niemand in der Party, gibt es keine Zeilen - allein ist man in keiner Party.
  */
 public final class PartyPanelLines {
 
-    /** Ein Platz im Kasten; {@code offline}: die Verbindung des Mitglieds ist weg, es hat ein paar Minuten zurueckzukommen (Skysoft zeigt das auch) */
+    /** Ein Platz im Kasten; {@code offline}: die Verbindung des Mitglieds ist weg, es hat ein paar Minuten zurückzukommen (Skysoft zeigt das auch) */
     public record Entry(String name, boolean leader, boolean self, boolean offline) {
         public Entry(String name, boolean leader, boolean self) {
             this(name, leader, self, false);
@@ -25,7 +25,7 @@ public final class PartyPanelLines {
     }
 
     /**
-     * Die Plaetze im Kasten.
+     * Die Plätze im Kasten.
      *
      * @param others die anderen Mitglieder (ohne einen selbst)
      * @param leader der Leiter, soweit bekannt (kann man selbst sein), sonst null
@@ -69,21 +69,21 @@ public final class PartyPanelLines {
         return -1;
     }
 
-    /** Die Ueberschrift: "Party (3)" */
+    /** Die Überschrift: "Party (3)" */
     public static String title(int count) {
         return "Party (" + count + ")";
     }
 
     /**
      * Der Text einer Zeile mit Farbcodes - nur der Name, nichts dahinter (Wunsch des Users, 7.12.: "alle Member gleiche Farbe, nur der Leader Orange und offline Rot, und nicht mehr das Zeug hinter
-     * dem Namen"). Alle in Weiss, der Leiter in Orange (Gold), wer abwesend ist in Rot. Ist der Leiter abwesend, gilt Rot: das ist die Meldung, die man sehen muss. Man selbst hat keine eigene Farbe.
+     * dem Namen"). Alle in Weiß, der Leiter in Orange (Gold), wer abwesend ist in Rot. Ist der Leiter abwesend, gilt Rot: das ist die Meldung, die man sehen muss. Man selbst hat keine eigene Farbe.
      */
     public static String text(Entry entry) {
         String colour = entry.offline() ? "§c" : entry.leader() ? "§6" : "§f";
         return colour + entry.name();
     }
 
-    /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Ueberschrift; null, wo keiner steht */
+    /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Überschrift; null, wo keiner steht */
     public static String nameAtRow(List<Entry> entries, int row) {
         if (entries == null || row < 1 || row > entries.size()) return null;
         return entries.get(row - 1).name();

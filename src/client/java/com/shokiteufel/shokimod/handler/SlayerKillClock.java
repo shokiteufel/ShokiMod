@@ -2,33 +2,33 @@ package com.shokiteufel.shokimod.handler;
 
 /**
  * Die Uhr eines Slayer-Kampfes: wann der Boss erschien, wann die Quest angenommen wurde und wann der Boss starb. Keine Minecraft-Typen,
- * die Zeit kommt von aussen (nanoTime) - so laesst sie sich ohne Spiel pruefen.
+ * die Zeit kommt von aussen (nanoTime) - so lässt sie sich ohne Spiel prüfen.
  *
  * <p><b>Start</b> des Boss-Kampfes: Die Seitenleiste zeigt "Slay the boss!" ({@link #bossSeen}) oder der Chat meldet "SLAYER BOSS! The X
- * spawned!" ({@link #chatSpawn}) - was zuerst kommt. Beide Wege sind noetig: Die Chatzeile kam in den Mitschnitten vom 20./21.11. nicht bei jeder Quest
+ * spawned!" ({@link #chatSpawn}) - was zuerst kommt. Beide Wege sind nötig: Die Chatzeile kam in den Mitschnitten vom 20./21.11. nicht bei jeder Quest
  * (28 von 35, 23 von 30), die Seitenleiste immer.
  *
  * <p><b>Ende</b> - der Tod des Bosses. Hypixel schreibt dazu mehrere Zeilen, und sie liegen nicht beieinander. Gemessen an den drei Mitschnitten
- * (69 Kaempfe, Zeitstempel auf die Sekunde):
+ * (69 Kämpfe, Zeitstempel auf die Sekunde):
  * <ul>
  *   <li>"Your Slayer Kill gave you ... HP healing" ({@link #killMark}) kam bei allen 69, im Moment des Todes (im Zombie-Log: Boss-Schild "0/10M" und
  *       diese Zeile in derselben Sekunde). Sie ist die genaueste Marke, aber ein Vorteil der Slayer-Stufe: Wer ihn nicht hat, sieht sie nicht.</li>
  *   <li>"SLAYER QUEST COMPLETE!" kommt 1 bis 2 s nach dem Tod, und nach "COCOONED" erst 5 bis 7 s danach.</li>
- *   <li>"YOU COCOONED YOUR SLAYER BOSS" kam bei 20 der 69 Kaempfe: bei 15 im Moment des Todes, bei 5 aber 8 bis 9 s davor (der Boss war nur
- *       eingesponnen und starb spaeter). Als Ende allein taugt sie also nicht - Skyblocker nimmt sie trotzdem als erste Meldung.</li>
+ *   <li>"YOU COCOONED YOUR SLAYER BOSS" kam bei 20 der 69 Kämpfe: bei 15 im Moment des Todes, bei 5 aber 8 bis 9 s davor (der Boss war nur
+ *       eingesponnen und starb später). Als Ende allein taugt sie also nicht - Skyblocker nimmt sie trotzdem als erste Meldung.</li>
  *   <li>"NICE! SLAYER BOSS SLAIN!" kam in keinem Kampf.</li>
  * </ul>
  * Darum gilt: Ist die Zeile "Slayer Kill" da, ist sie das Ende. Fehlt sie, gilt die erste der Todesmeldungen. Eine Meldung wie "COCOONED" wartet
- * dazu kurz auf die Zeile ({@link #deathMessage}) und wird mit der Abschlussmeldung ({@link #finished}) oder nach {@link #GIVE_UP_NANOS} gezaehlt.
+ * dazu kurz auf die Zeile ({@link #deathMessage}) und wird mit der Abschlussmeldung ({@link #finished}) oder nach {@link #GIVE_UP_NANOS} gezählt.
  *
- * <p>Die Seitenleiste entscheidet das Ende nicht: Eine Luecke in ihr (sie wird Zeile fuer Zeile neu gebaut) beendet nichts, und ihr Raster (alle fuenf
+ * <p>Die Seitenleiste entscheidet das Ende nicht: Eine Lücke in ihr (sie wird Zeile für Zeile neu gebaut) beendet nichts, und ihr Raster (alle fünf
  * Ticks gelesen = 0,25 s) hatte die Zeiten in 2.4.5 auf ,00 ,25 ,99 gerastert. Sie dient nur dem Beginn und dem Verwerfen: "SLAYER QUEST FAILED!"
  * ({@link #failed}) oder eine Zeile, die zu lange fehlt ({@link #timeout}), verwirft den Kampf.
  *
  * <p><b>Quest</b>: "SLAYER QUEST STARTED!" ({@link #questStarted}) setzt den Beginn der Quest. Zwei Zeiten laufen davon aus: bis zum Tod des Bosses
- * ({@code Kill.questNanos}, nur noch fuers Log) und - die, die gezeigt wird - bis zur Zeile "SLAYER QUEST COMPLETE!" ({@link #questCompleted}), wie bei SkyHanni
+ * ({@code Kill.questNanos}, nur noch fürs Log) und - die, die gezeigt wird - bis zur Zeile "SLAYER QUEST COMPLETE!" ({@link #questCompleted}), wie bei SkyHanni
  * ("Slayer quest took 9s to complete": von {@code SlayerApi.questStartTime} bis zum Ereignis der Abschlussmeldung). Seit 2.5.17 gilt die zweite, weil beide Mods sonst
- * fuer dieselbe Quest verschiedene Werte nennen (Tod und Abschlussmeldung liegen 1 bis 2 s, nach "COCOONED" 5 bis 7 s auseinander). Fehlt der Beginn (die Funktion wurde
+ * für dieselbe Quest verschiedene Werte nennen (Tod und Abschlussmeldung liegen 1 bis 2 s, nach "COCOONED" 5 bis 7 s auseinander). Fehlt der Beginn (die Funktion wurde
  * mitten in der Quest eingeschaltet), gibt es keine Questzeit, nur die Bosszeit.
  */
 public final class SlayerKillClock {
@@ -52,12 +52,12 @@ public final class SlayerKillClock {
     private boolean keyFromSidebar = false;
     private long questStart = -1L;
     /**
-     * Der Beginn der Quest fuer die Gesamtzeit der Quest - wie bei SkyHanni (SlayerApi.questStartTime bis zum Ereignis der Abschlussmeldung): Sie laeuft bis zur Zeile
+     * Der Beginn der Quest für die Gesamtzeit der Quest - wie bei SkyHanni (SlayerApi.questStartTime bis zum Ereignis der Abschlussmeldung): Sie läuft bis zur Zeile
      * "SLAYER QUEST COMPLETE!", nicht bis zum Tod des Bosses. Der Tod liegt davor, meist 1 bis 2 s, nach "COCOONED" 5 bis 7 s. Getrennt von {@link #questStart}, der
-     * mit dem Kampf endet: Die Bosszeit und die Zeit bis zum Tod aendern sich dadurch nicht.
+     * mit dem Kampf endet: Die Bosszeit und die Zeit bis zum Tod ändern sich dadurch nicht.
      */
     private long completeStart = -1L;
-    /** Name (mit Stufe) des Bosses der letzten Quest, oder null, solange kein Kampf gezaehlt wurde */
+    /** Name (mit Stufe) des Bosses der letzten Quest, oder null, solange kein Kampf gezählt wurde */
     private String lastKey = null;
     /** Seit wann die Zeile "Slay the boss!" fehlt, oder -1 */
     private long lostAt = -1L;
@@ -67,19 +67,19 @@ public final class SlayerKillClock {
     private long deathAt = -1L;
     /**
      * Die Seitenleiste darf erst wieder einen Kampf beginnen lassen, wenn die Zeile einmal gefehlt hat. Sonst finge der Kampf an, wenn die Funktion
-     * mitten im Kampf eingeschaltet wird (der Beginn waere falsch), und gleich nach dem Tod, solange die Seitenleiste die Zeile noch zeigt
-     * (ein Phantom-Kampf, der die Zeit des naechsten verfaelschte). Eine Chatmeldung "spawned!" ist dagegen ein ausdruecklicher Beginn.
+     * mitten im Kampf eingeschaltet wird (der Beginn wäre falsch), und gleich nach dem Tod, solange die Seitenleiste die Zeile noch zeigt
+     * (ein Phantom-Kampf, der die Zeit des nächsten verfälschte). Eine Chatmeldung "spawned!" ist dagegen ein ausdrücklicher Beginn.
      */
     private boolean waitAbsent = true;
 
-    /** Laeuft gerade ein Boss-Kampf? */
+    /** Läuft gerade ein Boss-Kampf? */
     public boolean running() {
         return bossStart >= 0L;
     }
 
     /**
-     * Der Name des Bosses samt Stufe aus der Seitenleiste: die Zeile direkt ueber "Slay the boss!" ("Tarantula Broodfather V"). Die Zeiten werden
-     * je Boss und Stufe gefuehrt, denn eine Stufe 3 und eine Stufe 5 lassen sich nicht vergleichen; so gilt es auch fuer jeden kuenftigen Boss,
+     * Der Name des Bosses samt Stufe aus der Seitenleiste: die Zeile direkt über "Slay the boss!" ("Tarantula Broodfather V"). Die Zeiten werden
+     * je Boss und Stufe geführt, denn eine Stufe 3 und eine Stufe 5 lassen sich nicht vergleichen; so gilt es auch für jeden künftigen Boss,
      * ohne dass eine Liste gepflegt werden muss.
      *
      * @param lines die Zeilen der Seitenleiste von oben nach unten, ohne Farbcodes
@@ -106,11 +106,11 @@ public final class SlayerKillClock {
     }
 
     /**
-     * "SLAYER QUEST COMPLETE!": die Quest ist zu Ende. Die Zeit laeuft - wie bei SkyHanni ("Slayer quest took 9s to complete") - von der Annahme bis zu dieser Zeile,
-     * also etwas laenger als bis zum Tod des Bosses. Aufruf nach {@link #finished}/{@link #deathMessage}: Erst dort steht fest, welcher Boss es war.
+     * "SLAYER QUEST COMPLETE!": die Quest ist zu Ende. Die Zeit läuft - wie bei SkyHanni ("Slayer quest took 9s to complete") - von der Annahme bis zu dieser Zeile,
+     * also etwas länger als bis zum Tod des Bosses. Aufruf nach {@link #finished}/{@link #deathMessage}: Erst dort steht fest, welcher Boss es war.
      *
      * @return die Zeit und der Name des Bosses, oder null, wenn kein Beginn bekannt ist (die Funktion wurde mitten in der Quest eingeschaltet) oder die Zeit nicht
-     *         zaehlt (die Zeile kam vor dem Beginn); danach ist die Quest abgehakt - ein zweiter Aufruf gibt null
+     *         zählt (die Zeile kam vor dem Beginn); danach ist die Quest abgehakt - ein zweiter Aufruf gibt null
      */
     public QuestDone questCompleted(long now) {
         long start = completeStart;
@@ -165,15 +165,15 @@ public final class SlayerKillClock {
 
     /**
      * Aufruf im Takt: Ein Kampf, dessen Zeile ohne Todesmeldung zu lange fehlt, wird verworfen; ein Kampf, dessen erste Todesmeldung zu lange auf die
-     * Abschlussmeldung wartet (Lobbywechsel, Abbruch), wird mit dem, was da ist, gezaehlt.
+     * Abschlussmeldung wartet (Lobbywechsel, Abbruch), wird mit dem, was da ist, gezählt.
      *
-     * @return der Kampf, wenn er jetzt gezaehlt wird, sonst null
+     * @return der Kampf, wenn er jetzt gezählt wird, sonst null
      */
     public Kill timeout(long now) {
         if (bossStart < 0L) {
             return null;
         }
-        // Eine Todesmarke ohne Abschlussmeldung (Lobbywechsel, Abbruch): der Boss ist gestorben, der Kampf zaehlt
+        // Eine Todesmarke ohne Abschlussmeldung (Lobbywechsel, Abbruch): der Boss ist gestorben, der Kampf zählt
         long marked = deathAt >= 0L && killAt >= 0L ? Math.min(deathAt, killAt) : Math.max(deathAt, killAt);
         if (marked >= 0L && now - marked > GIVE_UP_NANOS) {
             return finishAt(killAt >= 0L ? killAt : deathAt, killAt >= 0L);
@@ -184,7 +184,7 @@ public final class SlayerKillClock {
         return null;
     }
 
-    /** "SLAYER QUEST FAILED!": weder Boss- noch Questzeit zaehlen */
+    /** "SLAYER QUEST FAILED!": weder Boss- noch Questzeit zählen */
     public void failed() {
         cancelBoss();
         questStart = -1L;
@@ -192,16 +192,16 @@ public final class SlayerKillClock {
         lastKey = null;
     }
 
-    /** Neue Lobby: der Boss gehoert zur alten, die Quest laeuft weiter (ihre Zeit zaehlt, die Sitzung nicht) */
+    /** Neue Lobby: der Boss gehört zur alten, die Quest läuft weiter (ihre Zeit zählt, die Sitzung nicht) */
     public void lobbyChanged() {
         cancelBoss();
     }
 
     /**
      * "Your Slayer Kill gave you ... HP healing": der Boss ist gerade gestorben. War schon eine Todesmeldung da, die auf diese Zeile wartete
-     * ("COCOONED"), wird der Kampf jetzt gezaehlt, mit dem Zeitpunkt dieser Zeile.
+     * ("COCOONED"), wird der Kampf jetzt gezählt, mit dem Zeitpunkt dieser Zeile.
      *
-     * @return der Kampf, wenn er jetzt gezaehlt wird, sonst null (ausserhalb eines Kampfes, oder die Todesmeldung kommt noch)
+     * @return der Kampf, wenn er jetzt gezählt wird, sonst null (außerhalb eines Kampfes, oder die Todesmeldung kommt noch)
      */
     public Kill killMark(long now) {
         if (bossStart < 0L || killAt >= 0L) {
@@ -215,14 +215,14 @@ public final class SlayerKillClock {
      * Eine Todesmeldung im Chat: "YOU COCOONED YOUR SLAYER BOSS" ({@code last} = false: der Boss kann danach noch leben) oder "NICE! SLAYER BOSS
      * SLAIN!" und "SLAYER QUEST COMPLETE!" ({@code last} = true: der Kampf ist zu Ende).
      *
-     * <p>Ohne die Zeile "Slayer Kill" zaehlt die erste Todesmeldung. Eine nicht endgueltige Meldung wartet auf die Zeile oder die endgueltige.
+     * <p>Ohne die Zeile "Slayer Kill" zählt die erste Todesmeldung. Eine nicht endgültige Meldung wartet auf die Zeile oder die endgültige.
      *
-     * @return der Kampf, oder null, wenn kein Beginn bekannt ist (die Funktion wurde mitten im Kampf eingeschaltet), der Kampf schon gezaehlt ist
+     * @return der Kampf, oder null, wenn kein Beginn bekannt ist (die Funktion wurde mitten im Kampf eingeschaltet), der Kampf schon gezählt ist
      *         (die Abschlussmeldung nach "Slayer Kill") oder noch auf die Zeile wartet
      */
     public Kill deathMessage(long now, boolean last) {
         if (bossStart < 0L) {
-            // Nichts laeuft: die Abschlussmeldung beendet nur noch die Quest (die Seitenleiste zeigt die Zeile noch einen Augenblick)
+            // Nichts läuft: die Abschlussmeldung beendet nur noch die Quest (die Seitenleiste zeigt die Zeile noch einen Augenblick)
             if (last) {
                 cancelBoss();
                 questStart = -1L;
@@ -238,7 +238,7 @@ public final class SlayerKillClock {
         return finishAt(killAt >= 0L ? killAt : deathAt, killAt >= 0L);
     }
 
-    /** "SLAYER QUEST COMPLETE!": die endgueltige Todesmeldung */
+    /** "SLAYER QUEST COMPLETE!": die endgültige Todesmeldung */
     public Kill finished(long now) {
         return deathMessage(now, true);
     }
@@ -254,7 +254,7 @@ public final class SlayerKillClock {
         }
         long questNanos = quest >= 0L && end > quest ? end - quest : -1L;
         String shownName = name == null || name.isEmpty() ? "Slayer boss" : name;
-        // Fuer die Gesamtzeit der Quest: welcher Boss es war (die Zeit selbst laeuft bis zur Abschlussmeldung weiter)
+        // Für die Gesamtzeit der Quest: welcher Boss es war (die Zeit selbst läuft bis zur Abschlussmeldung weiter)
         lastKey = shownName;
         return new Kill(shownName, end - start, questNanos, byKillLine);
     }

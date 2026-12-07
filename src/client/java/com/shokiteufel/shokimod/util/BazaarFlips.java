@@ -4,30 +4,30 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Was sich am Bazaar durch Auftrag und Angebot verdienen laesst.
+ * Was sich am Bazaar durch Auftrag und Angebot verdienen lässt.
  *
- * Der Handel besteht aus zwei eigenen Auftraegen: Ein Kaufauftrag wartet, bis jemand
+ * Der Handel besteht aus zwei eigenen Aufträgen: Ein Kaufauftrag wartet, bis jemand
  * ihm verkauft, ein Verkaufsangebot wartet, bis jemand ihm abkauft. Dazwischen liegt
  * die Spanne, und sie ist der ganze Verdienst.
  *
  * <p>Gerechnet wird gegen die Spitze des Auftragsbuchs, nicht gegen die Mittel aus
- * quick_status: Fuer einen eigenen Auftrag zaehlt allein, wen man ueberbieten oder
- * unterbieten muss. Wer sich einreihen will, legt 0,1 Muenzen drauf beziehungsweise ab
+ * quick_status: Für einen eigenen Auftrag zählt allein, wen man überbieten oder
+ * unterbieten muss. Wer sich einreihen will, legt 0,1 Münzen drauf beziehungsweise ab
  * - genau das steht hier in der Rechnung, denn bei billigen Waren ist dieser Zehntel
  * die halbe Spanne.
  *
- * <p>Vom Verkauf zieht Hypixel eine Steuer ab, bevor die Muenzen ankommen. Sie haengt
+ * <p>Vom Verkauf zieht Hypixel eine Steuer ab, bevor die Münzen ankommen. Sie hängt
  * an den Gemeinschafts-Ausbauten und am Bazaar-Flipper-Vorteil und steht deshalb in den
  * Einstellungen.
  *
- * <p>Die Umschlagzahlen sagen, ob sich eine Spanne ueberhaupt holen laesst. Eine Ware,
- * die zweimal am Tag den Besitzer wechselt, kann die schoenste Spanne haben - der
- * Auftrag wird nie bedient. Hypixel fuehrt nur die Summe der letzten sieben Tage, der
+ * <p>Die Umschlagzahlen sagen, ob sich eine Spanne überhaupt holen lässt. Eine Ware,
+ * die zweimal am Tag den Besitzer wechselt, kann die schönste Spanne haben - der
+ * Auftrag wird nie bedient. Hypixel führt nur die Summe der letzten sieben Tage, der
  * Tageswert ist ein Siebtel davon.
  */
 public final class BazaarFlips {
 
-    /** Um so viel muss ein eigener Auftrag ueber- beziehungsweise unterbieten */
+    /** Um so viel muss ein eigener Auftrag über- beziehungsweise unterbieten */
     public static final double STEP = 0.1;
 
     private BazaarFlips() {
@@ -36,22 +36,22 @@ public final class BazaarFlips {
     /**
      * Eine Ware mit allem, was die Entscheidung braucht.
      *
-     * @param buyOrder   was der eigene Kaufauftrag kostet (hoechster Auftrag plus 0,1)
-     * @param sellOffer  was das eigene Angebot einbringt (guenstigstes Angebot minus 0,1)
-     * @param profit     was nach Steuer je Stueck uebrig bleibt
-     * @param bought     Stueck, die am Tag gekauft werden
-     * @param sold       Stueck, die am Tag verkauft werden
+     * @param buyOrder   was der eigene Kaufauftrag kostet (höchster Auftrag plus 0,1)
+     * @param sellOffer  was das eigene Angebot einbringt (günstigstes Angebot minus 0,1)
+     * @param profit     was nach Steuer je Stück übrig bleibt
+     * @param bought     Stück, die am Tag gekauft werden
+     * @param sold       Stück, die am Tag verkauft werden
      */
     public record Row(String id, String name, double buyOrder, double sellOffer,
                       double profit, long bought, long sold) {
 
-        /** Der Gewinn im Verhaeltnis zum Einsatz, in Prozent */
+        /** Der Gewinn im Verhältnis zum Einsatz, in Prozent */
         public double margin() {
             return buyOrder <= 0 ? 0 : profit / buyOrder * 100.0;
         }
 
         /**
-         * Was ein Tag hergaebe, wenn man die ganze Ware umschlagen koennte.
+         * Was ein Tag hergäbe, wenn man die ganze Ware umschlagen könnte.
          *
          * Eine Obergrenze, keine Vorhersage: Gehandelt wird die kleinere der beiden
          * Mengen, denn gekauft werden muss ebenso wie verkauft. In Wirklichkeit teilt
@@ -63,10 +63,10 @@ public final class BazaarFlips {
     }
 
     /**
-     * Alle Waren, bei denen zwischen Auftrag und Angebot etwas uebrig bleibt.
+     * Alle Waren, bei denen zwischen Auftrag und Angebot etwas übrig bleibt.
      *
      * @param taxPercent  die Steuer auf den Verkauf, in Prozent
-     * @param minPerDay   wie oft die Ware taeglich mindestens den Besitzer wechseln muss
+     * @param minPerDay   wie oft die Ware täglich mindestens den Besitzer wechseln muss
      */
     public static List<Row> rows(double taxPercent, long minPerDay) {
         List<Row> out = new ArrayList<>();
@@ -80,7 +80,7 @@ public final class BazaarFlips {
         return out;
     }
 
-    /** Eine einzelne Ware, oder null wenn sich damit nichts verdienen laesst */
+    /** Eine einzelne Ware, oder null wenn sich damit nichts verdienen lässt */
     public static Row rowFor(String id, double taxPercent) {
         double angebot = BazaarLive.cheapestOfferExact(id);
         double auftrag = BazaarLive.highestBidExact(id);
@@ -99,18 +99,18 @@ public final class BazaarFlips {
     /**
      * Der Name einer Bazaar-Ware - immer einer, nie null.
      *
-     * Die Item-Liste von Hypixel fuehrt laengst nicht alles, was der Bazaar handelt:
-     * Verzauberungen heissen dort ENCHANTMENT_FEAST_1 und stehen in der Liste gar
+     * Die Item-Liste von Hypixel führt längst nicht alles, was der Bazaar handelt:
+     * Verzauberungen heißen dort ENCHANTMENT_FEAST_1 und stehen in der Liste gar
      * nicht, ebenso Essence. Ein fehlender Name hat das Fenster beim Zeichnen
      * abgeschossen - bei 2.197 Waren ist das keine Randerscheinung, sondern der
-     * Normalfall. readableName baut ihn aus der Kennung und kennt die Sonderfaelle.
+     * Normalfall. readableName baut ihn aus der Kennung und kennt die Sonderfälle.
      */
     public static String nameOf(String id) {
         // shortName fragt erst die Liste und baut den Namen nur sonst aus der Kennung.
         // Andersherum ging es schief: Der Bazaar handelt zehn Waren mit den alten
         // Minecraft-Kennungen, in denen eine Zahl hinter einem Doppelpunkt die Sorte
-        // angibt - LOG:3 ist ein Jungle Log, INK_SACK:4 Lapis. Diese Zahl laesst sich
-        // ohne die Liste nicht aufloesen, und es stand "Log:3" da
+        // angibt - LOG:3 ist ein Jungle Log, INK_SACK:4 Lapis. Diese Zahl lässt sich
+        // ohne die Liste nicht auflösen, und es stand "Log:3" da
         String name = ItemNames.shortName(id);
         if (name != null && !name.isBlank()) return name;
         return String.valueOf(id);
@@ -121,7 +121,7 @@ public final class BazaarFlips {
      *
      * Nicht derselbe wie in der Anzeige: Dort steht "Sunset 1", weil das in eine Zeile
      * passt - /bz sucht aber nach dem Namen aus der Item-Liste. Gibt es den nicht,
-     * bleibt der angezeigte, und die Suche fuehrt wenigstens in die Naehe.
+     * bleibt der angezeigte, und die Suche führt wenigstens in die Nähe.
      */
     public static String searchName(String id) {
         String roemisch = bookSearchName(id);
@@ -137,9 +137,9 @@ public final class BazaarFlips {
     /**
      * Der Suchname eines Buches, oder null wenn die Kennung keines ist.
      *
-     * Angezeigt wird "Chimera 5", weil das in eine Zeile passt und sich lesen laesst.
-     * Der Basar sucht aber nach dem Namen, wie er im Spiel steht, und dort traegt die
-     * Stufe eine roemische Zahl: "Chimera V". Mit der arabischen findet /bz nichts, und
+     * Angezeigt wird "Chimera 5", weil das in eine Zeile passt und sich lesen lässt.
+     * Der Basar sucht aber nach dem Namen, wie er im Spiel steht, und dort trägt die
+     * Stufe eine römische Zahl: "Chimera V". Mit der arabischen findet /bz nichts, und
      * das Fenster ging ins Leere auf.
      */
     static String bookSearchName(String id) {
@@ -155,24 +155,24 @@ public final class BazaarFlips {
         if (zahl < 1 || zahl >= ROEMISCH.length) return null;
 
         String name = SkyBlockItems.readableName(id);
-        // readableName haengt die Stufe als Zahl an - die wird ersetzt
+        // readableName hängt die Stufe als Zahl an - die wird ersetzt
         int letzte = name.lastIndexOf(' ');
         String stamm = letzte > 0 ? name.substring(0, letzte) : name;
         return stamm + " " + ROEMISCH[zahl];
     }
 
-    /** Was der eigene Kaufauftrag kosten muss, um vor dem hoechsten zu stehen */
+    /** Was der eigene Kaufauftrag kosten muss, um vor dem höchsten zu stehen */
     public static double buyAt(double hoechsterAuftrag) {
         return hoechsterAuftrag + STEP;
     }
 
-    /** Was das eigene Angebot kosten muss, um vor dem guenstigsten zu stehen */
+    /** Was das eigene Angebot kosten muss, um vor dem günstigsten zu stehen */
     public static double sellAt(double guenstigstesAngebot) {
         return guenstigstesAngebot - STEP;
     }
 
     /**
-     * Was nach Steuer je Stueck uebrig bleibt, oder 0 wenn nichts uebrig bleibt.
+     * Was nach Steuer je Stück übrig bleibt, oder 0 wenn nichts übrig bleibt.
      *
      * Steht das eigene Angebot unter dem eigenen Auftrag, gibt es keine Spanne: beide
      * Seiten des Buchs liegen dann direkt aneinander, und wer sich dazwischenstellen

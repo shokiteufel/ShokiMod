@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Kasten des Skill-XP-Zaehlers: je Faehigkeit eine Zeile mit ihrer Erfahrung in dieser Sitzung und der Rate je Stunde, ihre aktive
- * Zeit in der Beschriftung. Unten steht die laengste aktive Zeit als "Time", damit man sieht, wie lange gezaehlt wurde.
+ * Der Kasten des Skill-XP-Zählers: je Fähigkeit eine Zeile mit ihrer Erfahrung in dieser Sitzung und der Rate je Stunde, ihre aktive
+ * Zeit in der Beschriftung. Unten steht die längste aktive Zeit als "Time", damit man sieht, wie lange gezählt wurde.
  *
- * Im HUD-Editor stehen Beispielzeilen da, solange noch nichts gezaehlt wurde - sonst liesse sich der Kasten nie setzen.
+ * Im HUD-Editor stehen Beispielzeilen da, solange noch nichts gezählt wurde - sonst liesse sich der Kasten nie setzen.
  */
 public final class SkillXpHud {
 
@@ -33,7 +33,7 @@ public final class SkillXpHud {
     private static final String RESET_LABEL = "§c[Reset]";
 
     /**
-     * Liegt ein Klick in der Ueberschrift auf dem Reset-Knopf? Wie bei den anderen Trackern: "Skill XP [Reset]", ein Klick im eigenen Inventar.
+     * Liegt ein Klick in der Überschrift auf dem Reset-Knopf? Wie bei den anderen Trackern: "Skill XP [Reset]", ein Klick im eigenen Inventar.
      *
      * @param localX Abstand vom linken Rand der Schrift, in den Massen des Kastens
      */
@@ -48,7 +48,7 @@ public final class SkillXpHud {
 
         long now = System.currentTimeMillis();
         List<Row> rows = SkillXpTracker.rows(now);
-        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heisst auf 26.2 und 26.3 anders, das Flag nicht
+        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heißt auf 26.2 und 26.3 anders, das Flag nicht
         if (rows.isEmpty() && HudEditorScreen.isOpen()) {
             panel.pair("Fishing 12:34", "1.25M  5.97M/h", LABEL_COLOUR, VALUE_COLOUR).boldValue();
             panel.pair("Farming 3:10", "310k  5.9M/h", LABEL_COLOUR, VALUE_COLOUR).boldValue();
@@ -64,13 +64,13 @@ public final class SkillXpHud {
         return panel;
     }
 
-    /** "1.25M  5.97M/h" - solange noch zu wenig gezaehlt ist, steht statt der Rate ein Strich */
+    /** "1.25M  5.97M/h" - solange noch zu wenig gezählt ist, steht statt der Rate ein Strich */
     static String value(Row row) {
         String rate = row.perHour() > 0.0 ? HudNumbers.amount(Math.round(row.perHour())) + "/h" : "-";
         return HudNumbers.amount(Math.round(row.xp())) + "  " + rate;
     }
 
-    /** Millisekunden als h:mm:ss, ohne fuehrende Stunde solange noch keine voll ist */
+    /** Millisekunden als h:mm:ss, ohne führende Stunde solange noch keine voll ist */
     static String clock(long millis) {
         long seconds = Math.max(0L, millis / 1000L);
         long hours = seconds / 3600;

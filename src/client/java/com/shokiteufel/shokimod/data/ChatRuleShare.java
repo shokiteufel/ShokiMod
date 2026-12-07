@@ -19,19 +19,19 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Chatregeln als Code: eine oder mehrere Regeln zum Weitergeben, und der Weg zurueck.
+ * Chatregeln als Code: eine oder mehrere Regeln zum Weitergeben, und der Weg zurück.
  *
  * Gleiche Bauart wie beim Banner-Design (gepackt, in Buchstaben umgeschrieben, mit
  * Kennung vorn), aber eine eigene Kennung, damit man den falschen Code gleich erkennt.
  *
- * Der Weg zurueck traut dem Code nicht. Er kommt aus einem Discord-Kanal oder von einem
- * Freund, und eine Regel kann Chatzeilen verschlucken, ersetzen und Toene abspielen.
+ * Der Weg zurück traut dem Code nicht. Er kommt aus einem Discord-Kanal oder von einem
+ * Freund, und eine Regel kann Chatzeilen verschlucken, ersetzen und Töne abspielen.
  * Deshalb kommen Regeln immer ausgeschaltet an, bekommen neue Kennungen, und alles, was
- * der Editor nicht zulassen wuerde, wird auf dessen Grenzen zurueckgesetzt.
+ * der Editor nicht zulassen würde, wird auf dessen Grenzen zurückgesetzt.
  */
 public final class ChatRuleShare {
 
-    /** Die Eins ist die Fassung des Formats - eine spaetere kann am Praefix erkennen, was vorliegt */
+    /** Die Eins ist die Fassung des Formats - eine spätere kann am Präfix erkennen, was vorliegt */
     public static final String PREFIX = "SHOKIRULES1:";
 
     /** Kennung der Banner-Codes, nur um einem verwechselten Code die richtige Auskunft zu geben */
@@ -52,8 +52,8 @@ public final class ChatRuleShare {
     private static final int MILLIS_MAX = 60_000;
 
     /**
-     * Nur die Felder, die auch gespeichert werden - sonst wanderten die fluechtigen Felder
-     * mit, die MoulConfig fuer Knoepfe braucht
+     * Nur die Felder, die auch gespeichert werden - sonst wanderten die flüchtigen Felder
+     * mit, die MoulConfig für Knöpfe braucht
      */
     private static final Gson GSON = new GsonBuilder()
             .excludeFieldsWithoutExposeAnnotation()
@@ -72,9 +72,9 @@ public final class ChatRuleShare {
     /**
      * Die Regeln als Code.
      *
-     * Leere, unberuehrte Regeln fallen weg, sie waeren beim Einlesen ohnehin nutzlos. Die
+     * Leere, unberührte Regeln fallen weg, sie wären beim Einlesen ohnehin nutzlos. Die
      * Sperrliste einer Regel verweist auf andere Regeln; was nicht mitgeht, wird aus ihr
-     * gestrichen, damit der Code keine Verweise ins Leere traegt.
+     * gestrichen, damit der Code keine Verweise ins Leere trägt.
      */
     public static String encode(List<ChatRule> rules) throws ShareException {
         List<ChatRule> shared = new ArrayList<>();
@@ -88,7 +88,7 @@ public final class ChatRuleShare {
 
         List<ChatRule> copies = new ArrayList<>();
         for (ChatRule rule : shared) {
-            // Eine Kopie, damit die Sperrliste gekuerzt werden kann, ohne die echte Regel anzufassen
+            // Eine Kopie, damit die Sperrliste gekürzt werden kann, ohne die echte Regel anzufassen
             ChatRule copy = GSON.fromJson(GSON.toJson(rule), ChatRule.class);
             if (copy.blocks != null) copy.blocks.retainAll(ids);
             copies.add(copy);
@@ -106,7 +106,7 @@ public final class ChatRuleShare {
     }
 
     /**
-     * Regeln aus einem Code. Die Liste ist geprueft und bereit zum Anhaengen - ausgeschaltet,
+     * Regeln aus einem Code. Die Liste ist geprüft und bereit zum Anhängen - ausgeschaltet,
      * mit neuen Kennungen und mit Sperrlisten, die nur auf Regeln aus demselben Code zeigen.
      */
     public static List<ChatRule> decode(String clipboard) throws ShareException {
@@ -122,14 +122,14 @@ public final class ChatRuleShare {
         if (trimmed.length() > MAX_CODE_CHARS) {
             throw new ShareException("That code is far too long to be a list of rules");
         }
-        // Beim Kopieren aus einer Nachricht rutschen gern Umbrueche in den Code
+        // Beim Kopieren aus einer Nachricht rutschen gern Umbrüche in den Code
         String code = trimmed.replaceAll("\\s+", "");
 
         String json;
         try {
             byte[] packed = Base64.getUrlDecoder().decode(code.substring(PREFIX.length()));
             try (GZIPInputStream zip = new GZIPInputStream(new ByteArrayInputStream(packed))) {
-                // Eine Stelle mehr lesen als erlaubt: so merkt man, dass es nicht aufgehoert haette
+                // Eine Stelle mehr lesen als erlaubt: so merkt man, dass es nicht aufgehört hätte
                 byte[] raw = zip.readNBytes(MAX_JSON_BYTES + 1);
                 if (raw.length > MAX_JSON_BYTES) {
                     throw new ShareException("That code unpacks to far more than a list of rules");
@@ -184,7 +184,7 @@ public final class ChatRuleShare {
             rule.blocks = new ArrayList<>();
             for (String old : in.oldBlocks()) {
                 String mapped = old == null ? null : newIds.get(old);
-                // Was nicht mitgekommen ist, kann nichts sperren; sich selbst sperren waere sinnlos
+                // Was nicht mitgekommen ist, kann nichts sperren; sich selbst sperren wäre sinnlos
                 if (mapped != null && !mapped.equals(rule.id) && !rule.blocks.contains(mapped)) {
                     rule.blocks.add(mapped);
                 }
@@ -194,11 +194,11 @@ public final class ChatRuleShare {
         return out;
     }
 
-    /** Alles, was der Editor nicht zulassen wuerde, auf dessen Grenzen bringen */
+    /** Alles, was der Editor nicht zulassen würde, auf dessen Grenzen bringen */
     private static void clean(ChatRule rule) {
         // Eine fremde Regel schaltet sich nicht von selbst ein
         rule.enabled = false;
-        // Der alte Mindestwert wird beim Laden in den Wert-Alarm uebernommen - das soll ein Code nicht ausloesen
+        // Der alte Mindestwert wird beim Laden in den Wert-Alarm übernommen - das soll ein Code nicht auslösen
         rule.minValue = null;
 
         rule.label = text(rule.label, "New rule", LABEL_MAX);
@@ -235,8 +235,8 @@ public final class ChatRuleShare {
     /**
      * Der Name einer Datei in config/shokimod/sounds - und nur der Name.
      *
-     * Der Abspieler haengt ihn an den Tonordner. Ein Pfad mit Trennzeichen oder ".." liesse
-     * einen fremden Code auf Dateien ausserhalb davon zeigen, deshalb faellt so etwas weg.
+     * Der Abspieler hängt ihn an den Tonordner. Ein Pfad mit Trennzeichen oder ".." liesse
+     * einen fremden Code auf Dateien außerhalb davon zeigen, deshalb fällt so etwas weg.
      */
     static String soundFileName(String value) {
         if (value == null || value.isBlank()) return "";

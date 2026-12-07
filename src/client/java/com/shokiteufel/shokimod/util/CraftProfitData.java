@@ -26,38 +26,38 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Was sich zu bauen lohnt - Handwerksrezepte, bewertet mit den Preisen von jetzt.
  *
- * <p>Geholt werden nur die Rezepte; die Preise fuehrt die Mod laengst selbst. Der
+ * <p>Geholt werden nur die Rezepte; die Preise führt die Mod längst selbst. Der
  * Bazaar und die Auktions-Tiefstpreise liegen in {@link ItemValue}, und beide sind
- * dort frischer als alles, was eine vorgerechnete Datei liefern koennte. Rezepte
- * dagegen aendern sich nur, wenn Hypixel etwas aendert - dreihundert Kilobyte, einmal
+ * dort frischer als alles, was eine vorgerechnete Datei liefern könnte. Rezepte
+ * dagegen ändern sich nur, wenn Hypixel etwas ändert - dreihundert Kilobyte, einmal
  * geholt und behalten.
  *
  * <p><b>Die zwei Fragen, die das Fenster beantwortet:</b> "Was kostet es, das hier zu
  * bauen, und was bringt es?" - und die andere Richtung: "Ich habe dieses Material,
  * was kann ich daraus bauen?" Deshalb sucht die Liste in beiden Richtungen: im
  * Ergebnis und in den Zutaten. Enchanted String wird in dreiundzwanzig Rezepten
- * gebraucht, und keines davon faende, wer nur nach Ergebnissen sucht.
+ * gebraucht, und keines davon fände, wer nur nach Ergebnissen sucht.
  */
 public final class CraftProfitData {
 
     private static final String URL =
             "https://raw.githubusercontent.com/shokiteufel/ShokiMod/data/craftrecipes.json";
     private static final String CACHE_FILE = "craftrecipes.json";
-    /** Rezepte aendern sich selten - einmal am Tag nachsehen genuegt */
+    /** Rezepte ändern sich selten - einmal am Tag nachsehen genügt */
     private static final long REFRESH_MILLIS = 6 * 60 * 60 * 1000L;
     private static final long RETRY_MILLIS = 5 * 60 * 1000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final Gson GSON = new Gson();
 
-    /** Eine Zutat: was und wie viel davon, dazu der Preis eines Stuecks (0 = ohne Preis) */
+    /** Eine Zutat: was und wie viel davon, dazu der Preis eines Stücks (0 = ohne Preis) */
     public record Part(String id, String name, int amount, long unit) {
     }
 
     /**
      * Ein Rezept mit dem, was es kostet und einbringt.
      *
-     * Gerechnet wird beim Bauen der Zeile, nicht beim Anzeigen: Die Preise koennen
-     * sich zwischen zwei Bildern aendern, und dann stuende in der Liste eine andere
+     * Gerechnet wird beim Bauen der Zeile, nicht beim Anzeigen: Die Preise können
+     * sich zwischen zwei Bildern ändern, und dann stünde in der Liste eine andere
      * Zahl, als die Reihung benutzt hat.
      */
     public record Row(String id, String name, int amount, List<Part> parts,
@@ -67,7 +67,7 @@ public final class CraftProfitData {
             return revenue - cost;
         }
 
-        /** Laeuft das in der Forge? */
+        /** Läuft das in der Forge? */
         public boolean forge() {
             return FORGE.equals(type);
         }
@@ -75,9 +75,9 @@ public final class CraftProfitData {
         /**
          * Was die Stunde Wartezeit einbringt.
          *
-         * Die Zahl, auf die es in der Forge ankommt: Zehn Millionen in dreissig
-         * Sekunden und zehn Millionen in fuenfzig Stunden sind nicht dasselbe
-         * Geschaeft, und der blosse Gewinn sagt darueber nichts. Ohne Dauer gibt es
+         * Die Zahl, auf die es in der Forge ankommt: Zehn Millionen in dreißig
+         * Sekunden und zehn Millionen in fünfzig Stunden sind nicht dasselbe
+         * Geschäft, und der bloße Gewinn sagt darüber nichts. Ohne Dauer gibt es
          * keine - was sofort fertig ist, hat keinen Stundenlohn, sondern einen Betrag.
          */
         public long profitPerHour() {
@@ -124,7 +124,7 @@ public final class CraftProfitData {
      *
      * Getrennt, weil es zwei verschiedene Fragen sind: Am Handwerkstisch steht man
      * einmal und hat es gleich; in der Forge legt man etwas hin und kommt Stunden
-     * spaeter wieder. Wer das eine sucht, will das andere nicht dazwischen haben.
+     * später wieder. Wer das eine sucht, will das andere nicht dazwischen haben.
      */
     public enum Kind {
         ALL("All"),
@@ -161,7 +161,7 @@ public final class CraftProfitData {
         return recipes.size();
     }
 
-    /** Wie viele davon in der Forge laufen - fuer die Statuszeile */
+    /** Wie viele davon in der Forge laufen - für die Statuszeile */
     public static int forgeCount() {
         int n = 0;
         for (Recipe r : recipes) if (FORGE.equals(r.type())) n++;
@@ -169,7 +169,7 @@ public final class CraftProfitData {
     }
 
     /**
-     * Die Kennungen der Gegenstaende, die sich am Handwerkstisch herstellen lassen (ohne die der Forge) - die Vorschlaege hinter {@code /viewrecipe} (Chat > Tab
+     * Die Kennungen der Gegenstände, die sich am Handwerkstisch herstellen lassen (ohne die der Forge) - die Vorschläge hinter {@code /viewrecipe} (Chat > Tab
      * Complete). Leer, solange die Rezepte nicht geladen sind; das Laden beginnt mit diesem Aufruf.
      */
     public static List<String> craftableIds() {
@@ -202,7 +202,7 @@ public final class CraftProfitData {
     /**
      * Die Rezepte, die zur Suche passen - fertig gerechnet und gereiht.
      *
-     * @param search       muss im Ergebnis oder in einer Zutat vorkommen; leer heisst alle
+     * @param search       muss im Ergebnis oder in einer Zutat vorkommen; leer heißt alle
      * @param inputsOnly   nur in den Zutaten suchen, nicht im Ergebnis
      * @param instantBuy   Material sofort kaufen statt per Buy Order
      * @param instantSell  Ergebnis sofort verkaufen statt per Sell Order
@@ -230,13 +230,13 @@ public final class CraftProfitData {
         String suche = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
         List<Row> out = new ArrayList<>(Math.min(limit, 256));
 
-        // Buecher stehen in keinem Rezept und werden deshalb eigens gerechnet - vor dem
-        // Blick auf die Rezeptliste, denn sie brauchen sie nicht. Sie haengen allein am
+        // Bücher stehen in keinem Rezept und werden deshalb eigens gerechnet - vor dem
+        // Blick auf die Rezeptliste, denn sie brauchen sie nicht. Sie hängen allein am
         // Basar, und solange der steht, soll der Reiter etwas zeigen statt leer zu sein,
-        // nur weil die Bauplaene gerade nicht geladen sind.
+        // nur weil die Baupläne gerade nicht geladen sind.
         //
-        // Sie gehoeren nur dazu, wenn auf dem Basar verkauft wird - im Auktionshaus
-        // handelt niemand einzelne Buecher auf Stufe fuenf
+        // Sie gehören nur dazu, wenn auf dem Basar verkauft wird - im Auktionshaus
+        // handelt niemand einzelne Bücher auf Stufe fünf
         if (sellToBazaar && (kind == Kind.ALL || kind == Kind.BOOKS)) {
             out.addAll(bookRows(suche, instantBuy, instantSell, onlyGain));
         }
@@ -251,7 +251,7 @@ public final class CraftProfitData {
             if (kind == Kind.FORGE_ONLY && !FORGE.equals(r.type())) continue;
             if (kind == Kind.CRAFT && FORGE.equals(r.type())) continue;
             if (!suche.isEmpty() && !matches(r, suche)) continue;
-            // Der Verkaufsort waehlt aus, nicht nur den Preis: Wer auf den Bazaar
+            // Der Verkaufsort wählt aus, nicht nur den Preis: Wer auf den Bazaar
             // schaut, will keine Rezepte sehen, die sich dort gar nicht loswerden
             // lassen - und umgekehrt
             if (!tradableAt(r.result(), sellToBazaar)) continue;
@@ -264,7 +264,7 @@ public final class CraftProfitData {
                 int menge = r.counts()[i];
                 long stueck = buyPrice(id, instantBuy);
                 teile.add(new Part(id, nameOf(id), menge, Math.max(0L, stueck)));
-                // Ohne Preis laesst sich die Fusion nicht bewerten. Sie faellt nicht
+                // Ohne Preis lässt sich die Fusion nicht bewerten. Sie fällt nicht
                 // weg - man will sie ja trotzdem sehen -, aber ihre Zahl ist dann
                 // keine, und das muss dranstehen
                 if (stueck <= 0) {
@@ -277,7 +277,7 @@ public final class CraftProfitData {
             if (erloes <= 0) vollstaendig = false;
             if (onlyGain && (!vollstaendig || erloes - kosten <= 0)) continue;
 
-            // Die eigene Forge laeuft schneller, wenn der Perk sitzt. Gerechnet wird
+            // Die eigene Forge läuft schneller, wenn der Perk sitzt. Gerechnet wird
             // hier und nicht beim Anzeigen, damit die Reihung nach Stundenlohn
             // dieselbe Zahl benutzt, die in der Zeile steht
             int dauer = r.seconds() <= 0 ? 0
@@ -286,14 +286,14 @@ public final class CraftProfitData {
                     List.copyOf(teile), kosten, erloes, vollstaendig, r.type(), dauer));
         }
 
-        // Was sich nicht bewerten laesst, nach hinten - sonst stuende eine Zeile ohne
+        // Was sich nicht bewerten lässt, nach hinten - sonst stünde eine Zeile ohne
         // Preise oben, nur weil ihre Kosten mangels Zahlen bei null liegen
         out.sort((a, b) -> {
             if (a.complete() != b.complete()) return a.complete() ? -1 : 1;
             if (perHour) {
                 // Was sofort fertig ist, hat keinen Stundenlohn - diese Zeilen stehen
                 // hinten und untereinander wieder nach ihrem Gewinn. Sie gegen einen
-                // Stundenlohn zu stellen waere ein Vergleich zweier Dinge, die keine
+                // Stundenlohn zu stellen wäre ein Vergleich zweier Dinge, die keine
                 // gemeinsame Einheit haben
                 boolean aDauer = a.seconds() > 0;
                 boolean bDauer = b.seconds() > 0;
@@ -306,28 +306,28 @@ public final class CraftProfitData {
     }
 
     /**
-     * Laesst sich das ueberhaupt dort verkaufen?
+     * Lässt sich das überhaupt dort verkaufen?
      *
-     * Der Bazaar fuehrt seine Waren in einer festen Liste; was nicht darin steht,
-     * geht nur ueber das Auktionshaus - und was dort keinen Tiefstpreis hat, wird
+     * Der Bazaar führt seine Waren in einer festen Liste; was nicht darin steht,
+     * geht nur über das Auktionshaus - und was dort keinen Tiefstpreis hat, wird
      * gerade nicht angeboten.
      */
-    /** Wie die Buch-Zeilen heissen - sie stammen aus keinem Rezept */
+    /** Wie die Buch-Zeilen heißen - sie stammen aus keinem Rezept */
     public static final String BOOK = "book";
-    /** Zwei gleiche Buecher ergeben eines eine Stufe hoeher: 2 hoch 4 fuer den Weg von 1 auf 5 */
+    /** Zwei gleiche Bücher ergeben eines eine Stufe höher: 2 hoch 4 für den Weg von 1 auf 5 */
     private static final int BOOKS_PER_FIVE = 16;
 
     /**
-     * Was das Hochlegen von Buechern einbringt - immer von Stufe eins auf fuenf.
+     * Was das Hochlegen von Büchern einbringt - immer von Stufe eins auf fünf.
      *
-     * Buecher stehen in keinem Rezept: Zusammengelegt werden sie am Amboss, und zwei
-     * gleiche ergeben eines eine Stufe hoeher. Von eins auf fuenf sind das vier
-     * Verdopplungen, also sechzehn Stueck - und es kostet weder Muenzen noch Erfahrung.
+     * Bücher stehen in keinem Rezept: Zusammengelegt werden sie am Amboss, und zwei
+     * gleiche ergeben eines eine Stufe höher. Von eins auf fünf sind das vier
+     * Verdopplungen, also sechzehn Stück - und es kostet weder Münzen noch Erfahrung.
      *
-     * Nur Stufe fuenf, keine Zwischenstufen (Vorgabe ShokiTeufel, 04.10.2026). Auf zwei,
+     * Nur Stufe fünf, keine Zwischenstufen (Vorgabe ShokiTeufel, 04.10.2026). Auf zwei,
      * drei und vier wird kaum gehandelt, und wo wenig gehandelt wird, steht im Basar ein
      * Preis, der von einem einzigen Angebot kommt. Eine Zeile mit so einer Zahl sieht aus
-     * wie ein Geschaeft und ist keines.
+     * wie ein Geschäft und ist keines.
      *
      * Die Steuer wird abgezogen, anders als bei den Rezepten daneben. Beim Buchhandel ist
      * sie kein Rundungsfehler: Man kauft sechzehn und verkauft eines, die Spanne liegt oft
@@ -342,8 +342,8 @@ public final class CraftProfitData {
             String fuenf = eins.substring(0, eins.length() - 1) + "5";
             if (BazaarLive.priceOf(fuenf) == null) continue;
 
-            // Nicht ueber nameOf: Die Namensliste kommt aus der Rezeptdatei, und die
-            // kennt keine Buecher - dort stuende "Enchantment Ultimate Chimera 5".
+            // Nicht über nameOf: Die Namensliste kommt aus der Rezeptdatei, und die
+            // kennt keine Bücher - dort stünde "Enchantment Ultimate Chimera 5".
             // readableName macht daraus "Chimera 5", so wie es auch im Kasten steht
             String name = SkyBlockItems.readableName(fuenf);
             String teilName = SkyBlockItems.readableName(eins);
@@ -381,22 +381,22 @@ public final class CraftProfitData {
     }
 
     /**
-     * Was ein Stueck kostet.
+     * Was ein Stück kostet.
      *
-     * Die Bazaar-Zahlen heissen nach der Verkaufsrichtung, meinen aber beide
+     * Die Bazaar-Zahlen heißen nach der Verkaufsrichtung, meinen aber beide
      * Richtungen: Was eine Sell Order einbringt, ist genau das, was ein Sofortkauf
-     * kostet - es ist dasselbe offene Angebot, von der anderen Seite gesehen. Fuer
+     * kostet - es ist dasselbe offene Angebot, von der anderen Seite gesehen. Für
      * alles ohne Bazaar bleibt der Tiefstpreis im Auktionshaus.
      */
     public static long buyPrice(String id, boolean instant) {
         long[] live = BazaarLive.priceOf(id);
         if (live != null) {
             // Sofortkauf: das gewichtete Mittel, denn man arbeitet sich durch mehrere
-            // Angebote. Kaufauftrag: den hoechsten offenen Auftrag, denn genau den muss
-            // man ueberbieten, damit der eigene ueberhaupt an die Reihe kommt
+            // Angebote. Kaufauftrag: den höchsten offenen Auftrag, denn genau den muss
+            // man überbieten, damit der eigene überhaupt an die Reihe kommt
             long wert = instant ? live[0] : BazaarLive.highestBid(id);
             if (wert > 0) return wert;
-            // Sucht gerade niemand, gibt es nichts zu ueberbieten - dann bleibt das
+            // Sucht gerade niemand, gibt es nichts zu überbieten - dann bleibt das
             // Mittel als grobe Auskunft, statt gar keine zu haben
             if (!instant && live[1] > 0) return live[1];
         }
@@ -411,14 +411,14 @@ public final class CraftProfitData {
     }
 
     /**
-     * Was ein Stueck einbringt - an dem Ort, den der Betrachter gewaehlt hat.
+     * Was ein Stück einbringt - an dem Ort, den der Betrachter gewählt hat.
      *
-     * Bazaar und Auktionshaus sind zwei verschiedene Maerkte, und die Preise gehen
+     * Bazaar und Auktionshaus sind zwei verschiedene Märkte, und die Preise gehen
      * weit auseinander. Was im Bazaar zu Tausenden gehandelt wird, bringt im
-     * Auktionshaus mitunter das Doppelte - dafuer einzeln und mit Wartezeit. Welcher
+     * Auktionshaus mitunter das Doppelte - dafür einzeln und mit Wartezeit. Welcher
      * Weg gemeint ist, kann nur der Spieler wissen.
      *
-     * Gefragt wird nur am gewaehlten Ort. Frueher wurde am anderen nachgeschlagen,
+     * Gefragt wird nur am gewählten Ort. Früher wurde am anderen nachgeschlagen,
      * wenn dort nichts stand - das ergab Zeilen, die im Bazaar standen und sich dort
      * nicht verkaufen liessen. Die Auswahl sortiert sie jetzt vorher aus.
      */
@@ -426,7 +426,7 @@ public final class CraftProfitData {
         if (bazaarFirst) {
             long[] live = BazaarLive.priceOf(id);
             if (live != null) {
-                // Sofortverkauf: das gewichtete Mittel. Verkaufsorder: das guenstigste
+                // Sofortverkauf: das gewichtete Mittel. Verkaufsorder: das günstigste
                 // offene Angebot, denn das muss man unterbieten
                 long wert = instant ? live[1] : BazaarLive.cheapestOffer(id);
                 if (wert > 0) return wert;
@@ -449,8 +449,8 @@ public final class CraftProfitData {
             cacheRead = true;
             readCache();
         }
-        // Die Preise kommen von woanders - die hier anzustossen gehoert trotzdem
-        // hierher, sonst steht das Fenster beim ersten Oeffnen ohne Zahlen da
+        // Die Preise kommen von woanders - die hier anzustoßen gehört trotzdem
+        // hierher, sonst steht das Fenster beim ersten Öffnen ohne Zahlen da
         ItemValue.prefetch();
         long now = System.currentTimeMillis();
         if (now - attemptedAt < (ready() ? REFRESH_MILLIS : RETRY_MILLIS)) return;
@@ -462,7 +462,7 @@ public final class CraftProfitData {
         worker.start();
     }
 
-    /** Eine Zeile fuer den Diagnosebericht */
+    /** Eine Zeile für den Diagnosebericht */
     public static String status() {
         StringBuilder out = new StringBuilder("craft recipes: ");
         if (!ready()) {

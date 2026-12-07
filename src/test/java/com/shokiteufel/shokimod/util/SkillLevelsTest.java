@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Wunsch des Users (26.11.): Skill progress mit Overflow wie bei SkyHanni. Die Regel: bis Stufe 60 kostet jede Stufe, was in der Tabelle steht
- * (zusammen 111.672.425); danach 7.000.000 plus einen Zuschlag, der mit jeder Stufe um 600.000 waechst und sich bei jeder zehnten verdoppelt.
+ * (zusammen 111.672.425); danach 7.000.000 plus einen Zuschlag, der mit jeder Stufe um 600.000 wächst und sich bei jeder zehnten verdoppelt.
  */
 class SkillLevelsTest {
 
@@ -86,7 +86,7 @@ class SkillLevelsTest {
         long atFifty = SkillLevels.xpRequiredForLevel(50);
         assertEquals(0L, SkillLevels.calculate(atFifty, 50).overflowXp());
         assertEquals(1_000L, SkillLevels.calculate(atFifty + 1_000L, 50).overflowXp());
-        // Bei einer Obergrenze ueber 60 zaehlt die Tabelle nur bis 60
+        // Bei einer Obergrenze über 60 zählt die Tabelle nur bis 60
         assertEquals(500L, SkillLevels.calculate(SkillLevels.XP_FOR_60 + 500L, 70).overflowXp());
     }
 

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Einsprung von Search overlay (2.11.7). Er laesst sich im Test nicht anwenden - hier steht, was ohne Spiel pruefbar ist: Gibt es die Methode und die Teile, die das Fenster
+ * Der Einsprung von Search overlay (2.11.7). Er lässt sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methode und die Teile, die das Fenster
  * braucht, in den echten Klassen von 26.3 noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
  */
 class SearchOverlayMixinTest {

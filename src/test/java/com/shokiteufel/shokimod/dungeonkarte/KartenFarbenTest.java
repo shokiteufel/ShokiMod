@@ -50,7 +50,7 @@ class KartenFarbenTest {
         r.set(2, raumAls(RaumTyp.PUZZLE));
         assertEquals(KartenFarben.raum(RaumTyp.PUZZLE), KartenFarben.tuer(r, 1, tuer, 50));
 
-        // zwei besondere Raeume, einer davon Fairy: der andere gilt
+        // zwei besondere Räume, einer davon Fairy: der andere gilt
         r.set(0, raumAls(RaumTyp.FAIRY));
         assertEquals(KartenFarben.raum(RaumTyp.PUZZLE), KartenFarben.tuer(r, 1, tuer, 50));
     }
@@ -65,7 +65,7 @@ class KartenFarbenTest {
         r.set(2, raumAls(RaumTyp.NORMAL));
         assertEquals(KartenFarben.raum(RaumTyp.NORMAL), KartenFarben.tuer(r, 1, waagerecht, 50));
 
-        // senkrecht: Platz 11 liegt unter Platz 0 und ueber Platz 22
+        // senkrecht: Platz 11 liegt unter Platz 0 und über Platz 22
         Kachel senkrecht = Kachel.tuer(0, 0, TuerTyp.NORMAL);
         senkrecht.zustand = Zustand.ENTDECKT;
         r.set(11, senkrecht);

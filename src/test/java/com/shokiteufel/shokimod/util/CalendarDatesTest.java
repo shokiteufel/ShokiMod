@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Calendar real time (Wunsch des Users, 1.12.2026, Bild "533rd Spooky Festival - Starts in: 1d 14h 58m 9s"): unter der Zeile soll stehen, wann das Ereignis in echt anfaengt. Die Regel
+ * Calendar real time (Wunsch des Users, 1.12.2026, Bild "533rd Spooky Festival - Starts in: 1d 14h 58m 9s"): unter der Zeile soll stehen, wann das Ereignis in echt anfängt. Die Regel
  * stammt von Skyblocker ({@code DateCalculatorTooltip}).
  */
 class CalendarDatesTest {

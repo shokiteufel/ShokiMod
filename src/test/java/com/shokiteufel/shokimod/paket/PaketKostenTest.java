@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Belegt die Kosten der Paket-Schicht, statt sie zu behaupten (Nutzerregel "nur das Noetige"): Fuer ein Paket, das niemand
+ * Belegt die Kosten der Paket-Schicht, statt sie zu behaupten (Nutzerregel "nur das Nötige"): Für ein Paket, das niemand
  * abonniert hat, wird nichts angelegt. Gemessen wird der auf dem Thread angelegte Speicher, das ist stabiler als die Zeit.
  */
 class PaketKostenTest {
@@ -23,7 +23,7 @@ class PaketKostenTest {
     }
 
     private long angelegteBytes(PaketBusTest.PaketA paket) {
-        for (int i = 0; i < 20_000; i++) { // Aufwaermen, damit die JIT-Uebersetzung nicht mitgemessen wird
+        for (int i = 0; i < 20_000; i++) { // Aufwärmen, damit die JIT-Übersetzung nicht mitgemessen wird
             PaketAbgriff.vor(paket, true);
             PaketAbgriff.nach(paket);
         }

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Schiggy 09.11., 19:37: 13 Lotus Gold aus dem Sack geholt, auf die Chat-Meldung der Entnahme gewartet, wieder eingelegt - und der Tracker
- * zeigte die 13 als Fund. Der Abgang aus dem Inventar lag am Anfang der Fuenf-Sekunden-Spanne der Meldung und war bei ihr knapp aelter als das Fenster.
+ * zeigte die 13 als Fund. Der Abgang aus dem Inventar lag am Anfang der Fünf-Sekunden-Spanne der Meldung und war bei ihr knapp älter als das Fenster.
  */
 class SackRueckgabeTest {
     private static final long S = 1_000_000_000L;
@@ -44,7 +44,7 @@ class SackRueckgabeTest {
     void aReturnAfterTheRemovalMessageIsNotAFind() {
         rueckgabe.entnommen("LOTUS_GOLD", 13, 100 * S); // die Meldung "Removed items" kam, der Spieler wartete auf sie
         lotusAbgang(130);
-        kern.uhr(136 * S); // die "+"-Meldung kommt 6 s nach dem Abgang, ihr Fenster ist 5 s (zu knapp fuer den Abgleich der Meldung)
+        kern.uhr(136 * S); // die "+"-Meldung kommt 6 s nach dem Abgang, ihr Fenster ist 5 s (zu knapp für den Abgleich der Meldung)
         assertEquals(13, kern.abgangAbziehen("LOTUS_GOLD", 13, 5 * S), "ohne Spielraum greift der Abgleich nicht: so kam es in den Tracker");
         assertEquals(0, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S), "das Konto der Entnahmen rechnet die Rueckgabe auf");
     }
@@ -58,7 +58,7 @@ class SackRueckgabeTest {
 
     @Test
     void withoutARemovalTheKontoDoesNothing() {
-        // Beute, die direkt in den Sack fiel, waehrend zufaellig derselbe Stapel das Inventar verliess: ohne Entnahme kein Aufrechnen
+        // Beute, die direkt in den Sack fiel, während zufällig derselbe Stapel das Inventar verließ: ohne Entnahme kein Aufrechnen
         lotusAbgang(130);
         kern.uhr(136 * S);
         assertEquals(13, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S));
@@ -66,7 +66,7 @@ class SackRueckgabeTest {
 
     @Test
     void withoutAnOutflowFromTheInventoryTheKontoDoesNothing() {
-        // Entnommen, aber nichts verlaesst das Inventar: was der Sack danach bekommt, ist neu (zum Beispiel Beute)
+        // Entnommen, aber nichts verlässt das Inventar: was der Sack danach bekommt, ist neu (zum Beispiel Beute)
         rueckgabe.entnommen("LOTUS_GOLD", 13, 100 * S);
         kern.bei(new Ereignis.Welt(1L));
         kern.uhr(136 * S);

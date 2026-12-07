@@ -15,7 +15,7 @@ import java.util.Map;
  */
 public final class SprungSortierung {
 
-    /** Die Plaetze, die Odin je eigener Klasse vorsieht: erst die Klasse an Platz 1, dann die an Platz 2 und so weiter */
+    /** Die Plätze, die Odin je eigener Klasse vorsieht: erst die Klasse an Platz 1, dann die an Platz 2 und so weiter */
     private static final Map<SprungKlasse, List<SprungKlasse>> ODIN = Map.of(
             SprungKlasse.ARCHER, List.of(SprungKlasse.MAGE, SprungKlasse.BERSERK, SprungKlasse.HEALER, SprungKlasse.TANK),
             SprungKlasse.MAGE, List.of(SprungKlasse.ARCHER, SprungKlasse.BERSERK, SprungKlasse.HEALER, SprungKlasse.TANK),
@@ -27,9 +27,9 @@ public final class SprungSortierung {
     }
 
     /**
-     * @param spieler     wer sortiert werden soll (bleibt unveraendert)
+     * @param spieler     wer sortiert werden soll (bleibt unverändert)
      * @param modus       die Wahl "Leap Order"
-     * @param eigene      die eigene Klasse (fuer Odin), oder null
+     * @param eigene      die eigene Klasse (für Odin), oder null
      * @param typ         ob die eigene Reihenfolge Namen oder Klassen nennt
      * @param reihenfolge die eigene Reihenfolge, klein geschrieben (siehe {@link #liste})
      */
@@ -73,8 +73,8 @@ public final class SprungSortierung {
     }
 
     /**
-     * Odins Reihenfolge: Die vier Plaetze gehoeren je einer Klasse (nach der eigenen Klasse); wer dort nicht hinpasst oder dessen Platz schon
-     * besetzt ist, rueckt in die freien nach. Ohne bekannte eigene Klasse bleibt es, wie es ist.
+     * Odins Reihenfolge: Die vier Plätze gehören je einer Klasse (nach der eigenen Klasse); wer dort nicht hinpasst oder dessen Platz schon
+     * besetzt ist, rückt in die freien nach. Ohne bekannte eigene Klasse bleibt es, wie es ist.
      */
     static List<SprungSpieler> odin(List<SprungSpieler> spieler, SprungKlasse eigene) {
         List<SprungKlasse> noetig = eigene == null ? null : ODIN.get(eigene);

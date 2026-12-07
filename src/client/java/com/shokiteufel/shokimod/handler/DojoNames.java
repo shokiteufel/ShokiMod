@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Was die Dojo-Helfer mit Zombies gemeinsam haben: Die Zombies der Tests (Discipline, Force) tragen ihren Namen nicht selbst, er steht an einem Armor Stand ueber
+ * Was die Dojo-Helfer mit Zombies gemeinsam haben: Die Zombies der Tests (Discipline, Force) tragen ihren Namen nicht selbst, er steht an einem Armor Stand über
  * ihnen. Hier wird einmal je Tick eingesammelt, was im Bild ist, und jedem Zombie sein Name zugeordnet (Idee von Skyblocker, MobGlow.getArmorStandName).
  */
 final class DojoNames {
@@ -22,7 +22,7 @@ final class DojoNames {
 
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
 
-    /** Der Armor Stand mit dem Namen steht ueber dem Zombie: so weit daneben (Bloecke, waagrecht) und so weit darueber/darunter (senkrecht) wird er ihm zugeordnet */
+    /** Der Armor Stand mit dem Namen steht über dem Zombie: so weit daneben (Blöcke, waagrecht) und so weit darüber/darunter (senkrecht) wird er ihm zugeordnet */
     private static final double NAME_NEAR_SQR = 1.5 * 1.5;
     private static final double NAME_BELOW = 1.0;
     private static final double NAME_ABOVE = 4.0;
@@ -45,7 +45,7 @@ final class DojoNames {
         return new Scene(zombies, stands);
     }
 
-    /** Der Name des Armor Stands, der zu diesem Koerper gehoert: der naechste ueber ihm; "" wenn keiner da ist */
+    /** Der Name des Armor Stands, der zu diesem Körper gehört: der nächste über ihm; "" wenn keiner da ist */
     static String nameAbove(Entity body, List<ArmorStand> stands) {
         String best = "";
         double bestDist = Double.MAX_VALUE;
@@ -69,7 +69,7 @@ final class DojoNames {
         return text == null ? "" : COLOUR_CODE.matcher(text).replaceAll("");
     }
 
-    /** Ein paar Namen aus der Naehe fuer das Protokoll, damit ein unerwartetes Format sichtbar wird: " 'a' 'b'" (hoechstens vier) */
+    /** Ein paar Namen aus der Nähe für das Protokoll, damit ein unerwartetes Format sichtbar wird: " 'a' 'b'" (höchstens vier) */
     static String sample(List<ArmorStand> stands) {
         StringBuilder sample = new StringBuilder();
         for (int i = 0; i < stands.size() && i < 4; i++) {

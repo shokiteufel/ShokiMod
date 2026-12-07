@@ -63,15 +63,15 @@ public final class VisitorReminder extends GardenReminder {
         return GardenVisitors.count();
     }
 
-    /** Der Platz in der Warteschlange. Ohne freigeschaltete Besucher gibt es nichts, was voll werden koennte */
+    /** Der Platz in der Warteschlange. Ohne freigeschaltete Besucher gibt es nichts, was voll werden könnte */
     @Override
     int total() {
         return GardenVisitors.notUnlocked() ? 0 : GardenVisitors.capacity();
     }
 
     /**
-     * "Queue Full!" zaehlt immer: Dann ist sie voll, auch wenn "Warn at" hoeher steht. Das gilt auch fuer eine
-     * Zahl ueber dem Platz der Warteschlange: Mehr als voll gibt es nicht, also reicht dann die volle.
+     * "Queue Full!" zählt immer: Dann ist sie voll, auch wenn "Warn at" höher steht. Das gilt auch für eine
+     * Zahl über dem Platz der Warteschlange: Mehr als voll gibt es nicht, also reicht dann die volle.
      */
     @Override
     boolean reached() {

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Wunsch des Users (26.11.): Slayer Cocoon Title und Notification Sound wie bei SkyHanni - Hypixel schreibt "YOU COCOONED YOUR SLAYER BOSS",
- * dann kommt der Titel "Slayer Boss Cocooned!" und zehn Toene.
+ * dann kommt der Titel "Slayer Boss Cocooned!" und zehn Töne.
  */
 class SlayerCocoonTest {
 

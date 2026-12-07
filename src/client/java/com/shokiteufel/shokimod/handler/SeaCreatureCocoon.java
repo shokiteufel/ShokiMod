@@ -19,19 +19,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was bei einem Cocoon geschieht: ein Titel und ein Ton fuer einen selbst, eine Zeile in den Gruppenchat fuer die anderen.
+ * Was bei einem Cocoon geschieht: ein Titel und ein Ton für einen selbst, eine Zeile in den Gruppenchat für die anderen.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, "Cocoon Settings", {@code SeaCreatureCocoonWarning}). Von dort stammt die Regel: Hypixel schreibt
- * "CAUGHT! You cocooned a Yeti!", wenn der Guertel The Primordial oder die Umschmiedung Blood Shot einen Meeresbewohner einspinnt; je Bewohner
- * steht einzeln, ob er einen Titel bekommt ("<Name> Has Been Cocooned", rot, dazu ein Ton) und ob die Gruppe davon hoert ("My <Name> has been
+ * "CAUGHT! You cocooned a Yeti!", wenn der Gürtel The Primordial oder die Umschmiedung Blood Shot einen Meeresbewohner einspinnt; je Bewohner
+ * steht einzeln, ob er einen Titel bekommt ("<Name> Has Been Cocooned", rot, dazu ein Ton) und ob die Gruppe davon hört ("My <Name> has been
  * cocooned!"). Ein Bewohner, den die Liste nicht kennt, meldet nichts. Ohne eigene Wahl melden die seltenen. Die Umsetzung ist eigene Arbeit:
- * Java, der Titel laeuft ueber die Banner dieser Mod (Design im Sandkasten), der Ton ist waehlbar, und die Liste hat ein eigenes Fenster.
+ * Java, der Titel läuft über die Banner dieser Mod (Design im Sandkasten), der Ton ist wählbar, und die Liste hat ein eigenes Fenster.
  */
 public final class SeaCreatureCocoon {
 
     private static final Pattern COCOONED = Pattern.compile("^CAUGHT! You cocooned (?:a|an) (?<name>.+)!$");
     private static final int COLOUR = 0xFF5555;
-    /** Fuenf Toene hintereinander, einer je Tick - wie bei SkyHanni (fuenf Wiederholungen) */
+    /** Fünf Töne hintereinander, einer je Tick - wie bei SkyHanni (fünf Wiederholungen) */
     private static final int PINGS = 5;
 
     private static int pingsLeft = 0;
@@ -95,12 +95,12 @@ public final class SeaCreatureCocoon {
         }
     }
 
-    /** Die Zeile fuer den Gruppenchat - mit Hypixels Wortlaut aus SkyHanni, damit alle Mods sie verstehen */
+    /** Die Zeile für den Gruppenchat - mit Hypixels Wortlaut aus SkyHanni, damit alle Mods sie verstehen */
     static String shareText(String name) {
         return "My " + name + " has been cocooned!";
     }
 
-    /** Der Titel: "<Name> Has Been Cocooned", rot, im gewaehlten Design */
+    /** Der Titel: "<Name> Has Been Cocooned", rot, im gewählten Design */
     static String headline(String name) {
         return name + " Has Been Cocooned";
     }
@@ -113,7 +113,7 @@ public final class SeaCreatureCocoon {
         ShokiMod.LOGGER.info("[Cocoon] title shown: {}", name);
     }
 
-    /** Die gewaehlte Datei, sonst fuenf Toene hintereinander (einer je Tick, im Tick-Ereignis) */
+    /** Die gewählte Datei, sonst fünf Töne hintereinander (einer je Tick, im Tick-Ereignis) */
     private static void startSound(Minecraft client) {
         String file = cfg().soundFile;
         if (file != null && !file.isBlank() && GardenReminder.soundExists(file.trim())) {
@@ -133,7 +133,7 @@ public final class SeaCreatureCocoon {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 1.0f);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorfuehren, auch wenn der Titel aus ist */
+    /** Der Knopf in den Einstellungen: einmal vorführen, auch wenn der Titel aus ist */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client != null) announce(client, "Yeti");

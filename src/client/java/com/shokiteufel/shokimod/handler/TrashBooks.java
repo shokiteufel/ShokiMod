@@ -27,33 +27,33 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Faerbt die verzauberten Buecher im Inventar: rot, was man loswerden will, gruen, was gut ist.
+ * Färbt die verzauberten Bücher im Inventar: rot, was man loswerden will, grün, was gut ist.
  *
  * <p>Nachgebaut aus Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code TrashBooksHighlighter}): Beim Angeln
- * fluten Buecher das Inventar, und man will schnell die finden, die weg koennen - zum Wegwerfen oder
+ * fluten Bücher das Inventar, und man will schnell die finden, die weg können - zum Wegwerfen oder
  * Verkaufen. Der Slot bekommt einen roten Untergrund, in Feeshs Farbe.
  *
  * <p>Unterschiede zu Feesh: Dort tippt man die Namen, durch Komma getrennt, in ein Textfeld, und es gibt nur
- * Rot. Hier gibt es ein Fenster mit einer Liste der Buecher, die schon im Inventar lagen, und fuer jedes drei
- * Zustaende: neutral, rot, gruen - mit Gruen hebt man die guten Buecher hervor, damit man sie nicht
+ * Rot. Hier gibt es ein Fenster mit einer Liste der Bücher, die schon im Inventar lagen, und für jedes drei
+ * Zustände: neutral, rot, grün - mit Grün hebt man die guten Bücher hervor, damit man sie nicht
  * versehentlich wegwirft. Ein Feld nimmt einen Namen, den man noch nicht gesehen hat. Ein Buch ist ein genaues
  * Buch, mit Stufe: "Corruption I" ist nicht "Corruption V".
  *
- * <p>Ein neu gefundenes Buch ist immer erst neutral - nichts wird fuer einen entschieden. (Feesh hat
+ * <p>Ein neu gefundenes Buch ist immer erst neutral - nichts wird für einen entschieden. (Feesh hat
  * "Corruption I" von Haus aus in der Liste; hier nicht.)
  *
- * <p>Gefaerbt wird nur, was im eigenen Inventar liegt - und nur, solange ein Fenster mit dem Inventar offen
- * ist (in der Welt gibt es nichts, worauf man einen Untergrund legen koennte). Gemerkt werden nur Buecher aus
- * dem eigenen Inventar, nicht aus jedem Fenster: In den Menues von Basar und Auktionshaus stehen hunderte, und
- * die Liste soll die zeigen, die einem tatsaechlich in die Taschen fallen.
+ * <p>Gefärbt wird nur, was im eigenen Inventar liegt - und nur, solange ein Fenster mit dem Inventar offen
+ * ist (in der Welt gibt es nichts, worauf man einen Untergrund legen könnte). Gemerkt werden nur Bücher aus
+ * dem eigenen Inventar, nicht aus jedem Fenster: In den Menüs von Basar und Auktionshaus stehen hunderte, und
+ * die Liste soll die zeigen, die einem tatsächlich in die Taschen fallen.
  */
 public final class TrashBooks {
 
     /**
-     * Knallrot und knallgruen: die Flaeche mit gut zwei Dritteln Deckkraft, dazu ein ganz deckender Rand.
+     * Knallrot und knallgrün: die Fläche mit gut zwei Dritteln Deckkraft, dazu ein ganz deckender Rand.
      *
      * Feeshs Farbe ist 0x90FF0000 - Rot mit etwas mehr als halber Deckkraft. Auf einem hellen oder bunten Slot
-     * ging das unter; Rueckmeldung: "soll sehr knall rot leuchten". Der Rand traegt die Markierung auch dort.
+     * ging das unter; Rückmeldung: "soll sehr knall rot leuchten". Der Rand trägt die Markierung auch dort.
      */
     private static final int RED = 0xB0FF0000;
     private static final int RED_EDGE = 0xFFFF0000;
@@ -63,7 +63,7 @@ public final class TrashBooks {
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
 
     private static int ticks = 0;
-    /** Zaehlt jede Aenderung der Liste mit - daran haengt, wann die kleingeschriebene Fassung neu gebaut wird */
+    /** Zählt jede Änderung der Liste mit - daran hängt, wann die kleingeschriebene Fassung neu gebaut wird */
     private static int version = 0;
     private static int builtVersion = -1;
     private static Map<String, BookMark> builtFor = null;
@@ -87,7 +87,7 @@ public final class TrashBooks {
     /**
      * Der Name eines verzauberten Buches, wie er im Spiel steht ("Corruption I") - oder null.
      *
-     * Wie bei Feesh: Das Stueck heisst "Enchanted Book", und die erste Zeile der Beschreibung (ohne den Hinweis
+     * Wie bei Feesh: Das Stück heißt "Enchanted Book", und die erste Zeile der Beschreibung (ohne den Hinweis
      * "Combinable in Anvil") ist die Verzauberung.
      */
     public static String bookName(ItemStack stack) {
@@ -101,10 +101,10 @@ public final class TrashBooks {
     }
 
     /**
-     * Heisst das Stueck "Enchanted Book"?
+     * Heißt das Stück "Enchanted Book"?
      *
      * Hypixel schreibt Farbcodes manchmal als Zeichen in den Namen ("§9Enchanted Book"). Ohne sie zu entfernen
-     * stimmte der Vergleich nie - und kein Buch wurde je erkannt, weder zum Markieren noch fuer die Liste.
+     * stimmte der Vergleich nie - und kein Buch wurde je erkannt, weder zum Markieren noch für die Liste.
      * Feesh entfernt sie vorher.
      */
     static boolean isBookTitle(String hoverName) {
@@ -128,7 +128,7 @@ public final class TrashBooks {
 
     // ---- Die Liste ----
 
-    /** Wie ein Buch steht: neutral, rot oder gruen. Ein unbekanntes ist neutral */
+    /** Wie ein Buch steht: neutral, rot oder grün. Ein unbekanntes ist neutral */
     public static BookMark markOf(String name) {
         BookMark mark = cfg().marks.get(name);
         return mark == null ? BookMark.NEUTRAL : mark;
@@ -141,7 +141,7 @@ public final class TrashBooks {
         return out;
     }
 
-    /** Wie viele Buecher diese Farbe haben */
+    /** Wie viele Bücher diese Farbe haben */
     public static int count(BookMark which) {
         int n = 0;
         for (BookMark mark : cfg().marks.values()) {
@@ -150,7 +150,7 @@ public final class TrashBooks {
         return n;
     }
 
-    /** Ein Buch auf neutral, rot oder gruen stellen */
+    /** Ein Buch auf neutral, rot oder grün stellen */
     public static void set(String name, BookMark mark) {
         if (name == null || name.isBlank() || mark == null) return;
         cfg().marks.put(name, mark);
@@ -159,13 +159,13 @@ public final class TrashBooks {
 
     /**
      * Der Knopf "Red" oder "Green": Ist das Buch schon so, wird es wieder neutral, sonst bekommt es diese Farbe.
-     * Ein zweiter Klick nimmt die Farbe also zurueck.
+     * Ein zweiter Klick nimmt die Farbe also zurück.
      */
     public static void pick(String name, BookMark mark) {
         set(name, markOf(name) == mark ? BookMark.NEUTRAL : mark);
     }
 
-    /** Ein Klick auf den Namen: neutral, rot, gruen, wieder neutral */
+    /** Ein Klick auf den Namen: neutral, rot, grün, wieder neutral */
     public static void cycle(String name) {
         BookMark next = switch (markOf(name)) {
             case NEUTRAL -> BookMark.RED;
@@ -176,10 +176,10 @@ public final class TrashBooks {
     }
 
     /**
-     * Ein Buch von Hand eintragen - rot, denn wer einen Namen tippt, will ihn markiert haben. (Gefundene Buecher
-     * sind immer erst neutral; ein getipptes ist eine Entscheidung.) Ist es schon da, aendert sich nichts.
+     * Ein Buch von Hand eintragen - rot, denn wer einen Namen tippt, will ihn markiert haben. (Gefundene Bücher
+     * sind immer erst neutral; ein getipptes ist eine Entscheidung.) Ist es schon da, ändert sich nichts.
      *
-     * @return der Name, unter dem es steht (ein schon bekanntes Buch behaelt seine Schreibweise)
+     * @return der Name, unter dem es steht (ein schon bekanntes Buch behält seine Schreibweise)
      */
     public static String add(String typed) {
         if (typed == null) return null;
@@ -187,8 +187,8 @@ public final class TrashBooks {
         if (name.isEmpty()) return null;
         String existing = existing(name);
         if (existing != null) {
-            // Ein bekanntes Buch bekommt nur dann Rot, wenn es noch neutral war: eine gruene Wahl soll ein
-            // Tippfehler-Versuch nicht ueberschreiben
+            // Ein bekanntes Buch bekommt nur dann Rot, wenn es noch neutral war: eine grüne Wahl soll ein
+            // Tippfehler-Versuch nicht überschreiben
             if (markOf(existing) == BookMark.NEUTRAL) set(existing, BookMark.RED);
             return existing;
         }
@@ -216,7 +216,7 @@ public final class TrashBooks {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Die kleingeschriebenen Mengen neu bauen, wenn sich etwas geaendert hat oder die Config neu geladen wurde */
+    /** Die kleingeschriebenen Mengen neu bauen, wenn sich etwas geändert hat oder die Config neu geladen wurde */
     private static void sync() {
         Map<String, BookMark> map = cfg().marks;
         if (builtFor == map && builtVersion == version) return;
@@ -236,7 +236,7 @@ public final class TrashBooks {
         builtVersion = version;
     }
 
-    /** Welche Farbe soll ein Buch dieses Namens bekommen? Gross- und Kleinschreibung ist egal */
+    /** Welche Farbe soll ein Buch dieses Namens bekommen? Groß- und Kleinschreibung ist egal */
     public static BookMark wanted(String name) {
         if (name == null) return BookMark.NEUTRAL;
         sync();
@@ -255,7 +255,7 @@ public final class TrashBooks {
         scan(client);
     }
 
-    /** Die Buecher im eigenen Inventar merken - auch fuer das Auswahlfenster, wenn es aufgeht */
+    /** Die Bücher im eigenen Inventar merken - auch für das Auswahlfenster, wenn es aufgeht */
     public static void scan(Minecraft client) {
         if (client == null || client.player == null || !GameState.Server.isSkyblock()) return;
         Inventory inventory = client.player.getInventory();
@@ -265,10 +265,10 @@ public final class TrashBooks {
     }
 
     /**
-     * Wie viele verzauberte Buecher im eigenen Inventar liegen und wie viele davon gelesen werden konnten.
+     * Wie viele verzauberte Bücher im eigenen Inventar liegen und wie viele davon gelesen werden konnten.
      * Das Auswahlfenster zeigt es an: Liegen drei da und keins ist lesbar, liegt es am Lesen, nicht an der Auswahl.
      *
-     * @return {Buecher, lesbare}
+     * @return {Bücher, lesbare}
      */
     public static int[] inventoryBooks(Minecraft client) {
         int total = 0;
@@ -296,16 +296,16 @@ public final class TrashBooks {
     // ---- Zeichnen ----
 
     /**
-     * Der Untergrund eines Slots - vom Mixin gerufen, kurz bevor das Stueck gezeichnet wird.
+     * Der Untergrund eines Slots - vom Mixin gerufen, kurz bevor das Stück gezeichnet wird.
      *
-     * Nur fuer Slots des eigenen Inventars: Was in einer Kiste oder im Basar liegt, gehoert einem noch nicht.
+     * Nur für Slots des eigenen Inventars: Was in einer Kiste oder im Basar liegt, gehört einem noch nicht.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         if (!FeatureGate.trashBooks() || !GameState.Server.isSkyblock()) return;
         if (!(slot.container instanceof Inventory)) return;
         ItemStack stack = slot.getItem();
         if (stack.isEmpty() || !stack.is(Items.ENCHANTED_BOOK)) return;
-        // Name und Farbe eines Buches ruehren sich nicht, solange es dasselbe Stueck ist und die Liste dieselbe: je Stueck einmal lesen, nicht in
+        // Name und Farbe eines Buches rühren sich nicht, solange es dasselbe Stück ist und die Liste dieselbe: je Stück einmal lesen, nicht in
         // jedem Bild (Name holen, Beschreibung lesen, Farbcodes entfernen, klein schreiben)
         Map<String, BookMark> liste = cfg().marks;
         if (slotListe != liste || slotVersion != version) {
@@ -323,13 +323,13 @@ public final class TrashBooks {
         paintMark(graphics, slot, mark);
     }
 
-    /** Wie ein Stueck im Inventar zuletzt eingestuft wurde (nach Stueck, nicht nach Name) - gilt bis zur naechsten Aenderung der Liste */
+    /** Wie ein Stück im Inventar zuletzt eingestuft wurde (nach Stück, nicht nach Name) - gilt bis zur nächsten Änderung der Liste */
     private static final java.util.IdentityHashMap<ItemStack, BookMark> SLOT_MARKEN = new java.util.IdentityHashMap<>();
     private static final int SLOT_GRENZE = 64;
     private static Map<String, BookMark> slotListe;
     private static int slotVersion = -1;
 
-    /** Der Untergrund selbst: nur im eigenen Inventar und nur fuer ein Buch, das rot oder gruen sein soll */
+    /** Der Untergrund selbst: nur im eigenen Inventar und nur für ein Buch, das rot oder grün sein soll */
     static void paint(GuiGraphicsExtractor graphics, Slot slot, String name) {
         if (name == null || !(slot.container instanceof Inventory)) return;
         paintMark(graphics, slot, wanted(name));

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3): die Gilde aus {@code /guild list}, die Freunde aus den Meldungen und der Liste, und der Name aus einem Stueck Chat. */
+/** Chat (Teil 3): die Gilde aus {@code /guild list}, die Freunde aus den Meldungen und der Liste, und der Name aus einem Stück Chat. */
 class GuildAndFriendRosterTest {
 
     private static final String LINE = "-----------------------------------------------------";

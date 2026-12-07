@@ -7,17 +7,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Hide Far Deaths: die Todesmeldung eines Spielers, den man in den letzten 30 Sekunden nicht in der Naehe (25 Bloecke) gesehen hat, wird nicht
+ * Chat > Hide Far Deaths: die Todesmeldung eines Spielers, den man in den letzten 30 Sekunden nicht in der Nähe (25 Blöcke) gesehen hat, wird nicht
  * angezeigt. Nicht im Dungeon und nicht in Kuudra - das entscheidet der Aufrufer.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerDeathMessages}, {@code PlayerDeathManager}). Von dort stammen die Regeln: Die Zeile heisst
- * " ☠ Name was killed by Ashfang." ("You" bin ich selbst); jede Sekunde wird gemerkt, wer im Umkreis von 25 Bloecken steht; wer seit mehr als 30 Sekunden
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerDeathMessages}, {@code PlayerDeathManager}). Von dort stammen die Regeln: Die Zeile heißt
+ * " ☠ Name was killed by Ashfang." ("You" bin ich selbst); jede Sekunde wird gemerkt, wer im Umkreis von 25 Blöcken steht; wer seit mehr als 30 Sekunden
  * nicht gesehen wurde (oder nie), dessen Tod geht nicht in den Chat. Die Umsetzung ist eigene Arbeit: Java; {@link ChatFilters} liest die Spieler im Tick
- * und gibt sie hier hinein, der Rest (Zeile lesen, Uhr, Entscheidung) laeuft ohne Spiel.
+ * und gibt sie hier hinein, der Rest (Zeile lesen, Uhr, Entscheidung) läuft ohne Spiel.
  */
 final class FarDeathMessages {
 
-    /** Wie lange ein gesehener Spieler als "in der Naehe" gilt */
+    /** Wie lange ein gesehener Spieler als "in der Nähe" gilt */
     static final long NEAR_MS = 30_000L;
 
     private static final Pattern DEATH = Pattern.compile(" ☠ (\\w+) (.+)");
@@ -28,12 +28,12 @@ final class FarDeathMessages {
         seen.clear();
     }
 
-    /** Der Spieler steht jetzt in der Naehe */
+    /** Der Spieler steht jetzt in der Nähe */
     void seen(String name, long now) {
         if (name != null) seen.put(name, now);
     }
 
-    /** Alte Eintraege wegwerfen, damit die Liste nicht waechst */
+    /** Alte Einträge wegwerfen, damit die Liste nicht wächst */
     void prune(long now) {
         Iterator<Map.Entry<String, Long>> it = seen.entrySet().iterator();
         while (it.hasNext()) {
@@ -41,7 +41,7 @@ final class FarDeathMessages {
         }
     }
 
-    /** Ist die Zeile die Todesmeldung eines Spielers, der nicht in der Naehe war? */
+    /** Ist die Zeile die Todesmeldung eines Spielers, der nicht in der Nähe war? */
     boolean hides(String line, long now) {
         if (!line.startsWith(" ☠ ")) return false;
         Matcher m = DEATH.matcher(line);

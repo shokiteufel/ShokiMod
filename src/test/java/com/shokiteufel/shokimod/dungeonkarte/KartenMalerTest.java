@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Kartenbild: Untergrund, Rand, Raeume und Tueren werden einmal in einen Pixelpuffer gemalt (statt in jedem Bild Flaeche fuer Flaeche zu
- * zeichnen). Hier wird geprueft, dass dabei dasselbe herauskommt wie beim Zeichnen der Flaechen.
+ * Das Kartenbild: Untergrund, Rand, Räume und Türen werden einmal in einen Pixelpuffer gemalt (statt in jedem Bild Fläche für Fläche zu
+ * zeichnen). Hier wird geprüft, dass dabei dasselbe herauskommt wie beim Zeichnen der Flächen.
  */
 class KartenMalerTest {
 
@@ -113,8 +113,8 @@ class KartenMalerTest {
 
     @Test
     void twoHalfTransparentLayersGiveTheSameAsTheirSequentialMix() {
-        // Das Kartenbild legt die Flaechen uebereinander und kommt danach als Ganzes ueber die Welt: Das muss dasselbe sein wie jede Flaeche einzeln
-        // ueber die Welt zu legen. Pruefung an einer deckenden "Welt"
+        // Das Kartenbild legt die Flächen übereinander und kommt danach als Ganzes über die Welt: Das muss dasselbe sein wie jede Fläche einzeln
+        // über die Welt zu legen. Prüfung an einer deckenden "Welt"
         int welt = 0xFF204060;
         int a = 0x80FF0000;
         int b = 0x4000FF00;
@@ -158,7 +158,7 @@ class KartenMalerTest {
 
         KartenLeser.Zelle[] karte = new KartenLeser.Zelle[Raster.PLAETZE];
         for (int i = 0; i < karte.length; i++) karte[i] = new KartenLeser.Zelle(null, null, null, Zustand.UNENTDECKT);
-        // Dieselbe Karte, wie sie schon im Raster steht: nichts aendert sich, der Stand bleibt
+        // Dieselbe Karte, wie sie schon im Raster steht: nichts ändert sich, der Stand bleibt
         karte[0] = new KartenLeser.Zelle(Kachel.Art.RAUM, RaumTyp.NORMAL, null, Zustand.UNENTDECKT);
         raster.vonKarte(karte);
         raster.vonKarte(karte);

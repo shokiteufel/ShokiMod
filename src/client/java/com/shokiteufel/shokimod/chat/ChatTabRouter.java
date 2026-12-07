@@ -6,18 +6,18 @@ package com.shokiteufel.shokimod.chat;
  * <ul>
  *   <li>All: jede Zeile.</li>
  *   <li>General: nur, was ein Spieler geschrieben hat; NPC: das Gegenteil - jede Zeile steht in genau einem von beiden.</li>
- *   <li>Party, Guild, DM: der Chat selbst und die Meldungen des Servers, die zu ihm gehoeren (Einladungen, "joined the guild", Freundschaftsanfragen), wie bei Skysoft.</li>
+ *   <li>Party, Guild, DM: der Chat selbst und die Meldungen des Servers, die zu ihm gehören (Einladungen, "joined the guild", Freundschaftsanfragen), wie bei Skysoft.</li>
  * </ul>
  */
 public final class ChatTabRouter {
 
     /**
      * Was der Custom-Reiter zeigt: ein Schalter je Art. "Public chat" ist, was Spieler an alle schreiben; Party, Guild und Direct zeigen den Chat und die Meldungen des Servers dazu
-     * (wie die eigenen Reiter); Co-op ist der Co-op-Chat; Other ist alles, was kein Spieler schrieb und zu keinem der Chats gehoert (NPC-Dialoge, Drops, Meldungen des Servers).
+     * (wie die eigenen Reiter); Co-op ist der Co-op-Chat; Other ist alles, was kein Spieler schrieb und zu keinem der Chats gehört (NPC-Dialoge, Drops, Meldungen des Servers).
      */
     public record Custom(boolean publicChat, boolean party, boolean guild, boolean direct, boolean coop, boolean other) {
 
-        /** Nichts gewaehlt: der Custom-Reiter zeigt dann keine Zeile */
+        /** Nichts gewählt: der Custom-Reiter zeigt dann keine Zeile */
         public static final Custom NONE = new Custom(false, false, false, false, false, false);
 
         /** Zeigt der Custom-Reiter eine Zeile dieser Art? */

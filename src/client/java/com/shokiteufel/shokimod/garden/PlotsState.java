@@ -4,10 +4,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Welche Plots im Garden gerade befallen sind - der Stand fuer das "Garden Plots Widget".
+ * Welche Plots im Garden gerade befallen sind - der Stand für das "Garden Plots Widget".
  *
  * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code GardenPlotsWidget.updateInfestedFromTab}). Von dort stammt die Quelle: das Widget "Pests" der Tab-Liste mit der Zeile
- * "Plots: 4, 12, 13". Die Umsetzung ist eigene Arbeit: Java, der Stand wird bei jeder Aenderung der Tab-Liste nachgefuehrt (nicht alle drei Sekunden gelesen); steht das
+ * "Plots: 4, 12, 13". Die Umsetzung ist eigene Arbeit: Java, der Stand wird bei jeder Änderung der Tab-Liste nachgeführt (nicht alle drei Sekunden gelesen); steht das
  * Widget nicht in der Liste, bleibt der letzte Stand. Das Lesen selbst steht in {@link PlotGrid#parseInfested}.
  */
 public final class PlotsState {
@@ -18,7 +18,7 @@ public final class PlotsState {
     private PlotsState() {
     }
 
-    /** Die Tab-Liste (ohne Farbcodes) lesen und den Stand nachfuehren */
+    /** Die Tab-Liste (ohne Farbcodes) lesen und den Stand nachführen */
     public static void onTabList(List<String> lines) {
         PlotGrid.Infested read = PlotGrid.parseInfested(lines);
         if (!read.known()) return;

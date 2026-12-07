@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pest timer (2.9.8, Wunsch des Users: "fuer den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert uebernehmen und die Funktion Custom Pest Cooldown - 70 Sekunden bei
+ * Pest timer (2.9.8, Wunsch des Users: "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion Custom Pest Cooldown - 70 Sekunden bei
  * Finnegan mit dem Pest-CD-Perk, 130 ohne den Perk"): die Chatzeilen, die Zeiten, der Zustand und die Warnung. Die Zeilen sind die REGEX-TEST-Zeilen von SkyHanni (PestSpawn).
  */
 class PestTimerTest {
@@ -223,7 +223,7 @@ class PestTimerTest {
         PestTimer.applyReading(new Reading(Kind.SECONDS, 3), NOW, 0L, 5);
         PestTimer.markAlerted();
         assertTrue(PestTimer.alerted());
-        // Ein neuer Cooldown, der laenger ist als die Vorwarnzeit plus zwei Sekunden: gewarnt werden darf wieder
+        // Ein neuer Cooldown, der länger ist als die Vorwarnzeit plus zwei Sekunden: gewarnt werden darf wieder
         PestTimer.applyReading(new Reading(Kind.SECONDS, 100), NOW + 4_000L, 0L, 5);
         assertFalse(PestTimer.alerted());
     }
@@ -232,10 +232,10 @@ class PestTimerTest {
     void theSameCooldownCountingDownDoesNotArmTheAlertAgain() {
         PestTimer.applyReading(new Reading(Kind.SECONDS, 6), NOW, 0L, 5);
         PestTimer.markAlerted();
-        // Zwei Sekunden spaeter meldet das Widget "4s": derselbe Cooldown, kein neuer - es bleibt bei der einen Warnung
+        // Zwei Sekunden später meldet das Widget "4s": derselbe Cooldown, kein neuer - es bleibt bei der einen Warnung
         PestTimer.applyReading(new Reading(Kind.SECONDS, 4), NOW + 2_000L, 0L, 5);
         assertTrue(PestTimer.alerted());
-        // Auch ein Widget, das knapp ueber der Vorwarnzeit liegt (wegen Rundung), gilt noch als derselbe
+        // Auch ein Widget, das knapp über der Vorwarnzeit liegt (wegen Rundung), gilt noch als derselbe
         PestTimer.applyReading(new Reading(Kind.SECONDS, 6), NOW + 2_500L, 0L, 5);
         assertTrue(PestTimer.alerted());
     }

@@ -1,8 +1,8 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Wo ein Rasterplatz auf der 128 x 128 Punkte grossen Leinwand der Karte liegt. Die Masse sind die der Hypixel-Karte: Raeume zu 16 Punkten,
- * dazwischen Fugen von 4 (ein Raum samt Fuge belegt 20 Punkte, sechs Raeume 116). Reine Rechnung, ohne Minecraft.
+ * Wo ein Rasterplatz auf der 128 x 128 Punkte großen Leinwand der Karte liegt. Die Maße sind die der Hypixel-Karte: Räume zu 16 Punkten,
+ * dazwischen Fugen von 4 (ein Raum samt Fuge belegt 20 Punkte, sechs Räume 116). Reine Rechnung, ohne Minecraft.
  */
 public final class KartenGeometrie {
 
@@ -10,22 +10,22 @@ public final class KartenGeometrie {
     public static final int RAUM = 16;
     public static final int FUGE = 4;
     public static final int SCHRITT = RAUM + FUGE;
-    /** Breite einer Tuer, die schmaler ist als die Fuge zwischen zwei Raeumen lang ist */
+    /** Breite einer Tür, die schmaler ist als die Fuge zwischen zwei Räumen lang ist */
     public static final int TUER = 6;
 
     private KartenGeometrie() {
     }
 
     /**
-     * Das Rechteck {x, y, breite, hoehe} eines Rasterplatzes, ohne Verschiebung.
+     * Das Rechteck {x, y, breite, höhe} eines Rasterplatzes, ohne Verschiebung.
      *
-     * @param tuer ob der Platz eine Tuer ist (schmaler und in die Mitte der Fuge gesetzt)
+     * @param tuer ob der Platz eine Tür ist (schmaler und in die Mitte der Fuge gesetzt)
      */
     public static int[] rechteck(int zeile, int spalte, boolean tuer) {
         return rechteck(zeile, spalte, tuer, TUER);
     }
 
-    /** Wie {@link #rechteck(int, int, boolean)}, mit einer Tuerbreite nach Wahl ("Door Width" bei Noamm: 6 bis 10) */
+    /** Wie {@link #rechteck(int, int, boolean)}, mit einer Türbreite nach Wahl ("Door Width" bei Noamm: 6 bis 10) */
     public static int[] rechteck(int zeile, int spalte, boolean tuer, int tuerBreite) {
         boolean zeileGerade = (zeile & 1) == 0;
         boolean spalteGerade = (spalte & 1) == 0;
@@ -33,22 +33,22 @@ public final class KartenGeometrie {
             return new int[] {(spalte / 2) * SCHRITT, (zeile / 2) * SCHRITT, RAUM, RAUM};
         }
         if (zeileGerade) {
-            // zwischen zwei Raeumen nebeneinander
+            // zwischen zwei Räumen nebeneinander
             int x = ((spalte - 1) / 2) * SCHRITT + RAUM;
             int y = (zeile / 2) * SCHRITT;
             return tuer ? new int[] {x, y + (RAUM - tuerBreite) / 2, FUGE, tuerBreite} : new int[] {x, y, FUGE, RAUM};
         }
         if (spalteGerade) {
-            // zwischen zwei Raeumen uebereinander
+            // zwischen zwei Räumen übereinander
             int x = (spalte / 2) * SCHRITT;
             int y = ((zeile - 1) / 2) * SCHRITT + RAUM;
             return tuer ? new int[] {x + (RAUM - tuerBreite) / 2, y, tuerBreite, FUGE} : new int[] {x, y, RAUM, FUGE};
         }
-        // die Kreuzung von vier Raeumen
+        // die Kreuzung von vier Räumen
         return new int[] {((spalte - 1) / 2) * SCHRITT + RAUM, ((zeile - 1) / 2) * SCHRITT + RAUM, FUGE, FUGE};
     }
 
-    /** Das umschliessende Rechteck {links, oben, rechts, unten} aller belegten Plaetze; ohne Plaetze das ganze 6 x 6 grosse Raster */
+    /** Das umschließende Rechteck {links, oben, rechts, unten} aller belegten Plätze; ohne Plätze das ganze 6 x 6 große Raster */
     public static int[] begrenzung(Raster raster) {
         int links = Integer.MAX_VALUE;
         int oben = Integer.MAX_VALUE;
@@ -75,7 +75,7 @@ public final class KartenGeometrie {
     }
 
     /**
-     * Die Ecke, an der Noamm das Raster beginnen laesst: der Anfang aus der Karte von Hypixel, nur eine 5 wird zur 6 (sein Ausgangswert vor
+     * Die Ecke, an der Noamm das Raster beginnen lässt: der Anfang aus der Karte von Hypixel, nur eine 5 wird zur 6 (sein Ausgangswert vor
      * der Eichung ist 5 und gilt als 6: so liegt ein volles Raster von 116 Punkten in den 128 mittig).
      */
     public static int noammEcke(int anfang) {

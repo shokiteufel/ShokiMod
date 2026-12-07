@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Faengt den Klick auf den Nearby-Kasten ab, bevor ihn das offene Fenster bekommt.
+ * Fängt den Klick auf den Nearby-Kasten ab, bevor ihn das offene Fenster bekommt.
  *
  * Hier statt im Screen: Screen deklariert mouseClicked nicht selbst, es ist eine
- * Standardmethode der Schnittstelle - und ausgerechnet das Inventar ueberschreibt
+ * Standardmethode der Schnittstelle - und ausgerechnet das Inventar überschreibt
  * sie. Durch onButton geht dagegen jeder Klick.
  */
 @Mixin(MouseHandler.class)
@@ -22,7 +22,7 @@ public class NearbyClickMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void shokimod$onButton(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        // Nur bei offenem Fenster und nur beim Druecken, nicht beim Loslassen
+        // Nur bei offenem Fenster und nur beim Drücken, nicht beim Loslassen
         if (client.gui.screen() == null || action != 1 || client.getWindow() == null) return;
         // Ist der Kasten aus, wird hier auch nichts umgerechnet
         if (!NearbyOverlay.anyClickable()) return;

@@ -1,7 +1,7 @@
 package com.shokiteufel.shokimod.sprung;
 
 /**
- * Die Farben der Kaesten im Leap Menu, nach {@code LeapMenuRenderer.leapBoxColor} von NoammAddons (CC0). Reine Rechnung auf Ganzzahlen (ARGB).
+ * Die Farben der Kästen im Leap Menu, nach {@code LeapMenuRenderer.leapBoxColor} von NoammAddons (CC0). Reine Rechnung auf Ganzzahlen (ARGB).
  */
 final class SprungFarben {
 
@@ -17,7 +17,7 @@ final class SprungFarben {
     }
 
     /**
-     * Die Farbe eines Kastens, in der Reihenfolge von Noamm: der letzte Tuer-Oeffner, ein Toter, einer im Kern, sonst die gewoehnliche (heller, wenn
+     * Die Farbe eines Kastens, in der Reihenfolge von Noamm: der letzte Tür-Öffner, ein Toter, einer im Kern, sonst die gewöhnliche (heller, wenn
      * der Zeiger darauf steht).
      */
     static int kasten(boolean zeiger, boolean oeffnerMarkieren, boolean istOeffner, boolean totFaerben, boolean tot, boolean kernMarkieren,
@@ -39,7 +39,7 @@ final class SprungFarben {
         return (a & 0xFF000000) | (r << 16) | (g << 8) | bl;
     }
 
-    /** Wie {@code java.awt.Color.brighter()}: jeder Kanal durch 0,7, hoechstens 255; reines Schwarz wird dunkelgrau */
+    /** Wie {@code java.awt.Color.brighter()}: jeder Kanal durch 0,7, höchstens 255; reines Schwarz wird dunkelgrau */
     static int heller(int c) {
         int r = (c >> 16) & 0xFF;
         int g = (c >> 8) & 0xFF;

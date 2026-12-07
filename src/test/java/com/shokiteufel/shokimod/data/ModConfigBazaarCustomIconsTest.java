@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Bazaar > Custom icons: von Haus aus aus, speichern und laden, und es ruht mit dem 26.3-Schalter (der Ordner Bazaar gehoert dazu) */
+/** Bazaar > Custom icons: von Haus aus aus, speichern und laden, und es ruht mit dem 26.3-Schalter (der Ordner Bazaar gehört dazu) */
 class ModConfigBazaarCustomIconsTest {
 
     @Test

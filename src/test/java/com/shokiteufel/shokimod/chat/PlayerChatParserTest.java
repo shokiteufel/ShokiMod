@@ -87,7 +87,7 @@ class PlayerChatParserTest {
 
     @Test
     void aSentenceWithHasInAPlayersMessageIsNotAShowLine() {
-        // "Bob: has [x]" - der Satz steht in der Nachricht, vor "has" beginnt kein neues Stueck
+        // "Bob: has [x]" - der Satz steht in der Nachricht, vor "has" beginnt kein neues Stück
         Parsed p = parse("[58] §7nea89o§7: has [x]");
         assertNotNull(p);
         assertEquals(Kind.ALL, p.kind());
@@ -103,7 +103,7 @@ class PlayerChatParserTest {
         assertEquals("nea89o", plain(p.author()));
         assertEquals("hallooooo", plain(p.message()));
         assertNull(p.level());
-        // Mit einem anderen Doppelpunkt (nicht weiss) ist es nicht diese Zeile
+        // Mit einem anderen Doppelpunkt (nicht weiß) ist es nicht diese Zeile
         assertNull(parse("§bCo-op > §7nea89o§e: hallooooo"));
     }
 

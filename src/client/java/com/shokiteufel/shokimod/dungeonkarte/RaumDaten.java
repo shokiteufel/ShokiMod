@@ -3,7 +3,7 @@ package com.shokiteufel.shokimod.dungeonkarte;
 /**
  * Ein Eintrag der Raumtabelle: Name, Art, wie viele Kacheln der Raum belegt, die Kern-Hashes (einer je Kachel) und was in ihm steckt.
  *
- * @param kacheln wie viele Rasterplaetze der Raum belegt (1x1 = 1, 1x2 = 2, L = 3, 2x2 = 4 ...); 0 = unbekannt
+ * @param kacheln wie viele Rasterplätze der Raum belegt (1x1 = 1, 1x2 = 2, L = 3, 2x2 = 4 ...); 0 = unbekannt
  */
 public record RaumDaten(String name, RaumTyp typ, int kacheln, int[] kerne, int geheimnisse, int crypts) {
 

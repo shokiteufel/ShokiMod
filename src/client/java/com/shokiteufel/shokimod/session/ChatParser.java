@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * Liest aus einer Chatzeile heraus, was gerade passiert ist.
  *
  * Muster wortgleich aus crittermods ChatParser. Der Chat ist die einzige Quelle, die
- * auch die Faenge der Gruppe kennt - im Spiel selbst sieht der Client davon nichts.
+ * auch die Fänge der Gruppe kennt - im Spiel selbst sieht der Client davon nichts.
  */
 public final class ChatParser {
 
@@ -26,7 +26,7 @@ public final class ChatParser {
     private static final Pattern ENTERED =
             Pattern.compile("^(?:\\[[^]]+]\\s*)?(\\w{1,16}) entered Critter Safari!$");
     /**
-     * Von Spielern geschriebene Zeilen. Die muessen aussortiert werden, sonst zaehlt
+     * Von Spielern geschriebene Zeilen. Die müssen aussortiert werden, sonst zählt
      * jemand, der "CAPTURE! Rockmite" in den Partychat schreibt, als Fang.
      */
     private static final Pattern PLAYER_SAID = Pattern.compile(
@@ -50,7 +50,7 @@ public final class ChatParser {
         return PLAYER_SAID.matcher(line).matches();
     }
 
-    /** Farbcodes und eine angehaengte Stueckzahl entfernen */
+    /** Farbcodes und eine angehängte Stückzahl entfernen */
     public static String clean(String raw) {
         String text = raw.replaceAll("§.", "").trim();
         text = text.replaceAll("\\s*(?:\\(\\s*[x×]?\\s*\\d+\\s*\\)|\\[\\s*[x×]?\\s*\\d+\\s*])$", "");

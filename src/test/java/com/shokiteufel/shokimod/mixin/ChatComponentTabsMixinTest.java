@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Einspruenge von Chat Tabs (2.12.10). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel pruefbar ist: Gibt es die Methoden, das Feld des Filters und die
+ * Die Einsprünge von Chat Tabs (2.12.10). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methoden, das Feld des Filters und die
  * Aufrufe in den echten Klassen von 26.3 noch genau so, passen die Beschreibungen im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
  */
 class ChatComponentTabsMixinTest {

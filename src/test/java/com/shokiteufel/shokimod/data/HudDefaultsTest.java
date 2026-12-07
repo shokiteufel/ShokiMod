@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Die Vorgaben des HUDs (Wunsch des Users, 4.12.): Der Untergrund jedes Kastens beginnt bei 0 % ("background soll allgemein standard bei 0% sein"), und der Editor zeigt von Haus aus nur die
- * Kaesten, die gerade an sind ("active only soll standard sein"). Der Baum wird per Reflexion gelesen: Ein Kasten, der spaeter dazukommt, faellt hier auf, wenn er mit etwas anderem beginnt.
+ * Kästen, die gerade an sind ("active only soll standard sein"). Der Baum wird per Reflexion gelesen: Ein Kasten, der später dazukommt, fällt hier auf, wenn er mit etwas anderem beginnt.
  */
 class HudDefaultsTest {
 

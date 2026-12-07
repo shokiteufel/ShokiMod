@@ -7,13 +7,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
 /**
- * Gemerkte Antworten fuer das, was die Oberflaeche in jedem Bild fragt und selten aendert: wie breit ein Text ist, wie er ohne Farbcodes
- * aussieht, welche Teile eine Zelle hat, welches {@link Component} zu einer Zeichenkette gehoert. Ein HUD-Element darf nur neu rechnen,
- * wenn sich an ihm etwas aendert - bei gleichem Text kommt hier dieselbe Antwort ohne neues Objekt zurueck.
+ * Gemerkte Antworten für das, was die Oberfläche in jedem Bild fragt und selten ändert: wie breit ein Text ist, wie er ohne Farbcodes
+ * aussieht, welche Teile eine Zelle hat, welches {@link Component} zu einer Zeichenkette gehört. Ein HUD-Element darf nur neu rechnen,
+ * wenn sich an ihm etwas ändert - bei gleichem Text kommt hier dieselbe Antwort ohne neues Objekt zurück.
  *
- * <p>Nur fuer den Render-Thread (keine Sperren). Die Breiten gelten fuer die Schrift, mit der sie gemessen wurden; ein Wechsel der Schrift
- * (Neuladen der Ressourcen) leert alles, und sonst verfallen sie nach {@link #GUELTIG_NANOS}, damit nach einer Aenderung der Schriftart
- * nichts dauerhaft falsch bleibt. Jede Tabelle ist begrenzt und wird bei Ueberlauf geleert (die naechsten Bilder fuellen sie wieder).
+ * <p>Nur für den Render-Thread (keine Sperren). Die Breiten gelten für die Schrift, mit der sie gemessen wurden; ein Wechsel der Schrift
+ * (Neuladen der Ressourcen) leert alles, und sonst verfallen sie nach {@link #GUELTIG_NANOS}, damit nach einer Änderung der Schriftart
+ * nichts dauerhaft falsch bleibt. Jede Tabelle ist begrenzt und wird bei Überlauf geleert (die nächsten Bilder füllen sie wieder).
  */
 public final class TextCache {
 
@@ -48,7 +48,7 @@ public final class TextCache {
 
     /**
      * Ein einfaches Component zu dieser Zeichenkette, je Zeichenkette nur einmal gebaut (gleiche Zeichenkette, gleiches Objekt). Es wird
-     * geteilt: wer es veraendert (withStyle, append), muss {@link Component#literal} selbst rufen.
+     * geteilt: wer es verändert (withStyle, append), muss {@link Component#literal} selbst rufen.
      */
     public static Component literal(String text) {
         return literal(text, null);
@@ -81,7 +81,7 @@ public final class TextCache {
 
     /**
      * Eine Tabellenzelle "Zahl|Anteil" in ihre zwei Teile zerlegt, je Zelle einmal; ohne Trenner gibt es {@code null}. Das Ergebnis darf nicht
-     * veraendert werden.
+     * verändert werden.
      */
     public static String[] zelle(String zelle, char trenner) {
         int i = zelle.indexOf(trenner);
@@ -95,7 +95,7 @@ public final class TextCache {
         return teile;
     }
 
-    /** Wie viele Eintraege gemerkt sind - fuer die Pruefung, dass die Tabellen begrenzt bleiben */
+    /** Wie viele Einträge gemerkt sind - für die Prüfung, dass die Tabellen begrenzt bleiben */
     static int groesse() {
         int n = BREITEN.size() + OHNE_FARBEN.size() + ZELLEN.size();
         for (HashMap<String, Component> t : TEXTE.values()) n += t.size();
@@ -127,8 +127,8 @@ public final class TextCache {
     }
 
     /**
-     * Farbcodes herausnehmen. Der Umriss wird mit derselben Zeichenkette gezeichnet wie die Schrift; bliebe ein Farbcode darin, waere der Umriss
-     * dort hell statt dunkel. Formatierungscodes (fett, kursiv) bleiben stehen, weil sie die Breite aendern und der Umriss sonst verrutschte.
+     * Farbcodes herausnehmen. Der Umriss wird mit derselben Zeichenkette gezeichnet wie die Schrift; bliebe ein Farbcode darin, wäre der Umriss
+     * dort hell statt dunkel. Formatierungscodes (fett, kursiv) bleiben stehen, weil sie die Breite ändern und der Umriss sonst verrutschte.
      */
     public static String stripColours(String text) {
         if (text == null) return "";

@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Befehle nacheinander, mit einer Sekunde Abstand - ohne Spiel gepruefte Schritte. */
+/** Befehle nacheinander, mit einer Sekunde Abstand - ohne Spiel geprüfte Schritte. */
 class CommandSequenceTest {
 
     private final List<String> sent = new ArrayList<>();

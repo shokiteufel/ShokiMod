@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Die freien Farben der Markierungen (Inventory > Auction house): Ein Platz kann neben Gruen und Gold auch eine Farbe aus dem Farbwaehler tragen. Die festen Farben
- * und ihr Zaehler bleiben, wie sie waren ({@link WindowHighlightsTest}), und eine Hilfe loescht mit {@code clear()} nie die Farben der anderen.
+ * Die freien Farben der Markierungen (Inventory > Auction house): Ein Platz kann neben Grün und Gold auch eine Farbe aus dem Farbwähler tragen. Die festen Farben
+ * und ihr Zähler bleiben, wie sie waren ({@link WindowHighlightsTest}), und eine Hilfe löscht mit {@code clear()} nie die Farben der anderen.
  */
 class WindowHighlightsColourTest {
 
@@ -52,7 +52,7 @@ class WindowHighlightsColourTest {
     void clearingTheFixedKindsKeepsTheFreeColours() {
         WindowHighlights.mark(1, WindowHighlights.GOLD);
         WindowHighlights.markColour(2, 0xFFFFAA00);
-        // So loescht der Basar in jedem Tick, in dem er kein Fenster des Basars sieht: Die Farben des Auktionshauses duerfen dabei nicht verschwinden
+        // So löscht der Basar in jedem Tick, in dem er kein Fenster des Basars sieht: Die Farben des Auktionshauses dürfen dabei nicht verschwinden
         WindowHighlights.clear();
         assertEquals(0, WindowHighlights.count());
         assertEquals(0, WindowHighlights.kindOf(1));
@@ -88,7 +88,7 @@ class WindowHighlightsColourTest {
         assertEquals(0xFF55FF55, WindowHighlights.fillOfColour(0xFF55FF55));
         assertEquals(0xFFFFAA00, WindowHighlights.fillOfColour(0xFFFFAA00));
         assertEquals(0xFF, WindowHighlights.fillOfColour(0xFFFF5555) >>> 24, "deckend, nicht durchscheinend");
-        // Dieselben Farben wie die festen: Sold (55FF55) = Gruen, Underbid (FFAA00) = Gold
+        // Dieselben Farben wie die festen: Sold (55FF55) = Grün, Underbid (FFAA00) = Gold
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF000000 | 0x55FF55));
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GOLD), WindowHighlights.fillOfColour(0xFF000000 | 0xFFAA00));
     }

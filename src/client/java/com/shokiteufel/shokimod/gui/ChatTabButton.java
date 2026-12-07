@@ -12,11 +12,11 @@ import net.minecraft.network.chat.Component;
 import java.util.function.BooleanSupplier;
 
 /**
- * Der Knopf eines Reiters ueber dem Chat (Chat > Chat Tabs, siehe {@code ChatTabs}). Gezeichnet wie die Knoepfe von Quick search (Rahmen, dunkler Grund); der gewaehlte Reiter hat einen
+ * Der Knopf eines Reiters über dem Chat (Chat > Chat Tabs, siehe {@code ChatTabs}). Gezeichnet wie die Knöpfe von Quick search (Rahmen, dunkler Grund); der gewählte Reiter hat einen
  * hellen Rahmen und eine helle Schrift, der unter der Maus einen helleren Grund.
  *
  * <p><b>Ein Klick nimmt dem Eingabefeld des Chats den Fokus nicht:</b> {@link #mouseClicked} tut, was der Knopf soll, und meldet den Klick dann als nicht behandelt - so setzt das Fenster den
- * Fokus nicht auf den Knopf, und wer gerade tippt, tippt weiter (bei Skysoft ist dafuer ein eigener Einsprung noetig).
+ * Fokus nicht auf den Knopf, und wer gerade tippt, tippt weiter (bei Skysoft ist dafür ein eigener Einsprung nötig).
  *
  * <p>Alles, was gezeichnet wird, steht beim Bau fertig in Feldern - im Zeichenaufruf wird nichts gebaut.
  */

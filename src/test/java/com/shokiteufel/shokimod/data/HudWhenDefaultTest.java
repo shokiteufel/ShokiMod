@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Wann ein Kasten erscheint (HUD-Editor: Always, Outside only, Inventory only): Vorgabe je Kasten. Die Karte der Plots steht von Haus aus nur bei offenem Inventar (Wunsch des
- * Users, 28.11.: "standardmaessig nur im Garten und nur wenn das Inventar offen ist"), alle anderen Kaesten immer.
+ * Users, 28.11.: "standardmäßig nur im Garten und nur wenn das Inventar offen ist"), alle anderen Kästen immer.
  */
 class HudWhenDefaultTest {
 

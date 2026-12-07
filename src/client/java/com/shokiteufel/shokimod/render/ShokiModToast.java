@@ -16,7 +16,7 @@ import java.util.List;
  * Einblendung oben rechts, wahlweise mit Item als Symbol.
  *
  * Aufbau nach Skyblockers BasicToast (LGPL-3.0), aber ohne eigene Textur:
- * der Hintergrund wird gefuellt gezeichnet, damit keine Ressourcendatei noetig ist.
+ * der Hintergrund wird gefüllt gezeichnet, damit keine Ressourcendatei nötig ist.
  */
 public class ShokiModToast implements Toast {
 

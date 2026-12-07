@@ -18,39 +18,39 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Die Reichweite eines Deployables, gezeichnet: als Kugel um den Staender (wie die Lootshare-Reichweite, die Angel-Mods um seltene
- * Seekreaturen zeichnen) oder als flacher Ring. Nur der Rand; auf Wunsch faerbt eine Fuellung das Innere der Kugel leicht ein.
+ * Die Reichweite eines Deployables, gezeichnet: als Kugel um den Ständer (wie die Lootshare-Reichweite, die Angel-Mods um seltene
+ * Seekreaturen zeichnen) oder als flacher Ring. Nur der Rand; auf Wunsch färbt eine Füllung das Innere der Kugel leicht ein.
  *
  * Welche es gibt, bestimmt {@link DeployableTimers#rings}: dieselben wie im Zeitkasten, mit der Reichweite der jeweiligen Sorte und
- * keiner im Mineshaft. Die Farbe zeigt, ob man drinsteht: innen in der gewaehlten Farbe, ausserhalb in der zweiten (Vorgabe Weiss).
- * Gemessen wird wie bei der Reichweite selbst, als gerade Strecke von mir zum Staender.
+ * keiner im Mineshaft. Die Farbe zeigt, ob man drinsteht: innen in der gewählten Farbe, außerhalb in der zweiten (Vorgabe Weiß).
+ * Gemessen wird wie bei der Reichweite selbst, als gerade Strecke von mir zum Ständer.
  *
  * Gezeichnet wird als Linienzug und mit Vierecken (Minecrafts Gizmos): Minecrafts fertiger Kreis (Gizmos.circle) hat wenige Ecken und
- * sieht bei 30 Bloecken Radius eckig aus.
+ * sieht bei 30 Blöcken Radius eckig aus.
  */
 public final class DeployableRangeRenderer {
 
     private static final int SEGMENTS = 120;
     private static final float LINE_WIDTH = 2.5f;
-    /** Ein Hauch ueber dem Standpunkt, damit der Strich des flachen Rings nicht in der Platte unter dem Staender verschwindet */
+    /** Ein Hauch über dem Standpunkt, damit der Strich des flachen Rings nicht in der Platte unter dem Ständer verschwindet */
     private static final double LIFT = 0.05;
     private static final int DEFAULT_RGB = 0x55FF55;
     private static final int DEFAULT_OUTSIDE_RGB = 0xFFFFFF;
 
-    /** Die Kugel: Breitenkreise (ohne die Pole) und Laengenkreise von Pol zu Pol, jeder in so viele Stuecke zerlegt */
+    /** Die Kugel: Breitenkreise (ohne die Pole) und Längenkreise von Pol zu Pol, jeder in so viele Stücke zerlegt */
     private static final int STACKS = 16;
     private static final int SLICES = 24;
     private static final int PARALLEL_STEPS = 48;
     private static final int MERIDIAN_STEPS = 32;
-    /** Die Fuellung: Streifen und Keile, je ein Viereck */
+    /** Die Füllung: Streifen und Keile, je ein Viereck */
     private static final int FILL_STACKS = 12;
     private static final int FILL_SLICES = 24;
-    /** Die Fuellung ist ein Fuenftel so deckend wie der Rand */
+    /** Die Füllung ist ein Fünftel so deckend wie der Rand */
     private static final double FILL_FACTOR = 0.2;
     /** Weiter weg als Reichweite plus so viel wird nichts gezeichnet: Man sieht die Kugel dort nicht mehr */
     private static final double CULL_MARGIN = 160.0;
 
-    /** Wie viele Linien und Vierecke das letzte Bild gezeichnet hat - fuer die Pruefung */
+    /** Wie viele Linien und Vierecke das letzte Bild gezeichnet hat - für die Prüfung */
     private static int emitted = 0;
 
     private DeployableRangeRenderer() {
@@ -83,7 +83,7 @@ public final class DeployableRangeRenderer {
         }
     }
 
-    /** Die Farbe des Rands: innen die gewaehlte, ausserhalb der Reichweite die zweite */
+    /** Die Farbe des Rands: innen die gewählte, außerhalb der Reichweite die zweite */
     public static int rimRgb(boolean inside, DeployableHudCategory cfg) {
         return inside ? ColourText.rgb(cfg.ringColour, DEFAULT_RGB) : ColourText.rgb(cfg.ringColourOutside, DEFAULT_OUTSIDE_RGB);
     }
@@ -106,7 +106,7 @@ public final class DeployableRangeRenderer {
         return new Vec3(ring.x() + Math.cos(angle) * ring.range(), ring.y() + LIFT, ring.z() + Math.sin(angle) * ring.range());
     }
 
-    /** Die Kugel: der Rand als Gitternetz, und mit fill != 0 dazu die Fuellung */
+    /** Die Kugel: der Rand als Gitternetz, und mit fill != 0 dazu die Füllung */
     private static void sphere(Vec3 centre, double radius, int rim, int fill, boolean throughWalls) {
         for (int i = 1; i < STACKS; i++) {
             double polar = Math.PI * i / STACKS;
@@ -145,7 +145,7 @@ public final class DeployableRangeRenderer {
         }
     }
 
-    /** Ein Punkt der Kugel: polar vom Nordpol (0) zum Suedpol (PI), azimuth um die senkrechte Achse */
+    /** Ein Punkt der Kugel: polar vom Nordpol (0) zum Südpol (PI), azimuth um die senkrechte Achse */
     private static Vec3 onSphere(Vec3 centre, double radius, double polar, double azimuth) {
         double ring = Math.sin(polar) * radius;
         return new Vec3(centre.x + Math.cos(azimuth) * ring, centre.y + Math.cos(polar) * radius, centre.z + Math.sin(azimuth) * ring);

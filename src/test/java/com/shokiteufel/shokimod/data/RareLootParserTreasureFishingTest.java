@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Meldung des Users (19.11.): Beim Treasure-Fischen gehen die Shards nicht in den Tracker. Hypixel meldet sie als "GOOD CATCH! You caught a
- * Stingray Shard x3!" (auch GREAT und OUTSTANDING), mit der Menge hinter dem Namen und manchmal einem Zaehler "(2)".
+ * Stingray Shard x3!" (auch GREAT und OUTSTANDING), mit der Menge hinter dem Namen und manchmal einem Zähler "(2)".
  */
 class RareLootParserTreasureFishingTest {
 

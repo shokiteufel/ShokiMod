@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * "Show over Name": der Text ueber dem Besucher - seine gewaehlten Belohnungen in Gold, durch Komma getrennt.
+ * "Show over Name": der Text über dem Besucher - seine gewählten Belohnungen in Gold, durch Komma getrennt.
  */
 class VisitorRewardNamesTest {
 

@@ -15,21 +15,21 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Zeile als Stuecke mit Stil: einlesen, den Text mit Farbcodes zurueckgeben, umschreiben - und dabei Klick und Hover behalten. */
+/** Die Zeile als Stücke mit Stil: einlesen, den Text mit Farbcodes zurückgeben, umschreiben - und dabei Klick und Hover behalten. */
 class StyledTextTest {
 
     @Test
     void legacyTextIsReadAndWrittenBackInNormalForm() {
         StyledText t = StyledText.ofLegacy("§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168%)");
         assertEquals("PET DROP! Baby Yeti (+168%)", t.plain());
-        // Ein Code steht nur, wo sich der Stil aendert; eine Farbe loescht die Formate davor von selbst
+        // Ein Code steht nur, wo sich der Stil ändert; eine Farbe löscht die Formate davor von selbst
         assertEquals("§6§lPET DROP! §5Baby Yeti §b(+168%)", t.legacy());
     }
 
     @Test
     void aResetBetweenTwoStylesIsKeptWhereTheNextStyleHasNoColour() {
         assertEquals("§lbold§r plain", StyledText.ofLegacy("§lbold§r plain").legacy());
-        // Ein Format kommt dazu: ohne Farbe geht ein Zuruecksetzen voraus, danach stehen beide Formate
+        // Ein Format kommt dazu: ohne Farbe geht ein Zurücksetzen voraus, danach stehen beide Formate
         assertEquals("§lbold§r§l§oitalic", StyledText.ofLegacy("§lbold§oitalic").legacy());
         assertEquals("§aone §rtwo", StyledText.ofLegacy("§aone §rtwo").legacy());
     }
@@ -58,7 +58,7 @@ class StyledTextTest {
                 .append(Component.literal("c").withStyle(ChatFormatting.GREEN));
         StyledText t = StyledText.of(root);
         assertEquals("a b c", t.plain());
-        // Die Teile erben vom Kopf (rot), nicht voneinander: der zweite ist rot und fett, der dritte gruen ohne Fett
+        // Die Teile erben vom Kopf (rot), nicht voneinander: der zweite ist rot und fett, der dritte grün ohne Fett
         assertEquals("§ca §c§lb §ac", t.legacy());
     }
 

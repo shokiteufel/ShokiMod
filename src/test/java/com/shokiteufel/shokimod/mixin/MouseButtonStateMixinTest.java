@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shortcuts auf einer Maustaste (2.9.4): Das Mixin laesst sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel pruefbar ist und bei einer neuen
+ * Shortcuts auf einer Maustaste (2.9.4): Das Mixin lässt sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer neuen
  * Fassung als Erstes bricht: Gibt es {@code MouseHandler.onButton} in der echten Klasse noch genau so, passt die Beschreibung im Mixin dazu (ein Fehler dort ist der
  * "Invalid descriptor", der 2.1.5 den Start abbrach), und steht die Datei in einer Konfiguration, die nicht zwingend ist.
  */

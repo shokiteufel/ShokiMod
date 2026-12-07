@@ -19,14 +19,14 @@ import net.minecraft.world.item.ItemStack;
 import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.*;
 
 /**
- * Zeichnet die Funny Map: Raeume und Tueren in den Farben der Einstellungen, darin Haekchen, Geheimnisse oder Namen, darueber die Spieler
- * mit ihren Koepfen. Die Leinwand ist 128 Punkte breit wie die Karte von Hypixel und NoammAddons; mit dessen Lage und Groesse legt sie sich
- * deckend ueber seine Karte, und mit seinen Einstellungen sieht sie so aus wie seine ({@link KartenEinstellungen}).
+ * Zeichnet die Funny Map: Räume und Türen in den Farben der Einstellungen, darin Häkchen, Geheimnisse oder Namen, darüber die Spieler
+ * mit ihren Köpfen. Die Leinwand ist 128 Punkte breit wie die Karte von Hypixel und NoammAddons; mit dessen Lage und Größe legt sie sich
+ * deckend über seine Karte, und mit seinen Einstellungen sieht sie so aus wie seine ({@link KartenEinstellungen}).
  *
- * <p>Was sich nur bei einer Aenderung veraendert, wird nur dann gerechnet und gemalt: Untergrund, Rand, Raeume und Tueren sind ein Bild
- * ({@link KartenBild}, neu gemalt bei einer Aenderung des Rasters, der Einstellungen oder der Verschiebung); Lage der Namen, Breiten und Zeilen
+ * <p>Was sich nur bei einer Änderung verändert, wird nur dann gerechnet und gemalt: Untergrund, Rand, Räume und Türen sind ein Bild
+ * ({@link KartenBild}, neu gemalt bei einer Änderung des Rasters, der Einstellungen oder der Verschiebung); Lage der Namen, Breiten und Zeilen
  * stehen je Raumliste fertig da ({@link RaumAnzeige}); die Verschiebung des Rasters und die Zeile unter der Karte gelten, bis sich das Raster
- * aendert. Je Bild bleiben die Zeichenaufrufe fuer Haekchen, Texte und Spieler - sie liegen auf der Karte und wandern oder wechseln mit dem Spiel.
+ * ändert. Je Bild bleiben die Zeichenaufrufe für Häkchen, Texte und Spieler - sie liegen auf der Karte und wandern oder wechseln mit dem Spiel.
  */
 public final class FunnyKarteHud {
 
@@ -35,7 +35,7 @@ public final class FunnyKarteHud {
     private static final int ROT = 0xFFFF0000;
     private static final int GRAU = 0xFFAAAAAA;
 
-    /** Haekchen und Pfeil: die Bilder von NoammAddons (CC0), je Haekchen ein Zeichenaufruf statt zehn kleiner Flaechen */
+    /** Häkchen und Pfeil: die Bilder von NoammAddons (CC0), je Häkchen ein Zeichenaufruf statt zehn kleiner Flächen */
     private static final Identifier HAKEN_GRUEN = bild("checkmarks/green_check.png");
     private static final Identifier HAKEN_WEISS = bild("checkmarks/white_check.png");
     private static final Identifier KREUZ = bild("checkmarks/cross.png");
@@ -66,7 +66,7 @@ public final class FunnyKarteHud {
         float x = noamm != null ? noamm.x() : c.x;
         float y = noamm != null ? noamm.y() : c.y;
         float s = noamm != null ? noamm.scale() : c.scale;
-        // Mit Noamms Lage gilt auch sein Umrechnungsfaktor: seine Koordinaten stehen in einer Referenzaufloesung von 960 x 540, nicht in GUI-Punkten
+        // Mit Noamms Lage gilt auch sein Umrechnungsfaktor: seine Koordinaten stehen in einer Referenzauflösung von 960 x 540, nicht in GUI-Punkten
         boolean zeile = e.janein(EXTRA_INFO);
         int hoehe = zeile ? HOEHE_MIT_ZEILE : HOEHE;
         float referenz = noamm != null
@@ -82,7 +82,7 @@ public final class FunnyKarteHud {
         KartenLeser.Kalibrierung kal = noamm != null ? FunnyKarte.kalibrierung() : null;
         int[] versch = verschiebung(raster, kal);
 
-        // Untergrund, Rand, Raeume und Tueren: ein Bild, nur bei einer Aenderung neu gemalt. Geht das nicht, wie frueher Flaeche fuer Flaeche
+        // Untergrund, Rand, Räume und Türen: ein Bild, nur bei einer Änderung neu gemalt. Geht das nicht, wie früher Fläche für Fläche
         if (!KartenBild.zeichnen(g, raster, versch, e, hoehe)) einzeln(g, raster, versch, e, hoehe);
 
         inhalt(g, font, raster, versch, e);
@@ -97,10 +97,10 @@ public final class FunnyKarteHud {
     // ------------------------------------------------------------------ Leap Menu (Map-Modus)
 
     /**
-     * Die Karte fuer das Leap Menu im Map-Modus: auf der Leinwand (128 Punkte) bei der Matrix des Aufrufers, mit allen Spielern - auch wenn
-     * "Show Players" aus ist, denn man klickt ihre Koepfe an. Ohne die Zeile unter der Karte und unabhaengig davon, wo das HUD die Karte zeigt.
+     * Die Karte für das Leap Menu im Map-Modus: auf der Leinwand (128 Punkte) bei der Matrix des Aufrufers, mit allen Spielern - auch wenn
+     * "Show Players" aus ist, denn man klickt ihre Köpfe an. Ohne die Zeile unter der Karte und unabhängig davon, wo das HUD die Karte zeigt.
      *
-     * @return die Verschiebung des Rasters auf der Leinwand (fuer {@link #punktDesSpielers})
+     * @return die Verschiebung des Rasters auf der Leinwand (für {@link #punktDesSpielers})
      */
     public static int[] zeichneFuerSprung(GuiGraphicsExtractor g) {
         FunnyMapCategory c = ModConfig.INSTANCE.ikohS.dungeon.funnyMap;
@@ -145,7 +145,7 @@ public final class FunnyKarteHud {
     private static int verschKy = Integer.MIN_VALUE;
     private static int[] verschWert = {0, 0};
 
-    /** Wo das Raster auf der Leinwand beginnt - gerechnet nur, wenn sich das Raster oder die Ecke aus der Karte aendert, nicht in jedem Bild */
+    /** Wo das Raster auf der Leinwand beginnt - gerechnet nur, wenn sich das Raster oder die Ecke aus der Karte ändert, nicht in jedem Bild */
     private static int[] verschiebung(Raster raster, KartenLeser.Kalibrierung kal) {
         int kx = kal == null ? Integer.MIN_VALUE : kal.startX();
         int ky = kal == null ? Integer.MIN_VALUE : kal.startY();
@@ -161,9 +161,9 @@ public final class FunnyKarteHud {
         return verschWert;
     }
 
-    // ------------------------------------------------------------------ Raeume und Tueren (Rueckfall: einzeln gezeichnet)
+    // ------------------------------------------------------------------ Räume und Türen (Rückfall: einzeln gezeichnet)
 
-    /** Der Weg ohne Kartenbild: Untergrund, Rand und jede belegte Kachel als eigene Flaeche - nur wenn die Textur nicht zu haben war */
+    /** Der Weg ohne Kartenbild: Untergrund, Rand und jede belegte Kachel als eigene Fläche - nur wenn die Textur nicht zu haben war */
     private static void einzeln(GuiGraphicsExtractor g, Raster raster, int[] versch, KartenEinstellungen e, int hoehe) {
         // Untergrund und Rand: Farbe und Dicke nach den Einstellungen ("Map Background Color", "Map Border Color", "Border Thickness")
         int rand = e.farbe(BORDER_COLOR);
@@ -185,12 +185,12 @@ public final class FunnyKarteHud {
         }
     }
 
-    // ------------------------------------------------------------------ Haekchen, Geheimnisse, Namen
+    // ------------------------------------------------------------------ Häkchen, Geheimnisse, Namen
 
-    /** Haekchen, Geheimnisse oder Namen je Raum - an der Stelle, die "Center Checkmark/Text" bestimmt */
+    /** Häkchen, Geheimnisse oder Namen je Raum - an der Stelle, die "Center Checkmark/Text" bestimmt */
     private static void inhalt(GuiGraphicsExtractor g, Font font, Raster raster, int[] versch, KartenEinstellungen e) {
         java.util.List<Raster.Raum> raeume = raster.raeume();
-        // Die Anzeigedaten gelten, solange die Raumliste dieselbe ist (sie wird nur bei einer Aenderung des Rasters neu gerechnet)
+        // Die Anzeigedaten gelten, solange die Raumliste dieselbe ist (sie wird nur bei einer Änderung des Rasters neu gerechnet)
         if (raeume != anzeigenListe || font != anzeigenSchrift) {
             ANZEIGEN.clear();
             anzeigenListe = raeume;
@@ -216,7 +216,7 @@ public final class FunnyKarteHud {
             float mitteY = a.mitteY;
             int farbe = zustandsfarbe(raum.zustand());
 
-            // Stil 4 ("Secrets + Puzzle Name"): Puzzles und Raeume ohne Geheimnisse zeigen den Namen, alle anderen die Geheimnisse
+            // Stil 4 ("Secrets + Puzzle Name"): Puzzles und Räume ohne Geheimnisse zeigen den Namen, alle anderen die Geheimnisse
             int wirksam = stil == 4 ? (daten.typ() == RaumTyp.PUZZLE || daten.geheimnisse() == 0 ? 2 : 1) : stil;
             switch (wirksam) {
                 case 0 -> haekchen(g, raum.zustand(), mitteX, mitteY, haekchenGroesse, unbekanntVerbergen);
@@ -246,7 +246,7 @@ public final class FunnyKarteHud {
         int zeilen = worte.length + (geheimnisse ? 1 : 0);
 
         // Wie bei Noamm: mit "Limit Room Name Size" schrumpft der Text, bis die breiteste Zeile und alle Zeilen in den Raum passen (nicht unter
-        // 0,39, nicht ueber den eingestellten Wert); ohne die Einstellung gilt der eingestellte Wert, auch wenn der Name ueber den Raum ragt
+        // 0,39, nicht über den eingestellten Wert); ohne die Einstellung gilt der eingestellte Wert, auch wenn der Name über den Raum ragt
         float massstab = grundMassstab;
         if (begrenzen) {
             int[] platz = a.platz;
@@ -268,8 +268,8 @@ public final class FunnyKarteHud {
     }
 
     /**
-     * Was sich an der Anzeige eines Raums nicht aendert, solange Raumliste und Schrift dieselben sind: die Worte seines Namens, ihre breiteste
-     * Breite, der Platz des Raums, wo seine Mitte liegt und der Text "3/9" der Geheimnisse (neu nur, wenn sich die Zahl aendert).
+     * Was sich an der Anzeige eines Raums nicht ändert, solange Raumliste und Schrift dieselben sind: die Worte seines Namens, ihre breiteste
+     * Breite, der Platz des Raums, wo seine Mitte liegt und der Text "3/9" der Geheimnisse (neu nur, wenn sich die Zahl ändert).
      */
     private static final class RaumAnzeige {
         final String[] worte;
@@ -277,7 +277,7 @@ public final class FunnyKarteHud {
         final int[] platz;
         private final java.util.List<Integer> plaetze;
 
-        // Die Mitte in Leinwandpunkten, gerechnet fuer eine Verschiebung und eine Einstellung
+        // Die Mitte in Leinwandpunkten, gerechnet für eine Verschiebung und eine Einstellung
         private int mitteV0 = Integer.MIN_VALUE;
         private int mitteV1 = Integer.MIN_VALUE;
         private boolean mitteMittig;
@@ -296,7 +296,7 @@ public final class FunnyKarteHud {
             this.plaetze = raum.plaetze();
         }
 
-        /** Die x-Mitte; rechnet die Stelle neu, wenn sich Verschiebung oder Einstellung geaendert haben (y steht danach in {@link #mitteY}) */
+        /** Die x-Mitte; rechnet die Stelle neu, wenn sich Verschiebung oder Einstellung geändert haben (y steht danach in {@link #mitteY}) */
         float mitteX(Raster.Raum raum, int[] versch, boolean mittig) {
             if (versch[0] != mitteV0 || versch[1] != mitteV1 || mittig != mitteMittig) {
                 int[] stelle = RaumMitte.stelle(plaetze, mittig);
@@ -309,7 +309,7 @@ public final class FunnyKarteHud {
             return mitteX;
         }
 
-        /** "3/9": schon gefunden von allen; ein fertiger (gruener) Raum hat alle, einer ohne bekannten Stand null - wie bei Noamm */
+        /** "3/9": schon gefunden von allen; ein fertiger (grüner) Raum hat alle, einer ohne bekannten Stand null - wie bei Noamm */
         String geheimnisse(Raster.Raum raum, RaumDaten daten) {
             int gesamt = daten.geheimnisse();
             int gefunden = raum.zustand() == Zustand.GRUEN ? gesamt : Math.max(0, FunnyKarte.gefundenIn(raum));
@@ -335,7 +335,7 @@ public final class FunnyKarteHud {
         return a;
     }
 
-    /** Breite und Hoehe des Raums in Punkten: das umschliessende Rechteck seiner Plaetze */
+    /** Breite und Höhe des Raums in Punkten: das umschließende Rechteck seiner Plätze */
     private static int[] platzDesRaums(Raster.Raum raum) {
         int links = Integer.MAX_VALUE;
         int oben = Integer.MAX_VALUE;
@@ -360,7 +360,7 @@ public final class FunnyKarteHud {
         g.pose().popMatrix();
     }
 
-    // ------------------------------------------------------------------ Haekchen
+    // ------------------------------------------------------------------ Häkchen
 
     private static void haekchen(GuiGraphicsExtractor g, Zustand z, float cx, float cy, float groesse, boolean unbekanntVerbergen) {
         Identifier bild = switch (z) {
@@ -413,7 +413,7 @@ public final class FunnyKarteHud {
         }
     }
 
-    /** Das Bild eines Mitspielers aus der Spielerliste, hoechstens alle zwei Sekunden neu gelesen (es aendert sich selten) */
+    /** Das Bild eines Mitspielers aus der Spielerliste, höchstens alle zwei Sekunden neu gelesen (es ändert sich selten) */
     private static PlayerSkin haut(Minecraft client, Mitspieler.Eintrag t, long jetzt) {
         if (t.haut instanceof PlayerSkin s && jetzt - t.hautGelesen < 2_000_000_000L) return s;
         if (client.getConnection() == null) return t.haut instanceof PlayerSkin s ? s : null;
@@ -441,17 +441,17 @@ public final class FunnyKarteHud {
 
     /**
      * Ein Spieler auf der Karte, wie bei Noamm: sein Kopf (12 Punkte) in einem Rahmen (14), mit der Blickrichtung nach oben gedreht (Norden ist
-     * oben), dazu auf Wunsch sein Name darunter. "Vanilla Head Marker" ersetzt den eigenen Kopf durch den Pfeil der gewoehnlichen Karte.
+     * oben), dazu auf Wunsch sein Name darunter. "Vanilla Head Marker" ersetzt den eigenen Kopf durch den Pfeil der gewöhnlichen Karte.
      */
     private static void kopf(GuiGraphicsExtractor g, Font font, int[] versch, AbstractClientPlayer p, boolean selbst, Minecraft client, KartenEinstellungen e) {
         float px = versch[0] + KartenGeometrie.weltZuLeinwand(p.getX());
         float py = versch[1] + KartenGeometrie.weltZuLeinwand(p.getZ());
-        // ausserhalb der Leinwand (Boss-Raum, weit weg) gibt es nichts zu zeigen
+        // außerhalb der Leinwand (Boss-Raum, weit weg) gibt es nichts zu zeigen
         if (px < 0 || py < 0 || px > KartenGeometrie.LEINWAND || py > KartenGeometrie.LEINWAND) return;
         markieren(g, font, px, py, Math.toRadians(p.getYRot() + 180f), spielername(p), p.getSkin(), selbst, client, e);
     }
 
-    /** Ein Spieler an einem Ort der Leinwand: Kopf (oder Pfeil) mit Rahmen, gedreht, dazu auf Wunsch der Name - fuer geladene und ferne Spieler gleich */
+    /** Ein Spieler an einem Ort der Leinwand: Kopf (oder Pfeil) mit Rahmen, gedreht, dazu auf Wunsch der Name - für geladene und ferne Spieler gleich */
     private static void markieren(GuiGraphicsExtractor g, Font font, float px, float py, double gier, String name, PlayerSkin haut,
                                   boolean selbst, Minecraft client, KartenEinstellungen e) {
         Integer klasse = DungeonKlassen.farbe(name);
@@ -461,7 +461,7 @@ public final class FunnyKarteHud {
         g.pose().scale(e.komma(HEAD_SCALE), e.komma(HEAD_SCALE));
 
         if (selbst && e.janein(VANILLA_MARKER)) {
-            // Der Pfeil von NoammAddons (7 mal 7, schwarzer Rand, heller Kern), auf 12 Punkte gezogen und in der gewaehlten Farbe getoent
+            // Der Pfeil von NoammAddons (7 mal 7, schwarzer Rand, heller Kern), auf 12 Punkte gezogen und in der gewählten Farbe getönt
             g.blit(RenderPipelines.GUI_TEXTURED, PFEIL, -6, -6, 0f, 0f, 12, 12, 12, 12, e.farbe(VANILLA_MARKER_COLOR));
         } else {
             int rahmen = e.janein(HEAD_BORDER_CLASS) && klasse != null ? 0xFF000000 | klasse : e.farbe(HEAD_BORDER);
@@ -485,11 +485,11 @@ public final class FunnyKarteHud {
     private static ItemStack sprungStueck;
     private static boolean sprungErgebnis;
 
-    /** Haelt man einen Sprung ("Spirit Leap", "Infinileap", die Faehigkeit des Geistes)? Dann zeigt "Holding Leap" die Namen */
+    /** Hält man einen Sprung ("Spirit Leap", "Infinileap", die Fähigkeit des Geistes)? Dann zeigt "Holding Leap" die Namen */
     private static boolean haeltSprung(Minecraft client) {
         if (client.player == null) return false;
         ItemStack hand = client.player.getMainHandItem();
-        // Dasselbe Stueck in der Hand: dieselbe Antwort (die Kennung aus den Daten des Stuecks zu lesen kostet jedes Mal)
+        // Dasselbe Stück in der Hand: dieselbe Antwort (die Kennung aus den Daten des Stücks zu lesen kostet jedes Mal)
         if (hand != sprungStueck) {
             String id = ItemChanges.countedId(hand);
             sprungErgebnis = "SPIRIT_LEAP".equals(id) || "INFINITE_SPIRIT_LEAP".equals(id) || "HAUNT_ABILITY".equals(id);
@@ -505,7 +505,7 @@ public final class FunnyKarteHud {
     private static String zeileText = "";
 
     private static void zusatzzeile(GuiGraphicsExtractor g, Font font, Raster raster, int hoehe) {
-        // Die Zeile gilt, bis sich das Raster aendert
+        // Die Zeile gilt, bis sich das Raster ändert
         if (raster != zeileRaster || raster.stand() != zeileStand) {
             int[] raeume = raster.zaehleRaeume();
             zeileText = "Secrets " + raster.geheimnisse() + (raeume[1] > 0 ? "  |  ? " + raeume[1] : "");

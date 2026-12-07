@@ -1,11 +1,11 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Der Abgleich der Karteneinstellungen zwischen NoammAddons und der Funny Map in beide Richtungen: Aendert sich bei Noamm etwas, folgt die Funny
- * Map; aendert man bei der Funny Map etwas, folgt Noamm. Zu Beginn gilt, was bei Noamm steht.
+ * Der Abgleich der Karteneinstellungen zwischen NoammAddons und der Funny Map in beide Richtungen: Ändert sich bei Noamm etwas, folgt die Funny
+ * Map; ändert man bei der Funny Map etwas, folgt Noamm. Zu Beginn gilt, was bei Noamm steht.
  *
  * Der Abgleich merkt sich, wie beide Seiten beim letzten Mal aussahen ({@code letzterNoamm}, {@code letzterEigener}) und vergleicht jede Seite
- * mit ihrem eigenen Stand von damals. So gilt als "geaendert", was jemand geaendert hat - nicht, was durch Rundung zwischen den beiden Seiten
+ * mit ihrem eigenen Stand von damals. So gilt als "geändert", was jemand geändert hat - nicht, was durch Rundung zwischen den beiden Seiten
  * abweicht (die Funny Map hat manche Werte als ganze Zahl, Noamm als Zahl mit Komma). Reine Rechnung, ohne Minecraft.
  */
 public final class KartenAbgleich {
@@ -13,7 +13,7 @@ public final class KartenAbgleich {
     private KartenAbgleich() {
     }
 
-    /** Alle Einstellungen der Karte samt Lage (x, y und Groesse der Anzeige) */
+    /** Alle Einstellungen der Karte samt Lage (x, y und Größe der Anzeige) */
     public record Stand(KartenEinstellungen einstellungen, float x, float y, float scale) {
         boolean gleich(Stand anderer) {
             return anderer != null
@@ -23,16 +23,16 @@ public final class KartenAbgleich {
     }
 
     public enum Richtung {
-        /** Nichts hat sich geaendert */
+        /** Nichts hat sich geändert */
         NICHTS,
-        /** Bei Noamm hat sich etwas geaendert (oder es ist der Anfang): die Funny Map uebernimmt */
+        /** Bei Noamm hat sich etwas geändert (oder es ist der Anfang): die Funny Map übernimmt */
         NOAMM_NACH_UNS,
-        /** Bei der Funny Map hat sich etwas geaendert: Noamm bekommt es */
+        /** Bei der Funny Map hat sich etwas geändert: Noamm bekommt es */
         UNS_NACH_NOAMM
     }
 
     /**
-     * Was ist zu tun? Am Anfang (noch nichts gemerkt) gilt Noamm. Haben sich beide Seiten im selben Augenblick geaendert, gewinnt Noamm: Dort stehen
+     * Was ist zu tun? Am Anfang (noch nichts gemerkt) gilt Noamm. Haben sich beide Seiten im selben Augenblick geändert, gewinnt Noamm: Dort stehen
      * die Einstellungen, die man zuerst hatte.
      */
     public static Richtung entscheide(Stand letzterNoamm, Stand letzterEigener, Stand noammJetzt, Stand eigenerJetzt) {

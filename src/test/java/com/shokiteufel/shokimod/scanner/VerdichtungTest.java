@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (19.11.): Seit dem neuen Personal Compactor zaehlt der Profit Tracker dieselbe Kohle zweimal - als Coal x835k und als
- * Enchanted Coal x4.441. Die Zeilen "COMPACT! You found an Enchanted Coal!" gehoeren NICHT zum Compactor, sondern zur Verzauberung Compact der
- * Spitzhacke (kleine Chance auf die Enchanted-Form des abgebauten Stuecks): ein echter Fund, ein Stueck je Zeile. Die Zahlen sind aus seinem
+ * Meldung des Users (19.11.): Seit dem neuen Personal Compactor zählt der Profit Tracker dieselbe Kohle zweimal - als Coal x835k und als
+ * Enchanted Coal x4.441. Die Zeilen "COMPACT! You found an Enchanted Coal!" gehören NICHT zum Compactor, sondern zur Verzauberung Compact der
+ * Spitzhacke (kleine Chance auf die Enchanted-Form des abgebauten Stücks): ein echter Fund, ein Stück je Zeile. Die Zahlen sind aus seinem
  * latest.log vom 19.11.
  */
 class VerdichtungTest {
@@ -55,19 +55,19 @@ class VerdichtungTest {
         return new Verdichtung.Eintrag(List.of(id), sekunden * S);
     }
 
-    /** Zaehlen, ohne zu verbrauchen: auf einer Kopie */
+    /** Zählen, ohne zu verbrauchen: auf einer Kopie */
     private static int funde(List<Verdichtung.Eintrag> e, List<String> ids, long von, long bis) {
         return Verdichtung.nimmFunde(e == null ? null : new java.util.ArrayList<>(e), ids, von, bis, Integer.MAX_VALUE);
     }
 
     @Test
     void aLineBelongsToExactlyOneSackMessage() {
-        // Zwei Meldungen, deren Fenster sich in der Naht ueberlappen: Die Zeile bei 100 s liegt in beiden, zaehlt aber nur einmal
+        // Zwei Meldungen, deren Fenster sich in der Naht überlappen: Die Zeile bei 100 s liegt in beiden, zählt aber nur einmal
         java.util.ArrayList<Verdichtung.Eintrag> e = new java.util.ArrayList<>(List.of(
                 zeile("ENCHANTED_HARD_STONE", 90), zeile("ENCHANTED_HARD_STONE", 100), zeile("ENCHANTED_HARD_STONE", 120)));
         List<String> ids = List.of("ENCHANTED_HARD_STONE");
         int erste = Verdichtung.nimmFunde(e, ids, 65 * S, 103 * S, 50);     // Meldung bei 95 s, Fenster 30 s, 8 s davor, 3 s danach... bis 103 s
-        int zweite = Verdichtung.nimmFunde(e, ids, 90 * S, 133 * S, 50);    // naechste Meldung bei 125 s: reicht bis 90 s zurueck
+        int zweite = Verdichtung.nimmFunde(e, ids, 90 * S, 133 * S, 50);    // nächste Meldung bei 125 s: reicht bis 90 s zurück
         assertEquals(2, erste, "die Zeilen bei 90 und 100 s");
         assertEquals(1, zweite, "nur die bei 120 s: die beiden anderen sind schon gezaehlt");
         assertEquals(3, erste + zweite, "zusammen genau so viele wie Zeilen");
@@ -171,13 +171,13 @@ class VerdichtungTest {
 
     @Test
     void aSmallMinusOnlyCoversWhatItCanHold() {
-        // 100 Coal reichen hoechstens fuer ein paar Stueck: von zehn Enchanted Coal gelten nur fuenf als verdichtet, der Rest bleibt ein Fund
+        // 100 Coal reichen höchstens für ein paar Stück: von zehn Enchanted Coal gelten nur fünf als verdichtet, der Rest bleibt ein Fund
         assertEquals(5, Verdichtung.aus("Enchanted Coal", 10, 0, minus("Coal", 100)));
     }
 
     @Test
     void theRawItemsOfTheCompactedPiecesComeOffTheTracker() {
-        // 191 Enchanted Coal verdichtet; im Minus 30.560 Coal und 37.696 Hard Stone: nur die Coal gehen fuer die Enchanted Coal ab
+        // 191 Enchanted Coal verdichtet; im Minus 30.560 Coal und 37.696 Hard Stone: nur die Coal gehen für die Enchanted Coal ab
         List<Verdichtung.Entnommen> entfernt = minus("Coal", 30_560, "Hard Stone", 37_696);
         int[] uebrig = {30_560, 37_696};
         List<Verdichtung.Entnommen> roh = Verdichtung.rohwareFuer("Enchanted Coal", 191, uebrig, entfernt);
@@ -188,7 +188,7 @@ class VerdichtungTest {
 
     @Test
     void theRawItemsAreCappedByTheBiggestRecipe() {
-        // Nimmt der Spieler nebenbei 100.000 Coal aus dem Sack, gehen fuer drei verdichtete Stuecke hoechstens 3 mal 576 ab
+        // Nimmt der Spieler nebenbei 100.000 Coal aus dem Sack, gehen für drei verdichtete Stücke höchstens 3 mal 576 ab
         int[] uebrig = {100_000};
         List<Verdichtung.Entnommen> roh = Verdichtung.rohwareFuer("Enchanted Coal", 3, uebrig, minus("Coal", 100_000));
         assertEquals(List.of(new Verdichtung.Entnommen("Coal", 1_728)), roh);
@@ -197,7 +197,7 @@ class VerdichtungTest {
 
     @Test
     void twoPiecesShareOneWithdrawalOnlyOnce() {
-        // Enchanted Coal und ein zweiter Posten derselben Rohware: die Entnahme reicht nicht fuer beide ganz
+        // Enchanted Coal und ein zweiter Posten derselben Rohware: die Entnahme reicht nicht für beide ganz
         int[] uebrig = {1_000};
         List<Verdichtung.Entnommen> erster = Verdichtung.rohwareFuer("Enchanted Coal", 1, uebrig, minus("Coal", 1_000));
         List<Verdichtung.Entnommen> zweiter = Verdichtung.rohwareFuer("Enchanted Coal", 1, uebrig, minus("Coal", 1_000));

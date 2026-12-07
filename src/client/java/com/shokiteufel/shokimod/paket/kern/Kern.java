@@ -14,14 +14,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Kern: baut aus dem Paketstrom einen Inventarspiegel und ordnet jede Aenderung einer Ursache zu.
+ * Der Kern: baut aus dem Paketstrom einen Inventarspiegel und ordnet jede Änderung einer Ursache zu.
  *
  * <p>Ersetzt das Abtasten des Client-Inventars (Vergleich je Tick mit Wartezeiten) durch einen Zustand, der nur aus Paketen entsteht:
- * Container 0, ein offenes Menue (die letzten 36 Plaetze sind das Spielerinventar), eigene Klicks mit ihren Vorhersagen
- * ({@code changedSlots}). Doppelmeldungen (das Container-0-Update nach dem Schliessen) entstehen gar nicht erst, weil Updates gegen
+ * Container 0, ein offenes Menü (die letzten 36 Plätze sind das Spielerinventar), eigene Klicks mit ihren Vorhersagen
+ * ({@code changedSlots}). Doppelmeldungen (das Container-0-Update nach dem Schließen) entstehen gar nicht erst, weil Updates gegen
  * den Spiegel verglichen werden. Keine Minecraft-Typen, keine Threads: nur auf dem Haupt-Thread des Bus benutzen.
  *
- * <p>Ursache je Zugang (nichts wird geschaetzt, was nicht belegt ist, bleibt {@code UNBEKANNT} oder {@code MEHRDEUTIG}):
+ * <p>Ursache je Zugang (nichts wird geschätzt, was nicht belegt ist, bleibt {@code UNBEKANNT} oder {@code MEHRDEUTIG}):
  * <ul>
  *   <li>{@code UMZUG}: eigener Klick oder dieselbe Ware (uuid) war schon im Besitz und liegt noch anderswo,</li>
  *   <li>{@code RUECKKEHR}: eine uuid, die schon im Besitz war, oder ein selbst weggeworfener Stapel wird wieder aufgehoben,</li>
@@ -30,11 +30,11 @@ import java.util.regex.Pattern;
  *   <li>{@code AUFGESAMMELT}: eigenes {@code TakeItemEntity} direkt davor,</li>
  *   <li>{@code MOB_DROP}: genau ein Mob-Tod im Fenster davor, kein Klick, kein Kauf,</li>
  *   <li>{@code RESYNC}: Unterschied zwischen einem Komplettbestand und dem Spiegel,</li>
- *   <li>{@code WURF}: eigener Wurf (nur bei Abgaengen),</li>
+ *   <li>{@code WURF}: eigener Wurf (nur bei Abgängen),</li>
  *   <li>{@code MEHRDEUTIG}, {@code UNBEKANNT}.</li>
  * </ul>
  *
- * <p>Gemessen am Mitschnitt {@code verkehr-20261107-222043-927}: Mob-Drop kommt 3 bis 19 Pakete nach dem Mob-Tod, ein Kauf laeuft
+ * <p>Gemessen am Mitschnitt {@code verkehr-20261107-222043-927}: Mob-Drop kommt 3 bis 19 Pakete nach dem Mob-Tod, ein Kauf läuft
  * Klick, Chat, Platz-Update (Klick bis Platz-Update 32 bis 78 Pakete), Aufsammeln steht 2 Pakete vor dem Platz-Update, Shift-Klicks
  * beantwortet der Server nicht.
  */
@@ -59,53 +59,53 @@ public final class Kern {
         }
     }
 
-    /** Gemessen: groesster Abstand Mob-Tod bis Zugang (53 Faelle ohne Menue, 8 im Ender-Chest-Test). */
+    /** Gemessen: größter Abstand Mob-Tod bis Zugang (53 Fälle ohne Menü, 8 im Ender-Chest-Test). */
     public static final int TOD_FENSTER_STANDARD = 19;
-    /** Gemessen: groesster Abstand Klick bis Platz-Update bei drei Kaeufen. Waechst mit jedem belegten Kauf. */
+    /** Gemessen: größter Abstand Klick bis Platz-Update bei drei Käufen. Wächst mit jedem belegten Kauf. */
     public static final int KLICK_FENSTER_STANDARD = 78;
     /**
      * Wie lange ein Klick (oder Befehl) als Beleg gilt, in Zeit statt in Paketen. In dichten Gebieten laufen sehr viele Pakete je Sekunde (Glacite
-     * Mineshaft: 700): Mitschnitt 12.11., 17:37:47 - Klick im Bazaar-Menue, 0,48 s und 344 Pakete spaeter lagen 10 Plasma aus dem Sack im Inventar,
+     * Mineshaft: 700): Mitschnitt 12.11., 17:37:47 - Klick im Bazaar-Menü, 0,48 s und 344 Pakete später lagen 10 Plasma aus dem Sack im Inventar,
      * der Klick war mit 78 Paketen schon zu alt und das Plasma stand als Fund im Tracker. Es gilt, was weiter reicht: Pakete oder diese Zeit.
      * Ohne Uhr (Tests) gilt nur das Paketfenster.
      */
     public static final long KLICK_FENSTER_NANOS = 1_000_000_000L;
     /**
-     * Gemessen: groesster Abstand Chat-Drop-Zeile ("RARE DROP! ...") bis Platz-Update im Inventar, an neun Paarungen (Mitschnitt Schiggy
-     * 08.11.): 9, 10, 20, 24, 29, 30, 36, 59, 84 Pakete. Startfenster der Drop-Zeilen ({@code FundBuch}); es waechst mit jeder
-     * verspaeteten Paarung weiter.
+     * Gemessen: größter Abstand Chat-Drop-Zeile ("RARE DROP! ...") bis Platz-Update im Inventar, an neun Paarungen (Mitschnitt Schiggy
+     * 08.11.): 9, 10, 20, 24, 29, 30, 36, 59, 84 Pakete. Startfenster der Drop-Zeilen ({@code FundBuch}); es wächst mit jeder
+     * verspäteten Paarung weiter.
      */
     public static final int DROP_FENSTER_STANDARD = 84;
     /** Gemessen an einem Fall (Insel, Kartoffel): Aufsammeln steht 2 Pakete vor dem Platz-Update. */
     public static final int AUFSAMMEL_FENSTER_STANDARD = 19;
-    /** Plaetze des Spielerinventars am Ende eines Menues (27 Haupt, 9 Hotbar). */
+    /** Plätze des Spielerinventars am Ende eines Menüs (27 Haupt, 9 Hotbar). */
     public static final int INVENTAR_PLAETZE = 36;
-    /** Container 0: 0 Handwerk, 1 bis 4 Raster, 5 bis 8 Ruestung, 9 bis 35 Haupt, 36 bis 44 Hotbar, 45 Zweithand. */
+    /** Container 0: 0 Handwerk, 1 bis 4 Raster, 5 bis 8 Rüstung, 9 bis 35 Haupt, 36 bis 44 Hotbar, 45 Zweithand. */
     public static final int PLAETZE = 46;
-    /** Hotbar-Platz 8 (Container-0-Nummer 44) zaehlt nie: dort liegt das Anzeige-/Menue-Item von SkyBlock. */
+    /** Hotbar-Platz 8 (Container-0-Nummer 44) zählt nie: dort liegt das Anzeige-/Menü-Item von SkyBlock. */
     public static final Set<Integer> ANZEIGE_PLAETZE = Set.of(44);
     /**
-     * Getragene Ruestung (Container 0, Nummern 5 bis 8). Dort liegt nie eine Beute, also ist ein Zugang auf diesen Plaetzen nie ein Fund
+     * Getragene Rüstung (Container 0, Nummern 5 bis 8). Dort liegt nie eine Beute, also ist ein Zugang auf diesen Plätzen nie ein Fund
      * ({@link FundRegel#istFund}), gleich welche Ursache der Kern ihm gibt. Der Server schickt die Teile fast jede Sekunde neu,
-     * abwechselnd voll (mit uuid) und gekuerzt (ohne uuid); das sah wie Abgang plus neuer Zugang aus und zaehlte als Fund, einmal je
+     * abwechselnd voll (mit uuid) und gekürzt (ohne uuid); das sah wie Abgang plus neuer Zugang aus und zählte als Fund, einmal je
      * Wechsel (Mitschnitt Schiggy 08.11.: 643 "Funde" in zwei Sitzungen, kein Zusammenhang mit dem Angelwurf), und ein Satzwechsel
-     * kam als "Quelle unbekannt" dazu. Der Kern verfolgt die Ruestung weiter (Umzug zwischen Inventar und Platz bleibt ein Umzug).
+     * kam als "Quelle unbekannt" dazu. Der Kern verfolgt die Rüstung weiter (Umzug zwischen Inventar und Platz bleibt ein Umzug).
      */
     public static final Set<Integer> AUSRUESTUNGS_PLAETZE = Set.of(5, 6, 7, 8);
 
     private static final Pattern KAUF = Pattern.compile("^You bought (.+?)!?\\s*$");
     /**
      * "You removed a Chocolate Century Cake. (19/20)": Deko von der eigenen Insel wieder abgenommen. Die Ware kommt danach ohne Aufsammeln,
-     * ohne Klick und ohne Mob-Tod ins Inventar (Mitschnitt Schiggy 09.11., Insel: fuenf Mal "removed", fuenf Mal ein Zugang mit
+     * ohne Klick und ohne Mob-Tod ins Inventar (Mitschnitt Schiggy 09.11., Insel: fünf Mal "removed", fünf Mal ein Zugang mit
      * Quelle unbekannt, im Profit-Tracker als Fund). Es ist die eigene Ware, die man vorher selbst hingestellt hat.
      */
     private static final Pattern ENTFERNT = Pattern.compile("^You removed an? (.+?)\\.\\s*\\(\\d+/\\d+\\)\\s*$");
     /** Gemessen: Chat "removed" bis Platz-Update 5, 7, 10 und 15 Pakete (Insel, Mitschnitt Schiggy 09.11.); mit Luft dazu */
     public static final int ENTFERNEN_FENSTER_STANDARD = 40;
     /**
-     * Pet Item getauscht: Das neue verlaesst das Inventar (Rechtsklick auf das Pet), das alte kommt zurueck - ohne Chatzeile, ohne Klick, ohne
-     * Mob-Tod. Wie weit beide auseinander liegen duerfen, ist nicht gemessen (die Bestaetigung beim Ersetzen kann dazwischen liegen); das
-     * Fenster ist weit, weil es nur gilt, wenn vorher ein Pet Item das Inventar verliess und das Ankommende selbst ein Pet Item ist.
+     * Pet Item getauscht: Das neue verlässt das Inventar (Rechtsklick auf das Pet), das alte kommt zurück - ohne Chatzeile, ohne Klick, ohne
+     * Mob-Tod. Wie weit beide auseinander liegen dürfen, ist nicht gemessen (die Bestätigung beim Ersetzen kann dazwischen liegen); das
+     * Fenster ist weit, weil es nur gilt, wenn vorher ein Pet Item das Inventar verließ und das Ankommende selbst ein Pet Item ist.
      */
     public static final int PET_TAUSCH_FENSTER_STANDARD = 200;
     private static final int BESITZ_MAX = 8192;
@@ -158,9 +158,9 @@ public final class Kern {
     private String kaufName;
     private long entferntNr = -1;
     private String entferntName;
-    /** Wann zuletzt ein Pet Item das Inventar verliess (siehe {@link #PET_TAUSCH_FENSTER_STANDARD}), sonst -1 */
+    /** Wann zuletzt ein Pet Item das Inventar verließ (siehe {@link #PET_TAUSCH_FENSTER_STANDARD}), sonst -1 */
     private long petAbgangNr = -1;
-    /** Der letzte Klick oder Befehl, auch ueber Menuewechsel hinweg (die setzen {@code klick} zurueck); nur seine Zeit zaehlt (siehe belegKlick) */
+    /** Der letzte Klick oder Befehl, auch über Menüwechsel hinweg (die setzen {@code klick} zurück); nur seine Zeit zählt (siehe belegKlick) */
     private KlickInfo letzterKlick;
     private Wurf wurfOffen;
     private final Map<Integer, Stapel> wurfEntitaeten = new HashMap<>();
@@ -180,13 +180,13 @@ public final class Kern {
         }
     }
 
-    /** Was zuletzt aus dem Inventar gegangen ist: Gegenstueck zu Meldungen, die etwas als "in den Sack gewandert" melden. */
+    /** Was zuletzt aus dem Inventar gegangen ist: Gegenstück zu Meldungen, die etwas als "in den Sack gewandert" melden. */
     private final ArrayList<Posten> abgaenge = new ArrayList<>();
-    /** Was zuletzt als erklaerter Zugang ins Inventar kam (Klick, Befehl, Kauf, Umzug): Gegenstueck fuer "aus dem Sack verschwunden". */
+    /** Was zuletzt als erklärter Zugang ins Inventar kam (Klick, Befehl, Kauf, Umzug): Gegenstück für "aus dem Sack verschwunden". */
     private final ArrayList<Posten> zugaenge = new ArrayList<>();
     /**
-     * Was der Spieler selbst aus dem Inventar in ein offenes Menue gelegt hat (Klick bei offenem Fenster): dieselben Posten wie in
-     * {@link #abgaenge}, aber mit eigenem, laengerem Fenster. Eine Einlagerung von Hand ist nie ein Fund, auch wenn die Meldung dazu spaet oder
+     * Was der Spieler selbst aus dem Inventar in ein offenes Menü gelegt hat (Klick bei offenem Fenster): dieselben Posten wie in
+     * {@link #abgaenge}, aber mit eigenem, längerem Fenster. Eine Einlagerung von Hand ist nie ein Fund, auch wenn die Meldung dazu spät oder
      * mit knappem Fenster kommt (Schiggy 09.11., 18:39: 24 Snoozling-Shards).
      */
     private final ArrayList<Posten> eigeneAbgaenge = new ArrayList<>();
@@ -212,7 +212,7 @@ public final class Kern {
 
     // ------------------------------------------------------------------ Abfragen (Anschluss, Tests, Diagnose)
 
-    /** Ist ein Menue ausser dem Spielerinventar offen? */
+    /** Ist ein Menü außer dem Spielerinventar offen? */
     public boolean offen() {
         return menue != null;
     }
@@ -244,11 +244,11 @@ public final class Kern {
     }
 
     /**
-     * Rechnet eine Meldung "{@code menge} dieser Ware sind in einen Sack gewandert" gegen die Abgaenge aus dem Inventar auf: Was aus dem
-     * Inventar ging, ist dort nicht neu. Zaehlt nur Abgaenge der letzten {@code fensterNanos} (die Meldung nennt ihr Fenster selbst,
-     * zum Beispiel "Last 5s"), die aeltesten zuerst.
+     * Rechnet eine Meldung "{@code menge} dieser Ware sind in einen Sack gewandert" gegen die Abgänge aus dem Inventar auf: Was aus dem
+     * Inventar ging, ist dort nicht neu. Zählt nur Abgänge der letzten {@code fensterNanos} (die Meldung nennt ihr Fenster selbst,
+     * zum Beispiel "Last 5s"), die ältesten zuerst.
      *
-     * @return was uebrig bleibt, also was ohne den Umweg ueber das Inventar in den Sack kam
+     * @return was übrig bleibt, also was ohne den Umweg über das Inventar in den Sack kam
      */
     public int abgangAbziehen(String id, int menge, long fensterNanos) {
         int rest = menge;
@@ -270,10 +270,10 @@ public final class Kern {
     }
 
     /**
-     * Wie {@link #abgangAbziehen}, aber nur gegen das, was der Spieler selbst bei offenem Menue aus dem Inventar genommen hat, und mit dem
-     * Fenster, das der Aufrufer gibt (nicht dem der Meldung). Posten, die schon verrechnet wurden, zaehlen nicht noch einmal.
+     * Wie {@link #abgangAbziehen}, aber nur gegen das, was der Spieler selbst bei offenem Menü aus dem Inventar genommen hat, und mit dem
+     * Fenster, das der Aufrufer gibt (nicht dem der Meldung). Posten, die schon verrechnet wurden, zählen nicht noch einmal.
      *
-     * @return was uebrig bleibt
+     * @return was übrig bleibt
      */
     public int eigeneAbgangAbziehen(String id, int menge, long fensterNanos) {
         int rest = menge;
@@ -290,7 +290,7 @@ public final class Kern {
         return rest;
     }
 
-    /** Fuer das Protokoll: was das Konto der eigenen Abgaenge zu dieser Ware gerade fuehrt ("24 vor 3 s", ...) - leer, wenn nichts */
+    /** Für das Protokoll: was das Konto der eigenen Abgänge zu dieser Ware gerade führt ("24 vor 3 s", ...) - leer, wenn nichts */
     public String eigeneAbgaengeText(String id) {
         StringBuilder sb = new StringBuilder();
         for (Posten p : eigeneAbgaenge) {
@@ -302,11 +302,11 @@ public final class Kern {
     }
 
     /**
-     * Gegenstueck zu {@link #abgangAbziehen}: Rechnet eine Meldung "{@code menge} dieser Ware sind aus einem Sack verschwunden" gegen die
-     * Zugaenge ins Inventar auf, die ein eigener Schritt erklaert hat (Klick im Sack, Befehl, Kauf). Was ins Inventar geholt wurde, ist nicht
-     * verbraucht. Zaehlt nur Zugaenge der letzten {@code fensterNanos} (die Meldung nennt ihr Fenster selbst), die aeltesten zuerst.
+     * Gegenstück zu {@link #abgangAbziehen}: Rechnet eine Meldung "{@code menge} dieser Ware sind aus einem Sack verschwunden" gegen die
+     * Zugänge ins Inventar auf, die ein eigener Schritt erklärt hat (Klick im Sack, Befehl, Kauf). Was ins Inventar geholt wurde, ist nicht
+     * verbraucht. Zählt nur Zugänge der letzten {@code fensterNanos} (die Meldung nennt ihr Fenster selbst), die ältesten zuerst.
      *
-     * @return was uebrig bleibt, also was aus dem Sack verschwand, ohne im Inventar anzukommen
+     * @return was übrig bleibt, also was aus dem Sack verschwand, ohne im Inventar anzukommen
      */
     public int zugangAbziehen(String id, int menge, long fensterNanos) {
         int rest = menge;
@@ -435,13 +435,13 @@ public final class Kern {
             if (!baseline0) {
                 setzeStill(p.platz(), neu);
             } else {
-                // Bei offenem Menue traegt der Zugang dessen Nummer: "Menue offen" heisst Container ungleich 0
+                // Bei offenem Menü trägt der Zugang dessen Nummer: "Menü offen" heißt Container ungleich 0
                 aendere(p.nr(), p.platz(), neu, Anlass.SERVER, menue != null ? menue.id : 0);
             }
             return;
         }
         if (menue == null || menue.id != p.container() || !menue.bereit()) {
-            return; // beim Oeffnen kommt jeder Platz einzeln, der Komplettbestand danach setzt alles
+            return; // beim Öffnen kommt jeder Platz einzeln, der Komplettbestand danach setzt alles
         }
         int basis = menue.groesse - INVENTAR_PLAETZE;
         int s = p.platz();
@@ -494,7 +494,7 @@ public final class Kern {
         }
     }
 
-    /** Menue-Platz (0 bis 35 unter den letzten 36) in die Nummer von Container 0. */
+    /** Menü-Platz (0 bis 35 unter den letzten 36) in die Nummer von Container 0. */
     static int invPlatz(int idx) {
         return idx < 27 ? 9 + idx : 36 + (idx - 27);
     }
@@ -533,18 +533,18 @@ public final class Kern {
         return false;
     }
 
-    // ------------------------------------------------------------------ Aenderung eines Platzes
+    // ------------------------------------------------------------------ Änderung eines Platzes
 
     private void aendere(long nr, int platz, Stapel neu, Anlass anlass, int container) {
         Stapel alt = inv[platz];
-        // Eine nur vorhergesagte Ware (unklare Identitaet) wird vom vollen Stapel ersetzt, ohne dass etwas dazukommt
+        // Eine nur vorhergesagte Ware (unklare Identität) wird vom vollen Stapel ersetzt, ohne dass etwas dazukommt
         if (alt.unklar() && !neu.unklar() && !alt.leer() && Objects.equals(alt.vanilla(), neu.vanilla()) && alt.menge() == neu.menge()) {
             inv[platz] = neu;
             merkeBesitz(neu);
             return;
         }
         if (alt.gleicheWare(neu) && alt.menge() == neu.menge()) {
-            inv[platz] = neu; // nur Name oder Beschreibung haben sich geaendert
+            inv[platz] = neu; // nur Name oder Beschreibung haben sich geändert
             return;
         }
 
@@ -619,7 +619,7 @@ public final class Kern {
         }
         if (u != Ursache.WURF && u != Ursache.RESYNC && s.id() != null) {
             Posten posten = abgangMerken(s.id(), menge);
-            // Ein Klick bei offenem Menue, der etwas aus dem Inventar nimmt: eine Einlagerung von Hand (Sack, Hunting Box ...)
+            // Ein Klick bei offenem Menü, der etwas aus dem Inventar nimmt: eine Einlagerung von Hand (Sack, Hunting Box ...)
             if (container != 0 && (u == Ursache.KLICK_ANTWORT || u == Ursache.UMZUG)) {
                 eigeneAbgaenge.removeIf(p -> jetzt - p.nanos > KONTO_LEBEN_NANOS || p.menge <= 0);
                 if (eigeneAbgaenge.size() >= EIGENE_MAX) {
@@ -659,7 +659,7 @@ public final class Kern {
     }
 
     /**
-     * Meldet den Zugang den Hoerern. Was ein eigener Schritt erklaert (Klick, Befehl, Kauf, Umzug), kommt ausserdem ins Zugangs-Konto:
+     * Meldet den Zugang den Hörern. Was ein eigener Schritt erklärt (Klick, Befehl, Kauf, Umzug), kommt außerdem ins Zugangs-Konto:
      * Meldet der Chat danach, dass dieselbe Ware aus einem Sack verschwand, ist sie dort nicht verbraucht, sondern hier angekommen.
      */
     private void liefere(Zugang z) {
@@ -680,8 +680,8 @@ public final class Kern {
     // ------------------------------------------------------------------ Herkunft eines Zugangs vom Server
 
     private Zugang herkunft(long nr, int platz, int container, Stapel s, int menge) {
-        // 0. Pet Item getauscht: kurz davor verliess ein Pet Item das Inventar (das neue, per Rechtsklick auf das Pet verbraucht), und was jetzt
-        //    kommt, ist selbst eins - das alte, zurueckgegeben. Hypixel schreibt dazu nichts in den Chat. Die eigene Ware, kein Fund.
+        // 0. Pet Item getauscht: kurz davor verließ ein Pet Item das Inventar (das neue, per Rechtsklick auf das Pet verbraucht), und was jetzt
+        //    kommt, ist selbst eins - das alte, zurückgegeben. Hypixel schreibt dazu nichts in den Chat. Die eigene Ware, kein Fund.
         if (PetItems.ist(s.id()) && petAbgangNr >= 0 && nr - petAbgangNr >= 0 && nr - petAbgangNr <= PET_TAUSCH_FENSTER_STANDARD) {
             int abstand = (int) (nr - petAbgangNr);
             petAbgangNr = -1;
@@ -691,7 +691,7 @@ public final class Kern {
         // 1. Eigenes Aufsammeln unmittelbar davor
         Pickup p = pickups.pollLast();
         if (p != null && nr - p.nr() > aufsammelFenster) {
-            p = null; // zu alt, und was davor liegt ist aelter
+            p = null; // zu alt, und was davor liegt ist älter
         }
         if (p != null) {
             if (p.wurf() != null && Objects.equals(p.wurf().id(), s.id())) {
@@ -700,11 +700,11 @@ public final class Kern {
             return z(nr, Ursache.AUFGESAMMELT, s, menge, container, platz, "eigenes Aufsammeln " + (nr - p.nr()) + " Pakete davor (Item-Entity " + p.entity() + ")");
         }
 
-        // 1b. Deko zurueckgenommen: Chat "You removed a X. (n/m)" kurz davor, Name passt - die eigene Ware, kein Fund
+        // 1b. Deko zurückgenommen: Chat "You removed a X. (n/m)" kurz davor, Name passt - die eigene Ware, kein Fund
         if (entferntNr >= 0 && nr - entferntNr >= 0 && nr - entferntNr <= ENTFERNEN_FENSTER_STANDARD && namenPassen(entferntName, s.name())) {
             int abstand = (int) (nr - entferntNr);
             entferntNr = -1;
-            return z(nr, Ursache.RUECKKEHR, s, menge, container, platz, "Chat 'You removed ...' " + abstand + " Pakete davor (selbst Hingestelltes zurueckgenommen)");
+            return z(nr, Ursache.RUECKKEHR, s, menge, container, platz, "Chat 'You removed ...' " + abstand + " Pakete davor (selbst Hingestelltes zurückgenommen)");
         }
 
         // 2. Kauf: Chat nach dem letzten Klick, Name passt
@@ -761,9 +761,9 @@ public final class Kern {
     }
 
     /**
-     * Der Klick, der eine Ankunft erklaert: der aktuelle im Menue (Pakete oder Zeit), sonst der letzte ueberhaupt, wenn er der Zeit nach noch nahe
-     * ist. Der zweite Fall ist der Menuewechsel: Hypixel oeffnet nach einem Klick oft ein neues Fenster (Sack, Bazaar) und schliesst es wieder, und
-     * beides setzt {@code klick} zurueck - die Ware kommt trotzdem als Antwort auf den ersten Klick.
+     * Der Klick, der eine Ankunft erklärt: der aktuelle im Menü (Pakete oder Zeit), sonst der letzte überhaupt, wenn er der Zeit nach noch nahe
+     * ist. Der zweite Fall ist der Menüwechsel: Hypixel öffnet nach einem Klick oft ein neues Fenster (Sack, Bazaar) und schließt es wieder, und
+     * beides setzt {@code klick} zurück - die Ware kommt trotzdem als Antwort auf den ersten Klick.
      */
     private KlickInfo belegKlick(long nr) {
         KlickInfo k = klick;
@@ -774,7 +774,7 @@ public final class Kern {
         return l != null && zeitNah(l) ? l : null;
     }
 
-    /** Fuer das Protokoll: wie lange der Klick her ist ("12 Pakete davor", ausserhalb des Paketfensters mit der Zeit dazu) */
+    /** Für das Protokoll: wie lange der Klick her ist ("12 Pakete davor", außerhalb des Paketfensters mit der Zeit dazu) */
     private String klickAbstand(KlickInfo k, long nr) {
         String s = (nr - k.nr()) + " Pakete davor";
         if (nr - k.nr() > klickFenster) {
@@ -794,7 +794,7 @@ public final class Kern {
         return verschieden.size();
     }
 
-    /** Passen zwei Namen zusammen? Fehlt einer, gilt es als vertraeglich (kein Gegenbeleg). */
+    /** Passen zwei Namen zusammen? Fehlt einer, gilt es als verträglich (kein Gegenbeleg). */
     private static boolean namenPassen(String a, String b) {
         if (a == null || b == null || a.isEmpty() || b.isEmpty()) {
             return true;
@@ -816,7 +816,7 @@ public final class Kern {
         letzterKlick = klick;
         boolean wurf = "THROW".equals(k.art());
 
-        // Was der Klick leert oder vermindert, liefert die Identitaet fuer das, was er fuellt
+        // Was der Klick leert oder vermindert, liefert die Identität für das, was er füllt
         List<Entleert> entleert = new ArrayList<>();
         for (Map.Entry<Integer, Ereignis.Kurz> e : k.geaendert().entrySet()) {
             Stapel alt = stapelAm(k.container(), e.getKey());
@@ -849,7 +849,7 @@ public final class Kern {
             setzeAm(k.nr(), k.container(), slot, neu, wurf ? Anlass.WURF : Anlass.KLICK);
         }
 
-        // Cursor: dieselbe Identitaet mitnehmen
+        // Cursor: dieselbe Identität mitnehmen
         Ereignis.Kurz c = k.cursor();
         if (c == null || c.leer()) {
             cursor = null;
@@ -882,7 +882,7 @@ public final class Kern {
         return new Stapel(null, kz.vanilla(), null, kz.menge(), null, true);
     }
 
-    /** Der Stapel an einem Platz eines Containers (0 = Spielerinventar, sonst das offene Menue); {@code null}, wenn der Platz nicht zuzuordnen ist. */
+    /** Der Stapel an einem Platz eines Containers (0 = Spielerinventar, sonst das offene Menü); {@code null}, wenn der Platz nicht zuzuordnen ist. */
     private Stapel stapelAm(int container, int platz) {
         if (container == 0) {
             return platz >= 0 && platz < PLAETZE ? inv[platz] : null;

@@ -10,7 +10,7 @@ class ItemValueCombineTest {
 
     @Test
     void theExactTopsReplaceTheAverages() {
-        // Mitte: Sofortkauf 720, Sofortverkauf 540; Spitzen: billigstes Angebot 694.1, hoechster Auftrag 549.9
+        // Mitte: Sofortkauf 720, Sofortverkauf 540; Spitzen: billigstes Angebot 694.1, höchster Auftrag 549.9
         BazaarPrice p = ItemValue.combine(new long[] {720, 540}, 694.1, 549.9);
         assertEquals(540.0, p.instantSell());
         assertEquals(720.0, p.sellOrder());

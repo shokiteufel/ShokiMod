@@ -10,24 +10,24 @@ import java.util.regex.Pattern;
 
 /**
  * Die Entscheidung, was mit einer Chatzeile geschieht: Zeile (ohne Farbcodes), Einstellungen, Ort und Uhr hinein, ein {@link ChatVerdict} heraus.
- * Ohne Minecraft - alles, was der Filter ueber mehrere Zeilen hinweg merkt (die Bloecke der Truhen und Laeufe, der Stash, die Watchdog-Meldung, wer in der
- * Naehe war), liegt in diesem Objekt; {@link ChatFilters} haelt eines davon fuer das Spiel, die Tests je Fall ein neues.
+ * Ohne Minecraft - alles, was der Filter über mehrere Zeilen hinweg merkt (die Blöcke der Truhen und Läufe, der Stash, die Watchdog-Meldung, wer in der
+ * Nähe war), liegt in diesem Objekt; {@link ChatFilters} hält eines davon für das Spiel, die Tests je Fall ein neues.
  *
- * Die Reihenfolge: erst die mehrzeiligen Bloecke, dann die Filter mit eigenem Gedaechtnis (Watchdog, Stash, Powder Mining, Crystal Nucleus - jeder
+ * Die Reihenfolge: erst die mehrzeiligen Blöcke, dann die Filter mit eigenem Gedächtnis (Watchdog, Stash, Powder Mining, Crystal Nucleus - jeder
  * muss jede Zeile sehen), dann die einfachen Schalter von "Chat Filter Types" in der Reihenfolge von SkyHanni, dann die Schalter von "Chat" (Dungeon,
  * Tode, Arachne, Sacks). Jede Gruppe fragt zuerst ihren Schalter - ein Feldzugriff -, dann den Ort, dann erst die Zeile.
  *
- * Chat (Teil 2): Davor und dahinter laufen die Funktionen, die eine Zeile umschreiben ({@link ChatRewrites}): erst die, die Zeilen kuerzen (Potion, Bestiary,
- * Enchanting, Jacob - nach den Filtern mit Gedaechtnis, vor den einfachen Schaltern), dann die, die eine nicht ausgeblendete Zeile aendern (Pet-Seltenheit, Dark
- * Auction, Powder, Muenzen). Was spaeter faellig wird, liefert {@link #poll}.
+ * Chat (Teil 2): Davor und dahinter laufen die Funktionen, die eine Zeile umschreiben ({@link ChatRewrites}): erst die, die Zeilen kürzen (Potion, Bestiary,
+ * Enchanting, Jacob - nach den Filtern mit Gedächtnis, vor den einfachen Schaltern), dann die, die eine nicht ausgeblendete Zeile ändern (Pet-Seltenheit, Dark
+ * Auction, Powder, Münzen). Was später fällig wird, liefert {@link #poll}.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}): Dort laeuft jede Chatzeile durch eine Folge von Schaltern und Listen, und die erste
+ * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}): Dort läuft jede Chatzeile durch eine Folge von Schaltern und Listen, und die erste
  * Gruppe, die trifft, blendet die Zeile aus. Die Umsetzung ist eigene Arbeit: Java, eine Entscheidung als reiner Wert (ausblenden, ersetzen, lassen) statt
  * eines Ereignisses, und ein austauschbarer Ort.
  */
 public final class ChatFilterEngine {
 
-    /** "[Sacks] +269 items. (Last 5s.)" - die Sammelzeile der Saecke, auch mit zwei Haelften ("+10 items, -5 items") */
+    /** "[Sacks] +269 items. (Last 5s.)" - die Sammelzeile der Säcke, auch mit zwei Hälften ("+10 items, -5 items") */
     private static final Pattern SACK_SUMMARY = Pattern.compile(
             "^\\[Sacks]\\s*[+-][\\d,.]+ items?(?:,\\s*[+-][\\d,.]+ items?)*\\.?(?:\\s*\\(Last [^)]*\\))?\\.?$");
 
@@ -48,7 +48,7 @@ public final class ChatFilterEngine {
     private final FarDeathMessages deaths = new FarDeathMessages();
     private final ChatRewrites rewrites = new ChatRewrites();
 
-    /** Neue Welt: was ueber mehrere Zeilen gemerkt wurde, gilt nicht mehr. {@code c} darf null sein (dann wird alles vergessen) */
+    /** Neue Welt: was über mehrere Zeilen gemerkt wurde, gilt nicht mehr. {@code c} darf null sein (dann wird alles vergessen) */
     public void worldChanged(ChatTabCategory c) {
         blocks.reset();
         nucleus.reset();
@@ -59,12 +59,12 @@ public final class ChatFilterEngine {
         stash.worldChanged(c == null || c.filterTypes == null || c.filterTypes.stashOncePerWorld);
     }
 
-    /** Ein Spieler steht in der Naehe (fuer Hide Far Deaths); vom Tick gerufen */
+    /** Ein Spieler steht in der Nähe (für Hide Far Deaths); vom Tick gerufen */
     public void playerSeen(String name, long now) {
         deaths.seen(name, now);
     }
 
-    /** Alte Eintraege der gesehenen Spieler wegwerfen */
+    /** Alte Einträge der gesehenen Spieler wegwerfen */
     public void prunePlayers(long now) {
         deaths.prune(now);
     }
@@ -75,7 +75,7 @@ public final class ChatFilterEngine {
     }
 
     /**
-     * Was ist inzwischen faellig (Chat Teil 2)? Vom Tick des Chats gerufen; SHOW heisst: nichts, REPLACE: diese Zeilen schreiben.
+     * Was ist inzwischen fällig (Chat Teil 2)? Vom Tick des Chats gerufen; SHOW heißt: nichts, REPLACE: diese Zeilen schreiben.
      *
      * @param t   die Einstellungen des Reiters Chat
      * @param p   wo man steht und was im Inventar liegt
@@ -106,8 +106,8 @@ public final class ChatFilterEngine {
 
     /**
      * Wie {@link #decide(String, Component, ChatTabCategory, ChatPlace, long)}, dazu mit den Einstellungen von Fishing: Shorten Fishing Message und Compact Double Hook
-     * schreiben die Fang-Zeilen der Meeresbewohner um (erste Stufe: die Zeile "It's a Double Hook!" ausblenden, zweite: die Fang-Zeile aendern). Sie gehoeren nicht
-     * zu Chat und kommen deshalb als eigener Wert; null heisst, Fishing greift nicht ein.
+     * schreiben die Fang-Zeilen der Meeresbewohner um (erste Stufe: die Zeile "It's a Double Hook!" ausblenden, zweite: die Fang-Zeile ändern). Sie gehören nicht
+     * zu Chat und kommen deshalb als eigener Wert; null heißt, Fishing greift nicht ein.
      *
      * @param fishing die Einstellungen des Reiters Fishing, oder null
      */
@@ -117,7 +117,7 @@ public final class ChatFilterEngine {
 
     /**
      * Wie {@link #decide(String, Component, ChatTabCategory, FishingCategory, ChatPlace, long)}, dazu mit Inventory > Pets > Pet Drop Rarity: Auch das schreibt eine
-     * Chatzeile um (die Seltenheit in die Meldung ueber ein Pet), gehoert aber nicht zu Chat und kommt deshalb als eigener Wert.
+     * Chatzeile um (die Seltenheit in die Meldung über ein Pet), gehört aber nicht zu Chat und kommt deshalb als eigener Wert.
      *
      * @param petRarity ob Pet Drop Rarity an ist
      */
@@ -125,12 +125,12 @@ public final class ChatFilterEngine {
         if (plain == null || t == null || t.filterTypes == null) return ChatVerdict.SHOW;
         ChatFilterTypesCategory f = t.filterTypes;
 
-        // 1. Die Bloecke zwischen zwei langen Linien
+        // 1. Die Blöcke zwischen zwei langen Linien
         ChatVerdict v = blocks.handle(plain, t, p, now);
         if (v != null) return v;
 
-        // 2. Filter mit eigenem Gedaechtnis. Sie kommen vor den einfachen Schaltern, damit jeder jede Zeile sieht: Haette "Empty" die leere Zeile
-        // am Ende der Watchdog-Meldung schon weggenommen, wuesste der Watchdog-Filter nie, dass sie zu Ende ist
+        // 2. Filter mit eigenem Gedächtnis. Sie kommen vor den einfachen Schaltern, damit jeder jede Zeile sieht: Hätte "Empty" die leere Zeile
+        // am Ende der Watchdog-Meldung schon weggenommen, wüsste der Watchdog-Filter nie, dass sie zu Ende ist
         if (f.watchdog) {
             v = watchdog.line(plain, now);
             if (v != null) return v;
@@ -145,7 +145,7 @@ public final class ChatFilterEngine {
             if (v != null) return v;
         }
 
-        // 2b. Chat (Teil 2), erste Stufe: Zeilen kuerzen. Die Zeile wird nur gebaut, wenn einer dieser Schalter an ist
+        // 2b. Chat (Teil 2), erste Stufe: Zeilen kürzen. Die Zeile wird nur gebaut, wenn einer dieser Schalter an ist
         boolean rewriting = t.anyRewrite();
         // Fishing > Shorten Fishing Message / Compact Double Hook: eigene Schalter, derselbe Weg
         boolean seaLines = fishing != null && fishing.anyChatLine();
@@ -193,7 +193,7 @@ public final class ChatFilterEngine {
         if (f.hoppityBegun && ChatRule.any(GeneralChatRules.HOPPITY_BEGUN, s)) return true;
         if (f.sacrifice && ChatRule.any(GeneralChatRules.SACRIFICE, s)) return true;
         if (f.diana && ChatRule.any(GeneralChatRules.DIANA, s)) return true;
-        // "ausserhalb von ..." gilt nur, wo das Gebiet gelesen ist: ein unbekanntes ist nicht "ausserhalb"
+        // "außerhalb von ..." gilt nur, wo das Gebiet gelesen ist: ein unbekanntes ist nicht "außerhalb"
         if (t.hideAnita && p.skyblock() && ChatPlace.known(p.area()) && !ChatPlace.isGarden(p.area()) && ChatRule.any(GeneralChatRules.ANITA, s)) return true;
         if (t.hideSkyMall && p.skyblock() && ChatPlace.known(p.area()) && !ChatPlace.isMining(p.area()) && ChatRule.any(GeneralChatRules.SKY_MALL, s)) return true;
         if (t.hideForagingBuff && p.skyblock() && ChatPlace.known(p.area()) && !ChatPlace.isForaging(p.area())
@@ -221,7 +221,7 @@ public final class ChatFilterEngine {
         return false;
     }
 
-    /** Arachne: Venom Shot immer, der Rest nur ausserhalb des Heiligtums */
+    /** Arachne: Venom Shot immer, der Rest nur außerhalb des Heiligtums */
     private static boolean hidesArachne(String s, ChatPlace p) {
         if (s.contains("Venom Shot") && ARACHNE_VENOM.matcher(s).matches()) return true;
         return ChatRule.any(ARACHNE_ANNOUNCE, s) && !p.sanctuary();

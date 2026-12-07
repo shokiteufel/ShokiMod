@@ -22,28 +22,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Preis fuer ein Gebot knapp unter dem niedrigsten, in die Zwischenablage.
+ * Der Preis für ein Gebot knapp unter dem niedrigsten, in die Zwischenablage.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code AuctionHouseCopyUnderbidPrice}). Die Regel von dort:
  * <ul>
- * <li>Im Fenster "Create BIN Auction" liegt das Stueck, das man einstellt, im Platz 13. Sein Preis (niedrigster BIN mal Stapelgroesse) minus ein Coin
- * kommt in die Zwischenablage, einmal je Stueck; ist kein Preis bekannt, wird die Zwischenablage geleert.</li>
+ * <li>Im Fenster "Create BIN Auction" liegt das Stück, das man einstellt, im Platz 13. Sein Preis (niedrigster BIN mal Stapelgröße) minus ein Coin
+ * kommt in die Zwischenablage, einmal je Stück; ist kein Preis bekannt, wird die Zwischenablage geleert.</li>
  * <li>In "Auctions Browser", "Manage Auctions" und "Auctions: ..." kopiert eine Taste den Preis der Auktion unter dem Zeiger minus ein Coin: die Zeile
  * "Buy it now", "Starting bid" oder "Top bid" aus der Beschreibung.</li>
  * </ul>
  * Die Umsetzung ist eigene Arbeit: Java, die Preise sind die niedrigsten BIN des Profit-Trackers ({@link ItemValue#LOWEST_BIN}), die Taste eine Taste dieser
- * Mod (steigende Flanke), eigener Wortlaut. Nicht gleich ist, dass das Fenster beim erneuten Oeffnen mit demselben Stueck wieder kopiert: SkyHanni
- * merkt sich das letzte Stueck bis zu einem anderen.
+ * Mod (steigende Flanke), eigener Wortlaut. Nicht gleich ist, dass das Fenster beim erneuten Öffnen mit demselben Stück wieder kopiert: SkyHanni
+ * merkt sich das letzte Stück bis zu einem anderen.
  */
 public final class AuctionUnderbid {
 
     static final String CREATE_TITLE = "Create BIN Auction";
-    /** Der Platz des Stuecks im Fenster zum Einstellen */
+    /** Der Platz des Stücks im Fenster zum Einstellen */
     static final int ITEM_SLOT = 13;
     private static final Pattern PRICE_LINE = Pattern.compile("^(?:Buy it now|Starting bid|Top bid): ([0-9,]+) coins$");
     private static final Pattern BROWSE_TITLE = Pattern.compile("Auctions Browser|Manage Auctions|Auctions: \".*\"?");
 
-    /** Welches Stueck zuletzt kopiert wurde (Kennung und Anzahl), solange das Fenster offen ist */
+    /** Welches Stück zuletzt kopiert wurde (Kennung und Anzahl), solange das Fenster offen ist */
     private static String lastCopied = null;
     private static boolean keyWasDown = false;
     private static boolean fetched = false;
@@ -84,7 +84,7 @@ public final class AuctionUnderbid {
         return title != null && BROWSE_TITLE.matcher(title).matches();
     }
 
-    /** Der niedrigste BIN eines Stuecks mal die Anzahl, oder -1, wenn er nicht bekannt ist */
+    /** Der niedrigste BIN eines Stücks mal die Anzahl, oder -1, wenn er nicht bekannt ist */
     static long totalPrice(String itemId, int count) {
         if (itemId == null || count <= 0) return -1L;
         for (String candidate : SkyBlockItems.priceCandidates(itemId)) {
@@ -123,7 +123,7 @@ public final class AuctionUnderbid {
         keyWasDown = down;
     }
 
-    /** Das Stueck im Fenster zum Einstellen: einmal je Stueck kopieren */
+    /** Das Stück im Fenster zum Einstellen: einmal je Stück kopieren */
     private static void copyForCreate(Minecraft client, AbstractContainerScreen<?> screen) {
         if (!fetched) {
             fetched = true;
@@ -137,7 +137,7 @@ public final class AuctionUnderbid {
         String key = id + "x" + stack.getCount();
         if (key.equals(lastCopied)) return;
         long total = totalPrice(id, stack.getCount());
-        // Ohne Preis ist die Liste vielleicht nur noch nicht da: dann beim naechsten Tick noch einmal versuchen, nicht gleich leeren
+        // Ohne Preis ist die Liste vielleicht nur noch nicht da: dann beim nächsten Tick noch einmal versuchen, nicht gleich leeren
         if (total <= 0 && !ItemValue.LOWEST_BIN.ready()) return;
         lastCopied = key;
         if (total <= 0) {

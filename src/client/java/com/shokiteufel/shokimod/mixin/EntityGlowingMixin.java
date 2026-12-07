@@ -14,7 +14,7 @@ public class EntityGlowingMixin {
 
     @Inject(method = "isCurrentlyGlowing", at = @At("HEAD"), cancellable = true)
     private void forceHighlightGlowing(CallbackInfoReturnable<Boolean> cir) {
-        // Diese Methode laeuft fuer jede Entity in jedem Bild. Ist nichts markiert,
+        // Diese Methode läuft für jede Entity in jedem Bild. Ist nichts markiert,
         // kostet der Abbruch einen Feldzugriff statt eines Hash-Vergleichs
         if (EntityHighlightManager.highlightedEntities.isEmpty()) return;
         if (EntityHighlightManager.highlightedEntities.contains((Entity) (Object) this)) {
@@ -40,7 +40,7 @@ public class EntityGlowingMixin {
 
     /**
      * Hypixel macht die Ghosts der Mist unsichtbar (Entity-Flag 0x20 und Unsichtbarkeits-Effekt, Aufnahme 09.11.). Mit dem Schalter "Show Ghosts"
-     * (ikohS > The Mist) werden sie als die Creeper gezeichnet, die sie sind. Die Methode laeuft fuer jede Entity in jedem Bild: Erst die billige
+     * (ikohS > The Mist) werden sie als die Creeper gezeichnet, die sie sind. Die Methode läuft für jede Entity in jedem Bild: Erst die billige
      * Frage (ist sie unsichtbar?), dann der Schalter.
      */
     @Inject(method = "isInvisible()Z", at = @At("RETURN"), cancellable = true)

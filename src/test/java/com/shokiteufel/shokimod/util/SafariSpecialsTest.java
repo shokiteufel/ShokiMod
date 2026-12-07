@@ -24,7 +24,7 @@ class SafariSpecialsTest {
 
     @Test
     void anItemWithAPriceIsAlwaysAFind() {
-        // Auch ein Name aus der Liste: wer selbst einen Preis eintraegt, will die Ware im Tracker haben
+        // Auch ein Name aus der Liste: wer selbst einen Preis einträgt, will die Ware im Tracker haben
         assertFalse(SafariSpecials.keinFund("X", "Critter Capsule", true, true, true));
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, true, true));
     }
@@ -42,7 +42,7 @@ class SafariSpecialsTest {
 
     @Test
     void beforeThePriceListsAreLoadedNothingOnTheSafariIsHidden() {
-        // Ohne Preislisten haette jede Ware "keinen Preis" - auch die Essence
+        // Ohne Preislisten hätte jede Ware "keinen Preis" - auch die Essence
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, false, false));
     }
 
@@ -53,7 +53,7 @@ class SafariSpecialsTest {
 
     @Test
     void aShardOrEssenceIsNeverASpecialEvenWithoutAPrice() {
-        // Ein Safari-Fang bringt Shards; fuehrt der Basar einen nicht, steht er mit "?" im Tracker - aber er steht
+        // Ein Safari-Fang bringt Shards; führt der Basar einen nicht, steht er mit "?" im Tracker - aber er steht
         assertFalse(SafariSpecials.keinFund("SHARD_BLOODBAT", "Bloodbat Shard", true, false, true));
         assertFalse(SafariSpecials.keinFund("ATTRIBUTE_SHARD_FISHING_SPEED", "Fishing Speed Shard", true, false, true));
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, false, true));

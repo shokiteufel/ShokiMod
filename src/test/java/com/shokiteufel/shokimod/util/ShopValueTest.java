@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** NPC Shop Values: die Fenster der Haendler, das Lesen der Kosten und die Rechnung je Waehrung - alles ohne Spielklassen */
+/** NPC Shop Values: die Fenster der Händler, das Lesen der Kosten und die Rechnung je Währung - alles ohne Spielklassen */
 class ShopValueTest {
 
     /** Preise aus einer Tabelle: Kennung -> Wert, Name -> Wert; was fehlt, ist unbekannt */
@@ -90,7 +90,7 @@ class ShopValueTest {
 
     @Test
     void aBitsCostLineIsRatedLikeAnyOther() {
-        // Booster Cookie fuer 4.800 Bits, im Basar 1 Mio: gut 208 Coins je Bit
+        // Booster Cookie für 4.800 Bits, im Basar 1 Mio: gut 208 Coins je Bit
         Prices cookie = new Table(Map.of("BOOSTER_COOKIE", 1_000_000.0), Map.of());
         List<Cost> costs = ShopValue.readCosts(List.of("Cost", "4,800 Bits", "", "Click to trade!"));
         assertEquals(List.of(new Cost("Bits", 4_800)), costs);
@@ -115,7 +115,7 @@ class ShopValueTest {
         assertNull(ShopValue.shopOf("Agatha's Power"));
     }
 
-    // ------------------------------------------------------------------ Waehrungen
+    // ------------------------------------------------------------------ Währungen
 
     @Test
     void aCurrencyMatchesWithAndWithoutPluralAndApostrophe() {
@@ -258,7 +258,7 @@ class ShopValueTest {
     void aMaterialWithoutAPriceLeavesTheItemOut() {
         Offer o = offer("Trap", 1, "TRAP", new Cost("Agatha's Coupon", 100), new Cost("Mystery Stone", 2));
         assertTrue(ShopValue.rank(Currency.AGATHA_COUPON, List.of(o), PRICES, true, 10).isEmpty());
-        // ohne Abzug stoert er nicht
+        // ohne Abzug stört er nicht
         assertEquals(1, ShopValue.rank(Currency.AGATHA_COUPON, List.of(o), PRICES, false, 10).size());
     }
 

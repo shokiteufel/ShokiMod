@@ -7,10 +7,10 @@ import static com.shokiteufel.shokimod.chat.ChatRule.regex;
  * Die Zeilen der elf Arten von "Dungeon Filters" und der "Dungeon Boss Messages" - gegen den Klartext der Zeile.
  *
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code DungeonChatFilter}, {@code DungeonBossMessages}). Von dort stammen die Regeln: welche Zeilen im Dungeon
- * zu welcher Art gehoeren, und dass "Preparation" und "Class Buffs / Mort Dialogue" schon in der Warteschlange vor dem Lauf gelten, die anderen erst im
- * Lauf. Die Umsetzung ist eigene Arbeit: Java, Muster fuer die Zeile ohne Farbcodes, mit Vorfilter. Wo SkyHannis Muster ueber die Farbe fest war
- * ("(.*) (.*) (.*) -> (.*)" fuer die Klassen-Buffs), steht hier ein festerer Anfang ("[Berserk] ..."); bei der Frage des Oruo ist das Muster etwas
- * weiter (die Abstaende um den Buchstaben der Antwort sind nicht belegt).
+ * zu welcher Art gehören, und dass "Preparation" und "Class Buffs / Mort Dialogue" schon in der Warteschlange vor dem Lauf gelten, die anderen erst im
+ * Lauf. Die Umsetzung ist eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes, mit Vorfilter. Wo SkyHannis Muster über die Farbe fest war
+ * ("(.*) (.*) (.*) -> (.*)" für die Klassen-Buffs), steht hier ein festerer Anfang ("[Berserk] ..."); bei der Frage des Oruo ist das Muster etwas
+ * weiter (die Abstände um den Buchstaben der Antwort sind nicht belegt).
  */
 final class DungeonChatRules {
 
@@ -168,16 +168,16 @@ final class DungeonChatRules {
 
     // ---- Dungeon Boss Messages ----
 
-    /** Zeilen der Bosse, die nicht ausgeblendet werden: die Tuer zum naechsten Raum */
+    /** Zeilen der Bosse, die nicht ausgeblendet werden: die Tür zum nächsten Raum */
     static final String BOSS_EXCLUDED = "[BOSS] The Watcher: You have proven yourself. You may pass.";
 
-    /** Zeilen ohne den Anfang "[BOSS] ", die dazugehoeren (die Drachen im Master Mode 7) */
+    /** Zeilen ohne den Anfang "[BOSS] ", die dazugehören (die Drachen im Master Mode 7) */
     static final ChatRule[] BOSS_EXACT = {
             exact("The Crystal withers your soul as you hold it in your hands!"),
             exact("It doesn't seem like that is supposed to go there."),
     };
 
-    /** Wer spricht: steht eines davon in einer Zeile, die mit "[BOSS] " beginnt, gehoert sie dazu */
+    /** Wer spricht: steht eines davon in einer Zeile, die mit "[BOSS] " beginnt, gehört sie dazu */
     static final String[] BOSS_SPEAKERS = {
             " The Watcher: ", " Bonzo: ", " Scarf:", "Professor", " Livid: ", " Enderman: ", " Thorn: ", " Sadan: ", " Maxor: ", " Storm: ",
             " Goldor: ", " Necron: ", " Wither King:",

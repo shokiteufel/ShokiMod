@@ -17,13 +17,13 @@ import net.minecraft.world.phys.Vec3;
  * Der Wirkungskreis des Fire Veil Wand: ein dicker Ring auf dem Boden oder eine Wand aus Ringen und Strichen.
  *
  * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayFeature} und {@code WorldRenderUtils}
- * ({@code drawThickCircleOutline}, {@code drawCircleWireframeWall}). Uebernommen sind die Masse - Radius 3,5 Bloecke, Ringdicke 0,08,
- * 60 Segmente, Wandhoehe 1 Block, drei Ringe auf Boden, halber und voller Hoehe, dazu senkrechte Striche (mindestens 8, hier 12), die
- * Mitte an der Spielerfigur (zwischen den Bildern ausgeglichen, 0,02 ueber dem Boden). Anders ist das Zeichnen selbst: IQ
- * bringt eine eigene Zeichenschicht mit, hier malt Minecrafts Gizmos-System (wie bei den Hotspot-Kreisen); "durch Waende" ist
+ * ({@code drawThickCircleOutline}, {@code drawCircleWireframeWall}). Übernommen sind die Maße - Radius 3,5 Blöcke, Ringdicke 0,08,
+ * 60 Segmente, Wandhöhe 1 Block, drei Ringe auf Boden, halber und voller Höhe, dazu senkrechte Striche (mindestens 8, hier 12), die
+ * Mitte an der Spielerfigur (zwischen den Bildern ausgeglichen, 0,02 über dem Boden). Anders ist das Zeichnen selbst: IQ
+ * bringt eine eigene Zeichenschicht mit, hier malt Minecrafts Gizmos-System (wie bei den Hotspot-Kreisen); "durch Wände" ist
  * dort {@code setAlwaysOnTop}.
  *
- * Gezeichnet wird nur in den 5 Sekunden nach dem Wurf und nur, wenn die Funktion an ist und nicht "Default" gewaehlt ist.
+ * Gezeichnet wird nur in den 5 Sekunden nach dem Wurf und nur, wenn die Funktion an ist und nicht "Default" gewählt ist.
  */
 public final class FireVeilRenderer {
 
@@ -68,7 +68,7 @@ public final class FireVeilRenderer {
             double angle = Math.PI * 2.0 * i / SEGMENTS;
             Vec3 innerNext = onCircle(centre, inner, angle);
             Vec3 outerNext = onCircle(centre, outer, angle);
-            // Beide Seiten, wie bei IQ (vier Dreiecke je Stueck): Eine Flaeche ist sonst nur von einer Seite zu sehen
+            // Beide Seiten, wie bei IQ (vier Dreiecke je Stück): Eine Fläche ist sonst nur von einer Seite zu sehen
             top(Gizmos.rect(innerPrev, outerPrev, outerNext, innerNext, fill), throughWalls);
             top(Gizmos.rect(innerNext, outerNext, outerPrev, innerPrev, fill), throughWalls);
             innerPrev = innerNext;
@@ -76,7 +76,7 @@ public final class FireVeilRenderer {
         }
     }
 
-    /** Drei Ringe (Boden, halbe und volle Hoehe) und senkrechte Striche dazwischen */
+    /** Drei Ringe (Boden, halbe und volle Höhe) und senkrechte Striche dazwischen */
     private static void wall(Vec3 centre, int argb, boolean throughWalls) {
         for (double height : new double[]{0.0, WALL_HEIGHT * 0.5, WALL_HEIGHT}) {
             Vec3 level = centre.add(0.0, height, 0.0);

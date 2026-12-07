@@ -11,10 +11,10 @@ import java.util.Locale;
 /**
  * Der Zeitkasten zum Fire Veil: wie lange der Zauber noch wirkt, dann zwei Sekunden "READY".
  *
- * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayWidget}. Uebernommen sind der Wortlaut ("Fire Veil: 4.83s",
- * "Fire Veil: READY"), die Farbstufen der Zahl (gruen, gelb, orange, rot bei mehr als 75, 50, 25 Prozent der Zeit) und dass der Kasten
- * nur waehrend des Zaubers und der Bereit-Anzeige da ist. Anders: Er ist hier ein Kasten des HUD-Editors ({@code /shoki hud}) wie
- * die anderen, mit Lage, Groesse und Deckkraft; im Editor ist er immer da, sonst liesse er sich nie setzen.
+ * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayWidget}. Übernommen sind der Wortlaut ("Fire Veil: 4.83s",
+ * "Fire Veil: READY"), die Farbstufen der Zahl (grün, gelb, orange, rot bei mehr als 75, 50, 25 Prozent der Zeit) und dass der Kasten
+ * nur während des Zaubers und der Bereit-Anzeige da ist. Anders: Er ist hier ein Kasten des HUD-Editors ({@code /shoki hud}) wie
+ * die anderen, mit Lage, Größe und Deckkraft; im Editor ist er immer da, sonst liesse er sich nie setzen.
  */
 public final class FireVeilHud {
 
@@ -25,7 +25,7 @@ public final class FireVeilHud {
         return ModConfig.INSTANCE.iq;
     }
 
-    /** Ist gerade der HUD-Editor offen? Die eine Stelle, die je Minecraft-Version anders heisst (26.1: screen, 26.2/26.3: gui.screen()) */
+    /** Ist gerade der HUD-Editor offen? Die eine Stelle, die je Minecraft-Version anders heißt (26.1: screen, 26.2/26.3: gui.screen()) */
     private static boolean editorOpen() {
         return Minecraft.getInstance().gui.screen() instanceof com.shokiteufel.shokimod.gui.HudEditorScreen;
     }
@@ -58,7 +58,7 @@ public final class FireVeilHud {
 
     /**
      * Der Kasten, wie er jetzt gezeichnet wird - nach der Uhr des letzten Ticks, nicht der des Bildes (siehe
-     * {@link FireVeil#tickTime()}). Die Auswahl der Kaesten baut ihn mit jedem neuen Tick neu.
+     * {@link FireVeil#tickTime()}). Die Auswahl der Kästen baut ihn mit jedem neuen Tick neu.
      */
     public static HudPanel build() {
         return build(FireVeil.tickTime(), editorOpen());

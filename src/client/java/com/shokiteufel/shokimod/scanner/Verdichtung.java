@@ -6,29 +6,29 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zwei verschiedene Dinge heissen bei Hypixel "Compact", und nur eines davon ist ein Fund.
+ * Zwei verschiedene Dinge heißen bei Hypixel "Compact", und nur eines davon ist ein Fund.
  *
- * <p><b>Die Verzauberung Compact</b> (Spitzhacke) gibt mit kleiner Chance sofort die Enchanted-Form des abgebauten Stuecks und meldet
- * "COMPACT! You found an Enchanted Hard Stone!" - eine Zeile, ein Stueck. Das ist ein echter Fund (User, 19.11.: "ein anderes Enchant").
+ * <p><b>Die Verzauberung Compact</b> (Spitzhacke) gibt mit kleiner Chance sofort die Enchanted-Form des abgebauten Stücks und meldet
+ * "COMPACT! You found an Enchanted Hard Stone!" - eine Zeile, ein Stück. Das ist ein echter Fund (User, 19.11.: "ein anderes Enchant").
  *
- * <p><b>Der Personal Compactor</b>, seit 0.27.3 in den Saecken, verdichtet die Rohware dort von allein (160 Coal zu einem Enchanted Coal,
- * Hard Stone zu 576) und meldet dazu nichts im Chat. Die Sack-Meldung danach nennt das Ergebnis im Plus und die Rohware im Minus. Fuer den
- * Profit Tracker zaehlte das Ergebnis als Fund UND die Rohware, die schon beim Anfall gezaehlt war (User 19.11.: Coal x835k und daneben
- * Enchanted Coal x4.441, dieselbe Kohle zweimal). Das Enchanted-Stueck liegt jetzt im Sack und steht im Kasten; die Rohware, aus der es wurde,
+ * <p><b>Der Personal Compactor</b>, seit 0.27.3 in den Säcken, verdichtet die Rohware dort von allein (160 Coal zu einem Enchanted Coal,
+ * Hard Stone zu 576) und meldet dazu nichts im Chat. Die Sack-Meldung danach nennt das Ergebnis im Plus und die Rohware im Minus. Für den
+ * Profit Tracker zählte das Ergebnis als Fund UND die Rohware, die schon beim Anfall gezählt war (User 19.11.: Coal x835k und daneben
+ * Enchanted Coal x4.441, dieselbe Kohle zweimal). Das Enchanted-Stück liegt jetzt im Sack und steht im Kasten; die Rohware, aus der es wurde,
  * geht ab ({@code ProfitTracker.deduct}). Der Wert bleibt, der Kasten zeigt, was im Sack liegt.
  *
- * <p>Im Plus einer Sack-Meldung stehen beide durcheinander. Auseinanderhalten laesst es sich so: Was die Zeilen der Verzauberung im Fenster der
- * Meldung nennen, ist Fund (ein Stueck je Zeile, ohne Rohware dahinter); der Rest des Enchanted-Postens ist verdichtet, soweit die Rohware
- * dazu im Minus derselben Meldung steht - nur dafuer geht Rohware ab. Am Log vom 19.11. nachgerechnet: Minus = (Enchanted im Plus - Zeilen) mal
- * Rezept ging in 10 von 22 Meldungen auf die Zahl auf, die uebrigen wichen um ganze Rezeptvielfache ab - ein Stueck am Fensterrand.
+ * <p>Im Plus einer Sack-Meldung stehen beide durcheinander. Auseinanderhalten lässt es sich so: Was die Zeilen der Verzauberung im Fenster der
+ * Meldung nennen, ist Fund (ein Stück je Zeile, ohne Rohware dahinter); der Rest des Enchanted-Postens ist verdichtet, soweit die Rohware
+ * dazu im Minus derselben Meldung steht - nur dafür geht Rohware ab. Am Log vom 19.11. nachgerechnet: Minus = (Enchanted im Plus - Zeilen) mal
+ * Rezept ging in 10 von 22 Meldungen auf die Zahl auf, die übrigen wichen um ganze Rezeptvielfache ab - ein Stück am Fensterrand.
  */
 final class Verdichtung {
 
-    /** "COMPACT! You found an Enchanted Hard Stone!" - auch mit dem Zaehler "(2)", den ein Chat-Mod hinter gleiche Zeilen setzt */
+    /** "COMPACT! You found an Enchanted Hard Stone!" - auch mit dem Zähler "(2)", den ein Chat-Mod hinter gleiche Zeilen setzt */
     private static final Pattern ZEILE = Pattern.compile("^COMPACT!\\s+You found (?:an?\\s+)?([A-Za-z0-9].*?)!?(?:\\s+\\(\\d+\\))?$");
 
     /**
-     * Mindestens so viel Rohware gehoert zu einem Enchanted-Stueck. Die Rezepte brauchen 80 bis 576 (Coal, Redstone, Iron: 160; Hard Stone:
+     * Mindestens so viel Rohware gehört zu einem Enchanted-Stück. Die Rezepte brauchen 80 bis 576 (Coal, Redstone, Iron: 160; Hard Stone:
      * 576), die Rezeptdaten des Trackers liegen aber nicht immer vor - darum eine Schwelle weit darunter statt der genauen Zahl.
      */
     static final int MIN_TEILER = 20;
@@ -36,7 +36,7 @@ final class Verdichtung {
     private Verdichtung() {
     }
 
-    /** Eine Zeile der Verzauberung: zu welchen Kennungen ihr Name gehoert und wann sie kam. Je Zeile ein Stueck */
+    /** Eine Zeile der Verzauberung: zu welchen Kennungen ihr Name gehört und wann sie kam. Je Zeile ein Stück */
     record Eintrag(List<String> ids, long nanos) {
     }
 
@@ -54,13 +54,13 @@ final class Verdichtung {
     }
 
     /**
-     * Wie viele Stuecke dieser Sorte hat die Verzauberung in diesem Zeitraum gemeldet (eine Zeile ist eines)? Die Grenzen zaehlen mit.
+     * Wie viele Stücke dieser Sorte hat die Verzauberung in diesem Zeitraum gemeldet (eine Zeile ist eines)? Die Grenzen zählen mit.
      *
-     * Die gezaehlten Zeilen werden verbraucht: Eine Zeile gehoert zu genau einer Sack-Meldung. Die Fenster zweier Meldungen liegen mit ihrem
-     * Spielraum (acht Sekunden davor, drei danach) ein Stueck uebereinander, und eine Zeile in dieser Naht wurde sonst zweimal als echter Fund
-     * gezaehlt - im Log vom 19.11. 93 statt 83 Zeilen bei Enchanted Hard Stone, und dadurch blieb Rohware stehen, die laengst verbraucht war.
+     * Die gezählten Zeilen werden verbraucht: Eine Zeile gehört zu genau einer Sack-Meldung. Die Fenster zweier Meldungen liegen mit ihrem
+     * Spielraum (acht Sekunden davor, drei danach) ein Stück übereinander, und eine Zeile in dieser Naht wurde sonst zweimal als echter Fund
+     * gezählt - im Log vom 19.11. 93 statt 83 Zeilen bei Enchanted Hard Stone, und dadurch blieb Rohware stehen, die längst verbraucht war.
      *
-     * @param hoechstens mehr als so viele kann es nicht geben (das Plus der Meldung); der Rest der Zeilen bleibt fuer die naechste Meldung
+     * @param hoechstens mehr als so viele kann es nicht geben (das Plus der Meldung); der Rest der Zeilen bleibt für die nächste Meldung
      */
     static int nimmFunde(List<Eintrag> eintraege, List<String> ids, long vonNanos, long bisNanos, int hoechstens) {
         if (eintraege == null || ids == null || ids.isEmpty() || hoechstens <= 0) return 0;
@@ -85,10 +85,10 @@ final class Verdichtung {
     }
 
     /**
-     * Wie viel von "+menge Enchanted X" der Compactor aus Rohware verdichtet hat (dafuer geht die Rohware ab): Das Plus ohne die Stuecke der Verzauberung
-     * ({@code echteFunde}), soweit die Rohware dazu im Minus derselben Meldung steht - Minus / {@link #MIN_TEILER} Stueck hoechstens.
+     * Wie viel von "+menge Enchanted X" der Compactor aus Rohware verdichtet hat (dafür geht die Rohware ab): Das Plus ohne die Stücke der Verzauberung
+     * ({@code echteFunde}), soweit die Rohware dazu im Minus derselben Meldung steht - Minus / {@link #MIN_TEILER} Stück höchstens.
      *
-     * @param echteFunde so viele Stuecke dieser Sorte hat die Verzauberung im Fenster der Meldung gemeldet
+     * @param echteFunde so viele Stücke dieser Sorte hat die Verzauberung im Fenster der Meldung gemeldet
      * @return die verdichtete Menge (0 bis menge)
      */
     static int aus(String name, int menge, int echteFunde, List<Entnommen> entfernt) {
@@ -107,15 +107,15 @@ final class Verdichtung {
         return (int) Math.min(kandidaten, moeglich);
     }
 
-    /** Das groesste Rezept, das der Compactor kennt (Hard Stone): so viel Rohware geht fuer ein Stueck hoechstens ab */
+    /** Das größte Rezept, das der Compactor kennt (Hard Stone): so viel Rohware geht für ein Stück höchstens ab */
     static final int MAX_TEILER = 576;
 
     /**
-     * Welche Rohware fuer {@code verdichtet} Stuecke von "Enchanted X" vom Tracker abgeht: die Rohware X aus dem Minus derselben Meldung, hoechstens
-     * so viel, wie die Stuecke beim groessten Rezept brauchen. Wer in derselben halben Minute nebenbei Rohware aus dem Sack nimmt, verliert so
-     * hoechstens ein paar Stueck zu viel, nicht den ganzen Posten.
+     * Welche Rohware für {@code verdichtet} Stücke von "Enchanted X" vom Tracker abgeht: die Rohware X aus dem Minus derselben Meldung, höchstens
+     * so viel, wie die Stücke beim größten Rezept brauchen. Wer in derselben halben Minute nebenbei Rohware aus dem Sack nimmt, verliert so
+     * höchstens ein paar Stück zu viel, nicht den ganzen Posten.
      *
-     * @param uebrig die noch nicht zugeteilten Mengen, Stelle fuer Stelle zu {@code entfernt}; wird um das Zugeteilte gekuerzt, damit zwei
+     * @param uebrig die noch nicht zugeteilten Mengen, Stelle für Stelle zu {@code entfernt}; wird um das Zugeteilte gekürzt, damit zwei
      *               Posten (Enchanted X und sein Block) dieselbe Entnahme nicht zweimal aufbrauchen
      */
     static List<Entnommen> rohwareFuer(String name, int verdichtet, int[] uebrig, List<Entnommen> entfernt) {

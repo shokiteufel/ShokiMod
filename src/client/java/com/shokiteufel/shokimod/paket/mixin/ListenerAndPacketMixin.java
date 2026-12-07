@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@link PaketAbgriff#nach} unmittelbar danach. Zusammen mit {@link PaketAbgriff} die einzige Datei, die je
  * Minecraft-Version anders sein kann.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}): Schlaegt das Einhaengen fehl, laeuft der Rest der Mod
+ * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}): Schlägt das Einhängen fehl, läuft der Rest der Mod
  * ohne Paket-Schicht weiter.
  */
 @Mixin(targets = "net.minecraft.network.PacketProcessor$ListenerAndPacket")

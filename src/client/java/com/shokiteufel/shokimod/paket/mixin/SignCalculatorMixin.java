@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * UI & Visuals > Input Calculator: der Einsprung in das Schildfenster. Zwei Stellen, beide in {@code AbstractSignEditScreen} (per javap in den Jars von 26.3 nachgesehen):
- * Der Anfang von {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} zeichnet die gruene Zeile unter den Titel, der Anfang der privaten {@code onDone()}
+ * Der Anfang von {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} zeichnet die grüne Zeile unter den Titel, der Anfang der privaten {@code onDone()}
  * ersetzt eine Rechnung in der ersten Zeile durch ihr Ergebnis, bevor das Fenster die Zeilen an den Server schickt ({@code removed()}). Das private Feld
  * {@code messages} ist das Feld der vier Zeilen.
  *

@@ -81,7 +81,7 @@ public class ChatRuleScreen extends Screen {
                     "Copies this rule as a code you can paste anywhere.")));
             addRenderableWidget(share);
 
-            // Die Reihenfolge entscheidet, welche Regel zuerst zuschlaegt - und damit,
+            // Die Reihenfolge entscheidet, welche Regel zuerst zuschlägt - und damit,
             // welche eine andere aussperren kann
             int index = start + i;
             Button up = Button.builder(Component.literal("▲"), button -> {
@@ -123,7 +123,7 @@ public class ChatRuleScreen extends Screen {
             }).bounds(left + 120, y, 20, WIDGET_HEIGHT).build());
         }
 
-        // Weitergeben und Holen laufen ueber die Zwischenablage, weil die von jedem Fenster aus
+        // Weitergeben und Holen laufen über die Zwischenablage, weil die von jedem Fenster aus
         // erreichbar ist - Discord, Chat, Notizzettel. Wie beim Banner-Design
         Button shareAll = Button.builder(Component.literal("Share all").withStyle(ChatFormatting.AQUA),
                 button -> shareAll()).bounds(left + 148, y, 78, WIDGET_HEIGHT).build();
@@ -161,17 +161,17 @@ public class ChatRuleScreen extends Screen {
     /**
      * Regeln aus der Zwischenablage ans Ende der Liste.
      *
-     * Angehaengt wird immer - ein Code soll nie still ersetzen, woran jemand gearbeitet hat.
+     * Angehängt wird immer - ein Code soll nie still ersetzen, woran jemand gearbeitet hat.
      * Ausgeschaltet kommen sie an (ChatRuleShare.decode), denn eine Regel kann Chatzeilen
      * verschlucken. Eine Sounddatei, die es hier nicht gibt, wird gemeldet: die Regel schweigt
-     * dann an dieser Stelle, und man soll nicht raten muessen, warum.
+     * dann an dieser Stelle, und man soll nicht raten müssen, warum.
      */
     private void importRules() {
         try {
             List<ChatRule> incoming = ChatRuleShare.decode(minecraft.keyboardHandler.getClipboard());
             int firstNew = rules().size();
             rules().addAll(incoming);
-            // Auf die Seite, auf der die erste neue Regel steht - nicht ans Ende, wo nur die letzte zu sehen waere
+            // Auf die Seite, auf der die erste neue Regel steht - nicht ans Ende, wo nur die letzte zu sehen wäre
             page = firstNew / rowsPerPage();
 
             long missing = incoming.stream().filter(rule -> !rule.soundFile.isBlank()
@@ -190,13 +190,13 @@ public class ChatRuleScreen extends Screen {
         status = Component.literal(text).withStyle(colour);
     }
 
-    /** Der Name fuer die Rueckmeldung - ein langer soll die Zeile nicht ueber den Rand schieben */
+    /** Der Name für die Rückmeldung - ein langer soll die Zeile nicht über den Rand schieben */
     private static String shortLabel(ChatRule rule) {
         String label = rule.label();
         return label.length() > 24 ? label.substring(0, 23) + "…" : label;
     }
 
-    /** Zwei Regeln tauschen. Ausserhalb der Liste passiert nichts */
+    /** Zwei Regeln tauschen. Außerhalb der Liste passiert nichts */
     private void swap(int from, int to) {
         List<ChatRule> list = rules();
         if (from < 0 || to < 0 || from >= list.size() || to >= list.size()) return;
@@ -243,14 +243,14 @@ public class ChatRuleScreen extends Screen {
             graphics.centeredText(font, status, centerX, height - 58, 0xFFFFFFFF);
         }
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl aendern
+            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }
 
     /**
-     * Hier wird gespeichert, nicht in removed(): removed() laeuft bei jedem Bildschirmwechsel,
-     * also auch beim Sprung in den Editor - eine gerade angelegte Regel waere damit weg, bevor
+     * Hier wird gespeichert, nicht in removed(): removed() läuft bei jedem Bildschirmwechsel,
+     * also auch beim Sprung in den Editor - eine gerade angelegte Regel wäre damit weg, bevor
      * man das erste Zeichen tippen kann.
      */
     @Override

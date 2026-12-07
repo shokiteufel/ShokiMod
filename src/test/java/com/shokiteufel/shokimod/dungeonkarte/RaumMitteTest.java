@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Wo in einem Raum das Haekchen steht - die Rechnung von NoammAddons ({@code UniqueRoom.center}, {@code topLeft}). */
+/** Wo in einem Raum das Häkchen steht - die Rechnung von NoammAddons ({@code UniqueRoom.center}, {@code topLeft}). */
 class RaumMitteTest {
 
     /** Platz im Raster: Zeile mal 11 plus Spalte */
@@ -23,7 +23,7 @@ class RaumMitteTest {
 
     @Test
     void twoRoomsNextToEachOtherHaveTheirMiddleBetweenThem() {
-        // Zellen (0,0) und (0,2) mit der Verbindung (0,1) dazwischen: die Verbindung zaehlt nicht, die Mitte ist Spalte 1
+        // Zellen (0,0) und (0,2) mit der Verbindung (0,1) dazwischen: die Verbindung zählt nicht, die Mitte ist Spalte 1
         List<Integer> r = List.of(p(0, 0), p(0, 1), p(0, 2));
         assertArrayEquals(new int[] {1, 0}, RaumMitte.mitte(r));
         assertArrayEquals(new int[] {0, 0}, RaumMitte.linksOben(r));
