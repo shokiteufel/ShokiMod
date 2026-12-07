@@ -109,9 +109,23 @@ class ChatTabsTest {
     }
 
     @Test
-    void aMessageOfThisModIsInEveryTab() {
+    void aMessageOfThisModIsInEveryTabExceptDm() {
         GuiMessage line = new GuiMessage(0, Component.literal("[ShokiMod] Pest spawn cooldown is over"), null, GuiMessageSource.SYSTEM_CLIENT, null);
-        for (ChatTab tab : ChatTab.values()) assertTrue(ChatTabs.visible(tab, line), tab.name());
+        for (ChatTab tab : ChatTab.values()) {
+            if (tab == ChatTab.DIRECT) assertFalse(ChatTabs.visible(tab, line), tab.name());
+            else assertTrue(ChatTabs.visible(tab, line), tab.name());
+        }
+    }
+
+    @Test
+    void theDmTabStillShowsPrivateMessages() {
+        GuiMessage line = message("§dFrom §b[MVP§c+§b] Eisengolem§7: Boop!");
+        assertTrue(ChatTabs.visible(ChatTab.DIRECT, line));
+    }
+
+    @Test
+    void onlyTheDmTabRefusesTheModsOwnLines() {
+        for (ChatTab tab : ChatTab.values()) assertEquals(tab != ChatTab.DIRECT, ChatTabs.ownLineVisible(tab), tab.name());
     }
 
     @Test

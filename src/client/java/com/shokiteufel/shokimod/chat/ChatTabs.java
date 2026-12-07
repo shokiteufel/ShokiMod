@@ -40,8 +40,8 @@ import java.util.List;
  *       Einsprung in das Fenster.</li>
  * </ul>
  *
- * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehoert, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen in jedem Reiter,
- * damit eine Warnung nicht hinter einem Reiter verschwindet (wie bei Skysoft deren eigene Zeilen).
+ * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehoert, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen in jedem Reiter
+ * ausser DM, damit eine Warnung nicht hinter einem Reiter verschwindet (wie bei Skysoft deren eigene Zeilen); DM zeigt nur, was Spieler privat schrieben ({@link #ownLineVisible}).
  *
  * <p>Eigene Funktion unter dem Reiter Chat, also mit dem 26.3-Schalter ({@link FeatureGate#chatTabs()}); von Haus aus aus; nur in SkyBlock.
  */
@@ -156,6 +156,14 @@ public final class ChatTabs {
         return Math.max(100, cfg().historyLines);
     }
 
+    /**
+     * Rein: Steht eine Mitteilung der Mod ("[ShokiMod] ...") in diesem Reiter? In jedem ausser DM - der Reiter fuer private Nachrichten zeigt nur diese (User, 7.12., Bild: "Shokimod
+     * nachrichten sind aktuell noch im DM tab drinne"). All, General, Party, Guild, NPC und Custom bleiben, wie sie waren.
+     */
+    static boolean ownLineVisible(ChatTab tab) {
+        return tab != ChatTab.DIRECT;
+    }
+
     /** Steht die Zeile in diesem Reiter? Ein Fehler beim Lesen zeigt die Zeile (lieber eine zu viel als eine verschluckte) */
     static boolean visible(ChatTab tab, GuiMessage message) {
         return visible(tab, customOf(cfg()), message);
@@ -165,7 +173,7 @@ public final class ChatTabs {
     static boolean visible(ChatTab tab, ChatTabRouter.Custom custom, GuiMessage message) {
         try {
             StyledText line = StyledText.of(message.content());
-            if (line.plain().startsWith(OWN_PREFIX)) return true;
+            if (line.plain().startsWith(OWN_PREFIX)) return ownLineVisible(tab);
             // Eine umgeschriebene Zeile (Player Messages) kennt ihre Art schon: ihre Teile stehen in freier Reihenfolge, ein Muster dafuer waere geraten
             ChatLineKind kind = ChatLineMemory.recall(line.plain());
             if (kind == null) kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));
