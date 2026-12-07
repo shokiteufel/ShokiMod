@@ -14,9 +14,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 import java.lang.ref.WeakReference;
 import java.util.List;
+import java.util.function.Function;
 
 /**
- * Der Kasten zu Guild / Party > Party > Show party panel: wer in der Party ist (siehe {@link PartyPanelLines}), der Leiter zuerst. Bei offenem eigenem Inventar oeffnet ein Rechtsklick auf
+ * Der Kasten zu Guild / Party > Party > Show party panel: wer in der Party ist (siehe {@link PartyPanelLines}), der Leiter zuerst, vor jedem Namen der Kopf des Spielers (Wunsch des Users, 7.12.: "wie bei Skysoft der Player head noch vor dem Namen", {@link PartyHeads}). Bei offenem eigenem Inventar oeffnet ein Rechtsklick auf
  * einen Namen ein kleines Menue mit "Player Kick", "Transfer" (nur als Leiter), "Open PV" und "Trade Request" ({@link PartyActions}; Wunsch des Users, 6.12.).
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht, solange man in einer Party ist, die die Mod aus dem Chat kennt (Beitritt, Austritt, {@code /party list}); im HUD-Editor
@@ -61,14 +62,24 @@ public final class PartyHud {
 
     public static HudPanel build() {
         List<PartyPanelLines.Entry> entries = entries();
+        boolean sample = false;
         if (entries.isEmpty()) {
             if (!HudEditorScreen.isOpen()) return new HudPanel();
             entries = PartyPanelLines.sample();
+            sample = true;
         }
+        // Das Beispiel im HUD-Editor hat erfundene Namen: kein Nachschlagen, nur der Standardkopf
+        return panel(entries, ModConfig.INSTANCE.guild.party.showHeads, sample ? PartyHeads::placeholder : PartyHeads::of);
+    }
+
+    /** Der Kasten aus den Plaetzen: die Ueberschrift, dann eine Zeile je Platz; {@code heads}: mit dem Kopf davor ({@code headOf} liefert ihn je Name, wird sonst nie gefragt) */
+    static HudPanel panel(List<PartyPanelLines.Entry> entries, boolean heads, Function<String, HudPanel.Head> headOf) {
         HudPanel panel = new HudPanel();
         panel.title(PartyPanelLines.title(entries.size()), HudColours.AQUA);
         for (PartyPanelLines.Entry entry : entries) {
-            panel.line(PartyPanelLines.text(entry), HudColours.WHITE);
+            String text = PartyPanelLines.text(entry);
+            if (heads) panel.head(headOf.apply(entry.name()), text, HudColours.WHITE);
+            else panel.line(text, HudColours.WHITE);
         }
         return panel;
     }

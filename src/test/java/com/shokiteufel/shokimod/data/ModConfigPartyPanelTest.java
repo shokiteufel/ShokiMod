@@ -223,4 +223,16 @@ class ModConfigPartyPanelTest {
         assertFalse(again.odin.hidePlayersOnlyParty);
         assertFalse(again.fishing.frozenBlaze.hidePlayersOnlyParty);
     }
+
+    @Test
+    void theHeadsAreOnFromTheStartAndFollowTheSavedFile() {
+        assertTrue(new ModConfig().guild.party.showHeads, "die Koepfe zaehlen nur mit dem Kasten, der selbst aus ist");
+        ModConfig c = new ModConfig();
+        c.guild.party.showHeads = false;
+        ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
+        assertFalse(again.guild.party.showHeads);
+        ModConfig old = ModConfig.GSON.fromJson("{\"guild\":{\"party\":{\"showPanel\":true}}}", ModConfig.class);
+        assertTrue(old.guild.party.showPanel);
+        assertTrue(old.guild.party.showHeads, "eine alte Datei ohne das Feld: Koepfe an");
+    }
 }

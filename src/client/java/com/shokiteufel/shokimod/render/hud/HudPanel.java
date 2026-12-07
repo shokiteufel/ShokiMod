@@ -31,6 +31,9 @@ public class HudPanel {
     }
     /** Abstand zwischen Beschriftung und Wert in einer Paar-Zeile */
     private static final int GUTTER = 8;
+    /** Kantenlaenge des Kopfes vor einem Namen und sein Abstand zum Namen (wie bei Skysoft: 8 und 2) */
+    private static final int HEAD_SIZE = 8;
+    private static final int HEAD_GAP = 2;
     private static final int LINE_HEIGHT = 10;
 
     /** Die Hoehe eines Kastens mit einer einzigen schlichten Zeile (ohne Skalierung): Zeile und Rand oben und unten */
@@ -52,7 +55,16 @@ public class HudPanel {
     /** Feine helle Kante oben, damit der Kasten eine Form hat statt zu verlaufen */
     private static final int TOP_EDGE = 0x50FFFFFF;
 
-    private enum Kind { TITLE, TEXT, PAIR, BAR, BLANK, ICON, TABLE, SEGMENTS, ALIGNED, SUBICON }
+    private enum Kind { TITLE, TEXT, PAIR, BAR, BLANK, ICON, TABLE, SEGMENTS, ALIGNED, SUBICON, HEAD }
+
+    /**
+     * Ein Kopf, der sich selbst zeichnet: Der Kasten kennt weder Spieler noch Haut, er haelt nur den Platz vor dem Namen frei ({@link #head}) und ruft das hier auf.
+     * Wer den Kopf baut, weiss, woher das Bild kommt (siehe PartyHeads).
+     */
+    @FunctionalInterface
+    public interface Head {
+        void draw(GuiGraphicsExtractor graphics, int x, int y, int size);
+    }
 
     /**
      * Ein Stueck einer Segment-Zeile: ein Text in einer eigenen Farbe.
@@ -90,17 +102,17 @@ public class HudPanel {
     private record Row(Kind kind, String label, String value,
                        int labelColour, int valueColour, int current, int max,
                        net.minecraft.world.item.ItemStack icon, String extra,
-                       List<Segment> parts, float scale, boolean bold) {
+                       List<Segment> parts, float scale, boolean bold, Head head) {
 
         /** Ohne Fettdruck */
         Row(Kind kind, String label, String value, int labelColour, int valueColour, int current, int max,
             net.minecraft.world.item.ItemStack icon, String extra, List<Segment> parts, float scale) {
-            this(kind, label, value, labelColour, valueColour, current, max, icon, extra, parts, scale, false);
+            this(kind, label, value, labelColour, valueColour, current, max, icon, extra, parts, scale, false, null);
         }
 
         /** Dieselbe Zeile mit fettem Wert */
         Row withBold() {
-            return new Row(kind, label, value, labelColour, valueColour, current, max, icon, extra, parts, scale, true);
+            return new Row(kind, label, value, labelColour, valueColour, current, max, icon, extra, parts, scale, true, head);
         }
 
         /** Ohne Segmente */
@@ -259,6 +271,20 @@ public class HudPanel {
         return this;
     }
 
+    /**
+     * Eine Textzeile mit einem Kopf davor (acht Punkte, dann zwei Abstand). Der Platz bleibt auch ohne Kopf ({@code head} ist null) frei, damit die Namen
+     * untereinander stehen. Die Zeile bleibt so hoch wie eine Textzeile.
+     */
+    public HudPanel head(Head head, String text, int colour) {
+        rows.add(new Row(Kind.HEAD, text, "", colour, colour, 0, 0, net.minecraft.world.item.ItemStack.EMPTY, "", List.of(), 1.0f, false, head));
+        return this;
+    }
+
+    /** Der Kopf dieser Zeile - null bei einer Zeile ohne Kopf und ausserhalb der Zeilen (fuer die Pruefung) */
+    Head headAt(int row) {
+        return row < 0 || row >= rows.size() ? null : rows.get(row).head();
+    }
+
     public HudPanel pair(String label, String value, int labelColour, int valueColour) {
         rows.add(new Row(Kind.PAIR, label, value, labelColour, valueColour, 0, 0));
         return this;
@@ -345,7 +371,7 @@ public class HudPanel {
     private static boolean boldable(Kind kind) {
         return switch (kind) {
             case PAIR, ALIGNED, ICON, SUBICON, TABLE -> true;
-            case TITLE, TEXT, BAR, BLANK, SEGMENTS -> false;
+            case TITLE, TEXT, HEAD, BAR, BLANK, SEGMENTS -> false;
         };
     }
 
@@ -515,6 +541,7 @@ public class HudPanel {
             valueOutline[i] = stripColours(shownValue[i]);
 
             int width = switch (row.kind()) {
+                case HEAD -> HEAD_SIZE + HEAD_GAP + w.applyAsInt(row.label());
                 case TITLE, TEXT -> w.applyAsInt(row.label());
                 case PAIR -> w.applyAsInt(row.label()) + GUTTER + valueWidths[i];
                 case BAR -> w.applyAsInt(row.label()) + GUTTER + BAR_WIDTH + GUTTER + valueWidths[i];
@@ -759,6 +786,11 @@ public class HudPanel {
                     text(graphics, font, row.label(), labelOutline[index], x, y, row.labelColour());
                     text(graphics, font, shownValue[index], valueOutline[index], x + content - valueWidth, y, row.valueColour());
                 }
+            }
+            case HEAD -> {
+                // Der Kopf steht vor dem Namen, ohne Bild bleibt der Platz leer
+                if (row.head() != null) row.head().draw(graphics, x, y, HEAD_SIZE);
+                text(graphics, font, row.label(), labelOutline[index], x + HEAD_SIZE + HEAD_GAP, y, row.labelColour());
             }
             case TITLE, TEXT -> text(graphics, font, row.label(), labelOutline[index],
                     x, y, row.labelColour());

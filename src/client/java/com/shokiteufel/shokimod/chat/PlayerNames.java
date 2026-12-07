@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
  * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code StringUtils.cleanPlayerName}). Von dort stammt die Regel, Rang in eckigen Klammern und Zeichen davor und danach
  * abzuziehen; die Umsetzung ist eigene Arbeit: Java, im Klartext.
  */
-final class PlayerNames {
+public final class PlayerNames {
 
     private static final Pattern RANK = Pattern.compile("\\[[^\\]]*\\]");
     /** Ein Farb- oder Formatcode von Minecraft: das Zeichen und ein Zeichen dahinter ("§b", "§l") */
@@ -34,8 +34,8 @@ final class PlayerNames {
         return NOT_A_NAME_CHARACTER.matcher(parts[parts.length - 1]).replaceAll("");
     }
 
-    /** Ein Spielername im Sinn der Mod: bis zu 16 Buchstaben, Ziffern und Unterstriche */
-    static boolean isName(String name) {
+    /** Ein Spielername im Sinn der Mod: bis zu 16 Buchstaben, Ziffern und Unterstriche (oeffentlich: auch der Party-Kasten fragt, bevor er einen Kopf nachschlagen laesst) */
+    public static boolean isName(String name) {
         return name != null && name.length() >= 1 && name.length() <= 16 && !NOT_A_NAME_CHARACTER.matcher(name).find();
     }
 }

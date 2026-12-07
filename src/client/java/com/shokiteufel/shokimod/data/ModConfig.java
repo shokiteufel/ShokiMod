@@ -5084,6 +5084,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean rightClickMenu = true;
 
+        @Expose
+        @ConfigOption(name = "Show heads", desc = "Puts the player head in front of each name in the party panel, like Skysoft's Party Display. The skin comes from the tab list when the player is near you; for everyone else the game looks the skin up by name (Mojang's skin service - the same way it does for a player head item) and shows a default head until it arrives. Without it you see only the names. Only counts while the panel is shown. On from the start - the panel itself is off.")
+        @ConfigEditorBoolean
+        public boolean showHeads = true;
+
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose
         public float hudX = 0.02f;
