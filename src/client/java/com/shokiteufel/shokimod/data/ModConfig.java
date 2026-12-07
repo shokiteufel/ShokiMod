@@ -1692,7 +1692,7 @@ public class ModConfig extends Config {
     public List<CommandAlias> aliases = new ArrayList<>();
 
     @Expose
-    @Category(name = "Mining", desc = "Helpers for the mining islands: commissions, your pickaxe ability and the Sky Mall buff of the day.")
+    @Category(name = "Mining", desc = "Mining island helpers: commissions, pickaxe ability, Sky Mall buff.")
     public MiningCategory mining = new MiningCategory();
 
     @Expose
@@ -1700,11 +1700,11 @@ public class ModConfig extends Config {
     public FishingCategory fishing = new FishingCategory();
 
     @Expose
-    @Category(name = "Garden", desc = "Warnings for the garden: full pest traps and visitors waiting in line. The numbers come from the tab list.")
+    @Category(name = "Garden", desc = "Warnings for full pest traps and visitors waiting in line.")
     public GardenCategory garden = new GardenCategory();
 
     @Expose
-    @Category(name = "Deployables", desc = "Warns when one of your deployables runs out: Power Orb, Flare, Umberella, Lantern, Totem or Black Hole. Read from the line Hypixel writes in chat.")
+    @Category(name = "Deployables", desc = "Warns when a Power Orb, Flare or other deployable runs out.")
     public DeployablesCategory deployables = new DeployablesCategory();
 
     @Expose
@@ -1712,7 +1712,7 @@ public class ModConfig extends Config {
     public HuntingCategory hunting = new HuntingCategory();
 
     @Expose
-    @Category(name = "Slayer", desc = "Slayer quests: your own boss among the bosses of other players, the minibosses, lines to them, and a banner when your boss spawns.")
+    @Category(name = "Slayer", desc = "Slayer quests: your boss, minibosses, lines to them, spawn banner.")
     public SlayerCategory slayer = new SlayerCategory();
 
     @Expose
@@ -1720,39 +1720,39 @@ public class ModConfig extends Config {
     public SafariCategory safari = new SafariCategory();
 
     @Expose
-    @Category(name = "Dojo", desc = "Helpers for Master Tao's Dojo on the Crimson Isle, one switch per test: Force, Stamina, Mastery, Discipline, Swiftness, Control and Tenacity. Everything is off until you turn it on. Idea from Skyblocker.")
+    @Category(name = "Dojo", desc = "Master Tao's Dojo helpers on the Crimson Isle, one switch per test.")
     public DojoCategory dojo = new DojoCategory();
 
     @Expose
-    @Category(name = "Effects", desc = "Remembers your potion effects that are not God Potions, shows what is left and warns you before one runs out. Open /shoki effects to pick which ones.")
+    @Category(name = "Effects", desc = "Tracks non-God-Potion effects; pick them in /shoki effects.")
     public EffectsCategory effects = new EffectsCategory();
 
     @Expose
-    @Category(name = "Skill XP", desc = "How much experience each skill brings in this session, and what that comes to per hour. Read from the action bar; works for every skill (Fishing, Farming, Mining ...). Off until you turn it on.")
+    @Category(name = "Skill XP", desc = "XP gained per skill this session and per hour.")
     public SkillXpCategory skillXp = new SkillXpCategory();
 
     @Expose
-    @Category(name = "Skill progress", desc = "Your skill level and its progress while you gain experience, with a progress bar underneath and the levels past the cap (overflow). Read from the action bar. Off until you turn it on. Idea from SkyHanni.")
+    @Category(name = "Skill progress", desc = "Skill level, progress bar and overflow levels while you gain XP.")
     public SkillProgressCategory skillProgress = new SkillProgressCategory();
 
     @Expose
-    @Category(name = "Chat", desc = "Tidies up the chat: hides lines you do not want to read, or swaps a long block for one short line. Dungeon filters, deaths, sacks and a few mining and foraging messages here; the many kinds of messages in the sub tab Chat Filter Types. Everything is off until you turn it on. Not the same as Alerts, which reacts to words in chat. Idea from SkyHanni.")
+    @Category(name = "Chat", desc = "Hides unwanted chat lines or swaps long blocks for one short line.")
     public ChatTabCategory chatTab = new ChatTabCategory();
 
     @Expose
-    @Category(name = "Inventory", desc = "Helpers for SkyBlock's windows, sorted as in SkyHanni: the Auction house and the Bazaar, plus the Bazaar flips list. The helpers are off until you turn them on. Idea from SkyHanni.")
+    @Category(name = "Inventory", desc = "Auction house and Bazaar helpers, plus the Bazaar flips list.")
     public InventoryCategory inventory = new InventoryCategory();
 
     @Expose
-    @Category(name = "Misc", desc = "Small helpers that fit nowhere else: the NPC daily limit tracker, the Legion/Bobbin Overlay, shorter warp commands and a fix for double clicks. Everything is off until you turn it on. Idea from SkyHanni.")
+    @Category(name = "Misc", desc = "Small helpers: NPC daily limit, Legion/Bobbin Overlay, warp commands.")
     public MiscCategory misc = new MiscCategory();
 
     @Expose
-    @Category(name = "UI & Visuals", desc = "Helpers for SkyBlock's own windows. For now the Input Calculator: calculate in the number signs. Off until you turn it on. Idea from Skyblocker.")
+    @Category(name = "UI & Visuals", desc = "SkyBlock window helpers. Idea from Skyblocker.")
     public UiVisualsCategory uiVisuals = new UiVisualsCategory();
 
     @Expose
-    @Category(name = "ikohS", desc = "ShokiMod's own functions, apart from the normal ones: the Dungeon functions (Funny Map, Star mobs, I hate doors) and The Mist. Everything in here is off until you turn it on.")
+    @Category(name = "ikohS", desc = "ShokiMod's own functions: Dungeon tools and The Mist.")
     public IkohSCategory ikohS = new IkohSCategory();
 
     /**
@@ -1771,7 +1771,7 @@ public class ModConfig extends Config {
     public ForgeCategory forge = null;
 
     @Expose
-    @Category(name = "Profit Tracker", desc = "What a run brought in: every item that landed in your inventory or a sack, priced item by item.")
+    @Category(name = "Profit Tracker", desc = "Items a run brought in, priced one by one.")
     public ProfitCategory profit = new ProfitCategory();
 
     /**
@@ -1791,11 +1791,11 @@ public class ModConfig extends Config {
     public MobVisualsCategory mobVisuals = new MobVisualsCategory();
 
     @Expose
-    @Category(name = "Odin", desc = "Functions taken from the Odin mod (BSD-3-Clause, Odtheking): Player Size, and more.")
+    @Category(name = "Odin", desc = "Functions from the Odin mod (Odtheking): Player Size and more.")
     public OdinCategory odin = new OdinCategory();
 
     @Expose
-    @Category(name = "IQ", desc = "Functions taken from the IQ mod (Apache-2.0, PeHenrii and DarkJota), a Kuudra mod for Hypixel SkyBlock: Fire Veil Overlay.")
+    @Category(name = "IQ", desc = "Functions from the IQ mod, a Kuudra mod: Fire Veil Overlay.")
     public IqCategory iq = new IqCategory();
 
     /**
@@ -1808,7 +1808,7 @@ public class ModConfig extends Config {
     public PlayerSizeCategory legacyPlayerSize = null;
 
     @Expose
-    @Category(name = "Particles", desc = "Which particles come from which item - the basis for hiding the particles of single items.")
+    @Category(name = "Particles", desc = "Which item makes which particles, so single items can be hidden.")
     public ParticlesCategory particles = new ParticlesCategory();
 
     /**
@@ -1816,7 +1816,7 @@ public class ModConfig extends Config {
      * Suchfeld "bug" steht (siehe ShokiConfigEditor). Nichts davon wird gespeichert.
      */
     @Expose
-    @Category(name = "Bug hunt", desc = "Tools for tracking down something odd. Nothing here is saved - every start begins with everything off.")
+    @Category(name = "Bug hunt", desc = "Tools for tracking down bugs. Nothing is saved; all off at start.")
     public BugHuntCategory bugHunt = new BugHuntCategory();
 
     /**
@@ -1828,7 +1828,7 @@ public class ModConfig extends Config {
     public LogsCategory logs = new LogsCategory();
 
     @Expose
-    @Category(name = "Guild / Party", desc = "Guild events from the ShokiTeufelBot (a banner when one starts, the live ranking in a panel) and party invites: accept one with a key, invite whoever writes a word in the guild chat.")
+    @Category(name = "Guild / Party", desc = "Guild event banner and ranking, and party invite helpers.")
     public GuildCategory guild = new GuildCategory();
 
     @Expose
@@ -1840,7 +1840,7 @@ public class ModConfig extends Config {
      * keine Funktion, sondern die Frage, ob die Funktionen der anderen Reiter arbeiten duerfen. Die Einstellungen der Funktionen selbst bleiben in ihren Reitern.
      */
     @Expose
-    @Category(name = "26.3", desc = "One switch for everything that came with the move to 26.3 (versions 2.4.10 and later): mostly functions rebuilt from SkyHanni and Skyblocker while those had no 26.3 version. Turn it off and all of them rest; turn it on and they work again as you set them.")
+    @Category(name = "26.3", desc = "One switch for the 26.3 functions: off, they all rest.")
     public Update263Category update263 = new Update263Category();
 
     /**
@@ -1942,7 +1942,7 @@ public class ModConfig extends Config {
         public boolean showLevel = true;
 
         @Expose
-        @ConfigOption(name = "Overflow level", desc = "Level plus the levels beyond the maximum, added up: a level 200 dragon with 332 extra shows [532]. Hypixel does not show these - they are a calculation.")
+        @ConfigOption(name = "Overflow level", desc = "Level plus levels beyond the maximum: a level 200 dragon with 332 extra shows [532]. A calculation, not shown by Hypixel.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 79)
         public boolean showOverflowLevel = true;
@@ -1961,7 +1961,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Held item on its own line",
-                desc = "Put it on the line under the pet instead of behind it - with \"Held Item:\" in front, like SkyblockAddons does. On from the start. Only matters while the lines are joined.")
+                desc = "Puts the held item on the line under the pet, with 'Held Item:' in front. Only matters while the lines are joined. On from the start.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 79)
         public boolean heldItemOwnLine = true;
@@ -1976,7 +1976,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Held item as image",
-                desc = "Show the item's picture, a bit smaller than the pet's, under the pet's picture - instead of its name. Saves the width of a long name like Burnt Texts.")
+                desc = "Shows the held item's picture, a bit smaller than the pet's, under the pet's picture instead of its name.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 79)
         public boolean heldItemIcon = false;
@@ -2091,7 +2091,7 @@ public class ModConfig extends Config {
      */
     public static class ChatTabsCategory {
 
-        @ConfigOption(name = "Chat Tabs", desc = "A row of tabs at the chat; each shows only part of the lines. All shows everything. General shows only what players wrote (public chat, party, guild, co-op and private messages). Party, Guild and DM show their own chat and the server's messages for it (invites, joined, friend requests). NPC is the opposite of General: everything no player wrote - NPC dialogue, drops and the server's messages. Custom is your own tab: you choose which kinds of lines it shows (off from the start). Messages of this mod show in every tab. Click a tab to switch; the chat stays filtered while it is closed. Party and Guild also switch your chat with /chat party and /chat guild, so what you type goes there (All and General can send /chat all, a switch below). Only in SkyBlock. Idea from Skysoft (Chat Tabs).")
+        @ConfigOption(name = "Chat Tabs", desc = "Chat tabs that each show only part of the lines: All, General, Party, Guild, DM, NPC, Custom. Only in SkyBlock. Idea from Skysoft.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -2106,7 +2106,7 @@ public class ModConfig extends Config {
         public ChatTabsPosition position = ChatTabsPosition.ABOVE;
 
         @Expose
-        @ConfigOption(name = "Party tab: /chat party", desc = "Clicking the Party tab also sends /chat party, so what you type goes to the party. One command for each click on another tab, never by itself.")
+        @ConfigOption(name = "Party tab: /chat party", desc = "Clicking the Party tab also sends /chat party, so what you type goes to the party.")
         @ConfigEditorBoolean
         public boolean autoChatParty = true;
 
@@ -2116,7 +2116,7 @@ public class ModConfig extends Config {
         public boolean autoChatGuild = true;
 
         @Expose
-        @ConfigOption(name = "All and General tab: /chat all", desc = "Clicking the All or General tab also sends /chat all, so what you type goes to everyone again. Off from the start: then you stay in the party or guild chat after the Party or Guild tab until you switch (the Current Chat Display shows where you are).")
+        @ConfigOption(name = "All and General tab: /chat all", desc = "Clicking the All or General tab also sends /chat all, so what you type goes to everyone again.")
         @ConfigEditorBoolean
         public boolean autoChatAll = false;
 
@@ -2191,7 +2191,7 @@ public class ModConfig extends Config {
         public boolean customOther = false;
 
         @Expose
-        @ConfigOption(name = "History lines", desc = "How many chat lines are kept while the tabs are on (the game keeps 100). A longer history lets an old party message still show after many other lines.")
+        @ConfigOption(name = "History lines", desc = "How many chat lines the tabs keep (the game keeps 100). More lines keep old party messages in view longer.")
         @ConfigEditorSlider(minValue = 100f, maxValue = 1000f, minStep = 50f)
         public int historyLines = 500;
     }
@@ -2246,42 +2246,42 @@ public class ModConfig extends Config {
     public static class MiningCategory {
 
         @Expose
-        @ConfigOption(name = "Spawn route", desc = "Leads you along the round in the Glacite Tunnels that spawns mineshafts - point by point, the next one always marked. Own rounds go into config/shokimod/routes as .json; the mod takes the one you are standing in.")
+        @ConfigOption(name = "Spawn route", desc = "Guides you point by point along the Glacite Tunnels round that spawns mineshafts. Own rounds: .json in config/shokimod/routes.")
         @ConfigEditorBoolean
         public boolean spawnRoute = false;
 
         @Expose
-        @ConfigOption(name = "Coal route", desc = "Leads you along a round through the Crystal Hollows that passes a lot of coal - point by point, the next one always marked. Only active in the Crystal Hollows.")
+        @ConfigOption(name = "Coal route", desc = "Guides you point by point along a Crystal Hollows round with lots of coal. Only active in the Crystal Hollows.")
         @ConfigEditorBoolean
         public boolean coalRoute = false;
 
         @Expose
-        @Category(name = "Mining HUD", desc = "One panel with what matters underground: commissions, the pickaxe ability with its cooldown, the Sky Mall buff. The numbers come from the tab list.")
+        @Category(name = "Mining HUD", desc = "One panel: commissions, pickaxe ability cooldown, Sky Mall buff.")
         public MiningHudCategory hud = new MiningHudCategory();
 
         @Expose
-        @Category(name = "Mineshaft", desc = "Glacite Mineshafts: the corpses of the shaft you are in, their keys, and the gemstone veins lying in it.")
+        @Category(name = "Mineshaft", desc = "Glacite Mineshafts: corpses, their keys and gemstone veins.")
         public MineshaftCategory mineshaft = new MineshaftCategory();
 
         @Expose
-        @Category(name = "Cold alert", desc = "A warning when your cold gets close to freezing in the Glacite Tunnels and the Mineshaft.")
+        @Category(name = "Cold alert", desc = "Warns when your cold nears freezing in Glacite Tunnels and Mineshaft.")
         public ColdAlertCategory cold = new ColdAlertCategory();
 
         @Expose
-        @Category(name = "Reminder", desc = "Chat lines for mining that you can click to get the next step done. Off from the start.")
+        @Category(name = "Reminder", desc = "Clickable mining chat lines that do the next step for you.")
         public MiningReminderCategory reminder = new MiningReminderCategory();
 
         @Expose
-        @Category(name = "Forge", desc = "The Forge in the Dwarven Mines: the mod reads the Forge window and the Forges list of the tab list, remembers the time of every slot, and shows it in a panel on the maps you choose. Off until you turn it on.")
+        @Category(name = "Forge", desc = "Forge in the Dwarven Mines: time of every slot in a panel.")
         public ForgeCategory forge = new ForgeCategory();
 
         @Expose
-        @Category(name = "Corpse tracker", desc = "What your corpses in the Glacite Mineshafts bring: a chat line after each one with the coins you made or lost (the key already taken off), and a list of everything you got, how many corpses you opened and how many keys they used. Off until you turn it on.")
+        @Category(name = "Corpse tracker", desc = "Coins per Glacite Mineshaft corpse, plus a list of all loot and keys.")
         public CorpseTrackerCategory corpseTracker = new CorpseTrackerCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Map", desc = "A map of the Crystal Hollows with the places you found or read from chat, their names in the world, and sharing them with your party (/shoki sharechwaypoints). Idea from Skyblocker's Crystal Hollows map. Off until you turn it on.")
+        @Category(name = "Map", desc = "Crystal Hollows map: found places, share via /shoki sharechwaypoints.")
         public CrystalMapCategory map = new CrystalMapCategory();
 
         /** Stand bis 0.2.1 (erste Fassung) hier; wohnt jetzt unter ikohS und wird beim Laden dorthin uebernommen (siehe {@link #migrateIkohS}) */
@@ -2435,12 +2435,12 @@ public class ModConfig extends Config {
      */
     public static class MineshaftCategory {
 
-        @ConfigOption(name = "Mineshaft", desc = "A Glacite Mineshaft is always one of sixteen fixed layouts, and in each layout the corpses can only stand in a handful of spots. Which layout you are in is written in the sidebar - so the spots can be shown.")
+        @ConfigOption(name = "Mineshaft", desc = "Shows the possible corpse spots of your mineshaft layout. A shaft is one of sixteen layouts; the sidebar names yours.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Announce the shaft", desc = "Tells you which Glacite Mineshaft you entered - \"You entered a Tungsten mineshaft!\" - once per shaft, the way SkyHanni does. Chat writes the line into your chat, Banner shows it across the screen, Chat and banner does both. The banner's design is picked in Alerts > Banner > Sandbox (list \"Use for\").")
+        @ConfigOption(name = "Announce the shaft", desc = "Says which Glacite Mineshaft you entered, once per shaft: in chat, as a banner, or both. Banner design: Alerts > Banner > Sandbox.")
         @ConfigEditorDropdown
         public ShaftAnnounce announce = ShaftAnnounce.CHAT;
 
@@ -2449,7 +2449,7 @@ public class ModConfig extends Config {
         public String announceBannerDesign = BannerDesign.ALERT_BAND;
 
         @Expose
-        @ConfigOption(name = "Keys from sacks", desc = "When you enter a shaft with Umber or Tungsten corpses, writes one clickable line into your chat: [Get Keys from Sacks]. A click runs /gfs UMBER_KEY and /gfs TUNGSTEN_KEY with the number of corpses, one second apart. Keys you already carry are taken off the number. Lapis needs no key; Vanguard is left out. Off from the start.")
+        @ConfigOption(name = "Keys from sacks", desc = "Adds a clickable [Get Keys from Sacks] chat line in shafts with Umber or Tungsten corpses; it runs /gfs for the keys you lack.")
         @ConfigEditorBoolean
         public boolean keysFromSack = false;
 
@@ -2475,13 +2475,13 @@ public class ModConfig extends Config {
         public transient boolean corpseFolder = false;
 
         @Expose
-        @ConfigOption(name = "Mark the ones you can see", desc = "A corpse standing within render distance is marked with its kind - Lapis, Umber, Tungsten or Vanguard. That is not a guess: it reads the helmet the corpse wears.")
+        @ConfigOption(name = "Mark the ones you can see", desc = "Marks corpses within render distance with their kind: Lapis, Umber, Tungsten or Vanguard. Read from the helmet.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 40)
         public boolean corpseLive = true;
 
         @Expose
-        @ConfigOption(name = "Recognise within", desc = "How close a corpse has to be before its kind is marked, in blocks. Close enough to make it out yourself - a corpse at the far end of the shaft is one you could not tell apart either.")
+        @ConfigOption(name = "Recognise within", desc = "How close a corpse must be, in blocks, before its kind is marked.")
         @ConfigEditorSlider(minValue = 4f, maxValue = 48f, minStep = 2f)
         @ConfigAccordionId(id = 40)
         public int corpseLiveRange = 16;
@@ -2489,13 +2489,13 @@ public class ModConfig extends Config {
 
 
         @Expose
-        @ConfigOption(name = "Spots from the party", desc = "Takes corpse spots that party members post with this mod and marks them in the colour of their kind, with (party) on the label. Their message is as good as your own look - they are standing in front of the corpse.")
+        @ConfigOption(name = "Spots from the party", desc = "Marks corpse spots that party members post with this mod, in the color of their kind, labeled (party).")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 40)
         public boolean corpseFromParty = true;
 
         @Expose
-        @ConfigOption(name = "Hide the rest when all are known", desc = "Once as many corpses are known as the tab list says are still open - seen yourself or posted by the party - the remaining possible spots disappear. They cannot hold one any more.")
+        @ConfigOption(name = "Hide the rest when all are known", desc = "Hides the remaining possible spots once as many corpses are known as the tab list says are still open.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 40)
         public boolean corpseHideWhenDone = true;
@@ -2513,7 +2513,7 @@ public class ModConfig extends Config {
         public Map<String, java.util.List<String>> learnedCorpses = new HashMap<>();
 
         @Expose
-        @ConfigOption(name = "Gemstone veins", desc = "Marks the gemstone veins lying in this shaft - read from the blocks themselves, so it works in every layout. The shaft names its gemstone: an Amethyst shaft carries amethyst.")
+        @ConfigOption(name = "Gemstone veins", desc = "Marks the gemstone veins in this shaft, read from the blocks, so it works in every layout.")
         @ConfigEditorDropdown
         public VeinFilter veins = VeinFilter.OFF;
 
@@ -2528,13 +2528,13 @@ public class ModConfig extends Config {
         public boolean veinArrow = true;
 
         @Expose
-        @ConfigOption(name = "Only after the Lapis", desc = "Holds the vein marks back until every Lapis corpse in the shaft is looted. First the corpses, then the stone - and nothing in the way while you look for them. Without corpse lines in the tab list the marks show anyway.")
+        @ConfigOption(name = "Only after the Lapis", desc = "Holds the vein marks back until every Lapis corpse in the shaft is looted. Without corpse lines in the tab list they show anyway.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 41)
         public boolean veinAfterLapis = false;
 
         @Expose
-        @ConfigOption(name = "Skip known crystals", desc = "The crystal shafts hold a big crystal that looks like a vein but cannot be mined. The ones the mod knows are never marked: Jasper C so far. Your own ignored veins stay in any case.")
+        @ConfigOption(name = "Skip known crystals", desc = "Skips big crystals that look like veins but cannot be mined (Jasper C so far). Your own ignored veins stay in any case.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 41)
         public boolean ignoreKnownCrystals = true;
@@ -2549,7 +2549,7 @@ public class ModConfig extends Config {
 
 
 
-        @ConfigOption(name = "Only mine shafts worth it", desc = "Set per layout from how many corpses on the gemstone veins are marked. Lapis always counts; Umber and Tungsten add to the same number when switched on, so 2 Lapis and 1 Umber meet a threshold of 3. Off means the layout always marks them. The corpse spots are not affected - those always show.")
+        @ConfigOption(name = "Only mine shafts worth it", desc = "Marks veins of a layout only if enough corpses sit on them. Lapis always counts, Umber and Tungsten when on. Off: always mark.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openShaftRules = () -> {
         };
@@ -2584,31 +2584,31 @@ public class ModConfig extends Config {
         public CorpseFilter corpses = CorpseFilter.OFF;
 
         @Expose
-        @ConfigOption(name = "Tell the party", desc = "Writes the corpses of a mineshaft into the party chat, once per shaft, as soon as they show up. Only fires when there are at least this many Lapis corpses.")
+        @ConfigOption(name = "Tell the party", desc = "Writes a mineshaft's corpses into party chat once per shaft, if there are at least this many Lapis corpses.")
         @ConfigEditorDropdown
         @ConfigAccordionId(id = 42)
         public CorpseCall corpseCall = CorpseCall.OFF;
 
         @Expose
-        @ConfigOption(name = "Tell about Vanguard", desc = "Tells the party once when this shaft holds a Vanguard corpse, whatever the Lapis count is. Vanguard shafts are the rare ones, and that is the line worth sending.")
+        @ConfigOption(name = "Tell about Vanguard", desc = "Tells the party once when the shaft holds a Vanguard corpse, whatever the Lapis count.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 42)
         public boolean vanguardCall = false;
 
         @Expose
-        @ConfigOption(name = "Call the guild", desc = "When you enter a Vanguard shaft, writes \"Vanguard!!! schreibt \"+\" wenn ihr wollt\" into the guild chat - but only when the portal was yours (\"You found a Glacite Mineshaft portal!\" in the last 25 seconds), not when someone warps you into theirs. For 30 seconds after that, everyone who answers with a + gets a clickable line for you: click it to invite them to your party.")
+        @ConfigOption(name = "Call the guild", desc = "In a Vanguard shaft from your own portal, calls the guild. For 30 seconds, each + answer gets a click-to-party-invite line.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 42)
         public boolean vanguardGuildCall = false;
 
         @Expose
-        @ConfigOption(name = "Share Campfire", desc = "When you place a Portable Campfire in a mineshaft, writes \"Campfire Placed! x: 1, y: 2, z: 3\" with your position into the party chat, so the others can walk over and use it. Skyblocker reads that form and offers a click-to-waypoint line.")
+        @ConfigOption(name = "Share Campfire", desc = "Writes your position into party chat when you place a Portable Campfire in a mineshaft, so others can find it.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 42)
         public boolean shareCampfire = false;
 
         @Expose
-        @ConfigOption(name = "Share found corpses", desc = "Writes the spot of a corpse you can really see into the party chat, once per corpse - not a possible spot, but one the mod has seen standing there. Vanguard is never shared.")
+        @ConfigOption(name = "Share found corpses", desc = "Writes the spot of a corpse you really saw into party chat, once per corpse. Vanguard is never shared.")
         @ConfigEditorDropdown
         @ConfigAccordionId(id = 42)
         public CorpseShare corpseShare = CorpseShare.OFF;
@@ -2655,7 +2655,7 @@ public class ModConfig extends Config {
         public boolean showHud = false;
 
         @Expose
-        @ConfigOption(name = "Show where", desc = "Mining islands: only in the Dwarven Mines, Crystal Hollows, Glacite Mineshafts and the Gold Mine. Everywhere: keeps showing the last numbers wherever you are. Areas picked for the panel in /shoki hud (button Areas) override this; only with nothing picked does this setting decide.")
+        @ConfigOption(name = "Show where", desc = "Mining islands: only in Dwarven Mines, Crystal Hollows, Mineshafts, Gold Mine. Everywhere: always. Areas in /shoki hud override.")
         @ConfigEditorDropdown
         public HudVisibility visibility = HudVisibility.MINING_ISLANDS;
 
@@ -2676,7 +2676,7 @@ public class ModConfig extends Config {
         public boolean showAbility = true;
 
         @Expose
-        @ConfigOption(name = "Ability cooldown", desc = "How long until the pickaxe ability is ready again. When you enter a Glacite Mineshaft it is always ready, so \"Ready\" is not shown until you have used the ability there once.")
+        @ConfigOption(name = "Ability cooldown", desc = "Shows how long until the pickaxe ability is ready. In a Glacite Mineshaft, 'Ready' only shows after you used it once there.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 80)
         public boolean showCooldown = true;
@@ -2694,7 +2694,7 @@ public class ModConfig extends Config {
         public CorpseFilter corpses = CorpseFilter.OFF;
 
         @Expose
-        @ConfigOption(name = "Ready alert", desc = "Shows a banner the moment the pickaxe ability comes off cooldown, so you do not have to watch the panel. Not when you enter a Glacite Mineshaft: Hypixel resets the cooldown there, so the ability is ready anyway. Once you have used it in the mineshaft, the banner comes again. Its design is picked in Alerts > Banner > Sandbox.")
+        @ConfigOption(name = "Ready alert", desc = "Banner when the pickaxe ability is off cooldown. Not on entering a Glacite Mineshaft. Design: Alerts > Banner > Sandbox.")
         @ConfigEditorBoolean
         public boolean readyAlert = false;
 
@@ -2726,20 +2726,20 @@ public class ModConfig extends Config {
 
     public static class FishingCategory {
 
-        @ConfigOption(name = "Fishing", desc = "Most of fishing lives in the sub tabs on the left. The settings for the chat lines of a catch (Shorten Fishing Message, Compact Double Hook) are below.")
+        @ConfigOption(name = "Fishing", desc = "Settings for the catch chat lines: Shorten Fishing Message, Compact Double Hook. The rest is in the sub tabs.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @Category(name = "Hotspot", desc = "Marks fishing hotspots with a circle in the colour of their bonus and warns when the one you fish in vanishes. Ported from SkyOcean.")
+        @Category(name = "Hotspot", desc = "Marks fishing hotspots by bonus color; warns when yours vanishes.")
         public HotspotCategory hotspot = new HotspotCategory();
 
         @Expose
-        @Category(name = "Rare catch", desc = "Announces rare sea creatures - yours and the ones your party reports. Ported from Feesh.")
+        @Category(name = "Rare catch", desc = "Announces rare sea creatures, yours and your party's.")
         public RareCatchCategory rareCatch = new RareCatchCategory();
 
         @Expose
-        @Category(name = "Nearby rare", desc = "Alerts and marks rare sea creatures that surface near you - found from the creatures around you, not from the chat. Picked in /shoki seacreatures, column Near.")
+        @Category(name = "Nearby rare", desc = "Alerts and marks rare sea creatures near you; pick in /shoki seacreatures.")
         public NearbyRareCategory nearby = new NearbyRareCategory();
 
         @Expose
@@ -2751,7 +2751,7 @@ public class ModConfig extends Config {
         public SeaHpCategory hp = new SeaHpCategory();
 
         @Expose
-        @Category(name = "Trash books", desc = "Marks the enchanted books in your inventory that you want to get rid of. Ported from Feesh.")
+        @Category(name = "Trash books", desc = "Marks enchanted books in your inventory you want to get rid of.")
         public TrashBooksCategory books = new TrashBooksCategory();
 
         @Expose
@@ -2759,7 +2759,7 @@ public class ModConfig extends Config {
         public MuteCategory mute = new MuteCategory();
 
         @Expose
-        @Category(name = "Hooks", desc = "Hides the fishing hooks and lines of other players, so only your own stays in view. Ported from Feesh.")
+        @Category(name = "Hooks", desc = "Hides other players' fishing hooks and lines.")
         public HooksCategory hooks = new HooksCategory();
 
         @Expose
@@ -2767,24 +2767,24 @@ public class ModConfig extends Config {
         public OutOfAirCategory air = new OutOfAirCategory();
 
         @Expose
-        @Category(name = "Frozen Blaze", desc = "For fishing in the full Frozen Blaze armor, whose aura kills the sea creatures around you: it clears the screen and the chat. Detection from Feesh.")
+        @Category(name = "Frozen Blaze", desc = "Fishing in full Frozen Blaze armor: clears the screen and chat.")
         public FrozenBlazeCategory frozenBlaze = new FrozenBlazeCategory();
 
         @Expose
-        @Category(name = "Hook display", desc = "The timer Hypixel shows over your fishing hook, big on your screen. Idea from SkyHanni.")
+        @Category(name = "Hook display", desc = "Big on-screen version of the timer Hypixel shows over your hook.")
         public HookDisplayCategory hookDisplay = new HookDisplayCategory();
 
         @Expose
-        @Category(name = "Bait display", desc = "The bait in your last hotbar slot - its icon, how many are left and its name - while you hold a fishing rod. Idea from SkyHanni.")
+        @Category(name = "Bait display", desc = "Your bait's icon, count and name while you hold a fishing rod.")
         public BaitDisplayCategory baitDisplay = new BaitDisplayCategory();
 
         @Expose
-        @Category(name = "Cocoon settings", desc = "What happens when your Primordial belt or a Blood Shot reforge cocoons a sea creature: a title and a sound for you, a line in the party chat for the others. Idea from SkyHanni.")
+        @Category(name = "Cocoon settings", desc = "Title, sound and party line when your gear cocoons a sea creature.")
         public SeaCocoonCategory cocoon = new SeaCocoonCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Lava to Water", desc = "Draws lava with the texture of water, so it looks like water - but opaque, you cannot see through it (as in SkyHanni). Off until you turn it on. The see-through version of NoammAddons is in ikohS.")
+        @Category(name = "Lava to Water", desc = "Draws lava as opaque water. See-through version: ikohS.")
         public LavaReplacementCategory lavaToWater = new LavaReplacementCategory();
 
         /**
@@ -2795,17 +2795,17 @@ public class ModConfig extends Config {
         public LavaSeeThroughCategory lavaFishing = null;
 
         @Expose
-        @ConfigOption(name = "Shorten Fishing Message", desc = "Shortens the chat line that says what sea creature you caught to \"You caught a Squid!\" (blue, with the name in the colour of the creature). Only the catch line of a sea creature changes; every other line stays. Off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Shorten Fishing Message", desc = "Shortens the sea creature catch line to 'You caught a Squid!', name in the creature's color. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean shortenFishingMessage = false;
 
         @Expose
-        @ConfigOption(name = "Compact Double Hook", desc = "Puts DOUBLE HOOK! into the catch line of the sea creature instead of a line of its own before it: Hypixel's line \"It's a Double Hook! Woot woot!\" is hidden, and the catch line that follows within a tenth of a second carries the text. Off until you turn it on (SkyHanni has it on). Idea from SkyHanni.")
+        @ConfigOption(name = "Compact Double Hook", desc = "Puts DOUBLE HOOK! into the catch line and hides Hypixel's separate Double Hook line. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean compactDoubleHook = false;
 
         @Expose
-        @ConfigOption(name = "Compact Double Hook Position", desc = "Where to put the DOUBLE HOOK! text in the catch message: in front of it (Left) or behind it (Right). Requires Compact Double Hook to be enabled!")
+        @ConfigOption(name = "Compact Double Hook Position", desc = "Puts DOUBLE HOOK! in front of the catch message (Left) or behind it (Right). Needs Compact Double Hook.")
         @ConfigEditorDropdown
         public CompactDoubleHookPosition compactDoubleHookPosition = CompactDoubleHookPosition.LEFT;
 
@@ -2826,7 +2826,7 @@ public class ModConfig extends Config {
      */
     public static class LavaReplacementCategory {
 
-        @ConfigOption(name = "Lava to Water", desc = "Draws lava with the texture of water, as in SkyHanni: every lava block - standing and flowing - looks like water, but it is opaque, so you cannot see through it. Only in SkyBlock, and only on your screen: the lava is still lava for the game and the server, so it still burns. Be careful - you can no longer tell lava from water by looking at it. The blocks around you are rebuilt when you switch it or change island. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from SkyHanni (Lava Replacement). The see-through version of NoammAddons is in ikohS.")
+        @ConfigOption(name = "Lava to Water", desc = "Draws all lava as opaque water, only on your screen, only in SkyBlock. It still burns, so you cannot tell lava from water. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -2871,17 +2871,17 @@ public class ModConfig extends Config {
      */
     public static class LavaSeeThroughCategory {
 
-        @ConfigOption(name = "Lava to Water (see-through)", desc = "Lava drawn as water that you can see through, with the settings of NoammAddons (Hide fog, Color tint). It only changes how things look on your screen; nothing changes for the game or the server. Nothing happens until you turn on Lava to Water. This is a function of its own: the 26.3 switch does not touch it. The normal Fishing tab has the opaque version of SkyHanni; if both are on, this one wins.")
+        @ConfigOption(name = "Lava to Water (see-through)", desc = "Lava drawn as see-through water, with NoammAddons settings (Hide fog, Color tint). Needs Lava to Water. Wins over the Fishing version.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Lava to Water", desc = "Draws lava as water: every lava block - standing and flowing - gets the texture of water and is see-through like water, so you can look into and through it. It is only how it looks, on your screen only: the lava is still lava for the game and the server, so it still burns. Be careful - you can no longer tell lava from water by looking at it. The blocks around you are rebuilt when you switch it. Idea from NoammAddons (Lava to Water).")
+        @ConfigOption(name = "Lava to Water", desc = "Draws all lava as see-through water, only on your screen. It still burns, so you cannot tell lava from water. Idea from NoammAddons.")
         @ConfigEditorBoolean
         public boolean lavaToWater = false;
 
         @Expose
-        @ConfigOption(name = "Hide fog", desc = "Removes the thick fog you see while your eyes are inside lava, so you can see far through it. Only while Lava to Water is on, and only when you are inside lava.")
+        @ConfigOption(name = "Hide fog", desc = "Removes the thick fog while your eyes are inside lava. Only while Lava to Water is on.")
         @ConfigEditorBoolean
         public boolean hideFog = true;
 
@@ -2921,7 +2921,7 @@ public class ModConfig extends Config {
      */
     public static class HookDisplayCategory {
 
-        @ConfigOption(name = "Hook display", desc = "Shows the number Hypixel writes over your fishing hook - the seconds until you can reel in, then !!! - big on your screen, so you do not have to look at the hook. It reads the text over your own hook while you hold a fishing rod. Move and resize it in /shoki hud (search \"Hook display\"). Off until you turn it on.")
+        @ConfigOption(name = "Hook display", desc = "Shows the number over your hook (seconds to reel in, then !!!) big on screen. Move and resize it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -2936,17 +2936,17 @@ public class ModConfig extends Config {
         public String customAlertText = "&c&l!!!";
 
         @Expose
-        @ConfigOption(name = "Custom reel in time", desc = "Shows your custom alert as soon as the time to reel in is this many seconds or less, a little before Hypixel's !!!. 0 waits for the number to reach 0.")
+        @ConfigOption(name = "Custom reel in time", desc = "Shows your custom alert when the time to reel in is this many seconds or less. 0 waits for the number to reach 0.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 1f, minStep = 0.1f)
         public float customReelInTime = 0f;
 
         @Expose
-        @ConfigOption(name = "Alert from the bite sound", desc = "Also shows the alert when Hypixel plays its bite sound while your hook is out - a note block pling at normal pitch and full volume, which comes at the same moment as Hypixel's !!!. Works even when the text over the hook cannot be read. Sounds the mod makes itself never count. Off until you turn it on.")
+        @ConfigOption(name = "Alert from the bite sound", desc = "Also alerts on Hypixel's bite sound (note block pling) while your hook is out. Works even if the text over the hook cannot be read.")
         @ConfigEditorBoolean
         public boolean soundAlert = false;
 
         @Expose
-        @ConfigOption(name = "Quiet other sounds", desc = "While your own hook is out and you hold a fishing rod, plays every other sound quieter, so Hypixel's bite sound (the pling) stands out. The bite sound itself is never made quieter - it already comes at full volume, and Minecraft cannot go above 100 % for one sound (Pling louder by below gets around that) - and neither are the sounds the mod makes itself. Off until you turn it on.")
+        @ConfigOption(name = "Quiet other sounds", desc = "While your hook is out and you hold a rod, other sounds play quieter so the bite pling stands out. The pling and mod sounds stay.")
         @ConfigEditorBoolean
         public boolean quietOthers = false;
 
@@ -2956,7 +2956,7 @@ public class ModConfig extends Config {
         public float quietOthersBy = 50f;
 
         @Expose
-        @ConfigOption(name = "Pling louder by (%)", desc = "Makes Hypixel's bite sound (the pling) louder while your hook is out: 100 plays it twice as loud, 400 five times as loud. Minecraft does not let one sound go above full volume, so the mod plays extra copies of the pling at the very same moment and they add up. 0 leaves it as it is. Only with Quiet other sounds on; the other sounds are made quieter by their own value above. Very high values can sound harsh. Off (0) until you turn it up.")
+        @ConfigOption(name = "Pling louder by (%)", desc = "Makes the bite pling louder: 100 plays it twice as loud, 400 five times. 0 leaves it. Needs Quiet other sounds on.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 400f, minStep = 25f)
         public float plingLouderBy = 0f;
 
@@ -2984,7 +2984,7 @@ public class ModConfig extends Config {
      */
     public static class BaitDisplayCategory {
 
-        @ConfigOption(name = "Bait display", desc = "Shows the bait you fish with while you hold a fishing rod: its icon, how many are left and its name. It reads the item in the last slot of your hotbar (the one the bait goes into); with nothing there it says No Bait. Move and resize it in /shoki hud (search \"Bait display\"). Off until you turn it on.")
+        @ConfigOption(name = "Bait display", desc = "Shows your bait's icon, count and name while you hold a fishing rod, read from the last hotbar slot. Move it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3018,7 +3018,7 @@ public class ModConfig extends Config {
      */
     public static class SeaCocoonCategory {
 
-        @ConfigOption(name = "Cocoon settings", desc = "For the sea creatures your Primordial belt or a Blood Shot reforge turns into a cocoon (Hypixel writes \"CAUGHT! You cocooned a ...!\"). Which creatures count is picked in the list below; without a choice of your own, the rare ones do. Everything is off until you turn it on.")
+        @ConfigOption(name = "Cocoon settings", desc = "For sea creatures cocooned by your Primordial belt or Blood Shot reforge. Pick creatures in the list below; none picked = the rare ones.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3028,7 +3028,7 @@ public class ModConfig extends Config {
         public boolean warn = false;
 
         @Expose
-        @ConfigOption(name = "Share in party chat", desc = "Writes \"My <creature> has been cocooned!\" into the party chat for the creatures picked in the list. If you are in no party, Hypixel answers with its own line and nothing else happens.")
+        @ConfigOption(name = "Share in party chat", desc = "Writes 'My <creature> has been cocooned!' into party chat for the picked creatures. Without a party nothing else happens.")
         @ConfigEditorBoolean
         public boolean share = false;
 
@@ -3083,57 +3083,57 @@ public class ModConfig extends Config {
      */
     public static class FrozenBlazeCategory {
 
-        @ConfigOption(name = "Frozen Blaze", desc = "Everything here works only while you wear the full Frozen Blaze armor: helmet, chestplate, leggings and boots. Taking one piece off turns it off again within a quarter of a second. The set is recognised the way Feesh does it.")
+        @ConfigOption(name = "Frozen Blaze", desc = "Everything here works only while you wear the full Frozen Blaze armor (all four pieces).")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Hide players", desc = "Hides all other players while you wear the full Frozen Blaze armor, so a crowded fishing spot is easy to look through. NPCs, mobs and your own figure stay; nothing else changes - the others still see you, and the hidden ones are still there. It uses the same mechanism as Hide Players in the Odin tab, but does not need that switch to be on. With Only party members on, it hides only the players of your party.")
+        @ConfigOption(name = "Hide players", desc = "Hides other players in full Frozen Blaze armor; NPCs, mobs and you stay. With Only party members on, only party players.")
         @ConfigEditorBoolean
         public boolean hidePlayers = false;
 
         @Expose
-        @ConfigOption(name = "Only party members", desc = "Test: with Hide players on, hides only the players who are in your party - everyone else stays visible. The mod knows your party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join under Guild / Party). If Hide Players in the Odin tab is on as well, the players outside your party follow its rules (Only in Dungeons, Hide all, Distance). Needs Hide players. Off until you turn it on.")
+        @ConfigOption(name = "Only party members", desc = "With Hide players on, hides only your party members; everyone else stays visible. Needs Hide players.")
         @ConfigEditorBoolean
         public boolean hidePlayersOnlyParty = false;
 
         @Expose
-        @ConfigOption(name = "Hide lootshare messages", desc = "Hides the chat lines \"LOOT SHARE You received ... for assisting <player>!\" while you wear the full Frozen Blaze armor: its aura kills sea creatures for the whole party, and every kill would add such a line. Lines about loot from somebody else's catch (\"... from <player> catching ...\") stay. The rare loot alert still reads the lines first, so it keeps counting. From Feesh.")
+        @ConfigOption(name = "Hide lootshare messages", desc = "Hides the 'LOOT SHARE You received ... for assisting <player>!' lines in full Frozen Blaze armor. Rare loot alert still counts them. Idea from Feesh.")
         @ConfigEditorBoolean
         public boolean hideLootshare = false;
 
         @Expose
-        @ConfigOption(name = "Hide Tribe Member", desc = "Hides the chat lines of the NPC \"[NPC] Tribe Member: ...\" while you wear the full Frozen Blaze armor, and the line \"The Agarimoo's fumes are damaging you!\" as well. Only these lines go; every other NPC and all other chat stays. It does what a chat rule with the text \"[NPC] Tribe Member:\" and Hide message on does, but without a rule to set up.")
+        @ConfigOption(name = "Hide Tribe Member", desc = "Hides '[NPC] Tribe Member: ...' lines and the Agarimoo fumes line in full Frozen Blaze armor. Other chat stays.")
         @ConfigEditorBoolean
         public boolean hideTribeMember = false;
 
         @Expose
-        @ConfigOption(name = "Hide trade requests", desc = "Hides the two chat lines about a trade request while you wear the full Frozen Blaze armor: \"<name> has sent you a trade request. Click here to accept!\" and \"The /trade request from <name> expired!\" (with or without a rank before the name). Only these two lines go; a trade of your own and all other chat stay. While it is on you will not see a request - turn it off to answer one.")
+        @ConfigOption(name = "Hide trade requests", desc = "Hides trade request and expired-request chat lines in full Frozen Blaze armor. You will not see requests; turn off to answer one.")
         @ConfigEditorBoolean
         public boolean hideTradeRequests = false;
 
         @Expose
-        @ConfigOption(name = "Hide damage numbers", desc = "Hides the floating damage numbers (like 1,234 with its little stars and swords) while you wear the full Frozen Blaze armor. The aura hits every mob around you every second, and the numbers would cover the screen. All damage numbers are hidden, yours and the others'. Nothing else changes: the mobs are still hit, and the numbers are only not drawn. The look of the numbers is taken from SkyHanni's Hide Damage Splash.")
+        @ConfigOption(name = "Hide damage numbers", desc = "Hides all floating damage numbers in full Frozen Blaze armor, yours and others'. The aura hits every mob each second. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean hideDamage = false;
 
         @Expose
-        @ConfigOption(name = "Aura timer", desc = "A panel with the seconds the Frozen Blazing Aura keeps working while you stand still. The aura goes off after 30 seconds in which you moved neither your body nor your view - both have to keep moving - and it comes back with the next move. The panel says when it is off, and shows only while you wear the full Frozen Blaze armor (always in the HUD editor, /shoki hud, where you move and resize it). The idea is from Riccio Fishing Utils; the rule is taken from there and has not been checked on Hypixel here.")
+        @ConfigOption(name = "Aura timer", desc = "Shows how long the Blazing Aura keeps working: it goes off after 30 seconds without moving body and view. Only in full armor. Idea from Riccio Fishing Utils.")
         @ConfigEditorBoolean
         public boolean auraTimer = false;
 
         @Expose
-        @ConfigOption(name = "Quiet other sounds", desc = "While the Blazing Aura is active - the 30 seconds after your last move that the Aura timer counts - and you wear the full Frozen Blaze armor, plays every other sound quieter: the sea creatures around you die by the second, and every one of them makes a sound. It works all the time the aura is on, also between casts and without a hook out, and it does not depend on Quiet other sounds in Hook display. The sounds the mod makes itself and Hypixel's bite sound (the pling) stay as they are. Off until you turn it on.")
+        @ConfigOption(name = "Quiet other sounds", desc = "Plays other sounds quieter while the Blazing Aura is active in full Frozen Blaze armor. Mod sounds and the bite pling stay.")
         @ConfigEditorBoolean
         public boolean quietSounds = false;
 
         @Expose
-        @ConfigOption(name = "Quieter by (%)", desc = "How much quieter the other sounds get while the Blazing Aura is active: 50 halves them, 100 switches them off. Only with Quiet other sounds on. Has its own value, separate from the one in Hook display; when both apply, the stronger one counts.")
+        @ConfigOption(name = "Quieter by (%)", desc = "How much quieter other sounds get while the Blazing Aura is active: 50 halves them, 100 switches them off. Needs Quiet other sounds.")
         @ConfigEditorSlider(minValue = 50f, maxValue = 100f, minStep = 5f)
         public float quietSoundsBy = 100f;
 
         @Expose
-        @ConfigOption(name = "Pling louder by (%)", desc = "Makes Hypixel's bite sound (the pling) louder while the Blazing Aura is active: 100 plays it twice as loud, 400 five times as loud. Minecraft does not let one sound go above full volume, so the mod plays extra copies of the pling at the very same moment and they add up. 0 leaves it as it is. Only with Quiet other sounds on. Has its own value, separate from the one in Hook display; when both apply, the stronger one counts. Very high values can sound harsh. Off (0) until you turn it up.")
+        @ConfigOption(name = "Pling louder by (%)", desc = "Makes the bite pling louder while the Aura is active: 100 is twice as loud, 400 five times. 0 leaves it. Needs Quiet other sounds.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 400f, minStep = 25f)
         public float plingLouderBy = 0f;
 
@@ -3162,11 +3162,11 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Traps", desc = "Warns once the pest traps in your garden are full. A full trap catches nothing more.")
+        @Category(name = "Traps", desc = "Warns when your garden pest traps are full.")
         public GardenTrapsCategory traps = new GardenTrapsCategory();
 
         @Expose
-        @Category(name = "Visitors", desc = "Warns once the visitors in your garden are queued up. With a full queue no new visitor arrives.")
+        @Category(name = "Visitors", desc = "Warns when the visitors in your garden are queued up.")
         public GardenVisitorsCategory visitors = new GardenVisitorsCategory();
 
         @Expose
@@ -3174,29 +3174,29 @@ public class ModConfig extends Config {
         public GardenPestsCategory pests = new GardenPestsCategory();
 
         @Expose
-        @Category(name = "Visitor Shopping List", desc = "A list of everything the visitors in your garden ask for, added up, with amounts and prices. Idea from SkyHanni.")
+        @Category(name = "Visitor Shopping List", desc = "Everything your garden visitors ask for, added up, with prices.")
         public GardenShoppingListCategory shoppingList = new GardenShoppingListCategory();
 
         @Expose
-        @Category(name = "Visitor Reward Warning", desc = "Warns when a visitor offers a reward you want, and can block the Refuse Offer button. Idea from SkyHanni.")
+        @Category(name = "Visitor Reward Warning", desc = "Warns about wanted visitor rewards; can block Refuse Offer.")
         public GardenRewardWarningCategory rewardWarning = new GardenRewardWarningCategory();
 
         @Expose
-        @Category(name = "Garden Plots Widget", desc = "A map of the garden plots with the infested ones in red; a click teleports you to a plot. Idea from Skyblocker.")
+        @Category(name = "Garden Plots Widget", desc = "Garden plot map with infested plots in red; click to teleport.")
         public GardenPlotsCategory plots = new GardenPlotsCategory();
 
         @Expose
-        @Category(name = "Pest Timer", desc = "How long ago the last pest spawned, the pest spawn cooldown, a warning shortly before it ends, and a custom cooldown. Idea from SkyHanni.")
+        @Category(name = "Pest Timer", desc = "Time since the last pest, pest cooldown, warning and custom cooldown.")
         public GardenPestTimerCategory pestTimer = new GardenPestTimerCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Visitor chat", desc = "Hide what the visitors say, show the rewards of an accepted offer in one short line, and put the coins you paid per Copper behind the Copper. Idea from SkyHanni.")
+        @Category(name = "Visitor chat", desc = "Hides visitor talk, shortens reward lines, shows coins per Copper.")
         public GardenVisitorChatCategory visitorChat = new GardenVisitorChatCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Farming HUD", desc = "A small panel for farming: your yaw and pitch and the blocks you break per second (BPS) - optionally also the blocks broken so far and your walking speed. Idea from SkyHanni and Skyblocker.")
+        @Category(name = "Farming HUD", desc = "Farming panel: yaw, pitch, blocks per second (BPS) and more.")
         public GardenFarmingHudCategory farmingHud = new GardenFarmingHudCategory();
     }
 
@@ -3207,7 +3207,7 @@ public class ModConfig extends Config {
      */
     public static class GardenPestTimerCategory {
 
-        @ConfigOption(name = "Pest timer", desc = "Shows how long ago the last pest spawned and how long the pest spawn cooldown has left, and can warn you shortly before pests may spawn again - so you can swap to your pest gear in time. The cooldown is read from the tab list: switch on Hypixel's Pests widget with /widget, otherwise there is nothing to read (Custom Pest Cooldown works without it once a pest has spawned). Idea from SkyHanni (Pest Timer).")
+        @ConfigOption(name = "Pest timer", desc = "Shows time since the last pest and the spawn cooldown, with a warning before pests may return. Needs the Pests widget: /widget. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3227,7 +3227,7 @@ public class ModConfig extends Config {
         public int warnBefore = 5;
 
         @Expose
-        @ConfigOption(name = "Custom Pest Cooldown", desc = "Counts the pest cooldown from the moment a pest spawns, instead of taking it from the tab list: 70 sec with Finnegan (Pest cooldown perk, Pest Eradicator), 130 sec without the perk. Useful for equipment swapping. Needs a pest to have spawned since you joined the garden.")
+        @ConfigOption(name = "Custom Pest Cooldown", desc = "Counts the pest cooldown from a pest's spawn: 70 sec with Finnegan's Pest Eradicator perk, 130 sec without. Needs a pest since joining.")
         @ConfigEditorBoolean
         public boolean customCooldown = false;
 
@@ -3237,7 +3237,7 @@ public class ModConfig extends Config {
         public int customCooldownTime = 130;
 
         @Expose
-        @ConfigOption(name = "Custom cooldown time (Finnegan)", desc = "The cooldown in seconds when Finnegan's Pest Eradicator perk is active (70 by default). The perk is read from the election data of Hypixel, as the mayor's or the minister's perk.")
+        @ConfigOption(name = "Custom cooldown time (Finnegan)", desc = "Cooldown in seconds while Finnegan's Pest Eradicator perk is active (70 by default).")
         @ConfigEditorSlider(minValue = 30f, maxValue = 300f, minStep = 5f)
         public int customCooldownTimeFinnegan = 70;
 
@@ -3277,7 +3277,7 @@ public class ModConfig extends Config {
      */
     public static class GardenFarmingHudCategory {
 
-        @ConfigOption(name = "Farming HUD", desc = "Yaw and pitch are the two angles you look in: farm layouts and guides give them as numbers, and this panel lets you set yours exactly. BPS is blocks broken per second - counted from your own hits on crops, the way SkyHanni does it, averaged over the last few seconds; young plants that give nothing do not count. Optionally the blocks broken so far and your walking speed. Everything is read from your own game, nothing from the server. Idea from SkyHanni (Yaw and Pitch display, Crop Break Tracker, Movement Speed) and Skyblocker (Farming HUD).")
+        @ConfigOption(name = "Farming HUD", desc = "Shows yaw and pitch, and blocks broken per second (BPS) from your own crop hits. Optionally blocks so far and walking speed. Idea from SkyHanni and Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3287,7 +3287,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Only with a farming tool", desc = "Shows the panel only while you hold a farming tool (a hoe, Cactus Knife, Melon Dicer, Pumpkin Dicer, Fungi Cutter, Coco Chopper, a garden axe) - or for a few seconds after you broke a crop with something else. Off: always in the garden.")
+        @ConfigOption(name = "Only with a farming tool", desc = "Shows the panel only while you hold a farming tool (a hoe, Cactus Knife ...) or shortly after breaking a crop. Off: always in the garden.")
         @ConfigEditorBoolean
         public boolean onlyWithTool = true;
 
@@ -3302,7 +3302,7 @@ public class ModConfig extends Config {
         public boolean showPitch = true;
 
         @Expose
-        @ConfigOption(name = "Show BPS", desc = "Blocks you break per second, counted from your own hits on crops (a young plant that gives nothing does not count, the same block twice in a row counts once). The game breaks at most one block per tick, so the top is 20.")
+        @ConfigOption(name = "Show BPS", desc = "Blocks you break per second, counted from your own hits on crops. The game breaks at most one block per tick, so the top is 20.")
         @ConfigEditorBoolean
         public boolean showBps = true;
 
@@ -3350,7 +3350,7 @@ public class ModConfig extends Config {
      */
     public static class GardenPestsCategory {
 
-        @ConfigOption(name = "Pests", desc = "Marks every pest on the plot you are standing on (a garden plot is 96 x 96 blocks) - an outline and a line to each one, so you do not have to hunt for them. Pests on other plots stay unmarked; outside the plot grid every pest is marked. It only runs in the Garden and does not need the switches of Mob Visuals. Pests the server does not send to you cannot be marked.")
+        @ConfigOption(name = "Pests", desc = "Marks every pest on the plot you stand on with an outline and a line. Outside the plot grid all pests are marked. Garden only.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3364,7 +3364,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean highlight = true;
 
-        @ConfigOption(name = "Line to pest", desc = "The line from your crosshair to the pests. Open it to switch the line on or off and to choose whether it goes to every pest or only to the nearest one.")
+        @ConfigOption(name = "Line to pest", desc = "Line from your crosshair to the pests. Switch it on or off, and pick every pest or only the nearest one.")
         @ConfigEditorAccordion(id = 98)
         public transient boolean lineFolder = false;
 
@@ -3394,7 +3394,7 @@ public class ModConfig extends Config {
     /** Die Pest-Fallen: gelesen aus dem Widget der Tab-Liste */
     public static class GardenTrapsCategory {
 
-        @ConfigOption(name = "Pest traps", desc = "Warns once the pest traps in your garden are full. A full trap catches nothing more.\nThe state is read from the tab list - switch on Hypixel's Pest Traps widget, otherwise there is nothing to read.")
+        @ConfigOption(name = "Pest traps", desc = "Warns once your pest traps are full. Needs Hypixel's Pest Traps widget switched on.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3414,7 +3414,7 @@ public class ModConfig extends Config {
         public int repeatMinutes = 10;
 
         @Expose
-        @ConfigOption(name = "Alert outside of Garden", desc = "Left the garden with traps that were not full yet: warns again after 60 minutes, when they should be full by now. Coming back to the garden cancels it.")
+        @ConfigOption(name = "Alert outside of Garden", desc = "If you left the garden with traps not full yet, warns again after 60 minutes. Coming back cancels it.")
         @ConfigEditorBoolean
         public boolean alertOutside = true;
 
@@ -3452,7 +3452,7 @@ public class ModConfig extends Config {
     /** Die Besucher: gelesen aus dem Widget der Tab-Liste */
     public static class GardenVisitorsCategory {
 
-        @ConfigOption(name = "Visitors", desc = "Warns once the visitors in your garden are queued up. With a full queue no new visitor arrives.\nThe state is read from the tab list - switch on Hypixel's Visitors widget, otherwise there is nothing to read.")
+        @ConfigOption(name = "Visitors", desc = "Warns once the visitors in your garden are queued up. Needs Hypixel's Visitors widget switched on.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3521,7 +3521,7 @@ public class ModConfig extends Config {
      */
     public static class GardenShoppingListCategory {
 
-        @ConfigOption(name = "Visitor Shopping List", desc = "Shows everything the visitors in your garden ask for, added up: each item with its amount and, if you like, its price, plus the visitors you have not opened yet. The mod learns what a visitor wants when you open his window once; until then he is listed as a new visitor. A click on a visitor's name in the list takes him out of the sum, a click on an item opens the Bazaar search for it right away. Both work wherever the list is shown with a free cursor: your inventory, the chat, a visitor's window and the Bazaar. The names come from the tab list - switch on Hypixel's Visitors widget. Move and resize the list in /shoki hud (the box 'Visitor list'). Not included: the amount you have in your sacks, the super craft button and the item preview of SkyHanni - the mod has no sack contents to read. Off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Visitor Shopping List", desc = "Adds up what your garden visitors ask for. Click a name to drop that visitor, an item to search the Bazaar. Needs Hypixel's Visitors widget. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3536,12 +3536,12 @@ public class ModConfig extends Config {
         public boolean onlyWhenClose = false;
 
         @Expose
-        @ConfigOption(name = "Bazaar Alley", desc = "Show the shopping list while inside the Bazaar Alley in the Hub. Helps in buying the correct amount when you have no Booster Cookie buff active.")
+        @ConfigOption(name = "Bazaar Alley", desc = "Shows the shopping list inside the Bazaar Alley in the Hub. Helps buy the right amount without a Booster Cookie buff.")
         @ConfigEditorBoolean
         public boolean inBazaarAlley = true;
 
         @Expose
-        @ConfigOption(name = "Farming Areas", desc = "Show the shopping list while on the Farming Islands or inside the Farm in the Hub. Helps in farming the correct amount, especially in the early game.")
+        @ConfigOption(name = "Farming Areas", desc = "Shows the shopping list on the Farming Islands or in the Farm in the Hub. Helps farm the right amount early on.")
         @ConfigEditorBoolean
         public boolean inFarmingAreas = false;
 
@@ -3569,7 +3569,7 @@ public class ModConfig extends Config {
      */
     public static class GardenRewardWarningCategory {
 
-        @ConfigOption(name = "Visitor Reward Warning", desc = "Helps you not to send a good visitor away. When you open a visitor's window the mod reads what he offers: a reward you picked below is announced in chat and can lock the Refuse Offer button (a click on a locked button is swallowed, and it is drawn dimmed, with an outline around the better one). Hold the bypass key to click it anyway. The price rules (coins per copper, coin loss) use the Bazaar price of the items and Green Thumb I for the value of a copper. Everything is off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Visitor Reward Warning", desc = "Announces rewards you picked below and can lock Refuse Offer, so you do not send a good visitor away. Hold the bypass key to click anyway. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3579,7 +3579,7 @@ public class ModConfig extends Config {
         public boolean notifyInChat = false;
 
         @Expose
-        @ConfigOption(name = "Show over Name", desc = "Show the reward name above the visitor name, in the world. It shows for visitors whose window you have opened, while you stand on the plot of the barn. The position of the text is a guess and has not been checked on Hypixel.")
+        @ConfigOption(name = "Show over Name", desc = "Shows the reward name above the visitor name in the world, for visitors whose window you opened. Only on the barn plot.")
         @ConfigEditorBoolean
         public boolean showOverName = false;
 
@@ -3820,7 +3820,7 @@ public class ModConfig extends Config {
         public boolean preventAcceptingHighLoss = false;
 
         @Expose
-        @ConfigOption(name = "Block Refusing New Visitors", desc = "Prevents refusing a visitor you have never completed an offer with. SkyHanni switches this off in a Bingo profile; the mod cannot tell, so it applies there as well.")
+        @ConfigOption(name = "Block Refusing New Visitors", desc = "Prevents refusing a visitor you have never completed an offer with.")
         @ConfigEditorBoolean
         public boolean preventRefusingNew = false;
 
@@ -3843,7 +3843,7 @@ public class ModConfig extends Config {
      */
     public static class GardenPlotsCategory {
 
-        @ConfigOption(name = "Garden Plots Widget", desc = "A map of the 5 x 5 garden plots, drawn like the window Configure Plots: a grid of square fields, one per plot, the barn in the middle. Each field shows the icon you gave that plot in Configure Plots (melon, wood, emerald ...); open that window once and the mod remembers your icons, also after a restart (open it again after you change an icon). Until then the fields show the plot numbers (Ba is the barn). Plots with pests get a red frame, the plot you stand on a green one. With the inventory open, point at a field to see its number and click it to teleport there (/plottp). By default it shows only in the garden and only while your own inventory is open (not in a chest, the Bazaar, the Auction House or a crafting window), like Skyblocker's widget; in /shoki hud (the box 'Garden plots') you can move and resize it and set it to 'Always' or 'Outside only'. The pests come from the tab list - switch on Hypixel's Pests widget and keep it visible. Skyblocker shows this map as a widget beside the inventory; here it is a box of the HUD editor. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Garden Plots Widget", desc = "Map of the 5 x 5 garden plots with your icons. Pest plots get a red frame; click a plot to teleport (/plottp). Needs Hypixel's Pests widget. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3883,7 +3883,7 @@ public class ModConfig extends Config {
      */
     public static class DeployablesCategory {
 
-        @ConfigOption(name = "Deployables", desc = "Warns when one of your own deployables runs out. It reads the line Hypixel writes in chat (\"Your Plasmaflux Power Orb despawned.\"), so there is nothing else to switch on.\nPick below which kinds you want to hear about. The Umberella (trophy fishing only) and the other ways a deployable can end have their own tabs.")
+        @ConfigOption(name = "Deployables", desc = "Warns when one of your own deployables runs out. Pick below which kinds you want to hear about.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -3927,12 +3927,12 @@ public class ModConfig extends Config {
         public boolean blackHole = true;
 
         @Expose
-        @ConfigOption(name = "Warn before it ends", desc = "How many seconds before a deployable ends the warning comes. It reads the countdown above the deployable and only warns about the ones you stand in the range of, while you can see them. Which ones count as yours is set below. 0: no early warning, only after it ran out, from Hypixel's chat line.")
+        @ConfigOption(name = "Warn before it ends", desc = "Seconds before a deployable ends that the warning comes. Only for ones in range that you can see. 0: only after it ran out.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 60f, minStep = 1f)
         public int warnSeconds = 10;
 
         @Expose
-        @ConfigOption(name = "Only my own", desc = "The early warning only comes for deployables you put down yourself - not for the ones of the people fishing next to you. A deployable counts as yours when it shows up near you right after you right-clicked with it (an orb, a flare, an Umberella, a lantern or a Black Hole in your hand). One you did not see being placed - because you joined later or came from far away - is not yours. The Totem of Corruption names its owner and is always checked that way. Off: warns about every deployable in range, yours or not.")
+        @ConfigOption(name = "Only my own", desc = "Early warning only for deployables you put down yourself, not for those of others nearby. Off: warns about every deployable in range.")
         @ConfigEditorBoolean
         public boolean ownOnly = true;
 
@@ -3987,15 +3987,15 @@ public class ModConfig extends Config {
         };
 
         @Expose
-        @Category(name = "Time panel", desc = "A panel with the time left on your deployables, or on all the ones near you, counting down smoothly.")
+        @Category(name = "Time panel", desc = "Time left on your deployables, or on all the ones near you.")
         public DeployableHudCategory hud = new DeployableHudCategory();
 
         @Expose
-        @Category(name = "Umberella", desc = "The Umberella is only for trophy fishing, so it has its own settings: its own switch, banner and sound.")
+        @Category(name = "Umberella", desc = "Umberella (trophy fishing only): own switch, banner and sound.")
         public UmberellaCategory umberellaAlert = new UmberellaCategory();
 
         @Expose
-        @Category(name = "Other endings", desc = "The other ways a deployable can end: replaced by a new one, or a flare left behind. Changing the map never alerts.")
+        @Category(name = "Other endings", desc = "A deployable replaced by a new one, or a flare left behind.")
         public DeployableEndingsCategory endings = new DeployableEndingsCategory();
 
         /**
@@ -4063,22 +4063,22 @@ public class ModConfig extends Config {
      */
     public static class DeployableHudCategory {
 
-        @ConfigOption(name = "Deployable timers", desc = "A panel with the time left on your deployables - Power Orbs, Flares, Lanterns, the Umberella, the Black Hole and the Totem of Corruption - or on all the ones near you. The time counts down smoothly, second by second, instead of jumping three or four seconds at a time like the number above the deployable. Move it with /shoki hud. It works in SkyBlock only and does not need the alert above.")
+        @ConfigOption(name = "Deployable timers", desc = "A panel with the time left on your deployables, or on all near you, counting down smoothly. Move it with /shoki hud. SkyBlock only.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Show panel", desc = "The time panel. Off from the start. It shows up only while there is a deployable to list - with \"Only my own\" that means one you put down yourself (right-click with it in your hand); in /shoki hud it always shows two example lines. If it stays empty although one is standing, switch on \"Deployable log\" (search \"log\") and send logs/shokimod-deployables.log.")
+        @ConfigOption(name = "Show panel", desc = "Shows the time panel while there is a deployable to list. In /shoki hud it always shows two example lines.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Which", desc = "Only my own: the ones you put down yourself (right-clicked with the orb, flare, lantern ... in your hand). All nearby: every deployable within the range below, yours in gold, the others in grey.")
+        @ConfigOption(name = "Which", desc = "Only my own: the ones you put down yourself. All nearby: every deployable in range, yours in gold, the others in grey.")
         @ConfigEditorDropdown
         public DeployableHudMode mode = DeployableHudMode.OWN;
 
         @Expose
-        @ConfigOption(name = "Only in range", desc = "A deployable is listed only while its effect reaches you: 30 blocks for a lantern and the Umberella, 40 for a flare, 20 for a Black Hole, 18 for a Power Orb (Plasmaflux 20). When you walk further away it leaves the panel and comes back when you are close again - its time keeps running meanwhile. Not in a Glacite Mineshaft: a lantern works for the whole shaft there, so the row stays wherever you are and only the time counts. Off: yours stay listed wherever you are.")
+        @ConfigOption(name = "Only in range", desc = "Lists a deployable only while you are in reach: lantern and Umberella 30 blocks, flare 40, Black Hole 20, Power Orb 18 (Plasmaflux 20).")
         @ConfigEditorBoolean
         public boolean onlyInRange = true;
 
@@ -4093,7 +4093,7 @@ public class ModConfig extends Config {
         public int maxRows = 6;
 
         @Expose
-        @ConfigOption(name = "Tenths of a second", desc = "Under a minute the time shows tenths (27.4s) and counts down smoothly; off shows whole seconds (28s). From a minute on it shows minutes and seconds.")
+        @ConfigOption(name = "Tenths of a second", desc = "Under a minute the time shows tenths (27.4s) and counts down smoothly. Off shows whole seconds (28s).")
         @ConfigEditorBoolean
         public boolean tenths = true;
 
@@ -4102,7 +4102,7 @@ public class ModConfig extends Config {
         public transient boolean ringFolder = false;
 
         @Expose
-        @ConfigOption(name = "Show range ring", desc = "Draws the reach of a deployable around it - as a sphere, like the lootshare range some fishing mods show, or as a flat ring. Only the rim by default, nothing filled: 30 blocks for a lantern and the Umberella, 40 for a flare, 20 for a Black Hole, 18 for a Power Orb (Plasmaflux 20). It follows \"Which\" above: yours, or all nearby. Not in a Glacite Mineshaft: a lantern works for the whole shaft there and only the time matters. Works without the time panel.")
+        @ConfigOption(name = "Show range ring", desc = "Draws the reach of a deployable around it, as a sphere or a flat ring. Follows Which above. Works without the time panel.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 99)
         public boolean rangeRing = false;
@@ -4114,13 +4114,13 @@ public class ModConfig extends Config {
         public RingShape ringShape = RingShape.SPHERE;
 
         @Expose
-        @ConfigOption(name = "Filled", desc = "Sphere only: also tints the ball when you look at it from outside, about a fifth as solid as the rim. From inside you see only the rim, so the screen is never tinted. Off: only the rim.")
+        @ConfigOption(name = "Filled", desc = "Sphere only: also tints the ball when you look at it from outside. From inside you see only the rim. Off: only the rim.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 99)
         public boolean ringFilled = false;
 
         @Expose
-        @ConfigOption(name = "Ring colour", desc = "Colour while you are within reach. Click the colour to pick one. The opacity is set below; the picker's own opacity slider changes nothing here.")
+        @ConfigOption(name = "Ring colour", desc = "Colour while you are within reach. The opacity is set below; the picker's own opacity slider changes nothing here.")
         @ConfigEditorColour
         @ConfigAccordionId(id = 99)
         public String ringColour = ColourText.ofRgb(0x55FF55);
@@ -4138,7 +4138,7 @@ public class ModConfig extends Config {
         public int ringOpacity = 80;
 
         @Expose
-        @ConfigOption(name = "Ring through walls", desc = "Draws the sphere or ring through blocks and walls, so the whole shape shows even where the ground rises in front of it. Off: what lies behind terrain is hidden.")
+        @ConfigOption(name = "Ring through walls", desc = "Draws the sphere or ring through blocks and walls, so the whole shape shows. Off: what lies behind terrain is hidden.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 99)
         public boolean ringThroughWalls = true;
@@ -4156,7 +4156,7 @@ public class ModConfig extends Config {
     /** Die Umberella: nur fuer Trophy Fishing, darum ein eigener Reiter */
     public static class UmberellaCategory {
 
-        @ConfigOption(name = "Umberella", desc = "Warns when your Umberella runs out. It is only used for trophy fishing, so it is kept apart from the other deployables: its own switch, and it does not need the Deployable alert in the main tab.")
+        @ConfigOption(name = "Umberella", desc = "Warns when your Umberella runs out. Own switch: it needs no Deployable alert in the main tab.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4166,7 +4166,7 @@ public class ModConfig extends Config {
         public boolean alert = false;
 
         @Expose
-        @ConfigOption(name = "Warn before it ends", desc = "How many seconds before the Umberella ends the warning comes. It reads the countdown above it, so it only works while you can see it. 0: no early warning, only after it ran out, from Hypixel's chat line.")
+        @ConfigOption(name = "Warn before it ends", desc = "Seconds before the Umberella ends that the warning comes. Only works while you can see it. 0: only after it ran out.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 60f, minStep = 1f)
         public int warnSeconds = 10;
 
@@ -4228,7 +4228,7 @@ public class ModConfig extends Config {
      */
     public static class DeployableEndingsCategory {
 
-        @ConfigOption(name = "Other endings", desc = "A deployable can end in two other ways: you put a new one down (\"Your previous ... was removed!\"), or a flare is left behind (\"Your flare disappeared because you were too far away!\"). Each has its own switch here. Changing the map never alerts, because everything you put down is gone then.\nThese alerts follow the kinds in the main tab.")
+        @ConfigOption(name = "Other endings", desc = "Alerts when a new deployable replaces yours, or a flare is left behind. Each has its own switch. Changing the map never alerts.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4263,7 +4263,7 @@ public class ModConfig extends Config {
         public boolean chatLine = false;
 
         @Expose
-        @ConfigOption(name = "Hide Hypixel's lines", desc = "Hides both lines (\"Your previous ... was removed!\" and \"Your flare disappeared ...\"). Works with the alerts switched off, too. Off by default.")
+        @ConfigOption(name = "Hide Hypixel's lines", desc = "Hides both Hypixel lines: the one about a removed deployable and the one about a flare that disappeared. Works with the alerts off, too.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 61)
         public boolean hideLines = false;
@@ -4317,7 +4317,7 @@ public class ModConfig extends Config {
 
     public static class SeaTrackerCategory {
 
-        @ConfigOption(name = "Sea creature tracker", desc = "Counts what you catch: the total, how many came as a Double Hook (DH) and how many your Bloodshot reforge cocooned (BS). Picked creatures get their own line, the rest is counted under Others.")
+        @ConfigOption(name = "Sea creature tracker", desc = "Counts what you catch: total, Double Hooks (DH) and Bloodshot cocoons (BS). Picked creatures get their own line, the rest is Others.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4332,17 +4332,17 @@ public class ModConfig extends Config {
         public boolean showHud = true;
 
         @Expose
-        @ConfigOption(name = "View", desc = "Total: everything counted since the last reset, kept between sessions. Session: only this game session, with the fishing time and sea creatures per hour (SC/h). Reset clears the view you have selected.")
+        @ConfigOption(name = "View", desc = "Total: everything since the last reset. Session: this game session, with fishing time and SC/h. Reset clears the selected view.")
         @ConfigEditorDropdown
         public SeaView view = SeaView.TOTAL;
 
         @Expose
-        @ConfigOption(name = "Pause after", desc = "Seconds without a catch before the session timer pauses. The idle time since the last catch is taken off again, so SC/h and Hooks/h do not drop while you are away; the panel then says (paused) until the next catch. The timer also pauses at once when you change area or server. Choose more than the usual gap between two of your catches, or the timer pauses between them.")
+        @ConfigOption(name = "Pause after", desc = "Seconds without a catch before the session timer pauses; the idle time is taken off. Set it above your usual gap between catches.")
         @ConfigEditorSlider(minValue = 10f, maxValue = 60f, minStep = 5f)
         public int pauseAfterSeconds = 30;
 
         @Expose
-        @ConfigOption(name = "Answer HPH?", desc = "When someone writes \"HPH?\" in the party chat, answers with your hooks per hour from this session. Needs the tracker switched on and a few minutes of fishing - otherwise it says there are too few hooks to post.")
+        @ConfigOption(name = "Answer HPH?", desc = "Answers 'HPH?' in party chat with your hooks per hour this session. Needs the tracker on and a few minutes of fishing.")
         @ConfigEditorBoolean
         public boolean answerHph = true;
 
@@ -4351,7 +4351,7 @@ public class ModConfig extends Config {
         public transient boolean countedFolder = false;
 
         @Expose
-        @ConfigOption(name = "Only this area", desc = "Shows only the creatures you can catch in the area you are in now (a Jawbus does not clutter the list on the Hub). Events and hotspots count everywhere. Off shows everything you have caught.")
+        @ConfigOption(name = "Only this area", desc = "Shows only the creatures you can catch in your current area. Events and hotspots count everywhere. Off shows everything caught.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 63)
         public boolean onlyThisArea = true;
@@ -4398,12 +4398,12 @@ public class ModConfig extends Config {
         public Map<String, Map<String, com.shokiteufel.shokimod.handler.SeaCreatureTracker.Count>> areaCounts = new HashMap<>();
 
         @Expose
-        @ConfigOption(name = "Hide when not fishing", desc = "Like Feesh: the panel only shows while you are somewhere you can fish and had a rod in water or lava in the last 5 minutes. It always shows while a window (inventory, HUD editor) is open.")
+        @ConfigOption(name = "Hide when not fishing", desc = "Shows the panel only while you can fish here and had a rod in water or lava in the last 5 minutes. Windows always show it. Idea from Feesh.")
         @ConfigEditorBoolean
         public boolean hideWhenIdle = true;
 
         @Expose
-        @ConfigOption(name = "Total per area", desc = "The Total view only shows what you caught in the area you are in now; every area keeps its own numbers. Catches from before this existed are not assigned to an area - switch it off to see them. Reset clears only the area you are in.")
+        @ConfigOption(name = "Total per area", desc = "Total view shows only the area you are in; each area keeps its own numbers. Reset clears only that area. Off shows older catches, too.")
         @ConfigEditorBoolean
         public boolean perArea = true;
 
@@ -4426,14 +4426,14 @@ public class ModConfig extends Config {
     public static class MiningReminderCategory {
 
         @Expose
-        @ConfigOption(name = "Drill fuel", desc = "When Hypixel writes \"Your Divan's Drill has 50% fuel remaining!\" (any drill, any percent), adds a clickable line: [Refuel: 5 Oil Barrels]. A click runs /gfs OIL_BARREL with the number that fits (100,000 fuel is a full tank, one Oil Barrel gives 10,000 - rounded down, so none is wasted), waits one second and then runs /call jotraeline. No line when less than one barrel would fit. Off from the start.")
+        @ConfigOption(name = "Drill fuel", desc = "When a drill reports its fuel, adds a clickable [Refuel: 5 Oil Barrels] line. A click runs /gfs OIL_BARREL, then /call jotraeline.")
         @ConfigEditorBoolean
         public boolean drillRefuel = false;
     }
 
     public static class ColdAlertCategory {
 
-        @ConfigOption(name = "Cold alert", desc = "Warns you when your cold gets close to freezing: a banner, a sound, and on request a chat line. It reads the line 'Cold' in the sidebar, which Hypixel shows in the icy areas (Glacite Tunnels, Mineshaft). At 100 you freeze to death; a campfire sets it back to 0. It warns once and can warn again after the cold has dropped below the value. Works in SkyBlock only.")
+        @ConfigOption(name = "Cold alert", desc = "Warns when your cold nears freezing: banner, sound, optionally a chat line. At 100 you freeze to death; a campfire resets it. SkyBlock only.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4500,7 +4500,7 @@ public class ModConfig extends Config {
      */
     public static class OutOfAirCategory {
 
-        @ConfigOption(name = "Out of air", desc = "Shows a title and plays a sound when you are low on air and will start drowning soon. Applicable for Moonglade Marsh and Torrhus Canyon. Ported from Feesh: it warns at 15 percent air, once, until your air has recovered.")
+        @ConfigOption(name = "Out of air", desc = "Shows a title and plays a sound when you are low on air. For Moonglade Marsh and Torrhus Canyon. Warns once at 15 percent air. Idea from Feesh.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4563,17 +4563,17 @@ public class ModConfig extends Config {
      */
     public static class MuteCategory {
 
-        @ConfigOption(name = "Mute", desc = "Silences two sounds that get in the way while fishing. Ported from Feesh. If you use the Sound Controller mod, it may override these settings.")
+        @ConfigOption(name = "Mute", desc = "Silences two sounds that get in the way while fishing. The Sound Controller mod may override this. Idea from Feesh.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Mute Jade Dragon", desc = "Mutes the Jade Dragon's sounds ('entity.ender_dragon.*') while you are in its cave: the Dragon's Lair and the Murkwater Depths in the Moonglade Marsh. If you use the Sound Controller mod, this setting might be overridden by it!")
+        @ConfigOption(name = "Mute Jade Dragon", desc = "Mutes the Jade Dragon's sounds in its cave: Dragon's Lair and Murkwater Depths in the Moonglade Marsh. Sound Controller may override it.")
         @ConfigEditorBoolean
         public boolean jadeDragon = false;
 
         @Expose
-        @ConfigOption(name = "Mute Reindrake gifts", desc = "Mutes the loud 'item.totem.use' sound while you pick up gifts from a Reindrake in Jerry's Workshop. A real Totem of Undying stays audible. If you use the Sound Controller mod, this setting might be overridden by it!")
+        @ConfigOption(name = "Mute Reindrake gifts", desc = "Mutes the loud totem sound when you pick up Reindrake gifts in Jerry's Workshop. A real Totem of Undying stays audible.")
         @ConfigEditorBoolean
         public boolean reindrakeGifts = false;
     }
@@ -4591,7 +4591,7 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Hide other players' fishing hooks", desc = "Hides the bobbers and fishing lines of other players, so you can see only your own hook. Works in SkyBlock, except where nobody fishes (Rift, Garden, Kuudra, Dungeons, The End, Glacite Mineshaft, Safari). Off from the start, as in Feesh.")
+        @ConfigOption(name = "Hide other players' fishing hooks", desc = "Hides other players' bobbers and fishing lines, so you see only your own hook. Works in SkyBlock except where nobody fishes.")
         @ConfigEditorBoolean
         public boolean hideOthers = false;
     }
@@ -4623,7 +4623,7 @@ public class ModConfig extends Config {
      */
     public static class TrashBooksCategory {
 
-        @ConfigOption(name = "Trash books", desc = "Colours the enchanted books in your inventory that flood it while you fish: red for the ones you want to get rid of, green for the good ones you want to spot at a glance. Like Feesh, but you pick the colour per book from a list instead of typing names. A newly found book is always neutral first. Only the slots of your own inventory are coloured, while a window with your inventory is open.")
+        @ConfigOption(name = "Trash books", desc = "Colours enchanted books in your inventory: red for ones to get rid of, green for good ones. You pick the colour per book from a list. Idea from Feesh.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4632,7 +4632,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean enabled = false;
 
-        @ConfigOption(name = "Pick books", desc = "The books that were in your inventory, each with Red and Green buttons - and a field to type one that has not shown up yet. A book is a book with its level: Corruption I is not Corruption V. Every book starts neutral.")
+        @ConfigOption(name = "Pick books", desc = "Red and Green buttons for every book seen in your inventory, plus a field to add one. Levels count apart: Corruption I is not V.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openPicker = () -> {
         };
@@ -4677,7 +4677,7 @@ public class ModConfig extends Config {
      */
     public static class SeaHpCategory {
 
-        @ConfigOption(name = "Sea creature HP", desc = "Shows the HP of the sea creatures around you - the ones you share the loot with, within 30 blocks. Like Feesh, but without the icons left of the name and the heart behind the HP, and with the names in the colour of their rarity. Which creatures show up is picked in /shoki seacreatures, column HP.")
+        @ConfigOption(name = "Sea creature HP", desc = "Shows the HP of the sea creatures you share loot with, within 30 blocks. Pick which ones in /shoki seacreatures, column HP. Idea from Feesh.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4692,16 +4692,16 @@ public class ModConfig extends Config {
         public int maxRows = 7;
 
         @Expose
-        @ConfigOption(name = "Order", desc = "Lowest HP first: the one that dies first stands on top, as in Feesh. Highest rarity first: Mythic creatures on top, those of the same rarity by lowest HP.")
+        @ConfigOption(name = "Order", desc = "Lowest HP first: the one that dies first on top. Highest rarity first: Mythic on top, same rarity by lowest HP.")
         @ConfigEditorDropdown
         public SeaHpSort sort = SeaHpSort.LOWEST_HP;
 
         @Expose
-        @ConfigOption(name = "Rarity colours", desc = "Colours each name by its rarity: common white, uncommon green, rare blue, epic purple, legendary gold, mythic pink. The HP keep their colours. Off: the colours of the name tag, as in Feesh. The four creatures that are only seen and never caught (Jawbus Follower, Wiki Tiki Laser Totem, Flipflopper, Seashine) have no rarity and keep the colours of their name tag either way.")
+        @ConfigOption(name = "Rarity colours", desc = "Colours each name by rarity: common white, uncommon green, rare blue, epic purple, legendary gold, mythic pink. Off: name tag colours.")
         @ConfigEditorBoolean
         public boolean rarityColours = true;
 
-        @ConfigOption(name = "Pick creatures", desc = "Which creatures show up in the list: the HP column of the creature list. Feesh's picks are on from the start. Opens with /shoki seacreatures.")
+        @ConfigOption(name = "Pick creatures", desc = "Which creatures show in the HP list. Feesh's picks are on from the start. Opens with /shoki seacreatures.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openPicker = () -> {
         };
@@ -4752,7 +4752,7 @@ public class ModConfig extends Config {
      */
     public static class RareCatchCategory {
 
-        @ConfigOption(name = "Rare catch", desc = "Twenty-six of the ninety sea creatures count as rare - Water Hydra, Yeti, Reindrake, Grim Reaper and the like. When one of them surfaces, this says so.")
+        @ConfigOption(name = "Rare catch", desc = "Announces when one of the rare sea creatures surfaces, like Water Hydra, Yeti, Reindrake or Grim Reaper.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4762,7 +4762,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "From your party", desc = "Also announce what your party reports. Reads what Feesh and SkyHanni write into the party chat - so it works with whatever the others run. The list below decides which creatures that applies to.")
+        @ConfigOption(name = "From your party", desc = "Also announces what your party reports; works with Feesh and SkyHanni. The list below decides which creatures count.")
         @ConfigEditorBoolean
         public boolean fromParty = true;
 
@@ -4811,7 +4811,7 @@ public class ModConfig extends Config {
         public boolean banner = true;
 
         @Expose
-        @ConfigOption(name = "Banner design", desc = "Name of the banner design. Build one in Alerts > Banner > Sandbox. Empty uses \"Sea creature\": the game-title look with the player above the creature.")
+        @ConfigOption(name = "Banner design", desc = "Name of the banner design. Build one in Alerts > Banner > Sandbox. Empty uses 'Sea creature'.")
         @ConfigEditorText
         @ConfigAccordionId(id = 65)
         public String bannerDesign = "";
@@ -4845,7 +4845,7 @@ public class ModConfig extends Config {
      */
     public static class NearbyRareCategory {
 
-        @ConfigOption(name = "Nearby rare", desc = "Reads the creatures around you - the name plates Hypixel puts over them - instead of the chat. A rare one that comes into range is announced once, and gets a box that shows through walls while it is close. Which creatures count is picked in /shoki seacreatures, column Near; without a pick the rare ones do, as in Rare catch.")
+        @ConfigOption(name = "Nearby rare", desc = "Announces a rare creature once when it comes into range and boxes it through walls. Pick which in /shoki seacreatures, column Near.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -4885,7 +4885,7 @@ public class ModConfig extends Config {
         public boolean chatLine = true;
 
         @Expose
-        @ConfigOption(name = "Sound", desc = "Plays the sound of the creature (the note in /shoki seacreatures), or else the one set under Fishing > Rare catch. Off keeps this alert silent.")
+        @ConfigOption(name = "Sound", desc = "Plays the creature's sound (the note in /shoki seacreatures), or else the one under Fishing > Rare catch. Off keeps this alert silent.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 94)
         public boolean sound = true;
@@ -4901,7 +4901,7 @@ public class ModConfig extends Config {
         public boolean hitbox = true;
 
         @Expose
-        @ConfigOption(name = "Hitbox range", desc = "How close a creature has to be for its box, in blocks. Kept small on purpose, so you see what is next to you and not every creature in the lake.")
+        @ConfigOption(name = "Hitbox range", desc = "How close a creature has to be for its box, in blocks. Kept small so you see what is next to you.")
         @ConfigEditorSlider(minValue = 5f, maxValue = 48f, minStep = 1f)
         @ConfigAccordionId(id = 95)
         public int hitboxRange = 20;
@@ -4987,7 +4987,7 @@ public class ModConfig extends Config {
         public transient boolean sharingFolder = false;
 
         @Expose
-        @ConfigOption(name = "Share Hotspot", desc = "Shows a clickable chat message that offers sharing the Hotspot location and its perk to ALL chat or PARTY chat. You need a fishing rod in your hotbar and must be close to the hotspot to trigger it. Works in every world with hotspots, offers each hotspot once, and does not need Enabled above. Ported from Feesh.")
+        @ConfigOption(name = "Share Hotspot", desc = "Offers a clickable chat message to share a Hotspot's location and perk to ALL or PARTY chat. Needs a rod in your hotbar, close to it. Idea from Feesh.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 68)
         public boolean offerShare = true;
@@ -4999,7 +4999,7 @@ public class ModConfig extends Config {
         public boolean shareSound = true;
 
         @Expose
-        @ConfigOption(name = "Share key", desc = "Press this key to share the hotspot near you to PARTY chat - the same as clicking [Share to PARTY chat], without opening the chat. You must be within 10 blocks of a hotspot; no fishing rod needed. Works with or without Share Hotspot above. Keyboard keys only. No key is set from the start.")
+        @ConfigOption(name = "Share key", desc = "Key to share the nearby hotspot to PARTY chat. Within 10 blocks, no rod needed. Works without Share Hotspot. Keyboard keys only.")
         @ConfigEditorKeybind(defaultKey = -1)
         @ConfigAccordionId(id = 68)
         public int shareKey = -1;
@@ -5026,11 +5026,11 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Events", desc = "Live ranking of the running guild event and a banner when one starts. The data comes from the ShokiTeufelBot.")
+        @Category(name = "Events", desc = "Live ranking of the running guild event, and a banner when one starts.")
         public GuildEventsCategory events = new GuildEventsCategory();
 
         @Expose
-        @Category(name = "Party", desc = "Party invites: accept one with a key, and get an invite button when a guild member writes a word. And a panel with the people in your party, where a right click on a name opens a menu (kick, profile, trade).")
+        @Category(name = "Party", desc = "Party invites by key or guild word, and a party panel with a right-click menu.")
         public PartyInvitesCategory party = new PartyInvitesCategory();
     }
 
@@ -5040,7 +5040,7 @@ public class ModConfig extends Config {
     public static class PartyInvitesCategory {
 
         @Expose
-        @ConfigOption(name = "Accept key", desc = "Press this key to accept the party invite that is waiting - the same as clicking \"Click here to join!\" in the chat, without opening it. An invite stays valid for 60 seconds, as Hypixel says. Keyboard keys only. No key is set from the start.")
+        @ConfigOption(name = "Accept key", desc = "Press this key to accept the waiting party invite, without opening the chat. An invite stays valid for 60 seconds. Keyboard keys only.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int acceptKey = -1;
 
@@ -5050,7 +5050,7 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Suggest invites", desc = "When someone writes the trigger text below in the guild chat, shows a line with a button that invites them to your party - the same button the Vanguard call gives, without the call. Only the guild chat counts (not the officer chat, not the party chat). Off from the start.")
+        @ConfigOption(name = "Suggest invites", desc = "When someone writes the trigger text below in the guild chat, shows a button that invites them to your party. Guild chat only.")
         @ConfigEditorBoolean
         public boolean suggestInvites = false;
 
@@ -5060,7 +5060,7 @@ public class ModConfig extends Config {
         public String inviteText = "+";
 
         @Expose
-        @ConfigOption(name = "Invite key", desc = "Press this key to invite everyone who wrote the trigger text above in the guild chat during the last 30 seconds - one \"/party Name1 Name2 ...\" for all of them. Works with or without Suggest invites: the key listens to the guild chat on its own. Keyboard keys only. No key is set from the start.")
+        @ConfigOption(name = "Invite key", desc = "Press this key to invite everyone who wrote the trigger text above in the guild chat in the last 30 seconds. Works without Suggest invites.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int inviteKey = -1;
 
@@ -5070,22 +5070,22 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Show party panel", desc = "Shows a panel with everyone in your party: the leader first (orange), then you, then the others - all in white. A member who lost the connection is red for a few minutes. It appears while you are in a party. The mod knows the party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join). Move it with /shoki hud. Off from the start.")
+        @ConfigOption(name = "Show party panel", desc = "Shows everyone in your party: leader first (orange), then you, then others. Lost connection shows red. Move it with /shoki hud.")
         @ConfigEditorBoolean
         public boolean showPanel = false;
 
         @Expose
-        @ConfigOption(name = "Read party on join", desc = "When the mod does not know your party (just started the game, or came back to SkyBlock), it sends /party list once, about five seconds after you enter SkyBlock, and hides the answer from the chat - the idea is Skysoft's Party Display. Without it, the party panel and Only party members stay empty until a party message goes by or you type /party list yourself. Only counts while the party panel or Only party members is on.")
+        @ConfigOption(name = "Read party on join", desc = "Sends /party list once, about five seconds after you enter SkyBlock, and hides the answer. Needs the party panel on. Idea from Skysoft.")
         @ConfigEditorBoolean
         public boolean autoList = true;
 
         @Expose
-        @ConfigOption(name = "Right-click menu", desc = "With your own inventory open, a right click on a name in the party panel opens a small menu: Player Kick (/party kick), Open PV (/pv - the profile viewer of Skyblocker, for example), Trade Request (/trade) and - for anyone who is not on your friend list yet - Add Friend (/friend add). Transfer (/party transfer) hands the lead to that player at once and shows only while you are the party leader. Kick is not offered for the leader; for yourself it is Open PV and, at the very bottom, Leave Party (/party leave). The mod knows your friends from /friend list and from the messages about new friends; while it knows none, Add Friend shows for everyone. While this is on, a click on the panel never reaches the inventory behind it. Only counts while the panel is shown.")
+        @ConfigOption(name = "Right-click menu", desc = "Right click a name in the party panel (inventory open): Kick, Transfer (leader only), Open PV, Trade, Add Friend. On yourself: Leave Party.")
         @ConfigEditorBoolean
         public boolean rightClickMenu = true;
 
         @Expose
-        @ConfigOption(name = "Show heads", desc = "Puts the player head in front of each name in the party panel, like Skysoft's Party Display. The skin comes from the tab list when the player is near you; for everyone else the game looks the skin up by name (Mojang's skin service - the same way it does for a player head item) and shows a default head until it arrives. Without it you see only the names. Only counts while the panel is shown. On from the start - the panel itself is off.")
+        @ConfigOption(name = "Show heads", desc = "Puts the player head in front of each name in the party panel. Unknown skins show a default head until they load. On from the start. Idea from Skysoft.")
         @ConfigEditorBoolean
         public boolean showHeads = true;
 
@@ -5418,7 +5418,7 @@ public class ModConfig extends Config {
 
     public static class EffectsCategory {
 
-        @ConfigOption(name = "Effects", desc = "Open /effects in the game once: every effect in that menu is remembered, with its time. Then choose here or in /shoki effects what is shown and what warns you. Modelled on SkyHanni's Non-God Pot Effects.")
+        @ConfigOption(name = "Effects", desc = "Open /effects once so the mod remembers every effect with its time. Then pick here or in /shoki effects what shows and what warns you. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -5562,16 +5562,16 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Dungeon", desc = "Everything for the Catacombs: the Funny Map and the Star mobs, each in its own folder. Off until you turn it on.")
+        @Category(name = "Dungeon", desc = "Everything for the Catacombs: the Funny Map and the Star mobs.")
         public DungeonCategory dungeon = new DungeonCategory();
 
         @Expose
-        @Category(name = "The Mist", desc = "The Mist in the Dwarven Mines: shows the invisible Ghosts as Creepers and marks the Runic Ghosts. Off until you turn it on.")
+        @Category(name = "The Mist", desc = "The Mist in the Dwarven Mines: shows invisible Ghosts, marks Runic Ghosts.")
         public MistCategory mist = new MistCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Lava to Water (see-through)", desc = "Lava drawn as water that you can see through, from NoammAddons: Lava to Water, Hide fog, Color tint. Off until you turn it on.")
+        @Category(name = "Lava to Water (see-through)", desc = "Lava drawn as see-through water: Lava to Water, Hide fog, Color tint.")
         public LavaSeeThroughCategory lavaToWater = new LavaSeeThroughCategory();
 
         /**
@@ -5592,27 +5592,27 @@ public class ModConfig extends Config {
      */
     public static class DungeonCategory {
 
-        @ConfigOption(name = "Dungeon", desc = "Everything for the Catacombs, in folders: the Funny Map, the Star mobs, I hate doors and the Leap menu. Everything here is off until you turn it on.")
+        @ConfigOption(name = "Dungeon", desc = "Everything for the Catacombs, in folders: the Funny Map, the Star mobs, I hate doors and the Leap menu.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Funny Map", desc = "The whole dungeon map from the first seconds: every room, door and secret count, read from the chunks the server has already sent. Lays itself over the map of NoammAddons, on its position and at its size. The server's rules decide whether that is allowed: it is your choice and your risk. Off until you turn it on.")
+        @ConfigOption(name = "Funny Map", desc = "The whole dungeon map from the first seconds: every room, door and secret count. Lays over the NoammAddons map. Your choice and risk.")
         @Accordion
         public FunnyMapCategory funnyMap = new FunnyMapCategory();
 
         @Expose
-        @ConfigOption(name = "Star mobs", desc = "Marks the star mobs of a dungeon room through walls, the way Star Mob ESP of NoammAddons does: the mobs with a star (✯) on their name, the Shadow Assassins, Lost Adventurers, Diamond Guys and King Midas (they carry no star), the Fels in pink and, if you like, the bats. Off until you turn it on.")
+        @ConfigOption(name = "Star mobs", desc = "Marks the star mobs of a dungeon room through walls, plus Shadow Assassins, Lost Adventurers, Diamond Guys, King Midas, Fels and bats. Idea from NoammAddons.")
         @Accordion
         public StarMobsCategory starMobs = new StarMobsCategory();
 
         @Expose
-        @ConfigOption(name = "I hate doors", desc = "Visually replaces the doors of the dungeon with glass. Taken one to one from NoammAddons (CC0; it is part of its 'cheat' build there). Only on your screen: the server builds nothing different, and every door stays as solid as it is. The server's rules decide whether that is allowed: it is your choice and your risk. Off until you turn it on.")
+        @ConfigOption(name = "I hate doors", desc = "Visually replaces dungeon doors with glass, on your screen only; every door stays solid. Server rules apply: your risk. Idea from NoammAddons.")
         @Accordion
         public IHateDoorsCategory iHateDoors = new IHateDoorsCategory();
 
         @Expose
-        @ConfigOption(name = "Leap menu", desc = "The Spirit Leap menu of NoammAddons, with all its settings: a menu of your own for the leap (2x2 grid, the dungeon map or a wheel), leap order, keys, the leap message and hiding the players after a leap. It works without the map of NoammAddons - the Map mode uses the Funny Map. Off until you turn it on.")
+        @ConfigOption(name = "Leap menu", desc = "Own Spirit Leap menu: 2x2 grid, dungeon map or wheel, leap order, keys, leap message, hiding players after a leap. Idea from NoammAddons.")
         @Accordion
         public LeapMenuCategory leapMenu = new LeapMenuCategory();
     }
@@ -5672,17 +5672,17 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Leap Menu", desc = "Replaces the Spirit Leap menu with the menu of this folder. Only in the Catacombs. With Enabled on, this is on from the start (at NoammAddons it is off from the start).")
+        @ConfigOption(name = "Leap Menu", desc = "Replaces the Spirit Leap menu with this folder's menu. Catacombs only. On from the start when Enabled is on.")
         @ConfigEditorBoolean
         public boolean customMenu = true;
 
         @Expose
-        @ConfigOption(name = "Render Mode", desc = "Default is the standard 2x2 grid leap menu. Map lets you click a teammate's head on the Funny Map to leap to them (it needs the Funny Map on; before it has a map, and in the boss room, the grid shows). Wheel shows all 5 players including yourself, so the order stays the same when you change class.")
+        @ConfigOption(name = "Render Mode", desc = "Default: 2x2 grid. Map: click a teammate's head on the Funny Map (needs it on). Wheel: all 5 players incl. you, order stays the same.")
         @ConfigEditorDropdown
         public LeapRender renderMode = LeapRender.DEFAULT;
 
         @Expose
-        @ConfigOption(name = "Leap Order", desc = "How the menu is sorted. A-Z Class: Archer, Berserk, Healer, Mage, Tank. Odin Sorting: the places the players of Odin know, by your own class. Custom sorting: the order you write below. No Sorting: the order of the tab list.")
+        @ConfigOption(name = "Leap Order", desc = "A-Z Class: Archer, Berserk, Healer, Mage, Tank. Odin Sorting: by your class. Custom sorting: the order below. No Sorting: tab list order.")
         @ConfigEditorDropdown
         public LeapOrder sorting = LeapOrder.CLASS;
 
@@ -5692,7 +5692,7 @@ public class ModConfig extends Config {
         public LeapCustomType customType = LeapCustomType.NAME;
 
         @Expose
-        @ConfigOption(name = "Custom Leap Order", desc = "For Custom sorting: names (or classes, see above) separated by commas, first = first place. Capital letters do not matter. Whoever is not in the list comes after those who are, A-Z.")
+        @ConfigOption(name = "Custom Leap Order", desc = "For Custom sorting: names (or classes) separated by commas, first = first place. Capitals do not matter. Others come after, A-Z.")
         @ConfigEditorText
         public String customOrder = "";
 
@@ -5999,12 +5999,12 @@ public class ModConfig extends Config {
         public boolean box = false;
 
         @Expose
-        @ConfigOption(name = "Highlight Bats", desc = "Also outlines the bats of the dungeon (the ones with 100, 200, 400 or 800 health), like Star Mob ESP of NoammAddons. On from the start, as there; it only counts while the star mobs are marked.")
+        @ConfigOption(name = "Highlight Bats", desc = "Also outlines the dungeon bats (100, 200, 400 or 800 health). Only counts while the star mobs are marked. On from the start.")
         @ConfigEditorBoolean
         public boolean highlightBats = true;
 
         @Expose
-        @ConfigOption(name = "Star Mob Color", desc = "The outline colour of the star mobs, the Shadow Assassins and the others. Yellow by default, as at NoammAddons. Click the colour to pick one; the opacity slider of the picker changes nothing here.")
+        @ConfigOption(name = "Star Mob Color", desc = "Outline colour of the star mobs and the others. Yellow by default. Click to pick; the picker's opacity slider changes nothing here.")
         @ConfigEditorColour
         public String starColour = ColourText.ofRgb(0xFFFF00);
 
@@ -6019,7 +6019,7 @@ public class ModConfig extends Config {
         public String batColour = ColourText.ofRgb(0x00FF00);
 
         @Expose
-        @ConfigOption(name = "Only in my room", desc = "Marks only the star mobs of the room you stand in, not the ones of the other rooms behind the walls. The rooms come from the world scan of the Funny Map (the Funny Map itself does not have to be on). Where the room is not known yet - at the start, or in the boss room - all star mobs show. Off from the start.")
+        @ConfigOption(name = "Only in my room", desc = "Marks only the star mobs of your own room. Where the room is unknown (start, boss room) all star mobs show.")
         @ConfigEditorBoolean
         public boolean onlyCurrentRoom = false;
     }
@@ -6027,17 +6027,17 @@ public class ModConfig extends Config {
     /** Die Mist in den Dwarven Mines */
     public static class MistCategory {
 
-        @ConfigOption(name = "The Mist", desc = "The Mist in the Dwarven Mines. Its Ghosts are plain Creepers that Hypixel makes invisible, without a name, so nothing says \"Runic\" - a Runic Ghost is told apart by its health: 4,000,000 against 1,000,000 for a normal one (the recordings of 09.11.). It does not need the switches of Mob Visuals. Everything here is off until you turn it on.")
+        @ConfigOption(name = "The Mist", desc = "The Mist in the Dwarven Mines. A Runic Ghost is told apart by health: 4,000,000 against 1,000,000. Needs no Mob Visuals switches.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Show Ghosts as Creepers", desc = "Hypixel makes the Ghosts of the Mist invisible (an invisibility effect on a plain Creeper). This draws them as the normal Creepers they are, so you see where they are. The Creeper's own look only: nothing else about them changes. Off from the start.")
+        @ConfigOption(name = "Show Ghosts as Creepers", desc = "Draws the invisible Mist Ghosts as the normal Creepers they are, so you see where they are. Creeper look only.")
         @ConfigEditorBoolean
         public boolean showGhosts = false;
 
         @Expose
-        @ConfigOption(name = "Mark Runic ghosts", desc = "Outlines every Ghost that has shown more than 1,500,000 health, through walls - and keeps it marked after you have hit it below that. It is the health that decides, not a name: if it marks the wrong ones, say which and when. Off from the start.")
+        @ConfigOption(name = "Mark Runic ghosts", desc = "Outlines every Ghost that showed more than 1,500,000 health, through walls, and keeps it marked after you hit it below that.")
         @ConfigEditorBoolean
         public boolean runicGhosts = false;
 
@@ -6052,7 +6052,7 @@ public class ModConfig extends Config {
         public boolean runicGhostsBox = false;
 
         @Expose
-        @ConfigOption(name = "Floor", desc = "The floor of the Mist is white glass, which makes the white Ghosts hard to see. This shows it as gray or black glass instead - only on your screen, only while you stand in the Mist; the server builds nothing different and every other white glass stays white. White: as the server builds it (the default).")
+        @ConfigOption(name = "Floor", desc = "Shows the white glass floor of the Mist as gray or black glass, so white Ghosts are easier to see. Only on your screen. White: as built.")
         @ConfigEditorDropdown
         public MistFloor floor = MistFloor.WHITE;
     }
@@ -6159,7 +6159,7 @@ public class ModConfig extends Config {
         /** So viele Leichen merkt sich die Liste "recent" */
         public static final int MAX_RECENT = 10;
 
-        @ConfigOption(name = "Corpse tracker", desc = "Counts what the corpses in the Glacite Mineshafts give you. After every corpse one chat line says how much you made or lost - the price of the key is already taken off. /shoki corpsetracker opens a window with everything you got, how many corpses you opened and how many keys they used - in four tabs: All, Vanguard, Lapis and Tungsten / Umber. /shoki corpsetracker list prints the same in chat. The idea is from Skyblocker's corpse tracker.")
+        @ConfigOption(name = "Corpse tracker", desc = "Counts what Glacite Mineshaft corpses give you. /shoki corpsetracker opens a window; /shoki corpsetracker list prints it in chat. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6169,12 +6169,12 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Chat message", desc = "After every corpse: one line with what you made or lost, the key taken off. Hover it for the loot with its prices; a click opens the list. Needs 'Enabled'.")
+        @ConfigOption(name = "Chat message", desc = "One chat line after each corpse: your gain or loss with the key deducted. Hover for loot prices; click opens the list. Needs 'Enabled'.")
         @ConfigEditorBoolean
         public boolean message = true;
 
         @Expose
-        @ConfigOption(name = "Prices", desc = "What the loot and the key are worth: the sell order is what you get when you put the loot up and wait (and what the key costs to buy), instant sell is what you get right now. Items that are not on the Bazaar use the lowest Buy It Now price.")
+        @ConfigOption(name = "Prices", desc = "Sell order: what you get by listing the loot and waiting (also the key's cost). Instant sell: what you get now. No Bazaar price: lowest BIN.")
         @ConfigEditorDropdown
         public CorpsePriceSource source = CorpsePriceSource.SELL_ORDER;
 
@@ -6251,32 +6251,32 @@ public class ModConfig extends Config {
      */
     public static class CrystalMapCategory {
 
-        @ConfigOption(name = "Map", desc = "A map of the Crystal Hollows with the places you have found: Jungle Temple, Mines of Divan, Goblin Queen's Den, Lost Precursor City, Khazad-d\u00fbm, Fairy Grotto, Dragon's Lair, Corleone, King Yolkar, Odawa, Key Guardian and Xalx. Nothing is sent to a server: the places come from what you find yourself, from coordinates other players post in chat, and from what you enter by hand, and they are forgotten when you change lobby, because every lobby has its own. /shoki sharechwaypoints writes the places you marked into your party chat, one short line each (for example \"Jungle Temple: 500, 70, 400\") - only when you type it; this mod and Skyblocker read such lines. The colours are the ones Skyblocker uses, so you do not have to get used to new ones. Everything here is off until you turn it on. This is a function of its own: the 26.3 switch does not touch it. Idea from Skyblocker's Crystal Hollows map.")
+        @ConfigOption(name = "Map", desc = "A Crystal Hollows map with the places you found. Forgotten on lobby change. /shoki sharechwaypoints posts them to party chat. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Show map", desc = "Shows the map while you are in the Crystal Hollows: a square with a coloured dot for every place you found and an arrow for you, north at the top. Move and resize it in /shoki hud (the box 'Crystal Hollows map').")
+        @ConfigOption(name = "Show map", desc = "Shows the map in the Crystal Hollows: a dot per found place and an arrow for you. Move it in /shoki hud ('Crystal Hollows map').")
         @ConfigEditorBoolean
         public boolean showMap = false;
 
         @Expose
-        @ConfigOption(name = "Mark your own founds", desc = "Marks a place when you get there: the mod reads the zone name in the sidebar every two seconds, and a chat line that confirms the place (an NPC talks, a crystal is reported) puts the mark on the spot where you stand. A place that is already marked is never moved. You can also mark a place by hand with /shoki chwaypoint add, which shows a line of buttons to click.")
+        @ConfigOption(name = "Mark your own founds", desc = "Marks a place where you stand when you reach it. A marked place never moves. You can also mark one by hand: /shoki chwaypoint add.")
         @ConfigEditorBoolean
         public boolean markOwnFinds = false;
 
         @Expose
-        @ConfigOption(name = "Get Structure Coordinates from Chat", desc = "Reads the chat in the Crystal Hollows for coordinates that other players post, for example \"Jungle Temple: 500, 70, 400\" or \"x: 500, y: 70, z: 400\". If the message names the place, it is marked at once; if it only has numbers, a line of buttons appears - click the place it should be saved as (the names have the colours Skyblocker uses). Messages from Skyblocker's share are understood too. Only coordinates inside the Crystal Hollows count, and a place that is already marked is never moved.")
+        @ConfigOption(name = "Get Structure Coordinates from Chat", desc = "Marks places from coordinates other players post in chat. With only numbers, click the place name to save it. Only in the Crystal Hollows.")
         @ConfigEditorBoolean
         public boolean fromChat = false;
 
         @Expose
-        @ConfigOption(name = "Show names in the world", desc = "Writes the name and the distance in blocks over every marked place, in its colour, through walls. Only in the Crystal Hollows, and only for places you marked.")
+        @ConfigOption(name = "Show names in the world", desc = "Shows name and distance in blocks over every marked place, in its colour, through walls. Only in the Crystal Hollows.")
         @ConfigEditorBoolean
         public boolean worldNames = true;
 
         @Expose
-        @ConfigOption(name = "Marker size", desc = "How big a place is drawn on the map, in points. Small places - Fairy Grotto, King Yolkar, Corleone, Odawa, Key Guardian, Xalx - get half of it.")
+        @ConfigOption(name = "Marker size", desc = "Size of a place on the map, in points. Small places (Fairy Grotto, King Yolkar and others) get half of it.")
         @ConfigEditorSlider(minValue = 3f, maxValue = 12f, minStep = 1f)
         public int markerSize = 6;
 
@@ -6302,12 +6302,12 @@ public class ModConfig extends Config {
         /** Der Abstand zwischen zwei Meldungen: 0 (keiner) bis 2 Minuten, in Sekunden */
         public static final int MAX_GAP_SECONDS = 120;
 
-        @ConfigOption(name = "Forge", desc = "Open the Forge window once (the Forge in the Dwarven Mines, or /call fred): it says what is in each slot and how long it takes, to the second - the mod remembers the end, so the panel and the alert count down exactly, on every map you choose. The Forges list of the tab list in the Dwarven Mines (the default there; /widget turns it on) fills in what the window did not say: it rounds up and jumps by a minute while you farm, so it never changes a time the window has set. Move the panel with /shoki hud. Everything here is off until you turn it on.")
+        @ConfigOption(name = "Forge", desc = "Open the Forge window once (/call fred) to read your slots; the panel and alert then count down to the second. Move the panel in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Read the Forge window and the Forges list of the tab list and remember the slots. Off from the start: nothing in this section does anything until it is on.")
+        @ConfigOption(name = "Enabled", desc = "Remembers your Forge slots. Nothing else in this section works until it is on.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -6334,7 +6334,7 @@ public class ModConfig extends Config {
         public int slots = MAX_SLOTS;
 
         @Expose
-        @ConfigOption(name = "Only shortly before", desc = "Shows the panel only while a slot has a few minutes left or is ready, and lists just those slots - like the Dark Auction timer. A finished slot stays for 10 minutes. Off: the panel is always there.")
+        @ConfigOption(name = "Only shortly before", desc = "Panel shows only while a slot has a few minutes left or is ready, with just those slots. A done slot stays 10 minutes. Off: always shown.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 100)
         public boolean onlyShortly = false;
@@ -6346,7 +6346,7 @@ public class ModConfig extends Config {
         public int shortlyMinutes = MAX_SHORTLY_MINUTES;
 
         @Expose
-        @ConfigOption(name = "Hud keeps open when done", desc = "With 'Only shortly before' on: a slot that is done stays in the panel, as 'Ready!', until the mod sees that you collected it (in the Forge window, or in the Forges list of the tab list) - instead of leaving after 10 minutes. So the panel stays open as long as something is waiting for you in the forge. Off: a finished slot leaves the panel after 10 minutes. Without 'Only shortly before' the panel is always there anyway.")
+        @ConfigOption(name = "Hud keeps open when done", desc = "With 'Only shortly before' on: a done slot stays in the panel as 'Ready!' until you collect it, instead of leaving after 10 minutes.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 100)
         public boolean keepOpenWhenDone = false;
@@ -6387,7 +6387,7 @@ public class ModConfig extends Config {
         public boolean alertWhenReady = true;
 
         @Expose
-        @ConfigOption(name = "Alert gap", desc = "At most one alert in this many seconds. When several slots are done one after the other, the later ones wait until the gap has passed and then come together in one alert (for example \"3 slots are ready!\") instead of one alert each - nothing is lost. 0: no limit, every alert comes at once. The test button ignores the gap.")
+        @ConfigOption(name = "Alert gap", desc = "At most one alert in this many seconds. Slots that finish meanwhile come in one alert (e.g. '3 slots are ready!'). 0: no limit.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 120f, minStep = 5f)
         @ConfigAccordionId(id = 101)
         public int alertGapSeconds = 20;
@@ -6423,7 +6423,7 @@ public class ModConfig extends Config {
         public transient Runnable test = () -> {
         };
 
-        @ConfigOption(name = "Forget saved times", desc = "Wipes what the mod remembers about the slots - useful after switching profile. It is read again the next time the Forges list is in your tab list.")
+        @ConfigOption(name = "Forget saved times", desc = "Wipes the remembered Forge slot times, useful after switching profile. They are read again later from the Forges list in your tab list.")
         @ConfigEditorButton(buttonText = "Forget")
         public transient Runnable forget = () -> {
         };
@@ -6455,7 +6455,7 @@ public class ModConfig extends Config {
      */
     public static class SkillProgressCategory {
 
-        @ConfigOption(name = "Skill progress", desc = "Shows the level and progress of the skill that just gained experience: \"[35] +12.4 Mining (12,345/40,000)\". It reads the action bar. With the percent form of the action bar it also needs the Skills widget of the tab list; opening your skills menu (/skills) once fills in the rest. Move and resize the panels in /shoki hud (search \"Skill progress\"). Off until you turn it on.")
+        @ConfigOption(name = "Skill progress", desc = "Shows level and progress of the skill that just gained XP. With the percent action bar it needs the Skills tab widget (or /skills once).")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6490,7 +6490,7 @@ public class ModConfig extends Config {
         public boolean showActionLeft = false;
 
         @Expose
-        @ConfigOption(name = "Hide in action bar", desc = "Hide the skill progress in the Hypixel action bar: the gain \"+881.8 Fishing (99.61%)\" is cut out of the line, so it is not there twice. Health, mana, defense and the rest stay as they are. It works only while Skill progress is on, and it is on from the start.")
+        @ConfigOption(name = "Hide in action bar", desc = "Cuts the skill gain out of the Hypixel action bar so it is not shown twice. Needs Skill progress. On from the start.")
         @ConfigEditorBoolean
         public boolean hideInActionBar = true;
 
@@ -6504,7 +6504,7 @@ public class ModConfig extends Config {
         public SkillBarCategory bar = new SkillBarCategory();
 
         @Expose
-        @Category(name = "Overflow", desc = "Keeps counting levels past the cap of the skill (60 for most), as SkyHanni does: level 61, 62 ... up to 400 and beyond.")
+        @Category(name = "Overflow", desc = "Keeps counting skill levels past the cap (60 for most).")
         public SkillOverflowCategory overflow = new SkillOverflowCategory();
 
         // Lage der beiden Kaesten, gesetzt ueber /shoki hud
@@ -6559,7 +6559,7 @@ public class ModConfig extends Config {
     /** Skill progress > Progress bar: der Balken, seine Farbe und sein Mass */
     public static class SkillBarCategory {
 
-        @ConfigOption(name = "Progress bar", desc = "A bar that fills with your progress to the next level of the skill in the panel above. It needs Skill progress to be on. Move and resize it in /shoki hud (search \"Skill progress bar\").")
+        @ConfigOption(name = "Progress bar", desc = "A bar with your progress to the next level of the skill in the panel. Needs Skill progress. Move and resize it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6592,7 +6592,7 @@ public class ModConfig extends Config {
     /** Skill progress > Overflow: wo die Stufen ueber der Obergrenze mitgezaehlt werden */
     public static class SkillOverflowCategory {
 
-        @ConfigOption(name = "Overflow", desc = "Past the cap of a skill the experience keeps counting: the next level costs 7,000,000 plus a surcharge that grows by 600,000 per level and doubles every tenth. These switches decide where those levels show up.")
+        @ConfigOption(name = "Overflow", desc = "Skill levels past the cap keep counting. These switches choose where those levels show up.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6646,37 +6646,37 @@ public class ModConfig extends Config {
         public PetsCategory pets = new PetsCategory();
 
         @Expose
-        @Category(name = "Estimated Item Value", desc = "What the item under your mouse is worth, with everything built into it: reforge, stars, enchantments, gemstones and more. Idea from SkyHanni.")
+        @Category(name = "Estimated Item Value", desc = "What the item under your mouse is worth, with reforge, stars and enchants.")
         public EstimatedItemValueCategory itemValue = new EstimatedItemValueCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "NPC Shop Values", desc = "In the shops of SkyMart, Pesthunter, Fear Mongerer, Agatha, Miria, Junker Joel, the Grand Bakery and the Bits Shop: a list next to the window with the best items, in coins per Copper, Pest, Candy, Coupon, Bit, Kernel or piece of junk.")
+        @Category(name = "NPC Shop Values", desc = "In NPC shops like SkyMart: best items in coins per Copper, Pest, Bit.")
         public ShopValueCategory shopValue = new ShopValueCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows: colour the perks (locked, enabled, disabled) and show their level.")
+        @Category(name = "Heart perks", desc = "In the /hotm and /hotf windows: perks coloured by state, with their level.")
         public HeartPerksCategory heartPerks = new HeartPerksCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Stats tuning", desc = "In the Stats Tuning window: a small number on every stat with the points you have put into it, and the points you still have free.")
+        @Category(name = "Stats tuning", desc = "In Stats Tuning: points per stat and the free points as small numbers.")
         public StatsTuningCategory statsTuning = new StatsTuningCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Chocolate Factory", desc = "In the /cf window: a box with your chocolate, the production, the barn, the Time Tower charges, your leaderboard place and the Rabbit Hitman. Idea from SkyHanni (Chocolate Factory Stats).")
+        @Category(name = "Chocolate Factory", desc = "In the /cf window: a box with chocolate, production, barn and more.")
         public ChocolateFactoryCategory chocolateFactory = new ChocolateFactoryCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Book level", desc = "A small number with the level on every enchanted book, in the colour of the book's rarity. Idea from SkyHanni (Item Number).")
+        @Category(name = "Book level", desc = "A small level number on every enchanted book, in the book's rarity colour.")
         public BookLevelCategory bookLevel = new BookLevelCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Calendar real time", desc = "In the SkyBlock calendar (Calendar and Events): under the line \"Starts in: ...\" of an event, the date and time when it starts in real life. Idea from Skyblocker (Date Calculator).")
+        @Category(name = "Calendar real time", desc = "In the calendar: the real-life start date and time under 'Starts in:'.")
         public CalendarRealTimeCategory calendarRealTime = new CalendarRealTimeCategory();
 
         /*
@@ -6738,7 +6738,7 @@ public class ModConfig extends Config {
      */
     public static class BazaarAuctionCategory {
 
-        @ConfigOption(name = "Bazaar / Auction House", desc = "Everything for the Bazaar and the Auction House, one folder for each function: the helpers of the Auction House and of the Bazaar, Bazaar flips, Recipe cost, Item search, the Search overlay, the Quick search buttons and the 14 days button of the Auction Duration window.")
+        @ConfigOption(name = "Bazaar / Auction House", desc = "Bazaar and Auction House functions, one folder each: Bazaar flips, Recipe cost, Item search, Search overlay, Quick search and more.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6748,17 +6748,17 @@ public class ModConfig extends Config {
         public AuctionHouseHelpersCategory auctions = new AuctionHouseHelpersCategory();
 
         @Expose
-        @ConfigOption(name = "Bazaar", desc = "Helpers for buying and selling at the bazaar: purchase helper, order helper, best sell method and the cancelled buy order clipboard. Idea from SkyHanni.")
+        @ConfigOption(name = "Bazaar", desc = "Helpers for buying and selling at the bazaar: purchase helper, order helper, best sell method and cancelled buy order clipboard. Idea from SkyHanni.")
         @Accordion
         public BazaarHelpersCategory bazaar = new BazaarHelpersCategory();
 
         @Expose
-        @ConfigOption(name = "Bazaar flips", desc = "Buying and selling through your own orders: what the spread leaves after tax, and how briskly a good trades. Open the list with /shoki flipprofit.")
+        @ConfigOption(name = "Bazaar flips", desc = "Buy and sell with your own orders: shows what the spread leaves after tax and how fast an item trades. List: /shoki flipprofit.")
         @Accordion
         public BazaarCategory flips = new BazaarCategory();
 
         @Expose
-        @ConfigOption(name = "Recipe cost", desc = "In the recipe window of any craftable item: a box above the window with what the ingredients cost at the Bazaar, with a small button to switch between Instant Buy and Buy Order.")
+        @ConfigOption(name = "Recipe cost", desc = "In a recipe window: a box above it with the ingredient cost at the Bazaar, and a button to switch Instant Buy and Buy Order.")
         @Accordion
         public RecipeCostCategory recipeCost = new RecipeCostCategory();
 
@@ -6768,17 +6768,17 @@ public class ModConfig extends Config {
         public ItemSearchCategory itemSearch = new ItemSearchCategory();
 
         @Expose
-        @ConfigOption(name = "Search overlay", desc = "In the Bazaar and the Auction House: a search window with suggestions and your recent searches instead of the search sign. Idea from Skyblocker (AH/BZ Search Overlay).")
+        @ConfigOption(name = "Search overlay", desc = "In the Bazaar and Auction House: a search window with suggestions and recent searches instead of the sign. Idea from Skyblocker.")
         @Accordion
         public SearchOverlayCategory searchOverlay = new SearchOverlayCategory();
 
         @Expose
-        @ConfigOption(name = "Quick search", desc = "In the Bazaar and the Auction House: up to six buttons above the window with searches you saved. Click one to search, right-click to change or remove it; the + button adds a new one.")
+        @ConfigOption(name = "Quick search", desc = "Up to six saved-search buttons above the Bazaar and Auction House window. Click to search, right-click to change or remove; + adds one.")
         @Accordion
         public QuickSearchCategory quickSearch = new QuickSearchCategory();
 
         @Expose
-        @ConfigOption(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House: a button next to 'Custom Duration' for the longest time (14 days), so you do not have to type it on the sign.")
+        @ConfigOption(name = "Auction duration", desc = "In the 'Auction Duration' window: a button next to 'Custom Duration' for the longest time (14 days), so you need not type it.")
         @Accordion
         public AuctionDurationCategory auctionDuration = new AuctionDurationCategory();
     }
@@ -6795,27 +6795,27 @@ public class ModConfig extends Config {
      */
     public static class SacksCategory {
 
-        @ConfigOption(name = "Sacks & storage", desc = "Everything for sacks and storage, one folder for each function: Sack value, Sack overview, Chest value (Ender Chest and backpacks) and the Hunting Box value.")
+        @ConfigOption(name = "Sacks & storage", desc = "Sacks and storage, one folder each: Sack value, Sack overview, Chest value and Hunting Box value.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Sack value", desc = "In a sack window: a list next to the window with the most valuable items in the sack and the total value, with a small button to switch between Insta Sell and Sell Order. Idea from SkyHanni.")
+        @ConfigOption(name = "Sack value", desc = "In a sack window: a list of the most valuable items and the total value, with a button for Insta Sell or Sell Order. Idea from SkyHanni.")
         @Accordion
         public SackValueCategory sackValue = new SackValueCategory();
 
         @Expose
-        @ConfigOption(name = "Sack overview", desc = "In the tooltip of 'Sell Sacks Now' at the Bazaar: every item beyond the best ten, ten to a page, with the arrow keys to turn the page and to switch between Insta Sell and Sell Order.")
+        @ConfigOption(name = "Sack overview", desc = "In the 'Sell Sacks Now' tooltip: every item beyond the best ten, ten per page. Arrow keys: turn the page, switch Insta Sell or Sell Order.")
         @Accordion
         public SackOverviewCategory sackOverview = new SackOverviewCategory();
 
         @Expose
-        @ConfigOption(name = "Chest value", desc = "On the page of an Ender Chest or backpack: a list next to the window with the most valuable items on that page and the total value of the page.")
+        @ConfigOption(name = "Chest value", desc = "On an Ender Chest or backpack page: a list of the most valuable items there and the total value of the page.")
         @Accordion
         public ChestValueCategory chestValue = new ChestValueCategory();
 
         @Expose
-        @ConfigOption(name = "Hunting Box value", desc = "In the Hunting Box: the price of a shard in its description (Insta Sell and Sell Order), and a list next to the window with every shard on the page, the total, and a small button to switch between Insta Sell and Sell Order.")
+        @ConfigOption(name = "Hunting Box value", desc = "In the Hunting Box: shard prices in descriptions, and a list of the page's shards with a total and a button for Insta Sell or Sell Order.")
         @Accordion
         public HuntingBoxValueCategory huntingBoxValue = new HuntingBoxValueCategory();
     }
@@ -6832,12 +6832,12 @@ public class ModConfig extends Config {
      */
     public static class PetsCategory {
 
-        @ConfigOption(name = "Pets", desc = "Everything about pets, one folder for each function: the pet panel on screen, the level number in the icon, the experience towards level 100 in the tooltip and the alert when a pet reaches its highest level; plus the pet log and the rarity in pet drop messages.")
+        @ConfigOption(name = "Pets", desc = "Pet functions, one folder each: pet panel, level number, experience tooltip, max level alert, pet log and drop rarity.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Pet level number", desc = "A small number with the level on every pet that has not reached its highest level yet, for example in the Pets menu. Idea from SkyHanni (Item Number) and Skyblocker (Pet Level).")
+        @ConfigOption(name = "Pet level number", desc = "A small level number on every pet below its highest level, e.g. in the Pets menu. Idea from SkyHanni and Skyblocker.")
         @Accordion
         public PetLevelCategory petLevel = new PetLevelCategory();
 
@@ -6848,25 +6848,25 @@ public class ModConfig extends Config {
 
         /** Der Pet-Kasten: bis 2.12.6 ein eigener Reiter "Pet" im HUD, seit 2.12.7 hier (Auftrag des Users, 6.12.: alle Pet-Funktionen in einen Reiter) */
         @Expose
-        @ConfigOption(name = "Pet panel", desc = "The active pet on screen: name, level and how far it is to the next one. The progress comes from the pet menu, so it updates whenever you open it. Move and resize it in /shoki hud. (Until 2.12.6 this was the tab Pet under HUD.)")
+        @ConfigOption(name = "Pet panel", desc = "Shows your active pet: name, level and progress to the next level. Progress updates when you open the pet menu. Move it in /shoki hud.")
         @Accordion
         public PetHudCategory petHud = new PetHudCategory();
 
         /** Die Meldung bei Hoechststufe: bis 2.12.6 ein eigener Reiter "Pet maxed" unter Alerts, seit 2.12.7 hier */
         @Expose
-        @ConfigOption(name = "Pet maxed", desc = "Announces a pet reaching its highest level, with what levelling it brought. Ported from Feesh. (Until 2.12.6 this was the tab Pet maxed under Alerts.)")
+        @ConfigOption(name = "Pet maxed", desc = "Announces a pet reaching its highest level, with what levelling it brought. Ported from Feesh.")
         @Accordion
         public PetMaxCategory petMax = new PetMaxCategory();
 
         /** Das Pet-Protokoll: bis 2.12.6 im Reiter Logs, seit 2.12.7 hier (der Reiter Logs zeigt sich weiter bei der Suche nach "log") */
         @Expose
-        @ConfigOption(name = "Pet log", desc = "Writes what the mod reads and decides about your pets - the Autopet line with its hover text, the tab list, the pet menu - into logs/shokimod-pet.log, next to latest.log. Small, pets only. Hand the file over when the panel shows the wrong pet. (Until 2.12.6 this was under Logs.)")
+        @ConfigOption(name = "Pet log", desc = "Writes what the mod reads about your pets into logs/shokimod-pet.log next to latest.log. Hand it over when the panel shows the wrong pet.")
         @ConfigEditorBoolean
         public boolean petLog = false;
 
         /** Die Seltenheit in der Meldung ueber einen Pet-Drop: bis 2.12.7 unter Chat > Rare Drop Messages, seit 2.12.8 hier. Sie wirkt ueber die Chat-Umschreibung (chat/ChatRewrites) */
         @Expose
-        @ConfigOption(name = "Pet Drop Rarity", desc = "Shows what rarity the pet drop is in the pet drop message, e.g. PET DROP! EPIC Slug (+1300). Also for pets you catch, claim, or hear about from other players. Idea from SkyHanni. (Until 2.12.7 this was under Chat > Rare Drop Messages.)")
+        @ConfigOption(name = "Pet Drop Rarity", desc = "Shows the rarity in the pet drop message, e.g. PET DROP! EPIC Slug (+1300). Also for pets you catch, claim or hear about. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean petRarity = false;
     }
@@ -6878,7 +6878,7 @@ public class ModConfig extends Config {
      */
     public static class PetLevelCategory {
 
-        @ConfigOption(name = "Pet level number", desc = "Puts a small number in the bottom right corner of every pet that has not reached its highest level yet: its level, in cream like in Skyblocker. It works in every window with slots - the Pets menu, your inventory, the Auction House. The level is read from the pet's name (\"[Lvl 87] Enderman\"). A pet on its highest level gets no number: that is level 100, or 200 for the Golden, Jade and Rose Dragon - so a Golden Dragon on level 100 still gets its number. The highest level of each pet comes from the pet tables the mod loads from the internet (the same ones the pet profit uses); until they have arrived, a pet from level 100 on gets no number rather than a wrong one. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Pet level number", desc = "Shows the level in the bottom right corner of every pet below its highest level, in any window with slots, e.g. the Pets menu.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6895,7 +6895,7 @@ public class ModConfig extends Config {
      */
     public static class CalendarRealTimeCategory {
 
-        @ConfigOption(name = "Calendar real time", desc = "In the SkyBlock calendar (the menu \"Calendar and Events\"), every event that has not started yet says \"Starts in: 1d 14h 58m 9s\". With this on, a small grey line under it says when that is in real life, in your computer's time zone: for example \"Wed Dec 2 2026 07:55\". The time is counted from the moment you first looked at the event and rounded to the full minute, so it can be off by a few seconds. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Calendar real time", desc = "Under 'Starts in:' of an event in the SkyBlock calendar, a grey line shows the start in your computer's time zone. Can be a few seconds off.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6917,7 +6917,7 @@ public class ModConfig extends Config {
      */
     public static class HuntingBoxValueCategory {
 
-        @ConfigOption(name = "Hunting Box value", desc = "In the Hunting Box: (1) the description of every shard gets two lines with its price - Insta Sell and Sell Order - each, and for all the shards you own. (2) A list opens next to the window with every shard on the page you are looking at, the most valuable first, with its amount and what it is worth, the total of the page and, below it, the total of all the pages you have looked at (the box has several pages; the mod does not flip them for you, so it says \"page on\" while pages are missing). The small underlined button in the title switches between Insta Sell (what selling right now brings) and Sell Order (what a sell order brings). Point at a line and the shard lights up in the box. A shard that is not sold at the Bazaar uses the lowest BIN; one without any price is left out and counted. The amounts are read from the window itself (\"Owned: 567 Shards\"). Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Hunting Box value", desc = "Shows shard prices (Insta Sell, Sell Order) in the Hunting Box and a list of the page's shards with totals. The title button switches price.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6932,12 +6932,12 @@ public class ModConfig extends Config {
         public boolean tooltip = true;
 
         @Expose
-        @ConfigOption(name = "Price", desc = "Which Bazaar price the list and its total use: Insta Sell takes what selling the shards right now brings, Sell Order what a sell order brings (more coins, but it waits until someone buys). You can also click the small button in the title of the list.")
+        @ConfigOption(name = "Price", desc = "Which Bazaar price the list and total use: Insta Sell (right now) or Sell Order (more coins, waits for a buyer).")
         @ConfigEditorDropdown
         public SackValueMode mode = SackValueMode.INSTANT_SELL;
 
         @Expose
-        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the Hunting Box window, whatever your GUI scale (and is made smaller when there are many shards). Where I put it: the place you set in /shoki hud (the box 'Hunting Box value').")
+        @ConfigOption(name = "Position", desc = "Left of the window: list next to the Hunting Box window at any GUI scale. Where I put it: the place set in /shoki hud ('Hunting Box value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
@@ -6959,7 +6959,7 @@ public class ModConfig extends Config {
      */
     public static class BookLevelCategory {
 
-        @ConfigOption(name = "Book level", desc = "Puts a small number in the bottom right corner of every enchanted book: its level, in the colour of the book's rarity (the colour of its name). It works in every window with slots - your inventory, chests, the Bazaar (also the list of a search such as /bz sunset), the Auction House, sacks. The level comes from the book itself (a book with one enchantment says it), or from its name if that ends in a level (Sunset V), or from the first line of its description. A book with several enchantments has no single level and gets no number. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Book level", desc = "Shows the level in the bottom right of every enchanted book, in its rarity colour. Books with several enchantments get none.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -6998,7 +6998,7 @@ public class ModConfig extends Config {
      */
     public static class SackValueCategory {
 
-        @ConfigOption(name = "Sack value", desc = "Opens next to the window of a sack (Fishing Sack, Mining Sack and so on): a list of the most valuable items stored in it, the best first, with the amount and what it is worth in coins, and below it the total value of everything in the sack. The small underlined button in the title switches between Insta Sell (what selling it right now brings) and Sell Order (what a sell order brings); click it to change. Point at a line and the item lights up in the sack window, so you find it at once. Items that are not sold at the Bazaar use the lowest BIN; an item without any price is left out of the list and the total, and the box says how many there are. A sack with several pages counts the page you are looking at. The amounts are read from the window itself, so it needs no list of sacks or items. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Sack value", desc = "Next to a sack window: the most valuable items and the total value. The title button switches Insta Sell and Sell Order.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7008,7 +7008,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Price", desc = "Which Bazaar price counts: Insta Sell takes what selling the items right now brings, Sell Order what a sell order brings (more coins, but it waits until someone buys). You can also click the small button in the title of the box.")
+        @ConfigOption(name = "Price", desc = "Which Bazaar price counts: Insta Sell (right now) or Sell Order (more coins, waits for a buyer). You can also click the box's title button.")
         @ConfigEditorDropdown
         public SackValueMode mode = SackValueMode.INSTANT_SELL;
 
@@ -7018,12 +7018,12 @@ public class ModConfig extends Config {
         public int entries = 10;
 
         @Expose
-        @ConfigOption(name = "Auction House prices", desc = "What an item is worth that has no Bazaar price. Off (the default): only Bazaar prices count, like Hypixel's 'Sell Sacks Now', and the rest is listed as 'without a price'. On: such an item is valued at its lowest BIN on the Auction House - but that is the price of one listing, not a market, and can be far off for a big stack (for example Whale Bait: 235,000 coins each in the Auction House, while crafting one costs about 6,000). Also used by Sack overview.")
+        @ConfigOption(name = "Auction House prices", desc = "Items with no Bazaar price are valued at their lowest BIN. One listing is not a market; big stacks can be off. Also used by Sack overview.")
         @ConfigEditorBoolean
         public boolean auctionPrices = false;
 
         @Expose
-        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the sack window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Sack value').")
+        @ConfigOption(name = "Position", desc = "Left of the window: list next to the sack window at any GUI scale. Where I put it: the place set in /shoki hud ('Sack value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
@@ -7045,7 +7045,7 @@ public class ModConfig extends Config {
      */
     public static class SackOverviewCategory {
 
-        @ConfigOption(name = "Sack overview", desc = "Point at 'Sell Sacks Now' in the Bazaar: the tooltip continues the list of Hypixel's best ten items with every other item of your sacks, ten to a page, the most valuable first, in the same format, and ends with the total value of your sacks for Insta Sell and for Sell Order. Turn the page with the left and right arrow keys; the up and down arrow keys switch between Insta Sell and Sell Order. Hypixel only tells the total of 'Other items', so the items come from the sacks you have opened: the mod remembers the content of every sack window you look at (for each profile). The list is as complete as the sacks you opened, and as fresh as the last time you opened them; the tooltip says how many sacks it has read. Gemstones are priced from the Fine price, like Sack value does. In the 'Sack of Sacks' window (/sacks) the sacks you have not opened yet are marked red, and the tooltip names them. With the SkyBlockPv mod, open /pv > Sacks once for a full scan of all sacks at once (a sack you open later is newer and wins). Hypixel's own ten items are part of the list too, so the arrow keys page through everything. Idea from Skysoft and SkyHanni (their sack contents are read the same way).")
+        @ConfigOption(name = "Sack overview", desc = "In the 'Sell Sacks Now' tooltip: all items of your opened sacks beyond the best ten, ten per page. Arrow keys: page and price type. Idea from Skysoft and SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7060,7 +7060,7 @@ public class ModConfig extends Config {
         public SackValueMode mode = SackValueMode.INSTANT_SELL;
 
         @Expose
-        @ConfigOption(name = "Mark missing sacks", desc = "In the 'Sack of Sacks' window (/sacks), put a red square behind every sack you have not opened yet, so you know which ones the list is still missing. The tooltip names them either way. A sack counts as opened once its window has been seen with this function on.")
+        @ConfigOption(name = "Mark missing sacks", desc = "In the 'Sack of Sacks' window (/sacks): a red square behind every sack you have not opened yet, so you see what the list lacks.")
         @ConfigEditorBoolean
         public boolean markMissing = true;
 
@@ -7076,7 +7076,7 @@ public class ModConfig extends Config {
      */
     public static class AuctionDurationCategory {
 
-        @ConfigOption(name = "Auction duration", desc = "In the 'Auction Duration' window of the Auction House, a gold button next to 'Custom Duration' picks the longest time: one click opens the custom duration for you and types the days on the sign. You still press Enter (or Done) yourself, so one click is only one action on the server. The button sits on the empty slot beside the clock, left of it if that one is free. Idea from the way Skyblocker fills signs with buttons.")
+        @ConfigOption(name = "Auction duration", desc = "A gold button next to 'Custom Duration' in the 'Auction Duration' window picks the longest time and types the days. You still press Enter. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7098,7 +7098,7 @@ public class ModConfig extends Config {
      */
     public static class SearchOverlayCategory {
 
-        @ConfigOption(name = "Search overlay", desc = "When you press Search in the Bazaar or the Auction House, a search window opens instead of the sign: type the name, click one of the suggestions or one of your recent searches. Enter searches, Escape closes. The text goes to the server only when you finish, exactly as if you had typed it on the sign. Idea from Skyblocker's AH/BZ Search Overlay. Do not switch it on in both mods at once.")
+        @ConfigOption(name = "Search overlay", desc = "Opens a search window instead of the sign in the Bazaar and Auction House. Enter searches. Do not switch it on in both mods at once. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7123,7 +7123,7 @@ public class ModConfig extends Config {
         public boolean keepPreviousSearches = false;
 
         @Expose
-        @ConfigOption(name = "Max suggestions", desc = "How many suggestions the window shows under the input. 0 shows none. The names come from the item list of Hypixel; the ones that start with your text come first.")
+        @ConfigOption(name = "Max suggestions", desc = "How many suggestions the window shows under the input. 0 shows none. Names that start with your text come first.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 10f, minStep = 1f)
         public int maxSuggestions = 3;
 
@@ -7148,7 +7148,7 @@ public class ModConfig extends Config {
      */
     public static class QuickSearchCategory {
 
-        @ConfigOption(name = "Quick search", desc = "Up to six buttons above the window of the Bazaar and of the Auction House. A click on a button searches that name (/bz in the Bazaar, /ahs in the Auction House); a right-click changes or removes it. The + button adds a new one: type the name and pick one of the suggestions - the button then shows the icon of the item. The Bazaar and the Auction House each keep their own buttons.")
+        @ConfigOption(name = "Quick search", desc = "Up to six buttons above the Bazaar and Auction House window. Click searches (/bz or /ahs), right-click changes or removes. + adds a button.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7163,7 +7163,7 @@ public class ModConfig extends Config {
         public boolean enableAuctionHouse = false;
 
         @Expose
-        @ConfigOption(name = "Max suggestions", desc = "How many suggestions the input window shows under the name when you add or change a button. The names come from the item list of Hypixel; the ones that start with your text come first.")
+        @ConfigOption(name = "Max suggestions", desc = "How many suggestions show under the name when you add or change a button. Names that start with your text come first.")
         @ConfigEditorSlider(minValue = 1f, maxValue = 10f, minStep = 1f)
         public int maxSuggestions = 6;
 
@@ -7200,7 +7200,7 @@ public class ModConfig extends Config {
      */
     public static class GardenVisitorChatCategory {
 
-        @ConfigOption(name = "Visitor chat", desc = "Three small helpers for the chat in your garden. 'Hide chat' hides what the visitors say. 'Compact rewards' turns the block after OFFER ACCEPTED into one line: the visitor and the rewards, with only the number for Copper, Farming XP, Garden Experience and Bits (point at it to read the original lines). 'Coins per Copper' puts what the required items cost per Copper behind the Copper, using the items of the Accept Offer window. Like SkyHanni does it, plus the price per Copper.")
+        @ConfigOption(name = "Visitor chat", desc = "Garden chat: 'Hide chat' hides visitor lines, 'Compact rewards' makes rewards one line, 'Coins per Copper' adds the price per Copper. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7210,7 +7210,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Hide chat", desc = "Hide the lines the visitors say ('[NPC] Name: ...'). Jacob and the other fixed NPCs stay. Only for visitors the mod knows: the one whose window is open, and the ones in the tab list.")
+        @ConfigOption(name = "Hide chat", desc = "Hides the lines visitors say. Jacob and other fixed NPCs stay. Only works for visitors the mod knows (open window, tab list).")
         @ConfigEditorBoolean
         public boolean hideChat = true;
 
@@ -7220,12 +7220,12 @@ public class ModConfig extends Config {
         public boolean compactRewards = true;
 
         @Expose
-        @ConfigOption(name = "Coins per Copper", desc = "Behind the Copper in the short line: what you paid per Copper. The required items of the offer, each times its price, divided by the Copper. Needs 'Compact rewards'. Nothing is shown if the price of a required item is unknown.")
+        @ConfigOption(name = "Coins per Copper", desc = "Behind the Copper in the short line: coins paid per Copper (required items at their price, divided by the Copper). Needs 'Compact rewards'.")
         @ConfigEditorBoolean
         public boolean coinsPerCopper = true;
 
         @Expose
-        @ConfigOption(name = "Count extra items", desc = "In the coins per Copper, count the extra items of the reward (Honey Jar, Gold Essence and the like) as well: their value is taken off what the required items cost, so Copper and extra items together give the rate. Off: only the required items against the Copper. An extra item without a known price is left out.")
+        @ConfigOption(name = "Count extra items", desc = "Counts the reward's extra items (Honey Jar, Gold Essence) off the cost in coins per Copper. Items without a known price are left out.")
         @ConfigEditorBoolean
         public boolean valueExtraItems = true;
 
@@ -7255,12 +7255,12 @@ public class ModConfig extends Config {
         public boolean showExtraItems = true;
 
         @Expose
-        @ConfigOption(name = "Coins per Copper in Accept Offer", desc = "In the tooltip of the Accept Offer button, put the rate behind the Copper in brackets: the coins per Copper the visitor costs you - the same number the shopping list uses to block a trade (the price of the required items minus the rewards, divided by the Copper). Nothing is shown while a price is unknown.")
+        @ConfigOption(name = "Coins per Copper in Accept Offer", desc = "In the Accept Offer tooltip: coins per Copper the visitor costs you, in brackets after the Copper. Hidden while a price is unknown.")
         @ConfigEditorBoolean
         public boolean copperRateInTooltip = true;
 
         @Expose
-        @ConfigOption(name = "Price", desc = "Which price counts for the required items. NPC: what an NPC pays for the item (an item without an NPC price, like an enchanted one, uses the Bazaar price). Insta Buy: what you pay at the Bazaar to buy it right now.")
+        @ConfigOption(name = "Price", desc = "Price used for the required items. NPC: what an NPC pays (Bazaar price if it has none). Insta Buy: what you pay at the Bazaar right now.")
         @ConfigEditorDropdown
         public VisitorPriceSource priceSource = VisitorPriceSource.NPC;
     }
@@ -7271,7 +7271,7 @@ public class ModConfig extends Config {
      */
     public static class HeartPerksCategory {
 
-        @ConfigOption(name = "Heart perks", desc = "In the Heart of the Mountain (/hotm) and Heart of the Forest (/hotf) windows, every perk gets a coloured square behind it - grey if you have not unlocked it yet, green if it is enabled, red if it is off - and a small yellow number with its level in the corner. Like SkyHanni does it; Skyblocker only shows the level.")
+        @ConfigOption(name = "Heart perks", desc = "In the /hotm and /hotf windows each perk gets a colour square (grey locked, green enabled, red off) and a small level number. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7302,7 +7302,7 @@ public class ModConfig extends Config {
      */
     public static class StatsTuningCategory {
 
-        @ConfigOption(name = "Stats tuning", desc = "In the Stats Tuning window, every stat gets a small white number in the corner: the points you have put into it. The item that tells how many points you still have free gets a small gold number. SkyHanni shows the points per stat (Tuning Points); the free points are from Skyblocker.")
+        @ConfigOption(name = "Stats tuning", desc = "In the Stats Tuning window: a small number per stat with the points put into it, and a gold number for the free points. Idea from SkyHanni and Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7333,7 +7333,7 @@ public class ModConfig extends Config {
      */
     public static class ChocolateFactoryCategory {
 
-        @ConfigOption(name = "Chocolate Factory", desc = "While the /cf window is open, a box shows your chocolate (current, this prestige, all-time), how long until the next prestige, the production per second to day, the multiplier, the barn, how many Time Tower charges you have and when it is full, your leaderboard place and the Rabbit Hitman (eggs to collect, open slots, cooldowns). It stays while you look at Hoppity or the milestones. The box always stands at the same place, left of the window. Small numbers in the corner of the icons show the level of every employee and upgrade. Like SkyHanni's Chocolate Factory Stats and Show Stack Sizes.")
+        @ConfigOption(name = "Chocolate Factory", desc = "A box next to the /cf window with your chocolate, production, barn, Time Tower charges, leaderboard place and Rabbit Hitman. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7343,7 +7343,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Icon numbers", desc = "A small number in the corner of the icons in the /cf window: the level of every employee in the colour of its rank (white under 10, green, blue, purple, gold, pink, aqua, red), the tier of the upgrades and your prestige. A green tick means the highest level. The Time Tower shows its charges instead (green while it runs, red when it does not), and the Rabbit Hitman the eggs you can collect. Like SkyHanni's Show Stack Sizes.")
+        @ConfigOption(name = "Icon numbers", desc = "A small number on the icons in /cf: employee level (rank colour), upgrade tier and prestige; a green tick means max. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean iconNumbers = true;
 
@@ -7368,7 +7368,7 @@ public class ModConfig extends Config {
         public boolean leaderboard = true;
 
         @Expose
-        @ConfigOption(name = "Rabbit Hitman", desc = "The eggs you can collect, the open slots and the cooldowns of the Rabbit Hitman. The numbers come from the /cf window; open the Rabbit Hitman window once to refresh the eggs.")
+        @ConfigOption(name = "Rabbit Hitman", desc = "The eggs to collect, open slots and cooldowns of the Rabbit Hitman. Open the Rabbit Hitman window once to refresh the eggs.")
         @ConfigEditorBoolean
         public boolean hitman = true;
 
@@ -7390,7 +7390,7 @@ public class ModConfig extends Config {
      */
     public static class PetExpTooltipCategory {
 
-        @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift while you point at a pet, and two lines appear in its description: how far it is on the way to level 100 in percent, and a bar with the experience it has out of the experience it needs. Pets that go on to level 200 (Golden, Jade and Rose Dragon) show level 100 first and level 200 after that. A pet on its last level shows nothing. The goal comes from the pet tables of the mod, so it is exact for every rarity (SkyHanni counts every pet but a Bingo pet as legendary). Idea from SkyHanni (Pet Experience Tooltip).")
+        @ConfigOption(name = "Pet exp tooltip", desc = "Hold Shift over a pet: its progress to level 100 in percent and an experience bar. Dragons that go on to level 200 show it after. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7412,7 +7412,7 @@ public class ModConfig extends Config {
      */
     public static class ChestValueCategory {
 
-        @ConfigOption(name = "Chest value", desc = "Opens next to the window of an Ender Chest page or a backpack: a list of the most valuable items on that page, the best first, with the amount and what it is worth in coins, and below it the total value of everything on the page you have open - only that one page, not all of them. The value of an item is the estimate of Estimated Item Value (enchantments, reforges, stars and so on count, not only the base price), so the price type is set there. An item without any price is left out of the list and the total, and the box says how many there are. Items of the same kind with the same value are shown as one line. Idea from SkyHanni (Chest Value).")
+        @ConfigOption(name = "Chest value", desc = "Next to an Ender Chest page or backpack: the most valuable items of that page and its total value. Uses Estimated Item Value. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7427,7 +7427,7 @@ public class ModConfig extends Config {
         public int entries = 10;
 
         @Expose
-        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the chest window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Chest value').")
+        @ConfigOption(name = "Position", desc = "Left of the window: list next to the chest window at any GUI scale. Where I put it: the place set in /shoki hud ('Chest value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
@@ -7449,12 +7449,12 @@ public class ModConfig extends Config {
      */
     public static class ItemSearchCategory {
 
-        @ConfigOption(name = "Item search", desc = "Hold the mouse over an item in any window - your inventory, a chest, the Bazaar, the Auction House, a recipe - and press the search key: the Bazaar opens with a search for it (/bz) if the Bazaar sells it, otherwise the Auction House search (/ahs). It works on every item you can point at, also on the ingredients of a recipe. The Craft cost box has the same search on a click on an ingredient's name. No key until you pick one, so it is off until then.")
+        @ConfigOption(name = "Item search", desc = "Point at an item in any window and press the search key: opens the Bazaar search (/bz) if sold there, else the Auction House (/ahs).")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Search key", desc = "The key that starts the search for the item under your mouse. Pick a key that does nothing else in windows: Q drops the item, E closes the inventory, the number keys swap items. No key until you pick one.")
+        @ConfigOption(name = "Search key", desc = "The key that searches the item under your mouse. Pick one that does nothing else in windows (not Q, E or the number keys).")
         @ConfigEditorKeybind(defaultKey = -1)
         public int searchKey = -1;
 
@@ -7509,7 +7509,7 @@ public class ModConfig extends Config {
      */
     public static class RecipeCostCategory {
 
-        @ConfigOption(name = "Recipe cost", desc = "Opens a box above the recipe window of any craftable item (the window that shows the ingredients in the 3x3 grid, the crafting table next to them and the result on the right - open it from the Recipe Book, with /viewrecipe or by clicking an item in a recipe). It lists every ingredient with its amount and what it costs at the Bazaar (or the lowest BIN for things that are not sold there), and the total. The small underlined button in the title switches between Insta Buy (what buying the amount right now costs) and Buy Order (the highest open buy order, the price you have to beat); click it to change. Click the name of an ingredient to search for it: the Bazaar opens with it (/bz) if the Bazaar sells it, otherwise the Auction House search (/ahs). An ingredient without a price shows ? and marks the total as incomplete. The ingredients are read from the window itself, so it works for every recipe and needs no list of items. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "Recipe cost", desc = "A box above the recipe window: each ingredient's cost at the Bazaar and the total. The title button switches Insta Buy and Buy Order.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7519,12 +7519,12 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Price", desc = "Which Bazaar price counts for the ingredients: Insta Buy takes what buying them right now costs, Buy Order the highest open buy order (cheaper, but it waits until someone fills it). You can also click the small button in the title of the box.")
+        @ConfigOption(name = "Price", desc = "Which Bazaar price counts for ingredients: Insta Buy or Buy Order (cheaper, but it waits for a fill). Or click the title button.")
         @ConfigEditorDropdown
         public RecipeCostMode mode = RecipeCostMode.INSTANT_BUY;
 
         @Expose
-        @ConfigOption(name = "Position", desc = "Above the window: the box always sits right above the recipe window and is made smaller when there is not enough room (then it moves to the left of the window). Where I put it: the place you set in /shoki hud (the box 'Recipe cost').")
+        @ConfigOption(name = "Position", desc = "Above the window: right above the recipe window (left of it if no room). Where I put it: set in /shoki hud (box 'Recipe cost').")
         @ConfigEditorDropdown
         public RecipeCostPosition position = RecipeCostPosition.ABOVE_WINDOW;
 
@@ -7580,7 +7580,7 @@ public class ModConfig extends Config {
      */
     public static class ShopValueCategory {
 
-        @ConfigOption(name = "NPC Shop Values", desc = "Opens next to the window of a shop that sells for something other than coins: SkyMart (Copper), Pesthunter's Wares (Pests), Fear Mongerer (Green Candy and Purple Candy), Agatha's Shop (Agatha's Coupon), Miria's Shop (Miria's Coupon), Junker Joel (Rusty Coin, Busted Belt Buckle and Old Leather Boot, one list each - an item that costs several kinds together is in a fourth list, Junk (combined), in coins per piece of junk), the Grand Bakery (Kernels) and the Bits Shop (Bits; its first page is called Community Shop, and every sub page such as Sacks or Stacking Enchants gets its own list). It lists the items on the page you are looking at, the best first, with what one Copper, Pest, Candy or Coupon is worth in coins: the value of the item (Bazaar, or the lowest BIN) minus any other materials it costs, divided by the amount of the currency. Each line shows the whole value of the item and, in brackets, what one Copper, Pest, Candy or Coupon brings; the list is ordered by that number. Point at a line and the item lights up in the shop window. Items without a Bazaar or auction price are left out. The costs are read from the item descriptions, so a price change of the shop needs no update. Off until you turn it on. This is a function of its own: the 26.3 switch does not touch it.")
+        @ConfigOption(name = "NPC Shop Values", desc = "Opens a list next to shops that sell for Copper, Pests, Candy, Coupons, Kernels or Bits, ranked by coins per currency unit.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7595,17 +7595,17 @@ public class ModConfig extends Config {
         public int entries = 10;
 
         @Expose
-        @ConfigOption(name = "Price source", desc = "Which Bazaar price counts for the value of an item: what Instant Sell pays right now, or what a sell offer brings. Items that are not in the Bazaar use the lowest BIN.")
+        @ConfigOption(name = "Price source", desc = "Which Bazaar price counts for an item's value: Instant Sell, or a sell offer. Items not in the Bazaar use the lowest BIN.")
         @ConfigEditorDropdown
         public ShopValueSource source = ShopValueSource.INSTANT_SELL;
 
         @Expose
-        @ConfigOption(name = "Subtract materials", desc = "Some items cost materials besides the currency (for example Enchanted Fig Log). On: their value is taken off, so the number is what you really gain per Copper, Pest, Candy or Coupon. Off: the full item value counts. An item with a material that has no price is left out while this is on.")
+        @ConfigOption(name = "Subtract materials", desc = "On: extra materials (e.g. Enchanted Fig Log) are subtracted, so you see the real gain. Items with unpriced materials are left out.")
         @ConfigEditorBoolean
         public boolean subtractMaterials = true;
 
         @Expose
-        @ConfigOption(name = "Position", desc = "Left of the window: the list always sits right next to the shop window, whatever your GUI scale. Where I put it: the place you set in /shoki hud (the box 'Shop value').")
+        @ConfigOption(name = "Position", desc = "Left of the window: the list sits next to the shop window at any GUI scale. Where I put it: set in /shoki hud (box 'Shop value').")
         @ConfigEditorDropdown
         public ShopValuePosition position = ShopValuePosition.LEFT_OF_WINDOW;
 
@@ -7628,12 +7628,12 @@ public class ModConfig extends Config {
      */
     public static class AuctionHouseHelpersCategory {
 
-        @ConfigOption(name = "Auction house", desc = "Marks your own auctions in the window Manage Auctions (sold, expired, underbid) and copies a price one coin below the cheapest offer, so you can paste it into the price field of an auction. The prices are the lowest BIN prices the mod already uses for the profit tracker. Everything is off until you turn it on.")
+        @ConfigOption(name = "Auction house", desc = "Marks your own auctions in Manage Auctions (sold, expired, underbid) and copies a price one coin below the cheapest offer.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Highlight Auctions", desc = "In Manage Auctions, marks your own auctions that are sold (Sold Color) or expired (Expired Color). Off until you turn it on (SkyHanni has it on).")
+        @ConfigOption(name = "Highlight Auctions", desc = "In Manage Auctions, marks your own auctions that are sold (Sold Color) or expired (Expired Color).")
         @ConfigEditorBoolean
         public boolean highlightAuctions = false;
 
@@ -7648,7 +7648,7 @@ public class ModConfig extends Config {
         public String expiredColour = ColourText.ofRgb(0xFF5555);
 
         @Expose
-        @ConfigOption(name = "Highlight Underbid Auctions", desc = "In Manage Auctions, marks your own BIN auctions that are outbid: the Buy it now price is higher than the estimated value of the item (the sum of Estimated Item Value, so its price tables are needed). An item whose value is not known is not marked. It works without Highlight Auctions.")
+        @ConfigOption(name = "Highlight Underbid Auctions", desc = "In Manage Auctions, marks your BIN auctions priced above the Estimated Item Value. Works without Highlight Auctions.")
         @ConfigEditorBoolean
         public boolean highlightUnderbid = false;
 
@@ -7658,12 +7658,12 @@ public class ModConfig extends Config {
         public String underbidColour = ColourText.ofRgb(0xFFAA00);
 
         @Expose
-        @ConfigOption(name = "Auto copy underbid price", desc = "When you open the Create BIN Auction window with an item in it, copies the lowest BIN price of that item (times the stack size) minus one coin to your clipboard and tells you in the chat. For an item whose price is not known the clipboard is emptied, so an old price does not slip in. Opening the window again with the same item copies again.")
+        @ConfigOption(name = "Auto copy underbid price", desc = "Opening Create BIN Auction with an item copies its lowest BIN (times stack size) minus one coin and tells you in chat.")
         @ConfigEditorBoolean
         public boolean autoCopyUnderbid = false;
 
         @Expose
-        @ConfigOption(name = "Copy underbid key", desc = "Hold the mouse over an auction in the Auctions Browser, in Manage Auctions or in an auction search and press this key: the price of that auction (Buy it now, Starting bid or Top bid) minus one coin goes to your clipboard. No key until you pick one.")
+        @ConfigOption(name = "Copy underbid key", desc = "Hold the mouse over an auction (Auctions Browser, Manage Auctions, search) and press this key: its price minus one coin is copied.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int copyUnderbidKey = -1;
 
@@ -7681,42 +7681,42 @@ public class ModConfig extends Config {
      */
     public static class BazaarHelpersCategory {
 
-        @ConfigOption(name = "Bazaar", desc = "Helpers for buying and selling at the bazaar: the item you search for is marked, your orders show when they are ready or outbid, the sell window tells what an instant sell costs you against an offer, and a cancelled buy order can be placed again with one click. Everything is off until you turn it on.")
+        @ConfigOption(name = "Bazaar", desc = "Bazaar helpers: item marking, ready and outbid orders, instant sell vs offer, and re-ordering a cancelled buy order.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Purchase helper", desc = "Marks the item you are trying to buy in the bazaar lists with a green square: after you search with /bz or /bazaar (or click the re-order line of the cancelled buy order clipboard), the entry of that name is lit in the windows that follow. It goes out when you have bought it or set up an order for it.")
+        @ConfigOption(name = "Purchase helper", desc = "After /bz or /bazaar, marks the item you want to buy with a green square in the bazaar lists, until you buy it or set an order.")
         @ConfigEditorBoolean
         public boolean purchaseHelper = false;
 
         @Expose
-        @ConfigOption(name = "Order helper", desc = "In Your Bazaar Orders (and the co-op list) fills the slot of every order that is ready to pick up with green, and of every order that is outbid with gold, evenly and without a frame, like SkyHanni: a buy order below the best buy order, a sell offer above the cheapest sell offer. The prices come from the bazaar prices the mod already fetches.")
+        @ConfigOption(name = "Order helper", desc = "In Your Bazaar Orders (and co-op list), ready orders show green and outbid orders gold.")
         @ConfigEditorBoolean
         public boolean orderHelper = false;
 
         @Expose
-        @ConfigOption(name = "Order icons", desc = "In Your Bazaar Orders (and the co-op list) writes a small symbol into the top left corner of an order, like Skyblocker: a yellow % when part of it was bought and waits to be picked up, a green check mark when it is filled completely and waits to be picked up, a yellow alarm clock when it is about to expire and a red one when it has expired. Works with or without Order helper. Off until you turn it on.")
+        @ConfigOption(name = "Order icons", desc = "In Your Bazaar Orders (and co-op list), shows a small symbol per order: part bought, filled, about to expire, expired.")
         @ConfigEditorBoolean
         public boolean orderIcons = false;
 
         @Expose
-        @ConfigOption(name = "Best sell method", desc = "In the window of a bazaar product, shows how much you lose by selling what you carry instantly instead of through a sell offer: (cheapest offer - best buy order) x the amount in your inventory. Nothing shows if you carry none. Move and resize it in /shoki hud (search \"Best sell method\").")
+        @ConfigOption(name = "Best sell method", desc = "Bazaar product window: shows what you lose by instant selling instead of using a sell offer. Move it in /shoki hud.")
         @ConfigEditorBoolean
         public boolean bestSellMethod = false;
 
         @Expose
-        @ConfigOption(name = "Cancelled buy order clipboard", desc = "When you cancel a buy order, writes how many items were still missing and offers to order them again: one click on the line searches the bazaar for the item and puts the amount in your clipboard, ready to paste. The amount is in your clipboard from the start. Replaces Hypixel's own cancel line.")
+        @ConfigOption(name = "Cancelled buy order clipboard", desc = "On cancelling a buy order, says how many items were missing. Click the line to search the item and copy the amount.")
         @ConfigEditorBoolean
         public boolean cancelledBuyOrderClipboard = false;
 
         @Expose
-        @ConfigOption(name = "Order prices", desc = "Writes the bazaar prices under every order in Your Bazaar Orders and the co-op list: Bazaar Buy (the highest buy order), Bazaar Sell (the cheapest sell offer) and what an NPC pays. Also for shards, essences and enchanted books. An order that already has Bazaar lines from another mod is left alone. Off until you turn it on.")
+        @ConfigOption(name = "Order prices", desc = "Writes the bazaar prices under every order in Your Bazaar Orders and the co-op list: Bazaar Buy, Bazaar Sell and what an NPC pays.")
         @ConfigEditorBoolean
         public boolean orderPrices = false;
 
         @Expose
-        @ConfigOption(name = "Custom icons", desc = "Gives some bazaar buttons a picture you can tell apart at a glance: Create Buy Order and Create Sell Offer of every product become a slip of paper that says Buy or Sell instead of the two maps, and the map next to the torch in the bottom row (the history button) becomes a clock. Only what you see changes: the description and the click are those of the real button. Off until you turn it on.")
+        @ConfigOption(name = "Custom icons", desc = "Clearer bazaar button icons: Create Buy Order and Create Sell Offer become Buy and Sell slips, the history button a clock.")
         @ConfigEditorBoolean
         public boolean customIcons = false;
 
@@ -7757,7 +7757,7 @@ public class ModConfig extends Config {
      */
     public static class EstimatedItemValueCategory {
 
-        @ConfigOption(name = "Estimated Item Value", desc = "Shows what the item under your mouse is worth, built up from its base price and everything in it: reforge stone, recombobulator, stars (essence, coins, items), master stars, hot potato books, scrolls, gemstones, runes, dyes, skins and enchantments. It stays away when the item is worth no more than its base price. Prices come from the bazaar, the auction house and the NPCs the profit tracker already uses; tables for reforges, stars and gemstone slots are fetched once a day. Move and resize the panel in /shoki hud (search \"Estimated\"). Off until you turn it on.")
+        @ConfigOption(name = "Estimated Item Value", desc = "Shows what the item under your mouse is worth, adding stars, scrolls, gemstones, runes and enchantments. Move it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7787,7 +7787,7 @@ public class ModConfig extends Config {
         public boolean alwaysEnabled = true;
 
         @Expose
-        @ConfigOption(name = "Hover Delay", desc = "How long to hover over the same slot before the value shows up, in milliseconds. Only applies to the first item after opening an inventory. Set to 0 to disable.")
+        @ConfigOption(name = "Hover Delay", desc = "How long to hover over a slot before the value shows, in milliseconds. Only for the first item after opening an inventory. 0 = off.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 2000f, minStep = 50f)
         public int hoverDelay = 500;
 
@@ -7853,20 +7853,20 @@ public class ModConfig extends Config {
      */
     public static class MiscCategory {
 
-        @ConfigOption(name = "Misc", desc = "Small helpers that fit nowhere else. The tracker and the Legion/Bobbin Overlay live in the sub tabs on the left; the rest is below. Everything is off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Misc", desc = "Small helpers that fit nowhere else. The tracker and the Legion/Bobbin Overlay have sub tabs on the left. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @Category(name = "NPC Daily Limit Tracker", desc = "Counts what you sell to NPCs against the daily limit of 500 million coins. Idea from SkyHanni.")
+        @Category(name = "NPC Daily Limit Tracker", desc = "Counts your NPC sales against the daily limit of 500 million coins.")
         public NpcDayLimitCategory npcLimit = new NpcDayLimitCategory();
 
         @Expose
-        @Category(name = "Legion/Bobbin Overlay", desc = "How many players and fishing hooks are near you, and the buff that gives you with the Legion and Bobbin' Time enchantments. Idea from SkyHanni.")
+        @Category(name = "Legion/Bobbin Overlay", desc = "Players and fishing hooks near you, and the Legion and Bobbin' Time buff.")
         public LegionBobbinCategory legionBobbin = new LegionBobbinCategory();
 
         @Expose
-        @ConfigOption(name = "Shorten /warp", desc = "Warp without typing warp first: /wizard instead of /warp wizard (any warp Hypixel knows, from /hub to /nucleus). Only the plain command counts, with nothing behind it. On your private island /jerry stays what it is there.")
+        @ConfigOption(name = "Shorten /warp", desc = "Warp without typing warp: /wizard instead of /warp wizard. Only the plain command counts. /jerry stays as is on your private island.")
         @ConfigEditorBoolean
         public boolean shortenWarp = false;
 
@@ -7876,7 +7876,7 @@ public class ModConfig extends Config {
         public boolean replaceWarpIs = false;
 
         @Expose
-        @ConfigOption(name = "Fix item double clicks", desc = "Fixes a Hypixel bug that clicks twice when you right-click a block with a blaze dagger or a fishing rod (with autopet): the mod then leaves out the block click and sends only the item click. Only for those items.")
+        @ConfigOption(name = "Fix item double clicks", desc = "Fixes a Hypixel double click on right-clicking a block with a blaze dagger or fishing rod (with autopet). Only the item click is sent.")
         @ConfigEditorBoolean
         public boolean fixDoubleClicks = false;
     }
@@ -7907,7 +7907,7 @@ public class ModConfig extends Config {
      */
     public static class NpcDayLimitCategory {
 
-        @ConfigOption(name = "NPC Daily Limit Tracker", desc = "NPCs buy only so much from you each day: 500 million coins, counted from midnight GMT. This reads the sale lines (\"You sold ... for 9,600,000 Coins!\") and shows how much of the limit is used up, e.g. 400k/500m. Move and resize it in /shoki hud (search \"NPC\"). Off until you turn it on.")
+        @ConfigOption(name = "NPC Daily Limit Tracker", desc = "Shows how much of the NPCs' daily limit (500 million coins, from midnight GMT) you used, e.g. 400k/500m. Move it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7949,7 +7949,7 @@ public class ModConfig extends Config {
      */
     public static class LegionBobbinCategory {
 
-        @ConfigOption(name = "Legion/Bobbin Overlay", desc = "Shows how many players (Legion) and fishing hooks (Bobbin' Time) are within 30 blocks of you and how much the two ultimate enchantments of your armor give you for them, e.g. Legion: 12 (4.2%). Legion counts up to 20 players, Bobbin' Time up to 5 hooks. Legion and Bobbin' Time can be turned on and off one by one. Move and resize it in /shoki hud (search \"Legion\"). Off until you turn it on.")
+        @ConfigOption(name = "Legion/Bobbin Overlay", desc = "Shows players (Legion) and hooks (Bobbin' Time) within 30 blocks and your bonus, e.g. Legion: 12 (4.2%). Move it in /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8002,7 +8002,7 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Input Calculator", desc = "Calculate in the number signs (auction bid, bazaar price and amount). Off until you turn it on. Idea from Skyblocker.")
+        @Category(name = "Input Calculator", desc = "Calculate in number signs. Idea from Skyblocker.")
         public InputCalculatorCategory inputCalculator = new InputCalculatorCategory();
     }
 
@@ -8019,16 +8019,16 @@ public class ModConfig extends Config {
      */
     public static class Update263Category {
 
-        @ConfigOption(name = "26.3", desc = "One switch for everything that came with the move to 26.3 (versions 2.4.10 and later). These functions were meant as a stopgap while SkyHanni and Skyblocker had no version for 26.3. Their own settings stay in their tabs. With the switch off, these tabs and entries are hidden from this menu, so it looks like before.")
+        @ConfigOption(name = "26.3", desc = "One switch for all functions added with 26.3 (2.4.10 and later). Off: their tabs and entries are hidden from this menu.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Enable 26.3 features", desc = "On: the 26.3 functions work as you set them in their own tabs. Off: none of them does anything, and their tabs and entries disappear from this menu. Your settings are not touched, so turning this on again brings back exactly what was on. Useful once SkyHanni or Skyblocker run on 26.3 and would do the same thing twice. On from the start; every function in it is still off until you turn it on in its own tab.")
+        @ConfigOption(name = "Enable 26.3 features", desc = "On: the 26.3 functions work as set in their tabs. Off: none works and their tabs are hidden; settings stay. On from the start.")
         @ConfigEditorBoolean
         public boolean enabled = true;
 
-        @ConfigOption(name = "What it covers", desc = "Fishing: Hook display, Bait display, Cocoon settings, Shorten Fishing Message, Compact Double Hook. Slayer: Cocoon title and sound, Spawn particles. Skill progress. Inventory: Auction house, Bazaar, Estimated Item Value. Misc: NPC Daily Limit Tracker, Legion/Bobbin Overlay, Shorten /warp, Replace /warp is, Fix item double clicks. Chat: everything in the Chat tab (Tab Complete and Hide Clickable Hints too). Garden: Visitor Shopping List, Visitor Reward Warning, Garden Plots Widget. UI & Visuals: Input Calculator. And the command aliases from /shoki shortcut. Not covered: everything that was in the mod before 2.4.10, HUD > Bold numbers, and the commands you type yourself (for example /shoki topslayer).")
+        @ConfigOption(name = "What it covers", desc = "Covers the 2.4.10+ functions in Fishing, Slayer, Inventory, Chat, Garden and more, plus /shoki shortcut aliases. Not older functions.")
         @ConfigEditorInfoText
         public transient String covers = "";
     }
@@ -8036,12 +8036,12 @@ public class ModConfig extends Config {
     /** UI & Visuals > Input Calculator: Rechnen auf den Zahlenschildern - siehe {@code handler.SignCalculator} und {@code util.InputCalculator} */
     public static class InputCalculatorCategory {
 
-        @ConfigOption(name = "Input Calculator", desc = "Calculations in the number signs of SkyBlock (auction starting bid, bazaar price per unit and amount). Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Input Calculator", desc = "Lets you calculate in SkyBlock's number signs (auction starting bid, bazaar price per unit and amount). Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Calculate in Number Signs", desc = "While you type in a number sign, shows the result in green under \"Edit Sign Message\" (for example 45656445465 = 45,656,445,465, or 1.5m*2 = 3,000,000), and puts the result into the sign when you finish a calculation (amounts are rounded to whole numbers, prices to two decimals). Understands + - * / % ^, brackets, and k, m, b, t for thousand, million, billion, trillion. A plain number such as 1.5m stays as you typed it: SkyBlock reads that itself. Idea from Skyblocker.")
+        @ConfigOption(name = "Calculate in Number Signs", desc = "Calculates in number signs: 45656445465 = 45,656,445,465. Enters the result when you finish. Knows + - * / % ^, brackets, k m b t. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean enabled = false;
     }
@@ -8065,7 +8065,7 @@ public class ModConfig extends Config {
     public static class ChatTabCategory {
 
         @Expose
-        @ConfigOption(name = "Peek Chat", desc = "Hold this key to keep the chat open: while it is down the chat shows all its lines in its tall size, as if it were open, without taking the keyboard away from the game. It works with no window open or with an inventory open. No key until you pick one. Idea from SkyHanni.")
+        @ConfigOption(name = "Peek Chat", desc = "Hold this key to show the chat in its tall size without opening it or taking the keyboard from the game. Idea from SkyHanni.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int peekChat = -1;
 
@@ -8074,7 +8074,7 @@ public class ModConfig extends Config {
             return peekChat >= 32;
         }
 
-        @ConfigOption(name = "Chat", desc = "Tidies up the chat: hides lines you do not want to read, or swaps a long block for one short line. The switches here are for the dungeon, deaths, sacks and a few mining and foraging messages, and for the lines the mod rewrites (compact messages, shorter coins ...); the sub tabs hold the rest. Everything is off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Chat", desc = "Tidies up the chat: hides lines you do not want or swaps a long block for one short line. The sub tabs hold the rest. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8101,7 +8101,7 @@ public class ModConfig extends Config {
         public boolean dungeonAmbience = false;
 
         @Expose
-        @ConfigOption(name = "Pickup", desc = "Hides the lines about things picked up: Superboom TNT, Revive Stone, Premium Flesh, Beating Heart, Wither Essence, orbs and what the fairies say.")
+        @ConfigOption(name = "Pickup", desc = "Hides lines about picked up things, e.g. Superboom TNT and Revive Stone, plus orbs and what the fairies say.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 130)
         public boolean dungeonPickup = false;
@@ -8119,7 +8119,7 @@ public class ModConfig extends Config {
         public boolean dungeonBuff = false;
 
         @Expose
-        @ConfigOption(name = "Not possible", desc = "Hides the red 'you cannot do that' lines: blocks in the way, chest already searched, no key for the door, abilities not allowed in the room ...")
+        @ConfigOption(name = "Not possible", desc = "Hides the red 'you cannot do that' lines, e.g. blocks in the way or a chest already searched.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 130)
         public boolean dungeonNotPossible = false;
@@ -8149,7 +8149,7 @@ public class ModConfig extends Config {
         public boolean dungeonEnd = false;
 
         @Expose
-        @ConfigOption(name = "Copy Chat", desc = "Right click a chat message to copy it. Hold Ctrl to copy only the one line under the pointer instead of the whole message. (SkyHanni copies with its word replacements when you hold Shift; the mod has none, so Shift does the same as no key.) Idea from SkyHanni.")
+        @ConfigOption(name = "Copy Chat", desc = "Right click a chat message to copy it; hold Ctrl to copy only the line under the pointer. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean copyChat = false;
 
@@ -8159,17 +8159,17 @@ public class ModConfig extends Config {
         public boolean dungeonBossMessages = false;
 
         @Expose
-        @ConfigOption(name = "Hide Far Deaths", desc = "Hide other players' death messages when they're not nearby (except during Dungeons/Kuudra fights). Nearby means within 25 blocks in the last 30 seconds; the mod looks around once a second.")
+        @ConfigOption(name = "Hide Far Deaths", desc = "Hides death messages of players who are not nearby (not in Dungeons or Kuudra). Nearby = within 25 blocks in the last 30 seconds.")
         @ConfigEditorBoolean
         public boolean hideFarDeaths = false;
 
         @Expose
-        @ConfigOption(name = "Current Chat Display", desc = "Displays a GUI element that indicates what chat you are in (e.g. Party, Guild, Coop, All). It shows while the chat is open and for two seconds after. Right after you join, the mod assumes the All chat (Hypixel starts there) until a message tells it otherwise (every /chat command does). Idea from SkyHanni.")
+        @ConfigOption(name = "Current Chat Display", desc = "Shows which chat you are in (e.g. Party, Guild, Coop, All) while the chat is open and for two seconds after. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean currentChatDisplay = false;
 
         @Expose
-        @ConfigOption(name = "Current Chat Display Free Position", desc = "Off (the default): the Current Chat Display sits right above the chat input line, at the left edge, like SkyHanni does, and moving it in the HUD editor has no effect. On: it sits where you put it with /shoki hud.")
+        @ConfigOption(name = "Current Chat Display Free Position", desc = "Off: the Current Chat Display sits above the chat input line, at the left edge. On: it sits where you put it with /shoki hud.")
         @ConfigEditorBoolean
         public boolean currentChatFreePosition = false;
 
@@ -8184,7 +8184,7 @@ public class ModConfig extends Config {
         public float currentChatHudAlpha = HUD_BACKGROUND;
 
         @Expose
-        @ConfigOption(name = "Compact Bestiary Messages", desc = "Compact the Bestiary level up message, only showing additional information when hovering. The long line above the message stays (the mod cannot take back a line that is already shown), so the long line below is written again under the short message.")
+        @ConfigOption(name = "Compact Bestiary Messages", desc = "Shortens the Bestiary level up message; details show when you hover. The long line above the message stays.")
         @ConfigEditorBoolean
         public boolean compactBestiary = false;
 
@@ -8204,7 +8204,7 @@ public class ModConfig extends Config {
         public boolean hideArachne = false;
 
         @Expose
-        @ConfigOption(name = "Sack Change Hider", desc = "Hide the sack change message (\"[Sacks] +269 items. (Last 5s.)\"). The mod reads it before it is hidden, so the profit tracker keeps counting. Use this instead of the toggle in Hypixel Settings.")
+        @ConfigOption(name = "Sack Change Hider", desc = "Hides the sack change message. The profit tracker keeps counting. Use this instead of the toggle in Hypixel Settings.")
         @ConfigEditorBoolean
         public boolean hideSacksChange = false;
 
@@ -8214,7 +8214,7 @@ public class ModConfig extends Config {
         public boolean onlyHideSacksChangeOnGarden = false;
 
         @Expose
-        @ConfigOption(name = "SkyBlock XP in Chat", desc = "Send the SkyBlock XP messages into the chat. Hypixel shows them in the action bar for a moment only (\"+7 SkyBlock XP (Kill Combo) (45/100)\"); with this on they stay in the chat, once for each new value.")
+        @ConfigOption(name = "SkyBlock XP in Chat", desc = "Sends the SkyBlock XP messages, which Hypixel shows only briefly in the action bar, into the chat, once for each new value.")
         @ConfigEditorBoolean
         public boolean skyBlockXpInChat = false;
 
@@ -8229,7 +8229,7 @@ public class ModConfig extends Config {
         public boolean hideSkyMall = false;
 
         @Expose
-        @ConfigOption(name = "Show Actual Powder Gained", desc = "Shows both base and actual Gemstone Powder amounts in the chest messages of the Crystal Hollows, accounting for the Sky Mall perk, the legendary Scatha pet and the drill in your hand. Format: Gemstone Powder x1,944 (x3,888). Not counted: the HOTM Powder Buff, attribute shards and the 2x Powder event - the mod does not read them, so the actual amount can be too low (the tooltip says so). Not used while Powder Mining under Chat Filter Types shortens the line.")
+        @ConfigOption(name = "Show Actual Powder Gained", desc = "Shows base and actual Gemstone Powder in Crystal Hollows chests, e.g. x1,944 (x3,888). Ignores HOTM Powder Buff, shards, 2x event.")
         @ConfigEditorBoolean
         public boolean showEffectivePowder = false;
 
@@ -8239,12 +8239,12 @@ public class ModConfig extends Config {
         public boolean hideForagingBuff = false;
 
         @Expose
-        @ConfigOption(name = "Shorten Coin Amounts", desc = "Replace coin amounts in chat messages with their shortened version. e.g. 5,100,000 Coins -> 5.1M Coins. Only amounts the server writes in gold are changed.")
+        @ConfigOption(name = "Shorten Coin Amounts", desc = "Shortens coin amounts in chat, e.g. 5,100,000 Coins -> 5.1M Coins. Only amounts the server writes in gold are changed.")
         @ConfigEditorBoolean
         public boolean shortenCoinAmounts = false;
 
         @Expose
-        @ConfigOption(name = "Hide Clickable Hints", desc = "Hides the 'Click to ...' hint at the end of the mod's own messages (re-ordering a cancelled bazaar buy order, the party invite buttons, the year summary of the profit tracker). The message is still clickable and shows infos on hover. The named buttons ([Get Cakes!], [Go], [Refuel ...]) stay.")
+        @ConfigOption(name = "Hide Clickable Hints", desc = "Hides the 'Click to ...' hint at the end of the mod's own messages; they stay clickable. Named buttons like [Go] stay.")
         @ConfigEditorBoolean
         public boolean hideClickableHints = false;
 
@@ -8254,35 +8254,35 @@ public class ModConfig extends Config {
         public boolean darkAuctionItemDisplay = false;
 
         @Expose
-        @Category(name = "Chat Filter Types", desc = "Hide whole kinds of messages: Powder Mining chests, Crystal Nucleus runs, the stash, lobby and warp lines, Hoppity, parkour and many more. Everything is off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Chat Filter Types", desc = "Hides whole kinds of messages: Powder Mining, stash, Hoppity and more.")
         public ChatFilterTypesCategory filterTypes = new ChatFilterTypesCategory();
 
         @Expose
-        @Category(name = "Player Messages", desc = "Change how the chat lines of players look: the order of the parts in front of the colon, the level without brackets, the name in the colour of the level, no ranks, gray words from a block list. Everything is off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Player Messages", desc = "Changes how players' chat lines look: part order, level, name colour, ranks.")
         public PlayerMessagesCategory playerMessages = new PlayerMessagesCategory();
 
         @Expose
-        @Category(name = "Sound Responses", desc = "Play animal sounds when someone says 'meow', 'moo' or 'woof' in chat: one switch for each sound. Off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Sound Responses", desc = "Plays animal sounds when someone says 'meow', 'moo' or 'woof' in chat.")
         public ChatSoundResponseCategory soundResponse = new ChatSoundResponseCategory();
 
         @Expose
-        @Category(name = "Rare Drop Messages", desc = "Make the messages about rare pets and enchanted books say more: the rarity of a pet drop, the name of a book. Everything is off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Rare Drop Messages", desc = "Rare pet and enchanted book messages say more: pet rarity, book name.")
         public RareDropMessagesCategory rareDrop = new RareDropMessagesCategory();
 
         @Expose
-        @Category(name = "Compact Potion Messages", desc = "Shorten the chat messages about potion effects: 'Potion Effect! Speed IV by Name'. Off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Compact Potion Messages", desc = "Shortens the chat messages about potion effects.")
         public CompactPotionCategory compactPotion = new CompactPotionCategory();
 
         @Expose
-        @Category(name = "Translator", desc = "Translate chat lines of players by clicking them. Off until you turn it on - and it sends the text of the clicked line to Google's translation service. Idea from SkyHanni.")
+        @Category(name = "Translator", desc = "Click a chat line to translate it (sent to Google's translation service).")
         public TranslatorCategory translator = new TranslatorCategory();
 
         @Expose
-        @Category(name = "Chat Tabs", desc = "A row of tabs at the chat: All, General (only what players wrote), Party, Guild, DM and NPC (everything no player wrote). Off until you turn it on. Only in SkyBlock. Idea from Skysoft.")
+        @Category(name = "Chat Tabs", desc = "Tabs at the chat: All, General, Party, Guild, DM, NPC. Only in SkyBlock.")
         public ChatTabsCategory channelTabs = new ChatTabsCategory();
 
         @Expose
-        @Category(name = "Tab Complete", desc = "Type the start of a name behind a command and the chat suggests it: /call eli gives elizabeth, /warp, /p, /f, /g, /msg and more. Only in SkyBlock. Everything is off until you turn it on. Idea from SkyHanni.")
+        @Category(name = "Tab Complete", desc = "Suggests names behind commands, e.g. /call eli gives elizabeth. SkyBlock only.")
         public TabCompleteCategory tabComplete = new TabCompleteCategory();
 
         /** Ist einer der elf Schalter der Dungeon Filters an? */
@@ -8363,17 +8363,17 @@ public class ModConfig extends Config {
      */
     public static class PlayerMessagesCategory {
 
-        @ConfigOption(name = "Player Messages", desc = "Changes how the chat lines of players look: the order of the parts in front of the colon (level, name, rank ...), the level without brackets, the name in the colour of the level, no ranks. It works on the public chat, co-op, party, guild, private messages and /show lines, and only in SkyBlock. Off until you turn Enable Chat Formatting on. Idea from SkyHanni.")
+        @ConfigOption(name = "Player Messages", desc = "Changes how players' chat lines look: part order, level, name colour, ranks. Needs Enable Chat Formatting. Only in SkyBlock. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Enable Chat Formatting", desc = "Enable player chat modifications. Required for all settings below; only Player Rank Hider also works on its own, on lines that are not player chat.")
+        @ConfigOption(name = "Enable Chat Formatting", desc = "Turns on player chat modifications. Needed for all settings below; only Player Rank Hider also works on its own.")
         @ConfigEditorBoolean
         public boolean enable = false;
 
         @Expose
-        @ConfigOption(name = "Part Order", desc = "Drag text to change the chat message format order for chat messages. Delete a part to hide it, and add it back with +. Ironman Mode and Crimson Faction are read from the tab list (the faction only on the Crimson Isle). SkyHanni's Bingo Level is not here.")
+        @ConfigOption(name = "Part Order", desc = "Drag text to change the order of the parts of a chat message. Delete a part to hide it, and add it back with +.")
         @ConfigEditorDraggableList
         public List<MessagePart> partsOrder = defaultParts();
 
@@ -8388,7 +8388,7 @@ public class ModConfig extends Config {
         public boolean useLevelColorForName = false;
 
         @Expose
-        @ConfigOption(name = "Player Rank Hider", desc = "Hide player ranks in all chat messages: [MVP+] Name becomes Name in aqua. In player chat lines this needs Enable Chat Formatting; in every other line it works on its own, but only for names with a rank ([VIP], [MVP], [MVP+], [MVP++]).")
+        @ConfigOption(name = "Player Rank Hider", desc = "Hides player ranks in chat: [MVP+] Name becomes Name in aqua. Player chat lines also need Enable Chat Formatting.")
         @ConfigEditorBoolean
         public boolean playerRankHider = false;
 
@@ -8398,12 +8398,12 @@ public class ModConfig extends Config {
         public boolean ignoreYouTube = false;
 
         @Expose
-        @ConfigOption(name = "Chat Filter", desc = "Scan messages sent by players for blacklisted words and gray out the message if any are found. Public chat only, and it needs Enable Chat Formatting. The word list is small and the mod's own (ads for servers and accounts, free-coins bait) - SkyHanni's list is not available here.")
+        @ConfigOption(name = "Chat Filter", desc = "Grays out public chat messages that contain blacklisted words. Needs Enable Chat Formatting. The word list is small and the mod's own.")
         @ConfigEditorBoolean
         public boolean chatFilter = false;
 
         @Expose
-        @ConfigOption(name = "Same Chat Color", desc = "Make all chat messages white regardless of rank. Public chat and private messages; it needs Enable Chat Formatting. A message the Chat Filter grays out stays gray. SkyHanni has this on from the start; here it is off.")
+        @ConfigOption(name = "Same Chat Color", desc = "Makes public and private chat white regardless of rank. Needs Enable Chat Formatting. Messages grayed by Chat Filter stay gray.")
         @ConfigEditorBoolean
         public boolean sameChatColor = false;
 
@@ -8428,12 +8428,12 @@ public class ModConfig extends Config {
      */
     public static class TranslatorCategory {
 
-        @ConfigOption(name = "Translator", desc = "Translate what other players write: click a chat line and the mod translates it into your language. Off until you turn Translate On Click on. A click sends the text of that one line to Google's translation service over the internet. Idea from SkyHanni.")
+        @ConfigOption(name = "Translator", desc = "Translates a clicked chat line into your language (sent to Google's translation service). Needs Translate On Click. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Translate On Click", desc = "Click on a message to translate it to your language. Clicking sends the text of that one line to Google's translation service (translate.googleapis.com) over the internet - nothing is sent without a click or a /shoki translate command, and nothing else goes with it. Works on the lines of the public chat, co-op, party, guild and private messages, in SkyBlock. Use /shoki translate <language code> <text> to translate your own text into another language and copy it. Translation is not guaranteed to be 100% accurate.")
+        @ConfigOption(name = "Translate On Click", desc = "Click a message to translate it (sent to Google's translation service). /shoki translate <language code> <text> translates your own text.")
         @ConfigEditorBoolean
         public boolean translateOnClick = false;
 
@@ -8443,7 +8443,7 @@ public class ModConfig extends Config {
         public TranslatableLanguage languageName = TranslatableLanguage.ENGLISH;
 
         @Expose
-        @ConfigOption(name = "Language Code", desc = "If your language doesn't show in the dropdown, enter your language code here. E.g. 'es' for Spanish or 'de' for German. When this is filled in, it wins over the dropdown; empty uses the dropdown (English if that says Other).")
+        @ConfigOption(name = "Language Code", desc = "Your language code if it is not in the dropdown, e.g. 'es' or 'de'. It wins over the dropdown; empty uses the dropdown.")
         @ConfigEditorText
         public String languageCode = "";
 
@@ -8466,7 +8466,7 @@ public class ModConfig extends Config {
      */
     public static class RareDropMessagesCategory {
 
-        @ConfigOption(name = "Rare Drop Messages", desc = "Make the messages about rare enchanted books say more. Everything is off until you turn it on. Idea from SkyHanni. (The pet drop rarity moved to Inventory > Pets in 2.12.8.)")
+        @ConfigOption(name = "Rare Drop Messages", desc = "Makes the messages about rare enchanted books say more. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8478,12 +8478,12 @@ public class ModConfig extends Config {
         public Boolean petRarity = null;
 
         @Expose
-        @ConfigOption(name = "Enchanted Book Name", desc = "Shows what enchantment the dropped enchanted book is. The mod cannot change a line that is already shown, so it holds the 'RARE DROP! Enchanted Book' line back for up to 1.5 seconds until the book is in your inventory and then writes it with the name; without a book it writes the line as it was.")
+        @ConfigOption(name = "Enchanted Book Name", desc = "Shows which enchantment a dropped book has. The 'RARE DROP! Enchanted Book' line waits up to 1.5 seconds for the book to arrive.")
         @ConfigEditorBoolean
         public boolean enchantedBook = false;
 
         @Expose
-        @ConfigOption(name = "Missing Enchanted Book Message", desc = "Sends a custom Rare Drop message if you get a slayer enchanted book (Smite VI/VII, Ender Slayer VI/VII, Mana Steal I, Smarty Pants I, Bane of Arthropods VI, Critical VI, Fire Aspect III, Ultimate Reiterate I) without a message in chat.")
+        @ConfigOption(name = "Missing Enchanted Book Message", desc = "Sends a custom Rare Drop message when you get a slayer enchanted book (e.g. Smite VI, Mana Steal I) without a message in chat.")
         @ConfigEditorBoolean
         public boolean enchantedBookMissingMessage = false;
 
@@ -8525,7 +8525,7 @@ public class ModConfig extends Config {
      */
     public static class ChatSoundResponseCategory {
 
-        @ConfigOption(name = "Sound Responses", desc = "Play animal sounds when certain words are said in chat, e.g. a cow's moo for 'moo'. The word must stand alone: 'moo' counts, 'smooth' does not. Only in SkyBlock, at the volume of Alerts > Alert volume. Off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Sound Responses", desc = "Plays animal sounds for words in chat, e.g. a moo for 'moo'. The word must stand alone. Only in SkyBlock. Volume: Alerts > Alert volume. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8645,7 +8645,7 @@ public class ModConfig extends Config {
      */
     public static class TabCompleteCategory {
 
-        @ConfigOption(name = "Tab Complete", desc = "Type the start of a name behind a command, then press Tab or look at the list above the chat. It works only in SkyBlock. Friends and guild members are learned when you run /friend list and /guild list (the mod remembers them); party members from the chat lines about your party. Off until you turn a switch on; with it off the command goes to the server exactly as you typed it. Idea from SkyHanni.")
+        @ConfigOption(name = "Tab Complete", desc = "Type a name start behind a command, then press Tab. Only in SkyBlock. Friends and guild are learned from /friend list and /guild list. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8680,17 +8680,17 @@ public class ModConfig extends Config {
         public boolean guild = false;
 
         @Expose
-        @ConfigOption(name = "VIP Visits", desc = "Tab-complete /visit with the players whose islands hold cake souls (prtlhub, PortalHub, cake_hub, Hubportal, MelonKingDe, Minikloon). The names are copied from SkyHanni's data (28 Nov 2026) and refreshed from the internet once a day.")
+        @ConfigOption(name = "VIP Visits", desc = "Tab-completes /visit with the players whose islands hold cake souls, e.g. prtlhub and PortalHub.")
         @ConfigEditorBoolean
         public boolean vipVisits = false;
 
         @Expose
-        @ConfigOption(name = "/gfs Sack", desc = "Tab-complete /gfs with the items that fit in a sack, written like ENCHANTED_COAL; any part of a name counts (coal finds COAL, ENCHANTED_COAL and COAL_BLOCK). When you send the command, underscores in a known sack item name become spaces (ENCHANTED_COAL 64 goes out as ENCHANTED COAL 64), as SkyHanni does; commands the mod sends itself, like the keys and the drill fuel, are left as they are. The list comes from the NotEnoughUpdates sacks (a copy of 28 Nov 2026 inside the mod, refreshed from the internet once a day).")
+        @ConfigOption(name = "/gfs Sack", desc = "Tab-completes /gfs with sack items like ENCHANTED_COAL; any part of a name counts. Underscores in sack item names become spaces when sent.")
         @ConfigEditorBoolean
         public boolean gfsSack = false;
 
         @Expose
-        @ConfigOption(name = "View Recipe", desc = "Tab-complete item IDs in the Hypixel command /viewrecipe. Only items with recipes are tab completed (as long as the mod has not loaded the recipes, every item).")
+        @ConfigOption(name = "View Recipe", desc = "Tab-completes item IDs in /viewrecipe. Only items with recipes are completed (every item until recipes are loaded).")
         @ConfigEditorBoolean
         public boolean viewRecipe = false;
 
@@ -8700,7 +8700,7 @@ public class ModConfig extends Config {
         public boolean showItem = false;
 
         @Expose
-        @ConfigOption(name = "Call", desc = "Tab-complete /call with contact names: all Abiphone contacts with every name the game accepts for them (/call alc, /call alch and /call alchemist all reach the Alchemist), also the names with spaces (/call clerk s finds clerk seraphine). The list is a fixed one from the community wiki and NotEnoughUpdates (28 Nov 2026, 154 names, everything SkyHanni offers and more); a contact added later is missing until the mod learns its name - type it out, /call knows it.")
+        @ConfigOption(name = "Call", desc = "Tab-completes /call with Abiphone contacts, e.g. /call alch reaches the Alchemist. A contact added later is missing until learned.")
         @ConfigEditorBoolean
         public boolean call = false;
 
@@ -8710,7 +8710,7 @@ public class ModConfig extends Config {
         public boolean stashCommand = false;
 
         @Expose
-        @ConfigOption(name = "Item Search (/ahs, /bz)", desc = "Tab-complete item names behind /ahs (Auction House search) and /bz (Bazaar search). Without this switch the server only suggests players there. Type a part of a name - \"glo\" - and the list shows every item with it, the ones that start with it first: \"Glowstone Dust\", \"Glossy Mineral\" ... Press Tab or click a name to take it. /ahs knows every item Hypixel lists; /bz knows what the Bazaar sells, under the name the Bazaar searches for (books with a Roman numeral, such as \"Sunset V\"). The names come from the same lists the mod already loads for prices and need no extra download; until they are loaded the server's own list shows.")
+        @ConfigOption(name = "Item Search (/ahs, /bz)", desc = "Tab-completes item names behind /ahs (Auction House search) and /bz (Bazaar search). Without this the server only suggests players.")
         @ConfigEditorBoolean
         public boolean searchItems = false;
 
@@ -8791,7 +8791,7 @@ public class ModConfig extends Config {
      */
     public static class ChatFilterTypesCategory {
 
-        @ConfigOption(name = "Chat Filter Types", desc = "Hide whole kinds of messages. The five fold-out sections (Powder Mining, Crystal Nucleus, Foraging, Hunting, Stash Messages) have a main switch each; the plain switches below them hide one kind. Everything is off until you turn it on. Idea from SkyHanni.")
+        @ConfigOption(name = "Chat Filter Types", desc = "Hides whole kinds of messages. The five fold-out sections have a main switch each; the plain switches below hide one kind. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -8868,7 +8868,7 @@ public class ModConfig extends Config {
         public boolean powderYoggie = true;
 
         @Expose
-        @ConfigOption(name = "Robot Parts", desc = "Hide the reward lines of the robot parts (FTX 3070, Synthetic Heart, Control Switch, Robotron Reflector, Electron Transmitter, Superlite Motor).")
+        @ConfigOption(name = "Robot Parts", desc = "Hides the reward lines of the robot parts (e.g. FTX 3070, Synthetic Heart).")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 131)
         public boolean powderRobotParts = false;
@@ -9035,7 +9035,7 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 135)
         public boolean stashEnabled = false;
 
-        @ConfigOption(name = "Notice", desc = "Hypixel sends empty lines around the stash message, and a mod cannot take back lines that are already shown. Switch on Empty below to hide them.")
+        @ConfigOption(name = "Notice", desc = "Hypixel sends empty lines around the stash message. Switch on Empty below to hide them.")
         @ConfigEditorInfoText
         @ConfigAccordionId(id = 135)
         public transient String stashNotice = "";
@@ -9193,7 +9193,7 @@ public class ModConfig extends Config {
         public boolean masterChef = false;
 
         @Expose
-        @ConfigOption(name = "Others", desc = "Hide other annoying messages: the Bazaar and auction house 'Processing ...' lines, slayer quest lines and common slayer drops, useless warnings and notifications, party and auction separators and more. A separator of 53 dashes goes in any colour.")
+        @ConfigOption(name = "Others", desc = "Hides other annoying messages: Bazaar and auction house 'Processing ...' lines, slayer quest lines, separators and more.")
         @ConfigEditorBoolean
         public boolean others = false;
 
@@ -9216,7 +9216,7 @@ public class ModConfig extends Config {
         /** Laengste einstellbare Pause in Sekunden */
         public static final int MAX_IDLE_SECONDS = 600;
 
-        @ConfigOption(name = "Skill XP", desc = "Counts the experience of every skill you train and works out how much that is per hour. It reads the action bar, where Hypixel writes '+3,909.8 Fishing (...)' at every gain. The numbers are for this session: nothing is saved, Reset clears them. Move the panel with /shoki hud.")
+        @ConfigOption(name = "Skill XP", desc = "Counts the experience of every skill you train and the experience per hour; Reset clears it. Move the panel with /shoki hud.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -9226,12 +9226,12 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "Show panel", desc = "The panel with one line per skill: its experience, the time it ran and the experience per hour. It stays away until the first gain. Move it with /shoki hud.")
+        @ConfigOption(name = "Show panel", desc = "A panel with one line per skill: experience, time and experience per hour. It appears after the first gain. Move it with /shoki hud.")
         @ConfigEditorBoolean
         public boolean showHud = true;
 
         @Expose
-        @ConfigOption(name = "Pause after", desc = "Seconds without a gain after which a skill's clock stops: 10 to 600. Time spent AFK or doing something else does not drag the hourly rate down.")
+        @ConfigOption(name = "Pause after", desc = "Seconds without a gain after which a skill's clock stops: 10 to 600. Time spent AFK does not drag the hourly rate down.")
         @ConfigEditorSlider(minValue = 10f, maxValue = 600f, minStep = 5f)
         public int idleSeconds = 30;
 
@@ -9309,7 +9309,7 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean enabled = false;
 
-        @ConfigOption(name = "NoammAddons map settings", desc = "Opens the settings window of the dungeon map in the menu of NoammAddons, with its preview. It has the same settings as the folders below. With the sync on, what you change there shows here within a second, and the other way round.")
+        @ConfigOption(name = "NoammAddons map settings", desc = "Opens the NoammAddons dungeon map settings window with preview. Same settings as below; with sync on, changes copy both ways.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openNoammMap = () -> {
         };
@@ -9319,7 +9319,7 @@ public class ModConfig extends Config {
         public transient boolean positionFolder = false;
 
         @Expose
-        @ConfigOption(name = "Sync with NoammAddons", desc = "Keeps the dungeon map of NoammAddons and this map in step, both ways: what stands at NoammAddons now is taken over first (settings, position and size), and from then on a change on either side - in /na hud or the menu of NoammAddons, or here - shows on the other one within a second. The map lies exactly on top of its map, whatever your GUI size is. Without NoammAddons, or with this off, the values here count on their own.")
+        @ConfigOption(name = "Sync with NoammAddons", desc = "Keeps the NoammAddons dungeon map and this map in step both ways (settings, position, size). Without NoammAddons, own values count.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 103)
         public boolean followNoamm = true;
@@ -9337,7 +9337,7 @@ public class ModConfig extends Config {
         public float y = 20f;
 
         @Expose
-        @ConfigOption(name = "Size", desc = "Scale of the map: 1 is 128 points wide, like the map of Hypixel. With the sync on, these follow NoammAddons (same numbers as in its HUD editor).")
+        @ConfigOption(name = "Size", desc = "Scale of the map: 1 is 128 points wide, like the map of Hypixel. With the sync on, it follows NoammAddons.")
         @ConfigEditorSlider(minValue = 0.5f, maxValue = 5f, minStep = 0.1f)
         @ConfigAccordionId(id = 103)
         public float scale = 1.0f;
@@ -9353,7 +9353,7 @@ public class ModConfig extends Config {
         public boolean hideInBoss = false;
 
         @Expose
-        @ConfigOption(name = "Show Extra Info Under Map", desc = "A line under the map with the number of secrets in the rooms found, and how many rooms are still unknown. Off from the start, like at NoammAddons.")
+        @ConfigOption(name = "Show Extra Info Under Map", desc = "A line under the map with the number of secrets in the rooms found, and how many rooms are still unknown.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 104)
         public boolean extraLine = false;
@@ -9409,7 +9409,7 @@ public class ModConfig extends Config {
         public transient boolean roomsFolder = false;
 
         @Expose
-        @ConfigOption(name = "Checkmark Style", desc = "What stands in a room: a checkmark for its state, the number of secrets found out of all, its name, name and secrets, or secrets with the name of puzzles.")
+        @ConfigOption(name = "Checkmark Style", desc = "What a room shows: a checkmark for its state, secrets found, its name, name and secrets, or secrets with puzzle names.")
         @ConfigEditorDropdown
         @ConfigAccordionId(id = 106)
         public FunnyStyle style = FunnyStyle.CHECKMARKS;
@@ -9603,7 +9603,7 @@ public class ModConfig extends Config {
 
     public static class PetMaxCategory {
 
-        @ConfigOption(name = "Pet maxed", desc = "When a pet reaches its highest level, this says so - on screen, in chat, and with what levelling it was worth. The three dragons count at 200, everything else at 100.")
+        @ConfigOption(name = "Pet maxed", desc = "Says so on screen and in chat when a pet reaches its highest level. The three dragons count at 200, everything else at 100.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -9660,7 +9660,7 @@ public class ModConfig extends Config {
      */
     public static class OdinCategory {
 
-        @ConfigOption(name = "Odin", desc = "Functions taken from the Odin mod (BSD-3-Clause, Odtheking). Each one has its own section or sub tab. If you run Odin too, switch its twin of a function off here or there, so the two do not stack.")
+        @ConfigOption(name = "Odin", desc = "Functions taken from the Odin mod (BSD-3-Clause, Odtheking). If you run Odin too, switch its twin of a function off here or there.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -9669,13 +9669,13 @@ public class ModConfig extends Config {
         public transient boolean hidePlayersFolder = false;
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Hides real players near you - NPCs, mobs and your own figure stay. Nothing else changes: they still see you, and the hidden ones are still there. If you run Odin too, switch its Hide Players off.")
+        @ConfigOption(name = "Enabled", desc = "Hides real players near you; NPCs, mobs and your own figure stay. If you run Odin too, switch its Hide Players off.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 90)
         public boolean hidePlayers = false;
 
         @Expose
-        @ConfigOption(name = "Only party members", desc = "Test: hides only the players who are in your party - everyone else stays visible. The other settings still apply on top: Only in Dungeons, Hide all and Distance say when and how far. The mod knows your party from the chat (joins, leaves, /party list); after you enter SkyBlock it asks once by itself (see Read party on join under Guild / Party). Needs Enabled.")
+        @ConfigOption(name = "Only party members", desc = "Hides only players in your party. The other settings (Only in Dungeons, Hide all, Distance) still apply. Needs Enabled.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 90)
         public boolean hidePlayersOnlyParty = false;
@@ -9703,7 +9703,7 @@ public class ModConfig extends Config {
         public transient boolean cameraFolder = false;
 
         @Expose
-        @ConfigOption(name = "No Front View", desc = "Skips the third-person view from the front when you press the perspective key (F5): it goes first person, back view, first person again. If you run Odin too, switch its Camera off.")
+        @ConfigOption(name = "No Front View", desc = "Skips the front third-person view on the perspective key (F5). With Odin, switch its Camera off.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 91)
         public boolean noFrontCamera = false;
@@ -9713,13 +9713,13 @@ public class ModConfig extends Config {
         public transient boolean noCursorResetFolder = false;
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "The game puts the pointer back in the middle of the window every time a menu opens. Menus on servers like Hypixel often close and another one opens at once, so the pointer jumps each time. With this on, a chest-style menu that opens right after another one closed gets the pointer back where it was. Other windows (inventory, chat) are not touched. If you run Odin too, switch its No Cursor Reset off.")
+        @ConfigOption(name = "Enabled", desc = "Keeps the pointer in place when a chest-style menu opens right after another one. With Odin, switch its No Cursor Reset off.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 92)
         public boolean noCursorReset = false;
 
         @Expose
-        @ConfigOption(name = "Unhook Timeout", desc = "How many milliseconds after a menu closed the next one still gets the pointer back. Later than that, it opens with the pointer in the middle as usual. 0 turns it off.")
+        @ConfigOption(name = "Unhook Timeout", desc = "Milliseconds after a menu closes in which the next one still keeps the pointer position. 0 turns it off.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 1000f, minStep = 10f)
         @ConfigAccordionId(id = 92)
         public int noCursorResetTimeout = 150;
@@ -9756,22 +9756,22 @@ public class ModConfig extends Config {
             }
         }
 
-        @ConfigOption(name = "IQ", desc = "Functions taken from the IQ mod (Apache-2.0, PeHenrii and DarkJota), a Kuudra mod for Hypixel SkyBlock. If you run IQ too, switch its twin of a function off here or there, so the two do not stack.")
+        @ConfigOption(name = "IQ", desc = "Functions taken from the IQ mod (Apache-2.0, PeHenrii and DarkJota). If you run IQ too, switch a twin off here or there.")
         @ConfigEditorInfoText
         public transient String about = "";
 
-        @ConfigOption(name = "Fire Veil Overlay", desc = "Shows how far the Fire Veil Wand reaches after you cast it: a ring or a wall around you, for as long as the flames burn, plus a countdown and a sound when it can be cast again. From IQ's Fire Veil Overlay.")
+        @ConfigOption(name = "Fire Veil Overlay", desc = "Shows how far the Fire Veil Wand reaches after a cast, plus a countdown and a sound when it can be cast again. Idea from IQ.")
         @ConfigEditorAccordion(id = 93)
         public transient boolean fireVeilFolder = false;
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Draws the Fire Veil Wand's reach around you for 5 seconds after you cast it (right-click with the wand in your main hand), and hides the game's own flames for 9 seconds so the ring is easy to read. If you run IQ too, switch its Fire Veil Overlay off.")
+        @ConfigOption(name = "Enabled", desc = "Draws the wand's reach for 5 seconds after a cast and hides the game's flames for 9 seconds. With IQ, switch its Fire Veil Overlay off.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 93)
         public boolean fireVeil = false;
 
         @Expose
-        @ConfigOption(name = "Render", desc = "How the reach is drawn. Circle: a thick ring on the ground. Wall: a grid of three rings and upright strokes, one block high. Default: nothing is drawn and the game's own flames stay.")
+        @ConfigOption(name = "Render", desc = "Circle: a thick ring on the ground. Wall: three rings with upright strokes, one block high. Default: nothing drawn, game flames stay.")
         @ConfigEditorDropdown
         @ConfigAccordionId(id = 93)
         public FireVeilRender fireVeilRender = FireVeilRender.CIRCLE;
@@ -9825,7 +9825,7 @@ public class ModConfig extends Config {
      */
     public static class PlayerSizeCategory {
 
-        @ConfigOption(name = "Player Size", desc = "Changes how your own player looks to you: wider, taller, flat, or upside down with a negative height. Nobody else sees it, and your hitbox and camera stay as they are. Idea from Odin's Player Size - if you run Odin too, switch its Player Size off so the two do not stack.")
+        @ConfigOption(name = "Player Size", desc = "Changes how your own player looks to you: wider, taller, flat or upside down. Only you see it. With Odin, switch its Player Size off. Idea from Odin.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -9864,12 +9864,12 @@ public class ModConfig extends Config {
      */
     public static class LogsCategory {
 
-        @ConfigOption(name = "Logs", desc = "Everything that writes into the log or into a file, for tracking down something odd. All off from the start - switch one on for one run, then send the file. The sound tracer of Bug hunt (search 'bug') shows here too.")
+        @ConfigOption(name = "Logs", desc = "Everything that writes into the log or a file, for tracking down problems. Switch one on for one run, then send the file.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Position log", desc = "For when your character snaps back: every time the server moves you by more than a quarter of a block, writes one line into latest.log (tag [Rubberband]) with the distance, where you stood, which way it pushed you compared to your walking, what you were holding and looking at, and how long ago the last hotbar swap, right click and block digging were - plus the block changes the server sent nearby in the last two seconds and whether your game stalled for a moment (tick gaps, frames per second). At most 30 lines a minute, only reads, changes nothing. Off from the start: switch it on, play until it snaps back a few times, then send latest.log.")
+        @ConfigOption(name = "Position log", desc = "For snap-backs: logs each server push over a quarter block into latest.log ([Rubberband]). Switch on, play, then send latest.log.")
         @ConfigEditorBoolean
         public boolean positionLog = false;
 
@@ -9881,22 +9881,22 @@ public class ModConfig extends Config {
         public Boolean petLog = null;
 
         @Expose
-        @ConfigOption(name = "Profit diagnostics", desc = "Writes every counted find, every suppressed one and every batch that came in through a window into the log. Only for troubleshooting - switch it on for one run, then send the log.")
+        @ConfigOption(name = "Profit diagnostics", desc = "Writes every counted, suppressed and window-delivered find into the log. For troubleshooting: switch on for one run, then send the log.")
         @ConfigEditorBoolean
         public boolean profitDiagnostics = false;
 
         @Expose
-        @ConfigOption(name = "Performance log", desc = "For when the game lags: looks twenty times a second at what the game thread is busy with and writes, once a minute, which part of ShokiMod took how much time (and the long ticks and the garbage collection) into logs/shokimod-perf.log. Costs almost nothing. Switch it on, play a few minutes where it lags, then hand the file over.")
+        @ConfigOption(name = "Performance log", desc = "For lag: once a minute, writes which part of ShokiMod took how much time into logs/shokimod-perf.log. Then send the file.")
         @ConfigEditorBoolean
         public boolean perfLog = false;
 
         @Expose
-        @ConfigOption(name = "Dungeon log", desc = "Only during a dungeon run: writes everything that matters for the dungeon functions into logs/shokimod-dungeon.log, next to latest.log - the run (floor, party, boss, deaths, doors), the rooms the Funny Map knows and the hashes it does not, and every 10 seconds how often the map was read, scanned and repainted and how long drawing took, with the frames per second. Lines marked TOO OFTEN show where something is loaded or drawn more often than it should, which costs frames. Off from the start; switch it on for one run, then hand the file over.")
+        @ConfigOption(name = "Dungeon log", desc = "Dungeon run only: logs run, rooms and map timings into logs/shokimod-dungeon.log. Switch on for one run, then send the file.")
         @ConfigEditorBoolean
         public boolean dungeonLog = false;
 
         @Expose
-        @ConfigOption(name = "Profit core log", desc = "Writes every decision of the packet core behind the Profit Tracker - what arrived in the inventory and why it counted or not - into logs/shokimod-kern.jsonl, next to latest.log. It grows with every hour of play, so switch it on for one run, then hand the file over.")
+        @ConfigOption(name = "Profit core log", desc = "Writes each Profit Tracker decision into logs/shokimod-kern.jsonl. It grows every hour: one run, then send the file.")
         @ConfigEditorBoolean
         public boolean kernLog = false;
 
@@ -9906,30 +9906,30 @@ public class ModConfig extends Config {
         public boolean mobGlowDiagnostics = false;
 
         @Expose
-        @ConfigOption(name = "Deployable log", desc = "Writes what the mod reads from the armor stands around you and decides about your deployables - their texts, whether they count as yours, how the number changes - into logs/shokimod-deployables.log, next to latest.log. Switch it on, put a deployable down, wait until its time should show, then hand the file over.")
+        @ConfigOption(name = "Deployable log", desc = "Logs how the mod reads your deployables into logs/shokimod-deployables.log. Put one down, wait for its time, then send the file.")
         @ConfigEditorBoolean
         public boolean deployableLog = false;
 
         @Expose
-        @ConfigOption(name = "Fishing log", desc = "For when the time above the fishing hook is missing on the screen although the hook still shows it: writes into logs/shokimod-fishing.log, next to latest.log, what stands around your hook (every named armor stand within six blocks, with its text and colour codes, its distance and whether the mod reads it and why not), when the Hook display shows something and when it goes empty, why it does nothing (switched off, no hook, not holding a rod), and every sound while a hook is out - with its id, pitch, volume and how long after the cast it came. Lines marked GAP are the ones that matter. Off from the start: switch it on, fish for a few minutes, then hand the file over.")
+        @ConfigOption(name = "Fishing log", desc = "For a missing time above the hook: logs what the Hook display sees into logs/shokimod-fishing.log. Fish a few minutes, send the file.")
         @ConfigEditorBoolean
         public boolean fishingLog = false;
 
-        @ConfigOption(name = "Rare loot diagnostics", desc = "Writes what the mod saw and decided into logs/shokimod-diagnostics.txt and opens that folder. Send that file together with latest.log when something did not fire.")
+        @ConfigOption(name = "Rare loot diagnostics", desc = "Writes what the mod saw into logs/shokimod-diagnostics.txt and opens the folder. Send it with latest.log if something did not fire.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openDiagnostics = () -> {
         };
 
-        @ConfigOption(name = "Particle tracer", desc = "For finding out which particles an item makes: it writes what reaches you into a file. Send the file to get a new item into the list in Particles.")
+        @ConfigOption(name = "Particle tracer", desc = "Writes the particles that reach you into a file, to find which particles an item makes. Send it to get a new item into the Particles list.")
         @ConfigEditorAccordion(id = 82)
         public transient boolean tracerFolder = false;
 
-        @ConfigOption(name = "Particle tracer", desc = "Writes the particles that reach you into its own file, logs/shokimod-particles.log (next to latest.log), grouped by kind - type, colour, count, speed, offset, distance - with the item in your hand, the armour you wear and whether they came right after a right-click. The path shows up in the chat when you switch it on. To tell two sources apart (say armour and an item): wear the armour without using the item, switch the tracer off and send the file; then use the item without the armour and send the file again.")
+        @ConfigOption(name = "Particle tracer", desc = "Writes the particles that reach you, grouped by kind, into logs/shokimod-particles.log. The path shows in chat when you switch it on.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 82)
         public transient boolean particleTracer = false;
 
-        @ConfigOption(name = "Particle radius", desc = "Only particles this close to you go into the file, in blocks (1 - 64). Only the file: hiding has its own distances. A beam or a trail that reaches further than this shows up cut off in the table - raise it when you measure something long.")
+        @ConfigOption(name = "Particle radius", desc = "Only particles this close go into the file, in blocks (1 - 64). Raise it to measure long beams or trails, which show cut off otherwise.")
         @ConfigEditorText
         @ConfigAccordionId(id = 82)
         public transient String particleRadius = "16";
@@ -9949,11 +9949,11 @@ public class ModConfig extends Config {
      */
     public static class BugHuntCategory {
 
-        @ConfigOption(name = "Bug hunt", desc = "For when something odd happens and nobody knows why. Switch a tracer on, wait for the problem, then send logs/latest.log. Nothing here is saved - every start begins with everything off.")
+        @ConfigOption(name = "Bug hunt", desc = "For odd problems: switch a tracer on, wait for the problem, then send logs/latest.log. Nothing is saved; every start has all off.")
         @ConfigEditorInfoText
         public transient String about = "";
 
-        @ConfigOption(name = "Sound tracer", desc = "Writes every sound that matches the filter into the log and says where it came from: the server, or which mod's code played it (with the name of its jar).")
+        @ConfigOption(name = "Sound tracer", desc = "Writes every sound that matches the filter into the log and says where it came from: the server, or which mod's jar.")
         @ConfigEditorBoolean
         public transient boolean soundTracer = false;
 
@@ -10007,27 +10007,27 @@ public class ModConfig extends Config {
             }
         }
 
-        @ConfigOption(name = "Particles", desc = "Hides the particles of single items. For each item: Show leaves them alone, Hide own hides the ones that come from you, Hide all hides them for every player around you too, Show always shows them even if Sodium Extra or another mod hides particles. Only the items listed here are known; the tracer below measures new ones.")
+        @ConfigOption(name = "Particles", desc = "Hides particles per item. Show: untouched. Hide own: yours. Hide all: everyone's. Show always: even if Sodium Extra hides particles.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Flaming Flay", desc = "The yellow and red beam of the Flaming Flay. Hide own: the beam that comes after your own right-click (your Flay in hand). Hide all: also the beams of other players with a Flay in their hand within ten blocks of the particle. Show always: shown even when Sodium Extra or another mod hides particles - only the particles that belong to this item, from you and from the players around you.")
+        @ConfigOption(name = "Flaming Flay", desc = "Flaming Flay beam. Hide own: yours. Hide all: also other players' within ten blocks. Show always: even if Sodium Extra hides it.")
         @ConfigEditorDropdown
         public HideMode flayMode = HideMode.SHOW;
 
         @Expose
-        @ConfigOption(name = "Divan armour", desc = "The orange and white sparks around Divan armour. Hide own: the ones around you while you wear Divan armour. Hide all: also the ones around other players who wear it. Only particles close to a Divan wearer are hidden. Show always: shown even when Sodium Extra or another mod hides particles - only the particles that belong to this item, from you and from the players around you.")
+        @ConfigOption(name = "Divan armour", desc = "Orange and white sparks of Divan armour. Hide own: yours. Hide all: also other wearers'. Show always: even if Sodium Extra hides it.")
         @ConfigEditorDropdown
         public HideMode divanMode = HideMode.SHOW;
 
         @Expose
-        @ConfigOption(name = "Spade trail", desc = "The trail the Ancestral, Archaic and Deific Spade draw towards the next burrow: sparkles, fireworks and lava drips. Hide own: the trail after your own right-click with a spade in hand. Hide all: also trails near other players with a spade in hand. Measured with the Deific Spade; the other two are expected to look the same. Show always: shown even when Sodium Extra or another mod hides particles - only the particles that belong to this item, from you and from the players around you.")
+        @ConfigOption(name = "Spade trail", desc = "Spade trail to the next burrow. Hide own: yours. Hide all: also other players'. Show always: even if Sodium Extra hides particles.")
         @ConfigEditorDropdown
         public HideMode spadeMode = HideMode.SHOW;
 
         @Expose
-        @ConfigOption(name = "Hyperion", desc = "The explosion and the purple ring of the Wither Impact, when you teleport with a Hyperion, Astraea, Scylla or Valkyrie. Hide own: the ones after your own right-click with such a blade in hand. Hide all: also those around other players holding one. Measured with the Hyperion; the other three share the ability and are expected to look the same. Show always: shown even when Sodium Extra or another mod hides particles - only the particles that belong to this item, from you and from the players around you.")
+        @ConfigOption(name = "Hyperion", desc = "Wither Impact blast of Hyperion, Astraea, Scylla and Valkyrie. Hide own: yours. Hide all: also others'. Show always: beats Sodium Extra.")
         @ConfigEditorDropdown
         public HideMode hyperionMode = HideMode.SHOW;
 
@@ -10041,17 +10041,17 @@ public class ModConfig extends Config {
      */
     public static class BazaarCategory {
 
-        @ConfigOption(name = "Bazaar flips", desc = "A buy order waits until someone sells to it, a sell offer waits until someone buys from it. Between the two lies the spread, and that is the whole earning. Open the list with /shoki flipprofit.")
+        @ConfigOption(name = "Bazaar flips", desc = "Flipping earns the spread between a buy order and a sell offer. Open the list with /shoki flipprofit.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Sell tax", desc = "Hypixel takes this off every sale before the coins arrive. 1.25% is the plain rate; the community upgrade brings it to 1.125%, and a maxed Bazaar Flipper perk to 1%.")
+        @ConfigOption(name = "Sell tax", desc = "Hypixel takes this off every sale. 1.25% is the plain rate; the community upgrade makes it 1.125%, a maxed Bazaar Flipper perk 1%.")
         @ConfigEditorDropdown
         public SellTax tax = SellTax.PLAIN;
 
         @Expose
-        @ConfigOption(name = "Trades per day", desc = "Hide goods that change hands less often than this, on either side. A fine spread is worthless if the order never gets served. The number is a seventh of what Hypixel reports for the last week.")
+        @ConfigOption(name = "Trades per day", desc = "Hides goods traded less often than this per day, on either side. It is a seventh of Hypixel's count for the last week.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 50000f, minStep = 100f)
         public float minPerDay = 1000f;
     }
@@ -10078,7 +10078,7 @@ public class ModConfig extends Config {
 
     public static class ProfitCategory {
 
-        @ConfigOption(name = "Profit Tracker", desc = "Counts what actually arrives - in your inventory and in your sacks - instead of reading the chat. Items Hypixel never announces are counted too.")
+        @ConfigOption(name = "Profit Tracker", desc = "Counts what arrives in your inventory and sacks, including items Hypixel never announces.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -10093,7 +10093,7 @@ public class ModConfig extends Config {
         public boolean showHud = true;
 
         @Expose
-        @ConfigOption(name = "Hide in Dungeons", desc = "Hides the panel by itself during a dungeon run (the Catacombs) and brings it back when you leave. Only the panel goes: everything that arrives is still counted. Off from the start.")
+        @ConfigOption(name = "Hide in Dungeons", desc = "Hides the panel during a dungeon run (Catacombs) and brings it back after. Everything is still counted.")
         @ConfigEditorBoolean
         public boolean hideInDungeons = false;
 
@@ -10103,12 +10103,12 @@ public class ModConfig extends Config {
         };
 
         @Expose
-        @ConfigOption(name = "Panel shows", desc = "Everything but hidden lists every item and lets you take single ones out. Only picked starts empty - an item appears once you click it in the list.")
+        @ConfigOption(name = "Panel shows", desc = "Everything but hidden lists every item and lets you remove single ones. Only picked starts empty; click an item in the list to add it.")
         @ConfigEditorDropdown
         public ProfitSelection selection = ProfitSelection.ALL;
 
         @Expose
-        @ConfigOption(name = "Panel shows the", desc = "Which stretch of time the panel counts: the current run, today, or everything since you started. Click the title in your inventory to switch.")
+        @ConfigOption(name = "Panel shows the", desc = "Time span the panel counts: current run, today, or everything since you started. Click the title in your inventory to switch.")
         @ConfigEditorDropdown
         public ProfitView view = ProfitView.SESSION;
 
@@ -10118,7 +10118,7 @@ public class ModConfig extends Config {
         public int dayResetHour = 6;
 
         @Expose
-        @ConfigOption(name = "Price", desc = "How an item turns into coins unless you set it yourself in the item list. Instant Sell pays right now, Sell Order once it fills, NPC Sell is what the merchant gives.")
+        @ConfigOption(name = "Price", desc = "Default price source unless set in the item list. Instant Sell pays now, Sell Order when it fills, NPC Sell is the merchant's price.")
         @ConfigEditorDropdown
         public ItemValue.SellMode priceMode = ItemValue.SellMode.INSTANT_SELL;
 
@@ -10145,14 +10145,13 @@ public class ModConfig extends Config {
         public boolean showTime = true;
 
         @Expose
-        @ConfigOption(name = "Pause after", desc = "Seconds without a find before the timer pauses. The idle time since the last find is taken off again, so Profit/h does not drop while you are away. At 0 it never pauses - the clock runs from the first find until you reset it, whether something drops or not. With both Time and Profit/h hidden there is no clock at all, and this does nothing.")
+        @ConfigOption(name = "Pause after", desc = "Seconds without a find before the timer pauses; the idle time is taken off. At 0 it never pauses. No effect if Time and Profit/h are hidden.")
         @ConfigEditorSlider(minValue = 0f, maxValue = 600f, minStep = 5f)
         public int pauseAfterSeconds = 120;
 
         /** Dungeon und Kuudra: die Uhr laeuft von der Tuer bis zur Truhe durch (Wunsch des Users, 6.12.); von Haus aus an, solange der Tracker selbst aus ist */
         @Expose
-        @ConfigOption(name = "Run in Dungeons and Kuudra", desc = "While you are in a dungeon (the Catacombs) or in Kuudra's Hollow the timer runs from the moment you step in until you leave, with or without finds - so Profit/h counts the whole run and the chests at the end add to it. "
-                + "Pause after and a window in the background do not stop it there. Outside of them the timer works as before. Needs the Timer on.")
+        @ConfigOption(name = "Run in Dungeons and Kuudra", desc = "In a dungeon or Kuudra's Hollow the timer runs from entering to leaving, so Profit/h covers the whole run. Needs the Timer on.")
         @ConfigEditorBoolean
         public boolean runInInstances = true;
 
@@ -10162,7 +10161,7 @@ public class ModConfig extends Config {
         public int maxRows = 8;
 
         @Expose
-        @ConfigOption(name = "Value of the rest", desc = "Behind '+N more' (the items that do not fit into the rows) the value of all of them together, and while a window is open, pointing at the line lists which items are in it and what each is worth.")
+        @ConfigOption(name = "Value of the rest", desc = "Shows the combined value of the items behind '+N more'. While a window is open, point at the line to list them with their worth.")
         @ConfigEditorBoolean
         public boolean showRestValue = true;
 
@@ -10288,19 +10287,19 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Count bait as cost",
-                desc = "Bait you use up while fishing (Whale Bait and the like) shows in the tracker as a minus at its price; bait that falls back into the sack (the chance not to use it) is taken off again. Off from the start: bait then does not show in the tracker at all - not as a gain, not as a cost, not after crafting.")
+                desc = "Bait you use up while fishing shows in the tracker as a minus at its price; bait that falls back into the sack is taken off again.")
         @ConfigEditorBoolean
         public boolean countBait = false;
 
         @Expose
         @ConfigOption(name = "Count corpse keys as cost",
-                desc = "A Tungsten, Umber or Skeleton key that is used up on a corpse in a mineshaft counts against the profit - at its price, like bait. The mineshaft summary subtracts them too.")
+                desc = "A Tungsten, Umber or Skeleton key used up on a corpse counts against the profit at its price. The mineshaft summary subtracts them too.")
         @ConfigEditorBoolean
         public boolean countCorpseKeys = true;
 
         @Expose
         @ConfigOption(name = "Hide the sack line",
-                desc = "Takes \"[Sacks] +269 items. (Last 5s.)\" out of the chat. The tracker keeps reading it - what falls into a sack never shows up in your inventory, and that line is the only word about it.")
+                desc = "Hides the [Sacks] line from chat. The tracker still reads it; it is the only word about what falls into a sack.")
         @ConfigEditorBoolean
         public boolean hideSackLine = false;
 
@@ -10353,7 +10352,7 @@ public class ModConfig extends Config {
         public transient boolean ownFolder = false;
 
         @Expose
-        @ConfigOption(name = "Highlight own Slayerboss", desc = "Outlines the Slayer boss you spawned yourself with a glow, so you can tell it from the bosses other players brought. It is found by the boss name on its name tag; that it is yours comes from the line 'Spawned by: <your name>' next to it, or, when there is no such line, from 'Slay the boss!' in the sidebar. Works in SkyBlock only.")
+        @ConfigOption(name = "Highlight own Slayerboss", desc = "Outlines the Slayer boss you spawned yourself with a glow, to tell it from other players' bosses. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 75)
         public boolean highlightOwnBoss = false;
@@ -10375,7 +10374,7 @@ public class ModConfig extends Config {
         public transient boolean minibossFolder = false;
 
         @Expose
-        @ConfigOption(name = "Highlight minibosses", desc = "Outlines the Slayer minibosses that turn up while you collect kills - Revenant Sycophant and Champion, Tarantula Vermin and Beast, Pack Enforcer, Voidling Devotee, Flare Demon and the like. They belong to nobody, so this marks every one in sight. Works in SkyBlock only.")
+        @ConfigOption(name = "Highlight minibosses", desc = "Outlines Slayer minibosses such as Revenant Sycophant and Pack Enforcer. Marks every one in sight. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 76)
         public boolean highlightMinibosses = false;
@@ -10387,7 +10386,7 @@ public class ModConfig extends Config {
         public String minibossColour = ColourText.ofRgb(0x55FFFF);
 
         @Expose
-        @ConfigOption(name = "Line to minibosses", desc = "Draws a line from your crosshair to the nearest Slayer miniboss, in its colour. Only the nearest one, so a pack of them does not fill the screen. Works in SkyBlock only.")
+        @ConfigOption(name = "Line to minibosses", desc = "Draws a line from your crosshair to the nearest Slayer miniboss, in its colour. Only the nearest one. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 76)
         public boolean lineToMinibosses = false;
@@ -10397,7 +10396,7 @@ public class ModConfig extends Config {
         public transient boolean spawnFolder = false;
 
         @Expose
-        @ConfigOption(name = "Boss spawn banner", desc = "Shows a banner the moment your Slayer boss appears, so you know to stop killing and turn to it. It only says that the boss is here, not which one. It reads the line 'Slay the boss!' in the sidebar. The design is picked in Alerts > Banner > Sandbox. Works in SkyBlock only.")
+        @ConfigOption(name = "Boss spawn banner", desc = "Shows a banner the moment your Slayer boss appears. It does not say which boss. Design: Alerts > Banner > Sandbox. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 77)
         public boolean spawnBanner = false;
@@ -10417,7 +10416,7 @@ public class ModConfig extends Config {
         public transient boolean cocoonFolder = false;
 
         @Expose
-        @ConfigOption(name = "Slayer Cocoon Title", desc = "Shows a banner \"Slayer Boss Cocooned!\" the moment your Slayer boss is cocooned (Hypixel writes \"YOU COCOONED YOUR SLAYER BOSS\"). The design is picked in Alerts > Banner > Sandbox. Works in SkyBlock only. Idea from SkyHanni.")
+        @ConfigOption(name = "Slayer Cocoon Title", desc = "Shows a banner 'Slayer Boss Cocooned!' when your Slayer boss is cocooned. Design: Alerts > Banner > Sandbox. Only in SkyBlock. Idea from SkyHanni.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 121)
         public boolean cocoonTitle = false;
@@ -10452,7 +10451,7 @@ public class ModConfig extends Config {
         public transient boolean spawnParticleFolder = false;
 
         @Expose
-        @ConfigOption(name = "White particles", desc = "The white sparkles of the spawn (enchant particles). As is: the game and your other mods decide. Hide: not drawn. Show always: drawn even when a mod like Sodium Extra switches that particle kind off. Only near a mob that just died while you have a Slayer quest. Works in SkyBlock only.")
+        @ConfigOption(name = "White particles", desc = "White spawn sparkles after a mob dies in a Slayer quest. As is: game decides. Hide: not drawn. Show always: forced. Only in SkyBlock.")
         @ConfigEditorDropdown
         @ConfigAccordionId(id = 122)
         public SpawnParticleMode spawnWhite = SpawnParticleMode.AS_IS;
@@ -10497,13 +10496,13 @@ public class ModConfig extends Config {
         public transient boolean killTimeFolder = false;
 
         @Expose
-        @ConfigOption(name = "Boss kill time", desc = "After every boss kill, writes in the chat how long the fight took, from the moment the boss appeared until it died: 'Boss Kill time: 15,05Sec'. Behind it stands your personal rank among all your kills of the same boss and tier, and '!!NEW PERSONAL BEST!!' for a new record. The times are kept between sessions. The start is read from 'Slay the boss!' in the sidebar (or the spawn line in the chat), the end is the moment the boss dies: the line 'Your Slayer Kill gave you ...' when you get it, otherwise the first of 'YOU COCOONED YOUR SLAYER BOSS', 'NICE! SLAYER BOSS SLAIN!' and 'SLAYER QUEST COMPLETE!'. Works in SkyBlock only.")
+        @ConfigOption(name = "Boss kill time", desc = "Writes each boss fight time in chat, with your personal rank for that boss and tier and a mark for a new record. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 114)
         public boolean bossKillTime = false;
 
         @Expose
-        @ConfigOption(name = "Quest kill time", desc = "After every boss kill, writes in the chat how long it took from accepting the quest until the boss died, with '(Avg. Time this Session: ...)' behind it. The session starts over whenever you change the lobby, so the average never holds old kills. Needs the quest to be accepted while the mod is on. Works in SkyBlock only.")
+        @ConfigOption(name = "Quest kill time", desc = "Writes in chat the time from quest accepted to boss dead, plus the session average. Accept the quest with the mod on. Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 114)
         public boolean questKillTime = false;
@@ -10539,7 +10538,7 @@ public class ModConfig extends Config {
         public transient String about = "";
 
         @Expose
-        @Category(name = "Fusions", desc = "Which shard fusions pay off right now, from the bazaar. Open the list with /shoki shardprofit.")
+        @Category(name = "Fusions", desc = "Shard fusions that pay off, by bazaar price. List: /shoki shardprofit.")
         public FusionCategory fusion = new FusionCategory();
     }
 
@@ -10575,12 +10574,12 @@ public class ModConfig extends Config {
             }
         }
 
-        @ConfigOption(name = "Fusions", desc = "Cost and profit per fusion, priced on the bazaar. The two settings below are independent: buying the ingredients right away and selling the result through an order is a perfectly ordinary choice.")
+        @ConfigOption(name = "Fusions", desc = "Cost and profit per fusion, priced on the bazaar. The two settings below are independent of each other.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Ingredients", desc = "How you get the two shards you fuse. Instant Buy takes them from the open offers right now; Buy Order costs less and waits until someone fills it.")
+        @ConfigOption(name = "Ingredients", desc = "How you get the two shards to fuse. Instant Buy takes open offers now; Buy Order costs less but waits until it fills.")
         @ConfigEditorDropdown
         public BuyMode ingredientMode = BuyMode.INSTANT_BUY;
 
@@ -10644,13 +10643,13 @@ public class ModConfig extends Config {
      */
     public static class HudCategory {
 
-        @ConfigOption(name = "Move Panels", desc = "Drag the panels where you want them.\nScroll over one to resize it. Click a panel and the slider at the bottom sets how transparent its background is.")
+        @ConfigOption(name = "Move Panels", desc = "Drag panels where you want them. Scroll over one to resize it. Click a panel and use the slider at the bottom for background transparency.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openHudEditor = () -> {
         };
 
         @Expose
-        @ConfigOption(name = "Editor key", desc = "A key that opens the panel editor - the same as /shoki hud. It works whenever no window is open and also in your inventory and in chest-style windows (the menus of SkyBlock: Bazaar, Auction House, sacks, the Hunting Box ...) - so you can reach a panel that only shows in such a window - but not in the chat, on signs or in windows where you type. It also works outside SkyBlock. Enter cannot be used. Pick a key that does nothing else in the game: a movement key or a hotbar key would open the editor every time you press it. No key until you pick one, so it is off until then.")
+        @ConfigOption(name = "Editor key", desc = "Opens the panel editor, same as /shoki hud. Not in chat, on signs or typing windows. Enter cannot be used; avoid movement or hotbar keys.")
         @ConfigEditorKeybind(defaultKey = -1)
         public int editorKey = -1;
 
@@ -10665,7 +10664,7 @@ public class ModConfig extends Config {
         public boolean editorShowsAll = false;
 
         @Expose
-        @ConfigOption(name = "Ask before reset", desc = "Asks \"Reset the tracker?\" before a tracker is reset - for the Profit and Sea creature trackers, whether you click [Reset] in the panel or the Reset button in the settings. Off: a click resets right away.")
+        @ConfigOption(name = "Ask before reset", desc = "Asks 'Reset the tracker?' before the Profit or Sea creature tracker is reset, from the panel or the settings. Off: reset right away.")
         @ConfigEditorBoolean
         public boolean confirmReset = true;
 
@@ -10688,7 +10687,7 @@ public class ModConfig extends Config {
         public PetHudCategory pet = null;
 
         @Expose
-        @Category(name = "Performance", desc = "Frames per second, how fast the server is running, and the ping - each one on its own.")
+        @Category(name = "Performance", desc = "Frames per second, server speed and ping, each on its own.")
         public PerformanceHudCategory performance = new PerformanceHudCategory();
 
         /**
@@ -10761,7 +10760,7 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Glowing text", desc = "Draws the panel text with a dark outline in its own colour, the way Minecraft draws signs written with glow ink. Costs frames: every line is drawn five times, so a big panel (the Profit Tracker) slows the game down.\nOff: plain text with a drop shadow, the default.")
+        @ConfigOption(name = "Glowing text", desc = "Draws panel text with a dark outline in its own colour, like glow-ink signs. Costs frames: every line is drawn five times.")
         @ConfigEditorBoolean
         public boolean glowingHudText = false;
 
@@ -10771,7 +10770,7 @@ public class ModConfig extends Config {
          * in einer alten Datei, gilt die Vorgabe).
          */
         @Expose
-        @ConfigOption(name = "Bold numbers", desc = "Draws the amounts in the panels (profit, prices, values) in bold, as Total does in SkyHanni's Estimated Item Value. The short form (k, M, B) stays.")
+        @ConfigOption(name = "Bold numbers", desc = "Draws the amounts in the panels (profit, prices, values) in bold. The short form (k, M, B) stays.")
         @ConfigEditorBoolean
         public boolean boldNumbers = true;
 
@@ -10786,7 +10785,7 @@ public class ModConfig extends Config {
     public static class MobVisualsCategory {
 
         @Expose
-        @ConfigOption(name = "Mob Visuals", desc = "The master switch. Off pauses everything in this tab at once - glow, boxes, lines, name plates, the nearby panel, the shiny alert and the Hideyho finder - without losing any setting.")
+        @ConfigOption(name = "Mob Visuals", desc = "Master switch. Off pauses everything in this tab at once, without losing any setting.")
         @ConfigEditorBoolean
         public boolean masterEnabled = true;
         // ネームプレートの基準サイズ。1.0 でGUIスケール4相当の見え方になる
@@ -10832,7 +10831,7 @@ public class ModConfig extends Config {
 
         // MoulConfig のスライダーは数値欄の幅が 55px 固定で 4 桁が入らないため、テキスト入力にする
         @Expose
-        @ConfigOption(name = "Search Radius", desc = "How far the pickers look, in blocks (16 - 1024). The server only sends entities inside its own tracking range, so beyond roughly 128 blocks there is usually nothing left to find.")
+        @ConfigOption(name = "Search Radius", desc = "How far the pickers look, in blocks (16 - 1024). Beyond about 128 blocks there is usually nothing to find.")
         @ConfigEditorText
         public String pickRadius = "48";
 
@@ -10893,12 +10892,12 @@ public class ModConfig extends Config {
 
         /** Die Safari-Helfer als eigener Unterreiter links - verborgen wie der Reiter selbst */
         @Expose
-        @Category(name = "Safari extras", desc = "Safari helpers that live here on purpose: the shiny alert and the Hideyho finder.")
+        @Category(name = "Safari extras", desc = "Safari helpers: the shiny alert and the Hideyho finder.")
         public SafariSecretCategory safari = new SafariSecretCategory();
 
         /** Dasselbe fuer den Schacht: was hier steht, steht hier mit Absicht */
         @Expose
-        @Category(name = "Mineshaft extras", desc = "The mineshaft helper that lives here on purpose: corpses recognised across the whole render distance instead of only close up.")
+        @Category(name = "Mineshaft extras", desc = "Mineshaft helper: corpses recognised across the whole render distance.")
         public MineshaftSecretCategory mineshaft = new MineshaftSecretCategory();
 
         /** Bis 1.1.17 lagen die drei Werte direkt hier; sie werden einmal in den Unterreiter uebernommen */
@@ -10992,7 +10991,7 @@ public class ModConfig extends Config {
         public transient Runnable testAlertVolume = () -> {
         };
 
-        @ConfigOption(name = "Sound Settings", desc = "Opens a window with every sound file in your sounds folder and a volume for each one. The volume belongs to the file, so it counts wherever the file is used - chat rules, rare loot, reminders. It comes on top of the Alert Volume above and of a rule's own volume.")
+        @ConfigOption(name = "Sound Settings", desc = "Opens a window with a volume for every sound file in your sounds folder. It applies wherever the file is used, on top of Alert Volume.")
         @ConfigEditorButton(buttonText = "Open")
         public transient Runnable openSoundSettings = () -> {
         };
@@ -11007,7 +11006,7 @@ public class ModConfig extends Config {
         // drei Stufen - und auf Wunsch in Party oder Gilde geteilt
         // ==========================================
         @Expose
-        @Category(name = "Rare Loot", desc = "Rare drops from chat, priced on the bazaar and auction house. Three tiers with their own reactions, and sharing to your party or guild.")
+        @Category(name = "Rare Loot", desc = "Rare drops, priced on bazaar and auction house. Three tiers, sharing.")
         public RareLootCategory rareLoot = new RareLootCategory();
 
         /**
@@ -11018,11 +11017,11 @@ public class ModConfig extends Config {
         public PetMaxCategory petMax = null;
 
         @Expose
-        @Category(name = "Banner", desc = "How the drop banners look: try all twenty, then place, size and colour each tier in the HUD editor.")
+        @Category(name = "Banner", desc = "Drop banner designs: try all twenty, then set each tier in the HUD editor.")
         public BannerCategory banner = new BannerCategory();
 
         @Expose
-        @Category(name = "Reminder", desc = "Reminders, one fold-out section each: expired cakes with one click to get new ones, and the Dark Auction before it opens.")
+        @Category(name = "Reminder", desc = "Reminders for expired cakes and for the Dark Auction before it opens.")
         public ReminderCategory reminder = new ReminderCategory();
 
         /**
@@ -11070,7 +11069,7 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Several at once", desc = "What happens when a bundle drops more than one thing worth showing: one banner after the other, all of them under each other, or only the newest.")
+        @ConfigOption(name = "Several at once", desc = "What happens when a bundle drops several things worth showing: one banner after another, all under each other, or only the newest.")
         @ConfigEditorDropdown
         public MultiDrop multiDrop = MultiDrop.CHEAP_FIRST;
 
@@ -11133,7 +11132,7 @@ public class ModConfig extends Config {
      */
     public static class ReminderCategory {
 
-        @ConfigOption(name = "Cake", desc = "Reads the Yum! line when you eat a cake and warns in chat once its 48 hours are over, with one click to get new ones. Ported from RiccioFishingUtils.")
+        @ConfigOption(name = "Cake", desc = "Warns in chat when your cake's 48 hours are over, with one click to get new ones. Idea from RiccioFishingUtils.")
         @ConfigEditorAccordion(id = 50)
         public transient boolean cakeFolder = false;
 
@@ -11178,7 +11177,7 @@ public class ModConfig extends Config {
         public transient boolean darkAuctionFolder = false;
 
         @Expose
-        @ConfigOption(name = "Dark Auction alert", desc = "Warns before the Dark Auction opens, with a banner and a sound. The time comes from the clock, not from the game, so it works anywhere in SkyBlock. Works in SkyBlock only.")
+        @ConfigOption(name = "Dark Auction alert", desc = "Warns before the Dark Auction opens, with a banner and a sound. Works anywhere in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 51)
         public boolean darkAuctionAlert = false;
@@ -11225,7 +11224,7 @@ public class ModConfig extends Config {
         public transient boolean darkAuctionTimerFolder = false;
 
         @Expose
-        @ConfigOption(name = "Timer panel", desc = "Shows the time until the next Dark Auction opens in a panel on screen: minutes and seconds. Move and resize it in the HUD editor (/shoki hud). Works in SkyBlock only.")
+        @ConfigOption(name = "Timer panel", desc = "Shows minutes and seconds until the next Dark Auction in a panel. Move and resize it in the HUD editor (/shoki hud). Only in SkyBlock.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 81)
         public boolean darkAuctionHud = false;
@@ -11293,7 +11292,7 @@ public class ModConfig extends Config {
     public static class RareLootCategory {
 
         @Expose
-        @ConfigOption(name = "Enabled", desc = "Reads Hypixel's RARE DROP! lines and prices the drop on the bazaar or, failing that, the auction house. Off means no price is ever requested.")
+        @ConfigOption(name = "Enabled", desc = "Prices Hypixel's RARE DROP! lines on the bazaar or, failing that, the auction house. Off means no price is requested.")
         @ConfigEditorBoolean
         public boolean enabled = false;
 
@@ -11325,12 +11324,12 @@ public class ModConfig extends Config {
         public int watchVersion = 0;
 
         @Expose
-        @ConfigOption(name = "Watch inventory", desc = "Also alert on items that simply appear in your inventory, without a chat line - the same way the profit tracker sees them. Catches the finds Hypixel never announces, like a fished Moby-Duck. The tier thresholds still decide. Sharing these finds to your chats is its own switch under Share drops (Share inventory finds).")
+        @ConfigOption(name = "Watch inventory", desc = "Also alerts on items that appear in your inventory without a chat line, e.g. a fished Moby-Duck. Tier thresholds still decide.")
         @ConfigEditorBoolean
         public boolean watchInventory = true;
 
         @Expose
-        @ConfigOption(name = "Shard price", desc = "Which bazaar price counts for shards (SHARD_...). Instant Sell is what selling right now pays; Sell Order is what a listed order brings once it fills.")
+        @ConfigOption(name = "Shard price", desc = "Which bazaar price counts for shards. Instant Sell is what selling now pays; Sell Order is what a listed order brings once it fills.")
         @ConfigEditorDropdown
         public ItemValue.PriceMode shardPriceMode = ItemValue.PriceMode.INSTANT_SELL;
 
@@ -11353,7 +11352,7 @@ public class ModConfig extends Config {
          * Wer die Genauigkeit trotzdem will, schaltet es hier ein.
          */
         @Expose
-        @ConfigOption(name = "Live bazaar prices", desc = "Fetches the bazaar straight from Hypixel every 15 seconds instead of every 10 minutes - for everything, not just the profit screens. Costs about 100 MB per hour. Off means the profit screens still do it while they are open.")
+        @ConfigOption(name = "Live bazaar prices", desc = "Fetches bazaar prices every 15 seconds instead of every 10 minutes. Costs about 100 MB per hour.")
         @ConfigEditorBoolean
         public boolean liveBazaarAlways = false;
 
@@ -11381,7 +11380,7 @@ public class ModConfig extends Config {
         }
 
         @Expose
-        @ConfigOption(name = "Several sounds", desc = "What happens when two finds ring at about the same time (a bundle, two lines in a row): one after the other with the richest tier first - the dye alert goes before every tier, and the same tier twice rings once - or all at once on top of each other.")
+        @ConfigOption(name = "Several sounds", desc = "What happens when two finds ring at about the same time: one after the other, richest tier first (dye alert always first), or all at once.")
         @ConfigEditorDropdown
         public SoundOrder soundOrder = SoundOrder.RICH_FIRST;
 
@@ -11389,7 +11388,7 @@ public class ModConfig extends Config {
          * Nur zum Auf- und Zuklappen. MoulConfig haelt den Zustand selbst und schreibt
          * nie in dieses Feld - ein Schalter darf deshalb nicht am Kopf haengen
          */
-        @ConfigOption(name = "Dye alert", desc = "Dyes get their own alert, because their worth says little: a Tentacle Dye can be unsellable today and priceless tomorrow. Fires whatever the price, and skips the tiers.")
+        @ConfigOption(name = "Dye alert", desc = "Gives dyes their own alert whatever their price, skipping the tiers, since a dye's worth says little.")
         @ConfigEditorAccordion(id = 26)
         public transient boolean dyeFolder = false;
 
@@ -11726,25 +11725,25 @@ public class ModConfig extends Config {
         public boolean shareGuild = false;
 
         @Expose
-        @ConfigOption(name = "Share from", desc = "Coins. 0 shares every rare drop, even one without a known price. Counts for the party chat, and for the guild chat too unless Guild from below is set.")
+        @ConfigOption(name = "Share from", desc = "Coins. 0 shares every rare drop, even without a known price. Counts for party chat, and guild chat too unless Guild from is set.")
         @ConfigEditorText
         @ConfigAccordionId(id = 24)
         public String shareThreshold = "1M";
 
         @Expose
-        @ConfigOption(name = "Guild from", desc = "Coins, for the guild chat only. Empty uses Share from. Set it higher to keep the guild chat for the big drops while the party hears about the smaller ones - 35M here and 10M above, for example.")
+        @ConfigOption(name = "Guild from", desc = "Coins, for guild chat only. Empty uses Share from. Set it higher to keep guild chat for big drops, e.g. 35M here and 10M above.")
         @ConfigEditorText
         @ConfigAccordionId(id = 24)
         public String shareGuildThreshold = "";
 
         @Expose
-        @ConfigOption(name = "Share inventory finds", desc = "Also shares valuable finds that Hypixel did not announce with a RARE DROP! line but that showed up in your inventory - crop drops, sack and bundle drops. Same chats, same thresholds, same message. A find that was already shared from its chat line is not sent twice, and several finds at once go out one by one, a second and a half apart. Needs Watch inventory.")
+        @ConfigOption(name = "Share inventory finds", desc = "Also shares valuable finds that showed up in your inventory without a RARE DROP! line. Same chats and thresholds. Needs Watch inventory.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 24)
         public boolean shareInventory = true;
 
         @Expose
-        @ConfigOption(name = "Share dyes", desc = "Posts a dye into the chats picked right below, whatever it is worth - and even when sharing drops is off. A dye without a price would never clear a threshold, and that is exactly the find worth telling. Dyes have their own two switches: they do not follow Party and Guild above.")
+        @ConfigOption(name = "Share dyes", desc = "Posts a dye into the chats picked below whatever it is worth, even when sharing drops is off. Dyes have their own two switches.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 24)
         public boolean dyeShare = false;
@@ -11772,7 +11771,7 @@ public class ModConfig extends Config {
         public boolean dyeChannelsMigrated = false;
 
         @Expose
-        @ConfigOption(name = "Message", desc = "The line that gets sent. Placeholders: {prefix} = RARE DROP! or LOOTSHARE DROP!, {item} = drop with count, {name}, {amount}, {mf} = Magic Find in brackets, {value} = value in brackets, {coins} = bare value. Empty restores the default.")
+        @ConfigOption(name = "Message", desc = "Line to send. Placeholders: {prefix} {item} {name} {amount} {mf} {value} (in brackets) {coins} (bare value). Empty = default.")
         @ConfigEditorText
         @ConfigAccordionId(id = 24)
         public String shareTemplate = "{prefix} {item} {mf} {value}";
@@ -11881,42 +11880,42 @@ public class ModConfig extends Config {
      */
     public static class DojoCategory {
 
-        @ConfigOption(name = "Dojo", desc = "Helpers for the tests of Master Tao's Dojo on the Crimson Isle (Challenges). The test is recognised from Master Tao's lines in chat, so nothing else is needed. One switch per test. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Dojo", desc = "Helpers for Master Tao's Dojo tests on the Crimson Isle (Challenges), one switch per test. Idea from Skyblocker.")
         @ConfigEditorInfoText
         public transient String about = "";
 
         @Expose
-        @ConfigOption(name = "Discipline helper", desc = "In the Test of Discipline: outlines the zombies that the sword in your hand is right for - Wood, Iron, Gold or Diamond - in the colour of that sword, so you do not hit the wrong ones. Change the sword and the outline changes with it. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Discipline helper", desc = "Test of Discipline: outlines the zombies your held sword is right for (Wood, Iron, Gold, Diamond) in that sword's colour. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean discipline = false;
 
         @Expose
-        @ConfigOption(name = "Force helper", desc = "In the Test of Force: writes the time each zombie has left above it (green, yellow from one second, red at zero) - it starts when you first see the zombie and starts again every time you hit it. Zombies that cost points (a minus in the name) are outlined in red. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Force helper", desc = "Test of Force: shows the time each zombie has left (green, yellow from one second, red at zero). Point-costing zombies get a red outline. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean force = false;
 
         @Expose
-        @ConfigOption(name = "Swiftness helper", desc = "In the Test of Swiftness: puts a green box, visible through walls, around the newest green wool block - the one to run to next. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Swiftness helper", desc = "Test of Swiftness: puts a green box, visible through walls, around the newest green wool block, the one to run to next. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean swiftness = false;
 
         @Expose
-        @ConfigOption(name = "Mastery helper", desc = "In the Test of Mastery: draws a line from your crosshair to the green block to shoot first and on to the next one, and writes the seconds left above every green block - that is the time to release the bow. The delay of your connection and the flight of the arrow are already taken off. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Mastery helper", desc = "Test of Mastery: draws a line to the green block to shoot first and the next, with seconds left above each (time to release the bow). Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean mastery = false;
 
         @Expose
-        @ConfigOption(name = "Control helper", desc = "In the Test of Control: draws a box where to aim at the wither skeleton - a little ahead of where it is running, as far as it gets while your arrow flies and your connection's delay passes. The box turns green when your crosshair is on it. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Control helper", desc = "Test of Control: draws a box where to aim at the wither skeleton, leading its run. It turns green when you aim at it. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean control = false;
 
         @Expose
-        @ConfigOption(name = "Tenacity helper", desc = "In the Test of Tenacity: draws a red line along the path of every fireball and colours the block it is going to hit red, so you can see which paths to dodge. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Tenacity helper", desc = "Test of Tenacity: draws a red line along each fireball's path and colours the block it will hit red, so you know what to dodge. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean tenacity = false;
 
         @Expose
-        @ConfigOption(name = "Stamina helper", desc = "In the Test of Stamina: colours the holes in the walls that rush at you - green while the hole is still coming at you, orange once you are through the wall. The walls and holes are read from the blocks around the middle of the arena, every third tick. Off until you turn it on. Idea from Skyblocker.")
+        @ConfigOption(name = "Stamina helper", desc = "Test of Stamina: colours the holes in the rushing walls: green while it is still coming at you, orange once you are through. Idea from Skyblocker.")
         @ConfigEditorBoolean
         public boolean stamina = false;
     }
@@ -11933,7 +11932,7 @@ public class ModConfig extends Config {
         // ==========================================
 
         @Expose
-        @ConfigOption(name = "Contest panel", desc = "The running contest with its score and remaining time.\nThe clock comes from the day cycle, so it works everywhere - the score only where the tab list carries it.")
+        @ConfigOption(name = "Contest panel", desc = "The running contest with score and remaining time. The clock works everywhere; the score only where the tab list shows it.")
         @ConfigEditorBoolean
         public boolean showContestHud = true;
 
@@ -11981,7 +11980,7 @@ public class ModConfig extends Config {
         public boolean showMissingHud = true;
 
         @Expose
-        @ConfigOption(name = "First catch is enough", desc = "Treat a species as done at the first catch.\nOff: species that spawn a fixed number of times per run stay listed until every one is caught.\nQuotas: Gazer 4, Gemzie 3, Troodon 3, Hideyho 1, Wumpa 1, Doomspiral 1")
+        @ConfigOption(name = "First catch is enough", desc = "Counts a species as done at the first catch. Off: species with a fixed spawn count per run stay listed until all are caught.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 10)
         public boolean firstCatchIsEnough = false;
