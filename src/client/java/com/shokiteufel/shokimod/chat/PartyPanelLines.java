@@ -89,6 +89,15 @@ public final class PartyPanelLines {
         return entries.get(row - 1).name();
     }
 
+    /** Ist man selbst der Leiter? Nur wenn der Platz, der als Leiter gilt, der eigene ist - kennt die Mod den Leiter nicht, ist die Antwort nein (dann kein "Transfer") */
+    public static boolean youLead(List<Entry> entries) {
+        if (entries == null) return false;
+        for (Entry entry : entries) {
+            if (entry.leader() && entry.self()) return true;
+        }
+        return false;
+    }
+
     /** Das Beispiel im HUD-Editor: ein Leiter, man selbst und einer, dessen Verbindung weg ist - alle drei Farben */
     public static List<Entry> sample() {
         return entries(List.of("Friend_One", "Friend_Two"), "Friend_One", "You", Set.of("friend_two"));

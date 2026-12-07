@@ -116,4 +116,19 @@ class PartyPanelLinesTest {
         assertTrue(sample.get(0).leader());
         assertTrue(sample.stream().anyMatch(Entry::self));
     }
+
+    @Test
+    void youLeadOnlyWhenTheLeaderSeatIsYours() {
+        assertTrue(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Me", "Me")), "der Leiter bist du");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Steve", "Me")), "ein anderer fuehrt");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), null, "Me")), "kein Leiter bekannt: kein Transfer");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex"), "Me", null)), "der eigene Name ist nicht bekannt: nichts behaupten");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.sample()), "das Beispiel im HUD-Editor: ein anderer fuehrt");
+    }
+
+    @Test
+    void nothingToLeadWithoutAParty() {
+        assertFalse(PartyPanelLines.youLead(List.of()));
+        assertFalse(PartyPanelLines.youLead(null));
+    }
 }

@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Der Kasten zu Guild / Party > Party > Show party panel: wer in der Party ist (siehe {@link PartyPanelLines}), der Leiter zuerst. Bei offenem eigenem Inventar oeffnet ein Rechtsklick auf
- * einen Namen ein kleines Menue mit "Player Kick", "Open PV" und "Trade Request" ({@link PartyActions}; Wunsch des Users, 6.12.).
+ * einen Namen ein kleines Menue mit "Player Kick", "Transfer" (nur als Leiter), "Open PV" und "Trade Request" ({@link PartyActions}; Wunsch des Users, 6.12.).
  *
  * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht, solange man in einer Party ist, die die Mod aus dem Chat kennt (Beitritt, Austritt, {@code /party list}); im HUD-Editor
  * ({@code /shoki hud}) immer, mit einem Beispiel. Das Menue geht nur im eigenen Inventar auf ({@link NearbyOverlay#interactive()}), wie die Klicks bei Garden Plots; in jedem anderen Fenster
@@ -81,11 +81,11 @@ public final class PartyHud {
         return FriendRoster.INSTANCE.isFriend(entry.name());
     }
 
-    /** Das Menue: der Name als Ueberschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine); {@code friend}: dann ohne "Add Friend" */
-    static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, int hovered) {
+    /** Das Menue: der Name als Ueberschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine); {@code friend}: dann ohne "Add Friend"; {@code youLead}: man ist selbst der Leiter, dann mit "Transfer" */
+    static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, boolean youLead, int hovered) {
         HudPanel panel = new HudPanel();
         panel.title(entry.name(), HudColours.AQUA);
-        List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend);
+        List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead);
         for (int i = 0; i < actions.size(); i++) {
             panel.line(actions.get(i).label(), i == hovered ? HudColours.YELLOW : HudColours.WHITE);
         }
@@ -132,12 +132,13 @@ public final class PartyHud {
         SafariHud.Panel panel = SafariHud.Panel.PARTY_LIST;
         float scale = panel.scale();
         boolean friend = friend(entry);
-        HudPanel plain = menuPanel(entry, friend, -1);
+        boolean youLead = PartyPanelLines.youLead(entries());
+        HudPanel plain = menuPanel(entry, friend, youLead, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         double[] mouse = mouse(client);
         int row = plain.rowAt(client.font, left, top, scale, mouse[0], mouse[1]);
-        HudPanel content = menuPanel(entry, friend, row - 1);
+        HudPanel content = menuPanel(entry, friend, youLead, row - 1);
         graphics.pose().pushMatrix();
         graphics.pose().translate(left, top);
         graphics.pose().scale(scale, scale);
@@ -156,7 +157,8 @@ public final class PartyHud {
         SafariHud.Panel panel = SafariHud.Panel.PARTY_LIST;
         float scale = panel.scale();
         boolean friend = friend(entry);
-        HudPanel plain = menuPanel(entry, friend, -1);
+        boolean youLead = PartyPanelLines.youLead(entries());
+        HudPanel plain = menuPanel(entry, friend, youLead, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         int row = plain.rowAt(client.font, left, top, scale, mouseX, mouseY);
@@ -165,7 +167,7 @@ public final class PartyHud {
             return false;
         }
         if (row >= 1 && MouseButtons.isLeft(button)) {
-            List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend);
+            List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead);
             String command = row - 1 < actions.size() ? PartyActions.command(actions.get(row - 1), entry.name()) : null;
             closeMenu();
             if (command != null && client.getConnection() != null) client.getConnection().sendCommand(command);

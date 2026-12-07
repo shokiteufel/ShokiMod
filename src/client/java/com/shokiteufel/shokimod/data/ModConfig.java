@@ -5080,7 +5080,7 @@ public class ModConfig extends Config {
         public boolean autoList = true;
 
         @Expose
-        @ConfigOption(name = "Right-click menu", desc = "With your own inventory open, a right click on a name in the party panel opens a small menu: Player Kick (/party kick), Open PV (/pv - the profile viewer of Skyblocker, for example), Trade Request (/trade) and - for anyone who is not on your friend list yet - Add Friend (/friend add). Kick is not offered for the leader; for yourself it is Open PV and, at the very bottom, Leave Party (/party leave). The mod knows your friends from /friend list and from the messages about new friends; while it knows none, Add Friend shows for everyone. While this is on, a click on the panel never reaches the inventory behind it. Only counts while the panel is shown.")
+        @ConfigOption(name = "Right-click menu", desc = "With your own inventory open, a right click on a name in the party panel opens a small menu: Player Kick (/party kick), Open PV (/pv - the profile viewer of Skyblocker, for example), Trade Request (/trade) and - for anyone who is not on your friend list yet - Add Friend (/friend add). Transfer (/party transfer) hands the lead to that player at once and shows only while you are the party leader. Kick is not offered for the leader; for yourself it is Open PV and, at the very bottom, Leave Party (/party leave). The mod knows your friends from /friend list and from the messages about new friends; while it knows none, Add Friend shows for everyone. While this is on, a click on the panel never reaches the inventory behind it. Only counts while the panel is shown.")
         @ConfigEditorBoolean
         public boolean rightClickMenu = true;
 
