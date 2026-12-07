@@ -375,6 +375,11 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   `/warpforge` und `/hub` nicht hinaus, sondern der letzte von ihnen wird nach den drei Sekunden gesendet (`/warpforge` als `/warp forge`, `/hub` als `/warp hub`; die drei Sekunden sind SkyHannis
   Wert, eine Tatsache über Hypixel). Eigene Zutaten: ein blosses `/warp` (Menü) wird nicht gehalten, ein Wechsel der Welt verwirft den Wartenden, der Ort „SkyBlock" wird über den Wechsel gemerkt,
   Hinweise schon beim Halten, die Fabric-Ereignisse (`ALLOW_COMMAND`, `JOIN`, Tick) statt SkyHannis Zeitgeber, eigener Wortlaut.
+- **Guild / Party › Party › Kick by role** (`PartyInfoApi`, `PartyInfoBridge`): Hypixels Mod API (`net.hypixel:mod-api`, MIT, github.com/HypixelDev/ModAPI) als optionale Abhängigkeit - nicht eingebaut, die
+  Fabric-Mod „Hypixel Mod API" liefert die Klassen, ohne sie läuft alles wie vorher (`suggests` in der `fabric.mod.json`). Die Mod fragt mit `ServerboundPartyInfoPacket` und liest `ClientboundPartyInfoPacket`
+  (in einer Party ja/nein, UUID und Rolle LEADER/MOD/MEMBER je Mitglied); „Player Kick" steht im Menü nur für Leiter und Moderatoren. Die Art der Nutzung (beim Hello-Paket, alle 30 Sekunden, nach Party-Meldungen,
+  höchstens alle 5 Sekunden) ist bei Skysoft (`HypixelPartyApi`) gelesen. Eigene Zutaten: keine Klassen der Mod API außerhalb der Brücke (`PartyInfoBridge`), ein Fehler beim Anmelden schaltet die Quelle ab,
+  eine unbekannte Rolle versteckt nichts, eigener Wortlaut.
 - **Misc > Legion/Bobbin Overlay** (`LegionBobbin`, `LegionBobbinHud`): SkyHanni „Legion/Bobbin Overlay" (`LegionBobbinOverlay`, aus dem GUI-Bereich). Regeln: Legion zählt echte Spieler (UUID-Version 4) im Umkreis von
   30 Blöcken ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken; die Stufen
   (`ultimate_legion`, `ultimate_bobbin_time` in den `enchantments` der vier Rüstungsteile) werden addiert, die Zeile steht mit „Hide without enchant" nur mit der Verzauberung an der Rüstung. Die Zahlen

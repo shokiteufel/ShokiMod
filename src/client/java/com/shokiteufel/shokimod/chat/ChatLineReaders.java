@@ -23,6 +23,8 @@ public final class ChatLineReaders {
      * @param plain   dieselbe Zeile ohne Farbcodes
      */
     public static void onChatMessage(Component message, String plain) {
+        // Hypixels Party-Auskunft (Kick by role): nach einer Party-Meldung bald neu fragen
+        if (FeatureGate.partyInfoApi() && PartyRoster.mightConcern(plain)) com.shokiteufel.shokimod.handler.PartyInfoApi.partyLineSeen();
         if (FeatureGate.currentChatDisplay()) CurrentChatDisplay.onChatMessage(plain);
         if (FeatureGate.chatSoundResponses()) ChatSoundResponse.onChatMessage(plain);
         if (FeatureGate.chatRosters()) TabCompleteRosters.onChatMessage(message, plain);

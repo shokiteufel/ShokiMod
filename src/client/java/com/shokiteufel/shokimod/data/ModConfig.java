@@ -5089,6 +5089,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean showHeads = true;
 
+        @Expose
+        @ConfigOption(name = "Kick by role", desc = "Shows Player Kick in the party menu only if you are leader or moderator. Needs the Fabric mod Hypixel Mod API; without it nothing changes.")
+        @ConfigEditorBoolean
+        public boolean kickByRole = false;
+
         // Lage des Kastens, gesetzt ueber /shoki hud
         @Expose
         public float hudX = 0.02f;

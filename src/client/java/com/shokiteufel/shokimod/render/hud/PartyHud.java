@@ -8,6 +8,7 @@ import com.shokiteufel.shokimod.chat.TabCompleteRosters;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.MouseButtons;
+import com.shokiteufel.shokimod.handler.PartyInfoApi;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -94,9 +95,14 @@ public final class PartyHud {
 
     /** Das Menue: der Name als Ueberschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine); {@code friend}: dann ohne "Add Friend"; {@code youLead}: man ist selbst der Leiter, dann mit "Transfer" */
     static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, boolean youLead, int hovered) {
+        return menuPanel(entry, friend, youLead, true, hovered);
+    }
+
+    /** Wie oben; {@code kick}: mit "Player Kick" (falsch, wenn man laut Hypixel nur Mitglied ist, siehe Kick by role) */
+    static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, boolean youLead, boolean kick, int hovered) {
         HudPanel panel = new HudPanel();
         panel.title(entry.name(), HudColours.AQUA);
-        List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead);
+        List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead, kick);
         for (int i = 0; i < actions.size(); i++) {
             panel.line(actions.get(i).label(), i == hovered ? HudColours.YELLOW : HudColours.WHITE);
         }
@@ -144,12 +150,13 @@ public final class PartyHud {
         float scale = panel.scale();
         boolean friend = friend(entry);
         boolean youLead = PartyPanelLines.youLead(entries());
-        HudPanel plain = menuPanel(entry, friend, youLead, -1);
+        boolean kick = PartyInfoApi.kickAllowed();
+        HudPanel plain = menuPanel(entry, friend, youLead, kick, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         double[] mouse = mouse(client);
         int row = plain.rowAt(client.font, left, top, scale, mouse[0], mouse[1]);
-        HudPanel content = menuPanel(entry, friend, youLead, row - 1);
+        HudPanel content = menuPanel(entry, friend, youLead, kick, row - 1);
         graphics.pose().pushMatrix();
         graphics.pose().translate(left, top);
         graphics.pose().scale(scale, scale);
@@ -169,7 +176,8 @@ public final class PartyHud {
         float scale = panel.scale();
         boolean friend = friend(entry);
         boolean youLead = PartyPanelLines.youLead(entries());
-        HudPanel plain = menuPanel(entry, friend, youLead, -1);
+        boolean kick = PartyInfoApi.kickAllowed();
+        HudPanel plain = menuPanel(entry, friend, youLead, kick, -1);
         int left = fit(menuX, SafariHud.scaledWidth(panel, plain, client.font), client.getWindow().getGuiScaledWidth());
         int top = fit(menuY, Math.round(plain.height() * scale), client.getWindow().getGuiScaledHeight());
         int row = plain.rowAt(client.font, left, top, scale, mouseX, mouseY);
@@ -178,7 +186,7 @@ public final class PartyHud {
             return false;
         }
         if (row >= 1 && MouseButtons.isLeft(button)) {
-            List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead);
+            List<PartyActions.Action> actions = PartyActions.actionsFor(entry, friend, youLead, kick);
             String command = row - 1 < actions.size() ? PartyActions.command(actions.get(row - 1), entry.name()) : null;
             closeMenu();
             if (command != null && client.getConnection() != null) client.getConnection().sendCommand(command);

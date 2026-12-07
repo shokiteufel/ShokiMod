@@ -605,6 +605,16 @@ public final class FeatureGate {
         return p.showPanel && p.rightClickMenu;
     }
 
+    /** Guild / Party > Party > Kick by role: "Player Kick" im Menue des Party-Kastens nur fuer Leiter und Moderatoren. Braucht Hypixels Mod API (PartyInfoApi) und den Ort */
+    public static boolean partyKickByRole() {
+        return ModConfig.INSTANCE.guild.party.kickByRole;
+    }
+
+    /** Braucht eine Funktion Hypixels Auskunft ueber die Party (Mod API)? Nur dann fragt die Mod. Keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht */
+    public static boolean partyInfoApi() {
+        return partyKickByRole();
+    }
+
     /**
      * Inventory > Item search: die Taste fuer die Suche im Basar oder im Auktionshaus - nur wenn eine Taste gewaehlt ist (von Haus aus keine). Eigene Funktion, keine der
      * 26.3-Umstellung: Der 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
@@ -917,6 +927,8 @@ public final class FeatureGate {
                 || npcDayLimit() || legionBobbin() || warpCommands() || fixDoubleClicks() || estimatedItemValue() || inputCalculator()
                 // Misc > Transfer cooldown: ob man in SkyBlock ist, entscheidet, ob ein Befehl gehalten wird
                 || transferCooldown()
+                // Hypixels Party-Auskunft (Mod API): gefragt wird nur in SkyBlock
+                || partyInfoApi()
                 // Chat (Teil 1): die Filter nach Ort (Dungeon, Garden, Bergbau, Foraging, Spider's Den, Crystal Hollows, Kuudra)
                 // Chat (Teil 2): alles, was umschreibt, und SkyBlock XP in Chat gelten nur in SkyBlock (chatFiltersLocation schliesst die umschreibenden ein)
                 || chatFiltersLocation() || skyblockXpInChat()

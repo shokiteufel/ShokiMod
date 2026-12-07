@@ -12,7 +12,7 @@ import java.util.List;
  * <p>Wunsch des Users (6.12.): "wenn man rechtsklick auf eine Person macht im Party-Overlay, soll man Player Kick, Open PV und Trade Request haben" (statt eines Klicks, der gleich
  * {@code /pv} oeffnet). Was zu wem passt: Man selbst kann sich weder rauswerfen noch Handel anbieten - bei einem selbst steht "Open PV" und ganz unten "Leave Party" (Wunsch des Users, 7.12.: "wenn man auf sich selber klickt, soll ganz unten noch Leave Party stehen"). Der Leiter laesst sich nicht rauswerfen. "Transfer" (Wunsch des Users, 7.12.: "wenn man der Party-Lead ist, noch die Moeglichkeit, Transfer zu druecken, um den Lead weiterzugeben") steht nur, wenn man selbst Leiter ist, und nur bei den anderen. Ob man
  * selbst Leiter oder Moderator ist und rauswerfen darf, weiss die Mod nicht sicher (sie kennt den Leiter nur, soweit sie ihn gesehen hat); sie bietet es an, und Hypixel sagt, wenn es
- * nicht geht.
+ * nicht geht. Mit "Kick by role" und Hypixels Mod API ({@link com.shokiteufel.shokimod.handler.PartyInfoApi}) kennt sie die Rolle genau und laesst "Player Kick" fuer ein Mitglied weg.
  */
 public final class PartyActions {
 
@@ -46,10 +46,17 @@ public final class PartyActions {
      * bei einem selbst nie (Wunsch des Users, 7.12.).
      */
     public static List<Action> actionsFor(Entry entry, boolean friend, boolean youLead) {
+        return actionsFor(entry, friend, youLead, true);
+    }
+
+    /**
+     * Wie oben; {@code kick}: Darf "Player Kick" stehen? Falsch, wenn Hypixel gesagt hat, dass man in der Party nur Mitglied ist (Kick by role). Bei einem selbst steht es ohnehin nie, beim Leiter auch nicht.
+     */
+    public static List<Action> actionsFor(Entry entry, boolean friend, boolean youLead, boolean kick) {
         if (entry == null) return List.of();
         if (entry.self()) return List.of(Action.OPEN_PV, Action.LEAVE);
         List<Action> out = new ArrayList<>(5);
-        if (!entry.leader()) out.add(Action.KICK);
+        if (kick && !entry.leader()) out.add(Action.KICK);
         // Den Lead gibt nur ab, wer ihn hat - und an jemand anderen (der Leiter ist man dann selbst, ein anderer Leiter steht in der Liste nur, wenn man ihn nicht ist)
         if (youLead && !entry.leader()) out.add(Action.TRANSFER);
         out.add(Action.OPEN_PV);

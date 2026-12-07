@@ -9,6 +9,11 @@ group = project.maven_group
 repositories {
 	maven { url "https://maven.notenoughupdates.org/releases/" }
 	maven { url = "https://maven.terraformersmc.com/releases" }
+	// Hypixels Mod API (nur dieser Eintrag kommt von dort)
+	maven {
+		url = "https://repo.hypixel.net/repository/Hypixel/"
+		content { includeGroup "net.hypixel" }
+	}
 }
 
 loom {
@@ -47,6 +52,11 @@ dependencies {
 	include("org.notenoughupdates.moulconfig:modern-26.3:4.8.0")
 
 	implementation("com.terraformersmc:modmenu:20.0.0-beta.4")
+
+	// Hypixels Mod API (optional): nur zum Kompilieren und fuer die Tests, kein include - nichts davon kommt in die Mod. Zur Laufzeit liefert die
+	// Fabric-Mod "Hypixel Mod API" die Klassen, falls der Spieler sie hat; ohne sie laeuft alles ueber Chat und Tab-Liste (fabric.mod.json: suggests).
+	// 1.0.2 ist die Fassung, gegen die auch die Fabric-Mod fuer 26.x gebaut ist.
+	implementation("net.hypixel:mod-api:1.0.2")
 
 	// Decoder fuer eigene Sound-Dateien. tritonus-share ist die gemeinsame Basis beider SPIs.
 	implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4")

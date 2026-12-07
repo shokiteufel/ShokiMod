@@ -133,6 +133,8 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.EarlyCommands.register();
         // Misc > Transfer cooldown: haelt /is, /warp, /hub und /warpforge gleich nach einem Serverwechsel zurueck, bis die Sperrzeit um ist
         com.shokiteufel.shokimod.handler.TransferCooldown.register();
+        // Hypixels Mod API (optional): die Party und die Rollen von Hypixel selbst, fuer Guild / Party > Party > Kick by role
+        com.shokiteufel.shokimod.handler.PartyInfoApi.register();
         // Chat (Teil 3): Copy Chat (Rechtsklick im Chatfenster), Current Chat Display (merkt den Chat) und die Befehle fuer Tab Complete
         com.shokiteufel.shokimod.chat.CopyChat.register();
         // Inventory > Quick search: Knoepfe ueber dem Fenster des Basars und des Auktionshauses
