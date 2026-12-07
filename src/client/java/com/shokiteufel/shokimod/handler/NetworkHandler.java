@@ -152,6 +152,8 @@ public class NetworkHandler {
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesTradeRequests(unformattedMsg)) zeigen = false;
             // Party: die Antwort auf den eigenen, stillen /party list ist gelesen (ChatLineReaders oben) und darf weg
             if (zeigen && PartySync.hides(unformattedMsg)) zeigen = false;
+            // Misc > Prevent early commands: Hypixels "You may only use this command after Ns on the server!" ist gelesen (der Befehl wartet und geht nochmal hinaus) und darf weg
+            if (zeigen && com.shokiteufel.shokimod.handler.EarlyCommands.hides(unformattedMsg)) zeigen = false;
             // Garden > Visitor chat: die Sprechzeilen der Besucher weg, der Block nach "OFFER ACCEPTED" als eine kurze Zeile - nach allen Lesern
             if (zeigen && com.shokiteufel.shokimod.handler.VisitorChat.onChatMessage(message, unformattedMsg)) zeigen = false;
             // Inventory > Bazaar: Hypixels Abbruchzeile weicht der Zeile mit dem Klick

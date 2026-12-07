@@ -367,6 +367,10 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   (Tatsachen über Hypixels Befehle). Eigene Zutaten: der Zähler liegt in der Einstellungsdatei und gehört zum Spieler statt zum Profil, gespeichert wird höchstens einmal je Minute, beim Kürzen wird abgeschnitten
   statt gerundet, der Befehl wird über die Fabric-API (`ALLOW_COMMAND`) ersetzt, das Auslassen des Pakets sitzt in einem nicht erforderlichen Einsprung an `Connection.sendPacket`, eigener Wortlaut. Nicht
   übernommen: das Vervollständigen mit Tab und SkyHannis Ausnahme für /barn im Garten.
+- **Misc › Prevent early commands** (`EarlyCommands`): SkyHanni „Prevent Early Command Execution" (`PreventEarlyCommands`). Regel: Hypixel antwortet in den ersten Sekunden auf einem Server auf
+  manche Befehle mit „You may only use this command after Ns on the server!" (Tatsache über Hypixels Befehle); die Mod blendet die Antwort aus und schickt den zuletzt getippten Befehl nach der
+  Sperrzeit nochmal. Eigene Zutaten: höchstens zwei Wiederholungen, die Antwort gehört nur zu einem Befehl der letzten fünf Sekunden, eine neue Welt verwirft die Wartenden, mehrere Wartende gehen
+  mit Abstand hinaus, die Fabric-Ereignisse (`COMMAND`, `JOIN`, Tick) statt SkyHannis Zeitgeber, eigener Wortlaut.
 - **Misc > Legion/Bobbin Overlay** (`LegionBobbin`, `LegionBobbinHud`): SkyHanni „Legion/Bobbin Overlay" (`LegionBobbinOverlay`, aus dem GUI-Bereich). Regeln: Legion zählt echte Spieler (UUID-Version 4) im Umkreis von
   30 Blöcken ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken; die Stufen
   (`ultimate_legion`, `ultimate_bobbin_time` in den `enchantments` der vier Rüstungsteile) werden addiert, die Zeile steht mit „Hide without enchant" nur mit der Verzauberung an der Rüstung. Die Zahlen

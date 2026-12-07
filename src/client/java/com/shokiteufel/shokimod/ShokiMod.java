@@ -129,6 +129,8 @@ public class ShokiMod implements ClientModInitializer {
         com.shokiteufel.shokimod.handler.NpcDayLimit.register();
         com.shokiteufel.shokimod.handler.LegionBobbin.register();
         com.shokiteufel.shokimod.handler.WarpCommands.register();
+        // Misc > Prevent early commands: merkt den letzten Befehl und holt ihn nach, wenn Hypixel ihn in den ersten Sekunden auf einem Server abweist
+        com.shokiteufel.shokimod.handler.EarlyCommands.register();
         // Chat (Teil 3): Copy Chat (Rechtsklick im Chatfenster), Current Chat Display (merkt den Chat) und die Befehle fuer Tab Complete
         com.shokiteufel.shokimod.chat.CopyChat.register();
         // Inventory > Quick search: Knoepfe ueber dem Fenster des Basars und des Auktionshauses

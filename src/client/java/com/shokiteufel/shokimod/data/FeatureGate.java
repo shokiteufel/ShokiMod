@@ -686,6 +686,11 @@ public final class FeatureGate {
         return c.shortenWarp || c.replaceWarpIs;
     }
 
+    /** Misc > Prevent early commands: Hypixels Sperrzeit-Antwort abfangen und den Befehl nachholen - nur wenn es an ist. Braucht den Ort nicht (die Antwort gibt es in jeder Lobby); keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter */
+    public static boolean preventEarlyCommands() {
+        return ModConfig.INSTANCE.misc.preventEarlyCommands;
+    }
+
     /** Misc > Fix item double clicks: jedes gesendete Block-Paket pruefen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean fixDoubleClicks() {
         if (!update263()) return false;

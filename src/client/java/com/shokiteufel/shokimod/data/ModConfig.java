@@ -7875,6 +7875,12 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean replaceWarpIs = false;
 
+        /** Seit 2.13.6, nach SkyHanni ("Prevent Early Command Execution"): siehe {@code EarlyCommands} */
+        @Expose
+        @ConfigOption(name = "Prevent early commands", desc = "Right after joining a server Hypixel rejects some commands. Queues the command and sends it when the cooldown is over. Idea from SkyHanni.")
+        @ConfigEditorBoolean
+        public boolean preventEarlyCommands = false;
+
         @Expose
         @ConfigOption(name = "Fix item double clicks", desc = "Fixes a Hypixel double click on right-clicking a block with a blaze dagger or fishing rod (with autopet). Only the item click is sent.")
         @ConfigEditorBoolean
