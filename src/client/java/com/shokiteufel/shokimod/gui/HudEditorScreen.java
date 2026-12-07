@@ -129,13 +129,14 @@ public class HudEditorScreen extends Screen {
         addRenderableWidget(nextDesign);
 
         showsButton = Button.builder(showsLabel(), button -> {
-            ModConfig.INSTANCE.hud.editorShowsAll = !showsAll();
+            ModConfig.INSTANCE.hud.setEditorMode(mode().next());
             ModConfig.INSTANCE.saveNow();
             button.setMessage(showsLabel());
             rebuildContent();
         }).bounds(width / 2 - 105, height - 54, 103, 20).build();
         showsButton.setTooltip(Tooltip.create(Component.literal(
-                "All panels: place them before switching them on.\nActive only: what is really on screen right now.")));
+                "All panels: place them before switching them on.\nActive only: what is really on screen right now.\n"
+                + "Map active: the active ones that may show on the map you are on (see Areas).")));
         addRenderableWidget(showsButton);
 
         areasButton = Button.builder(areasLabel(), button -> openAreas())
@@ -219,9 +220,10 @@ public class HudEditorScreen extends Screen {
      *
      * Alle: auch die abgeschalteten, damit man sie vorher an ihren Platz legen kann.
      * Nur aktive: was gerade wirklich auf dem Bildschirm steht.
+     * Map active: die aktiven, die auf der Map, auf der man gerade steht, erscheinen duerfen (Wunsch des Users, 7.12.).
      */
-    private boolean showsAll() {
-        return ModConfig.INSTANCE.hud.editorShowsAll;
+    private static ModConfig.HudCategory.EditorShows mode() {
+        return ModConfig.INSTANCE.hud.editorMode();
     }
 
     /**
@@ -258,7 +260,7 @@ public class HudEditorScreen extends Screen {
     }
 
     private Component showsLabel() {
-        return Component.literal(showsAll() ? "Show: All panels" : "Show: Active only");
+        return Component.literal(mode().label);
     }
 
     private void rebuildContent() {
@@ -354,9 +356,8 @@ public class HudEditorScreen extends Screen {
         if (!panel.editable()) return false;
         // Die Kaesten von 26.3 fehlen auch mit "Show: All panels", solange der 26.3-Schalter aus ist: der Editor sieht aus wie vor 2.4.10
         if (panel.from263() && !FeatureGate.update263()) return false;
-        if (panel.visible()) return true;
-        if (!ModConfig.INSTANCE.hud.editorShowsAll) return false;
-        return panel != SafariHud.Panel.NEARBY;
+        // Gefragt wird nur beim Aufbau (Start, Klick auf den Knopf), nie je Bild - "showsHere" kostet hier nichts
+        return mode().shows(panel.visible(), panel.showsHere(), panel == SafariHud.Panel.NEARBY);
     }
 
     private boolean isOver(SafariHud.Panel panel, double mouseX, double mouseY) {

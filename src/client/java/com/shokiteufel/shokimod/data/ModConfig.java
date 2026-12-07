@@ -10663,6 +10663,63 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean editorShowsAll = false;
 
+        /**
+         * Die dritte Wahl des Knopfs "Show" im HUD-Editor (Wunsch des Users, 7.12.: "bei /shoki hud soll es bei Show only Active und Show All noch Show on map active anzeigen"): nur die Kaesten, die an sind
+         * UND auf der Map, auf der man gerade steht, erscheinen duerfen ({@code SafariHud.Panel#showsHere}, also mit den Gebieten aus dem Knopf "Areas"). Gewinnt gegen {@link #editorShowsAll}. Neues Feld,
+         * damit eine alte Datei mit {@code editorShowsAll} unveraendert weiterlaeuft.
+         */
+        @Expose
+        @ConfigOption(name = "Editor map only", desc = "In /shoki hud: only the panels that are on and allowed on the map you are on (see Areas). Beats 'Editor shows'.")
+        @ConfigEditorBoolean
+        public boolean editorMapOnly = false;
+
+        /** Was der HUD-Editor an Kaesten zeigt: die drei Wahlen des Knopfs "Show", in der Reihenfolge, in der der Klick sie durchlaeuft */
+        public enum EditorShows {
+            ACTIVE("Show: Active only"), ALL("Show: All panels"), MAP("Show: Map active");
+
+            public final String label;
+
+            EditorShows(String label) {
+                this.label = label;
+            }
+
+            /** Der Stand nach einem Klick: Active -> All -> Map -> wieder Active */
+            public EditorShows next() {
+                return switch (this) {
+                    case ACTIVE -> ALL;
+                    case ALL -> MAP;
+                    case MAP -> ACTIVE;
+                };
+            }
+
+            /**
+             * Rein: Zeigt der Editor diesen Kasten?
+             *
+             * @param on     der Kasten ist an ({@code SafariHud.Panel#visible})
+             * @param here   der Kasten darf auf der aktuellen Map erscheinen ({@code SafariHud.Panel#showsHere})
+             * @param mobBox ist es der Mob-Kasten? Er haengt an den Mob-Visuals und steht auch bei "All" nur, wenn er an ist
+             */
+            public boolean shows(boolean on, boolean here, boolean mobBox) {
+                return switch (this) {
+                    case ACTIVE -> on;
+                    case ALL -> on || !mobBox;
+                    case MAP -> on && here;
+                };
+            }
+        }
+
+        /** Die gewaehlte Ansicht des Editors: die Map-Wahl gewinnt, dann "All", sonst nur die aktiven */
+        public EditorShows editorMode() {
+            if (editorMapOnly) return EditorShows.MAP;
+            return editorShowsAll ? EditorShows.ALL : EditorShows.ACTIVE;
+        }
+
+        /** Stellt die Ansicht so, dass genau eine der beiden Einstellungen an ist (oder keine bei "Active only") */
+        public void setEditorMode(EditorShows mode) {
+            editorShowsAll = mode == EditorShows.ALL;
+            editorMapOnly = mode == EditorShows.MAP;
+        }
+
         @Expose
         @ConfigOption(name = "Ask before reset", desc = "Asks 'Reset the tracker?' before the Profit or Sea creature tracker is reset, from the panel or the settings. Off: reset right away.")
         @ConfigEditorBoolean
