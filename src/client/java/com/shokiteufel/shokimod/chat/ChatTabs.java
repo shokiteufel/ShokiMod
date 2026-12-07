@@ -40,8 +40,8 @@ import java.util.List;
  *       Einsprung in das Fenster.</li>
  * </ul>
  *
- * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehoert, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen in jedem Reiter
- * ausser DM, damit eine Warnung nicht hinter einem Reiter verschwindet (wie bei Skysoft deren eigene Zeilen); DM zeigt nur, was Spieler privat schrieben ({@link #ownLineVisible}).
+ * <p>Die Art einer Zeile liest {@link ChatLineClassifier}, welche Zeile in welchen Reiter gehoert, {@link ChatTabRouter}. Mitteilungen dieser Mod ("[ShokiMod] ...") stehen
+ * nur in All und NPC (sie sind nicht von einem Spieler geschrieben) und im Custom-Reiter, wenn dort "Other" an ist ({@link #ownLineVisible}); General, Party, Guild und DM zeigen nur ihren Chat.
  *
  * <p>Eigene Funktion unter dem Reiter Chat, also mit dem 26.3-Schalter ({@link FeatureGate#chatTabs()}); von Haus aus aus; nur in SkyBlock.
  */
@@ -157,11 +157,12 @@ public final class ChatTabs {
     }
 
     /**
-     * Rein: Steht eine Mitteilung der Mod ("[ShokiMod] ...") in diesem Reiter? In jedem ausser DM - der Reiter fuer private Nachrichten zeigt nur diese (User, 7.12., Bild: "Shokimod
-     * nachrichten sind aktuell noch im DM tab drinne"). All, General, Party, Guild, NPC und Custom bleiben, wie sie waren.
+     * Rein: Steht eine Mitteilung der Mod ("[ShokiMod] ...") in diesem Reiter? Sie zaehlt wie jede Zeile, die kein Spieler schrieb ({@link ChatLineKind#OTHER}): in All und NPC, im Custom-Reiter
+     * mit "Other", sonst nicht. Wunsch des Users: am 7.12. "Shokimod nachrichten sind aktuell noch im DM tab drinne" (2.13.8: nicht in DM), danach "nur in All und npc klingt gut" (2.13.12). Die
+     * Warnung der Mod steht also im Reiter All - wer in Party oder Guild liest, sieht sie dort nicht.
      */
-    static boolean ownLineVisible(ChatTab tab) {
-        return tab != ChatTab.DIRECT;
+    static boolean ownLineVisible(ChatTab tab, ChatTabRouter.Custom custom) {
+        return ChatTabRouter.visible(tab, ChatLineKind.OTHER, custom);
     }
 
     /** Steht die Zeile in diesem Reiter? Ein Fehler beim Lesen zeigt die Zeile (lieber eine zu viel als eine verschluckte) */
@@ -173,7 +174,7 @@ public final class ChatTabs {
     static boolean visible(ChatTab tab, ChatTabRouter.Custom custom, GuiMessage message) {
         try {
             StyledText line = StyledText.of(message.content());
-            if (line.plain().startsWith(OWN_PREFIX)) return ownLineVisible(tab);
+            if (line.plain().startsWith(OWN_PREFIX)) return ownLineVisible(tab, custom);
             // Eine umgeschriebene Zeile (Player Messages) kennt ihre Art schon: ihre Teile stehen in freier Reihenfolge, ein Muster dafuer waere geraten
             ChatLineKind kind = ChatLineMemory.recall(line.plain());
             if (kind == null) kind = ChatLineClassifier.classify(line, ownName(), ChatPlace.isPrivateIsland(GameState.Server.map));

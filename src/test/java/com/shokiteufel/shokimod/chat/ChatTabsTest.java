@@ -109,12 +109,19 @@ class ChatTabsTest {
     }
 
     @Test
-    void aMessageOfThisModIsInEveryTabExceptDm() {
+    void aMessageOfThisModIsOnlyInAllAndNpc() {
         GuiMessage line = new GuiMessage(0, Component.literal("[ShokiMod] Pest spawn cooldown is over"), null, GuiMessageSource.SYSTEM_CLIENT, null);
-        for (ChatTab tab : ChatTab.values()) {
-            if (tab == ChatTab.DIRECT) assertFalse(ChatTabs.visible(tab, line), tab.name());
-            else assertTrue(ChatTabs.visible(tab, line), tab.name());
-        }
+        assertTrue(ChatTabs.visible(ChatTab.ALL, line));
+        assertTrue(ChatTabs.visible(ChatTab.NPC, line), "kein Spieler hat sie geschrieben");
+        for (ChatTab tab : new ChatTab[] {ChatTab.GENERAL, ChatTab.PARTY, ChatTab.GUILD, ChatTab.DIRECT}) assertFalse(ChatTabs.visible(tab, line), tab.name());
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, line), "Custom zeigt von Haus aus Gilde und Party, nicht Other");
+    }
+
+    @Test
+    void theCustomTabShowsTheModsLinesOnlyWithOther() {
+        GuiMessage line = new GuiMessage(0, Component.literal("[ShokiMod] Pest spawn cooldown is over"), null, GuiMessageSource.SYSTEM_CLIENT, null);
+        assertTrue(ChatTabs.visible(ChatTab.CUSTOM, new ChatTabRouter.Custom(false, false, false, false, false, true), line));
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, new ChatTabRouter.Custom(true, true, true, true, true, false), line));
     }
 
     @Test
@@ -124,8 +131,13 @@ class ChatTabsTest {
     }
 
     @Test
-    void onlyTheDmTabRefusesTheModsOwnLines() {
-        for (ChatTab tab : ChatTab.values()) assertEquals(tab != ChatTab.DIRECT, ChatTabs.ownLineVisible(tab), tab.name());
+    void theModsOwnLinesCountLikeAnyLineNoPlayerWrote() {
+        ChatTabRouter.Custom none = ChatTabRouter.Custom.NONE;
+        for (ChatTab tab : ChatTab.values()) {
+            boolean expected = tab == ChatTab.ALL || tab == ChatTab.NPC;
+            assertEquals(expected, ChatTabs.ownLineVisible(tab, none), tab.name());
+        }
+        assertTrue(ChatTabs.ownLineVisible(ChatTab.CUSTOM, new ChatTabRouter.Custom(false, false, false, false, false, true)));
     }
 
     @Test
