@@ -411,12 +411,15 @@ public class EffectsScreen extends Screen {
             }).bounds(left + gridWidth() - 20, barY, 20, 20).build());
         }
 
+        // Die Schalter unten: Open /effects, Enabled, Show panel, Sound - rechts Done; die Breiten richten sich nach dem Platz (EffectsBar)
+        int gap = EffectsBar.gap(narrow());
+        int[] barWidths = EffectsBar.widths(gridWidth(), narrow());
+        int openW = barWidths[EffectsBar.OPEN];
+        int enabledW = barWidths[EffectsBar.ENABLED];
+        int panelW = barWidths[EffectsBar.PANEL];
+        int soundW = barWidths[EffectsBar.SOUND];
+        int doneW = barWidths[EffectsBar.DONE];
         // Oeffnet /effects, damit die Mod es liest - ohne den Befehl selbst zu tippen
-        int gap = narrow() ? 4 : 6;
-        int openW = narrow() ? 92 : 110;
-        int enabledW = narrow() ? 76 : 90;
-        int soundW = narrow() ? 52 : 70;
-        int doneW = narrow() ? 56 : 80;
         addRenderableWidget(Button.builder(Component.literal("Open /effects"), button -> {
             if (minecraft != null && minecraft.getConnection() != null) {
                 minecraft.setScreenAndShow(null);
@@ -433,6 +436,17 @@ public class EffectsScreen extends Screen {
                     rebuild();
                 }).bounds(left + openW + gap, height - 28, enabledW, 20).build());
 
+        // Den Kasten mit den Zeiten an und aus (dieselbe Wahl wie "Show panel" im Menue) - ohne dass man /shoki hud oder das Menue oeffnen muss
+        boolean panelOn = ModConfig.INSTANCE.effects.showHud;
+        addRenderableWidget(withTip(Button.builder(
+                Component.literal(EffectsBar.panelLabel(panelW, panelOn)).withStyle(panelOn ? ChatFormatting.GREEN : ChatFormatting.RED),
+                button -> {
+                    ModConfig.INSTANCE.effects.showHud = !ModConfig.INSTANCE.effects.showHud;
+                    ModConfig.INSTANCE.saveNow();
+                    rebuild();
+                }).bounds(left + openW + gap + enabledW + gap, height - 28, panelW, 20).build(),
+                "Shows or hides the panel with the remaining times on screen. Move it with /shoki hud. The panel only shows while Enabled is on."));
+
         // Der Ton des Alarms: eine eigene Datei aus config/shokimod/sounds, leer heisst stumm
         boolean hasSound = ModConfig.INSTANCE.effects.sound != null && !ModConfig.INSTANCE.effects.sound.isBlank();
         addRenderableWidget(Button.builder(
@@ -445,7 +459,7 @@ public class EffectsScreen extends Screen {
                                 picked -> ModConfig.INSTANCE.effects.sound = picked,
                                 1.0f));
                     }
-                }).bounds(left + openW + gap + enabledW + gap, height - 28, soundW, 20).build());
+                }).bounds(left + openW + gap + enabledW + gap + panelW + gap, height - 28, soundW, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
                 .bounds(left + gridWidth() - doneW, height - 28, doneW, 20).build());
