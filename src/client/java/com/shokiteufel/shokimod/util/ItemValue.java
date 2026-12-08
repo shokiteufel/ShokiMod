@@ -59,7 +59,12 @@ public final class ItemValue {
      * einen eigenen Auftrag: Dort geht es allein darum, wen man überbieten oder unterbieten muss.
      */
     public record BazaarPrice(double instantSell, double sellOrder,
-                              double cheapestOffer, double highestBid, BazaarBook bids) {
+                              double cheapestOffer, double highestBid, BazaarBook bids, long weekSold) {
+
+        /** Ohne die Wochenmenge: dann ist unbekannt, ob in die Aufträge verkauft wird ({@link BuyOrderPrice}) */
+        public BazaarPrice(double instantSell, double sellOrder, double cheapestOffer, double highestBid, BazaarBook bids) {
+            this(instantSell, sellOrder, cheapestOffer, highestBid, bids, -1L);
+        }
 
         /** Ohne die einzelnen Aufträge: eine Menge bringt dann je Stück dasselbe wie eines */
         public BazaarPrice(double instantSell, double sellOrder, double cheapestOffer, double highestBid) {
@@ -472,7 +477,7 @@ public final class ItemValue {
     static BazaarPrice combine(long[] live, double offerExact, double bidExact, BazaarBook bids) {
         double offer = offerExact > 0 ? offerExact : live[0];
         double bid = bidExact > 0 ? bidExact : live[1];
-        return new BazaarPrice(bids == null ? live[1] : bids.top(), live[0], offer, bid, bids);
+        return new BazaarPrice(bids == null ? live[1] : bids.top(), live[0], offer, bid, bids, live.length > 2 ? live[2] : -1L);
     }
 
     /** Der oberste Eintrag einer Seite des Auftragsbuchs, sonst der Rückfallwert */
@@ -513,7 +518,9 @@ public final class ItemValue {
             double guenstigstes = ersterPreis(product, "buy_summary", sellOrder);
             double hoechster = ersterPreis(product, "sell_summary", instantSell);
             if (instantSell > 0 || sellOrder > 0) {
-                out.put(id, new BazaarPrice(instantSell, sellOrder, guenstigstes, hoechster, bids));
+                // In sieben Tagen in die Kaufaufträge verkauft: sagt, ob ein Auftrag überhaupt bedient wird
+                long weekSold = status.has("sellMovingWeek") ? status.get("sellMovingWeek").getAsLong() : -1L;
+                out.put(id, new BazaarPrice(instantSell, sellOrder, guenstigstes, hoechster, bids, weekSold));
             }
         }
         return out;

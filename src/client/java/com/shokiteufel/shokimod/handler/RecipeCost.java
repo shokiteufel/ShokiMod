@@ -4,8 +4,8 @@ import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
+import com.shokiteufel.shokimod.util.BuyOrderPrice;
 import com.shokiteufel.shokimod.util.CraftProfitData;
-import com.shokiteufel.shokimod.util.ItemValue;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,7 +30,8 @@ import java.util.Map;
  * Rezept ("für alle Crafts, nicht nur der im Screen"). Das richtige Handwerkstisch-Fenster ("Craft Item") ist keines: dort liegt auf Platz 23 das Ergebnis, kein Tisch.
  *
  * <p>Die Preise kommen aus {@link CraftProfitData#buyPrice} - dieselben wie in der Craft-Profit-Liste: Insta Buy das gewichtete Mittel (man arbeitet sich durch mehrere
- * Angebote), Buy Order das höchste offene Gebot (das man überbieten muss); wo der Basar nichts führt, das niedrigste BIN. Eigene Funktion, keine der 26.3-Umstellung:
+ * Angebote), Buy Order das höchste offene Gebot (das man überbieten muss) - wird in die Gebote nicht verkauft, der günstigere Weg aus Selbstherstellen und Sofortkauf
+ * ({@link BuyOrderPrice}); wo der Basar nichts führt, das niedrigste BIN. Eigene Funktion, keine der 26.3-Umstellung:
  * gefragt wird nur der eigene Schalter ({@link FeatureGate#recipeCost()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze gefüllt sind, danach alle zehn Ticks.
  */
 public final class RecipeCost {
@@ -55,8 +56,12 @@ public final class RecipeCost {
     public record Recipe(String title, List<Ingredient> ingredients, int yield) {
     }
 
-    /** Eine Zeile der Rechnung: die Zutat, der Preis je Stück (0: keiner) und der Preis des ganzen Stapels */
-    public record Line(Ingredient ingredient, long unit, long total) {
+    /** Eine Zeile der Rechnung: die Zutat, der Preis je Stück (0: keiner), der Preis des ganzen Stapels und woher der Preis stammt */
+    public record Line(Ingredient ingredient, long unit, long total, BuyOrderPrice.Via via) {
+        public Line(Ingredient ingredient, long unit, long total) {
+            this(ingredient, unit, total, BuyOrderPrice.Via.MARKET);
+        }
+
         public boolean priced() {
             return unit > 0;
         }
@@ -75,15 +80,28 @@ public final class RecipeCost {
     interface Prices {
         /** Der Preis je Stück, 0 oder weniger: unbekannt */
         long unit(String id, boolean instantBuy);
+
+        /** Der Preis je Stück samt Herkunft, wenn man {@code amount} Stück braucht */
+        default BuyOrderPrice.Price buy(String id, boolean instantBuy, long amount) {
+            return new BuyOrderPrice.Price(unit(id, instantBuy), BuyOrderPrice.Via.MARKET);
+        }
     }
 
     /** Alle Kennungen, unter denen der Basar das Stück führen könnte, der Reihe nach - die erste mit einem Preis gilt */
-    static Prices prices = (id, instant) -> {
-        for (String candidate : SkyBlockItems.priceCandidates(id)) {
-            long price = CraftProfitData.buyPrice(candidate, instant);
-            if (price > 0) return price;
+    static Prices prices = new Prices() {
+        @Override
+        public long unit(String id, boolean instantBuy) {
+            return buy(id, instantBuy, 1).unit();
         }
-        return 0L;
+
+        @Override
+        public BuyOrderPrice.Price buy(String id, boolean instantBuy, long amount) {
+            for (String candidate : SkyBlockItems.priceCandidates(id)) {
+                BuyOrderPrice.Price price = CraftProfitData.buy(candidate, instantBuy, amount);
+                if (price.unit() > 0) return price;
+            }
+            return new BuyOrderPrice.Price(0L, BuyOrderPrice.Via.MARKET);
+        }
     };
 
     private static Object openScreen = null;
@@ -147,9 +165,11 @@ public final class RecipeCost {
         long total = 0L;
         boolean complete = true;
         for (Ingredient ingredient : ingredients) {
-            long unit = ingredient.id() == null ? 0L : Math.max(0L, source.unit(ingredient.id(), instantBuy));
+            BuyOrderPrice.Price price = ingredient.id() == null ? new BuyOrderPrice.Price(0L, BuyOrderPrice.Via.MARKET)
+                    : source.buy(ingredient.id(), instantBuy, Math.max(1, ingredient.count()));
+            long unit = Math.max(0L, price.unit());
             long sum = unit * Math.max(1, ingredient.count());
-            lines.add(new Line(ingredient, unit, sum));
+            lines.add(new Line(ingredient, unit, sum, price.via()));
             if (unit > 0) total += sum;
             else complete = false;
         }
@@ -198,7 +218,8 @@ public final class RecipeCost {
         // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden (nur, solange ein Rezept offen ist)
         if (recipe != null && ++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
-            ItemValue.prefetch();
+            // Die Rezepte gehören dazu (sie holen auch die Preise): Wo ein Kaufauftrag nicht bedient wird, zählt das Selbstherstellen
+            CraftProfitData.prefetch();
         }
         if ((recipe != null || notARecipe) && ++ticks < TICKS_BETWEEN_READS) return;
         ticks = 0;
@@ -256,7 +277,7 @@ public final class RecipeCost {
         }
         notARecipe = false;
         boolean first = recipe == null;
-        if (first) ItemValue.prefetch();
+        if (first) CraftProfitData.prefetch();
         recipe = new Recipe(BazaarHelpers.clean(title), List.copyOf(ingredients), Math.max(1, result.getCount()));
         if (!logged) {
             logged = true;

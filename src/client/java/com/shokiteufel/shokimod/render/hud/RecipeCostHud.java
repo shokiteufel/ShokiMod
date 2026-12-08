@@ -5,6 +5,7 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.ItemSearch;
 import com.shokiteufel.shokimod.handler.RecipeCost;
 import com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor;
+import com.shokiteufel.shokimod.util.BuyOrderPrice;
 import com.shokiteufel.shokimod.util.ItemValue;
 
 import net.minecraft.client.Minecraft;
@@ -63,7 +64,7 @@ public final class RecipeCostHud {
     static List<Entry> entries(RecipeCost.Cost cost, boolean loading) {
         List<Entry> out = new ArrayList<>(cost.lines().size() + 3);
         for (RecipeCost.Line line : cost.lines()) {
-            out.add(new Entry(labelOf(line.ingredient()), line.priced() ? ItemValue.format(line.total()) : "?", line.priced() ? HudColours.GOLD : HudColours.RED));
+            out.add(new Entry(labelOf(line.ingredient()), line.priced() ? ItemValue.format(line.total()) + noteOf(line.via()) : "?", line.priced() ? HudColours.GOLD : HudColours.RED));
         }
         // Eine Summe mit einem Fragezeichen: Es fehlt ein Preis, die Zahl ist also zu klein - das muss dranstehen
         String total = ItemValue.format(cost.total()) + (cost.complete() ? "" : "+?");
@@ -73,6 +74,15 @@ public final class RecipeCostHud {
         }
         if (loading) out.add(new Entry("Loading prices...", "", HudColours.GRAY));
         return out;
+    }
+
+    /** Woher der Preis kommt, wenn nicht aus der gewählten Preisart: Der Kaufauftrag würde nicht bedient (siehe {@link BuyOrderPrice}) - das muss an der Zahl stehen */
+    static String noteOf(BuyOrderPrice.Via via) {
+        return switch (via) {
+            case CRAFT -> " §7(craft)";
+            case OFFER -> " §7(instant)";
+            case MARKET -> "";
+        };
     }
 
     /** Menge und Name einer Zutat, wie sie links in ihrer Zeile stehen: die Menge grau, der Name in seiner Farbe. Der Klick auf diesen Text sucht die Zutat ({@link ItemSearch}) */

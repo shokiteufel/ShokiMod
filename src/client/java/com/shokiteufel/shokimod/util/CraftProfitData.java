@@ -262,7 +262,7 @@ public final class CraftProfitData {
             for (int i = 0; i < r.ids().length; i++) {
                 String id = r.ids()[i];
                 int menge = r.counts()[i];
-                long stueck = buyPrice(id, instantBuy);
+                long stueck = buy(id, instantBuy, menge).unit();
                 teile.add(new Part(id, nameOf(id), menge, Math.max(0L, stueck)));
                 // Ohne Preis lässt sich die Fusion nicht bewerten. Sie fällt nicht
                 // weg - man will sie ja trotzdem sehen -, aber ihre Zahl ist dann
@@ -350,7 +350,7 @@ public final class CraftProfitData {
             if (!suche.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(suche)
                     && !teilName.toLowerCase(Locale.ROOT).contains(suche)) continue;
 
-            long stueck = buyPrice(eins, instantBuy);
+            long stueck = buy(eins, instantBuy, BOOKS_PER_FIVE).unit();
             long verkauf = sellPrice(fuenf, instantSell, true);
             boolean vollstaendig = stueck > 0 && verkauf > 0;
             long kosten = stueck * BOOKS_PER_FIVE;
@@ -408,6 +408,60 @@ public final class CraftProfitData {
         }
         Double bin = ItemValue.LOWEST_BIN.get(id);
         return bin != null && bin > 0 ? Math.round(bin) : 0;
+    }
+
+    /**
+     * Was ein Stück kostet, wenn man {@code amount} Stück braucht: Sofortkauf wie {@link #buyPrice}; beim Kaufauftrag zählt dieser nur, wenn auch jemand in die Aufträge verkauft
+     * ({@link BuyOrderPrice}).
+     */
+    public static BuyOrderPrice.Price buy(String id, boolean instant, long amount) {
+        if (instant) return new BuyOrderPrice.Price(buyPrice(id, true), BuyOrderPrice.Via.MARKET);
+        return BuyOrderPrice.of(id, amount, LIVE_MARKET);
+    }
+
+    private static final BuyOrderPrice.Market LIVE_MARKET = new BuyOrderPrice.Market() {
+        @Override
+        public long bid(String id) {
+            return buyPrice(id, false);
+        }
+
+        @Override
+        public long offer(String id) {
+            // Nur Basar-Ware hat eine Wochenmenge - was hier gefragt wird, steht also dort
+            return buyPrice(id, true);
+        }
+
+        @Override
+        public long weekSold(String id) {
+            long[] live = BazaarLive.priceOf(id);
+            if (live != null && live.length > 2) return live[2];
+            ItemValue.BazaarPrice bazaar = ItemValue.BAZAAR.get(id);
+            return bazaar == null ? -1L : bazaar.weekSold();
+        }
+
+        @Override
+        public List<BuyOrderPrice.Craft> crafts(String id) {
+            return craftsFor(id);
+        }
+    };
+
+    /** Die Rezepte des Handwerkstisches nach ihrem Ergebnis, aus der zuletzt gesehenen Liste gebaut */
+    private static volatile List<Recipe> indexed = null;
+    private static volatile Map<String, List<BuyOrderPrice.Craft>> craftIndex = Map.of();
+
+    private static List<BuyOrderPrice.Craft> craftsFor(String id) {
+        List<Recipe> current = recipes;
+        if (current != indexed) {
+            Map<String, List<BuyOrderPrice.Craft>> built = new HashMap<>();
+            for (Recipe r : current) {
+                // Die Forge braucht Stunden - das ist kein Ersatz für einen Kauf
+                if (FORGE.equals(r.type())) continue;
+                built.computeIfAbsent(r.result(), k -> new ArrayList<>(1)).add(new BuyOrderPrice.Craft(r.ids(), r.counts(), r.amount()));
+            }
+            craftIndex = built;
+            indexed = current;
+        }
+        return craftIndex.getOrDefault(id, List.of());
     }
 
     /**

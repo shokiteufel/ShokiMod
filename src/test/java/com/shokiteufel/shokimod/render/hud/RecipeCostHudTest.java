@@ -16,6 +16,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Der Kasten von Recipe cost: was in ihm steht, wo er steht und wo der Knopf sitzt */
 class RecipeCostHudTest {
 
+    @Test
+    void aPriceFromAnotherSourceSaysSo() {
+        RecipeCost.Cost cost = new RecipeCost.Cost(List.of(
+                new RecipeCost.Line(ingredient("Enchanted Ink Puddle", "§9", 8), 31_131_840, 249_054_720, com.shokiteufel.shokimod.util.BuyOrderPrice.Via.CRAFT),
+                new RecipeCost.Line(ingredient("Rare Thing", "§9", 1), 5_000, 5_000, com.shokiteufel.shokimod.util.BuyOrderPrice.Via.OFFER)),
+                249_059_720, true, 1);
+
+        assertTrue(RecipeCostHud.entries(cost, false).get(0).value().endsWith(" §7(craft)"));
+        assertTrue(RecipeCostHud.entries(cost, false).get(1).value().endsWith(" §7(instant)"));
+    }
+
     private static RecipeCost.Ingredient ingredient(String name, String colour, int count) {
         return new RecipeCost.Ingredient("ID", name, colour, count);
     }
