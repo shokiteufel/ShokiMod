@@ -63,6 +63,11 @@ public final class SeaCreatures {
                     "^You\\'ve discovered a Guardian Defender of the sea\\.$"),
             neu("Deep Sea Protector", "EPIC", 0xAA00AA, false,
                     "^You have awoken the Deep Sea Protector, prepare for a battle\\!$"),
+            // Die zwei vom Hub: Wortlaut und Seltenheit aus Bildern des Users (Chat-Zeile und Bestiary-Karte, 8.12.2026)
+            neu("Outpost Protector", "EPIC", 0xAA00AA, false,
+                    "^You have awoken the Outpost Protector, prepare for a battle\\!$"),
+            neu("Hub Guardian", "LEGENDARY", 0xFFAA00, true,
+                    "^You\\'ve discovered a Hub Guardian of the sea\\.$"),
             neu("Agarimoo", "RARE", 0x5555FF, false,
                     "^Your Chumcap Bucket trembles, it\\'s an Agarimoo\\.$"),
             neu("Inkling", "UNCOMMON", 0x55FF55, false,
@@ -323,6 +328,8 @@ public final class SeaCreatures {
         region("Dwarven Mines|Abandoned Quarry", "Small Mithril Grubber", "Medium Mithril Grubber",
                 "Large Mithril Grubber", "Bloated Mithril Grubber");
         region("Mushroom Desert", "Oasis Sheep");
+        // Bestiary-Karte: "Island: Hub"
+        region("Hub", "Outpost Protector", "Hub Guardian");
     }
 
     /**

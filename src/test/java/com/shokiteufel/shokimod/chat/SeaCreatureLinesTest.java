@@ -171,6 +171,21 @@ class SeaCreatureLinesTest {
     }
 
     @Test
+    void theTwoHubCreaturesAreShortened() {
+        Way way = new Way(fishing(f -> f.shortenFishingMessage = true));
+        assertEquals(normal("§9You caught an §5Outpost Protector§9!"), shown(way.line("§eYou have awoken the Outpost Protector, prepare for a battle!", 20)));
+        assertEquals(normal("§9You caught a §6Hub Guardian§9!"), shown(way.line("§aYou've discovered a Hub Guardian of the sea.", 20)));
+    }
+
+    @Test
+    void theTwoHubCreaturesOnlyLiveOnTheHub() {
+        for (String name : new String[]{"Outpost Protector", "Hub Guardian"}) {
+            assertTrue(SeaCreatures.availableIn(name, "Hub"), name);
+            assertFalse(SeaCreatures.availableIn(name, "Crimson Isle"), name);
+        }
+    }
+
+    @Test
     void theArticleIsAOrAn() {
         assertEquals("a ", SeaCreatureLines.articleOf("Squid"));
         assertEquals("an ", SeaCreatureLines.articleOf("Inkling"));
