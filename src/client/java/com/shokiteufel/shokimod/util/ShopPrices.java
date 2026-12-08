@@ -41,9 +41,14 @@ public final class ShopPrices implements ShopValue.Prices {
      * -1, wenn nichts gilt.
      */
     static double pick(boolean sellOffer, boolean includeAuction, BazaarPrice bazaar, Double bin) {
+        return pick(sellOffer, includeAuction, bazaar, bin, 1);
+    }
+
+    /** Wie {@link #pick(boolean, boolean, BazaarPrice, Double)}; der Sofortverkauf zählt je Stück im Mittel für {@code amount} Stück */
+    static double pick(boolean sellOffer, boolean includeAuction, BazaarPrice bazaar, Double bin, long amount) {
         if (bazaar != null) {
-            double chosen = sellOffer ? bazaar.sellOrder() : bazaar.instantSell();
-            double other = sellOffer ? bazaar.instantSell() : bazaar.sellOrder();
+            double chosen = sellOffer ? bazaar.sellOrder() : bazaar.instantSellFor(amount);
+            double other = sellOffer ? bazaar.instantSellFor(amount) : bazaar.sellOrder();
             double price = chosen > 0 ? chosen : other;
             if (price > 0) return price;
         }
@@ -53,10 +58,15 @@ public final class ShopPrices implements ShopValue.Prices {
 
     @Override
     public double valueOfItem(List<String> candidates) {
+        return valueOfStack(candidates, 1);
+    }
+
+    @Override
+    public double valueOfStack(List<String> candidates, long amount) {
         ItemValue.SellMode mode = sellOffer ? ItemValue.SellMode.SELL_ORDER : ItemValue.SellMode.INSTANT_SELL;
         // Rough und Flawed Edelsteine: aus dem Fine-Preis, wie im Profit Tracker (seit 2.9.14). Ihr eigener Kurs ist zu dünn gehandelt - ein Rough Sapphire stand mit 19,7 Coins
         // im Sofortkauf, obwohl aus dem Fine-Preis 4,4 folgen -, und Hypixels "Sell Sacks Now" rechnet die Edelsteine als Fine
-        return priceAcross(candidates, includeAuction, sellOffer, ItemValue::bazaarPrice, ItemValue.LOWEST_BIN::get, id -> ItemValue.gemFromFine(id, mode));
+        return priceAcross(candidates, includeAuction, sellOffer, ItemValue::bazaarPrice, ItemValue.LOWEST_BIN::get, id -> ItemValue.gemFromFine(id, mode, amount), amount);
     }
 
     /**
@@ -67,12 +77,18 @@ public final class ShopPrices implements ShopValue.Prices {
      */
     static double priceAcross(List<String> candidates, boolean includeAuction, boolean sellOffer, Function<String, BazaarPrice> bazaarOf, Function<String, Double> binOf,
                               ToDoubleFunction<String> gemOf) {
+        return priceAcross(candidates, includeAuction, sellOffer, bazaarOf, binOf, gemOf, 1);
+    }
+
+    /** Wie oben, je Stück im Mittel für {@code amount} Stück */
+    static double priceAcross(List<String> candidates, boolean includeAuction, boolean sellOffer, Function<String, BazaarPrice> bazaarOf, Function<String, Double> binOf,
+                              ToDoubleFunction<String> gemOf, long amount) {
         if (candidates == null) return -1;
         for (String id : candidates) {
             if (id == null || id.isBlank()) continue;
             double gem = gemOf.applyAsDouble(id);
             if (gem > 0) return gem;
-            double price = pick(sellOffer, false, bazaarOf.apply(id), null);
+            double price = pick(sellOffer, false, bazaarOf.apply(id), null, amount);
             if (price > 0) return price;
         }
         if (includeAuction) {

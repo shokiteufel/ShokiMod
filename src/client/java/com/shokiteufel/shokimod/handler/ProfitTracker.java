@@ -111,7 +111,7 @@ public final class ProfitTracker {
             cfg().totalCounts.merge(itemId, amount, Integer::sum);
             // Der Tag merkt sich, was der Fund zum Preis von jetzt wert ist - der bleibt im Log stehen. Ohne Preis kommt nichts dazu;
             // beim Abschluss des Tages gilt für so eine Ware der Preis von dann (frozenCoins)
-            double unit = unitPrice(itemId);
+            double unit = unitPrice(itemId, amount);
             if (unit > 0) cfg().dayCoins.merge(itemId, unit * amount, Double::sum);
             counted = true;
             // Die Namensfarbe wird nur im Augenblick des Fundes gesehen - festhalten,
@@ -451,7 +451,7 @@ public final class ProfitTracker {
             if (old != null) cfg().dayCoins.put(itemId, old * after / before);
             return;
         }
-        double unit = unitPrice(itemId);
+        double unit = unitPrice(itemId, after - before);
         if (unit > 0) cfg().dayCoins.merge(itemId, unit * (after - before), Double::sum);
     }
 
@@ -471,7 +471,7 @@ public final class ProfitTracker {
                 out.put(entry.getKey(), Math.round(known));
                 continue;
             }
-            double unit = unitPrice(entry.getKey());
+            double unit = unitPrice(entry.getKey(), count);
             if (unit > 0) out.put(entry.getKey(), Math.round(unit * count));
         }
         return out;
@@ -875,6 +875,14 @@ public final class ProfitTracker {
      * wählt und das Feld leer lässt, sieht weiter den Marktpreis statt einer Null.
      */
     public static double unitPrice(String itemId) {
+        return unitPrice(itemId, 1);
+    }
+
+    /**
+     * Wie {@link #unitPrice(String)}, je Stück im Mittel für {@code amount} Stück: Beim Sofortverkauf reicht der höchste Auftrag nur für seine Menge, der Rest geht an billigere.
+     * Eine Menge unter null (Verbrauch) zählt mit ihrem Betrag.
+     */
+    public static double unitPrice(String itemId, long amount) {
         if (CHEST_COINS.equals(itemId) || SPAWN_COINS.equals(itemId)) return 1.0;
         // Die abgeschnittene Menge einer Sack-Meldung, die keine Zeile belegt: unbekannte Ware, kein Preis (steht ohne Wert im Kasten)
         if (ItemChanges.UNGEKLAERT.equals(itemId)) return -1;
@@ -912,7 +920,7 @@ public final class ProfitTracker {
             if (einser <= 0) einser = Math.round(auctionPet(art, rarity, "1"));
             return einser > 0 && einser < preis ? preis - einser : preis;
         }
-        return ItemValue.trackedUnitPrice(itemId, modeOf(itemId));
+        return ItemValue.trackedUnitPrice(itemId, modeOf(itemId), Math.abs(amount));
     }
 
     /** Der niedrigste Auktionspreis eines Pets: LVL_<Stufe>_<SELTENHEIT>_<ART>, oder -1 */
@@ -971,7 +979,7 @@ public final class ProfitTracker {
         if (tag == null || count == 0) return 0;
         Long frozen = tag.coins.get(itemId);
         if (frozen != null) return frozen;
-        double unit = unitPrice(itemId);
+        double unit = unitPrice(itemId, count);
         return unit > 0 ? unit * count : 0;
     }
 
@@ -1041,7 +1049,7 @@ public final class ProfitTracker {
             if (count == 0 || (count < 0 && !mayBeNegative(itemId))) continue;
             if (pickedOnly != listed.contains(itemId)) continue;
 
-            double unit = unitPrice(itemId);
+            double unit = unitPrice(itemId, count);
             out.add(new Row(itemId, nameOf(itemId), count, unit > 0 ? unit * count : 0,
                     unit > 0, modeOf(itemId)));
         }

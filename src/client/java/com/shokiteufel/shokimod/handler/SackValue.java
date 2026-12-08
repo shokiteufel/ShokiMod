@@ -7,6 +7,7 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.util.BazaarIds;
 import com.shokiteufel.shokimod.util.ItemValue;
 import com.shokiteufel.shokimod.util.ShopPrices;
+import com.shokiteufel.shokimod.util.ShopValue;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -68,6 +69,26 @@ public final class SackValue {
     @FunctionalInterface
     interface Prices {
         double unit(List<String> ids);
+
+        /** Je Stück im Mittel, wenn man {@code amount} Stück verkauft; ohne eigene Rechnung dasselbe wie für eines */
+        default double unit(List<String> ids, long amount) {
+            return unit(ids);
+        }
+    }
+
+    /** Die echten Preise: mit der Menge, denn beim Sofortverkauf reicht der höchste Auftrag nur für seine */
+    static Prices pricesFrom(ShopValue.Prices shop) {
+        return new Prices() {
+            @Override
+            public double unit(List<String> ids) {
+                return shop.valueOfItem(ids);
+            }
+
+            @Override
+            public double unit(List<String> ids, long amount) {
+                return shop.valueOfStack(ids, amount);
+            }
+        };
     }
 
     private static Object openScreen = null;
@@ -140,7 +161,7 @@ public final class SackValue {
         for (Stack stack : stacks) {
             if (stack.amount() <= 0) continue;
             stored++;
-            double unit = prices.unit(stack.ids());
+            double unit = prices.unit(stack.ids(), stack.amount());
             if (unit <= 0) {
                 unpriced++;
                 continue;
@@ -159,7 +180,7 @@ public final class SackValue {
         if (!active()) return null;
         ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sacks.sackValue;
         ShopPrices prices = ShopPrices.forSacks(c.mode == ModConfig.SackValueMode.SELL_ORDER);
-        return rank(stacks, prices::valueOfItem, c.entries);
+        return rank(stacks, pricesFrom(prices), c.entries);
     }
 
     // ------------------------------------------------------------------ Tick

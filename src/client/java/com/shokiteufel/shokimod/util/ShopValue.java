@@ -115,6 +115,11 @@ public final class ShopValue {
         /** Der Wert eines Stücks, aus den Kennungen (Basar, sonst niedrigste BIN) */
         double valueOfItem(List<String> candidates);
 
+        /** Je Stück im Mittel, wenn man {@code amount} Stück verkauft; ohne eigene Rechnung dasselbe wie für eines */
+        default double valueOfStack(List<String> candidates, long amount) {
+            return valueOfItem(candidates);
+        }
+
         /** Der Wert eines Rohstoffs aus einer Kostenzeile, nach seinem Namen */
         double valueOfName(String name);
     }

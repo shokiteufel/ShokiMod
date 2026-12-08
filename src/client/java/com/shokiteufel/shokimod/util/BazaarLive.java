@@ -72,6 +72,8 @@ public final class BazaarLive {
      * Deshalb liegen die beiden Zahlen hier ein zweites Mal genau daneben.
      */
     private static volatile Map<String, double[]> tops = Map.of();
+    /** Die Kaufaufträge je Ware: Aus ihnen kommt, was der Sofortverkauf einer Menge bringt */
+    private static volatile Map<String, BazaarBook> books = Map.of();
     private static volatile long fetchedAt = 0L;
     private static volatile long interestedAt = 0L;
     private static volatile long attemptedAt = 0L;
@@ -146,6 +148,11 @@ public final class BazaarLive {
         if (!fresh()) return 0.0;
         double[] p = tops.get(bazaarId);
         return p == null ? 0.0 : p[0];
+    }
+
+    /** Die Kaufaufträge einer Ware, oder null ohne frischen Stand oder ohne Aufträge */
+    static BazaarBook bidsOf(String bazaarId) {
+        return fresh() ? books.get(bazaarId) : null;
     }
 
     /** Der höchste Auftrag auf die Nachkommastelle genau - 0, wenn nichts da ist */
@@ -254,6 +261,7 @@ public final class BazaarLive {
             // einziges erneutes Holen
             Map<String, long[]> frisch = new HashMap<>(4096);
             Map<String, double[]> genau = new HashMap<>(4096);
+            Map<String, BazaarBook> aufträge = new HashMap<>(4096);
             for (String id : produkte.keySet()) {
                 JsonObject eintrag = produkte.getAsJsonObject(id);
                 if (eintrag == null) continue;
@@ -261,11 +269,10 @@ public final class BazaarLive {
                 if (stand == null) continue;
                 // Die Spitze des Auftragsbuchs, beide Seiten.
                 //
-                // quick_status liefert gewichtete Mittel über viele Aufträge. Für
-                // "jetzt kaufen" oder "jetzt verkaufen" ist das richtig - man arbeitet
-                // sich ohnehin durch mehrere. Für einen eigenen Auftrag ist es falsch:
-                // Dort zählt allein, wen man überbieten oder unterbieten muss, und
-                // das ist der oberste Eintrag.
+                // quick_status liefert gewichtete Mittel über viele Aufträge. Für den
+                // Sofortverkauf taugt das nicht (siehe BazaarBook), er kommt aus den
+                // Aufträgen selbst. Für einen eigenen Auftrag zählt allein, wen man
+                // überbieten oder unterbieten muss, und das ist der oberste Eintrag.
                 //
                 // Beim Gold Lotus lagen zwischen beidem 53.966 und 555.555 - das
                 // Zwanzigfache. Ein Kaufauftrag zu 53.966 wird nie bedient, solange
@@ -282,8 +289,10 @@ public final class BazaarLive {
                 genau.put(id, new double[]{angebotGenau, auftragGenau});
                 long kaufen = Math.round(stand.get("buyPrice") == null ? 0
                         : stand.get("buyPrice").getAsDouble());
-                long verkaufen = Math.round(stand.get("sellPrice") == null ? 0
-                        : stand.get("sellPrice").getAsDouble());
+                double mittel = stand.get("sellPrice") == null ? 0 : stand.get("sellPrice").getAsDouble();
+                BazaarBook buch = BazaarBook.read(eintrag, mittel);
+                if (buch != null) aufträge.put(id, buch);
+                long verkaufen = Math.round(buch == null ? mittel : buch.top());
                 // Was in sieben Tagen über die Theke ging. Einen Tageswert führt
                 // Hypixel nicht - die Woche ist das Feinste, was zu haben ist
                 long wocheVerkauft = stand.get("sellMovingWeek") == null ? 0
@@ -300,6 +309,7 @@ public final class BazaarLive {
 
             prices = Map.copyOf(frisch);
             tops = Map.copyOf(genau);
+            books = Map.copyOf(aufträge);
             fetchedAt = System.currentTimeMillis();
             fetchCount++;
             lastError = null;

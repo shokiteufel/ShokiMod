@@ -135,8 +135,9 @@ public class ProfitItemScreen extends Screen {
     }
 
     private static double worth(String itemId) {
-        double unit = ProfitTracker.unitPrice(itemId);
-        return unit > 0 ? unit * ProfitTracker.countOf(itemId) : 0;
+        int count = ProfitTracker.countOf(itemId);
+        double unit = ProfitTracker.unitPrice(itemId, count);
+        return unit > 0 ? unit * count : 0;
     }
 
     private int rowsPerPage() {

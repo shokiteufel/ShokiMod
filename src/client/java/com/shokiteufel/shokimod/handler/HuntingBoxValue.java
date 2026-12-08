@@ -241,7 +241,7 @@ public final class HuntingBoxValue {
         ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         ShopPrices prices = new ShopPrices(c.mode == ModConfig.SackValueMode.SELL_ORDER);
         synchronized (pages) {
-            return report(stacks, pages, totalPages, System.currentTimeMillis(), prices::valueOfItem);
+            return report(stacks, pages, totalPages, System.currentTimeMillis(), SackValue.pricesFrom(prices));
         }
     }
 
@@ -415,8 +415,8 @@ public final class HuntingBoxValue {
         try {
             SackValue.Stack shard = stackOf(stack, -1);
             if (shard != null) {
-                double instant = new ShopPrices(false).valueOfItem(shard.ids());
-                double order = new ShopPrices(true).valueOfItem(shard.ids());
+                double instant = new ShopPrices(false).valueOfStack(shard.ids(), shard.amount());
+                double order = new ShopPrices(true).valueOfStack(shard.ids(), shard.amount());
                 List<Component> text = new ArrayList<>(3);
                 for (String line : tooltipLines(shard.amount(), instant, order)) text.add(Component.literal(line));
                 built = text;

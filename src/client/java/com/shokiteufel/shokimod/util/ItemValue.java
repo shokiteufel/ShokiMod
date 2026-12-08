@@ -54,25 +54,30 @@ public final class ItemValue {
     /**
      * Die Basarpreise einer Ware.
      *
-     * Die ersten beiden sind die gewichteten Mittel aus quick_status - richtig für
-     * "jetzt kaufen" und "jetzt verkaufen", weil man sich dabei ohnehin durch mehrere
-     * Aufträge arbeitet. Die letzten beiden sind die Spitzen des Auftragsbuchs, und
-     * nur die zählen für einen eigenen Auftrag: Dort geht es allein darum, wen man
-     * überbieten oder unterbieten muss.
-     *
-     * Die zwei können weit auseinanderliegen. Beim Gold Lotus standen 53.966 gegen
-     * 555.555 - das Zwanzigfache.
+     * <p>{@code instantSell} ist, was der Sofortverkauf eines Stücks bringt: der höchste Kaufauftrag. Für eine Menge rechnet {@link #instantSellFor} durch die Aufträge von oben nach unten
+     * ({@link BazaarBook}). {@code sellOrder} ist das Mittel der Angebote aus quick_status. Die beiden Spitzen des Auftragsbuchs ({@code cheapestOffer}, {@code highestBid}) zählen für
+     * einen eigenen Auftrag: Dort geht es allein darum, wen man überbieten oder unterbieten muss.
      */
     public record BazaarPrice(double instantSell, double sellOrder,
-                              double cheapestOffer, double highestBid) {
+                              double cheapestOffer, double highestBid, BazaarBook bids) {
+
+        /** Ohne die einzelnen Aufträge: eine Menge bringt dann je Stück dasselbe wie eines */
+        public BazaarPrice(double instantSell, double sellOrder, double cheapestOffer, double highestBid) {
+            this(instantSell, sellOrder, cheapestOffer, highestBid, null);
+        }
 
         /** Alte Form ohne Auftragsbuch: dann treten die Mittel an dessen Stelle */
         public BazaarPrice(double instantSell, double sellOrder) {
             this(instantSell, sellOrder, sellOrder, instantSell);
         }
 
-        double pick(PriceMode mode) {
-            return mode == PriceMode.SELL_ORDER ? sellOrder : instantSell;
+        /** Was ein Stück im Mittel bringt, wenn man {@code amount} Stück sofort verkauft */
+        public double instantSellFor(long amount) {
+            return bids == null ? instantSell : bids.perUnit(amount);
+        }
+
+        double pick(PriceMode mode, long amount) {
+            return mode == PriceMode.SELL_ORDER ? sellOrder : instantSellFor(amount);
         }
     }
 
@@ -154,21 +159,32 @@ public final class ItemValue {
      * eingetragen hat, behält ihn - der geht allem vor.
      */
     public static double trackedUnitPrice(String itemId, SellMode mode) {
-        double ausFine = gemFromFine(itemId, mode);
+        return trackedUnitPrice(itemId, mode, 1);
+    }
+
+    /** Wie {@link #trackedUnitPrice(String, SellMode)}, je Stück im Mittel für {@code amount} Stück ({@link BazaarPrice#instantSellFor}) */
+    public static double trackedUnitPrice(String itemId, SellMode mode, long amount) {
+        double ausFine = gemFromFine(itemId, mode, amount);
         if (ausFine > 0) return ausFine;
 
-        double markt = unitPrice(SkyBlockItems.priceCandidates(itemId), mode);
+        double markt = unitPrice(SkyBlockItems.priceCandidates(itemId), mode, amount);
         // Was George zahlt, bekommt man immer - ein Pet ist nie weniger wert
         return Math.max(markt, GeorgePrices.of(itemId));
     }
 
     /** Rough und Flawed aus dem Fine-Preis, oder -1 wenn das keine solche Kennung ist (oder es keinen Fine-Preis gibt) */
     public static double gemFromFine(String itemId, SellMode mode) {
+        return gemFromFine(itemId, mode, 1);
+    }
+
+    /** Wie {@link #gemFromFine(String, SellMode)} für {@code amount} Stück: Verkauft werden sie als Fine, also zählt der Preis für so viele Fine, wie darin stecken */
+    public static double gemFromFine(String itemId, SellMode mode, long amount) {
         if (itemId == null) return -1;
         java.util.regex.Matcher m = LOW_GEM.matcher(itemId);
         if (!m.matches()) return -1;
 
-        double fine = unitPrice(SkyBlockItems.priceCandidates("FINE_" + m.group(2) + "_GEM"), mode);
+        long perFine = "ROUGH".equals(m.group(1)) ? ROUGH_PER_FINE_COUNT : (long) FLAWED_PER_FINE;
+        double fine = unitPrice(SkyBlockItems.priceCandidates("FINE_" + m.group(2) + "_GEM"), mode, Math.max(1, amount / perFine));
         return gemPerUnit(itemId, fine);
     }
 
@@ -222,6 +238,11 @@ public final class ItemValue {
     }
 
     public static double unitPrice(List<String> candidates, SellMode mode) {
+        return unitPrice(candidates, mode, 1);
+    }
+
+    /** Wie {@link #unitPrice(List, SellMode)}, je Stück im Mittel für {@code amount} Stück: Beim Sofortverkauf reicht der höchste Auftrag nur für seine Menge */
+    public static double unitPrice(List<String> candidates, SellMode mode, long amount) {
         if (candidates == null || candidates.isEmpty()) return -1;
         SellMode chosen = mode == null ? SellMode.INSTANT_SELL : mode;
 
@@ -238,8 +259,8 @@ public final class ItemValue {
 
             BazaarPrice bazaar = freshOrStored(itemId);
             if (bazaar != null) {
-                double price = chosen == SellMode.SELL_ORDER ? bazaar.sellOrder() : bazaar.instantSell();
-                if (price <= 0) price = chosen == SellMode.SELL_ORDER ? bazaar.instantSell() : bazaar.sellOrder();
+                double price = chosen == SellMode.SELL_ORDER ? bazaar.sellOrder() : bazaar.instantSellFor(amount);
+                if (price <= 0) price = chosen == SellMode.SELL_ORDER ? bazaar.instantSellFor(amount) : bazaar.sellOrder();
                 if (price > 0) return price;
             }
 
@@ -386,10 +407,10 @@ public final class ItemValue {
         if (bazaar != null) {
             PriceMode mode = itemId.startsWith(SHARD_PREFIX) ? shardMode : otherMode;
             if (mode == null) mode = PriceMode.INSTANT_SELL;
-            double price = bazaar.pick(mode);
+            double price = bazaar.pick(mode, multiplier);
             // Eine Ware ohne Order auf der gewählten Seite fällt auf die andere zurück,
             // bevor sie als unbekannt gilt
-            if (price <= 0) price = bazaar.pick(mode == PriceMode.SELL_ORDER ? PriceMode.INSTANT_SELL : PriceMode.SELL_ORDER);
+            if (price <= 0) price = bazaar.pick(mode == PriceMode.SELL_ORDER ? PriceMode.INSTANT_SELL : PriceMode.SELL_ORDER, multiplier);
             if (price > 0) {
                 Source source = mode == PriceMode.SELL_ORDER ? Source.BAZAAR_SELL_ORDER : Source.BAZAAR_INSTANT_SELL;
                 return new Value(price * multiplier, itemId, source);
@@ -433,26 +454,27 @@ public final class ItemValue {
             // live[0] ist der Sofortkauf, live[1] der Sofortverkauf. Was eine Sell
             // Order einbringt, ist derselbe Betrag wie ein Sofortkauf - dasselbe
             // offene Angebot, von der anderen Seite gesehen
-            return combine(live, BazaarLive.cheapestOfferExact(itemId), BazaarLive.highestBidExact(itemId));
+            return combine(live, BazaarLive.cheapestOfferExact(itemId), BazaarLive.highestBidExact(itemId), BazaarLive.bidsOf(itemId));
         }
         return BAZAAR.get(itemId);
     }
 
     /**
-     * Der Preis aus einem frisch geholten Stand: die beiden Mittel ({@code live[0]} Sofortkauf, {@code live[1]} Sofortverkauf) und die Spitzen des
+     * Der Preis aus einem frisch geholten Stand: Sofortkauf ({@code live[0]}), Sofortverkauf ({@code live[1]}) und die Spitzen des
      * Auftragsbuchs, ungerundet, wo es sie gibt. Bis 2.4.16 standen an Stelle der Spitzen die Mittel - ein Auftrag knapp über dem billigsten
      * Angebot galt dann nicht als überboten, solange das Mittel darüber lag.
      */
     static BazaarPrice combine(long[] live, double offerExact, double bidExact) {
-        double offer = offerExact > 0 ? offerExact : live[0];
-        double bid = bidExact > 0 ? bidExact : live[1];
-        return new BazaarPrice(live[1], live[0], offer, bid);
+        return combine(live, offerExact, bidExact, null);
     }
 
-    /**
-     * quick_status je Ware: sellPrice zahlt der Sofortverkauf, buyPrice bringt eine
-     * Verkaufsorder - so nennt es auch Skysofts Tooltip "Bazaar Sell Order".
-     */
+    /** Wie {@link #combine(long[], double, double)}; mit den einzelnen Aufträgen kommt der Sofortverkauf ungerundet aus ihnen */
+    static BazaarPrice combine(long[] live, double offerExact, double bidExact, BazaarBook bids) {
+        double offer = offerExact > 0 ? offerExact : live[0];
+        double bid = bidExact > 0 ? bidExact : live[1];
+        return new BazaarPrice(bids == null ? live[1] : bids.top(), live[0], offer, bid, bids);
+    }
+
     /** Der oberste Eintrag einer Seite des Auftragsbuchs, sonst der Rückfallwert */
     private static double ersterPreis(JsonObject product, String seite, double rueckfall) {
         com.google.gson.JsonArray liste = product.getAsJsonArray(seite);
@@ -463,7 +485,11 @@ public final class ItemValue {
         return wert > 0 ? wert : rueckfall;
     }
 
-    private static Map<String, BazaarPrice> parseBazaar(JsonObject root) {
+    /**
+     * Die Antwort der Basar-Schnittstelle: Der Sofortverkauf kommt aus den Kaufaufträgen ({@code sell_summary}, siehe {@link BazaarBook}); {@code quick_status.sellPrice} steht nur ein,
+     * wo keine geliefert werden. {@code quick_status.buyPrice} bringt eine Verkaufsorder - so nennt es auch Skysofts Tooltip "Bazaar Sell Order".
+     */
+    static Map<String, BazaarPrice> parseBazaar(JsonObject root) {
         Map<String, BazaarPrice> out = new HashMap<>();
         if (!root.has("products")) return out;
 
@@ -477,15 +503,17 @@ public final class ItemValue {
             JsonObject status = product.getAsJsonObject("quick_status");
             if (status == null) continue;
 
-            double instantSell = status.has("sellPrice") ? status.get("sellPrice").getAsDouble() : 0;
+            double average = status.has("sellPrice") ? status.get("sellPrice").getAsDouble() : 0;
             double sellOrder = status.has("buyPrice") ? status.get("buyPrice").getAsDouble() : 0;
+            BazaarBook bids = BazaarBook.read(product, average);
+            double instantSell = bids == null ? average : bids.top();
             // Die Spitzen des Auftragsbuchs. Die Namen sind aus Sicht des Spielers
             // gewählt: buy_summary sind die Angebote, aus denen man kauft,
             // sell_summary die Aufträge, in die man verkauft
             double guenstigstes = ersterPreis(product, "buy_summary", sellOrder);
             double hoechster = ersterPreis(product, "sell_summary", instantSell);
             if (instantSell > 0 || sellOrder > 0) {
-                out.put(id, new BazaarPrice(instantSell, sellOrder, guenstigstes, hoechster));
+                out.put(id, new BazaarPrice(instantSell, sellOrder, guenstigstes, hoechster, bids));
             }
         }
         return out;

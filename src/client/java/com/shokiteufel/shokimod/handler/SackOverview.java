@@ -41,6 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.ToDoubleBiFunction;
 import java.util.function.ToDoubleFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -240,11 +241,16 @@ public final class SackOverview {
      * Ohne feste Werte sind beide gleich. In Sell Order ({@code useFixed} falsch) gilt der eigene Preis, und nur wenn es keinen gibt, der feste Wert.
      */
     static List<Row> rank(List<Entry> entries, ToDoubleFunction<List<String>> price, boolean useFixed) {
+        return rankByAmount(entries, (ids, amount) -> price.applyAsDouble(ids), useFixed);
+    }
+
+    /** Rein: Wie {@link #rank(List, ToDoubleFunction, boolean)}, der Preis je Stück darf von der Menge des Postens abhängen (Sofortverkauf durch die Aufträge) */
+    static List<Row> rankByAmount(List<Entry> entries, ToDoubleBiFunction<List<String>, Long> price, boolean useFixed) {
         List<Row> rows = new ArrayList<>(entries.size());
         for (Entry entry : entries) {
             if (entry.amount() <= 0) continue;
             boolean fixed = entry.fixedValue() >= 0;
-            double unit = price.applyAsDouble(entry.ids());
+            double unit = price.applyAsDouble(entry.ids(), entry.amount());
             if (fixed && (useFixed || !(unit > 0))) {
                 rows.add(new Row(entry, entry.fixedValue() / (double) entry.amount(), entry.fixedValue()));
                 continue;
@@ -826,8 +832,8 @@ public final class SackOverview {
         String profile = profile();
         if (now - rankedAt < RANK_MILLIS && key == rankedKey && profile.equals(rankedProfile)) return;
         List<Entry> entries = mergeSources(tagged(hypixel, now));
-        listInsta = rank(entries, ShopPrices.forSacks(false)::valueOfItem, true);
-        listOrder = rank(entries, ShopPrices.forSacks(true)::valueOfItem, false);
+        listInsta = rankByAmount(entries, ShopPrices.forSacks(false)::valueOfStack, true);
+        listOrder = rankByAmount(entries, ShopPrices.forSacks(true)::valueOfStack, false);
         totalInsta = total(listInsta);
         totalOrder = total(listOrder);
         rankedAt = now;
