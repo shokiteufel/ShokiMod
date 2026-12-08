@@ -573,12 +573,19 @@ public final class SackOverview {
 
     /**
      * Rein: Die Posten aller Quellen zu einer Liste, ein Posten je Name ({@link #itemKey}). Hypixels eigene Zeile gilt immer (sie ist gerade gelesen). Sonst gilt je Name der neuere Stand: der
-     * Scan von /pv, wenn er nicht älter ist als der letzte gelesene Sack mit diesem Gegenstand, sonst die Summe der Säcke (derselbe Gegenstand in zwei Säcken wird zusammengezählt).
-     * Ein leerer Posten (Menge 0) aus einem Sack-Fenster zählt mit: ist er neuer als der Scan, ist die Summe 0 und der Gegenstand steht nicht in der Liste. Leere Posten aus anderen Quellen
-     * werden übergangen.
+     * Scan von /pv, wenn er nicht älter ist als das zuletzt gelesene Sack-Fenster mit diesem Gegenstand, sonst dieses Fenster.
+     *
+     * <p>Ein Gegenstand hat nur einen Bestand, auch wenn mehrere Säcke ihn zeigen (Hunk of Blue Ice steht im Events Sack und im Winter Sack, Netherrack im Mining, Lava Fishing und Nether Sack, jedes Mal
+     * mit derselben Zahl). Bis 2.13.14 wurden die Fenster addiert: Blue Ice zählte 1.926 + 1.921 = 3.847 (Meldung des Users 8.12., sack-cache.json). Jetzt zählt nur das zuletzt gelesene Fenster; bei
+     * gleichem Zeitpunkt die größere Menge.
+     *
+     * <p>Ein leerer Posten (Menge 0) aus einem Sack-Fenster zählt mit: ist er das neueste Fenster und neuer als der Scan, steht der Gegenstand nicht in der Liste. Fehlt ein Gegenstand im Scan
+     * und alle Fenster, die ihn kennen, sind älter als der Scan, ist er weg (der Scan nennt alle Säcke; Red Gift 19.319x aus dem Winter Sack vom 4.12. blieb sonst für immer stehen). Leere Posten
+     * aus anderen Quellen werden übergangen.
      */
     static List<Entry> mergeSources(List<Tagged> all) {
         Map<String, Group> groups = new LinkedHashMap<>();
+        long scanTime = 0L;
         for (Tagged t : all) {
             Entry entry = t.entry();
             if (entry == null || entry.amount() < 0 || (entry.amount() == 0 && t.source() != WINDOW)) continue;
@@ -593,11 +600,15 @@ public final class SackOverview {
                     if (g.scan == null) g.scan = entry;
                     g.scanAmount += entry.amount();
                     g.scanAt = Math.max(g.scanAt, t.at());
+                    scanTime = Math.max(scanTime, t.at());
                 }
                 default -> {
-                    if (g.window == null) g.window = entry;
-                    g.windowAmount += entry.amount();
-                    g.windowAt = Math.max(g.windowAt, t.at());
+                    // Ein Gegenstand, ein Bestand: das zuletzt gelesene Fenster gilt, die anderen Säcke mit demselben Gegenstand werden nicht dazugezählt
+                    if (g.window == null || t.at() > g.windowAt || (t.at() == g.windowAt && entry.amount() > g.windowAmount)) {
+                        g.window = entry;
+                        g.windowAmount = entry.amount();
+                        g.windowAt = t.at();
+                    }
                 }
             }
         }
@@ -606,6 +617,7 @@ public final class SackOverview {
             Entry pick;
             if (g.hypixel != null) pick = g.hypixel;
             else if (g.scan != null && (g.window == null || g.scanAt >= g.windowAt)) pick = withAmount(g.scan, g.scanAmount);
+            else if (g.scan == null && g.windowAt < scanTime) continue;
             else pick = withAmount(g.window, g.windowAmount);
             if (pick.amount() > 0) out.add(pick);
         }

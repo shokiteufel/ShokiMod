@@ -354,10 +354,65 @@ class SackOverviewTest {
     }
 
     @Test
-    void theSameItemInTwoSacksIsAddedUp() {
+    void theSameItemInTwoSacksCountsOnceWithTheNewerAmount() {
+        // Ein Gegenstand hat einen Bestand, auch wenn zwei Säcke ihn zeigen: nicht 5 + 7, sondern der zuletzt gelesene Stand
         List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 5, "B"), 100, SackOverview.WINDOW), tag(entry("Raw Salmon", 7, "B"), 200, SackOverview.WINDOW)));
         assertEquals(1, merged.size());
-        assertEquals(12L, merged.get(0).amount());
+        assertEquals(7L, merged.get(0).amount());
+        // die Reihenfolge in der Liste ändert nichts, und ein neuerer kleinerer Stand schlägt den älteren größeren
+        merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 9, "B"), 100, SackOverview.WINDOW), tag(entry("Raw Salmon", 4, "B"), 200, SackOverview.WINDOW)));
+        assertEquals(4L, merged.get(0).amount());
+        merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 4, "B"), 200, SackOverview.WINDOW), tag(entry("Raw Salmon", 9, "B"), 100, SackOverview.WINDOW)));
+        assertEquals(4L, merged.get(0).amount());
+    }
+
+    @Test
+    void hunkOfBlueIceInTheEventsAndTheWinterSackIsNotDoubled() {
+        // sack-cache.json des Users (8.12.): Events Sack 1.926 (07:10), Winter Sack 1.921 (4.12.), Scan 1.926 (07:08) - die Liste zeigte 1.926 + 1.921 = 3.847
+        List<Entry> merged = SackOverview.mergeSources(List.of(
+                tag(entry("Hunk of Blue Ice", 1_921, "I"), 100, SackOverview.WINDOW),
+                tag(entry("Hunk of Blue Ice", 1_926, "I"), 300, SackOverview.WINDOW),
+                tag(entry("Hunk of Blue Ice", 1_926, "I"), 200, SackOverview.SCAN)));
+        assertEquals(1, merged.size());
+        assertEquals(1_926L, merged.get(0).amount());
+    }
+
+    @Test
+    void redGiftLeftInAnOldWinterSackIsGoneOnceTheEventsSackSaysZero() {
+        // Events Sack (neu): 0; Winter Sack (4.12., alt): 19.319; der Scan kennt keinen Red Gift
+        List<Entry> merged = SackOverview.mergeSources(List.of(
+                tag(entry("Red Gift", 19_319, "R"), 100, SackOverview.WINDOW),
+                tag(entry("Red Gift", 0, "R"), 300, SackOverview.WINDOW),
+                tag(entry("Green Gift", 20_097, "G"), 200, SackOverview.SCAN)));
+        assertEquals(1, merged.size());
+        assertEquals("Green Gift", merged.get(0).name());
+    }
+
+    @Test
+    void anItemMissingFromANewerScanIsGone() {
+        // Nur der Scan ist neu (der Winter Sack wurde nicht wieder geöffnet): was er nicht nennt, gibt es nicht mehr
+        List<Entry> merged = SackOverview.mergeSources(List.of(
+                tag(entry("Red Gift", 19_319, "R"), 100, SackOverview.WINDOW),
+                tag(entry("Green Gift", 20_097, "G"), 200, SackOverview.SCAN)));
+        assertEquals(1, merged.size());
+        assertEquals("Green Gift", merged.get(0).name());
+    }
+
+    @Test
+    void anItemMissingFromAnOlderScanStays() {
+        // Der Sack wurde nach dem Scan geöffnet: sein Gegenstand fehlt im Scan, weil er neu dazukam
+        List<Entry> merged = SackOverview.mergeSources(List.of(
+                tag(entry("Red Gift", 5, "R"), 300, SackOverview.WINDOW),
+                tag(entry("Green Gift", 20_097, "G"), 200, SackOverview.SCAN)));
+        assertEquals(2, merged.size());
+        assertEquals(5L, merged.get(0).amount());
+    }
+
+    @Test
+    void withoutAnyScanAllSackItemsStay() {
+        List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 19_319, "R"), 100, SackOverview.WINDOW)));
+        assertEquals(1, merged.size());
+        assertEquals(19_319L, merged.get(0).amount());
     }
 
     @Test
