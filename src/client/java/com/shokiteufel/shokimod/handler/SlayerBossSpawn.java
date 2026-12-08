@@ -9,7 +9,10 @@ import com.shokiteufel.shokimod.util.ScoreboardUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Meldet, dass der eigene Slayer-Boss erschienen ist.
@@ -47,6 +50,13 @@ public final class SlayerBossSpawn {
     private static long phaseReadAt = 0L;
     private static boolean phase = false;
     private static String quest = null;
+    private static boolean killsOpen = false;
+    private static final Set<String> unreadQuests = new HashSet<>();
+
+    private static final String QUEST_HEADER = "Slayer Quest";
+    /** So viele Zeilen unter der Überschrift gehören zum Kasten: Boss mit Stufe, Stand, eine Reserve */
+    private static final int QUEST_BOX_LINES = 3;
+    private static final Pattern KILL_COUNT = Pattern.compile("\\d[\\d.,]*[kKmM]?\\s*/\\s*\\d[\\d.,]*[kKmM]?\\)?\\s*(?:Kills|Combat XP)");
 
     private SlayerBossSpawn() {
     }
@@ -103,8 +113,38 @@ public final class SlayerBossSpawn {
             int at = bossLine(lines);
             phase = at >= 0;
             quest = at < 0 ? null : SlayerKillClock.keyAbove(lines.stream().map(ScoreboardUtils::stripColor).toList(), at);
+            killsOpen = killsOpen(lines);
+            if (!phase && !killsOpen) noteUnreadQuest(lines);
         }
         return phase;
+    }
+
+    /** Müssen gerade Mobs für die eigene Slayer-Quest erlegt werden? So wie {@link #bossPhase} die Seitenleiste zuletzt gelesen hat */
+    public static boolean killsOpen(Minecraft client) {
+        bossPhase(client);
+        return killsOpen;
+    }
+
+    /** Rein: Steht im Kasten "Slayer Quest" ein Zählstand ("38/40 Kills", "(0/4.8k) Combat XP")? Ohne Quest, mit Boss oder nach dem Boss steht dort keiner */
+    static boolean killsOpen(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (!QUEST_HEADER.equals(ScoreboardUtils.stripColor(lines.get(i)).trim())) continue;
+            for (int j = i + 1; j <= i + QUEST_BOX_LINES && j < lines.size(); j++) {
+                if (KILL_COUNT.matcher(ScoreboardUtils.stripColor(lines.get(j))).find()) return true;
+            }
+        }
+        return false;
+    }
+
+    /** Fürs Log: ein Kasten "Slayer Quest" ohne Boss und ohne verstandenen Zählstand, jeder Wortlaut einmal - so fällt eine neue Schreibweise auf */
+    private static void noteUnreadQuest(List<String> lines) {
+        for (int i = 0; i + 2 < lines.size(); i++) {
+            if (!QUEST_HEADER.equals(ScoreboardUtils.stripColor(lines.get(i)).trim())) continue;
+            String state = ScoreboardUtils.stripColor(lines.get(i + 2)).trim();
+            if (unreadQuests.size() < 8 && unreadQuests.add(state)) {
+                ShokiMod.LOGGER.info("[Slayer] quest box without a kill count: '{}' (no miniboss line)", state);
+            }
+        }
     }
 
     /** Boss und Stufe aus der Seitenleiste ("Sven Packmaster V"), so wie {@link #bossPhase} sie zuletzt gelesen hat; null ohne Boss */

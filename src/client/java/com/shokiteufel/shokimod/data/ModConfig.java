@@ -10424,7 +10424,7 @@ public class ModConfig extends Config {
         public String minibossColour = ColourText.ofRgb(0x55FFFF);
 
         @Expose
-        @ConfigOption(name = "Line to minibosses", desc = "Draws a line from your crosshair to the nearest Slayer miniboss, in its colour. Only the nearest one. Only in SkyBlock.")
+        @ConfigOption(name = "Line to minibosses", desc = "Line to the nearest Slayer miniboss. Only while your quest still needs kills: not without a quest and not while your boss is alive.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 76)
         public boolean lineToMinibosses = false;

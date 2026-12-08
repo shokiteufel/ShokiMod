@@ -817,8 +817,9 @@ public class EntityHighlightManager {
         }
         if (body == null) return;
         if (SlayerMinibossTarget.INSTANCE.highlight()) registerHighlight(body, SlayerMinibossTarget.INSTANCE);
+        // Die Linie nur, solange die eigene Quest noch Kills braucht (Wunsch 08.12.): nicht ohne Quest und nicht, während der eigene Boss lebt.
         // Je Art nur die nächste Linie: sonst füllt ein Rudel von Minibossen den Bildschirm
-        registerTracer(body, SlayerMinibossTarget.INSTANCE);
+        if (SlayerBossSpawn.killsOpen(client)) registerTracer(body, SlayerMinibossTarget.INSTANCE);
     }
 
     /**
