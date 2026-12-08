@@ -109,8 +109,10 @@ public final class EffectsTracker {
             "burning iv", "stun iv", "dodge iv", "experience iv", "mana viii", "speed viii", "water breathing vi",
             "alchemy xp boost iii", "combat xp boost iii", "enchanting xp boost iii", "farming xp boost iii",
             "fishing xp boost iii", "foraging xp boost iii", "mining xp boost iii", "rabbit vi", "resistance viii",
-            "archery iv", "jump boost iv", "magic find iv", "pet luck iv", "spirit iv", "spelunker v",
+            "archery iv", "jump boost iv", "magic find iv", "spirit iv", "spelunker v",
             "adrenaline viii", "fire resistance i", "haste iv", "true resistance iv",
+            // Rückmeldung 08.12.: Pet Growth gehört zur God Potion; Pet Luck, das hier stand, gibt es nicht mehr (siehe GONE)
+            "pet growth iv",
             // Das Wiki führt Regeneration IX; im Spiel steht es auch als Healing IX (Rückmeldung Cobnick 2026-11-11: gleiche Restzeit wie Jerry Candy)
             "healing ix");
 
@@ -195,6 +197,7 @@ public final class EffectsTracker {
      */
     public static void seedCatalogue() {
         ModConfig.EffectsCategory c = cfg();
+        removeGoneOnce(c);
         if (c.catalogueVersion >= CATALOGUE_VERSION) return;
 
         Set<String> have = new HashSet<>();
@@ -213,6 +216,38 @@ public final class EffectsTracker {
         c.catalogueVersion = CATALOGUE_VERSION;
         ModConfig.INSTANCE.saveNow();
         ShokiMod.LOGGER.info("[Effects] {} known mixins listed from the start", added);
+    }
+
+    /** Effekte, deren Tränke es nicht mehr gibt (ohne Stufe): Was davon noch in der Liste steht, kommt heraus */
+    private static final Set<String> GONE = Set.of("pet luck");
+
+    private static boolean goneRemoved = false;
+
+    /** Einmal je Spielstart */
+    private static void removeGoneOnce(ModConfig.EffectsCategory c) {
+        if (goneRemoved) return;
+        goneRemoved = true;
+        List<String> removed = removeGone(c.list, System.currentTimeMillis());
+        if (removed.isEmpty()) return;
+        for (ModConfig.EffectPreset p : c.presets) {
+            p.hud.removeAll(removed);
+            p.alert.removeAll(removed);
+        }
+        ModConfig.INSTANCE.saveNow();
+        ShokiMod.LOGGER.info("[Effects] removed effects that no longer exist: {}", removed);
+    }
+
+    /** Rein: Nimmt die Effekte aus {@link #GONE} heraus, die nicht gerade laufen, und nennt ihre Schlüssel */
+    static List<String> removeGone(Map<String, EffectEntry> list, long now) {
+        List<String> removed = new ArrayList<>();
+        for (java.util.Iterator<Map.Entry<String, EffectEntry>> it = list.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<String, EffectEntry> found = it.next();
+            EffectEntry e = found.getValue();
+            if (!GONE.contains(baseOf(e.name)) || e.expiry > now) continue;
+            removed.add(found.getKey());
+            it.remove();
+        }
+        return removed;
     }
 
     /**
