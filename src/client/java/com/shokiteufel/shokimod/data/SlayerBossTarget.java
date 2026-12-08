@@ -52,13 +52,19 @@ public final class SlayerBossTarget implements MobVisual {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss || ModConfig.INSTANCE.slayer.lineToBoss || SvenT5.helper();
     }
 
+    /** "SchiggyMobil's SLAYER BOSS": so steht der Besitzer heute über seinem Boss */
+    private static final java.util.regex.Pattern OWNER_LINE =
+            java.util.regex.Pattern.compile("^(?:\\[[^\\]]*\\]\\s*)?([A-Za-z0-9_]{1,16})(?:['’]s|['’])\\s+SLAYER BOSS$");
+
     /**
-     * Der Name hinter "Spawned by:" - ohne Farbcodes und ohne einen Rang in eckigen Klammern.
+     * Der Besitzer aus einer Zeile "Name's SLAYER BOSS" oder "Spawned by: Name" - ohne Farbcodes und ohne einen Rang in eckigen Klammern.
      * Null, wenn die Zeile keine solche ist.
      */
     public static String owner(String rawName) {
         if (rawName == null) return null;
         String clean = COLOUR_CODE.matcher(rawName).replaceAll("");
+        java.util.regex.Matcher line = OWNER_LINE.matcher(clean.trim());
+        if (line.matches()) return line.group(1);
         int at = clean.indexOf(MARKER);
         if (at < 0) return null;
 
@@ -75,11 +81,21 @@ public final class SlayerBossTarget implements MobVisual {
         return name.isEmpty() ? null : name;
     }
 
-    /** Gehört die Zeile "Spawned by: ..." dem Spieler mit diesem Namen? */
+    /** Gehört die Besitzerzeile dem Spieler mit diesem Namen? */
     public static boolean isOwn(String rawName, String ownName) {
         if (ownName == null || ownName.isEmpty()) return false;
         String owner = owner(rawName);
         return owner != null && owner.equalsIgnoreCase(ownName);
+    }
+
+    /** Rein: Was die Zeilen bei einem Boss über den Besitzer sagen */
+    public static SlayerOwnBoss.Owner ownerOf(java.util.List<String> lines, String ownName) {
+        boolean other = false;
+        for (String line : lines) {
+            if (isOwn(line, ownName)) return SlayerOwnBoss.Owner.MINE;
+            if (owner(line) != null) other = true;
+        }
+        return other ? SlayerOwnBoss.Owner.OTHER : SlayerOwnBoss.Owner.UNKNOWN;
     }
 
     @Override

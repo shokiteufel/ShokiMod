@@ -11,6 +11,7 @@ import com.shokiteufel.shokimod.data.RunicGhostTarget;
 import com.shokiteufel.shokimod.data.SlayerBossTarget;
 import com.shokiteufel.shokimod.data.SlayerMinibossTarget;
 import com.shokiteufel.shokimod.data.SlayerMobKind;
+import com.shokiteufel.shokimod.data.SlayerOwnBoss;
 import com.shokiteufel.shokimod.data.SparklingTarget;
 import com.shokiteufel.shokimod.data.StarMobTarget;
 import com.shokiteufel.shokimod.data.SvenT5;
@@ -320,16 +321,17 @@ public class EntityHighlightManager {
 
         // Die Pest-Namen dieses Durchgangs: welcher Körper zu welchem Namen gehört, lässt sich erst sagen, wenn alle da sind
         List<PestName> pestNames = null;
+        // Ebenso die Schilder der Slayer-Bosse: welcher der eigene ist, lässt sich erst sagen, wenn alle da sind
+        List<Entity> bossTags = null;
         for (Entity entity : client.level.entitiesForRendering()) {
             Component customName = entity.getCustomName();
             if (customName == null) continue;
             String nameStr = customName.getString();
             debugNamedCount++;
 
-            // Der eigene Slayer-Boss: das Schild mit seinem Namen. Wem er gehört, sagt die Zeile "Spawned by" daneben,
-            // und fehlt sie, die Seitenleiste
             if (scanSlayer && entity instanceof ArmorStand && isBossName(nameStr)) {
-                markOwnSlayerBoss(client, entity, nameStr, ownName);
+                if (bossTags == null) bossTags = new ArrayList<>();
+                bossTags.add(entity);
             }
             // Die Slayer-Minibosse: das Namensschild nennt sie, der Mob steht daneben - er gehört niemandem
             if (scanMiniboss && entity instanceof ArmorStand
@@ -438,6 +440,7 @@ public class EntityHighlightManager {
         }
 
         if (pestNames != null) markPests(client, pestNames);
+        if (scanSlayer) markOwnSlayerBoss(client, bossTags == null ? List.of() : bossTags, ownName);
     }
 
     /**
@@ -656,53 +659,75 @@ public class EntityHighlightManager {
         }
     }
 
-    /**
-     * Umreißt den Boss, zu dem dieses Schild mit dem Namen eines Slayer-Bosses gehört - wenn es meiner ist.
-     *
-     * Wem er gehört, sagt Hypixel auf zwei Arten. Steht neben dem Schild eine Zeile "Spawned by: <Name>", gilt sie.
-     * Fehlt sie - so gesehen beim eigenen Boss, über dem nur "SLAYER BOSS" und die Restzeit stehen -, gilt die
-     * Seitenleiste: Zeigt sie "Slay the boss!", ist der Boss in der Nähe mein eigener. Die Zeile "Spawned by" tragen
-     * auch gewöhnliche Mobs der Quest (1.19.0 zeichnete so eine Linie zu einem Crypt Ghoul); darum zählt sie nur neben
-     * dem Schild eines Bosses. Der Mob steht nicht im Schild, er wird in der Nähe gesucht, mit der Art, die der Name nennt.
-     * Jede Entscheidung steht einmal im Log; wird kein Mob gefunden, folgt die Aufzählung des Umkreises.
-     */
-    private static void markOwnSlayerBoss(Minecraft client, Entity tag, String tagText, String ownName) {
-        List<ArmorStand> owners = client.level.getEntitiesOfClass(ArmorStand.class, tag.getBoundingBox().inflate(1.0, 3.0, 1.0),
-                s -> s.hasCustomName() && SlayerBossTarget.owner(s.getName().getString()) != null);
-        boolean named = !owners.isEmpty();
-        boolean mine = false;
-        StringBuilder lines = new StringBuilder();
-        for (int i = 0; i < owners.size(); i++) {
-            String line = owners.get(i).getName().getString();
-            if (SlayerBossTarget.isOwn(line, ownName)) mine = true;
-            if (i > 0) lines.append(" | ");
-            lines.append('\'').append(MobVisual.COLOUR_CODE.matcher(line).replaceAll("")).append('\'');
-        }
-        // Ohne eigene Zeile entscheidet die Seitenleiste
-        if (!named) mine = SlayerBossSpawn.bossPhase(client);
+    /** So viele Kennungen nach dem Schild eines Bosses kommen die Zeilen darüber: Hypixel legt den Stapel in einem Zug an */
+    private static final int BOSS_STACK_SPAN = 4;
 
-        Entity body = mine ? slayerBody(client, tag, SlayerMobKind.of(tagText)) : null;
-        int bodyId = body == null ? -1 : body.getId();
-        if (slayerLogged.size() >= SLAYER_LOGGED_MAX) slayerLogged.clear();
-        // Schild, Mob und Entscheidung in einer Zahl; ohne Mob ist die Kennung -1
-        if (slayerLogged.add(tag.getId() * 4_000_000_007L + (bodyId + 1L) * 4L + (named ? 2L : 0L) + (mine ? 1L : 0L))) {
-            com.shokiteufel.shokimod.ShokiMod.LOGGER.info(
-                    "[Slayer] boss name tag #{} '{}' at {} {} {}: {} -> {}; mob {}",
-                    tag.getId(), MobVisual.COLOUR_CODE.matcher(tagText).replaceAll(""),
-                    (int) tag.getX(), (int) tag.getY(), (int) tag.getZ(),
-                    named ? "Spawned-by lines " + lines : "no Spawned-by line, sidebar says the boss is " + (mine ? "there" : "not there"),
-                    mine ? "mine" : "not mine",
-                    !mine ? "not looked for" : body == null ? (bodyDied ? "it just died - not highlighted" : "none found - not highlighted")
-                            : describeMob(body) + " - highlighted");
-            if (mine && body == null && !bodyDied) logAround(client, "boss name tag #" + tag.getId(), tag);
+    /** Die Zeilen bei einem Boss-Schild, ohne Farbcodes: die seines Stapels; nennt keine davon einen Besitzer, alle dicht darüber */
+    private static List<String> bossLines(Minecraft client, Entity tag) {
+        List<ArmorStand> near = client.level.getEntitiesOfClass(ArmorStand.class, tag.getBoundingBox().inflate(1.0, 3.0, 1.0),
+                s -> s != tag && s.hasCustomName());
+        List<String> stack = new ArrayList<>();
+        List<String> all = new ArrayList<>();
+        boolean stackNamesOwner = false;
+        for (ArmorStand stand : near) {
+            String line = MobVisual.COLOUR_CODE.matcher(stand.getName().getString()).replaceAll("");
+            all.add(line);
+            int after = stand.getId() - tag.getId();
+            if (after < 1 || after > BOSS_STACK_SPAN) continue;
+            stack.add(line);
+            if (SlayerBossTarget.owner(line) != null) stackNamesOwner = true;
         }
-        if (body == null) return;
+        return stackNamesOwner ? stack : all;
+    }
+
+    /**
+     * Umreißt den eigenen Boss unter den Schildern mit dem Namen eines Slayer-Bosses.
+     *
+     * Wem ein Boss gehört, steht darüber ("Name's SLAYER BOSS", früher "Spawned by: <Name>"). Welcher es ist, entscheidet {@link SlayerOwnBoss}: höchstens einer. Die Zeile
+     * "Spawned by" tragen auch gewöhnliche Mobs der Quest (1.19.0 zeichnete so eine Linie zu einem Crypt Ghoul); darum zählt sie nur neben dem Schild eines Bosses. Der Mob steht
+     * nicht im Schild, er wird in der Nähe gesucht, mit der Art, die der Name nennt. Jede Entscheidung steht einmal im Log, mit den gelesenen Zeilen; wird kein Mob gefunden,
+     * folgt die Aufzählung des Umkreises.
+     */
+    private static void markOwnSlayerBoss(Minecraft client, List<Entity> tags, String ownName) {
+        List<SlayerOwnBoss.Candidate> candidates = new ArrayList<>(tags.size());
+        List<List<String>> read = new ArrayList<>(tags.size());
+        for (Entity tag : tags) {
+            List<String> lines = bossLines(client, tag);
+            read.add(lines);
+            candidates.add(new SlayerOwnBoss.Candidate(tag.getId(), SlayerBossTarget.ownerOf(lines, ownName), tag.distanceToSqr(client.player)));
+        }
+        int chosen = SlayerOwnBoss.pick(candidates, SlayerBossSpawn.bossPhase(client),
+                id -> client.level.getEntity(id) instanceof ArmorStand stand && stand.hasCustomName() && isBossName(stand.getName().getString()));
+
+        for (int i = 0; i < tags.size(); i++) {
+            Entity tag = tags.get(i);
+            String tagText = tag.getCustomName().getString();
+            boolean mine = tag.getId() == chosen;
+            Entity body = mine ? slayerBody(client, tag, SlayerMobKind.of(tagText)) : null;
+            int bodyId = body == null ? -1 : body.getId();
+            SlayerOwnBoss.Owner owner = candidates.get(i).owner();
+            if (slayerLogged.size() >= SLAYER_LOGGED_MAX) slayerLogged.clear();
+            // Schild, Mob und Entscheidung in einer Zahl; ohne Mob ist die Kennung -1
+            if (slayerLogged.add(tag.getId() * 4_000_000_007L + (bodyId + 1L) * 8L + owner.ordinal() * 2L + (mine ? 1L : 0L))) {
+                com.shokiteufel.shokimod.ShokiMod.LOGGER.info(
+                        "[Slayer] boss name tag #{} '{}' at {} {} {}: lines {} say {} -> {}; mob {}",
+                        tag.getId(), MobVisual.COLOUR_CODE.matcher(tagText).replaceAll(""),
+                        (int) tag.getX(), (int) tag.getY(), (int) tag.getZ(), read.get(i), owner, mine ? "mine" : "not mine",
+                        !mine ? "not looked for" : body == null ? (bodyDied ? "it just died - not highlighted" : "none found - not highlighted")
+                                : describeMob(body) + " - highlighted");
+                if (mine && body == null && !bodyDied) logAround(client, "boss name tag #" + tag.getId(), tag);
+            }
+            if (body != null) markOwnBossBody(client, tag, tagText, body);
+        }
+    }
+
+    /** Umriss und Linie für den Mob des eigenen Bosses */
+    private static void markOwnBossBody(Minecraft client, Entity tag, String tagText, Entity body) {
         if (SvenT5.isBoss(tagText, tagText.contains("Packmaster") ? SlayerBossSpawn.bossQuest(client) : null)) {
             markSvenT5(client, tag, tagText, body);
             return;
         }
         if (SlayerBossTarget.INSTANCE.highlight()) registerHighlight(body, SlayerBossTarget.INSTANCE);
-        // Je Art nur die nächste Linie: bei einem eigenen Boss ist das er selbst
         registerTracer(body, SlayerBossTarget.INSTANCE);
     }
 
