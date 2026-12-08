@@ -47,9 +47,9 @@ public final class SlayerBossTarget implements MobVisual {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss;
     }
 
-    /** Muss überhaupt nach ihm gesucht werden - für den Umriss oder die Linie? */
+    /** Muss überhaupt nach ihm gesucht werden - für den Umriss, die Linie oder den Sven T5 Helper? */
     public static boolean scanning() {
-        return ModConfig.INSTANCE.slayer.highlightOwnBoss || ModConfig.INSTANCE.slayer.lineToBoss;
+        return ModConfig.INSTANCE.slayer.highlightOwnBoss || ModConfig.INSTANCE.slayer.lineToBoss || SvenT5.helper();
     }
 
     /**

@@ -46,6 +46,7 @@ public final class SlayerBossSpawn {
     /** Für bossPhase: wann zuletzt gelesen und was dabei herauskam */
     private static long phaseReadAt = 0L;
     private static boolean phase = false;
+    private static String quest = null;
 
     private SlayerBossSpawn() {
     }
@@ -98,8 +99,18 @@ public final class SlayerBossSpawn {
         if (now - phaseReadAt < 250L) return phase;
         phaseReadAt = now;
         List<String> lines = ScoreboardUtils.getSidebarLines(client);
-        if (!lines.isEmpty()) phase = bossLine(lines) >= 0;
+        if (!lines.isEmpty()) {
+            int at = bossLine(lines);
+            phase = at >= 0;
+            quest = at < 0 ? null : SlayerKillClock.keyAbove(lines.stream().map(ScoreboardUtils::stripColor).toList(), at);
+        }
         return phase;
+    }
+
+    /** Boss und Stufe aus der Seitenleiste ("Sven Packmaster V"), so wie {@link #bossPhase} sie zuletzt gelesen hat; null ohne Boss */
+    public static String bossQuest(Minecraft client) {
+        bossPhase(client);
+        return phase ? quest : null;
     }
 
     /** Die Stelle der Zeile "Slay the boss!" in der Seitenleiste, oder -1 */

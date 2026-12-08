@@ -13,6 +13,7 @@ import com.shokiteufel.shokimod.data.SlayerMinibossTarget;
 import com.shokiteufel.shokimod.data.SlayerMobKind;
 import com.shokiteufel.shokimod.data.SparklingTarget;
 import com.shokiteufel.shokimod.data.StarMobTarget;
+import com.shokiteufel.shokimod.data.SvenT5;
 import com.shokiteufel.shokimod.handler.SlayerBossSpawn;
 import com.shokiteufel.shokimod.util.CustomMobDebug;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -276,6 +277,8 @@ public class EntityHighlightManager {
         boolean scanSlayer = SlayerBossTarget.scanning() && skyblock;
         boolean scanMiniboss = SlayerMinibossTarget.scanning() && skyblock;
         String ownName = scanSlayer && client.getUser() != null ? client.getUser().getName() : null;
+        // Sven Stufe V: Was über seine Sichtbarkeit gemerkt ist, gilt nur für den laufenden Kampf
+        if (!scanSlayer || !SlayerBossSpawn.bossPhase(client)) SvenT5.reset();
 
         if (!scanCustom && !scanSparkling && !scanHideyho && !scanSlayer && !scanMiniboss && !scanPests && !scanStars && !scanRunic) return;
 
@@ -694,9 +697,78 @@ public class EntityHighlightManager {
             if (mine && body == null && !bodyDied) logAround(client, "boss name tag #" + tag.getId(), tag);
         }
         if (body == null) return;
+        if (SvenT5.isBoss(tagText, tagText.contains("Packmaster") ? SlayerBossSpawn.bossQuest(client) : null)) {
+            markSvenT5(client, tag, tagText, body);
+            return;
+        }
         if (SlayerBossTarget.INSTANCE.highlight()) registerHighlight(body, SlayerBossTarget.INSTANCE);
         // Je Art nur die nächste Linie: bei einem eigenen Boss ist das er selbst
         registerTracer(body, SlayerBossTarget.INSTANCE);
+    }
+
+    /** Was beim Sven der Stufe V zuletzt im Log stand, und wie viele Zeilen und Umkreis-Listen es schon sind */
+    private static SvenT5.View svenT5Logged = null;
+    private static int svenT5LogLines = 0;
+    private static int svenT5Dumps = 0;
+
+    /**
+     * Umriss und Linie beim Sven der Stufe V (siehe {@link SvenT5}). Der Mob mit der Kennung vor dem Schild zählt mit: Ist er unsichtbar und der gefundene ein anderer (weil er zu
+     * weit vom Schild steht), ist er die echte Hitbox, nicht der andere. Der Sven T5 Helper (ikohS) markiert die echte Hitbox immer, unabhängig von den Schaltern im Slayer-Reiter.
+     */
+    private static void markSvenT5(Minecraft client, Entity tag, String tagText, Entity body) {
+        Entity anchor = null;
+        for (int back = 1; back <= SLAYER_ID_SPAN && anchor == null; back++) {
+            Entity before = client.level.getEntity(tag.getId() - back);
+            if (before instanceof LivingEntity && !(before instanceof ArmorStand) && !isRealPlayer(before)) anchor = before;
+        }
+        Entity hitbox = anchor != null && anchor.isInvisible() ? anchor : body;
+        boolean invisible = hitbox.isInvisible();
+        boolean first = SvenT5.firstPhase(tagText);
+        Entity host = invisible && first ? svenHost(client, hitbox) : null;
+        SvenT5.View view = SvenT5.view(invisible, first, host != null);
+
+        // Jeder Wechsel einmal ins Log, mit dem Schild (darauf steht das Leben), dazu ein paarmal, was um die Hitbox steht: Daran lässt sich prüfen, ob der Wolf stimmt
+        if (view != svenT5Logged && svenT5LogLines < 60) {
+            svenT5Logged = view;
+            svenT5LogLines++;
+            com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Slayer] Sven T5 shows {}: '{}'; hitbox {}{}",
+                    view, MobVisual.COLOUR_CODE.matcher(tagText).replaceAll(""), describeMob(hitbox), host == null ? "" : "; wolf " + describeMob(host));
+            if (invisible && svenT5Dumps < 6) {
+                svenT5Dumps++;
+                dumpAround(client, "Sven T5 hitbox #" + hitbox.getId(), hitbox);
+            }
+        }
+
+        if (SvenT5.helper()) {
+            registerHighlight(hitbox, SlayerBossTarget.INSTANCE);
+            addTracer(hitbox, SlayerBossTarget.INSTANCE, SlayerBossTarget.INSTANCE.tracerColorARGB());
+            return;
+        }
+        Entity shown = switch (view) {
+            case BOSS -> body;
+            case HOST -> host;
+            case NOTHING -> null;
+        };
+        if (shown == null) return;
+        if (SlayerBossTarget.INSTANCE.highlight()) registerHighlight(shown, SlayerBossTarget.INSTANCE);
+        registerTracer(shown, SlayerBossTarget.INSTANCE);
+    }
+
+    /** Der Wolf, in dem die unsichtbare Hitbox steckt: erst, wer auf wem sitzt, sonst der eine Wolf an ihrer Stelle ({@link SvenT5#hostOf}); null, wenn das nicht eindeutig ist */
+    private static Entity svenHost(Minecraft client, Entity hitbox) {
+        Entity vehicle = hitbox.getVehicle();
+        if (vehicle != null && isMobType(vehicle, "wolf")) return vehicle;
+        for (Entity passenger : hitbox.getPassengers()) {
+            if (isMobType(passenger, "wolf") && !passenger.isInvisible()) return passenger;
+        }
+        List<LivingEntity> wolves = client.level.getEntitiesOfClass(LivingEntity.class, hitbox.getBoundingBox().inflate(1.5, 1.5, 1.5),
+                e -> e != hitbox && e.isAlive() && !e.isInvisible() && isMobType(e, "wolf"));
+        double[] distances = new double[wolves.size()];
+        for (int i = 0; i < distances.length; i++) {
+            distances[i] = Math.hypot(wolves.get(i).getX() - hitbox.getX(), wolves.get(i).getZ() - hitbox.getZ());
+        }
+        int host = SvenT5.hostOf(distances);
+        return host < 0 ? null : wolves.get(host);
     }
 
     /**
@@ -851,6 +923,11 @@ public class EntityHighlightManager {
     private static void logAround(Minecraft client, String what, Entity centre) {
         if (slayerDumps >= SLAYER_DUMP_MAX) return;
         slayerDumps++;
+        dumpAround(client, what, centre);
+    }
+
+    /** Die Aufzählung selbst; wer sie ruft, begrenzt, wie oft */
+    private static void dumpAround(Minecraft client, String what, Entity centre) {
         List<Entity> near = client.level.getEntitiesOfClass(Entity.class, centre.getBoundingBox().inflate(6.0, 6.0, 6.0),
                 e -> e != centre && !isRealPlayer(e)
                         && e.getType() != EntityTypes.ITEM && e.getType() != EntityTypes.EXPERIENCE_ORB);

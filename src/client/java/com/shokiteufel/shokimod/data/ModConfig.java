@@ -5589,6 +5589,12 @@ public class ModConfig extends Config {
         @Category(name = "Lava to Water (see-through)", desc = "Lava drawn as see-through water: Lava to Water, Hide fog, Color tint.")
         public LavaSeeThroughCategory lavaToWater = new LavaSeeThroughCategory();
 
+        // Die Fassung bis 2.13.17: Umriss und Linie bleiben auch auf der unsichtbaren Hitbox des Bosses (siehe SvenT5)
+        @Expose
+        @ConfigOption(name = "Sven T5 Helper", desc = "Outline and line on the real hitbox of your Sven tier V boss at all times, also while invisible. Colour as in Slayer. Your risk.")
+        @ConfigEditorBoolean
+        public boolean svenT5Helper = false;
+
         /**
          * Bis 2.2.10 standen die Funny Map und die Stern-Mobs direkt unter ikohS. Sie wohnen jetzt unter ikohS > Dungeon
          * ({@link DungeonCategory}); diese Felder gibt es nur noch, damit alte Dateien gelesen werden können (siehe {@link #migrateIkohS}).
@@ -10384,7 +10390,7 @@ public class ModConfig extends Config {
         public transient boolean ownFolder = false;
 
         @Expose
-        @ConfigOption(name = "Highlight own Slayerboss", desc = "Outlines the Slayer boss you spawned yourself with a glow, to tell it from other players' bosses. Only in SkyBlock.")
+        @ConfigOption(name = "Highlight own Slayerboss", desc = "Glow on your own Slayer boss, to tell it from others. Sven V: on the wolf it hides in; nothing below 40M while invisible.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 75)
         public boolean highlightOwnBoss = false;
@@ -10396,7 +10402,7 @@ public class ModConfig extends Config {
         public String highlightColour = ColourText.ofRgb(0xFF5555);
 
         @Expose
-        @ConfigOption(name = "Line to own Slayerboss", desc = "Draws a line from your crosshair to your own Slayer boss, in the colour set above, so you find it in a crowd. Works in SkyBlock only.")
+        @ConfigOption(name = "Line to own Slayerboss", desc = "Line from your crosshair to your own Slayer boss. Sven V: points at the wolf it hides in, and pauses below 40M while invisible.")
         @ConfigEditorBoolean
         @ConfigAccordionId(id = 75)
         public boolean lineToBoss = false;

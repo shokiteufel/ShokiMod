@@ -48,6 +48,7 @@ class NeueFunktionenAusTest {
         assertFalse(c.ikohS.dungeon.starMobs.box, "Stern-Mobs Kasten");
         assertFalse(c.ikohS.dungeon.starMobs.onlyCurrentRoom, "Stern-Mobs nur im eigenen Raum");
         assertFalse(c.ikohS.dungeon.iHateDoors.enabled, "I hate doors");
+        assertFalse(c.ikohS.svenT5Helper, "Sven T5 Helper");
         assertFalse(FeatureGate.iHateDoors(), "I hate doors (und die Dungeon-Abfrage dafuer)");
         assertFalse(FeatureGate.roomScan(), "der Welt-Scan der Funny Map fuer die Raum-Regel");
         assertFalse(c.mining.mineshaft.keysFromSack, "Keys from sacks");

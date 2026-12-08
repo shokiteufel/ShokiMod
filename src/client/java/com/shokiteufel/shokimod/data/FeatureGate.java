@@ -33,6 +33,8 @@ public final class FeatureGate {
     public static boolean mobMarkers() {
         // Der Slayer-Reiter hat seine eigenen Schalter und hängt nicht am Hauptschalter der Mobs
         if (ModConfig.INSTANCE.slayer.anyMarker()) return true;
+        // Der Sven T5 Helper (ikohS) zieht seine Linie auch ohne die Schalter dort
+        if (SvenT5.helper()) return true;
         // Die Pests im Garden haben eigene Schalter und hängen nicht am Hauptschalter der Mobs
         if (PestTarget.scanning()) return true;
         // Die Runic Ghosts der Mist haben ebenfalls eigene Schalter
