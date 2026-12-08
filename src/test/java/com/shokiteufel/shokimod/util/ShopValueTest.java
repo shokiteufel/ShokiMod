@@ -309,7 +309,7 @@ class ShopValueTest {
 
     @Test
     void theHeadingNamesTheCurrency() {
-        assertEquals("§eCoins per Copper§f:", ShopValue.heading(Currency.COPPER));
+        assertEquals("§eCoins per Brass§f:", ShopValue.heading(Currency.COPPER));
         assertEquals("§eCoins per Agatha's Coupon§f:", ShopValue.heading(Currency.AGATHA_COUPON));
         assertEquals("§eCoins per Green Candy§f:", ShopValue.heading(Currency.GREEN_CANDY));
     }

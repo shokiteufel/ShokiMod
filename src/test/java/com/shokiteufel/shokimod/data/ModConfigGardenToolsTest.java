@@ -431,8 +431,8 @@ class ModConfigGardenToolsTest {
         ProcessedCategory warning = nach(e, "GardenCategory.rewardWarning");
         assertNotNull(warning);
         List<String> names = optionNames(warning);
-        assertInOrder(names, "Visitor Reward Warning", "Notify in Chat", "Show over Name", "Block Refusing Reward", "Bypass Key", "Items", "Coins per Copper",
-                "Block Refusing Copper", "Block Accepting Copper", "Acceptable Coin Loss", "Block Refusing Low Loss", "Block Accepting High Loss",
+        assertInOrder(names, "Visitor Reward Warning", "Notify in Chat", "Show over Name", "Block Refusing Reward", "Bypass Key", "Items", "Coins per Brass",
+                "Block Refusing Brass", "Block Accepting Brass", "Acceptable Coin Loss", "Block Refusing Low Loss", "Block Accepting High Loss",
                 "Block Refusing New Visitors", "Transparency", "Outline");
         assertEquals(32, optionsInFoldOut(warning, 140), "ein Schalter je Belohnung");
         for (String reward : new String[] {"Overgrown Grass", "Dedication IV", "Copper Dye", "Jelly Garden Greenhouse Skin"}) {
@@ -441,10 +441,10 @@ class ModConfigGardenToolsTest {
         }
         assertTrue(option(warning, "Bypass Key").getEditor().getClass().getSimpleName().contains("Keybind"), "ein Tastenwaehler");
         assertEquals(341, option(warning, "Bypass Key").get());
-        for (String slider : new String[] {"Coins per Copper", "Acceptable Coin Loss", "Transparency"}) {
+        for (String slider : new String[] {"Coins per Brass", "Acceptable Coin Loss", "Transparency"}) {
             assertEquals("GuiOptionEditorSlider", option(warning, slider).getEditor().getClass().getSimpleName(), slider);
         }
-        assertEquals(6000, option(warning, "Coins per Copper").get());
+        assertEquals(6000, option(warning, "Coins per Brass").get());
         assertEquals(150_000, option(warning, "Acceptable Coin Loss").get());
         assertEquals(180, option(warning, "Transparency").get());
         assertEquals(Boolean.FALSE, option(warning, "Notify in Chat").get());

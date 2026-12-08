@@ -21,7 +21,8 @@ public final class ShopValue {
 
     /** Die Währungen der Händler, für die es eine Liste gibt */
     public enum Currency {
-        COPPER("Copper", "§c", "copper"),
+        // Die Garden-Währung heißt seit dem 08.12. Brass (vorher Copper); gelesen wird beides. normal() macht aus "Brass" ein "bras" (Mehrzahl-s ab fünf Buchstaben)
+        COPPER("Brass", "§c", "bras", "brass", "copper"),
         PESTS("Pest", "§2", "pest"),
         GREEN_CANDY("Green Candy", "§a", "green candy"),
         PURPLE_CANDY("Purple Candy", "§5", "purple candy"),

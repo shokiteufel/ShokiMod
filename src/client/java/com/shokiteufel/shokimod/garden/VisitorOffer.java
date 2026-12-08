@@ -36,7 +36,8 @@ public final class VisitorOffer {
     /** "8x Enchanted Pork" oder "+8 Name": die Menge vorn, mit k oder m möglich */
     private static final Pattern AMOUNT_BEFORE = Pattern.compile("^\\+?(?<amount>\\d[\\d.,]*[km]?)x? (?<name>.+)$");
     private static final Pattern BOOK = Pattern.compile("^(?<name>.* [IVX]+) Book$");
-    private static final Pattern COPPER = Pattern.compile("^\\+?(?<amount>[\\d,]+) Copper(?: .*)?$");
+    /** Die Garden-Währung: seit dem 08.12. "Brass", vorher "Copper" - gelesen wird beides */
+    private static final Pattern COPPER = Pattern.compile("^\\+?(?<amount>[\\d,]+) (?:Brass|Copper)(?: .*)?$");
     private static final Pattern GARDEN_EXP = Pattern.compile("^\\+?(?<amount>[\\d,]+) Garden Experience$");
     private static final Pattern OFFERS_ACCEPTED = Pattern.compile("^Offers Accepted: (?<amount>\\d+)$");
 

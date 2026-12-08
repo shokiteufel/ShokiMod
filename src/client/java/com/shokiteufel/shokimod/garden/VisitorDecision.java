@@ -28,8 +28,8 @@ public final class VisitorDecision {
     public enum BlockReason {
         NEVER_ACCEPTED("Never accepted", true),
         RARE_REWARD("Rare visitor reward found", true),
-        CHEAP_COPPER("Cheap copper", true),
-        EXPENSIVE_COPPER("Expensive copper", false),
+        CHEAP_COPPER("Cheap Brass", true),
+        EXPENSIVE_COPPER("Expensive Brass", false),
         LOW_LOSS("Low loss", true),
         HIGH_LOSS("High loss", false);
 

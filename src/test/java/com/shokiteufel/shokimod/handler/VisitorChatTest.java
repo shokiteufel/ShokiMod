@@ -112,7 +112,7 @@ class VisitorChatTest {
 
     @Test
     void theCoinsPerCopperStandBehindTheCopper() {
-        assertEquals("§c27 §8(§66,543 §7coins/copper§8)", VisitorChat.rewardText(new Reward("27", "Copper", null, "§c"), VisitorChat.perCopperSuffix(6_543)));
+        assertEquals("§c27 §8(§66,543 §7coins/brass§8)",VisitorChat.rewardText(new Reward("27", "Copper", null, "§c"), VisitorChat.perCopperSuffix(6_543)));
     }
 
     @Test
@@ -199,7 +199,7 @@ class VisitorChatTest {
     @Test
     void extrasThatCoverTheWholeCostGiveZeroCoinsPerCopper() {
         assertEquals(0L, VisitorChat.perCopper(0.0, 32));
-        assertEquals(" §8(§60 §7coins/copper§8)", VisitorChat.perCopperSuffix(0L));
+        assertEquals(" §8(§60 §7coins/brass§8)", VisitorChat.perCopperSuffix(0L));
     }
 
     @Test

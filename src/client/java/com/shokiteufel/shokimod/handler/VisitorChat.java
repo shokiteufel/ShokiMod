@@ -56,7 +56,7 @@ public final class VisitorChat {
     /** Eine Belohnung ohne die vier Leerzeichen davor: "+27 Copper", "+5.7k Farming XP", "+2x Gold Essence", "Fine Flour x3", "Dead Bush" */
     static final Pattern REWARD = Pattern.compile("^\\+?(?:(?<amount>\\d[\\d,]*(?:\\.\\d+)?k?)x? )?(?<reward>.+?)(?: x(?<alt>\\d+))?$");
     /** Bei diesen Belohnungen steht nur die Zahl, der Name ist bekannt */
-    static final Set<String> AMOUNT_ONLY = Set.of("copper", "farming xp", "farming experience", "garden experience", "bits");
+    static final Set<String> AMOUNT_ONLY = Set.of("brass", "copper", "farming xp", "farming experience", "garden experience", "bits");
     /** So lange nach der letzten Belohnungszeile wird gewartet, bevor die kurze Zeile gesendet wird */
     private static final long FLUSH_MILLIS = 250L;
     /**
@@ -110,8 +110,11 @@ public final class VisitorChat {
         return name != null && AMOUNT_ONLY.contains(name.trim().toLowerCase(Locale.ROOT));
     }
 
+    /** Ist das die Garden-Währung? Seit dem 08.12. heißt sie Brass, vorher Copper */
     static boolean isCopper(Reward reward) {
-        return reward != null && reward.name() != null && reward.name().trim().equalsIgnoreCase("Copper");
+        if (reward == null || reward.name() == null) return false;
+        String name = reward.name().trim();
+        return name.equalsIgnoreCase("Brass") || name.equalsIgnoreCase("Copper");
     }
 
     /** Rein: Die Zahl einer Belohnung als Ganzzahl: "27" -> 27, "1,241" -> 1241, "5.7k" -> 5700; -1, wenn keine zu lesen ist */
@@ -188,7 +191,7 @@ public final class VisitorChat {
 
     /** Rein: Der Zusatz hinter der Zahl der Copper: " (6,543 coins/copper)" in Gold und Grau; null ohne Zahl */
     static String perCopperSuffix(long perCopper) {
-        return perCopper < 0 ? null : " §8(§6" + number(perCopper) + " §7coins/copper§8)";
+        return perCopper < 0 ? null : " §8(§6" + number(perCopper) + " §7coins/brass§8)";
     }
 
     /** Die Farbe der Belohnung: die des Namens; ist der grau (wie bei den XP-Zeilen), die der Zahl */
@@ -209,7 +212,7 @@ public final class VisitorChat {
         return switch (n) {
             case "garden experience" -> Kind.GARDEN_EXP;
             case "farming xp", "farming experience" -> Kind.FARMING_XP;
-            case "copper" -> Kind.COPPER;
+            case "brass", "copper" -> Kind.COPPER;
             case "bits" -> Kind.BITS;
             default -> Kind.EXTRA;
         };
@@ -236,7 +239,7 @@ public final class VisitorChat {
     // ------------------------------------------------------------------ Kurs im Tooltip von "Accept Offer"
 
     /** Die Zeile mit den Copper im Tooltip des Knopfes (ohne Farbcodes): "+43 Copper" */
-    private static final Pattern COPPER_LINE = Pattern.compile("^\\s*\\+?[\\d,.]+k?x? Copper\\s*$");
+    private static final Pattern COPPER_LINE = Pattern.compile("^\\s*\\+?[\\d,.]+k?x? (?:Brass|Copper)\\s*$");
 
     /** Rein: Der Platz der Copper-Zeile in den Zeilen des Tooltips (ohne Farbcodes), oder -1 */
     static int copperLineIndex(List<String> plain) {

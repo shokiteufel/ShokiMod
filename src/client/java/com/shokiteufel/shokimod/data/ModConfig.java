@@ -3191,7 +3191,7 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "Visitor chat", desc = "Hides visitor talk, shortens reward lines, shows coins per Copper.")
+        @Category(name = "Visitor chat", desc = "Hides visitor talk, shortens reward lines, shows coins per Brass.")
         public GardenVisitorChatCategory visitorChat = new GardenVisitorChatCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
@@ -3790,17 +3790,17 @@ public class ModConfig extends Config {
         public boolean rewardJellyGreenhouseSkin = false;
 
         @Expose
-        @ConfigOption(name = "Coins per Copper", desc = "The price to use for the options below. Requires at least one of them to be on.")
+        @ConfigOption(name = "Coins per Brass", desc = "The price to use for the options below. Requires at least one of them to be on.")
         @ConfigEditorSlider(minValue = 1f, maxValue = 50_000f, minStep = 250f)
         public int coinsPerCopperPrice = 6_000;
 
         @Expose
-        @ConfigOption(name = "Block Refusing Copper", desc = "Prevent refusing visitors with a coins per copper lower than the set value.")
+        @ConfigOption(name = "Block Refusing Brass", desc = "Prevent refusing visitors with a coins per brass lower than the set value.")
         @ConfigEditorBoolean
         public boolean preventRefusingCopper = false;
 
         @Expose
-        @ConfigOption(name = "Block Accepting Copper", desc = "Prevent accepting visitors with a coins per copper higher than the set value.")
+        @ConfigOption(name = "Block Accepting Brass", desc = "Prevent accepting visitors with a coins per brass higher than the set value.")
         @ConfigEditorBoolean
         public boolean preventAcceptingCopper = false;
 
@@ -6672,7 +6672,7 @@ public class ModConfig extends Config {
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
         @Expose
-        @Category(name = "NPC Shop Values", desc = "In NPC shops like SkyMart: best items in coins per Copper, Pest, Bit.")
+        @Category(name = "NPC Shop Values", desc = "In NPC shops like SkyMart: best items in coins per Brass, Pest, Bit.")
         public ShopValueCategory shopValue = new ShopValueCategory();
 
         // Eigene Funktion, keine der 26.3-Umstellung: steht nicht in Update263Scope und ruht nie mit dem 26.3-Schalter
@@ -7221,7 +7221,7 @@ public class ModConfig extends Config {
      */
     public static class GardenVisitorChatCategory {
 
-        @ConfigOption(name = "Visitor chat", desc = "Garden chat: 'Hide chat' hides visitor lines, 'Compact rewards' makes rewards one line, 'Coins per Copper' adds the price per Copper. Idea from SkyHanni.")
+        @ConfigOption(name = "Visitor chat", desc = "Garden chat: 'Hide chat' hides visitor lines, 'Compact rewards' makes rewards one line, 'Coins per Brass' adds the price per Brass. Idea from SkyHanni.")
         @ConfigEditorInfoText
         public transient String about = "";
 
@@ -7241,12 +7241,12 @@ public class ModConfig extends Config {
         public boolean compactRewards = true;
 
         @Expose
-        @ConfigOption(name = "Coins per Copper", desc = "Behind the Copper in the short line: coins paid per Copper (required items at their price, divided by the Copper). Needs 'Compact rewards'.")
+        @ConfigOption(name = "Coins per Brass", desc = "Behind the Brass in the short line: coins paid per Brass (required items at their price, divided by the Brass). Needs 'Compact rewards'.")
         @ConfigEditorBoolean
         public boolean coinsPerCopper = true;
 
         @Expose
-        @ConfigOption(name = "Count extra items", desc = "Counts the reward's extra items (Honey Jar, Gold Essence) off the cost in coins per Copper. Items without a known price are left out.")
+        @ConfigOption(name = "Count extra items", desc = "Counts the reward's extra items (Honey Jar, Gold Essence) off the cost in coins per Brass. Items without a known price are left out.")
         @ConfigEditorBoolean
         public boolean valueExtraItems = true;
 
@@ -7261,7 +7261,7 @@ public class ModConfig extends Config {
         public boolean showFarmingXp = true;
 
         @Expose
-        @ConfigOption(name = "Show Copper", desc = "Keep the Copper (with the coins per Copper) in the short line.")
+        @ConfigOption(name = "Show Brass", desc = "Keep the Brass (with the coins per Brass) in the short line.")
         @ConfigEditorBoolean
         public boolean showCopper = true;
 
@@ -7276,7 +7276,7 @@ public class ModConfig extends Config {
         public boolean showExtraItems = true;
 
         @Expose
-        @ConfigOption(name = "Coins per Copper in Accept Offer", desc = "In the Accept Offer tooltip: coins per Copper the visitor costs you, in brackets after the Copper. Hidden while a price is unknown.")
+        @ConfigOption(name = "Coins per Brass in Accept Offer", desc = "In the Accept Offer tooltip: coins per Brass the visitor costs you, in brackets after the Brass. Hidden while a price is unknown.")
         @ConfigEditorBoolean
         public boolean copperRateInTooltip = true;
 
@@ -7601,7 +7601,7 @@ public class ModConfig extends Config {
      */
     public static class ShopValueCategory {
 
-        @ConfigOption(name = "NPC Shop Values", desc = "Opens a list next to shops that sell for Copper, Pests, Candy, Coupons, Kernels or Bits, ranked by coins per currency unit.")
+        @ConfigOption(name = "NPC Shop Values", desc = "Opens a list next to shops that sell for Brass, Pests, Candy, Coupons, Kernels or Bits, ranked by coins per currency unit.")
         @ConfigEditorInfoText
         public transient String about = "";
 

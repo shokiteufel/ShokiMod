@@ -155,7 +155,7 @@ class VisitorDecisionTest {
     void theExplanationNamesTheNumberForThePriceRules() {
         java.util.function.DoubleFunction<String> plain = v -> Long.toString(Math.round(v));
         assertEquals("Rare visitor reward found", VisitorDecision.describe(BlockReason.RARE_REWARD, 0, 0, plain));
-        assertEquals("Cheap copper (paying 4500 per)", VisitorDecision.describe(BlockReason.CHEAP_COPPER, 4500, 0, plain));
+        assertEquals("Cheap Brass (paying 4500 per)",VisitorDecision.describe(BlockReason.CHEAP_COPPER, 4500, 0, plain));
         assertEquals("Low loss (120000 loss)", VisitorDecision.describe(BlockReason.LOW_LOSS, 0, 120_000, plain));
         assertEquals("High loss (5000 profit)", VisitorDecision.describe(BlockReason.HIGH_LOSS, 0, -5000, plain));
         assertEquals("", VisitorDecision.describe(null, 0, 0, plain));
