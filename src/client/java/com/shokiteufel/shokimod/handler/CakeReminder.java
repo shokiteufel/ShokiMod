@@ -51,8 +51,11 @@ import java.util.regex.Pattern;
  */
 public final class CakeReminder {
 
+    /** Hinter der Zahl steht das Zeichen des Werts, auch eines aus mehreren Teilen */
     private static final Pattern EATEN = Pattern.compile(
-            "^(?:Big )?Yum! You (?:gain|refresh) \\+\\d+. (.+) for 48 hours!$");
+            "^(?:Big )?Yum! You (?:gain|refresh) \\+\\d+[^\\s\\d]* (.+) for 48 hours!$");
+    /** Kuchen, die Hypixel umbenannt hat: alter Wert auf neuen (Meldung 08.12.: der Pet Luck Cake ist jetzt der Pet Growth Cake) */
+    private static final Map<String, String> RENAMED = Map.of("Pet Luck", "Pet Growth");
     private static final Pattern CENTURY = Pattern.compile("Century Cakes:\\s*\\d+[hms]\\s*\\((\\d+)/(\\d+)\\)");
     private static final long CAKE_MILLIS = 48L * 60 * 60 * 1000;
     private static final int CHECK_TICKS = 20;
@@ -77,13 +80,34 @@ public final class CakeReminder {
     /** Eine Chatzeile, ohne Farbcodes. Nur die Yum!-Zeile interessiert */
     public static void onChatMessage(String message) {
         if (!FeatureGate.cakeReminder()) return;
-        Matcher m = EATEN.matcher(message.trim());
-        if (!m.matches()) return;
-        String name = m.group(1).trim();
+        String name = cakeOf(message);
+        if (name == null) return;
         if (cfg().cakes == null) cfg().cakes = new HashMap<>();
         cfg().cakes.put(name, System.currentTimeMillis());
         lastOutdated.remove(name);
         dirty = true;
+    }
+
+    /** Rein: Der Kuchen aus der Yum!-Zeile (sein Wert, unter dem heutigen Namen), oder null */
+    static String cakeOf(String message) {
+        if (message == null) return null;
+        Matcher m = EATEN.matcher(message.trim());
+        if (!m.matches()) return null;
+        String name = m.group(1).trim();
+        return RENAMED.getOrDefault(name, name);
+    }
+
+    /** Rein: Gemerkte Kuchen mit altem Namen unter dem neuen führen; stehen beide da, gilt die spätere Zeit. Wahr, wenn sich etwas geändert hat */
+    static boolean renameCakes(Map<String, Long> cakes) {
+        if (cakes == null) return false;
+        boolean changed = false;
+        for (Map.Entry<String, String> renamed : RENAMED.entrySet()) {
+            if (!cakes.containsKey(renamed.getKey())) continue;
+            Long old = cakes.remove(renamed.getKey());
+            if (old != null) cakes.merge(renamed.getValue(), old, Math::max);
+            changed = true;
+        }
+        return changed;
     }
 
     private static void tick(Minecraft client) {
@@ -92,6 +116,10 @@ public final class CakeReminder {
         ticks = 0;
         if (client.player == null || !GameState.Server.isSkyblock()) return;
 
+        if (renameCakes(cfg().cakes)) {
+            lastOutdated.clear();
+            dirty = true;
+        }
         if (dirty) {
             dirty = false;
             ModConfig.INSTANCE.saveNow();
