@@ -73,9 +73,21 @@ class WarpCommandsTest {
     }
 
     @Test
-    void theListHasAllNinetySevenWarps() {
-        assertEquals(97, WarpCommands.WARPS.size(), "die 96 von SkyHanni und golem");
-        for (String name : new String[] {"arachne", "hub", "da", "nucleus", "workshop", "wizard", "dhub", "kuudra", "museum", "golem"}) {
+    void restAndRestlessBecomeWarpRestless() {
+        assertEquals("warp restless", WarpCommands.replacement("rest", true, false, false));
+        assertEquals("warp restless", WarpCommands.replacement("Rest ", true, false, false));
+        assertEquals("warp restless", WarpCommands.replacement("restless", true, false, false));
+        assertNull(WarpCommands.replacement("rest", false, false, false), "ohne den Schalter bleibt es");
+        assertNull(WarpCommands.replacement("rest now", true, false, false), "mit etwas dahinter bleibt es");
+        assertNull(WarpCommands.replacement("warp restless", true, false, false), "der richtige Befehl bleibt");
+        assertTrue(WarpCommands.warps().contains("restless"), "auch als Vorschlag hinter /warp");
+        assertFalse(WarpCommands.warps().contains("rest"), "die Kurzform ist kein Warp-Name");
+    }
+
+    @Test
+    void theListHasAllNinetyEightWarps() {
+        assertEquals(98, WarpCommands.WARPS.size(), "die 96 von SkyHanni, golem und restless");
+        for (String name : new String[] {"arachne", "hub", "da", "nucleus", "workshop", "wizard", "dhub", "kuudra", "museum", "golem", "restless"}) {
             assertTrue(WarpCommands.WARPS.contains(name), name);
         }
         assertFalse(WarpCommands.WARPS.contains("is"), "is ist ein eigener Befehl");

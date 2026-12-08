@@ -10,6 +10,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -32,10 +33,13 @@ public final class WarpCommands {
             "crimson", "crypt", "crypts", "crystals", "da", "deep", "deeper", "desert", "dh", "dhub", "dmines", "drag", "dragon", "dragons",
             "dungeon_hub", "dungeons", "dwarves", "elizabeth", "end", "farming", "foraging", "forge", "galatea", "garden", "glacite", "glowing",
             "gold", "golem", "gt", "hollows", "home", "howl", "howling_cave", "hub", "island", "isle", "jerry", "jungle", "kuudra", "loch", "lotus",
-            "mines", "moby", "moonglade", "mound", "murk", "murkwater", "museum", "nest", "nether", "nuc", "nucleus", "park", "rift", "safari",
+            "mines", "moby", "moonglade", "mound", "murk", "murkwater", "museum", "nest", "nether", "nuc", "nucleus", "park", "restless", "rift", "safari",
             "sepulture", "skull", "smold", "smoldering", "smoldering_tomb", "spider", "spiders", "spring", "springs", "stonks", "taylor",
             "the_rift", "top", "torrhus", "torrhus_canyon", "tower", "trap", "trapper", "trees", "tunnel", "tunnels", "village", "void",
             "winter", "wiz", "wizard", "wizard_tower", "workshop");
+
+    /** Eigene Kurzformen, die selbst kein Warp-Name sind: "/rest" geht als "/warp restless" (Wunsch des Users, 08.12.) */
+    private static final Map<String, String> SHORT_FORMS = Map.of("rest", "restless");
 
     private WarpCommands() {
     }
@@ -54,9 +58,10 @@ public final class WarpCommands {
         if (command == null) return null;
         String c = command.trim().toLowerCase(Locale.ROOT);
         if (replaceIs && c.equals("warp is")) return "is";
-        if (shorten && WARPS.contains(c)) {
-            if (c.equals("jerry") && privateIsland) return null;
-            return "warp " + c;
+        String warp = SHORT_FORMS.getOrDefault(c, c);
+        if (shorten && WARPS.contains(warp)) {
+            if (warp.equals("jerry") && privateIsland) return null;
+            return "warp " + warp;
         }
         return null;
     }
