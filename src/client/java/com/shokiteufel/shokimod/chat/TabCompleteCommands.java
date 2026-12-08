@@ -15,7 +15,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Chat > Tab Complete: schlägt beim Tippen eines Befehls Namen vor ("/call eli" gibt "elizabeth").
@@ -92,6 +94,41 @@ public final class TabCompleteCommands {
             }
             return null;
         }
+    }
+
+    /**
+     * Misc > Shorten /warp: Die Kurzformen stehen auch in den Vorschlägen zum Befehlswort selbst ("/res" gibt "rest" und "restless"), zusätzlich zu denen des Servers
+     * (Wunsch des Users, 08.12.). Hängt an "Shorten /warp", nicht an Chat > Tab Complete: Wo die Kurzform gilt, wird sie auch vorgeschlagen.
+     */
+    public static CompletableFuture<Suggestions> withShortWarps(String fullInput, int cursor, CompletableFuture<Suggestions> server) {
+        try {
+            if (server == null || !FeatureGate.warpCommands() || !ModConfig.INSTANCE.misc.shortenWarp || !GameState.Server.isSkyblock()) return server;
+            return server.thenApply(list -> addShortWarps(fullInput, cursor, list, WarpCommands.shortNames()));
+        } catch (RuntimeException e) {
+            if (!warned) {
+                warned = true;
+                ShokiMod.LOGGER.warn("[Chat] Tab Complete could not add the short warps for \"{}\"", fullInput, e);
+            }
+            return server;
+        }
+    }
+
+    /**
+     * Rein: Die Liste des Servers samt den Kurzformen, die mit dem Getippten beginnen. Unverändert, solange nichts hinter dem Schrägstrich steht, nach dem ersten Leerzeichen
+     * und wenn keine passt.
+     */
+    static Suggestions addShortWarps(String fullInput, int cursor, Suggestions server, List<String> names) {
+        if (fullInput == null || cursor <= 1) return server;
+        String before = fullInput.substring(0, Math.min(cursor, fullInput.length()));
+        if (before.length() < 2 || !before.startsWith("/") || before.indexOf(' ') >= 0) return server;
+        String typed = before.substring(1).toLowerCase(Locale.ROOT);
+        SuggestionsBuilder builder = new SuggestionsBuilder(before, 1);
+        for (String name : names) {
+            if (name.startsWith(typed)) builder.suggest(name);
+        }
+        Suggestions own = builder.build();
+        if (own.isEmpty()) return server;
+        return server == null || server.isEmpty() ? own : Suggestions.merge(before, List.of(server, own));
     }
 
     /** Merkt die letzte Eingabe hinter einem Befehl ("/p beam") samt Ergebnis; Eingaben ohne Befehl und ohne Leerzeichen zählen nicht */

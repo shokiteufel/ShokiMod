@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /**
  * Misc > Shorten /warp und Replace /warp is: Befehle, die man tippt, werden vor dem Senden durch die richtigen ersetzt.
@@ -81,6 +82,11 @@ public final class WarpCommands {
     /** Die Namen der Warps, alphabetisch - die Vorschläge hinter {@code /warp} (Chat > Tab Complete > Warps) */
     public static List<String> warps() {
         return WARPS.stream().sorted().toList();
+    }
+
+    /** Alles, was allein als Befehl zu einem Warp wird, alphabetisch: die Warps und die eigenen Kurzformen - die Vorschläge zum Befehlswort bei "Shorten /warp" */
+    public static List<String> shortNames() {
+        return Stream.concat(WARPS.stream(), SHORT_FORMS.keySet().stream()).sorted().toList();
     }
 
     private static boolean allow(String command) {

@@ -32,4 +32,13 @@ public abstract class CommandDispatcherMixin<S> {
         Suggestions own = TabCompleteCommands.complete(parse.getReader().getString(), cursor);
         if (own != null) cir.setReturnValue(CompletableFuture.completedFuture(own));
     }
+
+    /** Zum Befehlswort selbst kommen die Kurzformen von "Shorten /warp" zur Liste des Servers dazu, sie ersetzen sie nicht */
+    @Inject(method = "getCompletionSuggestions(Lcom/mojang/brigadier/ParseResults;I)Ljava/util/concurrent/CompletableFuture;",
+            at = @At("RETURN"), cancellable = true, require = 0)
+    private void shokimod$shortWarps(ParseResults<S> parse, int cursor, CallbackInfoReturnable<CompletableFuture<Suggestions>> cir) {
+        CompletableFuture<Suggestions> server = cir.getReturnValue();
+        CompletableFuture<Suggestions> merged = TabCompleteCommands.withShortWarps(parse.getReader().getString(), cursor, server);
+        if (merged != server) cir.setReturnValue(merged);
+    }
 }

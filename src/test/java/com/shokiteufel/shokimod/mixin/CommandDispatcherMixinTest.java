@@ -59,6 +59,17 @@ class CommandDispatcherMixinTest {
     }
 
     @Test
+    void theShortWarpsAreAddedBehindTheSameMethodAndAreNotRequiredEither() throws Exception {
+        Method second = CommandDispatcherMixin.class.getDeclaredMethod("shokimod$shortWarps", ParseResults.class, int.class, CallbackInfoReturnable.class);
+        Inject inject = second.getAnnotation(Inject.class);
+        assertNotNull(inject);
+        assertArrayEquals(new String[]{TARGET}, inject.method());
+        assertEquals(0, inject.require());
+        assertTrue(inject.cancellable());
+        assertEquals("RETURN", inject.at()[0].value(), "erst die Liste des Servers, dann dazulegen");
+    }
+
+    @Test
     void itTargetsBrigadierWithoutRemapping() throws Exception {
         // @Mixin steht nur in der Klassendatei, nicht zur Laufzeit lesbar: also die Klassendatei selbst ansehen
         byte[] bytes;
