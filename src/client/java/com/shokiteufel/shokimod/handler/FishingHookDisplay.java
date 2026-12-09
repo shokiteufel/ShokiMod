@@ -195,6 +195,12 @@ public final class FishingHookDisplay {
         }
         // Das Feld player.fishing allein genügt nicht: Wirft man gleich nach dem Einholen aus, löscht das Entfernen des alten Hakens den Zeiger auf den neuen
         // (Fishing log vom 28.11.). OwnHook sucht dann den eigenen Haken in der Welt
+        // Ohne Angel in der Hand zeigt die Anzeige nichts (siehe unten), also muss auch nicht in der Welt nach dem Haken gesucht werden: Das war eine Entity-Abfrage in jedem
+        // Tick, auch beim Mining und Farmen. Bei laufendem Fishing log bleibt die Reihenfolge, damit es weiter den genauen Grund nennt
+        if (!log && !player.getMainHandItem().is(Items.FISHING_ROD)) {
+            clear();
+            return;
+        }
         FishingHook hook = OwnHook.of(player);
         if (hook == null || hook.isRemoved()) {
             clear();

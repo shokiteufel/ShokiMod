@@ -208,7 +208,8 @@ public final class SeaCreatureHp {
 
         List<Parsed> found = new ArrayList<>();
         List<Double> distances = new ArrayList<>();
-        for (Entity entity : client.level.entitiesForRendering()) {
+        // Ist hier nichts gesucht (keine Art mit HP in diesem Gebiet), findet die Schleife nie etwas: sie nur zu überspringen, gibt dasselbe Ergebnis
+        for (Entity entity : wanted.isEmpty() ? List.<Entity>of() : client.level.entitiesForRendering()) {
             if (!(entity instanceof ArmorStand stand) || stand.getCustomName() == null) continue;
             // Billig zuerst: ein Namensschild eines Bewohners trägt "Lv" - alles andere fällt hier raus
             String raw = stand.getCustomName().getString();

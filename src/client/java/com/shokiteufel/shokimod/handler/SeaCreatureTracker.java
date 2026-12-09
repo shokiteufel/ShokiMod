@@ -173,9 +173,19 @@ public final class SeaCreatureTracker {
     private static final long HIDE_AFTER_MILLIS = 5L * 60_000L;
     private static long lastHookAt = 0L;
 
+    /**
+     * Rein: Wird gemerkt, wann die Angel zuletzt im Wasser lag? Nur der Kasten fragt danach, und nur mit "Hide when idle" ({@link #shownNow}). Ohne Kasten oder ohne die Einstellung
+     * wäre die Suche nach der Angel (eine Entity-Abfrage in einem Würfel von 192 Blöcken, wenn keine Angel draußen ist) in jedem Tick umsonst.
+     */
+    static boolean watchesHook(boolean enabled, boolean showHud, boolean hideWhenIdle) {
+        return enabled && showHud && hideWhenIdle;
+    }
+
     /** Jeden Tick: liegt die eigene Angel gerade in Wasser oder Lava? Dann wird das gemerkt */
     public static void tick(net.minecraft.client.Minecraft client) {
         if (client == null || client.player == null) return;
+        ModConfig.SeaTrackerCategory c = cfg();
+        if (!watchesHook(c.enabled, c.showHud, c.hideWhenIdle)) return;
         net.minecraft.world.entity.projectile.FishingHook hook = OwnHook.of(client.player);
         if (hook != null && (hook.isInWater() || hook.isInLava())) lastHookAt = System.currentTimeMillis();
     }
