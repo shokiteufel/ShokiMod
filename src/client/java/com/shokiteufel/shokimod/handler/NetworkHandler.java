@@ -94,6 +94,8 @@ public class NetworkHandler {
             ShinyAlert.onChatMessage(unformattedMsg);
             // Der Kuchen-Alarm merkt sich, wann welcher Kuchen gegessen wurde
             CakeReminder.onChatMessage(unformattedMsg);
+            // Ubik's Cube: die Zeile mit der Restzeit, wenn man zu früh wiederkommt
+            UbikReminder.onChatMessage(unformattedMsg);
             RareCatchAlert.onChatMessage(unformattedMsg);
             // Ein eigenes Cocoon: Titel und Gruppenchat, wie eingestellt
             com.shokiteufel.shokimod.handler.SeaCreatureCocoon.onChatMessage(unformattedMsg);

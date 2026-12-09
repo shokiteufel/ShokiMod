@@ -617,6 +617,11 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   Pest-Fallen) statt eines Titels auf dem Bildschirm, es gibt keine Wiederholung der Warnung und keine Zeile mit der Durchschnittszeit, der Kasten hat keine Einstellung „nur mit
   Werkzeug in der Hand“, die Standardzeiten sind 130 und 70 Sekunden (SkyHanni 135 und 75), und der Perk kommt aus den Wahldaten der Mod (`SkyBlockYear`: Perk des Bürgermeisters oder
   des Ministers). Von Haus aus aus.
+- **Alerts > Reminder > Ubik's Cube** (`UbikReminder`): SkyHanni „Ubik's Cube Reminder" (`UbikReminder`, `MountaintopConfig`, gelesen am 09.12.2026). Übernommen ist die Regel: Der Würfel im Rift hat
+  zwei Stunden Wartezeit; sie beginnt, wenn das Fenster „Split or Steal“ aufgeht; die Chatzeile „SPLIT! You need to wait 1h 23m before you can play again.“ nennt die genaue Restzeit und setzt sie neu;
+  ist die Zeit um, kommt in SkyBlock einmal die Meldung „Ubik's Cube is ready in the Rift!“, danach bleibt es still. Kein Code übernommen: `UbikReminder` ist eigenes Java. **Abweichungen:** Die Zeit
+  wird als Zeitstempel in der Mod-Einstellung gemerkt und gilt für alle Profile (die Mod kennt das Profil nicht; die Zeile mit der Restzeit richtet den Stand wieder), dazu ein Ton mit der
+  Alarmlautstärke, ein Testknopf und ein Knopf zum Vergessen. Nicht übernommen: die Anzeige mit dem Würfel-Symbol („Ubik's Cube GUI“, „Only Show When Ready“) und „Ubik's Cube Quick Close“. Von Haus aus aus.
 
 ---
 

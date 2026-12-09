@@ -114,6 +114,14 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chat.reminder.cakeAlert;
     }
 
+    /**
+     * Alerts > Reminder > Ubik's Cube: das Fenster "Split or Steal" und die Chatzeile mit der Restzeit lesen - nur wenn er an ist. Eigene Funktion, keine der 26.3-Umstellung: Der
+     * 26.3-Schalter wird hier bewusst nicht gefragt. Braucht keinen Ort, nur "in SkyBlock" (GameState.Server.isSkyblock).
+     */
+    public static boolean ubikReminder() {
+        return ModConfig.INSTANCE.chat.reminder.ubikAlert;
+    }
+
     /** Angel-Hotspots: Ständer suchen, Partikel lesen, Kreise zeichnen - nur wenn an */
     public static boolean hotspots() {
         return ModConfig.INSTANCE.fishing.hotspot.enabled;

@@ -1347,6 +1347,8 @@ public class ModConfig extends Config {
                 Minecraft.getInstance().setScreenAndShow(
                         new com.shokiteufel.shokimod.gui.MineshaftRuleScreen(Minecraft.getInstance().gui.screen())));
         INSTANCE.chat.reminder.clearCakes = () -> Minecraft.getInstance().execute(CakeReminder::clear);
+        INSTANCE.chat.reminder.testUbik = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.UbikReminder::test);
+        INSTANCE.chat.reminder.clearUbik = () -> Minecraft.getInstance().execute(com.shokiteufel.shokimod.handler.UbikReminder::clear);
         INSTANCE.chat.banner.openEditor = () -> Minecraft.getInstance().execute(() ->
                 Minecraft.getInstance().setScreenAndShow(new HudEditorScreen(Minecraft.getInstance().gui.screen(), true)));
         INSTANCE.chat.banner.openSandbox = () -> Minecraft.getInstance().execute(() ->
@@ -11116,7 +11118,7 @@ public class ModConfig extends Config {
         public BannerCategory banner = new BannerCategory();
 
         @Expose
-        @Category(name = "Reminder", desc = "Reminders for expired cakes and for the Dark Auction before it opens.")
+        @Category(name = "Reminder", desc = "Reminders for expired cakes, the Dark Auction before it opens, and Ubik's Cube in the Rift.")
         public ReminderCategory reminder = new ReminderCategory();
 
         /**
@@ -11368,6 +11370,38 @@ public class ModConfig extends Config {
         /** Kuchen und wann er gegessen wurde (Millisekunden) */
         @Expose
         public Map<String, Long> cakes = new HashMap<>();
+
+        @ConfigOption(name = "Ubik's Cube", desc = "Tells you in chat when Ubik's Cube in the Rift can be played again. Idea from SkyHanni.")
+        @ConfigEditorAccordion(id = 141)
+        public transient boolean ubikFolder = false;
+
+        @Expose
+        @ConfigOption(name = "Ubik's Cube reminder", desc = "Starts the 2 hour wait when you open Split or Steal and says so in chat when it is over. Ported from SkyHanni.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 141)
+        public boolean ubikAlert = false;
+
+        @Expose
+        @ConfigOption(name = "Sound", desc = "A short ping with the reminder, at the alert volume.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 141)
+        public boolean ubikSound = true;
+
+        @ConfigOption(name = "Test", desc = "Shows the reminder line once.")
+        @ConfigEditorButton(buttonText = "Test")
+        @ConfigAccordionId(id = 141)
+        public transient Runnable testUbik = () -> {
+        };
+
+        @ConfigOption(name = "Forget wait", desc = "Forgets the remembered wait - for example after switching to another profile.")
+        @ConfigEditorButton(buttonText = "Forget")
+        @ConfigAccordionId(id = 141)
+        public transient Runnable clearUbik = () -> {
+        };
+
+        /** Wann Ubik's Cube wieder spielbar ist (Millisekunden seit 1970); 0: nichts gemerkt oder schon gemeldet */
+        @Expose
+        public long ubikReadyAt = 0L;
     }
 
     /**
