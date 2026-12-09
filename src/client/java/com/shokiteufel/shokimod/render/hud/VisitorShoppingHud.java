@@ -6,9 +6,13 @@ import com.shokiteufel.shokimod.garden.VisitorBook;
 import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.VisitorPrices;
 import com.shokiteufel.shokimod.handler.VisitorWindow;
+import com.shokiteufel.shokimod.mixin.AbstractContainerScreenAccessor;
 import com.shokiteufel.shokimod.util.ItemValue;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.Slot;
 
 import java.util.List;
 import java.util.function.UnaryOperator;
@@ -39,7 +43,55 @@ public final class VisitorShoppingHud {
                 " §7- §fJacob");
     }
 
+    /** Der Abstand zum Fenster: links davon sitzen oft Knöpfe anderer Mods (wie bei NPC Shop Values) */
+    static final int GAP = 42;
+    static final int MARGIN = 2;
+    /** Die Breite jedes Fensters mit Inventar (wie bei Recipe cost) */
+    static final int WINDOW_WIDTH = 176;
+    /** Der Platz unter dem letzten Platz des Fensters (Hotbar) bis zu seinem unteren Rand */
+    static final int WINDOW_BELOW_LAST_SLOT = 24;
+    /** Kleiner als dieser Anteil der gewählten Größe wird die Liste nicht, um neben das Fenster zu passen - die Schrift wäre nicht mehr zu lesen */
+    static final float MIN_FIT = 0.5f;
+
+    /** Wo und wie groß die Liste gezeichnet wird: die linke Kante und die Größe */
+    record Placement(int x, float scale) {
+    }
+
     private VisitorShoppingHud() {
+    }
+
+    /**
+     * Rein: Die Lage der Liste bei offenem Fenster. Ragt sie auf das Fenster (Bild des Users, 09.12.: die Liste lag über dem Inventar), rückt sie links neben das Fenster,
+     * mit {@link #GAP} Abstand und so viel kleiner, dass sie dort Platz hat - nicht unter {@link #MIN_FIT} der gewählten Größe. Liegt sie nicht auf dem Fenster, bleibt alles, wie
+     * es gesetzt ist. Die Höhe bleibt immer die gesetzte.
+     *
+     * @param ownX          die gesetzte linke Kante, ownY die obere
+     * @param chosen        die gewählte Größe
+     * @param naturalWidth  die Breite der Liste ohne Größe, naturalHeight die Höhe
+     * @param windowLeft    der linke Rand des Fensters; windowTop und windowBottom sein oberer und unterer
+     */
+    static Placement place(int ownX, int ownY, float chosen, int naturalWidth, int naturalHeight, int windowLeft, int windowTop, int windowBottom) {
+        int width = Math.round(naturalWidth * chosen);
+        int height = Math.round(naturalHeight * chosen);
+        boolean onWindow = ownX < windowLeft + WINDOW_WIDTH && ownX + width > windowLeft && ownY < windowBottom && ownY + height > windowTop;
+        if (!onWindow) return new Placement(ownX, chosen);
+
+        int room = windowLeft - GAP - MARGIN;
+        float scale = width <= room ? chosen : Math.max(Math.min(chosen, MIN_FIT), chosen * Math.max(room, 0) / width);
+        return new Placement(Math.max(MARGIN, windowLeft - Math.round(naturalWidth * scale) - GAP), scale);
+    }
+
+    /** Die Lage der Liste jetzt: bei offenem Fenster (nicht im HUD-Editor) nach {@link #place}, sonst die gesetzte */
+    static Placement placement(HudPanel content, Font font) {
+        SafariHud.Panel panel = SafariHud.Panel.VISITOR_LIST;
+        int ownX = SafariHud.originX(panel);
+        float chosen = panel.scale();
+        if (HudEditorScreen.isOpen() || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> window)) return new Placement(ownX, chosen);
+        AbstractContainerScreenAccessor geometry = (AbstractContainerScreenAccessor) window;
+        int top = geometry.shokimod$topPos();
+        int lowestSlot = 0;
+        for (Slot slot : window.getMenu().slots) lowestSlot = Math.max(lowestSlot, slot.y);
+        return place(ownX, SafariHud.originY(panel), chosen, content.width(font), content.height(), geometry.shokimod$leftPos(), top, top + lowestSlot + WINDOW_BELOW_LAST_SLOT);
     }
 
     /** Soll der Kasten jetzt gezeichnet werden? */
@@ -81,7 +133,8 @@ public final class VisitorShoppingHud {
         ShoppingListText.Built built = built();
         if (built.isEmpty()) return false;
         HudPanel content = panel.build();
-        int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
+        Placement placed = placement(content, client.font);
+        int row = content.rowAt(client.font, placed.x(), SafariHud.originY(panel), placed.scale(), mouseX, mouseY);
         if (row < 0 || row >= built.lines().size()) return false;
 
         String visitor = built.visitorAt().get(row);

@@ -911,8 +911,15 @@ public final class SafariHud {
                 : panel == Panel.SACK_VALUE ? SackValueHud.effectiveScale(panel)
                 : panel == Panel.HUNTING_BOX_VALUE ? HuntingBoxValueHud.effectiveScale(panel)
                 : panel == Panel.CHEST_VALUE ? ChestValueHud.effectiveScale(panel) : panel.scale();
+        int x = originX(panel);
+        // Die Einkaufsliste der Besucher bei offenem Fenster: links neben dem Fenster, nie darauf
+        if (panel == Panel.VISITOR_LIST) {
+            VisitorShoppingHud.Placement placed = VisitorShoppingHud.placement(content, font);
+            x = placed.x();
+            scale = placed.scale();
+        }
         graphics.pose().pushMatrix();
-        graphics.pose().translate(originX(panel), originY(panel));
+        graphics.pose().translate(x, originY(panel));
         graphics.pose().scale(scale, scale);
         // Einmal zeichnen, nicht zweimal.
         //
