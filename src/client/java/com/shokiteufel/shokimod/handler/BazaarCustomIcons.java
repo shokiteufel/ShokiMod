@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -130,9 +131,9 @@ public final class BazaarCustomIcons {
         int shown = 0;
         for (Info info : infos) {
             if (!info.map() || shown++ >= 6) continue;
-            maps.append(info.index()).append("='").append(info.name().replaceAll("§.", "")).append("' ");
+            maps.append(info.index()).append("='").append(TextCodes.strip(info.name())).append("' ");
         }
-        String summary = "window \"" + title.replaceAll("§.", "") + "\": buy " + buy + ", sell " + sell + ", history slot " + history + "; maps: " + maps;
+        String summary = "window \"" + TextCodes.strip(title) + "\": buy " + buy + ", sell " + sell + ", history slot " + history + "; maps: " + maps;
         if (!summary.equals(lastLog)) {
             lastLog = summary;
             ShokiMod.LOGGER.info("[BazaarIcons] {}", summary);

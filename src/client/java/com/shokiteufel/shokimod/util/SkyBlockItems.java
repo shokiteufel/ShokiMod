@@ -37,6 +37,9 @@ import java.util.Locale;
  */
 public final class SkyBlockItems {
 
+    /** Die Farb- und Formatcodes einer Beschreibungszeile; einmal übersetzt, denn {@link #loreOf} läuft für jede Zeile jedes Stapels, den ein Fenster liest */
+    private static final java.util.regex.Pattern LORE_CODE = java.util.regex.Pattern.compile("§[0-9a-fk-or]");
+
     private SkyBlockItems() {
     }
 
@@ -311,7 +314,7 @@ public final class SkyBlockItems {
 
         List<String> out = new ArrayList<>();
         for (net.minecraft.network.chat.Component zeile : lore.lines()) {
-            out.add(zeile.getString().replaceAll("§[0-9a-fk-or]", "").trim());
+            out.add(LORE_CODE.matcher(zeile.getString()).replaceAll("").trim());
         }
         return out;
     }

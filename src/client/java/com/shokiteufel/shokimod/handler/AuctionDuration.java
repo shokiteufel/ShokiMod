@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -105,7 +106,7 @@ public final class AuctionDuration {
 
     /** Rein: Ist das der Titel des Fensters "Auction Duration"? (ohne Farbcodes, ohne Groß und Klein) */
     static boolean isDurationTitle(String title) {
-        return title != null && title.replaceAll("§.", "").trim().equalsIgnoreCase(TITLE);
+        return title != null && TextCodes.strip(title).trim().equalsIgnoreCase(TITLE);
     }
 
     /** Rein: Die Tage in den Bereich bringen: 3 (mehr als "2 Days") bis 14 (das Höchste im Auktionshaus) */
@@ -127,7 +128,7 @@ public final class AuctionDuration {
      */
     static boolean isFiller(String item, String name) {
         if (item == null || !item.endsWith("glass_pane")) return false;
-        return name == null || name.replaceAll("§.", "").isBlank();
+        return name == null || TextCodes.strip(name).isBlank();
     }
 
     /** Ein Platz, auf dem der Knopf sitzen darf: leer oder eine Füllscheibe */
@@ -139,7 +140,7 @@ public final class AuctionDuration {
     static String describe(Cell cell) {
         if (cell == null) return "none";
         if (cell.empty()) return "empty";
-        return cell.item() + " '" + (cell.name() == null ? "" : cell.name().replaceAll("§.", "")) + "'";
+        return cell.item() + " '" + (cell.name() == null ? "" : TextCodes.strip(cell.name())) + "'";
     }
 
     /**

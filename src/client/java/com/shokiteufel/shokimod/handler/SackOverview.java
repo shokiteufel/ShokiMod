@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -183,7 +184,7 @@ public final class SackOverview {
 
     /** Rein: Der Name eines Sacks (mit Seite), wie er im Cache steht - ohne Farbcodes und Leerraum am Rand */
     static String sackKey(String title) {
-        return title == null ? "" : title.replaceAll("§.", "").trim();
+        return title == null ? "" : TextCodes.strip(title).trim();
     }
 
     /** Rein: Der Titel ohne die Seite ("Fishing Sack (Page 1/2)" -> "Fishing Sack"), für die Zahl der gelesenen Säcke */
@@ -202,7 +203,7 @@ public final class SackOverview {
 
     /** Rein: Ist das der Name des Knopfes "Sell Sacks Now" im Basar? */
     static boolean isSellSacks(String hoverName) {
-        return hoverName != null && hoverName.replaceAll("§.", "").trim().equalsIgnoreCase("Sell Sacks Now");
+        return hoverName != null && TextCodes.strip(hoverName).trim().equalsIgnoreCase("Sell Sacks Now");
     }
 
     /** Rein: Die Posten aus den Stücken eines Sack-Fensters (Menge größer null) */
@@ -303,7 +304,7 @@ public final class SackOverview {
     /** Rein: Der Platz von Hypixels Zeile "N x Other items for ... coins" (davor kommen die Posten, dahinter der Fuß), oder -1, wenn der Tooltip sie nicht hat */
     static int otherLineIndex(List<String> plain) {
         for (int i = 0; i < plain.size(); i++) {
-            if (OTHER_LINE.matcher(plain.get(i).replaceAll("§.", "").trim()).matches()) return i;
+            if (OTHER_LINE.matcher(TextCodes.strip(plain.get(i)).trim()).matches()) return i;
         }
         return -1;
     }
@@ -311,7 +312,7 @@ public final class SackOverview {
     /** Rein: Die Leerzeichen am Anfang einer Zeile (ohne Farbcodes) - die Posten stehen genauso eingerückt wie Hypixels */
     static String indentOf(String line) {
         if (line == null) return "";
-        String plain = line.replaceAll("§.", "");
+        String plain = TextCodes.strip(line);
         int n = 0;
         while (n < plain.length() && plain.charAt(n) == ' ') n++;
         return plain.substring(0, n);
@@ -348,20 +349,20 @@ public final class SackOverview {
     /** Rein: Der Name auf einem Knopf im Menü "Sack of Sacks", wenn es ein Sack ist (ohne Farbcodes, Name endet auf " Sack"), sonst null */
     static String sackButtonName(String hoverName) {
         if (hoverName == null) return null;
-        String name = hoverName.replaceAll("§.", "").trim();
+        String name = TextCodes.strip(hoverName).trim();
         if (name.length() <= " Sack".length() || !name.endsWith(" Sack") || name.equalsIgnoreCase(MENU_TITLE)) return null;
         return name;
     }
 
     /** Rein: Ist das der Titel des Menüs "Sack of Sacks"? */
     static boolean isMenuTitle(String title) {
-        return title != null && title.replaceAll("§.", "").trim().startsWith(MENU_TITLE);
+        return title != null && TextCodes.strip(title).trim().startsWith(MENU_TITLE);
     }
 
     /** Rein: Ein Sackname zum Vergleichen: ohne Farbcodes, ohne Leerraum am Rand, kleingeschrieben */
     static String normalize(String name) {
         if (name == null) return "";
-        return TIER_WORDS.matcher(name.replaceAll("§.", "").trim().toLowerCase(Locale.ROOT)).replaceFirst("");
+        return TIER_WORDS.matcher(TextCodes.strip(name).trim().toLowerCase(Locale.ROOT)).replaceFirst("");
     }
 
     /** Rein: Die gemerkten Namen und die eben gesehenen zusammen, ohne Doppelte (ohne Rucksicht auf Groß und Klein), in der Reihenfolge des Erscheinens */
@@ -477,7 +478,7 @@ public final class SackOverview {
     /** Rein: Die Zeile "20,040x Fine Aquamarine Gemstone for 751,504,319 coins" als Posten; null bei allem anderen, auch bei der Zeile "Other items" */
     static Parsed parseItemLine(String plain) {
         if (plain == null) return null;
-        Matcher m = ITEM_LINE.matcher(plain.replaceAll("§.", "").trim());
+        Matcher m = ITEM_LINE.matcher(TextCodes.strip(plain).trim());
         if (!m.matches()) return null;
         String name = m.group(2).trim();
         if (name.equalsIgnoreCase("Other items")) return null;
@@ -533,7 +534,7 @@ public final class SackOverview {
 
     /** Rein: Der Name ohne Farbcodes und ohne die Zeichen davor ("⛁ Fine Ruby Gemstone" -> "Fine Ruby Gemstone") */
     static String plainName(String name) {
-        return name == null ? "" : name.replaceAll("§.", "").replaceAll("^[^A-Za-z0-9]+", "").trim();
+        return name == null ? "" : TextCodes.strip(name).replaceAll("^[^A-Za-z0-9]+", "").trim();
     }
 
     /** Die Kennungen, unter denen der Preis eines Postens mit diesem Namen gesucht wird: bei einem Edelstein die Fine-Kennung, sonst was der Name hergibt */
@@ -556,7 +557,7 @@ public final class SackOverview {
 
     /** Rein: Ein Name zum Vergleichen der Posten über alle Quellen: ohne Farbcodes, nur Buchstaben und Ziffern, klein ("⛁ Fine Ruby Gemstone" = "Fine Ruby Gemstone") */
     static String itemKey(String name) {
-        return name == null ? "" : name.replaceAll("§.", "").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+        return name == null ? "" : TextCodes.strip(name).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
     /** Ein Posten mit seiner Quelle ({@link #WINDOW}, {@link #SCAN}, {@link #HYPIXEL}) und dem Zeitpunkt, an dem er gelesen wurde */

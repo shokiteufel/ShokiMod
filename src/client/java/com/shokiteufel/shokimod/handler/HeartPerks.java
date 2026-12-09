@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -96,14 +97,14 @@ public final class HeartPerks {
     /** Rein: Ist das der Titel eines der beiden Fenster? (ohne Farbcodes) */
     static boolean isTreeTitle(String title) {
         if (title == null) return false;
-        String clean = title.replaceAll("§.", "").trim();
+        String clean = TextCodes.strip(title).trim();
         return clean.equals(MOUNTAIN) || clean.equals(FOREST);
     }
 
     /** Rein: Ist das der Name eines der beiden Kerne? Sie haben kein "ENABLED" und gelten ab Stufe 1 als aktiv */
     static boolean isCore(String name) {
         if (name == null) return false;
-        String clean = name.replaceAll("§.", "").trim().toLowerCase(Locale.ROOT);
+        String clean = TextCodes.strip(name).trim().toLowerCase(Locale.ROOT);
         return clean.equals("core of the mountain") || clean.equals("center of the forest");
     }
 
@@ -111,7 +112,7 @@ public final class HeartPerks {
     static Read read(String name, List<String> lore) {
         if (lore == null || lore.isEmpty()) return Read.NONE;
         // Das Herz selbst und der Knopf zum Zurücksetzen sind keine Perks (bei SkyHanni heartItemPattern und resetItemPattern); ihre letzte Zeile könnte auf "Mountain!" enden
-        String clean = name == null ? "" : name.replaceAll("§.", "").trim();
+        String clean = name == null ? "" : TextCodes.strip(name).trim();
         if (clean.equals(MOUNTAIN) || clean.equals(FOREST) || clean.startsWith("Reset Heart")) return Read.NONE;
         boolean core = isCore(name);
         String last = lore.get(lore.size() - 1) == null ? "" : lore.get(lore.size() - 1).trim();

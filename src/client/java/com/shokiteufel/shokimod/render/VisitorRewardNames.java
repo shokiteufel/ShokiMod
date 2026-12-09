@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.render;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -95,7 +96,7 @@ public final class VisitorRewardNames {
         for (ArmorStand stand : client.level.getEntitiesOfClass(ArmorStand.class, BARN)) {
             Component name = stand.getCustomName();
             if (name == null) continue;
-            String text = texts.get(name.getString().replaceAll("§.", "").trim());
+            String text = texts.get(TextCodes.strip(name.getString()).trim());
             if (text != null) shown.put(stand, text);
         }
     }

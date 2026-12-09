@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
@@ -74,7 +75,7 @@ public final class FireVeil {
         if (WAND_ID.equals(SkyBlockItems.idOf(stack))) return true;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         if (data != null && WAND_ID.equals(data.copyTag().getCompoundOrEmpty("ExtraAttributes").getStringOr("id", ""))) return true;
-        return stack.getHoverName().getString().replaceAll("§.", "").toLowerCase(Locale.ROOT).contains(WAND_NAME);
+        return TextCodes.strip(stack.getHoverName().getString()).toLowerCase(Locale.ROOT).contains(WAND_NAME);
     }
 
     public static void recordCast(long now) {

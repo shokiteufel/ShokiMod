@@ -71,7 +71,7 @@ public final class BazaarIds {
     /** Die Kennungen, die sich allein aus dem Schreiben des Namens ergeben (ohne die Liste der Items). Ohne Farbcodes, ohne Doppelte, die wahrscheinlichste zuerst */
     static List<String> derived(String name) {
         if (name == null) return List.of();
-        String clean = name.replaceAll("§.", "").trim();
+        String clean = TextCodes.strip(name).trim();
         if (clean.isEmpty()) return List.of();
         Set<String> out = new LinkedHashSet<>();
 
@@ -127,7 +127,7 @@ public final class BazaarIds {
     /** Rein: Die Kennung aus den Shard-Daten zu einem Namen auf " Shard" ("Bogged Shard" -> SHARD_SEA_ARCHER), oder null - bei einem anderen Namen oder einem, den die Daten nicht kennen */
     static String shardDataId(String name, UnaryOperator<String> shardIdOfName) {
         if (name == null) return null;
-        String clean = name.replaceAll("§.", "").trim();
+        String clean = TextCodes.strip(name).trim();
         if (!clean.endsWith(" Shard")) return null;
         String known = shardIdOfName.apply(clean.substring(0, clean.length() - " Shard".length()).trim());
         return known == null || known.isBlank() ? null : known;

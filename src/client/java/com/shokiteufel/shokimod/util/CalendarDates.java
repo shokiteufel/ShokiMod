@@ -33,7 +33,7 @@ public final class CalendarDates {
     /** Ist das der Titel des Kalender-Fensters (Farbcodes und Ränder stören nicht)? */
     public static boolean isCalendarTitle(String title) {
         if (title == null) return false;
-        return WINDOW_TITLE.equals(title.replaceAll("§.", "").trim());
+        return WINDOW_TITLE.equals(TextCodes.strip(title).trim());
     }
 
     /**
@@ -42,7 +42,7 @@ public final class CalendarDates {
      */
     public static long secondsUntil(String line) {
         if (line == null) return -1;
-        Matcher m = STARTS_IN.matcher(line.replaceAll("§.", "").trim());
+        Matcher m = STARTS_IN.matcher(TextCodes.strip(line).trim());
         if (!m.lookingAt()) return -1;
         long days = number(m.group(1));
         long hours = number(m.group(2));

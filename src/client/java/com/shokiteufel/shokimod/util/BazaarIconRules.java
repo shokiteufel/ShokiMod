@@ -44,7 +44,7 @@ public final class BazaarIconRules {
 
     /** Ein Name ohne Farbcodes und ohne Rand */
     static String clean(String name) {
-        return name == null ? "" : name.replaceAll("§.", "").trim();
+        return name == null ? "" : TextCodes.strip(name).trim();
     }
 
     /**

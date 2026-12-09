@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -127,7 +128,7 @@ public final class BazaarHelpers {
     // ------------------------------------------------------------------ reine Teile
 
     static String clean(String text) {
-        return text == null ? "" : text.replaceAll("§.", "").trim();
+        return text == null ? "" : TextCodes.strip(text).trim();
     }
 
     private static int number(String text) {

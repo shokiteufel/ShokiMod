@@ -55,7 +55,7 @@ public class ScoreboardUtils {
     }
 
     public static String stripColor(String text) {
-        return text == null ? "" : text.replaceAll("(?i)§[0-9A-FK-OR]", "");
+        return text == null ? "" : TextCodes.stripLegacy(text);
     }
 
     // Style で表現された装飾を § コードに戻す。

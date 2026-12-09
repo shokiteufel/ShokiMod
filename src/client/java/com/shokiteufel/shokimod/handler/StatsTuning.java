@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -95,7 +96,7 @@ public final class StatsTuning {
     /** Rein: Ist das der Titel des Fensters? (ohne Farbcodes, er darf mit "Stats Tuning" anfangen) */
     static boolean isTuningTitle(String title) {
         if (title == null) return false;
-        return title.replaceAll("§.", "").trim().startsWith(TITLE);
+        return TextCodes.strip(title).trim().startsWith(TITLE);
     }
 
     /** Rein: Die Punkte aus den Zeilen einer Beschreibung (ohne Farbcodes); je -1, wenn die Zeile fehlt. Eine Zahl, die kein int ist, zählt als fehlend */

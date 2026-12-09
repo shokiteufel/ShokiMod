@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.garden;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.data.ModConfig;
 
 import java.util.ArrayList;
@@ -58,7 +59,7 @@ public final class VisitorDecision {
         /** Der Knopf zu dem Namen, den der Platz trägt (ohne Farbcodes); alles andere ist {@link #OTHER} */
         public static Button of(String plainName) {
             if (plainName == null) return OTHER;
-            String name = plainName.replaceAll("§.", "").trim();
+            String name = TextCodes.strip(plainName).trim();
             if (name.equals(VisitorOffer.ACCEPT_NAME)) return ACCEPT;
             if (name.equals(VisitorOffer.REFUSE_NAME)) return REFUSE;
             return OTHER;

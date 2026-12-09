@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -453,7 +454,7 @@ public final class SkillProgress {
             menuTitle = null;
             return;
         }
-        String title = screen.getTitle().getString().replaceAll("§.", "").trim();
+        String title = TextCodes.strip(screen.getTitle().getString()).trim();
         if (!title.equals(SKILLS_MENU) || !GameState.Server.isSkyblock()) {
             menuTitle = null;
             return;
@@ -476,7 +477,7 @@ public final class SkillProgress {
             if (slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
-            MenuItem item = new MenuItem(stack.getHoverName().getString().replaceAll("§.", "").trim(), SkyBlockItems.loreOf(stack));
+            MenuItem item = new MenuItem(TextCodes.strip(stack.getHoverName().getString()).trim(), SkyBlockItems.loreOf(stack));
             if (readMenuItem(item, cfg().skills) != null) read++;
         }
         if (read > 0) {
@@ -492,7 +493,7 @@ public final class SkillProgress {
             if (slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
-            String[] words = stack.getHoverName().getString().replaceAll("§.", "").trim().split(" ");
+            String[] words = TextCodes.strip(stack.getHoverName().getString()).trim().split(" ");
             Skill skill = Skill.byName(words[0]);
             if (skill == null) continue;
             SkillInfo info = infoOf(skill);
@@ -508,10 +509,10 @@ public final class SkillProgress {
         if (!FeatureGate.skillProgress() || !cfg().overflow.inSkillMenuTooltip) return;
         Minecraft client = Minecraft.getInstance();
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)
-                || !screen.getTitle().getString().replaceAll("§.", "").trim().equals(SKILLS_MENU)) {
+                || !TextCodes.strip(screen.getTitle().getString()).trim().equals(SKILLS_MENU)) {
             return;
         }
-        String[] words = stack.getHoverName().getString().replaceAll("§.", "").trim().split(" ");
+        String[] words = TextCodes.strip(stack.getHoverName().getString()).trim().split(" ");
         Skill skill = Skill.byName(words[0]);
         if (skill == null) return;
         SkillInfo info = infoOf(skill);
@@ -519,7 +520,7 @@ public final class SkillProgress {
         boolean roman = words.length > 1 && SkillLevels.romanToDecimal(words[words.length - 1]) > 0
                 && !words[words.length - 1].chars().allMatch(Character::isDigit);
         List<String> plain = new ArrayList<>(lines.size());
-        for (Component line : lines) plain.add(line.getString().replaceAll("§.", ""));
+        for (Component line : lines) plain.add(TextCodes.strip(line.getString()));
         List<Component> out = overflowTooltip(plain, lines, skill, info, roman);
         if (out != null) {
             lines.clear();

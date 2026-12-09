@@ -163,7 +163,7 @@ public final class EivCalculator {
     }
 
     static String stripColours(String text) {
-        return text == null ? "" : text.replaceAll("§.", "");
+        return text == null ? "" : TextCodes.strip(text);
     }
 
     private double having(List<String> list, String label, String id) {

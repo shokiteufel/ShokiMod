@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.ColourText;
 import com.shokiteufel.shokimod.data.FeatureGate;
@@ -140,7 +141,7 @@ public final class AuctionHighlights {
             leave();
             return;
         }
-        String title = screen.getTitle().getString().replaceAll("§.", "").trim();
+        String title = TextCodes.strip(screen.getTitle().getString()).trim();
         if (!isManageTitle(title)) {
             leave();
             return;

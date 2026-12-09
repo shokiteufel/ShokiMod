@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -95,7 +96,7 @@ public final class AuctionUnderbid {
     }
 
     private static String cleanTitle(AbstractContainerScreen<?> screen) {
-        return screen.getTitle().getString().replaceAll("§.", "").trim();
+        return TextCodes.strip(screen.getTitle().getString()).trim();
     }
 
     private static void tick(Minecraft client) {
@@ -142,7 +143,7 @@ public final class AuctionUnderbid {
         lastCopied = key;
         if (total <= 0) {
             client.keyboardHandler.setClipboard("");
-            tell(client, Component.literal("No lowest BIN price is known for " + stack.getHoverName().getString().replaceAll("§.", "")
+            tell(client, Component.literal("No lowest BIN price is known for " + TextCodes.strip(stack.getHoverName().getString())
                     + " - your clipboard is empty.").withStyle(ChatFormatting.GRAY));
             return;
         }

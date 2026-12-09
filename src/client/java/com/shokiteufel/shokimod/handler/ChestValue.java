@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -161,7 +162,7 @@ public final class ChestValue {
             leave();
             return;
         }
-        String title = screen.getTitle().getString().replaceAll("§.", "").trim();
+        String title = TextCodes.strip(screen.getTitle().getString()).trim();
         if (screen != openScreen || !title.equals(openTitle)) {
             openScreen = screen;
             openTitle = title;

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.paket.kern;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,7 +56,7 @@ public final class PetItems {
         if (zeile == null) {
             return false;
         }
-        String s = zeile.replaceAll("(?i)§[0-9A-FK-OR]", "").trim().toUpperCase(Locale.ROOT);
+        String s = TextCodes.stripLegacy(zeile).trim().toUpperCase(Locale.ROOT);
         return s.endsWith(" PET ITEM");
     }
 

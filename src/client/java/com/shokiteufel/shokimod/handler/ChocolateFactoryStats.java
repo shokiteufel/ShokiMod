@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.util.ShopValue;
 
 import java.time.Instant;
@@ -151,7 +152,7 @@ final class ChocolateFactoryStats {
     /** Rein: Welches Fenster ist das? "Chocolate Factory" ist das Hauptfenster; "Hoppity" und "Chocolate Factory Milestones" zeigen den letzten Stand weiter; "Rabbit Hitman" liefert die Eier */
     static Window windowOf(String title) {
         if (title == null) return Window.NONE;
-        String clean = title.replaceAll("§.", "").trim();
+        String clean = TextCodes.strip(title).trim();
         if (clean.equals("Chocolate Factory")) return Window.FACTORY;
         if (clean.equals("Hoppity") || clean.equals("Chocolate Factory Milestones")) return Window.PAUSED;
         if (clean.equals("Rabbit Hitman")) return Window.HITMAN;
@@ -227,7 +228,7 @@ final class ChocolateFactoryStats {
      */
     static boolean apply(Data d, Window window, String rawName, List<String> lore, long now) {
         if (d == null || window == Window.NONE) return false;
-        String name = rawName == null ? "" : rawName.replaceAll("§.", "").trim();
+        String name = rawName == null ? "" : TextCodes.strip(rawName).trim();
         List<String> lines = lore == null ? List.of() : lore;
         boolean hit = false;
 
@@ -680,7 +681,7 @@ final class ChocolateFactoryStats {
      * die Eier zum Abholen (nur, wenn es welche gibt). Beides hat SkyHanni nicht. Anders als bei SkyHanni sind es keine festen Platznummern aus dem Repo, sondern die Namen der Plätze.
      */
     static Tip stackTip(String rawName, List<String> lore) {
-        String name = rawName == null ? "" : rawName.replaceAll("§.", "").trim();
+        String name = rawName == null ? "" : TextCodes.strip(rawName).trim();
         if (name.isEmpty()) return null;
         List<String> lines = lore == null ? List.of() : lore;
 

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.ShokiMod;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
@@ -257,7 +258,7 @@ public final class HuntingBoxValue {
         if (screen != openScreen || !title.equals(openTitle)) {
             openScreen = screen;
             openTitle = title;
-            inBox = isBoxTitle(title.replaceAll("§.", ""));
+            inBox = isBoxTitle(TextCodes.strip(title));
             stacks = List.of();
             sawItems = false;
             logged = false;
@@ -344,7 +345,7 @@ public final class HuntingBoxValue {
         List<SackValue.Stack> now = List.copyOf(out);
         stacks = now;
 
-        int[] where = pagesOf(title.replaceAll("§.", ""));
+        int[] where = pagesOf(TextCodes.strip(title));
         if (where != null && !now.isEmpty()) {
             synchronized (pages) {
                 pages.put(where[0], new Page(now, System.currentTimeMillis()));
@@ -404,7 +405,7 @@ public final class HuntingBoxValue {
         if (lines == null || stack == null || stack.isEmpty() || !FeatureGate.huntingBoxValue() || !GameState.Server.isSkyblock()) return;
         ModConfig.HuntingBoxValueCategory c = ModConfig.INSTANCE.inventory.sacks.huntingBoxValue;
         if (!c.tooltip) return;
-        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) || !isBoxTitle(screen.getTitle().getString().replaceAll("§.", ""))) return;
+        if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) || !isBoxTitle(TextCodes.strip(screen.getTitle().getString()))) return;
 
         long now = System.currentTimeMillis();
         if (stack == tipStack && now - tipAt < TOOLTIP_MILLIS) {

@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.ModConfig;
 import com.shokiteufel.shokimod.util.SkyBlockItems;
@@ -190,7 +191,7 @@ public final class FrozenBlaze {
         if (name == null) return false;
         String text = name.getString();
         if (text.isEmpty()) return false;
-        return DAMAGE.matcher(text.replaceAll("§.", "").replace(",", "")).matches();
+        return DAMAGE.matcher(TextCodes.strip(text).replace(",", "")).matches();
     }
 
     /**
@@ -286,7 +287,7 @@ public final class FrozenBlaze {
                 if (piece.equals(id)) return true;
             }
         }
-        String name = stack.getHoverName().getString().replaceAll("§.", "").toLowerCase(Locale.ROOT);
+        String name = TextCodes.strip(stack.getHoverName().getString()).toLowerCase(Locale.ROOT);
         for (String piece : PIECE_NAMES) {
             if (name.contains(piece)) return true;
         }

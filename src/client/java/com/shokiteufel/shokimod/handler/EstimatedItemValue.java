@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.handler;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.data.FeatureGate;
 import com.shokiteufel.shokimod.data.GameState;
 import com.shokiteufel.shokimod.data.ModConfig;
@@ -198,7 +199,7 @@ public final class EstimatedItemValue {
         if (!same) hoverStart = now;
         hovered = stack;
         computedAt = now;
-        String title = screen.getTitle().getString().replaceAll("§.", "").trim();
+        String title = TextCodes.strip(screen.getTitle().getString()).trim();
         display = compute(stack, title, slot.container instanceof Inventory);
     }
 
@@ -256,7 +257,7 @@ public final class EstimatedItemValue {
     private static void addWardrobe(List<Component> lines, EstimatedItemValueCategory c) {
         Minecraft client = Minecraft.getInstance();
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
-        String title = screen.getTitle().getString().replaceAll("§.", "").trim();
+        String title = TextCodes.strip(screen.getTitle().getString()).trim();
         String valueName;
         if (c.armor && ARMOR_TITLE.matcher(title).find()) valueName = "Armor";
         else if (c.equipment && EQUIPMENT_TITLE.matcher(title).find()) valueName = "Equipment";

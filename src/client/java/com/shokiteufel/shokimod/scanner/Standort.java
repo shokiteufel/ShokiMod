@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.scanner;
 
+import com.shokiteufel.shokimod.util.TextCodes;
 import com.shokiteufel.shokimod.data.ModConstants;
 import java.util.List;
 
@@ -57,7 +58,7 @@ final class Standort {
      * gibt es noch keine Seitenleiste) sagt nichts und liefert null: dann bleibt der letzte Wert, sonst flackerte die Anzeige.
      */
     static String spielart(String titel) {
-        String sauber = titel == null ? "" : titel.replaceAll("(?i)§[0-9A-FK-OR]", "").trim();
+        String sauber = titel == null ? "" : TextCodes.stripLegacy(titel).trim();
         if (sauber.isEmpty()) {
             return null;
         }
