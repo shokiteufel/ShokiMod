@@ -340,6 +340,13 @@ public final class ItemChanges {
             gecraftet(gecraftet, nanos, nr);
             return;
         }
+        // Ein abgeholter Basar-Kaufauftrag ist gekaufte Ware, nie Beute: Sie fällt bei Sack-Aufnahme direkt in den Sack, und die Sack-Meldung
+        // danach nannte sie als Zugang (Cobnick 09.12.: 29.760 Ink Sac im Tracker und als RARE DROP in der Gilde)
+        BazaarZeile.Geholt geholt = BazaarZeile.lesen(clean);
+        if (geholt != null) {
+            bazaarGeholt(geholt, nanos, nr);
+            return;
+        }
         // Ein gemeldeter Drop ist sicher gefallen; das Inventar belegt ihn, oder die Zeile wird nachgetragen
         dropZeile(clean, nanos, nr);
         if (corpseLoot(clean, nanos, nr)) {
@@ -493,6 +500,24 @@ public final class ItemChanges {
         craftNanos = nanos;
         KernProtokoll.beleg("craft", nr, "gecraftet: " + g.name() + " x" + g.menge());
         ShokiMod.LOGGER.info("[Profit] crafted {} x{} - set aside so the sack message does not count it as a find", ids.get(0), g.menge());
+    }
+
+    /**
+     * Eine Abhol-Zeile des Basars: die Menge wird vorgemerkt und von der nächsten Sack-Meldung abgezogen (gilt bis {@link #VORGEBUCHT_NANOS}).
+     * Kam die Ware ins Inventar statt in den Sack, ist das ein Klick im offenen Fenster und für den Kern kein Fund; die Vormerkung verfällt dann
+     * unbenutzt.
+     */
+    private static void bazaarGeholt(BazaarZeile.Geholt g, long nanos, long nr) {
+        List<String> ids = ItemNames.idsFor(g.name());
+        if (ids.isEmpty()) {
+            ShokiMod.LOGGER.info("[Profit] bazaar claim \"{}\" x{}: no id known, nothing set aside", g.name(), g.menge());
+            return;
+        }
+        for (String id : ids) {
+            vorgebucht.add(new Vormerkung(id, g.menge(), nanos, null));
+        }
+        KernProtokoll.beleg("bazaar-abholung", nr, g.name() + " x" + g.menge());
+        ShokiMod.LOGGER.info("[Profit] bazaar claim {} x{} - set aside so the sack message does not count it as a find", ids.get(0), g.menge());
     }
 
     /** Merkt ein Stück der Verzauberung Compact: der Name als Kennungen, und wann es kam. Alte fallen heraus - die Sack-Meldung kommt bis zu dreißig Sekunden später */
