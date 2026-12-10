@@ -3,6 +3,7 @@ package com.shokiteufel.shokimod.chat;
 import com.shokiteufel.shokimod.util.BazaarFlips;
 import com.shokiteufel.shokimod.util.ItemNames;
 import com.shokiteufel.shokimod.util.ItemValue;
+import com.shokiteufel.shokimod.util.SkillLevels;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -12,6 +13,8 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Die Namen hinter {@code /ahs} und {@code /bz} (Chat > Tab Complete > Item Search): Tippt man {@code /ahs glo}, soll die Liste die Gegenstände nennen, die so heißen -
@@ -20,7 +23,8 @@ import java.util.function.UnaryOperator;
  * <p>Zwei Listen, beide aus Daten, die die Mod ohnehin lädt - kein eigener Abruf, keine eigene Datei:
  * <ul>
  *   <li>{@link #auction()}: jeder Gegenstand der Item-Liste von Hypixel ({@link ItemNames}), unter seinem Anzeigenamen ("Glowstone Dust"), <b>außer dem, was der Basar
- *       führt</b> - Ware des Basars gibt es im Auktionshaus nicht (Meldung des Users, 6.12.: "im BZ soll man nur BZ finden und AH halt nur AH"); so sucht {@code /ahs}.</li>
+ *       führt</b> - Ware des Basars gibt es im Auktionshaus nicht (Meldung des Users, 6.12.: "im BZ soll man nur BZ finden und AH halt nur AH"); so sucht {@code /ahs}. Dazu die
+ *       Tränke, die nur die Auktionsliste (lowest BIN) kennt ({@link #potionNamesOf}).</li>
  *   <li>{@link #bazaar()}: jede Ware des Basars ({@link ItemValue#BAZAAR}), unter dem Namen, den {@code /bz} versteht ({@link BazaarFlips#searchName}) - bei Büchern mit
  *       römischer Zahl ("Sunset V"), derselbe Name, mit dem {@code ItemSearch} sucht.</li>
  * </ul>
@@ -94,20 +98,67 @@ public final class SearchNames {
         return out;
     }
 
+    /** Ein Schlüssel der Auktionsliste (lowest BIN) für einen Trank: HARVEST_HARBINGER_POTION_5, mit Zusätzen HARVEST_HARBINGER_POTION_5_ENHANCED_SPLASH */
+    private static final Pattern POTION_KEY = Pattern.compile("^([A-Z0-9_]+)_POTION_(\\d+)(?:_ENHANCED|_EXTENDED|_SPLASH)*$");
+
+    /** HARVEST_HARBINGER wird zu "Harvest Harbinger" */
+    private static String titleCase(String raw) {
+        StringBuilder out = new StringBuilder(raw.length());
+        for (String part : raw.toLowerCase(java.util.Locale.ROOT).split("_")) {
+            if (part.isEmpty()) continue;
+            if (!out.isEmpty()) out.append(' ');
+            out.append(Character.toUpperCase(part.charAt(0))).append(part, 1, part.length());
+        }
+        return out.toString();
+    }
+
     /**
-     * Die Namen hinter {@code /ahs}: alle Gegenstände der Item-Liste von Hypixel, die der Basar nicht führt; leer, solange die Item-Liste nicht geladen ist. Ist die Liste des
-     * Basars noch nicht da, lässt sich nichts abziehen: dann steht die ganze Liste da, bis sie kommt (die Zahl ihrer Einträge gehört zur Prüfung, ob neu gebaut wird).
+     * Rein: Die Namen der Tränke, die die Auktionsliste kennt, so wie das Spiel sie schreibt ("Harvest Harbinger V Potion"): Name, Stufe als römische Zahl, "Potion". Die Item-Liste
+     * von Hypixel führt keine Tränke, im Auktionshaus liegen sie aber (Meldung des Users, 10.12.: die Vorschläge von /ahs fehlten). Die Zusätze (verstärkt, verlängert, geworfen)
+     * bleiben weg: Der Name ist derselbe, die Suche findet sie mit. Alphabetisch (Groß und Klein egal), ohne Doppelte; Schlüssel, die keinen Trank mit Stufe meinen, fallen weg.
+     */
+    static List<String> potionNamesOf(Collection<String> auctionKeys) {
+        TreeMap<String, String> byKey = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (String key : auctionKeys) {
+            Matcher m = POTION_KEY.matcher(key);
+            if (!m.matches()) continue;
+            int level;
+            try {
+                level = Integer.parseInt(m.group(2));
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (level <= 0) continue;
+            String name = titleCase(m.group(1)) + " " + SkillLevels.toRoman(level) + " Potion";
+            byKey.putIfAbsent(name, name);
+        }
+        return new ArrayList<>(byKey.values());
+    }
+
+    /** Zwei Namenslisten zu einer: alphabetisch (Groß und Klein egal), ohne Doppelte, bei gleichem Namen gilt die Schreibweise der ersten */
+    static List<String> mergeNames(List<String> first, List<String> second) {
+        TreeMap<String, String> byKey = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (String name : first) byKey.putIfAbsent(name, name);
+        for (String name : second) byKey.putIfAbsent(name, name);
+        return new ArrayList<>(byKey.values());
+    }
+
+    /**
+     * Die Namen hinter {@code /ahs}: alle Gegenstände der Item-Liste von Hypixel, die der Basar nicht führt, dazu die Tränke der Auktionsliste ({@link #potionNamesOf}); leer, solange
+     * die Item-Liste nicht geladen ist. Ist die Liste des Basars noch nicht da, lässt sich nichts abziehen: dann steht die ganze Liste da, bis sie kommt (die Zahl ihrer Einträge
+     * gehört zur Prüfung, ob neu gebaut wird).
      */
     public static List<String> auction() {
         // Die Liste des Basars holt sich selbst nach; hier wird sie nur angefragt
         ItemValue.prefetch();
         Collection<String> ids = ItemNames.allIds();
         Collection<String> bazaarIds = ItemValue.BAZAAR.keys();
-        long basis = ids.size() * 1_000_003L + bazaarIds.size();
+        Collection<String> auctionKeys = ItemValue.LOWEST_BIN.keys();
+        long basis = ids.size() * 1_000_003L + bazaarIds.size() + auctionKeys.size() * 1_000_000_007L;
         Built built = auction;
         if (built.basis() == basis) return built.names();
         // Auch eine leere Liste wird gemerkt: Solange die Quelle leer ist, gibt es nichts neu zu bauen
-        Built fresh = new Built(basis, List.copyOf(auctionNamesOf(ids, bazaarIds, ItemNames::displayName, bazaar())));
+        Built fresh = new Built(basis, List.copyOf(mergeNames(auctionNamesOf(ids, bazaarIds, ItemNames::displayName, bazaar()), potionNamesOf(auctionKeys))));
         auction = fresh;
         return fresh.names();
     }
