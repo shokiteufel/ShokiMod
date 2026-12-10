@@ -38,8 +38,16 @@ public final class FireVeilHud {
     /** Dieselbe Frage zu einer vorgegebenen Zeit */
     public static boolean shownAt(long now, boolean editorOpen) {
         IqCategory c = cfg();
-        if (!c.fireVeil || !c.fireVeilCountdown) return false;
+        if (!timerOn(c.fireVeilTimer, c.fireVeil, c.fireVeilCountdown)) return false;
         return editorOpen || FireVeil.shouldDisplayCountdown(now);
+    }
+
+    /**
+     * Gibt es den Kasten überhaupt? Der Timer ist eine eigene Funktion und braucht das Overlay nicht; wer das Overlay hat, kann den Kasten
+     * weiter dort über "Ability countdown" bekommen.
+     */
+    static boolean timerOn(boolean timer, boolean overlay, boolean overlayCountdown) {
+        return timer || (overlay && overlayCountdown);
     }
 
     /** Die Farbe der Zahl nach dem Rest der Zeit */

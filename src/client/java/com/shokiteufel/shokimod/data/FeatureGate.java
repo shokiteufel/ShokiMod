@@ -884,6 +884,16 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.iq.fireVeil;
     }
 
+    /** Fire Veil Timer (Reiter IQ): nur der Zeitkasten und der Ton, ohne Ring und ohne verborgene Flammen - eine eigene Funktion, unabhängig vom Overlay */
+    public static boolean fireVeilTimer() {
+        return ModConfig.INSTANCE.iq.fireVeilTimer;
+    }
+
+    /** Muss der Wurf des Fire Veil Wand erkannt werden? Für das Overlay oder den Timer: wer eins von beiden an hat */
+    public static boolean fireVeilCast() {
+        return fireVeil() || fireVeilTimer();
+    }
+
     /** Fishing > Nearby rare: die Mobs in der Nähe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean nearbyRare() {
         return ModConfig.INSTANCE.fishing.nearby.enabled;

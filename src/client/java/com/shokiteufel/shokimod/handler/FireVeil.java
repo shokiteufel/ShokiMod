@@ -49,7 +49,7 @@ public final class FireVeil {
     public static void register() {
         // Nur die Haupthand: Nach einem Rechtsklick fragt der Server oft noch die leere Nebenhand
         UseItemCallback.EVENT.register((player, level, hand) -> {
-            if (hand == InteractionHand.MAIN_HAND && FeatureGate.fireVeil() && isWand(player.getItemInHand(hand))) {
+            if (hand == InteractionHand.MAIN_HAND && FeatureGate.fireVeilCast() && isWand(player.getItemInHand(hand))) {
                 recordCast(System.currentTimeMillis());
             }
             return InteractionResult.PASS;
@@ -59,14 +59,23 @@ public final class FireVeil {
 
     private static void tick(Minecraft client) {
         tickMs = System.currentTimeMillis();
-        if (!FeatureGate.fireVeil()) {
+        if (!FeatureGate.fireVeilCast()) {
             if (lastCastMs != 0L) reset();
             return;
         }
-        if (client.player == null || !ModConfig.INSTANCE.iq.fireVeilSound) return;
+        ModConfig.IqCategory cfg = ModConfig.INSTANCE.iq;
+        if (client.player == null || !soundWanted(cfg.fireVeil, cfg.fireVeilSound, cfg.fireVeilTimer, cfg.fireVeilTimerSound)) return;
         if (consumeReadySound(System.currentTimeMillis())) {
             com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), 2.0f, 1.6f);
         }
+    }
+
+    /**
+     * Soll der Ton kommen, wenn der Stab wieder bereit ist? Jede der beiden Funktionen hat ihren eigenen Ton: Er gilt, solange die Funktion an
+     * ist und ihren Ton an hat - der Timer also auch ganz ohne das Overlay.
+     */
+    static boolean soundWanted(boolean overlay, boolean overlaySound, boolean timer, boolean timerSound) {
+        return (overlay && overlaySound) || (timer && timerSound);
     }
 
     /** Ist das der Fire Veil Wand? Kennung zuerst (auch in der alten Form unter ExtraAttributes), sonst der Name */

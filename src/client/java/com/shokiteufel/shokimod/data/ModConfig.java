@@ -9846,6 +9846,22 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 93)
         public boolean fireVeilSound = true;
 
+        @ConfigOption(name = "Fire Veil Timer", desc = "Only the countdown for the Fire Veil Wand: no ring, no wall, the game's flames stay. Works without the overlay above.")
+        @ConfigEditorAccordion(id = 142)
+        public transient boolean fireVeilTimerFolder = false;
+
+        @Expose
+        @ConfigOption(name = "Enabled", desc = "Shows the seconds until the Fire Veil ends, then READY. Move it in the HUD editor (/shoki hud).")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 142)
+        public boolean fireVeilTimer = false;
+
+        @Expose
+        @ConfigOption(name = "Sound when ready", desc = "A loud pling when the Fire Veil Wand can be cast again.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 142)
+        public boolean fireVeilTimerSound = true;
+
         // Lage des Kastens, gesetzt über /shoki hud (IQs Standardlage liegt knapp unter der Bildschirmmitte)
         @Expose
         public float fireVeilHudX = 0.5f;
