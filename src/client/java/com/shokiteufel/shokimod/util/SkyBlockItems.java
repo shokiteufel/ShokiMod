@@ -241,6 +241,9 @@ public final class SkyBlockItems {
         // Ein Shard aus dem Inventar heißt nach seinem Attribut, der Basar nach dem Namen
         String shard = ShardIcons.bazaarIdOf(itemId);
         if (shard != null) out.add(shard);
+        // Ein Trank steht in der Auktionsliste als HARVEST_HARBINGER_POTION_5, nicht als POTION_HARVEST_HARBINGER;5
+        String potion = potionAuctionKey(itemId);
+        if (potion != null) out.add(potion);
         out.add(itemId);
         int semicolon = itemId.indexOf(';');
         if (semicolon > 0) out.add(itemId.substring(0, semicolon));
@@ -259,6 +262,19 @@ public final class SkyBlockItems {
         return "ENCHANTMENT_" + (m.group(1) == null ? "" : m.group(1)) + inBazaar + "_" + m.group(3);
     }
 
+    private static final java.util.regex.Pattern POTION_ID =
+            java.util.regex.Pattern.compile("^POTION_([A-Z0-9_]+);(\\d+)((?:_ENHANCED|_EXTENDED|_SPLASH)*)$");
+
+    /**
+     * "POTION_HARVEST_HARBINGER;5" wird zu "HARVEST_HARBINGER_POTION_5", mit Zusätzen "POTION_SPEED;7_ENHANCED_SPLASH" zu "SPEED_POTION_7_ENHANCED_SPLASH": so führt die Auktionsliste
+     * (lowest BIN) die Tränke. Ohne Stufe (";0") und bei jeder anderen Kennung: null.
+     */
+    static String potionAuctionKey(String itemId) {
+        java.util.regex.Matcher m = POTION_ID.matcher(itemId);
+        if (!m.matches() || "0".equals(m.group(2))) return null;
+        return m.group(1) + "_POTION_" + m.group(2) + m.group(3);
+    }
+
     private static final java.util.regex.Pattern PET_ID =
             java.util.regex.Pattern.compile("^([A-Z_]+);([0-5])(?:\\+(\\d+))?$");
     private static final String[] PET_TIERS =
@@ -268,6 +284,8 @@ public final class SkyBlockItems {
     static String petAuctionKey(String itemId) {
         java.util.regex.Matcher m = PET_ID.matcher(itemId);
         if (!m.matches()) return null;
+        // "POTION_HARVEST_HARBINGER;5" sieht aus wie ein Pet mit Stufe 5, ist aber ein Trank
+        if (m.group(1).startsWith("POTION_")) return null;
         String level = m.group(3) == null ? "1" : m.group(3);
         return "LVL_" + level + "_" + PET_TIERS[Integer.parseInt(m.group(2))] + "_" + m.group(1);
     }
@@ -365,7 +383,12 @@ public final class SkyBlockItems {
         }
         if (rest.startsWith("POTION_")) {
             String name = words(rest.substring("POTION_".length())) + " Potion";
-            return tier.isEmpty() || "0".equals(tier) ? name : name + " " + tier;
+            // Hinter dem Semikolon steht die Stufe, bei einem Trank mit Zusätzen dazu "_ENHANCED_SPLASH"
+            int flagsAt = tier.indexOf('_');
+            String level = flagsAt < 0 ? tier : tier.substring(0, flagsAt);
+            String flags = flagsAt < 0 ? "" : words(tier.substring(flagsAt + 1)).replace(" ", ", ");
+            if (!level.isEmpty() && !"0".equals(level)) name += " " + level;
+            return flags.isEmpty() ? name : name + " (" + flags + ")";
         }
         if (rest.endsWith("_RUNE")) {
             String name = words(rest.substring(0, rest.length() - "_RUNE".length())) + " Rune";
@@ -460,13 +483,29 @@ public final class SkyBlockItems {
         return "ATTRIBUTE_SHARD_" + name.toUpperCase(Locale.ROOT) + ";1";
     }
 
+    /** Die Zusätze eines Tranks, in der Reihenfolge, in der die Auktionsliste sie hinter die Stufe schreibt */
+    private static final String[] POTION_FLAGS = {"enhanced", "extended", "splash"};
+
+    /**
+     * Die Zusätze, die ein Trank trägt, als Endung der Kennung ("_ENHANCED_SPLASH"), sonst leer. Ein verstärkter, verlängerter oder geworfener Trank kostet etwas anderes als der
+     * einfache; ohne die Endung hätte er dieselbe Kennung und bekäme dessen Preis. Gilt, wenn das Feld da ist und nicht null (Hypixel schreibt es als 1b).
+     */
+    static String potionFlags(CompoundTag tag) {
+        StringBuilder out = new StringBuilder();
+        for (String flag : POTION_FLAGS) {
+            if (tag.get(flag) != null && tag.getInt(flag).orElse(1) != 0) out.append('_').append(flag.toUpperCase(Locale.ROOT));
+        }
+        return out.toString();
+    }
+
     private static String potionId(CompoundTag tag) {
         int level = tag.getInt("potion_level").orElse(0);
+        String flags = potionFlags(tag);
         String name = tag.getStringOr("potion_name", "");
-        if (!name.isEmpty()) return "POTION_" + name.replace(' ', '_').toUpperCase(Locale.ROOT) + ";" + level;
+        if (!name.isEmpty()) return "POTION_" + name.replace(' ', '_').toUpperCase(Locale.ROOT) + ";" + level + flags;
 
         String potion = tag.getStringOr("potion", "");
-        if (!potion.isEmpty()) return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + level;
+        if (!potion.isEmpty()) return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + level + flags;
 
         String type = tag.getStringOr("potion_type", "");
         if (!type.isEmpty()) return "POTION_" + type.toUpperCase(Locale.ROOT);
