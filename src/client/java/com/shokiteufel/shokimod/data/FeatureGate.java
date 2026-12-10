@@ -894,6 +894,11 @@ public final class FeatureGate {
         return fireVeil() || fireVeilTimer();
     }
 
+    /** Misc > Hotbar cooldowns: die Abklingzeit einer Fähigkeit als Zahl auf ihrem Platz der Leiste - eigene Funktion, nicht hinter dem 26.3-Schalter */
+    public static boolean hotbarCooldown() {
+        return ModConfig.INSTANCE.misc.hotbarCooldown;
+    }
+
     /** Fishing > Nearby rare: die Mobs in der Nähe lesen - nur wenn es an ist. Braucht den Ort (nur in SkyBlock) */
     public static boolean nearbyRare() {
         return ModConfig.INSTANCE.fishing.nearby.enabled;

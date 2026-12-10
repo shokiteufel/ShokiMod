@@ -109,6 +109,7 @@ public class ShokiMod implements ClientModInitializer {
         GuildEvents.register();
         CakeReminder.register();
         com.shokiteufel.shokimod.handler.UbikReminder.register();
+        com.shokiteufel.shokimod.handler.HotbarCooldown.register();
         // Befehle nacheinander mit Abstand (ein Klick im Chat führt nur einen aus)
         com.shokiteufel.shokimod.handler.CommandSequence.register();
         com.shokiteufel.shokimod.handler.DarkAuctionReminder.register();

@@ -36,6 +36,8 @@ public class HudRenderer {
         BossNameplateRenderer.render(graphics, client, deltaTracker.getGameTimeDeltaPartialTick(true));
         // Garden > Visitor Reward Warning > Show over Name: die Belohnung über dem Namen des Besuchers
         VisitorRewardNames.render(graphics, client, deltaTracker.getGameTimeDeltaPartialTick(true));
+        // Misc > Hotbar cooldowns: die Zahlen auf den Plätzen der Leiste (fertig gerechnet vom Tick, hier nur gezeichnet)
+        HotbarCooldownHud.render(graphics);
 
         // Rückfall: Kam der Aufruf vor der Spielerliste in diesem Bild nicht an (der Einsprung fand sein Ziel in dieser Spielversion nicht),
         // kommen die Kästen hier, wie bis 2.3.14 - dann liegen sie über der Spielerliste, aber sie fehlen nie

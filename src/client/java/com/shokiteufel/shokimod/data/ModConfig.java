@@ -7919,6 +7919,12 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Fix item double clicks", desc = "Fixes a Hypixel double click on right-clicking a block with a blaze dagger or fishing rod (with autopet). Only the item click is sent.")
         @ConfigEditorBoolean
         public boolean fixDoubleClicks = false;
+
+        /** Seit 2.14.13 (Wunsch des Users, Idee SkyHanni "Item Ability Cooldown"): siehe {@code HotbarCooldown} */
+        @Expose
+        @ConfigOption(name = "Hotbar cooldowns", desc = "Counts down an ability's cooldown on its hotbar slot after you use it, e.g. Gyrokinetic Wand. Under 2 s with one decimal.")
+        @ConfigEditorBoolean
+        public boolean hotbarCooldown = false;
     }
 
     /** Wie der NPC Daily Limit Tracker die Zahlen schreibt */

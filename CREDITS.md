@@ -622,6 +622,12 @@ Beschreibungen, eigene Tests. Es steht nichts Geschriebenes aus SkyHanni in dies
   ist die Zeit um, kommt in SkyBlock einmal die Meldung „Ubik's Cube is ready in the Rift!“, danach bleibt es still. Kein Code übernommen: `UbikReminder` ist eigenes Java. **Abweichungen:** Die Zeit
   wird als Zeitstempel in der Mod-Einstellung gemerkt und gilt für alle Profile (die Mod kennt das Profil nicht; die Zeile mit der Restzeit richtet den Stand wieder), dazu ein Ton mit der
   Alarmlautstärke, ein Testknopf und ein Knopf zum Vergessen. Nicht übernommen: die Anzeige mit dem Würfel-Symbol („Ubik's Cube GUI“, „Only Show When Ready“) und „Ubik's Cube Quick Close“. Von Haus aus aus.
+- **Misc > Hotbar cooldowns** (`HotbarCooldown`, `HotbarCooldownHud`): SkyHanni „Item Ability Cooldown" (`ItemAbilityCooldown`, `ItemAbility`, gelesen am 10.12.2026). Übernommen ist die Idee: Auf dem Platz der
+  Schnellzugriffsleiste steht, wie lange die Fähigkeit des Items noch nicht wieder geht; unter etwa zwei Sekunden mit einer Stelle nach dem Punkt; die Zahl wird kurz vor Ende rot; wer die Fähigkeit
+  nutzt, wird an der Aktionsleiste „-24 Mana (Name)" erkannt. Kein Code übernommen: `HotbarCooldown` ist eigenes Java. **Abweichungen:** Keine Tabelle mit Klängen und festen Zeiten je Item; die Zeit steht in
+  der Beschreibung des Items („Cooldown: 10s", je Fähigkeit), der Name der Fähigkeit in der Aktionsleiste - das gilt für jedes Item mit Mana-Kosten, auch neue, und für zwei Fähigkeiten eines Items.
+  Dafür: keine Fähigkeit ohne Mana-Kosten, keine Verkürzung durch die Klasse Mage im Dungeon. Nicht übernommen: die Färbung des Platzes, das „R" für bereit, die Sonderfälle (Ragnarock, Wither-Schriftrollen).
+  Von Haus aus aus.
 
 ---
 

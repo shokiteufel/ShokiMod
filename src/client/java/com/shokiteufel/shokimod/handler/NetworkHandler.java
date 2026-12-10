@@ -205,6 +205,11 @@ public class NetworkHandler {
         if (msg.indexOf("Secrets") >= 0 && FeatureGate.funnyMap() && GameState.Server.isSkyblock()) {
             com.shokiteufel.shokimod.dungeonkarte.FunnyKarte.onActionBar(COLOUR_CODE.matcher(msg).replaceAll(""));
         }
+        // Misc > Hotbar cooldowns: der Name der Fähigkeit aus "-24 Mana (Name)". Auch die Leiste ohne ihn wird gemeldet (leer): An ihr merkt der Leser,
+        // dass dieselbe Zeile nicht mehr steht
+        if (FeatureGate.hotbarCooldown()) {
+            HotbarCooldown.onActionBar(msg.indexOf("Mana (") >= 0 ? COLOUR_CODE.matcher(msg).replaceAll("") : "");
+        }
         if (FeatureGate.itemChanges() && GameState.Server.isSkyblock()) {
             // Auch die Zeile ohne Essence wird gemeldet: An ihr merkt der
             // Zähler, dass das Segment weg ist, und lässt denselben Betrag
