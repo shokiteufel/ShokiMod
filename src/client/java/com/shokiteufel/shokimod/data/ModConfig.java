@@ -1005,6 +1005,12 @@ public class ModConfig extends Config {
         if (repairGardenTools(INSTANCE.garden)) gardenChanged = true;
         if (gardenChanged) INSTANCE.saveNow();
         if (INSTANCE.chat.reminder.cakes == null) INSTANCE.chat.reminder.cakes = new HashMap<>();
+        // Ubik's Cube: Lage und Größe des Kastens - eine beschädigte Zahl fällt auf die Vorgabe zurück
+        ReminderCategory ubik = INSTANCE.chat.reminder;
+        ubik.ubikHudX = clampHud(ubik.ubikHudX, 0f, 1f, 0.75f);
+        ubik.ubikHudY = clampHud(ubik.ubikHudY, 0f, 1f, 0.30f);
+        ubik.ubikHudScale = clampHud(ubik.ubikHudScale, 0.5f, 3f, 1.0f);
+        ubik.ubikHudAlpha = clampHud(ubik.ubikHudAlpha, 0f, 1f, HUD_BACKGROUND);
         // Der Unterreiter fehlt in Dateien bis 1.1.17; die drei Werte lagen bis dahin eine Ebene höher
         MobVisualsCategory visuals = INSTANCE.mobVisuals;
         if (visuals.safari == null) visuals.safari = new MobVisualsCategory.SafariSecretCategory();
@@ -11393,7 +11399,7 @@ public class ModConfig extends Config {
         @Expose
         public Map<String, Long> cakes = new HashMap<>();
 
-        @ConfigOption(name = "Ubik's Cube", desc = "Tells you in chat when Ubik's Cube in the Rift can be played again. Idea from SkyHanni.")
+        @ConfigOption(name = "Ubik's Cube", desc = "Chat reminder and screen panel for Ubik's Cube in the Rift. /shoki ubik shows what the mod knows. Idea from SkyHanni.")
         @ConfigEditorAccordion(id = 141)
         public transient boolean ubikFolder = false;
 
@@ -11409,6 +11415,18 @@ public class ModConfig extends Config {
         @ConfigAccordionId(id = 141)
         public boolean ubikSound = true;
 
+        @Expose
+        @ConfigOption(name = "Show panel", desc = "Shows the wait on screen: the time left, then READY. Move it in the HUD editor (/shoki hud). Works without the reminder.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 141)
+        public boolean ubikHud = false;
+
+        @Expose
+        @ConfigOption(name = "Only when ready", desc = "Shows the panel only once Ubik's Cube can be played again. Off: the panel is always there, with the time left.")
+        @ConfigEditorBoolean
+        @ConfigAccordionId(id = 141)
+        public boolean ubikHudOnlyReady = false;
+
         @ConfigOption(name = "Test", desc = "Shows the reminder line once.")
         @ConfigEditorButton(buttonText = "Test")
         @ConfigAccordionId(id = 141)
@@ -11421,9 +11439,26 @@ public class ModConfig extends Config {
         public transient Runnable clearUbik = () -> {
         };
 
-        /** Wann Ubik's Cube wieder spielbar ist (Millisekunden seit 1970); 0: nichts gemerkt oder schon gemeldet */
+        /**
+         * Wann Ubik's Cube wieder spielbar ist (Millisekunden seit 1970); 0: nichts gemerkt. Der Zeitpunkt bleibt nach der Meldung stehen (bis das Fenster wieder aufgeht), damit
+         * der Kasten "READY" zeigen und {@code /shoki ubik} Auskunft geben kann; bis 2.14.17 wurde er mit der Meldung auf 0 gesetzt.
+         */
         @Expose
         public long ubikReadyAt = 0L;
+
+        /** Ist der gemerkte Zeitpunkt schon abgehandelt (gemeldet oder ohne Meldung vorbeigegangen)? Mit jedem neuen Zeitpunkt wieder falsch */
+        @Expose
+        public boolean ubikAnnounced = false;
+
+        // Lage des Kastens, gesetzt über /shoki hud
+        @Expose
+        public float ubikHudX = 0.75f;
+        @Expose
+        public float ubikHudY = 0.30f;
+        @Expose
+        public float ubikHudScale = 1.0f;
+        @Expose
+        public float ubikHudAlpha = HUD_BACKGROUND;
     }
 
     /**

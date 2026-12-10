@@ -269,7 +269,8 @@ class Update263SwitchTest {
         // 37: Chocolate Factory stats (CHOCOLATE_FACTORY) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
         // 38: Farming HUD (FARMING_HUD) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
         // 39: Party panel (PARTY_LIST) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        int known = 39;
+        // 40: Ubik's Cube (UBIK) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
+        int known = 40;
         assertEquals(known, SafariHud.Panel.values().length,
                 "ein neuer Kasten: gehoert er zu einer Funktion seit 2.4.10? Dann in SafariHud.Panel#from263() eintragen und hier die Zahl und den Test oben nachfuehren");
     }

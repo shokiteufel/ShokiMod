@@ -349,6 +349,17 @@ public class ShokiMod implements ClientModInitializer {
                             }
                             return 1;
                         }))
+                        // /shoki ubik -> was die Mod zu Ubik's Cube weiß: ob mitgelesen wird, wie lange es noch dauert und ob Fenster oder Zeile erkannt wurden
+                        .then(ClientCommands.literal("ubik").executes(context -> {
+                            net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();
+                            if (game.player != null) {
+                                for (String line : com.shokiteufel.shokimod.handler.UbikReminder.status(System.currentTimeMillis(),
+                                        com.shokiteufel.shokimod.data.GameState.Server.isSkyblock())) {
+                                    game.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("[Ubik] " + line));
+                                }
+                            }
+                            return 1;
+                        }))
                         // /shoki friends -> was die Mod zu Tab Complete und zur Freundesliste weiß: Zeilen im Chat, für den Fall "Tab Complete klappt nicht"
                         .then(ClientCommands.literal("friends").executes(context -> {
                             net.minecraft.client.Minecraft game = net.minecraft.client.Minecraft.getInstance();

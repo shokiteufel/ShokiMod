@@ -20,7 +20,7 @@ public final class SafariHud {
 
     /** Ein Kasten auf dem Bildschirm. Trägt seine eigene Lage und Größe in der Config */
     public enum Panel {
-        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST;
+        PROGRESS, MISSING, CONTEST, NEARBY, GUILD, PROFIT, MINING, PET, PERFORMANCE, SEATRACKER, EFFECTS, SEAHP, DARK_AUCTION, FIRE_VEIL, DEPLOYABLES, FORGE, SKILL_XP, FROZEN_BLAZE, FISHING_HOOK, FISHING_BAIT, SKILL_PROGRESS, SKILL_BAR, BAZAAR_SELL, NPC_LIMIT, ITEM_VALUE, CURRENT_CHAT, VISITOR_LIST, GARDEN_PLOTS, LEGION_BOBBIN, SHOP_VALUE, RECIPE_COST, SACK_VALUE, HUNTING_BOX_VALUE, CRYSTAL_MAP, CHEST_VALUE, PEST_TIMER, CHOCOLATE_FACTORY, FARMING_HUD, PARTY_LIST, UBIK;
 
         /**
          * Gehört der Kasten zu einer Funktion, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukam? Mit dem 26.3-Schalter aus ruht er ({@link #visible()}); die
@@ -126,6 +126,8 @@ public final class SafariHud {
                 case FARMING_HUD -> FarmingHud.shownNow();
                 // Solange die Mod eine Party kennt; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
                 case PARTY_LIST -> PartyHud.shownNow();
+                // Je nach Wahl immer (mit der Restzeit) oder nur, wenn Ubik's Cube wieder spielbar ist; im HUD-Editor immer. Keine 26.3-Funktion: ruht nie mit dem 26.3-Schalter
+                case UBIK -> UbikHud.shownNow();
             };
         }
 
@@ -183,6 +185,7 @@ public final class SafariHud {
                 case CHOCOLATE_FACTORY -> "Chocolate Factory";
                 case FARMING_HUD -> "Farming HUD";
                 case PARTY_LIST -> "Show party panel";
+                case UBIK -> "Ubik's Cube";
             };
         }
 
@@ -280,6 +283,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudX;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudX;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudX;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudX;
             };
         }
 
@@ -325,6 +329,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudY;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudY;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudY;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudY;
             };
         }
 
@@ -370,6 +375,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudScale;
             };
         }
 
@@ -532,6 +538,10 @@ public final class SafariHud {
                     ModConfig.INSTANCE.guild.party.hudX = x;
                     ModConfig.INSTANCE.guild.party.hudY = y;
                 }
+                case UBIK -> {
+                    ModConfig.INSTANCE.chat.reminder.ubikHudX = x;
+                    ModConfig.INSTANCE.chat.reminder.ubikHudY = y;
+                }
             }
         }
 
@@ -578,6 +588,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudAlpha;
             };
         }
 
@@ -626,6 +637,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudAlpha = clamped;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudAlpha = clamped;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudAlpha = clamped;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudAlpha = clamped;
             }
         }
 
@@ -672,6 +684,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> ModConfig.INSTANCE.mining.map.hudScale = clamped;
                 case FARMING_HUD -> ModConfig.INSTANCE.garden.farmingHud.hudScale = clamped;
                 case PARTY_LIST -> ModConfig.INSTANCE.guild.party.hudScale = clamped;
+                case UBIK -> ModConfig.INSTANCE.chat.reminder.ubikHudScale = clamped;
             }
         }
 
@@ -761,6 +774,7 @@ public final class SafariHud {
                 case CRYSTAL_MAP -> CrystalMapHud.build();
                 case FARMING_HUD -> FarmingHud.build();
                 case PARTY_LIST -> PartyHud.build();
+                case UBIK -> UbikHud.build();
             };
         }
     }

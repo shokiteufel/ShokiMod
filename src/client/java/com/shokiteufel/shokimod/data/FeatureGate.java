@@ -122,6 +122,15 @@ public final class FeatureGate {
         return ModConfig.INSTANCE.chat.reminder.ubikAlert;
     }
 
+    /**
+     * Ubik's Cube: Fenster und Chatzeile mitlesen, wenn die Meldung ODER der Kasten an ist. Der Kasten braucht die Zeit auch ohne die Meldung. Auch das keine Funktion der
+     * 26.3-Umstellung.
+     */
+    public static boolean ubikTracking() {
+        ModConfig.ReminderCategory r = ModConfig.INSTANCE.chat.reminder;
+        return r.ubikAlert || r.ubikHud;
+    }
+
     /** Angel-Hotspots: Ständer suchen, Partikel lesen, Kreise zeichnen - nur wenn an */
     public static boolean hotspots() {
         return ModConfig.INSTANCE.fishing.hotspot.enabled;
