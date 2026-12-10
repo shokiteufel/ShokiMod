@@ -10349,7 +10349,7 @@ public class ModConfig extends Config {
 
         @Expose
         @ConfigOption(name = "Count bait as cost",
-                desc = "Bait you use up while fishing shows in the tracker as a minus at its price; bait that falls back into the sack is taken off again.")
+                desc = "Bait you use up while fishing counts as a minus at its Insta Buy price; bait that falls back into the sack is taken off again.")
         @ConfigEditorBoolean
         public boolean countBait = false;
 

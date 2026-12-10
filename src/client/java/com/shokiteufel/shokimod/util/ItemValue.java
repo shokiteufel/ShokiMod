@@ -453,6 +453,19 @@ public final class ItemValue {
         return freshOrStored(itemId);
     }
 
+    /**
+     * Was ein Stück im Sofortkauf kostet: das günstigste Angebot des Basars ({@code buy_summary}); wo keines steht, der Mittelwert der Angebote. -1, wenn der Basar die Ware
+     * nicht führt oder keine Zahl hat.
+     */
+    public static double instantBuyPrice(String itemId) {
+        return instantBuyOf(freshOrStored(itemId));
+    }
+
+    /** Rein: das günstigste Angebot eines Basarpreises, oder -1 ohne Preis */
+    static double instantBuyOf(BazaarPrice price) {
+        return price != null && price.cheapestOffer() > 0 ? price.cheapestOffer() : -1;
+    }
+
     private static BazaarPrice freshOrStored(String itemId) {
         long[] live = BazaarLive.priceOf(itemId);
         if (live != null && (live[0] > 0 || live[1] > 0)) {

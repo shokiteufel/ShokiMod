@@ -891,6 +891,13 @@ public final class ProfitTracker {
             if (own > 0) return own;
         }
 
+        // Ein verbrauchter Köder kostet, was ein neuer im Sofortkauf kostet (User 10.12.: "Köder als Insta-Buy-Preis rechnen"): Der Sofortverkauf ist bei ihnen fast nichts
+        // (Rare Bait 0,9 Coins gegen rund 3.000 im Sofortkauf), und verbraucht wird, was man ersetzen muss. Ohne Preis im Basar gilt der übliche Weg
+        if (valueAtBuyPrice(itemId, amount, hasOwnMode(itemId))) {
+            double buy = ItemValue.instantBuyPrice(itemId);
+            if (buy > 0) return buy;
+        }
+
         // Ein fertiges Pet steht in keiner Preisliste unter dieser Kennung - sein Preis
         // kommt aus derselben Auswertung, die auch /shoki petprofit füllt
         Matcher maxed = MAXED_PET.matcher(itemId == null ? "" : itemId);
@@ -921,6 +928,14 @@ public final class ProfitTracker {
             return einser > 0 && einser < preis ? preis - einser : preis;
         }
         return ItemValue.trackedUnitPrice(itemId, modeOf(itemId), Math.abs(amount));
+    }
+
+    /**
+     * Rein: Zählt diese Menge zum Preis des Sofortkaufs? Ja bei Verbrauch (Menge unter null) eines Köders ({@link #isBait}) - nur, wenn der User dem Item keine eigene Verkaufsart
+     * gegeben hat: Sell Order, NPC Sell und Custom aus der Items-Liste bleiben, wie eingestellt. Ein gefundener Köder (Menge über null) zählt zum Verkaufspreis.
+     */
+    static boolean valueAtBuyPrice(String itemId, long amount, boolean ownMode) {
+        return amount < 0 && isBait(itemId) && !ownMode;
     }
 
     /** Der niedrigste Auktionspreis eines Pets: LVL_<Stufe>_<SELTENHEIT>_<ART>, oder -1 */
