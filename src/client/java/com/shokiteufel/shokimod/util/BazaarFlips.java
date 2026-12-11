@@ -2,6 +2,7 @@ package com.shokiteufel.shokimod.util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Was sich am Bazaar durch Auftrag und Angebot verdienen lässt.
@@ -158,7 +159,27 @@ public final class BazaarFlips {
         // readableName hängt die Stufe als Zahl an - die wird ersetzt
         int letzte = name.lastIndexOf(' ');
         String stamm = letzte > 0 ? name.substring(0, letzte) : name;
-        return stamm + " " + ROEMISCH[zahl];
+        return inGameSpelling(stamm) + " " + ROEMISCH[zahl];
+    }
+
+    /** Bücher, deren Name im Spiel ein Satzzeichen trägt, das die Kennung nicht kennt (ENCHANTMENT_ULTIMATE_BOBBIN_TIME_3 ist "Bobbin' Time III") */
+    private static final Map<String, String> PUNCTUATED_BOOKS = Map.of(
+            "Bobbin Time", "Bobbin' Time",
+            "Counter Strike", "Counter-Strike",
+            "Triple Strike", "Triple-Strike");
+
+    /**
+     * Der Name des Buches ohne Stufe, wie er im Basar steht.
+     *
+     * <p>Die Suche des Basars sieht auf den Namen, wie er ist: "Bobbin Time III" fand nichts (Meldung des Users 11.12., Bild: leeres Fenster mit der Anfrage "Bobbin Time III"),
+     * denn das Buch heißt "Bobbin' Time". Aus der Kennung lässt sich das Satzzeichen nicht lesen, es steht hier in einer Tabelle. Die Turbo-Bücher bekommen ihren Bindestrich
+     * ("Turbo-Wheat V", so schreibt ihn auch {@code BazaarIds}); der Rest steht in {@link #PUNCTUATED_BOOKS}.
+     */
+    static String inGameSpelling(String stem) {
+        String fixed = PUNCTUATED_BOOKS.get(stem);
+        if (fixed != null) return fixed;
+        if (stem.startsWith("Turbo ")) return "Turbo-" + stem.substring("Turbo ".length());
+        return stem;
     }
 
     /** Was der eigene Kaufauftrag kosten muss, um vor dem höchsten zu stehen */
