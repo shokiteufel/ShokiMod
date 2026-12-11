@@ -287,7 +287,12 @@ public final class ItemChanges {
         long jetzt = System.nanoTime();
         zugangGesehen.removeIf(g -> jetzt - g.nanos > ANSPRUCH_NANOS);
         zugangGesehen.add(new JungerFund(z.id(), z.menge(), jetzt));
-        if (FundRegel.istFund(z)) {
+        String gebiet = GameState.Server.map;
+        if (FundRegel.eigeneWare(z, gebiet) && FundRegel.istFund(z)) {
+            // Auf der eigenen Insel zählt nur ein Mob-Drop: ein abgebauter Beacon V stand mit 74 Mio. als RARE DROP im Tracker und in der Gilde
+            ShokiMod.LOGGER.info("[Profit] {} x{} picked up on the {} ({}) - your own item, not counted", z.id(), z.menge(), gebiet,
+                    z.ursache().name().toLowerCase(java.util.Locale.ROOT));
+        } else if (FundRegel.istFund(z, gebiet)) {
             // Beute einer Leiche, die der Chat schon gebucht hat und die direkt ins Inventar fiel (Chat vor Platz-Update): nur einmal zählen
             int menge = Vormerkung.vomInventarAbziehen(vorgebucht, z.id(), z.menge(), jetzt, LEICHE_INVENTAR_NANOS);
             if (menge < z.menge()) {

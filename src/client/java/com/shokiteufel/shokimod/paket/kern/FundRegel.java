@@ -41,6 +41,26 @@ public final class FundRegel {
         };
     }
 
+    /** Der Gebietsname der eigenen Insel, wie ihn die Area-Zeile der Tab-Liste nennt. */
+    static final String EIGENE_INSEL = "Private Island";
+
+    /**
+     * Auf der eigenen Insel zählt nur, was ein Mob gibt. Was man dort aufhebt oder ohne erkennbare Quelle bekommt, ist die eigene Ware: ein
+     * abgebauter Beacon V (74 Mio. Coins) landete als "RARE DROP" im Tracker und in der Gildenmeldung (Schiggy 10.12.), und Beacons fallen
+     * von keinem Mob. Die Insel hat nichts zu verteilen: Boss und Beute gibt es dort nicht, nur den Mob, den man selbst herangeangelt hat.
+     */
+    public static boolean eigeneWare(Kern.Zugang z, String gebiet) {
+        if (gebiet == null || !EIGENE_INSEL.equals(gebiet.trim())) {
+            return false;
+        }
+        return z.ursache() == Kern.Ursache.AUFGESAMMELT || z.ursache() == Kern.Ursache.UNBEKANNT;
+    }
+
+    /** Wie {@link #istFund(Kern.Zugang)}, aber mit dem Gebiet: auf der eigenen Insel zählt nur ein Mob-Drop. */
+    public static boolean istFund(Kern.Zugang z, String gebiet) {
+        return istFund(z) && !eigeneWare(z, gebiet);
+    }
+
     /** Ein kurzer Name für das Log und die Quelle im Profit-Tracker. */
     public static String quelle(Kern.Ursache u) {
         return switch (u) {
