@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (10.12.): Ein Beacon V, auf der eigenen Insel abgebaut, stand mit 74 Mio. Coins im Tracker und als "RARE DROP" in der
+ * Meldung des Users (11.12.): Ein Beacon V, auf der eigenen Insel abgebaut, stand mit 74 Mio. Coins im Tracker und als "RARE DROP" in der
  * Gilde. Auf der Insel zählt nur ein Mob-Drop; der Zugang des Kerns erreicht dort keinen Hörer.
  */
 class ItemChangesEigeneInselTest {

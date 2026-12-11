@@ -46,7 +46,7 @@ public final class FundRegel {
 
     /**
      * Auf der eigenen Insel zählt nur, was ein Mob gibt. Was man dort aufhebt oder ohne erkennbare Quelle bekommt, ist die eigene Ware: ein
-     * abgebauter Beacon V (74 Mio. Coins) landete als "RARE DROP" im Tracker und in der Gildenmeldung (Schiggy 10.12.), und Beacons fallen
+     * abgebauter Beacon V (74 Mio. Coins) landete als "RARE DROP" im Tracker und in der Gildenmeldung (Schiggy 11.12.), und Beacons fallen
      * von keinem Mob. Die Insel hat nichts zu verteilen: Boss und Beute gibt es dort nicht, nur den Mob, den man selbst herangeangelt hat.
      */
     public static boolean eigeneWare(Kern.Zugang z, String gebiet) {

@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (10.12.): "Beacon 5 kann man nicht von Mobs droppen, als ich ihn auf der Insel abgebaut habe, ging er in den Tracker."
+ * Meldung des Users (11.12.): "Beacon 5 kann man nicht von Mobs droppen, als ich ihn auf der Insel abgebaut habe, ging er in den Tracker."
  * Ein abgebauter Beacon V (74 Mio. Coins) kam als Aufsammeln ins Inventar und stand als RARE DROP im Tracker und in der Gilde.
  * Auf der eigenen Insel zählt darum nur ein Mob-Drop.
  */

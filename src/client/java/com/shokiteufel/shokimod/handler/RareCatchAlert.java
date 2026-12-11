@@ -34,9 +34,9 @@ public final class RareCatchAlert {
     private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
 
     /**
-     * Was Feesh und SkyHanni in den Gruppenchat schreiben.
+     * Was Feesh und SkyHanni in den Gruppenchat schreiben (und RFU, siehe {@link #PARTY_RFU}).
      *
-     * Beide melden ihre Fänge, nur anders formuliert. Wer mit Leuten fischt, die das
+     * Alle melden ihre Fänge, nur anders formuliert. Wer mit Leuten fischt, die das
      * eine oder das andere benutzen, sieht so trotzdem, was gerade hochkommt.
      */
     private static final Pattern PARTY_FEESH = Pattern.compile(
@@ -45,8 +45,18 @@ public final class RareCatchAlert {
             "^--> DOUBLE HOOK! Two (?<name>.+?)s have spawned ?.*<--$");
     private static final Pattern PARTY_SKYHANNI = Pattern.compile(
             "^(?<dh>(?:DOUBLE HOOK: )?)I caught (?:a|an) (?<name>.+)!$");
+    /**
+     * Was RFU (RiccioFishingUtils von Riccio, GPL-3.0) in den Gruppenchat schreibt:
+     * "WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!". Der Satz ist bei RFU eine Vorlage ("WOAH! A {name} just surfaced!
+     * {dh}Catch #{count} after {time}!"); {name} bekommt "A"/"An" vorgesetzt, außer der Name beginnt mit "The" ("WOAH! The Loch Emperor just
+     * surfaced!"), {dh} ist bei einem Double Hook "(Double Hook) " und sonst leer, {time} ist "First Catch" oder eine Dauer wie "1d 9h".
+     * Wer die Vorlage umschreibt, wird nicht erkannt; gelesen wird nur der Ausgangswortlaut, darum nach Kennzeichen und nicht nach Wörtern
+     * der Vorlage: Name zwischen "WOAH!" und "just surfaced!", Double Hook, wenn zwischen "surfaced!" und "Catch #" etwas steht.
+     */
+    private static final Pattern PARTY_RFU = Pattern.compile(
+            "^WOAH! (?:(?i:an?) )?(?<name>.+?) just surfaced! (?<dh>.*?)Catch #\\d+ after .+$");
     /** Die Zeile, mit der Hypixel eine Gruppennachricht kennzeichnet */
-    private static final Pattern PARTY_LINE = Pattern.compile(
+    static final Pattern PARTY_LINE = Pattern.compile(
             "^(?:Party|Партия|Компания) > (?:\\[[^\\]]*\\] )?(?<player>[A-Za-z0-9_]+): (?<text>.+)$");
 
     /** Der nächste Fang kommt doppelt - die Meldung dazu steht eine Zeile vorher */
@@ -96,23 +106,42 @@ public final class RareCatchAlert {
             return;
         }
 
+        GruppenFang fang = lesen(nachricht);
+        if (fang != null) melde(fang.name(), fang.doppelt(), spieler);
+    }
+
+    /** Ein Fang, den ein Mitglied der Gruppe gemeldet hat: der Name des Bewohners, ob doppelt */
+    record GruppenFang(String name, boolean doppelt) {
+    }
+
+    /**
+     * Liest den Text hinter "Party > Name:" in einem der drei Wortlaute (Feesh, RFU, SkyHanni). Ohne Spielstand, darum prüfbar.
+     *
+     * @return der Fang, oder null, wenn der Text keinen meldet
+     */
+    static GruppenFang lesen(String nachricht) {
+        if (nachricht == null) return null;
         Matcher m = PARTY_FEESH.matcher(nachricht);
         if (m.matches()) {
-            melde(m.group("name"), false, spieler);
-            return;
+            return new GruppenFang(m.group("name"), false);
         }
         m = PARTY_FEESH_DOUBLE.matcher(nachricht);
         if (m.matches()) {
-            melde(m.group("name"), true, spieler);
-            return;
+            return new GruppenFang(m.group("name"), true);
+        }
+        m = PARTY_RFU.matcher(nachricht);
+        if (m.matches()) {
+            // {dh} ist bei RFU leer, wenn es kein Double Hook war; was dort steht, ist darum immer das Zeichen für einen doppelten Fang
+            return new GruppenFang(m.group("name").trim(), !m.group("dh").isBlank());
         }
         m = PARTY_SKYHANNI.matcher(nachricht);
         if (m.matches()) {
             // SkyHanni nennt den Loch Emperor beim alten Namen
             String name = m.group("name");
             if ("The Sea Emperor".equalsIgnoreCase(name)) name = "The Loch Emperor";
-            melde(name, !m.group("dh").isEmpty(), spieler);
+            return new GruppenFang(name, !m.group("dh").isEmpty());
         }
+        return null;
     }
 
     private static void melde(String name, boolean doppelt, String spieler) {

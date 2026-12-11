@@ -4770,7 +4770,7 @@ public class ModConfig extends Config {
         public boolean enabled = false;
 
         @Expose
-        @ConfigOption(name = "From your party", desc = "Also announces what your party reports; works with Feesh and SkyHanni. The list below decides which creatures count.")
+        @ConfigOption(name = "From your party", desc = "Also announces what your party reports; works with Feesh, SkyHanni and RFU. The list below decides which creatures count.")
         @ConfigEditorBoolean
         public boolean fromParty = true;
 

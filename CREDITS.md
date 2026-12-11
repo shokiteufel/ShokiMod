@@ -199,6 +199,17 @@ des HUD-Editors (Lage, Größe, Deckkraft), eigener Wortlaut („Blazing Aura", 
 move!") und eigene Beschreibung. Ob Hypixel die Aura genau so prüft, ist hier nicht
 nachgesehen; die Regel gilt, weil RFU sie so hat.
 
+**Gruppenzeile eines Fangs lesen** (Fishing > Rare catch > From your party,
+`RareCatchAlert.lesen`) — Version 2.14.19. RFU schreibt einen seltenen Fang in den
+Gruppenchat („WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!"). Gelesen
+wurden `RareScPartyMessage.kt` und `SeaCreatureConfig.kt` (Stand 11.12.2026), um die
+Vorlage und ihre Platzhalter zu kennen. **Übernommen ist nur das Erkennen** dieser einen
+Zeile bei anderen Spielern, damit ihr Fang als Alarm erscheint; die Mod schreibt sie
+nie selbst (eigene Fänge gehen weiter im Wortlaut von Feesh in die Gruppe). Das Muster
+sucht Kennzeichen (Name zwischen „WOAH!" und „just surfaced!", „Catch #n after …"),
+kein Code aus RFU ist dabei. Der Wortlaut ist Riccios Satz und keine Tatsache über
+Hypixel; er steht hier nur als Erkennungsmuster, nicht als Meldungstext.
+
 ---
 
 ### NoammAddons (CC0-1.0, Noamm9, `Noamm9/NoammAddons`)
