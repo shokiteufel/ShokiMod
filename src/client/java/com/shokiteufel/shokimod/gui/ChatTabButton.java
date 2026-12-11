@@ -3,9 +3,11 @@ package com.shokiteufel.shokimod.gui;
 import com.shokiteufel.shokimod.handler.MouseButtons;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -45,6 +47,18 @@ public class ChatTabButton extends AbstractWidget {
         this.labelX = (width - Minecraft.getInstance().font.width(label)) / 2;
         // Die Schrift ist acht Punkte hoch
         this.labelY = (height - 8) / 2 + 1;
+    }
+
+    /**
+     * Die Pfeil- und die Tab-Taste führen nie auf diesen Knopf (Meldung des Users 11.12.: "pfeil nach oben geht für die vorher geschickten Nachrichten, aber man kann sie nicht mehr
+     * bearbeiten"). In 26.3 verschiebt {@code Screen.keyPressed} bei Pfeil hoch/runter den Fokus zum nächsten fokussierbaren Bauteil und meldet die Taste trotzdem als nicht behandelt
+     * (am Bytecode: {@code iconst_0; ireturn} nach {@code changeFocus}); {@code ChatScreen.keyPressed} läuft danach weiter und schreibt mit {@code moveInHistory} die alte Nachricht ins
+     * Feld. Gab es nur das Eingabefeld, blieb der Fokus dort; mit diesen Knöpfen sprang er auf einen Knopf, und das Feld bekam keine Zeichen mehr. Ein Knopf, der nie einen Pfad
+     * liefert, wird bei der Navigation übergangen - der Fokus bleibt im Eingabefeld, die Maus bedient die Knöpfe wie bisher.
+     */
+    @Override
+    public ComponentPath nextFocusPath(FocusNavigationEvent event) {
+        return null;
     }
 
     /** Der Klick: tun, was der Knopf soll, und dem Fenster sagen, dass er nicht behandelt ist (siehe oben) */
