@@ -8,17 +8,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Der eigene Angelhaken (28.11.2026, "letzter Hook wurde nicht erkannt"): Nennt {@code player.fishing} ihn nicht, wird er in der Welt gesucht. Hier die Wahl unter
- * mehreren - der alte, noch nicht entfernte Haken und der neue.
+ * Your own fishing hook (28.11.2026, "last hook was not detected"): if {@code player.fishing} does not name it, it is searched for in the world. Here the choice among
+ * several - the old, not yet removed hook and the new one.
  */
 class OwnHookTest {
 
     @Test
     void theNewestHookWinsWhenTheOldOneIsNotRemovedYet() {
-        // Im Log: der alte 287924 und der neue 288094 gleichzeitig
+        // In the log: the old 287924 and the new 288094 at the same time
         assertEquals("neu", OwnHook.newest(List.of("alt:287924", "neu:288094"), s -> Integer.parseInt(s.substring(s.indexOf(':') + 1))).substring(0, 3));
         assertEquals(288094, (int) OwnHook.newest(List.of(287924, 288094), Integer::intValue));
-        assertEquals(288094, (int) OwnHook.newest(List.of(288094, 287924), Integer::intValue), "die Reihenfolge der Liste spielt keine Rolle");
+        assertEquals(288094, (int) OwnHook.newest(List.of(288094, 287924), Integer::intValue), "the order of the list does not matter");
     }
 
     @Test

@@ -11,14 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Formen des Leap Menus: Farben der Kästen, Viertel des Rasters, Stücke des Rads, Ring aus Zeilen */
+/** The shapes of the Leap Menu: colors of the boxes, quarters of the grid, pieces of the wheel, ring made of rows */
 class SprungMenueFormenTest {
 
     private static SprungSpieler s(String name, SprungKlasse klasse) {
         return new SprungSpieler(name, klasse, false);
     }
 
-    // ------------------------------------------------------------------ Farben
+    // ------------------------------------------------------------------ Colors
 
     @Test
     void anOrdinaryBoxIsDarkAndBrighterUnderThePointer() {
@@ -30,7 +30,7 @@ class SprungMenueFormenTest {
     void theLastDoorOpenerComesBeforeEverythingElse() {
         assertEquals(SprungFarben.OEFFNER, SprungFarben.kasten(false, true, true, true, true, true, true, true));
         assertEquals(SprungFarben.OEFFNER_ZEIGER, SprungFarben.kasten(true, true, true, true, true, true, true, true));
-        // ohne die Einstellung zählt er nicht
+        // without the setting it does not count
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, true, true, false, true, false, false));
     }
 
@@ -38,14 +38,14 @@ class SprungMenueFormenTest {
     void aDeadPlayerIsTintedRedAndInTheCoreOnlyAfterItOpened() {
         int tot = SprungFarben.kasten(false, false, false, true, true, true, false, false);
         assertNotEquals(SprungFarben.KASTEN, tot);
-        // 20 % Rot in 0x212121: 0x4D (77), 0x1A (26), 0x1A
+        // 20 % red in 0x212121: 0x4D (77), 0x1A (26), 0x1A
         assertEquals(0xFF4D1A1A, tot);
         assertEquals(SprungFarben.heller(tot), SprungFarben.kasten(true, false, false, true, true, true, false, false));
-        // im Kern grün, aber nur mit der Einstellung und nur wenn der Kern offen ist
+        // green in the core, but only with the setting and only when the core is open
         assertEquals(SprungFarben.IM_KERN, SprungFarben.kasten(false, false, false, true, false, true, true, true));
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, false, true, false, true, false, true));
         assertEquals(SprungFarben.KASTEN, SprungFarben.kasten(false, false, false, true, false, false, true, true));
-        // ein Toter im Kern bleibt rot: die Rangfolge von Noamm
+        // a dead player in the core stays red: Noamm's order of precedence
         assertEquals(tot, SprungFarben.kasten(false, false, false, true, true, true, true, true));
     }
 
@@ -53,13 +53,13 @@ class SprungMenueFormenTest {
     void brighterAndDarkerFollowJavaAwtColor() {
         assertEquals(0xFF2F2F2F, SprungFarben.heller(0xFF212121));    // 33 / 0,7 = 47
         assertEquals(0xFF171717, SprungFarben.dunkler(0xFF212121));   // 33 * 0,7 = 23
-        assertEquals(0xFF030303, SprungFarben.heller(0xFF000000));    // reines Schwarz wird dunkelgrau
-        assertEquals(0xFFFFFFFF, SprungFarben.heller(0xFFFFFFFF));    // höchstens 255
-        assertEquals(0xBEFF8800 & 0xFF000000, SprungFarben.heller(0xBEFF8800) & 0xFF000000, "die Deckkraft bleibt");
+        assertEquals(0xFF030303, SprungFarben.heller(0xFF000000));    // pure black becomes dark gray
+        assertEquals(0xFFFFFFFF, SprungFarben.heller(0xFFFFFFFF));    // at most 255
+        assertEquals(0xBEFF8800 & 0xFF000000, SprungFarben.heller(0xBEFF8800) & 0xFF000000, "the opacity stays");
         assertEquals(0xBE212121, SprungFarben.mitDeckkraft(0xFF212121, 190));
     }
 
-    // ------------------------------------------------------------------ Raster
+    // ------------------------------------------------------------------ Grid
 
     @Test
     void theGridHasTheQuarterOfTheWindowUnderThePointer() {
@@ -67,21 +67,21 @@ class SprungMenueFormenTest {
         assertEquals(1, SprungGitter.viertel(700, 100, 800, 600));
         assertEquals(2, SprungGitter.viertel(100, 500, 800, 600));
         assertEquals(3, SprungGitter.viertel(700, 500, 800, 600));
-        assertNull(SprungGitter.viertel(400, 100, 800, 600), "auf der Mittellinie nichts");
+        assertNull(SprungGitter.viertel(400, 100, 800, 600), "nothing on the center line");
         assertNull(SprungGitter.viertel(100, 300, 800, 600));
     }
 
-    // ------------------------------------------------------------------ Rad
+    // ------------------------------------------------------------------ Wheel
 
     @Test
     void theWheelHasFivePiecesAndADeadZoneInTheMiddle() {
         assertNull(SprungRad.platz(0, 0));
-        assertNull(SprungRad.platz(3, 3), "innerhalb von 5 Einheiten");
+        assertNull(SprungRad.platz(3, 3), "within 5 units");
         assertEquals(0, SprungRad.platz(0, -50), "oben");
-        assertEquals(1, SprungRad.platz(50, -15), "rechts oben, im Uhrzeigersinn");
-        assertEquals(2, SprungRad.platz(30, 50), "rechts unten");
-        assertEquals(3, SprungRad.platz(-30, 50), "links unten");
-        assertEquals(4, SprungRad.platz(-50, -15), "links oben");
+        assertEquals(1, SprungRad.platz(50, -15), "top right, clockwise");
+        assertEquals(2, SprungRad.platz(30, 50), "bottom right");
+        assertEquals(3, SprungRad.platz(-30, 50), "bottom left");
+        assertEquals(4, SprungRad.platz(-50, -15), "top left");
     }
 
     @Test
@@ -102,7 +102,7 @@ class SprungMenueFormenTest {
         List<SprungSpieler> team = List.of(
                 s("Mage2", SprungKlasse.MAGE), s("Mage1", SprungKlasse.MAGE), s("Arch1", SprungKlasse.ARCHER), s("Tank1", SprungKlasse.TANK));
         SprungSpieler[] p = SprungRad.plaetze(team, LeapOrder.CLASS, null, new SprungMenue.Sortierdaten(LeapCustomType.NAME, List.of()));
-        // nach Name: Arch1, Mage1, Mage2, Tank1 - Mage2 findet sein Stück belegt und rückt in das erste freie (Berserk)
+        // by name: Arch1, Mage1, Mage2, Tank1 - Mage2 finds its piece occupied and moves into the first free one (Berserk)
         assertEquals("Arch1", p[0].name);
         assertEquals("Mage2", p[1].name);
         assertNull(p[2]);
@@ -120,7 +120,7 @@ class SprungMenueFormenTest {
         assertNull(p[3]);
     }
 
-    // ------------------------------------------------------------------ Ring aus Zeilen
+    // ------------------------------------------------------------------ Ring made of rows
 
     @Test
     void fiveRingPiecesTileTheRingWithoutGapsOrOverlap() {
@@ -129,7 +129,7 @@ class SprungMenueFormenTest {
         float innen = 58.5f;
         float aussen = 130f;
         double stueck = Math.PI * 2.0 / 5;
-        // Alle Punkte der doppelten Rasters, die ein Stück deckt, in einer Menge: kein Punkt darf zweimal vorkommen
+        // All points of the doubled grid that a piece covers, in one set: no point may occur twice
         java.util.Set<Long> gedeckt = new java.util.HashSet<>();
         long summe = 0;
         for (int i = 0; i < 5; i++) {
@@ -138,27 +138,27 @@ class SprungMenueFormenTest {
             int n = SprungZeichnen.ringZeilen(mx, my, innen, aussen, winkel - stueck / 2.0, winkel + stueck / 2.0, aus);
             for (int k = 0; k < n; k += 3) {
                 for (int x = aus[k]; x < aus[k + 1]; x++) {
-                    assertTrue(gedeckt.add(((long) x << 32) | (aus[k + 2] & 0xFFFFFFFFL)), "Punkt doppelt gedeckt: " + x + "," + aus[k + 2]);
+                    assertTrue(gedeckt.add(((long) x << 32) | (aus[k + 2] & 0xFFFFFFFFL)), "point covered twice: " + x + "," + aus[k + 2]);
                     summe++;
                 }
             }
         }
-        // Die Fläche des Rings in doppelten Koordinaten: pi * (R^2 - r^2) mit R = 260, r = 117
+        // The area of the ring in doubled coordinates: pi * (R^2 - r^2) with R = 260, r = 117
         double soll = Math.PI * (260.0 * 260.0 - 117.0 * 117.0);
-        assertEquals(soll, (double) summe, soll * 0.01, "die fuenf Stuecke decken den Ring auf ein Prozent genau");
+        assertEquals(soll, (double) summe, soll * 0.01, "the five pieces cover the ring to within one percent");
     }
 
     @Test
     void aSingleRingPieceStaysInsideItsWedge() {
         float mx = 0f;
         float my = 0f;
-        // Das Stück oben: von -126 bis -54 Grad (Mitte -90, also oberhalb der Mitte)
+        // The piece at the top: from -126 to -54 degrees (center -90, so above the middle)
         double stueck = Math.PI * 2.0 / 5;
         int[] aus = new int[SprungZeichnen.ringPlatz(130f)];
         int n = SprungZeichnen.ringZeilen(mx, my, 58.5f, 130f, -Math.PI / 2.0 - stueck / 2.0, -Math.PI / 2.0 + stueck / 2.0, aus);
         assertTrue(n > 0);
         for (int k = 0; k < n; k += 3) {
-            assertTrue(aus[k + 2] < 0, "das obere Stueck liegt ganz ueber der Mitte");
+            assertTrue(aus[k + 2] < 0, "the upper piece lies entirely above the middle");
         }
     }
 }

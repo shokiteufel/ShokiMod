@@ -7,14 +7,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Kennungen aus dem Namen einer Ware im Basar (2.4.17): Shards, Essenzen und Bücher stehen nicht in der Liste der Items. */
+/** IDs from the name of an item in the Bazaar (2.4.17): shards, essences and books are not in the item list. */
 class BazaarIdsTest {
 
     @Test
     void aShardNameGivesTheShardId() {
         List<String> ids = BazaarIds.derived("Sprawl Shard");
         assertEquals("SHARD_SPRAWL", ids.get(0));
-        assertTrue(ids.contains("SPRAWL_SHARD"), "und die Schreibweise mit dem Wort hinten (Prismarine Shard)");
+        assertTrue(ids.contains("SPRAWL_SHARD"), "and the spelling with the word at the end (Prismarine Shard)");
         assertEquals("SHARD_QUEEN_BEE", BazaarIds.derived("Queen Bee Shard").get(0));
         assertEquals("SHARD_ABYSSAL_LANTERN", BazaarIds.derived("Abyssal Lantern Shard").get(0));
     }
@@ -32,12 +32,12 @@ class BazaarIdsTest {
         assertEquals("ENCHANTMENT_SHARPNESS_6", sharpness.get(0));
         assertTrue(sharpness.contains("ENCHANTMENT_ULTIMATE_SHARPNESS_6"));
         List<String> wisdom = BazaarIds.derived("Wisdom V");
-        assertTrue(wisdom.contains("ENCHANTMENT_ULTIMATE_WISDOM_5"), "bei den Ultimates fehlt das Wort im Namen");
+        assertTrue(wisdom.contains("ENCHANTMENT_ULTIMATE_WISDOM_5"), "with the Ultimates the word is missing in the name");
         assertTrue(BazaarIds.derived("Ultimate Wise V").contains("ENCHANTMENT_ULTIMATE_WISE_5"));
         assertTrue(BazaarIds.derived("One For All I").contains("ENCHANTMENT_ULTIMATE_ONE_FOR_ALL_1"));
-        assertTrue(BazaarIds.derived("Turbo-Wheat V").contains("ENCHANTMENT_TURBO_WHEAT_5"), "der Bindestrich wird ein Unterstrich");
+        assertTrue(BazaarIds.derived("Turbo-Wheat V").contains("ENCHANTMENT_TURBO_WHEAT_5"), "the hyphen becomes an underscore");
         assertTrue(BazaarIds.derived("Efficiency X").contains("ENCHANTMENT_EFFICIENCY_10"));
-        assertTrue(BazaarIds.derived("Looting 5").contains("ENCHANTMENT_LOOTING_5"), "auch eine gewoehnliche Zahl");
+        assertTrue(BazaarIds.derived("Looting 5").contains("ENCHANTMENT_LOOTING_5"), "an ordinary number too");
     }
 
     @Test

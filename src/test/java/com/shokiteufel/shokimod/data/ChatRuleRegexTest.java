@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein ungültiger Regex einer Chat-Regel wird nur einmal übersetzt (der Fehlschlag wird gemerkt), und eine Änderung des Musters oder der
- * Groß-/Kleinschreibung wird trotzdem erkannt. Vorher übersetzte jeder Aufruf - jede Chatzeile - das ungültige Muster neu.
+ * An invalid regex of a chat rule is compiled only once (the failure is remembered), and a change of the pattern or of the
+ * case sensitivity is still detected. Before, every call - every chat line - compiled the invalid pattern anew.
  */
 class ChatRuleRegexTest {
 
@@ -28,9 +28,9 @@ class ChatRuleRegexTest {
         rule.filter = "(";
         assertFalse(rule.filterIsValid());
         rule.filter = "drop (\\d+)";
-        assertTrue(rule.filterIsValid(), "ein neues, gueltiges Muster gilt sofort");
+        assertTrue(rule.filterIsValid(), "a new, valid pattern applies immediately");
         rule.filter = "[";
-        assertFalse(rule.filterIsValid(), "und ein neues ungueltiges ebenso");
+        assertFalse(rule.filterIsValid(), "and a new invalid one likewise");
     }
 
     @Test

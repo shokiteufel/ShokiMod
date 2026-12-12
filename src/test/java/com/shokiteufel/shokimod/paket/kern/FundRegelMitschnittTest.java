@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Zugänge, die der Kern in zwei echten Sitzungen gemeldet hat (Mitschnitt vom 08.11., vor der Rüstungsregel), durch die heutige
- * {@link FundRegel}. Damals gingen 661 davon als Fund an den Profit-Tracker, fast alle Rüstungsteile, die der Server fast jede Sekunde
- * abwechselnd voll (mit uuid) und gekürzt (ohne uuid) neu schickt. Was bleibt, sind die echten Beutestücke und ein paar offene Fälle.
+ * The additions that the core reported in two real sessions (recording from 08.11., before the armor rule), run through today's
+ * {@link FundRegel}. Back then 661 of them went to the Profit Tracker as finds, almost all armor pieces that the server resends almost every second,
+ * alternating between full (with uuid) and shortened (without uuid). What remains are the real pieces of loot and a few open cases.
  */
 class FundRegelMitschnittTest {
 
@@ -39,7 +39,7 @@ class FundRegelMitschnittTest {
         return aus;
     }
 
-    /** Die Regel vor der Rüstungsausnahme: dieselbe Entscheidung nach Ursache, ohne den Platz anzusehen. */
+    /** The rule before the armor exception: the same decision by cause, without looking at the slot. */
     private static boolean frueher(Zugang z) {
         return switch (z.ursache()) {
             case MOB_DROP, MEHRERE_TODE, AUFGESAMMELT -> true;
@@ -60,7 +60,7 @@ class FundRegelMitschnittTest {
         long davonRuestung = alle.stream().filter(FundRegelMitschnittTest::frueher)
                 .filter(z -> z.container() == 0 && Kern.AUSRUESTUNGS_PLAETZE.contains(z.platz())).count();
         assertEquals(661, frueherFunde);
-        assertEquals(643, davonRuestung, "so viele 'Funde' waren Ruestung am Koerper");
+        assertEquals(643, davonRuestung, "this many 'finds' were worn armor");
     }
 
     @Test
@@ -82,13 +82,13 @@ class FundRegelMitschnittTest {
         }
         assertEquals(18, funde.size());
         long unbekannt = funde.stream().filter(z -> z.ursache() == Ursache.UNBEKANNT).count();
-        // 5 davon sind Nether Brick, die beim Abbau direkt ins Inventar kamen (Block-Abbau-Pakete davor, kein Aufsammeln): echte Beute.
-        // Offen bleiben Clipped Wings, zwei Teile End-Rüstung und ein Vampirism-Buch ohne erkennbare Ursache.
-        assertEquals(9, unbekannt, "Quelle unbekannt");
-        // Alles andere hat einen Beleg: Mob-Tod oder Aufsammeln
+        // 5 of them are Nether Brick that came straight into the inventory when mined (block breaking packets before, no pickup): real loot.
+        // Still open are Clipped Wings, two pieces of End armor and a Vampirism book without a recognizable cause.
+        assertEquals(9, unbekannt, "source unknown");
+        // Everything else has evidence: mob death or pickup
         assertEquals(9, funde.stream().filter(z -> z.ursache() != Ursache.UNBEKANNT).count());
         for (String ruestung : List.of("MAGMA_LORD_CHESTPLATE", "MAGMA_LORD_LEGGINGS", "MAGMA_LORD_BOOTS", "INFERNAL_CRIMSON_BOOTS", "SORROW_CHESTPLATE")) {
-            assertTrue(funde.stream().noneMatch(z -> z.id().equals(ruestung)), ruestung + " ist kein Fund");
+            assertTrue(funde.stream().noneMatch(z -> z.id().equals(ruestung)), ruestung + " is not a find");
         }
     }
 }

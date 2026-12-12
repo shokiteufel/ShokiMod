@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Recipe cost: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Recipe cost: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigRecipeCostTest {
 
     @Test
     void itIsOffFromTheStartWithTheChosenDefaults() {
         ModConfig.RecipeCostCategory c = new ModConfig().inventory.bazaarAuction.recipeCost;
-        assertFalse(c.enabled, "neue Funktionen sind von Haus aus aus");
+        assertFalse(c.enabled, "new features are off by default");
         assertEquals(ModConfig.RecipeCostMode.INSTANT_BUY, c.mode);
         assertEquals(ModConfig.RecipeCostPosition.ABOVE_WINDOW, c.position);
     }
@@ -63,12 +63,12 @@ class ModConfigRecipeCostTest {
         assertEquals(ModConfig.RecipeCostPosition.ABOVE_WINDOW, second.inventory.bazaarAuction.recipeCost.position);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.BazaarAuctionCategory.class.getField("recipeCost");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Recipe cost gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Recipe cost does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -79,7 +79,7 @@ class ModConfigRecipeCostTest {
             c.inventory.bazaarAuction.recipeCost.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.recipeCost(), "mit dem 26.3-Schalter aus bleibt Recipe cost an");
+            assertTrue(FeatureGate.recipeCost(), "with the 26.3 switch off, Recipe cost stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.recipeCost());
             c.inventory.bazaarAuction.recipeCost.enabled = false;

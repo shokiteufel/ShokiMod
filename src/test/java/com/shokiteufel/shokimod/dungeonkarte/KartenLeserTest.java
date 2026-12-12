@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Die Hypixel-Karte aus Schiggys Dungeon-Lauf (09.11., Catacombs Floor V): 2552 und 4020 belegte Punkte von 16 384. */
+/** The Hypixel map from Schiggy's dungeon run (09.11., Catacombs Floor V): 2552 and 4020 occupied points out of 16,384. */
 class KartenLeserTest {
 
     private static byte[] karte(String name) throws IOException {
@@ -59,10 +59,10 @@ class KartenLeserTest {
         assertEquals(Zustand.ENTDECKT, eingang.zustand());
 
         assertEquals(Kachel.Art.RAUM, z[0].art());
-        assertEquals(RaumTyp.NORMAL, z[0].typ(), "ein noch nicht betretener Raum erscheint als normaler");
-        assertEquals(Kachel.Art.TUER, z[1 * 11 + 0].art(), "darunter eine Tuer");
-        assertEquals(Kachel.Art.TRENNER, z[2 * 11 + 1].art(), "zwischen zwei Raeumen in einer Reihe");
-        assertEquals(Zelle.LEER, z[5 * 11 + 5], "weiter unten steht noch nichts");
+        assertEquals(RaumTyp.NORMAL, z[0].typ(), "a room not yet entered appears as a normal one");
+        assertEquals(Kachel.Art.TUER, z[1 * 11 + 0].art(), "below it a door");
+        assertEquals(Kachel.Art.TRENNER, z[2 * 11 + 1].art(), "between two rooms in a row");
+        assertEquals(Zelle.LEER, z[5 * 11 + 5], "nothing there further down yet");
     }
 
     @Test
@@ -73,7 +73,7 @@ class KartenLeserTest {
         Zelle fairy = z[4 * 11 + 8];
         assertEquals(Kachel.Art.RAUM, fairy.art());
         assertEquals(RaumTyp.FAIRY, fairy.typ());
-        assertNotNull(z[6 * 11 + 8], "die unterste Reihe der Karte");
+        assertNotNull(z[6 * 11 + 8], "the bottom row of the map");
         assertEquals(RaumTyp.NORMAL, z[6 * 11 + 8].typ());
     }
 

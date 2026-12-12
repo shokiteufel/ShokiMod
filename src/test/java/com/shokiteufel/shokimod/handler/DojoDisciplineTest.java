@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Discipline helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welches Schwert ein Zombie verlangt, welches in der Hand liegt und wann der Helfer läuft.
- * Das Umranden selbst braucht das Spiel; hier stehen die reinen Teile.
+ * Dojo > Discipline helper (requested by the user, 6.12.; rules from Skyblocker): which sword a zombie demands, which one is in your hand and when the helper runs.
+ * The outlining itself needs the game; the pure parts are here.
  */
 class DojoDisciplineTest {
 
@@ -33,7 +33,7 @@ class DojoDisciplineTest {
         DojoState.reset();
     }
 
-    // ------------------------------------------------------------------ Name des Zombies
+    // ------------------------------------------------------------------ name of the zombie
 
     @Test
     void theNameOfAZombieNamesTheSword() {
@@ -45,10 +45,10 @@ class DojoDisciplineTest {
 
     @Test
     void theSymbolAndTheColourCodesDoNotMatter() {
-        assertEquals(Sword.DIAMOND, DojoDiscipline.needed("Diamond"), "ohne Zeichen");
-        assertEquals(Sword.GOLD, DojoDiscipline.needed("§e §6Gold"), "mit Farbcodes");
-        assertEquals(Sword.IRON, DojoDiscipline.needed("     iron  "), "Abstaende und Kleinschreibung");
-        assertEquals(Sword.WOOD, DojoDiscipline.needed("☠ WOOD"), "ein anderes Zeichen davor");
+        assertEquals(Sword.DIAMOND, DojoDiscipline.needed("Diamond"), "without a symbol");
+        assertEquals(Sword.GOLD, DojoDiscipline.needed("§e §6Gold"), "with colour codes");
+        assertEquals(Sword.IRON, DojoDiscipline.needed("     iron  "), "spacing and lower case");
+        assertEquals(Sword.WOOD, DojoDiscipline.needed("☠ WOOD"), "a different symbol in front");
     }
 
     @Test
@@ -56,12 +56,12 @@ class DojoDisciplineTest {
         assertNull(DojoDiscipline.needed(null));
         assertNull(DojoDiscipline.needed(""));
         assertNull(DojoDiscipline.needed(" Stone"));
-        assertNull(DojoDiscipline.needed("Wood Sword"), "nur der Name, nicht der Satz");
+        assertNull(DojoDiscipline.needed("Wood Sword"), "only the name, not the sentence");
         assertNull(DojoDiscipline.needed("Master Tao"));
-        assertNull(DojoDiscipline.needed("§c-30"), "ein Zombie aus dem Test of Force");
+        assertNull(DojoDiscipline.needed("§c-30"), "a zombie from the Test of Force");
     }
 
-    // ------------------------------------------------------------------ Schwert in der Hand
+    // ------------------------------------------------------------------ sword in hand
 
     @Test
     void theSwordInHandComesFromTheSkyBlockId() {
@@ -69,7 +69,7 @@ class DojoDisciplineTest {
         assertEquals(Sword.IRON, DojoDiscipline.held("IRON_SWORD", null));
         assertEquals(Sword.GOLD, DojoDiscipline.held("GOLD_SWORD", null));
         assertEquals(Sword.DIAMOND, DojoDiscipline.held("DIAMOND_SWORD", null));
-        assertEquals(Sword.DIAMOND, DojoDiscipline.held("diamond_sword", null), "Gross- und Kleinschreibung gleich");
+        assertEquals(Sword.DIAMOND, DojoDiscipline.held("diamond_sword", null), "upper and lower case are the same");
     }
 
     @Test
@@ -78,28 +78,28 @@ class DojoDisciplineTest {
         assertEquals(Sword.IRON, DojoDiscipline.held(null, "iron_sword"));
         assertEquals(Sword.GOLD, DojoDiscipline.held(null, "golden_sword"));
         assertEquals(Sword.DIAMOND, DojoDiscipline.held(null, "diamond_sword"));
-        assertEquals(Sword.GOLD, DojoDiscipline.held("SOMETHING_ELSE", "golden_sword"), "eine fremde Kennung: der Gegenstand entscheidet");
+        assertEquals(Sword.GOLD, DojoDiscipline.held("SOMETHING_ELSE", "golden_sword"), "a foreign ID: the item decides");
     }
 
     @Test
     void anythingElseInHandIsNoSword() {
-        assertNull(DojoDiscipline.held(null, null), "leere Hand");
+        assertNull(DojoDiscipline.held(null, null), "empty hand");
         assertNull(DojoDiscipline.held("ASPECT_OF_THE_END", "diamond_shovel"));
         assertNull(DojoDiscipline.held(null, "bow"));
-        assertNull(DojoDiscipline.held("STONE_SWORD", "stone_sword"), "Stein gehoert nicht zum Test");
+        assertNull(DojoDiscipline.held("STONE_SWORD", "stone_sword"), "stone is not part of the test");
     }
 
-    // ------------------------------------------------------------------ Umriss
+    // ------------------------------------------------------------------ outline
 
     @Test
     void onlyTheRightSwordOutlinesTheZombie() {
         for (Sword needed : Sword.values()) {
             for (Sword held : Sword.values()) {
-                assertEquals(needed == held, DojoDiscipline.shouldGlow(needed, held), needed + " mit " + held);
+                assertEquals(needed == held, DojoDiscipline.shouldGlow(needed, held), needed + " with " + held);
             }
-            assertFalse(DojoDiscipline.shouldGlow(needed, null), "kein Schwert in der Hand");
+            assertFalse(DojoDiscipline.shouldGlow(needed, null), "no sword in hand");
         }
-        assertFalse(DojoDiscipline.shouldGlow(null, Sword.WOOD), "ein Zombie ohne Schwertname");
+        assertFalse(DojoDiscipline.shouldGlow(null, Sword.WOOD), "a zombie without a sword name");
         assertFalse(DojoDiscipline.shouldGlow(null, null));
     }
 
@@ -111,23 +111,23 @@ class DojoDisciplineTest {
         assertEquals(0x00FFFF, Sword.DIAMOND.rgb);
     }
 
-    // ------------------------------------------------------------------ wann der Helfer läuft
+    // ------------------------------------------------------------------ when the helper runs
 
     @Test
     void itRunsOnlyWithTheSwitchInTheArenaAndInTheTestOfDiscipline() {
-        assertFalse(DojoDiscipline.active(), "Schalter aus");
+        assertFalse(DojoDiscipline.active(), "switch off");
         ModConfig.INSTANCE.dojo.discipline = true;
-        assertFalse(DojoDiscipline.active(), "nicht in der Arena");
+        assertFalse(DojoDiscipline.active(), "not in the arena");
         DojoState.onChatMessage(START);
-        assertFalse(DojoDiscipline.active(), "der Test ist noch nicht genannt");
+        assertFalse(DojoDiscipline.active(), "the test has not been named yet");
         DojoState.onChatMessage("  Test of Force OBJECTIVES");
-        assertFalse(DojoDiscipline.active(), "ein anderer Test");
+        assertFalse(DojoDiscipline.active(), "a different test");
         DojoState.reset();
         DojoState.onChatMessage(START);
         DojoState.onChatMessage("  Test of Discipline OBJECTIVES");
         assertTrue(DojoDiscipline.active());
         DojoState.onChatMessage("  CHALLENGE COMPLETED");
-        assertFalse(DojoDiscipline.active(), "Test zu Ende");
+        assertFalse(DojoDiscipline.active(), "test over");
     }
 
     @Test
@@ -137,7 +137,7 @@ class DojoDisciplineTest {
         DojoState.onChatMessage("  Test of Discipline OBJECTIVES");
         assertTrue(DojoDiscipline.active());
         ModConfig.INSTANCE.update263.enabled = false;
-        assertFalse(DojoDiscipline.active(), "mit dem 26.3-Schalter aus tut der Helfer nichts, die Einstellung bleibt");
+        assertFalse(DojoDiscipline.active(), "with the 26.3 switch off the helper does nothing, the setting remains");
         assertTrue(ModConfig.INSTANCE.dojo.discipline);
     }
 }

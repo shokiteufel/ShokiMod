@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet level number (Wunsch des Users, 1.12., Bild des Pet-Menüs "(4/5) Pets"): bei Pets, die noch nicht auf der Höchststufe sind, steht die Stufe klein im Icon. Die Regel kommt
- * von Skyblocker ({@code PetLevelAdder}) und SkyHanni ("Item Number" "Pet level"): keine Zahl bei der Höchststufe, und die ist 100 - bei Golden, Jade und Rose Dragon 200.
+ * Pet level number (request of the user, 1.12., picture of the pet menu "(4/5) Pets"): for pets that are not yet at the maximum level, the level is shown small in the icon. The rule comes
+ * from Skyblocker ({@code PetLevelAdder}) and SkyHanni ("Item Number" "Pet level"): no number at the maximum level, and that is 100 - for Golden, Jade and Rose Dragon 200.
  */
 class PetLevelNumbersTest {
 
-    // ------------------------------------------------------------------ die Stufe aus dem Namen
+    // ------------------------------------------------------------------ the level from the name
 
     @Test
     void theLevelIsReadFromTheNameOfAPet() {
@@ -35,7 +35,7 @@ class PetLevelNumbersTest {
 
     @Test
     void aMarkBehindTheNumberDoesNotStop() {
-        // Bei einem Pet auf Höchststufe steht dort ein Zeichen - dasselbe, das der Pet-Menü-Leser der Mod duldet
+        // A pet at maximum level has a symbol there - the same one that the mod's pet menu reader tolerates
         assertEquals(100, PetLevelNumbers.levelOfName("[Lvl 100✦] Golden Dragon"));
         assertEquals(100, PetLevelNumbers.levelOfName("[Lvl 100✦] Tiger"));
     }
@@ -51,11 +51,11 @@ class PetLevelNumbersTest {
         assertEquals(0, PetLevelNumbers.levelOfName(""));
         assertEquals(0, PetLevelNumbers.levelOfName("Pets"));
         assertEquals(0, PetLevelNumbers.levelOfName("Enchanted Book"));
-        assertEquals(0, PetLevelNumbers.levelOfName("Golden Dragon"), "ohne Stufe im Namen");
-        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl ] Rabbit"), "ohne Zahl");
-        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl 12345] Rabbit"), "fuenfstellig ist keine Stufe");
-        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl 5]"), "es muss ein Name folgen");
-        assertEquals(0, PetLevelNumbers.levelOfName("Sell [Lvl 5] Rabbit"), "die Stufe steht vorn");
+        assertEquals(0, PetLevelNumbers.levelOfName("Golden Dragon"), "without a level in the name");
+        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl ] Rabbit"), "without a number");
+        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl 12345] Rabbit"), "five digits is not a level");
+        assertEquals(0, PetLevelNumbers.levelOfName("[Lvl 5]"), "a name has to follow");
+        assertEquals(0, PetLevelNumbers.levelOfName("Sell [Lvl 5] Rabbit"), "the level is at the front");
         assertEquals(0, PetLevelNumbers.levelOfName("Close"));
     }
 
@@ -68,13 +68,13 @@ class PetLevelNumbersTest {
         assertEquals("", PetLevelNumbers.petNameOf(null));
     }
 
-    // ------------------------------------------------------------------ Art und Seltenheit aus der Kennung
+    // ------------------------------------------------------------------ type and rarity from the identifier
 
     @Test
     void theTypeComesFromTheIdWhenItNamesOne() {
         assertEquals("GOLDEN_DRAGON", PetLevelNumbers.typeOfId("GOLDEN_DRAGON;4"));
         assertEquals("ENDER_DRAGON", PetLevelNumbers.typeOfId("ENDER_DRAGON;3"));
-        assertNull(PetLevelNumbers.typeOfId("PET"), "ohne petInfo nennt die Kennung keine Art");
+        assertNull(PetLevelNumbers.typeOfId("PET"), "without petInfo the identifier names no type");
         assertNull(PetLevelNumbers.typeOfId(null));
         assertNull(PetLevelNumbers.typeOfId(""));
         assertNull(PetLevelNumbers.typeOfId(";4"));
@@ -99,11 +99,11 @@ class PetLevelNumbersTest {
         assertEquals("COMMON", PetLevelNumbers.rarityOfId("TIGER;9"));
     }
 
-    // ------------------------------------------------------------------ wann eine Zahl steht
+    // ------------------------------------------------------------------ when a number is shown
 
     @Test
     void belowAHundredEveryPetGetsItsNumberWithoutAskingForTheTable() {
-        // Jedes Pet geht mindestens bis hundert: die Tabelle muss nicht da sein
+        // Every pet goes to at least one hundred: the table does not have to be there
         assertEquals(1, PetLevelNumbers.shownLevel(1, 0));
         assertEquals(87, PetLevelNumbers.shownLevel(87, 0));
         assertEquals(99, PetLevelNumbers.shownLevel(99, 0));
@@ -113,14 +113,14 @@ class PetLevelNumbersTest {
 
     @Test
     void aPetOnItsHighestLevelOfAHundredGetsNone() {
-        assertEquals(0, PetLevelNumbers.shownLevel(100, 100), "ein Ender Dragon auf 100 ist fertig");
+        assertEquals(0, PetLevelNumbers.shownLevel(100, 100), "an Ender Dragon at 100 is done");
         assertEquals(0, PetLevelNumbers.shownLevel(100, 100));
     }
 
     @Test
     void aDragonOnAHundredIsNotDoneAndGetsItsNumber() {
-        // Golden, Jade und Rose Dragon gehen bis 200 - die Höchststufe kommt aus der Tabelle, nicht aus einer Namensliste
-        assertEquals(100, PetLevelNumbers.shownLevel(100, 200), "ein Golden Dragon auf 100 ist halb fertig");
+        // Golden, Jade and Rose Dragon go up to 200 - the maximum level comes from the table, not from a list of names
+        assertEquals(100, PetLevelNumbers.shownLevel(100, 200), "a Golden Dragon at 100 is half done");
         assertEquals(150, PetLevelNumbers.shownLevel(150, 200));
         assertEquals(199, PetLevelNumbers.shownLevel(199, 200));
     }
@@ -132,12 +132,12 @@ class PetLevelNumbersTest {
 
     @Test
     void aLevelAboveTheHighestOneGetsNone() {
-        assertEquals(0, PetLevelNumbers.shownLevel(150, 100), "darueber hinaus ist es Ueberschuss, nicht unterwegs");
+        assertEquals(0, PetLevelNumbers.shownLevel(150, 100), "beyond that it is overflow, not on the way");
     }
 
     @Test
     void fromAHundredOnItIsUnknownUntilTheTableIsThere() {
-        // Lieber keine Zahl als eine falsche: ein Golden Dragon auf 100 darf nicht für fertig gehalten werden, nur weil die Tabelle fehlt
+        // Better no number than a wrong one: a Golden Dragon at 100 must not be taken for done just because the table is missing
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(100, 0));
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(150, 0));
         assertEquals(PetLevelNumbers.UNKNOWN, PetLevelNumbers.shownLevel(200, 0));
@@ -151,11 +151,11 @@ class PetLevelNumbersTest {
         assertEquals(0, PetLevelNumbers.shownLevel(PetLevelNumbers.MAX_TEXT + 1, 100000));
     }
 
-    // ------------------------------------------------------------------ das Fenster "Choose Pet" (seit 2.9.3)
+    // ------------------------------------------------------------------ the "Choose Pet" window (since 2.9.3)
 
     @Test
     void theChoosePetWindowIsRecognisedByItsTitleWithOrWithoutAPageNumber() {
-        // Der Titel stammt vom Bild des Users: "(4/5) Choose Pet"
+        // The title comes from the user's picture: "(4/5) Choose Pet"
         assertTrue(PetLevelNumbers.isChoosePetTitle("(4/5) Choose Pet"));
         assertTrue(PetLevelNumbers.isChoosePetTitle("(1/1) Choose Pet"));
         assertTrue(PetLevelNumbers.isChoosePetTitle("Choose Pet"));
@@ -164,7 +164,7 @@ class PetLevelNumbersTest {
 
     @Test
     void otherWindowsAreNotTheChoosePetWindow() {
-        assertFalse(PetLevelNumbers.isChoosePetTitle("(4/5) Pets"), "das ist das Pet-Menue");
+        assertFalse(PetLevelNumbers.isChoosePetTitle("(4/5) Pets"), "that is the pet menu");
         assertFalse(PetLevelNumbers.isChoosePetTitle("Pets"));
         assertFalse(PetLevelNumbers.isChoosePetTitle("Choose Pet Item"));
         assertFalse(PetLevelNumbers.isChoosePetTitle("Autopet Rules Choose Pet"));
@@ -175,7 +175,7 @@ class PetLevelNumbersTest {
 
     @Test
     void theLevelIsReadFromTheEquipLineWhenThereIsOne() {
-        // Wie bei Skyblocker: Die Zeile "Equip:" der Beschreibung geht dem Namen vor
+        // As with Skyblocker: the "Equip:" line of the description takes precedence over the name
         assertEquals("[Lvl 87] Enderman", PetLevelNumbers.choosePetText("Enderman", List.of("Pet rule", "Equip: [Lvl 87] Enderman", "Click to choose")));
         assertEquals(87, PetLevelNumbers.levelOfName(PetLevelNumbers.choosePetText("Enderman", List.of("Equip: [Lvl 87] Enderman"))));
         assertEquals("★ [Lvl 100] Golden Dragon", PetLevelNumbers.choosePetText("Golden Dragon", List.of("Equip: ★ [Lvl 100] Golden Dragon")));
@@ -187,13 +187,13 @@ class PetLevelNumbersTest {
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Click to choose")));
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of()));
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", null));
-        // Eine Zeile "Equip:" ohne Stufe zählt nicht - dann gilt der Name
+        // An "Equip:" line without a level does not count - then the name applies
         assertEquals("[Lvl 42] Tiger", PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Equip: Tiger")));
     }
 
     @Test
     void anExceptionRuleGivesNoNumberBecauseTheEquipLineNamesAnotherPet() {
-        // "Except if:" - die Zeile "Equip:" nennt das Pet der Regel, nicht den Kopf; auch der Name wird dann nicht gelesen
+        // "Except if:" - the "Equip:" line names the rule's pet, not the head; the name is not read then either
         assertNull(PetLevelNumbers.choosePetText("[Lvl 42] Tiger", List.of("Equip: [Lvl 87] Enderman", "Except if:", "Holding a pickaxe")));
         assertNull(PetLevelNumbers.choosePetText("Tiger", List.of("Except if:")));
     }
@@ -205,7 +205,7 @@ class PetLevelNumbersTest {
         assertNull(PetLevelNumbers.choosePetText("", null));
     }
 
-    // ------------------------------------------------------------------ der Text
+    // ------------------------------------------------------------------ the text
 
     @Test
     void theTextIsReadyForEveryLevelAndNullOutsideTheRange() {

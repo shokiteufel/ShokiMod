@@ -5,14 +5,14 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Preis des Sofortkaufs: das günstigste Angebot des Basars. Bei Rare Bait (10.12.): höchstes Gebot 0,9, günstigstes Angebot 2.999,4.
+ * The price of instant buy: the cheapest offer of the Bazaar. For Rare Bait (10.12.): highest bid 0.9, cheapest offer 2,999.4.
  */
 class InstantBuyPriceTest {
 
     @Test
     void dasGuenstigsteAngebotIstDerPreis() {
         ItemValue.BazaarPrice rareBait = new ItemValue.BazaarPrice(0.9, 2999.8, 2999.4, 0.9);
-        assertEquals(2999.4, ItemValue.instantBuyOf(rareBait), 1e-9, "nicht das Gebot (0,9) und nicht das Mittel der Angebote");
+        assertEquals(2999.4, ItemValue.instantBuyOf(rareBait), 1e-9, "not the bid (0.9) and not the average of the offers");
     }
 
     @Test
@@ -27,7 +27,7 @@ class InstantBuyPriceTest {
 
     @Test
     void dieKurzeFormNimmtDenMittelwertDerAngebote() {
-        // BazaarPrice(instantSell, sellOrder): ohne Auftragsbuch tritt das Mittel der Angebote an die Stelle der Spitze
+        // BazaarPrice(instantSell, sellOrder): without an order book the average of the offers takes the place of the top
         assertEquals(8296.8, ItemValue.instantBuyOf(new ItemValue.BazaarPrice(7072.5, 8296.8)), 1e-9);
     }
 }

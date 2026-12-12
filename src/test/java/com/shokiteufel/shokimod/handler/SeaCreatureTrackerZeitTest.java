@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (18.11.): Die Fischzeit des Sea Creature Trackers hält nach einem Warp an wie beim Profit Tracker,
- * und "Pause after" stellt ein, nach wie vielen Sekunden ohne Fang (10 bis 60).
+ * Request of the user (18.11.): the Sea Creature Tracker's fishing time stops after a warp like the Profit Tracker's,
+ * and "Pause after" sets after how many seconds without a catch (10 to 60).
  */
 class SeaCreatureTrackerZeitTest {
 
-    /** Dreißig Sekunden, die Vorgabe */
+    /** Thirty seconds, the default */
     private static final long P = 30_000L;
 
     @BeforeEach
@@ -28,7 +28,7 @@ class SeaCreatureTrackerZeitTest {
         SeaCreatureTracker.markCatch(1_000L, P);
         SeaCreatureTracker.markCatch(11_000L, P);
         SeaCreatureTracker.markCatch(26_000L, P);
-        // Die Uhr beginnt mit dem ersten Fang; danach 10 s + 15 s
+        // The clock starts with the first catch; then 10 s + 15 s
         assertEquals(25_000L, SeaCreatureTracker.sessionMillisAt(26_000L, P));
     }
 
@@ -36,10 +36,10 @@ class SeaCreatureTrackerZeitTest {
     void aGapLongerThanThePauseCountsNothing() {
         SeaCreatureTracker.markCatch(1_000L, P);
         SeaCreatureTracker.markCatch(11_000L, P);
-        // 60 s Stille: die Uhr stand, die Wartezeit zählt nicht
+        // 60 s of silence: the clock stood still, the waiting time does not count
         SeaCreatureTracker.markCatch(71_000L, P);
         assertEquals(10_000L, SeaCreatureTracker.sessionMillisAt(71_000L, P));
-        // und ab dem nächsten Fang läuft sie wieder
+        // and from the next catch on it runs again
         SeaCreatureTracker.markCatch(76_000L, P);
         assertEquals(15_000L, SeaCreatureTracker.sessionMillisAt(76_000L, P));
     }
@@ -55,8 +55,8 @@ class SeaCreatureTrackerZeitTest {
     void theRunningPieceCountsUntilThePauseThenDrops() {
         SeaCreatureTracker.markCatch(1_000L, P);
         SeaCreatureTracker.markCatch(11_000L, P);
-        assertEquals(10_000L + 20_000L, SeaCreatureTracker.sessionMillisAt(31_000L, P), "20 s nach dem Fang laeuft die Uhr");
-        assertEquals(10_000L, SeaCreatureTracker.sessionMillisAt(11_000L + P + 1L, P), "nach der Pause ist die Wartezeit wieder ab");
+        assertEquals(10_000L + 20_000L, SeaCreatureTracker.sessionMillisAt(31_000L, P), "20 s after the catch the clock is running");
+        assertEquals(10_000L, SeaCreatureTracker.sessionMillisAt(11_000L + P + 1L, P), "after the pause the waiting time is off again");
     }
 
     @Test
@@ -64,7 +64,7 @@ class SeaCreatureTrackerZeitTest {
         long zehn = SeaCreatureTracker.pauseAfterMillis(10);
         SeaCreatureTracker.markCatch(1_000L, zehn);
         SeaCreatureTracker.markCatch(9_000L, zehn);
-        // 20 s Stille sind bei zehn Sekunden schon eine Pause, bei dreißig noch nicht
+        // 20 s of silence are already a pause with ten seconds, not yet with thirty
         assertEquals(8_000L, SeaCreatureTracker.sessionMillisAt(29_000L, zehn));
         assertEquals(8_000L + 20_000L, SeaCreatureTracker.sessionMillisAt(29_000L, P));
     }
@@ -73,11 +73,11 @@ class SeaCreatureTrackerZeitTest {
     void changingAreaOrServerStopsTheClockAtOnce() {
         SeaCreatureTracker.markCatch(1_000L, P);
         SeaCreatureTracker.markCatch(11_000L, P);
-        // 5 s nach dem Fang wird gewarpt: die 5 s Wartezeit zählen nicht
+        // 5 s after the catch there is a warp: the 5 s of waiting do not count
         SeaCreatureTracker.pauseNow();
         assertEquals(10_000L, SeaCreatureTracker.sessionMillisAt(16_000L, P));
         assertTrue(SeaCreatureTracker.pausedAt(16_000L, P));
-        // Der nächste Fang rechnet nicht über die Lücke zurück
+        // The next catch does not count back over the gap
         SeaCreatureTracker.markCatch(60_000L, P);
         assertEquals(10_000L, SeaCreatureTracker.sessionMillisAt(60_000L, P));
         SeaCreatureTracker.markCatch(65_000L, P);
@@ -87,12 +87,12 @@ class SeaCreatureTrackerZeitTest {
 
     @Test
     void pausedOnlyAfterTheClockHasStarted() {
-        assertFalse(SeaCreatureTracker.pausedAt(5_000L, P), "vor dem ersten Fang gibt es nichts zu pausieren");
+        assertFalse(SeaCreatureTracker.pausedAt(5_000L, P), "before the first catch there is nothing to pause");
         SeaCreatureTracker.markCatch(5_000L, P);
-        assertFalse(SeaCreatureTracker.pausedAt(5_000L + P, P), "genau an der Grenze laeuft sie noch");
+        assertFalse(SeaCreatureTracker.pausedAt(5_000L + P, P), "exactly at the limit it is still running");
         assertTrue(SeaCreatureTracker.pausedAt(5_000L + P + 1L, P));
         SeaCreatureTracker.clockReset();
-        assertFalse(SeaCreatureTracker.pausedAt(500_000L, P), "nach dem Reset wieder wie am Anfang");
+        assertFalse(SeaCreatureTracker.pausedAt(500_000L, P), "after the reset back to how it was at the start");
     }
 
     @Test
@@ -101,10 +101,10 @@ class SeaCreatureTrackerZeitTest {
         int vorgabe = ModConfig.INSTANCE.fishing.tracker.pauseAfterSeconds;
         ConfigEditorSlider regler = ModConfig.SeaTrackerCategory.class.getField("pauseAfterSeconds")
                 .getAnnotation(ConfigEditorSlider.class);
-        assertEquals(10f, regler.minValue(), "der Regler beginnt bei 10 s");
-        assertEquals(60f, regler.maxValue(), "der Regler endet bei 60 s");
-        assertTrue(vorgabe >= regler.minValue() && vorgabe <= regler.maxValue(), "Vorgabe im Regler: " + vorgabe);
-        // Von Hand geänderte Werte außerhalb werden begrenzt
+        assertEquals(10f, regler.minValue(), "the slider starts at 10 s");
+        assertEquals(60f, regler.maxValue(), "the slider ends at 60 s");
+        assertTrue(vorgabe >= regler.minValue() && vorgabe <= regler.maxValue(), "default within the slider: " + vorgabe);
+        // Manually changed values outside are clamped
         assertEquals(10_000L, SeaCreatureTracker.pauseAfterMillis(0));
         assertEquals(10_000L, SeaCreatureTracker.pauseAfterMillis(-5));
         assertEquals(60_000L, SeaCreatureTracker.pauseAfterMillis(600));

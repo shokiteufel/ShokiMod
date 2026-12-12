@@ -12,14 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Mining > Map > Get Structure Coordinates from Chat (30.11.2026): Koordinaten und Ortsnamen aus einer Chatzeile lesen, und dass die Zeile, die die Mod mit
- * /shoki sharechwaypoints schreibt, von ihr selbst wieder gelesen wird.
+ * Mining > Map > Get Structure Coordinates from Chat (30.11.2026): read coordinates and place names from a chat line, and that the line the mod writes with
+ * /shoki sharechwaypoints is read again by the mod itself.
  */
 class CrystalPlacesChatTest {
 
     private static final Coords C = new Coords(500, 70, 400);
 
-    // ------------------------------------------------------------------ Koordinaten
+    // ------------------------------------------------------------------ Coordinates
 
     @Test
     void coordinatesAreReadInTheCommonForms() {
@@ -43,16 +43,16 @@ class CrystalPlacesChatTest {
     void aLongerNumberAroundItIsNoCoordinate() {
         assertNull(CrystalPlaces.parseCoords("1500, 70, 400"));
         assertNull(CrystalPlaces.parseCoords("500, 70, 4000"));
-        assertNull(CrystalPlaces.parseCoords("-500, 70, 400"), "die Welt kennt nur positive Zahlen");
+        assertNull(CrystalPlaces.parseCoords("-500, 70, 400"), "the world only has positive numbers");
     }
 
     @Test
     void numbersOutsideTheHollowsAreNoCoordinates() {
-        assertNull(CrystalPlaces.parseCoords("100, 70, 400"), "X unter 202");
-        assertNull(CrystalPlaces.parseCoords("900, 70, 400"), "X ueber 823");
-        assertNull(CrystalPlaces.parseCoords("500, 70, 100"), "Z unter 202");
-        assertNull(CrystalPlaces.parseCoords("500, 20, 400"), "Y unter 31");
-        assertNull(CrystalPlaces.parseCoords("500, 200, 400"), "Y ueber 188");
+        assertNull(CrystalPlaces.parseCoords("100, 70, 400"), "X below 202");
+        assertNull(CrystalPlaces.parseCoords("900, 70, 400"), "X above 823");
+        assertNull(CrystalPlaces.parseCoords("500, 70, 100"), "Z below 202");
+        assertNull(CrystalPlaces.parseCoords("500, 20, 400"), "Y below 31");
+        assertNull(CrystalPlaces.parseCoords("500, 200, 400"), "Y above 188");
     }
 
     @Test
@@ -68,7 +68,7 @@ class CrystalPlacesChatTest {
         assertNull(CrystalPlaces.parseCoords("500, 70"));
     }
 
-    // ------------------------------------------------------------------ Spielernachricht
+    // ------------------------------------------------------------------ Player message
 
     @Test
     void theMessageIsEverythingBehindTheFirstColon() {
@@ -90,13 +90,13 @@ class CrystalPlacesChatTest {
 
     @Test
     void theNameOfTheSenderIsNotRead() {
-        // Ein Spieler namens "Xalx" oder mit Zahlen im Namen darf nichts auslösen
+        // A player named "Xalx" or with numbers in the name must not trigger anything
         ChatRead read = CrystalPlaces.readChat("[MVP+] Xalx500: 500, 70, 400");
         assertNotNull(read);
-        assertNull(read.place(), "der Name des Absenders zaehlt nicht");
+        assertNull(read.place(), "the name of the sender does not count");
     }
 
-    // ------------------------------------------------------------------ Ortsnamen
+    // ------------------------------------------------------------------ Place names
 
     @Test
     void aPlaceIsRecognisedByItsName() {
@@ -126,7 +126,7 @@ class CrystalPlacesChatTest {
 
     @Test
     void onlyWholeWordsCount() {
-        assertNull(CrystalPlaces.matchPlace("temples are nice"), "'temples' ist nicht 'temple'");
+        assertNull(CrystalPlaces.matchPlace("temples are nice"), "'temples' is not 'temple'");
         assertNull(CrystalPlaces.matchPlace("xalxxx"));
         assertNull(CrystalPlaces.matchPlace("gqdx"));
     }
@@ -134,14 +134,14 @@ class CrystalPlacesChatTest {
     @Test
     void commonWordsAreNoPlace() {
         assertNull(CrystalPlaces.matchPlace("a king of the den, lost in the city"));
-        assertNull(CrystalPlaces.matchPlace("mines of something else"), "'of' allein macht keinen Ort (bei Skyblocker schon)");
+        assertNull(CrystalPlaces.matchPlace("mines of something else"), "'of' alone does not make a place (in Skyblocker it does)");
         assertNull(CrystalPlaces.matchPlace(""));
         assertNull(CrystalPlaces.matchPlace(null));
     }
 
     @Test
     void theLongestHitWins() {
-        // "king yolkar" (11) gegen "guardian" (8) und "dragon" (6)
+        // "king yolkar" (11) against "guardian" (8) and "dragon" (6)
         assertSame(Place.KING_YOLKAR, CrystalPlaces.matchPlace("king yolkar near the dragon guardian"));
         assertSame(Place.JUNGLE_TEMPLE, CrystalPlaces.matchPlace("jungle temple, not the lair"));
     }
@@ -151,7 +151,7 @@ class CrystalPlacesChatTest {
         assertNull(CrystalPlaces.matchPlace("unknown 500 70 400"));
     }
 
-    // ------------------------------------------------------------------ eine ganze Zeile
+    // ------------------------------------------------------------------ a whole line
 
     @Test
     void aPartyLineWithNameAndNumbersGivesBoth() {
@@ -171,7 +171,7 @@ class CrystalPlacesChatTest {
 
     @Test
     void theShareLineOfSkyblockerIsUnderstood() {
-        // Skyblocker teilt "[Skyblocker] Jungle Temple: 500, 70, 400" in den Chat
+        // Skyblocker shares "[Skyblocker] Jungle Temple: 500, 70, 400" into the chat
         ChatRead read = CrystalPlaces.readChat("[MVP+] Someone: [Skyblocker] Jungle Temple: 500, 70, 400");
         assertNotNull(read);
         assertEquals(C, read.coords());
@@ -182,11 +182,11 @@ class CrystalPlacesChatTest {
     void aLineWithoutNumbersOrOutsideTheHollowsGivesNothing() {
         assertNull(CrystalPlaces.readChat("[VIP] Someone: where is the jungle temple?"));
         assertNull(CrystalPlaces.readChat("[VIP] Someone: Jungle Temple: 100, 70, 100"));
-        assertNull(CrystalPlaces.readChat("Someone found 500, 70, 400"), "kein Doppelpunkt: keine Spielernachricht");
+        assertNull(CrystalPlaces.readChat("Someone found 500, 70, 400"), "no colon: not a player message");
         assertNull(CrystalPlaces.readChat(null));
     }
 
-    // ------------------------------------------------------------------ was die Mod schreibt, liest sie wieder
+    // ------------------------------------------------------------------ what the mod writes, it reads again
 
     @Test
     void everySharedLineIsReadBackWithItsNameAndNumbers() {
@@ -202,7 +202,7 @@ class CrystalPlacesChatTest {
 
     @Test
     void theFormOtherPartyMessagesOfTheModUseIsReadToo() {
-        // ChatCoords.format: "x: 500, y: 70, z: 400" - die Form, die Skyblockers allgemeiner Koordinaten-Leser kennt
+        // ChatCoords.format: "x: 500, y: 70, z: 400" - the form that Skyblocker's general coordinate reader knows
         ChatRead read = CrystalPlaces.readChat("[VIP] Someone: Khazad-dûm " + ChatCoords.format(310, 120, 780));
         assertNotNull(read);
         assertEquals(new Coords(310, 120, 780), read.coords());

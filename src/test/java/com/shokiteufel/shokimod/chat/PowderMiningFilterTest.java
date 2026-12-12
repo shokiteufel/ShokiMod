@@ -18,14 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat Filter Types > Powder Mining: die einzelnen Zeilen, die Belohnungen (mit den "WRAPPED-REGEX-TEST"-Zeilen aus SkyHannis Quelltext) und der
- * ganze Block einer Truhe als Zeilenfolge durch den Zustand.
+ * Chat Filter Types > Powder Mining: the single lines, the rewards (with the "WRAPPED-REGEX-TEST" lines from SkyHanni's source) and the
+ * whole block of a chest as a sequence of lines through the state.
  */
 class PowderMiningFilterTest {
 
     private static final ChatPlace HOLLOWS = at("Crystal Hollows");
 
-    /** Der Block wird mit Zeitstempeln durch EINEN Filter gespielt: wie im Spiel, wo der Zustand von Zeile zu Zeile bleibt */
+    /** The block is played with timestamps through ONE filter: as in the game, where the state persists from line to line */
     private static final class Run {
         final ChatFilterEngine engine = new ChatFilterEngine();
         final ChatTabCategory config;
@@ -60,7 +60,7 @@ class PowderMiningFilterTest {
         });
         for (String line : new String[] {"You uncovered a treasure chest!", "You have successfully picked the lock on this chest!", "This chest has already been looted."}) {
             assertKind(ChatVerdict.Kind.HIDE, new Run(c, HOLLOWS).line(line), line);
-            assertKind(ChatVerdict.Kind.SHOW, new Run(new ChatTabCategory(), HOLLOWS).line(line), "aus: " + line);
+            assertKind(ChatVerdict.Kind.SHOW, new Run(new ChatTabCategory(), HOLLOWS).line(line), "off: " + line);
         }
     }
 
@@ -89,7 +89,7 @@ class PowderMiningFilterTest {
     void aWholeChestAsALineSequence() {
         Run run = new Run(powder(f -> {
         }), HOLLOWS);
-        // Der Block: lange Linie, Kopf, Belohnungen, lange Linie
+        // The block: long line, header, rewards, long line
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.HIDE, run.line("  CHEST LOCKPICKED"), "header");
         assertKind(ChatVerdict.Kind.HIDE, run.line(""), "blank");
@@ -107,7 +107,7 @@ class PowderMiningFilterTest {
         assertKind(ChatVerdict.Kind.REPLACE, fine, "fine stays");
         assertEquals("§a+§r §9⸕ Fine Amber Gemstone", fine.lines().get(0).text());
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "close");
-        // Danach ist der Block zu: eine gewöhnliche Zeile bleibt, und eine neue lange Linie öffnet wieder
+        // After that the block is closed: an ordinary line stays, and a new long line opens again
         assertKind(ChatVerdict.Kind.SHOW, run.line("Hello there"), "after");
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "open again");
     }
@@ -122,10 +122,10 @@ class PowderMiningFilterTest {
         assertEquals("§a+ §b537§r §dGemstone Powder", powder.lines().get(0).text());
         ChatVerdict mithril = run.line("    Mithril Powder x1,153");
         assertEquals("§a+ §b1,153§r §2Mithril Powder", mithril.lines().get(0).text());
-        // Mit Pickonimbus in der Liste der Unwichtigen wäre er weg; von Haus aus ist er es nicht
+        // With Pickonimbus in the list of unimportant ones it would be gone; by default it is not
         ChatVerdict pickonimbus = run.line("    Pickonimbus 2000");
         assertEquals("§a+§r §5Pickonimbus 2000", pickonimbus.lines().get(0).text());
-        // Eine Zeile, die der Filter nicht kennt, bleibt wie sie ist
+        // A line the filter does not know stays as it is
         assertNull(PowderMiningFilter.reward("    Some New Thing", new ChatTabCategory().filterTypes));
         assertKind(ChatVerdict.Kind.SHOW, run.line("    Some New Thing"), "unknown reward");
     }
@@ -136,7 +136,7 @@ class PowderMiningFilterTest {
         f.powderThreshold = 60000;
         assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    Gemstone Powder x59,999", f));
         f.powderThreshold = 0;
-        // Null heißt "alles zeigen": die Zeile bleibt, wie sie ist
+        // Null means "show everything": the line stays as it is
         assertNull(PowderMiningFilter.reward("    Gemstone Powder x537", f));
         f.powderThreshold = 1000;
         assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    Gemstone Powder", f));
@@ -153,11 +153,11 @@ class PowderMiningFilterTest {
     @Test
     void theListOfUnimportantItemsDecidesPerItem() {
         ChatFilterTypesCategory f = new ChatFilterTypesCategory();
-        // Von Haus aus in der Liste: Seil, Kompass, Barrel, Herz, Saft, Yoggie, Treasurite
+        // In the list by default: rope, compass, barrel, heart, sap, yoggie, treasurite
         for (String hidden : new String[] {"Ascension Rope", "Wishing Compass", "Oil Barrel", "Jungle Heart", "Sludge Juice", "Yoggie", "Treasurite"}) {
             assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    " + hidden, f), hidden);
         }
-        // Nicht in der Liste: Ei, Pickonimbus und die Roboterteile
+        // Not in the list: egg, Pickonimbus and the robot parts
         for (String kept : new String[] {"Prehistoric Egg", "Pickonimbus 2000", "FTX 3070", "Synthetic Heart", "Control Switch", "Robotron Reflector",
                 "Electron Transmitter", "Superlite Motor"}) {
             assertEquals(ChatVerdict.Kind.REPLACE, PowderMiningFilter.reward("    " + kept, f).kind(), kept);
@@ -173,7 +173,7 @@ class PowderMiningFilterTest {
     @Test
     void goblinEggsByColour() {
         String[] eggs = {"Goblin Egg", "Green Goblin Egg", "Yellow Goblin Egg", "Red Goblin Egg", "Blue Goblin Egg"};
-        // je Stellung: welche Eier bleiben (K = bleibt, H = weg)
+        // per position: which eggs stay (K = stays, H = gone)
         check(PowderGoblinEggs.SHOW_ALL, eggs, "KKKKK");
         check(PowderGoblinEggs.HIDE_ALL, eggs, "HHHHH");
         check(PowderGoblinEggs.GREEN_UP, eggs, "HKKKK");
@@ -225,7 +225,7 @@ class PowderMiningFilterTest {
         ChatFilterTypesCategory f = new ChatFilterTypesCategory();
         f.powderJade = PowderGemstones.HIDE_ALL;
         assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    ☘ Flawless Jade Gemstone", f));
-        // Die anderen Sorten stehen auf "Fine or higher"
+        // The other sorts are set to "Fine or higher"
         assertEquals(ChatVerdict.Kind.REPLACE, PowderMiningFilter.reward("    ❁ Fine Jasper Gemstone", f).kind());
         assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    ❁ Rough Jasper Gemstone x24", f));
         assertEquals(ChatVerdict.HIDE, PowderMiningFilter.reward("    ❤ Rough Ruby Gemstone x24", f));
@@ -244,7 +244,7 @@ class PowderMiningFilterTest {
 
     @Test
     void everyWrappedSampleOfSkyHanniIsRecognised() {
-        // Aus SkyHannis Tests (ohne Farbcodes): jede Belohnungszeile ist bekannt - sie wird weggelassen, gekürzt oder bleibt, aber nie "unbekannt"
+        // From SkyHanni's tests (without colour codes): every reward line is known - it is dropped, shortened or stays, but never "unknown"
         String[] samples = {"    Green Goblin Egg", "    Goblin Egg", "    Diamond Essence", "    Gold Essence", "    Gold Essence x3", "    Gemstone Powder x537",
                 "    Diamond Essence x2", "    Mithril Powder x153", "    Treasurite", "    ⸕ Rough Amber Gemstone x24", "    ❤ Rough Ruby Gemstone x24",
                 "    ❈ Rough Amethyst Gemstone x24", "    Yellow Goblin Egg", "    ⸕ Flawed Amber Gemstone", "    Wishing Compass x3",
@@ -264,7 +264,7 @@ class PowderMiningFilterTest {
         }), HOLLOWS);
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.HIDE, run.line("  REWARDS"), "header");
-        // Elf Sekunden später: Der Block gilt als beendet, die Zeile bleibt
+        // Eleven seconds later: the block counts as ended, the line stays
         run.now += 11_000L;
         assertKind(ChatVerdict.Kind.SHOW, run.line("Some chat line"), "after the timeout");
     }
@@ -275,8 +275,8 @@ class PowderMiningFilterTest {
         }), HOLLOWS);
         run.line(WRAP);
         run.line("  REWARDS");
-        // Ein lebhafter Chat: Jede Zeile kommt kurz nach der vorigen, der Zeitablauf allein griffe nie. Die Zeilen des Blocks gehen weg,
-        // doch nach sechzig ist Schluss: Von da an bleibt auch eine leere Zeile
+        // A lively chat: every line comes shortly after the previous one, the timeout alone would never apply. The lines of the block go away,
+        // but after sixty it is over: from then on even a blank line stays
         for (int i = 0; i < WrapperBlocks.MAX_LINES; i++) assertKind(ChatVerdict.Kind.HIDE, run.line(""), "inside the block, line " + i);
         run.line("");
         assertKind(ChatVerdict.Kind.SHOW, run.line(""), "after the line limit");
@@ -287,7 +287,7 @@ class PowderMiningFilterTest {
     void aForeignBlockKeepsItsContentAndItsClosingLine() {
         Run run = new Run(powder(f -> {
         }), HOLLOWS);
-        // Die obere Linie ist weg (sie war nicht von einer fremden zu unterscheiden), der Inhalt bleibt, und auch die untere
+        // The upper line is gone (it could not be told apart from an unrelated one), the content stays, and so does the lower one
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.SHOW, run.line("SKYBLOCK LEVEL UP!"), "content");
         assertKind(ChatVerdict.Kind.SHOW, run.line("  You are now level 5"), "content 2");

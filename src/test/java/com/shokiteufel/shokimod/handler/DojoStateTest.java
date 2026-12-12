@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo (Wunsch des Users, 6.12.): woran die Mod merkt, dass man in Master Taos Arena steht und welcher Test läuft. Die Zeilen sind die von Skyblocker
- * (DojoManager); alles kommt aus dem Chat.
+ * Dojo (requested by the user, 6.12.): how the mod notices that you are standing in Master Tao's arena and which test is running. The lines are those of Skyblocker
+ * (DojoManager); everything comes from chat.
  */
 class DojoStateTest {
 
@@ -27,7 +27,7 @@ class DojoStateTest {
         assertFalse(DojoState.inArena());
         DojoState.onChatMessage(START);
         assertTrue(DojoState.inArena());
-        assertEquals(Challenge.NONE, DojoState.challenge(), "der Test ist noch nicht genannt");
+        assertEquals(Challenge.NONE, DojoState.challenge(), "the test has not been named yet");
     }
 
     @Test
@@ -57,8 +57,8 @@ class DojoStateTest {
     @Test
     void anUnknownTestWordIsNoneAndAnotherLineIsNoTestLine() {
         assertEquals(Challenge.NONE, DojoState.challengeIn("  Test of Patience OBJECTIVES"));
-        assertNull(DojoState.challengeIn("Test of Force"), "ohne OBJECTIVES");
-        assertNull(DojoState.challengeIn("You passed the Test of Force OBJECTIVES"), "nicht die Zeile selbst");
+        assertNull(DojoState.challengeIn("Test of Force"), "without OBJECTIVES");
+        assertNull(DojoState.challengeIn("You passed the Test of Force OBJECTIVES"), "not the line itself");
         assertNull(DojoState.challengeIn(null));
     }
 
@@ -74,7 +74,7 @@ class DojoStateTest {
         DojoState.onChatMessage(START);
         DojoState.onChatMessage("  Test of Force OBJECTIVES");
         DojoState.onChatMessage("  Test of Mastery OBJECTIVES");
-        assertEquals(Challenge.FORCE, DojoState.challenge(), "eine zweite Zeile mitten im Test aendert nichts");
+        assertEquals(Challenge.FORCE, DojoState.challenge(), "a second line in the middle of the test changes nothing");
     }
 
     @Test
@@ -124,17 +124,17 @@ class DojoStateTest {
         int g0 = DojoState.generation();
         DojoState.onChatMessage(START);
         int g1 = DojoState.generation();
-        assertTrue(g1 != g0, "die Arena beginnt");
+        assertTrue(g1 != g0, "the arena begins");
         DojoState.onChatMessage("  Test of Force OBJECTIVES");
         int g2 = DojoState.generation();
-        assertTrue(g2 != g1, "der Test wird genannt");
+        assertTrue(g2 != g1, "the test is named");
         DojoState.onChatMessage("  CHALLENGE COMPLETED");
-        assertTrue(DojoState.generation() != g2, "der Test endet");
+        assertTrue(DojoState.generation() != g2, "the test ends");
     }
 
     @Test
     void anIdleResetDoesNotChangeTheGeneration() {
-        // Ohne Helfer läuft reset bei jeder Chatzeile: Das darf die Zahl nicht in die Höhe treiben
+        // Without helpers, reset runs on every chat line: that must not drive the number up
         int before = DojoState.generation();
         DojoState.reset();
         DojoState.reset();

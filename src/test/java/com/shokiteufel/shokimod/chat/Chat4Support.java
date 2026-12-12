@@ -6,24 +6,24 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Gemeinsames für die Tests von Chat (Teil 4): Zeilen mit Farbcodes als {@link StyledText}, ein Ort mit Spielername und Tab-Liste, Einstellungen von Player Messages.
+ * Shared code for the tests of Chat (part 4): lines with colour codes as {@link StyledText}, a place with player name and tab list, settings of Player Messages.
  */
 final class Chat4Support {
 
     private Chat4Support() {
     }
 
-    /** Die Zeile mit Farbcodes, mit echten Stilen */
+    /** The line with colour codes, with real styles */
     static StyledText line(String legacy) {
         return StyledText.ofLegacy(legacy);
     }
 
-    /** Ein Text mit Farbcodes in der Normalform (Code nur bei Änderung) - für den Vergleich mit {@link StyledText#legacy()} */
+    /** A text with colour codes in normal form (a code only on change) - for the comparison with {@link StyledText#legacy()} */
     static String normal(String legacy) {
         return StyledText.ofLegacy(legacy).legacy();
     }
 
-    /** Einstellungen von Player Messages, eingeschaltet, mit den Änderungen des Tests */
+    /** Settings of Player Messages, switched on, with the test's changes */
     static PlayerMessagesCategory on(Consumer<PlayerMessagesCategory> change) {
         PlayerMessagesCategory c = new PlayerMessagesCategory();
         c.enable = true;
@@ -31,7 +31,7 @@ final class Chat4Support {
         return c;
     }
 
-    /** Ein Ort, den ein Test frei einstellt */
+    /** A place that a test sets freely */
     static final class Place implements ChatPlace {
         boolean skyblock = true;
         String area = "Hub";
@@ -88,13 +88,13 @@ final class Chat4Support {
         }
     }
 
-    /** Zerlegen, mit dem Namen "Me" und ohne Privatinsel */
+    /** Taking apart, with the name "Me" and without a private island */
     static PlayerChatParser.Parsed parse(String legacy) {
         return PlayerChatParser.parse(line(legacy), "Me", false);
     }
 
     /**
-     * Eine Zeile durch Zerlegen und Neuzusammensetzen: das Ergebnis, oder null, wenn die Zeile keine Spielerzeile ist oder sich nichts ändert.
+     * A line through taking apart and putting together again: the result, or null if the line is not a player line or nothing changes.
      */
     static StyledText format(String legacy, PlayerMessagesCategory config, Place place) {
         StyledText in = line(legacy);

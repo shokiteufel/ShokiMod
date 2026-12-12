@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers: ein Schalter im Reiter HUD, von Haus aus an, er überlebt Speichern und Laden, und eine Datei von vorher (ohne das Feld) bekommt die Vorgabe -
- * ein boolean braucht keine Reparatur.
+ * HUD > Bold numbers: a switch in the HUD tab, on by default, it survives saving and loading, and a file from before (without the field) gets the default -
+ * a boolean needs no repair.
  */
 class ModConfigBoldNumbersTest {
 
@@ -34,8 +34,8 @@ class ModConfigBoldNumbersTest {
         ModConfig noHud = ModConfig.GSON.fromJson("{}", ModConfig.class);
         assertTrue(noHud.hud.boldNumbers);
         ModConfig oldHud = ModConfig.GSON.fromJson("{\"hud\":{\"glowingHudText\":false,\"editorShowsAll\":true}}", ModConfig.class);
-        assertTrue(oldHud.hud.boldNumbers, "das Feld fehlt in der alten Datei: es gilt die Vorgabe (an)");
-        assertFalse(oldHud.hud.glowingHudText, "was in der Datei stand, bleibt");
+        assertTrue(oldHud.hud.boldNumbers, "the field is missing in the old file: the default applies (on)");
+        assertFalse(oldHud.hud.glowingHudText, "what was in the file stays");
     }
 
     @Test
@@ -50,10 +50,10 @@ class ModConfigBoldNumbersTest {
 
     @Test
     void theFieldIsWrittenToTheFile() {
-        assertTrue(ModConfig.GSON.toJson(new ModConfig()).contains("\"boldNumbers\": true"), "@Expose: das Feld steht in der Datei");
+        assertTrue(ModConfig.GSON.toJson(new ModConfig()).contains("\"boldNumbers\": true"), "@Expose: the field is in the file");
     }
 
-    // ---- wie der Editor den Reiter liest ----
+    // ---- how the editor reads the tab ----
 
     private static final class Ergebnis {
         LinkedHashMap<String, ? extends ProcessedCategory> kategorien;
@@ -79,7 +79,7 @@ class ModConfigBoldNumbersTest {
 
     private static List<String> optionNames(ProcessedCategory category) {
         List<String> names = new ArrayList<>();
-        // Der Name ist ein StructuredText; sein toString() ist "MoulConfigText(text=Name)"
+        // The name is a StructuredText; its toString() is "MoulConfigText(text=Name)"
         for (ProcessedOption o : category.getOptions()) {
             String shown = String.valueOf(o.getName());
             names.add(shown.startsWith("MoulConfigText(text=") && shown.endsWith(")") ? shown.substring("MoulConfigText(text=".length(), shown.length() - 1) : shown);
@@ -97,15 +97,15 @@ class ModConfigBoldNumbersTest {
         for (var k : e.kategorien.entrySet()) {
             if (hud == null && k.getKey().contains("ModConfig.hud")) hud = k.getValue();
         }
-        assertNotNull(hud, "der Reiter HUD");
+        assertNotNull(hud, "the HUD tab");
         List<String> names = optionNames(hud);
         int glow = names.indexOf("Glowing text");
         int bold = names.indexOf("Bold numbers");
         assertTrue(glow >= 0, "Glowing text: " + names);
-        assertTrue(bold > glow, "Bold numbers steht hinter Glowing text: " + names);
+        assertTrue(bold > glow, "Bold numbers comes after Glowing text: " + names);
 
         ProcessedOption option = hud.getOptions().get(bold);
         assertEquals("GuiOptionEditorBoolean", option.getEditor().getClass().getSimpleName());
-        assertEquals(Boolean.TRUE, option.get(), "im Editor von Haus aus an");
+        assertEquals(Boolean.TRUE, option.get(), "on by default in the editor");
     }
 }

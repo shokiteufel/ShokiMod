@@ -14,12 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die fünf Gebiete der Crystal-Hollows-Karte (2.9.5, Wunsch des Users: "bitte die 5 Areas einfügen, mit den gleichen Farben"): Farben, Lage der Viertel, Teilung und Kreis
- * der Nucleus. Die Farben sind an Skyblockers Kartenbild gemessen (621 mal 621 Punkte, ein Punkt je Block).
+ * The five areas of the Crystal Hollows map (2.9.5, user request: "please add the 5 areas, with the same colors"): colors, position of the quarters, split and circle
+ * of the Nucleus. The colors are measured from Skyblocker's map image (621 by 621 points, one point per block).
  */
 class CrystalAreasTest {
 
-    // ------------------------------------------------------------------ die Gebiete und ihre Farben
+    // ------------------------------------------------------------------ the areas and their colors
 
     @Test
     void thereAreFiveAreasWithTheNamesOfTheGame() {
@@ -44,8 +44,8 @@ class CrystalAreasTest {
     void noTwoAreasShareAColourAndNoneCarriesAnAlphaByte() {
         Set<Integer> seen = new HashSet<>();
         for (Area area : Area.values()) {
-            assertTrue(seen.add(area.rgb), area + " hat eine Farbe, die schon ein anderes Gebiet hat");
-            assertEquals(0, area.rgb >>> 24, area + ": RGB, ohne Deckkraft");
+            assertTrue(seen.add(area.rgb), area + " has a color that another area already has");
+            assertEquals(0, area.rgb >>> 24, area + ": RGB, without opacity");
         }
     }
 
@@ -56,11 +56,11 @@ class CrystalAreasTest {
         }
     }
 
-    // ------------------------------------------------------------------ welches Gebiet wo liegt
+    // ------------------------------------------------------------------ which area is where
 
     @Test
     void theQuadrantsLieWhereSkyblockersEntrancesOfTheNucleusSay() {
-        // Die Eingänge der Nucleus bei Skyblocker: Precursor Remnants (551, 551), Mithril Deposits (551, 475), Goblin Holdout (475, 551)
+        // The entrances of the Nucleus in Skyblocker: Precursor Remnants (551, 551), Mithril Deposits (551, 475), Goblin Holdout (475, 551)
         assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.quadrantAt(551, 551));
         assertEquals(Area.MITHRIL_DEPOSITS, CrystalAreas.quadrantAt(551, 475));
         assertEquals(Area.GOBLIN_HOLDOUT, CrystalAreas.quadrantAt(475, 551));
@@ -69,7 +69,7 @@ class CrystalAreasTest {
 
     @Test
     void thoseEntrancesLieInsideTheCircleOfTheNucleusItself() {
-        // Sie liegen 52 bis 55 Blöcke von der Mitte entfernt, der Kreis reicht 58,5 weit: dort gilt das Gebiet "Nucleus"
+        // They are 52 to 55 blocks from the center, the circle reaches 58.5: the area "Nucleus" applies there
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(551, 551));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(551, 475));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(475, 551));
@@ -82,7 +82,7 @@ class CrystalAreasTest {
             for (int z = CrystalPlaces.MIN_XZ; z <= CrystalPlaces.MAX_XZ; z += 31) {
                 assertTrue(CrystalAreas.quadrantAt(x, z).isQuadrant(), x + "/" + z);
                 Area area = CrystalAreas.areaAt(x, z);
-                if (area != Area.NUCLEUS) assertEquals(CrystalAreas.quadrantAt(x, z), area, "ausserhalb des Kreises dasselbe: " + x + "/" + z);
+                if (area != Area.NUCLEUS) assertEquals(CrystalAreas.quadrantAt(x, z), area, "the same outside the circle: " + x + "/" + z);
             }
         }
     }
@@ -100,14 +100,14 @@ class CrystalAreasTest {
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER, CrystalAreas.CENTER));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER + 58, CrystalAreas.CENTER));
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER, CrystalAreas.CENTER - 58));
-        assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.areaAt(CrystalAreas.CENTER + 59, CrystalAreas.CENTER), "knapp ausserhalb: ein Viertel");
+        assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.areaAt(CrystalAreas.CENTER + 59, CrystalAreas.CENTER), "just outside: a quarter");
         assertEquals(Area.JUNGLE, CrystalAreas.areaAt(CrystalAreas.CENTER - 59, CrystalAreas.CENTER - 1));
-        // Auf der Diagonale reicht der Kreis nur bis 58,5 / wurzel(2) = 41 Blöcke
+        // On the diagonal the circle only reaches 58.5 / sqrt(2) = 41 blocks
         assertEquals(Area.NUCLEUS, CrystalAreas.areaAt(CrystalAreas.CENTER + 41, CrystalAreas.CENTER + 41));
         assertEquals(Area.PRECURSOR_REMNANTS, CrystalAreas.areaAt(CrystalAreas.CENTER + 42, CrystalAreas.CENTER + 42));
     }
 
-    // ------------------------------------------------------------------ Teilung, Kreis, Grenzen auf einer Karte
+    // ------------------------------------------------------------------ Split, circle, borders on a map
 
     @Test
     void theMapOfAHundredPointsIsSplitInTheMiddleWithACircleOfNine() {
@@ -117,12 +117,12 @@ class CrystalAreasTest {
 
     @Test
     void theSplitIsTheMiddleOfTheWorldOnAnySize() {
-        // Bei der Größe des Bildes von Skyblocker (621): die Mitte bei 310, wie dort
+        // At the size of Skyblocker's image (621): the center at 310, as there
         assertEquals(310, CrystalAreas.splitAt(CrystalPlaces.SPAN));
         for (int size : new int[] {50, 80, 100, 128, 200, 621}) {
             int split = CrystalAreas.splitAt(size);
-            assertTrue(Math.abs(split - size / 2.0) <= 1.0, "Teilung bei Groesse " + size + ": " + split);
-            assertTrue(CrystalAreas.nucleusRadius(size) < split, "der Kreis liegt in der Mitte, nicht ueber den Rand: " + size);
+            assertTrue(Math.abs(split - size / 2.0) <= 1.0, "split at size " + size + ": " + split);
+            assertTrue(CrystalAreas.nucleusRadius(size) < split, "the circle lies in the middle, not over the edge: " + size);
         }
     }
 
@@ -134,13 +134,13 @@ class CrystalAreasTest {
                 if (!area.isQuadrant()) continue;
                 int[] b = CrystalAreas.quadrantBounds(area, size);
                 assertEquals(4, b.length);
-                assertTrue(b[0] < b[2] && b[1] < b[3], area + " hat eine Flaeche");
+                assertTrue(b[0] < b[2] && b[1] < b[3], area + " has an area");
                 for (int x = b[0]; x < b[2]; x++) {
                     for (int y = b[1]; y < b[3]; y++) cover[x][y]++;
                 }
             }
             for (int x = 0; x < size; x++) {
-                for (int y = 0; y < size; y++) assertEquals(1, cover[x][y], "Punkt " + x + "/" + y + " bei Groesse " + size);
+                for (int y = 0; y < size; y++) assertEquals(1, cover[x][y], "point " + x + "/" + y + " at size " + size);
             }
         }
     }
@@ -152,15 +152,15 @@ class CrystalAreasTest {
         int[] mithril = CrystalAreas.quadrantBounds(Area.MITHRIL_DEPOSITS, size);
         int[] goblin = CrystalAreas.quadrantBounds(Area.GOBLIN_HOLDOUT, size);
         int[] precursor = CrystalAreas.quadrantBounds(Area.PRECURSOR_REMNANTS, size);
-        assertArrayEquals(new int[] {0, 0, 50, 50}, jungle, "oben links");
-        assertArrayEquals(new int[] {50, 0, 100, 50}, mithril, "oben rechts");
-        assertArrayEquals(new int[] {0, 50, 50, 100}, goblin, "unten links");
-        assertArrayEquals(new int[] {50, 50, 100, 100}, precursor, "unten rechts");
+        assertArrayEquals(new int[] {0, 0, 50, 50}, jungle, "top left");
+        assertArrayEquals(new int[] {50, 0, 100, 50}, mithril, "top right");
+        assertArrayEquals(new int[] {0, 50, 50, 100}, goblin, "bottom left");
+        assertArrayEquals(new int[] {50, 50, 100, 100}, precursor, "bottom right");
     }
 
     @Test
     void aPointInTheMapIsInTheQuadrantTheWorldSaysItIs() {
-        // Dieselbe Umrechnung wie die Karte (CrystalPlaces.mapPos): ein Ort liegt im Viertel seines Gebiets
+        // The same conversion as the map (CrystalPlaces.mapPos): a place lies in the quarter of its area
         int size = 100;
         double[][] samples = {{300, 300}, {700, 300}, {300, 700}, {700, 700}, {250, 450}, {800, 600}};
         for (double[] sample : samples) {
@@ -168,7 +168,7 @@ class CrystalAreasTest {
             int px = CrystalPlaces.mapPos(sample[0], size);
             int py = CrystalPlaces.mapPos(sample[1], size);
             int[] b = CrystalAreas.quadrantBounds(area, size);
-            assertTrue(px >= b[0] && px < b[2] && py >= b[1] && py < b[3], area + " bei " + sample[0] + "/" + sample[1] + " -> Punkt " + px + "/" + py);
+            assertTrue(px >= b[0] && px < b[2] && py >= b[1] && py < b[3], area + " at " + sample[0] + "/" + sample[1] + " -> point " + px + "/" + py);
         }
     }
 
@@ -177,14 +177,14 @@ class CrystalAreasTest {
         assertNull(CrystalAreas.quadrantBounds(Area.NUCLEUS, 100));
     }
 
-    // ------------------------------------------------------------------ der Kreis, Zeile für Zeile
+    // ------------------------------------------------------------------ the circle, row by row
 
     @Test
     void theCircleOfNineIsNineteenWideInTheMiddleAndRoundAtTheEnds() {
         int[] rows = CrystalAreas.halfWidths(9);
         assertEquals(19, rows.length);
-        assertEquals(9, rows[9], "die Mitte reicht bis zum Halbmesser");
-        assertEquals(3, rows[0], "oben und unten ein kurzes Stueck");
+        assertEquals(9, rows[9], "the middle reaches to the radius");
+        assertEquals(3, rows[0], "a short piece at top and bottom");
         assertEquals(3, rows[18]);
     }
 
@@ -194,11 +194,11 @@ class CrystalAreasTest {
             int[] rows = CrystalAreas.halfWidths(radius);
             assertEquals(2 * radius + 1, rows.length);
             for (int i = 0; i < rows.length; i++) {
-                assertEquals(rows[i], rows[rows.length - 1 - i], "Halbmesser " + radius + " Zeile " + i);
-                assertTrue(rows[i] >= 0 && rows[i] <= radius, "Halbmesser " + radius + " Zeile " + i);
+                assertEquals(rows[i], rows[rows.length - 1 - i], "radius " + radius + " row " + i);
+                assertTrue(rows[i] >= 0 && rows[i] <= radius, "radius " + radius + " row " + i);
             }
             for (int i = 1; i <= radius; i++) {
-                assertTrue(rows[i] >= rows[i - 1], "von oben zur Mitte wird es breiter: Halbmesser " + radius);
+                assertTrue(rows[i] >= rows[i - 1], "from the top to the middle it gets wider: radius " + radius);
             }
             assertEquals(radius, rows[radius]);
         }
@@ -209,7 +209,7 @@ class CrystalAreasTest {
         int[] inner = CrystalAreas.halfWidths(9);
         int[] outer = CrystalAreas.halfWidths(10);
         for (int dy = -9; dy <= 9; dy++) {
-            assertTrue(outer[dy + 10] >= inner[dy + 9], "Zeile " + dy);
+            assertTrue(outer[dy + 10] >= inner[dy + 9], "row " + dy);
         }
         assertEquals(10, outer[10]);
     }
@@ -219,15 +219,15 @@ class CrystalAreasTest {
         assertArrayEquals(new int[] {0}, CrystalAreas.halfWidths(0));
     }
 
-    // ------------------------------------------------------------------ Schrift
+    // ------------------------------------------------------------------ Font
 
     @Test
     void theTextIsDarkOnLightGroundAndLightOnDarkGround() {
-        assertEquals(0xFF000000, CrystalAreas.labelColour(Area.JUNGLE.rgb), "schwarz auf Gruen");
-        assertEquals(0xFF000000, CrystalAreas.labelColour(Area.MITHRIL_DEPOSITS.rgb), "schwarz auf Blau");
-        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.GOBLIN_HOLDOUT.rgb), "weiss auf Braun");
-        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.PRECURSOR_REMNANTS.rgb), "weiss auf Grau");
-        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.NUCLEUS.rgb), "weiss auf Violett");
+        assertEquals(0xFF000000, CrystalAreas.labelColour(Area.JUNGLE.rgb), "black on green");
+        assertEquals(0xFF000000, CrystalAreas.labelColour(Area.MITHRIL_DEPOSITS.rgb), "black on blue");
+        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.GOBLIN_HOLDOUT.rgb), "white on brown");
+        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.PRECURSOR_REMNANTS.rgb), "white on gray");
+        assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(Area.NUCLEUS.rgb), "white on violet");
         assertEquals(0xFF000000, CrystalAreas.labelColour(0xFFFFFF));
         assertEquals(0xFFFFFFFF, CrystalAreas.labelColour(0x000000));
     }

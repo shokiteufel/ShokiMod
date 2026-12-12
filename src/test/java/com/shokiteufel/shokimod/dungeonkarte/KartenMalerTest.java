@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Kartenbild: Untergrund, Rand, Räume und Türen werden einmal in einen Pixelpuffer gemalt (statt in jedem Bild Fläche für Fläche zu
- * zeichnen). Hier wird geprüft, dass dabei dasselbe herauskommt wie beim Zeichnen der Flächen.
+ * The map image: background, border, rooms and doors are painted once into a pixel buffer (instead of being drawn area by area in every
+ * frame). This checks that the result is the same as when drawing the areas.
  */
 class KartenMalerTest {
 
@@ -31,7 +31,7 @@ class KartenMalerTest {
     }
 
     private static KartenEinstellungen deckend() {
-        // Untergrund und Rand deckend, damit die Farben in den Punkten einfach abzulesen sind
+        // Background and border opaque, so that the colors in the points are easy to read off
         return KartenEinstellungen.standard().mit(BACKGROUND, 0xFF102030).mit(BORDER_COLOR, 0xFFAA0000).mit(BORDER_WIDTH, 2);
     }
 
@@ -40,23 +40,23 @@ class KartenMalerTest {
         int[] px = puffer();
         KartenMaler.malen(px, 128, new Raster(), new int[] {0, 0}, deckend());
 
-        assertEquals(0xFF102030, punkt(px, 60, 60), "die Mitte ist Untergrund");
-        assertEquals(0xFFAA0000, punkt(px, 0, 0), "die Ecke ist Rand");
-        assertEquals(0xFFAA0000, punkt(px, 1, 60), "der Rand ist zwei Punkte dick");
-        assertEquals(0xFF102030, punkt(px, 2, 60), "danach beginnt der Untergrund");
-        assertEquals(0xFFAA0000, punkt(px, 127, 127), "unten rechts ist Rand");
-        assertEquals(0xFFAA0000, punkt(px, 60, 126), "unten auch");
+        assertEquals(0xFF102030, punkt(px, 60, 60), "the center is background");
+        assertEquals(0xFFAA0000, punkt(px, 0, 0), "the corner is border");
+        assertEquals(0xFFAA0000, punkt(px, 1, 60), "the border is two points thick");
+        assertEquals(0xFF102030, punkt(px, 2, 60), "after that the background begins");
+        assertEquals(0xFFAA0000, punkt(px, 127, 127), "bottom right is border");
+        assertEquals(0xFFAA0000, punkt(px, 60, 126), "the bottom too");
     }
 
     @Test
     void theRowsBelowTheMapStayEmptyWithoutTheExtraLine() {
         int[] px = puffer();
         KartenMaler.malen(px, 128, new Raster(), new int[] {0, 0}, deckend());
-        assertEquals(0, punkt(px, 60, 130), "unter einer 128 hohen Karte ist nichts");
+        assertEquals(0, punkt(px, 60, 130), "below a map 128 high there is nothing");
 
         KartenMaler.malen(px, 140, new Raster(), new int[] {0, 0}, deckend());
-        assertEquals(0xFF102030, punkt(px, 60, 130), "mit der Zeile ist die Karte 140 hoch");
-        assertEquals(0xFFAA0000, punkt(px, 60, 139), "und der Rand liegt ganz unten");
+        assertEquals(0xFF102030, punkt(px, 60, 130), "with the line the map is 140 high");
+        assertEquals(0xFFAA0000, punkt(px, 60, 139), "and the border is at the very bottom");
     }
 
     @Test
@@ -70,9 +70,9 @@ class KartenMalerTest {
         int[] px = puffer();
         KartenMaler.malen(px, 128, raster, new int[] {10, 10}, e);
 
-        assertEquals(0xFF, farbe >>> 24, "die Kachelfarbe ist deckend (sonst waere der Vergleich unten nicht eindeutig)");
-        assertEquals(farbe, punkt(px, 10 + r[0] + 1, 10 + r[1] + 1), "ein Punkt im Rechteck hat die Farbe der Kachel");
-        assertEquals(0xFF102030, punkt(px, 10 + r[0] + r[2] + 3, 10 + r[1] + 3), "rechts daneben ist Untergrund");
+        assertEquals(0xFF, farbe >>> 24, "the tile color is opaque (otherwise the comparison below would not be unambiguous)");
+        assertEquals(farbe, punkt(px, 10 + r[0] + 1, 10 + r[1] + 1), "a point in the rectangle has the color of the tile");
+        assertEquals(0xFF102030, punkt(px, 10 + r[0] + r[2] + 3, 10 + r[1] + 3), "to the right of it is background");
     }
 
     @Test
@@ -104,17 +104,17 @@ class KartenMalerTest {
     @Test
     void halfTransparentWhiteOverOpaqueBlackIsMidGrey() {
         int mix = KartenMaler.ueber(0xFF000000, 0x80FFFFFF);
-        assertEquals(0xFF, mix >>> 24, "ueber Deckendem bleibt es deckend");
+        assertEquals(0xFF, mix >>> 24, "over something opaque it stays opaque");
         int grau = (mix >> 16) & 0xFF;
-        assertTrue(grau >= 126 && grau <= 130, "halb weiss ueber schwarz ist mittelgrau: " + grau);
+        assertTrue(grau >= 126 && grau <= 130, "half white over black is medium gray: " + grau);
         assertEquals(grau, (mix >> 8) & 0xFF);
         assertEquals(grau, mix & 0xFF);
     }
 
     @Test
     void twoHalfTransparentLayersGiveTheSameAsTheirSequentialMix() {
-        // Das Kartenbild legt die Flächen übereinander und kommt danach als Ganzes über die Welt: Das muss dasselbe sein wie jede Fläche einzeln
-        // über die Welt zu legen. Prüfung an einer deckenden "Welt"
+        // The map image layers the areas on top of each other and then goes over the world as a whole: that must be the same as laying each area
+        // over the world individually. Checked against an opaque "world"
         int welt = 0xFF204060;
         int a = 0x80FF0000;
         int b = 0x4000FF00;
@@ -123,7 +123,7 @@ class KartenMalerTest {
         for (int shift = 0; shift <= 16; shift += 8) {
             int x = (einzeln >> shift) & 0xFF;
             int y = (gebuendelt >> shift) & 0xFF;
-            assertTrue(Math.abs(x - y) <= 2, "Kanal " + shift + ": " + x + " gegen " + y);
+            assertTrue(Math.abs(x - y) <= 2, "Channel " + shift + ": " + x + " vs " + y);
         }
     }
 
@@ -158,22 +158,22 @@ class KartenMalerTest {
 
         KartenLeser.Zelle[] karte = new KartenLeser.Zelle[Raster.PLAETZE];
         for (int i = 0; i < karte.length; i++) karte[i] = new KartenLeser.Zelle(null, null, null, Zustand.UNENTDECKT);
-        // Dieselbe Karte, wie sie schon im Raster steht: nichts ändert sich, der Stand bleibt
+        // The same map as it already stands in the grid: nothing changes, the revision stays
         karte[0] = new KartenLeser.Zelle(Kachel.Art.RAUM, RaumTyp.NORMAL, null, Zustand.UNENTDECKT);
         raster.vonKarte(karte);
         raster.vonKarte(karte);
-        assertEquals(stand, raster.stand(), "eine Karte ohne Neues darf den Stand nicht erhoehen");
+        assertEquals(stand, raster.stand(), "a map with nothing new must not increase the revision");
 
         karte[0] = new KartenLeser.Zelle(Kachel.Art.RAUM, RaumTyp.NORMAL, null, Zustand.GRUEN);
         raster.vonKarte(karte);
-        assertNotEquals(stand, raster.stand(), "ein anderer Zustand ist eine Aenderung");
+        assertNotEquals(stand, raster.stand(), "a different state is a change");
 
         int nachGruen = raster.stand();
         raster.vonKarte(karte);
-        assertEquals(nachGruen, raster.stand(), "und danach ist es wieder ruhig");
+        assertEquals(nachGruen, raster.stand(), "and after that it is quiet again");
 
         raster.geaendert();
-        assertEquals(nachGruen + 1, raster.stand(), "eine Aenderung von Hand (eine Tuer geht auf) zaehlt");
+        assertEquals(nachGruen + 1, raster.stand(), "a change by hand (a door opens) counts");
     }
 
     @Test

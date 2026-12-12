@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Profit tracker: der Wert hinter "+N more" und die Zeilen des Tooltips darüber (Wunsch des Users, 4.12., Bild des Kastens mit "+130 more": "bei +x Other noch den Wert der Other Items auflisten,
- * und wenn man das Inventar aufhat und drüberhovert, soll aufgelistet werden, welche Items mit welchem Wert"). Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
+ * Profit tracker: the value behind "+N more" and the lines of the tooltip over it (user's wish, 4.12., picture of the box with "+130 more": "at +x Other also list the value of the Other items,
+ * and when you have the inventory open and hover over it, it should list which items with which value"). The drawing needs the game and cannot be checked here.
  */
 class ProfitHudRestTest {
 
@@ -27,30 +27,30 @@ class ProfitHudRestTest {
     @Test
     void theRestIsWorthTheSumOfItsPricedItems() {
         List<ProfitTracker.Row> rest = List.of(row("A", "Raw Cod", 67_300, 12_400_000.0, true), row("B", "Ink Sac", 4_059, 29_000_000.0, true), row("C", "Mystery", 5, 999_999.0, false));
-        assertEquals(41_400_000.0, ProfitHud.restValue(rest), "der Posten ohne Preis zaehlt nicht");
+        assertEquals(41_400_000.0, ProfitHud.restValue(rest), "the entry without a price does not count");
     }
 
     @Test
     void restValueIsAPlainSumAndTheNegativeRowsNeverReachIt() {
-        // restValue summiert nur; die Minusposten kommen erst gar nicht in die Liste (restOf)
+        // restValue only sums up; the negative entries do not even get into the list (restOf)
         List<ProfitTracker.Row> rest = List.of(row("A", "Raw Cod", 1, 100.0, true), row("BAIT", "Whale Bait", -3, -40.0, true));
         assertEquals(60.0, ProfitHud.restValue(rest));
     }
 
     @Test
     void theRestLeavesOutTheNegativeRowsAndTheOnesInTheList() {
-        // Wie im Bild des Users: zehn in der Liste, danach viele Waren, ganz hinten die verbrauchten Köder (wertvollste zuerst, die Minusposten am Ende)
+        // As in the user's picture: ten in the list, then many goods, at the very end the used-up bait (most valuable first, the negative entries at the end)
         List<ProfitTracker.Row> rows = new ArrayList<>();
         for (int i = 0; i < 60; i++) rows.add(row("ID" + i, "Item " + i, 1, 1_000_000.0 - i, true));
         rows.add(row("WHALE_BAIT", "Whale Bait", -900, -8_000_000.0, true));
         rows.add(row("HOTSPOT_BAIT", "Hotspot Bait", -40, -150_000.0, true));
         List<ProfitTracker.Row> rest = ProfitHud.restOf(rows, 10);
-        assertEquals(50, rest.size(), "60 Waren minus die zehn der Liste; die zwei Koeder zaehlen nicht");
+        assertEquals(50, rest.size(), "60 goods minus the ten of the list; the two baits do not count");
         assertEquals("ID10", rest.get(0).itemId());
         assertEquals("ID59", rest.get(49).itemId());
         double expected = 0.0;
         for (int i = 10; i < 60; i++) expected += 1_000_000.0 - i;
-        assertEquals(expected, ProfitHud.restValue(rest), "der Wert ist die Summe der Waren darunter, nicht mehr durch die Koeder gedrueckt");
+        assertEquals(expected, ProfitHud.restValue(rest), "the value is the sum of the goods below it, no longer pushed down by the bait");
     }
 
     @Test
@@ -66,7 +66,7 @@ class ProfitHudRestTest {
         assertTrue(ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true)), 10).isEmpty());
         assertTrue(ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true), row("BAIT", "Bait", -1, -3.0, true)), 1).isEmpty());
         assertTrue(ProfitHud.restOf(null, 10).isEmpty());
-        assertEquals(2, ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true), row("B", "B", 1, 4.0, true)), -3).size(), "eine negative Grenze zaehlt als null");
+        assertEquals(2, ProfitHud.restOf(List.of(row("A", "A", 1, 5.0, true), row("B", "B", 1, 4.0, true)), -3).size(), "a negative limit counts as zero");
     }
 
     @Test
@@ -84,14 +84,14 @@ class ProfitHudRestTest {
         assertEquals(ItemValue.format(12_400_000.0), lines.get(0).value());
         assertEquals("COD", lines.get(0).itemId());
         assertFalse(lines.get(0).negative());
-        assertEquals("?", lines.get(1).value(), "ohne Preis ein Fragezeichen");
+        assertEquals("?", lines.get(1).value(), "a question mark without a price");
     }
 
     @Test
     void aNegativeValueIsMarkedForRed() {
         List<RestLine> lines = ProfitHud.restLines(List.of(row("BAIT", "Whale Bait", 3, -40.0, true)), 25);
         assertTrue(lines.get(0).negative());
-        assertFalse(ProfitHud.restLines(List.of(row("X", "Thing", 1, 5.0, false)), 25).get(0).negative(), "ohne Preis nie rot");
+        assertFalse(ProfitHud.restLines(List.of(row("X", "Thing", 1, 5.0, false)), 25).get(0).negative(), "never red without a price");
     }
 
     @Test
@@ -103,7 +103,7 @@ class ProfitHudRestTest {
         assertEquals("+5 more", lines.get(25).name());
         assertEquals("", lines.get(25).value());
         assertNull(lines.get(25).itemId());
-        assertTrue(lines.get(0).name().startsWith("Item 0 x"), "die Reihenfolge der Liste bleibt: die wertvollsten zuerst");
+        assertTrue(lines.get(0).name().startsWith("Item 0 x"), "the order of the list stays: the most valuable first");
     }
 
     @Test

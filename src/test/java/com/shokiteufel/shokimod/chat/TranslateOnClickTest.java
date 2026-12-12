@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4) > Translator: der Klick auf einer Zeile, die Nummern der gemerkten Zeilen und die Zeilen, die die Mod als Antwort schreibt. Das Senden ans Netz ist hier nicht
- * zu prüfen (und wird nicht aufgerufen).
+ * Chat (part 4) > Translator: the click on a line, the numbers of the remembered lines and the lines the mod writes as a reply. Sending to the network cannot be
+ * checked here (and is not called).
  */
 class TranslateOnClickTest {
 
@@ -33,7 +33,7 @@ class TranslateOnClickTest {
         TranslateLines.clear();
     }
 
-    // ---- die Nummern ----
+    // ---- the numbers ----
 
     @Test
     void aRememberedLineIsFoundByItsNumber() {
@@ -56,9 +56,9 @@ class TranslateOnClickTest {
     void theHundredAndFirstLineMakesTheFirstForgotten() {
         int first = TranslateLines.remember("line 0");
         for (int i = 1; i < TranslateLines.CAPACITY; i++) TranslateLines.remember("line " + i);
-        assertEquals("line 0", TranslateLines.get(first), "genau hundert passen");
+        assertEquals("line 0", TranslateLines.get(first), "exactly one hundred fit");
         int last = TranslateLines.remember("line " + TranslateLines.CAPACITY);
-        assertNull(TranslateLines.get(first), "die erste ist raus");
+        assertNull(TranslateLines.get(first), "the first one is out");
         assertEquals("line " + TranslateLines.CAPACITY, TranslateLines.get(last));
         assertEquals("line 1", TranslateLines.get(first + 1));
     }
@@ -69,7 +69,7 @@ class TranslateOnClickTest {
         assertEquals(TranslateLines.MAX_LENGTH, TranslateLines.get(id).length());
     }
 
-    // ---- der Klick ----
+    // ---- the click ----
 
     @Test
     void theClickNamesTheNumberNotTheText() {
@@ -85,7 +85,7 @@ class TranslateOnClickTest {
             assertInstanceOf(HoverEvent.ShowText.class, hover);
             assertEquals("Click to translate!", ((HoverEvent.ShowText) hover).value().getString());
         }
-        assertTrue(wrapped.legacy().contains("peee"), "die Farben bleiben");
+        assertTrue(wrapped.legacy().contains("peee"), "the colours stay");
         assertEquals(line("§9Party §8> §b[MVP§d+§b] lrg89§f: peee").legacy(), wrapped.legacy());
     }
 
@@ -106,10 +106,10 @@ class TranslateOnClickTest {
     void aLineWithAClickOfItsOwnIsLeftAlone() {
         StyledText in = line("§aClick me").withEvents(new ClickEvent.RunCommand("/other"), null);
         assertNull(TranslateOnClick.wrap(in, 1));
-        assertNull(TranslateOnClick.wrap(line(""), 1), "eine leere Zeile");
+        assertNull(TranslateOnClick.wrap(line(""), 1), "an empty line");
     }
 
-    // ---- die Zeilen der Mod ----
+    // ---- the mod's lines ----
 
     @Test
     void theAnswerLineHasTheTranslationAndCopiesItOnClick() {
@@ -136,7 +136,7 @@ class TranslateOnClickTest {
 
     @Test
     void aTranslationWithColourSignsIsNotReadAsColours() {
-        // Der Text kommt aus dem Netz: ein Paragraphzeichen darin färbt nichts
+        // The text comes from the network: a section sign in it colours nothing
         Component line = Translator.resultLine("x", new GoogleTranslate.Result("§cred", "de"), "en", false);
         assertEquals("[ShokiMod] Found translation: §cred", line.getString());
     }

@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Pet über den Weltwechsel: Im Dungeon steht in der Tab-Liste kein Pet-Widget (Schiggy, 09.11.: "im Dungeon soll das Pet erkannt werden,
- * welches man draussen hat"). Es bleibt, bis ein anderes gemeldet wird; ein anderes Profil vergisst es.
+ * The pet across a world change: In the dungeon there is no pet widget in the tab list (Schiggy, 09.11.: "in the dungeon the pet you have
+ * outside should be recognized"). It stays until another one is reported; a different profile forgets it.
  */
 class PetStateWeltwechselTest {
 
@@ -39,9 +39,9 @@ class PetStateWeltwechselTest {
         assertTrue(PetState.known());
         assertEquals(200, PetState.level());
 
-        PetState.worldJoined();   // Insel -> Dungeon
+        PetState.worldJoined();   // Island -> Dungeon
 
-        assertTrue(PetState.known(), "im Dungeon kennt die Tab-Liste kein Pet - trotzdem bleibt es");
+        assertTrue(PetState.known(), "in the dungeon the tab list knows no pet - it stays anyway");
         assertEquals(200, PetState.level());
         assertTrue(PetState.status().contains("Golden Dragon"));
     }
@@ -62,17 +62,17 @@ class PetStateWeltwechselTest {
 
         PetState.worldJoined();
         PetState.onChatMessage(Component.literal("Profile ID: " + PROFIL_A), "Profile ID: " + PROFIL_A);
-        assertTrue(PetState.known(), "dasselbe Profil: das Pet bleibt");
+        assertTrue(PetState.known(), "same profile: the pet stays");
 
         PetState.worldJoined();
         PetState.onChatMessage(Component.literal("Profile ID: " + PROFIL_B), "Profile ID: " + PROFIL_B);
-        assertFalse(PetState.known(), "ein anderes Profil hat ein anderes Pet: vergessen");
+        assertFalse(PetState.known(), "a different profile has a different pet: forgotten");
     }
 
     @Test
     void theFirstProfileLineOfASessionForgetsNothing() {
         autopet("Autopet equipped your [Lvl 200] Golden Dragon! VIEW RULE");
         PetState.onChatMessage(Component.literal("Profile ID: " + PROFIL_A), "Profile ID: " + PROFIL_A);
-        assertTrue(PetState.known(), "noch kein Profil gemerkt: kein Wechsel");
+        assertTrue(PetState.known(), "no profile remembered yet: no change");
     }
 }

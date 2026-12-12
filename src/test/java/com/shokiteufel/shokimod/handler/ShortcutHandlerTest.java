@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tasten, die einen Befehl abschicken: welcher Druck wann gesendet wird. Der Stand der Tasten liegt in Mengen, die zwischen den
- * Abfragen bleiben, statt in Tabellen, die je Abfrage neu entstehen - gesendet wird dasselbe wie zuvor.
+ * Keys that send off a command: which press is sent when. The state of the keys is held in sets that remain between the
+ * polls, instead of in maps that are created anew per poll - what is sent is the same as before.
  */
 class ShortcutHandlerTest {
 
@@ -44,8 +44,8 @@ class ShortcutHandlerTest {
     }
 
     /**
-     * Der Weg davor, Zeile für Zeile: je Abfrage eine Liste, eine Tabelle Taste -> unten und eine Menge der gesehenen Tasten;
-     * dazu die Warteschlange mit der Pause. Gegen ihn wird der neue Weg gehalten.
+     * The previous way, line by line: per poll a list, a map key -> down and a set of the seen keys;
+     * plus the queue with the pause. The new way is held against it.
      */
     private static final class Davor {
         Map<Integer, Boolean> wasDown = new HashMap<>();
@@ -96,7 +96,7 @@ class ShortcutHandlerTest {
         }
     }
 
-    // ------------------------------------------------------------------ die Regeln, einzeln
+    // ------------------------------------------------------------------ the rules, one by one
 
     @Test
     void einDruckSendetEinmalUndGehaltenNichtNoch() {
@@ -105,9 +105,9 @@ class ShortcutHandlerTest {
         assertEquals(List.of(), ShortcutHandler.step(list, unten(), true, 1000));
         assertEquals(List.of(warp), ShortcutHandler.step(list, unten(71), true, 1010));
         assertEquals(List.of(), ShortcutHandler.step(list, unten(71), true, 1020));
-        assertEquals(List.of(), ShortcutHandler.step(list, unten(71), true, 5000), "gehalten wird nichts wiederholt");
+        assertEquals(List.of(), ShortcutHandler.step(list, unten(71), true, 5000), "nothing is repeated while held");
         assertEquals(List.of(), ShortcutHandler.step(list, unten(), true, 5010));
-        assertEquals(List.of(warp), ShortcutHandler.step(list, unten(71), true, 5020), "losgelassen und neu gedrueckt");
+        assertEquals(List.of(warp), ShortcutHandler.step(list, unten(71), true, 5020), "released and pressed again");
     }
 
     @Test
@@ -115,7 +115,7 @@ class ShortcutHandlerTest {
         Shortcut warp = taste(71, "/warp hub");
         List<Shortcut> list = List.of(warp);
         assertEquals(List.of(), ShortcutHandler.step(list, unten(71), false, 1000));
-        assertEquals(List.of(), ShortcutHandler.step(list, unten(71), true, 1010), "noch gehalten beim Schliessen: kein neuer Druck");
+        assertEquals(List.of(), ShortcutHandler.step(list, unten(71), true, 1010), "still held when closing: no new press");
         assertEquals(List.of(), ShortcutHandler.step(list, unten(), true, 1020));
         assertEquals(List.of(warp), ShortcutHandler.step(list, unten(71), true, 1030));
     }
@@ -140,9 +140,9 @@ class ShortcutHandlerTest {
         Shortcut b = taste(66, "/b");
         List<Shortcut> list = List.of(a, b);
         assertEquals(List.of(a), ShortcutHandler.step(list, unten(65), true, 1000));
-        // b in der Pause: wartet
+        // b during the pause: waits
         assertEquals(List.of(), ShortcutHandler.step(list, unten(65, 66), true, 1050));
-        // a losgelassen und in der Pause noch einmal: derselbe Druck wie der eben gesendete
+        // a released and pressed once more during the pause: the same press as the one just sent
         assertEquals(List.of(), ShortcutHandler.step(list, unten(66), true, 1060));
         assertEquals(List.of(), ShortcutHandler.step(list, unten(65, 66), true, 1070));
         assertEquals(List.of(b), ShortcutHandler.step(list, unten(65, 66), true, 1000 + ShortcutHandler.GAP_MILLIS));
@@ -164,11 +164,11 @@ class ShortcutHandlerTest {
     void eineTasteDieAusDerListeVerschwindetIstDanachWiederNeu() {
         Shortcut a = taste(65, "/a");
         assertEquals(List.of(a), ShortcutHandler.due(List.of(a), unten(65), true));
-        // Der Eintrag ist einen Durchgang lang aus: der Stand seiner Taste wird nicht weitergeführt
+        // The entry is off for one pass: the state of its key is not carried on
         a.enabled = false;
         assertEquals(List.of(), ShortcutHandler.due(List.of(a), unten(65), true));
         a.enabled = true;
-        assertEquals(List.of(a), ShortcutHandler.due(List.of(a), unten(65), true), "wie zuvor: ohne Stand gilt die gehaltene Taste als neuer Druck");
+        assertEquals(List.of(a), ShortcutHandler.due(List.of(a), unten(65), true), "as before: without a state the held key counts as a new press");
     }
 
     @Test
@@ -181,7 +181,7 @@ class ShortcutHandlerTest {
             if (k == 66) throw new IllegalStateException("Tastatur");
             return false;
         }, true));
-        // a galt vor dem Abbruch als unten und gilt weiter so: kein neuer Druck
+        // a counted as down before the interruption and still counts as such: no new press
         assertEquals(List.of(b), ShortcutHandler.due(list, unten(65, 66), true));
     }
 
@@ -194,7 +194,7 @@ class ShortcutHandlerTest {
         assertTrue(ShortcutHandler.step(list, unten(65), false, 1010).isEmpty());
     }
 
-    // ------------------------------------------------------------------ gegen den Weg davor
+    // ------------------------------------------------------------------ against the previous way
 
     @Test
     void zufaelligeFolgenSendenDasselbeWieDerWegDavor() {
@@ -218,12 +218,12 @@ class ShortcutHandlerTest {
             Set<Integer> down = new HashSet<>();
             for (int schritt = 0; schritt < 120; schritt++) {
                 jetzt += zufall.nextInt(4) == 0 ? 50 + zufall.nextInt(300) : zufall.nextInt(20);
-                // Ein paar Tasten wechseln ihren Stand
+                // A few keys change their state
                 for (int k = zufall.nextInt(3); k > 0; k--) {
                     int key = tasten[zufall.nextInt(tasten.length)];
                     if (!down.remove(key)) down.add(key);
                 }
-                // Selten ändert sich die Liste selbst: ein Eintrag geht an oder aus, wechselt die Taste, oder die Liste ist leer
+                // Rarely the list itself changes: an entry goes on or off, changes the key, or the list is empty
                 List<Shortcut> liste = alle;
                 int wurf = zufall.nextInt(30);
                 if (wurf == 0 && !alle.isEmpty()) {
@@ -239,9 +239,9 @@ class ShortcutHandlerTest {
                 Set<Integer> stand = new HashSet<>(down);
                 List<Shortcut> erwartet = davor.step(liste, stand::contains, canFire, jetzt);
                 List<Shortcut> gesendet = ShortcutHandler.step(liste, stand::contains, canFire, jetzt);
-                assertEquals(erwartet.size(), gesendet.size(), "Lauf " + lauf + ", Schritt " + schritt);
+                assertEquals(erwartet.size(), gesendet.size(), "Run " + lauf + ", step " + schritt);
                 for (int i = 0; i < erwartet.size(); i++) {
-                    assertSame(erwartet.get(i), gesendet.get(i), "Lauf " + lauf + ", Schritt " + schritt);
+                    assertSame(erwartet.get(i), gesendet.get(i), "Run " + lauf + ", step " + schritt);
                 }
             }
         }

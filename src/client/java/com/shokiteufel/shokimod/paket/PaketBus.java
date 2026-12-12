@@ -275,11 +275,11 @@ public final class PaketBus {
         int jeAbonnent = ++abo.fehler;
         fehlerGesamt++;
         if (jeAbonnent <= 3) {
-            LOG.error("ShokiMod Pakete: subscriber '{}' threw an error on {} ({} of {})", abo.name,
+            LOG.error("ShokiMod packets: subscriber '{}' threw an error on {} ({} of {})", abo.name,
                     paket.getClass().getSimpleName(), jeAbonnent, MAX_FEHLER_JE_ABONNENT, t);
         }
         if (jeAbonnent >= MAX_FEHLER_JE_ABONNENT) {
-            LOG.error("ShokiMod Pakete: subscriber '{}' switched off, the others keep running", abo.name);
+            LOG.error("ShokiMod packets: subscriber '{}' switched off, the others keep running", abo.name);
             entfernen(abo);
         }
         gesamtPruefen();
@@ -289,7 +289,7 @@ public final class PaketBus {
     static void abgriffFehler(Throwable t) {
         fehlerGesamt++;
         if (fehlerGesamt <= 3) {
-            LOG.error("ShokiMod Pakete: error in the interception (the game continues to process the packet)", t);
+            LOG.error("ShokiMod packets: error in the interception (the game continues to process the packet)", t);
         }
         gesamtPruefen();
     }
@@ -297,7 +297,7 @@ public final class PaketBus {
     private static void gesamtPruefen() {
         if (fehlerGesamt >= MAX_FEHLER_GESAMT && !aus) {
             aus = true;
-            LOG.error("ShokiMod Pakete: too many errors, the packet layer is switched off; ShokiMod keeps running without it");
+            LOG.error("ShokiMod packets: too many errors, the packet layer is switched off; ShokiMod keeps running without it");
         }
     }
 

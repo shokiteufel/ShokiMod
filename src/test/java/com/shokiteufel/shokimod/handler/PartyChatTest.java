@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Skip party chat without party: wann die Mod in den Party-Chat schreibt und wann nicht - nur dann nicht, wenn Hypixel gesagt hat, dass man in keiner Party ist */
+/** Skip party chat without party: when the mod writes into party chat and when it does not - it only does not when Hypixel has said that you are in no party */
 class PartyChatTest {
 
     private static final UUID ME = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -39,10 +39,10 @@ class PartyChatTest {
 
     @Test
     void onlyAKnownNoPartyBlocksTheChat() {
-        assertFalse(PartyChat.allowed(new State(true, false, Map.of())), "Hypixel sagt: keine Party");
+        assertFalse(PartyChat.allowed(new State(true, false, Map.of())), "Hypixel says: no party");
         assertTrue(PartyChat.allowed(new State(true, true, Map.of(ME, Role.MEMBER))), "in einer Party");
-        assertTrue(PartyChat.allowed(State.EMPTY), "noch keine Antwort von Hypixel");
-        assertTrue(PartyChat.allowed((State) null), "kein Stand");
+        assertTrue(PartyChat.allowed(State.EMPTY), "no answer from Hypixel yet");
+        assertTrue(PartyChat.allowed((State) null), "no state");
     }
 
     @Test
@@ -54,7 +54,7 @@ class PartyChatTest {
     @Test
     void withTheSwitchNoPartyBlocksAndAPartyLetsItThrough() {
         ModConfig.INSTANCE.guild.party.skipPartyChat = true;
-        assertTrue(PartyChat.allowed(), "noch keine Antwort: wie vorher");
+        assertTrue(PartyChat.allowed(), "no answer yet: as before");
         PartyInfoApi.update(false, Map.of());
         assertFalse(PartyChat.allowed());
         PartyInfoApi.update(true, Map.of(ME, Role.LEADER));
@@ -74,7 +74,7 @@ class PartyChatTest {
         PartyInfoApi.update(false, Map.of());
         List<String> sent = new ArrayList<>();
         assertFalse(PartyChat.sendVia(sent::add, "Shiny!"));
-        assertTrue(sent.isEmpty(), "nichts geht hinaus");
+        assertTrue(sent.isEmpty(), "nothing goes out");
     }
 
     @Test

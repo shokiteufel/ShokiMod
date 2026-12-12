@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc > Hotbar cooldowns: von Haus aus aus, bleibt beim Speichern erhalten, hängt allein an seinem Schalter */
+/** Misc > Hotbar cooldowns: off by default, is kept on saving, depends only on its switch */
 class HotbarCooldownConfigTest {
 
     @Test
@@ -37,7 +37,7 @@ class HotbarCooldownConfigTest {
             ModConfig.INSTANCE.misc.hotbarCooldown = true;
             assertTrue(FeatureGate.hotbarCooldown());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.hotbarCooldown(), "keine Funktion der 26.3-Umstellung: der 26.3-Schalter sperrt sie nicht");
+            assertTrue(FeatureGate.hotbarCooldown(), "not a feature of the 26.3 transition: the 26.3 switch does not block it");
         } finally {
             ModConfig.INSTANCE = saved;
         }

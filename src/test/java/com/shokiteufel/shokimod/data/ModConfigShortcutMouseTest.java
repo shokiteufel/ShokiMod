@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shortcuts auf einer Maustaste (2.9.4): Der Tastencode einer Maustaste steht in der Einstellungsdatei wie jeder andere; eine Datei aus der Zeit davor bleibt, wie sie war.
+ * Shortcuts on a mouse button (2.9.4): the key code of a mouse button is in the settings file like any other; a file from the time before stays as it was.
  */
 class ModConfigShortcutMouseTest {
 
@@ -33,7 +33,7 @@ class ModConfigShortcutMouseTest {
         assertEquals(1, again.shortcuts.size());
         assertEquals(1004, again.shortcuts.get(0).key);
         assertEquals("/warp garden", again.shortcuts.get(0).command);
-        assertTrue(again.shortcuts.get(0).isActive(), "mit Maustaste und Text gilt der Eintrag");
+        assertTrue(again.shortcuts.get(0).isActive(), "with mouse button and text the entry is valid");
     }
 
     @Test
@@ -51,7 +51,7 @@ class ModConfigShortcutMouseTest {
         List<Shortcut> all = new ArrayList<>(List.of(shortcut(code, "/a", true), shortcut(code, "/b", true)));
         Shortcut.normalize(all);
         assertTrue(all.get(0).enabled);
-        assertFalse(all.get(1).enabled, "dieselbe Regel wie bei jeder Taste: nur ein Eintrag je Taste ist an");
+        assertFalse(all.get(1).enabled, "the same rule as for every key: only one entry per key is on");
     }
 
     @Test
@@ -61,7 +61,7 @@ class ModConfigShortcutMouseTest {
                 shortcut(71, "/b", true)));
         Shortcut.normalize(all);
         assertTrue(all.get(0).enabled);
-        assertTrue(all.get(1).enabled, "die Maustaste und die Taste G sind zwei Tasten");
+        assertTrue(all.get(1).enabled, "the mouse button and the key G are two keys");
     }
 
     @Test

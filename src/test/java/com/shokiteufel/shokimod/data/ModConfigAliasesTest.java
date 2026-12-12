@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Aliase in der Config: von Haus aus leer (nichts wird ersetzt), speichern und laden, eine Datei von vorher. */
+/** Aliases in the config: empty by default (nothing is replaced), saving and loading, a file from before. */
 class ModConfigAliasesTest {
 
     private static CommandAlias alias(String alias, String command) {
@@ -21,7 +21,7 @@ class ModConfigAliasesTest {
     void thereAreNoAliasesFromTheStart() {
         ModConfig c = new ModConfig();
         assertNotNull(c.aliases);
-        assertTrue(c.aliases.isEmpty(), "ohne Eintrag wird nichts ersetzt");
+        assertTrue(c.aliases.isEmpty(), "without an entry nothing is replaced");
     }
 
     @Test
@@ -43,7 +43,7 @@ class ModConfigAliasesTest {
     @Test
     void aFileFromBeforeHasNoAliasesAndKeepsTheEmptyList() {
         ModConfig old = ModConfig.GSON.fromJson("{\"shortcuts\":[]}", ModConfig.class);
-        assertNotNull(old.aliases, "eine Datei von vor 2.5.13 kennt das Feld nicht");
+        assertNotNull(old.aliases, "a file from before 2.5.13 does not know the field");
         assertTrue(old.aliases.isEmpty());
     }
 

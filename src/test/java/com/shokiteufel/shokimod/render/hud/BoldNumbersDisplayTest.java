@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers an den Anzeigestellen, die fertige Texte bekommen: die Beispiele der Kästen (Einkaufsliste, Estimated Item Value, Best sell method) und die
- * Zeile des NPC Daily Limit. Die Texte der Beispiele selbst bleiben die alten; fett wird erst beim Bau des Kastens.
+ * HUD > Bold numbers at the display spots that receive finished texts: the examples of the boxes (shopping list, Estimated Item Value, Best sell method) and the
+ * line of the NPC Daily Limit. The texts of the examples themselves stay the old ones; they only become bold when the box is built.
  */
 class BoldNumbersDisplayTest {
 
@@ -27,9 +27,9 @@ class BoldNumbersDisplayTest {
 
         List<String> bold = VisitorShoppingHud.sample(HudNumbers::bolden);
         assertEquals("§7Visitor Shopping List: §7(§6§l125k§7)", bold.get(0));
-        assertEquals(" §7- §fEnchanted Carrot §ex§l160 §7(§6§l100k§7)", bold.get(1), "Menge und Preis fett, der Name nicht");
+        assertEquals(" §7- §fEnchanted Carrot §ex§l160 §7(§6§l100k§7)", bold.get(1), "amount and price bold, the name not");
         assertEquals(VisitorShoppingHud.SAMPLE.size(), bold.size());
-        assertEquals(VisitorShoppingHud.SAMPLE.get(5), bold.get(5), "Namen der Besucher bleiben schlicht");
+        assertEquals(VisitorShoppingHud.SAMPLE.get(5), bold.get(5), "names of the visitors stay plain");
     }
 
     @Test
@@ -42,8 +42,8 @@ class BoldNumbersDisplayTest {
         assertEquals("§7Base item: §6Hyperion §7(§6§l850M§7)", shown.apply(sample.get(1)));
         assertEquals(" §7Stone: §6Wither Blood §7(§6§l300k§7)", shown.apply(sample.get(3)));
         assertEquals("§7Enchantments: §6§l120M", shown.apply(sample.get(5)));
-        assertEquals(sample.get(2), shown.apply(sample.get(2)), "eine Zeile ohne Betrag bleibt");
-        assertEquals(sample.get(7), shown.apply(sample.get(7)), "die Summe ist schon fett");
+        assertEquals(sample.get(2), shown.apply(sample.get(2)), "a line without an amount stays");
+        assertEquals(sample.get(7), shown.apply(sample.get(7)), "the total is already bold");
     }
 
     @Test
@@ -58,7 +58,7 @@ class BoldNumbersDisplayTest {
         String bold = HudNumbers.bolden(line);
         assertEquals("§6§l400k§f§l/§6§l500m", bold);
 
-        // Mit der Breite einer Zeile gerechnet: "400k/500m" sind neun Zeichen, jedes fett einen Punkt breiter
+        // Calculated with the width of a line: "400k/500m" is nine characters, each one pixel wider in bold
         HudPanel plain = new HudPanel(false);
         plain.line(line, 0xFFFFFFFF);
         HudPanel boldPanel = new HudPanel(true);
@@ -70,7 +70,7 @@ class BoldNumbersDisplayTest {
         assertTrue(boldWidth > plainWidth);
     }
 
-    /** Sechs Punkte je sichtbares Zeichen, fett sieben; Farbcodes nehmen Fettdruck weg, "§l" setzt ihn */
+    /** Six pixels per visible character, seven in bold; color codes remove bold, "§l" sets it */
     private static int widthOf(String text) {
         int width = 0;
         boolean bold = false;

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Karte der Plots: das Raster, der Plot unter einer Stelle, die Zeilen der Karte mit Farben, die befallenen Plots aus der Tab-Liste und die Spalte unter einem Klick.
+ * The plot map: the grid, the plot under a position, the lines of the map with colors, the infested plots from the tab list and the column under a click.
  */
 class PlotGridTest {
 
@@ -25,17 +25,17 @@ class PlotGridTest {
         Set<Integer> seen = new TreeSet<>();
         for (int[] row : PlotGrid.MAP) {
             assertEquals(5, row.length);
-            for (int plot : row) assertTrue(seen.add(plot), "doppelt: " + plot);
+            for (int plot : row) assertTrue(seen.add(plot), "duplicate: " + plot);
         }
         assertEquals(25, seen.size());
         assertEquals(0, (int) ((TreeSet<Integer>) seen).first());
         assertEquals(24, (int) ((TreeSet<Integer>) seen).last());
-        assertEquals(0, PlotGrid.MAP[2][2], "die Scheune liegt in der Mitte");
+        assertEquals(0, PlotGrid.MAP[2][2], "the barn is in the middle");
     }
 
     @Test
     void theNumbersSitWhereSkyblockerAndSkyHanniPutThem() {
-        // Skyblockers Tabelle: Plot 1 liegt im Platz 7 des Rasters (Zeile 1, Spalte 2), Plot 12 im Platz 22 (Zeile 4, Spalte 2), Plot 21 im Platz 0
+        // Skyblocker's table: plot 1 is in slot 7 of the grid (row 1, column 2), plot 12 in slot 22 (row 4, column 2), plot 21 in slot 0
         assertEquals(1, PlotGrid.plotInCell(1, 2));
         assertEquals(12, PlotGrid.plotInCell(4, 2));
         assertEquals(21, PlotGrid.plotInCell(0, 0));
@@ -50,12 +50,12 @@ class PlotGridTest {
     void thePlotUnderAPlace() {
         assertEquals(0, PlotGrid.plotAt(0, 0));
         assertEquals(0, PlotGrid.plotAt(-47.9, 47.9));
-        assertEquals(5, PlotGrid.plotAt(-100, -100), "eine Spalte und eine Zeile links und oberhalb der Mitte");
-        assertEquals(3, PlotGrid.plotAt(60, 0), "ostwaerts der Scheune");
-        assertEquals(1, PlotGrid.plotAt(0, -60), "nordwaerts (z waechst nach Sueden)");
+        assertEquals(5, PlotGrid.plotAt(-100, -100), "one column and one row left of and above the middle");
+        assertEquals(3, PlotGrid.plotAt(60, 0), "east of the barn");
+        assertEquals(1, PlotGrid.plotAt(0, -60), "north (z grows toward the south)");
         assertEquals(12, PlotGrid.plotAt(0, 200));
         assertEquals(21, PlotGrid.plotAt(-240, -240));
-        assertEquals(24, PlotGrid.plotAt(240, 240), "der Rand gehoert noch zum letzten Plot");
+        assertEquals(24, PlotGrid.plotAt(240, 240), "the edge still belongs to the last plot");
         assertEquals(-1, PlotGrid.plotAt(241, 0));
         assertEquals(-1, PlotGrid.plotAt(0, -300));
     }
@@ -86,15 +86,15 @@ class PlotGridTest {
     @Test
     void anOrdinaryPlotIsGreyAndTheBarnIsYellow() {
         assertEquals("§7", PlotGrid.colourOf(21, Set.of(), -1));
-        assertEquals("§e", PlotGrid.colourOf(0, Set.of(), -1), "die Scheune in Gelb");
+        assertEquals("§e", PlotGrid.colourOf(0, Set.of(), -1), "the barn in yellow");
     }
 
     @Test
     void infestedPlotsAreRedAndYourPlotIsGreen() {
-        assertEquals("§a", PlotGrid.colourOf(5, Set.of(4, 12), 5), "Plot 5 ist gruen");
-        assertEquals("§c", PlotGrid.colourOf(4, Set.of(4, 12), 5), "Plot 4 ist befallen");
+        assertEquals("§a", PlotGrid.colourOf(5, Set.of(4, 12), 5), "plot 5 is green");
+        assertEquals("§c", PlotGrid.colourOf(4, Set.of(4, 12), 5), "plot 4 is infested");
         assertEquals("§c", PlotGrid.colourOf(12, Set.of(4, 12), 5));
-        assertEquals("§7", PlotGrid.colourOf(1, Set.of(4, 12), 5), "alle anderen grau");
+        assertEquals("§7", PlotGrid.colourOf(1, Set.of(4, 12), 5), "all others gray");
     }
 
     @Test
@@ -104,7 +104,7 @@ class PlotGridTest {
 
     @Test
     void theInfestedPlotsAreReadFromThePestsWidget() {
-        // REGEX-TEST von SkyHanni: " Plots: 4, 12, 13, 18, 20"
+        // SkyHanni's REGEX-TEST: " Plots: 4, 12, 13, 18, 20"
         PlotGrid.Infested read = PlotGrid.parseInfested(java.util.List.of("Pests: (5)", " Alive: 5", " Plots: 4, 12, 13, 18, 20", " Spray: None"));
         assertTrue(read.known());
         assertEquals(Set.of(4, 12, 13, 18, 20), read.plots());
@@ -142,10 +142,10 @@ class PlotGridTest {
         PlotsState.onTabList(java.util.List.of(" Plots: 4, 12"));
         assertTrue(PlotsState.known());
         assertEquals(Set.of(4, 12), PlotsState.infested());
-        // Das Widget fehlt kurz: der Stand bleibt
+        // The widget is briefly missing: the state stays
         PlotsState.onTabList(java.util.List.of("Area: Garden"));
         assertEquals(Set.of(4, 12), PlotsState.infested());
-        // Das Widget kommt ohne Plots: keiner ist mehr befallen
+        // The widget arrives without plots: none is infested anymore
         PlotsState.onTabList(java.util.List.of("Pests: (0)"));
         assertTrue(PlotsState.infested().isEmpty());
         assertTrue(PlotsState.known());

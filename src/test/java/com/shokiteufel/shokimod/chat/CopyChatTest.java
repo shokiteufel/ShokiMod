@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Copy Chat: was kopiert wird und welche Zeile unter dem Zeiger liegt. */
+/** Chat (part 3) > Copy Chat: what gets copied and which line is under the pointer. */
 class CopyChatTest {
 
     private static MouseButtonEvent click(int button) {
@@ -22,7 +22,7 @@ class CopyChatTest {
     @Test
     void onlyTheRightMouseButtonCopies() {
         assertTrue(CopyChat.isCopyClick(click(InputConstants.MOUSE_BUTTON_RIGHT)));
-        assertFalse(CopyChat.isCopyClick(click(InputConstants.MOUSE_BUTTON_LEFT)), "der Linksklick kopiert nicht (bis 2.5.18 tat er es: dort war die Taste 1 die linke)");
+        assertFalse(CopyChat.isCopyClick(click(InputConstants.MOUSE_BUTTON_LEFT)), "the left click does not copy (up to 2.5.18 it did: there button 1 was the left one)");
         assertFalse(CopyChat.isCopyClick(click(InputConstants.MOUSE_BUTTON_MIDDLE)));
     }
 
@@ -33,7 +33,7 @@ class CopyChatTest {
         assertFalse(CopyChat.isCopyClick(click(0)));
     }
 
-    /** Die Nachricht vom Bild des Users (27.11.): So steht sie bei Hypixel, mit Farbcodes */
+    /** The message from the user's screenshot (27.11.): this is how it looks on Hypixel, with colour codes */
     private static final String MONTHLY_REWARD = "§f §e§lMONTHLY §6MVP§6++§6§l REWARDS§f §eYou've been given §a500 SkyBlock Gems §efor having an active§f "
             + "§6§6MVP§6++§6§e subscription this month!§f §eClick §6HERE";
 
@@ -51,17 +51,17 @@ class CopyChatTest {
     @Test
     void noSectionSignIsLeftAfterTheCleaning() {
         assertFalse(CopyChat.chooseText(MONTHLY_REWARD, "", false).contains("§"));
-        assertEquals("Text", CopyChat.withoutColourCodes("Text§"), "ein einzelnes § am Ende");
-        assertEquals("Text", CopyChat.withoutColourCodes("§x§1§2§3§4§5§6Text"), "ein Hex-Farbcode");
+        assertEquals("Text", CopyChat.withoutColourCodes("Text§"), "a single § at the end");
+        assertEquals("Text", CopyChat.withoutColourCodes("§x§1§2§3§4§5§6Text"), "a hex colour code");
         assertEquals("a b", CopyChat.withoutColourCodes("a§r §rb"));
     }
 
     @Test
     void textWithoutCodesStaysAsItIsAndNullGivesEmpty() {
-        assertEquals("Level 6 f e l and 100%", CopyChat.withoutColourCodes("Level 6 f e l and 100%"), "Buchstaben und Ziffern ohne § bleiben");
+        assertEquals("Level 6 f e l and 100%", CopyChat.withoutColourCodes("Level 6 f e l and 100%"), "letters and digits without § stay");
         assertEquals("", CopyChat.withoutColourCodes(""));
         assertEquals("", CopyChat.withoutColourCodes(null));
-        assertEquals("Zeile 1\nZeile 2", CopyChat.withoutColourCodes("§eZeile 1\n§aZeile 2"), "Zeilenumbrueche bleiben");
+        assertEquals("Zeile 1\nZeile 2", CopyChat.withoutColourCodes("§eZeile 1\n§aZeile 2"), "line breaks stay");
     }
 
     @Test
@@ -81,28 +81,28 @@ class CopyChatTest {
     void thePointInsideTheRectangleOfATextHitsIt() {
         Matrix3x2f identity = new Matrix3x2f();
         assertTrue(CopyChat.hit(identity, 0, 0, 50, 9, 10, 4));
-        assertTrue(CopyChat.hit(identity, 0, 0, 50, 9, 0, 0), "die obere linke Ecke gehoert dazu");
-        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 60, 4), "rechts daneben");
-        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 50, 4), "der rechte Rand gehoert nicht mehr dazu");
-        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 10, 9), "die Zeile darunter");
-        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 10, -1), "die Zeile darueber");
+        assertTrue(CopyChat.hit(identity, 0, 0, 50, 9, 0, 0), "the top left corner is included");
+        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 60, 4), "to the right of it");
+        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 50, 4), "the right edge is no longer included");
+        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 10, 9), "the line below");
+        assertFalse(CopyChat.hit(identity, 0, 0, 50, 9, 10, -1), "the line above");
     }
 
     @Test
     void theMatrixOfTheChatIsUndoneBeforeTheCheck() {
-        // Chatgröße 50 Prozent: ein Text, der in den Koordinaten des Chats 0..50 breit ist, ist auf dem Bildschirm 25 breit
+        // Chat size 50 percent: a text that is 0..50 wide in chat coordinates is 25 wide on the screen
         Matrix3x2f half = new Matrix3x2f().scale(0.5f, 0.5f);
         assertTrue(CopyChat.hit(half, 0, 0, 50, 9, 20, 2));
         assertFalse(CopyChat.hit(half, 0, 0, 50, 9, 40, 2));
-        assertFalse(CopyChat.hit(half, 0, 0, 50, 9, 10, 6), "auf dem Bildschirm ist die Zeile nur 4,5 hoch");
+        assertFalse(CopyChat.hit(half, 0, 0, 50, 9, 10, 6), "on the screen the line is only 4.5 high");
 
-        // Mit Verschiebung: der Chat beginnt bei (4|10)
+        // With an offset: the chat starts at (4|10)
         Matrix3x2f moved = new Matrix3x2f().translate(4f, 10f);
         assertTrue(CopyChat.hit(moved, 0, 0, 50, 9, 5, 12));
-        assertFalse(CopyChat.hit(moved, 0, 0, 50, 9, 2, 12), "links vom Chat");
-        assertFalse(CopyChat.hit(moved, 0, 0, 50, 9, 5, 5), "ueber dem Chat");
+        assertFalse(CopyChat.hit(moved, 0, 0, 50, 9, 2, 12), "left of the chat");
+        assertFalse(CopyChat.hit(moved, 0, 0, 50, 9, 5, 5), "above the chat");
 
-        // Eine Zeile weiter unten im Chat: top = 18
+        // One line further down in the chat: top = 18
         assertTrue(CopyChat.hit(moved, 0, 18, 50, 9, 5, 30));
         assertFalse(CopyChat.hit(moved, 0, 18, 50, 9, 5, 12));
     }

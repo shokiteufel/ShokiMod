@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Uhr eines Slayer-Kampfes: Beginn, Tod, Quest, und die Fälle, in denen sie nichts zählen darf. */
+/** The clock of a slayer fight: start, death, quest, and the cases in which it must not count anything. */
 class SlayerKillClockTest {
 
     private static final long S = 1_000_000_000L;
@@ -23,7 +23,7 @@ class SlayerKillClockTest {
         clock = new SlayerKillClock();
     }
 
-    /** Eine Quest wie im Spiel: angenommen, die Seitenleiste zeigt den Fortschritt (die Zeile fehlt), dann erscheint der Boss */
+    /** A quest as in the game: accepted, the sidebar shows the progress (the line is missing), then the boss appears */
     private void questUndBoss(long questAt, long bossAt) {
         clock.questStarted(questAt);
         clock.bossGone(questAt + S);
@@ -44,38 +44,38 @@ class SlayerKillClockTest {
     }
 
     /**
-     * Das Ende ist die Meldung, nicht die Seitenleiste: Mit deren Raster (alle fünf Ticks) lagen die Zeiten auf ,00 ,25 ,99, und eine Änderung der
-     * Seitenleiste vor dem Tod hätte den Kampf verkürzt. Skyblocker nimmt ebenfalls den Eingang der Meldung.
+     * The end is the message, not the sidebar: with its grid (every five ticks) the times were at ,00 ,25 ,99, and a change of the
+     * sidebar before the death would have shortened the fight. Skyblocker also takes the arrival of the message.
      */
     @Test
     void theEndIsTheTimeTheMessageArrivedNotTheMomentTheSidebarLostTheLine() {
         questUndBoss(0L, 100 * S);
         clock.bossGone(114 * S);
         SlayerKillClock.Kill kill = clock.finished(115_730_000_000L);
-        assertEquals(15_730_000_000L, kill.bossNanos(), "auf die Millisekunde, nicht auf das Raster der Seitenleiste");
+        assertEquals(15_730_000_000L, kill.bossNanos(), "to the millisecond, not to the grid of the sidebar");
         assertEquals(115_730_000_000L, kill.questNanos());
     }
 
-    /** Mitschnitt 20./21.11., alle 69 Kämpfe: "Your Slayer Kill gave you ..." kommt im Moment des Todes, die Abschlussmeldung 1 bis 2 s danach */
+    /** Recording 20./21.11., all 69 fights: "Your Slayer Kill gave you ..." comes at the moment of death, the completion message 1 to 2 s later */
     @Test
     void theSlayerKillLineIsTheEndWhenThereIsOne() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.killMark(114 * S), "die Zeile allein beendet noch nichts: die Abschlussmeldung folgt");
+        assertNull(clock.killMark(114 * S), "the line alone does not end anything yet: the completion message follows");
         SlayerKillClock.Kill kill = clock.finished(115_500_000_000L);
-        assertEquals(14 * S, kill.bossNanos(), "der Tod, nicht die Abschlussmeldung 1,5 s danach");
+        assertEquals(14 * S, kill.bossNanos(), "the death, not the completion message 1.5 s later");
         assertEquals(114 * S, kill.questNanos());
         assertTrue(kill.byKillLine());
     }
 
-    /** 15 von 20 "COCOONED"-Kämpfen: die Meldung kommt gleichzeitig mit der Zeile, die Abschlussmeldung 6 s später */
+    /** 15 of 20 "COCOONED" fights: the message comes at the same time as the line, the completion message 6 s later */
     @Test
     void cocoonedAtTheMomentOfDeathCountsOnceWithTheKillLineTime() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.deathMessage(120 * S, false), "COCOONED wartet auf die Zeile");
+        assertNull(clock.deathMessage(120 * S, false), "COCOONED waits for the line");
         SlayerKillClock.Kill kill = clock.killMark(120_100_000_000L);
         assertEquals(20_100_000_000L, kill.bossNanos());
         assertTrue(kill.byKillLine());
-        assertNull(clock.finished(126 * S), "die Abschlussmeldung 6 s spaeter: schon gezaehlt");
+        assertNull(clock.finished(126 * S), "the completion message 6 s later: already counted");
     }
 
     @Test
@@ -83,24 +83,24 @@ class SlayerKillClockTest {
         questUndBoss(0L, 100 * S);
         assertNull(clock.killMark(120 * S));
         SlayerKillClock.Kill kill = clock.deathMessage(120_200_000_000L, false);
-        assertEquals(20 * S, kill.bossNanos(), "die Zeile ist der Tod, nicht die Meldung 0,2 s danach");
+        assertEquals(20 * S, kill.bossNanos(), "the line is the death, not the message 0.2 s later");
     }
 
-    /** 5 von 20 "COCOONED"-Kämpfen: der Boss war nur eingesponnen und starb 8 bis 9 s später - "COCOONED" als Ende wäre zu kurz */
+    /** 5 of 20 "COCOONED" fights: the boss was only cocooned and died 8 to 9 s later - "COCOONED" as the end would be too short */
     @Test
     void aCocoonedBossThatDiesLaterCountsFromTheKillLine() {
         questUndBoss(0L, 100 * S);
         assertNull(clock.deathMessage(110 * S, false));
         SlayerKillClock.Kill kill = clock.killMark(118_500_000_000L);
-        assertEquals(18_500_000_000L, kill.bossNanos(), "nicht 10 s (COCOONED), sondern der Tod 8,5 s spaeter");
+        assertEquals(18_500_000_000L, kill.bossNanos(), "not 10 s (COCOONED), but the death 8.5 s later");
     }
 
     @Test
     void withoutTheKillLineTheFirstDeathMessageCounts() {
         questUndBoss(0L, 100 * S);
-        assertNull(clock.deathMessage(110 * S, false), "COCOONED allein wartet auf die Abschlussmeldung");
+        assertNull(clock.deathMessage(110 * S, false), "COCOONED alone waits for the completion message");
         SlayerKillClock.Kill kill = clock.finished(116 * S);
-        assertEquals(10 * S, kill.bossNanos(), "wie bei Skyblocker: die erste Todesmeldung");
+        assertEquals(10 * S, kill.bossNanos(), "as with Skyblocker: the first death message");
         assertFalse(kill.byKillLine());
     }
 
@@ -108,7 +108,7 @@ class SlayerKillClockTest {
     void aWaitingDeathIsCountedAfterTheTimeoutIfNothingElseComes() {
         questUndBoss(0L, 100 * S);
         clock.deathMessage(110 * S, false);
-        assertNull(clock.timeout(124 * S), "14 s: noch nicht");
+        assertNull(clock.timeout(124 * S), "14 s: not yet");
         SlayerKillClock.Kill kill = clock.timeout(126 * S);
         assertEquals(10 * S, kill.bossNanos());
         assertFalse(clock.running());
@@ -125,7 +125,7 @@ class SlayerKillClockTest {
     @Test
     void aKillLineOutsideAFightIsIgnored() {
         assertNull(clock.killMark(5 * S));
-        clock.bossSeen(KEY, 10 * S); // erste Lesung: kein bekannter Beginn
+        clock.bossSeen(KEY, 10 * S); // first reading: no known start
         assertNull(clock.killMark(20 * S));
         assertNull(clock.finished(30 * S));
     }
@@ -134,14 +134,14 @@ class SlayerKillClockTest {
     void theNextQuestAfterACocoonedKillGetsItsOwnQuestTime() {
         questUndBoss(0L, 100 * S);
         clock.deathMessage(120 * S, false); // COCOONED
-        clock.killMark(120 * S); // der Tod
+        clock.killMark(120 * S); // the death
         clock.finished(126 * S); // COMPLETE
-        clock.questStarted(127 * S); // die nächste Quest
+        clock.questStarted(127 * S); // the next quest
         clock.bossGone(128 * S);
         clock.bossSeen(KEY, 200 * S);
         SlayerKillClock.Kill kill = clock.finished(215 * S);
         assertEquals(15 * S, kill.bossNanos());
-        assertEquals(88 * S, kill.questNanos(), "von der Annahme (127 s) bis zum Tod (215 s)");
+        assertEquals(88 * S, kill.questNanos(), "from the acceptance (127 s) to the death (215 s)");
     }
 
     @Test
@@ -150,18 +150,18 @@ class SlayerKillClockTest {
         clock.bossGone(110 * S);
         clock.bossSeen(KEY, 111 * S);
         SlayerKillClock.Kill kill = clock.finished(115 * S);
-        assertEquals(15 * S, kill.bossNanos(), "die Luecke zaehlt nicht, die Meldung entscheidet");
+        assertEquals(15 * S, kill.bossNanos(), "the gap does not count, the message decides");
     }
 
     @Test
     void theChatMessageCanStartTheFightAndTheSidebarNamesItWithItsTier() {
         clock.questStarted(0L);
         clock.chatSpawn("Packmaster Soul", 100 * S);
-        assertTrue(clock.running(), "der Chat beginnt auch ohne Seitenleiste");
+        assertTrue(clock.running(), "the chat starts it even without the sidebar");
         clock.bossSeen("Sven Packmaster V", 101 * S);
         SlayerKillClock.Kill kill = clock.finished(120 * S);
-        assertEquals(20 * S, kill.bossNanos(), "der Beginn ist der des Chats");
-        assertEquals("Sven Packmaster V", kill.key(), "die Seitenleiste nennt die Stufe mit");
+        assertEquals(20 * S, kill.bossNanos(), "the start is that of the chat");
+        assertEquals("Sven Packmaster V", kill.key(), "the sidebar names the tier along with it");
     }
 
     @Test
@@ -176,7 +176,7 @@ class SlayerKillClockTest {
         clock.chatSpawn("Tarantula Broodfather", 100_200_000_000L);
         SlayerKillClock.Kill kill = clock.finished(110 * S);
         assertEquals(10 * S, kill.bossNanos());
-        assertEquals(KEY, kill.key(), "der Name der Seitenleiste (mit Stufe) bleibt");
+        assertEquals(KEY, kill.key(), "the sidebar's name (with tier) stays");
     }
 
     @Test
@@ -189,22 +189,22 @@ class SlayerKillClockTest {
 
     @Test
     void turningTheFeatureOnInTheMiddleOfAFightStartsNothing() {
-        // Die Zeile steht schon beim ersten Lesen da: der Beginn wäre falsch
+        // The line is already there on the first reading: the start would be wrong
         clock.bossSeen(KEY, 100 * S);
         assertFalse(clock.running());
-        assertNull(clock.finished(110 * S), "kein bekannter Beginn: keine Zeit");
+        assertNull(clock.finished(110 * S), "no known start: no time");
     }
 
     @Test
     void theLineThatStaysAfterTheDeathStartsNoPhantomFight() {
         questUndBoss(0L, 100 * S);
         assertNotNull(clock.finished(110 * S));
-        // Die Seitenleiste zeigt die Zeile noch einen Augenblick
+        // The sidebar still shows the line for a moment
         clock.bossSeen(KEY, 111 * S);
-        assertFalse(clock.running(), "erst muss die Zeile einmal gefehlt haben");
+        assertFalse(clock.running(), "the line first has to have been missing once");
         clock.bossGone(113 * S);
         clock.bossSeen(KEY, 500 * S);
-        assertTrue(clock.running(), "der naechste Boss beginnt neu");
+        assertTrue(clock.running(), "the next boss starts anew");
         assertEquals(10 * S, clock.finished(510 * S).bossNanos());
     }
 
@@ -221,9 +221,9 @@ class SlayerKillClockTest {
         questUndBoss(0L, 100 * S);
         clock.bossGone(110 * S);
         clock.timeout(124 * S);
-        assertTrue(clock.running(), "14 s: noch nicht");
+        assertTrue(clock.running(), "14 s: not yet");
         clock.timeout(126 * S);
-        assertFalse(clock.running(), "ueber 15 s ohne Meldung: kein Tod, verworfen");
+        assertFalse(clock.running(), "over 15 s without a message: no death, discarded");
     }
 
     @Test
@@ -242,16 +242,16 @@ class SlayerKillClockTest {
         clock.bossSeen(KEY, 120 * S);
         SlayerKillClock.Kill kill = clock.finished(130 * S);
         assertEquals(10 * S, kill.bossNanos());
-        assertEquals(130 * S, kill.questNanos(), "die Quest wurde vor dem Wechsel angenommen");
+        assertEquals(130 * S, kill.questNanos(), "the quest was accepted before the change");
     }
 
     @Test
     void theNameOfTheBossIsTheLineAboveTheSlayTheBossLine() {
         List<String> lines = List.of("SKYBLOCK", "Early Summer 16th", "Slayer Quest", "Tarantula Broodfather V", "Slay the boss!", "www.hypixel.net");
         assertEquals("Tarantula Broodfather V", SlayerKillClock.keyAbove(lines, 4));
-        assertNull(SlayerKillClock.keyAbove(List.of("Slayer Quest", "Slay the boss!"), 1), "die Kopfzeile ist kein Name");
+        assertNull(SlayerKillClock.keyAbove(List.of("Slayer Quest", "Slay the boss!"), 1), "the header line is not a name");
         assertNull(SlayerKillClock.keyAbove(List.of("Slay the boss!"), 0));
-        assertNull(SlayerKillClock.keyAbove(List.of("", "Slay the boss!"), 1), "eine leere Zeile ist kein Name");
+        assertNull(SlayerKillClock.keyAbove(List.of("", "Slay the boss!"), 1), "an empty line is not a name");
         assertNull(SlayerKillClock.keyAbove(null, 3));
     }
 }

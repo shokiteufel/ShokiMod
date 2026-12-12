@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Die freien Farben der Markierungen (Inventory > Auction house): Ein Platz kann neben Grün und Gold auch eine Farbe aus dem Farbwähler tragen. Die festen Farben
- * und ihr Zähler bleiben, wie sie waren ({@link WindowHighlightsTest}), und eine Hilfe löscht mit {@code clear()} nie die Farben der anderen.
+ * The free colours of the highlights (Inventory > Auction house): besides green and gold, a slot can also carry a colour from the colour picker. The fixed colours
+ * and their counter stay as they were ({@link WindowHighlightsTest}), and a helper never deletes the colours of the others with {@code clear()}.
  */
 class WindowHighlightsColourTest {
 
@@ -44,7 +44,7 @@ class WindowHighlightsColourTest {
         WindowHighlights.clearColours();
         assertEquals(0, WindowHighlights.colourCount());
         assertEquals(0, WindowHighlights.colourOf(2));
-        assertEquals(1, WindowHighlights.count(), "die festen Farben bleiben");
+        assertEquals(1, WindowHighlights.count(), "the fixed colours stay");
         assertEquals(WindowHighlights.GREEN, WindowHighlights.kindOf(1));
     }
 
@@ -52,7 +52,7 @@ class WindowHighlightsColourTest {
     void clearingTheFixedKindsKeepsTheFreeColours() {
         WindowHighlights.mark(1, WindowHighlights.GOLD);
         WindowHighlights.markColour(2, 0xFFFFAA00);
-        // So löscht der Basar in jedem Tick, in dem er kein Fenster des Basars sieht: Die Farben des Auktionshauses dürfen dabei nicht verschwinden
+        // This is how the Bazaar clears in every tick in which it sees no Bazaar window: the auction house colours must not disappear in the process
         WindowHighlights.clear();
         assertEquals(0, WindowHighlights.count());
         assertEquals(0, WindowHighlights.kindOf(1));
@@ -63,11 +63,11 @@ class WindowHighlightsColourTest {
     @Test
     void theFixedKindsDoNotCountTheFreeColours() {
         WindowHighlights.markColour(7, 0xFF123456);
-        assertEquals(0, WindowHighlights.count(), "der Basar fragt count(): Eine freie Farbe zaehlt dort nicht");
+        assertEquals(0, WindowHighlights.count(), "the Bazaar asks count(): a free colour does not count there");
         assertEquals(0, WindowHighlights.kindOf(7));
         WindowHighlights.mark(7, WindowHighlights.GREEN);
         assertEquals(1, WindowHighlights.count());
-        assertEquals(0xFF123456, WindowHighlights.colourOf(7), "beides auf einem Platz: beide bleiben gespeichert");
+        assertEquals(0xFF123456, WindowHighlights.colourOf(7), "both on one slot: both stay stored");
     }
 
     @Test
@@ -84,11 +84,11 @@ class WindowHighlightsColourTest {
 
     @Test
     void aFreeColourFillsTheSlotEvenlyAndOpaqueLikeGreenAndGold() {
-        // Seit 2.7.14 (Wunsch des Users: das Auktionshaus soll aussehen wie der Basar): kein Drittel Deckkraft, kein Rand - die Farbe selbst, ganz deckend
+        // Since 2.7.14 (request of the user: the auction house should look like the Bazaar): no one-third opacity, no border - the colour itself, fully opaque
         assertEquals(0xFF55FF55, WindowHighlights.fillOfColour(0xFF55FF55));
         assertEquals(0xFFFFAA00, WindowHighlights.fillOfColour(0xFFFFAA00));
-        assertEquals(0xFF, WindowHighlights.fillOfColour(0xFFFF5555) >>> 24, "deckend, nicht durchscheinend");
-        // Dieselben Farben wie die festen: Sold (55FF55) = Grün, Underbid (FFAA00) = Gold
+        assertEquals(0xFF, WindowHighlights.fillOfColour(0xFFFF5555) >>> 24, "opaque, not translucent");
+        // The same colours as the fixed ones: Sold (55FF55) = green, Underbid (FFAA00) = gold
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF000000 | 0x55FF55));
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GOLD), WindowHighlights.fillOfColour(0xFF000000 | 0xFFAA00));
     }

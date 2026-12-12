@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Preis für Säcke (2.10.9, Meldung des Users mit dem Bild des Bait Sack: "50,990x Whale Bait 12b, warum? sieht falsch aus"): Der Basar zählt immer, die niedrigste BIN der Auktion nur auf
- * Wunsch.
+ * The price for sacks (2.10.9, user report with the picture of the Bait Sack: "50,990x Whale Bait 12b, why? looks wrong"): The Bazaar always counts, the lowest auction BIN only on
+ * request.
  */
 class ShopPricesPickTest {
 
@@ -32,9 +32,9 @@ class ShopPricesPickTest {
 
     @Test
     void withoutABazaarPriceTheLowestBinCountsOnlyOnRequest() {
-        // Das Bild des Users: Whale Bait ohne Basarkurs, niedrigste BIN 235.000
-        assertEquals(-1.0, ShopPrices.pick(true, false, null, 235_000.0), "Vorgabe: kein Preis, die Ware steht unter 'without a price'");
-        assertEquals(235_000.0, ShopPrices.pick(true, true, null, 235_000.0), "mit 'Auction House prices' an wie bisher");
+        // The user's picture: Whale Bait without a Bazaar rate, lowest BIN 235,000
+        assertEquals(-1.0, ShopPrices.pick(true, false, null, 235_000.0), "default: no price, the item is listed under 'without a price'");
+        assertEquals(235_000.0, ShopPrices.pick(true, true, null, 235_000.0), "with 'Auction House prices' on as before");
     }
 
     @Test

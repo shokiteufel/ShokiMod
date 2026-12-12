@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Vorgabe des Users (09.11.): Alles Neue und alle Log-Funktionen sind von Haus aus aus - bei einem schwächeren Rechner hat es sonst geruckelt.
- * Dieser Test hält das fest: Kommt ein neuer Schalter dazu, der von Haus aus an ist, fällt er hier auf.
+ * The user's requirement (09.11.): everything new and all log functions are off by default - on a weaker machine it had stuttered otherwise.
+ * This test pins that down: if a new switch is added that is on by default, it shows up here.
  */
 class NeueFunktionenAusTest {
 
@@ -26,9 +26,9 @@ class NeueFunktionenAusTest {
         for (Field f : ModConfig.LogsCategory.class.getFields()) {
             if (f.getType() != boolean.class || Modifier.isTransient(f.getModifiers()) || Modifier.isStatic(f.getModifiers())) continue;
             gezaehlt++;
-            assertFalse(f.getBoolean(logs), "Log-Schalter muss von Haus aus aus sein: " + f.getName());
+            assertFalse(f.getBoolean(logs), "Log switches must be off by default: " + f.getName());
         }
-        assertEquals(true, gezaehlt >= 5, "gefunden: " + gezaehlt + " Schalter (profitDiagnostics, mobGlowDiagnostics, deployableLog, perfLog, kernLog; der Pet-Schalter wohnt seit 2.12.7 unter Inventory > Pets)");
+        assertEquals(true, gezaehlt >= 5, "found: " + gezaehlt + " switches (profitDiagnostics, mobGlowDiagnostics, deployableLog, perfLog, kernLog; the pet switch has lived under Inventory > Pets since 2.12.7)");
     }
 
     @Test
@@ -42,17 +42,17 @@ class NeueFunktionenAusTest {
         assertFalse(c.ikohS.dungeon.funnyMap.enabled, "Funny Map");
         assertFalse(c.ikohS.mist.showGhosts, "Show Ghosts");
         assertFalse(c.ikohS.mist.runicGhosts, "Runic Ghosts");
-        assertEquals(ModConfig.MistFloor.WHITE, c.ikohS.mist.floor, "Boden der Mist: unveraendert");
+        assertEquals(ModConfig.MistFloor.WHITE, c.ikohS.mist.floor, "Floor of the Mist: unchanged");
         assertFalse(c.ikohS.dungeon.starMobs.enabled, "Stern-Mobs");
-        assertFalse(c.ikohS.dungeon.starMobs.line, "Stern-Mobs Linie");
-        assertFalse(c.ikohS.dungeon.starMobs.box, "Stern-Mobs Kasten");
-        assertFalse(c.ikohS.dungeon.starMobs.onlyCurrentRoom, "Stern-Mobs nur im eigenen Raum");
+        assertFalse(c.ikohS.dungeon.starMobs.line, "Star mobs line");
+        assertFalse(c.ikohS.dungeon.starMobs.box, "Star mobs box");
+        assertFalse(c.ikohS.dungeon.starMobs.onlyCurrentRoom, "Star mobs only in own room");
         assertFalse(c.ikohS.dungeon.iHateDoors.enabled, "I hate doors");
         assertFalse(c.ikohS.svenT5Helper, "Sven T5 Helper");
-        assertFalse(FeatureGate.iHateDoors(), "I hate doors (und die Dungeon-Abfrage dafuer)");
-        assertFalse(FeatureGate.roomScan(), "der Welt-Scan der Funny Map fuer die Raum-Regel");
+        assertFalse(FeatureGate.iHateDoors(), "I hate doors (and the dungeon check for it)");
+        assertFalse(FeatureGate.roomScan(), "the Funny Map's world scan for the room rule");
         assertFalse(c.mining.mineshaft.keysFromSack, "Keys from sacks");
-        assertFalse(FeatureGate.mineshaftKeys(), "die Schluessel-Zeile (und das Lesen der Leichen dafuer)");
+        assertFalse(FeatureGate.mineshaftKeys(), "the key line (and reading the corpses for it)");
         assertFalse(c.fishing.frozenBlaze.auraTimer, "Frozen Blaze: Aura timer");
         assertFalse(c.fishing.hookDisplay.enabled, "Fishing: Hook display");
         assertFalse(c.fishing.hookDisplay.soundAlert, "Fishing: Alert from the bite sound");
@@ -61,7 +61,7 @@ class NeueFunktionenAusTest {
         assertEquals(0f, c.fishing.hookDisplay.plingLouderBy, 1e-6f, "Fishing: Pling louder by (0 = unveraendert)");
         assertEquals(0f, c.fishing.frozenBlaze.plingLouderBy, 1e-6f, "Fishing: Frozen Blaze > Pling louder by (0 = unveraendert)");
         assertFalse(c.inventory.bazaarAuction.recipeCost.enabled, "Inventory: Recipe cost");
-        assertFalse(FeatureGate.recipeCost(), "das Lesen des Rezept-Fensters");
+        assertFalse(FeatureGate.recipeCost(), "reading the recipe window");
         assertFalse(c.chatTab.tabComplete.searchItems, "Chat > Tab Complete > Item Search (/ahs, /bz)");
         assertFalse(c.mining.map.showMap, "Mining: Map > Show map");
         assertFalse(c.mining.map.markOwnFinds, "Mining: Map > Mark your own founds");
@@ -69,73 +69,73 @@ class NeueFunktionenAusTest {
         assertFalse(c.ikohS.lavaToWater.lavaToWater, "ikohS: Lava to Water (see-through) > Lava to Water");
         assertFalse(c.ikohS.lavaToWater.colorTint, "ikohS: Lava to Water (see-through) > Color tint");
         assertFalse(c.fishing.lavaToWater.enabled, "Fishing: Lava to Water > Enabled");
-        assertFalse(FeatureGate.lavaReplacement(), "der Schalter der Fassung von SkyHanni");
-        assertFalse(FeatureGate.lavaToWater(), "die Frage beim Bauen jedes Fluessigkeits-Blocks");
-        assertFalse(FeatureGate.lavaToWaterHideFog(), "der Nebel faellt nur mit Lava to Water weg, auch wenn Hide fog an ist");
-        assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (keine Taste)");
-        assertFalse(FeatureGate.hudEditorKey(), "die Abfrage der Taste fuer den HUD-Editor in jedem Tick");
+        assertFalse(FeatureGate.lavaReplacement(), "the switch of SkyHanni's version");
+        assertFalse(FeatureGate.lavaToWater(), "the query when building every fluid block");
+        assertFalse(FeatureGate.lavaToWaterHideFog(), "the fog is only removed with Lava to Water, even when Hide fog is on");
+        assertFalse(c.hud.hasEditorKey(), "HUD: Editor key (no key)");
+        assertFalse(FeatureGate.hudEditorKey(), "the check of the HUD editor key on every tick");
         assertFalse(c.inventory.sacks.huntingBoxValue.enabled, "Inventory: Hunting Box value");
-        assertFalse(FeatureGate.huntingBoxValue(), "das Lesen der Hunting Box und die Zeilen in der Beschreibung");
+        assertFalse(FeatureGate.huntingBoxValue(), "reading the Hunting Box and the lines in the description");
         assertFalse(c.inventory.sacks.chestValue.enabled, "Inventory: Chest value");
-        assertFalse(FeatureGate.chestValue(), "das Lesen der Seite einer Enderchest oder eines Rucksacks");
+        assertFalse(FeatureGate.chestValue(), "reading the page of an Ender Chest or a backpack");
         assertFalse(c.inventory.sacks.sackOverview.enabled, "Inventory: Sack overview");
-        assertFalse(FeatureGate.sackOverview(), "das Merken der Saecke und der Zusatz im Tooltip von Sell Sacks Now");
+        assertFalse(FeatureGate.sackOverview(), "remembering the sacks and the addition to the Sell Sacks Now tooltip");
         assertFalse(c.inventory.bazaarAuction.auctionDuration.enabled, "Inventory: Auction duration");
-        assertFalse(FeatureGate.auctionDuration(), "der Knopf fuer die laengste Zeit und das Vorfuellen des Schildes");
+        assertFalse(FeatureGate.auctionDuration(), "the button for the longest duration and pre-filling the sign");
         assertFalse(c.inventory.bazaarAuction.searchOverlay.enableBazaar, "Inventory: Search overlay: Bazaar");
         assertFalse(c.inventory.bazaarAuction.searchOverlay.enableAuctionHouse, "Inventory: Search overlay: Auction House");
         assertFalse(c.inventory.bazaarAuction.searchOverlay.enableIronmanAuctionHouse, "Inventory: Search overlay: Ironman Cosmetics Auction House");
-        assertFalse(FeatureGate.searchOverlay(), "das Fenster statt des Suchschildes");
+        assertFalse(FeatureGate.searchOverlay(), "the window instead of the search sign");
         assertFalse(c.inventory.bazaarAuction.quickSearch.enableBazaar, "Inventory: Quick search: Bazaar");
         assertFalse(c.inventory.bazaarAuction.quickSearch.enableAuctionHouse, "Inventory: Quick search: Auction House");
-        assertFalse(FeatureGate.quickSearch(), "die Knoepfe ueber dem Fenster des Basars und des Auktionshauses");
+        assertFalse(FeatureGate.quickSearch(), "the buttons above the Bazaar and Auction House windows");
         assertFalse(c.inventory.bazaarAuction.bazaar.customIcons, "Inventory: Bazaar: Custom icons");
-        assertFalse(FeatureGate.bazaarCustomIcons(), "die anderen Bilder der Knoepfe im Fenster des Basars");
+        assertFalse(FeatureGate.bazaarCustomIcons(), "the other button images in the Bazaar window");
         assertFalse(c.inventory.heartPerks.enabled, "Inventory: Heart perks");
-        assertFalse(FeatureGate.heartPerks(), "die Felder und Stufen in den Fenstern Heart of the Mountain und Heart of the Forest");
+        assertFalse(FeatureGate.heartPerks(), "the fields and levels in the Heart of the Mountain and Heart of the Forest windows");
         assertFalse(c.inventory.statsTuning.enabled, "Inventory: Stats tuning");
-        assertFalse(FeatureGate.statsTuning(), "die Punkte je Wert und die freien Punkte im Fenster Stats Tuning");
+        assertFalse(FeatureGate.statsTuning(), "the points per stat and the free points in the Stats Tuning window");
         assertFalse(c.inventory.chocolateFactory.enabled, "Inventory: Chocolate Factory");
-        assertFalse(FeatureGate.chocolateFactory(), "das Lesen des Fensters /cf und der Kasten mit den Zahlen der Fabrik");
+        assertFalse(FeatureGate.chocolateFactory(), "reading the /cf window and the box with the factory's numbers");
         assertFalse(c.garden.visitorChat.enabled, "Garden: Visitor chat");
-        assertFalse(FeatureGate.visitorChat(), "das Ausblenden der Besucher-Zeilen und die kurze Zeile nach OFFER ACCEPTED");
+        assertFalse(FeatureGate.visitorChat(), "hiding the visitor lines and the short line after OFFER ACCEPTED");
         assertFalse(c.inventory.pets.petExpTooltip.enabled, "Inventory: Pet exp tooltip");
         assertFalse(c.inventory.pets.petExpTooltip.showAlways, "Pet exp tooltip: Show always");
-        assertFalse(FeatureGate.petExpTooltip(), "die Frage bei jeder Beschreibung");
+        assertFalse(FeatureGate.petExpTooltip(), "the query on every description");
         assertFalse(c.garden.pestTimer.enabled, "Garden: Pest Timer, Kasten");
-        assertFalse(c.garden.pestTimer.alert, "Garden: Pest Timer, Warnung");
+        assertFalse(c.garden.pestTimer.alert, "Garden: Pest Timer, alert");
         assertFalse(c.garden.pestTimer.customCooldown, "Garden: Pest Timer, Custom Pest Cooldown");
-        assertFalse(FeatureGate.pestTimer(), "das Mitlesen der Chatzeilen und der Tab-Liste");
+        assertFalse(FeatureGate.pestTimer(), "reading along with the chat lines and the tab list");
         assertFalse(c.garden.farmingHud.enabled, "Garden: Farming HUD");
-        assertFalse(FeatureGate.farmingHud(), "das Zaehlen der Schlaege auf Erntebloecke und das Lesen von Winkel und Tempo");
+        assertFalse(FeatureGate.farmingHud(), "counting the hits on crop blocks and reading angle and speed");
         assertFalse(c.guild.party.showPanel, "Guild / Party: Show party panel");
         assertFalse(c.odin.hidePlayersOnlyParty, "Odin: Hide Players, Only party members");
-        assertFalse(FeatureGate.partyPanel(), "der Party-Kasten");
-        assertFalse(FeatureGate.hidePlayersOnlyParty(), "nur die Party ausblenden");
-        assertFalse(FeatureGate.partyRoster(), "das Lesen der Party aus dem Chat");
-        assertFalse(FeatureGate.partyAutoList(), "die eigene Abfrage /party list");
-        assertFalse(FeatureGate.partyFriends(), "das Lesen der Freundesliste fuer Add Friend");
+        assertFalse(FeatureGate.partyPanel(), "the party box");
+        assertFalse(FeatureGate.hidePlayersOnlyParty(), "hide only the party");
+        assertFalse(FeatureGate.partyRoster(), "reading the party from chat");
+        assertFalse(FeatureGate.partyAutoList(), "the mod's own /party list query");
+        assertFalse(FeatureGate.partyFriends(), "reading the friend list for Add Friend");
         assertFalse(c.fishing.frozenBlaze.hidePlayersOnlyParty, "Frozen Blaze: Hide players, Only party members");
-        assertFalse(FeatureGate.frozenBlazeOnlyParty(), "nur die Party ausblenden im Frozen-Blaze-Set");
+        assertFalse(FeatureGate.frozenBlazeOnlyParty(), "hide only the party in the Frozen Blaze set");
         assertFalse(c.inventory.bookLevel.enabled, "Inventory: Book level");
-        assertFalse(FeatureGate.bookLevel(), "die Frage beim Zeichnen jedes Platzes");
+        assertFalse(FeatureGate.bookLevel(), "the query when drawing every slot");
         assertFalse(c.inventory.calendarRealTime.enabled, "Inventory: Calendar real time");
-        assertFalse(FeatureGate.calendarRealTime(), "die Zeile mit dem Datum unter 'Starts in:' im Kalender");
+        assertFalse(FeatureGate.calendarRealTime(), "the line with the date under 'Starts in:' in the calendar");
         assertFalse(c.inventory.pets.petLevel.enabled, "Inventory: Pet level number");
-        assertFalse(FeatureGate.petLevel(), "die Frage beim Zeichnen jedes Platzes");
+        assertFalse(FeatureGate.petLevel(), "the query when drawing every slot");
         assertFalse(c.inventory.sacks.sackValue.enabled, "Inventory: Sack value");
-        assertFalse(FeatureGate.sackValue(), "das Lesen des Sack-Fensters");
-        assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey(), "Inventory: Item search (keine Taste)");
-        assertFalse(FeatureGate.itemSearch(), "die Abfrage der Such-Taste in jedem Tick");
+        assertFalse(FeatureGate.sackValue(), "reading the sack window");
+        assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey(), "Inventory: Item search (no key)");
+        assertFalse(FeatureGate.itemSearch(), "the check of the search key on every tick");
         assertFalse(c.mining.corpseTracker.enabled, "Mining: Corpse tracker");
-        assertFalse(FeatureGate.corpseTracker(), "das Lesen der Leichen-Chatzeilen");
-        assertFalse(FeatureGate.auraSounds(), "die Anfrage bei jedem Ton fuer die Lautstaerke waehrend der Blazing Aura");
-        assertFalse(FeatureGate.hookSounds(), "die Anfrage bei jedem Ton fuer die Lautstaerke beim Angeln");
+        assertFalse(FeatureGate.corpseTracker(), "reading the corpse chat lines");
+        assertFalse(FeatureGate.auraSounds(), "the request on every sound for the volume during Blazing Aura");
+        assertFalse(FeatureGate.hookSounds(), "the request on every sound for the volume while fishing");
         assertFalse(c.fishing.baitDisplay.enabled, "Fishing: Bait display");
         assertFalse(c.fishing.cocoon.warn, "Fishing: Cocoon title");
         assertFalse(c.fishing.cocoon.share, "Fishing: Cocoon share");
         assertFalse(c.misc.legionBobbin.enabled, "Misc: Legion/Bobbin Overlay");
-        assertFalse(FeatureGate.legionBobbin(), "das Zaehlen von Spielern und Haken fuer das Overlay");
+        assertFalse(FeatureGate.legionBobbin(), "counting players and hooks for the overlay");
         assertFalse(c.dojo.discipline, "Dojo: Discipline helper");
         assertFalse(c.dojo.force, "Dojo: Force helper");
         assertFalse(c.dojo.swiftness, "Dojo: Swiftness helper");
@@ -143,20 +143,20 @@ class NeueFunktionenAusTest {
         assertFalse(c.dojo.control, "Dojo: Control helper");
         assertFalse(c.dojo.tenacity, "Dojo: Tenacity helper");
         assertFalse(c.dojo.stamina, "Dojo: Stamina helper");
-        assertFalse(FeatureGate.dojo(), "das Lesen von Master Taos Zeilen im Chat");
+        assertFalse(FeatureGate.dojo(), "reading Master Tao's lines in chat");
         assertFalse(c.mining.reminder.drillRefuel, "Drill fuel");
-        assertFalse(FeatureGate.drillRefuel(), "die Zeile zum Auftanken des Drills");
+        assertFalse(FeatureGate.drillRefuel(), "the line for refueling the drill");
     }
 
     @Test
     void aFreshConfigNeedsNoneOfTheNewMachinery() {
-        assertFalse(FeatureGate.itemChanges(), "der Paket-Kern rechnet nur bei Bedarf");
-        assertFalse(FeatureGate.funnyMap(), "die Funny Map (und ihr Abgleich mit Noamm)");
-        assertFalse(FeatureGate.forge(), "die Forge-Zeiten");
-        assertFalse(FeatureGate.forgeAlert(), "der Forge-Alarm");
-        assertFalse(FeatureGate.skillXp(), "der Skill-XP-Zaehler");
-        assertFalse(FeatureGate.frozenBlaze(), "die Frozen-Blaze-Erkennung (Set, Aura-Zeitgeber)");
-        assertFalse(StarMobTarget.enabled(), "die Stern-Mobs");
-        assertFalse(RunicGhostTarget.enabled(), "die Runic Ghosts");
+        assertFalse(FeatureGate.itemChanges(), "the packet core only computes when needed");
+        assertFalse(FeatureGate.funnyMap(), "the Funny Map (and its sync with Noamm)");
+        assertFalse(FeatureGate.forge(), "the Forge times");
+        assertFalse(FeatureGate.forgeAlert(), "the Forge alert");
+        assertFalse(FeatureGate.skillXp(), "the Skill XP counter");
+        assertFalse(FeatureGate.frozenBlaze(), "the Frozen Blaze detection (set, aura timer)");
+        assertFalse(StarMobTarget.enabled(), "the star mobs");
+        assertFalse(RunicGhostTarget.enabled(), "the Runic Ghosts");
     }
 }

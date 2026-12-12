@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Swiftness helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): welcher Block der grüne Wollblock ist, welcher Block der neueste bleibt und wann der Helfer
- * arbeitet. Der Kasten selbst und die Pakete brauchen das Spiel; hier stehen die reinen Teile.
+ * Dojo > Swiftness helper (requested by the user, 6.12.; rules from Skyblocker): which block is the green wool block, which block stays the newest and when the helper
+ * works. The box itself and the packets need the game; the pure parts are here.
  */
 class DojoSwiftnessTest {
 
@@ -41,12 +41,12 @@ class DojoSwiftnessTest {
         DojoState.onChatMessage("  Test of " + test + " OBJECTIVES");
     }
 
-    // ------------------------------------------------------------------ der grüne Block
+    // ------------------------------------------------------------------ the green block
 
     @Test
     void theGreenWoolIsRecognisedByItsNameInTheRegister() {
         assertTrue(DojoBlocks.isLimeWoolPath("lime_wool"));
-        assertFalse(DojoBlocks.isLimeWoolPath("green_wool"), "gruen ist nicht limone");
+        assertFalse(DojoBlocks.isLimeWoolPath("green_wool"), "green is not lime");
         assertFalse(DojoBlocks.isLimeWoolPath("lime_concrete"));
         assertFalse(DojoBlocks.isLimeWoolPath("white_wool"));
         assertFalse(DojoBlocks.isLimeWoolPath("air"));
@@ -55,17 +55,17 @@ class DojoSwiftnessTest {
         assertFalse(DojoBlocks.isLimeWool(null));
     }
 
-    // ------------------------------------------------------------------ der neueste Block
+    // ------------------------------------------------------------------ the newest block
 
     @Test
     void theNewestGreenBlockWins() {
         ModConfig.INSTANCE.dojo.swiftness = true;
         startTest("Swiftness");
-        assertNull(DojoSwiftness.lastBlock(), "noch kein Block");
+        assertNull(DojoSwiftness.lastBlock(), "no block yet");
         DojoSwiftness.onBlockUpdate(new BlockPos(1, 64, 2), true);
         assertEquals(new BlockPos(1, 64, 2), DojoSwiftness.lastBlock());
         DojoSwiftness.onBlockUpdate(new BlockPos(5, 64, 9), true);
-        assertEquals(new BlockPos(5, 64, 9), DojoSwiftness.lastBlock(), "der neue Block loest den alten ab");
+        assertEquals(new BlockPos(5, 64, 9), DojoSwiftness.lastBlock(), "the new block replaces the old one");
     }
 
     @Test
@@ -75,18 +75,18 @@ class DojoSwiftnessTest {
         DojoSwiftness.onBlockUpdate(new BlockPos(1, 64, 2), true);
         DojoSwiftness.onBlockUpdate(new BlockPos(7, 64, 7), false);
         DojoSwiftness.onBlockUpdate(null, true);
-        assertEquals(new BlockPos(1, 64, 2), DojoSwiftness.lastBlock(), "ein Block, der nicht gruen ist, und eine fehlende Stelle aendern nichts");
+        assertEquals(new BlockPos(1, 64, 2), DojoSwiftness.lastBlock(), "a block that is not green and a missing spot change nothing");
     }
 
     @Test
     void theBlockIsAFixedCopyOfThePosition() {
-        // Das Paket mit vielen Updates reicht dieselbe veränderliche Position wieder und wieder weiter
+        // The packet with many updates passes on the same mutable position again and again
         ModConfig.INSTANCE.dojo.swiftness = true;
         startTest("Swiftness");
         BlockPos.MutableBlockPos moving = new BlockPos.MutableBlockPos(3, 70, 4);
         DojoSwiftness.onBlockUpdate(moving, true);
         moving.set(9, 9, 9);
-        assertEquals(new BlockPos(3, 70, 4), DojoSwiftness.lastBlock(), "die Kopie bleibt, wo sie war");
+        assertEquals(new BlockPos(3, 70, 4), DojoSwiftness.lastBlock(), "the copy stays where it was");
         assertNotSame(moving, DojoSwiftness.lastBlock());
     }
 
@@ -98,29 +98,29 @@ class DojoSwiftnessTest {
         assertEquals(new BlockPos(1, 64, 2), DojoSwiftness.lastBlock());
         DojoState.onChatMessage("  CHALLENGE COMPLETED");
         startTest("Swiftness");
-        // Der erste Block des neuen Tests kommt: Die Zahl des alten Tests ist weg, der alte Block auch
+        // The first block of the new test arrives: the number of the old test is gone, and so is the old block
         DojoSwiftness.onBlockUpdate(new BlockPos(8, 64, 8), false);
-        assertNull(DojoSwiftness.lastBlock(), "ein Block aus dem alten Test darf nicht stehen bleiben");
+        assertNull(DojoSwiftness.lastBlock(), "a block from the old test must not stay");
         DojoSwiftness.onBlockUpdate(new BlockPos(8, 64, 8), true);
         assertEquals(new BlockPos(8, 64, 8), DojoSwiftness.lastBlock());
     }
 
-    // ------------------------------------------------------------------ wann der Helfer arbeitet
+    // ------------------------------------------------------------------ when the helper works
 
     @Test
     void itRunsOnlyWithTheSwitchInTheArenaAndInTheTestOfSwiftness() {
-        assertFalse(DojoSwiftness.active(), "Schalter aus");
+        assertFalse(DojoSwiftness.active(), "switch off");
         ModConfig.INSTANCE.dojo.swiftness = true;
-        assertFalse(DojoSwiftness.active(), "nicht in der Arena");
+        assertFalse(DojoSwiftness.active(), "not in the arena");
         DojoState.onChatMessage(START);
-        assertFalse(DojoSwiftness.active(), "der Test ist noch nicht genannt");
+        assertFalse(DojoSwiftness.active(), "the test has not been named yet");
         DojoState.onChatMessage("  Test of Mastery OBJECTIVES");
-        assertFalse(DojoSwiftness.active(), "ein anderer Test");
+        assertFalse(DojoSwiftness.active(), "a different test");
         DojoState.reset();
         startTest("Swiftness");
         assertTrue(DojoSwiftness.active());
         DojoState.onChatMessage("  CHALLENGE FAILED");
-        assertFalse(DojoSwiftness.active(), "Test zu Ende");
+        assertFalse(DojoSwiftness.active(), "test over");
     }
 
     @Test
@@ -131,7 +131,7 @@ class DojoSwiftnessTest {
         assertFalse(DojoForce.active());
         assertFalse(DojoDiscipline.active());
         ModConfig.INSTANCE.update263.enabled = false;
-        assertFalse(DojoSwiftness.active(), "mit dem 26.3-Schalter aus ruht der Helfer, die Einstellung bleibt");
+        assertFalse(DojoSwiftness.active(), "with the 26.3 switch off the helper rests, the setting remains");
         assertTrue(ModConfig.INSTANCE.dojo.swiftness);
     }
 }

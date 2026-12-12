@@ -15,10 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Kurzformen von "Shorten /warp" stehen auch in den Vorschlägen zum Befehlswort (2.14.5). */
+/** The short forms of "Shorten /warp" are also in the suggestions for the command word (2.14.5). */
 class TabCompleteShortWarpsTest {
 
-    /** Die Vorschläge, wie die Chat-Eingabe sie für Befehle des Servers bekommt: der Leser steht hinter dem Schrägstrich */
+    /** The suggestions as the chat input gets them for server commands: the reader is positioned after the slash */
     private static Suggestions server(String typed) throws Exception {
         CommandDispatcher<Object> d = new CommandDispatcher<>();
         for (String name : new String[] {"resetlocation", "resourcepackbook", "resourcepackhelp", "hub"}) {
@@ -38,7 +38,7 @@ class TabCompleteShortWarpsTest {
     void resShowsRestNextToTheServersCommands() throws Exception {
         Suggestions merged = TabCompleteCommands.addShortWarps("/res", 4, server("/res"), WarpCommands.shortNames());
         assertEquals(List.of("resetlocation", "resourcepackbook", "resourcepackhelp", "rest", "restless"), texts(merged));
-        assertEquals("/restless", merged.getList().get(4).apply("/res"), "die Auswahl ersetzt nur das Befehlswort");
+        assertEquals("/restless", merged.getList().get(4).apply("/res"), "the selection only replaces the command word");
     }
 
     @Test
@@ -59,6 +59,6 @@ class TabCompleteShortWarpsTest {
         assertSame(list, TabCompleteCommands.addShortWarps("/", 1, list, WarpCommands.shortNames()));
         assertSame(list, TabCompleteCommands.addShortWarps("/warp res", 9, list, WarpCommands.shortNames()));
         assertSame(list, TabCompleteCommands.addShortWarps("/zzz", 4, list, WarpCommands.shortNames()));
-        assertSame(list, TabCompleteCommands.addShortWarps("res", 3, list, WarpCommands.shortNames()), "kein Befehl");
+        assertSame(list, TabCompleteCommands.addShortWarps("res", 3, list, WarpCommands.shortNames()), "not a command");
     }
 }

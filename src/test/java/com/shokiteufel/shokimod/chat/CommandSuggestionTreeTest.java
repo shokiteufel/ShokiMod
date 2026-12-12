@@ -14,7 +14,7 @@ import static com.shokiteufel.shokimod.chat.CommandSuggestionTree.parent;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Baum der Unterbefehle hinter Tab Complete. */
+/** The tree of subcommands behind Tab Complete. */
 class CommandSuggestionTreeTest {
 
     @Test
@@ -26,8 +26,8 @@ class CommandSuggestionTreeTest {
         assertEquals(List.of("stay", "sit"), CommandSuggestionTree.suggest(roots, "alpha s"));
         assertEquals(List.of("north"), CommandSuggestionTree.suggest(roots, "a go n"));
         assertEquals(List.of("north", "south"), CommandSuggestionTree.suggest(roots, "A GO "));
-        assertTrue(CommandSuggestionTree.suggest(roots, "a stay ").isEmpty(), "hinter einem Blatt kommt nichts");
-        assertTrue(CommandSuggestionTree.suggest(roots, "a nope ").isEmpty(), "ein unbekanntes Wort fuehrt nirgends hin");
+        assertTrue(CommandSuggestionTree.suggest(roots, "a stay ").isEmpty(), "nothing comes after a leaf");
+        assertTrue(CommandSuggestionTree.suggest(roots, "a nope ").isEmpty(), "an unknown word leads nowhere");
         assertTrue(CommandSuggestionTree.suggest(roots, "zzz ").isEmpty());
     }
 
@@ -41,7 +41,7 @@ class CommandSuggestionTreeTest {
         assertTrue(CommandSuggestionTree.suggest(roots, "p kick ").isEmpty());
         inParty.set(true);
         assertEquals(List.of("invite", "kick", "leave"), CommandSuggestionTree.suggest(roots, "p "));
-        // Durchlässig: das Wort hinter der Bedingung führt weiter (bei SkyHanni versperrt die Gruppe den Weg)
+        // Passable: the word after the condition leads on (in SkyHanni the group blocks the way)
         assertEquals(List.of("member"), CommandSuggestionTree.suggest(roots, "p kick m"));
     }
 
@@ -56,13 +56,13 @@ class CommandSuggestionTreeTest {
         assertEquals(List.of("Alice"), CommandSuggestionTree.suggest(roots, "w al"));
         assertEquals(1, asked.get());
         CommandSuggestionTree.suggest(roots, "other ");
-        assertEquals(1, asked.get(), "ein anderer Befehl fragt diese Liste nicht");
+        assertEquals(1, asked.get(), "a different command does not ask this list");
     }
 
     @Test
     void doublesAreDroppedAndTheCaseOfTheSuggestionStays() {
         List<Entry> roots = List.of(parent(List.of("x"), literal("Same", "same"), lazy(() -> List.of("Same", "Other"))));
-        assertEquals(List.of("Same", "same", "Other"), CommandSuggestionTree.suggest(roots, "x "), "gleiche Schreibweise nur einmal");
+        assertEquals(List.of("Same", "same", "Other"), CommandSuggestionTree.suggest(roots, "x "), "the same spelling only once");
         assertEquals(List.of("Same", "same"), CommandSuggestionTree.suggest(roots, "x SA"));
     }
 }

@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Estimated Item Value (2.4.18): was keine Schätzung bekommt, wie der Kasten und die Kleiderschrank-Zeilen aussehen. */
+/** Estimated Item Value (2.4.18): what gets no estimate, what the box and the wardrobe lines look like. */
 class EstimatedItemValueTest {
 
     private static EivCalculator.Subject item(String id, String rawId, String name, String... lore) {

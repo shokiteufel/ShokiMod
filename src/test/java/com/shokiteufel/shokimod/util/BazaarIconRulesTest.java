@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Custom icons (Bazaar): welcher Platz im Fenster des Basars ein anderes Bild bekommt */
+/** Custom icons (Bazaar): which slot in the Bazaar window gets a different image */
 class BazaarIconRulesTest {
 
     private static Info map(int index, String name) {
@@ -28,7 +28,7 @@ class BazaarIconRulesTest {
         return new Info(index, false, false, name);
     }
 
-    // ------------------------------------------------------------------ Titel
+    // ------------------------------------------------------------------ Title
 
     @Test
     void everyPageOfTheBazaarIsABazaarWindow() {
@@ -36,7 +36,7 @@ class BazaarIconRulesTest {
         assertTrue(BazaarIconRules.isBazaarTitle("Shards ➜ Abyssal Miner Shard"), "Produktseite");
         assertTrue(BazaarIconRules.isBazaarTitle("Bazaar"), "Hauptseite");
         assertTrue(BazaarIconRules.isBazaarTitle("Your Bazaar Orders"));
-        assertTrue(BazaarIconRules.isBazaarTitle("§aBazaar ➜ Mining"), "mit Farbcode");
+        assertTrue(BazaarIconRules.isBazaarTitle("§aBazaar ➜ Mining"), "with color code");
     }
 
     @Test
@@ -54,8 +54,8 @@ class BazaarIconRulesTest {
     void theTwoOrderButtonsAreRecognizedByName() {
         assertEquals(Kind.BUY, BazaarIconRules.kindOfName("Create Buy Order"));
         assertEquals(Kind.SELL, BazaarIconRules.kindOfName("Create Sell Offer"));
-        assertEquals(Kind.BUY, BazaarIconRules.kindOfName("§aCreate Buy Order"), "mit Farbcode");
-        assertEquals(Kind.SELL, BazaarIconRules.kindOfName("  create sell offer "), "Gross und Klein egal, Rand weg");
+        assertEquals(Kind.BUY, BazaarIconRules.kindOfName("§aCreate Buy Order"), "with color code");
+        assertEquals(Kind.SELL, BazaarIconRules.kindOfName("  create sell offer "), "case does not matter, edges removed");
     }
 
     @Test
@@ -70,16 +70,16 @@ class BazaarIconRulesTest {
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName("Buy Instantly"));
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName("Sell Instantly"));
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName("Manage Orders"));
-        assertEquals(Kind.NONE, BazaarIconRules.kindOfName("Create Buy Order for Later"), "nur der ganze Name");
+        assertEquals(Kind.NONE, BazaarIconRules.kindOfName("Create Buy Order for Later"), "only the whole name");
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName(""));
         assertEquals(Kind.NONE, BazaarIconRules.kindOfName(null));
     }
 
-    // ------------------------------------------------------------------ Plätze
+    // ------------------------------------------------------------------ Slots
 
     @Test
     void theTwoButtonsRightOfTheProductOfAProductPage() {
-        // Das Bild des Users: eine Produktseite, rechts vom Produkt die gefüllte Karte (Buy) und die leere (Sell)
+        // The user's picture: a product page, to the right of the product the filled map (Buy) and the empty one (Sell)
         Map<Integer, Kind> kinds = BazaarIconRules.kinds(List.of(
                 other(11, "Buy Instantly"), other(12, "Sell Instantly"), other(13, "Abyssal Miner Shard"),
                 map(15, "Create Buy Order"), map(16, "Create Sell Offer")));
@@ -88,7 +88,7 @@ class BazaarIconRulesTest {
 
     @Test
     void theMapLeftOfTheTorchIsTheHistoryButton() {
-        // Das Bild des Users: untere Reihe einer Kategorie, die Karte steht links von der Fackel
+        // The user's picture: bottom row of a category, the map is to the left of the torch
         Map<Integer, Kind> kinds = BazaarIconRules.kinds(List.of(
                 other(45, "Search"), other(47, "Sell Inventory Now"), other(48, "Sell Sacks Now"), other(49, "Close"),
                 other(50, "Go Back"), map(51, "Manage Orders"), torch(52)));
@@ -99,7 +99,7 @@ class BazaarIconRulesTest {
     void aMapWithoutATorchBesideItStaysAMap() {
         assertTrue(BazaarIconRules.kinds(List.of(map(51, "Manage Orders"), other(52, "Something"))).isEmpty());
         assertTrue(BazaarIconRules.kinds(List.of(map(51, "Manage Orders"))).isEmpty());
-        // Die Fackel liegt links statt rechts
+        // The torch is on the left instead of the right
         assertTrue(BazaarIconRules.kinds(List.of(torch(50), map(51, "Manage Orders"))).isEmpty());
     }
 
@@ -110,7 +110,7 @@ class BazaarIconRulesTest {
 
     @Test
     void theTorchMustBeInTheSameRow() {
-        // 53 ist das Ende der Reihe; 54 ist schon die nächste
+        // 53 is the end of the row; 54 is already the next one
         assertTrue(BazaarIconRules.kinds(List.of(map(53, "Manage Orders"), torch(54))).isEmpty());
         assertEquals(Map.of(52, Kind.HISTORY), BazaarIconRules.kinds(List.of(map(52, "Manage Orders"), torch(53))));
         assertEquals(Map.of(0, Kind.HISTORY), BazaarIconRules.kinds(List.of(map(0, "X"), torch(1))));
@@ -118,7 +118,7 @@ class BazaarIconRulesTest {
 
     @Test
     void theNameBeatsThePosition() {
-        // Eine Karte "Create Buy Order" neben einer Fackel bleibt ein Zettel Buy
+        // A "Create Buy Order" map next to a torch remains a Buy slip
         assertEquals(Map.of(51, Kind.BUY), BazaarIconRules.kinds(List.of(map(51, "Create Buy Order"), torch(52))));
     }
 

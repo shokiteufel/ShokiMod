@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Der Drill-Tank: die Meldung erkennen, die Barrels rechnen, die Zeile und der Klick. */
+/** The drill tank: recognising the message, calculating the barrels, the line and the click. */
 class DrillRefuelTest {
 
     @Test
@@ -29,7 +29,7 @@ class DrillRefuelTest {
         DrillRefuel.Refill refill = DrillRefuel.parse("Your Titanium Drill DR-X555 has 25% fuel remaining!");
         assertNotNull(refill);
         assertEquals("Titanium Drill DR-X555", refill.drill());
-        // 75.000 fehlen: sieben ganze Barrels
+        // 75,000 missing: seven whole barrels
         assertEquals(7, refill.barrels());
     }
 

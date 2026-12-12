@@ -592,14 +592,14 @@ public final class Kern {
         KlickInfo bk = belegKlick(nr);
         if (anlass == Anlass.KLICK) {
             u = Ursache.UMZUG;
-            beleg = "eigener Klick (Vorhersage)";
+            beleg = "own click (prediction)";
         } else if (anlass == Anlass.WURF) {
             u = Ursache.WURF;
-            beleg = "eigener Wurf (Vorhersage)";
+            beleg = "own throw (prediction)";
             wurfOffen = new Wurf(nr, s.mitMenge(menge));
         } else if (anlass == Anlass.SNAPSHOT) {
             u = Ursache.RESYNC;
-            beleg = "Komplettbestand weicht vom Spiegel ab";
+            beleg = "full inventory differs from the mirror";
         } else if (klick != null && "THROW".equals(klick.art()) && invDesKlicks(klick) == platz && nr - klick.nr() <= klickFenster) {
             u = Ursache.WURF;
             beleg = "answer to own throw";
@@ -609,7 +609,7 @@ public final class Kern {
             beleg = "the same uuid is still located elsewhere";
         } else if (bk != null) {
             u = Ursache.KLICK_ANTWORT;
-            beleg = "eigener Klick " + klickAbstand(bk, nr);
+            beleg = "own click " + klickAbstand(bk, nr);
         } else {
             u = Ursache.UNBEKANNT;
             beleg = "no evidence";
@@ -639,10 +639,10 @@ public final class Kern {
         String beleg;
         if (anlass == Anlass.KLICK || anlass == Anlass.WURF) {
             u = Ursache.UMZUG;
-            beleg = "eigener Klick (Vorhersage)";
+            beleg = "own click (prediction)";
         } else if (anlass == Anlass.SNAPSHOT) {
             u = Ursache.RESYNC;
-            beleg = "Komplettbestand weicht vom Spiegel ab";
+            beleg = "full inventory differs from the mirror";
         } else if (bekannt) {
             if (uuidAnderswo(s.uuid(), platz)) {
                 u = Ursache.UMZUG;
@@ -685,7 +685,7 @@ public final class Kern {
         if (PetItems.ist(s.id()) && petAbgangNr >= 0 && nr - petAbgangNr >= 0 && nr - petAbgangNr <= PET_TAUSCH_FENSTER_STANDARD) {
             int abstand = (int) (nr - petAbgangNr);
             petAbgangNr = -1;
-            return z(nr, Ursache.UMZUG, s, menge, container, platz, "pet item swap: a pet item left the inventory " + abstand + " Pakete davor");
+            return z(nr, Ursache.UMZUG, s, menge, container, platz, "pet item swap: a pet item left the inventory " + abstand + " packets before");
         }
 
         // 1. Own pickup immediately before
@@ -695,9 +695,9 @@ public final class Kern {
         }
         if (p != null) {
             if (p.wurf() != null && Objects.equals(p.wurf().id(), s.id())) {
-                return z(nr, Ursache.RUECKKEHR, s, menge, container, platz, "eigener Wurf wieder aufgehoben (Item-Entity " + p.entity() + ")");
+                return z(nr, Ursache.RUECKKEHR, s, menge, container, platz, "own throw picked up again (item entity " + p.entity() + ")");
             }
-            return z(nr, Ursache.AUFGESAMMELT, s, menge, container, platz, "eigenes Aufsammeln " + (nr - p.nr()) + " Pakete davor (Item-Entity " + p.entity() + ")");
+            return z(nr, Ursache.AUFGESAMMELT, s, menge, container, platz, "own pickup " + (nr - p.nr()) + " packets before (Item-Entity " + p.entity() + ")");
         }
 
         // 1b. Decoration taken back: chat "You removed a X. (n/m)" shortly before, name matches - your own goods, not a find
@@ -728,10 +728,10 @@ public final class Kern {
                 return z(nr, Ursache.KLICK_ANTWORT, s, menge, container, platz, "item corresponds to the clicked slot (click " + klickAbstand(bk, nr) + ")");
             }
             if (anzahlTode == 0) {
-                return z(nr, Ursache.KLICK_ANTWORT, s, menge, container, platz, "eigener Klick " + klickAbstand(bk, nr));
+                return z(nr, Ursache.KLICK_ANTWORT, s, menge, container, platz, "own click " + klickAbstand(bk, nr));
             }
             return z(nr, Ursache.MEHRDEUTIG, s, menge, container, platz,
-                    "eigener Klick " + klickAbstand(bk, nr) + " and " + anzahlTode + " mob death in the window");
+                    "own click " + klickAbstand(bk, nr) + " and " + anzahlTode + " mob death in the window");
         }
 
         // 4. Mob death
@@ -774,9 +774,9 @@ public final class Kern {
         return l != null && zeitNah(l) ? l : null;
     }
 
-    /** For the log: how long ago the click was ("12 Pakete davor", outside the packet window with the time added) */
+    /** For the log: how long ago the click was ("12 packets before", outside the packet window with the time added) */
     private String klickAbstand(KlickInfo k, long nr) {
-        String s = (nr - k.nr()) + " Pakete davor";
+        String s = (nr - k.nr()) + " packets before";
         if (nr - k.nr() > klickFenster) {
             s += " (" + ((jetzt - k.nanos()) / 1_000_000L) + " ms)";
         }

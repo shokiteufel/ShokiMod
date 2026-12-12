@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Voll-Scan über SkyBlockPv (2.9.20). Die Mod ist im Test nicht da; die Attrappen haben dieselben öffentlichen Methoden wie dort ({@code getRawInventory}, {@code getProfile},
- * {@code getId}, {@code getUserId}, {@code isOwnProfile}), denn gelesen wird nur per Reflexion nach diesen Namen.
+ * The full scan via SkyBlockPv (2.9.20). The mod is not there in the test; the dummies have the same public methods as there ({@code getRawInventory}, {@code getProfile},
+ * {@code getId}, {@code getUserId}, {@code isOwnProfile}), because reading is done only via reflection by these names.
  */
 class PvSacksTest {
 
@@ -57,7 +57,7 @@ class PvSacksTest {
         }
     }
 
-    /** Ein Profil ohne getUserId: nur das Kennzeichen "eigenes Profil" */
+    /** A profile without getUserId: only the flag "own profile" */
     public static class FlagProfile {
         public Object getId() {
             return null;
@@ -106,22 +106,22 @@ class PvSacksTest {
         return counts;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ reading
 
     @Test
     void theOwnProfileIsReadWithItsCountsAndTheCleanedId() {
         Scan scan = PvSacks.read(new FakeScreen(counts(), new FakeProfile(ME)), ME);
         assertNotNull(scan);
         assertTrue(scan.own());
-        assertEquals(PROFILE, scan.profileKey(), "klein geschrieben, aus dem Text der Kennung");
-        assertEquals(Map.of("ENCHANTED_COAL", 2_000L), scan.counts(), "null und negative fallen weg");
+        assertEquals(PROFILE, scan.profileKey(), "in lower case, from the text of the identifier");
+        assertEquals(Map.of("ENCHANTED_COAL", 2_000L), scan.counts(), "zero and negative ones are dropped");
     }
 
     @Test
     void aProfileOfSomeoneElseIsNotOwn() {
         Scan scan = PvSacks.read(new FakeScreen(counts(), new FakeProfile(UUID.randomUUID())), ME);
         assertNotNull(scan);
-        assertFalse(scan.own(), "fremde Profile werden nicht uebernommen");
+        assertFalse(scan.own(), "other people's profiles are not taken over");
     }
 
     @Test
@@ -129,7 +129,7 @@ class PvSacksTest {
         Scan scan = PvSacks.read(new FakeScreen(counts(), new FlagProfile()), ME);
         assertNotNull(scan);
         assertTrue(scan.own());
-        assertNull(scan.profileKey(), "ohne Kennung gilt das aktuelle Profil");
+        assertNull(scan.profileKey(), "without an identifier the current profile applies");
     }
 
     @Test
@@ -147,7 +147,7 @@ class PvSacksTest {
 
     @Test
     void anObjectWithoutTheMethodIsNotRead() {
-        assertNull(PvSacks.read("not a screen", ME), "die Namen passen nicht mehr: kein Absturz, nichts gelesen");
+        assertNull(PvSacks.read("not a screen", ME), "the names no longer match: no crash, nothing read");
     }
 
     @Test
@@ -159,19 +159,19 @@ class PvSacksTest {
         assertEquals("skyblockpv", PvSacks.MOD_ID);
     }
 
-    // ------------------------------------------------------------------ Kennung
+    // ------------------------------------------------------------------ identifier
 
     @Test
     void theFirstUuidInATextIsFound() {
         assertEquals(PROFILE, PvSacks.uuidIn("ProfileId(id=" + PROFILE.toUpperCase() + ")"));
         assertEquals(PROFILE, PvSacks.uuidIn(PROFILE));
-        assertEquals("833f3e3c-aaaa-bbbb-cccc-0123456789ab", PvSacks.uuidIn("833F3E3CAAAABBBBCCCC0123456789AB"), "ohne Striche");
+        assertEquals("833f3e3c-aaaa-bbbb-cccc-0123456789ab", PvSacks.uuidIn("833F3E3CAAAABBBBCCCC0123456789AB"), "without hyphens");
         assertNull(PvSacks.uuidIn("no id here"));
         assertNull(PvSacks.uuidIn(""));
         assertNull(PvSacks.uuidIn(null));
     }
 
-    // ------------------------------------------------------------------ Posten
+    // ------------------------------------------------------------------ entries
 
     @Test
     void theItemsGetTheirNameTheColourOfTheirTierAndTheirIds() {
@@ -187,7 +187,7 @@ class PvSacksTest {
         assertEquals("§a", entries.get(0).colour());
         assertEquals(2_000L, entries.get(0).amount());
         assertEquals(List.of("ENCHANTED_COAL"), entries.get(0).ids());
-        assertEquals("Mystery Item", entries.get(1).name(), "unbekannt: aus der Kennung gemacht");
+        assertEquals("Mystery Item", entries.get(1).name(), "unknown: made from the identifier");
         assertEquals("§f", entries.get(1).colour());
     }
 
@@ -199,7 +199,7 @@ class PvSacksTest {
         counts.put("FINE_RUBY_GEM", 5L);
         counts.put("ROUGH_JADE_GEM", 6_399L);
         List<SackOverview.Entry> entries = PvSacks.entriesOf(counts, id -> null, id -> null, id -> List.of(id));
-        assertEquals(1, entries.size(), "Jade hat weniger als ein Fine");
+        assertEquals(1, entries.size(), "Jade has less than one Fine");
         SackOverview.Entry ruby = entries.get(0);
         assertEquals("Fine Ruby Gemstone", ruby.name());
         assertEquals("§9", ruby.colour());

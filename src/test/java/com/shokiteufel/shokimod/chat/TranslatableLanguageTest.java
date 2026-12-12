@@ -9,14 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 4) > Translator > Your Language: die Liste der Sprachen von SkyHanni mit ihren Codes und was in welche Sprache übersetzt wird. */
+/** Chat (part 4) > Translator > Your Language: SkyHanni's list of languages with their codes and what gets translated into which language. */
 class TranslatableLanguageTest {
 
     @Test
     void theListIsTheOneOfSkyHanniInItsOrder() {
         String[] codes = {"en", "es", "de", "fr", "nl", "ru", "pl", "it", "uk", "pt", "tr", "sv", "zh", "ar", "ja", "hi", "bn", "ko", "vi", "id", "th", "fa", "tl", "pa", ""};
         TranslatableLanguage[] all = TranslatableLanguage.values();
-        assertEquals(codes.length, all.length, "fuenfundzwanzig Eintraege, der letzte ist Other");
+        assertEquals(codes.length, all.length, "twenty-five entries, the last is Other");
         for (int i = 0; i < codes.length; i++) assertEquals(codes[i], all[i].languageCode(), "Platz " + i + " " + all[i].name());
         assertEquals(TranslatableLanguage.ENGLISH, all[0]);
         assertEquals(TranslatableLanguage.UNKNOWN, all[all.length - 1]);
@@ -27,7 +27,7 @@ class TranslatableLanguageTest {
         Set<String> seen = new HashSet<>();
         for (TranslatableLanguage l : TranslatableLanguage.values()) {
             if (l.languageCode().isEmpty()) continue;
-            assertTrue(seen.add(l.languageCode()), "doppelt: " + l.languageCode());
+            assertTrue(seen.add(l.languageCode()), "duplicate: " + l.languageCode());
             assertTrue(TranslatableLanguage.isValidCode(l.languageCode()), l.languageCode());
         }
     }
@@ -60,12 +60,12 @@ class TranslatableLanguageTest {
 
     @Test
     void theTypedCodeWinsThenTheDropdownThenEnglish() {
-        assertEquals("fr", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, "fr"), "das Feld gewinnt");
-        assertEquals("de", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, ""), "ist das Feld leer, zaehlt die Auswahl");
+        assertEquals("fr", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, "fr"), "the field wins");
+        assertEquals("de", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, ""), "if the field is empty, the selection counts");
         assertEquals("de", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, "  "));
-        assertEquals("de", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, "de&x"), "ein Text, der kein Code ist, zaehlt nicht");
-        assertEquals("en", TranslatableLanguage.targetCode(TranslatableLanguage.UNKNOWN, ""), "Other ohne Code ist Englisch");
-        assertEquals("sw", TranslatableLanguage.targetCode(TranslatableLanguage.UNKNOWN, "sw"), "Other mit Code: der Code");
+        assertEquals("de", TranslatableLanguage.targetCode(TranslatableLanguage.GERMAN, "de&x"), "a text that is not a code does not count");
+        assertEquals("en", TranslatableLanguage.targetCode(TranslatableLanguage.UNKNOWN, ""), "Other without a code is English");
+        assertEquals("sw", TranslatableLanguage.targetCode(TranslatableLanguage.UNKNOWN, "sw"), "Other with a code: the code");
         assertEquals("en", TranslatableLanguage.targetCode(null, null));
     }
 }

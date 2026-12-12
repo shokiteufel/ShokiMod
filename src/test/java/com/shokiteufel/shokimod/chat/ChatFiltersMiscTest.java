@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat: Arachne Hider, Sack Change Hider, Hide Far Deaths, Watchdog, Event Level Up (der Block) und der Weg ins Spiel ({@code ChatFilters.hides}) -
- * die Teile, die sich etwas merken oder vom Ort abhängen.
+ * Chat: Arachne Hider, Sack Change Hider, Hide Far Deaths, Watchdog, Event Level Up (the block) and the way into the game ({@code ChatFilters.hides}) -
+ * the parts that remember something or depend on the place.
  */
 class ChatFiltersMiscTest {
 
@@ -54,9 +54,9 @@ class ChatFiltersMiscTest {
                 "Arachne used Venom Shot on you hitting you for 58 damage and infecting you with venom.",
                 "Arachne's Brood used Venom Shot on you hitting you for 19.8 damage and infecting you with venom."};
         assertChatHides(c -> c.hideArachne = true, SPIDER, venom);
-        // auch im Heiligtum
+        // also in the Sanctuary
         for (String line : venom) assertChatHides(c -> c.hideArachne = true, SPIDER.inSanctuary(), line);
-        // aber nur im Spider's Den
+        // but only in the Spider's Den
         for (String line : venom) assertChatShows(c -> c.hideArachne = true, HUB, line);
     }
 
@@ -99,7 +99,7 @@ class ChatFiltersMiscTest {
         String[] lines = {"[Sacks] +269 items. (Last 5s.)", "[Sacks] +1 item. (Last 5s.)", "[Sacks] +10,144 items, -812,640 items. (Last 10s.)",
                 "[Sacks] -3 items. (Last 5s.)"};
         assertChatHides(c -> c.hideSacksChange = true, HUB, lines);
-        // Andere Zeilen über die Säcke bleiben
+        // Other lines about the sacks stay
         assertChatShows(c -> c.hideSacksChange = true, HUB, "Moved 9 Enchanted Bone from your Sacks to your inventory.", "[Sacks] something else",
                 "Foo: [Sacks] +269 items. (Last 5s.)");
     }
@@ -115,7 +115,7 @@ class ChatFiltersMiscTest {
             c.hideSacksChange = true;
             c.onlyHideSacksChangeOnGarden = true;
         }, HUB, line);
-        // Die Beschränkung allein blendet nichts aus
+        // The restriction alone hides nothing
         assertChatShows(c -> c.onlyHideSacksChangeOnGarden = true, at("Garden"), line);
     }
 
@@ -127,13 +127,13 @@ class ChatFiltersMiscTest {
         ChatTabCategory c = chat(x -> x.hideFarDeaths = true);
         String death = " ☠ ZeroHazel was killed by Ashfang.";
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(death, c, HUB, 100_000L), "never seen");
-        // Gesehen vor fünf Sekunden: bleibt
+        // Seen five seconds ago: stays
         engine.playerSeen("ZeroHazel", 100_000L);
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(death, c, HUB, 105_000L), "seen five seconds ago");
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(death, c, HUB, 130_000L), "seen exactly 30 seconds ago");
-        // Mehr als dreißig Sekunden her: weg
+        // More than thirty seconds ago: gone
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(death, c, HUB, 130_001L), "seen 30.001 seconds ago");
-        // Ein anderer Spieler war nie da
+        // Another player was never there
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(" ☠ Someone burned to death.", c, HUB, 105_000L), "someone else");
     }
 
@@ -147,7 +147,7 @@ class ChatFiltersMiscTest {
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(" ☠ Foo was killed by Bar.", c, at("Kuudra's Hollow"), 1000L), "in Kuudra");
         assertKind(ChatVerdict.Kind.SHOW, engine.decide("Foo: ☠ Bar was killed by Baz.", c, HUB, 1000L), "player chat");
         assertKind(ChatVerdict.Kind.HIDE, engine.decide(" ☠ Foo was killed by Bar.", c, HUB, 1000L), "elsewhere");
-        // Nicht in SkyBlock (Lobby): nichts
+        // Not in SkyBlock (lobby): nothing
         assertKind(ChatVerdict.Kind.SHOW, engine.decide(" ☠ Foo was killed by Bar.", c, ChatPlace.of(false, "Unknown", false), 1000L), "not SkyBlock");
     }
 
@@ -197,12 +197,12 @@ class ChatFiltersMiscTest {
         assertKind(ChatVerdict.Kind.SHOW, run.line("Hello"), "after the limit");
     }
 
-    // ---- Event Level Up: der Block ----
+    // ---- Event Level Up: the block ----
 
     @Test
     void anEventLevelUpBlockLosesItsContentAndItsClosingLine() {
         Run run = new Run(types(f -> f.eventLevelUp = true), HUB);
-        // Die obere Linie bleibt: Man kann sie noch nicht von der eines fremden Blocks unterscheiden
+        // The upper line stays: it cannot yet be told apart from that of an unrelated block
         assertKind(ChatVerdict.Kind.SHOW, run.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.HIDE, run.line("           # LEVEL UP! #"), "head");
         assertKind(ChatVerdict.Kind.HIDE, run.line("     You are now Event Level 5!"), "level");
@@ -223,13 +223,13 @@ class ChatFiltersMiscTest {
     void longLinesAreLeftAloneWhenNothingWantsThem() {
         Run run = new Run(new ChatTabCategory(), SPIDER);
         assertKind(ChatVerdict.Kind.SHOW, run.line(WRAP), "off");
-        // Auch eine 63 Zeichen lange Linie ist keine
+        // A line 63 characters long is not one either
         assertFalse(WrapperBlocks.isWrapper("▬".repeat(63)));
         assertFalse(WrapperBlocks.isWrapper("-".repeat(64)));
         assertTrue(WrapperBlocks.isWrapper(WRAP));
     }
 
-    // ---- der Weg ins Spiel ----
+    // ---- the way into the game ----
 
     @Test
     void theWayIntoTheGameCostsNothingWhileEverythingIsOff() {

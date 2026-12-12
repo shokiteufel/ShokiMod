@@ -24,7 +24,7 @@ public final class DojoBlocks {
     public static void init() {
         PaketBus.abonnieren(ClientboundBlockUpdatePacket.class, PaketPhase.VOR, "Dojo Block",
                 (p, k) -> update(p.getPos(), p.getBlockState()));
-        PaketBus.abonnieren(ClientboundSectionBlocksUpdatePacket.class, PaketPhase.VOR, "Dojo Bloecke", (p, k) -> {
+        PaketBus.abonnieren(ClientboundSectionBlocksUpdatePacket.class, PaketPhase.VOR, "Dojo blocks", (p, k) -> {
             if (!FeatureGate.dojo()) return;
             p.runUpdates(DojoBlocks::update);
         });

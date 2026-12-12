@@ -15,21 +15,21 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Zeile als Stücke mit Stil: einlesen, den Text mit Farbcodes zurückgeben, umschreiben - und dabei Klick und Hover behalten. */
+/** The line as pieces with style: read in, return the text with colour codes, rewrite - and keep click and hover while doing so. */
 class StyledTextTest {
 
     @Test
     void legacyTextIsReadAndWrittenBackInNormalForm() {
         StyledText t = StyledText.ofLegacy("§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168%)");
         assertEquals("PET DROP! Baby Yeti (+168%)", t.plain());
-        // Ein Code steht nur, wo sich der Stil ändert; eine Farbe löscht die Formate davor von selbst
+        // A code appears only where the style changes; a colour clears the formats before it by itself
         assertEquals("§6§lPET DROP! §5Baby Yeti §b(+168%)", t.legacy());
     }
 
     @Test
     void aResetBetweenTwoStylesIsKeptWhereTheNextStyleHasNoColour() {
         assertEquals("§lbold§r plain", StyledText.ofLegacy("§lbold§r plain").legacy());
-        // Ein Format kommt dazu: ohne Farbe geht ein Zurücksetzen voraus, danach stehen beide Formate
+        // A format is added: without a colour a reset comes first, after it both formats are there
         assertEquals("§lbold§r§l§oitalic", StyledText.ofLegacy("§lbold§oitalic").legacy());
         assertEquals("§aone §rtwo", StyledText.ofLegacy("§aone §rtwo").legacy());
     }
@@ -45,7 +45,7 @@ class StyledTextTest {
 
     @Test
     void aCodeInsideThePartOfAComponentBecomesAStyle() {
-        // Hypixel schreibt manchmal das Zeichen selbst in den Text
+        // Hypixel sometimes writes the character itself into the text
         StyledText t = StyledText.of(Component.literal("§aGreen §cRed"));
         assertEquals("Green Red", t.plain());
         assertEquals("§aGreen §cRed", t.legacy());
@@ -58,7 +58,7 @@ class StyledTextTest {
                 .append(Component.literal("c").withStyle(ChatFormatting.GREEN));
         StyledText t = StyledText.of(root);
         assertEquals("a b c", t.plain());
-        // Die Teile erben vom Kopf (rot), nicht voneinander: der zweite ist rot und fett, der dritte grün ohne Fett
+        // The parts inherit from the head (red), not from each other: the second is red and bold, the third green without bold
         assertEquals("§ca §c§lb §ac", t.legacy());
     }
 
@@ -73,7 +73,7 @@ class StyledTextTest {
         Style style = changed.styleAt(4);
         assertEquals("/pay", ((ClickEvent.RunCommand) style.getClickEvent()).command());
         assertNotNull(style.getHoverEvent());
-        // Und in der fertigen Komponente
+        // And in the finished component
         MutableComponent back = changed.toComponent();
         assertEquals("Pay 5k coins", back.getString());
         assertEquals("/pay", ((ClickEvent.RunCommand) changed.firstClick()).command());
@@ -132,7 +132,7 @@ class StyledTextTest {
     void theIncomingLineFallsBackToPlainTextWhenTheComponentDiffers() {
         Component c = Chat2Support.component("§aHello");
         assertEquals("§aHello", new Incoming("Hello", c).styled().legacy());
-        // Weicht der Klartext ab (oder fehlt die Komponente), gibt es keinen Stil
+        // If the plain text differs (or the component is missing), there is no style
         assertEquals("Other", new Incoming("Other", c).styled().legacy());
         assertEquals("Hello", new Incoming("Hello", null).styled().legacy());
     }

@@ -1,6 +1,6 @@
 package com.shokiteufel.shokimod.paket;
 
-/** Macht den Zurücksetzer des Busses für Tests in anderen Paketen erreichbar (er ist bewusst nicht öffentlich). */
+/** Makes the bus's resetter reachable for tests in other packages (it is deliberately not public). */
 public final class PaketTestHilfe {
     private PaketTestHilfe() {
     }

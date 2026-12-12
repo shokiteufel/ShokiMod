@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Familien der Zeilen, die eine Ware mit Menge melden - so, wie sie in Schiggys Aufnahmen vom 09.11. standen (rund neun Stunden Chat,
- * 68 verschiedene Vorlagen mit Menge und Beute-Wort; alle Familien sind hier).
+ * The families of the lines that report an item with an amount - just as they were in Schiggy's recordings of 09.11. (about nine hours of chat,
+ * 68 different templates with an amount and a loot word; all families are here).
  */
 class ZeilenFundeTest {
 
-    /** Jede einfache Ware ist "bekannt"; eine Aufzählung ("A x2 and B") ist es nicht - wie bei der echten Warenliste */
+    /** Every simple item is "known"; an enumeration ("A x2 and B") is not - as with the real item list */
     private static final Predicate<String> ALLES = n -> !n.contains(" and ") && !n.contains(", ");
     private static final Predicate<String> NUR_SLOW_AND_GROOVY = Set.of("Slow and Groovy Vinyl")::contains;
 
@@ -48,12 +48,12 @@ class ZeilenFundeTest {
         assertEquals(List.of(new Anspruch("Honeycomb", 30)),
                 ZeilenFunde.lesen("HIVE! You found Honeycomb x30 and Honeybuzz Shard!", ALLES));
         assertTrue(ZeilenFunde.lesen("You caught x3 Honeybuzz Shards!", ALLES).isEmpty());
-        assertTrue(ZeilenFunde.lesen("CHARM! You charmed the Ghost and received 3 Ghost Shards!", ALLES).isEmpty(), "der Shard-Weg hat sie schon");
+        assertTrue(ZeilenFunde.lesen("CHARM! You charmed the Ghost and received 3 Ghost Shards!", ALLES).isEmpty(), "the shard path already has it");
     }
 
     @Test
     void theSafariCaptureNamesAnAnimalAndAShardButNoGood() {
-        // Ohne die Ausnahme las "and" die Zeile in "Bloodbat" und "gained 2x ... Shard" auf, und "Bloodbat" wäre ein Anspruch geworden
+        // Without the exception, "and" split the line into "Bloodbat" and "gained 2x ... Shard", and "Bloodbat" would have become a claim
         assertTrue(ZeilenFunde.lesen("CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard! (3)", ALLES).isEmpty());
     }
 
@@ -69,7 +69,7 @@ class ZeilenFundeTest {
 
     @Test
     void aPrivateUseSymbolInFrontOfTheShoutDoesNotHideTheLine() {
-        // So steht es im Mitschnitt: vor "GOOD CATCH!" liegt U+E025
+        // This is how it appears in the capture: before "GOOD CATCH!" there is U+E025
         assertEquals(List.of(new Anspruch("Sponge", 16)), ZeilenFunde.lesen(" GOOD CATCH! You caught a Sponge x16!", ALLES));
     }
 
@@ -87,7 +87,7 @@ class ZeilenFundeTest {
     @Test
     void linesWithoutAWareAreIgnored() {
         assertTrue(ZeilenFunde.lesen("You earned 108 GEXP from playing SkyBlock!", ALLES).isEmpty());
-        assertTrue(ZeilenFunde.lesen("RARE DROP! Volta (+487  Magic Find)", ALLES).isEmpty(), "die Drop-Zeile hat ihren eigenen Weg");
+        assertTrue(ZeilenFunde.lesen("RARE DROP! Volta (+487  Magic Find)", ALLES).isEmpty(), "the drop line has its own path");
         assertTrue(ZeilenFunde.lesen("You released all Pests from Trap #2!", ALLES).isEmpty());
         assertTrue(ZeilenFunde.lesen("", ALLES).isEmpty());
         assertTrue(ZeilenFunde.lesen(null, ALLES).isEmpty());

@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Inventory (2.4.13): von Haus aus aus, speichern und laden, eine Datei von vorher. */
+/** Inventory (2.4.13): off by default, saving and loading, a file from before. */
 class ModConfigInventoryTest {
 
     @Test
@@ -31,7 +31,7 @@ class ModConfigInventoryTest {
             ModConfig c = new ModConfig();
             c.inventory.bazaarAuction.bazaar.orderPrices = true;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.bazaarHelpers(), "auch die Preiszeilen allein brauchen den Ort");
+            assertTrue(FeatureGate.bazaarHelpers(), "the price lines alone also need the location");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -45,9 +45,9 @@ class ModConfigInventoryTest {
             ModConfig.INSTANCE = c;
             assertFalse(FeatureGate.bazaarHelpers());
             c.inventory.bazaarAuction.bazaar.orderIcons = true;
-            assertTrue(FeatureGate.bazaarHelpers(), "Order icons allein lesen das Fenster");
+            assertTrue(FeatureGate.bazaarHelpers(), "Order icons alone read the window");
             c.update263.enabled = false;
-            assertFalse(FeatureGate.bazaarHelpers(), "mit dem 26.3-Schalter aus nicht");
+            assertFalse(FeatureGate.bazaarHelpers(), "not with the 26.3 switch off");
         } finally {
             ModConfig.INSTANCE = saved;
         }

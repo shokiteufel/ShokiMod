@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein verbrauchter Köder zählt zum Preis des Sofortkaufs (User 10.12.: "Köder als Insta-Buy-Preis rechnen"). Der Sofortverkauf taugt bei Ködern nicht: Rare Bait brachte 0,9
- * Coins, ein neuer kostet rund 3.000.
+ * A used bait counts at the instant buy price (user 10.12.: "count bait at the insta-buy price"). The instant sell price is no good for bait: Rare Bait brought 0.9
+ * coins, a new one costs about 3,000.
  */
 class BaitBuyPriceTest {
 
@@ -21,21 +21,21 @@ class BaitBuyPriceTest {
 
     @Test
     void gefundenerKoederZaehltZumVerkaufspreis() {
-        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", 3, false), "ein Fund (Menge über null) ist ein Plus");
+        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", 3, false), "a find (amount above zero) is a plus");
         assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", 0, false));
-        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", 1, false), "auch die Abfrage ohne Menge");
+        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", 1, false), "also the query without an amount");
     }
 
     @Test
     void eineEigeneVerkaufsartDesUsersBleibt() {
-        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", -12, true), "Items-Liste: Sell Order, NPC Sell oder Custom gelten");
+        assertFalse(ProfitTracker.valueAtBuyPrice("RARE_BAIT", -12, true), "Items list: Sell Order, NPC Sell or Custom apply");
     }
 
     @Test
     void nurKoederUndKeineAndereWare() {
         assertFalse(ProfitTracker.valueAtBuyPrice("ENCHANTED_DIAMOND", -5, false));
-        assertFalse(ProfitTracker.valueAtBuyPrice("UMBER_KEY", -1, false), "Schlüssel haben ihren eigenen Weg");
-        assertFalse(ProfitTracker.valueAtBuyPrice("BAIT_RING", -1, false), "Bait Ring ist kein Köder");
+        assertFalse(ProfitTracker.valueAtBuyPrice("UMBER_KEY", -1, false), "keys have their own path");
+        assertFalse(ProfitTracker.valueAtBuyPrice("BAIT_RING", -1, false), "Bait Ring is not a bait");
         assertFalse(ProfitTracker.valueAtBuyPrice("LARGE_BAIT_SACK", -1, false));
         assertFalse(ProfitTracker.valueAtBuyPrice(null, -1, false));
     }

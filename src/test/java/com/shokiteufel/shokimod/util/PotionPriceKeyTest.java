@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Trank bekommt einen Preis: Die Auktionsliste führt ihn als {@code HARVEST_HARBINGER_POTION_5}, die Kennung aus den Daten des Stapels lautet
- * {@code POTION_HARVEST_HARBINGER;5} - ohne die Umrechnung fand kein Preis und keine Suche den Harvest Harbinger V Potion (Meldung des Users, 10.12.).
+ * A potion gets a price: The auction list carries it as {@code HARVEST_HARBINGER_POTION_5}, the ID from the stack's data is
+ * {@code POTION_HARVEST_HARBINGER;5} - without the conversion no price and no search found the Harvest Harbinger V Potion (user report, 10.12.).
  */
 class PotionPriceKeyTest {
 
@@ -55,8 +55,8 @@ class PotionPriceKeyTest {
     void dieAuktionsformStehtAnErsterStelle() {
         List<String> candidates = SkyBlockItems.priceCandidates("POTION_HARVEST_HARBINGER;5");
         assertEquals("HARVEST_HARBINGER_POTION_5", candidates.get(0));
-        assertTrue(candidates.contains("POTION_HARVEST_HARBINGER;5"), "die eigene Kennung bleibt Kandidat");
-        assertTrue(candidates.contains("POTION_HARVEST_HARBINGER"), "und der Stamm ohne Stufe");
+        assertTrue(candidates.contains("POTION_HARVEST_HARBINGER;5"), "the own ID remains a candidate");
+        assertTrue(candidates.contains("POTION_HARVEST_HARBINGER"), "and the stem without a level");
     }
 
     @Test
@@ -67,10 +67,10 @@ class PotionPriceKeyTest {
 
     @Test
     void keinTrankIstKeinPet() {
-        // "POTION_X;5" passt auf die Form eines Pets mit Seltenheit 5, ist aber keins
+        // "POTION_X;5" matches the form of a pet with rarity 5, but is not one
         assertTrue(SkyBlockItems.priceCandidates("POTION_HARVEST_HARBINGER;5").stream().noneMatch(c -> c.startsWith("LVL_")));
         assertNull(SkyBlockItems.petAuctionKey("POTION_HARVEST_HARBINGER;5"));
-        // ein echtes Pet gibt seinen Schlüssel weiter
+        // a real pet passes its key on
         assertEquals("LVL_1_MYTHIC_ENDERMITE", SkyBlockItems.petAuctionKey("ENDERMITE;5"));
     }
 

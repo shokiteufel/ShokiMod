@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
-/** Search overlay: das Lesen der vier Zeilen eines Schildes (der Rest braucht das Spiel) */
+/** Search overlay: reading the four lines of a sign (the rest needs the game) */
 class SearchOverlayTest {
 
     @Test

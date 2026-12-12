@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Wunsch des Users (18.11.): der Aura-Zeitgeber aus Riccio Fishing Utils, unter Fishing > Frozen Blaze.
+ * Requested by the user (18.11.): the aura timer from Riccio Fishing Utils, under Fishing > Frozen Blaze.
  *
- * Die Regel (von dort): Die Aura braucht Bewegung des Blicks UND des Körpers, je innerhalb von dreißig Sekunden; die Restzeit ist die
- * kürzere der beiden. Beim Anlegen des Sets beginnen beide Uhren von vorn.
+ * The rule (from there): the aura needs movement of the view AND of the body, each within thirty seconds; the remaining time is the
+ * shorter of the two. When the set is put on, both clocks start over.
  */
 class FrozenBlazeAuraTest {
 
@@ -21,7 +21,7 @@ class FrozenBlazeAuraTest {
         FrozenBlaze.auraReset();
     }
 
-    /** Das Set anlegen und einmal stehen: beide Uhren stehen auf T0 */
+    /** Put the set on and stand once: both clocks are at T0 */
     private static void putOn() {
         FrozenBlaze.observe(true, false, 10f, 20f, 1.0, 64.0, 2.0, T0);
     }
@@ -36,7 +36,7 @@ class FrozenBlazeAuraTest {
         assertEquals(30 * S, left(T0));
         assertEquals(20 * S, left(T0 + 10 * S));
         assertEquals(0L, left(T0 + 30 * S));
-        assertEquals(0L, left(T0 + 90 * S), "nie unter null");
+        assertEquals(0L, left(T0 + 90 * S), "never below zero");
     }
 
     @Test
@@ -50,10 +50,10 @@ class FrozenBlazeAuraTest {
     @Test
     void movingOnlyTheViewIsNotEnough() {
         putOn();
-        // Nach zwanzig Sekunden nur die Maus: die Körper-Uhr läuft weiter
+        // After twenty seconds only the mouse: the body clock keeps running
         FrozenBlaze.observe(true, true, 11f, 20f, 1.0, 64.0, 2.0, T0 + 20 * S);
         assertEquals(10 * S, left(T0 + 20 * S));
-        // Wer die ganze Zeit nur schaut, verliert die Aura nach dreißig Sekunden trotzdem
+        // Whoever only looks the whole time still loses the aura after thirty seconds
         for (long t = 21; t <= 40; t++) FrozenBlaze.observe(true, true, 11f + t, 20f, 1.0, 64.0, 2.0, T0 + t * S);
         assertEquals(0L, left(T0 + 40 * S));
     }
@@ -70,14 +70,14 @@ class FrozenBlazeAuraTest {
     @Test
     void jumpingChangesTheBodyAndThePitchChangesTheView() {
         putOn();
-        // Höhe zählt als Bewegung des Körpers, die Neigung als Bewegung des Blicks
+        // Height counts as movement of the body, pitch as movement of the view
         FrozenBlaze.observe(true, true, 10f, 25f, 1.0, 65.0, 2.0, T0 + 12 * S);
         assertEquals(30 * S, left(T0 + 12 * S));
     }
 
     @Test
     void thePositionOfTheFirstTickIsOnlyRemembered() {
-        // Ohne vorige Stellung gibt es nichts zu vergleichen: der erste Tick zählt nicht als Bewegung
+        // Without a previous position there is nothing to compare: the first tick does not count as movement
         FrozenBlaze.observe(false, false, 10f, 20f, 1.0, 64.0, 2.0, T0);
         assertEquals(0L, FrozenBlaze.lookedAtForTests());
         assertEquals(0L, FrozenBlaze.movedAtForTests());
@@ -86,7 +86,7 @@ class FrozenBlazeAuraTest {
     @Test
     void takingTheSetOffAndOnAgainRefreshesBothClocks() {
         putOn();
-        // Zwanzig Sekunden stehen, Set aus (die Uhren laufen unbeachtet weiter), nach 40 Sekunden wieder an
+        // Stand for twenty seconds, set off (the clocks keep running unnoticed), on again after 40 seconds
         FrozenBlaze.observe(false, true, 10f, 20f, 1.0, 64.0, 2.0, T0 + 20 * S);
         FrozenBlaze.observe(true, false, 10f, 20f, 1.0, 64.0, 2.0, T0 + 40 * S);
         assertEquals(30 * S, left(T0 + 40 * S));
@@ -104,7 +104,7 @@ class FrozenBlazeAuraTest {
 
     @Test
     void theClockNeverShowsMoreThanThirtySeconds() {
-        // Eine Uhr, die einmal rückwärts springt, darf keine Restzeit über dreißig Sekunden ergeben
+        // A clock that jumps backwards once must not yield a remaining time of more than thirty seconds
         assertEquals(30 * S, FrozenBlaze.auraLeftMillis(T0 - 5 * S, T0, T0));
     }
 }

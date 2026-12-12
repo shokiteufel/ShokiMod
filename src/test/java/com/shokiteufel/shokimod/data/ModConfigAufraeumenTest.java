@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 2.4.15: der Hunting Tracker und die Kategorie Collections (mit dem Collection Tracker) sind weg, "Profit" heißt "Profit Tracker", und der
- * Bazaar-Handel (Steuer, Handel je Tag) wohnt unter Inventory statt in einem eigenen Reiter oben.
+ * 2.4.15: the Hunting Tracker and the Collections category (with the Collection Tracker) are gone, "Profit" is called "Profit Tracker", and the
+ * Bazaar trading (tax, trades per day) lives under Inventory instead of in a tab of its own at the top.
  */
 class ModConfigAufraeumenTest {
 
@@ -27,7 +27,7 @@ class ModConfigAufraeumenTest {
         return c == null ? null : c.name();
     }
 
-    /** Der Name eines Ordners (Accordion): steht im Eintrag, nicht im Reiter */
+    /** The name of a folder (accordion): is in the entry, not in the tab */
     private static String ordnerName(Class<?> in, String feld) throws Exception {
         ConfigOption o = in.getField(feld).getAnnotation(ConfigOption.class);
         return o == null ? null : o.name();
@@ -57,18 +57,18 @@ class ModConfigAufraeumenTest {
 
     @Test
     void theBazaarFlipsAreASubTabOfInventoryAndNoTabOnTop() throws Exception {
-        assertNull(kategorieName(ModConfig.class, "bazaar"), "oben gibt es keinen Reiter Bazaar mehr");
-        // Seit 2.11.9 sind beide Ordner im Unter-Reiter Bazaar / Auction House (kein eigener Unter-Reiter mehr)
+        assertNull(kategorieName(ModConfig.class, "bazaar"), "there is no Bazaar tab at the top any more");
+        // Since 2.11.9 both folders are in the Bazaar / Auction House sub-tab (no sub-tab of their own any more)
         assertEquals("Bazaar / Auction House", kategorieName(ModConfig.InventoryCategory.class, "bazaarAuction"));
-        assertNull(kategorieName(ModConfig.BazaarAuctionCategory.class, "flips"), "ein Ordner, kein Reiter");
+        assertNull(kategorieName(ModConfig.BazaarAuctionCategory.class, "flips"), "a folder, not a tab");
         assertEquals("Bazaar flips", ordnerName(ModConfig.BazaarAuctionCategory.class, "flips"));
-        assertEquals("Bazaar", ordnerName(ModConfig.BazaarAuctionCategory.class, "bazaar"), "die Hilfen im Basar heissen weiter Bazaar");
+        assertEquals("Bazaar", ordnerName(ModConfig.BazaarAuctionCategory.class, "bazaar"), "the helpers in the Bazaar are still called Bazaar");
     }
 
     @Test
     void aFreshConfigCarriesTheFlipsInInventory() {
         ModConfig c = new ModConfig();
-        assertNull(c.bazaar, "das alte Feld ist nur zum Uebernehmen da");
+        assertNull(c.bazaar, "the old field is only there for taking over");
         assertEquals(ModConfig.SellTax.PLAIN, c.inventory.bazaarAuction.flips.tax);
         assertEquals(1000f, c.inventory.bazaarAuction.flips.minPerDay);
     }
@@ -81,15 +81,15 @@ class ModConfigAufraeumenTest {
         assertEquals(ModConfig.SellTax.COMMUNITY, loaded.inventory.bazaarAuction.flips.tax);
         assertEquals(2500f, loaded.inventory.bazaarAuction.flips.minPerDay);
         assertNull(loaded.bazaar);
-        assertFalse(ModConfig.migrateBazaarFlips(loaded), "ein zweiter Lauf findet nichts mehr");
+        assertFalse(ModConfig.migrateBazaarFlips(loaded), "a second run finds nothing any more");
         JsonObject root = JsonParser.parseString(ModConfig.GSON.toJson(loaded)).getAsJsonObject();
-        assertFalse(root.has("bazaar"), "oben wird nichts mehr geschrieben");
+        assertFalse(root.has("bazaar"), "nothing is written at the top any more");
         assertEquals("COMMUNITY", root.getAsJsonObject("inventory").getAsJsonObject("bazaarAuction").getAsJsonObject("flips").get("tax").getAsString());
     }
 
     @Test
     void aFileWithTheFlipsAlreadyInInventoryIsLeftAlone() {
-        // Eine Datei von vor 2.11.9 trägt die Flips noch in inventory.flips: Sie zieht mit den anderen in den Unter-Reiter um
+        // A file from before 2.11.9 still carries the flips in inventory.flips: they move with the others into the sub-tab
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"flips\":{\"tax\":\"FLIPPER\",\"minPerDay\":300.0}}}", ModConfig.class);
         assertFalse(ModConfig.migrateBazaarFlips(loaded));
         assertTrue(ModConfig.migrateInventoryGroups(loaded));
@@ -113,7 +113,7 @@ class ModConfigAufraeumenTest {
         String old = "{\"hunting\":{\"tracker\":{\"enabled\":true,\"counts\":{\"SHARD_X\":3}}},"
                 + "\"collections\":{\"tracker\":{\"enabled\":true,\"gains\":{\"WHEAT\":9}}}}";
         ModConfig loaded = ModConfig.GSON.fromJson(old, ModConfig.class);
-        assertNotNull(loaded.hunting.fusion, "die Fusions bleiben");
+        assertNotNull(loaded.hunting.fusion, "the fusions stay");
         JsonObject root = JsonParser.parseString(ModConfig.GSON.toJson(loaded)).getAsJsonObject();
         assertFalse(root.has("collections"));
         assertFalse(root.getAsJsonObject("hunting").has("tracker"));

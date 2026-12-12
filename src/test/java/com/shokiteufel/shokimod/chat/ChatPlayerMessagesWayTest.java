@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4): Player Messages und Translator im Chat-Weg ({@link ChatFilterEngine#decide}): wann eine Zeile ersetzt wird, wann sie bleibt, und was der Klick trägt.
+ * Chat (part 4): Player Messages and Translator in the chat path ({@link ChatFilterEngine#decide}): when a line is replaced, when it stays, and what the click carries.
  */
 class ChatPlayerMessagesWayTest {
 
@@ -75,13 +75,13 @@ class ChatPlayerMessagesWayTest {
     void theLineIsRewrittenInSkyBlockOnly() {
         ChatTabCategory c = config(ChatPlayerMessagesWayTest::reversed);
         assertEquals(normal("§b[MVP§d+§b] lrg89§r §8[§6290§8]§f: a"), replaced(decide(RANKED, c, SKYBLOCK)).legacy());
-        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, ChatPlace.of(false, "Hub", false)).kind(), "ausserhalb von SkyBlock bleibt jede Zeile");
+        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, ChatPlace.of(false, "Hub", false)).kind(), "outside of SkyBlock every line stays");
     }
 
     @Test
     void aLineThatLooksTheSameStays() {
         ChatTabCategory c = config(x -> x.playerMessages.enable = true);
-        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, SKYBLOCK).kind(), "die Vorgabe von SkyHanni laesst eine gewoehnliche Zeile, wie sie ist");
+        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, SKYBLOCK).kind(), "SkyHanni's default leaves an ordinary line as it is");
     }
 
     @Test
@@ -90,17 +90,17 @@ class ChatPlayerMessagesWayTest {
         ChatTabCategory c = config(ChatPlayerMessagesWayTest::reversed);
         StyledText out = replaced(decide("§8[§6290§8] §b[MVP§d+§b] lrg89§r: hi", c, me));
         assertEquals("[MVP+] lrg89 [290]: hi", out.plain());
-        // Wer der Spieler nicht ist, dessen Zeile ohne Farbcode ist keine Spielerzeile
+        // If you are not the player, their line without a colour code is not a player line
         assertEquals(ChatVerdict.Kind.SHOW, decide("§8[§6290§8] §b[MVP§d+§b] lrg89§r: hi", c, new Chat4Support.Place("Hub").own("other")).kind());
     }
 
-    // ---- der Rang-Verberger ----
+    // ---- the rank hider ----
 
     @Test
     void theRankHiderAloneChangesOtherLinesButNotPlayerChat() {
         ChatTabCategory c = config(x -> x.playerMessages.playerRankHider = true);
         assertEquals(normal("§aFriend > §bBob §ejoined."), replaced(decide("§aFriend > §b[MVP§c+§b] Bob §ejoined.", c, SKYBLOCK)).legacy());
-        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, SKYBLOCK).kind(), "eine Spielerzeile fasst er nur mit Enable Chat Formatting an");
+        assertEquals(ChatVerdict.Kind.SHOW, decide(RANKED, c, SKYBLOCK).kind(), "it only touches a player line with Enable Chat Formatting on");
         assertEquals(ChatVerdict.Kind.SHOW, decide("§9Party §8> §b[MVP§d+§b] lrg89§f: peee", c, SKYBLOCK).kind());
     }
 
@@ -113,7 +113,7 @@ class ChatPlayerMessagesWayTest {
         assertEquals(normal("§8[§6290§8]§r §blrg89§f: a"), replaced(decide(RANKED, c, SKYBLOCK)).legacy());
     }
 
-    // ---- der Klick zum Übersetzen ----
+    // ---- the click to translate ----
 
     private static int numberIn(StyledText line) {
         ClickEvent click = line.firstClick();
@@ -127,8 +127,8 @@ class ChatPlayerMessagesWayTest {
     void aPlayerLineGetsTheClickAndTheTextIsRemembered() {
         ChatTabCategory c = config(x -> x.translator.translateOnClick = true);
         StyledText out = replaced(decide("[58] §7nea89o§7: haiiiii", c, SKYBLOCK));
-        assertEquals("[58] nea89o: haiiiii", out.plain(), "der Text der Zeile bleibt");
-        assertEquals("haiiiii", TranslateLines.get(numberIn(out)), "gemerkt wird nur die Nachricht");
+        assertEquals("[58] nea89o: haiiiii", out.plain(), "the text of the line stays");
+        assertEquals("haiiiii", TranslateLines.get(numberIn(out)), "only the message is remembered");
     }
 
     @Test
@@ -140,7 +140,7 @@ class ChatPlayerMessagesWayTest {
             assertNotNull(out.firstClick(), l);
         }
         assertEquals(ChatVerdict.Kind.SHOW,
-                decide("§b[MVP§c+§b] hannibal2§f§7 is holding §8[§6Heroic Aspect of the Void§8]", c, SKYBLOCK).kind(), "eine /show-Zeile wird nicht uebersetzt");
+                decide("§b[MVP§c+§b] hannibal2§f§7 is holding §8[§6Heroic Aspect of the Void§8]", c, SKYBLOCK).kind(), "a /show line is not translated");
     }
 
     @Test
@@ -155,7 +155,7 @@ class ChatPlayerMessagesWayTest {
         ChatTabCategory c = config(x -> x.translator.translateOnClick = true);
         StyledText mine = line(RANKED).withEvents(new ClickEvent.RunCommand("/other"), null);
         assertEquals(ChatVerdict.Kind.SHOW, decide(mine, c, SKYBLOCK).kind());
-        // und nichts wurde gemerkt
+        // and nothing was remembered
         assertNull(TranslateLines.get(0));
     }
 
@@ -172,7 +172,7 @@ class ChatPlayerMessagesWayTest {
 
     @Test
     void theSwitchesKeepTheirOwnEffects() {
-        // Der Klick allein ändert den Text nicht; das Umbauen allein hängt keinen Klick an
+        // The click alone does not change the text; rebuilding alone does not attach a click
         StyledText clickOnly = replaced(decide(RANKED, config(x -> x.translator.translateOnClick = true), SKYBLOCK));
         assertEquals(line(RANKED).plain(), clickOnly.plain());
         StyledText formatOnly = replaced(decide(RANKED, config(ChatPlayerMessagesWayTest::reversed), SKYBLOCK));
@@ -180,7 +180,7 @@ class ChatPlayerMessagesWayTest {
         assertFalse(formatOnly.plain().equals(line(RANKED).plain()));
     }
 
-    // ---- die Schalter melden sich an ----
+    // ---- the switches register themselves ----
 
     @Test
     void theSwitchesTurnOnTheRewritePath() {
@@ -188,7 +188,7 @@ class ChatPlayerMessagesWayTest {
         assertTrue(config(x -> x.playerMessages.enable = true).anyRewrite());
         assertTrue(config(x -> x.playerMessages.playerRankHider = true).anyRewrite());
         assertTrue(config(x -> x.translator.translateOnClick = true).anyRewrite());
-        // Die Schalter allein, ohne Hauptschalter, tun nichts
+        // The switches alone, without the main switch, do nothing
         assertFalse(config(x -> x.playerMessages.sameChatColor = true).anyRewrite());
         assertFalse(config(x -> x.playerMessages.chatFilter = true).anyRewrite());
         assertFalse(config(x -> x.playerMessages.hideLevelBrackets = true).anyRewrite());

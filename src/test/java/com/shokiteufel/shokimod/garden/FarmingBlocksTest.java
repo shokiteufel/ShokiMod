@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Ernteblöcke und Farming-Werkzeuge für das Farming HUD (Listen von SkyHanni und Skyblocker) */
+/** Crop blocks and farming tools for the Farming HUD (lists from SkyHanni and Skyblocker) */
 class FarmingBlocksTest {
 
     @Test
@@ -31,7 +31,7 @@ class FarmingBlocksTest {
         assertFalse(FarmingBlocks.counts("potatoes", 0));
         assertFalse(FarmingBlocks.counts("nether_wart", 0));
         assertFalse(FarmingBlocks.counts("cocoa", 0));
-        assertTrue(FarmingBlocks.counts("sugar_cane", 0), "waechst in die Hoehe: auch das unterste Stueck wird geerntet");
+        assertTrue(FarmingBlocks.counts("sugar_cane", 0), "grows upwards: the bottom piece is harvested too");
         assertTrue(FarmingBlocks.counts("cactus", 0));
     }
 

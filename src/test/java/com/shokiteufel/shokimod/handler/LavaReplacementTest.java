@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava to Water, die Fassung von SkyHanni (1.12.2026, Wunsch des Users: "in normalen Bereich das Lava to Water von SH kopieren"): wann sie gilt (SkyBlock, Schalter, überall oder
- * auf den gewählten Inseln), welches Modell sie liefert (das von Wasser in der undurchsichtigen Schicht) und wann der Tick neu bauen lässt (auch beim Wechsel der Welt und der Insel).
+ * Fishing > Lava to Water, SkyHanni's version (1.12.2026, request of the user: "copy SH's Lava to Water into the normal section"): when it applies (SkyBlock, switch, everywhere or
+ * on the selected islands), which model it delivers (that of water in the opaque layer) and when the tick has a rebuild done (also on a change of world and island).
  */
 class LavaReplacementTest {
 
@@ -33,12 +33,12 @@ class LavaReplacementTest {
 
     private static final List<LavaIsland> NONE = List.of();
 
-    // ------------------------------------------------------------------ wann sie gilt
+    // ------------------------------------------------------------------ when it applies
 
     @Test
     void itNeverAppliesOutsideSkyBlockOrWithTheSwitchOff() {
-        assertFalse(LavaFishing.opaqueFor(false, true, true, NONE, "Crimson Isle"), "nicht in SkyBlock");
-        assertFalse(LavaFishing.opaqueFor(true, false, true, NONE, "Crimson Isle"), "Schalter aus");
+        assertFalse(LavaFishing.opaqueFor(false, true, true, NONE, "Crimson Isle"), "not in SkyBlock");
+        assertFalse(LavaFishing.opaqueFor(true, false, true, NONE, "Crimson Isle"), "switch off");
         assertFalse(LavaFishing.opaqueFor(false, false, true, NONE, "Crimson Isle"));
     }
 
@@ -55,7 +55,7 @@ class LavaReplacementTest {
         assertTrue(LavaFishing.opaqueFor(true, true, false, crimson, "Crimson Isle"));
         assertFalse(LavaFishing.opaqueFor(true, true, false, crimson, "Hub"));
         assertFalse(LavaFishing.opaqueFor(true, true, false, crimson, "Dungeons"));
-        assertFalse(LavaFishing.opaqueFor(true, true, false, NONE, "Crimson Isle"), "keine Insel gewaehlt: nirgends");
+        assertFalse(LavaFishing.opaqueFor(true, true, false, NONE, "Crimson Isle"), "no island selected: nowhere");
         assertFalse(LavaFishing.opaqueFor(true, true, false, null, "Crimson Isle"));
     }
 
@@ -75,7 +75,7 @@ class LavaReplacementTest {
         assertFalse(LavaFishing.opaqueFor(true, true, false, two, "Crimson Isle"));
     }
 
-    // ------------------------------------------------------------------ die Inseln beim Namen der Gebietszeile
+    // ------------------------------------------------------------------ the islands by the name of the area line
 
     @Test
     void theIslandsAreReadFromBothSpellingsOfTheAreaLine() {
@@ -95,17 +95,17 @@ class LavaReplacementTest {
 
     @Test
     void anotherIslandOrAHubOfTheSameNameIsNoMatch() {
-        assertFalse(LavaFishing.inIsland(LavaIsland.DUNGEONS, "Dungeon Hub"), "die Lobby der Dungeons ist kein Dungeon");
+        assertFalse(LavaFishing.inIsland(LavaIsland.DUNGEONS, "Dungeon Hub"), "the Dungeons lobby is not a dungeon");
         assertFalse(LavaFishing.inIsland(LavaIsland.CRIMSON_ISLE, "Dwarven Mines"));
         assertFalse(LavaFishing.inIsland(LavaIsland.KUUDRA, "Crimson Isle"));
         assertFalse(LavaFishing.inIsland(null, "Crimson Isle"));
         assertFalse(LavaFishing.inIsland(LavaIsland.KUUDRA, null));
     }
 
-    // ------------------------------------------------------------------ das Modell
+    // ------------------------------------------------------------------ the model
 
     private static FluidModel model() {
-        // Die Teile sind für den Austausch der Schicht gleichgültig, solange sie unverändert übernommen werden
+        // The parts do not matter for swapping the layer, as long as they are taken over unchanged
         return new FluidModel(null, null, null, null, null);
     }
 
@@ -114,11 +114,11 @@ class LavaReplacementTest {
         FluidModel water = model();
         FluidModel opaque = LavaFishing.opaque(water);
         assertNotSame(water, opaque);
-        assertSame(ChunkSectionLayer.SOLID, opaque.layer(), "undurchsichtig: man sieht nicht hindurch");
+        assertSame(ChunkSectionLayer.SOLID, opaque.layer(), "opaque: you cannot see through it");
         assertSame(water.stillMaterial(), opaque.stillMaterial());
         assertSame(water.flowingMaterial(), opaque.flowingMaterial());
         assertSame(water.overlayMaterial(), opaque.overlayMaterial());
-        assertSame(water.tintSource(), opaque.tintSource(), "die Faerbung von Wasser bleibt (anders als beim Farbton von ikohS)");
+        assertSame(water.tintSource(), opaque.tintSource(), "the tinting of water stays (unlike with the tint by ikohS)");
     }
 
     @Test
@@ -135,22 +135,22 @@ class LavaReplacementTest {
         FluidModel resultA = LavaFishing.opaque(a);
         FluidModel b = model();
         FluidModel resultB = LavaFishing.opaque(b);
-        assertNotSame(resultA, resultB, "nach dem Neuladen der Modelle (Resourcepack) gibt es ein neues Modell von Wasser");
+        assertNotSame(resultA, resultB, "after reloading the models (resource pack) there is a new water model");
     }
 
-    // ------------------------------------------------------------------ der Zahlenwert und der Neubau
+    // ------------------------------------------------------------------ the numeric value and the rebuild
 
     @Test
     void theKeyOfTheOpaqueVersionIsItsOwnStateAndZeroWhenOff() {
         assertEquals(0L, LavaFishing.key(false, -1, false));
         long opaque = LavaFishing.key(false, -1, true);
         assertNotEquals(0L, opaque);
-        assertNotEquals(opaque, LavaFishing.key(true, -1, false), "die durchsichtige ist ein anderer Zustand");
+        assertNotEquals(opaque, LavaFishing.key(true, -1, false), "the transparent one is a different state");
     }
 
     @Test
     void theSeeThroughVersionWinsWhenBothAreOn() {
-        assertEquals(LavaFishing.key(true, 0xFF0000), LavaFishing.key(true, 0xFF0000, true), "mit der durchsichtigen an zaehlt die undurchsichtige nicht");
+        assertEquals(LavaFishing.key(true, 0xFF0000), LavaFishing.key(true, 0xFF0000, true), "with the transparent one on, the opaque one does not count");
         assertEquals(LavaFishing.key(true, -1), LavaFishing.key(true, -1, false));
     }
 
@@ -170,7 +170,7 @@ class LavaReplacementTest {
         int rebuilds = 0;
         for (int i = 0; i < 30; i++) if (w.tick(on)) rebuilds++;
         for (int i = 0; i < 30; i++) if (w.tick(0L)) rebuilds++;
-        assertEquals(2, rebuilds, "einmal beim Betreten der Insel, einmal beim Verlassen");
+        assertEquals(2, rebuilds, "once when entering the island, once when leaving");
     }
 
     @Test
@@ -178,11 +178,11 @@ class LavaReplacementTest {
         LavaFishing.Watch w = new LavaFishing.Watch();
         long on = LavaFishing.key(false, -1, true);
         for (int i = 0; i < 30; i++) w.tick(on);
-        // eine neue Welt, in der der Zustand von jetzt gilt
+        // a new world in which the current state applies
         w.reset(on);
         int rebuilds = 0;
         for (int i = 0; i < 100; i++) if (w.tick(on)) rebuilds++;
-        assertEquals(0, rebuilds, "die ersten Abschnitte der neuen Welt entstehen schon mit dem Zustand");
+        assertEquals(0, rebuilds, "the first sections of the new world are already built with the state");
     }
 
     @Test
@@ -190,12 +190,12 @@ class LavaReplacementTest {
         LavaFishing.Watch w = new LavaFishing.Watch();
         long on = LavaFishing.key(false, -1, true);
         for (int i = 0; i < 30; i++) w.tick(on);
-        // Welt gewechselt, die Insel ist noch nicht gelesen: aus; dann meldet die Tab-Liste die Insel
+        // changed world, the island has not been read yet: off; then the tab list reports the island
         w.reset(0L);
         int rebuilds = 0;
         for (int i = 0; i < 5; i++) if (w.tick(0L)) rebuilds++;
         for (int i = 0; i < 30; i++) if (w.tick(on)) rebuilds++;
-        assertEquals(1, rebuilds, "die Lava dieser Welt wurde ohne den Austausch gebaut: einmal neu");
+        assertEquals(1, rebuilds, "the lava of this world was built without the swap: rebuild once");
     }
 
     @Test

@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Das Menü des Rechtsklicks im Party-Kasten (Wunsch des Users, 6.12.: Player Kick, Open PV, Trade Request; 7.12.: dazu Add Friend für wen noch nicht auf der Freundesliste steht) - was zu wem
- * passt und welche Befehle dahinter stehen
+ * The right-click menu in the party box (request from the user, 6.12.: Player Kick, Open PV, Trade Request; 7.12.: plus Add Friend for anyone not yet on the friend list) - what fits whom
+ * and which commands are behind it
  */
 class PartyActionsTest {
 
@@ -37,7 +37,7 @@ class PartyActionsTest {
     void youGetTheProfileAndLeavePartyAtTheBottom() {
         for (boolean friend : new boolean[] {true, false}) {
             assertEquals(List.of(Action.OPEN_PV, Action.LEAVE), PartyActions.actionsFor(new Entry("Me", false, true), friend, false));
-            assertEquals(List.of(Action.OPEN_PV, Action.LEAVE), PartyActions.actionsFor(new Entry("Me", true, true), friend, true), "auch als Leiter: kein Rauswurf, kein Handel, keine Freundschaft mit sich selbst - aber austreten");
+            assertEquals(List.of(Action.OPEN_PV, Action.LEAVE), PartyActions.actionsFor(new Entry("Me", true, true), friend, true), "even as leader: no kick, no trade, no friendship with yourself - but leaving");
         }
     }
 
@@ -46,32 +46,32 @@ class PartyActionsTest {
         for (boolean friend : new boolean[] {true, false}) {
             for (boolean youLead : new boolean[] {true, false}) {
                 assertFalse(PartyActions.actionsFor(new Entry("Alex", false, false), friend, youLead).contains(Action.LEAVE));
-                assertFalse(PartyActions.actionsFor(new Entry("Steve", true, false), friend, youLead).contains(Action.LEAVE), "auch nicht beim Leiter, wenn er ein anderer ist");
+                assertFalse(PartyActions.actionsFor(new Entry("Steve", true, false), friend, youLead).contains(Action.LEAVE), "not for the leader either when it is someone else");
             }
         }
-        assertEquals(Action.LEAVE, PartyActions.actionsFor(new Entry("Me", false, true), true, false).get(1), "ganz unten");
+        assertEquals(Action.LEAVE, PartyActions.actionsFor(new Entry("Me", false, true), true, false).get(1), "at the very bottom");
     }
 
     @Test
     void whileYouLeadThePartyEveryoneElseCanGetTheLead() {
         assertEquals(List.of(Action.KICK, Action.TRANSFER, Action.OPEN_PV, Action.TRADE), PartyActions.actionsFor(new Entry("Alex", false, false), true, true),
-                "Transfer gleich unter Player Kick");
+                "Transfer right below Player Kick");
         assertEquals(List.of(Action.KICK, Action.TRANSFER, Action.OPEN_PV, Action.TRADE, Action.ADD_FRIEND), PartyActions.actionsFor(new Entry("Alex", false, false), false, true));
-        assertEquals(List.of(Action.KICK, Action.TRANSFER, Action.OPEN_PV, Action.TRADE), PartyActions.actionsFor(new Entry("Away", false, false, true), true, true), "auch bei einem, dessen Verbindung weg ist: Hypixel sagt, wenn es nicht geht");
+        assertEquals(List.of(Action.KICK, Action.TRANSFER, Action.OPEN_PV, Action.TRADE), PartyActions.actionsFor(new Entry("Away", false, false, true), true, true), "also for someone whose connection is gone: Hypixel says if it does not work");
     }
 
     @Test
     void withoutTheLeadThereIsNoTransfer() {
         for (boolean friend : new boolean[] {true, false}) {
-            assertFalse(PartyActions.actionsFor(new Entry("Alex", false, false), friend, false).contains(Action.TRANSFER), "wer den Lead nicht hat, kann ihn nicht abgeben");
+            assertFalse(PartyActions.actionsFor(new Entry("Alex", false, false), friend, false).contains(Action.TRANSFER), "whoever does not have the lead cannot hand it over");
             assertFalse(PartyActions.actionsFor(new Entry("Steve", true, false), friend, false).contains(Action.TRANSFER));
-            assertFalse(PartyActions.actionsFor(new Entry("Steve", true, false), friend, true).contains(Action.TRANSFER), "dem, der schon Leiter ist, gibt man ihn nicht");
+            assertFalse(PartyActions.actionsFor(new Entry("Steve", true, false), friend, true).contains(Action.TRANSFER), "you do not give it to the one who is already leader");
         }
     }
 
     @Test
     void yourOwnMenuNeverOffersTransfer() {
-        assertEquals(List.of(Action.OPEN_PV, Action.LEAVE), PartyActions.actionsFor(new Entry("Me", true, true), true, true), "sich selbst den Lead geben gibt es nicht");
+        assertEquals(List.of(Action.OPEN_PV, Action.LEAVE), PartyActions.actionsFor(new Entry("Me", true, true), true, true), "there is no giving yourself the lead");
     }
 
     @Test
@@ -102,20 +102,20 @@ class PartyActionsTest {
 
     @Test
     void leavingNeverCarriesAnythingFromTheDisplay() {
-        assertEquals("party leave", PartyActions.command(Action.LEAVE, null), "der Befehl braucht keinen Namen");
-        assertEquals("party leave", PartyActions.command(Action.LEAVE, "a; b"), "und nimmt keinen mit");
+        assertEquals("party leave", PartyActions.command(Action.LEAVE, null), "the command needs no name");
+        assertEquals("party leave", PartyActions.command(Action.LEAVE, "a; b"), "and does not take one along");
         assertEquals("party leave", PartyActions.command(Action.LEAVE, "WayTooLongForAPlayerName"));
     }
 
     @Test
     void nothingIsSentForAnythingThatIsNoName() {
         for (Action action : Action.values()) {
-            if (action == Action.LEAVE) continue; // "party leave" hat keinen Namen: siehe leavingNeverCarriesAnythingFromTheDisplay
+            if (action == Action.LEAVE) continue; // "party leave" has no name: see leavingNeverCarriesAnythingFromTheDisplay
             assertNull(PartyActions.command(action, null));
             assertNull(PartyActions.command(action, ""));
-            assertNull(PartyActions.command(action, "two words"), "kein Name: nichts schicken");
-            assertNull(PartyActions.command(action, "a; b"), "nichts, was einen zweiten Befehl einschleusen koennte");
-            assertNull(PartyActions.command(action, "WayTooLongForAPlayerName"), "laenger als 16 Zeichen ist kein Name");
+            assertNull(PartyActions.command(action, "two words"), "not a name: send nothing");
+            assertNull(PartyActions.command(action, "a; b"), "nothing that could smuggle in a second command");
+            assertNull(PartyActions.command(action, "WayTooLongForAPlayerName"), "longer than 16 characters is not a name");
         }
         assertNull(PartyActions.command(null, "Alex"));
     }

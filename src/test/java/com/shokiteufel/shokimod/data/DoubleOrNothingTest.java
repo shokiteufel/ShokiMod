@@ -17,14 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Double or Nothing (High Class Archfiend Helmet), Meldung des Users vom 5.12. mit Bildern: Die Zeilen der Tests sind die aus dem Chat auf den Bildern. Die Rare-Loot-Meldung meldete einen
- * gelöschten Fund trotzdem und einen verdoppelten nur mit der Menge eins.
+ * Double or Nothing (High Class Archfiend Helmet), report from the user on 5.12. with screenshots: the lines in the tests are those from the chat in the screenshots. The rare loot message still reported a
+ * deleted find and reported a doubled one only with the amount one.
  */
 class DoubleOrNothingTest {
 
     private static final long NOW = 1_000_000L;
 
-    // ---- Zeilen lesen
+    // ---- reading lines
 
     @Test
     void aJackpotLineIsADoubledDrop() {
@@ -48,7 +48,7 @@ class DoubleOrNothingTest {
     @Test
     void theLineIsReadWhateverTheCaseAndWithAnArticleOrACounter() {
         assertEquals(Kind.DOUBLED, DoubleOrNothing.parse("jackpot! you just doubled an Enchanted Egg!").kind());
-        assertEquals("Shredded Sinew", DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Shredded Sinew! (2)").item(), "ein Zaehler von Chat-Mods stoert nicht");
+        assertEquals("Shredded Sinew", DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Shredded Sinew! (2)").item(), "a counter from chat mods does not matter");
         assertEquals("Shredded Sinew", DoubleOrNothing.parse("  JACKPOT! You just DOUBLED a Shredded Sinew  ").item());
     }
 
@@ -62,7 +62,7 @@ class DoubleOrNothingTest {
         assertNull(DoubleOrNothing.parse(null));
     }
 
-    // ---- Namen, Mengen, Helm
+    // ---- names, amounts, helmet
 
     @Test
     void theSameItemIsTheSameWhateverTheSpelling() {
@@ -76,10 +76,10 @@ class DoubleOrNothingTest {
 
     @Test
     void theAmountIsDoubledOnceWhateverLineNamesIt() {
-        assertEquals(2, DoubleOrNothing.doubledAmount(1, 1), "ein Fund ohne Menge wird zwei");
+        assertEquals(2, DoubleOrNothing.doubledAmount(1, 1), "a find without an amount becomes two");
         assertEquals(6, DoubleOrNothing.doubledAmount(3, 1));
-        assertEquals(4, DoubleOrNothing.doubledAmount(1, 2), "die Zeile nennt 2 vorher");
-        assertEquals(4, DoubleOrNothing.doubledAmount(4, 2), "wer schon die doppelte Menge hat (CHARM: received 4), wird nicht noch einmal verdoppelt");
+        assertEquals(4, DoubleOrNothing.doubledAmount(1, 2), "the line states 2 before");
+        assertEquals(4, DoubleOrNothing.doubledAmount(4, 2), "whoever already has the doubled amount (CHARM: received 4) is not doubled again");
         assertEquals(312, DoubleOrNothing.doubledAmount(1, 156));
         assertEquals(2, DoubleOrNothing.doubledAmount(0, 1));
     }
@@ -117,16 +117,16 @@ class DoubleOrNothingTest {
     @Test
     void theLineUnderDoubledShowsTheDoubledAmountAndItsWorth() {
         assertEquals("§76x Foul Flesh §8(11.6m)", DoubleOrNothing.doubledSubtitle("Foul Flesh", 6, "11.6m"));
-        assertEquals("§72x Shredded Sinew", DoubleOrNothing.doubledSubtitle("Shredded Sinew", 2, ""), "ohne Wert keine Klammer");
+        assertEquals("§72x Shredded Sinew", DoubleOrNothing.doubledSubtitle("Shredded Sinew", 2, ""), "no brackets without a value");
         assertEquals("§72x Shredded Sinew", DoubleOrNothing.doubledSubtitle("Shredded Sinew", 2, null));
     }
 
     @Test
     void theAmountOfTheLastPictureIsDoubledOnceMore() {
-        // Bild des Users: "VERY RARE DROP! (3x Foul Flesh)" und "JACKPOT! You just DOUBLED a Foul Flesh x3!" -> 6 Stück
+        // User's screenshot: "VERY RARE DROP! (3x Foul Flesh)" and "JACKPOT! You just DOUBLED a Foul Flesh x3!" -> 6 items
         Outcome o = DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Foul Flesh x3!");
         assertEquals(6, DoubleOrNothing.doubledAmount(3, o.amount()));
-        // und "CRAZY RARE DROP! (Shredded Sinew)" mit "JACKPOT! You just DOUBLED a Shredded Sinew!" -> 2 Stück
+        // and "CRAZY RARE DROP! (Shredded Sinew)" with "JACKPOT! You just DOUBLED a Shredded Sinew!" -> 2 items
         assertEquals(2, DoubleOrNothing.doubledAmount(1, DoubleOrNothing.parse("JACKPOT! You just DOUBLED a Shredded Sinew!").amount()));
     }
 
@@ -139,7 +139,7 @@ class DoubleOrNothingTest {
         assertFalse(DoubleOrNothing.isHelmetName(null));
     }
 
-    // ---- Warteschlange
+    // ---- queue
 
     private static Queue<String> queue() {
         return new Queue<>(500L, 2_000L);
@@ -161,8 +161,8 @@ class DoubleOrNothingTest {
         Resolved<String> resolved = q.outcome(deleted, NOW + 50);
         assertEquals("sinew", resolved.value());
         assertEquals(deleted, resolved.outcome());
-        assertTrue(q.isEmpty(), "entschieden, nichts wartet mehr");
-        assertTrue(q.expire(NOW + 10_000).isEmpty(), "und nichts geht spaeter noch einmal weiter");
+        assertTrue(q.isEmpty(), "decided, nothing waits any more");
+        assertTrue(q.expire(NOW + 10_000).isEmpty(), "and nothing gets passed on again later");
     }
 
     @Test
@@ -172,7 +172,7 @@ class DoubleOrNothingTest {
         Offered offered = q.offer("shards", "Golden Ghoul Shards", NOW + 100, false);
         assertEquals(State.RESOLVED, offered.state());
         assertEquals(Kind.DOUBLED, offered.outcome().kind());
-        // Einmal abgeholt, ist es weg
+        // Once picked up, it is gone
         assertEquals(State.PASS, q.offer("shards2", "Golden Ghoul Shards", NOW + 200, false).state());
     }
 
@@ -180,14 +180,14 @@ class DoubleOrNothingTest {
     void anOutcomeIsForgottenAfterItsMemoryTime() {
         Queue<String> q = queue();
         q.outcome(new Outcome(Kind.DELETED, "Shredded Sinew", 1), NOW);
-        assertEquals(State.PASS, q.offer("sinew", "Shredded Sinew", NOW + 2_500, false).state(), "zu spaet: ein anderer Fund, der Name allein genuegt nicht");
+        assertEquals(State.PASS, q.offer("sinew", "Shredded Sinew", NOW + 2_500, false).state(), "too late: a different find, the name alone is not enough");
     }
 
     @Test
     void aDropThatWaitedInVainGoesOnUnchanged() {
         Queue<String> q = queue();
         q.offer("sinew", "Shredded Sinew", NOW, true);
-        assertTrue(q.expire(NOW + 499).isEmpty(), "noch nicht lange genug");
+        assertTrue(q.expire(NOW + 499).isEmpty(), "not long enough yet");
         assertEquals(List.of("sinew"), q.expire(NOW + 500));
         assertTrue(q.isEmpty());
     }
@@ -197,7 +197,7 @@ class DoubleOrNothingTest {
         Queue<String> q = queue();
         q.offer("sinew", "Shredded Sinew", NOW, true);
         assertNull(q.outcome(new Outcome(Kind.DOUBLED, "Enchanted Rotten Flesh", 1), NOW + 10));
-        assertFalse(q.isEmpty(), "der Fund wartet weiter");
+        assertFalse(q.isEmpty(), "the find keeps waiting");
     }
 
     @Test
@@ -218,6 +218,6 @@ class DoubleOrNothingTest {
         q.outcome(new Outcome(Kind.DOUBLED, "Revenant Flesh", 1), NOW);
         q.clear();
         assertTrue(q.isEmpty());
-        assertEquals(State.PASS, q.offer("flesh", "Revenant Flesh", NOW + 10, false).state(), "auch gemerkte Ergebnisse sind weg");
+        assertEquals(State.PASS, q.offer("flesh", "Revenant Flesh", NOW + 10, false).state(), "remembered results are gone too");
     }
 }

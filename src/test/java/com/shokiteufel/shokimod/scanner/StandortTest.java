@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Gebiet, Server-ID und Spielart aus den Zeilen, die Hypixel liefert. Die Formen stammen aus dem Mitschnitt vom 08.11. */
+/** Area, server ID and game mode from the lines Hypixel delivers. The forms come from the capture of 08.11. */
 class StandortTest {
 
     @Test
@@ -19,7 +19,7 @@ class StandortTest {
 
     @Test
     void readsTheServerFromTheLineWithItsLeadingSpace() {
-        // Hypixel schreibt die Zeile als " Server: " plus Kennung in einem eigenen Textteil; als Klartext bleibt der Leerraum davor stehen
+        // Hypixel writes the line as " Server: " plus the ID in a text part of its own; as plain text the whitespace in front of it stays
         assertEquals("mini22CD", Standort.serverId("  Server: mini22CD"));
         assertEquals("mini22CD", Standort.serverId("Server: mini22CD"));
     }
@@ -77,7 +77,7 @@ class StandortTest {
 
     @Test
     void anEmptyTitleKeepsTheLastValue() {
-        // Kurz nach einem Weltwechsel gibt es noch keine Seitenleiste: null heißt "nichts ändern"
+        // Shortly after a world change there is no sidebar yet: null means "change nothing"
         assertNull(Standort.spielart(""));
         assertNull(Standort.spielart("   "));
         assertNull(Standort.spielart(null));

@@ -12,20 +12,20 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing Hook Display (2.10.10, Meldung des Users mit Bild des Inventars und dem Alarmtext "ALARM!" quer darüber): Bei einem offenen Fenster mit Plätzen steht der Kasten nicht da.
+ * Fishing Hook Display (2.10.10, user's report with a picture of the inventory and the alarm text "ALARM!" right across it): With a window with slots open, the box is not there.
  */
 class FishingHookHudWindowTest {
 
     @Test
     void theInventoryAndEveryContainerWindowCovers() {
-        assertTrue(FishingHookHud.windowCovers(InventoryScreen.class), "das Inventar des Bildes");
-        assertTrue(FishingHookHud.windowCovers(ContainerScreen.class), "eine Kiste, der Basar, ein Menue");
+        assertTrue(FishingHookHud.windowCovers(InventoryScreen.class), "the inventory from the picture");
+        assertTrue(FishingHookHud.windowCovers(ContainerScreen.class), "a chest, the Bazaar, a menu");
         assertTrue(FishingHookHud.windowCovers(AbstractContainerScreen.class));
     }
 
     @Test
     void otherWindowsDoNot() {
-        assertFalse(FishingHookHud.windowCovers(ChatScreen.class), "der Chat liegt nicht ueber Gegenstaenden");
+        assertFalse(FishingHookHud.windowCovers(ChatScreen.class), "the chat does not lie over items");
         assertFalse(FishingHookHud.windowCovers(PauseScreen.class));
     }
 

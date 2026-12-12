@@ -20,7 +20,7 @@ class KartenFarbenTest {
         assertEquals(0xFF000000, KartenFarben.mischen(0xFFFFFFFF, 0xFF000000, 1f));
         assertEquals(0xFFFFFFFF, KartenFarben.mischen(0xFFFFFFFF, 0xFF000000, 0f));
         assertEquals(0xFF808080, KartenFarben.mischen(0xFFFFFFFF, 0xFF000000, 0.5f));
-        assertEquals(0xFF000000, KartenFarben.mischen(0xFFFFFFFF, 0xFF000000, 7f), "Anteile ausserhalb von 0 bis 1 werden begrenzt");
+        assertEquals(0xFF000000, KartenFarben.mischen(0xFFFFFFFF, 0xFF000000, 7f), "ratios outside 0 to 1 are clamped");
     }
 
     @Test
@@ -50,7 +50,7 @@ class KartenFarbenTest {
         r.set(2, raumAls(RaumTyp.PUZZLE));
         assertEquals(KartenFarben.raum(RaumTyp.PUZZLE), KartenFarben.tuer(r, 1, tuer, 50));
 
-        // zwei besondere Räume, einer davon Fairy: der andere gilt
+        // two special rooms, one of them Fairy: the other one counts
         r.set(0, raumAls(RaumTyp.FAIRY));
         assertEquals(KartenFarben.raum(RaumTyp.PUZZLE), KartenFarben.tuer(r, 1, tuer, 50));
     }
@@ -65,7 +65,7 @@ class KartenFarbenTest {
         r.set(2, raumAls(RaumTyp.NORMAL));
         assertEquals(KartenFarben.raum(RaumTyp.NORMAL), KartenFarben.tuer(r, 1, waagerecht, 50));
 
-        // senkrecht: Platz 11 liegt unter Platz 0 und über Platz 22
+        // vertical: slot 11 lies below slot 0 and above slot 22
         Kachel senkrecht = Kachel.tuer(0, 0, TuerTyp.NORMAL);
         senkrecht.zustand = Zustand.ENTDECKT;
         r.set(11, senkrecht);
@@ -84,7 +84,7 @@ class KartenFarbenTest {
         assertEquals(KartenFarben.raum(RaumTyp.NORMAL), KartenFarben.tuer(r, 1, wither, 50));
 
         Kachel blut = Kachel.tuer(0, 0, TuerTyp.BLUT);
-        r.set(3, blut);   // noch nicht entdeckt
+        r.set(3, blut);   // not yet discovered
         assertEquals(KartenFarben.mischen(KartenFarben.raum(RaumTyp.BLUT), 0xFF000000, 0.5f), KartenFarben.tuer(r, 3, blut, 50));
     }
 

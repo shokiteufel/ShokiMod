@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Tab Complete hinter /bz (Meldung des Users, 1.12.2026: "Looting VII wird bei Tab Complete nicht genommen"): Der Basar führt das Buch als ENCHANTMENT_LOOTING_NEW_7, und die Liste der Mod
- * kennt nur Waren mit Preis - der Vorschlag hiess "Looting New VII", unter "Looting VII" fand man nichts.
+ * Tab Complete after /bz (report from the user, 1.12.2026: "Looting VII is not picked up by Tab Complete"): the Bazaar lists the book as ENCHANTMENT_LOOTING_NEW_7, and the mod's list
+ * only knows goods with a price - the suggestion was "Looting New VII", under "Looting VII" you found nothing.
  */
 class SearchNamesRenamedBooksTest {
 
@@ -19,7 +19,7 @@ class SearchNamesRenamedBooksTest {
     void lootingVIIIsOfferedUnderItsNameFromTheGame() {
         List<String> names = SearchNames.namesOf(List.of("ENCHANTMENT_LOOTING_NEW_7", "ENCHANTMENT_LOOTING_NEW_6"), BazaarFlips::searchName);
         assertEquals(List.of("Looting VI", "Looting VII"), names);
-        assertFalse(names.stream().anyMatch(n -> n.contains("New")), "kein 'New' im Vorschlag");
+        assertFalse(names.stream().anyMatch(n -> n.contains("New")), "no 'New' in the suggestion");
     }
 
     @Test
@@ -31,6 +31,6 @@ class SearchNamesRenamedBooksTest {
     @Test
     void pyroclasmIsOfferedUnderItsNameFromTheGameToo() {
         assertEquals(List.of("Pyroclasm VI"), SearchNames.namesOf(List.of("ENCHANTMENT_MAGMARIZER_6"), BazaarFlips::searchName),
-                "im Basar Magmarizer, im Spiel und beim Tippen Pyroclasm");
+                "in the Bazaar Magmarizer, in the game and when typing Pyroclasm");
     }
 }

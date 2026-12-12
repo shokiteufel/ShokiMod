@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Sack overview: von Haus aus aus, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Sack overview: off by default, saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigSackOverviewTest {
 
     @Test
@@ -17,9 +17,9 @@ class ModConfigSackOverviewTest {
         ModConfig.SackOverviewCategory c = new ModConfig().inventory.sacks.sackOverview;
         assertFalse(c.enabled);
         assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
-        assertEquals(10, c.pageSize, "zehn je Seite, wie vorher");
-        assertFalse(FeatureGate.sackOverview(), "die Frage in jedem Tick");
-        assertTrue(c.markMissing, "die rote Markierung im Menue gilt, sobald die Funktion an ist");
+        assertEquals(10, c.pageSize, "ten per page, as before");
+        assertFalse(FeatureGate.sackOverview(), "the check in every tick");
+        assertTrue(c.markMissing, "the red marking in the menu applies as soon as the feature is on");
     }
 
     @Test
@@ -68,13 +68,13 @@ class ModConfigSackOverviewTest {
         assertEquals(20, high.inventory.sacks.sackOverview.pageSize);
         ModConfig old = ModConfig.GSON.fromJson("{\"inventory\":{\"sackOverview\":{\"enabled\":true}}}", ModConfig.class);
         ModConfig.repairInventory(old);
-        assertEquals(10, old.inventory.sacks.sackOverview.pageSize, "eine Datei ohne die Zahl bleibt bei zehn");
+        assertEquals(10, old.inventory.sacks.sackOverview.pageSize, "a file without the number stays at ten");
     }
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.SacksCategory.class.getField("sackOverview");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Sack overview gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Sack overview does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -85,7 +85,7 @@ class ModConfigSackOverviewTest {
             c.inventory.sacks.sackOverview.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.sackOverview(), "mit dem 26.3-Schalter aus bleibt Sack overview an");
+            assertTrue(FeatureGate.sackOverview(), "with the 26.3 switch off, Sack overview stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.sackOverview());
             c.inventory.sacks.sackOverview.enabled = false;

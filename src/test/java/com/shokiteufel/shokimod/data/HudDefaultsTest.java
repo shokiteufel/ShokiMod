@@ -16,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Vorgaben des HUDs (Wunsch des Users, 4.12.): Der Untergrund jedes Kastens beginnt bei 0 % ("background soll allgemein standard bei 0% sein"), und der Editor zeigt von Haus aus nur die
- * Kästen, die gerade an sind ("active only soll standard sein"). Der Baum wird per Reflexion gelesen: Ein Kasten, der später dazukommt, fällt hier auf, wenn er mit etwas anderem beginnt.
+ * The defaults of the HUD (request from the user, 4.12.): the background of every box starts at 0 % ("background should generally default to 0%"), and by default the editor only shows the
+ * boxes that are currently on ("active only should be the default"). The tree is read by reflection: a box added later stands out here if it starts with something else.
  */
 class HudDefaultsTest {
 
-    /** Alle Zahlen im Baum von ModConfig, deren Name auf hudAlpha oder hudOpacity endet (Deckkraft des Untergrunds), mit ihrem Pfad */
+    /** All numbers in the ModConfig tree whose name ends in hudAlpha or hudOpacity (opacity of the background), with their path */
     private static Map<String, Float> backgroundFields(Object root) throws IllegalAccessException {
         Map<String, Float> out = new java.util.TreeMap<>();
         walk(root, "config", out, new IdentityHashMap<>());
@@ -46,12 +46,12 @@ class HudDefaultsTest {
     @Test
     void everyBackgroundOpacityStartsAtZero() throws IllegalAccessException {
         Map<String, Float> fields = backgroundFields(new ModConfig());
-        assertTrue(fields.size() >= 36, "der Baum hat die Deckkraft jedes Kastens: gefunden " + fields.size());
+        assertTrue(fields.size() >= 36, "the tree has the opacity of every box: found " + fields.size());
         List<String> wrong = new ArrayList<>();
         for (Map.Entry<String, Float> e : fields.entrySet()) {
             if (e.getValue() != 0.0f) wrong.add(e.getKey() + "=" + e.getValue());
         }
-        assertTrue(wrong.isEmpty(), "diese Kaesten beginnen mit Untergrund: " + wrong);
+        assertTrue(wrong.isEmpty(), "these boxes start with a background: " + wrong);
     }
 
     @Test
@@ -60,7 +60,7 @@ class HudDefaultsTest {
         try {
             ModConfig.INSTANCE = new ModConfig();
             for (SafariHud.Panel panel : SafariHud.Panel.values()) {
-                assertEquals(0.0f, panel.alpha(), panel + " soll ohne eigene Wahl keinen Untergrund haben");
+                assertEquals(0.0f, panel.alpha(), panel + " should have no background without a choice of its own");
             }
         } finally {
             ModConfig.INSTANCE = saved;
@@ -75,9 +75,9 @@ class HudDefaultsTest {
     @Test
     void aSavedChoiceIsNotTouched() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"shoppingList\":{\"hudAlpha\":1.0}},\"profit\":{\"hudAlpha\":0.75}}", ModConfig.class);
-        assertEquals(1.0f, loaded.garden.shoppingList.hudAlpha, "was gespeichert ist, bleibt");
+        assertEquals(1.0f, loaded.garden.shoppingList.hudAlpha, "what is saved stays");
         assertEquals(0.75f, loaded.profit.hudAlpha);
-        assertEquals(0.0f, loaded.mining.map.hudAlpha, "was nicht in der Datei steht, bekommt die neue Vorgabe");
+        assertEquals(0.0f, loaded.mining.map.hudAlpha, "what is not in the file gets the new default");
     }
 
     @Test
@@ -102,7 +102,7 @@ class HudDefaultsTest {
     @Test
     void aSavedChoiceOfTheEditorIsKept() {
         ModConfig all = ModConfig.GSON.fromJson("{\"hud\":{\"editorShowsAll\":true}}", ModConfig.class);
-        assertTrue(all.hud.editorShowsAll, "wer auf All panels gestellt hat, behaelt es");
+        assertTrue(all.hud.editorShowsAll, "whoever switched to All panels keeps it");
         ModConfig c = new ModConfig();
         c.hud.editorShowsAll = true;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);

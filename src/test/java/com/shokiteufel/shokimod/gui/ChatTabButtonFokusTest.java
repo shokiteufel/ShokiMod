@@ -15,14 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Die Reiter-Knöpfe über dem Chat dürfen den Fokus nie über die Tasten bekommen (Meldung des Users 11.12.: Pfeil hoch holt die alte Nachricht, aber sie lässt sich nicht mehr bearbeiten).
+ * The tab buttons above the chat must never get focus via the keys (report from the user 11.12.: arrow up brings back the old message, but it can no longer be edited).
  *
- * <p>Ohne laufendes Spiel lässt sich ein Knopf nicht bauen (der Bau liest die Schrift des Spiels). Hier wird er deshalb ohne Konstruktor angelegt; für die Frage "führt eine Taste auf
- * ihn" reichen {@code active} und {@code visible}. Als Gegenprobe dient ein gewöhnliches Bauteil: Es liefert den Pfad - so hätte sich der Knopf ohne die Überschreibung verhalten.
+ * <p>Without a running game a button cannot be built (building it reads the game's font). So here it is created without a constructor; for the question "does a key lead
+ * to it" {@code active} and {@code visible} are enough. An ordinary component serves as a counter-check: it returns the path - this is how the button would have behaved without the override.
  */
 class ChatTabButtonFokusTest {
 
-    /** Ein gewöhnliches Bauteil, wie es ChatTabButton ohne die Überschreibung wäre */
+    /** An ordinary component, as ChatTabButton would be without the override */
     private static final class PlainWidget extends AbstractWidget {
         PlainWidget() {
             super(0, 0, 10, 10, Component.empty());
@@ -52,14 +52,14 @@ class ChatTabButtonFokusTest {
     void anOrdinaryWidgetTakesTheFocusFromAnArrowKey() throws Exception {
         PlainWidget plain = bare(PlainWidget.class);
         assertNotNull(plain.nextFocusPath(new FocusNavigationEvent.ArrowNavigation(ScreenDirection.UP)),
-                "ohne die Überschreibung führt Pfeil hoch auf das Bauteil - das war der Fehler");
+                "without the override, arrow up leads to the component - that was the bug");
     }
 
     @Test
     void noArrowKeyLeadsToATabButton() throws Exception {
         ChatTabButton button = bare(ChatTabButton.class);
         for (ScreenDirection direction : ScreenDirection.values()) {
-            assertNull(button.nextFocusPath(new FocusNavigationEvent.ArrowNavigation(direction)), "Pfeil " + direction + " darf den Fokus nicht auf den Knopf setzen");
+            assertNull(button.nextFocusPath(new FocusNavigationEvent.ArrowNavigation(direction)), "Arrow " + direction + " must not put focus on the button");
         }
     }
 

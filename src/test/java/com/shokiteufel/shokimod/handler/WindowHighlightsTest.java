@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Die Markierungen hinter einzelnen Plätzen (Purchase helper, Order helper). */
+/** The highlights behind individual slots (Purchase helper, Order helper). */
 class WindowHighlightsTest {
 
     @BeforeEach
@@ -30,7 +30,7 @@ class WindowHighlightsTest {
         WindowHighlights.mark(5, WindowHighlights.GREEN);
         WindowHighlights.mark(5, WindowHighlights.GOLD);
         assertEquals(1, WindowHighlights.count());
-        assertEquals(WindowHighlights.GOLD, WindowHighlights.kindOf(5), "die letzte Farbe gilt");
+        assertEquals(WindowHighlights.GOLD, WindowHighlights.kindOf(5), "the last colour applies");
     }
 
     @Test
@@ -43,15 +43,15 @@ class WindowHighlightsTest {
         assertEquals(0, WindowHighlights.kindOf(2));
     }
 
-    // ---- seit 2.6.10: gleichmäßig und deckend gefüllt (Meldung des Users 28.11.: der Glow gefällt nicht)
+    // ---- since 2.6.10: filled evenly and opaquely (report of the user 28.11.: the glow is not liked)
 
     @Test
     void theFixedColoursFillTheSlotEvenlyAndOpaque() {
         int green = WindowHighlights.fillOfKind(WindowHighlights.GREEN);
         int gold = WindowHighlights.fillOfKind(WindowHighlights.GOLD);
-        assertEquals(0xFF, green >>> 24, "deckend, nicht durchscheinend");
-        assertEquals(0xFF, gold >>> 24, "deckend, nicht durchscheinend");
-        // Die Farben von SkyHanni: LorenzColor.GREEN (85, 255, 85) und GOLD (255, 170, 0)
+        assertEquals(0xFF, green >>> 24, "opaque, not translucent");
+        assertEquals(0xFF, gold >>> 24, "opaque, not translucent");
+        // The colours of SkyHanni: LorenzColor.GREEN (85, 255, 85) and GOLD (255, 170, 0)
         assertEquals(0x55FF55, green & 0xFFFFFF);
         assertEquals(0xFFAA00, gold & 0xFFFFFF);
         assertEquals(0, WindowHighlights.fillOfKind(0));
@@ -60,12 +60,12 @@ class WindowHighlightsTest {
 
     @Test
     void theFreeColoursOfTheAuctionHouseFillTheSlotJustAsEvenlyAndOpaque() {
-        // Seit 2.7.14 auch die freien Farben (Auktionen): dieselbe gleichmäßige, deckende Füllung ohne Rand wie die festen
+        // Since 2.7.14 also the free colours (auctions): the same even, opaque fill without a border as the fixed ones
         assertEquals(0xFF, WindowHighlights.fillOfColour(0xFF55FF55) >>> 24);
         assertEquals(WindowHighlights.fillOfKind(WindowHighlights.GREEN), WindowHighlights.fillOfColour(0xFF55FF55));
     }
 
-    // ---- Symbole (Order icons)
+    // ---- symbols (Order icons)
 
     @Test
     void aMarkedSlotKeepsItsIcon() {
@@ -84,11 +84,11 @@ class WindowHighlightsTest {
     @Test
     void anIconDoesNotCountAsAColourAndTheOtherWayRound() {
         WindowHighlights.markIcon(3, WindowHighlights.ICON_FULL);
-        assertEquals(0, WindowHighlights.count(), "ein Symbol ist keine Farbe");
+        assertEquals(0, WindowHighlights.count(), "a symbol is not a colour");
         assertEquals(0, WindowHighlights.kindOf(3));
         WindowHighlights.mark(4, WindowHighlights.GREEN);
-        assertEquals(0, WindowHighlights.iconOf(4), "eine Farbe ist kein Symbol");
-        // Beides auf einem Platz geht: das Feld ist gefüllt, das Zeichen steht oben links
+        assertEquals(0, WindowHighlights.iconOf(4), "a colour is not a symbol");
+        // Both on one slot works: the field is filled, the symbol is at the top left
         WindowHighlights.mark(3, WindowHighlights.GOLD);
         assertEquals(WindowHighlights.GOLD, WindowHighlights.kindOf(3));
         assertEquals(WindowHighlights.ICON_FULL, WindowHighlights.iconOf(3));
@@ -99,7 +99,7 @@ class WindowHighlightsTest {
         WindowHighlights.markIcon(5, WindowHighlights.ICON_PART);
         WindowHighlights.markIcon(5, WindowHighlights.ICON_EXPIRED);
         assertEquals(1, WindowHighlights.iconCount());
-        assertEquals(WindowHighlights.ICON_EXPIRED, WindowHighlights.iconOf(5), "das letzte Zeichen gilt");
+        assertEquals(WindowHighlights.ICON_EXPIRED, WindowHighlights.iconOf(5), "the last symbol applies");
     }
 
     @Test
@@ -110,7 +110,7 @@ class WindowHighlightsTest {
         assertEquals(0, WindowHighlights.iconCount());
         assertEquals(0, WindowHighlights.iconOf(1));
         assertEquals(0, WindowHighlights.count());
-        // Nur die Symbole löschen geht auch, und die Farben bleiben
+        // Deleting only the symbols works too, and the colours stay
         WindowHighlights.markIcon(1, WindowHighlights.ICON_FULL);
         WindowHighlights.mark(2, WindowHighlights.GREEN);
         WindowHighlights.clearIcons();

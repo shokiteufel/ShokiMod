@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Inventory > Auction house > Auto copy underbid wie bei SkyHanni. Der Preis eines Stücks minus ein Coin kommt in die
- * Zwischenablage; im Fenster zum Einstellen ("Create BIN Auction", Platz 13) von selbst, in den Auktionslisten mit einer Taste.
+ * The user's request (26.11.): Inventory > Auction house > Auto copy underbid as in SkyHanni. The price of an item minus one coin goes to the
+ * clipboard; in the listing window ("Create BIN Auction", slot 13) automatically, in the auction lists with a key.
  */
 class AuctionUnderbidTest {
 

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chest value: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Chest value: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigChestValueTest {
 
     @Test
@@ -20,7 +20,7 @@ class ModConfigChestValueTest {
         assertFalse(c.enabled);
         assertEquals(10, c.entries);
         assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, c.position);
-        assertFalse(FeatureGate.chestValue(), "die Abfrage in jedem Tick");
+        assertFalse(FeatureGate.chestValue(), "the query in every tick");
     }
 
     @Test
@@ -65,15 +65,15 @@ class ModConfigChestValueTest {
         assertEquals(0, low.inventory.sacks.chestValue.entries);
         ModConfig zero = ModConfig.GSON.fromJson("{\"inventory\":{\"chestValue\":{\"entries\":0}}}", ModConfig.class);
         ModConfig.repairInventory(zero);
-        assertEquals(0, zero.inventory.sacks.chestValue.entries, "0 heisst: nur die Summe");
+        assertEquals(0, zero.inventory.sacks.chestValue.entries, "0 means: only the total");
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.SacksCategory.class.getField("chestValue");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Chest value gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Chest value does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -84,7 +84,7 @@ class ModConfigChestValueTest {
             c.inventory.sacks.chestValue.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.chestValue(), "mit dem 26.3-Schalter aus bleibt Chest value an");
+            assertTrue(FeatureGate.chestValue(), "with the 26.3 switch off, Chest value stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.chestValue());
             c.inventory.sacks.chestValue.enabled = false;

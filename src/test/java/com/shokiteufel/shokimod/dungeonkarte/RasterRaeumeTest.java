@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Die Karte wird in jedem Bild gezeichnet: die Räume werden nur neu gerechnet, wenn sich das Raster ändert */
+/** The map is drawn in every frame: the rooms are only recalculated when the grid changes */
 class RasterRaeumeTest {
 
     private static Kachel raum(int spalte, int zeile) {
@@ -47,6 +47,6 @@ class RasterRaeumeTest {
         karte[0] = new KartenLeser.Zelle(Kachel.Art.RAUM, RaumTyp.NORMAL, null, Zustand.GRUEN);
         raster.vonKarte(karte);
 
-        assertEquals(Zustand.GRUEN, raster.raeume().get(0).zustand(), "der Raum zeigt den neuen Zustand, nicht den zwischengespeicherten");
+        assertEquals(Zustand.GRUEN, raster.raeume().get(0).zustand(), "the room shows the new state, not the cached one");
     }
 }

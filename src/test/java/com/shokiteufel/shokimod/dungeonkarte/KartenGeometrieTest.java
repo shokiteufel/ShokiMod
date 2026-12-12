@@ -16,13 +16,13 @@ class KartenGeometrieTest {
 
     @Test
     void connectionsFillTheGapAndDoorsAreNarrowerAndCentred() {
-        // zwischen Raum (0,0) und Raum (0,2)
+        // between room (0,0) and room (0,2)
         assertArrayEquals(new int[] {16, 0, 4, 16}, KartenGeometrie.rechteck(0, 1, false));
         assertArrayEquals(new int[] {16, 5, 4, 6}, KartenGeometrie.rechteck(0, 1, true));
-        // zwischen Raum (0,0) und Raum (2,0)
+        // between room (0,0) and room (2,0)
         assertArrayEquals(new int[] {0, 16, 16, 4}, KartenGeometrie.rechteck(1, 0, false));
         assertArrayEquals(new int[] {5, 16, 6, 4}, KartenGeometrie.rechteck(1, 0, true));
-        // die Kreuzung von vier Räumen
+        // the crossing of four rooms
         assertArrayEquals(new int[] {16, 16, 4, 4}, KartenGeometrie.rechteck(1, 1, false));
     }
 
@@ -42,7 +42,7 @@ class KartenGeometrieTest {
         raster.set(2 * 11 + 2, Kachel.raum(Raster.weltX(2), Raster.weltZ(2), RaumDaten.unbekannt(RaumTyp.NORMAL)));
         int[] box = KartenGeometrie.begrenzung(raster);
         assertArrayEquals(new int[] {20, 20, 36, 36}, box);
-        // 16 Punkte breit, in der Mitte der 128: (128-16)/2 = 56, abzüglich der eigenen Lage 20
+        // 16 points wide, in the middle of the 128: (128-16)/2 = 56, minus the own position 20
         assertArrayEquals(new int[] {36, 36}, KartenGeometrie.verschiebung(box));
     }
 
@@ -53,10 +53,10 @@ class KartenGeometrieTest {
 
     @Test
     void worldCoordinatesMapOntoTheCanvas() {
-        // der Raum links oben beginnt bei Block -201 (Mitte -185) und liegt bei 0 bis 16
+        // the top left room begins at block -201 (center -185) and lies at 0 to 16
         assertEquals(0f, KartenGeometrie.weltZuLeinwand(-201), 0.001f);
         assertEquals(10f, KartenGeometrie.weltZuLeinwand(-185), 0.001f);
-        // der nächste Raum beginnt 32 Blöcke weiter bei 20
+        // the next room begins 32 blocks further on at 20
         assertEquals(20f, KartenGeometrie.weltZuLeinwand(-169), 0.001f);
     }
 }

@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wann ein Kasten erscheint (HUD-Editor: Always, Outside only, Inventory only): Vorgabe je Kasten. Die Karte der Plots steht von Haus aus nur bei offenem Inventar (Wunsch des
- * Users, 28.11.: "standardmäßig nur im Garten und nur wenn das Inventar offen ist"), alle anderen Kästen immer.
+ * When a box appears (HUD editor: Always, Outside only, Inventory only): default per box. The plot map is by default only shown with the inventory open (request from the
+ * user, 28.11.: "by default only in the Garden and only when the inventory is open"), all other boxes always.
  */
 class HudWhenDefaultTest {
 
@@ -28,7 +28,7 @@ class HudWhenDefaultTest {
         ModConfig.HudCategory hud = hud();
         for (SafariHud.Panel panel : SafariHud.Panel.values()) {
             if (panel == SafariHud.Panel.GARDEN_PLOTS) continue;
-            assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, hud.whenFor(panel.name()), panel + " soll sich nicht aendern");
+            assertEquals(ModConfig.HudCategory.HudWhen.ALWAYS, hud.whenFor(panel.name()), panel + " should not change");
         }
     }
 
@@ -37,7 +37,7 @@ class HudWhenDefaultTest {
         ModConfig.HudCategory hud = hud();
         assertTrue(hud.panelWhen.isEmpty());
         hud.setWhen("GARDEN_PLOTS", ModConfig.HudCategory.HudWhen.INVENTORY);
-        assertTrue(hud.panelWhen.isEmpty(), "die Vorgabe ist keine eigene Wahl");
+        assertTrue(hud.panelWhen.isEmpty(), "the default is not a choice of its own");
         hud.setWhen("PROFIT", ModConfig.HudCategory.HudWhen.ALWAYS);
         assertTrue(hud.panelWhen.isEmpty());
     }
@@ -69,7 +69,7 @@ class HudWhenDefaultTest {
         assertEquals("INVENTORY", hud.panelWhen.get("PROFIT"));
         assertEquals(ModConfig.HudCategory.HudWhen.INVENTORY, hud.whenFor("PROFIT"));
         hud.setWhen("PROFIT", ModConfig.HudCategory.HudWhen.ALWAYS);
-        assertFalse(hud.panelWhen.containsKey("PROFIT"), "Always ist bei den anderen Kaesten weiter die Vorgabe");
+        assertFalse(hud.panelWhen.containsKey("PROFIT"), "Always remains the default for the other boxes");
     }
 
     @Test

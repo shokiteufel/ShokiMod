@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Frozen Blaze > Hide trade requests (2.10.7, Wunsch des Users mit zwei Bildern: "Apodosis has sent you a trade request. Click here to accept!" und "The /trade request from [VIP]
- * Apodosis expired!" - der Name wechselt): die Zeilen erkennen, die Einstellung.
+ * Fishing > Frozen Blaze > Hide trade requests (2.10.7, requested by the user with two pictures: "Apodosis has sent you a trade request. Click here to accept!" and "The /trade request from [VIP]
+ * Apodosis expired!" - the name changes): recognising the lines, the setting.
  */
 class FrozenBlazeTradeRequestTest {
 
@@ -44,10 +44,10 @@ class FrozenBlazeTradeRequestTest {
     void otherLinesStay() {
         assertFalse(FrozenBlaze.isTradeRequestLine("You caught an Agarimoo! (70)"));
         assertFalse(FrozenBlaze.isTradeRequestLine("DOUBLE HOOK! You caught a Bogged! (41)"));
-        assertFalse(FrozenBlaze.isTradeRequestLine("You have sent a trade request to Apodosis."), "die eigene Anfrage bleibt");
+        assertFalse(FrozenBlaze.isTradeRequestLine("You have sent a trade request to Apodosis."), "the own request stays");
         assertFalse(FrozenBlaze.isTradeRequestLine("Apodosis has accepted your trade request."));
-        assertFalse(FrozenBlaze.isTradeRequestLine("[VIP] Bob: Apodosis has sent you a trade request. Click here to accept!"), "ein Spieler, der den Satz im Chat anfuehrt");
-        assertFalse(FrozenBlaze.isTradeRequestLine("Apodosis has sent you a trade request."), "nur die ganze Zeile");
+        assertFalse(FrozenBlaze.isTradeRequestLine("[VIP] Bob: Apodosis has sent you a trade request. Click here to accept!"), "a player quoting the sentence in chat");
+        assertFalse(FrozenBlaze.isTradeRequestLine("Apodosis has sent you a trade request."), "only the whole line");
         assertFalse(FrozenBlaze.isTradeRequestLine(""));
         assertFalse(FrozenBlaze.isTradeRequestLine(null));
     }
@@ -59,9 +59,9 @@ class FrozenBlazeTradeRequestTest {
             ModConfig c = new ModConfig();
             assertFalse(c.fishing.frozenBlaze.hideTradeRequests);
             ModConfig.INSTANCE = c;
-            assertFalse(FeatureGate.frozenBlaze(), "ohne eine eingeschaltete Funktion wird das Set nicht gesucht");
+            assertFalse(FeatureGate.frozenBlaze(), "without an enabled feature the set is not looked for");
             c.fishing.frozenBlaze.hideTradeRequests = true;
-            assertTrue(FeatureGate.frozenBlaze(), "die neue Einstellung allein genuegt, damit das Set erkannt wird");
+            assertTrue(FeatureGate.frozenBlaze(), "the new setting alone is enough for the set to be recognised");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -74,7 +74,7 @@ class FrozenBlazeTradeRequestTest {
             ModConfig c = new ModConfig();
             c.fishing.frozenBlaze.hideTradeRequests = true;
             ModConfig.INSTANCE = c;
-            // Das Set ist im Test nie an: der billige Schalter vorweg hält die Zeile
+            // The set is never on in the test: the cheap switch up front keeps the line
             assertFalse(FrozenBlaze.hidesTradeRequests("Apodosis has sent you a trade request. Click here to accept!"));
         } finally {
             ModConfig.INSTANCE = saved;

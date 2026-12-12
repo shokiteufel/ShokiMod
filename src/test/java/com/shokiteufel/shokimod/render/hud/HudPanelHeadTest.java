@@ -8,10 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Die Zeile mit Kopf im Kasten (Party-Kasten, 7.12.): acht Punkte Kopf, zwei Abstand, dann der Name - auch ohne Bild bleibt der Platz frei */
+/** The line with a head in the box (party box, 7.12.): eight pixels of head, two of spacing, then the name - without an image the space stays free too */
 class HudPanelHeadTest {
 
-    /** Sechs Punkte je sichtbares Zeichen, Farbcodes ohne Breite */
+    /** Six pixels per visible character, color codes without width */
     private static final ToIntFunction<String> FONT = text -> text.replaceAll("§.", "").length() * 6;
     private static final int COLOUR = 0xFFFFFFFF;
 
@@ -27,8 +27,8 @@ class HudPanelHeadTest {
     void aHeadRowWithoutAPictureKeepsItsPlaceAndItsHeight() {
         HudPanel head = new HudPanel(false).head(null, "§fWolfgang_Amadeus", COLOUR);
         HudPanel text = new HudPanel(false).line("§fWolfgang_Amadeus", COLOUR);
-        assertEquals(text.contentWidth(FONT) + 10, head.contentWidth(FONT), "der Platz bleibt frei, damit die Namen untereinander stehen");
-        assertEquals(text.height(), head.height(), "so hoch wie eine Textzeile");
+        assertEquals(text.contentWidth(FONT) + 10, head.contentWidth(FONT), "the space stays free so that the names are aligned with each other");
+        assertEquals(text.height(), head.height(), "as tall as a text line");
         assertNull(head.headAt(0));
     }
 
@@ -40,7 +40,7 @@ class HudPanelHeadTest {
         assertNotNull(panel.headAt(1));
         assertNull(panel.headAt(2));
         assertNull(panel.headAt(-1));
-        assertNull(panel.headAt(3), "hinter der letzten Zeile keiner");
+        assertNull(panel.headAt(3), "none behind the last line");
     }
 
     @Test
@@ -50,6 +50,6 @@ class HudPanelHeadTest {
         int before = plain.contentWidth(FONT);
         HudPanel marked = new HudPanel(true).head((g, x, y, size) -> {
         }, "§fWolfgang_Amadeus", COLOUR).boldValue();
-        assertEquals(before, marked.contentWidth(FONT), "eine Kopfzeile hat keinen Wert, der fett werden koennte");
+        assertEquals(before, marked.contentWidth(FONT), "a head line has no value that could become bold");
     }
 }

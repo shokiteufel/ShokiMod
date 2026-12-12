@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Misc > Hotbar cooldowns: Name der Fähigkeit aus der Aktionsleiste, Abklingzeit aus der Beschreibung, die Zahl und die Zähler.
- * Die Beschreibungen sind nach dem Aufbau gebaut, den Hypixel schreibt ("Ability: Name  RIGHT CLICK" ... "Cooldown: 10s"); die Zahlen darin sind für den Test gewählt.
+ * Misc > Hotbar cooldowns: name of the ability from the action bar, cooldown from the description, the number and the counters.
+ * The descriptions are built after the layout Hypixel writes ("Ability: Name  RIGHT CLICK" ... "Cooldown: 10s"); the numbers in them are chosen for the test.
  */
 class HotbarCooldownTest {
 
@@ -37,7 +37,7 @@ class HotbarCooldownTest {
         HotbarCooldown.clear();
     }
 
-    // ------------------------------------------------------------------ Aktionsleiste
+    // ------------------------------------------------------------------ action bar
 
     @Test
     void theAbilityNameComesFromTheManaPartOfTheActionBar() {
@@ -49,13 +49,13 @@ class HotbarCooldownTest {
     @Test
     void anActionBarWithoutAnAbilityHasNoName() {
         assertNull(HotbarCooldown.abilityFromActionBar("3,848/3,473❤     2,507/2,507✎ Mana"));
-        assertNull(HotbarCooldown.abilityFromActionBar("-90 Mana"), "ohne Klammer kein Name");
+        assertNull(HotbarCooldown.abilityFromActionBar("-90 Mana"), "without parentheses no name");
         assertNull(HotbarCooldown.abilityFromActionBar(""));
         assertNull(HotbarCooldown.abilityFromActionBar(null));
-        assertNull(HotbarCooldown.abilityFromActionBar("-5 Mana ()"), "leere Klammer");
+        assertNull(HotbarCooldown.abilityFromActionBar("-5 Mana ()"), "empty parentheses");
     }
 
-    // ------------------------------------------------------------------ Beschreibung
+    // ------------------------------------------------------------------ description
 
     @Test
     void aWandWithTwoAbilitiesGivesBothWithTheirOwnTime() {
@@ -67,9 +67,9 @@ class HotbarCooldownTest {
     void theClickWordsBehindTheNameAreNotPartOfIt() {
         assertEquals("Rapid Fire", HotbarCooldown.abilitiesOf(List.of("Ability: Rapid Fire  SNEAK RIGHT CLICK", "Cooldown: 5s")).get(0).name());
         assertEquals("Ember Rod", HotbarCooldown.abilitiesOf(List.of("Item Ability: Ember Rod  RIGHT CLICK", "Cooldown: 30s")).get(0).name(),
-                "ältere Beschreibungen schreiben \"Item Ability\"");
+                "older descriptions write \"Item Ability\"");
         assertEquals("Passive Thing", HotbarCooldown.abilitiesOf(List.of("Ability: Passive Thing", "Cooldown: 3s")).get(0).name(),
-                "ohne Klick-Angabe");
+                "without click indication");
     }
 
     @Test
@@ -81,7 +81,7 @@ class HotbarCooldownTest {
     @Test
     void anAbilityWithoutACooldownLineIsLeftOut() {
         assertTrue(HotbarCooldown.abilitiesOf(List.of("Ability: Toggle  RIGHT CLICK", "Turns it on.", "Mana Cost: 10")).isEmpty());
-        // Der Cooldown gehört zur Fähigkeit davor, nicht zur nächsten
+        // The cooldown belongs to the ability before it, not to the next one
         List<Ability> abilities = HotbarCooldown.abilitiesOf(List.of(
                 "Ability: First  RIGHT CLICK", "No cooldown here.",
                 "Ability: Second  LEFT CLICK", "Cooldown: 8s"));
@@ -98,8 +98,8 @@ class HotbarCooldownTest {
     void theCooldownIsLookedUpByTheAbilityName() {
         assertEquals(10_000L, HotbarCooldown.cooldownOf(GYROKINETIC, "Cells Alignment"));
         assertEquals(30_000L, HotbarCooldown.cooldownOf(GYROKINETIC, "Gravity Storm"));
-        assertEquals(30_000L, HotbarCooldown.cooldownOf(GYROKINETIC, "gravity storm"), "Groß/Klein egal");
-        assertEquals(0L, HotbarCooldown.cooldownOf(GYROKINETIC, "Instant Transmission"), "eine Fähigkeit, die dieses Item nicht hat");
+        assertEquals(30_000L, HotbarCooldown.cooldownOf(GYROKINETIC, "gravity storm"), "upper/lower case does not matter");
+        assertEquals(0L, HotbarCooldown.cooldownOf(GYROKINETIC, "Instant Transmission"), "an ability this item does not have");
         assertEquals(0L, HotbarCooldown.cooldownOf(List.of(), "Cells Alignment"));
     }
 
@@ -113,7 +113,7 @@ class HotbarCooldownTest {
         assertEquals(-1L, HotbarCooldown.parseDuration(null));
     }
 
-    // ------------------------------------------------------------------ Die Zahl
+    // ------------------------------------------------------------------ the number
 
     @Test
     void fromTwoSecondsOnItIsWholeSecondsRoundedUp() {
@@ -129,7 +129,7 @@ class HotbarCooldownTest {
         assertEquals("2.0", HotbarCooldown.format(1_999L));
         assertEquals("1.9", HotbarCooldown.format(1_900L));
         assertEquals("1.3", HotbarCooldown.format(1_300L));
-        assertEquals("1.3", HotbarCooldown.format(1_290L), "aufgerundet: höchstens 1,3 s");
+        assertEquals("1.3", HotbarCooldown.format(1_290L), "rounded up: at most 1.3 s");
         assertEquals("1.0", HotbarCooldown.format(1_000L));
         assertEquals("0.5", HotbarCooldown.format(450L));
     }
@@ -140,7 +140,7 @@ class HotbarCooldownTest {
         assertEquals("0.1", HotbarCooldown.format(0L));
     }
 
-    // ------------------------------------------------------------------ Zähler
+    // ------------------------------------------------------------------ counters
 
     @Test
     void aTimerCountsDownAndEnds() {
@@ -149,9 +149,9 @@ class HotbarCooldownTest {
         assertEquals(List.of(new Line("10", false)), HotbarCooldown.linesFor("u:wand", 1_000L));
         assertEquals(List.of(new Line("7", false)), HotbarCooldown.linesFor("u:wand", 4_000L));
         assertEquals(List.of(new Line("1.5", false)), HotbarCooldown.linesFor("u:wand", 9_500L));
-        assertEquals(List.of(new Line("0.5", true)), HotbarCooldown.linesFor("u:wand", 10_500L), "unter 0,6 s rot");
+        assertEquals(List.of(new Line("0.5", true)), HotbarCooldown.linesFor("u:wand", 10_500L), "below 0.6 s red");
         assertEquals(List.of(), HotbarCooldown.linesFor("u:wand", 11_000L), "abgelaufen");
-        assertFalse(HotbarCooldown.anyRunning(), "und aufgeräumt");
+        assertFalse(HotbarCooldown.anyRunning(), "and cleaned up");
     }
 
     @Test
@@ -164,7 +164,7 @@ class HotbarCooldownTest {
     @Test
     void anotherItemHasItsOwnTimers() {
         HotbarCooldown.startTimer("u:one", "Cells Alignment", 10_000L, 0L);
-        assertEquals(List.of(), HotbarCooldown.linesFor("u:two", 1_000L), "zwei gleiche Stäbe sind zwei Items");
+        assertEquals(List.of(), HotbarCooldown.linesFor("u:two", 1_000L), "two identical wands are two items");
         assertEquals(List.of(), HotbarCooldown.linesFor(null, 1_000L));
     }
 
@@ -173,7 +173,7 @@ class HotbarCooldownTest {
         HotbarCooldown.startTimer("u:wand", "Cells Alignment", 10_000L, 0L);
         HotbarCooldown.startTimer("u:wand", "Cells Alignment", 10_000L, 12_000L);
         assertEquals(List.of(new Line("10", false)), HotbarCooldown.linesFor("u:wand", 12_000L));
-        assertEquals(1, HotbarCooldown.linesFor("u:wand", 12_000L).size(), "ein Zähler, nicht zwei");
+        assertEquals(1, HotbarCooldown.linesFor("u:wand", 12_000L).size(), "one counter, not two");
     }
 
     @Test

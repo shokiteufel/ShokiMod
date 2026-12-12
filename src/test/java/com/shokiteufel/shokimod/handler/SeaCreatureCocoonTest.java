@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Fishing > Cocoon settings wie bei SkyHanni - ein Titel "<Name> Has Been Cocooned" und eine Zeile "My <Name> has been
- * cocooned!" in den Gruppenchat, je Meeresbewohner einzeln. Ohne eigene Wahl melden die seltenen.
+ * Request of the user (26.11.): Fishing > Cocoon settings like in SkyHanni - a title "<Name> Has Been Cocooned" and a line "My <Name> has been
+ * cocooned!" into party chat, for each sea creature separately. Without a choice of your own the rare ones report.
  */
 class SeaCreatureCocoonTest {
 
@@ -63,7 +63,7 @@ class SeaCreatureCocoonTest {
 
         assertTrue(SeaCreatureCocoon.wantsWarn(common));
         assertFalse(SeaCreatureCocoon.wantsShare(rare));
-        assertTrue(SeaCreatureCocoon.wantsWarn(rare), "die andere Spalte bleibt bei der Voreinstellung");
+        assertTrue(SeaCreatureCocoon.wantsWarn(rare), "the other column stays at the default");
     }
 
     @Test

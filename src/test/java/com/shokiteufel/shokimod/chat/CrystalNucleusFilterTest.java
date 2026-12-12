@@ -13,8 +13,8 @@ import static com.shokiteufel.shokimod.chat.ChatTestSupport.types;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Chat Filter Types > Crystal Nucleus: die einzelnen Zeilen, die Zeilen der Blöcke (Kristall gefunden, Lauf beendet) und die Unterscheidung der
- * Blöcke im Klartext. Die Beispielzeilen sind SkyHannis "REGEX-TEST"-Zeilen ohne Farbcodes.
+ * Chat Filter Types > Crystal Nucleus: the single lines, the lines of the blocks (crystal found, run completed) and the distinction of the
+ * blocks in plain text. The example lines are SkyHanni's "REGEX-TEST" lines without colour codes.
  */
 class CrystalNucleusFilterTest {
 
@@ -97,12 +97,12 @@ class CrystalNucleusFilterTest {
 
     @Test
     void theTwoBlocksAreToldApartByTheirFirstLine() {
-        // Mit nur "Crystal Collected" an bleibt ein Lauf-Block unberührt (bis auf die obere Linie)
+        // With only "Crystal Collected" on, a run block stays untouched (except for the upper line)
         Run onlyCrystals = new Run(nucleus(f -> f.nucleusRunCompleted = false), HOLLOWS);
         assertKind(ChatVerdict.Kind.HIDE, onlyCrystals.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.SHOW, onlyCrystals.line("                         Crystal Nucleus run summary"), "run content stays");
         assertKind(ChatVerdict.Kind.SHOW, onlyCrystals.line(WRAP), "closing line stays");
-        // Mit nur "Run Completed" an bleibt ein Kristall-Block stehen
+        // With only "Run Completed" on, a crystal block stays
         Run onlyRun = new Run(nucleus(f -> f.nucleusCrystalCollected = false), HOLLOWS);
         assertKind(ChatVerdict.Kind.HIDE, onlyRun.line(WRAP), "open");
         assertKind(ChatVerdict.Kind.SHOW, onlyRun.line("                       ✦ CRYSTAL FOUND (2/5)"), "crystal content stays");
@@ -110,7 +110,7 @@ class CrystalNucleusFilterTest {
 
     @Test
     void aCrystalBlockAndAChestBlockAtTheSamePlaceAreToldApart() {
-        // Beides an, im selben Gebiet: Kristall -> Nucleus, Truhe -> Powder
+        // Both on, in the same area: crystal -> Nucleus, chest -> Powder
         ChatTabCategory both = types(f -> {
             f.nucleusEnabled = true;
             f.powderEnabled = true;
@@ -121,7 +121,7 @@ class CrystalNucleusFilterTest {
         assertKind(ChatVerdict.Kind.HIDE, run.line("                       ✦ CRYSTAL FOUND (4/5)"), "crystal");
         assertEquals("§5§l✦ Jade Crystal §5found§d! §7(§a4§7/§a5§7)", replaced(run.line("                              Jade Crystal")));
         run.line(WRAP);
-        // jetzt eine Truhe
+        // now a chest
         assertKind(ChatVerdict.Kind.HIDE, run.line(WRAP), "chest open");
         assertKind(ChatVerdict.Kind.HIDE, run.line("  LOOT CHEST COLLECTED"), "loot chest header");
         assertKind(ChatVerdict.Kind.HIDE, run.line("    Gold Essence"), "essence under 5");
@@ -192,7 +192,7 @@ class CrystalNucleusFilterTest {
                 replaced(run.line("[NPC] Professor Robot: Wait a minute. This will work just fine.")));
         assertKind(ChatVerdict.Kind.HIDE, run.line("[NPC] Professor Robot: Something else he says"), "other");
 
-        // Die Liste nach "That's not one of the components I need!": zwei Sekunden lang
+        // The list after "That's not one of the components I need!": for two seconds
         assertKind(ChatVerdict.Kind.HIDE,
                 run.line("[NPC] Professor Robot: That's not one of the components I need! Bring me one of the missing components:"), "preamble");
         assertKind(ChatVerdict.Kind.HIDE, run.line("  FTX 3070"), "list 1");

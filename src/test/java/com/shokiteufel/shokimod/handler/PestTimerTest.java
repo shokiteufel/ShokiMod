@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pest timer (2.9.8, Wunsch des Users: "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion Custom Pest Cooldown - 70 Sekunden bei
- * Finnegan mit dem Pest-CD-Perk, 130 ohne den Perk"): die Chatzeilen, die Zeiten, der Zustand und die Warnung. Die Zeilen sind die REGEX-TEST-Zeilen von SkyHanni (PestSpawn).
+ * Pest timer (2.9.8, request of the user: "for the Garden also take over the Pest Cooldown Timer with alert from SkyHanni and the Custom Pest Cooldown feature - 70 seconds with
+ * Finnegan with the Pest CD perk, 130 without the perk"): the chat lines, the times, the state and the warning. The lines are SkyHanni's REGEX-TEST lines (PestSpawn).
  */
 class PestTimerTest {
 
@@ -26,12 +26,12 @@ class PestTimerTest {
         PestTimer.reset();
     }
 
-    // ------------------------------------------------------------------ die Chatzeilen
+    // ------------------------------------------------------------------ the chat lines
 
     @Test
     void oneNewPestIsRecognisedWithAndWithoutTheSymbol() {
-        assertEquals(1, PestTimer.spawnCount("GROSS! A  Pest has appeared in Plot - S 4!"), "das Zeichen ist beim Entfernen der Farben weg");
-        assertEquals(1, PestTimer.spawnCount("GROSS! A \uE07F Pest has appeared in Plot - S 4!"), "ein Symbol aus dem Zeichensatz der Mod");
+        assertEquals(1, PestTimer.spawnCount("GROSS! A  Pest has appeared in Plot - S 4!"), "the symbol is gone after removing the colours");
+        assertEquals(1, PestTimer.spawnCount("GROSS! A \uE07F Pest has appeared in Plot - S 4!"), "a symbol from the mod's character set");
         assertEquals(1, PestTimer.spawnCount("GROSS! A ൠ Pest has appeared in The Barn!"));
         assertEquals(1, PestTimer.spawnCount("GROSS! A Pest has appeared in Plot - 12!"));
         assertEquals(1, PestTimer.spawnCount("  GROSS! A \uE018 Pest has appeared in Plot - 3!  "));
@@ -48,15 +48,15 @@ class PestTimerTest {
     void whatIsNoSpawnIsNone() {
         assertEquals(0, PestTimer.spawnCount(null));
         assertEquals(0, PestTimer.spawnCount(""));
-        assertEquals(0, PestTimer.spawnCount("From [MVP+] ThePleader: GROSS! A  Pest has appeared in Plot - 67!"), "ein Spieler, der die Zeile schickt");
+        assertEquals(0, PestTimer.spawnCount("From [MVP+] ThePleader: GROSS! A  Pest has appeared in Plot - 67!"), "a player who sends the line");
         assertEquals(0, PestTimer.spawnCount("From [MVP+] ThePleader: YUCK! 6  Pest have spawned in Plot - 7!"));
         assertEquals(0, PestTimer.spawnCount("[VIP] Fred: GROSS! A Pest has appeared in Plot - 1!"));
-        assertEquals(0, PestTimer.spawnCount("GROSS! While you were offline,  Pest spawned in Plots 12, 9, 5, 11 and 3!"), "das ist lange her, kein Spawn jetzt");
+        assertEquals(0, PestTimer.spawnCount("GROSS! While you were offline,  Pest spawned in Plots 12, 9, 5, 11 and 3!"), "that was long ago, no spawn now");
         assertEquals(0, PestTimer.spawnCount("  CLICK HERE to teleport to the plot!"));
         assertEquals(0, PestTimer.spawnCount("You have 3 pests on this plot"));
     }
 
-    // ------------------------------------------------------------------ Zeiten
+    // ------------------------------------------------------------------ times
 
     @Test
     void aDurationIsWrittenLikeInTheGame() {
@@ -68,19 +68,19 @@ class PestTimerTest {
         assertEquals("2m 10s", PestTimer.duration(130));
         assertEquals("1h 0m", PestTimer.duration(3600));
         assertEquals("1h 2m 5s", PestTimer.duration(3725));
-        assertEquals("0s", PestTimer.duration(-5), "nie negativ");
+        assertEquals("0s", PestTimer.duration(-5), "never negative");
     }
 
     @Test
     void theCustomCooldownIsOneThirtySecondsWithoutAndSeventyWithThePerk() {
         assertEquals(130_000L, PestTimer.customMillis(true, false, 130, 70));
         assertEquals(70_000L, PestTimer.customMillis(true, true, 130, 70));
-        assertEquals(0L, PestTimer.customMillis(false, true, 130, 70), "aus: kein eigener Cooldown");
+        assertEquals(0L, PestTimer.customMillis(false, true, 130, 70), "off: no custom cooldown");
         assertEquals(0L, PestTimer.customMillis(false, false, 130, 70));
         assertEquals(200_000L, PestTimer.customMillis(true, false, 200, 70), "einstellbar");
     }
 
-    // ------------------------------------------------------------------ Warnung
+    // ------------------------------------------------------------------ warning
 
     @Test
     void thereIsNoAlertWithoutAKnownEnd() {
@@ -92,7 +92,7 @@ class PestTimerTest {
     void theAlertComesShortlyBeforeTheEnd() {
         assertEquals(Alert.NONE, PestTimer.alertFor(NOW, NOW + 30_000L, false, 5));
         assertEquals(Alert.NONE, PestTimer.alertFor(NOW, NOW + 5_001L, false, 5));
-        assertEquals(Alert.SOON, PestTimer.alertFor(NOW, NOW + 5_000L, false, 5), "genau die Vorwarnzeit");
+        assertEquals(Alert.SOON, PestTimer.alertFor(NOW, NOW + 5_000L, false, 5), "exactly the advance warning time");
         assertEquals(Alert.SOON, PestTimer.alertFor(NOW, NOW + 1L, false, 5));
         assertEquals(Alert.SOON, PestTimer.alertFor(NOW, NOW + 20_000L, false, 30));
     }
@@ -100,7 +100,7 @@ class PestTimerTest {
     @Test
     void whenTheEndIsReachedTheAlertSaysSo() {
         assertEquals(Alert.EXPIRED, PestTimer.alertFor(NOW, NOW, false, 5));
-        assertEquals(Alert.EXPIRED, PestTimer.alertFor(NOW + 10_000L, NOW, false, 5), "die Vorwarnung fiel aus: beim Ende");
+        assertEquals(Alert.EXPIRED, PestTimer.alertFor(NOW + 10_000L, NOW, false, 5), "the advance warning was missed: at the end");
     }
 
     @Test
@@ -117,7 +117,7 @@ class PestTimerTest {
         assertEquals("Pest spawn cooldown is over - pests can spawn again", PestTimer.alertText(Alert.EXPIRED, -3_000L));
     }
 
-    // ------------------------------------------------------------------ der Kasten
+    // ------------------------------------------------------------------ the box
 
     @Test
     void withoutAPestAndWithoutTheWidgetTheBoxSaysSo() {
@@ -144,7 +144,7 @@ class PestTimerTest {
         assertEquals("§ePest Cooldown: §aReady!", PestTimer.displayLines(NOW, 1L, 0L, true, false, true, false).get(1));
         assertEquals("§ePest Cooldown: §cMax Pests!", PestTimer.displayLines(NOW, 1L, 0L, false, true, true, false).get(1));
         assertEquals("§ePest Cooldown: §cUnknown", PestTimer.displayLines(NOW, 1L, 0L, false, false, true, false).get(1));
-        assertEquals("§ePest Cooldown: §aReady!", PestTimer.displayLines(NOW, 1L, NOW - 1L, false, false, true, false).get(1), "das Ende ist da");
+        assertEquals("§ePest Cooldown: §aReady!", PestTimer.displayLines(NOW, 1L, NOW - 1L, false, false, true, false).get(1), "the end is here");
     }
 
     @Test
@@ -158,7 +158,7 @@ class PestTimerTest {
         assertEquals(2, PestTimer.sample().size());
     }
 
-    // ------------------------------------------------------------------ Zustand: Spawn und Widget
+    // ------------------------------------------------------------------ state: spawn and widget
 
     @Test
     void aSpawnStartsTheCooldownOfTheCustomTimeAndWarnsAgain() {
@@ -172,7 +172,7 @@ class PestTimerTest {
     void withoutACustomCooldownASpawnWaitsForTheWidget() {
         PestTimer.applySpawn(NOW, 0L);
         assertEquals(NOW, PestTimer.lastSpawnAt());
-        assertEquals(0L, PestTimer.endAt(), "das Ende bringt das Widget");
+        assertEquals(0L, PestTimer.endAt(), "the widget brings the end");
         PestTimer.applyReading(new Reading(Kind.SECONDS, 118), NOW + 1_000L, 0L, 5);
         assertEquals(NOW + 1_000L + 118_000L, PestTimer.endAt());
     }
@@ -189,13 +189,13 @@ class PestTimerTest {
     void aCustomCooldownBeatsTheWidgetAfterASpawn() {
         PestTimer.applySpawn(NOW, 70_000L);
         PestTimer.applyReading(new Reading(Kind.SECONDS, 118), NOW + 5_000L, 70_000L, 5);
-        assertEquals(NOW + 70_000L, PestTimer.endAt(), "Spawn plus die eigene Zeit, nicht die des Widgets");
+        assertEquals(NOW + 70_000L, PestTimer.endAt(), "spawn plus your own time, not the widget's");
     }
 
     @Test
     void aCustomCooldownWithoutASpawnTakesTheWidget() {
         PestTimer.applyReading(new Reading(Kind.SECONDS, 118), NOW, 130_000L, 5);
-        assertEquals(NOW + 118_000L, PestTimer.endAt(), "noch kein Pest entstanden: es gibt nichts, wovon zu zaehlen waere");
+        assertEquals(NOW + 118_000L, PestTimer.endAt(), "no pest has spawned yet: there is nothing to count from");
     }
 
     @Test
@@ -223,7 +223,7 @@ class PestTimerTest {
         PestTimer.applyReading(new Reading(Kind.SECONDS, 3), NOW, 0L, 5);
         PestTimer.markAlerted();
         assertTrue(PestTimer.alerted());
-        // Ein neuer Cooldown, der länger ist als die Vorwarnzeit plus zwei Sekunden: gewarnt werden darf wieder
+        // A new cooldown that is longer than the advance warning time plus two seconds: a warning is allowed again
         PestTimer.applyReading(new Reading(Kind.SECONDS, 100), NOW + 4_000L, 0L, 5);
         assertFalse(PestTimer.alerted());
     }
@@ -232,10 +232,10 @@ class PestTimerTest {
     void theSameCooldownCountingDownDoesNotArmTheAlertAgain() {
         PestTimer.applyReading(new Reading(Kind.SECONDS, 6), NOW, 0L, 5);
         PestTimer.markAlerted();
-        // Zwei Sekunden später meldet das Widget "4s": derselbe Cooldown, kein neuer - es bleibt bei der einen Warnung
+        // Two seconds later the widget reports "4s": the same cooldown, not a new one - it stays at the one warning
         PestTimer.applyReading(new Reading(Kind.SECONDS, 4), NOW + 2_000L, 0L, 5);
         assertTrue(PestTimer.alerted());
-        // Auch ein Widget, das knapp über der Vorwarnzeit liegt (wegen Rundung), gilt noch als derselbe
+        // A widget that is just above the advance warning time (because of rounding) still counts as the same one
         PestTimer.applyReading(new Reading(Kind.SECONDS, 6), NOW + 2_500L, 0L, 5);
         assertTrue(PestTimer.alerted());
     }

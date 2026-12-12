@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wann ein Kasten zu sehen ist (HUD-Editor: Always, Outside only, Inventory only). Bei der Karte der Plots meint "Inventory only" das eigene Inventar: Sie stand mit "jedes offene
- * Fenster" auch im Basar, im Auktionshaus und im Handwerks-Fenster (Meldung des Users, 28.11., mit einem Bild: "nur wenn das normale Inventar auf ist").
+ * When a box is visible (HUD editor: Always, Outside only, Inventory only). For the map of the plots "Inventory only" means your own inventory: with "any open
+ * window" it was also shown in the Bazaar, in the Auction House and in the crafting window (user's report, 28.11., with a picture: "only when the normal inventory is open").
  */
 class PanelShowsWhenTest {
 
@@ -17,7 +17,7 @@ class PanelShowsWhenTest {
         return SafariHud.Panel.showsFor(when, menuOpen, ownInventoryOpen, ownOnly);
     }
 
-    // ------------------------------------------------------------------ die Karte der Plots: nur das eigene Inventar
+    // ------------------------------------------------------------------ the map of the plots: only your own inventory
 
     @Test
     void thePlotMapMeansTheOwnInventoryWhenItSaysInventoryOnly() {
@@ -26,12 +26,12 @@ class PanelShowsWhenTest {
 
     @Test
     void thePlotMapShowsWithTheOwnInventoryOpen() {
-        assertTrue(shows(HudWhen.INVENTORY, true, true, true), "das normale Inventar: Bild 1 des Users");
+        assertTrue(shows(HudWhen.INVENTORY, true, true, true), "the normal inventory: the user's picture 1");
     }
 
     @Test
     void thePlotMapDoesNotShowInAnotherWindow() {
-        // Basar, Auktionshaus, Handwerks-Fenster, Kisten: ein Fenster ist offen, aber nicht das eigene Inventar
+        // Bazaar, Auction House, crafting window, chests: a window is open, but not your own inventory
         assertFalse(shows(HudWhen.INVENTORY, true, false, true));
     }
 
@@ -40,27 +40,27 @@ class PanelShowsWhenTest {
         assertFalse(shows(HudWhen.INVENTORY, false, false, true));
     }
 
-    // ------------------------------------------------------------------ alle anderen Kästen: wie bisher
+    // ------------------------------------------------------------------ all other boxes: as before
 
     @Test
     void everyOtherBoxStillMeansAnyOpenWindow() {
         for (SafariHud.Panel panel : SafariHud.Panel.values()) {
             if (panel == SafariHud.Panel.GARDEN_PLOTS) continue;
-            assertFalse(panel.ownInventoryOnly(), panel + " soll sich nicht aendern");
+            assertFalse(panel.ownInventoryOnly(), panel + " should not change");
         }
-        assertTrue(shows(HudWhen.INVENTORY, true, false, false), "irgendein Fenster");
+        assertTrue(shows(HudWhen.INVENTORY, true, false, false), "any window");
         assertTrue(shows(HudWhen.INVENTORY, true, true, false));
-        assertFalse(shows(HudWhen.INVENTORY, false, false, false), "kein Fenster");
+        assertFalse(shows(HudWhen.INVENTORY, false, false, false), "no window");
     }
 
-    // ------------------------------------------------------------------ Outside only und Always: für alle gleich
+    // ------------------------------------------------------------------ Outside only and Always: the same for all
 
     @Test
     void outsideOnlyMeansNoWindowAtAll() {
         for (boolean ownOnly : new boolean[] {false, true}) {
-            assertTrue(shows(HudWhen.WORLD, false, false, ownOnly), "kein Fenster offen");
-            assertFalse(shows(HudWhen.WORLD, true, false, ownOnly), "ein Fenster offen (Basar ...): auch bei der Karte der Plots nicht draussen");
-            assertFalse(shows(HudWhen.WORLD, true, true, ownOnly), "das eigene Inventar ist ein Fenster");
+            assertTrue(shows(HudWhen.WORLD, false, false, ownOnly), "no window open");
+            assertFalse(shows(HudWhen.WORLD, true, false, ownOnly), "a window open (Bazaar ...): not outside, not for the map of the plots either");
+            assertFalse(shows(HudWhen.WORLD, true, true, ownOnly), "your own inventory is a window");
         }
     }
 

@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Wo in einem Raum das Häkchen steht - die Rechnung von NoammAddons ({@code UniqueRoom.center}, {@code topLeft}). */
+/** Where in a room the checkmark is - NoammAddons' calculation ({@code UniqueRoom.center}, {@code topLeft}). */
 class RaumMitteTest {
 
-    /** Platz im Raster: Zeile mal 11 plus Spalte */
+    /** Slot in the grid: row times 11 plus column */
     private static int p(int zeile, int spalte) {
         return zeile * Raster.KANTE + spalte;
     }
@@ -23,7 +23,7 @@ class RaumMitteTest {
 
     @Test
     void twoRoomsNextToEachOtherHaveTheirMiddleBetweenThem() {
-        // Zellen (0,0) und (0,2) mit der Verbindung (0,1) dazwischen: die Verbindung zählt nicht, die Mitte ist Spalte 1
+        // Cells (0,0) and (0,2) with the connector (0,1) in between: the connector does not count, the center is column 1
         List<Integer> r = List.of(p(0, 0), p(0, 1), p(0, 2));
         assertArrayEquals(new int[] {1, 0}, RaumMitte.mitte(r));
         assertArrayEquals(new int[] {0, 0}, RaumMitte.linksOben(r));
@@ -37,7 +37,7 @@ class RaumMitteTest {
 
     @Test
     void anLShapedRoomTakesTheRowOfItsBiggestGroup() {
-        // Zellen (0,0), (0,2), (2,0): Zeile 0 hat zwei Zellen, Zeile 2 eine -> Zeile 0; Spalte: Mittelwert der Spalten 0 und 2
+        // Cells (0,0), (0,2), (2,0): row 0 has two cells, row 2 one -> row 0; column: mean of columns 0 and 2
         List<Integer> r = List.of(p(0, 0), p(0, 1), p(0, 2), p(1, 0), p(2, 0));
         assertArrayEquals(new int[] {1, 0}, RaumMitte.mitte(r));
     }

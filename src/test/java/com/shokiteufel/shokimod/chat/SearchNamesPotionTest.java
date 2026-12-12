@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Vorschläge von {@code /ahs} nennen auch Tränke (Meldung des Users, 10.12.): Die Item-Liste von Hypixel führt sie nicht, die Auktionsliste schon, unter Schlüsseln wie
+ * The suggestions of {@code /ahs} also name potions (report from the user, 10.12.): Hypixel's item list does not contain them, the auction list does, under keys such as
  * {@code HARVEST_HARBINGER_POTION_5}.
  */
 class SearchNamesPotionTest {
@@ -23,7 +23,7 @@ class SearchNamesPotionTest {
     @Test
     void zusaetzeAendernDenNamenNicht() {
         List<String> keys = List.of("SPEED_POTION_7", "SPEED_POTION_7_ENHANCED", "SPEED_POTION_7_ENHANCED_EXTENDED_SPLASH", "SPEED_POTION_7_SPLASH");
-        assertEquals(List.of("Speed VII Potion"), SearchNames.potionNamesOf(keys), "dieselbe Stufe, ein Name");
+        assertEquals(List.of("Speed VII Potion"), SearchNames.potionNamesOf(keys), "the same level, one name");
     }
 
     @Test
@@ -46,7 +46,7 @@ class SearchNamesPotionTest {
     @Test
     void dieNamenWerdenMitDerItemListeZusammengelegt() {
         List<String> merged = SearchNames.mergeNames(List.of("Aspect of the End", "Hyperion"), List.of("Harvest Harbinger V Potion", "hyperion"));
-        assertEquals(List.of("Aspect of the End", "Harvest Harbinger V Potion", "Hyperion"), merged, "Groß und Klein egal, die erste Schreibweise bleibt");
+        assertEquals(List.of("Aspect of the End", "Harvest Harbinger V Potion", "Hyperion"), merged, "case does not matter, the first spelling stays");
         assertEquals(List.of("Speed VII Potion"), SearchNames.mergeNames(List.of(), List.of("Speed VII Potion")));
         assertTrue(SearchNames.mergeNames(List.of(), List.of()).isEmpty());
     }

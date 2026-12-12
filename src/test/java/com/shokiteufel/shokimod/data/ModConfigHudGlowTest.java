@@ -6,8 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (25.11.): Das Leuchten der HUD-Schrift ist von Haus aus aus (es nahm bei großen Panels die Hälfte der Spielzeit).
- * Alte Dateien tragen die früher mitgeschriebene Vorgabe "an" und werden einmal auf aus gestellt.
+ * The user's request (25.11.): the glow of the HUD text is off by default (with large panels it took half of the play time).
+ * Old files carry the previously written default "on" and are set to off once.
  */
 class ModConfigHudGlowTest {
 
@@ -20,23 +20,23 @@ class ModConfigHudGlowTest {
     @Test
     void anOldFileThatStillHoldsTheOldDefaultIsSwitchedOffOnce() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"hud\":{\"glowingHudText\":true}}", ModConfig.class);
-        assertTrue(loaded.hud.glowingHudText, "so stand es in der Datei");
+        assertTrue(loaded.hud.glowingHudText, "that is how it was in the file");
 
         assertTrue(ModConfig.migrateHudGlow(loaded.hud));
 
         assertFalse(loaded.hud.glowingHudText);
         assertTrue(loaded.hud.glowDefaultMoved);
-        assertFalse(ModConfig.migrateHudGlow(loaded.hud), "ein zweiter Lauf aendert nichts mehr");
+        assertFalse(ModConfig.migrateHudGlow(loaded.hud), "a second run changes nothing more");
     }
 
     @Test
     void whoSwitchesItOnAgainAfterTheMoveKeepsIt() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"hud\":{\"glowingHudText\":true}}", ModConfig.class);
         ModConfig.migrateHudGlow(loaded.hud);
-        loaded.hud.glowingHudText = true;   // bewusst wieder eingeschaltet
+        loaded.hud.glowingHudText = true;   // deliberately switched on again
 
         assertFalse(ModConfig.migrateHudGlow(loaded.hud));
-        assertTrue(loaded.hud.glowingHudText, "das Merkzeichen verhindert ein zweites Ausschalten");
+        assertTrue(loaded.hud.glowingHudText, "the marker prevents a second switching off");
     }
 
     @Test
@@ -54,7 +54,7 @@ class ModConfigHudGlowTest {
     @Test
     void anOldFileWithTheGlowAlreadyOffStaysOffAndGetsTheMark() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"hud\":{\"glowingHudText\":false}}", ModConfig.class);
-        assertTrue(ModConfig.migrateHudGlow(loaded.hud), "das Merkzeichen wird gesetzt, also ist zu speichern");
+        assertTrue(ModConfig.migrateHudGlow(loaded.hud), "the marker is set, so it needs saving");
         assertFalse(loaded.hud.glowingHudText);
     }
 

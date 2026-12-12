@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Taste für den HUD-Editor (HUD > Editor key, 29.11.2026): von Haus aus keine Taste, einmal je Druck, nur ohne offenes Fenster, und keine Funktion der 26.3-Umstellung */
+/** The key for the HUD editor (HUD > Editor key, 29.11.2026): no key by default, once per press, only without an open window, and not a feature of the 26.3 transition */
 class HudEditorKeyTest {
 
     @AfterEach
@@ -18,34 +18,34 @@ class HudEditorKeyTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ einmal je Druck
+    // ------------------------------------------------------------------ once per press
 
     @Test
     void theEditorOpensOnlyWhenTheKeyGoesDown() {
-        assertTrue(HudEditorKey.pressed(true, false), "gerade gedrueckt");
-        assertFalse(HudEditorKey.pressed(true, true), "gehalten: kein zweites Oeffnen");
+        assertTrue(HudEditorKey.pressed(true, false), "just pressed");
+        assertFalse(HudEditorKey.pressed(true, true), "held: no second opening");
         assertFalse(HudEditorKey.pressed(false, true), "losgelassen");
-        assertFalse(HudEditorKey.pressed(false, false), "nichts gedrueckt");
+        assertFalse(HudEditorKey.pressed(false, false), "nothing pressed");
     }
 
-    // ------------------------------------------------------------------ wann sie gilt
+    // ------------------------------------------------------------------ when it applies
 
     @Test
     void itWorksWithNoWindowInTheInventoryAndInChestWindowsLikeSkyHanni() {
         assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.NO_SCREEN));
-        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.INVENTORY), "im eigenen Inventar");
-        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.CONTAINER), "in den Menues von Hypixel (Basar, Sack, Hunting Box ...)");
+        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.INVENTORY), "in the own inventory");
+        assertTrue(HudEditorKey.mayOpen(true, HudEditorKey.Where.CONTAINER), "in Hypixel's menus (Bazaar, sack, Hunting Box ...)");
     }
 
     @Test
     void itDoesNothingInOtherWindows() {
-        assertFalse(HudEditorKey.mayOpen(true, HudEditorKey.Where.OTHER), "Chat, Schild, Menue, Fenster mit einem Eingabefeld und der Editor selbst");
+        assertFalse(HudEditorKey.mayOpen(true, HudEditorKey.Where.OTHER), "chat, sign, menu, windows with an input field and the editor itself");
     }
 
     @Test
     void itDoesNothingWithoutAPlayer() {
         for (HudEditorKey.Where where : HudEditorKey.Where.values()) {
-            assertFalse(HudEditorKey.mayOpen(false, where), "kein Spieler: Titelbild oder Laden - " + where);
+            assertFalse(HudEditorKey.mayOpen(false, where), "no player: title screen or loading - " + where);
         }
     }
 
@@ -56,20 +56,20 @@ class HudEditorKeyTest {
 
     @Test
     void aSecondPressWithinHalfASecondIsTooSoon() {
-        assertTrue(HudEditorKey.tooSoon(1_000L, 700L), "300 ms nach dem Oeffnen");
+        assertTrue(HudEditorKey.tooSoon(1_000L, 700L), "300 ms after opening");
         assertTrue(HudEditorKey.tooSoon(1_199L, 700L), "499 ms");
-        assertFalse(HudEditorKey.tooSoon(1_200L, 700L), "genau eine halbe Sekunde: wieder erlaubt");
+        assertFalse(HudEditorKey.tooSoon(1_200L, 700L), "exactly half a second: allowed again");
         assertFalse(HudEditorKey.tooSoon(5_000L, 700L));
-        assertFalse(HudEditorKey.tooSoon(1_000L, 0L), "noch nie geoeffnet");
+        assertFalse(HudEditorKey.tooSoon(1_000L, 0L), "never opened yet");
         assertEquals(500L, HudEditorKey.DEBOUNCE_MILLIS);
     }
 
     @Test
     void enterIsTheOneKeyThatIsNotAllowed() {
-        assertEquals(257, HudEditorKey.KEY_ENTER, "GLFW_KEY_ENTER, wie bei SkyHanni");
+        assertEquals(257, HudEditorKey.KEY_ENTER, "GLFW_KEY_ENTER, as in SkyHanni");
     }
 
-    // ------------------------------------------------------------------ Einstellung
+    // ------------------------------------------------------------------ setting
 
     @Test
     void thereIsNoKeyFromTheStartSoTheFunctionIsOff() {
@@ -77,7 +77,7 @@ class HudEditorKeyTest {
         assertEquals(-1, c.hud.editorKey);
         assertFalse(c.hud.hasEditorKey());
         ModConfig.INSTANCE = c;
-        assertFalse(FeatureGate.hudEditorKey(), "ohne Taste fragt der Tick nach nichts");
+        assertFalse(FeatureGate.hudEditorKey(), "without a key the tick asks for nothing");
     }
 
     @Test
@@ -94,13 +94,13 @@ class HudEditorKeyTest {
         ModConfig c = new ModConfig();
         for (int value : new int[] {-1, 0, 1, 31}) {
             c.hud.editorKey = value;
-            assertFalse(c.hud.hasEditorKey(), "Wert " + value);
+            assertFalse(c.hud.hasEditorKey(), "value " + value);
         }
         c.hud.editorKey = 32;
         assertTrue(c.hud.hasEditorKey());
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theSwitchOf263DoesNotTouchIt() {
@@ -108,7 +108,7 @@ class HudEditorKeyTest {
         c.hud.editorKey = 72;
         c.update263.enabled = false;
         ModConfig.INSTANCE = c;
-        assertTrue(FeatureGate.hudEditorKey(), "mit dem 26.3-Schalter aus bleibt die Taste an");
+        assertTrue(FeatureGate.hudEditorKey(), "with the 26.3 switch off the key stays active");
         c.update263.enabled = true;
         assertTrue(FeatureGate.hudEditorKey());
     }

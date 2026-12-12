@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 2): der Weg ins Spiel mit der Komponente der Zeile ({@code ChatFilters.hides(plain, message)}): Er kostet nichts, solange kein Schalter an ist, und
- * ein Schalter, der nur in SkyBlock gilt, lässt die Zeile außerhalb in Ruhe (ohne dass das Spiel gefragt wird). Dazu der alte Aufruf ohne Komponente und die
- * Zeile ({@link ChatVerdict.Line}) mit fertiger Komponente.
+ * Chat (part 2): the way into the game with the line's component ({@code ChatFilters.hides(plain, message)}): it costs nothing as long as no switch is on, and
+ * a switch that only applies in SkyBlock leaves the line alone outside of it (without the game being asked). Plus the old call without a component and the
+ * line ({@link ChatVerdict.Line}) with a finished component.
  */
 class ChatFiltersRewriteWayTest {
 

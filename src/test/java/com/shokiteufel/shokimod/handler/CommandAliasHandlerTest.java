@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Der Haken ins Senden: nimmt die Einträge der Einstellungen, lässt alles andere unverändert und bricht bei einer fehlenden Liste nicht. */
+/** The hook into sending: takes the entries from the settings, leaves everything else unchanged and does not break on a missing list. */
 class CommandAliasHandlerTest {
 
     private static CommandAlias alias(String alias, String command) {
@@ -26,7 +26,7 @@ class CommandAliasHandlerTest {
         try {
             ModConfig.INSTANCE = new ModConfig();
             String untouched = "warp hub";
-            assertSame(untouched, CommandAliasHandler.rewrite(untouched), "ohne Eintrag unveraendert, dieselbe Zeichenkette");
+            assertSame(untouched, CommandAliasHandler.rewrite(untouched), "without an entry unchanged, the same string");
 
             ModConfig.INSTANCE.aliases.add(alias("/g", "/warp garden"));
             assertEquals("warp garden", CommandAliasHandler.rewrite("g"));
@@ -46,11 +46,11 @@ class CommandAliasHandlerTest {
             assertEquals("warp garden", CommandAliasHandler.rewrite("g"));
 
             ModConfig.INSTANCE.update263.enabled = false;
-            assertSame("g", CommandAliasHandler.rewrite("g"), "aus: der Befehl geht unveraendert raus");
-            assertEquals(1, ModConfig.INSTANCE.aliases.size(), "die Liste bleibt gespeichert");
+            assertSame("g", CommandAliasHandler.rewrite("g"), "off: the command goes out unchanged");
+            assertEquals(1, ModConfig.INSTANCE.aliases.size(), "the list stays saved");
 
             ModConfig.INSTANCE.update263.enabled = true;
-            assertEquals("warp garden", CommandAliasHandler.rewrite("g"), "wieder an: der Alias greift wieder");
+            assertEquals("warp garden", CommandAliasHandler.rewrite("g"), "on again: the alias takes effect again");
         } finally {
             ModConfig.INSTANCE = saved;
         }

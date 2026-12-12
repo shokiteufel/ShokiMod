@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * "Show over Name": der Text über dem Besucher - seine gewählten Belohnungen in Gold, durch Komma getrennt.
+ * "Show over Name": the text above the visitor - their chosen rewards in gold, separated by commas.
  */
 class VisitorRewardNamesTest {
 
@@ -36,7 +36,7 @@ class VisitorRewardNamesTest {
 
     @Test
     void aVisitorWithoutAChosenRewardGetsNoText() {
-        assertNull(VisitorRewardNames.textFor(visitor("Delicate V")), "nicht in der Vorauswahl");
+        assertNull(VisitorRewardNames.textFor(visitor("Delicate V")), "not in the preselection");
         assertNull(VisitorRewardNames.textFor(visitor()));
         assertNull(VisitorRewardNames.textFor(null));
     }

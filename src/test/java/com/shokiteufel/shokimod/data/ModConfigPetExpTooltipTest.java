@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pet exp tooltip: von Haus aus aus, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Pet exp tooltip: off by default, saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigPetExpTooltipTest {
 
     @Test
@@ -16,7 +16,7 @@ class ModConfigPetExpTooltipTest {
         ModConfig.PetExpTooltipCategory c = new ModConfig().inventory.pets.petExpTooltip;
         assertFalse(c.enabled);
         assertFalse(c.showAlways);
-        assertFalse(FeatureGate.petExpTooltip(), "die Frage bei jeder Beschreibung");
+        assertFalse(FeatureGate.petExpTooltip(), "the check for every description");
     }
 
     @Test
@@ -48,7 +48,7 @@ class ModConfigPetExpTooltipTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.PetsCategory.class.getField("petExpTooltip");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Pet exp tooltip gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Pet exp tooltip does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -59,7 +59,7 @@ class ModConfigPetExpTooltipTest {
             c.inventory.pets.petExpTooltip.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.petExpTooltip(), "mit dem 26.3-Schalter aus bleibt Pet exp tooltip an");
+            assertTrue(FeatureGate.petExpTooltip(), "with the 26.3 switch off, Pet exp tooltip stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.petExpTooltip());
             c.inventory.pets.petExpTooltip.enabled = false;

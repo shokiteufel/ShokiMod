@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Tab Complete: was beim Tippen eines Befehls vorgeschlagen wird. */
+/** Chat (part 3) > Tab Complete: what is suggested while typing a command. */
 class TabCompleteRulesTest {
 
-    /** Namen, die der Test festlegt */
+    /** Names that the test defines */
     private static final class Fake implements Sources {
         List<String> island = List.of();
         String self = "Me";
@@ -53,7 +53,7 @@ class TabCompleteRulesTest {
         return new Switches(false, false, false, false, false, false, false, false, false, false, false, false, false);
     }
 
-    /** Nur "Item Search" (/ahs, /bz) an */
+    /** Only "Item Search" (/ahs, /bz) on */
     private static Switches searchOnly() {
         return new Switches(false, false, false, false, false, false, false, false, false, false, false, false, true);
     }
@@ -63,7 +63,7 @@ class TabCompleteRulesTest {
         return new Switches(warps, island, friends, onlyBest, party, guild, gfs, recipe, show, call, stash, false, false);
     }
 
-    /** Nur "VIP Visits" an, dazu (wenn verlangt) die Spieler-Quellen */
+    /** Only "VIP Visits" on, plus (if requested) the player sources */
     private static Switches vipOnly(boolean island, boolean friends, boolean party, boolean guild) {
         return new Switches(false, island, friends, false, party, guild, false, false, false, false, false, true, false);
     }
@@ -77,27 +77,27 @@ class TabCompleteRulesTest {
         return r.candidates();
     }
 
-    // ---- die Befehle mit einem Wort ----
+    // ---- the commands with one word ----
 
     @Test
     void callCompletesTheContactNamesTheExampleOfTheUser() {
         Switches s = only(false, false, false, false, false, false, false, false, false, true, false);
         Result r = TabCompleteRules.suggest("call", "el", s, new Fake());
         assertEquals(0, r.wordStart());
-        // Seit 2.5.10 kennt die Liste alle Kontakte: "el" trifft Elizabeth und Elle, "eli" nur Elizabeth
+        // Since 2.5.10 the list knows all contacts: "el" matches Elizabeth and Elle, "eli" only Elizabeth
         assertEquals(List.of("elizabeth", "elle"), r.candidates());
         assertEquals(List.of("elizabeth"), candidates(TabCompleteRules.suggest("call", "eli", s, new Fake())));
         assertEquals(AbiphoneContacts.NAMES.size(), candidates(TabCompleteRules.suggest("call", "", s, new Fake())).size());
-        assertEquals(List.of("elizabeth", "elle"), candidates(TabCompleteRules.suggest("CALL", "EL", s, new Fake())), "Gross und Klein egal");
+        assertEquals(List.of("elizabeth", "elle"), candidates(TabCompleteRules.suggest("CALL", "EL", s, new Fake())), "case does not matter");
     }
 
     @Test
     void aSecondWordGetsNothingForTheSingleWordCommands() {
         Switches s = only(true, false, false, false, false, false, true, true, true, true, true);
-        // Bei /call zählt seit 2.6.8 der ganze Text ("elizabeth x" ist kein Name, auch kein Anfang eines Namens)
+        // For /call the whole text counts since 2.6.8 ("elizabeth x" is not a name, not even the start of a name)
         assertTrue(candidates(TabCompleteRules.suggest("call", "elizabeth x", s, new Fake())).isEmpty());
         Result warp = TabCompleteRules.suggest("warp", "hub x", s, new Fake());
-        assertEquals(4, warp.wordStart(), "das zweite Wort beginnt hinter 'hub '");
+        assertEquals(4, warp.wordStart(), "the second word starts after 'hub '");
         assertTrue(warp.candidates().isEmpty());
     }
 
@@ -105,13 +105,13 @@ class TabCompleteRulesTest {
     void callTakesTheWholeTextSoNamesWithSpacesAreFound() {
         Switches s = only(false, false, false, false, false, false, false, false, false, true, false);
         Result r = TabCompleteRules.suggest("call", "clerk s", s, new Fake());
-        assertEquals(0, r.wordStart(), "ersetzt den ganzen Text hinter dem Befehl, nicht nur das letzte Wort");
+        assertEquals(0, r.wordStart(), "replaces the whole text after the command, not only the last word");
         assertEquals(List.of("clerk seraphine"), r.candidates());
         assertEquals(List.of("clerk", "clerk seraphine", "clerk_seraphine"), candidates(TabCompleteRules.suggest("call", "cl", s, new Fake())));
         assertEquals(List.of("mad redstone engineer"), candidates(TabCompleteRules.suggest("call", "mad r", s, new Fake())));
         assertEquals(List.of("spider tamer"), candidates(TabCompleteRules.suggest("call", "spider t", s, new Fake())));
         assertEquals(List.of("professor wind", "professor wynd"), candidates(TabCompleteRules.suggest("call", "professor w", s, new Fake())));
-        assertEquals(List.of("alixer"), candidates(TabCompleteRules.suggest("call", "alix", s, new Fake())), "ein Name, den bis 2.6.7 nur SkyHanni kannte");
+        assertEquals(List.of("alixer"), candidates(TabCompleteRules.suggest("call", "alix", s, new Fake())), "a name that up to 2.6.7 only SkyHanni knew");
     }
 
     // ---- VIP Visits
@@ -121,11 +121,11 @@ class TabCompleteRulesTest {
         Fake f = new Fake();
         f.vip = List.of("prtlhub", "PortalHub", "Minikloon");
         f.island = List.of("Pearl");
-        // Nur VIP Visits an: /visit nennt die VIP-Namen, auch ohne eine Spieler-Quelle
+        // Only VIP Visits on: /visit names the VIP names, even without a player source
         Switches vip = vipOnly(false, false, false, false);
         assertEquals(List.of("prtlhub", "PortalHub"), candidates(TabCompleteRules.suggest("visit", "p", vip, f)));
-        assertEquals(List.of("Minikloon"), candidates(TabCompleteRules.suggest("visit", "mini", vip, f)), "Gross und Klein egal");
-        // Mit einer Spieler-Quelle dazu: beide
+        assertEquals(List.of("Minikloon"), candidates(TabCompleteRules.suggest("visit", "mini", vip, f)), "case does not matter");
+        // With a player source added: both
         Switches both = vipOnly(true, false, false, false);
         assertEquals(List.of("Pearl", "prtlhub", "PortalHub"), candidates(TabCompleteRules.suggest("visit", "p", both, f)));
     }
@@ -175,7 +175,7 @@ class TabCompleteRulesTest {
         assertEquals(List.of("pet"), candidates(TabCompleteRules.suggest("showoff", "pe", s, new Fake())));
     }
 
-    // ---- /ahs und /bz: Namen von Gegenständen statt Spielern (Meldung des Users, 28.11.)
+    // ---- /ahs and /bz: names of items instead of players (report from the user, 28.11.)
 
     @Test
     void ahsCompletesItemNamesTheExampleOfTheUser() {
@@ -183,7 +183,7 @@ class TabCompleteRulesTest {
         f.auction = List.of("Aspect of the End", "Glossy Mineral", "Glowstone Dust", "Glowing Mush", "Hyperion");
         Result r = TabCompleteRules.suggest("ahs", "glo", searchOnly(), f);
         assertEquals(List.of("Glossy Mineral", "Glowstone Dust", "Glowing Mush"), candidates(r));
-        assertEquals(0, r.wordStart(), "der Vorschlag ersetzt den ganzen Text hinter dem Befehl, nicht nur ein Wort");
+        assertEquals(0, r.wordStart(), "the suggestion replaces the whole text after the command, not just one word");
     }
 
     @Test
@@ -200,7 +200,7 @@ class TabCompleteRulesTest {
         Result r = TabCompleteRules.suggest("ahs", "glowstone d", searchOnly(), f);
         assertEquals(List.of("Glowstone Dust"), candidates(r));
         assertEquals(0, r.wordStart());
-        assertEquals(List.of("Glowstone Dust"), candidates(TabCompleteRules.suggest("ahs", "glowstone dust", searchOnly(), f)), "der ganze Name");
+        assertEquals(List.of("Glowstone Dust"), candidates(TabCompleteRules.suggest("ahs", "glowstone dust", searchOnly(), f)), "the whole name");
     }
 
     @Test
@@ -232,9 +232,9 @@ class TabCompleteRulesTest {
         f.auction = List.of("Hyperion", "Sunset Sword");
         f.bazaar = List.of("Sunset V", "Sunset IV", "Enchanted Coal");
         Result r = TabCompleteRules.suggest("bz", "sun", searchOnly(), f);
-        assertEquals(List.of("Sunset V", "Sunset IV"), candidates(r), "der Basar kennt seine Buecher mit roemischer Zahl");
+        assertEquals(List.of("Sunset V", "Sunset IV"), candidates(r), "the Bazaar knows its books with Roman numerals");
         assertEquals(0, r.wordStart());
-        assertTrue(candidates(TabCompleteRules.suggest("ahs", "sunset v", searchOnly(), f)).isEmpty(), "/ahs nennt keine Basar-Waren, die nur der Basar kennt");
+        assertTrue(candidates(TabCompleteRules.suggest("ahs", "sunset v", searchOnly(), f)).isEmpty(), "/ahs names no Bazaar goods that only the Bazaar knows");
     }
 
     @Test
@@ -242,7 +242,7 @@ class TabCompleteRulesTest {
         assertTrue(TabCompleteRules.handles("ahs", searchOnly()));
         assertTrue(TabCompleteRules.handles("bz", searchOnly()));
         assertTrue(TabCompleteRules.handles("AHS", searchOnly()));
-        assertFalse(TabCompleteRules.handles("ahs", none()), "ohne Schalter geht der Befehl unveraendert zum Server");
+        assertFalse(TabCompleteRules.handles("ahs", none()), "without a switch the command goes unchanged to the server");
         assertFalse(TabCompleteRules.handles("bz", none()));
         assertNull(TabCompleteRules.suggest("ahs", "glo", none(), new Fake()));
         assertTrue(TabCompleteRules.COMMANDS.contains("ahs"));
@@ -254,7 +254,7 @@ class TabCompleteRulesTest {
         Switches s = searchOnly();
         assertTrue(s.any());
         assertFalse(s.anyPlayerSource());
-        assertFalse(TabCompleteRules.handles("ah", s), "/ah (die Spieler) ist ein anderer Befehl als /ahs");
+        assertFalse(TabCompleteRules.handles("ah", s), "/ah (the players) is a different command from /ahs");
         assertFalse(TabCompleteRules.handles("gfs", s));
         assertFalse(TabCompleteRules.handles("call", s));
     }
@@ -262,7 +262,7 @@ class TabCompleteRulesTest {
     @Test
     void thePlayerSwitchesDoNotTurnOnTheSearchCommands() {
         Switches s = players(true, true, true, true);
-        assertFalse(TabCompleteRules.handles("ahs", s), "Spieler-Quellen allein reichen nicht: /ahs sucht Gegenstaende");
+        assertFalse(TabCompleteRules.handles("ahs", s), "player sources alone are not enough: /ahs searches items");
         assertFalse(TabCompleteRules.handles("bz", s));
     }
 
@@ -273,7 +273,7 @@ class TabCompleteRulesTest {
         Switches s = only(false, false, false, false, false, false, true, false, false, false, false);
         assertEquals(List.of("COAL", "COAL_BLOCK", "ENCHANTED_COAL"), candidates(TabCompleteRules.suggest("gfs", "coal", s, f)));
         assertEquals(List.of("OIL_BARREL"), candidates(TabCompleteRules.suggest("getfromsacks", "barrel", s, f)));
-        assertTrue(candidates(TabCompleteRules.suggest("gfs", "OIL_BARREL 5", s, f)).isEmpty(), "die Menge bekommt keinen Vorschlag");
+        assertTrue(candidates(TabCompleteRules.suggest("gfs", "OIL_BARREL 5", s, f)).isEmpty(), "the amount gets no suggestion");
     }
 
     @Test
@@ -282,7 +282,7 @@ class TabCompleteRulesTest {
         f.items = List.of("BEAR_BENCH", "CARPENTRY_BENCH", "ENCHANTED_COAL");
         f.sacks = List.of("ENCHANTED_COAL");
         Switches s = only(false, false, false, false, false, false, true, false, false, false, false);
-        // Bis 2.6.6 traf "ench" auch BEAR_BENCH und CARPENTRY_BENCH: alle Gegenstände wurden durchsucht, nicht die der Sacks
+        // Up to 2.6.6 "ench" also matched BEAR_BENCH and CARPENTRY_BENCH: all items were searched, not those of the sacks
         assertEquals(List.of("ENCHANTED_COAL"), candidates(TabCompleteRules.suggest("gfs", "ench", s, f)));
     }
 
@@ -292,9 +292,9 @@ class TabCompleteRulesTest {
         f.sacks = List.of("COAL", "ENCHANTED_COAL");
         Switches s = only(false, false, false, false, false, false, true, false, false, false, false);
         Result second = TabCompleteRules.suggest("gfs", "ENCHANTED coal", s, f);
-        assertEquals(10, second.wordStart(), "das zweite Wort beginnt hinter 'ENCHANTED '");
+        assertEquals(10, second.wordStart(), "the second word starts after 'ENCHANTED '");
         assertEquals(List.of("COAL", "ENCHANTED_COAL"), second.candidates());
-        assertEquals(List.of("COAL", "ENCHANTED_COAL"), candidates(TabCompleteRules.suggest("gfs", "ENCHANTED_COAL co", s, f)), "auch hinter dem Namen, wie bei SkyHanni");
+        assertEquals(List.of("COAL", "ENCHANTED_COAL"), candidates(TabCompleteRules.suggest("gfs", "ENCHANTED_COAL co", s, f)), "also after the name, as in SkyHanni");
     }
 
     @Test
@@ -304,7 +304,7 @@ class TabCompleteRulesTest {
         for (int i = 0; i < 700; i++) sacks.add("ITEM_" + i);
         f.sacks = sacks;
         Switches s = only(false, false, false, false, false, false, true, false, false, false, false);
-        assertEquals(700, candidates(TabCompleteRules.suggest("gfs", "", s, f)).size(), "rund 700 Sack-Namen sollen ganz erscheinen");
+        assertEquals(700, candidates(TabCompleteRules.suggest("gfs", "", s, f)).size(), "around 700 sack names should all appear");
     }
 
     @Test
@@ -326,7 +326,7 @@ class TabCompleteRulesTest {
         assertEquals(List.of("HYPERION"), candidates(TabCompleteRules.suggest("viewrecipe", "hyp", s, f)));
     }
 
-    // ---- /p, /f, /g und die anderen Spieler-Befehle ----
+    // ---- /p, /f, /g and the other player commands ----
 
     @Test
     void partyWithoutAPartyOffersTheInvitesAndThePlayers() {
@@ -334,7 +334,7 @@ class TabCompleteRulesTest {
         f.island = List.of("Alice", "Bob");
         List<String> all = candidates(TabCompleteRules.suggest("p", "", players(true, false, false, false), f));
         assertTrue(all.containsAll(List.of("accept", "invite", "Alice", "Bob")), all.toString());
-        assertFalse(all.contains("kick"), "ohne Party gibt es nichts zu kicken");
+        assertFalse(all.contains("kick"), "without a party there is nothing to kick");
         assertFalse(all.contains("list"));
     }
 
@@ -346,11 +346,11 @@ class TabCompleteRulesTest {
         Switches s = players(true, false, true, false);
         List<String> first = candidates(TabCompleteRules.suggest("p", "", s, f));
         assertTrue(first.containsAll(List.of("accept", "invite", "kick", "demote", "promote", "transfer", "list", "leave", "disband", "Alice", "Bob")), first.toString());
-        // Wer schon in der Party ist, wird nicht noch einmal zum Einladen vorgeschlagen
+        // Whoever is already in the party is not suggested for inviting again
         assertFalse(first.contains("Carl"));
         assertEquals(List.of("kick", "kickoffline"), candidates(TabCompleteRules.suggest("party", "ki", s, f)));
 
-        // /p kick Pl: die Mitglieder - bei SkyHanni findet das nie etwas, weil die Gruppe "nur in einer Party" den Weg zu "kick" versperrt
+        // /p kick Pl: the members - in SkyHanni this never finds anything, because the group "only in a party" blocks the way to "kick"
         Result kick = TabCompleteRules.suggest("p", "kick Pl", s, f);
         assertEquals(5, kick.wordStart());
         assertEquals(List.of("Plum"), kick.candidates());
@@ -377,10 +377,10 @@ class TabCompleteRulesTest {
         List<String> first = candidates(TabCompleteRules.suggest("friend", "", s, f));
         assertTrue(first.containsAll(List.of("accept", "add", "deny", "best", "remove", "nickname", "list", "help", "notifications", "removeall", "requests")), first.toString());
         assertEquals(List.of("best"), candidates(TabCompleteRules.suggest("f", "list b", s, f)));
-        // Wen man entfernt, sind immer die Freunde: auch wenn "Friends" aus ist
+        // Whom you remove is always the friends: even when "Friends" is off
         assertEquals(List.of("Fred", "Frida"), candidates(TabCompleteRules.suggest("f", "remove F", s, f)));
         assertEquals(List.of("Fred", "Frida"), candidates(TabCompleteRules.suggest("f", "best ", s, f)));
-        // Wen man hinzufügt, sind die anderen: nicht die, die schon Freunde sind
+        // Whom you add is the others: not those who are already friends
         assertEquals(List.of("Alice"), candidates(TabCompleteRules.suggest("f", "accept Al", s, f)));
     }
 
@@ -394,7 +394,7 @@ class TabCompleteRulesTest {
         assertTrue(first.containsAll(List.of("invite", "kick", "mute", "member", "online", "discord", "disband", "accept")), first.toString());
         assertEquals(List.of("Gus", "Gwen"), candidates(TabCompleteRules.suggest("g", "kick G", s, f)));
         assertEquals(List.of("Gus", "Gwen", "everyone"), candidates(TabCompleteRules.suggest("guild", "mute ", s, f)));
-        assertEquals(List.of("Alice"), candidates(TabCompleteRules.suggest("g", "invite A", s, f)), "wer eingeladen wird, ist noch nicht in der Gilde");
+        assertEquals(List.of("Alice"), candidates(TabCompleteRules.suggest("g", "invite A", s, f)), "whoever is being invited is not yet in the guild");
     }
 
     @Test
@@ -441,7 +441,7 @@ class TabCompleteRulesTest {
         assertEquals(List.of("AliceWonder"), candidates(TabCompleteRules.suggest("msg", "aLI", players(true, false, false, false), f)));
     }
 
-    // ---- wann nichts passiert ----
+    // ---- when nothing happens ----
 
     @Test
     void withoutASwitchTheCommandGetsNothing() {
@@ -450,9 +450,9 @@ class TabCompleteRulesTest {
         assertNull(TabCompleteRules.suggest("call", "el", none(), f));
         assertNull(TabCompleteRules.suggest("warp", "", none(), f));
         assertNull(TabCompleteRules.suggest("p", "", none(), f));
-        // Nur "Only Best Friends" ist keine Quelle
+        // "Only Best Friends" alone is not a source
         assertNull(TabCompleteRules.suggest("w", "", only(false, false, false, true, false, false, false, false, false, false, false), f));
-        // Ein Schalter für etwas anderes schaltet diesen Befehl nicht ein
+        // A switch for something else does not switch this command on
         assertNull(TabCompleteRules.suggest("p", "", only(true, false, false, false, false, false, false, false, false, true, true), f));
         assertNull(TabCompleteRules.suggest("call", "el", only(true, true, true, false, true, true, true, true, true, false, true), f));
     }
@@ -482,7 +482,7 @@ class TabCompleteRulesTest {
 
     @Test
     void everyKnownCommandIsDecidedByHandlesNotLeftOut() {
-        // Alle Schalter an, auch "Item Search" (/ahs, /bz); VIP Visits bleibt aus, /visit gehört auch den Spieler-Quellen
+        // All switches on, including "Item Search" (/ahs, /bz); VIP Visits stays off, /visit also belongs to the player sources
         Switches all = new Switches(true, true, true, false, true, true, true, true, true, true, true, false, true);
         for (String command : TabCompleteRules.COMMANDS) {
             assertTrue(TabCompleteRules.handles(command, all), command);
@@ -495,7 +495,7 @@ class TabCompleteRulesTest {
     @Test
     void theSwitchesKnowWhetherAnyIsOn() {
         assertFalse(none().any());
-        assertFalse(only(false, false, false, true, false, false, false, false, false, false, false).any(), "Only Best Friends allein tut nichts");
+        assertFalse(only(false, false, false, true, false, false, false, false, false, false, false).any(), "Only Best Friends alone does nothing");
         assertTrue(only(false, false, false, false, false, false, false, false, false, false, true).any());
         assertTrue(players(false, false, true, false).anyPlayerSource());
         assertFalse(only(true, false, false, false, false, false, false, false, false, false, false).anyPlayerSource());

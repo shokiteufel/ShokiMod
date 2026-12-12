@@ -17,12 +17,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Visitor chat (2.10.2, Wunsch des Users: "Visitor-Nachrichten ausblenden, den Reward kürzer aufgelistet, hinter dem Copper-Wert die Coins pro Copper"): die Zeilen erkennen, die kurze Zeile
- * bauen, die Preise rechnen. Der Chatweg selbst braucht das Spiel und ist hier nicht prüfbar.
+ * Visitor chat (2.10.2, request of the user: "hide Visitor messages, list the reward more briefly, after the Copper value the coins per Copper"): recognise the lines, build the short line,
+ * calculate the prices. The chat path itself needs the game and cannot be checked here.
  */
 class VisitorChatTest {
 
-    // ------------------------------------------------------------------ Zeilen erkennen
+    // ------------------------------------------------------------------ recognising lines
 
     @Test
     void theSpeechOfAVisitorIsRecognised() {
@@ -42,10 +42,10 @@ class VisitorChatTest {
         var two = VisitorChat.ACCEPTED.matcher("OFFER ACCEPTED with Farmer Jon (VERY SPECIAL)");
         assertTrue(two.matches());
         assertEquals("Farmer Jon", two.group(1));
-        assertFalse(VisitorChat.ACCEPTED.matcher("OFFER ACCEPTED w/ Jacobus! 15").matches(), "die eigene kurze Zeile ist keine");
+        assertFalse(VisitorChat.ACCEPTED.matcher("OFFER ACCEPTED w/ Jacobus! 15").matches(), "your own short line is not one");
     }
 
-    // ------------------------------------------------------------------ Belohnungen
+    // ------------------------------------------------------------------ rewards
 
     @Test
     void theRewardLinesOfTheScreenshotAreRead() {
@@ -107,7 +107,7 @@ class VisitorChatTest {
         assertEquals("§52 Gold Essence", VisitorChat.rewardText(new Reward("2", "Gold Essence", null, "§5"), null));
         assertEquals("§a3 Fine Flour", VisitorChat.rewardText(new Reward(null, "Fine Flour", "3", "§a"), null));
         assertEquals("§aHoney Jar", VisitorChat.rewardText(new Reward(null, "Honey Jar", null, "§a"), null));
-        assertEquals("§cCopper", VisitorChat.rewardText(new Reward(null, "Copper", null, "§c"), null), "ohne Zahl der Name");
+        assertEquals("§cCopper", VisitorChat.rewardText(new Reward(null, "Copper", null, "§c"), null), "the name without a number");
     }
 
     @Test
@@ -119,10 +119,10 @@ class VisitorChatTest {
     void theShortLineHasTheVisitorAndTheRewards() {
         String line = VisitorChat.compactLine("§a", "Jacobus", List.of("§715", "§35.7k", "§c27", "§b14"));
         assertEquals("§6§lOFFER ACCEPTED §7w/ §aJacobus§6§l!§r §715§7, §35.7k§7, §c27§7, §b14", line);
-        assertTrue(VisitorChat.compactLine(null, "Jon", List.of()).startsWith("§6§lOFFER ACCEPTED §7w/ §7Jon"), "ohne Farbe grau");
+        assertTrue(VisitorChat.compactLine(null, "Jon", List.of()).startsWith("§6§lOFFER ACCEPTED §7w/ §7Jon"), "grey without a colour");
     }
 
-    // ------------------------------------------------------------------ Zahlen und Preise
+    // ------------------------------------------------------------------ numbers and prices
 
     @Test
     void theCountsOfTheRewardLinesAreRead() {
@@ -167,7 +167,7 @@ class VisitorChatTest {
             case "Fine Flour" -> 10.0;
             default -> 99_999.0;
         });
-        assertEquals(1_000.0 + 2 * 500.0 + 3 * 10.0, value, "Copper und Farming XP sind keine Extra-Items, egal was ihr Preis waere");
+        assertEquals(1_000.0 + 2 * 500.0 + 3 * 10.0, value, "Copper and Farming XP are not extra items, whatever their price would be");
     }
 
     @Test
@@ -181,14 +181,14 @@ class VisitorChatTest {
     @Test
     void theExtraItemsComeOffTheCostButNeverBelowZero() {
         assertEquals(700.0, VisitorChat.netCost(1_000.0, 300.0));
-        assertEquals(0.0, VisitorChat.netCost(1_000.0, 5_000.0), "mehr Extras als Kosten: null, nicht minus");
-        assertEquals(-1.0, VisitorChat.netCost(-1.0, 300.0), "unbekannte Kosten bleiben unbekannt");
+        assertEquals(0.0, VisitorChat.netCost(1_000.0, 5_000.0), "more extras than cost: zero, not minus");
+        assertEquals(-1.0, VisitorChat.netCost(-1.0, 300.0), "unknown cost stays unknown");
         assertEquals(1_000.0, VisitorChat.netCost(1_000.0, 0.0));
     }
 
     @Test
     void theRateOfTheExampleCountsTheHoneyJar() {
-        // 7 Enchanted Melon zu je 5.000 = 35.000 Kosten, 43 Copper; ein Honey Jar zu 8.000 gleicht es zum Teil aus
+        // 7 Enchanted Melon at 5,000 each = 35,000 cost, 43 Copper; one Honey Jar at 8,000 makes up for part of it
         double cost = 7 * 5_000.0;
         long without = VisitorChat.perCopper(cost, 43);
         long with = VisitorChat.perCopper(VisitorChat.netCost(cost, 8_000.0), 43);
@@ -206,8 +206,8 @@ class VisitorChatTest {
     void theCoinsPerCopperAreRounded() {
         assertEquals(7_856L, VisitorChat.perCopper(251_400.0, 32), "419 x 600 / 32 = 7.856,25");
         assertEquals(100L, VisitorChat.perCopper(1_000.0, 10));
-        assertEquals(-1L, VisitorChat.perCopper(-1.0, 10), "unbekannte Kosten");
-        assertEquals(-1L, VisitorChat.perCopper(1_000.0, 0), "keine Copper");
+        assertEquals(-1L, VisitorChat.perCopper(-1.0, 10), "unknown cost");
+        assertEquals(-1L, VisitorChat.perCopper(1_000.0, 0), "no Copper");
         assertNull(VisitorChat.perCopperSuffix(-1L));
         assertNotNull(VisitorChat.perCopperSuffix(0L));
     }
@@ -218,7 +218,7 @@ class VisitorChatTest {
         assertEquals("7", VisitorChat.number(7L));
     }
 
-    // ------------------------------------------------------------------ Kurs im Tooltip
+    // ------------------------------------------------------------------ rate in the tooltip
 
     @Test
     void theCopperLineOfTheAcceptOfferTooltipIsFound() {
@@ -239,11 +239,11 @@ class VisitorChatTest {
     void theRateStandsInBracketsBehindTheCopper() {
         assertEquals(" §8(§66,543§8)", VisitorChat.rateSuffix(6_543));
         assertEquals(" §8(§61§8)", VisitorChat.rateSuffix(1));
-        assertNull(VisitorChat.rateSuffix(0), "ohne Kurs nichts");
+        assertNull(VisitorChat.rateSuffix(0), "nothing without a rate");
         assertNull(VisitorChat.rateSuffix(-5));
     }
 
-    // ------------------------------------------------------------------ Welche Belohnung bleibt
+    // ------------------------------------------------------------------ which reward stays
 
     @Test
     void everyRewardBelongsToOneKind() {
@@ -260,7 +260,7 @@ class VisitorChatTest {
     @Test
     void theSettingsDecideWhichKindsStand() {
         com.shokiteufel.shokimod.data.ModConfig.GardenVisitorChatCategory c = new com.shokiteufel.shokimod.data.ModConfig.GardenVisitorChatCategory();
-        for (VisitorChat.Kind kind : VisitorChat.Kind.values()) assertTrue(VisitorChat.shown(kind, c), "von Haus aus bleibt alles: " + kind);
+        for (VisitorChat.Kind kind : VisitorChat.Kind.values()) assertTrue(VisitorChat.shown(kind, c), "by default everything stays: " + kind);
         c.showGardenExp = false;
         c.showFarmingXp = false;
         c.showBits = false;
@@ -275,11 +275,11 @@ class VisitorChatTest {
         assertFalse(VisitorChat.shown(VisitorChat.Kind.COPPER, c));
     }
 
-    // ------------------------------------------------------------------ Wann die kurze Zeile geht
+    // ------------------------------------------------------------------ when the short line goes
 
     @Test
     void beforeTheRewardsLineIsThereTheLineWaitsThreeSeconds() {
-        assertFalse(VisitorChat.shouldFlush(false, 1_250L, 1_000L), "eine Viertelsekunde reicht vor REWARDS nicht (Meldung des Users 4.12.)");
+        assertFalse(VisitorChat.shouldFlush(false, 1_250L, 1_000L), "a quarter of a second is not enough before REWARDS (report of the user 4.12.)");
         assertFalse(VisitorChat.shouldFlush(false, 3_999L, 1_000L));
         assertTrue(VisitorChat.shouldFlush(false, 4_000L, 1_000L));
     }
@@ -291,7 +291,7 @@ class VisitorChatTest {
         assertTrue(VisitorChat.shouldFlush(true, 9_999L, 1_000L));
     }
 
-    // ------------------------------------------------------------------ Farben
+    // ------------------------------------------------------------------ colours
 
     @Test
     void theColourOfARewardIsTheColourOfItsName() {

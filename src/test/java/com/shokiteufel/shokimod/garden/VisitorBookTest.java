@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Buch der Besucher: Namen aus der Tab-Liste, Angebote aus dem Fenster, Preise (Kaufpreis der Gegenstände, Wert des Copper), die Summe der Einkaufsliste.
+ * The visitor book: names from the tab list, offers from the window, prices (buy price of the items, value of Copper), the total of the shopping list.
  */
 class VisitorBookTest {
 
@@ -28,7 +28,7 @@ class VisitorBookTest {
         return entry.applyOffer(lore, VisitorOffer.parse(lore), PRICE, copperValue, chosen);
     }
 
-    // ---- die Tab-Liste ----
+    // ---- the tab list ----
 
     @Test
     void namesFromTheTabListComeInAsNewVisitors() {
@@ -37,9 +37,9 @@ class VisitorBookTest {
         assertEquals(2, book.size());
         for (VisitorBook.Entry e : book.entries()) {
             assertEquals(VisitorBook.Status.NEW, e.status());
-            assertFalse(e.known(), "sein Fenster war noch nicht offen");
+            assertFalse(e.known(), "his window had not been open yet");
         }
-        assertFalse(book.sync(List.of("Jacob", "Spaceman"), true), "nichts Neues");
+        assertFalse(book.sync(List.of("Jacob", "Spaceman"), true), "nothing new");
     }
 
     @Test
@@ -55,14 +55,14 @@ class VisitorBookTest {
     void anIncompleteListNeverRemovesAnybody() {
         VisitorBook book = new VisitorBook();
         book.sync(List.of("Jacob", "Spaceman"), true);
-        // Die Liste steht mitten im Aufbau: nur einer ist schon da
+        // The list is in the middle of being built: only one is there yet
         assertFalse(book.sync(List.of("Jacob"), false));
-        assertEquals(2, book.size(), "was man ueber Spaceman gelesen hat, geht nicht mit einem halben Bild verloren");
-        assertTrue(book.sync(List.of("Jacob", "Anita"), false), "neue Namen kommen dagegen sofort dazu");
+        assertEquals(2, book.size(), "what was read about Spaceman is not lost because of a half-built frame");
+        assertTrue(book.sync(List.of("Jacob", "Anita"), false), "new names, in contrast, are added immediately");
         assertEquals(3, book.size());
     }
 
-    // ---- das Angebot ----
+    // ---- the offer ----
 
     @Test
     void anOfferFillsTheEntryAndPricesIt() {
@@ -71,8 +71,8 @@ class VisitorBookTest {
         apply(jacob, LORE, 5.0);
         assertTrue(jacob.known());
         assertEquals(Map.of("Enchanted Carrot", 3), jacob.required());
-        assertEquals(VisitorBook.Status.READY, jacob.status(), "Click to give! steht da");
-        // 3 mal 1000 minus das Gras zu 500: 2500; 20 Copper: 125 je Copper; ein Copper ist 5 Coins wert
+        assertEquals(VisitorBook.Status.READY, jacob.status(), "Click to give! is there");
+        // 3 times 1000 minus the grass at 500: 2500; 20 Copper: 125 per Copper; one Copper is worth 5 coins
         assertEquals(2500.0, jacob.totalPrice());
         assertTrue(jacob.hasCopper());
         assertEquals(125, jacob.pricePerCopper());
@@ -94,7 +94,7 @@ class VisitorBookTest {
         assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), apply(e, LORE, 5.0));
         e.status(VisitorBook.Status.ACCEPTED);
         assertTrue(apply(e, LORE, 5.0).isEmpty());
-        assertEquals(VisitorBook.Status.ACCEPTED, e.status(), "eine unveraenderte Beschreibung fasst den Stand nicht an");
+        assertEquals(VisitorBook.Status.ACCEPTED, e.status(), "an unchanged description does not touch the state");
     }
 
     @Test
@@ -103,8 +103,8 @@ class VisitorBookTest {
         apply(e, LORE, 5.0);
         e.status(VisitorBook.Status.ACCEPTED);
         apply(e, List.of("Items Required:", "Enchanted Carrot x4", "", "Rewards:", "+20 Copper"), 5.0);
-        assertEquals(VisitorBook.Status.ACCEPTED, e.status(), "ein spaeteres Lesen macht ihn nicht wieder zum Wartenden");
-        assertEquals(Map.of("Enchanted Carrot", 4), e.required(), "gelesen wird trotzdem");
+        assertEquals(VisitorBook.Status.ACCEPTED, e.status(), "a later read does not turn him back into a waiting one");
+        assertEquals(Map.of("Enchanted Carrot", 4), e.required(), "it is read anyway");
         e.status(VisitorBook.Status.REFUSED);
         apply(e, List.of("Items Required:", "Enchanted Carrot x5"), 5.0);
         assertEquals(VisitorBook.Status.REFUSED, e.status());
@@ -114,9 +114,9 @@ class VisitorBookTest {
     void aRewardIsAnnouncedOnceWhenItFirstShowsUp() {
         VisitorBook.Entry e = new VisitorBook().getOrCreate("Jacob");
         assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), apply(e, LORE, 5.0));
-        // Später eine andere Beschreibung (das "Click to give!" fiel weg): nicht noch einmal melden
+        // Later a different description (the "Click to give!" dropped away): do not report again
         assertTrue(apply(e, List.of("Items Required:", "Enchanted Carrot x3", "", "Rewards:", "+20 Copper", "Overgrown Grass"), 5.0).isEmpty());
-        assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), e.warned(), "die Warnung bleibt am Besucher");
+        assertEquals(List.of(VisitorReward.OVERGROWN_GRASS), e.warned(), "the warning stays on the visitor");
     }
 
     @Test
@@ -131,10 +131,10 @@ class VisitorBookTest {
     @Test
     void anUnknownPriceMeansTheOfferCannotBeJudgedByPrice() {
         VisitorBook.Entry e = new VisitorBook().getOrCreate("Jacob");
-        // Der Kakao hat keinen Preis
+        // The cocoa has no price
         apply(e, List.of("Items Required:", "Enchanted Carrot x3", "Mystery Item x1", "", "Rewards:", "+20 Copper"), 5.0);
         assertFalse(e.pricesKnown());
-        assertFalse(e.facts().hasCopper(), "ohne alle Preise keine Preisregel");
+        assertFalse(e.facts().hasCopper(), "without all prices no price rule");
         VisitorDecision.Rules all = new VisitorDecision.Rules(false, false, true, true, true, true, 6000, 150_000, false);
         e.decide(all);
         assertNull(e.block());
@@ -154,7 +154,7 @@ class VisitorBookTest {
     @Test
     void thePriceOfTheOfferIsNeverBelowZero() {
         VisitorBook.Entry e = new VisitorBook().getOrCreate("Jacob");
-        // Die Belohnung ist mehr wert als das Verlangte
+        // The reward is worth more than what is demanded
         apply(e, List.of("Items Required:", "Overgrown Grass x1", "", "Rewards:", "+20 Copper", "Enchanted Cocoa Bean x4"), 5.0);
         assertEquals(0.0, e.totalPrice());
         assertEquals(0, e.pricePerCopper());
@@ -165,17 +165,17 @@ class VisitorBookTest {
         VisitorBook.Entry e = new VisitorBook().getOrCreate("Jacob");
         apply(e, LORE, 5.0);
         e.offersAccepted(0);
-        assertNull(e.block(), "noch nicht entschieden");
+        assertNull(e.block(), "not decided yet");
         VisitorDecision.Rules fresh = new VisitorDecision.Rules(false, true, false, false, false, false, 6000, 150_000, false);
         e.decide(fresh);
         assertEquals(VisitorDecision.BlockReason.NEVER_ACCEPTED, e.block());
         e.decide(new VisitorDecision.Rules(true, true, false, false, false, false, 6000, 150_000, false));
-        assertEquals(VisitorDecision.BlockReason.RARE_REWARD, e.block(), "der Besucher hat eine gewaehlte Belohnung");
+        assertEquals(VisitorDecision.BlockReason.RARE_REWARD, e.block(), "the visitor has a selected reward");
         e.decide(new VisitorDecision.Rules(false, false, false, false, false, false, 6000, 150_000, false));
         assertNull(e.block());
     }
 
-    // ---- die Summe der Einkaufsliste ----
+    // ---- the total of the shopping list ----
 
     @Test
     void theShoppingListAddsUpWhatTheVisitorsAskFor() {
@@ -209,13 +209,13 @@ class VisitorBookTest {
         book.toggleIgnored("Jacob");
         assertTrue(jacob.ignored());
         assertTrue(book.shoppingTotals().isEmpty());
-        // Er geht und kommt wieder (neuer Eintrag)
+        // He leaves and comes back (new entry)
         book.sync(List.of(), true);
         assertNull(book.get("Jacob"));
-        assertTrue(book.getOrCreate("Jacob").ignored(), "die Wahl gilt fuer den Namen");
+        assertTrue(book.getOrCreate("Jacob").ignored(), "the choice applies to the name");
         book.toggleIgnored("Jacob");
         assertFalse(book.get("Jacob").ignored());
-        // Auch ein Besucher, der noch nicht im Buch steht, lässt sich vormerken
+        // Even a visitor who is not in the book yet can be marked in advance
         book.toggleIgnored("Anita");
         assertTrue(book.getOrCreate("Anita").ignored());
     }

@@ -13,7 +13,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code /shoki resettrackers} (29.11.2026): alle Tracker auf null, auch Tag und Total - die Daten wirklich leer, ein gescheiterter Schritt hält die anderen nicht auf */
+/** {@code /shoki resettrackers} (29.11.2026): all trackers to zero, including Day and Total - the data really empty, a failed step does not stop the others */
 class TrackerResetAllTest {
 
     @BeforeEach
@@ -21,7 +21,7 @@ class TrackerResetAllTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ was verschwindet
+    // ------------------------------------------------------------------ what disappears
 
     @Test
     void theQuestionNamesEveryTrackerAndTheTotal() {
@@ -57,12 +57,12 @@ class TrackerResetAllTest {
         assertTrue(p.dayCounts.isEmpty());
         assertTrue(p.dayCoins.isEmpty());
         assertEquals(0L, p.dayUptimeMillis);
-        assertTrue(p.totalCounts.isEmpty(), "auch das Total (Wunsch des Users)");
+        assertTrue(p.totalCounts.isEmpty(), "the Total too (request of the user)");
         assertEquals(0L, p.totalUptimeMillis);
         assertEquals(0L, p.totalStartedAt);
     }
 
-    // ------------------------------------------------------------------ Sea-Creature-Tracker
+    // ------------------------------------------------------------------ Sea Creature Tracker
 
     @Test
     void theSeaCreatureTrackerLosesTotalAndEveryArea() {
@@ -77,11 +77,11 @@ class TrackerResetAllTest {
 
         SeaCreatureTracker.clearAll();
 
-        assertTrue(t.counts.isEmpty(), "das Total");
-        assertTrue(t.areaCounts.isEmpty(), "jedes Gebiet, nicht nur das, in dem man steht");
+        assertTrue(t.counts.isEmpty(), "the Total");
+        assertTrue(t.areaCounts.isEmpty(), "every area, not only the one you are in");
     }
 
-    // ------------------------------------------------------------------ jeder Schritt für sich
+    // ------------------------------------------------------------------ each step on its own
 
     @Test
     void everyStepRunsOnceInOrderWhenAllSucceed() {
@@ -105,7 +105,7 @@ class TrackerResetAllTest {
         steps.put("C", () -> ran.add("C"));
         List<String> failed = TrackerResetAll.runAll(steps);
         assertEquals(List.of("B"), failed);
-        assertEquals(List.of("A", "C"), ran, "das, was nach dem Fehler kommt, laeuft trotzdem");
+        assertEquals(List.of("A", "C"), ran, "what comes after the error still runs");
     }
 
     @Test

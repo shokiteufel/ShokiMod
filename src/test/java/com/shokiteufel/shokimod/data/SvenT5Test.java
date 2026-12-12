@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Sven Stufe V (2.13.18): Phase 1 markiert den Wolf, in dem er steckt; darunter ruht alles, solange er unsichtbar ist. */
+/** Sven tier V (2.13.18): phase 1 marks the wolf he is inside; below that everything rests as long as he is invisible. */
 class SvenT5Test {
 
     @BeforeEach
@@ -28,13 +28,13 @@ class SvenT5Test {
     @Test
     void theFirstPhaseEndsAtTwoThirds() {
         assertTrue(SvenT5.firstPhase("[Lv512] ☠ Packmaster Soul 60M/60M❤"));
-        assertTrue(SvenT5.firstPhase("§c☠ §bPackmaster Soul §a40.1M§f/§a60M§c❤"), "mit Farbcodes");
-        assertFalse(SvenT5.firstPhase("☠ Packmaster Soul 40M/60M❤"), "ab genau zwei Dritteln zählt die zweite");
+        assertTrue(SvenT5.firstPhase("§c☠ §bPackmaster Soul §a40.1M§f/§a60M§c❤"), "with color codes");
+        assertFalse(SvenT5.firstPhase("☠ Packmaster Soul 40M/60M❤"), "from exactly two thirds on, the second one counts");
         assertFalse(SvenT5.firstPhase("☠ Packmaster Soul 38.7M/60M❤"));
-        assertTrue(SvenT5.firstPhase("☠ Packmaster Soul 45.2M❤"), "ohne Höchstwert gelten 60M");
+        assertTrue(SvenT5.firstPhase("☠ Packmaster Soul 45.2M❤"), "without a maximum value, 60M applies");
         assertFalse(SvenT5.firstPhase("☠ Packmaster Soul 900k❤"));
         assertTrue(SvenT5.firstPhase("☠ Packmaster Soul 41,000,000/60,000,000❤"));
-        assertFalse(SvenT5.firstPhase("☠ Packmaster Soul"), "ohne Zahl wird kein Wolf verraten");
+        assertFalse(SvenT5.firstPhase("☠ Packmaster Soul"), "without a number no wolf is given away");
         assertFalse(SvenT5.firstPhase(null));
     }
 
@@ -42,24 +42,24 @@ class SvenT5Test {
     void theWolfAtTheHitboxIsTheHost() {
         assertEquals(1, SvenT5.hostOf(new double[] {2.4, 0.1, 3.0}));
         assertEquals(0, SvenT5.hostOf(new double[] {0.9}));
-        assertEquals(-1, SvenT5.hostOf(new double[] {1.2, 3.0}), "keiner nah genug");
-        assertEquals(-1, SvenT5.hostOf(new double[] {0.30, 0.45}), "zwei fast gleich nah: lieber keinen");
+        assertEquals(-1, SvenT5.hostOf(new double[] {1.2, 3.0}), "none close enough");
+        assertEquals(-1, SvenT5.hostOf(new double[] {0.30, 0.45}), "two almost equally close: better none");
         assertEquals(-1, SvenT5.hostOf(new double[0]));
         assertEquals(1, SvenT5.hostOf(new double[] {0.5, 0.0}));
     }
 
     @Test
     void theFirstPhaseShowsTheWolfInsteadOfTheHitbox() {
-        assertEquals(SvenT5.View.BOSS, SvenT5.view(false, true, false), "sichtbar: er selbst");
+        assertEquals(SvenT5.View.BOSS, SvenT5.view(false, true, false), "visible: himself");
         assertEquals(SvenT5.View.HOST, SvenT5.view(true, true, true));
-        assertEquals(SvenT5.View.NOTHING, SvenT5.view(true, true, false), "kein eindeutiger Wolf: nichts, nie die Hitbox");
+        assertEquals(SvenT5.View.NOTHING, SvenT5.view(true, true, false), "no unambiguous wolf: nothing, never the hitbox");
     }
 
     @Test
     void belowTwoThirdsNothingShowsUntilHeIsVisibleAgain() {
         assertEquals(SvenT5.View.BOSS, SvenT5.view(false, true, false));
-        assertEquals(SvenT5.View.NOTHING, SvenT5.view(true, false, true), "auch den Wolf nicht");
-        assertEquals(SvenT5.View.BOSS, SvenT5.view(false, false, false), "wieder da");
+        assertEquals(SvenT5.View.NOTHING, SvenT5.view(true, false, true), "not the wolf either");
+        assertEquals(SvenT5.View.BOSS, SvenT5.view(false, false, false), "back again");
     }
 
     @Test
@@ -67,6 +67,6 @@ class SvenT5Test {
         assertEquals(SvenT5.View.BOSS, SvenT5.view(true, true, false));
         SvenT5.view(false, true, false);
         SvenT5.reset();
-        assertEquals(SvenT5.View.BOSS, SvenT5.view(true, false, false), "neuer Kampf, nichts gemerkt");
+        assertEquals(SvenT5.View.BOSS, SvenT5.view(true, false, false), "new fight, nothing remembered");
     }
 }

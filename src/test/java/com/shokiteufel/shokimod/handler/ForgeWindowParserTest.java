@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Fenster "The Forge" (28.11.2026, Wunsch: den Forge-Timer mit dem verbessern, was SkyOcean macht): Titel, Platzzuordnung und "Time Remaining:" wie in
- * SkyOcean/SkyblockAPI; "Time Remaining: 2h 20m 24s" steht auch im Mitschnitt des Users vom 09.11.
+ * The window "The Forge" (28.11.2026, request: improve the Forge timer with what SkyOcean does): title, slot assignment and "Time Remaining:" as in
+ * SkyOcean/SkyblockAPI; "Time Remaining: 2h 20m 24s" also appears in the user's recording from 09.11.
  */
 class ForgeWindowParserTest {
 
@@ -38,10 +38,10 @@ class ForgeWindowParserTest {
         assertEquals(1, ForgeWindowParser.numberOf(10));
         assertEquals(4, ForgeWindowParser.numberOf(13));
         assertEquals(7, ForgeWindowParser.numberOf(16));
-        assertEquals(0, ForgeWindowParser.numberOf(9), "der Rand links");
-        assertEquals(0, ForgeWindowParser.numberOf(17), "der Rand rechts");
-        assertEquals(0, ForgeWindowParser.numberOf(0), "die obere Reihe");
-        assertEquals(0, ForgeWindowParser.numberOf(22), "die Reihe darunter: Knoepfe, nicht die Forge");
+        assertEquals(0, ForgeWindowParser.numberOf(9), "the left border");
+        assertEquals(0, ForgeWindowParser.numberOf(17), "the right border");
+        assertEquals(0, ForgeWindowParser.numberOf(0), "the top row");
+        assertEquals(0, ForgeWindowParser.numberOf(22), "the row below: buttons, not the forge");
     }
 
     @Test
@@ -51,7 +51,7 @@ class ForgeWindowParserTest {
         assertEquals(3, e.number());
         assertEquals(Kind.RUNNING, e.kind());
         assertEquals("Refined Diamond", e.item());
-        assertEquals(2 * H + 20 * M + 24_000L, e.remainingMs(), "der Mitschnitt vom 09.11., wo der Tab nur '2h' zeigte");
+        assertEquals(2 * H + 20 * M + 24_000L, e.remainingMs(), "the recording from 09.11., where the tab only showed '2h'");
     }
 
     @Test
@@ -80,7 +80,7 @@ class ForgeWindowParserTest {
 
     @Test
     void anItemWeCannotReadIsLeftAloneAndKeepsItsLines() {
-        // Wie ein fertiger Platz aussieht, ist nicht belegt: lieber nichts anfassen als raten
+        // What a finished slot looks like is not documented: better to touch nothing than to guess
         Entry e = ForgeWindowParser.read(10, true, "Mystery", List.of("Something else", "", "More text"));
         assertEquals(Kind.UNKNOWN, e.kind());
         assertEquals("Something else | More text", e.raw());
@@ -88,7 +88,7 @@ class ForgeWindowParserTest {
 
     @Test
     void aSlotWithoutAnItemIdIsNone() {
-        // Rand, Knöpfe, leere und gesperrte Plätze haben keine SkyBlock-Kennung
+        // Border, buttons, empty and locked slots have no SkyBlock ID
         Entry e = ForgeWindowParser.read(10, false, "Locked Slot", List.of("Time Remaining: 2h"));
         assertEquals(Kind.NONE, e.kind());
         assertEquals("", e.item());
@@ -103,16 +103,16 @@ class ForgeWindowParserTest {
 
     @Test
     void aWindowIsFilledOnceEnoughSlotsHaveSomethingInThem() {
-        assertFalse(ForgeWindowParser.populated(0), "gerade geoeffnet: noch nichts geliefert");
+        assertFalse(ForgeWindowParser.populated(0), "just opened: nothing delivered yet");
         assertFalse(ForgeWindowParser.populated(9));
-        assertTrue(ForgeWindowParser.populated(10), "Rand und Knoepfe sind da, auch bei leerer Forge");
+        assertTrue(ForgeWindowParser.populated(10), "border and buttons are there, even with an empty forge");
     }
 
     @Test
     void theSameItemIsRecognisedAcrossTabAndWindow() {
         assertTrue(ForgeWindowParser.sameItem("Refined Diamond", "Refined Diamond"));
         assertTrue(ForgeWindowParser.sameItem("Refined Diamond", "§aRefined Diamond"), "Farbcodes");
-        assertTrue(ForgeWindowParser.sameItem("Refined Diamond", "Refined Diamond x2"), "Anzahl dahinter");
+        assertTrue(ForgeWindowParser.sameItem("Refined Diamond", "Refined Diamond x2"), "amount after it");
         assertTrue(ForgeWindowParser.sameItem("Refined Diamond", "2x Refined Diamond"), "Anzahl davor");
         assertTrue(ForgeWindowParser.sameItem("Glacite Amalgamation", "glacite  amalgamation!"), "Schreibweise");
     }
@@ -121,7 +121,7 @@ class ForgeWindowParserTest {
     void anotherItemIsNotTheSameEvenIfItContainsTheName() {
         assertFalse(ForgeWindowParser.sameItem("Refined Diamond", "Refined Diamond Block"));
         assertFalse(ForgeWindowParser.sameItem("Refined Diamond", "Refined Mithril"));
-        assertFalse(ForgeWindowParser.sameItem("", ""), "ein leerer Name ist nie derselbe");
+        assertFalse(ForgeWindowParser.sameItem("", ""), "an empty name is never the same");
         assertFalse(ForgeWindowParser.sameItem(null, "X"));
     }
 }

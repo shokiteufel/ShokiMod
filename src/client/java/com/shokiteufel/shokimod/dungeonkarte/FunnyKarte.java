@@ -66,7 +66,7 @@ public final class FunnyKarte {
         ClientTickEvents.END_CLIENT_TICK.register(FunnyKarte::tick);
         try {
             // After the game: then the new colors are already in the map data
-            PaketBus.abonnieren(ClientboundMapItemDataPacket.class, PaketPhase.NACH, "Funny Map Karte", (p, k) -> {
+            PaketBus.abonnieren(ClientboundMapItemDataPacket.class, PaketPhase.NACH, "Funny Map map", (p, k) -> {
                 if (FeatureGate.roomScan()) {
                     KARTENTAKT.paket();
                     DungeonLog.zaehlen(DungeonLog.Zaehler.KARTENPAKETE);

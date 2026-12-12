@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prüft die Einordnung eigen/fremd/gemischt/Welt im Kopf des Busses: mit der echten Logik und echten Paketen, und mit einer
- * Attrappe für Reihenfolge des Lernens und Fehlerfälle.
+ * Checks the classification own/foreign/mixed/world in the head of the bus: with the real logic and real packets, and with a
+ * stub for the order of learning and error cases.
  */
 class PaketEinordnerTest {
     private final List<PaketKopf> koepfe = new ArrayList<>();
@@ -37,7 +37,7 @@ class PaketEinordnerTest {
     @BeforeEach
     @AfterEach
     void zuruecksetzen() {
-        PaketBus.zuruecksetzenFuerTests();   // setzt auch den Einordner zurück
+        PaketBus.zuruecksetzenFuerTests();   // also resets the classifier
         koepfe.clear();
     }
 
@@ -50,7 +50,7 @@ class PaketEinordnerTest {
         return new ClientboundSetEntityMotionPacket(id, Vec3.ZERO);
     }
 
-    // ------------------------------------------------------------------ mit der echten Logik
+    // ------------------------------------------------------------------ with the real logic
 
     @Test
     void theBusHeaderSaysOwnOrForeignWithTheRealLogic() {
@@ -67,13 +67,13 @@ class PaketEinordnerTest {
         PaketAbgriff.nach(fremde);
 
         assertEquals(4, koepfe.size());
-        for (int i = 0; i < 2; i++) { // VOR und NACH des eigenen Pakets
+        for (int i = 0; i < 2; i++) { // VOR and NACH of the own packet
             Einordnung e = koepfe.get(i).einordnung();
             assertEquals(Beziehung.EIGEN, e.beziehung());
             assertEquals(Basis.ID, e.basis());
             assertArrayEquals(new int[]{5}, e.ids());
         }
-        for (int i = 2; i < 4; i++) { // VOR und NACH des fremden Pakets
+        for (int i = 2; i < 4; i++) { // VOR and NACH of the foreign packet
             assertEquals(Beziehung.FREMD, koepfe.get(i).einordnung().beziehung());
         }
     }
@@ -90,13 +90,13 @@ class PaketEinordnerTest {
         PaketAbgriff.vor(buendel, true);
         PaketAbgriff.nach(buendel);
 
-        assertEquals(6, koepfe.size(), "drei Teile, je VOR und NACH");
+        assertEquals(6, koepfe.size(), "three parts, each VOR and NACH");
         assertEquals(Basis.IMPLIZIT, koepfe.get(0).einordnung().basis());
         assertEquals(Beziehung.FREMD, koepfe.get(1).einordnung().beziehung());
         assertEquals(Beziehung.EIGEN, koepfe.get(2).einordnung().beziehung());
-        // NACH tragen dieselbe Einordnung wie VOR
+        // NACH carry the same classification as VOR
         for (int i = 0; i < 3; i++) {
-            assertSame(koepfe.get(i).einordnung(), koepfe.get(i + 3).einordnung(), "VOR und NACH von Teil " + i);
+            assertSame(koepfe.get(i).einordnung(), koepfe.get(i + 3).einordnung(), "VOR and NACH of part " + i);
         }
     }
 
@@ -125,7 +125,7 @@ class PaketEinordnerTest {
         PaketAbgriff.nach(paket);
 
         assertEquals(-1, PaketEinordner.kontextFuerTests().eigeneId());
-        assertEquals(Beziehung.FREMD, koepfe.get(0).einordnung().beziehung(), "ohne bekannte eigene ID ist jede ID fremd");
+        assertEquals(Beziehung.FREMD, koepfe.get(0).einordnung().beziehung(), "without a known own ID every ID is foreign");
     }
 
     @Test
@@ -141,9 +141,9 @@ class PaketEinordnerTest {
         assertNull(koepfe.get(0).einordnung());
     }
 
-    // ------------------------------------------------------------------ mit einer Attrappe
+    // ------------------------------------------------------------------ with a stub
 
-    /** Schreibt auf, wann gelernt und eingeordnet wird. */
+    /** Records when something is learned and classified. */
     private static final class Attrappe implements Auswertung {
         final List<String> aufrufe = new ArrayList<>();
         boolean wirft;
@@ -152,7 +152,7 @@ class PaketEinordnerTest {
         public Einordnung einordnen(Packet<?> paket, Kontext kontext) {
             aufrufe.add("einordnen " + paket.getClass().getSimpleName());
             if (wirft) {
-                throw new IllegalStateException("Logik kaputt");
+                throw new IllegalStateException("logic broken");
             }
             return new Einordnung(Beziehung.WELT, Basis.KEINE, new int[0], new UUID[0]);
         }
@@ -167,8 +167,8 @@ class PaketEinordnerTest {
     void everyIncomingPacketTeachesTheContextEvenWithoutSubscribersButOnlySubscribedOnesAreClassified() {
         Attrappe logik = new Attrappe();
         PaketEinordner.ersetzenFuerTests(() -> logik);
-        // nur Bewegungspakete abonniert, das Gesundheitspaket nicht
-        PaketBus.abonnieren(ClientboundSetEntityMotionPacket.class, PaketPhase.VOR, "nur Bewegung", (p, k) -> koepfe.add(k));
+        // only movement packets subscribed, not the health packet
+        PaketBus.abonnieren(ClientboundSetEntityMotionPacket.class, PaketPhase.VOR, "movement only", (p, k) -> koepfe.add(k));
 
         Packet<?> gesundheit = new ClientboundSetHealthPacket(20f, 20, 5f);
         PaketAbgriff.vor(gesundheit, true);
@@ -179,7 +179,7 @@ class PaketEinordnerTest {
 
         assertEquals(List.of("lernen ClientboundSetHealthPacket", "lernen ClientboundSetEntityMotionPacket",
                 "einordnen ClientboundSetEntityMotionPacket"), logik.aufrufe,
-                "gelernt wird jedes Paket in Bus-Reihenfolge, eingeordnet nur, was jemand bekommt (und nur einmal je Paket)");
+                "every packet is learned in bus order, only what someone receives is classified (and only once per packet)");
     }
 
     @Test
@@ -193,9 +193,9 @@ class PaketEinordnerTest {
         PaketAbgriff.vor(paket, true);
         PaketAbgriff.nach(paket);
 
-        assertEquals(2, koepfe.size(), "das Paket kommt trotzdem an, VOR und NACH");
+        assertEquals(2, koepfe.size(), "the packet still arrives, VOR and NACH");
         assertNull(koepfe.get(0).einordnung());
-        assertTrue(PaketBus.laufendeNummer() == 1 && !PaketBus.ausgeschaltet(), "der Bus laeuft weiter");
+        assertTrue(PaketBus.laufendeNummer() == 1 && !PaketBus.ausgeschaltet(), "the bus keeps running");
         assertNotNull(koepfe.get(0).phase());
     }
 }

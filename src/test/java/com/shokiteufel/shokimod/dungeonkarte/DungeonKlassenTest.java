@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Klasse eines Spielers aus der Tab-Liste des Dungeons (Format nach NoammAddons, Vorgabefarben seiner ClassColors). */
+/** A player's class from the dungeon's tab list (format per NoammAddons, default colors of its ClassColors). */
 class DungeonKlassenTest {
 
     @Test
@@ -29,7 +29,7 @@ class DungeonKlassenTest {
     @Test
     void linesWithoutAClassAreLeftOut() {
         Map<String, Integer> m = DungeonKlassen.lesen(List.of("[420] [MVP+] Someone (EMPTY)", "Dungeon: Catacombs", "", "Party (4)"));
-        assertTrue(m.isEmpty(), () -> "gesehen: " + m);
+        assertTrue(m.isEmpty(), () -> "seen: " + m);
         assertNull(DungeonKlassen.farbeDerKlasse("Wizard"));
         assertNull(DungeonKlassen.farbeDerKlasse(null));
     }

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Eine nachgetragene Drop-Zeile muss ihr Ziel erreichen: Sack-Meldung, Zugang im Inventar - sonst war die Ware weg (Personal Deletor). */
+/** A backfilled drop line must reach its target: sack message, gain in the inventory - otherwise the item was gone (Personal Deletor). */
 class DropWiderrufTest {
 
     private static final long S = 1_000_000_000L;
@@ -29,7 +29,7 @@ class DropWiderrufTest {
 
     @Test
     void anArmorPieceThatNeverArrivedAnywhereIsRevoked() {
-        // Rampart Helmet: im Chat (RARE DROP), nie ein Zugang im Inventar, die Sack-Meldung nennt ihn nicht - der Deletor hat ihn zerstört
+        // Rampart Helmet: in chat (RARE DROP), never a gain in the inventory, the sack message does not name it - the Deletor destroyed it
         Urteil u = urteil(List.of(RAMPART), Set.of("ENCHANTED_CARROT"), false, false);
         assertEquals(List.of(RAMPART), u.widerrufen());
         assertTrue(u.bestaetigt().isEmpty());
@@ -45,14 +45,14 @@ class DropWiderrufTest {
     @Test
     void aCutOffRestMeansNoVerdictAndTheLineStaysCounted() {
         Urteil u = urteil(List.of(VINYL), Set.of("ENCHANTED_CARROT"), false, true);
-        assertEquals(List.of(VINYL), u.bestaetigt(), "im Zweifel fuer den Fund: der Rest koennte die Ware sein");
+        assertEquals(List.of(VINYL), u.bestaetigt(), "when in doubt, decide for the find: the rest could be the item");
         assertTrue(u.widerrufen().isEmpty());
     }
 
     @Test
     void aCutOffRestCannotHideAnArmorPieceBecauseArmorNeverFallsIntoASack() {
         Urteil u = urteil(List.of(RAMPART), Set.of("ENCHANTED_CARROT"), false, true);
-        assertEquals(List.of(RAMPART), u.widerrufen(), "Schiggy 09.11. 18:15: das Gedraengel der Sack-Meldung (+36 other items) deckt kein Ruestungsteil");
+        assertEquals(List.of(RAMPART), u.widerrufen(), "Schiggy 09.11. 18:15: the crowding of the sack message (+36 other items) does not cover an armor piece");
         assertTrue(u.bestaetigt().isEmpty());
     }
 
@@ -60,10 +60,10 @@ class DropWiderrufTest {
     void whatNeverFallsIntoASack() {
         assertTrue(DropWiderruf.nieImSack(List.of("RAMPART_LEGGINGS")));
         assertTrue(DropWiderruf.nieImSack(List.of("NECROMANCER_LORD_CHESTPLATE", "NECROMANCER_LORD_CHESTPLATE")));
-        assertTrue(DropWiderruf.nieImSack(List.of("BABY_YETI;0")), "ein Pet");
+        assertTrue(DropWiderruf.nieImSack(List.of("BABY_YETI;0")), "a pet");
         assertTrue(DropWiderruf.nieImSack(List.of("FLOWER_OF_TRUTH_SWORD")));
         assertTrue(!DropWiderruf.nieImSack(List.of("VINYL_CRICKET_CHOIR")));
-        assertTrue(!DropWiderruf.nieImSack(List.of("RAMPART_LEGGINGS", "ENCHANTED_CARROT")), "eine Kennung, die in einen Sack kann, genuegt");
+        assertTrue(!DropWiderruf.nieImSack(List.of("RAMPART_LEGGINGS", "ENCHANTED_CARROT")), "one ID that can go into a sack is enough");
         assertTrue(!DropWiderruf.nieImSack(List.of()));
     }
 
@@ -71,7 +71,7 @@ class DropWiderrufTest {
     void anArmorPieceWithoutAnArrivalIsRevokedSixSecondsLaterNotOnTheNextSackMessage() {
         Offen o = new Offen("RAMPART_LEGGINGS", List.of("RAMPART_LEGGINGS"), 1, 100 * S);
         Urteil frueh = DropWiderruf.veraltet(List.of(o), 105 * S, true, x -> true, x -> false);
-        assertTrue(frueh.widerrufen().isEmpty() && frueh.bestaetigt().isEmpty(), "noch in der Frist: vielleicht kommt der Zugang noch");
+        assertTrue(frueh.widerrufen().isEmpty() && frueh.bestaetigt().isEmpty(), "still within the time limit: the gain may still come");
         Urteil spaet = DropWiderruf.veraltet(List.of(o), 106 * S, true, x -> true, x -> false);
         assertEquals(List.of(o), spaet.widerrufen());
     }
@@ -87,12 +87,12 @@ class DropWiderrufTest {
     @Test
     void aSackableItemWaitsAMinuteAndOnlyWhereSackMessagesAreSeen() {
         Urteil nach30 = DropWiderruf.veraltet(List.of(VINYL), 131 * S, true, x -> false, x -> false);
-        assertTrue(nach30.widerrufen().isEmpty(), "30 Sekunden sind die Frist der Sack-Meldung, nicht ihr Ende");
+        assertTrue(nach30.widerrufen().isEmpty(), "30 seconds are the time limit of the sack message, not its end");
         Urteil nach60 = DropWiderruf.veraltet(List.of(VINYL), 161 * S, true, x -> false, x -> false);
         assertEquals(List.of(VINYL), nach60.widerrufen());
         Urteil ohneMeldungen = DropWiderruf.veraltet(List.of(VINYL), 500 * S, false, x -> false, x -> false);
         assertTrue(ohneMeldungen.widerrufen().isEmpty() && ohneMeldungen.bestaetigt().isEmpty(),
-                "ohne Sack-Meldungen gibt es nie ein Urteil: Die Ware koennte in einem Sack liegen");
+                "without sack messages there is never a verdict: the item could be in a sack");
     }
 
     @Test
@@ -106,7 +106,7 @@ class DropWiderrufTest {
     void aLineBeforeTheWindowCanNoLongerBeJudgedAndStaysCounted() {
         Offen alt = new Offen("X", List.of("X"), 1, 10 * S);
         Urteil u = urteil(List.of(alt), Set.of(), false, false);
-        assertEquals(List.of(alt), u.bestaetigt(), "ohne Meldung in ihrem Fenster gibt es kein Urteil (Sack-Meldungen koennen aus sein)");
+        assertEquals(List.of(alt), u.bestaetigt(), "without a message in its window there is no verdict (sack messages may be turned off)");
         assertTrue(u.widerrufen().isEmpty());
     }
 

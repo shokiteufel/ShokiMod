@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von Recipe cost: was in ihm steht, wo er steht und wo der Knopf sitzt */
+/** The box of Recipe cost: what is in it, where it is placed and where the button sits */
 class RecipeCostHudTest {
 
     @Test
@@ -31,7 +31,7 @@ class RecipeCostHudTest {
         return new RecipeCost.Ingredient("ID", name, colour, count);
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
     @Test
     void everyIngredientGetsALineWithItsAmountNameAndPriceThenTheTotal() {
@@ -58,7 +58,7 @@ class RecipeCostHudTest {
         List<Entry> entries = RecipeCostHud.entries(cost, false);
         assertEquals("?", entries.get(1).value());
         assertEquals(HudColours.RED, entries.get(1).valueColour());
-        assertEquals("32k+?", entries.get(2).value(), "eine zu kleine Zahl wird nicht als die ganze ausgegeben");
+        assertEquals("32k+?", entries.get(2).value(), "a number that is too small is not printed as the whole one");
         assertEquals(HudColours.YELLOW, entries.get(2).valueColour());
     }
 
@@ -83,7 +83,7 @@ class RecipeCostHudTest {
         List<Entry> entries = RecipeCostHud.entries(cost, true);
         Entry last = entries.get(entries.size() - 1);
         assertEquals("Loading prices...", last.label());
-        assertEquals("", last.value(), "ohne Wert: eine gewoehnliche Textzeile");
+        assertEquals("", last.value(), "without a value: an ordinary text line");
         assertEquals(entries.size() - 1, RecipeCostHud.entries(cost, false).size());
     }
 
@@ -101,40 +101,40 @@ class RecipeCostHudTest {
         assertTrue(sample.lines().stream().anyMatch(line -> !line.priced()));
     }
 
-    // ------------------------------------------------------------------ Knopf
+    // ------------------------------------------------------------------ Button
 
     @Test
     void theButtonIsOnlyTheModeWordInTheTitle() {
-        // "Craft cost  " ist 60 breit, "Insta Buy" 45: der Knopf geht von 60 bis 105
-        assertFalse(RecipeCostHud.onButton(0, 60, 45), "auf dem Titel");
-        assertFalse(RecipeCostHud.onButton(59.9, 60, 45), "gerade davor");
-        assertTrue(RecipeCostHud.onButton(60, 60, 45), "der Anfang des Knopfs");
-        assertTrue(RecipeCostHud.onButton(104.9, 60, 45), "das Ende des Knopfs");
-        assertFalse(RecipeCostHud.onButton(105, 60, 45), "gerade dahinter");
-        assertFalse(RecipeCostHud.onButton(-3, 60, 45), "links vom Kasten");
+        // "Craft cost  " is 60 wide, "Insta Buy" 45: the button goes from 60 to 105
+        assertFalse(RecipeCostHud.onButton(0, 60, 45), "on the title");
+        assertFalse(RecipeCostHud.onButton(59.9, 60, 45), "just before it");
+        assertTrue(RecipeCostHud.onButton(60, 60, 45), "the start of the button");
+        assertTrue(RecipeCostHud.onButton(104.9, 60, 45), "the end of the button");
+        assertFalse(RecipeCostHud.onButton(105, 60, 45), "just behind it");
+        assertFalse(RecipeCostHud.onButton(-3, 60, 45), "left of the box");
     }
 
-    // ------------------------------------------------------------------ Klick auf den Namen einer Zutat (suchen)
+    // ------------------------------------------------------------------ Click on the name of an ingredient (search)
 
     @Test
     void theRowsAfterTheTitleBelongToTheIngredientsInOrder() {
-        // Zeile 0 ist die Überschrift, 1 bis n die Zutaten, danach die Summe
-        assertEquals(-1, RecipeCostHud.ingredientRow(0, 3), "die Ueberschrift ist keine Zutat");
+        // Line 0 is the heading, 1 to n the ingredients, then the total
+        assertEquals(-1, RecipeCostHud.ingredientRow(0, 3), "the heading is not an ingredient");
         assertEquals(0, RecipeCostHud.ingredientRow(1, 3));
-        assertEquals(2, RecipeCostHud.ingredientRow(3, 3), "die letzte Zutat");
-        assertEquals(-1, RecipeCostHud.ingredientRow(4, 3), "die Zeile der Summe ist keine Zutat");
+        assertEquals(2, RecipeCostHud.ingredientRow(3, 3), "the last ingredient");
+        assertEquals(-1, RecipeCostHud.ingredientRow(4, 3), "the line of the total is not an ingredient");
         assertEquals(-1, RecipeCostHud.ingredientRow(-1, 3));
-        assertEquals(-1, RecipeCostHud.ingredientRow(1, 0), "ohne Zutaten nichts");
+        assertEquals(-1, RecipeCostHud.ingredientRow(1, 0), "nothing without ingredients");
     }
 
     @Test
     void onlyTheNameOnTheLeftIsClickableNotThePrice() {
-        // Der Text links ist 90 breit: Menge und Name
+        // The text on the left is 90 wide: amount and name
         assertTrue(RecipeCostHud.onName(0, 90));
         assertTrue(RecipeCostHud.onName(89.9, 90));
-        assertFalse(RecipeCostHud.onName(90, 90), "dahinter beginnt der Leerraum bis zum Preis");
-        assertFalse(RecipeCostHud.onName(150, 90), "der Preis rechts");
-        assertFalse(RecipeCostHud.onName(-0.1, 90), "links vom Text");
+        assertFalse(RecipeCostHud.onName(90, 90), "behind it begins the empty space up to the price");
+        assertFalse(RecipeCostHud.onName(150, 90), "the price on the right");
+        assertFalse(RecipeCostHud.onName(-0.1, 90), "left of the text");
     }
 
     @Test
@@ -146,61 +146,61 @@ class RecipeCostHudTest {
     void theLinesAndTheirClicksUseTheSameText() {
         RecipeCost.Ingredient ingredient = ingredient("Enchanted Ice", "§a", 16);
         RecipeCost.Cost cost = new RecipeCost.Cost(List.of(new RecipeCost.Line(ingredient, 2_000, 32_000)), 32_000, true, 1);
-        assertEquals(RecipeCostHud.labelOf(ingredient), RecipeCostHud.entries(cost, false).get(0).label(), "der Klick misst genau den Text, der in der Zeile steht");
+        assertEquals(RecipeCostHud.labelOf(ingredient), RecipeCostHud.entries(cost, false).get(0).label(), "the click measures exactly the text that is in the line");
     }
 
-    // ------------------------------------------------------------------ Lage
+    // ------------------------------------------------------------------ Position
 
     @Test
     void aBoxThatFitsAboveSitsInTheMiddleAboveTheWindow() {
-        // Fenster 176 breit bei x=100, Oberkante y=80; der Kasten 120 x 60 passt in die 74 Punkte darüber (80 - 4 Abstand - 2 Rand)
+        // Window 176 wide at x=100, top edge y=80; the box 120 x 60 fits into the 74 pixels above it (80 - 4 spacing - 2 border)
         Placement placed = RecipeCostHud.place(100, 80, 176, 400, 120, 60, 1.0f);
         assertEquals(1.0f, placed.scale());
-        assertEquals(128, placed.x(), "100 + (176 - 120) / 2: in der Mitte");
-        assertEquals(16, placed.y(), "80 - 4 - 60: dicht ueber dem Fenster");
+        assertEquals(128, placed.x(), "100 + (176 - 120) / 2: in the middle");
+        assertEquals(16, placed.y(), "80 - 4 - 60: close above the window");
     }
 
     @Test
     void aBoxThatIsTooTallIsShrunkToTheRoomAbove() {
-        // 100 hoch, 74 Platz: 0,74 - das ist mehr als der Mindestanteil 0,6
+        // 100 high, 74 space: 0.74 - that is more than the minimum share 0.6
         Placement placed = RecipeCostHud.place(100, 80, 176, 400, 120, 100, 1.0f);
         assertEquals(0.74f, placed.scale(), 1e-5f);
-        assertEquals(2, placed.y(), "die Oberkante des Kastens liegt am Rand, die Unterkante 4 Punkte ueber dem Fenster");
-        // 120 * 0,74 = 88,8: gerundet 89 breit, in der Mitte über dem Fenster
+        assertEquals(2, placed.y(), "the top edge of the box is at the border, the bottom edge 4 pixels above the window");
+        // 120 * 0.74 = 88.8: rounded 89 wide, in the middle above the window
         assertEquals(100 + (176 - 89) / 2, placed.x());
     }
 
     @Test
     void aBoxThatWouldBecomeTooSmallAboveMovesToTheLeftOfTheWindow() {
-        // 148 hoch, 74 Platz: nur 0,5 - unter dem Mindestanteil. Links vom Fenster: 100 - 42 - 2 = 56 Platz bei 120 Breite
+        // 148 high, 74 space: only 0.5 - below the minimum share. Left of the window: 100 - 42 - 2 = 56 space for 120 width
         Placement placed = RecipeCostHud.place(100, 80, 176, 400, 120, 148, 1.0f);
         assertEquals(56f / 120f, placed.scale(), 1e-5f);
-        assertEquals(2, placed.x(), "bis an den Rand: 100 - 56 - 42 = 2");
-        assertEquals(80, placed.y(), "mit der Oberkante des Fensters");
+        assertEquals(2, placed.x(), "up to the border: 100 - 56 - 42 = 2");
+        assertEquals(80, placed.y(), "with the top edge of the window");
     }
 
     @Test
     void withNoRoomAboveAtAllTheBoxGoesLeft() {
         Placement placed = RecipeCostHud.place(200, 5, 176, 600, 100, 40, 1.0f);
-        assertEquals(1.0f, placed.scale(), "links ist genug Platz");
+        assertEquals(1.0f, placed.scale(), "there is enough space on the left");
         assertEquals(200 - 100 - 42, placed.x());
         assertEquals(5, placed.y());
     }
 
     @Test
     void theBoxNeverLeavesTheScreenSideways() {
-        // Ein breiter Kasten über einem Fenster am linken Rand: die Mitte läge bei -62
-        assertEquals(2, RecipeCostHud.place(0, 80, 176, 400, 300, 40, 1.0f).x(), "links bleibt der Rand");
-        // und am rechten Rand
+        // A wide box above a window at the left edge: the middle would be at -62
+        assertEquals(2, RecipeCostHud.place(0, 80, 176, 400, 300, 40, 1.0f).x(), "the border stays on the left");
+        // and at the right edge
         Placement right = RecipeCostHud.place(380, 80, 176, 400, 300, 40, 1.0f);
-        assertEquals(400 - 300 - 2, right.x(), "rechts bleibt der Rand");
+        assertEquals(400 - 300 - 2, right.x(), "the border stays on the right");
     }
 
     @Test
     void aBoxIsNeverMadeBiggerThanChosenNorShrunkBelowTheMinimumOfTheSideRoom() {
-        // Wer ohnehin klein gewählt hat (0,4 liegt unter dem Mindestanteil 0,6): passt er in die Höhe, bleibt es 0,4
+        // Whoever has chosen small anyway (0.4 is below the minimum share 0.6): if it fits in height, it stays 0.4
         assertEquals(0.4f, RecipeCostHud.place(100, 80, 176, 400, 50, 30, 0.4f).scale(), 1e-6f);
-        // Links geht es nie unter 0,35, auch wenn der Platz noch kleiner ist
+        // On the left it never goes below 0.35, even if the space is smaller still
         assertEquals(0.35f, RecipeCostHud.place(45, 5, 176, 400, 1000, 500, 1.0f).scale(), 1e-6f);
     }
 
@@ -210,7 +210,7 @@ class RecipeCostHudTest {
         assertEquals(1.0f, placed.scale());
     }
 
-    // ------------------------------------------------------------------ Wann
+    // ------------------------------------------------------------------ When
 
     @Test
     void theBoxIsNotShownWhileTheSwitchIsOff() {

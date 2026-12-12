@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Current Chat Display: Der Chat aus den Meldungen von Hypixel. Die Zeilen sind SkyHannis REGEX-TEST-Zeilen ohne Farbcodes. */
+/** Chat (part 3) > Current Chat Display: the chat from Hypixel's messages. The lines are SkyHanni's REGEX-TEST lines without colour codes. */
 class ChatChannelTrackerTest {
 
     private static final long T0 = 1_000_000L;
@@ -15,7 +15,7 @@ class ChatChannelTrackerTest {
     @Test
     void youAreNowInTheChannelNamesTheChat() {
         ChatChannelTracker t = new ChatChannelTracker();
-        assertNull(t.channel(), "noch nichts gelesen");
+        assertNull(t.channel(), "nothing read yet");
         assertTrue(t.onLine("You are now in the OFFICER channel", T0));
         assertEquals(ChatChannel.OFFICER, t.channel());
         assertEquals("§aChat: §3Officer", t.text(T0, 0));
@@ -59,7 +59,7 @@ class ChatChannelTrackerTest {
         ChatChannelTracker t = new ChatChannelTracker();
         t.onLine("You are now in the PARTY channel", T0);
         assertEquals("§aChat: §9Party §c(NOT IN PARTY)", t.text(T0, 0));
-        // Die Liste der Mod enthält einen selbst nicht: zwei andere sind drei Mitglieder
+        // The mod's list does not contain yourself: two others are three members
         assertEquals("§aChat: §9Party §a(3 members)", t.text(T0, 2));
     }
 
@@ -74,7 +74,7 @@ class ChatChannelTrackerTest {
         assertEquals("§aChat: §6martimavocado §b3m 59s", t.text(T0 + 61_000L, 0));
         assertEquals("§aChat: §6martimavocado §c(EXPIRED)", t.text(T0 + ChatChannelTracker.PRIVATE_MILLIS, 0));
 
-        // Eine Nachricht von ihm oder an ihn beginnt die fünf Minuten neu; die eines anderen nicht
+        // A message from him or to him restarts the five minutes; one from someone else does not
         assertTrue(t.onLine("From [MVP+] martimavocado: hello", T0 + 100_000L));
         assertEquals(T0 + 100_000L + ChatChannelTracker.PRIVATE_MILLIS, t.privateEnd());
         assertTrue(t.onLine("To martimavocado: hi", T0 + 150_000L));
@@ -122,7 +122,7 @@ class ChatChannelTrackerTest {
         assertFalse(t.onLine(null, T0));
         assertFalse(t.onLine("", T0));
         assertFalse(t.onLine("   ", T0));
-        assertFalse(t.onLine("[MVP+] Foo: You are now in the PARTY channel", T0), "ein Spieler kann die Meldung nicht vortaeuschen");
+        assertFalse(t.onLine("[MVP+] Foo: You are now in the PARTY channel", T0), "a player cannot fake the message");
         assertNull(t.channel());
     }
 
@@ -132,7 +132,7 @@ class ChatChannelTrackerTest {
         assertEquals("59s", ChatChannelTracker.remaining(59_000));
         assertEquals("1m 0s", ChatChannelTracker.remaining(60_000));
         assertEquals("1m 1s", ChatChannelTracker.remaining(61_000));
-        assertEquals("5m 0s", ChatChannelTracker.remaining(299_001), "angefangene Sekunden zaehlen voll");
+        assertEquals("5m 0s", ChatChannelTracker.remaining(299_001), "started seconds count in full");
     }
 
     @Test

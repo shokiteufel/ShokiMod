@@ -17,13 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Welt-Scan mit dem Raster von Floor V aus Schiggys Lauf (09.11.): 27 Raumplätze, die ihr Raum in Noamms Tabelle fanden, an den
- * Stellen, die der Nachrechnung an den echten Chunks entsprechen. Die Welt ist gebaut (Hash je Platz, Dachhöhen), die Plätze stammen
- * aus dem echten Lauf.
+ * The world scan with the Floor V grid from Schiggy's run (09.11.): 27 room slots that found their room in Noamm's table, at the
+ * positions that match the recalculation on the real chunks. The world is constructed (hash per slot, roof heights), the slots come
+ * from the real run.
  */
 class WeltScannerTest {
 
-    /** {Spalte, Zeile, Name} der erkannten Räume, in Raumeinheiten (0 bis 5) */
+    /** {column, row, name} of the recognized rooms, in room units (0 to 5) */
     private static final Object[][] FLOOR_V = {
             {0, 0, "Three Weirdos"}, {1, 0, "Entrance"}, {2, 0, "Default"}, {3, 0, "Cathedral"}, {4, 0, "Cathedral"},
             {0, 1, "Catwalk"}, {4, 1, "Cathedral"}, {5, 1, "Tic Tac Toe"},
@@ -37,9 +37,9 @@ class WeltScannerTest {
     private WeltScanner scanner;
     private GebauteWelt welt;
 
-    /** Eine Welt aus dem Layout oben: Räume, Türen (andere Namen nebeneinander) und Verbindungen (derselbe Name) */
+    /** A world from the layout above: rooms, doors (different names side by side) and connectors (the same name) */
     private static final class GebauteWelt implements WeltScanner.Welt {
-        final Map<Integer, String> raumAnPlatz = new HashMap<>();   // Zeile*11+Spalte (Raster) -> Name
+        final Map<Integer, String> raumAnPlatz = new HashMap<>();   // row*11+column (grid) -> name
         final RaumTabelle tabelle;
         final Set<Integer> fehlendeChunks = new HashSet<>();
         final Map<Integer, String> tuerBlock = new HashMap<>();
@@ -113,7 +113,7 @@ class WeltScannerTest {
             }
         }
         assertEquals(27, raeume);
-        assertTrue(neu > 27, "dazu kommen Tueren und Verbindungen: " + neu);
+        assertTrue(neu > 27, "plus doors and connectors: " + neu);
     }
 
     @Test
@@ -123,23 +123,23 @@ class WeltScannerTest {
         assertEquals(19, raeume.size());
 
         Raster.Raum kathedrale = raeume.stream().filter(r -> r.daten().name().equals("Cathedral")).findFirst().orElseThrow();
-        // drei Kacheln und die zwei Verbindungen dazwischen
+        // three tiles and the two connectors between them
         assertEquals(5, kathedrale.plaetze().size());
         Raster.Raum slime = raeume.stream().filter(r -> r.daten().name().equals("Slime")).findFirst().orElseThrow();
         assertEquals(5, slime.plaetze().size());
         Raster.Raum market = raeume.stream().filter(r -> r.daten().name().equals("Market")).findFirst().orElseThrow();
-        assertEquals(5, market.plaetze().size(), "ein L: drei Kacheln, zwei Verbindungen");
+        assertEquals(5, market.plaetze().size(), "an L: three tiles, two connectors");
     }
 
     @Test
     void doorsAreDoorsAndConnectionsAreNot() {
         scanner.durchgang(welt);
-        // zwischen Entrance (1,0) und Default (2,0): andere Räume nebeneinander, also eine Tür
+        // between Entrance (1,0) and Default (2,0): different rooms side by side, so a door
         Kachel tuer = raster.get(0 * 11 + 3);
         assertNotNull(tuer);
         assertEquals(Kachel.Art.TUER, tuer.art);
         assertEquals(TuerTyp.NORMAL, tuer.tuer);
-        // zwischen den beiden Slime-Kacheln (0,5) und (1,5): derselbe Raum, eine Verbindung
+        // between the two Slime tiles (0,5) and (1,5): the same room, a connector
         Kachel verbindung = raster.get(10 * 11 + 1);
         assertNotNull(verbindung);
         assertEquals(Kachel.Art.TRENNER, verbindung.art);
@@ -148,9 +148,9 @@ class WeltScannerTest {
 
     @Test
     void theDoorBlockDecidesWitherAndBloodDoors() {
-        // Platz zwischen Entrance und Default (Spalte 3, Zeile 0)
+        // Slot between Entrance and Default (column 3, row 0)
         welt.tuerBlock.put(0 * 11 + 3, "minecraft:coal_block");
-        // Platz zwischen Blood (3,5) und Dome (4,5) (Spalte 7, Zeile 10)
+        // Slot between Blood (3,5) and Dome (4,5) (column 7, row 10)
         welt.tuerBlock.put(10 * 11 + 7, "minecraft:red_terracotta");
         scanner.durchgang(welt);
         assertEquals(TuerTyp.WITHER, raster.get(3).tuer);
@@ -165,7 +165,7 @@ class WeltScannerTest {
 
     @Test
     void aMissingChunkIsRetriedAndFlagsThatNotEverythingIsLoaded() {
-        int platz = 4 * 11 + 6;   // Raumplatz (Spalte 3, Zeile 2): "Well"
+        int platz = 4 * 11 + 6;   // Room slot (column 3, row 2): "Well"
         welt.fehlendeChunks.add(platz);
         scanner.durchgang(welt);
         assertNull(raster.get(platz));
@@ -194,15 +194,15 @@ class WeltScannerTest {
         }
         raster.vonKarte(KartenLeser.lesen(karte, KartenLeser.kalibriere(karte, null)));
 
-        assertEquals(Zustand.ENTDECKT, raster.get(0 * 11 + 2).zustand, "der Eingang ist auf der Karte entdeckt");
-        assertEquals(Zustand.UNENTDECKT, raster.get(10 * 11 + 10).zustand, "Boulder steht noch nicht auf der Karte");
+        assertEquals(Zustand.ENTDECKT, raster.get(0 * 11 + 2).zustand, "the entrance is discovered on the map");
+        assertEquals(Zustand.UNENTDECKT, raster.get(10 * 11 + 10).zustand, "Boulder is not on the map yet");
 
-        // Die Karte zeigt einen Raum bei (Spalte 1, Zeile 1), den die Tabelle nicht kannte: er kommt als "Unknown" dazu
+        // The map shows a room at (column 1, row 1) that the table did not know: it is added as "Unknown"
         Kachel unbekannt = raster.get(2 * 11 + 2);
         assertNotNull(unbekannt);
         assertTrue(unbekannt.daten.istUnbekannt());
         assertEquals(RaumTyp.NORMAL, unbekannt.daten.typ());
-        // der entdeckte Eingang bleibt ein erkannter Raum
+        // the discovered entrance stays a recognized room
         assertEquals("Entrance", raster.get(0 * 11 + 2).daten.name());
     }
 

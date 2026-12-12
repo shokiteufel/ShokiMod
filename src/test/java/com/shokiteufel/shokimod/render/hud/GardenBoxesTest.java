@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die zwei Kästen des Gartens: die Karte der Plots (ein Raster quadratischer Felder) und die Einkaufsliste (ohne Besucher leer).
+ * The two boxes of the garden: the map of the plots (a grid of square fields) and the shopping list (empty without visitors).
  */
 class GardenBoxesTest {
 
@@ -27,7 +27,7 @@ class GardenBoxesTest {
     void theMapIsAGridOfSquareFieldsNotRowsOfText() {
         PlotsState.reset();
         HudPanel panel = GardenPlotsHud.build();
-        assertTrue(panel instanceof GardenPlotsPanel, "seit 2.7.12 ein Raster wie im Fenster Configure Plots");
+        assertTrue(panel instanceof GardenPlotsPanel, "since 2.7.12 a grid like in the Configure Plots window");
         assertFalse(panel.isEmpty());
         assertEquals(0, ((GardenPlotsPanel) panel).infestedCount());
     }
@@ -48,7 +48,7 @@ class GardenBoxesTest {
     void theShoppingListHasOneRowPerLineOfTheText() {
         VisitorBook.INSTANCE.getOrCreate("Jacob");
         VisitorBook.INSTANCE.getOrCreate("Anita");
-        // Ein neuer Besucher je Zeile plus Überschrift: zwei Besucher, keine Gegenstände
+        // A new visitor per line plus a heading: two visitors, no items
         assertEquals(1 + 2, VisitorShoppingHud.build().rowCount());
     }
 }

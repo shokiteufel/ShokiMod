@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Bazaar > Custom icons: von Haus aus aus, speichern und laden, und es ruht mit dem 26.3-Schalter (der Ordner Bazaar gehört dazu) */
+/** Bazaar > Custom icons: off by default, saving and loading, and it is dormant with the 26.3 switch (the Bazaar folder belongs to it) */
 class ModConfigBazaarCustomIconsTest {
 
     @Test
@@ -35,7 +35,7 @@ class ModConfigBazaarCustomIconsTest {
         ModConfig old = ModConfig.GSON.fromJson("{\"inventory\":{\"bazaar\":{\"purchaseHelper\":true}}}", ModConfig.class);
         ModConfig.migrateInventoryGroups(old);
         assertTrue(old.inventory.bazaarAuction.bazaar.purchaseHelper);
-        assertFalse(old.inventory.bazaarAuction.bazaar.customIcons, "eine Datei ohne die Einstellung bleibt bei aus");
+        assertFalse(old.inventory.bazaarAuction.bazaar.customIcons, "a file without the setting stays off");
     }
 
     @Test
@@ -48,7 +48,7 @@ class ModConfigBazaarCustomIconsTest {
             c.inventory.bazaarAuction.bazaar.customIcons = true;
             assertTrue(FeatureGate.bazaarCustomIcons());
             c.update263.enabled = false;
-            assertFalse(FeatureGate.bazaarCustomIcons(), "mit dem 26.3-Schalter aus ruht es, wie der ganze Ordner Bazaar");
+            assertFalse(FeatureGate.bazaarCustomIcons(), "with the 26.3 switch off it is dormant, like the whole Bazaar folder");
             c.update263.enabled = true;
             c.inventory.bazaarAuction.bazaar.customIcons = false;
             assertFalse(FeatureGate.bazaarCustomIcons());
@@ -64,7 +64,7 @@ class ModConfigBazaarCustomIconsTest {
             ModConfig c = new ModConfig();
             ModConfig.INSTANCE = c;
             c.inventory.bazaarAuction.bazaar.customIcons = true;
-            assertFalse(FeatureGate.bazaarHelpers(), "die Hilfen lesen das Fenster nur, wenn eine von ihnen an ist");
+            assertFalse(FeatureGate.bazaarHelpers(), "the helpers only read the window when one of them is on");
         } finally {
             ModConfig.INSTANCE = saved;
         }

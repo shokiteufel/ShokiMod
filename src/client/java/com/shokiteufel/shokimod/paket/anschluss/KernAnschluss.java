@@ -203,17 +203,17 @@ public final class KernAnschluss {
                 (p, k) -> bei(k, new Ereignis.MenueZu(k.laufendeNummer(), p.getContainerId())));
         abo(ServerboundContainerClosePacket.class, PaketPhase.VOR, "Core menu closed (own)",
                 (p, k) -> bei(k, new Ereignis.MenueZu(k.laufendeNummer(), p.getContainerId())));
-        abo(ServerboundContainerClickPacket.class, PaketPhase.VOR, "Kern Klick", KernAnschluss::klick);
-        abo(ServerboundChatCommandPacket.class, PaketPhase.VOR, "Kern Befehl",
+        abo(ServerboundContainerClickPacket.class, PaketPhase.VOR, "Kern click", KernAnschluss::klick);
+        abo(ServerboundChatCommandPacket.class, PaketPhase.VOR, "Kern command",
                 (p, k) -> bei(k, new Ereignis.Befehl(k.laufendeNummer())));
-        abo(ServerboundChatCommandSignedPacket.class, PaketPhase.VOR, "Kern Befehl (signiert)",
+        abo(ServerboundChatCommandSignedPacket.class, PaketPhase.VOR, "Kern command (signed)",
                 (p, k) -> bei(k, new Ereignis.Befehl(k.laufendeNummer())));
-        abo(ClientboundContainerSetSlotPacket.class, PaketPhase.VOR, "Kern Platz",
+        abo(ClientboundContainerSetSlotPacket.class, PaketPhase.VOR, "Kern slot",
                 (p, k) -> bei(k, new Ereignis.Platz(k.laufendeNummer(), p.getContainerId(), p.getSlot(), stapel(p.getItem(), p.getContainerId() == 0))));
-        abo(ClientboundContainerSetContentPacket.class, PaketPhase.VOR, "Kern Inhalt", KernAnschluss::inhalt);
-        abo(ClientboundEntityEventPacket.class, PaketPhase.VOR, "Kern Mob-Tod", KernAnschluss::ereignis);
+        abo(ClientboundContainerSetContentPacket.class, PaketPhase.VOR, "Kern content", KernAnschluss::inhalt);
+        abo(ClientboundEntityEventPacket.class, PaketPhase.VOR, "Kern mob death", KernAnschluss::ereignis);
         abo(ClientboundAddEntityPacket.class, PaketPhase.VOR, "Kern Item-Entity", KernAnschluss::entitaet);
-        abo(ClientboundTakeItemEntityPacket.class, PaketPhase.VOR, "Kern Aufsammeln", KernAnschluss::aufsammeln);
+        abo(ClientboundTakeItemEntityPacket.class, PaketPhase.VOR, "Kern pickup", KernAnschluss::aufsammeln);
         abo(ClientboundSetPlayerInventoryPacket.class, PaketPhase.VOR, "Core player inventory (only reported)", (p, k) -> {
             // Hypixel does not use this packet in any recording; its slot numbers differ from container 0, therefore not processed
             if (!playerInventoryGemeldet) {

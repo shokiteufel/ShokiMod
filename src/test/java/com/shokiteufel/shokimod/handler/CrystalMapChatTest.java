@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Mining > Map (30.11.2026), Version 2: Koordinaten aus dem Chat (gleich merken oder fragen) und /shoki sharechwaypoints (kurze Zeilen in den Party-Chat, mit Abstand).
+ * Mining > Map (30.11.2026), version 2: coordinates from chat (remember right away or ask) and /shoki sharechwaypoints (short lines into party chat, spaced apart).
  */
 class CrystalMapChatTest {
 
@@ -30,7 +30,7 @@ class CrystalMapChatTest {
         CrystalMap.forgetForTests();
     }
 
-    // ------------------------------------------------------------------ Koordinaten aus dem Chat
+    // ------------------------------------------------------------------ coordinates from chat
 
     @Test
     void aMessageThatNamesThePlaceMarksItAtOnce() {
@@ -40,7 +40,7 @@ class CrystalMapChatTest {
         assertEquals(500, f.x);
         assertEquals(70, f.y);
         assertEquals(400, f.z);
-        assertEquals(false, f.verified, "aus dem Chat: nicht an der eigenen Stelle bestaetigt");
+        assertEquals(false, f.verified, "from chat: not confirmed at your own position");
     }
 
     @Test
@@ -53,12 +53,12 @@ class CrystalMapChatTest {
     @Test
     void aMessageWithOnlyNumbersAsksWhatItIs() {
         assertEquals(ChatOutcome.MENU, CrystalMap.fromChat("[VIP] Someone: x: 500, y: 70, z: 400"));
-        assertEquals(0, CrystalMap.snapshot().length, "bis zum Klick wird nichts gemerkt");
+        assertEquals(0, CrystalMap.snapshot().length, "nothing is remembered until the click");
     }
 
     @Test
     void theQuestionIsSilentWhenEveryPlaceIsMarkedAlready() {
-        // Die echten Orte zuerst: Ein benannter Ort in der Nähe nimmt ein "Unknown" mit (wie bei Skyblocker), das kommt darum zuletzt
+        // The real places first: a named place nearby takes an "Unknown" with it (as in Skyblocker), so that comes last
         for (Place place : Place.values()) if (place.real()) CrystalMap.add(place, 300, 70, 300, false);
         CrystalMap.add(Place.UNKNOWN, 300, 70, 300, false);
         assertEquals(ChatOutcome.NOTHING, CrystalMap.fromChat("[VIP] Someone: 500, 70, 400"));
@@ -75,7 +75,7 @@ class CrystalMapChatTest {
 
     @Test
     void theLineTheModWritesItselfMarksTheSamePlaceOnAnotherPlayersGame() {
-        // Spieler A teilt, Spieler B liest (hier derselbe Code, einmal mit leerem Stand)
+        // Player A shares, player B reads (here the same code, once with an empty state)
         CrystalMap.add(Place.KHAZAD_DUM, 310, 120, 780, false);
         String line = CrystalMap.shareLines(null).get(0);
         CrystalMap.forgetForTests();
@@ -87,7 +87,7 @@ class CrystalMapChatTest {
         assertEquals(780, f.z);
     }
 
-    // ------------------------------------------------------------------ Teilen
+    // ------------------------------------------------------------------ sharing
 
     @Test
     void oneShortLinePerMarkedPlaceInTheOrderOfTheList() {
@@ -99,7 +99,7 @@ class CrystalMapChatTest {
     @Test
     void unknownIsNotShared() {
         CrystalMap.add(Place.UNKNOWN, 300, 60, 300, false);
-        assertTrue(CrystalMap.shareLines(null).isEmpty(), "ein Ort ohne Namen sagt niemandem etwas");
+        assertTrue(CrystalMap.shareLines(null).isEmpty(), "a place without a name tells nobody anything");
     }
 
     @Test
@@ -107,7 +107,7 @@ class CrystalMapChatTest {
         CrystalMap.add(Place.XALX, 300, 60, 300, false);
         CrystalMap.add(Place.JUNGLE_TEMPLE, 500, 70, 400, false);
         assertEquals(List.of("Xalx: 300, 60, 300"), CrystalMap.shareLines(Place.XALX));
-        assertTrue(CrystalMap.shareLines(Place.ODAWA).isEmpty(), "ein Ort, der nicht gemerkt ist, gibt keine Zeile");
+        assertTrue(CrystalMap.shareLines(Place.ODAWA).isEmpty(), "a place that is not remembered gives no line");
     }
 
     @Test
@@ -120,12 +120,12 @@ class CrystalMapChatTest {
     @Test
     void theLinesGoOutOneAtATimeWithAGapBetween() {
         assertEquals(3, CrystalMap.enqueue(List.of("a", "b", "c")));
-        assertEquals("a", CrystalMap.pollShare(), "die erste sofort");
-        for (int i = 0; i < CrystalMap.SHARE_GAP_TICKS; i++) assertNull(CrystalMap.pollShare(), "Tick " + i + ": noch Abstand");
-        assertEquals("b", CrystalMap.pollShare(), "die zweite nach dem Abstand");
+        assertEquals("a", CrystalMap.pollShare(), "the first one immediately");
+        for (int i = 0; i < CrystalMap.SHARE_GAP_TICKS; i++) assertNull(CrystalMap.pollShare(), "Tick " + i + ": still spacing");
+        assertEquals("b", CrystalMap.pollShare(), "the second one after the spacing");
         for (int i = 0; i < CrystalMap.SHARE_GAP_TICKS; i++) assertNull(CrystalMap.pollShare());
         assertEquals("c", CrystalMap.pollShare());
-        assertNull(CrystalMap.pollShare(), "nichts mehr");
+        assertNull(CrystalMap.pollShare(), "nothing more");
     }
 
     @Test
@@ -140,7 +140,7 @@ class CrystalMapChatTest {
         CrystalMap.enqueue(List.of("a"));
         assertEquals("a", CrystalMap.pollShare());
         CrystalMap.enqueue(List.of("b"));
-        assertNull(CrystalMap.pollShare(), "die letzte Zeile ging eben raus: noch Abstand");
+        assertNull(CrystalMap.pollShare(), "the last line has just gone out: still spacing");
     }
 
     @Test
@@ -148,13 +148,13 @@ class CrystalMapChatTest {
         CrystalMap.onLobby("mini12A");
         CrystalMap.enqueue(List.of("a", "b"));
         CrystalMap.onLobby("mini99Z");
-        assertNull(CrystalMap.pollShare(), "sie gehoerten zur alten Lobby");
+        assertNull(CrystalMap.pollShare(), "they belonged to the old lobby");
     }
 
     @Test
     void theShareCommandQueuesTheLinesAndRefusesWhenThereIsNothing() {
         CrystalMap.commandShare("");
-        assertNull(CrystalMap.pollShare(), "nichts gemerkt: nichts zu senden");
+        assertNull(CrystalMap.pollShare(), "nothing remembered: nothing to send");
         CrystalMap.add(Place.XALX, 300, 60, 300, false);
         CrystalMap.add(Place.JUNGLE_TEMPLE, 500, 70, 400, false);
         CrystalMap.commandShare("");
@@ -167,7 +167,7 @@ class CrystalMapChatTest {
         CrystalMap.add(Place.JUNGLE_TEMPLE, 500, 70, 400, false);
         CrystalMap.commandShare("xalx");
         assertEquals("Xalx: 300, 60, 300", CrystalMap.pollShare());
-        for (int i = 0; i < CrystalMap.SHARE_GAP_TICKS + 1; i++) assertNull(CrystalMap.pollShare(), "nur eine Zeile");
+        for (int i = 0; i < CrystalMap.SHARE_GAP_TICKS + 1; i++) assertNull(CrystalMap.pollShare(), "only one line");
     }
 
     @Test

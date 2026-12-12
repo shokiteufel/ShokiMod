@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Mitspieler, die nicht in der Nähe stehen, fehlten auf der Funny Map: Das Spiel kennt nur geladene Spieler. Ihr Ort kommt jetzt aus den
- * Markierungen der Karte von Hypixel, zugeordnet wie bei NoammAddons (die Tab-Liste gibt die Reihenfolge der lebenden Mitspieler ohne einen
- * selbst, die letzte Ziffer des Schlüssels "player-N" den Platz darin).
+ * Teammates who are not nearby were missing on the Funny Map: the game only knows loaded players. Their location now comes from the
+ * markers of Hypixel's map, assigned as in NoammAddons (the tab list gives the order of the living teammates without
+ * yourself, the last digit of the key "player-N" the place in it).
  */
 class MitspielerTest {
 
@@ -47,7 +47,7 @@ class MitspielerTest {
         Mitspieler.tabLesen(TAB, "Ich");
 
         List<Eintrag> team = Mitspieler.eintraege();
-        assertEquals(List.of("Ich", "Anna", "Bert", "Carl"), team.stream().map(e -> e.name).toList(), "nur Spielerzeilen, in der Reihenfolge der Tab-Liste");
+        assertEquals(List.of("Ich", "Anna", "Bert", "Carl"), team.stream().map(e -> e.name).toList(), "only player lines, in the order of the tab list");
         assertTrue(eintrag("Ich").ich);
         assertFalse(eintrag("Anna").ich);
     }
@@ -72,7 +72,7 @@ class MitspielerTest {
     void theMarksAreAssignedByTheLastDigitToTheLivingTeammatesWithoutYou() {
         Mitspieler.tabLesen(TAB, "Ich");
         Map<String, Marke> marken = new LinkedHashMap<>();
-        marken.put("frame-9", new Marke(true, 10, 10, 0));       // man selbst: nicht zugeordnet
+        marken.put("frame-9", new Marke(true, 10, 10, 0));       // yourself: not assigned
         marken.put("player-0", new Marke(false, 40, 40, 4));      // Anna
         marken.put("player-1", new Marke(false, -20, 0, 8));      // Bert
         marken.put("player-2", new Marke(false, 0, 0, 12));       // Carl
@@ -83,7 +83,7 @@ class MitspielerTest {
         assertTrue(eintrag("Anna").hatOrt);
         assertTrue(eintrag("Bert").hatOrt);
         assertTrue(eintrag("Carl").hatOrt);
-        assertFalse(eintrag("Ich").hatOrt, "die Markierung vom Typ Rahmen gehoert einem selbst, nicht einem Mitspieler");
+        assertFalse(eintrag("Ich").hatOrt, "the frame-type marker belongs to yourself, not to a teammate");
         assertEquals(4 * 22.5f, eintrag("Anna").gier);
         assertEquals(12 * 22.5f, eintrag("Carl").gier);
     }
@@ -93,7 +93,7 @@ class MitspielerTest {
         Mitspieler.tabLesen(TAB, "Ich");
         Mitspieler.tabLesen(List.of("[310] Anna (DEAD)"), "Ich");
         Map<String, Marke> marken = new LinkedHashMap<>();
-        marken.put("player-0", new Marke(false, 40, 40, 0));   // jetzt Bert: Anna ist tot und zählt nicht mit
+        marken.put("player-0", new Marke(false, 40, 40, 0));   // now Bert: Anna is dead and does not count
         marken.put("player-1", new Marke(false, 0, 0, 0));     // Carl
 
         Mitspieler.markenLesen(marken, K, 0L);
@@ -123,8 +123,8 @@ class MitspielerTest {
 
     @Test
     void theWorldPlaceComesBackFromTheMapPoint() {
-        // Ein Spieler bei x = -100, z = -50 liegt auf der Karte bei (x + 185 + 15) * 0,625 + 22 = 84,5 und (z + 200) * 0,625 + 22 = 115,75
-        // Die Markierung trägt (kartenpunkt * 2 - 128) als Rohwert
+        // A player at x = -100, z = -50 is on the map at (x + 185 + 15) * 0.625 + 22 = 84.5 and (z + 200) * 0.625 + 22 = 115.75
+        // The marker carries (mappoint * 2 - 128) as the raw value
         float erwartetX = -100f;
         float erwartetZ = -50f;
         int kartenX = 84;
@@ -133,13 +133,13 @@ class MitspielerTest {
         Mitspieler.markenLesen(Map.of("player-0", new Marke(false, kartenX * 2 - 128, kartenZ * 2 - 128, 0)), K, 0L);
 
         Eintrag anna = eintrag("Anna");
-        assertEquals(erwartetX, anna.x, 1.0f, "ein Kartenpunkt sind 1,6 Bloecke");
+        assertEquals(erwartetX, anna.x, 1.0f, "one map point is 1.6 blocks");
         assertEquals(erwartetZ, anna.z, 1.7f);
     }
 
     @Test
     void theScaleFollowsTheRoomSizeOfTheMap() {
-        // Bei 18 Punkten je Raum (Stockwerke mit großer Karte) sind es 0,6875 Punkte je Block
+        // At 18 points per room (floors with a large map) it is 0.6875 points per block
         KartenLeser.Kalibrierung gross = new KartenLeser.Kalibrierung(22, 22, 18);
         assertEquals(0.6875f, Mitspieler.malFaktor(gross), 0.0001f);
         assertEquals(0.625f, Mitspieler.malFaktor(K), 0.0001f);
@@ -156,16 +156,16 @@ class MitspielerTest {
 
         Mitspieler.markenLesen(Map.of("player-0", new Marke(false, 40, 0, 0)), K, t0);
         anna.fortschreiben(t0);
-        assertEquals(x0, anna.x, 0.001f, "im Augenblick der neuen Markierung steht er noch am alten Ort");
+        assertEquals(x0, anna.x, 0.001f, "at the moment of the new marker he is still at the old location");
 
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS / 2);
         float mitte = anna.x;
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS);
         float ziel = anna.x;
-        assertTrue(ziel > x0, "er ist weitergewandert");
-        assertEquals((x0 + ziel) / 2f, mitte, 0.01f, "nach der halben Zeit steht er in der Mitte");
+        assertTrue(ziel > x0, "he has moved on");
+        assertEquals((x0 + ziel) / 2f, mitte, 0.01f, "after half the time he is in the middle");
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS * 3);
-        assertEquals(ziel, anna.x, 0.001f, "danach bleibt er am Ziel");
+        assertEquals(ziel, anna.x, 0.001f, "after that he stays at the target");
     }
 
     @Test
@@ -186,7 +186,7 @@ class MitspielerTest {
         Eintrag anna = eintrag("Anna");
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS / 2);
         float halb = anna.x;
-        // dieselbe Markierung noch einmal, später: darf den Weg nicht von vorn anfangen lassen
+        // the same marker once more, later: must not let the path start over
         Mitspieler.markenLesen(Map.of("player-0", new Marke(false, 40, 0, 0)), K, t0 + Mitspieler.GLEITEN_NANOS / 2);
         anna.fortschreiben(t0 + Mitspieler.GLEITEN_NANOS / 2);
         assertEquals(halb, anna.x, 0.001f);

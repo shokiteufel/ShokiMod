@@ -11,7 +11,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Chat > Tab Complete > /gfs Sack: Beim Senden werden Unterstriche in Sack-Namen zu Leerzeichen - nur bei getippten Befehlen, nur bei bekannten Namen. */
+/** Chat > Tab Complete > /gfs Sack: on sending, underscores in sack names become spaces - only for typed commands, only for known names. */
 class GfsUnderscoresTest {
 
     private static final Set<String> NAMES = Set.of("ENCHANTED COAL", "ENCHANTED COAL BLOCK", "OIL BARREL", "COAL");
@@ -31,13 +31,13 @@ class GfsUnderscoresTest {
         GameState.resetAll();
     }
 
-    // ---- die Regel (wie SkyHannis handleUnderlineReplace)
+    // ---- the rule (like SkyHanni's handleUnderlineReplace)
 
     @Test
     void underscoresInAKnownSackNameBecomeSpaces() {
         assertEquals("gfs ENCHANTED COAL 64", GfsUnderscores.rewrite("gfs ENCHANTED_COAL 64", NAMES));
         assertEquals("getfromsacks ENCHANTED COAL 64", GfsUnderscores.rewrite("getfromsacks ENCHANTED_COAL 64", NAMES));
-        assertEquals("GFS ENCHANTED COAL 64", GfsUnderscores.rewrite("GFS ENCHANTED_COAL 64", NAMES), "das Befehlswort in jeder Schreibweise");
+        assertEquals("GFS ENCHANTED COAL 64", GfsUnderscores.rewrite("GFS ENCHANTED_COAL 64", NAMES), "the command word in any spelling");
     }
 
     @Test
@@ -52,16 +52,16 @@ class GfsUnderscoresTest {
 
     @Test
     void anythingElseGoesOutAsTyped() {
-        assertEquals("gfs COAL 64", GfsUnderscores.rewrite("gfs COAL 64", NAMES), "kein Unterstrich");
-        assertEquals("gfs NOT_A_SACK_ITEM 64", GfsUnderscores.rewrite("gfs NOT_A_SACK_ITEM 64", NAMES), "kein Name aus der Liste");
-        assertEquals("gfs ENCHANTED_COAL", GfsUnderscores.rewrite("gfs ENCHANTED_COAL", NAMES), "zwei Woerter: keine Menge, also kein Name zu ersetzen (wie SkyHanni)");
+        assertEquals("gfs COAL 64", GfsUnderscores.rewrite("gfs COAL 64", NAMES), "no underscore");
+        assertEquals("gfs NOT_A_SACK_ITEM 64", GfsUnderscores.rewrite("gfs NOT_A_SACK_ITEM 64", NAMES), "not a name from the list");
+        assertEquals("gfs ENCHANTED_COAL", GfsUnderscores.rewrite("gfs ENCHANTED_COAL", NAMES), "two words: no amount, so no name to replace (like SkyHanni)");
         assertEquals("gfs", GfsUnderscores.rewrite("gfs", NAMES));
         assertEquals("", GfsUnderscores.rewrite("", NAMES));
-        assertEquals("warp ENCHANTED_COAL 64", GfsUnderscores.rewrite("warp ENCHANTED_COAL 64", NAMES), "ein anderer Befehl");
-        assertEquals("gfsx ENCHANTED_COAL 64", GfsUnderscores.rewrite("gfsx ENCHANTED_COAL 64", NAMES), "nur gfs und getfromsacks");
+        assertEquals("warp ENCHANTED_COAL 64", GfsUnderscores.rewrite("warp ENCHANTED_COAL 64", NAMES), "a different command");
+        assertEquals("gfsx ENCHANTED_COAL 64", GfsUnderscores.rewrite("gfsx ENCHANTED_COAL 64", NAMES), "only gfs and getfromsacks");
     }
 
-    // ---- Schalter und Lage
+    // ---- switch and situation
 
     @Test
     void withTheSwitchOffNothingChanges() {
@@ -94,12 +94,12 @@ class GfsUnderscoresTest {
         assertEquals("gfs ENCHANTED_COAL 64", GfsUnderscores.modify("gfs ENCHANTED_COAL 64"));
     }
 
-    // ---- die Befehle der Mod selbst
+    // ---- the mod's own commands
 
     @Test
     void theCommandsTheModSendsItselfAreNeverRewritten() {
         ModConfig.INSTANCE.chatTab.tabComplete.gfsSack = true;
-        // OIL_BARREL und UMBER_KEY stehen in der Sack-Liste; die Mod schickt sie in genau dieser, bewährten Form
+        // OIL_BARREL and UMBER_KEY are in the sack list; the mod sends them in exactly this proven form
         String[] sent = new String[2];
         GfsUnderscores.asOwn(() -> {
             sent[0] = GfsUnderscores.modify("gfs OIL_BARREL 5");
@@ -107,7 +107,7 @@ class GfsUnderscoresTest {
         });
         assertEquals("gfs OIL_BARREL 5", sent[0]);
         assertEquals("gfs UMBER_KEY 2", sent[1]);
-        // Zum Vergleich: derselbe Befehl, getippt, wird umgeschrieben - deshalb braucht es die Markierung
+        // For comparison: the same command, typed, is rewritten - that is why the marking is needed
         assertEquals("gfs OIL BARREL 5", GfsUnderscores.modify("gfs OIL_BARREL 5"));
     }
 
@@ -115,7 +115,7 @@ class GfsUnderscoresTest {
     void theMarkIsOnlyForTheDurationOfTheSend() {
         ModConfig.INSTANCE.chatTab.tabComplete.gfsSack = true;
         GfsUnderscores.asOwn(() -> { });
-        assertEquals("gfs OIL BARREL 5", GfsUnderscores.modify("gfs OIL_BARREL 5"), "danach gilt wieder, was getippt wird");
+        assertEquals("gfs OIL BARREL 5", GfsUnderscores.modify("gfs OIL_BARREL 5"), "after that, what is typed applies again");
     }
 
     @Test

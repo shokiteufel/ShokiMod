@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Bis 2.9.1 las die Mod die Freunde aus {@code /friend list} mit den Buchstaben der Farbcodes davor und dahinter ("bThrowpoe" statt "Throwpo"). Solche Namen sind von richtigen nicht zu
- * unterscheiden; darum werden die gemerkten Freunde einmal geleert, und die Gilde (aus dem Klartext gelesen) bleibt.
+ * Up to 2.9.1 the mod read the friends from {@code /friend list} with the letters of the color codes before and after them ("bThrowpoe" instead of "Throwpo"). Such names cannot be
+ * told apart from correct ones; therefore the remembered friends are cleared once, and the guild (read from the plain text) stays.
  */
 class ModConfigFriendNamesTest {
 
@@ -23,10 +23,10 @@ class ModConfigFriendNamesTest {
     @Test
     void anOldFileLosesItsFriendsOnceAndKeepsTheGuild() {
         ModConfig c = loaded("{\"chatTab\":{\"tabComplete\":{\"knownFriends\":[\"7beamerboyy7e\",\"Fred\"],\"knownBestFriends\":[\"bThrowpoe\"],\"knownGuildMembers\":[\"Gus\"]}}}");
-        assertTrue(ModConfig.migrateFriendNames(c), "etwas wurde geleert: zu speichern");
+        assertTrue(ModConfig.migrateFriendNames(c), "something was cleared: needs saving");
         assertEquals(List.of(), c.chatTab.tabComplete.knownFriends);
         assertEquals(List.of(), c.chatTab.tabComplete.knownBestFriends);
-        assertEquals(List.of("Gus"), c.chatTab.tabComplete.knownGuildMembers, "die Gilde wurde aus dem Klartext gelesen und bleibt");
+        assertEquals(List.of("Gus"), c.chatTab.tabComplete.knownGuildMembers, "the guild was read from the plain text and stays");
         assertEquals(1, c.chatTab.tabComplete.friendNamesVersion);
     }
 
@@ -34,9 +34,9 @@ class ModConfigFriendNamesTest {
     void aSecondRunChangesNothing() {
         ModConfig c = loaded("{\"chatTab\":{\"tabComplete\":{\"knownFriends\":[\"7beamerboyy7e\"]}}}");
         assertTrue(ModConfig.migrateFriendNames(c));
-        // Dazwischen lernt die Mod neue, richtige Namen
+        // In between, the mod learns new, correct names
         c.chatTab.tabComplete.knownFriends = new java.util.ArrayList<>(List.of("beamerboyy7"));
-        assertFalse(ModConfig.migrateFriendNames(c), "ein zweiter Lauf leert nichts mehr");
+        assertFalse(ModConfig.migrateFriendNames(c), "a second run clears nothing more");
         assertEquals(List.of("beamerboyy7"), c.chatTab.tabComplete.knownFriends);
     }
 
@@ -57,7 +57,7 @@ class ModConfigFriendNamesTest {
 
     @Test
     void aFreshConfigStartsWithoutTheMark() {
-        // Eine neue Datei kennt die Marke nicht; beim ersten Laden wird sie gesetzt (es gibt dann nichts zu leeren, die Listen sind leer)
+        // A new file does not know the marker; it is set on the first load (there is nothing to clear then, the lists are empty)
         ModConfig c = new ModConfig();
         assertEquals(0, c.chatTab.tabComplete.friendNamesVersion);
         assertTrue(ModConfig.migrateFriendNames(c));

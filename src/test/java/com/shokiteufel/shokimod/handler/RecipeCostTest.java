@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Recipe cost (28.11.2026, Wunsch des Users: "über dem Craft-Fenster die Craft-Kosten, mit einem Knopf für Insta Buy oder Buy Order, für alle Crafts"): die Rechnung und das
- * Erkennen des Rezept-Fensters. Das Lesen des Fensters selbst und die Preise vom Basar brauchen das Spiel.
+ * Recipe cost (28.11.2026, request of the user: "above the craft window the craft cost, with a button for Insta Buy or Buy Order, for all crafts"): the calculation and the
+ * recognition of the recipe window. Reading the window itself and the prices from the Bazaar need the game.
  */
 class RecipeCostTest {
 
@@ -25,7 +25,7 @@ class RecipeCostTest {
         return new Ingredient(id, name, "§a", count);
     }
 
-    /** Preise aus einer Tabelle: je Kennung {Insta Buy, Buy Order} */
+    /** Prices from a table: per identifier {Insta Buy, Buy Order} */
     private static RecipeCost.Prices table(Map<String, long[]> prices) {
         return (id, instant) -> {
             long[] pair = prices.get(id);
@@ -33,35 +33,35 @@ class RecipeCostTest {
         };
     }
 
-    // ------------------------------------------------------------------ die Plätze
+    // ------------------------------------------------------------------ the slots
 
     @Test
     void theIngredientsSitInTheThreeByThreeGridOfTheSixRowWindow() {
-        // Zeile 1-3, Spalte 1-3 eines Fensters mit neun Spalten: Platz = Zeile * 9 + Spalte
+        // Rows 1-3, columns 1-3 of a window with nine columns: slot = row * 9 + column
         assertArrayEquals(new int[] {10, 11, 12, 19, 20, 21, 28, 29, 30}, RecipeCost.GRID);
-        assertEquals(23, RecipeCost.TABLE_SLOT, "der Handwerkstisch: Zeile 2, Spalte 5 (Bild des Users)");
-        assertEquals(25, RecipeCost.RESULT_SLOT, "das Ergebnis: Zeile 2, Spalte 7");
+        assertEquals(23, RecipeCost.TABLE_SLOT, "the crafting table: row 2, column 5 (picture from the user)");
+        assertEquals(25, RecipeCost.RESULT_SLOT, "the result: row 2, column 7");
         assertEquals(54, RecipeCost.WINDOW_SLOTS);
     }
 
-    // ------------------------------------------------------------------ Erkennen
+    // ------------------------------------------------------------------ recognition
 
     @Test
     void aRecipeWindowHasSixRowsATableAResultAndAtLeastOneIngredient() {
-        assertTrue(RecipeCost.isRecipeWindow(54, true, true, 5), "das Fenster aus dem Bild: fuenf Zutaten");
+        assertTrue(RecipeCost.isRecipeWindow(54, true, true, 5), "the window from the picture: five ingredients");
         assertTrue(RecipeCost.isRecipeWindow(54, true, true, 1));
         assertTrue(RecipeCost.isRecipeWindow(54, true, true, 9));
     }
 
     @Test
     void anythingElseIsNoRecipeWindow() {
-        assertFalse(RecipeCost.isRecipeWindow(27, true, true, 5), "ein kleineres Fenster (drei Reihen)");
-        assertFalse(RecipeCost.isRecipeWindow(54, false, true, 5), "auf Platz 23 liegt kein Handwerkstisch - etwa im Handwerks-Fenster 'Craft Item', wo dort das Ergebnis liegt");
-        assertFalse(RecipeCost.isRecipeWindow(54, true, false, 5), "kein Ergebnis");
-        assertFalse(RecipeCost.isRecipeWindow(54, true, true, 0), "keine Zutat");
+        assertFalse(RecipeCost.isRecipeWindow(27, true, true, 5), "a smaller window (three rows)");
+        assertFalse(RecipeCost.isRecipeWindow(54, false, true, 5), "there is no crafting table in slot 23 - for instance in the crafting window 'Craft Item', where the result is there");
+        assertFalse(RecipeCost.isRecipeWindow(54, true, false, 5), "no result");
+        assertFalse(RecipeCost.isRecipeWindow(54, true, true, 0), "no ingredient");
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ calculating
 
     @Test
     void theCostIsAmountTimesPriceSummedUp() {
@@ -83,16 +83,16 @@ class RecipeCostTest {
     void theModeDecidesWhichPriceCounts() {
         Recipe recipe = new Recipe("X", List.of(ingredient("A", "A", 10)), 1);
         RecipeCost.Prices prices = table(Map.of("A", new long[] {120, 100}));
-        assertEquals(1_200, RecipeCost.compute(recipe, true, prices).total(), "Insta Buy: das Mittel der Angebote");
-        assertEquals(1_000, RecipeCost.compute(recipe, false, prices).total(), "Buy Order: das hoechste Gebot");
+        assertEquals(1_200, RecipeCost.compute(recipe, true, prices).total(), "Insta Buy: the average of the offers");
+        assertEquals(1_000, RecipeCost.compute(recipe, false, prices).total(), "Buy Order: the highest bid");
     }
 
     @Test
     void anIngredientWithoutAPriceIsLeftOutAndMakesTheTotalIncomplete() {
         Recipe recipe = new Recipe("X", List.of(ingredient("A", "A", 2), ingredient("RARE", "Rare", 1)), 1);
         Cost cost = RecipeCost.compute(recipe, true, table(Map.of("A", new long[] {50, 40})));
-        assertEquals(100, cost.total(), "nur was einen Preis hat, zaehlt");
-        assertFalse(cost.complete(), "ein Fragezeichen muss dranstehen");
+        assertEquals(100, cost.total(), "only what has a price counts");
+        assertFalse(cost.complete(), "a question mark has to be shown");
         assertFalse(cost.lines().get(1).priced());
         assertEquals(0, cost.lines().get(1).total());
     }
@@ -101,7 +101,7 @@ class RecipeCostTest {
     void anIngredientWithoutAnIdHasNoPrice() {
         Recipe recipe = new Recipe("X", List.of(ingredient(null, "Mystery", 3)), 1);
         Cost cost = RecipeCost.compute(recipe, true, (id, instant) -> {
-            throw new AssertionError("ohne Kennung wird nicht nach einem Preis gefragt");
+            throw new AssertionError("no price is asked for without an identifier");
         });
         assertEquals(0, cost.total());
         assertFalse(cost.complete());
@@ -127,7 +127,7 @@ class RecipeCostTest {
         Cost cost = RecipeCost.compute(recipe, true, table(Map.of("A", new long[] {101, 100})));
         assertEquals(1_010, cost.total());
         assertEquals(4, cost.yield());
-        assertEquals(253, cost.perItem(), "1010 / 4 = 252,5: lieber einen Coin zu viel");
+        assertEquals(253, cost.perItem(), "1010 / 4 = 252.5: better one coin too many");
         Cost single = RecipeCost.compute(new Recipe("X", List.of(ingredient("A", "A", 10)), 1), true, table(Map.of("A", new long[] {101, 100})));
         assertEquals(1_010, single.perItem());
     }
@@ -138,11 +138,11 @@ class RecipeCostTest {
         assertEquals(1, RecipeCost.compute(recipe, true, table(Map.of("A", new long[] {5, 4}))).yield());
     }
 
-    // ------------------------------------------------------------------ gleiche Zutaten zusammenzählen (Rezept "Agarimoo Artifact")
+    // ------------------------------------------------------------------ adding up identical ingredients (recipe "Agarimoo Artifact")
 
     @Test
     void severalStacksOfTheSameIngredientAreOneLine() {
-        // Das Rezept aus dem Bild: acht Stapel Agarimoo Tongue zu je 64 und ein Ring
+        // The recipe from the picture: eight stacks of Agarimoo Tongue with 64 each and a ring
         List<Ingredient> stacks = new java.util.ArrayList<>();
         for (int i = 0; i < 4; i++) stacks.add(ingredient("AGARIMOO_TONGUE", "Agarimoo Tongue", 64));
         stacks.add(ingredient("AGARIMOO_RING", "Agarimoo Ring", 1));
@@ -151,14 +151,14 @@ class RecipeCostTest {
         Cost cost = RecipeCost.compute(new Recipe("Agarimoo Artifact", stacks, 1), false,
                 table(Map.of("AGARIMOO_TONGUE", new long[] {6_000, 5_670}, "AGARIMOO_RING", new long[] {1_100_000, 1_000_000})));
 
-        assertEquals(2, cost.lines().size(), "zwei Zeilen statt neun");
+        assertEquals(2, cost.lines().size(), "two lines instead of nine");
         assertEquals("Agarimoo Tongue", cost.lines().get(0).ingredient().name());
-        assertEquals(512, cost.lines().get(0).ingredient().count(), "acht mal 64");
+        assertEquals(512, cost.lines().get(0).ingredient().count(), "eight times 64");
         assertEquals(5_670, cost.lines().get(0).unit());
         assertEquals(512L * 5_670, cost.lines().get(0).total());
-        assertEquals("Agarimoo Ring", cost.lines().get(1).ingredient().name(), "der Ring bleibt, wo er zuerst stand: nach der ersten Zunge");
+        assertEquals("Agarimoo Ring", cost.lines().get(1).ingredient().name(), "the ring stays where it first was: after the first tongue");
         assertEquals(1, cost.lines().get(1).ingredient().count());
-        assertEquals(512L * 5_670 + 1_000_000, cost.total(), "die Summe aendert sich durch das Zusammenzaehlen nicht");
+        assertEquals(512L * 5_670 + 1_000_000, cost.total(), "adding them up does not change the total");
     }
 
     @Test
@@ -196,7 +196,7 @@ class RecipeCostTest {
     @Test
     void differentIngredientsStaySeparate() {
         List<Ingredient> merged = RecipeCost.merged(List.of(ingredient("A", "Same Name", 1), ingredient("B", "Same Name", 1)));
-        assertEquals(2, merged.size(), "gleicher Name, aber andere Kennung: zwei Waren");
+        assertEquals(2, merged.size(), "same name but a different identifier: two goods");
     }
 
     @Test

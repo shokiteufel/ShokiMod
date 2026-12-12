@@ -15,7 +15,7 @@ class PerfSamplerTest {
     @Test
     void theOutermostShokiModFrameIsTheEntryPointAndTheInnermostIsWhereTheTimeLay() {
         PerfSampler.Fenster f = new PerfSampler.Fenster();
-        // innen -> aussen: ein Minecraft-Aufruf, eine tiefe ShokiMod-Methode, die ShokiMod-Methode, die sie anstieß, dann das Spiel
+        // inner -> outer: a Minecraft call, a deep ShokiMod method, the ShokiMod method that triggered it, then the game
         StackTraceElement[] stapel = {
                 frame("net.minecraft.world.entity.Entity", "getType", 1),
                 frame("com.shokiteufel.shokimod.render.EntityHighlightManager", "registerBox", 410),
@@ -51,7 +51,7 @@ class PerfSamplerTest {
         f.tick(212_000_000L);
 
         assertEquals(3, f.ticks);
-        assertEquals(2, f.langeTicks, "nur Ticks ueber 50 ms");
+        assertEquals(2, f.langeTicks, "only ticks over 50 ms");
         assertEquals(212_000_000L, f.laengsterTick);
     }
 
@@ -70,16 +70,16 @@ class PerfSamplerTest {
         assertTrue(bericht.contains("11 samples, ShokiMod 90.9 % (10)"), bericht);
         assertTrue(bericht.contains("GC: 2 runs, 40 ms"), bericht);
         assertTrue(bericht.contains("game thread allocates 180 MB/s"), bericht);
-        assertTrue(bericht.indexOf("dungeonkarte.FunnyKarte.tick") < bericht.indexOf("handler.MistBoden.tick"), "das Schwerste steht oben:\n" + bericht);
+        assertTrue(bericht.indexOf("dungeonkarte.FunnyKarte.tick") < bericht.indexOf("handler.MistBoden.tick"), "the heaviest is at the top:\n" + bericht);
         assertTrue(bericht.contains("dungeonkarte.WeltScanner.durchgang:77"), bericht);
     }
 
     @Test
     void framesAreCountedWithTheSlowOnesAndTheLongestGap() {
         PerfSampler.Fenster f = new PerfSampler.Fenster();
-        f.bild(7_000_000L);    // 143 Bilder je Sekunde
-        f.bild(40_000_000L);   // unter 30
-        f.bild(90_000_000L);   // unter 20
+        f.bild(7_000_000L);    // 143 frames per second
+        f.bild(40_000_000L);   // under 30
+        f.bild(90_000_000L);   // under 20
         f.bild(10_000_000L);
 
         assertEquals(4, f.bilder);
@@ -91,7 +91,7 @@ class PerfSamplerTest {
         assertTrue(bericht.contains("over 33 ms: 2, over 50 ms: 1, longest 90 ms"), bericht);
     }
 
-    /** Der Aufruf, den die Probe an einem laufenden Faden sieht */
+    /** The call that the sample sees on a running thread */
     private static final class Dreher implements Runnable {
         volatile boolean weiter = true;
 
@@ -118,14 +118,14 @@ class PerfSamplerTest {
         t.start();
         PerfSampler.Fenster f = new PerfSampler.Fenster();
         for (int i = 0; i < 60; i++) {
-            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten könnte
+            // ereignis-ok: sampling is time-driven, there is no event one could wait for
             LockSupport.parkNanos(5_000_000L);
             f.abtasten(t.getStackTrace());
         }
         dreher.weiter = false;
 
-        // Die Testklasse liegt im Paket von ShokiMod: der Dreher ist "ShokiMod" und wird als Einstieg genannt
-        assertTrue(f.mod > 20, "der Faden war fast immer in ShokiMod-Code, gezaehlt: " + f.mod + " von " + f.proben);
+        // The test class is in ShokiMod's package: the spinner is "ShokiMod" and is named as the entry point
+        assertTrue(f.mod > 20, "the thread was almost always in ShokiMod code, counted: " + f.mod + " of " + f.proben);
         assertTrue(f.einstieg.keySet().stream().anyMatch(k -> k.contains("PerfSamplerTest$Dreher.run")), f.einstieg.toString());
     }
 }

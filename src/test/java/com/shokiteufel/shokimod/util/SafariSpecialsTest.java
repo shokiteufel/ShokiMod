@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Safari-Spezialitems: ohne Preis nie im Tracker, mit Preis (auch einem selbst eingetragenen) wie jede Ware */
+/** The Safari special items: never in the tracker without a price, with a price (also a self-entered one) like any item */
 class SafariSpecialsTest {
 
     @Test
@@ -13,7 +13,7 @@ class SafariSpecialsTest {
         for (String name : new String[] {"Critter Capsule", "Masterful Critter Capsule", "Icebreaker", "Lime Gem", "Orange Gem",
                 "Purple Gem", "Shining Coin", "Soothing Incense"}) {
             assertTrue(SafariSpecials.keinFund("X", name, false, false, true), name);
-            assertTrue(SafariSpecials.keinFund("X", name, false, false, false), name + " - die Namensliste braucht keine Preislisten");
+            assertTrue(SafariSpecials.keinFund("X", name, false, false, false), name + " - the name list needs no price lists");
         }
     }
 
@@ -24,14 +24,14 @@ class SafariSpecialsTest {
 
     @Test
     void anItemWithAPriceIsAlwaysAFind() {
-        // Auch ein Name aus der Liste: wer selbst einen Preis einträgt, will die Ware im Tracker haben
+        // Even a name from the list: whoever enters a price themselves wants to have the item in the tracker
         assertFalse(SafariSpecials.keinFund("X", "Critter Capsule", true, true, true));
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, true, true));
     }
 
     @Test
     void onTheSafariIslandEveryItemWithoutAPriceIsASpecial() {
-        // Auch eine Ware, die noch nicht in der Liste steht
+        // Even an item that is not yet in the list
         assertTrue(SafariSpecials.keinFund("NEW_SAFARI_THING", "New Safari Thing", true, false, true));
     }
 
@@ -42,7 +42,7 @@ class SafariSpecialsTest {
 
     @Test
     void beforeThePriceListsAreLoadedNothingOnTheSafariIsHidden() {
-        // Ohne Preislisten hätte jede Ware "keinen Preis" - auch die Essence
+        // Without price lists every item would have "no price" - the Essence too
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, false, false));
     }
 
@@ -53,7 +53,7 @@ class SafariSpecialsTest {
 
     @Test
     void aShardOrEssenceIsNeverASpecialEvenWithoutAPrice() {
-        // Ein Safari-Fang bringt Shards; führt der Basar einen nicht, steht er mit "?" im Tracker - aber er steht
+        // A Safari catch brings shards; if the Bazaar does not list one, it is in the tracker with "?" - but it is there
         assertFalse(SafariSpecials.keinFund("SHARD_BLOODBAT", "Bloodbat Shard", true, false, true));
         assertFalse(SafariSpecials.keinFund("ATTRIBUTE_SHARD_FISHING_SPEED", "Fishing Speed Shard", true, false, true));
         assertFalse(SafariSpecials.keinFund("ESSENCE_SAFARI", "Safari Essence", true, false, true));

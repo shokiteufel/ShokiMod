@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Corpse tracker: der Stand je Sorte für die Reiter des Fensters - speichern, laden, alte und beschädigte Dateien */
+/** Corpse tracker: the count per type for the window's tabs - saving, loading, old and damaged files */
 class ModConfigCorpseByTypeTest {
 
     private static CorpseTrackerCategory loadTracker(String json) {
@@ -96,6 +96,6 @@ class ModConfigCorpseByTypeTest {
         CorpseTrackerCategory c = new ModConfig().mining.corpseTracker;
         c.byType.put("LAPIS", new CorpseTypeStand());
         c.clear();
-        assertTrue(c.byType.isEmpty(), "ein Reset darf in den Reitern nichts stehen lassen");
+        assertTrue(c.byType.isEmpty(), "a reset must not leave anything behind in the tabs");
     }
 }

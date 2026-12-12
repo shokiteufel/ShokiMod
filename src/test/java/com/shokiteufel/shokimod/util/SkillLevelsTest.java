@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Skill progress mit Overflow wie bei SkyHanni. Die Regel: bis Stufe 60 kostet jede Stufe, was in der Tabelle steht
- * (zusammen 111.672.425); danach 7.000.000 plus einen Zuschlag, der mit jeder Stufe um 600.000 wächst und sich bei jeder zehnten verdoppelt.
+ * User request (26.11.): Skill progress with overflow as in SkyHanni. The rule: up to level 60 each level costs what is in the table
+ * (111,672,425 in total); after that 7,000,000 plus a surcharge that grows by 600,000 with each level and doubles every tenth one.
  */
 class SkillLevelsTest {
 
@@ -21,14 +21,14 @@ class SkillLevelsTest {
         long sum = 0;
         for (long cost : SkillLevels.LEVEL_COSTS) sum += cost;
         assertEquals(60, SkillLevels.LEVEL_COSTS.length);
-        assertEquals(SkillLevels.XP_FOR_60, sum, "SkyHannis XP_NEEDED_FOR_60");
+        assertEquals(SkillLevels.XP_FOR_60, sum, "SkyHanni's XP_NEEDED_FOR_60");
         assertEquals(111_672_425L, sum);
     }
 
     @Test
     void theTableOnlyGoesUp() {
         for (int i = 1; i < SkillLevels.LEVEL_COSTS.length; i++) {
-            assertTrue(SkillLevels.LEVEL_COSTS[i] > SkillLevels.LEVEL_COSTS[i - 1], "Stufe " + (i + 1));
+            assertTrue(SkillLevels.LEVEL_COSTS[i] > SkillLevels.LEVEL_COSTS[i - 1], "level " + (i + 1));
         }
     }
 
@@ -48,8 +48,8 @@ class SkillLevelsTest {
         assertEquals(7_600_000L, SkillLevels.costOfLevelUncapped(61));
         assertEquals(8_200_000L, SkillLevels.costOfLevelUncapped(62));
         assertEquals(13_000_000L, SkillLevels.costOfLevelUncapped(70));
-        assertEquals(13_600_000L, SkillLevels.costOfLevelUncapped(71), "der Zuschlag gilt noch mit 600.000, das Verdoppeln beginnt danach");
-        assertEquals(14_800_000L, SkillLevels.costOfLevelUncapped(72), "ab hier 1.200.000");
+        assertEquals(13_600_000L, SkillLevels.costOfLevelUncapped(71), "the surcharge still applies at 600,000, the doubling starts after that");
+        assertEquals(14_800_000L, SkillLevels.costOfLevelUncapped(72), "from here on 1,200,000");
         assertEquals(SkillLevels.XP_FOR_60 + 7_600_000L, SkillLevels.xpRequiredForLevel(61));
         assertEquals(SkillLevels.xpRequiredForLevel(61) + 8_200_000L, SkillLevels.xpRequiredForLevel(62));
     }
@@ -58,7 +58,7 @@ class SkillLevelsTest {
     void theCostOfALevelIsTheDifferenceOfTheTotalsAtEveryLevel() {
         for (int level = 1; level <= 200; level++) {
             assertEquals(SkillLevels.xpRequiredForLevel(level) - SkillLevels.xpRequiredForLevel(level - 1),
-                    SkillLevels.costOfLevelUncapped(level), "Stufe " + level);
+                    SkillLevels.costOfLevelUncapped(level), "level " + level);
         }
     }
 
@@ -75,9 +75,9 @@ class SkillLevelsTest {
     void everyLevelRoundTripsAlsoPastTheTable() {
         for (int level = 0; level <= 200; level++) {
             Level calc = SkillLevels.calculate(SkillLevels.xpRequiredForLevel(level), 60);
-            assertEquals(level, calc.level(), "Stufe " + level);
-            assertEquals(0L, calc.xpCurrent(), "Stufe " + level);
-            assertEquals(SkillLevels.costOfLevelUncapped(level + 1), calc.xpForNext(), "Preis nach Stufe " + level);
+            assertEquals(level, calc.level(), "level " + level);
+            assertEquals(0L, calc.xpCurrent(), "level " + level);
+            assertEquals(SkillLevels.costOfLevelUncapped(level + 1), calc.xpForNext(), "price after level " + level);
         }
     }
 
@@ -86,7 +86,7 @@ class SkillLevelsTest {
         long atFifty = SkillLevels.xpRequiredForLevel(50);
         assertEquals(0L, SkillLevels.calculate(atFifty, 50).overflowXp());
         assertEquals(1_000L, SkillLevels.calculate(atFifty + 1_000L, 50).overflowXp());
-        // Bei einer Obergrenze über 60 zählt die Tabelle nur bis 60
+        // With an upper limit above 60 the table only counts up to 60
         assertEquals(500L, SkillLevels.calculate(SkillLevels.XP_FOR_60 + 500L, 70).overflowXp());
     }
 
@@ -94,7 +94,7 @@ class SkillLevelsTest {
     void aMaxedFishingSkillReadsAsAnOverflowLevel() {
         long total = SkillLevels.xpRequiredForLevel(50) + 1_846_023_505L;
         Level calc = SkillLevels.calculate(total, 50);
-        assertTrue(calc.level() > 60, "weit ueber die Tabelle hinaus: " + calc.level());
+        assertTrue(calc.level() > 60, "far beyond the table: " + calc.level());
         assertEquals(1_846_023_505L, calc.overflowXp());
     }
 

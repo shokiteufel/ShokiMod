@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Der Aura-Zeitgeber im Kasten: Wortlaut und Farbstufen (grün über zehn Sekunden, gelb bis zehn, rot bis fünf und aus) */
+/** The aura timer in the box: wording and color levels (green above ten seconds, yellow up to ten, red up to five and off) */
 class FrozenBlazeHudTest {
 
     @Test

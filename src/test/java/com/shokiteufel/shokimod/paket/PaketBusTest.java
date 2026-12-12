@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prüft die Logik des Paket-Busses ohne laufendes Spiel (Reihenfolge, Typ und Phase, Nummern, Fehlerisolierung). */
+/** Checks the logic of the packet bus without a running game (order, type and phase, numbers, error isolation). */
 class PaketBusTest {
 
-    /** Zwei Pakettypen, die nichts können müssen: Der Bus schaut nur auf die Klasse. */
+    /** Two packet types that do not need to be able to do anything: the bus only looks at the class. */
     static final class PaketA implements Packet<ClientGamePacketListener> {
         @Override
         public PacketType<? extends Packet<ClientGamePacketListener>> type() {
@@ -117,7 +117,7 @@ class PaketBusTest {
     void numberingRestartsWhenTheConnectionEndsAndNeverRepeatsWithinOne() {
         long a = PaketBus.vor(new PaketA());
         long b = PaketBus.vor(new PaketA());
-        // Ein neues Login-Paket innerhalb derselben Verbindung (Proxy-Serverwechsel) setzt nichts zurück: weiter mit 3
+        // A new login packet within the same connection (proxy server switch) resets nothing: continue with 3
         long c = PaketBus.vor(new PaketB());
 
         PaketBus.verbindungGetrennt();
@@ -126,7 +126,7 @@ class PaketBusTest {
         assertEquals(1, a);
         assertEquals(2, b);
         assertEquals(3, c);
-        assertEquals(1, neu, "nach dem Trennen beginnt die naechste Verbindung wieder bei 1");
+        assertEquals(1, neu, "after disconnecting, the next connection starts at 1 again");
     }
 
     @Test
@@ -154,14 +154,14 @@ class PaketBusTest {
         }
 
         assertFalse(kaputt.aktiv());
-        assertEquals(PaketBus.MAX_FEHLER_JE_ABONNENT, PaketBus.fehlerGesamt(), "nach dem Abschalten kommen keine Fehler mehr dazu");
+        assertEquals(PaketBus.MAX_FEHLER_JE_ABONNENT, PaketBus.fehlerGesamt(), "after being switched off no more errors are added");
         assertEquals(PaketBus.MAX_FEHLER_JE_ABONNENT + 5, ereignisse.size());
         assertEquals(1, PaketBus.abonnenten());
     }
 
     @Test
     void theWholeBusSwitchesOffAfterTooManyErrorsInTotal() {
-        // Viele verschiedene Abonnenten, jeder bleibt unter seiner Grenze, zusammen überschreiten sie die Gesamtgrenze
+        // Many different subscribers, each stays below its limit, together they exceed the total limit
         int abonnenten = PaketBus.MAX_FEHLER_GESAMT / (PaketBus.MAX_FEHLER_JE_ABONNENT - 1) + 1;
         for (int i = 0; i < abonnenten; i++) {
             PaketBus.abonnieren(PaketA.class, PaketPhase.VOR, "kaputt" + i, (p, k) -> {
@@ -176,7 +176,7 @@ class PaketBusTest {
 
         assertTrue(PaketBus.ausgeschaltet());
         PaketBus.vor(new PaketB());
-        assertTrue(ereignisse.isEmpty(), "ein abgeschalteter Bus liefert nichts mehr");
+        assertTrue(ereignisse.isEmpty(), "a switched-off bus delivers nothing anymore");
     }
 
     @Test

@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die zwei Einsprünge von Auction duration (2.9.18). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methoden und Felder in den echten
- * Klassen von 26.3 noch genau so, passt die Beschreibung im Mixin dazu, und stehen die Dateien in einer Konfiguration, die nicht zwingend ist.
+ * The two injections of Auction duration (2.9.18). They cannot be applied in the test - here is what can be checked without the game: do the methods and fields still exist in exactly that form in the real
+ * classes of 26.3, does the description in the mixin match them, and are the files listed in a configuration that is not mandatory.
  */
 class AuctionDurationMixinTest {
 
@@ -66,8 +66,8 @@ class AuctionDurationMixinTest {
         assertNotNull(inject);
         assertArrayEquals(new String[] {CLICK_TARGET}, inject.method());
         assertEquals("HEAD", inject.at()[0].value());
-        assertTrue(inject.cancellable(), "der Klick auf den Knopf soll nicht an den Server gehen");
-        assertEquals(0, inject.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
+        assertTrue(inject.cancellable(), "the click on the button should not go to the server");
+        assertEquals(0, inject.require(), "without this method nothing should happen, not the start aborting");
     }
 
     @Test
@@ -77,13 +77,13 @@ class AuctionDurationMixinTest {
         assertNotNull(inject);
         assertArrayEquals(new String[] {INIT_TARGET}, inject.method());
         assertEquals("TAIL", inject.at()[0].value());
-        assertFalse(inject.cancellable(), "das Schild geht ganz normal auf");
+        assertFalse(inject.cancellable(), "the sign opens quite normally");
         assertEquals(0, inject.require());
     }
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = AuctionDurationMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -91,7 +91,7 @@ class AuctionDurationMixinTest {
     @Test
     void theConfigListsBothClassesAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-dauer.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the start");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean click = false;
@@ -121,7 +121,7 @@ class AuctionDurationMixinTest {
     @Test
     void theMainConfigStaysAsItWasSoThatTheseMixinsCannotBreakTheStart() throws Exception {
         for (JsonElement name : read("shokimod.mixins.json").getAsJsonArray("client")) {
-            assertFalse(name.getAsString().startsWith("AuctionDuration"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().startsWith("AuctionDuration"), "not in the mandatory configuration");
         }
     }
 }

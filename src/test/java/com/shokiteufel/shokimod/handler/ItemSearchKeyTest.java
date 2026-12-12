@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Such-Taste (Inventory > Item search, 28.11.2026): von Haus aus keine Taste, einmal je Druck, und keine Funktion der 26.3-Umstellung */
+/** The search key (Inventory > Item search, 28.11.2026): no key by default, once per press, and not a feature of the 26.3 transition */
 class ItemSearchKeyTest {
 
     @AfterEach
@@ -18,17 +18,17 @@ class ItemSearchKeyTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ einmal je Druck
+    // ------------------------------------------------------------------ once per press
 
     @Test
     void aSearchStartsOnlyWhenTheKeyGoesDown() {
-        assertTrue(ItemSearchKey.pressed(true, false), "gerade gedrueckt");
-        assertFalse(ItemSearchKey.pressed(true, true), "gehalten: keine zweite Suche");
+        assertTrue(ItemSearchKey.pressed(true, false), "just pressed");
+        assertFalse(ItemSearchKey.pressed(true, true), "held: no second search");
         assertFalse(ItemSearchKey.pressed(false, true), "losgelassen");
-        assertFalse(ItemSearchKey.pressed(false, false), "nichts gedrueckt");
+        assertFalse(ItemSearchKey.pressed(false, false), "nothing pressed");
     }
 
-    // ------------------------------------------------------------------ Einstellung
+    // ------------------------------------------------------------------ setting
 
     @Test
     void thereIsNoKeyFromTheStartSoTheFunctionIsOff() {
@@ -36,7 +36,7 @@ class ItemSearchKeyTest {
         assertEquals(-1, c.inventory.bazaarAuction.itemSearch.searchKey);
         assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey());
         ModConfig.INSTANCE = c;
-        assertFalse(FeatureGate.itemSearch(), "ohne Taste fragt der Tick nach nichts");
+        assertFalse(FeatureGate.itemSearch(), "without a key the tick asks for nothing");
     }
 
     @Test
@@ -53,18 +53,18 @@ class ItemSearchKeyTest {
         ModConfig c = new ModConfig();
         for (int value : new int[] {-1, 0, 1, 31}) {
             c.inventory.bazaarAuction.itemSearch.searchKey = value;
-            assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey(), "Wert " + value);
+            assertFalse(c.inventory.bazaarAuction.itemSearch.hasKey(), "value " + value);
         }
         c.inventory.bazaarAuction.itemSearch.searchKey = 32;
         assertTrue(c.inventory.bazaarAuction.itemSearch.hasKey());
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         java.lang.reflect.Field field = ModConfig.BazaarAuctionCategory.class.getField("itemSearch");
-        assertFalse(com.shokiteufel.shokimod.data.Update263Scope.categoryFields().contains(field), "Item search gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(com.shokiteufel.shokimod.data.Update263Scope.categoryFields().contains(field), "Item search does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -73,7 +73,7 @@ class ItemSearchKeyTest {
         c.inventory.bazaarAuction.itemSearch.searchKey = 75;
         c.update263.enabled = false;
         ModConfig.INSTANCE = c;
-        assertTrue(FeatureGate.itemSearch(), "mit dem 26.3-Schalter aus bleibt die Such-Taste an");
+        assertTrue(FeatureGate.itemSearch(), "with the 26.3 switch off the search key stays active");
         c.update263.enabled = true;
         assertTrue(FeatureGate.itemSearch());
     }

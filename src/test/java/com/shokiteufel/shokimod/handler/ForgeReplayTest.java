@@ -17,19 +17,19 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Schiggys echter Verlauf des Forge-Widgets (Mitschnitt 09.11.2026, 13:16 bis 13:34, sieben Plätze Glacite Amalgamation, erst beim
- * Ghost-Farmen mit dem Gauntlet, dann in Ruhe) wird dem Kasten so vorgespielt, wie ihn der Tab geliefert hat - und der Kasten dabei
- * viermal je Sekunde abgefragt, wie es der Bildschirm tut. Gemeldet hatte Schiggy: "die Sekunden sollen wieder flüssig runter laufen,
- * nicht alle 3 Sekunden".
+ * Schiggy's real history of the Forge widget (recording 09.11.2026, 13:16 to 13:34, seven slots Glacite Amalgamation, first while
+ * ghost farming with the Gauntlet, then idle) is played to the box the way the tab delivered it - and the box is queried
+ * four times per second, as the screen does. Schiggy had reported: "the seconds should run down smoothly again,
+ * not every 3 seconds".
  */
 class ForgeReplayTest {
 
     private static final String DATEI = "/forge/schiggy-20261109-forge-tab.tsv";
     private static final long SCHRITT = 250L;
-    /** 13:19:00 und 13:21:15 Uhr des Mitschnitts */
+    /** 13:19:00 and 13:21:15 on the recording's clock */
     private static final long UM_1319 = 1_794_226_740_000L;
     private static final long UM_1321 = 1_794_226_875_000L;
-    /** Das Farmen: von der ersten Messung bis kurz vor der Ruhe um 13:20 */
+    /** The farming: from the first measurement until shortly before the idle phase around 13:20 */
     private static final long FARMEN_VON = 1_794_226_680_000L; // 13:18:00
     private static final long FARMEN_BIS = 1_794_226_790_000L; // 13:19:50
 
@@ -54,7 +54,7 @@ class ForgeReplayTest {
                 if (line.isBlank() || line.startsWith("#")) continue;
                 String[] teile = line.split("\t", 3);
                 long t = Long.parseLong(teile[1]);
-                // Der Tab liefert die Plätze einer Runde innerhalb weniger Millisekunden: das ist ein Ereignis
+                // The tab delivers the slots of one round within a few milliseconds: that is one event
                 if (out.isEmpty() || t - out.get(out.size() - 1).t() > 10L) out.add(new Ereignis(t, new ArrayList<>()));
                 out.get(out.size() - 1).zeilen().add(teile[2]);
             }
@@ -62,7 +62,7 @@ class ForgeReplayTest {
         return out;
     }
 
-    /** Was beim Abfragen auffällt */
+    /** What stands out when querying */
     private static final class Messung {
         final long[] letzte = new long[ForgeTab.MAX_SLOTS + 1];
         final long[] angezeigt = new long[ForgeTab.MAX_SLOTS + 1];
@@ -91,28 +91,28 @@ class ForgeReplayTest {
                     long diff = rest - letzte[s];
                     if (diff > maxHoch) {
                         maxHoch = diff;
-                        hochWo = "Platz " + s + " bei +" + (t - 1_794_226_612_615L) + " ms";
+                        hochWo = "Platz " + s + " at +" + (t - 1_794_226_612_615L) + " ms";
                     }
                     if (-diff > maxRunter) {
                         maxRunter = -diff;
-                        runterWo = "Platz " + s + " bei +" + (t - 1_794_226_612_615L) + " ms";
+                        runterWo = "Platz " + s + " at +" + (t - 1_794_226_612_615L) + " ms";
                     }
                     if (rest != letzte[s]) letzteAenderung[s] = t;
                 }
                 if (letzteAenderung[s] == 0L) letzteAenderung[s] = t;
-                // Stillstand der Anzeige während des Farmens (die Zeit läuft dort ja)
+                // Standstill of the display during farming (the time is running there, after all)
                 if (t >= FARMEN_VON && t <= FARMEN_BIS && t - letzteAenderung[s] > laengsterStillstand) {
                     laengsterStillstand = t - letzteAenderung[s];
-                    stillWo = "Platz " + s + " bei +" + (t - 1_794_226_612_615L) + " ms";
+                    stillWo = "Platz " + s + " at +" + (t - 1_794_226_612_615L) + " ms";
                 }
                 letzte[s] = rest;
-                // Solange der Tab frisch ist, liegt die Restzeit in der Spanne, die seine Anzeige zulässt - oben darf sie nach einem
-                // Tempowechsel noch einen Wechsel lang überstehen (die Anzeige gleitet dann nach unten, statt zu springen)
+                // As long as the tab is fresh, the remaining time lies within the range its display allows - at the top it may, after a
+                // change of pace, stay over for one more change (the display then glides downwards instead of jumping)
                 if (t - letztesEreignis <= 5_000L && angezeigt[s] > 0L) {
                     long[] g = ForgeTab.spanne(angezeigt[s]);
                     if (rest < g[0] || rest > g[1] + (g[1] - g[0])) {
                         if (ausserhalb++ == 0) {
-                            ausserhalbWo = "Platz " + s + " bei +" + (t - 1_794_226_612_615L) + " ms: " + rest + " ausserhalb "
+                            ausserhalbWo = "Platz " + s + " at +" + (t - 1_794_226_612_615L) + " ms: " + rest + " ausserhalb "
                                     + g[0] + ".." + g[1];
                         }
                     }
@@ -132,8 +132,8 @@ class ForgeReplayTest {
 
         @Override
         public String toString() {
-            return "hoch " + maxHoch + " ms (" + hochWo + "), runter " + maxRunter + " ms (" + runterWo + "), laengster Stillstand "
-                    + laengsterStillstand + " ms (" + stillWo + "), ausserhalb der Spanne " + ausserhalb + " (" + ausserhalbWo + ")";
+            return "up " + maxHoch + " ms (" + hochWo + "), down " + maxRunter + " ms (" + runterWo + "), longest standstill "
+                    + laengsterStillstand + " ms (" + stillWo + "), outside the range " + ausserhalb + " (" + ausserhalbWo + ")";
         }
     }
 
@@ -143,9 +143,9 @@ class ForgeReplayTest {
         String[] aktuell = new String[ForgeTab.MAX_SLOTS + 1];
         long now = events.get(0).t();
         for (Ereignis e : events) {
-            // Zwischen den Ereignissen liest der Scanner jeden Tick die unveränderte Liste (Lebenszeichen). Eine Lücke von über anderthalb
-            // Minuten ist kein Stillstand der Anzeige - in Ruhe wechselt sie jede Minute -, sondern das Widget war weg (hier: Schiggy war nicht
-            // in den Minen, 13:26 bis 13:34): drei Sekunden nach dem letzten Ereignis ändert sich die Liste ohne Widget.
+            // Between events the scanner reads the unchanged list every tick (sign of life). A gap of more than one and a half
+            // minutes is not a standstill of the display - when idle it changes every minute - but the widget was gone (here: Schiggy was not
+            // in the mines, 13:26 to 13:34): three seconds after the last event the list changes without the widget.
             boolean weg = m.letztesEreignis > 0L && e.t() - m.letztesEreignis > 90_000L;
             boolean wegGemeldet = false;
             for (long t = now; t < e.t(); t += SCHRITT) {
@@ -179,7 +179,7 @@ class ForgeReplayTest {
     @Test
     void theRealSeriesCountsDownWithoutJumps() throws Exception {
         Messung m = abspielen();
-        // Nie nach oben, und ein einzelner Schritt (eine Viertelsekunde) nie um mehr als zwei Sekunden nach unten
+        // Never upwards, and a single step (a quarter second) never more than two seconds downwards
         assertTrue(m.maxHoch <= 1000L, m.toString());
         assertTrue(m.maxRunter <= 2500L, m.toString());
         assertEquals(0, m.ausserhalb, m.toString());
@@ -188,18 +188,18 @@ class ForgeReplayTest {
     @Test
     void theDisplayKeepsMovingWhileFarming() throws Exception {
         Messung m = abspielen();
-        // Während des Farmens steht die Anzeige eines Platzes nie länger still, als der Tab seine Zeilen verspätet: bis zu drei Sekunden
-        // kommt ein Wechsel später an, als er geschah - bis dahin wartet die Anzeige an der unteren Grenze, statt vorzulaufen
+        // During farming the display of a slot never stands still longer than the tab delays its lines: a change arrives up to three seconds
+        // later than it happened - until then the display waits at the lower limit instead of running ahead
         assertTrue(m.laengsterStillstand <= 4000L, m.toString());
     }
 
     @Test
     void theTempoIsMeasuredFromTheFlips() throws Exception {
         Messung m = abspielen();
-        // Beim Farmen springt die Anzeige alle 21 bis 27 Sekunden um eine Minute (etwa 2,5-fach), in Ruhe alle 60 (einfach)
+        // While farming the display jumps by one minute every 21 to 27 seconds (about 2.5x), when idle every 60 (single)
         double farmen = m.tempoBei(UM_1319);
         double ruhe = m.tempoBei(UM_1321);
-        assertTrue(farmen > 1.8 && farmen < 3.2, "Tempo beim Farmen: " + farmen);
-        assertTrue(ruhe > 0.8 && ruhe < 1.5, "Tempo in Ruhe: " + ruhe);
+        assertTrue(farmen > 1.8 && farmen < 3.2, "pace while farming: " + farmen);
+        assertTrue(ruhe > 0.8 && ruhe < 1.5, "pace when idle: " + ruhe);
     }
 }

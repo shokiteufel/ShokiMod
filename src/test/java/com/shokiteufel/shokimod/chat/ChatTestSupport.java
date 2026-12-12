@@ -7,10 +7,10 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Gemeinsames für die Tests der Chat-Filter: feste Orte, frische Einstellungen, eine Zeile durch einen Filter ohne Gedächtnis. */
+/** Shared code for the tests of the chat filters: fixed places, fresh settings, a line through a filter without memory. */
 final class ChatTestSupport {
 
-    /** Eine lange Linie, wie Hypixel sie um Blöcke legt */
+    /** A long line, as Hypixel puts it around blocks */
     static final String WRAP = "▬".repeat(64);
 
     static final ChatPlace HUB = ChatPlace.of(true, "Hub", false);
@@ -23,14 +23,14 @@ final class ChatTestSupport {
         return ChatPlace.of(true, area, false);
     }
 
-    /** Einstellungen mit den Schaltern von Chat Filter Types, die der Test braucht */
+    /** Settings with the switches of Chat Filter Types that the test needs */
     static ChatTabCategory types(Consumer<ChatFilterTypesCategory> on) {
         ChatTabCategory c = new ChatTabCategory();
         on.accept(c.filterTypes);
         return c;
     }
 
-    /** Einstellungen mit den Schaltern von Chat, die der Test braucht */
+    /** Settings with the switches of Chat that the test needs */
     static ChatTabCategory chat(Consumer<ChatTabCategory> on) {
         ChatTabCategory c = new ChatTabCategory();
         on.accept(c);
@@ -42,14 +42,14 @@ final class ChatTestSupport {
     }
 
     static void assertHides(String line, ChatTabCategory c, ChatPlace p) {
-        assertEquals(ChatVerdict.Kind.HIDE, once(line, c, p).kind(), "ausgeblendet: " + line);
+        assertEquals(ChatVerdict.Kind.HIDE, once(line, c, p).kind(), "hidden: " + line);
     }
 
     static void assertShows(String line, ChatTabCategory c, ChatPlace p) {
-        assertEquals(ChatVerdict.Kind.SHOW, once(line, c, p).kind(), "bleibt: " + line);
+        assertEquals(ChatVerdict.Kind.SHOW, once(line, c, p).kind(), "stays: " + line);
     }
 
-    /** Jede Zeile wird mit dem Schalter ausgeblendet - und bleibt, wenn alles aus ist (von Haus aus) */
+    /** Every line is hidden with the switch - and stays when everything is off (by default) */
     static void assertTypeHides(Consumer<ChatFilterTypesCategory> on, ChatPlace p, String... lines) {
         for (String line : lines) {
             assertHides(line, types(on), p);
@@ -57,12 +57,12 @@ final class ChatTestSupport {
         }
     }
 
-    /** Jede Zeile bleibt, auch mit dem Schalter */
+    /** Every line stays, even with the switch */
     static void assertTypeShows(Consumer<ChatFilterTypesCategory> on, ChatPlace p, String... lines) {
         for (String line : lines) assertShows(line, types(on), p);
     }
 
-    /** Jede Zeile wird mit dem Schalter von Chat ausgeblendet - und bleibt, wenn alles aus ist */
+    /** Every line is hidden with the Chat switch - and stays when everything is off */
     static void assertChatHides(Consumer<ChatTabCategory> on, ChatPlace p, String... lines) {
         for (String line : lines) {
             assertHides(line, chat(on), p);

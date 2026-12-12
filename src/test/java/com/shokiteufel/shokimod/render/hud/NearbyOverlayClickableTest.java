@@ -6,21 +6,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wann nimmt ein Fenster Klicks auf die Kästen an? Im eigenen Inventar jeder Kasten, in jedem anderen Fenster nur der Jagd-Knopf und - seit 2.5.11 - die
- * Einkaufsliste der Besucher (Auftrag des Users: auf den Gegenstand klicken, damit die Basar-Suche gleich aufgeht; sie steht auch vor dem Besucher-Fenster
- * und dem Basar, und dort ging der Klick bisher ins Leere).
+ * When does a window accept clicks on the boxes? In your own inventory every box, in any other window only the hunting button and - since 2.5.11 - the
+ * shopping list of the visitors (the user's request: click on the item so that the Bazaar search opens right away; it is also shown in front of the visitor window
+ * and the Bazaar, and until now the click there went nowhere).
  */
 class NearbyOverlayClickableTest {
 
     @Test
     void theVisitorListTakesClicksInAnyWindowItStandsIn() {
-        // Nicht das eigene Inventar (Chat, Besucher, Basar), nur die Liste steht
+        // Not your own inventory (chat, visitor, Bazaar), only the list is shown
         assertTrue(NearbyOverlay.anyClickable(false, false, false, false, false, false, true, false, false));
     }
 
     @Test
     void inAForeignWindowNoOtherBoxTakesClicks() {
-        // Wie bisher: Profit, Sea Tracker, Skill XP, Plots und Nearby gehören in einem fremden Fenster dem Fenster
+        // As before: Profit, Sea Tracker, Skill XP, Plots and Nearby belong to the window in a foreign window
         assertFalse(NearbyOverlay.anyClickable(false, false, true, true, true, true, false, true, false));
         assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, false));
     }
@@ -39,33 +39,33 @@ class NearbyOverlayClickableTest {
         assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, true, false, false, false));
         assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, true, false, false));
         assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, true, false));
-        assertFalse(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, false), "ohne Kasten nichts");
+        assertFalse(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, false), "nothing without a box");
     }
 
-    // ---- seit 2.6.4: Klicks nimmt nur an, wo die Kästen auch gezeichnet werden
+    // ---- since 2.6.4: clicks are only accepted where the boxes are also drawn
 
     @Test
     void theBoxesAreDrawnOverContainerWindowsAndTheChat() {
-        assertTrue(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.inventory.InventoryScreen.class), "eigenes Inventar");
-        assertTrue(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class), "jeder Behaelter (Besucher, Basar ...)");
+        assertTrue(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.inventory.InventoryScreen.class), "own inventory");
+        assertTrue(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class), "every container (visitor, Bazaar ...)");
         assertTrue(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.ChatScreen.class), "Chat");
     }
 
     @Test
     void noBoxIsDrawnOverTheWindowsOfTheModOrAnyOtherScreen() {
-        // Das Einstellungsfenster (/shoki): Die Einkaufsliste der Besucher stand dort unsichtbar und schluckte Klicks auf die Reiter
+        // The settings window (/shoki): the visitors' shopping list was there invisibly and swallowed clicks on the tabs
         assertFalse(NearbyOverlay.panelsDrawnOver(io.github.notenoughupdates.moulconfig.platform.MoulConfigScreenComponent.class), "Einstellungsfenster");
-        assertFalse(NearbyOverlay.panelsDrawnOver(com.shokiteufel.shokimod.gui.HudEditorScreen.class), "HUD-Editor zeichnet selbst");
-        assertFalse(NearbyOverlay.panelsDrawnOver(com.shokiteufel.shokimod.gui.EffectsScreen.class), "ein weiteres Fenster der Mod");
-        assertFalse(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.Screen.class), "jedes andere Fenster");
-        assertFalse(NearbyOverlay.panelsDrawnOver((Class<?>) null), "kein Fenster: es gibt keinen Klick");
+        assertFalse(NearbyOverlay.panelsDrawnOver(com.shokiteufel.shokimod.gui.HudEditorScreen.class), "HUD editor draws by itself");
+        assertFalse(NearbyOverlay.panelsDrawnOver(com.shokiteufel.shokimod.gui.EffectsScreen.class), "another window of the mod");
+        assertFalse(NearbyOverlay.panelsDrawnOver(net.minecraft.client.gui.screens.Screen.class), "every other window");
+        assertFalse(NearbyOverlay.panelsDrawnOver((Class<?>) null), "no window: there is no click");
     }
 
-    // ---- Party panel (6.12.): ein Klick auf einen Namen im eigenen Inventar öffnet /pv
+    // ---- Party panel (6.12.): a click on a name in your own inventory opens /pv
 
     @Test
     void thePartyPanelTakesClicksOnlyInTheOwnInventory() {
-        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, true), "eigenes Inventar: ein Klick auf einen Namen");
-        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, true), "in jedem fremden Fenster gehoert ein Klick dem Fenster");
+        assertTrue(NearbyOverlay.anyClickable(true, false, false, false, false, false, false, false, true), "own inventory: a click on a name");
+        assertFalse(NearbyOverlay.anyClickable(false, false, false, false, false, false, false, false, true), "in every foreign window a click belongs to the window");
     }
 }

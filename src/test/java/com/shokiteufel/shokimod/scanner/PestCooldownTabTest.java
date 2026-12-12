@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Pest timer (2.9.8): Der Cooldown aus dem Widget "Pests" der Tab-Liste. Die Zeilen sind die REGEX-TEST-Zeilen von SkyHanni (PestSpawnTimer): " Cooldown: READY", " Cooldown: 1m 58s",
+ * Pest timer (2.9.8): The cooldown from the "Pests" widget of the tab list. The lines are SkyHanni's REGEX-TEST lines (PestSpawnTimer): " Cooldown: READY", " Cooldown: 1m 58s",
  * " Cooldown: 1m", " Cooldown: 58s", " Cooldown: MAX PESTS", " Alive: 8".
  */
 class PestCooldownTabTest {
 
-    // ------------------------------------------------------------------ eine Zeile "Cooldown:"
+    // ------------------------------------------------------------------ a "Cooldown:" line
 
     @Test
     void minutesAndSecondsAreAdded() {
@@ -51,7 +51,7 @@ class PestCooldownTabTest {
         assertNull(PestCooldownTab.parseCooldown("Cooldown: soon"));
         assertNull(PestCooldownTab.parseCooldown("Cooldown: ???"));
         assertNull(PestCooldownTab.parseCooldown("Alive: 3"));
-        assertNull(PestCooldownTab.parseCooldown("Spray Cooldown: 1m"), "nur eine Zeile, die mit Cooldown anfaengt");
+        assertNull(PestCooldownTab.parseCooldown("Spray Cooldown: 1m"), "only a line that starts with Cooldown");
     }
 
     // ------------------------------------------------------------------ Alive
@@ -65,7 +65,7 @@ class PestCooldownTabTest {
         assertEquals(-1, PestCooldownTab.aliveOf(null));
     }
 
-    // ------------------------------------------------------------------ das Widget in der Liste
+    // ------------------------------------------------------------------ the widget in the list
 
     @Test
     void theCooldownUnderThePestsHeaderIsRead() {
@@ -80,7 +80,7 @@ class PestCooldownTabTest {
 
     @Test
     void eightAlivePestsMeanMaxPestsWhateverTheCooldownLineSays() {
-        // Hypixel schickt das Widget manchmal nur zum Teil: SkyHanni prüft "Alive: 8" zuerst
+        // Hypixel sometimes sends the widget only partially: SkyHanni checks "Alive: 8" first
         assertEquals(new Reading(Kind.MAX_PESTS, 0), PestCooldownTab.read(List.of("Pests: (8)", " Alive: 8", " Cooldown: 1m")));
         assertEquals(new Reading(Kind.MAX_PESTS, 0), PestCooldownTab.read(List.of("Pests: (8)", " Alive: 8")));
     }
@@ -88,13 +88,13 @@ class PestCooldownTabTest {
     @Test
     void aCooldownLineOutsideTheWidgetIsNotThePestCooldown() {
         List<String> lines = List.of("Area: Garden", "Spray: 1m", "Cooldown: 2m", "Pest Traps: 1/3");
-        assertNull(PestCooldownTab.read(lines), "ohne die Ueberschrift 'Pests:' gehoert die Zeile einem anderen Widget");
+        assertNull(PestCooldownTab.read(lines), "without the heading 'Pests:' the line belongs to another widget");
     }
 
     @Test
     void aCooldownTooFarBehindTheHeaderIsNotTaken() {
         List<String> lines = List.of("Pests:", "a", "b", "c", "d", "e", "f", "g", " Cooldown: 5s");
-        assertNull(PestCooldownTab.read(lines), "mehr als sechs Zeilen dahinter gehoert nicht mehr dazu");
+        assertNull(PestCooldownTab.read(lines), "more than six lines after it no longer belongs to it");
     }
 
     @Test

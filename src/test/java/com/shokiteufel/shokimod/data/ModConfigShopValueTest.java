@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** NPC Shop Values: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** NPC Shop Values: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigShopValueTest {
 
     @Test
@@ -75,12 +75,12 @@ class ModConfigShopValueTest {
         assertEquals(7, c.inventory.shopValue.entries);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("shopValue");
-        assertFalse(Update263Scope.categoryFields().contains(field), "NPC Shop Values gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "NPC Shop Values does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -91,7 +91,7 @@ class ModConfigShopValueTest {
             c.inventory.shopValue.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.shopValue(), "mit dem 26.3-Schalter aus bleibt NPC Shop Values an");
+            assertTrue(FeatureGate.shopValue(), "with the 26.3 switch off, NPC Shop Values stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.shopValue());
             c.inventory.shopValue.enabled = false;

@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (18.11.): Fällt eine Farbe über der Schwelle (zum Beispiel über 100M), reagierten der Farb-Post und der Rare-Loot-Post
- * mit dem Wert. Die Farbe soll immer Vorrang haben und nur einmal gepostet werden.
+ * Request of the user (18.11.): if a dye drops above the threshold (for example above 100M), both the dye post and the rare loot post reacted
+ * with the value. The dye should always take precedence and be posted only once.
  */
 class RareLootFarbeVorrangTest {
 
@@ -36,7 +36,7 @@ class RareLootFarbeVorrangTest {
 
     @Test
     void dyeSharingNoLongerNeedsTheDyeAlert() {
-        // Vorher stand das Farb-Teilen im Zweig des Farb-Alarms: ohne den teilte die Farbe gar nicht als Farbe
+        // Before, dye sharing was in the branch of the dye alert: without it the dye was not shared as a dye at all
         assertRoute(RareLootHandler.dyeRoute(cfg(true, false, true), false), false, true, true, false);
     }
 
@@ -73,15 +73,15 @@ class RareLootFarbeVorrangTest {
                     DyeRoute chat = RareLootHandler.dyeRoute(c, false);
                     DyeRoute inventory = RareLootHandler.dyeRoute(c, true);
 
-                    // Auf einem Weg: Farbe oder Stufe, Farb-Post oder gewöhnlicher Post - nie beides
-                    assertFalse(chat.dyeAlert() && chat.tierAlert(), "Alarm doppelt im Chat: " + was);
-                    assertFalse(chat.dyeShare() && chat.ordinaryShare(), "Post doppelt im Chat: " + was);
+                    // On one path: dye or tier, dye post or ordinary post - never both
+                    assertFalse(chat.dyeAlert() && chat.tierAlert(), "alert twice in chat: " + was);
+                    assertFalse(chat.dyeShare() && chat.ordinaryShare(), "post twice in chat: " + was);
 
-                    // Über beide Wege: was die Farbe übernimmt, darf der Inventarweg nicht noch einmal tun (die Farbzeile gibt es nur,
-                    // wenn die Farbzeilen gelesen werden)
-                    if (drops && alert) assertFalse(inventory.tierAlert(), "Stufen-Alarm zusaetzlich zum Farb-Alarm: " + was);
-                    if (drops && share) assertFalse(inventory.ordinaryShare(), "gewoehnlicher Post zusaetzlich zum Farb-Post: " + was);
-                    assertFalse(inventory.dyeAlert() || inventory.dyeShare(), "der Inventarweg meldet nie als Farbe: " + was);
+                    // Across both paths: what the dye takes over, the inventory path must not do again (the dye line only exists
+                    // when the dye lines are read)
+                    if (drops && alert) assertFalse(inventory.tierAlert(), "tier alert in addition to the dye alert: " + was);
+                    if (drops && share) assertFalse(inventory.ordinaryShare(), "ordinary post in addition to the dye post: " + was);
+                    assertFalse(inventory.dyeAlert() || inventory.dyeShare(), "the inventory path never reports as a dye: " + was);
                 }
             }
         }

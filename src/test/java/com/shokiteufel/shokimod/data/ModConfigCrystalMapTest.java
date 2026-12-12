@@ -9,16 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): von Haus aus aus, speichern und laden, alte Dateien und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Mining > Map (30.11.2026): off by default, saving and loading, old files and - the important part - not a feature of the 26.3 switchover */
 class ModConfigCrystalMapTest {
 
     @Test
     void theFunctionsAreOffFromTheStartAndTheNamesInTheWorldAreOnForWhatYouMark() {
         ModConfig.CrystalMapCategory m = new ModConfig().mining.map;
-        assertFalse(m.showMap, "neue Funktionen sind von Haus aus aus");
+        assertFalse(m.showMap, "new features are off by default");
         assertFalse(m.markOwnFinds);
-        assertFalse(m.fromChat, "Get Structure Coordinates from Chat: von Haus aus aus");
-        assertTrue(m.worldNames, "wirkt erst, wenn ein Ort gemerkt ist - auch von Hand");
+        assertFalse(m.fromChat, "Get Structure Coordinates from Chat: off by default");
+        assertTrue(m.worldNames, "only takes effect once a location is remembered - also by hand");
         assertEquals(6, m.markerSize);
     }
 
@@ -52,7 +52,7 @@ class ModConfigCrystalMapTest {
         ModConfig.repairCrystalMap(loaded.mining);
         assertNotNull(loaded.mining.map);
         assertFalse(loaded.mining.map.showMap);
-        assertTrue(loaded.mining.spawnRoute, "die anderen Werte der alten Datei bleiben");
+        assertTrue(loaded.mining.spawnRoute, "the other values of the old file stay");
     }
 
     @Test
@@ -82,11 +82,11 @@ class ModConfigCrystalMapTest {
         ModConfig.repairCrystalMap(null);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.MiningCategory.class.getField("map");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Map gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Map does not belong to 26.3: it must not disappear with the switch");
     }
 }

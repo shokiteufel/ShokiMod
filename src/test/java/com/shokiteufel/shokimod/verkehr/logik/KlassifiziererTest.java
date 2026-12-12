@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prüft die Einordnung mit echten Minecraft-Paketen (26.2). */
+/** Checks the classification with real Minecraft packets (26.2). */
 class KlassifiziererTest {
     private static final UUID MEINE_UUID = UUID.fromString("095be615-a8ad-4c33-8e9c-c7612fbf6c9f");
     private static final UUID FREMDE_UUID = UUID.fromString("3fa85f64-5717-4562-b3fc-2c963f66afa6");
@@ -70,7 +70,7 @@ class KlassifiziererTest {
 
     @Test
     void packetNamingBothOwnAndOtherIsGemischt() {
-        ClientboundTakeItemEntityPacket aufheben = new ClientboundTakeItemEntityPacket(9, 5, 1); // Gegenstand 9, Aufheber 5
+        ClientboundTakeItemEntityPacket aufheben = new ClientboundTakeItemEntityPacket(9, 5, 1); // item 9, collector 5
 
         assertEquals(Beziehung.GEMISCHT, ordne(aufheben, kontext(5)).beziehung());
         assertEquals(Beziehung.FREMD, ordne(aufheben, kontext(6)).beziehung());
@@ -85,7 +85,7 @@ class KlassifiziererTest {
 
     @Test
     void damageEventNamesVictimAndCauseAndDropsAbsentSource() {
-        // Opfer 5, Ursache 6, direkte Quelle -1 (keine)
+        // victim 5, cause 6, direct source -1 (none)
         ClientboundDamageEventPacket schaden = new ClientboundDamageEventPacket(5, null, 6, -1, Optional.empty());
 
         Einordnung ausSichtVonSpieler6 = ordne(schaden, kontext(6));
@@ -138,7 +138,7 @@ class KlassifiziererTest {
         assertEquals(MEINE_UUID, k.wirksameUuid());
         assertEquals(Beziehung.EIGEN, ordne(new ClientboundPlayerInfoRemovePacket(List.of(MEINE_UUID)), k).beziehung());
 
-        UUID vomServer = UUID.randomUUID(); // Offline-Server: andere UUID als das Konto
+        UUID vomServer = UUID.randomUUID(); // Offline server: a different UUID than the account
         k.setEigeneUuid(vomServer);
 
         assertEquals(vomServer, k.wirksameUuid());
@@ -148,7 +148,7 @@ class KlassifiziererTest {
 
     @Test
     void unknownOwnIdMakesEveryIdForeign() {
-        // Vor dem Login-Paket kennt die Einordnung die eigene ID noch nicht (-1)
+        // Before the login packet the classification does not know the own ID yet (-1)
         assertEquals(Beziehung.FREMD, ordne(new ClientboundSetEntityMotionPacket(5, Vec3.ZERO), new Kontext()).beziehung());
     }
 

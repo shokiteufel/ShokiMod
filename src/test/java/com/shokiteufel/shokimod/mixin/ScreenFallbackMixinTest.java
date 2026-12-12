@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Rückfall für die Kästen (2.9.13): Skysofts Lager-Übersicht bricht {@code Screen.extractRenderState} ab, der Einsprung am Ende lief dort nie. Das Mixin lässt sich im Test
- * nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methode in der echten Klasse noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer
- * Konfiguration, die nicht zwingend ist.
+ * The fallback for the boxes (2.9.13): Skysoft's storage overview cancels {@code Screen.extractRenderState}, so the injection at the end never ran there. The mixin cannot be applied
+ * in the test - this covers what can be checked without the game: Does the method still exist exactly like this in the real class, does the description in the mixin match it, and is the file listed in a
+ * configuration that is not mandatory.
  */
 class ScreenFallbackMixinTest {
 
@@ -62,10 +62,10 @@ class ScreenFallbackMixinTest {
         assertArrayEquals(new String[] {TARGET}, tail.method());
         assertEquals("HEAD", head.at()[0].value());
         assertEquals("RETURN", tail.at()[0].value());
-        assertEquals(0, head.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
+        assertEquals(0, head.require(), "without this method nothing should happen, rather than the launch aborting");
         assertEquals(0, tail.require());
         assertFalse(head.cancellable());
-        assertFalse(tail.cancellable(), "der Rueckfall aendert den Ablauf des Fensters nicht");
+        assertFalse(tail.cancellable(), "the fallback does not change how the screen runs");
     }
 
     private static final String BEHIND_TARGET = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
@@ -85,14 +85,14 @@ class ScreenFallbackMixinTest {
         assertNotNull(behind);
         assertArrayEquals(new String[] {TARGET}, behind.method());
         assertEquals("INVOKE", behind.at()[0].value());
-        assertEquals(BEHIND_TARGET, behind.at()[0].target(), "der Aufruf des Fensters selbst, nicht der der verzoegerten Elemente, an dem Skysoft haengt");
-        assertEquals(0, behind.require(), "ohne diesen Aufruf soll nichts passieren, nicht der Start abbrechen");
+        assertEquals(BEHIND_TARGET, behind.at()[0].target(), "the screen's own call, not that of the deferred elements which Skysoft hooks into");
+        assertEquals(0, behind.require(), "without this call nothing should happen, rather than the launch aborting");
         assertFalse(behind.cancellable());
     }
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = ScreenFallbackMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -100,7 +100,7 @@ class ScreenFallbackMixinTest {
     @Test
     void theConfigListsTheClassAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-overlay.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the launch");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean listed = false;
@@ -125,7 +125,7 @@ class ScreenFallbackMixinTest {
     @Test
     void theMainConfigStaysAsItWasSoThatThisMixinCannotBreakTheStart() throws Exception {
         for (JsonElement name : read("shokimod.mixins.json").getAsJsonArray("client")) {
-            assertFalse(name.getAsString().equals("ScreenFallbackMixin"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().equals("ScreenFallbackMixin"), "not in the mandatory configuration");
         }
     }
 }

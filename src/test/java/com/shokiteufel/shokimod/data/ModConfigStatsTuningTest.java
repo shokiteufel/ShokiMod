@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Stats tuning: von Haus aus aus, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Stats tuning: off by default, saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigStatsTuningTest {
 
     @Test
@@ -18,8 +18,8 @@ class ModConfigStatsTuningTest {
         assertFalse(c.enabled);
         assertTrue(c.assigned);
         assertTrue(c.free);
-        assertFalse(c.showZero, "Skyblockers Regel ist die Vorgabe");
-        assertFalse(FeatureGate.statsTuning(), "die Frage in jedem Tick");
+        assertFalse(c.showZero, "Skyblocker's rule is the default");
+        assertFalse(FeatureGate.statsTuning(), "the check in every tick");
     }
 
     @Test
@@ -57,7 +57,7 @@ class ModConfigStatsTuningTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("statsTuning");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Stats tuning gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Stats tuning does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -68,7 +68,7 @@ class ModConfigStatsTuningTest {
             c.inventory.statsTuning.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.statsTuning(), "mit dem 26.3-Schalter aus bleibt Stats tuning an");
+            assertTrue(FeatureGate.statsTuning(), "with the 26.3 switch off, Stats tuning stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.statsTuning());
             c.inventory.statsTuning.enabled = false;

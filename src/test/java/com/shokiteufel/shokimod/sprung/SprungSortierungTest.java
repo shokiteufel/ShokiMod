@@ -9,7 +9,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Die Reihenfolge im Leap Menu, wie bei NoammAddons: A-Z Class, A-Z Name, Odin, eigene Liste, keine */
+/** The order in the Leap Menu, as in NoammAddons: A-Z Class, A-Z Name, Odin, custom list, none */
 class SprungSortierungTest {
 
     private static SprungSpieler s(String name, SprungKlasse klasse) {
@@ -52,20 +52,20 @@ class SprungSortierungTest {
     @Test
     void customByNameBringsTheListedFirstInTheirOrder() {
         List<SprungSpieler> aus = SprungSortierung.sortieren(TEAM, LeapOrder.CUSTOM, null, LeapCustomType.NAME, List.of("zed", "cleo"));
-        // Zed und Cleo stehen vorn in der Reihenfolge der Liste, die anderen danach A-Z
+        // Zed and Cleo are at the front in the order of the list, the others after them A-Z
         assertEquals(List.of("Zed", "Cleo", "Anna", "Bert"), namen(aus));
     }
 
     @Test
     void customByClassTiesAreBrokenByTheClassName() {
         List<SprungSpieler> aus = SprungSortierung.sortieren(TEAM, LeapOrder.CUSTOM, null, LeapCustomType.CLASS, List.of("tank", "mage"));
-        // Tank vor Mage; die beiden Mages gleich weit vorn und gleich nach der Klasse: ihre Reihenfolge bleibt (stabile Sortierung)
+        // Tank before Mage; the two Mages are equally far ahead and equal by class: their order stays (stable sort)
         assertEquals(List.of("Zed", "Anna", "Cleo", "Bert"), namen(aus));
     }
 
     @Test
     void odinPutsTheClassesOnTheirPlacesByYourOwnClass() {
-        // Als Archer: Platz 1 Mage, 2 Berserk, 3 Healer, 4 Tank
+        // As Archer: slot 1 Mage, 2 Berserk, 3 Healer, 4 Tank
         List<SprungSpieler> team = List.of(s("T", SprungKlasse.TANK), s("H", SprungKlasse.HEALER), s("B", SprungKlasse.BERSERK), s("M", SprungKlasse.MAGE));
         List<SprungSpieler> aus = SprungSortierung.sortieren(team, LeapOrder.ODIN, SprungKlasse.ARCHER, LeapCustomType.NAME, List.of());
         assertEquals(List.of("M", "B", "H", "T"), namen(aus));
@@ -73,7 +73,7 @@ class SprungSortierungTest {
 
     @Test
     void odinFillsAFreePlaceWithWhoDoesNotFitAnywhere() {
-        // Als Archer, zwei Mages und kein Berserk: der zweite Mage rückt in den freien Platz 2
+        // As Archer, two Mages and no Berserk: the second Mage moves into the free slot 2
         List<SprungSpieler> team = List.of(s("M1", SprungKlasse.MAGE), s("M2", SprungKlasse.MAGE), s("H", SprungKlasse.HEALER), s("T", SprungKlasse.TANK));
         List<SprungSpieler> aus = SprungSortierung.sortieren(team, LeapOrder.ODIN, SprungKlasse.ARCHER, LeapCustomType.NAME, List.of());
         assertEquals(List.of("M1", "M2", "H", "T"), namen(aus));

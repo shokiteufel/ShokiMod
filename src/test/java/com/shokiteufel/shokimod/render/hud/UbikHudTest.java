@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten zu Ubik's Cube: immer mit Restzeit oder nur, wenn der Würfel spielbar ist */
+/** The box for Ubik's Cube: always with remaining time or only when the cube is playable */
 class UbikHudTest {
 
     private static final long NOW = 1_800_000_000_000L;
@@ -23,7 +23,7 @@ class UbikHudTest {
     @Test
     void alwaysShowsInEveryPhase() {
         for (Phase phase : Phase.values()) {
-            assertTrue(UbikHud.shownAt(false, phase, false), "\"immer\": " + phase);
+            assertTrue(UbikHud.shownAt(false, phase, false), "\"always\": " + phase);
         }
     }
 
@@ -37,7 +37,7 @@ class UbikHudTest {
     @Test
     void theHudEditorAlwaysShowsItSoItCanBePlaced() {
         for (Phase phase : Phase.values()) {
-            assertTrue(UbikHud.shownAt(true, phase, true), "auch bei \"nur wenn ready\": " + phase);
+            assertTrue(UbikHud.shownAt(true, phase, true), "also with \"only when ready\": " + phase);
         }
     }
 
@@ -51,13 +51,13 @@ class UbikHudTest {
     @Test
     void readyShowsReady() {
         assertEquals("READY", valueOf(UbikHud.build(NOW, NOW - 5 * MIN, false)));
-        assertEquals("READY", valueOf(UbikHud.build(NOW, NOW, false)), "genau zur Zeit");
+        assertEquals("READY", valueOf(UbikHud.build(NOW, NOW, false)), "exactly on time");
     }
 
     @Test
     void unknownSaysSoOutsideTheEditorAndShowsAnExampleInside() {
         assertEquals("unknown", valueOf(UbikHud.build(NOW, 0L, false)));
-        assertEquals("1h 23m 45s", valueOf(UbikHud.build(NOW, 0L, true)), "ein Beispiel, damit sich der Kasten setzen lässt");
+        assertEquals("1h 23m 45s", valueOf(UbikHud.build(NOW, 0L, true)), "an example so that the box can be placed");
     }
 
     @Test
@@ -76,7 +76,7 @@ class UbikHudTest {
     @Test
     void theBoxIsAPanelOfItsOwnWithItsOwnPlace() {
         assertEquals("Ubik's Cube", SafariHud.Panel.UBIK.settingsSearch());
-        assertFalse(SafariHud.Panel.UBIK.from263(), "eine eigene Funktion, nicht der 26.3-Umstellung");
+        assertFalse(SafariHud.Panel.UBIK.from263(), "a function of its own, not of the 26.3 transition");
         assertTrue(SafariHud.Panel.UBIK.editable());
     }
 }

@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Mining-Kasten: Was im HUD-Editor unter "Areas" gewählt ist (Bild 1), hat Vorrang vor "Show where" im Einstellungsfenster (Bild 2)
- * (User 16.11.: "die Ansicht bei /shoki hud soll Vorrang haben anstelle von Screen 2").
+ * The mining box: What is selected in the HUD editor under "Areas" (picture 1) takes priority over "Show where" in the settings window (picture 2)
+ * (user 16.11.: "the view in /shoki hud should take priority instead of screen 2").
  */
 class MiningPanelAreasVorrangTest {
 
@@ -40,7 +40,7 @@ class MiningPanelAreasVorrangTest {
     void withoutAChoiceTheSettingDecides() {
         GameState.Server.map = "Crimson Isle";
         ModConfig.INSTANCE.mining.hud.visibility = ModConfig.HudVisibility.MINING_ISLANDS;
-        assertFalse(zeigtHier(), "Mining islands: auf der Crimson Isle liest die Tab-Liste keine Auftraege, der Kasten bleibt weg");
+        assertFalse(zeigtHier(), "Mining islands: on the Crimson Isle the tab list reads no commissions, the box stays away");
 
         ModConfig.INSTANCE.mining.hud.visibility = ModConfig.HudVisibility.EVERYWHERE;
         assertTrue(zeigtHier(), "Everywhere: ueberall");
@@ -51,7 +51,7 @@ class MiningPanelAreasVorrangTest {
         GameState.Server.map = "Crimson Isle";
         ModConfig.INSTANCE.mining.hud.visibility = ModConfig.HudVisibility.MINING_ISLANDS;
         areas("Crimson Isle");
-        assertTrue(zeigtHier(), "die Wahl im HUD-Editor schlaegt Mining islands");
+        assertTrue(zeigtHier(), "the choice in the HUD editor overrides Mining islands");
     }
 
     @Test
@@ -59,7 +59,7 @@ class MiningPanelAreasVorrangTest {
         GameState.Server.map = "Crimson Isle";
         ModConfig.INSTANCE.mining.hud.visibility = ModConfig.HudVisibility.EVERYWHERE;
         areas("Dwarven Mines");
-        assertFalse(zeigtHier(), "die Wahl im HUD-Editor schlaegt Everywhere: nur in den Dwarven Mines");
+        assertFalse(zeigtHier(), "the choice in the HUD editor overrides Everywhere: only in the Dwarven Mines");
 
         GameState.Server.map = "Dwarven Mines";
         assertTrue(zeigtHier());
@@ -73,6 +73,6 @@ class MiningPanelAreasVorrangTest {
         assertFalse(zeigtHier());
 
         ModConfig.INSTANCE.hud.areasFor("MINING").clear();
-        assertTrue(zeigtHier(), "Clear all im Waehler: wieder gilt Show where");
+        assertTrue(zeigtHier(), "Clear all in the picker: Show where applies again");
     }
 }

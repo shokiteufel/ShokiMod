@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (11.12.): Ein Beacon V, auf der eigenen Insel abgebaut, stand mit 74 Mio. Coins im Tracker und als "RARE DROP" in der
- * Gilde. Auf der Insel zählt nur ein Mob-Drop; der Zugang des Kerns erreicht dort keinen Hörer.
+ * User report (11.12.): A Beacon V, mined on the own island, showed up in the tracker with 74 million coins and as a "RARE DROP" in the
+ * guild. On the island only a mob drop counts; the core's gain reaches no listener there.
  */
 class ItemChangesEigeneInselTest {
 
@@ -58,14 +58,14 @@ class ItemChangesEigeneInselTest {
 
     @Test
     void preconditions() {
-        assertTrue(FeatureGate.itemChanges(), "der Kern laeuft");
-        assertTrue(GameState.Server.isSkyblock(), "wir sind in SkyBlock");
+        assertTrue(FeatureGate.itemChanges(), "the core is running");
+        assertTrue(GameState.Server.isSkyblock(), "we are in SkyBlock");
     }
 
     /**
-     * Kommt der Zugang bis zum Verteilen an die Hörer? Im Test scheitert dort der Preis-Cache (kein Spielordner: NPE in {@code dispatch}),
-     * im Spiel bekäme ein Hörer den Fund. Beides heißt: Der Zugang wurde als Fund gewertet. Ein unterdrückter Zugang tut weder das eine
-     * noch das andere.
+     * Does the gain make it to the distribution to the listeners? In the test the price cache fails there (no game folder: NPE in {@code dispatch}),
+     * in the game a listener would get the find. Both mean: the gain was counted as a find. A suppressed gain does neither
+     * the one nor the other.
      */
     private static boolean erreichtDasVerteilen(Kern.Zugang z) {
         try {
@@ -79,21 +79,21 @@ class ItemChangesEigeneInselTest {
     @Test
     void aBrokenBeaconOnTheOwnIslandReachesNobody() {
         GameState.Server.map = "Private Island";
-        assertFalse(erreichtDasVerteilen(beacon(Kern.Ursache.AUFGESAMMELT)), "auf der Insel ist das die eigene Ware");
-        assertFalse(erreichtDasVerteilen(beacon(Kern.Ursache.UNBEKANNT)), "auch ohne erkennbare Quelle");
+        assertFalse(erreichtDasVerteilen(beacon(Kern.Ursache.AUFGESAMMELT)), "on the island that is one's own item");
+        assertFalse(erreichtDasVerteilen(beacon(Kern.Ursache.UNBEKANNT)), "even without a recognizable source");
         assertEquals(0, gehoert.size());
     }
 
     @Test
     void theSamePickUpAnywhereElseStillIsAFind() {
-        // Gegenprobe: ohne sie schwiege der Test auch, wenn der Kern gar nichts mehr lieferte
+        // Counter-check: without it the test would also stay silent if the core delivered nothing at all anymore
         GameState.Server.map = "Hub";
-        assertTrue(erreichtDasVerteilen(beacon(Kern.Ursache.AUFGESAMMELT)), "im Hub bleibt es ein Fund");
+        assertTrue(erreichtDasVerteilen(beacon(Kern.Ursache.AUFGESAMMELT)), "in the hub it remains a find");
     }
 
     @Test
     void aMobDropOnTheOwnIslandIsStillAFind() {
         GameState.Server.map = "Private Island";
-        assertTrue(erreichtDasVerteilen(beacon(Kern.Ursache.MOB_DROP)), "ein Mob gibt auch auf der Insel Beute");
+        assertTrue(erreichtDasVerteilen(beacon(Kern.Ursache.MOB_DROP)), "a mob gives loot on the island too");
     }
 }

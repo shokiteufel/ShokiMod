@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Das Fenster, in dem die Antwort auf den stillen /party list ausgeblendet wird: genau die Antwort, nicht mehr */
+/** The window in which the reply to the silent /party list is hidden: exactly the reply, no more */
 class PartyListCaptureTest {
 
     private static final String SEPARATOR = "-----------------------------------------------------";
@@ -22,13 +22,13 @@ class PartyListCaptureTest {
         PartyListCapture c = started();
         assertTrue(c.hides(SEPARATOR, 1_100L));
         assertTrue(c.hides("Party Members (2)", 1_100L));
-        assertTrue(c.hides(" ", 1_100L), "die Leerzeilen dazwischen");
+        assertTrue(c.hides(" ", 1_100L), "the blank lines in between");
         assertTrue(c.hides("Party Leader: [MVP+] Throwpo ●", 1_100L));
         assertTrue(c.hides("", 1_100L));
         assertTrue(c.hides("Party Members: [VIP] Second ●", 1_100L));
-        assertTrue(c.hides(SEPARATOR, 1_100L), "die zweite Trennlinie schliesst");
-        assertFalse(c.isActive(), "danach ist das Fenster zu");
-        assertFalse(c.hides(SEPARATOR, 1_200L), "eine weitere Trennlinie gehoert nicht mehr dazu");
+        assertTrue(c.hides(SEPARATOR, 1_100L), "the second separator line closes");
+        assertFalse(c.isActive(), "after that the window is closed");
+        assertFalse(c.hides(SEPARATOR, 1_200L), "a further separator line no longer belongs to it");
     }
 
     @Test
@@ -44,7 +44,7 @@ class PartyListCaptureTest {
     void otherChatInBetweenStaysVisible() {
         PartyListCapture c = started();
         assertTrue(c.hides(SEPARATOR, 1_100L));
-        assertFalse(c.hides("[MVP+] Someone: hello", 1_100L), "anderer Chat dazwischen bleibt");
+        assertFalse(c.hides("[MVP+] Someone: hello", 1_100L), "other chat in between stays");
         assertTrue(c.hides("Party Members (1)", 1_100L));
         assertTrue(c.hides(SEPARATOR, 1_100L));
     }
@@ -52,17 +52,17 @@ class PartyListCaptureTest {
     @Test
     void nothingIsHiddenBeforeTheFirstSeparator() {
         PartyListCapture c = started();
-        assertFalse(c.hides("Party Members (2)", 1_100L), "ohne Trennlinie davor ist es nicht die Antwort");
+        assertFalse(c.hides("Party Members (2)", 1_100L), "without a separator line before it, it is not the reply");
         assertFalse(c.hides("[MVP+] Someone: hello", 1_100L));
-        assertTrue(c.isActive(), "das Fenster wartet weiter");
+        assertTrue(c.isActive(), "the window keeps waiting");
     }
 
     @Test
     void theWindowEndsOnItsOwnWhenNoAnswerComes() {
         PartyListCapture c = started();
-        assertFalse(c.hides(SEPARATOR, 1_000L + WINDOW + 1), "nach der Frist wird nichts mehr ausgeblendet");
+        assertFalse(c.hides(SEPARATOR, 1_000L + WINDOW + 1), "after the deadline nothing is hidden any more");
         assertFalse(c.isActive());
-        assertFalse(c.hides(SEPARATOR, 1_100L), "und es bleibt zu");
+        assertFalse(c.hides(SEPARATOR, 1_100L), "and it stays closed");
     }
 
     @Test
@@ -92,7 +92,7 @@ class PartyListCaptureTest {
         PartyListCapture c = started();
         assertTrue(c.hides(SEPARATOR, 1_100L));
         c.start(5_000L, WINDOW);
-        assertFalse(c.hides("Party Members (2)", 5_100L), "die Zaehlung der Trennlinien beginnt neu");
+        assertFalse(c.hides("Party Members (2)", 5_100L), "the count of separator lines starts over");
         assertTrue(c.hides(SEPARATOR, 5_100L));
     }
 
@@ -100,7 +100,7 @@ class PartyListCaptureTest {
     void aNullLineIsNotAProblem() {
         PartyListCapture c = started();
         assertTrue(c.hides(SEPARATOR, 1_100L));
-        assertTrue(c.hides(null, 1_100L), "eine leere Zeile zwischen den Trennlinien gehoert dazu");
+        assertTrue(c.hides(null, 1_100L), "an empty line between the separator lines belongs to it");
     }
 
     @Test

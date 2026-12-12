@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Mitspieler aus der Tab-Liste: Reihenfolge des Erscheinens, Klasse, Tote behalten ihre Klasse */
+/** The teammates from the tab list: order of appearance, class, dead players keep their class */
 class SprungTeamTest {
 
     private static List<SprungSpieler> lesen(List<SprungSpieler> bestand, String... zeilen) {
@@ -38,7 +38,7 @@ class SprungTeamTest {
         List<SprungSpieler> t = lesen(new ArrayList<>(), "[420] Anna (Mage XXV)");
         lesen(t, "[420] Anna (DEAD)");
         assertEquals(1, t.size());
-        assertEquals(SprungKlasse.MAGE, t.get(0).klasse, "die Tab-Liste schreibt (DEAD) statt der Klasse");
+        assertEquals(SprungKlasse.MAGE, t.get(0).klasse, "the tab list writes (DEAD) instead of the class");
         assertTrue(t.get(0).tot);
         lesen(t, "[420] Anna (Mage XXV)");
         assertFalse(t.get(0).tot, "wiederbelebt");

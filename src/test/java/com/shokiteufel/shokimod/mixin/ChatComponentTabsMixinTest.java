@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Einsprünge von Chat Tabs (2.12.10). Sie lassen sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methoden, das Feld des Filters und die
- * Aufrufe in den echten Klassen von 26.3 noch genau so, passen die Beschreibungen im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
+ * The injections of Chat Tabs (2.12.10). They cannot be applied in the test - this covers what can be checked without the game: Do the methods, the field of the filter and the
+ * calls still exist exactly like this in the real classes of 26.3, do the descriptions in the mixin match them, and is the file listed in a configuration that is not mandatory.
  */
 class ChatComponentTabsMixinTest {
 
@@ -45,7 +45,7 @@ class ChatComponentTabsMixinTest {
         assertEquals(void.class, ChatComponent.class.getDeclaredMethod("addMessageToDisplayQueue", GuiMessage.class).getReturnType());
         assertEquals(void.class, ChatComponent.class.getDeclaredMethod("addMessageToQueue", GuiMessage.class).getReturnType());
         Field filter = ChatComponent.class.getDeclaredField("visibleMessageFilter");
-        assertEquals(Predicate.class, filter.getType(), "der Filter, den das Spiel selbst kennt");
+        assertEquals(Predicate.class, filter.getType(), "the filter that the game itself knows");
         assertEquals(void.class, ChatComponent.class.getMethod("setVisibleMessageFilter", Predicate.class).getReturnType());
         assertEquals(void.class, ChatComponent.class.getMethod("resetChatScroll").getReturnType());
     }
@@ -59,7 +59,7 @@ class ChatComponentTabsMixinTest {
         assertArrayEquals(new String[] {ADD_MESSAGE}, redirect.method());
         assertEquals("INVOKE", redirect.at().value());
         assertEquals(TEST_CALL, redirect.at().target());
-        assertEquals(0, redirect.require(), "ohne diese Stelle soll nichts passieren, nicht der Start abbrechen");
+        assertEquals(0, redirect.require(), "without this spot nothing should happen, rather than the launch aborting");
     }
 
     @Test
@@ -90,7 +90,7 @@ class ChatComponentTabsMixinTest {
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = ChatComponentTabsMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -98,7 +98,7 @@ class ChatComponentTabsMixinTest {
     @Test
     void theConfigListsTheClassAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-chattabs.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the launch");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean listed = false;
@@ -122,7 +122,7 @@ class ChatComponentTabsMixinTest {
     @Test
     void theMainConfigStaysAsItWasSoThatThisMixinCannotBreakTheStart() throws Exception {
         for (JsonElement name : read("shokimod.mixins.json").getAsJsonArray("client")) {
-            assertFalse(name.getAsString().startsWith("ChatComponentTabs"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().startsWith("ChatComponentTabs"), "not in the mandatory configuration");
         }
     }
 }

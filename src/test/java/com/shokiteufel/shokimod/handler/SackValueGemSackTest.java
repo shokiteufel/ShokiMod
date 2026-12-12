@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Der Edelstein-Sack (2.9.19): "Stored:" nennt dort die Rough-Gesamtzahl, welcher Filter auch gewählt ist. Bei Filter "Fine" zeigte Sack value 128 Millionen "Fine Aquamarine" für 4914 Mrd. -
- * die Rough-Zahl wurde mit dem Fine-Preis mal genommen.
+ * The gemstone sack (2.9.19): "Stored:" there names the total Rough count, whichever filter is selected. With the filter "Fine", Sack value showed 128 million "Fine Aquamarine" for 4914 billion -
+ * the Rough number was multiplied by the Fine price.
  */
 class SackValueGemSackTest {
 
@@ -18,9 +18,9 @@ class SackValueGemSackTest {
     void theNumberOfTheUserIsTwentyThousandFineNotOneHundredTwentyEightMillion() {
         SackValue.Stack stack = SackValue.fineGem(11, "FINE_AQUAMARINE_GEM", "Fine Aquamarine Gemstone", 128_261_961L);
         assertNotNull(stack);
-        assertEquals(20_040L, stack.amount(), "128.261.961 Rough = 20.040 Fine, wie Hypixels Sell Sacks Now");
+        assertEquals(20_040L, stack.amount(), "128,261,961 Rough = 20,040 Fine, like Hypixel's Sell Sacks Now");
         assertEquals("Fine Aquamarine Gemstone", stack.name());
-        assertEquals(List.of("FINE_AQUAMARINE_GEM"), stack.ids(), "der Fine-Preis zaehlt, ohne Teilen");
+        assertEquals(List.of("FINE_AQUAMARINE_GEM"), stack.ids(), "the Fine price counts, without dividing");
         assertEquals("§9", stack.colour());
         assertEquals(11, stack.slot());
     }
@@ -55,7 +55,7 @@ class SackValueGemSackTest {
         assertNull(SackValue.fineGem(1, "ENCHANTED_COAL", "Enchanted Coal", 1_000_000L));
         assertNull(SackValue.fineGem(1, null, "Raw Salmon", 100L));
         assertNull(SackValue.fineGem(1, null, null, 100L));
-        assertNull(SackValue.fineGem(1, "PERFECT_RUBY_GEM", "Perfect Ruby Gemstone", 100L), "Perfect liegt nicht im Sack");
+        assertNull(SackValue.fineGem(1, "PERFECT_RUBY_GEM", "Perfect Ruby Gemstone", 100L), "Perfect is not in the sack");
         assertNull(SackValue.fineGem(1, "FLAWLESS_RUBY_GEM", "Flawless Ruby Gemstone", 100L));
     }
 }

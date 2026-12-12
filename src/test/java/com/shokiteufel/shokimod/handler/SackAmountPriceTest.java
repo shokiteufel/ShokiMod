@@ -7,10 +7,10 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Sack value und Sack overview geben die Menge an die Preise weiter (2.13.17): Der höchste Kaufauftrag reicht nur für seine Menge. */
+/** Sack value and Sack overview pass the amount on to the prices (2.13.17): the highest buy order only suffices for its amount. */
 class SackAmountPriceTest {
 
-    /** Bis zehn Stück 100 je Stück, darüber 40 */
+    /** Up to ten pieces 100 each, above that 40 */
     private static final ShopValue.Prices SHOP = new ShopValue.Prices() {
         @Override
         public double valueOfItem(List<String> candidates) {

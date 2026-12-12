@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3): die Gilde aus {@code /guild list}, die Freunde aus den Meldungen und der Liste, und der Name aus einem Stück Chat. */
+/** Chat (part 3): the guild from {@code /guild list}, the friends from the messages and the list, and the name from a piece of chat. */
 class GuildAndFriendRosterTest {
 
     private static final String LINE = "-----------------------------------------------------";
@@ -32,7 +32,7 @@ class GuildAndFriendRosterTest {
         assertFalse(PlayerNames.isName(null));
     }
 
-    // ---- Gilde ----
+    // ---- guild ----
 
     @Test
     void theGuildListIsTakenWhenTheSeparatorClosesIt() {
@@ -42,9 +42,9 @@ class GuildAndFriendRosterTest {
                 "Total Members: 3")) {
             changed[0] |= g.onLine(line);
         }
-        assertFalse(changed[0], "solange die Linie fehlt, gilt die Liste nicht");
+        assertFalse(changed[0], "as long as the line is missing, the list does not count");
         assertTrue(g.members().isEmpty());
-        assertTrue(g.onLine(LINE), "die Linie schliesst die Liste");
+        assertTrue(g.onLine(LINE), "the line closes the list");
         assertEquals(List.of("Alice", "Bob", "Carl"), g.members());
     }
 
@@ -53,7 +53,7 @@ class GuildAndFriendRosterTest {
         GuildRoster g = new GuildRoster();
         g.load(List.of("Kept1"));
         for (String line : List.of("Guild Name: Foo", "[MVP+] Alice ●", "Offline Members: 5", LINE)) g.onLine(line);
-        assertEquals(List.of("Kept1"), g.members(), "unvollstaendig: die alte Liste bleibt");
+        assertEquals(List.of("Kept1"), g.members(), "incomplete: the old list stays");
     }
 
     @Test
@@ -73,7 +73,7 @@ class GuildAndFriendRosterTest {
         assertEquals(List.of("Alice", "Bob"), g.members());
     }
 
-    // ---- Freunde ----
+    // ---- friends ----
 
     @Test
     void addingAndRemovingFriendsFromTheMessages() {
@@ -86,7 +86,7 @@ class GuildAndFriendRosterTest {
         assertTrue(f.bestFriends().isEmpty());
         assertTrue(f.onLine("You removed [MVP+] Throwpo from your friends list!"));
         assertTrue(f.friends().isEmpty());
-        assertFalse(f.onLine("You removed [MVP+] Throwpo from your friends list!"), "ein zweites Mal aendert nichts");
+        assertFalse(f.onLine("You removed [MVP+] Throwpo from your friends list!"), "a second time changes nothing");
     }
 
     @Test
@@ -116,7 +116,7 @@ class GuildAndFriendRosterTest {
 
     @Test
     void theHoverTextOfHypixelCarriesColourCodesAndTheNameStaysClean() {
-        // So steht es auf Hypixel (SkyHanni, FriendApi: REGEX-TEST "§eClick here to view §bThrowpo§e's profile"); bis 2.9.1 wurde daraus "bThrowpoe"
+        // This is how it looks on Hypixel (SkyHanni, FriendApi: REGEX-TEST "§eClick here to view §bThrowpo§e's profile"); up to 2.9.1 this became "bThrowpoe"
         assertEquals("Throwpo", FriendRoster.nameFromHover("\n§eClick here to view §bThrowpo§e's profile"));
         assertEquals("beamerboyy7", FriendRoster.nameFromHover("§eClick here to view §7beamerboyy7§e's profile"));
         assertEquals("Throwpo", FriendRoster.nameFromHover("§eClick here to view §b[MVP§c+§b] Throwpo§e's profile"));
@@ -134,7 +134,7 @@ class GuildAndFriendRosterTest {
     void onlyAPageOfTheFriendListCountsAsAList() {
         assertTrue(FriendRoster.isFriendListBlock("-----------\nFriends (Page 1 of 4)\n \n[MVP+] Foo is in Skyblock"));
         assertTrue(FriendRoster.isFriendListBlock("Friends"));
-        assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: Friends (Page 1 of 4)"), "der Chat eines Spielers ist keine Liste");
+        assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: Friends (Page 1 of 4)"), "a player's chat is not a list");
         assertFalse(FriendRoster.isFriendListBlock("Foo: Friends"));
         assertFalse(FriendRoster.isFriendListBlock("My Friends are great"));
         assertFalse(FriendRoster.isFriendListBlock(null));
@@ -142,11 +142,11 @@ class GuildAndFriendRosterTest {
 
     @Test
     void theTitleLineWithTheArrowsOfARealPageCounts() {
-        // So steht die Zeile auf Hypixel (Bild des Users, 1.12.): erste Seite mit ">>", Seiten in der Mitte mit beiden, die letzte mit "<<"
+        // This is how the line looks on Hypixel (user's screenshot, 1.12.): first page with ">>", pages in the middle with both, the last with "<<"
         assertTrue(FriendRoster.isFriendListBlock("-----------------\n                  Friends (Page 1 of 4) >>\nbeamerboyy7 is in SkyBlock - The Park\n-----------------"));
         assertTrue(FriendRoster.isFriendListBlock("-----\n<< Friends (Page 2 of 4) >>\nCobnick is in SkyBlock - Hub"));
         assertTrue(FriendRoster.isFriendListBlock("-----\n<< Friends (Page 4 of 4)\nBugzilla is currently offline"));
-        assertTrue(FriendRoster.isFriendListBlock("Friends (Page 1 of 1)  >>  "), "Platz drumherum stoert nicht");
+        assertTrue(FriendRoster.isFriendListBlock("Friends (Page 1 of 1)  >>  "), "space around it does not matter");
     }
 
     @Test
@@ -165,9 +165,9 @@ class GuildAndFriendRosterTest {
     void aLineOfAPlayerStaysNoListWhateverIsAroundIt() {
         assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: Friends (Page 1 of 4) >>"));
         assertFalse(FriendRoster.isFriendListBlock("[MVP+] Foo: << Friends (Page 2 of 4) >>"));
-        assertFalse(FriendRoster.isFriendListBlock("Foo >> Friends"), "ein Buchstabe davor");
-        assertFalse(FriendRoster.isFriendListBlock("5 Friends (Page 1 of 4)"), "eine Ziffer davor");
-        assertFalse(FriendRoster.isFriendListBlock("Friends (Page 1 of 4) are great >>"), "Text dahinter");
+        assertFalse(FriendRoster.isFriendListBlock("Foo >> Friends"), "a letter in front");
+        assertFalse(FriendRoster.isFriendListBlock("5 Friends (Page 1 of 4)"), "a digit in front");
+        assertFalse(FriendRoster.isFriendListBlock("Friends (Page 1 of 4) are great >>"), "text after it");
         assertFalse(FriendRoster.isFriendListBlock("Friends are great >>"));
     }
 
@@ -176,7 +176,7 @@ class GuildAndFriendRosterTest {
         FriendRoster f = new FriendRoster();
         assertTrue(f.addFriend("Fred", true));
         assertEquals(List.of("Fred"), f.bestFriends());
-        assertFalse(f.addFriend("Fred", true), "keine Aenderung");
+        assertFalse(f.addFriend("Fred", true), "no change");
         assertTrue(f.addFriend("Fred", false));
         assertTrue(f.bestFriends().isEmpty());
         assertEquals(List.of("Fred"), f.friends());
@@ -187,7 +187,7 @@ class GuildAndFriendRosterTest {
     void theSavedListsAreLoadedAndOnlyNamesSurvive() {
         FriendRoster f = new FriendRoster();
         f.load(List.of("Fred", "bad name", "Frida"), List.of("Frida", "Bert", "also bad"));
-        assertEquals(List.of("Fred", "Frida", "Bert"), f.friends(), "ein bester Freund ist auch ein Freund");
+        assertEquals(List.of("Fred", "Frida", "Bert"), f.friends(), "a best friend is also a friend");
         assertEquals(List.of("Frida", "Bert"), f.bestFriends());
         f.load(null, null);
         assertTrue(f.friends().isEmpty());

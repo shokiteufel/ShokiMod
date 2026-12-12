@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Tab Complete: die Einträge einer Seite von {@code /friend list}, gelesen aus Klick und Hover der Komponente. */
+/** Chat (part 3) > Tab Complete: the entries of a page of {@code /friend list}, read from the click and hover of the component. */
 class TabCompleteRostersTest {
 
     @BeforeEach
@@ -40,12 +40,12 @@ class TabCompleteRostersTest {
                 .append(Component.literal(" is offline\n"));
         assertTrue(TabCompleteRosters.readFriendList(page, false));
         assertEquals(List.of("Fred", "Frida"), FriendRoster.INSTANCE.friends());
-        assertEquals(List.of("Frida"), FriendRoster.INSTANCE.bestFriends(), "fett geschrieben heisst: bester Freund");
+        assertEquals(List.of("Frida"), FriendRoster.INSTANCE.bestFriends(), "written in bold means: best friend");
     }
 
     @Test
     void aRealPageWithTheArrowsInItsTitleIsRecognisedAndRead() {
-        // Die Seite so, wie Hypixel sie schickt (Bild des Users, 1.12.): Titelzeile mit ">>", jeder Eintrag mit Klick und Hover, bis 2.9.1 wurde sie nie gelesen
+        // The page the way Hypixel sends it (user's screenshot, 1.12.): title line with ">>", each entry with click and hover, up to 2.9.1 it was never read
         Component page = Component.literal("-----------------\n                  Friends (Page 1 of 4) >>\n")
                 .append(entry("beamerboyy7", "beamerboyy7", false))
                 .append(Component.literal(" is in SkyBlock - The Park\n"))
@@ -53,13 +53,13 @@ class TabCompleteRostersTest {
                 .append(Component.literal(" is in SkyBlock - Hub\n"))
                 .append(entry("Bugzilla", "Bugzilla", false))
                 .append(Component.literal(" is currently offline\n-----------------"));
-        assertTrue(FriendRoster.isFriendListBlock(page.getString()), "die Seite gilt als Liste");
+        assertTrue(FriendRoster.isFriendListBlock(page.getString()), "the page counts as a list");
         assertTrue(FriendRoster.mightConcern(page.getString()));
         assertTrue(TabCompleteRosters.readFriendList(page, false));
         assertEquals(List.of("beamerboyy7", "Cobnick", "Bugzilla"), FriendRoster.INSTANCE.friends());
     }
 
-    /** Ein Eintrag, wie Hypixel ihn schickt: Farbcodes im Text und im Hover, keine Formatierung am Eintrag */
+    /** An entry as Hypixel sends it: colour codes in the text and in the hover, no formatting on the entry */
     private static MutableComponent rawEntry(String shown, String hoverText) {
         return Component.literal(shown).withStyle(style -> style
                 .withClickEvent(new ClickEvent.RunCommand("/viewprofile 11111111-1111-1111-1111-111111111111"))
@@ -68,7 +68,7 @@ class TabCompleteRostersTest {
 
     @Test
     void theNamesComeOutCleanWhenTheHoverTextCarriesColourCodes() {
-        // Der Fehler bis 2.9.1: Aus "§eClick here to view §7beamerboyy7§e's profile" wurde der Name "7beamerboyy7e" - und "/p beam" fand ihn nie
+        // The bug up to 2.9.1: from "§eClick here to view §7beamerboyy7§e's profile" the name became "7beamerboyy7e" - and "/p beam" never found it
         Component page = Component.literal("-----\nFriends (Page 1 of 4) >>\n")
                 .append(rawEntry("§7beamerboyy7", "§eClick here to view §7beamerboyy7§e's profile"))
                 .append(Component.literal(" §eis in SkyBlock - The Park\n"))
@@ -80,7 +80,7 @@ class TabCompleteRostersTest {
 
     @Test
     void aBestFriendIsAlsoRecognisedByTheBoldCodeInTheText() {
-        // SkyHanni: das erste Wort des Textes enthält "§l"; die Formatierung des Eintrags kann leer sein
+        // SkyHanni: the first word of the text contains "§l"; the formatting of the entry can be empty
         Component page = Component.literal("")
                 .append(rawEntry("§b§lFrida", "§eClick here to view §bFrida§e's profile"))
                 .append(rawEntry("§7Fred", "§eClick here to view §7Fred§e's profile"));
@@ -93,7 +93,7 @@ class TabCompleteRostersTest {
     void theCodeForBoldOnlyCountsInTheFirstWord() {
         assertTrue(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§b§l[MVP+] Frida")));
         assertTrue(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§lFrida")));
-        assertFalse(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§7Fred is §lhere")), "ein Wort weiter hinten ist nicht der Name");
+        assertFalse(TabCompleteRosters.boldCodeInFirstWord(Component.literal("§7Fred is §lhere")), "a word further back is not the name");
         assertFalse(TabCompleteRosters.boldCodeInFirstWord(Component.literal("Fred")));
     }
 
@@ -110,7 +110,7 @@ class TabCompleteRostersTest {
     void theStatusLineSaysWhatHappenedToThePages() {
         TabCompleteRosters.resetPageState();
         assertTrue(TabCompleteRosters.pageStatus(0).contains("no page of /friend list seen"));
-        // Eine Zeile mit "Friends (Page", die nicht als Titel galt, wird mit ihrem Wortlaut genannt
+        // A line with "Friends (Page" that did not count as a title is named with its wording
         TabCompleteRosters.noteMissedTitle("-----\n  Something odd (Page 1 of 4) Friends\nFoo is in SkyBlock");
         assertTrue(TabCompleteRosters.pageStatus(0).contains("title line was not recognised: \"Something odd (Page 1 of 4) Friends\""));
         TabCompleteRosters.resetPageState();
@@ -146,6 +146,6 @@ class TabCompleteRostersTest {
     void readingThePageAgainChangesNothing() {
         Component page = Component.literal("").append(entry("Fred", "Fred", false));
         assertTrue(TabCompleteRosters.readFriendList(page, false));
-        assertFalse(TabCompleteRosters.readFriendList(page, false), "dieselbe Seite noch einmal: nichts Neues, nichts zu speichern");
+        assertFalse(TabCompleteRosters.readFriendList(page, false), "the same page again: nothing new, nothing to save");
     }
 }

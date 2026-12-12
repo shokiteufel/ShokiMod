@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Item, das ein Pet trägt (2.9.12, Meldung des Users mit Bild der Tab-Liste: "das Pet-Item hat den Namen von einem Spieler kopiert"): Unter dem Namen des Pets stand die Zeile eines
- * Spielers ("[308] kenche_"), und der Kasten zeigte sie als gehaltenes Item. Eine Zeile gilt nur als Item-Name, wenn sie wie einer aussieht.
+ * The item a pet holds (2.9.12, user report with a picture of the tab list: "the pet item copied the name of a player"): Below the pet's name was the line of a
+ * player ("[308] kenche_"), and the box showed it as the held item. A line only counts as an item name if it looks like one.
  */
 class PetStateItemLineTest {
 
@@ -26,7 +26,7 @@ class PetStateItemLineTest {
         PetState.reset();
     }
 
-    // ------------------------------------------------------------------ was wie ein Item-Name aussieht
+    // ------------------------------------------------------------------ what looks like an item name
 
     @Test
     void theNamesOfPetItemsAreItemNames() {
@@ -38,13 +38,13 @@ class PetStateItemLineTest {
 
     @Test
     void theLineOfAPlayerIsNoItemName() {
-        // Die Zeilen aus dem Bild des Users: Spieler der Liste mit ihrer Stufe in eckigen Klammern, dahinter Symbole
+        // The lines from the user's picture: players of the list with their level in square brackets, followed by symbols
         assertFalse(PetState.looksLikeItemName("[308] kenche_ ♣☃"));
         assertFalse(PetState.looksLikeItemName("[308] kenche_"));
         assertFalse(PetState.looksLikeItemName("[592] SchiggyMobil"));
         assertFalse(PetState.looksLikeItemName("[119] _Luffyiriku"));
         assertFalse(PetState.looksLikeItemName("[641★] Ammonite ✦"));
-        assertFalse(PetState.looksLikeItemName("  [308] kenche_  "), "Leerraum am Rand aendert nichts");
+        assertFalse(PetState.looksLikeItemName("  [308] kenche_  "), "whitespace at the edge changes nothing");
     }
 
     @Test
@@ -65,11 +65,11 @@ class PetStateItemLineTest {
         assertFalse(PetState.looksLikeItemName(null));
         assertFalse(PetState.looksLikeItemName(""));
         assertFalse(PetState.looksLikeItemName("   "));
-        assertFalse(PetState.looksLikeItemName("x".repeat(41)), "ein Name hat keine 41 Zeichen");
+        assertFalse(PetState.looksLikeItemName("x".repeat(41)), "a name does not have 41 characters");
         assertTrue(PetState.looksLikeItemName("x".repeat(40)));
     }
 
-    // ------------------------------------------------------------------ die Tab-Liste
+    // ------------------------------------------------------------------ the tab list
 
     private static void read(List<String> lines) {
         PetState.processTabList(lines, lines);
@@ -77,9 +77,9 @@ class PetStateItemLineTest {
 
     @Test
     void aPlayerLineUnderThePetIsNotTakenAsItsItem() {
-        // Das Pet steht da, die Erfahrung fehlt, und die nächste Zeile ist die eines Spielers - wie auf dem Bild
+        // The pet is there, the experience is missing, and the next line is that of a player - as in the picture
         read(List.of("Info", "Pet:", "[Lvl 100] [641*] Ammonite ✦", "[308] kenche_ ♣☃", "[119] _Luffyiriku"));
-        assertEquals("", PetState.heldItem(), "der Name eines Spielers ist kein Item");
+        assertEquals("", PetState.heldItem(), "the name of a player is not an item");
     }
 
     @Test

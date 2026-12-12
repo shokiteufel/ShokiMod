@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Garden > Visitor Shopping List, Visitor Reward Warning und Garden Plots Widget: von Haus aus aus, die Zahlen von SkyHanni, Schalter und Tore, speichern und laden, eine Datei von
- * vorher, beschädigte Werte, die drei Kästen des HUD-Editors - und wie der Editor die Reiter und das Akkordeon liest.
+ * Garden > Visitor Shopping List, Visitor Reward Warning and Garden Plots Widget: off by default, SkyHanni's numbers, switches and gates, saving and loading, a file from
+ * before, damaged values, the three boxes of the HUD editor - and how the editor reads the tabs and the accordion.
  */
 class ModConfigGardenToolsTest {
 
@@ -38,21 +38,21 @@ class ModConfigGardenToolsTest {
         }
     }
 
-    // ---- Vorgaben ----
+    // ---- defaults ----
 
     @Test
     void everythingStartsOff() {
         ModConfig c = new ModConfig();
         assertFalse(c.garden.shoppingList.enabled);
-        assertFalse(c.garden.rewardWarning.notifyInChat, "bei SkyHanni an, hier aus");
-        assertFalse(c.garden.rewardWarning.showOverName, "bei SkyHanni an, hier aus");
-        assertFalse(c.garden.rewardWarning.preventRefusing, "bei SkyHanni an, hier aus");
-        assertFalse(c.garden.rewardWarning.preventRefusingNew, "bei SkyHanni an, hier aus");
+        assertFalse(c.garden.rewardWarning.notifyInChat, "on in SkyHanni, off here");
+        assertFalse(c.garden.rewardWarning.showOverName, "on in SkyHanni, off here");
+        assertFalse(c.garden.rewardWarning.preventRefusing, "on in SkyHanni, off here");
+        assertFalse(c.garden.rewardWarning.preventRefusingNew, "on in SkyHanni, off here");
         assertFalse(c.garden.rewardWarning.preventRefusingCopper);
         assertFalse(c.garden.rewardWarning.preventAcceptingCopper);
         assertFalse(c.garden.rewardWarning.preventRefusingLowLoss);
         assertFalse(c.garden.rewardWarning.preventAcceptingHighLoss);
-        assertFalse(c.garden.plots.enabled, "bei Skyblocker an, hier aus");
+        assertFalse(c.garden.plots.enabled, "on in Skyblocker, off here");
         with(x -> {
         }, () -> {
             assertFalse(FeatureGate.visitorShoppingList());
@@ -80,17 +80,17 @@ class ModConfigGardenToolsTest {
         assertEquals(6000, w.coinsPerCopperPrice);
         assertEquals(150_000, w.coinsLossThreshold);
         assertEquals(180, w.transparency);
-        assertEquals(341, w.bypassKey, "Strg links");
+        assertEquals(341, w.bypassKey, "Left Ctrl");
     }
 
-    // ---- Tore ----
+    // ---- gates ----
 
     @Test
     void theShoppingListOpensTheBookAndTheLocation() {
         with(c -> c.garden.shoppingList.enabled = true, () -> {
             assertTrue(FeatureGate.visitorShoppingList());
             assertTrue(FeatureGate.visitorBook());
-            assertTrue(FeatureGate.location(), "die Liste gilt nur in SkyBlock: die Mod muss den Ort lesen");
+            assertTrue(FeatureGate.location(), "the list only applies in SkyBlock: the mod has to read the location");
             assertFalse(FeatureGate.visitorRewardWarning());
             assertFalse(FeatureGate.visitorBlocking());
             assertFalse(FeatureGate.gardenPlots());
@@ -121,10 +121,10 @@ class ModConfigGardenToolsTest {
         for (int i = 0; i < blockers.size(); i++) {
             int index = i;
             with(blockers.get(i), () -> {
-                assertTrue(FeatureGate.visitorBlocking(), "Sperre " + index);
-                assertTrue(FeatureGate.visitorRewardWarning(), "Sperre " + index);
-                assertTrue(FeatureGate.visitorBook(), "Sperre " + index);
-                assertTrue(FeatureGate.location(), "Sperre " + index);
+                assertTrue(FeatureGate.visitorBlocking(), "Block " + index);
+                assertTrue(FeatureGate.visitorRewardWarning(), "Block " + index);
+                assertTrue(FeatureGate.visitorBook(), "Block " + index);
+                assertTrue(FeatureGate.location(), "Block " + index);
             });
         }
     }
@@ -152,12 +152,12 @@ class ModConfigGardenToolsTest {
     void thePlotsWidgetOpensItsGateAndTheLocation() {
         with(c -> c.garden.plots.enabled = true, () -> {
             assertTrue(FeatureGate.gardenPlots());
-            assertTrue(FeatureGate.location(), "die Befallenen stehen in der Tab-Liste: die Mod muss sie lesen");
+            assertTrue(FeatureGate.location(), "the infested ones are in the tab list: the mod has to read it");
             assertFalse(FeatureGate.visitorBook());
         });
     }
 
-    // ---- speichern und laden ----
+    // ---- saving and loading ----
 
     @Test
     void theChoicesSurviveSavingAndLoading() {
@@ -192,7 +192,7 @@ class ModConfigGardenToolsTest {
         ModConfig.repairGardenTools(again.garden);
         assertTrue(again.garden.shoppingList.enabled);
         assertTrue(again.garden.shoppingList.onlyWhenClose);
-        assertFalse(again.garden.shoppingList.inBazaarAlley, "ein eigenes Nein bleibt");
+        assertFalse(again.garden.shoppingList.inBazaarAlley, "an own No stays");
         assertTrue(again.garden.shoppingList.inFarmingAreas);
         assertFalse(again.garden.shoppingList.showPrice);
         assertEquals(0.4f, again.garden.shoppingList.hudX);
@@ -203,7 +203,7 @@ class ModConfigGardenToolsTest {
         assertTrue(again.garden.rewardWarning.preventRefusingNew);
         assertEquals(345, again.garden.rewardWarning.bypassKey);
         assertTrue(again.garden.rewardWarning.rewardDelicate);
-        assertFalse(again.garden.rewardWarning.rewardDedication, "eine abgewaehlte Belohnung bleibt abgewaehlt");
+        assertFalse(again.garden.rewardWarning.rewardDedication, "a deselected reward stays deselected");
         assertEquals(7500, again.garden.rewardWarning.coinsPerCopperPrice);
         assertEquals(200_000, again.garden.rewardWarning.coinsLossThreshold);
         assertTrue(again.garden.rewardWarning.preventRefusingCopper);
@@ -219,10 +219,10 @@ class ModConfigGardenToolsTest {
 
     @Test
     void aFileFromBeforeKeepsTheDefaults() {
-        // Eine Datei von vor 2.5.4 kennt die drei Teile nicht; Gson legt sie mit den Vorgaben an, oder sie stehen als null da
+        // A file from before 2.5.4 does not know the three parts; Gson creates them with the defaults, or they are there as null
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"traps\":{\"warnAt\":2}}}", ModConfig.class);
-        assertFalse(ModConfig.repairGardenTools(loaded.garden), "nichts war beschaedigt");
-        assertEquals(2, loaded.garden.traps.warnAt, "was in der Datei stand, bleibt");
+        assertFalse(ModConfig.repairGardenTools(loaded.garden), "nothing was damaged");
+        assertEquals(2, loaded.garden.traps.warnAt, "what was in the file stays");
         assertFalse(loaded.garden.shoppingList.enabled);
         assertEquals(150_000, loaded.garden.rewardWarning.coinsLossThreshold);
         assertFalse(loaded.garden.plots.enabled);
@@ -241,7 +241,7 @@ class ModConfigGardenToolsTest {
     void damagedNumbersAreStraightenedOnce() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"rewardWarning\":{\"coinsPerCopperPrice\":-5,\"coinsLossThreshold\":0,\"transparency\":999},"
                 + "\"shoppingList\":{\"hudX\":7,\"hudY\":-2,\"hudScale\":0,\"hudAlpha\":3},\"plots\":{\"hudScale\":50}}}", ModConfig.class);
-        assertTrue(ModConfig.repairGardenTools(loaded.garden), "etwas wurde zurechtgerueckt: speichern");
+        assertTrue(ModConfig.repairGardenTools(loaded.garden), "something was corrected: save");
         assertEquals(1, loaded.garden.rewardWarning.coinsPerCopperPrice);
         assertEquals(1, loaded.garden.rewardWarning.coinsLossThreshold);
         assertEquals(255, loaded.garden.rewardWarning.transparency);
@@ -250,7 +250,7 @@ class ModConfigGardenToolsTest {
         assertEquals(0.5f, loaded.garden.shoppingList.hudScale);
         assertEquals(1.0f, loaded.garden.shoppingList.hudAlpha);
         assertEquals(3.0f, loaded.garden.plots.hudScale);
-        assertFalse(ModConfig.repairGardenTools(loaded.garden), "ein zweites Mal gibt es nichts mehr");
+        assertFalse(ModConfig.repairGardenTools(loaded.garden), "a second time there is nothing more");
 
         ModConfig big = ModConfig.GSON.fromJson("{\"garden\":{\"rewardWarning\":{\"coinsPerCopperPrice\":99999999,\"coinsLossThreshold\":99999999,\"transparency\":-1}}}", ModConfig.class);
         ModConfig.repairGardenTools(big.garden);
@@ -266,7 +266,7 @@ class ModConfigGardenToolsTest {
         assertEquals(0.25f, ModConfig.clampHud(0.25f, 0f, 1f, 0.5f));
     }
 
-    // ---- die Kästen des HUD-Editors ----
+    // ---- the boxes of the HUD editor ----
 
     @Test
     void theTwoNewBoxesAreBoxesOfTheHudEditor() {
@@ -277,8 +277,8 @@ class ModConfigGardenToolsTest {
             assertEquals(0.12f, list.x());
             assertEquals(0.20f, list.y());
             assertEquals(1.0f, list.scale());
-            assertEquals(0.0f, list.alpha(), "ohne eigene Wahl kein Untergrund");
-            assertFalse(list.visible(), "ohne den Schalter steht er nie");
+            assertEquals(0.0f, list.alpha(), "no background without an own choice");
+            assertFalse(list.visible(), "without the switch it is never shown");
 
             list.setPosition(0.5f, 0.25f);
             list.setScale(2.0f);
@@ -288,7 +288,7 @@ class ModConfigGardenToolsTest {
             assertEquals(2.0f, ModConfig.INSTANCE.garden.shoppingList.hudScale);
             assertEquals(0.5f, ModConfig.INSTANCE.garden.shoppingList.hudAlpha);
             list.setScale(9.0f);
-            assertEquals(3.0f, list.scale(), "die Grenze des Editors");
+            assertEquals(3.0f, list.scale(), "the editor's limit");
             list.setAlpha(7.0f);
             assertEquals(1.0f, list.alpha());
 
@@ -296,13 +296,13 @@ class ModConfigGardenToolsTest {
             assertEquals("Garden Plots Widget", plots.settingsSearch());
             assertEquals(0.80f, plots.x());
             assertEquals(0.35f, plots.y());
-            assertFalse(plots.visible(), "ohne den Schalter steht er nie");
+            assertFalse(plots.visible(), "without the switch it is never shown");
             plots.setPosition(0.1f, 0.9f);
             plots.setScale(0.1f);
             plots.setAlpha(-1f);
             assertEquals(0.1f, ModConfig.INSTANCE.garden.plots.hudX);
             assertEquals(0.9f, ModConfig.INSTANCE.garden.plots.hudY);
-            assertEquals(0.5f, plots.scale(), "die Grenze des Editors");
+            assertEquals(0.5f, plots.scale(), "the editor's limit");
             assertEquals(0.0f, plots.alpha());
         });
     }
@@ -315,7 +315,7 @@ class ModConfigGardenToolsTest {
                 GameState.Server.map = "Garden";
                 assertTrue(SafariHud.Panel.GARDEN_PLOTS.visible());
                 GameState.Server.map = "Hub";
-                assertFalse(SafariHud.Panel.GARDEN_PLOTS.visible(), "ausserhalb des Gartens nicht");
+                assertFalse(SafariHud.Panel.GARDEN_PLOTS.visible(), "not outside the Garden");
                 GameState.Server.map = "Unknown";
                 assertFalse(SafariHud.Panel.GARDEN_PLOTS.visible());
             });
@@ -324,7 +324,7 @@ class ModConfigGardenToolsTest {
         }
     }
 
-    // ---- wie der Editor die Reiter liest ----
+    // ---- how the editor reads the tabs ----
 
     private static final class Ergebnis {
         LinkedHashMap<String, ? extends ProcessedCategory> kategorien;
@@ -357,7 +357,7 @@ class ModConfigGardenToolsTest {
 
     private static List<String> optionNames(ProcessedCategory category) {
         List<String> names = new ArrayList<>();
-        // Der Name ist ein StructuredText; sein toString() ist "MoulConfigText(text=Name)"
+        // The name is a StructuredText; its toString() is "MoulConfigText(text=Name)"
         for (ProcessedOption o : category.getOptions()) {
             String shown = String.valueOf(o.getName());
             names.add(shown.startsWith("MoulConfigText(text=") && shown.endsWith(")") ? shown.substring("MoulConfigText(text=".length(), shown.length() - 1) : shown);
@@ -367,7 +367,7 @@ class ModConfigGardenToolsTest {
 
     private static ProcessedOption option(ProcessedCategory category, String name) {
         int at = optionNames(category).indexOf(name);
-        assertTrue(at >= 0, name + " fehlt: " + optionNames(category));
+        assertTrue(at >= 0, name + " is missing: " + optionNames(category));
         return category.getOptions().get(at);
     }
 
@@ -375,7 +375,7 @@ class ModConfigGardenToolsTest {
         int last = -1;
         for (String name : expected) {
             int at = names.indexOf(name);
-            assertTrue(at > last, name + " steht hinter dem vorigen (Stelle " + at + ", vorige " + last + "): " + names);
+            assertTrue(at > last, name + " comes after the previous one (position " + at + ", previous " + last + "): " + names);
             last = at;
         }
     }
@@ -402,12 +402,12 @@ class ModConfigGardenToolsTest {
     void theGardenHasTheThreeNewSubTabsNextToTheOldOnes() {
         Ergebnis e = verarbeiten();
         ProcessedCategory garden = nach(e, "ModConfig.garden");
-        assertNotNull(garden, "der Reiter Garden");
+        assertNotNull(garden, "the Garden tab");
         for (String name : new String[] {"GardenCategory.traps", "GardenCategory.visitors", "GardenCategory.pests", "GardenCategory.shoppingList", "GardenCategory.rewardWarning",
                 "GardenCategory.plots"}) {
             ProcessedCategory sub = nach(e, name);
             assertNotNull(sub, name);
-            assertEquals(garden.getIdentifier(), sub.getParentCategoryId(), name + " haengt unter Garden");
+            assertEquals(garden.getIdentifier(), sub.getParentCategoryId(), name + " is under Garden");
         }
     }
 
@@ -417,7 +417,7 @@ class ModConfigGardenToolsTest {
         ProcessedCategory list = nach(e, "GardenCategory.shoppingList");
         assertNotNull(list);
         assertEquals(List.of("Visitor Shopping List", "Enable", "Only when Close", "Bazaar Alley", "Farming Areas", "Show Price"), optionNames(list),
-                "ohne Show Sack Count, Show Super Craft und Item Preview: dafuer gibt es keine Quelle");
+                "without Show Sack Count, Show Super Craft and Item Preview: there is no source for them");
         for (String name : new String[] {"Enable", "Only when Close", "Bazaar Alley", "Farming Areas", "Show Price"}) {
             assertEquals("GuiOptionEditorBoolean", option(list, name).getEditor().getClass().getSimpleName(), name);
         }
@@ -434,12 +434,12 @@ class ModConfigGardenToolsTest {
         assertInOrder(names, "Visitor Reward Warning", "Notify in Chat", "Show over Name", "Block Refusing Reward", "Bypass Key", "Items", "Coins per Brass",
                 "Block Refusing Brass", "Block Accepting Brass", "Acceptable Coin Loss", "Block Refusing Low Loss", "Block Accepting High Loss",
                 "Block Refusing New Visitors", "Transparency", "Outline");
-        assertEquals(32, optionsInFoldOut(warning, 140), "ein Schalter je Belohnung");
+        assertEquals(32, optionsInFoldOut(warning, 140), "one switch per reward");
         for (String reward : new String[] {"Overgrown Grass", "Dedication IV", "Copper Dye", "Jelly Garden Greenhouse Skin"}) {
             assertTrue(names.contains(reward), reward);
-            assertEquals(140, option(warning, reward).getAccordionId(), reward + " steht im Akkordeon");
+            assertEquals(140, option(warning, reward).getAccordionId(), reward + " is in the accordion");
         }
-        assertTrue(option(warning, "Bypass Key").getEditor().getClass().getSimpleName().contains("Keybind"), "ein Tastenwaehler");
+        assertTrue(option(warning, "Bypass Key").getEditor().getClass().getSimpleName().contains("Keybind"), "a key selector");
         assertEquals(341, option(warning, "Bypass Key").get());
         for (String slider : new String[] {"Coins per Brass", "Acceptable Coin Loss", "Transparency"}) {
             assertEquals("GuiOptionEditorSlider", option(warning, slider).getEditor().getClass().getSimpleName(), slider);
@@ -448,7 +448,7 @@ class ModConfigGardenToolsTest {
         assertEquals(150_000, option(warning, "Acceptable Coin Loss").get());
         assertEquals(180, option(warning, "Transparency").get());
         assertEquals(Boolean.FALSE, option(warning, "Notify in Chat").get());
-        assertEquals(Boolean.TRUE, option(warning, "Overgrown Grass").get(), "SkyHannis Vorauswahl");
+        assertEquals(Boolean.TRUE, option(warning, "Overgrown Grass").get(), "SkyHanni's preselection");
         assertEquals(Boolean.FALSE, option(warning, "Delicate V").get());
     }
 
@@ -459,7 +459,7 @@ class ModConfigGardenToolsTest {
         for (var k : e.kategorien.entrySet()) {
             if (optionsInFoldOut(k.getValue(), 140) > 0) owners++;
         }
-        assertEquals(1, owners, "nur der Reiter Visitor Reward Warning hat ein Akkordeon 140");
+        assertEquals(1, owners, "only the Visitor Reward Warning tab has an accordion 140");
     }
 
     @Test

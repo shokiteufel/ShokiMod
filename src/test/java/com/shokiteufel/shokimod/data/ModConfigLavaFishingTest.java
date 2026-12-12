@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * ikohS > Lava to Water (see-through), die Fassung von NoammAddons: von Haus aus aus (nur "Hide fog" steht auf an und wirkt erst mit der Funktion), speichern und laden, der Umzug aus
- * Fishing > Lava fishing (2.8.16) und - das Wichtige - keine Funktion der 26.3-Umstellung.
+ * ikohS > Lava to Water (see-through), NoammAddons' version: off by default (only "Hide fog" is set to on and takes effect only with the feature), saving and loading, the move from
+ * Fishing > Lava fishing (2.8.16) and - the important part - not a feature of the 26.3 switchover.
  */
 class ModConfigLavaFishingTest {
 
-    /** Wie beim Laden der Datei: erst der Umzug alter Stellen, der auch fehlende Blöcke und die Farbe in Ordnung bringt */
+    /** As when loading the file: first the move of old places, which also fixes missing blocks and the color */
     private static ModConfig loaded(String json) {
         ModConfig c = ModConfig.GSON.fromJson(json, ModConfig.class);
         ModConfig.migrateIkohS(c);
@@ -26,7 +26,7 @@ class ModConfigLavaFishingTest {
     @Test
     void theFunctionIsOffFromTheStart() {
         ModConfig c = new ModConfig();
-        assertFalse(c.ikohS.lavaToWater.lavaToWater, "neue Funktionen sind von Haus aus aus");
+        assertFalse(c.ikohS.lavaToWater.lavaToWater, "new features are off by default");
         assertFalse(c.ikohS.lavaToWater.colorTint);
     }
 
@@ -36,12 +36,12 @@ class ModConfigLavaFishingTest {
         try {
             ModConfig c = new ModConfig();
             ModConfig.INSTANCE = c;
-            assertTrue(c.ikohS.lavaToWater.hideFog, "wie bei Noamm: der Nebel faellt weg, sobald die Funktion an ist");
-            assertFalse(FeatureGate.lavaToWaterHideFog(), "ohne die Funktion faellt nichts weg");
+            assertTrue(c.ikohS.lavaToWater.hideFog, "as with Noamm: the fog disappears as soon as the feature is on");
+            assertFalse(FeatureGate.lavaToWaterHideFog(), "without the feature nothing disappears");
             c.ikohS.lavaToWater.lavaToWater = true;
             assertTrue(FeatureGate.lavaToWaterHideFog());
             c.ikohS.lavaToWater.hideFog = false;
-            assertFalse(FeatureGate.lavaToWaterHideFog(), "Unterschalter aus: der Nebel bleibt");
+            assertFalse(FeatureGate.lavaToWaterHideFog(), "sub-switch off: the fog stays");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -72,7 +72,7 @@ class ModConfigLavaFishingTest {
         assertNotNull(c.ikohS.lavaToWater);
         assertFalse(c.ikohS.lavaToWater.lavaToWater);
         assertEquals(0x3F76E4, ColourText.rgb(c.ikohS.lavaToWater.tintColour, 0));
-        assertTrue(c.fishing.shortenFishingMessage, "die anderen Werte der alten Datei bleiben");
+        assertTrue(c.fishing.shortenFishingMessage, "the other values of the old file stay");
     }
 
     @Test
@@ -86,7 +86,7 @@ class ModConfigLavaFishingTest {
     void anOldHexValueForTheColourIsWrittenForThePickerOnLoading() {
         ModConfig c = loaded("{\"ikohS\":{\"lavaToWater\":{\"tintColour\":\"#ABCDEF\"}}}");
         assertEquals(0xABCDEF, ColourText.rgb(c.ikohS.lavaToWater.tintColour, 0));
-        assertTrue(c.ikohS.lavaToWater.tintColour.indexOf(':') >= 0, "im Format des Waehlers");
+        assertTrue(c.ikohS.lavaToWater.tintColour.indexOf(':') >= 0, "in the picker's format");
     }
 
     @Test
@@ -97,38 +97,38 @@ class ModConfigLavaFishingTest {
         assertEquals(0x3F76E4, ColourText.rgb(nul.ikohS.lavaToWater.tintColour, 0));
     }
 
-    // ------------------------------------------------------------------ der Umzug aus Fishing > Lava fishing (2.8.16)
+    // ------------------------------------------------------------------ the move from Fishing > Lava fishing (2.8.16)
 
     @Test
     void theSettingsOfTheOldPlaceMoveToIkohS() {
         ModConfig c = loaded("{\"fishing\":{\"lavaFishing\":{\"lavaToWater\":true,\"hideFog\":false,\"colorTint\":true,\"tintColour\":\"#112233\"}}}");
-        assertTrue(c.ikohS.lavaToWater.lavaToWater, "wer es an hatte, hat es dort weiter an");
+        assertTrue(c.ikohS.lavaToWater.lavaToWater, "whoever had it on still has it on there");
         assertFalse(c.ikohS.lavaToWater.hideFog);
         assertTrue(c.ikohS.lavaToWater.colorTint);
         assertEquals(0x112233, ColourText.rgb(c.ikohS.lavaToWater.tintColour, 0));
-        assertNull(c.fishing.lavaFishing, "an der alten Stelle gestrichen");
+        assertNull(c.fishing.lavaFishing, "removed from the old place");
     }
 
     @Test
     void theOldPlaceIsNotWrittenAgain() {
         ModConfig c = loaded("{\"fishing\":{\"lavaFishing\":{\"lavaToWater\":true}}}");
         String json = ModConfig.GSON.toJson(c);
-        assertFalse(json.contains("lavaFishing"), "der Schluessel der alten Stelle verschwindet aus der Datei");
+        assertFalse(json.contains("lavaFishing"), "the key of the old place disappears from the file");
         assertTrue(json.contains("lavaToWater"));
     }
 
     @Test
     void theMoveIsReportedSoTheFileIsSaved() {
         ModConfig c = ModConfig.GSON.fromJson("{\"fishing\":{\"lavaFishing\":{\"lavaToWater\":true}}}", ModConfig.class);
-        assertTrue(ModConfig.migrateIkohS(c), "uebernommen: zu speichern");
-        assertFalse(ModConfig.migrateIkohS(c), "beim zweiten Mal ist nichts mehr zu uebernehmen");
+        assertTrue(ModConfig.migrateIkohS(c), "carried over: needs saving");
+        assertFalse(ModConfig.migrateIkohS(c), "the second time there is nothing left to carry over");
     }
 
     @Test
     void theOldSwitchFromVersion288IsIgnoredWhenLoading() {
-        // 2.8.8 hatte "waterToLava" (die falsche Richtung); in einer Datei von dort steht der Schlüssel noch
+        // 2.8.8 had "waterToLava" (the wrong direction); in a file from there the key is still present
         ModConfig c = loaded("{\"fishing\":{\"lavaFishing\":{\"waterToLava\":true}}}");
-        assertFalse(c.ikohS.lavaToWater.lavaToWater, "kein Uebertrag: Lava to Water bleibt aus");
+        assertFalse(c.ikohS.lavaToWater.lavaToWater, "no carry-over: Lava to Water stays off");
     }
 
     @Test
@@ -138,12 +138,12 @@ class ModConfigLavaFishingTest {
         assertNull(c.fishing.lavaFishing);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.IkohSCategory.class.getField("lavaToWater");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Lava to Water gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Lava to Water does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -154,7 +154,7 @@ class ModConfigLavaFishingTest {
             c.ikohS.lavaToWater.lavaToWater = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.lavaToWater(), "mit dem 26.3-Schalter aus bleibt Lava to Water an");
+            assertTrue(FeatureGate.lavaToWater(), "with the 26.3 switch off, Lava to Water stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.lavaToWater());
             c.ikohS.lavaToWater.lavaToWater = false;

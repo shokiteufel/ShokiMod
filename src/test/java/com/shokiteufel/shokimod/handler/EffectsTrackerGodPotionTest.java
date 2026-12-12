@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Welche Effekte in der Liste unter "God Potion" stehen: Name und Stufe wie im Wiki, mit zwei Ausnahmen */
+/** Which effects in the list are under "God Potion": name and level as in the wiki, with two exceptions */
 class EffectsTrackerGodPotionTest {
 
     @Test
@@ -20,7 +20,7 @@ class EffectsTrackerGodPotionTest {
         assertTrue(EffectsTracker.isGodPotion("Critical IV"));
         assertTrue(EffectsTracker.isGodPotion("Regeneration IX"));
         assertTrue(EffectsTracker.isGodPotion("Alchemy XP Boost III"));
-        assertTrue(EffectsTracker.isGodPotion("  speed   VIII "), "Schreibweise und Leerzeichen zaehlen nicht");
+        assertTrue(EffectsTracker.isGodPotion("  speed   VIII "), "spelling and spaces do not count");
     }
 
     @Test
@@ -31,7 +31,7 @@ class EffectsTrackerGodPotionTest {
 
     @Test
     void jerryCandyCountsWithAnyLevelBecauseTheWikiWritesItWithoutOne() {
-        assertTrue(EffectsTracker.isGodPotion("Jerry Candy I"), "so steht es im Spiel");
+        assertTrue(EffectsTracker.isGodPotion("Jerry Candy I"), "that is how it appears in the game");
         assertTrue(EffectsTracker.isGodPotion("Jerry Candy"));
         assertTrue(EffectsTracker.isGodPotion("jerry candy ii"));
     }
@@ -39,7 +39,7 @@ class EffectsTrackerGodPotionTest {
     @Test
     void healingNineIsAGodPotionEffectLikeRegenerationNine() {
         assertTrue(EffectsTracker.isGodPotion("Healing IX"));
-        assertFalse(EffectsTracker.isGodPotion("Healing V"), "nur mit der Stufe der God Potion");
+        assertFalse(EffectsTracker.isGodPotion("Healing V"), "only with the level of the God Potion");
     }
 
     @Test

@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/** Inventory > Item search: die Taste wird gespeichert und geladen, und eine Datei von vorher bekommt die Vorgabe (keine Taste) */
+/** Inventory > Item search: the key is saved and loaded, and a file from before gets the default (no key) */
 class ModConfigItemSearchTest {
 
     @Test

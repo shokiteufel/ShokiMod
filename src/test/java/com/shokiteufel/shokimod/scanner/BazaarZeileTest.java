@@ -13,7 +13,7 @@ class BazaarZeileTest {
 
     @Test
     void theRealClaimLineIsRead() {
-        // Mitschnitt Cobnick 09.12.: der Kaufauftrag ging in den Sack, die Sack-Meldung nannte 29.760 Ink Sac
+        // Recording Cobnick 09.12.: the buy order went into the sack, the sack message named 29,760 Ink Sac
         assertEquals(new Geholt("Ink Sac", 29760),
                 BazaarZeile.lesen("[Bazaar] Claimed 29,760x Ink Sac worth 72,912,000 coins bought for 2,450 each!"));
     }
@@ -47,7 +47,7 @@ class BazaarZeileTest {
 
     @Test
     void theSackMessageAfterTheClaimIsNotAFind() {
-        // Dieselbe Gegenrechnung wie bei einer Craft-Zeile: Claim vormerken, die Sack-Meldung zieht ab
+        // The same offsetting as for a craft line: note the claim, the sack message deducts it
         List<Vormerkung> vorgebucht = new ArrayList<>();
         vorgebucht.add(new Vormerkung("INK_SACK", 29760, 0L, null));
         int rest = Vormerkung.fuerSack(vorgebucht, List.of("INK_SACK"), 29760, 5_000_000_000L, 60_000_000_000L);
@@ -59,6 +59,6 @@ class BazaarZeileTest {
         List<Vormerkung> vorgebucht = new ArrayList<>();
         vorgebucht.add(new Vormerkung("INK_SACK", 100, 0L, null));
         int rest = Vormerkung.fuerSack(vorgebucht, List.of("INK_SACK"), 130, 5_000_000_000L, 60_000_000_000L);
-        assertEquals(30, rest, "was über die abgeholte Menge hinausgeht, bleibt ein Fund");
+        assertEquals(30, rest, "what goes beyond the claimed amount remains a find");
     }
 }

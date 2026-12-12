@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Fishing > Frozen Blaze > Hide trade requests: von Haus aus aus, speichern und laden */
+/** Fishing > Frozen Blaze > Hide trade requests: off by default, saving and loading */
 class ModConfigFrozenBlazeTradeTest {
 
     @Test
@@ -25,6 +25,6 @@ class ModConfigFrozenBlazeTradeTest {
     void aFileFromBeforeKeepsItOff() {
         ModConfig old = ModConfig.GSON.fromJson("{\"fishing\":{\"frozenBlaze\":{\"hideTribeMember\":true}}}", ModConfig.class);
         assertTrue(old.fishing.frozenBlaze.hideTribeMember);
-        assertFalse(old.fishing.frozenBlaze.hideTradeRequests, "eine Datei ohne die Einstellung bleibt bei aus");
+        assertFalse(old.fishing.frozenBlaze.hideTradeRequests, "a file without the setting stays off");
     }
 }

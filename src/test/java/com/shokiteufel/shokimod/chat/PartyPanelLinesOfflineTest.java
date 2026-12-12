@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Wer die Verbindung verloren hat, steht im Party-Kasten in Rot (Wunsch des Users, 7.12.: "offline Rot", ohne Zusatz hinter dem Namen) */
+/** Whoever has lost the connection is shown in red in the party box (request from the user, 7.12.: "offline red", with nothing added after the name) */
 class PartyPanelLinesOfflineTest {
 
     @Test
@@ -48,7 +48,7 @@ class PartyPanelLinesOfflineTest {
 
     @Test
     void anOfflineLeaderIsRedNotOrange() {
-        assertEquals("§cSteve", PartyPanelLines.text(new Entry("Steve", true, false, true)), "die Abwesenheit ist die Meldung, die man sehen muss");
+        assertEquals("§cSteve", PartyPanelLines.text(new Entry("Steve", true, false, true)), "the absence is the message you need to see");
     }
 
     @Test
@@ -56,7 +56,7 @@ class PartyPanelLinesOfflineTest {
         List<Entry> sample = PartyPanelLines.sample();
         assertEquals(3, sample.size());
         assertTrue(sample.get(0).leader());
-        assertTrue(sample.stream().anyMatch(Entry::offline), "im HUD-Editor ist auch Rot zu sehen");
+        assertTrue(sample.stream().anyMatch(Entry::offline), "red can also be seen in the HUD editor");
         assertTrue(sample.stream().anyMatch(Entry::self));
     }
 

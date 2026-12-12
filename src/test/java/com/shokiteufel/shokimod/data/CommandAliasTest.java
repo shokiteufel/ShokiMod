@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Aliase (zweiter Reiter von /shoki shortcut): {@code /g} schickt {@code /warp garden}. Die Regel ist rein und hier ganz zu prüfen. */
+/** Aliases (second tab of /shoki shortcut): {@code /g} sends {@code /warp garden}. The rule is pure and can be tested completely here. */
 class CommandAliasTest {
 
     private static CommandAlias alias(String alias, String command) {
@@ -36,7 +36,7 @@ class CommandAliasTest {
     void whatIsTypedBehindTheAliasIsAddedAtTheEnd() {
         List<CommandAlias> aliases = list(alias("/pa", "/p accept"));
         assertEquals("p accept Foo", CommandAlias.rewrite(aliases, "pa Foo"));
-        assertEquals("p accept Foo bar", CommandAlias.rewrite(aliases, "pa Foo   bar"), "Leerraum zwischen den Woertern zaehlt als eines");
+        assertEquals("p accept Foo bar", CommandAlias.rewrite(aliases, "pa Foo   bar"), "whitespace between the words counts as one");
     }
 
     @Test
@@ -87,9 +87,9 @@ class CommandAliasTest {
         CommandAlias off = alias("g", "warp garden");
         off.enabled = false;
         assertEquals("g", CommandAlias.rewrite(list(off), "g"));
-        assertEquals("g", CommandAlias.rewrite(list(alias("g", "")), "g"), "ohne Ziel");
-        assertEquals("g", CommandAlias.rewrite(list(alias("g", "  /  ")), "g"), "ein Schraegstrich allein ist kein Ziel");
-        assertEquals("g", CommandAlias.rewrite(list(alias("", "warp garden")), "g"), "ohne Alias");
+        assertEquals("g", CommandAlias.rewrite(list(alias("g", "")), "g"), "without a target");
+        assertEquals("g", CommandAlias.rewrite(list(alias("g", "  /  ")), "g"), "a slash alone is not a target");
+        assertEquals("g", CommandAlias.rewrite(list(alias("", "warp garden")), "g"), "without an alias");
         assertEquals("g", CommandAlias.rewrite(list(alias("/", "warp garden")), "g"));
         assertEquals("g", CommandAlias.rewrite(list(alias(null, null)), "g"));
     }
@@ -100,7 +100,7 @@ class CommandAliasTest {
         assertEquals("party accept Foo", CommandAlias.rewrite(aliases, "p a Foo"));
         assertEquals("party x", CommandAlias.rewrite(aliases, "p x"));
         assertEquals("party accept", CommandAlias.rewrite(aliases, "p a"));
-        // Die Reihenfolge in der Liste ändert daran nichts
+        // The order in the list does not change this
         List<CommandAlias> reversed = list(alias("p a", "party accept"), alias("p", "party"));
         assertEquals("party accept Foo", CommandAlias.rewrite(reversed, "p a Foo"));
     }

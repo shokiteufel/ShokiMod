@@ -9,38 +9,38 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Uhr des Profit Trackers im Dungeon und in Kuudra (Wunsch des Users, 6.12.: "wenn erkannt wird das man im Dungeon oder in Kuudra soll der Tracker laufen damit es mit dem
- * Money/h mit den Kisten richtig passt"): woran man erkennt, dass man dort steht, und wann die Uhr dann läuft. Der Tick selbst braucht das Spiel; hier stehen die reinen Teile.
+ * The Profit Tracker's clock in the Dungeon and in Kuudra (request of the user, 6.12.: "when it is detected that you are in the Dungeon or in Kuudra, the tracker should run so that
+ * Money/h with the chests comes out right"): how to tell that you are there, and when the clock runs then. The tick itself needs the game; here are the pure parts.
  */
 class ProfitInstanceClockTest {
 
     private static final long NOW = 1_000_000L;
     private static final long PAUSE_AFTER = 120_000L;
 
-    // ------------------------------------------------------------------ Erkennung an der Seitenleiste
+    // ------------------------------------------------------------------ detection via the sidebar
 
     @Test
     void theCatacombsLineOfTheSidebarIsADungeon() {
         assertTrue(InstanceClock.insideBy(List.of("§eSKYBLOCK", "§712/05/26 §8m12A", " §7⏣ §cThe Catacombs §8(F7)", "§fPurse: §61,000")));
-        assertTrue(InstanceClock.insideBy(List.of(" ⏣ The Catacombs (F5)")), "ohne Farbcodes");
+        assertTrue(InstanceClock.insideBy(List.of(" ⏣ The Catacombs (F5)")), "without colour codes");
         assertTrue(InstanceClock.insideBy(List.of(" ⏣ The Catacombs (M7)")), "Master Mode");
-        assertTrue(InstanceClock.insideBy(List.of(" ⏣ The Catacombs (E)")), "der Eingang");
+        assertTrue(InstanceClock.insideBy(List.of(" ⏣ The Catacombs (E)")), "the entrance");
     }
 
     @Test
     void theKuudraLineOfTheSidebarIsKuudra() {
         assertTrue(InstanceClock.insideBy(List.of(" §7⏣ §cKuudra's Hollow §8(T5)")));
         assertTrue(InstanceClock.insideBy(List.of(" ⏣ Kuudra's Hollow (T1)")));
-        assertTrue(InstanceClock.insideBy(List.of(" ⏣ Kuudra’s Hollow (T2)")), "mit dem typographischen Hochkomma");
-        assertTrue(InstanceClock.insideBy(List.of(" ⏣ KUUDRA'S HOLLOW (T3)")), "gleich wie gross geschrieben");
+        assertTrue(InstanceClock.insideBy(List.of(" ⏣ Kuudra’s Hollow (T2)")), "with the typographic apostrophe");
+        assertTrue(InstanceClock.insideBy(List.of(" ⏣ KUUDRA'S HOLLOW (T3)")), "upper or lower case makes no difference");
     }
 
     @Test
     void otherPlacesAreNeitherOfThem() {
-        assertFalse(InstanceClock.insideBy(List.of(" §7⏣ §cDungeon Hub")), "die Lobby vor dem Dungeon");
-        assertFalse(InstanceClock.insideBy(List.of(" §7⏣ §cDragontail")), "Crimson Isle, wo der Eingang nach Kuudra liegt");
+        assertFalse(InstanceClock.insideBy(List.of(" §7⏣ §cDungeon Hub")), "the lobby in front of the dungeon");
+        assertFalse(InstanceClock.insideBy(List.of(" §7⏣ §cDragontail")), "Crimson Isle, where the entrance to Kuudra is");
         assertFalse(InstanceClock.insideBy(List.of(" ⏣ Garden", "Purse: 5")));
-        assertFalse(InstanceClock.insideBy(List.of("Boss: Kuudra")), "Kuudra allein ist nicht Kuudra's Hollow");
+        assertFalse(InstanceClock.insideBy(List.of("Boss: Kuudra")), "Kuudra alone is not Kuudra's Hollow");
         assertFalse(InstanceClock.insideBy(List.of("")));
     }
 
@@ -52,44 +52,44 @@ class ProfitInstanceClockTest {
         withNull.add(null);
         assertFalse(InstanceClock.insideBy(withNull));
         withNull.add(" ⏣ The Catacombs (F7)");
-        assertTrue(InstanceClock.insideBy(withNull), "eine leere Zeile davor verdirbt nichts");
+        assertTrue(InstanceClock.insideBy(withNull), "an empty line before it spoils nothing");
     }
 
-    // ------------------------------------------------------------------ Uhr des Laufs
+    // ------------------------------------------------------------------ run clock
 
     @Test
     void insideTheClockRunsWithoutAnyFindForAsLongAsYouStay() {
-        // Der letzte Fund liegt zehn Minuten zurück, das Fenster liegt hinten: außerhalb stünde die Uhr, im Dungeon läuft sie
+        // The last find is ten minutes back, the window is in the background: outside the clock would stand still, in the Dungeon it runs
         long lastActivity = NOW - 600_000L;
         assertFalse(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, false, false));
-        assertTrue(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, true, false), "Dungeon oder Kuudra: durchlaufen");
+        assertTrue(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, true, false), "Dungeon or Kuudra: keep running");
         assertTrue(ProfitTracker.clockActive(true, lastActivity, NOW, PAUSE_AFTER, false, true, true));
     }
 
     @Test
     void outsideTheClockWorksAsBefore() {
-        assertTrue(ProfitTracker.clockActive(true, NOW - 10_000L, NOW, PAUSE_AFTER, false, false, true), "kurz nach dem Fund, Fenster vorn");
-        assertTrue(ProfitTracker.clockActive(true, NOW - PAUSE_AFTER, NOW, PAUSE_AFTER, false, false, true), "genau an der Grenze");
-        assertFalse(ProfitTracker.clockActive(true, NOW - PAUSE_AFTER - 1L, NOW, PAUSE_AFTER, false, false, true), "Pause nach Untaetigkeit");
-        assertFalse(ProfitTracker.clockActive(true, NOW - 10_000L, NOW, PAUSE_AFTER, false, false, false), "Fenster im Hintergrund");
-        assertTrue(ProfitTracker.clockActive(true, NOW - 900_000L, NOW, PAUSE_AFTER, true, false, false), "Pause after 0: ohne Ende");
+        assertTrue(ProfitTracker.clockActive(true, NOW - 10_000L, NOW, PAUSE_AFTER, false, false, true), "shortly after the find, window in front");
+        assertTrue(ProfitTracker.clockActive(true, NOW - PAUSE_AFTER, NOW, PAUSE_AFTER, false, false, true), "exactly at the limit");
+        assertFalse(ProfitTracker.clockActive(true, NOW - PAUSE_AFTER - 1L, NOW, PAUSE_AFTER, false, false, true), "pause after inactivity");
+        assertFalse(ProfitTracker.clockActive(true, NOW - 10_000L, NOW, PAUSE_AFTER, false, false, false), "window in the background");
+        assertTrue(ProfitTracker.clockActive(true, NOW - 900_000L, NOW, PAUSE_AFTER, true, false, false), "Pause after 0: no end");
     }
 
     @Test
     void withoutAClockOrWithoutABeginningNothingRuns() {
-        assertFalse(ProfitTracker.clockActive(false, NOW - 1_000L, NOW, PAUSE_AFTER, true, true, true), "weder Zeit noch Profit/h angezeigt: keine Uhr, auch im Dungeon nicht");
-        assertFalse(ProfitTracker.clockActive(true, 0L, NOW, PAUSE_AFTER, true, false, true), "noch kein Fund und keine Tuer");
-        assertFalse(ProfitTracker.clockActive(true, 0L, NOW, PAUSE_AFTER, false, true, true), "der Tick setzt den Beginn, die Regel allein nicht");
+        assertFalse(ProfitTracker.clockActive(false, NOW - 1_000L, NOW, PAUSE_AFTER, true, true, true), "neither time nor profit/h shown: no clock, not even in the Dungeon");
+        assertFalse(ProfitTracker.clockActive(true, 0L, NOW, PAUSE_AFTER, true, false, true), "no find and no door yet");
+        assertFalse(ProfitTracker.clockActive(true, 0L, NOW, PAUSE_AFTER, false, true, true), "the tick sets the start, the rule alone does not");
     }
 
-    // ------------------------------------------------------------------ Uhr des Tages
+    // ------------------------------------------------------------------ day clock
 
     @Test
     void theClockOfTheDayRunsInsideToo() {
-        assertTrue(ProfitTracker.dayClockActive(true, 0L, NOW, false), "im Dungeon auch ohne Fund und mit Fenster im Hintergrund");
-        assertTrue(ProfitTracker.dayClockActive(false, NOW - 10_000L, NOW, true), "wie bisher: bis dreissig Sekunden nach dem Fund");
+        assertTrue(ProfitTracker.dayClockActive(true, 0L, NOW, false), "in the Dungeon even without a find and with the window in the background");
+        assertTrue(ProfitTracker.dayClockActive(false, NOW - 10_000L, NOW, true), "as before: up to thirty seconds after the find");
         assertFalse(ProfitTracker.dayClockActive(false, NOW - 31_000L, NOW, true));
-        assertFalse(ProfitTracker.dayClockActive(false, NOW - 10_000L, NOW, false), "Fenster im Hintergrund");
-        assertFalse(ProfitTracker.dayClockActive(false, 0L, NOW, true), "noch kein Fund");
+        assertFalse(ProfitTracker.dayClockActive(false, NOW - 10_000L, NOW, false), "window in the background");
+        assertFalse(ProfitTracker.dayClockActive(false, 0L, NOW, true), "no find yet");
     }
 }

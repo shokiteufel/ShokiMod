@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: die Leiste nach den Schaltern, welcher Reiter gilt, die Länge des Verlaufs, und welche Zeile in welchem Reiter steht */
+/** Chat Tabs: the bar according to the switches, which tab applies, the length of the history, and which line is in which tab */
 class ChatTabsTest {
 
     private ModConfig saved;
@@ -37,7 +37,7 @@ class ChatTabsTest {
         return new GuiMessage(0, StyledText.ofLegacy(legacy).toComponent(), null, GuiMessageSource.SYSTEM_SERVER, null);
     }
 
-    // ------------------------------------------------------------------ die Leiste
+    // ------------------------------------------------------------------ the bar
 
     @Test
     void theDefaultStripIsAllGeneralPartyGuildNpc() {
@@ -57,7 +57,7 @@ class ChatTabsTest {
     void theChosenTabCountsIfItIsInTheStripElseTheFirstOne() {
         List<ChatTab> strip = List.of(ChatTab.GENERAL, ChatTab.PARTY);
         assertEquals(ChatTab.PARTY, ChatTabs.effective(strip, ChatTab.PARTY));
-        assertEquals(ChatTab.GENERAL, ChatTabs.effective(strip, ChatTab.ALL), "All ist nicht in der Leiste: der erste gilt");
+        assertEquals(ChatTab.GENERAL, ChatTabs.effective(strip, ChatTab.ALL), "All is not in the bar: the first one applies");
         assertEquals(ChatTab.GENERAL, ChatTabs.effective(strip, ChatTab.NPC));
     }
 
@@ -66,7 +66,7 @@ class ChatTabsTest {
         assertEquals(ChatTab.ALL, ChatTabs.effective(List.of(), ChatTab.PARTY));
     }
 
-    // ------------------------------------------------------------------ die Länge des Verlaufs
+    // ------------------------------------------------------------------ the length of the history
 
     @Test
     void withTheTabsOffTheHistoryIsTheGamesHundredLines() {
@@ -83,7 +83,7 @@ class ChatTabsTest {
         assertEquals(100, ChatTabs.historyLimit());
     }
 
-    // ------------------------------------------------------------------ welche Zeile wohin
+    // ------------------------------------------------------------------ which line goes where
 
     @Test
     void aPlayersLineIsInGeneralAndNotInNpc() {
@@ -112,9 +112,9 @@ class ChatTabsTest {
     void aMessageOfThisModIsOnlyInAllAndNpc() {
         GuiMessage line = new GuiMessage(0, Component.literal("[ShokiMod] Pest spawn cooldown is over"), null, GuiMessageSource.SYSTEM_CLIENT, null);
         assertTrue(ChatTabs.visible(ChatTab.ALL, line));
-        assertTrue(ChatTabs.visible(ChatTab.NPC, line), "kein Spieler hat sie geschrieben");
+        assertTrue(ChatTabs.visible(ChatTab.NPC, line), "no player wrote it");
         for (ChatTab tab : new ChatTab[] {ChatTab.GENERAL, ChatTab.PARTY, ChatTab.GUILD, ChatTab.DIRECT}) assertFalse(ChatTabs.visible(tab, line), tab.name());
-        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, line), "Custom zeigt von Haus aus Gilde und Party, nicht Other");
+        assertFalse(ChatTabs.visible(ChatTab.CUSTOM, line), "Custom shows guild and party by default, not Other");
     }
 
     @Test
@@ -142,7 +142,7 @@ class ChatTabsTest {
 
     @Test
     void aLineItCannotReadIsShown() {
-        // eine Zeile ohne Inhalt darf keinen Fehler werfen und keine Zeile verschlucken: sie steht dort, wo "kein Spieler" gilt
+        // a line without content must not throw an error and must not swallow a line: it goes where "not a player" applies
         GuiMessage empty = new GuiMessage(0, Component.empty(), null, GuiMessageSource.SYSTEM_SERVER, null);
         assertTrue(ChatTabs.visible(ChatTab.NPC, empty));
         assertFalse(ChatTabs.visible(ChatTab.GENERAL, empty));
@@ -154,7 +154,7 @@ class ChatTabsTest {
         assertFalse(ChatTabs.filterApplied());
     }
 
-    // ------------------------------------------------------------------ der Befehl beim Klick
+    // ------------------------------------------------------------------ the command on click
 
     @Test
     void partyAndGuildSendTheirChatCommandWhenSwitchedTo() {
@@ -198,7 +198,7 @@ class ChatTabsTest {
         assertFalse(c.autoChatAll);
     }
 
-    // ------------------------------------------------------------------ der Custom-Reiter
+    // ------------------------------------------------------------------ the Custom tab
 
     @Test
     void theCustomTabIsNotInTheStripFromTheStartAndComesLastWhenSwitchedOn() {
@@ -234,7 +234,7 @@ class ChatTabsTest {
         assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, ""));
         assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, "   "));
         assertEquals("Custom", ChatTabs.labelOf(ChatTab.CUSTOM, null));
-        assertEquals("Eins zwei dr", ChatTabs.labelOf(ChatTab.CUSTOM, "Eins zwei drei vier"), "nach zwoelf Zeichen ist Schluss");
+        assertEquals("Eins zwei dr", ChatTabs.labelOf(ChatTab.CUSTOM, "Eins zwei drei vier"), "after twelve characters it ends");
         assertTrue(ChatTabs.labelOf(ChatTab.CUSTOM, "Ein sehr langer Name").length() <= ChatTabs.MAX_CUSTOM_NAME);
     }
 

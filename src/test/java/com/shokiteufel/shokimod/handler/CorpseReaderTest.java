@@ -15,14 +15,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Chat-Block einer geöffneten Leiche (Format aus Schiggys latest.log, seit 2.1.13 belegt): Strichzeile, Überschrift, Leerzeile, "REWARDS", je Ware eine
- * Zeile, Strichzeile.
+ * The chat block of an opened corpse (format from Schiggy's latest.log, documented since 2.1.13): divider line, heading, blank line, "REWARDS", one
+ * line per item, divider line.
  */
 class CorpseReaderTest {
 
     private static final String BAR = "▬".repeat(64);
     private static final long T0 = 1_000_000_000_000L;
-    /** Das Symbol der Edelsteinsorte aus Hypixels privatem Zeichenbereich */
+    /** The gemstone type's symbol from Hypixel's private-use area */
     private static final String GEM = "";
 
     private CorpseReader reader;
@@ -54,7 +54,7 @@ class CorpseReaderTest {
         assertEquals("UMBER", loot.type());
         assertFalse(loot.saved());
         assertNotNull(find(loot, "Flawless Onyx Gemstone"), loot.drops().toString());
-        assertEquals(3, find(loot, "Flawless Onyx Gemstone").amount(), "Symbol davor und Menge dahinter");
+        assertEquals(3, find(loot, "Flawless Onyx Gemstone").amount(), "symbol before it and amount after it");
         assertEquals(20, find(loot, "Enchanted Glacite").amount());
     }
 
@@ -101,7 +101,7 @@ class CorpseReaderTest {
                 "LUCKY! Your Resourceful perk saved your key from being consumed!", BAR);
         assertNotNull(loot);
         assertTrue(loot.saved());
-        assertEquals(1, loot.drops().size(), "die Rettungsmeldung ist keine Ware");
+        assertEquals(1, loot.drops().size(), "the rescue message is not an item");
     }
 
     @Test
@@ -123,7 +123,7 @@ class CorpseReaderTest {
     void aBlockWithoutAnEndGivesUpAfterTheTimeout() {
         reader.feed("UMBER CORPSE LOOT!", T0);
         assertTrue(reader.active());
-        // Der Block bleibt offen und eine viel spätere Strichzeile gehört nicht mehr dazu
+        // The block stays open and a much later divider line no longer belongs to it
         assertNull(reader.feed(BAR, T0 + CorpseReader.TIMEOUT_MS + 1));
         assertFalse(reader.active());
     }
@@ -135,7 +135,7 @@ class CorpseReaderTest {
         Loot loot = feedAll(T0 + 20, "LAPIS CORPSE LOOT!", "Enchanted Umber x1", BAR);
         assertNotNull(loot);
         assertEquals("LAPIS", loot.type());
-        assertEquals(1, loot.drops().size(), "nichts vom abgebrochenen Block: " + loot.drops());
+        assertEquals(1, loot.drops().size(), "nothing from the aborted block: " + loot.drops());
     }
 
     @Test

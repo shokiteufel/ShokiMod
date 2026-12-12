@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Chat > Compact Bestiary Messages: die Zeilenfolge des Blocks (lange Linie, BESTIARY, Stufe, Beschreibung, lange Linie), die kurze Zeile mit Hover und Klick,
- * der Meilenstein, und die Notbremsen. Die Zeilen sind nach den Mustern von SkyHanni gebaut (es gibt dort kein Beispiel des ganzen Blocks).
+ * Chat > Compact Bestiary Messages: the sequence of lines of the block (long line, BESTIARY, tier, description, long line), the short line with hover and click,
+ * the milestone, and the emergency brakes. The lines are built after SkyHanni's patterns (there is no example of the whole block there).
  */
 class CompactBestiaryTest {
 
@@ -45,9 +45,9 @@ class CompactBestiaryTest {
         ChatVerdict v = run.line(BORDER);
         assertKind(ChatVerdict.Kind.REPLACE, v, "closing line");
         assertEquals(2, v.lines().size());
-        // Die kurze Zeile: BESTIARY, dahinter die Zeile mit der Stufe
+        // The short line: BESTIARY, followed by the line with the tier
         assertEquals(normal("§6§lBESTIARY §r§aZombie 4"), v.lines().get(0).legacyText());
-        // Und die schließende Linie noch einmal, wie sie war
+        // And the closing line once more, as it was
         assertEquals(normal(BORDER), v.lines().get(1).legacyText());
     }
 
@@ -63,7 +63,7 @@ class CompactBestiaryTest {
         Component compact = v.lines().get(0).component();
         HoverEvent hover = StyledText.of(compact).firstHover();
         Component tip = ((HoverEvent.ShowText) hover).value();
-        // Alles bis auf die letzte Zeile (die Belohnung), ohne die weiße Farbe und ohne Leerzeichen am Rand
+        // Everything except the last line (the reward), without the white colour and without spaces at the edges
         assertEquals("BESTIARY\nZombie 4\nKill 100 more to reach level 5.", tip.getString());
     }
 
@@ -73,7 +73,7 @@ class CompactBestiaryTest {
         run.line(BORDER);
         Component title = Component.literal("").append(Component.literal(" ".repeat(34) + "BESTIARY")
                 .withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand("/bestiary"))));
-        // Mit Stil: Der Klick sitzt am Titel, den Klartext vergleicht der Filter
+        // With style: the click sits on the title, the filter compares the plain text
         ChatVerdict first = run.engine.decide(" ".repeat(34) + "BESTIARY", title, run.config, run.place, run.now += 20);
         assertKind(ChatVerdict.Kind.HIDE, first, "title with a click");
         run.line(LEVEL);
@@ -88,7 +88,7 @@ class CompactBestiaryTest {
         run.line(BORDER);
         run.line(TITLE);
         run.line(LEVEL);
-        // "Bestiary Milestone 3 -> 4": grau und gelb am Ende der Zeile
+        // "Bestiary Milestone 3 -> 4": grey and yellow at the end of the line
         assertKind(ChatVerdict.Kind.HIDE, run.line("§6Bestiary Milestone §83➡§e4"), "the milestone line itself");
         ChatVerdict after = run.line("§7Something after it");
         assertKind(ChatVerdict.Kind.REPLACE, after, "the line after the milestone carries it out");
@@ -96,7 +96,7 @@ class CompactBestiaryTest {
         ChatVerdict v = run.line(BORDER);
         assertKind(ChatVerdict.Kind.REPLACE, v, "closing line");
         assertEquals(normal("§6§lBESTIARY §r§aZombie 4"), v.lines().get(0).legacyText());
-        // Die Zeilen nach dem Meilenstein stehen nicht mehr in der Beschreibung: es bleibt nur "BESTIARY" (die Stufe ist die letzte Zeile und fällt weg)
+        // The lines after the milestone are no longer in the description: only "BESTIARY" remains (the tier is the last line and is dropped)
         HoverEvent hover = StyledText.of(v.lines().get(0).component()).firstHover();
         assertEquals("BESTIARY", ((HoverEvent.ShowText) hover).value().getString());
     }

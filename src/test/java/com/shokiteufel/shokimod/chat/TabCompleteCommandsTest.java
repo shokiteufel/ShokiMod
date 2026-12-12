@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 3) > Tab Complete: was die Mod für die Chat-Eingabe vorschlägt, so wie das Mixin es fragt - ohne Spiel. Was hier nicht geprüft werden kann (dass das
- * Mixin im laufenden Minecraft greift, Hypixels echte Befehlsliste), steht im Bericht; das Mixin selbst prüft {@code CommandDispatcherMixinTest} auf seine Form
- * und der Entwicklungs-Client auf seine Wirkung.
+ * Chat (part 3) > Tab Complete: what the mod suggests for the chat input, the way the mixin asks it - without the game. What cannot be checked here (that the
+ * mixin takes effect in a running Minecraft, Hypixel's real command list) is in the report; the mixin itself is checked for its form by {@code CommandDispatcherMixinTest}
+ * and for its effect by the development client.
  */
 class TabCompleteCommandsTest {
 
@@ -55,17 +55,17 @@ class TabCompleteCommandsTest {
         return out;
     }
 
-    // ---- die Vorschläge
+    // ---- the suggestions
 
     @Test
     void callElCompletesToElizabethTheExampleOfTheUser() {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
         Suggestions s = complete("/call el");
-        // Seit 2.5.10 kennt die Liste alle Kontakte: "el" trifft Elizabeth und Elle
+        // Since 2.5.10 the list knows all contacts: "el" matches Elizabeth and Elle
         assertEquals(List.of("elizabeth", "elle"), texts(s));
-        assertEquals(6, s.getRange().getStart(), "der Vorschlag ersetzt 'el', nicht '/call el'");
+        assertEquals(6, s.getRange().getStart(), "the suggestion replaces 'el', not '/call el'");
         assertEquals(8, s.getRange().getEnd());
-        assertEquals(List.of("elizabeth"), texts(complete("/call eli")), "mit einem Buchstaben mehr nur noch Elizabeth");
+        assertEquals(List.of("elizabeth"), texts(complete("/call eli")), "with one more letter only Elizabeth");
     }
 
     @Test
@@ -79,27 +79,27 @@ class TabCompleteCommandsTest {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
         Suggestions s = complete("/call clerk s");
         assertEquals(List.of("clerk seraphine"), texts(s));
-        assertEquals(6, s.getRange().getStart(), "ab dem Ende von '/call ': der ganze Text 'clerk s' wird ersetzt");
+        assertEquals(6, s.getRange().getStart(), "from the end of '/call ': the whole text 'clerk s' is replaced");
         assertEquals(13, s.getRange().getEnd());
-        assertEquals(List.of("alixer"), texts(complete("/call alix")), "ein Name, den bis 2.6.7 nur SkyHanni kannte");
+        assertEquals(List.of("alixer"), texts(complete("/call alix")), "a name that up to 2.6.7 only SkyHanni knew");
     }
 
     @Test
     void visitWithOnlyTheVipSwitchOnOffersTheVipNames() {
         ModConfig.INSTANCE.chatTab.tabComplete.vipVisits = true;
         Suggestions s = complete("/visit p");
-        // Brigadier sortiert die Vorschläge (Groß und Klein egal); nachgeladene Namen können dazukommen, darum nur "enthält"
+        // Brigadier sorts the suggestions (case does not matter); names loaded later can be added, hence only "contains"
         assertTrue(texts(s).containsAll(List.of("prtlhub", "PortalHub")), texts(s).toString());
-        assertFalse(texts(s).contains("Minikloon"), "beginnt nicht mit p");
+        assertFalse(texts(s).contains("Minikloon"), "does not start with p");
         assertEquals(7, s.getRange().getStart());
         assertTrue(TabCompleteCommands.active("visit"));
-        assertFalse(TabCompleteCommands.active("p"), "VIP Visits schaltet nur /visit ein");
+        assertFalse(TabCompleteCommands.active("p"), "VIP Visits only switches on /visit");
     }
 
     @Test
     void anotherWordOfTheSameCommandSuggestsNothing() {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
-        assertNull(complete("/call elizabeth "), "nichts zu sagen: die Liste des Servers gilt");
+        assertNull(complete("/call elizabeth "), "nothing to say: the server's list applies");
     }
 
     @Test
@@ -108,7 +108,7 @@ class TabCompleteCommandsTest {
         PartyRoster.INSTANCE.onLine("You'll be partying with: Plum, Carl", "Me");
         Suggestions s = complete("/p kick Pl");
         assertEquals(List.of("Plum"), texts(s));
-        assertEquals(8, s.getRange().getStart(), "ab dem dritten Wort: '/p kick ' sind acht Zeichen");
+        assertEquals(8, s.getRange().getStart(), "from the third word on: '/p kick ' is eight characters");
         assertEquals(10, s.getRange().getEnd());
     }
 
@@ -121,21 +121,21 @@ class TabCompleteCommandsTest {
     @Test
     void onlyWhatStandsBeforeTheCursorCounts() {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
-        // Cursor hinter "/call eli" in "/call elizabeth": der Rest dahinter wird nicht gelesen
+        // Cursor after "/call eli" in "/call elizabeth": the rest behind it is not read
         Suggestions s = TabCompleteCommands.complete("/call elizabeth", 9);
         assertEquals(List.of("elizabeth"), texts(s));
         assertEquals(6, s.getRange().getStart());
         assertEquals(9, s.getRange().getEnd());
     }
 
-    // ---- wann die Mod nichts sagt (dann gilt die Liste des Servers)
+    // ---- when the mod says nothing (then the server's list applies)
 
     @Test
     void withTheSwitchOffNothingIsSuggested() {
         assertNull(complete("/call el"));
         assertNull(complete("/warp "));
         assertNull(complete("/p "));
-        // Ein anderer Schalter schaltet diesen Befehl nicht ein
+        // Another switch does not switch this command on
         ModConfig.INSTANCE.chatTab.tabComplete.warps = true;
         assertNull(complete("/call el"));
     }
@@ -158,19 +158,19 @@ class TabCompleteCommandsTest {
     @Test
     void theCommandWordItselfAndPlainChatAreLeftToTheGame() {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
-        assertNull(complete("/ca"), "noch kein Leerzeichen: das Befehlswort bleibt dem Spiel");
-        assertNull(complete("/call"), "auch das nicht");
-        assertNull(complete("call el"), "ohne Schraegstrich ist es kein Befehl");
+        assertNull(complete("/ca"), "no space yet: the command word is left to the game");
+        assertNull(complete("/call"), "not that either");
+        assertNull(complete("call el"), "without a slash it is not a command");
         assertNull(complete("hello world"));
         assertNull(complete(""));
         assertNull(TabCompleteCommands.complete(null, 3));
-        assertNull(TabCompleteCommands.complete("/call el", 0), "Cursor ganz vorn");
+        assertNull(TabCompleteCommands.complete("/call el", 0), "cursor at the very front");
     }
 
     @Test
     void whenTheModHasNoCandidateTheServersListStays() {
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
-        assertNull(complete("/call zzzzzz"), "kein Kontakt beginnt so: nicht mit einer leeren Liste die des Servers wegnehmen");
+        assertNull(complete("/call zzzzzz"), "no contact starts like this: do not take away the server's list with an empty one");
     }
 
     @Test
@@ -198,13 +198,13 @@ class TabCompleteCommandsTest {
 
     @Test
     void theItemSearchSwitchCarriesOverAndTurnsOnAhsAndBzOnly() {
-        assertFalse(TabCompleteCommands.active("ahs"), "von Haus aus aus");
+        assertFalse(TabCompleteCommands.active("ahs"), "off by default");
         assertFalse(TabCompleteCommands.active("bz"));
         ModConfig.INSTANCE.chatTab.tabComplete.searchItems = true;
         assertTrue(TabCompleteCommands.switches().searchItems());
         assertTrue(TabCompleteCommands.active("ahs"));
         assertTrue(TabCompleteCommands.active("bz"));
-        assertFalse(TabCompleteCommands.active("ah"), "/ah (die Spieler) bleibt aus");
+        assertFalse(TabCompleteCommands.active("ah"), "/ah (the players) stays off");
         assertFalse(TabCompleteCommands.active("call"));
     }
 
@@ -216,8 +216,8 @@ class TabCompleteCommandsTest {
         assertFalse(TabCompleteCommands.switches().searchItems());
         assertFalse(TabCompleteCommands.active("ahs"));
         assertFalse(TabCompleteCommands.active("bz"));
-        assertNull(complete("/ahs glo"), "die Liste des Servers gilt unveraendert");
-        assertTrue(ModConfig.INSTANCE.chatTab.tabComplete.searchItems, "der Schalter selbst bleibt, wie er war");
+        assertNull(complete("/ahs glo"), "the server's list applies unchanged");
+        assertTrue(ModConfig.INSTANCE.chatTab.tabComplete.searchItems, "the switch itself stays as it was");
     }
 
     @Test
@@ -236,23 +236,23 @@ class TabCompleteCommandsTest {
         assertFalse(s.party());
         assertFalse(TabCompleteCommands.active("call"));
         assertFalse(TabCompleteCommands.active("warp"));
-        assertNull(complete("/call el"), "und schlaegt nichts vor");
-        assertTrue(c.call && c.warps && c.party, "die Schalter selbst bleiben, wie sie waren");
+        assertNull(complete("/call el"), "and suggests nothing");
+        assertTrue(c.call && c.warps && c.party, "the switches themselves stay as they were");
 
         ModConfig.INSTANCE.update263.enabled = true;
-        assertTrue(TabCompleteCommands.active("call"), "wieder an: gleich wieder da");
+        assertTrue(TabCompleteCommands.active("call"), "on again: right back");
     }
 
-    // ---- zusammen mit Brigadier, so wie das Mixin es einhängt
+    // ---- together with Brigadier, the way the mixin hooks it in
 
-    /** Wie die Chat-Eingabe: Schrägstrich überspringen, parsen. Der Text im Parse behält den Schrägstrich */
+    /** Like the chat input: skip the slash, parse. The text in the parse keeps the slash */
     private static ParseResults<Object> parseLikeTheChat(CommandDispatcher<Object> d, String typed) {
         StringReader reader = new StringReader(typed);
         if (reader.canRead() && reader.peek() == '/') reader.skip();
         return d.parse(reader, null);
     }
 
-    /** Wie Hypixels Liste (angenommen): jeder Befehl ein Wort mit einem Rest-Argument, dessen Vorschlag der Server liefert */
+    /** Like Hypixel's list (assumed): each command a word with a rest argument whose suggestion the server provides */
     private static CommandDispatcher<Object> serverLike() {
         CommandDispatcher<Object> d = new CommandDispatcher<>();
         for (String name : TabCompleteRules.COMMANDS) {
@@ -263,7 +263,7 @@ class TabCompleteCommandsTest {
         return d;
     }
 
-    /** Was das Mixin tut: erst die Mod fragen, sonst Brigadier */
+    /** What the mixin does: first ask the mod, otherwise Brigadier */
     private static List<String> asTheMixinDoes(CommandDispatcher<Object> d, String typed) throws Exception {
         ParseResults<Object> parse = parseLikeTheChat(d, typed);
         Suggestions own = TabCompleteCommands.complete(parse.getReader().getString(), typed.length());
@@ -278,7 +278,7 @@ class TabCompleteCommandsTest {
 
     @Test
     void aCommandTheServerAlreadyKnowsStillGetsTheModsList() throws Exception {
-        // Das war der Fehler bis 2.6.5: Ein Befehl, den der Server schon kennt, verdrängte den der Mod
+        // That was the bug up to 2.6.5: a command the server already knew displaced the mod's
         CommandDispatcher<Object> d = serverLike();
         ModConfig.INSTANCE.chatTab.tabComplete.call = true;
         assertEquals(List.of("elizabeth", "elle"), asTheMixinDoes(d, "/call el"));
@@ -314,7 +314,7 @@ class TabCompleteCommandsTest {
         c.searchItems = true;
         PartyRoster.INSTANCE.onLine("You'll be partying with: Plum", "Me");
         for (String name : TabCompleteRules.COMMANDS) {
-            // Kein Befehl darf an einem Fehler scheitern, auch wenn seine Quellen leer sind
+            // No command may fail with an error, even when its sources are empty
             TabCompleteCommands.complete("/" + name + " ", name.length() + 2);
             assertTrue(TabCompleteCommands.active(name), name);
         }

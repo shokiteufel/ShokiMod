@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Hide Clickable Hints: der Hinweis hängt an der Zeile - oder fehlt, und Klick und Hover liegen auf der ganzen Zeile. */
+/** Chat > Hide Clickable Hints: the hint is attached to the line - or missing, and click and hover are on the whole line. */
 class ClickableHintsTest {
 
     private static MutableComponent line() {
@@ -44,7 +44,7 @@ class ClickableHintsTest {
         assertEquals("[ShokiMod] Name wrote hello in the guild chat ", out.getString());
         assertEquals("/party invite Name", ((ClickEvent.RunCommand) out.getStyle().getClickEvent()).command());
         assertNotNull(out.getStyle().getHoverEvent());
-        // Jedes Stück der Zeile trägt ihn (durch die Vererbung vom Kopf)
+        // Every piece of the line carries it (through inheritance from the head)
         for (StyledText.Run run : StyledText.of(out).runs()) {
             assertEquals("/party invite Name", ((ClickEvent.RunCommand) run.style().getClickEvent()).command(), run.text());
         }
@@ -81,9 +81,9 @@ class ClickableHintsTest {
             ModConfig.INSTANCE.chatTab.hideClickableHints = true;
             assertTrue(ClickableHints.hidden());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertFalse(ClickableHints.hidden(), "aus: die Hinweise stehen wieder da");
+            assertFalse(ClickableHints.hidden(), "off: the hints are back");
             assertEquals("[ShokiMod] Name wrote hello in the guild chat [Click to invite Name]", ClickableHints.attach(line(), hint()).getString());
-            assertTrue(ModConfig.INSTANCE.chatTab.hideClickableHints, "der Schalter selbst bleibt");
+            assertTrue(ModConfig.INSTANCE.chatTab.hideClickableHints, "the switch itself stays");
             ModConfig.INSTANCE.update263.enabled = true;
             assertTrue(ClickableHints.hidden());
         } finally {

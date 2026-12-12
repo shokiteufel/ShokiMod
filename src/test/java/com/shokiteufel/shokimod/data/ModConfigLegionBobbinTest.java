@@ -9,16 +9,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc > Legion/Bobbin Overlay: von Haus aus aus, speichern und laden, eine Datei von vorher, der Kasten im HUD-Editor. */
+/** Misc > Legion/Bobbin Overlay: off by default, saving and loading, a file from before, the box in the HUD editor. */
 class ModConfigLegionBobbinTest {
 
     @Test
     void itIsOffFromTheStartAndHidesWithoutTheEnchant() {
         ModConfig c = new ModConfig();
         assertFalse(c.misc.legionBobbin.enabled);
-        assertTrue(c.misc.legionBobbin.hideWithoutEnchant, "wie bei SkyHanni");
-        assertTrue(c.misc.legionBobbin.showLegion, "ein eingeschaltetes Overlay zeigt wie bisher beide Zeilen");
-        assertTrue(c.misc.legionBobbin.showBobbin, "ein eingeschaltetes Overlay zeigt wie bisher beide Zeilen");
+        assertTrue(c.misc.legionBobbin.hideWithoutEnchant, "as in SkyHanni");
+        assertTrue(c.misc.legionBobbin.showLegion, "a switched-on overlay shows both lines as before");
+        assertTrue(c.misc.legionBobbin.showBobbin, "a switched-on overlay shows both lines as before");
         assertFalse(FeatureGate.legionBobbin());
     }
 
@@ -52,7 +52,7 @@ class ModConfigLegionBobbinTest {
         ModConfig oldMisc = ModConfig.GSON.fromJson("{\"misc\":{\"npcLimit\":{}}}", ModConfig.class);
         ModConfig.repairMisc(oldMisc);
         assertNotNull(oldMisc.misc.legionBobbin);
-        assertFalse(oldMisc.misc.legionBobbin.enabled, "eine alte Datei schaltet nichts ein");
+        assertFalse(oldMisc.misc.legionBobbin.enabled, "an old file switches nothing on");
         ModConfig nulled = ModConfig.GSON.fromJson("{\"misc\":{\"legionBobbin\":null}}", ModConfig.class);
         ModConfig.repairMisc(nulled);
         assertNotNull(nulled.misc.legionBobbin);
@@ -65,7 +65,7 @@ class ModConfigLegionBobbinTest {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.legionBobbin.enabled = true;
             assertTrue(FeatureGate.legionBobbin());
-            assertTrue(FeatureGate.location(), "ohne den Ort bliebe das Overlay in jedem Server stumm");
+            assertTrue(FeatureGate.location(), "without the location the overlay would stay silent on every server");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -81,8 +81,8 @@ class ModConfigLegionBobbinTest {
             assertEquals(0.02f, panel.x());
             assertEquals(0.30f, panel.y());
             assertEquals(1.0f, panel.scale());
-            assertEquals(0.0f, panel.alpha(), "ohne eigene Wahl kein Untergrund");
-            assertFalse(panel.visible(), "ohne den Schalter steht er nie");
+            assertEquals(0.0f, panel.alpha(), "no background without an own choice");
+            assertFalse(panel.visible(), "without the switch it is never shown");
 
             panel.setPosition(0.6f, 0.2f);
             panel.setScale(2.0f);
@@ -92,7 +92,7 @@ class ModConfigLegionBobbinTest {
             assertEquals(2.0f, ModConfig.INSTANCE.misc.legionBobbin.hudScale);
             assertEquals(0.5f, ModConfig.INSTANCE.misc.legionBobbin.hudAlpha);
             panel.setScale(9.0f);
-            assertEquals(3.0f, panel.scale(), "die Grenze des Editors");
+            assertEquals(3.0f, panel.scale(), "the editor's limit");
             panel.setAlpha(7.0f);
             assertEquals(1.0f, panel.alpha());
         } finally {
@@ -102,7 +102,7 @@ class ModConfigLegionBobbinTest {
 
     @Test
     void aFileFromBeforeKeepsBothLinesOn() {
-        // Die Datei von vorher kennt die zwei neuen Schalter nicht: wer das Overlay an hatte, sieht weiter beide Zeilen
+        // The file from before does not know the two new switches: whoever had the overlay on still sees both lines
         ModConfig old = ModConfig.GSON.fromJson("{\"misc\":{\"legionBobbin\":{\"enabled\":true,\"hideWithoutEnchant\":false}}}", ModConfig.class);
         ModConfig.repairMisc(old);
         assertTrue(old.misc.legionBobbin.enabled);
@@ -117,12 +117,12 @@ class ModConfigLegionBobbinTest {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.legionBobbin.enabled = true;
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
-            assertTrue(FeatureGate.legionBobbin(), "Bobbin' allein zaehlt");
+            assertTrue(FeatureGate.legionBobbin(), "Bobbin' alone counts");
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = true;
             ModConfig.INSTANCE.misc.legionBobbin.showBobbin = false;
-            assertTrue(FeatureGate.legionBobbin(), "Legion allein zaehlt");
+            assertTrue(FeatureGate.legionBobbin(), "Legion alone counts");
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
-            assertFalse(FeatureGate.legionBobbin(), "beide Zeilen aus: nichts zu zaehlen");
+            assertFalse(FeatureGate.legionBobbin(), "both lines off: nothing to count");
         } finally {
             ModConfig.INSTANCE = saved;
         }

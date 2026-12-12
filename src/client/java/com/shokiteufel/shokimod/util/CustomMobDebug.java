@@ -52,7 +52,7 @@ public final class CustomMobDebug {
         SUMMARY_SLOT[0] = now;
 
         LOGGER.info("[1/5] Scan: own rules={}, entities with name={}, matches={}, "
-                        + "highlightedEntities={}, Mob-Visuals-Highlight-Schalter={}",
+                        + "highlightedEntities={}, Mob Visuals highlight switch={}",
                 targetCount, namedEntities, matches, highlighted, globalHighlight);
         return true;
     }
@@ -61,7 +61,7 @@ public final class CustomMobDebug {
     public static void rule(String pattern, boolean enabled, boolean anyEnabled,
                             boolean highlight, boolean inList) {
         if (!enabled()) return;
-        LOGGER.info("[2/5] Regel \"{}\": enabled={}, inList={}, highlight()={}, anyEnabled={}",
+        LOGGER.info("[2/5] rule \"{}\": enabled={}, inList={}, highlight()={}, anyEnabled={}",
                 pattern, enabled, inList, highlight, anyEnabled);
     }
 
@@ -80,7 +80,7 @@ public final class CustomMobDebug {
                             + "-> registerHighlight is skipped",
                     pattern, nameTag.getClass().getSimpleName(), nameTag.getId());
         } else {
-            LOGGER.info("[4/5] \"{}\": Glow-Ziel = {} id={} unsichtbar={} Abstand={}",
+            LOGGER.info("[4/5] \"{}\": glow target = {} id={} invisible={} distance={}",
                     pattern, visual.getClass().getSimpleName(), visual.getId(),
                     visual.isInvisible(),
                     String.format("%.2f", Math.sqrt(visual.distanceToSqr(nameTag))));
@@ -94,7 +94,7 @@ public final class CustomMobDebug {
         if (now - TYPE_SLOT[0] < THROTTLE_MS) return;
         TYPE_SLOT[0] = now;
 
-        LOGGER.info("[3/5] Typ-Treffer \"{}\": {} id={} unsichtbar={} -> Glow-Ziel {} id={} unsichtbar={}",
+        LOGGER.info("[3/5] type match \"{}\": {} id={} invisible={} -> glow target {} id={} invisible={}",
                 label, matched.getClass().getSimpleName(), matched.getId(), matched.isInvisible(),
                 visual.getClass().getSimpleName(), visual.getId(), visual.isInvisible());
     }
@@ -102,7 +102,7 @@ public final class CustomMobDebug {
     /** Whether registerHighlight was actually reached */
     public static void registered(String pattern, Entity visual, int colorRGB) {
         if (!enabled()) return;
-        LOGGER.info("[5/5] registerHighlight: \"{}\" -> {} id={} Farbe=#{}",
+        LOGGER.info("[5/5] registerHighlight: \"{}\" -> {} id={} color=#{}",
                 pattern, visual.getClass().getSimpleName(), visual.getId(),
                 String.format("%06X", colorRGB & 0xFFFFFF));
     }

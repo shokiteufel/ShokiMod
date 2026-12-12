@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Welches Fenster bricht den gewöhnlichen Zeichenweg ab (Skysofts Lager-Übersicht)? Bei ihm liegen die Kästen hinter der Übersicht und nehmen keine Klicks. Das Merken ist rein - hier mit
- * gewöhnlichen Objekten statt Fenstern geprüft.
+ * Which window cancels the usual drawing path (Skysoft's storage overview)? With it the boxes lie behind the overview and take no clicks. The remembering is pure - checked here with
+ * ordinary objects instead of windows.
  */
 class NearbyOverlayBehindTest {
 
@@ -30,7 +30,7 @@ class NearbyOverlayBehindTest {
         Object storage = new Object();
         NearbyOverlay.rememberOverlay(storage);
         assertTrue(NearbyOverlay.behindOverlay(storage));
-        assertFalse(NearbyOverlay.behindOverlay(new Object()), "ein anderes Fenster, etwa eine Kiste danach, ist nicht gemeint");
+        assertFalse(NearbyOverlay.behindOverlay(new Object()), "another window, such as a chest afterwards, is not meant");
         assertFalse(NearbyOverlay.behindOverlay(null));
     }
 
@@ -48,7 +48,7 @@ class NearbyOverlayBehindTest {
         Object second = new Object();
         NearbyOverlay.rememberOverlay(first);
         NearbyOverlay.rememberOverlay(second);
-        assertFalse(NearbyOverlay.behindOverlay(first), "ein Fenster zur Zeit");
+        assertFalse(NearbyOverlay.behindOverlay(first), "one window at a time");
         assertTrue(NearbyOverlay.behindOverlay(second));
     }
 
@@ -57,7 +57,7 @@ class NearbyOverlayBehindTest {
         Object storage = new Object();
         NearbyOverlay.rememberOverlay(storage);
         NearbyOverlay.forgetOverlay();
-        assertFalse(NearbyOverlay.behindOverlay(storage), "der gewoehnliche Weg lief wieder: die Kaesten liegen wie sonst");
+        assertFalse(NearbyOverlay.behindOverlay(storage), "the usual path ran again: the boxes lie as usual");
     }
 
     @Test

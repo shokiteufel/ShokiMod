@@ -31,13 +31,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prüft die Anmeldung der Spiegel am Bus mit echten Paket-Objekten: Pakete gehen durch den Abgriff, am Ende steht der
- * nachgebaute Zustand. So wie sie Hypixel schickt: Ziel, Anzeige, Teams mit dem Text, Punkte mit unsichtbaren Namen.
+ * Checks the registration of the mirrors on the bus with real packet objects: packets go through the tap, at the end there is the
+ * rebuilt state. The way Hypixel sends them: objective, display, teams with the text, scores with invisible names.
  */
 class PaketZustaendeTest {
     private final Scoreboard bruecke = new Scoreboard();
 
-    /** Einige Paketklassen (zum Beispiel der Punktestand) greifen beim Laden auf Minecrafts Register zu. */
+    /** Some packet classes (for example the score) access Minecraft's registries when loaded. */
     @BeforeAll
     static void minecraftStarten() {
         SharedConstants.tryDetectVersion();
@@ -163,9 +163,9 @@ class PaketZustaendeTest {
 
         assertDoesNotThrow(() -> ein(new ClientboundSystemChatPacket(Component.literal("Hallo"), false)));
 
-        assertEquals(List.of("Hallo"), gesund, "der Hoerer eines anderen Features wird trotzdem bedient");
+        assertEquals(List.of("Hallo"), gesund, "the listener of another feature is still served");
         ein(new ClientboundTabListPacket(Component.literal("K"), Component.literal("F")));
-        assertEquals("K", PaketZustaende.tabListe().kopf(), "die Spiegel laufen weiter");
+        assertEquals("K", PaketZustaende.tabListe().kopf(), "the mirrors keep running");
     }
 
     @Test

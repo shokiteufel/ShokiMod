@@ -14,7 +14,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Schlüssel für den Schacht: was gezählt wird, was der Klick holt und wie die Zeile aussieht. */
+/** The keys for the mineshaft: what is counted, what the click fetches and what the line looks like. */
 class MineshaftKeysTest {
 
     private static MiningState.Corpse corpse(String type, int open, int total) {
@@ -58,9 +58,9 @@ class MineshaftKeysTest {
         Map<String, Integer> have = Map.of("UMBER_KEY", 1, "TUNGSTEN_KEY", 4);
         List<MineshaftKeys.Need> plan = MineshaftKeys.plan(
                 List.of(corpse("Umber", 2, 2), corpse("Tungsten", 1, 1)), id -> carrying(have, id));
-        // Tungsten ist gedeckt, bei Umber fehlt einer
+        // Tungsten is covered, one is missing for Umber
         assertEquals(List.of("gfs UMBER_KEY 1"), MineshaftKeys.commands(plan));
-        // die Zeile nennt trotzdem, was im Schacht liegt, und der Mauszeiger, was man schon hat
+        // the line still names what is in the mineshaft, and the mouse pointer what you already have
         assertEquals("2 Umber, 1 Tungsten", MineshaftKeys.corpsesText(plan));
         assertEquals("1 Umber, 4 Tungsten", MineshaftKeys.carriedText(plan));
     }
@@ -86,7 +86,7 @@ class MineshaftKeysTest {
         assertEquals("[ShokiMod] Corpses here: 2 Umber, 1 Tungsten [Get Keys from Sacks]", line.getString());
         Component click = line.getSiblings().get(line.getSiblings().size() - 1);
         assertEquals("[Get Keys from Sacks]", click.getString());
-        // Der Klick trägt keine Menge: die steht in der Mod, nicht in einer Zeile, die jemand nachbauen könnte
+        // The click carries no amount: that is in the mod, not in a line that someone could imitate
         assertEquals("/shoki sackkeys", ((ClickEvent.RunCommand) click.getStyle().getClickEvent()).command());
     }
 }

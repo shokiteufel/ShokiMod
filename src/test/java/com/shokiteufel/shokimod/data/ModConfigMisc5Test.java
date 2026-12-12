@@ -20,9 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Drei kleine Funktionen nach SkyHanni: Fishing > Shorten Fishing Message / Compact Double Hook (/ Position), Inventory > Auction house > Highlight Auctions /
- * Highlight Underbid Auctions (mit drei Farben), Skill progress > Hide in action bar. Von Haus aus aus (außer dem letzten), speichern und laden, eine Datei von
- * vorher, beschädigte Werte, die Schalter der Gates - und wie der Editor die Reiter liest.
+ * Three small features after SkyHanni: Fishing > Shorten Fishing Message / Compact Double Hook (/ Position), Inventory > Auction house > Highlight Auctions /
+ * Highlight Underbid Auctions (with three colors), Skill progress > Hide in action bar. Off by default (except the last), saving and loading, a file from
+ * before, damaged values, the switches of the gates - and how the editor reads the tabs.
  */
 class ModConfigMisc5Test {
 
@@ -43,13 +43,13 @@ class ModConfigMisc5Test {
     void theFishingLinesAreOffFromTheStart() {
         ModConfig c = new ModConfig();
         assertFalse(c.fishing.shortenFishingMessage);
-        assertFalse(c.fishing.compactDoubleHook, "bei SkyHanni an, hier aus");
+        assertFalse(c.fishing.compactDoubleHook, "on in SkyHanni, off here");
         assertEquals(ModConfig.CompactDoubleHookPosition.LEFT, c.fishing.compactDoubleHookPosition);
         assertFalse(c.fishing.anyChatLine());
         with(x -> {
         }, () -> {
             assertFalse(FeatureGate.fishingLines());
-            assertEquals(ModConfig.INSTANCE.chatTab.anyFilter(), FeatureGate.chatFilters(), "die Fishing-Schalter aus: der Chat-Weg haengt nur an Chat");
+            assertEquals(ModConfig.INSTANCE.chatTab.anyFilter(), FeatureGate.chatFilters(), "the Fishing switches off: the chat path depends only on Chat");
         });
     }
 
@@ -58,14 +58,14 @@ class ModConfigMisc5Test {
         with(c -> c.fishing.shortenFishingMessage = true, () -> {
             assertTrue(FeatureGate.fishingLines());
             assertTrue(FeatureGate.chatFilters());
-            assertTrue(FeatureGate.location(), "Shorten gilt nur in SkyBlock: die Mod muss den Ort lesen");
+            assertTrue(FeatureGate.location(), "Shorten only applies in SkyBlock: the mod has to read the location");
         });
         with(c -> c.fishing.compactDoubleHook = true, () -> {
             assertTrue(FeatureGate.fishingLines());
             assertTrue(FeatureGate.chatFilters());
             assertTrue(FeatureGate.location());
         });
-        // Die Position allein ist kein Schalter
+        // The position alone is not a switch
         with(c -> c.fishing.compactDoubleHookPosition = ModConfig.CompactDoubleHookPosition.RIGHT, () -> assertFalse(FeatureGate.fishingLines()));
     }
 
@@ -92,7 +92,7 @@ class ModConfigMisc5Test {
 
     @Test
     void anUnknownPositionNameBecomesLeft() {
-        // Gson macht einen Namen, den es nicht kennt, zu null: Der Editor bekäme null und die Zeile eine Ausnahme
+        // Gson turns a name it does not know into null: the editor would get null and the line an exception
         ModConfig loaded = ModConfig.GSON.fromJson("{\"fishing\":{\"compactDoubleHookPosition\":\"MIDDLE\"}}", ModConfig.class);
         assertEquals(null, loaded.fishing.compactDoubleHookPosition);
         ModConfig.repairFishingExtras(loaded.fishing);
@@ -113,7 +113,7 @@ class ModConfigMisc5Test {
     @Test
     void theAuctionHighlightsAreOffFromTheStartWithSkyHannisColours() {
         ModConfig.AuctionHouseHelpersCategory a = new ModConfig().inventory.bazaarAuction.auctions;
-        assertFalse(a.highlightAuctions, "bei SkyHanni an, hier aus");
+        assertFalse(a.highlightAuctions, "on in SkyHanni, off here");
         assertFalse(a.highlightUnderbid);
         assertEquals(0x55FF55, ColourText.rgb(a.soldColour, 0), "gruen");
         assertEquals(0xFF5555, ColourText.rgb(a.expiredColour, 0), "rot");
@@ -127,7 +127,7 @@ class ModConfigMisc5Test {
         with(c -> c.inventory.bazaarAuction.auctions.highlightAuctions = true, () -> {
             assertTrue(FeatureGate.auctionHighlights());
             assertTrue(FeatureGate.location());
-            assertFalse(FeatureGate.auctionUnderbid(), "das Kopieren des Preises ist eine andere Funktion");
+            assertFalse(FeatureGate.auctionUnderbid(), "copying the price is a different feature");
         });
         with(c -> c.inventory.bazaarAuction.auctions.highlightUnderbid = true, () -> {
             assertTrue(FeatureGate.auctionHighlights());
@@ -156,9 +156,9 @@ class ModConfigMisc5Test {
     void anAuctionFileFromBeforeGetsTheDefaultColours() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{\"autoCopyUnderbid\":true}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertTrue(loaded.inventory.bazaarAuction.auctions.autoCopyUnderbid, "was in der Datei stand, bleibt");
+        assertTrue(loaded.inventory.bazaarAuction.auctions.autoCopyUnderbid, "what was in the file stays");
         assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.soldColour, 0));
-        assertTrue(loaded.inventory.bazaarAuction.auctions.soldColour.indexOf(':') >= 0, "im Format des Waehlers");
+        assertTrue(loaded.inventory.bazaarAuction.auctions.soldColour.indexOf(':') >= 0, "in the picker's format");
         assertTrue(loaded.inventory.bazaarAuction.auctions.expiredColour.indexOf(':') >= 0);
         assertTrue(loaded.inventory.bazaarAuction.auctions.underbidColour.indexOf(':') >= 0);
     }
@@ -168,10 +168,10 @@ class ModConfigMisc5Test {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"auctions\":{\"soldColour\":null,\"expiredColour\":\"00FF00\",\"underbidColour\":\"???\"}}}",
                 ModConfig.class);
         ModConfig.repairInventory(loaded);
-        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.soldColour, 0), "null ergibt die Vorgabe");
-        assertEquals(0x00FF00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.expiredColour, 0), "ein alter Hexwert bleibt der Wert");
-        assertTrue(loaded.inventory.bazaarAuction.auctions.expiredColour.indexOf(':') >= 0, "und wird fuer den Waehler umgeschrieben");
-        assertEquals(0xFFAA00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.underbidColour, 0), "Unlesbares ergibt die Vorgabe");
+        assertEquals(0x55FF55, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.soldColour, 0), "null results in the default");
+        assertEquals(0x00FF00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.expiredColour, 0), "an old hex value stays the value");
+        assertTrue(loaded.inventory.bazaarAuction.auctions.expiredColour.indexOf(':') >= 0, "and is rewritten for the picker");
+        assertEquals(0xFFAA00, ColourText.rgb(loaded.inventory.bazaarAuction.auctions.underbidColour, 0), "something unreadable results in the default");
     }
 
     // ---- Skill progress ----
@@ -182,7 +182,7 @@ class ModConfigMisc5Test {
         assertTrue(c.skillProgress.hideInActionBar);
         assertFalse(c.skillProgress.enabled);
         with(x -> {
-        }, () -> assertFalse(FeatureGate.hideSkillGain(), "Skill progress aus: nichts wird versteckt"));
+        }, () -> assertFalse(FeatureGate.hideSkillGain(), "Skill progress off: nothing is hidden"));
         with(x -> x.skillProgress.enabled = true, () -> assertTrue(FeatureGate.hideSkillGain()));
         with(x -> {
             x.skillProgress.enabled = true;
@@ -195,13 +195,13 @@ class ModConfigMisc5Test {
         ModConfig c = new ModConfig();
         c.skillProgress.hideInActionBar = false;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
-        assertFalse(again.skillProgress.hideInActionBar, "ein eigenes Nein bleibt");
+        assertFalse(again.skillProgress.hideInActionBar, "an own No stays");
         ModConfig old = ModConfig.GSON.fromJson("{\"skillProgress\":{\"enabled\":true}}", ModConfig.class);
         ModConfig.repairSkillProgress(old);
-        assertTrue(old.skillProgress.hideInActionBar, "eine Datei von vorher kennt den Schalter nicht: die Vorgabe (an) gilt");
+        assertTrue(old.skillProgress.hideInActionBar, "a file from before does not know the switch: the default (on) applies");
     }
 
-    // ---- wie der Editor die Reiter liest ----
+    // ---- how the editor reads the tabs ----
 
     private static final class Ergebnis {
         LinkedHashMap<String, ? extends ProcessedCategory> kategorien;
@@ -234,7 +234,7 @@ class ModConfigMisc5Test {
 
     private static List<String> optionNames(ProcessedCategory category) {
         List<String> names = new ArrayList<>();
-        // Der Name ist ein StructuredText; sein toString() ist "MoulConfigText(text=Name)"
+        // The name is a StructuredText; its toString() is "MoulConfigText(text=Name)"
         for (ProcessedOption o : category.getOptions()) {
             String shown = String.valueOf(o.getName());
             names.add(shown.startsWith("MoulConfigText(text=") && shown.endsWith(")") ? shown.substring("MoulConfigText(text=".length(), shown.length() - 1) : shown);
@@ -244,7 +244,7 @@ class ModConfigMisc5Test {
 
     private static ProcessedOption option(ProcessedCategory category, String name) {
         int at = optionNames(category).indexOf(name);
-        assertTrue(at >= 0, name + " fehlt: " + optionNames(category));
+        assertTrue(at >= 0, name + " is missing: " + optionNames(category));
         return category.getOptions().get(at);
     }
 
@@ -252,7 +252,7 @@ class ModConfigMisc5Test {
         int last = -1;
         for (String name : expected) {
             int at = names.indexOf(name);
-            assertTrue(at > last, name + " steht hinter dem vorigen (Stelle " + at + ", vorige " + last + "): " + names);
+            assertTrue(at > last, name + " comes after the previous one (position " + at + ", previous " + last + "): " + names);
             last = at;
         }
     }
@@ -270,25 +270,25 @@ class ModConfigMisc5Test {
     void fishingHasTheThreeOptionsAndKeepsItsSubTabs() {
         Ergebnis e = verarbeiten();
         ProcessedCategory fishing = nach(e, "ModConfig.fishing");
-        assertNotNull(fishing, "der Reiter Fishing");
+        assertNotNull(fishing, "the Fishing tab");
         assertInOrder(optionNames(fishing), "Fishing", "Shorten Fishing Message", "Compact Double Hook", "Compact Double Hook Position");
         assertEquals("GuiOptionEditorBoolean", option(fishing, "Shorten Fishing Message").getEditor().getClass().getSimpleName());
         assertEquals("GuiOptionEditorBoolean", option(fishing, "Compact Double Hook").getEditor().getClass().getSimpleName());
         ProcessedOption position = option(fishing, "Compact Double Hook Position");
         assertEquals("GuiOptionEditorDropdown", position.getEditor().getClass().getSimpleName());
         assertEquals(ModConfig.CompactDoubleHookPosition.LEFT, position.get());
-        // Die Unterreiter bleiben unter Fishing
+        // The sub-tabs stay under Fishing
         for (String name : new String[] {"FishingCategory.hookDisplay", "FishingCategory.baitDisplay", "FishingCategory.cocoon", "FishingCategory.hotspot"}) {
             ProcessedCategory sub = nach(e, name);
             assertNotNull(sub, name);
-            assertEquals(fishing.getIdentifier(), sub.getParentCategoryId(), name + " haengt unter Fishing");
+            assertEquals(fishing.getIdentifier(), sub.getParentCategoryId(), name + " is under Fishing");
         }
     }
 
     @Test
     void theAuctionHouseHasTheNewOptionsBeforeTheOldOnesInSkyHannisOrder() {
         Ergebnis e = verarbeiten();
-        // Seit 2.11.9 ein Ordner im Unter-Reiter Bazaar / Auction House
+        // Since 2.11.9 a folder in the Bazaar / Auction House sub-tab
         ProcessedCategory auctions = nach(e, "InventoryCategory.bazaarAuction");
         assertNotNull(auctions, "Inventory > Bazaar / Auction House");
         assertInOrder(optionNames(auctions), "Auction house", "Highlight Auctions", "Sold Color", "Expired Color", "Highlight Underbid Auctions", "Underbid Color",
@@ -304,7 +304,7 @@ class ModConfigMisc5Test {
     void skillProgressHasHideInActionBarBeforeAlwaysShow() {
         Ergebnis e = verarbeiten();
         ProcessedCategory skill = nach(e, "ModConfig.skillProgress");
-        assertNotNull(skill, "der Reiter Skill progress");
+        assertNotNull(skill, "the Skill progress tab");
         assertInOrder(optionNames(skill), "Enabled", "Hide in action bar", "Always show");
         assertEquals("GuiOptionEditorBoolean", option(skill, "Hide in action bar").getEditor().getClass().getSimpleName());
         assertEquals(Boolean.TRUE, option(skill, "Hide in action bar").get());

@@ -11,7 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Der Alarm bei "PET DROP!": die Seltenheit kommt aus der Farbe des Namens, und ohne sie wird nicht geraten. */
+/** The alert on "PET DROP!": the rarity comes from the colour of the name, and without it there is no guessing. */
 class RareLootPetRarityTest {
 
     private static List<String> ids(String legacy) {

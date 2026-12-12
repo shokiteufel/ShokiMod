@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Der Compactor verdichtet Rohware in den Säcken zu Enchanted: Das Stück steht als Fund im Kasten, die Rohware geht ab (User 19.11.:
- * "jetzt steht nicht mal mehr Enchanted Coal im Tracker, dabei wird das normale immer in Enchanted umgewandelt").
+ * The Compactor compresses raw goods in the sacks into Enchanted: the piece shows up as a find in the box, the raw goods are deducted (user 19.11.:
+ * "now there isn't even Enchanted Coal in the tracker any more, even though the normal one is always turned into Enchanted").
  */
 class ProfitTrackerAbzugTest {
 
@@ -36,13 +36,13 @@ class ProfitTrackerAbzugTest {
         assertEquals(600, ModConfig.INSTANCE.profit.counts.get("COAL"));
         assertEquals(600, ModConfig.INSTANCE.profit.dayCounts.get("COAL"));
         assertEquals(600, ModConfig.INSTANCE.profit.totalCounts.get("COAL"));
-        // Der Wert des Tages schrumpft anteilig, zum Preis von damals
+        // The value of the day shrinks proportionally, at the price of back then
         assertEquals(7700.0 * 600 / 1000, ModConfig.INSTANCE.profit.dayCoins.get("COAL"), 0.0001);
     }
 
     @Test
     void nothingGoesBelowZero() {
-        // Die Rohware kann aus der Zeit vor dem letzten Reset stammen: dann verschwindet die Zeile, statt ins Minus zu laufen
+        // The raw goods may date from before the last reset: then the line disappears instead of going negative
         setze("COAL", 300, 2300.0);
         ProfitTracker.deduct(Map.of("COAL", 5000));
         assertNull(ModConfig.INSTANCE.profit.counts.get("COAL"));

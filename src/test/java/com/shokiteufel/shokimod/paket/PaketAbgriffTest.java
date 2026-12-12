@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prüft den Abgriff: ein Paket, ein Bündel, fremde Phasen, Fehler bei der Bearbeitung, Fehler im Abonnenten. */
+/** Checks the tap: one packet, one bundle, foreign phases, errors during processing, errors in the subscriber. */
 class PaketAbgriffTest {
     private final List<String> ereignisse = new ArrayList<>();
 
@@ -35,10 +35,10 @@ class PaketAbgriffTest {
         PaketBusTest.PaketA paket = new PaketBusTest.PaketA();
 
         PaketAbgriff.vor(paket, true);
-        ereignisse.add("(Spiel bearbeitet)");
+        ereignisse.add("(game processed)");
         PaketAbgriff.nach(paket);
 
-        assertEquals(List.of("VOR PaketA #1", "(Spiel bearbeitet)", "NACH PaketA #1"), ereignisse);
+        assertEquals(List.of("VOR PaketA #1", "(game processed)", "NACH PaketA #1"), ereignisse);
     }
 
     @Test
@@ -49,14 +49,14 @@ class PaketAbgriffTest {
         ClientboundBundlePacket buendel = new ClientboundBundlePacket(teile);
 
         PaketAbgriff.vor(buendel, true);
-        ereignisse.add("(Spiel bearbeitet)");
+        ereignisse.add("(game processed)");
         PaketAbgriff.nach(buendel);
 
         assertEquals(List.of(
                 "VOR PaketA #1", "VOR PaketB #2", "VOR PaketA #3",
-                "(Spiel bearbeitet)",
+                "(game processed)",
                 "NACH PaketA #1", "NACH PaketB #2", "NACH PaketA #3"), ereignisse,
-                "Das Buendel selbst wird nicht gemeldet, seine Teile einzeln, alle VOR zuerst und alle NACH danach");
+                "The bundle itself is not reported, its parts are reported individually, all VOR first and all NACH afterwards");
         assertEquals(3, PaketBus.laufendeNummer());
     }
 
@@ -80,7 +80,7 @@ class PaketAbgriffTest {
         PaketAbgriff.nach(paket);
 
         assertTrue(ereignisse.isEmpty());
-        assertEquals(0, PaketBus.laufendeNummer(), "ein ungemeldetes Paket bekommt keine Nummer");
+        assertEquals(0, PaketBus.laufendeNummer(), "an unreported packet gets no number");
     }
 
     @Test
@@ -90,7 +90,7 @@ class PaketAbgriffTest {
         PaketBusTest.PaketB zweites = new PaketBusTest.PaketB();
 
         PaketAbgriff.vor(erstes, true);
-        // Das Spiel wirft bei der Bearbeitung: nach() wird nie aufgerufen
+        // The game throws during processing: nach() is never called
         PaketAbgriff.vor(zweites, true);
         PaketAbgriff.nach(zweites);
 
@@ -130,7 +130,7 @@ class PaketAbgriffTest {
         PaketAbgriff.vor(paket, true);
         PaketAbgriff.nach(paket);
 
-        // Ein zweites nach() für dasselbe Paket darf nichts mehr melden: der Abgriff hat alles freigegeben
+        // A second nach() for the same packet must not report anything more: the tap has released everything
         ereignisse.clear();
         PaketAbgriff.nach(paket);
 

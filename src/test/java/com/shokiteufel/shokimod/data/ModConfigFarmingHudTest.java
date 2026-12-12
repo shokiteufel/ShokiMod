@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Farming HUD (Garden > Farming HUD): von Haus aus aus, die Zeilen, speichern und laden, kaputte Dateien, und keine Funktion der 26.3-Umstellung */
+/** Farming HUD (Garden > Farming HUD): off by default, the lines, saving and loading, broken files, and not a feature of the 26.3 switchover */
 class ModConfigFarmingHudTest {
 
     private static void withConfig(java.util.function.Consumer<ModConfig> change, Runnable then) {
@@ -32,7 +32,7 @@ class ModConfigFarmingHudTest {
         assertFalse(c.enabled);
         withConfig(x -> {
         }, () -> {
-            assertFalse(FeatureGate.farmingHud(), "das Zaehlen der Schlaege und das Lesen von Winkel und Tempo");
+            assertFalse(FeatureGate.farmingHud(), "the counting of hits and the reading of angle and speed");
             assertFalse(SafariHud.Panel.FARMING_HUD.visible());
         });
     }
@@ -45,13 +45,13 @@ class ModConfigFarmingHudTest {
         assertTrue(c.showBps);
         assertFalse(c.showBlocks);
         assertFalse(c.showSpeed);
-        assertTrue(c.onlyWithTool, "nur mit einem Farming-Werkzeug, wie bei SkyHanni");
+        assertTrue(c.onlyWithTool, "only with a farming tool, as in SkyHanni");
         assertEquals(2, c.decimals);
         assertEquals(5, c.bpsSeconds);
         assertEquals(ModConfig.HudArrangement.STACKED, c.arrangement);
     }
 
-    /** Die Karte der Tab-Liste auf einen Wert stellen, solange die Prüfung läuft */
+    /** Set the tab list's map to a value while the check is running */
     private static void inArea(String map, Runnable then) {
         String saved = GameState.Server.map;
         try {
@@ -69,9 +69,9 @@ class ModConfigFarmingHudTest {
             c.garden.farmingHud.onlyWithTool = false;
         }, () -> {
             assertTrue(FeatureGate.farmingHud());
-            assertTrue(FeatureGate.location(), "der Garden kommt aus der Tab-Liste: sie muss mitgelesen werden");
-            inArea("Garden", () -> assertTrue(SafariHud.Panel.FARMING_HUD.visible(), "im Garden steht der Kasten"));
-            inArea("Hub", () -> assertFalse(SafariHud.Panel.FARMING_HUD.visible(), "ausserhalb des Gartens nicht"));
+            assertTrue(FeatureGate.location(), "the Garden comes from the tab list: it has to be read");
+            inArea("Garden", () -> assertTrue(SafariHud.Panel.FARMING_HUD.visible(), "in the Garden the box is shown"));
+            inArea("Hub", () -> assertFalse(SafariHud.Panel.FARMING_HUD.visible(), "not outside the Garden"));
         });
     }
 
@@ -122,7 +122,7 @@ class ModConfigFarmingHudTest {
     @Test
     void anExplicitNullBlockIsRepairedOnLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"farmingHud\":null}}", ModConfig.class);
-        assertTrue(ModConfig.repairGardenTools(loaded.garden), "etwas wurde zurechtgerueckt: zu speichern");
+        assertTrue(ModConfig.repairGardenTools(loaded.garden), "something was corrected: needs saving");
         assertNotNull(loaded.garden.farmingHud);
         assertEquals(5, loaded.garden.farmingHud.bpsSeconds);
     }
@@ -148,12 +148,12 @@ class ModConfigFarmingHudTest {
         assertEquals(0.0f, c.garden.farmingHud.hudAlpha);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListsOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.GardenCategory.class.getField("farmingHud");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Farming HUD gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Farming HUD does not belong to 26.3: it must not disappear with the switch");
         assertFalse(Update263Scope.optionFields().contains(field));
     }
 
@@ -164,7 +164,7 @@ class ModConfigFarmingHudTest {
             c.garden.farmingHud.onlyWithTool = false;
             c.update263.enabled = false;
         }, () -> {
-            assertTrue(FeatureGate.farmingHud(), "mit dem 26.3-Schalter aus bleibt das Farming HUD an");
+            assertTrue(FeatureGate.farmingHud(), "with the 26.3 switch off, the Farming HUD stays on");
             inArea("Garden", () -> assertTrue(SafariHud.Panel.FARMING_HUD.visible()));
         });
     }

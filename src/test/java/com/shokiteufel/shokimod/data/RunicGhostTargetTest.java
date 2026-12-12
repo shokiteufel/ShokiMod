@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Runic Ghosts der Mist: Leben wie im Mitschnitt von Schiggy (09.11.) und die Schalter. */
+/** The Runic Ghosts of the Mist: health as in Schiggy's recording (09.11.) and the switches. */
 class RunicGhostTargetTest {
 
     @BeforeEach
@@ -17,12 +17,12 @@ class RunicGhostTargetTest {
 
     @Test
     void aRunicGhostIsTheOneWithMoreThanAnAverageGhostsHealth() {
-        // Mitschnitt: ein gewöhnlicher Ghost 1.000.000, die drei Runic 4.000.000
+        // Recording: an ordinary Ghost 1,000,000, the three Runic ones 4,000,000
         assertTrue(RunicGhostTarget.isRunicHealth(4_000_000f));
         assertFalse(RunicGhostTarget.isRunicHealth(1_000_000f));
-        assertFalse(RunicGhostTarget.isRunicHealth(250_000f), "ein angeschlagener gewoehnlicher Ghost ist keiner");
+        assertFalse(RunicGhostTarget.isRunicHealth(250_000f), "a damaged ordinary Ghost is not one");
         assertFalse(RunicGhostTarget.isRunicHealth(0f));
-        assertFalse(RunicGhostTarget.isRunicHealth(1_500_000f), "die Grenze selbst gehoert nicht dazu");
+        assertFalse(RunicGhostTarget.isRunicHealth(1_500_000f), "the limit itself is not included");
         assertTrue(RunicGhostTarget.isRunicHealth(1_500_001f));
     }
 
@@ -48,7 +48,7 @@ class RunicGhostTargetTest {
     void outsideSkyblockNothingIsScannedEvenWhenSwitchedOn() {
         ModConfig.INSTANCE.ikohS.mist.runicGhosts = true;
         assertTrue(RunicGhostTarget.enabled());
-        // GameState.Server steht in der Prüfung nicht auf SkyBlock: der Durchgang durch die Mobs bleibt aus
+        // GameState.Server is not on SkyBlock in the check: the pass through the mobs stays off
         assertEquals(GameState.Server.isSkyblock(), RunicGhostTarget.scanning());
     }
 
@@ -64,22 +64,22 @@ class RunicGhostTargetTest {
         ModConfig.INSTANCE.ikohS.mist.runicGhostsBox = true;
         assertTrue(RunicGhostTarget.INSTANCE.tracer());
         assertTrue(RunicGhostTarget.INSTANCE.box());
-        assertFalse(RunicGhostTarget.INSTANCE.nameplate(), "ein Ghost hat kein Namensschild");
+        assertFalse(RunicGhostTarget.INSTANCE.nameplate(), "a Ghost has no nameplate");
     }
 
     @Test
     void ghostsStayInvisibleUntilTheSwitchIsOn() {
-        assertFalse(ModConfig.INSTANCE.ikohS.mist.showGhosts, "von Haus aus aus");
+        assertFalse(ModConfig.INSTANCE.ikohS.mist.showGhosts, "off by default");
         assertFalse(RunicGhostTarget.showGhosts("entity.minecraft.creeper"));
     }
 
     @Test
     void theShowGhostsSwitchOnlyEverConcernsCreepersAndOnlyInSkyblock() {
         ModConfig.INSTANCE.ikohS.mist.showGhosts = true;
-        assertFalse(RunicGhostTarget.showGhosts("entity.minecraft.zombie"), "kein anderes unsichtbares Wesen wird sichtbar");
-        assertFalse(RunicGhostTarget.showGhosts("entity.minecraft.armor_stand"), "Ruestungsstaender sind absichtlich unsichtbar");
+        assertFalse(RunicGhostTarget.showGhosts("entity.minecraft.zombie"), "no other invisible entity becomes visible");
+        assertFalse(RunicGhostTarget.showGhosts("entity.minecraft.armor_stand"), "armor stands are invisible on purpose");
         assertFalse(RunicGhostTarget.showGhosts(null));
-        // In der Prüfung steht GameState.Server nicht auf SkyBlock: draussen bleibt alles, wie der Server es will
+        // In the check GameState.Server is not on SkyBlock: outside everything stays the way the server wants it
         assertEquals(GameState.Server.isSkyblock(), RunicGhostTarget.showGhosts("entity.minecraft.creeper"));
     }
 

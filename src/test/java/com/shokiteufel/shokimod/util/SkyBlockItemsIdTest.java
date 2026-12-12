@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Die Kennung aus den eigenen Daten eines Stapels: jede Sorte, die ihre Kennung neben dem Feld "id" trägt, und das Gemerkte je
- * Datenobjekt (es wird je Objekt einmal kopiert und gelesen statt bei jeder Frage).
+ * The ID from a stack's own data: every kind that carries its ID next to the "id" field, and what is remembered per
+ * data object (it is copied and read once per object instead of on every query).
  */
 class SkyBlockItemsIdTest {
 
@@ -30,7 +30,7 @@ class SkyBlockItemsIdTest {
         return tag;
     }
 
-    // ------------------------------------------------------------------ die Kennung selbst
+    // ------------------------------------------------------------------ the ID itself
 
     @Test
     void einGewoehnlichesItemTraegtSeineKennungImFeldId() {
@@ -59,7 +59,7 @@ class SkyBlockItemsIdTest {
         CompoundTag zwei = mit(mit(tag("ENCHANTED_BOOK"), "enchantments", "sharpness", 6), "enchantments", "growth", 5);
         assertEquals("ENCHANTED_BOOK", SkyBlockItems.idFromTag(zwei));
         assertEquals("ENCHANTED_BOOK", SkyBlockItems.idFromTag(mit(tag("ENCHANTED_BOOK"), "enchantments", "sharpness", 0)));
-        // Die Stufe steht als Text statt als Zahl: nicht lesbar, also Stufe 0
+        // The level is stored as text instead of a number: not readable, so level 0
         CompoundTag text = tag("ENCHANTED_BOOK");
         CompoundTag unter = new CompoundTag();
         unter.putString("sharpness", "6");
@@ -101,7 +101,7 @@ class SkyBlockItemsIdTest {
         ohneArt.putString("petInfo", "{\"tier\":\"EPIC\"}");
         assertEquals("PET", SkyBlockItems.idFromTag(ohneArt));
 
-        // Ohne Seltenheit zählt die gewöhnliche, eine unbekannte ebenso
+        // Without a rarity the common one counts, an unknown one likewise
         CompoundTag ohneStufe = tag("PET");
         ohneStufe.putString("petInfo", "{\"type\":\"BEE\"}");
         assertEquals("BEE;0", SkyBlockItems.idFromTag(ohneStufe));
@@ -147,7 +147,7 @@ class SkyBlockItemsIdTest {
         assertEquals("WATER_BOTTLE", SkyBlockItems.idFromTag(tag("POTION")));
     }
 
-    // ------------------------------------------------------------------ gemerkt je Datenobjekt
+    // ------------------------------------------------------------------ remembered per data object
 
     @Test
     void dieUuidKommtAusDenselbenDaten() {
@@ -155,12 +155,12 @@ class SkyBlockItemsIdTest {
         tag.putString("uuid", "0c9b0c4e-1111-2222-3333-444455556666");
         CustomData data = CustomData.of(tag);
         assertEquals("0c9b0c4e-1111-2222-3333-444455556666", SkyBlockItems.uuidOf(data));
-        // Wie vorher: dasselbe, was ein Blick in die Kopie lieferte
+        // As before: the same as what a look into the copy returned
         assertEquals(data.copyTag().getStringOr("uuid", ""), SkyBlockItems.uuidOf(data));
         assertEquals("", SkyBlockItems.uuidOf(CustomData.of(tag("ENCHANTED_DIAMOND"))));
         assertEquals("", SkyBlockItems.uuidOf(CustomData.of(new CompoundTag())));
         assertEquals("", SkyBlockItems.uuidOf(null));
-        // Auch ohne Kennung steht die uuid da (gefragt wird sie nur mit Kennung, gelesen wird sie wie zuvor unabhängig davon)
+        // Even without an ID the uuid is there (it is only asked for with an ID, it is read independently of it as before)
         CompoundTag nurUuid = new CompoundTag();
         nurUuid.putString("uuid", "abc");
         assertEquals("abc", SkyBlockItems.uuidOf(CustomData.of(nurUuid)));
@@ -168,8 +168,8 @@ class SkyBlockItemsIdTest {
 
     @Test
     void jedesDatenobjektBehaeltSeineEigenenAngabenAuchWennMehrDaSindAlsPlaetze() {
-        // Dreimal so viele Objekte wie Plätze: sie verdrängen einander, und jedes muss trotzdem seine eigene Kennung liefern.
-        // Zwei Objekte mit gleichem Inhalt (equals) sind dabei, damit auffiele, wenn nach Gleichheit statt nach Identität gesucht würde
+        // Three times as many objects as slots: they evict each other, and each one still has to return its own ID.
+        // Two objects with the same content (equals) are among them, so that it would show if the lookup went by equality instead of identity
         List<CustomData> daten = new ArrayList<>();
         List<String> kennungen = new ArrayList<>();
         List<String> uuids = new ArrayList<>();
@@ -204,12 +204,12 @@ class SkyBlockItemsIdTest {
         for (int runde = 0; runde < 3; runde++) {
             for (int i = 0; i < daten.size(); i++) {
                 CustomData data = daten.get(i);
-                assertEquals(kennungen.get(i), SkyBlockItems.idFromTag(data.copyTag()), "der Weg davor, Objekt " + i);
-                assertEquals(kennungen.get(i), SkyBlockItems.idOf(data), "Kennung, Objekt " + i);
-                assertEquals(uuids.get(i), SkyBlockItems.uuidOf(data), "uuid, Objekt " + i);
-                // Zweimal hintereinander: einmal frisch gelesen, einmal aus dem Gemerkten
-                assertEquals(kennungen.get(i), SkyBlockItems.idOf(data), "Kennung aus dem Gemerkten, Objekt " + i);
-                assertEquals(uuids.get(i), SkyBlockItems.uuidOf(data), "uuid aus dem Gemerkten, Objekt " + i);
+                assertEquals(kennungen.get(i), SkyBlockItems.idFromTag(data.copyTag()), "the way before, object " + i);
+                assertEquals(kennungen.get(i), SkyBlockItems.idOf(data), "ID, object " + i);
+                assertEquals(uuids.get(i), SkyBlockItems.uuidOf(data), "uuid, object " + i);
+                // Twice in a row: once freshly read, once from what is remembered
+                assertEquals(kennungen.get(i), SkyBlockItems.idOf(data), "ID from what is remembered, object " + i);
+                assertEquals(uuids.get(i), SkyBlockItems.uuidOf(data), "uuid from what is remembered, object " + i);
             }
         }
     }

@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Einsprung von Custom icons (2.11.11). Er lässt sich im Test nicht anwenden - hier steht, was ohne Spiel prüfbar ist: Gibt es die Methode und den Aufruf in den echten Klassen von
- * 26.3 noch genau so, passt die Beschreibung im Mixin dazu, gibt es die Gegenstände, die erkannt und gezeichnet werden, und steht die Datei in einer Konfiguration, die nicht zwingend ist.
+ * The injection of Custom icons (2.11.11). It cannot be applied in the test - this covers what can be checked without the game: Do the method and the call still exist exactly like this in the real
+ * classes of 26.3, does the description in the mixin match them, do the items that are recognized and drawn exist, and is the file listed in a configuration that is not mandatory.
  */
 class BazaarIconsMixinTest {
 
@@ -43,15 +43,15 @@ class BazaarIconsMixinTest {
     @Test
     void theHookChangesTheFirstValueOfTheItemCallAndIsNotRequired() throws Exception {
         Method handler = BazaarIconsMixin.class.getDeclaredMethod("shokimod$customIcon", ItemStack.class);
-        assertEquals(ItemStack.class, handler.getReturnType(), "es gibt den Gegenstand zurueck, der gezeichnet wird");
+        assertEquals(ItemStack.class, handler.getReturnType(), "it returns the item that gets drawn");
         ModifyArg modify = handler.getAnnotation(ModifyArg.class);
         assertNotNull(modify);
         assertArrayEquals(new String[] {METHOD}, modify.method());
-        assertEquals(0, modify.index(), "der Gegenstand ist der erste Wert des Aufrufs");
+        assertEquals(0, modify.index(), "the item is the first value of the call");
         At at = modify.at();
         assertEquals("INVOKE", at.value());
         assertEquals(CALL, at.target());
-        assertEquals(0, modify.require(), "ohne diese Stelle soll nichts passieren, nicht der Start abbrechen");
+        assertEquals(0, modify.require(), "without this spot nothing should happen, rather than the launch aborting");
     }
 
     @Test
@@ -63,7 +63,7 @@ class BazaarIconsMixinTest {
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = BazaarIconsMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -71,7 +71,7 @@ class BazaarIconsMixinTest {
     @Test
     void theConfigListsTheClassAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-symbole.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the launch");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean listed = false;
@@ -95,7 +95,7 @@ class BazaarIconsMixinTest {
     @Test
     void theMainConfigStaysAsItWasSoThatThisMixinCannotBreakTheStart() throws Exception {
         for (JsonElement name : read("shokimod.mixins.json").getAsJsonArray("client")) {
-            assertFalse(name.getAsString().startsWith("BazaarIcons"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().startsWith("BazaarIcons"), "not in the mandatory configuration");
         }
     }
 }

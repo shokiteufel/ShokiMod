@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Hook display, Bait display und Cocoon settings (2.4.10): von Haus aus aus, und eine Datei von vorher oder von Hand beschädigt
- * wird beim Laden zurechtgerückt.
+ * Fishing > Hook display, Bait display and Cocoon settings (2.4.10): off by default, and a file from before or damaged by hand
+ * is corrected on loading.
  */
 class ModConfigFishingExtrasTest {
 
@@ -32,7 +32,7 @@ class ModConfigFishingExtrasTest {
         assertEquals("&c&l!!!", h.customAlertText);
         assertEquals(0f, h.customReelInTime);
         assertTrue(h.hideArmorStand);
-        assertEquals(0f, h.hudAlpha, "nur die Schrift, kein Untergrund");
+        assertEquals(0f, h.hudAlpha, "only the text, no background");
         assertTrue(new ModConfig().fishing.baitDisplay.showIcon);
     }
 
@@ -52,11 +52,11 @@ class ModConfigFishingExtrasTest {
                 + "\"cocoon\":{\"bannerDesign\":null,\"soundFile\":null,\"warnPicks\":null,\"sharePicks\":{\"Yeti\":null,\"Thunder\":true}}}}", ModConfig.class);
         ModConfig.repairFishingExtras(loaded.fishing);
         assertEquals("&c&l!!!", loaded.fishing.hookDisplay.customAlertText);
-        assertEquals(1f, loaded.fishing.hookDisplay.customReelInTime, "die Obergrenze des Reglers");
+        assertEquals(1f, loaded.fishing.hookDisplay.customReelInTime, "the slider's upper limit");
         assertEquals(BannerDesign.ALERT_BAND, loaded.fishing.cocoon.bannerDesign);
         assertEquals("", loaded.fishing.cocoon.soundFile);
         assertNotNull(loaded.fishing.cocoon.warnPicks);
-        assertFalse(loaded.fishing.cocoon.sharePicks.containsKey("Yeti"), "ein Eintrag ohne Wert faellt weg");
+        assertFalse(loaded.fishing.cocoon.sharePicks.containsKey("Yeti"), "an entry without a value is dropped");
         assertEquals(Boolean.TRUE, loaded.fishing.cocoon.sharePicks.get("Thunder"));
     }
 

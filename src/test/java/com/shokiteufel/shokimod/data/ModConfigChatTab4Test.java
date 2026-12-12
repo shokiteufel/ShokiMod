@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4): Player Messages und Translator - von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Werte (unbekannte Teile, doppelte, ein Sprachcode,
- * der keiner ist), und was die Schalter in den Chat-Weg und den Ort einschaltet.
+ * Chat (part 4): Player Messages and Translator - off by default, saving and loading, a file from before, broken values (unknown parts, duplicates, a language code
+ * that is none), and what the switches turn on in the chat path and the location.
  */
 class ModConfigChatTab4Test {
 
@@ -42,7 +42,7 @@ class ModConfigChatTab4Test {
         }
     }
 
-    // ---- von Haus aus ----
+    // ---- by default ----
 
     @Test
     void everythingIsOffFromTheStartEvenWhereSkyHanniHasItOn() throws Exception {
@@ -50,15 +50,15 @@ class ModConfigChatTab4Test {
         List<Field> player = booleans(PlayerMessagesCategory.class);
         assertEquals(7, player.size(), "Enable Chat Formatting, Hide Level Brackets, Level Color As Name, Player Rank Hider, Ignore YouTube Rank, Chat Filter, Same Chat Color");
         for (Field f : player) assertFalse(f.getBoolean(c.chatTab.playerMessages), "Player Messages: " + f.getName());
-        assertFalse(c.chatTab.playerMessages.sameChatColor, "Same Chat Color steht bei SkyHanni auf an - hier aus");
-        assertFalse(c.chatTab.translator.translateOnClick, "der Uebersetzer schickt Text ins Netz: von Haus aus aus");
+        assertFalse(c.chatTab.playerMessages.sameChatColor, "Same Chat Color is on in SkyHanni - off here");
+        assertFalse(c.chatTab.translator.translateOnClick, "the translator sends text over the network: off by default");
         assertEquals(1, booleans(TranslatorCategory.class).size());
         assertFalse(c.chatTab.playerMessages.any());
         withConfig(x -> {
         }, () -> {
             assertFalse(FeatureGate.chatPlayerMessages());
             assertFalse(FeatureGate.chatTranslator());
-            assertFalse(FeatureGate.chatFilters(), "keiner der neuen Schalter greift in den Chat-Weg ein");
+            assertFalse(FeatureGate.chatFilters(), "none of the new switches hooks into the chat path");
         });
     }
 
@@ -68,7 +68,7 @@ class ModConfigChatTab4Test {
         assertEquals(List.of(MessagePart.SKYBLOCK_LEVEL, MessagePart.PRIVATE_ISLAND_RANK, MessagePart.PRIVATE_ISLAND_GUEST, MessagePart.PLAYER_NAME, MessagePart.GUILD_RANK,
                 MessagePart.EMBLEM), c.chatTab.playerMessages.partsOrder);
         assertEquals(TranslatableLanguage.ENGLISH, c.chatTab.translator.languageName);
-        assertEquals("", c.chatTab.translator.languageCode, "bei SkyHanni 'en'; hier leer, damit die Auswahl zaehlt");
+        assertEquals("", c.chatTab.translator.languageCode, "'en' in SkyHanni; empty here so that the selection counts");
         assertEquals("en", c.chatTab.translator.targetCode());
     }
 
@@ -83,7 +83,7 @@ class ModConfigChatTab4Test {
         assertTrue(p.partsOrder.contains(MessagePart.MODE_IRONMAN));
     }
 
-    // ---- speichern und laden ----
+    // ---- saving and loading ----
 
     @Test
     void theChoicesSurviveSavingAndLoading() {
@@ -119,7 +119,7 @@ class ModConfigChatTab4Test {
                 "\"SKYBLOCK_LEVEL\"", "\"EMBLEM\"", "\"ENGLISH\""}) {
             assertTrue(json.contains(key), key);
         }
-        // Der Infotext und der Knopf werden nicht gespeichert
+        // The info text and the button are not saved
         assertFalse(json.contains("\"langCodesUrl\""));
         assertFalse(json.contains("\"about\""));
     }
@@ -149,7 +149,7 @@ class ModConfigChatTab4Test {
         assertNotNull(empty.chatTab.translator);
     }
 
-    // ---- kaputte Werte ----
+    // ---- broken values ----
 
     private static List<MessagePart> partsFromFile(String listJson) {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"chatTab\":{\"playerMessages\":{\"partsOrder\":" + listJson + "}}}", ModConfig.class);
@@ -160,7 +160,7 @@ class ModConfigChatTab4Test {
     @Test
     void unknownPartsAndDoublesFallOutAndTheOrderOfTheRestStays() {
         assertEquals(List.of(MessagePart.EMBLEM, MessagePart.PLAYER_NAME), partsFromFile("[\"EMBLEM\",\"NOPE\",\"EMBLEM\",\"PLAYER_NAME\",null]"));
-        // Das Bingo-Teil von SkyHanni gibt es hier nicht: ein Name aus einer fremden Datei fällt weg
+        // SkyHanni's Bingo part does not exist here: a name from a foreign file is dropped
         assertEquals(List.of(MessagePart.PLAYER_NAME, MessagePart.GUILD_RANK), partsFromFile("[\"PLAYER_NAME\",\"BINGO_LEVEL\",\"GUILD_RANK\"]"));
     }
 
@@ -205,10 +205,10 @@ class ModConfigChatTab4Test {
         t = translatorFromFile("{\"languageName\":\"FRENCH\",\"languageCode\":\"  zh-CN \"}");
         assertEquals(TranslatableLanguage.FRENCH, t.languageName);
         assertEquals("zh-CN", t.languageCode);
-        assertEquals("zh-CN", t.targetCode(), "das Feld gewinnt");
+        assertEquals("zh-CN", t.targetCode(), "the field wins");
     }
 
-    // ---- die Schalter melden sich an ----
+    // ---- the switches register ----
 
     @Test
     void theSwitchesThatChangeALineTurnOnTheChatPathAndTheLocationReader() {
@@ -217,9 +217,9 @@ class ModConfigChatTab4Test {
         for (int i = 0; i < on.size(); i++) {
             int index = i;
             withConfig(on.get(i), () -> {
-                assertTrue(FeatureGate.chatFilters(), "Schalter " + index + " schaltet den Chat-Weg ein");
-                assertTrue(FeatureGate.chatFiltersLocation(), "Schalter " + index + " braucht den Ort");
-                assertTrue(FeatureGate.location(), "Schalter " + index + " liest die Tab-Liste");
+                assertTrue(FeatureGate.chatFilters(), "Switch " + index + " switches the chat path on");
+                assertTrue(FeatureGate.chatFiltersLocation(), "Switch " + index + " needs the location");
+                assertTrue(FeatureGate.location(), "Switch " + index + " reads the tab list");
             });
         }
         withConfig(c -> c.chatTab.playerMessages.enable = true, () -> {
@@ -239,15 +239,15 @@ class ModConfigChatTab4Test {
         for (int i = 0; i < alone.size(); i++) {
             int index = i;
             withConfig(alone.get(i), () -> {
-                assertFalse(FeatureGate.chatPlayerMessages(), "Unterschalter " + index + " wirkt erst mit Enable Chat Formatting");
-                assertFalse(FeatureGate.chatFilters(), "Unterschalter " + index);
+                assertFalse(FeatureGate.chatPlayerMessages(), "Sub-switch " + index + " only takes effect with Enable Chat Formatting");
+                assertFalse(FeatureGate.chatFilters(), "Sub-switch " + index);
             });
         }
     }
 
     @Test
     void theButtonHasARunnableFromTheStart() {
-        // Das Fenster ruft den Knopf, ohne zu fragen, ob er gesetzt ist
+        // The window calls the button without asking whether it is set
         assertNotNull(new ModConfig().chatTab.translator.langCodesUrl);
         new ModConfig().chatTab.translator.langCodesUrl.run();
     }

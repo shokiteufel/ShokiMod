@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Nach dem Betreten gilt der Chat "All", bis Hypixel etwas anderes meldet - und ein bekannter Chat bleibt, wenn das Betreten noch einmal kommt. */
+/** After joining, the chat counts as "All" until Hypixel reports something else - and a known chat stays when joining happens again. */
 class ChatChannelTrackerAssumeAllTest {
 
     private static final long NOW = 1_000_000L;
@@ -40,7 +40,7 @@ class ChatChannelTrackerAssumeAllTest {
         ChatChannelTracker tracker = new ChatChannelTracker();
         tracker.onLine("You are now in the GUILD channel", NOW);
         tracker.assumeAllIfUnknown();
-        assertEquals(ChatChannel.GUILD, tracker.channel(), "ein Serverwechsel darf den Chat nicht auf All zuruecksetzen");
+        assertEquals(ChatChannel.GUILD, tracker.channel(), "a server switch must not reset the chat to All");
     }
 
     @Test

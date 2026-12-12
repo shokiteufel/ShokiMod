@@ -30,9 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water, der Nebel: Die Einsprünge lassen sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer
- * neuen Fassung als Erstes bricht: Gibt es die beiden Methoden in Minecraft noch genau so (auf 26.3 liefert {@code getBaseColor} einen {@code Vector3fc}, bei NoammAddons' 26.1.2 war es noch
- * ein {@code int}), passt die Beschreibung in den Mixins dazu, und steht die Klasse in einer Konfiguration, die nicht zwingend ist. Dass sie im laufenden Client greifen, ist damit NICHT gezeigt.
+ * Fishing > Lava fishing > Lava to Water, the fog: The injections cannot be applied in the test (the game has to be running for that) - this covers what can be checked without the game and what
+ * breaks first with a new version: Do the two methods in Minecraft still exist exactly like this (on 26.3 {@code getBaseColor} returns a {@code Vector3fc}, in NoammAddons' 26.1.2 it was still
+ * an {@code int}), does the description in the mixins match them, and is the class listed in a configuration that is not mandatory. That they take effect in the running client is NOT shown by this.
  */
 class LavaFogEnvironmentMixinTest {
 
@@ -61,7 +61,7 @@ class LavaFogEnvironmentMixinTest {
     @Test
     void getBaseColorExistsInMinecraftAndReturnsAVectorNotAnInt() throws Exception {
         Method target = LavaFogEnvironment.class.getMethod("getBaseColor", ClientLevel.class, Camera.class, int.class, float.class);
-        assertEquals(Vector3fc.class, target.getReturnType(), "auf 26.3 ein Vector3fc - ein int-Einsprung wie bei Noamms 26.1.2 griffe hier nicht");
+        assertEquals(Vector3fc.class, target.getReturnType(), "on 26.3 a Vector3fc - an int injection like in Noamm's 26.1.2 would not take effect here");
         assertEquals(BASE_COLOR, descriptor(target));
     }
 
@@ -70,10 +70,10 @@ class LavaFogEnvironmentMixinTest {
         Inject inject = hideFog().getAnnotation(Inject.class);
         assertNotNull(inject);
         assertArrayEquals(new String[] {SETUP_FOG}, inject.method());
-        assertEquals(0, inject.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
-        assertTrue(inject.cancellable(), "der Lava-Nebel wird ersetzt, nicht ergaenzt");
+        assertEquals(0, inject.require(), "without this method nothing should happen, rather than the launch aborting");
+        assertTrue(inject.cancellable(), "the lava fog is replaced, not supplemented");
         At at = inject.at()[0];
-        assertEquals("HEAD", at.value(), "vor dem Lava-Nebel, der sonst gesetzt wuerde");
+        assertEquals("HEAD", at.value(), "before the lava fog that would otherwise be set");
     }
 
     @Test
@@ -82,21 +82,21 @@ class LavaFogEnvironmentMixinTest {
         assertNotNull(inject);
         assertArrayEquals(new String[] {BASE_COLOR}, inject.method());
         assertEquals(0, inject.require());
-        assertTrue(inject.cancellable(), "die Farbe von Lava wird ersetzt");
+        assertTrue(inject.cancellable(), "the color of lava is replaced");
         assertEquals("HEAD", inject.at()[0].value());
     }
 
     @Test
     void theMixinTargetsLavaFogEnvironment() throws Exception {
-        // @Mixin steht nur in der Klassendatei, nicht zur Laufzeit lesbar: also die Klassendatei selbst ansehen
+        // @Mixin is only in the class file, not readable at runtime: so look at the class file itself
         byte[] bytes;
         try (InputStream in = LavaFogEnvironmentMixin.class.getResourceAsStream("LavaFogEnvironmentMixin.class")) {
             assertNotNull(in);
             bytes = in.readAllBytes();
         }
         String text = new String(bytes, StandardCharsets.ISO_8859_1);
-        assertTrue(text.contains("Lorg/spongepowered/asm/mixin/Mixin;"), "die Klasse ist ein Mixin");
-        assertTrue(text.contains("Lnet/minecraft/client/renderer/fog/environment/LavaFogEnvironment;"), "mit dem Lava-Nebel als Ziel");
+        assertTrue(text.contains("Lorg/spongepowered/asm/mixin/Mixin;"), "the class is a mixin");
+        assertTrue(text.contains("Lnet/minecraft/client/renderer/fog/environment/LavaFogEnvironment;"), "with the lava fog as the target");
     }
 
     @Test
@@ -109,7 +109,7 @@ class LavaFogEnvironmentMixinTest {
         assertFalse(config.get("required").getAsBoolean());
         boolean listed = false;
         for (JsonElement name : config.getAsJsonArray("client")) listed |= name.getAsString().equals("LavaFogEnvironmentMixin");
-        assertTrue(listed, "LavaFogEnvironmentMixin steht in der nicht zwingenden Konfiguration");
+        assertTrue(listed, "LavaFogEnvironmentMixin is listed in the non-mandatory configuration");
     }
 
     @Test
@@ -120,7 +120,7 @@ class LavaFogEnvironmentMixinTest {
             main = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
         for (JsonElement name : main.getAsJsonArray("client")) {
-            assertFalse(name.getAsString().equals("LavaFogEnvironmentMixin"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().equals("LavaFogEnvironmentMixin"), "not in the mandatory configuration");
         }
     }
 }

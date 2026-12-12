@@ -10,12 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4) > Translator: die Adresse der Anfrage und das Lesen der Antwort. Hier gibt es KEINEN Netzzugriff: Die Antworten sind selbst gebaut, nach der Form, die
- * {@code GoogleTranslator} von SkyHanni liest ({@code sentences} mit {@code trans}, dazu {@code src}).
+ * Chat (part 4) > Translator: the address of the request and the reading of the reply. There is NO network access here: the replies are built by hand, after the form that
+ * SkyHanni's {@code GoogleTranslator} reads ({@code sentences} with {@code trans}, plus {@code src}).
  */
 class GoogleTranslateTest {
 
-    // ---- die Adresse ----
+    // ---- the address ----
 
     @Test
     void theAddressHasTheShapeOfSkyHanni() {
@@ -29,7 +29,7 @@ class GoogleTranslateTest {
         assertEquals("https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=auto&tl=en&q=Tsch%C3%BC%C3%9F+%26+mehr%3F+50%25+%3D+ok+%231&dj=1",
                 GoogleTranslate.buildUrl("Tschüß & mehr? 50% = ok #1", "en", "auto"));
         assertTrue(GoogleTranslate.buildUrl("日本語", "en", "auto").contains("q=%E6%97%A5%E6%9C%AC%E8%AA%9E&"));
-        // Ein Satz mit Anführungszeichen und Zeilenumbruch
+        // A sentence with quotation marks and a line break
         String url = GoogleTranslate.buildUrl("say \"hi\"\nplease", "en", "auto");
         assertTrue(url.contains("q=say+%22hi%22%0Aplease&"), url);
     }
@@ -38,7 +38,7 @@ class GoogleTranslateTest {
     void theTextCannotAddParametersToTheRequest() {
         String url = GoogleTranslate.buildUrl("x&tl=fr&sl=de&q=evil", "en", "auto");
         assertNotNull(url);
-        // Genau ein &q=, ein &tl= und ein &sl=: alles, was im Text steht, ist in Prozentzeichen verpackt
+        // Exactly one &q=, one &tl= and one &sl=: everything in the text is wrapped in percent encoding
         assertEquals(1, count(url, "&q="));
         assertEquals(1, count(url, "&tl="));
         assertEquals(1, count(url, "&sl="));
@@ -68,7 +68,7 @@ class GoogleTranslateTest {
         assertNull(GoogleTranslate.buildUrl(null, "en", "auto"));
     }
 
-    // ---- die Antwort ----
+    // ---- the reply ----
 
     @Test
     void severalSentencesAreJoined() {
@@ -82,7 +82,7 @@ class GoogleTranslateTest {
 
     @Test
     void anEntryWithoutATranslationIsSkipped() {
-        // Bei Sprachen mit anderer Schrift kommt ein Eintrag mit der Umschrift
+        // For languages with a different script there is an entry with the transliteration
         GoogleTranslate.Result r = GoogleTranslate.parse("{\"sentences\":[{\"trans\":\"Привет\",\"orig\":\"Hallo\",\"backend\":2},{\"src_translit\":\"Privet\"}],\"src\":\"de\"}");
         assertNotNull(r);
         assertEquals("Привет", r.translation());

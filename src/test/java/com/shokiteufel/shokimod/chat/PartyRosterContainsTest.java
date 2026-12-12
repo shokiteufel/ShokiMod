@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Odin > Hide Players > Only party members fragt die Party, wer drin ist */
+/** Odin > Hide Players > Only party members asks the party who is in it */
 class PartyRosterContainsTest {
 
     private static final String SELF = "Me";
@@ -28,7 +28,7 @@ class PartyRosterContainsTest {
     void someoneWhoIsNotInThePartyIsNotFound() {
         PartyRoster r = with("[VIP] Second joined the party.");
         assertFalse(r.contains("Stranger"));
-        assertFalse(r.contains("Secon"), "ein Name ist kein Teilwort");
+        assertFalse(r.contains("Secon"), "a name is not a partial word");
     }
 
     @Test

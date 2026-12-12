@@ -22,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Estimated Item Value (2.4.18): der Rechner mit erfundenen Preisen und Tabellen. */
+/** Estimated Item Value (2.4.18): the calculator with made-up prices and tables. */
 class EivCalculatorTest {
 
-    /** Preise, Namen und Tabellen aus Hash-Tabellen */
+    /** Prices, names and tables from hash tables */
     static final class Fake implements EivCalculator.Env {
         final Map<String, Double> prices = new HashMap<>();
         final Map<String, Reforge> reforges = new HashMap<>();
@@ -99,7 +99,7 @@ class EivCalculatorTest {
         return r.lines().stream().anyMatch(l -> l.contains(part));
     }
 
-    // ------------------------------------------------------------------ Grundpreis
+    // ------------------------------------------------------------------ Base price
 
     @Test
     void anUnchangedItemIsWorthItsBasePrice() {
@@ -137,7 +137,7 @@ class EivCalculatorTest {
         assertEquals("§7Base item: §fENCHANTED_BOOK_BUNDLE_SHARPNESS", r.lines().get(0));
     }
 
-    // ------------------------------------------------------------------ Umschmiedung
+    // ------------------------------------------------------------------ Reforge
 
     private static Fake withWitheredReforge() {
         Fake env = new Fake();
@@ -168,7 +168,7 @@ class EivCalculatorTest {
         tag.putString("modifier", "withered");
         tag.putInt("rarity_upgrades", 1);
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("HYPERION", tag, "a LEGENDARY SWORD a"));
-        // Die Seltenheit ohne Recombobulator ist EPIC: 500k
+        // The rarity without Recombobulator is EPIC: 500k
         assertEquals(800_000_000.0 + 300_000.0 + 500_000.0 + 6_000_000.0, r.total());
         assertTrue(has(r, "§7Recombobulated: §a§l✔ §7(§66M§7)"));
     }
@@ -197,12 +197,12 @@ class EivCalculatorTest {
         assertEquals("LEGENDARY", EivCalculator.rarityOf(List.of("x", "", "a LEGENDARY BOW a")));
         assertEquals("UNCOMMON", EivCalculator.rarityOf(List.of("UNCOMMON ITEM")));
         assertEquals("VERY_SPECIAL", EivCalculator.rarityOf(List.of("VERY SPECIAL")));
-        assertEquals("RARE", EivCalculator.rarityOf(List.of("RARE HELMET", "", "")), "leere Zeilen am Ende zaehlen nicht");
+        assertEquals("RARE", EivCalculator.rarityOf(List.of("RARE HELMET", "", "")), "empty lines at the end do not count");
         assertNull(EivCalculator.rarityOf(List.of("no rarity here")));
         assertNull(EivCalculator.rarityOf(List.of()));
     }
 
-    // ------------------------------------------------------------------ einzelne Zutaten
+    // ------------------------------------------------------------------ individual ingredients
 
     @Test
     void oneTimeExtrasAreCountedWhenTheirFlagIsSet() {
@@ -260,7 +260,7 @@ class EivCalculatorTest {
         CompoundTag tag = new CompoundTag();
         tag.put("enchantments", enchants);
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("DIAMOND_PICKAXE", tag));
-        assertEquals(1.0 + 3_000_000.0, r.total(), "Wirksamkeit 8 minus 5 sind 3 Silex");
+        assertEquals(1.0 + 3_000_000.0, r.total(), "Efficiency 8 minus 5 is 3 Silex");
         assertTrue(has(r, "§7Silex: §e3§7/§e5"));
     }
 
@@ -274,11 +274,11 @@ class EivCalculatorTest {
         CompoundTag tag = new CompoundTag();
         tag.put("enchantments", enchants);
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("STONK_PICKAXE", tag));
-        assertEquals(1.0 + 3_000_000.0, r.total(), "9 - 5 - 1 = 3, und die Obergrenze ist 4");
+        assertEquals(1.0 + 3_000_000.0, r.total(), "9 - 5 - 1 = 3, and the upper limit is 4");
         assertTrue(has(r, "§7Silex: §e3§7/§e4"));
     }
 
-    // ------------------------------------------------------------------ Sterne
+    // ------------------------------------------------------------------ Stars
 
     private static Map<Integer, Upgrade> tiers(int stars, String type, int essence) {
         Map<Integer, Upgrade> out = new java.util.TreeMap<>();
@@ -295,10 +295,10 @@ class EivCalculatorTest {
         CompoundTag tag = new CompoundTag();
         tag.putInt("upgrade_level", 4);
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("HYPERION", tag, "LEGENDARY DUNGEON SWORD"));
-        // 4 Sterne: 400 Essenz zu je 1000 und 10.000 Coins (die gibt es erst ab dem vierten Stern)
+        // 4 stars: 400 essence at 1000 each and 10,000 coins (those exist only from the fourth star)
         assertEquals(1.0 + 400_000.0 + 10_000.0, r.total());
         assertTrue(has(r, "§7Stars: §e4§7/§e5"));
-        assertTrue(has(r, "§8400x §r§fESSENCE_WITHER"), "die Essenz steht mit Menge in der Zeile darunter");
+        assertTrue(has(r, "§8400x §r§fESSENCE_WITHER"), "the essence is in the line below with its amount");
     }
 
     @Test
@@ -329,9 +329,9 @@ class EivCalculatorTest {
         tag.putInt("upgrade_level", 1);
         EivCalculator.Result r = new EivCalculator(env, new EivCalculator.Options(EivPriceSource.INSTANT_SELL, 7, 2, false, false, false))
                 .calculate(subject("HYPERION", tag, "DUNGEON SWORD"));
-        assertTrue(has(r, " §r§fB §7("), "das teuerste");
-        assertTrue(has(r, " §r§fA §7("), "das zweitteuerste");
-        assertFalse(has(r, " §r§fC §7("), "bei Star Material Cap 2 fehlt das dritte");
+        assertTrue(has(r, " §r§fB §7("), "the most expensive");
+        assertTrue(has(r, " §r§fA §7("), "the second most expensive");
+        assertFalse(has(r, " §r§fC §7("), "with Star Material Cap 2 the third one is missing");
         assertEquals(1.0 + 100 + 5000 + 9000 + 100, r.total());
     }
 
@@ -359,10 +359,10 @@ class EivCalculatorTest {
         }
         CompoundTag tag = new CompoundTag();
         tag.putInt("upgrade_level", 4);
-        // FIERY ist die vierte Stufe: 4 Sterne plus 3 mal 10 = 34 von 50
+        // FIERY is the fourth tier: 4 stars plus 3 times 10 = 34 of 50
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("FIERY_CRIMSON_CHESTPLATE", tag, "LEGENDARY CHESTPLATE"));
         assertTrue(has(r, "§7Stars: §e34§7/§e50"), r.lines().toString());
-        // 340 Essenz zu 10 und Coins ab dem vierten Stern: je voller Stufe 7 mal 10.000, in der vierten ein Mal 10.000
+        // 340 essence at 10 and coins from the fourth star: 7 times 10,000 per full tier, once 10,000 in the fourth
         assertEquals(1.0 + 3_400.0 + 220_000.0, r.total());
     }
 
@@ -388,12 +388,12 @@ class EivCalculatorTest {
                 Map.of("HOT", Map.of("ESSENCE_CRIMSON", 150, "KUUDRA_TEETH", 10),
                         "BURNING", Map.of("ESSENCE_CRIMSON", 800, "KUUDRA_TEETH", 20)), Set.of());
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("BURNING_CRIMSON_BOOTS", new CompoundTag(), "LEGENDARY BOOTS"));
-        // HOT und BURNING: 950 Essenz zu 10 und 30 Zähne zu 1000
+        // HOT and BURNING: 950 essence at 10 and 30 teeth at 1000
         assertEquals(1.0 + 9_500.0 + 30_000.0, r.total());
         assertTrue(has(r, "§7Prestige Tier: Burning"), r.lines().toString());
     }
 
-    // ------------------------------------------------------------------ Schmuck, Schriftrollen, Teile
+    // ------------------------------------------------------------------ Jewelry, scrolls, parts
 
     @Test
     void helmetSkinsDyesAndRunesCountUnlessIgnored() {
@@ -416,7 +416,7 @@ class EivCalculatorTest {
         EivCalculator.Result ignoring = new EivCalculator(env, new EivCalculator.Options(EivPriceSource.INSTANT_SELL, 7, 3, true, true, true))
                 .calculate(subject("HELMET", tag));
         assertEquals(1.0, ignoring.total());
-        assertTrue(has(ignoring, "§7Skin: §fPET_SKIN_X §7(§71M§7)"), "grau, aber noch zu sehen");
+        assertTrue(has(ignoring, "§7Skin: §fPET_SKIN_X §7(§71M§7)"), "gray, but still visible");
     }
 
     @Test
@@ -449,7 +449,7 @@ class EivCalculatorTest {
 
     @Test
     void anItemWithoutAPriceIsListedWithZeroAndCountsNothing() {
-        // Bis 2.5.19 stand dort "Unknown price!"; seit dem Auftrag des Users (27.11.) steht eine 0 da, wie bei SkyHanni
+        // Until 2.5.19 it said "Unknown price!" there; since the user's request (27.11.) there is a 0, as in SkyHanni
         Fake env = new Fake();
         env.prices.put("DRILL", 1.0);
         ListTag boosters = new ListTag();
@@ -459,7 +459,7 @@ class EivCalculatorTest {
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(subject("DRILL", tag));
         assertEquals(1.0, r.total());
         assertTrue(has(r, "MYSTERY_BOOSTER §7(§60§7)"));
-        assertFalse(r.lines().stream().anyMatch(l -> l.contains("Unknown price")), "der Text ist weg");
+        assertFalse(r.lines().stream().anyMatch(l -> l.contains("Unknown price")), "the text is gone");
         assertTrue(has(r, "§7Boosters: §60"));
     }
 
@@ -474,7 +474,7 @@ class EivCalculatorTest {
         env.prices.put("DRILL", 1.0);
         env.prices.put("CHEAP_BOOSTER", 1_000.0);
         env.prices.put("RICH_BOOSTER", 5_000_000.0);
-        // Die ohne Preis stehen in der Eingabe vorn und in der Mitte - bis 2.5.19 rutschten sie nach oben
+        // The ones without a price are at the front and in the middle of the input - until 2.5.19 they slipped to the top
         ListTag boosters = new ListTag();
         for (String name : new String[] {"MYSTERY", "CHEAP", "ODD", "RICH"}) boosters.add(StringTag.valueOf(name));
         CompoundTag tag = new CompoundTag();
@@ -484,11 +484,11 @@ class EivCalculatorTest {
         int cheap = lineWith(r, "CHEAP_BOOSTER");
         int mystery = lineWith(r, "MYSTERY_BOOSTER");
         int odd = lineWith(r, "ODD_BOOSTER");
-        assertTrue(rich >= 0 && rich < cheap, "der teuerste zuerst: " + r.lines());
-        assertTrue(cheap < mystery && cheap < odd, "die ohne Preis nach jedem mit Preis: " + r.lines());
-        assertTrue(mystery < odd, "unter denen ohne Preis bleibt die Reihenfolge der Eingabe: " + r.lines());
-        assertEquals(1.0 + 5_001_000.0, r.total(), "die ohne Preis zaehlen nichts");
-        assertEquals(r.lines().size() - 1, odd, "die letzte Zeile ist einer ohne Preis: " + r.lines());
+        assertTrue(rich >= 0 && rich < cheap, "the most expensive first: " + r.lines());
+        assertTrue(cheap < mystery && cheap < odd, "the ones without a price after every one with a price: " + r.lines());
+        assertTrue(mystery < odd, "among those without a price the order of the input stays: " + r.lines());
+        assertEquals(1.0 + 5_001_000.0, r.total(), "the ones without a price count nothing");
+        assertEquals(r.lines().size() - 1, odd, "the last line is one without a price: " + r.lines());
     }
 
     @Test
@@ -524,7 +524,7 @@ class EivCalculatorTest {
         assertTrue(has(r, "§7Rod upgrades: §62M"));
     }
 
-    // ------------------------------------------------------------------ Edelsteine
+    // ------------------------------------------------------------------ Gemstones
 
     @Test
     void appliedGemstonesAreReadFromAllThreeShapes() {
@@ -540,7 +540,7 @@ class EivCalculatorTest {
         List<String> ids = EivCalculator.gemstoneIds(gems);
         assertTrue(ids.contains("FINE_JASPER_GEM"));
         assertTrue(ids.contains("FLAWLESS_RUBY_GEM"));
-        assertTrue(ids.contains("PERFECT_JASPER_GEM"), "der Platz COMBAT_0 traegt seinen Typ im Feld mit _gem");
+        assertTrue(ids.contains("PERFECT_JASPER_GEM"), "the slot COMBAT_0 carries its type in the field with _gem");
         assertEquals(3, ids.size());
     }
 
@@ -562,10 +562,10 @@ class EivCalculatorTest {
         assertEquals(1.0 + 40 * 100_000.0 + 250_000.0, r.total());
         assertTrue(has(r, "§7Gemstone Slot Unlock Cost: §64.2M"), r.lines().toString());
         assertTrue(has(r, " §7Unlocked slots: §3Aquamarine Slot"));
-        assertFalse(has(r, "Citrine"), "ein Platz, der nicht frei ist, zaehlt nicht");
+        assertFalse(has(r, "Citrine"), "a slot that is not unlocked does not count");
     }
 
-    // ------------------------------------------------------------------ Verzauberungen
+    // ------------------------------------------------------------------ Enchantments
 
     private static Fake withEnchantRules() {
         Fake env = new Fake();
@@ -592,7 +592,7 @@ class EivCalculatorTest {
         enchants.put("scavenger", 5);
         Map<String, Integer> items = calculator.enchantmentItems(enchants, "EARTH_SHARD", env.values);
         assertEquals(Map.of("ENCHANTMENT_SHARPNESS_6", 1), items);
-        // Auf einem anderen Gegenstand zählt Scavenger
+        // On a different item Scavenger counts
         Map<String, Integer> other = calculator.enchantmentItems(enchants, "SOME_SWORD", env.values);
         assertTrue(other.containsKey("ENCHANTMENT_SCAVENGER_5"));
     }
@@ -605,8 +605,8 @@ class EivCalculatorTest {
         enchants.put("ultimate_chimera", 4);
         enchants.put("strong_mana", 8);
         Map<String, Integer> items = calculator.enchantmentItems(enchants, "SOME_SWORD", env.values);
-        assertEquals(8, items.get("ENCHANTMENT_ULTIMATE_CHIMERA_1"), "Stufe 4 sind acht Buecher der Stufe 1");
-        assertEquals(8, items.get("ENCHANTMENT_STRONG_MANA_5"), "Stufe 8 sind acht Buecher der Stufe 5");
+        assertEquals(8, items.get("ENCHANTMENT_ULTIMATE_CHIMERA_1"), "level 4 is eight books of level 1");
+        assertEquals(8, items.get("ENCHANTMENT_STRONG_MANA_5"), "level 8 is eight books of level 5");
     }
 
     @Test
@@ -615,7 +615,7 @@ class EivCalculatorTest {
         EivCalculator calculator = new EivCalculator(env, options());
         Map<String, Integer> sixth = calculator.enchantmentItems(Map.of("charm", 6), "SOME_SWORD", env.values);
         assertEquals(1, sixth.get("CHAIN_END_TIMES"));
-        assertEquals(1, sixth.get("ENCHANTMENT_CHARM_5"), "die Stufe zaehlt nur bis zur geforderten");
+        assertEquals(1, sixth.get("ENCHANTMENT_CHARM_5"), "the level counts only up to the required one");
         Map<String, Integer> fifth = calculator.enchantmentItems(Map.of("charm", 5), "SOME_SWORD", env.values);
         assertFalse(fifth.containsKey("CHAIN_END_TIMES"));
     }
@@ -664,7 +664,7 @@ class EivCalculatorTest {
         assertEquals(1.0 + 5_110_000.0, r.total());
         int header = r.lines().indexOf("§7Enchantments: §65.1M");
         assertTrue(header > 0, r.lines().toString());
-        assertTrue(r.lines().get(header + 1).contains("ENCHANTMENT_ULTIMATE_CHIMERA_1"), "das teuerste zuerst");
+        assertTrue(r.lines().get(header + 1).contains("ENCHANTMENT_ULTIMATE_CHIMERA_1"), "the most expensive first");
         assertTrue(r.lines().get(header + 2).contains("ENCHANTMENT_SHARPNESS_6"));
         assertEquals(" §7§o1 more enchantments..", r.lines().get(header + 3));
     }
@@ -680,18 +680,18 @@ class EivCalculatorTest {
         EivCalculator.Subject book = new EivCalculator.Subject("ENCHANTMENT_SHARPNESS_6", "ENCHANTED_BOOK", "ENCHANTMENT_SHARPNESS_6", tag, List.of(), "Enchanted Book");
         EivCalculator.Result r = new EivCalculator(env, options()).calculate(book);
         assertEquals(100_000.0, r.base());
-        assertEquals(100_000.0, r.total(), "nicht doppelt: der Grundpreis geht nicht in die Summe");
+        assertEquals(100_000.0, r.total(), "not twice: the base price does not go into the sum");
     }
 
     /**
-     * Der Fall des Users (27.11.): Magnet VI und Frail VI führt der Basar, aber ohne Kaufauftrag - bei "BZ Instant Sell" gibt es keinen Preis. Die Zeilen standen
-     * mit "Unknown price!" ganz oben; jetzt stehen sie mit 0 ganz unten.
+     * The user's case (27.11.): The Bazaar lists Magnet VI and Frail VI, but without a buy order - with "BZ Instant Sell" there is no price. The lines were
+     * at the very top with "Unknown price!"; now they are at the very bottom with 0.
      */
     @Test
     void enchantsWithoutAPriceAreListedWithZeroAtTheBottom() {
         Fake env = withEnchantRules();
         env.prices.put("SOME_SWORD", 1.0);
-        // ENCHANTMENT_SHARPNESS_6 steht im Basar (withEnchantRules), hat aber keinen Preis
+        // ENCHANTMENT_SHARPNESS_6 is in the Bazaar (withEnchantRules), but has no price
         env.prices.put("ENCHANTMENT_COMPACT_1", 10_000.0);
         env.prices.put("ENCHANTMENT_ULTIMATE_CHIMERA_1", 5_000_000.0);
         CompoundTag enchants = new CompoundTag();
@@ -702,15 +702,15 @@ class EivCalculatorTest {
         tag.put("enchantments", enchants);
 
         EivCalculator.Result all = new EivCalculator(env, options()).calculate(subject("SOME_SWORD", tag));
-        assertEquals(1.0 + 5_010_000.0, all.total(), "der ohne Preis zaehlt nichts");
+        assertEquals(1.0 + 5_010_000.0, all.total(), "the one without a price counts nothing");
         int header = lineWith(all, "§7Enchantments: ");
         assertTrue(header > 0, all.lines().toString());
         assertTrue(all.lines().get(header + 1).contains("ENCHANTMENT_ULTIMATE_CHIMERA_1"), all.lines().toString());
         assertTrue(all.lines().get(header + 2).contains("ENCHANTMENT_COMPACT_1"), all.lines().toString());
-        assertEquals(" §r§fENCHANTMENT_SHARPNESS_6 §7(§60§7)", all.lines().get(header + 3), "ganz unten, mit 0");
+        assertEquals(" §r§fENCHANTMENT_SHARPNESS_6 §7(§60§7)", all.lines().get(header + 3), "at the very bottom, with 0");
         assertFalse(all.lines().stream().anyMatch(l -> l.contains("Unknown price")));
 
-        // Mit einer Obergrenze fällt der ohne Preis zuerst unter "more enchantments"
+        // With an upper limit the one without a price falls under "more enchantments" first
         EivCalculator.Result capped = new EivCalculator(env, new EivCalculator.Options(EivPriceSource.INSTANT_SELL, 2, 3, false, false, false))
                 .calculate(subject("SOME_SWORD", tag));
         int cappedHeader = lineWith(capped, "§7Enchantments: ");

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Heart perks: von Haus aus aus, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Heart perks: off by default, saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigHeartPerksTest {
 
     @Test
@@ -18,8 +18,8 @@ class ModConfigHeartPerksTest {
         assertFalse(c.enabled);
         assertTrue(c.highlight);
         assertTrue(c.level);
-        assertFalse(c.maxLevel, "SkyHannis Regel ist die Vorgabe");
-        assertFalse(FeatureGate.heartPerks(), "die Frage in jedem Tick");
+        assertFalse(c.maxLevel, "SkyHanni's rule is the default");
+        assertFalse(FeatureGate.heartPerks(), "the check in every tick");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ModConfigHeartPerksTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("heartPerks");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Heart perks gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Heart perks does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -67,7 +67,7 @@ class ModConfigHeartPerksTest {
             c.inventory.heartPerks.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.heartPerks(), "mit dem 26.3-Schalter aus bleibt Heart perks an");
+            assertTrue(FeatureGate.heartPerks(), "with the 26.3 switch off, Heart perks stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.heartPerks());
             c.inventory.heartPerks.enabled = false;

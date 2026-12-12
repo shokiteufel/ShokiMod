@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Stern-Mobs im Dungeon: Namen wie im Mitschnitt von Schiggy (09.11., Catacombs Floor V) und die Schalter. */
+/** The star mobs in the dungeon: names as in Schiggy's recording (09.11., Catacombs Floor V) and the switches. */
 class StarMobTargetTest {
 
     @BeforeEach
@@ -24,7 +24,7 @@ class StarMobTargetTest {
 
     @Test
     void theNamesOfStarMobsAreRecognised() {
-        // Vorn stehen private Zeichen (Symbole der Mob-Art), dahinter das Sternchen, Name und Leben - so kommt es vom Server
+        // In front are private-use characters (symbols of the mob kind), then the star, name and health - this is how it comes from the server
         assertTrue(StarMobTarget.isStar(" ✯ Zombie Soldier 240k❤"));
         assertTrue(StarMobTarget.isStar(" ✯ Speedy Crypt Lurker 92,250❤"));
         assertTrue(StarMobTarget.isStar(" ✯ Angry Archaeologist 141.8k❤"));
@@ -61,7 +61,7 @@ class StarMobTargetTest {
     void itScansOnlyInsideADungeon() {
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = true;
         assertTrue(StarMobTarget.enabled());
-        assertFalse(StarMobTarget.scanning(), "draussen bedeutet das Sternchen nichts");
+        assertFalse(StarMobTarget.scanning(), "outside, the star means nothing");
         StarMobTarget.setInDungeon(true);
         assertTrue(StarMobTarget.scanning());
         assertTrue(StarMobTarget.INSTANCE.highlight());
@@ -74,12 +74,12 @@ class StarMobTargetTest {
         StarMobTarget.setInDungeon(true);
         assertTrue(StarMobTarget.enabled());
         assertTrue(StarMobTarget.scanning());
-        assertTrue(FeatureGate.mobMarkers(), "auch ohne den Hauptschalter der Mob-Markierungen muss der Markierer laufen");
+        assertTrue(FeatureGate.mobMarkers(), "even without the main switch of the mob markers the marker has to run");
     }
 
     @Test
     void itIsOffFromTheStartEvenWhenAnOldFileStillCarriesTheOdinKeys() {
-        // Bis 2.2.3 standen die Schalter bei Odin; eine alte Datei trägt sie noch. Sie werden nicht übernommen: von Haus aus aus
+        // Up to 2.2.3 the switches were with Odin; an old file still carries them. They are not carried over: off by default
         ModConfig alt = new com.google.gson.Gson().fromJson("{\"odin\":{\"starMobs\":true,\"starMobsLine\":true,\"starMobsBox\":true}}", ModConfig.class);
         ModConfig.migrateIkohS(alt);
         assertFalse(alt.ikohS.dungeon.starMobs.enabled);
@@ -96,32 +96,32 @@ class StarMobTargetTest {
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.box = true;
         assertTrue(StarMobTarget.INSTANCE.tracer());
         assertTrue(StarMobTarget.INSTANCE.box());
-        assertFalse(StarMobTarget.INSTANCE.nameplate(), "ein Namensschild haengt der Server selbst darueber");
+        assertFalse(StarMobTarget.INSTANCE.nameplate(), "the server itself hangs a nameplate above it");
     }
 
     @Test
     void theMarkerGateSeesTheStarMobs() {
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = true;
         assertTrue(FeatureGate.mobMarkers());
-        // Gelb wie bei NoammAddons (Star Mob Color); bis 2.2.12 war es ein helleres Gelb
+        // Yellow as in NoammAddons (Star Mob Color); up to 2.2.12 it was a lighter yellow
         assertEquals(0xFFFF00, StarMobTarget.INSTANCE.glowColorRGB());
     }
 
     @Test
     void theRoomRuleIsOffByDefaultAndNeedsTheMarkingToBeOn() {
-        assertFalse(StarMobTarget.onlyCurrentRoom(), "von Haus aus aus");
+        assertFalse(StarMobTarget.onlyCurrentRoom(), "off by default");
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.onlyCurrentRoom = true;
-        assertFalse(StarMobTarget.onlyCurrentRoom(), "ohne die Markierung gilt auch die Regel nicht");
+        assertFalse(StarMobTarget.onlyCurrentRoom(), "without the marking the rule does not apply either");
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = true;
         assertTrue(StarMobTarget.onlyCurrentRoom());
-        assertTrue(FeatureGate.roomScan(), "die Regel braucht die Raeume des Welt-Scans, auch ohne die Karte");
+        assertTrue(FeatureGate.roomScan(), "the rule needs the rooms from the world scan, even without the map");
     }
 
     @Test
     void theWorldScanRunsForTheStarMobsAndOnlyForThem() {
-        assertFalse(FeatureGate.roomScan(), "alles aus: kein Scan");
+        assertFalse(FeatureGate.roomScan(), "everything off: no scan");
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = true;
-        assertTrue(FeatureGate.roomScan(), "die Stern-Mobs brauchen die Raumnamen (benannte Figuren) und die Raum-Regel");
+        assertTrue(FeatureGate.roomScan(), "the star mobs need the room names (named figures) and the room rule");
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = false;
         ModConfig.INSTANCE.ikohS.dungeon.funnyMap.enabled = true;
         assertTrue(FeatureGate.roomScan());
@@ -130,9 +130,9 @@ class StarMobTargetTest {
     @Test
     void aStarTagNeedsTheStarAndTheHeartAtTheEnd() {
         assertTrue(StarMobTarget.isStarTag("✯ Zombie Soldier 240k❤"));
-        assertTrue(StarMobTarget.isStarTag("✯ Withermancer 1.5M❤  "), "Leerzeichen am Ende stoeren nicht");
-        assertFalse(StarMobTarget.isStarTag("✯ Zombie Soldier"), "ohne das Herz ist es ein anderer Ruestungsstaender");
-        assertFalse(StarMobTarget.isStarTag("Zombie Soldier 240k❤"), "ohne Sternchen kein Stern-Mob");
+        assertTrue(StarMobTarget.isStarTag("✯ Withermancer 1.5M❤  "), "spaces at the end do not matter");
+        assertFalse(StarMobTarget.isStarTag("✯ Zombie Soldier"), "without the heart it is a different armor stand");
+        assertFalse(StarMobTarget.isStarTag("Zombie Soldier 240k❤"), "no star, no star mob");
         assertFalse(StarMobTarget.isStarTag(null));
         assertFalse(StarMobTarget.isStarTag(""));
     }
@@ -144,7 +144,7 @@ class StarMobTargetTest {
         assertTrue(StarMobTarget.isNamedStar("Diamond Guy"));
         assertTrue(StarMobTarget.isNamedStar("King Midas"));
         assertFalse(StarMobTarget.isNamedStar("Shadow Assassin 2"));
-        assertFalse(StarMobTarget.isNamedStar("shadow assassin"), "Gross- und Kleinschreibung zaehlt, wie bei Noamm");
+        assertFalse(StarMobTarget.isNamedStar("shadow assassin"), "upper and lower case count, as in Noamm");
         assertFalse(StarMobTarget.isNamedStar("Notch"));
         assertFalse(StarMobTarget.isNamedStar(null));
     }
@@ -155,9 +155,9 @@ class StarMobTargetTest {
             assertFalse(StarMobTarget.raumErlaubt(raum, 70), raum);
         }
         assertTrue(StarMobTarget.raumErlaubt("Blaze", 70));
-        assertTrue(StarMobTarget.raumErlaubt("Stairs", 80), "in Stairs bis Hoehe 80 zaehlen sie");
-        assertFalse(StarMobTarget.raumErlaubt("Stairs", 80.5), "darueber nicht");
-        assertTrue(StarMobTarget.raumErlaubt(null, 200), "Raum nicht bekannt: sie zaehlen");
+        assertTrue(StarMobTarget.raumErlaubt("Stairs", 80), "in Stairs they count up to height 80");
+        assertFalse(StarMobTarget.raumErlaubt("Stairs", 80.5), "not above that");
+        assertTrue(StarMobTarget.raumErlaubt(null, 200), "room unknown: they count");
     }
 
     @Test
@@ -166,18 +166,18 @@ class StarMobTargetTest {
         assertTrue(StarMobTarget.isDungeonBatHealth(200f));
         assertTrue(StarMobTarget.isDungeonBatHealth(400f));
         assertTrue(StarMobTarget.isDungeonBatHealth(800f));
-        assertFalse(StarMobTarget.isDungeonBatHealth(6f), "eine gewoehnliche Fledermaus");
+        assertFalse(StarMobTarget.isDungeonBatHealth(6f), "an ordinary bat");
         assertFalse(StarMobTarget.isDungeonBatHealth(300f));
     }
 
     @Test
     void theBatsAreOnByDefaultButOnlyCountWithTheMarkingOn() {
-        assertTrue(ModConfig.INSTANCE.ikohS.dungeon.starMobs.highlightBats, "bei Noamm an");
-        assertFalse(StarMobTarget.highlightBats(), "ohne die Markierung nicht");
+        assertTrue(ModConfig.INSTANCE.ikohS.dungeon.starMobs.highlightBats, "on in Noamm");
+        assertFalse(StarMobTarget.highlightBats(), "not without the marking");
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.enabled = true;
         assertTrue(StarMobTarget.highlightBats());
         assertTrue(StarMobTarget.BAT.highlight());
-        assertFalse(StarMobTarget.BAT.tracer(), "Fledermaeuse: nur der Umriss");
+        assertFalse(StarMobTarget.BAT.tracer(), "bats: outline only");
         assertFalse(StarMobTarget.BAT.box());
         ModConfig.INSTANCE.ikohS.dungeon.starMobs.highlightBats = false;
         assertFalse(StarMobTarget.BAT.highlight());
@@ -185,8 +185,8 @@ class StarMobTargetTest {
 
     @Test
     void theColoursAreTheOnesOfNoammAddons() {
-        assertEquals(0xFFFF00, StarMobTarget.INSTANCE.glowColorRGB(), "Star Mob Color: gelb");
-        assertEquals(0xFFAFAF, StarMobTarget.FEL.glowColorRGB(), "Fel Color: rosa");
+        assertEquals(0xFFFF00, StarMobTarget.INSTANCE.glowColorRGB(), "Star Mob Color: yellow");
+        assertEquals(0xFFAFAF, StarMobTarget.FEL.glowColorRGB(), "Fel Color: pink");
         assertEquals(0x00FF00, StarMobTarget.BAT.glowColorRGB(), "Bat Color: gruen");
     }
 

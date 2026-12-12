@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der 26.3-Schalter (seit 2.6.2): ein Schalter für alle Funktionen, die seit der Umstellung auf 26.3 (ab 2.4.10) dazukamen. Aus heißt: keine tut etwas; die Schalter in
- * den Reitern bleiben dabei, wie sie sind - wer ihn wieder einschaltet, hat genau das zurück, was an war.
+ * The 26.3 switch (since 2.6.2): one switch for all features added since the update to 26.3 (from 2.4.10 on). Off means: none of them does anything; the switches in
+ * the tabs stay as they are - whoever turns it on again gets back exactly what was on.
  */
 class Update263SwitchTest {
 
@@ -38,7 +38,7 @@ class Update263SwitchTest {
         }
     }
 
-    /** Alles in der Datei einschalten, was ein Schalter ist (boolean mit @Expose), in allen Kategorien; dazu die zwei Einstellungen, die keiner sind (Taste, Auswahl) */
+    /** Turn on everything in the file that is a switch (boolean with @Expose), in all categories; plus the two settings that are not switches (key, selection) */
     static void everythingOn(ModConfig c) {
         try {
             turnOn(c, new IdentityHashMap<>());
@@ -61,7 +61,7 @@ class Update263SwitchTest {
         }
     }
 
-    /** Alle Abfragen des FeatureGate, die zu einer Funktion seit 2.4.10 gehören */
+    /** All FeatureGate queries that belong to a feature since 2.4.10 */
     private static Map<String, BooleanSupplier> gates() {
         Map<String, BooleanSupplier> g = new LinkedHashMap<>();
         g.put("visitorShoppingList", FeatureGate::visitorShoppingList);
@@ -112,7 +112,7 @@ class Update263SwitchTest {
         return g;
     }
 
-    // ------------------------------------------------------------------ von Haus aus
+    // ------------------------------------------------------------------ by default
 
     @Test
     void theSwitchIsOnFromTheStartSoNobodyLosesWhatTheyAlreadySet() {
@@ -127,7 +127,7 @@ class Update263SwitchTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = null;
-            assertTrue(FeatureGate.update263(), "ohne Einstellungen (Start, Tests) gilt: an");
+            assertTrue(FeatureGate.update263(), "without settings (startup, tests) it is: on");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -138,15 +138,15 @@ class Update263SwitchTest {
         ModConfig old = ModConfig.GSON.fromJson("{}", ModConfig.class);
         ModConfig.repairUpdate263(old);
         assertNotNull(old.update263);
-        assertTrue(old.update263.enabled, "eine Datei ohne den Eintrag bleibt an");
+        assertTrue(old.update263.enabled, "a file without the entry stays on");
 
         ModConfig off = ModConfig.GSON.fromJson("{\"update263\":{\"enabled\":false}}", ModConfig.class);
         ModConfig.repairUpdate263(off);
-        assertFalse(off.update263.enabled, "ein gespeichertes aus bleibt aus");
+        assertFalse(off.update263.enabled, "a saved off stays off");
 
         ModConfig nulled = ModConfig.GSON.fromJson("{\"update263\":null}", ModConfig.class);
         ModConfig.repairUpdate263(nulled);
-        assertNotNull(nulled.update263, "ein null aus der Hand wird ersetzt");
+        assertNotNull(nulled.update263, "a hand-written null is replaced");
         assertTrue(nulled.update263.enabled);
     }
 
@@ -159,7 +159,7 @@ class Update263SwitchTest {
         assertFalse(ModConfig.GSON.fromJson(json, ModConfig.class).update263.enabled);
     }
 
-    // ------------------------------------------------------------------ die Funktionen
+    // ------------------------------------------------------------------ the features
 
     @Test
     void everyFunctionRunsWhenTheSwitchIsOnAndTheirOwnSwitchesAreOn() {
@@ -168,8 +168,8 @@ class Update263SwitchTest {
             for (Map.Entry<String, BooleanSupplier> gate : gates().entrySet()) {
                 if (!gate.getValue().getAsBoolean()) idle.add(gate.getKey());
             }
-            // Der Beweis, dass die Prüfung unten nicht leer läuft: Mit dem Schalter an und allem eingeschaltet arbeitet jede
-            assertTrue(idle.isEmpty(), "diese laufen trotz allem nicht (Einrichtung des Tests): " + idle);
+            // Proof that the check below is not running on nothing: with the switch on and everything turned on, each one works
+            assertTrue(idle.isEmpty(), "these do not run despite everything (setup of the test): " + idle);
         });
     }
 
@@ -183,7 +183,7 @@ class Update263SwitchTest {
             for (Map.Entry<String, BooleanSupplier> gate : gates().entrySet()) {
                 if (gate.getValue().getAsBoolean()) running.add(gate.getKey());
             }
-            assertTrue(running.isEmpty(), "diese arbeiten mit dem 26.3-Schalter aus weiter: " + running);
+            assertTrue(running.isEmpty(), "these keep working with the 26.3 switch off: " + running);
         });
     }
 
@@ -193,18 +193,18 @@ class Update263SwitchTest {
             String before = ModConfig.GSON.toJson(ModConfig.INSTANCE);
             ModConfig.INSTANCE.update263.enabled = false;
             String off = ModConfig.GSON.toJson(ModConfig.INSTANCE);
-            assertTrue(ModConfig.INSTANCE.chatTab.copyChat, "die Schalter der Reiter bleiben, wie sie waren");
+            assertTrue(ModConfig.INSTANCE.chatTab.copyChat, "the switches of the tabs stay as they were");
             assertTrue(ModConfig.INSTANCE.fishing.hookDisplay.enabled);
             assertTrue(ModConfig.INSTANCE.inventory.itemValue.enabled);
-            assertFalse(before.equals(off), "nur der 26.3-Schalter unterscheidet");
+            assertFalse(before.equals(off), "only the 26.3 switch differs");
             ModConfig.INSTANCE.update263.enabled = true;
-            assertEquals(before, ModConfig.GSON.toJson(ModConfig.INSTANCE), "wieder an: genau der Stand von vorher");
+            assertEquals(before, ModConfig.GSON.toJson(ModConfig.INSTANCE), "on again: exactly the previous state");
         });
     }
 
     @Test
     void theFunctionsOfBeforeThe263ErasKeepWorkingWithTheSwitchOff() {
-        // Der Gegenbeweis: Der Schalter sperrt nicht alles. Funktionen von vor 2.4.10 (hier der Kasten der Safari, der Profit Tracker, der Dark-Auction-Alarm) bleiben
+        // The counter-check: the switch does not block everything. Features from before 2.4.10 (here the Safari box, the Profit Tracker, the Dark Auction alert) stay
         withConfig(c -> {
             everythingOn(c);
             c.update263.enabled = false;
@@ -212,7 +212,7 @@ class Update263SwitchTest {
             assertTrue(FeatureGate.cakeReminder());
             assertTrue(FeatureGate.darkAuction());
             assertTrue(FeatureGate.hotspots());
-            assertTrue(FeatureGate.slayerKillTime(), "Slayer Kill time ist von 2.4.5 und bleibt");
+            assertTrue(FeatureGate.slayerKillTime(), "Slayer Kill time is from 2.4.5 and stays");
             assertTrue(FeatureGate.hideOtherHooks());
             assertTrue(FeatureGate.mute());
         });
@@ -220,7 +220,7 @@ class Update263SwitchTest {
 
     @Test
     void aSleepingFunctionDoesNotMakeTheModReadTheLocation() {
-        // Der Ort (die Tab-Liste lesen, das teuerste, was die Mod tut) wird für eine schlafende Funktion nicht gebraucht
+        // The location (reading the tab list, the most expensive thing the mod does) is not needed for a sleeping feature
         boolean[] baseline = new boolean[1];
         withConfig(c -> {
         }, () -> baseline[0] = FeatureGate.location());
@@ -228,10 +228,10 @@ class Update263SwitchTest {
             c.fishing.hookDisplay.enabled = true;
             c.misc.legionBobbin.enabled = true;
             c.update263.enabled = false;
-        }, () -> assertEquals(baseline[0], FeatureGate.location(), "mit dem 26.3-Schalter aus aendern zwei eingeschaltete Funktionen am Ort nichts"));
+        }, () -> assertEquals(baseline[0], FeatureGate.location(), "with the 26.3 switch off, two enabled features change nothing about the location"));
     }
 
-    // ------------------------------------------------------------------ die Kästen
+    // ------------------------------------------------------------------ the boxes
 
     @Test
     void theElevenPanelsOfThe263FunctionsAreTheOnesThatRest() {
@@ -251,27 +251,27 @@ class Update263SwitchTest {
             c.update263.enabled = false;
         }, () -> {
             for (SafariHud.Panel panel : SafariHud.Panel.values()) {
-                if (panel.from263()) assertFalse(panel.visible(), panel + " darf mit dem 26.3-Schalter aus nicht erscheinen");
+                if (panel.from263()) assertFalse(panel.visible(), panel + " must not appear with the 26.3 switch off");
             }
         });
     }
 
     @Test
     void aNewPanelIsNotCountedAs263WithoutSayingSo() {
-        // Wacht darüber, dass ein neuer Kasten bewusst eingeordnet wird: Die Liste der Kästen ist bekannt, jeder hier zählt zu einer Seite
-        // 30: NPC Shop Values (SHOP_VALUE) kam dazu - eine eigene Funktion, keine seit 2.4.10, also bewusst nicht in from263()
-        // 31: Recipe cost (RECIPE_COST) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 32: Sack value (SACK_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 33: Hunting Box value (HUNTING_BOX_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 34: Crystal Hollows map (CRYSTAL_MAP) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 35: Chest value (CHEST_VALUE) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 36: Pest timer (PEST_TIMER) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 37: Chocolate Factory stats (CHOCOLATE_FACTORY) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 38: Farming HUD (FARMING_HUD) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 39: Party panel (PARTY_LIST) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
-        // 40: Ubik's Cube (UBIK) kam dazu - ebenfalls eine eigene Funktion, bewusst nicht in from263()
+        // Guards that a new box is classified deliberately: the list of boxes is known, each one here counts toward one side
+        // 30: NPC Shop Values (SHOP_VALUE) was added - a feature of its own, not one since 2.4.10, so deliberately not in from263()
+        // 31: Recipe cost (RECIPE_COST) was added - also a feature of its own, deliberately not in from263()
+        // 32: Sack value (SACK_VALUE) was added - also a feature of its own, deliberately not in from263()
+        // 33: Hunting Box value (HUNTING_BOX_VALUE) was added - also a feature of its own, deliberately not in from263()
+        // 34: Crystal Hollows map (CRYSTAL_MAP) was added - also a feature of its own, deliberately not in from263()
+        // 35: Chest value (CHEST_VALUE) was added - also a feature of its own, deliberately not in from263()
+        // 36: Pest timer (PEST_TIMER) was added - also a feature of its own, deliberately not in from263()
+        // 37: Chocolate Factory stats (CHOCOLATE_FACTORY) was added - also a feature of its own, deliberately not in from263()
+        // 38: Farming HUD (FARMING_HUD) was added - also a feature of its own, deliberately not in from263()
+        // 39: Party panel (PARTY_LIST) was added - also a feature of its own, deliberately not in from263()
+        // 40: Ubik's Cube (UBIK) was added - also a feature of its own, deliberately not in from263()
         int known = 40;
         assertEquals(known, SafariHud.Panel.values().length,
-                "ein neuer Kasten: gehoert er zu einer Funktion seit 2.4.10? Dann in SafariHud.Panel#from263() eintragen und hier die Zahl und den Test oben nachfuehren");
+                "a new box: does it belong to a feature since 2.4.10? Then add it in SafariHud.Panel#from263() and update the number here and the test above");
     }
 }

@@ -42,7 +42,7 @@ class KernProtokollTest {
     @Test
     void offUntilInitialisedAndTextIsEscaped() {
         assertFalse(KernProtokoll.an());
-        KernProtokoll.neu(new Kern.Zugang(1L, Kern.Ursache.UNBEKANNT, "X", 1, null, null, 0, 1, "b")); // ohne Datei: ohne Wirkung, ohne Fehler
+        KernProtokoll.neu(new Kern.Zugang(1L, Kern.Ursache.UNBEKANNT, "X", 1, null, null, 0, 1, "b")); // without a file: no effect, no error
         assertEquals("null", KernProtokoll.text(null));
         assertEquals("\"a\\\"b\\\\c\\n\"", KernProtokoll.text("a\"b\\c\n"));
     }

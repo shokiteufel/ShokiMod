@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Misc > Transfer cooldown (nach SkyHanni, Wunsch des Users, 7.12.: "einen Warp fix"): /is, /warp Ziel, /hub und /warpforge gleich nach einem Serverwechsel warten drei Sekunden und gehen dann
- * hinaus. Alles rein, mit der Zeit als Zahl - ohne Spiel.
+ * Misc > Transfer cooldown (after SkyHanni, request of the user, 7.12.: "a warp fix"): /is, /warp target, /hub and /warpforge right after a server change wait three seconds and then go
+ * out. All pure, with the time as a number - without the game.
  */
 class TransferCooldownTest {
 
@@ -35,7 +35,7 @@ class TransferCooldownTest {
     void caseAndSlashAndBlanksDoNotMatter() {
         assertEquals("is", TransferCooldown.actionFor("/IS"));
         assertEquals("warp hub", TransferCooldown.actionFor(" /Hub "));
-        assertEquals("warp Garden", TransferCooldown.actionFor("WARP  Garden"), "das Ziel bleibt, wie getippt");
+        assertEquals("warp Garden", TransferCooldown.actionFor("WARP  Garden"), "the target stays as typed");
     }
 
     @Test
@@ -65,7 +65,7 @@ class TransferCooldownTest {
         TransferCooldown.worldJoined(10_000);
         TransferCooldown.Hold hold = TransferCooldown.hold("hub", 11_000, true);
         assertEquals("warp hub", hold.command());
-        assertEquals(2, hold.seconds(), "zwei Sekunden bleiben");
+        assertEquals(2, hold.seconds(), "two seconds remain");
         assertEquals("warp hub", TransferCooldown.pendingForTests());
     }
 
@@ -87,14 +87,14 @@ class TransferCooldownTest {
     @Test
     void afterTheCooldownCommandsGoOutAsUsual() {
         TransferCooldown.worldJoined(10_000);
-        assertNull(TransferCooldown.hold("hub", 10_000 + TransferCooldown.COOLDOWN_MILLIS, true), "genau nach drei Sekunden ist es vorbei");
+        assertNull(TransferCooldown.hold("hub", 10_000 + TransferCooldown.COOLDOWN_MILLIS, true), "after exactly three seconds it is over");
         assertNull(TransferCooldown.hold("hub", 99_000, true));
         assertNull(TransferCooldown.pendingForTests());
     }
 
     @Test
     void withoutAKnownJoinNothingIsHeld() {
-        assertNull(TransferCooldown.hold("hub", 500, true), "noch nie eine Welt betreten: keine Sperrzeit");
+        assertNull(TransferCooldown.hold("hub", 500, true), "never entered a world yet: no lock time");
     }
 
     @Test
@@ -109,7 +109,7 @@ class TransferCooldownTest {
     void theRemainingSecondsAreRoundedUpAndNeverBelowOne() {
         TransferCooldown.worldJoined(10_000);
         assertEquals(3, TransferCooldown.hold("is", 10_000, true).seconds());
-        assertEquals(3, TransferCooldown.hold("is", 10_001, true).seconds(), "2,999 s bleiben: aufgerundet drei");
+        assertEquals(3, TransferCooldown.hold("is", 10_001, true).seconds(), "2.999 s remain: rounded up to three");
         assertEquals(1, TransferCooldown.hold("is", 12_900, true).seconds());
         assertEquals(1, TransferCooldown.hold("is", 12_999, true).seconds());
     }
@@ -121,7 +121,7 @@ class TransferCooldownTest {
         assertNull(TransferCooldown.due(12_999));
         assertEquals("warp hub", TransferCooldown.due(13_000));
         assertNull(TransferCooldown.pendingForTests());
-        assertNull(TransferCooldown.due(14_000), "nur einmal");
+        assertNull(TransferCooldown.due(14_000), "only once");
     }
 
     @Test
@@ -129,7 +129,7 @@ class TransferCooldownTest {
         TransferCooldown.worldJoined(10_000);
         TransferCooldown.hold("hub", 10_500, true);
         TransferCooldown.worldJoined(11_000);
-        assertNull(TransferCooldown.pendingForTests(), "er gehoerte zur alten Welt");
+        assertNull(TransferCooldown.pendingForTests(), "it belonged to the old world");
         assertNull(TransferCooldown.due(20_000));
     }
 

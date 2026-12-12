@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chest value (2.9.6, Wunsch des Users: "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen ... nur die aktive Chest-Seite"): welches Fenster zählt, und die
- * Liste und die Summe der offenen Seite.
+ * Chest value (2.9.6, the user's request: "when an Ender Chest is open, you should see the chest's total value ... only the active chest page"): which window counts, and the
+ * list and total of the open page.
  */
 class ChestValueTest {
 
@@ -21,19 +21,19 @@ class ChestValueTest {
         return new Item(slot, name, "§f", amount, unit);
     }
 
-    // ------------------------------------------------------------------ welches Fenster zählt
+    // ------------------------------------------------------------------ which window counts
 
     @Test
     void thePagesOfTheEnderChestCount() {
         assertTrue(ChestValue.isStorageTitle("Ender Chest (1/9)"));
         assertTrue(ChestValue.isStorageTitle("Ender Chest (9/9)"));
         assertTrue(ChestValue.isStorageTitle("Ender Chest (3/12)"));
-        assertTrue(ChestValue.isStorageTitle("  Ender Chest (2/9)  "), "Leerraum am Rand gilt nicht");
+        assertTrue(ChestValue.isStorageTitle("  Ender Chest (2/9)  "), "whitespace at the edges does not count");
     }
 
     @Test
     void aPageWithASymbolBeforeTheBracketCounts() {
-        // Skysofts Lager-Übersicht liest diese Titel (enderChestTitlePattern, backpackTitlePattern); bis 2.9.9 fehlten sie hier
+        // Skysoft's storage overview reads these titles (enderChestTitlePattern, backpackTitlePattern); up to 2.9.9 they were missing here
         assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (3/9)"));
         assertTrue(ChestValue.isStorageTitle("Ender Chest ✦ (1/9)"));
         assertTrue(ChestValue.isStorageTitle("Greater Backpack ✦ (Slot #3)"));
@@ -42,7 +42,7 @@ class ChestValueTest {
 
     @Test
     void theTitleIsReadLikeSkyblockerReadsIt() {
-        // Dieselben Muster wie bei Skyblocker (BackpackPreview): etwas zwischen Name und Klammer, Groß-/Kleinschreibung egal
+        // The same patterns as in Skyblocker (BackpackPreview): something between name and parenthesis, case-insensitive
         assertTrue(ChestValue.isStorageTitle("Ender Chest [Page] (3/9)"));
         assertTrue(ChestValue.isStorageTitle("ender chest (1/9)"));
         assertTrue(ChestValue.isStorageTitle("greater backpack (slot #3)"));
@@ -72,18 +72,18 @@ class ChestValueTest {
     void otherWindowsDoNot() {
         assertFalse(ChestValue.isStorageTitle(null));
         assertFalse(ChestValue.isStorageTitle(""));
-        assertFalse(ChestValue.isStorageTitle("Ender Chest"), "das Fenster mit den Seiten zur Auswahl, ohne Klammer");
+        assertFalse(ChestValue.isStorageTitle("Ender Chest"), "the window with the pages to choose from, without a parenthesis");
         assertFalse(ChestValue.isStorageTitle("Chest"));
         assertFalse(ChestValue.isStorageTitle("Large Chest"));
-        assertFalse(ChestValue.isStorageTitle("Greater Backpack"), "ohne Platznummer ist es nicht eine Seite");
+        assertFalse(ChestValue.isStorageTitle("Greater Backpack"), "without a slot number it is not a page");
         assertFalse(ChestValue.isStorageTitle("Backpack Slot 3"));
         assertFalse(ChestValue.isStorageTitle("Fishing Sack"));
         assertFalse(ChestValue.isStorageTitle("Your Skills"));
         assertFalse(ChestValue.isStorageTitle("Bazaar"));
-        assertFalse(ChestValue.isStorageTitle("Not an Ender Chest (1/9)"), "der Titel faengt mit Ender Chest an");
+        assertFalse(ChestValue.isStorageTitle("Not an Ender Chest (1/9)"), "the title starts with Ender Chest");
     }
 
-    // ------------------------------------------------------------------ Liste und Summe
+    // ------------------------------------------------------------------ list and total
 
     @Test
     void theListIsSortedByTheValueOfTheLineAndTheTotalCountsEverything() {
@@ -119,13 +119,13 @@ class ChestValueTest {
         assertEquals(138, r.rows().get(0).stack().amount());
         assertEquals(138_000L, r.rows().get(0).value());
         assertEquals(138_000L, r.total());
-        assertEquals(3, r.rows().get(0).stack().slot(), "der erste Platz bleibt");
+        assertEquals(3, r.rows().get(0).stack().slot(), "the first slot stays");
         assertEquals(1, r.stored());
     }
 
     @Test
     void theSameNameAtAnotherValueStaysASeparateLine() {
-        // Zwei Schwerter gleichen Namens, eines mit Verzauberungen: nicht zusammenwerfen
+        // Two swords of the same name, one with enchantments: do not lump them together
         SackValue.Result r = ChestValue.rank(List.of(
                 item(0, "Aspect of the End", 1, 5_000.0),
                 item(1, "Aspect of the End", 1, 4_000_000.0)), 10);
@@ -142,7 +142,7 @@ class ChestValueTest {
                 item(2, "Other Mystery", 3, -1.0)), 10);
         assertEquals(1, r.rows().size());
         assertEquals(800_000_000L, r.total());
-        assertEquals(2, r.unpriced(), "der Kasten sagt, wie viele ohne Preis blieben");
+        assertEquals(2, r.unpriced(), "the box says how many were left without a price");
         assertEquals(3, r.stored());
     }
 
@@ -153,7 +153,7 @@ class ChestValueTest {
         assertEquals(2, r.rows().size());
         assertEquals("D", r.rows().get(0).stack().name());
         assertEquals("C", r.rows().get(1).stack().name());
-        assertEquals(1_000L, r.total(), "die Summe zaehlt alle Gegenstaende der Seite");
+        assertEquals(1_000L, r.total(), "the total counts all items on the page");
     }
 
     @Test
@@ -190,7 +190,7 @@ class ChestValueTest {
         assertEquals(1, r.stored());
     }
 
-    // ------------------------------------------------------------------ ohne Fenster
+    // ------------------------------------------------------------------ without a window
 
     @Test
     void withoutAWindowThereIsNoResultAndNothingIsActive() {

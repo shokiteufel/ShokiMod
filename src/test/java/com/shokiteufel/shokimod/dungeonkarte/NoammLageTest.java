@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Wo NoammAddons seine Karte hinlegt: Aufbau der Datei nach seinem ConfigManager (Zweig multiversion, CC0). */
+/** Where NoammAddons places its map: structure of the file per its ConfigManager (multiversion branch, CC0). */
 class NoammLageTest {
 
     private static final String CONFIG = """
@@ -38,27 +38,27 @@ class NoammLageTest {
 
     @Test
     void theLineUnderTheMapIsOffUnlessNoammSwitchedItOn() {
-        assertEquals(false, NoammLage.ausJson(CONFIG, NoammLage.HUD_NAME).extraInfo(), "Vorgabe bei Noamm: aus");
+        assertEquals(false, NoammLage.ausJson(CONFIG, NoammLage.HUD_NAME).extraInfo(), "Noamm's default: off");
         String an = CONFIG.replace("\"configSettings\":{}", "\"configSettings\":{\"Show Extra Info Under Map\":true}");
         assertEquals(true, NoammLage.ausJson(an, NoammLage.HUD_NAME).extraInfo());
         String aus = CONFIG.replace("\"configSettings\":{}", "\"configSettings\":{\"Show Extra Info Under Map\":false}");
         assertEquals(false, NoammLage.ausJson(aus, NoammLage.HUD_NAME).extraInfo());
         String andereAnzeige = CONFIG.replace("\"name\":\"Dungeon Map\",\"enabled\"", "\"name\":\"Other\",\"enabled\"")
                 .replace("\"configSettings\":{}", "\"configSettings\":{\"Show Extra Info Under Map\":true}");
-        assertEquals(false, NoammLage.ausJson(andereAnzeige, NoammLage.HUD_NAME).extraInfo(), "nur der Eintrag der Karte zaehlt");
+        assertEquals(false, NoammLage.ausJson(andereAnzeige, NoammLage.HUD_NAME).extraInfo(), "only the map's entry counts");
     }
 
     @Test
     void noammCountsInAReferenceResolutionOf960By540() {
-        // GUI-Größe 2 auf Full HD = 960 x 540: Faktor 1, sonst weicht die Lage ab
+        // GUI scale 2 on Full HD = 960 x 540: factor 1, otherwise the position differs
         assertEquals(1f, NoammLage.referenzFaktor(960, 540));
-        // GUI-Größe 3 auf Full HD = 640 x 360: seine Koordinaten schrumpfen auf zwei Drittel
+        // GUI scale 3 on Full HD = 640 x 360: its coordinates shrink to two thirds
         assertEquals(2f / 3f, NoammLage.referenzFaktor(640, 360), 0.0001f);
-        // GUI-Größe 1 auf Full HD = 1920 x 1080: doppelt
+        // GUI scale 1 on Full HD = 1920 x 1080: double
         assertEquals(2f, NoammLage.referenzFaktor(1920, 1080));
-        // Das kleinere Verhältnis gilt: ein breites Fenster wird von der Höhe begrenzt
+        // The smaller ratio applies: a wide window is limited by the height
         assertEquals(1f, NoammLage.referenzFaktor(1280, 540));
-        assertEquals(1f, NoammLage.referenzFaktor(0, 0), "ohne Fenstermasse: nicht umrechnen");
+        assertEquals(1f, NoammLage.referenzFaktor(0, 0), "without window dimensions: do not convert");
     }
 
     @Test
@@ -123,7 +123,7 @@ class NoammLageTest {
 
     @Test
     void theChangeValueMovesWhenNoammSavesItsConfig(@TempDir Path config) throws IOException {
-        // Noamm schreibt beim Schließen seines HUD-Editors (/na hud): die Funny Map fragt das jede Sekunde und liest dann neu
+        // Noamm writes when closing its HUD editor (/na hud): the Funny Map asks for this every second and then reads again
         Path datei = config.resolve("NoammAddons").resolve("config.json");
         schreiben(datei, CONFIG);
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(1_000_000L));
@@ -140,7 +140,7 @@ class NoammLageTest {
         schreiben(ordner.resolve("currentConfig.json"), "\"meine\"");
         Files.setLastModifiedTime(ordner.resolve("configs").resolve("meine.json"), java.nio.file.attribute.FileTime.fromMillis(1_000_000L));
         Files.setLastModifiedTime(ordner.resolve("currentConfig.json"), java.nio.file.attribute.FileTime.fromMillis(5_000_000L));
-        assertEquals(5_000_000L, NoammLage.aenderung(config), "der Zeiger zaehlt mit");
+        assertEquals(5_000_000L, NoammLage.aenderung(config), "the pointer counts too");
     }
 
     @Test
@@ -161,17 +161,17 @@ class NoammLageTest {
     @Test
     void theRememberedFolderLookupDoesNotListTheConfigFolderAgainWithinHalfAMinute(@TempDir Path config) throws IOException {
         NoammLage.gemerktesVergessen();
-        // Ohne Noamm: "keine Datei" wird gemerkt, auch wenn kurz danach ein Ordner entsteht (so spart die Funny Map das Auflisten jede Sekunde)
+        // Without Noamm: "no file" is remembered, even if a folder appears shortly afterwards (this saves the Funny Map the listing every second)
         assertEquals(0L, NoammLage.aenderungGemerkt(config));
         Path datei = config.resolve("NoammAddons").resolve("config.json");
         schreiben(datei, CONFIG);
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(3_000_000L));
-        assertEquals(0L, NoammLage.aenderungGemerkt(config), "innerhalb der 30 Sekunden gilt das Gemerkte");
+        assertEquals(0L, NoammLage.aenderungGemerkt(config), "within the 30 seconds the remembered value applies");
 
-        // Nach dem Vergessen (neue Welt) wird neu aufgelistet und die Datei gefunden
+        // After forgetting (new world) it is listed again and the file is found
         NoammLage.gemerktesVergessen();
         assertEquals(3_000_000L, NoammLage.aenderungGemerkt(config));
-        // Eine gefundene Datei: die Zeit wird weiter jedes Mal gefragt (zwei Abfragen), nur das Auflisten entfällt
+        // A found file: the time is still asked for every time (two queries), only the listing is skipped
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(4_000_000L));
         assertEquals(4_000_000L, NoammLage.aenderungGemerkt(config));
         NoammLage.gemerktesVergessen();
@@ -184,7 +184,7 @@ class NoammLageTest {
         schreiben(datei, CONFIG);
         Files.setLastModifiedTime(datei, java.nio.file.attribute.FileTime.fromMillis(7_000_000L));
         assertEquals(7_000_000L, NoammLage.aenderungGemerkt(eins));
-        assertEquals(0L, NoammLage.aenderungGemerkt(zwei), "ein anderer Ordner nimmt nicht das Gemerkte des ersten");
+        assertEquals(0L, NoammLage.aenderungGemerkt(zwei), "a different folder does not take what was remembered for the first");
         NoammLage.gemerktesVergessen();
     }
 }

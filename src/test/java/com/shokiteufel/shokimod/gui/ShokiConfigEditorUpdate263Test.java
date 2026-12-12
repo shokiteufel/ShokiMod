@@ -13,18 +13,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Stellen, an denen das Einstellungsfenster auf MoulConfig aufsetzt, um mit dem 26.3-Schalter aus Einträge auszublenden (seit 2.6.3).
+ * The places where the settings window builds on MoulConfig in order to hide entries with the 26.3 switch off (since 2.6.3).
  *
- * Den Editor selbst baut ein Test nicht auf: MoulConfig holt dabei die Schrift des laufenden Spiels. Was sich prüfen lässt, ist das, worauf die Mod sich stützt - ein
- * privates Feld und eine überschreibbare Methode von MoulConfig. Ändert sich das bei einer neuen MoulConfig-Fassung, schlägt dieser Test an, statt dass das Ausblenden
- * still aufhört. Die Zusammenarbeit mit dem echten Editor ist am laufenden Client geprüft.
+ * A test does not build the editor itself: MoulConfig fetches the running game's font for that. What can be checked is what the mod relies on - a
+ * private field and an overridable method of MoulConfig. If that changes with a new MoulConfig version, this test trips, instead of the hiding
+ * silently ceasing. The interaction with the real editor is verified on the running client.
  */
 class ShokiConfigEditorUpdate263Test {
 
     @Test
     void moulConfigStillKeepsItsVisibleOptionsInTheFieldWeRead() throws NoSuchFieldException {
         Field field = MoulConfigEditor.class.getDeclaredField("currentlyVisibleOptions");
-        assertTrue(Set.class.isAssignableFrom(field.getType()), "ein Set, aus dem wir Eintraege herausnehmen");
+        assertTrue(Set.class.isAssignableFrom(field.getType()), "a Set from which we remove entries");
         assertFalse(Modifier.isFinal(field.getModifiers()) && Modifier.isStatic(field.getModifiers()));
     }
 
@@ -32,15 +32,15 @@ class ShokiConfigEditorUpdate263Test {
     void theMethodThatRebuildsTheEntriesCanBeOverridden() throws NoSuchMethodException {
         Method method = MoulConfigEditor.class.getMethod("updateSearchResults", boolean.class);
         assertTrue(Modifier.isPublic(method.getModifiers()));
-        assertFalse(Modifier.isFinal(method.getModifiers()), "sonst greift unser Einsprung nicht");
-        // und die Mod überschreibt genau sie
+        assertFalse(Modifier.isFinal(method.getModifiers()), "otherwise our hook does not take effect");
+        // and the mod overrides exactly that one
         assertEquals(ShokiConfigEditor.class, ShokiConfigEditor.class.getMethod("updateSearchResults", boolean.class).getDeclaringClass());
     }
 
     @Test
     void theCodeWordCheckGivesTheSameAnswerTwice() {
         assertFalse(ShokiConfigEditor.isSecret("some search"));
-        assertFalse(ShokiConfigEditor.isSecret("some search"), "aus dem Merker");
+        assertFalse(ShokiConfigEditor.isSecret("some search"), "from the memo");
         assertFalse(ShokiConfigEditor.isSecret(""));
         assertFalse(ShokiConfigEditor.isSecret("fishing"));
     }

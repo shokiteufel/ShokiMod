@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten zum Legion/Bobbin Overlay: Zahlen schreiben, Zeilen, wann er steht. */
+/** The box for the Legion/Bobbin Overlay: writing numbers, lines, when it is shown. */
 class LegionBobbinHudTest {
 
     @Test
@@ -23,7 +23,7 @@ class LegionBobbinHudTest {
 
     @Test
     void floatingPointNoiseNeverReachesTheScreen() {
-        // 5 * 0,07 * 20 ergibt in Gleitkomma 7.000000000000001
+        // 5 * 0.07 * 20 gives 7.000000000000001 in floating point
         assertEquals("7.0", LegionBobbinHud.number(5 * 0.07 * 20));
         assertEquals("4.2", LegionBobbinHud.number(12 * 0.35));
         assertEquals("1.8", LegionBobbinHud.number(3 * 0.6));
@@ -44,9 +44,9 @@ class LegionBobbinHudTest {
     @Test
     void aLineStandsWithTheEnchantOrWhenNothingIsHidden() {
         assertTrue(LegionBobbinHud.showsLine(true, true));
-        assertFalse(LegionBobbinHud.showsLine(true, false), "ohne die Verzauberung versteckt");
+        assertFalse(LegionBobbinHud.showsLine(true, false), "hidden without the enchantment");
         assertTrue(LegionBobbinHud.showsLine(false, true));
-        assertTrue(LegionBobbinHud.showsLine(false, false), "ohne Hide without enchant immer");
+        assertTrue(LegionBobbinHud.showsLine(false, false), "always without Hide without enchant");
     }
 
     @Test
@@ -72,12 +72,12 @@ class LegionBobbinHudTest {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.legionBobbin.enabled = true;
             GameState.Server.gametype = "SKYBLOCK";
-            // Vorgabe: ohne die Verzauberung an der Rüstung nichts zu sagen
-            assertFalse(LegionBobbinHud.shownNow(), "versteckt ohne Verzauberung");
+            // Default: nothing to say without the enchantment on the armor
+            assertFalse(LegionBobbinHud.shownNow(), "hidden without enchantment");
             ModConfig.INSTANCE.misc.legionBobbin.hideWithoutEnchant = false;
-            assertTrue(LegionBobbinHud.shownNow(), "ohne Hide without enchant steht er");
+            assertTrue(LegionBobbinHud.shownNow(), "without Hide without enchant it is shown");
             GameState.Server.gametype = "BEDWARS";
-            assertFalse(LegionBobbinHud.shownNow(), "ausserhalb von SkyBlock nie");
+            assertFalse(LegionBobbinHud.shownNow(), "never outside SkyBlock");
         } finally {
             ModConfig.INSTANCE = saved;
             GameState.Server.gametype = savedType;
@@ -89,9 +89,9 @@ class LegionBobbinHudTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            assertEquals(0, LegionBobbinHud.build().rowCount(), "ohne Verzauberung und mit Hide without enchant keine Zeile");
+            assertEquals(0, LegionBobbinHud.build().rowCount(), "no line without enchantment and with Hide without enchant");
             ModConfig.INSTANCE.misc.legionBobbin.hideWithoutEnchant = false;
-            assertEquals(2, LegionBobbinHud.build().rowCount(), "Legion und Bobbin'");
+            assertEquals(2, LegionBobbinHud.build().rowCount(), "Legion and Bobbin'");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -99,10 +99,10 @@ class LegionBobbinHudTest {
 
     @Test
     void aLineNeedsItsOwnSwitchOn() {
-        assertTrue(LegionBobbinHud.lineStands(true, false, false), "Schalter an, nichts versteckt");
-        assertTrue(LegionBobbinHud.lineStands(true, true, true), "Schalter an, Verzauberung getragen");
-        assertFalse(LegionBobbinHud.lineStands(true, true, false), "Schalter an, aber ohne Verzauberung versteckt");
-        assertFalse(LegionBobbinHud.lineStands(false, false, true), "Schalter aus: nie, auch mit der Verzauberung");
+        assertTrue(LegionBobbinHud.lineStands(true, false, false), "switch on, nothing hidden");
+        assertTrue(LegionBobbinHud.lineStands(true, true, true), "switch on, enchantment worn");
+        assertFalse(LegionBobbinHud.lineStands(true, true, false), "switch on, but hidden without enchantment");
+        assertFalse(LegionBobbinHud.lineStands(false, false, true), "switch off: never, even with the enchantment");
         assertFalse(LegionBobbinHud.lineStands(false, false, false));
     }
 
@@ -113,12 +113,12 @@ class LegionBobbinHudTest {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.legionBobbin.hideWithoutEnchant = false;
             ModConfig.INSTANCE.misc.legionBobbin.showBobbin = false;
-            assertEquals(1, LegionBobbinHud.build().rowCount(), "nur Legion");
+            assertEquals(1, LegionBobbinHud.build().rowCount(), "only Legion");
             ModConfig.INSTANCE.misc.legionBobbin.showBobbin = true;
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
-            assertEquals(1, LegionBobbinHud.build().rowCount(), "nur Bobbin'");
+            assertEquals(1, LegionBobbinHud.build().rowCount(), "only Bobbin'");
             ModConfig.INSTANCE.misc.legionBobbin.showBobbin = false;
-            assertEquals(0, LegionBobbinHud.build().rowCount(), "beide aus: keine Zeile");
+            assertEquals(0, LegionBobbinHud.build().rowCount(), "both off: no line");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -134,12 +134,12 @@ class LegionBobbinHudTest {
             ModConfig.INSTANCE.misc.legionBobbin.hideWithoutEnchant = false;
             GameState.Server.gametype = "SKYBLOCK";
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
-            assertTrue(LegionBobbinHud.shownNow(), "Bobbin' allein");
+            assertTrue(LegionBobbinHud.shownNow(), "Bobbin' alone");
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = true;
             ModConfig.INSTANCE.misc.legionBobbin.showBobbin = false;
-            assertTrue(LegionBobbinHud.shownNow(), "Legion allein");
+            assertTrue(LegionBobbinHud.shownNow(), "Legion alone");
             ModConfig.INSTANCE.misc.legionBobbin.showLegion = false;
-            assertFalse(LegionBobbinHud.shownNow(), "beide Zeilen aus: kein Kasten");
+            assertFalse(LegionBobbinHud.shownNow(), "both lines off: no box");
         } finally {
             ModConfig.INSTANCE = saved;
             GameState.Server.gametype = savedType;

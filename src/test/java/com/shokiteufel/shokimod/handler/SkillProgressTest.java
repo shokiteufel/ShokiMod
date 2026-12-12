@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Skill progress mit Progress bar und Overflow wie bei SkyHanni. Die Zahlen kommen aus der Aktionsleiste
- * ("+12.5 Mining (22,922/75,000)" oder "+1.1 Mining (48.39%)"), bei der Prozentform dazu die Stufe aus der Tab-Liste.
+ * Request of the user (26.11.): Skill progress with Progress bar and Overflow like in SkyHanni. The numbers come from the action bar
+ * ("+12.5 Mining (22,922/75,000)" or "+1.1 Mining (48.39%)"), for the percentage form also the level from the tab list.
  */
 class SkillProgressTest {
 
@@ -40,7 +40,7 @@ class SkillProgressTest {
         assertNotNull(u);
         assertEquals(Skill.MINING, u.skill());
         SkillInfo info = u.info();
-        assertEquals(17, info.level, "75.000 ist der Preis von Stufe 18, also steht man auf 17");
+        assertEquals(17, info.level, "75,000 is the price of level 18, so you are at 17");
         assertEquals(22_922L, info.currentXp);
         assertEquals(75_000L, info.currentXpMax);
         assertEquals(147_425L + 22_922L, info.totalXp);
@@ -75,7 +75,7 @@ class SkillProgressTest {
         SkillProgress.Update u = apply("+3,909.8 Fishing (1,846,023,505/0)", NO_TAB, store);
         assertNotNull(u);
         SkillInfo info = u.info();
-        assertEquals(50, info.level, "die Obergrenze von Fishing");
+        assertEquals(50, info.level, "the cap of Fishing");
         assertEquals(0L, info.currentXpMax);
         assertEquals(1_846_023_505L + SkillLevels.xpRequiredForLevel(50), info.totalXp);
         assertTrue(info.overflowLevel > 60);
@@ -95,7 +95,7 @@ class SkillProgressTest {
         assertTrue(u.overflowLevelUp());
         assertEquals(61, u.oldOverflowLevel());
 
-        // Dieselbe Leiste noch einmal: keine neue Stufe
+        // The same bar once more: no new level
         SkillProgress.Update again = apply("+1 Mining (" + (beyond + 100) + "/0)", NO_TAB, store);
         assertFalse(again.overflowLevelUp());
     }
@@ -108,19 +108,19 @@ class SkillProgressTest {
         store.put("mining", before);
         SkillProgress.Update u = apply("+1 Mining (10/100,000)", NO_TAB, store);
         assertNotNull(u);
-        assertEquals(18, u.info().level, "100.000 ist der Preis von Stufe 19");
+        assertEquals(18, u.info().level, "100,000 is the price of level 19");
         assertFalse(u.overflowLevelUp());
     }
 
     @Test
     void thePercentFormNeedsTheLevelFromTheTabList() {
         Map<String, SkillInfo> store = new HashMap<>();
-        assertNull(apply("+1.1 Farming (12.4%)", NO_TAB, store), "ohne Widget keine Stufe");
+        assertNull(apply("+1.1 Farming (12.4%)", NO_TAB, store), "no level without the widget");
         SkillProgress.Update u = apply("+1.1 Farming (12.4%)", List.of("Farming 35: 12.4%", "Mining 14: 8.0%"), store);
         assertNotNull(u);
         SkillInfo info = u.info();
         assertEquals(35, info.level);
-        assertEquals(1_800_000L, info.currentXpMax, "der Preis von Stufe 36");
+        assertEquals(1_800_000L, info.currentXpMax, "the price of level 36");
         assertEquals(223_200L, info.currentXp);
         assertEquals(SkillLevels.xpRequiredForLevel(35) + 223_200L, info.totalXp);
     }
@@ -155,7 +155,7 @@ class SkillProgressTest {
         assertNull(apply("", NO_TAB, new HashMap<>()));
     }
 
-    // ------------------------------------------------------------------ Menü der Fähigkeiten
+    // ------------------------------------------------------------------ the skills menu
 
     @Test
     void theSkillsMenuGivesTheStandBeforeAnyGain() {
@@ -190,11 +190,11 @@ class SkillProgressTest {
     void anItemThatIsNoSkillIsLeftAlone() {
         Map<String, SkillInfo> store = new HashMap<>();
         assertNull(SkillProgress.readMenuItem(new SkillProgress.MenuItem("Go Back", List.of("To SkyBlock Menu")), store));
-        assertNull(SkillProgress.readMenuItem(new SkillProgress.MenuItem("Social", List.of("Click to view!")), store), "keine dieser Faehigkeiten");
+        assertNull(SkillProgress.readMenuItem(new SkillProgress.MenuItem("Social", List.of("Click to view!")), store), "none of these skills");
         assertTrue(store.isEmpty());
     }
 
-    // ------------------------------------------------------------------ Anzeige
+    // ------------------------------------------------------------------ display
 
     private static SkillInfo sample() {
         SkillInfo info = new SkillInfo();
@@ -223,7 +223,7 @@ class SkillProgressTest {
         assertEquals("§b+12.4 Mining §7(§630.86%§7)", SkillProgress.displayText(Skill.MINING, sample(), c));
         c.usePercentage = false;
         c.showActionLeft = true;
-        // (40.000 - 12.345) / 12,4 = 2230,2 -> 2231 mit dem Rest
+        // (40,000 - 12,345) / 12.4 = 2230.2 -> 2231 with the remainder
         assertEquals("§b+12.4 Mining §7(§612,345§7/§640,000§7) - §62,231 Left", SkillProgress.displayText(Skill.MINING, sample(), c));
     }
 
@@ -261,10 +261,10 @@ class SkillProgressTest {
         assertEquals(1.0, SkillProgress.barFraction(info, false));
         info.currentXp = 99_999L;
         info.currentXpMax = 40_000L;
-        assertEquals(1.0, SkillProgress.barFraction(info, false), "nie ueber voll");
+        assertEquals(1.0, SkillProgress.barFraction(info, false), "never more than full");
     }
 
-    // ------------------------------------------------------------------ Tooltip
+    // ------------------------------------------------------------------ tooltip
 
     @Test
     void theOverflowTooltipReplacesTheMaxLine() {

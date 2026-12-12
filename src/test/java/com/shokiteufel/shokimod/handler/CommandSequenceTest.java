@@ -8,7 +8,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Befehle nacheinander, mit einer Sekunde Abstand - ohne Spiel geprüfte Schritte. */
+/** Commands one after another, one second apart - steps tested without the game. */
 class CommandSequenceTest {
 
     private final List<String> sent = new ArrayList<>();
@@ -25,7 +25,7 @@ class CommandSequenceTest {
         CommandSequence.step(10_000, sent::add);
         assertEquals(List.of("gfs OIL_BARREL 5"), sent);
         CommandSequence.step(10_000 + CommandSequence.GAP_MILLIS - 1, sent::add);
-        assertEquals(1, sent.size(), "kurz vor der Sekunde noch nicht");
+        assertEquals(1, sent.size(), "not yet just before the second");
         CommandSequence.step(10_000 + CommandSequence.GAP_MILLIS, sent::add);
         assertEquals(List.of("gfs OIL_BARREL 5", "call jotraeline"), sent);
         assertEquals(0, CommandSequence.pending());

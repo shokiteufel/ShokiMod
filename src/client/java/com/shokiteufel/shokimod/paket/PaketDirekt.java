@@ -137,11 +137,11 @@ public final class PaketDirekt {
     static void fehler(Throwable t) {
         int n = FEHLER.incrementAndGet();
         if (n <= 3) {
-            LOG.error("ShokiMod Pakete: error in the direct path (the game continues to process the packet unchanged), error {}", n, t);
+            LOG.error("ShokiMod packets: error in the direct path (the game continues to process the packet unchanged), error {}", n, t);
         }
         if (n >= MAX_FEHLER && !aus) {
             aus = true;
-            LOG.error("ShokiMod Pakete: direct path switched off after {} errors; incoming packets of the main thread and the bus keep running", n);
+            LOG.error("ShokiMod packets: direct path switched off after {} errors; incoming packets of the main thread and the bus keep running", n);
         }
     }
 

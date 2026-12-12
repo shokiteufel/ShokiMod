@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Ton des Fire Veil: jede der zwei Funktionen (Overlay, Timer) hat ihren eigenen */
+/** The sound of the Fire Veil: each of the two features (overlay, timer) has its own */
 class FireVeilTimerTest {
 
     @Test
@@ -22,14 +22,14 @@ class FireVeilTimerTest {
 
     @Test
     void aSwitchedOffSoundStaysQuiet() {
-        assertFalse(FireVeil.soundWanted(true, false, false, true), "Overlay ohne Ton, Timer aus: still");
-        assertFalse(FireVeil.soundWanted(false, true, true, false), "Timer ohne Ton, Overlay aus: still");
-        assertFalse(FireVeil.soundWanted(true, false, true, false), "beide ohne Ton");
+        assertFalse(FireVeil.soundWanted(true, false, false, true), "overlay without sound, timer off: silent");
+        assertFalse(FireVeil.soundWanted(false, true, true, false), "timer without sound, overlay off: silent");
+        assertFalse(FireVeil.soundWanted(true, false, true, false), "both without sound");
     }
 
     @Test
     void nothingOnMeansNoSound() {
-        assertFalse(FireVeil.soundWanted(false, true, false, true), "beide Funktionen aus, auch wenn die Tonschalter an stehen");
+        assertFalse(FireVeil.soundWanted(false, true, false, true), "both features off, even if the sound switches are on");
     }
 
     @Test

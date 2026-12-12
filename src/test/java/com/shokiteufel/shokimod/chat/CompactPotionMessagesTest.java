@@ -11,7 +11,7 @@ import static com.shokiteufel.shokimod.chat.Chat2Support.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Chat > Compact Potion Messages: die sechs Meldungen, die kurze Zeile mit den Farben von Wirkung und Name, der Klick, und was nicht trifft. */
+/** Chat > Compact Potion Messages: the six messages, the short line with the colours of effect and name, the click, and what does not match. */
 class CompactPotionMessagesTest {
 
     private static final String TAIL = "§f! Press TAB or type /effects to view your active effects!";
@@ -83,7 +83,7 @@ class CompactPotionMessagesTest {
 
     @Test
     void theLineWorksWithoutAComponentToo() {
-        // Ohne Stile (der alte Aufruf ohne Komponente) bleibt der Text, nur ohne Farben
+        // Without styles (the old call without a component) the text stays, just without colours
         ChatVerdict v = new ChatFilterEngine().decide(Chat2Support.plain(GAINED), config(c -> c.compactPotion.enabled = true), new Place("Hub"), 1000L);
         assertEquals("§a§lPotion Effect! §rHaste III", v.lines().get(0).text());
     }

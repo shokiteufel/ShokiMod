@@ -14,7 +14,7 @@ import static com.shokiteufel.shokimod.chat.Chat2Support.normal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Compact Jacob Claim: die Beispielzeilen von SkyHanni, eine ganze Folge mit den Bits am Ende, eine ohne (Pause), und die Zeile mit allen Preisen. */
+/** Chat > Compact Jacob Claim: SkyHanni's example lines, a whole sequence with the Bits at the end, one without (pause), and the line with all prizes. */
 class CompactJacobClaimTest {
 
     private static final String OPENING = "§6§l  FARMING CONTEST REWARDS CLAIMED";
@@ -44,7 +44,7 @@ class CompactJacobClaimTest {
         assertKind(ChatVerdict.Kind.REPLACE, v, "the bits are always the last line");
         assertEquals(1, v.lines().size());
         String expected = "§6§lContest Rewards §8§l| §rTickets: §a271 Ja§7, §a21 Ca"
-                // Die Bücher stehen nach ihrem Text ohne Farbcodes sortiert ("1 Sf" vor "4 Wh"), nicht in der Reihenfolge der Zeilen
+                // The books are sorted by their text without colour codes ("1 Sf" before "4 Wh"), not in the order of the lines
                 + " §8§l| §rBooks: §61 Sf§7, §64 Wh"
                 + " §8§l| §rMedals: §68§7, §f7§7, §c5"
                 + " §8§l| §rBits: §b2293"
@@ -130,7 +130,7 @@ class CompactJacobClaimTest {
         run.line("    4x Turbo-Warts I Book");
         run.line("    9x Turbo-Rose I Book");
         ChatVerdict v = run.poll(CompactJacobClaim.QUIET_MS);
-        // "3 Pu", "4 Ne", dann die beiden Fünfer: "5 Ca" vor "5 Wh", obwohl der Code von Gold (6) vor dem von Grün (a) steht; zuletzt "9 Wr"
+        // "3 Pu", "4 Ne", then the two fives: "5 Ca" before "5 Wh", although the code of gold (6) comes before that of green (a); finally "9 Wr"
         assertEquals(normal("§6§lContest Rewards §8§l| §rBooks: §63 Pu§7, §c4 Ne§7, §a5 Ca§7, §65 Wh§7, §c9 Wr"), v.lines().get(0).legacyText());
     }
 

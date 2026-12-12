@@ -6,23 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Leichen-Schlüssel ist nur als Beute einer Leiche ein Fund. Der Skeleton Key stand bis 2.3.7 nicht im Filter: Ein Zugang im Schacht
- * zählte als Gewinn und hob den Abzug an der Vanguard-Leiche auf (User 16.11.: "bei Skeleton sieht es aus, als würde nicht abgezogen").
+ * A corpse key is only a find as loot from a corpse. Until 2.3.7 the Skeleton Key was not in the filter: a gain in the shaft
+ * counted as profit and cancelled out the deduction at the Vanguard corpse (user 16.11.: "with Skeleton it looks as if nothing is deducted").
  */
 class SchluesselKeinFundTest {
 
     @Test
     void allThreeCorpseKeysAreNoFindOutsideACorpse() {
         for (String key : new String[] {"UMBER_KEY", "TUNGSTEN_KEY", "SKELETON_KEY"}) {
-            assertTrue(ItemChanges.schluesselKeinFund(key, "sacks"), key + " aus dem Sack ist kein Fund");
-            assertTrue(ItemChanges.schluesselKeinFund(key, "server (source unknown)"), key + " aus dem Inventar ist kein Fund");
+            assertTrue(ItemChanges.schluesselKeinFund(key, "sacks"), key + " from the sack is not a find");
+            assertTrue(ItemChanges.schluesselKeinFund(key, "server (source unknown)"), key + " from the inventory is not a find");
         }
     }
 
     @Test
     void aKeyFromACorpsesOwnLootStillCounts() {
         for (String key : new String[] {"UMBER_KEY", "TUNGSTEN_KEY", "SKELETON_KEY"}) {
-            assertFalse(ItemChanges.schluesselKeinFund(key, "corpse loot"), key + " aus der Beute einer Leiche ist ein Fund");
+            assertFalse(ItemChanges.schluesselKeinFund(key, "corpse loot"), key + " from the loot of a corpse is a find");
         }
     }
 

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Rang, Bestzeit, Durchschnitt und Schreibweise der Slayer-Kampfzeiten. */
+/** Rank, best time, average and notation of the slayer fight times. */
 class SlayerKillStatsTest {
 
     @Test
@@ -37,7 +37,7 @@ class SlayerKillStatsTest {
         SlayerKillStats.Standing st = SlayerKillStats.record(times, 9_000L);
         assertEquals(1, st.rank());
         assertTrue(st.best());
-        assertEquals(10_000L, st.previous(), "die bisherige Bestzeit, zum Anzeigen");
+        assertEquals(10_000L, st.previous(), "the previous best time, for display");
         assertEquals(List.of(9_000L, 10_000L, 20_000L), times);
     }
 
@@ -45,7 +45,7 @@ class SlayerKillStatsTest {
     void matchingTheBestTimeIsNotARecord() {
         List<Long> times = new ArrayList<>(List.of(10_000L, 20_000L));
         SlayerKillStats.Standing st = SlayerKillStats.record(times, 10_000L);
-        assertEquals(1, st.rank(), "gleich schnell, gleicher Rang");
+        assertEquals(1, st.rank(), "equally fast, same rank");
         assertFalse(st.best());
     }
 
@@ -63,11 +63,11 @@ class SlayerKillStatsTest {
         }
         SlayerKillStats.Standing slow = SlayerKillStats.record(times, 99_000L);
         assertEquals(SlayerKillStats.KEEP, times.size());
-        assertEquals(SlayerKillStats.KEEP + 1, slow.rank(), "langsamer als alle gespeicherten");
+        assertEquals(SlayerKillStats.KEEP + 1, slow.rank(), "slower than all stored ones");
         SlayerKillStats.record(times, 5_000L);
         assertEquals(SlayerKillStats.KEEP, times.size());
         assertEquals(5_000L, times.get(0));
-        assertFalse(times.contains(10_000L + SlayerKillStats.KEEP - 1), "die langsamste fiel weg");
+        assertFalse(times.contains(10_000L + SlayerKillStats.KEEP - 1), "the slowest one was dropped");
     }
 
     @Test
@@ -86,14 +86,14 @@ class SlayerKillStatsTest {
         assertEquals("0,07Sec", SlayerKillStats.format(70L, Locale.GERMANY));
         assertEquals("1m 05,20Sec", SlayerKillStats.format(65_200L, Locale.GERMANY));
         assertEquals("2m 05,00Sec", SlayerKillStats.format(125_000L, Locale.GERMANY));
-        assertEquals("1m 00,00Sec", SlayerKillStats.format(59_996L, Locale.GERMANY), "gerundet wird vor dem Zerlegen: nicht '59,100'");
+        assertEquals("1m 00,00Sec", SlayerKillStats.format(59_996L, Locale.GERMANY), "rounding happens before splitting: not '59,100'");
         assertEquals("0,00Sec", SlayerKillStats.format(-5L, Locale.GERMANY));
     }
 
     @Test
     void theSessionAverageIsTheMeanOfItsQuestTimes() {
         SlayerKillStats.Session session = new SlayerKillStats.Session();
-        assertEquals(-1L, session.average(), "ohne Zeiten kein Durchschnitt");
+        assertEquals(-1L, session.average(), "no average without times");
         session.add(60_000L);
         session.add(90_000L);
         assertEquals(2, session.count());

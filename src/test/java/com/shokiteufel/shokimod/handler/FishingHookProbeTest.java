@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Fishing log (28.11.2026): die Zeitanzeige am Haken fehlte zwischendurch im Overlay, obwohl der Haken sie zeigte. Das Protokoll schreibt auf, was um den
- * Haken steht - hier die Teile, die sich ohne Spiel prüfen lassen.
+ * The Fishing log (28.11.2026): the time display at the hook was missing from the overlay now and then, although the hook showed it. The log records what is around the
+ * hook - here are the parts that can be checked without the game.
  */
 class FishingHookProbeTest {
 
@@ -28,8 +28,8 @@ class FishingHookProbeTest {
     @Test
     void theReasonForANameThatIsNotReadIsSaid() {
         assertTrue(FishingHookProbe.whyNotRead("§a§l2.4").startsWith("a number, but not yellow and bold"), "gruene Zahl");
-        assertTrue(FishingHookProbe.whyNotRead("§e2.4").startsWith("a number, but not yellow and bold"), "nicht fett");
-        assertTrue(FishingHookProbe.whyNotRead("§e§l2,4").startsWith("a number, but not yellow and bold"), "Komma statt Punkt");
+        assertTrue(FishingHookProbe.whyNotRead("§e2.4").startsWith("a number, but not yellow and bold"), "not bold");
+        assertTrue(FishingHookProbe.whyNotRead("§e§l2,4").startsWith("a number, but not yellow and bold"), "comma instead of dot");
         assertTrue(FishingHookProbe.whyNotRead("§c§l!!! §7(2)").startsWith("has !!! but not alone"));
         assertEquals("other text", FishingHookProbe.whyNotRead("§c§lYeti"));
         assertEquals("empty text", FishingHookProbe.whyNotRead("§r"));
@@ -39,7 +39,7 @@ class FishingHookProbeTest {
     @Test
     void whatLooksLikeATimerIsFoundEvenIfTheModDoesNotReadIt() {
         assertTrue(FishingHookProbe.looksLikeTimer("§e§l2.4"), "gelesen");
-        assertTrue(FishingHookProbe.looksLikeTimer("§a§l2.4"), "nicht gelesen, sieht aber so aus");        assertTrue(FishingHookProbe.looksLikeTimer("§c§l!!! §7(2)"));
+        assertTrue(FishingHookProbe.looksLikeTimer("§a§l2.4"), "not read, but looks like it");        assertTrue(FishingHookProbe.looksLikeTimer("§c§l!!! §7(2)"));
         assertFalse(FishingHookProbe.looksLikeTimer("§c§lYeti"));
         assertFalse(FishingHookProbe.looksLikeTimer(""));
     }
@@ -72,11 +72,11 @@ class FishingHookProbeTest {
 
     @Test
     void theSignatureIgnoresTheCountdownOfAReadTimerButNotAnUnreadOne() {
-        // Gelesen: jeder Zehntelschritt wäre sonst eine eigene Zeile
+        // Read: otherwise every tenth-of-a-second step would be a line of its own
         String a = FishingHookProbe.signatureOf(List.of(stand(12, "§e§l2.4", true, true)), "time");
         String b = FishingHookProbe.signatureOf(List.of(stand(12, "§e§l2.3", true, true)), "time");
         assertEquals(a, b);
-        // Nicht gelesen: in der Lücke will man jeden Schritt sehen
+        // Not read: in the gap you want to see every step
         String c = FishingHookProbe.signatureOf(List.of(stand(12, "§a§l2.4", true, false)), null);
         String d = FishingHookProbe.signatureOf(List.of(stand(12, "§a§l2.3", true, false)), null);
         assertNotEquals(c, d);
@@ -92,49 +92,49 @@ class FishingHookProbeTest {
 
     @Test
     void anEmptyOverlayWithATimerLookingThingNextToTheHookIsAGap() {
-        // Der Fall des Users: der Haken zeigt die Zeit, das Overlay nicht
-        assertTrue(FishingHookProbe.isGap(List.of(stand(12, "§a§l2.4", true, false)), null), "gruene Zahl: nicht gelesen");
-        assertTrue(FishingHookProbe.isGap(List.of(stand(12, "§e§l2.4", false, false)), null), "gelesen, aber ausserhalb des Suchbereichs - das Overlay blieb leer");
-        assertFalse(FishingHookProbe.isGap(List.of(stand(12, "§e§l2.4", true, true)), "time"), "das Overlay steht");
-        assertFalse(FishingHookProbe.isGap(List.of(stand(12, "§c§lYeti", true, false)), null), "kein Zeitgeber");
-        assertFalse(FishingHookProbe.isGap(List.of(), null), "nichts da");
+        // The user's case: the hook shows the time, the overlay does not
+        assertTrue(FishingHookProbe.isGap(List.of(stand(12, "§a§l2.4", true, false)), null), "green number: not read");
+        assertTrue(FishingHookProbe.isGap(List.of(stand(12, "§e§l2.4", false, false)), null), "read, but outside the search area - the overlay stayed empty");
+        assertFalse(FishingHookProbe.isGap(List.of(stand(12, "§e§l2.4", true, true)), "time"), "the overlay is shown");
+        assertFalse(FishingHookProbe.isGap(List.of(stand(12, "§c§lYeti", true, false)), null), "not a timer");
+        assertFalse(FishingHookProbe.isGap(List.of(), null), "nothing there");
     }
 
     @Test
     void sceneTextListsTheCandidatesOnOneLineAndCountsTheRest() {
         String text = FishingHookProbe.sceneText(List.of(stand(12, "§a§l2.4", true, false), stand(13, "§c§lYeti", false, false)), 5, null, null);
-        assertFalse(text.contains("\n"), "eine Zeile");
+        assertFalse(text.contains("\n"), "one line");
         assertTrue(text.startsWith("overlay EMPTY | 2 candidates within 6 blocks (+5 mob names and damage numbers left out)"), text);
         assertTrue(text.contains("id=12") && text.contains("id=13"), text);
 
         String plain = FishingHookProbe.sceneText(List.of(stand(12, "§e§l2.4", true, true)), 0, "time", "§e§l2.4");
         assertTrue(plain.startsWith("overlay shows time \"§e§l2.4\" | 1 candidates"), plain);
-        assertFalse(plain.contains("left out"), "nichts ausgelassen, nichts gesagt: " + plain);
+        assertFalse(plain.contains("left out"), "nothing left out, nothing said: " + plain);
     }
 
     @Test
     void mobNamesAndDamageNumbersAreNoiseButTimersAreNot() {
-        // Aus dem Log vom 28.11.: so sahen die Dinge um den Haken aus
-        assertTrue(FishingHookProbe.isNoise(stand(1, "§8[§7Lv60§8] §2§9 §cEnt §a20,625§f/§a25,000§c❤", false, false)), "Mob mit Leben");
+        // From the log of 28.11.: this is what the things around the hook looked like
+        assertTrue(FishingHookProbe.isNoise(stand(1, "§8[§7Lv60§8] §2§9 §cEnt §a20,625§f/§a25,000§c❤", false, false)), "mob with health");
         assertTrue(FishingHookProbe.isNoise(stand(2, "§6540", true, false)), "Schadenszahl");
-        assertTrue(FishingHookProbe.isNoise(stand(3, "§719", true, false)), "Schadenszahl in grau");
-        assertTrue(FishingHookProbe.isNoise(stand(4, "§f✧§f3§e1§6,§c8§c3§f8§f✧", false, false)), "kritischer Treffer mit Sternen");
+        assertTrue(FishingHookProbe.isNoise(stand(3, "§719", true, false)), "damage number in grey");
+        assertTrue(FishingHookProbe.isNoise(stand(4, "§f✧§f3§e1§6,§c8§c3§f8§f✧", false, false)), "critical hit with stars");
         assertTrue(FishingHookProbe.isNoise(stand(5, "§r", false, false)), "leer");
-        assertFalse(FishingHookProbe.isNoise(stand(6, "§e§l1.4", true, true)), "der Zeitgeber");
-        assertFalse(FishingHookProbe.isNoise(stand(7, "§a§l2.4", true, false)), "ein Zeitgeber in anderer Farbe darf nicht verschwinden");
-        assertFalse(FishingHookProbe.isNoise(stand(8, "§c§l!!!", true, true)), "der Alarm");
-        assertFalse(FishingHookProbe.isNoise(stand(9, "§c§lALARM!", true, false)), "unbekannter Text bleibt sichtbar");
+        assertFalse(FishingHookProbe.isNoise(stand(6, "§e§l1.4", true, true)), "the timer");
+        assertFalse(FishingHookProbe.isNoise(stand(7, "§a§l2.4", true, false)), "a timer in a different colour must not disappear");
+        assertFalse(FishingHookProbe.isNoise(stand(8, "§c§l!!!", true, true)), "the alert");
+        assertFalse(FishingHookProbe.isNoise(stand(9, "§c§lALARM!", true, false)), "unknown text stays visible");
         FishingHookProbe.Seen other = new FishingHookProbe.Seen(10, "text_display", "§6540", 1.0, 1.0, true, false, false, true, null);
-        assertFalse(FishingHookProbe.isNoise(other), "nur bei Ruestungsstaendern");
+        assertFalse(FishingHookProbe.isNoise(other), "only for armor stands");
     }
 
     @Test
     void aWholeNumberIsADamageNumberNotATimer() {
-        // Bis 2.6.15 zählte jede Zahl: Jeder Treffer auf einen Mob war eine falsche Lücke
+        // Up to 2.6.15 every number counted: every hit on a mob was a false gap
         assertFalse(FishingHookProbe.looksLikeTimer("§719"));
         assertFalse(FishingHookProbe.looksLikeTimer("§6540"));
-        assertTrue(FishingHookProbe.looksLikeTimer("§a2.4"), "mit Dezimalpunkt");
-        assertFalse(FishingHookProbe.isGap(List.of(stand(1, "§719", true, false)), null), "keine Luecke");
+        assertTrue(FishingHookProbe.looksLikeTimer("§a2.4"), "with decimal point");
+        assertFalse(FishingHookProbe.isGap(List.of(stand(1, "§719", true, false)), null), "no gap");
     }
 
     @Test
@@ -182,6 +182,6 @@ class FishingHookProbeTest {
     void aSoundAfterTheHookIsGoneSaysSo() {
         String line = FishingHookProbe.soundText("minecraft:entity.fishing_bobber.retrieve", "pitch=1.00 vol=1.00", "relative (not at a place)", 9000L, false, "alert", -1L);
         assertTrue(line.contains("hook gone, it was out for 9000 ms"), line);
-        assertFalse(line.contains(" for -1"), "ohne Wechsel keine Dauer: " + line);
+        assertFalse(line.contains(" for -1"), "without a change no duration: " + line);
     }
 }

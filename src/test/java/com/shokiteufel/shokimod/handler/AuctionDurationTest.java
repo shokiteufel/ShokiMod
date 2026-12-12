@@ -15,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Auction duration (2.9.18, Wunsch des Users: "ein Button, mit dem man Items für 14 Tage ins AH stellt"): Fenstertitel, die Tage, die Suche nach den Plätzen und der Tooltip. Das
- * Zeichnen und der Klick brauchen das Spiel und sind hier nicht prüfbar.
+ * Auction duration (2.9.18, the user's request: "a button to put items into the AH for 14 days"): window title, the days, the search for the slots and the tooltip.
+ * Drawing and the click need the game and cannot be tested here.
  */
 class AuctionDurationTest {
 
-    /** Ein Fenster mit 36 Plätzen: die Uhr auf {@code clockAt}, die Nummern in {@code occupied} belegt, der Rest leer */
+    /** A window with 36 slots: the clock at {@code clockAt}, the numbers in {@code occupied} taken, the rest empty */
     private static List<Cell> window(int clockAt, int... occupied) {
         Set<Integer> full = new HashSet<>();
         for (int i : occupied) full.add(i);
@@ -33,7 +33,7 @@ class AuctionDurationTest {
         return cells;
     }
 
-    // ------------------------------------------------------------------ Titel und Tage
+    // ------------------------------------------------------------------ title and days
 
     @Test
     void theTitleIsTheAuctionDurationWindow() {
@@ -50,7 +50,7 @@ class AuctionDurationTest {
     void theDaysStayBetweenThreeAndFourteen() {
         assertEquals(14, AuctionDuration.clampDays(14));
         assertEquals(14, AuctionDuration.clampDays(99));
-        assertEquals(3, AuctionDuration.clampDays(2), "2 Days gibt es schon als Knopf");
+        assertEquals(3, AuctionDuration.clampDays(2), "2 Days already exists as a button");
         assertEquals(3, AuctionDuration.clampDays(-5));
         assertEquals(7, AuctionDuration.clampDays(7));
     }
@@ -63,11 +63,11 @@ class AuctionDurationTest {
         assertEquals("3d", AuctionDuration.durationText(0));
     }
 
-    // ------------------------------------------------------------------ Plätze
+    // ------------------------------------------------------------------ slots
 
     @Test
     void theButtonSitsBetweenTwoDaysAndTheClockAsInTheScreenshot() {
-        // Bild des Users: fünf Blöcke auf 10 bis 14 (bis "2 Days"), die Uhr auf 16, 15 ist leer
+        // The user's picture: five blocks on 10 to 14 (up to "2 Days"), the clock on 16, 15 is empty
         assertArrayEquals(new int[] {16, 15}, AuctionDuration.layout(window(16, 10, 11, 12, 13, 14)));
     }
 
@@ -83,11 +83,11 @@ class AuctionDurationTest {
 
     @Test
     void theButtonStaysInTheRowOfTheClock() {
-        // Uhr in der ersten Spalte: links wäre schon die Reihe davor - also rechts
+        // Clock in the first column: to the left would already be the previous row - so to the right
         assertArrayEquals(new int[] {9, 10}, AuctionDuration.layout(window(9)));
-        // Uhr in der letzten Spalte: rechts wäre die nächste Reihe - also links
+        // Clock in the last column: to the right would be the next row - so to the left
         assertArrayEquals(new int[] {17, 16}, AuctionDuration.layout(window(17)));
-        assertArrayEquals(new int[] {17, -1}, AuctionDuration.layout(window(17, 16)), "links belegt, rechts ist die naechste Reihe");
+        assertArrayEquals(new int[] {17, -1}, AuctionDuration.layout(window(17, 16)), "left is taken, right is the next row");
         assertArrayEquals(new int[] {9, -1}, AuctionDuration.layout(window(9, 10)));
     }
 
@@ -121,9 +121,9 @@ class AuctionDurationTest {
         assertEquals(16, AuctionDuration.layout(cells)[0]);
     }
 
-    // ------------------------------------------------------------------ Füllscheiben (2.11.10)
+    // ------------------------------------------------------------------ filler panes (2.11.10)
 
-    /** Ein Fenster wie bei Hypixel: jeder freie Platz eine Glasscheibe ohne Namen, die Uhr auf {@code clockAt}, die Nummern in {@code blocks} mit Blöcken belegt */
+    /** A window as on Hypixel: every free slot a glass pane without a name, the clock at {@code clockAt}, the numbers in {@code blocks} filled with blocks */
     private static List<Cell> hypixelWindow(int clockAt, int... blocks) {
         Set<Integer> block = new HashSet<>();
         for (int i : blocks) block.add(i);
@@ -138,7 +138,7 @@ class AuctionDurationTest {
 
     @Test
     void theButtonSitsOnAFillerPaneBesideTheClock() {
-        // Das Bild des Users vom 5.12.: Alle freien Plätze tragen eine Scheibe - früher "kein freier Platz", also kein Knopf
+        // The user's picture of 5.12.: all free slots carry a pane - earlier "no free slot", so no button
         assertArrayEquals(new int[] {16, 15}, AuctionDuration.layout(hypixelWindow(16, 10, 11, 12, 13, 14)));
     }
 
@@ -163,9 +163,9 @@ class AuctionDurationTest {
         assertTrue(AuctionDuration.isFiller("glass_pane", "§r §r"));
         assertTrue(AuctionDuration.isFiller("black_stained_glass_pane", null));
         assertFalse(AuctionDuration.isFiller("black_stained_glass_pane", "Close"));
-        assertFalse(AuctionDuration.isFiller("black_stained_glass", " "), "ein Block, keine Scheibe");
+        assertFalse(AuctionDuration.isFiller("black_stained_glass", " "), "a block, not a pane");
         assertFalse(AuctionDuration.isFiller("barrier", " "));
-        assertFalse(AuctionDuration.isFiller("", " "), "ein leerer Platz ist keine Scheibe (er ist ohnehin frei)");
+        assertFalse(AuctionDuration.isFiller("", " "), "an empty slot is not a pane (it is free anyway)");
         assertFalse(AuctionDuration.isFiller(null, " "));
     }
 
@@ -184,14 +184,14 @@ class AuctionDurationTest {
         assertEquals("none", AuctionDuration.describe(null));
     }
 
-    // ------------------------------------------------------------------ Schild und Tooltip
+    // ------------------------------------------------------------------ sign and tooltip
 
     @Test
     void aPendingSignIsValidForAShortTimeOnly() {
         assertTrue(AuctionDuration.pendingValid(10_000L, 9_000L));
         assertTrue(AuctionDuration.pendingValid(10_000L, 10_000L));
-        assertFalse(AuctionDuration.pendingValid(10_000L, 10_001L), "zu spaet: ein anderes Schild");
-        assertFalse(AuctionDuration.pendingValid(0L, 5L), "nichts vorgemerkt");
+        assertFalse(AuctionDuration.pendingValid(10_000L, 10_001L), "too late: a different sign");
+        assertFalse(AuctionDuration.pendingValid(0L, 5L), "nothing marked");
     }
 
     @Test
@@ -201,7 +201,7 @@ class AuctionDurationTest {
         assertTrue(lines.get(1).contains("longest"), lines.get(1));
         assertTrue(lines.stream().anyMatch(l -> l.contains("§e14d")), lines.toString());
         assertTrue(lines.stream().anyMatch(l -> l.contains("press Enter")), lines.toString());
-        assertEquals("§eClick to pick!", lines.get(lines.size() - 1), "wie bei den Knoepfen des Servers");
+        assertEquals("§eClick to pick!", lines.get(lines.size() - 1), "as with the server's buttons");
     }
 
     @Test

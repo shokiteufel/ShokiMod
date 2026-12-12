@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Skill progress und sein Balken liegen bei Inventar, Kiste und Storage UNTER dem Fenster (Meldung des Users, 4.12., Bild des Skysoft-Lagers mit der Zeile "[105] +901.4 Fishing" und dem roten Balken
- * darüber: "exp bar soll unter inv. und storage sein"). Das Zeichnen braucht das Spiel; geprüft wird hier, wer in welchem Durchgang gezeichnet wird.
+ * With inventory, chest and storage, skill progress and its bar lie BELOW the window (user's report, 4.12., picture of the Skysoft storage with the line "[105] +901.4 Fishing" and the red bar
+ * above it: "exp bar should be under inv. and storage"). The drawing needs the game; what is checked here is who is drawn in which pass.
  */
 class SafariHudBelowWindowsTest {
 
@@ -30,8 +30,8 @@ class SafariHudBelowWindowsTest {
 
     @Test
     void theInventoryAndEveryWindowWithSlotsCount() {
-        assertTrue(SafariHud.isWindowWithSlots(InventoryScreen.class), "das Inventar des Bildes");
-        assertTrue(SafariHud.isWindowWithSlots(ContainerScreen.class), "eine Kiste, das Storage, der Basar");
+        assertTrue(SafariHud.isWindowWithSlots(InventoryScreen.class), "the inventory from the picture");
+        assertTrue(SafariHud.isWindowWithSlots(ContainerScreen.class), "a chest, the storage, the Bazaar");
         assertTrue(SafariHud.isWindowWithSlots(AbstractContainerScreen.class));
     }
 
@@ -46,17 +46,17 @@ class SafariHudBelowWindowsTest {
     void withoutAWindowTheUsualPassDrawsEverything() {
         for (Panel panel : Panel.values()) {
             assertTrue(SafariHud.drawsInPass(panel, false, false), panel.name());
-            assertFalse(SafariHud.drawsInPass(panel, false, true), "der untere Durchgang laeuft ohne Fenster nicht: " + panel.name());
+            assertFalse(SafariHud.drawsInPass(panel, false, true), "the lower pass does not run without a window: " + panel.name());
         }
     }
 
     @Test
     void withAWindowTheLowerBoxesMoveToTheLowerPass() {
-        assertFalse(SafariHud.drawsInPass(Panel.SKILL_BAR, true, false), "nicht ueber dem Fenster");
-        assertTrue(SafariHud.drawsInPass(Panel.SKILL_BAR, true, true), "sondern darunter");
+        assertFalse(SafariHud.drawsInPass(Panel.SKILL_BAR, true, false), "not above the window");
+        assertTrue(SafariHud.drawsInPass(Panel.SKILL_BAR, true, true), "but below it");
         assertFalse(SafariHud.drawsInPass(Panel.SKILL_PROGRESS, true, false));
         assertTrue(SafariHud.drawsInPass(Panel.SKILL_PROGRESS, true, true));
-        assertTrue(SafariHud.drawsInPass(Panel.PROFIT, true, false), "alle anderen bleiben ueber dem Fenster");
+        assertTrue(SafariHud.drawsInPass(Panel.PROFIT, true, false), "all others stay above the window");
         assertFalse(SafariHud.drawsInPass(Panel.PROFIT, true, true));
     }
 
@@ -66,7 +66,7 @@ class SafariHudBelowWindowsTest {
             for (boolean window : new boolean[] {false, true}) {
                 boolean usual = SafariHud.drawsInPass(panel, window, false);
                 boolean lower = SafariHud.drawsInPass(panel, window, true);
-                assertTrue(usual ^ lower, panel + " mit Fenster=" + window + ": genau ein Durchgang, nie zwei und nie keiner");
+                assertTrue(usual ^ lower, panel + " with window=" + window + ": exactly one pass, never two and never none");
             }
         }
     }

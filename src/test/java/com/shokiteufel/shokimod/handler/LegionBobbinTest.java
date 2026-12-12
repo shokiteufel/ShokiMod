@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Legion/Bobbin Overlay: die Stufen aus den Daten der Rüstung, die Rechnung, echte Spieler, der Umkreis, die Grenzen. */
+/** Legion/Bobbin Overlay: the levels from the armour data, the calculation, real players, the radius, the limits. */
 class LegionBobbinTest {
 
     private static CompoundTag piece(String enchantment, int level) {
@@ -47,7 +47,7 @@ class LegionBobbinTest {
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf(piece("sharpness", 7)));
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf(new CompoundTag()));
         assertEquals(new LegionBobbin.Levels(0, 0), LegionBobbin.levelsOf((CompoundTag) null));
-        // eine Verzauberung, die kein Zahlenwert ist, zählt nicht (und wirft nichts)
+        // an enchantment that is not a numeric value does not count (and throws nothing)
         CompoundTag wrong = new CompoundTag();
         CompoundTag enchantments = new CompoundTag();
         enchantments.putString("ultimate_legion", "five");
@@ -83,16 +83,16 @@ class LegionBobbinTest {
     void thePercentIsLevelsTimesValueTimesCount() {
         assertEquals(0.0, LegionBobbin.percent(0, LegionBobbin.LEGION_PER_LEVEL, 12));
         assertEquals(0.0, LegionBobbin.percent(5, LegionBobbin.LEGION_PER_LEVEL, 0));
-        // Legion V mit 12 Spielern: 5 * 0,07 * 12 = 4,2
+        // Legion V with 12 players: 5 * 0.07 * 12 = 4.2
         assertEquals(4.2, LegionBobbin.percent(5, LegionBobbin.LEGION_PER_LEVEL, 12), 1e-9);
-        // Bobbin' III mit 5 Haken: 3 * 0,2 * 5 = 3,0
+        // Bobbin' III with 5 hooks: 3 * 0.2 * 5 = 3.0
         assertEquals(3.0, LegionBobbin.percent(3, LegionBobbin.BOBBIN_PER_LEVEL, 5), 1e-9);
     }
 
     @Test
     void onlyRealPlayersCount() {
         assertTrue(LegionBobbin.realPlayer(UUID.fromString("0b3e2a1c-5d4f-4a6b-8c7d-9e0f1a2b3c4d")), "Version 4");
-        assertFalse(LegionBobbin.realPlayer(UUID.fromString("0b3e2a1c-5d4f-2a6b-8c7d-9e0f1a2b3c4d")), "Version 2: ein NPC");
+        assertFalse(LegionBobbin.realPlayer(UUID.fromString("0b3e2a1c-5d4f-2a6b-8c7d-9e0f1a2b3c4d")), "version 2: an NPC");
         assertFalse(LegionBobbin.realPlayer(UUID.fromString("0b3e2a1c-5d4f-3a6b-8c7d-9e0f1a2b3c4d")), "Version 3");
         assertFalse(LegionBobbin.realPlayer(null));
     }
@@ -101,13 +101,13 @@ class LegionBobbinTest {
     void theRangeIsThirtyBlocksAndTheEdgeCounts() {
         assertTrue(LegionBobbin.inRange(0.0));
         assertTrue(LegionBobbin.inRange(29.9 * 29.9));
-        assertTrue(LegionBobbin.inRange(30.0 * 30.0), "genau 30 Bloecke zaehlen noch");
+        assertTrue(LegionBobbin.inRange(30.0 * 30.0), "exactly 30 blocks still count");
         assertFalse(LegionBobbin.inRange(30.1 * 30.1));
     }
 
     @Test
     void nothingIsWornAndNothingCountedFromTheStart() {
-        // Aufruf ohne Spiel: die Zähler stehen auf 0, solange nichts gelesen wurde
+        // Call without a game: the counters stay at 0 as long as nothing has been read
         assertFalse(LegionBobbin.wearingLegion());
         assertFalse(LegionBobbin.wearingBobbin());
         assertEquals(0, LegionBobbin.players());

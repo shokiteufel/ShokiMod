@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Profit tracker: der Wert hinter "+N more" ist von Haus aus an und lässt sich abschalten */
+/** Profit tracker: the value behind "+N more" is on by default and can be switched off */
 class ModConfigProfitRestTest {
 
     @Test
@@ -24,6 +24,6 @@ class ModConfigProfitRestTest {
     @Test
     void aFileFromBeforeKeepsTheDefault() {
         ModConfig old = ModConfig.GSON.fromJson("{\"profit\":{\"maxRows\":5}}", ModConfig.class);
-        assertTrue(old.profit.showRestValue, "eine Datei ohne die Einstellung zeigt den Wert, wie vorgesehen");
+        assertTrue(old.profit.showRestValue, "a file without the setting shows the value, as intended");
     }
 }

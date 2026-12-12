@@ -11,7 +11,7 @@ import static com.shokiteufel.shokimod.chat.Chat2Support.config;
 import static com.shokiteufel.shokimod.chat.Chat2Support.normal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Chat > Dark Auction Item Display: die Beispielzeilen von SkyHanni, die Folge "Stück genannt - Gebot", und das Zusammenspiel mit den Münzen. */
+/** Chat > Dark Auction Item Display: SkyHanni's example lines, the sequence "item named - bid", and the interplay with the coins. */
 class DarkAuctionItemsTest {
 
     private static final String NEXT = "§e[NPC] Sirius§f: First up we have a Nether Artifact, the starting bid is §650,000 Coins§f!";
@@ -74,7 +74,7 @@ class DarkAuctionItemsTest {
         run.line(NEXT);
         assertKind(ChatVerdict.Kind.SHOW, run.line("§e[NPC] Sirius§f: Welcome to the Dark Auction!"), "other NPC line");
         assertKind(ChatVerdict.Kind.SHOW, run.line("§7Someone: The highest bidder was qtLuna with a bid of 25,950,000 Coins!"), "player chat");
-        // Das gemerkte Stück ist noch da
+        // The remembered item is still there
         assertKind(ChatVerdict.Kind.REPLACE, run.line(BID), "still remembered");
     }
 
@@ -99,7 +99,7 @@ class DarkAuctionItemsTest {
             c.darkAuctionItemDisplay = true;
             c.shortenCoinAmounts = true;
         }), new Place("Dark Auction"));
-        // Die Zeile mit dem Startgebot wird gekürzt (50,000 -> 50k), das Stück ist trotzdem gemerkt
+        // The line with the starting bid is shortened (50,000 -> 50k), the item is remembered anyway
         ChatVerdict first = run.line(NEXT);
         assertEquals(normal("§e[NPC] Sirius§f: First up we have a Nether Artifact, the starting bid is §650k Coins§f!"), first.lines().get(0).legacyText());
         ChatVerdict v = run.line(BID);

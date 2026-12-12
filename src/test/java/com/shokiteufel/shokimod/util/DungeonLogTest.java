@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Das Dungeon log: wann eine Zeile "zu oft" meldet, was als Chatzeile des Laufs zählt, und dass ohne Lauf nichts kostet */
+/** The Dungeon log: when a line reports "too often", what counts as a chat line of the run, and that without a run nothing has any cost */
 class DungeonLogTest {
 
     private static long[] zaehler() {
@@ -29,7 +29,7 @@ class DungeonLogTest {
         return new int[Zeit.values().length];
     }
 
-    /** Ein ganz gewöhnliches Fenster: zehn Sekunden, nicht das erste des Laufs, 1400 Bilder gezeichnet */
+    /** A quite ordinary window: ten seconds, not the first of the run, 1400 frames drawn */
     private static List<String> fenster(long[] z, long[] t, double fps) {
         return DungeonLog.bewerten(z, t, 10.0, fps, 1400, false, reihe(), reiheZeit());
     }
@@ -37,8 +37,8 @@ class DungeonLogTest {
     @Test
     void aQuietWindowGivesNoWarning() {
         long[] z = zaehler();
-        z[Zaehler.BILD_GEMALT.ordinal()] = 5;          // 0,5 je Sekunde
-        z[Zaehler.SCAN_DURCHGAENGE.ordinal()] = 40;    // 4 je Sekunde
+        z[Zaehler.BILD_GEMALT.ordinal()] = 5;          // 0.5 per second
+        z[Zaehler.SCAN_DURCHGAENGE.ordinal()] = 40;    // 4 per second
         List<String> w = fenster(z, zeiten(), 140.0);
         assertTrue(w.isEmpty(), w.toString());
     }
@@ -46,7 +46,7 @@ class DungeonLogTest {
     @Test
     void repaintingTheMapImageEveryFrameIsReportedWithTheRate() {
         long[] z = zaehler();
-        z[Zaehler.BILD_GEMALT.ordinal()] = 1400;       // 140 je Sekunde: in jedem Bild
+        z[Zaehler.BILD_GEMALT.ordinal()] = 1400;       // 140 per second: in every frame
         List<String> w = fenster(z, zeiten(), 140.0);
         assertEquals(1, w.size());
         assertTrue(w.get(0).startsWith("TOO OFTEN: map image repainted 140.0/s (limit 4/s)"), w.get(0));
@@ -55,7 +55,7 @@ class DungeonLogTest {
     @Test
     void theSameLimitBrokenAgainIsMarkedAsInARow() {
         long[] z = zaehler();
-        z[Zaehler.SCAN_WELTFRAGEN.ordinal()] = 40_000;   // 4000 je Sekunde
+        z[Zaehler.SCAN_WELTFRAGEN.ordinal()] = 40_000;   // 4000 per second
         int[] serie = reihe();
         int[] serieZeit = reiheZeit();
         String erst = DungeonLog.bewerten(z, zeiten(), 10.0, 100.0, 1000, false, serie, serieZeit).get(0);
@@ -63,7 +63,7 @@ class DungeonLogTest {
         assertFalse(erst.contains("in a row"), erst);
         assertTrue(zweit.contains("for 2 windows in a row"), zweit);
 
-        // ein ruhiges Fenster unterbricht die Reihe
+        // a quiet window interrupts the streak
         DungeonLog.bewerten(zaehler(), zeiten(), 10.0, 100.0, 1000, false, serie, serieZeit);
         String neu = DungeonLog.bewerten(z, zeiten(), 10.0, 100.0, 1000, false, serie, serieZeit).get(0);
         assertFalse(neu.contains("in a row"), neu);
@@ -80,7 +80,7 @@ class DungeonLogTest {
     @Test
     void drawingThatCostsTooMuchInEveryFrameIsReported() {
         long[] t = zeiten();
-        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 700_000_000L;   // 700 ms über 1400 Bilder = 0,5 ms je Bild, Grenze 0,4
+        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 700_000_000L;   // 700 ms over 1400 frames = 0.5 ms per frame, limit 0.4
         List<String> w = fenster(zaehler(), t, 140.0);
         assertEquals(1, w.size());
         assertTrue(w.get(0).contains("map drawing takes 0.50 ms per frame (limit 0.40 ms)"), w.get(0));
@@ -88,10 +88,10 @@ class DungeonLogTest {
 
     @Test
     void theDrawingCostOfARealRunIsNoWarning() {
-        // Gemessen an einem echten Lauf (Floor 5): 0,08 bis 0,18 ms je Bild bei rund 140 Bildern je Sekunde = bis 25 ms je Sekunde.
-        // Eine Grenze je Sekunde hatte das einmal gemeldet, obwohl jedes Bild nur 0,18 ms kostete.
+        // Measured on a real run (Floor 5): 0.08 to 0.18 ms per frame at about 140 frames per second = up to 25 ms per second.
+        // A limit per second had reported this once, although each frame cost only 0.18 ms.
         long[] t = zeiten();
-        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 254_000_000L;   // 25,4 ms je Sekunde über zehn Sekunden
+        t[Zeit.KARTE_ZEICHNEN.ordinal()] = 254_000_000L;   // 25.4 ms per second over ten seconds
         List<String> w = DungeonLog.bewerten(zaehler(), t, 10.0, 139.0, 1390, false, reihe(), reiheZeit());
         assertTrue(w.isEmpty(), w.toString());
     }
@@ -99,11 +99,11 @@ class DungeonLogTest {
     @Test
     void theStarMobWorkIsJudgedPerSecond() {
         long[] t = zeiten();
-        t[Zeit.STERN_ARBEIT.ordinal()] = 700_000_000L;   // 70 ms je Sekunde, Grenze 60
+        t[Zeit.STERN_ARBEIT.ordinal()] = 700_000_000L;   // 70 ms per second, limit 60
         List<String> w = fenster(zaehler(), t, 140.0);
         assertEquals(1, w.size());
         assertTrue(w.get(0).contains("star mob work takes 70.0 ms every second (limit 60 ms)"), w.get(0));
-        t[Zeit.STERN_ARBEIT.ordinal()] = 100_000_000L;   // 10 ms je Sekunde
+        t[Zeit.STERN_ARBEIT.ordinal()] = 100_000_000L;   // 10 ms per second
         assertTrue(fenster(zaehler(), t, 140.0).isEmpty());
     }
 
@@ -113,18 +113,18 @@ class DungeonLogTest {
         assertEquals(1, mit.size());
         assertTrue(mit.get(0).startsWith("LOW FPS: 12 frames per second"), mit.get(0));
         List<String> ohne = DungeonLog.bewerten(zaehler(), zeiten(), 10.0, 0.0, 0, false, reihe(), reiheZeit());
-        assertTrue(ohne.isEmpty(), "ohne gezaehlte Bilder (zum Beispiel ein Fenster ohne HUD) keine FPS-Meldung");
+        assertTrue(ohne.isEmpty(), "without counted frames (for example a window without HUD) no FPS report");
     }
 
     @Test
     void theFirstWindowOfARunIsNotJudgedByTheCounters() {
-        // Echter Lauf: im ersten Fenster füllt sich die Karte - 46 bis 71 Rasteränderungen in zehn Sekunden, danach 0 bis 8
+        // Real run: in the first window the map fills up - 46 to 71 grid changes in ten seconds, after that 0 to 8
         long[] z = zaehler();
         z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 66;
         int[] serie = reihe();
-        assertTrue(DungeonLog.bewerten(z, zeiten(), 10.0, 137.0, 1370, true, serie, reiheZeit()).isEmpty(), "der Anlauf ist kein Fehler");
-        assertEquals(0, serie[Zaehler.RASTER_AENDERUNGEN.ordinal()], "und zaehlt nicht als Anfang einer Reihe");
-        // dieselbe Menge in einem späteren Fenster ist eine Meldung wert
+        assertTrue(DungeonLog.bewerten(z, zeiten(), 10.0, 137.0, 1370, true, serie, reiheZeit()).isEmpty(), "the start-up is not an error");
+        assertEquals(0, serie[Zaehler.RASTER_AENDERUNGEN.ordinal()], "and does not count as the start of a streak");
+        // the same amount in a later window is worth a report
         List<String> spaeter = DungeonLog.bewerten(z, zeiten(), 10.0, 137.0, 1370, false, reihe(), reiheZeit());
         assertEquals(1, spaeter.size());
         assertTrue(spaeter.get(0).startsWith("TOO OFTEN: grid changes 6.6/s (limit 6/s)"), spaeter.get(0));
@@ -139,11 +139,11 @@ class DungeonLogTest {
 
     @Test
     void aWindowShorterThanThreeSecondsIsNotJudged() {
-        // Der Rest am Ende eines Laufs: 0,4 s mit 35 Bildern wurden als "78 fps" geschrieben, und ein Ruckler macht aus so einem Fenster alles
+        // The remainder at the end of a run: 0.4 s with 35 frames were written as "78 fps", and one stutter turns such a window into anything
         long[] z = zaehler();
-        z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 45;    // 15 je Sekunde bei 3 s - aber das Fenster ist kürzer
+        z[Zaehler.RASTER_AENDERUNGEN.ordinal()] = 45;    // 15 per second at 3 s - but the window is shorter
         assertTrue(DungeonLog.bewerten(z, zeiten(), 2.9, 5.0, 15, false, reihe(), reiheZeit()).isEmpty());
-        assertEquals(1, DungeonLog.bewerten(z, zeiten(), 3.0, 140.0, 420, false, reihe(), reiheZeit()).size(), "ab drei Sekunden gilt es");
+        assertEquals(1, DungeonLog.bewerten(z, zeiten(), 3.0, 140.0, 420, false, reihe(), reiheZeit()).size(), "from three seconds it counts");
     }
 
     @Test
@@ -178,7 +178,7 @@ class DungeonLogTest {
     @Test
     void withoutARunEverythingIsAnEmptyCall() {
         assertFalse(DungeonLog.aktiv());
-        assertEquals(0L, DungeonLog.beginn(), "ohne Lauf wird die Uhr nicht gefragt");
+        assertEquals(0L, DungeonLog.beginn(), "without a run the clock is not asked");
         DungeonLog.zaehlen(Zaehler.BILD_GEMALT);
         DungeonLog.zaehlen(Zaehler.SCAN_WELTFRAGEN, 50);
         DungeonLog.ende(Zeit.KARTE_ZEICHNEN, 0L);

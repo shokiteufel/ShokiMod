@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Corpse tracker (28.11.2026, Wunsch des Users nach Skyblockers Corpse-Tracker): Gewinn je Leiche mit dem Schlüssel schon abgezogen, Zählstand, Zeilen.
+ * The Corpse tracker (28.11.2026, user request modeled on Skyblocker's Corpse tracker): profit per corpse with the key already deducted, count, lines.
  */
 class CorpseLedgerTest {
 
@@ -46,15 +46,15 @@ class CorpseLedgerTest {
         return new Corpse("UMBER", at, List.of(rewards), "UMBER_KEY", 3_000_000.0, false);
     }
 
-    // ------------------------------------------------------------------ Gewinn
+    // ------------------------------------------------------------------ Profit
 
     @Test
     void theKeyIsAlreadyTakenOffTheProfit() {
-        // Wunsch des Users: "von der Menge soll der Key-Preis schon abgezogen sein"
+        // User request: "the key price should already be deducted from the amount"
         Corpse corpse = umber(T0, onyx(3), glacite(20));
         assertEquals(1_540_000.0, corpse.itemsValue(), 1e-6);
         assertEquals(3_000_000.0, corpse.keyCost(), 1e-6);
-        assertEquals(-1_460_000.0, corpse.profit(), 1e-6, "Beute 1,54 Mio minus Schluessel 3 Mio");
+        assertEquals(-1_460_000.0, corpse.profit(), 1e-6, "loot 1.54 million minus key 3 million");
     }
 
     @Test
@@ -99,7 +99,7 @@ class CorpseLedgerTest {
         assertTrue(CorpseLedger.message(corpse).contains("1 item without a price"));
     }
 
-    // ------------------------------------------------------------------ Zählen
+    // ------------------------------------------------------------------ Counting
 
     @Test
     void addingCorpsesCountsByTypeKeysAndItems() {
@@ -115,10 +115,10 @@ class CorpseLedgerTest {
         assertEquals(4, c.items.get("Flawless Onyx Gemstone").amount);
         assertEquals(2_000_000.0, c.items.get("Flawless Onyx Gemstone").value, 1e-6);
         assertEquals(35, c.items.get("Enchanted Glacite").amount);
-        assertEquals(1_000, c.items.get("Glacite Powder").amount, "Powder steht in der Liste, auch ohne Preis");
+        assertEquals(1_000, c.items.get("Glacite Powder").amount, "Powder is in the list, even without a price");
         assertEquals(0.0, c.items.get("Glacite Powder").value);
         assertEquals(T0, c.since);
-        // Beute 2,0 Mio + 70.000 aus Glacite (20+10+5 Stück mal 2.000) minus zwei Schlüssel zu 3 Mio
+        // Loot 2.0 million + 70,000 from Glacite (20+10+5 pieces times 2,000) minus two keys at 3 million
         assertEquals(2_000_000.0 + 70_000.0 - 6_000_000.0, CorpseLedger.totalProfit(c), 1e-6);
     }
 
@@ -134,7 +134,7 @@ class CorpseLedgerTest {
     void theLastTenCorpsesAreKeptNewestFirst() {
         for (int i = 0; i < 12; i++) CorpseLedger.add(c, umber(T0 + i, glacite(i + 1)));
         assertEquals(CorpseTrackerCategory.MAX_RECENT, c.recent.size());
-        assertEquals(T0 + 11, c.recent.get(0).at, "die neueste vorn");
+        assertEquals(T0 + 11, c.recent.get(0).at, "the newest one first");
         assertEquals(T0 + 2, c.recent.get(9).at);
     }
 
@@ -146,10 +146,10 @@ class CorpseLedgerTest {
 
         assertTrue(CorpseLedger.refundKey(c, corpse));
         assertEquals(0, CorpseLedger.totalKeys(c));
-        assertTrue(c.keysUsed.isEmpty(), "bei null fliegt der Eintrag raus");
+        assertTrue(c.keysUsed.isEmpty(), "at zero the entry is dropped");
         assertEquals(0.0, c.keysCost, 1e-6);
         assertEquals(1, c.keysSaved);
-        assertEquals(500_000.0, c.recent.get(0).profit, 1e-6, "die letzte Leiche steht mit dem Gewinn ohne Schluessel");
+        assertEquals(500_000.0, c.recent.get(0).profit, 1e-6, "the last corpse is listed with the profit without the key");
         assertEquals(500_000.0, CorpseLedger.totalProfit(c), 1e-6);
     }
 
@@ -163,7 +163,7 @@ class CorpseLedgerTest {
 
     @Test
     void aLateSaveForAKeyNotInTheCountChangesNothing() {
-        // Nach einem Reset: der Schlüssel steht nicht mehr im Stand
+        // After a reset: the key is no longer in the state
         assertFalse(CorpseLedger.refundKey(c, umber(T0, onyx(1))));
         assertEquals(0, c.keysSaved);
     }
@@ -190,7 +190,7 @@ class CorpseLedgerTest {
         assertEquals(ModConfig.CorpsePriceSource.SELL_ORDER, c.source);
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
     @Test
     void numbersAreWrittenShortWithASign() {
@@ -218,13 +218,13 @@ class CorpseLedgerTest {
         Corpse good = new Corpse("UMBER", T0, List.of(onyx(10)), "UMBER_KEY", 3_000_000.0, false);
         String text = CorpseLedger.message(good);
         assertTrue(text.contains("Umber Corpse"), text);
-        assertTrue(text.contains("§a+2m coins"), "5 Mio Beute minus 3 Mio Schluessel, gruen: " + text);
+        assertTrue(text.contains("§a+2m coins"), "5 million loot minus 3 million key, green: " + text);
         assertTrue(text.contains("key -3m taken off"), text);
     }
 
     @Test
     void aLossIsRedAndSaidSo() {
-        // 2.000 Beute minus 3 Mio Schlüssel = -2.998.000, auf eine Stelle gerundet "-3m"
+        // 2,000 loot minus 3 million key = -2,998,000, rounded to one decimal "-3m"
         String text = CorpseLedger.message(umber(T0, glacite(1)));
         assertTrue(text.contains("§c-3m coins"), text);
     }
@@ -246,9 +246,9 @@ class CorpseLedgerTest {
     void theHoverListsTheLootByValueThenTheKeyAndTheTotal() {
         List<String> lines = CorpseLedger.hover(umber(T0, glacite(20), onyx(3), powder(500)));
         assertEquals("§bUmber Corpse", lines.get(0));
-        assertTrue(lines.get(1).contains("Flawless Onyx Gemstone") && lines.get(1).contains("1.5m"), "das Wertvollste zuerst: " + lines.get(1));
+        assertTrue(lines.get(1).contains("Flawless Onyx Gemstone") && lines.get(1).contains("1.5m"), "the most valuable first: " + lines.get(1));
         assertTrue(lines.get(2).contains("Enchanted Glacite"), lines.get(2));
-        assertTrue(lines.get(3).contains("Glacite Powder") && !lines.get(3).contains("no price"), "Powder braucht keinen Preis: " + lines.get(3));
+        assertTrue(lines.get(3).contains("Glacite Powder") && !lines.get(3).contains("no price"), "Powder needs no price: " + lines.get(3));
         assertTrue(lines.stream().anyMatch(l -> l.contains("Umber Key") && l.contains("-3m")), lines.toString());
         assertTrue(lines.stream().anyMatch(l -> l.contains("total") && l.contains("-1.5m")), lines.toString());
     }
@@ -272,7 +272,7 @@ class CorpseLedgerTest {
         assertTrue(all.contains("Lapis 1") && all.contains("Umber 1") && all.contains("Tungsten 1"), all);
         assertTrue(all.contains("Umber Key 1") && all.contains("Tungsten Key 1"), all);
         assertTrue(all.contains("Flawless Onyx Gemstone §7x4"), all);
-        assertTrue(all.contains("Glacite Powder §7x1,000"), "Tausendertrenner, kein Preis, kein 'no price': " + all);
+        assertTrue(all.contains("Glacite Powder §7x1,000"), "thousands separator, no price, no 'no price': " + all);
         assertFalse(all.contains("no price"), all);
         assertTrue(all.contains("Last:"), all);
     }
@@ -284,7 +284,7 @@ class CorpseLedgerTest {
         CorpseLedger.add(c, new Corpse("LAPIS", T0, many, null, 0.0, false));
         List<String> lines = CorpseLedger.summary(c, 4);
         String all = String.join("\n", lines);
-        assertTrue(all.contains("Item 5") && all.contains("Item 2"), "die vier wertvollsten stehen da: " + all);
+        assertTrue(all.contains("Item 5") && all.contains("Item 2"), "the four most valuable are there: " + all);
         assertFalse(all.contains("Item 0"), all);
         assertTrue(all.contains("... and 2 more"), all);
     }

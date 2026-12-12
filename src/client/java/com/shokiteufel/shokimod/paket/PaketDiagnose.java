@@ -121,7 +121,7 @@ public final class PaketDiagnose {
             zustandAnmelden();
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> ausgeben());
-        LOG.info("ShokiMod Pakete: Diagnose an ({})", MODUS);
+        LOG.info("ShokiMod packets: diagnostics on ({})", MODUS);
     }
 
     /** Class name without package, subclasses with {@code $} (for example {@code ServerboundMovePlayerPacket$Pos}), the way the recorder writes it. */
@@ -154,7 +154,7 @@ public final class PaketDiagnose {
             }
             text.append(text.length() == 0 ? "" : ", ").append(e.getKey()).append(" x").append(e.getValue()[0]);
         }
-        LOG.info("ShokiMod Pakete: totals of the connection: {} incoming, {} outgoing; {}", ein, aus, text);
+        LOG.info("ShokiMod packets: totals of the connection: {} incoming, {} outgoing; {}", ein, aus, text);
         GESAMT.clear();
     }
 
@@ -172,7 +172,7 @@ public final class PaketDiagnose {
                 ablaufLeeren();
             });
         } catch (java.io.IOException e) {
-            LOG.warn("ShokiMod Pakete: flow file not opened", e);
+            LOG.warn("ShokiMod packets: flow file not opened", e);
         }
     }
 
@@ -233,7 +233,7 @@ public final class PaketDiagnose {
         PaketBus.abonnieren(ClientboundSystemChatPacket.class, PaketPhase.VOR, "Diagnose Reihenfolge", (paket, kopf) -> {
             if (stufe != 0) {
                 reihenfolgeFalsch++;
-                beispiel("Chat-Paket " + kopf.laufendeNummer() + ": VOR although the previous one was still open (stage " + stufe + ")");
+                beispiel("Chat packet " + kopf.laufendeNummer() + ": VOR although the previous one was still open (stage " + stufe + ")");
             }
             stufe = 1;
             probeNummer = kopf.laufendeNummer();
@@ -253,7 +253,7 @@ public final class PaketDiagnose {
                 ohneChatereignis++;   // Fabric's event did not come (for example because another subscriber hides the line)
             } else {
                 reihenfolgeFalsch++;
-                beispiel("Chat-Paket " + kopf.laufendeNummer() + ": NACH in stage " + stufe + ", erwartet Nummer " + probeNummer);
+                beispiel("Chat packet " + kopf.laufendeNummer() + ": NACH in stage " + stufe + ", expected number " + probeNummer);
             }
             stufe = 0;
         });
@@ -275,22 +275,22 @@ public final class PaketDiagnose {
                     zeilen.append(i == 0 ? "" : " | ").append(index).append(": '")
                             .append(index < a.neu().size() ? a.neu().get(index) : "(weg)").append("'");
                 }
-                LOG.info("ShokiMod Pakete: sidebar '{}' {} lines, changed: {}", a.titelNeu(), a.neu().size(), zeilen);
+                LOG.info("ShokiMod packets: sidebar '{}' {} lines, changed: {}", a.titelNeu(), a.neu().size(), zeilen);
             }
         });
         com.shokiteufel.shokimod.paket.zustand.PaketZustaende.tabListe().hoeren((id, name, alt, neu) -> {
             tabAenderungen++;
             if (neu != null && zustandBeispiele++ < 30) {
-                LOG.info("ShokiMod Pakete: Tab-Anzeigename '{}'", neu);
+                LOG.info("ShokiMod packets: tab display name '{}'", neu);
             }
         });
         com.shokiteufel.shokimod.paket.zustand.PaketZustaende.weltHoeren((art, zwischenwelt, neueWelt, kopf) ->
-                LOG.info("ShokiMod Pakete: Weltwechsel {} (Zwischenwelt {}, neue Welt {}), Paket {}", art, zwischenwelt, neueWelt, kopf.laufendeNummer()));
+                LOG.info("ShokiMod packets: world change {} (intermediate world {}, new world {}), packet {}", art, zwischenwelt, neueWelt, kopf.laufendeNummer()));
     }
 
     private static void beispiel(String text) {
         if (beispiele++ < 5) {
-            LOG.warn("ShokiMod Pakete: Reihenfolge weicht ab: {}", text);
+            LOG.warn("ShokiMod packets: order differs: {}", text);
         }
     }
 
@@ -302,7 +302,7 @@ public final class PaketDiagnose {
         double sekunden = (jetzt - fensterStart) / 1e9;
         if (MODUS.contains("zaehlen")) {
             if (pakete == 0 && net.minecraft.client.Minecraft.getInstance().level != null) {
-                LOG.warn("ShokiMod Pakete: no packet arrived in {} s although a world is loaded: the interception is probably not hooked in",
+                LOG.warn("ShokiMod packets: no packet arrived in {} s although a world is loaded: the interception is probably not hooked in",
                         String.format("%.1f", sekunden));
             }
             List<Map.Entry<Class<?>, int[]>> sortiert = new ArrayList<>(ZAEHLER.entrySet());
@@ -313,10 +313,10 @@ public final class PaketDiagnose {
             for (int i = 0; i < Math.min(grenze, sortiert.size()); i++) {
                 top.append(i == 0 ? "" : ", ").append(kurzname(sortiert.get(i).getKey())).append(" x").append(sortiert.get(i).getValue()[0]);
             }
-            LOG.info("ShokiMod Pakete: {} packets in {} s, largest tick {}, sequence number {}, tick {}, errors {}; most frequent: {}",
+            LOG.info("ShokiMod packets: {} packets in {} s, largest tick {}, sequence number {}, tick {}, errors {}; most frequent: {}",
                     pakete, String.format("%.1f", sekunden), groessterTick, PaketBus.laufendeNummer(), PaketBus.tick(),
                     PaketBus.fehlerGesamt(), top);
-            LOG.info("ShokiMod Pakete: classification of the incoming play packets: own {}, foreign {}, mixed {}, world {}, without classification {}",
+            LOG.info("ShokiMod packets: classification of the incoming play packets: own {}, foreign {}, mixed {}, world {}, without classification {}",
                     beziehungen[Beziehung.EIGEN.ordinal()], beziehungen[Beziehung.FREMD.ordinal()],
                     beziehungen[Beziehung.GEMISCHT.ordinal()], beziehungen[Beziehung.WELT.ordinal()], beziehungen[4]);
             java.util.Arrays.fill(beziehungen, 0);
@@ -328,10 +328,10 @@ public final class PaketDiagnose {
             for (int i = 0; i < Math.min(grenzeWeitere, weitere.size()); i++) {
                 weitereText.append(i == 0 ? "" : ", ").append(weitere.get(i).getKey()).append(" x").append(weitere.get(i).getValue()[0]);
             }
-            LOG.info("ShokiMod Pakete: another {} packets in {} s (outgoing {}), delivered directly {} (all phases); most frequent: {}",
+            LOG.info("ShokiMod packets: another {} packets in {} s (outgoing {}), delivered directly {} (all phases); most frequent: {}",
                     andere, String.format("%.1f", sekunden), ausgehendImFenster, direktImFenster, weitereText);
             if (pakete > 0 && ausgehendImFenster == 0 && net.minecraft.client.Minecraft.getInstance().level != null) {
-                LOG.warn("ShokiMod Pakete: in {} s a packet arrived but none went out: the hook for outgoing packets (Connection.sendPacket) is probably not hooked in",
+                LOG.warn("ShokiMod packets: in {} s a packet arrived but none went out: the hook for outgoing packets (Connection.sendPacket) is probably not hooked in",
                         String.format("%.1f", sekunden));
             }
             ZAEHLER.clear();
@@ -343,21 +343,21 @@ public final class PaketDiagnose {
             groessterTick = 0;
         }
         if (MODUS.contains("reihenfolge")) {
-            LOG.info("ShokiMod Pakete: chat order: correct (VOR, chat event, NACH) {}, without chat event {}, wrong {}, chat event without VOR {}",
+            LOG.info("ShokiMod packets: chat order: correct (VOR, chat event, NACH) {}, without chat event {}, wrong {}, chat event without VOR {}",
                     reihenfolgeOk, ohneChatereignis, reihenfolgeFalsch, chatereignisOhneVor);
         }
         if (MODUS.contains("zustand")) {
             var seite = com.shokiteufel.shokimod.paket.zustand.PaketZustaende.seitenleiste();
             var tab = com.shokiteufel.shokimod.paket.zustand.PaketZustaende.tabListe();
-            LOG.info("ShokiMod Pakete: state: sidebar '{}' {} lines ({} changes), tab list {} entries, {} lines ({} display name changes), {} teams",
+            LOG.info("ShokiMod packets: state: sidebar '{}' {} lines ({} changes), tab list {} entries, {} lines ({} display name changes), {} teams",
                     seite.titel(), seite.zeilen().size(), seitenleisteAenderungen, tab.anzahl(), tab.zeilen().size(), tabAenderungen,
                     com.shokiteufel.shokimod.paket.zustand.PaketZustaende.teams().anzahl());
             // The whole state, for comparison with what a server has sent (lines separated by " | ")
             if (!seite.zeilen().isEmpty()) {
-                LOG.info("ShokiMod Pakete: Zustand-Seitenleiste: {}", String.join(" | ", seite.zeilen()));
+                LOG.info("ShokiMod packets: state sidebar: {}", String.join(" | ", seite.zeilen()));
             }
             if (tab.anzahl() > 0) {
-                LOG.info("ShokiMod Pakete: Zustand-Tab: {}", String.join(" | ", tab.zeilen()));
+                LOG.info("ShokiMod packets: state tab: {}", String.join(" | ", tab.zeilen()));
             }
         }
         fensterStart = jetzt;

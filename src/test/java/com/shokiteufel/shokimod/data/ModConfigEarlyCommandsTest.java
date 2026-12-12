@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc > Prevent early commands: von Haus aus aus, eine Datei von vorher bekommt die Vorgabe, die Wahl wird gespeichert und geladen */
+/** Misc > Prevent early commands: off by default, a file from before gets the default, the choice is saved and loaded */
 class ModConfigEarlyCommandsTest {
 
     @Test
@@ -13,7 +13,7 @@ class ModConfigEarlyCommandsTest {
         assertFalse(new ModConfig().misc.preventEarlyCommands);
         assertFalse(ModConfig.GSON.fromJson("{}", ModConfig.class).misc.preventEarlyCommands);
         assertFalse(ModConfig.GSON.fromJson("{\"misc\":{\"shortenWarp\":true}}", ModConfig.class).misc.preventEarlyCommands,
-                "die anderen Werte der alten Datei bleiben, das neue Feld hat die Vorgabe");
+                "the other values of the old file stay, the new field has the default");
     }
 
     @Test
@@ -33,7 +33,7 @@ class ModConfigEarlyCommandsTest {
             ModConfig.INSTANCE.misc.preventEarlyCommands = true;
             assertTrue(FeatureGate.preventEarlyCommands());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.preventEarlyCommands(), "keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht");
+            assertTrue(FeatureGate.preventEarlyCommands(), "not a 26.3 feature: the 26.3 switch does not make it dormant");
         } finally {
             ModConfig.INSTANCE = saved;
         }

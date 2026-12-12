@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von NPC Shop Values: was in ihm steht, und wann er erscheint */
+/** The box of NPC Shop Values: what is in it, and when it appears */
 class ShopValueHudTest {
 
     private static Row row(String name, long cost, double ratio) {
@@ -53,7 +53,7 @@ class ShopValueHudTest {
         assertEquals(ShopValue.heading(Currency.GREEN_CANDY), lines.get(0));
         assertEquals("", lines.get(2));
         assertEquals(ShopValue.heading(Currency.PURPLE_CANDY), lines.get(3));
-        // der Rang zählt in jeder Liste von vorn
+        // the rank counts from the start in every list
         assertTrue(lines.get(4).startsWith("§71. "));
     }
 
@@ -64,7 +64,7 @@ class ShopValueHudTest {
         ShopValueHud.Built built = ShopValueHud.built(List.of(
                 new Section(Currency.GREEN_CANDY, List.of(wart)),
                 new Section(Currency.PURPLE_CANDY, List.of(seeds))), false);
-        // Überschrift, Wart, Leerzeile, Überschrift, Seeds
+        // Heading, Wart, empty line, heading, Seeds
         assertEquals(List.of(-1, 12, -1, -1, 31), built.slots());
         assertEquals(built.lines().size(), built.slots().size());
     }
@@ -84,9 +84,9 @@ class ShopValueHudTest {
 
     @Test
     void aBoxThatIsTooWideIsShrunkToTheRoomItHas() {
-        // 400 Punkte breit, 200 Platz: halb so groß
+        // 400 pixels wide, 200 space: half the size
         assertEquals(0.5f, ShopValueHud.fitted(1.0f, 400, 200), 1e-6);
-        // mit der Größe 1,5 (600 breit) und 300 Platz: 0,75
+        // with size 1.5 (600 wide) and 300 space: 0.75
         assertEquals(0.75f, ShopValueHud.fitted(1.5f, 600, 300), 1e-6);
     }
 
@@ -94,7 +94,7 @@ class ShopValueHudTest {
     void aBoxIsNeverShrunkBelowTheMinimumNorMadeBiggerThanChosen() {
         assertEquals(0.35f, ShopValueHud.fitted(1.0f, 1000, 10), 1e-6);
         assertEquals(0.35f, ShopValueHud.fitted(1.0f, 1000, -50), 1e-6);
-        // wer ohnehin kleiner gewählt hat, bekommt nicht mehr
+        // whoever has chosen smaller anyway does not get more
         assertEquals(0.3f, ShopValueHud.fitted(0.3f, 1000, 10), 1e-6);
     }
 

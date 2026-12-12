@@ -8,17 +8,17 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Namen hinter /ahs und /bz: wie aus Kennungen tippbare, sortierte Namen ohne Doppelte werden */
+/** The names behind /ahs and /bz: how typeable, sorted names without duplicates are made from IDs */
 class SearchNamesTest {
 
-    // ------------------------------------------------------------------ ein Name
+    // ------------------------------------------------------------------ a name
 
     @Test
     void aNameLosesColourCodesAndSymbolsThatCannotBeTyped() {
         assertEquals("Glowstone Dust", SearchNames.clean("§aGlowstone Dust"));
-        assertEquals("Flawed Citrine Gemstone", SearchNames.clean("⛚ Flawed Citrine Gemstone"), "Hypixel stellt manchen Namen ein Zeichen voran");
+        assertEquals("Flawed Citrine Gemstone", SearchNames.clean("⛚ Flawed Citrine Gemstone"), "Hypixel puts a symbol in front of some names");
         assertEquals("Hyperion", SearchNames.clean("  Hyperion  "));
-        assertEquals("Aspect of the End", SearchNames.clean("Aspect   of  the End"), "einfache Leerzeichen");
+        assertEquals("Aspect of the End", SearchNames.clean("Aspect   of  the End"), "single spaces");
     }
 
     @Test
@@ -29,7 +29,7 @@ class SearchNamesTest {
         assertEquals("", SearchNames.clean("✪"));
     }
 
-    // ------------------------------------------------------------------ die Liste
+    // ------------------------------------------------------------------ the list
 
     @Test
     void theNamesAreSortedIgnoringCase() {
@@ -51,7 +51,7 @@ class SearchNamesTest {
         names.put("A", "Hyperion");
         names.put("B", "   ");
         names.put("C", null);
-        // D ist gar nicht in der Tabelle: get gibt null
+        // D is not in the table at all: get returns null
         assertEquals(List.of("Hyperion"), SearchNames.namesOf(List.of("A", "B", "C", "D"), names::get));
     }
 
@@ -60,13 +60,13 @@ class SearchNamesTest {
         assertTrue(SearchNames.namesOf(List.of(), id -> id).isEmpty());
     }
 
-    // ------------------------------------------------------------------ Auktionshaus ohne die Ware des Basars (6.12.)
+    // ------------------------------------------------------------------ Auction House without the Bazaar's goods (6.12.)
 
     @Test
     void whatTheBazaarSellsIsNotAnAuctionItem() {
         List<String> ids = List.of("ENCHANTED_BONE", "HYPERION", "ENCHANTED_COAL", "ASPECT_OF_THE_END");
         List<String> bazaar = List.of("ENCHANTED_BONE", "ENCHANTED_COAL");
-        assertEquals(List.of("HYPERION", "ASPECT_OF_THE_END"), SearchNames.auctionIdsOf(ids, bazaar), "die Reihenfolge der Item-Liste bleibt");
+        assertEquals(List.of("HYPERION", "ASPECT_OF_THE_END"), SearchNames.auctionIdsOf(ids, bazaar), "the order of the item list stays");
     }
 
     @Test
@@ -74,23 +74,23 @@ class SearchNamesTest {
         Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "HYPERION", "Hyperion", "ENCHANTED_COAL", "Enchanted Coal", "ASPECT_OF_THE_END", "Aspect of the End");
         List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_BONE", "HYPERION", "ENCHANTED_COAL", "ASPECT_OF_THE_END"),
                 List.of("ENCHANTED_BONE", "ENCHANTED_COAL"), names::get, List.of("Enchanted Bone", "Enchanted Coal"));
-        assertEquals(List.of("Aspect of the End", "Hyperion"), out, "im Auktionshaus keine Ware des Basars, sortiert wie sonst");
+        assertEquals(List.of("Aspect of the End", "Hyperion"), out, "no Bazaar goods in the Auction House, sorted as usual");
     }
 
     @Test
     void aBazaarNameIsLeftOutEvenIfTheItemListGivesItAnotherId() {
-        // Die Item-Liste führt die Ware unter einer Kennung, die der Basar nicht kennt; der Name ist derselbe
+        // The item list has the product under an ID that the Bazaar does not know; the name is the same
         Map<String, String> names = Map.of("ENCHANTED_RABBIT_FOOT_ITEM", "Enchanted Rabbit Foot", "HYPERION", "Hyperion");
         List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_RABBIT_FOOT_ITEM", "HYPERION"), List.of("ENCHANTED_RABBIT_FOOT"), names::get,
                 List.of("enchanted rabbit foot"));
-        assertEquals(List.of("Hyperion"), out, "Gross und Klein egal");
+        assertEquals(List.of("Hyperion"), out, "case does not matter");
     }
 
     @Test
     void withoutTheBazaarListNothingCanBeTakenAway() {
         Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "HYPERION", "Hyperion");
         List<String> out = SearchNames.auctionNamesOf(List.of("ENCHANTED_BONE", "HYPERION"), List.of(), names::get, List.of());
-        assertEquals(List.of("Enchanted Bone", "Hyperion"), out, "solange der Basar nicht geladen ist, steht die ganze Liste da");
+        assertEquals(List.of("Enchanted Bone", "Hyperion"), out, "as long as the Bazaar is not loaded, the whole list is shown");
     }
 
     @Test
@@ -101,7 +101,7 @@ class SearchNamesTest {
 
     @Test
     void theBazaarNamesStayTheOnesOfTheBazaarAlone() {
-        // Die Liste des Basars wird aus den Kennungen des Basars gebaut und von der des Auktionshauses nicht berührt
+        // The Bazaar's list is built from the Bazaar's IDs and is not touched by that of the Auction House
         Map<String, String> names = Map.of("ENCHANTED_BONE", "Enchanted Bone", "ENCHANTED_COAL", "Enchanted Coal");
         assertEquals(List.of("Enchanted Bone", "Enchanted Coal"), SearchNames.namesOf(List.of("ENCHANTED_BONE", "ENCHANTED_COAL"), names::get));
     }
@@ -109,7 +109,7 @@ class SearchNamesTest {
     @Test
     void theListIsACopyThatCanBeKept() {
         List<String> out = SearchNames.namesOf(List.of("A"), id -> "Hyperion");
-        out.add("Other");   // eine eigene Liste: darf man ändern, ohne dass die Quelle sich ändert
+        out.add("Other");   // a list of its own: it may be changed without the source changing
         assertEquals(2, out.size());
     }
 }

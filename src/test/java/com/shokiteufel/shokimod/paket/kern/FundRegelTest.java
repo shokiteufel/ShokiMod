@@ -20,12 +20,12 @@ class FundRegelTest {
         assertTrue(FundRegel.istFund(z(Ursache.MOB_DROP, 5)));
         assertTrue(FundRegel.istFund(z(Ursache.MEHRERE_TODE, 0)));
         assertTrue(FundRegel.istFund(z(Ursache.AUFGESAMMELT, 0)));
-        assertTrue(FundRegel.istFund(z(Ursache.UNBEKANNT, 0)), "ohne Menue gibt es keinen Klick, der es erklaeren koennte: der Server hat es gegeben");
+        assertTrue(FundRegel.istFund(z(Ursache.UNBEKANNT, 0)), "without a menu there is no click that could explain it: the server gave it");
     }
 
     @Test
     void anUnknownSourceInsideAMenuNeedsPositiveEvidence() {
-        assertFalse(FundRegel.istFund(z(Ursache.UNBEKANNT, 5)), "dort kann es die spaete Antwort auf einen eigenen Klick sein");
+        assertFalse(FundRegel.istFund(z(Ursache.UNBEKANNT, 5)), "there it can be the late response to one of your own clicks");
     }
 
     @Test
@@ -38,14 +38,14 @@ class FundRegelTest {
 
     @Test
     void armourOnTheBodyIsNeverAFindWhileAMenuIsOpenEither() {
-        // Schiggy 09.11., 19:12: Set-Wechsel bei offenem Fenster 12 (Container-0-Update trägt die Nummer des Fensters) und ein Mob stirbt gerade
+        // Schiggy 09.11., 19:12: set swap with window 12 open (the container 0 update carries the window's number) and a mob is just dying
         for (int platz : Kern.AUSRUESTUNGS_PLAETZE) {
             for (Ursache u : Ursache.values()) {
                 Zugang z = new Zugang(1L, u, "MAGMA_LORD_CHESTPLATE", 1, null, "Magma Lord Chestplate", 12, platz, "b");
                 assertFalse(FundRegel.istFund(z), "Platz " + platz + " " + u);
             }
         }
-        // derselbe Gegenstand auf einem Hauptplatz bleibt ein Fund, wenn er aus einem Mob-Tod kommt
+        // the same item in a main slot remains a find if it comes from a mob death
         assertTrue(FundRegel.istFund(new Zugang(1L, Ursache.MOB_DROP, "MAGMA_LORD_CHESTPLATE", 1, null, "x", 12, 20, "b")));
     }
 
@@ -55,7 +55,7 @@ class FundRegelTest {
 
     @Test
     void whatADungeonRunHandsOutItselfIsNeverAFindWhateverTheCause() {
-        // Gemessen am Dungeon-Lauf vom 09.11.: Klassenfähigkeiten und Tränke standen sonst als "Quelle unbekannt" im Profit-Tracker
+        // Measured on the dungeon run of 09.11.: class abilities and potions would otherwise show up as "source unknown" in the Profit Tracker
         for (Ursache u : Ursache.values()) {
             assertFalse(FundRegel.istFund(mit("MAGE_DUNGEON_ABILITY_1", u)), u.name());
             assertFalse(FundRegel.istFund(mit("MAGE_DUNGEON_ABILITY_3", u)), u.name());
@@ -67,7 +67,7 @@ class FundRegelTest {
     @Test
     void realLootWithADungeonishNameStillCounts() {
         assertTrue(FundRegel.istFund(mit("NECRON_HANDLE", Ursache.MOB_DROP)));
-        assertTrue(FundRegel.istFund(mit("REVIVE_STONE", Ursache.AUFGESAMMELT)), "ein Revive Stone aus einer Truhe oder von Mari ist Beute");
+        assertTrue(FundRegel.istFund(mit("REVIVE_STONE", Ursache.AUFGESAMMELT)), "a Revive Stone from a chest or from Mari is loot");
         assertFalse(FundRegel.verteiltDerDungeonSelbst(null));
     }
 

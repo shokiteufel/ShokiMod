@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Order prices und der genauere Vergleich beim Order helper (2.4.17). */
+/** Order prices and the more precise comparison in the Order helper (2.4.17). */
 class BazaarOrderPricesTest {
 
     @Test
@@ -41,22 +41,22 @@ class BazaarOrderPricesTest {
         assertTrue(BazaarHelpers.hasPriceLines(List.of("SELL Enchanted Brown Mushroom", "Click to view options!", "Bazaar Buy: 550", "Bazaar Sell: 694")));
         assertTrue(BazaarHelpers.hasPriceLines(List.of("Bazaar Sell: 694")));
         assertFalse(BazaarHelpers.hasPriceLines(List.of("SELL Sprawl Shard", "Worth 19.2M coins", "Click to view options!")));
-        assertFalse(BazaarHelpers.hasPriceLines(List.of("NPC Sell: 560")), "NPC allein zaehlt nicht");
+        assertFalse(BazaarHelpers.hasPriceLines(List.of("NPC Sell: 560")), "NPC alone does not count");
         assertFalse(BazaarHelpers.hasPriceLines(List.of()));
     }
 
     @Test
     void anOfferJustAboveTheTopIsOutbid() {
-        // Das billigste Angebot liegt bei 694.1, das Mittel bei 720: mit dem Mittel galt ein Angebot zu 700 noch nicht als überboten
+        // The cheapest offer is at 694.1, the average at 720: with the average an offer at 700 did not yet count as underbid
         Order sell = new Order(false, "Enchanted Brown Mushroom", 70_000, false, 0, 700.0);
         assertEquals(WindowHighlights.GOLD, BazaarHelpers.colourFor(sell, new BazaarPrice(540, 720, 694.1, 549.9)));
-        assertEquals(0, BazaarHelpers.colourFor(sell, new BazaarPrice(540, 720, 720, 540)), "mit dem Mittel war es unentdeckt");
+        assertEquals(0, BazaarHelpers.colourFor(sell, new BazaarPrice(540, 720, 720, 540)), "with the average it went unnoticed");
     }
 
     @Test
     void aBuyOrderJustBelowTheTopIsOutbid() {
         Order buy = new Order(true, "Sprawl Shard", 339, false, 0, 57_127.6);
         assertEquals(WindowHighlights.GOLD, BazaarHelpers.colourFor(buy, new BazaarPrice(57_000, 58_000, 58_500, 57_127.7)));
-        assertEquals(0, BazaarHelpers.colourFor(buy, new BazaarPrice(57_000, 58_000, 58_500, 57_127.6)), "gleichauf zaehlt nicht");
+        assertEquals(0, BazaarHelpers.colourFor(buy, new BazaarPrice(57_000, 58_000, 58_500, 57_127.6)), "level does not count");
     }
 }

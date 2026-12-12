@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Funny Map kann alles einstellen, was die Dungeon Map von NoammAddons kann, und übernimmt seine Werte (Schiggy, 09.11.: "die
- * Einstellungsmöglichkeiten von Noamm 1:1 übernommen, und die Einstellungen so, wie sie aktuell bei Noamm sind").
+ * The Funny Map can configure everything the NoammAddons Dungeon Map can, and takes over its values (Schiggy, 09.11.: "the
+ * setting options of Noamm taken over 1:1, and the settings as they currently are in Noamm").
  */
 class KartenEinstellungenTest {
 
@@ -32,12 +32,12 @@ class KartenEinstellungenTest {
             Field f = FunnyMapCategory.class.getField(o.feld());
             Class<?> typ = f.getType();
             switch (o.art()) {
-                case JANEIN -> assertEquals(boolean.class, typ, o + " ist ein Schalter");
-                case KOMMA -> assertTrue(typ == float.class || typ == int.class, o + " ist eine Zahl: " + typ);
-                case GANZ -> assertTrue(typ == int.class || typ.isEnum(), o + " ist eine ganze Zahl oder eine Auswahl: " + typ);
-                case FARBE -> assertEquals(String.class, typ, o + " ist eine Farbe (Text des Farbwaehlers)");
+                case JANEIN -> assertEquals(boolean.class, typ, o + " is a switch");
+                case KOMMA -> assertTrue(typ == float.class || typ == int.class, o + " is a number: " + typ);
+                case GANZ -> assertTrue(typ == int.class || typ.isEnum(), o + " is a whole number or a selection: " + typ);
+                case FARBE -> assertEquals(String.class, typ, o + " is a color (the color picker's text)");
             }
-            assertEquals(standard.roh(o), ausFeldern.roh(o), "die Vorgabe von " + o + " ist bei uns und bei Noamm dieselbe");
+            assertEquals(standard.roh(o), ausFeldern.roh(o), "the default of " + o + " is the same for us and for Noamm");
         }
     }
 
@@ -55,19 +55,19 @@ class KartenEinstellungenTest {
         assertEquals(9, e.ganz(KartenOption.DOOR_WIDTH));
         assertEquals(4, e.ganz(KartenOption.CHECKMARK_STYLE));
         assertEquals(2, e.ganz(KartenOption.PLAYER_NAMES));
-        assertEquals(false, e.janein(KartenOption.CENTER), "bei ihm 'Center Checkmark'");
-        assertEquals(0xFF00FF00, e.farbe(KartenOption.BACKGROUND), "seine Farbe ist ein vorzeichenbehaftetes ARGB");
-        assertEquals(-15188197, e.farbe(KartenOption.ROOM_NORMAL), "die Farbe eines Raums, unveraendert als ARGB");
+        assertEquals(false, e.janein(KartenOption.CENTER), "for him 'Center Checkmark'");
+        assertEquals(0xFF00FF00, e.farbe(KartenOption.BACKGROUND), "his color is a signed ARGB");
+        assertEquals(-15188197, e.farbe(KartenOption.ROOM_NORMAL), "the color of a room, unchanged as ARGB");
         assertEquals(3, e.ganz(KartenOption.BORDER_WIDTH));
     }
 
     @Test
     void whatTheFileDoesNotNameStaysOnTheDefaultOfNoammAndOddValuesAreHeldInRange() {
         KartenEinstellungen e = KartenEinstellungen.ausNoamm(obj("{\"Door Width\":99,\"Map Text Scale\":-3,\"Hide In Boss\":\"yes\",\"Blood Room\":\"rot\"}"));
-        assertEquals(10, e.ganz(KartenOption.DOOR_WIDTH), "ueber dem Bereich: auf das Hoechste gesetzt");
-        assertEquals(0.4f, e.komma(KartenOption.TEXT_SCALE), "unter dem Bereich: auf das Kleinste gesetzt");
-        assertEquals(false, e.janein(KartenOption.HIDE_IN_BOSS), "kein Schalter: bleibt aus");
-        assertEquals(0xFFFF0000, e.farbe(KartenOption.ROOM_BLOOD), "kein Zahlenwert: bleibt die Vorgabe");
+        assertEquals(10, e.ganz(KartenOption.DOOR_WIDTH), "above the range: set to the maximum");
+        assertEquals(0.4f, e.komma(KartenOption.TEXT_SCALE), "below the range: set to the minimum");
+        assertEquals(false, e.janein(KartenOption.HIDE_IN_BOSS), "not a switch: stays off");
+        assertEquals(0xFFFF0000, e.farbe(KartenOption.ROOM_BLOOD), "not a numeric value: the default stays");
         assertEquals(KartenEinstellungen.standard().roh(KartenOption.BACKGROUND), e.roh(KartenOption.BACKGROUND));
     }
 
@@ -89,7 +89,7 @@ class KartenEinstellungenTest {
         KartenEinstellungen e = NoammLage.einstellungenAusJson(json, NoammLage.HUD_NAME);
         assertNotNull(e);
         assertEquals(8, e.ganz(KartenOption.DOOR_WIDTH));
-        assertEquals(false, e.janein(KartenOption.HIDE_IN_BOSS), "nur der Eintrag der Karte zaehlt, nicht der einer anderen Anzeige");
+        assertEquals(false, e.janein(KartenOption.HIDE_IN_BOSS), "only the map's entry counts, not that of another display");
     }
 
     @Test
@@ -99,7 +99,7 @@ class KartenEinstellungenTest {
         assertNull(NoammLage.einstellungenAusJson("", NoammLage.HUD_NAME));
         assertNull(NoammLage.einstellungenAusJson(null, NoammLage.HUD_NAME));
         assertNotNull(NoammLage.einstellungenAusJson("{\"config\":[{\"name\":\"Dungeon Map\"}]}", NoammLage.HUD_NAME),
-                "ein Eintrag ohne einzelne Werte: seine Vorgaben");
+                "an entry without individual values: its defaults");
     }
 
     @Test
@@ -112,16 +112,16 @@ class KartenEinstellungenTest {
         f.backgroundColour = com.shokiteufel.shokimod.data.ColourText.ofArgb(0x80123456);
         KartenEinstellungen e = KartenEinstellungen.ausFeldern(f);
         assertEquals(9, e.ganz(KartenOption.DOOR_WIDTH));
-        assertEquals(4, e.ganz(KartenOption.CHECKMARK_STYLE), "die Auswahl wird zu ihrer Nummer, wie bei Noamm");
+        assertEquals(4, e.ganz(KartenOption.CHECKMARK_STYLE), "the selection becomes its number, as in Noamm");
         assertEquals(2, e.ganz(KartenOption.PLAYER_NAMES));
         assertEquals(80f, e.komma(KartenOption.UNDISCOVERED_TINT));
-        assertEquals(0x80123456, e.farbe(KartenOption.BACKGROUND), "die Deckkraft des Farbwaehlers zaehlt");
+        assertEquals(0x80123456, e.farbe(KartenOption.BACKGROUND), "the color picker's opacity counts");
     }
 
     @Test
     void theColoursOfTheMapFollowTheSettings() {
         KartenEinstellungen e = KartenEinstellungen.ausNoamm(obj("{\"Normal Room\":-65281,\"Opened Wither Door\":-16776961}"));
         assertEquals(0xFFFF00FF, KartenFarben.raum(RaumTyp.NORMAL, e));
-        assertEquals(0xFF72431B, KartenFarben.raum(RaumTyp.NORMAL), "ohne Einstellungen gelten seine Vorgaben");
+        assertEquals(0xFF72431B, KartenFarben.raum(RaumTyp.NORMAL), "without settings its defaults apply");
     }
 }

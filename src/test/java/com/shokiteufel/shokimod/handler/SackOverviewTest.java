@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Sack overview: Rangfolge, Seiten, Tooltip, die einheitliche Liste mit Hypixels eigenen Posten (2.9.20), das Zusammenführen der Quellen (Säcke, Scan von /pv, Hypixel), der Fuß und der Cache.
+ * Sack overview: ranking, pages, tooltip, the unified list with Hypixel's own entries (2.9.20), merging the sources (sacks, /pv scan, Hypixel), the footer and the cache.
  */
 class SackOverviewTest {
 
@@ -30,7 +30,7 @@ class SackOverviewTest {
         return new Entry(name, "§a", amount, List.of(ids));
     }
 
-    /** Preise je Kennung: "A" 100, "B" 50, "C" 10; sonst keiner */
+    /** Prices per identifier: "A" 100, "B" 50, "C" 10; otherwise none */
     private static double price(List<String> ids) {
         for (String id : ids) {
             switch (id) {
@@ -53,12 +53,12 @@ class SackOverviewTest {
         return new Tagged(entry, at, source);
     }
 
-    // ------------------------------------------------------------------ Rangfolge
+    // ------------------------------------------------------------------ ranking
 
     @Test
     void theRankingIsByTheValueOfTheWholeItemTheBestFirst() {
         List<Row> ranked = SackOverview.rank(List.of(entry("Rich", 10, "A"), entry("Middle", 100, "B"), entry("Cheap", 1000, "C")), SackOverviewTest::price);
-        assertEquals("Cheap", ranked.get(0).entry().name(), "1000 x 10 = 10000: viele billige Stuecke schlagen wenige teure");
+        assertEquals("Cheap", ranked.get(0).entry().name(), "1000 x 10 = 10000: many cheap pieces beat few expensive ones");
         assertEquals("Middle", ranked.get(1).entry().name(), "100 x 50 = 5000");
         assertEquals("Rich", ranked.get(2).entry().name(), "10 x 100 = 1000");
     }
@@ -89,13 +89,13 @@ class SackOverviewTest {
         assertEquals("Zeta", ranked.get(1).entry().name());
     }
 
-    // ------------------------------------------------------------------ feste Werte von Hypixel
+    // ------------------------------------------------------------------ fixed values from Hypixel
 
     @Test
     void hypixelsOwnValueCountsInInstaSell() {
         Entry hypixel = new Entry("Fine Ruby Gemstone", "§9", 100, List.of("A"), 5_000L);
         List<Row> insta = SackOverview.rank(List.of(hypixel), SackOverviewTest::price, true);
-        assertEquals(5_000L, insta.get(0).value(), "Hypixels Wert, nicht 100 x 100");
+        assertEquals(5_000L, insta.get(0).value(), "Hypixel's value, not 100 x 100");
         assertEquals(50.0, insta.get(0).unit());
     }
 
@@ -118,7 +118,7 @@ class SackOverviewTest {
         assertEquals(-1L, entries.get(0).fixedValue());
     }
 
-    // ------------------------------------------------------------------ Seiten
+    // ------------------------------------------------------------------ pages
 
     @Test
     void thereAreTenItemsToAPage() {
@@ -133,21 +133,21 @@ class SackOverviewTest {
     void aPageHasTheRightItemsAndTheFirstPageStartsWithTheBest() {
         List<Row> all = rows(25);
         assertEquals(10, SackOverview.slice(all, 0).size());
-        assertEquals("Item 0", SackOverview.slice(all, 0).get(0).entry().name(), "Seite 1 beginnt beim besten Posten");
+        assertEquals("Item 0", SackOverview.slice(all, 0).get(0).entry().name(), "page 1 starts with the best entry");
         assertEquals("Item 10", SackOverview.slice(all, 1).get(0).entry().name());
-        assertEquals(5, SackOverview.slice(all, 2).size(), "die letzte Seite ist kuerzer");
+        assertEquals(5, SackOverview.slice(all, 2).size(), "the last page is shorter");
         assertTrue(SackOverview.slice(List.of(), 0).isEmpty());
     }
 
     @Test
     void thePageStaysInsideTheList() {
         assertEquals(0, SackOverview.clampPage(-3, 25));
-        assertEquals(2, SackOverview.clampPage(9, 25), "hinter der letzten Seite gilt die letzte");
+        assertEquals(2, SackOverview.clampPage(9, 25), "beyond the last page the last one applies");
         assertEquals(0, SackOverview.clampPage(5, 0));
         assertEquals("Item 20", SackOverview.slice(rows(25), 99).get(0).entry().name());
     }
 
-    // ------------------------------------------------------------------ Posten je Seite einstellbar
+    // ------------------------------------------------------------------ entries per page adjustable
 
     @Test
     void theNumberPerPageStaysBetweenFiveAndTwenty() {
@@ -166,7 +166,7 @@ class SackOverviewTest {
         assertEquals(15, SackOverview.pageCount(288, 20));
         assertEquals(1, SackOverview.pageCount(0, 5));
         assertEquals(2, SackOverview.pageCount(21, 20));
-        assertEquals(29, SackOverview.pageCount(288), "ohne Angabe zehn");
+        assertEquals(29, SackOverview.pageCount(288), "ten without a value");
     }
 
     @Test
@@ -176,8 +176,8 @@ class SackOverviewTest {
         assertEquals("Item 5", SackOverview.slice(all, 1, 5).get(0).entry().name());
         assertEquals(20, SackOverview.slice(all, 0, 20).size());
         assertEquals("Item 40", SackOverview.slice(all, 2, 20).get(0).entry().name());
-        assertEquals(5, SackOverview.slice(all, 2, 20).size(), "die letzte Seite ist kuerzer");
-        assertEquals(5, SackOverview.slice(all, 0, 1).size(), "unter fuenf gilt fuenf");
+        assertEquals(5, SackOverview.slice(all, 2, 20).size(), "the last page is shorter");
+        assertEquals(5, SackOverview.slice(all, 0, 1).size(), "below five, five applies");
     }
 
     @Test
@@ -194,7 +194,7 @@ class SackOverviewTest {
         assertTrue(foot.get(1).contains("288 items"), foot.get(1));
     }
 
-    // ------------------------------------------------------------------ Tooltip
+    // ------------------------------------------------------------------ tooltip
 
     @Test
     void theOtherItemsLineIsFound() {
@@ -202,7 +202,7 @@ class SackOverviewTest {
                 "20,040x Fine Aquamarine Gemstone for 751,508,944 coins", "5,499,365x Other items for 5,178,250,806 coins", "", "You earn: 8,897,076,711 coins");
         assertEquals(4, SackOverview.otherLineIndex(lines));
         assertEquals(0, SackOverview.otherLineIndex(List.of("§f5,499,365x Other items for §65,178,250,806 coins")));
-        assertEquals(-1, SackOverview.otherLineIndex(List.of("Other items for 5 coins")), "ohne Menge davor");
+        assertEquals(-1, SackOverview.otherLineIndex(List.of("Other items for 5 coins")), "without an amount in front");
         assertEquals(-1, SackOverview.otherLineIndex(List.of()));
     }
 
@@ -225,11 +225,11 @@ class SackOverviewTest {
     @Test
     void theRowsAreInHypixelsFormat() {
         List<String> lines = SackOverview.rowLines(SackOverview.slice(rows(25), 0), " ");
-        assertEquals(10, lines.size(), "zehn je Seite");
+        assertEquals(10, lines.size(), "ten per page");
         assertEquals(" §a1§7x §aItem 0 §7for §61,000 coins", lines.get(0));
         assertEquals(" §a1§7x §aItem 9 §7for §6991 coins", lines.get(9));
         List<Row> one = List.of(new Row(entry("Clay", 1_708, "A"), 75_809.0, 129_479_000L));
-        assertEquals("§a1,708§7x §aClay §7for §6129,479,000 coins", SackOverview.rowLines(one, "").get(0), "alle Stellen");
+        assertEquals("§a1,708§7x §aClay §7for §6129,479,000 coins", SackOverview.rowLines(one, "").get(0), "all digits");
     }
 
     @Test
@@ -239,7 +239,7 @@ class SackOverviewTest {
         assertTrue(SackOverview.rowLines(List.of(), " ").isEmpty());
     }
 
-    // ------------------------------------------------------------------ Hypixels Zeilen
+    // ------------------------------------------------------------------ Hypixel's lines
 
     @Test
     void aLineOfHypixelsListIsParsed() {
@@ -279,8 +279,8 @@ class SackOverviewTest {
     void theItemLinesAreFoundBackwardsFromOtherItems() {
         List<String> plain = List.of("Sell Sacks Now", "Instantly sell everything.", "", "20x A for 5 coins", "30x B for 6 coins", "40x Other items for 7 coins", "", "You earn: 8 coins");
         assertEquals(3, SackOverview.firstItemLine(plain, 5));
-        assertEquals(3, SackOverview.firstItemLine(List.of("a", "b", "c", "10x Other items for 7 coins"), 3), "keine Posten davor");
-        assertEquals(0, SackOverview.firstItemLine(List.of("10x A for 7 coins", "10x Other items for 7 coins"), 1), "bis zum Anfang");
+        assertEquals(3, SackOverview.firstItemLine(List.of("a", "b", "c", "10x Other items for 7 coins"), 3), "no entries before it");
+        assertEquals(0, SackOverview.firstItemLine(List.of("10x A for 7 coins", "10x Other items for 7 coins"), 1), "up to the start");
     }
 
     @Test
@@ -292,8 +292,8 @@ class SackOverviewTest {
         assertEquals("§0", SackOverview.legacyCodeOfRgb(0x000000));
         assertEquals("§f", SackOverview.legacyCodeOfRgb(0xFFFFFF));
         assertEquals("§e", SackOverview.legacyCodeOfRgb(0xFFFF55));
-        assertEquals("§9", SackOverview.legacyCodeOfRgb(0xFF5555FF), "ein Alphawert davor stoert nicht");
-        assertEquals("§f", SackOverview.legacyCodeOfRgb(0x123456), "keine der sechzehn");
+        assertEquals("§9", SackOverview.legacyCodeOfRgb(0xFF5555FF), "an alpha value in front does no harm");
+        assertEquals("§f", SackOverview.legacyCodeOfRgb(0x123456), "none of the sixteen");
     }
 
     @Test
@@ -310,7 +310,7 @@ class SackOverviewTest {
                 .append(Component.literal("⛁ ").withStyle(ChatFormatting.AQUA))
                 .append(Component.literal("Fine Ruby Gemstone").withStyle(ChatFormatting.BLUE))
                 .append(Component.literal(" for 5 coins").withStyle(ChatFormatting.GRAY));
-        assertEquals("§9", SackOverview.nameColourOf(line, "⛁ Fine Ruby Gemstone"), "das letzte Zeichen entscheidet");
+        assertEquals("§9", SackOverview.nameColourOf(line, "⛁ Fine Ruby Gemstone"), "the last character decides");
     }
 
     @Test
@@ -328,7 +328,7 @@ class SackOverviewTest {
         Component second = Component.literal("2,021x Precursor Apparatus for 484,882,703 coins");
         Component other = Component.literal("5,647,195x Other items for 5,191,142,476 coins");
         List<Entry> entries = SackOverview.hypixelEntries(List.of(first, second, other), 0, 2, name -> List.of("ID_" + name));
-        assertEquals(2, entries.size(), "die Zeile Other items zaehlt nicht");
+        assertEquals(2, entries.size(), "the Other items line does not count");
         assertEquals("Fine Aquamarine Gemstone", entries.get(0).name());
         assertEquals("§9", entries.get(0).colour());
         assertEquals(20_040L, entries.get(0).amount());
@@ -344,7 +344,7 @@ class SackOverviewTest {
         assertEquals("", SackOverview.plainName(null));
     }
 
-    // ------------------------------------------------------------------ Zusammenführen
+    // ------------------------------------------------------------------ merging
 
     @Test
     void theNameKeyIgnoresCodesSignsAndCase() {
@@ -355,11 +355,11 @@ class SackOverviewTest {
 
     @Test
     void theSameItemInTwoSacksCountsOnceWithTheNewerAmount() {
-        // Ein Gegenstand hat einen Bestand, auch wenn zwei Säcke ihn zeigen: nicht 5 + 7, sondern der zuletzt gelesene Stand
+        // An item has one stock, even if two sacks show it: not 5 + 7, but the state read last
         List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 5, "B"), 100, SackOverview.WINDOW), tag(entry("Raw Salmon", 7, "B"), 200, SackOverview.WINDOW)));
         assertEquals(1, merged.size());
         assertEquals(7L, merged.get(0).amount());
-        // die Reihenfolge in der Liste ändert nichts, und ein neuerer kleinerer Stand schlägt den älteren größeren
+        // the order in the list changes nothing, and a newer smaller state beats the older larger one
         merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 9, "B"), 100, SackOverview.WINDOW), tag(entry("Raw Salmon", 4, "B"), 200, SackOverview.WINDOW)));
         assertEquals(4L, merged.get(0).amount());
         merged = SackOverview.mergeSources(List.of(tag(entry("Raw Salmon", 4, "B"), 200, SackOverview.WINDOW), tag(entry("Raw Salmon", 9, "B"), 100, SackOverview.WINDOW)));
@@ -368,7 +368,7 @@ class SackOverviewTest {
 
     @Test
     void hunkOfBlueIceInTheEventsAndTheWinterSackIsNotDoubled() {
-        // sack-cache.json des Users (8.12.): Events Sack 1.926 (07:10), Winter Sack 1.921 (4.12.), Scan 1.926 (07:08) - die Liste zeigte 1.926 + 1.921 = 3.847
+        // the user's sack-cache.json (8.12.): Events Sack 1,926 (07:10), Winter Sack 1,921 (4.12.), scan 1,926 (07:08) - the list showed 1,926 + 1,921 = 3,847
         List<Entry> merged = SackOverview.mergeSources(List.of(
                 tag(entry("Hunk of Blue Ice", 1_921, "I"), 100, SackOverview.WINDOW),
                 tag(entry("Hunk of Blue Ice", 1_926, "I"), 300, SackOverview.WINDOW),
@@ -379,7 +379,7 @@ class SackOverviewTest {
 
     @Test
     void redGiftLeftInAnOldWinterSackIsGoneOnceTheEventsSackSaysZero() {
-        // Events Sack (neu): 0; Winter Sack (4.12., alt): 19.319; der Scan kennt keinen Red Gift
+        // Events Sack (new): 0; Winter Sack (4.12., old): 19,319; the scan knows no Red Gift
         List<Entry> merged = SackOverview.mergeSources(List.of(
                 tag(entry("Red Gift", 19_319, "R"), 100, SackOverview.WINDOW),
                 tag(entry("Red Gift", 0, "R"), 300, SackOverview.WINDOW),
@@ -390,7 +390,7 @@ class SackOverviewTest {
 
     @Test
     void anItemMissingFromANewerScanIsGone() {
-        // Nur der Scan ist neu (der Winter Sack wurde nicht wieder geöffnet): was er nicht nennt, gibt es nicht mehr
+        // Only the scan is new (the Winter Sack was not opened again): what it does not name no longer exists
         List<Entry> merged = SackOverview.mergeSources(List.of(
                 tag(entry("Red Gift", 19_319, "R"), 100, SackOverview.WINDOW),
                 tag(entry("Green Gift", 20_097, "G"), 200, SackOverview.SCAN)));
@@ -400,7 +400,7 @@ class SackOverviewTest {
 
     @Test
     void anItemMissingFromAnOlderScanStays() {
-        // Der Sack wurde nach dem Scan geöffnet: sein Gegenstand fehlt im Scan, weil er neu dazukam
+        // The sack was opened after the scan: its item is missing in the scan because it was newly added
         List<Entry> merged = SackOverview.mergeSources(List.of(
                 tag(entry("Red Gift", 5, "R"), 300, SackOverview.WINDOW),
                 tag(entry("Green Gift", 20_097, "G"), 200, SackOverview.SCAN)));
@@ -437,7 +437,7 @@ class SackOverviewTest {
     void itemsOfOnlyOneSourceAreAllListed() {
         List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Only sack", 1, "A"), 1, SackOverview.WINDOW), tag(entry("Only scan", 2, "B"), 1, SackOverview.SCAN)));
         assertEquals(2, merged.size());
-        assertEquals("Only sack", merged.get(0).name(), "in der Reihenfolge des Erscheinens");
+        assertEquals("Only sack", merged.get(0).name(), "in the order of appearance");
         assertEquals("Only scan", merged.get(1).name());
     }
 
@@ -448,14 +448,14 @@ class SackOverviewTest {
                 tag(new Entry("Fine Ruby Gemstone", "§9", 90, List.of("FINE_RUBY_GEM")), 100, SackOverview.WINDOW),
                 tag(new Entry("Fine Ruby Gemstone", "§9", 95, List.of("FINE_RUBY_GEM")), 200, SackOverview.SCAN),
                 tag(hypixel, 300, SackOverview.HYPIXEL)));
-        assertEquals(1, merged.size(), "ein Posten je Name, auch mit dem Zeichen davor");
+        assertEquals(1, merged.size(), "one entry per name, also with the symbol in front");
         assertEquals(100L, merged.get(0).amount());
         assertEquals(5_000L, merged.get(0).fixedValue());
     }
 
     @Test
     void anEmptiedItemInASackOpenedAfterTheScanDropsTheScanAmount() {
-        // Red Gift: der Scan von /pv nennt 19.319, der danach geöffnete Events Sack hat 0 ("Empty sack!")
+        // Red Gift: the /pv scan names 19,319, the Events Sack opened afterwards has 0 ("Empty sack!")
         List<Entry> merged = SackOverview.mergeSources(List.of(tag(entry("Red Gift", 19_319, "R"), 200, SackOverview.SCAN), tag(entry("Red Gift", 0, "R"), 300, SackOverview.WINDOW)));
         assertTrue(merged.isEmpty());
     }
@@ -500,7 +500,7 @@ class SackOverviewTest {
                 tag(new Entry("Fine Ruby Gemstone", "§9", 100, List.of("A"), 5_000L), 1, SackOverview.HYPIXEL),
                 tag(entry("Fine Ruby Gemstone", 50, "A"), 1, SackOverview.WINDOW)));
         List<Row> ranked = SackOverview.rank(merged, SackOverviewTest::price, true);
-        assertEquals(3, ranked.size(), "der doppelte Edelstein zaehlt einmal");
+        assertEquals(3, ranked.size(), "the duplicate gemstone counts once");
         assertEquals("Fine Ruby Gemstone", ranked.get(0).entry().name());
         assertEquals("Item A", ranked.get(1).entry().name());
         assertEquals("Item C", ranked.get(2).entry().name());
@@ -525,12 +525,12 @@ class SackOverviewTest {
         assertFalse(SackOverview.isLegacyGem(empty));
     }
 
-    // ------------------------------------------------------------------ Fuß
+    // ------------------------------------------------------------------ footer
 
     @Test
     void theFootShowsPageKeysAndBothTotals() {
         List<String> foot = SackOverview.footerLines(0, 288, false, 16, 8_909_372_465L, 8_100_000_000L, List.of(), 16, -1L, false);
-        assertEquals(" ", foot.get(0), "eine Leerzeile hinter Hypixels Zeile");
+        assertEquals(" ", foot.get(0), "a blank line after Hypixel's line");
         assertTrue(foot.get(1).contains("page §e1§8/§e29"), foot.get(1));
         assertTrue(foot.get(1).contains("288 items"), foot.get(1));
         assertTrue(foot.get(2).contains("↑ ↓"), foot.get(2));
@@ -563,7 +563,7 @@ class SackOverviewTest {
     @Test
     void withNoSackReadAndNoScanTheTooltipSaysHowToFillIt() {
         List<String> foot = SackOverview.footerLines(0, 0, false, 0, 0, 0, List.of(), 0, -1L, false);
-        assertEquals(2, foot.size(), "keine Totals ohne Daten");
+        assertEquals(2, foot.size(), "no totals without data");
         assertTrue(foot.get(1).contains("Open your sacks once"));
         List<String> withPv = SackOverview.footerLines(0, 0, false, 0, 0, 0, List.of(), 0, -1L, true);
         assertEquals(3, withPv.size());
@@ -580,8 +580,8 @@ class SackOverviewTest {
     void withAScanTheFootNamesItAndDropsTheMissingSacks() {
         List<String> foot = SackOverview.footerLines(0, 288, false, 16, 1, 1, List.of("A Sack"), 18, 180_000L, true);
         assertTrue(foot.contains("§aFull scan from /pv (3 min ago)"), foot.toString());
-        assertFalse(foot.stream().anyMatch(l -> l.contains("Not opened yet")), "der Scan kennt alle Saecke");
-        assertFalse(foot.contains(SackOverview.PV_HINT), "der Scan ist schon da");
+        assertFalse(foot.stream().anyMatch(l -> l.contains("Not opened yet")), "the scan knows all sacks");
+        assertFalse(foot.contains(SackOverview.PV_HINT), "the scan is already there");
         assertEquals("§8Sacks you open later replace the scan's items", foot.get(foot.size() - 1));
     }
 
@@ -636,7 +636,7 @@ class SackOverviewTest {
         assertEquals(3_000L - 3L, SackOverview.total(SackOverview.slice(rows(3), 0)), "1000 + 999 + 998");
     }
 
-    // ------------------------------------------------------------------ Säcke
+    // ------------------------------------------------------------------ sacks
 
     @Test
     void theNameOfASackHasNoPage() {
@@ -654,7 +654,7 @@ class SackOverviewTest {
         sacks.put("Mining Sack", List.of());
         assertEquals(2, SackOverview.sacksRead(sacks));
         sacks.put(SackOverview.PV_KEY, List.of());
-        assertEquals(2, SackOverview.sacksRead(sacks), "der Scan von /pv zaehlt nicht als Sack");
+        assertEquals(2, SackOverview.sacksRead(sacks), "the /pv scan does not count as a sack");
         assertEquals(0, SackOverview.sacksRead(new LinkedHashMap<>()));
     }
 
@@ -676,7 +676,7 @@ class SackOverviewTest {
         assertEquals(0L, entries.get(1).amount());
     }
 
-    // ------------------------------------------------------------------ Namen der Säcke
+    // ------------------------------------------------------------------ names of the sacks
 
     @Test
     void aTierWordInFrontOfASackNameIsLeftOutWhenComparing() {
@@ -684,8 +684,8 @@ class SackOverviewTest {
         assertEquals("combat sack", SackOverview.normalize("§aMedium Combat Sack "));
         assertEquals("fishing sack", SackOverview.normalize("Small Fishing Sack"));
         assertEquals("mining sack", SackOverview.normalize("Mining Sack"));
-        assertEquals("enchanted mining sack", SackOverview.normalize("Enchanted Mining Sack"), "Enchanted ist ein eigener Sack");
-        assertEquals("largest sack", SackOverview.normalize("Largest Sack"), "nur das ganze Wort");
+        assertEquals("enchanted mining sack", SackOverview.normalize("Enchanted Mining Sack"), "Enchanted is a sack of its own");
+        assertEquals("largest sack", SackOverview.normalize("Largest Sack"), "only the whole word");
         assertEquals("", SackOverview.normalize(null));
     }
 
@@ -694,7 +694,7 @@ class SackOverviewTest {
         List<String> owned = List.of("Large Mining Sack", "Large Combat Sack", "Gemstones Sack");
         Set<String> read = Set.of(SackOverview.normalize("Mining Sack"), SackOverview.normalize("Gemstones Sack"));
         assertEquals(List.of("Large Combat Sack"), SackOverview.missingSacks(owned, read));
-        assertEquals(owned, SackOverview.missingSacks(owned, Set.of()), "ohne ein gelesenes Fenster fehlen alle");
+        assertEquals(owned, SackOverview.missingSacks(owned, Set.of()), "without a window having been read, all are missing");
         assertTrue(SackOverview.missingSacks(List.of(), Set.of("x")).isEmpty());
         assertTrue(SackOverview.missingSacks(null, Set.of("x")).isEmpty());
     }
@@ -725,7 +725,7 @@ class SackOverviewTest {
         assertTrue(SackOverview.mergeOwned(null, null).isEmpty());
     }
 
-    // ------------------------------------------------------------------ Datei
+    // ------------------------------------------------------------------ file
 
     @Test
     void theCacheSurvivesWritingAndReading() {
@@ -759,18 +759,18 @@ class SackOverviewTest {
         assertTrue(SackOverview.fromJson("{\"profiles\":null}").profiles.isEmpty());
         SackOverview.Store old = SackOverview.fromJson("{\"profiles\":{\"abc\":{}}}");
         assertTrue(old.owned.isEmpty());
-        assertTrue(old.scanAt.isEmpty(), "Dateien vor 2.9.20 haben keinen Scan");
+        assertTrue(old.scanAt.isEmpty(), "files from before 2.9.20 have no scan");
         SackOverview.Store explicit = SackOverview.fromJson("{\"profiles\":{},\"owned\":null,\"scanAt\":null}");
         assertTrue(explicit.owned.isEmpty());
         assertTrue(explicit.scanAt.isEmpty());
     }
 
-    // ------------------------------------------------------------------ Tasten
+    // ------------------------------------------------------------------ keys
 
     @Test
     void aKeyCountsOnceWhenItGoesDown() {
         assertTrue(SackOverview.pressed(true, false));
-        assertFalse(SackOverview.pressed(true, true), "gehalten zaehlt nicht");
+        assertFalse(SackOverview.pressed(true, true), "held does not count");
         assertFalse(SackOverview.pressed(false, true));
         assertFalse(SackOverview.pressed(false, false));
     }

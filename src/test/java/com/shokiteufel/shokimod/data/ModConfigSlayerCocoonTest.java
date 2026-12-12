@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Slayer > Cocoon und Spawn particles (2.4.11): von Haus aus aus, speichern und laden, beschädigte Dateien. */
+/** Slayer > Cocoon and Spawn particles (2.4.11): off by default, saving and loading, damaged files. */
 class ModConfigSlayerCocoonTest {
 
     @Test
@@ -58,7 +58,7 @@ class ModConfigSlayerCocoonTest {
         assertEquals(BannerDesign.ALERT_BAND, loaded.slayer.cocoonBannerDesign);
         assertEquals("", loaded.slayer.cocoonSoundFile);
         assertEquals(SpawnParticleMode.AS_IS, loaded.slayer.spawnWhite);
-        assertEquals(SpawnParticleMode.AS_IS, loaded.slayer.spawnPurple, "ein unbekannter Name wird zu 'as is'");
+        assertEquals(SpawnParticleMode.AS_IS, loaded.slayer.spawnPurple, "an unknown name becomes 'as is'");
         assertEquals(SpawnParticleMode.HIDE, loaded.slayer.spawnSlayer);
     }
 }

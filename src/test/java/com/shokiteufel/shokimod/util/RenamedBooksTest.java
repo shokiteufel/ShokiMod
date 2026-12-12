@@ -14,12 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Buch, das im Spiel anders heißt als im Basar (1.12.2026, Rückmeldung mit Bild: "Pyroclasm 6 x2 ?" im Profit Tracker, "hat einen anderen Namen im BZ"):
- * Hypixel nennt das Buch "Pyroclasm", der Basar führt es weiter als ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm").
+ * A book that is named differently in the game than in the Bazaar (1.12.2026, feedback with picture: "Pyroclasm 6 x2 ?" in the profit tracker, "has a different name in the BZ"):
+ * Hypixel calls the book "Pyroclasm", the Bazaar still lists it as ENCHANTMENT_MAGMARIZER_6 (Skyblocker also writes "Pyroclasm" for "magmarizer").
  */
 class RenamedBooksTest {
 
-    // ------------------------------------------------------------------ die Tabelle
+    // ------------------------------------------------------------------ the table
 
     @Test
     void theGameNameAndTheBazaarNameAreMappedBothWays() {
@@ -35,14 +35,14 @@ class RenamedBooksTest {
         assertEquals("", BazaarIds.gameKeyOfBook(null));
     }
 
-    // ------------------------------------------------------------------ aus dem Namen (Order helper, Suche, Preiszeilen)
+    // ------------------------------------------------------------------ from the name (Order helper, search, price lines)
 
     @Test
     void theNameFromTheGameGivesTheBazaarIdFirst() {
         List<String> ids = BazaarIds.derived("Pyroclasm VI");
         assertEquals("ENCHANTMENT_MAGMARIZER_6", ids.get(0));
         assertTrue(ids.contains("ENCHANTMENT_ULTIMATE_MAGMARIZER_6"));
-        assertTrue(ids.contains("ENCHANTMENT_PYROCLASM_6"), "die Schreibweise aus dem Spiel bleibt als Reserve");
+        assertTrue(ids.contains("ENCHANTMENT_PYROCLASM_6"), "the spelling from the game remains as a fallback");
     }
 
     @Test
@@ -52,13 +52,13 @@ class RenamedBooksTest {
         assertFalse(ids.stream().anyMatch(id -> id.contains("MAGMARIZER")));
     }
 
-    // ------------------------------------------------------------------ aus einer gespeicherten Kennung (Profit Tracker, Sack, Rezept)
+    // ------------------------------------------------------------------ from a stored ID (profit tracker, sack, recipe)
 
     @Test
     void aStoredIdWithTheGameNameIsPricedUnderTheBazaarId() {
         List<String> candidates = SkyBlockItems.priceCandidates("ENCHANTMENT_PYROCLASM_6");
         assertEquals("ENCHANTMENT_MAGMARIZER_6", candidates.get(0));
-        assertTrue(candidates.contains("ENCHANTMENT_PYROCLASM_6"), "die eigene Kennung bleibt dabei");
+        assertTrue(candidates.contains("ENCHANTMENT_PYROCLASM_6"), "the own ID stays included");
     }
 
     @Test
@@ -72,10 +72,10 @@ class RenamedBooksTest {
         assertEquals(List.of("ENCHANTMENT_SHARPNESS_5"), SkyBlockItems.priceCandidates("ENCHANTMENT_SHARPNESS_5"));
         assertNull(SkyBlockItems.bazaarBookId("ENCHANTMENT_SHARPNESS_5"));
         assertNull(SkyBlockItems.bazaarBookId("ENCHANTED_DIAMOND"));
-        assertNull(SkyBlockItems.bazaarBookId("ENCHANTMENT_MAGMARIZER_6"), "schon die Kennung des Basars");
+        assertNull(SkyBlockItems.bazaarBookId("ENCHANTMENT_MAGMARIZER_6"), "already the Bazaar's ID");
     }
 
-    // ------------------------------------------------------------------ der Name im Kasten
+    // ------------------------------------------------------------------ the name in the box
 
     @Test
     void bothIdsAreShownWithTheNameFromTheGame() {
@@ -84,7 +84,7 @@ class RenamedBooksTest {
         assertEquals("Sharpness 6", SkyBlockItems.readableName("ENCHANTMENT_SHARPNESS_6"));
     }
 
-    // ------------------------------------------------------------------ aus der Drop-Zeile
+    // ------------------------------------------------------------------ from the drop line
 
     @Test
     void theDropLineGivesTheBazaarIdFirst() {
@@ -92,7 +92,7 @@ class RenamedBooksTest {
         assertNotNull(drop);
         assertEquals("ENCHANTMENT_MAGMARIZER_6", drop.itemIdCandidates().get(0));
         assertTrue(drop.itemIdCandidates().contains("ENCHANTMENT_PYROCLASM_6"));
-        assertEquals("Pyroclasm VI", drop.displayName(), "im Banner steht der Name aus dem Spiel");
+        assertEquals("Pyroclasm VI", drop.displayName(), "the banner shows the name from the game");
     }
 
     @Test
@@ -102,20 +102,20 @@ class RenamedBooksTest {
         assertEquals("ENCHANTMENT_SHARPNESS_6", drop.itemIdCandidates().get(0));
     }
 
-    // ------------------------------------------------------------------ Looting VII (2.8.18): im Basar ENCHANTMENT_LOOTING_NEW_7, die alte Kennung hat dort keinen Preis
+    // ------------------------------------------------------------------ Looting VII (2.8.18): in the Bazaar ENCHANTMENT_LOOTING_NEW_7, the old ID has no price there
 
     @Test
     void lootingIsInTheTableToo() {
         assertEquals("LOOTING_NEW", BazaarIds.idKeyOfBook("LOOTING"));
         assertEquals("LOOTING", BazaarIds.gameKeyOfBook("LOOTING_NEW"));
-        assertEquals("PYROCLASM", BazaarIds.gameKeyOfBook("MAGMARIZER"), "der Eintrag von 2.8.15 gilt weiter");
+        assertEquals("PYROCLASM", BazaarIds.gameKeyOfBook("MAGMARIZER"), "the entry from 2.8.15 still applies");
     }
 
     @Test
     void theNameLootingVIIGivesTheBazaarIdFirstAndTheOldOneAsFallback() {
         List<String> ids = BazaarIds.derived("Looting VII");
         assertEquals("ENCHANTMENT_LOOTING_NEW_7", ids.get(0));
-        assertTrue(ids.contains("ENCHANTMENT_LOOTING_7"), "die alte Kennung bleibt als Reserve (Stufen, die es unter dem neuen Namen nicht gibt)");
+        assertTrue(ids.contains("ENCHANTMENT_LOOTING_7"), "the old ID remains as a fallback (levels that do not exist under the new name)");
     }
 
     @Test
@@ -123,14 +123,14 @@ class RenamedBooksTest {
         List<String> candidates = SkyBlockItems.priceCandidates("ENCHANTMENT_LOOTING_7");
         assertEquals("ENCHANTMENT_LOOTING_NEW_7", candidates.get(0));
         assertTrue(candidates.contains("ENCHANTMENT_LOOTING_7"));
-        assertEquals(List.of("ENCHANTMENT_LOOTING_NEW_7"), SkyBlockItems.priceCandidates("ENCHANTMENT_LOOTING_NEW_7"), "die Kennung des Basars bleibt, wie sie ist");
+        assertEquals(List.of("ENCHANTMENT_LOOTING_NEW_7"), SkyBlockItems.priceCandidates("ENCHANTMENT_LOOTING_NEW_7"), "the Bazaar's ID stays as it is");
     }
 
     @Test
     void lootingIsShownAndSearchedUnderItsNameFromTheGame() {
-        assertEquals("Looting 7", SkyBlockItems.readableName("ENCHANTMENT_LOOTING_NEW_7"), "ohne das New");
+        assertEquals("Looting 7", SkyBlockItems.readableName("ENCHANTMENT_LOOTING_NEW_7"), "without the New");
         assertEquals("Looting 7", SkyBlockItems.readableName("ENCHANTMENT_LOOTING_7"));
-        assertEquals("Looting VII", BazaarFlips.bookSearchName("ENCHANTMENT_LOOTING_NEW_7"), "so tippt man es hinter /bz, und so heisst es im Basar");
+        assertEquals("Looting VII", BazaarFlips.bookSearchName("ENCHANTMENT_LOOTING_NEW_7"), "this is how you type it after /bz, and this is what it is called in the Bazaar");
         assertEquals("Looting VI", BazaarFlips.bookSearchName("ENCHANTMENT_LOOTING_NEW_6"));
     }
 

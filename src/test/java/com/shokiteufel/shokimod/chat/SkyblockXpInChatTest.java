@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Chat > SkyBlock XP in Chat: das Stück der Aktionsleiste, nur ein neuer Stand, die Zeile im Chat. */
+/** Chat > SkyBlock XP in Chat: the piece of the action bar, only a new state, the line in chat. */
 class SkyblockXpInChatTest {
 
     private static final String BAR = "§c1,500/1,500❤     §b+7 SkyBlock XP §3(Kill Combo)§b (45/100)     §b300/300✎ Mana";

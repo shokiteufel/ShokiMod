@@ -10,10 +10,10 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Was die abgeschnittene Menge einer Sack-Meldung wiederbekommt - und was nie doppelt gebucht wird. */
+/** What gets the truncated amount of a sack message back - and what is never booked twice. */
 class SackErgaenzungTest {
 
-    /** Eine kleine Warenliste: Name -> Kennung (Hypixel: "Tasty Cheese" ist CHEESE_FUEL) */
+    /** A small item list: name -> ID (Hypixel: "Tasty Cheese" is CHEESE_FUEL) */
     private static final Map<String, List<String>> LISTE = Map.of(
             "Enchanted Carrot", List.of("ENCHANTED_CARROT"),
             "Enchanted Wheat", List.of("ENCHANTED_WHEAT"),
@@ -28,32 +28,32 @@ class SackErgaenzungTest {
 
     @Test
     void theClaimedGoodsFillTheCutOffAmount() {
-        // Pest-Trap: vier Kills melden je 50 Carrot, die Meldung nannte nur "+250 other items"
+        // Pest trap: four kills report 50 Carrot each, the message only said "+250 other items"
         List<Anspruch> a = List.of(new Anspruch("Enchanted Carrot", 50), new Anspruch("Enchanted Carrot", 50),
                 new Anspruch("Enchanted Wheat", 22), new Anspruch("Tasty Cheese", 3));
         SackErgaenzung.Ergebnis e = lauf(250, List.of("Chum"), a, new HashMap<>());
         assertEquals(100, e.dazu().get("ENCHANTED_CARROT"));
         assertEquals(22, e.dazu().get("ENCHANTED_WHEAT"));
         assertEquals(3, e.dazu().get("CHEESE_FUEL"));
-        assertEquals(250 - 125, e.ungeklaert(), "was keine Zeile belegt, bleibt als unbekannt stehen");
+        assertEquals(250 - 125, e.ungeklaert(), "what no line accounts for stays as unknown");
     }
 
     @Test
     void aGoodThatTheListShowsIsNeverBookedTwice() {
         List<Anspruch> a = List.of(new Anspruch("Enchanted Carrot", 50));
         SackErgaenzung.Ergebnis e = lauf(40, List.of("Enchanted Carrot", "Chum"), a, new HashMap<>());
-        assertTrue(e.dazu().isEmpty(), "die Aufstellung ist genau: Der Anspruch zaehlt nicht noch einmal");
+        assertTrue(e.dazu().isEmpty(), "the listing is exact: the claim does not count a second time");
         assertEquals(40, e.ungeklaert());
     }
 
     @Test
     void whatAnotherWayAlreadyBookedIsNotBookedAgain() {
-        // 1x Overclocker 3000 kam ins Inventar (Fund des Kerns), die Zeile nennt ihn auch
+        // 1x Overclocker 3000 came into the inventory (find of the core), the line names it too
         Map<String, Integer> schon = new HashMap<>(Map.of("OVERCLOCKER_3000", 1));
         SackErgaenzung.Ergebnis e = lauf(30, List.of(), List.of(new Anspruch("Overclocker 3000", 1)), schon);
         assertTrue(e.dazu().isEmpty());
         assertEquals(30, e.ungeklaert());
-        assertEquals(0, schon.get("OVERCLOCKER_3000"), "verbraucht: ein zweiter Anspruch derselben Ware bucht wieder");
+        assertEquals(0, schon.get("OVERCLOCKER_3000"), "used up: a second claim of the same item books again");
     }
 
     @Test
@@ -76,7 +76,7 @@ class SackErgaenzungTest {
     @Test
     void aNameThatIsNoKnownGoodBooksNothing() {
         SackErgaenzung.Ergebnis e = lauf(20, List.of(), List.of(new Anspruch("Enchanted Melon Slice", 76)), new HashMap<>());
-        assertTrue(e.dazu().isEmpty(), "ohne Kennung kein Fund - lieber unbekannt als falsch");
+        assertTrue(e.dazu().isEmpty(), "without an ID no find - better unknown than wrong");
         assertEquals(20, e.ungeklaert());
     }
 
@@ -89,9 +89,9 @@ class SackErgaenzungTest {
 
     @Test
     void theRealMessageOf0918CutOff36ItemsWithNoLinesBehindThem() {
-        // Mitschnitt 13:18:33: "+254 items", 218 aufgezählt, "+36 other items." - Angeln, keine Zeile nennt etwas
+        // Capture 13:18:33: "+254 items", 218 listed, "+36 other items." - fishing, no line names anything
         SackErgaenzung.Ergebnis e = lauf(36, List.of("Chum", "Dark Bait"), List.of(), new HashMap<>());
         assertTrue(e.dazu().isEmpty());
-        assertEquals(36, e.ungeklaert(), "ehrlich als nicht aufgeloest gemeldet statt still verloren");
+        assertEquals(36, e.ungeklaert(), "honestly reported as unresolved instead of silently lost");
     }
 }

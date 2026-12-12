@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc > Transfer cooldown und Transfer cooldown message: von Haus aus aus, eine Datei von vorher bekommt die Vorgabe, die Wahl wird gespeichert und geladen */
+/** Misc > Transfer cooldown and Transfer cooldown message: off by default, a file from before gets the default, the choice is saved and loaded */
 class ModConfigTransferCooldownTest {
 
     @Test
@@ -21,7 +21,7 @@ class ModConfigTransferCooldownTest {
         assertFalse(empty.misc.transferCooldown);
         assertFalse(empty.misc.transferCooldownMessage);
         ModConfig old = ModConfig.GSON.fromJson("{\"misc\":{\"preventEarlyCommands\":true}}", ModConfig.class);
-        assertTrue(old.misc.preventEarlyCommands, "die anderen Werte der alten Datei bleiben");
+        assertTrue(old.misc.preventEarlyCommands, "the other values of the old file stay");
         assertFalse(old.misc.transferCooldown);
     }
 
@@ -44,7 +44,7 @@ class ModConfigTransferCooldownTest {
             ModConfig.INSTANCE.misc.transferCooldown = true;
             assertTrue(FeatureGate.transferCooldown());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.transferCooldown(), "keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht");
+            assertTrue(FeatureGate.transferCooldown(), "not a 26.3 feature: the 26.3 switch does not make it dormant");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -56,7 +56,7 @@ class ModConfigTransferCooldownTest {
         try {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.misc.transferCooldown = true;
-            assertTrue(FeatureGate.location(), "ohne den Ort wuesste die Mod nicht, ob man in SkyBlock ist");
+            assertTrue(FeatureGate.location(), "without the location the mod would not know whether you are in SkyBlock");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -68,10 +68,10 @@ class ModConfigTransferCooldownTest {
         assertNotNull(main);
         assertEquals("Transfer cooldown", main.name());
         assertTrue(main.desc().contains("Idea from SkyHanni."));
-        assertTrue(main.desc().length() <= 163, "Beschreibungen bleiben kurz: " + main.desc().length());
+        assertTrue(main.desc().length() <= 163, "descriptions stay short: " + main.desc().length());
         ConfigOption message = ModConfig.MiscCategory.class.getField("transferCooldownMessage").getAnnotation(ConfigOption.class);
         assertNotNull(message);
         assertEquals("Transfer cooldown message", message.name());
-        assertTrue(message.desc().length() <= 140, "Beschreibungen bleiben kurz: " + message.desc().length());
+        assertTrue(message.desc().length() <= 140, "descriptions stay short: " + message.desc().length());
     }
 }

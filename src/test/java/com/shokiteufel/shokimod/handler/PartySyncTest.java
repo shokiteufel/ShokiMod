@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Wann fragt die Mod die Party selbst ab (Guild / Party > Party > Read party on join): nur wenn sie sie nicht kennt, einmal, in SkyBlock und nach ein paar Sekunden */
+/** When the mod queries the party itself (Guild / Party > Party > Read party on join): only if it does not know it, once, in SkyBlock and after a few seconds */
 class PartySyncTest {
 
     @Test
@@ -21,7 +21,7 @@ class PartySyncTest {
 
     @Test
     void itDoesNotAskWhenThePartyIsKnownAlready() {
-        assertFalse(PartySync.shouldAsk(true, false, true, 10_000), "ein Chatzeile hat es schon gesagt");
+        assertFalse(PartySync.shouldAsk(true, false, true, 10_000), "a chat line has already said it");
     }
 
     @Test
@@ -31,7 +31,7 @@ class PartySyncTest {
 
     @Test
     void itDoesNotAskOutsideOfSkyBlock() {
-        assertFalse(PartySync.shouldAsk(false, false, false, 10_000), "ausserhalb von SkyBlock kein Befehl");
+        assertFalse(PartySync.shouldAsk(false, false, false, 10_000), "no command outside SkyBlock");
     }
 
     @Test

@@ -11,19 +11,19 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was der Welt-Scan der Funny Map die Welt kostet, gezählt an der Floor-V-Welt aus Schiggys Lauf. Der Scan läuft viermal je Sekunde; eine
- * Höhenabfrage ({@code hoechsterBlock}) sind im Spiel bis zu 257 Blockabfragen. Ursprünglich fragte jeder Durchgang auch nach dem Abschluss
- * noch 94 leere Plätze neu (gemessen); dann ruhten sie (7 je Durchgang); jetzt endet der Scan wie bei NoammAddons, sobald alle Chunks da waren
- * und nichts Neues kam.
+ * What the Funny Map's world scan costs the world, counted on the Floor V world from Schiggy's run. The scan runs four times per second; one
+ * height query ({@code hoechsterBlock}) is up to 257 block queries in the game. Originally every pass still asked for 94 empty slots again
+ * even after completion (measured); then they rested (7 per pass); now the scan ends as in NoammAddons, as soon as all chunks were there
+ * and nothing new came.
  */
 class WeltScannerKostenTest {
 
-    /** {Spalte, Zeile} der erkannten Räume in Raumeinheiten, wie in WeltScannerTest (Floor V) */
+    /** {column, row} of the recognized rooms in room units, as in WeltScannerTest (Floor V) */
     private static final int[][] FLOOR_V = {
             {0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {0, 1}, {4, 1}, {5, 1}, {0, 2}, {3, 2}, {4, 2},
             {0, 3}, {1, 3}, {2, 3}, {3, 3}, {4, 3}, {0, 4}, {1, 4}, {2, 4}, {3, 4}, {4, 4}, {0, 5}, {1, 5}, {2, 5}, {3, 5}, {4, 5}, {5, 5}};
 
-    /** Eine Welt, die nur zählt, was gefragt wird; die Räume sind echt (Hash aus der Tabelle), der Rest ist leer */
+    /** A world that only counts what is asked; the rooms are real (hash from the table), the rest is empty */
     private static final class Zaehlwelt implements WeltScanner.Welt {
         final RaumTabelle tabelle = RaumTabelle.standard();
         final Map<Integer, Integer> kernAnPlatz = new HashMap<>();
@@ -66,11 +66,11 @@ class WeltScannerKostenTest {
         Zaehlwelt welt = new Zaehlwelt();
 
         scanner.durchgang(welt);
-        assertFalse(scanner.fertig(), "der erste Durchgang findet alles, ist aber noch nicht ruhig");
+        assertFalse(scanner.fertig(), "the first pass finds everything but is not quiet yet");
         scanner.durchgang(welt);
-        assertFalse(scanner.fertig(), "ein ruhiger Durchgang genuegt nicht");
+        assertFalse(scanner.fertig(), "one quiet pass is not enough");
         scanner.durchgang(welt);
-        assertTrue(scanner.fertig(), "zwei ruhige Durchgaenge mit allen Chunks: fertig");
+        assertTrue(scanner.fertig(), "two quiet passes with all chunks: done");
     }
 
     @Test
@@ -80,27 +80,27 @@ class WeltScannerKostenTest {
         for (int i = 0; i < 4; i++) scanner.durchgang(welt);
         welt.hoehenFragen = 0;
 
-        for (int i = 0; i < 40; i++) scanner.durchgang(welt);   // zehn Sekunden bei vier Durchgängen je Sekunde
+        for (int i = 0; i < 40; i++) scanner.durchgang(welt);   // ten seconds at four passes per second
 
-        System.out.println("Kosten Funny-Map-Scan (Floor V), zehn Sekunden nach dem Abschluss: " + welt.hoehenFragen
-                + " Hoehenabfragen (urspruenglich 94 je Durchgang = 3760, dann 7 je Durchgang = 282)");
-        assertTrue(welt.hoehenFragen == 0, "gemessen: " + welt.hoehenFragen);
+        System.out.println("Cost of Funny Map scan (Floor V), ten seconds after completion: " + welt.hoehenFragen
+                + " height queries (originally 94 per pass = 3760, then 7 per pass = 282)");
+        assertTrue(welt.hoehenFragen == 0, "measured: " + welt.hoehenFragen);
     }
 
     @Test
     void whileAChunkIsMissingTheScanIsNotFinishedButTheEmptyPlacesRest() {
         WeltScanner scanner = new WeltScanner(RaumTabelle.standard(), new Raster());
         Zaehlwelt welt = new Zaehlwelt();
-        welt.fehlendeChunks.add(0 * 11 + 10);   // Raumeinheit (5, 0): der Chunk kommt nicht
+        welt.fehlendeChunks.add(0 * 11 + 10);   // Room unit (5, 0): the chunk does not arrive
         for (int i = 0; i < 4; i++) scanner.durchgang(welt);
         welt.hoehenFragen = 0;
 
         for (int i = 0; i < 40; i++) scanner.durchgang(welt);
 
-        assertFalse(scanner.fertig(), "ein Chunk fehlt: der Scan bleibt offen");
+        assertFalse(scanner.fertig(), "one chunk is missing: the scan stays open");
         double jeDurchgang = welt.hoehenFragen / 40.0;
-        System.out.println("Kosten Funny-Map-Scan (Floor V) mit fehlendem Chunk: im Mittel " + jeDurchgang + " Hoehenabfragen je Durchgang (vorher 94)");
-        assertTrue(jeDurchgang <= 10, "je Durchgang gemessen: " + jeDurchgang);
+        System.out.println("Cost of Funny Map scan (Floor V) with a missing chunk: on average " + jeDurchgang + " Hoehenabfragen je Durchgang (vorher 94)");
+        assertTrue(jeDurchgang <= 10, "measured per pass: " + jeDurchgang);
     }
 
     @Test
@@ -108,14 +108,14 @@ class WeltScannerKostenTest {
         Raster raster = new Raster();
         WeltScanner scanner = new WeltScanner(RaumTabelle.standard(), raster);
         Zaehlwelt welt = new Zaehlwelt();
-        welt.fehlendeChunks.add(10 * 11 + 10);   // ein anderer Chunk fehlt, der Scan ist also nicht fertig
+        welt.fehlendeChunks.add(10 * 11 + 10);   // a different chunk is missing, so the scan is not done
         for (int i = 0; i < 4; i++) scanner.durchgang(welt);
 
-        int platz = 0 * 11 + 10;   // Raumeinheit (5, 0): in Floor V leer
+        int platz = 0 * 11 + 10;   // Room unit (5, 0): empty in Floor V
         assertTrue(raster.get(platz) == null);
         welt.kernAnPlatz.put(platz, welt.tabelle.kernVon("Default"));
         for (int i = 0; i < WeltScanner.RUHE + 2 && raster.get(platz) == null; i++) scanner.durchgang(welt);
 
-        assertNotNull(raster.get(platz), "nach der Ruhezeit wird der Platz wieder gefragt");
+        assertNotNull(raster.get(platz), "after the rest period the slot is queried again");
     }
 }

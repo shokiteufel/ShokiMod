@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): das Maß der Karte (seit 2.9.11 ohne Überschrift und ohne Zeile darunter), die Grundgröße der Punkte und wann der Kasten erscheint */
+/** Mining > Map (30.11.2026): the dimensions of the map (since 2.9.11 without a heading and without a line below), the base size of the dots and when the box appears */
 class CrystalMapPanelTest {
 
     private String savedMap;
@@ -30,20 +30,20 @@ class CrystalMapPanelTest {
         GameState.Server.gametype = savedGametype;
     }
 
-    // ------------------------------------------------------------------ Maß
+    // ------------------------------------------------------------------ Dimensions
 
     @Test
     void theMapFitsInsideThePanelWithItsEdge() {
         int left = CrystalMapPanel.mapLeft();
-        assertTrue(left >= 1, "links bleibt Platz fuer den Rand");
-        assertTrue(left + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.widthFor(), "rechts auch");
-        assertTrue(CrystalMapPanel.mapTop() >= 1, "oben bleibt Platz fuer den Rand");
-        assertTrue(CrystalMapPanel.mapTop() + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.heightFor(), "unten auch");
+        assertTrue(left >= 1, "on the left there is room for the border");
+        assertTrue(left + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.widthFor(), "on the right too");
+        assertTrue(CrystalMapPanel.mapTop() >= 1, "at the top there is room for the border");
+        assertTrue(CrystalMapPanel.mapTop() + CrystalMapPanel.MAP + 1 <= CrystalMapPanel.heightFor(), "at the bottom too");
     }
 
     @Test
     void thePanelIsOnlyAsBigAsTheMapAndItsFrame() {
-        // Seit 2.9.11: keine Überschrift darüber und keine Zeile darunter - nur die Karte (mit ihrem Rand von einem Punkt) und der Rahmen
+        // Since 2.9.11: no heading above and no line below - only the map (with its border of one pixel) and the frame
         int expected = CrystalMapPanel.MAP + 2 + 2 * HudPanel.padding();
         assertEquals(expected, CrystalMapPanel.widthFor());
         assertEquals(expected, CrystalMapPanel.heightFor(), "quadratisch");
@@ -51,7 +51,7 @@ class CrystalMapPanelTest {
 
     @Test
     void theMapSitsInTheMiddleOfItsFrame() {
-        // Der Rahmen um den Rand der Karte (ein Punkt links und oben, ein Punkt rechts und unten) ist auf allen vier Seiten gleich breit
+        // The frame around the border of the map (one pixel left and top, one pixel right and bottom) is equally wide on all four sides
         int frame = HudPanel.padding();
         assertEquals(frame, CrystalMapPanel.mapLeft() - 1, "links");
         assertEquals(frame, CrystalMapPanel.mapTop() - 1, "oben");
@@ -62,12 +62,12 @@ class CrystalMapPanelTest {
     @Test
     void theSampleInTheEditorHasTheSameSize() {
         CrystalMapPanel sample = new CrystalMapPanel(null, true, 6);
-        assertEquals(CrystalMapPanel.widthFor(), sample.width(null), "die Breite haengt von keiner Schrift ab");
+        assertEquals(CrystalMapPanel.widthFor(), sample.width(null), "the width does not depend on any font");
         assertEquals(CrystalMapPanel.heightFor(), sample.height());
         assertFalse(sample.isEmpty());
     }
 
-    // ------------------------------------------------------------------ Punkte
+    // ------------------------------------------------------------------ Dots
 
     @Test
     void aSmallPlaceGetsHalfTheDot() {
@@ -82,7 +82,7 @@ class CrystalMapPanelTest {
         assertEquals(2, CrystalMapPanel.dotSize(true, 0));
     }
 
-    // ------------------------------------------------------------------ wann der Kasten erscheint
+    // ------------------------------------------------------------------ when the box appears
 
     @Test
     void theBoxStaysAwayWhileTheSwitchIsOff() {
@@ -110,8 +110,8 @@ class CrystalMapPanelTest {
     @Test
     void theBoxIsAPanelOfTheHudEditorAndNotPartOfThe263Functions() {
         SafariHud.Panel panel = SafariHud.Panel.CRYSTAL_MAP;
-        assertEquals("Crystal Hollows map", panel.settingsSearch(), "danach sucht /shoki hud im Einstellungsfenster - der Name steht in der Beschreibung von Show map");
-        assertFalse(panel.from263(), "eine eigene Funktion: ruht nie mit dem 26.3-Schalter");
+        assertEquals("Crystal Hollows map", panel.settingsSearch(), "this is what /shoki hud searches for in the settings window - the name is in the description of Show map");
+        assertFalse(panel.from263(), "a function of its own: never rests with the 26.3 switch");
     }
 
     @Test

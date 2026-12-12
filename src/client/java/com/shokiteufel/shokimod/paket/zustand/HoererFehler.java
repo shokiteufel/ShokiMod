@@ -17,7 +17,7 @@ final class HoererFehler {
 
     static void melden(String quelle, Throwable fehler) {
         if (gemeldet++ < MAX_GEMELDET) {
-            LOG.error("ShokiMod Pakete: a listener of '{}' threw an error (the others continue to be served)", quelle, fehler);
+            LOG.error("ShokiMod packets: a listener of '{}' threw an error (the others continue to be served)", quelle, fehler);
         }
     }
 

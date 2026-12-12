@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Estimated Item Value (2.4.18): die Tabellen aus dem Netz lesen. */
+/** Estimated Item Value (2.4.18): reading the tables from the web. */
 class EivDataTest {
 
     private static JsonObject json(String text) {
@@ -29,11 +29,11 @@ class EivDataTest {
                 {"AMBER_MATERIAL": {"internalName": "AMBER_MATERIAL", "reforgeName": "Ambered", "reforgeCosts": {"COMMON": 250000, "LEGENDARY": 250000}},
                  "AOTE_STONE": {"internalName": "AOTE_STONE", "reforgeName": "Warped", "nbtModifier": "aote_stone", "reforgeCosts": {"EPIC": 100000}},
                  "NO_STONE": {"reforgeName": "Plain"}}"""));
-        assertEquals(2, r.size(), "ohne Stein zaehlt ein Eintrag nicht");
-        assertEquals("AMBER_MATERIAL", r.get("ambered").stone(), "ohne nbtModifier der Name klein");
+        assertEquals(2, r.size(), "without a stone an entry does not count");
+        assertEquals("AMBER_MATERIAL", r.get("ambered").stone(), "without nbtModifier the name in lowercase");
         assertEquals("Ambered", r.get("ambered").name());
         assertEquals(250_000L, r.get("ambered").costs().get("LEGENDARY"));
-        assertEquals("Warped", r.get("aote_stone").name(), "mit nbtModifier dieser");
+        assertEquals("Warped", r.get("aote_stone").name(), "with nbtModifier this one");
     }
 
     @Test

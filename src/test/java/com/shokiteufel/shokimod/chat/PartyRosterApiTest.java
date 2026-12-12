@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Party from Hypixel: Hypixels Auskunft ersetzt die Liste der Party, der Chat liest danach weiter mit */
+/** Party from Hypixel: Hypixel's information replaces the party list, after that the chat keeps reading along */
 class PartyRosterApiTest {
 
     @Test
@@ -22,7 +22,7 @@ class PartyRosterApiTest {
         assertTrue(r.isKnown());
         assertTrue(r.inParty());
         assertTrue(r.contains("alex"));
-        assertFalse(r.contains("Zed"), "wer nicht mehr in Hypixels Liste steht, ist weg");
+        assertFalse(r.contains("Zed"), "whoever is no longer in Hypixel's list is gone");
     }
 
     @Test
@@ -32,7 +32,7 @@ class PartyRosterApiTest {
         r.applyApiEnd();
         assertTrue(r.members().isEmpty());
         assertNull(r.leader());
-        assertTrue(r.isKnown(), "Hypixel hat gesagt: keine Party - dann braucht es kein /party list");
+        assertTrue(r.isKnown(), "Hypixel said: no party - then no /party list is needed");
         assertFalse(r.inParty());
     }
 
@@ -53,7 +53,7 @@ class PartyRosterApiTest {
         r.onLine("Bob has disconnected, they have 5 minutes to rejoin before they are removed from the party.", "Me");
         assertEquals(2, r.offline().size());
         r.applyApi(List.of("Alex"), null);
-        assertEquals(java.util.Set.of("alex"), r.offline(), "Bob ist weg, Alex bleibt abwesend");
+        assertEquals(java.util.Set.of("alex"), r.offline(), "Bob is gone, Alex stays absent");
     }
 
     @Test

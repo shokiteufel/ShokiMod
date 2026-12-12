@@ -151,7 +151,7 @@ public final class DojoTenacity {
     public static void init() {
         ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> onLoad(entity));
         ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> onUnload(entity));
-        PaketBus.abonnieren(ClientboundLevelParticlesPacket.class, PaketPhase.VOR, "Dojo Partikel", (p, k) -> onParticle(p));
+        PaketBus.abonnieren(ClientboundLevelParticlesPacket.class, PaketPhase.VOR, "Dojo particles", (p, k) -> onParticle(p));
     }
 
     private static void onLoad(Entity entity) {

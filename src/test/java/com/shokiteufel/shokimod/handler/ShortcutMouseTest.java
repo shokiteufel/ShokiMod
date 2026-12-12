@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shortcuts auf einer Maustaste (2.9.4, Wunsch eines Nutzers: "bei den Shortcuts von Shoki kann ich meine Maus nicht als Key belegen"): ein Tastencode ab 1001, sein Name, die
- * Abfrage und der Weg bis zum Senden - gerechnet mit der echten Abfrage {@link ShortcutHandler#isDown}.
+ * Shortcuts on a mouse button (2.9.4, request of a player: "in Shoki's shortcuts I can't bind my mouse as a key"): a key code from 1001, its name, the
+ * query and the way to sending - calculated with the real query {@link ShortcutHandler#isDown}.
  */
 class ShortcutMouseTest {
 
@@ -31,7 +31,7 @@ class ShortcutMouseTest {
         return s;
     }
 
-    // ------------------------------------------------------------------ der Code
+    // ------------------------------------------------------------------ the code
 
     @Test
     void aMouseButtonIsTheBaseNumberPlusTheButtonOfTheGame() {
@@ -47,17 +47,17 @@ class ShortcutMouseTest {
         for (int button = InputConstants.MOUSE_BUTTON_LEFT; button <= InputConstants.MOUSE_BUTTON_8; button++) {
             assertTrue(ShortcutHandler.isMouseCode(ShortcutHandler.mouseCode(button)), "Taste " + button);
         }
-        // Tastaturcodes (GLFW) gehen bis 348 (Menu): kein Zusammenstoß
+        // Keyboard codes (GLFW) go up to 348 (Menu): no collision
         for (int key = 0; key <= 400; key++) {
             assertFalse(ShortcutHandler.isMouseCode(key), "Tastaturcode " + key);
         }
-        assertFalse(ShortcutHandler.isMouseCode(ShortcutHandler.MOUSE_BASE), "1000 selbst ist keine Taste");
+        assertFalse(ShortcutHandler.isMouseCode(ShortcutHandler.MOUSE_BASE), "1000 itself is not a button");
         assertFalse(ShortcutHandler.isMouseCode(ShortcutHandler.mouseCode(InputConstants.MOUSE_BUTTON_8) + 1));
         assertFalse(ShortcutHandler.isMouseCode(-1));
         assertFalse(ShortcutHandler.isMouseCode(Integer.MAX_VALUE));
     }
 
-    // ------------------------------------------------------------------ der Name
+    // ------------------------------------------------------------------ the name
 
     @Test
     void theNameOfAMouseButtonIsReadable() {
@@ -78,13 +78,13 @@ class ShortcutMouseTest {
 
     @Test
     void aNameFitsIntoTheKeyButton() {
-        // Die Taste im Fenster ist 84 Punkte breit, "Mouse Middle" ist der längste Name: zwölf Zeichen
+        // The key in the window is 84 points wide, "Mouse Middle" is the longest name: twelve characters
         for (int button = InputConstants.MOUSE_BUTTON_LEFT; button <= InputConstants.MOUSE_BUTTON_8; button++) {
             assertTrue(ShortcutHandler.keyName(ShortcutHandler.mouseCode(button)).length() <= 12, "Taste " + button);
         }
     }
 
-    // ------------------------------------------------------------------ die Abfrage
+    // ------------------------------------------------------------------ the query
 
     @Test
     void isDownAsksTheMouseStateForAMouseCode() {
@@ -92,31 +92,31 @@ class ShortcutMouseTest {
         assertFalse(ShortcutHandler.isDown(code));
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.PRESS);
         assertTrue(ShortcutHandler.isDown(code));
-        assertFalse(ShortcutHandler.isDown(ShortcutHandler.mouseCode(InputConstants.MOUSE_BUTTON_5)), "eine andere Taste ist nicht unten");
+        assertFalse(ShortcutHandler.isDown(ShortcutHandler.mouseCode(InputConstants.MOUSE_BUTTON_5)), "a different button is not down");
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.RELEASE);
         assertFalse(ShortcutHandler.isDown(code));
     }
 
-    // ------------------------------------------------------------------ der Weg bis zum Senden
+    // ------------------------------------------------------------------ the way to sending
 
     @Test
     void aMouseShortcutFiresOncePerPress() {
         Shortcut shortcut = mouseShortcut(InputConstants.MOUSE_BUTTON_4, "/warp garden");
         List<Shortcut> list = List.of(shortcut);
 
-        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 1_000L).isEmpty(), "nichts gedrueckt");
+        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 1_000L).isEmpty(), "nothing pressed");
 
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.PRESS);
         List<Shortcut> fired = ShortcutHandler.step(list, ShortcutHandler::isDown, true, 2_000L);
-        assertEquals(List.of(shortcut), fired, "der Druck sendet");
+        assertEquals(List.of(shortcut), fired, "the press sends");
 
-        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 3_000L).isEmpty(), "gehalten wird nichts wiederholt");
+        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 3_000L).isEmpty(), "nothing is repeated while held");
         assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 4_000L).isEmpty());
 
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.RELEASE);
         assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 5_000L).isEmpty());
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.PRESS);
-        assertEquals(List.of(shortcut), ShortcutHandler.step(list, ShortcutHandler::isDown, true, 6_000L), "der naechste Druck sendet wieder");
+        assertEquals(List.of(shortcut), ShortcutHandler.step(list, ShortcutHandler::isDown, true, 6_000L), "the next press sends again");
     }
 
     @Test
@@ -125,8 +125,8 @@ class ShortcutMouseTest {
         List<Shortcut> list = List.of(shortcut);
 
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_5, InputConstants.PRESS);
-        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, false, 1_000L).isEmpty(), "ein Fenster ist offen: nichts wird gesendet");
-        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 2_000L).isEmpty(), "die noch gehaltene Taste ist nach dem Schliessen kein neuer Druck");
+        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, false, 1_000L).isEmpty(), "a window is open: nothing is sent");
+        assertTrue(ShortcutHandler.step(list, ShortcutHandler::isDown, true, 2_000L).isEmpty(), "the key still held is not a new press after closing");
     }
 
     @Test
@@ -137,19 +137,19 @@ class ShortcutMouseTest {
         keyboard.command = "/b";
         List<Shortcut> list = List.of(mouse, keyboard);
 
-        // Beide Tasten werden gleichzeitig gedrückt (die Taste G ist als gedrückt vorgegeben): Gesendet wird einer je Durchgang, der andere wartet die Pause ab
+        // Both keys are pressed at the same time (the key G is given as pressed): one is sent per pass, the other waits out the pause
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.PRESS);
         java.util.function.IntPredicate bothDown = key -> key == 71 || ShortcutHandler.isDown(key);
-        assertEquals(List.of(mouse), ShortcutHandler.step(list, bothDown, true, 1_000L), "der erste der Liste zuerst");
-        assertEquals(List.of(keyboard), ShortcutHandler.step(list, bothDown, true, 1_000L + ShortcutHandler.GAP_MILLIS), "der zweite nach der Pause");
-        assertTrue(ShortcutHandler.step(list, bothDown, true, 5_000L).isEmpty(), "und danach nichts mehr, solange sie gehalten werden");
+        assertEquals(List.of(mouse), ShortcutHandler.step(list, bothDown, true, 1_000L), "the first of the list first");
+        assertEquals(List.of(keyboard), ShortcutHandler.step(list, bothDown, true, 1_000L + ShortcutHandler.GAP_MILLIS), "the second one after the pause");
+        assertTrue(ShortcutHandler.step(list, bothDown, true, 5_000L).isEmpty(), "and nothing more after that, as long as they are held");
     }
 
-    // ------------------------------------------------------------------ welche Tasten das Fenster belegen lässt
+    // ------------------------------------------------------------------ which buttons the window lets you bind
 
     @Test
     void theWindowBindsMiddleRightAndTheSideButtonsButNotTheLeftOne() {
-        assertFalse(MouseButtons.isBindable(InputConstants.MOUSE_BUTTON_LEFT), "links bleibt der Klick im Fenster");
+        assertFalse(MouseButtons.isBindable(InputConstants.MOUSE_BUTTON_LEFT), "left remains the click in the window");
         assertTrue(MouseButtons.isBindable(InputConstants.MOUSE_BUTTON_MIDDLE));
         assertTrue(MouseButtons.isBindable(InputConstants.MOUSE_BUTTON_RIGHT));
         assertTrue(MouseButtons.isBindable(InputConstants.MOUSE_BUTTON_4));

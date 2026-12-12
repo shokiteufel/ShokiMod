@@ -14,14 +14,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Suche nach einem Gegenstand (28.11.2026, Wunsch des Users: "wenn man im Craft cost auf den Item-Namen klickt, öffnet sich der Basar oder das Auktionshaus damit, je
- * nachdem, wo es drin ist"): wo gesucht wird und mit welchem Namen. Das Schicken des Befehls und die Listen brauchen das Spiel.
+ * The search for an item (28.11.2026, requested by the user: "when you click on the item name in Craft cost, the Bazaar or the Auction House opens with it, depending
+ * on where it is"): where to search and with which name. Sending the command and the lists need the game.
  */
 class ItemSearchTest {
 
     private static final UnaryOperator<String> SAME = id -> id;
 
-    // ------------------------------------------------------------------ Namen für Befehle
+    // ------------------------------------------------------------------ names for commands
 
     @Test
     void aNameForACommandHasNoColourCodesNoControlCharactersAndOneSpaceBetweenWords() {
@@ -39,17 +39,17 @@ class ItemSearchTest {
         assertEquals(ItemSearch.MAX_NAME, ItemSearch.sanitize(name).length());
         String words = ItemSearch.sanitize("word ".repeat(100));
         assertTrue(words.length() <= ItemSearch.MAX_NAME);
-        assertEquals(words.trim(), words, "der Schnitt laesst kein Leerzeichen am Ende stehen");
+        assertEquals(words.trim(), words, "the cut leaves no space at the end");
     }
 
     @Test
     void aNewLineCannotSmuggleASecondCommandIn() {
         String name = ItemSearch.sanitize("Ice\n/pay someone 1000000");
         assertTrue(!name.contains("\n"));
-        assertEquals("Ice /pay someone 1000000", name, "es bleibt ein Name hinter /bz oder /ahs - ein Zeilenumbruch beginnt keinen zweiten Befehl");
+        assertEquals("Ice /pay someone 1000000", name, "it remains one name after /bz or /ahs - a line break does not start a second command");
     }
 
-    // ------------------------------------------------------------------ Wo gesucht wird
+    // ------------------------------------------------------------------ where to search
 
     @Test
     void anItemTheBazaarSellsIsSearchedAtTheBazaar() {
@@ -67,7 +67,7 @@ class ItemSearchTest {
 
     @Test
     void theBazaarUsesItsOwnNameNotTheShownOne() {
-        // "Sunset 1" in der Anzeige, aber der Basar kennt die Ware unter einem anderen Namen
+        // "Sunset 1" in the display, but the Bazaar knows the item under a different name
         Search search = ItemSearch.plan(List.of("ENCHANTMENT_SUNSET_1"), id -> true, id -> "Sunset I", "Sunset 1");
         assertEquals("bz Sunset I", search.command());
     }

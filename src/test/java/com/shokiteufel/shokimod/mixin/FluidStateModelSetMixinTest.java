@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water: Der Mixin lässt sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer neuen Fassung als
- * Erstes bricht: Gibt es die Methode in Minecraft noch genau so, passt die Beschreibung im Mixin dazu, und steht die Datei in einer Konfiguration, die nicht zwingend ist (sonst bricht
- * ein Fehler dort den Spielstart ab). Dass er im laufenden Client greift, ist damit NICHT gezeigt.
+ * Fishing > Lava fishing > Lava to Water: The mixin cannot be applied in the test (the game has to be running for that) - this covers what can be checked without the game and what breaks
+ * first with a new version: Does the method in Minecraft still exist exactly like this, does the description in the mixin match it, and is the file listed in a configuration that is not mandatory (otherwise
+ * an error there aborts the game launch). That it takes effect in the running client is NOT shown by this.
  */
 class FluidStateModelSetMixinTest {
 
@@ -42,7 +42,7 @@ class FluidStateModelSetMixinTest {
     void theMethodItHooksExistsInMinecraftWithTheShapeTheDescriptionSays() throws Exception {
         Method target = FluidStateModelSet.class.getMethod("get", FluidState.class);
         assertEquals(FluidModel.class, target.getReturnType());
-        // Die Beschreibung aus der echten Methode abgeleitet - muss der Text im Mixin sein, sonst greift er in dieser Fassung nicht
+        // The description derived from the real method - it must be the text in the mixin, otherwise it does not take effect in this version
         String descriptor = "get" + java.lang.invoke.MethodType.methodType(target.getReturnType(), target.getParameterTypes()).toMethodDescriptorString();
         assertEquals(TARGET, descriptor);
     }
@@ -50,17 +50,17 @@ class FluidStateModelSetMixinTest {
     @Test
     void theInjectionNamesThatMethodHooksTheReturnAndIsNotRequired() throws Exception {
         Inject inject = handler().getAnnotation(Inject.class);
-        assertNotNull(inject, "@Inject muss zur Laufzeit lesbar sein");
+        assertNotNull(inject, "@Inject must be readable at runtime");
         assertArrayEquals(new String[] {TARGET}, inject.method());
-        assertEquals(0, inject.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
-        assertTrue(inject.cancellable(), "das Modell von Wasser ersetzt das von Lava");
+        assertEquals(0, inject.require(), "without this method nothing should happen, rather than the launch aborting");
+        assertTrue(inject.cancellable(), "the model of water replaces that of lava");
         At at = inject.at()[0];
-        assertEquals("RETURN", at.value(), "nach dem Modell, das Minecraft waehlt: nur Lava wird getauscht");
+        assertEquals("RETURN", at.value(), "after the model that Minecraft chooses: only lava is swapped");
     }
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = FluidStateModelSetMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -68,12 +68,12 @@ class FluidStateModelSetMixinTest {
     @Test
     void theConfigListsTheClassAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-lava.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the launch");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean listed = false;
         for (JsonElement name : config.getAsJsonArray("client")) listed |= name.getAsString().equals("FluidStateModelSetMixin");
-        assertTrue(listed, "FluidStateModelSetMixin steht in der Konfiguration");
+        assertTrue(listed, "FluidStateModelSetMixin is listed in the configuration");
     }
 
     @Test
@@ -87,14 +87,14 @@ class FluidStateModelSetMixinTest {
                 assertEquals("client", object.get("environment").getAsString());
             }
         }
-        assertTrue(registered, "shokimod-lava.mixins.json steht in fabric.mod.json");
+        assertTrue(registered, "shokimod-lava.mixins.json is listed in fabric.mod.json");
     }
 
     @Test
     void theMainConfigDoesNotListItSoThisMixinCannotBreakTheStart() throws Exception {
         JsonObject main = read("shokimod.mixins.json");
         for (JsonElement name : main.getAsJsonArray("client")) {
-            assertFalse(name.getAsString().equals("FluidStateModelSetMixin"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().equals("FluidStateModelSetMixin"), "not in the mandatory configuration");
         }
     }
 }

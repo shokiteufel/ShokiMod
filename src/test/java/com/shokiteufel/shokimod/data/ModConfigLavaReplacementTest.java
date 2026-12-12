@@ -13,17 +13,17 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava to Water (SkyHanni): von Haus aus aus, wie bei SkyHanni "Replace Everywhere" an und die Liste der Inseln leer, speichern und laden, Dateien mit unbekannten Inseln, und -
- * das Wichtige - keine Funktion der 26.3-Umstellung.
+ * Fishing > Lava to Water (SkyHanni): off by default, as in SkyHanni "Replace Everywhere" on and the list of islands empty, saving and loading, files with unknown islands, and -
+ * the important part - not a feature of the 26.3 switchover.
  */
 class ModConfigLavaReplacementTest {
 
     @Test
     void theFunctionIsOffFromTheStartAndEverywhereIsOnLikeInSkyHanni() {
         ModConfig c = new ModConfig();
-        assertFalse(c.fishing.lavaToWater.enabled, "neue Funktionen sind von Haus aus aus");
-        assertTrue(c.fishing.lavaToWater.everywhere, "wie bei SkyHanni");
-        assertTrue(c.fishing.lavaToWater.islands.isEmpty(), "wie bei SkyHanni: keine Insel gewaehlt");
+        assertFalse(c.fishing.lavaToWater.enabled, "new features are off by default");
+        assertTrue(c.fishing.lavaToWater.everywhere, "as in SkyHanni");
+        assertTrue(c.fishing.lavaToWater.islands.isEmpty(), "as in SkyHanni: no island selected");
     }
 
     @Test
@@ -36,7 +36,7 @@ class ModConfigLavaReplacementTest {
         ModConfig.repairFishingExtras(again.fishing);
         assertTrue(again.fishing.lavaToWater.enabled);
         assertFalse(again.fishing.lavaToWater.everywhere);
-        assertEquals(List.of(LavaIsland.CRIMSON_ISLE, LavaIsland.KUUDRA), again.fishing.lavaToWater.islands, "auch die Reihenfolge bleibt");
+        assertEquals(List.of(LavaIsland.CRIMSON_ISLE, LavaIsland.KUUDRA), again.fishing.lavaToWater.islands, "the order stays too");
     }
 
     @Test
@@ -47,7 +47,7 @@ class ModConfigLavaReplacementTest {
         assertFalse(loaded.fishing.lavaToWater.enabled);
         assertTrue(loaded.fishing.lavaToWater.everywhere);
         assertTrue(loaded.fishing.lavaToWater.islands.isEmpty());
-        assertTrue(loaded.fishing.shortenFishingMessage, "die anderen Werte der alten Datei bleiben");
+        assertTrue(loaded.fishing.shortenFishingMessage, "the other values of the old file stay");
     }
 
     @Test
@@ -60,14 +60,14 @@ class ModConfigLavaReplacementTest {
         ModConfig nullList = ModConfig.GSON.fromJson("{\"fishing\":{\"lavaToWater\":{\"enabled\":true,\"islands\":null}}}", ModConfig.class);
         ModConfig.repairFishingExtras(nullList.fishing);
         assertNotNull(nullList.fishing.lavaToWater.islands);
-        assertTrue(nullList.fishing.lavaToWater.enabled, "der Schalter bleibt");
+        assertTrue(nullList.fishing.lavaToWater.enabled, "the switch stays");
     }
 
     @Test
     void anUnknownIslandAndDoublesFallOutWhenLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"fishing\":{\"lavaToWater\":{\"islands\":[\"KUUDRA\",\"NOPE\",\"KUUDRA\",\"CRIMSON_ISLE\"]}}}", ModConfig.class);
         ModConfig.repairFishingExtras(loaded.fishing);
-        assertEquals(List.of(LavaIsland.KUUDRA, LavaIsland.CRIMSON_ISLE), loaded.fishing.lavaToWater.islands, "kein null in der Liste, jede Insel einmal, die Reihenfolge bleibt");
+        assertEquals(List.of(LavaIsland.KUUDRA, LavaIsland.CRIMSON_ISLE), loaded.fishing.lavaToWater.islands, "no null in the list, each island once, the order stays");
     }
 
     @Test
@@ -83,7 +83,7 @@ class ModConfigLavaReplacementTest {
         assertEquals("§cCrimson Isle", LavaIsland.CRIMSON_ISLE.toString());
     }
 
-    // ------------------------------------------------------------------ die Abfrage
+    // ------------------------------------------------------------------ the query
 
     @Test
     void theGateFollowsTheSwitchAndTheFunctionNeedsToKnowTheLocation() {
@@ -94,18 +94,18 @@ class ModConfigLavaReplacementTest {
             assertFalse(FeatureGate.lavaReplacement());
             c.fishing.lavaToWater.enabled = true;
             assertTrue(FeatureGate.lavaReplacement());
-            assertTrue(FeatureGate.location(), "ohne die Zeile in location() wuesste die Mod nicht, ob man in SkyBlock und auf welcher Insel man ist");
+            assertTrue(FeatureGate.location(), "without the line in location() the mod would not know whether you are in SkyBlock and on which island");
         } finally {
             ModConfig.INSTANCE = saved;
         }
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.FishingCategory.class.getField("lavaToWater");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Lava to Water gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Lava to Water does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -116,7 +116,7 @@ class ModConfigLavaReplacementTest {
             c.fishing.lavaToWater.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.lavaReplacement(), "mit dem 26.3-Schalter aus bleibt Lava to Water an");
+            assertTrue(FeatureGate.lavaReplacement(), "with the 26.3 switch off, Lava to Water stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.lavaReplacement());
         } finally {

@@ -6,14 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: die Art einer Zeile - Spieler (mit der Farbe des Doppelpunkts), die Chats, die Meldungen des Servers zu ihnen, und alles andere */
+/** Chat Tabs: the kind of a line - players (with the colour of the colon), the chats, the server's messages about them, and everything else */
 class ChatLineClassifierTest {
 
     private static ChatLineKind kind(String legacy) {
         return ChatLineClassifier.classify(StyledText.ofLegacy(legacy), "Me", false);
     }
 
-    // ------------------------------------------------------------------ Zeilen von Spielern
+    // ------------------------------------------------------------------ lines from players
 
     @Test
     void aRankedPlayerInThePublicChatIsPublic() {
@@ -27,7 +27,7 @@ class ChatLineClassifierTest {
 
     @Test
     void aLineWithAColonButNeitherLevelNorRankIsNotAPlayer() {
-        // "Reminder: ..." des Servers: ein Wort, ein grauer Doppelpunkt - ohne Stufe und Rang kein Spieler
+        // "Reminder: ..." from the server: one word, a grey colon - without level and rank it is not a player
         assertEquals(ChatLineKind.OTHER, kind("§7Reminder§7: do it"));
         assertEquals(ChatLineKind.OTHER, kind("§cWarning§f: something"));
     }
@@ -35,7 +35,7 @@ class ChatLineClassifierTest {
     @Test
     void theOwnLineWithoutAColourBeforeTheColonCountsEvenWithoutALevel() {
         assertEquals(ChatLineKind.PUBLIC, kind("Me: hi"));
-        assertEquals(ChatLineKind.OTHER, kind("Other: hi"), "dieselbe Form von einem anderen Namen ist keine Spielerzeile");
+        assertEquals(ChatLineKind.OTHER, kind("Other: hi"), "the same form from another name is not a player line");
     }
 
     @Test
@@ -63,7 +63,7 @@ class ChatLineClassifierTest {
         }
     }
 
-    // ------------------------------------------------------------------ Meldungen des Servers
+    // ------------------------------------------------------------------ messages from the server
 
     @Test
     void thePartyMessagesOfTheServerBelongToTheParty() {
@@ -87,7 +87,7 @@ class ChatLineClassifierTest {
         }
     }
 
-    // ------------------------------------------------------------------ alles andere
+    // ------------------------------------------------------------------ everything else
 
     @Test
     void npcDialogueDropsAndServerLinesAreOther() {

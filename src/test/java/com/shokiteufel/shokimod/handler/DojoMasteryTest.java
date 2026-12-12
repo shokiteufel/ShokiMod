@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Mastery helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): wie lange der Pfeil fliegt, wann man loslassen muss, welche Blöcke in der Reihe stehen und wann
- * der Helfer arbeitet. Linien und Zeiten zeichnen braucht das Spiel; hier stehen die reinen Teile.
+ * Dojo > Mastery helper (requested by the user, 6.12.; rules from Skyblocker): how long the arrow flies, when you have to release, which blocks are in the row and when
+ * the helper works. Drawing lines and times needs the game; the pure parts are here.
  */
 class DojoMasteryTest {
 
@@ -38,21 +38,21 @@ class DojoMasteryTest {
         DojoMastery.clear();
     }
 
-    // ------------------------------------------------------------------ Rechnung
+    // ------------------------------------------------------------------ calculation
 
     @Test
     void theArrowFliesSixtyBlocksASecond() {
         assertEquals(1000L, DojoMastery.travelMillis(60.0));
         assertEquals(500L, DojoMastery.travelMillis(30.0));
         assertEquals(0L, DojoMastery.travelMillis(0.0));
-        assertEquals(0L, DojoMastery.travelMillis(-5.0), "eine negative Entfernung gibt es nicht");
+        assertEquals(0L, DojoMastery.travelMillis(-5.0), "there is no such thing as a negative distance");
     }
 
     @Test
     void thePingAndTheFlightComeOffTheLifeOfTheBlock() {
-        // 6550 ms Leben, 100 ms Ping, 30 Blöcke = 500 ms Flug
+        // 6550 ms lifetime, 100 ms ping, 30 blocks = 500 ms flight
         assertEquals(NOW + 6550L - 100L - 500L, DojoMastery.endTime(NOW, 100L, 30.0));
-        assertEquals(NOW + 6550L, DojoMastery.endTime(NOW, 0L, 0.0), "ohne Ping und ohne Weg die ganze Zeit");
+        assertEquals(NOW + 6550L, DojoMastery.endTime(NOW, 0L, 0.0), "without ping and without distance the whole time");
     }
 
     @Test
@@ -75,7 +75,7 @@ class DojoMasteryTest {
         assertEquals("3.00", DojoMastery.text(3f));
     }
 
-    // ------------------------------------------------------------------ Reihe der Blöcke
+    // ------------------------------------------------------------------ row of blocks
 
     @Test
     void greenBlocksJoinTheLineInTheOrderTheyCame() {
@@ -93,8 +93,8 @@ class DojoMasteryTest {
         DojoMastery.apply(pos, true, false, NOW, 100L, 10.0);
         long first = DojoMastery.endTimeOf(pos);
         DojoMastery.apply(pos, true, false, NOW + 3000L, 100L, 10.0);
-        assertEquals(1, DojoMastery.order().size(), "nicht doppelt in der Reihe");
-        assertEquals(first, DojoMastery.endTimeOf(pos), "die Zeit des ersten Updates gilt");
+        assertEquals(1, DojoMastery.order().size(), "not twice in the row");
+        assertEquals(first, DojoMastery.endTimeOf(pos), "the time of the first update counts");
     }
 
     @Test
@@ -106,17 +106,17 @@ class DojoMasteryTest {
         DojoMastery.apply(b, true, false, NOW, 0L, 5.0);
         DojoMastery.apply(c, true, false, NOW, 0L, 5.0);
         DojoMastery.apply(a, false, true, NOW + 2000L, 0L, 5.0);
-        assertEquals(List.of(b, c), DojoMastery.order(), "der naechste rueckt vor");
+        assertEquals(List.of(b, c), DojoMastery.order(), "the next one moves up");
         assertNull(DojoMastery.endTimeOf(a));
         DojoMastery.apply(new BlockPos(9, 9, 9), false, true, NOW, 0L, 5.0);
-        assertEquals(List.of(b, c), DojoMastery.order(), "Luft an einer fremden Stelle aendert nichts");
+        assertEquals(List.of(b, c), DojoMastery.order(), "air at an unrelated spot changes nothing");
     }
 
     @Test
     void otherBlocksChangeNothing() {
         BlockPos a = new BlockPos(1, 64, 1);
         DojoMastery.apply(a, true, false, NOW, 0L, 5.0);
-        // Der Block wird rot: weder grün noch Luft - er bleibt in der Reihe, bis er verschwindet
+        // The block turns red: neither green nor air - it stays in the row until it disappears
         DojoMastery.apply(a, false, false, NOW + 7000L, 0L, 5.0);
         DojoMastery.apply(null, true, false, NOW, 0L, 5.0);
         assertEquals(List.of(a), DojoMastery.order());
@@ -127,17 +127,17 @@ class DojoMasteryTest {
         BlockPos.MutableBlockPos moving = new BlockPos.MutableBlockPos(3, 70, 4);
         DojoMastery.apply(moving, true, false, NOW, 0L, 5.0);
         moving.set(9, 9, 9);
-        assertEquals(List.of(new BlockPos(3, 70, 4)), DojoMastery.order(), "das Paket reicht seine veraenderliche Position weiter");
+        assertEquals(List.of(new BlockPos(3, 70, 4)), DojoMastery.order(), "the packet passes on its mutable position");
     }
 
     @Test
     void aNewTestForgetsTheOldLine() {
         DojoMastery.syncGeneration(1);
         DojoMastery.apply(new BlockPos(1, 64, 1), true, false, NOW, 0L, 5.0);
-        assertFalse(DojoMastery.syncGeneration(1), "dieselbe Zahl: nichts zu tun");
+        assertFalse(DojoMastery.syncGeneration(1), "same number: nothing to do");
         assertEquals(1, DojoMastery.order().size());
-        assertTrue(DojoMastery.syncGeneration(2), "eine andere Zahl: neuer Test");
-        assertTrue(DojoMastery.order().isEmpty(), "nichts aus dem alten Test darf bleiben");
+        assertTrue(DojoMastery.syncGeneration(2), "a different number: new test");
+        assertTrue(DojoMastery.order().isEmpty(), "nothing from the old test may remain");
         assertNull(DojoMastery.endTimeOf(new BlockPos(1, 64, 1)));
     }
 
@@ -147,24 +147,24 @@ class DojoMasteryTest {
         assertEquals(60.0, DojoMastery.ARROW_BLOCKS_PER_SECOND, 1e-9);
     }
 
-    // ------------------------------------------------------------------ wann der Helfer arbeitet
+    // ------------------------------------------------------------------ when the helper works
 
     @Test
     void itRunsOnlyWithTheSwitchInTheArenaAndInTheTestOfMastery() {
-        assertFalse(DojoMastery.active(), "Schalter aus");
+        assertFalse(DojoMastery.active(), "switch off");
         ModConfig.INSTANCE.dojo.mastery = true;
-        assertFalse(DojoMastery.active(), "nicht in der Arena");
+        assertFalse(DojoMastery.active(), "not in the arena");
         DojoState.onChatMessage(START);
-        assertFalse(DojoMastery.active(), "der Test ist noch nicht genannt");
+        assertFalse(DojoMastery.active(), "the test has not been named yet");
         DojoState.onChatMessage("  Test of Swiftness OBJECTIVES");
-        assertFalse(DojoMastery.active(), "ein anderer Test");
+        assertFalse(DojoMastery.active(), "a different test");
         DojoState.reset();
         DojoState.onChatMessage(START);
         DojoState.onChatMessage("  Test of Mastery OBJECTIVES");
         assertTrue(DojoMastery.active());
-        assertFalse(DojoSwiftness.active(), "der andere Block-Helfer bleibt draussen");
+        assertFalse(DojoSwiftness.active(), "the other block helper stays out");
         DojoState.onChatMessage("  CHALLENGE COMPLETED");
-        assertFalse(DojoMastery.active(), "Test zu Ende");
+        assertFalse(DojoMastery.active(), "test over");
     }
 
     @Test
@@ -174,7 +174,7 @@ class DojoMasteryTest {
         DojoState.onChatMessage("  Test of Mastery OBJECTIVES");
         assertTrue(DojoMastery.active());
         ModConfig.INSTANCE.update263.enabled = false;
-        assertFalse(DojoMastery.active(), "mit dem 26.3-Schalter aus ruht der Helfer, die Einstellung bleibt");
+        assertFalse(DojoMastery.active(), "with the 26.3 switch off the helper rests, the setting remains");
         assertTrue(ModConfig.INSTANCE.dojo.mastery);
     }
 }

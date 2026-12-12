@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Book level: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Book level: off by default, saving and loading, and - the important part - not a feature of the 26.3 transition */
 class ModConfigBookLevelTest {
 
     @Test
     void itIsOffFromTheStart() {
-        assertFalse(new ModConfig().inventory.bookLevel.enabled, "neue Funktionen sind von Haus aus aus");
+        assertFalse(new ModConfig().inventory.bookLevel.enabled, "new features are off by default");
     }
 
     @Test
@@ -40,12 +40,12 @@ class ModConfigBookLevelTest {
         assertFalse(loaded.inventory.bookLevel.enabled);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("bookLevel");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Book level gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Book level does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ModConfigBookLevelTest {
             c.inventory.bookLevel.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.bookLevel(), "mit dem 26.3-Schalter aus bleibt Book level an");
+            assertTrue(FeatureGate.bookLevel(), "with the 26.3 switch off Book level stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.bookLevel());
             c.inventory.bookLevel.enabled = false;

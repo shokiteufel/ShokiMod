@@ -10,8 +10,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Preis über alle Kennungen (2.10.11): Im Bait Sack trägt "Whale Bait" die Kennung COMMON_HOOK (eine Auktion zu 235.000, kein Basar); WHALE_BAIT aus dem Namen hat im Basar 8.888
- * (Sofortverkauf) und 9.494,9 (Verkaufsorder). Der Basar einer späteren Kennung geht der BIN einer früheren vor.
+ * The price across all IDs (2.10.11): In the Bait Sack "Whale Bait" carries the ID COMMON_HOOK (one auction at 235,000, no Bazaar); WHALE_BAIT from the name has in the Bazaar 8,888
+ * (instant sell) and 9,494.9 (sell order). The Bazaar of a later ID takes precedence over the BIN of an earlier one.
  */
 class ShopPricesAcrossTest {
 
@@ -25,7 +25,7 @@ class ShopPricesAcrossTest {
 
     @Test
     void theBazaarOfALaterIdBeatsTheAuctionOfAnEarlierOneEvenWithTheAuctionAllowed() {
-        assertEquals(9_494.9, across(WHALE, true, true), "Sell Order: nicht 235.000");
+        assertEquals(9_494.9, across(WHALE, true, true), "Sell Order: not 235,000");
         assertEquals(8_888.0, across(WHALE, true, false), "Insta Sell");
     }
 

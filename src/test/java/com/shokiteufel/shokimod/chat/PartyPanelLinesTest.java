@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Zeilen des Party-Kastens (Wunsch des Users, 6.12.): wer in der Party ist, der Leiter zuerst */
+/** The lines of the party box (request from the user, 6.12.): who is in the party, the leader first */
 class PartyPanelLinesTest {
 
     private static List<String> names(List<Entry> entries) {
@@ -33,7 +33,7 @@ class PartyPanelLinesTest {
         List<Entry> entries = PartyPanelLines.entries(List.of("Alex", "Steve"), "Me", "Me");
         assertEquals(List.of("Me", "Alex", "Steve"), names(entries));
         assertTrue(entries.get(0).leader());
-        assertTrue(entries.get(0).self(), "der Leiter bist du");
+        assertTrue(entries.get(0).self(), "the leader is you");
     }
 
     @Test
@@ -45,7 +45,7 @@ class PartyPanelLinesTest {
 
     @Test
     void aLeaderWhoIsNotInTheListIsNotInvented() {
-        // Der Leiter ging, die Liste kennt ihn nicht mehr: kein Platz für ihn
+        // The leader left, the list no longer knows him: no place for him
         List<Entry> entries = PartyPanelLines.entries(List.of("Alex"), "Gone", "Me");
         assertEquals(List.of("Me", "Alex"), names(entries));
         for (Entry entry : entries) assertFalse(entry.leader());
@@ -53,7 +53,7 @@ class PartyPanelLinesTest {
 
     @Test
     void thereIsNoPartyWhenNobodyElseIsInIt() {
-        assertTrue(PartyPanelLines.entries(List.of(), "Me", "Me").isEmpty(), "allein ist man in keiner Party");
+        assertTrue(PartyPanelLines.entries(List.of(), "Me", "Me").isEmpty(), "alone you are in no party");
         assertTrue(PartyPanelLines.entries(null, null, "Me").isEmpty());
     }
 
@@ -68,7 +68,7 @@ class PartyPanelLinesTest {
         List<Entry> entries = PartyPanelLines.entries(List.of("me", "ALEX", "alex", "", "Steve"), "alex", "Me");
         assertEquals(List.of("ALEX", "Me", "Steve"), names(entries));
         assertTrue(entries.get(0).leader());
-        assertTrue(entries.get(1).self(), "der eigene Name wird ohne Beachtung der Schreibweise erkannt und steht nur einmal da");
+        assertTrue(entries.get(1).self(), "your own name is recognised regardless of case and appears only once");
     }
 
     @Test
@@ -79,13 +79,13 @@ class PartyPanelLinesTest {
     @Test
     void theTextIsOnlyTheNameAndTheLeaderIsOrange() {
         assertEquals("§6Steve", PartyPanelLines.text(new Entry("Steve", true, false)));
-        assertEquals("§6Me", PartyPanelLines.text(new Entry("Me", true, true)), "auch der eigene Leiter: Orange, nichts dahinter");
+        assertEquals("§6Me", PartyPanelLines.text(new Entry("Me", true, true)), "also your own leader: orange, nothing after it");
         assertEquals("§fAlex", PartyPanelLines.text(new Entry("Alex", false, false)));
     }
 
     @Test
     void youHaveNoColourOfYourOwn() {
-        assertEquals("§fMe", PartyPanelLines.text(new Entry("Me", false, true)), "alle Member gleiche Farbe");
+        assertEquals("§fMe", PartyPanelLines.text(new Entry("Me", false, true)), "all members the same colour");
     }
 
     @Test
@@ -93,19 +93,19 @@ class PartyPanelLinesTest {
         for (Entry entry : List.of(new Entry("Steve", true, false), new Entry("Me", false, true), new Entry("Alex", false, false), new Entry("Bob", false, false, true),
                 new Entry("Lead", true, false, true))) {
             String text = PartyPanelLines.text(entry);
-            assertEquals(entry.name(), text.substring(2), "hinter dem Namen steht nichts");
+            assertEquals(entry.name(), text.substring(2), "nothing comes after the name");
         }
     }
 
     @Test
     void aRowOfThePanelIsAPlayerExceptTheTitle() {
         List<Entry> entries = PartyPanelLines.entries(List.of("Alex", "Steve"), "Steve", "Me");
-        assertNull(PartyPanelLines.nameAtRow(entries, 0), "Zeile 0 ist die Ueberschrift");
+        assertNull(PartyPanelLines.nameAtRow(entries, 0), "row 0 is the heading");
         assertEquals("Steve", PartyPanelLines.nameAtRow(entries, 1));
         assertEquals("Me", PartyPanelLines.nameAtRow(entries, 2));
         assertEquals("Alex", PartyPanelLines.nameAtRow(entries, 3));
-        assertNull(PartyPanelLines.nameAtRow(entries, 4), "hinter der letzten Zeile keiner");
-        assertNull(PartyPanelLines.nameAtRow(entries, -1), "kein Treffer");
+        assertNull(PartyPanelLines.nameAtRow(entries, 4), "none after the last row");
+        assertNull(PartyPanelLines.nameAtRow(entries, -1), "no hit");
         assertNull(PartyPanelLines.nameAtRow(null, 1));
     }
 
@@ -119,11 +119,11 @@ class PartyPanelLinesTest {
 
     @Test
     void youLeadOnlyWhenTheLeaderSeatIsYours() {
-        assertTrue(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Me", "Me")), "der Leiter bist du");
-        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Steve", "Me")), "ein anderer fuehrt");
-        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), null, "Me")), "kein Leiter bekannt: kein Transfer");
-        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex"), "Me", null)), "der eigene Name ist nicht bekannt: nichts behaupten");
-        assertFalse(PartyPanelLines.youLead(PartyPanelLines.sample()), "das Beispiel im HUD-Editor: ein anderer fuehrt");
+        assertTrue(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Me", "Me")), "the leader is you");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), "Steve", "Me")), "someone else leads");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex", "Steve"), null, "Me")), "no leader known: no transfer");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.entries(List.of("Alex"), "Me", null)), "your own name is not known: claim nothing");
+        assertFalse(PartyPanelLines.youLead(PartyPanelLines.sample()), "the example in the HUD editor: someone else leads");
     }
 
     @Test

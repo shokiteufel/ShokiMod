@@ -13,14 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Sack value: ob ein Fenster ein Sack ist, wie die Menge gelesen wird und wie die Liste und die Summe entstehen */
+/** Sack value: whether a window is a sack, how the amount is read and how the list and the total are produced */
 class SackValueTest {
 
     private static Stack stack(int slot, String name, long amount) {
         return new Stack(slot, name, "§f", amount, List.of(name));
     }
 
-    /** Preise je Name, wie ein Test sie vorgibt; was nicht darin steht, hat keinen */
+    /** Prices per name, as a test specifies them; what is not in there has none */
     private static SackValue.Prices prices(Map<String, Double> byName) {
         return ids -> {
             for (String id : ids) {
@@ -31,7 +31,7 @@ class SackValueTest {
         };
     }
 
-    // ------------------------------------------------------------------ der Titel
+    // ------------------------------------------------------------------ the title
 
     @Test
     void theTitlesOfSacksAreRecognised() {
@@ -39,21 +39,21 @@ class SackValueTest {
         assertTrue(SackValue.isSackTitle("Mining Sack"));
         assertTrue(SackValue.isSackTitle("Enchanted Fishing Sack"));
         assertTrue(SackValue.isSackTitle("Fishing Sack (Page 1/2)"));
-        assertTrue(SackValue.isSackTitle("  Combat Sack "), "Leerraum am Rand stoert nicht");
+        assertTrue(SackValue.isSackTitle("  Combat Sack "), "whitespace at the edges does no harm");
     }
 
     @Test
     void theMenuOfSacksAndOtherWindowsAreNoSacks() {
-        assertFalse(SackValue.isSackTitle("Sack of Sacks"), "das Menue, aus dem man einen Sack waehlt");
+        assertFalse(SackValue.isSackTitle("Sack of Sacks"), "the menu from which you choose a sack");
         assertFalse(SackValue.isSackTitle("Sacks"));
         assertFalse(SackValue.isSackTitle("Bazaar"));
         assertFalse(SackValue.isSackTitle("Craft Item"));
-        assertFalse(SackValue.isSackTitle("Backpack"), "\"Sack\" muss ein ganzes Wort sein, nicht der Rest eines anderen");
+        assertFalse(SackValue.isSackTitle("Backpack"), "\"Sack\" has to be a whole word, not the rest of another one");
         assertFalse(SackValue.isSackTitle(""));
         assertFalse(SackValue.isSackTitle(null));
     }
 
-    // ------------------------------------------------------------------ die Menge
+    // ------------------------------------------------------------------ the amount
 
     @Test
     void theAmountIsTheFirstNumberOfTheStoredLine() {
@@ -68,7 +68,7 @@ class SackValueTest {
         assertEquals(-1L, SackValue.storedOf(List.of("Click to open!")));
         assertEquals(-1L, SackValue.storedOf(List.of()));
         assertEquals(-1L, SackValue.storedOf(null));
-        assertEquals(-1L, SackValue.storedOf(List.of("Stored: lots")), "keine Zahl: keine Menge");
+        assertEquals(-1L, SackValue.storedOf(List.of("Stored: lots")), "no number: no amount");
     }
 
     @Test
@@ -76,12 +76,12 @@ class SackValueTest {
         assertEquals(-1L, SackValue.storedOf(List.of("Stored: 99999999999999999999999/1k")));
     }
 
-    // ------------------------------------------------------------------ die Liste
+    // ------------------------------------------------------------------ the list
 
     @Test
     void theListIsSortedByTheValueOfTheWholeStackTheMostValuableFirst() {
         List<Stack> stacks = List.of(stack(10, "Cheap", 1_000), stack(11, "Rare", 10), stack(12, "Middle", 100));
-        // 1 000 * 1 = 1 000; 10 * 500 = 5 000; 100 * 20 = 2 000: nicht der Preis je Stück entscheidet, sondern der Wert des Postens
+        // 1,000 * 1 = 1,000; 10 * 500 = 5,000; 100 * 20 = 2,000: not the price per piece decides, but the value of the entry
         Result result = SackValue.rank(stacks, prices(Map.of("Cheap", 1.0, "Rare", 500.0, "Middle", 20.0)), 10);
         assertEquals(List.of("Rare", "Middle", "Cheap"), result.rows().stream().map(r -> r.stack().name()).toList());
         assertEquals(List.of(5_000L, 2_000L, 1_000L), result.rows().stream().map(SackValue.Row::value).toList());
@@ -96,9 +96,9 @@ class SackValueTest {
             byName.put("Item " + i, (double) i);
         }
         Result result = SackValue.rank(stacks, prices(byName), 10);
-        assertEquals(10, result.rows().size(), "die Liste hat hoechstens so viele Zeilen wie gewuenscht");
+        assertEquals(10, result.rows().size(), "the list has at most as many lines as requested");
         // 10 * (1 + 2 + ... + 15) = 1 200
-        assertEquals(1_200L, result.total(), "die Summe gilt fuer den ganzen Sack, nicht nur fuer die Zeilen der Liste");
+        assertEquals(1_200L, result.total(), "the total applies to the whole sack, not only to the lines of the list");
         assertEquals("Item 15", result.rows().get(0).stack().name());
         assertEquals("Item 6", result.rows().get(9).stack().name());
     }
@@ -109,7 +109,7 @@ class SackValueTest {
         Result result = SackValue.rank(stacks, prices(Map.of("Priced", 3.0)), 10);
         assertEquals(1, result.rows().size());
         assertEquals(30L, result.total());
-        assertEquals(1, result.unpriced(), "der Kasten sagt, dass die Summe nicht alles enthaelt");
+        assertEquals(1, result.unpriced(), "the box says that the total does not contain everything");
         assertEquals(2, result.stored());
     }
 
@@ -118,7 +118,7 @@ class SackValueTest {
         List<Stack> stacks = List.of(stack(10, "Empty", 0), stack(11, "Full", 4));
         Result result = SackValue.rank(stacks, prices(Map.of("Full", 2.5)), 10);
         assertEquals(1, result.rows().size());
-        assertEquals(0, result.unpriced(), "ein leerer Posten hat keinen Preis noetig");
+        assertEquals(0, result.unpriced(), "an empty entry needs no price");
         assertEquals(1, result.stored());
         assertEquals(10L, result.total());
     }
@@ -136,7 +136,7 @@ class SackValueTest {
         List<Stack> stacks = List.of(stack(10, "Beta", 10), stack(11, "Alpha", 10), stack(12, "Gamma", 10));
         Result result = SackValue.rank(stacks, prices(Map.of("Alpha", 1.0, "Beta", 1.0, "Gamma", 1.0)), 10);
         assertEquals(List.of("Alpha", "Beta", "Gamma"), result.rows().stream().map(r -> r.stack().name()).toList(),
-                "gleicher Wert: nach dem Namen, damit die Liste nicht von Bild zu Bild wechselt");
+                "same value: by name, so that the list does not change from frame to frame");
     }
 
     @Test
@@ -149,7 +149,7 @@ class SackValueTest {
 
     @Test
     void thePriceIsTheOneOfTheFirstIdThatHasOne() {
-        // Die Kennungen kommen der Reihe nach; die erste mit einem Preis gilt
+        // The identifiers come one after the other; the first one with a price applies
         Stack stack = new Stack(10, "Thing", "§f", 10, List.of("NO_PRICE", "HAS_PRICE", "OTHER"));
         Result result = SackValue.rank(List.of(stack), prices(Map.of("HAS_PRICE", 4.0, "OTHER", 99.0)), 10);
         assertEquals(40L, result.total());
@@ -157,7 +157,7 @@ class SackValueTest {
 
     @Test
     void fractionalPricesAreRoundedOnTheValueOfTheWholeStack() {
-        // 3 Stück zu 3,3333 Coins: gerundet wird der Posten, nicht das Stück
+        // 3 pieces at 3.3333 coins: the entry is rounded, not the piece
         Result result = SackValue.rank(List.of(stack(10, "A", 3)), prices(Map.of("A", 3.3333)), 10);
         assertEquals(10L, result.total());
     }

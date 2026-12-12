@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die gemerkten Antworten der Oberfläche: gleicher Text, gleiche Antwort, ohne neues Objekt - und die Tabellen bleiben begrenzt */
+/** The remembered answers of the interface: same text, same answer, without a new object - and the tables stay bounded */
 class TextCacheTest {
 
     @AfterEach
@@ -29,8 +29,8 @@ class TextCacheTest {
         String text = "§cRed §7grey";
         String erste = TextCache.ohneFarben(text);
         assertEquals("Red grey", erste);
-        assertSame(erste, TextCache.ohneFarben(text), "beim zweiten Mal kommt dasselbe Objekt, nicht ein neues");
-        assertSame(erste, TextCache.ohneFarben(new String(text)), "auch fuer eine gleiche, aber andere Zeichenkette");
+        assertSame(erste, TextCache.ohneFarben(text), "the second time the same object comes back, not a new one");
+        assertSame(erste, TextCache.ohneFarben(new String(text)), "also for an equal but different string");
     }
 
     @Test
@@ -46,7 +46,7 @@ class TextCacheTest {
         String[] a = TextCache.zelle(zelle, trenner);
         assertEquals("1,234", a[0]);
         assertEquals("56%", a[1]);
-        assertSame(a, TextCache.zelle(new String(zelle), trenner), "dieselbe Zelle: dieselben Teile");
+        assertSame(a, TextCache.zelle(new String(zelle), trenner), "the same cell: the same parts");
     }
 
     @Test

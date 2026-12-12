@@ -12,12 +12,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Forge-Merker mit eigener Uhr: Kasten "nur kurz vor Ende" und die Meldungen "gleich fertig" / "fertig". */
+/** The forge memory with its own clock: box "only shortly before the end" and the messages "almost done" / "done". */
 class ForgeTrackerTest {
 
     private static final long MIN = 60_000L;
     private static final long T0 = 1_000_000_000_000L;
-    /** Die erste Schätzung eines Stücks ist die Mitte seiner Spanne: eine halbe Minute unter der angezeigten Zeit */
+    /** The first estimate of an item is the middle of its range: half a minute below the displayed time */
     private static final long HALBE = 30_000L;
 
     private int gespeichert;
@@ -57,7 +57,7 @@ class ForgeTrackerTest {
 
         lesen(T0 + 12_000L, "1) Glacite Amalgamation: 2h", "2) EMPTY");
         List<Row> rows = ForgeTracker.rows(T0 + 12_000L);
-        assertEquals(150 * MIN, rows.get(0).remainingMs(), "ein erstes Mal gesehen: die Mitte der Spanne (2h heisst: mindestens 2h, weniger als 3h)");
+        assertEquals(150 * MIN, rows.get(0).remainingMs(), "seen for the first time: the middle of the range (2h means: at least 2h, less than 3h)");
         assertTrue(rows.get(1).empty());
     }
 
@@ -102,7 +102,7 @@ class ForgeTrackerTest {
         assertEquals(1, ForgeTracker.panelRows(finish - 5 * MIN + 1000L).size());
     }
 
-    // ------------------------------------------------------------ Meldungen
+    // ------------------------------------------------------------ messages
 
     @Test
     void warnsOnceBeforeAndOnceWhenReady() {
@@ -116,12 +116,12 @@ class ForgeTrackerTest {
         assertEquals(1, soon.size());
         assertEquals(Meldeart.GLEICH, soon.get(0).art());
         assertEquals("Refined Diamond", soon.get(0).item());
-        assertTrue(ForgeTracker.faellige(finish - MIN).isEmpty(), "die Vorwarnung kommt nur einmal");
+        assertTrue(ForgeTracker.faellige(finish - MIN).isEmpty(), "the advance warning comes only once");
 
         List<Meldung> done = ForgeTracker.faellige(finish + 1000L);
         assertEquals(1, done.size());
         assertEquals(Meldeart.FERTIG, done.get(0).art());
-        assertTrue(ForgeTracker.faellige(finish + 2000L).isEmpty(), "und 'fertig' auch");
+        assertTrue(ForgeTracker.faellige(finish + 2000L).isEmpty(), "and 'done' too");
     }
 
     @Test
@@ -143,7 +143,7 @@ class ForgeTrackerTest {
 
     @Test
     void aSlotSeenReadyInTheTabListIsNotAnnounced() {
-        // Wer in den Minen steht, sieht es dort; ein Stück, das wir nicht haben laufen sehen, meldet nichts
+        // Whoever stands in the mines sees it there; an item we have not seen running reports nothing
         lesen(T0, "1) Glacite Amalgamation: Ready!");
         assertTrue(ForgeTracker.faellige(T0 + 1000L).isEmpty());
     }
@@ -153,7 +153,7 @@ class ForgeTrackerTest {
         cfg().alertEarly = false;
         lesen(T0, "1) Refined Diamond: 5m");
         long finish = T0 + 5 * MIN - HALBE;
-        // Das Spiel war zwei Stunden zu: nichts von gestern melden, und auch später nicht mehr
+        // The game was closed for two hours: report nothing from yesterday, and not later either
         assertTrue(ForgeTracker.faellige(finish + 120 * MIN).isEmpty());
         assertTrue(ForgeTracker.faellige(finish + 121 * MIN).isEmpty());
     }
@@ -162,7 +162,7 @@ class ForgeTrackerTest {
     void aPieceThatTheTabListShowsReadyEarlyStillGetsItsAnnouncement() {
         cfg().alertEarly = false;
         lesen(T0, "1) Refined Diamond: 10m");
-        // Nach 9 Minuten steht im Tab schon "Ready!": die Mod hat es laufen sehen, also meldet sie das Ende
+        // After 9 minutes the tab already shows "Ready!": the mod saw it running, so it reports the end
         lesen(T0 + 9 * MIN, "1) Refined Diamond: Ready!");
         List<Meldung> done = ForgeTracker.faellige(T0 + 9 * MIN + 1000L);
         assertEquals(1, done.size());
@@ -185,7 +185,7 @@ class ForgeTrackerTest {
         cfg().alertEarly = false;
         lesen(T0, "1) Refined Diamond: 10m");
         assertEquals(1, ForgeTracker.faellige(T0 + 10 * MIN).size());
-        // Dasselbe Stück noch einmal eingelegt, ohne dass "EMPTY" zu sehen war: das neue Ende liegt weit hinter dem alten
+        // The same item put in once more without "EMPTY" having been seen: the new end lies far behind the old one
         lesen(T0 + 11 * MIN, "1) Refined Diamond: 30m");
         assertEquals(1, ForgeTracker.faellige(T0 + 41 * MIN).size());
     }
@@ -206,14 +206,14 @@ class ForgeTrackerTest {
         assertEquals("", ForgeAlert.text(List.of()));
     }
 
-    // ------------------------------------------------------------ Vorwarnung von 10 Sekunden bis 10 Minuten (2.4.8)
+    // ------------------------------------------------------------ advance warning from 10 seconds to 10 minutes (2.4.8)
 
     @Test
     void theEarlyWarningCanComeTenSecondsBefore() {
         cfg().alertBeforeSeconds = 10;
         lesen(T0, "1) Refined Diamond: 1h");
         long finish = T0 + 60 * MIN - HALBE;
-        assertTrue(ForgeTracker.faellige(finish - 11_000L).isEmpty(), "elf Sekunden vorher ist es noch zu frueh");
+        assertTrue(ForgeTracker.faellige(finish - 11_000L).isEmpty(), "eleven seconds before it is still too early");
         List<Meldung> soon = ForgeTracker.faellige(finish - 10_000L);
         assertEquals(1, soon.size());
         assertEquals(Meldeart.GLEICH, soon.get(0).art());
@@ -229,7 +229,7 @@ class ForgeTrackerTest {
         List<Meldung> soon = ForgeTracker.faellige(finish - 600_000L);
         assertEquals(1, soon.size());
         assertEquals(Meldeart.GLEICH, soon.get(0).art());
-        assertTrue(ForgeTracker.faellige(finish - 300_000L).isEmpty(), "die Vorwarnung kommt nur einmal");
+        assertTrue(ForgeTracker.faellige(finish - 300_000L).isEmpty(), "the advance warning comes only once");
     }
 
     @Test
@@ -267,12 +267,12 @@ class ForgeTrackerTest {
     @Test
     void theBannerNamesTheTimeLeftInSecondsBelowAMinute() {
         assertEquals("10s", ForgeAlert.inTime(10_000L));
-        assertEquals("30s", ForgeAlert.inTime(29_600L), "eine halbe Sekunde nach dem Schwellenwert gerundet");
+        assertEquals("30s", ForgeAlert.inTime(29_600L), "half a second after the threshold, rounded");
         assertEquals("1m", ForgeAlert.inTime(59_600L));
         assertEquals("1m 30s", ForgeAlert.inTime(90_000L));
         assertEquals("2m", ForgeAlert.inTime(119_700L));
         assertEquals("10m", ForgeAlert.inTime(599_700L));
-        assertEquals("1s", ForgeAlert.inTime(0L), "nie 0s auf dem Banner");
+        assertEquals("1s", ForgeAlert.inTime(0L), "never 0s on the banner");
         assertEquals("Forge: Refined Diamond ready in 30s",
                 ForgeAlert.text(List.of(new Meldung(2, "Refined Diamond", Meldeart.GLEICH, 30_000L))));
         assertEquals("Forge: 2 slots ready in 1m 30s", ForgeAlert.text(List.of(
@@ -285,7 +285,7 @@ class ForgeTrackerTest {
         lesen(T0, "1) Refined Diamond: 10m");
         int vorher = gespeichert;
         ForgeTracker.faellige(T0 + 10 * MIN);
-        assertTrue(gespeichert > vorher, "'fertig' wird vermerkt und gespeichert");
+        assertTrue(gespeichert > vorher, "'done' is noted and saved");
         assertTrue(cfg().slotData.get(0).announced);
     }
 }

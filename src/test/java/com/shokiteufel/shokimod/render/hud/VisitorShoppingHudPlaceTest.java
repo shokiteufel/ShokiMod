@@ -6,21 +6,21 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Einkaufsliste der Besucher ragt bei offenem Fenster nicht auf das Fenster (Bild des Users, 09.12.) */
+/** The visitors' shopping list does not reach onto the window while a window is open (user's picture, 09.12.) */
 class VisitorShoppingHudPlaceTest {
 
-    // Ein Inventar: links bei 348, 176 breit, von 20 bis 186
+    // An inventory: left at 348, 176 wide, from 20 to 186
     private static final int LEFT = 348;
     private static final int TOP = 20;
     private static final int BOTTOM = 186;
 
     @Test
     void aListOnTheWindowMovesBesideItAndShrinks() {
-        // 460 breit bei Größe 1: ragt über das Fenster; links bleiben 348 - 42 - 2 = 304 Punkte
+        // 460 wide at size 1: reaches over the window; on the left 348 - 42 - 2 = 304 pixels remain
         Placement placed = VisitorShoppingHud.place(20, 30, 1.0f, 460, 120, LEFT, TOP, BOTTOM);
 
         assertEquals(304f / 460f, placed.scale(), 0.001f);
-        assertTrue(placed.x() + Math.round(460 * placed.scale()) <= LEFT - VisitorShoppingHud.GAP, "der rechte Rand liegt vor dem Fenster");
+        assertTrue(placed.x() + Math.round(460 * placed.scale()) <= LEFT - VisitorShoppingHud.GAP, "the right edge is in front of the window");
         assertTrue(placed.x() >= VisitorShoppingHud.MARGIN);
     }
 
@@ -44,7 +44,7 @@ class VisitorShoppingHudPlaceTest {
 
     @Test
     void aShortListThatOnlyReachesIntoTheWindowKeepsItsSize() {
-        // 100 breit ab 320: ragt 72 Punkte hinein, hat aber links Platz genug
+        // 100 wide from 320: reaches 72 pixels into it, but has enough space on the left
         Placement placed = VisitorShoppingHud.place(320, 30, 1.0f, 100, 100, LEFT, TOP, BOTTOM);
 
         assertEquals(1.0f, placed.scale());
@@ -53,7 +53,7 @@ class VisitorShoppingHudPlaceTest {
 
     @Test
     void neverSmallerThanTheFloor() {
-        // Zu wenig Platz links: 100 - 44 = 56 Punkte für 460 - die Größe bleibt bei der Untergrenze
+        // Too little space on the left: 100 - 44 = 56 pixels for 460 - the size stays at the lower limit
         Placement placed = VisitorShoppingHud.place(0, 30, 1.0f, 460, 120, 100, TOP, BOTTOM);
 
         assertEquals(VisitorShoppingHud.MIN_FIT, placed.scale());

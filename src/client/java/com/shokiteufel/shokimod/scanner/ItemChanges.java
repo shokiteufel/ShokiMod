@@ -503,7 +503,7 @@ public final class ItemChanges {
         }
         craftGesehen = true;
         craftNanos = nanos;
-        KernProtokoll.beleg("craft", nr, "gecraftet: " + g.name() + " x" + g.menge());
+        KernProtokoll.beleg("craft", nr, "crafted: " + g.name() + " x" + g.menge());
         ShokiMod.LOGGER.info("[Profit] crafted {} x{} - set aside so the sack message does not count it as a find", ids.get(0), g.menge());
     }
 
@@ -609,7 +609,7 @@ public final class ItemChanges {
             // ("CHARM! ...", "You caught a ... Shard!"), everything else is depositing or withdrawing (Schiggy 09.11., 18:39: 36 Snoozling shards
             // from the Bazaar, 12 used up, 24 deposited, and the tracker showed them)
             if (huntingShard(zeile.name(), ids)) {
-                KernProtokoll.beleg("sack-shard ignoriert", nr, zeile.name() + " x" + zeile.menge() + " (" + ids.get(0) + ")");
+                KernProtokoll.beleg("sack shard ignored", nr, zeile.name() + " x" + zeile.menge() + " (" + ids.get(0) + ")");
                 ShokiMod.LOGGER.info("[Profit] sack message names {} x{}: a Hunting Box shard, not a find - not counted", zeile.name(), zeile.menge());
                 continue;
             }
@@ -628,7 +628,7 @@ public final class ItemChanges {
                         rohwareAbzug.merge(rohIds.get(0), r.menge(), Integer::sum);
                     }
                 }
-                KernProtokoll.beleg("compactor", nr, ids.get(0) + " x" + verdichtet + " of " + zeile.menge() + " verdichtet, Rohware " + roh
+                KernProtokoll.beleg("compactor", nr, ids.get(0) + " x" + verdichtet + " of " + zeile.menge() + " compacted, raw material " + roh
                         + " (" + compactFunde + " real finds of the enchantment)");
                 ShokiMod.LOGGER.info("[Profit] {} x{} of {} were compacted in the sack ({} real Compact finds): counted, and the raw items {} taken off",
                         ids.get(0), verdichtet, zeile.menge(), compactFunde, roh);
@@ -664,7 +664,7 @@ public final class ItemChanges {
                 // For checking, in case something does slip through: what the account of own outflows held for this item
                 String konto = kern.eigeneAbgaengeText(ids.get(0));
                 KernProtokoll.beleg("sack-rest", nr, ids.get(0) + " x" + rest + " Fenster " + (fenster / 1_000_000_000L) + " s, own outflows: "
-                        + (konto.isEmpty() ? "keine" : konto));
+                        + (konto.isEmpty() ? "none" : konto));
             }
             // Bait that comes back into the sack is not a find: it was not used up (the chance for that, Schiggy 09.11.: "4 Whale Baits as
             // refund in the tracker"). It offsets the used-up ones - instead of standing as profit
@@ -914,7 +914,7 @@ public final class ItemChanges {
             }
             if (verbraucht > 0) {
                 com.shokiteufel.shokimod.handler.ProfitTracker.adjust(id, -verbraucht);
-                KernProtokoll.beleg("koeder verbraucht", nr, id + " -" + verbraucht + (geholt > 0 ? " (geholt " + geholt + ")" : ""));
+                KernProtokoll.beleg("bait used", nr, id + " -" + verbraucht + (geholt > 0 ? " (fetched " + geholt + ")" : ""));
                 ShokiMod.LOGGER.info("[Profit] bait used from the sack: {} -{}", id, verbraucht);
             }
         }

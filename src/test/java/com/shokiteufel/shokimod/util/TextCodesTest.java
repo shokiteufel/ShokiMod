@@ -7,12 +7,12 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** Die Schleifen liefern genau dasselbe wie die Muster, die sie ersetzen */
+/** The loops return exactly the same as the patterns they replace */
 class TextCodesTest {
 
     private static final String LEGACY_REGEX = "(?i)§[0-9A-FK-OR]";
     private static final String ANY_REGEX = "§.";
-    // Codes, Buchstaben außerhalb der Codes, Zeilenenden, Leerzeichen und ein Zeichen jenseits der Basisebene (Ersatzpaar)
+    // Codes, letters outside the codes, line endings, spaces and a character beyond the basic plane (surrogate pair)
     private static final String[] PIECES = {"§", "§", "§", "a", "K", "z", "0", "r", "R", "g", "x", "l", " ", "\n", "\r", "\u0085", " ", " ", "😀", "\uD83D"};
 
     @Test

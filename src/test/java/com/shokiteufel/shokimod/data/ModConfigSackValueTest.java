@@ -11,13 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Sack value: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Sack value: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigSackValueTest {
 
     @Test
     void itIsOffFromTheStartWithTheChosenDefaults() {
         ModConfig.SackValueCategory c = new ModConfig().inventory.sacks.sackValue;
-        assertFalse(c.enabled, "neue Funktionen sind von Haus aus aus");
+        assertFalse(c.enabled, "new features are off by default");
         assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
         assertEquals(10, c.entries, "Top 10");
         assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, c.position);
@@ -81,12 +81,12 @@ class ModConfigSackValueTest {
         assertEquals(7, c.inventory.sacks.sackValue.entries);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.SacksCategory.class.getField("sackValue");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Sack value gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Sack value does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -97,7 +97,7 @@ class ModConfigSackValueTest {
             c.inventory.sacks.sackValue.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.sackValue(), "mit dem 26.3-Schalter aus bleibt Sack value an");
+            assertTrue(FeatureGate.sackValue(), "with the 26.3 switch off, Sack value stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.sackValue());
             c.inventory.sacks.sackValue.enabled = false;

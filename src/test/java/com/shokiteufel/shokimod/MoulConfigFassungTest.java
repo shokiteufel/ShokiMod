@@ -14,12 +14,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die MoulConfig-Fassung in der Jar muss zur Spielversion passen (User 17.11.: "bei 26.3 freezed das Game, wenn man /shoki benutzt").
+ * The MoulConfig version in the jar must match the game version (user 17.11.: "on 26.3 the game freezes when you use /shoki").
  *
- * Ursache war: Der Zweig 26.3.x lieferte {@code modern-26.2} mit. Die ruft {@code InputConstants.isKeyDown(Window, int)} auf, das es auf
- * 26.3 (SDL statt GLFW) nicht gibt - {@code NoSuchMethodError} in jedem Frame, sobald das Einstellungsfenster offen ist. Beim Bauen und beim
- * Start fällt das nicht auf, nur beim Öffnen des Fensters. Dieser Test liest die Baudatei und die Versionsdatei und vergleicht
- * "Haupt.Neben" der Spielversion mit dem Namen der Fassung ({@code modern-26.3} zu {@code minecraft_version=26.3}).
+ * The cause was: The 26.3.x branch shipped {@code modern-26.2}. That one calls {@code InputConstants.isKeyDown(Window, int)}, which does not exist on
+ * 26.3 (SDL instead of GLFW) - {@code NoSuchMethodError} in every frame as soon as the settings window is open. This does not show when building or
+ * launching, only when opening the window. This test reads the build file and the version file and compares
+ * "major.minor" of the game version with the name of the MoulConfig version ({@code modern-26.3} with {@code minecraft_version=26.3}).
  */
 class MoulConfigFassungTest {
 
@@ -40,21 +40,21 @@ class MoulConfigFassungTest {
     @Test
     void theBundledMoulConfigBelongsToTheGameVersion() throws IOException {
         Matcher spiel = SPIELVERSION.matcher(lesen("gradle.properties"));
-        assertTrue(spiel.find(), "minecraft_version nicht gefunden");
+        assertTrue(spiel.find(), "minecraft_version not found");
         String version = spiel.group(1);
 
         List<String> fassungen = fassungen(lesen("build.gradle"));
-        assertFalse(fassungen.isEmpty(), "keine MoulConfig-Abhaengigkeit gefunden");
+        assertFalse(fassungen.isEmpty(), "no MoulConfig dependency found");
         for (String f : fassungen) {
-            assertEquals(version, f, "MoulConfig modern-" + f + " passt nicht zu Minecraft " + version
-                    + " - das Einstellungsfenster stuerzt/friert dort ein");
+            assertEquals(version, f, "MoulConfig modern-" + f + " does not match Minecraft " + version
+                    + " - the settings window crashes/freezes there");
         }
     }
 
     @Test
     void implementationAndIncludeNameTheSameVersion() throws IOException {
         List<String> fassungen = fassungen(lesen("build.gradle"));
-        assertEquals(2, fassungen.size(), "erwartet: implementation und include, je einmal");
-        assertEquals(fassungen.get(0), fassungen.get(1), "implementation und include muessen dieselbe Fassung nennen");
+        assertEquals(2, fassungen.size(), "expected: implementation and include, once each");
+        assertEquals(fassungen.get(0), fassungen.get(1), "implementation and include must name the same version");
     }
 }

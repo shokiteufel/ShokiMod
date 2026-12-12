@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * NPC Shop Values, Junker Joel (2.10.18; Wunsch des Users, 5.12.: "Preise per Rusty Coin, Busted Belt Buckle und Old Leather Boot, bei manchen Items auch combined price"): je Sorte Junk eine Liste
- * und eine vierte für Stücke, die mehrere Sorten zusammen kosten. Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Händler gebaut.
+ * NPC Shop Values, Junker Joel (2.10.18; user request, 5.12.: "prices per Rusty Coin, Busted Belt Buckle and Old Leather Boot, for some items also combined price"): one list per type of junk
+ * and a fourth one for pieces that cost several types together. The wording of the cost lines in the game has not been seen here; they are built after the pattern of the other merchants.
  */
 class ShopValueJunkerTest {
 
@@ -64,9 +64,9 @@ class ShopValueJunkerTest {
         assertTrue(Currency.BUSTED_BELT_BUCKLE.matches("§fBusted Belt Buckles"));
         assertTrue(Currency.OLD_LEATHER_BOOT.matches("Old Leather Boot"));
         assertTrue(Currency.OLD_LEATHER_BOOT.matches("Old Leather Boots"));
-        assertFalse(Currency.RUSTY_COIN.matches("Coin"), "die Coins sind keine Sorte Junk");
+        assertFalse(Currency.RUSTY_COIN.matches("Coin"), "the coins are not a type of junk");
         assertFalse(Currency.RUSTY_COIN.matches("Old Leather Boot"));
-        assertFalse(Currency.JUNK_COMBINED.matches("Rusty Coin"), "die kombinierte Liste hat keinen Namen in den Kostenzeilen");
+        assertFalse(Currency.JUNK_COMBINED.matches("Rusty Coin"), "the combined list has no name in the cost lines");
         assertTrue(Currency.RUSTY_COIN.junk());
         assertFalse(Currency.COPPER.junk());
         assertFalse(Currency.JUNK_COMBINED.junk());
@@ -88,19 +88,19 @@ class ShopValueJunkerTest {
         assertEquals(10L, rusty.get(0).cost());
         assertTrue(rank(Currency.BUSTED_BELT_BUCKLE, true, hook).isEmpty());
         assertTrue(rank(Currency.OLD_LEATHER_BOOT, true, hook).isEmpty());
-        assertTrue(rank(Currency.JUNK_COMBINED, true, hook).isEmpty(), "eine Sorte allein ist nicht kombiniert");
+        assertTrue(rank(Currency.JUNK_COMBINED, true, hook).isEmpty(), "one type alone is not combined");
     }
 
     @Test
     void anItemOfTwoKindsIsOnlyInTheCombinedListWithTheTotalAmount() {
         Offer sinker = offer("Junk Sinker", "SINKER", new Cost("Rusty Coin", 5), new Cost("Old Leather Boots", 3));
         for (boolean subtract : new boolean[] {true, false}) {
-            assertTrue(rank(Currency.RUSTY_COIN, subtract, sinker).isEmpty(), "nicht in den einzelnen Listen, auch ohne Abzug der Rohstoffe (" + subtract + ")");
+            assertTrue(rank(Currency.RUSTY_COIN, subtract, sinker).isEmpty(), "not in the single lists, even without deducting the raw materials (" + subtract + ")");
             assertTrue(rank(Currency.OLD_LEATHER_BOOT, subtract, sinker).isEmpty());
             List<Row> combined = rank(Currency.JUNK_COMBINED, subtract, sinker);
             assertEquals(1, combined.size());
-            assertEquals(8L, combined.get(0).cost(), "fuenf und drei Stueck Junk");
-            assertEquals(200.0, combined.get(0).ratio(), 1e-9, "1.600 Coins durch acht Stueck");
+            assertEquals(8L, combined.get(0).cost(), "five and three pieces of junk");
+            assertEquals(200.0, combined.get(0).ratio(), 1e-9, "1,600 coins divided by eight pieces");
             assertEquals(1_600.0, combined.get(0).total(), 1e-9);
         }
     }
@@ -124,16 +124,16 @@ class ShopValueJunkerTest {
     void coinsAndMaterialsAreTakenOffInTheCombinedListToo() {
         Offer ring = offer("Junk Ring", "RING", new Cost("Rusty Coin", 5), new Cost("Busted Belt Buckle", 5), new Cost("Coins", 1_000), new Cost("Enchanted Fig Log", 5));
         List<Row> combined = rank(Currency.JUNK_COMBINED, true, ring);
-        // 5.000 - 1.000 Coins - 5 mal 160 = 3.200 durch 10 Stück
+        // 5,000 - 1,000 coins - 5 times 160 = 3,200 divided by 10 pieces
         assertEquals(320.0, combined.get(0).ratio(), 1e-9);
-        // Ohne Abzug zählt der volle Wert
+        // Without deduction the full value counts
         assertEquals(500.0, rank(Currency.JUNK_COMBINED, false, ring).get(0).ratio(), 1e-9);
     }
 
     @Test
     void anotherCurrencyInTheCostsLeavesTheItemOutWhenMaterialsAreTakenOff() {
         Offer odd = offer("Odd Cap", "CAP", new Cost("Rusty Coin", 5), new Cost("Old Leather Boot", 5), new Cost("Copper", 100));
-        assertTrue(rank(Currency.JUNK_COMBINED, true, odd).isEmpty(), "Copper hat keinen Preis in Coins");
+        assertTrue(rank(Currency.JUNK_COMBINED, true, odd).isEmpty(), "Copper has no price in coins");
         assertEquals(1, rank(Currency.JUNK_COMBINED, false, odd).size());
     }
 
@@ -145,7 +145,7 @@ class ShopValueJunkerTest {
 
     @Test
     void theOtherShopsAreNotTouched() {
-        // Ein Stück mit zwei Währungen im Fear Mongerer verhält sich wie bisher: mit Abzug raus, ohne Abzug in beiden Listen
+        // A piece with two currencies in the Fear Mongerer behaves as before: with deduction out, without deduction in both lists
         Offer candy = offer("Candy Thing", "PLAIN", new Cost("Green Candy", 10), new Cost("Purple Candy", 20));
         assertTrue(rank(Currency.GREEN_CANDY, true, candy).isEmpty());
         assertEquals(1, rank(Currency.GREEN_CANDY, false, candy).size());

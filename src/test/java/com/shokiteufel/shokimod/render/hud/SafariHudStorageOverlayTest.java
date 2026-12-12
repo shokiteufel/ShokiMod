@@ -9,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Bei Skysofts Lager-Übersicht (Storage Overlay) liegt von allen Kästen nur Chest value DAVOR, alles andere dahinter (Wunsch des Users, 5.12., Bild der Übersicht mit Profit Tracker, Gilden-Kasten,
- * Forge und Bobbin über den Seiten: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"). Das Zeichnen braucht das Spiel; geprüft wird hier, wer in welchem
- * Durchgang gezeichnet wird.
+ * With Skysoft's storage overview (Storage Overlay), of all boxes only Chest value is IN FRONT of it, everything else behind (user's wish, 5.12., picture of the overview with Profit Tracker, guild box,
+ * Forge and Bobbin over the pages: "of the whole HUD everything should be behind the Storage overlay, only the Chest value in front of it"). The drawing needs the game; what is checked here is who is drawn
+ * in which pass.
  */
 class SafariHudStorageOverlayTest {
 
@@ -29,9 +29,9 @@ class SafariHudStorageOverlayTest {
             if (panel.belowWindows() || panel == Panel.CHEST_VALUE) continue;
             assertTrue(SafariHud.drawsAtStorage(panel, true), panel.name());
         }
-        assertTrue(SafariHud.drawsAtStorage(Panel.PROFIT, true), "der Profit Tracker des Bildes");
-        assertTrue(SafariHud.drawsAtStorage(Panel.GUILD, true), "der Gilden-Kasten");
-        assertTrue(SafariHud.drawsAtStorage(Panel.FORGE, true), "die Forge");
+        assertTrue(SafariHud.drawsAtStorage(Panel.PROFIT, true), "the Profit Tracker from the picture");
+        assertTrue(SafariHud.drawsAtStorage(Panel.GUILD, true), "the guild box");
+        assertTrue(SafariHud.drawsAtStorage(Panel.FORGE, true), "the Forge");
         assertTrue(SafariHud.drawsAtStorage(Panel.LEGION_BOBBIN, true), "Bobbin");
         assertTrue(SafariHud.drawsAtStorage(Panel.EFFECTS, true), "Effects");
     }
@@ -45,7 +45,7 @@ class SafariHudStorageOverlayTest {
     void theBoxesBelowTheWindowStayInTheirOwnPassAndAreInNeitherOfThese() {
         for (Panel panel : Panel.values()) {
             if (!panel.belowWindows()) continue;
-            assertFalse(SafariHud.drawsAtStorage(panel, true), panel.name() + " liegt schon unter dem Fenster, nicht noch einmal dahinter");
+            assertFalse(SafariHud.drawsAtStorage(panel, true), panel.name() + " is already below the window, not behind it once more");
             assertFalse(SafariHud.drawsAtStorage(panel, false), panel.name());
         }
     }
@@ -57,7 +57,7 @@ class SafariHudStorageOverlayTest {
             boolean behind = SafariHud.drawsAtStorage(panel, true);
             boolean front = SafariHud.drawsAtStorage(panel, false);
             int places = (below ? 1 : 0) + (behind ? 1 : 0) + (front ? 1 : 0);
-            assertEquals(1, places, panel + ": unter dem Fenster, dahinter oder davor - genau einmal, nie zweimal und nie gar nicht");
+            assertEquals(1, places, panel + ": below the window, behind or in front - exactly once, never twice and never not at all");
         }
     }
 }

@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Inventory > Bazaar > Order icons (2.6.10): welches kleine Zeichen ein Auftrag bekommt - die Regeln von Skyblockers BazaarHelper. */
+/** Inventory > Bazaar > Order icons (2.6.10): which small symbol an order gets - the rules of Skyblocker's BazaarHelper. */
 class BazaarOrderIconsTest {
 
     private static int icon(String... lore) {
         return BazaarHelpers.iconFor(List.of(lore));
     }
 
-    // ---- gekauft und zum Abholen
+    // ---- bought and ready to claim
 
     @Test
     void partOfItWasBoughtAndWaitsToBePickedUp() {
@@ -45,7 +45,7 @@ class BazaarOrderIconsTest {
 
     @Test
     void withNothingToPickUpThereIsNoFilledSymbol() {
-        // Teilweise gekauft, aber noch nichts abzuholen: die letzte Zeile ist nicht "Click to claim!"
+        // Partially bought, but nothing to claim yet: the last line is not "Click to claim!"
         assertEquals(0, icon("Filled: 0/64 0%", "Click to view options!"));
         assertEquals(0, icon("Filled: 32/64 50%"));
     }
@@ -55,7 +55,7 @@ class BazaarOrderIconsTest {
         assertEquals(0, icon("Filled: 32/64 50%", "Click to claim!", "Something after it"));
     }
 
-    // ---- Ablauf
+    // ---- expiry
 
     @Test
     void anExpiredOrderGetsTheRedClock() {
@@ -70,7 +70,7 @@ class BazaarOrderIconsTest {
 
     @Test
     void whatWaitsToBePickedUpBeatsTheExpiry() {
-        // Wie bei Skyblocker: erst "Filled", dann der Ablauf
+        // As in Skyblocker: first "Filled", then the expiry
         assertEquals(WindowHighlights.ICON_FULL, icon("Filled: 64/64 100%!", "Expires in: 1h", "Click to claim!"));
         assertEquals(WindowHighlights.ICON_PART, icon("Filled: 10/64 15%", "Expired!", "Click to claim!"));
     }
@@ -86,7 +86,7 @@ class BazaarOrderIconsTest {
         assertEquals(WindowHighlights.ICON_EXPIRED, icon("Expires in: 1h", "Expired!"));
     }
 
-    // ---- nichts
+    // ---- nothing
 
     @Test
     void anythingElseGetsNoSymbol() {
@@ -94,10 +94,10 @@ class BazaarOrderIconsTest {
         assertEquals(0, icon("Order amount: 64x", "Price per unit: 5.0 coins", "Click to view options!"));
         assertEquals(0, BazaarHelpers.iconFor(null));
         assertEquals(0, BazaarHelpers.iconFor(List.of()));
-        assertEquals(0, icon("Filled: 1.2.3/64 1.2.3%", "Click to claim!"), "eine Zahl, die keine ist, gibt kein Zeichen und keinen Fehler");
+        assertEquals(0, icon("Filled: 1.2.3/64 1.2.3%", "Click to claim!"), "a number that is not one gives no symbol and no error");
     }
 
-    // ---- welche Plätze überhaupt
+    // ---- which slots at all
 
     @Test
     void onlyOrdersAreChecked() {
@@ -108,6 +108,6 @@ class BazaarOrderIconsTest {
         assertFalse(BazaarHelpers.isOrderName("Close"));
         assertFalse(BazaarHelpers.isOrderName(" "));
         assertFalse(BazaarHelpers.isOrderName(null));
-        assertFalse(BazaarHelpers.isOrderName("Buy Wheat"), "die Schreibweise von Hypixel ist BUY und SELL");
+        assertFalse(BazaarHelpers.isOrderName("Buy Wheat"), "Hypixel's spelling is BUY and SELL");
     }
 }

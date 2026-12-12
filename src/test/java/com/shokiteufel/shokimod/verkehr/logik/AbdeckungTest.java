@@ -17,9 +17,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Vollständigkeits-Test: Jede Clientbound-Spielpaketklasse in der Minecraft-Jar muss in der Tabelle des
- * Klassifizierers stehen. Kommt mit einer neuen Minecraft-Version ein Paket dazu, scheitert dieser Test,
- * bis es eingeordnet ist. So bleibt keine Lücke unbemerkt.
+ * Completeness test: every clientbound game packet class in the Minecraft jar has to be in the table of the
+ * Klassifizierer. If a new Minecraft version adds a packet, this test fails
+ * until it has been classified. That way no gap goes unnoticed.
  */
 class AbdeckungTest {
     private static final String PAKET_PFAD = "net/minecraft/network/protocol/game/";
@@ -27,7 +27,7 @@ class AbdeckungTest {
     @Test
     void everyClientboundGamePacketIsClassified() throws Exception {
         List<String> klassen = spielPaketKlassen();
-        assertTrue(klassen.size() > 100, "Zu wenige Pakete gefunden, Suche fehlerhaft: " + klassen.size());
+        assertTrue(klassen.size() > 100, "Too few packets found, the search is faulty: " + klassen.size());
 
         List<String> fehlend = new ArrayList<>();
         for (String name : klassen) {
@@ -37,7 +37,7 @@ class AbdeckungTest {
             }
         }
         Collections.sort(fehlend);
-        assertTrue(fehlend.isEmpty(), "Nicht eingeordnete Pakete (in Klassifizierer eintragen): " + fehlend);
+        assertTrue(fehlend.isEmpty(), "Unclassified packets (add them in Klassifizierer): " + fehlend);
     }
 
     private static List<String> spielPaketKlassen() throws IOException, URISyntaxException {

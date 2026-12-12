@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * UI & Visuals > Input Calculator (nach Skyblocker): von Haus aus aus, speichern und laden, eine Datei von vorher ohne die Unterkategorie, das Tor in {@link FeatureGate}
- * (mit dem Ort) und die Namen im Editor.
+ * UI & Visuals > Input Calculator (after Skyblocker): off by default, saving and loading, a file from before without the subcategory, the gate in {@link FeatureGate}
+ * (with the location) and the names in the editor.
  */
 class ModConfigInputCalculatorTest {
 
@@ -35,7 +35,7 @@ class ModConfigInputCalculatorTest {
     void theCalculatorIsOffFromTheStart() {
         ModConfig c = new ModConfig();
         assertNotNull(c.uiVisuals.inputCalculator);
-        assertFalse(c.uiVisuals.inputCalculator.enabled, "alles Neue ist aus");
+        assertFalse(c.uiVisuals.inputCalculator.enabled, "everything new is off");
         with(x -> {
         }, () -> assertFalse(FeatureGate.inputCalculator()));
     }
@@ -44,7 +44,7 @@ class ModConfigInputCalculatorTest {
     void theSwitchOpensTheGateAndTheLocation() {
         with(c -> c.uiVisuals.inputCalculator.enabled = true, () -> {
             assertTrue(FeatureGate.inputCalculator());
-            assertTrue(FeatureGate.location(), "das Rechnen gilt nur in SkyBlock: die Mod muss den Ort lesen");
+            assertTrue(FeatureGate.location(), "the calculating only applies in SkyBlock: the mod has to read the location");
         });
     }
 
@@ -60,13 +60,13 @@ class ModConfigInputCalculatorTest {
 
     @Test
     void aFileFromBeforeHasNoSubCategoryAndGetsItFromTheRepair() {
-        // Eine Datei von 2.5.7 und früher kennt nur Skyblock Inventory Screen - die Unterkategorie gibt es seit 2.5.14 nicht mehr: Gson überliest den Eintrag, nichts bricht
+        // A file from 2.5.7 and earlier only knows Skyblock Inventory Screen - the subcategory no longer exists since 2.5.14: Gson skips the entry, nothing breaks
         ModConfig loaded = assertDoesNotThrow(() -> ModConfig.GSON.fromJson("{\"uiVisuals\":{\"inventoryScreen\":{\"showEquipment\":true}}}", ModConfig.class));
-        assertNotNull(loaded.uiVisuals.inputCalculator, "Gson laesst das Feld der Vorgabe");
+        assertNotNull(loaded.uiVisuals.inputCalculator, "Gson leaves the field at the default");
         assertFalse(loaded.uiVisuals.inputCalculator.enabled);
 
         ModConfig broken = ModConfig.GSON.fromJson("{\"uiVisuals\":{\"inputCalculator\":null}}", ModConfig.class);
-        assertNull(broken.uiVisuals.inputCalculator, "Gson uebernimmt das null");
+        assertNull(broken.uiVisuals.inputCalculator, "Gson takes over the null");
         ModConfig.repairUiVisuals(broken);
         assertNotNull(broken.uiVisuals.inputCalculator);
         assertFalse(broken.uiVisuals.inputCalculator.enabled);
@@ -84,6 +84,6 @@ class ModConfigInputCalculatorTest {
         assertNotNull(option);
         assertEquals("Calculate in Number Signs", option.name());
         assertTrue(option.desc().contains("Idea from Skyblocker."), option.desc());
-        assertTrue(option.desc().contains("45656445465 = 45,656,445,465"), "das Beispiel des Users steht in der Beschreibung");
+        assertTrue(option.desc().contains("45656445465 = 45,656,445,465"), "the user's example is in the description");
     }
 }

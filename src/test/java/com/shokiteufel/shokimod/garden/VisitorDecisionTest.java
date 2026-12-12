@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * "Ablehnen sperren?": die Regel von SkyHanni Punkt für Punkt - Belohnung, neuer Besucher, Copper-Preis, Verlust - mit der Reihenfolge, der Umgehungstaste und den
- * Knöpfen des Fensters.
+ * "Block declining?": SkyHanni's rule point by point - reward, new visitor, Copper price, loss - with the order, the bypass key and the
+ * buttons of the window.
  */
 class VisitorDecisionTest {
 
@@ -45,7 +45,7 @@ class VisitorDecisionTest {
     void aChosenRewardBlocksRefusing() {
         Rules r = with(true, false, false, false, false, false);
         assertEquals(BlockReason.RARE_REWARD, VisitorDecision.decide(r, facts(true, 5, true, 6000, 1, 1)));
-        assertNull(VisitorDecision.decide(r, PLAIN), "ohne gewaehlte Belohnung im Angebot");
+        assertNull(VisitorDecision.decide(r, PLAIN), "without a selected reward in the offer");
         assertTrue(BlockReason.RARE_REWARD.blockRefusing());
         assertTrue(r.any());
     }
@@ -54,9 +54,9 @@ class VisitorDecisionTest {
     void aNeverServedVisitorBlocksRefusing() {
         Rules r = with(false, true, false, false, false, false);
         assertEquals(BlockReason.NEVER_ACCEPTED, VisitorDecision.decide(r, facts(false, 0, true, 6000, 1, 1)));
-        assertNull(VisitorDecision.decide(r, facts(false, 1, true, 6000, 1, 1)), "schon einmal bedient");
-        assertNull(VisitorDecision.decide(r, facts(false, -1, true, 6000, 1, 1)), "unbekannt ist nicht 'nie'");
-        // In einem Bingo-Profil gilt es nicht
+        assertNull(VisitorDecision.decide(r, facts(false, 1, true, 6000, 1, 1)), "served once before");
+        assertNull(VisitorDecision.decide(r, facts(false, -1, true, 6000, 1, 1)), "unknown is not 'never'");
+        // In a Bingo profile it does not apply
         Rules bingo = new Rules(false, true, false, false, false, false, 6000, 150_000, true);
         assertNull(VisitorDecision.decide(bingo, facts(false, 0, true, 6000, 1, 1)));
     }
@@ -70,7 +70,7 @@ class VisitorDecisionTest {
     @Test
     void cheapCopperBlocksRefusingAtOrBelowTheLimit() {
         Rules r = with(false, false, true, false, false, false);
-        assertEquals(BlockReason.CHEAP_COPPER, VisitorDecision.decide(r, facts(false, 5, true, 6000, 1, 1)), "gleich ist billig");
+        assertEquals(BlockReason.CHEAP_COPPER, VisitorDecision.decide(r, facts(false, 5, true, 6000, 1, 1)), "equal is cheap");
         assertEquals(BlockReason.CHEAP_COPPER, VisitorDecision.decide(r, facts(false, 5, true, 10, 1, 1)));
         assertNull(VisitorDecision.decide(r, facts(false, 5, true, 6001, 1, 1)));
     }
@@ -79,17 +79,17 @@ class VisitorDecisionTest {
     void expensiveCopperBlocksAcceptingAboveTheLimit() {
         Rules r = with(false, false, false, true, false, false);
         assertEquals(BlockReason.EXPENSIVE_COPPER, VisitorDecision.decide(r, facts(false, 5, true, 6001, 1, 1)));
-        assertNull(VisitorDecision.decide(r, facts(false, 5, true, 6000, 1, 1)), "gleich ist nicht teuer");
+        assertNull(VisitorDecision.decide(r, facts(false, 5, true, 6000, 1, 1)), "equal is not expensive");
         assertFalse(BlockReason.EXPENSIVE_COPPER.blockRefusing());
     }
 
     @Test
     void aLowLossBlocksRefusingAndAHighLossBlocksAccepting() {
         Rules low = with(false, false, false, false, true, false);
-        // Verlust = Preis minus Wert: genau 150.000 ist noch niedrig
+        // Loss = price minus value: exactly 150,000 is still low
         assertEquals(BlockReason.LOW_LOSS, VisitorDecision.decide(low, facts(false, 5, true, 6000, 200_000, 50_000)));
         assertNull(VisitorDecision.decide(low, facts(false, 5, true, 6000, 200_001, 50_000)));
-        assertEquals(BlockReason.LOW_LOSS, VisitorDecision.decide(low, facts(false, 5, true, 6000, 10_000, 50_000)), "ein Gewinn ist ein negativer Verlust");
+        assertEquals(BlockReason.LOW_LOSS, VisitorDecision.decide(low, facts(false, 5, true, 6000, 10_000, 50_000)), "a profit is a negative loss");
 
         Rules high = with(false, false, false, false, false, true);
         assertEquals(BlockReason.HIGH_LOSS, VisitorDecision.decide(high, facts(false, 5, true, 6000, 200_001, 50_000)));
@@ -115,7 +115,7 @@ class VisitorDecisionTest {
         assertFalse(VisitorDecision.blocks(BlockReason.RARE_REWARD, Button.ACCEPT, false));
         assertTrue(VisitorDecision.blocks(BlockReason.EXPENSIVE_COPPER, Button.ACCEPT, false));
         assertFalse(VisitorDecision.blocks(BlockReason.EXPENSIVE_COPPER, Button.REFUSE, false));
-        assertFalse(VisitorDecision.blocks(BlockReason.RARE_REWARD, Button.OTHER, false), "ein anderer Platz bleibt frei");
+        assertFalse(VisitorDecision.blocks(BlockReason.RARE_REWARD, Button.OTHER, false), "another slot stays free");
         assertFalse(VisitorDecision.blocks(null, Button.REFUSE, false));
         assertFalse(VisitorDecision.blocks(BlockReason.RARE_REWARD, null, false));
     }
@@ -125,7 +125,7 @@ class VisitorDecisionTest {
         for (BlockReason reason : BlockReason.values()) {
             Button blocked = reason.blockRefusing() ? Button.REFUSE : Button.ACCEPT;
             assertTrue(VisitorDecision.blocks(reason, blocked, false), reason.name());
-            assertFalse(VisitorDecision.blocks(reason, blocked, true), reason.name() + " mit Umgehungstaste");
+            assertFalse(VisitorDecision.blocks(reason, blocked, true), reason.name() + " with bypass key");
         }
     }
 
@@ -180,7 +180,7 @@ class VisitorDecisionTest {
     void onlyChosenRewardsOfTheOfferAreWarnedAbout() {
         ModConfig.GardenRewardWarningCategory c = new ModConfig.GardenRewardWarningCategory();
         List<VisitorReward> warned = VisitorDecision.warnedRewards(List.of("Overgrown Grass", "Delicate V", "Enchanted Carrot", "Dedication IV", "Overgrown Grass"), c);
-        // Delicate V ist nicht in der Vorauswahl, die Karotte keine Belohnung, das Gras steht nur einmal da
+        // Delicate V is not in the preselection, the carrot is not a reward, the grass appears only once
         assertEquals(List.of(VisitorReward.OVERGROWN_GRASS, VisitorReward.DEDICATION), warned);
         c.rewardDelicate = true;
         assertTrue(VisitorDecision.warnedRewards(List.of("Delicate V"), c).contains(VisitorReward.DELICATE));

@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 3): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Werte, und was die Gates einschaltet. Der Test {@code ModConfigChatTabTest}
- * prüft über alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - Copy Chat und Current Chat Display sind dabei.
+ * Chat (part 3): off by default, saving and loading, a file from before, broken values, and what switches the gates on. The test {@code ModConfigChatTabTest}
+ * checks across all switches of {@code ChatTabCategory} that each one is off - Copy Chat and Current Chat Display are among them.
  */
 class ModConfigChatTab3Test {
 
@@ -57,7 +57,7 @@ class ModConfigChatTab3Test {
         assertFalse(c.chatTab.currentChatDisplay);
         assertFalse(c.chatTab.soundResponse.enabled);
         for (Field f : booleans(TabCompleteCategory.class)) assertFalse(f.getBoolean(c.chatTab.tabComplete), "Tab Complete: " + f.getName());
-        assertEquals(13, booleans(TabCompleteCategory.class).size(), "dreizehn Schalter (seit 2.6.8 mit VIP Visits, seit 2.8.0 mit Item Search)");
+        assertEquals(13, booleans(TabCompleteCategory.class).size(), "thirteen switches (since 2.6.8 with VIP Visits, since 2.8.0 with Item Search)");
         assertFalse(c.chatTab.tabComplete.any());
         assertTrue(c.chatTab.tabComplete.knownFriends.isEmpty());
         assertTrue(c.chatTab.tabComplete.knownBestFriends.isEmpty());
@@ -70,7 +70,7 @@ class ModConfigChatTab3Test {
             assertFalse(FeatureGate.chatSoundResponses());
             assertFalse(FeatureGate.chatTabComplete());
             assertFalse(FeatureGate.chatRosters());
-            assertFalse(FeatureGate.chatFilters(), "keiner der neuen Schalter greift in den Chat-Weg des Ausblendens ein");
+            assertFalse(FeatureGate.chatFilters(), "none of the new switches hooks into the chat path of hiding");
         });
     }
 
@@ -79,14 +79,14 @@ class ModConfigChatTab3Test {
         ChatSoundResponseCategory s = new ModConfig().chatTab.soundResponse;
         assertFalse(s.enabled);
         List<Field> types = booleans(ChatSoundResponseCategory.class);
-        assertEquals(16, types.size(), "Enabled und fuenfzehn Arten");
+        assertEquals(16, types.size(), "Enabled and fifteen types");
         for (Field f : types) {
             if (f.getName().equals("enabled")) continue;
-            assertTrue(f.getBoolean(s), "Art " + f.getName() + " steht von Haus aus an (SkyHannis Liste enthaelt alle)");
+            assertTrue(f.getBoolean(s), "Art " + f.getName() + " is on by default (SkyHanni's list contains all of them)");
         }
         assertTrue(s.anyType());
         withConfig(c -> {
-        }, () -> assertFalse(FeatureGate.chatSoundResponses(), "ohne Enabled tut keine Art etwas"));
+        }, () -> assertFalse(FeatureGate.chatSoundResponses(), "without Enabled no type does anything"));
         withConfig(c -> c.chatTab.soundResponse.enabled = true, () -> assertTrue(FeatureGate.chatSoundResponses()));
     }
 
@@ -150,7 +150,7 @@ class ModConfigChatTab3Test {
                 "\"onlyBestFriends\"", "\"knownFriends\"", "\"knownBestFriends\"", "\"knownGuildMembers\"", "\"catPurreow\"", "\"goat\""}) {
             assertTrue(json.contains(key), key);
         }
-        // Die Infotexte und die Akkordeons werden nicht gespeichert
+        // The info texts and the accordions are not saved
         assertFalse(json.contains("\"soundsFolder\""));
     }
 
@@ -191,8 +191,8 @@ class ModConfigChatTab3Test {
                         + "\"knownBestFriends\":null,\"knownGuildMembers\":[\"waytoolongtobeaname123\",\"Gus\"]}}}", ModConfig.class);
         ModConfig.repairChatTab(loaded);
         TabCompleteCategory t = loaded.chatTab.tabComplete;
-        assertEquals(List.of("Fred", "Frida"), t.knownFriends, "kein Doppeltes, keine falschen Namen, kein null");
-        assertEquals(List.of(), t.knownBestFriends, "eine fehlende Liste ist eine leere");
+        assertEquals(List.of("Fred", "Frida"), t.knownFriends, "no duplicates, no wrong names, no null");
+        assertEquals(List.of(), t.knownBestFriends, "a missing list is an empty one");
         assertEquals(List.of("Gus"), t.knownGuildMembers);
     }
 
@@ -211,13 +211,13 @@ class ModConfigChatTab3Test {
             assertTrue(FeatureGate.chatPeek());
             assertFalse(FeatureGate.chatFilters());
             assertFalse(FeatureGate.chatRosters());
-            assertEquals(baseline, FeatureGate.location(), "Peek Chat braucht den Ort nicht");
+            assertEquals(baseline, FeatureGate.location(), "Peek Chat does not need the location");
         });
-        withConfig(c -> c.chatTab.peekChat = 20, () -> assertFalse(FeatureGate.chatPeek(), "ein Wert unter 32 ist keine Taste"));
+        withConfig(c -> c.chatTab.peekChat = 20, () -> assertFalse(FeatureGate.chatPeek(), "a value below 32 is not a key"));
         withConfig(c -> c.chatTab.copyChat = true, () -> {
             assertTrue(FeatureGate.copyChat());
             assertFalse(FeatureGate.chatFilters());
-            assertEquals(baseline, FeatureGate.location(), "Copy Chat braucht den Ort nicht");
+            assertEquals(baseline, FeatureGate.location(), "Copy Chat does not need the location");
         });
     }
 
@@ -225,8 +225,8 @@ class ModConfigChatTab3Test {
     void currentChatDisplayNeedsThePlaceAndTheRosters() {
         withConfig(c -> c.chatTab.currentChatDisplay = true, () -> {
             assertTrue(FeatureGate.currentChatDisplay());
-            assertTrue(FeatureGate.chatRosters(), "die Zeile 'Party (3 members)' braucht die Party");
-            assertTrue(FeatureGate.location(), "der Kasten steht nur in SkyBlock");
+            assertTrue(FeatureGate.chatRosters(), "the line 'Party (3 members)' needs the party");
+            assertTrue(FeatureGate.location(), "the box is only shown in SkyBlock");
             assertFalse(FeatureGate.chatFilters());
             assertFalse(FeatureGate.chatTabComplete());
         });
@@ -235,7 +235,7 @@ class ModConfigChatTab3Test {
     @Test
     void soundResponsesAndTabCompleteNeedThePlace() {
         withConfig(c -> c.chatTab.soundResponse.enabled = true, () -> {
-            assertTrue(FeatureGate.location(), "Sound Responses gelten nur in SkyBlock");
+            assertTrue(FeatureGate.location(), "Sound Responses only apply in SkyBlock");
             assertFalse(FeatureGate.chatRosters());
         });
         List<Consumer<ModConfig>> any = List.of(c -> c.chatTab.tabComplete.warps = true, c -> c.chatTab.tabComplete.islandPlayers = true,
@@ -246,13 +246,13 @@ class ModConfigChatTab3Test {
         for (int i = 0; i < any.size(); i++) {
             int index = i;
             withConfig(any.get(i), () -> {
-                assertTrue(FeatureGate.chatTabComplete(), "Schalter " + index);
-                assertTrue(FeatureGate.chatRosters(), "Schalter " + index + " braucht die Listen");
-                assertTrue(FeatureGate.location(), "Schalter " + index + " gilt nur in SkyBlock");
-                assertFalse(FeatureGate.chatFilters(), "Schalter " + index);
+                assertTrue(FeatureGate.chatTabComplete(), "Switch " + index);
+                assertTrue(FeatureGate.chatRosters(), "Switch " + index + " needs the lists");
+                assertTrue(FeatureGate.location(), "Switch " + index + " only applies in SkyBlock");
+                assertFalse(FeatureGate.chatFilters(), "Switch " + index);
             });
         }
-        withConfig(c -> c.chatTab.tabComplete.onlyBestFriends = true, () -> assertFalse(FeatureGate.chatTabComplete(), "Only Best Friends allein tut nichts"));
+        withConfig(c -> c.chatTab.tabComplete.onlyBestFriends = true, () -> assertFalse(FeatureGate.chatTabComplete(), "Only Best Friends alone does nothing"));
     }
 
     @Test
@@ -264,8 +264,8 @@ class ModConfigChatTab3Test {
             assertEquals(0.01f, p.x());
             assertEquals(0.93f, p.y());
             assertEquals(1.0f, p.scale());
-            assertEquals(0.0f, p.alpha(), "ohne eigene Wahl kein Untergrund");
-            assertFalse(p.visible(), "ohne den Schalter steht er nie");
+            assertEquals(0.0f, p.alpha(), "no background without an own choice");
+            assertFalse(p.visible(), "without the switch it is never shown");
 
             p.setPosition(0.5f, 0.25f);
             p.setScale(2.0f);
@@ -275,7 +275,7 @@ class ModConfigChatTab3Test {
             assertEquals(2.0f, ModConfig.INSTANCE.chatTab.currentChatHudScale);
             assertEquals(0.5f, ModConfig.INSTANCE.chatTab.currentChatHudAlpha);
             p.setScale(9.0f);
-            assertEquals(3.0f, p.scale(), "die Grenze des Editors");
+            assertEquals(3.0f, p.scale(), "the editor's limit");
             p.setAlpha(7.0f);
             assertEquals(1.0f, p.alpha());
         });

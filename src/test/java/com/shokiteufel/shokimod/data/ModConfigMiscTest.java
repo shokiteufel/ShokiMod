@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Misc (2.4.16): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Werte. */
+/** Misc (2.4.16): off by default, saving and loading, a file from before, broken values. */
 class ModConfigMiscTest {
 
     @Test

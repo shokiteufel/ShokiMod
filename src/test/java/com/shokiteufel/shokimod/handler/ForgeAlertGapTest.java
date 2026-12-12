@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Forge > Alert gap (30.11.2026, Wunsch des Users: "der Alert soll nur 1x alle 20 Sekunden auftauchen können, damit man nicht 7x in Folge den Alert bekommt, wenn alles gerade
- * nacheinander fertig wird"): der Abstand zwischen zwei Meldungen, und dass das, was in der Wartezeit fällig wird, nicht verloren geht, sondern gemeinsam kommt.
+ * Forge > Alert gap (30.11.2026, requested by the user: "the alert should only be able to appear once every 20 seconds, so that you don't get the alert 7x in a row when everything
+ * is finishing one after another"): the gap between two messages, and that what comes due during the waiting time is not lost but arrives together.
  */
 class ForgeAlertGapTest {
 
@@ -39,7 +39,7 @@ class ForgeAlertGapTest {
         ForgeAlert.resetGapForTests();
     }
 
-    /** Sieben Plätze, jeder zwei Sekunden nach dem davor fertig, der erste nach einer Minute */
+    /** Seven slots, each finishing two seconds after the one before, the first after one minute */
     private static void sevenSlotsOneAfterTheOther() {
         List<Entry> entries = new ArrayList<>();
         for (int n = 1; n <= 7; n++) entries.add(new Entry(n, Kind.RUNNING, "Refined Diamond", 60 * SEC + (n - 1) * 2 * SEC, ""));
@@ -49,7 +49,7 @@ class ForgeAlertGapTest {
     private record Alert(long at, List<Meldung> list) {
     }
 
-    /** Fragt im Takt des Spiels (alle halbe Sekunde) und sammelt, was gemeldet wird */
+    /** Asks at the pace of the game (every half second) and collects what gets reported */
     private static List<Alert> run(long from, long to) {
         List<Alert> out = new ArrayList<>();
         for (long now = from; now <= to; now += STEP) {
@@ -65,7 +65,7 @@ class ForgeAlertGapTest {
         return n;
     }
 
-    // ------------------------------------------------------------------ der Abstand
+    // ------------------------------------------------------------------ the gap
 
     @Test
     void theGapDefaultsToTwentySeconds() {
@@ -88,8 +88,8 @@ class ForgeAlertGapTest {
 
     @Test
     void theGapIsOverWhenNothingWasShownYetOrNoGapIsSet() {
-        assertTrue(ForgeAlert.gapOver(T0, 0L, 20_000L), "noch nie gemeldet");
-        assertTrue(ForgeAlert.gapOver(T0, T0 - 1, 0L), "ohne Abstand");
+        assertTrue(ForgeAlert.gapOver(T0, 0L, 20_000L), "never reported yet");
+        assertTrue(ForgeAlert.gapOver(T0, T0 - 1, 0L), "without a gap");
     }
 
     @Test
@@ -104,16 +104,16 @@ class ForgeAlertGapTest {
         assertTrue(ForgeAlert.gapOver(T0 - 5_000L, T0, 20_000L));
     }
 
-    // ------------------------------------------------------------------ sieben Plätze nacheinander
+    // ------------------------------------------------------------------ seven slots one after another
 
     @Test
     void sevenSlotsFinishingOneAfterTheOtherGiveTwoAlertsNotSeven() {
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0, T0 + 120 * SEC);
-        assertEquals(2, alerts.size(), "mit 20 Sekunden Abstand: der erste, und die uebrigen gemeinsam");
-        assertEquals(T0 + 60 * SEC, alerts.get(0).at(), "der erste, sobald der erste Platz fertig ist");
+        assertEquals(2, alerts.size(), "with a 20 second gap: the first one, and the rest together");
+        assertEquals(T0 + 60 * SEC, alerts.get(0).at(), "the first one, as soon as the first slot is done");
         assertEquals(1, alerts.get(0).list().size());
-        assertEquals(T0 + 80 * SEC, alerts.get(1).at(), "die uebrigen, sobald der Abstand vorbei ist");
+        assertEquals(T0 + 80 * SEC, alerts.get(1).at(), "the rest, as soon as the gap is over");
         assertEquals(6, alerts.get(1).list().size());
     }
 
@@ -121,7 +121,7 @@ class ForgeAlertGapTest {
     void nothingIsLostWhileTheGapHoldsBack() {
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0, T0 + 120 * SEC);
-        assertEquals(7, messages(alerts), "alle sieben Plaetze werden gemeldet, nur gemeinsam");
+        assertEquals(7, messages(alerts), "all seven slots are reported, only together");
         for (Alert a : alerts) for (Meldung m : a.list()) assertEquals(Meldeart.FERTIG, m.art());
     }
 
@@ -143,7 +143,7 @@ class ForgeAlertGapTest {
 
     @Test
     void theGapStartsAgainAfterEveryAlert() {
-        // Drei Plätze, je 30 Sekunden nach dem davor: jeder liegt außerhalb des Abstands, also kommt jeder einzeln
+        // Three slots, each 30 seconds after the one before: each lies outside the gap, so each arrives individually
         List<Entry> entries = new ArrayList<>();
         for (int n = 1; n <= 3; n++) entries.add(new Entry(n, Kind.RUNNING, "Refined Diamond", 60 * SEC + (n - 1) * 30 * SEC, ""));
         ForgeTracker.processWindow(entries, true, T0);
@@ -160,7 +160,7 @@ class ForgeAlertGapTest {
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0, T0 + 200 * SEC);
         assertEquals(2, alerts.size());
-        assertEquals(T0 + 120 * SEC, alerts.get(1).at(), "60 Sekunden nach dem ersten");
+        assertEquals(T0 + 120 * SEC, alerts.get(1).at(), "60 seconds after the first");
         assertEquals(6, alerts.get(1).list().size());
     }
 
@@ -170,19 +170,19 @@ class ForgeAlertGapTest {
         ModConfig.INSTANCE.mining.forge.alertBeforeSeconds = 30;
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0, T0 + 140 * SEC);
-        // Die Vorwarnungen kommen 30 Sekunden vor jedem Ende; mit 20 Sekunden Abstand kommen nicht mehr als eine Meldung je 20 Sekunden
+        // The advance warnings come 30 seconds before each end; with a 20 second gap there is no more than one message per 20 seconds
         for (int i = 1; i < alerts.size(); i++) {
-            assertTrue(alerts.get(i).at() - alerts.get(i - 1).at() >= 20 * SEC, "Abstand zwischen Meldung " + (i - 1) + " und " + i);
+            assertTrue(alerts.get(i).at() - alerts.get(i - 1).at() >= 20 * SEC, "gap between message " + (i - 1) + " and " + i);
         }
-        assertTrue(alerts.size() < 7 * 2, "weniger als eine Meldung je Vorwarnung und je Ende");
+        assertTrue(alerts.size() < 7 * 2, "fewer than one message per advance warning and per end");
     }
 
     @Test
     void aCheckThatFindsNothingDoesNotStartTheGap() {
-        // Nichts fällig: dueNow gibt nichts zurück und setzt keinen Abstand - der erste Platz meldet sich im ersten Takt nach seinem Ende
+        // Nothing due: dueNow returns nothing and sets no gap - the first slot reports in the first tick after its end
         assertTrue(ForgeAlert.dueNow(T0).isEmpty());
         sevenSlotsOneAfterTheOther();
         List<Alert> alerts = run(T0 + 1, T0 + 61 * SEC);
-        assertEquals(T0 + 60 * SEC + 1, alerts.get(0).at(), "der erste kommt im ersten Takt nach dem Ende, ohne zu warten");
+        assertEquals(T0 + 60 * SEC + 1, alerts.get(0).at(), "the first one arrives in the first tick after the end, without waiting");
     }
 }

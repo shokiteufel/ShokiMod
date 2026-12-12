@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Corpse tracker mit eigener Uhr, eigenen Preisen und ohne Spiel (28.11.2026): Gewinn mit dem Schlüssel schon abgezogen, die Chatzeile erst nach der Wartezeit,
- * die Rettung des Schlüssels vor und nach der Strichzeile.
+ * The Corpse tracker with its own clock, its own prices and without the game (28.11.2026): profit with the key already deducted, the chat line only after the waiting time,
+ * the key rescue before and after the divider line.
  */
 class CorpseTrackerTest {
 
@@ -64,7 +64,7 @@ class CorpseTrackerTest {
         return ModConfig.INSTANCE.mining.corpseTracker;
     }
 
-    /** Einen ganzen Block lesen; die Strichzeile am Ende kommt zur Zeit {@code endAt} */
+    /** Read a whole block; the divider line at the end arrives at time {@code endAt} */
     private static void block(long endAt, String type, String... items) {
         CorpseTracker.onChatMessage(BAR, endAt - 100);
         CorpseTracker.onChatMessage("  " + type + " CORPSE LOOT!  ", endAt - 90);
@@ -80,17 +80,17 @@ class CorpseTrackerTest {
         block(T0, "UMBER", "Flawless Onyx Gemstone x3", "Enchanted Glacite x20");
         assertEquals(1, CorpseLedger.totalCorpses(cfg()));
         assertEquals(1, cfg().keysUsed.get("UMBER_KEY"));
-        // Beute 1.540.000 minus Schlüssel 3.000.000
+        // Loot 1,540,000 minus key 3,000,000
         assertEquals(-1_460_000.0, CorpseLedger.totalProfit(cfg()), 1e-6);
         assertEquals(-1_460_000.0, cfg().recent.get(0).profit, 1e-6);
-        assertTrue(gespeichert > 0, "der Stand wird gespeichert");
+        assertTrue(gespeichert > 0, "the state is saved");
     }
 
     @Test
     void theChatLineComesAfterTheWaitNotBefore() {
         block(T0, "UMBER", "Flawless Onyx Gemstone x3");
         CorpseTracker.tick(T0 + 100);
-        assertTrue(gezeigt.isEmpty(), "eine Rettung des Schluessels koennte noch kommen");
+        assertTrue(gezeigt.isEmpty(), "a key rescue could still come");
         CorpseTracker.tick(T0 + CorpseTracker.MESSAGE_DELAY_MS - 1);
         assertTrue(gezeigt.isEmpty());
         CorpseTracker.tick(T0 + CorpseTracker.MESSAGE_DELAY_MS);
@@ -98,7 +98,7 @@ class CorpseTrackerTest {
         assertEquals("UMBER", gezeigt.get(0).type());
         assertEquals(1_500_000.0 - 3_000_000.0, gezeigt.get(0).profit(), 1e-6);
         CorpseTracker.tick(T0 + 10_000);
-        assertEquals(1, gezeigt.size(), "nur einmal");
+        assertEquals(1, gezeigt.size(), "only once");
     }
 
     @Test
@@ -136,12 +136,12 @@ class CorpseTrackerTest {
         block(T0, "UMBER", "Flawless Onyx Gemstone x1");
         assertEquals(1, CorpseLedger.totalKeys(cfg()));
         CorpseTracker.onChatMessage(SAVED, T0 + 400);
-        assertEquals(0, CorpseLedger.totalKeys(cfg()), "der Schluessel ist aus dem Stand");
+        assertEquals(0, CorpseLedger.totalKeys(cfg()), "the key is gone from the state");
         assertEquals(1, cfg().keysSaved);
         assertEquals(500_000.0, CorpseLedger.totalProfit(cfg()), 1e-6);
         CorpseTracker.tick(T0 + CorpseTracker.MESSAGE_DELAY_MS);
         assertEquals(1, gezeigt.size());
-        assertTrue(gezeigt.get(0).keySaved(), "die Chatzeile nennt schon den richtigen Gewinn");
+        assertTrue(gezeigt.get(0).keySaved(), "the chat line already states the correct profit");
         assertEquals(500_000.0, gezeigt.get(0).profit(), 1e-6);
     }
 
@@ -177,7 +177,7 @@ class CorpseTrackerTest {
         block(T0, "UMBER", "Flawless Onyx Gemstone x1");
         CorpseTracker.onChatMessage(SAVED, T0 + 100);
         CorpseTracker.onChatMessage(SAVED, T0 + 200);
-        assertEquals(1, cfg().keysSaved, "die zweite Meldung findet keinen Schluessel mehr, den sie retten koennte");
+        assertEquals(1, cfg().keysSaved, "the second message no longer finds a key it could rescue");
     }
 
     @Test
@@ -192,7 +192,7 @@ class CorpseTrackerTest {
     @Test
     void withTheTrackerOffNothingIsReadOrCounted() {
         cfg().enabled = false;
-        // Der öffentliche Weg, wie der NetworkHandler ihn ruft
+        // The public path, the way NetworkHandler calls it
         for (String line : List.of(BAR, "UMBER CORPSE LOOT!", "Flawless Onyx Gemstone x1", BAR)) CorpseTracker.onChatMessage(line);
         assertEquals(0, CorpseLedger.totalCorpses(cfg()));
         assertEquals(0, gespeichert);
@@ -224,12 +224,12 @@ class CorpseTrackerTest {
         assertEquals(4, cfg().items.get("Flawless Onyx Gemstone").amount);
         assertEquals(2_020_000.0 - 6_000_000.0, CorpseLedger.totalProfit(cfg()), 1e-6);
         assertEquals(2, cfg().recent.size());
-        assertEquals(T0 + 30_000, cfg().recent.get(0).at, "die neueste vorn");
+        assertEquals(T0 + 30_000, cfg().recent.get(0).at, "the newest first");
     }
 
     @Test
     void theFirstItemPriceThatWorksIsTaken() {
-        // Eine Ware, die unter mehreren Kennungen laufen kann: die erste mit Preis zählt
+        // An item that can run under several IDs: the first one with a price counts
         CorpseTracker.idsFor = drop -> List.of("NO_SUCH_ID", "ENCHANTED_GLACITE");
         block(T0, "LAPIS", "Whatever x5");
         assertEquals("ENCHANTED_GLACITE", cfg().items.get("Whatever").id);
@@ -242,7 +242,7 @@ class CorpseTrackerTest {
         CorpseTracker.reset();
         assertEquals(0, CorpseLedger.totalCorpses(cfg()));
         CorpseTracker.tick(T0 + CorpseTracker.MESSAGE_DELAY_MS);
-        assertTrue(gezeigt.isEmpty(), "was nach dem Reset noch aussteht, kommt nicht mehr");
+        assertTrue(gezeigt.isEmpty(), "what is still pending after the reset no longer comes");
         assertFalse(CorpseLedger.summary(cfg(), 5).get(0).contains("corpses,"));
     }
 

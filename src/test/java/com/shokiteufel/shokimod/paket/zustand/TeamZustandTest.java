@@ -55,7 +55,7 @@ class TeamZustandTest {
 
         assertEquals("t2", teams.teamName("a"));
         assertEquals("2 a", teams.anzeige("a"));
-        // Aus dem alten Team ist es weg: Entfernen des alten Teams trifft es nicht mehr
+        // It is gone from the old team: removing the old team no longer affects it
         assertEquals(Set.of(), teams.entfernen("t1"));
         assertEquals("t2", teams.teamName("a"));
     }

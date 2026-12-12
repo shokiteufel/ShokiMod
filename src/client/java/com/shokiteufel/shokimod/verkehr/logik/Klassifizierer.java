@@ -286,7 +286,7 @@ public final class Klassifizierer {
 
     private static void eintragen(Class<?> typ, Function<Packet<?>, Teile> teile) {
         if (TABELLE.put(typ, teile) != null) {
-            throw new IllegalStateException("Paket doppelt eingeordnet: " + typ.getName());
+            throw new IllegalStateException("Packet classified twice: " + typ.getName());
         }
     }
 

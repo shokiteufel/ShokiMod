@@ -14,12 +14,12 @@ import static com.shokiteufel.shokimod.chat.ChatTestSupport.chat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Dungeon Filters (elf Arten) und Dungeon Boss Messages: je Art Beispielzeilen, der Ort (nur im Dungeon) und was bleibt. */
+/** Chat > Dungeon Filters (eleven kinds) and Dungeon Boss Messages: example lines per kind, the place (only in the dungeon) and what stays. */
 class DungeonChatFiltersTest {
 
     private static void kind(Consumer<ChatTabCategory> on, String[] hidden, String... kept) {
         assertChatHides(on, DUNGEON, hidden);
-        // Außerhalb des Dungeons (Hub) bleibt alles
+        // Outside the dungeon (Hub) everything stays
         for (String line : hidden) assertChatShows(on, HUB, line);
         assertChatShows(on, DUNGEON, kept);
     }
@@ -202,7 +202,7 @@ class DungeonChatFiltersTest {
                 "[BOSS] Wither King: You... again?",
                 "The Crystal withers your soul as you hold it in your hands!",
                 "It doesn't seem like that is supposed to go there.");
-        // Die Tür zum nächsten Raum und fremde Zeilen bleiben
+        // The door to the next room and unrelated lines stay
         assertChatShows(c -> c.dungeonBossMessages = true, DUNGEON,
                 "[BOSS] The Watcher: You have proven yourself. You may pass.",
                 "[NPC] Foo: hello", "[BOSS] Somebody: nothing");

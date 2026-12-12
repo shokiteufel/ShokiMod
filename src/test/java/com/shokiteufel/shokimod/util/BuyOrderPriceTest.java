@@ -9,10 +9,10 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Ein Kaufauftrag zählt nur, wenn auch jemand in die Aufträge verkauft - sonst Selbstherstellen oder Sofortkauf */
+/** A buy order only counts if someone also sells into the orders - otherwise crafting it yourself or instant buy */
 class BuyOrderPriceTest {
 
-    /** Ein Basar zum Hinschreiben: je Ware Auftrag, Sofortkauf, Wochenmenge, dazu die Rezepte */
+    /** A Bazaar to write down: per item order, instant buy, weekly volume, plus the recipes */
     private static final class Fake implements BuyOrderPrice.Market {
         private final Map<String, long[]> prices = new HashMap<>();
         private final Map<String, List<BuyOrderPrice.Craft>> crafts = new HashMap<>();
@@ -107,7 +107,7 @@ class BuyOrderPriceTest {
     void aRecipeThatNeedsItselfEnds() {
         Fake market = new Fake().ware("BLOCK", 7, 90, 0).ware("ITEM", 1, 10, 0).rezept("BLOCK", 1, "ITEM", 9).rezept("ITEM", 9, "BLOCK", 1);
 
-        // ITEM zählt mit seinem Sofortkauf, weil sein Rezept zurück auf BLOCK führt
+        // ITEM counts with its instant buy because its recipe leads back to BLOCK
         assertEquals(new BuyOrderPrice.Price(90, BuyOrderPrice.Via.OFFER), price(market, "BLOCK", 1));
     }
 

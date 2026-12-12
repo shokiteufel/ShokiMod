@@ -1,6 +1,6 @@
 package com.shokiteufel.shokimod.paket.zustand;
 
-/** Macht Anmelden und Zurücksetzen der Spiegel für Tests in anderen Paketen erreichbar (beides ist bewusst nicht öffentlich). */
+/** Makes registering and resetting the mirrors reachable for tests in other packages (both are deliberately not public). */
 public final class ZustandTestHilfe {
     private ZustandTestHilfe() {
     }

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Chat Tabs: von Haus aus aus, die Reiter der Leiste, speichern und laden, kaputte Dateien, und der 26.3-Schalter */
+/** Chat > Chat Tabs: off by default, the tabs of the bar, saving and loading, broken files, and the 26.3 switch */
 class ModConfigChatTabsTest {
 
     private static void withConfig(java.util.function.Consumer<ModConfig> change, Runnable then) {
@@ -87,7 +87,7 @@ class ModConfigChatTabsTest {
         assertFalse(again.chatTab.channelTabs.autoChatGuild);
         assertTrue(again.chatTab.channelTabs.autoChatAll);
         ModConfig old = ModConfig.GSON.fromJson("{\"chatTab\":{\"channelTabs\":{\"enabled\":true}}}", ModConfig.class);
-        assertTrue(old.chatTab.channelTabs.autoChatParty, "eine Datei von vorher bekommt die Vorgabe");
+        assertTrue(old.chatTab.channelTabs.autoChatParty, "a file from before gets the default");
         assertFalse(old.chatTab.channelTabs.autoChatAll);
     }
 
@@ -95,7 +95,7 @@ class ModConfigChatTabsTest {
     void theSwitchTurnsOnTheGateAndTheLocationReading() {
         withConfig(c -> c.chatTab.channelTabs.enabled = true, () -> {
             assertTrue(FeatureGate.chatTabs());
-            assertTrue(FeatureGate.location(), "das Gebiet (SkyBlock) kommt aus der Tab-Liste und der Seitenleiste: sie muessen mitgelesen werden");
+            assertTrue(FeatureGate.location(), "the area (SkyBlock) comes from the tab list and the sidebar: they have to be read");
         });
     }
 
@@ -110,7 +110,7 @@ class ModConfigChatTabsTest {
     @Test
     void theChatTabIsInTheListOfThe263Menu() throws NoSuchFieldException {
         Field chat = ModConfig.class.getField("chatTab");
-        assertTrue(Update263Scope.categoryFields().contains(chat), "die Unterkategorie verschwindet mit dem Reiter Chat");
+        assertTrue(Update263Scope.categoryFields().contains(chat), "the subcategory disappears along with the Chat tab");
     }
 
     @Test

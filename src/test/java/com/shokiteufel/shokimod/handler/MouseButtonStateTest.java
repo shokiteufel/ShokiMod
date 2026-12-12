@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shortcuts auf einer Maustaste (2.9.4): Der Stand der Tasten kommt aus dem Mixin ({@code MouseButtonStateMixin}), das das Spiel bei jedem Druck und Loslassen ruft.
+ * Shortcuts on a mouse button (2.9.4): the state of the buttons comes from the mixin ({@code MouseButtonStateMixin}), which the game calls on every press and release.
  */
 class MouseButtonStateTest {
 
@@ -38,7 +38,7 @@ class MouseButtonStateTest {
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_5, InputConstants.PRESS);
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_4, InputConstants.RELEASE);
         assertFalse(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_4));
-        assertTrue(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_5), "das Loslassen der einen trifft die andere nicht");
+        assertTrue(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_5), "releasing one does not affect the other");
         assertFalse(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_MIDDLE));
     }
 
@@ -57,10 +57,10 @@ class MouseButtonStateTest {
     @Test
     void aRepeatChangesNothing() {
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_MIDDLE, InputConstants.REPEAT);
-        assertFalse(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_MIDDLE), "ein Wiederholen ohne Druck macht keine Taste unten");
+        assertFalse(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_MIDDLE), "a repeat without a press does not put any button down");
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_MIDDLE, InputConstants.PRESS);
         MouseButtonState.onButton(InputConstants.MOUSE_BUTTON_MIDDLE, InputConstants.REPEAT);
-        assertTrue(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_MIDDLE), "und holt eine gedrueckte nicht herunter");
+        assertTrue(MouseButtonState.isDown(InputConstants.MOUSE_BUTTON_MIDDLE), "and does not bring a pressed one up");
     }
 
     @Test
@@ -70,7 +70,7 @@ class MouseButtonStateTest {
             assertFalse(MouseButtonState.isDown(button), "Taste " + button);
         }
         for (int button = InputConstants.MOUSE_BUTTON_LEFT; button <= InputConstants.MOUSE_BUTTON_8; button++) {
-            assertFalse(MouseButtonState.isDown(button), "kein Druck auf eine unbekannte Taste trifft die Taste " + button);
+            assertFalse(MouseButtonState.isDown(button), "no press on an unknown button hits button " + button);
         }
     }
 

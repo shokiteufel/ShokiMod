@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Stats tuning (2.10.16): Die Muster der Beschreibung sind die von SkyHanni ("Stat has: N points") und Skyblocker (dazu "Unassigned Points: N!!!"); der Wortlaut im Spiel ist hier nicht gesehen,
- * die Zeilen im Test sind aus den Mustern beider Mods gebaut. Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
+ * Stats tuning (2.10.16): the patterns of the description are those of SkyHanni ("Stat has: N points") and Skyblocker (plus "Unassigned Points: N!!!"); the wording in the game has not been seen here,
+ * the lines in the test are built from the patterns of both mods. Drawing needs the game and cannot be checked here.
  */
 class StatsTuningTest {
 
@@ -35,7 +35,7 @@ class StatsTuningTest {
     void theAssignedPointsAreReadFromTheStatLine() {
         Read read = StatsTuning.read(List.of("Health", "", "Stat has: 3 points", "", "Click to add!"));
         assertEquals(3, read.assigned());
-        assertEquals(-1, read.free(), "die Zeile der freien Punkte fehlt");
+        assertEquals(-1, read.free(), "the line with the free points is missing");
     }
 
     @Test
@@ -50,7 +50,7 @@ class StatsTuningTest {
         Read read = StatsTuning.read(List.of("Tune your stats.", "", "Unassigned Points: 5!!!"));
         assertEquals(5, read.free());
         assertEquals(-1, read.assigned());
-        assertEquals(12, StatsTuning.read(List.of("Unassigned Points: 12")).free(), "die Ausrufezeichen sind nicht noetig");
+        assertEquals(12, StatsTuning.read(List.of("Unassigned Points: 12")).free(), "the exclamation marks are not necessary");
     }
 
     @Test
@@ -66,7 +66,7 @@ class StatsTuningTest {
         assertEquals(Read.NONE, StatsTuning.read(List.of()));
         assertEquals(Read.NONE, StatsTuning.read(null));
         assertEquals(Read.NONE, StatsTuning.read(Arrays.asList(null, "Stat has: lots")));
-        assertEquals(Read.NONE, StatsTuning.read(List.of("This Stat has: 3 points")), "die Zeile faengt so an");
+        assertEquals(Read.NONE, StatsTuning.read(List.of("This Stat has: 3 points")), "this is how the line starts");
     }
 
     @Test
@@ -85,7 +85,7 @@ class StatsTuningTest {
         assertEquals("7", StatsTuning.textOf(7, false));
         assertEquals("999", StatsTuning.textOf(999, false));
         assertEquals("1500", StatsTuning.textOf(1500, false));
-        assertNull(StatsTuning.textOf(-1, true), "fehlt die Zahl, steht nichts da");
+        assertNull(StatsTuning.textOf(-1, true), "if the number is missing, nothing is shown");
     }
 
     @Test
@@ -108,17 +108,17 @@ class StatsTuningTest {
     @Test
     void eachNumberHasItsOwnSwitch() {
         Read both = new Read(3, 5);
-        assertEquals("3", StatsTuning.shown(both, true, true, false).text(), "die Punkte im Wert gehen vor");
+        assertEquals("3", StatsTuning.shown(both, true, true, false).text(), "the points in the value take precedence");
         assertEquals("5", StatsTuning.shown(both, false, true, false).text());
         assertEquals("3", StatsTuning.shown(both, true, false, false).text());
         assertNull(StatsTuning.shown(both, false, false, false));
-        assertNull(StatsTuning.shown(new Read(3, -1), false, true, false), "ohne die Zahl im Wert und ohne freie Punkte steht nichts da");
+        assertNull(StatsTuning.shown(new Read(3, -1), false, true, false), "without the number in the value and without free points nothing is shown");
     }
 
     @Test
     void aZeroInTheStatFallsThroughToTheFreePointsOfTheSameItem() {
         assertEquals("2", StatsTuning.shown(new Read(0, 2), true, true, false).text());
-        assertNull(StatsTuning.shown(new Read(0, -1), true, true, false), "Null ohne Show zero: leer");
+        assertNull(StatsTuning.shown(new Read(0, -1), true, true, false), "zero without Show zero: empty");
         assertEquals("0", StatsTuning.shown(new Read(0, -1), true, true, true).text());
     }
 

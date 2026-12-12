@@ -14,8 +14,8 @@ import java.util.function.UnaryOperator;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * HUD > Bold numbers in der Einkaufsliste: Menge und Preise fett, nur wenn der Aufrufer es über die neue Schrift-Funktion verlangt - ohne sie (und mit dem
- * Schalter aus) ist der Text Byte für Byte der alte.
+ * HUD > Bold numbers in the shopping list: amount and prices bold, only when the caller requests it via the new font function - without it (and with the
+ * switch off) the text is the old one byte for byte.
  */
 class ShoppingListTextBoldTest {
 

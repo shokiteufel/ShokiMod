@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Calendar real time: von Haus aus aus (24 Stunden an), speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Calendar real time: off by default (24 hours on), saving and loading, and - the important part - not a feature of the 26.3 transition */
 class ModConfigCalendarRealTimeTest {
 
     @Test
     void itIsOffFromTheStart() {
-        assertFalse(new ModConfig().inventory.calendarRealTime.enabled, "neue Funktionen sind von Haus aus aus");
+        assertFalse(new ModConfig().inventory.calendarRealTime.enabled, "new features are off by default");
     }
 
     @Test
@@ -48,12 +48,12 @@ class ModConfigCalendarRealTimeTest {
         assertFalse(loaded.inventory.calendarRealTime.enabled);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("calendarRealTime");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Calendar real time gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Calendar real time does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -64,7 +64,7 @@ class ModConfigCalendarRealTimeTest {
             c.inventory.calendarRealTime.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.calendarRealTime(), "mit dem 26.3-Schalter aus bleibt Calendar real time an");
+            assertTrue(FeatureGate.calendarRealTime(), "with the 26.3 switch off Calendar real time stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.calendarRealTime());
             c.inventory.calendarRealTime.enabled = false;

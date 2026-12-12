@@ -44,7 +44,7 @@ class RaumTabelleTest {
         RaumTabelle t = RaumTabelle.standard();
         RaumDaten altar = t.nachName("Altar");
         assertNotNull(altar);
-        assertEquals(3, altar.kacheln(), "Altar ist ein L aus drei Kacheln");
+        assertEquals(3, altar.kacheln(), "Altar is an L of three tiles");
         assertEquals(3, altar.kerne().length);
         for (int kern : altar.kerne()) assertEquals("Altar", t.nachKern(kern).name());
     }
@@ -79,9 +79,9 @@ class RaumTabelleTest {
         assertEquals(2, t.anzahlRaeume());
         assertEquals(3, t.nachKern(2).geheimnisse());
         assertEquals(RaumTyp.SELTEN, t.nachKern(1).typ());
-        assertEquals(RaumTyp.NORMAL, t.nachKern(7).typ(), "ohne Typ gilt normal");
+        assertEquals(RaumTyp.NORMAL, t.nachKern(7).typ(), "without a type it counts as normal");
         assertEquals(0, t.nachKern(7).kacheln());
-        assertFalse(t.nachKern(7).istUnbekannt(), "ein Eintrag mit Namen ist nicht 'Unknown'");
+        assertFalse(t.nachKern(7).istUnbekannt(), "an entry with a name is not 'Unknown'");
     }
 
     @Test

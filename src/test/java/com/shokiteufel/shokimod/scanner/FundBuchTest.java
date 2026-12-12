@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Drop-Zeilen und Funde zusammenführen (Chatzeile gegen Platz-Update), in beiden Reihenfolgen, und das Stash-Fenster. */
+/** Merging drop lines and finds (chat line against slot update), in both orders, and the stash window. */
 class FundBuchTest {
     private static final List<String> FLASH = List.of("ENCHANTMENT_FLASH_1", "ENCHANTMENT_ULTIMATE_FLASH_1");
 
@@ -23,15 +23,15 @@ class FundBuchTest {
     void theLineFirstAndTheInventoryWithinTheWindowCountsOnceWithItsExactId() {
         assertEquals(0, buch.dropZeile(FLASH, 1, 1_000L));
         assertEquals(1, buch.wartend());
-        assertEquals(1, buch.fund("ENCHANTMENT_ULTIMATE_FLASH_1", 1, 1_006L), "der Fund zaehlt, mit der Kennung aus dem Inventar");
-        assertEquals(0, buch.wartend(), "die Zeile ist belegt");
-        assertTrue(buch.takt(2_000L).isEmpty(), "nichts nachzutragen");
+        assertEquals(1, buch.fund("ENCHANTMENT_ULTIMATE_FLASH_1", 1, 1_006L), "the find counts, with the ID from the inventory");
+        assertEquals(0, buch.wartend(), "the line is claimed");
+        assertTrue(buch.takt(2_000L).isEmpty(), "nothing to backfill");
     }
 
     @Test
     void theInventoryFirstAndTheLineWithinTheLookBackNeedsNoRescue() {
         assertEquals(1, buch.fund("REVENANT_FLESH", 1, 1_000L));
-        assertEquals(1, buch.dropZeile(List.of("REVENANT_FLESH"), 1, 1_008L), "der Fund war zuerst");
+        assertEquals(1, buch.dropZeile(List.of("REVENANT_FLESH"), 1, 1_008L), "the find came first");
         assertEquals(0, buch.wartend());
         assertTrue(buch.takt(5_000L).isEmpty());
     }
@@ -39,7 +39,7 @@ class FundBuchTest {
     @Test
     void aLineWithoutAnyInventoryUpdateIsTakenFromTheChatAfterTheWindow() {
         buch.dropZeile(FLASH, 1, 1_000L);
-        assertTrue(buch.takt(1_019L).isEmpty(), "19 Pakete sind noch im Fenster");
+        assertTrue(buch.takt(1_019L).isEmpty(), "19 packets are still within the window");
         List<FundBuch.Rettung> r = buch.takt(1_020L);
         assertEquals(1, r.size());
         assertEquals(FLASH, r.get(0).ids());
@@ -51,64 +51,64 @@ class FundBuchTest {
     @Test
     void aLateInventoryUpdateAfterTheRescueDoesNotCountAgainAndWidensTheWindow() {
         buch.dropZeile(FLASH, 1, 1_000L);
-        buch.takt(1_030L); // nachgetragen
+        buch.takt(1_030L); // backfilled
         assertEquals(19, buch.fenster());
-        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 1_050L), "schon aus der Zeile gebucht");
-        assertEquals(50, buch.fenster(), "das Platz-Update kam 50 Pakete nach der Zeile: das Fenster waechst darauf");
+        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 1_050L), "already booked from the line");
+        assertEquals(50, buch.fenster(), "the slot update came 50 packets after the line: the window grows to match");
 
-        // die nächste Zeile wartet entsprechend länger
+        // the next line waits correspondingly longer
         buch.dropZeile(FLASH, 1, 2_000L);
         assertTrue(buch.takt(2_050L).isEmpty());
         assertEquals(1, buch.takt(2_051L).size());
     }
 
-    /** Mitschnitt Schiggy 08.11., "Clipped Wings": Platz-Update 84 Pakete nach der Zeile, mit festem Fenster 19/78 zählte der Drop doppelt. */
+    /** Schiggy capture 08.11., "Clipped Wings": slot update 84 packets after the line, with a fixed window of 19/78 the drop counted twice. */
     @Test
     void theMeasuredLongestDelayOf84PacketsIsPairedNotCountedTwice() {
         FundBuch echt = new FundBuch(com.shokiteufel.shokimod.paket.kern.Kern.DROP_FENSTER_STANDARD,
                 com.shokiteufel.shokimod.paket.kern.Kern.KLICK_FENSTER_STANDARD);
         echt.dropZeile(List.of("CLIPPED_WINGS"), 1, 1_000L);
-        assertTrue(echt.takt(1_084L).isEmpty(), "84 Pakete sind noch im Fenster");
-        assertEquals(1, echt.fund("CLIPPED_WINGS", 1, 1_084L), "der Fund belegt die Zeile und zaehlt einmal");
+        assertTrue(echt.takt(1_084L).isEmpty(), "84 packets are still within the window");
+        assertEquals(1, echt.fund("CLIPPED_WINGS", 1, 1_084L), "the find claims the line and counts once");
         assertEquals(0, echt.wartend());
 
-        // und kam das Update noch später, nach dem Nachtrag: gebucht ist gebucht
+        // and if the update came even later, after the backfill: what is booked is booked
         echt.dropZeile(List.of("CLIPPED_WINGS"), 1, 5_000L);
         assertEquals(1, echt.takt(5_085L).size(), "nachgetragen");
-        assertEquals(0, echt.fund("CLIPPED_WINGS", 1, 5_150L), "65 Pakete nach dem Nachtrag: schon gebucht");
+        assertEquals(0, echt.fund("CLIPPED_WINGS", 1, 5_150L), "65 packets after the backfill: already booked");
     }
 
-    /** Das Fenster lernt, aber die Aufbewahrung der Nachträge muss mitwachsen, sonst stoppt das Lernen bei {@code spaet}. */
+    /** The window learns, but the retention of the backfills has to grow with it, otherwise learning stops at {@code spaet}. */
     @Test
     void theKeepTimeOfARescueGrowsWithTheLearnedWindow() {
         buch.dropZeile(FLASH, 1, 1_000L);
-        buch.takt(1_030L); // nachgetragen
-        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 1_070L), "70 Pakete: noch in der Aufbewahrung von 78");
+        buch.takt(1_030L); // backfilled
+        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 1_070L), "70 packets: still within the retention of 78");
         assertEquals(70, buch.fenster());
 
-        // jetzt gilt doppelt so lange wie das Fenster: ein Update 130 Pakete nach der Zeile wird noch erkannt (mit festem 78 ging es verloren)
+        // now twice as long as the window applies: an update 130 packets after the line is still recognized (with a fixed 78 it was lost)
         buch.dropZeile(FLASH, 1, 2_000L);
-        buch.takt(2_071L); // nachgetragen
-        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 2_130L), "130 Pakete nach der Zeile: schon gebucht, nicht doppelt");
-        assertEquals(130, buch.fenster(), "das Fenster lernt weiter");
+        buch.takt(2_071L); // backfilled
+        assertEquals(0, buch.fund("ENCHANTMENT_FLASH_1", 1, 2_130L), "130 packets after the line: already booked, not twice");
+        assertEquals(130, buch.fenster(), "the window keeps learning");
     }
 
     private static final long SEKUNDE = 1_000_000_000L;
     private static final long T = 100 * SEKUNDE;
 
     /**
-     * Slayer, Mitschnitt 20.11. (Severed Hand): Der Zugang lag im Inventar, die Zeile "CRAZY RARE DROP!" kam 566 Pakete und gut eine Sekunde
-     * danach. Das Paketfenster (84) war lange zu, die Zeile fand ihren Fund nicht mehr, wartete vergeblich und wurde nachgetragen: zwei Severed Hands.
+     * Slayer, capture 20.11. (Severed Hand): The gain was in the inventory, the line "CRAZY RARE DROP!" came 566 packets and a good second
+     * later. The packet window (84) had long closed, the line no longer found its find, waited in vain and was backfilled: two Severed Hands.
      */
     @Test
     void aFindAFullSecondBeforeTheLineInADensePacketStreamStillCoversIt() {
         assertEquals(1, buch.fund("SEVERED_HAND", 1, 1_000L, T));
-        assertEquals(1, buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_566L, T + SEKUNDE), "566 Pakete, aber nur 1 s: der Fund belegt die Zeile");
+        assertEquals(1, buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_566L, T + SEKUNDE), "566 packets, but only 1 s: the find claims the line");
         assertEquals(0, buch.wartend());
-        assertTrue(buch.takt(1_700L, T + SEKUNDE + 200_000_000L).isEmpty(), "nichts nachzutragen");
+        assertTrue(buch.takt(1_700L, T + SEKUNDE + 200_000_000L).isEmpty(), "nothing to backfill");
     }
 
-    /** Vial of Venom, zweiter Mitschnitt 20.11.: 1.791 Pakete zwischen Fund und Zeile (Tarantula-Gebiet), unter zwei Sekunden. */
+    /** Vial of Venom, second capture 20.11.: 1,791 packets between find and line (Tarantula area), under two seconds. */
     @Test
     void theMeasured1791PacketsUnderTwoSecondsArePairedToo() {
         assertEquals(1, buch.fund("VIAL_OF_VENOM", 1, 5_000L, T));
@@ -119,34 +119,34 @@ class FundBuchTest {
     @Test
     void aLineWaitsForItsFindForTheTimeWindowNotJustThePacketWindow() {
         buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_000L, T);
-        assertTrue(buch.takt(1_566L, T + SEKUNDE).isEmpty(), "die Pakete sind um (566 > 19), die Zeit noch nicht: sie wartet weiter");
-        assertEquals(1, buch.fund("SEVERED_HAND", 1, 1_700L, T + 2 * SEKUNDE), "der Fund kommt nach 2 s: belegt die Zeile, zaehlt einmal");
+        assertTrue(buch.takt(1_566L, T + SEKUNDE).isEmpty(), "the packets are used up (566 > 19), the time is not yet: it keeps waiting");
+        assertEquals(1, buch.fund("SEVERED_HAND", 1, 1_700L, T + 2 * SEKUNDE), "the find comes after 2 s: claims the line, counts once");
         assertEquals(0, buch.wartend());
-        assertTrue(buch.takt(1_800L, T + 5 * SEKUNDE).isEmpty(), "nichts wurde nachgetragen");
+        assertTrue(buch.takt(1_800L, T + 5 * SEKUNDE).isEmpty(), "nothing was backfilled");
     }
 
     @Test
     void aLineIsOnlyRescuedWhenPacketsAndTimeAreBothUp() {
         buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_000L, T);
-        assertTrue(buch.takt(1_015L, T + 10 * SEKUNDE).isEmpty(), "viel Zeit, aber erst 15 Pakete (Fenster 19): wie bisher noch im Paketfenster");
-        assertTrue(buch.takt(1_600L, T + 2 * SEKUNDE).isEmpty(), "viele Pakete, aber erst 2 s");
+        assertTrue(buch.takt(1_015L, T + 10 * SEKUNDE).isEmpty(), "a lot of time, but only 15 packets (window 19): still within the packet window as before");
+        assertTrue(buch.takt(1_600L, T + 2 * SEKUNDE).isEmpty(), "many packets, but only 2 s");
         List<FundBuch.Rettung> r = buch.takt(1_600L, T + 3 * SEKUNDE + 1);
-        assertEquals(1, r.size(), "beides um: aus dem Chat nachgetragen");
+        assertEquals(1, r.size(), "both used up: backfilled from chat");
         assertEquals(0, buch.wartend());
     }
 
     @Test
     void aFindOlderThanBothWindowsIsForgottenAndCannotCoverALaterLine() {
         buch.fund("SEVERED_HAND", 1, 1_000L, T);
-        assertEquals(0, buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_600L, T + 4 * SEKUNDE), "4 s und 600 Pakete: ein anderer Drop");
+        assertEquals(0, buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_600L, T + 4 * SEKUNDE), "4 s and 600 packets: a different drop");
         assertEquals(1, buch.wartend());
     }
 
-    /** Ein Sack-Fund kommt aus einer Sammelmeldung ("Last 21s"); er bekommt keine Uhr und belegt keine spätere, unabhängige Zeile. */
+    /** A sack find comes from a summary message ("Last 21s"); it gets no clock and does not claim a later, independent line. */
     @Test
     void aFindWithoutAClockKeepsOnlyThePacketWindow() {
         buch.fund("ENCHANTED_STRING", 1, 1_000L, 0L);
-        assertEquals(0, buch.dropZeile(List.of("ENCHANTED_STRING"), 1, 1_200L, T + SEKUNDE), "200 Pakete, keine Uhr: vergessen");
+        assertEquals(0, buch.dropZeile(List.of("ENCHANTED_STRING"), 1, 1_200L, T + SEKUNDE), "200 packets, no clock: forgotten");
         assertEquals(1, buch.wartend());
     }
 
@@ -154,20 +154,20 @@ class FundBuchTest {
     void aRescueIsRememberedAsLongAsTwiceTheTimeWindowToo() {
         buch.dropZeile(List.of("SEVERED_HAND"), 1, 1_000L, T);
         assertEquals(1, buch.takt(1_600L, T + 4 * SEKUNDE).size(), "nachgetragen");
-        assertEquals(0, buch.fund("SEVERED_HAND", 1, 2_500L, T + 5 * SEKUNDE), "das Update kommt spaet: schon gebucht, nicht doppelt");
+        assertEquals(0, buch.fund("SEVERED_HAND", 1, 2_500L, T + 5 * SEKUNDE), "the update comes late: already booked, not twice");
     }
 
     @Test
     void anUnrelatedFindDoesNotCloseALine() {
         buch.dropZeile(FLASH, 1, 1_000L);
         assertEquals(3, buch.fund("ROTTEN_FLESH", 3, 1_004L));
-        assertEquals(1, buch.wartend(), "andere Ware belegt die Zeile nicht");
+        assertEquals(1, buch.wartend(), "a different item does not claim the line");
     }
 
     @Test
     void anOldUnmatchedFindIsForgottenAndCannotCoverALaterLine() {
         buch.fund("REVENANT_FLESH", 1, 1_000L);
-        assertEquals(0, buch.dropZeile(List.of("REVENANT_FLESH"), 1, 1_500L), "der Fund liegt weit ausserhalb des Rueckblicks");
+        assertEquals(0, buch.dropZeile(List.of("REVENANT_FLESH"), 1, 1_500L), "the find is far outside the lookback");
         assertEquals(1, buch.wartend());
     }
 
@@ -175,9 +175,9 @@ class FundBuchTest {
     void theAmountIsDrawnDownNotJustTicked() {
         buch.dropZeile(List.of("ENCHANTED_DIAMOND"), 3, 1_000L);
         assertEquals(2, buch.fund("ENCHANTED_DIAMOND", 2, 1_003L));
-        assertEquals(1, buch.wartend(), "ein Stueck der Zeile fehlt noch");
+        assertEquals(1, buch.wartend(), "one piece of the line is still missing");
         List<FundBuch.Rettung> r = buch.takt(1_100L);
-        assertEquals(1, r.get(0).menge(), "nachgetragen wird nur, was fehlt");
+        assertEquals(1, r.get(0).menge(), "only what is missing gets backfilled");
     }
 
     @Test
@@ -191,9 +191,9 @@ class FundBuchTest {
     @Test
     void theSackMessageBelongsToTheStashOnlyIfTheStashLineLiesInItsOwnWindow() {
         buch.stashZeile(100_000_000_000L);
-        assertTrue(buch.stashGehoert(103_000_000_000L, 5_000_000_000L), "die Meldung fasst die letzten 5 s zusammen, die Zeile liegt 3 s davor");
-        assertFalse(buch.stashGehoert(110_000_000_000L, 5_000_000_000L), "10 s danach, ausserhalb des Zeitraums der Meldung");
-        assertFalse(buch.stashGehoert(99_000_000_000L, 5_000_000_000L), "eine Meldung vor der Stash-Zeile kann den Stash nicht enthalten");
+        assertTrue(buch.stashGehoert(103_000_000_000L, 5_000_000_000L), "the message sums up the last 5 s, the line is 3 s before it");
+        assertFalse(buch.stashGehoert(110_000_000_000L, 5_000_000_000L), "10 s later, outside the period of the message");
+        assertFalse(buch.stashGehoert(99_000_000_000L, 5_000_000_000L), "a message before the stash line cannot contain the stash");
     }
 
     @Test

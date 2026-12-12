@@ -14,10 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Quick search: Namen säubern, die Liste mit höchstens sechs Plätzen, der Befehl, der Buchstabe und die Lage der Knöpfe */
+/** Quick search: cleaning names, the list with at most six slots, the command, the letter and the position of the buttons */
 class QuickSearchRulesTest {
 
-    // ------------------------------------------------------------------ Namen
+    // ------------------------------------------------------------------ Names
 
     @Test
     void aNameLosesColourCodesControlCharactersAndExtraSpace() {
@@ -30,7 +30,7 @@ class QuickSearchRulesTest {
     void aNameIsCutAtTheLimitWithoutATrailingSpace() {
         String name = "a".repeat(QuickSearchRules.MAX_NAME - 1) + " bbbb";
         String clean = QuickSearchRules.cleanName(name);
-        assertEquals("a".repeat(QuickSearchRules.MAX_NAME - 1), clean, "das Leerzeichen am Ende der Grenze faellt weg");
+        assertEquals("a".repeat(QuickSearchRules.MAX_NAME - 1), clean, "the space at the end of the limit is dropped");
         assertEquals(QuickSearchRules.MAX_NAME, QuickSearchRules.cleanName("x".repeat(100)).length());
     }
 
@@ -39,12 +39,12 @@ class QuickSearchRulesTest {
         assertEquals("bz glow /op me", QuickSearchRules.commandFor(Place.BAZAAR, "glow\n/op me"));
     }
 
-    // ------------------------------------------------------------------ Liste
+    // ------------------------------------------------------------------ List
 
     @Test
     void normalizeCleansDropsEmptyAndDuplicatesAndCutsAtSix() {
         List<String> in = new ArrayList<>(List.of("a", "A", "", "b", "  ", "c", "d", "e", "f", "g"));
-        assertEquals(List.of("a", "b", "c", "d", "e", "f"), QuickSearchRules.normalize(in), "die erste Schreibweise gilt, mehr als sechs gibt es nicht");
+        assertEquals(List.of("a", "b", "c", "d", "e", "f"), QuickSearchRules.normalize(in), "the first spelling applies, there are no more than six");
     }
 
     @Test
@@ -53,7 +53,7 @@ class QuickSearchRulesTest {
         List<String> out = QuickSearchRules.normalize(in);
         assertNotSame(in, out);
         out.add("b");
-        assertEquals(List.of("a"), in, "die Eingabe bleibt");
+        assertEquals(List.of("a"), in, "the input stays");
         assertTrue(QuickSearchRules.normalize(null).isEmpty());
     }
 
@@ -66,15 +66,15 @@ class QuickSearchRulesTest {
     @Test
     void addIgnoresAnEmptyNameADuplicateAndAFullList() {
         assertEquals(List.of("a"), QuickSearchRules.add(List.of("a"), "  "));
-        assertEquals(List.of("a"), QuickSearchRules.add(List.of("a"), "A"), "Gross und Klein egal");
+        assertEquals(List.of("a"), QuickSearchRules.add(List.of("a"), "A"), "case does not matter");
         List<String> full = List.of("a", "b", "c", "d", "e", "f");
-        assertEquals(full, QuickSearchRules.add(full, "g"), "sechs sind die Grenze");
+        assertEquals(full, QuickSearchRules.add(full, "g"), "six is the limit");
     }
 
     @Test
     void replaceChangesTheNameAtThatPlace() {
         assertEquals(List.of("a", "x", "c"), QuickSearchRules.replace(List.of("a", "b", "c"), 1, " x "));
-        assertEquals(List.of("glowstone"), QuickSearchRules.replace(List.of("Glowstone"), 0, "glowstone"), "dieselbe Stelle darf die Schreibweise aendern");
+        assertEquals(List.of("glowstone"), QuickSearchRules.replace(List.of("Glowstone"), 0, "glowstone"), "the same position may change the spelling");
     }
 
     @Test
@@ -102,12 +102,12 @@ class QuickSearchRulesTest {
         assertEquals(1, QuickSearchRules.shown(0));
         assertEquals(4, QuickSearchRules.shown(3));
         assertEquals(6, QuickSearchRules.shown(5));
-        assertEquals(6, QuickSearchRules.shown(6), "voll: kein Plus mehr");
+        assertEquals(6, QuickSearchRules.shown(6), "full: no more plus");
         assertEquals(6, QuickSearchRules.shown(9));
         assertEquals(1, QuickSearchRules.shown(-2));
     }
 
-    // ------------------------------------------------------------------ Suche
+    // ------------------------------------------------------------------ Search
 
     @Test
     void thePlaceDecidesTheCommand() {
@@ -132,7 +132,7 @@ class QuickSearchRulesTest {
         assertEquals("?", QuickSearchRules.letterOf(null));
     }
 
-    // ------------------------------------------------------------------ Lage
+    // ------------------------------------------------------------------ Position
 
     @Test
     void noButtonsMeansNoSpots() {
@@ -166,7 +166,7 @@ class QuickSearchRulesTest {
         int room = QuickSearchRules.SIZE + QuickSearchRules.GAP_ABOVE + QuickSearchRules.MARGIN;
         List<Spot> above = QuickSearchRules.layout(100, room, 400, 300, 2);
         assertEquals(100, above.get(0).x());
-        assertEquals(above.get(0).y(), above.get(1).y(), "eine Reihe");
+        assertEquals(above.get(0).y(), above.get(1).y(), "one row");
         assertEquals(QuickSearchRules.MARGIN, above.get(0).y());
     }
 
@@ -176,20 +176,20 @@ class QuickSearchRulesTest {
         List<Spot> side = QuickSearchRules.layout(100, room - 1, 400, 300, 3);
         int x = 100 - QuickSearchRules.GAP_SIDE - QuickSearchRules.SIZE;
         assertEquals(x, side.get(0).x());
-        assertEquals(x, side.get(2).x(), "eine Spalte");
-        assertEquals(room - 1, side.get(0).y(), "mit der Oberkante des Fensters");
+        assertEquals(x, side.get(2).x(), "one column");
+        assertEquals(room - 1, side.get(0).y(), "with the top edge of the window");
         assertEquals(side.get(0).y() + QuickSearchRules.SIZE + QuickSearchRules.GAP, side.get(1).y());
     }
 
     @Test
     void theRowStaysOnTheScreen() {
-        // Das Fenster steht ganz rechts: Die Reihe wird nach links geschoben, damit sie nicht über den Rand ragt
+        // The window is at the far right: the row is pushed to the left so that it does not stick out over the edge
         List<Spot> spots = QuickSearchRules.layout(390, 40, 400, 300, 6);
         assertEquals(400 - 118 - QuickSearchRules.MARGIN, spots.get(0).x());
-        // Ein Fenster links am Rand mit Spalte: nicht kleiner als der Rand
+        // A window at the left edge with a column: not smaller than the margin
         List<Spot> side = QuickSearchRules.layout(0, 5, 400, 300, 2);
         assertEquals(QuickSearchRules.MARGIN, side.get(0).x());
-        // Ganz oben: nicht über den Rand
+        // At the very top: not over the edge
         assertEquals(QuickSearchRules.MARGIN, QuickSearchRules.layout(100, 0, 400, 300, 2).get(0).y());
     }
 
@@ -197,6 +197,6 @@ class QuickSearchRulesTest {
     void theColumnStaysOnAShortScreen() {
         List<Spot> side = QuickSearchRules.layout(100, 10, 400, 60, 6);
         assertNotNull(side);
-        assertEquals(QuickSearchRules.MARGIN, side.get(0).y(), "bei 60 Punkten Hoehe passt die Spalte nicht tiefer als der Rand");
+        assertEquals(QuickSearchRules.MARGIN, side.get(0).y(), "at a height of 60 points the column does not fit lower than the margin");
     }
 }

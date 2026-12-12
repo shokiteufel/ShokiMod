@@ -2,7 +2,7 @@
   "name": "Coal Hollows",
   "setting": "coal",
   "world": "Crystal Hollows",
-  "note": "Kohle-Runde in den Crystal Hollows, aufgenommen im Spiel und beigesteuert fuer ShokiMod. Der letzte Punkt der Quelle ohne Koordinaten ist weggelassen.",
+  "note": "Coal route in the Crystal Hollows, recorded in game and contributed for ShokiMod. The last point of the source, which has no coordinates, is left out.",
   "points": [
     {"x":471,"y":54,"z":473,"r":0,"g":1,"b":0},
     {"x":463,"y":51,"z":471},{"x":461,"y":55,"z":474},{"x":455,"y":56,"z":469},{"x":453,"y":54,"z":466},

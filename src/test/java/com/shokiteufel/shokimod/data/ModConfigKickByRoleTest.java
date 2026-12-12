@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Guild / Party > Party > Kick by role: von Haus aus aus, eine Datei von vorher bekommt die Vorgabe, die Wahl wird gespeichert und geladen, die Tore und der Ort */
+/** Guild / Party > Party > Kick by role: off by default, a file from before gets the default, the choice is saved and loaded, the gates and the location */
 class ModConfigKickByRoleTest {
 
     @Test
@@ -17,7 +17,7 @@ class ModConfigKickByRoleTest {
         assertFalse(new ModConfig().guild.party.kickByRole);
         assertFalse(ModConfig.GSON.fromJson("{}", ModConfig.class).guild.party.kickByRole);
         ModConfig old = ModConfig.GSON.fromJson("{\"guild\":{\"party\":{\"showPanel\":true}}}", ModConfig.class);
-        assertTrue(old.guild.party.showPanel, "die anderen Werte der alten Datei bleiben");
+        assertTrue(old.guild.party.showPanel, "the other values of the old file stay");
         assertFalse(old.guild.party.kickByRole);
     }
 
@@ -40,7 +40,7 @@ class ModConfigKickByRoleTest {
             assertTrue(FeatureGate.partyKickByRole());
             assertTrue(FeatureGate.partyInfoApi());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.partyInfoApi(), "keine 26.3-Funktion: der 26.3-Schalter ruht sie nicht");
+            assertTrue(FeatureGate.partyInfoApi(), "not a 26.3 feature: the 26.3 switch does not make it dormant");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -52,7 +52,7 @@ class ModConfigKickByRoleTest {
         try {
             ModConfig.INSTANCE = new ModConfig();
             ModConfig.INSTANCE.guild.party.kickByRole = true;
-            assertTrue(FeatureGate.location(), "gefragt wird nur in SkyBlock - dafuer braucht die Mod den Ort");
+            assertTrue(FeatureGate.location(), "it only asks in SkyBlock - for that the mod needs the location");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -64,6 +64,6 @@ class ModConfigKickByRoleTest {
         assertNotNull(option);
         assertEquals("Kick by role", option.name());
         assertTrue(option.desc().contains("Hypixel Mod API"));
-        assertTrue(option.desc().length() <= 140, "Beschreibungen bleiben kurz: " + option.desc().length());
+        assertTrue(option.desc().length() <= 140, "descriptions stay short: " + option.desc().length());
     }
 }

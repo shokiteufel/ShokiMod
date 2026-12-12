@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4) > Player Messages: Die Zeile eines Spielers wird aus ihren Teilen neu gebaut. Jede Zeile steht im Test als Klartext UND mit Farbcodes (in der Normalform:
- * ein Code nur dort, wo sich der Stil ändert; ein Leerzeichen zwischen den Teilen hat keinen Stil und steht deshalb hinter einem {@code §r}).
+ * Chat (part 4) > Player Messages: a player's line is rebuilt from its parts. Each line appears in the test as plain text AND with colour codes (in normal form:
+ * a code only where the style changes; a space between the parts has no style and therefore comes after a {@code §r}).
  */
 class PlayerChatFormatterTest {
 
@@ -46,15 +46,15 @@ class PlayerChatFormatterTest {
     private static void assertFormat(String in, PlayerMessagesCategory c, String expectedLegacy, Place place) {
         StyledText out = format(in, c, place);
         assertNotNull(out, "veraendert: " + in);
-        assertEquals(StyledText.ofLegacy(expectedLegacy).plain(), out.plain(), "Klartext von: " + in);
-        assertEquals(normal(expectedLegacy), out.legacy(), "mit Farbcodes: " + in);
+        assertEquals(StyledText.ofLegacy(expectedLegacy).plain(), out.plain(), "plain text of: " + in);
+        assertEquals(normal(expectedLegacy), out.legacy(), "with colour codes: " + in);
     }
 
     private static void assertUnchanged(String in, PlayerMessagesCategory c) {
-        assertNull(format(in, c, HUB), "bleibt: " + in);
+        assertNull(format(in, c, HUB), "stays: " + in);
     }
 
-    // ---- die Teile und ihre Reihenfolge ----
+    // ---- the parts and their order ----
 
     @Test
     void theDefaultOrderOfSkyHanniLeavesAnOrdinaryLineAsItIs() {
@@ -66,20 +66,20 @@ class PlayerChatFormatterTest {
 
     @Test
     void thePartsComeInTheOrderOfTheSetting() {
-        // Emblem, Name, Stufe - mit einem Leerzeichen dazwischen
+        // Emblem, name, level - with a space in between
         assertFormat("§8[§6290§8] §d♫ §b[MVP§d+§b] lrg89§f: a", parts(MessagePart.EMBLEM, MessagePart.PLAYER_NAME, MessagePart.SKYBLOCK_LEVEL),
                 "§d♫§r §b[MVP§d+§b] lrg89§r §8[§6290§8]§f: a");
-        // Name vor der Stufe
+        // Name before the level
         assertFormat(RANKED, parts(MessagePart.PLAYER_NAME, MessagePart.SKYBLOCK_LEVEL), "§b[MVP§d+§b] lrg89§r §8[§6290§8]§f: a");
     }
 
     @Test
     void aPartThatIsNotInTheListIsHidden() {
-        // Ohne den Namen: nur die Stufe
+        // Without the name: only the level
         assertFormat(RANKED, parts(MessagePart.SKYBLOCK_LEVEL), "§8[§6290§8]§f: a");
-        // Ohne die Stufe: nur der Name
+        // Without the level: only the name
         assertFormat(RANKED, parts(MessagePart.PLAYER_NAME), "§b[MVP§d+§b] lrg89§f: a");
-        // Das Emblem fehlt in der Liste: es fällt weg
+        // The emblem is missing from the list: it is dropped
         assertFormat("§8[§6290§8] §d♫ §b[MVP§d+§b] lrg89§f: a", parts(MessagePart.SKYBLOCK_LEVEL, MessagePart.PLAYER_NAME), "§8[§6290§8]§r §b[MVP§d+§b] lrg89§f: a");
     }
 
@@ -89,7 +89,7 @@ class PlayerChatFormatterTest {
         }), "§8[§6290§8]§r §b[MVP§d+§b] lrg89§r §d♫§f: a");
     }
 
-    // ---- die Schalter ----
+    // ---- the switches ----
 
     @Test
     void hideLevelBracketsLeavesTheNumber() {
@@ -104,7 +104,7 @@ class PlayerChatFormatterTest {
     @Test
     void thePlayerRankHiderTakesTheRankAndMakesTheNameAqua() {
         assertFormat(RANKED, on(c -> c.playerRankHider = true), "§8[§6290§8]§r §blrg89§f: a");
-        // Ein Name ohne Rang wird ebenfalls aqua
+        // A name without a rank also turns aqua
         assertFormat("§8[§6290§8] §7nea89o§7: hello", on(c -> c.playerRankHider = true), "§8[§6290§8]§r §bnea89o§7: hello");
     }
 
@@ -132,13 +132,13 @@ class PlayerChatFormatterTest {
         }));
     }
 
-    // ---- Chat Filter und Same Chat Color ----
+    // ---- Chat Filter and Same Chat Color ----
 
     @Test
     void aMessageWithAWordOfTheBlockListIsGray() {
         PlayerMessagesCategory c = on(x -> x.chatFilter = true);
         assertFormat("§8[§6290§8] §b[MVP§d+§b] lrg89§f: free coins here", c, "§8[§6290§8]§r §b[MVP§d+§b] lrg89§7: free coins here");
-        // Ohne den Schalter bleibt sie, wie sie ist; eine harmlose Nachricht auch mit dem Schalter
+        // Without the switch it stays as it is; a harmless message does so even with the switch
         assertUnchanged("§8[§6290§8] §b[MVP§d+§b] lrg89§f: free coins here", on(x -> {
         }));
         assertUnchanged("§8[§6290§8] §b[MVP§d+§b] lrg89§f: good morning", c);
@@ -164,7 +164,7 @@ class PlayerChatFormatterTest {
         assertUnchanged("§2Guild > §b[MVP§d+§b] infave§f: free coins here", c);
     }
 
-    // ---- die anderen Chats ----
+    // ---- the other chats ----
 
     @Test
     void theCoopLine() {
@@ -186,7 +186,7 @@ class PlayerChatFormatterTest {
         assertUnchanged(line, on(c -> {
         }));
         assertFormat(line, parts(MessagePart.GUILD_RANK, MessagePart.PLAYER_NAME), "§2Guild > §e[Em]§r §b[MVP§d+§b] infave§f: CEMENT");
-        // Ohne den Gildenrang in der Liste fällt er weg
+        // Without the guild rank in the list it is dropped
         assertFormat(line, parts(MessagePart.PLAYER_NAME), "§2Guild > §b[MVP§d+§b] infave§f: CEMENT");
     }
 
@@ -209,19 +209,19 @@ class PlayerChatFormatterTest {
         assertFormat(line, on(c -> c.hideLevelBrackets = true), "§b209§r §b[MVP§d+§b] lrg89§r §7is holding§r §8[§5Heroic Aspect of the Void§8]");
     }
 
-    // ---- die Privatinsel ----
+    // ---- the private island ----
 
     @Test
     void theIslandPartsStandWhereTheOrderPutsThem() {
         Place island = new Place("Private Island").own("Me");
         assertFormat("§8[§6100§8] §d♫ §a[✌] §c[Buddy ツ] §b[MVP§d+§b] lrg89§f: hi", on(c -> {
         }), "§8[§6100§8]§r §c[Buddy ツ]§r §a[✌]§r §b[MVP§d+§b] lrg89§r §d♫§f: hi", island);
-        // Nur das Gast-Zeichen und der Name
+        // Only the guest symbol and the name
         assertFormat("§8[§6100§8] §d♫ §a[✌] §c[Buddy ツ] §b[MVP§d+§b] lrg89§f: hi", parts(MessagePart.PRIVATE_ISLAND_GUEST, MessagePart.PLAYER_NAME),
                 "§a[✌]§r §b[MVP§d+§b] lrg89§f: hi", island);
     }
 
-    // ---- Ironman und Fraktion aus der Tab-Liste ----
+    // ---- Ironman and faction from the tab list ----
 
     @Test
     void ironmanAndFactionComeFromTheTabList() {
@@ -236,10 +236,10 @@ class PlayerChatFormatterTest {
     @Test
     void withoutAnEntryInTheTabListThoseTwoPartsAreLeftOut() {
         assertNull(format(RANKED, parts(MessagePart.SKYBLOCK_LEVEL, MessagePart.PLAYER_NAME, MessagePart.MODE_IRONMAN, MessagePart.CRIMSON_FACTION), HUB),
-                "eine Zeile ohne diese Teile sieht aus wie vorher");
+                "a line without these parts looks as before");
     }
 
-    // ---- Klick und Text beim Zeigen ----
+    // ---- click and hover text ----
 
     @Test
     void clickAndHoverOfTheLineStayOnTheParts() {
@@ -251,16 +251,16 @@ class PlayerChatFormatterTest {
         assertNotNull(out);
         int withEvents = 0;
         for (StyledText.Run run : out.runs()) {
-            // Das Leerzeichen zwischen den Teilen und der Doppelpunkt sind neu und tragen nichts
+            // The space between the parts and the colon are new and carry nothing
             if (run.text().equals(" ") || run.text().equals(": ")) continue;
-            assertEquals(click, run.style().getClickEvent(), "Klick auf " + run.text());
-            assertEquals(hover, run.style().getHoverEvent(), "Hover auf " + run.text());
+            assertEquals(click, run.style().getClickEvent(), "click on " + run.text());
+            assertEquals(hover, run.style().getHoverEvent(), "hover on " + run.text());
             withEvents++;
         }
-        assertTrue(withEvents >= 5, "Teile mit Klick: " + withEvents);
+        assertTrue(withEvents >= 5, "parts with a click: " + withEvents);
     }
 
-    // ---- keine Spielerzeile ----
+    // ---- not a player line ----
 
     @Test
     void aLineThatIsNotPlayerChatIsNotTouched() {
@@ -270,7 +270,7 @@ class PlayerChatFormatterTest {
         }), HUB));
     }
 
-    // ---- der Rang-Verberger in Zeilen, die kein Spielerchat sind ----
+    // ---- the rank hider in lines that are not player chat ----
 
     private static void assertHidden(String in, String expectedLegacy) {
         StyledText out = PlayerChatFormatter.hideRanks(line(in));
@@ -282,22 +282,22 @@ class PlayerChatFormatterTest {
     @Test
     void theRankHiderTakesTheRankOutOfOtherLines() {
         assertHidden("§aFriend > §b[MVP§c+§b] Bob §ejoined.", "§aFriend > §bBob §ejoined.");
-        // Das Leerzeichen hinter dem Namen behält seine alte Farbe (grün) - man sieht es nicht
+        // The space after the name keeps its old colour (green) - you cannot see it
         assertHidden("§aFriend > §a[VIP] Alice §ejoined.", "§aFriend > §bAlice§a §ejoined.");
         assertHidden("§aFriend > §6[MVP§c++§6] Carl §ejoined.", "§aFriend > §bCarl§6 §ejoined.");
-        // Zwei Leerzeichen hinter dem Rang
+        // Two spaces after the rank
         assertHidden("§b[MVP§c+§b]  Bob §ejoined.", "§bBob §ejoined.");
-        // Mehrere in einer Zeile
+        // Several in one line
         assertHidden("§b[MVP§c+§b] Bob §eand §a[VIP] Alice", "§bBob §eand §bAlice");
     }
 
     @Test
     void theRankHiderLeavesWhatIsNotARankedName() {
-        // Nicht grün, aqua oder golden
+        // Not green, aqua or gold
         assertNull(PlayerChatFormatter.hideRanks(line("§c[MVP+] Bob §ejoined.")));
-        // Ein Name unter zwei Zeichen
+        // A name under two characters
         assertNull(PlayerChatFormatter.hideRanks(line("§b[MVP§c+§b] X §ejoined.")));
-        // Kein Rang von Hypixel
+        // Not a rank from Hypixel
         assertNull(PlayerChatFormatter.hideRanks(line("§b[YOUTUBE] Bob")));
         assertNull(PlayerChatFormatter.hideRanks(line("§aYou sold 5 items")));
     }
@@ -312,7 +312,7 @@ class PlayerChatFormatterTest {
         for (StyledText.Run run : out.runs()) assertEquals(click, run.style().getClickEvent(), run.text());
     }
 
-    // ---- die Sperrliste ----
+    // ---- the block list ----
 
     @Test
     void theBlockListMatchesTheKindsOfLinesItIsMeantFor() {

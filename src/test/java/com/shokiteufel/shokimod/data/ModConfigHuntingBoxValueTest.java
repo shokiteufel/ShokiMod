@@ -11,14 +11,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hunting Box value: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Hunting Box value: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigHuntingBoxValueTest {
 
     @Test
     void itIsOffFromTheStartWithTheChosenDefaults() {
         ModConfig.HuntingBoxValueCategory c = new ModConfig().inventory.sacks.huntingBoxValue;
-        assertFalse(c.enabled, "neue Funktionen sind von Haus aus aus");
-        assertTrue(c.tooltip, "ist die Funktion an, steht der Preis auch in der Beschreibung");
+        assertFalse(c.enabled, "new features are off by default");
+        assertTrue(c.tooltip, "if the feature is on, the price is also in the description");
         assertEquals(ModConfig.SackValueMode.INSTANT_SELL, c.mode);
         assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, c.position);
     }
@@ -58,12 +58,12 @@ class ModConfigHuntingBoxValueTest {
         assertEquals(ModConfig.ShopValuePosition.LEFT_OF_WINDOW, second.inventory.sacks.huntingBoxValue.position);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.SacksCategory.class.getField("huntingBoxValue");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Hunting Box value gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Hunting Box value does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -74,7 +74,7 @@ class ModConfigHuntingBoxValueTest {
             c.inventory.sacks.huntingBoxValue.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.huntingBoxValue(), "mit dem 26.3-Schalter aus bleibt Hunting Box value an");
+            assertTrue(FeatureGate.huntingBoxValue(), "with the 26.3 switch off, Hunting Box value stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.huntingBoxValue());
             c.inventory.sacks.huntingBoxValue.enabled = false;

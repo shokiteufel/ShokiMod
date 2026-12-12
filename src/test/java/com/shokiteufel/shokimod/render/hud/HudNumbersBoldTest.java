@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers, die reinen Teile: den Text fett machen (nach jedem Farbcode neu, denn der nimmt den Fettdruck weg), die Beträge in einer fertigen Zeile finden -
- * und dass der Wert selbst nie ein "§l" bekommt.
+ * HUD > Bold numbers, the pure parts: making the text bold (anew after every color code, because that removes bold), finding the amounts in a finished line -
+ * and that the value itself never gets a "§l".
  */
 class HudNumbersBoldTest {
 
@@ -30,7 +30,7 @@ class HudNumbersBoldTest {
 
     @Test
     void aColourCodeTakesTheBoldAwayAndSoItIsSetAgainBehindEveryCode() {
-        // "§l§6100k" wäre schlicht gold: der Farbcode kommt nach dem Fettdruck und löscht ihn
+        // "§l§6100k" would be plain gold: the color code comes after the bold and deletes it
         assertEquals("§f§l4", HudNumbers.bolden("§f4"));
         assertEquals("§6§l100k§7§l)", HudNumbers.bolden("§6100k§7)"));
         assertEquals("§6§l1§r§l2", HudNumbers.bolden("§61§r2"));
@@ -55,13 +55,13 @@ class HudNumbersBoldTest {
         assertEquals("§l§n5", HudNumbers.bolden("§n5"));
     }
 
-    // ---- Beträge in fertigen Zeilen ----
+    // ---- Amounts in finished lines ----
 
     @Test
     void theCoinsInBracketsOfEstimatedItemValueAreBold() {
         assertEquals("§7(§6§l150k§7)", HudNumbers.boldCoins("§7(§6150k§7)"));
         assertEquals("§7Base item: §6Hyperion §7(§6§l850M§7)", HudNumbers.boldCoins("§7Base item: §6Hyperion §7(§6850M§7)"),
-                "der Name steht auch in Gold, beginnt aber nicht mit einer Ziffer und bleibt schlicht");
+                "the name is also in gold, but does not start with a digit and stays plain");
         assertEquals("§7Enchantments: §6§l120M", HudNumbers.boldCoins("§7Enchantments: §6120M"));
         assertEquals(" §9Sharpness VI §7(§6§l150k§7)", HudNumbers.boldCoins(" §9Sharpness VI §7(§6150k§7)"));
     }
@@ -96,21 +96,21 @@ class HudNumbersBoldTest {
         assertNull(HudNumbers.boldCoins(null));
     }
 
-    // ---- der Schalter ----
+    // ---- the switch ----
 
     @Test
     void theSwitchDecidesAndTheValueItselfNeverHasABoldCode() {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            assertTrue(HudNumbers.bold(), "von Haus aus an");
+            assertTrue(HudNumbers.bold(), "on by default");
             assertEquals("§7(§6§l150k§7)", HudNumbers.styleCoins("§7(§6150k§7)"));
 
             ModConfig.INSTANCE.hud.boldNumbers = false;
             assertFalse(HudNumbers.bold());
-            assertEquals("§7(§6150k§7)", HudNumbers.styleCoins("§7(§6150k§7)"), "aus: Byte fuer Byte wie vorher");
+            assertEquals("§7(§6150k§7)", HudNumbers.styleCoins("§7(§6150k§7)"), "off: byte for byte as before");
 
-            // Die Werte selbst gehen auch als Klartext in Chat und Befehle: nie mit "§l", egal wie der Schalter steht
+            // The values themselves also go as plain text into chat and commands: never with "§l", no matter how the switch is set
             for (boolean on : new boolean[] {true, false}) {
                 ModConfig.INSTANCE.hud.boldNumbers = on;
                 assertEquals("1.2m", ItemValue.format(1_234_567));

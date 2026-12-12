@@ -26,40 +26,40 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Reiter UI & Visuals (nach Skyblocker): Reparatur einer Datei von vorher, was in der Datei steht, wie der Editor ihn liest - direkt nach Misc, vor ikohS, mit seiner einen
- * Unterkategorie (Input Calculator, dessen Schalter ModConfigInputCalculatorTest prüft).
+ * The UI & Visuals tab (after Skyblocker): repair of a file from before, what is in the file, how the editor reads it - directly after Misc, before ikohS, with its one
+ * subcategory (Input Calculator, whose switch ModConfigInputCalculatorTest checks).
  *
- * <p>Bis 2.5.13 stand hier auch "Skyblock Inventory Screen" mit "Show Equipment in Inventory" (2.5.7). Das ist auf Wunsch des Users entfernt (eine andere Mod macht es besser);
- * die Prüfungen dazu sind mit entfallen, und {@link #showEquipmentInInventoryIsGoneForGood} hält fest, dass nichts davon zurückblieb.
+ * <p>Up to 2.5.13 this also had "Skyblock Inventory Screen" with "Show Equipment in Inventory" (2.5.7). That was removed at the user's request (another mod does it better);
+ * the checks for it were dropped along with it, and {@link #showEquipmentInInventoryIsGoneForGood} records that nothing of it was left behind.
  */
 class ModConfigUiVisualsTest {
 
-    // ---- Einstellung ----
+    // ---- setting ----
 
     @Test
     void theCategoryHoldsTheCalculatorAndIsOffFromTheStart() {
         ModConfig c = new ModConfig();
         assertNotNull(c.uiVisuals);
         assertNotNull(c.uiVisuals.inputCalculator);
-        assertFalse(c.uiVisuals.inputCalculator.enabled, "alles Neue ist aus");
+        assertFalse(c.uiVisuals.inputCalculator.enabled, "everything new is off");
     }
 
     @Test
     void showEquipmentInInventoryIsGoneForGood() {
-        assertThrows(NoSuchFieldException.class, () -> ModConfig.UiVisualsCategory.class.getField("inventoryScreen"), "die Unterkategorie ist entfernt");
-        assertThrows(NoSuchMethodException.class, () -> FeatureGate.class.getMethod("equipmentInInventory"), "das Tor ist entfernt");
-        assertThrows(ClassNotFoundException.class, () -> Class.forName("com.shokiteufel.shokimod.equipment.EquipmentInventory"), "die Klassen sind entfernt");
-        assertThrows(ClassNotFoundException.class, () -> Class.forName("com.shokiteufel.shokimod.paket.mixin.InventoryEquipmentMixin"), "der Einsprung ist entfernt");
+        assertThrows(NoSuchFieldException.class, () -> ModConfig.UiVisualsCategory.class.getField("inventoryScreen"), "the subcategory is removed");
+        assertThrows(NoSuchMethodException.class, () -> FeatureGate.class.getMethod("equipmentInInventory"), "the gate is removed");
+        assertThrows(ClassNotFoundException.class, () -> Class.forName("com.shokiteufel.shokimod.equipment.EquipmentInventory"), "the classes are removed");
+        assertThrows(ClassNotFoundException.class, () -> Class.forName("com.shokiteufel.shokimod.paket.mixin.InventoryEquipmentMixin"), "the injection is removed");
     }
 
     @Test
     void theFileHoldsOnlyTheCalculatorAndNoInfoText() {
         JsonObject root = JsonParser.parseString(ModConfig.GSON.toJson(new ModConfig())).getAsJsonObject();
         JsonObject ui = root.getAsJsonObject("uiVisuals");
-        assertNotNull(ui, "uiVisuals steht in der Datei");
-        assertEquals(List.of("inputCalculator"), new ArrayList<>(ui.keySet()), "nur die Unterkategorie, kein Infotext");
+        assertNotNull(ui, "uiVisuals is in the file");
+        assertEquals(List.of("inputCalculator"), new ArrayList<>(ui.keySet()), "only the subcategory, no info text");
         JsonObject calculator = ui.getAsJsonObject("inputCalculator");
-        assertEquals(List.of("enabled"), new ArrayList<>(calculator.keySet()), "nur der Schalter");
+        assertEquals(List.of("enabled"), new ArrayList<>(calculator.keySet()), "only the switch");
         assertFalse(calculator.get("enabled").getAsBoolean());
     }
 
@@ -67,7 +67,7 @@ class ModConfigUiVisualsTest {
     void aFileFromBeforeKeepsTheDefaults() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"misc\":{\"shortenWarp\":true}}", ModConfig.class);
         ModConfig.repairUiVisuals(loaded);
-        assertTrue(loaded.misc.shortenWarp, "was in der Datei stand, bleibt");
+        assertTrue(loaded.misc.shortenWarp, "what was in the file stays");
         assertNotNull(loaded.uiVisuals);
         assertNotNull(loaded.uiVisuals.inputCalculator);
         assertFalse(loaded.uiVisuals.inputCalculator.enabled);
@@ -75,21 +75,21 @@ class ModConfigUiVisualsTest {
 
     @Test
     void aFileOfTheEquipmentTimeStillLoadsAndItsLeftoverIsIgnored() {
-        // Eine Datei von 2.5.7 bis 2.5.13 kennt noch "inventoryScreen": Gson überliest den Eintrag, der Rest der Datei bleibt, und der Schalter des Rechners wird nicht angefasst
+        // A file from 2.5.7 to 2.5.13 still knows "inventoryScreen": Gson skips the entry, the rest of the file stays, and the calculator's switch is not touched
         ModConfig loaded = assertDoesNotThrow(() -> ModConfig.GSON.fromJson(
                 "{\"misc\":{\"shortenWarp\":true},\"uiVisuals\":{\"inventoryScreen\":{\"showEquipment\":true},\"inputCalculator\":{\"enabled\":true}}}", ModConfig.class));
         ModConfig.repairUiVisuals(loaded);
-        assertTrue(loaded.misc.shortenWarp, "der Rest der Datei bleibt");
-        assertTrue(loaded.uiVisuals.inputCalculator.enabled, "ein eigenes Ja beim Rechner bleibt");
-        // Beim nächsten Speichern ist der alte Eintrag weg
+        assertTrue(loaded.misc.shortenWarp, "the rest of the file stays");
+        assertTrue(loaded.uiVisuals.inputCalculator.enabled, "an own Yes for the calculator stays");
+        // On the next save the old entry is gone
         JsonObject again = JsonParser.parseString(ModConfig.GSON.toJson(loaded)).getAsJsonObject().getAsJsonObject("uiVisuals");
-        assertFalse(again.has("inventoryScreen"), "der entfernte Eintrag wird nicht mehr geschrieben");
+        assertFalse(again.has("inventoryScreen"), "the removed entry is no longer written");
     }
 
     @Test
     void aNullCategoryInTheFileIsRepaired() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"uiVisuals\":null}", ModConfig.class);
-        assertNull(loaded.uiVisuals, "Gson uebernimmt das null: Der Editor bekaeme es, deshalb raeumt repairUiVisuals es weg");
+        assertNull(loaded.uiVisuals, "Gson takes over the null: the editor would get it, therefore repairUiVisuals removes it");
         ModConfig.repairUiVisuals(loaded);
         assertNotNull(loaded.uiVisuals);
         assertNotNull(loaded.uiVisuals.inputCalculator);
@@ -106,11 +106,11 @@ class ModConfigUiVisualsTest {
     void repairingKeepsAChoiceAndToleratesNull() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"uiVisuals\":{\"inputCalculator\":{\"enabled\":true}}}", ModConfig.class);
         ModConfig.repairUiVisuals(loaded);
-        assertTrue(loaded.uiVisuals.inputCalculator.enabled, "ein eigenes Ja bleibt");
+        assertTrue(loaded.uiVisuals.inputCalculator.enabled, "an own Yes stays");
         assertDoesNotThrow(() -> ModConfig.repairUiVisuals(null));
     }
 
-    // ---- Namen und Beschreibung (so, wie sie im Editor stehen) ----
+    // ---- names and description (as they appear in the editor) ----
 
     @Test
     void theNameAndTheDescriptionOfTheTabAreTheOnesAskedFor() throws NoSuchFieldException {
@@ -118,10 +118,10 @@ class ModConfigUiVisualsTest {
         assertNotNull(top);
         assertEquals("UI & Visuals", top.name());
         assertTrue(top.desc().contains("Idea from Skyblocker."), top.desc());
-        assertFalse(top.desc().toLowerCase().contains("equipment"), "der Reiter wirbt nicht mit einer entfernten Funktion: " + top.desc());
+        assertFalse(top.desc().toLowerCase().contains("equipment"), "the tab does not advertise a removed feature: " + top.desc());
     }
 
-    // ---- wie der Editor die Reiter liest ----
+    // ---- how the editor reads the tabs ----
 
     private static final class Ergebnis {
         LinkedHashMap<String, ? extends ProcessedCategory> kategorien;
@@ -163,7 +163,7 @@ class ModConfigUiVisualsTest {
 
     private static List<String> optionNames(ProcessedCategory category) {
         List<String> names = new ArrayList<>();
-        // Der Name ist ein StructuredText; sein toString() ist "MoulConfigText(text=Name)"
+        // The name is a StructuredText; its toString() is "MoulConfigText(text=Name)"
         for (ProcessedOption o : category.getOptions()) {
             String shown = String.valueOf(o.getName());
             names.add(shown.startsWith("MoulConfigText(text=") && shown.endsWith(")") ? shown.substring("MoulConfigText(text=".length(), shown.length() - 1) : shown);
@@ -190,57 +190,57 @@ class ModConfigUiVisualsTest {
         assertTrue(misc >= 0, "Misc");
         assertTrue(ui >= 0, "UI & Visuals");
         assertTrue(ikohS >= 0, "ikohS");
-        assertTrue(misc < ui && ui < ikohS, "Reihenfolge der Reiter (Misc " + misc + ", UI & Visuals " + ui + ", ikohS " + ikohS + "): " + e.kategorien.keySet());
+        assertTrue(misc < ui && ui < ikohS, "order of the tabs (Misc " + misc + ", UI & Visuals " + ui + ", ikohS " + ikohS + "): " + e.kategorien.keySet());
 
         ProcessedCategory miscCategory = nach(e, "ModConfig.misc");
         ProcessedCategory uiCategory = nach(e, "ModConfig.uiVisuals");
         assertNotNull(miscCategory);
         assertNotNull(uiCategory);
-        assertFalse(miscCategory.getIdentifier().equals(uiCategory.getParentCategoryId()), "ein eigener Reiter, nicht unter Misc");
+        assertFalse(miscCategory.getIdentifier().equals(uiCategory.getParentCategoryId()), "a tab of its own, not under Misc");
 
-        // Direkt hinter Misc und vor ikohS: Zwischen den dreien stehen nur Unterreiter von Misc beziehungsweise von UI & Visuals, kein anderer Reiter
+        // Directly after Misc and before ikohS: between the three there are only sub-tabs of Misc or of UI & Visuals, no other tab
         int i = 0;
         for (ProcessedCategory category : e.kategorien.values()) {
             if (i > misc && i < ui) {
-                assertEquals(miscCategory.getIdentifier(), category.getParentCategoryId(), "zwischen Misc und UI & Visuals steht nur ein Unterreiter von Misc: " + e.kategorien.keySet());
+                assertEquals(miscCategory.getIdentifier(), category.getParentCategoryId(), "between Misc and UI & Visuals there is only a sub-tab of Misc: " + e.kategorien.keySet());
             }
             if (i > ui && i < ikohS) {
-                assertEquals(uiCategory.getIdentifier(), category.getParentCategoryId(), "zwischen UI & Visuals und ikohS steht nur ein Unterreiter von UI & Visuals: " + e.kategorien.keySet());
+                assertEquals(uiCategory.getIdentifier(), category.getParentCategoryId(), "between UI & Visuals and ikohS there is only a sub-tab of UI & Visuals: " + e.kategorien.keySet());
             }
             i++;
         }
     }
 
     /**
-     * Seit 2.5.14 hat UI & Visuals genau eine Unterkategorie, den Input Calculator (2.5.8 bis 2.5.13: zwei, dazu Skyblock Inventory Screen). Die Zahl ist die der Anforderung von
-     * heute: Die entfernte Unterkategorie darf nirgends im Editor stehen, die übrige behält Infotext und einen Schalter, von Haus aus aus.
+     * Since 2.5.14 UI & Visuals has exactly one subcategory, the Input Calculator (2.5.8 to 2.5.13: two, plus Skyblock Inventory Screen). The number is that of today's
+     * requirement: the removed subcategory must not appear anywhere in the editor, the remaining one keeps the info text and one switch, off by default.
      */
     @Test
     void uiAndVisualsHasOneSubCategoryWithExactlyOneSwitch() {
         Ergebnis e = verarbeiten();
         ProcessedCategory ui = nach(e, "ModConfig.uiVisuals");
-        assertNotNull(ui, "der Reiter UI & Visuals");
-        assertNull(nach(e, "UiVisualsCategory.inventoryScreen"), "die Unterkategorie Skyblock Inventory Screen ist entfernt");
+        assertNotNull(ui, "the UI & Visuals tab");
+        assertNull(nach(e, "UiVisualsCategory.inventoryScreen"), "the Skyblock Inventory Screen subcategory is removed");
 
         int children = 0;
         for (ProcessedCategory category : e.kategorien.values()) {
             if (ui.getIdentifier().equals(category.getParentCategoryId())) children++;
         }
-        assertEquals(1, children, "eine Unterkategorie");
+        assertEquals(1, children, "one subcategory");
 
         ProcessedCategory calculator = nach(e, "UiVisualsCategory.inputCalculator");
-        assertNotNull(calculator, "die Unterkategorie Input Calculator");
-        assertEquals(ui.getIdentifier(), calculator.getParentCategoryId(), "haengt unter UI & Visuals");
+        assertNotNull(calculator, "the Input Calculator subcategory");
+        assertEquals(ui.getIdentifier(), calculator.getParentCategoryId(), "is under UI & Visuals");
         List<String> calculatorNames = optionNames(calculator);
-        assertEquals(List.of("Input Calculator", "Calculate in Number Signs"), calculatorNames, "Infotext und ein Schalter");
+        assertEquals(List.of("Input Calculator", "Calculate in Number Signs"), calculatorNames, "info text and one switch");
         ProcessedOption calculatorOption = calculator.getOptions().get(calculatorNames.indexOf("Calculate in Number Signs"));
         assertEquals("GuiOptionEditorBoolean", calculatorOption.getEditor().getClass().getSimpleName());
-        assertEquals(Boolean.FALSE, calculatorOption.get(), "von Haus aus aus");
+        assertEquals(Boolean.FALSE, calculatorOption.get(), "off by default");
 
-        assertEquals(List.of("UI & Visuals"), optionNames(ui), "im Reiter selbst nur der Infotext");
+        assertEquals(List.of("UI & Visuals"), optionNames(ui), "only the info text in the tab itself");
         for (ProcessedCategory category : e.kategorien.values()) {
             for (String name : optionNames(category)) {
-                assertFalse(name.contains("Show Equipment in Inventory"), "kein Schalter der entfernten Funktion: " + name);
+                assertFalse(name.contains("Show Equipment in Inventory"), "no switch of the removed feature: " + name);
             }
         }
     }

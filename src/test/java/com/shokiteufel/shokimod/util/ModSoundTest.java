@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Töne der Mod sind gekennzeichnet (28.11.2026): "die Sounds, die von ShokiMod kommen, sollen weiterhin abgespielt werden" - der Alarm aus dem Biss-Ton und die
- * Lautstärke-Einstellung müssen sie von denen des Servers unterscheiden können.
+ * The mod's sounds are marked (28.11.2026): "the sounds that come from ShokiMod should still be played" - the alarm from the bite sound and the
+ * volume setting must be able to tell them apart from the server's.
  */
 class ModSoundTest {
 
@@ -23,7 +23,7 @@ class ModSoundTest {
         boolean[] seen = new boolean[1];
         ModSound.run(() -> seen[0] = ModSound.active());
         assertTrue(seen[0]);
-        assertFalse(ModSound.active(), "danach wieder frei");
+        assertFalse(ModSound.active(), "free again afterwards");
     }
 
     @Test
@@ -34,7 +34,7 @@ class ModSoundTest {
             });
             afterInner[0] = ModSound.active();
         });
-        assertTrue(afterInner[0], "der aeussere Ton klingt noch");
+        assertTrue(afterInner[0], "the outer sound is still playing");
         assertFalse(ModSound.active());
     }
 
@@ -43,7 +43,7 @@ class ModSoundTest {
         assertThrows(IllegalStateException.class, () -> ModSound.run(() -> {
             throw new IllegalStateException("kaputt");
         }));
-        assertFalse(ModSound.active(), "sonst waeren alle spaeteren Toene des Servers als eigene gekennzeichnet");
+        assertFalse(ModSound.active(), "otherwise all later sounds of the server would be marked as the mod's own");
     }
 
     @Test
@@ -58,6 +58,6 @@ class ModSoundTest {
                 Thread.currentThread().interrupt();
             }
         });
-        assertEquals(false, other[0], "ein anderer Faden sieht die Marke nicht");
+        assertEquals(false, other[0], "another thread does not see the mark");
     }
 }

@@ -14,7 +14,7 @@ import static com.shokiteufel.shokimod.chat.Chat2Support.normal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Chat > Compact Enchanting Rewards: die Beispielzeilen von SkyHanni, die Folge Anspruch - Belohnungen - Pause, und was ohne offenen Experimentation Table gilt. */
+/** Chat > Compact Enchanting Rewards: SkyHanni's example lines, the sequence claim - rewards - pause, and what applies without an open Experimentation Table. */
 class CompactExperimentRewardsTest {
 
     private static final String CLAIM = "§eYou claimed the §r§dUltrasequencer §r§erewards!";
@@ -38,11 +38,11 @@ class CompactExperimentRewardsTest {
         assertKind(ChatVerdict.Kind.REPLACE, v, "100 ms after the last reward");
         assertEquals(1, v.lines().size());
         assertEquals(normal("§eYou claimed the §dUltrasequencer §erewards!"), v.lines().get(0).legacyText());
-        // Die Belohnungen stehen beim Zeigen
+        // The rewards are shown on hover
         HoverEvent hover = StyledText.of(v.lines().get(0).component()).firstHover();
         assertEquals("+600k Enchanting Exp\n+Thunderlord V", ((HoverEvent.ShowText) hover).value().getString());
         assertEquals(normal("§8+§3600k Enchanting Exp\n§8+§aThunderlord V"), StyledText.of(((HoverEvent.ShowText) hover).value()).legacy());
-        // Danach ist alles vergessen
+        // After that everything is forgotten
         assertKind(ChatVerdict.Kind.SHOW, run.poll(5000), "nothing left");
         assertKind(ChatVerdict.Kind.SHOW, run.line(XP), "a reward line without a claim stays");
     }

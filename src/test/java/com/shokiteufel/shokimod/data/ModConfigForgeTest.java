@@ -10,10 +10,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Forge wohnt seit 2.2.3 unter Mining > Forge und ist von Haus aus aus; alte Dateien mit der eigenen Kategorie ziehen mit um. */
+/** Since 2.2.3 the Forge lives under Mining > Forge and is off by default; old files with its own category move along. */
 class ModConfigForgeTest {
 
-    /** So sah die Datei bis 2.2.2 aus: die Forge als eigene Kategorie, von Haus aus an, mit einem laufenden Stück in Platz 2 */
+    /** This is what the file looked like up to 2.2.2: the Forge as its own category, on by default, with a running item in slot 2 */
     private static final String ALT = """
             {"forge":{"enabled":true,"showHud":true,"slots":5,
               "slotData":[{"state":"EMPTY","item":"","finishAt":0},
@@ -28,27 +28,27 @@ class ModConfigForgeTest {
         assertFalse(fresh.mining.forge.enabled);
         assertFalse(fresh.mining.forge.alert);
         assertFalse(fresh.mining.forge.onlyShortly);
-        assertTrue(fresh.mining.forge.showHud, "mit 'Enabled' zusammen soll der Kasten da sein");
-        assertNull(fresh.forge, "die alte Kategorie gibt es nicht mehr");
+        assertTrue(fresh.mining.forge.showHud, "together with 'Enabled' the box should be there");
+        assertNull(fresh.forge, "the old category no longer exists");
     }
 
     @Test
     void anOldFileMovesItsForgeUnderMiningAndSwitchesItOff() {
         ModConfig loaded = ModConfig.GSON.fromJson(ALT, ModConfig.class);
-        assertNotNull(loaded.forge, "das alte Feld wird noch gelesen");
+        assertNotNull(loaded.forge, "the old field is still read");
 
         assertTrue(ModConfig.migrateForge(loaded));
 
         assertNull(loaded.forge);
         ForgeCategory forge = loaded.mining.forge;
-        assertFalse(forge.enabled, "von Haus aus an war es, jetzt ist es aus - wer es will, schaltet es ein");
+        assertFalse(forge.enabled, "it was on by default, now it is off - whoever wants it switches it on");
         assertEquals(5, forge.slots);
         assertEquals(0.4f, forge.hudX);
         assertEquals(1.5f, forge.hudScale);
         assertEquals("Refined Diamond", forge.slotData.get(1).item);
         assertEquals(1794225000000L, forge.slotData.get(1).finishAt);
 
-        assertFalse(ModConfig.migrateForge(loaded), "ein zweiter Lauf findet nichts mehr");
+        assertFalse(ModConfig.migrateForge(loaded), "a second run finds nothing more");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ModConfigForgeTest {
         ModConfig loaded = ModConfig.GSON.fromJson(ALT, ModConfig.class);
         ModConfig.migrateForge(loaded);
         JsonObject json = ModConfig.GSON.toJsonTree(loaded).getAsJsonObject();
-        assertFalse(json.has("forge"), "oben steht nichts mehr");
+        assertFalse(json.has("forge"), "nothing is left at the top");
         assertTrue(json.getAsJsonObject("mining").has("forge"));
     }
 
@@ -78,8 +78,8 @@ class ModConfigForgeTest {
         c.idleSeconds = 60;
         assertTrue(ModConfig.migrateSkillXpIdle(c));
         assertEquals(30, c.idleSeconds);
-        assertFalse(ModConfig.migrateSkillXpIdle(c), "ein zweiter Lauf aendert nichts mehr");
-        c.idleSeconds = 60;   // jetzt bewusst auf 60 gestellt: bleibt
+        assertFalse(ModConfig.migrateSkillXpIdle(c), "a second run changes nothing more");
+        c.idleSeconds = 60;   // now deliberately set to 60: stays
         assertFalse(ModConfig.migrateSkillXpIdle(c));
         assertEquals(60, c.idleSeconds);
     }
@@ -106,29 +106,29 @@ class ModConfigForgeTest {
 
         assertEquals(7, forge.slots);
         assertEquals(1, forge.shortlyMinutes);
-        assertEquals(600, forge.alertBeforeSeconds, "hoechstens zehn Minuten");
+        assertEquals(600, forge.alertBeforeSeconds, "at most ten minutes");
         assertEquals(BannerDesign.ALERT_BAND, forge.bannerDesign);
         assertEquals("", forge.soundFile);
         assertEquals(7, forge.slotData.size());
 
         forge.alertBeforeSeconds = 2;
         ModConfig.clampForge(forge);
-        assertEquals(10, forge.alertBeforeSeconds, "mindestens zehn Sekunden");
+        assertEquals(10, forge.alertBeforeSeconds, "at least ten seconds");
     }
 
-    // ------------------------------------------------------------ Vorwarnung in Sekunden (2.4.8)
+    // ------------------------------------------------------------ advance warning in seconds (2.4.8)
 
     @Test
     void theWarningWasInMinutesBeforeAndMovesToSeconds() {
         ForgeCategory forge = ModConfig.GSON.fromJson("{\"alertBeforeMinutes\":3}", ForgeCategory.class);
-        assertEquals(3, forge.alertBeforeMinutes, "das alte Feld wird noch gelesen");
+        assertEquals(3, forge.alertBeforeMinutes, "the old field is still read");
 
         assertTrue(ModConfig.migrateForgeAlert(forge));
 
         assertNull(forge.alertBeforeMinutes);
         assertTrue(forge.alertEarly);
         assertEquals(180, forge.alertBeforeSeconds);
-        assertFalse(ModConfig.migrateForgeAlert(forge), "ein zweiter Lauf findet nichts mehr");
+        assertFalse(ModConfig.migrateForgeAlert(forge), "a second run finds nothing more");
     }
 
     @Test
@@ -136,7 +136,7 @@ class ModConfigForgeTest {
         ForgeCategory forge = ModConfig.GSON.fromJson("{\"alertBeforeMinutes\":0}", ForgeCategory.class);
         assertTrue(ModConfig.migrateForgeAlert(forge));
         assertFalse(forge.alertEarly);
-        assertEquals(60, forge.alertBeforeSeconds, "die Sekunden bleiben, falls die Vorwarnung wieder eingeschaltet wird");
+        assertEquals(60, forge.alertBeforeSeconds, "the seconds stay in case the advance warning is switched on again");
     }
 
     @Test
@@ -160,7 +160,7 @@ class ModConfigForgeTest {
         ForgeCategory forge = ModConfig.GSON.fromJson("{\"alertBeforeMinutes\":2}", ForgeCategory.class);
         ModConfig.migrateForgeAlert(forge);
         JsonObject json = ModConfig.GSON.toJsonTree(forge).getAsJsonObject();
-        assertFalse(json.has("alertBeforeMinutes"), "ein leeres Feld wird nicht gespeichert");
+        assertFalse(json.has("alertBeforeMinutes"), "an empty field is not saved");
         assertEquals(120, json.get("alertBeforeSeconds").getAsInt());
     }
 

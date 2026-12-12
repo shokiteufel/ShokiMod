@@ -14,15 +14,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chocolate Factory stats (2.10.17): Die Zeilen der Beschreibungen sind die Beispiele aus SkyHannis Mustern ("REGEX-TEST"), ohne Farbcodes; der Wortlaut im Spiel ist hier nicht gesehen.
- * Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
+ * Chocolate Factory stats (2.10.17): the description lines are the examples from SkyHanni's patterns ("REGEX-TEST"), without color codes; the wording in the game has not been seen here.
+ * Drawing needs the game and cannot be tested here.
  */
 class ChocolateFactoryStatsTest {
 
     private static final long NOW = 1_000_000_000_000L;
     private static final Window F = Window.FACTORY;
 
-    // ---- Fenster
+    // ---- windows
 
     @Test
     void theWindowsAreToldApartByTheirTitle() {
@@ -36,7 +36,7 @@ class ChocolateFactoryStatsTest {
         assertEquals(Window.NONE, ChocolateFactoryStats.windowOf(null));
     }
 
-    // ---- Zahlen und Zeiten
+    // ---- numbers and times
 
     @Test
     void amountsWithSuffixesAreRead() {
@@ -61,7 +61,7 @@ class ChocolateFactoryStatsTest {
         assertEquals(-1L, ChocolateFactoryStats.parseDuration(null));
     }
 
-    // ---- Plätze lesen
+    // ---- reading slots
 
     @Test
     void theChocolateItemGivesTheAmountTheProductionAndTheAllTime() {
@@ -111,7 +111,7 @@ class ChocolateFactoryStatsTest {
         ChocolateFactoryStats.apply(d, F, "Leaderboard", List.of("You are #114", "You are in the top 5.06% of players!"), NOW);
         ChocolateFactoryStats.apply(d, F, "Leaderboard", List.of("You are #5,139 in all-time Chocolate."), NOW);
         assertEquals(5_139, d.leaderboard);
-        assertEquals(-1.0, d.percentile, "ohne Zeile kein Prozentsatz");
+        assertEquals(-1.0, d.percentile, "no line, no percentage");
     }
 
     @Test
@@ -124,7 +124,7 @@ class ChocolateFactoryStatsTest {
         assertEquals(NOW + (59 * 60 + 58) * 1000L, d.towerEndsAt);
         assertEquals(NOW + (7 * 3600 + 59 * 60 + 58) * 1000L, d.towerNextAt);
         ChocolateFactoryStats.apply(d, F, "Time Tower III", List.of("Charges: 2/3", "Status: INACTIVE", "Next Charge: 7h"), NOW);
-        assertEquals(0L, d.towerEndsAt, "nicht mehr aktiv");
+        assertEquals(0L, d.towerEndsAt, "no longer active");
     }
 
     @Test
@@ -159,7 +159,7 @@ class ChocolateFactoryStatsTest {
         ChocolateFactoryStats.apply(d, F, "Rabbit Hitman", List.of("Available eggs: 3", "Purchased slots: 28/28", "Slot cooldown: 8m 6s", "All slots in: 8h 8m 6s"), NOW);
         ChocolateFactoryStats.apply(d, F, "Rabbit Hitman", List.of("Available eggs: 4", "Purchased slots: 28/28"), NOW + 1000);
         assertEquals(4, d.eggs);
-        assertEquals(0L, d.slotCooldownAt, "die Zeile fehlt, der Zeitgeber ist abgelaufen");
+        assertEquals(0L, d.slotCooldownAt, "the line is missing, the timer has expired");
         assertEquals(0L, d.allSlotsAt);
     }
 
@@ -169,7 +169,7 @@ class ChocolateFactoryStatsTest {
         ChocolateFactoryStats.apply(d, F, "Rabbit Hitman", List.of("Available eggs: 3", "Purchased slots: 28/28", "Slot cooldown: 8m 6s"), NOW);
         ChocolateFactoryStats.apply(d, Window.HITMAN, "Rabbit Hitman", List.of("Available eggs: 5", "Purchased slots: 1/9"), NOW + 1000);
         assertEquals(5, d.eggs);
-        assertEquals(28, d.purchased, "die gekauften Plaetze liest nur das Hauptfenster");
+        assertEquals(28, d.purchased, "only the main window reads the purchased slots");
         assertEquals(NOW + (8 * 60 + 6) * 1000L, d.slotCooldownAt);
     }
 
@@ -183,7 +183,7 @@ class ChocolateFactoryStatsTest {
         Data t = new Data();
         assertTrue(ChocolateFactoryStats.apply(t, F, "Time Tower II", List.of("charges: 1/3", "Status: Active 10m", "next charge: 2h"), NOW));
         assertEquals(1, t.towerCharges);
-        assertEquals(NOW + 600_000L, t.towerEndsAt, "auch klein geschriebenes Active zaehlt");
+        assertEquals(NOW + 600_000L, t.towerEndsAt, "a lowercase Active counts too");
         Data b = new Data();
         assertTrue(ChocolateFactoryStats.apply(b, F, "Rabbit Barn", List.of("your barn: 5/10 rabbits"), NOW));
         assertEquals(5, b.barnCurrent);
@@ -199,7 +199,7 @@ class ChocolateFactoryStatsTest {
         assertFalse(d.any());
     }
 
-    // ---- Rechnen
+    // ---- calculating
 
     @Test
     void theChocolateRunsOnAfterTheReadButNotAtTheMaximum() {
@@ -207,9 +207,9 @@ class ChocolateFactoryStatsTest {
         d.chocolate = 1_000;
         d.perSecond = 100;
         d.readAt = NOW;
-        assertEquals(1_000L, ChocolateFactoryStats.sinceRead(d, NOW + 10_500) , "zehn volle Sekunden");
+        assertEquals(1_000L, ChocolateFactoryStats.sinceRead(d, NOW + 10_500) , "ten full seconds");
         d.maxChocolate = 1_000;
-        assertEquals(0L, ChocolateFactoryStats.sinceRead(d, NOW + 10_500), "auf dem Hoechststand waechst nichts");
+        assertEquals(0L, ChocolateFactoryStats.sinceRead(d, NOW + 10_500), "at the maximum nothing grows");
     }
 
     @Test
@@ -235,19 +235,19 @@ class ChocolateFactoryStatsTest {
     void theTimeToAGoalWithoutTheTimeTowerIsTheRestOverTheProduction() {
         Data d = producing(100, 1.0, 0, NOW);
         assertEquals(10.0, ChocolateFactoryStats.secondsUntil(d, 1_000, NOW), 1e-9);
-        assertEquals(5.0, ChocolateFactoryStats.secondsUntil(d, 1_000, NOW + 5_000), 1e-9, "was seit dem Lesen verging, ist abgezogen");
+        assertEquals(5.0, ChocolateFactoryStats.secondsUntil(d, 1_000, NOW + 5_000), 1e-9, "what has passed since reading is subtracted");
     }
 
     @Test
     void theTimeToAGoalUsesTheTowerRateWhileItRunsAndTheBaseRateAfterwards() {
-        // Multiplikator 1.2 mit dem Tower der Stufe 2 (+0.2): Ohne ihn 1.0; er läuft noch 3 Sekunden
+        // Multiplier 1.2 with the level 2 Tower (+0.2): without it 1.0; it runs for another 3 seconds
         Data d = producing(120, 1.2, 0, NOW);
         d.towerLevel = 2;
         d.towerEndsAt = NOW + 3_000;
         assertEquals(100, ChocolateFactoryStats.rawPerSecond(d));
-        // 600 nötig: 3 s mit 120/s = 360, Rest 240 mit 100/s = 2.4 s
+        // 600 needed: 3 s at 120/s = 360, remaining 240 at 100/s = 2.4 s
         assertEquals(5.4, ChocolateFactoryStats.secondsUntil(d, 600, NOW), 1e-9);
-        // 60 nötig: schon in 0.5 s, noch während der Tower läuft
+        // 60 needed: already in 0.5 s, while the Tower is still running
         assertEquals(0.5, ChocolateFactoryStats.secondsUntil(d, 60, NOW), 1e-9);
     }
 
@@ -267,9 +267,9 @@ class ChocolateFactoryStatsTest {
         d.towerMax = 3;
         d.towerNextAt = NOW + 1_000;
         assertEquals(2, ChocolateFactoryStats.chargesNow(d, NOW));
-        assertEquals(3, ChocolateFactoryStats.chargesNow(d, NOW + 2_000), "die naechste Ladung ist da");
+        assertEquals(3, ChocolateFactoryStats.chargesNow(d, NOW + 2_000), "the next charge is there");
         d.towerCharges = 0;
-        assertEquals(3, ChocolateFactoryStats.chargesNow(d, NOW + 100 * 3_600_000L), "hoechstens bis zum Maximum");
+        assertEquals(3, ChocolateFactoryStats.chargesNow(d, NOW + 100 * 3_600_000L), "at most up to the maximum");
         d.towerCharges = -1;
         assertEquals(-1, ChocolateFactoryStats.chargesNow(d, NOW));
     }
@@ -280,7 +280,7 @@ class ChocolateFactoryStatsTest {
         d.towerCharges = 1;
         d.towerMax = 3;
         d.towerNextAt = NOW + 3_600_000L;
-        assertEquals(NOW + 3_600_000L + ChocolateFactoryStats.CHARGE_MILLIS, ChocolateFactoryStats.towerFullAt(d, NOW), "die naechste in 1 h, dann eine weitere in 8 h");
+        assertEquals(NOW + 3_600_000L + ChocolateFactoryStats.CHARGE_MILLIS, ChocolateFactoryStats.towerFullAt(d, NOW), "the next one in 1 h, then another in 8 h");
         d.towerCharges = 3;
         assertEquals(0L, ChocolateFactoryStats.towerFullAt(d, NOW), "voll");
     }
@@ -292,14 +292,14 @@ class ChocolateFactoryStatsTest {
         d.eggs = 3;
         assertEquals(25, ChocolateFactoryStats.openSlots(d, NOW));
         d.allSlotsAt = NOW + (8 * 3600 + 8 * 60 + 6) * 1000L;
-        assertEquals(0, ChocolateFactoryStats.openSlots(d, NOW), "488 Minuten sind 25 Plaetze zu je 20 Minuten");
+        assertEquals(0, ChocolateFactoryStats.openSlots(d, NOW), "488 minutes are 25 slots of 20 minutes each");
         d.purchased = 5;
         d.eggs = 10;
         d.allSlotsAt = 0;
-        assertEquals(0, ChocolateFactoryStats.openSlots(d, NOW), "nie unter null");
+        assertEquals(0, ChocolateFactoryStats.openSlots(d, NOW), "never below zero");
     }
 
-    // ---- Schreiben
+    // ---- writing
 
     @Test
     void numbersAreWrittenLikeSkyHanniWritesThem() {
@@ -324,9 +324,9 @@ class ChocolateFactoryStatsTest {
         assertEquals("XIV", ChocolateFactoryStats.roman(14));
     }
 
-    // ---- Die Zeilen
+    // ---- the lines
 
-    /** Ein Stand wie in SkyHannis Beispielen, durch denselben Weg gelesen wie im Spiel */
+    /** A state as in SkyHanni's examples, read the same way as in the game */
     private static Data readSample() {
         Data d = new Data();
         ChocolateFactoryStats.apply(d, F, "5,272,230 Chocolate", List.of("3780.72 per second", "All-time Chocolate: 641,119,115"), NOW);
@@ -378,7 +378,7 @@ class ChocolateFactoryStatsTest {
         assertTrue(at > 0);
         assertEquals("", lines.get(at - 1));
         assertEquals("§eAvailable Hitman Eggs: §63", lines.get(at + 1));
-        // 28 gekaufte Plätze - 3 Eier zum Abholen - 25 auf Wartezeit (488 Minuten zu je 20) = 0
+        // 28 purchased slots - 3 eggs to claim - 25 on cooldown (488 minutes at 20 each) = 0
         assertEquals("§eOpen Hitman Slots: §60", lines.get(at + 2));
         assertEquals("§eHitman Slot Cooldown: §b8m 6s", lines.get(at + 3));
         assertEquals("§eAll Hitman Slots Cooldown: §b8h 8m 6s", lines.get(at + 4));
@@ -410,11 +410,11 @@ class ChocolateFactoryStatsTest {
         assertFalse(has(none, "§eTime Tower"));
         assertFalse(has(none, "§ePosition"));
         assertFalse(has(none, "§eAvailable Hitman Eggs"));
-        assertTrue(has(none, "§eChocolate Multiplier"), "der Multiplikator gehoert zu keiner Gruppe");
+        assertTrue(has(none, "§eChocolate Multiplier"), "the multiplier belongs to no group");
         for (int i = 0; i < none.size(); i++) {
             if (none.get(i).isEmpty()) {
-                assertTrue(i > 0 && i < none.size() - 1, "keine Leerzeile am Rand");
-                assertFalse(none.get(i + 1).isEmpty(), "nie zwei Leerzeilen hintereinander");
+                assertTrue(i > 0 && i < none.size() - 1, "no blank line at the edge");
+                assertFalse(none.get(i + 1).isEmpty(), "never two blank lines in a row");
             }
         }
     }
@@ -448,7 +448,7 @@ class ChocolateFactoryStatsTest {
         assertEquals("§eCurrent Chocolate: §6" + ChocolateFactoryStats.separated(expected), lines.get(1));
     }
 
-    // ---- Zahlen auf den Icons
+    // ---- numbers on the icons
 
     private static List<String> costing(String amount) {
         return List.of("Some text", "", "Cost", amount + " Chocolate", "", "Click to upgrade!");
@@ -516,7 +516,7 @@ class ChocolateFactoryStatsTest {
     @Test
     void everythingElseShowsNothing() {
         assertNull(ChocolateFactoryStats.stackTip("Back", List.of("Click to go back!")));
-        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Click to open!")), "der Hitman zeigt nur Eier, wenn die Zeile da ist");
+        assertNull(ChocolateFactoryStats.stackTip("Rabbit Hitman", List.of("Click to open!")), "the Hitman only shows eggs when the line is there");
         assertNull(ChocolateFactoryStats.stackTip("Hand-Baked Chocolate", costing("1,000")));
         assertNull(ChocolateFactoryStats.stackTip("Coach Jackrabbit", costing("1,000")));
         assertNull(ChocolateFactoryStats.stackTip("Rabbit Shrine", costing("1,000")));
@@ -531,7 +531,7 @@ class ChocolateFactoryStatsTest {
         assertEquals(4, ChocolateFactoryStats.romanToInt("IV"));
         assertEquals(42, ChocolateFactoryStats.romanToInt("XLII"));
         assertEquals(1994, ChocolateFactoryStats.romanToInt("MCMXCIV"));
-        assertEquals(0, ChocolateFactoryStats.romanToInt("IIII"), "IV ist die Schreibweise");
+        assertEquals(0, ChocolateFactoryStats.romanToInt("IIII"), "IV is the spelling");
         assertEquals(0, ChocolateFactoryStats.romanToInt("VX"));
         assertEquals(0, ChocolateFactoryStats.romanToInt("IC"));
         assertEquals(0, ChocolateFactoryStats.romanToInt("ABC"));
@@ -554,7 +554,7 @@ class ChocolateFactoryStatsTest {
                 ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 1/3", "Status: ACTIVE 59m58s", "Next Charge: 7h59m58s")));
         assertEquals(new ChocolateFactoryStats.Tip("2/3", 0xFFFF5555),
                 ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 2/3", "Status: INACTIVE", "Next Charge: 7h")));
-        assertEquals(new ChocolateFactoryStats.Tip("0/3", 0xFFFF5555), ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 0/3")), "ohne Zeile Status: nicht aktiv");
+        assertEquals(new ChocolateFactoryStats.Tip("0/3", 0xFFFF5555), ChocolateFactoryStats.stackTip("Time Tower III", List.of("Charges: 0/3")), "without a Status line: not active");
     }
 
     @Test

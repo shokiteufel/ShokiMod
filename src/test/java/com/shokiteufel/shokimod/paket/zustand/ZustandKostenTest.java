@@ -9,8 +9,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Belegt, was die Zustandsspiegel je Paket kosten (Nutzerregel "nur das Nötige", Wirkung messen statt behaupten). Die Mengen
- * sind die aus dem Hypixel-Mitschnitt: rund 800 Spieler in der Tab-Liste, 13 Zeilen in der Seitenleiste.
+ * Proves what the state mirrors cost per packet (user rule "only what is necessary", measure the effect instead of claiming it). The amounts
+ * are those from the Hypixel recording: around 800 players in the tab list, 13 lines in the sidebar.
  */
 class ZustandKostenTest {
     private static final int DURCHLAEUFE = 200_000;
@@ -53,8 +53,8 @@ class ZustandKostenTest {
             seite.teamGeaendert(betroffen);
         });
 
-        System.out.println("Kosten Team-Paket (Spieler ausserhalb der Seitenleiste): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
-        assertTrue(m.nanosJeAufruf < 20_000, "gemessen: " + m.nanosJeAufruf + " ns");
+        System.out.println("Cost of team packet (player outside the sidebar): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
+        assertTrue(m.nanosJeAufruf < 20_000, "measured: " + m.nanosJeAufruf + " ns");
     }
 
     @Test
@@ -72,13 +72,13 @@ class ZustandKostenTest {
         int[] zaehler = {0};
 
         Messung m = messen(() -> {
-            teams.aendern("zeile3", "Uhr " + (zaehler[0]++ & 1023), "");   // die Uhr tickt
+            teams.aendern("zeile3", "Uhr " + (zaehler[0]++ & 1023), "");   // the clock ticks
             seite.teamGeaendert(Set.of("§d"));
         });
 
-        System.out.println("Kosten Zeilenaenderung der Seitenleiste (13 Zeilen): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
-        assertTrue(aenderungen[0] >= DURCHLAEUFE, "jede Aenderung meldet genau eine Zeile");
-        assertTrue(m.nanosJeAufruf < 50_000, "gemessen: " + m.nanosJeAufruf + " ns");
+        System.out.println("Cost of a line change in the sidebar (13 lines): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
+        assertTrue(aenderungen[0] >= DURCHLAEUFE, "every change reports exactly one line");
+        assertTrue(m.nanosJeAufruf < 50_000, "measured: " + m.nanosJeAufruf + " ns");
     }
 
     @Test
@@ -97,8 +97,8 @@ class ZustandKostenTest {
 
         Messung m = messen(() -> tab.anzeigename(ids[zaehler[0] % 160], "Widget " + (zaehler[0]++ & 3)));
 
-        System.out.println("Kosten Anzeigename-Aenderung in der Tab-Liste (800 Eintraege): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
+        System.out.println("Cost of a display name change in the tab list (800 entries): " + m.nanosJeAufruf + " ns, " + m.bytesJeAufruf + " Byte je Paket");
         assertTrue(meldungen[0] > 0);
-        assertTrue(m.nanosJeAufruf < 20_000, "gemessen: " + m.nanosJeAufruf + " ns");
+        assertTrue(m.nanosJeAufruf < 20_000, "measured: " + m.nanosJeAufruf + " ns");
     }
 }

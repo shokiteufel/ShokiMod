@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Prüft die Seitenleiste mit dem Aufbau, den Hypixel SkyBlock im Mitschnitt liefert: unsichtbare Namen, Text in Teams. */
+/** Checks the sidebar with the structure that Hypixel SkyBlock delivers in the recording: invisible names, text in teams. */
 class SeitenleisteZustandTest {
     private TeamZustand teams;
     private SeitenleisteZustand seite;
@@ -22,7 +22,7 @@ class SeitenleisteZustandTest {
         seite.hoeren(aenderungen::add);
     }
 
-    /** Eine Zeile wie bei Hypixel: Team mit Text, der Name des Eintrags ist unsichtbar, der Punktestand ordnet sie. */
+    /** A line as on Hypixel: team with text, the name of the entry is invisible, the score orders it. */
     private void zeile(String eintrag, int punkte, String praefix, String suffix) {
         teams.anlegen("zeile" + punkte, praefix, suffix, List.of(eintrag));
         seite.punkte("SBScoreboard", eintrag, punkte, null);
@@ -73,7 +73,7 @@ class SeitenleisteZustandTest {
         skyblock();
         aenderungen.clear();
 
-        seite.punkte("SBScoreboard", "§a", 3, null); // derselbe Stand noch einmal
+        seite.punkte("SBScoreboard", "§a", 3, null); // the same state once more
 
         assertTrue(aenderungen.isEmpty());
     }

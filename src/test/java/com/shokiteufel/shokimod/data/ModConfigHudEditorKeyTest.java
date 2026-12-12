@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/** HUD > Editor key: die Taste wird gespeichert und geladen, und eine Datei von vorher bekommt die Vorgabe (keine Taste) */
+/** HUD > Editor key: the key is saved and loaded, and a file from before gets the default (no key) */
 class ModConfigHudEditorKeyTest {
 
     @Test
@@ -23,6 +23,6 @@ class ModConfigHudEditorKeyTest {
         assertNotNull(loaded.hud);
         assertEquals(-1, loaded.hud.editorKey);
         assertFalse(loaded.hud.hasEditorKey());
-        assertFalse(loaded.hud.editorShowsAll, "die anderen Werte der alten Datei bleiben");
+        assertFalse(loaded.hud.editorShowsAll, "the other values of the old file stay");
     }
 }

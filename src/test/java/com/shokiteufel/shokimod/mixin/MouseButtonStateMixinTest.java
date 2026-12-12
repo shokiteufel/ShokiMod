@@ -23,9 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shortcuts auf einer Maustaste (2.9.4): Das Mixin lässt sich im Test nicht anwenden (dazu muss das Spiel laufen) - hier steht, was ohne Spiel prüfbar ist und bei einer neuen
- * Fassung als Erstes bricht: Gibt es {@code MouseHandler.onButton} in der echten Klasse noch genau so, passt die Beschreibung im Mixin dazu (ein Fehler dort ist der
- * "Invalid descriptor", der 2.1.5 den Start abbrach), und steht die Datei in einer Konfiguration, die nicht zwingend ist.
+ * Shortcuts on a mouse button (2.9.4): The mixin cannot be applied in the test (the game has to be running for that) - this covers what can be checked without the game and what
+ * breaks first with a new version: Does {@code MouseHandler.onButton} still exist exactly like this in the real class, does the description in the mixin match it (an error there is the
+ * "Invalid descriptor" that aborted the launch in 2.1.5), and is the file listed in a configuration that is not mandatory.
  */
 class MouseButtonStateMixinTest {
 
@@ -39,7 +39,7 @@ class MouseButtonStateMixinTest {
     void theMethodItHooksExistsInTheGameWithTheShapeTheDescriptionSays() throws Exception {
         Method target = MouseHandler.class.getMethod("onButton", long.class, MouseButtonInfo.class, int.class);
         assertEquals(void.class, target.getReturnType());
-        // Die Beschreibung aus der echten Methode abgeleitet - muss der Text im Mixin sein, sonst greift er in dieser Fassung nicht
+        // The description derived from the real method - it must be the text in the mixin, otherwise it does not take effect in this version
         String descriptor = "onButton" + java.lang.invoke.MethodType.methodType(target.getReturnType(), target.getParameterTypes()).toMethodDescriptorString();
         assertEquals(TARGET, descriptor);
     }
@@ -50,36 +50,36 @@ class MouseButtonStateMixinTest {
         for (Method method : MouseHandler.class.getDeclaredMethods()) {
             if (method.getName().equals("onButton")) count++;
         }
-        assertEquals(1, count, "bei mehr als einer waere der Einsprung auf die falsche gefaehrlich (siehe 2.1.5)");
+        assertEquals(1, count, "with more than one, the injection into the wrong one would be dangerous (see 2.1.5)");
     }
 
     @Test
     void theInjectionNamesThatMethodAtTheHeadAndIsNotRequired() throws Exception {
         Inject inject = handler().getAnnotation(Inject.class);
-        assertNotNull(inject, "@Inject muss zur Laufzeit lesbar sein");
+        assertNotNull(inject, "@Inject must be readable at runtime");
         assertArrayEquals(new String[] {TARGET}, inject.method());
-        assertEquals(0, inject.require(), "ohne diese Methode soll nichts passieren, nicht der Start abbrechen");
-        assertFalse(inject.cancellable(), "der Klick selbst bleibt unveraendert");
+        assertEquals(0, inject.require(), "without this method nothing should happen, rather than the launch aborting");
+        assertFalse(inject.cancellable(), "the click itself stays unchanged");
         assertEquals("HEAD", inject.at()[0].value());
         assertEquals(At.class, inject.at()[0].annotationType());
     }
 
     @Test
     void itTargetsTheMouseHandler() throws Exception {
-        // @Mixin steht nur in der Klassendatei, nicht zur Laufzeit lesbar: also die Klassendatei selbst ansehen
+        // @Mixin is only in the class file, not readable at runtime: so look at the class file itself
         byte[] bytes;
         try (InputStream in = MouseButtonStateMixin.class.getResourceAsStream("MouseButtonStateMixin.class")) {
             assertNotNull(in);
             bytes = in.readAllBytes();
         }
         String text = new String(bytes, StandardCharsets.ISO_8859_1);
-        assertTrue(text.contains("Lorg/spongepowered/asm/mixin/Mixin;"), "die Klasse ist ein Mixin");
-        assertTrue(text.contains("Lnet/minecraft/client/MouseHandler;"), "mit dem Maus-Handler des Spiels als Ziel");
+        assertTrue(text.contains("Lorg/spongepowered/asm/mixin/Mixin;"), "the class is a mixin");
+        assertTrue(text.contains("Lnet/minecraft/client/MouseHandler;"), "with the game's mouse handler as the target");
     }
 
     private static JsonObject read(String resource) throws Exception {
         try (InputStream in = MouseButtonStateMixinTest.class.getClassLoader().getResourceAsStream(resource)) {
-            assertNotNull(in, resource + " fehlt");
+            assertNotNull(in, resource + " is missing");
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -87,12 +87,12 @@ class MouseButtonStateMixinTest {
     @Test
     void theConfigListsTheClassAndIsNotRequired() throws Exception {
         JsonObject config = read("shokimod-maus.mixins.json");
-        assertFalse(config.get("required").getAsBoolean(), "ein Fehler in dieser Datei darf den Start nicht abbrechen");
+        assertFalse(config.get("required").getAsBoolean(), "an error in this file must not abort the launch");
         assertEquals(0, config.getAsJsonObject("injectors").get("defaultRequire").getAsInt());
         assertEquals("com.shokiteufel.shokimod.mixin", config.get("package").getAsString());
         boolean listed = false;
         for (JsonElement name : config.getAsJsonArray("client")) listed |= name.getAsString().equals("MouseButtonStateMixin");
-        assertTrue(listed, "MouseButtonStateMixin steht in der Konfiguration");
+        assertTrue(listed, "MouseButtonStateMixin is listed in the configuration");
     }
 
     @Test
@@ -106,14 +106,14 @@ class MouseButtonStateMixinTest {
                 assertEquals("client", object.get("environment").getAsString());
             }
         }
-        assertTrue(registered, "shokimod-maus.mixins.json steht in fabric.mod.json");
+        assertTrue(registered, "shokimod-maus.mixins.json is listed in fabric.mod.json");
     }
 
     @Test
     void theMainConfigStaysAsItWasSoThatThisMixinCannotBreakTheStart() throws Exception {
         JsonObject main = read("shokimod.mixins.json");
         for (JsonElement name : main.getAsJsonArray("client")) {
-            assertFalse(name.getAsString().equals("MouseButtonStateMixin"), "nicht in der zwingenden Konfiguration");
+            assertFalse(name.getAsString().equals("MouseButtonStateMixin"), "not in the mandatory configuration");
         }
     }
 }

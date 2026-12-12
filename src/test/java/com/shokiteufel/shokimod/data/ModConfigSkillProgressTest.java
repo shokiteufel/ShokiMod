@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Skill progress (2.4.12): von Haus aus aus, speichern und laden, beschädigte Dateien. */
+/** Skill progress (2.4.12): off by default, saving and loading, damaged files. */
 class ModConfigSkillProgressTest {
 
     @Test
@@ -71,7 +71,7 @@ class ModConfigSkillProgressTest {
         assertEquals(1000, loaded.skillProgress.bar.width);
         assertEquals(3, loaded.skillProgress.bar.height);
         assertEquals(0xFF0000, ColourText.rgb(loaded.skillProgress.bar.colour, 0));
-        assertFalse(loaded.skillProgress.skills.containsKey("mining"), "ein Eintrag ohne Wert faellt weg");
+        assertFalse(loaded.skillProgress.skills.containsKey("mining"), "an entry without a value is dropped");
         assertEquals(3, loaded.skillProgress.skills.get("combat").level);
         assertEquals("", loaded.skillProgress.lastSkill);
     }
@@ -80,7 +80,7 @@ class ModConfigSkillProgressTest {
     void anOldHexColourIsWrittenForThePicker() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"skillProgress\":{\"bar\":{\"colour\":\"00FF00\"}}}", ModConfig.class);
         ModConfig.repairSkillProgress(loaded);
-        assertTrue(loaded.skillProgress.bar.colour.indexOf(':') >= 0, "im Format des Waehlers");
+        assertTrue(loaded.skillProgress.bar.colour.indexOf(':') >= 0, "in the picker's format");
         assertEquals(0x00FF00, ColourText.rgb(loaded.skillProgress.bar.colour, 0));
     }
 }

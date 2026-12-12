@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prüft Weg 2 der Paket-Schicht: ausgehende Pakete, im Netzwerk-Thread bearbeitete eingehende Pakete und die Phasen.
- * Die Mixins selbst laufen nur im Spiel (belegt im Dev-Client); hier die Logik dahinter, mit echten Paketobjekten.
+ * Checks path 2 of the packet layer: outgoing packets, incoming packets processed on the network thread, and the phases.
+ * The mixins themselves only run in the game (proven in the dev client); here the logic behind them, with real packet objects.
  */
 class PaketDirektTest {
     private final List<String> ereignisse = new ArrayList<>();
@@ -80,7 +80,7 @@ class PaketDirektTest {
         };
     }
 
-    // ------------------------------------------------------------------ ausgehend
+    // ------------------------------------------------------------------ outgoing
 
     @Test
     void anOutgoingPacketFromTheMainThreadIsDeliveredAtOnceBeforeAndAfterWithOneNumber() {
@@ -92,9 +92,9 @@ class PaketDirektTest {
         assertEquals(List.of("VOR ServerboundKeepAlivePacket #1", "NACH ServerboundKeepAlivePacket #1"), ereignisse);
         PaketKopf kopf = koepfe.get(0);
         assertEquals(PaketRichtung.AUSGEHEND, kopf.richtung());
-        assertTrue(kopf.direkt(), "ausgehende Pakete kommen direkt: VOR und NACH nacheinander");
-        assertEquals(ConnectionProtocol.PLAY, kopf.protokoll(), "KeepAlive gehoert zu mehreren Phasen: der Empfaenger entscheidet");
-        assertTrue(warteschlange.isEmpty(), "im Haupt-Thread braucht es keinen Umweg ueber die Warteschlange");
+        assertTrue(kopf.direkt(), "outgoing packets come directly: VOR and NACH one after the other");
+        assertEquals(ConnectionProtocol.PLAY, kopf.protokoll(), "KeepAlive belongs to several phases: the receiver decides");
+        assertTrue(warteschlange.isEmpty(), "on the main thread there is no need for the detour through the queue");
     }
 
     @Test
@@ -106,7 +106,7 @@ class PaketDirektTest {
         PaketAusgang.gesendet(new ServerboundKeepAlivePacket(2L), PacketFlow.CLIENTBOUND, hoerer);
 
         assertEquals(2, warteschlange.size());
-        assertTrue(ereignisse.isEmpty(), "bis der Haupt-Thread die Warteschlange abarbeitet, kommt nichts an");
+        assertTrue(ereignisse.isEmpty(), "nothing arrives until the main thread works through the queue");
         for (PaketDirekt.Aufgabe aufgabe : warteschlange) {
             aufgabe.handle(hoerer);
         }
@@ -118,8 +118,8 @@ class PaketDirektTest {
     void thePacketsOfTheIntegratedServerAndClientboundPacketsAreNotReportedAsOutgoing() {
         alleMitschreiben();
 
-        PaketAusgang.gesendet(new ServerboundKeepAlivePacket(1L), PacketFlow.SERVERBOUND, hoerer);   // Verbindung des Servers
-        PaketAusgang.gesendet(new ClientboundKeepAlivePacket(1L), PacketFlow.CLIENTBOUND, hoerer);   // Paket in Richtung Client
+        PaketAusgang.gesendet(new ServerboundKeepAlivePacket(1L), PacketFlow.SERVERBOUND, hoerer);   // Connection of the server
+        PaketAusgang.gesendet(new ClientboundKeepAlivePacket(1L), PacketFlow.CLIENTBOUND, hoerer);   // Packet towards the client
 
         assertTrue(ereignisse.isEmpty());
         assertEquals(0, PaketBus.laufendeNummer());
@@ -139,17 +139,17 @@ class PaketDirektTest {
         assertEquals(List.of("VOR ClientIntentionPacket #1", "NACH ClientIntentionPacket #1"), ereignisse);
     }
 
-    // ------------------------------------------------------------------ eingehend, im Netzwerk-Thread bearbeitet
+    // ------------------------------------------------------------------ incoming, processed on the network thread
 
     @Test
     void aPacketTheGameQueuedItselfIsLeftToTheMainPath() {
         ClientboundKeepAlivePacket paket = new ClientboundKeepAlivePacket(5L);
 
         PaketDirekt.beginn(empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.PLAY));
-        PaketDirekt.eingereiht(paket);          // das Spiel stellt es in die Warteschlange
+        PaketDirekt.eingereiht(paket);          // the game puts it into the queue
         PaketDirekt.ende(paket);
 
-        assertTrue(warteschlange.isEmpty(), "ein eingereihtes Paket meldet der Weg 1; Weg 2 darf es nicht doppelt bringen");
+        assertTrue(warteschlange.isEmpty(), "a queued packet is reported by path 1; path 2 must not deliver it twice");
     }
 
     @Test
@@ -158,15 +158,15 @@ class PaketDirektTest {
         ClientboundKeepAlivePacket paket = new ClientboundKeepAlivePacket(5L);
 
         PaketDirekt.beginn(empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.CONFIGURATION));
-        PaketDirekt.ende(paket);                // nicht eingereiht: schon bearbeitet
+        PaketDirekt.ende(paket);                // not queued: already processed
 
         assertEquals(1, warteschlange.size());
-        assertTrue(ereignisse.isEmpty(), "erst der Haupt-Thread meldet es dem Bus");
+        assertTrue(ereignisse.isEmpty(), "only the main thread reports it to the bus");
         warteschlange.get(0).handle(hoerer);
         assertEquals(List.of("VOR ClientboundKeepAlivePacket #1", "NACH ClientboundKeepAlivePacket #1"), ereignisse);
         PaketKopf kopf = koepfe.get(0);
         assertEquals(PaketRichtung.EINGEHEND, kopf.richtung());
-        assertEquals(ConnectionProtocol.CONFIGURATION, kopf.protokoll(), "die Phase vor der Bearbeitung zaehlt");
+        assertEquals(ConnectionProtocol.CONFIGURATION, kopf.protokoll(), "the phase before processing counts");
         assertTrue(kopf.direkt());
     }
 
@@ -180,9 +180,9 @@ class PaketDirektTest {
         PaketDirekt.eingereiht(erstes);
         PaketDirekt.ende(erstes);
         PaketDirekt.beginn(spiel);
-        PaketDirekt.ende(zweites);              // dieses wurde nicht eingereiht
+        PaketDirekt.ende(zweites);              // this one was not queued
 
-        assertEquals(1, warteschlange.size(), "nur das zweite Paket kommt ueber Weg 2");
+        assertEquals(1, warteschlange.size(), "only the second packet comes via path 2");
     }
 
     @Test
@@ -190,11 +190,11 @@ class PaketDirektTest {
         PaketDirekt.beginn(null);
         PaketDirekt.ende(new ClientboundKeepAlivePacket(1L));
 
-        assertFalse(warteschlange.isEmpty(), "auch ohne Empfaenger geht das Paket nicht verloren");
+        assertFalse(warteschlange.isEmpty(), "the packet is not lost even without a receiver");
         PaketDirekt.Aufgabe aufgabe = warteschlange.get(0);
         alleMitschreiben();
         aufgabe.handle(hoerer);
-        assertNull(koepfe.get(0).protokoll(), "die Phase ist dann unbekannt (null)");
+        assertNull(koepfe.get(0).protokoll(), "the phase is then unknown (null)");
     }
 
     @Test
@@ -206,10 +206,10 @@ class PaketDirektTest {
         PaketAbgriff.direkt(new ServerboundKeepAlivePacket(3L), PaketRichtung.AUSGEHEND, ConnectionProtocol.PLAY);
 
         assertEquals(List.of("VOR ServerboundKeepAlivePacket #3", "NACH ServerboundKeepAlivePacket #3"), ereignisse,
-                "die Nummer zaehlt auch Pakete, die niemand abonniert hatte");
+                "the number also counts packets that nobody had subscribed to");
     }
 
-    // ------------------------------------------------------------------ Weg 1 mit allen Phasen
+    // ------------------------------------------------------------------ Path 1 with all phases
 
     @Test
     void theMainPathNowReportsEveryClientPhaseAndSkipsServersAndItsOwnEntries() {
@@ -219,32 +219,32 @@ class PaketDirektTest {
         PaketAbgriff.vor(konfig, empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.CONFIGURATION));
         PaketAbgriff.nach(konfig);
         assertEquals(ConnectionProtocol.CONFIGURATION, koepfe.get(0).protokoll());
-        assertFalse(koepfe.get(0).direkt(), "was das Spiel im Haupt-Thread bearbeitet, hat einen echten Stand zwischen VOR und NACH");
+        assertFalse(koepfe.get(0).direkt(), "what the game processes on the main thread has a real state between VOR and NACH");
         ereignisse.clear();
 
-        PaketAbgriff.vor(new ClientboundKeepAlivePacket(2L), empfaenger(PacketFlow.SERVERBOUND, ConnectionProtocol.PLAY)); // Server im Einzelspieler
-        PaketAbgriff.vor(new PaketDirekt.Aufgabe(konfig, PaketRichtung.EINGEHEND, ConnectionProtocol.PLAY), hoerer);       // eigener Eintrag
+        PaketAbgriff.vor(new ClientboundKeepAlivePacket(2L), empfaenger(PacketFlow.SERVERBOUND, ConnectionProtocol.PLAY)); // Server in singleplayer
+        PaketAbgriff.vor(new PaketDirekt.Aufgabe(konfig, PaketRichtung.EINGEHEND, ConnectionProtocol.PLAY), hoerer);       // own entry
         PaketAbgriff.vor(new ClientboundKeepAlivePacket(3L), null);
 
         assertTrue(ereignisse.isEmpty());
     }
 
-    // ------------------------------------------------------------------ Phase aus dem Paketnamen
+    // ------------------------------------------------------------------ Phase from the packet name
 
     @Test
     void thePhaseOfOutgoingPacketsComesFromThePacketBeforeTheReceiver() {
         PacketListener schonKonfiguration = empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.CONFIGURATION);
 
         assertEquals(ConnectionProtocol.LOGIN, PaketProtokoll.von(ServerboundLoginAcknowledgedPacket.INSTANCE, schonKonfiguration),
-                "LoginAcknowledged geht in der Login-Phase raus, obwohl der Empfaenger schon der der Konfiguration ist");
+                "LoginAcknowledged is sent in the login phase, although the receiver is already the configuration one");
         assertEquals(ConnectionProtocol.CONFIGURATION, PaketProtokoll.von(ServerboundFinishConfigurationPacket.INSTANCE,
                 empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.PLAY)));
         assertEquals(ConnectionProtocol.HANDSHAKING,
                 PaketProtokoll.von(new ClientIntentionPacket(776, "h", 1, ClientIntent.LOGIN), null));
         assertEquals(ConnectionProtocol.PLAY, PaketProtokoll.von(new ServerboundKeepAlivePacket(1L),
-                empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.PLAY)), "gemeinsame Pakete: der Empfaenger entscheidet");
+                empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.PLAY)), "common packets: the receiver decides");
         assertEquals(ConnectionProtocol.CONFIGURATION, PaketProtokoll.von(new ServerboundKeepAlivePacket(1L), schonKonfiguration));
-        assertNull(PaketProtokoll.von(new ServerboundKeepAlivePacket(1L), null), "gemeinsames Paket ohne Empfaenger: unbekannt");
+        assertNull(PaketProtokoll.von(new ServerboundKeepAlivePacket(1L), null), "common packet without a receiver: unknown");
     }
 
     @Test
@@ -258,25 +258,25 @@ class PaketDirektTest {
         assertNull(PaketProtokoll.nachName("com.andere.Mod$Paket"));
     }
 
-    // ------------------------------------------------------------------ Absturzschutz
+    // ------------------------------------------------------------------ Crash protection
 
     @Test
     void theQueueEntryNeverThrowsEvenIfASubscriberDoes() {
         PaketBus.abonnierenAlle(PaketPhase.VOR, "kaputt", (p, k) -> {
-            throw new IllegalStateException("Abonnent kaputt");
+            throw new IllegalStateException("subscriber broken");
         });
         PaketDirekt.Aufgabe aufgabe = new PaketDirekt.Aufgabe(new ClientboundKeepAlivePacket(1L), PaketRichtung.EINGEHEND, ConnectionProtocol.PLAY);
 
         assertDoesNotThrow(() -> aufgabe.handle(hoerer));
         assertDoesNotThrow(() -> new PaketDirekt.Aufgabe(null, PaketRichtung.EINGEHEND, null).handle(hoerer));
         assertDoesNotThrow(() -> hoerer.onPacketError(new ClientboundKeepAlivePacket(1L), new RuntimeException("Handler-Fehler")),
-                "Vanilla wuerde hier einen Absturzbericht erzeugen; der eigene Eintrag verschluckt den Fehler");
+                "vanilla would produce a crash report here; the own entry swallows the error");
     }
 
     @Test
     void theDirectPathSwitchesItselfOffAfterTooManyErrorsAndNothingElseBreaks() {
         PaketDirekt.ersetzenFuerTests(aufgabe -> {
-            throw new IllegalStateException("Warteschlange kaputt");
+            throw new IllegalStateException("queue broken");
         }, () -> true);
         PacketListener spiel = empfaenger(PacketFlow.CLIENTBOUND, ConnectionProtocol.PLAY);
 
@@ -287,8 +287,8 @@ class PaketDirektTest {
         }
 
         assertTrue(PaketDirekt.abgeschaltet());
-        assertTrue(PaketDirekt.fehlerAnzahl() >= 10, "mindestens zehn Fehler gezaehlt");
-        assertFalse(PaketBus.ausgeschaltet(), "der Bus selbst bleibt an");
+        assertTrue(PaketDirekt.fehlerAnzahl() >= 10, "at least ten errors counted");
+        assertFalse(PaketBus.ausgeschaltet(), "the bus itself stays on");
     }
 
     @Test

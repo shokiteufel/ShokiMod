@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: das Gedächtnis für umgeschriebene Zeilen - was gemerkt wird, wie lange, und dass es leer wird */
+/** Chat Tabs: the memory for rewritten lines - what is remembered, for how long, and that it gets emptied */
 class ChatLineMemoryTest {
 
     @BeforeEach
@@ -21,7 +21,7 @@ class ChatLineMemoryTest {
     void aRememberedLineIsFoundByItsText() {
         ChatLineMemory.remember("[1] [MVP+] JerryDye ♲: Lowballing", ChatLineKind.PUBLIC);
         assertEquals(ChatLineKind.PUBLIC, ChatLineMemory.recall("[1] [MVP+] JerryDye ♲: Lowballing"));
-        assertNull(ChatLineMemory.recall("[1] [MVP+] JerryDye ♲: Lowballing 2"), "ein anderer Text ist eine andere Zeile");
+        assertNull(ChatLineMemory.recall("[1] [MVP+] JerryDye ♲: Lowballing 2"), "a different text is a different line");
     }
 
     @Test
@@ -62,7 +62,7 @@ class ChatLineMemoryTest {
 
     @Test
     void theCapacityIsMoreThanTheLongestHistory() {
-        // der Verlauf hält mit den Reitern höchstens 1000 Zeilen (Chat Tabs > History lines); sonst verlöre eine alte Zeile ihren Reiter
+        // with the tabs the history holds at most 1000 lines (Chat Tabs > History lines); otherwise an old line would lose its tab
         assertTrue(ChatLineMemory.CAPACITY >= 1000);
     }
 

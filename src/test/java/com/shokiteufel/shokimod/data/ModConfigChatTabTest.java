@@ -16,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 1, 2.4.18): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Werte, und was den Ort und den Dungeon-Leser einschaltet. */
+/** Chat (part 1, 2.4.18): off by default, saving and loading, a file from before, broken values, and what switches the location and the dungeon reader on. */
 class ModConfigChatTabTest {
 
     /**
-     * Unteroptionen eines Akkordeons, die SkyHannis Vorgabe behalten (true), weil sie erst wirken, wenn der Hauptschalter an ist. Jeder andere
-     * Schalter ist von Haus aus aus - steht hier etwas nicht, das true ist, schlägt der Test an.
+     * Sub-options of an accordion that keep SkyHanni's default (true) because they only take effect when the main switch is on. Every other
+     * switch is off by default - if something that is true is not listed here, the test fails.
      */
     private static final Set<String> SUB_OPTIONS_WITH_SKYHANNI_DEFAULT = Set.of(
             "powderAscensionRope", "powderWishingCompass", "powderOilBarrel", "powderJungleHeart", "powderSludgeJuice", "powderYoggie", "powderTreasurite",
@@ -48,13 +48,13 @@ class ModConfigChatTabTest {
         for (Field f : booleans(ChatFilterTypesCategory.class)) {
             boolean value = f.getBoolean(c.chatTab.filterTypes);
             if (SUB_OPTIONS_WITH_SKYHANNI_DEFAULT.contains(f.getName())) {
-                assertTrue(value, "Unteroption " + f.getName() + " behaelt SkyHannis Vorgabe");
+                assertTrue(value, "Sub-option " + f.getName() + " keeps SkyHanni's default");
                 subOptionsSeen++;
             } else {
                 assertFalse(value, "Chat Filter Types: " + f.getName());
             }
         }
-        assertEquals(SUB_OPTIONS_WITH_SKYHANNI_DEFAULT.size(), subOptionsSeen, "alle genannten Unteroptionen gibt es");
+        assertEquals(SUB_OPTIONS_WITH_SKYHANNI_DEFAULT.size(), subOptionsSeen, "all named sub-options exist");
         withConfig(x -> {
         }, () -> {
             assertFalse(FeatureGate.chatFilters());
@@ -111,7 +111,7 @@ class ModConfigChatTabTest {
         for (String key : new String[] {"\"chatTab\"", "\"filterTypes\"", "\"dungeonPrepare\"", "\"hideFarDeaths\"", "\"powderGoblinEggs\"", "\"stashHideLow\""}) {
             assertTrue(json.contains(key), key);
         }
-        // Die Infotexte werden nicht gespeichert
+        // The info texts are not saved
         assertFalse(json.contains("\"stashNotice\""));
     }
 
@@ -124,7 +124,7 @@ class ModConfigChatTabTest {
         ModConfig second = ModConfig.GSON.fromJson("{\"chatTab\":{\"filterTypes\":null}}", ModConfig.class);
         ModConfig.repairChatTab(second);
         assertNotNull(second.chatTab.filterTypes);
-        // Eine alte Datei ohne den Reiter: das Feld bleibt, wie es neu angelegt wurde
+        // An old file without the tab: the field stays as it was newly created
         ModConfig empty = ModConfig.GSON.fromJson("{}", ModConfig.class);
         ModConfig.repairChatTab(empty);
         assertFalse(empty.chatTab.anyFilter());
@@ -175,9 +175,9 @@ class ModConfigChatTabTest {
         for (int i = 0; i < needPlace.size(); i++) {
             int index = i;
             withConfig(needPlace.get(i), () -> {
-                assertTrue(FeatureGate.chatFilters(), "Schalter " + index + " schaltet den Chat-Weg ein");
-                assertTrue(FeatureGate.chatFiltersLocation(), "Schalter " + index + " braucht den Ort");
-                assertTrue(FeatureGate.location(), "Schalter " + index + " liest die Tab-Liste");
+                assertTrue(FeatureGate.chatFilters(), "Switch " + index + " switches the chat path on");
+                assertTrue(FeatureGate.chatFiltersLocation(), "Switch " + index + " needs the location");
+                assertTrue(FeatureGate.location(), "Switch " + index + " reads the tab list");
             });
         }
     }
@@ -191,8 +191,8 @@ class ModConfigChatTabTest {
         for (int i = 0; i < noPlace.size(); i++) {
             int index = i;
             withConfig(noPlace.get(i), () -> {
-                assertTrue(FeatureGate.chatFilters(), "Schalter " + index + " schaltet den Chat-Weg ein");
-                assertFalse(FeatureGate.chatFiltersLocation(), "Schalter " + index + " braucht den Ort nicht");
+                assertTrue(FeatureGate.chatFilters(), "Switch " + index + " switches the chat path on");
+                assertFalse(FeatureGate.chatFiltersLocation(), "Switch " + index + " does not need the location");
             });
         }
     }

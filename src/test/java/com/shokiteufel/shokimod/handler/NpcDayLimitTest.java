@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Misc > NPC Daily Limit Tracker (2.4.16): die Verkaufszeile lesen, den Tag wechseln, die Zahlen schreiben. */
+/** Misc > NPC Daily Limit Tracker (2.4.16): read the sell line, change the day, write the numbers. */
 class NpcDayLimitTest {
 
     @Test
@@ -36,7 +36,7 @@ class NpcDayLimitTest {
         assertEquals("400k", NpcDayLimit.shorten(400_000));
         assertEquals("12.3m", NpcDayLimit.shorten(12_300_000));
         assertEquals("500m", NpcDayLimit.shorten(500_000_000));
-        assertEquals("499.9m", NpcDayLimit.shorten(499_999_999), "nicht 500m: die Grenze ist noch nicht erreicht");
+        assertEquals("499.9m", NpcDayLimit.shorten(499_999_999), "not 500m: the limit has not been reached yet");
         assertEquals("1.5b", NpcDayLimit.shorten(1_500_000_000L));
     }
 
@@ -60,7 +60,7 @@ class NpcDayLimitTest {
     void aNewDayStartsAtZero() {
         NpcDayLimitCategory c = new NpcDayLimitCategory();
         NpcDayLimit.add(c, 5_000L, 20_000L);
-        assertEquals(0L, NpcDayLimit.soldToday(c, 20_001L), "Mitternacht GMT hat den Zaehler geleert");
+        assertEquals(0L, NpcDayLimit.soldToday(c, 20_001L), "midnight GMT has emptied the counter");
         NpcDayLimit.add(c, 7L, 20_001L);
         assertEquals(7L, NpcDayLimit.soldToday(c, 20_001L));
         assertEquals(20_001L, c.gmtEpochDay);

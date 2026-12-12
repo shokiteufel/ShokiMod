@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Party panel (Guild / Party > Party) und Odin > Hide Players > Only party members (Wunsch des Users, 6.12.): von Haus aus aus, die Schalter, das Lesen der Party aus dem Chat,
- * speichern und laden, und keine Funktion der 26.3-Umstellung.
+ * Party panel (Guild / Party > Party) and Odin > Hide Players > Only party members (the user's request, 6.12.): off by default, the switches, reading the party from the chat,
+ * saving and loading, and not a feature of the 26.3 switchover.
  */
 class ModConfigPartyPanelTest {
 
@@ -33,12 +33,12 @@ class ModConfigPartyPanelTest {
         ModConfig c = new ModConfig();
         assertFalse(c.guild.party.showPanel);
         assertFalse(c.odin.hidePlayersOnlyParty);
-        assertTrue(c.guild.party.rightClickMenu, "das Menue zaehlt nur mit dem Kasten");
+        assertTrue(c.guild.party.rightClickMenu, "the menu only counts with the box");
         withConfig(x -> {
         }, () -> {
             assertFalse(FeatureGate.partyPanel());
             assertFalse(FeatureGate.hidePlayersOnlyParty());
-            assertFalse(FeatureGate.partyRoster(), "nichts liest die Party mit");
+            assertFalse(FeatureGate.partyRoster(), "nothing reads the party");
             assertFalse(SafariHud.Panel.PARTY_LIST.visible());
         });
     }
@@ -48,8 +48,8 @@ class ModConfigPartyPanelTest {
         withConfig(c -> c.guild.party.showPanel = true, () -> {
             assertTrue(FeatureGate.partyPanel());
             assertTrue(FeatureGate.partyRoster());
-            assertTrue(FeatureGate.location(), "der Kasten steht nur in SkyBlock: der Ort muss mitgelesen werden");
-            assertFalse(FeatureGate.chatRosters(), "nur die Party, nicht Gilde und Freunde");
+            assertTrue(FeatureGate.location(), "the box is only shown in SkyBlock: the location has to be read");
+            assertFalse(FeatureGate.chatRosters(), "only the party, not guild and friends");
             assertFalse(FeatureGate.hidePlayersOnlyParty());
         });
     }
@@ -57,7 +57,7 @@ class ModConfigPartyPanelTest {
     @Test
     void onlyPartyMembersNeedsHidePlayersToBeOn() {
         withConfig(c -> c.odin.hidePlayersOnlyParty = true, () -> {
-            assertFalse(FeatureGate.hidePlayersOnlyParty(), "allein tut es nichts");
+            assertFalse(FeatureGate.hidePlayersOnlyParty(), "alone it does nothing");
             assertFalse(FeatureGate.partyRoster());
         });
         withConfig(c -> {
@@ -65,8 +65,8 @@ class ModConfigPartyPanelTest {
             c.odin.hidePlayersOnlyParty = true;
         }, () -> {
             assertTrue(FeatureGate.hidePlayersOnlyParty());
-            assertTrue(FeatureGate.partyRoster(), "die Party muss aus dem Chat gelesen werden");
-            assertFalse(FeatureGate.chatRosters(), "nur die Party");
+            assertTrue(FeatureGate.partyRoster(), "the party has to be read from the chat");
+            assertFalse(FeatureGate.chatRosters(), "only the party");
             assertFalse(FeatureGate.partyPanel());
         });
     }
@@ -77,7 +77,7 @@ class ModConfigPartyPanelTest {
         withConfig(x -> {
         }, () -> assertFalse(FeatureGate.frozenBlazeOnlyParty()));
         withConfig(c -> c.fishing.frozenBlaze.hidePlayersOnlyParty = true, () -> {
-            assertFalse(FeatureGate.frozenBlazeOnlyParty(), "allein tut es nichts");
+            assertFalse(FeatureGate.frozenBlazeOnlyParty(), "alone it does nothing");
             assertFalse(FeatureGate.partyRoster());
         });
         withConfig(c -> {
@@ -85,11 +85,11 @@ class ModConfigPartyPanelTest {
             c.fishing.frozenBlaze.hidePlayersOnlyParty = true;
         }, () -> {
             assertTrue(FeatureGate.frozenBlazeOnlyParty());
-            assertTrue(FeatureGate.partyRoster(), "die Party muss aus dem Chat gelesen werden");
-            assertTrue(FeatureGate.partyAutoList(), "auch hier fragt die Mod einmal selbst /party list");
-            assertTrue(FeatureGate.location(), "SkyBlock kommt aus der Seitenleiste");
-            assertFalse(FeatureGate.chatRosters(), "nur die Party");
-            assertFalse(FeatureGate.hidePlayersOnlyParty(), "Odins Schalter bleibt unberuehrt");
+            assertTrue(FeatureGate.partyRoster(), "the party has to be read from the chat");
+            assertTrue(FeatureGate.partyAutoList(), "here too the mod asks /party list itself once");
+            assertTrue(FeatureGate.location(), "SkyBlock comes from the sidebar");
+            assertFalse(FeatureGate.chatRosters(), "only the party");
+            assertFalse(FeatureGate.hidePlayersOnlyParty(), "Odin's switch stays untouched");
             assertFalse(FeatureGate.partyPanel());
         });
     }
@@ -98,7 +98,7 @@ class ModConfigPartyPanelTest {
     void readingThePartyOnJoinIsOnFromTheStartButDoesNothingAlone() {
         assertTrue(new ModConfig().guild.party.autoList);
         withConfig(x -> {
-        }, () -> assertFalse(FeatureGate.partyAutoList(), "ohne Kasten und ohne Only party members fragt nichts"));
+        }, () -> assertFalse(FeatureGate.partyAutoList(), "without the box and without Only party members nothing asks"));
     }
 
     @Test
@@ -107,12 +107,12 @@ class ModConfigPartyPanelTest {
         withConfig(c -> {
             c.guild.party.showPanel = true;
             c.guild.party.autoList = false;
-        }, () -> assertFalse(FeatureGate.partyAutoList(), "der Schalter ist aus"));
+        }, () -> assertFalse(FeatureGate.partyAutoList(), "the switch is off"));
         withConfig(c -> {
             c.odin.hidePlayers = true;
             c.odin.hidePlayersOnlyParty = true;
-        }, () -> assertTrue(FeatureGate.partyAutoList(), "auch Only party members braucht die Party"));
-        withConfig(c -> c.odin.hidePlayersOnlyParty = true, () -> assertFalse(FeatureGate.partyAutoList(), "Only party members allein tut nichts"));
+        }, () -> assertTrue(FeatureGate.partyAutoList(), "Only party members needs the party too"));
+        withConfig(c -> c.odin.hidePlayersOnlyParty = true, () -> assertFalse(FeatureGate.partyAutoList(), "Only party members alone does nothing"));
     }
 
     @Test
@@ -120,7 +120,7 @@ class ModConfigPartyPanelTest {
         withConfig(c -> {
             c.odin.hidePlayers = true;
             c.odin.hidePlayersOnlyParty = true;
-        }, () -> assertTrue(FeatureGate.location(), "SkyBlock kommt aus der Seitenleiste, die nur laeuft, wenn ein Schalter den Ort braucht"));
+        }, () -> assertTrue(FeatureGate.location(), "SkyBlock comes from the sidebar, which only runs when a switch needs the location"));
     }
 
     @Test
@@ -128,14 +128,14 @@ class ModConfigPartyPanelTest {
         withConfig(x -> {
         }, () -> assertFalse(FeatureGate.partyFriends()));
         withConfig(c -> c.guild.party.showPanel = true, () -> {
-            assertTrue(FeatureGate.partyFriends(), "Kasten und Menue (Vorgabe an)");
-            assertFalse(FeatureGate.chatRosters(), "nur die Freunde, nicht alles andere");
+            assertTrue(FeatureGate.partyFriends(), "box and menu (default on)");
+            assertFalse(FeatureGate.chatRosters(), "only the friends, not everything else");
         });
         withConfig(c -> {
             c.guild.party.showPanel = true;
             c.guild.party.rightClickMenu = false;
-        }, () -> assertFalse(FeatureGate.partyFriends(), "ohne Menue braucht niemand die Freunde"));
-        withConfig(c -> c.guild.party.rightClickMenu = true, () -> assertFalse(FeatureGate.partyFriends(), "das Menue allein tut nichts"));
+        }, () -> assertFalse(FeatureGate.partyFriends(), "without the menu nobody needs the friends"));
+        withConfig(c -> c.guild.party.rightClickMenu = true, () -> assertFalse(FeatureGate.partyFriends(), "the menu alone does nothing"));
     }
 
     @Test
@@ -171,7 +171,7 @@ class ModConfigPartyPanelTest {
     void thePanelShowsOnlyWhileThePartyIsKnown() {
         PartyRoster.INSTANCE.clear();
         try {
-            withConfig(c -> c.guild.party.showPanel = true, () -> assertFalse(SafariHud.Panel.PARTY_LIST.visible(), "ohne Party kein Kasten"));
+            withConfig(c -> c.guild.party.showPanel = true, () -> assertFalse(SafariHud.Panel.PARTY_LIST.visible(), "no box without a party"));
         } finally {
             PartyRoster.INSTANCE.clear();
         }
@@ -226,13 +226,13 @@ class ModConfigPartyPanelTest {
 
     @Test
     void theHeadsAreOnFromTheStartAndFollowTheSavedFile() {
-        assertTrue(new ModConfig().guild.party.showHeads, "die Koepfe zaehlen nur mit dem Kasten, der selbst aus ist");
+        assertTrue(new ModConfig().guild.party.showHeads, "the heads only count with the box, which itself is off");
         ModConfig c = new ModConfig();
         c.guild.party.showHeads = false;
         ModConfig again = ModConfig.GSON.fromJson(ModConfig.GSON.toJson(c), ModConfig.class);
         assertFalse(again.guild.party.showHeads);
         ModConfig old = ModConfig.GSON.fromJson("{\"guild\":{\"party\":{\"showPanel\":true}}}", ModConfig.class);
         assertTrue(old.guild.party.showPanel);
-        assertTrue(old.guild.party.showHeads, "eine alte Datei ohne das Feld: Koepfe an");
+        assertTrue(old.guild.party.showHeads, "an old file without the field: heads on");
     }
 }

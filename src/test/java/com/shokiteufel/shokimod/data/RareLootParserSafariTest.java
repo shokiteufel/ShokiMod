@@ -7,15 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Der Fang in der Safari: die Shards kommen nur über diese Zeile, sie gehören in den Profit Tracker */
+/** The catch in the Safari: the shards only arrive via this line, they belong in the Profit Tracker */
 class RareLootParserSafariTest {
 
     @Test
     void theCaptureLineFromTheSafariGivesTheShardsWithTheirAmount() {
-        // Wortlaut vom Bildschirm des Users (11.11.2026)
+        // Wording from the user's screen (11.11.2026)
         Drop drop = RareLootParser.parse("CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard! (3)");
         assertNotNull(drop);
-        assertEquals(2, drop.amount(), "die 2 aus '2x', nicht die 3 in der Klammer");
+        assertEquals(2, drop.amount(), "the 2 from '2x', not the 3 in the parentheses");
         assertEquals("Bloodbat Shard", drop.displayName());
         assertEquals("SHARD_BLOODBAT", drop.itemIdCandidates().get(0));
     }
@@ -48,7 +48,7 @@ class RareLootParserSafariTest {
 
     @Test
     void aPlayerWritingTheLineIsNotACapture() {
-        // Die Zeile muss mit CAPTURE! anfangen; im Chat steht davor der Name
+        // The line has to start with CAPTURE!; in chat the name comes before it
         assertNull(RareLootParser.parse("[MVP+] Anna: CAPTURE! You caught a Bloodbat and gained 2x Bloodbat Shard!"));
     }
 }

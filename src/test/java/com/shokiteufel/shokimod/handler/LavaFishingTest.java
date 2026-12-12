@@ -20,45 +20,45 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Lava fishing > Lava to Water (29.11.2026): wann ein Modell getauscht wird, das Modell mit Farbton, der Nebel, der Farbton aus dem Text des Wählers,
- * wann der Tick neu bauen lässt und welches Quadrat neu gebaut wird.
+ * Fishing > Lava fishing > Lava to Water (29.11.2026): when a model is swapped, the model with a tint, the fog, the tint from the picker's text,
+ * when the tick has a rebuild done and which square is rebuilt.
  */
 class LavaFishingTest {
 
-    /** Die Flüssigkeiten stehen in Minecrafts Register */
+    /** The fluids are in Minecraft's registry */
     @BeforeAll
     static void minecraftStarten() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }
 
-    // ------------------------------------------------------------------ was getauscht wird
+    // ------------------------------------------------------------------ what gets swapped
 
     @Test
     void lavaIsReplacedOnlyWithTheFunctionOn() {
         assertTrue(LavaFishing.shouldReplace(true, true));
-        assertFalse(LavaFishing.shouldReplace(false, true), "ohne Funktion bleibt Lava Lava");
+        assertFalse(LavaFishing.shouldReplace(false, true), "without the feature lava stays lava");
     }
 
     @Test
     void waterAndEverythingElseIsNeverReplaced() {
-        assertFalse(LavaFishing.shouldReplace(true, false), "Wasser und leere Fluessigkeit bleiben, wie sie sind");
+        assertFalse(LavaFishing.shouldReplace(true, false), "water and empty fluid stay as they are");
         assertFalse(LavaFishing.shouldReplace(false, false));
     }
 
     @Test
     void bothFormsOfLavaAreLavaAndNothingElseIs() {
-        assertTrue(LavaFishing.isLava(Fluids.LAVA), "stehende Lava");
+        assertTrue(LavaFishing.isLava(Fluids.LAVA), "still lava");
         assertTrue(LavaFishing.isLava(Fluids.FLOWING_LAVA), "fliessende Lava");
         assertFalse(LavaFishing.isLava(Fluids.WATER));
         assertFalse(LavaFishing.isLava(Fluids.FLOWING_WATER));
         assertFalse(LavaFishing.isLava(Fluids.EMPTY));
     }
 
-    // ------------------------------------------------------------------ das Modell mit Farbton
+    // ------------------------------------------------------------------ the model with a tint
 
     private static FluidModel model() {
-        // Die Teile sind für den Farbton gleichgültig, solange sie unverändert übernommen werden
+        // The parts do not matter for the tint, as long as they are taken over unchanged
         return new FluidModel(null, null, null, null, null);
     }
 
@@ -77,7 +77,7 @@ class LavaFishingTest {
         assertSame(water.stillMaterial(), tinted.stillMaterial());
         assertSame(water.flowingMaterial(), tinted.flowingMaterial());
         assertSame(water.overlayMaterial(), tinted.overlayMaterial());
-        assertEquals(0x3F76E4, tinted.tintSource().color(null), "die Farbe, die der Block bekommt");
+        assertEquals(0x3F76E4, tinted.tintSource().color(null), "the colour the block gets");
     }
 
     @Test
@@ -97,10 +97,10 @@ class LavaFishingTest {
         assertEquals(0x445566, b.tintSource().color(null));
         FluidModel other = model();
         FluidModel c = LavaFishing.tinted(other, 0x445566);
-        assertNotSame(b, c, "ein anderes Modell darf nicht das alte Ergebnis bekommen");
+        assertNotSame(b, c, "a different model must not get the old result");
     }
 
-    // ------------------------------------------------------------------ der Nebel
+    // ------------------------------------------------------------------ the fog
 
     @Test
     void hideFogMakesTheColourTransparentAndMovesTheFogToTheEndOfTheView() {
@@ -113,13 +113,13 @@ class LavaFishingTest {
 
         LavaFishing.hideFog(fog, 192f);
 
-        assertEquals(0f, fog.color.w, 0f, "durchsichtig: kein Nebelton ueber dem Bild");
-        assertEquals(0.6f, fog.color.x, 0f, "Rot, Gruen und Blau bleiben, wie sie sind");
+        assertEquals(0f, fog.color.w, 0f, "transparent: no fog shade over the picture");
+        assertEquals(0.6f, fog.color.x, 0f, "red, green and blue stay as they are");
         assertEquals(0.1f, fog.color.y, 0f);
         assertEquals(0.0f, fog.color.z, 0f);
         assertEquals(192f, fog.environmentalStart, 0f);
         assertEquals(192f, fog.environmentalEnd, 0f);
-        assertEquals(192f, fog.skyEnd, 0f, "wie im Original: auch Himmel und Wolken");
+        assertEquals(192f, fog.skyEnd, 0f, "as in the original: sky and clouds too");
         assertEquals(192f, fog.cloudEnd, 0f);
     }
 
@@ -131,20 +131,20 @@ class LavaFishingTest {
         assertEquals(0xE4 / 255f, c.z(), 1e-6f);
     }
 
-    // ------------------------------------------------------------------ der Farbton aus den Einstellungen
+    // ------------------------------------------------------------------ the tint from the settings
 
     @Test
     void noTintWhenTheFunctionOrTheTintIsOff() {
-        assertEquals(-1, LavaFishing.tintFor(false, true, "0:255:1:2:3"), "Funktion aus");
-        assertEquals(-1, LavaFishing.tintFor(true, false, "0:255:1:2:3"), "Farbton aus");
+        assertEquals(-1, LavaFishing.tintFor(false, true, "0:255:1:2:3"), "feature off");
+        assertEquals(-1, LavaFishing.tintFor(true, false, "0:255:1:2:3"), "tint off");
         assertEquals(-1, LavaFishing.tintFor(false, false, "0:255:1:2:3"));
     }
 
     @Test
     void theTintIsTheColourOfThePickerWithoutOpacityAndSpeed() {
         assertEquals(0x010203, LavaFishing.tintFor(true, true, "0:255:1:2:3"));
-        assertEquals(0x010203, LavaFishing.tintFor(true, true, "0:17:1:2:3"), "die Deckkraft zaehlt nicht");
-        assertEquals(0x010203, LavaFishing.tintFor(true, true, "5:255:1:2:3"), "das Tempo zaehlt nicht: die Farbe laeuft nicht durch den Regenbogen");
+        assertEquals(0x010203, LavaFishing.tintFor(true, true, "0:17:1:2:3"), "the opacity does not count");
+        assertEquals(0x010203, LavaFishing.tintFor(true, true, "5:255:1:2:3"), "the speed does not count: the colour does not cycle through the rainbow");
     }
 
     @Test
@@ -158,24 +158,24 @@ class LavaFishingTest {
         assertEquals(0x3F76E4, LavaFishing.staticRgb(null, 0x3F76E4));
         assertEquals(0x3F76E4, LavaFishing.staticRgb("", 0x3F76E4));
         assertEquals(0x3F76E4, LavaFishing.staticRgb("blau", 0x3F76E4));
-        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:1:2", 0x3F76E4), "vier statt fuenf Zahlen");
+        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:1:2", 0x3F76E4), "four numbers instead of five");
         assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:1:2:x", 0x3F76E4));
-        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:1:2:256", 0x3F76E4), "ueber 255");
-        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:-1:2:3", 0x3F76E4), "unter 0");
+        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:1:2:256", 0x3F76E4), "above 255");
+        assertEquals(0x3F76E4, LavaFishing.staticRgb("0:255:-1:2:3", 0x3F76E4), "below 0");
     }
 
-    // ------------------------------------------------------------------ der Tick
+    // ------------------------------------------------------------------ the tick
 
     @Test
     void theKeyIsZeroWhenOffAndDiffersPerStateWhenOn() {
         assertEquals(0L, LavaFishing.key(false, -1));
-        assertEquals(0L, LavaFishing.key(false, 0x123456), "aus ist aus, gleich welche Farbe");
+        assertEquals(0L, LavaFishing.key(false, 0x123456), "off is off, whatever the colour");
         long noTint = LavaFishing.key(true, -1);
         long red = LavaFishing.key(true, 0xFF0000);
         long black = LavaFishing.key(true, 0x000000);
         assertNotEquals(0L, noTint);
         assertNotEquals(noTint, red);
-        assertNotEquals(noTint, black, "Schwarz ist ein Farbton, nicht kein Farbton");
+        assertNotEquals(noTint, black, "black is a tint, not no tint");
         assertNotEquals(red, black);
     }
 
@@ -183,8 +183,8 @@ class LavaFishingTest {
     void theRebuildComesOnlyAfterTheStateHasStayedTheSameForAWhile() {
         LavaFishing.Watch w = new LavaFishing.Watch();
         long on = LavaFishing.key(true, -1);
-        for (int i = 1; i < LavaFishing.SETTLE_TICKS; i++) assertFalse(w.tick(on), "Tick " + i + ": noch nicht lange genug gleich");
-        assertTrue(w.tick(on), "nach SETTLE_TICKS gleichen Ticks wird neu gebaut");
+        for (int i = 1; i < LavaFishing.SETTLE_TICKS; i++) assertFalse(w.tick(on), "Tick " + i + ": not the same for long enough yet");
+        assertTrue(w.tick(on), "after SETTLE_TICKS identical ticks the rebuild happens");
     }
 
     @Test
@@ -209,21 +209,21 @@ class LavaFishingTest {
         int rebuilds = 0;
         for (int i = 0; i < 30; i++) if (w.tick(on)) rebuilds++;
         for (int i = 0; i < 30; i++) if (w.tick(0L)) rebuilds++;
-        assertEquals(2, rebuilds, "einmal beim Einschalten, einmal beim Ausschalten");
+        assertEquals(2, rebuilds, "once when switching on, once when switching off");
     }
 
     @Test
     void draggingTheColourRebuildsNothingUntilItIsLetGo() {
         LavaFishing.Watch w = new LavaFishing.Watch();
-        // eingeschaltet und umgesetzt
+        // switched on and applied
         for (int i = 0; i < 30; i++) w.tick(LavaFishing.key(true, 0x000000));
-        // ziehen: in jedem Tick eine andere Farbe
+        // dragging: a different colour in every tick
         int rebuilds = 0;
         for (int i = 1; i <= 200; i++) if (w.tick(LavaFishing.key(true, i * 1000))) rebuilds++;
-        assertEquals(0, rebuilds, "solange sich die Farbe in jedem Tick aendert, wird nicht gebaut");
-        // losgelassen
+        assertEquals(0, rebuilds, "as long as the colour changes in every tick, nothing is rebuilt");
+        // released
         for (int i = 0; i < 30; i++) if (w.tick(LavaFishing.key(true, 200 * 1000))) rebuilds++;
-        assertEquals(1, rebuilds, "danach einmal");
+        assertEquals(1, rebuilds, "once after that");
     }
 
     @Test
@@ -234,26 +234,26 @@ class LavaFishingTest {
         int rebuilds = 0;
         for (int i = 0; i < 3; i++) if (w.tick(0L)) rebuilds++;
         for (int i = 0; i < 30; i++) if (w.tick(on)) rebuilds++;
-        assertEquals(0, rebuilds, "wieder beim umgesetzten Zustand: nichts neu zu bauen");
+        assertEquals(0, rebuilds, "back at the applied state: nothing to rebuild");
     }
 
-    // ------------------------------------------------------------------ das Quadrat
+    // ------------------------------------------------------------------ the square
 
     @Test
     void theAreaIsASquareAroundThePlayerAsWideAsTheRenderDistancePlusOne() {
-        // Spieler bei Block (0, 0): Abschnitt (0, 0); Sichtweite 12 -> Radius 13
+        // Player at block (0, 0): section (0, 0); view distance 12 -> radius 13
         assertArrayEquals(new int[] {-13, -13, 13, 13}, LavaFishing.area(0, 0, 12));
     }
 
     @Test
     void theAreaUsesSectionCoordinatesOfTheBlockPosition() {
-        // Block 40 liegt im Abschnitt 2 (40 >> 4), Block -1 im Abschnitt -1
+        // Block 40 is in section 2 (40 >> 4), block -1 in section -1
         assertArrayEquals(new int[] {2 - 3, -1 - 3, 2 + 3, -1 + 3}, LavaFishing.area(40, -1, 2));
     }
 
     @Test
     void theAreaForANegativeBlockRoundsDownLikeMinecraft() {
-        // -17 >> 4 = -2 (nicht -1): Der Abschnitt liegt links von 0, wie in der Welt
+        // -17 >> 4 = -2 (not -1): the section is left of 0, as in the world
         assertEquals(-2 - 2, LavaFishing.area(-17, 0, 1)[0]);
         assertEquals(-2 + 2, LavaFishing.area(-17, 0, 1)[2]);
     }

@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Hook display > Quiet other sounds (28.11.2026): Solange der eigene Haken draussen ist, werden alle Töne leiser - nie der Biss-Ton, nie ein Ton der Mod
- * selbst ("die Sounds, die von ShokiMod kommen, sollen weiterhin abgespielt werden"), nie einer, den die Stummschaltung ohnehin verschluckt.
+ * Fishing > Hook display > Quiet other sounds (28.11.2026): while the own hook is out, all sounds get quieter - never the bite sound, never a sound of the mod
+ * itself ("the sounds that come from ShokiMod should still be played"), never one that the muting swallows anyway.
  */
 class HookSoundsTest {
 
@@ -31,7 +31,7 @@ class HookSoundsTest {
 
     @Test
     void theModsOwnSoundsAreNeverQuieted() {
-        assertFalse(HookSounds.shouldQuiet(true, true, true, false, false), "ein eigenes Pling, ein Alarm, ein Klick der Mod");
+        assertFalse(HookSounds.shouldQuiet(true, true, true, false, false), "an own pling, an alert, a click of the mod");
     }
 
     @Test
@@ -41,26 +41,26 @@ class HookSoundsTest {
 
     @Test
     void nothingIsQuietedWithoutAHookOrWithTheSwitchOff() {
-        assertFalse(HookSounds.shouldQuiet(true, false, false, false, false), "kein eigener Haken draussen");
-        assertFalse(HookSounds.shouldQuiet(false, false, true, false, false), "Einstellung aus");
+        assertFalse(HookSounds.shouldQuiet(true, false, false, false, false), "no own hook out");
+        assertFalse(HookSounds.shouldQuiet(false, false, true, false, false), "setting off");
     }
 
     @Test
     void aSoundTheMuteSwallowsAnywayIsLeftAlone() {
-        // Die Stummschaltung erkennt das Reindrake-Geschenk an der unveränderten Lautstärke 0,5
+        // The muting recognises the Reindrake gift by the unchanged volume 0.5
         assertFalse(HookSounds.shouldQuiet(true, false, true, false, true));
     }
 
     @Test
     void theHookAloneQuietsWithItsOwnAmount() {
-        assertEquals(50f, HookSounds.percentFor(true, 50f, false, 100f), 1e-6f, "Haken draussen, Aura gerade nicht aktiv: nur der Anteil der Hook display");
+        assertEquals(50f, HookSounds.percentFor(true, 50f, false, 100f), 1e-6f, "hook out, aura not active right now: only the share of the Hook display");
         assertEquals(70f, HookSounds.percentFor(true, 70f, false, 100f), 1e-6f);
     }
 
     @Test
     void theAuraAloneQuietsWithItsOwnAmountAndWithoutAHook() {
-        // Wunsch des Users (28.11.): in der Frozen-Blaze-Kategorie, unabhängig von der anderen - zwischen den Würfen gibt es keinen Haken
-        assertEquals(100f, HookSounds.percentFor(false, 50f, true, 100f), 1e-6f, "kein Haken, die Aura wirkt: nur der Anteil von Frozen Blaze");
+        // Requested by the user (28.11.): in the Frozen Blaze category, independent of the other one - between casts there is no hook
+        assertEquals(100f, HookSounds.percentFor(false, 50f, true, 100f), 1e-6f, "no hook, the aura is active: only the share of Frozen Blaze");
         assertEquals(60f, HookSounds.percentFor(false, 50f, true, 60f), 1e-6f);
     }
 
@@ -72,42 +72,42 @@ class HookSoundsTest {
 
     @Test
     void withNeitherTheSoundStaysAsItIs() {
-        assertTrue(HookSounds.percentFor(false, 50f, false, 100f) < 0f, "weder Haken noch Aura");
+        assertTrue(HookSounds.percentFor(false, 50f, false, 100f) < 0f, "neither hook nor aura");
         assertFalse(HookSounds.shouldQuiet(true, false, HookSounds.percentFor(false, 50f, false, 100f) >= 0f, false, false));
     }
 
     @Test
     void anAmountThatIsNonsenseIsLeftOutOrTrimmed() {
-        assertTrue(HookSounds.percentFor(true, Float.NaN, false, 100f) < 0f, "Unsinn: nichts");
-        assertEquals(60f, HookSounds.percentFor(true, Float.NaN, true, 60f), 1e-6f, "der andere gilt trotzdem");
-        assertEquals(100f, HookSounds.percentFor(true, 250f, false, 0f), 1e-6f, "ueber 100: auf 100");
-        assertEquals(0f, HookSounds.percentFor(true, -5f, false, 0f), 1e-6f, "unter 0: auf 0 (aendert nichts)");
+        assertTrue(HookSounds.percentFor(true, Float.NaN, false, 100f) < 0f, "nonsense: nothing");
+        assertEquals(60f, HookSounds.percentFor(true, Float.NaN, true, 60f), 1e-6f, "the other one still applies");
+        assertEquals(100f, HookSounds.percentFor(true, 250f, false, 0f), 1e-6f, "above 100: to 100");
+        assertEquals(0f, HookSounds.percentFor(true, -5f, false, 0f), 1e-6f, "below 0: to 0 (changes nothing)");
     }
 
     @Test
     void theAuraActsOnlyWithTheFullSetAndTimeOnTheClock() {
         assertTrue(FrozenBlaze.auraActive(true, 12_000L));
-        assertTrue(FrozenBlaze.auraActive(true, 1L), "bis zur letzten Millisekunde");
-        assertFalse(FrozenBlaze.auraActive(true, 0L), "Zeit abgelaufen");
-        assertFalse(FrozenBlaze.auraActive(false, 12_000L), "ohne das ganze Set gibt es keine Aura");
+        assertTrue(FrozenBlaze.auraActive(true, 1L), "up to the last millisecond");
+        assertFalse(FrozenBlaze.auraActive(true, 0L), "time expired");
+        assertFalse(FrozenBlaze.auraActive(false, 12_000L), "without the whole set there is no aura");
     }
 
     @Test
     void theFrozenBlazeOptionIsOffFromTheStartAndFullAtOneHundred() {
         ModConfig.FrozenBlazeCategory c = ModConfig.INSTANCE.fishing.frozenBlaze;
         assertFalse(c.quietSounds);
-        assertEquals(100f, c.quietSoundsBy, 1e-6f, "Vorgabe: ganz aus ('dass sie aus sind')");
+        assertEquals(100f, c.quietSoundsBy, 1e-6f, "default: completely off ('that they are off')");
         assertFalse(FeatureGate.auraSounds());
-        assertFalse(FeatureGate.frozenBlaze(), "ohne Einstellung wird das Set nicht gesucht");
+        assertFalse(FeatureGate.frozenBlaze(), "without a setting the set is not looked for");
     }
 
     @Test
     void theFrozenBlazeOptionIsIndependentOfTheHookDisplayOne() {
         ModConfig.INSTANCE.fishing.frozenBlaze.quietSounds = true;
-        // Die Hook display bleibt aus: die Aura-Einstellung wirkt trotzdem, und sie schaltet die andere nicht ein
+        // The Hook display stays off: the aura setting works anyway, and it does not switch the other one on
         assertTrue(FeatureGate.auraSounds());
-        assertFalse(FeatureGate.hookSounds(), "Quiet other sounds bei der Hook display bleibt aus");
-        assertTrue(FeatureGate.frozenBlaze(), "die Set-Erkennung und die Aura-Uhr laufen jetzt");
+        assertFalse(FeatureGate.hookSounds(), "Quiet other sounds of the Hook display stays off");
+        assertTrue(FeatureGate.frozenBlaze(), "the set recognition and the aura clock are running now");
         assertFalse(ModConfig.INSTANCE.fishing.hookDisplay.quietOthers);
     }
 
@@ -123,15 +123,15 @@ class HookSoundsTest {
         assertEquals(0.5f, HookSounds.quieter(1.0f, 50f), 1e-6f);
         assertEquals(0.25f, HookSounds.quieter(0.5f, 50f), 1e-6f);
         assertEquals(0.3f, HookSounds.quieter(1.0f, 70f), 1e-6f);
-        assertEquals(0.0f, HookSounds.quieter(0.8f, 100f), 1e-6f, "100 macht stumm");
-        assertEquals(1.0f, HookSounds.quieter(1.0f, 0f), 1e-6f, "0 aendert nichts");
+        assertEquals(0.0f, HookSounds.quieter(0.8f, 100f), 1e-6f, "100 mutes");
+        assertEquals(1.0f, HookSounds.quieter(1.0f, 0f), 1e-6f, "0 changes nothing");
     }
 
     @Test
     void quieterTakesNonsenseInStride() {
-        assertEquals(0.0f, HookSounds.quieter(1.0f, 150f), 1e-6f, "ueber 100: stumm");
-        assertEquals(1.0f, HookSounds.quieter(1.0f, -20f), 1e-6f, "unter 0: unveraendert");
-        assertEquals(0.7f, HookSounds.quieter(0.7f, Float.NaN), 1e-6f, "Unsinn: unveraendert");
+        assertEquals(0.0f, HookSounds.quieter(1.0f, 150f), 1e-6f, "above 100: mute");
+        assertEquals(1.0f, HookSounds.quieter(1.0f, -20f), 1e-6f, "below 0: unchanged");
+        assertEquals(0.7f, HookSounds.quieter(0.7f, Float.NaN), 1e-6f, "nonsense: unchanged");
     }
 
     @Test
@@ -139,23 +139,23 @@ class HookSoundsTest {
         ModConfig.HookDisplayCategory c = ModConfig.INSTANCE.fishing.hookDisplay;
         assertFalse(c.quietOthers);
         assertEquals(50f, c.quietOthersBy, 1e-6f);
-        assertFalse(FeatureGate.hookSounds(), "ohne die Einstellung fragt kein Ton nach");
+        assertFalse(FeatureGate.hookSounds(), "without the setting no sound asks");
     }
 
     // ---- Pling louder by (2.7.10) ----
 
     @Test
     void plingLouderIsOffFromTheStartInBothCategories() {
-        assertEquals(0f, ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy, 1e-6f, "Hook display: Vorgabe 0 = unveraendert");
-        assertEquals(0f, ModConfig.INSTANCE.fishing.frozenBlaze.plingLouderBy, 1e-6f, "Frozen Blaze: Vorgabe 0 = unveraendert");
-        assertEquals(0, HookSounds.extraCopies(ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy).length, "keine Kopie, solange nichts eingestellt ist");
+        assertEquals(0f, ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy, 1e-6f, "Hook display: default 0 = unchanged");
+        assertEquals(0f, ModConfig.INSTANCE.fishing.frozenBlaze.plingLouderBy, 1e-6f, "Frozen Blaze: default 0 = unchanged");
+        assertEquals(0, HookSounds.extraCopies(ModConfig.INSTANCE.fishing.hookDisplay.plingLouderBy).length, "no copy as long as nothing is set");
     }
 
     @Test
     void louderCountsOnlyWhereTheCategoryApplies() {
-        assertEquals(200f, HookSounds.louderFor(true, 200f, false, 400f), 1e-6f, "nur die Hook display: Haken draussen, Aura nicht aktiv");
-        assertEquals(300f, HookSounds.louderFor(false, 100f, true, 300f), 1e-6f, "nur Frozen Blaze: die Aura wirkt, kein Haken");
-        assertEquals(0f, HookSounds.louderFor(false, 400f, false, 400f), 1e-6f, "weder Haken noch Aura");
+        assertEquals(200f, HookSounds.louderFor(true, 200f, false, 400f), 1e-6f, "only the Hook display: hook out, aura not active");
+        assertEquals(300f, HookSounds.louderFor(false, 100f, true, 300f), 1e-6f, "only Frozen Blaze: the aura is active, no hook");
+        assertEquals(0f, HookSounds.louderFor(false, 400f, false, 400f), 1e-6f, "neither hook nor aura");
     }
 
     @Test
@@ -166,19 +166,19 @@ class HookSoundsTest {
 
     @Test
     void louderTakesNonsenseInStride() {
-        assertEquals(0f, HookSounds.louderFor(true, Float.NaN, false, 0f), 1e-6f, "Unsinn: nichts");
-        assertEquals(150f, HookSounds.louderFor(true, Float.NaN, true, 150f), 1e-6f, "der andere gilt trotzdem");
-        assertEquals(400f, HookSounds.louderFor(true, 900f, false, 0f), 1e-6f, "ueber 400: auf 400");
-        assertEquals(0f, HookSounds.louderFor(true, -50f, false, 0f), 1e-6f, "unter 0: nichts");
+        assertEquals(0f, HookSounds.louderFor(true, Float.NaN, false, 0f), 1e-6f, "nonsense: nothing");
+        assertEquals(150f, HookSounds.louderFor(true, Float.NaN, true, 150f), 1e-6f, "the other one still applies");
+        assertEquals(400f, HookSounds.louderFor(true, 900f, false, 0f), 1e-6f, "above 400: to 400");
+        assertEquals(0f, HookSounds.louderFor(true, -50f, false, 0f), 1e-6f, "below 0: nothing");
     }
 
     @Test
     void theCopiesAddUpToTheWantedLoudness() {
-        // Original + Kopien = 1 + Prozent / 100
-        assertArrayEquals(new float[] {1.0f}, HookSounds.extraCopies(100f), 1e-6f, "+100 %: doppelt so laut = eine volle Kopie");
-        assertArrayEquals(new float[] {1.0f, 1.0f, 0.5f}, HookSounds.extraCopies(250f), 1e-6f, "+250 %: zwei volle und eine halbe");
-        assertArrayEquals(new float[] {1.0f, 1.0f, 1.0f, 1.0f}, HookSounds.extraCopies(400f), 1e-6f, "+400 %: fuenffach = vier volle Kopien");
-        assertArrayEquals(new float[] {0.25f}, HookSounds.extraCopies(25f), 1e-6f, "+25 %: eine Viertelkopie");
+        // original + copies = 1 + percent / 100
+        assertArrayEquals(new float[] {1.0f}, HookSounds.extraCopies(100f), 1e-6f, "+100 %: twice as loud = one full copy");
+        assertArrayEquals(new float[] {1.0f, 1.0f, 0.5f}, HookSounds.extraCopies(250f), 1e-6f, "+250 %: two full and one half");
+        assertArrayEquals(new float[] {1.0f, 1.0f, 1.0f, 1.0f}, HookSounds.extraCopies(400f), 1e-6f, "+400 %: fivefold = four full copies");
+        assertArrayEquals(new float[] {0.25f}, HookSounds.extraCopies(25f), 1e-6f, "+25 %: a quarter copy");
         assertArrayEquals(new float[] {1.0f, 0.75f}, HookSounds.extraCopies(175f), 1e-6f);
     }
 
@@ -188,17 +188,17 @@ class HookSoundsTest {
             float[] copies = HookSounds.extraCopies(percent);
             float sum = 0f;
             for (float c : copies) {
-                assertTrue(c > 0f && c <= 1.0f, "jede Kopie hoechstens ganz so laut wie das Original: " + percent);
+                assertTrue(c > 0f && c <= 1.0f, "each copy at most as loud as the original: " + percent);
                 sum += c;
             }
-            assertEquals(percent / 100f, sum, 1e-4f, "Summe der Kopien bei " + percent);
-            assertTrue(copies.length <= 4, "hoechstens vier Kopien: " + percent);
+            assertEquals(percent / 100f, sum, 1e-4f, "sum of the copies at " + percent);
+            assertTrue(copies.length <= 4, "at most four copies: " + percent);
         }
     }
 
     @Test
     void theCopiesAreTrimmedAndNonsenseGivesNone() {
-        assertEquals(4, HookSounds.extraCopies(1000f).length, "ueber 400: auf vier Kopien");
+        assertEquals(4, HookSounds.extraCopies(1000f).length, "above 400: to four copies");
         assertEquals(0, HookSounds.extraCopies(0f).length);
         assertEquals(0, HookSounds.extraCopies(-10f).length);
         assertEquals(0, HookSounds.extraCopies(Float.NaN).length);
@@ -207,14 +207,14 @@ class HookSoundsTest {
     @Test
     void onlyTheBiteSoundIsBoostedAndOnlyWhenNotMuted() {
         assertTrue(HookSounds.shouldBoost(100f, true, false));
-        assertFalse(HookSounds.shouldBoost(100f, false, false), "ein gewoehnlicher Ton wird nie lauter");
-        assertFalse(HookSounds.shouldBoost(0f, true, false), "Einstellung 0: nichts");
-        assertFalse(HookSounds.shouldBoost(100f, true, true), "die Stummschaltung hat Vorrang");
+        assertFalse(HookSounds.shouldBoost(100f, false, false), "an ordinary sound never gets louder");
+        assertFalse(HookSounds.shouldBoost(0f, true, false), "setting 0: nothing");
+        assertFalse(HookSounds.shouldBoost(100f, true, true), "the muting takes precedence");
     }
 
     @Test
     void theBiteSoundIsStillNeverQuietedWhileItIsBoosted() {
-        assertFalse(HookSounds.shouldQuiet(true, false, true, true, false), "der Biss-Ton wird nie leiser, auch wenn er lauter gemacht wird");
+        assertFalse(HookSounds.shouldQuiet(true, false, true, true, false), "the bite sound never gets quieter, even when it is made louder");
     }
 
     @Test
@@ -225,9 +225,9 @@ class HookSoundsTest {
             Identifier dragon = Identifier.withDefaultNamespace("entity.ender_dragon.growl");
             int before = SoundMute.mutedCount();
             assertTrue(SoundMute.wouldCancel(dragon, 1.0f));
-            assertEquals(before, SoundMute.mutedCount(), "nur gefragt, nicht verschluckt");
+            assertEquals(before, SoundMute.mutedCount(), "only asked, not swallowed");
             assertTrue(SoundMute.shouldCancel(dragon, 1.0f));
-            assertEquals(before + 1, SoundMute.mutedCount(), "verschluckt zaehlt");
+            assertEquals(before + 1, SoundMute.mutedCount(), "swallowed counts");
             assertFalse(SoundMute.wouldCancel(Identifier.withDefaultNamespace("block.note_block.pling"), 1.0f));
         } finally {
             SoundMute.setInDragonCaveForTest(false);

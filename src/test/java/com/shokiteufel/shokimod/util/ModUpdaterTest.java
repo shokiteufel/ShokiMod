@@ -17,17 +17,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Welche Datei holt "/shoki update"? Die neueste mit der Endung der eigenen Minecraft-Fassung.
+ * Which file does "/shoki update" fetch? The newest one with the suffix of one's own Minecraft version.
  *
- * Die Lage, die den Fehler brachte (Meldung des Users, 28.11.): Seit 2.4.10 gibt es nur noch
- * Dateien für 26.3, die letzten für 26.2 und 26.1.x sind 2.4.9. Der Befehl las nur die
- * ersten 30 Einträge der Liste - lauter 26.3 - und fand für 26.2 und 26.1.x nichts.
+ * The situation that caused the bug (user report, 28.11.): Since 2.4.10 there are only
+ * files for 26.3, the last ones for 26.2 and 26.1.x are 2.4.9. The command only read the
+ * first 30 entries of the list - all 26.3 - and found nothing for 26.2 and 26.1.x.
  */
 class ModUpdaterTest {
 
-    // ---- Bausteine
+    // ---- Building blocks
 
-    /** Ein Release mit der Jar und der Quell-Jar, wie sie auf GitHub stehen */
+    /** A release with the jar and the sources jar, as they are on GitHub */
     private static JsonObject release(String version, String branch) {
         JsonObject release = new JsonObject();
         release.addProperty("draft", false);
@@ -45,7 +45,7 @@ class ModUpdaterTest {
         return asset;
     }
 
-    /** Eine Seite, aufgefüllt mit Einträgen für 26.3, damit sie voll ist */
+    /** A page, filled up with entries for 26.3 so that it is full */
     private static JsonArray fullPage(int firstMinor) {
         JsonArray page = new JsonArray();
         for (int i = 0; i < ModUpdater.PAGE_SIZE; i++) {
@@ -54,7 +54,7 @@ class ModUpdaterTest {
         return page;
     }
 
-    /** Liefert die Seiten der Reihe nach und zählt, wie oft gefragt wurde */
+    /** Delivers the pages one after another and counts how often it was asked */
     private static final class Source implements ModUpdater.Pages {
         final List<JsonArray> pages;
         final List<Integer> asked = new ArrayList<>();
@@ -70,7 +70,7 @@ class ModUpdaterTest {
         }
     }
 
-    /** Wie GitHub am 28.11.: ganz vorn nur 26.3, danach 2.4.9 für alle drei, danach Älteres */
+    /** Like GitHub on 28.11.: at the very front only 26.3, then 2.4.9 for all three, then older ones */
     private static Source githubOn28November() {
         JsonArray first = fullPage(6);
         JsonArray second = new JsonArray();
@@ -83,13 +83,13 @@ class ModUpdaterTest {
         return new Source(first, second);
     }
 
-    // ---- der gemeldete Fehler
+    // ---- the reported bug
 
     @Test
     void anOlderBranchStillFindsItsNewestFileBehindManyNewerReleasesOfAnotherBranch() throws Exception {
         ModUpdater.Found found = ModUpdater.scan(githubOn28November(), "+26.2");
 
-        assertNotNull(found.mine(), "die Datei fuer 26.2 steht auf Seite 2");
+        assertNotNull(found.mine(), "the file for 26.2 is on page 2");
         assertEquals("2.4.9+26.2", found.mine().version());
         assertEquals("shokimod-2.4.9+26.2.jar", found.mine().fileName());
         assertEquals("https://example.invalid/shokimod-2.4.9+26.2.jar", found.mine().url());
@@ -108,20 +108,20 @@ class ModUpdaterTest {
 
         ModUpdater.Found found = ModUpdater.scan(source, "+26.3");
 
-        assertEquals("2.6.99+26.3", found.mine().version(), "die neueste Nummer der ersten Seite");
-        assertEquals(List.of(1), source.asked, "eine Anfrage reicht");
+        assertEquals("2.6.99+26.3", found.mine().version(), "the newest number of the first page");
+        assertEquals(List.of(1), source.asked, "one request is enough");
     }
 
     @Test
     void theSearchStopsAtTheFirstPageWithAHit() throws Exception {
         Source source = githubOn28November();
-        // Eine dritte Seite gibt es nicht zu lesen: Seite 2 hat den Treffer
+        // There is no third page to read: page 2 has the hit
         ModUpdater.scan(source, "+26.2");
 
         assertEquals(List.of(1, 2), source.asked);
     }
 
-    // ---- die Meldung, warum es nichts Neues gibt
+    // ---- the message why there is nothing new
 
     @Test
     void whoIsOnTheNewestFileOfAnOldBranchIsToldThatNewerOnesExistElsewhere() throws Exception {
@@ -135,7 +135,7 @@ class ModUpdaterTest {
     void whoCanStillUpdateGetsNoSuchNote() throws Exception {
         ModUpdater.Found found = ModUpdater.scan(githubOn28November(), "+26.2");
 
-        // Wer auf 2.4.8+26.2 ist, bekommt 2.4.9 - da gibt es etwas zum Holen
+        // Whoever is on 2.4.8+26.2 gets 2.4.9 - there is something to fetch
         assertFalse(found.newerOnlyElsewhere("2.4.8+26.2"));
     }
 
@@ -146,7 +146,7 @@ class ModUpdaterTest {
         assertFalse(found.newerOnlyElsewhere("2.6.99+26.3"));
     }
 
-    // ---- Grenzen der Suche
+    // ---- Limits of the search
 
     @Test
     void noFileForTheBranchAnywhereGivesNothingAndEndsAtTheShortPage() throws Exception {
@@ -158,7 +158,7 @@ class ModUpdaterTest {
 
         assertNull(found.mine());
         assertEquals("2.4.9+26.3", found.overall().version());
-        assertEquals(List.of(1), source.asked, "eine kurze Seite ist die letzte");
+        assertEquals(List.of(1), source.asked, "a short page is the last one");
     }
 
     @Test
@@ -174,7 +174,7 @@ class ModUpdaterTest {
 
     @Test
     void theSearchNeverReadsMoreThanTheLimit() throws Exception {
-        // Lauter volle Seiten ohne Treffer: ohne Grenze liefe das endlos
+        // Nothing but full pages without a hit: without a limit this would run endlessly
         ModUpdater.Pages endless = number -> fullPage(6);
         List<Integer> asked = new ArrayList<>();
 
@@ -196,7 +196,7 @@ class ModUpdaterTest {
         assertEquals("GitHub answered 403 - try again later.", broken.getMessage());
     }
 
-    // ---- Auswahl innerhalb einer Seite (galt schon vorher)
+    // ---- Selection within a page (already applied before)
 
     @Test
     void draftsAndSourceJarsAreNeverPicked() {
@@ -208,8 +208,8 @@ class ModUpdaterTest {
 
         ModUpdater.Release picked = ModUpdater.pick(page, "+26.2");
 
-        assertEquals("2.4.9+26.2", picked.version(), "der Entwurf zaehlt nicht");
-        assertEquals("shokimod-2.4.9+26.2.jar", picked.fileName(), "nicht die Quell-Jar");
+        assertEquals("2.4.9+26.2", picked.version(), "the draft does not count");
+        assertEquals("shokimod-2.4.9+26.2.jar", picked.fileName(), "not the sources jar");
     }
 
     @Test
@@ -221,14 +221,14 @@ class ModUpdaterTest {
         assertNotNull(ModUpdater.pick(page, "+26.1.x"));
     }
 
-    // ---- Versionen vergleichen
+    // ---- Comparing versions
 
     @Test
     void versionsAreComparedByNumberNotByText() {
-        assertTrue(ModUpdater.newer("2.4.10+26.3", "2.4.9+26.2"), "10 ist mehr als 9");
+        assertTrue(ModUpdater.newer("2.4.10+26.3", "2.4.9+26.2"), "10 is more than 9");
         assertTrue(ModUpdater.newer("2.10.0", "2.9.0"));
         assertTrue(ModUpdater.newer("3.0.0", "2.99.99"));
-        assertFalse(ModUpdater.newer("2.4.9+26.3", "2.4.9+26.2"), "gleiche Nummer, anderer Zweig: nicht neuer");
+        assertFalse(ModUpdater.newer("2.4.9+26.3", "2.4.9+26.2"), "same number, different branch: not newer");
         assertFalse(ModUpdater.newer("2.4.8", "2.4.9"));
     }
 

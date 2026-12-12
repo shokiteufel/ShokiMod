@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Text der Einkaufsliste (Summe, Gegenstände mit Menge und Preis, neue und bekannte Besucher) und wo sie steht.
+ * The text of the shopping list (total, items with amount and price, new and known visitors) and where it is.
  */
 class ShoppingListTextTest {
 
@@ -75,7 +75,7 @@ class ShoppingListTextTest {
         learn(book, "Jacob", "Enchanted Carrot x3", "Mystery Item x1");
         ShoppingListText.Built built = ShoppingListText.build(book, true, PRICE, FORMAT);
         assertEquals("§7Visitor Shopping List: §7(§63000§7)", built.lines().get(0));
-        assertEquals(" §7- §fMystery Item §ex1", built.lines().get(2), "ohne Preis steht dort keiner");
+        assertEquals(" §7- §fMystery Item §ex1", built.lines().get(2), "without a price none is shown there");
     }
 
     @Test
@@ -83,10 +83,10 @@ class ShoppingListTextTest {
         VisitorBook book = sample();
         book.toggleIgnored("Spaceman");
         ShoppingListText.Built built = ShoppingListText.build(book, true, PRICE, FORMAT);
-        // Nur Jacob zählt: drei Karotten und zwei Kakao
+        // Only Jacob counts: three carrots and two cocoa
         assertEquals("§7Visitor Shopping List: §7(§68000§7)", built.lines().get(0));
         assertEquals(" §7- §fEnchanted Carrot §ex3 §7(§63000§7)", built.lines().get(1));
-        assertTrue(built.lines().contains(" §7- §7§mSpaceman"), "durchgestrichen, aber noch da");
+        assertTrue(built.lines().contains(" §7- §7§mSpaceman"), "struck through but still there");
     }
 
     @Test
@@ -96,7 +96,7 @@ class ShoppingListTextTest {
         ShoppingListText.Built built = ShoppingListText.build(book, true, PRICE, FORMAT);
         assertFalse(built.lines().contains(" §7- §fJacob"));
         assertEquals(" §7- §fEnchanted Carrot §ex5 §7(§65000§7)", built.lines().get(1));
-        assertTrue(built.lines().contains("§e1 §7Visitor:"), "ein Besucher: Einzahl");
+        assertTrue(built.lines().contains("§e1 §7Visitor:"), "one visitor: singular");
     }
 
     @Test
@@ -105,7 +105,7 @@ class ShoppingListTextTest {
         book.getOrCreate("Anita");
         book.getOrCreate("Jacob");
         ShoppingListText.Built built = ShoppingListText.build(book, true, PRICE, FORMAT);
-        assertEquals(List.of("§e2 §7New Visitors:", " §7- §fAnita", " §7- §fJacob"), built.lines(), "keine Kopfzeile, keine Leerzeile davor");
+        assertEquals(List.of("§e2 §7New Visitors:", " §7- §fAnita", " §7- §fJacob"), built.lines(), "no header line, no blank line before it");
     }
 
     @Test
@@ -115,7 +115,7 @@ class ShoppingListTextTest {
 
     @Test
     void theListStandsInTheGardenAndOnlyNearTheBarnWhenAsked() {
-        // Garden: überall, mit "Only when Close" nur auf dem Plot der Scheune
+        // Garden: everywhere, with "Only when Close" only on the barn's plot
         assertTrue(ShoppingListText.locationAllows(false, false, false, "Garden", null, false));
         assertFalse(ShoppingListText.locationAllows(false, false, true, "Garden", null, false));
         assertTrue(ShoppingListText.locationAllows(false, false, true, "Garden", null, true));
@@ -132,7 +132,7 @@ class ShoppingListTextTest {
         assertFalse(ShoppingListText.locationAllows(true, true, false, "Hub", null, false));
         assertTrue(ShoppingListText.locationAllows(false, true, false, "The Farming Islands", null, false));
         assertFalse(ShoppingListText.locationAllows(true, false, false, "The Farming Islands", null, false));
-        // Anderswo nie, auch nicht mit "Only when Close"
+        // Never elsewhere, not even with "Only when Close"
         assertFalse(ShoppingListText.locationAllows(true, true, false, "Private Island", null, true));
         assertFalse(ShoppingListText.locationAllows(true, true, false, null, null, false));
     }

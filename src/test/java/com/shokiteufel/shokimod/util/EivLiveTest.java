@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Estimated Item Value (2.4.18): die Namen und die festen Preise des Spiels (ohne Netz). */
+/** Estimated Item Value (2.4.18): the names and the fixed prices of the game (without network). */
 class EivLiveTest {
 
     @Test

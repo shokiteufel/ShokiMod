@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Alle 68 Vorlagen von Chatzeilen mit Menge und Beute-Wort aus Schiggys Aufnahmen vom 09.11. (113246, 131537, 150546; rund neun Stunden):
- * Jede Familie wird richtig gelesen oder richtig übergangen. Kommt eine neue Form dazu, steht sie hier nicht - dann fehlt sie dem Parser auch.
+ * All 68 templates of chat lines with an amount and a loot word from Schiggy's recordings of 09.11. (113246, 131537, 150546; about nine hours):
+ * each family is read correctly or skipped correctly. If a new form is added, it is not listed here - then the parser lacks it too.
  */
 class ZeilenFundeMitschnittTest {
 
@@ -48,7 +48,7 @@ class ZeilenFundeMitschnittTest {
             assertTrue(z.contains(a.get(0).name()), z);
             assertFalse(a.get(0).name().isBlank(), z);
         }
-        assertTrue(n >= 15, "die Aufnahme hat viele Kill-Zeilen: " + n);
+        assertTrue(n >= 15, "the recording has many kill lines: " + n);
     }
 
     @Test
@@ -88,6 +88,6 @@ class ZeilenFundeMitschnittTest {
                 fang = true;
             }
         }
-        assertTrue(hive && fang, "beide Familien stehen in der Aufnahme");
+        assertTrue(hive && fang, "both families are in the recording");
     }
 }

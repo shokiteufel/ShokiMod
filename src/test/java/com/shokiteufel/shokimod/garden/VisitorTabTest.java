@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Namen der Besucher im Widget "Visitors: (n)" der Tab-Liste.
+ * The visitor names in the "Visitors: (n)" widget of the tab list.
  */
 class VisitorTabTest {
 
@@ -32,7 +32,7 @@ class VisitorTabTest {
 
     @Test
     void aListInTheMakingIsNotComplete() {
-        // Die Kopfzeile sagt drei, zwei Namen sind da, dann beginnt schon die nächste Zeile mit Doppelpunkt
+        // The header line says three, two names are there, then the next line with a colon already begins
         VisitorTab.Result r = VisitorTab.read(List.of("Visitors: (3)", " Jacob", " Anita", "Next Visitor: 3m"));
         assertTrue(r.found());
         assertEquals(List.of("Jacob", "Anita"), r.names());
@@ -58,7 +58,7 @@ class VisitorTabTest {
 
     @Test
     void blankAndOddLinesDoNotCountAsNames() {
-        // Eine Leerzeile und ein geschütztes Leerzeichen am Rand: gelesen wird wie bei den anderen Widgets über TabText
+        // A blank line and a non-breaking space at the edge: it is read as with the other widgets via TabText
         VisitorTab.Result r = VisitorTab.read(List.of(" Visitors: (2) ", "", " Jacob", "   ", " Anita"));
         assertTrue(r.found());
         assertEquals(List.of("Jacob", "Anita"), r.names());
@@ -67,13 +67,13 @@ class VisitorTabTest {
 
     @Test
     void aPlayerLineEndsTheListEvenIfTheHeaderSaysMore() {
-        // Der Fall aus dem Spiel (2.6.14): Die Kopfzeile sagt sieben, darunter steht ein Besucher, dann kommen Füllzeilen (leer, der Scanner nimmt ihre rohen
-        // Profilnamen heraus) und ein Spieler - und das alles wurde als "neue Besucher" gelesen
+        // The case from the game (2.6.14): the header line says seven, below it is one visitor, then come filler lines (empty, the scanner takes their raw
+        // profile names out) and a player - and all of that was read as "new visitors"
         VisitorTab.Result r = VisitorTab.read(List.of("Visitors: (7)", " Sam", "", "", "", "", " [592] SchiggyMobil", " Farmhand"));
         assertTrue(r.found());
         assertEquals(7, r.count());
         assertEquals(List.of("Sam"), r.names());
-        assertFalse(r.complete(), "ein Name fehlt: nichts darf als gegangen gelten");
+        assertFalse(r.complete(), "a name is missing: nothing may count as gone");
         assertEquals("[592] SchiggyMobil", r.stop());
     }
 
@@ -94,13 +94,13 @@ class VisitorTabTest {
     @Test
     void aCompleteListHasNoStopLine() {
         assertEquals(null, VisitorTab.read(List.of("Visitors: (2)", " Jacob", " Anita", "Next Visitor: 3m")).stop());
-        // Die Warteschlange war nicht voll: hier endet die Lesung an der Zeile mit Doppelpunkt
+        // The queue was not full: here the read ends at the line with a colon
         assertEquals("Next Visitor: 3m", VisitorTab.read(List.of("Visitors: (3)", " Jacob", " Anita", "Next Visitor: 3m")).stop());
     }
 
     @Test
     void realVisitorNamesAreStillNames() {
-        // Namen mit Punkt, Zahl in römischer Schreibweise und Bindestrich dürfen nicht herausfallen
+        // Names with a period, a number in Roman notation and a hyphen must not drop out
         for (String name : List.of("Madame Eleanor Q. Goldsworth III", "Emissary Carlton", "Lazy Miner", "Dr. Paws", "Jotraeline Greatforge", "Mr. Nikiforov")) {
             assertTrue(VisitorTab.looksLikeName(name), name);
         }

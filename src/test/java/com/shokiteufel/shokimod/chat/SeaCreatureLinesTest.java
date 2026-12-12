@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Fishing > Shorten Fishing Message und Compact Double Hook (nach SkyHanni, {@code SeaCreatureManager}): die Zeile "It's a Double Hook!" und die Fang-Zeile
- * des Meeresbewohners, mit dem Zeitfenster von 100 Millisekunden, links und rechts, "Shorten" allein, beide und beides aus.
+ * Fishing > Shorten Fishing Message and Compact Double Hook (after SkyHanni, {@code SeaCreatureManager}): the line "It's a Double Hook!" and the catch line
+ * of the sea creature, with the time window of 100 milliseconds, left and right, "Shorten" alone, both, and both off.
  */
 class SeaCreatureLinesTest {
 
@@ -38,7 +38,7 @@ class SeaCreatureLinesTest {
         return f;
     }
 
-    /** Eine Folge von Zeilen durch die Maschine des Chats, mit eigener Uhr */
+    /** A sequence of lines through the chat machine, with its own clock */
     private static final class Way {
         final ChatFilterEngine engine = new ChatFilterEngine();
         final ChatTabCategory chat = new ChatTabCategory();
@@ -50,7 +50,7 @@ class SeaCreatureLinesTest {
             this.fishing = fishing;
         }
 
-        /** Eine Zeile (mit Farbcodes), so viele Millisekunden nach der vorigen */
+        /** A line (with colour codes), this many milliseconds after the previous one */
         ChatVerdict line(String legacy, long afterMillis) {
             now += afterMillis;
             return engine.decide(plain(legacy), component(legacy), chat, fishing, place, now);
@@ -58,28 +58,28 @@ class SeaCreatureLinesTest {
     }
 
     private static String shown(ChatVerdict v) {
-        assertEquals(ChatVerdict.Kind.REPLACE, v.kind(), "die Zeile wird ersetzt");
+        assertEquals(ChatVerdict.Kind.REPLACE, v.kind(), "the line is replaced");
         assertEquals(1, v.lines().size());
         return v.lines().get(0).legacyText();
     }
 
-    // ---- die Zeile "It's a Double Hook!" ----
+    // ---- the line "It's a Double Hook!" ----
 
     @Test
     void theDoubleHookLineIsHiddenWithCompactDoubleHook() {
         for (String line : new String[] {DOUBLE_HOOK, "§aIt's a Double Hook!", "It's a Double Hook! Woot woot!", "It's a Double Hook!"}) {
             Way way = new Way(fishing(f -> f.compactDoubleHook = true));
-            assertEquals(ChatVerdict.Kind.HIDE, way.line(line, 20).kind(), "ausgeblendet: " + line);
+            assertEquals(ChatVerdict.Kind.HIDE, way.line(line, 20).kind(), "hidden: " + line);
         }
     }
 
     @Test
     void theDoubleHookLineStaysWithoutTheSwitchAndNothingIsRemembered() {
-        // Shorten allein: die Zeile bleibt, und die Fang-Zeile bekommt keinen Zusatz
+        // Shorten alone: the line stays, and the catch line gets no addition
         Way way = new Way(fishing(f -> f.shortenFishingMessage = true));
         assertEquals(ChatVerdict.Kind.SHOW, way.line(DOUBLE_HOOK, 20).kind());
         assertEquals(normal("§9You caught a §fSquid§9!"), shown(way.line(SQUID, 10)));
-        // Alles aus: nichts greift
+        // Everything off: nothing applies
         Way off = new Way(new FishingCategory());
         assertEquals(ChatVerdict.Kind.SHOW, off.line(DOUBLE_HOOK, 20).kind());
         assertEquals(ChatVerdict.Kind.SHOW, off.line(SQUID, 10).kind());
@@ -88,12 +88,12 @@ class SeaCreatureLinesTest {
     @Test
     void otherLinesWithTheSameWordsAreNotTheDoubleHookLine() {
         Way way = new Way(fishing(f -> f.compactDoubleHook = true));
-        assertEquals(ChatVerdict.Kind.SHOW, way.line("§7Someone: It's a Double Hook!", 20).kind(), "ein Satz im Chat eines Spielers");
-        assertEquals(ChatVerdict.Kind.SHOW, way.line("It's a Double Hook! Woot woot! Really!", 20).kind(), "mit Zusatz ist es nicht die Zeile");
-        assertEquals(ChatVerdict.Kind.SHOW, way.line(SQUID, 10).kind(), "nichts gemerkt: die Fang-Zeile bleibt");
+        assertEquals(ChatVerdict.Kind.SHOW, way.line("§7Someone: It's a Double Hook!", 20).kind(), "a sentence in a player's chat");
+        assertEquals(ChatVerdict.Kind.SHOW, way.line("It's a Double Hook! Woot woot! Really!", 20).kind(), "with an addition it is not the line");
+        assertEquals(ChatVerdict.Kind.SHOW, way.line(SQUID, 10).kind(), "nothing remembered: the catch line stays");
     }
 
-    // ---- die Fang-Zeile mit dem Zeitfenster ----
+    // ---- the catch line with the time window ----
 
     @Test
     void theCatchLineGetsDoubleHookInFrontWithLeft() {
@@ -113,7 +113,7 @@ class SeaCreatureLinesTest {
         assertEquals(normal("§fA Squid appeared.§r §e§lDOUBLE HOOK!"), shown(v));
         StyledText styled = StyledText.of(v.lines().get(0).component());
         assertEquals("A Squid appeared. DOUBLE HOOK!", styled.plain());
-        assertTrue(styled.styleAt(styled.plain().indexOf("DOUBLE")).isBold(), "der Zusatz ist fett");
+        assertTrue(styled.styleAt(styled.plain().indexOf("DOUBLE")).isBold(), "the addition is bold");
     }
 
     @Test
@@ -130,11 +130,11 @@ class SeaCreatureLinesTest {
     void theWindowIsAHundredMillisecondsLong() {
         Way exactly = new Way(fishing(f -> f.compactDoubleHook = true));
         exactly.line(DOUBLE_HOOK, 20);
-        assertEquals(normal("§e§lDOUBLE HOOK! §fA Squid appeared."), shown(exactly.line(SQUID, 100)), "genau 100 ms: noch dabei");
+        assertEquals(normal("§e§lDOUBLE HOOK! §fA Squid appeared."), shown(exactly.line(SQUID, 100)), "exactly 100 ms: still included");
 
         Way late = new Way(fishing(f -> f.compactDoubleHook = true));
         late.line(DOUBLE_HOOK, 20);
-        assertEquals(ChatVerdict.Kind.SHOW, late.line(SQUID, 101).kind(), "101 ms: zu spaet, die Zeile bleibt, wie sie ist");
+        assertEquals(ChatVerdict.Kind.SHOW, late.line(SQUID, 101).kind(), "101 ms: too late, the line stays as it is");
     }
 
     @Test
@@ -167,7 +167,7 @@ class SeaCreatureLinesTest {
         assertEquals(normal("§9You caught an §aInkling§9!"), shown(way.line("§eYou get an inkling that you've caught... an Inkling!", 20)));
         assertEquals(normal("§9You caught a §6Yeti§9!"), shown(way.line("§fWhat is this creature!?", 20)));
         assertEquals(normal("§9You caught §6The Loch Emperor§9!"), shown(way.line("The Loch Emperor arises from the depths.", 20)),
-                "ein Name mit The davor bekommt keinen Artikel");
+                "a name with The in front gets no article");
     }
 
     @Test
@@ -204,24 +204,24 @@ class SeaCreatureLinesTest {
     void everyCreatureColourIsOneOfTheSixteenColours() {
         for (SeaCreatures.Creature c : SeaCreatures.all()) {
             String code = SeaCreatureLines.legacyCodeOf(c.colour());
-            assertNotNull(code, c.name() + " hat eine Farbe, die kein Farbcode ist: " + Integer.toHexString(c.colour()));
+            assertNotNull(code, c.name() + " has a colour that is not a colour code: " + Integer.toHexString(c.colour()));
             assertEquals(2, code.length());
         }
         assertNull(SeaCreatureLines.legacyCodeOf(0x123456));
         assertEquals("§6", SeaCreatureLines.legacyCodeOf(0xFFAA00));
     }
 
-    // ---- das Gedächtnis ----
+    // ---- the memory ----
 
     @Test
     void theTimeIsForgottenAfterACatchLineButNotAfterAnotherLine() {
         Way way = new Way(fishing(f -> f.compactDoubleHook = true));
         way.line(DOUBLE_HOOK, 20);
-        // Eine Zeile dazwischen, die kein Fang ist (zum Beispiel die einer Auto-Pet-Regel): der Zeitpunkt bleibt
+        // A line in between that is not a catch (for example that of an auto pet rule): the point in time stays
         assertEquals(ChatVerdict.Kind.SHOW, way.line("§aAutopet equipped your §7[Lvl 100] Squid§a! §c§lVIEW RULE", 10).kind());
         assertEquals(normal("§e§lDOUBLE HOOK! §fA Squid appeared."), shown(way.line(SQUID, 10)));
-        // Danach ist er vergessen: der nächste Fang kommt ohne Zusatz
-        assertEquals(ChatVerdict.Kind.SHOW, way.line(SQUID, 10).kind(), "ohne eigene Double-Hook-Zeile kein Zusatz");
+        // After that it is forgotten: the next catch comes without the addition
+        assertEquals(ChatVerdict.Kind.SHOW, way.line(SQUID, 10).kind(), "without your own Double Hook line no addition");
     }
 
     @Test
@@ -242,11 +242,11 @@ class SeaCreatureLinesTest {
         assertEquals(ChatVerdict.Kind.SHOW, way.line("§aCAUGHT! You cocooned a Yeti!", 10).kind());
         assertEquals(ChatVerdict.Kind.SHOW, way.line("§9Party §8> §b[MVP+] Someone§f: A Squid appeared.", 10).kind());
         assertEquals(ChatVerdict.Kind.SHOW, way.line("Hello there", 10).kind());
-        // Der Zeitpunkt ist noch da
+        // The point in time is still there
         assertEquals(normal("§e§lDOUBLE HOOK! §9You caught a §fSquid§9!"), shown(way.line(SQUID, 10)));
     }
 
-    // ---- der Ort und die alten Wege ----
+    // ---- the place and the old paths ----
 
     @Test
     void outsideSkyBlockNothingHappens() {
@@ -286,7 +286,7 @@ class SeaCreatureLinesTest {
         assertEquals(normal("§9You caught a §fSquid§9!"), shown(v));
     }
 
-    // ---- der Weg ins Spiel (ChatFilters.hides) ----
+    // ---- the way into the game (ChatFilters.hides) ----
 
     private static void with(Consumer<ModConfig> change, Runnable then) {
         ModConfig saved = ModConfig.INSTANCE;
@@ -303,15 +303,15 @@ class SeaCreatureLinesTest {
     }
 
     /**
-     * Nur die Zeile, die ausgeblendet wird (HIDE schreibt nichts in den Chat): Eine ersetzte Zeile schriebe über das Spiel, das es hier nicht gibt - die Urteile dazu
-     * prüfen die Tests oben.
+     * Only the line that gets hidden (HIDE writes nothing into the chat): a replaced line would write through the game, which does not exist here - the verdicts for that
+     * are checked by the tests above.
      */
     @Test
     void theWayIntoTheGameHidesTheDoubleHookLineOnlyWithTheSwitchInSkyBlock() {
         Component line = Component.literal("It's a Double Hook! Woot woot!");
         with(c -> {
-        }, () -> assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "alles aus: die Zeile bleibt"));
-        with(c -> c.fishing.shortenFishingMessage = true, () -> assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "Shorten allein blendet sie nicht aus"));
+        }, () -> assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "everything off: the line stays"));
+        with(c -> c.fishing.shortenFishingMessage = true, () -> assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "Shorten alone does not hide it"));
         with(c -> c.fishing.compactDoubleHook = true, () -> {
             ChatFilters.worldChanged();
             assertTrue(ChatFilters.hides("It's a Double Hook! Woot woot!", line));
@@ -319,7 +319,7 @@ class SeaCreatureLinesTest {
         });
         with(c -> c.fishing.compactDoubleHook = true, () -> {
             GameState.Server.gametype = "Unknown";
-            assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "ausserhalb von SkyBlock bleibt sie");
+            assertFalse(ChatFilters.hides("It's a Double Hook! Woot woot!", line), "outside of SkyBlock it stays");
         });
     }
 }

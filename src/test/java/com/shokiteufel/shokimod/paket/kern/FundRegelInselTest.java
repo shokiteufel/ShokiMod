@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (11.12.): "Beacon 5 kann man nicht von Mobs droppen, als ich ihn auf der Insel abgebaut habe, ging er in den Tracker."
- * Ein abgebauter Beacon V (74 Mio. Coins) kam als Aufsammeln ins Inventar und stand als RARE DROP im Tracker und in der Gilde.
- * Auf der eigenen Insel zählt darum nur ein Mob-Drop.
+ * Report from the user (11.12.): "You can't get Beacon 5 as a drop from mobs, when I mined it on the island it went into the tracker."
+ * A mined Beacon V (74M coins) came into the inventory as a pickup and was listed as a RARE DROP in the tracker and in the guild.
+ * That is why on your own island only a mob drop counts.
  */
 class FundRegelInselTest {
 
@@ -21,7 +21,7 @@ class FundRegelInselTest {
     @Test
     void aBrokenBeaconOnTheOwnIslandIsNoFind() {
         for (Ursache u : new Ursache[] {Ursache.AUFGESAMMELT, Ursache.UNBEKANNT}) {
-            assertTrue(FundRegel.istFund(beacon(u)), "ohne Gebiet war es ein Fund: " + u);
+            assertTrue(FundRegel.istFund(beacon(u)), "without an area it was a find: " + u);
             assertFalse(FundRegel.istFund(beacon(u), "Private Island"), u.name());
             assertTrue(FundRegel.eigeneWare(beacon(u), "Private Island"), u.name());
         }
@@ -29,7 +29,7 @@ class FundRegelInselTest {
 
     @Test
     void aMobStillGivesFindsOnTheOwnIsland() {
-        // etwas Geangeltes, das ein Mob fallen lässt, bleibt Beute
+        // something fished up that a mob drops remains loot
         assertTrue(FundRegel.istFund(beacon(Ursache.MOB_DROP), "Private Island"));
         assertTrue(FundRegel.istFund(beacon(Ursache.MEHRERE_TODE), "Private Island"));
         assertFalse(FundRegel.eigeneWare(beacon(Ursache.MOB_DROP), "Private Island"));
@@ -51,7 +51,7 @@ class FundRegelInselTest {
 
     @Test
     void ownStepsStayNoFindsOnTheIslandAsWell() {
-        // die Regel macht nichts zum Fund, was vorher keiner war
+        // the rule does not turn anything into a find that was not one before
         for (Ursache u : new Ursache[] {Ursache.KAUF, Ursache.KLICK_ANTWORT, Ursache.UMZUG, Ursache.RUECKKEHR, Ursache.WURF}) {
             assertFalse(FundRegel.istFund(beacon(u), "Private Island"), u.name());
             assertFalse(FundRegel.eigeneWare(beacon(u), "Private Island"), u.name());

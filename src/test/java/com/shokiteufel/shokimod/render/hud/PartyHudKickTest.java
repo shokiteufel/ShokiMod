@@ -6,14 +6,14 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Kick by role im Menü des Party-Kastens: eine Zeile weniger, wenn "Player Kick" nicht steht */
+/** Kick by role in the menu of the party box: one line fewer when "Player Kick" is not shown */
 class PartyHudKickTest {
 
     @Test
     void theMenuOfAMemberHasOneRowLessWithoutKick() {
         assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), true, false, true, -1).rowCount(), "Ueberschrift + Kick, PV, Trade");
         assertEquals(3, PartyHud.menuPanel(new Entry("Alex", false, false), true, false, false, -1).rowCount(), "Ueberschrift + PV, Trade");
-        assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), false, false, false, -1).rowCount(), "und Add Friend");
+        assertEquals(4, PartyHud.menuPanel(new Entry("Alex", false, false), false, false, false, -1).rowCount(), "and Add Friend");
     }
 
     @Test
@@ -24,6 +24,6 @@ class PartyHudKickTest {
     @Test
     void yourOwnMenuAndTheLeadersDoNotChange() {
         assertEquals(3, PartyHud.menuPanel(new Entry("Me", false, true), true, false, false, -1).rowCount(), "Ueberschrift + Open PV, Leave Party");
-        assertEquals(3, PartyHud.menuPanel(new Entry("Steve", true, false), true, false, false, -1).rowCount(), "der Leiter hatte nie Kick");
+        assertEquals(3, PartyHud.menuPanel(new Entry("Steve", true, false), true, false, false, -1).rowCount(), "the leader never had Kick");
     }
 }

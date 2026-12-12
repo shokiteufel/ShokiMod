@@ -12,8 +12,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Schiggy 09.11., 19:37: 13 Lotus Gold aus dem Sack geholt, auf die Chat-Meldung der Entnahme gewartet, wieder eingelegt - und der Tracker
- * zeigte die 13 als Fund. Der Abgang aus dem Inventar lag am Anfang der Fünf-Sekunden-Spanne der Meldung und war bei ihr knapp älter als das Fenster.
+ * Schiggy 09.11., 19:37: 13 Lotus Gold taken from the sack, waited for the chat message of the withdrawal, put back in - and the tracker
+ * showed the 13 as a find. The removal from the inventory was at the start of the message's five-second span and was just older than the window when it arrived.
  */
 class SackRueckgabeTest {
     private static final long S = 1_000_000_000L;
@@ -30,7 +30,7 @@ class SackRueckgabeTest {
         return new Stapel("LOTUS_GOLD", "minecraft:gold_ingot", "Lotus Gold", menge, null, false);
     }
 
-    /** Das Inventar mit 13 Lotus Gold auf Platz 13, dann geht der Stapel zur Zeit {@code sekunden} ohne eigenen Schritt aus dem Inventar. */
+    /** The inventory with 13 Lotus Gold in slot 13, then at time {@code sekunden} the stack leaves the inventory without a step of its own. */
     private void lotusAbgang(long sekunden) {
         List<Stapel> l = new ArrayList<>(Collections.nCopies(Kern.PLAETZE, Stapel.LEER));
         l.set(13, lotus(13));
@@ -42,23 +42,23 @@ class SackRueckgabeTest {
 
     @Test
     void aReturnAfterTheRemovalMessageIsNotAFind() {
-        rueckgabe.entnommen("LOTUS_GOLD", 13, 100 * S); // die Meldung "Removed items" kam, der Spieler wartete auf sie
+        rueckgabe.entnommen("LOTUS_GOLD", 13, 100 * S); // the "Removed items" message came, the player waited for it
         lotusAbgang(130);
-        kern.uhr(136 * S); // die "+"-Meldung kommt 6 s nach dem Abgang, ihr Fenster ist 5 s (zu knapp für den Abgleich der Meldung)
-        assertEquals(13, kern.abgangAbziehen("LOTUS_GOLD", 13, 5 * S), "ohne Spielraum greift der Abgleich nicht: so kam es in den Tracker");
-        assertEquals(0, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S), "das Konto der Entnahmen rechnet die Rueckgabe auf");
+        kern.uhr(136 * S); // the "+" message comes 6 s after the removal, its window is 5 s (too tight for the matching of the message)
+        assertEquals(13, kern.abgangAbziehen("LOTUS_GOLD", 13, 5 * S), "without leeway the matching does not take effect: that is how it got into the tracker");
+        assertEquals(0, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S), "the account of the withdrawals offsets the return");
     }
 
     @Test
     void theSpielraumCoversAnOutflowFromTheStartOfTheSpan() {
         lotusAbgang(130);
-        kern.uhr(135_400_000_000L); // 5,4 s alt bei einem Fenster von 5 s
+        kern.uhr(135_400_000_000L); // 5.4 s old with a window of 5 s
         assertEquals(0, kern.abgangAbziehen("LOTUS_GOLD", 13, 5 * S + SackRueckgabe.ABGANG_SPIELRAUM_NANOS));
     }
 
     @Test
     void withoutARemovalTheKontoDoesNothing() {
-        // Beute, die direkt in den Sack fiel, während zufällig derselbe Stapel das Inventar verließ: ohne Entnahme kein Aufrechnen
+        // Loot that fell directly into the sack while the same stack happened to leave the inventory: no offsetting without a withdrawal
         lotusAbgang(130);
         kern.uhr(136 * S);
         assertEquals(13, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S));
@@ -66,12 +66,12 @@ class SackRueckgabeTest {
 
     @Test
     void withoutAnOutflowFromTheInventoryTheKontoDoesNothing() {
-        // Entnommen, aber nichts verlässt das Inventar: was der Sack danach bekommt, ist neu (zum Beispiel Beute)
+        // Withdrawn, but nothing leaves the inventory: what the sack gets afterwards is new (for example loot)
         rueckgabe.entnommen("LOTUS_GOLD", 13, 100 * S);
         kern.bei(new Ereignis.Welt(1L));
         kern.uhr(136 * S);
         assertEquals(13, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S));
-        assertEquals(13, rueckgabe.entnommenOffen("LOTUS_GOLD", 136 * S), "nichts verrechnet, das Konto bleibt");
+        assertEquals(13, rueckgabe.entnommenOffen("LOTUS_GOLD", 136 * S), "nothing offset, the account stays");
     }
 
     @Test
@@ -79,9 +79,9 @@ class SackRueckgabeTest {
         rueckgabe.entnommen("LOTUS_GOLD", 5, 100 * S);
         lotusAbgang(130);
         kern.uhr(136 * S);
-        assertEquals(8, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S), "5 geholt, 13 zurueck: 8 bleiben uebrig");
+        assertEquals(8, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 136 * S), "5 taken, 13 back: 8 are left over");
         assertEquals(0, rueckgabe.entnommenOffen("LOTUS_GOLD", 136 * S));
-        assertEquals(13, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 137 * S), "dieselben 5 zaehlen nicht zweimal");
+        assertEquals(13, rueckgabe.verrechnen(kern, "LOTUS_GOLD", 13, 137 * S), "the same 5 do not count twice");
     }
 
     @Test

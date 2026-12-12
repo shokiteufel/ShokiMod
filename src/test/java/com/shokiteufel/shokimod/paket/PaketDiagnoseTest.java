@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Prüft, wie die Diagnose-Datei gelesen wird (der Schalter für die Diagnose ohne Startoptionen). */
+/** Checks how the diagnostics file is read (the switch for the diagnostics without launch options). */
 class PaketDiagnoseTest {
     @Test
     void theFirstLineWithContentThatIsNoCommentIsTheMode() {
@@ -14,7 +14,7 @@ class PaketDiagnoseTest {
 
     @Test
     void aByteOrderMarkBeforeACommentDoesNotTurnTheCommentIntoAMode() {
-        // Genau der Fall aus dem ersten 26.1.2-Test: PowerShell und Notepad schreiben eine BOM an den Dateianfang
+        // Exactly the case from the first 26.1.2 test: PowerShell and Notepad write a BOM at the start of the file
         assertEquals("zaehlen,ablauf", PaketDiagnose.modusAusZeilen(List.of("﻿# Diagnose der Paket-Schicht", "zaehlen,ablauf")));
     }
 

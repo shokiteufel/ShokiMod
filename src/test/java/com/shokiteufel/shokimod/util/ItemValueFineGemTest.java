@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Die Fine-Hilfen für den Edelstein-Sack (2.9.19) */
+/** The Fine helpers for the gemstone sack (2.9.19) */
 class ItemValueFineGemTest {
 
     @Test
@@ -40,7 +40,7 @@ class ItemValueFineGemTest {
     void theNameFollowsTheFineId() {
         assertEquals("Fine Amethyst Gemstone", ItemValue.fineGemName("FINE_AMETHYST_GEM"));
         assertEquals("Fine Aquamarine Gemstone", ItemValue.fineGemName("FINE_AQUAMARINE_GEM"));
-        assertNull(ItemValue.fineGemName("ROUGH_AMETHYST_GEM"), "nur die Fine-Stufe hat diesen Namen");
+        assertNull(ItemValue.fineGemName("ROUGH_AMETHYST_GEM"), "only the Fine tier has this name");
         assertNull(ItemValue.fineGemName(null));
         assertNull(ItemValue.fineGemName("ENCHANTED_COAL"));
     }

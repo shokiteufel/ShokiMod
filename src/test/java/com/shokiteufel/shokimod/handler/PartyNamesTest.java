@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Namen zu den UUIDs der Party: was gemerkt wird, und wann wieder gefragt werden darf - ohne Minecraft und ohne Netz */
+/** The names for the party's UUIDs: what is remembered, and when it may be asked again - without Minecraft and without a network */
 class PartyNamesTest {
 
     private static final UUID ID = UUID.fromString("00000000-0000-0000-0000-0000000000aa");
@@ -22,9 +22,9 @@ class PartyNamesTest {
 
     @Test
     void aUuidIsAskedTheFirstTimeAndAgainAfterAMinute() {
-        assertTrue(PartyNames.shouldAsk(null, 1_000L), "noch nie gefragt");
-        assertFalse(PartyNames.shouldAsk(1_000L, 1_000L + PartyNames.RETRY_MILLIS - 1), "gerade erst gefragt");
-        assertTrue(PartyNames.shouldAsk(1_000L, 1_000L + PartyNames.RETRY_MILLIS), "eine Minute her");
+        assertTrue(PartyNames.shouldAsk(null, 1_000L), "never asked yet");
+        assertFalse(PartyNames.shouldAsk(1_000L, 1_000L + PartyNames.RETRY_MILLIS - 1), "only just asked");
+        assertTrue(PartyNames.shouldAsk(1_000L, 1_000L + PartyNames.RETRY_MILLIS), "one minute ago");
         assertEquals(60_000L, PartyNames.RETRY_MILLIS);
     }
 
@@ -53,7 +53,7 @@ class PartyNamesTest {
 
     @Test
     void withoutAGameTheNameIsUnknownAndAskingDoesNotFail() {
-        // kein Minecraft im Test: weder Tab-Liste noch Profilsuche - null, und die Anfrage wird nur gemerkt
+        // no Minecraft in the test: neither tab list nor profile lookup - null, and the request is only remembered
         assertNull(PartyNames.nameOf(null, ID, 1_000L));
         assertNull(PartyNames.nameOf(null, ID, 2_000L));
     }

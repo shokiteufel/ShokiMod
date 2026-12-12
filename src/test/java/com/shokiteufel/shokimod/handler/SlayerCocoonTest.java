@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Slayer Cocoon Title und Notification Sound wie bei SkyHanni - Hypixel schreibt "YOU COCOONED YOUR SLAYER BOSS",
- * dann kommt der Titel "Slayer Boss Cocooned!" und zehn Töne.
+ * Request of the user (26.11.): Slayer Cocoon Title and Notification Sound like in SkyHanni - Hypixel writes "YOU COCOONED YOUR SLAYER BOSS",
+ * then comes the title "Slayer Boss Cocooned!" and ten sounds.
  */
 class SlayerCocoonTest {
 
@@ -33,7 +33,7 @@ class SlayerCocoonTest {
     @Test
     void tenPingsOneHundredMillisecondsApart() {
         assertEquals(10, SlayerCocoon.PINGS);
-        assertEquals(2, SlayerCocoon.TICKS_BETWEEN_PINGS, "zwei Ticks sind hundert Millisekunden");
+        assertEquals(2, SlayerCocoon.TICKS_BETWEEN_PINGS, "two ticks are a hundred milliseconds");
     }
 
     @Test

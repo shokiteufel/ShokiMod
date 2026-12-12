@@ -19,12 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Mining > Map (30.11.2026): die 13 Orte der Crystal Hollows mit den Namen und Farben von Skyblocker ("damit man sich nicht umgewöhnen muss"), das Erkennen eines Namens, die
- * Chatzeilen, die einen Ort belegen, die Grenzen der Welt und die Umrechnung auf die Karte.
+ * Mining > Map (30.11.2026): the 13 places of the Crystal Hollows with the names and colors of Skyblocker ("so that you do not have to get used to something new"), recognizing a name, the
+ * chat lines that prove a place, the borders of the world and the conversion to the map.
  */
 class CrystalPlacesTest {
 
-    /** Die Farben von Purple und Orange nimmt Skyblocker aus dem Spiel - hier ebenso, damit sie dieselben sind */
+    /** Skyblocker takes the colors of Purple and Orange from the game - here too, so that they are the same */
     @BeforeAll
     static void minecraftStarten() {
         SharedConstants.tryDetectVersion();
@@ -35,7 +35,7 @@ class CrystalPlacesTest {
         return c.getRGB() & 0xFFFFFF;
     }
 
-    // ------------------------------------------------------------------ die Liste
+    // ------------------------------------------------------------------ the list
 
     @Test
     void thereAreThirteenPlacesInTheOrderOfSkyblocker() {
@@ -47,7 +47,7 @@ class CrystalPlacesTest {
     @Test
     void theColoursAreTheOnesSkyblockerUses() {
         assertEquals(rgb(Color.WHITE), Place.UNKNOWN.rgb);
-        // Purple und Orange nimmt Skyblocker aus dem Spiel (DyeColor#getTextColor); beide Werte zusammen prüfen, damit eine Abweichung beide zeigt
+        // Skyblocker takes Purple and Orange from the game (DyeColor#getTextColor); check both values together so that a deviation shows both
         org.junit.jupiter.api.Assertions.assertAll(
                 () -> assertEquals(DyeColor.PURPLE.getTextColor() & 0xFFFFFF, Place.JUNGLE_TEMPLE.rgb, "Jungle Temple = DyeColor.PURPLE"),
                 () -> assertEquals(DyeColor.ORANGE.getTextColor() & 0xFFFFFF, Place.GOBLIN_QUEENS_DEN.rgb, "Goblin Queen's Den = DyeColor.ORANGE"));
@@ -65,7 +65,7 @@ class CrystalPlacesTest {
 
     @Test
     void theSmallPlacesAreTheOnesSkyblockerDrawsHalfSize() {
-        // Skyblockers SMALL_LOCATIONS: Fairy Grotto, King Yolkar, Corleone, Odawa, Key Guardian, Xalx, Unknown
+        // Skyblocker's SMALL_LOCATIONS: Fairy Grotto, King Yolkar, Corleone, Odawa, Key Guardian, Xalx, Unknown
         List<Place> small = java.util.Arrays.stream(Place.values()).filter(p -> p.small).toList();
         assertEquals(List.of(Place.UNKNOWN, Place.FAIRY_GROTTO, Place.CORLEONE, Place.KING_YOLKAR, Place.ODAWA, Place.KEY_GUARDIAN, Place.XALX), small);
     }
@@ -84,7 +84,7 @@ class CrystalPlacesTest {
         assertEquals("Jungle Temple", CrystalPlaces.labels(false).get(0));
     }
 
-    // ------------------------------------------------------------------ Namen
+    // ------------------------------------------------------------------ Names
 
     @Test
     void normalizingDropsAccentsApostrophesAndSymbols() {
@@ -118,12 +118,12 @@ class CrystalPlacesTest {
         assertSame(Place.JUNGLE_TEMPLE, CrystalPlaces.placeOfZone("⏣ Jungle Temple"));
         assertSame(Place.KHAZAD_DUM, CrystalPlaces.placeOfZone("⏣ Khazad-dûm"));
         assertSame(Place.GOBLIN_QUEENS_DEN, CrystalPlaces.placeOfZone("⏣ Goblin Queen’s Den"));
-        assertNull(CrystalPlaces.placeOfZone("⏣ Unknown"), "eine Zone namens Unknown ist kein Fund");
+        assertNull(CrystalPlaces.placeOfZone("⏣ Unknown"), "a zone named Unknown is not a find");
         assertNull(CrystalPlaces.placeOfZone("⏣ Crystal Nucleus"));
-        assertNull(CrystalPlaces.placeOfZone("⏣ Jungle"), "nur der ganze Name zaehlt, nicht ein Teil");
+        assertNull(CrystalPlaces.placeOfZone("⏣ Jungle"), "only the whole name counts, not a part");
     }
 
-    // ------------------------------------------------------------------ Chatzeilen, die einen Ort belegen
+    // ------------------------------------------------------------------ Chat lines that prove a place
 
     @Test
     void anNpcLineOrACrystalLineConfirmsThePlace() {
@@ -160,7 +160,7 @@ class CrystalPlacesTest {
         assertFalse(CrystalPlaces.linkedLine(Place.XALX, null));
     }
 
-    // ------------------------------------------------------------------ Welt und Karte
+    // ------------------------------------------------------------------ World and map
 
     @Test
     void theWorldOfTheHollowsHasItsEdgesInside() {
@@ -195,7 +195,7 @@ class CrystalPlacesTest {
         assertEquals(CrystalPlaces.mapPos(700, 200), 2 * CrystalPlaces.mapPos(700, 100), 1);
     }
 
-    // ------------------------------------------------------------------ Teilen
+    // ------------------------------------------------------------------ Sharing
 
     @Test
     void theSharedMessageIsShortAndHasTheFormOtherModsRead() {

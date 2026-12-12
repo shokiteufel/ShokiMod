@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Belegt die Kosten der Paket-Schicht, statt sie zu behaupten (Nutzerregel "nur das Nötige"): Für ein Paket, das niemand
- * abonniert hat, wird nichts angelegt. Gemessen wird der auf dem Thread angelegte Speicher, das ist stabiler als die Zeit.
+ * Proves the costs of the packet layer instead of claiming them (user rule "only what is necessary"): For a packet that nobody
+ * has subscribed to, nothing is allocated. What is measured is the memory allocated on the thread, which is more stable than the time.
  */
 class PaketKostenTest {
     private static final int DURCHLAEUFE = 200_000;
@@ -23,7 +23,7 @@ class PaketKostenTest {
     }
 
     private long angelegteBytes(PaketBusTest.PaketA paket) {
-        for (int i = 0; i < 20_000; i++) { // Aufwärmen, damit die JIT-Übersetzung nicht mitgemessen wird
+        for (int i = 0; i < 20_000; i++) { // Warm up so that the JIT compilation is not measured along with it
             PaketAbgriff.vor(paket, true);
             PaketAbgriff.nach(paket);
         }
@@ -39,8 +39,8 @@ class PaketKostenTest {
     void aPacketNobodyListensToAllocatesNothingWithoutAnySubscriber() {
         long bytes = angelegteBytes(new PaketBusTest.PaketA());
 
-        System.out.println("Kosten ohne Abonnent: " + bytes + " Byte fuer " + DURCHLAEUFE + " Pakete");
-        assertTrue(bytes < DURCHLAEUFE / 10, "ohne Abonnent darf nichts je Paket angelegt werden, gemessen: " + bytes + " Byte");
+        System.out.println("Cost without subscriber: " + bytes + " bytes for " + DURCHLAEUFE + " Pakete");
+        assertTrue(bytes < DURCHLAEUFE / 10, "without a subscriber nothing may be allocated per packet, measured: " + bytes + " Byte");
     }
 
     @Test
@@ -50,8 +50,8 @@ class PaketKostenTest {
 
         long bytes = angelegteBytes(new PaketBusTest.PaketA());
 
-        System.out.println("Kosten bei Abonnenten anderer Typen: " + bytes + " Byte fuer " + DURCHLAEUFE + " Pakete");
-        assertTrue(bytes < DURCHLAEUFE / 10, "Abonnenten anderer Typen duerfen ein Paket nicht verteuern, gemessen: " + bytes + " Byte");
+        System.out.println("Cost with subscribers of other types: " + bytes + " bytes for " + DURCHLAEUFE + " Pakete");
+        assertTrue(bytes < DURCHLAEUFE / 10, "subscribers of other types must not make a packet more expensive, measured: " + bytes + " Byte");
     }
 
     @Test
@@ -63,9 +63,9 @@ class PaketKostenTest {
         long bytes = angelegteBytes(new PaketBusTest.PaketA());
 
         long jePaket = bytes / DURCHLAEUFE;
-        System.out.println("Kosten mit Abonnent: " + jePaket + " Byte je Paket (VOR und NACH)");
-        // Ein Kopf hat 56 Byte (drei long, Phase, Richtung, Verbindungsphase, direkt; vor dem Ausbau um Richtung und Phase 40 Byte)
-        assertTrue(jePaket <= 128, "hoechstens zwei kleine Koepfe je Paket, gemessen: " + jePaket + " Byte");
+        System.out.println("Cost with subscriber: " + jePaket + " bytes per packet (VOR and NACH)");
+        // A head has 56 bytes (three long, phase, direction, connection phase, direct; 40 bytes before adding direction and phase)
+        assertTrue(jePaket <= 128, "at most two small heads per packet, measured: " + jePaket + " Byte");
     }
 
     @Test
@@ -82,7 +82,7 @@ class PaketKostenTest {
         }
         long jePaket = (System.nanoTime() - start) / DURCHLAEUFE;
 
-        System.out.println("Zeit ohne Abonnent: " + jePaket + " ns je Paket");
-        assertTrue(jePaket < 5_000, "grosszuegige Grenze gegen Rueckschritte (Hunderte Pakete je Sekunde), gemessen: " + jePaket + " ns");
+        System.out.println("Time without subscriber: " + jePaket + " ns je Paket");
+        assertTrue(jePaket < 5_000, "generous limit against regressions (hundreds of packets per second), measured: " + jePaket + " ns");
     }
 }

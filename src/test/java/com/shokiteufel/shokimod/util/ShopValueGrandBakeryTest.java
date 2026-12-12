@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * NPC Shop Values, Grand Bakery (Wunsch des Users, 6.12., Bild des Fensters "Grand Bakery": "noch ein npc shop für value umrechnung Kernels : Coins"): eine Liste, Coins je Kernel.
- * Der Wortlaut der Kostenzeilen im Spiel ist hier nicht gesehen; sie sind nach dem Muster der anderen Händler gebaut.
+ * NPC Shop Values, Grand Bakery (user request, 6.12., picture of the "Grand Bakery" window: "one more npc shop for value conversion Kernels : Coins"): one list, coins per Kernel.
+ * The wording of the cost lines in the game has not been seen here; they are built after the pattern of the other merchants.
  */
 class ShopValueGrandBakeryTest {
 
@@ -98,16 +98,16 @@ class ShopValueGrandBakeryTest {
         Offer withWheat = offer("Cake", "CAKE", new Cost("Kernels", 50), new Cost("Enchanted Wheat", 25));
         List<Row> rows = rank(true, plain, withWheat);
         assertEquals(2, rows.size());
-        assertEquals("Bread", rows.get(0).name(), "500 je Kernel vor (20000 - 4000) / 50 = 320");
+        assertEquals("Bread", rows.get(0).name(), "500 per Kernel before (20000 - 4000) / 50 = 320");
         assertEquals(320.0, rows.get(1).ratio(), 1e-9);
-        assertEquals(400.0, rank(false, withWheat).get(0).ratio(), 1e-9, "ohne Abzug der Rohstoffe");
+        assertEquals(400.0, rank(false, withWheat).get(0).ratio(), 1e-9, "without deducting the raw materials");
     }
 
     @Test
     void anItemWithoutAPriceOrWithoutKernelsIsLeftOut() {
-        assertTrue(rank(true, offer("Mystery", "NOPRICE", new Cost("Kernels", 10))).isEmpty(), "ohne Basar-/AH-Preis");
-        assertTrue(rank(true, offer("Bread", "BREAD", new Cost("Coins", 1_000))).isEmpty(), "kostet keine Kernels");
-        assertTrue(rank(true, offer("Bread", "BREAD", new Cost("Kernels", 10), new Cost("Unknown Stuff", 3))).isEmpty(), "ein Rohstoff ohne Preis laesst sich nicht rechnen");
+        assertTrue(rank(true, offer("Mystery", "NOPRICE", new Cost("Kernels", 10))).isEmpty(), "without a Bazaar/AH price");
+        assertTrue(rank(true, offer("Bread", "BREAD", new Cost("Coins", 1_000))).isEmpty(), "costs no Kernels");
+        assertTrue(rank(true, offer("Bread", "BREAD", new Cost("Kernels", 10), new Cost("Unknown Stuff", 3))).isEmpty(), "a raw material without a price cannot be calculated");
     }
 
     @Test
@@ -116,6 +116,6 @@ class ShopValueGrandBakeryTest {
         Row row = rank(true, offer("Bread", "BREAD", new Cost("Kernels", 100))).get(0);
         String line = ShopValue.line(Currency.KERNEL, row, 1, false);
         assertTrue(line.contains("Bread"), line);
-        assertTrue(line.contains("§6100"), "die Menge Kernels in der Farbe der Waehrung: " + line);
+        assertTrue(line.contains("§6100"), "the amount of Kernels in the color of the currency: " + line);
     }
 }

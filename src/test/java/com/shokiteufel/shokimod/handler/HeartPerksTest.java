@@ -13,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Heart perks (2.10.1, Wunsch des Users: "bei SH oder Skyblocker wurde im /hotm und /hotf die Skills highlightet und die Stufe vom Perk mit angezeigt"): Fenstertitel, Erkennung aus der
- * Beschreibung, Farben und Stufentext. Das Zeichnen braucht das Spiel und ist hier nicht prüfbar.
+ * Heart perks (2.10.1, requested by the user: "in SH or Skyblocker the skills were highlighted in /hotm and /hotf and the level of the perk was shown too"): window title, recognition from the
+ * description, colours and level text. The drawing needs the game and cannot be checked here.
  */
 class HeartPerksTest {
 
-    // ------------------------------------------------------------------ Titel
+    // ------------------------------------------------------------------ title
 
     @Test
     void bothTreeWindowsAreRecognisedByTheirTitle() {
@@ -38,7 +38,7 @@ class HeartPerksTest {
         assertFalse(HeartPerks.isCore(null));
     }
 
-    // ------------------------------------------------------------------ Erkennung
+    // ------------------------------------------------------------------ recognition
 
     @Test
     void anEnabledPerkBelowItsMaximumHasState_Enabled_AndItsLevel() {
@@ -124,7 +124,7 @@ class HeartPerksTest {
         assertEquals(State.ENABLED, HeartPerks.read("X", lore).state());
     }
 
-    // ------------------------------------------------------------------ Farben und Stufe
+    // ------------------------------------------------------------------ colours and level
 
     @Test
     void theColoursAreTheOnesOfSkyHanni() {
@@ -137,9 +137,9 @@ class HeartPerksTest {
     @Test
     void theLevelShowsOnlyForAnEnabledPerkBelowItsMaximum() {
         assertEquals("5", HeartPerks.levelText(new Read(State.ENABLED, 5, false), false));
-        assertNull(HeartPerks.levelText(new Read(State.ENABLED, 50, true), false), "auf der Hoechststufe keine Zahl (SkyHanni)");
-        assertNull(HeartPerks.levelText(new Read(State.ENABLED, 0, false), false), "Stufe 0");
-        assertNull(HeartPerks.levelText(new Read(State.DISABLED, 5, false), false), "ein ausgeschalteter Perk wirkt nicht: keine Zahl");
+        assertNull(HeartPerks.levelText(new Read(State.ENABLED, 50, true), false), "no number at the maximum level (SkyHanni)");
+        assertNull(HeartPerks.levelText(new Read(State.ENABLED, 0, false), false), "level 0");
+        assertNull(HeartPerks.levelText(new Read(State.DISABLED, 5, false), false), "a disabled perk has no effect: no number");
         assertNull(HeartPerks.levelText(new Read(State.LOCKED, 0, false), false));
         assertNull(HeartPerks.levelText(Read.NONE, false));
         assertNull(HeartPerks.levelText(null, false));
@@ -149,7 +149,7 @@ class HeartPerksTest {
     void withShowMaxTheHighestLevelShowsToo() {
         assertEquals("50", HeartPerks.levelText(new Read(State.ENABLED, 50, true), true));
         assertEquals("5", HeartPerks.levelText(new Read(State.ENABLED, 5, false), true));
-        assertNull(HeartPerks.levelText(new Read(State.DISABLED, 50, true), true), "ausgeschaltet bleibt ohne Zahl");
+        assertNull(HeartPerks.levelText(new Read(State.DISABLED, 50, true), true), "disabled stays without a number");
     }
 
     @Test

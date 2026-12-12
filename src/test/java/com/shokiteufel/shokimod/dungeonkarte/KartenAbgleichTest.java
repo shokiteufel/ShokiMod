@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der Abgleich zwischen NoammAddons und der Funny Map in beide Richtungen (User, 09.11.: "wenn bei Noamm was geändert wird bzw. bei Shoki
- * bei den Map-Optionen, soll es bei beiden geändert werden - die erste Einstellung soll von Noamm übernommen werden").
+ * The sync between NoammAddons and the Funny Map in both directions (user, 09.11.: "if something is changed in Noamm, or in Shoki
+ * in the map options, it should be changed in both - the initial setting should be taken over from Noamm").
  */
 class KartenAbgleichTest {
 
@@ -25,7 +25,7 @@ class KartenAbgleichTest {
     @Test
     void theFirstTimeNoammCounts() {
         assertEquals(Richtung.NOAMM_NACH_UNS, KartenAbgleich.entscheide(null, null, stand(BASIS), stand(BASIS.mit(KartenOption.DOOR_WIDTH, 9))),
-                "auch wenn die eigenen Werte anders sind: am Anfang gilt Noamm");
+                "even if the own values differ: at the start Noamm applies");
     }
 
     @Test
@@ -65,18 +65,18 @@ class KartenAbgleichTest {
 
     @Test
     void roundingDifferencesBetweenTheTwoSidesAreNoChange() {
-        // Die Funny Map hat manches als ganze Zahl: Noamm 52,4 -> bei uns 52. Jede Seite wird mit ihrem eigenen Stand von damals verglichen
+        // The Funny Map has some things as whole numbers: Noamm 52.4 -> ours 52. Each side is compared with its own state from back then
         Stand noamm = stand(BASIS.mit(KartenOption.UNDISCOVERED_TINT, 52.4f));
         Stand eigener = stand(BASIS.mit(KartenOption.UNDISCOVERED_TINT, 52f));
-        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(noamm, eigener, noamm, eigener), "keine Schleife aus Rundung");
+        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(noamm, eigener, noamm, eigener), "no loop caused by rounding");
     }
 
     @Test
     void floatResidueIsNotAChange() {
         Stand a = new Stand(BASIS, 40f, 12f, 1.2f);
         Stand b = new Stand(BASIS.mit(KartenOption.TEXT_SCALE, 1.0000001f), 40.001f, 12f, 1.2f);
-        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(a, a, b, a), "Gleitkomma-Reste bei Noamm sind keine Aenderung");
-        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(a, a, a, b), "und bei uns auch nicht");
+        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(a, a, b, a), "floating-point remainders in Noamm are not a change");
+        assertEquals(Richtung.NICHTS, KartenAbgleich.entscheide(a, a, a, b), "and not on our side either");
     }
 
     @Test
@@ -90,29 +90,29 @@ class KartenAbgleichTest {
                 .mit(KartenOption.ROOM_PUZZLE, 0xFF010203)
                 .mit(KartenOption.BACKGROUND, 0x66ABCDEF)
                 .mit(KartenOption.UNDISCOVERED_TINT, 70f);
-        assertTrue(e.inFelder(f), "die Felder haben sich geaendert");
+        assertTrue(e.inFelder(f), "the fields have changed");
         assertEquals(com.shokiteufel.shokimod.data.ModConfig.FunnyStyle.NAMES_AND_SECRETS, f.style);
         assertEquals(com.shokiteufel.shokimod.data.ModConfig.FunnyPlayerNames.ALWAYS, f.playerNames);
         assertEquals(8, f.doorWidth);
         assertEquals(70, f.darken);
-        assertTrue(KartenEinstellungen.ausFeldern(f).gleich(e), "aus den Feldern kommt wieder dasselbe heraus");
-        assertFalse(e.inFelder(f), "nochmal schreiben aendert nichts");
+        assertTrue(KartenEinstellungen.ausFeldern(f).gleich(e), "the same comes out of the fields again");
+        assertFalse(e.inFelder(f), "writing again changes nothing");
     }
 
     @Test
     void theValueForNoammKeepsTheKindOfTheValueThere() {
         assertEquals(1.5f, NoammBruecke.inDerArtVon(1.0f, 1.5f, KartenOption.TEXT_SCALE));
-        assertEquals(9, NoammBruecke.inDerArtVon(6, 8.6f, KartenOption.DOOR_WIDTH), "Ganzzahl bleibt ganzzahlig");
+        assertEquals(9, NoammBruecke.inDerArtVon(6, 8.6f, KartenOption.DOOR_WIDTH), "a whole number stays a whole number");
         assertEquals(true, NoammBruecke.inDerArtVon(false, true, KartenOption.HIDE_IN_BOSS));
         assertEquals(new java.awt.Color(0x80102030, true), NoammBruecke.inDerArtVon(new java.awt.Color(0), 0x80102030, KartenOption.BACKGROUND));
-        assertNull(NoammBruecke.inDerArtVon("text", 1, KartenOption.DOOR_WIDTH), "eine unbekannte Art wird nicht angefasst");
+        assertNull(NoammBruecke.inDerArtVon("text", 1, KartenOption.DOOR_WIDTH), "an unknown kind is not touched");
         assertTrue(NoammBruecke.gleichWert(1.0f, 1.0004f));
         assertFalse(NoammBruecke.gleichWert(1.0f, 1.1f));
     }
 
     @Test
     void withoutNoammTheBridgeIsNotThere() {
-        // In der Testumgebung gibt es kein NoammAddons: kein Absturz, nur "nicht da"
+        // In the test environment there is no NoammAddons: no crash, just "not there"
         assertFalse(NoammBruecke.verfuegbar());
         assertNull(NoammBruecke.lesen());
         assertFalse(NoammBruecke.schreiben(stand(BASIS)));

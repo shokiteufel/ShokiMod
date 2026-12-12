@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pet level number: von Haus aus aus, speichern und laden, und - das Wichtige - keine Funktion der 26.3-Umstellung */
+/** Pet level number: off by default, saving and loading, and - the important part - not a feature of the 26.3 switchover */
 class ModConfigPetLevelTest {
 
     @Test
     void itIsOffFromTheStart() {
-        assertFalse(new ModConfig().inventory.pets.petLevel.enabled, "neue Funktionen sind von Haus aus aus");
+        assertFalse(new ModConfig().inventory.pets.petLevel.enabled, "new features are off by default");
     }
 
     @Test
@@ -40,12 +40,12 @@ class ModConfigPetLevelTest {
         assertFalse(loaded.inventory.pets.petLevel.enabled);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.PetsCategory.class.getField("petLevel");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Pet level number gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Pet level number does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -56,7 +56,7 @@ class ModConfigPetLevelTest {
             c.inventory.pets.petLevel.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.petLevel(), "mit dem 26.3-Schalter aus bleibt Pet level number an");
+            assertTrue(FeatureGate.petLevel(), "with the 26.3 switch off, Pet level number stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.petLevel());
             c.inventory.pets.petLevel.enabled = false;

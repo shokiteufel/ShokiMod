@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Quick search: von Haus aus aus, speichern und laden, die Listen halten die Regeln, und keine Funktion der 26.3-Umstellung */
+/** Quick search: off by default, saving and loading, the lists keep the rules, and not a feature of the 26.3 switchover */
 class ModConfigQuickSearchTest {
 
     @Test
@@ -21,7 +21,7 @@ class ModConfigQuickSearchTest {
         assertEquals(6, c.maxSuggestions);
         assertTrue(c.bazaarButtons.isEmpty());
         assertTrue(c.auctionButtons.isEmpty());
-        assertFalse(FeatureGate.quickSearch(), "die Frage in jedem Fenster");
+        assertFalse(FeatureGate.quickSearch(), "the check in every window");
     }
 
     @Test
@@ -81,7 +81,7 @@ class ModConfigQuickSearchTest {
 
     @Test
     void theListsKeepTheRulesOnLoading() {
-        // Von Hand bearbeitet: leere Namen, Doppelte, Farbcodes und mehr als sechs
+        // Edited by hand: empty names, duplicates, color codes and more than six
         ModConfig loaded = ModConfig.GSON.fromJson("{\"inventory\":{\"quickSearch\":{\"bazaarButtons\":[\"a\",\"A\",\"\",\"§bb\",\"c\",\"d\",\"e\",\"f\",\"g\"]}}}", ModConfig.class);
         ModConfig.repairInventory(loaded);
         assertEquals(List.of("a", "b", "c", "d", "e", "f"), loaded.inventory.bazaarAuction.quickSearch.bazaarButtons);
@@ -91,17 +91,17 @@ class ModConfigQuickSearchTest {
     void theSuggestionsAreBroughtIntoTheRangeOnLoading() {
         ModConfig high = ModConfig.GSON.fromJson("{\"inventory\":{\"quickSearch\":{\"maxSuggestions\":99}}}", ModConfig.class);
         ModConfig.repairInventory(high);
-        assertEquals(10, high.inventory.bazaarAuction.quickSearch.maxSuggestions, "mehr passt nicht in das Fenster");
+        assertEquals(10, high.inventory.bazaarAuction.quickSearch.maxSuggestions, "more does not fit in the window");
 
         ModConfig low = ModConfig.GSON.fromJson("{\"inventory\":{\"quickSearch\":{\"maxSuggestions\":0}}}", ModConfig.class);
         ModConfig.repairInventory(low);
-        assertEquals(1, low.inventory.bazaarAuction.quickSearch.maxSuggestions, "ohne Vorschlaege gaebe es keine Vervollstaendigung");
+        assertEquals(1, low.inventory.bazaarAuction.quickSearch.maxSuggestions, "without suggestions there would be no completion");
     }
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.BazaarAuctionCategory.class.getField("quickSearch");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Quick search gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Quick search does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -112,7 +112,7 @@ class ModConfigQuickSearchTest {
             c.inventory.bazaarAuction.quickSearch.enableAuctionHouse = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.quickSearch(), "mit dem 26.3-Schalter aus bleiben die Knoepfe an");
+            assertTrue(FeatureGate.quickSearch(), "with the 26.3 switch off, the buttons stay on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.quickSearch());
             c.inventory.bazaarAuction.quickSearch.enableAuctionHouse = false;

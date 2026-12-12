@@ -108,29 +108,29 @@ public final class RubberbandLog {
     }
 
     public static void init() {
-        PaketBus.abonnieren(ClientboundPlayerPositionPacket.class, PaketPhase.VOR, "Rubberband Korrektur",
+        PaketBus.abonnieren(ClientboundPlayerPositionPacket.class, PaketPhase.VOR, "Rubberband correction",
                 (p, k) -> correction(p, k.nanos()));
         PaketBus.abonnieren(ClientboundBlockUpdatePacket.class, PaketPhase.VOR, "Rubberband Block",
                 (p, k) -> blockUpdate(p.getPos(), p.getBlockState(), k.nanos()));
-        PaketBus.abonnieren(ClientboundSectionBlocksUpdatePacket.class, PaketPhase.VOR, "Rubberband Bloecke", (p, k) -> {
+        PaketBus.abonnieren(ClientboundSectionBlocksUpdatePacket.class, PaketPhase.VOR, "Rubberband blocks", (p, k) -> {
             if (!on()) return;
             long nanos = k.nanos();
             p.runUpdates((pos, state) -> blockUpdate(pos, state, nanos));
         });
-        PaketBus.abonnieren(ClientboundSetHeldSlotPacket.class, PaketPhase.VOR, "Rubberband Hotbar vom Server",
+        PaketBus.abonnieren(ClientboundSetHeldSlotPacket.class, PaketPhase.VOR, "Rubberband hotbar from server",
                 (p, k) -> serverSlot(p.slot(), k.nanos()));
-        PaketBus.abonnieren(ServerboundSetCarriedItemPacket.class, PaketPhase.VOR, "Rubberband Hotbar-Wechsel", (p, k) -> {
+        PaketBus.abonnieren(ServerboundSetCarriedItemPacket.class, PaketPhase.VOR, "Rubberband hotbar switch", (p, k) -> {
             if (!on()) return;
             swapTo = p.getSlot();
             SWAP.mark(k.nanos());
         });
-        PaketBus.abonnieren(ServerboundUseItemPacket.class, PaketPhase.VOR, "Rubberband Rechtsklick", (p, k) -> {
+        PaketBus.abonnieren(ServerboundUseItemPacket.class, PaketPhase.VOR, "Rubberband right click", (p, k) -> {
             if (on()) USE.mark(k.nanos());
         });
-        PaketBus.abonnieren(ServerboundUseItemOnPacket.class, PaketPhase.VOR, "Rubberband Rechtsklick Block", (p, k) -> {
+        PaketBus.abonnieren(ServerboundUseItemOnPacket.class, PaketPhase.VOR, "Rubberband right click block", (p, k) -> {
             if (on()) USE_ON.mark(k.nanos());
         });
-        PaketBus.abonnieren(ServerboundPlayerActionPacket.class, PaketPhase.VOR, "Rubberband Abbau", (p, k) -> {
+        PaketBus.abonnieren(ServerboundPlayerActionPacket.class, PaketPhase.VOR, "Rubberband mining", (p, k) -> {
             if (!on()) return;
             switch (p.getAction()) {
                 case START_DESTROY_BLOCK -> DIG_START.mark(k.nanos());

@@ -22,17 +22,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Dojo > Stamina helper (Wunsch des Users, 6.12.; Regeln von Skyblocker): Die Suche nach Mitte, Wänden und Löchern, die Richtung der Löcher und wann der Helfer arbeitet.
- * Gepruft an einem Testgitter statt der Welt: eine kleine Arena mit Boden, gemeisseltem Stein in der Mitte und Wänden mit Löchern.
+ * Dojo > Stamina helper (requested by the user, 6.12.; rules from Skyblocker): the search for the centre, walls and holes, the direction of the holes and when the helper works.
+ * Checked on a test grid instead of the world: a small arena with a floor, chiselled stone in the centre and walls with holes.
  */
 class DojoStaminaTest {
 
     private static final String START = "[NPC] Master Tao: Ahhh, here we go! Let's get you into the Arena.";
-    /** Mitte der Testarena: der gemeisselte Stein; die Wände beginnen eine Ebene darüber */
+    /** Centre of the test arena: the chiselled stone; the walls start one level above it */
     private static final Pos CENTRE = new Pos(0, 64, 0);
     private ModConfig saved;
 
-    /** Ein Gitter aus Blöcken, die nicht Luft sind; dazu die Stellen mit gemeisseltem Stein */
+    /** A grid of blocks that are not air; plus the spots with chiselled stone */
     private static final class TestGrid implements Grid {
         private final Set<Pos> solid = new HashSet<>();
         private final Set<Pos> chiselled = new HashSet<>();
@@ -53,7 +53,7 @@ class DojoStaminaTest {
             return this;
         }
 
-        /** Eine Wand in z-Richtung bei festem x: von z0 bis z1, ab y0 mit der Höhe h */
+        /** A wall in z direction at fixed x: from z0 to z1, starting at y0 with height h */
         TestGrid wallAlongZ(int x, int z0, int z1, int y0, int h) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y < y0 + h; y++) set(x, y, z);
@@ -61,7 +61,7 @@ class DojoStaminaTest {
             return this;
         }
 
-        /** Eine Wand in x-Richtung bei festem z */
+        /** A wall in x direction at fixed z */
         TestGrid wallAlongX(int z, int x0, int x1, int y0, int h) {
             for (int x = x0; x <= x1; x++) {
                 for (int y = y0; y < y0 + h; y++) set(x, y, z);
@@ -69,7 +69,7 @@ class DojoStaminaTest {
             return this;
         }
 
-        /** Ein Loch in z-Richtung: Luft für z0..z1 und y0..y1 bei festem x */
+        /** A hole in z direction: air for z0..z1 and y0..y1 at fixed x */
         TestGrid holeAlongZ(int x, int z0, int z1, int y0, int y1) {
             for (int z = z0; z <= z1; z++) {
                 for (int y = y0; y <= y1; y++) clearAt(x, y, z);
@@ -95,7 +95,7 @@ class DojoStaminaTest {
         }
     }
 
-    /** Boden unter den Wänden (y = 64, die Ebene der Mitte) im Bereich der Suche */
+    /** Floor under the walls (y = 64, the level of the centre) within the search area */
     private static TestGrid arenaWithFloor() {
         TestGrid g = new TestGrid();
         for (int x = -15; x < 15; x++) {
@@ -119,7 +119,7 @@ class DojoStaminaTest {
         DojoStamina.clear();
     }
 
-    // ------------------------------------------------------------------ Mitte
+    // ------------------------------------------------------------------ centre
 
     @Test
     void theCentreIsTheFirstChiselledBlockUnderTheFeet() {
@@ -129,13 +129,13 @@ class DojoStaminaTest {
 
     @Test
     void theCentreSearchKeepsToItsRange() {
-        // waagrecht +-10 (10 selbst nicht mehr), senkrecht die fünf Blöcke unter den Füßen (nicht auf Fußhöhe)
+        // horizontally +-10 (10 itself no longer), vertically the five blocks below the feet (not at foot level)
         assertEquals(new Pos(-10, 60, -10), DojoStamina.findCentre(new TestGrid().chiselledAt(-10, 60, -10), 0, 62, 0), "-10 gehoert dazu");
-        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(10, 60, 0), 0, 62, 0), "genau +10: nicht mehr");
-        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(0, 62, 0), 0, 62, 0), "auf Fusshoehe nicht");
-        assertEquals(new Pos(0, 57, 0), DojoStamina.findCentre(new TestGrid().chiselledAt(0, 57, 0), 0, 62, 0), "fuenf unter den Fuessen noch");
-        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(0, 56, 0), 0, 62, 0), "sechs darunter nicht mehr");
-        assertNull(DojoStamina.findCentre(new TestGrid().set(0, 60, 0), 0, 62, 0), "ein anderer Stein ist nicht die Mitte");
+        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(10, 60, 0), 0, 62, 0), "exactly +10: no longer");
+        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(0, 62, 0), 0, 62, 0), "not at foot level");
+        assertEquals(new Pos(0, 57, 0), DojoStamina.findCentre(new TestGrid().chiselledAt(0, 57, 0), 0, 62, 0), "five below the feet still");
+        assertNull(DojoStamina.findCentre(new TestGrid().chiselledAt(0, 56, 0), 0, 62, 0), "six below no longer");
+        assertNull(DojoStamina.findCentre(new TestGrid().set(0, 60, 0), 0, 62, 0), "a different stone is not the centre");
     }
 
     @Test
@@ -146,7 +146,7 @@ class DojoStaminaTest {
         assertFalse(DojoStamina.isChiselledPath(null));
     }
 
-    // ------------------------------------------------------------------ Wände
+    // ------------------------------------------------------------------ walls
 
     @Test
     void theBottomRowOfTheWallsIsWhatIsNotAirOnePlaneAboveTheCentre() {
@@ -155,8 +155,8 @@ class DojoStaminaTest {
         assertEquals(3, bottoms.size());
         assertTrue(bottoms.contains(new Pos(5, 65, 5)));
         assertTrue(bottoms.contains(new Pos(-15, 65, -15)), "-15 gehoert dazu");
-        assertTrue(bottoms.contains(new Pos(14, 65, 14)), "+14 ist das letzte");
-        assertFalse(bottoms.contains(new Pos(15, 65, 0)), "+15 nicht mehr");
+        assertTrue(bottoms.contains(new Pos(14, 65, 14)), "+14 is the last one");
+        assertFalse(bottoms.contains(new Pos(15, 65, 0)), "+15 no longer");
     }
 
     @Test
@@ -165,14 +165,14 @@ class DojoStaminaTest {
         List<Box> walls = DojoStamina.walls(DojoStamina.wallBottoms(thirteen, CENTRE));
         assertEquals(1, walls.size());
         TestGrid twelve = new TestGrid().wallAlongZ(10, -6, 5, 65, 1);
-        assertTrue(DojoStamina.walls(DojoStamina.wallBottoms(twelve, CENTRE)).isEmpty(), "zwoelf Bloecke sind noch keine Wand");
+        assertTrue(DojoStamina.walls(DojoStamina.wallBottoms(twelve, CENTRE)).isEmpty(), "twelve blocks are not a wall yet");
     }
 
     @Test
     void aWallIsABoxFiveBlocksAboveItsBottomRow() {
         TestGrid g = new TestGrid().wallAlongZ(10, -6, 7, 65, 1);
         Box wall = DojoStamina.walls(DojoStamina.wallBottoms(g, CENTRE)).get(0);
-        // x: ein Block (10..11); y: von 65 an sechs Reihen (die unterste plus fünf); z: -6 bis 7 einschließlich
+        // x: one block (10..11); y: from 65 on six rows (the bottom one plus five); z: -6 to 7 inclusive
         assertEquals(new Box(10, 65, -6, 11, 71, 8), wall);
     }
 
@@ -185,13 +185,13 @@ class DojoStaminaTest {
         assertTrue(walls.contains(new Box(-9, 65, -12, 10, 71, -11)));
     }
 
-    // ------------------------------------------------------------------ Löcher
+    // ------------------------------------------------------------------ holes
 
     @Test
     void aHoleInAWallAlongZIsFoundWithItsWholeSize() {
         TestGrid g = arenaWithFloor().wallAlongZ(10, -14, 14, 65, 5).holeAlongZ(10, 2, 4, 65, 67);
         List<Box> holes = DojoStamina.scan(g, CENTRE);
-        // x: 10..11, y: 65..68 (drei Reihen), z: 2..5 (drei Blöcke)
+        // x: 10..11, y: 65..68 (three rows), z: 2..5 (three blocks)
         assertEquals(List.of(new Box(10, 65, 2, 11, 68, 5)), holes);
     }
 
@@ -199,7 +199,7 @@ class DojoStaminaTest {
     void aHoleInAWallAlongXIsFoundToo() {
         TestGrid g = arenaWithFloor().wallAlongX(-10, -14, 14, 65, 5).holeAlongX(-10, -3, 0, 65, 68);
         List<Box> holes = DojoStamina.scan(g, CENTRE);
-        // z: -10..-9, x: -3..1 (vier Blöcke), y: 65..69 (vier Reihen)
+        // z: -10..-9, x: -3..1 (four blocks), y: 65..69 (four rows)
         assertEquals(List.of(new Box(-3, 65, -10, 1, 69, -9)), holes);
     }
 
@@ -226,7 +226,7 @@ class DojoStaminaTest {
         assertTrue(holes.contains(new Box(-6, 65, -12, -3, 68, -11)));
     }
 
-    // ------------------------------------------------------------------ Richtung
+    // ------------------------------------------------------------------ direction
 
     @Test
     void aHoleThatStoodOneBlockFurtherInPositiveXCameFromThere() {
@@ -242,7 +242,7 @@ class DojoStaminaTest {
         Box now = new Box(10, 65, 2, 11, 68, 5);
         assertEquals(Direction.UNCHANGED, DojoStamina.directionOf(now, List.of(now)));
         assertEquals(Direction.NEW, DojoStamina.directionOf(now, List.of()));
-        assertEquals(Direction.NEW, DojoStamina.directionOf(now, List.of(now.move(3, 0, 0))), "zu weit weg, um dasselbe Loch zu sein");
+        assertEquals(Direction.NEW, DojoStamina.directionOf(now, List.of(now.move(3, 0, 0))), "too far away to be the same hole");
     }
 
     @Test
@@ -252,8 +252,8 @@ class DojoStaminaTest {
         Map<Box, Direction> lastDirections = new HashMap<>();
         lastDirections.put(a, Direction.POSITIVE_Z);
         Map<Box, Direction> now = DojoStamina.updateDirections(List.of(a, b), List.of(a, b), lastDirections);
-        assertEquals(Direction.POSITIVE_Z, now.get(a), "still und bekannt: die alte Richtung");
-        assertEquals(Direction.NEW, now.get(b), "still, aber vorher ohne Richtung: NEW statt eines Fehlers");
+        assertEquals(Direction.POSITIVE_Z, now.get(a), "still and known: the old direction");
+        assertEquals(Direction.NEW, now.get(b), "still, but previously without direction: NEW instead of an error");
     }
 
     @Test
@@ -261,15 +261,15 @@ class DojoStaminaTest {
         Box before = new Box(10, 65, 4, 11, 68, 7);
         Box after = before.move(0, 0, -1);
         Map<Box, Direction> now = DojoStamina.updateDirections(List.of(after), List.of(before), new HashMap<>());
-        assertEquals(Direction.POSITIVE_Z, now.get(after), "vorher bei groesserem z: kommt von +z");
+        assertEquals(Direction.POSITIVE_Z, now.get(after), "previously at a larger z: comes from +z");
     }
 
     @Test
     void aHoleIsIncomingWhileYouStandInFrontOfItAndOutgoingOnceYouAreThrough() {
         Box hole = new Box(10, 65, 2, 11, 68, 5);
-        // kommt von +x (wandert zu kleinerem x): vor ihm steht man bei kleinerem x
-        assertTrue(DojoStamina.incoming(hole, Direction.POSITIVE_X, 5, 0), "Spieler bei x=5, Loch bei x=10 und kommt");
-        assertFalse(DojoStamina.incoming(hole, Direction.POSITIVE_X, 12, 0), "Spieler schon dahinter");
+        // comes from +x (moves towards smaller x): you stand in front of it at a smaller x
+        assertTrue(DojoStamina.incoming(hole, Direction.POSITIVE_X, 5, 0), "player at x=5, hole at x=10 and coming");
+        assertFalse(DojoStamina.incoming(hole, Direction.POSITIVE_X, 12, 0), "player already behind it");
         assertTrue(DojoStamina.incoming(hole, Direction.NEGATIVE_X, 12, 0));
         assertFalse(DojoStamina.incoming(hole, Direction.NEGATIVE_X, 5, 0));
         assertTrue(DojoStamina.incoming(hole, Direction.POSITIVE_Z, 0, 0));
@@ -285,34 +285,34 @@ class DojoStaminaTest {
         assertTrue(DojoStamina.incoming(hole, Direction.UNCHANGED, -100, -100));
     }
 
-    // ------------------------------------------------------------------ Stand und wann der Helfer arbeitet
+    // ------------------------------------------------------------------ state and when the helper works
 
     @Test
     void aNewTestForgetsTheOldArena() {
         DojoStamina.syncGeneration(1);
         assertNull(DojoStamina.centre());
-        assertFalse(DojoStamina.syncGeneration(1), "dieselbe Zahl: nichts zu tun");
-        assertTrue(DojoStamina.syncGeneration(2), "eine andere Zahl: neuer Test");
+        assertFalse(DojoStamina.syncGeneration(1), "same number: nothing to do");
+        assertTrue(DojoStamina.syncGeneration(2), "a different number: new test");
         assertNull(DojoStamina.centre());
         assertTrue(DojoStamina.holes().isEmpty());
     }
 
     @Test
     void itRunsOnlyWithTheSwitchInTheArenaAndInTheTestOfStamina() {
-        assertFalse(DojoStamina.active(), "Schalter aus");
+        assertFalse(DojoStamina.active(), "switch off");
         ModConfig.INSTANCE.dojo.stamina = true;
-        assertFalse(DojoStamina.active(), "nicht in der Arena");
+        assertFalse(DojoStamina.active(), "not in the arena");
         DojoState.onChatMessage(START);
-        assertFalse(DojoStamina.active(), "der Test ist noch nicht genannt");
+        assertFalse(DojoStamina.active(), "the test has not been named yet");
         DojoState.onChatMessage("  Test of Tenacity OBJECTIVES");
-        assertFalse(DojoStamina.active(), "ein anderer Test");
+        assertFalse(DojoStamina.active(), "a different test");
         DojoState.reset();
         DojoState.onChatMessage(START);
         DojoState.onChatMessage("  Test of Stamina OBJECTIVES");
         assertTrue(DojoStamina.active());
-        assertFalse(DojoTenacity.active(), "ein anderer Helfer bleibt draussen");
+        assertFalse(DojoTenacity.active(), "another helper stays out");
         DojoState.onChatMessage("  CHALLENGE COMPLETED");
-        assertFalse(DojoStamina.active(), "Test zu Ende");
+        assertFalse(DojoStamina.active(), "test over");
     }
 
     @Test
@@ -322,7 +322,7 @@ class DojoStaminaTest {
         DojoState.onChatMessage("  Test of Stamina OBJECTIVES");
         assertTrue(DojoStamina.active());
         ModConfig.INSTANCE.update263.enabled = false;
-        assertFalse(DojoStamina.active(), "mit dem 26.3-Schalter aus ruht der Helfer, die Einstellung bleibt");
+        assertFalse(DojoStamina.active(), "with the 26.3 switch off the helper rests, the setting remains");
         assertNotNull(ModConfig.INSTANCE.dojo);
         assertTrue(ModConfig.INSTANCE.dojo.stamina);
     }

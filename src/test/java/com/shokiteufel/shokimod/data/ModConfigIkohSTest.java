@@ -12,8 +12,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * ikohS: Funny Map und The Mist stehen in einer eigenen Kategorie, nicht bei den normalen Funktionen (Wunsch des Users, 09.11.). Eine Datei aus
- * der ersten Fassung von 0.2.1 (Funny Map ganz oben, The Mist unter Mining) wird einmal übernommen.
+ * ikohS: Funny Map and The Mist are in a category of their own, not with the normal features (the user's request, 09.11.). A file from
+ * the first version of 0.2.1 (Funny Map at the very top, The Mist under Mining) is carried over once.
  */
 class ModConfigIkohSTest {
 
@@ -23,10 +23,10 @@ class ModConfigIkohSTest {
         assertNotNull(c.ikohS);
         assertNotNull(c.ikohS.dungeon.funnyMap);
         assertNotNull(c.ikohS.mist);
-        assertNull(c.funnyMap, "der alte Platz bleibt leer");
-        assertNull(c.mining.mist, "der alte Platz bleibt leer");
-        assertFalse(c.ikohS.dungeon.funnyMap.enabled, "von Haus aus aus");
-        assertFalse(c.ikohS.mist.runicGhosts, "von Haus aus aus");
+        assertNull(c.funnyMap, "the old place stays empty");
+        assertNull(c.mining.mist, "the old place stays empty");
+        assertFalse(c.ikohS.dungeon.funnyMap.enabled, "off by default");
+        assertFalse(c.ikohS.mist.runicGhosts, "off by default");
     }
 
     @Test
@@ -49,7 +49,7 @@ class ModConfigIkohSTest {
         assertTrue(c.ikohS.mist.runicGhostsBox);
         assertNull(c.funnyMap);
         assertNull(c.mining.mist);
-        assertFalse(ModConfig.migrateIkohS(c), "ein zweiter Lauf aendert nichts mehr");
+        assertFalse(ModConfig.migrateIkohS(c), "a second run changes nothing more");
     }
 
     @Test
@@ -75,7 +75,7 @@ class ModConfigIkohSTest {
         ModConfig.migrateIkohS(c);
         String json = ModConfig.GSON.toJson(c);
         assertTrue(json.contains("\"ikohS\""));
-        assertFalse(json.contains("\"funnyMap\":null"), "Gson schreibt Null-Felder nicht");
+        assertFalse(json.contains("\"funnyMap\":null"), "Gson does not write null fields");
         ModConfig back = ModConfig.GSON.fromJson(json, ModConfig.class);
         assertNull(back.funnyMap);
         assertNull(back.mining.mist);
@@ -103,9 +103,9 @@ class ModConfigIkohSTest {
         f.doorWidth = 2;
         f.borderWidth = 40;
         ModConfig.clampFunnyMap(f);
-        assertSame(ModConfig.FunnyStyle.CHECKMARKS, f.style, "wie bei NoammAddons: Checkmarks");
+        assertSame(ModConfig.FunnyStyle.CHECKMARKS, f.style, "as in NoammAddons: Checkmarks");
         assertSame(ModConfig.FunnyPlayerNames.OFF, f.playerNames);
-        assertEquals(5f, f.scale, "bis 5 wie in Noamms HUD-Editor");
+        assertEquals(5f, f.scale, "up to 5 as in Noamm's HUD editor");
         assertEquals(0, f.darken);
         assertEquals(1.5f, f.textScale);
         assertEquals(6, f.doorWidth);
@@ -116,19 +116,19 @@ class ModConfigIkohSTest {
     void theDefaultsAreTheDefaultsOfNoammAddons() {
         FunnyMapCategory f = new FunnyMapCategory();
         assertEquals(ModConfig.FunnyStyle.CHECKMARKS, f.style);
-        assertFalse(f.extraLine, "seine Zeile unter der Karte ist von Haus aus aus");
+        assertFalse(f.extraLine, "its line below the map is off by default");
         assertEquals(50, f.darken);
         assertEquals(6, f.doorWidth);
     }
 
     @Test
     void theFileOf2210MovesFunnyMapAndStarMobsIntoTheDungeonCategory() {
-        // Bis 2.2.10 standen beide direkt unter ikohS; seit 2.2.11 unter ikohS > Dungeon
+        // Up to 2.2.10 both were directly under ikohS; since 2.2.11 under ikohS > Dungeon
         String json = "{\"ikohS\":{\"funnyMap\":{\"enabled\":true,\"x\":55.0,\"followNoamm\":false},"
                 + "\"starMobs\":{\"enabled\":true,\"box\":true},\"mist\":{\"runicGhosts\":true}}}";
         ModConfig c = ModConfig.GSON.fromJson(json, ModConfig.class);
-        assertNotNull(c.ikohS.funnyMap, "die alte Stelle wird gelesen");
-        assertNotNull(c.ikohS.starMobs, "die alte Stelle wird gelesen");
+        assertNotNull(c.ikohS.funnyMap, "the old place is read");
+        assertNotNull(c.ikohS.starMobs, "the old place is read");
 
         assertTrue(ModConfig.migrateIkohS(c));
 
@@ -137,10 +137,10 @@ class ModConfigIkohSTest {
         assertFalse(c.ikohS.dungeon.funnyMap.followNoamm);
         assertTrue(c.ikohS.dungeon.starMobs.enabled);
         assertTrue(c.ikohS.dungeon.starMobs.box);
-        assertTrue(c.ikohS.mist.runicGhosts, "The Mist bleibt, wo sie war");
-        assertNull(c.ikohS.funnyMap, "die alte Stelle ist leer");
-        assertNull(c.ikohS.starMobs, "die alte Stelle ist leer");
-        assertFalse(ModConfig.migrateIkohS(c), "ein zweiter Lauf aendert nichts mehr");
+        assertTrue(c.ikohS.mist.runicGhosts, "The Mist stays where it was");
+        assertNull(c.ikohS.funnyMap, "the old place is empty");
+        assertNull(c.ikohS.starMobs, "the old place is empty");
+        assertFalse(ModConfig.migrateIkohS(c), "a second run changes nothing more");
     }
 
     @Test
@@ -150,12 +150,12 @@ class ModConfigIkohSTest {
         String json = ModConfig.GSON.toJson(c);
         com.google.gson.JsonObject ikohS = com.google.gson.JsonParser.parseString(json).getAsJsonObject().getAsJsonObject("ikohS");
         assertTrue(ikohS.has("dungeon"));
-        assertFalse(ikohS.has("funnyMap"), "unter ikohS steht die Funny Map nicht mehr");
-        assertFalse(ikohS.has("starMobs"), "unter ikohS stehen die Stern-Mobs nicht mehr");
+        assertFalse(ikohS.has("funnyMap"), "the Funny Map is no longer under ikohS");
+        assertFalse(ikohS.has("starMobs"), "the star mobs are no longer under ikohS");
         assertTrue(ikohS.getAsJsonObject("dungeon").has("funnyMap"));
         assertTrue(ikohS.getAsJsonObject("dungeon").getAsJsonObject("starMobs").get("enabled").getAsBoolean());
         ModConfig back = ModConfig.GSON.fromJson(json, ModConfig.class);
-        assertTrue(back.ikohS.dungeon.starMobs.enabled, "und kommt so wieder herein");
+        assertTrue(back.ikohS.dungeon.starMobs.enabled, "and comes back in that way");
     }
 
     @Test
@@ -167,6 +167,6 @@ class ModConfigIkohSTest {
         ModConfig.migrateIkohS(c);
         assertNotNull(c.ikohS.dungeon.funnyMap);
         assertNotNull(c.ikohS.dungeon.starMobs);
-        assertNotNull(c.ikohS.dungeon.iHateDoors, "auch die Gruppe I hate doors ist immer da (eine Datei bis 2.2.11 kennt sie nicht)");
+        assertNotNull(c.ikohS.dungeon.iHateDoors, "the I hate doors group is always there too (a file up to 2.2.11 does not know it)");
     }
 }

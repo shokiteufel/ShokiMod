@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Sound Responses: welches Wort im Chat welchen Tierlaut spielt. */
+/** Chat (part 3) > Sound Responses: which word in chat plays which animal sound. */
 class SoundResponseTypeTest {
 
     private static SoundResponseType first(String line) {
@@ -37,7 +37,7 @@ class SoundResponseTypeTest {
         words.put(SoundResponseType.HORSE, "neigh");
         words.put(SoundResponseType.GOAT, "bleat");
         words.put(SoundResponseType.FOX, "yip");
-        assertEquals(SoundResponseType.values().length, words.size(), "alle fuenfzehn Arten");
+        assertEquals(SoundResponseType.values().length, words.size(), "all fifteen kinds");
         for (Map.Entry<SoundResponseType, String> e : words.entrySet()) {
             assertEquals(e.getKey(), first(e.getValue()), e.getValue());
             assertTrue(e.getKey().matches(e.getValue()), e.getValue());
@@ -72,7 +72,7 @@ class SoundResponseTypeTest {
         assertNull(first("meowing"));
         assertNull(first("mooing"));
         assertNull(first("ribbits"));
-        assertNull(first("a barking dog"), "bark ist nur als ganzes Wort gemeint");
+        assertNull(first("a barking dog"), "bark is only meant as a whole word");
         assertNull(first("hello"));
         assertNull(first(""));
         assertNull(first(null));
@@ -82,7 +82,7 @@ class SoundResponseTypeTest {
     void onlyTheEnabledKindsSpeakAndTheFirstOneInTheOrderOfSkyHanniWins() {
         assertNull(SoundResponseType.match("meow", t -> t == SoundResponseType.COW));
         assertEquals(SoundResponseType.CAT, SoundResponseType.match("meow", t -> t == SoundResponseType.CAT || t == SoundResponseType.COW));
-        // Eine Zeile mit zwei Wörtern: es spielt nur die erste Art der Liste
+        // A line with two words: only the first kind of the list plays
         assertEquals(SoundResponseType.CAT, first("meow moo"));
         assertEquals(SoundResponseType.COW, SoundResponseType.match("meow moo", t -> t != SoundResponseType.CAT));
     }
@@ -93,7 +93,7 @@ class SoundResponseTypeTest {
         for (SoundResponseType t : SoundResponseType.values()) {
             assertFalse(t.displayName().isBlank(), t.name());
             assertTrue(t.soundId().startsWith("entity."), t.name());
-            assertTrue(ids.add(t.soundId()), "jeder Laut nur einmal: " + t.soundId());
+            assertTrue(ids.add(t.soundId()), "each sound only once: " + t.soundId());
         }
         assertEquals("entity.cat.ambient", SoundResponseType.CAT.soundId());
         assertEquals("entity.goat.screaming.ambient", SoundResponseType.GOAT.soundId());

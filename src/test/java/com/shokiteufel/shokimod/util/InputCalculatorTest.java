@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Rechner für die Zahlenschilder: Zahlen, k/m/b/t, Rangfolge, Klammern, Fehler, die Schreibweise des Ergebnisses und was beim Fertigmachen ins Schild kommt. */
+/** The calculator for the number signs: numbers, k/m/b/t, precedence, parentheses, errors, the notation of the result and what goes into the sign on finishing. */
 class InputCalculatorTest {
 
     private static double value(String input) {
@@ -18,12 +18,12 @@ class InputCalculatorTest {
 
     private static String error(String input) {
         InputCalculator.Result result = InputCalculator.evaluate(input);
-        assertFalse(result.ok(), input + " sollte ein Fehler sein: " + result);
-        assertFalse(result.isEmpty(), input + " ist nicht leer");
+        assertFalse(result.ok(), input + " should be an error: " + result);
+        assertFalse(result.isEmpty(), input + " is not empty");
         return result.error();
     }
 
-    // ---- Zahlen ----
+    // ---- Numbers ----
 
     @Test
     void aPlainNumberIsItself() {
@@ -39,7 +39,7 @@ class InputCalculatorTest {
         assertEquals(1_500_000d, value("1.5m"));
         assertEquals(3_000_000_000d, value("3B"));
         assertEquals(1e12, value("1t"));
-        assertEquals(2_500d, value("2.5K"), "gross und klein ist gleich");
+        assertEquals(2_500d, value("2.5K"), "upper and lower case is the same");
     }
 
     @Test
@@ -51,7 +51,7 @@ class InputCalculatorTest {
         error("5 k");
     }
 
-    // ---- Rechenarten, Rangfolge ----
+    // ---- Operations, precedence ----
 
     @Test
     void thePrecedenceIsPowerThenTimesThenPlus() {
@@ -94,7 +94,7 @@ class InputCalculatorTest {
         assertEquals("0", InputCalculator.format(value("-0")));
     }
 
-    // ---- Fehler ----
+    // ---- Errors ----
 
     @Test
     void anIncompleteOrWrongEquationIsAnError() {
@@ -139,7 +139,7 @@ class InputCalculatorTest {
         assertFalse(InputCalculator.evaluate("5").isEmpty());
     }
 
-    // ---- Schreibweise des Ergebnisses ----
+    // ---- Notation of the result ----
 
     @Test
     void theResultHasThousandsSeparatorsAndUpToTwoDecimals() {
@@ -153,12 +153,12 @@ class InputCalculatorTest {
         assertEquals("1,000", InputCalculator.format(1000d));
     }
 
-    // ---- Was beim Fertigmachen ins Schild kommt ----
+    // ---- What goes into the sign on finishing ----
 
     @Test
     void aPlainNumberOrOneWithALetterIsLeftAsTyped() {
         assertEquals("45656445465", InputCalculator.replacement("45656445465", false));
-        assertEquals("1.5m", InputCalculator.replacement("1.5m", true), "das versteht Hypixel selbst");
+        assertEquals("1.5m", InputCalculator.replacement("1.5m", true), "Hypixel understands that itself");
         assertEquals("-5", InputCalculator.replacement("-5", false));
         assertEquals("  7 ", InputCalculator.replacement("  7 ", false));
         assertNull(InputCalculator.replacement(null, false));
@@ -176,18 +176,18 @@ class InputCalculatorTest {
     void anAmountIsRoundedAndAPriceKeepsTwoDecimals() {
         assertEquals("333333", InputCalculator.replacement("1m/3", false));
         assertEquals("333333.33", InputCalculator.replacement("1m/3", true));
-        assertEquals("5", InputCalculator.replacement("2*2.5", true), "keine unnuetzen Nullen");
-        assertEquals("0.3", InputCalculator.replacement("0.1+0.2", true), "kein Rest der Binaerrechnung");
+        assertEquals("5", InputCalculator.replacement("2*2.5", true), "no useless zeros");
+        assertEquals("0.3", InputCalculator.replacement("0.1+0.2", true), "no leftover of the binary calculation");
         assertEquals("3", InputCalculator.replacement("5/2+0.5", false) , "2,5 + 0,5 = 3");
-        assertEquals("3", InputCalculator.replacement("5/2", false), "2,5 wird auf 3 gerundet");
+        assertEquals("3", InputCalculator.replacement("5/2", false), "2.5 is rounded to 3");
     }
 
     @Test
     void whatCannotBeUsedStaysAsTyped() {
         assertEquals("5*", InputCalculator.replacement("5*", false), "Fehler");
         assertEquals("(2+3", InputCalculator.replacement("(2+3", false), "Fehler");
-        assertEquals("5-10", InputCalculator.replacement("5-10", false), "ein negativer Betrag geht nicht");
-        assertEquals("1t*1000", InputCalculator.replacement("1t*1000", false), "16 Stellen passen nicht in eine Zeile von 15");
+        assertEquals("5-10", InputCalculator.replacement("5-10", false), "a negative amount does not work");
+        assertEquals("1t*1000", InputCalculator.replacement("1t*1000", false), "16 digits do not fit into a line of 15");
         assertEquals(15, InputCalculator.SIGN_LINE_LENGTH);
     }
 

@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 3) > Tab Complete: {@code WarpCommands.rewrite} schreibt {@code /warp is} bei "Replace /warp is" um (seit 2.6.6 geht jeder Befehl wieder den normalen Weg
- * zum Server, auch der, den Tab Complete vorgeschlagen hat); und {@code warps()} liefert die Vorschläge hinter {@code /warp}.
+ * Chat (part 3) > Tab Complete: {@code WarpCommands.rewrite} rewrites {@code /warp is} with "Replace /warp is" (since 2.6.6 every command goes the normal way
+ * to the server again, including the one that Tab Complete suggested); and {@code warps()} delivers the suggestions after {@code /warp}.
  */
 class WarpCommandsRewriteTest {
 
@@ -43,7 +43,7 @@ class WarpCommandsRewriteTest {
     void warpIsBecomesIsWhenReplaceWarpIsIsOn() {
         ModConfig.INSTANCE.misc.replaceWarpIs = true;
         assertEquals("is", WarpCommands.rewrite("warp is"));
-        assertNull(WarpCommands.rewrite("warp hub"), "ein anderer Warp bleibt");
+        assertNull(WarpCommands.rewrite("warp hub"), "a different warp stays");
     }
 
     @Test
@@ -69,7 +69,7 @@ class WarpCommandsRewriteTest {
         assertTrue(warps.contains("elizabeth"));
         assertTrue(warps.contains("hub"));
         for (int i = 1; i < warps.size(); i++) {
-            assertTrue(warps.get(i - 1).compareTo(warps.get(i)) < 0, "alphabetisch: " + warps.get(i - 1) + " vor " + warps.get(i));
+            assertTrue(warps.get(i - 1).compareTo(warps.get(i)) < 0, "alphabetical: " + warps.get(i - 1) + " before " + warps.get(i));
         }
     }
 }

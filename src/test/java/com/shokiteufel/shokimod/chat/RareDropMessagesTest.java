@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat > Rare Drop Messages: die Beispielzeilen von SkyHanni für die Seltenheit der Pets, der zurückgehaltene Buchname mit seinem Inventar, und die fehlende
- * Meldung für ein Slayer-Buch.
+ * Chat > Rare Drop Messages: SkyHanni's example lines for the rarity of pets, the withheld book name with its inventory, and the missing
+ * message for a Slayer book.
  */
 class RareDropMessagesTest {
 
@@ -46,7 +46,7 @@ class RareDropMessagesTest {
         assertRewritten("§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168% §r§b✯ Magic Find§r§b)", "§6§lPET DROP! §5§lEPIC §5Baby Yeti §b(+168% ✯ Magic Find)");
         assertRewritten("§6§lPET DROP! §r§5Baby Yeti §r§b(+§r§b168 §r§b✯ Magic Find§r§b)", "§6§lPET DROP! §5§lEPIC §5Baby Yeti §b(+168 ✯ Magic Find)");
         assertRewritten("§6§lPET DROP! §r§5Slug §6(§6+1300☘)", "§6§lPET DROP! §5§lEPIC §5Slug §6(+1300☘)");
-        // Gold ist Legendary - und die beiden Teile "PET DROP! " und "LEGENDARY " haben denselben Stil: dazwischen steht kein Code
+        // Gold is Legendary - and the two parts "PET DROP! " and "LEGENDARY " have the same style: there is no code between them
         assertRewritten("§6§lPET DROP! §r§6Rat", "§6§lPET DROP! LEGENDARY §6Rat");
     }
 
@@ -58,10 +58,10 @@ class RareDropMessagesTest {
 
     @Test
     void aPetYouClaimShowsItsRarityAndTheArticleFollowsTheWord() {
-        // EPIC beginnt mit einem Vokal: aus "a " wird "an "
+        // EPIC begins with a vowel: "a " becomes "an "
         assertRewritten("§aYou claimed a §5Tarantula Pet§a! §r§aYou can manage your Pets in the §r§fPets Menu§r§a in your §r§fSkyBlock Menu§r§a.",
                 "§aYou claimed an §5§lEPIC §5Tarantula Pet§a! You can manage your Pets in the §fPets Menu§a in your §fSkyBlock Menu§a.");
-        // RARE nicht
+        // RARE does not
         assertRewritten("§aYou claimed a §9Bee Pet§a! §r§aYou can manage your Pets in the §r§fPets Menu§r§a in your §r§fSkyBlock Menu§r§a.",
                 "§aYou claimed a §9§lRARE §9Bee Pet§a! You can manage your Pets in the §fPets Menu§a in your §fSkyBlock Menu§a.");
     }
@@ -84,7 +84,7 @@ class RareDropMessagesTest {
         assertKind(ChatVerdict.Kind.SHOW, run.line("§6§lPET DROP! §r§8Baby Yeti"), "dark grey is no rarity");
         assertKind(ChatVerdict.Kind.SHOW, run.line("§7Hello PET DROP"), "chat");
         assertKind(ChatVerdict.Kind.SHOW, run.line("§aYou claimed a §5Tarantula Pet§a!"), "claim without the Pets Menu sentence");
-        // Der alte Aufruf ohne Komponente hat keine Farben: dann bleibt die Zeile
+        // The old call without a component has no colours: then the line stays
         ChatVerdict plain = new ChatFilterEngine().decide("PET DROP! Baby Yeti (+168% ✯ Magic Find)", null, config(c -> {
         }), null, true, new Place("Hub"), 1000L);
         assertEquals(ChatVerdict.Kind.SHOW, plain.kind());
@@ -104,15 +104,15 @@ class RareDropMessagesTest {
 
     @Test
     void petDropRarityIsAnExtraValueOfTheEngineAndNeedsNoSwitchOfChat() {
-        // Seit 2.12.8 wohnt der Schalter unter Inventory > Pets: Der Chat-Reiter ist ganz aus, und die Seltenheit kommt trotzdem
+        // Since 2.12.8 the switch lives under Inventory > Pets: the Chat tab is completely off, and the rarity comes anyway
         Run run = new Run(new ChatTabCategory(), new Place("Hub"));
-        assertFalse(run.config.anyRewrite(), "kein Schalter von Chat schreibt um");
+        assertFalse(run.config.anyRewrite(), "no switch of Chat rewrites");
         run.petRarity = true;
         ChatVerdict v = run.line("§6§lPET DROP! §r§6Rat");
-        assertKind(ChatVerdict.Kind.REPLACE, v, "mit dem eigenen Wert kommt die Seltenheit");
+        assertKind(ChatVerdict.Kind.REPLACE, v, "with its own value the rarity comes");
         assertEquals("§6§lPET DROP! LEGENDARY §6Rat", v.lines().get(0).legacyText());
         run.petRarity = false;
-        assertKind(ChatVerdict.Kind.SHOW, run.line("§6§lPET DROP! §r§6Rat"), "ohne ihn bleibt die Zeile");
+        assertKind(ChatVerdict.Kind.SHOW, run.line("§6§lPET DROP! §r§6Rat"), "without it the line stays");
     }
 
     @Test
@@ -159,7 +159,7 @@ class RareDropMessagesTest {
         run.place.books.put("§9Angler VI", 1);
         assertKind(ChatVerdict.Kind.HIDE, run.line(BOOK_LINE), "held back");
         run.poll(100);
-        // Eine zweite Kopie wäre neu, die erste war schon da
+        // A second copy would be new, the first was already there
         run.place.books.put("§9Angler VI", 2);
         ChatVerdict v = run.poll(100);
         assertEquals("§6§lRARE DROP! §9Angler VI§f §b(+208% ✯ Magic Find)", v.lines().get(0).legacyText());
@@ -205,7 +205,7 @@ class RareDropMessagesTest {
 
     @Test
     void theNameIsReadFromTheLineWithoutAnyStyleToo() {
-        // Ohne Komponente: Die Zeile hat keine Farben, der Name kommt trotzdem hinein
+        // Without a component: the line has no colours, the name is inserted anyway
         ChatFilterEngine engine = new ChatFilterEngine();
         ChatTabCategory config = config(c -> c.rareDrop.enchantedBook = true);
         Place place = new Place("Hub");
@@ -285,7 +285,7 @@ class RareDropMessagesTest {
         run.place.books.put("§9Smite VII", 1);
         run.poll(0);
         run.engine.worldChanged(run.config);
-        // Nach dem Weltwechsel liegt das Buch schon im Inventar: kein Zugang
+        // After the world change the book is already in the inventory: no new addition
         assertKind(ChatVerdict.Kind.SHOW, run.poll(RareDropMessages.SCAN_WATCHING_MS), "the book was there before");
     }
 

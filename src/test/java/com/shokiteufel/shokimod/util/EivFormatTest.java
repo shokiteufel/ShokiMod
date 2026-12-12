@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Estimated Item Value (2.4.18): wie Zahlen geschrieben werden. */
+/** Estimated Item Value (2.4.18): how numbers are written. */
 class EivFormatTest {
 
     @Test
@@ -20,7 +20,7 @@ class EivFormatTest {
         assertEquals("1k", EivFormat.shortFormat(1_000));
         assertEquals("1.5k", EivFormat.shortFormat(1_500));
         assertEquals("9.9k", EivFormat.shortFormat(9_999));
-        assertEquals("12k", EivFormat.shortFormat(12_345), "ab zehntausend keine Nachkommastelle");
+        assertEquals("12k", EivFormat.shortFormat(12_345), "from ten thousand on no decimal place");
         assertEquals("99k", EivFormat.shortFormat(99_999));
         assertEquals("123k", EivFormat.shortFormat(123_456));
     }
@@ -53,14 +53,14 @@ class EivFormatTest {
         assertEquals("VI", EivFormat.roman(6));
         assertEquals("X", EivFormat.roman(10));
         assertEquals("XIV", EivFormat.roman(14));
-        assertEquals("7000", EivFormat.roman(7000), "ausser Reichweite bleibt die Zahl");
+        assertEquals("7000", EivFormat.roman(7000), "out of range the number stays");
         assertEquals("0", EivFormat.roman(0));
     }
 
     @Test
     void aSumInBracketsIsGreyAroundGold() {
         assertEquals("§7(§6150k§7)", EivFormat.coinsInBrackets(150_000, false));
-        assertEquals("§7(§7150k§7)", EivFormat.coinsInBrackets(150_000, true), "grau, wenn der Preis nicht zaehlt");
-        assertEquals("§c-1.5k", EivFormat.coin(-1_500, false), "rot unter null");
+        assertEquals("§7(§7150k§7)", EivFormat.coinsInBrackets(150_000, true), "gray if the price does not count");
+        assertEquals("§c-1.5k", EivFormat.coin(-1_500, false), "red below zero");
     }
 }

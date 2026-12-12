@@ -12,16 +12,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 4) > Player Messages: Ironman und Fraktion aus den Zeilen der Tab-Liste. Die Beispiele sind SkyHannis {@code REGEX-TEST}-Zeilen ({@code AdvancedPlayerList}). */
+/** Chat (part 4) > Player Messages: Ironman and faction from the lines of the tab list. The examples are SkyHanni's {@code REGEX-TEST} lines ({@code AdvancedPlayerList}). */
 class TabPlayersTest {
 
     @Test
     void theSampleLinesOfSkyHanni() {
         Map<String, Extra> m = TabPlayers.read(List.of("[290] Skirtwearer ꀾ♲", "[14] ColombianoGood Ⓑ", "[218] nightdives", "[281] [YOUTUBE] Remittal"), false);
-        assertTrue(m.get("Skirtwearer").ironman(), "das Zeichen ♲ hinter dem Namen");
-        assertFalse(m.get("ColombianoGood").ironman(), "ein anderes Zeichen (Bingo) ist kein Ironman");
+        assertTrue(m.get("Skirtwearer").ironman(), "the ♲ symbol after the name");
+        assertFalse(m.get("ColombianoGood").ironman(), "a different symbol (Bingo) is not an Ironman");
         assertFalse(m.get("nightdives").ironman());
-        assertFalse(m.get("Remittal").ironman(), "der Name steht hinter dem Rang in Klammern");
+        assertFalse(m.get("Remittal").ironman(), "the name comes after the rank in brackets");
         assertEquals(4, m.size());
     }
 

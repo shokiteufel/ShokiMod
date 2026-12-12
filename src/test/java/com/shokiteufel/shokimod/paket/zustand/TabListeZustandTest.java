@@ -34,12 +34,12 @@ class TabListeZustandTest {
     void sortsLikeVanillaByOrderThenSpectatorThenTeamThenName() {
         eintrag("zeta", true, 0);
         eintrag("Alpha", true, 0);
-        eintrag("spaeter", true, -5);                // niedrigere Ordnung: weiter unten
-        eintrag("oben", true, 10);                   // höhere Ordnung: zuerst
+        eintrag("spaeter", true, -5);                // lower order: further down
+        eintrag("oben", true, 10);                   // higher order: first
         UUID zuschauer = eintrag("zuschauer", true, 0);
-        tab.spielmodus(zuschauer, true);             // Zuschauer nach den anderen derselben Ordnung
-        teams.anlegen("b-team", "", "", List.of("Alpha"));   // Alpha liegt im Team "b-team", zeta in "a-team":
-        teams.anlegen("a-team", "", "", List.of("zeta"));    // das Team entscheidet vor dem Namen
+        tab.spielmodus(zuschauer, true);             // Spectators after the others of the same order
+        teams.anlegen("b-team", "", "", List.of("Alpha"));   // Alpha is in team "b-team", zeta in "a-team":
+        teams.anlegen("a-team", "", "", List.of("zeta"));    // the team decides before the name
         tab.teamsGeaendert();
 
         assertEquals(List.of("oben", "zeta", "Alpha", "zuschauer", "spaeter"), tab.zeilen());
@@ -67,7 +67,7 @@ class TabListeZustandTest {
         UUID widget = eintrag("!A-a", true, 5);
         eintrag("Steve", true, 0);
         teams.anlegen("t", "§b[MVP] ", " [X]", List.of("Steve"));
-        tab.anzeigename(widget, "Area: Hub");        // der Spiegel bekommt den Klartext (die Anmeldung am Bus entfernt Farbcodes)
+        tab.anzeigename(widget, "Area: Hub");        // the mirror gets the plain text (the registration on the bus removes color codes)
         tab.teamsGeaendert();
 
         assertEquals(List.of("Area: Hub", "[MVP] Steve [X]"), tab.zeilen());
@@ -78,8 +78,8 @@ class TabListeZustandTest {
         UUID id = eintrag("w", true, 7);
         tab.anzeigename(id, "Pet: Foxy");
 
-        tab.gelistet(id, true);      // nur "gelistet" wurde gemeldet
-        tab.ordnung(id, 8);          // nur die Ordnung
+        tab.gelistet(id, true);      // only "listed" was reported
+        tab.ordnung(id, 8);          // only the order
         tab.spielmodus(id, false);
 
         assertEquals("Pet: Foxy", tab.eintrag(id).anzeigename());
@@ -91,9 +91,9 @@ class TabListeZustandTest {
         UUID id = eintrag("w", true, 0);
 
         tab.anzeigename(id, "Area: Hub");
-        tab.anzeigename(id, "Area: Hub");            // gleich: keine Meldung
+        tab.anzeigename(id, "Area: Hub");            // same: no report
         tab.anzeigename(id, "Area: Your Island");
-        tab.anzeigename(id, null);                    // gelöscht
+        tab.anzeigename(id, null);                    // deleted
 
         assertEquals(List.of("w: null -> Area: Hub", "w: Area: Hub -> Area: Your Island", "w: Area: Your Island -> null"), geaendert);
     }

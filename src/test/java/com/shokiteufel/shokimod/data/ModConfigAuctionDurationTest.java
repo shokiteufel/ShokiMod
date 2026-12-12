@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Auction duration: von Haus aus aus mit 14 Tagen, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Auction duration: off by default with 14 days, saving and loading, and not a feature of the 26.3 transition */
 class ModConfigAuctionDurationTest {
 
     @Test
@@ -17,7 +17,7 @@ class ModConfigAuctionDurationTest {
         ModConfig.AuctionDurationCategory c = new ModConfig().inventory.bazaarAuction.auctionDuration;
         assertFalse(c.enabled);
         assertEquals(14, c.days);
-        assertFalse(FeatureGate.auctionDuration(), "die Frage in jedem Tick");
+        assertFalse(FeatureGate.auctionDuration(), "the question in every tick");
     }
 
     @Test
@@ -51,11 +51,11 @@ class ModConfigAuctionDurationTest {
     void theDaysAreBroughtIntoTheRangeOnLoading() {
         ModConfig low = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":1}}}", ModConfig.class);
         ModConfig.repairInventory(low);
-        assertEquals(3, low.inventory.bazaarAuction.auctionDuration.days, "2 Days gibt es schon als Knopf");
+        assertEquals(3, low.inventory.bazaarAuction.auctionDuration.days, "2 Days already exists as a button");
 
         ModConfig high = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":40}}}", ModConfig.class);
         ModConfig.repairInventory(high);
-        assertEquals(14, high.inventory.bazaarAuction.auctionDuration.days, "14 ist das Hoechste im Auktionshaus");
+        assertEquals(14, high.inventory.bazaarAuction.auctionDuration.days, "14 is the maximum in the Auction House");
 
         ModConfig zero = ModConfig.GSON.fromJson("{\"inventory\":{\"auctionDuration\":{\"days\":0}}}", ModConfig.class);
         ModConfig.repairInventory(zero);
@@ -65,7 +65,7 @@ class ModConfigAuctionDurationTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.BazaarAuctionCategory.class.getField("auctionDuration");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Auction duration gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Auction duration does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -76,7 +76,7 @@ class ModConfigAuctionDurationTest {
             c.inventory.bazaarAuction.auctionDuration.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.auctionDuration(), "mit dem 26.3-Schalter aus bleibt der Knopf an");
+            assertTrue(FeatureGate.auctionDuration(), "with the 26.3 switch off the button stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.auctionDuration());
             c.inventory.bazaarAuction.auctionDuration.enabled = false;

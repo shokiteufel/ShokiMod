@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Rückfall für die Kästen (2.9.13): Die Frage "wurde in diesem Bild schon gezeichnet?" - ohne sie zeichnete der Rückfall zweimal oder gar nicht. */
+/** The fallback for the boxes (2.9.13): the question "has it already been drawn in this frame?" - without it the fallback would draw twice or not at all. */
 class NearbyOverlayFallbackTest {
 
     @BeforeEach
@@ -29,7 +29,7 @@ class NearbyOverlayFallbackTest {
     void theNextFrameForgetsIt() {
         NearbyOverlay.markDrawn();
         NearbyOverlay.frameStart();
-        assertFalse(NearbyOverlay.drawnThisFrame(), "in jedem Bild neu: sonst zeichnete der Rueckfall nach dem ersten Bild nie mehr");
+        assertFalse(NearbyOverlay.drawnThisFrame(), "anew in every frame: otherwise the fallback would never draw again after the first frame");
     }
 
     @Test

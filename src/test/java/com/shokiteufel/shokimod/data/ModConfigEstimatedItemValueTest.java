@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Inventory > Estimated Item Value (2.4.18): von Haus aus aus, speichern und laden, kaputte Werte. */
+/** Inventory > Estimated Item Value (2.4.18): off by default, saving and loading, broken values. */
 class ModConfigEstimatedItemValueTest {
 
     @Test
@@ -48,8 +48,8 @@ class ModConfigEstimatedItemValueTest {
                     default -> c.inventory.itemValue.equipment = true;
                 }
                 ModConfig.INSTANCE = c;
-                assertTrue(FeatureGate.estimatedItemValue(), "Schalter " + which);
-                assertTrue(FeatureGate.location(), "Schalter " + which + " braucht den Ort");
+                assertTrue(FeatureGate.estimatedItemValue(), "Switch " + which);
+                assertTrue(FeatureGate.location(), "Switch " + which + " needs the location");
             }
         } finally {
             ModConfig.INSTANCE = saved;

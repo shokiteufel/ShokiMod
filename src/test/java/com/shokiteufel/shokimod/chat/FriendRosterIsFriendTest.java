@@ -7,7 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** "Add Friend" im Menü des Party-Kastens fragt die Freundesliste: Wer steht drauf? */
+/** "Add Friend" in the menu of the party box asks the friend list: who is on it? */
 class FriendRosterIsFriendTest {
 
     @Test
@@ -31,7 +31,7 @@ class FriendRosterIsFriendTest {
         FriendRoster r = new FriendRoster();
         r.addFriend("Throwpo", false);
         assertFalse(r.isFriend("Stranger"));
-        assertFalse(r.isFriend("Throw"), "ein Name ist kein Teilwort");
+        assertFalse(r.isFriend("Throw"), "a name is not a partial word");
     }
 
     @Test

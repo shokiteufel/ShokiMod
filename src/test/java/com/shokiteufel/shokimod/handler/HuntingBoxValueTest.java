@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Hunting Box value: ob ein Fenster die Hunting Box ist, wie die Menge gelesen wird, wie die Summen über die Seiten entstehen und was in der Beschreibung steht */
+/** Hunting Box value: whether a window is the Hunting Box, how the amount is read, how the totals across pages come about and what is in the description */
 class HuntingBoxValueTest {
 
     private static Stack shard(int slot, String name, long amount) {
@@ -33,14 +33,14 @@ class HuntingBoxValueTest {
         };
     }
 
-    // ------------------------------------------------------------------ der Titel
+    // ------------------------------------------------------------------ the title
 
     @Test
     void theTitleOfTheHuntingBoxIsRecognisedWithOrWithoutAPage() {
         assertTrue(HuntingBoxValue.isBoxTitle("Hunting Box"));
         assertTrue(HuntingBoxValue.isBoxTitle("(1/5) Hunting Box"));
         assertTrue(HuntingBoxValue.isBoxTitle("(5/5) Hunting Box "));
-        assertTrue(HuntingBoxValue.isBoxTitle("hunting box"), "Gross und Klein egal");
+        assertTrue(HuntingBoxValue.isBoxTitle("hunting box"), "upper and lower case do not matter");
     }
 
     @Test
@@ -58,12 +58,12 @@ class HuntingBoxValueTest {
     void thePageAndTheNumberOfPagesComeFromTheTitle() {
         assertArrayEquals(new int[] {2, 5}, HuntingBoxValue.pagesOf("(2/5) Hunting Box"));
         assertArrayEquals(new int[] {1, 5}, HuntingBoxValue.pagesOf("(1/5) Hunting Box"));
-        assertArrayEquals(new int[] {1, 0}, HuntingBoxValue.pagesOf("Hunting Box"), "ohne Angabe: eine Seite, die Zahl ist unbekannt");
+        assertArrayEquals(new int[] {1, 0}, HuntingBoxValue.pagesOf("Hunting Box"), "without indication: one page, the number is unknown");
         assertNull(HuntingBoxValue.pagesOf("Fusion Box"));
         assertNull(HuntingBoxValue.pagesOf(null));
     }
 
-    // ------------------------------------------------------------------ die Menge
+    // ------------------------------------------------------------------ the amount
 
     @Test
     void theAmountIsTheNumberOfTheOwnedLine() {
@@ -79,17 +79,17 @@ class HuntingBoxValueTest {
         assertEquals(-1L, HuntingBoxValue.ownedOf(List.of()));
         assertEquals(-1L, HuntingBoxValue.ownedOf(null));
         assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Owned: many Shards")));
-        assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Stored: 31,441/155.2k")), "die Zeile eines Sacks ist keine Shard-Menge");
-        assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Owned: 99999999999999999999999 Shards")), "eine absurd lange Zahl gibt -1 statt eines Fehlers");
+        assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Stored: 31,441/155.2k")), "the line of a sack is not a shard amount");
+        assertEquals(-1L, HuntingBoxValue.ownedOf(List.of("Owned: 99999999999999999999999 Shards")), "an absurdly long number gives -1 instead of an error");
     }
 
-    // ------------------------------------------------------------------ der Code und die Kennungen
+    // ------------------------------------------------------------------ the code and the IDs
 
     @Test
     void theCodeIsTheIdInTheLastLineOfTheDescription() {
-        assertEquals("C14", HuntingBoxValue.codeOf(List.of("Bogged", "Owned: 4,924 Shards", "COMMON WATER SHARD (ID C14)")), "das Bild des Users: Bogged");
+        assertEquals("C14", HuntingBoxValue.codeOf(List.of("Bogged", "Owned: 4,924 Shards", "COMMON WATER SHARD (ID C14)")), "the user's picture: Bogged");
         assertEquals("E20", HuntingBoxValue.codeOf(List.of("EPIC WATER SHARD (ID E20)")));
-        assertEquals("L9", HuntingBoxValue.codeOf(List.of("LEGENDARY END SHARD (ID l9)")), "Gross und Klein egal, immer gross zurueck");
+        assertEquals("L9", HuntingBoxValue.codeOf(List.of("LEGENDARY END SHARD (ID l9)")), "upper and lower case do not matter, always returned in upper case");
     }
 
     @Test
@@ -97,12 +97,12 @@ class HuntingBoxValueTest {
         assertNull(HuntingBoxValue.codeOf(List.of("Owned: 567 Shards", "Attribute Maxed!")));
         assertNull(HuntingBoxValue.codeOf(List.of()));
         assertNull(HuntingBoxValue.codeOf(null));
-        assertNull(HuntingBoxValue.codeOf(List.of("(ID C)")), "kein Code ohne Ziffern");
+        assertNull(HuntingBoxValue.codeOf(List.of("(ID C)")), "no code without digits");
     }
 
     @Test
     void theIdFromTheDataComesBeforeTheGuessedOnes() {
-        // Bogged: Der Basar führt SHARD_SEA_ARCHER; SHARD_BOGGED gibt es dort nicht und kommt nur als Reserve
+        // Bogged: the Bazaar lists SHARD_SEA_ARCHER; SHARD_BOGGED does not exist there and only comes as a fallback
         List<String> ids = HuntingBoxValue.shardIds("SHARD_SEA_ARCHER", List.of("ATTRIBUTE_SHARD_X"), List.of("SHARD_BOGGED", "BOGGED_SHARD"));
         assertEquals(List.of("SHARD_SEA_ARCHER", "ATTRIBUTE_SHARD_X", "SHARD_BOGGED", "BOGGED_SHARD"), ids);
     }
@@ -118,7 +118,7 @@ class HuntingBoxValueTest {
         assertEquals(List.of("SHARD_FLY", "SHARD_X"), HuntingBoxValue.shardIds("SHARD_FLY", List.of("SHARD_FLY"), List.of("SHARD_FLY", "SHARD_X")));
     }
 
-    // ------------------------------------------------------------------ der Name
+    // ------------------------------------------------------------------ the name
 
     @Test
     void theShardNameLosesTheTierAndAnAppendedShard() {
@@ -131,20 +131,20 @@ class HuntingBoxValueTest {
 
     @Test
     void aSingleWordOrNothingStaysAsItIs() {
-        assertEquals("V", HuntingBoxValue.shardNameOf("V"), "ein einziges Wort ist ein Name, keine Stufe");
+        assertEquals("V", HuntingBoxValue.shardNameOf("V"), "a single word is a name, not a level");
         assertEquals("Mix", HuntingBoxValue.shardNameOf("Mix"));
         assertEquals("", HuntingBoxValue.shardNameOf(null));
         assertEquals("", HuntingBoxValue.shardNameOf(""));
     }
 
-    // ------------------------------------------------------------------ die Summen
+    // ------------------------------------------------------------------ the totals
 
     @Test
     void thePageListsEveryShardAndTheTotalCountsAllOfThem() {
         List<Stack> current = List.of(shard(10, "Strongarm", 10), shard(11, "Ghost", 5), shard(12, "Sprawl", 2));
         Report report = HuntingBoxValue.report(current, new TreeMap<>(), 0, 1_000L, prices(Map.of("Strongarm", 100.0, "Ghost", 50.0, "Sprawl", 500.0)));
         // 10 * 100 = 1 000; 5 * 50 = 250; 2 * 500 = 1 000
-        assertEquals(3, report.page().rows().size(), "alle Shards der Seite, keine Kuerzung");
+        assertEquals(3, report.page().rows().size(), "all shards of the page, no truncation");
         assertEquals(2_250L, report.page().total());
         assertEquals(List.of("Ghost"), report.page().rows().stream().filter(r -> r.value() == 250L).map(r -> r.stack().name()).toList());
     }
@@ -160,9 +160,9 @@ class HuntingBoxValueTest {
         Report report = HuntingBoxValue.report(current, seen, 5, now,
                 prices(Map.of("Strongarm", 100.0, "Ghost", 50.0, "Sprawl", 500.0, "Old", 99_999.0)));
         assertEquals(1_250L, report.page().total());
-        assertEquals(2_250L, report.allTotal(), "Seite 1 (1 250) und Seite 2 (1 000); Seite 3 ist zu alt");
+        assertEquals(2_250L, report.allTotal(), "page 1 (1 250) and page 2 (1 000); page 3 is too old");
         assertEquals(2, report.pagesRead());
-        assertEquals(5, report.pagesTotal(), "die Box hat fuenf Seiten, laut Titel");
+        assertEquals(5, report.pagesTotal(), "the box has five pages, according to the title");
     }
 
     @Test
@@ -174,8 +174,8 @@ class HuntingBoxValueTest {
         seen.put(2, new Page(List.of(shard(10, "Other", 3), shard(11, "Sprawl", 2)), now));
         Report report = HuntingBoxValue.report(current, seen, 2, now, prices(Map.of("Strongarm", 100.0, "Sprawl", 500.0)));
         assertEquals(1, report.page().unpriced());
-        assertEquals(2, report.allUnpriced(), "Unknown auf Seite 1 und Other auf Seite 2");
-        assertEquals(2_000L, report.allTotal(), "1 000 von Seite 1 und 1 000 von Seite 2; was keinen Preis hat, zaehlt nicht");
+        assertEquals(2, report.allUnpriced(), "Unknown on page 1 and Other on page 2");
+        assertEquals(2_000L, report.allTotal(), "1 000 from page 1 and 1 000 from page 2; what has no price does not count");
     }
 
     @Test
@@ -185,7 +185,7 @@ class HuntingBoxValueTest {
         seen.put(1, new Page(current, 5L));
         Report report = HuntingBoxValue.report(current, seen, 0, 5L, prices(Map.of("Strongarm", 10.0)));
         assertEquals(1, report.pagesRead());
-        assertEquals(1, report.pagesTotal(), "die Zahl der Seiten ist unbekannt: mindestens die gelesenen");
+        assertEquals(1, report.pagesTotal(), "the number of pages is unknown: at least the ones read");
     }
 
     @Test
@@ -197,13 +197,13 @@ class HuntingBoxValueTest {
         assertEquals(0, report.pagesRead());
     }
 
-    // ------------------------------------------------------------------ die Beschreibung
+    // ------------------------------------------------------------------ the description
 
     @Test
     void thePriceLinesShowBothKindsEachAndForAllOfThem() {
         List<String> lines = HuntingBoxValue.tooltipLines(567, 1_500.0, 1_600.5);
         assertEquals(3, lines.size());
-        assertEquals("", lines.get(0), "eine leere Zeile trennt von der Beschreibung");
+        assertEquals("", lines.get(0), "an empty line separates it from the description");
         assertEquals("§6Insta Sell: §e1,500 coins §7each §8(§6850.5k §7for 567§8)", lines.get(1));
         assertEquals("§6Sell Order: §e1,600.5 coins §7each §8(§6907.5k §7for 567§8)", lines.get(2));
     }

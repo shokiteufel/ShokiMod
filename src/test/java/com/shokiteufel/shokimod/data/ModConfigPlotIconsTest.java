@@ -9,14 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die gemerkten Symbole der Plots (Garden > Garden Plots Widget): Vorgabe, Speichern und Laden, Reparatur einer alten oder von Hand bearbeiteten Datei */
+/** The remembered icons of the plots (Garden > Garden Plots Widget): default, saving and loading, repair of an old or hand-edited file */
 class ModConfigPlotIconsTest {
 
     @Test
     void theListStartsEmptyWithTwentyFiveSlots() {
         String[] icons = new ModConfig().garden.plots.icons;
         assertNotNull(icons);
-        assertEquals(25, icons.length, "die Scheune und 24 Plots");
+        assertEquals(25, icons.length, "the barn and 24 plots");
         for (String icon : icons) assertNull(icon);
     }
 
@@ -38,13 +38,13 @@ class ModConfigPlotIconsTest {
         ModConfig.repairGardenTools(loaded.garden);
         assertNotNull(loaded.garden.plots.icons);
         assertEquals(25, loaded.garden.plots.icons.length);
-        assertTrue(loaded.garden.plots.enabled, "was in der Datei stand, bleibt");
+        assertTrue(loaded.garden.plots.enabled, "what was in the file stays");
     }
 
     @Test
     void anExplicitNullListIsRepairedAndReportedAsChanged() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"plots\":{\"icons\":null}}}", ModConfig.class);
-        assertTrue(ModConfig.repairGardenTools(loaded.garden), "die Reparatur meldet die Aenderung, damit gespeichert wird");
+        assertTrue(ModConfig.repairGardenTools(loaded.garden), "the repair reports the change so that it gets saved");
         assertEquals(25, loaded.garden.plots.icons.length);
     }
 
@@ -61,7 +61,7 @@ class ModConfigPlotIconsTest {
         many.append("]}}}");
         ModConfig longList = ModConfig.GSON.fromJson(many.toString(), ModConfig.class);
         assertTrue(ModConfig.repairGardenTools(longList.garden));
-        assertEquals(25, longList.garden.plots.icons.length, "was darueber hinausgeht, faellt weg");
+        assertEquals(25, longList.garden.plots.icons.length, "what goes beyond that is dropped");
     }
 
     @Test

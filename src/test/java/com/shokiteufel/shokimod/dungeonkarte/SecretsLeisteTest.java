@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Die Geheimnisse des Raums aus der Aktionsleiste (Mitschnitt Schiggy, 09.11.): "... §4127/127          §70/3 Secrets".
+ * The room's secrets from the action bar (Schiggy's recording, 09.11.): "... §4127/127          §70/3 Secrets".
  */
 class SecretsLeisteTest {
 
@@ -24,7 +24,7 @@ class SecretsLeisteTest {
 
     @Test
     void theHealthNumbersAreNotTheSecrets() {
-        // "127/127" steht vor dem Wort Leerzeichen und Zahlen - nur die Zahl direkt vor "Secrets" zählt
+        // "127/127" is followed before the word by spaces and numbers - only the number directly before "Secrets" counts
         assertEquals(new SecretsLeiste.Stand(1, 3), SecretsLeiste.lesen("17,214/17,214✎ Mana     127/127          1/3 Secrets"));
     }
 
@@ -43,14 +43,14 @@ class SecretsLeisteTest {
 
     @Test
     void theRoomOfAWorldPlaceIsTheCentreOfTheGridCell() {
-        // Mitte des ersten Raums (-185|-185) ist Platz 0 (Zeile 0, Spalte 0)
+        // The center of the first room (-185|-185) is slot 0 (row 0, column 0)
         assertEquals(0, SecretsLeiste.platz(-185, -185));
-        // 15 Blöcke daneben ist man noch im selben Raum, 17 schon im nächsten (Spalte 2)
+        // 15 blocks away you are still in the same room, at 17 already in the next one (column 2)
         assertEquals(0, SecretsLeiste.platz(-185 + 15, -185));
         assertEquals(2, SecretsLeiste.platz(-185 + 17, -185));
-        // Zeile 2 = nächster Raum in z-Richtung: 2 * 11
+        // Row 2 = next room in z direction: 2 * 11
         assertEquals(22, SecretsLeiste.platz(-185, -185 + 32));
-        // Raum Nummer 6 (Index 5) ist der letzte: Zeile 10, Spalte 10
+        // Room number 6 (index 5) is the last one: row 10, column 10
         assertEquals(10 * 11 + 10, SecretsLeiste.platz(-185 + 5 * 32, -185 + 5 * 32));
     }
 

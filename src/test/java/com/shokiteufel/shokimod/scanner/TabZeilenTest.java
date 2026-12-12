@@ -16,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Die Handgriffe hinter dem Lesen der Tab-Liste liefern dasselbe wie der Weg davor: die Schleife über alle ChatFormatting, das Muster
- * für die Farbcodes und das Sortieren mit Nachschlagen in jedem Vergleich.
+ * The steps behind reading the tab list deliver the same as the way before: the loop over all ChatFormatting, the pattern
+ * for the color codes and the sorting with a lookup in every comparison.
  */
 class TabZeilenTest {
 
-    /** Der alte Weg: je Farbe alle ChatFormatting durchgehen, der erste Treffer gilt. */
+    /** The old way: for each color go through all ChatFormatting, the first match applies. */
     private static String farbcodeAlt(int rgb) {
         for (ChatFormatting f : ChatFormatting.values()) {
             TextColor legacy = TextColor.fromLegacyFormat(f);
@@ -39,7 +39,7 @@ class TabZeilenTest {
             farben++;
             assertEquals(farbcodeAlt(legacy.getValue()), TabZeilen.farbcode(legacy.getValue()), f.name());
         }
-        assertEquals(16, farben, "sechzehn Farben");
+        assertEquals(16, farben, "sixteen colors");
         assertEquals("§c", TabZeilen.farbcode(0xFF5555));
         assertEquals("§6", TabZeilen.farbcode(0xFFAA00));
         assertEquals("§0", TabZeilen.farbcode(0x000000));
@@ -89,7 +89,7 @@ class TabZeilenTest {
         assertSame(nurZeichen, TabZeilen.ohneFarbcodes(nurZeichen));
     }
 
-    /** Ein Eintrag der Probe: Team und Name, dazu die Stelle, an der er in der Sammlung stand. */
+    /** An entry of the sample: team and name, plus the position at which it was in the collection. */
     private record Probe(String team, String name, int stelle) {
     }
 
@@ -112,7 +112,7 @@ class TabZeilenTest {
             for (int i = 0; i < anzahl; i++) {
                 proben.add(new Probe(teams[zufall.nextInt(teams.length)], namen[zufall.nextInt(namen.length)], i));
             }
-            // Der alte Weg: die Liste kopieren und mit dem Vergleich aus TabListScanner sortieren
+            // The old way: copy the list and sort it with the comparison from TabListScanner
             List<Probe> alt = new ArrayList<>(proben);
             alt.sort(Comparator.comparing((Probe p) -> p.team()).thenComparing(p -> p.name(), String.CASE_INSENSITIVE_ORDER));
             assertEquals(alt, ordnen(proben));

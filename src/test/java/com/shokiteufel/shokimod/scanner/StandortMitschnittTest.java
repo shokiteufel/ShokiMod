@@ -21,9 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Standort-Zeilen aus zwei echten Sitzungen (Mitschnitt vom 08.11., Hypixel SkyBlock) durch den Tab-Zustand: Was der Zustand meldet,
- * ist genau das, was der {@link LocationScanner} aus Paketen erfährt. Gepruft wird, dass jede Änderung ankommt, nichts doppelt und
- * dass die Reihenfolge der Gebietswechsel stimmt.
+ * The location lines from two real sessions (capture of 08.11., Hypixel SkyBlock) through the tab state: what the state reports
+ * is exactly what the {@link LocationScanner} learns from packets. Checked is that every change arrives, nothing twice and
+ * that the order of the area changes is correct.
  */
 class StandortMitschnittTest {
     private record Zeile(char art, UUID id, String text, int wiederholungen) {
@@ -101,7 +101,7 @@ class StandortMitschnittTest {
                 for (int i = 0; i < z.wiederholungen(); i++) {
                     tab.anzeigename(z.id(), z.text());
                 }
-                // Erwartung unabhängig vom Zustand: eine Meldung je echter Änderung eines Eintrags
+                // Expectation independent of the state: one report per real change of an entry
                 if (!z.text().equals(letzter.put(z.id(), z.text()))) {
                     meldungen++;
                     (z.art() == 'A' ? erwarteteGebiete : erwarteteServer).add(z.art() == 'A'
@@ -109,7 +109,7 @@ class StandortMitschnittTest {
                             : z.text().trim().substring("Server:".length()).trim());
                 }
             }
-            assertEquals(meldungen, zaehler[0], "Meldungen insgesamt: jede Aenderung einmal, Wiederholungen gar nicht");
+            assertEquals(meldungen, zaehler[0], "reports in total: each change once, repetitions not at all");
             assertEquals(erwarteteGebiete, gebiete);
             assertEquals(erwarteteServer, server);
             assertFalse(gebiete.isEmpty());
@@ -118,7 +118,7 @@ class StandortMitschnittTest {
                 assertFalse(g.isBlank());
             }
             for (String s : server) {
-                assertTrue(s.matches("[A-Za-z0-9]+"), "Server-Kennung ohne Leerraum: '" + s + "'");
+                assertTrue(s.matches("[A-Za-z0-9]+"), "server ID without whitespace: '" + s + "'");
             }
             assertEquals(ohneNachbarDubletten(erwarteteGebiete), ohneNachbarDubletten(gebiete));
         }
@@ -136,7 +136,7 @@ class StandortMitschnittTest {
             }
         }
         for (String erwartet : List.of("Private Island", "Garden", "Crimson Isle", "The End", "Dungeon Hub", "Crystal Hollows", "Jerry's Workshop")) {
-            assertTrue(besucht.contains(erwartet), erwartet + " fehlt in " + besucht);
+            assertTrue(besucht.contains(erwartet), erwartet + " is missing in " + besucht);
         }
     }
 }

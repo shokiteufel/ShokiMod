@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tempo für das Farming HUD: gemittelt über eine halbe Sekunde, nur auf dem Boden, Teleports leeren */
+/** Speed for the Farming HUD: averaged over half a second, only on the ground, teleports clear it */
 class PlayerSpeedTest {
 
     @Test
@@ -26,14 +26,14 @@ class PlayerSpeedTest {
     void walkingIsTheDistancePerTickTimesTwenty() {
         PlayerSpeed speed = new PlayerSpeed();
         for (int i = 0; i < PlayerSpeed.TICKS + 1; i++) speed.sample(i * 0.28, 0.0);
-        // 0,28 Blöcke je Tick = 5,6 Blöcke je Sekunde
+        // 0.28 blocks per tick = 5.6 blocks per second
         assertEquals(5.6, speed.blocksPerSecond(), 1e-6);
     }
 
     @Test
     void onlyTheLastHalfSecondCounts() {
         PlayerSpeed speed = new PlayerSpeed();
-        // erst schnell (1 Block je Tick), dann langsam (0,1)
+        // first fast (1 block per tick), then slow (0.1)
         double x = 0;
         for (int i = 0; i < 20; i++) speed.sample(x += 1.0, 0.0);
         for (int i = 0; i < 20; i++) speed.sample(x += 0.1, 0.0);
@@ -44,7 +44,7 @@ class PlayerSpeedTest {
     void diagonalWalkingUsesBothDirections() {
         PlayerSpeed speed = new PlayerSpeed();
         for (int i = 0; i < PlayerSpeed.TICKS + 1; i++) speed.sample(i * 0.3, i * 0.4);
-        // 0,5 Blöcke je Tick (3-4-5) = 10 Blöcke je Sekunde
+        // 0.5 blocks per tick (3-4-5) = 10 blocks per second
         assertEquals(10.0, speed.blocksPerSecond(), 1e-6);
     }
 
@@ -54,7 +54,7 @@ class PlayerSpeedTest {
         speed.sample(0.0, 0.0);
         speed.sample(0.28, 0.0);
         speed.sample(500.0, 500.0);
-        assertEquals(0.0, speed.blocksPerSecond(), 1e-9, "nach dem Sprung gibt es nur noch einen Punkt");
+        assertEquals(0.0, speed.blocksPerSecond(), 1e-9, "after the jump there is only one point left");
         speed.sample(500.28, 500.0);
         assertEquals(5.6, speed.blocksPerSecond(), 1e-6);
     }

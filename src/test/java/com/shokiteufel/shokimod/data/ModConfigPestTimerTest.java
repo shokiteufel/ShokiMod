@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pest timer: von Haus aus aus, die Zeiten (130 s ohne, 70 s mit dem Perk von Finnegan), speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Pest timer: off by default, the times (130 s without, 70 s with Finnegan's perk), saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigPestTimerTest {
 
     @Test
@@ -20,9 +20,9 @@ class ModConfigPestTimerTest {
         assertFalse(c.enabled);
         assertFalse(c.alert);
         assertFalse(c.customCooldown);
-        assertTrue(c.sound, "kommt eine Warnung, dann mit Ton");
+        assertTrue(c.sound, "if a warning comes, then with sound");
         assertEquals("", c.soundFile);
-        assertFalse(FeatureGate.pestTimer(), "das Mitlesen von Chat und Tab-Liste");
+        assertFalse(FeatureGate.pestTimer(), "the reading along of chat and tab list");
     }
 
     @Test
@@ -47,7 +47,7 @@ class ModConfigPestTimerTest {
             assertTrue(FeatureGate.pestTimer());
             c.garden.pestTimer.alert = false;
             c.garden.pestTimer.customCooldown = true;
-            assertFalse(FeatureGate.pestTimer(), "der eigene Cooldown allein liest nichts: er gehoert zu Kasten und Warnung");
+            assertFalse(FeatureGate.pestTimer(), "the own cooldown alone reads nothing: it belongs to the box and the warning");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -85,7 +85,7 @@ class ModConfigPestTimerTest {
     @Test
     void anExplicitNullBlockIsRepairedOnLoading() {
         ModConfig loaded = ModConfig.GSON.fromJson("{\"garden\":{\"pestTimer\":null}}", ModConfig.class);
-        assertTrue(ModConfig.repairGardenTools(loaded.garden), "etwas wurde zurechtgerueckt: zu speichern");
+        assertTrue(ModConfig.repairGardenTools(loaded.garden), "something was corrected: needs saving");
         assertNotNull(loaded.garden.pestTimer);
         assertEquals(70, loaded.garden.pestTimer.customCooldownTimeFinnegan);
     }
@@ -110,12 +110,12 @@ class ModConfigPestTimerTest {
         assertEquals("", loaded.garden.pestTimer.soundFile);
     }
 
-    // ------------------------------------------------------------------ keine 26.3-Funktion
+    // ------------------------------------------------------------------ not a 26.3 feature
 
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.GardenCategory.class.getField("pestTimer");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Pest Timer gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Pest Timer does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -126,7 +126,7 @@ class ModConfigPestTimerTest {
             c.garden.pestTimer.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.pestTimer(), "mit dem 26.3-Schalter aus bleibt Pest Timer an");
+            assertTrue(FeatureGate.pestTimer(), "with the 26.3 switch off, Pest Timer stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.pestTimer());
             c.garden.pestTimer.enabled = false;

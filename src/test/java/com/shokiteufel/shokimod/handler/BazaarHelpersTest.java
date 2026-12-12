@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): die Hilfen im Basar wie bei SkyHanni - Purchase helper, Order helper, Best sell method und die Zwischenablage nach einem
- * abgebrochenen Kaufauftrag, alles unter Inventory > Bazaar.
+ * The user's request (26.11.): the helpers in the Bazaar as in SkyHanni - Purchase helper, Order helper, Best sell method and the clipboard after a
+ * cancelled buy order, all under Inventory > Bazaar.
  */
 class BazaarHelpersTest {
 
@@ -28,7 +28,7 @@ class BazaarHelpersTest {
         ModConfig.INSTANCE = new ModConfig();
     }
 
-    // ------------------------------------------------------------------ Aufträge
+    // ------------------------------------------------------------------ orders
 
     @Test
     void aBuyOrderIsReadFromItsNameAndLines() {
@@ -52,7 +52,7 @@ class BazaarHelpersTest {
         assertEquals("Enchanted Coal", o.product());
         assertEquals(2_000, o.amount());
         assertEquals(2_082.3, o.pricePerUnit(), 1e-9);
-        assertTrue(o.full(), "100%! heisst fertig");
+        assertTrue(o.full(), "100%! means done");
     }
 
     @Test
@@ -82,7 +82,7 @@ class BazaarHelpersTest {
     void aBuyOrderBelowTheBestBuyOrderIsOutbid() {
         BazaarPrice price = new BazaarPrice(100, 110, 112, 105);
         assertEquals(WindowHighlights.GOLD, BazaarHelpers.colourFor(new BazaarHelpers.Order(true, "Coal", 10, false, 0, 104.0), price));
-        assertEquals(0, BazaarHelpers.colourFor(new BazaarHelpers.Order(true, "Coal", 10, false, 0, 105.0), price), "gleichauf ist nicht ueberboten");
+        assertEquals(0, BazaarHelpers.colourFor(new BazaarHelpers.Order(true, "Coal", 10, false, 0, 105.0), price), "level with it is not underbid");
         assertEquals(0, BazaarHelpers.colourFor(new BazaarHelpers.Order(true, "Coal", 10, false, 0, 106.0), price));
     }
 
@@ -100,7 +100,7 @@ class BazaarHelpersTest {
         assertEquals(0, BazaarHelpers.colourFor(new BazaarHelpers.Order(true, "Coal", 10, false, 0, 1.0), new BazaarPrice(0, 0, 0, 0)));
     }
 
-    // ------------------------------------------------------------------ Suche und Kauf
+    // ------------------------------------------------------------------ search and purchase
 
     @Test
     void theSearchIsReadFromTheCommand() {
@@ -117,7 +117,7 @@ class BazaarHelpersTest {
     void aListEntryMatchesTheSearchByNameWhateverTheCase() {
         assertTrue(BazaarHelpers.matchesSearch("§aEnchanted Coal", "enchanted coal"));
         assertTrue(BazaarHelpers.matchesSearch("Wheat", " Wheat "));
-        assertFalse(BazaarHelpers.matchesSearch("Enchanted Coal", "coal"), "ganzer Name, nicht ein Stueck davon");
+        assertFalse(BazaarHelpers.matchesSearch("Enchanted Coal", "coal"), "the whole name, not a piece of it");
         assertFalse(BazaarHelpers.matchesSearch("Coal", null));
         assertFalse(BazaarHelpers.matchesSearch("Coal", ""));
     }
@@ -139,7 +139,7 @@ class BazaarHelpersTest {
         assertNull(BazaarHelpers.transactionItem(null));
     }
 
-    // ------------------------------------------------------------------ abgebrochener Kaufauftrag
+    // ------------------------------------------------------------------ cancelled buy order
 
     @Test
     void theMissingAmountIsReadFromTheCancelItem() {
@@ -171,7 +171,7 @@ class BazaarHelpersTest {
         assertTrue(text.contains("12,345 coins"));
     }
 
-    // ------------------------------------------------------------------ Kasten
+    // ------------------------------------------------------------------ box
 
     @Test
     void theSellDifferenceIsOfferMinusBidTimesWhatYouCarry() {
@@ -185,7 +185,7 @@ class BazaarHelpersTest {
         assertNull(BazaarHelpers.sellDifferenceText("Coal", 10.0, 9.0, -3));
     }
 
-    // ------------------------------------------------------------------ Fenster
+    // ------------------------------------------------------------------ window
 
     @Test
     void theBazaarWindowsAreKnownByTheirTitles() {

@@ -9,12 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Namensregeln der eigenen Mobs: Der Name eines Namensschilds wird einmal aufbereitet ({@link CustomMob#haystack}) und dann je
- * Regel nur noch verglichen ({@link CustomMob#matchesNormalized}). Das Ergebnis je Regel ist dasselbe wie mit {@link CustomMob#matches}.
+ * The name rules of the custom mobs: the name of a name tag is prepared once ({@link CustomMob#haystack}) and then only compared per
+ * rule ({@link CustomMob#matchesNormalized}). The result per rule is the same as with {@link CustomMob#matches}.
  */
 class CustomMobMatchTest {
 
-    /** Die Regel, wie sie vor der Trennung in einem Stück stand: beide Seiten aufbereiten, dann ganze Wörter suchen. */
+    /** The rule as it was in one piece before the split: prepare both sides, then search for whole words. */
     private static boolean matchesAlt(String pattern, String rawName) {
         String needle = CustomMob.normalize(pattern == null ? "" : pattern).toLowerCase(Locale.ROOT);
         if (needle.isEmpty()) return false;
@@ -52,8 +52,8 @@ class CustomMobMatchTest {
             for (String name : NAMEN) {
                 boolean alt = matchesAlt(muster, name);
                 String hay = CustomMob.haystack(name);
-                assertEquals(alt, regel.matchesNormalized(hay), "aufbereitet: \"" + muster + "\" gegen \"" + name + "\"");
-                assertEquals(alt, regel.matches(name), "roh: \"" + muster + "\" gegen \"" + name + "\"");
+                assertEquals(alt, regel.matchesNormalized(hay), "normalized: \"" + muster + "\" against \"" + name + "\"");
+                assertEquals(alt, regel.matches(name), "raw: \"" + muster + "\" against \"" + name + "\"");
             }
         }
     }
@@ -67,7 +67,7 @@ class CustomMobMatchTest {
         assertFalse(ratte.matchesNormalized(hay));
         assertTrue(zombie.matchesNormalized(hay));
         assertFalse(wolf.matchesNormalized(hay));
-        // Und in anderer Reihenfolge noch einmal: keine Regel verändert, was die nächste sieht
+        // And once more in a different order: no rule changes what the next one sees
         assertFalse(wolf.matchesNormalized(hay));
         assertTrue(zombie.matchesNormalized(hay));
         assertFalse(ratte.matchesNormalized(hay));
@@ -107,11 +107,11 @@ class CustomMobMatchTest {
     void brauchbarIstEineNamensregelMitMusterDasNachDemAufbereitenNichtLeerIst() {
         for (String muster : MUSTER) {
             CustomMob regel = CustomMob.byName(muster, 1);
-            // Die Regel davor: pattern != null && !normalize(pattern).isEmpty()
+            // The rule before: pattern != null && !normalize(pattern).isEmpty()
             boolean alt = muster != null && !CustomMob.normalize(muster).isEmpty();
             assertEquals(alt, regel.isUsable(), "\"" + muster + "\"");
             regel.enabled = false;
-            assertFalse(regel.isUsable(), "abgeschaltet: \"" + muster + "\"");
+            assertFalse(regel.isUsable(), "disabled: \"" + muster + "\"");
         }
         CustomMob regel = CustomMob.byName("Rat", 1);
         assertTrue(regel.isUsable());
@@ -119,7 +119,7 @@ class CustomMobMatchTest {
         assertFalse(regel.isUsable());
         regel.pattern = "Wolf";
         assertTrue(regel.isUsable());
-        // Regeln nach Typ fragen nicht nach dem Muster
+        // Rules by type do not ask about the pattern
         assertTrue(CustomMob.byType("entity.minecraft.zombie", "Zombie", false, "", 1).isUsable());
         assertFalse(CustomMob.byType("", "Zombie", false, "", 1).isUsable());
     }

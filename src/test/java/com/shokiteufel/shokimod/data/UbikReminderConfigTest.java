@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Alerts > Reminder > Ubik's Cube: die Einstellung bleibt beim Speichern erhalten, und die Funktion hängt allein an ihrem Schalter */
+/** Alerts > Reminder > Ubik's Cube: the setting is kept when saving, and the feature depends only on its switch */
 class UbikReminderConfigTest {
 
     @Test
@@ -52,13 +52,13 @@ class UbikReminderConfigTest {
     @Test
     void thePanelIsOffByDefaultAndAnOldFileKeepsThat() {
         ModConfig fresh = new ModConfig();
-        assertFalse(fresh.chat.reminder.ubikHud, "neue Funktionen sind von Haus aus aus");
+        assertFalse(fresh.chat.reminder.ubikHud, "new features are off by default");
         assertFalse(fresh.chat.reminder.ubikHudOnlyReady);
         assertFalse(fresh.chat.reminder.ubikAnnounced);
         ModConfig old = ModConfig.GSON.fromJson("{\"chat\":{\"reminder\":{\"ubikAlert\":true,\"ubikReadyAt\":1800000000000}}}", ModConfig.class);
         assertFalse(old.chat.reminder.ubikHud);
         assertEquals(1_800_000_000_000L, old.chat.reminder.ubikReadyAt);
-        assertFalse(old.chat.reminder.ubikAnnounced, "ein alter Stand gilt als nicht abgehandelt: die Meldung kommt, wenn die Zeit um ist");
+        assertFalse(old.chat.reminder.ubikAnnounced, "an old state counts as not handled: the message comes when the time is up");
     }
 
     @Test
@@ -66,15 +66,15 @@ class UbikReminderConfigTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            assertFalse(FeatureGate.ubikTracking(), "von Haus aus aus");
+            assertFalse(FeatureGate.ubikTracking(), "off by default");
             ModConfig.INSTANCE.chat.reminder.ubikHud = true;
-            assertTrue(FeatureGate.ubikTracking(), "der Kasten allein braucht die Zeit");
-            assertFalse(FeatureGate.ubikReminder(), "und löst die Meldung nicht aus");
+            assertTrue(FeatureGate.ubikTracking(), "the box alone needs the time");
+            assertFalse(FeatureGate.ubikReminder(), "and does not trigger the message");
             ModConfig.INSTANCE.chat.reminder.ubikHud = false;
             ModConfig.INSTANCE.chat.reminder.ubikAlert = true;
             assertTrue(FeatureGate.ubikTracking());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.ubikTracking(), "keine Funktion der 26.3-Umstellung");
+            assertTrue(FeatureGate.ubikTracking(), "not a feature of the 26.3 update");
         } finally {
             ModConfig.INSTANCE = saved;
         }
@@ -85,11 +85,11 @@ class UbikReminderConfigTest {
         ModConfig saved = ModConfig.INSTANCE;
         try {
             ModConfig.INSTANCE = new ModConfig();
-            assertFalse(FeatureGate.ubikReminder(), "von Haus aus aus");
+            assertFalse(FeatureGate.ubikReminder(), "off by default");
             ModConfig.INSTANCE.chat.reminder.ubikAlert = true;
             assertTrue(FeatureGate.ubikReminder());
             ModConfig.INSTANCE.update263.enabled = false;
-            assertTrue(FeatureGate.ubikReminder(), "keine Funktion der 26.3-Umstellung: der 26.3-Schalter sperrt sie nicht");
+            assertTrue(FeatureGate.ubikReminder(), "not a feature of the 26.3 update: the 26.3 switch does not block it");
         } finally {
             ModConfig.INSTANCE = saved;
         }

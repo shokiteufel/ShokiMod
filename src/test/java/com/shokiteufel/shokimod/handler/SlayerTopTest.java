@@ -12,10 +12,10 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code /shoki topslayer}: die drei schnellsten Boss-Zeiten je Slayer (und Stufe), in der Reihenfolge des Spiels. */
+/** {@code /shoki topslayer}: the three fastest boss times per slayer (and tier), in the order of the game. */
 class SlayerTopTest {
 
-    /** Eine veränderbare Liste; anders als List.of erlaubt sie null (so kaputt kann eine Datei von Hand sein) */
+    /** A mutable list; unlike List.of it allows null (that is how broken a file edited by hand can be) */
     private static List<Long> times(Long... millis) {
         return new ArrayList<>(java.util.Arrays.asList(millis));
     }
@@ -58,18 +58,18 @@ class SlayerTopTest {
         return SlayerKillStats.top(records, 3).stream().map(SlayerKillStats.Top::key).toList();
     }
 
-    // ---- seit 2.6.9: je Slayer nur die höchste Stufe (Meldung des Users 28.11.)
+    // ---- since 2.6.9: only the highest tier per slayer (report of the user 28.11.)
 
     @Test
     void onlyTheHighestTierOfASlayerIsShownOnceItIsDone() {
-        // Der Fall aus dem Bild: Sven Packmaster IV und V standen beide da; mit V soll nur V stehen
+        // The case from the picture: Sven Packmaster IV and V were both listed; with V only V should be listed
         Map<String, List<Long>> records = new LinkedHashMap<>();
         records.put("Revenant Horror V", times(600L, 610L, 720L));
         records.put("Sven Packmaster IV", times(910L, 1_199L, 1_200L));
         records.put("Sven Packmaster V", times(11_160L, 11_660L, 11_905L));
         List<SlayerKillStats.Top> top = SlayerKillStats.top(records, 3);
         assertEquals(List.of("Revenant Horror V", "Sven Packmaster V"), top.stream().map(SlayerKillStats.Top::key).toList());
-        assertEquals(List.of(11_160L, 11_660L, 11_905L), top.get(1).best(), "die Zeiten der Stufe V, nicht vermischt");
+        assertEquals(List.of(11_160L, 11_660L, 11_905L), top.get(1).best(), "the times of tier V, not mixed");
     }
 
     @Test
@@ -77,7 +77,7 @@ class SlayerTopTest {
         Map<String, List<Long>> records = new LinkedHashMap<>();
         records.put("Sven Packmaster III", times(5_000L));
         records.put("Sven Packmaster IV", times(9_000L));
-        assertEquals(List.of("Sven Packmaster IV"), keys(records), "noch kein V: dann steht IV da, nicht nichts");
+        assertEquals(List.of("Sven Packmaster IV"), keys(records), "no V yet: then IV is listed, not nothing");
     }
 
     @Test
@@ -100,7 +100,7 @@ class SlayerTopTest {
         records.put("Sven Packmaster IV", times(5L));
         records.put("Sven Packmaster V", times(5L));
         assertEquals(List.of("Sven Packmaster V", "Riftstalker Bloodfiend IV", "Riftstalker Bloodfiend V"), keys(records),
-                "der Vampire mit IV und V (aufsteigend), Stufe III nicht; Sven nur V");
+                "the Vampire with IV and V (ascending), not tier III; Sven only V");
     }
 
     @Test
@@ -128,7 +128,7 @@ class SlayerTopTest {
 
     @Test
     void aKeyWithoutATierIsItsOwnSlayerAndStays() {
-        // "Atoned Horror" steht ohne Stufe in den Daten; die Mod kann nicht wissen, zu welchem Slayer er gehört - er bleibt, wie er ist
+        // "Atoned Horror" is in the data without a tier; the mod cannot know which slayer it belongs to - it stays as it is
         Map<String, List<Long>> records = new LinkedHashMap<>();
         records.put("Revenant Horror V", times(600L));
         records.put("Atoned Horror", times(500L));
@@ -151,7 +151,7 @@ class SlayerTopTest {
         records.put("Sven Packmaster IV", times(900L));
         records.put("Sven Packmaster V", times(11_000L));
         assertEquals(List.of("Sven Packmaster V"), keys(records));
-        // Die Zeiten selbst werden nicht angefasst: nach dem Löschen von V steht IV wieder da
+        // The times themselves are not touched: after deleting V, IV is listed again
         records.remove("Sven Packmaster V");
         assertEquals(List.of("Sven Packmaster IV"), keys(records));
         assertEquals(List.of(900L), SlayerKillStats.top(records, 3).get(0).best());
@@ -164,10 +164,10 @@ class SlayerTopTest {
         records.put("Revenant Horror IV", times(9_000L));
         records.put("Revenant Horror V", times(1_000L));
         List<SlayerKillStats.Top> top = SlayerKillStats.top(records, 3);
-        assertEquals(2, top.size(), "Stufe IV faellt weg, sobald es Stufe V gibt");
+        assertEquals(2, top.size(), "tier IV is dropped as soon as there is tier V");
         assertEquals("Revenant Horror V", top.get(0).key());
-        assertEquals(List.of(1_000L), top.get(0).best(), "Stufe 5 bleibt bei ihren eigenen Zeiten, nicht mit denen der Stufe 4 vermischt");
-        assertEquals("Zorg The New One V", top.get(1).key(), "ein unbekannter Boss kommt zuletzt");
+        assertEquals(List.of(1_000L), top.get(0).best(), "tier 5 stays with its own times, not mixed with those of tier 4");
+        assertEquals("Zorg The New One V", top.get(1).key(), "an unknown boss comes last");
     }
 
     @Test
@@ -187,7 +187,7 @@ class SlayerTopTest {
         records.put("Sven Packmaster IV", null);
         records.put("", times(5L));
         records.put(null, times(5L));
-        assertTrue(SlayerKillStats.top(records, 3).isEmpty(), "ein Boss ohne Zeiten steht nicht da");
+        assertTrue(SlayerKillStats.top(records, 3).isEmpty(), "a boss without times is not listed");
         assertTrue(SlayerKillStats.top(Map.of("Revenant Horror V", times(5L)), 0).isEmpty());
     }
 
@@ -213,7 +213,7 @@ class SlayerTopTest {
 
     @Test
     void theRecordsOfTheGameAreReadAsTheyAreStored() {
-        // So legt record() die Zeiten ab: aufsteigend, die schnellste zuerst
+        // This is how record() stores the times: ascending, the fastest first
         List<Long> stored = new ArrayList<>();
         SlayerKillStats.record(stored, 9_000L);
         SlayerKillStats.record(stored, 1_030L);

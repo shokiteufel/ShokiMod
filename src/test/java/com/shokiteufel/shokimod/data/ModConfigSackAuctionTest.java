@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Sack value > Auction House prices: von Haus aus aus, speichern und laden */
+/** Sack value > Auction House prices: off by default, saving and loading */
 class ModConfigSackAuctionTest {
 
     @Test
@@ -23,10 +23,10 @@ class ModConfigSackAuctionTest {
 
     @Test
     void aFileFromBeforeKeepsItOff() {
-        // Die Datei trägt Sack value noch an der Stelle von vor 2.11.9 (inventory.sackValue): Es zieht beim Laden in Sacks & storage um
+        // The file still carries Sack value in the place from before 2.11.9 (inventory.sackValue): on loading it moves into Sacks & storage
         ModConfig old = ModConfig.GSON.fromJson("{\"inventory\":{\"sackValue\":{\"enabled\":true}}}", ModConfig.class);
         ModConfig.migrateInventoryGroups(old);
         assertTrue(old.inventory.sacks.sackValue.enabled);
-        assertFalse(old.inventory.sacks.sackValue.auctionPrices, "eine Datei ohne die Einstellung bleibt bei aus");
+        assertFalse(old.inventory.sacks.sackValue.auctionPrices, "a file without the setting stays off");
     }
 }

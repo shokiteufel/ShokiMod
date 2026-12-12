@@ -12,8 +12,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Das Ergebnis von "Double or Nothing" findet GENAU seinen Banner (Meldung des Users zu 2.11.4: bei einer Warteschlange stand "DOUBLED!!!" über einem Banner, der nicht zerbröckelte, und manchmal
- * kam der Titel vor dem Banner - die Suche ging nach der Kennung des Gegenstands und traf den falschen oder einen, der noch nicht lief).
+ * The result of "Double or Nothing" finds EXACTLY its banner (user's report on 2.11.4: with a queue, "DOUBLED!!!" stood above a banner that did not crumble, and sometimes
+ * the title came before the banner - the search went by the item's ID and hit the wrong one or one that was not running yet).
  */
 class DropBannerOutcomeTest {
 
@@ -24,19 +24,19 @@ class DropBannerOutcomeTest {
     }
 
     private static Object queue(String headline) {
-        // Ohne Kennung: Das Bild des Gegenstands braucht kein Spiel
+        // Without an ID: the image of the item does not need a game
         DropBanner.show(null, "", headline, "5.8m", "Tier 1", 0x55FF55, null, 5_800_000d, 0L, null);
         return DropBanner.lastShown();
     }
 
     @Test
     void theHandleIsTheBannerThatWasQueuedLast() {
-        assertNull(DropBanner.lastShown(), "nichts eingereiht: kein Griff");
+        assertNull(DropBanner.lastShown(), "nothing queued: no handle");
         Object first = queue("Shredded Sinew");
         Object second = queue("Shredded Sinew");
         assertNotNull(first);
         assertNotNull(second);
-        assertNotSame(first, second, "zwei Funde desselben Gegenstands haben zwei Griffe - die Kennung haette sie verwechselt");
+        assertNotSame(first, second, "two finds of the same item have two handles - the ID would have mixed them up");
     }
 
     @Test
@@ -44,17 +44,17 @@ class DropBannerOutcomeTest {
         Object first = queue("Shredded Sinew");
         Object second = queue("Shredded Sinew");
         assertTrue(DropBanner.armOutcome(first, 1_100L, 900L, "DOUBLED!!!", "2x Shredded Sinew", 0x55FF55, 600L, 2_300L));
-        assertFalse(DropBanner.armOutcome(first, 1_100L, 900L, "DELETED!!", "x", 0xFF5555, 600L, 2_300L), "ein Banner traegt nur ein Ergebnis");
-        assertTrue(DropBanner.armOutcome(second, 1_100L, 900L, "DELETED!!", "Shredded Sinew", 0xFF5555, 600L, 2_300L), "der zweite Fund hat sein eigenes");
+        assertFalse(DropBanner.armOutcome(first, 1_100L, 900L, "DELETED!!", "x", 0xFF5555, 600L, 2_300L), "a banner carries only one result");
+        assertTrue(DropBanner.armOutcome(second, 1_100L, 900L, "DELETED!!", "Shredded Sinew", 0xFF5555, 600L, 2_300L), "the second find has its own");
     }
 
     @Test
     void aBannerThatIsGoneOrUnknownTakesNothing() {
         assertFalse(DropBanner.armOutcome(null, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L));
-        assertFalse(DropBanner.armOutcome(new Object(), 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L), "kein Banner dieser Warteschlange");
+        assertFalse(DropBanner.armOutcome(new Object(), 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L), "no banner of this queue");
         Object handle = queue("Shredded Sinew");
         DropBanner.clearForTest();
-        assertFalse(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L), "verschwunden: der Aufrufer zeigt den Titel selbst");
+        assertFalse(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_300L), "disappeared: the caller shows the title itself");
     }
 
     @Test
@@ -63,12 +63,12 @@ class DropBannerOutcomeTest {
         Object loot = queue("Shredded Sinew");
         Object bossCocoon = queue("Boss cocoon");
         assertTrue(DropBanner.armOutcome(loot, 1_100L, 900L, "DOUBLED!!!", "2x Shredded Sinew", 0x55FF55, 600L, 2_000L));
-        assertEquals(1, DropBanner.promoteArmed(1_000L, false), "nur der mit Ergebnis beginnt");
+        assertEquals(1, DropBanner.promoteArmed(1_000L, false), "only the one with a result starts");
         assertTrue(DropBanner.isRunning(loot));
-        assertFalse(DropBanner.isRunning(bossSpawn), "die Boss-Banner stehen weiter an");
+        assertFalse(DropBanner.isRunning(bossSpawn), "the boss banners are still pending");
         assertFalse(DropBanner.isRunning(bossCocoon));
         assertEquals(2, DropBanner.waitingCount());
-        assertEquals(0, DropBanner.promoteArmed(1_001L, false), "ein zweites Mal gibt es nichts mehr zu beginnen");
+        assertEquals(0, DropBanner.promoteArmed(1_001L, false), "there is nothing left to start a second time");
     }
 
     @Test
@@ -77,7 +77,7 @@ class DropBannerOutcomeTest {
             Object handle = queue("Find " + i);
             assertTrue(DropBanner.armOutcome(handle, 1_100L, 900L, "DOUBLED!!!", "x", 0x55FF55, 600L, 2_000L));
         }
-        // Höchstens fünf zugleich (MAX_STACK); die übrigen warten und rückeln nach
+        // At most five at once (MAX_STACK); the rest wait and move up
         assertEquals(5, DropBanner.promoteArmed(1_000L, false));
         assertEquals(5, DropBanner.runningCount());
         assertEquals(2, DropBanner.waitingCount());
@@ -85,14 +85,14 @@ class DropBannerOutcomeTest {
 
     @Test
     void aBannerCutFromTheQueueReportsItAndItsTitleComesAtOnce() {
-        assertNull(DropBanner.pollEvent(), "nichts passiert: kein Vermerk");
+        assertNull(DropBanner.pollEvent(), "nothing happened: no note");
         Object first = queue("Shredded Sinew");
         assertTrue(DropBanner.armOutcome(first, 1_100L, 900L, "DELETED!!", "Shredded Sinew", 0xFF5555, 600L, 2_000L));
-        // Die Warteliste hält 20: Der 21. verdrängt den ältesten, und der trägt noch ein Ergebnis
+        // The waiting list holds 20: the 21st pushes out the oldest, and that one still carries a result
         for (int i = 0; i < 20; i++) queue("Other " + i);
         assertEquals(20, DropBanner.waitingCount());
         String event = DropBanner.pollEvent();
-        assertNotNull(event, "das Verdraengen steht im Vermerk");
+        assertNotNull(event, "the push-out is recorded in the note");
         assertTrue(event.contains("removed before it could crumble"), event);
     }
 }

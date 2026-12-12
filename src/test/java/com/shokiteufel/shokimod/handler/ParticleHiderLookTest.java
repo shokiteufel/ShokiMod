@@ -14,19 +14,19 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Wie ein Partikel-Paket aussieht und zu welcher Regel es gehört: der Name der Art (einmal je Art gemerkt statt je Paket gebaut),
- * die Farbe des Staubs und der Vergleich mit den Regeln (mit einzelnen Werten statt eines neuen Objekts je Paket).
+ * What a particle packet looks like and which rule it belongs to: the name of the type (remembered once per type instead of being built per packet),
+ * the colour of the dust and the comparison with the rules (with single values instead of a new object per packet).
  */
 class ParticleHiderLookTest {
 
-    /** Die Partikel-Arten stehen in Minecrafts Register. */
+    /** The particle types are in Minecraft's registry. */
     @BeforeAll
     static void minecraftStarten() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
     }
 
-    /** Der Weg davor: je Paket die Kennung aus dem Register als Text, ohne "minecraft:". */
+    /** The previous way: per packet the identifier from the registry as text, without "minecraft:". */
     private static String typeNameAlt(ParticleType<?> type) {
         return String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)).replace("minecraft:", "");
     }
@@ -38,11 +38,11 @@ class ParticleHiderLookTest {
             arten++;
             String alt = typeNameAlt(type);
             assertEquals(alt, ParticleHider.typeName(type));
-            // Beim zweiten Mal aus dem Gemerkten: derselbe Text, dasselbe Objekt
+            // The second time from what was remembered: the same text, the same object
             assertSame(ParticleHider.typeName(type), ParticleHider.typeName(type));
             assertEquals(alt, ParticleHider.typeName(type));
         }
-        assertEquals(true, arten > 50, "das Register ist gefuellt: " + arten);
+        assertEquals(true, arten > 50, "the registry is filled: " + arten);
     }
 
     @Test
@@ -68,7 +68,7 @@ class ParticleHiderLookTest {
 
     @Test
     void dieGemessenenPartikelGehoerenZuIhrerRegel() {
-        // Staub: Anzahl 0, Tempo 1
+        // Dust: count 0, speed 1
         assertEquals("Flay", ParticleHider.ruleFor("dust", 0, 1.0, 0xFFFF00));
         assertEquals("Flay", ParticleHider.ruleFor("dust", 0, 1.0, 0xFF0000));
         assertEquals("Divan", ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9900));
@@ -83,27 +83,27 @@ class ParticleHiderLookTest {
     @Test
     void andereArtAnzahlTempoOderFarbeGehoerenZuKeinerRegel() {
         assertNull(ParticleHider.ruleFor("flame", 0, 1.0, -1));
-        assertNull(ParticleHider.ruleFor("dust", 1, 1.0, 0xFFFF00), "andere Anzahl");
-        assertNull(ParticleHider.ruleFor("dust", 0, 0.5, 0xFFFF00), "anderes Tempo");
-        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0x00FF00), "andere Farbe");
-        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, -1), "Staub ohne Farbe");
+        assertNull(ParticleHider.ruleFor("dust", 1, 1.0, 0xFFFF00), "different count");
+        assertNull(ParticleHider.ruleFor("dust", 0, 0.5, 0xFFFF00), "different speed");
+        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0x00FF00), "different colour");
+        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, -1), "dust without a colour");
         assertNull(ParticleHider.ruleFor("enchant", 9, -2.0, -1));
         assertNull(ParticleHider.ruleFor("enchant", 10, 2.0, -1));
         assertNull(ParticleHider.ruleFor("witch", 1, 0.5, -1));
-        assertNull(ParticleHider.ruleFor("minecraft:dust", 0, 1.0, 0xFFFF00), "die Regeln schreiben den Namen ohne minecraft:");
-        // Eine Regel ohne Farbe fragt nicht nach ihr
+        assertNull(ParticleHider.ruleFor("minecraft:dust", 0, 1.0, 0xFFFF00), "the rules write the name without minecraft:");
+        // A rule without a colour does not ask for it
         assertEquals("Spade", ParticleHider.ruleFor("enchant", 10, -2.0, 0x123456));
     }
 
     @Test
     void farbeUndTempoDuerfenUmDieRundungAbweichen() {
-        // Je Farbkanal bis zu drei Stufen
+        // Up to three steps per colour channel
         assertEquals("Divan", ParticleHider.ruleFor("dust", 0, 1.0, 0xFC9C03));
         assertEquals("Divan", ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9600));
-        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9D00), "vier Stufen im gruenen Kanal");
-        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9904), "vier Stufen im blauen Kanal");
+        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9D00), "four steps in the green channel");
+        assertNull(ParticleHider.ruleFor("dust", 0, 1.0, 0xFF9904), "four steps in the blue channel");
         assertEquals("Flay", ParticleHider.ruleFor("dust", 0, 1.0, 0xFCFC03));
-        // Das Tempo bis 0,011
+        // The speed up to 0.011
         assertEquals("Flay", ParticleHider.ruleFor("dust", 0, 1.01, 0xFFFF00));
         assertEquals("Flay", ParticleHider.ruleFor("dust", 0, 0.99, 0xFFFF00));
         assertNull(ParticleHider.ruleFor("dust", 0, 1.02, 0xFFFF00));

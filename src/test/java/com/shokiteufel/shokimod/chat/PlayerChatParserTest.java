@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 4): Die Zeilen eines Spielers werden in ihre Teile zerlegt. Die Beispiele sind die {@code REGEX-TEST}-Zeilen von SkyHanni
- * ({@code PlayerChatManager}), mit den Farbcodes, die dort stehen, und - wo SkyHanni einen Stil statt eines Codes meint - mit Codes dazu.
+ * Chat (part 4): a player's lines are split into their parts. The examples are SkyHanni's {@code REGEX-TEST} lines
+ * ({@code PlayerChatManager}), with the colour codes that are there, and - where SkyHanni means a style instead of a code - with codes added.
  */
 class PlayerChatParserTest {
 
@@ -23,7 +23,7 @@ class PlayerChatParserTest {
         return t == null ? null : t.plain();
     }
 
-    // ---- Chat an alle ----
+    // ---- chat to everyone ----
 
     @Test
     void theSampleLinesOfTheAllChatAreSplit() {
@@ -56,20 +56,20 @@ class PlayerChatParserTest {
     void theLevelColourIsTheStyleOfTheDigits() {
         Parsed p = parse("§8[§6290§8] §b[MVP§d+§b] lrg89§f: a");
         assertEquals("290", plain(p.level()));
-        assertEquals('6', StyledText.colourCharOf(p.level().styleAt(0)), "die Zahl ist golden, die Klammern grau");
+        assertEquals('6', StyledText.colourCharOf(p.level().styleAt(0)), "the number is gold, the brackets grey");
     }
 
     @Test
     void aLineWithoutAColourBeforeTheColonIsOnlyYourOwn() {
-        // SkyHannis Beispiel "[302] ♫ [MVP+] lrg89: problematic": ohne Farbcode vor dem Doppelpunkt
+        // SkyHanni's example "[302] ♫ [MVP+] lrg89: problematic": without a colour code before the colon
         StyledText l = line("[302] ♫ [MVP+] lrg89: problematic");
         Parsed own = PlayerChatParser.parse(l, "lrg89", false);
         assertNotNull(own);
         assertEquals(Kind.ALL, own.kind());
         assertEquals((char) 0, own.chatColour());
         assertEquals("problematic", plain(own.message()));
-        assertNull(PlayerChatParser.parse(l, "someoneelse", false), "von einem anderen ist das keine Spielerzeile");
-        assertNull(PlayerChatParser.parse(l, "", false), "ohne bekannten eigenen Namen auch nicht");
+        assertNull(PlayerChatParser.parse(l, "someoneelse", false), "from someone else this is not a player line");
+        assertNull(PlayerChatParser.parse(l, "", false), "not without a known own name either");
     }
 
     @Test
@@ -77,9 +77,9 @@ class PlayerChatParserTest {
         assertNull(parse("Finding player..."));
         assertNull(parse("From stash: Pufferfish"));
         assertNull(parse("From stash: Wheat"));
-        // Ein NPC ist kein Spieler
+        // An NPC is not a player
         assertNull(parse("§e[NPC] Sirius§f: The highest bidder was LOMENJUICE"));
-        // Eine andere Farbe vor dem Doppelpunkt: eine Meldung des Servers
+        // A different colour before the colon: a message from the server
         assertNull(parse("§e[Auction] §bBob§e: foo"));
         assertNull(parse(""));
         assertNull(parse("You earned 5 coins!"));
@@ -87,14 +87,14 @@ class PlayerChatParserTest {
 
     @Test
     void aSentenceWithHasInAPlayersMessageIsNotAShowLine() {
-        // "Bob: has [x]" - der Satz steht in der Nachricht, vor "has" beginnt kein neues Stück
+        // "Bob: has [x]" - the sentence is in the message, no new piece starts before "has"
         Parsed p = parse("[58] §7nea89o§7: has [x]");
         assertNotNull(p);
         assertEquals(Kind.ALL, p.kind());
         assertEquals("has [x]", plain(p.message()));
     }
 
-    // ---- Co-op, Party, Gilde ----
+    // ---- co-op, party, guild ----
 
     @Test
     void theCoopLine() {
@@ -103,7 +103,7 @@ class PlayerChatParserTest {
         assertEquals("nea89o", plain(p.author()));
         assertEquals("hallooooo", plain(p.message()));
         assertNull(p.level());
-        // Mit einem anderen Doppelpunkt (nicht weiß) ist es nicht diese Zeile
+        // With a different colon (not white) it is not this line
         assertNull(parse("§bCo-op > §7nea89o§e: hallooooo"));
     }
 
@@ -145,7 +145,7 @@ class PlayerChatParserTest {
         assertEquals("bat pet clueless", plain(p.message()));
     }
 
-    // ---- private Nachrichten ----
+    // ---- private messages ----
 
     @Test
     void thePrivateMessagesLoseTheirRankInTheAuthor() {
@@ -161,7 +161,7 @@ class PlayerChatParserTest {
 
         p = parse("To [MVP+] Eisengolem: Boop!");
         assertTrue(p.outgoing());
-        assertEquals("Eisengolem", plain(p.author()), "der Rang gehoert nicht zum Namen");
+        assertEquals("Eisengolem", plain(p.author()), "the rank is not part of the name");
         assertEquals("Boop!", plain(p.message()));
 
         p = parse("§dFrom §b[MVP§c+§b] Eisengolem§7: Boop!");
@@ -208,7 +208,7 @@ class PlayerChatParserTest {
         Parsed p = parse("§8[§2179§8] §r§b[MVP§c+§b] Frogthink§f §7♲§7 is holding §r§8[§dBlessed Melon Dicer 3.0§8]");
         assertEquals(Kind.SHOW_ITEM, p.kind());
         assertEquals("179", plain(p.level()));
-        assertEquals("[MVP+] Frogthink", plain(p.author()), "das Zeichen des Ironman-Modus gehoert nicht zum Namen");
+        assertEquals("[MVP+] Frogthink", plain(p.author()), "the Ironman mode symbol is not part of the name");
         assertEquals("[Blessed Melon Dicer 3.0]", plain(p.message()));
 
         p = parse("§8[§2164§8] §6§lᛝ §r§7Vinc1x§7§7 is holding §r§8[§dStellar Titanium Drill DR-X655§8]");
@@ -216,7 +216,7 @@ class PlayerChatParserTest {
         assertEquals("ᛝ Vinc1x", plain(p.author()));
     }
 
-    // ---- die Privatinsel ----
+    // ---- the private island ----
 
     @Test
     void theGuestSignAndTheIslandRankAreTakenOutOfTheNameOnThePrivateIsland() {
@@ -227,13 +227,13 @@ class PlayerChatParserTest {
         assertEquals("[✌]", plain(p.privateIslandGuest()));
         assertEquals("[Buddy ツ]", plain(p.privateIslandRank()));
         assertEquals('c', StyledText.colourCharOf(p.privateIslandRank().styleAt(0)));
-        // Anderswo ist die Zeile mit zwei Klammern vor dem Namen keine, die die Mod versteht
+        // Elsewhere the line with two brackets before the name is not one the mod understands
         assertNull(PlayerChatParser.parse(l, "Me", false));
     }
 
     @Test
     void anIslandRankThatIsNotOneOfHypixelsIsRecognisedButMvpIsNot() {
-        // SkyHannis REGEX-TEST: "♫ §c[Buddy ツ] §b[MVP§d+§b] lrg89" ja; "℻ §b[MVP§5+§b] Alea1337" nein
+        // SkyHanni's REGEX-TEST: "♫ §c[Buddy ツ] §b[MVP§d+§b] lrg89" yes; "℻ §b[MVP§5+§b] Alea1337" no
         Parsed p = PlayerChatParser.parse(line("♫ §c[Buddy ツ] §b[MVP§d+§b] lrg89§f: x"), "Me", true);
         assertEquals("[Buddy ツ]", plain(p.privateIslandRank()));
         assertEquals("♫ [MVP+] lrg89", plain(p.author()));
@@ -245,17 +245,17 @@ class PlayerChatParserTest {
 
         for (String hypixel : new String[] {"[VIP]", "[VIP+]", "[MVP]", "[MVP++]", "[YOUTUBE]", "[ADMIN]", "[MOD]", "[GM]"}) {
             p = PlayerChatParser.parse(line("§b" + hypixel + " Name§f: x"), "Me", true);
-            assertNull(p.privateIslandRank(), hypixel + " ist ein Rang von Hypixel");
+            assertNull(p.privateIslandRank(), hypixel + " is a rank from Hypixel");
         }
     }
 
     @Test
     void theGuestSignIsOnlyOneWhenItIsGreen() {
         Parsed p = PlayerChatParser.parse(line("§c[✌] §b[MVP§d+§b] lrg89§f: x"), "Me", true);
-        assertNull(p.privateIslandGuest(), "nur das gruene [✌] ist der Hinweis");
+        assertNull(p.privateIslandGuest(), "only the green [✌] is the hint");
     }
 
-    // ---- der Vorblick ----
+    // ---- the preview check ----
 
     @Test
     void theCheapLookBeforeThePatternsRun() {
@@ -263,7 +263,7 @@ class PlayerChatParserTest {
         assertTrue(PlayerChatParser.mayBePlayerChat("[MVP+] hannibal2 is holding [Heroic Aspect of the Void]"));
         assertTrue(PlayerChatParser.mayBePlayerChat("[MVP+] hannibal2 has [Heroic Aspect of the Void]"));
         assertFalse(PlayerChatParser.mayBePlayerChat("You found a Glacite Mineshaft portal!"));
-        assertFalse(PlayerChatParser.mayBePlayerChat("It is 10:30 now"), "ein Doppelpunkt ohne Leerzeichen dahinter");
+        assertFalse(PlayerChatParser.mayBePlayerChat("It is 10:30 now"), "a colon without a space after it");
     }
 
     @Test

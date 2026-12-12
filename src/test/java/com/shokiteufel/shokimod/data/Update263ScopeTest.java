@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was im Menü zu 26.3 gehört (seit 2.6.3): mit dem Schalter im Reiter "26.3" aus verschwinden die Reiter und Einträge der Funktionen seit 2.4.10, damit das Menü
- * wieder aussieht wie vorher. Die Einstellungen selbst bleiben unberührt. Geprüft wird am echten Menü-Aufbau von MoulConfig (derselbe Weg wie beim Öffnen).
+ * What in the menu belongs to 26.3 (since 2.6.3): with the switch in the "26.3" tab off, the tabs and entries of the features since 2.4.10 disappear, so that the menu
+ * looks as before again. The settings themselves stay untouched. This is checked on the real MoulConfig menu structure (the same way as when opening it).
  */
 class Update263ScopeTest {
 
@@ -59,14 +59,14 @@ class Update263ScopeTest {
 
     @Test
     void everyEntryOfTheListPointsAtARealField() {
-        // Die Zahlen sind eine Wache: Fiele ein Eintrag weg (Feld umbenannt), würde still ein Reiter von 26.3 im Menü stehen bleiben
-        assertEquals(12, Update263Scope.categoryFields().size(), "Reiter und Unter-Reiter der Liste (seit 2.11.16 auch Dojo)");
-        assertEquals(8, Update263Scope.optionFields().size(), "einzelne Eintraege der Liste (seit 2.11.9 auch die Ordner Auction house und Bazaar, seit 2.12.8 Pet Drop Rarity)");
+        // The numbers are a guard: if an entry were dropped (field renamed), a 26.3 tab would silently stay in the menu
+        assertEquals(12, Update263Scope.categoryFields().size(), "tabs and sub-tabs of the list (since 2.11.16 also Dojo)");
+        assertEquals(8, Update263Scope.optionFields().size(), "individual entries of the list (since 2.11.9 also the Auction house and Bazaar folders, since 2.12.8 Pet Drop Rarity)");
         for (Field field : Update263Scope.categoryFields()) {
-            assertTrue(field.isAnnotationPresent(Category.class), field + " ist kein Reiter");
+            assertTrue(field.isAnnotationPresent(Category.class), field + " is not a tab");
         }
         for (Field field : Update263Scope.optionFields()) {
-            assertTrue(field.isAnnotationPresent(ConfigOption.class), field + " ist kein Eintrag des Menues");
+            assertTrue(field.isAnnotationPresent(ConfigOption.class), field + " is not a menu entry");
         }
     }
 
@@ -83,16 +83,16 @@ class Update263ScopeTest {
         withSwitch(false, () -> {
             MoulConfigProcessor<ModConfig> processor = process(ModConfig.INSTANCE);
             Set<String> expected = new TreeSet<>(Set.of(
-                    // ganze Reiter und was darunter liegt
+                    // whole tabs and what lies below them
                     "Chat", "Chat Filter Types", "Player Messages", "Sound Responses", "Rare Drop Messages", "Compact Potion Messages", "Translator", "Chat Tabs", "Tab Complete",
                     "Skill progress", "Progress bar", "Overflow",
                     "Misc", "NPC Daily Limit Tracker", "Legion/Bobbin Overlay",
                     "UI & Visuals", "Input Calculator",
                     "Dojo",
-                    // Unter-Reiter in Reitern, die Älteres enthalten
+                    // sub-tabs in tabs that contain older things
                     "Hook display", "Bait display", "Cocoon settings",
                     "Visitor Shopping List", "Visitor Reward Warning", "Garden Plots Widget",
-                    // (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House: sie verschwinden als Einträge, nicht als Reiter)
+                    // (Auction house and Bazaar have been folders in the Bazaar / Auction House sub-tab since 2.11.9: they disappear as entries, not as tabs)
                     "Estimated Item Value"));
             assertEquals(expected, hiddenCategoryNames(processor));
         });
@@ -102,10 +102,10 @@ class Update263ScopeTest {
     void theTabOfTheSwitchItselfAndTheOlderTabsStay() {
         withSwitch(false, () -> {
             Set<String> hidden = hiddenCategoryNames(process(ModConfig.INSTANCE));
-            // Der Schalter muss erreichbar bleiben, sonst käme man nie zurück
+            // The switch has to stay reachable, otherwise you could never get back
             for (String stays : List.of("26.3", "Fishing", "Garden", "Inventory", "Slayer", "Mining", "HUD", "Hotspot", "Visitors", "Pests", "Alerts",
                     "Guild / Party", "Profit Tracker", "Hunting", "Bazaar / Auction House", "Sacks & storage", "Pets")) {
-                assertFalse(hidden.contains(stays), stays + " bleibt im Menue");
+                assertFalse(hidden.contains(stays), stays + " stays in the menu");
             }
         });
     }
@@ -128,23 +128,23 @@ class Update263ScopeTest {
         Set<String> expected = new TreeSet<>(Set.of(
                 // Fishing
                 "shortenFishingMessage", "compactDoubleHook", "compactDoubleHookPosition",
-                // Slayer: der Ordner Cocoon mit allem darin, der Ordner Spawn particles mit allem darin
+                // Slayer: the Cocoon folder with everything in it, the Spawn particles folder with everything in it
                 "cocoonFolder", "cocoonTitle", "cocoonDing", "openCocoonSound", "testCocoon",
                 "spawnParticleFolder", "spawnWhite", "spawnPurple", "spawnSlayer",
-                // Inventory > Bazaar / Auction House: die Ordner Auction house und Bazaar
+                // Inventory > Bazaar / Auction House: the Auction house and Bazaar folders
                 "auctions", "bazaar",
                 // Inventory > Pets: Pet Drop Rarity
                 "petRarity"));
-        // ... mit allem darin (die Einträge der beiden Ordner)
+        // ... with everything in it (the entries of the two folders)
         for (Class<?> folder : List.of(ModConfig.AuctionHouseHelpersCategory.class, ModConfig.BazaarHelpersCategory.class)) {
             for (Field field : folder.getFields()) {
                 if (field.isAnnotationPresent(ConfigOption.class)) expected.add(field.getName());
             }
         }
         assertEquals(expected, names);
-        // Die anderen Ordner des Unter-Reiters bleiben (Bazaar flips ist älter, der Rest ist nicht von 26.3)
+        // The other folders of the sub-tab stay (Bazaar flips is older, the rest is not from 26.3)
         for (String stays : List.of("flips", "recipeCost", "itemSearch", "searchOverlay", "quickSearch", "auctionDuration")) {
-            assertFalse(names.contains(stays), stays + " bleibt im Menue");
+            assertFalse(names.contains(stays), stays + " stays in the menu");
         }
     }
 
@@ -152,14 +152,14 @@ class Update263ScopeTest {
     void otherFoldersOfTheSameTabsStayAsTheyWere() throws NoSuchFieldException {
         MoulConfigProcessor<ModConfig> processor = process(new ModConfig());
         Set<ProcessedOption> hide = Update263Scope.optionsToHide(allOptions(processor), processor::getOptionFromField);
-        // Der Ordner "Kill time" im selben Reiter Slayer ist älter und bleibt
+        // The "Kill time" folder in the same Slayer tab is older and stays
         ProcessedOption killTime = processor.getOptionFromField(ModConfig.SlayerCategory.class.getField("killTimeFolder"));
-        assertFalse(hide.contains(killTime), "Kill time bleibt");
-        // Auch der Reiter Fishing hat Älteres, das stehen bleibt
+        assertFalse(hide.contains(killTime), "Kill time stays");
+        // The Fishing tab also has older things that remain
         for (ProcessedOption option : allOptions(processor)) {
             Field field = ((ProcessedOption.HasField) option).getField();
             if (field.getDeclaringClass() == ModConfig.FishingCategory.class && field.getName().equals("about")) {
-                assertFalse(hide.contains(option), "die Beschreibung von Fishing bleibt");
+                assertFalse(hide.contains(option), "the Fishing description stays");
             }
         }
     }
@@ -175,7 +175,7 @@ class Update263ScopeTest {
             List<String> labels = BannerUses.all().stream().map(BannerUses.Use::label).toList();
             assertFalse(labels.contains("Cocoon"));
             assertFalse(labels.contains("Slayer cocoon"));
-            assertTrue(labels.contains("Spot") || labels.contains("Hotspot gone"), "die aelteren Meldungen bleiben in der Liste");
+            assertTrue(labels.contains("Spot") || labels.contains("Hotspot gone"), "the older messages stay in the list");
         });
     }
 }

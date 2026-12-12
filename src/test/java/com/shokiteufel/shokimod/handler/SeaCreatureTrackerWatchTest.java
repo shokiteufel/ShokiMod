@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Angel wird nur gesucht, wenn der Kasten sie braucht (Prüfung der Tick-Handler, 09.12.2026) */
+/** The rod is only looked for when the box needs it (check of the tick handlers, 09.12.2026) */
 class SeaCreatureTrackerWatchTest {
 
     @Test
@@ -15,8 +15,8 @@ class SeaCreatureTrackerWatchTest {
 
     @Test
     void anyMissingPartMeansNoSearch() {
-        assertFalse(SeaCreatureTracker.watchesHook(false, true, true), "Tracker aus (die Voreinstellung)");
-        assertFalse(SeaCreatureTracker.watchesHook(true, false, true), "ohne Kasten");
-        assertFalse(SeaCreatureTracker.watchesHook(true, true, false), "ohne Hide when idle zeigt der Kasten immer");
+        assertFalse(SeaCreatureTracker.watchesHook(false, true, true), "tracker off (the default)");
+        assertFalse(SeaCreatureTracker.watchesHook(true, false, true), "without the box");
+        assertFalse(SeaCreatureTracker.watchesHook(true, true, false), "without Hide when idle the box always shows");
     }
 }

@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Die Gutschrift am Anfang einer Reihe der Profit-Uhr. Hintergrund: Schiggys Aufnahme vom 09.11. (13:15 bis 14:46) - Hypixel fasst die Säcke in
- * Schuben von dreißig Sekunden zusammen ("[Sacks] +254 items. (Last 30s.)"), die erste Meldung einer Reihe kam 18 bis 58 Sekunden nach dem
- * Beginn der Arbeit, und die Uhr stand bis dahin.
+ * The credit at the start of a series of the profit clock. Background: Schiggy's recording of 09.11. (13:15 to 14:46) - Hypixel bundles the sacks into
+ * batches of thirty seconds ("[Sacks] +254 items. (Last 30s.)"), the first message of a series came 18 to 58 seconds after the
+ * start of the work, and the clock stood still until then.
  */
 class ProfitClockCreditTest {
 
@@ -19,7 +19,7 @@ class ProfitClockCreditTest {
 
     @Test
     void inTheMiddleOfASeriesThereIsNothingToCredit() {
-        assertEquals(0L, ProfitTracker.startGutschrift(false, true, 30_000L, 0L), "die Uhr laeuft ohnehin - sonst zaehlte die Zeit doppelt");
+        assertEquals(0L, ProfitTracker.startGutschrift(false, true, 30_000L, 0L), "the clock is running anyway - otherwise the time would count twice");
     }
 
     @Test
@@ -29,7 +29,7 @@ class ProfitClockCreditTest {
 
     @Test
     void aFindWithoutAWindowCreditsNothing() {
-        assertEquals(0L, ProfitTracker.startGutschrift(true, true, 0L, 0L), "ein Fund aus dem Inventar sagt nichts ueber die Zeit davor");
+        assertEquals(0L, ProfitTracker.startGutschrift(true, true, 0L, 0L), "a find from the inventory says nothing about the time before");
         assertEquals(0L, ProfitTracker.startGutschrift(true, true, -5L, 0L));
     }
 
@@ -40,7 +40,7 @@ class ProfitClockCreditTest {
 
     @Test
     void theCreditNeverReachesBackBeyondTheLastFind() {
-        // Ein Gebietswechsel hat die Reihe beendet; der nächste Fund kommt 8 Sekunden nach dem letzten: nur diese 8 Sekunden sind neu
+        // A change of area has ended the series; the next find comes 8 seconds after the last: only these 8 seconds are new
         assertEquals(8_000L, ProfitTracker.startGutschrift(true, true, 30_000L, 8_000L));
         assertEquals(30_000L, ProfitTracker.startGutschrift(true, true, 30_000L, 90_000L));
     }

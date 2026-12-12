@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Show Actual Powder Gained: die Rechnung aus Bohrer, Sky Mall und Scatha, die Zeile, der Text beim Zeigen, und wo sie gilt. */
+/** Chat > Show Actual Powder Gained: the calculation from drill, Sky Mall and Scatha, the line, the hover text, and where it applies. */
 class ActualPowderTest {
 
     private static final List<String> DRILL_LORE = List.of("Gear Score: 400", "Grants +50% Gemstone Powder, and", "Earn +25% Powder from all sources.", "LEGENDARY DRILL");
@@ -58,7 +58,7 @@ class ActualPowderTest {
 
     @Test
     void skyMallAndScathaMultiplyWithTheDrill() {
-        // Sky Mall 15 Prozent, Scatha Stufe 100: 20 Prozent, der Bohrer 75 Prozent: 1.15 * 1.2 * 1.75
+        // Sky Mall 15 percent, Scatha level 100: 20 percent, the drill 75 percent: 1.15 * 1.2 * 1.75
         PowderContext all = new PowderContext(true, 100, "§6Divan's Drill", DRILL_LORE);
         List<ActualPowder.Factor> factors = ActualPowder.factors(all);
         assertEquals(3, factors.size());

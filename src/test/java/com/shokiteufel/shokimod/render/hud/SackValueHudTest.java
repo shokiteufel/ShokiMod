@@ -12,14 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von Sack value: was in ihm steht und welche Zeile zu welchem Platz im Sack gehört */
+/** The box of Sack value: what is in it and which line belongs to which slot in the sack */
 class SackValueHudTest {
 
     private static SackValue.Row row(int slot, String name, String colour, long amount, long value) {
         return new SackValue.Row(new SackValue.Stack(slot, name, colour, amount, List.of()), 1.0, value);
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
     @Test
     void everyStackGetsALineWithItsAmountNameAndValueThenTheTotal() {
@@ -37,7 +37,7 @@ class SackValueHudTest {
         assertEquals("Total value:", entries.get(2).label());
         assertEquals("38k", entries.get(2).value());
         assertEquals(HudColours.GOLD, entries.get(2).valueColour());
-        assertEquals(-1, entries.get(2).slot(), "die Summe gehoert zu keinem Platz");
+        assertEquals(-1, entries.get(2).slot(), "the total belongs to no slot");
     }
 
     @Test
@@ -45,7 +45,7 @@ class SackValueHudTest {
         SackValue.Result result = new SackValue.Result(List.of(row(10, "A", "§f", 1, 32_000)), 32_000, 3, 4);
         List<Entry> entries = SackValueHud.entries(result, false);
         assertEquals(3, entries.size());
-        assertEquals("32k+?", entries.get(1).value(), "eine zu kleine Zahl wird nicht als die ganze ausgegeben");
+        assertEquals("32k+?", entries.get(1).value(), "a number that is too small is not printed as the whole one");
         assertEquals(HudColours.YELLOW, entries.get(1).valueColour());
         assertEquals("3 without a price", entries.get(2).label());
         assertEquals(-1, entries.get(2).slot());
@@ -74,7 +74,7 @@ class SackValueHudTest {
         assertEquals("1,234,567", SackValueHud.amount(1_234_567));
     }
 
-    // ------------------------------------------------------------------ Überschrift und Beispiel
+    // ------------------------------------------------------------------ Heading and example
 
     @Test
     void theTitleCarriesTheUnderlinedPriceKind() {
@@ -89,7 +89,7 @@ class SackValueHudTest {
         assertEquals(0, sample.unpriced());
         long sum = 0;
         for (SackValue.Row r : sample.rows()) sum += r.value();
-        assertEquals(sum, sample.total(), "das Beispiel rechnet in sich auf");
+        assertEquals(sum, sample.total(), "the example adds up in itself");
         assertTrue(SackValueHud.entries(sample, false).size() > sample.rows().size());
     }
 }

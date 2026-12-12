@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chocolate Factory stats: von Haus aus aus, speichern und laden, der Kasten im HUD-Editor und keine Funktion der 26.3-Umstellung */
+/** Chocolate Factory stats: off by default, saving and loading, the box in the HUD editor and not a feature of the 26.3 switchover */
 class ModConfigChocolateFactoryTest {
 
     @Test
@@ -23,12 +23,12 @@ class ModConfigChocolateFactoryTest {
         assertTrue(c.timeTower);
         assertTrue(c.leaderboard);
         assertTrue(c.hitman);
-        assertTrue(c.iconNumbers, "die Zahlen auf den Icons gehoeren zum Einschalten dazu");
+        assertTrue(c.iconNumbers, "the numbers on the icons are part of switching it on");
         assertEquals(0.02f, c.hudX);
         assertEquals(0.12f, c.hudY);
         assertEquals(1.0f, c.hudScale);
-        assertEquals(0.0f, c.hudAlpha, "ohne eigene Wahl kein Untergrund");
-        assertFalse(FeatureGate.chocolateFactory(), "die Frage in jedem Tick");
+        assertEquals(0.0f, c.hudAlpha, "no background without an own choice");
+        assertFalse(FeatureGate.chocolateFactory(), "the check in every tick");
     }
 
     @Test
@@ -92,7 +92,7 @@ class ModConfigChocolateFactoryTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.InventoryCategory.class.getField("chocolateFactory");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Chocolate Factory gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Chocolate Factory does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -103,7 +103,7 @@ class ModConfigChocolateFactoryTest {
             c.inventory.chocolateFactory.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.chocolateFactory(), "mit dem 26.3-Schalter aus bleibt Chocolate Factory an");
+            assertTrue(FeatureGate.chocolateFactory(), "with the 26.3 switch off, Chocolate Factory stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.chocolateFactory());
             c.inventory.chocolateFactory.enabled = false;
@@ -117,9 +117,9 @@ class ModConfigChocolateFactoryTest {
     void theBoxHasAFixedPlaceAndIsNotInTheHudEditor() {
         SafariHud.Panel box = SafariHud.Panel.CHOCOLATE_FACTORY;
         assertFalse(box.from263());
-        assertFalse(box.editable(), "Wunsch des Users: nicht im HUD-Editor, sonst wird er zugemuellt");
+        assertFalse(box.editable(), "the user's request: not in the HUD editor, otherwise it gets cluttered");
         for (SafariHud.Panel panel : SafariHud.Panel.values()) {
-            if (panel != box) assertTrue(panel.editable(), panel + " bleibt im Editor");
+            if (panel != box) assertTrue(panel.editable(), panel + " stays in the editor");
         }
         ModConfig saved = ModConfig.INSTANCE;
         try {
@@ -129,7 +129,7 @@ class ModConfigChocolateFactoryTest {
             assertEquals(0.12f, box.y());
             assertEquals(1.0f, box.scale());
             assertEquals(0.0f, box.alpha());
-            assertFalse(box.visible(), "ohne den Schalter steht er nie");
+            assertFalse(box.visible(), "without the switch it is never shown");
         } finally {
             ModConfig.INSTANCE = saved;
         }

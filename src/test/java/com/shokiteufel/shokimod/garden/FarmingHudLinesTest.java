@@ -11,7 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Zeilen des Farming HUD: Reihenfolge, nur was an ist, Zahlenformat */
+/** The lines of the Farming HUD: order, only what is on, number format */
 class FarmingHudLinesTest {
 
     private static final Values VALUES = new Values(-45.0f, 2.5f, 11.34, 1234L, 5.64);
@@ -26,7 +26,7 @@ class FarmingHudLinesTest {
     void everythingOnKeepsTheOrderYawPitchBpsBlocksSpeed() {
         List<Line> lines = FarmingHudLines.lines(new Show(true, true, true, true, true, 1), VALUES);
         assertEquals(List.of("Yaw", "Pitch", "BPS", "Blocks", "Speed"), lines.stream().map(Line::label).toList());
-        assertEquals("1,234", lines.get(3).value(), "Tausendertrenner wie bei SkyHanni");
+        assertEquals("1,234", lines.get(3).value(), "thousands separators as in SkyHanni");
         assertEquals("5.6", lines.get(4).value());
         assertEquals("-45.0", lines.get(0).value());
     }
@@ -43,7 +43,7 @@ class FarmingHudLinesTest {
         List<Line> lines = FarmingHudLines.lines(new Show(true, true, true, false, false, 4), VALUES);
         assertEquals("-45.0000", lines.get(0).value());
         assertEquals("2.5000", lines.get(1).value());
-        assertEquals("11.3", lines.get(2).value(), "BPS bleibt bei einer Stelle");
+        assertEquals("11.3", lines.get(2).value(), "BPS stays at one decimal place");
     }
 
     @Test

@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet Item getauscht: Das neue wird per Rechtsklick auf das Pet verbraucht, das alte kommt ohne Chatzeile, Klick und Mob-Tod zurück.
- * Das sah wie ein Fund aus und stand im Profit-Tracker (Rückmeldung 12.11.).
+ * Pet Item swapped: The new one is used up by right-clicking the pet, the old one comes back without a chat line, click or mob death.
+ * That looked like a find and was listed in the Profit Tracker (feedback 12.11.).
  */
 class PetItemTauschTest {
     private Kern kern;
@@ -52,7 +52,7 @@ class PetItemTauschTest {
         return new Stapel("DIAMOND_THING", "minecraft:diamond", "Shiny Diamond Thing", 1, null);
     }
 
-    /** Container 0 mit den angegebenen Plätzen (Rest leer) als Ausgangsstand */
+    /** Container 0 with the given slots (rest empty) as the starting state */
     private void inventarSetzen(long nr, Map<Integer, Stapel> plaetze) {
         List<Stapel> l = new ArrayList<>(Collections.nCopies(Kern.PLAETZE, Stapel.LEER));
         plaetze.forEach(l::set);
@@ -62,14 +62,14 @@ class PetItemTauschTest {
     }
 
     private Zugang einziger() {
-        assertEquals(1, zugaenge.size(), "genau ein Zugang erwartet: " + zugaenge);
+        assertEquals(1, zugaenge.size(), "exactly one addition expected: " + zugaenge);
         return zugaenge.get(0);
     }
 
     @Test
     void theOldItemTakingTheSlotOfTheNewOneIsASwapAndNoFind() {
         inventarSetzen(1_000L, Map.of(38, neuesItem()));
-        // Ein Paket, ein Platz: erst weg das neue, dann da das alte
+        // One packet, one slot: first the new one gone, then the old one there
         kern.bei(new Ereignis.Platz(2_000L, 0, 38, altesItem()));
 
         Zugang z = einziger();
@@ -97,8 +97,8 @@ class PetItemTauschTest {
         kern.bei(new Ereignis.Platz(2_020L, 0, 13, new Stapel("PET_ITEM_LUCKY_CLOVER", "minecraft:lime_dye", "Lucky Clover", 1, null)));
         assertEquals(2, zugaenge.size());
         assertEquals(Ursache.UMZUG, zugaenge.get(0).ursache());
-        assertEquals(Ursache.UNBEKANNT, zugaenge.get(1).ursache(), "der zweite hat keinen Beleg mehr");
-        assertFalse(FundRegel.istFund(zugaenge.get(1)), "und ein Pet Item ohne Beleg zaehlt auch dann nicht");
+        assertEquals(Ursache.UNBEKANNT, zugaenge.get(1).ursache(), "the second one no longer has any evidence");
+        assertFalse(FundRegel.istFund(zugaenge.get(1)), "and a Pet Item without evidence does not count even then");
     }
 
     @Test
@@ -107,13 +107,13 @@ class PetItemTauschTest {
         kern.bei(new Ereignis.Platz(2_000L, 0, 12, altesItem()));
         Zugang pet = einziger();
         assertEquals(Ursache.UNBEKANNT, pet.ursache());
-        assertFalse(FundRegel.istFund(pet), "ein Pet Item ohne Beleg ist kein Fund");
+        assertFalse(FundRegel.istFund(pet), "a Pet Item without evidence is not a find");
 
         zugaenge.clear();
         kern.bei(new Ereignis.Platz(3_000L, 0, 13, diamant()));
         Zugang sonst = einziger();
         assertEquals(Ursache.UNBEKANNT, sonst.ursache());
-        assertTrue(FundRegel.istFund(sonst), "alles andere ohne Beleg bleibt ein Fund, wie bisher");
+        assertTrue(FundRegel.istFund(sonst), "everything else without evidence remains a find, as before");
     }
 
     @Test
@@ -123,7 +123,7 @@ class PetItemTauschTest {
         kern.bei(new Ereignis.Platz(2_005L, 0, 12, altesItem()));
         Zugang z = einziger();
         assertEquals(Ursache.MOB_DROP, z.ursache());
-        assertTrue(FundRegel.istFund(z), "ein Mob-Tod belegt die Beute");
+        assertTrue(FundRegel.istFund(z), "a mob death is evidence for the loot");
     }
 
     @Test
@@ -132,7 +132,7 @@ class PetItemTauschTest {
         kern.bei(new Ereignis.Platz(2_000L, 0, 38, Stapel.LEER));
         kern.bei(new Ereignis.Platz(2_010L, 0, 12, diamant()));
         Zugang z = einziger();
-        assertEquals(Ursache.UNBEKANNT, z.ursache(), "nur ein Pet Item wird gegen ein Pet Item getauscht");
+        assertEquals(Ursache.UNBEKANNT, z.ursache(), "only a Pet Item is swapped for a Pet Item");
         assertTrue(FundRegel.istFund(z));
     }
 
@@ -143,17 +143,17 @@ class PetItemTauschTest {
         kern.bei(new Ereignis.Platz(2_000L + Kern.PET_TAUSCH_FENSTER_STANDARD + 1, 0, 12, altesItem()));
         Zugang z = einziger();
         assertEquals(Ursache.UNBEKANNT, z.ursache());
-        assertFalse(FundRegel.istFund(z), "trotzdem kein Fund: ein Pet Item ohne Beleg zaehlt nie");
+        assertFalse(FundRegel.istFund(z), "still not a find: a Pet Item without evidence never counts");
     }
 
-    // ------------------------------------------------------------------ Erkennung
+    // ------------------------------------------------------------------ Detection
 
     @Test
     void theLastDescriptionLineMakesAPetItem() {
         assertTrue(PetItems.beschriftung("LEGENDARY PET ITEM"));
         assertTrue(PetItems.beschriftung("§6§lLEGENDARY PET ITEM"));
         assertTrue(PetItems.beschriftung("  common pet item "));
-        assertFalse(PetItems.beschriftung("LEGENDARY PET"), "ein Pet selbst ist kein Pet Item");
+        assertFalse(PetItems.beschriftung("LEGENDARY PET"), "a pet itself is not a Pet Item");
         assertFalse(PetItems.beschriftung("EPIC SWORD"));
         assertFalse(PetItems.beschriftung(null));
     }
@@ -168,9 +168,9 @@ class PetItemTauschTest {
 
         PetItems.pruefen("HYPERION", "§6§lLEGENDARY DUNGEON SWORD");
         assertFalse(PetItems.ist("HYPERION"));
-        assertFalse(PetItems.lesenNoetig("HYPERION"), "auch ein Nein wird nicht jedes Mal neu gelesen");
+        assertFalse(PetItems.lesenNoetig("HYPERION"), "a no is not read again every time either");
         assertFalse(PetItems.ist(null));
-        assertTrue(PetItems.ist("PET_ITEM_ANYTHING"), "die Vorsilbe genuegt");
+        assertTrue(PetItems.ist("PET_ITEM_ANYTHING"), "the prefix is enough");
     }
 
     @Test

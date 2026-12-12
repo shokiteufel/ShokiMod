@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Farbmeldungen im Chat - die alte Form ("found") und die neue geteilte ("SUPER WOW! ... lootshared ..." samt Beleg-Zeile) */
+/** The dye messages in chat - the old form ("found") and the new split one ("SUPER WOW! ... lootshared ..." along with the receipt line) */
 class RareLootParserDyeTest {
 
     @Test
@@ -27,12 +27,12 @@ class RareLootParserDyeTest {
         DyeFind find = RareLootParser.parseDye("WOW! [MVP+] ❀ Someone found a Pure Black Dye #1,204!");
         assertNotNull(find);
         assertEquals("Someone", find.player());
-        assertEquals("Pure Black Dye", find.drop().displayName(), "die laufende Nummer gehoert nicht zum Namen");
+        assertEquals("Pure Black Dye", find.drop().displayName(), "the serial number is not part of the name");
     }
 
     @Test
     void theNewLootsharedLineIsReadFromTheScreenshotOf22November() {
-        // Wortlaut vom Bildschirm des Users (22.11.2026)
+        // Wording from the user's screen (22.11.2026)
         DyeFind find = RareLootParser.parseDye("SUPER WOW! [MVP+] dyedicated lootshared an Iceberg Dye!");
         assertNotNull(find);
         assertEquals("dyedicated", find.player());
@@ -75,7 +75,7 @@ class RareLootParserDyeTest {
 
     @Test
     void theReceiptLineWithoutTheExclamationMarkIsReadToo() {
-        // Bei den Shard-Zeilen fiel schon einmal das Ausrufezeichen weg bzw. kam hinzu: beide Schreibweisen gelten
+        // On the shard lines the exclamation mark has already gone missing or been added once: both spellings count
         assertNotNull(RareLootParser.parseDyeShare("LOOT SHARE Iceberg Dye"));
     }
 

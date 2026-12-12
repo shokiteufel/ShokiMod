@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat Tabs: welche Zeile in welchem Reiter steht */
+/** Chat Tabs: which line is in which tab */
 class ChatTabRouterTest {
 
     private static Set<ChatTab> tabsOf(ChatLineKind kind) {
@@ -28,7 +28,7 @@ class ChatTabRouterTest {
         for (ChatLineKind kind : ChatLineKind.values()) {
             boolean general = ChatTabRouter.visible(ChatTab.GENERAL, kind);
             boolean npc = ChatTabRouter.visible(ChatTab.NPC, kind);
-            assertTrue(general ^ npc, kind.name() + ": in genau einem von beiden");
+            assertTrue(general ^ npc, kind.name() + ": in exactly one of the two");
         }
     }
 
@@ -60,10 +60,10 @@ class ChatTabRouterTest {
 
     @Test
     void theCustomTabShowsOnlyTheKindsChosen() {
-        // das Beispiel des Users: nur Gilde und Party
+        // the user's example: only guild and party
         ChatTabRouter.Custom guildAndParty = new ChatTabRouter.Custom(false, true, true, false, false, false);
         assertTrue(ChatTabRouter.visible(ChatTab.CUSTOM, ChatLineKind.PARTY_CHAT, guildAndParty));
-        assertTrue(ChatTabRouter.visible(ChatTab.CUSTOM, ChatLineKind.PARTY_SYSTEM, guildAndParty), "auch die Meldungen des Servers zur Party");
+        assertTrue(ChatTabRouter.visible(ChatTab.CUSTOM, ChatLineKind.PARTY_SYSTEM, guildAndParty), "also the server's messages about the party");
         assertTrue(ChatTabRouter.visible(ChatTab.CUSTOM, ChatLineKind.GUILD_CHAT, guildAndParty));
         assertTrue(ChatTabRouter.visible(ChatTab.CUSTOM, ChatLineKind.GUILD_SYSTEM, guildAndParty));
         for (ChatLineKind kind : new ChatLineKind[] {ChatLineKind.PUBLIC, ChatLineKind.PRIVATE_CHAT, ChatLineKind.DIRECT_SYSTEM, ChatLineKind.COOP_CHAT, ChatLineKind.OTHER}) {

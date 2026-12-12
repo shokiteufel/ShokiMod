@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Die Belohnungen der Besucher: Namen, die Vorauswahl von SkyHanni und der Schalter je Belohnung in der Einstellung.
+ * The visitor rewards: names, SkyHanni's preselection and the switch per reward in the settings.
  */
 class VisitorRewardTest {
 
@@ -31,7 +31,7 @@ class VisitorRewardTest {
         assertSame(VisitorReward.DEDICATION, VisitorReward.byName("§9Dedication IV"));
         assertSame(VisitorReward.DEDICATION, VisitorReward.byName("dedication iv"));
         assertSame(VisitorReward.DEDICATION, VisitorReward.byName("  Dedication IV  "));
-        assertSame(VisitorReward.OVERGROWN_GRASS, VisitorReward.byName("Overgrown Grass ❤"), "das Herz eines 'charmed' Besuchers gehoert nicht zum Namen");
+        assertSame(VisitorReward.OVERGROWN_GRASS, VisitorReward.byName("Overgrown Grass ❤"), "the heart of a 'charmed' visitor is not part of the name");
     }
 
     @Test
@@ -39,7 +39,7 @@ class VisitorRewardTest {
         assertSame(VisitorReward.MUSIC_RUNE, VisitorReward.byName("Music Rune"));
         assertSame(VisitorReward.MUSIC_RUNE, VisitorReward.byName("Music Rune I"));
         assertSame(VisitorReward.HARVEST_HARBINGER, VisitorReward.byName("Harvest Harbinger V Potion"));
-        // Das typographische Hochkomma ist das gerade
+        // The typographic apostrophe is the straight one
         assertSame(VisitorReward.VOTER_BADGE, VisitorReward.byName("Voter’s Badge"));
         assertSame(VisitorReward.VISITORS_GRATITUDE, VisitorReward.byName("Visitors' Gratitude"));
     }
@@ -56,7 +56,7 @@ class VisitorRewardTest {
         Set<String> seen = new HashSet<>();
         for (VisitorReward reward : VisitorReward.values()) {
             assertSame(reward, VisitorReward.byName(reward.displayName()), reward.name());
-            assertTrue(seen.add(VisitorReward.normalize(reward.displayName())), "doppelter Name " + reward.displayName());
+            assertTrue(seen.add(VisitorReward.normalize(reward.displayName())), "duplicate name " + reward.displayName());
         }
     }
 
@@ -88,7 +88,7 @@ class VisitorRewardTest {
         for (Field field : ModConfig.GardenRewardWarningCategory.class.getDeclaredFields()) {
             if (!field.getName().startsWith("reward")) continue;
             fields++;
-            // Alle aus, nur diesen an: genau eine Belohnung ist gewählt
+            // All off, only this one on: exactly one reward is selected
             for (Field other : ModConfig.GardenRewardWarningCategory.class.getDeclaredFields()) {
                 if (other.getName().startsWith("reward")) other.setBoolean(c, false);
             }
@@ -100,8 +100,8 @@ class VisitorRewardTest {
             assertEquals(1, chosen.size(), field.getName());
             reached.addAll(chosen);
         }
-        assertEquals(VisitorReward.values().length, fields, "ein Schalter je Belohnung");
-        assertEquals(EnumSet.allOf(VisitorReward.class), reached, "jede Belohnung hat einen Schalter");
+        assertEquals(VisitorReward.values().length, fields, "one switch per reward");
+        assertEquals(EnumSet.allOf(VisitorReward.class), reached, "every reward has a switch");
         assertFalse(reached.isEmpty());
     }
 }

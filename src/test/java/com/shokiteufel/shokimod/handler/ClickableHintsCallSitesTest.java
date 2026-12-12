@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat > Hide Clickable Hints an einer Stelle der Mod, die sich ohne Spiel prüfen lässt: die Zeile zum erneuten Bestellen im Basar. (Die Einladen-Zeilen und die
- * des Jahresgewinns entstehen mitten in Methoden, die den Spieler brauchen; sie benutzen dieselbe Funktion {@code ClickableHints.attach}, die in
- * {@code ClickableHintsTest} geprüft ist.)
+ * Chat > Hide Clickable Hints at a place in the mod that can be tested without the game: the line for reordering in the Bazaar. (The invite lines and
+ * those of the yearly winnings are created in the middle of methods that need the player; they use the same function {@code ClickableHints.attach}, which is
+ * tested in {@code ClickableHintsTest}.)
  */
 class ClickableHintsCallSitesTest {
 

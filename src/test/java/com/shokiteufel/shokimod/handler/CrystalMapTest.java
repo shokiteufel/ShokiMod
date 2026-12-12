@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Mining > Map (30.11.2026): Orte erkennen, bestätigen, vergessen, die Beschriftung, die Menüs und die Befehle */
+/** Mining > Map (30.11.2026): recognising, confirming and forgetting places, the labels, the menus and the commands */
 class CrystalMapTest {
 
     private static final String SYMBOL = "⏣";
@@ -49,7 +49,7 @@ class CrystalMapTest {
         return CrystalMap.found();
     }
 
-    // ------------------------------------------------------------------ wo man ist
+    // ------------------------------------------------------------------ where you are
 
     @Test
     void insideTheHollowsOnlyInSkyblockOnTheCrystalHollowsMap() {
@@ -67,17 +67,17 @@ class CrystalMapTest {
     void theNamesInTheWorldNeedPlacesTheSettingAndTheHollows() {
         GameState.Server.gametype = "SKYBLOCK";
         GameState.Server.map = "Crystal Hollows";
-        assertFalse(CrystalMap.worldNames(), "nichts markiert: nichts anzuschreiben");
+        assertFalse(CrystalMap.worldNames(), "nothing marked: nothing to label");
         CrystalMap.add(Place.XALX, 300, 60, 300, false);
         assertTrue(CrystalMap.worldNames());
         ModConfig.INSTANCE.mining.map.worldNames = false;
-        assertFalse(CrystalMap.worldNames(), "Schalter aus");
+        assertFalse(CrystalMap.worldNames(), "switch off");
         ModConfig.INSTANCE.mining.map.worldNames = true;
         GameState.Server.map = "Dwarven Mines";
-        assertFalse(CrystalMap.worldNames(), "nicht in den Crystal Hollows");
+        assertFalse(CrystalMap.worldNames(), "not in the Crystal Hollows");
     }
 
-    // ------------------------------------------------------------------ die Zone in der Seitenleiste
+    // ------------------------------------------------------------------ the zone in the sidebar
 
     @Test
     void theZoneLineOfTheSidebarNamesAPlace() {
@@ -92,7 +92,7 @@ class CrystalMapTest {
 
     @Test
     void aLineWithoutTheZoneSymbolIsNotAZone() {
-        assertNull(CrystalMap.zoneOf(List.of("Jungle Temple", "Purse: 1,000")), "ohne Ortszeichen ist es keine Zone");
+        assertNull(CrystalMap.zoneOf(List.of("Jungle Temple", "Purse: 1,000")), "without the location symbol it is not a zone");
     }
 
     @Test
@@ -110,14 +110,14 @@ class CrystalMapTest {
     @Test
     void markingAZoneAddsThePlaceOnceAndNeverMovesIt() {
         assertTrue(CrystalMap.markZone(Place.JUNGLE_TEMPLE, 300, 70, 400));
-        assertFalse(CrystalMap.markZone(Place.JUNGLE_TEMPLE, 350, 70, 450), "schon gemerkt: nicht wandern lassen");
+        assertFalse(CrystalMap.markZone(Place.JUNGLE_TEMPLE, 350, 70, 450), "already remembered: do not let it wander");
         CrystalMap.Found f = CrystalMap.snapshot()[0];
         assertEquals(300, f.x);
         assertEquals(400, f.z);
         assertFalse(f.verified);
     }
 
-    // ------------------------------------------------------------------ Zeilen, die einen Ort belegen
+    // ------------------------------------------------------------------ lines that prove a place
 
     @Test
     void anNpcLineMarksThePlaceWhereYouStandAndConfirmsIt() {
@@ -151,13 +151,13 @@ class CrystalMapTest {
         assertTrue(CrystalMap.snapshot().length == 0);
     }
 
-    // ------------------------------------------------------------------ Zustand
+    // ------------------------------------------------------------------ state
 
     @Test
     void anAddedPlaceIsInTheSnapshotInTheOrderOfTheList() {
         CrystalMap.add(Place.XALX, 300, 60, 300, false);
         CrystalMap.add(Place.JUNGLE_TEMPLE, 500, 70, 400, false);
-        assertEquals(List.of(Place.JUNGLE_TEMPLE, Place.XALX), found(), "in der Reihenfolge der Liste, nicht der des Findens");
+        assertEquals(List.of(Place.JUNGLE_TEMPLE, Place.XALX), found(), "in the order of the list, not of finding");
         assertEquals(2, CrystalMap.snapshot().length);
     }
 
@@ -169,7 +169,7 @@ class CrystalMapTest {
         assertEquals(70, f.pos.getY());
         assertEquals(400, f.pos.getZ());
         assertEquals(0xFF000000 | Place.JUNGLE_TEMPLE.rgb, f.argb);
-        assertEquals("Jungle Temple", f.label(), "bis zur ersten Erneuerung steht nur der Name da");
+        assertEquals("Jungle Temple", f.label(), "until the first refresh only the name is there");
     }
 
     @Test
@@ -184,7 +184,7 @@ class CrystalMapTest {
     void aNamedPlaceTakesAnUnknownNearbyAlong() {
         CrystalMap.add(Place.UNKNOWN, 300, 60, 300, false);
         CrystalMap.add(Place.JUNGLE_TEMPLE, 320, 60, 300, false);
-        assertEquals(List.of(Place.JUNGLE_TEMPLE), found(), "20 Bloecke entfernt: derselbe Ort");
+        assertEquals(List.of(Place.JUNGLE_TEMPLE), found(), "20 blocks away: the same place");
     }
 
     @Test
@@ -220,15 +220,15 @@ class CrystalMapTest {
         assertTrue(CrystalMap.missing(true).contains(Place.UNKNOWN));
     }
 
-    // ------------------------------------------------------------------ Lobby
+    // ------------------------------------------------------------------ lobby
 
     @Test
     void aNewLobbyForgetsEverythingBecauseEveryLobbyHasItsOwnPlaces() {
         CrystalMap.onLobby("mini12A");
         CrystalMap.add(Place.XALX, 300, 60, 300, false);
-        assertFalse(CrystalMap.onLobby("mini12A"), "dieselbe Lobby");
+        assertFalse(CrystalMap.onLobby("mini12A"), "same lobby");
         assertEquals(1, CrystalMap.snapshot().length);
-        assertTrue(CrystalMap.onLobby("mini99Z"), "andere Lobby");
+        assertTrue(CrystalMap.onLobby("mini99Z"), "different lobby");
         assertEquals(0, CrystalMap.snapshot().length);
     }
 
@@ -245,7 +245,7 @@ class CrystalMapTest {
         assertEquals(0, CrystalMap.snapshot().length);
     }
 
-    // ------------------------------------------------------------------ Beschriftung
+    // ------------------------------------------------------------------ labels
 
     @Test
     void theLabelNamesThePlaceAndTheDistanceInBlocks() {
@@ -261,7 +261,7 @@ class CrystalMapTest {
         assertEquals("Jungle Temple (30m)", CrystalMap.snapshot()[0].label());
     }
 
-    // ------------------------------------------------------------------ Menüs
+    // ------------------------------------------------------------------ menus
 
     private static void collect(Component c, List<Component> out) {
         out.add(c);
@@ -289,7 +289,7 @@ class CrystalMapTest {
         assertEquals(Place.XALX.rgb, buttons.get(1).getStyle().getColor().getValue());
         assertEquals("/shoki chwaypoint add 500 70 400 Jungle Temple", ((ClickEvent.RunCommand) buttons.get(0).getStyle().getClickEvent()).command());
         assertEquals("/shoki chwaypoint add 500 70 400 Xalx", ((ClickEvent.RunCommand) buttons.get(1).getStyle().getClickEvent()).command());
-        assertNotNull(buttons.get(0).getStyle().getHoverEvent(), "ein Text beim Zeigen");
+        assertNotNull(buttons.get(0).getStyle().getHoverEvent(), "a text on hover");
     }
 
     @Test
@@ -305,7 +305,7 @@ class CrystalMapTest {
         assertEquals("/shoki chwaypoint remove Lost Precursor City", CrystalMap.removeCommand(Place.LOST_PRECURSOR_CITY));
     }
 
-    // ------------------------------------------------------------------ Befehle (ohne Spiel: die Antworten im Chat fallen weg, der Zustand nicht)
+    // ------------------------------------------------------------------ commands (without the game: the replies in chat are dropped, the state is not)
 
     @Test
     void theAddCommandMarksThePlaceByItsNameInAnySpelling() {

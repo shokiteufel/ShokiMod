@@ -13,14 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * HUD > Bold numbers im Kasten: Der Wert einer markierten Zeile wird fett gezeichnet UND gemessen, der gespeicherte Text bleibt, ein fettes Zeichen ist einen
- * Punkt breiter - und mit dem Schalter aus ist alles Byte für Byte wie vorher.
+ * HUD > Bold numbers in the box: The value of a marked line is drawn AND measured in bold, the stored text stays, a bold character is one
+ * pixel wider - and with the switch off everything is byte for byte as before.
  *
- * Eine Schrift gibt es im Test nicht; {@link #FONT} rechnet wie Minecraft in einfachster Form: sechs Punkte je sichtbares Zeichen, ein Zeichen in Fettdruck einen mehr.
+ * There is no font in the test; {@link #FONT} calculates like Minecraft in the simplest form: six pixels per visible character, a character in bold one more.
  */
 class HudPanelBoldTest {
 
-    /** "§l" setzt Fettdruck; jeder Farbcode und "§r" nimmt ihn weg; Codes selbst haben keine Breite */
+    /** "§l" sets bold; every color code and "§r" removes it; codes themselves have no width */
     private static final ToIntFunction<String> FONT = text -> {
         int width = 0;
         boolean bold = false;
@@ -47,7 +47,7 @@ class HudPanelBoldTest {
         return panel;
     }
 
-    // ---- Schalter aus: wie vorher ----
+    // ---- Switch off: as before ----
 
     @Test
     void withTheSwitchOffTheTextsAndTheWidthAreExactlyWhatTheyWere() {
@@ -57,7 +57,7 @@ class HudPanelBoldTest {
         off.segments(1.0f, List.of(Segment.withNumber("DH: ", "4", " 14,29%", COLOUR)));
         off.aligned("Held:", "12k", COLOUR, COLOUR).boldValue();
 
-        // Dasselbe, nur ohne einen einzigen Aufruf von boldValue/withNumber: die Messung des alten Wegs
+        // The same, only without a single call of boldValue/withNumber: the measurement of the old way
         HudPanel plain = new HudPanel(false);
         plain.pair("Total:", "1.5m", COLOUR, COLOUR);
         plain.table("Name", "§f4" + SPLIT + "§7 5%", "§f3" + SPLIT + "§7 1%", COLOUR, COLOUR);
@@ -93,7 +93,7 @@ class HudPanelBoldTest {
         }
     }
 
-    // ---- Schalter an ----
+    // ---- Switch on ----
 
     @Test
     void aMarkedPairHasABoldValueAndTheLabelStaysPlain() {
@@ -102,7 +102,7 @@ class HudPanelBoldTest {
         int boldWidth = on.contentWidth(FONT);
 
         assertEquals("§l1.5m", on.shownValue(0));
-        // "Total:" 6 Zeichen (36) + Lücke 8 + "1.5m" 4 Zeichen: schlicht 24, fett 28. Wäre die Beschriftung mit fett, kämen 6 dazu
+        // "Total:" 6 characters (36) + gap 8 + "1.5m" 4 characters: plain 24, bold 28. If the label were bold too, 6 would be added
         assertEquals(36 + 8 + 24, plainWidth);
         assertEquals(36 + 8 + 28, boldWidth);
     }
@@ -121,7 +121,7 @@ class HudPanelBoldTest {
         panel.pair("Time:", "1:23", COLOUR, COLOUR);
         panel.contentWidth(FONT);
         assertEquals("§l1k", panel.shownValue(0));
-        assertEquals("1:23", panel.shownValue(1), "eine Zeit ist kein Betrag und wird nicht markiert");
+        assertEquals("1:23", panel.shownValue(1), "a time is not an amount and is not marked");
     }
 
     @Test
@@ -129,9 +129,9 @@ class HudPanelBoldTest {
         HudPanel panel = new HudPanel(true);
         panel.pair("L:", "§6100k", COLOUR, COLOUR).boldValue();
         panel.contentWidth(FONT);
-        // "§l§6100k" wäre nicht fett: der Farbcode nimmt den Fettdruck wieder weg
+        // "§l§6100k" would not be bold: the color code removes the bold again
         assertEquals("§6§l100k", panel.shownValue(0));
-        // "L:" 2 Zeichen (12) + Lücke 8 + "100k" fett (28); die Farbcodes selbst haben keine Breite
+        // "L:" 2 characters (12) + gap 8 + "100k" bold (28); the color codes themselves have no width
         assertEquals(12 + 8 + 28, panel.contentWidth(FONT));
     }
 
@@ -145,7 +145,7 @@ class HudPanelBoldTest {
         assertEquals("§l12k", on.shownValue(0));
     }
 
-    // ---- Tabellen: Spalten richten sich nach der fetten Zahl ----
+    // ---- Tables: columns follow the bold number ----
 
     @Test
     void theTableColumnsGrowWithTheBoldNumbersButTheShareStaysPlain() {
@@ -154,18 +154,18 @@ class HudPanelBoldTest {
         int plainWidth = plain.contentWidth(FONT);
         int boldWidth = bold.contentWidth(FONT);
 
-        // Zeile 1: "Name" (24) + 8 + erste Spalte + 8 + zweite Spalte.
-        // schlicht: Zahlen 12 und 6 -> 12, Anteile " 5%" (18) und " 50%" (24) -> 24, Spalte = max(12 + 4 + 24, "12 5%"-breit 36) = 40;
-        //           zweite Spalte: Zahl 6, Anteil 18, zusammengesetzt "3 1%" mit Leerzeichen 30 -> 30  => 24 + 8 + 40 + 8 + 30 = 110
-        // fett:     Zahlen 14 und 7 -> 14, Anteile gleich 24, Spalte = max(14 + 4 + 24, 39) = 42;
-        //           zweite Spalte: Zahl 7, Anteil 18, zusammengesetzt (fettes Leerzeichen) 32 -> 32 => 24 + 8 + 42 + 8 + 32 = 114
+        // Line 1: "Name" (24) + 8 + first column + 8 + second column.
+        // plain: numbers 12 and 6 -> 12, shares " 5%" (18) and " 50%" (24) -> 24, column = max(12 + 4 + 24, "12 5%" width 36) = 40;
+        //           second column: number 6, share 18, combined "3 1%" with a space 30 -> 30  => 24 + 8 + 40 + 8 + 30 = 110
+        // bold:     numbers 14 and 7 -> 14, shares equal 24, column = max(14 + 4 + 24, 39) = 42;
+        //           second column: number 7, share 18, combined (bold space) 32 -> 32 => 24 + 8 + 42 + 8 + 32 = 114
         assertEquals(110, plainWidth);
         assertEquals(114, boldWidth);
 
-        assertEquals("§f§l12" + SPLIT + "§7 5%", bold.shownValue(0), "die Zahl fett, der Anteil hinter dem Trenner unveraendert");
+        assertEquals("§f§l12" + SPLIT + "§7 5%", bold.shownValue(0), "the number bold, the share behind the separator unchanged");
         assertEquals("§f§l3" + SPLIT + "§7 1%", bold.shownExtra(0));
         assertEquals("§f§l3" + SPLIT + "§7 50%", bold.shownValue(1));
-        assertEquals("", bold.shownExtra(1), "eine leere Zelle bleibt leer");
+        assertEquals("", bold.shownExtra(1), "an empty cell stays empty");
     }
 
     private static HudPanel tablePanel(boolean switchOn, boolean marked) {
@@ -186,20 +186,20 @@ class HudPanelBoldTest {
         assertEquals("", panel.shownExtra(0));
     }
 
-    // ---- Segmente: nur die Zahl ----
+    // ---- Segments: only the number ----
 
     @Test
     void aSegmentBoldensOnlyItsNumberAndTheTextStaysTheSame() {
         Segment dh = Segment.withNumber("DH: ", "4", " 14,29%", COLOUR);
-        assertEquals("DH: 4 14,29%", dh.text(), "der gespeicherte Text ist der alte");
+        assertEquals("DH: 4 14,29%", dh.text(), "the stored text is the old one");
         assertEquals("DH: 4 14,29%", dh.shown(false));
         assertEquals("DH: §l4§r 14,29%", dh.shown(true));
 
         Segment total = Segment.withNumber("Total: ", "5", "", COLOUR);
-        assertEquals("Total: §l5", total.shown(true), "am Ende braucht es kein Zuruecksetzen");
+        assertEquals("Total: §l5", total.shown(true), "at the end no reset is needed");
 
         Segment plain = new Segment("Sea", COLOUR);
-        assertEquals("Sea", plain.shown(true), "ein Stueck ohne Zahl bleibt, wie es ist");
+        assertEquals("Sea", plain.shown(true), "a piece without a number stays as it is");
     }
 
     @Test
@@ -209,7 +209,7 @@ class HudPanelBoldTest {
         HudPanel on = new HudPanel(true);
         on.segments(1.0f, List.of(Segment.withNumber("DH: ", "4", " 14,29%", COLOUR)));
 
-        // 12 Zeichen schlicht = 72; die eine fette Ziffer ist einen Punkt breiter
+        // 12 plain characters = 72; the one bold digit is one pixel wider
         assertEquals(72, off.contentWidth(FONT));
         assertEquals(73, on.contentWidth(FONT));
         assertEquals("DH: §l4§r 14,29%", on.shownPart(0, 0));
@@ -217,13 +217,13 @@ class HudPanelBoldTest {
 
     @Test
     void theOutlineOfASegmentKeepsTheResetThatEndsTheBold() {
-        // stripColours nimmt "§r" mit; ohne es liefe der Umriss hinter der Zahl fett weiter
+        // stripColours takes "§r" along; without it the outline behind the number would continue in bold
         assertEquals("DH: §l4§r 14,29%", HudPanel.outlineOfBold("DH: §l4§r 14,29%"));
         assertEquals("X§l4§r", HudPanel.outlineOfBold("§cX§l4§r"));
         assertEquals("", HudPanel.outlineOfBold(null));
     }
 
-    // ---- Zeilenarten ohne Wert-Spalte ----
+    // ---- Line types without a value column ----
 
     @Test
     void aMarkOnATextLineATitleOrABarChangesNothing() {
@@ -241,9 +241,9 @@ class HudPanelBoldTest {
 
         assertEquals(plain.contentWidth(FONT), marked.contentWidth(FONT));
         for (int row = 0; row < 4; row++) {
-            assertEquals(plain.shownValue(row), marked.shownValue(row), "Zeile " + row);
+            assertEquals(plain.shownValue(row), marked.shownValue(row), "row " + row);
         }
-        assertEquals("3/10", marked.shownValue(2), "der Wert eines Balkens ist 'x/y' und bleibt");
+        assertEquals("3/10", marked.shownValue(2), "the value of a bar is 'x/y' and stays");
     }
 
     @Test
@@ -255,7 +255,7 @@ class HudPanelBoldTest {
 
     @Test
     void theWidthIsMeasuredAgainAfterTheMark() {
-        // Erst messen, dann markieren: die Breite darf nicht stehen bleiben
+        // Measure first, then mark: the width must not stay the same
         HudPanel panel = new HudPanel(true);
         panel.pair("Total:", "1.5m", COLOUR, COLOUR);
         int before = panel.contentWidth(FONT);

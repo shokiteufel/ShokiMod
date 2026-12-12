@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (19.11.): Beim Treasure-Fischen gehen die Shards nicht in den Tracker. Hypixel meldet sie als "GOOD CATCH! You caught a
- * Stingray Shard x3!" (auch GREAT und OUTSTANDING), mit der Menge hinter dem Namen und manchmal einem Zähler "(2)".
+ * Report from the user (19.11.): when Treasure fishing, the shards do not go into the tracker. Hypixel reports them as "GOOD CATCH! You caught a
+ * Stingray Shard x3!" (also GREAT and OUTSTANDING), with the amount after the name and sometimes a counter "(2)".
  */
 class RareLootParserTreasureFishingTest {
 
@@ -66,7 +66,7 @@ class RareLootParserTreasureFishingTest {
 
     @Test
     void goodsThatAreNoHuntingShardsKeepTheirOwnId() {
-        // Prismarine und Earth Shard sind Waren mit Preis, keine Jagd-Shards (siehe auch die Sack-Meldung)
+        // Prismarine and Earth Shard are goods with a price, not hunting shards (see also the sack message)
         assertShard("TREASURE CATCH! You caught a Prismarine Shard x2!", "Prismarine Shard", 2, "PRISMARINE_SHARD");
         assertShard("GOOD CATCH! You caught an Earth Shard!", "Earth Shard", 1, "EARTH_SHARD");
         assertTrue(RareLootParser.parse("TREASURE CATCH! You caught a Prismarine Shard x2!").itemIdCandidates().stream()

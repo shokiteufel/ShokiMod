@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (18.11.): "wenn man in der Dark Auction etwas ersteigert, kommt das Item in den Tracker, was es nicht soll".
- * Dort fällt nichts: was ins Inventar kommt, ist gekauft oder aus dem Stash geholt - kein Fund, für keinen Hörer.
+ * User report (18.11.): "when you buy something at the Dark Auction, the item goes into the tracker, which it should not".
+ * Nothing drops there: whatever comes into the inventory was bought or taken from the stash - not a find, for no listener.
  */
 class ItemChangesKeinFundGebietTest {
 
@@ -63,13 +63,13 @@ class ItemChangesKeinFundGebietTest {
 
     @Test
     void whatComesInTheDarkAuctionReachesNobody() {
-        // Die Vorbedingungen des Kerns: Er läuft, und wir sind in SkyBlock. Sonst schwiege der Test, ohne dass die Regel etwas täte
-        // (eine Gegenprobe über einen anderen Ort geht hier nicht: dort fragt der Kern den Preis-Cache des Spiels, den es im Test nicht gibt)
-        assertTrue(FeatureGate.itemChanges(), "der Kern laeuft");
-        assertTrue(GameState.Server.isSkyblock(), "wir sind in SkyBlock");
+        // The preconditions of the core: it is running, and we are in SkyBlock. Otherwise the test would stay silent without the rule doing anything
+        // (a counter-check via a different location is not possible here: there the core asks the game's price cache, which does not exist in the test)
+        assertTrue(FeatureGate.itemChanges(), "the core is running");
+        assertTrue(GameState.Server.isSkyblock(), "we are in SkyBlock");
 
         GameState.Server.map = "Dark Auction";
         ItemChanges.report(Map.of("HOCUS_POCUS_CIPHER", 1), "inventory");
-        assertEquals(0, gehoert.size(), "das ersteigerte Stueck ist kein Fund");
+        assertEquals(0, gehoert.size(), "the item bought at auction is not a find");
     }
 }

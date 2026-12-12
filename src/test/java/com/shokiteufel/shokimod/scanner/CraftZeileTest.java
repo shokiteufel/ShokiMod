@@ -10,7 +10,7 @@ class CraftZeileTest {
 
     @Test
     void theRealSupercraftLineIsRead() {
-        // Mitschnitt Schiggy 09.11., 14:00:06
+        // Recording Schiggy 09.11., 14:00:06
         assertEquals(new Gecraftet("Whale Bait", 1298), CraftZeile.lesen("You Supercrafted Whale Bait x1,298!"));
     }
 

@@ -13,17 +13,17 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pet exp tooltip (2.9.7, Wunsch des Users: "eine Anzeige, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt"): die Daten des Pets, auf
- * welche Stufe die Anzeige zielt, die Zeilen und wo sie in die Beschreibung kommen.
+ * Pet exp tooltip (2.9.7, request of the user: "a display of how much EXP the pet has from Lvl 100, as soon as you hover over a pet and press Shift"): the pet's data, which
+ * level the display aims for, the lines and where they go in the description.
  */
 class PetExpTooltipTest {
 
-    /** Eine Tabelle, in der jede Stufe 10 kostet: bis Stufe 100 sind es 990, bis 200 sind es 1990 */
+    /** A table in which every level costs 10: up to level 100 it is 990, up to 200 it is 1990 */
     private static PetLevels.Table table(int maxLevel) {
         return new PetLevels.Table(Collections.nCopies(maxLevel - 1, 10), 0, maxLevel);
     }
 
-    // ------------------------------------------------------------------ petInfo lesen
+    // ------------------------------------------------------------------ reading petInfo
 
     @Test
     void artRarityAndExperienceAreReadFromPetInfo() {
@@ -48,16 +48,16 @@ class PetExpTooltipTest {
         assertNull(PetExpTooltip.parse("[1,2,3]"));
         assertNull(PetExpTooltip.parse("\"text\""));
         assertNull(PetExpTooltip.parse("{}"));
-        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"tier\":\"EPIC\"}"), "ohne Erfahrung");
-        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"exp\":5}"), "ohne Seltenheit");
-        assertNull(PetExpTooltip.parse("{\"tier\":\"EPIC\",\"exp\":5}"), "ohne Art");
-        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"tier\":\"EPIC\",\"exp\":-1}"), "keine negative Erfahrung");
+        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"tier\":\"EPIC\"}"), "without experience");
+        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"exp\":5}"), "without rarity");
+        assertNull(PetExpTooltip.parse("{\"tier\":\"EPIC\",\"exp\":5}"), "without type");
+        assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"tier\":\"EPIC\",\"exp\":-1}"), "no negative experience");
         assertNull(PetExpTooltip.parse("{\"type\":\"TIGER\",\"tier\":\"EPIC\",\"exp\":\"viel\"}"));
         assertNull(PetExpTooltip.parse("{\"type\":\"\",\"tier\":\"EPIC\",\"exp\":5}"));
         assertNull(PetExpTooltip.parse("{\"type\":{\"a\":1},\"tier\":\"EPIC\",\"exp\":5}"));
     }
 
-    // ------------------------------------------------------------------ auf welche Stufe die Anzeige zielt
+    // ------------------------------------------------------------------ which level the display aims for
 
     @Test
     void aPetBelowLevelOneHundredAimsAtOneHundred() {
@@ -70,17 +70,17 @@ class PetExpTooltipTest {
     @Test
     void aPetOnLevelOneHundredThatGoesNoFurtherAimsAtNothing() {
         PetLevels.Table t = table(100);
-        assertEquals(0, PetExpTooltip.goalLevel(990, t), "genau das Ziel: fertig");
-        assertEquals(0, PetExpTooltip.goalLevel(5_000, t), "mit Ueberschuss ebenso");
+        assertEquals(0, PetExpTooltip.goalLevel(990, t), "exactly the goal: done");
+        assertEquals(0, PetExpTooltip.goalLevel(5_000, t), "likewise with overflow");
     }
 
     @Test
     void aPetThatGoesToTwoHundredAimsAtOneHundredFirstAndTwoHundredAfterwards() {
         PetLevels.Table t = table(200);
         assertEquals(100, PetExpTooltip.goalLevel(100, t));
-        assertEquals(200, PetExpTooltip.goalLevel(990, t), "Stufe 100 erreicht: weiter zur 200");
+        assertEquals(200, PetExpTooltip.goalLevel(990, t), "level 100 reached: on to 200");
         assertEquals(200, PetExpTooltip.goalLevel(1_500, t));
-        assertEquals(0, PetExpTooltip.goalLevel(1_990, t), "Stufe 200 erreicht: fertig");
+        assertEquals(0, PetExpTooltip.goalLevel(1_990, t), "level 200 reached: done");
         assertEquals(0, PetExpTooltip.goalLevel(9_999, t));
     }
 
@@ -91,16 +91,16 @@ class PetExpTooltipTest {
         assertEquals(0, PetExpTooltip.goalLevel(790, t));
     }
 
-    // ------------------------------------------------------------------ Zahlen
+    // ------------------------------------------------------------------ numbers
 
     @Test
     void thePercentageIsRoundedDownAndNeverShowsAHundredBeforeTheGoal() {
         assertEquals("0.0%", PetExpTooltip.percent(0));
         assertEquals("48.7%", PetExpTooltip.percent(0.4876));
-        assertEquals("99.9%", PetExpTooltip.percent(0.99999), "knapp unter dem Ziel steht nicht 100.0%");
+        assertEquals("99.9%", PetExpTooltip.percent(0.99999), "just below the goal it does not say 100.0%");
         assertEquals("100.0%", PetExpTooltip.percent(1.0));
-        assertEquals("100.0%", PetExpTooltip.percent(2.5), "ueber dem Ziel gekappt");
-        assertEquals("0.0%", PetExpTooltip.percent(-0.3), "nie negativ");
+        assertEquals("100.0%", PetExpTooltip.percent(2.5), "capped above the goal");
+        assertEquals("0.0%", PetExpTooltip.percent(-0.3), "never negative");
     }
 
     @Test
@@ -121,7 +121,7 @@ class PetExpTooltipTest {
         assertEquals("1,000", PetExpTooltip.number(999.6), "gerundet");
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ lines
 
     @Test
     void theLinesShowTheProgressTheBarAndTheExperienceOutOfTheGoal() {
@@ -129,7 +129,7 @@ class PetExpTooltipTest {
         assertEquals(3, lines.size());
         assertEquals("§7Progress to Level 100: §e50.0%", lines.get(0));
         assertTrue(lines.get(1).endsWith(" §e12,676,615§6/§e25,353,230"), lines.get(1));
-        assertEquals(" ", lines.get(2), "eine leere Zeile dahinter");
+        assertEquals(" ", lines.get(2), "an empty line after it");
     }
 
     @Test
@@ -151,12 +151,12 @@ class PetExpTooltipTest {
         assertTrue(PetExpTooltip.linesFor(1, 200, 100).get(0).contains("Level 200"));
     }
 
-    // ------------------------------------------------------------------ wo die Zeilen hinkommen
+    // ------------------------------------------------------------------ where the lines go
 
     @Test
     void theyGoThreeLinesBehindProgressToLevel() {
         List<String> lines = List.of("[Lvl 87] Enderman", "Some stat", "", "Progress to Level 88: 63.3%", "bar 1,234/5,000", "", "Held item");
-        assertEquals(6, PetExpTooltip.insertIndex(lines), "hinter dem Balken und der leeren Zeile, vor dem Rest");
+        assertEquals(6, PetExpTooltip.insertIndex(lines), "after the bar and the empty line, before the rest");
     }
 
     @Test

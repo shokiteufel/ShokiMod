@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Quick search: welcher Ort es ist, und - was ohne Spiel prüfbar ist - ob es die Teile, auf denen die Knöpfe ruhen, in den echten Klassen von 26.3 und der Fabric-API noch genau
- * so gibt (Bauteil, Ereignis beim Aufbau eines Fensters, Menü des Spielers, Befehl senden).
+ * Quick search: which place it is, and - what can be checked without the game - whether the parts the buttons rest on still exist in exactly that form in the real classes of 26.3 and the Fabric API
+ * (component, event when a window is built, the player's menu, sending a command).
  */
 class QuickSearchTest {
 
@@ -49,13 +49,13 @@ class QuickSearchTest {
         }
     }
 
-    // ------------------------------------------------------------------ Ort
+    // ------------------------------------------------------------------ place
 
     @Test
     void theBazaarTitleNeedsTheBazaarSwitch() {
         withConfig(true, false, () -> {
             assertEquals(Place.BAZAAR, QuickSearch.placeOf("Bazaar ➜ Farming"));
-            assertNull(QuickSearch.placeOf("Co-op Auction House"), "der Schalter fuer das Auktionshaus ist aus");
+            assertNull(QuickSearch.placeOf("Co-op Auction House"), "the switch for the auction house is off");
         });
         withConfig(false, true, () -> assertNull(QuickSearch.placeOf("Bazaar ➜ Farming")));
     }
@@ -88,7 +88,7 @@ class QuickSearchTest {
         });
     }
 
-    // ------------------------------------------------------------------ das Bauteil
+    // ------------------------------------------------------------------ the component
 
     @Test
     void theWidgetBaseHasTheMethodsTheButtonOverrides() throws Exception {
@@ -98,7 +98,7 @@ class QuickSearchTest {
         Method click = AbstractWidget.class.getMethod("onClick", MouseButtonEvent.class, boolean.class);
         assertEquals(void.class, click.getReturnType());
         Method draw = AbstractWidget.class.getDeclaredMethod("extractWidgetRenderState", GuiGraphicsExtractor.class, int.class, int.class, float.class);
-        assertTrue(Modifier.isAbstract(draw.getModifiers()), "die Zeichnung ist Sache des Knopfes");
+        assertTrue(Modifier.isAbstract(draw.getModifiers()), "the drawing is the button's business");
         Method narration = AbstractWidget.class.getDeclaredMethod("updateWidgetNarration", NarrationElementOutput.class);
         assertTrue(Modifier.isAbstract(narration.getModifiers()));
         assertNotNull(AbstractWidget.class.getDeclaredMethod("defaultButtonNarrationText", NarrationElementOutput.class));
@@ -119,13 +119,13 @@ class QuickSearchTest {
         assertNotNull(QuickSearchButton.class.getDeclaredMethod("updateWidgetNarration", NarrationElementOutput.class));
     }
 
-    // ------------------------------------------------------------------ der Aufbau eines Fensters
+    // ------------------------------------------------------------------ the building of a window
 
     @Test
     void theFabricApiOffersTheEventAndTheWidgetList() throws Exception {
         assertNotNull(ScreenEvents.class.getField("AFTER_INIT"));
         Method widgets = Screens.class.getMethod("getWidgets", Screen.class);
-        assertEquals(List.class, widgets.getReturnType(), "die Liste, in die der Knopf kommt");
+        assertEquals(List.class, widgets.getReturnType(), "the list the button goes into");
     }
 
     @Test
@@ -133,7 +133,7 @@ class QuickSearchTest {
         assertNotNull(AbstractContainerScreen.class.getMethod("getMenu"));
         assertNotNull(Player.class.getField("containerMenu"));
         assertNotNull(Minecraft.class.getMethod("setScreenAndShow", Screen.class));
-        // Schließt das Fenster beim Server, tut es onClose (closeContainer); removed, das beim Wechsel des Fensters läuft, ist dort nicht überschrieben
+        // If the window closes on the server, onClose does it (closeContainer); removed, which runs when the window changes, is not overridden there
         assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("onClose"));
         assertNotNull(AbstractContainerScreen.class.getDeclaredMethod("removed"));
     }

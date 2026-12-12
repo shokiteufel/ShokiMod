@@ -15,16 +15,16 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Der Forge-Alarm über einen ganzen Ablauf (29.11.2026, Meldung des Users: "der Alert Forge klappt nicht, aber die Zeit scheint richtig zu funktionieren"): Ein Stück wird
- * eingelegt, die Zeit läuft in kleinen Schritten, die Tab-Liste zeigt sie so, wie Hypixel es tut (Minuten, unter einer Minute Sekunden, am Ende "Ready!"), und {@code faellige}
- * wird im Takt des Spiels gefragt - genau wie {@code ForgeAlert}. Gezählt wird, wie oft was gemeldet wird: einmal "gleich fertig", einmal "fertig".
+ * The Forge alarm over a whole run (29.11.2026, the user's report: "the Forge alert doesn't work, but the time seems to work correctly"): an item is
+ * put in, time runs in small steps, the tab list shows it the way Hypixel does (minutes, under a minute seconds, at the end "Ready!"), and {@code faellige}
+ * is asked at the pace of the game - exactly like {@code ForgeAlert}. What is counted is how often what gets reported: once "almost done", once "done".
  */
 class ForgeAlertSimulationTest {
 
     private static final long SEC = 1_000L;
     private static final long MIN = 60_000L;
     private static final long T0 = 1_000_000_000_000L;
-    /** Alle zehn Ticks, wie ForgeAlert */
+    /** Every ten ticks, like ForgeAlert */
     private static final long STEP = 500L;
 
     @BeforeEach
@@ -42,7 +42,7 @@ class ForgeAlertSimulationTest {
         return new Entry(n, Kind.RUNNING, item, ms, "");
     }
 
-    /** So zeigt der Tab die Restzeit: Minuten aufgerundet, unter einer Minute Sekunden aufgerundet, am Ende "Ready!" */
+    /** This is how the tab shows the remaining time: minutes rounded up, under a minute seconds rounded up, at the end "Ready!" */
     private static String tabText(long rest) {
         if (rest <= 0L) return "Ready!";
         if (rest < MIN) return ((rest + SEC - 1) / SEC) + "s";
@@ -56,13 +56,13 @@ class ForgeAlertSimulationTest {
         ForgeTracker.processSlots(ForgeTab.parse(lines), now);
     }
 
-    /** Zählt die Meldungen über den Ablauf: {gleich, fertig} */
+    /** Counts the messages over the run: {almost, done} */
     private static int[] run(long from, long to, long finishAt, boolean tabShows) {
         int soon = 0;
         int ready = 0;
         for (long now = from; now <= to; now += STEP) {
             if (tabShows) {
-                // Der Tab liefert seine Zeile, wenn sich die Anzeige ändert; sonst das Lebenszeichen
+                // The tab delivers its line when the display changes; otherwise the sign of life
                 tab(now, tabText(finishAt - now));
                 ForgeTracker.lebenszeichen(now);
             }
@@ -79,8 +79,8 @@ class ForgeAlertSimulationTest {
         long finishAt = T0 + 5 * MIN;
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 5 * MIN)), true, T0);
         int[] n = run(T0 + STEP, finishAt + 30 * SEC, finishAt, true);
-        assertEquals(1, n[0], "einmal gleich fertig");
-        assertEquals(1, n[1], "einmal fertig");
+        assertEquals(1, n[0], "once almost done");
+        assertEquals(1, n[1], "once done");
     }
 
     @Test
@@ -88,8 +88,8 @@ class ForgeAlertSimulationTest {
         long finishAt = T0 + 5 * MIN;
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 5 * MIN)), true, T0);
         int[] n = run(T0 + STEP, finishAt + 30 * SEC, finishAt, false);
-        assertEquals(1, n[0], "einmal gleich fertig");
-        assertEquals(1, n[1], "einmal fertig");
+        assertEquals(1, n[0], "once almost done");
+        assertEquals(1, n[1], "once done");
     }
 
     @Test
@@ -97,19 +97,19 @@ class ForgeAlertSimulationTest {
         long finishAt = T0 + 5 * MIN;
         tab(T0, tabText(5 * MIN));
         int[] n = run(T0 + STEP, finishAt + 30 * SEC, finishAt, true);
-        assertEquals(1, n[0], "einmal gleich fertig");
-        assertEquals(1, n[1], "einmal fertig");
+        assertEquals(1, n[0], "once almost done");
+        assertEquals(1, n[1], "once done");
     }
 
     @Test
     void tabOnlyThenLeavingTheMinesWarnsOnceAndSaysReadyOnce() {
         long finishAt = T0 + 5 * MIN;
         tab(T0, tabText(5 * MIN));
-        // Eine Minute im Tab, dann weg aus den Minen: nur noch die gemerkte Zeit
+        // One minute in the tab, then away from the mines: only the remembered time now
         int[] first = run(T0 + STEP, T0 + MIN, finishAt, true);
         int[] second = run(T0 + MIN + STEP, finishAt + 30 * SEC, finishAt, false);
-        assertEquals(1, first[0] + second[0], "einmal gleich fertig");
-        assertEquals(1, first[1] + second[1], "einmal fertig");
+        assertEquals(1, first[0] + second[0], "once almost done");
+        assertEquals(1, first[1] + second[1], "once done");
     }
 
     @Test
@@ -120,15 +120,15 @@ class ForgeAlertSimulationTest {
         assertEquals(1, first[0]);
         assertEquals(1, first[1]);
 
-        // Abgeholt (das Fenster zeigt den Platz leer) und dasselbe wieder eingelegt
+        // Collected (the window shows the slot empty) and the same thing put in again
         long t1 = finishAt + 40 * SEC;
         ForgeTracker.processWindow(List.of(new Entry(1, Kind.NONE, "", 0L, "")), true, t1);
         ForgeTracker.windowClosed();
         long second = t1 + 3 * MIN;
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 3 * MIN)), true, t1 + SEC);
         int[] again = run(t1 + SEC + STEP, second + 30 * SEC, second + SEC, true);
-        assertEquals(1, again[0], "das zweite Stueck warnt wieder");
-        assertEquals(1, again[1], "und meldet wieder fertig");
+        assertEquals(1, again[0], "the second item warns again");
+        assertEquals(1, again[1], "and reports done again");
     }
 
     @Test
@@ -138,24 +138,24 @@ class ForgeAlertSimulationTest {
         int[] first = run(T0 + STEP, finishAt + 20 * SEC, finishAt, true);
         assertEquals(1, first[1]);
 
-        // Das Fenster wird erst wieder geöffnet, wenn das nächste Stück schon läuft: Der Platz war nie "leer" zu sehen
+        // The window is only opened again when the next item is already running: the slot was never seen "empty"
         long t1 = finishAt + 5 * MIN;
-        // Das Fenster war zu und geht wieder auf (windowClosed): Ohne das hielte die Mod zwei gleiche Restzeiten nacheinander für dieselbe Beschreibung
+        // The window was closed and opens again (windowClosed): without this the mod would take two identical remaining times in a row for the same description
         ForgeTracker.windowClosed();
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 3 * MIN)), true, t1);
         int[] again = run(t1 + STEP, t1 + 3 * MIN + 30 * SEC, t1 + 3 * MIN, false);
-        assertEquals(1, again[0], "das neue Stueck warnt");
-        assertEquals(1, again[1], "und meldet fertig");
+        assertEquals(1, again[0], "the new item warns");
+        assertEquals(1, again[1], "and reports done");
     }
 
     @Test
     void aReadyPieceSeenFirstInTheTabAfterWalkingIntoTheMinesIsNotAnnouncedAgain() {
         long finishAt = T0 + 3 * MIN;
         ForgeTracker.processWindow(List.of(running(1, "Refined Diamond", 3 * MIN)), true, T0);
-        // Weg aus den Minen, das Stück wird fertig, die Meldung kommt über die gemerkte Zeit
+        // Away from the mines, the item finishes, the message comes via the remembered time
         int[] away = run(T0 + STEP, finishAt + 20 * SEC, finishAt, false);
         assertEquals(1, away[1]);
-        // Zurück in den Minen: Der Tab zeigt "Ready!" - das ist schon gemeldet
+        // Back in the mines: the tab shows "Ready!" - that has already been reported
         int[] back = run(finishAt + MIN, finishAt + MIN + 20 * SEC, finishAt, true);
         assertEquals(0, back[0] + back[1]);
     }

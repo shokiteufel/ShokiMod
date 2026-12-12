@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Was die Party-Liste von Skysofts Party Display übernommen hat (6.12.): "ist die Party bekannt?", wer die Verbindung verloren hat ("has disconnected, they have 5 minutes to rejoin" und "has
- * rejoined"), und die weiteren Zeilen, an denen eine Party endet.
+ * What the party list took over from Skysoft's Party Display (6.12.): "is the party known?", who has lost the connection ("has disconnected, they have 5 minutes to rejoin" and "has
+ * rejoined"), and the further lines at which a party ends.
  */
 class PartyRosterSkysoftTest {
 
@@ -23,11 +23,11 @@ class PartyRosterSkysoftTest {
         return r;
     }
 
-    // ---- bekannt oder unbekannt
+    // ---- known or unknown
 
     @Test
     void aFreshListKnowsNothing() {
-        assertFalse(new PartyRoster().isKnown(), "nichts gesehen: leer heisst nicht \"keine Party\"");
+        assertFalse(new PartyRoster().isKnown(), "nothing seen: empty does not mean \"no party\"");
     }
 
     @Test
@@ -54,7 +54,7 @@ class PartyRosterSkysoftTest {
 
     @Test
     void anotherOneJoiningTellsNothingAboutTheRest() {
-        // Wer in eine unbekannte Party kommt, kennt die anderen damit nicht
+        // Whoever joins an unknown party does not thereby know the others
         assertFalse(with("[VIP] Second joined the party.").isKnown());
     }
 
@@ -73,7 +73,7 @@ class PartyRosterSkysoftTest {
         assertFalse(r.inParty());
     }
 
-    // ---- wer die Verbindung verloren hat
+    // ---- who has lost the connection
 
     @Test
     void aMemberWhoLostTheConnectionStaysListedAsOffline() {
@@ -117,7 +117,7 @@ class PartyRosterSkysoftTest {
     void youLosingTheConnectionIsNotMarked() {
         PartyRoster r = with("[VIP] Second joined the party.", "Me has disconnected, they have 5 minutes to rejoin before they are removed from the party.");
         assertEquals(Set.of(), r.offline());
-        assertEquals(List.of("Second"), r.members(), "man selbst steht nie in der Liste");
+        assertEquals(List.of("Second"), r.members(), "you yourself are never in the list");
     }
 
     @Test
@@ -134,7 +134,7 @@ class PartyRosterSkysoftTest {
         assertFalse(PartyRoster.mightConcern("Some ordinary line"));
     }
 
-    // ---- weitere Zeilen, an denen eine Party endet (Skysoft: "You have been removed", "The party was disbanded ...")
+    // ---- further lines at which a party ends (Skysoft: "You have been removed", "The party was disbanded ...")
 
     @Test
     void beingRemovedEndsTheParty() {
@@ -152,7 +152,7 @@ class PartyRosterSkysoftTest {
         assertTrue(r.isKnown());
     }
 
-    // ---- die Antwort auf /party list erkennen
+    // ---- recognising the reply to /party list
 
     @Test
     void theLinesOfTheListAnswerAreRecognised() {

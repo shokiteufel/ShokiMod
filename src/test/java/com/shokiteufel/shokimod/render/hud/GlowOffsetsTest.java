@@ -8,20 +8,20 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Das Leuchten der HUD-Schrift zeichnet seinen Umriss seit 2.4.9 an vier statt acht Stellen. */
+/** Since 2.4.9 the glow of the HUD font draws its outline at four instead of eight spots. */
 class GlowOffsetsTest {
 
     @Test
     void theOutlineIsDrawnFourTimes() {
-        assertEquals(4, GlowOffsets.OFFSETS.length, "acht Durchgaenge kosteten bei einem grossen Panel die Haelfte der Spielzeit");
+        assertEquals(4, GlowOffsets.OFFSETS.length, "eight passes cost half of the frame time on a large panel");
     }
 
     @Test
     void everyOffsetIsOnePixelAwayAboveBelowLeftOrRight() {
         Set<String> seen = new HashSet<>();
         for (int[] o : GlowOffsets.OFFSETS) {
-            assertEquals(1, Math.abs(o[0]) + Math.abs(o[1]), "genau ein Bildpunkt, nur waagerecht oder senkrecht");
-            assertFalse(!seen.add(o[0] + "," + o[1]), "kein Versatz doppelt");
+            assertEquals(1, Math.abs(o[0]) + Math.abs(o[1]), "exactly one pixel, only horizontal or vertical");
+            assertFalse(!seen.add(o[0] + "," + o[1]), "no offset twice");
         }
     }
 

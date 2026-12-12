@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Search overlay: von Haus aus aus mit je drei Vorschlägen und Suchen, speichern und laden, und keine Funktion der 26.3-Umstellung */
+/** Search overlay: off by default with three suggestions and searches each, saving and loading, and not a feature of the 26.3 switchover */
 class ModConfigSearchOverlayTest {
 
     @Test
@@ -24,7 +24,7 @@ class ModConfigSearchOverlayTest {
         assertEquals(3, c.historyLength);
         assertTrue(c.bazaarHistory.isEmpty());
         assertTrue(c.auctionHistory.isEmpty());
-        assertFalse(FeatureGate.searchOverlay(), "die Frage in jedem Schild");
+        assertFalse(FeatureGate.searchOverlay(), "the check in every sign");
     }
 
     @Test
@@ -93,7 +93,7 @@ class ModConfigSearchOverlayTest {
     void theSuggestionsAndTheHistoryAreBroughtIntoTheRangeOnLoading() {
         ModConfig high = ModConfig.GSON.fromJson("{\"inventory\":{\"searchOverlay\":{\"maxSuggestions\":99,\"historyLength\":99}}}", ModConfig.class);
         ModConfig.repairInventory(high);
-        assertEquals(10, high.inventory.bazaarAuction.searchOverlay.maxSuggestions, "mehr passt nicht in das Fenster");
+        assertEquals(10, high.inventory.bazaarAuction.searchOverlay.maxSuggestions, "more does not fit in the window");
         assertEquals(10, high.inventory.bazaarAuction.searchOverlay.historyLength);
 
         ModConfig low = ModConfig.GSON.fromJson("{\"inventory\":{\"searchOverlay\":{\"maxSuggestions\":-4,\"historyLength\":-1}}}", ModConfig.class);
@@ -105,7 +105,7 @@ class ModConfigSearchOverlayTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.BazaarAuctionCategory.class.getField("searchOverlay");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Search overlay gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Search overlay does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -116,7 +116,7 @@ class ModConfigSearchOverlayTest {
             c.inventory.bazaarAuction.searchOverlay.enableBazaar = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.searchOverlay(), "mit dem 26.3-Schalter aus bleibt das Fenster an");
+            assertTrue(FeatureGate.searchOverlay(), "with the 26.3 switch off, the window stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.searchOverlay());
             c.inventory.bazaarAuction.searchOverlay.enableBazaar = false;

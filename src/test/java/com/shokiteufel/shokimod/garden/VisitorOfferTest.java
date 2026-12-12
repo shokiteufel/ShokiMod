@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Angebot eines Besuchers aus der Beschreibung des Knopfes "Accept Offer": Gegenstandszeilen (SkyHannis REGEX-TEST-Beispiele und die Schreibweisen
- * des Spiels), die Liste der verlangten Gegenstände, die Belohnungen, Copper und Garden Experience, "Click to give!" und das Schild des Besuchers.
+ * A visitor's offer from the description of the "Accept Offer" button: item lines (SkyHanni's REGEX-TEST examples and the game's
+ * spellings), the list of demanded items, the rewards, Copper and Garden Experience, "Click to give!" and the visitor's nameplate.
  */
 class VisitorOfferTest {
 
@@ -20,7 +20,7 @@ class VisitorOfferTest {
     void anAmountBehindTheName() {
         assertEquals(new VisitorOffer.ItemAmount("Enchanted Carrot", 3), VisitorOffer.parseItem("Enchanted Carrot x3"));
         assertEquals(new VisitorOffer.ItemAmount("Enchanted Cocoa Bean", 1280), VisitorOffer.parseItem("Enchanted Cocoa Bean x1,280"));
-        // Mit den Farbcodes, wie das Spiel die Zeile schreibt
+        // With the color codes, the way the game writes the line
         assertEquals(new VisitorOffer.ItemAmount("Enchanted Carrot", 3), VisitorOffer.parseItem("§aEnchanted Carrot §8x3"));
     }
 
@@ -43,7 +43,7 @@ class VisitorOfferTest {
 
     @Test
     void aBookLineIsTheEnchantment() {
-        // SkyHannis Umweg für 'Turbo Cacti I Book'
+        // SkyHanni's workaround for 'Turbo Cacti I Book'
         assertEquals(new VisitorOffer.ItemAmount("Turbo-Cacti I", 1), VisitorOffer.parseItem("Turbo-Cacti I Book"));
     }
 
@@ -60,8 +60,8 @@ class VisitorOfferTest {
                 "Overgrown Grass", "", "Click to give!");
         VisitorOffer.Parsed offer = VisitorOffer.parse(lore);
         assertEquals(Map.of("Enchanted Carrot", 3, "Cocoa Beans", 64), offer.required());
-        assertEquals(List.of("Enchanted Carrot", "Cocoa Beans"), List.copyOf(offer.required().keySet()), "in der Reihenfolge der Beschreibung");
-        assertEquals(List.of(new VisitorOffer.ItemAmount("Overgrown Grass", 1)), offer.rewards(), "Copper und Garden Experience sind keine Gegenstaende");
+        assertEquals(List.of("Enchanted Carrot", "Cocoa Beans"), List.copyOf(offer.required().keySet()), "in the order of the description");
+        assertEquals(List.of(new VisitorOffer.ItemAmount("Overgrown Grass", 1)), offer.rewards(), "Copper and Garden Experience are not items");
         assertEquals(20, offer.copper());
         assertEquals(15, offer.gardenExp());
         assertTrue(offer.hasCopper());
@@ -76,7 +76,7 @@ class VisitorOfferTest {
 
     @Test
     void aCharmedVisitorsCopperLineHasAHeartBehindIt() {
-        // WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤" - und das Herz steht auch hinter den Gegenständen
+        // WRAPPED-REGEX-TEST: " §8+§c150 Copper §d❤" - and the heart also appears after the items
         VisitorOffer.Parsed offer = VisitorOffer.parse(List.of("Items Required:", "Wheat x10", "", "Rewards:", "+150 Copper ❤", "Overgrown Grass ❤"));
         assertEquals(150, offer.copper());
         assertEquals(List.of(new VisitorOffer.ItemAmount("Overgrown Grass", 1)), offer.rewards());
@@ -106,7 +106,7 @@ class VisitorOfferTest {
         assertEquals(12, VisitorOffer.offersAccepted(sign));
         assertTrue(VisitorOffer.isInfoLore(List.of("a", "b", "c", "§7Offers Accepted: §a0")));
         assertEquals(0, VisitorOffer.offersAccepted(List.of("a", "b", "c", "§7Offers Accepted: §a0")));
-        assertFalse(VisitorOffer.isInfoLore(List.of("a", "b", "Offers Accepted: 12")), "drei Zeilen sind kein Schild");
+        assertFalse(VisitorOffer.isInfoLore(List.of("a", "b", "Offers Accepted: 12")), "three lines are not a nameplate");
         assertFalse(VisitorOffer.isInfoLore(List.of("a", "b", "c", "something else")));
         assertFalse(VisitorOffer.isInfoLore(null));
         assertEquals(-1, VisitorOffer.offersAccepted(List.of("a", "b", "c", "d")));

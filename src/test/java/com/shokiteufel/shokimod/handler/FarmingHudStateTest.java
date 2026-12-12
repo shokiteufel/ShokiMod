@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Farming HUD: was als Schlag zählt, und wann der Kasten steht */
+/** Farming HUD: what counts as a hit, and when the box is shown */
 class FarmingHudStateTest {
 
     private ModConfig savedConfig;
@@ -79,7 +79,7 @@ class FarmingHudStateTest {
 
     @Test
     void aBlockThatDoesNotCountDoesNotTakeTheSpotOfTheLastOne() {
-        // SkyHanni merkt sich den Ort erst nach den Prüfungen: ein junges Weizenfeld dazwischen ändert nichts
+        // SkyHanni only remembers the location after the checks: a young wheat field in between changes nothing
         assertTrue(FarmingHudState.countBreak("wheat", 7, 5L, 10_000L));
         assertFalse(FarmingHudState.countBreak("wheat", 0, 6L, 10_020L));
         assertFalse(FarmingHudState.countBreak("wheat", 7, 5L, 10_040L));
@@ -92,10 +92,10 @@ class FarmingHudStateTest {
         FarmingHudState.reset();
         assertEquals(0L, FarmingHudState.blocks());
         assertEquals(0.0, FarmingHudState.bps(10_000L));
-        assertTrue(FarmingHudState.countBreak("wheat", 7, 1L, 10_100L), "nach dem Vergessen zaehlt derselbe Block wieder");
+        assertTrue(FarmingHudState.countBreak("wheat", 7, 1L, 10_100L), "after forgetting, the same block counts again");
     }
 
-    // ------------------------------------------------------------------ wann der Kasten steht
+    // ------------------------------------------------------------------ when the box is shown
 
     @Test
     void outsideTheGardenTheBoxIsNeverActive() {
@@ -107,7 +107,7 @@ class FarmingHudStateTest {
     @Test
     void inTheGardenWithoutAToolAndWithoutABreakTheBoxStaysAway() {
         GameState.Server.map = "Garden";
-        assertTrue(ModConfig.INSTANCE.garden.farmingHud.onlyWithTool, "von Haus aus nur mit Werkzeug");
+        assertTrue(ModConfig.INSTANCE.garden.farmingHud.onlyWithTool, "by default only with a tool");
         assertFalse(FarmingHudState.activeNow(10_000L));
     }
 
@@ -117,7 +117,7 @@ class FarmingHudStateTest {
         FarmingHudState.countBreak("wheat", 7, 1L, 10_000L);
         assertTrue(FarmingHudState.activeNow(10_000L));
         assertTrue(FarmingHudState.activeNow(14_900L));
-        assertFalse(FarmingHudState.activeNow(15_000L), "fuenf Sekunden nach dem letzten Schlag ist er wieder weg");
+        assertFalse(FarmingHudState.activeNow(15_000L), "five seconds after the last hit it is gone again");
     }
 
     @Test

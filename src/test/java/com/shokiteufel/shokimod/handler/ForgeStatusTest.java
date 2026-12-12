@@ -12,7 +12,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** {@code /shoki forge}: Die Zeilen, die zeigen, was die Mod zur Forge weiß und ob die Warnung geprüft wird (29.11.2026) */
+/** {@code /shoki forge}: the lines that show what the mod knows about the forge and whether the warning is checked (29.11.2026) */
 class ForgeStatusTest {
 
     private static final long SEC = 1_000L;
@@ -32,7 +32,7 @@ class ForgeStatusTest {
         ForgeTracker.processWindow(List.of(new Entry(1, Kind.RUNNING, "Refined Diamond", restMs, "")), true, now);
     }
 
-    // ------------------------------------------------------------------ die Schalter
+    // ------------------------------------------------------------------ the switches
 
     @Test
     void theFirstLineShowsEverySwitchOfTheAlert() {
@@ -54,15 +54,15 @@ class ForgeStatusTest {
         ModConfig.INSTANCE.mining.forge.enabled = true;
         ModConfig.INSTANCE.mining.forge.alert = true;
         assertTrue(ForgeTracker.status(T0, true).get(1).startsWith("in SkyBlock=true, the alert is checked=true"));
-        assertTrue(ForgeTracker.status(T0, false).get(1).startsWith("in SkyBlock=false, the alert is checked=false"), "nicht in SkyBlock wird nicht geprueft");
+        assertTrue(ForgeTracker.status(T0, false).get(1).startsWith("in SkyBlock=false, the alert is checked=false"), "not checked when not in SkyBlock");
         ModConfig.INSTANCE.mining.forge.alert = false;
-        assertTrue(ForgeTracker.status(T0, true).get(1).startsWith("in SkyBlock=true, the alert is checked=false"), "Warnung aus: nicht geprueft");
+        assertTrue(ForgeTracker.status(T0, true).get(1).startsWith("in SkyBlock=true, the alert is checked=false"), "warning off: not checked");
         ModConfig.INSTANCE.mining.forge.alert = true;
         ModConfig.INSTANCE.mining.forge.enabled = false;
-        assertTrue(ForgeTracker.status(T0, true).get(1).contains("the alert is checked=false"), "die Forge ist aus: nicht geprueft");
+        assertTrue(ForgeTracker.status(T0, true).get(1).contains("the alert is checked=false"), "the forge is off: not checked");
     }
 
-    // ------------------------------------------------------------------ die Plätze
+    // ------------------------------------------------------------------ the slots
 
     @Test
     void nothingSeenYetSaysHowToFillIt() {
@@ -81,7 +81,7 @@ class ForgeStatusTest {
     @Test
     void aFinishedPieceShowsSinceWhenAndThatItWasAnnounced() {
         running(T0, 2 * MIN);
-        // Eine Minute nach dem Ende: gewarnt und gemeldet wird durch die Abfrage von fällige gesetzt
+        // One minute after the end: warned and reported is set by querying fällige
         ForgeTracker.faellige(T0 + 2 * MIN + 30 * SEC);
         List<String> lines = ForgeTracker.status(T0 + 3 * MIN + 30 * SEC, true);
         assertEquals("slot 1: Refined Diamond, ready since 1m 30s, warned=true, announced=true, exact=true", lines.get(2));
@@ -93,6 +93,6 @@ class ForgeStatusTest {
         List<String> lines = ForgeTracker.status(T0, true);
         assertEquals("slot 1: empty", lines.get(2));
         assertEquals("slot 2: locked", lines.get(3));
-        assertEquals(4, lines.size(), "ein Platz, den die Mod nie gesehen hat, steht nicht da");
+        assertEquals(4, lines.size(), "a slot the mod has never seen is not listed");
     }
 }

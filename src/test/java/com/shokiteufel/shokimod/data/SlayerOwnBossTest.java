@@ -10,7 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/** Höchstens ein Boss ist der eigene (2.13.19): Die Linie springt nicht mehr zum Boss eines anderen. */
+/** At most one boss is your own (2.13.19): the line no longer jumps to someone else's boss. */
 class SlayerOwnBossTest {
 
     private static final Candidate MINE = new Candidate(10, Owner.MINE, 100);
@@ -31,10 +31,10 @@ class SlayerOwnBossTest {
     void theOwnerLineAsOnTheScreenshot() {
         assertEquals("SchiggyMobil", SlayerBossTarget.owner("§bSchiggyMobil's §cSLAYER BOSS"));
         assertEquals("Chris", SlayerBossTarget.owner("Chris' SLAYER BOSS"));
-        assertNull(SlayerBossTarget.owner("SLAYER BOSS"), "ohne Namen");
+        assertNull(SlayerBossTarget.owner("SLAYER BOSS"), "without a name");
         assertNull(SlayerBossTarget.owner("SchiggyMobil's SLAYER MINIBOSS"));
         assertNull(SlayerBossTarget.owner("03:50"));
-        assertEquals("Player570", SlayerBossTarget.owner("Spawned by: Player570"), "die alte Zeile gilt weiter");
+        assertEquals("Player570", SlayerBossTarget.owner("Spawned by: Player570"), "the old line still counts");
     }
 
     @Test
@@ -47,24 +47,24 @@ class SlayerOwnBossTest {
 
     @Test
     void aBossOfSomeoneElseIsNeverMine() {
-        assertEquals(10, pick(true, OTHER, MINE), "auch wenn der fremde näher steht");
-        assertEquals(-1, pick(true, OTHER), "mein Schild ist gerade nicht da: lieber nichts");
-        assertEquals(10, pick(false, MINE), "mein Name genügt auch ohne Seitenleiste");
+        assertEquals(10, pick(true, OTHER, MINE), "even if the other one's is closer");
+        assertEquals(-1, pick(true, OTHER), "my nameplate is not there right now: better nothing");
+        assertEquals(10, pick(false, MINE), "my name is enough even without the sidebar");
     }
 
     @Test
     void myBossStaysChosenWhileItsLineRests() {
         assertEquals(10, pick(true, MINE, OTHER, NAMELESS_NEAR));
-        assertEquals(10, pick(true, new Candidate(10, Owner.UNKNOWN, 100), NAMELESS_NEAR), "die Besitzerzeile fehlt kurz");
-        assertEquals(-1, pick(true, NAMELESS_NEAR), "mein Schild steht noch, nur nicht in der Liste");
+        assertEquals(10, pick(true, new Candidate(10, Owner.UNKNOWN, 100), NAMELESS_NEAR), "the owner line is briefly missing");
+        assertEquals(-1, pick(true, NAMELESS_NEAR), "my nameplate is still there, just not in the list");
     }
 
     @Test
     void withoutAnyNameTheFirstChoiceHolds() {
         assertEquals(40, pick(true, NAMELESS_FAR));
-        assertEquals(40, pick(true, NAMELESS_NEAR, NAMELESS_FAR), "kein Sprung, wenn ein zweiter dazukommt");
-        assertEquals(-1, pick(false, NAMELESS_NEAR, NAMELESS_FAR), "ohne eigenen Boss laut Seitenleiste");
-        assertEquals(30, pick(true, NAMELESS_NEAR, NAMELESS_FAR), "neuer Kampf: der nächste");
+        assertEquals(40, pick(true, NAMELESS_NEAR, NAMELESS_FAR), "no jump when a second one is added");
+        assertEquals(-1, pick(false, NAMELESS_NEAR, NAMELESS_FAR), "without an own boss according to the sidebar");
+        assertEquals(30, pick(true, NAMELESS_NEAR, NAMELESS_FAR), "new fight: the nearest");
     }
 
     @Test

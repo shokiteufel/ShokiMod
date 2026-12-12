@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Yaw und Pitch für das Farming HUD: der Yaw wie bei SkyHanni auf -180 bis 180, feste Nachkommastellen */
+/** Yaw and pitch for the Farming HUD: the yaw as in SkyHanni from -180 to 180, fixed decimal places */
 class FarmingAnglesTest {
 
     @Test
@@ -21,7 +21,7 @@ class FarmingAnglesTest {
 
     @Test
     void exactly180StaysPlus180AndMinus180BecomesPlus180() {
-        // anders als Mth.wrapDegrees, das 180 zu -180 macht: SkyHanni rechnet so
+        // unlike Mth.wrapDegrees, which turns 180 into -180: SkyHanni calculates it this way
         assertEquals(180f, FarmingAngles.wrapYaw(180f), 1e-4f);
         assertEquals(180f, FarmingAngles.wrapYaw(-180f), 1e-4f);
         assertEquals(180f, FarmingAngles.wrapYaw(540f), 1e-4f);
@@ -40,7 +40,7 @@ class FarmingAnglesTest {
         assertEquals("0.00", FarmingAngles.format(-0.001f, 2));
         assertEquals("0", FarmingAngles.format(-0.4f, 0));
         assertEquals("0.00", FarmingAngles.format(-0.0f, 2));
-        assertEquals("-0.01", FarmingAngles.format(-0.01f, 2), "ein echter kleiner Wert behaelt sein Vorzeichen");
+        assertEquals("-0.01", FarmingAngles.format(-0.01f, 2), "a real small value keeps its sign");
     }
 
     @Test

@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Zeitkasten des Fire Veil: der Timer zeigt ihn auch ohne das Overlay, das Overlay behält seinen Weg über "Ability countdown" */
+/** The time box of the Fire Veil: the timer shows it even without the overlay, the overlay keeps its way via "Ability countdown" */
 class FireVeilTimerHudTest {
 
     @Test
@@ -26,7 +26,7 @@ class FireVeilTimerHudTest {
     @Test
     void theOldCountdownSwitchAloneShowsNothing() {
         assertFalse(FireVeilHud.timerOn(false, false, true),
-                "\"Ability countdown\" steht von Haus aus an: ohne Overlay darf das keinen Kasten erzeugen");
+                "\"Ability countdown\" is on by default: without the overlay this must not produce a box");
         assertFalse(FireVeilHud.timerOn(false, false, false));
     }
 
@@ -38,12 +38,12 @@ class FireVeilTimerHudTest {
             ModConfig.INSTANCE.iq.fireVeilTimer = true;
             FireVeil.reset();
             long now = 1_000_000L;
-            assertFalse(FireVeilHud.shownAt(now, false), "ohne Wurf kein Kasten");
+            assertFalse(FireVeilHud.shownAt(now, false), "no box without a cast");
             FireVeil.recordCast(now);
-            assertTrue(FireVeilHud.shownAt(now + 1_000L, false), "mitten im Zauber");
-            assertTrue(FireVeilHud.shownAt(now + 6_000L, false), "READY nach dem Ende");
-            assertFalse(FireVeilHud.shownAt(now + 8_000L, false), "danach weg");
-            assertTrue(FireVeilHud.shownAt(now + 8_000L, true), "im HUD-Editor immer da, sonst liesse er sich nie setzen");
+            assertTrue(FireVeilHud.shownAt(now + 1_000L, false), "in the middle of the spell");
+            assertTrue(FireVeilHud.shownAt(now + 6_000L, false), "READY after the end");
+            assertFalse(FireVeilHud.shownAt(now + 8_000L, false), "gone after that");
+            assertTrue(FireVeilHud.shownAt(now + 8_000L, true), "always there in the HUD editor, otherwise it could never be placed");
         } finally {
             FireVeil.reset();
             ModConfig.INSTANCE = saved;

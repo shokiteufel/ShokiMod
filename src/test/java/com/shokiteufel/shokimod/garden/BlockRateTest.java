@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** BPS für das Farming HUD: gleitendes Fenster, Auslauf nach dem Aufhören, Grenze 20 */
+/** BPS for the Farming HUD: sliding window, run-out after stopping, limit 20 */
 class BlockRateTest {
 
     private static BlockRate steady(int hitsPerSecond, long fromMs, long toMs) {
@@ -24,7 +24,7 @@ class BlockRateTest {
     void oneHitIsNotAThousandBlocksPerSecond() {
         BlockRate rate = new BlockRate();
         rate.record(10_000L);
-        // mindestens eine Sekunde im Nenner: ein einzelner Schlag zeigt 1, nicht 1000
+        // at least one second in the denominator: a single hit shows 1, not 1000
         assertEquals(1.0, rate.perSecond(10_000L), 1e-9);
     }
 
@@ -37,7 +37,7 @@ class BlockRateTest {
     @Test
     void theRampUpCountsFromTheFirstHitOfTheRun() {
         BlockRate rate = steady(10, 0, 3000);
-        // drei Sekunden gelaufen: 30 Schläge durch 3 Sekunden, nicht durch das ganze Fenster von fünf
+        // ran for three seconds: 30 hits divided by 3 seconds, not by the whole window of five
         assertEquals(10.0, rate.perSecond(3000L), 0.5);
     }
 
@@ -48,9 +48,9 @@ class BlockRateTest {
         double later = rate.perSecond(12_500L);
         double muchLater = rate.perSecond(14_000L);
         assertTrue(later < atStop, "laeuft zurueck");
-        assertTrue(later > 0.0, "noch nicht null: es liegen noch Schlaege im Fenster");
+        assertTrue(later > 0.0, "not zero yet: there are still hits in the window");
         assertTrue(muchLater < later);
-        assertEquals(0.0, rate.perSecond(15_001L), "ein ganzes Fenster danach ist nichts mehr da");
+        assertEquals(0.0, rate.perSecond(15_001L), "a whole window later nothing is there anymore");
     }
 
     @Test
@@ -64,7 +64,7 @@ class BlockRateTest {
     void aNewRunStartsAfterAPause() {
         BlockRate rate = steady(10, 0, 1000);
         rate.record(30_000L);
-        // die alte Runde ist vorbei: der eine Schlag zählt wie ein erster
+        // the old round is over: the one hit counts like a first one
         assertEquals(1.0, rate.perSecond(30_000L), 1e-9);
     }
 
@@ -76,7 +76,7 @@ class BlockRateTest {
         rate.window(2000L);
         assertEquals(2000L, rate.window());
         for (long t = 0; t < 4000; t += 100) rate.record(t);
-        // nur die Schläge der letzten zwei Sekunden liegen im Fenster: 2000 bis 3900 sind zwanzig
+        // only the hits of the last two seconds are in the window: 2000 to 3900 are twenty
         assertEquals(20, rate.count(3999L));
     }
 
@@ -93,7 +93,7 @@ class BlockRateTest {
         BlockRate rate = new BlockRate();
         for (long t = 0; t < 500; t++) rate.record(t);
         assertEquals(500, rate.count(500L));
-        // und die Reihenfolge bleibt: nach einem Fenster fallen sie von vorn heraus
+        // and the order remains: after one window they drop out from the front
         assertEquals(0, rate.count(500L + rate.window()));
     }
 }

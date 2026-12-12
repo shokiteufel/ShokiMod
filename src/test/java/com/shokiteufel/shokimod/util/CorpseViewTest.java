@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Das Fenster des Corpse trackers mit vier Reitern (29.11.2026, Wunsch des Users: "bei /shoki corpsetracker soll sich ein extra Fenster öffnen mit dem Loot mit 4 Tabs
- * All - Vanguard - Lapis - Tungsten / Umber"): welche Leichen in welchen Reiter gehören, die Summen je Reiter, die Zeilen und die Texte.
+ * The window of the Corpse tracker with four tabs (29.11.2026, user request: "with /shoki corpsetracker an extra window should open with the loot with 4 tabs
+ * All - Vanguard - Lapis - Tungsten / Umber"): which corpses belong in which tab, the sums per tab, the lines and the texts.
  */
 class CorpseViewTest {
 
@@ -66,7 +66,7 @@ class CorpseViewTest {
         return new Corpse("VANGUARD", T0 + 3, List.of(rewards), "SKELETON_KEY", 200_000.0, false);
     }
 
-    /** Vier Leichen, eine je Sorte */
+    /** Four corpses, one of each type */
     private void fill() {
         CorpseLedger.add(c, umber(onyx(3), glacite(20)));
         CorpseLedger.add(c, tungsten(glacite(10)));
@@ -78,7 +78,7 @@ class CorpseViewTest {
         return v.lines().stream().map(Line::name).toList();
     }
 
-    // ------------------------------------------------------------------ die Reiter
+    // ------------------------------------------------------------------ the tabs
 
     @Test
     void thereAreFourTabsInTheOrderTheUserNamedThem() {
@@ -94,21 +94,21 @@ class CorpseViewTest {
         assertTrue(Tab.ALL.showsAll());
         assertEquals(List.of("VANGUARD"), Tab.VANGUARD.types());
         assertEquals(List.of("LAPIS"), Tab.LAPIS.types());
-        assertEquals(List.of("TUNGSTEN", "UMBER"), Tab.TUNGSTEN_UMBER.types(), "ein Reiter fuer beide Sorten");
+        assertEquals(List.of("TUNGSTEN", "UMBER"), Tab.TUNGSTEN_UMBER.types(), "one tab for both types");
         assertFalse(Tab.LAPIS.showsAll());
     }
 
-    // ------------------------------------------------------------------ Summen je Reiter
+    // ------------------------------------------------------------------ Sums per tab
 
     @Test
     void theAllTabShowsEverythingTheTrackerCounted() {
         fill();
         View v = CorpseView.build(c, Tab.ALL);
         assertEquals(4, v.corpses());
-        assertEquals(3, v.keysUsed(), "Umber, Tungsten und Vanguard brauchen einen Schluessel, Lapis keinen");
+        assertEquals(3, v.keysUsed(), "Umber, Tungsten and Vanguard need a key, Lapis none");
         assertEquals(4_200_000.0, v.keysCost(), 1e-6);
         assertEquals(2_070_000.0, v.itemsValue(), 1e-6);
-        assertEquals(-2_130_000.0, v.profit(), 1e-6, "Beute minus Schluessel");
+        assertEquals(-2_130_000.0, v.profit(), 1e-6, "loot minus keys");
         assertEquals(0, v.older());
     }
 
@@ -122,7 +122,7 @@ class CorpseViewTest {
         assertEquals(500_000.0, v.itemsValue(), 1e-6);
         assertEquals(300_000.0, v.profit(), 1e-6);
         assertEquals(List.of("Flawless Onyx Gemstone"), names(v));
-        assertEquals(1, v.lines().get(0).amount(), "nur der Onyx dieser einen Leiche, nicht die drei der Umber-Leiche");
+        assertEquals(1, v.lines().get(0).amount(), "only the Onyx of this one corpse, not the three of the Umber corpse");
     }
 
     @Test
@@ -130,7 +130,7 @@ class CorpseViewTest {
         fill();
         View v = CorpseView.build(c, Tab.LAPIS);
         assertEquals(1, v.corpses());
-        assertEquals(0, v.keysUsed(), "Lapis braucht keinen Schluessel");
+        assertEquals(0, v.keysUsed(), "Lapis needs no key");
         assertEquals(0.0, v.keysCost(), 1e-6);
         assertEquals(10_000.0, v.itemsValue(), 1e-6);
         assertEquals(10_000.0, v.profit(), 1e-6);
@@ -143,7 +143,7 @@ class CorpseViewTest {
         View v = CorpseView.build(c, Tab.TUNGSTEN_UMBER);
         assertEquals(2, v.corpses());
         assertEquals(2, v.keysUsed());
-        assertEquals(4_000_000.0, v.keysCost(), 1e-6, "3 Mio Umber Key plus 1 Mio Tungsten Key");
+        assertEquals(4_000_000.0, v.keysCost(), 1e-6, "3 million Umber Key plus 1 million Tungsten Key");
         assertEquals(1_560_000.0, v.itemsValue(), 1e-6);
         assertEquals(-2_440_000.0, v.profit(), 1e-6);
     }
@@ -154,7 +154,7 @@ class CorpseViewTest {
         View v = CorpseView.build(c, Tab.TUNGSTEN_UMBER);
         assertEquals(List.of("Flawless Onyx Gemstone", "Enchanted Glacite"), names(v));
         Line glacite = v.lines().get(1);
-        assertEquals(30, glacite.amount(), "20 aus der Umber-Leiche und 10 aus der Tungsten-Leiche");
+        assertEquals(30, glacite.amount(), "20 from the Umber corpse and 10 from the Tungsten corpse");
         assertEquals(60_000.0, glacite.value(), 1e-6);
         assertEquals("x30", glacite.amountText());
     }
@@ -190,7 +190,7 @@ class CorpseViewTest {
         assertEquals(3, CorpseView.corpseCount(c, Tab.TUNGSTEN_UMBER));
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
     @Test
     void theMostValuableWareComesFirst() {
@@ -209,8 +209,8 @@ class CorpseViewTest {
     void powderAndCrystalsShowNoWorthAndNoWarning() {
         CorpseLedger.add(c, lapis(powder(100), new Reward("Opal Crystal", "", 2, 0.0)));
         for (Line line : CorpseView.build(c, Tab.LAPIS).lines()) {
-            assertEquals("", line.valueText(), line.name() + ": nie ein Preis, also kein Text");
-            assertFalse(line.noPrice(), line.name() + ": keine Luecke");
+            assertEquals("", line.valueText(), line.name() + ": never a price, so no text");
+            assertFalse(line.noPrice(), line.name() + ": no gap");
         }
     }
 
@@ -227,19 +227,19 @@ class CorpseViewTest {
     void theTextsOfALineAreReadyToDraw() {
         CorpseLedger.add(c, lapis(new Reward("Enchanted Glacite", "ENCHANTED_GLACITE", 1_500, 2_000.0)));
         Line line = CorpseView.build(c, Tab.LAPIS).lines().get(0);
-        assertEquals("x1,500", line.amountText(), "Tausendertrenner, wie in der Liste im Chat");
+        assertEquals("x1,500", line.amountText(), "thousands separator, as in the list in chat");
         assertEquals("3m", line.valueText());
     }
 
-    // ------------------------------------------------------------------ Leichen von vor den Reitern
+    // ------------------------------------------------------------------ Corpses from before the tabs
 
     @Test
     void corpsesFromBeforeTheTabsAreOnlyInTheAllTabAndTheNoteSaysSo() {
         fill();
-        // Eine Datei von vorher: die Summen stehen da, der Stand je Sorte fehlt
+        // A file from before: the sums are there, the state per type is missing
         c.byType.clear();
         assertEquals(4, CorpseView.build(c, Tab.ALL).corpses());
-        assertEquals(0, CorpseView.build(c, Tab.ALL).older(), "im Reiter All ist nichts aelter");
+        assertEquals(0, CorpseView.build(c, Tab.ALL).older(), "in the All tab nothing is older");
         View lapis = CorpseView.build(c, Tab.LAPIS);
         assertEquals(0, lapis.corpses());
         assertEquals(4, lapis.older());
@@ -258,7 +258,7 @@ class CorpseViewTest {
         assertEquals(4, lapis.older());
     }
 
-    // ------------------------------------------------------------------ Schlüssel gerettet
+    // ------------------------------------------------------------------ Keys saved
 
     @Test
     void aSavedKeyCountsAsSavedInTheTab() {
@@ -280,11 +280,11 @@ class CorpseViewTest {
         assertEquals(0, v.keysUsed());
         assertEquals(1, v.keysSaved());
         assertEquals(0.0, v.keysCost(), 1e-6);
-        assertEquals(CorpseView.build(c, Tab.ALL).keysCost(), v.keysCost(), 1e-6, "der Reiter und die Summe sagen dasselbe");
+        assertEquals(CorpseView.build(c, Tab.ALL).keysCost(), v.keysCost(), 1e-6, "the tab and the sum say the same");
         assertEquals(CorpseView.build(c, Tab.ALL).keysSaved(), v.keysSaved());
     }
 
-    // ------------------------------------------------------------------ Texte
+    // ------------------------------------------------------------------ Texts
 
     @Test
     void theHeadlineNamesCorpsesKeysAndTheCostOfTheKeys() {
@@ -326,7 +326,7 @@ class CorpseViewTest {
         assertTrue(CorpseView.notes(CorpseView.build(c, Tab.ALL)).isEmpty());
     }
 
-    // ------------------------------------------------------------------ leer
+    // ------------------------------------------------------------------ empty
 
     @Test
     void anEmptyTrackerGivesEmptyTabs() {

@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3): wer in der Party ist, aus den Zeilen von Hypixel. Die Beispiele sind SkyHannis REGEX-TEST-Zeilen ohne Farbcodes. */
+/** Chat (part 3): who is in the party, from Hypixel's lines. The examples are SkyHanni's REGEX-TEST lines without colour codes. */
 class PartyRosterTest {
 
     private static final String SELF = "Me";
@@ -43,7 +43,7 @@ class PartyRosterTest {
         PartyRoster r = with("You'll be partying with: [VIP] FungalBeatle550");
         assertEquals(List.of("FungalBeatle550"), r.members());
         r.onLine("You'll be partying with: [MVP+] Alpha, Beta, [VIP+] Me", SELF);
-        assertEquals(List.of("FungalBeatle550", "Alpha", "Beta"), r.members(), "der eigene Name steht nie in der Liste");
+        assertEquals(List.of("FungalBeatle550", "Alpha", "Beta"), r.members(), "your own name is never in the list");
     }
 
     @Test
@@ -68,7 +68,7 @@ class PartyRosterTest {
         assertEquals(List.of("CalMWolfs"), r.members());
         r.onLine("The party was transferred to [MVP+] Throwpo by [MVP+] CalMWolfs", SELF);
         assertEquals("Throwpo", r.leader());
-        assertEquals(List.of("CalMWolfs"), r.members(), "eine Uebergabe aendert die Mitglieder nicht");
+        assertEquals(List.of("CalMWolfs"), r.members(), "a handover does not change the members");
     }
 
     @Test

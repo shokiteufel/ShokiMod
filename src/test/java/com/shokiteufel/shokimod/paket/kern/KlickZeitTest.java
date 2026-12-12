@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Ein Klick gilt als Beleg, solange er im Paketfenster oder in der Zeit liegt. Der Fall aus dem Mitschnitt vom 12.11. (Schiggy, Glacite Mineshaft):
- * Klick im Bazaar-Menü (Fenster 3, Platz 16) um 17:37:47.112, das Fenster 4 geöffnet und wieder geschlossen, um 17:37:47.590 liegen 10 Plasma
- * aus dem Sack im Inventar (Container 0, Platz 11) - 0,48 s und 344 Pakete nach dem Klick. Das Paketfenster (78) war zu eng, das Plasma kam als Fund.
+ * A click counts as evidence as long as it is within the packet window or within the time. The case from the recording of 12.11. (Schiggy, Glacite Mineshaft):
+ * click in the Bazaar menu (window 3, slot 16) at 17:37:47.112, window 4 opened and closed again, at 17:37:47.590 there are 10 Plasma
+ * from the sack in the inventory (container 0, slot 11) - 0.48 s and 344 packets after the click. The packet window (78) was too narrow, the Plasma came as a find.
  */
 class KlickZeitTest {
     private static final long MS = 1_000_000L;
@@ -44,14 +44,14 @@ class KlickZeitTest {
         return new ArrayList<>(Collections.nCopies(n, Stapel.LEER));
     }
 
-    /** Container 0 leer als Ausgangsstand */
+    /** Container 0 empty as the starting state */
     private void ausgang() {
         kern.bei(new Ereignis.Welt(1L));
         kern.bei(new Ereignis.Inhalt(2L, 0, leer(Kern.PLAETZE)));
         zugaenge.clear();
     }
 
-    /** Fenster 3 offen und geladen, ein Klick darin, dann Fenster 4 auf und zu - wie im Mitschnitt; die Zeit steht danach bei {@code t0} */
+    /** Window 3 open and loaded, one click in it, then window 4 open and closed - as in the recording; the time is then at {@code t0} */
     private void klickImBazaar(long t0) {
         kern.uhr(t0 - 700 * MS);
         kern.bei(new Ereignis.MenueAuf(33_504L, 3, "Bazaar"));
@@ -64,7 +64,7 @@ class KlickZeitTest {
     }
 
     private Zugang einziger() {
-        assertEquals(1, zugaenge.size(), () -> "erwartet genau einen Zugang: " + zugaenge);
+        assertEquals(1, zugaenge.size(), () -> "expected exactly one addition: " + zugaenge);
         return zugaenge.get(0);
     }
 
@@ -78,8 +78,8 @@ class KlickZeitTest {
 
         Zugang z = einziger();
         assertEquals(Ursache.KLICK_ANTWORT, z.ursache());
-        assertTrue(z.beleg().contains("344 Pakete davor") && z.beleg().contains("ms"), z.beleg());
-        assertFalse(FundRegel.istFund(z), "aus dem Sack geholt ist kein Fund");
+        assertTrue(z.beleg().contains("344 packets before") && z.beleg().contains("ms"), z.beleg());
+        assertFalse(FundRegel.istFund(z), "fetched from the sack is not a find");
     }
 
     @Test
@@ -91,15 +91,15 @@ class KlickZeitTest {
         kern.bei(new Ereignis.Platz(36_000L, 0, 11, plasma(10)));
 
         Zugang z = einziger();
-        // 478 ms + 1000 ms nach dem Klick = 1,48 s > 1 s
+        // 478 ms + 1000 ms after the click = 1.48 s > 1 s
         assertEquals(Ursache.UNBEKANNT, z.ursache());
-        assertTrue(FundRegel.istFund(z), "ohne Beleg bleibt es ein Fund, wie bisher");
+        assertTrue(FundRegel.istFund(z), "without evidence it remains a find, as before");
     }
 
     @Test
     void withoutAClockOnlyThePacketWindowCounts() {
         ausgang();
-        // keine Uhr (jetzt = 0): wie vor der Änderung
+        // no clock (now = 0): as before the change
         kern.bei(new Ereignis.MenueAuf(33_504L, 3, "Bazaar"));
         kern.bei(new Ereignis.Inhalt(33_698L, 3, leer(90)));
         kern.bei(new Ereignis.Klick(34_078L, 3, 16, "PICKUP", Map.of(16, Kurz.LEER), Kurz.LEER));
@@ -114,11 +114,11 @@ class KlickZeitTest {
         kern.bei(new Ereignis.MenueAuf(33_504L, 3, "Bazaar"));
         kern.bei(new Ereignis.Inhalt(33_698L, 3, leer(90)));
         kern.bei(new Ereignis.Klick(34_078L, 3, 16, "PICKUP", Map.of(16, Kurz.LEER), Kurz.LEER));
-        // Das Menü bleibt offen: der Klick steht noch, die Ankunft trägt die Nummer des Fensters
+        // The menu stays open: the click still stands, the arrival carries the window's number
         kern.bei(new Ereignis.Platz(34_120L, 0, 11, plasma(10)));
         Zugang z = einziger();
         assertEquals(Ursache.KLICK_ANTWORT, z.ursache());
-        assertTrue(z.beleg().contains("42 Pakete davor") && !z.beleg().contains("ms"), z.beleg());
+        assertTrue(z.beleg().contains("42 packets before") && !z.beleg().contains("ms"), z.beleg());
     }
 
     @Test

@@ -40,10 +40,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Der ganze Weg mit echten Bytes: die Pakete aus dem Mitschnitt vom 08.11. (Tab-Liste: Anzeigename von "Area: ..." und "Server: ...",
- * so wie Hypixel sie schickt, mit mehreren Textteilen) gehen durch den Abgriff in den Tab-Zustand und von dort in den
- * {@link LocationScanner}; am Ende steht das Gebiet in {@code GameState.Server}. Die Folgen eines Gebietswechsels (Tracker, Konfiguration)
- * sind durch eine Aufzeichnung ersetzt.
+ * The whole path with real bytes: the packets from the capture of 08.11. (tab list: display name of "Area: ..." and "Server: ...",
+ * just as Hypixel sends them, with several text parts) go through the tap into the tab state and from there into the
+ * {@link LocationScanner}; at the end the area is in {@code GameState.Server}. The consequences of an area change (tracker, configuration)
+ * are replaced by a recording.
  */
 class StandortPaketTest {
     private final List<String> wechsel = new ArrayList<>();
@@ -99,7 +99,7 @@ class StandortPaketTest {
         return aus;
     }
 
-    /** Erwartete Texte in derselben Reihenfolge, aus der Klartext-Fassung desselben Mitschnitts. */
+    /** Expected texts in the same order, from the plain-text version of the same capture. */
     private static List<List<String>> texte() throws IOException {
         List<List<String>> aus = new ArrayList<>();
         List<String> aktuell = new ArrayList<>();
@@ -121,12 +121,12 @@ class StandortPaketTest {
         return aus;
     }
 
-    /** Das Paket so, wie der Client es aus den Bytes liest: Paketkennung weg, dann der Inhalt. */
+    /** The packet the way the client reads it from the bytes: packet ID removed, then the content. */
     private static Packet<?> lesen(byte[] roh) {
         RegistryFriendlyByteBuf puffer = new RegistryFriendlyByteBuf(Unpooled.wrappedBuffer(roh), RegistryAccess.EMPTY);
         puffer.readVarInt();
         Packet<?> paket = ClientboundPlayerInfoUpdatePacket.STREAM_CODEC.decode(puffer);
-        assertEquals(0, puffer.readableBytes(), "das ganze Paket gelesen");
+        assertEquals(0, puffer.readableBytes(), "the whole packet was read");
         return paket;
     }
 
@@ -146,7 +146,7 @@ class StandortPaketTest {
             GameState.Server.reset();
             wechsel.clear();
             List<Roh> pakete = sitzungen.get(s);
-            assertEquals(texte.get(s).size(), pakete.size(), "gleich viele Pakete wie Textzeilen");
+            assertEquals(texte.get(s).size(), pakete.size(), "as many packets as text lines");
             Set<UUID> bekannt = new HashSet<>();
             List<String> erwarteteGebiete = new ArrayList<>();
             for (int i = 0; i < pakete.size(); i++) {
@@ -159,16 +159,16 @@ class StandortPaketTest {
                 String text = texte.get(s).get(i).trim();
                 if (r.art() == 'A') {
                     String gebiet = text.substring("Area:".length()).trim();
-                    assertEquals(gebiet, GameState.Server.map, "Gebiet nach Paket " + i);
+                    assertEquals(gebiet, GameState.Server.map, "area after packet " + i);
                     if (erwarteteGebiete.isEmpty() || !erwarteteGebiete.get(erwarteteGebiete.size() - 1).equals(gebiet)) {
                         erwarteteGebiete.add(gebiet);
                     }
                 } else {
-                    assertEquals(text.substring("Server:".length()).trim(), GameState.Server.id, "Server nach Paket " + i);
+                    assertEquals(text.substring("Server:".length()).trim(), GameState.Server.id, "server after packet " + i);
                 }
                 geprueft++;
             }
-            // Die Folgen eines Gebietswechsels kamen genau bei den echten Wechseln (Wiederholungen derselben Zeile ändern nichts)
+            // The consequences of an area change came exactly at the real changes (repetitions of the same line change nothing)
             List<String> gemeldeteZiele = new ArrayList<>();
             for (String w : wechsel) {
                 gemeldeteZiele.add(w.substring(w.indexOf(" -> ") + 4));
@@ -181,7 +181,7 @@ class StandortPaketTest {
             }
             assertEquals(erwarteteGebiete, ziele);
         }
-        assertTrue(geprueft >= 50, "mindestens 50 echte Pakete geprueft: " + geprueft);
+        assertTrue(geprueft >= 50, "at least 50 real packets checked: " + geprueft);
     }
 
     @Test
@@ -195,7 +195,7 @@ class StandortPaketTest {
         int folgenNachErstem = wechsel.size();
         ein(lesen(gebiet.bytes()));
         assertEquals(erstes, GameState.Server.map);
-        assertEquals(folgenNachErstem, wechsel.size(), "kein zweiter Wechsel");
+        assertEquals(folgenNachErstem, wechsel.size(), "no second change");
         assertFalse("Unknown".equals(GameState.Server.map));
     }
 
@@ -204,13 +204,13 @@ class StandortPaketTest {
         Roh gebiet = sitzungen().get(1).stream().filter(r -> r.art() == 'A').findFirst().orElseThrow();
         PaketZustaende.tabListe().hinzufuegen(gebiet.id(), "widget");
         PaketZustaende.tabListe().gelistet(gebiet.id(), true);
-        assertFalse(LocationScanner.tabPaketGesehen(), "vor dem ersten Paket tastet die Abtastung ab");
+        assertFalse(LocationScanner.tabPaketGesehen(), "before the first packet the polling does the sampling");
         ein(lesen(gebiet.bytes()));
-        assertTrue(LocationScanner.tabPaketGesehen(), "ein Paket hat den Standort geliefert");
+        assertTrue(LocationScanner.tabPaketGesehen(), "a packet has delivered the location");
 
-        LocationScanner.weltGewechselt(false);   // ein Respawn in derselben Welt ändert nichts
+        LocationScanner.weltGewechselt(false);   // a respawn in the same world changes nothing
         assertTrue(LocationScanner.tabPaketGesehen());
-        LocationScanner.weltGewechselt(true);    // eine neue Welt: bis zum nächsten Paket wieder die Abtastung
+        LocationScanner.weltGewechselt(true);    // a new world: polling again until the next packet
         assertFalse(LocationScanner.tabPaketGesehen());
         assertFalse(LocationScanner.titelPaketGesehen());
     }
@@ -228,7 +228,7 @@ class StandortPaketTest {
 
     @Test
     void anUnknownEntryIsIgnored() throws IOException {
-        // Ein Anzeigename für einen Eintrag, den der Zustand nicht kennt, ändert den Standort nicht
+        // A display name for an entry the state does not know does not change the location
         Roh gebiet = sitzungen().get(1).stream().filter(r -> r.art() == 'A').findFirst().orElseThrow();
         ein(lesen(gebiet.bytes()));
         assertEquals("Unknown", GameState.Server.map);
@@ -244,7 +244,7 @@ class StandortPaketTest {
         assertEquals("SKYBLOCK", GameState.Server.gametype);
         assertTrue(GameState.Server.isSkyblock());
 
-        // Fällt die Seitenleiste weg (Weltwechsel), bleibt der letzte Wert stehen
+        // If the sidebar disappears (world change), the last value stays
         ein(new ClientboundSetDisplayObjectivePacket(DisplaySlot.SIDEBAR, null));
         assertEquals("SKYBLOCK", GameState.Server.gametype);
     }

@@ -116,30 +116,30 @@ public final class PaketZustaende {
 
     /** Registers the mirrors on the bus (without Fabric events; also for tests). */
     static void anmelden() {
-        PaketBus.abonnieren(ClientboundSystemChatPacket.class, PaketPhase.VOR, "Zustand Chat", PaketZustaende::chat);
-        PaketBus.abonnieren(ClientboundSetDisplayObjectivePacket.class, PaketPhase.VOR, "Zustand Seitenleiste", (p, k) -> {
+        PaketBus.abonnieren(ClientboundSystemChatPacket.class, PaketPhase.VOR, "State chat", PaketZustaende::chat);
+        PaketBus.abonnieren(ClientboundSetDisplayObjectivePacket.class, PaketPhase.VOR, "State sidebar", (p, k) -> {
             if (PaketAnsicht.istSeitenleiste(p)) {
                 SEITENLEISTE.anzeigeZiel(PaketAnsicht.anzeigeZielName(p));
             }
         });
-        PaketBus.abonnieren(ClientboundSetObjectivePacket.class, PaketPhase.VOR, "Zustand Seitenleiste",
+        PaketBus.abonnieren(ClientboundSetObjectivePacket.class, PaketPhase.VOR, "State sidebar",
                 (p, k) -> SEITENLEISTE.ziel(PaketAnsicht.zielName(p), Klartext.von(PaketAnsicht.zielTitel(p)), PaketAnsicht.zielMethode(p)));
-        PaketBus.abonnieren(ClientboundSetScorePacket.class, PaketPhase.VOR, "Zustand Seitenleiste",
+        PaketBus.abonnieren(ClientboundSetScorePacket.class, PaketPhase.VOR, "State sidebar",
                 (p, k) -> SEITENLEISTE.punkte(PaketAnsicht.punkteZiel(p), PaketAnsicht.punkteEintrag(p), PaketAnsicht.punkteWert(p),
                         PaketAnsicht.punkteText(p).map(Klartext::von).orElse(null)));
-        PaketBus.abonnieren(ClientboundResetScorePacket.class, PaketPhase.VOR, "Zustand Seitenleiste",
+        PaketBus.abonnieren(ClientboundResetScorePacket.class, PaketPhase.VOR, "State sidebar",
                 (p, k) -> SEITENLEISTE.punkteLoeschen(PaketAnsicht.loeschenEintrag(p), PaketAnsicht.loeschenZiel(p)));
-        PaketBus.abonnieren(ClientboundSetPlayerTeamPacket.class, PaketPhase.VOR, "Zustand Teams", PaketZustaende::team);
-        PaketBus.abonnieren(ClientboundPlayerInfoUpdatePacket.class, PaketPhase.VOR, "Zustand Tab-Liste", PaketZustaende::spielerInfo);
-        PaketBus.abonnieren(ClientboundPlayerInfoRemovePacket.class, PaketPhase.VOR, "Zustand Tab-Liste", (p, k) -> {
+        PaketBus.abonnieren(ClientboundSetPlayerTeamPacket.class, PaketPhase.VOR, "State teams", PaketZustaende::team);
+        PaketBus.abonnieren(ClientboundPlayerInfoUpdatePacket.class, PaketPhase.VOR, "State tab list", PaketZustaende::spielerInfo);
+        PaketBus.abonnieren(ClientboundPlayerInfoRemovePacket.class, PaketPhase.VOR, "State tab list", (p, k) -> {
             for (java.util.UUID id : PaketAnsicht.infoEntfernt(p)) {
                 TAB_LISTE.entfernen(id);
             }
         });
-        PaketBus.abonnieren(ClientboundTabListPacket.class, PaketPhase.VOR, "Zustand Tab-Liste",
+        PaketBus.abonnieren(ClientboundTabListPacket.class, PaketPhase.VOR, "State tab list",
                 (p, k) -> TAB_LISTE.kopfUndFuss(PaketAnsicht.tabKopf(p), PaketAnsicht.tabFuss(p)));
-        PaketBus.abonnieren(ClientboundLoginPacket.class, PaketPhase.VOR, "Zustand Welt", PaketZustaende::login);
-        PaketBus.abonnieren(ClientboundRespawnPacket.class, PaketPhase.VOR, "Zustand Welt", PaketZustaende::respawn);
+        PaketBus.abonnieren(ClientboundLoginPacket.class, PaketPhase.VOR, "State world", PaketZustaende::login);
+        PaketBus.abonnieren(ClientboundRespawnPacket.class, PaketPhase.VOR, "State world", PaketZustaende::respawn);
     }
 
     // ------------------------------------------------------------------ Processing

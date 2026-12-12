@@ -5,12 +5,12 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Der frische Basarpreis (2.4.17): die Spitzen des Auftragsbuchs gehen nicht mehr in den Mitteln unter. */
+/** The fresh Bazaar price (2.4.17): the tops of the order book no longer get lost in the averages. */
 class ItemValueCombineTest {
 
     @Test
     void theExactTopsReplaceTheAverages() {
-        // Mitte: Sofortkauf 720, Sofortverkauf 540; Spitzen: billigstes Angebot 694.1, höchster Auftrag 549.9
+        // Middle: instant buy 720, instant sell 540; tops: cheapest offer 694.1, highest order 549.9
         BazaarPrice p = ItemValue.combine(new long[] {720, 540}, 694.1, 549.9);
         assertEquals(540.0, p.instantSell());
         assertEquals(720.0, p.sellOrder());

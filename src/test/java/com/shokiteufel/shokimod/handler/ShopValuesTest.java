@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** NPC Shop Values, der Teil mit dem Fenster: ohne Fenster nichts zu sehen, und die Farbe eines Namens als Farbcode */
+/** NPC Shop Values, the part with the window: without a window nothing to see, and the colour of a name as a colour code */
 class ShopValuesTest {
 
     @Test
@@ -40,9 +40,9 @@ class ShopValuesTest {
 
     @Test
     void aColourWithoutACodeTakesTheNearestOne() {
-        // fast Gold
+        // almost gold
         assertEquals("§6", ShopValues.legacyColour(0xFFFFA500));
-        // fast Grün
+        // almost green
         assertEquals("§a", ShopValues.legacyColour(0xFF50F050));
     }
 

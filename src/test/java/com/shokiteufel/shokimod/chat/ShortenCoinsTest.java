@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Shorten Coin Amounts: die Beispielzeilen von SkyHanni (mit den Teilen, in denen Hypixel die Münzen golden schreibt) und die Gegenbeispiele. */
+/** Chat > Shorten Coin Amounts: SkyHanni's example lines (with the parts in which Hypixel writes the coins in gold) and the counterexamples. */
 class ShortenCoinsTest {
 
     private static StyledText rewrite(String legacy) {
@@ -35,7 +35,7 @@ class ShortenCoinsTest {
     }
 
     private static void assertUnchanged(String legacy) {
-        assertNull(rewrite(legacy), "bleibt: " + legacy);
+        assertNull(rewrite(legacy), "stays: " + legacy);
     }
 
     @Test
@@ -51,7 +51,7 @@ class ShortenCoinsTest {
 
     @Test
     void theFailingSamplesOfSkyHanniStayAsTheyAre() {
-        // Schon gekürzt (10.5k, 991.1M): keine Zahl mit Leerzeichen dahinter, die das Muster nimmt
+        // Already shortened (10.5k, 991.1M): no number with a space after it that the pattern would take
         assertUnchanged("§aYou have withdrawn §610.5k coins§r§a! You now have §6991.1M coins §ain your account!");
         assertUnchanged(":typing:  -  ✎...");
         assertUnchanged("Profile ID: 23a8da75-5655-49b2-89e7-31b9d2a7ab7b");
@@ -59,12 +59,12 @@ class ShortenCoinsTest {
 
     @Test
     void onlyANumberAtTheStartOfAGoldenPartIsShortened() {
-        // Steht die Zahl mitten in einem goldenen Teil, ist es keine Münze im Sinne der Regel
+        // If the number is in the middle of a gold part, it is not a coin in the sense of the rule
         assertUnchanged("§6You earned 50,000 coins!");
-        // Nicht golden
+        // Not gold
         assertUnchanged("§e50,000 coins");
         assertUnchanged("§f50,000 coins");
-        // Ohne Stil (kein Komponente) gibt es kein Gold
+        // Without a style (no component) there is no gold
         assertNull(ShortenCoins.rewrite(StyledText.ofPlain("You earned 50,000 coins!")));
     }
 

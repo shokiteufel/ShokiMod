@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Party from Hypixel: aus UUID und Rolle (Mod API) und den Namen wird die Liste der Party - ohne Minecraft */
+/** Party from Hypixel: the party list is built from UUID and role (Mod API) and the names - without Minecraft */
 class PartyApiRosterTest {
 
     private static final UUID ME = UUID.fromString("00000000-0000-0000-0000-000000000001");
@@ -36,7 +36,7 @@ class PartyApiRosterTest {
     void withoutAnAnswerOrWithoutYourOwnUuidNothingIsReadyYet() {
         assertFalse(PartyApiRoster.plan(null, ME, "Me", ALL_KNOWN).ready());
         assertFalse(PartyApiRoster.plan(State.EMPTY, ME, "Me", ALL_KNOWN).ready());
-        assertFalse(PartyApiRoster.plan(party(Map.of(ME, Role.LEADER, ALEX, Role.MEMBER)), null, "Me", ALL_KNOWN).ready(), "ohne die eigene UUID wuerde man sich selbst in die Liste setzen");
+        assertFalse(PartyApiRoster.plan(party(Map.of(ME, Role.LEADER, ALEX, Role.MEMBER)), null, "Me", ALL_KNOWN).ready(), "without your own UUID you would put yourself into the list");
     }
 
     @Test
@@ -72,7 +72,7 @@ class PartyApiRosterTest {
         roles.put(BOB, Role.MOD);
         roles.put(CARA, Role.LEADER);
         Plan plan = PartyApiRoster.plan(party(roles), ME, "Me", ALL_KNOWN);
-        assertEquals(List.of("Cara", "bob", "Alex"), plan.others(), "Leiter, Moderator, Mitglied");
+        assertEquals(List.of("Cara", "bob", "Alex"), plan.others(), "leader, moderator, member");
         assertEquals("Cara", plan.leader());
     }
 
@@ -85,7 +85,7 @@ class PartyApiRosterTest {
         };
         Plan plan = PartyApiRoster.plan(party(Map.of(ME, Role.MEMBER, BOB, Role.MEMBER, ALEX, Role.LEADER, CARA, Role.MEMBER)), ME, "Me", unknownBob);
         assertFalse(plan.ready());
-        assertEquals(3, asked.size(), "auch nach dem fehlenden Namen wird nach den anderen gefragt (damit die Anfragen zugleich laufen)");
+        assertEquals(3, asked.size(), "the others are still asked about after the missing name (so that the requests run at the same time)");
     }
 
     @Test

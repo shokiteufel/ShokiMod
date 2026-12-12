@@ -14,8 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Wunsch des Users (26.11.): Die Spawn-Partikel des Slayers sind einstellbar und lassen sich trotz Sodium Extra immer zeigen. Die Regel von SkyHanni
- * ("Spawn Particles"): drei Arten (enchant, witch, entity_effect), nur bei laufender Quest und nur nahe einem Mob, der eben gestorben ist.
+ * Request of the user (26.11.): the slayer's spawn particles are configurable and can always be shown despite Sodium Extra. SkyHanni's rule
+ * ("Spawn Particles"): three types (enchant, witch, entity_effect), only during a running quest and only near a mob that has just died.
  */
 class SlayerSpawnParticlesTest {
 
@@ -41,7 +41,7 @@ class SlayerSpawnParticlesTest {
         assertEquals(ParticleHider.Action.NONE, SlayerSpawnParticles.actionFor(SpawnParticleMode.AS_IS));
         assertEquals(ParticleHider.Action.HIDE, SlayerSpawnParticles.actionFor(SpawnParticleMode.HIDE));
         assertEquals(ParticleHider.Action.FORCE, SlayerSpawnParticles.actionFor(SpawnParticleMode.SHOW_ALWAYS),
-                "Show always: auch gegen Sodium Extra");
+                "Show always: also against Sodium Extra");
     }
 
     @Test
@@ -59,13 +59,13 @@ class SlayerSpawnParticlesTest {
     void aParticleCloseToARecentDeathBelongsToIt() {
         SlayerSpawnParticles.recordDeath(10, 64, 10, T0);
         assertTrue(SlayerSpawnParticles.nearRecentDeath(10.5, 64.5, 10.5, T0 + 100));
-        assertTrue(SlayerSpawnParticles.nearRecentDeath(11.5, 64, 10, T0 + 100), "gut anderthalb Bloecke");
+        assertTrue(SlayerSpawnParticles.nearRecentDeath(11.5, 64, 10, T0 + 100), "a good one and a half blocks");
     }
 
     @Test
     void aParticleFartherAwayDoesNot() {
         SlayerSpawnParticles.recordDeath(10, 64, 10, T0);
-        assertFalse(SlayerSpawnParticles.nearRecentDeath(13, 64, 10, T0 + 100), "drei Bloecke sind zu weit (SkyHanni: unter fuenf im Quadrat)");
+        assertFalse(SlayerSpawnParticles.nearRecentDeath(13, 64, 10, T0 + 100), "three blocks are too far (SkyHanni: under five squared)");
         assertFalse(SlayerSpawnParticles.nearRecentDeath(10, 70, 10, T0 + 100));
     }
 
@@ -84,14 +84,14 @@ class SlayerSpawnParticlesTest {
     @Test
     void theRingKeepsTheNewestThirtyTwo() {
         for (int i = 0; i < 40; i++) SlayerSpawnParticles.recordDeath(1000.0 * i, 0, 0, T0);
-        assertFalse(SlayerSpawnParticles.nearRecentDeath(0, 0, 0, T0 + 10), "der aelteste wurde ueberschrieben");
+        assertFalse(SlayerSpawnParticles.nearRecentDeath(0, 0, 0, T0 + 10), "the oldest was overwritten");
         assertTrue(SlayerSpawnParticles.nearRecentDeath(39_000, 0, 0, T0 + 10));
     }
 
     @Test
     void theQuestIsTheSidebarLineSlayerQuest() {
         assertTrue(SlayerSpawnParticles.questIn(List.of("SKYBLOCK", "Slayer Quest", "Tarantula Broodfather IV", "Slay the boss!")));
-        assertTrue(SlayerSpawnParticles.questIn(List.of("§cSlayer Quest")), "mit Farbcode");
+        assertTrue(SlayerSpawnParticles.questIn(List.of("§cSlayer Quest")), "with colour code");
         assertFalse(SlayerSpawnParticles.questIn(List.of("SKYBLOCK", "Purse: 1,000", "Objective")));
         assertFalse(SlayerSpawnParticles.questIn(List.of()));
     }

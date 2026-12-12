@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Chatzeilen, auf die die Slayer-Kampfzeiten hören (Wortlaut aus den Mitschnitten vom 20./21.11. und aus Skyblocker). */
+/** The chat lines that the slayer fight times listen to (wording from the recordings of 20./21.11. and from Skyblocker). */
 class SlayerKillTimeTest {
 
     @Test
@@ -21,7 +21,7 @@ class SlayerKillTimeTest {
     @Test
     void theCocoonMessageIsOneThingAndTheFinalMessagesAreAnother() {
         assertTrue(SlayerKillTime.BOSS_COCOON.matcher("YOU COCOONED YOUR SLAYER BOSS").find());
-        assertFalse(SlayerKillTime.BOSS_FINAL.matcher("YOU COCOONED YOUR SLAYER BOSS").find(), "kann noch leben: nicht endgueltig");
+        assertFalse(SlayerKillTime.BOSS_FINAL.matcher("YOU COCOONED YOUR SLAYER BOSS").find(), "may still be alive: not final");
         assertTrue(SlayerKillTime.BOSS_FINAL.matcher("NICE! SLAYER BOSS SLAIN!").find());
         assertTrue(SlayerKillTime.BOSS_FINAL.matcher("SLAYER QUEST COMPLETE!").find());
         assertFalse(SlayerKillTime.BOSS_COCOON.matcher("SLAYER QUEST COMPLETE!").find());
@@ -51,6 +51,6 @@ class SlayerKillTimeTest {
         assertEquals("Packmaster Soul", tier5.group(1));
         Matcher plain = SlayerKillTime.BOSS_SPAWN.matcher("SLAYER BOSS! The Atoned Horror spawned!");
         assertTrue(plain.find());
-        assertEquals("Atoned Horror", plain.group(1), "ohne Zeichen: der erste Name darf nicht als Zeichen weggeschnitten werden");
+        assertEquals("Atoned Horror", plain.group(1), "without a symbol: the first name must not be cut off as a symbol");
     }
 }

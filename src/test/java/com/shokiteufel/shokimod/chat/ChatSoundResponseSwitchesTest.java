@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Sound Responses: Jede Art hat genau einen Schalter in den Einstellungen, und der gehört zu ihr. */
+/** Chat (part 3) > Sound Responses: each kind has exactly one switch in the settings, and it belongs to that kind. */
 class ChatSoundResponseSwitchesTest {
 
     private static List<Field> typeSwitches() {
@@ -29,7 +29,7 @@ class ChatSoundResponseSwitchesTest {
     void everyKindHasItsOwnSwitchAndNoSwitchIsLeftOver() throws Exception {
         assertEquals(SoundResponseType.values().length, typeSwitches().size());
         for (SoundResponseType type : SoundResponseType.values()) {
-            // Alle aus, nur diese Art an: genau diese Art meldet "an"
+            // All off, only this kind on: exactly this kind reports "on"
             ChatSoundResponseCategory c = new ChatSoundResponseCategory();
             for (Field f : typeSwitches()) f.setBoolean(c, false);
             assertFalse(ChatSoundResponse.isOn(c, type), type.name());
@@ -39,7 +39,7 @@ class ChatSoundResponseSwitchesTest {
                 if (ChatSoundResponse.isOn(c, type)) on++;
                 f.setBoolean(c, false);
             }
-            assertEquals(1, on, "genau ein Schalter gehoert zu " + type.name());
+            assertEquals(1, on, "exactly one switch belongs to " + type.name());
         }
     }
 

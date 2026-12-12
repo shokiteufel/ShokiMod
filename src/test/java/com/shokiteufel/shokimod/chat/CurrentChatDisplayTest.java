@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat (Teil 3) > Current Chat Display: wann der Kasten steht. */
+/** Chat (part 3) > Current Chat Display: when the box is shown. */
 class CurrentChatDisplayTest {
 
     @Test

@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Chat (Teil 2): von Haus aus aus, speichern und laden, eine Datei von vorher, kaputte Datei, und was den Chat-Weg, den Ort und den Tick einschaltet. Der
- * Teil-1-Test {@code ModConfigChatTabTest} prüft über alle Schalter von {@code ChatTabCategory}, dass jeder aus ist - die neuen sind dabei.
+ * Chat (part 2): off by default, saving and loading, a file from before, a broken file, and what switches on the chat path, the place and the tick. The
+ * part 1 test {@code ModConfigChatTabTest} checks over all switches of {@code ChatTabCategory} that each is off - the new ones are included.
  */
 class ModConfigChatTab2Test {
 
@@ -46,9 +46,9 @@ class ModConfigChatTab2Test {
     void everyNewSwitchIsOffFromTheStartExceptTheClickOfThePotionLine() throws Exception {
         ModConfig c = new ModConfig();
         for (Field f : booleans(RareDropMessagesCategory.class)) assertFalse(f.getBoolean(c.chatTab.rareDrop), "Rare Drop Messages: " + f.getName());
-        assertEquals(2, booleans(RareDropMessagesCategory.class).size(), "die zwei Buch-Schalter; Pet Drop Rarity wohnt seit 2.12.8 unter Inventory > Pets");
+        assertEquals(2, booleans(RareDropMessagesCategory.class).size(), "the two book switches; Pet Drop Rarity lives under Inventory > Pets since 2.12.8");
         assertFalse(c.chatTab.compactPotion.enabled, "Compact Potion Messages: Enabled");
-        // Wirkt erst, wenn "Enabled" an ist: SkyHannis Vorgabe bleibt
+        // Only takes effect once "Enabled" is on: SkyHanni's default stays
         assertTrue(c.chatTab.compactPotion.clickableChatMessage);
         assertEquals(2, booleans(CompactPotionCategory.class).size());
         for (String name : new String[] {"compactBestiary", "compactExperiments", "compactJacobClaim", "skyBlockXpInChat", "showEffectivePowder", "shortenCoinAmounts",
@@ -90,7 +90,7 @@ class ModConfigChatTab2Test {
         assertFalse(again.chatTab.darkAuctionItemDisplay);
         assertTrue(again.chatTab.compactPotion.enabled);
         assertFalse(again.chatTab.compactPotion.clickableChatMessage);
-        assertTrue(again.inventory.pets.petRarity, "seit 2.12.8 unter Inventory > Pets");
+        assertTrue(again.inventory.pets.petRarity, "under Inventory > Pets since 2.12.8");
         assertFalse(again.chatTab.rareDrop.enchantedBook);
         assertTrue(again.chatTab.rareDrop.enchantedBookMissingMessage);
     }
@@ -103,7 +103,7 @@ class ModConfigChatTab2Test {
                 "\"enchantedBook\"", "\"enchantedBookMissingMessage\"", "\"clickableChatMessage\""}) {
             assertTrue(json.contains(key), key);
         }
-        // Die Infotexte der Unterkategorien werden nicht gespeichert
+        // The info texts of the subcategories are not saved
         assertFalse(json.contains("\"about\""));
     }
 
@@ -127,14 +127,14 @@ class ModConfigChatTab2Test {
         assertNotNull(loaded.chatTab.compactPotion);
         assertFalse(loaded.chatTab.rareDrop.any());
         assertFalse(loaded.chatTab.compactPotion.enabled);
-        // Auch die ganze Kategorie fehlt
+        // The whole category is missing too
         ModConfig empty = ModConfig.GSON.fromJson("{\"chatTab\":null}", ModConfig.class);
         ModConfig.repairChatTab(empty);
         assertNotNull(empty.chatTab.rareDrop);
         assertNotNull(empty.chatTab.compactPotion);
-        // Ein Schalter mit einem falschen Wert (kein Wahrheitswert) bricht das Lesen nicht: er bleibt aus
+        // A switch with a wrong value (not a boolean) does not break reading: it stays off
         ModConfig weird = ModConfig.GSON.fromJson("{\"chatTab\":{\"rareDrop\":{\"petRarity\":true}}}", ModConfig.class);
-        // Eine Datei von vorher trägt den Schalter noch hier: Er zieht beim Laden nach Inventory > Pets um
+        // A file from before still carries the switch here: it moves to Inventory > Pets on loading
         assertTrue(ModConfig.migrateInventoryGroups(weird));
         assertTrue(weird.inventory.pets.petRarity);
         assertFalse(weird.chatTab.rareDrop.enchantedBook);
@@ -150,9 +150,9 @@ class ModConfigChatTab2Test {
         for (int i = 0; i < rewriting.size(); i++) {
             int index = i;
             withConfig(rewriting.get(i), () -> {
-                assertTrue(FeatureGate.chatFilters(), "Schalter " + index + " schaltet den Chat-Weg ein");
-                assertTrue(FeatureGate.chatFiltersLocation(), "Schalter " + index + " braucht den Ort (nur in SkyBlock)");
-                assertTrue(FeatureGate.location(), "Schalter " + index + " liest die Tab-Liste");
+                assertTrue(FeatureGate.chatFilters(), "switch " + index + " switches on the chat path");
+                assertTrue(FeatureGate.chatFiltersLocation(), "switch " + index + " needs the place (only in SkyBlock)");
+                assertTrue(FeatureGate.location(), "switch " + index + " reads the tab list");
             });
         }
         withConfig(c -> c.chatTab.compactPotion.clickableChatMessage = true, () -> assertFalse(FeatureGate.chatFilters(), "the click alone does nothing"));
@@ -170,7 +170,7 @@ class ModConfigChatTab2Test {
 
     @Test
     void hideClickableHintsTouchesNoGate() {
-        // Andere Reiter können den Ort von Haus aus brauchen: verglichen wird mit einer frischen Einstellung, nicht mit "aus"
+        // Other tabs may need the place by default: the comparison is with a fresh setting, not with "off"
         boolean[] baseline = new boolean[1];
         withConfig(c -> {
         }, () -> baseline[0] = FeatureGate.location());

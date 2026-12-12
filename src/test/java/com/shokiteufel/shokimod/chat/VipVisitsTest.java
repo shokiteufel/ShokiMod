@@ -10,7 +10,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Chat > Tab Complete > VIP Visits: die Namen hinter {@code /visit}, aus der mitgelieferten Liste und dem Netz. */
+/** Chat > Tab Complete > VIP Visits: the names behind {@code /visit}, from the bundled list and the network. */
 class VipVisitsTest {
 
     @Test
@@ -32,10 +32,10 @@ class VipVisitsTest {
 
     @Test
     void theLiveListHasTheBundledNamesEvenWhenTheDownloadSideCannotRun() {
-        // Im Test läuft kein Fabric: Der Zwischenspeicher ist nicht zu lesen. Die mitgelieferten Namen gelten trotzdem, gleich beim ersten Aufruf, in ihrer Reihenfolge
+        // No Fabric runs in the test: the cache cannot be read. The bundled names apply anyway, right on the first call, in their order
         List<String> names = VipVisits.names();
         assertTrue(names.size() >= VipVisits.BUNDLED.size(), names.toString());
         assertEquals(VipVisits.BUNDLED, names.subList(0, VipVisits.BUNDLED.size()));
-        assertEquals(names.size(), Set.copyOf(names).size(), "keine Doppelten");
+        assertEquals(names.size(), Set.copyOf(names).size(), "no duplicates");
     }
 }

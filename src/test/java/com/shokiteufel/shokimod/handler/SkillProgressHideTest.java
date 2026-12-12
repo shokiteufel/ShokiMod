@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Skill progress > Hide in action bar (nach SkyHanni, {@code SkillProgress.onActionBar}): Der Zugewinn "+881.8 Fishing (99.61%)" wird aus der Aktionsleiste
- * geschnitten - samt den Leerzeichen davor, der Rest bleibt mit seinen Farbcodes. Dazu der Weg im Netzwerk-Handler: jeder Leser sieht das Original genau einmal,
- * und ist der Schalter aus (oder steht der Zugewinn nicht im Kasten), kommt dieselbe Komponente zurück.
+ * Skill progress > Hide in action bar (after SkyHanni, {@code SkillProgress.onActionBar}): the gain "+881.8 Fishing (99.61%)" is cut out of the action bar
+ * - together with the spaces before it, the rest stays with its colour codes. Plus the path in the network handler: every reader sees the original exactly once,
+ * and if the switch is off (or the gain is not in the box), the same component comes back.
  */
 class SkillProgressHideTest {
 
@@ -56,7 +56,7 @@ class SkillProgressHideTest {
 
     @Test
     void colourCodesBetweenTheCharactersOfTheGainAreAllowed() {
-        // Hypixel färbt das Stück meist einheitlich, aber ein Code mitten drin darf es nicht verstecken
+        // Hypixel usually colours the piece uniformly, but a code in the middle of it must not hide it
         String bar = "§a282❈ Defense   §3+881.8 §bFishing §3(§e2,008,973,929§3/§e0§3)   §b563/563✎ Mana";
         assertEquals("§a282❈ Defense   §b563/563✎ Mana", SkillProgress.stripSkillGain(bar));
     }
@@ -83,7 +83,7 @@ class SkillProgressHideTest {
 
     @Test
     void onlyAGainOfAKnownSkillGoes() {
-        // Kein Zugewinn einer Fähigkeit: bleibt, auch wenn die Form passt
+        // Not a gain of a skill: stays, even if the form matches
         String unknown = "§a282❈ Defense   §3+881.8 Basketweaving (99.61%)   §b563/563✎ Mana";
         assertSame(unknown, SkillProgress.stripSkillGain(unknown));
         assertTrue(SkillProgress.isGainSegment("+3.5 Mining (12,345/40,000)"));
@@ -97,7 +97,7 @@ class SkillProgressHideTest {
 
     @Test
     void aSingleSpaceDoesNotSplitTheParts() {
-        // Wie beim Lesen trennen erst zwei Leerzeichen die Teile: ein Teil mit Zusatz davor ist kein Zugewinn
+        // As when reading, only two spaces separate the parts: a part with an addition in front is not a gain
         String bar = "§c5 +881.8 Fishing (99.61%)";
         assertSame(bar, SkillProgress.stripSkillGain(bar));
     }
@@ -108,7 +108,7 @@ class SkillProgressHideTest {
         assertEquals("§a5❈ Defense", SkillProgress.stripSkillGain(bar));
     }
 
-    // ---- der Weg im Netzwerk-Handler ----
+    // ---- the path in the network handler ----
 
     private static void with(Consumer<ModConfig> change, Runnable then) {
         ModConfig saved = ModConfig.INSTANCE;
@@ -138,7 +138,7 @@ class SkillProgressHideTest {
         with(x -> {
         }, () -> {
             Component in = bar("§a282❈ Defense   §3" + FRACTION + "   §b563/563✎ Mana");
-            assertSame(in, NetworkHandler.onActionBar(in), "Skill progress aus: die Leiste bleibt, wie sie ist");
+            assertSame(in, NetworkHandler.onActionBar(in), "Skill progress off: the bar stays as it is");
         });
     }
 
@@ -151,7 +151,7 @@ class SkillProgressHideTest {
             assertNotSame(in, out);
             assertEquals("§a282❈ Defense   §b563/563✎ Mana", ScoreboardUtils.toLegacyString(out));
             assertEquals("282❈ Defense   563/563✎ Mana", ScoreboardUtils.stripColor(out.getString()));
-            // Der Leser von Skill progress hat die Leiste mit dem Zugewinn gesehen (sonst gäbe es keinen neuen Stand), und genau einmal
+            // The reader of Skill progress has seen the bar with the gain (otherwise there would be no new state), and exactly once
             assertEquals(before + 1, SkillProgress.version());
             assertEquals("Fishing", ModConfig.INSTANCE.skillProgress.lastSkill);
             assertEquals("881.8", ModConfig.INSTANCE.skillProgress.skills.get("fishing").lastGain);
@@ -167,7 +167,7 @@ class SkillProgressHideTest {
             int before = SkillProgress.version();
             Component in = bar("§a282❈ Defense   §3" + FRACTION + "   §b563/563✎ Mana");
             assertSame(in, NetworkHandler.onActionBar(in));
-            assertEquals(before + 1, SkillProgress.version(), "gelesen wird trotzdem");
+            assertEquals(before + 1, SkillProgress.version(), "it is read anyway");
         });
     }
 
@@ -183,12 +183,12 @@ class SkillProgressHideTest {
 
     @Test
     void theGainStaysWhenItDidNotReachThePanel() {
-        // Die Prozentform ohne Stufe aus der Tab-Liste: Der Kasten bekommt nichts, also bleibt die Zahl in der Leiste
+        // The percentage form without a level from the tab list: the box gets nothing, so the number stays in the bar
         with(c -> c.skillProgress.enabled = true, () -> {
             int before = SkillProgress.version();
             Component in = bar("§a282❈ Defense   §3" + PERCENT + "   §b563/563✎ Mana");
             assertSame(in, NetworkHandler.onActionBar(in));
-            assertEquals(before, SkillProgress.version(), "nicht gelesen");
+            assertEquals(before, SkillProgress.version(), "not read");
         });
     }
 

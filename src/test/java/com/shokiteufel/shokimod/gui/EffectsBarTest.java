@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Knopfleiste unten im Effects-Fenster: Breiten, die nie überlappen, und die Beschriftung von "Show panel" */
+/** The button bar at the bottom of the Effects window: widths that never overlap, and the label of "Show panel" */
 class EffectsBarTest {
 
     private static int used(int[] widths, boolean narrow) {
@@ -17,24 +17,24 @@ class EffectsBarTest {
 
     @Test
     void theWideListKeepsTheWishedWidthsAndEverythingFits() {
-        // 456 = Namensspalte 156 + Rest 300: die Breite der Liste im breiten Fenster
+        // 456 = name column 156 + rest 300: the width of the list in the wide window
         int[] w = EffectsBar.widths(456, false);
         assertArrayEquals(new int[] {110, 90, 80, 70, 80}, w);
-        assertTrue(used(w, false) <= 456, "zwischen Sound und Done bleibt eine Luecke");
+        assertTrue(used(w, false) <= 456, "a gap remains between Sound and Done");
     }
 
     @Test
     void aNarrowListShrinksOpenFirstThenEnabledThenSoundAndStillFits() {
         int[] w = EffectsBar.widths(320, true);
-        assertTrue(used(w, true) <= 320, "auch die schmalste Liste (320) hat Platz fuer alle fuenf: " + used(w, true));
-        assertTrue(w[EffectsBar.OPEN] < 92, "Open /effects gibt zuerst nach");
-        assertEquals(62, w[EffectsBar.PANEL], "Show panel behaelt seine Breite, solange die anderen noch nachgeben koennen");
+        assertTrue(used(w, true) <= 320, "even the narrowest list (320) has room for all five: " + used(w, true));
+        assertTrue(w[EffectsBar.OPEN] < 92, "Open /effects gives way first");
+        assertEquals(62, w[EffectsBar.PANEL], "Show panel keeps its width as long as the others can still give way");
     }
 
     @Test
     void noButtonGetsNarrowerThanItsMinimum() {
         int[] w = EffectsBar.widths(10, true);
-        assertArrayEquals(new int[] {78, 62, 50, 40, 44}, w, "bei hoffnungslos wenig Platz bleiben die Mindestmasse");
+        assertArrayEquals(new int[] {78, 62, 50, 40, 44}, w, "with hopelessly little room the minimum sizes stay");
     }
 
     @Test

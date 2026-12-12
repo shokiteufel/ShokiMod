@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Meldung des Users (11.12.): beamerboyy7 schrieb in die Gruppe "WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!" - das ist
- * der Wortlaut von RFU (RiccioFishingUtils), und der Alarm "Rare catch" las bisher nur Feesh und SkyHanni. Hier die Zeile aus dem Bild,
- * die Varianten, die RFUs Vorlage erzeugt, und die beiden älteren Wortlaute, die bis dahin keinen Test hatten.
+ * Report of the user (11.12.): beamerboyy7 wrote into the party "WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!" - that is
+ * the wording of RFU (RiccioFishingUtils), and the "Rare catch" alert so far only read Feesh and SkyHanni. Here the line from the picture,
+ * the variants that RFU's template produces, and the two older wordings that had no test until then.
  */
 class RareCatchPartyLineTest {
 
@@ -28,22 +28,22 @@ class RareCatchPartyLineTest {
     void theLineFromTheScreenshotIsRead() {
         String zeile = "Party > [MVP+] beamerboyy7: WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!";
         Matcher m = RareCatchAlert.PARTY_LINE.matcher(zeile);
-        assertTrue(m.matches(), "Hypixels Gruppenzeile");
+        assertTrue(m.matches(), "Hypixel's party line");
         assertEquals("beamerboyy7", m.group("player"));
         GruppenFang fang = lesen(m.group("text").trim());
         assertNotNull(fang);
         assertEquals("Water Hydra", fang.name());
         assertFalse(fang.doppelt());
         SeaCreatures.Creature c = SeaCreatures.byName(fang.name());
-        assertNotNull(c, "der Name steht in der Tabelle");
-        assertTrue(c.rare(), "die Hydra gehört zu den seltenen: ohne eigene Wahl meldet sie sich");
+        assertNotNull(c, "the name is in the table");
+        assertTrue(c.rare(), "the Hydra is one of the rare ones: without a choice of your own it reports itself");
     }
 
     @Test
     void aDoubleHookIsRecognisedByTheTextRfuPutsBetween() {
         GruppenFang fang = lesen("WOAH! A Yeti just surfaced! (Double Hook) Catch #3 after 12m 5s!");
         assertEquals(new GruppenFang("Yeti", true), fang);
-        // der Text ist bei RFU einstellbar: wo etwas steht, war es doppelt, gleich was
+        // the text is configurable in RFU: wherever something stands, it was a double, whatever it says
         assertEquals(new GruppenFang("Yeti", true), lesen("WOAH! A Yeti just surfaced! DH! Catch #3 after 12m 5s!"));
     }
 
@@ -55,7 +55,7 @@ class RareCatchPartyLineTest {
 
     @Test
     void aNameWithTheStaysWhole() {
-        // RFU setzt vor "The ..." keinen Artikel
+        // RFU does not put an article before "The ..."
         GruppenFang fang = lesen("WOAH! The Loch Emperor just surfaced! Catch #4 after 2h 1m!");
         assertEquals(new GruppenFang("The Loch Emperor", false), fang);
         assertNotNull(SeaCreatures.byName(fang.name()));
@@ -70,13 +70,13 @@ class RareCatchPartyLineTest {
     void aLowerCaseOrMissingArticleDoesNotMatter() {
         assertEquals("Yeti", lesen("WOAH! a Yeti just surfaced! Catch #2 after 5m!").name());
         assertEquals("Yeti", lesen("WOAH! Yeti just surfaced! Catch #2 after 5m!").name());
-        // ein Name, der mit "A" beginnt, wird nicht angeschnitten
+        // a name that begins with "A" is not cut into
         assertEquals("Abyssal Miner", lesen("WOAH! Abyssal Miner just surfaced! Catch #2 after 5m!").name());
     }
 
     @Test
     void everyRareCreatureRfuListsIsKnownHere() {
-        // RFUs Standardliste der "besonderen" Fänge (sc-config.json, Stand 11.12.2026); jeder muss bei uns unter demselben Namen stehen
+        // RFU's default list of "special" catches (sc-config.json, as of 11.12.2026); each one has to be listed with us under the same name
         List<String> rfu = List.of("Great White Shark", "Thunder", "Water Hydra", "Alligator", "Hub Guardian", "Blue Ringed Octopus",
                 "Carrot King", "Abyssal Miner", "Grim Reaper", "Nessie", "Lord Jawbus", "Wiki Tiki", "The Loch Emperor", "Titanoboa",
                 "Phantom Fisher", "Yeti", "Reindrake", "Plhlegblast", "Fiery Scuttler", "Ragnarok", "Frog Prince", "Puddle Jumper",
@@ -86,13 +86,13 @@ class RareCatchPartyLineTest {
             GruppenFang fang = lesen("WOAH! " + artikel + name + " just surfaced! Catch #9 after 8m!");
             assertNotNull(fang, name);
             assertEquals(name, fang.name());
-            assertNotNull(SeaCreatures.byName(fang.name()), "nicht in der Tabelle: " + name);
+            assertNotNull(SeaCreatures.byName(fang.name()), "not in the table: " + name);
         }
     }
 
     @Test
     void otherLinesAreNoCatches() {
-        assertNull(lesen("WOAH! A Yeti was cocooned!"), "der Kokon ist kein neuer Fang");
+        assertNull(lesen("WOAH! A Yeti was cocooned!"), "the cocoon is not a new catch");
         assertNull(lesen("Catch #261 after 1d 9h!"));
         assertNull(lesen("WOAH! that was close"));
         assertNull(lesen("hello"));
@@ -106,7 +106,7 @@ class RareCatchPartyLineTest {
         assertEquals(new GruppenFang("YETI", true), lesen("--> DOUBLE HOOK! Two YETIs have spawned <--"));
         assertEquals(new GruppenFang("Yeti", false), lesen("I caught a Yeti!"));
         assertEquals(new GruppenFang("Yeti", true), lesen("DOUBLE HOOK: I caught a Yeti!"));
-        // SkyHanni nennt den Loch Emperor beim alten Namen
+        // SkyHanni calls the Loch Emperor by its old name
         assertEquals("The Loch Emperor", lesen("I caught a The Sea Emperor!").name());
     }
 }

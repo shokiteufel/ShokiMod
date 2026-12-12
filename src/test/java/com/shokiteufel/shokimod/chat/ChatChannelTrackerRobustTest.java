@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Seit 2.5.12: Der Kasten "Chat: ..." steht auch dann richtig, wenn Hypixels Zeile etwas anders aussieht (Punkt am Ende, doppelter oder geschützter Leerraum,
- * andere Groß- und Kleinschreibung), und er folgt dem eigenen Befehl "/chat party" schon vor der Bestätigung. Anlass: "der Kasten steht die ganze Zeit auf Chat: All".
+ * Since 2.5.12: the "Chat: ..." box is also right when Hypixel's line looks a bit different (period at the end, double or non-breaking whitespace,
+ * different upper and lower case), and it follows one's own command "/chat party" even before the confirmation. Reason: "the box shows Chat: All the whole time".
  */
 class ChatChannelTrackerRobustTest {
 
@@ -91,11 +91,11 @@ class ChatChannelTrackerRobustTest {
     void otherCommandsAndOddWordsChangeNothing() {
         ChatChannelTracker t = new ChatChannelTracker();
         t.onLine("You are now in the GUILD channel", T0);
-        assertFalse(t.onOwnCommand("chat"), "ohne Chat");
-        assertFalse(t.onOwnCommand("chat coop"), "den Coop meldet Hypixel selbst");
-        assertFalse(t.onOwnCommand("chat party now"), "zu viele Woerter");
+        assertFalse(t.onOwnCommand("chat"), "without chat");
+        assertFalse(t.onOwnCommand("chat coop"), "Hypixel reports the co-op itself");
+        assertFalse(t.onOwnCommand("chat party now"), "too many words");
         assertFalse(t.onOwnCommand("chatx party"));
-        assertFalse(t.onOwnCommand("pc hello"), "eine einzelne Nachricht wechselt nichts");
+        assertFalse(t.onOwnCommand("pc hello"), "a single message does not switch anything");
         assertFalse(t.onOwnCommand("msg Foo hi"));
         assertFalse(t.onOwnCommand(""));
         assertFalse(t.onOwnCommand(null));
@@ -107,10 +107,10 @@ class ChatChannelTrackerRobustTest {
         ChatChannelTracker t = new ChatChannelTracker();
         t.onOwnCommand("chat party");
         assertEquals(ChatChannel.PARTY, t.channel());
-        // Ohne Party geht der Wechsel nicht: Hypixel schickt einen zurück in "All"
+        // Without a party the switch does not work: Hypixel sends you back to "All"
         t.onLine("You are not in a party and were moved to the ALL channel.", T0);
         assertEquals(ChatChannel.ALL, t.channel());
-        // Und die Bestätigung desselben Chats ändert nichts mehr
+        // And the confirmation of the same chat no longer changes anything
         t.onOwnCommand("chat guild");
         t.onLine("You are now in the GUILD channel", T0);
         assertEquals(ChatChannel.GUILD, t.channel());
@@ -124,7 +124,7 @@ class ChatChannelTrackerRobustTest {
         assertEquals("Foo", t.privatePlayer());
         assertTrue(t.onOwnCommand("chat a"));
         assertEquals(ChatChannel.ALL, t.channel());
-        assertNull(t.privatePlayer(), "das Gespraech ist zu Ende");
+        assertNull(t.privatePlayer(), "the conversation is over");
         assertEquals(0L, t.privateEnd());
     }
 }

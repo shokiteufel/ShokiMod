@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Was im Fenster eines Besuchers gezeichnet wird, und der Name der Umgehungstaste. Seit 2.5.16 liegt das graue Quadrat des gesperrten Knopfes nicht mehr über der Beschreibung
- * (es wird beim Platz gezeichnet, nach dem Stück und vor der Beschreibung), und die Umgehungstaste heißt "Left Control" statt "key.keyboard.341".
+ * What is drawn in a visitor's window, and the name of the bypass key. Since 2.5.16 the grey square of the locked button no longer lies over the description
+ * (it is drawn with the slot, after the item and before the description), and the bypass key is called "Left Control" instead of "key.keyboard.341".
  */
 class VisitorWindowPaintTest {
 
     private static final int ACCEPT = VisitorOffer.ACCEPT_SLOT;
     private static final int REFUSE = VisitorOffer.REFUSE_SLOT;
 
-    // ---- was gezeichnet wird ----
+    // ---- what is drawn ----
 
     @Test
     void whenRefusingIsBlockedRefuseIsDimmedAndAcceptGetsTheOutline() {
@@ -35,7 +35,7 @@ class VisitorWindowPaintTest {
     @Test
     void theBypassKeyTakesTheDimmingAwayButNotTheOutline() {
         VisitorDecision.BlockReason reason = VisitorDecision.BlockReason.RARE_REWARD;
-        assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, REFUSE, true, true), "mit gehaltener Umgehungstaste sieht der Knopf gewoehnlich aus");
+        assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, REFUSE, true, true), "with the bypass key held the button looks ordinary");
         assertEquals(VisitorWindow.Paint.OUTLINE, VisitorWindow.paintFor(reason, ACCEPT, true, true));
     }
 
@@ -43,7 +43,7 @@ class VisitorWindowPaintTest {
     void theOutlineOptionSwitchesTheOutlineOff() {
         VisitorDecision.BlockReason reason = VisitorDecision.BlockReason.RARE_REWARD;
         assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, ACCEPT, false, false));
-        assertEquals(VisitorWindow.Paint.DIM, VisitorWindow.paintFor(reason, REFUSE, false, false), "das Abdunkeln bleibt");
+        assertEquals(VisitorWindow.Paint.DIM, VisitorWindow.paintFor(reason, REFUSE, false, false), "the dimming stays");
     }
 
     @Test
@@ -51,13 +51,13 @@ class VisitorWindowPaintTest {
         assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(null, REFUSE, false, true));
         assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(null, ACCEPT, false, true));
         for (VisitorDecision.BlockReason reason : VisitorDecision.BlockReason.values()) {
-            assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, 0, false, true), "ein anderer Platz: " + reason);
-            assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, VisitorOffer.INFO_SLOT, false, true), "das Schild: " + reason);
+            assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, 0, false, true), "a different slot: " + reason);
+            assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, VisitorOffer.INFO_SLOT, false, true), "the sign: " + reason);
             assertEquals(VisitorWindow.Paint.NONE, VisitorWindow.paintFor(reason, -1, false, true));
         }
     }
 
-    // ---- der Name der Taste ----
+    // ---- the name of the key ----
 
     @Test
     void theRawKeyOfTheScreenshotBecomesLeftControl() {
@@ -70,7 +70,7 @@ class VisitorWindowPaintTest {
     @Test
     void aNameTheGameKnowsIsKept() {
         assertEquals("Left Control", ShortcutHandler.readableKeyName(341, "Left Control"));
-        assertEquals("Strg links", ShortcutHandler.readableKeyName(341, "Strg links"), "die Sprache des Spiels gilt, wenn sie den Namen kennt");
+        assertEquals("Strg links", ShortcutHandler.readableKeyName(341, "Strg links"), "the game's language applies if it knows the name");
         assertEquals("G", ShortcutHandler.readableKeyName(71, "G"));
     }
 

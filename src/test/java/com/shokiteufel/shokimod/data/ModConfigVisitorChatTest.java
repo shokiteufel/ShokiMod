@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Visitor chat: von Haus aus aus, mit Basis NPC; speichern und laden; keine Funktion der 26.3-Umstellung */
+/** Visitor chat: off by default, with NPC as the base; saving and loading; not a feature of the 26.3 switchover */
 class ModConfigVisitorChatTest {
 
     @Test
@@ -20,10 +20,10 @@ class ModConfigVisitorChatTest {
         assertTrue(c.compactRewards);
         assertTrue(c.coinsPerCopper);
         assertEquals(ModConfig.VisitorPriceSource.NPC, c.priceSource, "Basis NPC");
-        assertTrue(c.showGardenExp && c.showFarmingXp && c.showCopper && c.showBits && c.showExtraItems, "von Haus aus bleibt jede Belohnung in der kurzen Zeile");
-        assertTrue(c.copperRateInTooltip, "der Kurs im Tooltip von Accept Offer gilt, sobald die Funktion an ist");
-        assertTrue(c.valueExtraItems, "Copper und Extra-Items zusammen ergeben das Verhaeltnis");
-        assertFalse(FeatureGate.visitorChat(), "die Frage bei jeder Chatzeile");
+        assertTrue(c.showGardenExp && c.showFarmingXp && c.showCopper && c.showBits && c.showExtraItems, "by default every reward stays in the short line");
+        assertTrue(c.copperRateInTooltip, "the rate in the tooltip of Accept Offer applies as soon as the feature is on");
+        assertTrue(c.valueExtraItems, "Copper and extra items together make up the ratio");
+        assertFalse(FeatureGate.visitorChat(), "the check for every chat line");
     }
 
     @Test
@@ -79,7 +79,7 @@ class ModConfigVisitorChatTest {
     @Test
     void theCategoryIsNotInTheListOfThe263Menu() throws NoSuchFieldException {
         Field field = ModConfig.GardenCategory.class.getField("visitorChat");
-        assertFalse(Update263Scope.categoryFields().contains(field), "Visitor chat gehoert nicht zu 26.3: es darf mit dem Schalter nicht verschwinden");
+        assertFalse(Update263Scope.categoryFields().contains(field), "Visitor chat does not belong to 26.3: it must not disappear with the switch");
     }
 
     @Test
@@ -90,7 +90,7 @@ class ModConfigVisitorChatTest {
             c.garden.visitorChat.enabled = true;
             c.update263.enabled = false;
             ModConfig.INSTANCE = c;
-            assertTrue(FeatureGate.visitorChat(), "mit dem 26.3-Schalter aus bleibt Visitor chat an");
+            assertTrue(FeatureGate.visitorChat(), "with the 26.3 switch off, Visitor chat stays on");
             c.update263.enabled = true;
             assertTrue(FeatureGate.visitorChat());
             c.garden.visitorChat.enabled = false;

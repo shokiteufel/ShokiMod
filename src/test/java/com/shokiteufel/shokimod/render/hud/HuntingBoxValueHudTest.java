@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Kasten von Hunting Box value: was in ihm steht, welche Zeile zu welchem Platz gehört und wie groß er neben dem Fenster wird */
+/** The box of Hunting Box value: what is in it, which line belongs to which slot and how large it gets next to the window */
 class HuntingBoxValueHudTest {
 
     private static SackValue.Row row(int slot, String name, String colour, long amount, long value) {
@@ -24,13 +24,13 @@ class HuntingBoxValueHudTest {
         return new HuntingBoxValue.Report(page, allTotal, allUnpriced, read, total);
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
     @Test
     void everyShardOfThePageGetsALineThenThePageTotal() {
         SackValue.Result page = new SackValue.Result(List.of(row(10, "Strongarm", "§f", 567, 32_000), row(11, "Ghost", "§a", 12, 6_000)), 38_000, 0, 2);
         List<Entry> entries = HuntingBoxValueHud.entries(report(page, 38_000, 0, 1, 1), false);
-        assertEquals(3, entries.size(), "eine Seite: keine Zeile fuer alle Seiten");
+        assertEquals(3, entries.size(), "one page: no line for all pages");
         assertEquals("§7567x §r§fStrongarm", entries.get(0).label());
         assertEquals("32k", entries.get(0).value());
         assertEquals(HudColours.GOLD, entries.get(0).valueColour());
@@ -39,7 +39,7 @@ class HuntingBoxValueHudTest {
         assertEquals(11, entries.get(1).slot());
         assertEquals("Page total:", entries.get(2).label());
         assertEquals("38k", entries.get(2).value());
-        assertEquals(-1, entries.get(2).slot(), "die Summe gehoert zu keinem Platz");
+        assertEquals(-1, entries.get(2).slot(), "the total belongs to no slot");
     }
 
     @Test
@@ -69,7 +69,7 @@ class HuntingBoxValueHudTest {
         List<Entry> entries = HuntingBoxValueHud.entries(report(page, 50_000, 4, 2, 2), false);
         // A, "Page total:", "2 without a price", "All read pages"
         assertEquals(4, entries.size());
-        assertEquals("32k+?", entries.get(1).value(), "eine zu kleine Zahl wird nicht als die ganze ausgegeben");
+        assertEquals("32k+?", entries.get(1).value(), "a number that is too small is not printed as the whole one");
         assertEquals(HudColours.YELLOW, entries.get(1).valueColour());
         assertEquals("2 without a price", entries.get(2).label());
         assertEquals("50k+?", entries.get(3).value());
@@ -91,7 +91,7 @@ class HuntingBoxValueHudTest {
         assertFalse(HuntingBoxValueHud.entries(report(page, 1_000, 0, 1, 1), false).stream().anyMatch(e -> e.label().startsWith("Loading")));
     }
 
-    // ------------------------------------------------------------------ Überschrift und Beispiel
+    // ------------------------------------------------------------------ Heading and example
 
     @Test
     void theTitleCarriesTheUnderlinedPriceKind() {
@@ -104,12 +104,12 @@ class HuntingBoxValueHudTest {
         HuntingBoxValue.Report sample = HuntingBoxValueHud.sample();
         long sum = 0;
         for (SackValue.Row r : sample.page().rows()) sum += r.value();
-        assertEquals(sum, sample.page().total(), "das Beispiel rechnet in sich auf");
+        assertEquals(sum, sample.page().total(), "the example adds up in itself");
         assertTrue(sample.pagesTotal() > 1);
         assertTrue(HuntingBoxValueHud.entries(sample, false).stream().anyMatch(e -> e.label().startsWith("All read pages")));
     }
 
-    // ------------------------------------------------------------------ Größe
+    // ------------------------------------------------------------------ Size
 
     @Test
     void theBoxKeepsTheChosenSizeWhenItFits() {
@@ -118,25 +118,25 @@ class HuntingBoxValueHudTest {
 
     @Test
     void aTallListIsMadeSmallerToFitTheScreenHeight() {
-        // Breite passt (100 von 150), die Höhe nicht (400 von 200): halb so groß
+        // Width fits (100 of 150), the height does not (400 of 200): half the size
         assertEquals(0.5f, HuntingBoxValueHud.fitted(1.0f, 100, 400, 150, 200), 1e-6f);
     }
 
     @Test
     void aWideListIsMadeSmallerToFitNextToTheWindow() {
-        // Höhe passt, die Breite nicht (200 von 100): halb so groß
+        // Height fits, the width does not (200 of 100): half the size
         assertEquals(0.5f, HuntingBoxValueHud.fitted(1.0f, 200, 100, 100, 300), 1e-6f);
     }
 
     @Test
     void theSmallerOfBothSizesCounts() {
-        // Breite verlangt 0.5, Höhe 0.4
+        // Width requires 0.5, height 0.4
         assertEquals(0.4f, HuntingBoxValueHud.fitted(1.0f, 200, 500, 100, 200), 1e-6f);
     }
 
     @Test
     void theListNeverGetsSmallerThanTheFloorEvenWhenThereIsNoRoom() {
-        assertEquals(0.35f, HuntingBoxValueHud.fitted(1.0f, 100, 1000, 100, 10), 1e-6f, "unter der Untergrenze wird er nicht kleiner");
+        assertEquals(0.35f, HuntingBoxValueHud.fitted(1.0f, 100, 1000, 100, 10), 1e-6f, "below the lower limit it does not get smaller");
     }
 
     @Test

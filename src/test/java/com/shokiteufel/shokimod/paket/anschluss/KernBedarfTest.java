@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Der Paket-Kern rechnet nur mit, wenn jemand die Funde aus dem Inventar braucht (Profit Tracker, Rare-Loot-Überwachung, Schacht-Bilanz) */
+/** The packet core only runs along if someone needs the finds from the inventory (Profit Tracker, rare loot monitoring, shaft summary) */
 class KernBedarfTest {
 
     @AfterEach
@@ -30,7 +30,7 @@ class KernBedarfTest {
         com.shokiteufel.shokimod.data.ModConfig.INSTANCE = new com.shokiteufel.shokimod.data.ModConfig();
         KernAnschluss.bedarfFuerTests(null);
 
-        assertFalse(KernAnschluss.bedarf(), "von Haus aus braucht niemand die Funde aus dem Inventar: Profit Tracker und Co. sind aus");
+        assertFalse(KernAnschluss.bedarf(), "by default nobody needs the finds from the inventory: Profit Tracker and co. are off");
     }
 
     @Test
@@ -41,7 +41,7 @@ class KernBedarfTest {
         assertFalse(KernAnschluss.bedarf());
         gebraucht[0] = true;
         assertTrue(KernAnschluss.bedarf());
-        assertTrue(KernAnschluss.bedarf(), "ein zweiter Aufruf startet nicht noch einmal");
+        assertTrue(KernAnschluss.bedarf(), "a second call does not start it again");
         gebraucht[0] = false;
         assertFalse(KernAnschluss.bedarf());
     }
@@ -55,11 +55,11 @@ class KernBedarfTest {
         List<Stapel> lokal = new ArrayList<>(Collections.nCopies(Kern.PLAETZE, Stapel.LEER));
         lokal.set(13, fisch(5));
         KernAnschluss.spiegelFuellen(kern, 1L, lokal);
-        assertTrue(zugaenge.isEmpty(), "das Inventar beim Start ist die Ausgangslage, kein Zugang");
+        assertTrue(zugaenge.isEmpty(), "the inventory at start is the initial state, not an addition");
 
-        // Danach zählt nur noch, was dazukommt: drei Fische mehr auf demselben Platz, nicht alle acht
+        // After that only what is added counts: three more fish in the same slot, not all eight
         kern.bei(new Ereignis.Platz(2L, 0, 13, fisch(8)));
-        assertEquals(1, zugaenge.size(), () -> "gesehen: " + zugaenge);
+        assertEquals(1, zugaenge.size(), () -> "seen: " + zugaenge);
         assertEquals(3, zugaenge.get(0).menge());
     }
 

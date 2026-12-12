@@ -11,12 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Die Garden-Währung heißt seit dem 08.12. Brass statt Copper (2.14.4). */
+/** The Garden currency has been called Brass instead of Copper since 08.12. (2.14.4). */
 class BrassCurrencyTest {
 
     @Test
     void theAcceptOfferTooltipIsRead() {
-        // Die Zeilen aus dem Bild des Users
+        // The lines from the user's picture
         VisitorOffer.Parsed offer = VisitorOffer.parse(List.of("Items Required:", " Enchanted Sugar x727", "", "Rewards:",
                 " +14k Farming XP", " +30 Garden Experience", " +115 Brass", " +10 Bits", " +10x Diamond Essence", " Fine Flour x3", "", "Click to give!"));
         assertTrue(offer.hasCopper());
@@ -30,14 +30,14 @@ class BrassCurrencyTest {
         VisitorChat.Reward reward = VisitorChat.parseReward("+115 Brass");
         assertTrue(VisitorChat.isCopper(reward));
         assertTrue(VisitorChat.isAmountOnly(reward.name()));
-        assertTrue(VisitorChat.isCopper(VisitorChat.parseReward("+27 Copper")), "die alte Schreibweise gilt weiter");
+        assertTrue(VisitorChat.isCopper(VisitorChat.parseReward("+27 Copper")), "the old spelling still counts");
         assertFalse(VisitorChat.isCopper(VisitorChat.parseReward("Copper Dye")));
         assertTrue(VisitorChat.perCopperSuffix(6543).contains("coins/brass"));
     }
 
     @Test
     void theShopCurrencyIsRecognised() {
-        assertTrue(ShopValue.Currency.COPPER.matches("Brass"), "aus 'Brass' wird beim Vergleich 'bras'");
+        assertTrue(ShopValue.Currency.COPPER.matches("Brass"), "'Brass' becomes 'bras' in the comparison");
         assertTrue(ShopValue.Currency.COPPER.matches("§cBrass"));
         assertTrue(ShopValue.Currency.COPPER.matches("Copper"));
         assertFalse(ShopValue.Currency.COPPER.matches("Brass Ingot"));

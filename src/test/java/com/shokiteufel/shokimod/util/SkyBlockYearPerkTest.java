@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Pest timer (2.9.8): Der Perk "Pest Eradicator" von Finnegan kommt aus den Wahldaten von Hypixel - als Perk des Bürgermeisters oder des Ministers. */
+/** Pest timer (2.9.8): Finnegan's perk "Pest Eradicator" comes from Hypixel's election data - as a perk of the mayor or of the minister. */
 class SkyBlockYearPerkTest {
 
     private static JsonObject json(String text) {
@@ -56,7 +56,7 @@ class SkyBlockYearPerkTest {
         assertTrue(SkyBlockYear.perkIn("Farming Simulator, Pest Eradicator, GOATed", null, "pest eradicator"));
         assertTrue(SkyBlockYear.perkIn("Pest Eradicator", null, "  Pest Eradicator  "));
         assertFalse(SkyBlockYear.perkIn("Farming Simulator, GOATed", null, "Pest Eradicator"));
-        assertFalse(SkyBlockYear.perkIn("Pest Eradicator Plus", null, "Pest Eradicator"), "ein ganzer Name, kein Teil");
+        assertFalse(SkyBlockYear.perkIn("Pest Eradicator Plus", null, "Pest Eradicator"), "a whole name, not a part");
     }
 
     @Test

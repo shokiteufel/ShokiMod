@@ -5,8 +5,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Meldung des Users (20.11.): "die Rarity von den Items sieht falsch aus - bei Gold Ingot ist es Rot und Divine-Farbe, aber es ist glaube ich
- * grau und grün". Hypixels Item-Liste führt GOLD_INGOT ohne Seltenheit (gewöhnlich) und ENCHANTED_GOLD (Enchanted Gold Ingot) als UNCOMMON.
+ * Report of the user (20.11.): "the rarity of the items looks wrong - with Gold Ingot it is red and Divine colour, but I think it is
+ * grey and green". Hypixel's item list has GOLD_INGOT without a rarity (common) and ENCHANTED_GOLD (Enchanted Gold Ingot) as UNCOMMON.
  */
 class ProfitTrackerFarbeTest {
 
@@ -21,10 +21,10 @@ class ProfitTrackerFarbeTest {
 
     @Test
     void theListBeatsAColourSeenInAMenu() {
-        // Enchanted Gold Ingot: UNCOMMON in der Liste, in einem Menü rot gesehen -> grün
+        // Enchanted Gold Ingot: UNCOMMON in the list, seen red in a menu -> green
         assertEquals(GRUEN, ProfitTracker.farbeAus(true, "UNCOMMON", ROT, ROT));
         assertEquals(GRUEN, ProfitTracker.farbeAus(true, "UNCOMMON", null, ROT));
-        // Gold Ingot: in der Liste ohne Seltenheit, in einem Menü cyan gesehen -> weiß
+        // Gold Ingot: in the list without a rarity, seen cyan in a menu -> white
         assertEquals(WEISS, ProfitTracker.farbeAus(true, null, CYAN, CYAN));
         assertEquals(WEISS, ProfitTracker.farbeAus(true, null, null, CYAN));
     }
@@ -42,16 +42,16 @@ class ProfitTrackerFarbeTest {
 
     @Test
     void whatTheListDoesNotKnowKeepsItsOwnColour() {
-        // Shards, Bücher, Runen: nicht in der Liste. Die gemerkte Farbe geht vor der gesehenen
+        // Shards, books, runes: not in the list. The remembered colour takes precedence over the seen one
         assertEquals(BLAU, ProfitTracker.farbeAus(false, null, BLAU, GRUEN));
         assertEquals(GRUEN, ProfitTracker.farbeAus(false, null, null, GRUEN));
-        assertEquals(WEISS, ProfitTracker.farbeAus(false, null, null, 0), "niemand weiss etwas: weiss");
-        assertEquals(WEISS, ProfitTracker.farbeAus(false, null, 0, 0), "eine gespeicherte Null zaehlt nicht");
+        assertEquals(WEISS, ProfitTracker.farbeAus(false, null, null, 0), "nobody knows anything: white");
+        assertEquals(WEISS, ProfitTracker.farbeAus(false, null, 0, 0), "a stored zero does not count");
     }
 
     @Test
     void aTierThatIsNoColourWordSaysNothing() {
-        // UNOBTAINABLE hat keine Farbe in der Zuordnung: dann entscheidet, was sonst bekannt ist
+        // UNOBTAINABLE has no colour in the mapping: then whatever else is known decides
         assertEquals(BLAU, ProfitTracker.farbeAus(true, "UNOBTAINABLE", BLAU, 0));
         assertEquals(WEISS, ProfitTracker.farbeAus(true, "UNOBTAINABLE", null, 0));
     }
