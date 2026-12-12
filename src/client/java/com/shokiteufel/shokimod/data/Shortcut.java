@@ -7,41 +7,41 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Eine Taste, die einen Befehl oder Chattext abschickt - einmal je Druck.
+ * A key that sends a command or chat text - once per press.
  *
- * Auf einer Taste kann mehr als ein Eintrag liegen, aber nur einer davon ist an: Wer den Haken
- * bei einem setzt, nimmt ihn bei den anderen auf derselben Taste heraus. So bleiben alle
- * Varianten gespeichert, und ein Klick wechselt, welche gilt.
+ * More than one entry can be on a key, but only one of them is on: whoever ticks
+ * one removes the tick from the others on the same key. That way all
+ * variants stay saved, and one click switches which one applies.
  */
 public class Shortcut {
 
-    /** Der Tastencode (GLFW), 0 heißt: noch keine Taste gewählt; ab 1001 eine Maustaste (1000 plus die Taste des Spiels, siehe ShortcutHandler.MOUSE_BASE) */
+    /** The key code (GLFW), 0 means: no key chosen yet; from 1001 on a mouse button (1000 plus the game's button, see ShortcutHandler.MOUSE_BASE) */
     @Expose
     public int key = 0;
 
-    /** Was geschickt wird. Mit "/" am Anfang ein Befehl, sonst ein Satz in den Chat */
+    /** What is sent. With "/" at the start a command, otherwise a sentence into the chat */
     @Expose
     public String command = "";
 
     @Expose
     public boolean enabled = true;
 
-    /** Noch nichts eingetragen: So ein Eintrag wird beim Schließen des Fensters verworfen */
+    /** Nothing entered yet: such an entry is discarded when the window is closed */
     public boolean isUntouched() {
         return key == 0 && (command == null || command.isBlank());
     }
 
-    /** Gilt dieser Eintrag gerade? Ohne Taste und ohne Text gibt es nichts zu tun */
+    /** Does this entry currently apply? Without key and without text there is nothing to do */
     public boolean isActive() {
         return enabled && key != 0 && command != null && !command.isBlank();
     }
 
     /**
-     * Macht diesen Eintrag zum einzigen angeschalteten auf seiner Taste.
+     * Makes this entry the only switched-on one on its key.
      *
-     * Gilt für jede Berührung, die den Eintrag an lassen oder anmachen will: den Haken setzen
-     * und auch eine Taste wählen, auf der schon ein anderer liegt. Der zuletzt angefasste
-     * gewinnt - was man gerade tut, ist das, was man meint.
+     * Applies to every touch that wants to leave the entry on or switch it on: setting the tick
+     * and also choosing a key on which another one already is. The one touched last
+     * wins - what you are doing right now is what you mean.
      */
     public void takeOverKey(List<Shortcut> all) {
         if (key == 0) return;
@@ -51,8 +51,8 @@ public class Shortcut {
     }
 
     /**
-     * Nach dem Laden: Auf jeder Taste bleibt höchstens der erste angeschaltete Eintrag an.
-     * Eine von Hand bearbeitete Datei soll nicht zwei Befehle auf einen Druck legen.
+     * After loading: on each key at most the first switched-on entry stays on.
+     * A hand-edited file should not put two commands on one press.
      */
     public static void normalize(List<Shortcut> all) {
         all.removeIf(java.util.Objects::isNull);

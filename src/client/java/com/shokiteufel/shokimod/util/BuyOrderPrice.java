@@ -5,54 +5,54 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Was ein Stück über einen Kaufauftrag wirklich kostet.
+ * What one item really costs via a buy order.
  *
- * <p>Der höchste offene Auftrag ist nur dann ein Preis, wenn auch jemand in die Aufträge verkauft. Beim Enchanted Ink Puddle (Meldung des Users, 08.12.) stand er bei 2,1m, in sieben Tagen
- * ging aber kein einziges Stück hinein, und aus 160 Enchanted Ink Sacs herstellen kostet rund 31m - die Rechnung "16,8m für acht Stück" war nie zu haben. Deshalb: Ging in der Woche
- * weniger in die Aufträge, als gebraucht wird, zählt der günstigere Weg aus Selbstherstellen (Handwerkstisch, die Zutaten nach derselben Regel) und Sofortkauf.
+ * <p>The highest open order is only a price if someone also sells into the orders. For the Enchanted Ink Puddle (user report, Dec 8) it was at 2.1m, but in seven days
+ * not a single item went into it, and crafting from 160 Enchanted Ink Sacs costs around 31m - the calculation "16.8m for eight items" was never attainable. Therefore: if in the week
+ * less went into the orders than is needed, the cheaper way of crafting yourself (crafting table, the ingredients by the same rule) and instant buying counts.
  */
 public final class BuyOrderPrice {
 
-    /** Woher der Preis stammt */
+    /** Where the price comes from */
     public enum Via {
-        /** Der Kaufauftrag selbst (oder, wo der Basar nichts führt, das niedrigste BIN) */
+        /** The buy order itself (or, where the Bazaar carries nothing, the lowest BIN) */
         MARKET,
-        /** Der Sofortkauf, weil kein Auftrag bedient würde */
+        /** The instant buy, because no order would be filled */
         OFFER,
-        /** Selbst hergestellt, weil kein Auftrag bedient würde */
+        /** Crafted yourself, because no order would be filled */
         CRAFT
     }
 
-    /** Der Preis je Stück (0: keiner) und woher er stammt */
+    /** The price per item (0: none) and where it comes from */
     public record Price(long unit, Via via) {
     }
 
-    /** Ein Rezept des Handwerkstisches: die Zutaten mit ihrer Anzahl, und wie viele Stück dabei herauskommen */
+    /** A crafting table recipe: the ingredients with their count, and how many items come out of it */
     public record Craft(String[] ids, int[] counts, int amount) {
     }
 
-    /** Was die Rechnung wissen muss - zum Austauschen im Test */
+    /** What the calculation needs to know - to be swapped out in the test */
     public interface Market {
-        /** Was ein Kaufauftrag heute kostet, sonst das niedrigste BIN; 0: unbekannt */
+        /** What a buy order costs today, otherwise the lowest BIN; 0: unknown */
         long bid(String id);
 
-        /** Was der Sofortkauf kostet; 0: nichts im Angebot */
+        /** What the instant buy costs; 0: nothing on offer */
         long offer(String id);
 
-        /** Wie viele Stück in sieben Tagen in die Kaufaufträge verkauft wurden; -1: unbekannt oder kein Basar */
+        /** How many items were sold into the buy orders in seven days; -1: unknown or no Bazaar */
         long weekSold(String id);
 
-        /** Die Rezepte, die dieses Stück ergeben */
+        /** The recipes that yield this item */
         List<Craft> crafts(String id);
     }
 
-    /** So tief geht die Rechnung durch Rezepte von Zutaten - tiefer verschachtelt ist im Handwerk nichts, was sich lohnt */
+    /** This is how deep the calculation goes through recipes of ingredients - nothing in crafting that is worthwhile is nested any deeper */
     static final int MAX_DEPTH = 4;
 
     private BuyOrderPrice() {
     }
 
-    /** Der Preis je Stück, wenn man {@code amount} Stück braucht */
+    /** The price per item if you need {@code amount} items */
     public static Price of(String id, long amount, Market market) {
         return of(id, Math.max(1L, amount), market, new HashSet<>(), 0);
     }
@@ -65,13 +65,13 @@ public final class BuyOrderPrice {
         long craft = craftCost(id, amount, market, path, depth);
         if (craft > 0 && (offer <= 0 || craft < offer)) return new Price(craft, Via.CRAFT);
         if (offer > 0) return new Price(offer, Via.OFFER);
-        // Nichts anderes bekannt: der Auftrag ist dann die einzige Zahl, die es gibt
+        // Nothing else known: the order is then the only number there is
         return new Price(bid, Via.MARKET);
     }
 
-    /** Was ein Stück selbst hergestellt kostet (aufgerundet), das günstigste Rezept; 0: kein Rezept, oder eine Zutat ohne Preis */
+    /** What one item costs when crafted yourself (rounded up), the cheapest recipe; 0: no recipe, or an ingredient without a price */
     private static long craftCost(String id, long amount, Market market, Set<String> path, int depth) {
-        // Ein Rezept, das über Umwege sich selbst braucht (Blöcke und ihr Zerlegen), führt zu nichts
+        // A recipe that needs itself via detours (blocks and breaking them down) leads nowhere
         if (depth >= MAX_DEPTH || !path.add(id)) return 0L;
         long best = 0L;
         for (Craft craft : market.crafts(id)) {

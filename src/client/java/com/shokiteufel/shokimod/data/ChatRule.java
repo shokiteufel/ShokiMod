@@ -9,21 +9,21 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
 /**
- * Regel, die auf eine Chatzeile reagiert.
+ * Rule that reacts to a chat line.
  *
- * Funktionsumfang nach dem Vorbild von Skyblockers Chat Rules (LGPL-3.0), aber mit
- * ShokiMods eigener Infrastruktur umgesetzt: Gson statt DFU-Codecs, Vanilla-APIs statt
- * Skyblockers Titel- und Item-Klassen. Zusätzlich kann eine eigene Audiodatei
- * abgespielt werden, was Skyblocker nicht kann.
+ * Range of features modelled on Skyblocker's Chat Rules (LGPL-3.0), but implemented with
+ * ShokiMod's own infrastructure: Gson instead of DFU codecs, vanilla APIs instead of
+ * Skyblocker's title and item classes. In addition, a custom audio file can be
+ * played, which Skyblocker cannot do.
  */
 public class ChatRule {
 
-    /** Ersetzt {@code &a} durch echte Formatierungszeichen */
+    /** Replaces {@code &a} with real formatting characters */
     /**
-     * Wahr, wenn die Regel noch genau so aussieht wie frisch angelegt.
+     * True if the rule still looks exactly as when freshly created.
      *
-     * Nur solche Regeln darf die Liste stillschweigend wegwerfen. Eine Regel, in der schon etwas
-     * steht, bleibt erhalten - auch ohne Filter, sonst wäre die Arbeit beim Schließen weg.
+     * Only such rules may be silently thrown away by the list. A rule that already contains
+     * something is kept - even without a filter, otherwise the work would be gone on closing.
      */
     public boolean isUntouched() {
         return (filter == null || filter.isBlank())
@@ -43,10 +43,10 @@ public class ChatRule {
     }
 
     /**
-     * Unveränderliche Kennung.
+     * Immutable identifier.
      *
-     * Regeln lassen sich umbenennen und umsortieren, ihr Name taugt also nicht zum
-     * Verweisen. Die Ausnahmeliste zeigt deshalb auf diese Kennung.
+     * Rules can be renamed and reordered, so their name is no good for
+     * referencing. The exception list therefore points to this identifier.
      */
     @Expose
     public String id = java.util.UUID.randomUUID().toString();
@@ -57,18 +57,18 @@ public class ChatRule {
     @Expose
     public boolean enabled = true;
 
-    // ---------- Bedingung ----------
+    // ---------- Condition ----------
 
-    /** Suchtext oder regulärer Ausdruck */
+    /** Search text or regular expression */
     @Expose
     public String filter = "";
 
     /**
-     * Ausnahme: steht das in der Zeile, bleibt die Regel stumm.
+     * Exception: if this is in the line, the rule stays silent.
      *
-     * Gedacht für Filter, die absichtlich weit gefasst sind und deshalb hin und wieder
-     * auf eine Zeile passen, die nicht gemeint war. Gelesen wird das Feld nach denselben
-     * Regeln wie der Filter - mit Regex also als Muster, sonst als einfacher Suchtext.
+     * Meant for filters that are deliberately broad and therefore now and then
+     * match a line that was not intended. The field is read by the same
+     * rules as the filter - with regex as a pattern, otherwise as a simple search text.
      */
     @Expose
     public String except = "";
@@ -76,27 +76,27 @@ public class ChatRule {
     @Expose
     public boolean regex = false;
 
-    /** Aus: die Zeile muss dem Filter komplett entsprechen */
+    /** Off: the line must match the filter completely */
     @Expose
     public boolean partialMatch = true;
 
     @Expose
     public boolean ignoreCase = true;
 
-    /** An: Formatierungszeichen bleiben im Vergleich erhalten */
+    /** On: formatting characters are kept in the comparison */
     @Expose
     public boolean includeFormatting = false;
 
-    /** Leere Liste = überall. Sonst Gebietsnamen aus der Tab-Liste */
+    /** Empty list = everywhere. Otherwise area names from the tab list */
     @Expose
     public List<String> areas = new ArrayList<>();
 
-    // ---------- Reaktionen ----------
+    // ---------- Reactions ----------
 
     @Expose
     public boolean hideMessage = false;
 
-    /** Ersatztext für den Chat. Leer = Originalnachricht */
+    /** Replacement text for the chat. Empty = original message */
     @Expose
     public String replacement = "";
 
@@ -112,18 +112,18 @@ public class ChatRule {
     @Expose
     public String toast = "";
 
-    /** Item-Kennung wie bei /give, etwa minecraft:diamond */
+    /** Item identifier as with /give, for instance minecraft:diamond */
     @Expose
     public String toastIcon = "minecraft:paper";
 
     @Expose
     public int toastMillis = 5000;
 
-    /** Minecraft-Sound-Kennung, etwa block.note_block.pling */
+    /** Minecraft sound identifier, for instance block.note_block.pling */
     @Expose
     public String soundId = "";
 
-    /** Datei aus config/shokimod/sounds */
+    /** File from config/shokimod/sounds */
     @Expose
     public String soundFile = "";
 
@@ -131,22 +131,22 @@ public class ChatRule {
     public float volume = 1.0f;
 
     /**
-     * Regeln, die nicht mehr greifen dürfen, wenn diese hier zugeschlagen hat.
+     * Rules that may no longer fire once this one has struck.
      *
-     * Für den Fall, dass eine Zeile auf mehrere Regeln passt und man nur die eine
-     * Reaktion will. Welche zuerst drankommt, bestimmt die Reihenfolge der Liste.
+     * For the case that a line matches several rules and you only want the one
+     * reaction. Which one gets its turn first is determined by the order of the list.
      */
     @Expose
     public List<String> blocks = new ArrayList<>();
 
     /**
-     * Der alte Mindestwert. Wird nicht mehr geprüft, nur noch einmal übernommen.
+     * The old minimum value. It is no longer checked, only migrated once more.
      *
-     * Er las die größte Zahl aus der Chatzeile - eine Schätzung, die daneben liegt,
-     * sobald in der Zeile noch eine andere Zahl steht. Den Wert eines Fundes bestimmt
-     * jetzt der Wert-Alarm am Item selbst. Beim ersten Start nach dem Wechsel wandert
-     * die höchste hier gesetzte Schwelle dorthin, danach steht das Feld auf null und
-     * verschwindet beim nächsten Speichern aus der Datei.
+     * It read the largest number from the chat line - an estimate that is off
+     * as soon as there is another number in the line. The value of a find is now
+     * determined by the value alert on the item itself. On the first start after the change the
+     * highest threshold set here moves there, after which the field is null and
+     * disappears from the file on the next save.
      */
     @Expose
     public Double minValue = null;
@@ -168,15 +168,15 @@ public class ChatRule {
     }
 
     /**
-     * Prüft die Zeile und liefert bei Treffer den Matcher, damit Capture-Gruppen
-     * später in die Ausgaben eingesetzt werden können. Kein Treffer: null.
+     * Checks the line and returns the matcher on a hit, so that capture groups
+     * can later be inserted into the outputs. No hit: null.
      */
     public Matcher match(String formatted, String plain, String currentArea) {
         if (!isUsable()) return null;
         if (!areaMatches(currentArea)) return null;
 
         String subject = includeFormatting ? formatted : plain;
-        // Die Ausnahme zuerst: was ausgeschlossen ist, braucht gar nicht erst geprüft zu werden
+        // The exception first: what is excluded does not even need to be checked
         if (isExcluded(subject)) return null;
 
         if (regex) {
@@ -187,8 +187,8 @@ public class ChatRule {
             return hit ? matcher : null;
         }
 
-        // Ohne Regex gibt es keine Gruppen; ein Matcher wird trotzdem gebraucht,
-        // damit die Ausgabeseite nur einen Weg kennt
+        // Without regex there are no groups; a matcher is needed anyway,
+        // so that the output side only knows one way
         boolean hit = partialMatch
                 ? containsWith(subject, filter)
                 : (ignoreCase ? subject.equalsIgnoreCase(filter) : subject.equals(filter));
@@ -208,10 +208,10 @@ public class ChatRule {
     }
 
     /**
-     * Trägt die Zeile die Ausnahme?
+     * Does the line carry the exception?
      *
-     * Mit Regex zählt jeder Fund im Text, auch bei ausgeschaltetem "Partial match":
-     * die Ausnahme beschreibt einen Bestandteil der Zeile, nicht die ganze Zeile.
+     * With regex every find in the text counts, even with "Partial match" switched off:
+     * the exception describes a part of the line, not the whole line.
      */
     private boolean isExcluded(String subject) {
         if (except == null || except.isBlank()) return false;
@@ -232,10 +232,10 @@ public class ChatRule {
         return false;
     }
 
-    /** Ungültige Regex darf den Chat nicht sprengen - dann greift die Regel nicht */
+    /** An invalid regex must not blow up the chat - then the rule does not fire */
     private Pattern compiled() {
-        // Auch ein Fehlschlag wird gemerkt (compiledFor ist gesetzt, compiled bleibt null): sonst übersetzt jeder Aufruf - also jede Chatzeile -
-        // ein ungültiges Muster neu und wirft dabei jedes Mal eine Ausnahme
+        // A failure is remembered too (compiledFor is set, compiled stays null): otherwise every call - that is, every chat line -
+        // would compile an invalid pattern anew and throw an exception every time
         if (compiledFor == null || !filter.equals(compiledFor) || compiledIgnoreCase != ignoreCase) {
             compiledFor = filter;
             compiledIgnoreCase = ignoreCase;
@@ -248,7 +248,7 @@ public class ChatRule {
         return compiled;
     }
 
-    /** Wie compiled(), nur für die Ausnahme. Ungültiges Muster heißt: keine Ausnahme */
+    /** Like compiled(), only for the exception. Invalid pattern means: no exception */
     private Pattern compiledExcept() {
         if (compiledExceptFor == null || !except.equals(compiledExceptFor)
                 || compiledExceptIgnoreCase != ignoreCase) {
@@ -272,8 +272,8 @@ public class ChatRule {
     }
 
     /**
-     * Setzt $1, $2 ... aus dem Treffer in einen Ausgabetext ein und wandelt
-     * &-Codes um. So kann eine Regel Teile der Originalnachricht übernehmen.
+     * Inserts $1, $2 ... from the hit into an output text and converts
+     * & codes. This way a rule can take over parts of the original message.
      */
     public static String applyGroups(String template, Matcher matcher) {
         if (template == null || template.isEmpty()) return "";
@@ -284,7 +284,7 @@ public class ChatRule {
                 result = result.replace("$" + group, value == null ? "" : value);
             }
         } catch (RuntimeException ignored) {
-            // Gruppen sind optional; ohne sie bleibt der Text wie er ist
+            // Groups are optional; without them the text stays as it is
         }
         return colorize(result);
     }

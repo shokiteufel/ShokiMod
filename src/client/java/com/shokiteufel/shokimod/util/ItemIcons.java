@@ -23,31 +23,31 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ein Bild für eine SkyBlock-Kennung - so, wie Hypixel es zeigt.
+ * An image for a SkyBlock ID - the way Hypixel shows it.
  *
- * Hypixel baut seine Items aus wenigen Vanilla-Grundlagen: Plasma ist Papier, Sorrow
- * eine Ghast-Träne, ein Hyperion ein Eisenschwert. Das eigene Aussehen kommt vom
- * Server-Ressourcenpack, und das Item trägt die Komponente item_model, die auf ein
- * Modell darin zeigt: hypixel_skyblock:item/uncategorized/plasma. Ohne diese
- * Komponente zeichnet der Client die Vanilla-Grundlage - also Papier.
+ * Hypixel builds its items from a few vanilla bases: Plasma is paper, Sorrow
+ * a ghast tear, a Hyperion an iron sword. The custom look comes from the
+ * server resource pack, and the item carries the item_model component, which points to a
+ * model in it: hypixel_skyblock:item/uncategorized/plasma. Without this
+ * component the client draws the vanilla base - that is, paper.
  *
- * Diese Klasse liest die Modelle aus dem Pack, das der Client gerade geladen hat,
- * und hängt die Komponente an. Was das Pack nicht kennt, bekommt bei Köpfen die
- * Skin-Textur aus Hypixels Item-Liste, sonst das Vanilla-Material - und wenn auch
- * das fehlt, ein Ersatzbild.
+ * This class reads the models from the pack the client has currently loaded,
+ * and attaches the component. What the pack does not know gets, for heads, the
+ * skin texture from Hypixel's item list, otherwise the vanilla material - and if even
+ * that is missing, a placeholder image.
  */
 public final class ItemIcons {
 
     private static final String PACK_NAMESPACE = "hypixel_skyblock";
     private static final String PACK_ITEM_ROOT = "items/item";
-    /** So lange gilt die gelesene Modellliste; das Pack kommt erst nach dem Beitritt */
+    /** How long the model list that was read stays valid; the pack only arrives after joining */
     private static final long INDEX_TTL_MILLIS = 2 * 60 * 1000L;
 
     private static final Map<String, ItemStack> cache = new ConcurrentHashMap<>();
     private static Map<String, Identifier> modelIndex = new HashMap<>();
     private static long indexBuiltAt = 0L;
 
-    /** Alte Materialnamen, die nicht einfach kleingeschrieben zum heutigen Item werden */
+    /** Old material names that do not turn into today's item simply by lowercasing */
     private static final Map<String, String> LEGACY = Map.ofEntries(
             Map.entry("SKULL_ITEM", "player_head"),
             Map.entry("INK_SACK", "ink_sac"),
@@ -99,7 +99,7 @@ public final class ItemIcons {
     private ItemIcons() {
     }
 
-    /** Ein Bild für die Kennung - immer eines, notfalls ein Ersatz */
+    /** An image for the ID - always one, a placeholder if need be */
     public static ItemStack stackFor(String itemId) {
         if (itemId == null || itemId.isBlank()) return new ItemStack(Items.NETHER_STAR);
         itemId = inventoryId(itemId);
@@ -108,14 +108,14 @@ public final class ItemIcons {
         if (cached != null) return cached.copy();
 
         ItemStack built = build(itemId);
-        // Erst merken, wenn die Quelle da war - sonst bliebe der Ersatz für immer
+        // Only remember it once the source was there - otherwise the placeholder would stay forever
         if (settledFor(itemId)) cache.put(itemId, built.copy());
         return built;
     }
 
     /**
-     * Ob das Bild zu dieser Kennung endgültig ist - oder noch ein Ersatz, der durch ein besseres abgelöst werden kann (der Kopf eines
-     * Pets kommt aus dem Netz und ist beim ersten Fund noch nicht da).
+     * Whether the image for this ID is final - or still a placeholder that can be replaced by a better one (the head of a
+     * pet comes from the network and is not there yet at the first find).
      */
     public static boolean isSettled(String itemId) {
         return itemId == null || itemId.isBlank() || settledFor(inventoryId(itemId));
@@ -130,10 +130,10 @@ public final class ItemIcons {
     }
 
     /**
-     * Die Kennung, unter der das Item im Inventar liegt.
+     * The ID under which the item lies in the inventory.
      *
-     * Der Rare-Loot-Alarm reicht die Kennung weiter, unter der er den Preis fand - bei einem Pet die Auktionskennung
-     * (LVL_1_COMMON_BABY_YETI). Für das Bild ist das Pet BABY_YETI;0.
+     * The rare loot alert passes on the ID under which it found the price - for a pet, the auction ID
+     * (LVL_1_COMMON_BABY_YETI). For the image, the pet is BABY_YETI;0.
      */
     private static String inventoryId(String itemId) {
         String pet = SkyBlockItems.petIdOfAuctionKey(itemId);
@@ -141,9 +141,9 @@ public final class ItemIcons {
     }
 
     private static ItemStack build(String itemId) {
-        // Ein Pet als Fund: ein neues Pet, das mit dem Pet-Menü nichts zu tun hat. Sein Bild ist der Kopf aus dem NEU-Repo, so wie
-        // das Pet ohne Skin aussieht - nicht das Bild eines gleichnamigen Pets des Spielers (das kann einen Skin tragen). Bis die
-        // Textur da ist, bleibt es beim Ersatzbild
+        // A pet as a find: a new pet that has nothing to do with the pet menu. Its image is the head from the NEU repo, the way
+        // the pet looks without a skin - not the image of a player's pet of the same name (which may wear a skin). Until the
+        // texture is there, the placeholder image remains
         if (PetHeads.isPet(itemId)) {
             String texture = PetHeads.texture(itemId);
             if (texture == null) return fallback(itemId);
@@ -151,7 +151,7 @@ public final class ItemIcons {
             applySkin(head, texture);
             return head;
         }
-        // Jagd-Shards sind Köpfe mit dem Gesicht des Mobs; die Textur kommt aus dem NEU-Repo
+        // Hunting shards are heads with the face of the mob; the texture comes from the NEU repo
         if (itemId.startsWith("SHARD_")) {
             String texture = ShardIcons.texture(itemId);
             if (texture == null) return fallback(itemId);
@@ -164,13 +164,13 @@ public final class ItemIcons {
         Identifier model = modelFor(itemId, info);
 
         Item item = info == null ? null : itemFor(info.material());
-        // Das Pack braucht irgendeine Grundlage; Papier ist Hypixels häufigste
+        // The pack needs some kind of base; paper is Hypixel's most common one
         if (item == null && model != null) item = Items.PAPER;
         if (item == null) return fallback(itemId);
 
         ItemStack stack = new ItemStack(item);
         if (model != null) {
-            // Das Server-Aussehen: derselbe Verweis, den das echte Item trägt
+            // The server look: the same reference that the real item carries
             stack.set(DataComponents.ITEM_MODEL, model);
         } else if (item == Items.PLAYER_HEAD && info != null && info.skin() != null && !info.skin().isBlank()) {
             applySkin(stack, info.skin());
@@ -181,23 +181,23 @@ public final class ItemIcons {
             try {
                 stack.set(DataComponents.DYED_COLOR, new DyedItemColor(colour));
             } catch (RuntimeException ignored) {
-                // Nicht jedes Item lässt sich färben; dann bleibt es ungefärbt
+                // Not every item can be dyed; then it stays undyed
             }
         }
         return stack;
     }
 
     /**
-     * Das Modell für eine Kennung: erst der Verweis, den Hypixel selbst nennt, sonst geraten.
+     * The model for an ID: first the reference that Hypixel names itself, otherwise guessed.
      *
-     * Hypixels Item-Liste führt zu jedem Item das Feld item_model - genau den Verweis, den
-     * das echte Item trägt. Über den Dateinamen im Pack zu gehen ist nur die Notlösung und
-     * geht schief, sobald er abweicht: ENCHANTED_RUBY_VEILSHROOM zeigt auf
-     * .../resources/ruby_veilshroom, also ohne das "enchanted_". Bisher blieb dann die
-     * Papier-Grundlage stehen, und im Banner erschien ein Blatt Papier statt des Pilzes.
+     * Hypixel's item list carries the item_model field for every item - exactly the reference that
+     * the real item carries. Going by the file name in the pack is only the fallback and
+     * goes wrong as soon as it differs: ENCHANTED_RUBY_VEILSHROOM points to
+     * .../resources/ruby_veilshroom, so without the "enchanted_". Until now the
+     * paper base then remained, and the banner showed a sheet of paper instead of the mushroom.
      *
-     * Verwendet wird der genannte Verweis nur, wenn das Pack ihn auch führt - sonst zeichnet
-     * der Client ein fehlendes Modell, was schlimmer aussieht als die Grundlage.
+     * The named reference is only used if the pack actually carries it - otherwise
+     * the client draws a missing model, which looks worse than the base.
      */
     private static Identifier modelFor(String itemId, ItemNames.Info info) {
         String named = info == null ? null : info.itemModel();
@@ -208,9 +208,9 @@ public final class ItemIcons {
         return packModel(itemId);
     }
 
-    /** Kennt der Client dieses Modell? Vanilla immer, alles andere nur aus dem Pack. */
+    /** Does the client know this model? Vanilla always, everything else only from the pack. */
     private static boolean packKnows(Identifier model) {
-        // Ein Teil der Verweise zeigt auf Vanilla (minecraft:bamboo) - die sind immer da
+        // Some of the references point to vanilla (minecraft:bamboo) - those are always there
         if ("minecraft".equals(model.getNamespace())) return true;
         refreshIndex();
         if (modelIndex.isEmpty()) return false;
@@ -220,12 +220,12 @@ public final class ItemIcons {
     }
 
     /**
-     * Das Modell aus dem Server-Pack für eine Kennung, oder null.
+     * The model from the server pack for an ID, or null.
      *
-     * Das Pack legt je Item eine Definition unter items/item/<kategorie>/<name>.json
-     * ab; der Name ist die Kennung in Kleinbuchstaben. Die Kategorie lässt sich
-     * nicht raten, deshalb wird die Liste aus dem geladenen Pack gelesen - alle paar
-     * Minuten neu, weil das Pack erst nach dem Beitritt zu Hypixel da ist.
+     * The pack puts a definition per item under items/item/<kategorie>/<name>.json;
+     * the name is the ID in lowercase. The category cannot be
+     * guessed, so the list is read from the loaded pack - anew every few
+     * minutes, because the pack is only there after joining Hypixel.
      */
     private static Identifier packModel(String itemId) {
         refreshIndex();
@@ -255,7 +255,7 @@ public final class ItemIcons {
         if (!fresh.isEmpty() || modelIndex.isEmpty()) {
             if (fresh.size() != modelIndex.size()) {
                 ShokiMod.LOGGER.info("[ShokiMod] {} item models known from the server pack", fresh.size());
-                // Ein neues Pack heißt neue Bilder: die alten Stapel gelten nicht mehr
+                // A new pack means new images: the old stacks no longer apply
                 cache.clear();
             }
             modelIndex = fresh;
@@ -274,18 +274,18 @@ public final class ItemIcons {
         }
     }
 
-    /** Die Textur eines Kopfes, so wie Hypixel sie liefert: als Base64-Profil-Eigenschaft */
+    /** The texture of a head, the way Hypixel delivers it: as a Base64 profile property */
     private static void applySkin(ItemStack stack, String skin) {
         try {
             PropertyMap properties = new PropertyMap(ImmutableMultimap.of("textures", new Property("textures", skin)));
             GameProfile profile = new GameProfile(UUID.nameUUIDFromBytes(skin.getBytes()), "shokimod", properties);
             stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
         } catch (RuntimeException e) {
-            // Dann eben ein Kopf ohne Gesicht
+            // Then just a head without a face
         }
     }
 
-    /** "255,0,0" wie in der Item-Liste */
+    /** "255,0,0" as in the item list */
     private static Integer parseColour(String text) {
         if (text == null || text.isBlank()) return null;
         String[] parts = text.split(",");

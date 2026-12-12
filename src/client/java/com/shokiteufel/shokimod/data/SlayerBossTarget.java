@@ -1,14 +1,14 @@
 package com.shokiteufel.shokimod.data;
 
 /**
- * Der eigene Slayer-Boss: ein fester Eintrag, der nicht in der Mob-Liste steht.
+ * Your own Slayer boss: a fixed entry that is not in the mob list.
  *
- * Woran der eigene Boss erkannt wird, steht in EntityHighlightManager.markOwnSlayerBoss. Hypixel hängte früher unter jeden
- * Slayer-Boss eine Zeile "Spawned by: <Name>"; heute tragen sie vor allem die gewöhnlichen Mobs der Quest, und beim eigenen
- * Boss steht nur "SLAYER BOSS" und die Restzeit da. Die Zeile wird deshalb nur noch neben dem Schild eines Bosses gelesen, und
- * fehlt sie, entscheidet die Seitenleiste ("Slay the boss!"). SkyHanni und Skyblocker lesen dieselbe Zeile.
+ * How your own boss is recognized is described in EntityHighlightManager.markOwnSlayerBoss. Hypixel used to hang a line
+ * "Spawned by: <Name>" below every Slayer boss; today it is mainly the ordinary mobs of the quest that carry it, and on your own
+ * boss there is only "SLAYER BOSS" and the remaining time. The line is therefore only read next to the tag of a boss, and
+ * if it is missing, the sidebar decides ("Slay the boss!"). SkyHanni and Skyblocker read the same line.
  *
- * Gezeigt wird der Umriss und, wenn man will, eine Linie zum Boss. Kasten und Namensschild gehören nicht dazu.
+ * Shown are the outline and, if wanted, a line to the boss. Box and name tag are not part of it.
  */
 public final class SlayerBossTarget implements MobVisual {
 
@@ -17,14 +17,14 @@ public final class SlayerBossTarget implements MobVisual {
     private static final String MARKER = "Spawned by:";
 
     /**
-     * Die Namen der Slayer-Bosse. Nur sie machen ein Schild zum Schild eines Bosses: Der Totenkopf davor steht auf jedem
-     * Untoten, auch auf den gewöhnlichen Mobs der Quest, und die tragen ebenfalls "Spawned by: <ich>"
-     * (so gesehen: "Crypt Ghoul" mit der Zeile des Spielers).
+     * The names of the Slayer bosses. Only they make a tag the tag of a boss: the skull in front of it is on every
+     * undead, also on the ordinary mobs of the quest, and those likewise carry "Spawned by: <me>"
+     * (seen like this: "Crypt Ghoul" with the player's line).
      *
-     * <p>"Packmaster Soul" ist der Boss der Stufe 5 von Sven (Alpha-Server, 21.11.): Schild "[Lv487] ☠ Packmaster Soul 13.1M/40M❤". Er
-     * steht in fünf Gestalten da - dem echten Boss und vier Doppelgängern, die denselben Besitzer ("Name's SLAYER BOSS") tragen, aber
-     * eigene Namen und Stufen ("[Lv356] ☠ Ranger Wolf ..."). Der Besitzer unterscheidet sie also nicht, der Name tut es: Nur das Schild
-     * des echten Bosses nennt "Packmaster Soul", die der Doppelgänger tragen andere Namen und fallen aus der Suche.
+     * <p>"Packmaster Soul" is the boss of tier 5 of Sven (Alpha server, 21.11.): tag "[Lv487] ☠ Packmaster Soul 13.1M/40M❤". It
+     * stands there in five forms - the real boss and four doubles that carry the same owner ("Name's SLAYER BOSS") but
+     * their own names and levels ("[Lv356] ☠ Ranger Wolf ..."). So the owner does not distinguish them, the name does: only the tag
+     * of the real boss names "Packmaster Soul", those of the doubles carry other names and drop out of the search.
      */
     private static final String[] BOSS_NAMES = {
             "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster", "Packmaster Soul",
@@ -33,7 +33,7 @@ public final class SlayerBossTarget implements MobVisual {
     private SlayerBossTarget() {
     }
 
-    /** Nennt der Text einen Slayer-Boss? Der Totenkopf allein sagt nichts: Er steht auf jedem Untoten */
+    /** Does the text name a Slayer boss? The skull alone says nothing: it is on every undead */
     public static boolean isBossName(String text) {
         if (text == null) return false;
         for (int n = 0; n < BOSS_NAMES.length; n++) {
@@ -42,23 +42,23 @@ public final class SlayerBossTarget implements MobVisual {
         return false;
     }
 
-    /** Soll der Boss umrissen werden? */
+    /** Should the boss be outlined? */
     public static boolean enabled() {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss;
     }
 
-    /** Muss überhaupt nach ihm gesucht werden - für den Umriss, die Linie oder den Sven T5 Helper? */
+    /** Does it have to be searched for at all - for the outline, the line or the Sven T5 Helper? */
     public static boolean scanning() {
         return ModConfig.INSTANCE.slayer.highlightOwnBoss || ModConfig.INSTANCE.slayer.lineToBoss || SvenT5.helper();
     }
 
-    /** "SchiggyMobil's SLAYER BOSS": so steht der Besitzer heute über seinem Boss */
+    /** "SchiggyMobil's SLAYER BOSS": that is how the owner is shown above their boss today */
     private static final java.util.regex.Pattern OWNER_LINE =
             java.util.regex.Pattern.compile("^(?:\\[[^\\]]*\\]\\s*)?([A-Za-z0-9_]{1,16})(?:['’]s|['’])\\s+SLAYER BOSS$");
 
     /**
-     * Der Besitzer aus einer Zeile "Name's SLAYER BOSS" oder "Spawned by: Name" - ohne Farbcodes und ohne einen Rang in eckigen Klammern.
-     * Null, wenn die Zeile keine solche ist.
+     * The owner from a line "Name's SLAYER BOSS" or "Spawned by: Name" - without color codes and without a rank in square brackets.
+     * Null if the line is not such a line.
      */
     public static String owner(String rawName) {
         if (rawName == null) return null;
@@ -69,26 +69,26 @@ public final class SlayerBossTarget implements MobVisual {
         if (at < 0) return null;
 
         String name = clean.substring(at + MARKER.length()).trim();
-        // Ein Rang gehört nicht zum Namen: "[MVP+] Name"
+        // A rank does not belong to the name: "[MVP+] Name"
         while (name.startsWith("[")) {
             int close = name.indexOf(']');
             if (close < 0) break;
             name = name.substring(close + 1).trim();
         }
-        // Spielernamen haben kein Leerzeichen; was dahinter steht, ist Beiwerk
+        // Player names have no space; what comes after it is extra
         int space = name.indexOf(' ');
         if (space > 0) name = name.substring(0, space);
         return name.isEmpty() ? null : name;
     }
 
-    /** Gehört die Besitzerzeile dem Spieler mit diesem Namen? */
+    /** Does the owner line belong to the player with this name? */
     public static boolean isOwn(String rawName, String ownName) {
         if (ownName == null || ownName.isEmpty()) return false;
         String owner = owner(rawName);
         return owner != null && owner.equalsIgnoreCase(ownName);
     }
 
-    /** Rein: Was die Zeilen bei einem Boss über den Besitzer sagen */
+    /** Pure: what the lines at a boss say about the owner */
     public static SlayerOwnBoss.Owner ownerOf(java.util.List<String> lines, String ownName) {
         boolean other = false;
         for (String line : lines) {

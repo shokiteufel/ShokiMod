@@ -7,16 +7,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Was George für ein Pet zahlt.
+ * What George pays for a pet.
  *
- * George steht im Hub und kauft Pets zu festen Preisen - ein Baby Yeti bringt dort eine
- * Million, egal was gerade im Auktionshaus steht. Damit ist das kein Marktpreis, sondern
- * ein Boden: Weniger als das ist ein Pet nie wert, weil man es immer bei ihm abgeben kann.
+ * George stands in the Hub and buys pets at fixed prices - a Baby Yeti brings in a
+ * million there, no matter what is currently in the Auction House. So this is not a market price but
+ * a floor: a pet is never worth less than that, because you can always hand it in to him.
  *
- * Die Liste kommt aus dem NEU-Repo, das sie aus dem Wiki pflegt - 309 Einträge, je Pet
- * und Seltenheit ({@code BABY_YETI;0} ist gewöhnlich, {@code ;4} legendär, {@code ;5}
- * mythisch). Sie wird zur Laufzeit geholt und liegt danach im Config-Ordner: So kommen
- * neue Pets von selbst dazu, und mitgeliefert werden fremde Daten nicht.
+ * The list comes from the NEU repo, which maintains it from the wiki - 309 entries, per pet
+ * and rarity ({@code BABY_YETI;0} is common, {@code ;4} legendary, {@code ;5}
+ * mythic). It is fetched at runtime and then stored in the config folder: that way
+ * new pets are added by themselves, and no third-party data is shipped.
  */
 public final class GeorgePrices {
 
@@ -31,9 +31,9 @@ public final class GeorgePrices {
     }
 
     /**
-     * Was George zahlt, oder -1.
+     * What George pays, or -1.
      *
-     * Minus eins heißt "kein Pet, das er kauft" - das ist etwas anderes als null Coins.
+     * Minus one means "not a pet he buys" - that is something different from zero coins.
      */
     public static double of(String itemId) {
         if (itemId == null || itemId.indexOf(';') < 0) return -1;
@@ -56,7 +56,7 @@ public final class GeorgePrices {
                 double preis = entry.getValue().getAsDouble();
                 if (preis > 0) out.put(entry.getKey(), preis);
             } catch (NumberFormatException e) {
-                // Was keine Zahl ist, ist kein Preis
+                // What is not a number is not a price
             }
         }
         return out;

@@ -14,17 +14,17 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Das Protokoll des Angelns: eine eigene Datei mit dem, was um den eigenen Haken steht und was die Hook display daraus macht.
+ * The fishing log: its own file with whatever stands around your own hook and what the hook display makes of it.
  *
- * Die Datei liegt neben dem latest.log: {@code logs/shokimod-fishing.log} im Ordner des Profils. Anlass (28.11.2026): Die Zeit über dem Haken stand
- * zwischendurch nicht im Overlay, obwohl der Haken sie zeigte - ohne zu wissen, was Hypixel dort in der Lücke schreibt, lässt sich der Fehler nicht
- * eingrenzen. Zeilen: STATE (was die Hook display gerade tut oder warum nicht: Schalter, Welt, Haken, Angel), SCENE (alle benannten Rüstungsständer und
- * anderen benannten Dinge im Umkreis von sechs Blöcken um den Haken - mit Text samt Farbcodes, Abstand, ob sie im Suchbereich liegen, ob die Mod sie liest und
- * warum nicht), GAP (wie SCENE, aber das Overlay ist leer, obwohl etwas Zeitähnliches am Haken steht - die Zeilen, auf die es ankommt) und OVERLAY (wann das
- * Overlay erscheint und verschwindet, mit der Dauer des vorigen Zustands).
+ * The file lives next to latest.log: {@code logs/shokimod-fishing.log} in the profile folder. Reason (28.11.2026): the time above the hook was
+ * sometimes missing from the overlay although the hook showed it - without knowing what Hypixel writes there during the gap, the bug cannot be
+ * narrowed down. Lines: STATE (what the hook display is doing right now or why not: toggle, world, hook, rod), SCENE (all named armor stands and
+ * other named things within six blocks around the hook - with text including color codes, distance, whether they are in the search area, whether the mod reads them and
+ * why not), GAP (like SCENE, but the overlay is empty although something time-like stands at the hook - the lines that matter) and OVERLAY (when the
+ * overlay appears and disappears, with the duration of the previous state).
  *
- * Eine Zeile kommt nur, wenn sich etwas geändert hat ({@link #lineIfChanged}); sonst stünde dort jeder Tick. Die Datei bleibt unter {@link #MAX_BYTES};
- * wird sie größer, fällt die älteste Hälfte weg.
+ * A line is only added when something has changed ({@link #lineIfChanged}); otherwise every tick would be in there. The file stays below {@link #MAX_BYTES};
+ * if it grows larger, the oldest half is dropped.
  */
 public final class FishingLog {
 
@@ -33,37 +33,37 @@ public final class FishingLog {
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS");
     private static int writes = 0;
     private static boolean announced = false;
-    /** Die letzte Unterschrift je Platz - nur eine neue bringt eine Zeile */
+    /** The last signature per slot - only a new one produces a line */
     private static final Map<String, String> LAST = new HashMap<>();
 
     private FishingLog() {
     }
 
-    /** Ist das Protokoll an? Von Haus aus nein; der Schalter steht im verborgenen Reiter "Logs" - Suchwort "log" */
+    /** Is the log on? Off by default; the toggle is in the hidden "Logs" tab - search word "log" */
     public static boolean enabled() {
         return ModConfig.INSTANCE.logs.fishingLog;
     }
 
-    /** Wo die Datei liegt - für die Diagnose */
+    /** Where the file is - for the diagnostics */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
 
     /**
-     * Hat sich die Unterschrift eines Platzes seit dem letzten Mal geändert? Merkt sich die neue. Der erste Aufruf je Platz zählt als Änderung.
-     * Rein - die Karte kommt herein, damit sich das ohne Spiel prüfen lässt.
+     * Has the signature of a slot changed since last time? Remembers the new one. The first call per slot counts as a change.
+     * Pure - the map is passed in, so that this can be tested without the game.
      */
     static boolean changed(Map<String, String> last, String slot, String signature) {
         String before = last.put(slot, signature);
         return !signature.equals(before);
     }
 
-    /** Vergessen, was zuletzt geschrieben wurde - nach dem Ausschalten, damit der nächste Lauf mit einer Zeile beginnt */
+    /** Forget what was written last - after switching off, so that the next run starts with a line */
     public static synchronized void forget() {
         if (!LAST.isEmpty()) LAST.clear();
     }
 
-    /** Eine Zeile schreiben, aber nur wenn sich die Unterschrift des Platzes geändert hat. Gibt zurück, ob geschrieben wurde */
+    /** Write a line, but only if the signature of the slot has changed. Returns whether something was written */
     public static synchronized boolean lineIfChanged(String slot, String signature, String tag, String text) {
         if (!enabled()) return false;
         if (!changed(LAST, slot, signature)) return false;
@@ -71,7 +71,7 @@ public final class FishingLog {
         return true;
     }
 
-    /** Eine Zeile schreiben. Fehler beim Schreiben bleiben stumm: ein Protokoll darf nichts kaputt machen */
+    /** Write a line. Errors while writing stay silent: a log must not break anything */
     public static synchronized void line(String tag, String text) {
         if (!enabled()) return;
         try {
@@ -92,7 +92,7 @@ public final class FishingLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
+    /** Too big: drop the older half, starting at the next line start */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

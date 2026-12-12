@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.data;
 import java.util.List;
 
 /**
- * Wann ein Gebiet in einer Auswahl steht - die Regel hinter "Areas" im HUD-Editor (je Kasten) und hinter "Map"
- * im Effects-Fenster (je Effekt). Eine Regel für beide, damit sie sich nicht auseinanderentwickeln.
+ * When an area is in a selection - the rule behind "Areas" in the HUD editor (per box) and behind "Map"
+ * in the Effects window (per effect). One rule for both, so that they do not drift apart.
  */
 public final class AreaFilter {
 
@@ -12,11 +12,11 @@ public final class AreaFilter {
     }
 
     /**
-     * Sagt die Auswahl ja zu diesem Gebiet?
+     * Does the selection say yes to this area?
      *
-     * @return {@code null}, wenn nichts ausgewählt ist (leere oder fehlende Liste) - dann gilt die Vorgabe;
-     *         sonst ob das Gebiet in der Liste steht. Groß- und Kleinschreibung zählt nicht. Ist das
-     *         Gebiet noch unbekannt, gilt bei vorhandener Auswahl "nein"
+     * @return {@code null} if nothing is selected (empty or missing list) - then the default applies;
+     *         otherwise whether the area is in the list. Upper and lower case do not matter. If the
+     *         area is still unknown, "no" applies when there is a selection
      */
     public static Boolean allows(List<String> chosen, String area) {
         if (chosen == null || chosen.isEmpty()) return null;

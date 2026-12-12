@@ -20,15 +20,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Kopf-Texturen der Pets, wie sie im Inventar liegen: BABY_YETI;3.
+ * The head textures of the pets as they lie in the inventory: BABY_YETI;3.
  *
- * Ein Pet ist ein Kopf mit dem Gesicht des Tiers. Hypixels Item-Liste führt Pets nicht;
- * das NEU-Repo hat je Pet und Seltenheit eine Datei unter items/BABY_YETI;3.json, in
- * deren NBT die Textur steht. Dasselbe Verfahren wie bei den Jagd-Shards (ShardIcons):
- * beim ersten Bedarf im Hintergrund holen, auf die Platte legen, danach nicht mehr holen.
+ * A pet is a head with the face of the animal. Hypixel's item list does not carry pets;
+ * the NEU repo has a file per pet and rarity under items/BABY_YETI;3.json, in
+ * whose NBT the texture is. The same procedure as for the hunting shards (ShardIcons):
+ * fetch in the background on first need, put it on disk, never fetch it again after that.
  *
- * Nicht jede Seltenheit hat im Repo eine eigene Datei. Das Gesicht ist bei allen Stufen
- * dasselbe, also springt die Suche bei einer fehlenden Datei auf die anderen Stufen.
+ * Not every rarity has its own file in the repo. The face is the same at all tiers,
+ * so for a missing file the search jumps to the other tiers.
  */
 public final class PetHeads {
 
@@ -37,13 +37,13 @@ public final class PetHeads {
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
     private static final Pattern TEXTURE_VALUE = Pattern.compile("Value:\"([A-Za-z0-9+/=]+)\"");
-    /** Ein Pet im Inventar: Name in Großbuchstaben, Semikolon, Seltenheit 0 bis 5 */
+    /** A pet in the inventory: name in uppercase, semicolon, rarity 0 to 5 */
     private static final Pattern PET_ID = Pattern.compile("^([A-Z0-9_]+);([0-5])$");
 
     private static final Map<String, String> textures = new ConcurrentHashMap<>();
     private static final Set<String> loading = ConcurrentHashMap.newKeySet();
     private static final Set<String> missing = ConcurrentHashMap.newKeySet();
-    /** Pet -> früheste Zeit für den nächsten Versuch, nachdem das Netz versagt hat (kein Fund, aber auch kein "gibt es nicht") */
+    /** Pet -> earliest time for the next attempt after the network failed (no find, but also no "does not exist") */
     private static final Map<String, Long> retryAt = new ConcurrentHashMap<>();
     private static final long RETRY_MILLIS = 30_000L;
 
@@ -51,10 +51,10 @@ public final class PetHeads {
     }
 
     /**
-     * Ist das die Kennung eines Pets?
+     * Is this the ID of a pet?
      *
-     * Bücher, Runen und Attribut-Shards tragen ebenfalls ein Semikolon, aber mit anderen
-     * Vorsätzen und Endungen - sie fallen hier heraus.
+     * Books, runes and attribute shards also carry a semicolon, but with other
+     * prefixes and suffixes - they are filtered out here.
      */
     public static boolean isPet(String itemId) {
         if (itemId == null) return false;
@@ -65,13 +65,13 @@ public final class PetHeads {
         return PET_ID.matcher(itemId).matches();
     }
 
-    /** Der Name ohne Seltenheit, "BABY YETI" statt BABY_YETI;3 - so schlüsselt PetIcons */
+    /** The name without rarity, "BABY YETI" instead of BABY_YETI;3 - that is how PetIcons keys it */
     public static String nameOf(String itemId) {
         Matcher m = PET_ID.matcher(itemId == null ? "" : itemId);
         return m.matches() ? m.group(1).replace('_', ' ') : "";
     }
 
-    /** Die Base64-Textur oder null, solange sie noch nicht da ist. Der erste Aufruf stößt das Laden an */
+    /** The Base64 texture, or null as long as it is not there yet. The first call triggers the loading */
     public static String texture(String petId) {
         if (!isPet(petId)) return null;
         String cached = textures.get(petId);
@@ -93,7 +93,7 @@ public final class PetHeads {
         return null;
     }
 
-    /** Ob die Suche abgeschlossen ist, mit oder ohne Fund - sonst bliebe ein Ersatzbild für immer hängen */
+    /** Whether the search is finished, with or without a find - otherwise a placeholder image would stay forever */
     public static boolean settled(String petId) {
         return textures.containsKey(petId) || missing.contains(petId);
     }
@@ -106,7 +106,7 @@ public final class PetHeads {
             int tier = Integer.parseInt(m.group(2));
 
             HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
-            // Erst die eigene Stufe, dann die übrigen: das Gesicht ist dasselbe
+            // First the own tier, then the others: the face is the same
             int[] order = new int[6];
             order[0] = tier;
             int n = 1;
@@ -126,8 +126,8 @@ public final class PetHeads {
                 networkFailed |= failed[0];
             }
             if (networkFailed) {
-                // Das Netz hat versagt (bei manchen Spielern bricht der Handschlag mit GitHub ab): Das ist keine Antwort. Als "gibt es
-                // nicht" gemerkt bliebe das Pet bis zum Neustart ohne Bild
+                // The network failed (for some players the handshake with GitHub aborts): that is not an answer. Remembered as "does not
+                // exist", the pet would stay without an image until restart
                 retryAt.put(petId, System.currentTimeMillis() + RETRY_MILLIS);
                 ShokiMod.LOGGER.warn("[ShokiMod] Pet head {} not loaded (network), trying again in {} s", petId, RETRY_MILLIS / 1000L);
             } else {
@@ -143,7 +143,7 @@ public final class PetHeads {
         }
     }
 
-    /** @param failed wird wahr, wenn die Antwort am Netz scheiterte statt daran, dass es die Datei nicht gibt */
+    /** @param failed becomes true if the response failed because of the network rather than because the file does not exist */
     private static String fetchOne(HttpClient client, String file, boolean[] failed) throws InterruptedException {
         try {
             HttpRequest request = HttpRequest.newBuilder(URI.create(REPO + file.replace(";", "%3B") + ".json"))

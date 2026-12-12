@@ -15,11 +15,11 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Die Tabellen, nach denen Estimated Item Value rechnet: Umschmiedungen, Kosten der Sterne, Kosten der Edelstein-Plätze und die Regeln für Bücher.
+ * The tables that Estimated Item Value calculates with: reforges, star costs, gemstone slot costs and the rules for books.
  *
- * Herkunft: die Tabellen von NotEnoughUpdates (Umschmiedesteine, Essenz-Kosten, Edelsteinplätze; NEU-REPO) und SkyHanni (Items.json, Enchants.json,
- * SkyHanni-Repo). Es sind Tatsachen über das Spiel; sie werden wie die Item-Namen aus dem Netz geholt ({@link RemoteMap}: nur wenn jemand fragt, den
- * letzten Stand auf der Platte) und nicht in die Mod geschrieben, damit ein neues Spiel-Update sie nicht veralten lässt.
+ * Origin: the tables of NotEnoughUpdates (reforge stones, essence costs, gemstone slots; NEU-REPO) and SkyHanni (Items.json, Enchants.json,
+ * SkyHanni-Repo). They are facts about the game; like the item names they are fetched from the network ({@link RemoteMap}: only when someone asks, the
+ * latest state on disk) and not written into the mod, so that a new game update does not make them outdated.
  */
 public final class EivData {
 
@@ -27,11 +27,11 @@ public final class EivData {
     private static final String SKYHANNI = "https://raw.githubusercontent.com/hannibal002/SkyHanni-Repo/main/constants/";
     private static final long DAY = 24L * 60 * 60 * 1000;
 
-    /** Ein Umschmiedestein: der Name der Umschmiedung, ihre Kennung im Gegenstand, der Stein und was das Anbringen je Seltenheit kostet */
+    /** A reforge stone: the name of the reforge, its ID in the item, the stone and what applying it costs per rarity */
     public record Reforge(String name, String modifier, String stone, Map<String, Long> costs) {
     }
 
-    /** Was eine Stufe (oder mehrere zusammen) an Essenz, Coins und Gegenständen kosten */
+    /** What one tier (or several together) cost in essence, coins and items */
     public record Upgrade(String essenceType, int essence, long coins, Map<String, Integer> items) {
 
         public Upgrade plus(Upgrade other) {
@@ -41,15 +41,15 @@ public final class EivData {
         }
     }
 
-    /** Ein Verzauberungs-Abschluss: ab dieser Stufe kommt ein Gegenstand dazu */
+    /** An enchantment ultimate: from this level on an item is added */
     public record Endcap(int requiredLevel, String item) {
     }
 
-    /** Eine Verzauberung, die ein Gegenstand von sich aus hat (nicht mitgerechnet) */
+    /** An enchantment that an item has by itself (not counted) */
     public record AlwaysActive(int level, Set<String> items) {
     }
 
-    /** Die Regeln für den Wert von Verzauberungen und andere Zahlen aus SkyHannis Items.json */
+    /** The rules for the value of enchantments and other numbers from SkyHanni's Items.json */
     public record ValueData(Map<String, AlwaysActive> alwaysActive, Set<String> onlyTierOne, Set<String> onlyTierFive,
                             Map<String, List<Endcap>> endcaps, Map<String, Integer> bookBundleAmount,
                             Map<String, Map<String, Integer>> crimsonPrestige, Set<String> legacyGemSlots) {
@@ -69,7 +69,7 @@ public final class EivData {
     private EivData() {
     }
 
-    /** Alles anstoßen, was gebraucht wird (holt im Hintergrund; macht nichts, solange der Stand frisch ist) */
+    /** Trigger everything that is needed (fetches in the background; does nothing as long as the data is fresh) */
     public static void prefetch() {
         REFORGES.prefetch();
         ESSENCE.prefetch();
@@ -78,12 +78,12 @@ public final class EivData {
         STACKING.prefetch();
     }
 
-    /** Eine Zeile je Tabelle für den Diagnosebericht */
+    /** One line per table for the diagnostic report */
     public static String status() {
         return REFORGES.status() + "\n" + ESSENCE.status() + "\n" + GEM_SLOTS.status() + "\n" + VALUES.status() + "\n" + STACKING.status();
     }
 
-    // ------------------------------------------------------------------ Lesen (rein, für die Tests)
+    // ------------------------------------------------------------------ Reading (pure, for the tests)
 
     private static String text(JsonObject o, String key) {
         JsonElement e = o.get(key);
@@ -100,7 +100,7 @@ public final class EivData {
         }
     }
 
-    /** Die Kennung der Umschmiedung im Gegenstand: das Feld "nbtModifier" oder der Name klein, ohne Sonderzeichen, Leerzeichen und Striche als Unterstrich */
+    /** The ID of the reforge in the item: the field "nbtModifier" or the name in lowercase, without special characters, spaces and dashes as underscores */
     static String modifierOf(String reforgeName, String rawModifier) {
         if (rawModifier != null && !rawModifier.isBlank()) return rawModifier;
         String s = reforgeName == null ? "" : reforgeName.toLowerCase(Locale.ROOT);
@@ -108,7 +108,7 @@ public final class EivData {
         return s.replaceAll("[\\s-]", "_");
     }
 
-    /** reforgestones.json: Kennung der Umschmiedung -> Umschmiedung. Einträge ohne Stein zählen nicht */
+    /** reforgestones.json: reforge ID -> reforge. Entries without a stone do not count */
     static Map<String, Reforge> parseReforges(JsonObject root) {
         Map<String, Reforge> out = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
@@ -130,8 +130,8 @@ public final class EivData {
     }
 
     /**
-     * essencecosts.json: Kennung des Gegenstands -> Stern -> Kosten dieses einen Sterns. "type" ist die Essenz, "1" bis "15" die Menge je Stern, und unter
-     * "items" stehen je Stern weitere Zutaten als "KENNUNG:Anzahl" (SKYBLOCK_COIN sind Coins).
+     * essencecosts.json: item ID -> star -> cost of this one star. "type" is the essence, "1" to "15" the amount per star, and under
+     * "items" there are further ingredients per star as "KENNUNG:Anzahl" (SKYBLOCK_COIN are coins).
      */
     static Map<String, Map<Integer, Upgrade>> parseEssence(JsonObject root) {
         Map<String, Map<Integer, Upgrade>> out = new HashMap<>();
@@ -157,7 +157,7 @@ public final class EivData {
                                 if (parts[0].equals("SKYBLOCK_COIN")) coins += count;
                                 else items.merge(parts[0], (int) count, Integer::sum);
                             } catch (NumberFormatException e) {
-                                // eine kaputte Zeile zählt nicht
+                                // a broken line does not count
                             }
                         }
                     }
@@ -169,7 +169,7 @@ public final class EivData {
         return out;
     }
 
-    /** gemstonecosts.json: Kennung -> Platz ("SAPPHIRE_1") -> Zutaten "KENNUNG:Anzahl" */
+    /** gemstonecosts.json: ID -> slot ("SAPPHIRE_1") -> ingredients "KENNUNG:Anzahl" */
     static Map<String, Map<String, List<String>>> parseGemSlots(JsonObject root) {
         Map<String, Map<String, List<String>>> out = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
@@ -194,7 +194,7 @@ public final class EivData {
         return out;
     }
 
-    /** Items.json (nur was gebraucht wird), unter dem Schlüssel "data" */
+    /** Items.json (only what is needed), under the key "data" */
     static Map<String, ValueData> parseValues(JsonObject root) {
         if (!root.has("value_calculation_data") || !root.get("value_calculation_data").isJsonObject()) return Map.of();
         JsonObject calc = root.getAsJsonObject("value_calculation_data");
@@ -243,7 +243,7 @@ public final class EivData {
         return Map.of("data", data);
     }
 
-    /** Enchants.json: die Verzauberungen unter "STACKING" - bei ihnen zählt nur die erste Stufe */
+    /** Enchants.json: the enchantments under "STACKING" - for them only the first level counts */
     static Map<String, Boolean> parseStacking(JsonObject root) {
         Map<String, Boolean> out = new HashMap<>();
         if (root.has("STACKING") && root.get("STACKING").isJsonObject()) {

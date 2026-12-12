@@ -9,15 +9,15 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die 37 Arten des Critterdex, mit Biom, Seltenheit und Stückzahl pro Lauf.
+ * The 37 species of the Critterdex, with biome, rarity and number per run.
  *
- * Übernommen aus crittermods Critters. Die Stückzahl ist der Punkt, der leicht
- * übersehen wird: bei den meisten Arten reicht ein Fang, einige tauchen aber in
- * fester Anzahl auf und gelten erst als erledigt, wenn alle gefangen sind.
+ * Taken over from crittermod's Critters. The number is the point that is easily
+ * overlooked: for most species one catch is enough, but some appear in a
+ * fixed number and only count as done once all of them are caught.
  */
 public final class Critters {
 
-    /** Eine Art. Stückzahl 0 heißt: der erste Fang genügt */
+    /** One species. Number 0 means: the first catch is enough */
     public record Critter(String name, SafariBiome biome, Rarity rarity, int spawnQuota) {
 
         public Critter(String name, SafariBiome biome, Rarity rarity) {
@@ -28,7 +28,7 @@ public final class Critters {
             return spawnQuota > 0;
         }
 
-        /** Wie oft die Art gefangen sein muss, damit sie als erledigt gilt */
+        /** How often the species must be caught to count as done */
         public int required(boolean firstCatchIsEnough) {
             return firstCatchIsEnough || !hasQuota() ? 1 : spawnQuota;
         }
@@ -93,9 +93,9 @@ public final class Critters {
     private static final Map<String, Critter> BY_NAME = new LinkedHashMap<>();
     private static final Map<SafariBiome, List<Critter>> BY_BIOME = new EnumMap<>(SafariBiome.class);
     /**
-     * Nach Namenslänge absteigend. Beim Suchen im Fließtext muss der längste Name
-     * zuerst geprüft werden, sonst schluckt "Hideonwall" den Treffer "Hideonfloor" nicht,
-     * aber kürzere Namen würden in längeren stecken bleiben.
+     * By name length, descending. When searching in running text the longest name
+     * has to be checked first, otherwise "Hideonwall" does not swallow the hit "Hideonfloor",
+     * but shorter names would get stuck inside longer ones.
      */
     private static final List<Critter> BY_NAME_LENGTH_DESC;
 
@@ -131,7 +131,7 @@ public final class Critters {
         return name == null ? null : BY_NAME.get(name.trim().toLowerCase(Locale.ROOT));
     }
 
-    /** Die erste Art, deren Name im Text vorkommt - längste zuerst */
+    /** The first species whose name occurs in the text - longest first */
     public static Critter findIn(String text) {
         if (text == null) return null;
         String haystack = text.toLowerCase(Locale.ROOT);

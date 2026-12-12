@@ -23,18 +23,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Kopf-Texturen der Jagd-Shards.
+ * The head textures of the hunting shards.
  *
- * Ein Shard ist im Spiel ein Kopf mit dem Gesicht des Mobs. Hypixels Item-Liste und
- * das Server-Pack kennen die Shards nicht; das NEU-Repo auf GitHub schon - dort
- * heißt der Ghost-Shard aber nach seinem Attribut, ATTRIBUTE_SHARD_VEIL, nicht
- * nach dem Mob. Die Brücke schlägt eine Tabelle im selben Repo, die zu jeder
- * Basar-Kennung (SHARD_GHOST) den NEU-Namen nennt.
+ * In the game a shard is a head with the face of the mob. Hypixel's item list and
+ * the server pack do not know the shards; the NEU repo on GitHub does - but there
+ * the Ghost Shard is named after its attribute, ATTRIBUTE_SHARD_VEIL, not
+ * after the mob. The bridge is a table in the same repo that gives the NEU name for every
+ * Bazaar ID (SHARD_GHOST).
  *
- * Zwei Schritte also: die Tabelle einmal am Tag, dann je Shard beim ersten Bedarf
- * seine Datei mit der Textur. Beides landet auf der Platte und wird danach nicht
- * mehr geholt. Alles läuft in eigenen Threads; wer eine Textur abfragt, bekommt
- * sofort eine Antwort - notfalls "noch nicht da".
+ * So two steps: the table once a day, then per shard, on first need,
+ * its file with the texture. Both end up on disk and are not fetched again
+ * after that. Everything runs in separate threads; whoever asks for a texture gets
+ * an answer immediately - "not there yet" if need be.
  */
 public final class ShardIcons {
 
@@ -43,10 +43,10 @@ public final class ShardIcons {
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
 
-    /** SkullOwner.Properties.textures[0].Value im alten NBT-Text des Repos */
+    /** SkullOwner.Properties.textures[0].Value in the old NBT text of the repo */
     private static final Pattern TEXTURE_VALUE = Pattern.compile("Value:\"([A-Za-z0-9+/=]+)\"");
 
-    /** Basar-Kennung auf NEU-Namen, aus constants/attribute_shards.json */
+    /** Bazaar ID to NEU name, from constants/attribute_shards.json */
     public static final RemoteMap<String> INDEX = new RemoteMap<>(
             "shard index",
             REPO + "constants/attribute_shards.json",
@@ -58,19 +58,19 @@ public final class ShardIcons {
     private static final Set<String> loading = ConcurrentHashMap.newKeySet();
     private static final Set<String> missing = ConcurrentHashMap.newKeySet();
 
-    /** Aufgelöste Umkehrungen: NEU-Name im Inventar auf die Basar-Kennung */
+    /** Resolved reversals: NEU name in the inventory to the Bazaar ID */
     private static final Map<String, String> bazaarByInternal = new ConcurrentHashMap<>();
 
     private ShardIcons() {
     }
 
     /**
-     * Die Basar-Kennung zu einem Shard aus dem Inventar.
+     * The Bazaar ID for a shard from the inventory.
      *
-     * Im Inventar heißt ein Shard nach seinem Attribut (ATTRIBUTE_SHARD_COCOON_CHANCE;1 ist der
-     * Primordial Shard), der Basar führt ihn nach dem Namen (SHARD_PRIMORDIAL). Ohne diese
-     * Brücke fand der Kasten für einen Shard, der ohne Chatzeile ins Inventar fiel, keinen
-     * Preis. Null, solange die Tabelle noch nicht da ist oder der Shard darin fehlt.
+     * In the inventory a shard is named after its attribute (ATTRIBUTE_SHARD_COCOON_CHANCE;1 is the
+     * Primordial Shard), the Bazaar carries it by name (SHARD_PRIMORDIAL). Without this
+     * bridge the box found no price for a shard that dropped into the inventory without a chat line.
+     * Null as long as the table is not there yet or the shard is missing from it.
      */
     public static String bazaarIdOf(String internalId) {
         if (internalId == null || !internalId.startsWith("ATTRIBUTE_SHARD_")) return null;
@@ -92,9 +92,9 @@ public final class ShardIcons {
     }
 
     /**
-     * Die Base64-Textur eines Shards, oder null wenn sie noch nicht da ist.
+     * The Base64 texture of a shard, or null if it is not there yet.
      *
-     * Der erste Aufruf stößt das Laden an; ein späterer bekommt sie dann.
+     * The first call triggers the loading; a later one then gets it.
      */
     public static String texture(String bazaarId) {
         if (bazaarId == null || !bazaarId.startsWith("SHARD_")) return null;

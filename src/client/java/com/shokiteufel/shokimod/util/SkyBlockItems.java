@@ -15,64 +15,64 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welches SkyBlock-Item hier eigentlich liegt.
+ * Which SkyBlock item is actually lying here.
  *
- * Ein Stapel im Inventar trägt seine Hypixel-Kennung in den eigenen Daten des
- * Items ({@code custom_data}). Dort steht bei jedem SkyBlock-Item ein Feld "id" -
- * "ENCHANTED_DIAMOND", "SHARD_QUEEN_BEE", "DEEP_SEA_ORB". Ein Stein aus der Welt
- * hat kein solches Feld; daran erkennt man, was zu SkyBlock gehört und was nicht.
+ * A stack in the inventory carries its Hypixel identifier in the item's own
+ * data ({@code custom_data}). There every SkyBlock item has a field "id" -
+ * "ENCHANTED_DIAMOND", "SHARD_QUEEN_BEE", "DEEP_SEA_ORB". A stone from the world
+ * has no such field; that is how you tell what belongs to SkyBlock and what does not.
  *
- * Fünf Sorten tragen ihre eigentliche Kennung nicht im Feld "id", sondern
- * daneben - dort steht dann nur die Gattung:
+ * Five kinds do not carry their actual identifier in the field "id" but
+ * next to it - there only the category is given:
  *
  * <ul>
- *   <li>ENCHANTED_BOOK: das Buch selbst ist wertlos, der Preis hängt an der
- *       Verzauberung. ENCHANTMENT_SHARPNESS_6 statt ENCHANTED_BOOK.</li>
- *   <li>PET: Art und Seltenheit stehen in einem JSON-Text daneben.</li>
- *   <li>RUNE, ATTRIBUTE_SHARD, POTION: Name und Stufe stehen in Unterlisten.</li>
+ *   <li>ENCHANTED_BOOK: the book itself is worthless, the price depends on the
+ *       enchantment. ENCHANTMENT_SHARPNESS_6 instead of ENCHANTED_BOOK.</li>
+ *   <li>PET: type and rarity are in a JSON text next to it.</li>
+ *   <li>RUNE, ATTRIBUTE_SHARD, POTION: name and level are in sublists.</li>
  * </ul>
  *
- * Die Zerlegung entspricht Skysofts SkyBlockItemId (LGPL-3.0, Akinsoft); ohne sie
- * lagen alle Bücher, alle Pets und alle Tranke jeweils auf einem Haufen.
+ * The breakdown corresponds to Skysoft's SkyBlockItemId (LGPL-3.0, Akinsoft); without it
+ * all books, all pets and all potions each ended up in one heap.
  */
 public final class SkyBlockItems {
 
-    /** Die Farb- und Formatcodes einer Beschreibungszeile; einmal übersetzt, denn {@link #loreOf} läuft für jede Zeile jedes Stapels, den ein Fenster liest */
+    /** The colour and format codes of a description line; compiled once, because {@link #loreOf} runs for every line of every stack that a window reads */
     private static final java.util.regex.Pattern LORE_CODE = java.util.regex.Pattern.compile("§[0-9a-fk-or]");
 
     private SkyBlockItems() {
     }
 
     /**
-     * Die Kennung eines Stapels, oder null wenn es kein SkyBlock-Item ist.
+     * The identifier of a stack, or null if it is not a SkyBlock item.
      *
-     * Läuft einmal je Stapel und Tick - deshalb kein Zerlegen von Text, wo ein
-     * Blick in die Daten genügt.
+     * Runs once per stack and tick - that is why there is no text parsing where a
+     * look into the data is enough.
      */
     public static String idOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         return idOf(stack.get(DataComponents.CUSTOM_DATA));
     }
 
-    /** Die Kennung aus den eigenen Daten eines Stapels, oder null wenn keine Daten da sind oder keine Kennung darin steht */
+    /** The identifier from a stack's own data, or null if there is no data or no identifier in it */
     static String idOf(CustomData data) {
         return data == null ? null : read(data).id;
     }
 
     /**
-     * Die "uuid" aus den eigenen Daten eines Stapels ("" wenn keine da steht) - aus demselben Blick in die Daten wie die Kennung.
-     * Wer beides braucht (der Paket-Anschluss je Platz eines Fensters), kopiert die Daten so einmal statt zweimal.
+     * The "uuid" from a stack's own data ("" if none is there) - from the same look into the data as the identifier.
+     * Anyone who needs both (the packet hook per slot of a window) thus copies the data once instead of twice.
      */
     public static String uuidOf(CustomData data) {
         return data == null ? "" : read(data).uuid;
     }
 
     /**
-     * Was aus den eigenen Daten eines Stapels gelesen wurde. Hält die Daten selbst nur schwach: Liegt der Stapel nirgends mehr,
-     * gibt dieser Eintrag sie frei, und übrig bleiben zwei kurze Texte.
+     * What was read from a stack's own data. Holds the data itself only weakly: if the stack is no longer anywhere,
+     * this entry releases it, and two short texts remain.
      */
     private static final class Read extends java.lang.ref.WeakReference<CustomData> {
-        /** Die Kennung, oder null wenn es kein SkyBlock-Item ist */
+        /** The identifier, or null if it is not a SkyBlock item */
         final String id;
         final String uuid;
 
@@ -83,20 +83,20 @@ public final class SkyBlockItems {
         }
     }
 
-    /** Eine Zweierpotenz, damit der Platz mit einer Maske gefunden wird. Inventar, offener Behälter und die Rüstung der Spieler ringsum passen bequem hinein */
+    /** A power of two, so that the slot can be found with a mask. Inventory, open container and the armour of the players around fit in comfortably */
     private static final int READ_SLOTS = 1024;
     /**
-     * Das zuletzt Gelesene je Datenobjekt, wiedererkannt an der Identität.
+     * What was last read per data object, recognised by identity.
      *
-     * Minecraft 26.3 gibt die eigenen Daten nur als Kopie heraus ({@code copyTag()}, eine Tiefkopie; einen lesenden Zugriff ohne
-     * Kopie hat CustomData dort nicht). Die Kennung wird aber für denselben Stapel immer wieder gefragt - je Tick für das Inventar,
-     * je Partikel-Paket für die Rüstung -, und CustomData ist unveränderlich: dasselbe Objekt hat immer denselben Inhalt. Also wird
-     * je Objekt einmal kopiert und gelesen. Kein WeakHashMap: der fragte equals() und hashCode(), und die gehen bei CustomData
-     * durch die ganzen Daten.
+     * Minecraft 26.3 only hands out the own data as a copy ({@code copyTag()}, a deep copy; CustomData has no read access without
+     * a copy there). But the identifier is asked for again and again for the same stack - per tick for the inventory,
+     * per particle packet for the armour -, and CustomData is immutable: the same object always has the same content. So
+     * it is copied and read once per object. No WeakHashMap: it would call equals() and hashCode(), and for CustomData those
+     * go through all of the data.
      *
-     * Feste Größe, ein Eintrag je Platz; stoßen zwei Objekte auf denselben Platz, verdrängt das neue das alte und es wird eben
-     * neu gelesen. Gefragt wird von mehreren Fäden (Spiel, Netz): Ein Eintrag ändert sich nach dem Anlegen nicht mehr, im
-     * schlimmsten Fall liest also ein Faden doppelt - nie falsch.
+     * Fixed size, one entry per slot; if two objects hit the same slot, the new one displaces the old one and it simply gets
+     * read again. It is queried by several threads (game, network): an entry no longer changes after being created, so in the
+     * worst case one thread reads twice - never wrong.
      */
     private static final Read[] READS = new Read[READ_SLOTS];
 
@@ -111,7 +111,7 @@ public final class SkyBlockItems {
         return fresh;
     }
 
-    /** Die Kennung aus den eigenen Daten, oder null wenn dort keine steht. Rein: gleiche Daten, gleiche Kennung */
+    /** The identifier from the own data, or null if there is none there. Pure: same data, same identifier */
     static String idFromTag(CompoundTag tag) {
         String id = tag.getStringOr("id", "");
         if (id.isEmpty()) return null;
@@ -127,19 +127,19 @@ public final class SkyBlockItems {
     }
 
     /**
-     * Die Farbe, in der das Spiel den Namen dieses Gegenstands schreibt - oder 0.
+     * The colour in which the game writes the name of this item - or 0.
      *
-     * SkyBlock färbt jeden Item-Namen nach seiner Seltenheit; ein blauer Name ist
-     * RARE, ein lila EPIC. Das ist die genaueste Quelle, die es gibt: sie kommt vom
-     * Server selbst und gilt auch für Shards, Pets und Farben, die in keiner Liste
-     * stehen.
+     * SkyBlock colours every item name by its rarity; a blue name is
+     * RARE, a purple one EPIC. That is the most accurate source there is: it comes from the
+     * server itself and also applies to shards, pets and dyes that are not in any
+     * list.
      */
     public static int nameColour(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 0;
         return colourOf(stack.getHoverName());
     }
 
-    /** Die erste Farbe, die in einem Text vorkommt - der Name selbst oder eines seiner Stücke */
+    /** The first colour that occurs in a text - the name itself or one of its pieces */
     private static int colourOf(Component text) {
         if (text == null) return 0;
         TextColor colour = text.getStyle().getColor();
@@ -152,10 +152,10 @@ public final class SkyBlockItems {
     }
 
     /**
-     * Die Farbe einer Seltenheit, wie sie im Spiel aussieht.
+     * The colour of a rarity as it looks in the game.
      *
-     * Die Zuordnung ist Hypixels eigene und in jedem Menü zu sehen: gewöhnlich
-     * weiß, ungewöhnlich grün, selten blau, episch lila, legendär gold.
+     * The mapping is Hypixel's own and can be seen in every menu: common
+     * white, uncommon green, rare blue, epic purple, legendary gold.
      */
     public static int rarityColour(String tier) {
         if (tier == null) return 0;
@@ -174,17 +174,17 @@ public final class SkyBlockItems {
     }
 
     /**
-     * Die Farbe, in der ein Name in einer Chatzeile steht.
+     * The colour in which a name appears in a chat line.
      *
-     * Hypixel schreibt die Farbcodes mit in die Zeile. Gesucht wird der letzte Code
-     * vor dem Namen - der gilt für ihn. Für Shards ist das die einzige Gelegenheit,
-     * ihre Seltenheit zu erfahren: sie wandern in die Hunting Box und tauchen als
-     * Gegenstand nie auf.
+     * Hypixel writes the colour codes into the line. What is searched for is the last code
+     * before the name - that one applies to it. For shards this is the only opportunity
+     * to learn their rarity: they wander into the Hunting Box and never show up
+     * as an item.
      *
-     * Gesucht wird die letzte Erwähnung des Namens, nicht die erste. In der
-     * CHARM-Zeile steht er zweimal - "You charmed the Wiki Tiki and received 3 Wiki
-     * Tiki Shards!" -, und die erste ist das Tier, nicht der Shard. Dessen Farbe ist
-     * die des Mobs, und die stand dann rot im Kasten.
+     * The last mention of the name is searched for, not the first. In the
+     * CHARM line it appears twice - "You charmed the Wiki Tiki and received 3 Wiki
+     * Tiki Shards!" -, and the first one is the creature, not the shard. Its colour is
+     * that of the mob, and that then stood in red in the box.
      */
     public static int colourInLine(String formatted, String name) {
         if (formatted == null || name == null || name.isBlank()) return 0;
@@ -199,7 +199,7 @@ public final class SkyBlockItems {
         return 0;
     }
 
-    /** Die sechzehn Farbcodes des Spiels */
+    /** The sixteen colour codes of the game */
     private static int legacyColour(char code) {
         return switch (Character.toLowerCase(code)) {
             case '0' -> 0xFF000000;
@@ -223,25 +223,25 @@ public final class SkyBlockItems {
     }
 
     /**
-     * Womit man den Preis sucht: die Kennung selbst und, wo es sie gibt, die
-     * Schreibweise der anderen Liste.
+     * What to search the price with: the identifier itself and, where there is one, the
+     * spelling of the other list.
      *
-     * Der Basar führt Attributsplitter ohne Stufe, das Auktionshaus mit. Wer nur
-     * eine Schreibweise kennt, findet die Hälfte nicht.
+     * The Bazaar lists attribute shards without a level, the auction house with one. Anyone who
+     * only knows one spelling will not find half of them.
      */
     public static List<String> priceCandidates(String itemId) {
         if (itemId == null || itemId.isEmpty()) return List.of();
         List<String> out = new ArrayList<>(3);
-        // Ein Buch, das im Spiel anders heißt als im Basar: erst die Kennung des Basars (ENCHANTMENT_PYROCLASM_6 liegt dort als ENCHANTMENT_MAGMARIZER_6)
+        // A book that is called differently in the game than in the Bazaar: first the Bazaar's identifier (ENCHANTMENT_PYROCLASM_6 is listed there as ENCHANTMENT_MAGMARIZER_6)
         String renamed = bazaarBookId(itemId);
         if (renamed != null) out.add(renamed);
-        // Pets stehen in der Auktionsliste als LVL_100_MYTHIC_ENDERMITE, nicht als ENDERMITE;5+100
+        // Pets appear in the auction list as LVL_100_MYTHIC_ENDERMITE, not as ENDERMITE;5+100
         String pet = petAuctionKey(itemId);
         if (pet != null) out.add(pet);
-        // Ein Shard aus dem Inventar heißt nach seinem Attribut, der Basar nach dem Namen
+        // A shard from the inventory is named after its attribute, the Bazaar goes by the name
         String shard = ShardIcons.bazaarIdOf(itemId);
         if (shard != null) out.add(shard);
-        // Ein Trank steht in der Auktionsliste als HARVEST_HARBINGER_POTION_5, nicht als POTION_HARVEST_HARBINGER;5
+        // A potion appears in the auction list as HARVEST_HARBINGER_POTION_5, not as POTION_HARVEST_HARBINGER;5
         String potion = potionAuctionKey(itemId);
         if (potion != null) out.add(potion);
         out.add(itemId);
@@ -253,7 +253,7 @@ public final class SkyBlockItems {
     private static final java.util.regex.Pattern BOOK_ID =
             java.util.regex.Pattern.compile("^ENCHANTMENT_(ULTIMATE_)?([A-Z0-9_]+?)_(\\d+)$");
 
-    /** "ENCHANTMENT_PYROCLASM_6" wird zu "ENCHANTMENT_MAGMARIZER_6"; ein Buch, das im Basar nicht anders heißt, und alles andere: null */
+    /** "ENCHANTMENT_PYROCLASM_6" becomes "ENCHANTMENT_MAGMARIZER_6"; a book that is not called differently in the Bazaar, and everything else: null */
     static String bazaarBookId(String itemId) {
         java.util.regex.Matcher m = BOOK_ID.matcher(itemId);
         if (!m.matches()) return null;
@@ -266,8 +266,8 @@ public final class SkyBlockItems {
             java.util.regex.Pattern.compile("^POTION_([A-Z0-9_]+);(\\d+)((?:_ENHANCED|_EXTENDED|_SPLASH)*)$");
 
     /**
-     * "POTION_HARVEST_HARBINGER;5" wird zu "HARVEST_HARBINGER_POTION_5", mit Zusätzen "POTION_SPEED;7_ENHANCED_SPLASH" zu "SPEED_POTION_7_ENHANCED_SPLASH": so führt die Auktionsliste
-     * (lowest BIN) die Tränke. Ohne Stufe (";0") und bei jeder anderen Kennung: null.
+     * "POTION_HARVEST_HARBINGER;5" becomes "HARVEST_HARBINGER_POTION_5", with extras "POTION_SPEED;7_ENHANCED_SPLASH" becomes "SPEED_POTION_7_ENHANCED_SPLASH": that is how the auction list
+     * (lowest BIN) lists the potions. Without a level (";0") and for any other identifier: null.
      */
     static String potionAuctionKey(String itemId) {
         java.util.regex.Matcher m = POTION_ID.matcher(itemId);
@@ -280,11 +280,11 @@ public final class SkyBlockItems {
     private static final String[] PET_TIERS =
             {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
 
-    /** "ENDERMITE;5+100" wird zu "LVL_100_MYTHIC_ENDERMITE"; ohne Stufe zählt Stufe 1. Sonst null */
+    /** "ENDERMITE;5+100" becomes "LVL_100_MYTHIC_ENDERMITE"; without a level, level 1 counts. Otherwise null */
     static String petAuctionKey(String itemId) {
         java.util.regex.Matcher m = PET_ID.matcher(itemId);
         if (!m.matches()) return null;
-        // "POTION_HARVEST_HARBINGER;5" sieht aus wie ein Pet mit Stufe 5, ist aber ein Trank
+        // "POTION_HARVEST_HARBINGER;5" looks like a pet with level 5, but is a potion
         if (m.group(1).startsWith("POTION_")) return null;
         String level = m.group(3) == null ? "1" : m.group(3);
         return "LVL_" + level + "_" + PET_TIERS[Integer.parseInt(m.group(2))] + "_" + m.group(1);
@@ -294,10 +294,10 @@ public final class SkyBlockItems {
             java.util.regex.Pattern.compile("^LVL_\\d+_(COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC)_([A-Z0-9_]+)$");
 
     /**
-     * Der Rückweg von {@link #petAuctionKey}: "LVL_1_COMMON_BABY_YETI" wird zu "BABY_YETI;0". Sonst null.
+     * The way back from {@link #petAuctionKey}: "LVL_1_COMMON_BABY_YETI" becomes "BABY_YETI;0". Otherwise null.
      *
-     * Der Preis eines Pets wird unter seiner Auktionskennung gefunden, und die gibt der Rare-Loot-Alarm als Kennung des Fundes weiter -
-     * das Bild gehört aber zur Kennung im Inventar. Ohne diesen Rückweg war "LVL_1_COMMON_BABY_YETI" für das Bild kein Pet.
+     * The price of a pet is found under its auction identifier, and the rare loot alert passes that on as the identifier of the find -
+     * but the picture belongs to the identifier in the inventory. Without this way back "LVL_1_COMMON_BABY_YETI" was not a pet as far as the picture was concerned.
      */
     public static String petIdOfAuctionKey(String key) {
         if (key == null) return null;
@@ -310,18 +310,18 @@ public final class SkyBlockItems {
     }
 
     /**
-     * ENCHANTED_DIAMOND wird zu "Enchanted Diamond".
+     * ENCHANTED_DIAMOND becomes "Enchanted Diamond".
      *
-     * Für alles, was Hypixels eigene Item-Liste nicht kennt - und das sind gerade
-     * die Sorten, die im Kasten am häufigsten stehen: Shards, Bücher, Pets und
-     * Farben fehlen dort samt und sonders. Sie werden deshalb so geschrieben, wie
-     * sie im Spiel heißen: "Queen Bee Shard", nicht "Shard Queen Bee".
+     * For everything that Hypixel's own item list does not know - and those are exactly
+     * the kinds that appear most often in the box: shards, books, pets and
+     * dyes are missing there entirely. They are therefore written the way
+     * they are called in the game: "Queen Bee Shard", not "Shard Queen Bee".
      */
     /**
-     * Die Beschreibung eines Gegenstands, Zeile für Zeile und ohne Farbcodes.
+     * The description of an item, line by line and without colour codes.
      *
-     * Manche Auskunft steht nur dort: Welche Farbe gerade begünstigt ist, sagt ein
-     * Schild im /dyes-Fenster und sonst niemand.
+     * Some information is only there: which dye is currently favoured is told by a
+     * sign in the /dyes window and by nobody else.
      */
     public static List<String> loreOf(net.minecraft.world.item.ItemStack stack) {
         if (stack == null || stack.isEmpty()) return List.of();
@@ -348,10 +348,10 @@ public final class SkyBlockItems {
             rest = rest.substring(0, semicolon);
         }
 
-        // Ein Buch trägt Verzauberung und Stufe in der Kennung
-        // Ein Buch trägt Verzauberung und Stufe - mehr braucht es nicht. "Sunset 1"
-        // sagt dasselbe wie "Ultimate Sunset 1 Book" und passt in eine Zeile: Das
-        // "Ultimate" steht schon in der Stufe, und ein Buch ist es sowieso
+        // A book carries enchantment and level in the identifier
+        // A book carries enchantment and level - nothing more is needed. "Sunset 1"
+        // says the same as "Ultimate Sunset 1 Book" and fits in one line: the
+        // "Ultimate" is already in the level, and it is a book anyway
         if (rest.startsWith("ENCHANTMENT_")) {
             String body = rest.substring("ENCHANTMENT_".length());
             if (body.startsWith("ULTIMATE_")) body = body.substring("ULTIMATE_".length());
@@ -360,14 +360,14 @@ public final class SkyBlockItems {
             if (underscore > 0) {
                 String level = body.substring(underscore + 1);
                 if (level.chars().allMatch(Character::isDigit)) {
-                    // So schreibt das Spiel das Buch: ENCHANTMENT_MAGMARIZER_6 heißt dort "Pyroclasm"
+                    // This is how the game writes the book: ENCHANTMENT_MAGMARIZER_6 is called "Pyroclasm" there
                     return words(BazaarIds.gameKeyOfBook(body.substring(0, underscore))) + " " + level;
                 }
             }
             return words(body);
         }
         if (rest.startsWith("ATTRIBUTE_SHARD_")) {
-            // Der Name im Spiel ist der des Shards, nicht der seines Attributs
+            // The name in the game is that of the shard, not that of its attribute
             String bazaar = ShardIcons.bazaarIdOf(rest);
             if (bazaar != null) return words(bazaar.substring("SHARD_".length())) + " Shard";
             return words(rest.substring("ATTRIBUTE_SHARD_".length())) + " Shard";
@@ -375,15 +375,15 @@ public final class SkyBlockItems {
         if (rest.startsWith("SHARD_")) {
             return words(rest.substring("SHARD_".length())) + " Shard";
         }
-        // Die Liste der Items kennt keine Essence - Hypixel führt sie als Währung.
-        // Der Basar handelt sie trotzdem, also braucht sie hier ihren Namen: "Fossil
-        // Essence", wie es auch im Spiel steht, nicht "Essence Fossil"
+        // The list of items does not know any essence - Hypixel treats it as a currency.
+        // The Bazaar trades it anyway, so it needs its name here: "Fossil
+        // Essence", as it also appears in the game, not "Essence Fossil"
         if (rest.startsWith("ESSENCE_")) {
             return words(rest.substring("ESSENCE_".length())) + " Essence";
         }
         if (rest.startsWith("POTION_")) {
             String name = words(rest.substring("POTION_".length())) + " Potion";
-            // Hinter dem Semikolon steht die Stufe, bei einem Trank mit Zusätzen dazu "_ENHANCED_SPLASH"
+            // After the semicolon comes the level, for a potion with extras also "_ENHANCED_SPLASH"
             int flagsAt = tier.indexOf('_');
             String level = flagsAt < 0 ? tier : tier.substring(0, flagsAt);
             String flags = flagsAt < 0 ? "" : words(tier.substring(flagsAt + 1)).replace(" ", ", ");
@@ -397,12 +397,12 @@ public final class SkyBlockItems {
 
         String name = words(rest);
         if (name.isEmpty()) return itemId;
-        // Was hinter dem Semikolon steht, ist bei einem Pet die Seltenheit
+        // What comes after the semicolon is, for a pet, the rarity
         String rarity = rarityName(tier);
         return rarity.isEmpty() ? name : name + " (" + rarity + ")";
     }
 
-    /** GOLDEN_DRAGON wird zu "Golden Dragon" */
+    /** GOLDEN_DRAGON becomes "Golden Dragon" */
     private static String words(String raw) {
         StringBuilder out = new StringBuilder(raw.length());
         for (String part : raw.toLowerCase(Locale.ROOT).split("_")) {
@@ -429,7 +429,7 @@ public final class SkyBlockItems {
         return preferred == null ? fallback : preferred;
     }
 
-    /** Ein Buch mit genau einer Verzauberung trägt deren Kennung; Mehrfachbücher bleiben Bücher */
+    /** A book with exactly one enchantment carries its identifier; books with several stay books */
     private static String enchantmentId(CompoundTag tag) {
         CompoundTag enchantments = tag.getCompoundOrEmpty("enchantments");
         if (enchantments.size() != 1) return null;
@@ -439,7 +439,7 @@ public final class SkyBlockItems {
         return "ENCHANTMENT_" + name.toUpperCase(Locale.ROOT) + "_" + level;
     }
 
-    /** {"type":"GOLDEN_DRAGON","tier":"LEGENDARY", ...} wird zu GOLDEN_DRAGON;4 */
+    /** {"type":"GOLDEN_DRAGON","tier":"LEGENDARY", ...} becomes GOLDEN_DRAGON;4 */
     private static String petId(CompoundTag tag) {
         String info = tag.getStringOr("petInfo", "");
         if (info.isEmpty()) return null;
@@ -454,7 +454,7 @@ public final class SkyBlockItems {
         }
     }
 
-    /** Dieselbe Reihenfolge, die auch die Preislisten benutzen */
+    /** The same order that the price lists use as well */
     private static int tierIndex(String tier) {
         return switch (tier == null ? "" : tier.toUpperCase(Locale.ROOT)) {
             case "UNCOMMON" -> 1;
@@ -483,12 +483,12 @@ public final class SkyBlockItems {
         return "ATTRIBUTE_SHARD_" + name.toUpperCase(Locale.ROOT) + ";1";
     }
 
-    /** Die Zusätze eines Tranks, in der Reihenfolge, in der die Auktionsliste sie hinter die Stufe schreibt */
+    /** The extras of a potion, in the order in which the auction list writes them after the level */
     private static final String[] POTION_FLAGS = {"enhanced", "extended", "splash"};
 
     /**
-     * Die Zusätze, die ein Trank trägt, als Endung der Kennung ("_ENHANCED_SPLASH"), sonst leer. Ein verstärkter, verlängerter oder geworfener Trank kostet etwas anderes als der
-     * einfache; ohne die Endung hätte er dieselbe Kennung und bekäme dessen Preis. Gilt, wenn das Feld da ist und nicht null (Hypixel schreibt es als 1b).
+     * The extras a potion carries, as a suffix of the identifier ("_ENHANCED_SPLASH"), otherwise empty. An enhanced, extended or splash potion costs something different from the
+     * plain one; without the suffix it would have the same identifier and get its price. Applies when the field is there and not zero (Hypixel writes it as 1b).
      */
     static String potionFlags(CompoundTag tag) {
         StringBuilder out = new StringBuilder();

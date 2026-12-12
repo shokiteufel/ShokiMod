@@ -19,60 +19,60 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.zip.GZIPInputStream;
 
 /**
- * Die Bazaar-Preise, direkt von Hypixel und so frisch wie sie zu haben sind.
+ * The Bazaar prices, directly from Hypixel and as fresh as they can be had.
  *
- * <p><b>Warum das überhaupt geht:</b> Der Bazaar ist dreieinhalb Megabyte groß -
- * zu viel, um ihn dauernd zu holen. Komprimiert sind es aber nur fünfhundert
- * Kilobyte, und Hypixel liefert die Komprimierung auf Wunsch. Der Java-Client fragt
- * sie nicht von selbst an, deshalb steht sie hier ausdrücklich im Kopf und wird
- * hier ausgepackt.
+ * <p><b>Why this works at all:</b> the Bazaar is three and a half megabytes in size -
+ * too much to fetch it constantly. Compressed, however, it is only five hundred
+ * kilobytes, and Hypixel delivers the compression on request. The Java client does not ask
+ * for it by itself, so it is stated here explicitly in the header and is
+ * unpacked here.
  *
- * <p><b>Warum nicht dauernd:</b> Fünfhundert Kilobyte alle fünfzehn Sekunden sind
- * rund hundert Megabyte in der Stunde - für Zahlen, die meist niemand ansieht.
- * Geholt wird deshalb nur, solange jemand hinsieht: Die Profit-Fenster melden sich
- * an, und mit dem Schließen hört es wieder auf. Wer eine Viertelstunde blättert,
- * verbraucht rund dreißig Megabyte; wer sie nie öffnet, gar nichts.
+ * <p><b>Why not constantly:</b> five hundred kilobytes every fifteen seconds is
+ * around a hundred megabytes per hour - for numbers nobody usually looks at.
+ * So data is only fetched while someone is looking: the profit screens register
+ * themselves, and closing them stops it again. Whoever browses for a quarter of an hour
+ * uses around thirty megabytes; whoever never opens them, nothing at all.
  *
- * <p>Wer die Genauigkeit überall will, schaltet "Live bazaar prices" ein - dann
- * läuft es durchgehend, und jede Bewertung in der Mod bekommt die frischen Zahlen.
- * Der Preis dafür steht bei der Einstellung.
+ * <p>Whoever wants the accuracy everywhere turns on "Live bazaar prices" - then
+ * it runs continuously, and every valuation in the mod gets the fresh numbers.
+ * The price for that is stated at the setting.
  *
- * <p><b>Warum zwanzig Sekunden:</b> Gemessen. Hypixel setzt den Stand in genau
- * diesem Takt neu - häufiger zu fragen bringt dieselben Zahlen noch einmal.
+ * <p><b>Why twenty seconds:</b> measured. Hypixel renews the data at exactly
+ * this interval - asking more often brings the same numbers again.
  *
- * <p>Solange nichts hiervon vorliegt, gelten die Preise aus der GitHub-Datei. Sie
- * sind bis zu fünf Minuten alt, dafür immer da.
+ * <p>As long as none of this is available, the prices from the GitHub file apply. They
+ * are up to five minutes old, but always there.
  */
 public final class BazaarLive {
 
     private static final String URL = "https://api.hypixel.net/v2/skyblock/bazaar";
-    /** Der gemessene Takt, in dem Hypixel den Bazaar neu setzt */
+    /** The measured interval at which Hypixel renews the Bazaar */
     private static final long GAP_MILLIS = 15_000L;
-    /** Ohne frischen Stand gilt wieder, was von GitHub kam */
+    /** Without fresh data, whatever came from GitHub applies again */
     private static final long STALE_MILLIS = 90_000L;
-    /** So lange nach dem letzten Hinsehen wird noch geholt */
+    /** Data is still fetched for this long after the last look */
     private static final long INTEREST_MILLIS = 30_000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(20);
     private static final Gson GSON = new Gson();
 
     /**
-     * Kennung der Ware -> sofort kaufen, sofort verkaufen, Woche verkauft, Woche gekauft.
+     * Product ID -> instant buy, instant sell, sold per week, bought per week.
      *
-     * Vier Zahlen in einem Feld statt eines eigenen Typs: Bei zweitausend Waren, die
-     * alle fünfzehn Sekunden neu entstehen, spart das eine Menge kleiner Objekte.
+     * Four numbers in one array instead of a separate type: with two thousand products that
+     * are created anew every fifteen seconds, this saves a lot of small objects.
      */
     private static volatile Map<String, long[]> prices = Map.of();
     /**
-     * Dieselben beiden Spitzen des Auftragsbuchs, nur ungerundet: {Angebot, Auftrag}.
+     * The same two tops of the order book, only unrounded: {offer, order}.
      *
-     * Für alles Bisherige genügen ganze Münzen - bei einem Gold Lotus für 555.555
-     * ändert eine Nachkommastelle nichts. Beim Weiterverkaufen schon: Dort ist die
-     * Spanne zwischen beiden Seiten oft selbst nur Bruchteile einer Münze groß, und
-     * gerundet wird aus einem Gewinn von 0,4 entweder nichts oder das Doppelte.
-     * Deshalb liegen die beiden Zahlen hier ein zweites Mal genau daneben.
+     * For everything so far, whole coins are enough - for a Gold Lotus at 555,555
+     * one decimal place changes nothing. For reselling it does: there the
+     * spread between both sides is often itself only fractions of a coin, and
+     * rounding turns a profit of 0.4 into either nothing or double.
+     * That is why the two numbers are stored here a second time right next to it.
      */
     private static volatile Map<String, double[]> tops = Map.of();
-    /** Die Kaufaufträge je Ware: Aus ihnen kommt, was der Sofortverkauf einer Menge bringt */
+    /** The buy orders per product: from them comes what instant selling an amount brings */
     private static volatile Map<String, BazaarBook> books = Map.of();
     private static volatile long fetchedAt = 0L;
     private static volatile long interestedAt = 0L;
@@ -86,10 +86,10 @@ public final class BazaarLive {
     }
 
     /**
-     * "Jemand sieht gerade hin."
+     * "Someone is looking right now."
      *
-     * Vom Fusions-Fenster bei jedem Bild gerufen. Solange das geschieht, wird geholt;
-     * danach läuft es von selbst aus.
+     * Called by the fusion screen on every frame. As long as this happens, data is fetched;
+     * afterwards it runs out by itself.
      */
     public static void wanted() {
         interestedAt = System.currentTimeMillis();
@@ -97,10 +97,10 @@ public final class BazaarLive {
     }
 
     /**
-     * Im Takt des Spiels gerufen - holt, wenn die Einstellung es verlangt.
+     * Called on the game tick - fetches if the setting requires it.
      *
-     * Ohne sie geschieht hier nichts: Der schnelle Weg läuft dann nur, solange
-     * eines der Profit-Fenster offen ist und sich selbst meldet.
+     * Without it nothing happens here: the fast path then only runs while
+     * one of the profit screens is open and registers itself.
      */
     public static void tickAlways() {
         if (!com.shokiteufel.shokimod.data.ModConfig.INSTANCE.chat.rareLoot.liveBazaarAlways) {
@@ -110,7 +110,7 @@ public final class BazaarLive {
         tick();
     }
 
-    /** Holt nach, wenn Bedarf besteht und der letzte Stand alt genug ist */
+    /** Fetches again if there is demand and the last data is old enough */
     private static void tick() {
         long now = System.currentTimeMillis();
         if (now - interestedAt > INTEREST_MILLIS) return;
@@ -123,16 +123,16 @@ public final class BazaarLive {
         worker.start();
     }
 
-    /** Der frische Preis, oder null - dann gilt der Stand von GitHub */
+    /** The fresh price, or null - then the data from GitHub applies */
     public static long[] priceOf(String bazaarId) {
         if (!fresh()) return null;
         return prices.get(bazaarId);
     }
 
     /**
-     * Der Preis des obersten Eintrags einer Seite des Auftragsbuchs.
+     * The price of the top entry of one side of the order book.
      *
-     * @return 0, wenn es die Seite nicht gibt oder sie leer ist
+     * @return 0 if the side does not exist or is empty
      */
     private static double ersterPreis(JsonObject eintrag, String seite) {
         com.google.gson.JsonArray liste = eintrag.getAsJsonArray(seite);
@@ -143,35 +143,35 @@ public final class BazaarLive {
         return erster.get("pricePerUnit").getAsDouble();
     }
 
-    /** Das günstigste Angebot auf die Nachkommastelle genau - 0, wenn nichts da ist */
+    /** The cheapest offer to the exact decimal place - 0 if there is nothing */
     public static double cheapestOfferExact(String bazaarId) {
         if (!fresh()) return 0.0;
         double[] p = tops.get(bazaarId);
         return p == null ? 0.0 : p[0];
     }
 
-    /** Die Kaufaufträge einer Ware, oder null ohne frischen Stand oder ohne Aufträge */
+    /** The buy orders of a product, or null without fresh data or without orders */
     static BazaarBook bidsOf(String bazaarId) {
         return fresh() ? books.get(bazaarId) : null;
     }
 
-    /** Der höchste Auftrag auf die Nachkommastelle genau - 0, wenn nichts da ist */
+    /** The highest order to the exact decimal place - 0 if there is nothing */
     public static double highestBidExact(String bazaarId) {
         if (!fresh()) return 0.0;
         double[] p = tops.get(bazaarId);
         return p == null ? 0.0 : p[1];
     }
 
-    /** Alle Waren, zu denen gerade ein frischer Stand vorliegt */
+    /** All products for which fresh data is currently available */
     public static java.util.Set<String> ids() {
         return fresh() ? prices.keySet() : java.util.Set.of();
     }
 
     /**
-     * Das günstigste offene Verkaufsangebot - was eine eigene Verkaufsorder
-     * unterbieten muss, um zuerst bedient zu werden.
+     * The cheapest open sell offer - what your own sell order has to
+     * undercut to be served first.
      *
-     * @return 0, wenn kein frischer Stand vorliegt oder niemand etwas anbietet
+     * @return 0 if no fresh data is available or nobody offers anything
      */
     public static long cheapestOffer(String bazaarId) {
         long[] p = priceOf(bazaarId);
@@ -179,9 +179,9 @@ public final class BazaarLive {
     }
 
     /**
-     * Der höchste offene Kaufauftrag - was ein eigener Kaufauftrag überbieten muss.
+     * The highest open buy order - what your own buy order has to outbid.
      *
-     * @return 0, wenn kein frischer Stand vorliegt oder niemand etwas sucht
+     * @return 0 if no fresh data is available or nobody is looking for anything
      */
     public static long highestBid(String bazaarId) {
         long[] p = priceOf(bazaarId);
@@ -189,32 +189,32 @@ public final class BazaarLive {
     }
 
     /**
-     * Wie viele Stück an einem Tag verkauft werden, im Schnitt der letzten Woche.
+     * How many items are sold per day, averaged over the last week.
      *
-     * Hypixel führt keinen Tageswert, nur die Summe der letzten sieben Tage. Geteilt
-     * durch sieben ist das eine brauchbare Auskunft darüber, ob sich eine Ware
-     * überhaupt bewegt: Wer hundert Stück bauen will und sieht, dass täglich
-     * fünfzig weggehen, weiß, dass er zwei Tage braucht.
+     * Hypixel keeps no daily value, only the total of the last seven days. Divided
+     * by seven, this is a usable indication of whether a product
+     * moves at all: whoever wants to build a hundred items and sees that fifty
+     * are sold daily knows that they need two days.
      *
-     * @return Stück je Tag, oder -1 wenn gerade keine frischen Zahlen vorliegen
+     * @return items per day, or -1 if no fresh numbers are currently available
      */
     public static long soldPerDay(String bazaarId) {
         long[] p = priceOf(bazaarId);
         return p == null || p.length < 3 ? -1 : p[2] / 7;
     }
 
-    /** Dasselbe für die Kaufseite - wie viele Stück täglich gekauft werden */
+    /** The same for the buy side - how many items are bought per day */
     public static long boughtPerDay(String bazaarId) {
         long[] p = priceOf(bazaarId);
         return p == null || p.length < 4 ? -1 : p[3] / 7;
     }
 
-    /** Liegt ein brauchbar frischer Stand vor? */
+    /** Is reasonably fresh data available? */
     public static boolean fresh() {
         return fetchedAt > 0 && System.currentTimeMillis() - fetchedAt < STALE_MILLIS;
     }
 
-    /** Wie alt der frische Stand ist, in Sekunden. -1 heißt: keiner da */
+    /** How old the fresh data is, in seconds. -1 means: none there */
     public static int ageSeconds() {
         if (fetchedAt == 0) return -1;
         return (int) ((System.currentTimeMillis() - fetchedAt) / 1000L);
@@ -225,9 +225,9 @@ public final class BazaarLive {
             HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
             HttpRequest request = HttpRequest.newBuilder(URI.create(URL))
                     .header("User-Agent", "ShokiMod")
-                    // Ohne diesen Kopf schickt Hypixel dreieinhalb Megabyte statt
-                    // fünfhundert Kilobyte. Der Java-Client fragt ihn nicht von
-                    // selbst an und packt auch nicht selbst aus
+                    // Without this header Hypixel sends three and a half megabytes instead of
+                    // five hundred kilobytes. The Java client does not ask for it by
+                    // itself and does not unpack it itself either
                     .header("Accept-Encoding", "gzip")
                     .timeout(TIMEOUT)
                     .GET()
@@ -251,14 +251,14 @@ public final class BazaarLive {
                 return;
             }
 
-            // Alle Waren behalten, nicht nur die Shards.
+            // Keep all products, not just the shards.
             //
-            // Anfangs ging es hier allein um die Fusionen, und dreihundert Shards
-            // waren alles, was gebraucht wurde. Inzwischen rechnen auch die
-            // Handwerksrezepte damit, der Rare Loot und der Profit Tracker - für
-            // die wäre ein Bazaar ohne ihre Waren nutzlos. Zweitausend Einträge
-            // kosten ein paar hundert Kilobyte und sind damit billiger als ein
-            // einziges erneutes Holen
+            // At first this was only about the fusions, and three hundred shards
+            // were all that was needed. By now the crafting recipes
+            // also calculate with it, as do Rare Loot and the Profit Tracker - for
+            // them a Bazaar without their products would be useless. Two thousand entries
+            // cost a few hundred kilobytes and are therefore cheaper than a
+            // single additional fetch
             Map<String, long[]> frisch = new HashMap<>(4096);
             Map<String, double[]> genau = new HashMap<>(4096);
             Map<String, BazaarBook> aufträge = new HashMap<>(4096);
@@ -267,21 +267,21 @@ public final class BazaarLive {
                 if (eintrag == null) continue;
                 JsonObject stand = eintrag.getAsJsonObject("quick_status");
                 if (stand == null) continue;
-                // Die Spitze des Auftragsbuchs, beide Seiten.
+                // The top of the order book, both sides.
                 //
-                // quick_status liefert gewichtete Mittel über viele Aufträge. Für den
-                // Sofortverkauf taugt das nicht (siehe BazaarBook), er kommt aus den
-                // Aufträgen selbst. Für einen eigenen Auftrag zählt allein, wen man
-                // überbieten oder unterbieten muss, und das ist der oberste Eintrag.
+                // quick_status delivers weighted averages over many orders. That is no good for
+                // instant selling (see BazaarBook), which comes from the
+                // orders themselves. For an order of your own, all that counts is whom you have to
+                // outbid or undercut, and that is the top entry.
                 //
-                // Beim Gold Lotus lagen zwischen beidem 53.966 und 555.555 - das
-                // Zwanzigfache. Ein Kaufauftrag zu 53.966 wird nie bedient, solange
-                // jemand 555.555 bietet; die Rechnung stand auf einem Preis, den es
-                // nicht gibt.
+                // For the Gold Lotus there were 53,966 and 555,555 between the two - twenty
+                // times as much. A buy order at 53,966 is never filled as long as
+                // someone bids 555,555; the calculation was based on a price that does
+                // not exist.
                 //
-                // Die Namen sind aus Sicht des Spielers gewählt: buy_summary sind die
-                // Angebote, aus denen man kauft (aufsteigend), sell_summary die
-                // Aufträge, in die man verkauft (absteigend).
+                // The names are chosen from the player's point of view: buy_summary are the
+                // offers you buy from (ascending), sell_summary the
+                // orders you sell into (descending).
                 double angebotGenau = ersterPreis(eintrag, "buy_summary");
                 double auftragGenau = ersterPreis(eintrag, "sell_summary");
                 long guenstigstesAngebot = Math.round(angebotGenau);
@@ -293,8 +293,8 @@ public final class BazaarLive {
                 BazaarBook buch = BazaarBook.read(eintrag, mittel);
                 if (buch != null) aufträge.put(id, buch);
                 long verkaufen = Math.round(buch == null ? mittel : buch.top());
-                // Was in sieben Tagen über die Theke ging. Einen Tageswert führt
-                // Hypixel nicht - die Woche ist das Feinste, was zu haben ist
+                // What went over the counter in seven days. Hypixel keeps no daily value
+                // - the week is the finest that can be had
                 long wocheVerkauft = stand.get("sellMovingWeek") == null ? 0
                         : stand.get("sellMovingWeek").getAsLong();
                 long wocheGekauft = stand.get("buyMovingWeek") == null ? 0
@@ -324,11 +324,11 @@ public final class BazaarLive {
     }
 
     /**
-     * Auspacken, falls komprimiert geliefert wurde.
+     * Unpack, if delivered compressed.
      *
-     * Manche Zwischenstationen packen von sich aus aus und lassen den Hinweis stehen,
-     * andere lassen beides unberührt. Entschieden wird deshalb nach dem, was wirklich
-     * ankommt: Eine gzip-Sendung beginnt immer mit denselben zwei Bytes.
+     * Some intermediate stations unpack on their own and leave the hint in place,
+     * others leave both untouched. So the decision is based on what actually
+     * arrives: a gzip transmission always begins with the same two bytes.
      */
     private static String unpack(HttpResponse<byte[]> response, byte[] roh) throws IOException {
         boolean gepackt = roh.length > 2
@@ -344,7 +344,7 @@ public final class BazaarLive {
         }
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** A line for the diagnostic report */
     public static String status() {
         boolean immer = com.shokiteufel.shokimod.data.ModConfig.INSTANCE
                 .chat.rareLoot.liveBazaarAlways;

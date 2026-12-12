@@ -19,30 +19,30 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * Chatregeln als Code: eine oder mehrere Regeln zum Weitergeben, und der Weg zurück.
+ * Chat rules as a code: one or more rules to pass on, and the way back.
  *
- * Gleiche Bauart wie beim Banner-Design (gepackt, in Buchstaben umgeschrieben, mit
- * Kennung vorn), aber eine eigene Kennung, damit man den falschen Code gleich erkennt.
+ * Same design as for the banner design (compressed, rewritten into letters, with an
+ * identifier in front), but its own identifier, so that the wrong code is recognised right away.
  *
- * Der Weg zurück traut dem Code nicht. Er kommt aus einem Discord-Kanal oder von einem
- * Freund, und eine Regel kann Chatzeilen verschlucken, ersetzen und Töne abspielen.
- * Deshalb kommen Regeln immer ausgeschaltet an, bekommen neue Kennungen, und alles, was
- * der Editor nicht zulassen würde, wird auf dessen Grenzen zurückgesetzt.
+ * The way back does not trust the code. It comes from a Discord channel or from a
+ * friend, and a rule can swallow chat lines, replace them and play sounds.
+ * That is why rules always arrive switched off, get new identifiers, and everything that
+ * the editor would not allow is reset to its limits.
  */
 public final class ChatRuleShare {
 
-    /** Die Eins ist die Fassung des Formats - eine spätere kann am Präfix erkennen, was vorliegt */
+    /** The one is the version of the format - a later one can tell from the prefix what it is dealing with */
     public static final String PREFIX = "SHOKIRULES1:";
 
-    /** Kennung der Banner-Codes, nur um einem verwechselten Code die richtige Auskunft zu geben */
+    /** Identifier of the banner codes, only to give a mixed-up code the right information */
     private static final String BANNER_PREFIX = "SHOKI1:";
 
-    /** Obergrenzen gegen Codes, die gar keine Regelliste sind - eine Zwischenablage kann alles enthalten */
+    /** Upper limits against codes that are not a rule list at all - a clipboard can contain anything */
     private static final int MAX_CODE_CHARS = 400_000;
     private static final int MAX_JSON_BYTES = 1_000_000;
     private static final int MAX_RULES = 200;
 
-    /** Dieselben Grenzen wie die Eingabefelder im Editor (ChatRuleEditScreen) */
+    /** The same limits as the input fields in the editor (ChatRuleEditScreen) */
     private static final int LABEL_MAX = 48;
     private static final int TEXT_MAX = 256;
     private static final int ID_MAX = 128;
@@ -52,14 +52,14 @@ public final class ChatRuleShare {
     private static final int MILLIS_MAX = 60_000;
 
     /**
-     * Nur die Felder, die auch gespeichert werden - sonst wanderten die flüchtigen Felder
-     * mit, die MoulConfig für Knöpfe braucht
+     * Only the fields that are also saved - otherwise the transient fields that
+     * MoulConfig needs for buttons would travel along
      */
     private static final Gson GSON = new GsonBuilder()
             .excludeFieldsWithoutExposeAnnotation()
             .create();
 
-    /** Ein Fehler, dessen Text man dem Spieler so zeigen kann */
+    /** An error whose text can be shown to the player as it is */
     public static final class ShareException extends Exception {
         public ShareException(String message) {
             super(message);
@@ -70,11 +70,11 @@ public final class ChatRuleShare {
     }
 
     /**
-     * Die Regeln als Code.
+     * The rules as a code.
      *
-     * Leere, unberührte Regeln fallen weg, sie wären beim Einlesen ohnehin nutzlos. Die
-     * Sperrliste einer Regel verweist auf andere Regeln; was nicht mitgeht, wird aus ihr
-     * gestrichen, damit der Code keine Verweise ins Leere trägt.
+     * Empty, untouched rules are dropped, they would be useless on import anyway. The
+     * block list of a rule refers to other rules; whatever does not come along is struck
+     * from it, so that the code carries no references into the void.
      */
     public static String encode(List<ChatRule> rules) throws ShareException {
         List<ChatRule> shared = new ArrayList<>();
@@ -88,7 +88,7 @@ public final class ChatRuleShare {
 
         List<ChatRule> copies = new ArrayList<>();
         for (ChatRule rule : shared) {
-            // Eine Kopie, damit die Sperrliste gekürzt werden kann, ohne die echte Regel anzufassen
+            // A copy, so that the block list can be shortened without touching the real rule
             ChatRule copy = GSON.fromJson(GSON.toJson(rule), ChatRule.class);
             if (copy.blocks != null) copy.blocks.retainAll(ids);
             copies.add(copy);
@@ -106,8 +106,8 @@ public final class ChatRuleShare {
     }
 
     /**
-     * Regeln aus einem Code. Die Liste ist geprüft und bereit zum Anhängen - ausgeschaltet,
-     * mit neuen Kennungen und mit Sperrlisten, die nur auf Regeln aus demselben Code zeigen.
+     * Rules from a code. The list is checked and ready to be appended - switched off,
+     * with new identifiers and with block lists that only point to rules from the same code.
      */
     public static List<ChatRule> decode(String clipboard) throws ShareException {
         if (clipboard == null || clipboard.isBlank()) throw new ShareException("Your clipboard is empty");
@@ -122,14 +122,14 @@ public final class ChatRuleShare {
         if (trimmed.length() > MAX_CODE_CHARS) {
             throw new ShareException("That code is far too long to be a list of rules");
         }
-        // Beim Kopieren aus einer Nachricht rutschen gern Umbrüche in den Code
+        // When copying from a message, line breaks tend to slip into the code
         String code = trimmed.replaceAll("\\s+", "");
 
         String json;
         try {
             byte[] packed = Base64.getUrlDecoder().decode(code.substring(PREFIX.length()));
             try (GZIPInputStream zip = new GZIPInputStream(new ByteArrayInputStream(packed))) {
-                // Eine Stelle mehr lesen als erlaubt: so merkt man, dass es nicht aufgehört hätte
+                // Read one position more than allowed: that way you notice that it would not have stopped
                 byte[] raw = zip.readNBytes(MAX_JSON_BYTES + 1);
                 if (raw.length > MAX_JSON_BYTES) {
                     throw new ShareException("That code unpacks to far more than a list of rules");
@@ -137,7 +137,7 @@ public final class ChatRuleShare {
                 json = new String(raw, StandardCharsets.UTF_8);
             }
         } catch (IOException | IllegalArgumentException e) {
-            // Ein schiefer Base64-Text ist eine IllegalArgumentException, ein abgeschnittener Code eine IOException
+            // A malformed Base64 text is an IllegalArgumentException, a truncated code an IOException
             throw new ShareException("Could not read that code - is it complete?");
         }
 
@@ -157,7 +157,7 @@ public final class ChatRuleShare {
         return adopted;
     }
 
-    /** Eine Regel samt der Sperrliste, wie sie im Code stand - die Kennungen darin gelten nur dort */
+    /** A rule together with the block list as it was in the code - the identifiers in it only apply there */
     private record Incoming(ChatRule rule, List<String> oldBlocks) {
     }
 
@@ -172,7 +172,7 @@ public final class ChatRuleShare {
             clean(rule);
             if (rule.isUntouched()) continue;
 
-            // Neue Kennung: dieselbe Regel zweimal einzulesen soll keine zwei gleichen Kennungen ergeben
+            // New identifier: importing the same rule twice should not result in two identical identifiers
             rule.id = UUID.randomUUID().toString();
             if (oldId != null && !oldId.isBlank()) newIds.putIfAbsent(oldId, rule.id);
             kept.add(new Incoming(rule, oldBlocks));
@@ -184,7 +184,7 @@ public final class ChatRuleShare {
             rule.blocks = new ArrayList<>();
             for (String old : in.oldBlocks()) {
                 String mapped = old == null ? null : newIds.get(old);
-                // Was nicht mitgekommen ist, kann nichts sperren; sich selbst sperren wäre sinnlos
+                // What did not come along cannot block anything; blocking itself would be pointless
                 if (mapped != null && !mapped.equals(rule.id) && !rule.blocks.contains(mapped)) {
                     rule.blocks.add(mapped);
                 }
@@ -194,11 +194,11 @@ public final class ChatRuleShare {
         return out;
     }
 
-    /** Alles, was der Editor nicht zulassen würde, auf dessen Grenzen bringen */
+    /** Bring everything that the editor would not allow within its limits */
     private static void clean(ChatRule rule) {
-        // Eine fremde Regel schaltet sich nicht von selbst ein
+        // A foreign rule does not switch itself on
         rule.enabled = false;
-        // Der alte Mindestwert wird beim Laden in den Wert-Alarm übernommen - das soll ein Code nicht auslösen
+        // The old minimum value is migrated into the value alert on loading - a code is not supposed to trigger that
         rule.minValue = null;
 
         rule.label = text(rule.label, "New rule", LABEL_MAX);
@@ -233,10 +233,10 @@ public final class ChatRuleShare {
     }
 
     /**
-     * Der Name einer Datei in config/shokimod/sounds - und nur der Name.
+     * The name of a file in config/shokimod/sounds - and only the name.
      *
-     * Der Abspieler hängt ihn an den Tonordner. Ein Pfad mit Trennzeichen oder ".." liesse
-     * einen fremden Code auf Dateien außerhalb davon zeigen, deshalb fällt so etwas weg.
+     * The player appends it to the sound folder. A path with separators or ".." would let
+     * a foreign code point to files outside of it, which is why such a thing is dropped.
      */
     static String soundFileName(String value) {
         if (value == null || value.isBlank()) return "";

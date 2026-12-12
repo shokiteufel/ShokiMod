@@ -4,25 +4,25 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Die Spezialitems der Safari: Critter Capsule, Gems, Shining Coin und so weiter.
+ * The special items of the Safari: Critter Capsule, Gems, Shining Coin and so on.
  *
- * Sie stehen in keiner Preisliste (kein Basar, keine Auktion, kein Händler) und standen im Profit Tracker als Zeilen mit "?" - jede Safari-Runde
- * ein halbes Dutzend davon, ohne dass sie etwas zum Gewinn beitragen. Sie gehören nicht in den Tracker (User, 11.11.: "die ganzen items mit ?
- * sind special items für die safari, diese sollen nicht im tracker auftauchen").
+ * They are in no price list (no Bazaar, no auction, no merchant) and appeared in the profit tracker as rows with "?" - half a dozen of them
+ * every Safari round, without contributing anything to the profit. They do not belong in the tracker (user, 11.11.: "all the items with ?
+ * are special items for the safari, these should not show up in the tracker").
  *
- * Zwei Wege, sie zu erkennen, beide nur für Waren OHNE Preis - wer einer Ware selbst einen Preis einträgt, will sie im Tracker haben:
+ * Two ways to recognize them, both only for goods WITHOUT a price - whoever enters a price for a product themselves wants it in the tracker:
  * <ul>
- *   <li>der Name steht in der Liste unten (aus dem Kasten des Users: acht Stück) - gilt auf jeder Insel, auch wenn sie nach der Runde
- *       ankommen (zum Beispiel aus einem Sack);</li>
- *   <li>die Insel ist die Safari: dort ist jede Ware ohne Preis ein Spezialitem, auch eine, die noch nicht in der Liste steht. Das gilt erst,
- *       wenn die Preislisten geladen sind - vorher hätte jede Ware "keinen Preis", auch die Essence.</li>
+ *   <li>the name is in the list below (from the user's box: eight items) - applies on every island, even if they arrive after the
+ *       round (for example from a sack);</li>
+ *   <li>the island is the Safari: there every product without a price is a special item, even one that is not in the list yet. This only applies
+ *       once the price lists are loaded - before that every product would have "no price", including the essence.</li>
  * </ul>
- * Ein Pet nimmt keiner der beiden Wege: Seine Preise kommen aus anderen Listen, und ein Drop-Pet ist echte Beute. Ebenso Shards und Essence:
- * ein gefangener Shard (aus der Safari-Zeile) ist der Fund, den man dort sucht, auch wenn der Basar ihn nicht führt.
+ * A pet is excluded from both ways: its prices come from other lists, and a drop pet is real loot. Likewise shards and essence:
+ * a caught shard (from the Safari line) is the find one is looking for there, even if the Bazaar does not carry it.
  */
 public final class SafariSpecials {
 
-    /** Namen in Kleinbuchstaben; abgelesen am Profit Tracker des Users (Kasten vom 11.11.2026) */
+    /** Names in lowercase; read off the user's profit tracker (box from 11.11.2026) */
     private static final Set<String> NAMEN = Set.of(
             "critter capsule",
             "masterful critter capsule",
@@ -37,18 +37,18 @@ public final class SafariSpecials {
     }
 
     /**
-     * Ob eine Ware ein Safari-Spezialitem ist und darum nicht in den Tracker gehört.
+     * Whether a product is a Safari special item and therefore does not belong in the tracker.
      *
-     * @param id            die Kennung der Ware
-     * @param name          ihr Name, wie der Tracker ihn zeigt (darf fehlen)
-     * @param inSafari      ob man gerade auf der Safari-Insel ist
-     * @param hatPreis      ob die Ware einen Preis hat (Markt, Händler oder selbst eingetragen)
-     * @param preiseGeladen ob die Preislisten schon da sind
+     * @param id            the ID of the product
+     * @param name          its name as the tracker shows it (may be missing)
+     * @param inSafari      whether one is currently on the Safari island
+     * @param hatPreis      whether the product has a price (market, merchant or entered manually)
+     * @param preiseGeladen whether the price lists are already there
      */
     public static boolean keinFund(String id, String name, boolean inSafari, boolean hatPreis, boolean preiseGeladen) {
         if (id == null || hatPreis || id.indexOf(';') >= 0) return false;
-        // Shards und Essence sind echte Funde, auch ohne Preis: ein Safari-Fang bringt Shards (User, 11.11.: "sie sollen in den Profit Tracker"),
-        // und die Safari Essence ist die Währung der Runde. Ohne Preis stehen sie mit "?" im Kasten, aber sie stehen
+        // Shards and essence are real finds, even without a price: a Safari catch brings shards (user, 11.11.: "they should go into the Profit Tracker"),
+        // and the Safari Essence is the currency of the round. Without a price they are shown with "?" in the box, but they are shown
         if (id.contains("SHARD") || id.startsWith("ESSENCE_")) return false;
         if (name != null && NAMEN.contains(name.trim().toLowerCase(Locale.ROOT))) return true;
         return inSafari && preiseGeladen;

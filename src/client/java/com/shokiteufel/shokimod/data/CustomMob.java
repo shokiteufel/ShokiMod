@@ -22,10 +22,10 @@ import java.util.Locale;
 public class CustomMob implements MobVisual {
 
     /**
-     * Die Muster für das Aufräumen von Namen, einmal gebaut.
+     * The patterns for cleaning up names, built once.
      *
-     * String.replaceAll kompiliert sein Muster bei jedem Aufruf neu. Das fällt hier
-     * je Mob, je Regel und je Tick an - gemessen dreimal so teuer wie nötig.
+     * String.replaceAll compiles its pattern anew on every call. Here that happens
+     * per mob, per rule and per tick - measured at three times as expensive as necessary.
      */
     private static final java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("§.");
     private static final java.util.regex.Pattern INVISIBLE_CHARS = java.util.regex.Pattern.compile("[\\p{Cf}\\p{Co}]");
@@ -35,7 +35,7 @@ public class CustomMob implements MobVisual {
     private static final java.util.regex.Pattern HEALTH_VALUE = java.util.regex.Pattern.compile("\\s*[\\d.,]+[kKmM]?\\s*[❤♥].*$");
     private static final java.util.regex.Pattern HEART = java.util.regex.Pattern.compile("[❤♥]");
 
-    /** Das aufbereitete eigene Muster und der Rohtext, aus dem es stammt */
+    /** The prepared own pattern and the raw text it comes from */
     private transient String needleSource = null;
     private transient String needleCache = "";
 
@@ -88,10 +88,10 @@ public class CustomMob implements MobVisual {
     public boolean enabled = true;
 
     /**
-     * Die drei Anzeigen je Mob: Namensschild, Umriss, Linie.
+     * The three displays per mob: name tag, outline, line.
      *
-     * Die Gesamtschalter im Reiter gelten weiter; hier nimmt man einem einzelnen Mob
-     * eine Anzeige weg, ohne ihn aus der Liste zu werfen.
+     * The master switches in the tab still apply; here you take one display away from
+     * a single mob without throwing it off the list.
      */
     @Expose
     public boolean showName = true;
@@ -182,8 +182,8 @@ public class CustomMob implements MobVisual {
         if (!enabled) return false;
         return mode == Mode.TYPE
                 ? typeId != null && !typeId.isEmpty()
-                // Das aufbereitete Muster ist gemerkt: gefragt wird hier je Regel, je Namensschild und je Tick, und
-                // normalize(pattern) lief dabei jedes Mal neu. Leer ist das eine genau dann, wenn es das andere ist
+                // The prepared pattern is remembered: it is asked for here per rule, per name tag and per tick, and
+                // normalize(pattern) ran anew every time. The one is empty exactly when the other is
                 : pattern != null && !preparedNeedle().isEmpty();
     }
 
@@ -205,8 +205,8 @@ public class CustomMob implements MobVisual {
         if (raw == null || raw.isEmpty()) {
             return "";
         }
-        // Dieselben Schritte wie zuvor, nur mit vorbereiteten Mustern: String.replaceAll
-        // baut sein Muster bei jedem Aufruf neu, und das fällt je Mob und Tick an
+        // The same steps as before, only with prepared patterns: String.replaceAll
+        // builds its pattern anew on every call, and that happens per mob and tick
         String out = raw;
         if (out.indexOf('§') >= 0) out = COLOUR_CODE.matcher(out).replaceAll("");
         out = INVISIBLE_CHARS.matcher(out).replaceAll("");
@@ -231,8 +231,8 @@ public class CustomMob implements MobVisual {
     /**
      * Matching for NAME mode. Both sides are brought to the same form before comparing
      *
-     * Das eigene Muster ändert sich nur, wenn man es in den Einstellungen anfasst -
-     * aufbereitet wird es deshalb einmal und nicht bei jedem Mob in jedem Tick.
+     * The own pattern only changes when you touch it in the settings -
+     * it is therefore prepared once and not for every mob in every tick.
      */
     public boolean matches(String rawName) {
         if (preparedNeedle().isEmpty()) {
@@ -242,10 +242,10 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * Ein Name, aufbereitet für {@link #matchesNormalized}: ohne Farbcodes und unsichtbare Zeichen, kleingeschrieben.
+     * A name, prepared for {@link #matchesNormalized}: without colour codes and invisible characters, in lowercase.
      *
-     * Der Name eines Namensschilds ist für jede Regel derselbe. Wer viele Regeln gegen einen Namen prüft, bereitet ihn
-     * deshalb einmal auf - vorher tat das jede Regel für sich, je Namensschild und Tick.
+     * The name of a name tag is the same for every rule. Anyone checking many rules against one name therefore prepares it
+     * once - previously every rule did that for itself, per name tag and tick.
      */
     public static String haystack(String rawName) {
         return normalize(rawName).toLowerCase(Locale.ROOT);
@@ -258,9 +258,9 @@ public class CustomMob implements MobVisual {
             return false;
         }
 
-        // Ganze Wörter, nicht Teile davon: "Rat" ist die Ratte, nicht der "Lift Operator" (ope-rat-or). Die Regel "Rat" hatte im Garden
-        // einen Besucher mit Namensschild und Kasten versehen. Zählt nur an den Rändern des Musters, die selbst Buchstabe oder Ziffer sind:
-        // ein Muster, das mit einer Klammer oder einem Satzzeichen anfängt oder aufhört, bleibt, wie es war
+        // Whole words, not parts of them: "Rat" is the rat, not the "Lift Operator" (ope-rat-or). In the Garden the rule "Rat" had
+        // given a visitor a name tag and a box. This only counts at the edges of the pattern that are themselves a letter or digit:
+        // a pattern that begins or ends with a bracket or a punctuation mark stays as it was
         char first = needle.charAt(0);
         char last = needle.charAt(needle.length() - 1);
         int from = 0;
@@ -275,10 +275,10 @@ public class CustomMob implements MobVisual {
         }
     }
 
-    /** Das eigene Muster, normalisiert und kleingeschrieben - gemerkt, bis es sich ändert */
+    /** The own pattern, normalized and lowercased - remembered until it changes */
     private String preparedNeedle() {
         String raw = pattern == null ? "" : pattern;
-        // Referenzvergleich reicht nicht: Gson legt beim Laden einen neuen String an
+        // Comparing references is not enough: Gson creates a new String on loading
         if (!raw.equals(needleSource)) {
             needleSource = raw;
             needleCache = normalize(raw).toLowerCase(Locale.ROOT);

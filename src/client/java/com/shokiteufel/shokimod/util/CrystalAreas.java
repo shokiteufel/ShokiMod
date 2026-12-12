@@ -1,31 +1,31 @@
 package com.shokiteufel.shokimod.util;
 
 /**
- * Die fünf Gebiete der Crystal Hollows auf der Karte (Mining > Map, seit 2.9.5): vier Viertel um die Mitte und der Kreis der Nucleus in der Mitte.
+ * The five areas of the Crystal Hollows on the map (Mining > Map, since 2.9.5): four quarters around the center and the circle of the Nucleus in the center.
  *
- * <p>Wunsch des Users (3.12., Bild von Skyblockers Karte neben der eigenen): "die 2. Map ist die von Shoki, da fehlt gewaltig was, bitte die 5 Areas einfügen, mit den gleichen
- * Farben". Skyblocker legt ein Bild der Gebiete unter die Karte ({@code crystals_map.png}, 621 mal 621 Punkte - ein Punkt je Block der Welt von 202 bis 823). Dieses Bild ist nicht
- * übernommen; hier sind die Gebiete Flächen und ein Kreis, die die Karte selbst zeichnet. Aus dem Bild stammen nur Werte, die sich messen lassen: die Farben der fünf
- * Gebiete, die Mitte der Teilung (X und Z = 512, wo die Nucleus liegt) und der Halbmesser des Kreises (58,5 Blöcke). Welches Viertel wo liegt, stimmt mit den vier Eingängen der
- * Nucleus überein, die Skyblocker kennt (sie liegen selbst schon im Kreis): Goblin Holdout bei (475, 551) liegt westlich und südlich der Mitte, Precursor Remnants bei (551, 551)
- * östlich und südlich, Mithril Deposits bei (551, 475) östlich und nördlich; Jungle bleibt nordwestlich. Norden ist oben (wie bei der Karte selbst).
+ * <p>User request (3.12., picture of Skyblocker's map next to their own): "the 2nd map is the one from Shoki, there's a huge amount missing, please add the 5 areas, with the same
+ * colors". Skyblocker puts a picture of the areas under the map ({@code crystals_map.png}, 621 by 621 pixels - one pixel per block of the world from 202 to 823). This picture was not
+ * adopted; here the areas are rectangles and a circle that the map draws itself. Only values that can be measured come from the picture: the colors of the five
+ * areas, the center of the division (X and Z = 512, where the Nucleus is) and the radius of the circle (58.5 blocks). Which quarter is where matches the four entrances of the
+ * Nucleus that Skyblocker knows (they are themselves already inside the circle): Goblin Holdout at (475, 551) is west and south of the center, Precursor Remnants at (551, 551)
+ * east and south, Mithril Deposits at (551, 475) east and north; Jungle remains northwest. North is up (as with the map itself).
  *
- * <p>Alles hier ist rein gerechnet, ohne das Spiel: die Gebiete, ihre Farben, die Teilung und der Kreis in Punkten einer Karte beliebiger Größe. Gezeichnet wird in
+ * <p>Everything here is pure calculation, without the game: the areas, their colors, the division and the circle in pixels of a map of any size. Drawing happens in
  * {@code CrystalMapPanel}.
  */
 public final class CrystalAreas {
 
-    /** Die fünf Gebiete mit dem Namen, wie ihn das Spiel schreibt, und ihrer Farbe (RGB, ohne Deckkraft) - am Bild von Skyblocker gemessen */
+    /** The five areas with the name as the game writes it, and their color (RGB, without opacity) - measured on Skyblocker's picture */
     public enum Area {
-        /** Nordwesten: niedriges X, niedriges Z */
+        /** Northwest: low X, low Z */
         JUNGLE("Jungle", 0x2BB673),
-        /** Nordosten: hohes X, niedriges Z */
+        /** Northeast: high X, low Z */
         MITHRIL_DEPOSITS("Mithril Deposits", 0x25AAE1),
-        /** Südwesten: niedriges X, hohes Z */
+        /** Southwest: low X, high Z */
         GOBLIN_HOLDOUT("Goblin Holdout", 0x764C29),
-        /** Südosten: hohes X, hohes Z */
+        /** Southeast: high X, high Z */
         PRECURSOR_REMNANTS("Precursor Remnants", 0x6D6E71),
-        /** Der Kreis in der Mitte */
+        /** The circle in the center */
         NUCLEUS("Nucleus", 0x662D91);
 
         public final String label;
@@ -36,21 +36,21 @@ public final class CrystalAreas {
             this.rgb = rgb;
         }
 
-        /** Ein Viertel (alles außer dem Kreis in der Mitte) */
+        /** A quarter (everything except the circle in the center) */
         public boolean isQuadrant() {
             return this != NUCLEUS;
         }
     }
 
-    /** Die Mitte der Welt in X und Z: hier teilen sich die Viertel, hier liegt die Nucleus */
+    /** The center of the world in X and Z: this is where the quarters divide, this is where the Nucleus is */
     public static final int CENTER = 512;
-    /** Der Halbmesser des Kreises der Nucleus in Blöcken (am Bild gemessen: 117 Punkte breit) */
+    /** The radius of the Nucleus circle in blocks (measured on the picture: 117 pixels wide) */
     public static final double NUCLEUS_RADIUS = 58.5;
 
     private CrystalAreas() {
     }
 
-    /** In welchem Gebiet liegt diese Stelle der Welt? Innerhalb des Kreises die Nucleus, sonst das Viertel */
+    /** In which area is this spot of the world? Inside the circle the Nucleus, otherwise the quarter */
     public static Area areaAt(double x, double z) {
         double dx = x - CENTER;
         double dz = z - CENTER;
@@ -58,25 +58,25 @@ public final class CrystalAreas {
         return quadrantAt(x, z);
     }
 
-    /** In welchem Viertel liegt diese Stelle der Welt - ohne den Kreis der Nucleus, der über den Vierteln liegt (westlich und nördlich: Jungle ...) */
+    /** In which quarter is this spot of the world - without the Nucleus circle, which lies over the quarters (west and north: Jungle ...) */
     public static Area quadrantAt(double x, double z) {
         if (x < CENTER) return z < CENTER ? Area.JUNGLE : Area.GOBLIN_HOLDOUT;
         return z < CENTER ? Area.MITHRIL_DEPOSITS : Area.PRECURSOR_REMNANTS;
     }
 
-    /** Die Stelle der Teilung auf einer Karte der Kantenlänge {@code size} (X wie Z): die Mitte der Welt, gerundet - bei 100 Punkten genau 50 */
+    /** The position of the division on a map with edge length {@code size} (X as well as Z): the center of the world, rounded - exactly 50 at 100 pixels */
     public static int splitAt(int size) {
         return (int) Math.round((CENTER - CrystalPlaces.MIN_XZ) / (double) CrystalPlaces.SPAN * size);
     }
 
-    /** Der Halbmesser des Kreises der Nucleus auf einer Karte der Kantenlänge {@code size}, gerundet - bei 100 Punkten 9 */
+    /** The radius of the Nucleus circle on a map with edge length {@code size}, rounded - 9 at 100 pixels */
     public static int nucleusRadius(int size) {
         return (int) Math.round(NUCLEUS_RADIUS / CrystalPlaces.SPAN * size);
     }
 
     /**
-     * Die Grenzen eines Viertels auf einer Karte der Kantenlänge {@code size}: links, oben, rechts, unten (rechts und unten nicht eingeschlossen). Für den Kreis der Nucleus gibt
-     * es keine Grenzen (null).
+     * The bounds of a quarter on a map with edge length {@code size}: left, top, right, bottom (right and bottom not included). For the Nucleus circle there
+     * are no bounds (null).
      */
     public static int[] quadrantBounds(Area area, int size) {
         int split = splitAt(size);
@@ -90,8 +90,8 @@ public final class CrystalAreas {
     }
 
     /**
-     * Wie weit ein Kreis vom Halbmesser {@code radius} in jeder Zeile von seiner Mitte nach links und rechts reicht: Zeile {@code dy} (von {@code -radius} bis {@code +radius}) steht an
-     * der Stelle {@code dy + radius} des Feldes. Die Breite einer Zeile ist {@code 2 * halbeBreite + 1}.
+     * How far a circle with radius {@code radius} reaches to the left and right of its center in each row: row {@code dy} (from {@code -radius} to {@code +radius}) is at
+     * position {@code dy + radius} of the array. The width of a row is {@code 2 * halbeBreite + 1}.
      */
     public static int[] halfWidths(int radius) {
         int[] out = new int[2 * radius + 1];
@@ -102,7 +102,7 @@ public final class CrystalAreas {
         return out;
     }
 
-    /** Die Schrift auf einem Grund dieser Farbe: schwarz auf hellem Grund, weiß auf dunklem (nach der Helligkeit des Grundes), als ARGB */
+    /** The text on a background of this color: black on a light background, white on a dark one (by the brightness of the background), as ARGB */
     public static int labelColour(int rgb) {
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
@@ -111,7 +111,7 @@ public final class CrystalAreas {
         return brightness > 128 ? 0xFF000000 : 0xFFFFFFFF;
     }
 
-    /** Der Name des Gebiets in Zeilen: je Wort eine ("Mithril Deposits" -> "Mithril", "Deposits"), damit er in ein Viertel passt */
+    /** The name of the area in lines: one per word ("Mithril Deposits" -> "Mithril", "Deposits"), so that it fits into a quarter */
     public static String[] lines(Area area) {
         return area.label.split(" ");
     }

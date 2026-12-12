@@ -9,18 +9,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Das Rechnen hinter "Calendar real time": aus der Zeile "Starts in: 1d 14h 58m 9s" im Fenster "Calendar and Events" den Zeitpunkt, an dem das Ereignis in echt beginnt.
+ * The calculation behind "Calendar real time": from the line "Starts in: 1d 14h 58m 9s" in the "Calendar and Events" screen to the point in time at which the event begins in real time.
  *
- * <p>Herkunft: Skyblocker ({@code DateCalculatorTooltip}, Abschnitt {@code Events}). Übernommen ist die Regel (die Zeit bis zum Beginn zur jetzigen Uhrzeit zählen, 30 Sekunden
- * dazu und auf die Minute abschneiden, also auf die nächste Minute runden; Schreibweise "Wed Dec 2 2026 07:55"). Die Umsetzung ist eigene Arbeit: reines Rechnen ohne Minecraft, und der
- * Bezugspunkt wird gemerkt ({@link Baselines}), statt bei jedem Bild neu zu zählen.
+ * <p>Origin: Skyblocker ({@code DateCalculatorTooltip}, section {@code Events}). What was adopted is the rule (count the time until the start onto the current time, add 30 seconds
+ * and truncate to the minute, i.e. round to the nearest minute; spelling "Wed Dec 2 2026 07:55"). The implementation is our own work: pure calculation without Minecraft, and the
+ * reference point is remembered ({@link Baselines}) instead of being counted anew on every frame.
  */
 public final class CalendarDates {
 
-    /** Der Titel des Fensters mit den Ereignissen, ohne Farbcodes */
+    /** The title of the screen with the events, without color codes */
     public static final String WINDOW_TITLE = "Calendar and Events";
 
-    /** "Starts in: 1d 14h 58m 9s" - jede der vier Einheiten darf fehlen, mindestens eine muss da sein */
+    /** "Starts in: 1d 14h 58m 9s" - each of the four units may be missing, at least one must be there */
     private static final Pattern STARTS_IN = Pattern.compile("Starts in:\\s*(?:(\\d+)d)?\\s*(?:(\\d+)h)?\\s*(?:(\\d+)m)?\\s*(?:(\\d+)s)?");
 
     private static final long MINUTE = 60_000L;
@@ -30,15 +30,15 @@ public final class CalendarDates {
     private CalendarDates() {
     }
 
-    /** Ist das der Titel des Kalender-Fensters (Farbcodes und Ränder stören nicht)? */
+    /** Is this the title of the calendar screen (color codes and margins do not matter)? */
     public static boolean isCalendarTitle(String title) {
         if (title == null) return false;
         return WINDOW_TITLE.equals(TextCodes.strip(title).trim());
     }
 
     /**
-     * Die Sekunden, die in einer Zeile "Starts in: ..." stehen - oder -1, wenn es keine solche Zeile ist (oder keine Zahl da steht). Die Zeile muss damit anfangen; was dahinter kommt,
-     * stört nicht.
+     * The seconds stated in a line "Starts in: ..." - or -1 if it is not such a line (or no number is there). The line must begin with it; what comes after
+     * does not matter.
      */
     public static long secondsUntil(String line) {
         if (line == null) return -1;
@@ -57,30 +57,30 @@ public final class CalendarDates {
         try {
             return Long.parseLong(digits);
         } catch (NumberFormatException e) {
-            // so viele Ziffern, dass es keine Zeit sein kann
+            // so many digits that it cannot be a time
             return -1;
         }
     }
 
-    /** Wann es anfängt: {@code base} plus die Sekunden, auf die nächste ganze Minute gerundet (wie Skyblocker: 30 Sekunden dazu, auf die Minute abschneiden) */
+    /** When it begins: {@code base} plus the seconds, rounded to the nearest full minute (like Skyblocker: add 30 seconds, truncate to the minute) */
     public static long startMillis(long base, long seconds) {
         long raw = base + seconds * 1000L + MINUTE / 2;
         return Math.floorDiv(raw, MINUTE) * MINUTE;
     }
 
-    /** Der Zeitpunkt als Text, zum Beispiel "Wed Dec 2 2026 07:55" (24 Stunden) oder "Wed Dec 2 2026 7:55 AM" */
+    /** The point in time as text, for example "Wed Dec 2 2026 07:55" (24 hours) or "Wed Dec 2 2026 7:55 AM" */
     public static String format(long millis, boolean hour24, ZoneId zone) {
         DateTimeFormatter f = hour24 ? FORMAT_24 : FORMAT_12;
         return f.withZone(zone).format(java.time.Instant.ofEpochMilli(millis));
     }
 
     /**
-     * Der Bezugspunkt je Ereignis: "Starts in: 1d 14h" gilt von dem Augenblick an, in dem die Zeile erstmals zu sehen war, und das Datum soll sich nicht verschieben, nur weil man
-     * länger mit der Maus darauf bleibt. Ändert sich der Text einer Zeile (Hypixel erneuert die Zeit), gilt ab da der neue Augenblick. Ein anderes Fenster beginnt von vorn.
+     * The reference point per event: "Starts in: 1d 14h" applies from the moment at which the line was first visible, and the date should not shift just because you
+     * keep the mouse on it longer. If the text of a line changes (Hypixel renews the time), the new moment applies from then on. A different screen starts over.
      */
     public static final class Baselines {
 
-        /** Mehr Ereignisse zeigt das Fenster nie; darüber wird geleert */
+        /** The screen never shows more events; beyond that it is cleared */
         static final int MAX_ENTRIES = 128;
 
         private record Seen(String text, long at) {
@@ -89,7 +89,7 @@ public final class CalendarDates {
         private final Map<String, Seen> seen = new HashMap<>();
         private Object window;
 
-        /** Der Augenblick, ab dem {@code text} (die Zeile "Starts in: ...") des Ereignisses {@code key} gilt */
+        /** The moment from which {@code text} (the line "Starts in: ...") of the event {@code key} applies */
         public long baseFor(Object forWindow, String key, String text, long now) {
             if (forWindow != window) {
                 seen.clear();
@@ -97,13 +97,13 @@ public final class CalendarDates {
             }
             Seen old = seen.get(key);
             if (old != null && old.text().equals(text)) return old.at();
-            // Ein Fenster hat nur wenige Ereignisse; wächst die Liste trotzdem (Schlüssel, die nie wiederkehren), wird sie geleert statt groß
+            // A screen has only a few events; if the list grows anyway (keys that never recur), it is cleared instead of getting big
             if (seen.size() >= MAX_ENTRIES) seen.clear();
             seen.put(key, new Seen(text, now));
             return now;
         }
 
-        /** Alles vergessen (Fenster zu) */
+        /** Forget everything (screen closed) */
         public void clear() {
             seen.clear();
             window = null;

@@ -10,41 +10,41 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Aus dem Namen einer Ware im Basar die Kennungen, unter denen der Basar sie führt.
+ * From the name of a product in the Bazaar, the IDs under which the Bazaar lists it.
  *
- * Die Liste der Items bei Hypixel ({@link ItemNames}) kennt die meisten Waren beim Namen - "Enchanted Brown Mushroom" ist
- * ENCHANTED_BROWN_MUSHROOM. Drei Sorten stehen dort nicht, der Basar führt sie aber: die Shards ("Sprawl Shard" ist SHARD_SPRAWL), die Essenzen
- * ("Gold Essence" ist ESSENCE_GOLD) und die verzauberten Bücher ("Sharpness VI" ist ENCHANTMENT_SHARPNESS_6, "Wisdom V" ist
- * ENCHANTMENT_ULTIMATE_WISDOM_5 - bei den Ultimates fehlt das ULTIMATE im Namen). In den Auftragslisten des Basars tragen die Stücke keine Kennung in sich;
- * ohne diese Ableitung fanden Order helper und Preiszeilen dort keinen Preis, gerade bei diesen dreien.
+ * Hypixel's item list ({@link ItemNames}) knows most products by name - "Enchanted Brown Mushroom" is
+ * ENCHANTED_BROWN_MUSHROOM. Three kinds are not listed there, but the Bazaar carries them: the shards ("Sprawl Shard" is SHARD_SPRAWL), the essences
+ * ("Gold Essence" is ESSENCE_GOLD) and the enchanted books ("Sharpness VI" is ENCHANTMENT_SHARPNESS_6, "Wisdom V" is
+ * ENCHANTMENT_ULTIMATE_WISDOM_5 - for the ultimates the ULTIMATE is missing in the name). In the order lists of the Bazaar the items carry no ID in themselves;
+ * without this derivation, Order helper and price lines found no price there, especially for these three.
  *
- * <p>Die Ableitung rät: Sie nennt alle Kennungen, die der Name ergeben kann. Welche es im Basar wirklich gibt, entscheidet der, der sie benutzt -
- * er nimmt die erste mit einem Preis.
+ * <p>The derivation guesses: it names all IDs that the name can yield. Which of them really exist in the Bazaar is decided by whoever uses them
+ * - they take the first one with a price.
  */
 public final class BazaarIds {
 
-    /** Ein Name, der auf eine Stufe endet: "Sharpness VI", "Turbo-Wheat V" (große römische Zahl oder bis zu zwei Ziffern) */
+    /** A name that ends in a level: "Sharpness VI", "Turbo-Wheat V" (uppercase Roman numeral or up to two digits) */
     private static final Pattern LEVEL = Pattern.compile("^(.+?)\\s+([IVXLC]+|\\d{1,2})$");
 
     /**
-     * Bücher, die im Spiel anders heißen als im Basar: Hypixel hat den Namen geändert, die Kennung ist geblieben. "Pyroclasm VI" liegt im Basar als
-     * ENCHANTMENT_MAGMARIZER_6 (Skyblocker schreibt zu "magmarizer" ebenfalls "Pyroclasm"). Ebenso "Looting VII": Hypixel hat Looting ersetzt, die Stufen 6 und 7 handelt der Basar
-     * als ENCHANTMENT_LOOTING_NEW_6 und _7 (die alten ENCHANTMENT_LOOTING_1 bis _7 stehen noch in seiner Liste, ohne Preis). Schlüssel: der Name im Spiel, Wert: der Name in der
-     * Kennung. Eine Stufe, die es unter dem neuen Namen nicht gibt (Looting V), fällt bei der Preissuche auf die alte Kennung zurück: Die Ableitung nennt beide, der Preis entscheidet.
+     * Books that are named differently in the game than in the Bazaar: Hypixel changed the name, the ID stayed. "Pyroclasm VI" is in the Bazaar as
+     * ENCHANTMENT_MAGMARIZER_6 (Skyblocker also writes "Pyroclasm" for "magmarizer"). Likewise "Looting VII": Hypixel replaced Looting, the Bazaar trades levels 6 and 7
+     * as ENCHANTMENT_LOOTING_NEW_6 and _7 (the old ENCHANTMENT_LOOTING_1 to _7 are still in its list, without a price). Key: the name in the game, value: the name in the
+     * ID. A level that does not exist under the new name (Looting V) falls back to the old ID during the price search: the derivation names both, the price decides.
      */
     private static final Map<String, String> RENAMED_BOOKS = Map.of("PYROCLASM", "MAGMARIZER", "LOOTING", "LOOTING_NEW");
 
     private BazaarIds() {
     }
 
-    /** Der Name, den die Kennung im Basar für ein Buch trägt: "PYROCLASM" ist MAGMARIZER, alles andere bleibt, wie es ist ({@code key} groß, mit Unterstrichen) */
+    /** The name that the ID in the Bazaar carries for a book: "PYROCLASM" is MAGMARIZER, everything else stays as it is ({@code key} uppercase, with underscores) */
     public static String idKeyOfBook(String key) {
         if (key == null) return "";
         String id = RENAMED_BOOKS.get(key);
         return id == null ? key : id;
     }
 
-    /** Der Rückweg: der Name im Spiel zu einem Namen aus der Kennung ("MAGMARIZER" ist PYROCLASM), sonst derselbe */
+    /** The way back: the in-game name for a name from the ID ("MAGMARIZER" is PYROCLASM), otherwise the same one */
     public static String gameKeyOfBook(String key) {
         if (key == null) return "";
         for (Map.Entry<String, String> entry : RENAMED_BOOKS.entrySet()) {
@@ -54,8 +54,8 @@ public final class BazaarIds {
     }
 
     /**
-     * Wie der Basar einen Namen schreibt: groß, ohne Hochkomma, jede Folge von Zeichen, die keine Buchstaben und Ziffern sind, als ein Unterstrich
-     * ("Turbo-Wheat" wird TURBO_WHEAT, "Jerry's Stick" wird JERRYS_STICK).
+     * How the Bazaar writes a name: uppercase, without apostrophe, every sequence of characters that are not letters or digits as one underscore
+     * ("Turbo-Wheat" becomes TURBO_WHEAT, "Jerry's Stick" becomes JERRYS_STICK).
      */
     static String key(String name) {
         if (name == null) return "";
@@ -68,7 +68,7 @@ public final class BazaarIds {
         return s.substring(from, to);
     }
 
-    /** Die Kennungen, die sich allein aus dem Schreiben des Namens ergeben (ohne die Liste der Items). Ohne Farbcodes, ohne Doppelte, die wahrscheinlichste zuerst */
+    /** The IDs that result purely from the spelling of the name (without the item list). Without color codes, without duplicates, the most likely first */
     static List<String> derived(String name) {
         if (name == null) return List.of();
         String clean = TextCodes.strip(name).trim();
@@ -91,7 +91,7 @@ public final class BazaarIds {
             int level = SkillLevels.romanToDecimal(m.group(2));
             String base = key(m.group(1));
             if (level > 0 && !base.isEmpty()) {
-                // Heißt das Buch im Basar anders als im Spiel, steht die Kennung des Basars vorn
+                // If the book is named differently in the Bazaar than in the game, the Bazaar's ID comes first
                 String inBazaar = idKeyOfBook(base);
                 if (!inBazaar.equals(base)) {
                     out.add("ENCHANTMENT_" + inBazaar + "_" + level);
@@ -106,14 +106,14 @@ public final class BazaarIds {
         return List.copyOf(out);
     }
 
-    /** Alle Kennungen zu einem Namen: erst die der Liste der Items, dann die abgeleiteten. Leer nur bei einem leeren Namen */
+    /** All IDs for a name: first those of the item list, then the derived ones. Empty only for an empty name */
     public static List<String> candidates(String name) {
         return candidates(name, ShardProfitData::bazaarIdOfName);
     }
 
     /**
-     * Wie {@link #candidates(String)}, mit der Frage nach den Shard-Daten von aussen (für die Prüfung). Bei einem Namen auf " Shard" steht die Kennung aus den Shard-Daten an erster
-     * Stelle: Der Basar führt manche Shards noch unter ihrem alten Namen ("Bogged Shard" ist SHARD_SEA_ARCHER), und das rät keine Ableitung aus dem Namen.
+     * Like {@link #candidates(String)}, with the lookup of the shard data from outside (for testing). For a name ending in " Shard", the ID from the shard data is in first
+     * place: the Bazaar still lists some shards under their old name ("Bogged Shard" is SHARD_SEA_ARCHER), and no derivation from the name can guess that.
      */
     static List<String> candidates(String name, UnaryOperator<String> shardIdOfName) {
         Set<String> out = new LinkedHashSet<>();
@@ -124,7 +124,7 @@ public final class BazaarIds {
         return List.copyOf(out);
     }
 
-    /** Rein: Die Kennung aus den Shard-Daten zu einem Namen auf " Shard" ("Bogged Shard" -> SHARD_SEA_ARCHER), oder null - bei einem anderen Namen oder einem, den die Daten nicht kennen */
+    /** Pure: the ID from the shard data for a name ending in " Shard" ("Bogged Shard" -> SHARD_SEA_ARCHER), or null - for a different name or one the data does not know */
     static String shardDataId(String name, UnaryOperator<String> shardIdOfName) {
         if (name == null) return null;
         String clean = TextCodes.strip(name).trim();

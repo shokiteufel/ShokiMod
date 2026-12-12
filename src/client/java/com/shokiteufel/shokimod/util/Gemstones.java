@@ -8,16 +8,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import java.util.Locale;
 
 /**
- * Welcher Block welcher Edelstein ist.
+ * Which block is which gemstone.
  *
- * Eine Edelstein-Ader steht im Schacht als gefärbtes Glas da - als Block oder als
- * Scheibe -, und die Farbe sagt die Sorte: rot ist Ruby, lila Amethyst, hellblau
- * Sapphire. Das ist eine Tatsache über Hypixel, nachgesehen in SkyHannis OreBlock
- * (AGPL), von wo kein Code übernommen ist - die Zuordnung Farbe zu Stein ist keine
- * Erfindung, sondern eine Ablesung.
+ * A gemstone vein stands in the mineshaft as stained glass - as a block or as
+ * a pane - and the color tells the kind: red is Ruby, purple Amethyst, light blue
+ * Sapphire. This is a fact about Hypixel, looked up in SkyHanni's OreBlock
+ * (AGPL), from which no code has been taken - the mapping of color to stone is not
+ * an invention but a reading.
  *
- * Der Bauplan des Schachts nennt seinen Stein gleich mit: In einem AMET-Schacht liegt
- * Amethyst. Deshalb kann die Mod ohne fremde Punktlisten wissen, wonach sie sucht.
+ * The mineshaft layout names its stone right along with it: an AMET shaft holds
+ * Amethyst. That is why the mod can know what it is looking for without third-party point lists.
  */
 public final class Gemstones {
 
@@ -52,11 +52,11 @@ public final class Gemstones {
         }
 
         /**
-         * Die Farbe des Markers.
+         * The color of the marker.
          *
-         * Genommen wird die Farbe des Blocks - ein Amethyst-Marker ist lila. Nur Onyx
-         * bekommt ein helles Grau: Schwarze Schrift in einer dunklen Höhle liest
-         * niemand, und ein Marker, den man nicht sieht, ist keiner.
+         * The color of the block is used - an Amethyst marker is purple. Only Onyx
+         * gets a light gray: nobody reads black text in a dark cave,
+         * and a marker you cannot see is not a marker.
          */
         public int argb() {
             if (color == DyeColor.BLACK) return 0xFFAAAAAA;
@@ -68,11 +68,11 @@ public final class Gemstones {
     }
 
     /**
-     * Der Edelstein eines Bauplans, oder null.
+     * The gemstone of a layout, or null.
      *
-     * Die Seitenleiste kürzt auf vier Buchstaben: AMET, SAPP, PERI. Titanium, Tungsten,
-     * Umber, Fairy und Little tragen keinen Edelstein im Namen - dort gibt null zurück,
-     * und der Aufrufer zeigt eben nichts, statt etwas zu erfinden.
+     * The sidebar shortens to four letters: AMET, SAPP, PERI. Titanium, Tungsten,
+     * Umber, Fairy and Little carry no gemstone in their name - for those null is returned,
+     * and the caller simply shows nothing instead of inventing something.
      */
     public static Kind ofShaft(String shaft) {
         if (shaft == null || shaft.length() < 4) return null;
@@ -83,7 +83,7 @@ public final class Gemstones {
         return null;
     }
 
-    /** Der Edelstein eines Blocks, oder null, wenn es keiner ist */
+    /** The gemstone of a block, or null if it is not one */
     public static Kind of(BlockState state) {
         if (state == null) return null;
 

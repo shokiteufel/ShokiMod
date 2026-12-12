@@ -3,16 +3,16 @@ package com.shokiteufel.shokimod.util;
 import java.util.Locale;
 
 /**
- * Wie viel Erfahrung eine Fähigkeit-Stufe in SkyBlock kostet - und was daraus folgt, auch über die letzte Stufe hinaus (Overflow).
+ * How much experience a skill level in SkyBlock costs - and what follows from that, also beyond the last level (overflow).
  *
- * Herkunft der Regel: SkyHanni (LGPL-2.1, {@code SkillUtil}, {@code SkillApi}). Bis Stufe 60 steht der Preis jeder einzelnen Stufe in einer Tabelle
- * (50, 125, 200 ... 7.000.000; zusammen 111.672.425). Danach kostet die nächste Stufe 7.000.000 plus einen Zuschlag, der mit jeder Stufe
- * um 600.000 wächst - und sich bei jeder zehnten Stufe verdoppelt. Die Tabelle selbst ist die der Hypixel-Wiki; dass sie stimmt, belegt ihre
- * Summe (Test). Reine Rechnung ohne Spiel, damit sie sich nachrechnen lässt.
+ * Origin of the rule: SkyHanni (LGPL-2.1, {@code SkillUtil}, {@code SkillApi}). Up to level 60 the price of every single level is in a table
+ * (50, 125, 200 ... 7,000,000; 111,672,425 in total). After that the next level costs 7,000,000 plus a surcharge that grows by 600,000 with every
+ * level - and doubles at every tenth level. The table itself is that of the Hypixel Wiki; its sum proves that it
+ * is correct (test). Pure calculation without the game, so that it can be verified.
  */
 public final class SkillLevels {
 
-    /** Was jede der ersten sechzig Stufen kostet: Eintrag 0 ist der Preis von Stufe 1 */
+    /** What each of the first sixty levels costs: entry 0 is the price of level 1 */
     static final long[] LEVEL_COSTS = {
             50, 125, 200, 300, 500, 750, 1_000, 1_500, 2_000, 3_500,
             5_000, 7_500, 10_000, 15_000, 20_000, 30_000, 50_000, 75_000, 100_000, 200_000,
@@ -21,14 +21,14 @@ public final class SkillLevels {
             2_300_000, 2_400_000, 2_500_000, 2_600_000, 2_750_000, 2_900_000, 3_100_000, 3_400_000, 3_700_000, 4_000_000,
             4_300_000, 4_600_000, 4_900_000, 5_200_000, 5_500_000, 5_800_000, 6_100_000, 6_400_000, 6_700_000, 7_000_000};
 
-    /** Die Erfahrung bis Stufe 60 - SkyHannis Konstante {@code XP_NEEDED_FOR_60} */
+    /** The experience up to level 60 - SkyHanni's constant {@code XP_NEEDED_FOR_60} */
     public static final long XP_FOR_60 = 111_672_425L;
     static final int TABLE_LEVELS = 60;
-    /** Der Preis der ersten Stufe über 60, und der Zuschlag, um den jede weitere mehr kostet */
+    /** The price of the first level above 60, and the surcharge by which every further one costs more */
     private static final long OVERFLOW_BASE = 7_000_000L;
     private static final long OVERFLOW_SLOPE = 600_000L;
 
-    /** Eine Fähigkeit mit ihrer eingebauten Obergrenze (die Stufe, bis zu der sie ohne Overflow geht) */
+    /** A skill with its built-in cap (the level up to which it goes without overflow) */
     public enum Skill {
         COMBAT("Combat", 60),
         FARMING("Farming", 60),
@@ -57,7 +57,7 @@ public final class SkillLevels {
             return maxLevel;
         }
 
-        /** Die Fähigkeit mit diesem Namen (Groß- und Kleinschreibung egal), oder null */
+        /** The skill with this name (upper and lower case do not matter), or null */
         public static Skill byName(String name) {
             if (name == null) return null;
             for (Skill skill : values()) {
@@ -68,12 +68,12 @@ public final class SkillLevels {
     }
 
     /**
-     * Wo man bei einer Menge Erfahrung steht.
+     * Where you stand with a given amount of experience.
      *
-     * @param level      die Stufe, nicht auf die Obergrenze gekürzt
-     * @param xpCurrent  wie viel auf dieser Stufe schon da ist
-     * @param xpForNext  wie viel die nächste Stufe kostet (0, wenn die Tabelle endet)
-     * @param overflowXp die Erfahrung über der Obergrenze der Fähigkeit
+     * @param level      the level, not cut down to the cap
+     * @param xpCurrent  how much is already there on this level
+     * @param xpForNext  how much the next level costs (0 if the table ends)
+     * @param overflowXp the experience above the skill's cap
      */
     public record Level(int level, long xpCurrent, long xpForNext, long overflowXp) {
     }
@@ -81,14 +81,14 @@ public final class SkillLevels {
     private SkillLevels() {
     }
 
-    /** Was Stufe {@code level} kostet (1 bis 60), sonst 0 */
+    /** What level {@code level} costs (1 to 60), otherwise 0 */
     public static long costOfLevel(int level) {
         return level >= 1 && level <= TABLE_LEVELS ? LEVEL_COSTS[level - 1] : 0L;
     }
 
     /**
-     * Was Stufe {@code level} kostet, auch über 60: 7.000.000 plus ein Zuschlag, der mit jeder Stufe um 600.000 wächst und sich bei jeder zehnten
-     * verdoppelt (Stufe 61: 7.600.000, 62: 8.200.000 ... 71: 13.600.000, 72: 14.800.000). Unter 1 ist es 0.
+     * What level {@code level} costs, also above 60: 7,000,000 plus a surcharge that grows by 600,000 with every level and doubles at every
+     * tenth one (level 61: 7,600,000, 62: 8,200,000 ... 71: 13,600,000, 72: 14,800,000). Below 1 it is 0.
      */
     public static long costOfLevelUncapped(int level) {
         if (level < 1) return 0L;
@@ -103,7 +103,7 @@ public final class SkillLevels {
     }
 
     /**
-     * Welche Stufe diesen Preis hat (1 bis 60), sonst -1. Die Leiste zeigt als Ziel den Preis der nächsten Stufe; so lässt sich daraus die Stufe lesen.
+     * Which level has this price (1 to 60), otherwise -1. The bar shows the price of the next level as the target; this way the level can be read from it.
      */
     public static int levelWithCost(long cost) {
         for (int i = 0; i < TABLE_LEVELS; i++) {
@@ -112,7 +112,7 @@ public final class SkillLevels {
         return -1;
     }
 
-    /** Die gesamte Erfahrung, die man für die gewünschte Stufe braucht - auch über 60 */
+    /** The total experience needed for the desired level - also above 60 */
     public static long xpRequiredForLevel(int desiredLevel) {
         long total = 0L;
         if (desiredLevel <= TABLE_LEVELS) {
@@ -133,10 +133,10 @@ public final class SkillLevels {
     }
 
     /**
-     * Stufe, Stand auf der Stufe, Preis der nächsten und Erfahrung über der Obergrenze für eine Menge Gesamterfahrung.
+     * Level, progress on the level, price of the next one and experience above the cap for an amount of total experience.
      *
-     * Die Stufe zählt über die Obergrenze hinaus weiter; nur {@code overflowXp} ist auf die Obergrenze bezogen. Wer die gekürzte Stufe will,
-     * kürzt sie selbst ({@code Math.min(level, cap)}).
+     * The level keeps counting beyond the cap; only {@code overflowXp} refers to the cap. Anyone who wants the cut-down level
+     * cuts it down themselves ({@code Math.min(level, cap)}).
      */
     public static Level calculate(long currentXp, int maxSkillCap) {
         long xpCurrent = currentXp;
@@ -164,7 +164,7 @@ public final class SkillLevels {
     }
 
     /**
-     * Eine Zahl mit Kürzel, wie Hypixel sie schreibt: "75k", "4M", "1.5B", "12,345". Null, wenn es keine ist.
+     * A number with a suffix, as Hypixel writes it: "75k", "4M", "1.5B", "12,345". Null if it is not one.
      */
     public static Long parseAmount(String text) {
         if (text == null) return null;
@@ -183,7 +183,7 @@ public final class SkillLevels {
         }
     }
 
-    /** Eine römische Zahl ("XIV") als Zahl; eine gewöhnliche Zahl bleibt, alles andere ist 0 */
+    /** A Roman numeral ("XIV") as a number; an ordinary number stays, everything else is 0 */
     public static int romanToDecimal(String text) {
         if (text == null || text.isBlank()) return 0;
         String t = text.trim().toUpperCase(Locale.ROOT);
@@ -217,7 +217,7 @@ public final class SkillLevels {
         return total;
     }
 
-    /** Eine Zahl als römische Zahl (1 bis 3999), sonst die Zahl selbst - für die Titel im Menü der Fähigkeiten */
+    /** A number as a Roman numeral (1 to 3999), otherwise the number itself - for the titles in the skills menu */
     public static String toRoman(int number) {
         if (number <= 0 || number >= 4000) return Integer.toString(number);
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};

@@ -41,8 +41,8 @@ public final class CustomMobDebug {
     private static final long[] TYPE_SLOT = {0};
 
     /**
-     * @return ob diese Runde wirklich geschrieben wurde - die Regeln darunter gehören
-     *         dazu und werden sonst übersprungen
+     * @return whether this round was actually written - the rules below belong
+     *         to it and are otherwise skipped
      */
     public static boolean summary(int targetCount, int namedEntities, int matches,
                                   int highlighted, boolean globalHighlight) {
@@ -51,7 +51,7 @@ public final class CustomMobDebug {
         if (now - SUMMARY_SLOT[0] < THROTTLE_MS) return false;
         SUMMARY_SLOT[0] = now;
 
-        LOGGER.info("[1/5] Scan: eigene Regeln={}, Entities mit Namen={}, Treffer={}, "
+        LOGGER.info("[1/5] Scan: own rules={}, entities with name={}, matches={}, "
                         + "highlightedEntities={}, Mob-Visuals-Highlight-Schalter={}",
                 targetCount, namedEntities, matches, highlighted, globalHighlight);
         return true;
@@ -68,7 +68,7 @@ public final class CustomMobDebug {
     /** When a name matched. Without seeing the actual nameStr, spelling differences go unnoticed */
     public static void matched(String pattern, String nameStr, Entity nameTag) {
         if (!enabled()) return;
-        LOGGER.info("[3/5] Treffer \"{}\" in \"{}\" (Namensträger: {} id={})",
+        LOGGER.info("[3/5] Match \"{}\" in \"{}\" (name carrier: {} id={})",
                 pattern, nameStr, nameTag.getClass().getSimpleName(), nameTag.getId());
     }
 
@@ -76,8 +76,8 @@ public final class CustomMobDebug {
     public static void resolved(String pattern, Entity nameTag, Entity visual) {
         if (!enabled()) return;
         if (visual == null) {
-            LOGGER.warn("[4/5] \"{}\": KEIN Glow-Ziel gefunden (Namensträger {} id={}) "
-                            + "-> registerHighlight wird übersprungen",
+            LOGGER.warn("[4/5] \"{}\": NO glow target found (name carrier {} id={}) "
+                            + "-> registerHighlight is skipped",
                     pattern, nameTag.getClass().getSimpleName(), nameTag.getId());
         } else {
             LOGGER.info("[4/5] \"{}\": Glow-Ziel = {} id={} unsichtbar={} Abstand={}",
@@ -117,7 +117,7 @@ public final class CustomMobDebug {
         if (now - MIXIN_SLOT[0] < THROTTLE_MS) return;
         MIXIN_SLOT[0] = now;
 
-        LOGGER.info("[MIXIN] isCurrentlyGlowing -> true für {} id={}",
+        LOGGER.info("[MIXIN] isCurrentlyGlowing -> true for {} id={}",
                 entity.getClass().getSimpleName(), entity.getId());
     }
 }

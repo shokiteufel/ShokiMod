@@ -1,17 +1,17 @@
 package com.shokiteufel.shokimod.data;
 
 /**
- * Die vier Biome der Critter Safari.
+ * The four biomes of the Critter Safari.
  *
- * Reihenfolge und Farben wie in crittermod, damit die Anzeigen dieselbe Sprache sprechen.
+ * Order and colors as in crittermod, so that the displays speak the same language.
  */
 public enum SafariBiome {
 
     FOREST("Forest", 0x55FF55, 0x55FF55),
     CAVERN("Cavern", 0xFFAA00, 0xFFAA00),
     ICY("Icy", 0x55FFFF, 0x55FFFF),
-    // Das Dunkelviolett von crittermod verschwindet auf dem dunklen Kasten fast.
-    // Für die Schrift daher Minecrafts helles Violett, der Balken behält den Originalton
+    // The dark violet of crittermod almost disappears on the dark box.
+    // Hence Minecraft's light violet for the text, the bar keeps the original shade
     HAUNTED("Haunted", 0xAA00AA, 0xFF55FF);
 
     private final String displayName;
@@ -24,7 +24,7 @@ public enum SafariBiome {
         this.textColour = textColour;
     }
 
-    /** Hellere Fassung für Schrift auf dunklem Grund */
+    /** Lighter version for text on a dark background */
     public int textColour() {
         return textColour;
     }

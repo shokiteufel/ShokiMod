@@ -12,21 +12,21 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Das Pet-Protokoll: eine eigene Datei mit allem, was die Mod über die Pets liest und entscheidet.
+ * The pet log: its own file with everything the mod reads and decides about pets.
  *
- * Das Spiel-Log ist dafür zu voll, und wer es weitergibt, soll nicht erst die Pet-Zeilen heraussuchen müssen.
- * Die Datei liegt neben dem latest.log: {@code logs/shokimod-pet.log} im Ordner des Profils. Sie nennt je Wechsel
- * des Pets (Autopet-Zeile mit ihrem Mauszeiger-Text, Tab-Liste, Pet-Menü), wie die Mod es zugeordnet hat und
- * warum - damit sich ein falsches Bild oder eine falsche Zahl beim nächsten Mal nachvollziehen lässt, statt sie
- * raten zu müssen.
+ * The game log is too full for that, and whoever passes it on should not have to pick out the pet lines first.
+ * The file lives next to latest.log: {@code logs/shokimod-pet.log} in the profile folder. For every pet switch
+ * (autopet line with its hover text, tab list, pet menu) it states how the mod assigned it and
+ * why - so that a wrong image or a wrong number can be traced next time instead of having
+ * to guess it.
  *
- * Zeilen: CHAT (Zeilen zum Pet-Wechsel mit Farbcodes, Mauszeiger-Text und Klick-Ziel, dazu Hypixels eigene Aufstiegsmeldung),
- * ID (was die Mod daraus macht und was danach im Kasten steht), TAB (der Pet-Block der Tab-Liste: nach jedem Ereignis zwanzig
- * Sekunden lang jeder neue Stand mit den Millisekunden seit dem Ereignis, sonst bei Änderung und einmal je Minute), MENU,
+ * Lines: CHAT (lines about the pet switch with color codes, hover text and click target, plus Hypixel's own level-up message),
+ * ID (what the mod makes of it and what is shown in the box afterwards), TAB (the pet block of the tab list: after every event, for twenty
+ * seconds, every new state with the milliseconds since the event, otherwise on change and once per minute), MENU,
  * LEVEL.
  *
- * Gespeichert wird nur, was die Pets betrifft: keine Chatzeilen anderer Spieler, keine Zugangsdaten. Die Datei bleibt
- * unter {@link #MAX_BYTES}; wird sie größer, fällt die älteste Hälfte weg.
+ * Only what concerns the pets is stored: no chat lines from other players, no credentials. The file stays
+ * below {@link #MAX_BYTES}; if it grows larger, the oldest half is dropped.
  */
 public final class PetLog {
 
@@ -39,17 +39,17 @@ public final class PetLog {
     private PetLog() {
     }
 
-    /** Ist das Protokoll an? Von Haus aus nein (seit 1.19.13); der Schalter steht im verborgenen Reiter "Logs" - Suchwort "log" */
+    /** Is the log on? Off by default (since 1.19.13); the toggle is in the hidden "Logs" tab - search word "log" */
     public static boolean enabled() {
         return ModConfig.INSTANCE.inventory.pets.petLog;
     }
 
-    /** Wo die Datei liegt - für die Diagnose */
+    /** Where the file is - for the diagnostics */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
 
-    /** Eine Zeile schreiben. Fehler beim Schreiben bleiben stumm: ein Protokoll darf nichts kaputt machen */
+    /** Write a line. Errors while writing stay silent: a log must not break anything */
     public static synchronized void line(String tag, String text) {
         if (!enabled()) return;
         try {
@@ -70,7 +70,7 @@ public final class PetLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
+    /** Too big: drop the older half, starting at the next line start */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

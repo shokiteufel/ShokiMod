@@ -6,51 +6,51 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Woran die Mod ein Pet erkennt - ohne Spiel dahinter, damit sich die Zuordnung ohne Spiel prüfen lässt.
+ * How the mod recognizes a pet - without the game behind it, so that the assignment can be tested without the game.
  *
- * Frühere Fassungen kannten ein Pet nur an seinem Namen. Wer zwei Golden Dragons hat - einen mit Skin, einen ohne,
- * oder mit verschiedenen Pet-Items -, hatte deshalb nur einen Eintrag für beide: dasselbe Bild, und die Erfahrung
- * des einen stand beim anderen, samt einer erfundenen Meldung "leveled up to level 532".
+ * Earlier versions knew a pet only by its name. Whoever has two Golden Dragons - one with a skin, one without,
+ * or with different pet items - therefore had only one entry for both: the same image, and the experience
+ * of one showed up for the other, including an invented message "leveled up to level 532".
  *
- * Jetzt gehört zu jedem Pet ein Schlüssel aus drei Merkmalen: der Name, ob ein Skin dran ist (ein Zeichen hinter dem
- * Namen oder in der Klammer davor) und das Pet-Item. Name und Skin nennen Tab-Liste, Chatzeile des Autopets und Pet-Menü;
- * das Item nur die Chatzeile (im Mauszeiger-Text) und das Menü - die Tab-Liste zeigt es nicht (Protokoll vom 26.10.2026).
+ * Now every pet has a key made of three attributes: the name, whether a skin is on it (a symbol after the
+ * name or in the parentheses before it) and the pet item. Name and skin are stated by the tab list, the autopet chat line and the pet menu;
+ * the item only by the chat line (in the hover text) and the menu - the tab list does not show it (log from 26.10.2026).
  *
  * <pre>
- *   GOLDEN DRAGON                  ohne Skin, ohne Item
- *   GOLDEN DRAGON|*                mit Skin, ohne Item
- *   GOLDEN DRAGON|Lucky Clover     ohne Skin, mit Item
- *   GOLDEN DRAGON|*|Lucky Clover   mit Skin und Item
+ *   GOLDEN DRAGON                  without skin, without item
+ *   GOLDEN DRAGON|*                with skin, without item
+ *   GOLDEN DRAGON|Lucky Clover     without skin, with item
+ *   GOLDEN DRAGON|*|Lucky Clover   with skin and item
  * </pre>
  *
- * Der Name steht groß geschrieben (so waren die Schlüssel schon immer: ein Eintrag aus einer alten Fassung gilt
- * damit weiter für ein Pet ohne Skin und Item), das Item so, wie es das Spiel schreibt.
+ * The name is written in uppercase (the keys have always been like this: an entry from an old version thus
+ * continues to apply to a pet without skin and item), the item the way the game writes it.
  */
 public final class PetIdentity {
 
-    /** Mehr Stufen auf einmal sind kein Aufstieg, sondern ein anderes Pet oder eine alte Zahl - die Erfahrung kostet 1.886.700 je Stufe */
+    /** More levels at once are not a level-up but a different pet or an old number - the experience costs 1,886,700 per level */
     static final int MAX_LEVEL_STEP = 3;
 
     private PetIdentity() {
     }
 
     /**
-     * Das Ergebnis einer Zuordnung.
+     * The result of an assignment.
      *
-     * @param key       der Schlüssel, unter dem das Pet geführt wird
-     * @param known     stimmt mit einem schon gemerkten Pet überein (sonst neu)
-     * @param ambiguous mehrere gemerkte Pets passen gleich gut - die Zuordnung ist geraten
+     * @param key       the key under which the pet is tracked
+     * @param known     matches an already remembered pet (otherwise new)
+     * @param ambiguous several remembered pets fit equally well - the assignment is a guess
      */
     public record Resolution(String key, boolean known, boolean ambiguous) {
     }
 
-    /** Der Schlüssel ohne Item: Name und Skin */
+    /** The key without item: name and skin */
     public static String baseKey(String name, boolean skin) {
         String upper = name == null ? "" : name.trim().toUpperCase(Locale.ROOT);
         return skin ? upper + "|*" : upper;
     }
 
-    /** Der volle Schlüssel. Ein leeres Item heißt: keines */
+    /** The full key. An empty item means: none */
     public static String key(String name, boolean skin, String item) {
         String base = baseKey(name, skin);
         String clean = item == null ? "" : item.trim();
@@ -58,8 +58,8 @@ public final class PetIdentity {
     }
 
     /**
-     * Ein Schlüssel in der festen Schreibweise: der Name groß, der Rest unverändert. Ein bloßer Name
-     * ("Ammonite", wie ihn ältere Stellen der Mod geben) wird zu "AMMONITE".
+     * A key in the fixed notation: the name in uppercase, the rest unchanged. A bare name
+     * ("Ammonite", as older parts of the mod give it) becomes "AMMONITE".
      */
     public static String canon(String key) {
         if (key == null) return "";
@@ -80,7 +80,7 @@ public final class PetIdentity {
         return text.contains("|*") && (text.endsWith("|*") || text.contains("|*|"));
     }
 
-    /** Das Item im Schlüssel, oder leer */
+    /** The item in the key, or empty */
     public static String itemOf(String key) {
         String text = canon(key);
         int bar = text.indexOf('|');
@@ -91,7 +91,7 @@ public final class PetIdentity {
         return rest;
     }
 
-    /** Dasselbe Item? Verglichen ohne Groß/Klein; ein Vorsatz davor ("Poignant Lucky Clover") ist dasselbe Item wie ohne */
+    /** The same item? Compared ignoring upper/lower case; a prefix in front of it ("Poignant Lucky Clover") is the same item as without */
     public static boolean sameItem(String a, String b) {
         String x = norm(a);
         String y = norm(b);
@@ -107,11 +107,11 @@ public final class PetIdentity {
     }
 
     /**
-     * Welches der gemerkten Pets ist gemeint?
+     * Which of the remembered pets is meant?
      *
-     * @param known die gemerkten Schlüssel
-     * @param item  das Item, wie die Quelle es nennt: null = die Quelle sagt nichts dazu (die Chatzeile ohne
-     *              Mauszeiger-Text), leer = die Quelle sagt, dass keines getragen wird
+     * @param known the remembered keys
+     * @param item  the item as the source names it: null = the source says nothing about it (the chat line without
+     *              hover text), empty = the source says that none is equipped
      */
     public static Resolution resolve(Collection<String> known, String name, boolean skin, String item) {
         String base = baseKey(name, skin);
@@ -124,14 +124,14 @@ public final class PetIdentity {
 
         if (item == null) {
             if (same.isEmpty()) return new Resolution(base, false, false);
-            // Ein Eintrag ohne Item ist oft nur ein Platzhalter (das gemerkte Bild des Pets, ein Überschuss ohne Pet-Item): Gibt
-            // es Pets mit Item, zählen nur die - sonst wäre ein einziges Pet mit Item schon mehrdeutig
+            // An entry without an item is often only a placeholder (the remembered image of the pet, an overflow without a pet item): if there
+            // are pets with an item, only those count - otherwise a single pet with an item would already be ambiguous
             List<String> mitItem = new ArrayList<>();
             for (String k : same) if (!itemOf(k).isEmpty()) mitItem.add(k);
             List<String> pool = mitItem.isEmpty() ? same : mitItem;
             if (pool.size() == 1) return new Resolution(pool.get(0), true, false);
-            // Mehrere Pets dieser Art: ohne das Item lässt sich nicht sagen, welches. Dann lieber keines zeigen als ein falsches
-            // Item: der Schlüssel ohne Item, bis die Erfahrung aus der Tab-Liste das Pet nennt (siehe PetBook)
+            // Several pets of this kind: without the item one cannot tell which. Then better show none than a wrong
+            // item: the key without item, until the experience from the tab list names the pet (see PetBook)
             return new Resolution(base, true, true);
         }
 
@@ -145,17 +145,17 @@ public final class PetIdentity {
     }
 
     /**
-     * Ist der Sprung von {@code before} auf {@code after} ein Aufstieg, den man melden darf?
-     * Einer bis drei Stufen schon - mehr heißt: eine andere Zahl, nicht ein Aufstieg.
+     * Is the jump from {@code before} to {@code after} a level-up that may be reported?
+     * One to three levels are - more means: a different number, not a level-up.
      */
     public static boolean plausibleLevelUp(int before, int after) {
         return before > 0 && after > before && after - before <= MAX_LEVEL_STEP;
     }
 
     /**
-     * Wo nach dem Bild gesucht wird: erst genau dieses Pet, dann Name und Skin ohne Item (das Item ändert das Bild
-     * nicht), bei einem Pet ohne Skin zuletzt der bloße Name. Ein Pet MIT Skin fällt nie auf das ohne zurück -
-     * das war der Fehler.
+     * Where the image is looked for: first exactly this pet, then name and skin without item (the item does not change
+     * the image), for a pet without a skin lastly the bare name. A pet WITH a skin never falls back to the one without -
+     * that was the bug.
      */
     public static List<String> iconKeys(String key) {
         String c = canon(key);

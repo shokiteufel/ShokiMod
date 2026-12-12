@@ -6,15 +6,15 @@ import java.util.Iterator;
 import java.util.Map;
 
 /**
- * Die Lautstärke je Sounddatei im Ordner (config/shokimod/sounds), eingestellt im Fenster "Sound Settings" unter Alerts.
+ * The volume per sound file in the folder (config/shokimod/sounds), set in the "Sound Settings" window under Alerts.
  *
- * Sie gilt für die Datei, nicht für eine Regel: CustomSoundPlayer.play schickt jeden Ton einer Datei durch diesen Faktor, ganz gleich
- * wer ihn spielt - Chatregel, seltener Fund, Contest, Deployable. Ist eine Datei insgesamt zu laut, dreht man sie einmal herunter und
- * nicht in jeder Regel. Der Faktor kommt zum Alert Volume (AlertVolume) und zur Lautstärke der einzelnen Regel hinzu und ersetzt
- * beides nicht.
+ * It applies to the file, not to a rule: CustomSoundPlayer.play sends every sound of a file through this factor, no matter
+ * who plays it - chat rule, rare find, contest, deployable. If a file is too loud overall, you turn it down once and
+ * not in every rule. The factor comes on top of the Alert Volume (AlertVolume) and the volume of the individual rule and replaces
+ * neither.
  *
- * Gespeichert wird nur, was von 100 abweicht - eine Datei ohne Eintrag spielt wie immer. Der Bereich ist 0 bis 100: Der Regler
- * macht eine Datei leiser, nie lauter, denn der Abspieler deckelt jede Lautstärke bei 1,0 (CustomSoundPlayer.applyVolume).
+ * Only what differs from 100 is saved - a file without an entry plays as always. The range is 0 to 100: the slider
+ * makes a file quieter, never louder, because the player caps every volume at 1.0 (CustomSoundPlayer.applyVolume).
  */
 public final class SoundVolumes {
 
@@ -31,7 +31,7 @@ public final class SoundVolumes {
         return Math.max(0, Math.min(FULL, percent));
     }
 
-    /** Die Lautstärke dieser Datei in Prozent, 0 bis 100; ohne Eintrag 100 */
+    /** The volume of this file in percent, 0 to 100; 100 without an entry */
     public static int percent(String fileName) {
         if (fileName == null || fileName.isBlank()) return FULL;
         Map<String, Integer> map = table();
@@ -39,7 +39,7 @@ public final class SoundVolumes {
 
         Integer found = map.get(fileName);
         if (found == null) {
-            // Windows unterscheidet bei Dateinamen nicht zwischen groß und klein
+            // Windows does not distinguish between upper and lower case in file names
             for (Map.Entry<String, Integer> entry : map.entrySet()) {
                 if (entry.getKey().equalsIgnoreCase(fileName)) {
                     found = entry.getValue();
@@ -50,12 +50,12 @@ public final class SoundVolumes {
         return found == null ? FULL : clamp(found);
     }
 
-    /** Der Faktor für den Abspieler, 0,0 bis 1,0 */
+    /** The factor for the player, 0.0 to 1.0 */
     public static float factor(String fileName) {
         return percent(fileName) / 100f;
     }
 
-    /** Stellt die Lautstärke einer Datei ein; 100 löscht den Eintrag */
+    /** Sets the volume of a file; 100 deletes the entry */
     public static void set(String fileName, int percent) {
         if (fileName == null || fileName.isBlank()) return;
         Map<String, Integer> map = table();
@@ -76,7 +76,7 @@ public final class SoundVolumes {
         if (map != null) map.clear();
     }
 
-    /** Wie viele Dateien weichen von 100 ab */
+    /** How many files differ from 100 */
     public static int changed() {
         Map<String, Integer> map = table();
         return map == null ? 0 : map.size();

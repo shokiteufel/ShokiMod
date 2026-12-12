@@ -19,22 +19,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
 /**
- * Eine Nachschlagetabelle aus dem Netz: Schlüssel auf Wert.
+ * A lookup table from the network: key to value.
  *
- * Basarpreise, niedrigste BINs und Item-Namen unterscheiden sich nur in Adresse
- * und Antwortform - alles andere ist gleich: nur holen, solange jemand fragt; nie
- * im Tick warten; den letzten Stand auf der Platte behalten, damit direkt nach dem
- * Einloggen schon etwas dasteht. Deshalb eine Klasse, drei Instanzen.
+ * Bazaar prices, lowest BINs and item names differ only in address
+ * and response format - everything else is the same: only fetch as long as someone asks; never
+ * wait in the tick; keep the last data on disk, so that something is already there right after
+ * logging in. Hence one class, three instances.
  *
- * Geholt wird in einem eigenen Thread. Wer nachschlägt, stößt das Nachladen an,
- * bekommt aber sofort eine Antwort - notfalls "unbekannt".
+ * Fetching happens in a separate thread. Whoever looks something up triggers the reload,
+ * but gets an answer immediately - "unknown" if need be.
  *
- * Was zuletzt geschah, steht in {@link #status()}: der Tester sieht das Spiel, nicht
- * den Code, und soll trotzdem sagen können, ob die Liste da war.
+ * What happened last is in {@link #status()}: the tester sees the game, not
+ * the code, and should still be able to say whether the list was there.
  */
 public final class RemoteMap<V> {
 
-    /** Nach einem Fehlschlag nicht sofort wieder anklopfen */
+    /** After a failure, do not knock again right away */
     private static final long RETRY_MILLIS = 2 * 60 * 1000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
@@ -43,7 +43,7 @@ public final class RemoteMap<V> {
     private final String endpoint;
     private final String cacheFile;
     private final long refreshMillis;
-    /** Macht aus der Antwort die Tabelle. Leer heißt: nichts Brauchbares */
+    /** Turns the response into the table. Empty means: nothing usable */
     private final Function<JsonObject, Map<String, V>> parser;
 
     private final Map<String, V> entries = new ConcurrentHashMap<>();
@@ -63,7 +63,7 @@ public final class RemoteMap<V> {
         this.parser = parser;
     }
 
-    /** Der Wert zu einem Schlüssel, oder null wenn die Tabelle ihn nicht führt */
+    /** The value for a key, or null if the table does not carry it */
     public V get(String key) {
         if (key == null || key.isBlank()) return null;
         prefetch();
@@ -78,16 +78,16 @@ public final class RemoteMap<V> {
         return entries.size();
     }
 
-    /** Alle Schlüssel, zum Abgleich ungenauer Kennungen. Nicht veränderbar */
+    /** All keys, for matching inexact IDs. Unmodifiable */
     public java.util.Set<String> keys() {
         return java.util.Collections.unmodifiableSet(entries.keySet());
     }
 
     /**
-     * Holt nach, wenn der Stand alt genug ist - und immer nur einmal gleichzeitig.
+     * Fetches again when the data is old enough - and always only once at a time.
      *
-     * Gedacht für den Tick: die erste Antwort dauert Sekunden, genau die, in
-     * denen der erste Fund nach dem Einloggen fällt.
+     * Meant for the tick: the first response takes seconds, exactly those in
+     * which the first find after logging in drops.
      */
     public void prefetch() {
         if (!cacheRead) {
@@ -100,15 +100,15 @@ public final class RemoteMap<V> {
         if (age < (entries.isEmpty() ? RETRY_MILLIS : refreshMillis)) return;
         if (!fetching.compareAndSet(false, true)) return;
 
-        // Der Zeitstempel wird sofort gesetzt, nicht erst nach der Antwort: sonst
-        // liefe bei jedem gescheiterten Versuch gleich der nächste hinterher
+        // The timestamp is set immediately, not only after the response: otherwise
+        // every failed attempt would be followed right away by the next one
         attemptedAt = now;
         Thread worker = new Thread(this::fetch, "ShokiMod " + name);
         worker.setDaemon(true);
         worker.start();
     }
 
-    /** Eine Zeile für den Diagnosebericht: was da ist, woher, und was zuletzt schiefging */
+    /** One line for the diagnostic report: what is there, where from, and what last went wrong */
     public String status() {
         StringBuilder out = new StringBuilder(name).append(": ");
         if (entries.isEmpty()) {

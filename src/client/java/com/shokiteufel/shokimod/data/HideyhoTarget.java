@@ -3,15 +3,15 @@ package com.shokiteufel.shokimod.data;
 import java.util.Locale;
 
 /**
- * Der Hideyho-Finder: ein fester Eintrag, der nicht in der Mob-Liste steht.
+ * The Hideyho finder: a fixed entry that is not in the mob list.
  *
- * Hideyhos verstecken sich; wer sie sucht, will Umriss und Linie, sonst nichts.
- * Das ist genau das, was ein Eintrag "Hideyho" in "Your Mobs" mit Highlight und
- * Line täte - nur ohne dass man ihn anlegen, färben und pflegen muss. Ein
- * Schalter im versteckten Bereich, fertig.
+ * Hideyhos hide; whoever looks for them wants outline and line, nothing else.
+ * That is exactly what an entry "Hideyho" in "Your Mobs" with Highlight and
+ * Line would do - just without having to create, color and maintain it. One
+ * switch in the hidden section, done.
  *
- * Sparkling-Hideyhos gehören weiter dem Sparkling-Eintrag; der läuft zuerst
- * und fängt sie, bevor dieser hier sie sieht.
+ * Sparkling Hideyhos still belong to the Sparkling entry; it runs first
+ * and catches them before this one here sees them.
  */
 public final class HideyhoTarget implements MobVisual {
 
@@ -31,7 +31,7 @@ public final class HideyhoTarget implements MobVisual {
         return cfg().masterEnabled && cfg().safari.hideyhoFinder;
     }
 
-    /** Ein Hideyho am Namen - ohne die Sparkling-Fassung, die woanders gemeldet wird */
+    /** A Hideyho by name - without the Sparkling version, which is reported elsewhere */
     public static boolean isHideyho(String rawName) {
         String clean = CustomMob.normalize(rawName).toLowerCase(Locale.ROOT);
         return clean.contains(NAME) && !SparklingTarget.isSparkling(rawName);

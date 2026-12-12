@@ -12,16 +12,16 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Das Protokoll der Deployables: eine eigene Datei mit dem, was die Mod an den Rüstungsständern liest und daraus macht.
+ * The log of the deployables: a separate file with what the mod reads on the armor stands and makes of it.
  *
- * Die Datei liegt neben dem latest.log: {@code logs/shokimod-deployables.log} im Ordner des Profils. Zeilen: USE (ein Rechtsklick
- * mit einem Deployable in der Hand), STAND (ein Ständer, der nach einem Deployable aussieht - sein Text, ob er gelesen wird, ob er
- * als der eigene gilt und warum), TEXT (ein Text in der Nähe, den die Mod nicht versteht), TIME (die Zahl eines Ständers hat
- * sich geändert, mit den Millisekunden seit der letzten Änderung), GONE (ein Ständer ist weg), STATUS (was der Kasten gerade
- * weiß und warum er leer ist).
+ * The file is next to latest.log: {@code logs/shokimod-deployables.log} in the profile folder. Lines: USE (a right click
+ * with a deployable in hand), STAND (a stand that looks like a deployable - its text, whether it is read, whether it
+ * counts as your own and why), TEXT (a text nearby that the mod does not understand), TIME (the number of a stand has
+ * changed, with the milliseconds since the last change), GONE (a stand is gone), STATUS (what the box currently
+ * knows and why it is empty).
  *
- * Gespeichert wird nur, was die Deployables betrifft. Die Datei bleibt unter {@link #MAX_BYTES}; wird sie größer, fällt die
- * älteste Hälfte weg.
+ * Only what concerns the deployables is stored. The file stays below {@link #MAX_BYTES}; if it gets bigger, the
+ * older half is dropped.
  */
 public final class DeployableLog {
 
@@ -34,17 +34,17 @@ public final class DeployableLog {
     private DeployableLog() {
     }
 
-    /** Ist das Protokoll an? Von Haus aus nein; der Schalter steht im verborgenen Reiter "Logs" - Suchwort "log" */
+    /** Is the log on? Off by default; the switch is in the hidden "Logs" tab - search word "log" */
     public static boolean enabled() {
         return ModConfig.INSTANCE.logs.deployableLog;
     }
 
-    /** Wo die Datei liegt - für die Diagnose */
+    /** Where the file is - for diagnostics */
     public static Path path() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir().resolve("logs").resolve(FILE);
     }
 
-    /** Eine Zeile schreiben. Fehler beim Schreiben bleiben stumm: ein Protokoll darf nichts kaputt machen */
+    /** Write a line. Errors while writing stay silent: a log must not break anything */
     public static synchronized void line(String tag, String text) {
         if (!enabled()) return;
         try {
@@ -65,7 +65,7 @@ public final class DeployableLog {
         Files.writeString(file, text, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
-    /** Zu groß: die ältere Hälfte weg, ab dem nächsten Zeilenanfang */
+    /** Too big: remove the older half, from the next line start on */
     private static void trim(Path file) throws IOException {
         if (Files.size(file) <= MAX_BYTES) return;
         String all = Files.readString(file, StandardCharsets.UTF_8);

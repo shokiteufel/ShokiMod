@@ -4,35 +4,35 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Boss von Sven Stufe V: was Umriss und Linie zeigen.
+ * The boss of Sven tier V: what outline and line show.
  *
- * <p>Er kämpft mit vier Wölfen und fährt in einen davon; seine eigene Hitbox ist dann unsichtbar. Über zwei Dritteln Leben sieht man ihn hineingehen, darunter wird er vorher
- * unsichtbar, und welcher Wolf es ist, soll man am Verhalten erkennen. Aufträge (08.12.): In der ersten Phase wird nur der Wolf markiert, in dem er steckt, nicht seine echte
- * Hitbox; in der zweiten stehen Umriss und Linie erst wieder, wenn man ihn richtig sieht. Die frühere Fassung - beides immer auf der echten Hitbox - steht als "Sven T5 Helper"
- * unter ikohS.
+ * <p>It fights with four wolves and goes into one of them; its own hitbox is then invisible. Above two thirds health you see it going in, below that it becomes invisible
+ * beforehand, and which wolf it is should be recognized from the behavior. Requests (08.12.): In the first phase only the wolf it is in is marked, not its real
+ * hitbox; in the second, outline and line only appear again once you see it properly. The earlier version - both always on the real hitbox - is listed as "Sven T5 Helper"
+ * under ikohS.
  *
- * <p>Gemerkt wird, ob er in diesem Kampf schon sichtbar war: Wäre er von Haus aus als unsichtbar gekennzeichnet (ein eigenes Modell über einem versteckten Körper), bliebe sonst
- * den ganzen Kampf nichts stehen.
+ * <p>It is remembered whether it has already been visible in this fight: if it were marked as invisible by default (its own model over a hidden body), otherwise nothing would be shown
+ * during the whole fight.
  */
 public final class SvenT5 {
 
-    /** Was die normale Fassung zeigt: ihn selbst, den Wolf, in dem er steckt, oder nichts */
+    /** What the normal version shows: the boss itself, the wolf it is in, or nothing */
     public enum View { BOSS, HOST, NOTHING }
 
-    /** So heißt der Boss der Stufe V auf seinem Schild */
+    /** That is what the tier V boss is called on its tag */
     private static final String NAME = "Packmaster Soul";
-    /** Der Name der Stufen darunter; mit ihm gilt Stufe V nur, wenn die Seitenleiste sie nennt */
+    /** The name of the tiers below; with it, tier V only applies if the sidebar names it */
     private static final String FAMILY = "Sven Packmaster";
     private static final String QUEST = FAMILY + " V";
 
-    /** "13.1M/40M❤" oder "45.2M❤" */
+    /** "13.1M/40M❤" or "45.2M❤" */
     private static final Pattern HEALTH = Pattern.compile("([0-9]+(?:\\.[0-9]+)?)([kKmM]?)(?:/([0-9]+(?:\\.[0-9]+)?)([kKmM]?))?❤");
-    /** Sein volles Leben, falls das Schild es nicht nennt */
+    /** Its full health, in case the tag does not name it */
     private static final double FULL = 60_000_000d;
 
-    /** Bis zu diesem waagerechten Abstand steckt seine Hitbox in einem Wolf */
+    /** Up to this horizontal distance its hitbox is inside a wolf */
     private static final double HOST_REACH = 1.0;
-    /** So viel näher muss der eine Wolf sein als der nächste, damit es eindeutig ist */
+    /** The one wolf has to be this much closer than the next one for it to be unambiguous */
     private static final double HOST_MARGIN = 0.25;
 
     private static boolean seenVisible = false;
@@ -41,10 +41,10 @@ public final class SvenT5 {
     }
 
     /**
-     * Rein: Gehört dieses Schild zum Boss der Stufe V?
+     * Pure: Does this tag belong to the tier V boss?
      *
-     * @param tagText der Text auf dem Schild
-     * @param quest   die Zeile über "Slay the boss!" in der Seitenleiste ("Sven Packmaster V"), oder null
+     * @param tagText the text on the tag
+     * @param quest   the line above "Slay the boss!" in the sidebar ("Sven Packmaster V"), or null
      */
     public static boolean isBoss(String tagText, String quest) {
         if (tagText == null) return false;
@@ -52,7 +52,7 @@ public final class SvenT5 {
         return tagText.contains(FAMILY) && quest != null && quest.trim().equals(QUEST);
     }
 
-    /** Rein: Hat er laut Schild noch mehr als zwei Drittel Leben? Ohne lesbare Zahl nein - dann wird kein Wolf verraten */
+    /** Pure: Does it still have more than two thirds health according to the tag? Without a readable number no - then no wolf is given away */
     public static boolean firstPhase(String tagText) {
         if (tagText == null) return false;
         Matcher m = HEALTH.matcher(MobVisual.COLOUR_CODE.matcher(tagText).replaceAll("").replace(",", ""));
@@ -70,9 +70,9 @@ public final class SvenT5 {
     }
 
     /**
-     * Rein: In welchem Wolf steckt er? Gegeben sind die waagerechten Abstände der Wölfe zu seiner Hitbox.
+     * Pure: Which wolf is it in? Given are the horizontal distances of the wolves to its hitbox.
      *
-     * @return der Platz des Wolfs, oder -1, wenn keiner nah genug ist oder zwei fast gleich nah sind
+     * @return the position of the wolf, or -1 if none is close enough or two are almost equally close
      */
     public static int hostOf(double[] distances) {
         int best = -1;
@@ -86,7 +86,7 @@ public final class SvenT5 {
         return best;
     }
 
-    /** Was jetzt zu zeigen ist. Bei jedem Blick auf den Boss fragen: Gemerkt wird, dass er sichtbar war */
+    /** What is to be shown now. Ask on every look at the boss: it is remembered that it was visible */
     public static View view(boolean invisible, boolean firstPhase, boolean hostFound) {
         if (!invisible) {
             seenVisible = true;
@@ -96,12 +96,12 @@ public final class SvenT5 {
         return firstPhase && hostFound ? View.HOST : View.NOTHING;
     }
 
-    /** Der Kampf ist vorbei (oder noch nicht da) */
+    /** The fight is over (or not there yet) */
     public static void reset() {
         seenVisible = false;
     }
 
-    /** ikohS "Sven T5 Helper": Umriss und Linie stehen immer auf seiner echten Hitbox */
+    /** ikohS "Sven T5 Helper": outline and line are always on its real hitbox */
     public static boolean helper() {
         ModConfig config = ModConfig.INSTANCE;
         return config != null && config.ikohS != null && config.ikohS.svenT5Helper;

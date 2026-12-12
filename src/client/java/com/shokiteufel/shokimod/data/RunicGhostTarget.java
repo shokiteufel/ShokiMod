@@ -1,14 +1,14 @@
 package com.shokiteufel.shokimod.data;
 
 /**
- * Die Runic Ghosts in der Mist (Dwarven Mines): ein fester Eintrag, der nicht in der Mob-Liste steht.
+ * The Runic Ghosts in the Mist (Dwarven Mines): a fixed entry that is not in the mob list.
  *
- * Die Ghosts der Mist sind Creeper ohne Namensschild. Das Wort "Runic" kommt in nichts vor, was der Server schickt (Mitschnitt Schiggy
- * 09.11., 13:16 bis 14:01) - unterscheiden lässt sich nur das Leben: ein Ghost hat 1.000.000, drei Creeper hatten 4.000.000
- * (13:17:13, 13:22:18, 13:22:29), also das Vierfache. Wer mehr als {@link #RUNIC_ABOVE} Leben gezeigt hat, gilt als Runic - und bleibt
- * es, auch wenn er danach heruntergeschlagen wird ({@code EntityHighlightManager} merkt sich den Mob selbst, nicht die Zahl).
+ * The Ghosts of the Mist are creepers without a name tag. The word "Runic" does not occur in anything the server sends (recording by Schiggy,
+ * 09.11., 13:16 to 14:01) - only the health allows telling them apart: a Ghost has 1,000,000, three creepers had 4,000,000
+ * (13:17:13, 13:22:18, 13:22:29), so four times as much. Whoever has shown more than {@link #RUNIC_ABOVE} health counts as Runic - and stays
+ * so, even if it is beaten down afterwards ({@code EntityHighlightManager} remembers the mob itself, not the number).
  *
- * Eigene Schalter, ohne den Hauptschalter der Mob-Markierungen (wie bei den Pests). Von Haus aus aus.
+ * Own switches, without the main switch of the mob markings (as with the pests). Off by default.
  */
 public final class RunicGhostTarget implements MobVisual {
 
@@ -16,12 +16,12 @@ public final class RunicGhostTarget implements MobVisual {
 
     private static final int COLOUR = 0xAA55FF;
 
-    /** Das Leben eines gewöhnlichen Ghosts in der Mist (Mitschnitt 09.11.) */
+    /** The health of an ordinary Ghost in the Mist (recording 09.11.) */
     static final float NORMAL_HEALTH = 1_000_000f;
-    /** Ab hier gilt ein Ghost als Runic: anderthalbmal das Leben eines gewöhnlichen - die gesehenen Runic hatten das Vierfache */
+    /** From here on a Ghost counts as Runic: one and a half times the health of an ordinary one - the Runics seen had four times as much */
     static final float RUNIC_ABOVE = 1.5f * NORMAL_HEALTH;
 
-    /** Der Körper eines Ghosts: ein Creeper (die Kennung der Art, ohne dass die Klasse der Version gebraucht wird) */
+    /** The body of a Ghost: a creeper (the ID of the type, without needing the class of the version) */
     private static final String GHOST_BODY = "entity.minecraft.creeper";
 
     private RunicGhostTarget() {
@@ -35,25 +35,25 @@ public final class RunicGhostTarget implements MobVisual {
         return cfg().runicGhosts;
     }
 
-    /** Lohnt sich der Durchgang durch die Mobs: an, und in SkyBlock (die Mist liegt in den Dwarven Mines, die Karte selbst wird nicht gefragt) */
+    /** Is the pass through the mobs worthwhile: on, and in SkyBlock (the Mist is in the Dwarven Mines, the map itself is not asked) */
     public static boolean scanning() {
         return enabled() && GameState.Server.isSkyblock();
     }
 
-    /** Ist das die Art, aus der ein Ghost besteht? */
+    /** Is this the type a Ghost consists of? */
     public static boolean isGhostBody(String typeId) {
         return GHOST_BODY.equals(typeId);
     }
 
     /**
-     * Soll ein Wesen dieser Art sichtbar gezeichnet werden, obwohl Hypixel es unsichtbar macht? Ja bei einem Creeper, wenn der Schalter
-     * "Show Ghosts" an ist und man in SkyBlock steht. Gefragt wird für jede unsichtbare Entity in jedem Bild: Der Schalter steht vorn.
+     * Should an entity of this type be drawn visibly although Hypixel makes it invisible? Yes for a creeper, if the switch
+     * "Show Ghosts" is on and you are in SkyBlock. It is asked for every invisible entity in every frame: the switch comes first.
      */
     public static boolean showGhosts(String typeId) {
         return cfg().showGhosts && isGhostBody(typeId) && GameState.Server.isSkyblock();
     }
 
-    /** Zeigt dieses Leben einen Runic Ghost? */
+    /** Does this health indicate a Runic Ghost? */
     public static boolean isRunicHealth(float health) {
         return health > RUNIC_ABOVE;
     }
@@ -68,7 +68,7 @@ public final class RunicGhostTarget implements MobVisual {
         return COLOUR;
     }
 
-    // Eigene Schalter, nicht die der Mob-Liste
+    // Own switches, not those of the mob list
     @Override
     public boolean highlight() {
         return enabled();

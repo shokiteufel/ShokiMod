@@ -12,47 +12,47 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Das Rechenwerk des Corpse trackers (Mining > Corpse tracker) - ohne Minecraft-Klassen, damit es sich ohne Spiel prüfen lässt.
+ * The calculation engine of the Corpse tracker (Mining > Corpse tracker) - without Minecraft classes, so that it can be tested without the game.
  *
- * Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0, {@code dwarven/profittrackers/corpse}, am 28.11.2026 gelesen): Eine Leiche ist die Beute, die ihre
- * Chatzeilen nennen, abzüglich des Schlüssels, den sie gekostet hat; die Meldung danach nennt den Gewinn, der Tracker die Summe aller Leichen. Die Umsetzung ist
- * eigene Arbeit: Gespeichert wird der Stand ({@link CorpseTrackerCategory}), nicht jede Leiche einzeln, die Preise gelten beim Fund, und der Schlüssel ist schon in der
- * Zahl, die der User sieht ("von der Menge soll der Key-Preis schon abgezogen sein").
+ * The idea is Skyblocker's Corpse Profit Tracker (LGPL-3.0, {@code dwarven/profittrackers/corpse}, read on 28.11.2026): a corpse is the loot that its
+ * chat lines name, minus the key it cost; the message after it names the profit, the tracker the sum of all corpses. The implementation is
+ * our own work: what is stored is the running state ({@link CorpseTrackerCategory}), not every corpse individually, the prices apply at the time of the find, and the key is already in the
+ * number that the user sees ("the key price should already be subtracted from the amount").
  *
- * <p>Waren ohne Preis (Powder, Kristalle) zählen null und sind keine Lücke; jede andere Ware ohne Preis zählt null UND wird gezählt ({@code unpriced}), damit die
- * Meldung sagt, dass die Zahl zu niedrig sein kann. Ein Schlüssel ohne bekannten Preis steht ebenso in der Meldung.
+ * <p>Products without a price (Powder, crystals) count zero and are not a gap; every other product without a price counts zero AND is counted ({@code unpriced}), so that the
+ * message says that the number may be too low. A key without a known price is likewise in the message.
  */
 public final class CorpseLedger {
 
     private CorpseLedger() {
     }
 
-    /** Eine Ware aus einer Leiche. {@code id} und {@code unit} sind leer beziehungsweise 0, wenn sie keinen Preis hat */
+    /** A product from a corpse. {@code id} and {@code unit} are empty or 0 respectively if it has no price */
     public record Reward(String name, String id, int amount, double unit) {
 
-        /** Was alle Stücke wert sind; ohne Preis null */
+        /** What all pieces are worth; zero without a price */
         public double value() {
             return unit > 0 ? unit * amount : 0.0;
         }
 
-        /** Hat die Ware nie einen Preis (Powder, Kristalle)? */
+        /** Does the product never have a price (Powder, crystals)? */
         public boolean priceless() {
             return CorpseLedger.priceless(name);
         }
 
-        /** Eine Ware, die einen Preis haben sollte und keinen hat */
+        /** A product that should have a price and has none */
         public boolean unpriced() {
             return unit <= 0 && !priceless();
         }
     }
 
     /**
-     * Eine geöffnete Leiche.
+     * An opened corpse.
      *
-     * @param type     LAPIS, UMBER, TUNGSTEN oder VANGUARD
-     * @param keyId    der Schlüssel, den die Sorte braucht, oder null (Lapis braucht keinen)
-     * @param keyPrice was der Schlüssel jetzt kostet; 0, wenn der Preis nicht bekannt ist
-     * @param keySaved ob der Resourceful-Perk den Schlüssel gerettet hat: Er kostet dann nichts
+     * @param type     LAPIS, UMBER, TUNGSTEN or VANGUARD
+     * @param keyId    the key that the type needs, or null (Lapis needs none)
+     * @param keyPrice what the key costs now; 0 if the price is not known
+     * @param keySaved whether the Resourceful perk saved the key: it then costs nothing
      */
     public record Corpse(String type, long at, List<Reward> rewards, String keyId, double keyPrice, boolean keySaved) {
 
@@ -62,22 +62,22 @@ public final class CorpseLedger {
             return sum;
         }
 
-        /** Hat die Leiche einen Schlüssel verbraucht? */
+        /** Did the corpse consume a key? */
         public boolean usedKey() {
             return keyId != null && !keySaved;
         }
 
-        /** Was der Schlüssel gekostet hat: null bei Lapis und bei einem geretteten */
+        /** What the key cost: zero for Lapis and for a saved one */
         public double keyCost() {
             return usedKey() ? keyPrice : 0.0;
         }
 
-        /** Ist der Preis des verbrauchten Schlüssels unbekannt? Dann ist der Gewinn zu hoch */
+        /** Is the price of the consumed key unknown? Then the profit is too high */
         public boolean keyUnknown() {
             return usedKey() && keyPrice <= 0;
         }
 
-        /** Gewinn oder Verlust: die Beute minus der Schlüssel */
+        /** Profit or loss: the loot minus the key */
         public double profit() {
             return itemsValue() - keyCost();
         }
@@ -89,16 +89,16 @@ public final class CorpseLedger {
         }
     }
 
-    /** Hat die Ware nie einen Preis? "Glacite Powder" ist eine Währung, "Opal Crystal" ein Kristall - beide stehen in keiner Preisliste */
+    /** Does the product never have a price? "Glacite Powder" is a currency, "Opal Crystal" a crystal - neither is in any price list */
     static boolean priceless(String name) {
         if (name == null) return false;
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.endsWith(" powder") || lower.endsWith(" crystal");
     }
 
-    // ------------------------------------------------------------------ Zählen
+    // ------------------------------------------------------------------ Counting
 
-    /** Eine Leiche in den Stand aufnehmen */
+    /** Add a corpse to the running state */
     public static void add(CorpseTrackerCategory c, Corpse corpse) {
         c.repair();
         if (c.since == 0L) c.since = corpse.at();
@@ -127,7 +127,7 @@ public final class CorpseLedger {
         while (c.recent.size() > CorpseTrackerCategory.MAX_RECENT) c.recent.remove(c.recent.size() - 1);
     }
 
-    /** Dieselbe Leiche in den Stand ihrer Sorte (für die Reiter des Fensters): dieselben Zahlen wie in den Summen */
+    /** The same corpse into the state of its type (for the tabs of the screen): the same numbers as in the totals */
     private static void addToType(CorpseTrackerCategory c, Corpse corpse) {
         CorpseTypeStand stand = c.byType.computeIfAbsent(corpse.type(), k -> new CorpseTypeStand());
         stand.corpses++;
@@ -149,8 +149,8 @@ public final class CorpseLedger {
     }
 
     /**
-     * Der Schlüssel war doch gerettet ("LUCKY! Your Resourceful perk saved your key ..." kam nach der Beute): Er wird aus dem Stand genommen. Gibt zurück, ob die Leiche
-     * im Stand lag und dabei einen Schlüssel verbraucht hatte.
+     * The key was saved after all ("LUCKY! Your Resourceful perk saved your key ..." came after the loot): it is taken out of the state. Returns whether the corpse
+     * was in the state and had consumed a key there.
      */
     public static boolean refundKey(CorpseTrackerCategory c, Corpse corpse) {
         c.repair();
@@ -176,7 +176,7 @@ public final class CorpseLedger {
         return true;
     }
 
-    // ------------------------------------------------------------------ Summen
+    // ------------------------------------------------------------------ Totals
 
     public static int totalCorpses(CorpseTrackerCategory c) {
         int n = 0;
@@ -190,20 +190,20 @@ public final class CorpseLedger {
         return n;
     }
 
-    /** Gewinn oder Verlust aller Leichen: der Wert der Waren minus das, was die Schlüssel gekostet haben */
+    /** Profit or loss of all corpses: the value of the products minus what the keys cost */
     public static double totalProfit(CorpseTrackerCategory c) {
         return c.itemsValue - c.keysCost;
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
-    /** "Umber" aus "UMBER" */
+    /** "Umber" from "UMBER" */
     public static String typeLabel(String type) {
         if (type == null || type.isEmpty()) return "?";
         return type.substring(0, 1).toUpperCase(Locale.ROOT) + type.substring(1).toLowerCase(Locale.ROOT);
     }
 
-    /** "Umber Key" aus "UMBER_KEY" */
+    /** "Umber Key" from "UMBER_KEY" */
     public static String keyLabel(String keyId) {
         if (keyId == null || keyId.isEmpty()) return "?";
         StringBuilder out = new StringBuilder();
@@ -215,7 +215,7 @@ public final class CorpseLedger {
         return out.toString();
     }
 
-    /** Coins kurz geschrieben: 1,2m, 350k, 40 - ohne Vorzeichen bei positiven */
+    /** Coins written short: 1.2m, 350k, 40 - without sign for positive ones */
     static String format(double coins) {
         double abs = Math.abs(coins);
         String text;
@@ -226,7 +226,7 @@ public final class CorpseLedger {
         return coins < 0 ? "-" + text : text;
     }
 
-    /** Mit Vorzeichen: "+1.2m" und "-3.4m" */
+    /** With sign: "+1.2m" and "-3.4m" */
     static String signed(double coins) {
         return (coins >= 0 ? "+" : "") + format(coins);
     }
@@ -240,7 +240,7 @@ public final class CorpseLedger {
         return coins >= 0 ? "§a" : "§c";
     }
 
-    /** Die Meldung nach einer Leiche: eine Zeile, der Schlüssel ist schon abgezogen */
+    /** The message after a corpse: one line, the key is already subtracted */
     public static String message(Corpse corpse) {
         StringBuilder out = new StringBuilder();
         out.append("§b").append(typeLabel(corpse.type())).append(" Corpse§7: ").append(colourOf(corpse.profit())).append(signed(corpse.profit())).append(" coins");
@@ -253,7 +253,7 @@ public final class CorpseLedger {
         return out.toString();
     }
 
-    /** Der Text beim Zeigen auf die Meldung: die Beute mit ihren Preisen, der Schlüssel, die Summe */
+    /** The text when hovering over the message: the loot with its prices, the key, the total */
     public static List<String> hover(Corpse corpse) {
         List<String> lines = new ArrayList<>();
         lines.add("§b" + typeLabel(corpse.type()) + " Corpse");
@@ -275,9 +275,9 @@ public final class CorpseLedger {
     }
 
     /**
-     * Die Liste aller Leichen für den Chat (/shoki corpsetracker): die Zahlen, die Schlüssel, die Waren nach Wert, und die Summe.
+     * The list of all corpses for the chat (/shoki corpsetracker): the numbers, the keys, the products by value, and the total.
      *
-     * @param maxItems wie viele Waren höchstens einzeln stehen; der Rest ist eine Zeile
+     * @param maxItems how many products at most are listed individually; the rest is one line
      */
     public static List<String> summary(CorpseTrackerCategory c, int maxItems) {
         c.repair();

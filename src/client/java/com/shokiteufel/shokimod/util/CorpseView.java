@@ -12,21 +12,21 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Was das Fenster des Corpse trackers (/shoki corpsetracker) in einem seiner vier Reiter zeigt - ohne Minecraft-Klassen, damit es sich ohne Spiel prüfen lässt.
+ * What the screen of the Corpse tracker (/shoki corpsetracker) shows in one of its four tabs - without Minecraft classes, so that it can be tested without the game.
  *
- * <p>Wunsch des Users (29.11.): "bei /shoki corpsetracker soll sich ein extra Fenster öffnen mit dem Loot mit 4 Tabs: All - Vanguard - Lapis - Tungsten / Umber". Die Reiter sind
- * {@link Tab}: Der erste zeigt die Summen des Trackers, die anderen den Stand je Sorte ({@link CorpseTrackerCategory#byType}); "Tungsten / Umber" fasst beide Sorten zu einem Reiter
- * zusammen. Die Zeilen sind die Waren, die wertvollste zuerst, mit den Texten, die das Fenster zeichnet - gebaut hier, nicht im Fenster.
+ * <p>User request (29.11.): "at /shoki corpsetracker an extra screen should open with the loot with 4 tabs: All - Vanguard - Lapis - Tungsten / Umber". The tabs are
+ * {@link Tab}: the first shows the totals of the tracker, the others the state per type ({@link CorpseTrackerCategory#byType}); "Tungsten / Umber" combines both types into one tab.
+ * The lines are the products, the most valuable first, with the texts that the screen draws - built here, not in the screen.
  *
- * <p>Der Stand je Sorte wird erst gezählt, seit es die Reiter gibt. Leichen davor stehen nur in den Summen; {@link View#older()} sagt, wie viele das sind, damit ein Reiter mit
- * weniger Leichen als "All" nicht wie ein Fehler aussieht.
+ * <p>The state per type has only been counted since the tabs exist. Corpses from before are only in the totals; {@link View#older()} says how many those are, so that a tab with
+ * fewer corpses than "All" does not look like a bug.
  */
 public final class CorpseView {
 
     private CorpseView() {
     }
 
-    /** Die vier Reiter. Ohne Sorten ({@code types} leer) zeigt der Reiter alles */
+    /** The four tabs. Without types ({@code types} empty) the tab shows everything */
     public enum Tab {
         ALL("All"),
         VANGUARD("Vanguard", "VANGUARD"),
@@ -41,7 +41,7 @@ public final class CorpseView {
             this.types = List.of(types);
         }
 
-        /** Die Sorten dieses Reiters; leer beim Reiter, der alles zeigt */
+        /** The types of this tab; empty for the tab that shows everything */
         public List<String> types() {
             return types;
         }
@@ -51,21 +51,21 @@ public final class CorpseView {
         }
     }
 
-    /** Eine Ware: Name, Menge, Wert - dazu die Texte, die das Fenster zeichnet ({@code valueText} leer bei Powder und Kristallen, die nie einen Preis haben) */
+    /** A product: name, amount, value - plus the texts that the screen draws ({@code valueText} empty for Powder and crystals, which never have a price) */
     public record Line(String name, long amount, double value, String amountText, String valueText, boolean noPrice) {
     }
 
     /**
-     * Ein Reiter, fertig gerechnet.
+     * A tab, fully calculated.
      *
-     * @param older Leichen, die nur in den Summen stehen (gezählt vor den Reitern); immer 0 im Reiter "All"
+     * @param older corpses that are only in the totals (counted before the tabs); always 0 in the "All" tab
      */
     public record View(Tab tab, int corpses, int keysUsed, int keysSaved, double keysCost, double itemsValue, double profit, int unpriced, int older, List<Line> lines) {
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ Calculating
 
-    /** Wie viele Leichen ein Reiter zählt - für die Zahl im Knopf */
+    /** How many corpses a tab counts - for the number in the button */
     public static int corpseCount(CorpseTrackerCategory c, Tab tab) {
         c.repair();
         if (tab.showsAll()) return CorpseLedger.totalCorpses(c);
@@ -131,7 +131,7 @@ public final class CorpseView {
         return new View(tab, corpses, keysUsed, keysSaved, keysCost, itemsValue, itemsValue - keysCost, unpriced, older, List.copyOf(lines));
     }
 
-    /** Wie viele Leichen der Stand je Sorte kennt (alle Sorten zusammen) */
+    /** How many corpses the state per type knows (all types together) */
     private static int typedCorpses(CorpseTrackerCategory c) {
         int n = 0;
         for (CorpseTypeStand stand : c.byType.values()) n += stand.corpses;
@@ -145,9 +145,9 @@ public final class CorpseView {
         return new Line(item.name, item.amount, item.value, "x" + String.format(Locale.ROOT, "%,d", item.amount), value, noPrice);
     }
 
-    // ------------------------------------------------------------------ Texte
+    // ------------------------------------------------------------------ Texts
 
-    /** Erste Zeile unter den Reitern (mit Farbcodes): Leichen, verbrauchte Schlüssel mit ihren Kosten, gerettete Schlüssel */
+    /** First line below the tabs (with color codes): corpses, consumed keys with their costs, saved keys */
     public static String headline(View v) {
         StringBuilder out = new StringBuilder();
         out.append("§f").append(v.corpses()).append(v.corpses() == 1 ? " §7corpse" : " §7corpses");
@@ -157,12 +157,12 @@ public final class CorpseView {
         return out.toString();
     }
 
-    /** Zweite Zeile (mit Farbcodes): der Wert der Beute und der Gesamtgewinn, der Schlüssel schon abgezogen */
+    /** Second line (with color codes): the value of the loot and the total profit, the key already subtracted */
     public static String totals(View v) {
         return "§7Loot §6" + CorpseLedger.format(v.itemsValue()) + "§7  ·  total " + CorpseLedger.colourOf(v.profit()) + CorpseLedger.signed(v.profit()) + " §7coins";
     }
 
-    /** Hinweise unter den Summen (mit Farbcodes); leer, wenn es keinen gibt */
+    /** Notes below the totals (with color codes); empty if there are none */
     public static List<String> notes(View v) {
         List<String> out = new ArrayList<>();
         if (v.older() > 0) {

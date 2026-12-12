@@ -9,37 +9,37 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Welche Meldungen einen Banner zeigen - und welches Design jede davon gerade nimmt.
+ * Which messages show a banner - and which design each of them currently uses.
  *
- * Früher stand das Design bei jeder Meldung in ihren eigenen Einstellungen, vier Stufen des Fundalarms im
- * Sandkasten ausgenommen. Der Sandkasten führt jetzt eine Liste aller Meldungen mit Haken: Wer ein Design
- * wählt, hakt an, für welche Meldungen es gilt. Diese Klasse ist die eine Stelle, die weiß, wo jede Meldung
- * ihr Design ablegt.
+ * The design used to be in each message's own settings, except for four tiers of the find alert in the
+ * sandbox. The sandbox now keeps a list of all messages with checkboxes: anyone who picks a design
+ * ticks which messages it applies to. This class is the one place that knows where every message
+ * stores its design.
  *
- * Die Zugriffe lesen {@code ModConfig.INSTANCE} erst beim Aufruf: Die Einstellungen werden beim Laden ersetzt,
- * und eine Liste, die das Alte festhielte, schriebe ins Leere.
+ * The accessors read {@code ModConfig.INSTANCE} only when called: the settings are replaced on loading,
+ * and a list that held on to the old one would write into the void.
  */
 public final class BannerUses {
 
     /**
-     * Eine Meldung mit Banner.
+     * A message with a banner.
      *
-     * @param label     so steht sie in der Liste
-     * @param tag       die kurze Marke hinter dem Namen eines Designs in der Liste links
-     * @param stored    was in den Einstellungen steht (kann leer sein)
-     * @param store     schreibt den Namen dorthin
-     * @param fallback  der Name, auf den "nicht mehr dieses Design" zurückfällt; leer heißt: die Vorgabe der Meldung
-     * @param effective das Design, das die Meldung wirklich zieht
+     * @param label     how it appears in the list
+     * @param tag       the short mark after the name of a design in the list on the left
+     * @param stored    what is in the settings (may be empty)
+     * @param store     writes the name there
+     * @param fallback  the name that "no longer this design" falls back to; empty means: the message's default
+     * @param effective the design the message really uses
      */
     public record Use(String label, String tag, String hint, Supplier<String> stored, Consumer<String> store,
                       String fallback, Supplier<String> effective) {
 
-        /** Zieht diese Meldung das Design mit diesem Namen? */
+        /** Does this message use the design with this name? */
         public boolean uses(String design) {
             return design != null && design.trim().equalsIgnoreCase(effective.get());
         }
 
-        /** Nimmt die Meldung dieses Design schon von sich aus, wenn nichts eingetragen ist? */
+        /** Does the message already use this design on its own when nothing is entered? */
         public boolean isDefault(String design) {
             String saved = stored.get();
             store.accept(fallback);
@@ -48,7 +48,7 @@ public final class BannerUses {
             return same;
         }
 
-        /** Haken setzen: dieses Design nehmen. Haken nehmen: zurück auf die Vorgabe der Meldung */
+        /** Tick: use this design. Untick: back to the message's default */
         public void toggle(String design) {
             if (uses(design)) store.accept(fallback);
             else store.accept(design);
@@ -62,12 +62,12 @@ public final class BannerUses {
         return ModConfig.INSTANCE.chat.banner;
     }
 
-    /** Der Name des Designs, das ein eingetragener Name wirklich meint - ein unbekannter Name fällt aufs erste */
+    /** The name of the design that an entered name really means - an unknown name falls to the first */
     private static String resolved(String name) {
         return banner().designOrDefault(name).name.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Alle Meldungen mit Banner, in der Reihenfolge der Liste */
+    /** All messages with a banner, in the order of the list */
     public static List<Use> all() {
         List<Use> out = new ArrayList<>();
         for (int tier = 1; tier <= ModConfig.RareLootCategory.TIERS; tier++) {
@@ -93,7 +93,7 @@ public final class BannerUses {
                 name -> ModConfig.INSTANCE.fishing.air.bannerDesign = name,
                 "Feesh",
                 () -> resolved(ModConfig.INSTANCE.fishing.air.bannerDesign)));
-        // Beide Cocoon-Meldungen gehören zu 26.3: Mit dem Schalter aus stehen sie nicht in der Liste (die Einstellung bleibt gespeichert)
+        // Both cocoon messages belong to 26.3: with the switch off they are not in the list (the setting stays saved)
         if (FeatureGate.update263()) {
             out.add(new Use("Cocoon", "Cocoon", "A sea creature of yours was cocooned",
                     () -> ModConfig.INSTANCE.fishing.cocoon.bannerDesign,
@@ -117,7 +117,7 @@ public final class BannerUses {
                 "Classic band",
                 () -> resolved(ModConfig.INSTANCE.guild.events.bannerDesign)));
 
-        // Die Meldungen, die bis 1.16.19 ein festes Band zeigten
+        // The messages that showed a fixed band up to 1.16.19
         out.add(new Use("Deployables", "Dep", "Warnings about power orbs, flares, lanterns, totems and black holes",
                 () -> ModConfig.INSTANCE.deployables.bannerDesign,
                 name -> ModConfig.INSTANCE.deployables.bannerDesign = name,
@@ -189,8 +189,8 @@ public final class BannerUses {
     }
 
     /**
-     * Die kurzen Marken der Meldungen, die dieses Design ziehen: "T1, 2, 3, 4, Catch".
-     * Leer, wenn keine es zieht.
+     * The short marks of the messages that use this design: "T1, 2, 3, 4, Catch".
+     * Empty if none uses it.
      */
     public static String tags(String design) {
         StringBuilder tiers = new StringBuilder();
@@ -208,8 +208,8 @@ public final class BannerUses {
     }
 
     /**
-     * Ein Design wird umbenannt: Die Meldungen, die es unter dem alten Namen ziehen, ziehen es danach unter dem
-     * neuen. Sonst fielen sie still aufs erste Design zurück, sobald man ein Zeichen im Namen ändert.
+     * A design is renamed: the messages that use it under the old name use it under the
+     * new one afterwards. Otherwise they would silently fall back to the first design as soon as you change one character in the name.
      */
     public static void rename(String oldName, String newName) {
         if (oldName == null || newName == null || oldName.equalsIgnoreCase(newName)) return;

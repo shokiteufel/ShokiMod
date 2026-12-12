@@ -13,32 +13,32 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Was im Einstellungsmenü zu 26.3 gehört - und damit verschwindet, solange der Schalter im Reiter "26.3" aus ist (Auftrag des Users, 27.11.: "wenn man es
- * ausmacht soll es auch alle Funktionen ausblenden die dazu gehören, so dass es wieder alt aussieht").
+ * What belongs to 26.3 in the settings menu - and therefore disappears as long as the switch in the "26.3" tab is off (user's request, 27.11.: "if you turn it
+ * off it should also hide all features that belong to it, so that it looks old again").
  *
- * <p>Zwei Arten von Einträgen: ganze Reiter und Unter-Reiter (geführt unter dem Feld in {@link ModConfig}, so nennt sie MoulConfig - {@code Field.toString()}) und
- * einzelne Einträge in Reitern, die auch Älteres enthalten (Fishing, Slayer). Zu den Unter-Reitern eines ausgeblendeten Reiters gilt dasselbe wie zu ihm. Ein
- * Ordner (Accordion) nimmt seine Einträge mit.
+ * <p>Two kinds of entries: whole tabs and sub-tabs (listed under the field in {@link ModConfig}, which is how MoulConfig names them - {@code Field.toString()}) and
+ * individual entries in tabs that also contain older things (Fishing, Slayer). The same applies to the sub-tabs of a hidden tab as to the tab itself. A
+ * folder (accordion) takes its entries with it.
  *
- * <p>Die Liste steht nur hier. Wer eine Funktion seit 2.4.10 neu baut, trägt ihren Reiter oder ihre Einträge hier ein (und im Test der Liste); der Test
- * schlägt an, wenn ein Feld umbenannt wird und die Liste ins Leere zeigt. Die Einstellungen selbst werden nie angefasst: nur die Anzeige.
+ * <p>The list exists only here. Whoever builds a new feature since 2.4.10 enters its tab or its entries here (and in the test of the list); the test
+ * raises an alarm when a field is renamed and the list points into nothing. The settings themselves are never touched: only the display.
  */
 public final class Update263Scope {
 
-    /** Ein Feld der Liste: die Klasse, in der es steht, und sein Name */
+    /** A field of the list: the class it is in and its name */
     private record Entry(Class<?> owner, String field) {
     }
 
-    /** Reiter und Unter-Reiter, die ganz zu 26.3 gehören. Ihre Unter-Reiter (Chat: Tab Complete ...) gehen mit */
+    /** Tabs and sub-tabs that belong to 26.3 entirely. Their sub-tabs (Chat: Tab Complete ...) go with them */
     private static final List<Entry> CATEGORIES = List.of(
-            // Ganze Reiter: alles darin kam seit 2.4.10 dazu (Misc und UI & Visuals bestehen nur aus 26.3-Funktionen)
+            // Whole tabs: everything in them was added since 2.4.10 (Misc and UI & Visuals consist only of 26.3 features)
             new Entry(ModConfig.class, "chatTab"),
             new Entry(ModConfig.class, "skillProgress"),
             new Entry(ModConfig.class, "misc"),
             new Entry(ModConfig.class, "uiVisuals"),
-            // Dojo (seit 2.11.16): alles darin kam mit 26.3
+            // Dojo (since 2.11.16): everything in it came with 26.3
             new Entry(ModConfig.class, "dojo"),
-            // Fishing: die drei Unter-Reiter
+            // Fishing: the three sub-tabs
             new Entry(ModConfig.FishingCategory.class, "hookDisplay"),
             new Entry(ModConfig.FishingCategory.class, "baitDisplay"),
             new Entry(ModConfig.FishingCategory.class, "cocoon"),
@@ -46,21 +46,21 @@ public final class Update263Scope {
             new Entry(ModConfig.GardenCategory.class, "shoppingList"),
             new Entry(ModConfig.GardenCategory.class, "rewardWarning"),
             new Entry(ModConfig.GardenCategory.class, "plots"),
-            // Inventory: Estimated Item Value (Auction house und Bazaar sind seit 2.11.9 Ordner im Unter-Reiter Bazaar / Auction House, siehe unten; Bazaar flips ist älter und bleibt)
+            // Inventory: Estimated Item Value (Auction house and Bazaar have been folders in the Bazaar / Auction House sub-tab since 2.11.9, see below; Bazaar flips is older and stays)
             new Entry(ModConfig.InventoryCategory.class, "itemValue"));
 
-    /** Einzelne Einträge in Reitern, die auch Älteres enthalten. Ein Ordner steht mit seinem Kopf hier und nimmt alles mit, was in ihm liegt */
+    /** Individual entries in tabs that also contain older things. A folder is listed here with its header and takes everything inside it along */
     private static final List<Entry> OPTIONS = List.of(
             new Entry(ModConfig.FishingCategory.class, "shortenFishingMessage"),
             new Entry(ModConfig.FishingCategory.class, "compactDoubleHook"),
             new Entry(ModConfig.FishingCategory.class, "compactDoubleHookPosition"),
-            // Slayer: die Ordner "Cocoon" und "Spawn particles"
+            // Slayer: the folders "Cocoon" and "Spawn particles"
             new Entry(ModConfig.SlayerCategory.class, "cocoonFolder"),
             new Entry(ModConfig.SlayerCategory.class, "spawnParticleFolder"),
-            // Inventory > Bazaar / Auction House: die Ordner Auction house und Bazaar kamen mit 2.4.10 dazu
+            // Inventory > Bazaar / Auction House: the Auction house and Bazaar folders were added with 2.4.10
             new Entry(ModConfig.BazaarAuctionCategory.class, "auctions"),
             new Entry(ModConfig.BazaarAuctionCategory.class, "bazaar"),
-            // Inventory > Pets: Pet Drop Rarity kam mit dem Chat-Reiter (26.3) und wohnt seit 2.12.8 hier
+            // Inventory > Pets: Pet Drop Rarity came with the Chat tab (26.3) and has lived here since 2.12.8
             new Entry(ModConfig.PetsCategory.class, "petRarity"));
 
     private static final List<Field> CATEGORY_FIELDS = resolve(CATEGORIES);
@@ -71,7 +71,7 @@ public final class Update263Scope {
     }
 
     /**
-     * Die Felder zu den Einträgen. Ein Feld, das es nicht mehr gibt, fehlt hier einfach (das Menü bleibt bedienbar); der Test der Liste schlägt dann an.
+     * The fields for the entries. A field that no longer exists is simply missing here (the menu stays usable); the test of the list then raises an alarm.
      */
     private static List<Field> resolve(List<Entry> entries) {
         List<Field> fields = new ArrayList<>();
@@ -91,23 +91,23 @@ public final class Update263Scope {
         return Set.copyOf(ids);
     }
 
-    /** Die Felder der Reiter und Unter-Reiter der Liste (für den Test) */
+    /** The fields of the tabs and sub-tabs of the list (for the test) */
     public static List<Field> categoryFields() {
         return CATEGORY_FIELDS;
     }
 
-    /** Die Felder der einzelnen Einträge der Liste (für den Test) */
+    /** The fields of the individual entries of the list (for the test) */
     public static List<Field> optionFields() {
         return OPTION_FIELDS;
     }
 
     /**
-     * Ist dieser Reiter ausgeblendet? Nur mit dem 26.3-Schalter aus, und nur für die Reiter der Liste und ihre Unter-Reiter.
+     * Is this tab hidden? Only with the 26.3 switch off, and only for the tabs of the list and their sub-tabs.
      *
-     * Je Bild mehrmals gefragt: nur ein Feld lesen und in einer Menge nachsehen, nichts bauen.
+     * Asked several times per frame: only read a field and look it up in a set, build nothing.
      *
-     * @param identifier       die Kennung des Reiters (MoulConfig: {@code ProcessedCategory.getIdentifier()})
-     * @param parentIdentifier die Kennung seines Ober-Reiters, oder null
+     * @param identifier       the ID of the tab (MoulConfig: {@code ProcessedCategory.getIdentifier()})
+     * @param parentIdentifier the ID of its parent tab, or null
      */
     public static boolean categoryHidden(String identifier, String parentIdentifier) {
         if (FeatureGate.update263()) return false;
@@ -115,12 +115,12 @@ public final class Update263Scope {
     }
 
     /**
-     * Die einzelnen Einträge, die zu 26.3 gehören: die der Liste und alles, was in einem ihrer Ordner liegt (auch Ordner in Ordnern).
+     * The individual entries that belong to 26.3: those of the list and everything that lies in one of their folders (including folders within folders).
      *
-     * Rein: sie fragt den Schalter nicht. Wer sie ruft, entscheidet, ob sie gelten.
+     * Pure: it does not ask the switch. Whoever calls it decides whether they apply.
      *
-     * @param all     alle Einträge des Menüs
-     * @param byField sucht den Eintrag zu einem Feld (MoulConfig: {@code getOptionFromField}); null, wenn es keinen gibt
+     * @param all     all entries of the menu
+     * @param byField looks up the entry for a field (MoulConfig: {@code getOptionFromField}); null if there is none
      */
     public static Set<ProcessedOption> optionsToHide(Collection<? extends ProcessedOption> all, Function<Field, ProcessedOption> byField) {
         Set<ProcessedOption> hide = new HashSet<>();
@@ -131,7 +131,7 @@ public final class Update263Scope {
             hide.add(option);
             addFolder(option, folders);
         }
-        // Was in einem Ordner liegt, geht mit. Ein Ordner darin bringt seine Einträge mit: so lange wiederholen, bis nichts mehr dazukommt
+        // What lies in a folder goes with it. A folder inside it brings its entries along: repeat until nothing more is added
         boolean grew = !folders.isEmpty();
         while (grew) {
             grew = false;

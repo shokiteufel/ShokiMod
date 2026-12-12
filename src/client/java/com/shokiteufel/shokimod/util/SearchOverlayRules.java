@@ -6,24 +6,24 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Inventory > Search overlay: die Regeln, rein (keine Minecraft-Typen) - welches Schild ein Suchschild ist, wo es aufging, was vorgeschlagen wird, wie der Text auf die zwei Zeilen
- * des Schildes kommt und wie der Verlauf geführt wird.
+ * Inventory > Search overlay: the rules, pure (no Minecraft types) - which sign is a search sign, where it was opened, what is suggested, how the text gets onto the two lines
+ * of the sign and how the history is kept.
  *
- * <p>Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code LocalPlayerMixin}, am Klon gelesen, Stand 23.11.2026). Von dort stammen die Kennzeichen und
- * die Grenzen: Das Suchschild von Hypixel hat in der vierten Zeile "Enter query", die ersten beiden Zeilen nimmt die Eingabe (je bis zu fünfzehn Zeichen); wo es aufging, sagt
- * der Titel des Fensters dahinter ("Auction", "Cosmetics", "Bazaar"). Die Umsetzung ist eigene Arbeit.
+ * <p>Origin of the idea: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code LocalPlayerMixin}, read from the clone, as of 23.11.2026). From there come the markers and
+ * the limits: Hypixel's search sign has "Enter query" in the fourth line, the input takes the first two lines (up to fifteen characters each); where it was opened is told by
+ * the title of the window behind it ("Auction", "Cosmetics", "Bazaar"). The implementation is original work.
  */
 public final class SearchOverlayRules {
 
-    /** Wo gesucht wird */
+    /** Where the search happens */
     public enum Place {
         AUCTION,
         BAZAAR
     }
 
-    /** Die Eingabe füllt zwei Zeilen zu je so vielen Zeichen */
+    /** The input fills two lines of this many characters each */
     public static final int SIGN_LINE = 15;
-    /** So lang darf die Suche sein: zwei Zeilen des Schildes */
+    /** This is how long the search may be: two lines of the sign */
     public static final int MAX_SEARCH = 30;
 
     private static final String QUERY_PROMPT = "enter query";
@@ -31,20 +31,20 @@ public final class SearchOverlayRules {
     private SearchOverlayRules() {
     }
 
-    /** Ist das ein Suchschild von SkyBlock? {@code lines} sind die vier Zeilen des Schildes; die vierte trägt "Enter query" */
+    /** Is this a SkyBlock search sign? {@code lines} are the four lines of the sign; the fourth carries "Enter query" */
     public static boolean isSearchSign(String[] lines) {
         if (lines == null || lines.length < 4 || lines[3] == null) return false;
         return QUERY_PROMPT.equalsIgnoreCase(lines[3].trim());
     }
 
     /**
-     * Wo wurde das Schild aufgemacht - und soll das Overlay es übernehmen?
+     * Where was the sign opened - and should the overlay take it over?
      *
-     * @param title    der Titel des Fensters hinter dem Schild (Basar, Auktionshaus ...)
-     * @param bazaar   Einstellung "Enable for Bazaar"
-     * @param auction  Einstellung "Enable for Auction House"
-     * @param cosmetic Einstellung "Enable for Ironman Cosmetics Auction House"
-     * @return der Ort, oder null, wenn das Schild unberührt bleibt
+     * @param title    the title of the window behind the sign (Bazaar, Auction House ...)
+     * @param bazaar   setting "Enable for Bazaar"
+     * @param auction  setting "Enable for Auction House"
+     * @param cosmetic setting "Enable for Ironman Cosmetics Auction House"
+     * @return the place, or null if the sign stays untouched
      */
     public static Place placeFor(String title, boolean bazaar, boolean auction, boolean cosmetic) {
         if (title == null) return null;
@@ -54,11 +54,11 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Vorschläge zur Eingabe: Namen, in denen sie vorkommt (Groß und Klein egal) - erst die, die damit beginnen, dann die, in denen ein Wort damit beginnt, dann der Rest;
-     * innerhalb einer Gruppe bleibt die Reihenfolge der Liste (die ist alphabetisch).
+     * The suggestions for the input: names in which it occurs (upper and lower case ignored) - first those that start with it, then those in which a word starts with it, then the rest;
+     * within a group the order of the list is kept (which is alphabetical).
      *
-     * @param names die Namen, alphabetisch
-     * @param max   so viele höchstens; 0 oder weniger: keine
+     * @param names the names, alphabetically
+     * @param max   at most this many; 0 or less: none
      */
     public static List<String> suggestions(Collection<String> names, String search, int max) {
         if (names == null || search == null || max <= 0) return List.of();
@@ -87,10 +87,10 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Suche auf die zwei Eingabezeilen des Schildes: bis fünfzehn Zeichen in die erste, sonst am letzten Leerzeichen davor getrennt - nie mitten im Wort. Ein Wort ohne
-     * Leerzeichen, das länger ist, wird nach fünfzehn Zeichen abgeschnitten. Was in die zweite Zeile nicht passt, entfällt.
+     * The search split onto the two input lines of the sign: up to fifteen characters into the first, otherwise split at the last space before that - never in the middle of a word. A word without
+     * a space that is longer is cut off after fifteen characters. What does not fit into the second line is dropped.
      *
-     * @return zwei Zeilen: die erste und die zweite (leer, wenn eine reicht)
+     * @return two lines: the first and the second (empty if one is enough)
      */
     public static String[] splitForSign(String search) {
         String s = search == null ? "" : search;
@@ -101,8 +101,8 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Suche, wie sie auf das Schild geschickt wird. Beginnt sie mit "null", setzt Skyblocker sie in Anführungszeichen (sein Kommentar: die Suche gehe nicht, wenn die Eingabe
-     * vom Schild "null" enthalte - gemeint sind Gegenstände wie "Null Ovoid"); hier ebenso, am Spiel ungeprüft.
+     * The search as it is sent to the sign. If it starts with "null", Skyblocker puts it in quotation marks (its comment: the search does not work if the input
+     * from the sign contains "null" - meant are items like "Null Ovoid"); the same here, untested in the game.
      */
     public static String forSign(String search) {
         String s = search == null ? "" : search.trim();
@@ -110,7 +110,7 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Die Eingabe, die ein Schild schon trägt: die ersten beiden Zeilen, mit einem Leerzeichen dazwischen (Einstellung "Keep previous searches").
+     * The input that a sign already carries: the first two lines, with a space in between (setting "Keep previous searches").
      */
     public static String previousSearch(String first, String second) {
         String a = first == null ? "" : first;
@@ -120,8 +120,8 @@ public final class SearchOverlayRules {
     }
 
     /**
-     * Der Verlauf nach einer Suche: die neue vorn (steht sie schon drin, rückt sie nach vorn, statt doppelt zu stehen), nicht länger als {@code length}. Gibt eine neue Liste
-     * zurück; die alte bleibt, wie sie ist. Eine leere Suche ändert nichts.
+     * The history after a search: the new one at the front (if it is already in there, it moves to the front instead of appearing twice), no longer than {@code length}. Returns a new list;
+     * the old one stays as it is. An empty search changes nothing.
      */
     public static List<String> addToHistory(List<String> history, String search, int length) {
         List<String> out = new ArrayList<>();

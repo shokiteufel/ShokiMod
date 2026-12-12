@@ -24,41 +24,41 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Was sich zu bauen lohnt - Handwerksrezepte, bewertet mit den Preisen von jetzt.
+ * What is worth building - crafting recipes, valued with the prices of right now.
  *
- * <p>Geholt werden nur die Rezepte; die Preise führt die Mod längst selbst. Der
- * Bazaar und die Auktions-Tiefstpreise liegen in {@link ItemValue}, und beide sind
- * dort frischer als alles, was eine vorgerechnete Datei liefern könnte. Rezepte
- * dagegen ändern sich nur, wenn Hypixel etwas ändert - dreihundert Kilobyte, einmal
- * geholt und behalten.
+ * <p>Only the recipes are fetched; the mod has been keeping the prices itself for a long time. The
+ * Bazaar and the lowest auction prices are in {@link ItemValue}, and both are
+ * fresher there than anything a precomputed file could deliver. Recipes,
+ * on the other hand, only change when Hypixel changes something - three hundred kilobytes, fetched
+ * once and kept.
  *
- * <p><b>Die zwei Fragen, die das Fenster beantwortet:</b> "Was kostet es, das hier zu
- * bauen, und was bringt es?" - und die andere Richtung: "Ich habe dieses Material,
- * was kann ich daraus bauen?" Deshalb sucht die Liste in beiden Richtungen: im
- * Ergebnis und in den Zutaten. Enchanted String wird in dreiundzwanzig Rezepten
- * gebraucht, und keines davon fände, wer nur nach Ergebnissen sucht.
+ * <p><b>The two questions the screen answers:</b> "What does it cost to build this,
+ * and what does it bring?" - and the other direction: "I have this material,
+ * what can I build from it?" That is why the list searches in both directions: in the
+ * result and in the ingredients. Enchanted String is needed in twenty-three recipes,
+ * and whoever only searches by results would find none of them.
  */
 public final class CraftProfitData {
 
     private static final String URL =
             "https://raw.githubusercontent.com/shokiteufel/ShokiMod/data/craftrecipes.json";
     private static final String CACHE_FILE = "craftrecipes.json";
-    /** Rezepte ändern sich selten - einmal am Tag nachsehen genügt */
+    /** Recipes rarely change - checking once a day is enough */
     private static final long REFRESH_MILLIS = 6 * 60 * 60 * 1000L;
     private static final long RETRY_MILLIS = 5 * 60 * 1000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
     private static final Gson GSON = new Gson();
 
-    /** Eine Zutat: was und wie viel davon, dazu der Preis eines Stücks (0 = ohne Preis) */
+    /** An ingredient: what and how much of it, plus the price of one piece (0 = without price) */
     public record Part(String id, String name, int amount, long unit) {
     }
 
     /**
-     * Ein Rezept mit dem, was es kostet und einbringt.
+     * A recipe with what it costs and brings in.
      *
-     * Gerechnet wird beim Bauen der Zeile, nicht beim Anzeigen: Die Preise können
-     * sich zwischen zwei Bildern ändern, und dann stünde in der Liste eine andere
-     * Zahl, als die Reihung benutzt hat.
+     * The calculation happens when the line is built, not when it is displayed: the prices can
+     * change between two frames, and then the list would show a different
+     * number from the one the ranking used.
      */
     public record Row(String id, String name, int amount, List<Part> parts,
                       long cost, long revenue, boolean complete, String type, int seconds) {
@@ -67,18 +67,18 @@ public final class CraftProfitData {
             return revenue - cost;
         }
 
-        /** Läuft das in der Forge? */
+        /** Does this run in the Forge? */
         public boolean forge() {
             return FORGE.equals(type);
         }
 
         /**
-         * Was die Stunde Wartezeit einbringt.
+         * What an hour of waiting time brings in.
          *
-         * Die Zahl, auf die es in der Forge ankommt: Zehn Millionen in dreißig
-         * Sekunden und zehn Millionen in fünfzig Stunden sind nicht dasselbe
-         * Geschäft, und der bloße Gewinn sagt darüber nichts. Ohne Dauer gibt es
-         * keine - was sofort fertig ist, hat keinen Stundenlohn, sondern einen Betrag.
+         * The number that matters in the Forge: ten million in thirty
+         * seconds and ten million in fifty hours are not the same
+         * business, and the bare profit says nothing about that. Without a duration there is
+         * none - what is finished instantly has no hourly wage, but an amount.
          */
         public long profitPerHour() {
             return seconds <= 0 ? 0 : Math.round(profit() * 3600.0 / seconds);
@@ -111,20 +111,20 @@ public final class CraftProfitData {
         }
     }
 
-    /** Ein Rezept, wie es in der Datei steht */
+    /** A recipe as it appears in the file */
     private record Recipe(String result, int amount, String[] ids, int[] counts,
                           String type, int seconds) {
     }
 
-    /** Wie das Verzeichnis die Forge nennt */
+    /** What the directory calls the Forge */
     public static final String FORGE = "forge";
 
     /**
-     * Welche Rezepte die Liste zeigt.
+     * Which recipes the list shows.
      *
-     * Getrennt, weil es zwei verschiedene Fragen sind: Am Handwerkstisch steht man
-     * einmal und hat es gleich; in der Forge legt man etwas hin und kommt Stunden
-     * später wieder. Wer das eine sucht, will das andere nicht dazwischen haben.
+     * Separate, because these are two different questions: at the crafting table you stand
+     * once and have it right away; in the Forge you put something in and come back hours
+     * later. Whoever is looking for one does not want the other in between.
      */
     public enum Kind {
         ALL("All"),
@@ -161,7 +161,7 @@ public final class CraftProfitData {
         return recipes.size();
     }
 
-    /** Wie viele davon in der Forge laufen - für die Statuszeile */
+    /** How many of them run in the Forge - for the status line */
     public static int forgeCount() {
         int n = 0;
         for (Recipe r : recipes) if (FORGE.equals(r.type())) n++;
@@ -169,8 +169,8 @@ public final class CraftProfitData {
     }
 
     /**
-     * Die Kennungen der Gegenstände, die sich am Handwerkstisch herstellen lassen (ohne die der Forge) - die Vorschläge hinter {@code /viewrecipe} (Chat > Tab
-     * Complete). Leer, solange die Rezepte nicht geladen sind; das Laden beginnt mit diesem Aufruf.
+     * The IDs of the items that can be crafted at the crafting table (without those of the Forge) - the suggestions behind {@code /viewrecipe} (Chat > Tab
+     * Complete). Empty as long as the recipes are not loaded; loading starts with this call.
      */
     public static List<String> craftableIds() {
         prefetch();
@@ -181,13 +181,13 @@ public final class CraftProfitData {
         return new ArrayList<>(out);
     }
 
-    /** Der lesbare Name zu einer Kennung, oder die Kennung selbst */
+    /** The readable name for an ID, or the ID itself */
     public static String nameOf(String id) {
         String n = names.get(id);
         return n == null || n.isBlank() ? pretty(id) : n;
     }
 
-    /** "ENCHANTED_STRING" liest sich zur Not als "Enchanted String" */
+    /** "ENCHANTED_STRING" reads, if need be, as "Enchanted String" */
     private static String pretty(String id) {
         String[] worte = id.toLowerCase(Locale.ROOT).split("_");
         StringBuilder out = new StringBuilder();
@@ -200,13 +200,13 @@ public final class CraftProfitData {
     }
 
     /**
-     * Die Rezepte, die zur Suche passen - fertig gerechnet und gereiht.
+     * The recipes matching the search - fully calculated and ranked.
      *
-     * @param search       muss im Ergebnis oder in einer Zutat vorkommen; leer heißt alle
-     * @param inputsOnly   nur in den Zutaten suchen, nicht im Ergebnis
-     * @param instantBuy   Material sofort kaufen statt per Buy Order
-     * @param instantSell  Ergebnis sofort verkaufen statt per Sell Order
-     * @param onlyGain     nur was etwas abwirft
+     * @param search       must occur in the result or in an ingredient; empty means all
+     * @param inputsOnly   search only in the ingredients, not in the result
+     * @param instantBuy   buy material instantly instead of via Buy Order
+     * @param instantSell  sell result instantly instead of via Sell Order
+     * @param onlyGain     only what yields something
      */
     public static List<Row> select(String search, boolean instantBuy,
                                    boolean instantSell, boolean sellToBazaar,
@@ -216,11 +216,11 @@ public final class CraftProfitData {
     }
 
     /**
-     * Dasselbe, mit Forge.
+     * The same, with Forge.
      *
-     * @param kind        welche Rezeptart die Liste zeigt
-     * @param perHour     nach Gewinn je Stunde reihen statt nach Gewinn
-     * @param quickForge  um wie viel Prozent die eigene Forge schneller ist
+     * @param kind        which kind of recipe the list shows
+     * @param perHour     rank by profit per hour instead of by profit
+     * @param quickForge  by what percentage your own Forge is faster
      */
     public static List<Row> select(String search, boolean instantBuy,
                                    boolean instantSell, boolean sellToBazaar,
@@ -230,13 +230,13 @@ public final class CraftProfitData {
         String suche = search == null ? "" : search.trim().toLowerCase(Locale.ROOT);
         List<Row> out = new ArrayList<>(Math.min(limit, 256));
 
-        // Bücher stehen in keinem Rezept und werden deshalb eigens gerechnet - vor dem
-        // Blick auf die Rezeptliste, denn sie brauchen sie nicht. Sie hängen allein am
-        // Basar, und solange der steht, soll der Reiter etwas zeigen statt leer zu sein,
-        // nur weil die Baupläne gerade nicht geladen sind.
+        // Books are in no recipe and are therefore calculated separately - before
+        // looking at the recipe list, because they do not need it. They depend only on the
+        // Bazaar, and as long as that is available, the tab should show something instead of being empty
+        // just because the recipes are not loaded at the moment.
         //
-        // Sie gehören nur dazu, wenn auf dem Basar verkauft wird - im Auktionshaus
-        // handelt niemand einzelne Bücher auf Stufe fünf
+        // They only belong to it if selling happens on the Bazaar - in the Auction House
+        // nobody trades individual level five books
         if (sellToBazaar && (kind == Kind.ALL || kind == Kind.BOOKS)) {
             out.addAll(bookRows(suche, instantBuy, instantSell, onlyGain));
         }
@@ -251,9 +251,9 @@ public final class CraftProfitData {
             if (kind == Kind.FORGE_ONLY && !FORGE.equals(r.type())) continue;
             if (kind == Kind.CRAFT && FORGE.equals(r.type())) continue;
             if (!suche.isEmpty() && !matches(r, suche)) continue;
-            // Der Verkaufsort wählt aus, nicht nur den Preis: Wer auf den Bazaar
-            // schaut, will keine Rezepte sehen, die sich dort gar nicht loswerden
-            // lassen - und umgekehrt
+            // The place of sale selects, not just the price: whoever looks at the
+            // Bazaar does not want to see recipes that cannot be gotten rid of there
+            // - and vice versa
             if (!tradableAt(r.result(), sellToBazaar)) continue;
 
             long kosten = 0;
@@ -264,9 +264,9 @@ public final class CraftProfitData {
                 int menge = r.counts()[i];
                 long stueck = buy(id, instantBuy, menge).unit();
                 teile.add(new Part(id, nameOf(id), menge, Math.max(0L, stueck)));
-                // Ohne Preis lässt sich die Fusion nicht bewerten. Sie fällt nicht
-                // weg - man will sie ja trotzdem sehen -, aber ihre Zahl ist dann
-                // keine, und das muss dranstehen
+                // Without a price the fusion cannot be valued. It is not dropped
+                // - you want to see it anyway - but its number is then
+                // not one, and that has to be stated
                 if (stueck <= 0) {
                     vollstaendig = false;
                 } else {
@@ -277,24 +277,24 @@ public final class CraftProfitData {
             if (erloes <= 0) vollstaendig = false;
             if (onlyGain && (!vollstaendig || erloes - kosten <= 0)) continue;
 
-            // Die eigene Forge läuft schneller, wenn der Perk sitzt. Gerechnet wird
-            // hier und nicht beim Anzeigen, damit die Reihung nach Stundenlohn
-            // dieselbe Zahl benutzt, die in der Zeile steht
+            // Your own Forge runs faster if the perk is in place. This is calculated
+            // here and not at display time, so that the ranking by hourly wage uses the same
+            // number that is in the line
             int dauer = r.seconds() <= 0 ? 0
                     : Math.max(1, Math.round(r.seconds() * (100 - schneller) / 100f));
             out.add(new Row(r.result(), nameOf(r.result()), r.amount(),
                     List.copyOf(teile), kosten, erloes, vollstaendig, r.type(), dauer));
         }
 
-        // Was sich nicht bewerten lässt, nach hinten - sonst stünde eine Zeile ohne
-        // Preise oben, nur weil ihre Kosten mangels Zahlen bei null liegen
+        // What cannot be valued goes to the back - otherwise a line without
+        // prices would be at the top just because its costs are zero for lack of numbers
         out.sort((a, b) -> {
             if (a.complete() != b.complete()) return a.complete() ? -1 : 1;
             if (perHour) {
-                // Was sofort fertig ist, hat keinen Stundenlohn - diese Zeilen stehen
-                // hinten und untereinander wieder nach ihrem Gewinn. Sie gegen einen
-                // Stundenlohn zu stellen wäre ein Vergleich zweier Dinge, die keine
-                // gemeinsame Einheit haben
+                // What is finished instantly has no hourly wage - these lines are
+                // at the back and among themselves again by their profit. Putting them against an
+                // hourly wage would be a comparison of two things that have no
+                // common unit
                 boolean aDauer = a.seconds() > 0;
                 boolean bDauer = b.seconds() > 0;
                 if (aDauer != bDauer) return aDauer ? -1 : 1;
@@ -306,32 +306,32 @@ public final class CraftProfitData {
     }
 
     /**
-     * Lässt sich das überhaupt dort verkaufen?
+     * Can this be sold there at all?
      *
-     * Der Bazaar führt seine Waren in einer festen Liste; was nicht darin steht,
-     * geht nur über das Auktionshaus - und was dort keinen Tiefstpreis hat, wird
-     * gerade nicht angeboten.
+     * The Bazaar keeps its products in a fixed list; what is not in it
+     * can only go through the Auction House - and what has no lowest price there is
+     * currently not being offered.
      */
-    /** Wie die Buch-Zeilen heißen - sie stammen aus keinem Rezept */
+    /** What the book lines are called - they come from no recipe */
     public static final String BOOK = "book";
-    /** Zwei gleiche Bücher ergeben eines eine Stufe höher: 2 hoch 4 für den Weg von 1 auf 5 */
+    /** Two identical books yield one a level higher: 2 to the power of 4 for the way from 1 to 5 */
     private static final int BOOKS_PER_FIVE = 16;
 
     /**
-     * Was das Hochlegen von Büchern einbringt - immer von Stufe eins auf fünf.
+     * What leveling up books brings in - always from level one to five.
      *
-     * Bücher stehen in keinem Rezept: Zusammengelegt werden sie am Amboss, und zwei
-     * gleiche ergeben eines eine Stufe höher. Von eins auf fünf sind das vier
-     * Verdopplungen, also sechzehn Stück - und es kostet weder Münzen noch Erfahrung.
+     * Books are in no recipe: they are combined at the anvil, and two
+     * identical ones yield one a level higher. From one to five these are four
+     * doublings, so sixteen pieces - and it costs neither coins nor experience.
      *
-     * Nur Stufe fünf, keine Zwischenstufen (Vorgabe ShokiTeufel, 04.10.2026). Auf zwei,
-     * drei und vier wird kaum gehandelt, und wo wenig gehandelt wird, steht im Basar ein
-     * Preis, der von einem einzigen Angebot kommt. Eine Zeile mit so einer Zahl sieht aus
-     * wie ein Geschäft und ist keines.
+     * Only level five, no intermediate levels (specified by ShokiTeufel, 04.10.2026). Two,
+     * three and four are hardly traded, and where little is traded, the Bazaar shows a
+     * price that comes from a single offer. A line with such a number looks
+     * like a deal and is none.
      *
-     * Die Steuer wird abgezogen, anders als bei den Rezepten daneben. Beim Buchhandel ist
-     * sie kein Rundungsfehler: Man kauft sechzehn und verkauft eines, die Spanne liegt oft
-     * bei einem Zehntel, und davon ist die Steuer ein Achtel.
+     * The tax is deducted, unlike with the recipes next to it. In the book trade
+     * it is no rounding error: you buy sixteen and sell one, the spread is often
+     * around a tenth, and the tax is an eighth of that.
      */
     private static List<Row> bookRows(String suche, boolean instantBuy, boolean instantSell,
                                       boolean onlyGain) {
@@ -342,9 +342,9 @@ public final class CraftProfitData {
             String fuenf = eins.substring(0, eins.length() - 1) + "5";
             if (BazaarLive.priceOf(fuenf) == null) continue;
 
-            // Nicht über nameOf: Die Namensliste kommt aus der Rezeptdatei, und die
-            // kennt keine Bücher - dort stünde "Enchantment Ultimate Chimera 5".
-            // readableName macht daraus "Chimera 5", so wie es auch im Kasten steht
+            // Not via nameOf: the name list comes from the recipe file, and that
+            // knows no books - there it would say "Enchantment Ultimate Chimera 5".
+            // readableName turns it into "Chimera 5", just as it appears in the box
             String name = SkyBlockItems.readableName(fuenf);
             String teilName = SkyBlockItems.readableName(eins);
             if (!suche.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(suche)
@@ -381,28 +381,28 @@ public final class CraftProfitData {
     }
 
     /**
-     * Was ein Stück kostet.
+     * What one piece costs.
      *
-     * Die Bazaar-Zahlen heißen nach der Verkaufsrichtung, meinen aber beide
-     * Richtungen: Was eine Sell Order einbringt, ist genau das, was ein Sofortkauf
-     * kostet - es ist dasselbe offene Angebot, von der anderen Seite gesehen. Für
-     * alles ohne Bazaar bleibt der Tiefstpreis im Auktionshaus.
+     * The Bazaar numbers are named after the selling direction, but they mean both
+     * directions: what a sell order brings in is exactly what an instant buy
+     * costs - it is the same open offer, seen from the other side. For
+     * everything without Bazaar, the lowest price in the Auction House remains.
      */
     public static long buyPrice(String id, boolean instant) {
         long[] live = BazaarLive.priceOf(id);
         if (live != null) {
-            // Sofortkauf: das gewichtete Mittel, denn man arbeitet sich durch mehrere
-            // Angebote. Kaufauftrag: den höchsten offenen Auftrag, denn genau den muss
-            // man überbieten, damit der eigene überhaupt an die Reihe kommt
+            // Instant buy: the weighted average, because you work your way through several
+            // offers. Buy order: the highest open order, because that is exactly the one you
+            // have to outbid for your own to get its turn at all
             long wert = instant ? live[0] : BazaarLive.highestBid(id);
             if (wert > 0) return wert;
-            // Sucht gerade niemand, gibt es nichts zu überbieten - dann bleibt das
-            // Mittel als grobe Auskunft, statt gar keine zu haben
+            // If nobody is looking right now, there is nothing to outbid - then the
+            // average remains as a rough indication instead of having none at all
             if (!instant && live[1] > 0) return live[1];
         }
         ItemValue.BazaarPrice bazaar = ItemValue.BAZAAR.get(id);
         if (bazaar != null) {
-            // Dieselbe Regel wie oben: sofort das Mittel, per Auftrag die Spitze
+            // Same rule as above: instantly the average, via order the top
             double wert = instant ? bazaar.sellOrder() : bazaar.highestBid();
             if (wert > 0) return Math.round(wert);
         }
@@ -411,7 +411,7 @@ public final class CraftProfitData {
     }
 
     /**
-     * Was ein Stück kostet, wenn man {@code amount} Stück braucht: Sofortkauf wie {@link #buyPrice}; beim Kaufauftrag zählt dieser nur, wenn auch jemand in die Aufträge verkauft
+     * What one piece costs if you need {@code amount} pieces: instant buy like {@link #buyPrice}; for the buy order, it only counts if someone also sells into the orders
      * ({@link BuyOrderPrice}).
      */
     public static BuyOrderPrice.Price buy(String id, boolean instant, long amount) {
@@ -427,7 +427,7 @@ public final class CraftProfitData {
 
         @Override
         public long offer(String id) {
-            // Nur Basar-Ware hat eine Wochenmenge - was hier gefragt wird, steht also dort
+            // Only Bazaar products have a weekly amount - so what is asked for here is there
             return buyPrice(id, true);
         }
 
@@ -445,7 +445,7 @@ public final class CraftProfitData {
         }
     };
 
-    /** Die Rezepte des Handwerkstisches nach ihrem Ergebnis, aus der zuletzt gesehenen Liste gebaut */
+    /** The crafting table recipes by their result, built from the last seen list */
     private static volatile List<Recipe> indexed = null;
     private static volatile Map<String, List<BuyOrderPrice.Craft>> craftIndex = Map.of();
 
@@ -454,7 +454,7 @@ public final class CraftProfitData {
         if (current != indexed) {
             Map<String, List<BuyOrderPrice.Craft>> built = new HashMap<>();
             for (Recipe r : current) {
-                // Die Forge braucht Stunden - das ist kein Ersatz für einen Kauf
+                // The Forge takes hours - that is no substitute for a purchase
                 if (FORGE.equals(r.type())) continue;
                 built.computeIfAbsent(r.result(), k -> new ArrayList<>(1)).add(new BuyOrderPrice.Craft(r.ids(), r.counts(), r.amount()));
             }
@@ -465,23 +465,23 @@ public final class CraftProfitData {
     }
 
     /**
-     * Was ein Stück einbringt - an dem Ort, den der Betrachter gewählt hat.
+     * What one piece brings in - at the place the viewer has chosen.
      *
-     * Bazaar und Auktionshaus sind zwei verschiedene Märkte, und die Preise gehen
-     * weit auseinander. Was im Bazaar zu Tausenden gehandelt wird, bringt im
-     * Auktionshaus mitunter das Doppelte - dafür einzeln und mit Wartezeit. Welcher
-     * Weg gemeint ist, kann nur der Spieler wissen.
+     * Bazaar and Auction House are two different markets, and the prices diverge
+     * widely. What is traded by the thousands on the Bazaar sometimes brings double
+     * in the Auction House - but individually and with waiting time. Which
+     * way is meant only the player can know.
      *
-     * Gefragt wird nur am gewählten Ort. Früher wurde am anderen nachgeschlagen,
-     * wenn dort nichts stand - das ergab Zeilen, die im Bazaar standen und sich dort
-     * nicht verkaufen liessen. Die Auswahl sortiert sie jetzt vorher aus.
+     * Only the chosen place is asked. Previously the other one was looked up
+     * when there was nothing there - that produced lines that stood in the Bazaar view and could not
+     * be sold there. The selection now sorts them out beforehand.
      */
     private static long sellPrice(String id, boolean instant, boolean bazaarFirst) {
         if (bazaarFirst) {
             long[] live = BazaarLive.priceOf(id);
             if (live != null) {
-                // Sofortverkauf: das gewichtete Mittel. Verkaufsorder: das günstigste
-                // offene Angebot, denn das muss man unterbieten
+                // Instant sell: the weighted average. Sell order: the cheapest
+                // open offer, because that is the one you have to undercut
                 long wert = instant ? live[1] : BazaarLive.cheapestOffer(id);
                 if (wert > 0) return wert;
                 if (!instant && live[0] > 0) return live[0];
@@ -497,14 +497,14 @@ public final class CraftProfitData {
         return bin != null && bin > 0 ? Math.round(bin) : 0;
     }
 
-    /** Holt nach, wenn der Stand alt genug ist */
+    /** Fetches again if the data is old enough */
     public static void prefetch() {
         if (!cacheRead) {
             cacheRead = true;
             readCache();
         }
-        // Die Preise kommen von woanders - die hier anzustoßen gehört trotzdem
-        // hierher, sonst steht das Fenster beim ersten Öffnen ohne Zahlen da
+        // The prices come from elsewhere - triggering them here still belongs
+        // here, otherwise the screen stands there without numbers at the first opening
         ItemValue.prefetch();
         long now = System.currentTimeMillis();
         if (now - attemptedAt < (ready() ? REFRESH_MILLIS : RETRY_MILLIS)) return;
@@ -516,7 +516,7 @@ public final class CraftProfitData {
         worker.start();
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** A line for the diagnostic report */
     public static String status() {
         StringBuilder out = new StringBuilder("craft recipes: ");
         if (!ready()) {

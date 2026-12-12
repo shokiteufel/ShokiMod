@@ -1,27 +1,27 @@
 package com.shokiteufel.shokimod.data;
 
 /**
- * Eine Mob-Art, die hervorgehoben werden kann - als Umriss (Highlight), als Linie
- * vom Fadenkreuz (Tracer) und als Namensschild.
+ * A mob type that can be highlighted - as an outline (Highlight), as a line
+ * from the crosshair (Tracer) and as a name tag.
  *
- * Umgesetzt wird das von {@link CustomMob} für selbst hinzugefügte Mobs und von
- * {@link SparklingTarget} für seltene Critter. Die drei Gesamtschalter liegen in
- * den Einstellungen; jede Art darf zusätzlich eigene Bedingungen anlegen.
+ * This is implemented by {@link CustomMob} for mobs added by the user and by
+ * {@link SparklingTarget} for rare critters. The three global switches are in
+ * the settings; each type may additionally impose its own conditions.
  *
- * Die Beschriftung trägt Farbcodes direkt im Text, weil die Listen im
- * Einstellungsfenster toString() zur Anzeige benutzen. Die Farbe wird zweimal
- * gebraucht: als RGB für den Glow-Umriss und als ARGB für die Tracer-Linie.
+ * The label carries color codes directly in the text, because the lists in the
+ * settings window use toString() for display. The color is needed twice:
+ * as RGB for the glow outline and as ARGB for the tracer line.
  */
 public interface MobVisual {
 
-    /** Farbcodes in der Beschriftung */
+    /** Color codes in the label */
     java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("§.");
 
     String label();
 
     int glowColorRGB();
 
-    /** Anzeigename ohne Farbcodes, für Stellen die die Farbe selbst setzen */
+    /** Display name without color codes, for places that set the color themselves */
     default String plainLabel() {
         return COLOUR_CODE.matcher(label()).replaceAll("");
     }
@@ -42,17 +42,17 @@ public interface MobVisual {
         return master() && ModConfig.INSTANCE.mobVisuals.enableNameplate;
     }
 
-    /** Ein Kasten um die Trefferbox - die zweite Hervorhebung neben dem Glow */
+    /** A box around the hitbox - the second highlight besides the glow */
     default boolean box() {
         return master() && ModConfig.INSTANCE.mobVisuals.enableBox;
     }
 
-    /** Der Hauptschalter des Reiters. Aus heißt: nichts davon, ohne etwas zu verlieren */
+    /** The main switch of the tab. Off means: none of it, without losing anything */
     static boolean master() {
         return ModConfig.INSTANCE.mobVisuals.masterEnabled;
     }
 
-    /** Nur wenn wenigstens eine Anzeige an ist, lohnt das Suchen überhaupt */
+    /** Only if at least one display is on is searching worthwhile at all */
     default boolean anyEnabled() {
         return highlight() || tracer() || nameplate() || box();
     }

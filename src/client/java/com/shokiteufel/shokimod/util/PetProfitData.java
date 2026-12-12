@@ -23,15 +23,15 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Welche Pets sich zu leveln lohnen - fertig gerechnet, nur noch abzuholen.
+ * Which pets are worth leveling - already calculated, only needs to be fetched.
  *
- * Die Frage braucht das ganze Auktionshaus: rund vierzig Seiten und fünfunddreißig-
- * tausend Angebote. Das gehört nicht auf den Rechner eines Spielers, deshalb rechnet
- * ein Ablaufplan auf GitHub alle dreißig Minuten und legt das Ergebnis als kleine
- * Datei ab (tools/petprofit.py im selben Verzeichnisbaum). Hier wird nur geholt.
+ * The question needs the whole Auction House: around forty pages and thirty-five
+ * thousand offers. That does not belong on a player's computer, so
+ * a schedule on GitHub calculates every thirty minutes and stores the result as a small
+ * file (tools/petprofit.py in the same directory tree). Here it is only fetched.
  *
- * Geholt wird in einem eigenen Thread und höchstens einmal gleichzeitig; der letzte
- * Stand liegt auf der Platte, damit direkt nach dem Einloggen schon etwas dasteht.
+ * Fetching happens in a separate thread and at most once at a time; the last
+ * data is on disk, so that something is already there right after logging in.
  */
 public final class PetProfitData {
 
@@ -39,36 +39,36 @@ public final class PetProfitData {
             "https://raw.githubusercontent.com/shokiteufel/ShokiMod/data/petprofit.json";
     private static final String CACHE_FILE = "petprofit.json";
     /**
-     * So oft wird nachgesehen, ob es einen neuen Stand gibt.
+     * How often it checks whether there is new data.
      *
-     * Gerechnet wird alle zehn Minuten; wer alle fünf nachsieht, hat den neuen Stand
-     * spätestens fünf Minuten nach seiner Entstehung. Die Datei ist fünfundzwanzig
-     * Kilobyte groß - das kostet nichts.
+     * The calculation runs every ten minutes; whoever checks every five has the new data
+     * at most five minutes after it was created. The file is twenty-five
+     * kilobytes - that costs nothing.
      */
     private static final long REFRESH_MILLIS = 5 * 60 * 1000L;
     private static final long RETRY_MILLIS = 2 * 60 * 1000L;
     private static final Duration TIMEOUT = Duration.ofSeconds(15);
     private static final Gson GSON = new Gson();
 
-    /** Ein Angebot mit dem, was das Hochziehen einbringen würde */
+    /** An offer with what leveling it up would bring in */
     public record Row(String id, String name, String category, String rarity, int level,
                       long price, long targetPrice, int targetLevel, long profit, long xp,
                       double perXp, String auction, int candy, long price100) {
 
-        /** Bei den drei Drachen liegt das Ziel bei 200 - dann gibt es zwei Preise */
+        /** For the three dragons the target is 200 - then there are two prices */
         public boolean twoTargets() {
             return targetLevel > 100 && price100 > 0 && price100 != targetPrice;
         }
     }
 
-    /** Ein fertiges Pet auf Höchststufe, mit dem Preis, den es gerade kostet */
+    /** A finished pet at max level, with the price it currently costs */
     public record Ready(String id, String name, String category, String rarity,
                         int level, long price, String auction) {
     }
 
     private static volatile List<Row> rows = List.of();
     private static volatile List<Ready> ready = List.of();
-    /** Dieselbe Liste für Stufe eins - der Einstiegspreis je Pet-Art */
+    /** The same list for level one - the entry price per pet type */
     private static volatile List<Ready> fresh = List.of();
     private static volatile String updated = "";
     private static volatile long auctions = 0L;
@@ -82,19 +82,19 @@ public final class PetProfitData {
     private PetProfitData() {
     }
 
-    /** Alle Zeilen, bestes Angebot zuerst. Leer heißt: noch nichts geladen */
+    /** All rows, best offer first. Empty means: nothing loaded yet */
     public static List<Row> rows() {
         prefetch();
         return rows;
     }
 
     /**
-     * Was ein fertiges Pet dieser Art gerade kostet, oder 0.
+     * What a finished pet of this type currently costs, or 0.
      *
-     * Dieselbe Liste, aus der das Fenster die fertigen Pets zeigt - billigstes Angebot
-     * zuerst, also ist der erste Treffer der Marktpreis. Ohne sie wäre ein frisch
-     * gelevelter Drache im Kasten so viel wert wie ein frisch geschlüpfter, und das ist
-     * er um ein paar hundert Millionen nicht.
+     * The same list from which the window shows the finished pets - cheapest offer
+     * first, so the first match is the market price. Without it a freshly
+     * leveled dragon would be worth as much in the box as a freshly hatched one, and that it
+     * is not, by a few hundred million.
      */
     public static long maxedPrice(String petId, String rarity, int level) {
         if (petId == null) return 0;
@@ -108,18 +108,18 @@ public final class PetProfitData {
         return 0;
     }
 
-    /** Die günstigsten Angebote auf Höchststufe, billigstes zuerst */
+    /** The cheapest offers at max level, cheapest first */
     public static List<Ready> readyPets() {
         prefetch();
         return ready;
     }
 
     /**
-     * Was ein frisch geschlüpftes Pet dieser Art kostet, oder 0.
+     * What a freshly hatched pet of this type costs, or 0.
      *
-     * Der Einstiegspreis - die Zahl, die vom Preis des fertigen Tiers abzuziehen ist,
-     * wenn es darum geht, was das Hochziehen eingebracht hat. Das Einser war schon da,
-     * angewachsen ist nur der Unterschied.
+     * The entry price - the number to be subtracted from the price of the finished animal
+     * when it comes to what the leveling has brought in. The level-one pet was already there,
+     * only the difference has grown.
      */
     public static long freshPrice(String petId, String rarity) {
         if (petId == null) return 0;
@@ -133,7 +133,7 @@ public final class PetProfitData {
         return 0;
     }
 
-    /** Die Sparten, die in den Daten wirklich vorkommen - für die Auswahl im Fenster */
+    /** The categories that really occur in the data - for the selection in the window */
     public static List<String> categories() {
         Set<String> found = new LinkedHashSet<>();
         for (Row row : rows) found.add(row.category());
@@ -143,16 +143,16 @@ public final class PetProfitData {
         return out;
     }
 
-    /** Wann die Liste gerechnet wurde, wie sie es selbst angibt */
+    /** When the list was calculated, as it states itself */
     public static String updatedAt() {
         return updated;
     }
 
     /**
-     * Wie alt der Stand ist, in Worten: "vor 3 Minuten".
+     * How old the data is, in words: "3 minutes ago".
      *
-     * Der Zeitstempel in der Datei ist nach UTC und liest sich im Spiel schlecht -
-     * interessant ist ohnehin nur, wie frisch die Zahlen sind.
+     * The timestamp in the file is in UTC and reads badly in the game -
+     * what matters is only how fresh the numbers are anyway.
      */
     public static String age() {
         if (updated.isEmpty()) return "";
@@ -165,11 +165,11 @@ public final class PetProfitData {
             long stunden = minuten / 60;
             return stunden == 1 ? "1 hour ago" : stunden + " hours ago";
         } catch (RuntimeException e) {
-            return updated;   // ein unerwartetes Format lieber roh zeigen als gar nicht
+            return updated;   // better show an unexpected format raw than not at all
         }
     }
 
-    /** Wie viele Angebote dafür durchgesehen wurden */
+    /** How many offers were looked through for it */
     public static long auctionsSeen() {
         return auctions;
     }
@@ -178,7 +178,7 @@ public final class PetProfitData {
         return !rows.isEmpty();
     }
 
-    /** Holt nach, wenn der Stand alt genug ist - und immer nur einmal gleichzeitig */
+    /** Fetches again when the data is old enough - and always only once at a time */
     public static void prefetch() {
         if (!cacheRead) {
             cacheRead = true;
@@ -195,7 +195,7 @@ public final class PetProfitData {
         worker.start();
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** One line for the diagnostic report */
     public static String status() {
         StringBuilder out = new StringBuilder("pet profit: ");
         if (rows.isEmpty()) {
@@ -284,7 +284,7 @@ public final class PetProfitData {
         parsed.sort((a, b) -> Double.compare(b.perXp(), a.perXp()));
         rows = List.copyOf(parsed);
 
-        // Die zweite Liste: was ein fertiges Exemplar gerade kostet
+        // The second list: what a finished specimen currently costs
         List<Ready> fertige = new ArrayList<>();
         JsonArray auchFertig = root.getAsJsonArray("fertige");
         if (auchFertig != null) {
@@ -305,7 +305,7 @@ public final class PetProfitData {
         fertige.sort((a, b) -> Long.compare(a.price(), b.price()));
         ready = List.copyOf(fertige);
 
-        // Und dieselbe Liste für Stufe eins
+        // And the same list for level one
         List<Ready> frische = new ArrayList<>();
         JsonArray auchFrisch = root.getAsJsonArray("frische");
         if (auchFrisch != null) {

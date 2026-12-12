@@ -1,25 +1,25 @@
 package com.shokiteufel.shokimod.util;
 
 /**
- * Welche Schilder von SkyBlock sind Zahlenschilder (Gebot, Preis, Menge) und welche nicht? Rein: keine Minecraft-Typen, die vier Zeilen kommen als Texte.
+ * Which SkyBlock signs are number signs (bid, price, amount) and which are not? Pure: no Minecraft types, the four lines come in as texts.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code AbstractSignEditScreenMixin}). Von dort stammen die Kennzeichen: Hypixel schreibt in die zweite Zeile fünfzehn
- * Pfeile ({@code ^^^^^^^^^^^^^^^}) unter die Eingabe und in die dritte und vierte Zeile, was man eingeben soll ("Enter price" / "per unit", "Your auction" /
- * "starting bid"); Suchschilder (/recipes, /shards, /bestiary: "... your" / "... query"), das Schild für einen Namen ("Enter name") sind keine Zahlenschilder; ein
- * Preisschild hat in der dritten Zeile das Wort "price". Die Umsetzung ist eigene Arbeit.
+ * Origin of the idea: Skyblocker (LGPL-3.0, {@code AbstractSignEditScreenMixin}). The markers come from there: Hypixel writes fifteen arrows
+ * ({@code ^^^^^^^^^^^^^^^}) into the second line below the input and into the third and fourth line what you are supposed to enter ("Enter price" / "per unit", "Your auction" /
+ * "starting bid"); search signs (/recipes, /shards, /bestiary: "... your" / "... query"), the sign for a name ("Enter name") are not number signs; a
+ * price sign has the word "price" in the third line. The implementation is our own work.
  */
 public final class SignInputRules {
 
-    /** Die zweite Zeile eines Eingabeschildes */
+    /** The second line of an input sign */
     static final String INPUT_MARKER = "^^^^^^^^^^^^^^^";
-    /** Kurze Form, zum Beispiel bei der Menge für Super Craft */
+    /** Short form, for example for the amount in Super Craft */
     static final String ALT_INPUT_MARKER = "^^^^^^";
     static final String NAME_PROMPT = "Enter name";
 
     private SignInputRules() {
     }
 
-    /** Ist das ein Schild, auf dem man eine Zahl eingibt? {@code lines} sind die vier Zeilen des Schildes (die erste ist die Eingabe) */
+    /** Is this a sign on which you enter a number? {@code lines} are the four lines of the sign (the first is the input) */
     public static boolean isNumberSign(String[] lines) {
         if (lines == null || lines.length < 4) return false;
         String marker = lines[1];
@@ -30,7 +30,7 @@ public final class SignInputRules {
         return !NAME_PROMPT.equals(prompt);
     }
 
-    /** Ein Preisschild: Hypixel nimmt dort Nachkommastellen; bei allen anderen (Gebot, Menge) eine ganze Zahl */
+    /** A price sign: Hypixel accepts decimal places there; for all others (bid, amount) a whole number */
     public static boolean isPriceSign(String[] lines) {
         return lines != null && lines.length >= 3 && lines[2] != null && lines[2].contains("price");
     }

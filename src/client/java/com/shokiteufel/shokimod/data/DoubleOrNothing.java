@@ -8,25 +8,25 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Double or Nothing: die Fähigkeit des High Class Archfiend Helmet ("While worn, items obtained from the following sources have a 50% chance to be DOUBLED, and a 50% chance to be DELETED").
- * Hypixel sagt es im Chat, nachdem es die Beute gemeldet hat: "JACKPOT! You just DOUBLED a Shredded Sinew!" oder "WOMP WOMP! You just DELETED a Shredded Sinew!" - manchmal auch davor.
+ * Double or Nothing: the ability of the High Class Archfiend Helmet ("While worn, items obtained from the following sources have a 50% chance to be DOUBLED, and a 50% chance to be DELETED").
+ * Hypixel says it in chat after it has reported the loot: "JACKPOT! You just DOUBLED a Shredded Sinew!" or "WOMP WOMP! You just DELETED a Shredded Sinew!" - sometimes also before.
  *
- * <p>Meldung des Users (5.12., drei Bilder): Im Profit Tracker stimmt es von selbst (er zählt, was ins Inventar kommt: ein gelöschter Fund fehlt, ein verdoppelter kommt zweimal), die
- * Rare-Loot-Meldung aber las nur die Zeile "CRAZY RARE DROP! (Shredded Sinew)" und meldete den Fund auch, wenn er gelöscht wurde, und bei einem verdoppelten nur mit der Menge eins.
- * Gewünscht: kein Alarm bei DELETED; bei DOUBLED die doppelte Menge und ein grünes "DOUBLED!!".
+ * <p>Report from the user (Dec 5, three screenshots): in the Profit Tracker it is right by itself (it counts what comes into the inventory: a deleted find is missing, a doubled one comes twice), but the
+ * rare loot message only read the line "CRAZY RARE DROP! (Shredded Sinew)" and reported the find even when it had been deleted, and for a doubled one only with the amount one.
+ * Wanted: no alert on DELETED; on DOUBLED twice the amount and a green "DOUBLED!!".
  *
- * <p>Dieser Teil ist rein (ohne Spiel): die Zeilen lesen, Namen vergleichen, die Menge rechnen und {@link Queue}, die einen Fund kurz warten lässt, bis sein Ergebnis da ist.
+ * <p>This part is pure (without the game): reading the lines, comparing names, calculating the amount and {@link Queue}, which makes a find wait briefly until its result is there.
  */
 public final class DoubleOrNothing {
 
-    /** Was aus dem Fund geworden ist */
+    /** What became of the find */
     public enum Kind { DOUBLED, DELETED }
 
-    /** Das Ergebnis aus einer Zeile: was, welcher Gegenstand und die Menge, die die Zeile nennt ("... a Golden Ghoul Shard x2!" -> 2; ohne Angabe 1) */
+    /** The result from a line: what, which item and the amount the line names ("... a Golden Ghoul Shard x2!" -> 2; without a figure 1) */
     public record Outcome(Kind kind, String item, int amount) {
     }
 
-    /** Die Farben, in die der Banner wechselt: Rot für DELETED, Grün für DOUBLED */
+    /** The colours the banner changes to: red for DELETED, green for DOUBLED */
     public static final int DELETED_RGB = 0xFF5555;
     public static final int DOUBLED_RGB = 0x55FF55;
 
@@ -37,7 +37,7 @@ public final class DoubleOrNothing {
     private DoubleOrNothing() {
     }
 
-    /** Rein: Das Ergebnis aus einer Chatzeile (ohne Farbcodes), oder null, wenn die Zeile keines ist */
+    /** Pure: the result from a chat line (without colour codes), or null if the line is not one */
     public static Outcome parse(String plain) {
         if (plain == null) return null;
         String text = plain.trim();
@@ -70,22 +70,22 @@ public final class DoubleOrNothing {
         return s.length() > 3 && s.endsWith("s") ? s.substring(0, s.length() - 1) : s;
     }
 
-    /** Rein: Ist das derselbe Gegenstand? Gleich groß geschrieben, ohne Sonderzeichen und mit oder ohne Mehrzahl-s ("Golden Ghoul Shards" und "Golden Ghoul Shard") */
+    /** Pure: is this the same item? Regardless of upper or lower case, without special characters and with or without plural s ("Golden Ghoul Shards" and "Golden Ghoul Shard") */
     public static boolean sameItem(String a, String b) {
         String x = normal(a);
         return !x.isEmpty() && x.equals(normal(b));
     }
 
     /**
-     * Rein: Die Menge nach der Verdopplung. Nennt die Zeile eine Menge ("a Golden Ghoul Shard x2"), ist das die Menge vorher: das Doppelte davon. Sonst gilt die des Fundes, doppelt.
-     * (Eine Zeile "CHARM! ... received 4 Golden Ghoul Shards", die schon die verdoppelte Menge nennt, wird so nicht ein zweites Mal verdoppelt.)
+     * Pure: the amount after doubling. If the line names an amount ("a Golden Ghoul Shard x2"), that is the amount before: twice that. Otherwise that of the find applies, doubled.
+     * (A line "CHARM! ... received 4 Golden Ghoul Shards", which already names the doubled amount, is thus not doubled a second time.)
      */
     public static int doubledAmount(int dropAmount, int outcomeAmount) {
         if (outcomeAmount > 1) return outcomeAmount * 2;
         return Math.max(1, dropAmount) * 2;
     }
 
-    /** Rein: Trägt der Gegenstand die Fähigkeit? Eine Zeile "Ability: Double or Nothing" in der Beschreibung (ohne Farbcodes) */
+    /** Pure: does the item carry the ability? A line "Ability: Double or Nothing" in the description (without colour codes) */
     public static boolean hasAbility(List<String> lore) {
         if (lore == null) return false;
         for (String line : lore) {
@@ -94,57 +94,57 @@ public final class DoubleOrNothing {
         return false;
     }
 
-    /** Rein: Die Überschrift eines Fundes: "Shredded Sinew", ab zwei Stück "3x Foul Flesh" */
+    /** Pure: the heading of a find: "Shredded Sinew", from two on "3x Foul Flesh" */
     public static String baseHeadline(String name, int amount) {
         return amount > 1 ? amount + "x " + name : name;
     }
 
-    /** Die großen Titel, die nach dem Zerbröckeln des Banners stehen (ohne Farbcode: Der Banner zeichnet sie fett) */
+    /** The big titles that stand after the banner has crumbled (without colour code: the banner draws them in bold) */
     public static final String DELETED_TITLE = "DELETED!!";
     public static final String DOUBLED_TITLE = "DOUBLED!!!";
 
-    /** Rein: Die kleine Zeile unter "DELETED!!": der verlorene Fund, grau und durchgestrichen (Farbcodes) */
+    /** Pure: the small line below "DELETED!!": the lost find, grey and struck through (colour codes) */
     public static String deletedSubtitle(String name, int amount) {
         return "§7§m" + baseHeadline(name, amount);
     }
 
-    /** Rein: Die kleine Zeile unter "DOUBLED!!!": der Fund mit der doppelten Menge, dahinter in Klammern der Wert (Farbcodes) */
+    /** Pure: the small line below "DOUBLED!!!": the find with the doubled amount, followed by the value in parentheses (colour codes) */
     public static String doubledSubtitle(String name, int newAmount, String worth) {
         return "§7" + baseHeadline(name, newAmount) + (worth == null || worth.isEmpty() ? "" : " §8(" + worth + ")");
     }
 
-    /** Rein: Ist das der Name des Helms ("High Class Archfiend Helmet")? Eine zweite Erkennung neben der Fähigkeit in der Beschreibung */
+    /** Pure: is this the name of the helmet ("High Class Archfiend Helmet")? A second detection besides the ability in the description */
     public static boolean isHelmetName(String name) {
         if (name == null) return false;
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.contains("archfiend") && lower.contains("helmet");
     }
 
-    // ------------------------------------------------------------------ Warteschlange
+    // ------------------------------------------------------------------ Queue
 
-    /** Was aus einem angebotenen Fund wird */
+    /** What becomes of an offered find */
     public enum State {
-        /** Es gibt keinen Grund zu warten: gleich weiter */
+        /** There is no reason to wait: carry on right away */
         PASS,
-        /** Der Fund wartet auf sein Ergebnis */
+        /** The find is waiting for its result */
         HELD,
-        /** Das Ergebnis war schon da */
+        /** The result was already there */
         RESOLVED
     }
 
-    /** Die Antwort auf {@link Queue#offer}: der Zustand und, bei RESOLVED, das Ergebnis */
+    /** The answer to {@link Queue#offer}: the state and, for RESOLVED, the result */
     public record Offered(State state, Outcome outcome) {
     }
 
-    /** Ein Fund samt seinem Ergebnis */
+    /** A find together with its result */
     public record Resolved<T>(T value, Outcome outcome) {
     }
 
     /**
-     * Lässt Funde kurz auf ihr Ergebnis warten. Die Zeile des Ergebnisses kommt meist hinter der des Fundes, manchmal davor: Kommt das Ergebnis zuerst, wird es kurz gemerkt, bis der Fund
-     * es abholt; kommt der Fund zuerst, wartet er bis zu {@code holdMillis}, dann geht er unverändert weiter ({@link #expire}).
+     * Makes finds wait briefly for their result. The result line usually comes after that of the find, sometimes before it: if the result comes first, it is remembered briefly until the find
+     * picks it up; if the find comes first, it waits up to {@code holdMillis}, then it carries on unchanged ({@link #expire}).
      *
-     * @param <T> was am Fund hängt (die Daten, mit denen er später gemeldet wird)
+     * @param <T> what is attached to the find (the data with which it is reported later)
      */
     public static final class Queue<T> {
 
@@ -160,8 +160,8 @@ public final class DoubleOrNothing {
         private final List<Seen> seen = new ArrayList<>();
 
         /**
-         * @param holdMillis   wie lange ein Fund auf sein Ergebnis wartet
-         * @param memoryMillis wie lange ein Ergebnis auf seinen Fund wartet
+         * @param holdMillis   how long a find waits for its result
+         * @param memoryMillis how long a result waits for its find
          */
         public Queue(long holdMillis, long memoryMillis) {
             this.holdMillis = holdMillis;
@@ -173,10 +173,10 @@ public final class DoubleOrNothing {
         }
 
         /**
-         * Ein Fund kommt. War sein Ergebnis schon da, ist er entschieden (RESOLVED); sonst wartet er (HELD), wenn {@code wait} es will - und geht sonst gleich weiter (PASS).
+         * A find comes. If its result was already there, it is decided (RESOLVED); otherwise it waits (HELD) if {@code wait} wants it to - and otherwise carries on right away (PASS).
          *
-         * @param item der Name des Fundes, wie die Zeile ihn nennt
-         * @param wait ob ein Ergebnis zu erwarten ist (der Helm ist an oder es kam gerade eines)
+         * @param item the name of the find, as the line names it
+         * @param wait whether a result is to be expected (the helmet is on or one just came)
          */
         public Offered offer(T value, String item, long now, boolean wait) {
             forget(now);
@@ -192,7 +192,7 @@ public final class DoubleOrNothing {
             return new Offered(State.HELD, null);
         }
 
-        /** Ein Ergebnis kommt. Wartet sein Fund, wird er zurückgegeben (und wartet nicht mehr); sonst wird das Ergebnis kurz gemerkt und es kommt null */
+        /** A result comes. If its find is waiting, the find is returned (and no longer waits); otherwise the result is remembered briefly and null is returned */
         public Resolved<T> outcome(Outcome outcome, long now) {
             for (Iterator<Held<T>> it = held.iterator(); it.hasNext(); ) {
                 Held<T> h = it.next();
@@ -206,7 +206,7 @@ public final class DoubleOrNothing {
             return null;
         }
 
-        /** Die Funde, die lange genug gewartet haben: Sie gehen unverändert weiter und warten nicht mehr */
+        /** The finds that have waited long enough: they carry on unchanged and no longer wait */
         public List<T> expire(long now) {
             List<T> out = new ArrayList<>();
             for (Iterator<Held<T>> it = held.iterator(); it.hasNext(); ) {
@@ -219,7 +219,7 @@ public final class DoubleOrNothing {
             return out;
         }
 
-        /** Wartet noch ein Fund, auf den das Prüffeld passt? */
+        /** Is there still a waiting find that the test matches? */
         public boolean holds(java.util.function.Predicate<T> test) {
             for (Held<T> h : held) {
                 if (test.test(h.value())) return true;
@@ -231,7 +231,7 @@ public final class DoubleOrNothing {
             return held.isEmpty();
         }
 
-        /** Alles vergessen (Weltwechsel) */
+        /** Forget everything (world change) */
         public void clear() {
             held.clear();
             seen.clear();

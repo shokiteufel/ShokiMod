@@ -34,11 +34,11 @@ public final class SparklingTarget implements MobVisual {
     }
 
     /**
-     * Die 37 Arten des Critterdex.
+     * The 37 species of the Critterdex.
      *
-     * Hypixel benennt seltene Exemplare "Sparkling <Art>". Ohne diese Liste würde auch die
-     * Fortschrittsanzeige "SPARKLING ... Critterdex Progress:" als Fund durchgehen, denn die
-     * beginnt genauso. Abgeglichen mit crittermods Artenliste - beide Sätze sind deckungsgleich.
+     * Hypixel names rare individuals "Sparkling <species>". Without this list the
+     * progress display "SPARKLING ... Critterdex Progress:" would also pass as a find, because it
+     * begins the same way. Compared with crittermod's species list - both sets are identical.
      */
     private static final Set<String> SPECIES = Set.of(
             "areita", "billygoat", "bloodbat", "bluebird", "cavernfish", "chuckwalla",

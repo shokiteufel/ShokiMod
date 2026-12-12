@@ -26,16 +26,16 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Die Bilder der Pets, über das Spielende hinaus gemerkt.
+ * The images of the pets, remembered beyond the end of the game.
  *
- * Das Bild eines Pets steht nur in seinem Menü. Wer es einmal geöffnet hat, soll es
- * nicht wieder öffnen müssen, bloß damit der Kasten auf dem Bildschirm wieder ein
- * Bild hat - also wird es hier behalten und beim nächsten Start neu aufgebaut.
+ * The image of a pet is only in its menu. Whoever has opened it once should
+ * not have to open it again just so that the box on the screen has an
+ * image again - so it is kept here and rebuilt at the next launch.
  *
- * Gespeichert wird nicht der Gegenstand selbst, sondern woraus er besteht: das Material
- * und, bei Köpfen, die Skin-Textur. Das ist wenig, überlebt einen Versionswechsel des
- * Spiels und braucht keine Registry - ein vollständig eingefrorener Gegenstand wäre
- * beides nicht.
+ * What is stored is not the item itself but what it consists of: the material
+ * and, for heads, the skin texture. That is little, survives a version change of the
+ * game and needs no registry - a completely frozen item would be
+ * neither.
  */
 public final class PetIcons {
 
@@ -43,12 +43,12 @@ public final class PetIcons {
     private static final Gson GSON = new Gson();
 
     /**
-     * Pet-Name in Großbuchstaben -> was daraus ein Bild macht, und was zuletzt
-     * darüber bekannt war.
+     * Pet name in uppercase -> what turns it into an image, and what was last
+     * known about it.
      *
-     * Die Überschuss-Stufe steht nur in der Tab-Liste. Wer sie ausgeblendet hat oder
-     * gerade in einem Menü steht, sähe sonst eine Lücke, wo eben noch eine Zahl war -
-     * deshalb wird der letzte bekannte Stand behalten.
+     * The overflow level is only in the tab list. Whoever has hidden it or
+     * is currently in a menu would otherwise see a gap where there was just a number -
+     * so the last known state is kept.
      */
     private record Recipe(String item, String texture, int overflowLevel, double overflowXp,
                           boolean fromActive) {
@@ -65,16 +65,16 @@ public final class PetIcons {
             return new Recipe(item, texture, overflowLevel, overflowXp, aktiv);
         }
 
-        /** Nur das Bild - für den Vergleich, ob sich am Bild etwas geändert hat */
+        /** Only the image - for comparing whether something about the image has changed */
         boolean sameImage(Recipe other) {
             return other != null && item.equals(other.item()) && texture.equals(other.texture());
         }
     }
 
-    /** Die letzte Aufstiegszeile, die die Mod selbst in den Chat geschrieben hat - sie läuft durch dieselben Ereignisse wie die des Servers */
+    /** The last level-up line that the mod itself wrote into the chat - it runs through the same events as the server's */
     private static volatile String lastAnnounced = "";
 
-    /** Ist das die Zeile, die die Mod selbst geschrieben hat, und nicht eine von Hypixel? Für das Protokoll */
+    /** Is this the line the mod wrote itself, and not one from Hypixel? For the log */
     public static boolean isOwnAnnouncement(String plainLine) {
         return plainLine != null && plainLine.equals(lastAnnounced);
     }
@@ -88,10 +88,10 @@ public final class PetIcons {
     }
 
     /**
-     * Das gemerkte Bild zu diesem Pet, oder ein leerer Gegenstand.
+     * The remembered image for this pet, or an empty item.
      *
-     * Gesucht wird erst unter dem Schlüssel des Pets (Name, Skin, Item - siehe PetIdentity), dann ohne das Item: Das
-     * Item ändert das Bild nicht. Ein Pet mit Skin nimmt das Bild des Pets ohne Skin nur ersatzweise, solange das Menü es nie gezeigt hat.
+     * It is first searched under the key of the pet (name, skin, item - see PetIdentity), then without the item: the
+     * item does not change the image. A pet with a skin takes the image of the pet without a skin only as a substitute, as long as the menu has never shown it.
      */
     public static ItemStack iconFor(String petKey) {
         if (petKey == null || petKey.isBlank()) return ItemStack.EMPTY;
@@ -108,9 +108,9 @@ public final class PetIcons {
                 return stack;
             }
         }
-        // Ein Pet mit Skin, das das Menü noch nie gezeigt hat (ein Favorit bis 1.19.8, eine Seite, die nie aufgeschlagen
-        // wurde): ersatzweise das Bild des Pets ohne Skin. Ein Bild vom richtigen Pet mit womöglich falschem Skin ist besser
-        // als ein Kasten ohne Bild - und sobald das Menü das Pet gezeigt hat, gilt sein eigenes
+        // A pet with a skin that the menu has never shown (a favorite up to 1.19.8, a page that was never
+        // opened): as a substitute, the image of the pet without a skin. An image of the right pet with a possibly wrong skin is better
+        // than a box without an image - and as soon as the menu has shown the pet, its own applies
         String plain = PetIdentity.nameOf(petKey);
         if (PetIdentity.skinOf(petKey) && !plain.isEmpty()) {
             ItemStack fertig = built.get(plain);
@@ -127,31 +127,31 @@ public final class PetIcons {
         return ItemStack.EMPTY;
     }
 
-    /** Die gemerkten Schlüssel - damit die Zuordnung weiß, welche Pets es schon gibt */
+    /** The remembered keys - so that the assignment knows which pets already exist */
     public static java.util.List<String> knownKeys() {
         load();
         return new java.util.ArrayList<>(recipes.keySet());
     }
 
     /**
-     * Ein im Menü gesehenes Bild behalten.
+     * Keep an image seen in the menu.
      *
-     * Geschrieben wird nur, wenn sich wirklich etwas geändert hat - der Blick ins
-     * Menü geschieht zweimal je Sekunde, und jedes Mal die Platte anzufassen wäre
-     * verschwendet.
+     * Writing only happens if something has really changed - the look into the
+     * menu happens twice per second, and touching the disk every time would be
+     * a waste.
      */
     public static void remember(String petName, ItemStack stack) {
         remember(petName, stack, false);
     }
 
     /**
-     * Ein Bild behalten - und dabei wissen, ob es vom getragenen Pet stammt.
+     * Keep an image - and know whether it comes from the equipped pet.
      *
-     * Zwei Pets können denselben Namen tragen und trotzdem verschieden aussehen: wer
-     * ein Ammonite mit Skin trägt und ein zweites ohne, hat beide unter "Ammonite"
-     * stehen. Weil der Name der einzige Schlüssel ist, gewinnt sonst das letzte im
-     * Menü - und das ist selten das getragene. Deshalb hat das getragene Vorrang und
-     * wird von einem gleichnamigen aus der Liste nicht mehr überschrieben.
+     * Two pets can carry the same name and still look different: whoever
+     * has an Ammonite with a skin and a second one without has both listed as
+     * "Ammonite". Because the name is the only key, otherwise the last one in the
+     * menu wins - and that is rarely the equipped one. So the equipped one has priority and
+     * is no longer overwritten by one of the same name from the list.
      */
     public static void remember(String petName, ItemStack stack, boolean active) {
         if (petName == null || petName.isBlank() || stack == null || stack.isEmpty()) return;
@@ -159,12 +159,12 @@ public final class PetIcons {
         String key = key(petName);
         rememberBase(key, stack);
         Recipe vorher = recipes.get(key);
-        // Ein Bild aus der Liste tritt hinter das des getragenen Pets zurück
+        // An image from the list takes a back seat to that of the equipped pet
         if (!active && vorher != null && vorher.fromActive()) return;
 
         Recipe recipe = new Recipe(itemId(stack), texture(stack)).asActive(active);
         if (recipe.sameImage(vorher) && vorher != null && vorher.fromActive() == active) return;
-        // Was über den Überschuss bekannt war, bleibt erhalten
+        // What was known about the overflow is kept
         if (vorher != null) recipe = recipe.withOverflow(vorher.overflowLevel(), vorher.overflowXp());
 
         recipes.put(key, recipe);
@@ -174,8 +174,8 @@ public final class PetIcons {
     }
 
     /**
-     * Das Bild des Pets unter Name und Skin ohne Item festhalten, wenn es dort noch fehlt - damit auch ein anderes Pet
-     * dieser Art ohne eigenen Eintrag ein Bild hat. Ein vorhandenes Bild bleibt, der Überschuss dort auch.
+     * Record the image of the pet under name and skin without item, if it is still missing there - so that another pet
+     * of this kind without its own entry also has an image. An existing image stays, the overflow there too.
      */
     private static void rememberBase(String key, ItemStack stack) {
         String base = PetIdentity.baseKey(PetIdentity.nameOf(key), PetIdentity.skinOf(key));
@@ -190,16 +190,16 @@ public final class PetIcons {
     }
 
     /**
-     * Den zuletzt bekannten Überschuss dieses Pets festhalten.
+     * Record the last known overflow of this pet.
      *
-     * Gilt nur für Zahlen größer null: eine Null wäre keine Auskunft, sondern das
-     * Fehlen einer - und würde die gemerkte Zahl zerstören.
+     * Only applies to numbers greater than zero: a zero would not be information but the
+     * lack of it - and would destroy the remembered number.
      *
-     * @param petKey   der Schlüssel des Pets (Name, Skin, Item) - nicht der bloße Name: Zwei Golden Dragons teilten
-     *                 sich sonst eine Zahl, und der Wechsel zwischen ihnen galt als Aufstieg
-     * @param petName  der Name für die Meldung im Chat
-     * @param combined Stufe plus Überschuss - dieselbe Zahl, die im Kasten steht.
-     *                 Null heißt: unbekannt, dann nennt die Meldung den Überschuss
+     * @param petKey   the key of the pet (name, skin, item) - not the bare name: otherwise two Golden Dragons shared
+     *                 one number, and switching between them counted as a level-up
+     * @param petName  the name for the message in the chat
+     * @param combined level plus overflow - the same number that is shown in the box.
+     *                 Null means: unknown, then the message states the overflow
      */
     public static void rememberOverflow(String petKey, String petName, int level, double xp, int combined) {
         if (petKey == null || petKey.isBlank() || level <= 0) return;
@@ -209,16 +209,16 @@ public final class PetIcons {
         Recipe recipe = (vorher == null ? new Recipe("", "") : vorher).withOverflow(level, xp);
         if (recipe.equals(vorher)) return;
 
-        // Ist die Stufe gestiegen? Gemeldet wird nur, was wirklich dazukommt.
+        // Has the level gone up? Only what is really added gets reported.
         //
-        // Die Bedingung "vorher war schon eine bekannt" ist der Kern: Beim ersten
-        // Blick auf ein Pet steht dort noch nichts, und ohne sie meldete die Mod
-        // beim Einloggen jedes Mal "Golden Dragon hat Stufe 332 erreicht" - für
-        // etwas, das seit Wochen so ist
+        // The condition "one was already known before" is the core: at the first
+        // look at a pet nothing is there yet, and without it the mod reported
+        // "Golden Dragon has reached level 332" every time you logged in - for
+        // something that has been so for weeks
         //
-        // Und nur ein Schritt, der einer sein kann: ein bis drei Stufen. Alles darüber ist eine andere Zahl - ein
-        // anderes Pet, das hier für dasselbe gehalten wurde, oder ein Stand von früher. Die Erfahrung kostet
-        // 1.886.700 je Stufe; Dutzende Stufen kommen nicht zwischen zwei Blicken in die Tab-Liste zusammen
+        // And only a step that can be one: one to three levels. Anything above that is a different number - a
+        // different pet that was taken for the same one here, or a state from earlier. The experience costs
+        // 1,886,700 per level; dozens of levels do not add up between two looks into the tab list
         boolean sprung = vorher != null && vorher.overflowLevel() > 0 && level > vorher.overflowLevel();
         boolean gestiegen = sprung && PetIdentity.plausibleLevelUp(vorher.overflowLevel(), level);
         if (sprung && !gestiegen) {
@@ -233,31 +233,31 @@ public final class PetIcons {
         dirty = true;
         save();
 
-        // Gemeldet wird nur mit bekannter Gesamtstufe. Fehlt sie, stünde in der Zeile
-        // der bloße Überschuss - eine andere Zahl als im Kasten, und beim Lesen sucht
-        // man erst, was gemeint ist
+        // Only reported with a known total level. If it is missing, the line would contain
+        // the bare overflow - a different number than in the box, and when reading you
+        // first have to figure out what is meant
         if (gestiegen && combined > 0) {
             announceOverflow(petName == null || petName.isBlank() ? PetIdentity.nameOf(key) : petName, combined);
         }
     }
 
     /**
-     * Die Zeile im eigenen Chat - sie geht an niemanden sonst.
+     * The line in your own chat - it goes to nobody else.
      *
-     * Geschrieben wird sie über den Spieler selbst, nicht über den Server: eine
-     * Systemnachricht, die nur hier ankommt.
+     * It is written via the player itself, not via the server: a
+     * system message that only arrives here.
      */
     private static void announceOverflow(String petName, int level) {
         if (!ModConfig.INSTANCE.inventory.pets.petHud.announceOverflow) return;
         lastAnnounced = "Your " + petName + " leveled up to level " + level + "!";
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-        if (client == null) return;   // ohne laufendes Spiel gibt es niemanden zu benachrichtigen
+        if (client == null) return;   // without a running game there is nobody to notify
         client.execute(() -> {
             if (client.player == null) return;
-            // Genau wie Hypixels eigene Meldung, die manche Drachen-Skins zeigen:
-            // "Your Jade Dragon leveled up to level 569!" - grün, der Name in der
-            // Farbe seiner Seltenheit, die Stufe blau. Wer beide Zeilen sieht, soll
-            // nicht zwei verschiedene Sprachen lesen
+            // Exactly like Hypixel's own message, which some dragon skins show:
+            // "Your Jade Dragon leveled up to level 569!" - green, the name in the
+            // color of its rarity, the level blue. Whoever sees both lines should
+            // not read two different languages
             client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                     "§aYour " + rarityColour() + petName + " §aleveled up to level §9"
                             + level + "§a!"));
@@ -265,11 +265,11 @@ public final class PetIcons {
     }
 
     /**
-     * Die Farbe, in der Hypixel einen Pet-Namen schreibt.
+     * The color in which Hypixel writes a pet name.
      *
-     * Gelesen wird die Seltenheit des aktiven Pets - gemeldet wird ohnehin nur das,
-     * dessen Stufe gerade gestiegen ist. Unbekannt heißt Gold, die Farbe der
-     * Legendären, bei denen der Überschuss am häufigsten vorkommt.
+     * The rarity of the active pet is read - only the one whose level has just
+     * gone up is reported anyway. Unknown means gold, the color of the
+     * legendaries, where the overflow occurs most often.
      */
     private static String rarityColour() {
         String r = com.shokiteufel.shokimod.scanner.PetState.rarity();
@@ -285,7 +285,7 @@ public final class PetIcons {
         };
     }
 
-    /** Die zuletzt bekannte Überschuss-Stufe, oder 0 */
+    /** The last known overflow level, or 0 */
     public static int overflowLevelFor(String petKey) {
         if (petKey == null || petKey.isBlank()) return 0;
         load();
@@ -293,7 +293,7 @@ public final class PetIcons {
         return recipe == null ? 0 : recipe.overflowLevel();
     }
 
-    /** Die zuletzt bekannte Überschuss-Erfahrung, oder 0 */
+    /** The last known overflow experience, or 0 */
     public static double overflowXpFor(String petKey) {
         if (petKey == null || petKey.isBlank()) return 0d;
         load();
@@ -301,18 +301,18 @@ public final class PetIcons {
         return recipe == null ? 0d : recipe.overflowXp();
     }
 
-    /** Wie viele Einträge gemerkt sind - für den Diagnosebericht */
+    /** How many entries are remembered - for the diagnostic report */
     public static int size() {
         load();
         return recipes.size();
     }
 
     /**
-     * Wie viele davon wirklich ein Bild tragen.
+     * How many of them really carry an image.
      *
-     * Nicht jeder Eintrag ist eines: rememberOverflow legt auch dann einen an, wenn
-     * nur die Überschuss-Stufe bekannt ist. "59 gemerkt" hiess deshalb bisher nicht
-     * "59 Bilder" - genau diese Verwechslung soll die Diagnose nicht mehr zulassen.
+     * Not every entry is one: rememberOverflow also creates one when
+     * only the overflow level is known. So until now "59 remembered" did not mean
+     * "59 images" - the diagnostics should no longer allow exactly this confusion.
      */
     public static int withImage() {
         load();
@@ -321,7 +321,7 @@ public final class PetIcons {
         return n;
     }
 
-    /** Was über dieses eine Pet gemerkt ist, im Klartext - für die Diagnose */
+    /** What is remembered about this one pet, in plain text - for the diagnostics */
     public static String describe(String petName) {
         if (petName == null || petName.isBlank()) return "no pet name";
         load();
@@ -342,7 +342,7 @@ public final class PetIcons {
                 + ", builds to " + (build(recipe).isEmpty() ? "NOTHING" : "an item");
     }
 
-    /** Ein bloßer Name wird groß geschrieben, ein Schlüssel mit Skin und Item behält sein Item - siehe PetIdentity */
+    /** A bare name is written in uppercase, a key with skin and item keeps its item - see PetIdentity */
     private static String key(String petName) {
         return PetIdentity.canon(petName);
     }
@@ -351,7 +351,7 @@ public final class PetIcons {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
 
-    /** Die Skin-Textur eines Kopfes, oder leer bei allem anderen */
+    /** The skin texture of a head, or empty for everything else */
     private static String texture(ItemStack stack) {
         ResolvableProfile profile = stack.get(DataComponents.PROFILE);
         if (profile == null) return "";
@@ -364,10 +364,10 @@ public final class PetIcons {
     }
 
     private static ItemStack build(Recipe recipe) {
-        // Ein Eintrag ohne Material ist kein Bild, sondern ein Platzhalter:
-        // rememberOverflow legt einen an, wenn die Überschuss-Stufe früher
-        // bekannt ist als das Bild. Ohne diese Schranke ginge er als Kennung
-        // in die Registry - mit ungewissem Ausgang
+        // An entry without material is not an image but a placeholder:
+        // rememberOverflow creates one when the overflow level is known
+        // before the image. Without this barrier it would go into the registry
+        // as an ID - with an uncertain outcome
         if (recipe.item().isBlank()) return ItemStack.EMPTY;
         Item item = BuiltInRegistries.ITEM.getOptional(Identifier.tryParse(recipe.item()))
                 .orElse(null);
@@ -382,7 +382,7 @@ public final class PetIcons {
                         "shokimod", properties);
                 stack.set(DataComponents.PROFILE, ResolvableProfile.createResolved(profile));
             } catch (RuntimeException e) {
-                // Dann eben ein Kopf ohne Gesicht
+                // Then just a head without a face
             }
         }
         return stack;

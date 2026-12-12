@@ -8,30 +8,30 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Inventory > Bazaar > Custom icons: die Regeln, welcher Knopf im Fenster des Basars ein anderes Bild bekommt - rein, ohne Minecraft-Typen.
+ * Inventory > Bazaar > Custom icons: the rules for which button in the Bazaar screen gets a different picture - pure, without Minecraft types.
  *
- * <p>Wunsch des Users (5.12., zwei Bilder: eine Produktseite "Shards -> Abyssal Miner Shard" und die Kategorie "Bazaar -> Farming"): Die zwei Knöpfe rechts neben dem Produkt - links
- * "Create Buy Order" (eine gefüllte Karte), rechts "Create Sell Offer" (eine leere Karte) - sollen ein Zettel mit "Buy" und ein Zettel mit "Sell" sein, "damit man es besser erkennt",
- * bei jedem Produkt; und die Karte in der unteren Reihe links von der Fackel soll ein passenderes Bild für "Historie" bekommen.
+ * <p>User request (Dec 5, two pictures: a product page "Shards -> Abyssal Miner Shard" and the category "Bazaar -> Farming"): the two buttons to the right of the product - on the left
+ * "Create Buy Order" (a filled map), on the right "Create Sell Offer" (an empty map) - should be a slip of paper with "Buy" and a slip of paper with "Sell", "so that you can tell them apart better",
+ * on every product; and the map in the bottom row to the left of the torch should get a more fitting picture for "history".
  *
- * <p>Die Namen "Create Buy Order" und "Create Sell Offer" stehen so bei Skyblocker ({@code BazaarOrderTracker}). Wie die Karte neben der Fackel heißt, ist nicht belegt (am Spiel
- * nicht gesehen): Sie wird am Namen erkannt, wenn er "History" enthält, sonst an der Lage - eine Karte, hinter der in derselben Reihe eine Fackel liegt.
+ * <p>The names "Create Buy Order" and "Create Sell Offer" appear this way in Skyblocker ({@code BazaarOrderTracker}). What the map next to the torch is called is not documented (not
+ * seen in the game): it is recognized by its name if it contains "History", otherwise by its position - a map that has a torch after it in the same row.
  */
 public final class BazaarIconRules {
 
-    /** Welches Bild ein Platz bekommt */
+    /** Which picture a slot gets */
     public enum Kind {
-        /** Nichts ändert sich */
+        /** Nothing changes */
         NONE,
-        /** Create Buy Order: ein Zettel mit "Buy" */
+        /** Create Buy Order: a slip of paper with "Buy" */
         BUY,
-        /** Create Sell Offer: ein Zettel mit "Sell" */
+        /** Create Sell Offer: a slip of paper with "Sell" */
         SELL,
-        /** Die Karte neben der Fackel: ein Bild für die Historie */
+        /** The map next to the torch: a picture for the history */
         HISTORY
     }
 
-    /** Ein belegter Platz des Fensters, so wie die Suche ihn braucht: Nummer, ist es eine Karte?, ist es eine Fackel?, Name (mit Farbcodes) */
+    /** An occupied slot of the screen, the way the search needs it: number, is it a map?, is it a torch?, name (with color codes) */
     public record Info(int index, boolean map, boolean torch, String name) {
     }
 
@@ -42,21 +42,21 @@ public final class BazaarIconRules {
     private BazaarIconRules() {
     }
 
-    /** Ein Name ohne Farbcodes und ohne Rand */
+    /** A name without color codes and without margin */
     static String clean(String name) {
         return name == null ? "" : TextCodes.strip(name).trim();
     }
 
     /**
-     * Ist das ein Fenster des Basars? Alle seine Seiten tragen " ➜ " im Titel (die Kategorie "Bazaar -> Farming", die Produktseite "Shards -> Abyssal Miner Shard"); die Hauptseite
-     * heißt "Bazaar". Auch die Auftragsliste ("Your Bazaar Orders") enthält das Wort.
+     * Is this a Bazaar screen? All its pages carry " ➜ " in the title (the category "Bazaar -> Farming", the product page "Shards -> Abyssal Miner Shard"); the main page
+     * is called "Bazaar". The order list ("Your Bazaar Orders") contains the word too.
      */
     public static boolean isBazaarTitle(String title) {
         String clean = clean(title);
         return clean.contains(" ➜ ") || clean.contains("Bazaar");
     }
 
-    /** Was der Name allein sagt: "Create Buy Order" ist BUY, "Create Sell Offer" SELL, ein Name mit "History" HISTORY; sonst NONE */
+    /** What the name alone says: "Create Buy Order" is BUY, "Create Sell Offer" SELL, a name with "History" HISTORY; otherwise NONE */
     public static Kind kindOfName(String name) {
         String clean = clean(name);
         if (clean.equalsIgnoreCase(BUY_NAME)) return Kind.BUY;
@@ -66,11 +66,11 @@ public final class BazaarIconRules {
     }
 
     /**
-     * Welcher Platz bekommt welches Bild? Zuerst der Name; hat er nichts zu sagen, gilt eine Karte, hinter der in derselben Reihe eine Fackel liegt, als Historie (die Karte links von der
-     * Fackel in der unteren Reihe). Eine Karte am Ende der Reihe hat keinen Platz mehr rechts neben sich.
+     * Which slot gets which picture? The name comes first; if it has nothing to say, a map that has a torch after it in the same row counts as history (the map to the left of the
+     * torch in the bottom row). A map at the end of a row has no more slot to its right.
      *
-     * @param slots die belegten Plätze des Fensters (ohne das Inventar des Spielers)
-     * @return Nummer des Platzes -> Bild; nur Plätze, die ein anderes Bild bekommen
+     * @param slots the occupied slots of the screen (without the player's inventory)
+     * @return slot number -> picture; only slots that get a different picture
      */
     public static Map<Integer, Kind> kinds(List<Info> slots) {
         Map<Integer, Kind> out = new HashMap<>();

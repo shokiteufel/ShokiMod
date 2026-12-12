@@ -6,17 +6,17 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Auswahlliste der Gebiete für den Ortsfilter von Chatregeln.
+ * Selection list of the areas for the location filter of chat rules.
  *
- * Der Grundstock stammt aus Skyblockers Location-Enum (LGPL-3.0) und deckt die
- * bekannten Inseln ab. Weil die Tab-Liste feiner unterteilt als dieses Enum -
- * "Critter Safari Entrance" statt nur "Safari" - und Hypixel laufend Gebiete
- * ergänzt, wächst die Liste im Betrieb mit: jedes betretene Gebiet, das noch
- * nicht bekannt ist, wird aufgenommen und in der Config gespeichert.
+ * The base set comes from Skyblocker's Location enum (LGPL-3.0) and covers the
+ * known islands. Because the tab list subdivides more finely than this enum -
+ * "Critter Safari Entrance" instead of just "Safari" - and Hypixel keeps adding
+ * areas, the list grows during operation: every area entered that is not yet
+ * known is added and saved in the config.
  */
 public final class KnownAreas {
 
-    /** Bekannte Inseln als Startpunkt, damit die Auswahl nicht leer beginnt */
+    /** Known islands as a starting point, so that the selection does not begin empty */
     private static final List<String> SEED = List.of(
             "Private Island", "Garden", "Hub", "The Farming Islands", "The Park",
             "Spider's Den", "The End", "Crimson Isle", "Gold Mine", "Deep Caverns",
@@ -29,8 +29,8 @@ public final class KnownAreas {
     }
 
     /**
-     * Merkt sich ein betretenes Gebiet, falls es neu ist.
-     * Wird bei jedem Tab-Listen-Durchlauf aufgerufen, muss also billig bleiben.
+     * Remembers an entered area if it is new.
+     * Is called on every tab list pass, so it has to stay cheap.
      */
     public static void observe(String area) {
         if (!isUsable(area)) return;
@@ -43,7 +43,7 @@ public final class KnownAreas {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Grundstock und selbst entdeckte Gebiete, ohne Dubletten, in stabiler Reihenfolge */
+    /** Base set and self-discovered areas, without duplicates, in a stable order */
     public static List<String> all() {
         Set<String> merged = new LinkedHashSet<>(SEED);
         List<String> discovered = ModConfig.INSTANCE.chat.discoveredAreas;
@@ -55,7 +55,7 @@ public final class KnownAreas {
         return new ArrayList<>(merged);
     }
 
-    /** Nur die selbst entdeckten - für die Anzeige, wie viele dazugekommen sind */
+    /** Only the self-discovered ones - for showing how many have been added */
     public static int discoveredCount() {
         List<String> discovered = ModConfig.INSTANCE.chat.discoveredAreas;
         return discovered == null ? 0 : discovered.size();

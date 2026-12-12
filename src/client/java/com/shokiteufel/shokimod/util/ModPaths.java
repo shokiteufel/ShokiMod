@@ -11,15 +11,15 @@ import java.nio.file.StandardCopyOption;
 import java.util.stream.Stream;
 
 /**
- * Wo diese Mod ihre Dateien ablegt.
+ * Where this mod stores its files.
  *
- * <p>Bis zur Umbenennung lag alles in {@code config/gankura}. Der eigene Ordner ist Pflicht,
- * sobald das Original GanKura danebenliegt - sonst schreiben beide Mods in dieselben Dateien
- * und überschreiben sich gegenseitig die Einstellungen.
+ * <p>Until the renaming, everything was in {@code config/gankura}. Having its own folder is mandatory
+ * as soon as the original GanKura sits alongside - otherwise both mods write to the same files
+ * and overwrite each other's settings.
  *
- * <p>Damit dabei nichts verloren geht, wird der alte Ordner beim ersten Zugriff einmalig
- * kopiert, nicht verschoben: das Original findet seine Einstellungen anschließend unverändert
- * vor. Die beiden Dateien mit altem Namen bekommen dabei den neuen Namen.
+ * <p>So that nothing is lost in the process, the old folder is copied once on first access,
+ * not moved: the original afterwards finds its settings unchanged.
+ * The two files with the old name get the new name in the process.
  */
 public final class ModPaths {
 
@@ -33,7 +33,7 @@ public final class ModPaths {
     private ModPaths() {
     }
 
-    /** Der Ordner dieser Mod. Beim ersten Aufruf wird ein alter GanKura-Ordner übernommen. */
+    /** The folder of this mod. On the first call an old GanKura folder is taken over. */
     public static synchronized Path configDir() {
         if (directory != null) return directory;
 
@@ -76,7 +76,7 @@ public final class ModPaths {
         }
     }
 
-    /** Die zwei Dateien, die den alten Modnamen im Dateinamen tragen */
+    /** The two files that carry the old mod name in their file name */
     private static Path renamed(Path copy) {
         String name = copy.getFileName().toString();
         if (!name.startsWith(LEGACY_DIRECTORY + "_")) return copy;

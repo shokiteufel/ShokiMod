@@ -7,36 +7,36 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
 /**
- * Ein Regler für alle Alarmtöne.
+ * One slider for all alert sounds.
  *
- * Chatregeln, seltene Funde und die Contest-Warnung spielen ihre Töne alle über
- * diesen Faktor. Wer nachts leiser spielen will, dreht an einer Stelle, nicht an
- * jeder Regel einzeln. Die Lautstärke einer einzelnen Regel bleibt erhalten und
- * wird nur skaliert.
+ * Chat rules, rare finds and the contest warning all play their sounds through
+ * this factor. If you want to play more quietly at night, you turn it in one place, not on
+ * every rule individually. The volume of a single rule is preserved and
+ * is only scaled.
  */
 public final class AlertVolume {
 
     private AlertVolume() {
     }
 
-    /** Der eingestellte Faktor, sicher zwischen 0 und 1 */
+    /** The configured factor, safely between 0 and 1 */
     public static float factor() {
         float value = ModConfig.INSTANCE.chat.alertVolume;
         if (Float.isNaN(value)) return 1.0f;
         return Math.max(0.0f, Math.min(1.0f, value));
     }
 
-    /** Eine Regel-Lautstärke durch den Regler geschickt */
+    /** A rule volume sent through the slider */
     public static float scale(float volume) {
         return Math.max(0.0f, Math.min(1.0f, volume)) * factor();
     }
 
     /**
-     * Der Testknopf: spielt einen eigenen Alarmton in der eingestellten Lautstärke.
+     * The test button: plays one of your own alert sounds at the configured volume.
      *
-     * Genommen wird die erste Datei, die bei den seltenen Funden oder dem Contest
-     * eingetragen ist - so hört man, was man später auch hören wird. Ist keine
-     * eingetragen, tut es Minecrafts Notenblock.
+     * The first file entered for the rare finds or the contest is used
+     * - that way you hear what you will also hear later. If none is
+     * entered, Minecraft's note block does the job.
      */
     public static void test() {
         ModConfig config = ModConfig.INSTANCE;

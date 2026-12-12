@@ -3,12 +3,12 @@ package com.shokiteufel.shokimod.util;
 import net.minecraft.core.BlockPos;
 
 /**
- * Koordinaten in den Meldungen, die die Mod in den Party-Chat schreibt: eine Form für alle.
+ * Coordinates in the messages that the mod writes into party chat: one form for all.
  *
- * "x: -158, y: 10, z: -165" - mit den Buchstaben und den Kommas. Skyblocker erkennt genau diese Form im Chat (ChatPositionShare,
- * GENERIC_COORDS_PATTERN) und hängt dann die klickbare Zeile "Click to display waypoint at x: y: z:" an; ohne die Kommas
- * ("x: -158 y: 10 z: -165") erkennt es nichts. Dieselbe Form schreibt der Hotspot-Vorschlag schon (HotspotShare), und Skyblocker
- * selbst teilt Positionen so.
+ * "x: -158, y: 10, z: -165" - with the letters and the commas. Skyblocker recognizes exactly this form in chat (ChatPositionShare,
+ * GENERIC_COORDS_PATTERN) and then appends the clickable line "Click to display waypoint at x: y: z:"; without the commas
+ * ("x: -158 y: 10 z: -165") it recognizes nothing. The hotspot suggestion already writes the same form (HotspotShare), and Skyblocker
+ * itself shares positions this way.
  */
 public final class ChatCoords {
 

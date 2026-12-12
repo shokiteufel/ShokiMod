@@ -1,6 +1,6 @@
 package com.shokiteufel.shokimod.data;
 
-/** Wo der Spieler gerade ist. Grundlage für den Ortsfilter der Chatregeln. */
+/** Where the player currently is. Basis for the location filter of the chat rules. */
 public class GameState {
 
     public static class Server {

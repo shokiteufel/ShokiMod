@@ -5,33 +5,33 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Die Pets, die das Pet-Menü gezeigt hat - mit ihrer genauen Erfahrung.
+ * The pets the pet menu has shown - with their exact experience.
  *
- * Jedes Pet-Item im Menü trägt "petInfo" mit Kennung (uniqueId) und Erfahrung auf die Nachkommastelle genau. Die Tab-Liste nennt die
- * Erfahrung des aktiven Pets ebenfalls (über der Höchststufe "+171,772.5 XP", darunter "33,915/179.7k XP"): Rechnet man sie auf die
- * gesamte Erfahrung um, passt sie auf das Pet im Menü auf die Stelle genau - im Protokoll vom 26.10.2026: Tab 25.353.230 + 171.772,5 =
- * 25.525.002,5, Menü 25.525.002,46. Damit lässt sich auch von mehreren gleichnamigen Pets (drei Ammonites, 13 Skeleton Horses) sagen,
- * welches draussen ist, wenn weder die Tab-Liste (zeigt kein Item) noch eine Chatzeile ohne Mauszeiger-Text es verraten.
+ * Every pet item in the menu carries "petInfo" with an ID (uniqueId) and experience precise to the decimal place. The tab list also states the
+ * experience of the active pet (above the max level "+171,772.5 XP", below it "33,915/179.7k XP"): if you convert it to the
+ * total experience, it matches the pet in the menu exactly - in the log from 26.10.2026: tab 25,353,230 + 171,772.5 =
+ * 25,525,002.5, menu 25,525,002.46. This way one can also tell which of several pets with the same name (three Ammonites, 13 Skeleton Horses)
+ * is out, when neither the tab list (shows no item) nor a chat line without hover text reveals it.
  *
- * Gemerkt wird je Pet: sein Schlüssel (Name, Skin, Item - siehe PetIdentity), die Erfahrung beim letzten Blick ins Menü und die Seltenheit.
- * Ein Pet sammelt nur Erfahrung: Das aktive hat inzwischen mehr als im Menü gestanden, kein Pet weniger. Gesucht wird deshalb das Pet
- * derselben Art, dessen gemerkte Erfahrung am knappsten unter der gelesenen liegt.
+ * Remembered per pet: its key (name, skin, item - see PetIdentity), the experience at the last look into the menu and the rarity.
+ * A pet only gains experience: the active one has meanwhile more than it showed in the menu, no pet has less. So the pet
+ * of the same kind is sought whose remembered experience is most closely below the one read.
  *
- * Die Datei (pet-book.json im Ordner shokimod der Einstellungen) liegt in {@link Disk}, damit die Rechnung ohne Spiel geprüft werden kann.
+ * The file (pet-book.json in the shokimod folder of the settings) is located in {@link Disk}, so that the calculation can be tested without the game.
  */
 public final class PetBook {
 
-    /** So viel darf ein Pet seit dem letzten Blick ins Menü zugelegt haben, damit es noch als dasselbe gilt: mindestens 10 Mio., sonst ein Fünftel */
+    /** This much a pet may have gained since the last look into the menu and still count as the same one: at least 10 million, otherwise a fifth */
     private static final double MIN_GAIN = 10_000_000d;
     private static final double GAIN_SHARE = 0.20d;
-    /** Rundung: Die Tab-Liste nennt eine Nachkommastelle, die Rechnung kommt auf zwei */
+    /** Rounding: the tab list states one decimal place, the calculation arrives at two */
     private static final double TOLERANCE = 2.0d;
 
-    /** Ein Pet, wie das Menü es zuletzt zeigte */
+    /** A pet as the menu last showed it */
     public record Entry(String uid, String key, double exp, String tier) {
     }
 
-    /** Ein Treffer und wie viel Erfahrung das Pet seit dem gemerkten Stand dazubekam */
+    /** A match and how much experience the pet has gained since the remembered state */
     public record Match(Entry entry, double gain) {
     }
 
@@ -44,7 +44,7 @@ public final class PetBook {
     private PetBook() {
     }
 
-    /** Für die Prüfung ohne Spiel: nichts lesen, nichts schreiben */
+    /** For testing without the game: read nothing, write nothing */
     public static void setPersist(boolean on) {
         persist = on;
         if (!on) loaded = true;
@@ -61,12 +61,12 @@ public final class PetBook {
     }
 
     /**
-     * Ein Pet aus dem Menü festhalten.
+     * Record a pet from the menu.
      *
-     * @param uid  die Kennung aus petInfo (uniqueId, sonst uuid)
-     * @param key  der Schlüssel (Name, Skin, Item)
-     * @param exp  die genaue Erfahrung
-     * @param tier die Seltenheit wie in petInfo (LEGENDARY ...), oder leer
+     * @param uid  the ID from petInfo (uniqueId, otherwise uuid)
+     * @param key  the key (name, skin, item)
+     * @param exp  the exact experience
+     * @param tier the rarity as in petInfo (LEGENDARY ...), or empty
      */
     public static void observe(String uid, String key, double exp, String tier) {
         if (uid == null || uid.isBlank() || key == null || key.isBlank() || exp < 0) return;
@@ -81,10 +81,10 @@ public final class PetBook {
     }
 
     /**
-     * Welches Pet dieser Art hat diese gesamte Erfahrung?
+     * Which pet of this kind has this total experience?
      *
-     * @param rarity die Seltenheit aus der Tab-Liste (Farbe des Namens), oder leer - dann zählt sie nicht
-     * @return das Pet, dessen gemerkte Erfahrung am knappsten unter {@code totalExp} liegt, oder null
+     * @param rarity the rarity from the tab list (color of the name), or empty - then it does not count
+     * @return the pet whose remembered experience is most closely below {@code totalExp}, or null
      */
     public static Match match(String name, boolean skin, String rarity, double totalExp) {
         if (name == null || name.isBlank() || totalExp <= 0) return null;
@@ -106,7 +106,7 @@ public final class PetBook {
         return best == null ? null : new Match(best, Math.max(0d, bestGain));
     }
 
-    // ---- Datei ----
+    // ---- File ----
 
     private static synchronized void load() {
         if (loaded) return;
@@ -115,8 +115,8 @@ public final class PetBook {
     }
 
     /**
-     * Schreiben: sofort bei einem neuen Pet, sonst höchstens alle dreißig Sekunden - das Menü wird zweimal je Sekunde gelesen,
-     * und die Erfahrung des aktiven Pets ändert sich mit jedem Blick.
+     * Writing: immediately for a new pet, otherwise at most every thirty seconds - the menu is read twice per second,
+     * and the experience of the active pet changes with every look.
      */
     private static synchronized void save(boolean now) {
         if (!persist || !dirty) return;
@@ -127,7 +127,7 @@ public final class PetBook {
         Disk.save(pets);
     }
 
-    /** Die Datei - eigene Klasse, damit Gson und der Fabric-Loader erst geladen werden, wenn wirklich gelesen oder geschrieben wird */
+    /** The file - its own class, so that Gson and the Fabric loader are only loaded when something is really read or written */
     static final class Disk {
         private static final String FILE = "pet-book.json";
 
@@ -179,7 +179,7 @@ public final class PetBook {
             try {
                 com.shokiteufel.shokimod.ShokiMod.LOGGER.warn("[ShokiMod] {}", text);
             } catch (LinkageError ignored) {
-                // ohne Spiel (Prüfung) gibt es den Logger nicht
+                // without the game (test) the logger does not exist
             }
         }
     }

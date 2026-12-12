@@ -13,34 +13,34 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Vom Anzeigenamen zur Kennung, nach Hypixels eigener Liste.
+ * From the display name to the ID, according to Hypixel's own list.
  *
- * Der Chat nennt "Ghostly Boots", die Preislisten kennen nur GHOST_BOOTS. Aus dem
- * Namen lässt sich das nicht raten - deshalb die offizielle Item-Liste, die neun
- * Mods dieses Profils ohnehin abrufen. Sie ändert sich selten und wird einmal am
- * Tag geholt.
+ * The chat says "Ghostly Boots", the price lists only know GHOST_BOOTS. This cannot
+ * be guessed from the name - hence the official item list, which nine
+ * mods of this profile fetch anyway. It rarely changes and is fetched once a
+ * day.
  *
- * Manche Namen stehen mehrfach darin, etwa "Adaptive Boots" als gewöhnliche und
- * als STARRED-Fassung. Dann gibt es alle Kennungen zurück; wer den Preis sucht,
- * nimmt die erste, die eine Liste kennt.
+ * Some names appear in it several times, for instance "Adaptive Boots" as a regular and
+ * as a STARRED version. Then all IDs are returned; whoever looks for the price
+ * takes the first one that a list knows.
  */
 public final class ItemNames {
 
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
 
-    /** Was die Liste je Kennung sonst noch weiß - für das Bild eines Items */
+    /** What else the list knows per ID - for the image of an item */
     public record Info(String material, String skin, String color, String itemModel) {
     }
 
     private static final Map<String, Info> byId = new ConcurrentHashMap<>();
-    /** Was ein NPC für ein Stück zahlt. Steht in derselben Liste und kostet keinen zweiten Abruf */
+    /** What an NPC pays for one piece. Is in the same list and costs no second request */
     private static final Map<String, Double> npcSell = new ConcurrentHashMap<>();
-    /** Der Weg zurück: Kennung auf den Namen, wie ihn das Spiel schreibt */
+    /** The way back: ID to the name, the way the game writes it */
     private static final Map<String, String> nameById = new ConcurrentHashMap<>();
-    /** Die Seltenheit einer Kennung: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, ... */
+    /** The rarity of an ID: COMMON, UNCOMMON, RARE, EPIC, LEGENDARY, MYTHIC, ... */
     private static final Map<String, String> tierById = new ConcurrentHashMap<>();
 
-    /** Material, Skin, Farbe und Modellverweis einer Kennung, oder null wenn die Liste sie nicht kennt */
+    /** Material, skin, color and model reference of an ID, or null if the list does not know it */
     public static Info info(String itemId) {
         if (itemId == null) return null;
         FEED.prefetch();
@@ -58,11 +58,11 @@ public final class ItemNames {
     }
 
     /**
-     * Der Name für einen Kasten: kurz genug für eine Zeile.
+     * The name for a box: short enough for one line.
      *
-     * Aus der Liste, sonst aus der Kennung - und ohne das "Gemstone" am Ende: In einer
-     * Zeile, in der ohnehin "Fine Peridot" steht, sagt es nichts mehr dazu und schiebt
-     * nur die Zahl daneben aus dem Bild.
+     * From the list, otherwise from the ID - and without the "Gemstone" at the end: in a
+     * line that already says "Fine Peridot", it adds nothing and only pushes
+     * the number next to it out of the picture.
      */
     public static String shortName(String itemId) {
         String name = displayName(itemId);
@@ -72,13 +72,13 @@ public final class ItemNames {
                 : name;
     }
 
-    /** Alle Kennungen, die die Liste kennt - für Vorschläge. Nicht veränderbar */
+    /** All IDs the list knows - for suggestions. Unmodifiable */
     public static java.util.Set<String> allIds() {
         FEED.prefetch();
         return java.util.Collections.unmodifiableSet(byId.keySet());
     }
 
-    /** Alle Kennungen zu einem Anzeigenamen. Leer, wenn die Liste ihn nicht kennt */
+    /** All IDs for a display name. Empty if the list does not know it */
     public static List<String> idsFor(String displayName) {
         List<String> ids = FEED.get(normalize(displayName));
         return ids == null ? List.of() : ids;
@@ -89,28 +89,28 @@ public final class ItemNames {
     }
 
     /**
-     * Was der NPC-Händler je Stück zahlt, oder -1 wenn die Liste dazu nichts sagt.
+     * What the NPC merchant pays per piece, or -1 if the list says nothing about it.
      *
-     * Für alles, was der Basar nicht handelt und wofür sich im Auktionshaus niemand
-     * interessiert, ist das der einzige Preis, den es überhaupt gibt - Enchanted
-     * Pumpkin etwa.
+     * For everything the Bazaar does not trade and nobody in the Auction House is
+     * interested in, this is the only price there is at all - Enchanted
+     * Pumpkin, for instance.
      */
-    /** Der Anzeigename zu einer Kennung, oder null wenn die Liste sie nicht kennt */
+    /** The display name for an ID, or null if the list does not know it */
     public static String displayName(String itemId) {
         if (itemId == null) return null;
         FEED.prefetch();
         String name = nameById.get(itemId);
         if (name != null) return name;
-        // Pets und Bücher tragen ihre Stufe hinter einem Semikolon; die Liste kennt nur den Stamm
+        // Pets and books carry their level after a semicolon; the list only knows the stem
         int semicolon = itemId.indexOf(';');
         return semicolon > 0 ? nameById.get(itemId.substring(0, semicolon)) : null;
     }
 
     /**
-     * Die Seltenheit einer Kennung, oder null.
+     * The rarity of an ID, or null.
      *
-     * Steht in derselben Liste wie Name und NPC-Preis. Bei 4.782 der 5.655 Items ist
-     * sie gesetzt; was keine hat, ist gewöhnliches Minecraft-Zeug und damit COMMON.
+     * Is in the same list as name and NPC price. For 4,782 of the 5,655 items it is
+     * set; whatever has none is ordinary Minecraft stuff and thus COMMON.
      */
     public static String tier(String itemId) {
         if (itemId == null) return null;
@@ -128,19 +128,19 @@ public final class ItemNames {
         return price == null ? -1 : price;
     }
 
-    /** Ohne Farbcodes, ohne Groß/Klein, ohne Rand - so werden zwei Schreibweisen eine */
+    /** Without color codes, without upper/lower case, without margins - this way two spellings become one */
     static String normalize(String displayName) {
         if (displayName == null) return "";
         String name = COLOUR_CODE.matcher(displayName).replaceAll("").trim();
-        // Was vor dem Namen steht, gehört nicht dazu. Hypixel setzt Gemstones ein
-        // Zeichen voran - "⛚ Flawed Citrine Gemstone" - und in der Item-Liste steht
-        // der bloße Name. Ohne das hier fand die Craft-Meldung ihre Ware nicht und
-        // alles Gebaute landete als Fund im Kasten
+        // What stands before the name does not belong to it. Hypixel puts a symbol in front of
+        // gemstones - "⛚ Flawed Citrine Gemstone" - and the item list has
+        // the bare name. Without this, the craft message did not find its goods and
+        // everything built ended up in the box as a find
         name = SYMBOL_PREFIX.matcher(name).replaceAll("");
         return name.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Alles vor dem ersten Buchstaben oder der ersten Ziffer */
+    /** Everything before the first letter or the first digit */
     private static final Pattern SYMBOL_PREFIX = Pattern.compile("^[^\\p{L}\\p{N}]+");
 
     private static String text(JsonObject item, String key) {
@@ -148,7 +148,7 @@ public final class ItemNames {
         return value == null || !value.isJsonPrimitive() ? null : value.getAsString();
     }
 
-    /** Hypixel legt die Kopftextur als Objekt mit "value" ab, gelegentlich direkt als Text */
+    /** Hypixel stores the head texture as an object with "value", occasionally directly as text */
     private static String skinOf(JsonObject item) {
         JsonElement skin = item.get("skin");
         if (skin == null) return null;

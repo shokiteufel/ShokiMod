@@ -13,24 +13,24 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Wo in einem Glacite Mineshaft eine Leiche stehen kann.
+ * Where a corpse can be in a Glacite Mineshaft.
  *
- * Die Mineshafts sind keine Zufallshöhlen, sondern sechzehn feste Baupläne mit je
- * ein bis drei Ausführungen. Innerhalb eines Bauplans liegen die Leichen immer an
- * denselben Stellen - nur welche davon besetzt ist, wechselt. Wer die Stellen kennt,
- * läuft sie ab, statt den Schacht abzusuchen.
+ * The mineshafts are not random caves but sixteen fixed layouts with one
+ * to three variants each. Within a layout the corpses are always at
+ * the same spots - only which of them is occupied changes. Whoever knows the spots
+ * walks through them instead of searching the shaft.
  *
- * Die Liste stammt aus dem Repo von Meowdding (MIT), das auch SkyOcean dafür
- * benutzt - 110 Punkte, von Spielern zusammengetragen. Geholt wird sie einmal am Tag
- * und liegt zwischen den Starts auf der Platte; so kommen neu gefundene Stellen von
- * selbst dazu, ohne dass diese Mod ein Update braucht.
+ * The list comes from Meowdding's repo (MIT), which SkyOcean also uses for
+ * this - 110 points, collected by players. It is fetched once a day
+ * and kept on disk between launches; this way newly found spots are added by
+ * themselves, without this mod needing an update.
  */
 public final class MineshaftCorpses {
 
     /**
-     * Die Datei im Repo.
+     * The file in the repo.
      *
-     * Aufbau: Bauplan, darin Ausführung, darin die Punkte als "x,y,z".
+     * Structure: layout, within it variant, within it the points as "x,y,z".
      * <pre>
      * {"TUNG": {"ONE": ["-114,19,-166", ...]}, ...}
      * </pre>
@@ -44,18 +44,18 @@ public final class MineshaftCorpses {
             MineshaftCorpses::parse);
 
     /**
-     * Ein Verweis statt einer Liste.
+     * A reference instead of a list.
      *
-     * Sechs Schächte teilen sich dieselben drei Kristall-Stellen; im Repo steht dort
-     * deshalb kein Punkt, sondern {"@from": "crystal_positions"}. Aufgelöst wird der
-     * Verweis beim Bauen des Repos - wer die Quelldatei liest, muss es selbst tun, und
-     * genau das passiert hier.
+     * Six shafts share the same three crystal spots; so the repo does not have a
+     * point there, but {"@from": "crystal_positions"}. The reference is resolved
+     * when the repo is built - whoever reads the source file has to do it themselves, and
+     * that is exactly what happens here.
      */
     private static final String INCLUDE_KEY = "@from";
     private static final String INCLUDE_DEFAULT = "@default";
     private static final String CRYSTAL_FILE = "crystal_positions";
 
-    /** Die geteilten Kristall-Stellen, dieselbe Datei wie im Repo daneben */
+    /** The shared crystal spots, the same file as next to it in the repo */
     private static final RemoteMap<List<BlockPos>> CRYSTAL = new RemoteMap<>(
             "mineshaft crystal corpses",
             "https://raw.githubusercontent.com/meowdding/meowdding-repo/master/"
@@ -68,10 +68,10 @@ public final class MineshaftCorpses {
     }
 
     /**
-     * Die bekannten Stellen für diesen Schacht, oder eine leere Liste.
+     * The known spots for this shaft, or an empty list.
      *
-     * @param type    der Bauplan, vierstellig wie in der Seitenleiste (TUNG, PERI, ...)
-     * @param variant die Ausführung, wie sie in der Seitenleiste steht: 1, 2 oder C
+     * @param type    the layout, four letters as in the sidebar (TUNG, PERI, ...)
+     * @param variant the variant as shown in the sidebar: 1, 2 or C
      */
     public static List<BlockPos> forShaft(String type, String variant) {
         if (type == null || variant == null) return List.of();
@@ -80,9 +80,9 @@ public final class MineshaftCorpses {
         List<BlockPos> known = FEED.get(key(type, variant));
         if (known != null && !known.isEmpty()) return known;
 
-        // Die Kristall-Ausführungen teilen sich eine gemeinsame Liste. Beim Einlesen
-        // steht die vielleicht noch nicht bereit - die beiden Dateien kommen einzeln -,
-        // deshalb wird der Verweis auch hier noch einmal aufgelöst
+        // The crystal variants share a common list. When reading in,
+        // it may not be ready yet - the two files arrive separately -
+        // so the reference is resolved here once more as well
         if ("CRYSTAL".equals(variantName(variant))) {
             List<BlockPos> shared = CRYSTAL.get(INCLUDE_DEFAULT);
             if (shared != null && !shared.isEmpty()) return shared;
@@ -99,16 +99,16 @@ public final class MineshaftCorpses {
         return FEED.ready();
     }
 
-    /** "TUNG" + "1" wird zu "TUNG_ONE" - die Datei schreibt die Ausführung aus */
+    /** "TUNG" + "1" becomes "TUNG_ONE" - the file writes the variant out */
     static String key(String type, String variant) {
         return type.toUpperCase(Locale.ROOT) + "_" + variantName(variant);
     }
 
     /**
-     * Die Seitenleiste kürzt die Ausführung auf ein Zeichen, die Datei schreibt sie aus.
+     * The sidebar shortens the variant to one character, the file writes it out.
      *
-     * Ein unbekanntes Zeichen bleibt stehen, wie es ist: Kommt eine vierte Ausführung
-     * dazu, findet sie sich von selbst, sobald sie in der Datei steht.
+     * An unknown character stays as it is: if a fourth variant is
+     * added, it is found by itself as soon as it is in the file.
      */
     private static String variantName(String variant) {
         return switch (variant.toUpperCase(Locale.ROOT)) {
@@ -148,10 +148,10 @@ public final class MineshaftCorpses {
     }
 
     /**
-     * Die Punkte hinter einem Verweis.
+     * The points behind a reference.
      *
-     * Bekannt ist bisher nur die Kristall-Datei. Kommt eine zweite dazu, bleibt der
-     * Schacht leer und der Grund steht im Log - besser als Punkte zu erfinden.
+     * So far only the crystal file is known. If a second one is added, the
+     * shaft stays empty and the reason is in the log - better than inventing points.
      */
     private static List<BlockPos> include(String name) {
         if (CRYSTAL_FILE.equals(name)) {
@@ -164,7 +164,7 @@ public final class MineshaftCorpses {
         return List.of();
     }
 
-    /** Die geteilte Datei: ein Schlüssel, darunter die Punkte */
+    /** The shared file: one key, with the points under it */
     private static Map<String, List<BlockPos>> parseInclude(JsonObject root) {
         Map<String, List<BlockPos>> out = new HashMap<>();
         for (String key : root.keySet()) {
@@ -174,7 +174,7 @@ public final class MineshaftCorpses {
         return out;
     }
 
-    /** Jeder Punkt steht als "x,y,z" da; was sich nicht lesen lässt, fällt weg */
+    /** Each point is given as "x,y,z"; what cannot be read is dropped */
     private static List<BlockPos> points(JsonArray array) {
         List<BlockPos> out = new ArrayList<>(array.size());
         for (JsonElement element : array) {
@@ -186,7 +186,7 @@ public final class MineshaftCorpses {
                         Integer.parseInt(parts[1].trim()),
                         Integer.parseInt(parts[2].trim())));
             } catch (NumberFormatException ignored) {
-                // Eine krumme Zeile im Repo soll nicht die ganze Datei kosten
+                // One crooked line in the repo should not cost the whole file
             }
         }
         return out;

@@ -4,11 +4,11 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Wie Estimated Item Value Zahlen schreibt.
+ * How Estimated Item Value writes numbers.
  *
- * Herkunft der Regel: SkyHanni ({@code NumberUtil.shortFormat}). Ab tausend steht ein Buchstabe (k, M, B, T, P, E); dazu eine Nachkommastelle, solange
- * die Zahl darunter klein genug ist (bei k unter 10k, bei M unter 100M, bei B immer, bei T und darüber unter 10 Einheiten) - abgeschnitten, nicht
- * gerundet. So steht 56.1M da, 9.9k, aber 12k statt 12.3k.
+ * Origin of the rule: SkyHanni ({@code NumberUtil.shortFormat}). From a thousand on there is a letter (k, M, B, T, P, E); plus one decimal place as long as
+ * the number before it is small enough (for k below 10k, for M below 100M, for B always, for T and above below 10 units) - truncated, not
+ * rounded. So it says 56.1M, 9.9k, but 12k instead of 12.3k.
  */
 public final class EivFormat {
 
@@ -18,7 +18,7 @@ public final class EivFormat {
     private EivFormat() {
     }
 
-    /** 1234 wird "1.2k", 56123456 wird "56.1M", 150000 wird "150k", 999 bleibt "999" */
+    /** 1234 becomes "1.2k", 56123456 becomes "56.1M", 150000 becomes "150k", 999 stays "999" */
     public static String shortFormat(double input) {
         double abs = Math.abs(input);
         if (abs < 1) return input == 0 ? "0" : trimDecimal(input);
@@ -44,12 +44,12 @@ public final class EivFormat {
         return text;
     }
 
-    /** 1234567.8 wird "1,234,568" */
+    /** 1234567.8 becomes "1,234,568" */
     public static String withSeparators(double value) {
         return NumberFormat.getIntegerInstance(Locale.US).format(Math.round(value));
     }
 
-    /** 6 wird "VI", 10 wird "X"; außer 1 bis 3999 gibt es keine Schreibweise, dann die Zahl */
+    /** 6 becomes "VI", 10 becomes "X"; outside 1 to 3999 there is no spelling, then the number */
     public static String roman(int number) {
         if (number < 1 || number > 3999) return Integer.toString(number);
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
@@ -65,12 +65,12 @@ public final class EivFormat {
         return out.toString();
     }
 
-    /** "§7(§6150k§7)": eine Summe in Klammern, grau umrahmt. Mit {@code gray} ganz grau (Preis, der nicht zählt) */
+    /** "§7(§6150k§7)": a total in parentheses, framed in gray. With {@code gray} entirely gray (price that does not count) */
     public static String coinsInBrackets(double value, boolean gray) {
         return "§7(" + coin(value, gray) + "§7)";
     }
 
-    /** "§6150k" - rot, wenn die Summe unter null liegt, grau, wenn sie nicht zählt */
+    /** "§6150k" - red if the total is below zero, gray if it does not count */
     public static String coin(double value, boolean gray) {
         String colour = gray ? "§7" : value < 0 ? "§c" : "§6";
         return colour + shortFormat(value);

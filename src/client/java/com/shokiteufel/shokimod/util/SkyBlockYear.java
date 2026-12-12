@@ -7,23 +7,23 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Das SkyBlock-Jahr zu einem Zeitpunkt - und wer es regiert.
+ * The SkyBlock year for a point in time - and who governs it.
  *
- * Ein Jahr dauert 124 Stunden echter Zeit: zwölf Monate zu 31 Tagen, ein Tag zwanzig
- * Minuten. Gerechnet wird vom Anfang des ersten Jahres aus, und das liegt fest; Hypixel
- * verschiebt es nicht. Gegengerechnet am 03.10.2026 mit der Wahl-Schnittstelle: Die
- * Formel ergibt Jahr 517, und dort steht ein Bürgermeister, der im Jahr 516 gewählt
- * wurde - gewählt wird im Spätsommer, angetreten wird im Jahr darauf. Beides passt.
+ * A year lasts 124 hours of real time: twelve months of 31 days each, one day twenty
+ * minutes. The calculation starts from the beginning of the first year, and that is fixed; Hypixel
+ * does not shift it. Cross-checked on 03.10.2026 with the election API: the
+ * formula gives year 517, and there is a mayor there who was elected in year 516
+ * - the election is held in late summer, and office is taken the year after. Both fit.
  *
- * Wer gerade regiert, steht in einer Liste, die ohne Schlüssel abrufbar ist. Vergangene
- * Bürgermeister führt sie nicht; deshalb schreibt die Mod sie beim Tageswechsel selbst
- * mit, solange sie läuft.
+ * Who is currently governing is in a list that can be retrieved without a key. It does not
+ * keep past mayors; that is why the mod records them itself at the change of day,
+ * as long as it is running.
  */
 public final class SkyBlockYear {
 
-    /** Anfang des ersten SkyBlock-Jahres, in Millisekunden */
+    /** Start of the first SkyBlock year, in milliseconds */
     private static final long EPOCH = 1_560_275_700_000L;
-    /** Ein Jahr: 124 Stunden */
+    /** One year: 124 hours */
     private static final long YEAR_MILLIS = 446_400_000L;
 
     public static final RemoteMap<String> ELECTION = new RemoteMap<>(
@@ -36,39 +36,39 @@ public final class SkyBlockYear {
     private SkyBlockYear() {
     }
 
-    /** Das Jahr zu einem Zeitpunkt. Vor dem Anfang gibt es kein Jahr, dann steht hier 0 */
+    /** The year for a point in time. Before the start there is no year, then this is 0 */
     public static int yearOf(long millis) {
         if (millis < EPOCH) return 0;
         return (int) ((millis - EPOCH) / YEAR_MILLIS) + 1;
     }
 
-    /** Wann ein Jahr angefangen hat */
+    /** When a year started */
     public static long startOf(int year) {
         return EPOCH + (long) (year - 1) * YEAR_MILLIS;
     }
 
-    /** Der Bürgermeister, der gerade regiert - oder "" */
+    /** The mayor who is currently governing - or "" */
     public static String mayor() {
         String name = ELECTION.get("mayor");
         return name == null ? "" : name;
     }
 
-    /** Die Vergünstigungen des laufenden Bürgermeisters, mit Komma getrennt - oder "" */
+    /** The perks of the current mayor, separated by commas - or "" */
     public static String perks() {
         String perks = ELECTION.get("perks");
         return perks == null ? "" : perks;
     }
 
     /**
-     * Gilt dieser Perk gerade - als Perk des Bürgermeisters oder als der des Ministers? Der Name wird ohne Beachtung der Groß- und Kleinschreibung verglichen ("Pest Eradicator").
-     * Solange die Wahl-API nicht geladen ist, gilt keiner.
+     * Does this perk currently apply - as a perk of the mayor or as that of the minister? The name is compared without regard to upper and lower case ("Pest Eradicator").
+     * As long as the election API has not been loaded, none applies.
      */
     public static boolean hasPerk(String name) {
         ELECTION.prefetch();
         return perkIn(perks(), ELECTION.get("ministerPerk"), name);
     }
 
-    /** Rein: Steht der Perk in der Liste des Bürgermeisters (mit Komma getrennt) oder ist es der des Ministers? */
+    /** Pure: is the perk in the mayor's list (separated by commas), or is it the minister's? */
     static boolean perkIn(String mayorPerks, String ministerPerk, String name) {
         if (name == null || name.isBlank()) return false;
         String wanted = name.trim();
@@ -95,7 +95,7 @@ public final class SkyBlockYear {
 
         JsonObject election = mayor.getAsJsonObject("election");
         if (election != null && election.has("year")) {
-            // Gewählt wird im Spätsommer, regiert wird das Jahr darauf
+            // The election is held in late summer, the governing happens the year after
             out.put("year", String.valueOf(election.get("year").getAsInt() + 1));
         }
 
@@ -112,7 +112,7 @@ public final class SkyBlockYear {
         }
         if (!perks.isEmpty()) out.put("perks", perks.toString());
 
-        // Der Minister (der Zweitplatzierte der Wahl) bringt einen Perk mit: "minister": {"name": "Finnegan", "perk": {"name": "Pest Eradicator", ...}}
+        // The minister (the runner-up of the election) brings a perk along: "minister": {"name": "Finnegan", "perk": {"name": "Pest Eradicator", ...}}
         JsonElement minister = mayor.get("minister");
         if (minister != null && minister.isJsonObject()) {
             JsonElement perk = minister.getAsJsonObject().get("perk");

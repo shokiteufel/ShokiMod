@@ -23,28 +23,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Rechner hinter Estimated Item Value: was ein Gegenstand wert ist - sein Grundpreis und alles, was daran verbaut ist.
+ * The calculator behind Estimated Item Value: what an item is worth - its base price and everything installed on it.
  *
- * Herkunft der Idee und der Regeln: SkyHanni (LGPL-2.1, {@code EstimatedItemValueCalculator}). Von dort stammt, was zusammengerechnet wird, und in
- * welcher Reihenfolge: der Umschmiedestein samt Kosten des Anbringens, Recombobulator, Art of War und Art of Peace, Etherwarp, Kraftrolle, Holz-Singularität,
- * Jalapeno-Buch, Statistik-Buch, Anreicherung, Divan-Puderbeschichtung, Mithril-Infusion, Free Will, das Crimson-Prestige, die Sterne (Essenz, Coins und
- * Gegenstände) und Meistersterne, die Hot-Potato-Bücher und Fuming-Bücher, Wet Book, Farming for Dummies, Overclocker, Silex, Transmission Tuner, Mana
- * Disintegrator, Polarvoid, Bookworm, Pocket Sack-in-a-Sack, Helmskin, Rüstungsfarbe, Rune, Fähigkeits-Schriftrollen, Booster, Bohrerteile, Angelteile,
- * Edelstein-Plätze und eingesetzte Edelsteine und zuletzt die Verzauberungen (mit den Sonderregeln: von sich aus aktive, Abschluss-Gegenstände bei
- * den höchsten Stufen, nur Stufe 1 oder 5 zählt, Buchpakete, stapelnde Verzauberungen).
+ * Origin of the idea and the rules: SkyHanni (LGPL-2.1, {@code EstimatedItemValueCalculator}). From there comes what is added up, and in
+ * which order: the reforge stone including application costs, Recombobulator, Art of War and Art of Peace, Etherwarp, Power Scroll, Wood Singularity,
+ * Jalapeno Book, Book of Stats, enrichment, Divan Powder Coating, Mithril Infusion, Free Will, the Crimson prestige, the stars (essence, coins and
+ * items) and Master Stars, the Hot Potato Books and Fuming Books, Wet Book, Farming for Dummies, Overclocker, Silex, Transmission Tuner, Mana
+ * Disintegrator, Polarvoid, Bookworm, Pocket Sack-in-a-Sack, Helmskin, armor dye, rune, ability scrolls, booster, drill parts, fishing rod parts,
+ * gemstone slots and inserted gemstones and finally the enchantments (with the special rules: self-activating ones, ultimate items at
+ * the highest levels, only level 1 or 5 counts, book bundles, stacking enchantments).
  *
- * <p>Die Umsetzung ist eigene Arbeit: Java, alles über eine Schnittstelle {@link Env} (Preise, Namen, Tabellen), damit sich der Rechner ohne Spiel prüfen
- * lässt. Nicht übernommen: der Herstellungspreis (Zutaten eines Rezepts) als Rückfall, wenn ein Stück weder im Basar noch im Auktionshaus noch beim NPC
- * zu haben ist - dort steht der Grundpreis dann bei null.
+ * <p>The implementation is our own work: Java, everything via an interface {@link Env} (prices, names, tables), so that the calculator can be tested
+ * without the game. Not adopted: the crafting price (ingredients of a recipe) as a fallback when an item can be had neither on the Bazaar nor in the Auction House nor from the NPC
+ * - there the base price is then zero.
  */
 public final class EivCalculator {
 
-    /** Woher der Rechner Preise, Namen und Tabellen nimmt */
+    /** Where the calculator gets prices, names and tables from */
     public interface Env {
-        /** Der Preis einer Kennung nach der gewählten Quelle, oder null, wenn es keinen gibt */
+        /** The price of an ID according to the chosen source, or null if there is none */
         Double price(String id, EivPriceSource source);
 
-        /** Der Name einer Kennung mit Farbcodes ("§9Sharpness VI") */
+        /** The name of an ID with color codes ("§9Sharpness VI") */
         String name(String id);
 
         Reforge reforge(String modifier);
@@ -57,25 +57,25 @@ public final class EivCalculator {
 
         Map<String, List<String>> gemSlots(String id);
 
-        /** Die Regeln für Verzauberungen und andere Zahlen, oder null, solange sie nicht geholt sind */
+        /** The rules for enchantments and other numbers, or null as long as they have not been fetched */
         ValueData values();
 
         boolean stacking(String enchant);
 
-        /** Führt der Basar diese Kennung? */
+        /** Does the Bazaar carry this ID? */
         boolean bazaar(String id);
     }
 
-    /** Der Gegenstand, der gerechnet wird. {@code id} ist die Kennung wie SkyHanni sie nennt (Pets "ENDERMITE;5", Bücher mit Verzauberung), {@code rawId} die im Gegenstand */
+    /** The item being calculated. {@code id} is the ID as SkyHanni names it (pets "ENDERMITE;5", books with enchantment), {@code rawId} the one in the item */
     public record Subject(String id, String rawId, String priceId, CompoundTag tag, List<String> lore, String hoverName) {
     }
 
-    /** Was einstellbar ist */
+    /** What can be configured */
     public record Options(EivPriceSource source, int enchantmentsCap, int starMaterialCap, boolean ignoreHelmetSkins, boolean ignoreArmorDyes,
                           boolean ignoreRunes) {
     }
 
-    /** Die Summe, der Grundpreis allein und die Zeilen dazu (mit Farbcodes) */
+    /** The total, the base price alone and the lines for them (with color codes) */
     public record Result(double total, double base, List<String> lines) {
     }
 
@@ -88,7 +88,7 @@ public final class EivCalculator {
     private static final List<String> GEM_TYPES = List.of("JADE", "AMBER", "TOPAZ", "SAPPHIRE", "AMETHYST", "JASPER", "RUBY", "OPAL", "ONYX",
             "AQUAMARINE", "CITRINE", "PERIDOT");
     private static final List<String> GEM_QUALITIES = List.of("ROUGH", "FLAWED", "FINE", "FLAWLESS", "PERFECT");
-    /** Die Farbe, in der der Platz eines Edelsteins steht; der erste Treffer im Namen gilt */
+    /** The color in which a gemstone slot is shown; the first match in the name applies */
     private static final String[][] SLOT_COLOURS = {
             {"JADE", "a"}, {"AMBER", "6"}, {"TOPAZ", "e"}, {"SAPPHIRE", "b"}, {"AMETHYST", "5"}, {"JASPER", "d"}, {"RUBY", "c"}, {"OPAL", "f"},
             {"ONYX", "8"}, {"AQUAMARINE", "3"}, {"CITRINE", "4"}, {"PERIDOT", "2"}, {"COMBAT", "4"}, {"DEFENSIVE", "a"}, {"MINING", "5"}, {"UNIVERSAL", "f"}};
@@ -104,10 +104,10 @@ public final class EivCalculator {
         this.options = options;
         this.additions = List.of(
                 this::reforgeStone,
-                // einmalig
+                // one-time
                 this::recombobulator, this::artOfWar, this::artOfPeace, this::etherwarp, this::powerScroll, this::woodSingularity, this::jalapenoBook,
                 this::statsBook, this::enrichment, this::divanPowderCoating, this::mithrilInfusion, this::freeWill,
-                // gezählt
+                // counted
                 this::crimsonPrestige, this::stars, this::masterStars, this::hotPotatoBooks,
                 (s, l) -> counted(s, l, "wet_book_count", "Wet Book", 5, "WET_BOOK"),
                 (s, l) -> counted(s, l, "farming_for_dummies_count", "Farming for Dummies", 5, "FARMING_FOR_DUMMIES"),
@@ -118,26 +118,26 @@ public final class EivCalculator {
                 (s, l) -> counted(s, l, "polarvoid", "Polarvoid", 5, "POLARVOID_BOOK"),
                 (s, l) -> counted(s, l, "bookworm_books", "Bookworm's Favorite Book", 5, "BOOKWORM_BOOK"),
                 (s, l) -> counted(s, l, "sack_pss", "Pocket Sack-in-a-Sack", 3, "POCKET_SACK_IN_A_SACK"),
-                // Schmuck
+                // jewelry
                 (s, l) -> cosmetic(s.tag().getStringOr("skin", ""), l, "Skin", options.ignoreHelmetSkins()),
                 (s, l) -> cosmetic(s.tag().getStringOr("dye_item", ""), l, "Dye", options.ignoreArmorDyes()),
                 this::rune,
-                // Veränderliches
+                // changeable things
                 this::abilityScrolls, this::boosters, this::drillUpgrades, this::rodUpgrades, this::gemSlotUnlock, this::gemstones, this::enchantments);
     }
 
-    // ------------------------------------------------------------------ Einstieg
+    // ------------------------------------------------------------------ Entry point
 
     public Result calculate(Subject s) {
         List<String> list = new ArrayList<>();
         double base = baseItem(s, list);
-        // Der Wert der Verzauberungen kommt in enchantments() dazu; ein Buch würde sonst doppelt zählen
+        // The value of the enchantments is added in enchantments(); a book would otherwise count twice
         double total = "ENCHANTED_BOOK".equals(s.rawId()) ? 0.0 : base;
         for (BiFunction<Subject, List<String>, Double> addition : additions) total += addition.apply(s, list);
         return new Result(total, base, list);
     }
 
-    // ------------------------------------------------------------------ Hilfen
+    // ------------------------------------------------------------------ Helpers
 
     private double price(String id) {
         Double p = env.price(id, options.source());
@@ -176,13 +176,13 @@ public final class EivCalculator {
         return "§7" + label + ": §e" + have + "§7/§e" + max + " " + EivFormat.coinsInBrackets(price, false);
     }
 
-    /** "§83x §rName" - oder nur "§rName" bei einem Stück */
+    /** "§83x §rName" - or only "§rName" for a single piece */
     private String numbered(String id, double amount) {
         String prefix = amount == 1.0 ? "" : "§8" + EivFormat.withSeparators(amount) + "x ";
         return prefix + "§r" + env.name(id);
     }
 
-    /** Eine Zeile mit Menge und Preis: "§83x §rName §7(§6150k§7)", bei Coins nur "§6150k coins" */
+    /** A line with amount and price: "§83x §rName §7(§6150k§7)", for coins only "§6150k coins" */
     private String priceName(String id, double amount, double pricePer) {
         double total = pricePer * amount;
         if (id.equals(COIN)) return EivFormat.coin(total, false) + " coins";
@@ -193,9 +193,9 @@ public final class EivCalculator {
     }
 
     /**
-     * Der Preis aller Posten und je Posten eine Zeile, die teuersten zuerst. Ein Posten ohne Preis (der Basar hat auf der gewählten Seite keinen Auftrag, das
-     * Auktionshaus und der NPC kennen ihn nicht) steht mit 0 da und damit ganz unten; bis 2.5.19 stand dort "Unknown price!" mit dem Sortierwert
-     * {@link Double#MAX_VALUE}, was die Zeile an die Spitze setzte. Die Reihenfolge unter mehreren Posten ohne Preis bleibt die der Eingabe (die Sortierung ist stabil).
+     * The price of all entries and one line per entry, the most expensive first. An entry without a price (the Bazaar has no order on the chosen side, the
+     * Auction House and the NPC do not know it) is listed with 0 and therefore at the very bottom; up to 2.5.19 it said "Unknown price!" there with the sort value
+     * {@link Double#MAX_VALUE}, which put the line at the top. The order among several entries without a price remains that of the input (the sort is stable).
      */
     private Named totalAndNames(Map<String, ? extends Number> items) {
         double total = 0.0;
@@ -225,7 +225,7 @@ public final class EivCalculator {
         return id != null && KUUDRA.matcher(id).matches();
     }
 
-    /** 1 ohne Vorsatz, 2 für HOT, 3 BURNING, 4 FIERY, 5 INFERNAL - oder 0, wenn es keine Kuudra-Rüstung ist */
+    /** 1 without prefix, 2 for HOT, 3 BURNING, 4 FIERY, 5 INFERNAL - or 0 if it is not Kuudra armor */
     static int kuudraTier(String id) {
         if (id == null) return 0;
         Matcher m = KUUDRA.matcher(id);
@@ -241,7 +241,7 @@ public final class EivCalculator {
         return id.substring(m.group("tier").length() + 1);
     }
 
-    // ------------------------------------------------------------------ Grundpreis
+    // ------------------------------------------------------------------ Base price
 
     private double baseItem(Subject s, List<String> list) {
         String id = removeKuudraTier(s.id());
@@ -260,15 +260,15 @@ public final class EivCalculator {
         return price;
     }
 
-    /** " LVL 100" aus "ENDERMITE;5+100" (ohne Stufe: leer) */
+    /** " LVL 100" from "ENDERMITE;5+100" (without level: empty) */
     private static String levelOf(String priceId) {
         int plus = priceId.indexOf('+');
         return plus < 0 ? "" : " LVL " + priceId.substring(plus + 1);
     }
 
-    // ------------------------------------------------------------------ Umschmiedung
+    // ------------------------------------------------------------------ Reforging
 
-    /** Die Seltenheit aus der letzten Zeile der Beschreibung ("LEGENDARY BOW", auch mit dem Zeichen eines Recombobulators davor), sonst null */
+    /** The rarity from the last line of the description ("LEGENDARY BOW", also with the symbol of a Recombobulator before it), otherwise null */
     static String rarityOf(List<String> lore) {
         for (int i = lore.size() - 1; i >= 0; i--) {
             String line = lore.get(i);
@@ -279,7 +279,7 @@ public final class EivCalculator {
         return null;
     }
 
-    /** Was das Anbringen kostet: Wer über Mythic steht, zählt als Legendary, und ein Recombobulator zählt eine Stufe ab; null, wenn die Tabelle die Stufe nicht kennt */
+    /** What applying costs: whatever is above Mythic counts as Legendary, and a Recombobulator counts one tier down; null if the table does not know the tier */
     private Long applyCost(Subject s, Map<String, Long> costs) {
         String rarity = rarityOf(s.lore());
         if (rarity == null) return null;
@@ -307,7 +307,7 @@ public final class EivCalculator {
         return stonePrice + apply;
     }
 
-    // ------------------------------------------------------------------ einmalige Zutaten
+    // ------------------------------------------------------------------ one-time ingredients
 
     private double recombobulator(Subject s, List<String> list) {
         return count(s.tag(), "rarity_upgrades") > 0 ? having(list, "Recombobulated", "RECOMBOBULATOR_3000") : 0.0;
@@ -367,7 +367,7 @@ public final class EivCalculator {
         return s.tag().getByte("free_will").orElse((byte) 0) == 1 ? having(list, "Free Will", "FREE_WILL") : 0.0;
     }
 
-    // ------------------------------------------------------------------ gezählte Zutaten
+    // ------------------------------------------------------------------ counted ingredients
 
     private double counted(Subject s, List<String> list, String key, String label, int max, String id) {
         int n = count(s.tag(), key);
@@ -422,7 +422,7 @@ public final class EivCalculator {
         return p;
     }
 
-    // ------------------------------------------------------------------ Sterne
+    // ------------------------------------------------------------------ Stars
 
     private static boolean isDungeonItem(Subject s) {
         for (String line : s.lore()) {
@@ -435,7 +435,7 @@ public final class EivCalculator {
         return count(tag, "upgrade_level");
     }
 
-    /** Die Sterne eines Dungeon-Gegenstands, sonst null */
+    /** The stars of a Dungeon item, otherwise null */
     private static Integer dungeonStars(Subject s) {
         if (!isDungeonItem(s)) return null;
         int stars = starCount(s.tag());
@@ -443,7 +443,7 @@ public final class EivCalculator {
         return stars == 0 ? null : stars;
     }
 
-    /** Alles, was die Sterne bis {@code totalStars} zusammen kosten; null, wenn die Tabelle keinen einzigen kennt */
+    /** Everything the stars up to {@code totalStars} cost together; null if the table does not know a single one */
     static Upgrade priceFor(Map<Integer, Upgrade> prices, int totalStars) {
         Upgrade sum = null;
         for (Map.Entry<Integer, Upgrade> tier : new TreeMap<>(prices).entrySet()) {
@@ -531,7 +531,7 @@ public final class EivCalculator {
         return named.total();
     }
 
-    // ------------------------------------------------------------------ Schmuck
+    // ------------------------------------------------------------------ Jewelry
 
     private double cosmetic(String id, List<String> list, String label, boolean ignore) {
         if (id.isBlank()) return 0.0;
@@ -551,7 +551,7 @@ public final class EivCalculator {
         return cosmetic(name.toUpperCase(Locale.ROOT) + "_RUNE;" + tier, list, "Rune", options.ignoreRunes());
     }
 
-    // ------------------------------------------------------------------ Veränderliches
+    // ------------------------------------------------------------------ Changeable things
 
     private double abilityScrolls(Subject s, List<String> list) {
         ListTag scrolls = s.tag().getListOrEmpty("ability_scroll");
@@ -600,7 +600,7 @@ public final class EivCalculator {
         return listed(list, "Rod upgrades", ids);
     }
 
-    /** Eine Gruppe mit Summe in der Überschrift und je Posten einer Zeile; ohne Posten keine Zeile */
+    /** A group with the total in the heading and one line per entry; without entries no line */
     private double listed(List<String> list, String label, List<String> ids) {
         if (ids.isEmpty()) return 0.0;
         Named named = totalAndNames(ids);
@@ -635,7 +635,7 @@ public final class EivCalculator {
                 try {
                     items.merge(parts[0], Integer.parseInt(parts[1]), Integer::sum);
                 } catch (NumberFormatException e) {
-                    // eine kaputte Zutat zählt nicht
+                    // a broken ingredient does not count
                 }
             }
             String[] split = slot.getKey().split("_");
@@ -658,7 +658,7 @@ public final class EivCalculator {
         return named.total();
     }
 
-    /** Die eingesetzten Edelsteine als Kennungen ("FINE_JASPER_GEM"), eine je Platz */
+    /** The inserted gemstones as IDs ("FINE_JASPER_GEM"), one per slot */
     static List<String> gemstoneIds(CompoundTag gems) {
         List<String> out = new ArrayList<>();
         for (String key : gems.keySet()) {
@@ -684,15 +684,15 @@ public final class EivCalculator {
         return listed(list, "Gemstones Applied", gemstoneIds(gems));
     }
 
-    // ------------------------------------------------------------------ Verzauberungen
+    // ------------------------------------------------------------------ Enchantments
 
-    /** Welche Gegenstände (Bücher und Abschluss-Stücke) in den Verzauberungen eines Gegenstands stecken, mit Anzahl */
+    /** Which items (books and ultimate pieces) are contained in the enchantments of an item, with count */
     Map<String, Integer> enchantmentItems(Map<String, Integer> enchantments, String internalName, ValueData data) {
         Map<String, Integer> items = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> enchantment : enchantments.entrySet()) {
             String rawName = enchantment.getKey();
             int rawLevel = enchantment.getValue();
-            // Wirksamkeit 1 bis 5 ist billig, 6 bis 10 sind Silex
+            // Efficiency 1 to 5 is cheap, 6 to 10 are Silex
             if (rawName.equals("efficiency")) continue;
 
             EivData.AlwaysActive always = data.alwaysActive().get(rawName);

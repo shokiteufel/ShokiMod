@@ -5,31 +5,31 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Die Meeresbewohner und die Zeile, mit der Hypixel ihren Fang meldet.
+ * The sea creatures and the line with which Hypixel reports their catch.
  *
- * Die Liste stammt aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh) -
- * dort steht sie in constants/SeaCreatures.kt, und sie ist der Teil, auf den es
- * ankommt: Jeder Fang hat seinen eigenen Satz, und ohne die gesammelten neunzig
- * Sätze erkennt eine Mod gar nichts. Übernommen wurden Name, Seltenheit, Satz und
- * die Angabe, ob der Fang selten ist; die Farben sind auf die Werte dieser Mod
- * gebracht.
+ * The list comes from Feesh by MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh) -
+ * there it is in constants/SeaCreatures.kt, and it is the part that
+ * matters: every catch has its own sentence, and without the collected ninety
+ * sentences a mod recognizes nothing at all. Name, rarity, sentence and
+ * the flag whether the catch is rare were taken over; the colors have been brought to the values of
+ * this mod.
  */
 public final class SeaCreatures {
 
     /**
-     * Ein Meeresbewohner.
+     * A sea creature.
      *
-     * @param rare ob er zu den seltenen zählt - nur die melden sich von selbst
+     * @param rare whether it counts as one of the rare ones - only those announce themselves
      */
     public record Creature(String name, String rarity, int colour, boolean rare, Pattern pattern) {
 
-        /** Kommt nur in der HP-Anzeige vor: wird nicht gefangen, hat also keinen Satz */
+        /** Only appears in the HP display: is not fished up, so has no sentence */
         public boolean hpOnly() {
             return pattern == NEVER;
         }
     }
 
-    /** Ein Satz, der nie passt - für die, die man nicht fängt */
+    /** A sentence that never matches - for those you do not fish up */
     private static final Pattern NEVER = Pattern.compile("(?!)");
 
     private static Creature neu(String name, String rarity, int colour, boolean rare, String regex) {
@@ -63,7 +63,7 @@ public final class SeaCreatures {
                     "^You\\'ve discovered a Guardian Defender of the sea\\.$"),
             neu("Deep Sea Protector", "EPIC", 0xAA00AA, false,
                     "^You have awoken the Deep Sea Protector, prepare for a battle\\!$"),
-            // Die zwei vom Hub: Wortlaut und Seltenheit aus Bildern des Users (Chat-Zeile und Bestiary-Karte, 8.12.2026)
+            // The two from the Hub: wording and rarity from the user's pictures (chat line and Bestiary card, 8.12.2026)
             neu("Outpost Protector", "EPIC", 0xAA00AA, false,
                     "^You have awoken the Outpost Protector, prepare for a battle\\!$"),
             neu("Hub Guardian", "LEGENDARY", 0xFFAA00, true,
@@ -227,18 +227,18 @@ public final class SeaCreatures {
     private SeaCreatures() {
     }
 
-    /** Alle, in der Reihenfolge der Liste */
+    /** All of them, in the order of the list */
     public static List<Creature> all() {
         return ALL;
     }
 
     /**
-     * Vier, die man nicht fängt, sondern nur sieht: Die Gefolgsleute des Lord Jawbus, das Laser-Totem
-     * des Wiki Tiki, Flipflopper und Seashine. Feesh führt sie in seiner HP-Anzeige, und so stehen sie
-     * hier auch - in der Liste der Anzeige, nicht im Alarm und nicht im Zähler.
+     * Four that you do not fish up but only see: the followers of Lord Jawbus, the Laser Totem
+     * of the Wiki Tiki, Flipflopper and Seashine. Feesh lists them in its HP display, and so they are
+     * here too - in the list of the display, not in the alert and not in the counter.
      *
-     * Die Seltenheit ist hier angenommen, nicht abgelesen: Sie entscheidet nur die Reihenfolge, wenn
-     * nach Seltenheit geordnet wird, und die vier stehen damit unter den Bossen.
+     * The rarity here is assumed, not read off: it only decides the order when
+     * sorting by rarity, and the four thus rank below the bosses.
      */
     private static final List<Creature> HP_ONLY = List.of(
             new Creature("Jawbus Follower", "EPIC", 0xFF5555, false, NEVER),
@@ -254,12 +254,12 @@ public final class SeaCreatures {
         WITH_HP_ONLY = List.copyOf(both);
     }
 
-    /** Alle und die vier, die nur in der HP-Anzeige stehen - was das Auswahlfenster zeigt */
+    /** All and the four that are only in the HP display - what the selection window shows */
     public static List<Creature> withHpOnly() {
         return WITH_HP_ONLY;
     }
 
-    /** Wie selten: 0 gewöhnlich bis 5 mythisch. Unbekannte zählen als gewöhnlich */
+    /** How rare: 0 common to 5 mythic. Unknown ones count as common */
     public static int rarityRank(String name) {
         if (name == null) return 0;
         for (Creature c : WITH_HP_ONLY) {
@@ -277,7 +277,7 @@ public final class SeaCreatures {
         return 0;
     }
 
-    /** Nur die seltenen - die, bei denen sich ein Alarm lohnt */
+    /** Only the rare ones - those for which an alert is worthwhile */
     public static List<Creature> rare() {
         List<Creature> out = new ArrayList<>();
         for (Creature c : ALL) {
@@ -286,7 +286,7 @@ public final class SeaCreatures {
         return out;
     }
 
-    /** Wer sich in dieser Chat-Zeile meldet, oder null */
+    /** Who announces itself in this chat line, or null */
     public static Creature caughtIn(String plain) {
         if (plain == null || plain.isEmpty()) return null;
         for (Creature c : ALL) {
@@ -295,11 +295,11 @@ public final class SeaCreatures {
         return null;
     }
 
-    /** Inseln und Gebiete mit eigenen Bewohnern: dort fangen die gewöhnlichen nicht */
+    /** Islands and areas with their own creatures: the common ones are not caught there */
     private static final java.util.Set<String> OWN_WATERS = java.util.Set.of(
             "Backwater Bayou", "Lotus Atoll", "Moonglade Marsh", "Torrhus Canyon", "Jerry's Workshop");
 
-    /** Name -> Gebiete, in denen es ihn gibt. Was hier fehlt, fängt man überall (siehe availableIn) */
+    /** Name -> areas in which it exists. What is missing here is caught everywhere (see availableIn) */
     private static final java.util.Map<String, java.util.Set<String>> REGIONAL = new java.util.HashMap<>();
 
     private static void region(String areas, String... names) {
@@ -307,15 +307,15 @@ public final class SeaCreatures {
         for (String name : names) REGIONAL.put(name, set);
     }
 
-    /** Die gewöhnlichen Bewohner: Wasser auf allen Inseln außer den eigenen Gebieten */
+    /** The common creatures: water on all islands except the areas with their own */
     private static final java.util.Set<String> BASIC = java.util.Set.of(
             "Squid", "Night Squid", "Sea Walker", "Sea Guardian", "Sea Witch", "Sea Archer",
             "Rider of the Deep", "Catfish", "Sea Leech", "Guardian Defender", "Deep Sea Protector",
             "Water Hydra", "Oasis Rabbit");
 
     static {
-        // Quelle: SkyBlock-Wiki (Sea Creatures). Feste, Hotspots und Köder-Fange (Carrot King,
-        // Agarimoo, Haie, Spooky, Frog Man ...) gibt es auf jeder Insel und stehen deshalb nicht hier
+        // Source: SkyBlock wiki (Sea Creatures). Festivals, hotspots and bait catches (Carrot King,
+        // Agarimoo, sharks, Spooky, Frog Man ...) exist on every island and are therefore not listed here
         region("Backwater Bayou", "Trash Gobbler", "Dumpster Diver", "Banshee", "Bayou Sludge", "Alligator", "Titanoboa");
         region("Lotus Atoll", "Atoll Croaker", "Lotus Guardian", "gorF", "Drowned Captain", "Puddle Jumper", "Frog Prince");
         region("Moonglade Marsh", "Bogged", "Wetwing", "Tadgang", "Ent", "The Loch Emperor", "Nessie", "Stridersurfer");
@@ -328,15 +328,15 @@ public final class SeaCreatures {
         region("Dwarven Mines|Abandoned Quarry", "Small Mithril Grubber", "Medium Mithril Grubber",
                 "Large Mithril Grubber", "Bloated Mithril Grubber");
         region("Mushroom Desert", "Oasis Sheep");
-        // Bestiary-Karte: "Island: Hub"
+        // Bestiary card: "Island: Hub"
         region("Hub", "Outpost Protector", "Hub Guardian");
     }
 
     /**
-     * Kann man diesen Bewohner im Gebiet fangen?
+     * Can this creature be caught in the area?
      *
-     * Bei unbekanntem Gebiet oder einem Namen ohne Eintrag: ja - lieber einen zu viel zeigen als
-     * einen verschweigen, den die Liste nur noch nicht kennt.
+     * For an unknown area or a name without an entry: yes - better to show one too many than to
+     * conceal one that the list just does not know yet.
      */
     public static boolean availableIn(String name, String area) {
         if (area == null || area.isBlank() || "Unknown".equals(area) || name == null) return true;
@@ -346,7 +346,7 @@ public final class SeaCreatures {
         return true;
     }
 
-    /** Der Eintrag zu einem Namen, oder null */
+    /** The entry for a name, or null */
     public static Creature byName(String name) {
         if (name == null) return null;
         for (Creature c : ALL) {

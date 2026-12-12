@@ -3,20 +3,20 @@ package com.shokiteufel.shokimod.data;
 import io.github.notenoughupdates.moulconfig.ChromaColour;
 
 /**
- * Farben als Text - in den Einstellungen und in den Banner-Designs.
+ * Colours as text - in the settings and in the banner designs.
  *
- * Der Farbwähler der Einstellungen (MoulConfig) schreibt "Tempo:Deckkraft:R:G:B", etwa "0:255:255:85:85". Ältere
- * Dateien und die Designs der Banner kennen nur sechs Hexstellen ("FF5555"). Beides wird gelesen. Geschrieben wird dort,
- * wo der Wähler die Farbe zeigt, sein Format - sonst könnte er den Wert nicht anzeigen.
+ * The colour picker of the settings (MoulConfig) writes "speed:opacity:R:G:B", for instance "0:255:255:85:85". Older
+ * files and the banner designs only know six hex digits ("FF5555"). Both are read. Where the picker shows the colour,
+ * its format is written - otherwise it could not display the value.
  *
- * Eine Deckkraft, die der Wähler mitschreibt, bleibt unbeachtet: Ein Umriss um einen Mob oder eine Linie hat sie nicht.
+ * An opacity that the picker writes along is ignored: an outline around a mob or a line does not have one.
  */
 public final class ColourText {
 
     private ColourText() {
     }
 
-    /** Die Farbe (RGB, ohne Deckkraft) aus Hexstellen oder dem Text des Wählers; leer oder unlesbar heißt: der Ersatz */
+    /** The colour (RGB, without opacity) from hex digits or the picker's text; empty or unreadable means: the fallback */
     @SuppressWarnings("deprecation")
     public static int rgb(String text, int fallback) {
         if (text == null) return fallback;
@@ -33,8 +33,8 @@ public final class ColourText {
     }
 
     /**
-     * Der Text des Wählers: fünf Zahlen mit Doppelpunkt, "Tempo:Deckkraft:R:G:B". Die Bibliothek liest Unsinn
-     * ohne Fehler zu einer Farbe, deshalb wird hier erst geprüft, was dasteht.
+     * The picker's text: five numbers with colons, "speed:opacity:R:G:B". The library reads nonsense
+     * into a colour without an error, so what is there gets checked here first.
      */
     @SuppressWarnings("deprecation")
     private static int pickerRgb(String text, int fallback) {
@@ -46,14 +46,14 @@ public final class ColourText {
             if (n[i] < 0) return fallback;
         }
         if (n[1] > 255 || n[2] > 255 || n[3] > 255 || n[4] > 255) return fallback;
-        // Ohne Tempo steht die Farbe fest; mit Tempo läuft sie durch den Regenbogen und wird gelesen, wie sie gerade ist
+        // Without speed the colour is fixed; with speed it cycles through the rainbow and is read as it is right now
         if (n[0] == 0) return (n[2] << 16) | (n[3] << 8) | n[4];
         return ChromaColour.specialToChromaRGB(text) & 0xFFFFFF;
     }
 
     /**
-     * Die Farbe mit Deckkraft (ARGB) aus dem Text des Wählers; die Deckkraft ist dort die zweite Zahl ("Tempo:Deckkraft:R:G:B"). Aus sechs
-     * Hexstellen wird eine volle Deckkraft; was nicht zu lesen ist, ergibt den Ersatz.
+     * The colour with opacity (ARGB) from the picker's text; the opacity is the second number there ("speed:opacity:R:G:B"). Six
+     * hex digits become full opacity; whatever cannot be read gives the fallback.
      */
     @SuppressWarnings("deprecation")
     public static int argb(String text, int fallbackArgb) {
@@ -75,26 +75,26 @@ public final class ColourText {
         }
     }
 
-    /** Der Text für den Wähler mit Deckkraft, ohne Tempo */
+    /** The text for the picker with opacity, without speed */
     @SuppressWarnings("deprecation")
     public static String ofArgb(int argb) {
         return ChromaColour.special(0, (argb >>> 24) & 0xFF, (argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF);
     }
 
-    /** Sechs Hexstellen, wie sie ein Banner-Design speichert */
+    /** Six hex digits, as a banner design stores them */
     public static String toHex(int rgb) {
         return String.format("%06X", rgb & 0xFFFFFF);
     }
 
-    /** Der Text für den Wähler, ohne Tempo und voll deckend */
+    /** The text for the picker, without speed and fully opaque */
     @SuppressWarnings("deprecation")
     public static String ofRgb(int rgb) {
         return ChromaColour.special(0, 255, (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
     }
 
     /**
-     * Was beim Laden in ein Feld mit Farbwähler gehört: Der Text des Wählers bleibt, ein alter Hexwert wird
-     * umgeschrieben, und was nicht zu lesen ist, wird durch den Ersatz ersetzt.
+     * What belongs in a field with a colour picker on loading: the picker's text stays, an old hex value is
+     * rewritten, and whatever cannot be read is replaced by the fallback.
      */
     public static String forPicker(String text, int fallbackRgb) {
         if (text != null && text.indexOf(':') >= 0) return text;

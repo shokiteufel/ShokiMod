@@ -1,12 +1,12 @@
 package com.shokiteufel.shokimod.data;
 
-/** Feste Zeichenketten von Hypixel und ein paar Vergleichshilfen. */
+/** Fixed strings from Hypixel and a few comparison helpers. */
 public class ModConstants {
 
-    // Ein Namensschild-Text, der schon fertig gefärbt ist und nicht als Zahl gelesen werden soll
+    // A name tag text that is already fully colored and should not be read as a number
     public static final String RAW_HEALTH_PREFIX = "RAW:";
 
-    // ---- Ortsbestimmung ----
+    // ---- Location detection ----
     public static final String GAME_TYPE_SKYBLOCK = "SKYBLOCK";
     public static final String MAP_SAFARI = "Safari";
     public static final String MAP_MOONGLADE_MARSH = "Moonglade Marsh";
@@ -15,11 +15,11 @@ public class ModConstants {
     public static final String MAP_GLACITE_MINESHAFTS = "Glacite Mineshafts";
     public static final String MAP_CRYSTAL_HOLLOWS = "Crystal Hollows";
 
-    // Zeilen der Tab-Liste, aus denen Gebiet und Server kommen
+    // Lines of the tab list from which area and server come
     public static final String TAB_AREA_PREFIX = "Area:";
     public static final String TAB_SERVER_PREFIX = "Server:";
 
-    // Titel der Seitenleiste, an dem SkyBlock zu erkennen ist
+    // Title of the sidebar by which SkyBlock can be recognized
     public static final String SIDEBAR_SKYBLOCK_TITLE = "SKYBLOCK";
 
     public static boolean containsIgnoreCase(String source, String target) {

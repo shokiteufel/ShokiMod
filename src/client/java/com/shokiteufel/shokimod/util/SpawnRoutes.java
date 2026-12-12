@@ -19,39 +19,39 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Abgelaufene Routen: eine Reihe von Punkten, die man der Reihe nach besucht.
+ * Walked routes: a series of points that are visited one after the other.
  *
- * Gedacht für die Runde in den Glacite Tunnels, mit der man Mineshafts spawnt - der
- * Weg ist immer derselbe, und wer ihn kennt, läuft ihn ab, statt zu suchen. Die
- * Punkte stammen nicht aus dieser Mod: Sie werden im Spiel abgelaufen und
- * aufgeschrieben, und wer eine bessere Runde hat, legt seine Datei daneben.
+ * Meant for the round in the Glacite Tunnels with which you spawn mineshafts - the
+ * path is always the same, and anyone who knows it walks it instead of searching. The
+ * points do not come from this mod: they are walked in the game and written
+ * down, and anyone who has a better round puts their file next to it.
  *
- * Gelesen werden zwei Formen, weil die Wegpunkt-Werkzeuge verschiedene schreiben:
- * eine blanke Liste von Punkten, oder ein Objekt mit Namen und einer Liste darin.
- * Ein Punkt braucht x, y und z; Farbe und Name darf er tragen, muss aber nicht.
+ * Two forms are read, because the waypoint tools write different ones:
+ * a bare list of points, or an object with a name and a list inside.
+ * A point needs x, y and z; it may carry a colour and a name, but does not have to.
  */
 public final class SpawnRoutes {
 
-    /** Die mitgelieferten Runden im Jar */
+    /** The rounds shipped in the jar */
     private static final String[][] BUNDLED = {
             {"/assets/shokimod/routes/glacite-spawn.json", "Glacite spawn"},
             {"/assets/shokimod/routes/coal-hollows.json", "Coal Hollows"},
     };
-    /** Wo eigene Runden liegen dürfen - eine Datei je Runde */
+    /** Where your own rounds may be placed - one file per round */
     private static final String FOLDER = "routes";
 
     /**
-     * Eine Runde: Name, Gebiete, Farbe und ihre Punkte in Reihenfolge.
+     * A round: name, areas, colour and its points in order.
      *
-     * Die Gebiete stehen so da, wie die Seitenleiste sie nennt - "Glacite Tunnels",
-     * "Dwarven Base Camp". Mehrere, weil eine Runde über eine Zonengrenze laufen
-     * kann: Die Spawn-Runde fängt im Basislager an und geht in die Tunnels.
+     * The areas are written the way the sidebar names them - "Glacite Tunnels",
+     * "Dwarven Base Camp". Several, because a round can run across a zone
+     * border: the spawn round starts in the base camp and goes into the tunnels.
      *
-     * Absichtlich die Zone und nicht die Insel: "Dwarven Mines" steht in beiden Zeilen
-     * und würde die Runde über die ganze Insel zeigen.
+     * Deliberately the zone and not the island: "Dwarven Mines" is in both lines
+     * and would show the round across the whole island.
      *
-     * Leer heißt "überall, wo ich in der Nähe bin" - die Notlösung für Dateien,
-     * die ohne Gebiet geschrieben wurden.
+     * Empty means "everywhere, as long as I am nearby" - the stopgap for files
+     * that were written without an area.
      */
     public record Route(String name, List<String> areas, int argb, List<BlockPos> points,
                         String setting, String world) {
@@ -62,13 +62,13 @@ public final class SpawnRoutes {
     private SpawnRoutes() {
     }
 
-    /** Alle bekannten Runden - die mitgelieferte und alles, was im Ordner liegt */
+    /** All known rounds - the shipped one and everything that is in the folder */
     public static List<Route> all() {
         if (routes == null) routes = load();
         return routes;
     }
 
-    /** Neu einlesen, etwa nachdem jemand eine Datei dazugelegt hat */
+    /** Read in again, for instance after somebody has added a file */
     public static void reload() {
         routes = null;
     }
@@ -111,13 +111,13 @@ public final class SpawnRoutes {
         return List.copyOf(found);
     }
 
-    /** Beide Formen: eine blanke Liste, oder ein Objekt mit "points" darin */
+    /** Both forms: a bare list, or an object with "points" inside */
     static Route parse(String fallbackName, JsonElement json) {
         JsonArray list;
         String name = fallbackName;
         List<String> areas = new ArrayList<>();
         int argb = 0xFF55FF55;
-        // Welcher Schalter die Runde einschaltet und in welcher Welt sie gilt (Area-Zeile der Tab-Liste)
+        // Which switch turns the round on and in which world it applies (Area line of the tab list)
         String setting = "spawn";
         String world = "";
 
@@ -131,7 +131,7 @@ public final class SpawnRoutes {
             if (object.has("name")) name = object.get("name").getAsString();
             if (object.has("setting")) setting = object.get("setting").getAsString();
             if (object.has("world")) world = object.get("world").getAsString();
-            // Beide Schreibweisen: ein Gebiet als Text, oder mehrere als Liste
+            // Both spellings: one area as a text, or several as a list
             if (object.has("area")) areas.add(object.get("area").getAsString());
             if (object.has("areas") && object.get("areas").isJsonArray()) {
                 for (JsonElement gebiet : object.getAsJsonArray("areas")) {
@@ -148,12 +148,12 @@ public final class SpawnRoutes {
             if (!element.isJsonObject()) continue;
             JsonObject point = element.getAsJsonObject();
             if (!point.has("x") || !point.has("y") || !point.has("z")) continue;
-            // Ein Punkt mit null-Koordinaten (so schreibt ihn mancher Exporter am Ende) zählt nicht
+            // A point with null coordinates (some exporters write one at the end) does not count
             if (point.get("x").isJsonNull() || point.get("y").isJsonNull() || point.get("z").isJsonNull()) continue;
 
             points.add(new BlockPos(point.get("x").getAsInt(), point.get("y").getAsInt(),
                     point.get("z").getAsInt()));
-            // Die Farbe des ersten Punktes gilt für die Runde: eine Runde, eine Farbe
+            // The colour of the first point applies to the round: one round, one colour
             if (!farbeGelesen && point.has("r") && point.has("g") && point.has("b")) {
                 argb = 0xFF000000
                         | (Math.round(point.get("r").getAsFloat() * 255) << 16)

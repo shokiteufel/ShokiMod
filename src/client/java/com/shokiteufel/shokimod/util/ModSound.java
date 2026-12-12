@@ -8,20 +8,20 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Jeder Ton, den die Mod über Minecrafts Tonsystem spielt, geht hier durch - und ist damit als "von ShokiMod" gekennzeichnet.
+ * Every sound the mod plays through Minecraft's sound system goes through here - and is thereby marked as "from ShokiMod".
  *
- * Anlass (28.11.2026): Das Fishing log zeigte, dass Hypixels Biss-Ton ein Notenblock-Pling ist ({@code minecraft:block.note_block.pling}, Tonhöhe 1.00, Lautstärke
- * 1.00). Die Mod spielt selbst Notenblock-Plings (Cocoon-Warnungen mit genau diesen Werten, Erinnerungen mit anderen), und alle Töne - auch die der Mod - laufen durch
- * dieselbe Stelle ({@code SoundManager.play}). Eine Funktion, die Töne erkennt oder leiser stellt, muss die eigenen auseinanderhalten können: Der Alarm aus dem
- * Biss-Ton darf nicht von einem eigenen Pling ausgelöst werden, und die Lautstärke-Einstellung darf die eigenen Töne nie verändern ("die Sounds, die von
- * ShokiMod kommen, sollen weiterhin abgespielt werden").
+ * Reason (28.11.2026): the fishing log showed that Hypixel's bite sound is a note block pling ({@code minecraft:block.note_block.pling}, pitch 1.00, volume
+ * 1.00). The mod itself plays note block plings (cocoon warnings with exactly these values, reminders with others), and all sounds - including the mod's - run through
+ * the same place ({@code SoundManager.play}). A feature that detects sounds or turns them down must be able to tell its own apart: the alert from the
+ * bite sound must not be triggered by a pling of our own, and the volume setting must never change our own sounds ("the sounds that come from
+ * ShokiMod should continue to be played").
  *
- * Die Kennzeichnung ist eine Marke am Faden, die nur während des Abspielens gilt - der Ton wird in demselben Aufruf gestartet, also sieht der Einsprung in
- * {@code SoundManager.play} sie ({@link #active()}). Die eigenen Audiodateien ({@link CustomSoundPlayer}) laufen über Javas Audio und nicht durch Minecrafts Tonsystem;
- * sie brauchen keine Marke.
+ * The marking is a mark on the thread that only applies during playback - the sound is started in the same call, so the injection into
+ * {@code SoundManager.play} sees it ({@link #active()}). Our own audio files ({@link CustomSoundPlayer}) run through Java's audio and not through Minecraft's sound system;
+ * they need no mark.
  *
- * Wer einen neuen Ton spielen will, nimmt {@link #play} oder {@link #playUi}; ein Test ({@code ModSoundSourceTest}) schlägt an, wenn irgendwo im Quelltext direkt
- * gespielt wird.
+ * Whoever wants to play a new sound uses {@link #play} or {@link #playUi}; a test ({@code ModSoundSourceTest}) fails if something is played directly
+ * anywhere in the source code.
  */
 public final class ModSound {
 
@@ -30,12 +30,12 @@ public final class ModSound {
     private ModSound() {
     }
 
-    /** Spielt gerade die Mod einen Ton (auf diesem Faden)? Für den Einsprung in {@code SoundManager.play} */
+    /** Is the mod currently playing a sound (on this thread)? For the injection into {@code SoundManager.play} */
     public static boolean active() {
         return DEPTH.get()[0] > 0;
     }
 
-    /** Führt die Aktion aus, während alles, was dabei klingt, als Ton der Mod gilt. Verschachtelt, und die Marke fällt auch bei einem Fehler wieder */
+    /** Runs the action while everything that sounds during it counts as a sound of the mod. Nestable, and the mark is also removed again on an error */
     public static void run(Runnable action) {
         int[] depth = DEPTH.get();
         depth[0]++;
@@ -46,25 +46,25 @@ public final class ModSound {
         }
     }
 
-    /** Ein Ton beim Spieler, wie {@code player.playSound(event, volume, pitch)} */
+    /** A sound at the player, like {@code player.playSound(event, volume, pitch)} */
     public static void play(LocalPlayer player, SoundEvent event, float volume, float pitch) {
         run(() -> player.playSound(event, volume, pitch));
     }
 
-    /** Ein Ton der Oberfläche (ohne Ort), wie {@code SimpleSoundInstance.forUI(event, pitch, volume)} */
+    /** A UI sound (without a location), like {@code SimpleSoundInstance.forUI(event, pitch, volume)} */
     public static void playUi(SoundEvent event, float pitch, float volume) {
         run(() -> Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, pitch, volume)));
     }
 
     /**
-     * Zusätzliche Kopien eines Tons, im selben Augenblick und am selben Ort, mit derselben Tonhöhe - um ihn lauter zu machen (Fishing > Pling louder by). Minecraft
-     * begrenzt einen einzelnen Ton auf 100 % (in {@code SoundEngine.calculateVolume} wird die Lautstärke des Tons vor der Kategorie auf 0 bis 1 geklemmt), eine
-     * höhere Zahl im Ton bringt also nichts; mehrere gleichzeitige Töne addieren sich dagegen.
+     * Additional copies of a sound, at the same moment and the same location, with the same pitch - to make it louder (Fishing > Pling louder by). Minecraft
+     * limits a single sound to 100 % (in {@code SoundEngine.calculateVolume} the volume of the sound is clamped to 0 to 1 before the category), so a
+     * higher number in the sound achieves nothing; several simultaneous sounds, however, add up.
      *
-     * @param original  der Ton, der gerade abgespielt wird (Ort, Quelle und Dämpfung werden von ihm übernommen)
-     * @param volume    seine Lautstärke
-     * @param pitch     seine Tonhöhe
-     * @param fractions je Kopie der Anteil der Lautstärke (1.0 = ganz so laut wie das Original)
+     * @param original  the sound that is currently being played (location, source and attenuation are taken from it)
+     * @param volume    its volume
+     * @param pitch     its pitch
+     * @param fractions per copy, the fraction of the volume (1.0 = just as loud as the original)
      */
     public static void playCopies(SoundInstance original, float volume, float pitch, float[] fractions) {
         if (original == null || fractions == null || fractions.length == 0) return;

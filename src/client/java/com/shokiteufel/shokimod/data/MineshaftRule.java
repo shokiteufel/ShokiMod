@@ -6,57 +6,57 @@ import com.shokiteufel.shokimod.scanner.MiningState;
 import java.util.List;
 
 /**
- * Wann ein Schacht die Mühe wert ist.
+ * When a mineshaft is worth the effort.
  *
- * Eine Zahl und zwei Haken, je Bauplan: ab wie vielen Leichen die Marker erscheinen,
- * und ob Umber und Tungsten dabei mitgezählt werden. Null heißt "ist mir egal" -
- * dann zeigt der Bauplan seine Stellen wie vorher.
+ * One number and two check boxes, per layout: from how many corpses on the markers appear,
+ * and whether Umber and Tungsten are counted. Zero means "I don't care" -
+ * then the layout shows its spots as before.
  *
- * Bis 1.7.8 standen hier vier Mindestzahlen und daneben ein Schalter "alle oder eine".
- * Das war eine Frage zu viel: Gefragt ist "ab zwei Lapis", nicht eine Matrix. Die
- * alten Zahlen bleiben als Felder stehen, damit eine bestehende Config einmal
- * übernommen werden kann - danach sind sie leer.
+ * Up to 1.7.8 there were four minimum numbers here and next to them an "all or one" switch.
+ * That was one question too many: what is asked is "from two Lapis on", not a matrix. The
+ * old numbers remain as fields so that an existing config can be taken over
+ * once - after that they are empty.
  *
- * Vanguard steht nicht mehr dabei: Es gibt ihn nur in einem Bauplan, und dort ist er
- * kein Kriterium, sondern der Grund, überhaupt hinzugehen.
+ * Vanguard is no longer listed: it exists in only one layout, and there it is
+ * not a criterion but the reason to go there at all.
  */
 public class MineshaftRule {
 
     /**
-     * Ab wie vielen Leichen die Marker erscheinen.
+     * From how many corpses on the markers appear.
      *
-     * Null heißt immer, minus eins heißt nie: Es gibt Baupläne, in denen man gar
-     * nicht ausminen will, und "nie" ist etwas anderes als "ab einer sehr hohen Zahl" -
-     * das wäre geraten und ginge bei einem vollen Schacht doch wieder an.
+     * Zero means always, minus one means never: there are layouts in which you do not want
+     * to mine out at all, and "never" is something different from "from a very high number on" -
+     * that would be guesswork and would come on again with a full mineshaft after all.
      */
     @Expose
     public int min = 0;
 
-    /** Dieser Wert in {@link #min} heißt: in diesem Bauplan nie */
+    /** This value in {@link #min} means: never in this layout */
     public static final int NEVER = -1;
     /**
-     * Mehr Leichen als das hat kein Schacht.
+     * No mineshaft has more corpses than this.
      *
-     * Vier ist die Obergrenze des Spiels, nicht der Mod - und sie gilt für alle
-     * Leichen zusammen. Ob Umber und Tungsten mitzählen, ändert also nur, was in
-     * die vier hineinzählt, nicht wie viele es sein können.
+     * Four is the upper limit of the game, not of the mod - and it applies to all
+     * corpses together. So whether Umber and Tungsten count only changes what counts
+     * into the four, not how many there can be.
      */
     public static final int MAX = 4;
 
-    /** Zählen Umber-Leichen mit? */
+    /** Do Umber corpses count? */
     @Expose
     public boolean withUmber = false;
 
-    /** Zählen Tungsten-Leichen mit? */
+    /** Do Tungsten corpses count? */
     @Expose
     public boolean withTungsten = false;
 
     /**
-     * Die vier Zahlen aus 1.7.7/1.7.8.
+     * The four numbers from 1.7.7/1.7.8.
      *
-     * Sie werden nur noch gelesen, einmal, beim Übernehmen der alten Config. Ihre
-     * Namen und Typen bleiben unverändert - eine Zahl, die plötzlich ein Haken ist,
-     * würde Gson beim Einlesen zerreißen und die ganze Config mitnehmen.
+     * They are only read once more, when taking over the old config. Their
+     * names and types stay unchanged - a number that suddenly is a check box
+     * would break Gson while reading and take the whole config down with it.
      */
     @Expose
     public int lapis = 0;
@@ -76,33 +76,33 @@ public class MineshaftRule {
         this.withTungsten = withTungsten;
     }
 
-    /** Steht überhaupt eine Bedingung drin? Eine leere Regel lässt alles durch */
+    /** Is there any condition in it at all? An empty rule lets everything through */
     public boolean empty() {
         return min == 0;
     }
 
-    /** Soll dieser Bauplan gar nichts zeigen? */
+    /** Should this layout show nothing at all? */
     public boolean never() {
         return min == NEVER;
     }
 
     /**
-     * Die alten vier Zahlen in die neue Form bringen.
+     * Bring the old four numbers into the new form.
      *
-     * Die Lapis-Zahl war die gemeinte Schwelle; stand dort nichts, nimmt die größte
-     * der anderen ihren Platz. Welche Sorten mitzählen, sagt, wo überhaupt eine Zahl
-     * stand. Vanguard fliegt dabei heraus - so war er nie gemeint.
+     * The Lapis number was the intended threshold; if there was nothing there, the largest
+     * of the others takes its place. Which kinds count is told by where there was a number
+     * at all. Vanguard is dropped in the process - it was never meant that way.
      *
-     * @return true, wenn etwas übernommen wurde
+     * @return true if something was taken over
      */
     /**
-     * Eine zu hohe Zahl auf das Mögliche zurückholen.
+     * Bring a too high number back to what is possible.
      *
-     * Bis 1.9.5 liess sich mit angehakten Sorten bis acht stellen - eine Zahl, die kein
-     * Schacht je erreicht, also zeigte die Regel nie etwas an. Wer sie stehen hat,
-     * bekommt die höchste sinnvolle.
+     * Up to 1.9.5 it was possible to set up to eight with kinds checked - a number that no
+     * mineshaft ever reaches, so the rule never showed anything. Whoever has it set
+     * gets the highest sensible one.
      *
-     * @return true, wenn etwas geändert wurde
+     * @return true if something was changed
      */
     public boolean clamp() {
         if (min <= MAX) return false;
@@ -121,10 +121,10 @@ public class MineshaftRule {
     }
 
     /**
-     * Passt der Schacht zu dieser Regel?
+     * Does the mineshaft match this rule?
      *
-     * Gezählt wird, was der Schacht insgesamt hat, nicht was noch offen ist: Die
-     * Frage ist, ob er sich lohnt, nicht wie weit man schon ist.
+     * What is counted is what the mineshaft has in total, not what is still open: the
+     * question is whether it is worth it, not how far you already are.
      */
     public boolean matches(List<MiningState.Corpse> corpses) {
         if (never()) return false;
@@ -145,12 +145,12 @@ public class MineshaftRule {
     }
 
     /**
-     * Eine Zeile für Menü und Chat: "3 corpses (Lapis + Umber)" oder "any".
+     * One line for menu and chat: "3 corpses (Lapis + Umber)" or "any".
      *
-     * Die Zahl ist eine Leichenzahl, keine Lapis-Zahl: Sind die Haken gesetzt, zählen
-     * Umber und Tungsten mit hinein. In Klammern steht deshalb, was mitgezählt wird -
-     * sonst liest man "3 Lapis" und wundert sich, warum zwei Lapis und eine Umber
-     * genügen.
+     * The number is a corpse count, not a Lapis count: if the check boxes are set, Umber
+     * and Tungsten count into it. That is why what is counted is shown in parentheses -
+     * otherwise you read "3 Lapis" and wonder why two Lapis and one Umber
+     * are enough.
      */
     public String describe() {
         if (never()) return "nothing here";

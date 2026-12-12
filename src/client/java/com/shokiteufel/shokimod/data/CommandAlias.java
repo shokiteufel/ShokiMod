@@ -9,47 +9,47 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Ein Alias: ein kurzer Befehl, der beim Abschicken durch einen längeren ersetzt wird - {@code /g} schickt {@code /warp garden}.
+ * An alias: a short command that is replaced by a longer one when sent - {@code /g} sends {@code /warp garden}.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, "Shortcuts" > "Command Shortcuts", {@code Shortcuts.modifyCommand}); dort steht im Fenster neben den Tasten eine Liste, in der
- * man einen Befehl zu einem anderen umbiegt ("/ga" -> "/warp garden"). Hier ist es der zweite Reiter des Fensters {@code /shoki shortcut}. Die Umsetzung ist eigene Arbeit:
- * Java, die Regel steht rein in {@link #rewrite}.
+ * Origin of the idea: Skyblocker (LGPL-3.0, "Shortcuts" > "Command Shortcuts", {@code Shortcuts.modifyCommand}); there, in the window next to the keys, is a list in which
+ * you redirect one command to another ("/ga" -> "/warp garden"). Here it is the second tab of the window {@code /shoki shortcut}. The implementation is our own work:
+ * Java, the rule is pure in {@link #rewrite}.
  *
- * <p>Die Regel: Ein Alias gilt für das erste Wort des Befehls (oder die ersten Wörter, wenn er aus mehreren besteht, wie {@code p a}); Groß und Klein sind egal,
- * ein Schrägstrich davor ist egal. <b>Was hinter dem Alias steht, wird an den Befehl gehängt:</b> mit {@code /pa} für {@code /p accept} wird aus {@code /pa Foo}
- * der Befehl {@code /p accept Foo}. Gilt mehr als ein Alias, gewinnt der längste. Es wird nur einmal ersetzt - ein Alias, dessen Ziel wieder ein Alias ist, gibt
- * keine Schleife, sondern bleibt beim ersten Schritt.
+ * <p>The rule: an alias applies to the first word of the command (or the first words, if it consists of several, like {@code p a}); upper and lower case do not matter,
+ * a leading slash does not matter. <b>Whatever follows the alias is appended to the command:</b> with {@code /pa} for {@code /p accept}, {@code /pa Foo}
+ * becomes the command {@code /p accept Foo}. If more than one alias applies, the longest wins. The replacement happens only once - an alias whose target is again an alias does not
+ * cause a loop, but stops at the first step.
  *
- * <p>Auf einem Alias kann mehr als ein Eintrag liegen, aber nur einer ist an (wie bei den Tasten): Wer den Haken bei einem setzt, nimmt ihn bei den anderen mit
- * demselben Alias heraus.
+ * <p>More than one entry can sit on one alias, but only one is on (as with the keys): anyone who ticks one unticks the others with
+ * the same alias along with it.
  */
 public class CommandAlias {
 
-    /** Leerraum jeder Art, auch das geschützte Leerzeichen */
+    /** Whitespace of any kind, including the non-breaking space */
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\\u00a0\\u202f]+");
 
-    /** Der kurze Befehl, wie man ihn tippt ({@code /g} oder {@code g}) */
+    /** The short command as you type it ({@code /g} or {@code g}) */
     @Expose
     public String alias = "";
 
-    /** Der Befehl, der stattdessen geschickt wird ({@code /warp garden}) */
+    /** The command that is sent instead ({@code /warp garden}) */
     @Expose
     public String command = "";
 
     @Expose
     public boolean enabled = true;
 
-    /** Noch nichts eingetragen: So ein Eintrag wird beim Schließen des Fensters verworfen */
+    /** Nothing entered yet: such an entry is discarded when the window is closed */
     public boolean isUntouched() {
         return key(alias).isEmpty() && target(command).isEmpty();
     }
 
-    /** Gilt dieser Eintrag gerade? Ohne Alias und ohne Ziel gibt es nichts zu ersetzen */
+    /** Does this entry currently apply? Without an alias and without a target there is nothing to replace */
     public boolean isActive() {
         return enabled && !key(alias).isEmpty() && !target(command).isEmpty();
     }
 
-    /** Das Alias, wie es verglichen wird: klein, ohne Schrägstrich davor, ein Leerzeichen zwischen den Wörtern; leer, wenn nichts da ist */
+    /** The alias as it is compared: lowercase, without a leading slash, one space between the words; empty if there is nothing */
     public static String key(String alias) {
         if (alias == null) return "";
         String text = WHITESPACE.matcher(alias).replaceAll(" ").trim();
@@ -57,7 +57,7 @@ public class CommandAlias {
         return text.toLowerCase(Locale.ROOT);
     }
 
-    /** Das Ziel, wie es geschickt wird: ohne Schrägstrich davor (die Mod schickt Befehle ohne), ein Leerzeichen zwischen den Wörtern, die Schreibweise bleibt */
+    /** The target as it is sent: without a leading slash (the mod sends commands without one), one space between the words, the spelling is kept */
     public static String target(String command) {
         if (command == null) return "";
         String text = WHITESPACE.matcher(command).replaceAll(" ").trim();
@@ -66,9 +66,9 @@ public class CommandAlias {
     }
 
     /**
-     * Macht diesen Eintrag zum einzigen angeschalteten mit seinem Alias.
+     * Makes this entry the only one switched on with its alias.
      *
-     * Gilt für jede Berührung, die den Eintrag an lassen oder anmachen will: der zuletzt angefasste gewinnt.
+     * Applies to every touch that wants to leave or switch the entry on: the one touched last wins.
      */
     public void takeOver(List<CommandAlias> all) {
         String mine = key(alias);
@@ -79,8 +79,8 @@ public class CommandAlias {
     }
 
     /**
-     * Nach dem Laden und beim Schließen des Fensters: leere Stellen werden Text, und bei gleichem Alias bleibt höchstens der erste angeschaltete Eintrag an.
-     * Eine von Hand bearbeitete Datei soll nicht zwei Befehle auf ein Alias legen.
+     * After loading and when closing the window: empty spots become text, and for the same alias at most the first switched-on entry stays on.
+     * A hand-edited file should not put two commands on one alias.
      */
     public static void normalize(List<CommandAlias> all) {
         all.removeIf(java.util.Objects::isNull);
@@ -95,11 +95,11 @@ public class CommandAlias {
     }
 
     /**
-     * Der Befehl, der wirklich geschickt wird.
+     * The command that is really sent.
      *
-     * @param aliases die Einträge; null oder leer heißt: nichts ersetzen
-     * @param command der Befehl, wie ihn der Spieler schickt, ohne Schrägstrich ({@code "g"}, {@code "pa Foo"})
-     * @return der ersetzte Befehl (ohne Schrägstrich), oder {@code command} selbst, wenn kein Alias passt
+     * @param aliases the entries; null or empty means: replace nothing
+     * @param command the command as the player sends it, without slash ({@code "g"}, {@code "pa Foo"})
+     * @return the replaced command (without slash), or {@code command} itself if no alias matches
      */
     public static String rewrite(List<CommandAlias> aliases, String command) {
         if (aliases == null || aliases.isEmpty() || command == null) return command;
@@ -113,7 +113,7 @@ public class CommandAlias {
         for (CommandAlias alias : aliases) {
             if (alias == null || !alias.isActive()) continue;
             String key = key(alias.alias);
-            // Ganze Wörter: "g" gilt für "g" und "g hallo", nicht für "gc" oder "guild"
+            // Whole words: "g" applies to "g" and "g hallo", not to "gc" or "guild"
             boolean matches = lower.equals(key) || lower.startsWith(key + " ");
             if (matches && key.length() > bestKey.length()) {
                 best = alias;

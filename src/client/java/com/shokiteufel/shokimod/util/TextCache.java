@@ -7,19 +7,19 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
 /**
- * Gemerkte Antworten für das, was die Oberfläche in jedem Bild fragt und selten ändert: wie breit ein Text ist, wie er ohne Farbcodes
- * aussieht, welche Teile eine Zelle hat, welches {@link Component} zu einer Zeichenkette gehört. Ein HUD-Element darf nur neu rechnen,
- * wenn sich an ihm etwas ändert - bei gleichem Text kommt hier dieselbe Antwort ohne neues Objekt zurück.
+ * Cached answers for what the interface asks in every frame and rarely changes: how wide a text is, what it looks like without colour
+ * codes, which parts a cell has, which {@link Component} belongs to a string. A HUD element may only recalculate
+ * when something about it changes - for the same text the same answer comes back here without a new object.
  *
- * <p>Nur für den Render-Thread (keine Sperren). Die Breiten gelten für die Schrift, mit der sie gemessen wurden; ein Wechsel der Schrift
- * (Neuladen der Ressourcen) leert alles, und sonst verfallen sie nach {@link #GUELTIG_NANOS}, damit nach einer Änderung der Schriftart
- * nichts dauerhaft falsch bleibt. Jede Tabelle ist begrenzt und wird bei Überlauf geleert (die nächsten Bilder füllen sie wieder).
+ * <p>Only for the render thread (no locks). The widths apply to the font with which they were measured; a change of font
+ * (reloading the resources) clears everything, and otherwise they expire after {@link #GUELTIG_NANOS}, so that after a change of the typeface
+ * nothing stays wrong permanently. Every table is bounded and is cleared on overflow (the next frames fill it again).
  */
 public final class TextCache {
 
     static final int GRENZE = 512;
     static final long GUELTIG_NANOS = 30_000_000_000L;
-    /** Die Uhr wird nur bei jeder 256. Anfrage gefragt, nicht bei jeder */
+    /** The clock is only asked on every 256th request, not on every one */
     private static final int UHR_MASKE = 255;
 
     private static final HashMap<String, Integer> BREITEN = new HashMap<>();
@@ -33,7 +33,7 @@ public final class TextCache {
     private TextCache() {
     }
 
-    /** Breite des Textes in Punkten, wie {@link Font#width(String)}, aber je Text nur einmal gemessen */
+    /** Width of the text in points, like {@link Font#width(String)}, but measured only once per text */
     public static int breite(Font font, String text) {
         if (text == null || text.isEmpty()) return 0;
         pruefen(font);
@@ -47,14 +47,14 @@ public final class TextCache {
     }
 
     /**
-     * Ein einfaches Component zu dieser Zeichenkette, je Zeichenkette nur einmal gebaut (gleiche Zeichenkette, gleiches Objekt). Es wird
-     * geteilt: wer es verändert (withStyle, append), muss {@link Component#literal} selbst rufen.
+     * A plain Component for this string, built only once per string (same string, same object). It is
+     * shared: anyone who modifies it (withStyle, append) has to call {@link Component#literal} themselves.
      */
     public static Component literal(String text) {
         return literal(text, null);
     }
 
-    /** Wie {@link #literal(String)}, in einer Formatierung (grau, gold, ...) - je Zeichenkette und Formatierung ein Objekt */
+    /** Like {@link #literal(String)}, in a formatting (gray, gold, ...) - one object per string and formatting */
     public static Component literal(String text, ChatFormatting format) {
         HashMap<String, Component> tabelle = TEXTE.computeIfAbsent(format, f -> new HashMap<>());
         Component c = tabelle.get(text);
@@ -66,7 +66,7 @@ public final class TextCache {
         return c;
     }
 
-    /** Wie {@link #stripColours}: der Text ohne Farbcodes (Ziffern, a-f, r), Schnitte wie fett bleiben stehen; je Text einmal gerechnet */
+    /** Like {@link #stripColours}: the text without colour codes (digits, a-f, r), styles such as bold stay; computed once per text */
     public static String ohneFarben(String text) {
         if (text == null) return "";
         if (text.indexOf('§') < 0) return text;
@@ -80,8 +80,8 @@ public final class TextCache {
     }
 
     /**
-     * Eine Tabellenzelle "Zahl|Anteil" in ihre zwei Teile zerlegt, je Zelle einmal; ohne Trenner gibt es {@code null}. Das Ergebnis darf nicht
-     * verändert werden.
+     * A table cell "number|share" split into its two parts, once per cell; without a separator the result is {@code null}. The result must not
+     * be modified.
      */
     public static String[] zelle(String zelle, char trenner) {
         int i = zelle.indexOf(trenner);
@@ -95,14 +95,14 @@ public final class TextCache {
         return teile;
     }
 
-    /** Wie viele Einträge gemerkt sind - für die Prüfung, dass die Tabellen begrenzt bleiben */
+    /** How many entries are cached - for checking that the tables stay bounded */
     static int groesse() {
         int n = BREITEN.size() + OHNE_FARBEN.size() + ZELLEN.size();
         for (HashMap<String, Component> t : TEXTE.values()) n += t.size();
         return n;
     }
 
-    /** Alles vergessen (Schriftwechsel, Test) */
+    /** Forget everything (font change, test) */
     public static void leeren() {
         BREITEN.clear();
         OHNE_FARBEN.clear();
@@ -127,8 +127,8 @@ public final class TextCache {
     }
 
     /**
-     * Farbcodes herausnehmen. Der Umriss wird mit derselben Zeichenkette gezeichnet wie die Schrift; bliebe ein Farbcode darin, wäre der Umriss
-     * dort hell statt dunkel. Formatierungscodes (fett, kursiv) bleiben stehen, weil sie die Breite ändern und der Umriss sonst verrutschte.
+     * Take out colour codes. The outline is drawn with the same string as the text; if a colour code stayed in it, the outline
+     * would be light there instead of dark. Formatting codes (bold, italic) stay, because they change the width and the outline would otherwise shift.
      */
     public static String stripColours(String text) {
         if (text == null) return "";

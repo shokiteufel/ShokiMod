@@ -9,32 +9,32 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Was ein Fund wert ist - und woher die Zahl stammt.
+ * What a find is worth - and where the number comes from.
  *
- * Zwei Listen, in dieser Reihenfolge: erst der Basar, dann das Auktionshaus.
- * Der Basar handelt Waren wie Enchanted Diamonds, Bücher oder Shards; das
- * Auktionshaus alles andere, vom Hyperion bis zum Pet. Wer in keiner steht, hat
- * keinen Wert - nicht "null Coins", sondern unbekannt.
+ * Two lists, in this order: first the Bazaar, then the Auction House.
+ * The Bazaar trades goods like Enchanted Diamonds, books or shards; the
+ * Auction House everything else, from the Hyperion to the pet. Whatever is in neither has
+ * no value - not "zero coins", but unknown.
  *
- * Im Basar gibt es zwei Preise: was der Sofortverkauf gerade zahlt, und was eine
- * Verkaufsorder bringt, wenn man auf den Käufer wartet. Beim Ghost Shard liegen
- * 3,5k und 9k dazwischen. Welcher zählt, darf man getrennt für Shards und für
- * alle anderen Waren wählen - Shards verkauft man anders als Enchanted Diamonds.
+ * In the Bazaar there are two prices: what instant sell currently pays, and what a
+ * sell order brings if you wait for the buyer. For the Ghost Shard there is a gap between
+ * 3.5k and 9k. Which one counts can be chosen separately for shards and for
+ * all other goods - shards are sold differently from Enchanted Diamonds.
  *
- * Reihenfolge und Quellen entsprechen Skysofts RareLootValueResolver (LGPL-3.0,
+ * Order and sources correspond to Skysoft's RareLootValueResolver (LGPL-3.0,
  * Akinsoft).
  */
 public final class ItemValue {
 
-    /** "ROUGH_RUBY_GEM", "FLAWED_JADE_GEM" - die beiden Stufen, deren Kurs nichts hergibt */
+    /** "ROUGH_RUBY_GEM", "FLAWED_JADE_GEM" - the two tiers whose rate is no good */
     private static final java.util.regex.Pattern LOW_GEM =
             java.util.regex.Pattern.compile("^(ROUGH|FLAWED)_([A-Z]+)_GEM$");
-    /** So viele Flawed sind ein Fine */
+    /** This many Flawed make one Fine */
     private static final double FLAWED_PER_FINE = 80.0;
-    /** Und so viele Rough - achtzig mal achtzig */
+    /** And this many Rough - eighty times eighty */
     private static final double ROUGH_PER_FINE = 80.0 * 80.0;
 
-    /** Welcher Basarpreis zählt */
+    /** Which Bazaar price counts */
     public enum PriceMode {
         INSTANT_SELL("Instant Sell"),
         SELL_ORDER("Sell Order");
@@ -52,31 +52,31 @@ public final class ItemValue {
     }
 
     /**
-     * Die Basarpreise einer Ware.
+     * The Bazaar prices of a product.
      *
-     * <p>{@code instantSell} ist, was der Sofortverkauf eines Stücks bringt: der höchste Kaufauftrag. Für eine Menge rechnet {@link #instantSellFor} durch die Aufträge von oben nach unten
-     * ({@link BazaarBook}). {@code sellOrder} ist das Mittel der Angebote aus quick_status. Die beiden Spitzen des Auftragsbuchs ({@code cheapestOffer}, {@code highestBid}) zählen für
-     * einen eigenen Auftrag: Dort geht es allein darum, wen man überbieten oder unterbieten muss.
+     * <p>{@code instantSell} is what instant selling one piece brings: the highest buy order. For a quantity, {@link #instantSellFor} calculates through the orders from top to bottom
+     * ({@link BazaarBook}). {@code sellOrder} is the average of the offers from quick_status. The two tops of the order book ({@code cheapestOffer}, {@code highestBid}) count for
+     * an order of your own: there it is solely about whom you have to outbid or undercut.
      */
     public record BazaarPrice(double instantSell, double sellOrder,
                               double cheapestOffer, double highestBid, BazaarBook bids, long weekSold) {
 
-        /** Ohne die Wochenmenge: dann ist unbekannt, ob in die Aufträge verkauft wird ({@link BuyOrderPrice}) */
+        /** Without the weekly volume: then it is unknown whether anything is sold into the orders ({@link BuyOrderPrice}) */
         public BazaarPrice(double instantSell, double sellOrder, double cheapestOffer, double highestBid, BazaarBook bids) {
             this(instantSell, sellOrder, cheapestOffer, highestBid, bids, -1L);
         }
 
-        /** Ohne die einzelnen Aufträge: eine Menge bringt dann je Stück dasselbe wie eines */
+        /** Without the individual orders: a quantity then brings the same per piece as a single one */
         public BazaarPrice(double instantSell, double sellOrder, double cheapestOffer, double highestBid) {
             this(instantSell, sellOrder, cheapestOffer, highestBid, null);
         }
 
-        /** Alte Form ohne Auftragsbuch: dann treten die Mittel an dessen Stelle */
+        /** Old form without an order book: then the averages take its place */
         public BazaarPrice(double instantSell, double sellOrder) {
             this(instantSell, sellOrder, sellOrder, instantSell);
         }
 
-        /** Was ein Stück im Mittel bringt, wenn man {@code amount} Stück sofort verkauft */
+        /** What one piece brings on average if you instant sell {@code amount} pieces */
         public double instantSellFor(long amount) {
             return bids == null ? instantSell : bids.perUnit(amount);
         }
@@ -86,7 +86,7 @@ public final class ItemValue {
         }
     }
 
-    /** Derselbe Endpunkt, den zehn Mods dieses Profils nutzen - schlüsselfrei */
+    /** The same endpoint that ten mods of this profile use - no key needed */
     public static final RemoteMap<BazaarPrice> BAZAAR = new RemoteMap<>(
             "bazaar prices",
             "https://api.hypixel.net/v2/skyblock/bazaar",
@@ -94,7 +94,7 @@ public final class ItemValue {
             10 * 60 * 1000L,
             ItemValue::parseBazaar);
 
-    /** Skyblockers Backend, in diesem Profil ohnehin schon in Gebrauch */
+    /** Skyblocker's backend, already in use in this profile anyway */
     public static final RemoteMap<Double> LOWEST_BIN = new RemoteMap<>(
             "lowest BIN prices",
             "https://hysky.de/api/auctions/lowestbins",
@@ -108,24 +108,24 @@ public final class ItemValue {
     }
 
     /**
-     * Wie ein Fund zu Geld gemacht wird - die Wahl des Profit-Trackers.
+     * How a find is turned into money - the choice of the profit tracker.
      *
-     * Eine eigene Aufzählung neben {@link PriceMode}, weil der NPC-Verkauf nur dort
-     * eine Rolle spielt: Enchanted Pumpkin steht in keinem Basar und in keiner
-     * Auktion, der Händler zahlt trotzdem. Die älteren Kästen sollen die dritte
-     * Wahl nicht in ihrem Ausklappmenü stehen haben, wo sie nichts ändern würde.
+     * A separate enum next to {@link PriceMode}, because NPC selling only plays a role
+     * there: Enchanted Pumpkin is in no Bazaar and no
+     * auction, the merchant pays anyway. The older boxes should not have the third
+     * choice in their dropdown menu, where it would change nothing.
      */
     public enum SellMode {
         INSTANT_SELL("Instant Sell"),
         SELL_ORDER("Sell Order"),
         NPC_SELL("NPC Sell"),
         /**
-         * Ein selbst eingetragener Preis.
+         * A price you entered yourself.
          *
-         * Wo weder Basar noch Auktionshaus etwas hergeben - oder wo man es besser
-         * weiß, weil man seine Ware ohnehin zu einem festen Kurs abgibt -, zählt
-         * die eigene Zahl. Sie steht je Item in der Liste unter /shoki profit; hier
-         * wird sie nicht aufgelöst, sondern vom Tracker vorher eingesetzt.
+         * Where neither Bazaar nor Auction House yields anything - or where you know
+         * better because you hand over your goods at a fixed rate anyway - your
+         * own number counts. It is listed per item under /shoki profit; here
+         * it is not resolved, but inserted beforehand by the tracker.
          */
         CUSTOM("Custom");
 
@@ -142,47 +142,47 @@ public final class ItemValue {
     }
 
     /**
-     * Was ein Stück bringt, nach der gewählten Art - oder -1, wenn es dazu keine Zahl gibt.
+     * What one piece brings according to the chosen mode - or -1 if there is no number for it.
      *
-     * Reihenfolge: erst die gewählte Art, dann der Reihe nach die anderen. Wer eine
-     * Verkaufsorder wählt, bekommt bei einer Ware ohne Angebot den Sofortverkauf,
-     * und wo der Basar gar nichts führt, das Auktionshaus oder den Händler. Ein
-     * Fund ohne jeden Preis bleibt ohne Wert - das ist etwas anderes als null Coins.
+     * Order: first the chosen mode, then the others one after another. Whoever chooses a
+     * sell order gets instant sell for a product without an offer,
+     * and where the Bazaar carries nothing at all, the Auction House or the merchant. A
+     * find without any price stays without a value - that is something different from zero coins.
      */
     /**
-     * Der Preis je Stück für die Zähler - bei den beiden untersten Edelstein-Stufen
-     * aus dem Fine-Preis gerechnet.
+     * The price per piece for the counters - for the two lowest gemstone tiers
+     * calculated from the Fine price.
      *
-     * Rough und Flawed sind auf dem Basar zu dünn gehandelt, um einen ehrlichen Kurs zu
-     * haben: Ein einzelnes Angebot verschiebt sie, und das passiert dort ständig. Beim
-     * Rough Sapphire standen 19,7 Coins im Sofortkauf, obwohl aus dem Fine-Preis 4,4
-     * folgen; beim Rough Ruby ging es in die andere Richtung, 0,5 statt 3,4. Fine wird
-     * dagegen in Mengen gehandelt, also kommt die Zahl von dort: 80 Flawed sind ein
-     * Fine, 6.400 Rough sind eines.
+     * Rough and Flawed are traded too thinly on the Bazaar to have an honest
+     * rate: a single offer moves them, and that happens there all the time. For
+     * Rough Sapphire, instant buy showed 19.7 coins although 4.4 follows from the Fine
+     * price; for Rough Ruby it went the other way, 0.5 instead of 3.4. Fine, on the
+     * other hand, is traded in volume, so the number comes from there: 80 Flawed are one
+     * Fine, 6,400 Rough are one.
      *
-     * Gilt für den Geld-Zähler und die Schacht-Bilanz. Wer selbst einen Preis
-     * eingetragen hat, behält ihn - der geht allem vor.
+     * Applies to the money counter and the mineshaft balance. Whoever has entered a price
+     * of their own keeps it - it takes precedence over everything.
      */
     public static double trackedUnitPrice(String itemId, SellMode mode) {
         return trackedUnitPrice(itemId, mode, 1);
     }
 
-    /** Wie {@link #trackedUnitPrice(String, SellMode)}, je Stück im Mittel für {@code amount} Stück ({@link BazaarPrice#instantSellFor}) */
+    /** Like {@link #trackedUnitPrice(String, SellMode)}, per piece on average for {@code amount} pieces ({@link BazaarPrice#instantSellFor}) */
     public static double trackedUnitPrice(String itemId, SellMode mode, long amount) {
         double ausFine = gemFromFine(itemId, mode, amount);
         if (ausFine > 0) return ausFine;
 
         double markt = unitPrice(SkyBlockItems.priceCandidates(itemId), mode, amount);
-        // Was George zahlt, bekommt man immer - ein Pet ist nie weniger wert
+        // What George pays you always get - a pet is never worth less
         return Math.max(markt, GeorgePrices.of(itemId));
     }
 
-    /** Rough und Flawed aus dem Fine-Preis, oder -1 wenn das keine solche Kennung ist (oder es keinen Fine-Preis gibt) */
+    /** Rough and Flawed from the Fine price, or -1 if that is not such an ID (or there is no Fine price) */
     public static double gemFromFine(String itemId, SellMode mode) {
         return gemFromFine(itemId, mode, 1);
     }
 
-    /** Wie {@link #gemFromFine(String, SellMode)} für {@code amount} Stück: Verkauft werden sie als Fine, also zählt der Preis für so viele Fine, wie darin stecken */
+    /** Like {@link #gemFromFine(String, SellMode)} for {@code amount} pieces: they are sold as Fine, so the price for as many Fine as they contain counts */
     public static double gemFromFine(String itemId, SellMode mode, long amount) {
         if (itemId == null) return -1;
         java.util.regex.Matcher m = LOW_GEM.matcher(itemId);
@@ -194,8 +194,8 @@ public final class ItemValue {
     }
 
     /**
-     * Rein: Was ein Stück Rough oder Flawed wert ist, wenn ein Fine {@code finePrice} kostet: bei Rough ein Sechstausendvierhundertstel, bei Flawed ein Achtzigstel. -1 bei jeder
-     * anderen Kennung (auch Fine selbst) und bei einem Fine-Preis ohne Zahl.
+     * Pure: what one piece of Rough or Flawed is worth if a Fine costs {@code finePrice}: for Rough one six-thousand-four-hundredth, for Flawed one eightieth. -1 for any
+     * other ID (including Fine itself) and for a Fine price without a number.
      */
     public static double gemPerUnit(String itemId, double finePrice) {
         if (itemId == null || !(finePrice > 0)) return -1;
@@ -205,16 +205,16 @@ public final class ItemValue {
         return finePrice / teiler;
     }
 
-    /** "ROUGH_RUBY_GEM", "FLAWED_JADE_GEM", "FINE_TOPAZ_GEM" - die drei Stufen, die im Edelstein-Sack liegen */
+    /** "ROUGH_RUBY_GEM", "FLAWED_JADE_GEM", "FINE_TOPAZ_GEM" - the three tiers that sit in the gemstone sack */
     private static final java.util.regex.Pattern SACK_GEM = java.util.regex.Pattern.compile("^(ROUGH|FLAWED|FINE)_([A-Z]+)_GEM$");
-    /** "Rough Ruby Gemstone", "Fine Topaz Gemstone": der Anzeigename, wenn das Stück keine Kennung trägt */
+    /** "Rough Ruby Gemstone", "Fine Topaz Gemstone": the display name if the piece carries no ID */
     private static final java.util.regex.Pattern SACK_GEM_NAME = java.util.regex.Pattern.compile("^(?:Rough|Flawed|Fine) ([A-Za-z]+) Gemstones?$");
-    /** So viele Rough sind ein Fine (achtzig mal achtzig), als ganze Zahl */
+    /** This many Rough make one Fine (eighty times eighty), as a whole number */
     public static final long ROUGH_PER_FINE_COUNT = 6400L;
 
     /**
-     * Rein: Die Fine-Kennung zu einem Edelstein der Stufen Rough, Flawed oder Fine ("ROUGH_RUBY_GEM" -> "FINE_RUBY_GEM"), nach der Kennung, ersatzweise nach dem Anzeigenamen ("Rough Ruby
-     * Gemstone"); null bei allem anderen (auch bei Flawless und Perfect, die nicht im Sack liegen).
+     * Pure: the Fine ID for a gemstone of the tiers Rough, Flawed or Fine ("ROUGH_RUBY_GEM" -> "FINE_RUBY_GEM"), by the ID, alternatively by the display name ("Rough Ruby
+     * Gemstone"); null for everything else (also for Flawless and Perfect, which do not sit in the sack).
      */
     public static String fineGemId(String itemId, String displayName) {
         if (itemId != null) {
@@ -228,7 +228,7 @@ public final class ItemValue {
         return null;
     }
 
-    /** Rein: Der Anzeigename zu einer Fine-Kennung: "FINE_AMETHYST_GEM" -> "Fine Amethyst Gemstone"; null, wenn es keine Fine-Kennung ist */
+    /** Pure: the display name for a Fine ID: "FINE_AMETHYST_GEM" -> "Fine Amethyst Gemstone"; null if it is not a Fine ID */
     public static String fineGemName(String fineId) {
         if (fineId == null) return null;
         java.util.regex.Matcher m = SACK_GEM.matcher(fineId);
@@ -237,7 +237,7 @@ public final class ItemValue {
         return "Fine " + type.charAt(0) + type.substring(1).toLowerCase(java.util.Locale.ROOT) + " Gemstone";
     }
 
-    /** Rein: Wie viele ganze Fine in einer Rough-Gesamtzahl stecken - wie Hypixel beim Verkaufen ("Sell Sacks Now"): 128.261.961 Rough sind 20.040 Fine */
+    /** Pure: how many whole Fine are contained in a Rough total - like Hypixel when selling ("Sell Sacks Now"): 128,261,961 Rough are 20,040 Fine */
     public static long fineCountOfRough(long roughTotal) {
         return roughTotal <= 0 ? 0L : roughTotal / ROUGH_PER_FINE_COUNT;
     }
@@ -246,7 +246,7 @@ public final class ItemValue {
         return unitPrice(candidates, mode, 1);
     }
 
-    /** Wie {@link #unitPrice(List, SellMode)}, je Stück im Mittel für {@code amount} Stück: Beim Sofortverkauf reicht der höchste Auftrag nur für seine Menge */
+    /** Like {@link #unitPrice(List, SellMode)}, per piece on average for {@code amount} pieces: with instant sell the highest order only covers its quantity */
     public static double unitPrice(List<String> candidates, SellMode mode, long amount) {
         if (candidates == null || candidates.isEmpty()) return -1;
         SellMode chosen = mode == null ? SellMode.INSTANT_SELL : mode;
@@ -255,8 +255,8 @@ public final class ItemValue {
             if (candidate == null || candidate.isBlank()) continue;
             String itemId = candidate.trim();
 
-            // Ein eigener Preis wird vom Tracker eingesetzt, bevor er hier landet.
-            // Kommt die Wahl trotzdem an, ist keiner eingetragen: dann gilt der Markt
+            // A custom price is inserted by the tracker before it ends up here.
+            // If the choice arrives anyway, none has been entered: then the market applies
             if (chosen == SellMode.NPC_SELL) {
                 double npc = ItemNames.npcSellPrice(itemId);
                 if (npc > 0) return npc;
@@ -278,7 +278,7 @@ public final class ItemValue {
         return -1;
     }
 
-    /** Ein aufgelöster Wert: Coins für den ganzen Stapel, und welche Kennung getroffen hat */
+    /** A resolved value: coins for the whole stack, and which ID matched */
     public record Value(double coins, String itemId, Source source) {
     }
 
@@ -287,14 +287,14 @@ public final class ItemValue {
         BAZAAR_SELL_ORDER,
         LOWEST_BIN,
         NPC_SELL,
-        /** Der Preis, den der Spieler selbst eingetragen hat - er geht allen anderen vor */
+        /** The price the player entered themselves - it takes precedence over all others */
         CUSTOM
     }
 
     /**
-     * Rein: Die Kennung aus den Shard-Daten zu einer aus dem Namen geratenen ({@code SHARD_BOGGED} -> {@code SHARD_SEA_ARCHER}), oder null - wenn die Daten den Namen nicht kennen oder der
-     * Basar die Kennung nicht führt. Der Name ist der Teil nach {@code SHARD_}; die Daten gleichen ihn ohne Groß und Klein, Leerzeichen und Unterstriche ab (siehe
-     * {@link ShardProfitData#normalize}), "END_STONE_PROTECTOR" und "Endstone Protector" sind dort derselbe.
+     * Pure: the ID from the shard data for one guessed from the name ({@code SHARD_BOGGED} -> {@code SHARD_SEA_ARCHER}), or null - if the data does not know the name or the
+     * Bazaar does not carry the ID. The name is the part after {@code SHARD_}; the data compares it ignoring upper and lower case, spaces and underscores (see
+     * {@link ShardProfitData#normalize}), "END_STONE_PROTECTOR" and "Endstone Protector" are the same there.
      */
     static String shardIdFromData(String guessed, java.util.function.UnaryOperator<String> idOfName, java.util.function.Predicate<String> onBazaar) {
         if (guessed == null || !guessed.startsWith(SHARD_PREFIX) || guessed.length() <= SHARD_PREFIX.length()) return null;
@@ -302,24 +302,24 @@ public final class ItemValue {
         return known != null && !known.isEmpty() && onBazaar.test(known) ? known : null;
     }
 
-    /** Einmal aufgelöste Shard-Kennungen, damit der Abgleich nicht bei jedem Fang läuft */
+    /** Shard IDs that have been resolved once, so that the comparison does not run on every catch */
     private static final Map<String, String> shardAliases = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
-     * Die Kennung, unter der der Basar einen Shard wirklich führt.
+     * The ID under which the Bazaar really carries a shard.
      *
-     * Der Chat sagt "Wither Spectre", der Basar schreibt SHARD_WITHER_SPECTER. Aus dem
-     * Namen lässt sich das nicht raten - aber die Produktliste des Basars kennt alle
-     * 320 Shards. Gibt es die geratene Kennung dort nicht, gewinnt das Produkt mit
-     * dem kleinsten Buchstabenabstand, sofern der höchstens zwei beträgt. Ohne
-     * Treffer bleibt es bei der geratenen Kennung.
+     * The chat says "Wither Spectre", the Bazaar writes SHARD_WITHER_SPECTER. This cannot
+     * be guessed from the name - but the Bazaar's product list knows all
+     * 320 shards. If the guessed ID does not exist there, the product with
+     * the smallest letter distance wins, provided it is at most two. Without
+     * a match the guessed ID remains.
      */
     public static String canonicalShard(String guessed) {
         if (guessed == null || !guessed.startsWith(SHARD_PREFIX)) return guessed;
         if (BAZAAR.get(guessed) != null) return guessed;
 
-        // Erst die Shard-Daten: Sie wissen, wie der Basar einen Shard wirklich führt, auch wenn der Name sich geändert hat (Bogged ist dort SHARD_SEA_ARCHER, Loch Emperor SHARD_SEA_EMPEROR) -
-        // das lässt sich aus dem Namen nicht raten, und der Buchstabenabstand unten findet es nicht. Nicht gemerkt: Die Daten können später kommen
+        // First the shard data: it knows how the Bazaar really carries a shard, even if the name has changed (Bogged is SHARD_SEA_ARCHER there, Loch Emperor SHARD_SEA_EMPEROR) -
+        // that cannot be guessed from the name, and the letter distance below does not find it. Not remembered: the data may arrive later
         String fromData = shardIdFromData(guessed, ShardProfitData::bazaarIdOfName, id -> BAZAAR.get(id) != null);
         if (fromData != null) return fromData;
 
@@ -342,7 +342,7 @@ public final class ItemValue {
         return best;
     }
 
-    /** Levenshtein mit Abbruch, sobald der Abstand die Schranke erreicht */
+    /** Levenshtein with early abort as soon as the distance reaches the limit */
     private static int editDistance(String a, String b, int limit) {
         int[] previous = new int[b.length() + 1];
         int[] current = new int[b.length() + 1];
@@ -363,27 +363,27 @@ public final class ItemValue {
         return previous[b.length()];
     }
 
-    /** Alle Listen nachladen, bevor der erste Fund sie braucht */
+    /** Load all lists ahead of time, before the first find needs them */
     public static void prefetch() {
         BAZAAR.prefetch();
         LOWEST_BIN.prefetch();
         ItemNames.prefetch();
     }
 
-    /** Eine Zeile je Liste für den Diagnosebericht */
+    /** One line per list for the diagnostic report */
     public static List<String> statusLines() {
         return List.of(BAZAAR.status(), LOWEST_BIN.status(), ItemNames.FEED.status());
     }
 
     /**
-     * Der Wert des ersten Kandidaten, den eine der Listen kennt.
+     * The value of the first candidate that one of the lists knows.
      *
-     * Aus einer Chatzeile lassen sich oft mehrere Kennungen ableiten - ein Buch
-     * "Wise V" kann ENCHANTMENT_WISE_5 oder ENCHANTMENT_ULTIMATE_WISE_5 sein.
-     * Genommen wird der erste, für den es einen Preis gibt. Keiner: null.
+     * Several IDs can often be derived from a chat line - a book
+     * "Wise V" can be ENCHANTMENT_WISE_5 or ENCHANTMENT_ULTIMATE_WISE_5.
+     * The first one for which there is a price is taken. None: null.
      *
-     * @param shardMode welcher Basarpreis für SHARD_-Waren zählt
-     * @param otherMode welcher Basarpreis für alle anderen Waren zählt
+     * @param shardMode which Bazaar price counts for SHARD_ products
+     * @param otherMode which Bazaar price counts for all other products
      */
     public static Value resolve(List<String> candidates, int amount, PriceMode shardMode, PriceMode otherMode) {
         if (candidates == null) return null;
@@ -395,8 +395,8 @@ public final class ItemValue {
             if (itemId.isEmpty()) continue;
 
             Value markt = marketValue(itemId, multiplier, shardMode, otherMode);
-            // Was George für ein Pet zahlt, ist der Boden: Steht im Auktionshaus gerade
-            // weniger, ist das Pet trotzdem so viel wert - man gibt es eben bei ihm ab
+            // What George pays for a pet is the floor: if the Auction House currently shows
+            // less, the pet is still worth that much - you just hand it in to him
             double george = GeorgePrices.of(itemId) * multiplier;
             if (george > 0 && (markt == null || george > markt.coins())) {
                 return new Value(george, itemId, Source.NPC_SELL);
@@ -406,15 +406,15 @@ public final class ItemValue {
         return null;
     }
 
-    /** Der Wert aus Basar, Auktionshaus oder beim Händler - ohne den Pet-Boden */
+    /** The value from Bazaar, Auction House or the merchant - without the pet floor */
     private static Value marketValue(String itemId, int multiplier, PriceMode shardMode, PriceMode otherMode) {
         BazaarPrice bazaar = freshOrStored(itemId);
         if (bazaar != null) {
             PriceMode mode = itemId.startsWith(SHARD_PREFIX) ? shardMode : otherMode;
             if (mode == null) mode = PriceMode.INSTANT_SELL;
             double price = bazaar.pick(mode, multiplier);
-            // Eine Ware ohne Order auf der gewählten Seite fällt auf die andere zurück,
-            // bevor sie als unbekannt gilt
+            // A product without an order on the chosen side falls back to the other one
+            // before it counts as unknown
             if (price <= 0) price = bazaar.pick(mode == PriceMode.SELL_ORDER ? PriceMode.INSTANT_SELL : PriceMode.SELL_ORDER, multiplier);
             if (price > 0) {
                 Source source = mode == PriceMode.SELL_ORDER ? Source.BAZAAR_SELL_ORDER : Source.BAZAAR_INSTANT_SELL;
@@ -425,11 +425,11 @@ public final class ItemValue {
         Double bin = LOWEST_BIN.get(itemId);
         if (bin != null && bin > 0) return new Value(bin * multiplier, itemId, Source.LOWEST_BIN);
 
-        // Zuletzt der Händler - genau wie in unitPrice, wo der Kasten seine Zahlen
-        // holt. Ohne diese Zeile sah der Alarm Waren, die es weder im Basar noch in
-        // einer Auktion gibt, als wertlos an und schwieg: Ein Old Leather Boot steht
-        // in keiner Auktion, bringt beim Händler aber 100k - und war damit für den
-        // Kasten sechsstellig und für den Alarm nichts
+        // The merchant last - just like in unitPrice, where the box gets its
+        // numbers. Without this line the alert regarded goods that exist neither in the Bazaar nor
+        // in an auction as worthless and stayed silent: an Old Leather Boot is in
+        // no auction, but brings 100k at the merchant - and was therefore six figures for the
+        // box and nothing for the alert
         double npc = ItemNames.npcSellPrice(itemId);
         if (npc > 0) return new Value(npc * multiplier, itemId, Source.NPC_SELL);
 
@@ -437,31 +437,31 @@ public final class ItemValue {
     }
 
     /**
-     * Der Bazaar-Preis einer Ware - lieber der frische als der gespeicherte.
+     * The Bazaar price of a product - rather the fresh one than the stored one.
      *
-     * Liegt ein direkt bei Hypixel geholter Stand vor, zählt der: Er ist Sekunden
-     * alt statt bis zu zehn Minuten. So bekommen alle Funktionen die schnelleren
-     * Zahlen mit, ohne dass jede einzeln danach fragen müsste - der Rare Loot, der
-     * Profit Tracker, die Handwerksrezepte.
+     * If there is data fetched directly from Hypixel, it counts: it is seconds
+     * old instead of up to ten minutes. This way all features get the faster
+     * numbers without each one having to ask for them individually - rare loot, the
+     * profit tracker, the crafting recipes.
      *
-     * <p>Geholt wird dadurch nichts zusätzlich. {@link BazaarLive} läuft nur,
-     * solange eines der Profit-Fenster offen ist; was hier ankommt, ist ein
-     * Nebenprodukt davon. Fehlt es, gilt der gespeicherte Stand weiter - eine Zahl
-     * von vor zehn Minuten ist besser als keine.
+     * <p>Nothing extra is fetched because of this. {@link BazaarLive} only runs
+     * while one of the profit windows is open; what arrives here is a
+     * by-product of that. If it is missing, the stored data still applies - a number
+     * from ten minutes ago is better than none.
      */
     public static BazaarPrice bazaarPrice(String itemId) {
         return freshOrStored(itemId);
     }
 
     /**
-     * Was ein Stück im Sofortkauf kostet: das günstigste Angebot des Basars ({@code buy_summary}); wo keines steht, der Mittelwert der Angebote. -1, wenn der Basar die Ware
-     * nicht führt oder keine Zahl hat.
+     * What one piece costs with instant buy: the cheapest offer in the Bazaar ({@code buy_summary}); where there is none, the average of the offers. -1 if the Bazaar
+     * does not carry the product or has no number.
      */
     public static double instantBuyPrice(String itemId) {
         return instantBuyOf(freshOrStored(itemId));
     }
 
-    /** Rein: das günstigste Angebot eines Basarpreises, oder -1 ohne Preis */
+    /** Pure: the cheapest offer of a Bazaar price, or -1 without a price */
     static double instantBuyOf(BazaarPrice price) {
         return price != null && price.cheapestOffer() > 0 ? price.cheapestOffer() : -1;
     }
@@ -469,31 +469,31 @@ public final class ItemValue {
     private static BazaarPrice freshOrStored(String itemId) {
         long[] live = BazaarLive.priceOf(itemId);
         if (live != null && (live[0] > 0 || live[1] > 0)) {
-            // live[0] ist der Sofortkauf, live[1] der Sofortverkauf. Was eine Sell
-            // Order einbringt, ist derselbe Betrag wie ein Sofortkauf - dasselbe
-            // offene Angebot, von der anderen Seite gesehen
+            // live[0] is instant buy, live[1] instant sell. What a sell
+            // order brings in is the same amount as an instant buy - the same
+            // open offer, seen from the other side
             return combine(live, BazaarLive.cheapestOfferExact(itemId), BazaarLive.highestBidExact(itemId), BazaarLive.bidsOf(itemId));
         }
         return BAZAAR.get(itemId);
     }
 
     /**
-     * Der Preis aus einem frisch geholten Stand: Sofortkauf ({@code live[0]}), Sofortverkauf ({@code live[1]}) und die Spitzen des
-     * Auftragsbuchs, ungerundet, wo es sie gibt. Bis 2.4.16 standen an Stelle der Spitzen die Mittel - ein Auftrag knapp über dem billigsten
-     * Angebot galt dann nicht als überboten, solange das Mittel darüber lag.
+     * The price from freshly fetched data: instant buy ({@code live[0]}), instant sell ({@code live[1]}) and the tops of the
+     * order book, unrounded, where they exist. Up to 2.4.16 the averages stood in place of the tops - an order just above the cheapest
+     * offer then did not count as outbid as long as the average was above it.
      */
     static BazaarPrice combine(long[] live, double offerExact, double bidExact) {
         return combine(live, offerExact, bidExact, null);
     }
 
-    /** Wie {@link #combine(long[], double, double)}; mit den einzelnen Aufträgen kommt der Sofortverkauf ungerundet aus ihnen */
+    /** Like {@link #combine(long[], double, double)}; with the individual orders, instant sell comes unrounded from them */
     static BazaarPrice combine(long[] live, double offerExact, double bidExact, BazaarBook bids) {
         double offer = offerExact > 0 ? offerExact : live[0];
         double bid = bidExact > 0 ? bidExact : live[1];
         return new BazaarPrice(bids == null ? live[1] : bids.top(), live[0], offer, bid, bids, live.length > 2 ? live[2] : -1L);
     }
 
-    /** Der oberste Eintrag einer Seite des Auftragsbuchs, sonst der Rückfallwert */
+    /** The topmost entry of one side of the order book, otherwise the fallback value */
     private static double ersterPreis(JsonObject product, String seite, double rueckfall) {
         com.google.gson.JsonArray liste = product.getAsJsonArray(seite);
         if (liste == null || liste.isEmpty() || !liste.get(0).isJsonObject()) return rueckfall;
@@ -504,8 +504,8 @@ public final class ItemValue {
     }
 
     /**
-     * Die Antwort der Basar-Schnittstelle: Der Sofortverkauf kommt aus den Kaufaufträgen ({@code sell_summary}, siehe {@link BazaarBook}); {@code quick_status.sellPrice} steht nur ein,
-     * wo keine geliefert werden. {@code quick_status.buyPrice} bringt eine Verkaufsorder - so nennt es auch Skysofts Tooltip "Bazaar Sell Order".
+     * The response of the Bazaar API: instant sell comes from the buy orders ({@code sell_summary}, see {@link BazaarBook}); {@code quick_status.sellPrice} only steps in
+     * where none are delivered. {@code quick_status.buyPrice} is what a sell order brings - that is also what Skysoft's tooltip "Bazaar Sell Order" calls it.
      */
     static Map<String, BazaarPrice> parseBazaar(JsonObject root) {
         Map<String, BazaarPrice> out = new HashMap<>();
@@ -525,13 +525,13 @@ public final class ItemValue {
             double sellOrder = status.has("buyPrice") ? status.get("buyPrice").getAsDouble() : 0;
             BazaarBook bids = BazaarBook.read(product, average);
             double instantSell = bids == null ? average : bids.top();
-            // Die Spitzen des Auftragsbuchs. Die Namen sind aus Sicht des Spielers
-            // gewählt: buy_summary sind die Angebote, aus denen man kauft,
-            // sell_summary die Aufträge, in die man verkauft
+            // The tops of the order book. The names are chosen from the player's point of view:
+            // buy_summary are the offers you buy from,
+            // sell_summary the orders you sell into
             double guenstigstes = ersterPreis(product, "buy_summary", sellOrder);
             double hoechster = ersterPreis(product, "sell_summary", instantSell);
             if (instantSell > 0 || sellOrder > 0) {
-                // In sieben Tagen in die Kaufaufträge verkauft: sagt, ob ein Auftrag überhaupt bedient wird
+                // Sold into the buy orders in seven days: tells whether an order gets served at all
                 long weekSold = status.has("sellMovingWeek") ? status.get("sellMovingWeek").getAsLong() : -1L;
                 out.put(id, new BazaarPrice(instantSell, sellOrder, guenstigstes, hoechster, bids, weekSold));
             }
@@ -540,10 +540,10 @@ public final class ItemValue {
     }
 
     /**
-     * Eine flache Karte: Kennung auf Preis, 4.800 Einträge.
+     * A flat map: ID to price, 4,800 entries.
      *
-     * Skyblocker liest dieselbe Antwort in eine Object2IntMap; mehr Struktur hat
-     * sie nicht. Alles, was keine Zahl ist, wird übergangen.
+     * Skyblocker reads the same response into an Object2IntMap; it has no
+     * more structure than that. Everything that is not a number is skipped.
      */
     private static Map<String, Double> parseLowestBins(JsonObject root) {
         Map<String, Double> out = new HashMap<>();
@@ -557,7 +557,7 @@ public final class ItemValue {
         return out;
     }
 
-    /** 1234567 wird zu "1.2m" - lesbar statt genau, so wie Hypixel es schreibt */
+    /** 1234567 becomes "1.2m" - readable rather than exact, the way Hypixel writes it */
     public static String format(double coins) {
         double abs = Math.abs(coins);
         if (abs >= 1_000_000_000d) return trim(coins / 1_000_000_000d) + "b";
@@ -572,10 +572,10 @@ public final class ItemValue {
     }
 
     /**
-     * "5M", "500k", "1.2B", "1,000,000" oder eine blanke Zahl.
+     * "5M", "500k", "1.2B", "1,000,000" or a plain number.
      *
-     * Dieselbe Schreibweise, die Hypixel selbst verwendet - wer eine Schwelle
-     * eintippt, soll sie nicht in Nullen ausschreiben müssen. Ungültig: 0.
+     * The same notation that Hypixel itself uses - whoever types in a
+     * threshold should not have to write it out in zeros. Invalid: 0.
      */
     public static double parseAmount(String text) {
         if (text == null) return 0;

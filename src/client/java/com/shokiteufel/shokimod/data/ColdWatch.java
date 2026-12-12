@@ -5,35 +5,35 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Kälte aus der Seitenleiste - und die Frage, ob jetzt gewarnt wird.
+ * The cold from the sidebar - and the question of whether to warn now.
  *
- * In den kalten Gebieten (Glacite Tunnels, Mineshaft) schreibt Hypixel eine Zeile in die Seitenleiste:
- * "Cold: -45" mit einer Schneeflocke dahinter, der Wert mit Minuszeichen. Bei 100 erfriert man. Die Zeile ist
- * nur dort da, wo Kälte gilt, und verschwindet, sobald sie abgebaut ist (Lagerfeuer, Tod, Gebietswechsel).
+ * In the cold areas (Glacite Tunnels, Mineshaft) Hypixel writes a line into the sidebar:
+ * "Cold: -45" with a snowflake after it, the value with a minus sign. At 100 you freeze to death. The line is
+ * only there where cold applies, and disappears as soon as it has worn off (campfire, death, change of area).
  *
- * Hier steht nur die Rechnung, ohne Spiel dahinter - so lässt sie sich ohne Spiel prüfen. Gewarnt wird einmal,
- * wenn der Wert die Schwelle erreicht; erst wenn er wieder darunter gefallen ist oder die Zeile kurz fehlt,
- * kann es noch einmal kommen. Ist der Wert beim ersten Lesen schon zu hoch (Schalter eben angemacht, Welt
- * betreten), wird sofort gewarnt: Anders als beim Boss-Spawn ist das hier keine Ausgangslage, sondern Gefahr.
+ * Only the calculation is here, without the game behind it - so it can be tested without the game. The warning comes once,
+ * when the value reaches the threshold; only when it has dropped below it again or the line is briefly missing
+ * can it come once more. If the value is already too high on the first reading (switch just turned on, world
+ * entered), the warning comes immediately: unlike with the boss spawn, this is not a starting situation but danger.
  */
 public final class ColdWatch {
 
     /**
-     * "Cold: -45" mit oder ohne Schneeflocke dahinter. Das Zeichen wird nicht verlangt: SkyHanni vermerkt, dass
-     * Hypixel an dieser Stelle noch das alte benutzt - und was Hypixel hier einmal ändert, soll die Warnung
-     * nicht stumm machen. Das Minuszeichen darf auch das echte (U+2212) sein.
+     * "Cold: -45" with or without a snowflake after it. The character is not required: SkyHanni notes that
+     * Hypixel still uses the old one in this place - and whatever Hypixel changes here one day should not
+     * silence the warning. The minus sign may also be the real one (U+2212).
      */
     private static final Pattern LINE = Pattern.compile("^Cold:\\s*[-\\u2212]?(?<cold>\\d+)");
 
-    /** So viele Lesungen ohne die Zeile, bis sie als abgebaut gilt - eine Sekunde bei vier Lesungen je Sekunde */
+    /** This many readings without the line until it counts as worn off - one second at four readings per second */
     static final int ABSENT_READS = 4;
 
     private boolean armed = true;
     private int absent = 0;
 
     /**
-     * Die Kälte aus den Zeilen der Seitenleiste (ohne Farbcodes), oder -1, wenn keine Zeile da ist.
-     * Der Wert ist die Stärke, ohne Vorzeichen.
+     * The cold from the lines of the sidebar (without colour codes), or -1 if there is no line.
+     * The value is the magnitude, without a sign.
      */
     public static int read(List<String> plainLines) {
         if (plainLines == null) return -1;
@@ -51,15 +51,15 @@ public final class ColdWatch {
     }
 
     /**
-     * Eine Lesung einspeisen.
+     * Feed in one reading.
      *
-     * @param cold      der gelesene Wert, oder -1 wenn die Zeile fehlt
-     * @param threshold ab diesem Wert wird gewarnt (der Wert selbst zählt schon)
-     * @return wahr genau dann, wenn jetzt gewarnt werden soll
+     * @param cold      the value read, or -1 if the line is missing
+     * @param threshold the warning comes from this value on (the value itself already counts)
+     * @return true exactly when a warning should be given now
      */
     public boolean feed(int cold, int threshold) {
         if (cold < 0) {
-            // Die Seitenleiste baut sich Zeile für Zeile neu - eine kurze Lücke ist noch kein Ende
+            // The sidebar rebuilds itself line by line - a short gap is not yet an end
             if (++absent >= ABSENT_READS) armed = true;
             return false;
         }
@@ -73,7 +73,7 @@ public final class ColdWatch {
         return true;
     }
 
-    /** Eine neue Welt oder ein abgeschalteter Schalter vergisst, dass schon gewarnt wurde */
+    /** A new world or a switched-off toggle forgets that a warning has already been given */
     public void reset() {
         armed = true;
         absent = 0;

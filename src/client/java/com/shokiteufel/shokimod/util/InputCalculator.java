@@ -7,22 +7,22 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
- * Der Rechner hinter UI & Visuals > Input Calculator: rechnet, was man in ein Zahlenschild von SkyBlock tippt (Gebot, Basar-Preis, Menge). Rein: keine Minecraft-Typen.
+ * The calculator behind UI & Visuals > Input Calculator: calculates what you type into a SkyBlock number sign (bid, Bazaar price, amount). Pure: no Minecraft types.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code Calculator}). Von dort stammen das Verhalten (unter der Eingabe steht in Grün
- * "Eingabe = Ergebnis" mit Tausenderpunkten, ein Fehler steht in Rot; beim Fertigmachen des Schildes ersetzt das Ergebnis die Rechnung; Mengen werden auf ganze Zahlen
- * gerundet, Preise auf zwei Nachkommastellen) und die Schreibweise k, m, b für Tausend, Million, Milliarde. Die Umsetzung ist eigene Arbeit: ein kleiner Parser mit
- * Rangfolge (Potenz vor Punkt vor Strich, Klammern, ein Vorzeichen vor einer Zahl), ohne Funktionen und ohne Konstanten; Skyblocker kennt dazu sqrt, log, sin und mehr.
+ * Origin of the idea: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code Calculator}). From there come the behavior (below the input, in green, is
+ * "input = result" with thousands separator dots, an error is shown in red; when the sign is finished the result replaces the calculation; amounts are rounded to whole
+ * numbers, prices to two decimal places) and the notation k, m, b for thousand, million, billion. The implementation is original work: a small parser with
+ * precedence (power before multiplication/division before addition/subtraction, parentheses, one sign in front of a number), without functions and without constants; Skyblocker additionally knows sqrt, log, sin and more.
  *
- * <p>Zeichen: Zahlen (mit Punkt als Komma, nie mit Komma oder Unterstrich), {@code + - * / % ^}, Klammern, Leerzeichen zwischen den Teilen; ein {@code k}, {@code m},
- * {@code b} oder {@code t} direkt hinter einer Zahl (Tausend, Million, Milliarde, Billion). Groß und klein ist gleich.
+ * <p>Characters: numbers (with a dot as the decimal point, never with a comma or underscore), {@code + - * / % ^}, parentheses, spaces between the parts; a {@code k}, {@code m},
+ * {@code b} or {@code t} directly after a number (thousand, million, billion, trillion). Upper and lower case are the same.
  */
 public final class InputCalculator {
 
-    /** Die Zeile eines Schildes hat Platz für so viele Zeichen */
+    /** A line of a sign has room for this many characters */
     public static final int SIGN_LINE_LENGTH = 15;
 
-    /** Das Ergebnis einer Rechnung: eine Zahl, oder ein Fehler mit Text, oder "nichts eingegeben" (weder noch) */
+    /** The result of a calculation: a number, or an error with text, or "nothing entered" (neither) */
     public record Result(boolean ok, double value, String error) {
 
         static Result of(double value) {
@@ -33,7 +33,7 @@ public final class InputCalculator {
             return new Result(false, 0d, error);
         }
 
-        /** Es wurde nichts eingegeben: kein Ergebnis und kein Fehler */
+        /** Nothing was entered: no result and no error */
         public boolean isEmpty() {
             return !ok && error == null;
         }
@@ -50,7 +50,7 @@ public final class InputCalculator {
         }
     }
 
-    /** Rechnet die Eingabe aus. Leer (oder nur Leerzeichen): {@link Result#isEmpty()}. Ein Fehler hat einen kurzen englischen Text */
+    /** Evaluates the input. Empty (or only spaces): {@link Result#isEmpty()}. An error has a short English text */
     public static Result evaluate(String input) {
         if (input == null || input.isBlank()) return EMPTY;
         Parser parser = new Parser(input);
@@ -63,13 +63,13 @@ public final class InputCalculator {
         }
     }
 
-    /** Die Zahl mit Tausenderkommas und bis zu zwei Nachkommastellen: {@code 45,656,445,465}, {@code 1,500.5} */
+    /** The number with thousands commas and up to two decimal places: {@code 45,656,445,465}, {@code 1,500.5} */
     public static String format(double value) {
         DecimalFormat format = new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.US));
         return format.format(value == 0d ? 0d : value);
     }
 
-    /** Steht eine Rechnung da (ein Zeichen für eine Rechenart oder eine Klammer), und nicht nur eine Zahl, auch eine mit k, m, b? Ein Minus vorn gehört zur Zahl */
+    /** Is there a calculation (a character for an arithmetic operation or a parenthesis), and not just a number, even one with k, m, b? A minus at the front belongs to the number */
     public static boolean isExpression(String input) {
         if (input == null) return false;
         String text = input.trim();
@@ -82,9 +82,9 @@ public final class InputCalculator {
     }
 
     /**
-     * Was beim Fertigmachen des Schildes in die erste Zeile kommt: bei einer Rechnung ihr Ergebnis (Menge: ganze Zahl; Preis: bis zu zwei Nachkommastellen), sonst das, was
-     * dastand - auch bei einem Fehler, einem negativen oder einem Ergebnis, das nicht in eine Zeile passt ({@value #SIGN_LINE_LENGTH} Zeichen). Eine Zahl mit k oder m
-     * bleibt, wie sie ist: Das versteht Hypixel selbst.
+     * What goes into the first line when the sign is finished: for a calculation its result (amount: whole number; price: up to two decimal places), otherwise what
+     * was there - also in case of an error, a negative result or one that does not fit into a line ({@value #SIGN_LINE_LENGTH} characters). A number with k or m
+     * stays as it is: Hypixel understands that itself.
      */
     public static String replacement(String input, boolean price) {
         if (input == null || !isExpression(input)) return input;
@@ -101,7 +101,7 @@ public final class InputCalculator {
     private static final class Parser {
         private final String text;
         private int pos = 0;
-        /** Wie viele Klammern gerade offen sind: Eine schließende Klammer mitten in einer Rechnung ("()") ist eine leere Rechnung, keine überzählige Klammer */
+        /** How many parentheses are currently open: a closing parenthesis in the middle of a calculation ("()") is an empty calculation, not a surplus parenthesis */
         private int depth = 0;
 
         Parser(String text) {
@@ -115,7 +115,7 @@ public final class InputCalculator {
             return value;
         }
 
-        /** Hinter einer vollständigen Rechnung steht noch etwas: eine Klammer zu viel, ein falsches Zeichen, oder eine Zahl ohne Rechenzeichen davor */
+        /** Something else follows a complete calculation: one parenthesis too many, a wrong character, or a number without an operator in front of it */
         private CalcException leftover(char c) {
             if (c == ')') return new CalcException("Unbalanced parenthesis");
             if (c == ',' || c == '_') return new CalcException("Invalid number (use a dot for decimals, no separators)");
@@ -136,7 +136,7 @@ public final class InputCalculator {
             return false;
         }
 
-        /** Strich: Summe und Unterschied, von links nach rechts */
+        /** Additive: sum and difference, from left to right */
         private double parseSum() throws CalcException {
             double value = parseProduct();
             while (true) {
@@ -146,7 +146,7 @@ public final class InputCalculator {
             }
         }
 
-        /** Punkt: Mal, Geteilt, Rest, von links nach rechts */
+        /** Multiplicative: times, divided, remainder, from left to right */
         private double parseProduct() throws CalcException {
             double value = parseSigned();
             while (true) {
@@ -166,14 +166,14 @@ public final class InputCalculator {
             }
         }
 
-        /** Ein Vorzeichen vor der Potenz: {@code -2^2} ist minus vier */
+        /** A sign in front of the power: {@code -2^2} is minus four */
         private double parseSigned() throws CalcException {
             if (take('-')) return -parseSigned();
             if (take('+')) return parseSigned();
             return parsePower();
         }
 
-        /** Potenz: von rechts nach links ({@code 2^3^2} ist 2 hoch 9); der Hochwert darf ein Vorzeichen haben */
+        /** Power: from right to left ({@code 2^3^2} is 2 to the 9th); the exponent may have a sign */
         private double parsePower() throws CalcException {
             double base = parseAtom();
             if (take('^')) return Math.pow(base, parseSigned());

@@ -7,17 +7,17 @@ import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
 /**
- * Die Preise für NPC Shop Values ({@link ShopValue}): Basar, sonst die niedrigste BIN - nie der Preis beim NPC, ein Stück, das nur ein NPC abnimmt, hat hier keinen Wert.
+ * The prices for NPC Shop Values ({@link ShopValue}): Bazaar, otherwise the lowest BIN - never the price at the NPC, an item that only an NPC buys has no value here.
  *
- * Basar: je nach Wahl der Sofortverkauf (was man jetzt bekommt) oder die Verkaufsorder; fehlt die gewählte Seite, gilt die andere. Die Listen holt {@link ItemValue}
- * ohnehin, hier wird nur gelesen.
+ * Bazaar: depending on the choice the instant sell (what you get now) or the sell order; if the chosen side is missing, the other one applies. The lists are fetched by {@link ItemValue}
+ * anyway, here they are only read.
  */
 public final class ShopPrices implements ShopValue.Prices {
 
     private final boolean sellOffer;
     private final boolean includeAuction;
 
-    /** Mit den Preisen der Auktion als Rückfall (wie bisher): NPC Shop Values und die anderen Nutzer */
+    /** With the auction prices as fallback (as before): NPC Shop Values and the other users */
     public ShopPrices(boolean sellOffer) {
         this(sellOffer, true);
     }
@@ -28,23 +28,23 @@ public final class ShopPrices implements ShopValue.Prices {
     }
 
     /**
-     * Die Preise für Sack value und Sack overview: Der Rückfall auf die niedrigste BIN der Auktion gilt nur, wenn "Auction House prices" an ist (von Haus aus aus). Meldung des Users (4.12.,
-     * Bild des Bait Sack: "50,990x Whale Bait 12b - warum? sieht falsch aus"): Whale Bait hat keinen Basarkurs, und die niedrigste BIN (235.000 je Stück, eine einzelne Auktion; der Rohcraftpreis
-     * liegt bei etwa 6.000) machte 12 Milliarden daraus.
+     * The prices for Sack value and Sack overview: the fallback to the auction's lowest BIN only applies when "Auction House prices" is on (off by default). Report from the user (Dec 4,
+     * screenshot of the Bait Sack: "50,990x Whale Bait 12b - why? looks wrong"): Whale Bait has no Bazaar rate, and the lowest BIN (235,000 each, a single auction; the raw craft price
+     * is around 6,000) turned it into 12 billion.
      */
     public static ShopPrices forSacks(boolean sellOffer) {
         return new ShopPrices(sellOffer, com.shokiteufel.shokimod.data.ModConfig.INSTANCE.inventory.sacks.sackValue.auctionPrices);
     }
 
     /**
-     * Rein: Der Preis aus Basar und Auktion: der Basar zuerst (die gewählte Seite, fehlt sie, die andere), ohne Basarpreis die niedrigste BIN - nur wenn {@code includeAuction} es erlaubt.
-     * -1, wenn nichts gilt.
+     * Pure: the price from Bazaar and auction: the Bazaar first (the chosen side, if missing, the other), without a Bazaar price the lowest BIN - only if {@code includeAuction} allows it.
+     * -1 if nothing applies.
      */
     static double pick(boolean sellOffer, boolean includeAuction, BazaarPrice bazaar, Double bin) {
         return pick(sellOffer, includeAuction, bazaar, bin, 1);
     }
 
-    /** Wie {@link #pick(boolean, boolean, BazaarPrice, Double)}; der Sofortverkauf zählt je Stück im Mittel für {@code amount} Stück */
+    /** Like {@link #pick(boolean, boolean, BazaarPrice, Double)}; the instant sell counts per item as the average over {@code amount} items */
     static double pick(boolean sellOffer, boolean includeAuction, BazaarPrice bazaar, Double bin, long amount) {
         if (bazaar != null) {
             double chosen = sellOffer ? bazaar.sellOrder() : bazaar.instantSellFor(amount);
@@ -64,23 +64,23 @@ public final class ShopPrices implements ShopValue.Prices {
     @Override
     public double valueOfStack(List<String> candidates, long amount) {
         ItemValue.SellMode mode = sellOffer ? ItemValue.SellMode.SELL_ORDER : ItemValue.SellMode.INSTANT_SELL;
-        // Rough und Flawed Edelsteine: aus dem Fine-Preis, wie im Profit Tracker (seit 2.9.14). Ihr eigener Kurs ist zu dünn gehandelt - ein Rough Sapphire stand mit 19,7 Coins
-        // im Sofortkauf, obwohl aus dem Fine-Preis 4,4 folgen -, und Hypixels "Sell Sacks Now" rechnet die Edelsteine als Fine
+        // Rough and Flawed gemstones: from the Fine price, as in the Profit Tracker (since 2.9.14). Their own rate is too thinly traded - a Rough Sapphire stood at 19.7 coins
+        // for instant buy, although 4.4 follows from the Fine price -, and Hypixel's "Sell Sacks Now" counts the gemstones as Fine
         return priceAcross(candidates, includeAuction, sellOffer, ItemValue::bazaarPrice, ItemValue.LOWEST_BIN::get, id -> ItemValue.gemFromFine(id, mode, amount), amount);
     }
 
     /**
-     * Rein: Der Preis über alle Kennungen eines Gegenstands. Erst zählen der Basar und die Edelsteine aus dem Fine-Preis, und zwar über ALLE Kennungen; erst wenn keine einen Basarpreis hat,
-     * kommt - falls erlaubt - die niedrigste BIN, wieder in der Reihenfolge der Kennungen. Bis 2.10.10 stand die BIN der ersten Kennung vor dem Basar der zweiten: Im Bait Sack trägt das Item
-     * "Whale Bait" die Kennung COMMON_HOOK (eine Auktion zu 235.000, kein Basar), die Kennung aus dem Namen, WHALE_BAIT, hätte im Basar 8.888 bis 9.495 gebracht - die Suche hörte bei der
-     * Auktion auf, und 50.990 Köder wurden zu 12 Milliarden (Meldung des Users 4.12., der den falschen Gegenstand als Ursache vermutete).
+     * Pure: the price across all identifiers of an item. First the Bazaar and the gemstones from the Fine price count, across ALL identifiers; only if none has a Bazaar price
+     * comes - if allowed - the lowest BIN, again in the order of the identifiers. Up to 2.10.10 the BIN of the first identifier came before the Bazaar of the second: in the Bait Sack the item
+     * "Whale Bait" carries the identifier COMMON_HOOK (one auction at 235,000, no Bazaar), while the identifier from the name, WHALE_BAIT, would have brought 8,888 to 9,495 in the Bazaar - the search stopped at the
+     * auction, and 50,990 baits became 12 billion (report from the user on Dec 4, who suspected the wrong item as the cause).
      */
     static double priceAcross(List<String> candidates, boolean includeAuction, boolean sellOffer, Function<String, BazaarPrice> bazaarOf, Function<String, Double> binOf,
                               ToDoubleFunction<String> gemOf) {
         return priceAcross(candidates, includeAuction, sellOffer, bazaarOf, binOf, gemOf, 1);
     }
 
-    /** Wie oben, je Stück im Mittel für {@code amount} Stück */
+    /** As above, per item as the average over {@code amount} items */
     static double priceAcross(List<String> candidates, boolean includeAuction, boolean sellOffer, Function<String, BazaarPrice> bazaarOf, Function<String, Double> binOf,
                               ToDoubleFunction<String> gemOf, long amount) {
         if (candidates == null) return -1;

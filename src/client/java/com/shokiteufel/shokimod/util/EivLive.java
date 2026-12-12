@@ -19,11 +19,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Estimated Item Value im Spiel: die Preise, Namen und Tabellen, die der Rechner ({@link EivCalculator}) fragt, aus dem, was die Mod schon hat -
- * Basarpreise und niedrigste BIN des Profit-Trackers ({@link ItemValue}), die Item-Liste ({@link ItemNames}) und die Tabellen aus {@link EivData}.
+ * Estimated Item Value in the game: the prices, names and tables that the calculator ({@link EivCalculator}) asks for, from what the mod already has -
+ * Bazaar prices and lowest BIN of the Profit Tracker ({@link ItemValue}), the item list ({@link ItemNames}) and the tables from {@link EivData}.
  *
- * Der Preis folgt SkyHannis Regel: Währung zuerst, ein paar feste Preise, dann der Basar nach der gewählten Quelle (Sofortkauf, Sofortverkauf), dann
- * die niedrigste BIN, dann der Preis beim NPC.
+ * The price follows SkyHanni's rule: currency first, a few fixed prices, then the Bazaar according to the chosen source (instant buy, instant sell), then
+ * the lowest BIN, then the NPC price.
  */
 public final class EivLive implements EivCalculator.Env {
 
@@ -34,9 +34,9 @@ public final class EivLive implements EivCalculator.Env {
     private EivLive() {
     }
 
-    // ------------------------------------------------------------------ Gegenstand
+    // ------------------------------------------------------------------ Item
 
-    /** Der Gegenstand für den Rechner, oder null, wenn es kein SkyBlock-Gegenstand ist */
+    /** The item for the calculator, or null if it is not a SkyBlock item */
     public static EivCalculator.Subject subjectOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
@@ -55,7 +55,7 @@ public final class EivLive implements EivCalculator.Env {
         return new EivCalculator.Subject(id, raw, priceId, tag, SkyBlockItems.loreOf(stack), name);
     }
 
-    // ------------------------------------------------------------------ Preise
+    // ------------------------------------------------------------------ Prices
 
     @Override
     public Double price(String id, EivPriceSource source) {
@@ -75,7 +75,7 @@ public final class EivLive implements EivCalculator.Env {
                 return 1_119_744.0;
             }
             default -> {
-                // weiter unten
+                // further down
             }
         }
         if (source != EivPriceSource.NPC_SELL) {
@@ -95,13 +95,13 @@ public final class EivLive implements EivCalculator.Env {
                 return (pumpkin == null ? 0.0 : pumpkin) + 1;
             }
         }
-        // 6,8 für manche Spieler; der NPC zahlt 7
+        // 6.8 for some players; the NPC pays 7
         if (id.equals("GOLDEN_CARROT")) return 7.0;
         double npc = ItemNames.npcSellPrice(id);
         return npc > 0 ? npc : null;
     }
 
-    // ------------------------------------------------------------------ Namen
+    // ------------------------------------------------------------------ Names
 
     private static String words(String raw) {
         StringBuilder out = new StringBuilder();
@@ -128,7 +128,7 @@ public final class EivLive implements EivCalculator.Env {
         };
     }
 
-    /** Der Name zu einer Kennung, in der Farbe der Seltenheit; Bücher als "Sharpness VI" in Blau, Ultimates in Rosa, Essenzen in Rosa */
+    /** The name for an ID, in the color of the rarity; books as "Sharpness VI" in blue, ultimates in pink, essences in pink */
     static String coloured(String id) {
         if (id.equals("SKYBLOCK_COIN")) return "§6Coins";
         if (id.startsWith("ENCHANTMENT_")) {
@@ -154,7 +154,7 @@ public final class EivLive implements EivCalculator.Env {
         return coloured(id);
     }
 
-    // ------------------------------------------------------------------ Tabellen
+    // ------------------------------------------------------------------ Tables
 
     @Override
     public Reforge reforge(String modifier) {
@@ -196,7 +196,7 @@ public final class EivLive implements EivCalculator.Env {
     @Override
     public boolean bazaar(String id) {
         if (ItemValue.bazaarPrice(id) != null) return true;
-        // Ein Buch, das im Basar anders heißt als im Spiel (Looting VII liegt dort als ENCHANTMENT_LOOTING_NEW_7): sonst fehlte es in der Rechnung
+        // A book that is named differently in the Bazaar than in the game (Looting VII is there as ENCHANTMENT_LOOTING_NEW_7): otherwise it would be missing from the calculation
         String renamed = SkyBlockItems.bazaarBookId(id);
         return renamed != null && ItemValue.bazaarPrice(renamed) != null;
     }

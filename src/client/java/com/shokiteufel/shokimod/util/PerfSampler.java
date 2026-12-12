@@ -22,18 +22,18 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Das "Performance log" (Reiter Logs, von Haus aus aus): Findet heraus, wo die Zeit des Spiel-Threads bleibt, wenn es ruckelt.
+ * The "Performance log" (Logs tab, off by default): finds out where the game thread's time goes when things stutter.
  *
- * <p>Ein Hilfsfaden schaut zwanzigmal je Sekunde auf den Aufrufstapel des Spiel-Threads und merkt sich, ob ShokiMod darin vorkommt - und
- * welche Methode. Jede Minute steht eine Zusammenfassung in {@code logs/shokimod-perf.log}: wie viel Prozent der Zeit in ShokiMod lag, die
- * Einstiegsstellen (die äußerste ShokiMod-Methode im Stapel, also "wer hat es angestoßen"), die innerste (wo die Zeit wirklich lag, mit
- * Zeile), was außerhalb von ShokiMod am meisten Zeit brauchte, dazu die Zahl der Ticks über 50 ms, der längste Tick und die
- * Müllsammlung. So lässt sich "es laggt" einer Stelle zuordnen, statt zu raten. Kostet fast nichts: zwanzig Stapelabfragen je Sekunde.
+ * <p>A helper thread looks at the game thread's call stack twenty times per second and notes whether ShokiMod appears in it - and
+ * which method. Every minute a summary is written to {@code logs/shokimod-perf.log}: what percentage of the time was spent in ShokiMod, the
+ * entry points (the outermost ShokiMod method in the stack, i.e. "who triggered it"), the innermost one (where the time really went, with
+ * line), what needed the most time outside ShokiMod, plus the number of ticks over 50 ms, the longest tick and the
+ * garbage collection. This way "it's lagging" can be attributed to a spot instead of guessing. Costs almost nothing: twenty stack queries per second.
  *
- * <p>Wer es braucht: einschalten, ein paar Minuten spielen, wo es laggt, die Datei weitergeben.
+ * <p>Who needs it: switch it on, play for a few minutes where it lags, pass on the file.
  */
 public final class PerfSampler {
-    /** Alles, was zu ShokiMod gehört (auch die Mixins) */
+    /** Everything that belongs to ShokiMod (including the mixins) */
     static final String MOD = "com.shokiteufel.shokimod.";
     private static final long INTERVALL_NANOS = 50_000_000L;
     private static final long FENSTER_MILLIS = 60_000L;
@@ -75,7 +75,7 @@ public final class PerfSampler {
         });
     }
 
-    /** Ein Bild wurde gezeichnet (vom HudRenderer): zählt die Bilder und merkt sich die längste Pause zwischen zwei Bildern */
+    /** A frame was drawn (by the HudRenderer): counts the frames and remembers the longest pause between two frames */
     public static void bild() {
         if (!laeuft) {
             return;
@@ -89,7 +89,7 @@ public final class PerfSampler {
         }
     }
 
-    /** Wie viel der Spiel-Thread bisher angelegt hat (Bytes), oder -1, wenn die Plattform es nicht kann */
+    /** How much the game thread has allocated so far (bytes), or -1 if the platform cannot do it */
     private static long angelegt() {
         try {
             Thread t = haupt;
@@ -97,12 +97,12 @@ public final class PerfSampler {
                 return mx.getThreadAllocatedBytes(t.threadId());
             }
         } catch (RuntimeException | LinkageError e) {
-            // nicht verfügbar: der Wert fehlt im Bericht
+            // not available: the value is missing from the report
         }
         return -1L;
     }
 
-    /** Hält den Hilfsfaden im Einklang mit dem Schalter */
+    /** Keeps the helper thread in line with the toggle */
     private static void abgleichen() {
         boolean soll = ModConfig.INSTANCE.logs.perfLog;
         if (soll && !laeuft) {
@@ -157,7 +157,7 @@ public final class PerfSampler {
     private static void schleife() {
         long fensterStart = System.currentTimeMillis();
         while (laeuft) {
-            // ereignis-ok: Abtasten ist zeitgesteuert, es gibt kein Ereignis, auf das man warten könnte
+            // ereignis-ok: sampling is time-driven, there is no event one could wait for
             LockSupport.parkNanos(INTERVALL_NANOS);
             if (!laeuft) {
                 break;
@@ -218,7 +218,7 @@ public final class PerfSampler {
         }
     }
 
-    /** Die Zahlen eines Fensters; ohne Faden und Datei, damit sich das Zählen prüfen lässt */
+    /** The numbers of one window; without thread and file, so that the counting can be tested */
     static final class Fenster {
         int proben;
         int mod;
@@ -233,7 +233,7 @@ public final class PerfSampler {
         final Map<String, Integer> innerste = new HashMap<>();
         final Map<String, Integer> fremd = new HashMap<>();
 
-        /** Der Abstand zwischen zwei Bildern in Nanosekunden: über 33 ms sind unter 30 Bilder je Sekunde, über 50 ms unter 20 */
+        /** The gap between two frames in nanoseconds: over 33 ms is below 30 frames per second, over 50 ms below 20 */
         void bild(long abstand) {
             bilder++;
             if (abstand > 33_000_000L) {
@@ -253,7 +253,7 @@ public final class PerfSampler {
             laengsterTick = Math.max(laengsterTick, nanos);
         }
 
-        /** Ein Aufrufstapel, wie {@code Thread.getStackTrace()} ihn liefert: Index 0 ist die innerste Stelle */
+        /** A call stack as {@code Thread.getStackTrace()} delivers it: index 0 is the innermost spot */
         void abtasten(StackTraceElement[] stapel) {
             if (stapel == null || stapel.length == 0) {
                 return;
@@ -307,7 +307,7 @@ public final class PerfSampler {
             }
         }
 
-        /** Klassenname ohne das Paket von ShokiMod, damit die Zeilen kurz bleiben */
+        /** Class name without ShokiMod's package, so that the lines stay short */
         private static String kurz(String klasse) {
             return klasse.startsWith(MOD) ? klasse.substring(MOD.length()) : klasse;
         }

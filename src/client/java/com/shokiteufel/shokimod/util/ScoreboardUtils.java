@@ -66,9 +66,9 @@ public class ScoreboardUtils {
             TextColor color = style.getColor();
             if (color != null) {
                 int rgb = color.getValue();
-                // 26.2: ChatFormatting.isColor()/getColor()/getChar() sind weg; die
-                // Zuordnung Farbe -> Code kommt jetzt von TextColor.fromLegacyFormat(),
-                // und toString() einer ChatFormatting ist weiterhin "§c"
+                // 26.2: ChatFormatting.isColor()/getColor()/getChar() are gone; the
+                // mapping color -> code now comes from TextColor.fromLegacyFormat(),
+                // and toString() of a ChatFormatting is still "§c"
                 for (ChatFormatting f : ChatFormatting.values()) {
                     TextColor legacy = TextColor.fromLegacyFormat(f);
                     if (legacy != null && legacy.getValue() == rgb) {
