@@ -1,26 +1,26 @@
 package com.shokiteufel.shokimod.chat;
 
 /**
- * Welche Zeile in welchem Reiter steht (Chat > Chat Tabs). Rein: Die Art der Zeile ({@link ChatLineKind}) und der Reiter sagen alles.
+ * Which line appears in which tab (Chat > Chat Tabs). Pure: the kind of the line ({@link ChatLineKind}) and the tab say everything.
  *
  * <ul>
- *   <li>All: jede Zeile.</li>
- *   <li>General: nur, was ein Spieler geschrieben hat; NPC: das Gegenteil - jede Zeile steht in genau einem von beiden.</li>
- *   <li>Party, Guild, DM: der Chat selbst und die Meldungen des Servers, die zu ihm gehören (Einladungen, "joined the guild", Freundschaftsanfragen), wie bei Skysoft.</li>
+ *   <li>All: every line.</li>
+ *   <li>General: only what a player has written; NPC: the opposite - every line is in exactly one of the two.</li>
+ *   <li>Party, Guild, DM: the chat itself and the server messages that belong to it (invitations, "joined the guild", friend requests), as in Skysoft.</li>
  * </ul>
  */
 public final class ChatTabRouter {
 
     /**
-     * Was der Custom-Reiter zeigt: ein Schalter je Art. "Public chat" ist, was Spieler an alle schreiben; Party, Guild und Direct zeigen den Chat und die Meldungen des Servers dazu
-     * (wie die eigenen Reiter); Co-op ist der Co-op-Chat; Other ist alles, was kein Spieler schrieb und zu keinem der Chats gehört (NPC-Dialoge, Drops, Meldungen des Servers).
+     * What the Custom tab shows: one switch per kind. "Public chat" is what players write to everyone; Party, Guild and Direct show the chat and the server messages for it
+     * (like their own tabs); Co-op is the co-op chat; Other is everything that no player wrote and that belongs to none of the chats (NPC dialogues, drops, server messages).
      */
     public record Custom(boolean publicChat, boolean party, boolean guild, boolean direct, boolean coop, boolean other) {
 
-        /** Nichts gewählt: der Custom-Reiter zeigt dann keine Zeile */
+        /** Nothing selected: the Custom tab then shows no line */
         public static final Custom NONE = new Custom(false, false, false, false, false, false);
 
-        /** Zeigt der Custom-Reiter eine Zeile dieser Art? */
+        /** Does the Custom tab show a line of this kind? */
         public boolean matches(ChatLineKind kind) {
             return switch (kind) {
                 case PUBLIC -> publicChat;
@@ -36,12 +36,12 @@ public final class ChatTabRouter {
     private ChatTabRouter() {
     }
 
-    /** Rein: Steht die Zeile dieser Art in diesem Reiter? Der Custom-Reiter ist hier leer (siehe {@link #visible(ChatTab, ChatLineKind, Custom)}) */
+    /** Pure: does a line of this kind appear in this tab? The Custom tab is empty here (see {@link #visible(ChatTab, ChatLineKind, Custom)}) */
     public static boolean visible(ChatTab tab, ChatLineKind kind) {
         return visible(tab, kind, Custom.NONE);
     }
 
-    /** Rein: Steht die Zeile dieser Art in diesem Reiter? {@code custom} sagt, was der Custom-Reiter zeigt */
+    /** Pure: does a line of this kind appear in this tab? {@code custom} says what the Custom tab shows */
     public static boolean visible(ChatTab tab, ChatLineKind kind, Custom custom) {
         return switch (tab) {
             case ALL -> true;

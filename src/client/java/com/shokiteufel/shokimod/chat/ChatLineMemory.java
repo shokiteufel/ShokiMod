@@ -4,20 +4,20 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Chat Tabs: was eine <b>umgeschriebene</b> Zeile ist.
+ * Chat Tabs: what a <b>rewritten</b> line is.
  *
- * <p>Der Chat schreibt manche Zeilen um, ehe sie im Verlauf stehen - vor allem Player Messages: Die Teile vor dem Doppelpunkt kommen in der eingestellten Reihenfolge, dazu Ironman
- * ({@code ♲}), Fraktion und Emblem aus der Tab-Liste ("[326] [VIP] fr1to ♲: ..."). Die Reiter sehen erst diese neue Zeile, und aus ihr ist nicht mehr zu lesen, ob ein Spieler sie schrieb: Die
- * Reihenfolge der Teile ist frei, ein Muster dafür wäre geraten. Wer es sicher weiß, ist der Zerleger in dem Augenblick, in dem er die Zeile des Servers noch vor sich hat. Dort wird die
- * Art der Zeile ({@link ChatLineKind}) mit dem Text der neuen Zeile hier eingetragen, und {@link ChatTabs} fragt zuerst hier nach, ehe es die Zeile selbst liest.
+ * <p>The chat rewrites some lines before they are in the history - above all Player Messages: the parts before the colon come in the configured order, plus Ironman
+ * ({@code ♲}), faction and emblem from the tab list ("[326] [VIP] fr1to ♲: ..."). The tabs only see this new line, and it can no longer be read from it whether a player wrote it: the
+ * order of the parts is free, a pattern for it would be guesswork. The one who knows for sure is the parser at the moment when it still has the server's line in front of it. There the
+ * kind of the line ({@link ChatLineKind}) is entered here together with the text of the new line, and {@link ChatTabs} asks here first before it reads the line itself.
  *
- * <p>Der Schlüssel ist der Klartext der fertigen Zeile (ohne Leerraum an den Enden). Zwei Zeilen mit demselben Text sind auch gleich zu behandeln. Gemerkt werden höchstens
- * {@link #CAPACITY} Zeilen, die ältesten fallen heraus - das sind mehr, als der Verlauf hält (höchstens 1000, {@code Chat Tabs > History lines}); eine Zeile, die aus dem Gedächtnis fiel,
- * wird wieder wie eine unveränderte gelesen. Beim Ende der Verbindung wird alles vergessen ({@link ChatTabs#reset()}), denn dann ist auch der Verlauf leer.
+ * <p>The key is the plain text of the finished line (without whitespace at the ends). Two lines with the same text are also to be treated the same. At most
+ * {@link #CAPACITY} lines are remembered, the oldest drop out - that is more than the history holds (at most 1000, {@code Chat Tabs > History lines}); a line that has dropped out of memory
+ * is read like an unchanged one again. When the connection ends everything is forgotten ({@link ChatTabs#reset()}), because then the history is empty too.
  */
 final class ChatLineMemory {
 
-    /** So viele umgeschriebene Zeilen werden gemerkt (der Verlauf hält höchstens 1000 Zeilen) */
+    /** This many rewritten lines are remembered (the history holds at most 1000 lines) */
     static final int CAPACITY = 2000;
 
     private static final Map<String, ChatLineKind> KINDS = new LinkedHashMap<>() {
@@ -31,10 +31,10 @@ final class ChatLineMemory {
     }
 
     /**
-     * Merkt die Art einer Zeile, die gerade umgeschrieben wurde.
+     * Remembers the kind of a line that has just been rewritten.
      *
-     * @param plain der Klartext der <b>neuen</b> Zeile
-     * @param kind  was die Zeile des Servers war; {@code OTHER} und null werden nicht gemerkt (das liest {@link ChatLineClassifier} ohnehin so)
+     * @param plain the plain text of the <b>new</b> line
+     * @param kind  what the server's line was; {@code OTHER} and null are not remembered ({@link ChatLineClassifier} reads it that way anyway)
      */
     static synchronized void remember(String plain, ChatLineKind kind) {
         if (plain == null || kind == null || kind == ChatLineKind.OTHER) return;
@@ -43,7 +43,7 @@ final class ChatLineMemory {
         KINDS.put(key, kind);
     }
 
-    /** Die gemerkte Art einer Zeile, oder null, wenn die Zeile nicht umgeschrieben wurde (oder schon vergessen ist) */
+    /** The remembered kind of a line, or null if the line was not rewritten (or has already been forgotten) */
     static synchronized ChatLineKind recall(String plain) {
         if (plain == null) return null;
         return KINDS.get(plain.trim());
@@ -53,7 +53,7 @@ final class ChatLineMemory {
         return KINDS.size();
     }
 
-    /** Alles vergessen: die Verbindung endet */
+    /** Forget everything: the connection ends */
     static synchronized void clear() {
         KINDS.clear();
     }

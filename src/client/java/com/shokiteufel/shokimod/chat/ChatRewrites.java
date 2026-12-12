@@ -9,21 +9,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Chat (Teil 2): die Funktionen, die eine Chatzeile umschreiben statt sie nur auszublenden - gekürzt (Potion, Bestiary, Enchanting, Jacob), ergänzt (Dark Auction,
- * Pet-Seltenheit, Buchname) oder in der Zahl geändert (Shorten Coin Amounts, Show Actual Powder Gained). Alles, was dafür über mehrere Zeilen gemerkt wird, liegt in
- * diesem Objekt; {@link ChatFilterEngine} hält eines davon.
+ * Chat (part 2): the functions that rewrite a chat line instead of only hiding it - shortened (potion, Bestiary, Enchanting, Jacob), supplemented (Dark Auction,
+ * pet rarity, book name) or with a changed number (Shorten Coin Amounts, Show Actual Powder Gained). Everything remembered for this across several lines lives in
+ * this object; {@link ChatFilterEngine} holds one of them.
  *
- * Zwei Stufen, wie bei SkyHanni (Ereignis "Allow", dann "Modify"):
+ * Two stages, as in SkyHanni (event "Allow", then "Modify"):
  * <ol>
- * <li>{@link #compact}: schluckt Zeilen und schreibt eine kurze (Potion, Bestiary, Enchanting, Jacob). Kommt vor den einfachen Ausblend-Schaltern von Teil 1.</li>
- * <li>{@link #modify}: schreibt eine Zeile um, die niemand ausgeblendet hat (Pet-Seltenheit, Dark Auction, Powder, Münzen) - eine Zeile durchläuft die Schritte
- * nacheinander, jeder bekommt das Ergebnis des vorigen.</li>
+ * <li>{@link #compact}: swallows lines and writes a short one (potion, Bestiary, Enchanting, Jacob). Comes before the simple hide switches of part 1.</li>
+ * <li>{@link #modify}: rewrites a line that nobody has hidden (pet rarity, Dark Auction, Powder, coins) - a line passes through the steps
+ * one after another, each gets the result of the previous one.</li>
  * </ol>
- * Ein Schritt, der erst später etwas zu schreiben hat (Enchanting wartet auf die letzte Belohnung, Jacob auf das Ende des Blocks, das Buch auf das Inventar),
- * liefert es über {@link #poll}; der Tick des Chats ruft es.
+ * A step that only has something to write later (Enchanting waits for the last reward, Jacob for the end of the block, the book for the inventory)
+ * delivers it via {@link #poll}; the chat's tick calls it.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code features/chat}). Von dort stammt die Reihenfolge der Stufen und je Schritt die Regel (siehe die Klasse des Schritts).
- * Die Umsetzung ist eigene Arbeit: Java, eine Entscheidung als reiner Wert statt eines Ereignisses, alles gegen den Klartext der Zeile.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code features/chat}). The order of the stages and the rule per step come from there (see the class of the step).
+ * The implementation is our own work: Java, a decision as a pure value instead of an event, everything against the plain text of the line.
  */
 final class ChatRewrites {
 
@@ -34,7 +34,7 @@ final class ChatRewrites {
     private final RareDropMessages rareDrop = new RareDropMessages();
     private final SeaCreatureLines seaLines = new SeaCreatureLines();
 
-    /** Neue Welt: was über mehrere Zeilen gemerkt wurde, gilt nicht mehr */
+    /** New world: what was remembered across several lines no longer applies */
     void reset() {
         bestiary.reset();
         experiments.reset();
@@ -44,12 +44,12 @@ final class ChatRewrites {
         seaLines.reset();
     }
 
-    /** Wartet noch etwas, das erst der Tick schreibt? */
+    /** Is something still waiting that only the tick will write? */
     boolean pending() {
         return experiments.pending() || jacob.pending() || rareDrop.pending();
     }
 
-    /** Erste Stufe: Zeilen schlucken und kurze schreiben. null heißt, keiner dieser Schritte ist zuständig */
+    /** First stage: swallow lines and write short ones. null means none of these steps is responsible */
     ChatVerdict compact(Incoming in, ChatTabCategory t, ChatPlace p, long now) {
         if (!t.anyCompact() || !p.skyblock()) return null;
         ChatVerdict v;
@@ -73,32 +73,32 @@ final class ChatRewrites {
     }
 
     /**
-     * Erste Stufe für Fishing > Compact Double Hook: die Zeile "It's a Double Hook!" ausblenden und den Zeitpunkt merken. Null heißt, nicht zuständig.
-     * Die Einstellungen sind die von Fishing, nicht die von Chat.
+     * First stage for Fishing > Compact Double Hook: hide the line "It's a Double Hook!" and remember the time. Null means not responsible.
+     * The settings are those of Fishing, not those of Chat.
      */
     ChatVerdict compactFishing(Incoming in, FishingCategory f, ChatPlace p, long now) {
         if (f == null || !f.compactDoubleHook || !p.skyblock()) return null;
         return seaLines.doubleHookLine(in, f, now);
     }
 
-    /** Zweite Stufe ohne die Einstellungen von Fishing (die Tests von Chat und jeder Aufruf vor Fishing > Shorten Fishing Message) */
+    /** Second stage without the settings of Fishing (the Chat tests and every call from before Fishing > Shorten Fishing Message) */
     ChatVerdict modify(Incoming in, ChatTabCategory t, ChatPlace p, long now) {
         return modify(in, t, null, p, now);
     }
 
     /**
-     * Zweite Stufe: eine Zeile umschreiben, die bis hierher stehen blieb. Liefert SHOW, REPLACE (die neue Zeile) oder HIDE (die Zeile wird zurückgehalten).
+     * Second stage: rewrite a line that has survived up to here. Returns SHOW, REPLACE (the new line) or HIDE (the line is held back).
      *
-     * @param f die Einstellungen von Fishing (Shorten Fishing Message, Compact Double Hook); null heißt, die Fang-Zeilen bleiben, wie sie sind
+     * @param f the settings of Fishing (Shorten Fishing Message, Compact Double Hook); null means the catch lines stay as they are
      */
     ChatVerdict modify(Incoming in, ChatTabCategory t, FishingCategory f, ChatPlace p, long now) {
         return modify(in, t, f, false, p, now);
     }
 
     /**
-     * Wie oben, dazu mit Inventory > Pets > Pet Drop Rarity (kommt von dort, gehört nicht zu Chat).
+     * Like above, plus Inventory > Pets > Pet Drop Rarity (comes from there, does not belong to Chat).
      *
-     * @param petRarity ob die Seltenheit in die Pet-Meldungen geschrieben werden soll
+     * @param petRarity whether the rarity should be written into the pet messages
      */
     ChatVerdict modify(Incoming in, ChatTabCategory t, FishingCategory f, boolean petRarity, ChatPlace p, long now) {
         boolean fishing = f != null && f.anyChatLine();
@@ -114,13 +114,13 @@ final class ChatRewrites {
 
         StyledText cur = null;
 
-        // Chat (Teil 4): die Zeile eines Spielers wird neu zusammengesetzt (Player Messages); jede andere Zeile höchstens vom Rang-Verberger angefasst
+        // Chat (part 4): a player's line is reassembled (Player Messages); any other line is at most touched by the rank hider
         PlayerMessagesCategory pm = t.playerMessages;
         boolean formatting = pm != null && pm.enable;
         boolean translating = t.translator != null && t.translator.translateOnClick;
         boolean hidingRanks = pm != null && pm.playerRankHider;
         PlayerChatParser.Parsed player = null;
-        // Auch der Rang-Verberger allein muss wissen, ob es eine Spielerzeile ist: Deren Rang ändert er nur mit "Enable Chat Formatting"
+        // The rank hider alone also has to know whether it is a player line: it only changes their rank with "Enable Chat Formatting"
         if ((formatting || translating || hidingRanks) && PlayerChatParser.mayBePlayerChat(plain)) {
             player = PlayerChatParser.parse(in.styled(), p.ownName(), p.privateIsland());
         }
@@ -142,11 +142,11 @@ final class ChatRewrites {
         if (t.shortenCoinAmounts && ShortenCoins.mayApply(cur != null ? cur.plain() : plain)) {
             cur = or(cur, ShortenCoins.rewrite(cur != null ? cur : in.styled()));
         }
-        // Fishing: die Fang-Zeile eines Meeresbewohners kürzen und/oder mit "DOUBLE HOOK!" versehen
+        // Fishing: shorten the catch line of a sea creature and/or add "DOUBLE HOOK!"
         if (fishing) {
             cur = or(cur, seaLines.catchLine(cur != null ? cur : in.styled(), f, now));
         }
-        // Chat (Teil 4): zuletzt der Klick der Übersetzung, auf der Zeile, wie sie jetzt aussieht (eine Zeile mit eigenem Klick bleibt, wie sie ist)
+        // Chat (part 4): finally the click of the translation, on the line as it looks now (a line with its own click stays as it is)
         if (translating && player != null && player.translatable() && !player.message().plain().isBlank()) {
             StyledText base = cur != null ? cur : in.styled();
             if (base.firstClick() == null) {
@@ -154,7 +154,7 @@ final class ChatRewrites {
                 if (wrapped != null) cur = wrapped;
             }
         }
-        // Chat Tabs: Die Reiter sehen erst die neue Zeile. Ob ein Spieler sie schrieb, weiß nur, wer die Zeile des Servers noch vor sich hat - also hier
+        // Chat Tabs: the tabs only see the new line. Whether a player wrote it is only known by whoever still has the server's line in front of them - that is, here
         if (cur != null) {
             ChatLineKind kind = player != null ? ChatLineClassifier.kindOf(player, p.ownName()) : ChatLineClassifier.classifyPlain(plain.trim());
             ChatLineMemory.remember(cur.plain(), kind);
@@ -166,7 +166,7 @@ final class ChatRewrites {
         return result != null ? result : before;
     }
 
-    /** Vom Tick: was ist inzwischen fällig? SHOW heißt: nichts */
+    /** From the tick: what has become due in the meantime? SHOW means: nothing */
     ChatVerdict poll(ChatTabCategory t, ChatPlace p, long now) {
         List<ChatVerdict.Line> out = null;
         if (t.compactExperiments) out = add(out, experiments.poll(now));

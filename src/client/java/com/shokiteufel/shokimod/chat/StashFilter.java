@@ -8,14 +8,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat Filter Types > Stash Messages: die vier Zeilen der Stash-Warnung ("You have 226 materials stashed away!", "This totals 3 types", "CLICK HERE
- * to pick them up!") werden zu einer Zeile mit Klick: "You have 226 materials in stash, totalling 3 types. Click to pickup your stash!".
+ * Chat Filter Types > Stash Messages: the four lines of the stash warning ("You have 226 materials stashed away!", "This totals 3 types", "CLICK HERE
+ * to pick them up!") become one line with a click: "You have 226 materials in stash, totalling 3 types. Click to pickup your stash!".
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code StashCompact}). Von dort stammen die Regeln: Die Zeilen werden gelesen und ausgeblendet, die kurze Zeile
- * kommt bei der Zeile mit dem Klick; sie fällt weg, wenn die Menge unter der Schwelle liegt oder derselbe Stand schon gemeldet wurde ("Hide Dupe
- * Warnings", je Welt neu); die Zeile "One or more items didn't fit ..." fällt auf Wunsch weg; nach der Zeile mit dem Klick fällt die nächste Zeile
- * weg, wenn sie leer ist. Die Umsetzung ist eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes. Anders als bei SkyHanni gibt es kein nachträgliches
- * Löschen schon gezeigter Zeilen: Die beiden leeren Zeilen VOR der Warnung bleiben stehen (dafür gibt es den Schalter "Empty").
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code StashCompact}). The rules come from there: The lines are read and hidden, the short line
+ * comes with the line with the click; it is dropped if the amount is below the threshold or the same state has already been reported ("Hide Dupe
+ * Warnings", reset per world); the line "One or more items didn't fit ..." is dropped on request; after the line with the click, the next line
+ * is dropped if it is empty. The implementation is original work: Java, patterns for the line without color codes. Unlike SkyHanni, there is no subsequent
+ * deletion of lines already shown: The two empty lines BEFORE the warning stay (there is the "Empty" switch for that).
  */
 final class StashFilter {
 
@@ -25,7 +25,7 @@ final class StashFilter {
     private static final Pattern ADDED = Pattern.compile(
             "One or more (?:item|material)s? didn't fit in your inventory and were added to your (?:item|material) stash! Click here to pick them up!");
 
-    /** Ein gemeldeter Stand: wie viele, und ob "item" oder "material"; dazu, wie viele Arten es sind */
+    /** A reported state: how many, and whether "item" or "material"; plus how many types there are */
     static final class Stand {
         final int count;
         final String type;
@@ -36,7 +36,7 @@ final class StashFilter {
             this.type = type;
         }
 
-        /** Gleich sind zwei Stände bei gleicher Menge und Art - die Zahl der Arten zählt nicht (wie bei SkyHanni) */
+        /** Two states are equal with the same amount and kind - the number of types does not count (as in SkyHanni) */
         boolean same(Stand other) {
             return other != null && count == other.count && type.equals(other.type);
         }
@@ -47,7 +47,7 @@ final class StashFilter {
     private String currentType = null;
     private boolean hideNextIfEmpty = false;
 
-    /** Neue Welt: die Stände gelten nicht mehr (auf Wunsch, sonst bleibt "last" stehen) */
+    /** New world: the states no longer apply (on request, otherwise "last" stays) */
     void worldChanged(boolean forgetReported) {
         current.clear();
         currentType = null;
@@ -55,14 +55,14 @@ final class StashFilter {
         if (forgetReported) last.clear();
     }
 
-    /** Eine Zeile; null heißt, der Filter hat dazu nichts zu sagen */
+    /** One line; null means the filter has nothing to say about it */
     ChatVerdict line(String line, ChatFilterTypesCategory c) {
-        // Die Zeile nach der Zeile mit dem Klick: Ist sie leer, geht sie mit. Nur die nächste, nie eine spätere
+        // The line after the line with the click: if it is empty, it goes too. Only the next one, never a later one
         if (hideNextIfEmpty) {
             hideNextIfEmpty = false;
             if (line.isBlank()) return ChatVerdict.HIDE;
         }
-        // Drei der vier Zeilen enthalten "stash", die mit dem Klick ">>> CLICK HERE"
+        // Three of the four lines contain "stash", the one with the click ">>> CLICK HERE"
         if (line.indexOf("stash") < 0 && line.indexOf(">>> CLICK HERE") < 0) return null;
 
         Matcher m = COUNT.matcher(line);
@@ -90,7 +90,7 @@ final class StashFilter {
         return null;
     }
 
-    /** Die Zeile mit dem Klick: sie selbst geht, an ihre Stelle kommt (wenn der Stand es verdient) die kurze Zeile */
+    /** The line with the click: it goes itself, and the short line takes its place (if the state deserves it) */
     private ChatVerdict pickupLine(ChatFilterTypesCategory c) {
         if (currentType == null) return ChatVerdict.HIDE;
         Stand stand = current.get(currentType);
@@ -103,7 +103,7 @@ final class StashFilter {
         return ChatVerdict.replace(compactLine(stand, c));
     }
 
-    /** Die kurze Zeile, in den Farben der Art (Items gelb, Materials türkis), mit Klick und Text beim Zeigen */
+    /** The short line, in the colors of the kind (items yellow, materials turquoise), with click and hover text */
     static ChatVerdict.Line compactLine(Stand stand, ChatFilterTypesCategory c) {
         boolean item = stand.type.equals("item");
         String main = item ? "§e" : "§b";

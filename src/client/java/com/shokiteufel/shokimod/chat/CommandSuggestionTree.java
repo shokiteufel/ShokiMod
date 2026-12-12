@@ -8,27 +8,27 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
- * Ein kleiner Baum, der sagt, was nach dem getippten Befehl vorgeschlagen wird: Unterbefehle ("kick", "invite") und, dahinter, Namen. Rein: keine
- * Minecraft-Typen.
+ * A small tree that says what is suggested after the typed command: subcommands ("kick", "invite") and, after them, names. Pure: no
+ * Minecraft types.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SuggestionProvider} und {@code SuggestionEntry}). Von dort stammt der Aufbau: ein Eintrag ist ein Wort, ein Wort mit
- * Folgeeinträgen ("kick" und dahinter die Mitglieder), eine Liste, die erst beim Fragen entsteht, oder eine Gruppe, die nur gilt, solange eine Bedingung stimmt;
- * gefragt wird mit dem getippten Befehl, die Wörter davor führen durch den Baum, das letzte filtert. Die Umsetzung ist eigene Arbeit: Java. Anders als bei
- * SkyHanni sind Gruppen mit Bedingung beim Weg durch den Baum durchlässig - bei SkyHanni findet {@code /p kick Na} deshalb nie die Mitglieder, weil die Gruppe
- * "nur in einer Party" den Weg zum Wort "kick" versperrt.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code SuggestionProvider} and {@code SuggestionEntry}). The structure comes from there: an entry is a word, a word with
+ * following entries ("kick" and after it the members), a list that is only created when asked, or a group that applies only as long as a condition holds;
+ * the query is made with the typed command, the words before lead through the tree, the last one filters. The implementation is our own work: Java. Unlike in
+ * SkyHanni, groups with a condition are transparent on the way through the tree - in SkyHanni {@code /p kick Na} therefore never finds the members, because the group
+ * "only in a party" blocks the way to the word "kick".
  */
 final class CommandSuggestionTree {
 
     private CommandSuggestionTree() {
     }
 
-    /** Ein Eintrag des Baums */
+    /** An entry of the tree */
     interface Entry {
-        /** Was an dieser Stelle vorgeschlagen wird (ungefiltert) */
+        /** What is suggested at this position (unfiltered) */
         List<String> suggestions();
     }
 
-    /** Ein oder mehrere feste Wörter */
+    /** One or more fixed words */
     record Literal(List<String> words) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -36,7 +36,7 @@ final class CommandSuggestionTree {
         }
     }
 
-    /** Eine Liste, die erst beim Fragen entsteht (Namen aus dem Spiel) */
+    /** A list that is only created when asked (names from the game) */
     record Lazy(Supplier<List<String>> supplier) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -44,7 +44,7 @@ final class CommandSuggestionTree {
         }
     }
 
-    /** Ein Wort (oder mehrere Schreibweisen), hinter dem weitere Einträge folgen */
+    /** A word (or several spellings) followed by further entries */
     record Parent(List<String> words, List<Entry> children) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -52,7 +52,7 @@ final class CommandSuggestionTree {
         }
     }
 
-    /** Einträge, die nur gelten, solange die Bedingung stimmt */
+    /** Entries that apply only as long as the condition holds */
     record Conditional(BooleanSupplier condition, List<Entry> entries) implements Entry {
         @Override
         public List<String> suggestions() {
@@ -80,11 +80,11 @@ final class CommandSuggestionTree {
     }
 
     /**
-     * Was nach dem getippten Befehl vorgeschlagen wird.
+     * What is suggested after the typed command.
      *
-     * @param roots       die Befehle ("p" und "party" als Parent mit ihren Unterbefehlen)
-     * @param commandLine der Befehl ohne Schrägstrich, bis zum Cursor ("p kick Pl"; ein Leerzeichen am Ende heißt: das nächste Wort ist noch leer)
-     * @return die Vorschläge für das letzte Wort, gefiltert nach dessen Anfang (Groß und Klein egal), ohne Doppelte
+     * @param roots       the commands ("p" and "party" as parents with their subcommands)
+     * @param commandLine the command without slash, up to the cursor ("p kick Pl"; a space at the end means: the next word is still empty)
+     * @return the suggestions for the last word, filtered by its beginning (case does not matter), without duplicates
      */
     static List<String> suggest(List<Entry> roots, String commandLine) {
         String[] words = commandLine.toLowerCase(Locale.ROOT).split(" ", -1);
@@ -97,7 +97,7 @@ final class CommandSuggestionTree {
         return out;
     }
 
-    /** Was an der Stelle steht, zu der die Wörter des Pfads führen */
+    /** What is at the position the words of the path lead to */
     private static List<String> suggestionsAt(List<Entry> level, List<String> path) {
         List<Entry> flat = new ArrayList<>();
         flatten(level, flat);
@@ -115,7 +115,7 @@ final class CommandSuggestionTree {
         return List.of();
     }
 
-    /** Gruppen mit Bedingung auflösen: stimmt die Bedingung, stehen ihre Einträge auf dieser Ebene, sonst keiner */
+    /** Resolve groups with a condition: if the condition holds, their entries are on this level, otherwise none */
     private static void flatten(List<Entry> entries, List<Entry> into) {
         for (Entry entry : entries) {
             if (entry instanceof Conditional conditional) {

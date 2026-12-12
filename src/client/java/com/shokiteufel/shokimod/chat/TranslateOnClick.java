@@ -6,30 +6,30 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 
 /**
- * Chat (Teil 4) > Translator > Translate On Click: macht eine Chatzeile anklickbar. Der Klick führt {@code /shoki translateline <Nummer>} aus, der Text beim Zeigen
- * sagt "Click to translate!".
+ * Chat (part 4) > Translator > Translate On Click: makes a chat line clickable. The click runs {@code /shoki translateline <number>}, the hover text
+ * says "Click to translate!".
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TranslatorCommand.replaceChatComponent}): Dort bekommt die Zeile eines Spielers den Klick und den Text "Click to
- * translate!". Die Umsetzung ist eigene Arbeit: Java; der Befehl nennt eine Nummer ({@link TranslateLines}) statt des Textes, und eine Zeile, die schon einen eigenen
- * Klick trägt (eine andere Funktion, ein Link), bleibt, wie sie ist - hier wird nichts überschrieben.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code TranslatorCommand.replaceChatComponent}): There a player's line gets the click and the text "Click to
+ * translate!". The implementation is original work: Java; the command names a number ({@link TranslateLines}) instead of the text, and a line that already carries its own
+ * click (another feature, a link) stays as it is - nothing is overwritten here.
  */
 final class TranslateOnClick {
 
-    /** Der Befehl des Klicks, ohne Nummer */
+    /** The command of the click, without number */
     static final String COMMAND = "/shoki translateline ";
 
     private TranslateOnClick() {
     }
 
-    /** Der Befehl, der die Zeile mit dieser Nummer übersetzt */
+    /** The command that translates the line with this number */
     static String commandFor(int id) {
         return COMMAND + id;
     }
 
     /**
-     * Die Zeile mit dem Klick auf jedem Stück. Ein Stück, das schon einen Text beim Zeigen hat, behält ihn.
+     * The line with the click on every piece. A piece that already has a hover text keeps it.
      *
-     * @return die neue Zeile, oder null, wenn die Zeile schon einen Klick trägt
+     * @return the new line, or null if the line already carries a click
      */
     static StyledText wrap(StyledText line, int id) {
         if (line.isEmpty() || line.firstClick() != null) return null;

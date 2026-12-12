@@ -20,44 +20,44 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Chat > Tab Complete: schlägt beim Tippen eines Befehls Namen vor ("/call eli" gibt "elizabeth").
+ * Chat > Tab Complete: suggests names while typing a command ("/call eli" gives "elizabeth").
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TabComplete} und die Klassen dazu; die Regeln stehen in {@link TabCompleteRules}). Auch der Weg ins Spiel ist
- * der von SkyHanni: Ein Mixin ({@code CommandDispatcherMixin}) fragt vor jeder Vorschlagsliste von Brigadier {@link #complete(String, int)}; hat die Mod dazu
- * etwas, ersetzt ihre Liste die des Servers, sonst bleibt alles, wie es ist. Das Mixin liegt in einer eigenen, nicht zwingenden Konfiguration: Passt Brigadier in
- * einer Fassung nicht, fehlt nur diese Funktion.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code TabComplete} and the classes around it; the rules are in {@link TabCompleteRules}). The way into the game is also
+ * SkyHanni's: A mixin ({@code CommandDispatcherMixin}) asks {@link #complete(String, int)} before every Brigadier suggestion list; if the mod has something
+ * for it, its list replaces the server's, otherwise everything stays as it is. The mixin is in its own, non-mandatory configuration: If Brigadier does not fit in
+ * some version, only this feature is missing.
  *
- * <p><b>Warum nicht mehr über Client-Befehle (bis 2.6.5):</b> Bis dahin meldete die Mod je Befehl einen eigenen Fabric-Client-Befehl an, dessen Vorschläge die Chat-Eingabe
- * zeigen sollte. Fabric mischt diese Befehle aber in die Liste, die der Server schickt - und hat der Server zu {@code call}, {@code gfs} oder {@code warp} schon
- * einen Eintrag, bleibt der der Mod draussen: im Entwicklungs-Client an einer Befehlsliste nachgestellt, in der {@code call} schon ein Rest-Argument hat, kamen zu
- * sechs Eingaben ({@code /call el}, {@code /warp ho}, {@code /gfs ench} ...) null Vorschläge. Darum klappte fast nichts. Wer den Befehl dann abschickt, geht jetzt
- * ganz normal an den Server, mit allen Ereignissen anderer Mods ({@code /warp is} wird wie sonst von {@code WarpCommands} umgeschrieben).
+ * <p><b>Why no longer via client commands (up to 2.6.5):</b> Until then the mod registered its own Fabric client command per command, whose suggestions the chat input
+ * was supposed to show. But Fabric mixes these commands into the list the server sends - and if the server already has an entry for {@code call}, {@code gfs} or {@code warp},
+ * the mod's is left out: reproduced in the development client with a command list in which {@code call} already has a rest argument,
+ * six inputs ({@code /call el}, {@code /warp ho}, {@code /gfs ench} ...) produced zero suggestions. That is why almost nothing worked. Whoever then sends the command now goes
+ * to the server completely normally, with all events of other mods ({@code /warp is} is rewritten by {@code WarpCommands} as usual).
  *
- * <p><b>Wenn nichts davon an ist, ändert sich nichts:</b> Ist kein Schalter zum Befehl an (oder man nicht in SkyBlock, oder der 26.3-Schalter aus), gibt {@link
- * #complete(String, int)} nichts zurück, und die Liste des Servers erscheint unverändert.
+ * <p><b>If none of this is on, nothing changes:</b> If no switch for the command is on (or you are not in SkyBlock, or the 26.3 switch is off), {@link
+ * #complete(String, int)} returns nothing, and the server's list appears unchanged.
  */
 public final class TabCompleteCommands {
 
     private static final TabCompleteRules.Sources SOURCES = new LiveSources();
     private static boolean warned = false;
-    /** Die letzte Eingabe hinter einem Befehl und was die Mod dazu tat - nur zum Anzeigen (/shoki friends) */
+    /** The last input after a command and what the mod did with it - only for display (/shoki friends) */
     private static volatile String lastInput = null;
     private static volatile String lastOutcome = null;
 
     private TabCompleteCommands() {
     }
 
-    /** Beim Start: die gemerkten Listen (Freunde, Gilde) laden. Mehr braucht der Weg über das Mixin nicht */
+    /** At startup: load the remembered lists (friends, guild). The way via the mixin needs nothing more */
     public static void register() {
         TabCompleteRosters.load();
-        // Beim Senden von /gfs werden Unterstriche in Sack-Namen zu Leerzeichen (wie bei SkyHanni)
+        // When sending /gfs, underscores in sack names become spaces (as in SkyHanni)
         GfsUnderscores.register();
     }
 
-    /** Alle Schalter aus: so sieht die Funktion aus, solange der 26.3-Schalter aus ist */
+    /** All switches off: this is how the feature looks as long as the 26.3 switch is off */
     private static final TabCompleteRules.Switches NONE = new TabCompleteRules.Switches(false, false, false, false, false, false, false, false, false, false, false, false, false);
 
-    /** Die Schalter, wie sie jetzt stehen - mit dem 26.3-Schalter aus alle aus (die Einstellungen selbst bleiben, wie sie sind) */
+    /** The switches as they are now - with the 26.3 switch off, all off (the settings themselves stay as they are) */
     static TabCompleteRules.Switches switches() {
         if (!FeatureGate.update263()) return NONE;
         ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
@@ -65,16 +65,16 @@ public final class TabCompleteCommands {
                 c.call, c.stashCommand, c.vipVisits, c.searchItems);
     }
 
-    /** Führt die Mod bei diesem Befehl Vorschläge? Nur in SkyBlock und nur, wenn ein Schalter dazu an ist */
+    /** Does the mod offer suggestions for this command? Only in SkyBlock and only if a switch for it is on */
     static boolean active(String name) {
         return GameState.Server.isSkyblock() && TabCompleteRules.handles(name, switches());
     }
 
     /**
-     * Die Vorschläge der Mod für das, was in der Chat-Eingabe steht - oder null, wenn sie nichts hat und die Liste des Servers gelten soll.
+     * The mod's suggestions for what is in the chat input - or null if it has nothing and the server's list should apply.
      *
-     * @param fullInput die ganze Eingabe, mit dem Schrägstrich ("/call el"); so liegt sie im Parse von Brigadier
-     * @param cursor    wo der Cursor steht; nur was davor steht, zählt
+     * @param fullInput the whole input, with the slash ("/call el"); this is how it is in Brigadier's parse
+     * @param cursor    where the cursor is; only what is before it counts
      */
     public static Suggestions complete(String fullInput, int cursor) {
         try {
@@ -87,7 +87,7 @@ public final class TabCompleteCommands {
                     : own.getList().size() + " suggestions from the mod");
             return own;
         } catch (RuntimeException e) {
-            // Ein Fehler hier darf die Chat-Eingabe nie stören: Die Liste des Servers gilt dann wie sonst
+            // An error here must never disturb the chat input: the server's list then applies as usual
             if (!warned) {
                 warned = true;
                 ShokiMod.LOGGER.warn("[Chat] Tab Complete could not build suggestions for \"{}\"", fullInput, e);
@@ -97,8 +97,8 @@ public final class TabCompleteCommands {
     }
 
     /**
-     * Misc > Shorten /warp: Die Kurzformen stehen auch in den Vorschlägen zum Befehlswort selbst ("/res" gibt "rest" und "restless"), zusätzlich zu denen des Servers
-     * (Wunsch des Users, 08.12.). Hängt an "Shorten /warp", nicht an Chat > Tab Complete: Wo die Kurzform gilt, wird sie auch vorgeschlagen.
+     * Misc > Shorten /warp: The short forms also appear in the suggestions for the command word itself ("/res" gives "rest" and "restless"), in addition to the server's
+     * (user request, 8 December). Depends on "Shorten /warp", not on Chat > Tab Complete: Wherever the short form applies, it is also suggested.
      */
     public static CompletableFuture<Suggestions> withShortWarps(String fullInput, int cursor, CompletableFuture<Suggestions> server) {
         try {
@@ -114,8 +114,8 @@ public final class TabCompleteCommands {
     }
 
     /**
-     * Rein: Die Liste des Servers samt den Kurzformen, die mit dem Getippten beginnen. Unverändert, solange nichts hinter dem Schrägstrich steht, nach dem ersten Leerzeichen
-     * und wenn keine passt.
+     * Pure: The server's list together with the short forms that start with what was typed. Unchanged as long as there is nothing after the slash, after the first space
+     * and if none matches.
      */
     static Suggestions addShortWarps(String fullInput, int cursor, Suggestions server, List<String> names) {
         if (fullInput == null || cursor <= 1) return server;
@@ -131,7 +131,7 @@ public final class TabCompleteCommands {
         return server == null || server.isEmpty() ? own : Suggestions.merge(before, List.of(server, own));
     }
 
-    /** Merkt die letzte Eingabe hinter einem Befehl ("/p beam") samt Ergebnis; Eingaben ohne Befehl und ohne Leerzeichen zählen nicht */
+    /** Remembers the last input after a command ("/p beam") together with the result; inputs without a command and without a space do not count */
     private static void note(String input, String outcome) {
         if (input != null && input.startsWith("/") && input.indexOf(' ') > 0) {
             lastInput = input;
@@ -143,7 +143,7 @@ public final class TabCompleteCommands {
         return value ? "on" : "off";
     }
 
-    /** Was die Mod zu Tab Complete und zu den Freunden weiß, als Zeilen für {@code /shoki friends} - für den Fall "Tab Complete klappt nicht" */
+    /** What the mod knows about Tab Complete and the friends, as lines for {@code /shoki friends} - for the case "Tab Complete does not work" */
     public static List<String> status(long now, boolean skyblock) {
         List<String> out = new ArrayList<>();
         ModConfig.TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
@@ -162,11 +162,11 @@ public final class TabCompleteCommands {
         return out;
     }
 
-    /** Wie {@link #complete(String, int)}, mit Schaltern und Quellen von aussen (für die Prüfungen) */
+    /** Like {@link #complete(String, int)}, with switches and sources from outside (for the checks) */
     static Suggestions complete(String fullInput, int cursor, TabCompleteRules.Switches s, TabCompleteRules.Sources src) {
         if (fullInput == null || cursor <= 0) return null;
         String before = fullInput.substring(0, Math.min(cursor, fullInput.length()));
-        // Nur Befehle ("/..."), und erst hinter dem ersten Leerzeichen: das Befehlswort selbst bleibt dem Spiel
+        // Only commands ("/..."), and only after the first space: the command word itself is left to the game
         if (!before.startsWith("/")) return null;
         int space = before.indexOf(' ');
         if (space < 0) return null;
@@ -174,14 +174,14 @@ public final class TabCompleteCommands {
         TabCompleteRules.Result result = TabCompleteRules.suggest(before.substring(1, space), before.substring(space + 1), s, src);
         if (result == null || result.candidates().isEmpty()) return null;
 
-        // Der Vorschlag ersetzt nur das letzte Wort, nicht die ganze Eingabe hinter dem Befehl
+        // The suggestion replaces only the last word, not the whole input after the command
         SuggestionsBuilder builder = new SuggestionsBuilder(before, space + 1 + result.wordStart());
         for (String candidate : result.candidates()) builder.suggest(candidate);
         Suggestions suggestions = builder.build();
         return suggestions.isEmpty() ? null : suggestions;
     }
 
-    /** Die Namen aus dem laufenden Spiel */
+    /** The names from the running game */
     private static final class LiveSources implements TabCompleteRules.Sources {
 
         @Override
@@ -191,7 +191,7 @@ public final class TabCompleteCommands {
             List<String> out = new ArrayList<>();
             for (AbstractClientPlayer player : client.level.players()) {
                 if (player == client.player) continue;
-                // Die NPCs von Hypixel sind Spieler mit einer Kennung der Fassung 2 und einem Namen, den kein Spieler tragen kann
+                // Hypixel's NPCs are players with a version 2 UUID and a name that no player can have
                 UUID id = player.getUUID();
                 if (id.version() != 4) continue;
                 String name = player.getName().getString();
@@ -239,7 +239,7 @@ public final class TabCompleteCommands {
         @Override
         public List<String> craftableIds() {
             List<String> recipes = CraftProfitData.craftableIds();
-            // Solange die Rezepte nicht geladen sind, sind alle Gegenstände besser als nichts
+            // As long as the recipes are not loaded, all items are better than nothing
             return recipes.isEmpty() ? itemIds() : recipes;
         }
 

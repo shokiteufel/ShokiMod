@@ -13,34 +13,34 @@ import net.minecraft.network.chat.Style;
 import java.util.ArrayList;
 
 /**
- * Hält die Listen der Party, der Gilde und der Freunde aus den Chatzeilen auf dem Laufenden - die Quellen für die Namen hinter {@code /p}, {@code /g} und {@code
- * /f} (Chat > Tab Complete) und für die Zeile "Party (3 members)" im Kasten "Current Chat Display".
+ * Keeps the lists of the party, the guild and the friends up to date from the chat lines - the sources for the names behind {@code /p}, {@code /g} and {@code
+ * /f} (Chat > Tab Complete) and for the line "Party (3 members)" in the "Current Chat Display" box.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PartyApi}, {@code GuildApi}, {@code FriendApi}); die Regeln stehen in {@link PartyRoster}, {@link GuildRoster} und
- * {@link FriendRoster}. Hier steht nur das Anschließen: die Zeile kommt aus dem Chat-Weg, die Einträge der Freundesliste werden aus den Klicks der Zeile gelesen
- * (jeder Eintrag von {@code /friend list} trägt den Klick {@code /viewprofile <Kennung>} und im Hover "Click here to view Name's profile"), die Listen der Freunde
- * und der Gilde liegen in der Einstellungsdatei.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PartyApi}, {@code GuildApi}, {@code FriendApi}); the rules are in {@link PartyRoster}, {@link GuildRoster} and
+ * {@link FriendRoster}. Only the hookup is here: the line comes from the chat path, the entries of the friends list are read from the clicks of the line
+ * (every entry of {@code /friend list} carries the click {@code /viewprofile <ID>} and in the hover "Click here to view Name's profile"), the lists of friends
+ * and guild are kept in the settings file.
  */
 public final class TabCompleteRosters {
 
     private static boolean loaded = false;
 
-    // Was zuletzt mit der Freundesliste geschah - nur zum Anzeigen (/shoki friends), nichts hier hängt davon ab
-    /** Wann zuletzt eine Seite von /friend list gelesen wurde (Millisekunden), 0: noch nie seit dem Start */
+    // What last happened with the friends list - only for display (/shoki friends), nothing here depends on it
+    /** When a page of /friend list was last read (milliseconds), 0: never since startup */
     private static long pageAt = 0;
-    /** Wie viele Einträge mit Namen auf dieser Seite standen */
+    /** How many entries with names were on this page */
     private static int pageEntries = 0;
-    /** Davon neue */
+    /** Of those, new ones */
     private static int pageNew = 0;
-    /** Eine Zeile mit "Friends (Page ...", die nicht als Titel einer Liste galt - sonst null */
+    /** A line with "Friends (Page ..." that did not count as the title of a list - otherwise null */
     private static String missedTitle = null;
-    /** Zähler während einer Seite: Einträge, aus denen ein Name gelesen wurde */
+    /** Counter during a page: entries from which a name was read */
     private static int entriesRead = 0;
 
     private TabCompleteRosters() {
     }
 
-    /** Die gespeicherten Listen der Freunde und der Gilde einsetzen (einmal; ein zweiter Aufruf ersetzt sie nicht noch einmal) */
+    /** Insert the saved lists of friends and guild (once; a second call does not replace them again) */
     public static void load() {
         if (loaded) return;
         loaded = true;
@@ -50,7 +50,7 @@ public final class TabCompleteRosters {
         GuildRoster.INSTANCE.load(c.knownGuildMembers);
     }
 
-    /** Eine Chatzeile mit ihrer Komponente: ändert sie etwas an den Listen? */
+    /** A chat line with its component: does it change anything in the lists? */
     public static void onChatMessage(Component message, String plain) {
         if (plain == null || plain.isEmpty()) return;
         TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
@@ -67,7 +67,7 @@ public final class TabCompleteRosters {
         readFriends(message, plain, c);
     }
 
-    /** Eine Chatzeile nur auf die Freunde hin lesen - ohne Gilde und Party (für "Add Friend" im Menü des Party-Kastens, siehe {@code ChatLineReaders}) */
+    /** Read a chat line only with regard to friends - without guild and party (for "Add Friend" in the menu of the party box, see {@code ChatLineReaders}) */
     public static void onFriendLine(Component message, String plain) {
         if (plain == null || plain.isEmpty()) return;
         TabCompleteCategory c = ModConfig.INSTANCE.chatTab.tabComplete;
@@ -90,13 +90,13 @@ public final class TabCompleteRosters {
         }
     }
 
-    /** Eine Chatzeile nur auf die Party hin lesen - ohne Gilde und Freunde (für den Party-Kasten und Only party members, siehe {@code ChatLineReaders}) */
+    /** Read a chat line only with regard to the party - without guild and friends (for the party box and Only party members, see {@code ChatLineReaders}) */
     public static void onPartyLine(String plain) {
         if (plain == null || plain.isEmpty()) return;
         if (PartyRoster.mightConcern(plain)) PartyRoster.INSTANCE.onLine(plain, selfName());
     }
 
-    /** Eine Seite von {@code /friend list} lesen und merken, was daraus wurde (für {@code /shoki friends}) */
+    /** Read a page of {@code /friend list} and remember what became of it (for {@code /shoki friends}) */
     private static boolean readPage(Component message) {
         int before = FriendRoster.INSTANCE.friends().size();
         entriesRead = 0;
@@ -109,7 +109,7 @@ public final class TabCompleteRosters {
         return changed;
     }
 
-    /** Die Zeile "Friends (Page ...", die nicht als Titel galt, für die Anzeige merken: Genau daran scheiterte Tab Complete bis 2.9.1 */
+    /** Remember the line "Friends (Page ..." that did not count as a title, for display: This is exactly what Tab Complete failed on up to 2.9.1 */
     static void noteMissedTitle(String plain) {
         if (plain == null) return;
         for (String raw : plain.split("\n")) {
@@ -121,7 +121,7 @@ public final class TabCompleteRosters {
         }
     }
 
-    /** Alles zurück auf "noch nichts gesehen" (für die Prüfungen) */
+    /** Reset everything to "nothing seen yet" (for the checks) */
     static void resetPageState() {
         pageAt = 0;
         pageEntries = 0;
@@ -130,7 +130,7 @@ public final class TabCompleteRosters {
         entriesRead = 0;
     }
 
-    /** Was mit der letzten Seite von {@code /friend list} geschah, als eine Zeile für {@code /shoki friends} */
+    /** What happened with the last page of {@code /friend list}, as one line for {@code /shoki friends} */
     static String pageStatus(long now) {
         String missed = missedTitle == null ? "" : " (a title line that was not recognised: \"" + missedTitle + "\")";
         if (pageAt == 0) {
@@ -142,14 +142,14 @@ public final class TabCompleteRosters {
         return "last page " + when + ": " + pageEntries + " entries read, " + pageNew + " new" + missed;
     }
 
-    /** Ist das der Klick auf das Profil, den jeder Eintrag der Liste trägt? Hypixel schickt ihn mit Schrägstrich; ohne ginge er auch */
+    /** Is this the click on the profile that every entry of the list carries? Hypixel sends it with a slash; without it would work too */
     private static boolean isProfileCommand(String command) {
         return command != null && (command.startsWith("/viewprofile") || command.startsWith("viewprofile"));
     }
 
     /**
-     * Ein bester Freund steht fett: Hypixel schreibt das "§l" in den Text des Eintrags, und so liest es auch SkyHanni ({@code FriendApi.readFriendsList}: das erste Wort des Textes
-     * enthält "§l"). Bis 2.9.1 galt nur die Formatierung des Eintrags; die Funktion unten lesen beide.
+     * A best friend is shown in bold: Hypixel writes the "§l" into the text of the entry, and SkyHanni reads it that way too ({@code FriendApi.readFriendsList}: the first word of the text
+     * contains "§l"). Up to 2.9.1 only the formatting of the entry counted; the function below reads both.
      */
     static boolean boldCodeInFirstWord(Component entry) {
         String text = entry.getString().trim();
@@ -157,7 +157,7 @@ public final class TabCompleteRosters {
         return (space < 0 ? text : text.substring(0, space)).contains("§l");
     }
 
-    /** Die Einträge der Freundesliste einer Seite von {@code /friend list}: Name aus dem Hover, "bester Freund" wenn der Eintrag fett geschrieben ist */
+    /** The entries of the friends list of a page of {@code /friend list}: name from the hover, "best friend" if the entry is written in bold */
     static boolean readFriendList(Component component, boolean parentBold) {
         boolean changed = false;
         Style style = component.getStyle();

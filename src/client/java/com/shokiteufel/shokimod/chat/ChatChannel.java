@@ -3,10 +3,10 @@ package com.shokiteufel.shokimod.chat;
 import java.util.Locale;
 
 /**
- * Der Chat, in den man auf Hypixel gerade schreibt: alle, die Party, die Gilde, die Offiziere, ein Gespräch unter vier Augen oder der Coop.
+ * The chat you are currently writing to on Hypixel: everyone, the party, the guild, the officers, a private conversation or the co-op.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). Von dort stammen die sechs Arten, ihre Farben ("All" gelb, "Party" blau, "Guild" dunkelgrün,
- * "Officer" dunkeltürkis, "CO-OP" türkis) und die Namen, mit denen Hypixel sie meldet ("SKYBLOCK CO-OP" für den Coop). Die Umsetzung ist eigene Arbeit: Java.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code CurrentChatDisplay}). The six kinds come from there, their colors ("All" yellow, "Party" blue, "Guild" dark green,
+ * "Officer" dark turquoise, "CO-OP" turquoise) and the names with which Hypixel reports them ("SKYBLOCK CO-OP" for the co-op). The implementation is our own work: Java.
  */
 public enum ChatChannel {
     ALL("§e", "All", "ALL"),
@@ -26,12 +26,12 @@ public enum ChatChannel {
         this.serverName = serverName;
     }
 
-    /** Der Name, wie er im Kasten steht, mit seiner Farbe ("§eAll") */
+    /** The name as it appears in the box, with its color ("§eAll") */
     public String display() {
         return colour + label;
     }
 
-    /** Der Chat zu dem Namen, den Hypixel in "You are now in the X channel" nennt - oder null, wenn die Mod ihn nicht kennt (Groß und Klein egal) */
+    /** The chat for the name Hypixel gives in "You are now in the X channel" - or null if the mod does not know it (case does not matter) */
     public static ChatChannel fromServerName(String name) {
         if (name == null) return null;
         String wanted = name.trim().toUpperCase(Locale.ROOT);

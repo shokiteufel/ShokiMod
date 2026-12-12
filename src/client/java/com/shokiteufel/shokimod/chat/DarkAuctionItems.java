@@ -4,13 +4,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Dark Auction Item Display: Sirius nennt in der Dark Auction erst das Stück ("First up we have a Nether Artifact, the starting bid is 50,000 Coins!") und
- * sagt am Ende nur "The highest bidder was Name with a bid of 25,950,000 Coins!" - hier steht der Name des Stücks hinter der zweiten Zeile in Grau.
+ * Chat > Dark Auction Item Display: In the Dark Auction Sirius first names the item ("First up we have a Nether Artifact, the starting bid is 50,000 Coins!") and
+ * at the end only says "The highest bidder was Name with a bid of 25,950,000 Coins!" - here the name of the item follows the second line in grey.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code DarkAuctionItemDisplay}). Von dort stammt die Regel: Die Zeile mit dem Startgebot ("First/Next up we have ...") wird
- * gemerkt und bleibt stehen; die nächste Zeile mit dem höchsten Gebot oder mit "No one made any bids!" bekommt " (<Stück>)" in Grau angehängt, und das gemerkte
- * Stück ist danach vergessen (auch beim Weltwechsel). Die Umsetzung ist eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes, die Zeile wird Stück für Stück
- * ({@link StyledText}) verlängert, sodass Klick und Text beim Zeigen bleiben.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code DarkAuctionItemDisplay}). The rule comes from there: The line with the starting bid ("First/Next up we have ...") is
+ * remembered and stays; the next line with the highest bid or with "No one made any bids!" gets " (<item>)" appended in grey, and the remembered
+ * item is forgotten afterwards (also on world change). The implementation is our own work: Java, patterns for the line without colour codes, the line is extended piece by piece
+ * ({@link StyledText}), so that click and hover text remain.
  */
 final class DarkAuctionItems {
 
@@ -25,10 +25,10 @@ final class DarkAuctionItems {
         lastItem = null;
     }
 
-    /** Die Zeile mit dem Stück dahinter, oder null (nicht zuständig, oder ohne gemerktes Stück) */
+    /** The line with the item after it, or null (not responsible, or without a remembered item) */
     StyledText line(StyledText cur) {
         String plain = cur.plain();
-        // Beide Zeilen sprechen Sirius an: der billige Blick vor den Mustern
+        // Both lines address Sirius: the cheap look before the patterns
         if (!plain.startsWith("[NPC] Sirius:")) return null;
         Matcher next = NEXT.matcher(plain);
         if (next.matches()) {

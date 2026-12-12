@@ -8,34 +8,34 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > SkyBlock XP in Chat: Wer SkyBlock-XP bekommt, sieht es nur kurz in der Aktionsleiste ("+7 SkyBlock XP (Kill Combo) (45/100)"). Hier steht es zusätzlich
- * im Chat, einmal je neuem Stand.
+ * Chat > SkyBlock XP in Chat: Whoever gets SkyBlock XP only sees it briefly in the action bar ("+7 SkyBlock XP (Kill Combo) (45/100)"). Here it is additionally
+ * shown in chat, once per new state.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SkyblockXPInChat}, {@code ActionBarStatsData}). Von dort stammt die Regel: Aus der Aktionsleiste wird das Stück
- * "+N SkyBlock XP (Quelle) (x/y)" gelesen (die Leiste wird in jedem Tick neu geschickt, der Chat bekommt die Zeile nur, wenn sich das Stück gegenüber dem letzten
- * unterscheidet). Die Umsetzung ist eigene Arbeit: Java, das Muster läuft gegen den Klartext der Leiste, die Farben des Stücks kommen aus dem Abschnitt, den das Muster
- * getroffen hat ({@link StyledText}), vorn steht der Name der Mod statt dem von SkyHanni, und der Stand wird beim Weltwechsel vergessen.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code SkyblockXPInChat}, {@code ActionBarStatsData}). The rule comes from there: The piece
+ * "+N SkyBlock XP (source) (x/y)" is read from the action bar (the bar is resent every tick, the chat only gets the line if the piece differs from the last
+ * one). The implementation is original work: Java, the pattern runs against the plain text of the bar, the colors of the piece come from the section the pattern
+ * matched ({@link StyledText}), the name of the mod is at the front instead of SkyHanni's, and the state is forgotten on world change.
  *
- * <p>Der Einsprung ist der Zweig für die Aktionsleiste in {@code NetworkHandler}: erst der Schalter ({@code FeatureGate.skyblockXpInChat}), dann ein {@code indexOf} auf
- * das Wort "SkyBlock XP", und erst dann wird die Leiste gelesen.
+ * <p>The entry point is the branch for the action bar in {@code NetworkHandler}: first the switch ({@code FeatureGate.skyblockXpInChat}), then an {@code indexOf} for
+ * the words "SkyBlock XP", and only then is the bar read.
  */
 public final class SkyblockXpInChat {
 
     private static final Pattern XP = Pattern.compile("\\+\\d+ SkyBlock XP \\([^()]+\\) \\(\\d+/\\d+\\)");
 
-    /** Das zuletzt gesendete Stück (Klartext) */
+    /** The last piece sent (plain text) */
     private static String last = "";
 
     private SkyblockXpInChat() {
     }
 
-    /** Die Aktionsleiste (als Komponente, mit Farben); schreibt das Stück in den Chat, wenn es neu ist */
+    /** The action bar (as a component, with colors); writes the piece to chat if it is new */
     public static void onActionBar(Component bar) {
         String segment = next(StyledText.of(bar));
         if (segment != null) ChatFilters.say(line(segment));
     }
 
-    /** Das Stück mit Farbcodes, wenn die Leiste eines trägt, das nicht schon gesendet wurde - sonst null. Merkt sich, was es zurückgibt */
+    /** The piece with color codes if the bar carries one that has not already been sent - otherwise null. Remembers what it returns */
     static String next(StyledText bar) {
         Matcher m = XP.matcher(bar.plain());
         if (!m.find()) return null;
@@ -44,12 +44,12 @@ public final class SkyblockXpInChat {
         return bar.legacy(m.start(), m.end());
     }
 
-    /** Die Zeile im Chat: der Name der Mod, dahinter das Stück */
+    /** The line in chat: the name of the mod, followed by the piece */
     static MutableComponent line(String legacySegment) {
         return Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA).append(StyledText.ofLegacy(legacySegment).toComponent());
     }
 
-    /** Neue Welt: der gemerkte Stand gilt nicht mehr */
+    /** New world: the remembered state no longer applies */
     public static void reset() {
         last = "";
     }

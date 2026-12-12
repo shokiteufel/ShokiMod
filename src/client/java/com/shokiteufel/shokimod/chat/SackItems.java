@@ -20,27 +20,27 @@ import java.util.TreeSet;
 import java.util.function.UnaryOperator;
 
 /**
- * Die Gegenstände, die in einen Sack passen - die Vorschläge hinter {@code /gfs} (Chat > Tab Complete > /gfs Sack).
+ * The items that fit into a sack - the suggestions after {@code /gfs} (Chat > Tab Complete > /gfs Sack).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SackApi.sackListNames}, {@code GetFromSacksTabComplete}). SkyHanni liest die Sacks aus den NEU-Daten
- * ({@code constants/sacks.json}), nimmt von jedem Gegenstand den Anzeigenamen in Großbuchstaben ohne Sonderzeichen und ersetzt darin Leerzeichen durch
- * Unterstriche ("ENCHANTED_COAL"), weil die Chat-Eingabe wortweise vorschlägt. Beim Senden macht {@link GfsUnderscores} die Unterstriche wieder zu Leerzeichen.
- * Die Umsetzung ist eigene Arbeit: Java.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code SackApi.sackListNames}, {@code GetFromSacksTabComplete}). SkyHanni reads the sacks from the NEU data
+ * ({@code constants/sacks.json}), takes of each item the display name in upper case without special characters and replaces spaces in it with
+ * underscores ("ENCHANTED_COAL"), because the chat input suggests word by word. When sending, {@link GfsUnderscores} turns the underscores back into spaces.
+ * The implementation is our own work: Java.
  *
- * <p>Zwei Quellen, wie bei der Mod sonst auch: die mitgelieferte Datei {@code sack-items.txt} (Stand 28.11.2026, 681 Gegenstände, damit gleich beim ersten
- * Mal etwas da ist) und die NEU-Daten aus dem Netz, einmal am Tag aufgefrischt ({@link RemoteMap}); beide zusammen, ohne Doppelte. Die Anzeigenamen kommen aus
- * Hypixels Item-Liste ({@link ItemNames}); kennt die sie noch nicht (solange sie nicht geladen ist), steht der Name der Kennung da ("MITHRIL ORE" statt
- * "MITHRIL") - Hypixel nimmt beides.
+ * <p>Two sources, as elsewhere in the mod: the bundled file {@code sack-items.txt} (as of 28 November 2026, 681 items, so that something is there right the first
+ * time) and the NEU data from the net, refreshed once a day ({@link RemoteMap}); both together, without duplicates. The display names come from
+ * Hypixel's item list ({@link ItemNames}); if it does not know them yet (as long as it is not loaded), the name of the ID is shown ("MITHRIL ORE" instead of
+ * "MITHRIL") - Hypixel accepts both.
  *
- * <p>Bis 2.6.6 schlug die Mod hinter {@code /gfs} jeden der 5.655 Gegenstände vor, die Hypixel kennt ("ench" traf auch "BEAR_BENCH"), und bei einer noch nicht
- * geladenen Liste gar nichts.
+ * <p>Up to 2.6.6 the mod suggested after {@code /gfs} every one of the 5,655 items that Hypixel knows ("ench" also matched "BEAR_BENCH"), and with a list not yet
+ * loaded nothing at all.
  */
 public final class SackItems {
 
     private static final String RESOURCE = "/assets/shokimod/sack-items.txt";
     private static final String NEU_SACKS = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/sacks.json";
 
-    /** Die Kennungen aus dem Netz (nur die Schlüssel zählen); der letzte Stand bleibt auf der Platte */
+    /** The IDs from the net (only the keys count); the last state stays on disk */
     static final RemoteMap<Boolean> FEED = new RemoteMap<>("sack items", NEU_SACKS, "sack-items.json", 24 * 60 * 60 * 1000L, SackItems::parse);
 
     private static volatile List<String> bundled;
@@ -48,7 +48,7 @@ public final class SackItems {
     private SackItems() {
     }
 
-    /** Aus der Antwort ({@code {"sacks": {"Agronomy": {"contents": ["CACTUS", ...]}, ...}}}) die Kennungen aller Sacks */
+    /** From the answer ({@code {"sacks": {"Agronomy": {"contents": ["CACTUS", ...]}, ...}}}) the IDs of all sacks */
     static Map<String, Boolean> parse(JsonObject root) {
         Map<String, Boolean> out = new HashMap<>();
         JsonElement sacks = root.get("sacks");
@@ -64,7 +64,7 @@ public final class SackItems {
         return out;
     }
 
-    /** Die mitgelieferte Liste: eine Kennung je Zeile, Zeilen mit # sind Kommentar */
+    /** The bundled list: one ID per line, lines with # are comments */
     static List<String> bundledIds() {
         List<String> list = bundled;
         if (list != null) return list;
@@ -86,10 +86,10 @@ public final class SackItems {
     }
 
     /**
-     * Alle Kennungen: die mitgelieferten und die aus dem Netz, sortiert, ohne Doppelte.
+     * All IDs: the bundled ones and those from the net, sorted, without duplicates.
      *
-     * Versagt das Netz-Teil (Zwischenspeicher nicht lesbar, kein Ordner), gelten die mitgelieferten allein: Die Vorschläge dürfen nie an dem hängen, was
-     * nachgeladen wird.
+     * If the net part fails (cache not readable, no folder), the bundled ones apply alone: the suggestions must never depend on what is
+     * loaded later.
      */
     static List<String> ids() {
         TreeSet<String> all = new TreeSet<>(bundledIds());
@@ -110,7 +110,7 @@ public final class SackItems {
         ShokiMod.LOGGER.warn("[Chat] /gfs suggestions go on without {}: {}", what, e.toString());
     }
 
-    /** Der Anzeigename aus Hypixels Liste, oder null - auch wenn die Liste gerade nicht zu lesen ist (dann steht der Name der Kennung da) */
+    /** The display name from Hypixel's list, or null - also if the list cannot be read at the moment (then the name of the ID is shown) */
     private static String shownName(String id) {
         try {
             return ItemNames.displayName(id);
@@ -121,9 +121,9 @@ public final class SackItems {
     }
 
     /**
-     * Der Name, wie er in {@code /gfs} steht: Anzeigename, Großbuchstaben, ohne Sonderzeichen, einfache Leerzeichen ("ENCHANTED COAL").
+     * The name as it appears in {@code /gfs}: display name, upper case, without special characters, single spaces ("ENCHANTED COAL").
      *
-     * @param displayName Kennung auf Anzeigenamen, oder null; Hypixels Liste schreibt "INK_SACK:3", wo die NEU-Daten "INK_SACK-3" haben - beides wird gefragt
+     * @param displayName ID to display name, or null; Hypixel's list writes "INK_SACK:3" where the NEU data have "INK_SACK-3" - both are queried
      */
     static String realName(String id, UnaryOperator<String> displayName) {
         String shown = displayName.apply(id.replace('-', ':'));
@@ -132,13 +132,13 @@ public final class SackItems {
         return clean(shown);
     }
 
-    /** Nur ASCII, einfache Leerzeichen, Großbuchstaben - wie SkyHanni ({@code removeNonAsciiNonColorCode().trim().uppercase()}) */
+    /** Only ASCII, single spaces, upper case - like SkyHanni ({@code removeNonAsciiNonColorCode().trim().uppercase()}) */
     static String clean(String text) {
         String ascii = text.replaceAll("[^\\x20-\\x7E]", "");
         return ascii.trim().replaceAll(" {2,}", " ").toUpperCase(Locale.ROOT);
     }
 
-    /** Die echten Namen (mit Leerzeichen) aller Gegenstände: alphabetisch, ohne Doppelte, ohne leere */
+    /** The real names (with spaces) of all items: alphabetical, without duplicates, without empty ones */
     static Set<String> realNames(List<String> ids, UnaryOperator<String> displayName) {
         TreeSet<String> sorted = new TreeSet<>();
         for (String id : ids) {
@@ -148,19 +148,19 @@ public final class SackItems {
         return new LinkedHashSet<>(sorted);
     }
 
-    /** Die Namen für die Vorschläge: Leerzeichen durch Unterstriche ("ENCHANTED_COAL") */
+    /** The names for the suggestions: spaces replaced by underscores ("ENCHANTED_COAL") */
     static List<String> suggestionNames(Set<String> realNames) {
         List<String> out = new ArrayList<>(realNames.size());
         for (String name : realNames) out.add(name.replace(' ', '_'));
         return out;
     }
 
-    /** Die echten Namen jetzt, mit den Anzeigenamen, die Hypixels Liste schon kennt */
+    /** The real names now, with the display names that Hypixel's list already knows */
     public static Set<String> realNames() {
         return realNames(ids(), SackItems::shownName);
     }
 
-    /** Die Vorschläge hinter {@code /gfs} jetzt */
+    /** The suggestions after {@code /gfs} now */
     public static List<String> suggestionNames() {
         return suggestionNames(realNames());
     }

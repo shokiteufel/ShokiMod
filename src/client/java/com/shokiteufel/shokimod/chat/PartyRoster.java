@@ -9,16 +9,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Wer in der Party ist, soweit die Mod es aus dem Chat weiß - für die Vorschläge von {@code /p kick ...} und die Zeile "Party (3 members)" im Kasten
- * "Current Chat Display". Rein: keine Minecraft-Typen.
+ * Who is in the party, as far as the mod knows it from chat - for the suggestions of {@code /p kick ...} and the line "Party (3 members)" in the box
+ * "Current Chat Display". Pure: no Minecraft types.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PartyApi}). Von dort stammen die Zeilen, an denen Hypixel Beitritt, Austritt, Rauswurf, Übergabe und Ende der
- * Party meldet, und die Liste von {@code /party list} ("Party Members (2)" und "Party Leader: ...", "Party Moderators: ...", "Party Members: ..." mit "●" hinter
- * jedem Namen); die Beispielzeilen der Tests sind SkyHannis {@code REGEX-TEST}-Zeilen ohne Farbcodes. Die Umsetzung ist eigene Arbeit: Java, im Klartext; ein
- * Name darf hier keinen Doppelpunkt enthalten, damit eine Zeile, die ein Spieler schreibt und die so aussieht wie eine Meldung, nichts verstellt.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PartyApi}). From there come the lines by which Hypixel reports joining, leaving, kicking, transfer and end of the
+ * party, and the list of {@code /party list} ("Party Members (2)" and "Party Leader: ...", "Party Moderators: ...", "Party Members: ..." with "●" after
+ * each name); the example lines of the tests are SkyHanni's {@code REGEX-TEST} lines without colour codes. The implementation is our own work: Java, in plain text; a
+ * name must not contain a colon here, so that a line which a player writes and which looks like a message changes nothing.
  *
- * <p>Die Mod kennt nur, was sie gesehen hat: Wer vor dem Start der Mod in einer Party war, fehlt, bis {@code /party list} gelaufen ist. Die Liste enthält einen
- * selbst nicht.
+ * <p>The mod only knows what it has seen: whoever was in a party before the mod started is missing until {@code /party list} has run. The list does not contain
+ * yourself.
  */
 public final class PartyRoster {
 
@@ -46,27 +46,27 @@ public final class PartyRoster {
             "The party was disbanded because all invites expired and the party was empty.",
             "The party was disbanded because the party leader disconnected.");
 
-    /** Hypixels Antworten, wenn man in keiner Party ist */
+    /** Hypixel's answers when you are in no party */
     private static final List<String> NOT_IN_PARTY = List.of(
             "You are not currently in a party.",
             "You are not in a party.",
             "You are not in a party right now.");
 
-    /** Die laufende Party der Mod: ein Spiel, eine Party */
+    /** The mod's running party: one game, one party */
     public static final PartyRoster INSTANCE = new PartyRoster();
 
     private final List<String> members = new ArrayList<>();
     private final Set<String> disconnected = new HashSet<>();
     private String leader;
-    /** Weiß die Mod, wie es um die Party steht - aus einer Liste, einem Beitritt, einem Ende? Ohne das ist "keine Mitglieder" nur "nichts gesehen" */
+    /** Does the mod know how things stand with the party - from a list, a join, an end? Without that, "no members" is only "nothing seen" */
     private boolean known = false;
 
-    /** Die anderen Mitglieder, in der Reihenfolge, in der sie gesehen wurden (ohne einen selbst) */
+    /** The other members, in the order in which they were seen (without yourself) */
     public List<String> members() {
         return List.copyOf(members);
     }
 
-    /** Der Leiter, soweit bekannt, sonst null */
+    /** The leader, as far as known, otherwise null */
     public String leader() {
         return leader;
     }
@@ -75,12 +75,12 @@ public final class PartyRoster {
         return !members.isEmpty();
     }
 
-    /** Weiß die Mod, wie es um die Party steht? Nein heißt: Sie hat seit dem Start (oder der Verbindung) nichts Eindeutiges gesehen - die Liste kann leer sein, obwohl man in einer Party ist */
+    /** Does the mod know how things stand with the party? No means: since the start (or the connection) it has seen nothing unambiguous - the list can be empty although you are in a party */
     public boolean isKnown() {
         return known;
     }
 
-    /** Die Mitglieder, deren Verbindung weg ist ("has disconnected, they have 5 minutes to rejoin"), kleingeschrieben - nur solche, die noch in der Party stehen */
+    /** The members whose connection is gone ("has disconnected, they have 5 minutes to rejoin"), lower-cased - only those still in the party */
     public Set<String> offline() {
         if (disconnected.isEmpty()) return Set.of();
         Set<String> out = new HashSet<>();
@@ -95,7 +95,7 @@ public final class PartyRoster {
         return name.toLowerCase(Locale.ROOT);
     }
 
-    /** Ist dieser Spieler in der Party (Groß- und Kleinschreibung zählt nicht)? Einen selbst führt die Liste nicht - dafür ist die Frage nicht gedacht */
+    /** Is this player in the party (upper and lower case do not matter)? The list does not include yourself - the question is not meant for that */
     public boolean contains(String name) {
         if (name == null || members.isEmpty()) return false;
         for (String known : members) {
@@ -104,7 +104,7 @@ public final class PartyRoster {
         return false;
     }
 
-    /** Alles vergessen: Die Party ist unbekannt (neue Verbindung, Start). Kommt die Mod nach einem Ende der Party zu dem Schluss "keine Party", ist das {@link #isKnown() bekannt} */
+    /** Forget everything: the party is unknown (new connection, start). If the mod concludes "no party" after a party has ended, that is {@link #isKnown() known} */
     public void clear() {
         members.clear();
         disconnected.clear();
@@ -112,18 +112,18 @@ public final class PartyRoster {
         known = false;
     }
 
-    /** Hypixel hat gesagt, dass man in keiner Party ist (oder sie endete): leer, und das ist bekannt */
+    /** Hypixel has said that you are in no party (or it ended): empty, and that is known */
     private void endParty() {
         clear();
         known = true;
     }
 
     /**
-     * Aus Hypixels Mod API (Party from Hypixel): ersetzt die anderen Mitglieder (ohne einen selbst) und den Leiter durch das, was Hypixel gesagt hat. Die Abwesenden bleiben nur für Namen, die noch in
-     * der Liste stehen. Danach ist die Party {@link #isKnown() bekannt}. Die Chatzeilen lesen weiter mit und ändern die Liste, bis Hypixel den nächsten Stand nennt.
+     * From Hypixel's Mod API (Party from Hypixel): replaces the other members (without yourself) and the leader with what Hypixel has said. The absent ones remain only for names that are still in
+     * the list. After that the party is {@link #isKnown() known}. The chat lines keep being read and change the list until Hypixel names the next state.
      *
-     * @param others     die Namen der anderen Mitglieder (der Leiter dabei, wenn er ein anderer ist); was kein Name ist, wird übergangen
-     * @param leaderName der Leiter (bei einem selbst der eigene Name) oder null
+     * @param others     the names of the other members (the leader included, if it is someone else); whatever is not a name is skipped
+     * @param leaderName the leader (for yourself your own name) or null
      */
     public void applyApi(List<String> others, String leaderName) {
         members.clear();
@@ -138,7 +138,7 @@ public final class PartyRoster {
         known = true;
     }
 
-    /** Aus Hypixels Mod API: man ist in keiner Party - leer, und das ist bekannt */
+    /** From Hypixel's Mod API: you are in no party - empty, and that is known */
     public void applyApiEnd() {
         endParty();
     }
@@ -150,33 +150,33 @@ public final class PartyRoster {
         return false;
     }
 
-    /** Ein Mitglied geht (Austritt, Rauswurf, Verbindung weg): aus der Liste und aus den Abwesenden */
+    /** A member leaves (leaving, kick, connection gone): out of the list and out of the absent ones */
     private void drop(String name) {
         members.removeIf(member -> member.equalsIgnoreCase(name));
         disconnected.remove(key(name));
     }
 
-    /** Ist das Hypixels Antwort, wenn man in keiner Party ist? */
+    /** Is this Hypixel's answer when you are in no party? */
     public static boolean isNotInPartyLine(String line) {
         return line != null && NOT_IN_PARTY.contains(line.trim());
     }
 
-    /** Gehört die Zeile zur Antwort auf {@code /party list} (die Überschrift "Party Members (3)" und die Zeilen mit den Namen)? */
+    /** Does the line belong to the answer to {@code /party list} (the heading "Party Members (3)" and the lines with the names)? */
     public static boolean isPartyListLine(String line) {
         if (line == null) return false;
         String text = line.trim();
         return LIST_START.matcher(text).matches() || LIST_LINE.matcher(text).matches();
     }
 
-    /** Ist an der Zeile etwas, das die Party betrifft? Ein billiger Blick, damit nicht jede Chatzeile durch alle Muster geht */
+    /** Is there something in the line that concerns the party? A cheap look, so that not every chat line goes through all patterns */
     public static boolean mightConcern(String plain) {
         return plain != null && (plain.contains("arty") || plain.contains("Kicked ") || plain.contains("group!") || plain.contains("rejoined"));
     }
 
     /**
-     * Eine Chatzeile lesen (Klartext). Enthält der Text mehrere Zeilen, wird jede einzeln gelesen.
+     * Read a chat line (plain text). If the text contains several lines, each is read individually.
      *
-     * @param self der eigene Name: er steht nie in der Liste
+     * @param self your own name: it is never in the list
      */
     public void onLine(String plain, String self) {
         if (plain == null) return;
@@ -225,7 +225,7 @@ public final class PartyRoster {
             drop(PlayerNames.clean(m.group("name")));
             return;
         }
-        // Skysoft: Die Verbindung eines Mitglieds ist weg, es hat ein paar Minuten, um zurückzukommen - es bleibt in der Liste, als abwesend gemerkt
+        // Skysoft: a member's connection is gone, they have a few minutes to come back - they stay in the list, remembered as absent
         if ((m = MEMBER_DISCONNECTED.matcher(line)).matches()) {
             String name = PlayerNames.clean(m.group("name"));
             if (self != null && name.equalsIgnoreCase(self)) return;

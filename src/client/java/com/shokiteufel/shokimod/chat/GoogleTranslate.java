@@ -9,22 +9,22 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Chat (Teil 4) > Translator: die Anfrage an Googles öffentliche Übersetzungs-Adresse und das Lesen ihrer Antwort - der reine Teil, ohne Netz. Das Senden steht in
+ * Chat (part 4) > Translator: the request to Google's public translation address and the reading of its answer - the pure part, without network. The sending is in
  * {@link Translator}.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GoogleTranslator}). Von dort stammen die Adresse ({@code translate.googleapis.com/translate_a/single} mit {@code
- * client=gtx&dt=t&sl=...&tl=...&q=...&dj=1}, ohne Schlüssel), die Sprache "auto" für die Quelle und die Form der Antwort: ein Objekt mit {@code src} (die erkannte
- * Sprache) und {@code sentences}, jeder Satz mit {@code trans} (die Übersetzung); die Übersetzung ist alle {@code trans} hintereinander. Die Umsetzung ist eigene Arbeit:
- * Java; SkyHanni hängt die Werte als Gson-Elemente an (mit Anführungszeichen), hier werden sie als Text gelesen, und eine unerwartete Antwort ist ein Ergebnis (null), kein
- * Absturz.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code GoogleTranslator}). From there come the address ({@code translate.googleapis.com/translate_a/single} with {@code
+ * client=gtx&dt=t&sl=...&tl=...&q=...&dj=1}, without a key), the language "auto" for the source and the shape of the answer: an object with {@code src} (the detected
+ * language) and {@code sentences}, each sentence with {@code trans} (the translation); the translation is all {@code trans} one after another. The implementation is our own work:
+ * Java; SkyHanni appends the values as Gson elements (with quotation marks), here they are read as text, and an unexpected answer is a result (null), not a
+ * crash.
  *
- * <p>Was Google bekommt: der Text der einen angeklickten Zeile (oder des Befehls) und die zwei Sprachcodes - sonst nichts, keine Kennung des Spielers.
+ * <p>What Google receives: the text of the one clicked line (or of the command) and the two language codes - nothing else, no identifier of the player.
  */
 public final class GoogleTranslate {
 
     private static final String BASE = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t";
 
-    /** Die Übersetzung und die Sprache, die Google im Original erkannt hat (leer, wenn es sie nicht nannte) */
+    /** The translation and the language Google detected in the original (empty if it did not name it) */
     public record Result(String translation, String detectedLanguage) {
     }
 
@@ -32,12 +32,12 @@ public final class GoogleTranslate {
     }
 
     /**
-     * Die Adresse der Anfrage.
+     * The address of the request.
      *
-     * @param text   der Text, wie er übersetzt werden soll
-     * @param target der Code der Zielsprache
-     * @param source der Code der Quellsprache, oder "auto"
-     * @return die Adresse, oder null, wenn ein Code kein Sprachcode ist (er würde die Anfrage verändern) oder der Text leer ist
+     * @param text   the text as it is to be translated
+     * @param target the code of the target language
+     * @param source the code of the source language, or "auto"
+     * @return the address, or null if a code is not a language code (it would alter the request) or the text is empty
      */
     public static String buildUrl(String text, String target, String source) {
         if (text == null || text.isBlank()) return null;
@@ -47,9 +47,9 @@ public final class GoogleTranslate {
     }
 
     /**
-     * Liest die Antwort.
+     * Reads the answer.
      *
-     * @return die Übersetzung samt erkannter Sprache; null, wenn die Antwort nicht die erwartete Form hat oder nichts übersetzt wurde
+     * @return the translation together with the detected language; null if the answer does not have the expected shape or nothing was translated
      */
     public static Result parse(String json) {
         if (json == null || json.isBlank()) return null;
@@ -62,7 +62,7 @@ public final class GoogleTranslate {
             StringBuilder out = new StringBuilder();
             JsonArray array = sentences.getAsJsonArray();
             for (JsonElement sentence : array) {
-                // Auch Einträge ohne "trans" kommen vor (die Umschrift in lateinische Schrift): sie tragen keine Übersetzung
+                // Entries without "trans" also occur (the transliteration into Latin script): they carry no translation
                 if (!sentence.isJsonObject()) continue;
                 JsonElement trans = sentence.getAsJsonObject().get("trans");
                 if (trans != null && trans.isJsonPrimitive()) out.append(trans.getAsString());
@@ -72,7 +72,7 @@ public final class GoogleTranslate {
             String detected = src != null && src.isJsonPrimitive() ? src.getAsString() : "";
             return new Result(out.toString(), detected);
         } catch (RuntimeException e) {
-            // Kein JSON, oder ein Wert hat nicht die Art, die er haben sollte
+            // No JSON, or a value does not have the type it should have
             return null;
         }
     }

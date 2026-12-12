@@ -10,19 +10,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Compact Jacob Claim (Garden): Wer im Menü von Jacob alle Preise des Farming Contests auf einmal holt, bekommt von Hypixel einen Block mit einer Zeile
- * je Wettbewerb und je Preis. Hier bleibt eine Zeile: "Contest Rewards | Tickets: 271 Ja | Books: 1 Sf | Medals: 8 | Bits: 2293", der ganze Block steht beim Zeigen.
+ * Chat > Compact Jacob Claim (Garden): Whoever collects all prizes of the Farming Contests at once in Jacob's menu gets a block from Hypixel with one line
+ * per contest and per prize. Here one line remains: "Contest Rewards | Tickets: 271 Ja | Books: 1 Sf | Medals: 8 | Bits: 2293", the whole block is shown on hovering.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactJacobClaim}). Von dort stammt die Regel: Die Zeile "FARMING CONTEST REWARDS CLAIMED" beginnt, was danach
- * kommt (die Zeilen der Wettbewerbe, "REWARDS" und jede Preiszeile, die zählt) wird ausgeblendet und gezählt; die Zeile mit den Bits ist immer die letzte, sonst
- * gilt der Block 300 Millisekunden nach der letzten Zeile als zu Ende. Die Zeile nennt Tickets (Jacob's und Carnival), Bücher (Turbo-<Pflanze> I), Medaillen, Bits
- * und Overclocker, in dieser Reihenfolge, mit "|" dazwischen. Die Umsetzung ist eigene Arbeit: Java, die Uhr ist der Tick des Chats ({@code poll}) statt einer
- * verzögerten Aufgabe, die Tabelle der Pflanzen (Kurzname, Farbe) ist eigen, und wie beim Rest von Chat (Teil 2) werden alle Muster gegen den Klartext der Zeile
- * geprüft.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code CompactJacobClaim}). The rule comes from there: The line "FARMING CONTEST REWARDS CLAIMED" starts it, what
+ * comes after (the lines of the contests, "REWARDS" and every prize line that counts) is hidden and counted; the line with the Bits is always the last one, otherwise
+ * the block counts as ended 300 milliseconds after the last line. The line names tickets (Jacob's and Carnival), books (Turbo-<crop> I), medals, Bits
+ * and Overclockers, in this order, with "|" between them. The implementation is our own work: Java, the clock is the tick of the chat ({@code poll}) instead of a
+ * delayed task, the table of crops (short name, colour) is our own, and as with the rest of Chat (part 2) all patterns are checked against the plain text of the
+ * line.
  */
 final class CompactJacobClaim {
 
-    /** Der Block ist so lange nach der letzten Zeile zu Ende (die Bits sind es sofort) */
+    /** The block ends this long after the last line (with the Bits it ends immediately) */
     static final long QUIET_MS = 300L;
 
     private static final String OPENING = "  FARMING CONTEST REWARDS CLAIMED";
@@ -34,7 +34,7 @@ final class CompactJacobClaim {
     private static final Pattern BITS = Pattern.compile(" {4}\\+(?<amount>[\\d,]+) Bits");
     private static final Pattern OVERCLOCKER = Pattern.compile(" {4}Overclocker 3000(?: x(?<count>\\d+))?");
 
-    /** Eine Pflanze: wie sie in der Zeile heißt (klein geschrieben), ihr Kurzname und der Farbcode */
+    /** A crop: how it is called in the line (written in lower case), its short name and the colour code */
     enum Crop {
         WHEAT("Wh", '6', "wheat", "seeds"),
         CARROT("Ca", '6', "carrot"),
@@ -71,7 +71,7 @@ final class CompactJacobClaim {
         }
     }
 
-    /** Eine Medaille: wie sie in der Zeile heißt und ihr Farbcode (die Reihenfolge ist die der Zeile: Gold, Silber, Bronze) */
+    /** A medal: how it is called in the line and its colour code (the order is that of the line: Gold, Silver, Bronze) */
     enum Medal {
         GOLD("gold", '6'),
         SILVER("silver", 'f'),
@@ -118,13 +118,13 @@ final class CompactJacobClaim {
         return inLoop;
     }
 
-    /** Eine Zeile; null heißt, der Block hat dazu nichts zu sagen (die Zeile bleibt stehen) */
+    /** One line; null means the block has nothing to say about it (the line stays) */
     ChatVerdict line(Incoming in, long now) {
         String plain = in.plain;
         if (!inLoop && !plain.equals(OPENING)) return null;
 
         if (plain.equals(OPENING)) {
-            // Ein neuer Block, ehe der alte zu Ende ist: den alten zuerst schreiben
+            // A new block before the old one has ended: write the old one first
             List<ChatVerdict.Line> before = inLoop ? publish() : List.of();
             reset();
             inLoop = true;
@@ -168,7 +168,7 @@ final class CompactJacobClaim {
         if (!changed && (m = BITS.matcher(plain)).matches()) {
             bits += number(m.group("amount"));
             changed = true;
-            // Die Bits sind immer der letzte Preis: Mehr kommt nicht
+            // The Bits are always the last prize: Nothing more comes
             last = true;
         }
         if (!changed) return null;
@@ -177,13 +177,13 @@ final class CompactJacobClaim {
         return ChatVerdict.HIDE;
     }
 
-    /** Ist der Block zu Ende, weil lange nichts mehr kam? Vom Tick gerufen */
+    /** Has the block ended because nothing came for a long time? Called by the tick */
     ChatVerdict poll(long now) {
         if (!inLoop || now - lastLineAt < QUIET_MS) return ChatVerdict.SHOW;
         return new ChatVerdict(ChatVerdict.Kind.REPLACE, publish());
     }
 
-    /** Die Zeile mit allen Preisen; der Zustand ist danach leer */
+    /** The line with all prizes; the state is empty afterwards */
     private List<ChatVerdict.Line> publish() {
         String text = compactText();
         StyledText line = StyledText.ofLegacy(text).withEvents(null, StyledText.hoverOf(String.join("\n", messages)));
@@ -191,7 +191,7 @@ final class CompactJacobClaim {
         return List.of(ChatVerdict.Line.ofComponent(line.toComponent()));
     }
 
-    /** Der Text der Zeile mit Farbcodes (ohne den Text beim Zeigen) */
+    /** The text of the line with colour codes (without the hover text) */
     String compactText() {
         List<String> parts = new ArrayList<>();
         parts.add("§6§lContest Rewards");

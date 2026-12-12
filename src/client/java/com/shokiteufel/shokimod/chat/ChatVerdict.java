@@ -5,32 +5,32 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Was mit einer Chatzeile geschieht: stehen lassen, ausblenden oder durch eine oder mehrere eigene Zeilen ersetzen.
+ * What happens to a chat line: keep it, hide it or replace it with one or more lines of our own.
  *
- * Reine Daten, ohne Minecraft: Die Filter liefern das hier, und erst {@link ChatFilters} baut daraus die Zeilen für den Chat. So lassen sich die
- * Filter ohne Spiel prüfen.
+ * Pure data, without Minecraft: The filters deliver this, and only {@link ChatFilters} builds the lines for the chat from it. This way the
+ * filters can be tested without the game.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code SkyHanniChatEvent}: {@code blockedReason} und {@code replaceComponent}). Von dort stammt die Regel, dass
- * ein Filter eine Zeile entweder ausblendet oder durch eine andere ersetzt. Die Umsetzung ist eigene Arbeit: Java, ein reiner Wert statt eines
- * Ereignisses, das man verändert.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code SkyHanniChatEvent}: {@code blockedReason} and {@code replaceComponent}). The rule that
+ * a filter either hides a line or replaces it with another comes from there. The implementation is our own work: Java, a pure value instead of an
+ * event that gets modified.
  */
 public record ChatVerdict(Kind kind, List<Line> lines) {
 
     public enum Kind {
-        /** Die Zeile bleibt */
+        /** The line stays */
         SHOW,
-        /** Die Zeile wird nicht angezeigt */
+        /** The line is not shown */
         HIDE,
-        /** Die Zeile wird nicht angezeigt, an ihrer Stelle stehen die Zeilen des Urteils */
+        /** The line is not shown, the lines of the verdict take its place */
         REPLACE
     }
 
     /**
-     * Eine eigene Zeile. {@code text} darf Farbcodes ({@code §}) enthalten; {@code command} ist ein Befehl mit Schrägstrich, der beim Klick läuft
-     * (oder null), {@code hover} der Text beim Zeigen (oder null).
+     * A line of our own. {@code text} may contain colour codes ({@code §}); {@code command} is a command with slash that runs on click
+     * (or null), {@code hover} the text on hovering (or null).
      *
-     * Chat (Teil 2): Eine Zeile kann auch fertig als {@code component} kommen (mit allen Stilen, Klick und Text beim Zeigen, etwa die umgeschriebene
-     * Zeile des Servers); dann sind {@code text}, {@code command} und {@code hover} null und die Komponente wird so geschrieben, wie sie ist.
+     * Chat (part 2): A line can also arrive ready-made as a {@code component} (with all styles, click and hover text, for example the rewritten
+     * line of the server); then {@code text}, {@code command} and {@code hover} are null and the component is written as it is.
      */
     public record Line(String text, String command, String hover, Component component) {
 
@@ -42,12 +42,12 @@ public record ChatVerdict(Kind kind, List<Line> lines) {
             return new Line(text, null, null, null);
         }
 
-        /** Eine fertige Komponente */
+        /** A ready-made component */
         public static Line ofComponent(Component component) {
             return new Line(null, null, null, component);
         }
 
-        /** Der Text mit Farbcodes - auch bei einer fertigen Komponente (für die Tests und das Protokoll) */
+        /** The text with colour codes - for a ready-made component too (for the tests and the log) */
         public String legacyText() {
             return component == null ? text : StyledText.of(component).legacy();
         }
@@ -64,7 +64,7 @@ public record ChatVerdict(Kind kind, List<Line> lines) {
         return replace(Line.of(text));
     }
 
-    /** Wird die Originalzeile nicht angezeigt? */
+    /** Is the original line not shown? */
     public boolean removesOriginal() {
         return kind != Kind.SHOW;
     }

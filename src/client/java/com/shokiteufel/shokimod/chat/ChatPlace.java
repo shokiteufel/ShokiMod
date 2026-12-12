@@ -6,97 +6,97 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Wo man steht, soweit die Chat-Filter es brauchen. Austauschbar: {@link ChatFilters} liest den echten Ort (Tab-Liste, Dungeon-Zustand, Seitenleiste),
- * die Tests setzen einen festen.
+ * Where you are, as far as the chat filters need it. Exchangeable: {@link ChatFilters} reads the real place (tab list, dungeon state, sidebar),
+ * the tests set a fixed one.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code IslandType}, {@code IslandTypeTag}). Von dort stammen die Gruppen: Bergbau-Inseln, Foraging-Inseln und
- * die Inseln mit eigenen Bäumen. Die Namen sind die der Gebietszeile der Tab-Liste ("Area: Dwarven Mines"). Die Umsetzung ist eigene Arbeit: Java,
- * ein Vergleich ohne Beachtung der Groß- und Kleinschreibung statt eines Aufzählungstyps.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code IslandType}, {@code IslandTypeTag}). The groups come from there: mining islands, foraging islands and
+ * the islands with their own trees. The names are those of the area line of the tab list ("Area: Dwarven Mines"). The implementation is our own work: Java,
+ * a case-insensitive comparison instead of an enum type.
  */
 public interface ChatPlace {
 
-    /** Ist man in SkyBlock? */
+    /** Are you in SkyBlock? */
     boolean skyblock();
 
-    /** Das Gebiet aus der Tab-Liste; {@code "Unknown"}, solange es nicht gelesen ist */
+    /** The area from the tab list; {@code "Unknown"} as long as it has not been read */
     String area();
 
-    /** Steht man in einem Dungeon (Catacombs)? */
+    /** Are you in a dungeon (Catacombs)? */
     boolean dungeon();
 
-    /** Steht man in Arachne's Sanctuary? Die Zone steht in der Seitenleiste; die echte Fassung liest sie erst, wenn danach gefragt wird */
+    /** Are you in Arachne's Sanctuary? The zone is in the sidebar; the real version only reads it when asked for */
     boolean sanctuary();
 
-    /** Ist man im Alpha-Netzwerk von Hypixel? */
+    /** Are you on Hypixel's Alpha network? */
     boolean alphaNetwork();
 
-    // ---- Chat (Teil 2): was die umschreibenden Funktionen sonst noch vom Spiel wissen wollen (jedes erst, wenn gefragt wird) ----
+    // ---- Chat (part 2): what else the rewriting functions want to know from the game (each only when asked for) ----
 
-    /** War der Experimentation Table (oder eines seiner Spiele) in den letzten drei Sekunden offen oder ist er es noch? */
+    /** Was the Experimentation Table (or one of its games) open within the last three seconds, or is it still? */
     default boolean experimentTableRecent(long now) {
         return false;
     }
 
-    /** Die verzauberten Bücher im Inventar: ihr Name mit Farbcodes ("§9Angler VI") und wie viele davon da sind */
+    /** The enchanted books in the inventory: their name with color codes ("§9Angler VI") and how many of them there are */
     default Map<String, Integer> enchantedBooks() {
         return Map.of();
     }
 
-    /** Ist ein Fenster (Truhe, Menü) offen? Was dann ins Inventar kommt, ist meist gekauft oder verschoben, kein Drop */
+    /** Is a window (chest, menu) open? What enters the inventory then is mostly bought or moved, not a drop */
     default boolean menuOpen() {
         return false;
     }
 
-    /** Was Gemstone Powder vervielfacht, soweit die Mod es kennt */
+    /** What multiplies Gemstone Powder, as far as the mod knows it */
     default PowderContext powderContext() {
         return PowderContext.NONE;
     }
 
     /**
-     * Die Quellen für "Show Actual Powder Gained": Sky Mall mit mehr Powder, die Stufe des Scatha-Pets (legendär; -1, wenn es nicht das aktive ist), der Name des
-     * Gegenstands in der Hand mit Farbcodes und seine Beschreibung ohne
+     * The sources for "Show Actual Powder Gained": Sky Mall with more Powder, the level of the Scatha pet (legendary; -1 if it is not the active one), the name of the
+     * item in the hand with color codes and its description without
      */
     record PowderContext(boolean skyMallExtraPowder, int scathaLevel, String heldNameLegacy, List<String> heldLore) {
         public static final PowderContext NONE = new PowderContext(false, -1, "", List.of());
     }
 
-    // ---- Chat (Teil 4): was Player Messages sonst noch vom Spiel wissen will (jedes erst, wenn gefragt wird) ----
+    // ---- Chat (part 4): what else Player Messages wants to know from the game (each only when asked for) ----
 
-    /** Der eigene Spielername: Die eigene Zeile im Chat hat keinen Farbcode vor dem Doppelpunkt, daran wird sie erkannt. Leer, wenn er nicht bekannt ist */
+    /** Your own player name: your own line in chat has no color code before the colon, that is how it is recognized. Empty if it is not known */
     default String ownName() {
         return "";
     }
 
-    /** Steht man auf einer Privatinsel? Nur dort tragen die Namen den Gast-Hinweis und die Ränge der Insel */
+    /** Are you on a private island? Only there do the names carry the guest marker and the island's ranks */
     default boolean privateIsland() {
         return isPrivateIsland(area());
     }
 
-    /** Was die Tab-Liste über die Spieler weiß (Ironman, Fraktion); die echte Fassung liest sie erst, wenn danach gefragt wird */
+    /** What the tab list knows about the players (Ironman, faction); the real version only reads it when asked for */
     default Map<String, TabPlayers.Extra> tabPlayers() {
         return Map.of();
     }
 
-    /** Ein fester Ort, für Tests */
+    /** A fixed place, for tests */
     static ChatPlace of(boolean skyblock, String area, boolean dungeon) {
         return new Fixed(skyblock, area, dungeon, false, false);
     }
 
-    /** Derselbe Ort, aber in Arachne's Sanctuary */
+    /** The same place, but in Arachne's Sanctuary */
     default ChatPlace inSanctuary() {
         return new Fixed(skyblock(), area(), dungeon(), true, alphaNetwork());
     }
 
-    /** Derselbe Ort, aber im Alpha-Netzwerk */
+    /** The same place, but on the Alpha network */
     default ChatPlace onAlpha() {
         return new Fixed(skyblock(), area(), dungeon(), sanctuary(), true);
     }
 
-    /** Ein fester Ort */
+    /** A fixed place */
     record Fixed(boolean skyblock, String area, boolean dungeon, boolean sanctuary, boolean alphaNetwork) implements ChatPlace {
     }
 
-    // ---- Gebiete (kleingeschrieben verglichen) ----
+    // ---- Areas (compared in lower case) ----
 
     Set<String> MINING = Set.of("gold mine", "deep caverns", "dwarven mines", "crystal hollows", "glacite mineshafts", "glacite mineshaft", "mineshaft");
     Set<String> FORAGING = Set.of("the park", "moonglade marsh", "torrhus canyon");
@@ -108,7 +108,7 @@ public interface ChatPlace {
         return area == null ? "" : area.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Ist das Gebiet gelesen? Ein noch unbekanntes zählt bei "außerhalb von ..." nicht als außerhalb */
+    /** Has the area been read? A still unknown one does not count as outside for "outside of ..." */
     static boolean known(String area) {
         String k = key(area);
         return !k.isEmpty() && !k.equals("unknown");
@@ -154,7 +154,7 @@ public interface ChatPlace {
         return key(area).equals("dark auction");
     }
 
-    /** Die Privatinsel (auch als Gast), nicht der Garden */
+    /** The private island (also as a guest), not the Garden */
     static boolean isPrivateIsland(String area) {
         String k = key(area);
         return k.equals("private island") || k.equals("private island guest");

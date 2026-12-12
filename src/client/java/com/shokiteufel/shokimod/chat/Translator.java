@@ -21,21 +21,21 @@ import java.time.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Chat (Teil 4) > Translator: der Weg ins Spiel - ein Klick auf eine Chatzeile oder der Befehl {@code /shoki translate <Sprachcode> <Text>} schickt GENAU DIESEN Text an
- * Googles Übersetzungsdienst ({@code translate.googleapis.com}) und schreibt die Antwort als eigene Zeile in den Chat.
+ * Chat (part 4) > Translator: the way into the game - a click on a chat line or the command {@code /shoki translate <language code> <text>} sends EXACTLY THIS TEXT to
+ * Google's translation service ({@code translate.googleapis.com}) and writes the answer to chat as its own line.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GoogleTranslator}, {@code TranslatorCommand}). Von dort stammen die Wege: ein Klick übersetzt die Zeile in die eigene Sprache
- * (die Zeile "Found translation" kopiert beim Klick), der Befehl übersetzt aus jeder Sprache in eine andere und kopiert das Ergebnis in die Zwischenablage ({@code
- * /shcopytranslation}). Die Umsetzung ist eigene Arbeit: Java, {@code java.net.http} in einem eigenen Thread mit zehn Sekunden Zeitlimit; Adresse und Antwort liegen in
- * {@link GoogleTranslate} (ohne Netz getestet), das Senden hier ist klein und nicht getestet.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code GoogleTranslator}, {@code TranslatorCommand}). The ways come from there: a click translates the line into your own language
+ * (the line "Found translation" copies on click), the command translates from any language into another and copies the result to the clipboard ({@code
+ * /shcopytranslation}). The implementation is original work: Java, {@code java.net.http} in its own thread with a ten second timeout; address and response are in
+ * {@link GoogleTranslate} (tested without network), the sending here is small and not tested.
  *
- * <p>Was rausgeht und wann: eine Anfrage je Klick oder Befehl, mit dem Text der einen Zeile und den Sprachcodes, ohne Schlüssel und ohne Kennung. Ohne Klick oder
- * Befehl geht nie etwas raus; der Schalter "Translate On Click" ist von Haus aus aus. Es läuft immer nur eine Anfrage zugleich. Fehler (kein Netz, keine Antwort in zehn
- * Sekunden, eine Antwort in unbekannter Form) stehen als kurze Zeile im Chat und im Protokoll, nie als Absturz.
+ * <p>What goes out and when: one request per click or command, with the text of the one line and the language codes, without a key and without an identifier. Without a click or
+ * command nothing ever goes out; the switch "Translate On Click" is off by default. Only one request runs at a time. Errors (no network, no answer within ten
+ * seconds, a response in an unknown form) appear as a short line in chat and in the log, never as a crash.
  */
 public final class Translator {
 
-    /** Die Liste der Sprachcodes von Google (der Knopf "List of Language Codes") */
+    /** Google's list of language codes (the button "List of Language Codes") */
     static final String LANGUAGE_LIST_URL = "https://cloud.google.com/translate/docs/languages#try-it-for-yourself";
 
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
@@ -44,9 +44,9 @@ public final class Translator {
     private Translator() {
     }
 
-    // ---- die Einstiege ----
+    // ---- the entry points ----
 
-    /** Der Klick auf eine Chatzeile ({@code /shoki translateline <Nummer>}): in die eigene Sprache */
+    /** The click on a chat line ({@code /shoki translateline <number>}): into your own language */
     public static void clickLine(int id) {
         String text = TranslateLines.get(id);
         if (text == null) {
@@ -57,24 +57,24 @@ public final class Translator {
         start(text, c == null ? "en" : c.targetCode(), false);
     }
 
-    /** Der Befehl {@code /shoki translate <Sprachcode> <Text>}: in die genannte Sprache, und das Ergebnis in die Zwischenablage */
+    /** The command {@code /shoki translate <language code> <text>}: into the named language, and the result to the clipboard */
     public static void command(String language, String text) {
         start(text, language, true);
     }
 
-    /** {@code /shoki translate} ohne Text: wie man den Befehl benutzt */
+    /** {@code /shoki translate} without text: how to use the command */
     public static void usage() {
         say(note("Usage: /shoki translate <language code> <text> - for example /shoki translate de Good luck! The text goes to Google's translation service; the result is copied."));
     }
 
-    /** Der Knopf "List of Language Codes": die Seite von Google im Browser, nach der Rückfrage des Spiels ("Willst du diesen Link öffnen?") */
+    /** The button "List of Language Codes": Google's page in the browser, after the game's confirmation prompt ("Do you want to open this link?") */
     public static void openLanguageList() {
         Minecraft client = Minecraft.getInstance();
         if (client == null) return;
         ConfirmLinkScreen.confirmLinkNow(client.gui.screen(), URI.create(LANGUAGE_LIST_URL));
     }
 
-    // ---- das Senden ----
+    // ---- the sending ----
 
     private static void start(String text, String target, boolean copy) {
         String original = text == null ? "" : text.strip();
@@ -93,7 +93,7 @@ public final class Translator {
         worker.start();
     }
 
-    /** Im eigenen Thread: fragen, lesen, und das Ergebnis im Haupt-Thread in den Chat schreiben */
+    /** In its own thread: ask, read, and write the result to chat on the main thread */
     private static void run(String original, String target, String url, boolean copy) {
         Component line;
         String toCopy = null;
@@ -129,7 +129,7 @@ public final class Translator {
         });
     }
 
-    /** Die eine Anfrage: GET, zehn Sekunden für den Verbindungsaufbau und zehn für die Antwort */
+    /** The one request: GET, ten seconds for establishing the connection and ten for the response */
     private static String fetch(String url) throws IOException, InterruptedException {
         HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT).build();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).header("User-Agent", "ShokiMod").timeout(TIMEOUT).GET().build();
@@ -138,21 +138,21 @@ public final class Translator {
         return response.body();
     }
 
-    // ---- die Zeilen im Chat ----
+    // ---- the lines in chat ----
 
     private static MutableComponent prefix() {
         return Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA);
     }
 
-    /** Eine kurze Meldung der Mod */
+    /** A short message from the mod */
     static Component note(String text) {
         return prefix().append(Component.literal(text).withStyle(ChatFormatting.GRAY));
     }
 
     /**
-     * Die Zeile mit der Übersetzung. Beim Klick kopiert sie die Übersetzung; der Text beim Zeigen nennt das Original und die erkannte Sprache.
+     * The line with the translation. On click it copies the translation; the hover text names the original and the detected language.
      *
-     * @param copied ob das Ergebnis schon in der Zwischenablage liegt (der Befehl)
+     * @param copied whether the result is already in the clipboard (the command)
      */
     static Component resultLine(String original, GoogleTranslate.Result result, String target, boolean copied) {
         String language = result.detectedLanguage().isEmpty() ? "unknown" : result.detectedLanguage();

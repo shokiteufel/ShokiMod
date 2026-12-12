@@ -13,26 +13,26 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Rare Drop Messages: die Meldungen über seltene Pets und Bücher werden genauer.
+ * Chat > Rare Drop Messages: the messages about rare pets and books become more precise.
  *
  * <ul>
- * <li><b>Pet Drop Rarity</b>: "PET DROP! Baby Yeti" wird zu "PET DROP! EPIC Baby Yeti" (die Seltenheit steht in der Farbe des Namens, jetzt auch als Wort); dasselbe
- * bei "You caught a [Lvl 1] Squid", "You claimed a Tarantula Pet!", "... has obtained [Lvl 1] Bal" und bei Oringos Liste. Ein "a" davor wird zu "an", wenn das
- * Wort mit einem Vokal beginnt.</li>
- * <li><b>Enchanted Book Name</b>: In "RARE DROP! Enchanted Book" steht der Name der Verzauberung ("Angler VI") statt "Enchanted Book".</li>
- * <li><b>Missing Enchanted Book Message</b>: Kommt ein Slayer-Buch ins Inventar, ohne dass Hypixel eine Zeile schreibt, schreibt die Mod "RARE DROP! Smite VII".</li>
+ * <li><b>Pet Drop Rarity</b>: "PET DROP! Baby Yeti" becomes "PET DROP! EPIC Baby Yeti" (the rarity is in the colour of the name, now also as a word); the same
+ * for "You caught a [Lvl 1] Squid", "You claimed a Tarantula Pet!", "... has obtained [Lvl 1] Bal" and Oringo's list. An "a" before it becomes "an" if the
+ * word starts with a vowel.</li>
+ * <li><b>Enchanted Book Name</b>: In "RARE DROP! Enchanted Book" the name of the enchantment ("Angler VI") is shown instead of "Enchanted Book".</li>
+ * <li><b>Missing Enchanted Book Message</b>: If a slayer book enters the inventory without Hypixel writing a line, the mod writes "RARE DROP! Smite VII".</li>
  * </ul>
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code RareDropMessages}). Von dort stammen die Regeln: die fünf Meldungen mit dem Pet, die Farbe des Namens als
- * Seltenheit (Weiß, Grün, Blau, Lila, Gold, Rosa ...), die Liste der Slayer-Bücher (Smite VI/VII, Ender Slayer VI/VII, Mana Steal I, Smarty Pants I, Bane of
- * Arthropods VI, Critical VI, Fire Aspect III, Ultimate Reiterate I), das Fenster von einer Sekunde, in dem eine Zeile als "kürzlich" gilt, und keine Meldung in der
- * Dark Auction, dem Dungeon-Hub, den Catacombs und Kuudra. Die Umsetzung ist eigene Arbeit: Java, die Muster laufen gegen den Klartext, die Seltenheit kommt aus
- * dem Stil des Pet-Namens ({@link StyledText}).
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code RareDropMessages}). From there come the rules: the five messages with the pet, the colour of the name as
+ * rarity (white, green, blue, purple, gold, pink ...), the list of slayer books (Smite VI/VII, Ender Slayer VI/VII, Mana Steal I, Smarty Pants I, Bane of
+ * Arthropods VI, Critical VI, Fire Aspect III, Ultimate Reiterate I), the window of one second in which a line counts as "recent", and no message in the
+ * Dark Auction, the Dungeon Hub, the Catacombs and Kuudra. The implementation is our own work: Java, the patterns run against the plain text, the rarity comes from
+ * the style of the pet name ({@link StyledText}).
  *
- * <p>Abweichungen: (1) SkyHanni ändert die schon gezeigte Zeile nachträglich; das gibt es hier nicht. Deshalb wird die Zeile "RARE DROP! Enchanted Book" zurückgehalten:
- * Kommt in anderthalb Sekunden ein Buch ins Inventar dazu, steht die Zeile mit dem Namen dieses Buchs da, sonst nach 1,5 Sekunden unverändert.
- * (2) SkyHanni verlangt für den Namen und für die fehlende Meldung beide Schalter zugleich (die Prüfung am Anfang von {@code onItemAdd}); hier wirkt jeder Schalter allein.
- * (3) SkyHanni hängt an die fehlende Meldung die "User Luck" an; die gibt es hier nicht.
+ * <p>Deviations: (1) SkyHanni changes the already shown line afterwards; that does not exist here. Therefore the line "RARE DROP! Enchanted Book" is held back:
+ * if a book is added to the inventory within one and a half seconds, the line is shown with the name of this book, otherwise unchanged after 1.5 seconds.
+ * (2) SkyHanni requires both switches at once for the name and for the missing message (the check at the start of {@code onItemAdd}); here each switch works on its own.
+ * (3) SkyHanni appends the "User Luck" to the missing message; that does not exist here.
  */
 final class RareDropMessages {
 
@@ -48,20 +48,20 @@ final class RareDropMessages {
 
     // ---- Enchanted Book Name ----
 
-    /** "RARE DROP! Enchanted Book (+208% ✯ Magic Find)" - die Klammer ist das Zeichen für Magic Find, das Muster nimmt jedes */
+    /** "RARE DROP! Enchanted Book (+208% ✯ Magic Find)" - the bracket is the sign for Magic Find, the pattern accepts any */
     private static final Pattern BOOK = Pattern.compile("RARE DROP! Enchanted Book(?: \\(\\+\\d+%? \\S+ Magic Find\\))?.*");
 
     private static final Set<String> SLAYER_BOOKS = Set.of("Smite VI", "Smite VII", "Ender Slayer VI", "Ender Slayer VII", "Mana Steal I",
             "Smarty Pants I", "Bane of Arthropods VI", "Critical VI", "Fire Aspect III", "Reiterate I");
 
-    /** In diesen Gebieten gibt es keine Meldung für ein Buch, das ins Inventar kommt (es wird dort gekauft oder gehört zum Lauf) */
+    /** In these areas there is no message for a book that enters the inventory (it is bought there or belongs to the run) */
     private static final Set<String> IGNORED_AREAS = Set.of("dark auction", "dungeon hub", "catacombs", "kuudra's hollow", "kuudra");
 
-    /** So lange wartet die zurückgehaltene Zeile auf ihr Buch */
+    /** This is how long the held-back line waits for its book */
     static final long BOOK_WAIT_MS = 1500L;
-    /** So lange gilt eine Zeile "RARE DROP!" als kürzlich (SkyHanni: eine Sekunde) */
+    /** This is how long a "RARE DROP!" line counts as recent (SkyHanni: one second) */
     static final long RECENT_MS = 1000L;
-    /** Wie oft das Inventar gelesen wird, solange eine Zeile wartet / nur zum Beobachten */
+    /** How often the inventory is read while a line is waiting / only for observing */
     static final long SCAN_WAITING_MS = 100L;
     static final long SCAN_WATCHING_MS = 500L;
 
@@ -82,14 +82,14 @@ final class RareDropMessages {
         recentText.clear();
     }
 
-    /** Wartet eine Zeile oder ist etwas zu beobachten? Dann muss der Tick des Chats {@link #poll} rufen */
+    /** Is a line waiting or is there something to observe? Then the chat tick has to call {@link #poll} */
     boolean pending() {
         return bookLine != null;
     }
 
     // ---- Pet Drop Rarity ----
 
-    /** Die Zeile mit der Seltenheit vor dem Namen, oder null */
+    /** The line with the rarity before the name, or null */
     static StyledText petRarity(StyledText cur) {
         String plain = cur.plain();
         if (!mayBePet(plain)) return null;
@@ -102,7 +102,7 @@ final class RareDropMessages {
             if (rarity == null) continue;
             StyledText out = cur;
             int at = nameAt;
-            // "a EPIC" wäre falsch: aus "a " vor dem Namen wird "an ", wenn das Wort mit einem Vokal beginnt
+            // "a EPIC" would be wrong: "a " before the name becomes "an " if the word starts with a vowel
             if (m.group("start").endsWith("a ") && "AEIOU".indexOf(rarity.charAt(0)) >= 0) {
                 out = out.insert(nameAt - 1, "n", cur.styleAt(nameAt - 1));
                 at++;
@@ -113,8 +113,8 @@ final class RareDropMessages {
     }
 
     /**
-     * Die Zeile ohne Farbcodes, bei einem Pet mit der Seltenheit aus der Farbe des Namens ("PET DROP! COMMON Slug"). Für Leser, die nur den Text bekommen:
-     * Hypixel nennt die Seltenheit nur als Farbe. Unabhängig vom Schalter "Pet Drop Rarity"; ohne erkennbare Farbe bleibt {@code plain}.
+     * The line without colour codes, for a pet with the rarity from the colour of the name ("PET DROP! COMMON Slug"). For readers that only get the text:
+     * Hypixel names the rarity only as a colour. Independent of the switch "Pet Drop Rarity"; without a recognisable colour {@code plain} remains.
      */
     public static String plainWithPetRarity(Component message, String plain) {
         if (!plain.contains("PET DROP!")) return plain;
@@ -122,13 +122,13 @@ final class RareDropMessages {
         return marked == null ? plain : marked.plain();
     }
 
-    /** Der billige Blick vor den Mustern: Eines der fünf Stücke muss in der Zeile stehen */
+    /** The cheap look before the patterns: one of the five pieces has to be in the line */
     static boolean mayBePet(String plain) {
         return plain.contains("PET DROP!") || plain.contains("You caught a [Lvl 1] ") || plain.startsWith("You claimed a ")
                 || plain.contains("has obtained [Lvl 1] ") || plain.startsWith("[NPC] Oringo:");
     }
 
-    /** Das Wort zur Farbe des Namens, oder null, wenn es keine Seltenheit ist */
+    /** The word for the colour of the name, or null if it is not a rarity */
     static String rarityOf(char colour) {
         switch (colour) {
             case 'f':
@@ -156,7 +156,7 @@ final class RareDropMessages {
 
     // ---- Enchanted Book Name ----
 
-    /** Merkt jede Zeile "RARE DROP!": ein Buch, zu dem so eine Zeile kam, braucht keine eigene */
+    /** Remembers every "RARE DROP!" line: a book for which such a line arrived needs none of its own */
     void noteRareDrop(String plain, long now) {
         if (!plain.startsWith("RARE DROP!")) return;
         prune(now);
@@ -171,7 +171,7 @@ final class RareDropMessages {
         }
     }
 
-    /** Hat Hypixel in der letzten Sekunde eine Zeile geschrieben, die zu diesem Buch gehört (mit seinem Namen, oder "Enchanted Book")? */
+    /** Has Hypixel written a line in the last second that belongs to this book (with its name, or "Enchanted Book")? */
     private boolean recentMessageFor(String bookName, long now) {
         for (int i = recentAt.size() - 1; i >= 0; i--) {
             if (now - recentAt.get(i) > RECENT_MS) break;
@@ -182,8 +182,8 @@ final class RareDropMessages {
     }
 
     /**
-     * Die Zeile "RARE DROP! Enchanted Book": ausgeblendet und gemerkt, bis das Buch da ist. Gibt die Zeile zurück, die dabei frei wird (ein zweites Buch, ehe das
-     * erste einen Namen hat: es steht unverändert da), oder null.
+     * The line "RARE DROP! Enchanted Book": hidden and remembered until the book is there. Returns the line that becomes free in the process (a second book before the
+     * first one has a name: it is shown unchanged), or null.
      */
     ChatVerdict book(Incoming in, ChatPlace p, long now) {
         if (!in.plain.startsWith("RARE DROP! Enchanted Book") || !BOOK.matcher(in.plain).matches()) return null;
@@ -195,8 +195,8 @@ final class RareDropMessages {
     }
 
     /**
-     * Vom Tick gerufen: liest das Inventar, wenn eine Zeile wartet (oft) oder die fehlende Meldung gefragt ist (selten), und schreibt, was fällig ist: die
-     * Zeile mit dem Namen des Buchs, die Zeile unverändert nach der Wartezeit, die Meldung für ein Slayer-Buch ohne Zeile.
+     * Called by the tick: reads the inventory when a line is waiting (often) or the missing message is wanted (rarely), and writes what is due: the
+     * line with the name of the book, the line unchanged after the waiting time, the message for a slayer book without a line.
      */
     ChatVerdict poll(ChatTabCategory t, ChatPlace p, long now) {
         RareDropMessagesCategory c = t.rareDrop;
@@ -224,7 +224,7 @@ final class RareDropMessages {
 
         if (watch && books != null) {
             if (p.menuOpen() || !p.skyblock() || ignoredArea(p.area())) {
-                // Was in einem Fenster oder an einem solchen Ort ins Inventar kommt, ist kein Drop: nur den Stand nachführen
+                // Whatever enters the inventory in a window or at such a place is not a drop: only update the state
                 lastBooks = books;
             } else {
                 if (lastBooks != null) {
@@ -243,7 +243,7 @@ final class RareDropMessages {
         return out.isEmpty() ? ChatVerdict.SHOW : new ChatVerdict(ChatVerdict.Kind.REPLACE, out);
     }
 
-    /** Das Buch, von dem jetzt mehr im Inventar liegen als zu Beginn, oder null */
+    /** The book of which there are now more in the inventory than at the beginning, or null */
     static String increased(Map<String, Integer> before, Map<String, Integer> now) {
         for (Map.Entry<String, Integer> e : now.entrySet()) {
             if (e.getValue() > before.getOrDefault(e.getKey(), 0)) return e.getKey();
@@ -251,7 +251,7 @@ final class RareDropMessages {
         return null;
     }
 
-    /** Die Zeile mit "Enchanted Book" durch den Namen (mit Farbcodes) ersetzt; steht das Wort nicht darin, bleibt sie, wie sie ist */
+    /** The line with "Enchanted Book" replaced by the name (with colour codes); if the words are not in it, it stays as it is */
     static StyledText withName(StyledText line, String legacyName) {
         int at = line.plain().indexOf("Enchanted Book");
         if (at < 0) return line;
@@ -266,7 +266,7 @@ final class RareDropMessages {
         return legacyName.replaceAll("§.", "").trim();
     }
 
-    /** Ist es eines der Slayer-Bücher? Das Wort "Ultimate" davor zählt nicht */
+    /** Is it one of the slayer books? The word "Ultimate" before it does not count */
     static boolean isSlayerBook(String plainName) {
         String n = plainName.startsWith("Ultimate ") ? plainName.substring("Ultimate ".length()) : plainName;
         return SLAYER_BOOKS.contains(n);

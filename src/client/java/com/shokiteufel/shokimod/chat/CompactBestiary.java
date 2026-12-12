@@ -9,28 +9,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Compact Bestiary Messages: Der Block, den Hypixel bei einer neuen Stufe im Bestiary schreibt (lange Linie, "BESTIARY", die Stufe mit Belohnungen, lange
- * Linie), wird zu einer Zeile "BESTIARY <Zeile mit der Stufe>"; die ganze Beschreibung steht beim Zeigen, der Klick des Servers bleibt.
+ * Chat > Compact Bestiary Messages: The block Hypixel writes for a new tier in the Bestiary (long line, "BESTIARY", the tier with rewards, long
+ * line) becomes one line "BESTIARY <line with the tier>"; the whole description is shown on hovering, the server's click stays.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactBestiaryChatMessage}). Von dort stammt die Regel: Die Zeile "BESTIARY" (34 Leerzeichen davor) beginnt
- * den Block, alles bis zur schließenden langen Linie wird gelesen und ausgeblendet (höchstens 15 Zeilen), die erste Zeile danach ist die Stufe, die
- * Zeilen davor außer der letzten sind der Text beim Zeigen; eine Zeile, die auf "<alt>➡<neu>" in Grau und Gelb endet, ist ein Meilenstein (sie und was
- * danach kommt zählt nicht mehr zur Beschreibung) und wird als eigene Zeile "BESTIARY MILESTONE <alt>➡<neu>" geschrieben. Die Umsetzung ist eigene Arbeit: Java,
- * der Zustand kommt nach zehn Sekunden und beim Weltwechsel zurück, und eine Abweichung: Die OEFFNENDE lange Linie steht VOR der Zeile "BESTIARY" und ist
- * dann schon gezeigt - nachträgliches Löschen gibt es hier nicht. Deshalb bleibt sie stehen, und die schließende Linie wird hinter der kurzen Zeile noch
- * einmal geschrieben: Die Zeile steht zwischen zwei Linien wie der Block vorher.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code CompactBestiaryChatMessage}). The rule comes from there: The line "BESTIARY" (34 spaces before it) starts
+ * the block, everything up to the closing long line is read and hidden (at most 15 lines), the first line after it is the tier, the
+ * lines before it except the last one are the hover text; a line that ends in "<old>➡<new>" in grey and yellow is a milestone (it and what
+ * comes after no longer count towards the description) and is written as its own line "BESTIARY MILESTONE <old>➡<new>". The implementation is our own work: Java,
+ * the state resets after ten seconds and on world change, and one deviation: The OPENING long line comes BEFORE the line "BESTIARY" and has
+ * already been shown by then - there is no deleting afterwards here. It therefore stays, and the closing line is written once
+ * more after the short line: The line stands between two lines like the block before.
  */
 final class CompactBestiary {
 
-    /** Wie lange ein Block höchstens dauert; er ist in Millisekunden da */
+    /** How long a block lasts at most; it arrives within milliseconds */
     static final long MAX_MS = 10_000L;
-    /** Wie viele Zeilen ein Block höchstens hat */
+    /** How many lines a block has at most */
     static final int MAX_LINES = 15;
 
-    /** "§f" + 34 Leerzeichen + "BESTIARY" - im Klartext 34 Leerzeichen und das Wort */
+    /** "§f" + 34 spaces + "BESTIARY" - in plain text 34 spaces and the word */
     static final String TITLE = " ".repeat(34) + "BESTIARY";
 
-    /** Eine Zeile mit der Stufe zum Meilenstein: etwas, dann grau "alt", Pfeil, gelb "neu" (so steht es im Text mit Farbcodes) */
+    /** A line with the tier for the milestone: something, then grey "old", arrow, yellow "new" (this is how it appears in the text with colour codes) */
     private static final Pattern MILESTONE = Pattern.compile("^.+(§8\\d{1,3}➡§e\\d{1,3})$");
 
     private boolean inside = false;
@@ -50,11 +50,11 @@ final class CompactBestiary {
         lines.clear();
     }
 
-    /** Eine Zeile; null heißt, der Block hat dazu nichts zu sagen */
+    /** One line; null means the block has nothing to say about it */
     ChatVerdict line(Incoming in, long now) {
         if (inside && now - openedAt > MAX_MS) reset();
         String plain = in.plain;
-        // Billig zuerst: außerhalb des Blocks interessiert nur die Zeile mit dem Titel
+        // Cheap first: outside the block only the line with the title is of interest
         if (!inside && plain.length() != TITLE.length()) return null;
         if (plain.equals(TITLE)) {
             reset();
@@ -68,7 +68,7 @@ final class CompactBestiary {
 
         blocked++;
         if (blocked > MAX_LINES) {
-            // Kein Ende in Sicht: aufgeben, damit nicht der ganze Chat verschwindet
+            // No end in sight: give up so that the whole chat does not disappear
             reset();
             return ChatVerdict.HIDE;
         }
@@ -90,7 +90,7 @@ final class CompactBestiary {
         return out.isEmpty() ? ChatVerdict.HIDE : new ChatVerdict(ChatVerdict.Kind.REPLACE, out);
     }
 
-    /** Die schließende Linie: die kurze Zeile, danach die Linie noch einmal */
+    /** The closing line: the short line, then the line once more */
     private ChatVerdict finish(StyledText border) {
         List<String> list = new ArrayList<>(lines.size());
         for (String l : lines) list.add(l.replace("§f", "").strip());
@@ -106,7 +106,7 @@ final class CompactBestiary {
             MutableComponent compact = StyledText.ofLegacy("§6§lBESTIARY §r" + title).toComponent();
             out.add(ChatVerdict.Line.ofComponent(StyledText.withEvents(compact, clickEvent, StyledText.hoverOf(hover))));
         } else {
-            // Es fehlt die Zeile mit der Stufe: nichts zu kürzen, die Linie bleibt wie sie ist
+            // The line with the tier is missing: nothing to shorten, the line stays as it is
             if (out.isEmpty()) return null;
         }
         out.add(ChatVerdict.Line.ofComponent(border.toComponent()));

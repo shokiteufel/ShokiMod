@@ -5,11 +5,11 @@ import com.shokiteufel.shokimod.data.FeatureGate;
 import net.minecraft.network.chat.Component;
 
 /**
- * Die Leser des Chats aus Teil 3, an einer Stelle: Sound Responses, Current Chat Display und die Listen für Tab Complete. Der Chat-Weg ({@code NetworkHandler})
- * ruft sie für jede Chatzeile, vor dem Ausblenden - jeder sieht die Zeile, auch wenn ein Filter sie gleich verwirft. Jeder Leser hat seinen Schalter; ist keiner
- * an, kostet eine Zeile drei Feldzugriffe.
+ * The chat readers from part 3, in one place: Sound Responses, Current Chat Display and the lists for Tab Complete. The chat path ({@code NetworkHandler})
+ * calls them for every chat line, before hiding - each one sees the line, even if a filter discards it right after. Each reader has its switch; if none is
+ * on, a line costs three field accesses.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1): dort hören {@code ChatSoundResponse}, {@code CurrentChatDisplay} und die {@code *Api}-Klassen auf dasselbe Ereignis.
+ * Origin of the idea: SkyHanni (LGPL-2.1): there {@code ChatSoundResponse}, {@code CurrentChatDisplay} and the {@code *Api} classes listen to the same event.
  */
 public final class ChatLineReaders {
 
@@ -17,21 +17,21 @@ public final class ChatLineReaders {
     }
 
     /**
-     * Eine Chatzeile der Welt (keine Aktionsleiste).
+     * A chat line of the world (not the action bar).
      *
-     * @param message die Zeile als Komponente (mit Klick und Hover)
-     * @param plain   dieselbe Zeile ohne Farbcodes
+     * @param message the line as a component (with click and hover)
+     * @param plain   the same line without color codes
      */
     public static void onChatMessage(Component message, String plain) {
-        // Hypixels Party-Auskunft (Kick by role): nach einer Party-Meldung bald neu fragen
+        // Hypixel's party information (Kick by role): ask again soon after a party message
         if (FeatureGate.partyInfoApi() && PartyRoster.mightConcern(plain)) com.shokiteufel.shokimod.handler.PartyInfoApi.partyLineSeen();
         if (FeatureGate.currentChatDisplay()) CurrentChatDisplay.onChatMessage(plain);
         if (FeatureGate.chatSoundResponses()) ChatSoundResponse.onChatMessage(plain);
         if (FeatureGate.chatRosters()) TabCompleteRosters.onChatMessage(message, plain);
-        // Nur der Party-Kasten oder Only party members: nur die Party lesen, Gilde und Freunde bleiben unberührt (ihre Listen würden in die Einstellungsdatei geschrieben)
+        // Only the party box or Only party members: read only the party, guild and friends stay untouched (their lists would be written into the settings file)
         else {
             if (FeatureGate.partyRoster()) TabCompleteRosters.onPartyLine(plain);
-            // Add Friend im Menü des Party-Kastens: Die Freundesliste muss stimmen, sonst würde es jedem angeboten
+            // Add Friend in the menu of the party box: the friends list has to be correct, otherwise it would be offered for everyone
             if (FeatureGate.partyFriends()) TabCompleteRosters.onFriendLine(message, plain);
         }
     }

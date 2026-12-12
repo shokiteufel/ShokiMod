@@ -6,21 +6,21 @@ import static com.shokiteufel.shokimod.chat.ChatRule.regex;
 import static com.shokiteufel.shokimod.chat.ChatRule.startsWith;
 
 /**
- * Die Zeilen, die die einfachen Schalter von Chat > Chat Filter Types ausblenden - eine Gruppe je Schalter, alle gegen den Klartext der Zeile.
+ * The lines hidden by the simple switches of Chat > Chat Filter Types - one group per switch, all against the plain text of the line.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}, {@code GiftProfitTracker}, {@code WatchdogHider}, {@code ArachneChatMessageHider},
- * {@code DianaProfitTracker}). Von dort stammen die Regeln - welche Zeilen Hypixel schreibt und welche davon ein Schalter trifft - und die
- * Beispielzeilen der Tests. Die Umsetzung ist eigene Arbeit: Java, die Muster neu aufgeschrieben für die Zeile ohne Farbcodes, jedes mit einem
- * Vorfilter, und wo SkyHannis Muster nur über eine Farbe vom Spielerchat zu trennen war, ein Anfang mit festem Wort ("COMMON! ..." statt ".*! ...").
- * Für "Friend Join/Left" und "Diana" kennt SkyHannis Quelltext (Stand 25.11.2026) nur den Schalter, keine Regel: die Zeilen sind hier aus den
- * Meldungen von Hypixel gebaut, die SkyHanni an anderer Stelle liest (Diana-Tracker, Burrow-Helfer).
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ChatFilter}, {@code GiftProfitTracker}, {@code WatchdogHider}, {@code ArachneChatMessageHider},
+ * {@code DianaProfitTracker}). The rules come from there - which lines Hypixel writes and which of them a switch hits - as do the
+ * example lines of the tests. The implementation is our own work: Java, the patterns newly written for the line without colour codes, each with a
+ * pre-filter, and where SkyHanni's pattern could be told apart from player chat only by a colour, a beginning with a fixed word ("COMMON! ..." instead of ".*! ...").
+ * For "Friend Join/Left" and "Diana", SkyHanni's source code (as of 25 November 2026) only has the switch, no rule: the lines here are built from the
+ * messages of Hypixel that SkyHanni reads elsewhere (Diana tracker, burrow helper).
  */
 final class GeneralChatRules {
 
     private GeneralChatRules() {
     }
 
-    /** Eine Trennlinie aus 53 Strichen: die Linie der Party-Listen (blau) und der Auktionshäuser (türkis) sieht ohne Farbe gleich aus */
+    /** A separator line of 53 dashes: the line of the party lists (blue) and of the auction houses (turquoise) look the same without colour */
     static final String DASHES_53 = "-".repeat(53);
 
     /** Hypixel Lobbies */
@@ -63,12 +63,12 @@ final class GeneralChatRules {
             regex("from playing SkyBlock!", "You earned [\\d,]+ (?:GEXP|Event EXP) (?:\\+ [\\d,]+ Event EXP )?from playing SkyBlock!"),
     };
 
-    /** Friend Join/Left: "Friend > [MVP+] Name joined." (nicht aus SkyHanni, siehe oben) */
+    /** Friend Join/Left: "Friend > [MVP+] Name joined." (not from SkyHanni, see above) */
     static final ChatRule[] FRIEND_JOIN_LEFT = {
             regex("Friend > ", "Friend > .+ (?:joined|left)\\."),
     };
 
-    /** Winter Gifts: die Geschenkzeilen (Rarität, Beute, "gift with Name") und die Fehlermeldungen beim Verschenken */
+    /** Winter Gifts: the gift lines (rarity, loot, "gift with Name") and the error messages when gifting */
     static final ChatRule[] WINTER_GIFT = {
             regex(" gift with ", "(?:COMMON|RARE|SWEET|SANTA|PARTY)(?: TIER)?! .+ gift with .*"),
             regex("North Star", "EXTRA! \\+[\\d,]+ North Stars?"),
@@ -112,7 +112,7 @@ final class GeneralChatRules {
             regex("Talk to the ", "Talk to the .+in the .+!"),
     };
 
-    /** Event Level Up: der Inhalt des Blocks (die Linien darum behandelt {@link WrapperBlocks}) */
+    /** Event Level Up: the content of the block (the lines around it are handled by {@link WrapperBlocks}) */
     static final ChatRule[] EVENT_LEVEL_UP = {
             regex("You are now Event Level", " +You are now Event Level .*!"),
             regex("Event Silver!", " +You earned .* Event Silver!"),
@@ -143,7 +143,7 @@ final class GeneralChatRules {
             regex("BONUS LOOT!", "BONUS LOOT! They also received (.*) from their sacrifice!"),
     };
 
-    /** Garden Pest (nur im Garden) */
+    /** Garden Pest (only in the Garden) */
     static final ChatRule[] GARDEN_NO_PEST = {
             exact("There are not any Pests on your Garden right now! Keep farming!"),
     };
@@ -153,7 +153,7 @@ final class GeneralChatRules {
             exact("You currently have one or more Legacy Items in your inventory or sacks that are no longer used throughout the game! Exchange them in the Legacy Trades menu, accessed through /legacytrades!"),
     };
 
-    /** Block Alpha Achievements (nur im Alpha-Netzwerk): ">> Achievement Unlocked: Agile <<" mit je einem verschleierten Zeichen davor und dahinter */
+    /** Block Alpha Achievements (only on the Alpha network): ">> Achievement Unlocked: Agile <<" with one obfuscated character each before and after */
     static final ChatRule[] ALPHA_ACHIEVEMENTS = {
             regex(">> ", ".>> {3}Achievement Unlocked: .* {3}<<."),
     };
@@ -181,7 +181,7 @@ final class GeneralChatRules {
             exact("[NPC] Feast Chef Ted: Thanks for the donation! I've added a Kernel to your purse."),
     };
 
-    /** Diana: Grabhügel-Kette, Greifenfeder und Münzen (nicht aus SkyHannis Filter, siehe oben) */
+    /** Diana: burrow chain, Griffin Feather and coins (not from SkyHanni's filter, see above) */
     static final ChatRule[] DIANA = {
             regex("Griffin Burrow!", "You dug out a Griffin Burrow! \\(\\d+/\\d+\\)"),
             regex("Griffin burrow chain!", "You finished the Griffin burrow chain! \\(\\d+/\\d+\\)"),
@@ -207,7 +207,7 @@ final class GeneralChatRules {
             exact("[NPC] Swoop: Wow! I forgot to tell you, monsters around here can only take damage from Axes!"),
     };
 
-    /** Anita's Accessories: "+25☘ Carrot Fortune" - das Zeichen nach der Zahl steht in manchen Fassungen, in SkyHannis Beispiel fehlt es */
+    /** Anita's Accessories: "+25☘ Carrot Fortune" - the character after the number is there in some versions, in SkyHanni's example it is missing */
     static final ChatRule[] ANITA = {
             regex("Anita's", "\\[NPC] Jacob: Your Anita's \\w+ is giving you \\+\\d{1,2}\\S? .+ Fortune during the contest!"),
     };
@@ -224,7 +224,7 @@ final class GeneralChatRules {
             exact("You can disable this messaging by toggling Lottery in your /hotf!"),
     };
 
-    // ---- Others: die Gruppen von SkyHannis "Others" ----
+    // ---- Others: the groups of SkyHanni's "Others" ----
 
     private static final ChatRule[] OTHERS_MINIS = {
             exact("Putting item in escrow..."),
@@ -352,7 +352,7 @@ final class GeneralChatRules {
             exact("[SBE] Unable to download bin data. This may result in certain features not working!"),
     };
 
-    /** Others: alles zusammen, in der Reihenfolge von SkyHannis {@code isOthers} */
+    /** Others: everything together, in the order of SkyHanni's {@code isOthers} */
     static final ChatRule[] OTHERS = ChatRule.join(OTHERS_MINIS, OTHERS_SLAYER, OTHERS_SLAYER_DROPS, OTHERS_USELESS_DROPS, OTHERS_NOTIFICATIONS,
             OTHERS_MONEY, OTHERS_WARNINGS, OTHERS_SPAM);
 }

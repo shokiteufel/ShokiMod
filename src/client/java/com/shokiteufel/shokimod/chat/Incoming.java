@@ -3,10 +3,10 @@ package com.shokiteufel.shokimod.chat;
 import net.minecraft.network.chat.Component;
 
 /**
- * Eine eingehende Chatzeile für die Regeln, die sie umschreiben: der Klartext (damit laufen die Muster) und - erst wenn eine Regel es braucht - die Zeile als
- * {@link StyledText} mit Farben, Klick und Text beim Zeigen. So kostet eine Zeile, die keine Regel trifft, keinen Aufbau der Stücke.
+ * An incoming chat line for the rules that rewrite it: the plain text (the patterns run on it) and - only when a rule needs it - the line as
+ * {@link StyledText} with colours, click and hover text. This way a line that no rule matches does not cost building the pieces.
  *
- * Kommt die Komponente nicht mit (null) oder weicht ihr Klartext vom übergebenen ab, besteht die Zeile aus dem Klartext allein, ohne Stil.
+ * If the component does not come along (null) or its plain text differs from the one passed in, the line consists of the plain text alone, without style.
  */
 final class Incoming {
 
@@ -19,7 +19,7 @@ final class Incoming {
         this.message = message;
     }
 
-    /** Die Zeile mit Stilen; einmal gebaut */
+    /** The line with styles; built once */
     StyledText styled() {
         if (styled == null) {
             StyledText fromMessage = message == null ? null : StyledText.of(message);

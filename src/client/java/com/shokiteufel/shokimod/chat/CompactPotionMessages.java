@@ -6,13 +6,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Compact Potion Messages: "BUFF! You were splashed by Name with Speed IV! Press TAB or type /effects to view your active effects!" wird zu
- * "Potion Effect! Speed IV by Name" - eine kurze Zeile, auf Wunsch mit einem Klick, der /effects öffnet.
+ * Chat > Compact Potion Messages: "BUFF! You were splashed by Name with Speed IV! Press TAB or type /effects to view your active effects!" becomes
+ * "Potion Effect! Speed IV by Name" - a short line, optionally with a click that opens /effects.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CompactSplashPotionMessage}). Von dort stammt die Regel: Die sechs Meldungen (von jemandem angespritzt,
- * selbst bekommen, selbst gespritzt - je mit dem Hinweis auf TAB und /effects, und die drei Zeilen des Poisoned Candy ohne ihn) werden gelesen und durch
- * "Potion Effect! <Wirkung>" ersetzt, bei einem fremden Spritzer mit "by <Name>"; der Klick führt zu /effects. Die Umsetzung ist eigene Arbeit: Java, Muster
- * für die Zeile ohne Farbcodes; die Farben von Wirkung und Name kommen aus dem Abschnitt, den das Muster getroffen hat, nicht aus einem Muster mit Codes.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code CompactSplashPotionMessage}). The rule comes from there: The six messages (splashed by someone,
+ * received yourself, splashed yourself - each with the hint about TAB and /effects, and the three lines of the Poisoned Candy without it) are read and replaced with
+ * "Potion Effect! <effect>", for another player's splash with "by <Name>"; the click leads to /effects. The implementation is our own work: Java, patterns
+ * for the line without colour codes; the colours of effect and name come from the section the pattern matched, not from a pattern with codes.
  */
 final class CompactPotionMessages {
 
@@ -25,7 +25,7 @@ final class CompactPotionMessages {
             new Variant(Pattern.compile("BUFF! You were splashed by (?<player>.*) with (?<effect>.*)" + TAIL), true),
             new Variant(Pattern.compile("BUFF! You have gained (?<effect>.*)" + TAIL), false),
             new Variant(Pattern.compile("BUFF! You splashed yourself with (?<effect>.*)" + TAIL), false),
-            // Hypixel schreibt beim Poisoned Candy eine andere Meldung ohne den Hinweis; das Muster der Wirkung ist hier fest, damit es nichts anderes trifft
+            // For the Poisoned Candy Hypixel writes a different message without the hint; the effect pattern is fixed here so that it matches nothing else
             new Variant(Pattern.compile("BUFF! You have gained (?<effect>Poisoned Candy I)!"), false),
             new Variant(Pattern.compile("BUFF! You splashed yourself with (?<effect>Poisoned Candy I)!"), false),
             new Variant(Pattern.compile("BUFF! You were splashed by (?<player>.*) with (?<effect>Poisoned Candy I)!"), true),
@@ -34,9 +34,9 @@ final class CompactPotionMessages {
     private CompactPotionMessages() {
     }
 
-    /** Die kurze Zeile, oder null, wenn die Zeile keine dieser Meldungen ist */
+    /** The short line, or null if the line is none of these messages */
     static ChatVerdict line(Incoming in, ChatTabCategory t) {
-        // Alle sechs fangen so an: der billige Blick vor den Mustern
+        // All six start like this: the cheap look before the patterns
         if (!in.plain.startsWith("BUFF! ")) return null;
         for (Variant v : VARIANTS) {
             Matcher m = v.pattern().matcher(in.plain);

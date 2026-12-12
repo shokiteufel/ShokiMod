@@ -6,21 +6,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat Filter Types > Crystal Nucleus: die Meldungen der Läufe im Crystal Hollows, ausgeblendet oder zu einer kurzen Zeile gemacht. Die Blocks mit den
- * langen Linien ({@link WrapperBlocks}) rufen {@link #crystalCollectedLine} und {@link #runCompletedLine}; alles andere sind einzelne Zeilen
- * ({@link #single}), von denen sich einige etwas merken (der Kristall, der Hüter, die Liste der Bauteile).
+ * Chat Filter Types > Crystal Nucleus: the messages of the runs in the Crystal Hollows, hidden or turned into a short line. The blocks with the
+ * long lines ({@link WrapperBlocks}) call {@link #crystalCollectedLine} and {@link #runCompletedLine}; everything else is single lines
+ * ({@link #single}), some of which remember something (the crystal, the keeper, the list of components).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code CrystalNucleusChatFilter}). Von dort stammen die Regeln: ein gefundener Kristall wird zu
- * "Kristall found! (n/5)", ein gesetzter zu "Kristall placed!", die Zusammenfassung eines Laufs zu "Crystal Nucleus Run complete!"; die Hüter, Professor
- * Robot, King Yolkar und die Goblin-Wächter schweigen bis auf eine Zeile ("All tools submitted.", "X submitted. N components left."); die Funde des
- * Metalldetektors, die kein Werkzeug sind, fallen weg. Die Umsetzung ist eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes, Zeitablauf über
- * eine Uhr, die man hineingibt (so lässt sich der Filter ohne Spiel prüfen). Zwei Abweichungen: Die Liste der Bauteile nach "That's not one of the
- * components I need!" fällt hier tatsächlich weg (bei SkyHanni wird sie nie erreicht, weil die Zeilen nicht mit "[NPC]" beginnen), und "one more
- * component" steht in der Einzahl.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code CrystalNucleusChatFilter}). The rules come from there: a found crystal becomes
+ * "Kristall found! (n/5)", a placed one "Kristall placed!", the summary of a run "Crystal Nucleus Run complete!"; the keepers, Professor
+ * Robot, King Yolkar and the goblin guards stay silent except for one line ("All tools submitted.", "X submitted. N components left."); the finds of the
+ * metal detector that are not a tool are dropped. The implementation is our own work: Java, patterns for the line without colour codes, timing via
+ * a clock that is passed in (so the filter can be tested without the game). Two deviations: The list of components after "That's not one of the
+ * components I need!" is actually dropped here (in SkyHanni it is never reached because the lines do not start with "[NPC]"), and "one more
+ * component" is in the singular.
  */
 final class CrystalNucleusFilter {
 
-    /** Wie lange nach "That's not one of the components I need!" die Zeilen mit den Bauteilen weggehen (bei SkyHanni zwei Sekunden) */
+    /** How long after "That's not one of the components I need!" the lines with the components are removed (two seconds in SkyHanni) */
     static final long COMPONENT_LIST_MS = 2000L;
 
     private static final Pattern CRYSTAL_COUNT = Pattern.compile(" *✦ CRYSTAL FOUND \\((\\d)/5\\)");
@@ -43,19 +43,19 @@ final class CrystalNucleusFilter {
     private String lastKeeper = "";
     private long componentListUntil = 0L;
 
-    /** Alles vergessen (Weltwechsel) */
+    /** Forget everything (world change) */
     void reset() {
         crystalCount = 0;
         lastKeeper = "";
         componentListUntil = 0L;
     }
 
-    /** Ist die Zeile die Zahl der gefundenen Kristalle ("CRYSTAL FOUND (1/5)")? Sie zeigt, dass der Block einen Kristall meldet */
+    /** Is the line the number of found crystals ("CRYSTAL FOUND (1/5)")? It shows that the block reports a crystal */
     static boolean isCrystalCount(String line) {
         return line.contains("CRYSTAL FOUND") && CRYSTAL_COUNT.matcher(line).matches();
     }
 
-    /** Eine Zeile im Block "CRYSTAL FOUND": die Zahl wird gemerkt, der Name wird zur kurzen Zeile, alles andere fällt weg */
+    /** One line in the "CRYSTAL FOUND" block: the number is remembered, the name becomes the short line, everything else is dropped */
     ChatVerdict crystalCollectedLine(String line) {
         Matcher count = CRYSTAL_COUNT.matcher(line);
         if (line.contains("CRYSTAL FOUND") && count.matches()) {
@@ -69,7 +69,7 @@ final class CrystalNucleusFilter {
         return ChatVerdict.HIDE;
     }
 
-    /** Eine Zeile im Block der Zusammenfassung eines Laufs: "Pick it up near the Nucleus Vault!" wird zur kurzen Zeile, alles andere fällt weg */
+    /** One line in the block of a run's summary: "Pick it up near the Nucleus Vault!" becomes the short line, everything else is dropped */
     ChatVerdict runCompletedLine(String line) {
         if (line.equals(RUN_END)) return runComplete();
         return ChatVerdict.HIDE;
@@ -80,12 +80,12 @@ final class CrystalNucleusFilter {
     }
 
     /**
-     * Eine einzelne Zeile, außerhalb der Blöcke. Nur im Crystal Hollows (das prüft der Aufrufer); null heißt, der Filter hat dazu nichts zu sagen.
+     * A single line, outside the blocks. Only in the Crystal Hollows (the caller checks that); null means the filter has nothing to say about it.
      *
-     * @param now die Uhr in Millisekunden (für die Liste der Bauteile)
+     * @param now the clock in milliseconds (for the list of components)
      */
     ChatVerdict single(String line, ChatFilterTypesCategory c, long now) {
-        // Die Zusammenfassung eines Laufs endet mit dieser Zeile - auch außerhalb eines Blocks wird sie zur kurzen
+        // The summary of a run ends with this line - outside a block it also becomes the short one
         if (c.nucleusRunCompleted && line.equals(RUN_END)) return runComplete();
 
         if (c.nucleusCrystalPlaced) {

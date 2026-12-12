@@ -3,14 +3,14 @@ package com.shokiteufel.shokimod.chat;
 import java.util.regex.Pattern;
 
 /**
- * Eine Regel, die eine Chatzeile (ohne Farbcodes) erkennt: wortgleich, am Anfang, mit einem Wortstück oder als Muster für die ganze Zeile.
+ * A rule that recognizes a chat line (without color codes): exact wording, at the start, by a word fragment or as a pattern for the whole line.
  *
- * Der Filter läuft bei jeder Zeile des Chats, deshalb steht vor jedem Muster ein billiger Vorfilter: ein Wortstück, das in jeder Zeile stehen muss,
- * die das Muster trifft ({@code contains} kostet einen Bruchteil eines Musters). Die Muster sind einmal übersetzt und liegen in {@code static final}.
+ * The filter runs for every chat line, so every pattern is preceded by a cheap pre-filter: a word fragment that must be in every line
+ * the pattern matches ({@code contains} costs a fraction of a pattern). The patterns are compiled once and live in {@code static final}.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatFilter}): Dort stehen die Meldungen als Listen "genau diese Zeile", "Zeile trifft dieses Muster",
- * "Zeile beginnt so" und "Zeile enthält das". Die Umsetzung ist eigene Arbeit: Java, eine Regelart statt vier Listen, der Vorfilter, und alle Muster
- * gegen den Klartext der Zeile statt gegen die Fassung mit Farbcodes.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ChatFilter}): there the messages are lists of "exactly this line", "line matches this pattern",
+ * "line starts like this" and "line contains that". The implementation is our own work: Java, one rule type instead of four lists, the pre-filter, and all patterns
+ * against the plain text of the line instead of the version with color codes.
  */
 public record ChatRule(Kind kind, String text, Pattern pattern) {
 
@@ -18,27 +18,27 @@ public record ChatRule(Kind kind, String text, Pattern pattern) {
         EXACT, STARTS_WITH, CONTAINS, REGEX
     }
 
-    /** Die Zeile ist genau dieser Text */
+    /** The line is exactly this text */
     public static ChatRule exact(String text) {
         return new ChatRule(Kind.EXACT, text, null);
     }
 
-    /** Die Zeile beginnt mit diesem Text */
+    /** The line starts with this text */
     public static ChatRule startsWith(String text) {
         return new ChatRule(Kind.STARTS_WITH, text, null);
     }
 
-    /** Die Zeile enthält diesen Text */
+    /** The line contains this text */
     public static ChatRule contains(String text) {
         return new ChatRule(Kind.CONTAINS, text, null);
     }
 
-    /** Die ganze Zeile trifft das Muster; {@code needle} muss in jeder Zeile stehen, die es trifft (der Vorfilter), leer heißt ohne */
+    /** The whole line matches the pattern; {@code needle} must be in every line it matches (the pre-filter), empty means without */
     public static ChatRule regex(String needle, String regex) {
         return new ChatRule(Kind.REGEX, needle, Pattern.compile(regex));
     }
 
-    /** Ein Muster ohne Vorfilter */
+    /** A pattern without pre-filter */
     public static ChatRule regex(String regex) {
         return regex("", regex);
     }
@@ -56,7 +56,7 @@ public record ChatRule(Kind kind, String text, Pattern pattern) {
         }
     }
 
-    /** Trifft eine der Regeln? */
+    /** Does one of the rules match? */
     public static boolean any(ChatRule[] rules, String line) {
         for (int i = 0; i < rules.length; i++) {
             if (rules[i].hits(line)) return true;
@@ -64,7 +64,7 @@ public record ChatRule(Kind kind, String text, Pattern pattern) {
         return false;
     }
 
-    /** Die Regeln mehrerer Gruppen hintereinander */
+    /** The rules of several groups one after another */
     public static ChatRule[] join(ChatRule[]... groups) {
         int n = 0;
         for (ChatRule[] g : groups) n += g.length;

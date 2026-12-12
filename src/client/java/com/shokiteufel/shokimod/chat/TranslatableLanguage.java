@@ -3,18 +3,18 @@ package com.shokiteufel.shokimod.chat;
 import java.util.regex.Pattern;
 
 /**
- * Chat (Teil 4) > Translator > Your Language: die Sprachen der Auswahl mit ihren Codes (die Codes von Googles Übersetzer).
+ * Chat (part 4) > Translator > Your Language: the languages of the selection with their codes (the codes of Google's translator).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TranslatableLanguage}). Von dort stammen die Liste der Sprachen, ihre Reihenfolge, ihre Codes und die Schreibweise in der
- * Auswahl ("Englischer Name/Eigener Name", auf zwanzig Zeichen gekürzt); es sind Tatsachen über Sprachen. Die Umsetzung ist eigene Arbeit: Java.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code TranslatableLanguage}). The list of languages, their order, their codes and the spelling in the
+ * selection ("English name/Own name", shortened to twenty characters) come from there; they are facts about languages. The implementation is original work: Java.
  *
- * <p>"Other" steht für eine Sprache, die nicht in der Liste ist: Dann zählt das Feld "Language Code".
+ * <p>"Other" stands for a language that is not in the list: Then the field "Language Code" counts.
  */
 public enum TranslatableLanguage {
-    // Die Sprache der Mod
+    // The language of the mod
     ENGLISH("English", "", "en"),
 
-    // Weit verbreitet in Europa und Nordamerika
+    // Widespread in Europe and North America
     SPANISH("Spanish", "Español", "es"),
     GERMAN("German", "Deutsch", "de"),
     FRENCH("French", "Français", "fr"),
@@ -27,7 +27,7 @@ public enum TranslatableLanguage {
     TURKISH("Turkish", "Türkçe", "tr"),
     SWEDISH("Swedish", "Svenska", "sv"),
 
-    // Weltsprachen
+    // World languages
     CHINESE("Chinese", "中文", "zh"),
     ARABIC("Arabic", "العربية", "ar"),
     JAPANESE("Japanese", "日本語", "ja"),
@@ -38,15 +38,15 @@ public enum TranslatableLanguage {
     INDONESIAN("Indonesian", "Bahasa Indonesia", "id"),
     THAI("Thai", "ภาษาไทย", "th"),
 
-    // Weitere
+    // Others
     PERSIAN("Persian", "فارسی", "fa"),
     TAGALOG("Tagalog", "Tagalog", "tl"),
     PUNJABI("Punjabi", "ਪੰਜਾਬੀ", "pa"),
 
-    // Eine andere Sprache: der Code steht im Feld "Language Code"
+    // A different language: the code is in the field "Language Code"
     UNKNOWN("Other", "", "");
 
-    /** Ein Sprachcode von Google: zwei oder drei Buchstaben, danach höchstens eine Erweiterung ("zh-CN", "pt-PT") */
+    /** A Google language code: two or three letters, followed by at most one extension ("zh-CN", "pt-PT") */
     private static final Pattern CODE = Pattern.compile("^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$");
 
     private final String languageCode;
@@ -54,12 +54,12 @@ public enum TranslatableLanguage {
 
     TranslatableLanguage(String englishName, String nativeName, String languageCode) {
         this.languageCode = languageCode;
-        // Auf zwanzig Zeichen begrenzt, damit die Schrift in der Einstellung nicht zu klein wird
+        // Limited to twenty characters so that the font in the setting does not become too small
         String full = nativeName.isBlank() ? englishName : englishName + "/" + nativeName;
         this.displayName = nativeName.isBlank() || full.length() <= 20 ? full : full.substring(0, 20);
     }
 
-    /** Der Code dieser Sprache, bei "Other" leer */
+    /** The code of this language, empty for "Other" */
     public String languageCode() {
         return languageCode;
     }
@@ -69,12 +69,12 @@ public enum TranslatableLanguage {
         return displayName;
     }
 
-    /** Ist das ein Sprachcode, den Googles Übersetzer kennen könnte (nach der Form: keine Sonderzeichen, die eine Anfrage verändern)? */
+    /** Is this a language code that Google's translator could know (judging by its form: no special characters that change a request)? */
     public static boolean isValidCode(String code) {
         return code != null && CODE.matcher(code).matches();
     }
 
-    /** Der Code ohne Leerzeichen am Rand, oder ein leerer Text, wenn er keiner ist */
+    /** The code without surrounding spaces, or an empty text if it is not one */
     public static String cleanCode(String code) {
         if (code == null) return "";
         String c = code.strip();
@@ -82,10 +82,10 @@ public enum TranslatableLanguage {
     }
 
     /**
-     * In welche Sprache wird übersetzt? Der Code aus dem Textfeld, wenn er einer ist; sonst der Code der Auswahl; ist auch der leer (Other), Englisch.
+     * Into which language is translated? The code from the text field if it is one; otherwise the code of the selection; if that is empty too (Other), English.
      *
-     * @param choice die Auswahl (darf null sein)
-     * @param typed  der Text des Felds "Language Code" (darf null sein)
+     * @param choice the selection (may be null)
+     * @param typed  the text of the field "Language Code" (may be null)
      */
     public static String targetCode(TranslatableLanguage choice, String typed) {
         String code = cleanCode(typed);

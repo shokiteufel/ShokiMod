@@ -1,13 +1,13 @@
 package com.shokiteufel.shokimod.chat;
 
 /**
- * Chat Filter Types > Watchdog: die Meldung, in der Hypixel sich damit brüstet, wie viele Spieler gesperrt wurden.
+ * Chat Filter Types > Watchdog: the message in which Hypixel brags about how many players have been banned.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code WatchdogHider}). Von dort stammt die Regel: Der Block beginnt mit "[WATCHDOG ANNOUNCEMENT]" und endet
- * mit einer leeren Zeile; höchstens zehn Zeilen. Die Umsetzung ist eigene Arbeit: Java. Abweichung: SkyHanni erkennt Anfang und Ende an zwei
- * verschieden gefärbten leeren Zeilen und löscht die leere Zeile VOR dem Block nachträglich; im Klartext sehen beide gleich aus, und ein nachträgliches
- * Löschen gibt es hier nicht - die leere Zeile davor bleibt (der Schalter "Empty" blendet sie aus), und das Ende ist die erste leere Zeile nach dem
- * ersten Text.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code WatchdogHider}). The rule comes from there: The block starts with "[WATCHDOG ANNOUNCEMENT]" and ends
+ * with an empty line; at most ten lines. The implementation is original work: Java. Difference: SkyHanni recognizes start and end by two
+ * differently colored empty lines and subsequently deletes the empty line BEFORE the block; in plain text both look the same, and there is no subsequent
+ * deletion here - the empty line before it stays (the "Empty" switch hides it), and the end is the first empty line after the
+ * first text.
  */
 final class WatchdogFilter {
 
@@ -26,7 +26,7 @@ final class WatchdogFilter {
         lines = 0;
     }
 
-    /** Eine Zeile; null heißt, der Filter hat dazu nichts zu sagen */
+    /** One line; null means the filter has nothing to say about it */
     ChatVerdict line(String line, long now) {
         if (inside && now - startedAt > MAX_MS) reset();
         if (!inside) {

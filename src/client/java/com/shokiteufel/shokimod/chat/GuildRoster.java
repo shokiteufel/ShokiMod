@@ -6,43 +6,43 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Wer in der Gilde ist, gelesen aus der Ausgabe von {@code /guild list}. Rein: keine Minecraft-Typen.
+ * Who is in the guild, read from the output of {@code /guild list}. Pure: no Minecraft types.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GuildApi}). Von dort stammt die Regel: Hypixel schickt jede Zeile einzeln; "Guild Name: ..." eröffnet die
- * Liste, jede Zeile mit "●" nennt Mitglieder (jeder Name steht vor einem "●"), und die lange Trennlinie danach schließt sie ab - erst dann gilt die neue Liste.
- * Kommt statt der Linie die Zeile "Offline Members: ..." (so endet die Ausgabe von {@code /guild online}), ist die Liste unvollständig und wird verworfen. Die
- * Umsetzung ist eigene Arbeit: Java, im Klartext.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code GuildApi}). From there comes the rule: Hypixel sends every line individually; "Guild Name: ..." opens the
+ * list, every line with "●" names members (each name stands before a "●"), and the long separator line after it closes it - only then does the new list apply.
+ * If instead of the line the line "Offline Members: ..." arrives (this is how the output of {@code /guild online} ends), the list is incomplete and is discarded. The
+ * implementation is our own work: Java, in plain text.
  */
 public final class GuildRoster {
 
     private static final Pattern SEPARATOR = Pattern.compile("^-{20,}$");
 
-    /** Die laufende Liste der Mod */
+    /** The mod's running list */
     public static final GuildRoster INSTANCE = new GuildRoster();
 
     private boolean inList = false;
     private final List<String> pending = new ArrayList<>();
     private List<String> members = List.of();
 
-    /** Die Mitglieder der letzten vollständig gelesenen Liste (mit einem selbst, wenn Hypixel ihn nennt) */
+    /** The members of the last completely read list (including yourself, if Hypixel names you) */
     public List<String> members() {
         return members;
     }
 
-    /** Eine Liste von aussen setzen, etwa die gespeicherte aus der Einstellungsdatei */
+    /** Set a list from outside, such as the one saved in the settings file */
     public void load(List<String> names) {
         members = names == null ? List.of() : List.copyOf(names);
     }
 
-    /** Ist die Zeile vielleicht Teil der Ausgabe? Ein billiger Blick vor dem eigentlichen Lesen */
+    /** Is the line possibly part of the output? A cheap look before the actual reading */
     public boolean mightConcern(String plain) {
         return plain != null && (inList || plain.startsWith("Guild Name: "));
     }
 
     /**
-     * Eine Chatzeile (Klartext) lesen. Enthält der Text mehrere Zeilen, wird jede einzeln gelesen.
+     * Read a chat line (plain text). If the text contains several lines, each is read individually.
      *
-     * @return ob dadurch eine neue vollständige Liste gilt (dann ist zu speichern)
+     * @return whether a new complete list applies as a result (then it has to be saved)
      */
     public boolean onLine(String plain) {
         if (plain == null) return false;

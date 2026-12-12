@@ -6,48 +6,48 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat (Teil 4) > Player Messages und Translator: zerlegt die Chatzeile eines Spielers in ihre Teile (SkyBlock-Stufe, Name samt Rang, Gildenrang, Nachricht ...).
- * Jedes Teil bleibt ein {@link StyledText}-Abschnitt der Zeile - mit seinen Farben, seinem Klick und seinem Text beim Zeigen.
+ * Chat (part 4) > Player Messages and Translator: breaks a player's chat line into its parts (SkyBlock level, name including rank, guild rank, message ...).
+ * Each part remains a {@link StyledText} section of the line - with its colours, its click and its hover text.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerChatManager}). Von dort stammen die sechs Arten von Zeilen (Chat an alle, Co-op, Party, Gilde, private
- * Nachricht, "/show") und je Art das Muster samt den {@code REGEX-TEST}-Beispielen, die privaten Inselränge ({@code privateIslandRank}, {@code privateIslandGuest})
- * und die Regel, dass eine Zeile ohne Farbcode vor dem Doppelpunkt nur die eigene sein darf. Die Umsetzung ist eigene Arbeit: Java; die Muster laufen gegen den
- * Klartext, die Farbcodes von SkyHanni (etwa das {@code §f} vor dem Doppelpunkt) werden als Farbe des Zeichens gelesen. So ist es gleich, ob Hypixel eine Farbe als
- * Code im Text oder als Stil einer Komponente schreibt. Passt nichts sicher, ist die Zeile keine Spielerzeile (Ergebnis null) und bleibt, wie sie ist.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PlayerChatManager}). From there come the six kinds of lines (chat to everyone, co-op, party, guild, private
+ * message, "/show") and for each kind the pattern together with the {@code REGEX-TEST} examples, the private island ranks ({@code privateIslandRank}, {@code privateIslandGuest})
+ * and the rule that a line without a colour code before the colon may only be your own. The implementation is our own work: Java; the patterns run against the
+ * plain text, SkyHanni's colour codes (such as the {@code §f} before the colon) are read as the colour of the character. This way it makes no difference whether Hypixel writes a colour as
+ * a code in the text or as a style of a component. If nothing fits safely, the line is not a player line (result null) and stays as it is.
  */
 final class PlayerChatParser {
 
-    /** Die Art der Zeile */
+    /** The kind of line */
     enum Kind { ALL, COOP, PARTY, GUILD, PRIVATE, SHOW_ITEM }
 
     /**
-     * Eine zerlegte Spielerzeile. Nicht jedes Teil gibt es in jeder Art: {@code level} fehlt in Party, Gilde, Co-op und privaten Nachrichten, {@code guildRank}
-     * gibt es nur in der Gilde, {@code action} nur bei "/show".
+     * A broken-down player line. Not every part exists in every kind: {@code level} is missing in party, guild, co-op and private messages, {@code guildRank}
+     * only exists in the guild, {@code action} only for "/show".
      *
-     * @param level             die SkyBlock-Stufe (nur die Ziffern, ohne Klammern; die Farbe der Stufe steht im Stil), oder null
-     * @param author            der Name samt Rang und Zeichen davor ("♫ [MVP+] lrg89"), ohne private Inselränge
-     * @param guildRank         der Gildenrang ("[Em]"), oder null
-     * @param message           die Nachricht; bei "/show" der Gegenstand
-     * @param action            "is holding", "has" ... (nur "/show"), oder null
-     * @param outgoing          nur bei privaten Nachrichten: "To" (gesendet) statt "From"
-     * @param chatColour        die Farbe vor dem Doppelpunkt: {@code 'f'}, {@code '7'} oder 0 (keine)
-     * @param privateIslandRank der Rang, den die Insel vergibt ("[Buddy ツ]"), oder null
-     * @param privateIslandGuest der Gast-Hinweis ("[✌]"), oder null
+     * @param level             the SkyBlock level (only the digits, without brackets; the colour of the level is in the style), or null
+     * @param author            the name including rank and characters before it ("♫ [MVP+] lrg89"), without private island ranks
+     * @param guildRank         the guild rank ("[Em]"), or null
+     * @param message           the message; for "/show" the item
+     * @param action            "is holding", "has" ... (only "/show"), or null
+     * @param outgoing          only for private messages: "To" (sent) instead of "From"
+     * @param chatColour        the colour before the colon: {@code 'f'}, {@code '7'} or 0 (none)
+     * @param privateIslandRank the rank that the island assigns ("[Buddy ツ]"), or null
+     * @param privateIslandGuest the guest marker ("[✌]"), or null
      */
     record Parsed(Kind kind, StyledText level, StyledText author, StyledText guildRank, StyledText message, StyledText action, boolean outgoing, char chatColour,
                   StyledText privateIslandRank, StyledText privateIslandGuest) {
 
-        /** Übersetzt der Klick diese Art? Wie bei SkyHanni alle außer "/show" */
+        /** Does the click translate this kind? As with SkyHanni all except "/show" */
         boolean translatable() {
             return kind != Kind.SHOW_ITEM;
         }
     }
 
-    // ---- Muster (gegen den Klartext) ----
+    // ---- patterns (against the plain text) ----
 
-    /** "[266] ♫ [MVP+] lrg89: a" - die Stufe, der Name mit Zeichen und Rang davor, der Doppelpunkt */
+    /** "[266] ♫ [MVP+] lrg89: a" - the level, the name with character and rank before it, the colon */
     private static final Pattern ALL = Pattern.compile("^(?:\\[(\\d+)] )?((?:[^ ] )?(?:\\[[^\\]]+] )?[^ ]+?): (.*)$", Pattern.DOTALL);
-    /** Wie {@link #ALL}, aber mit bis zu drei Klammern vor dem Namen: auf der Privatinsel kommen der Gast-Hinweis und der Rang der Insel zum Rang von Hypixel dazu */
+    /** Like {@link #ALL}, but with up to three brackets before the name: on the private island the guest marker and the island's rank are added to Hypixel's rank */
     private static final Pattern ALL_ISLAND = Pattern.compile("^(?:\\[(\\d+)] )?((?:[^ ] )?(?:\\[[^\\]]+] ){0,3}[^ ]+?): (.*)$", Pattern.DOTALL);
     /** "Party > [MVP+] lrg89: peee" */
     private static final Pattern PARTY = Pattern.compile("^Party > ([^:]*): (.*)$", Pattern.DOTALL);
@@ -55,21 +55,21 @@ final class PlayerChatParser {
     private static final Pattern COOP = Pattern.compile("^Co-op > ([^:]+): (.*)$", Pattern.DOTALL);
     /** "Guild > [MVP+] lrg89 [Iron]: h" */
     private static final Pattern GUILD = Pattern.compile("^Guild > (.+?) ?(\\[\\w*])?: (.*)$", Pattern.DOTALL);
-    /** "To [MVP+] Eisengolem: danke" - nicht "From stash: Wheat" */
+    /** "To [MVP+] Eisengolem: danke" - not "From stash: Wheat" */
     private static final Pattern PRIVATE = Pattern.compile("^(?!From stash: )(From|To) (\\[[ዞ\\w+]+] )?([^:]*): (.*)$", Pattern.DOTALL);
-    /** "[209] [MVP+] lrg89 is holding [Heroic Aspect of the Void]" (mit "♲" des Ironman-Modus hinter dem Namen) */
+    /** "[209] [MVP+] lrg89 is holding [Heroic Aspect of the Void]" (with the "♲" of Ironman mode after the name) */
     private static final Pattern SHOW_ITEM = Pattern.compile(
             "^(?:\\[(\\d+)] )?(.*?)(?: ♲)*? (is holding|is friends with a|is wearing|has) (\\[.*)$", Pattern.DOTALL);
 
-    /** Der Gast-Hinweis auf einer Privatinsel: "♫ [✌] [MVP+] lrg89" */
+    /** The guest marker on a private island: "♫ [✌] [MVP+] lrg89" */
     private static final Pattern GUEST = Pattern.compile("^(.*)(\\[✌] )(.*)$", Pattern.DOTALL);
-    /** Ein Rang, den die Insel vergibt ("[Buddy ツ]"): jede Klammer, die kein Rang von Hypixel ist (MVP, VIP, YOUTUBE, ADMIN, MOD, GM) */
+    /** A rank that the island assigns ("[Buddy ツ]"): any bracket that is not a Hypixel rank (MVP, VIP, YOUTUBE, ADMIN, MOD, GM) */
     private static final Pattern ISLAND_RANK = Pattern.compile("^(.*?)(\\[(?!MVP\\+*]|VIP|YOUTUBE|ADMIN|MOD|GM)[^\\]]+]) (.*)$", Pattern.DOTALL);
 
     private PlayerChatParser() {
     }
 
-    /** Der billige Vorblick, ehe ein Muster läuft: Eine Spielerzeile hat einen Doppelpunkt oder ist eine "/show"-Zeile */
+    /** The cheap pre-check before a pattern runs: a player line has a colon or is a "/show" line */
     static boolean mayBePlayerChat(String plain) {
         if (plain.indexOf(": ") >= 0) return true;
         return plain.indexOf(" has [") >= 0 || plain.indexOf(" is holding [") >= 0 || plain.indexOf(" is wearing [") >= 0
@@ -77,12 +77,12 @@ final class PlayerChatParser {
     }
 
     /**
-     * Zerlegt eine Zeile.
+     * Breaks down a line.
      *
-     * @param line          die Zeile des Servers mit Stilen
-     * @param ownName       der eigene Spielername (die eigene Nachricht hat keinen Farbcode vor dem Doppelpunkt); darf leer sein
-     * @param privateIsland ob man auf der Privatinsel steht (nur dort gibt es den Gast-Hinweis und die Ränge der Insel)
-     * @return die Teile, oder null, wenn die Zeile keine Spielerzeile ist
+     * @param line          the server's line with styles
+     * @param ownName       your own player name (your own message has no colour code before the colon); may be empty
+     * @param privateIsland whether you are on the private island (only there do the guest marker and the island's ranks exist)
+     * @return the parts, or null if the line is not a player line
      */
     static Parsed parse(StyledText line, String ownName, boolean privateIsland) {
         String plain = line.plain();
@@ -103,13 +103,13 @@ final class PlayerChatParser {
             return new Parsed(Kind.GUILD, null, line.slice(m.start(1), m.end(1)), rank, line.slice(m.start(3), m.end(3)), null, false, 'f', null, null);
         }
         if ((m = PRIVATE.matcher(plain)).matches()) {
-            // Der Rang vor dem Namen (Gruppe 2) gehört nicht zum Namen: SkyHanni schreibt die Zeile ohne ihn neu
+            // The rank before the name (group 2) does not belong to the name: SkyHanni rewrites the line without it
             return new Parsed(Kind.PRIVATE, null, line.slice(m.start(3), m.end(3)), null, line.slice(m.start(4), m.end(4)), null, "To".equals(m.group(1)), 'f',
                     null, null);
         }
         if ((m = SHOW_ITEM.matcher(plain)).matches()) {
-            // SkyHannis Muster verlangt einen Farbcode unmittelbar vor " is holding": das Stück mit der Aktion beginnt vor dem Leerzeichen und ist grau.
-            // Sonst ist es ein Satz in einer gewöhnlichen Nachricht ("Bob: has [x]") - dann kommt das Muster für den Chat an alle dran
+            // SkyHanni's pattern requires a colour code immediately before " is holding": the piece with the action starts before the space and is grey.
+            // Otherwise it is a sentence in an ordinary message ("Bob: has [x]") - then the pattern for the chat to everyone gets its turn
             int space = m.start(3) - 1;
             if (line.startsRun(space) && colourOf(line.styleAt(space)) == '7') {
                 StyledText level = m.start(1) < 0 ? null : line.slice(m.start(1), m.end(1));
@@ -124,7 +124,7 @@ final class PlayerChatParser {
     private static Parsed parseAll(StyledText line, Matcher m, String ownName, boolean privateIsland) {
         String authorPlain = m.group(2);
         if (authorPlain.contains("[NPC]")) return null;
-        // Der Farbcode vor dem Doppelpunkt: weiß oder grau; fehlt er, ist es nur die eigene Nachricht. Jede andere Farbe: keine Spielerzeile
+        // The colour code before the colon: white or grey; if it is missing, it is only your own message. Any other colour: not a player line
         Style colon = line.styleAt(m.start(3) - 2);
         char colour = colourOf(colon);
         if (colon.getColor() != null && colour != 'f' && colour != '7') return null;
@@ -140,7 +140,7 @@ final class PlayerChatParser {
         if (privateIsland) {
             Matcher g = GUEST.matcher(author.plain());
             if (g.matches() && colourOf(author.styleAt(g.start(2))) == 'a') {
-                // Der Hinweis ohne das Leerzeichen dahinter; aus dem Namen fällt er samt Leerzeichen heraus
+                // The marker without the space after it; it is removed from the name together with the space
                 guest = author.slice(g.start(2), g.end(2) - 1);
                 author = author.slice(0, g.start(2)).append(author.slice(g.end(2), author.plain().length()));
             }
@@ -153,12 +153,12 @@ final class PlayerChatParser {
         return new Parsed(Kind.ALL, level, author, null, line.slice(m.start(3), m.end(3)), null, false, colour, islandRank, guest);
     }
 
-    /** Steht dort Weiß? Der Doppelpunkt der Chats mit Namen ist weiß geschrieben ({@code §f: }) */
+    /** Is it white there? The colon of the chats with names is written white ({@code §f: }) */
     private static boolean isWhite(StyledText line, int index) {
         return colourOf(line.styleAt(index)) == 'f';
     }
 
-    /** Der Buchstabe der Farbe ({@code '7'} für Grau), oder 0 */
+    /** The letter of the colour ({@code '7'} for grey), or 0 */
     private static char colourOf(Style style) {
         return StyledText.colourCharOf(style);
     }

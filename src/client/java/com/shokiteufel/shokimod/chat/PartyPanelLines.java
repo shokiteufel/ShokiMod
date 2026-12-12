@@ -6,15 +6,15 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Die Zeilen des Party-Kastens (Guild / Party > Party > Show party panel): wer in der Party ist, der Leiter zuerst. Rein: keine Minecraft-Typen.
+ * The lines of the party box (Guild / Party > Party > Show party panel): who is in the party, the leader first. Pure: no Minecraft types.
  *
- * <p>Wunsch des Users (6.12.): "eine Party-Anzeige"; dazu das Rechtsklick-Menü ({@link PartyActions}). Die Liste kommt aus {@link PartyRoster}
- * (die Mod kennt nur, was sie im Chat gesehen hat; einen selbst führt sie nicht, deshalb kommt der eigene Name hier dazu). Reihenfolge: der Leiter, dann man selbst, dann die anderen in der
- * Reihenfolge, in der sie gesehen wurden. Ist sonst niemand in der Party, gibt es keine Zeilen - allein ist man in keiner Party.
+ * <p>The user's wish (6 December): "a party display"; plus the right-click menu ({@link PartyActions}). The list comes from {@link PartyRoster}
+ * (the mod only knows what it has seen in chat; it does not list yourself, which is why your own name is added here). Order: the leader, then yourself, then the others in the
+ * order in which they were seen. If nobody else is in the party, there are no lines - alone you are in no party.
  */
 public final class PartyPanelLines {
 
-    /** Ein Platz im Kasten; {@code offline}: die Verbindung des Mitglieds ist weg, es hat ein paar Minuten zurückzukommen (Skysoft zeigt das auch) */
+    /** A slot in the box; {@code offline}: the member's connection is gone, they have a few minutes to come back (Skysoft shows that too) */
     public record Entry(String name, boolean leader, boolean self, boolean offline) {
         public Entry(String name, boolean leader, boolean self) {
             this(name, leader, self, false);
@@ -25,22 +25,22 @@ public final class PartyPanelLines {
     }
 
     /**
-     * Die Plätze im Kasten.
+     * The slots in the box.
      *
-     * @param others die anderen Mitglieder (ohne einen selbst)
-     * @param leader der Leiter, soweit bekannt (kann man selbst sein), sonst null
-     * @param self   der eigene Name, soweit bekannt, sonst null
+     * @param others the other members (without yourself)
+     * @param leader the leader, as far as known (can be yourself), otherwise null
+     * @param self   your own name, as far as known, otherwise null
      */
     public static List<Entry> entries(List<String> others, String leader, String self) {
         return entries(others, leader, self, Set.of());
     }
 
-    /** Wie {@link #entries(List, String, String)}; {@code offline}: kleingeschriebene Namen der Mitglieder, deren Verbindung weg ist (man selbst gilt nie als abwesend) */
+    /** Like {@link #entries(List, String, String)}; {@code offline}: lower-cased names of the members whose connection is gone (you yourself never count as absent) */
     public static List<Entry> entries(List<String> others, String leader, String self, Set<String> offline) {
         List<Entry> out = new ArrayList<>();
         if (others == null || others.isEmpty()) return out;
         boolean haveSelf = self != null && !self.isBlank();
-        // Erst alle Namen in der Reihenfolge: man selbst, dann die anderen (ohne Doppelte, ohne den eigenen noch einmal)
+        // First all names in order: yourself, then the others (without duplicates, without your own again)
         List<String> names = new ArrayList<>();
         if (haveSelf) names.add(self);
         for (String other : others) {
@@ -69,27 +69,27 @@ public final class PartyPanelLines {
         return -1;
     }
 
-    /** Die Überschrift: "Party (3)" */
+    /** The heading: "Party (3)" */
     public static String title(int count) {
         return "Party (" + count + ")";
     }
 
     /**
-     * Der Text einer Zeile mit Farbcodes - nur der Name, nichts dahinter (Wunsch des Users, 7.12.: "alle Member gleiche Farbe, nur der Leader Orange und offline Rot, und nicht mehr das Zeug hinter
-     * dem Namen"). Alle in Weiß, der Leiter in Orange (Gold), wer abwesend ist in Rot. Ist der Leiter abwesend, gilt Rot: das ist die Meldung, die man sehen muss. Man selbst hat keine eigene Farbe.
+     * The text of a line with colour codes - only the name, nothing after it (the user's wish, 7 December: "all members the same colour, only the leader orange and offline red, and no more of the stuff after
+     * the name"). All in white, the leader in orange (gold), whoever is absent in red. If the leader is absent, red applies: that is the message you need to see. You yourself have no colour of your own.
      */
     public static String text(Entry entry) {
         String colour = entry.offline() ? "§c" : entry.leader() ? "§6" : "§f";
         return colour + entry.name();
     }
 
-    /** Welcher Spieler steht in dieser Zeile des Kastens? Zeile 0 ist die Überschrift; null, wo keiner steht */
+    /** Which player is in this line of the box? Line 0 is the heading; null where there is none */
     public static String nameAtRow(List<Entry> entries, int row) {
         if (entries == null || row < 1 || row > entries.size()) return null;
         return entries.get(row - 1).name();
     }
 
-    /** Ist man selbst der Leiter? Nur wenn der Platz, der als Leiter gilt, der eigene ist - kennt die Mod den Leiter nicht, ist die Antwort nein (dann kein "Transfer") */
+    /** Are you the leader yourself? Only if the slot that counts as leader is your own - if the mod does not know the leader, the answer is no (then no "Transfer") */
     public static boolean youLead(List<Entry> entries) {
         if (entries == null) return false;
         for (Entry entry : entries) {
@@ -98,7 +98,7 @@ public final class PartyPanelLines {
         return false;
     }
 
-    /** Das Beispiel im HUD-Editor: ein Leiter, man selbst und einer, dessen Verbindung weg ist - alle drei Farben */
+    /** The example in the HUD editor: a leader, yourself and one whose connection is gone - all three colours */
     public static List<Entry> sample() {
         return entries(List.of("Friend_One", "Friend_Two"), "Friend_One", "You", Set.of("friend_two"));
     }

@@ -4,26 +4,26 @@ import com.shokiteufel.shokimod.data.ModConfig.ChatFilterTypesCategory;
 import com.shokiteufel.shokimod.data.ModConfig.ChatTabCategory;
 
 /**
- * Die Blöcke zwischen zwei langen Linien ({@code ▬} 64 Mal): die Truhen der Bergbau-Inseln, die Kristalle und Läufe des Crystal Nucleus, der Tod
- * Arachnes und das Level-Up der Events. Bei SkyHanni unterscheidet die Farbe der Linie, zu welchem Block sie gehört (gelb/rosa, türkis, lila, grün,
- * weiß); im Klartext sehen alle gleich aus. Deshalb entscheidet hier die erste Zeile im Block, was er ist:
+ * The blocks between two long lines ({@code ▬} 64 times): the chests of the mining islands, the crystals and runs of the Crystal Nucleus, the death of
+ * Arachne and the level-up of the events. In SkyHanni the color of the line distinguishes which block it belongs to (yellow/pink, turquoise, purple, green,
+ * white); in plain text they all look the same. Therefore the first line inside the block decides here what it is:
  *
  * <ul>
- * <li>"CRYSTAL FOUND (n/5)": ein gefundener Kristall,</li>
- * <li>"CHEST LOCKPICKED", "LOOT CHEST COLLECTED" oder "REWARDS": eine Truhe,</li>
- * <li>"ARACHNE DOWN!": der Tod Arachnes,</li>
- * <li>eine Zeile des Level-Ups eines Events,</li>
- * <li>sonst, im Crystal Hollows mit der Zusammenfassung eines Laufs an: die Zusammenfassung.</li>
+ * <li>"CRYSTAL FOUND (n/5)": a found crystal,</li>
+ * <li>"CHEST LOCKPICKED", "LOOT CHEST COLLECTED" or "REWARDS": a chest,</li>
+ * <li>"ARACHNE DOWN!": the death of Arachne,</li>
+ * <li>a line of an event's level-up,</li>
+ * <li>otherwise, in the Crystal Hollows with the summary of a run on: the summary.</li>
  * </ul>
  *
- * Leere Zeilen am Anfang entscheiden nichts. Die öffnende Linie ist da, bevor man weiß, was folgt: Sie geht weg, wenn irgendein Block an der Stelle
- * in Frage kommt - ist es dann doch ein fremder Block, fehlt ihm die obere Linie (die untere bleibt, denn sie ist als fremd erkannt). Bei den Events
- * geht nur die untere Linie mit, denn sonst verlore jeder fremde Block in SkyBlock seine obere.
+ * Empty lines at the beginning decide nothing. The opening line is there before you know what follows: it is removed if any block at that point
+ * is possible - if it then turns out to be a foreign block, it is missing its upper line (the lower one stays, because it has been recognized as foreign). For the events
+ * only the lower line is removed, because otherwise every foreign block in SkyBlock would lose its upper one.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PowderMiningChatFilter}, {@code CrystalNucleusChatFilter}, {@code ArachneChatMessageHider}): Dort
- * schaltet jede Linie einen Zustand um ("unclosedRewards", "unclosedCrystalCollected", "unclosedRunCompleted", "hideArachneDeadMessage"). Die Umsetzung ist
- * eigene Arbeit: ein gemeinsamer Zustand statt vier, die Entscheidung an der ersten Zeile, und eine Notbremse - ein Block, der nicht endet (die
- * schließende Linie fehlt), gilt nach zehn Sekunden oder 60 Zeilen als beendet, damit nie der ganze Chat verschwindet.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PowderMiningChatFilter}, {@code CrystalNucleusChatFilter}, {@code ArachneChatMessageHider}): there
+ * every line toggles a state ("unclosedRewards", "unclosedCrystalCollected", "unclosedRunCompleted", "hideArachneDeadMessage"). The implementation is
+ * our own work: one shared state instead of four, the decision based on the first line, and an emergency brake - a block that does not end (the
+ * closing line is missing) counts as ended after ten seconds or 60 lines, so that the whole chat never disappears.
  */
 final class WrapperBlocks {
 
@@ -31,11 +31,11 @@ final class WrapperBlocks {
         NONE, PENDING, POWDER, CRYSTAL, RUN, ARACHNE, EVENT, FOREIGN
     }
 
-    /** Wie lange ein Block höchstens dauert; eine Truhe ist in Millisekunden da */
+    /** How long a block lasts at most; a chest arrives within milliseconds */
     static final long MAX_BLOCK_MS = 10_000L;
-    /** Wie viele Zeilen ein Block höchstens hat */
+    /** How many lines a block has at most */
     static final int MAX_LINES = 60;
-    /** Die Linie hat 64 Zeichen */
+    /** The line has 64 characters */
     static final int WRAPPER_LENGTH = 64;
 
     private final CrystalNucleusFilter nucleus;
@@ -57,7 +57,7 @@ final class WrapperBlocks {
         lines = 0;
     }
 
-    /** Ist die Zeile eine lange Linie? */
+    /** Is the line a long line? */
     static boolean isWrapper(String line) {
         if (line.length() != WRAPPER_LENGTH || line.charAt(0) != '▬') return false;
         for (int i = 1; i < WRAPPER_LENGTH; i++) {
@@ -66,7 +66,7 @@ final class WrapperBlocks {
         return true;
     }
 
-    /** Welche Blöcke kommen an dieser Stelle mit den eingeschalteten Schaltern in Frage? */
+    /** Which blocks are possible at this point with the enabled switches? */
     private static final class Candidates {
         boolean powder;
         boolean crystal;
@@ -74,7 +74,7 @@ final class WrapperBlocks {
         boolean arachne;
         boolean event;
 
-        /** Geht die öffnende Linie weg? (Bei den Events nicht, siehe oben) */
+        /** Is the opening line removed? (Not for the events, see above) */
         boolean hidesOpening() {
             return powder || crystal || run || arachne;
         }
@@ -98,9 +98,9 @@ final class WrapperBlocks {
     }
 
     /**
-     * Eine Zeile. null heißt: Der Block-Zustand hat dazu nichts zu sagen, die anderen Filter sind dran.
+     * A line. null means: the block state has nothing to say about it, it is the other filters' turn.
      *
-     * @param now die Uhr in Millisekunden
+     * @param now the clock in milliseconds
      */
     ChatVerdict handle(String line, ChatTabCategory t, ChatPlace p, long now) {
         if (type != Type.NONE && (now - openedAt > MAX_BLOCK_MS || lines > MAX_LINES)) reset();
@@ -126,7 +126,7 @@ final class WrapperBlocks {
         return inside(line, t);
     }
 
-    /** Was der Block ist, nach seiner ersten Zeile mit Inhalt */
+    /** What the block is, according to its first line with content */
     private Type classify(String line, Candidates k) {
         if (CrystalNucleusFilter.isCrystalCount(line)) return k.crystal ? Type.CRYSTAL : Type.FOREIGN;
         if (PowderMiningFilter.isBlockHeader(line)) return k.powder ? Type.POWDER : Type.FOREIGN;
@@ -135,7 +135,7 @@ final class WrapperBlocks {
         return k.run ? Type.RUN : Type.FOREIGN;
     }
 
-    /** Die schließende Linie */
+    /** The closing line */
     private ChatVerdict closing(ChatTabCategory t, ChatPlace p) {
         Type was = type;
         reset();
@@ -152,14 +152,14 @@ final class WrapperBlocks {
             case EVENT:
                 return c.eventLevelUp ? ChatVerdict.HIDE : null;
             case PENDING:
-                // Zwei Linien hintereinander: wie die öffnende
+                // Two lines in a row: like the opening one
                 return candidates(t, p).hidesOpening() ? ChatVerdict.HIDE : null;
             default:
                 return null;
         }
     }
 
-    /** Eine Zeile im Block, je nach Art */
+    /** A line inside the block, depending on the kind */
     private ChatVerdict inside(String line, ChatTabCategory t) {
         ChatFilterTypesCategory c = t.filterTypes;
         switch (type) {

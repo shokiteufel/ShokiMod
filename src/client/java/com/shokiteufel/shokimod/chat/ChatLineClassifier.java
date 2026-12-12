@@ -3,21 +3,21 @@ package com.shokiteufel.shokimod.chat;
 import java.util.regex.Pattern;
 
 /**
- * Liest die Art einer Chatzeile ({@link ChatLineKind}) - die Grundlage der Reiter (Chat > Chat Tabs).
+ * Reads the kind of a chat line ({@link ChatLineKind}) - the basis of the tabs (Chat > Chat Tabs).
  *
- * <p>Herkunft: Skysofts Chat Tabs ({@code ChatMessageClassifier}, {@code ChatTabMessageRouter}; am Klon gelesen). Von dort stammen die drei Listen der Meldungen des Servers, die zu Party,
- * Gilde und Freunden gehören, und der Offiziers-Chat in der Gilde. Eine Zeile, die ein Spieler geschrieben hat, erkennt hier der Zerleger von Player Messages ({@link PlayerChatParser},
- * von SkyHanni): Er prüft die Farbe des Doppelpunkts und ist damit schärfer als ein bloßes "Name: Text". Die Umsetzung ist eigene Arbeit.
+ * <p>Origin: Skysoft's Chat Tabs ({@code ChatMessageClassifier}, {@code ChatTabMessageRouter}; read in the clone). From there come the three lists of server messages that belong to party,
+ * guild and friends, and the officer chat within the guild. A line written by a player is recognized here by the parser of Player Messages ({@link PlayerChatParser},
+ * from SkyHanni): it checks the color of the colon and is therefore stricter than a mere "Name: text". The implementation is our own work.
  *
- * <p><b>Chat an alle:</b> Hypixel setzt in SkyBlock vor jede Zeile die SkyBlock-Stufe ({@code [290]}) und meist einen Rang ({@code [MVP+]}). Eine Zeile "Wort: Text" ohne beides
- * (und nicht vom eigenen Namen) ist keine Spielerzeile, sondern Text des Servers mit einem Doppelpunkt ("Reminder: ...", "Warning: ...") - sie zählt als {@link ChatLineKind#OTHER}.
- * Eine Spielerzeile ganz ohne Stufe und Rang geht so zwar verloren (sie steht dann unter NPC statt General), aber nie mehr als das.
+ * <p><b>Public chat:</b> In SkyBlock, Hypixel puts the SkyBlock level ({@code [290]}) and usually a rank ({@code [MVP+]}) in front of every line. A line "word: text" without either
+ * (and not from your own name) is not a player line but server text with a colon ("Reminder: ...", "Warning: ...") - it counts as {@link ChatLineKind#OTHER}.
+ * A player line with neither level nor rank is lost this way (it then appears under NPC instead of General), but never more than that.
  *
- * <p>Rein: der Text kommt als {@link StyledText}, der eigene Name und die Privatinsel als Parameter.
+ * <p>Pure: the text comes as {@link StyledText}, your own name and the private island as parameters.
  */
 final class ChatLineClassifier {
 
-    /** "Officer > [MVP+] Name [Rang]: Text" - die Gilde, nur die Offiziere */
+    /** "Officer > [MVP+] Name [Rank]: Text" - the guild, only the officers */
     private static final Pattern OFFICER = Pattern.compile("^Officer > .+?: .*$", Pattern.DOTALL);
 
     private static final Pattern PARTY_SYSTEM = Pattern.compile("^(?:"
@@ -85,11 +85,11 @@ final class ChatLineClassifier {
     }
 
     /**
-     * Rein: Die Art einer Zeile.
+     * Pure: the kind of a line.
      *
-     * @param line          die Zeile mit ihren Stilen (die Farbe des Doppelpunkts entscheidet bei Chat an alle)
-     * @param ownName       der eigene Spielername (die eigene Zeile hat keinen Farbcode vor dem Doppelpunkt); darf leer sein
-     * @param privateIsland ob man auf der Privatinsel steht (dort tragen die Namen mehr Klammern)
+     * @param line          the line with its styles (the color of the colon decides for public chat)
+     * @param ownName       your own player name (your own line has no color code before the colon); may be empty
+     * @param privateIsland whether you are on the private island (there the names carry more brackets)
      */
     static ChatLineKind classify(StyledText line, String ownName, boolean privateIsland) {
         String plain = line.plain().trim();
@@ -105,7 +105,7 @@ final class ChatLineClassifier {
         return classifyPlain(plain);
     }
 
-    /** Rein: Die Meldungen des Servers, die zu Party, Gilde oder Freunden gehören; alles andere ist OTHER */
+    /** Pure: the server messages that belong to party, guild or friends; everything else is OTHER */
     static ChatLineKind classifyPlain(String plain) {
         if (PARTY_SYSTEM.matcher(plain).matches()) return ChatLineKind.PARTY_SYSTEM;
         if (GUILD_SYSTEM.matcher(plain).matches()) return ChatLineKind.GUILD_SYSTEM;
@@ -113,7 +113,7 @@ final class ChatLineClassifier {
         return ChatLineKind.OTHER;
     }
 
-    /** Rein: Die Art einer zerlegten Spielerzeile (auch {@link ChatRewrites} liest sie, wenn es die Zeile umschreibt) */
+    /** Pure: the kind of a parsed player line ({@link ChatRewrites} reads it too when it rewrites the line) */
     static ChatLineKind kindOf(PlayerChatParser.Parsed parsed, String ownName) {
         return switch (parsed.kind()) {
             case PARTY -> ChatLineKind.PARTY_CHAT;
@@ -125,7 +125,7 @@ final class ChatLineClassifier {
         };
     }
 
-    /** Eine Zeile "Wort: Text" ist ein Spieler, wenn sie die SkyBlock-Stufe oder einen Rang trägt - oder der eigene Name ist */
+    /** A line "word: text" is a player if it carries the SkyBlock level or a rank - or is your own name */
     private static boolean looksLikeAPlayer(PlayerChatParser.Parsed parsed, String ownName) {
         if (parsed.level() != null) return true;
         String author = parsed.author().plain();

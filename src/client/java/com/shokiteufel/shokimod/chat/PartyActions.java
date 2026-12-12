@@ -6,17 +6,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Das Menü, das ein Rechtsklick auf einen Namen im Party-Kasten öffnet (Guild / Party > Party > Right-click menu): "Player Kick", "Transfer" (nur als Leiter), "Open PV", "Trade Request" und - für wen noch nicht
- * auf der Freundesliste steht - "Add Friend"; bei einem selbst "Open PV" und ganz unten "Leave Party". Dazu die Befehle dahinter. Rein: keine Minecraft-Typen.
+ * The menu that a right click on a name in the party box opens (Guild / Party > Party > Right-click menu): "Player Kick", "Transfer" (only as leader), "Open PV", "Trade Request" and - for those not yet
+ * on the friends list - "Add Friend"; on yourself "Open PV" and at the very bottom "Leave Party". Plus the commands behind them. Pure: no Minecraft types.
  *
- * <p>Wunsch des Users (6.12.): "wenn man rechtsklick auf eine Person macht im Party-Overlay, soll man Player Kick, Open PV und Trade Request haben" (statt eines Klicks, der gleich
- * {@code /pv} öffnet). Was zu wem passt: Man selbst kann sich weder rauswerfen noch Handel anbieten - bei einem selbst steht "Open PV" und ganz unten "Leave Party" (Wunsch des Users, 7.12.: "wenn man auf sich selber klickt, soll ganz unten noch Leave Party stehen"). Der Leiter lässt sich nicht rauswerfen. "Transfer" (Wunsch des Users, 7.12.: "wenn man der Party-Lead ist, noch die Möglichkeit, Transfer zu drücken, um den Lead weiterzugeben") steht nur, wenn man selbst Leiter ist, und nur bei den anderen. Ob man
- * selbst Leiter oder Moderator ist und rauswerfen darf, weiß die Mod nicht sicher (sie kennt den Leiter nur, soweit sie ihn gesehen hat); sie bietet es an, und Hypixel sagt, wenn es
- * nicht geht. Mit "Kick by role" und Hypixels Mod API ({@link com.shokiteufel.shokimod.handler.PartyInfoApi}) kennt sie die Rolle genau und lässt "Player Kick" für ein Mitglied weg.
+ * <p>The user's wish (6 December): "when you right-click on a person in the party overlay, you should have Player Kick, Open PV and Trade Request" (instead of a click that immediately
+ * opens {@code /pv}). What fits whom: you can neither kick yourself nor offer yourself a trade - on yourself there is "Open PV" and at the very bottom "Leave Party" (the user's wish, 7 December: "when you click on yourself, Leave Party should also be at the very bottom"). The leader cannot be kicked. "Transfer" (the user's wish, 7 December: "when you are the party lead, also the option to press Transfer to pass on the lead") is only there if you are the leader yourself, and only on the others. Whether you
+ * yourself are leader or moderator and are allowed to kick, the mod does not know for sure (it knows the leader only as far as it has seen them); it offers it, and Hypixel says if
+ * it does not work. With "Kick by role" and Hypixel's Mod API ({@link com.shokiteufel.shokimod.handler.PartyInfoApi}) it knows the role exactly and leaves out "Player Kick" for a member.
  */
 public final class PartyActions {
 
-    /** Eine Zeile des Menüs, in der Reihenfolge, in der sie dort steht */
+    /** A line of the menu, in the order in which it appears there */
     public enum Action {
         KICK("Player Kick"),
         TRANSFER("Transfer"),
@@ -40,24 +40,24 @@ public final class PartyActions {
     }
 
     /**
-     * Was das Menü bei diesem Platz anbietet; leer, wo es keinen Platz gibt. {@code friend}: Der Spieler steht auf der Freundesliste, soweit die Mod sie kennt - dann fehlt "Add Friend"
-     * (Wunsch des Users, 7.12.: "falls die Person noch nicht auf der Freundesliste ist, noch den Add-Friend-Knopf dazu"). Bei einem selbst stehen "Open PV" und - ganz unten - "Leave Party" (Wunsch des Users, 7.12.).
-     * {@code youLead}: Man ist selbst der Leiter, soweit die Mod es gesehen hat - dann steht bei den anderen "Transfer" (den Lead weitergeben, {@code /party transfer}) zwischen "Player Kick" und "Open PV";
-     * bei einem selbst nie (Wunsch des Users, 7.12.).
+     * What the menu offers for this slot; empty where there is no slot. {@code friend}: the player is on the friends list, as far as the mod knows it - then "Add Friend" is missing
+     * (the user's wish, 7 December: "if the person is not yet on the friends list, also add the Add Friend button"). On yourself there are "Open PV" and - at the very bottom - "Leave Party" (the user's wish, 7 December).
+     * {@code youLead}: you are the leader yourself, as far as the mod has seen it - then on the others "Transfer" (pass on the lead, {@code /party transfer}) is between "Player Kick" and "Open PV";
+     * never on yourself (the user's wish, 7 December).
      */
     public static List<Action> actionsFor(Entry entry, boolean friend, boolean youLead) {
         return actionsFor(entry, friend, youLead, true);
     }
 
     /**
-     * Wie oben; {@code kick}: Darf "Player Kick" stehen? Falsch, wenn Hypixel gesagt hat, dass man in der Party nur Mitglied ist (Kick by role). Bei einem selbst steht es ohnehin nie, beim Leiter auch nicht.
+     * As above; {@code kick}: may "Player Kick" be shown? False if Hypixel has said that you are only a member in the party (Kick by role). On yourself it is never there anyway, nor on the leader.
      */
     public static List<Action> actionsFor(Entry entry, boolean friend, boolean youLead, boolean kick) {
         if (entry == null) return List.of();
         if (entry.self()) return List.of(Action.OPEN_PV, Action.LEAVE);
         List<Action> out = new ArrayList<>(5);
         if (kick && !entry.leader()) out.add(Action.KICK);
-        // Den Lead gibt nur ab, wer ihn hat - und an jemand anderen (der Leiter ist man dann selbst, ein anderer Leiter steht in der Liste nur, wenn man ihn nicht ist)
+        // Only whoever has the lead can give it away - and to someone else (the leader is then yourself; another leader is only in the list if you are not the leader)
         if (youLead && !entry.leader()) out.add(Action.TRANSFER);
         out.add(Action.OPEN_PV);
         out.add(Action.TRADE);
@@ -66,11 +66,11 @@ public final class PartyActions {
     }
 
     /**
-     * Der Befehl zu einer Zeile, ohne Schrägstrich, wie {@code sendCommand} ihn nimmt - oder null, wenn der Name keiner ist (nichts schicken, was einen zweiten Befehl einschleusen
-     * könnte). {@code /pv Name} ist der Profile Viewer von Skyblocker.
+     * The command for a line, without slash, as {@code sendCommand} takes it - or null if the name is not one (send nothing that could smuggle in a second
+     * command). {@code /pv Name} is Skyblocker's Profile Viewer.
      */
     public static String command(Action action, String name) {
-        // "Leave Party" nennt keinen Namen im Befehl: nichts aus der Anzeige geht hinein
+        // "Leave Party" names no name in the command: nothing from the display goes into it
         if (action == null || (action != Action.LEAVE && !PlayerNames.isName(name))) return null;
         return switch (action) {
             case KICK -> "party kick " + name;

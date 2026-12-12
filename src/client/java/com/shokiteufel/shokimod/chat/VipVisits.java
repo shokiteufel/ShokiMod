@@ -13,23 +13,23 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Die Spieler, deren Insel man besuchen kann, um Kuchenseelen zu holen - die Vorschläge hinter {@code /visit} (Chat > Tab Complete > VIP Visits).
+ * The players whose island you can visit to collect cake souls - the suggestions behind {@code /visit} (Chat > Tab Complete > VIP Visits).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerTabComplete}, {@code VipVisitsJson}). SkyHanni liest die Namen aus seinen Repo-Daten
- * ({@code constants/VipVisits.json}, Schlüssel {@code vipVisits}); sie wechseln, wenn jemand die Seelen verteilt. Die Umsetzung ist eigene Arbeit: Java.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PlayerTabComplete}, {@code VipVisitsJson}). SkyHanni reads the names from its repo data
+ * ({@code constants/VipVisits.json}, key {@code vipVisits}); they change when someone hands out the souls. The implementation is original work: Java.
  *
- * <p>Zwei Quellen, wie bei {@link SackItems}: die mitgelieferten Namen (Stand 28.11.2026), damit gleich beim ersten Mal etwas da ist, und dieselbe Datei aus dem Netz,
- * einmal am Tag aufgefrischt ({@link RemoteMap}); beide zusammen, ohne Doppelte, die Schreibweise bleibt, wie sie dort steht ("PortalHub"). Versagt das Netz-Teil,
- * gelten die mitgelieferten allein.
+ * <p>Two sources, as with {@link SackItems}: the bundled names (as of 28 November 2026), so that something is there right the first time, and the same file from the network,
+ * refreshed once a day ({@link RemoteMap}); both together, without duplicates, the spelling stays as it is there ("PortalHub"). If the network part fails,
+ * the bundled ones apply alone.
  */
 public final class VipVisits {
 
-    /** Stand 28.11.2026, aus {@code constants/VipVisits.json} im SkyHanni-REPO */
+    /** As of 28 November 2026, from {@code constants/VipVisits.json} in the SkyHanni-REPO */
     static final List<String> BUNDLED = List.of("prtlhub", "PortalHub", "cake_hub", "Hubportal", "MelonKingDe", "Minikloon");
 
     private static final String SKYHANNI_REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/VipVisits.json";
 
-    /** Die Namen aus dem Netz (nur die Schlüssel zählen); der letzte Stand bleibt auf der Platte */
+    /** The names from the network (only the keys count); the last state stays on disk */
     static final RemoteMap<Boolean> FEED = new RemoteMap<>("vip visits", SKYHANNI_REPO, "vip-visits.json", 24 * 60 * 60 * 1000L, VipVisits::parse);
 
     private static boolean warned = false;
@@ -37,7 +37,7 @@ public final class VipVisits {
     private VipVisits() {
     }
 
-    /** Aus der Antwort ({@code {"vipVisits": ["prtlhub", ...]}}) die Namen */
+    /** The names from the response ({@code {"vipVisits": ["prtlhub", ...]}}) */
     static Map<String, Boolean> parse(JsonObject root) {
         Map<String, Boolean> out = new HashMap<>();
         JsonElement names = root.get("vipVisits");
@@ -48,7 +48,7 @@ public final class VipVisits {
         return out;
     }
 
-    /** Die Namen jetzt: erst die mitgelieferten in ihrer Reihenfolge, dann was das Netz sonst noch nennt, alphabetisch; ohne Doppelte (Groß und Klein zählen als gleich) */
+    /** The names now: first the bundled ones in their order, then whatever else the network names, alphabetically; without duplicates (upper and lower case count as equal) */
     public static List<String> names() {
         Set<String> all = new LinkedHashSet<>(BUNDLED);
         try {
@@ -58,7 +58,7 @@ public final class VipVisits {
             for (String name : BUNDLED) extra.remove(name);
             all.addAll(extra);
         } catch (RuntimeException e) {
-            // Die Vorschläge dürfen nie am Nachgeladenen hängen
+            // The suggestions must never depend on what is loaded later
             if (!warned) {
                 warned = true;
                 ShokiMod.LOGGER.warn("[Chat] /visit suggestions go on without the downloaded VIP list: {}", e.toString());

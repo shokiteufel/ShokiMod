@@ -3,15 +3,15 @@ package com.shokiteufel.shokimod.chat;
 import java.util.regex.Pattern;
 
 /**
- * Der Spielername aus einem Stück Chat: "[MVP+] Throwpo" und "[VIP] Name ●" werden "Throwpo" und "Name".
+ * The player name from a piece of chat: "[MVP+] Throwpo" and "[VIP] Name ●" become "Throwpo" and "Name".
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code StringUtils.cleanPlayerName}). Von dort stammt die Regel, Rang in eckigen Klammern und Zeichen davor und danach
- * abzuziehen; die Umsetzung ist eigene Arbeit: Java, im Klartext.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code StringUtils.cleanPlayerName}). From there comes the rule of stripping a rank in square brackets and characters before and after;
+ * the implementation is our own work: Java, in plain text.
  */
 public final class PlayerNames {
 
     private static final Pattern RANK = Pattern.compile("\\[[^\\]]*\\]");
-    /** Ein Farb- oder Formatcode von Minecraft: das Zeichen und ein Zeichen dahinter ("§b", "§l") */
+    /** A Minecraft colour or format code: the section sign and one character after it ("§b", "§l") */
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     private static final Pattern NOT_A_NAME_CHARACTER = Pattern.compile("[^A-Za-z0-9_]");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
@@ -20,11 +20,11 @@ public final class PlayerNames {
     }
 
     /**
-     * Der Name, oder ein leerer Text, wenn nichts davon übrig bleibt.
+     * The name, or an empty text if nothing of it remains.
      *
-     * <p>Farbcodes fallen zuerst weg. Hypixel schreibt sie in den Text hinein ("Click here to view §bThrowpo§e's profile"), und ohne diesen Schritt blieben von "§bThrowpo§e" die
-     * Buchstaben der Codes stehen: "bThrowpoe" - ein Name, der aussieht wie einer und zu keinem Spieler gehört (bis 2.9.1 kamen so alle Freunde aus {@code /friend list} in die Liste,
-     * und kein Name passte zu dem, was man tippte).
+     * <p>Colour codes are removed first. Hypixel writes them into the text ("Click here to view §bThrowpo§e's profile"), and without this step the letters of the codes of "§bThrowpo§e"
+     * remained: "bThrowpoe" - a name that looks like one and belongs to no player (up to 2.9.1 all friends from {@code /friend list} got into the list like that,
+     * and no name matched what you typed).
      */
     static String clean(String raw) {
         if (raw == null) return "";
@@ -34,7 +34,7 @@ public final class PlayerNames {
         return NOT_A_NAME_CHARACTER.matcher(parts[parts.length - 1]).replaceAll("");
     }
 
-    /** Ein Spielername im Sinn der Mod: bis zu 16 Buchstaben, Ziffern und Unterstriche (öffentlich: auch der Party-Kasten fragt, bevor er einen Kopf nachschlagen lässt) */
+    /** A player name as the mod understands it: up to 16 letters, digits and underscores (public: the party box also asks before it has a head looked up) */
     public static boolean isName(String name) {
         return name != null && name.length() >= 1 && name.length() <= 16 && !NOT_A_NAME_CHARACTER.matcher(name).find();
     }

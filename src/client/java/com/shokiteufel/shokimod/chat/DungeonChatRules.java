@@ -4,13 +4,13 @@ import static com.shokiteufel.shokimod.chat.ChatRule.exact;
 import static com.shokiteufel.shokimod.chat.ChatRule.regex;
 
 /**
- * Die Zeilen der elf Arten von "Dungeon Filters" und der "Dungeon Boss Messages" - gegen den Klartext der Zeile.
+ * The lines of the eleven kinds of "Dungeon Filters" and of the "Dungeon Boss Messages" - against the plain text of the line.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code DungeonChatFilter}, {@code DungeonBossMessages}). Von dort stammen die Regeln: welche Zeilen im Dungeon
- * zu welcher Art gehören, und dass "Preparation" und "Class Buffs / Mort Dialogue" schon in der Warteschlange vor dem Lauf gelten, die anderen erst im
- * Lauf. Die Umsetzung ist eigene Arbeit: Java, Muster für die Zeile ohne Farbcodes, mit Vorfilter. Wo SkyHannis Muster über die Farbe fest war
- * ("(.*) (.*) (.*) -> (.*)" für die Klassen-Buffs), steht hier ein festerer Anfang ("[Berserk] ..."); bei der Frage des Oruo ist das Muster etwas
- * weiter (die Abstände um den Buchstaben der Antwort sind nicht belegt).
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code DungeonChatFilter}, {@code DungeonBossMessages}). The rules come from there: which lines in the Dungeon
+ * belong to which kind, and that "Preparation" and "Class Buffs / Mort Dialogue" already apply in the queue before the run, the others only during the
+ * run. The implementation is our own work: Java, patterns for the line without colour codes, with a pre-filter. Where SkyHanni's pattern was fixed by the colour
+ * ("(.*) (.*) (.*) -> (.*)" for the class buffs), there is a more fixed beginning here ("[Berserk] ..."); for Oruo's question the pattern is somewhat
+ * wider (the spacing around the letter of the answer is not confirmed).
  */
 final class DungeonChatRules {
 
@@ -168,22 +168,22 @@ final class DungeonChatRules {
 
     // ---- Dungeon Boss Messages ----
 
-    /** Zeilen der Bosse, die nicht ausgeblendet werden: die Tür zum nächsten Raum */
+    /** Lines of the bosses that are not hidden: the door to the next room */
     static final String BOSS_EXCLUDED = "[BOSS] The Watcher: You have proven yourself. You may pass.";
 
-    /** Zeilen ohne den Anfang "[BOSS] ", die dazugehören (die Drachen im Master Mode 7) */
+    /** Lines without the beginning "[BOSS] " that belong to them (the dragons in Master Mode 7) */
     static final ChatRule[] BOSS_EXACT = {
             exact("The Crystal withers your soul as you hold it in your hands!"),
             exact("It doesn't seem like that is supposed to go there."),
     };
 
-    /** Wer spricht: steht eines davon in einer Zeile, die mit "[BOSS] " beginnt, gehört sie dazu */
+    /** Who is speaking: if one of these appears in a line that starts with "[BOSS] ", the line belongs to them */
     static final String[] BOSS_SPEAKERS = {
             " The Watcher: ", " Bonzo: ", " Scarf:", "Professor", " Livid: ", " Enderman: ", " Thorn: ", " Sadan: ", " Maxor: ", " Storm: ",
             " Goldor: ", " Necron: ", " Wither King:",
     };
 
-    /** Ist die Zeile die Rede eines Dungeon-Bosses? */
+    /** Is the line the speech of a dungeon boss? */
     static boolean isBossMessage(String line) {
         if (line.equals(BOSS_EXCLUDED)) return false;
         if (ChatRule.any(BOSS_EXACT, line)) return true;

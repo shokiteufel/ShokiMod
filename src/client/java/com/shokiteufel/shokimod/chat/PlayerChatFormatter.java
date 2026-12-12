@@ -15,20 +15,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat (Teil 4) > Player Messages: baut die Chatzeile eines Spielers neu zusammen - die Teile in der Reihenfolge der Einstellung, die Stufe mit oder ohne Klammern, der
- * Name in der Farbe der Stufe oder ohne Rang, die Nachricht weiß oder (bei einem Wort der Sperrliste) grau.
+ * Chat (part 4) > Player Messages: reassembles a player's chat line - the parts in the order of the setting, the level with or without brackets, the
+ * name in the colour of the level or without rank, the message white or (for a word of the block list) grey.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerNameFormatter}, {@code PlayerChatModifier}). Von dort stammen die Regeln: Der Name wird am ersten Leerzeichen in Rang
- * und Namen geteilt; "ADMIN" (und mit "Ignore YouTube Rank" auch "YOUTUBE") bleibt, wie es ist; "Level Color As Name" färbt den Namen in der Farbe der Stufe, "Player Rank
- * Hider" nimmt den Rang weg und färbt ihn aqua; die Stufe steht als {@code [290]} mit grauen Klammern; die Teile werden mit einem Leerzeichen verbunden; im Chat an alle
- * steht der Doppelpunkt hinter dem Namen, in Party, Gilde und Co-op kommt davor der Name des Chats ("Party > "), eine private Nachricht beginnt mit "From" oder "To" und
- * verliert dabei ihren Rang, und der Rang-Verberger wirkt auch auf Zeilen, die kein Spielerchat sind. Die Umsetzung ist eigene Arbeit: Java, die Zeile entsteht Stück für
- * Stück ({@link StyledText}) - Klick und Text beim Zeigen der Nachricht (ein gezeigter Gegenstand, ein Link) bleiben.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PlayerNameFormatter}, {@code PlayerChatModifier}). From there come the rules: the name is split at the first space into rank
+ * and name; "ADMIN" (and with "Ignore YouTube Rank" also "YOUTUBE") stays as it is; "Level Color As Name" colours the name in the colour of the level, "Player Rank
+ * Hider" removes the rank and colours the name aqua; the level is shown as {@code [290]} with grey brackets; the parts are joined with one space; in the chat to everyone
+ * the colon is after the name, in party, guild and co-op the name of the chat comes before it ("Party > "), a private message starts with "From" or "To" and
+ * loses its rank in doing so, and the rank hider also works on lines that are not player chat. The implementation is our own work: Java, the line is built piece by
+ * piece ({@link StyledText}) - click and hover text of the message (a shown item, a link) remain.
  *
- * <p>Abweichungen von SkyHanni: Ist die Nachricht auf der Sperrliste, ist sie grau, auch wenn "Same Chat Color" an ist (bei SkyHanni gewinnt dort Weiß, und das
- * Ausgrauen wäre nie zu sehen). Der Name behält die Farben, die er hatte (SkyHanni schreibt ihn mit der Farbe des Rangs neu und wirft Farbcodes im Namen weg). Von den
- * Mustern des Rang-Verbergers für Zeilen, die kein Spielerchat sind, gibt es nur das mit Rang ("[MVP+] Name"): die drei für Namen ohne Rang ({@code §7Name§r}, {@code
- * §7Name's}, {@code §7Name §e...}) treffen auf jedes graue, grüne oder goldene einzelne Wort - ohne den Wortlaut der Zeile sind sie nicht eindeutig.
+ * <p>Deviations from SkyHanni: if the message is on the block list, it is grey, even if "Same Chat Color" is on (with SkyHanni white wins there, and the
+ * greying out would never be seen). The name keeps the colours it had (SkyHanni rewrites it with the colour of the rank and throws away colour codes in the name). Of the
+ * patterns of the rank hider for lines that are not player chat, there is only the one with rank ("[MVP+] Name"): the three for names without rank ({@code §7Name§r}, {@code
+ * §7Name's}, {@code §7Name §e...}) match every grey, green or gold single word - without the wording of the line they are not unambiguous.
  */
 final class PlayerChatFormatter {
 
@@ -45,20 +45,20 @@ final class PlayerChatFormatter {
     private static final StyledText BARBARIAN = StyledText.ofLegacy("§c⚒");
     private static final StyledText MAGE = StyledText.ofLegacy("§5ቾ");
 
-    /** "[MVP+] Name" in einer Zeile, die kein Spielerchat ist: der Rang und ein bis zwei Leerzeichen, dann der Name */
+    /** "[MVP+] Name" in a line that is not player chat: the rank and one to two spaces, then the name */
     private static final Pattern RANKED_NAME = Pattern.compile("\\[(?:VIP|MVP)\\+*] {1,2}(\\w{2,16})");
 
     private PlayerChatFormatter() {
     }
 
     /**
-     * Die Zeile eines Spielers mit den Einstellungen neu zusammenbauen.
+     * Reassemble a player's line with the settings.
      *
-     * @param original die Zeile des Servers
-     * @param parsed   ihre Teile
-     * @param config   die Einstellungen von Player Messages
-     * @param place    wo man steht (die Tab-Liste wird nur gelesen, wenn ein Teil Ironman oder Fraktion verlangt)
-     * @return die neue Zeile, oder null, wenn sie genauso aussähe wie die alte
+     * @param original the server's line
+     * @param parsed   its parts
+     * @param config   the settings of Player Messages
+     * @param place    where you are (the tab list is only read if a part asks for Ironman or faction)
+     * @return the new line, or null if it would look exactly like the old one
      */
     static StyledText format(StyledText original, Parsed parsed, PlayerMessagesCategory config, ChatPlace place) {
         StyledText message = parsed.message();
@@ -70,7 +70,7 @@ final class PlayerChatFormatter {
                 if (parsed.chatColour() == 'f') colon = colon.withColor(WHITE);
                 else if (parsed.chatColour() == '7') colon = colon.withColor(GRAY);
                 if (filtered) {
-                    // Eine Nachricht von der Sperrliste ist grau - der Doppelpunkt auch
+                    // A message from the block list is grey - the colon too
                     colon = Style.EMPTY.withColor(GRAY);
                     message = recoloured(message, GRAY);
                 } else if (config.sameChatColor) {
@@ -96,8 +96,8 @@ final class PlayerChatFormatter {
     }
 
     /**
-     * Sehen die zwei Zeilen gleich aus? Derselbe Text, und jedes sichtbare Zeichen in derselben Farbe und mit denselben Formaten (ein Leerzeichen hat keine Farbe, die man
-     * sieht). Dann bleibt die Zeile des Servers stehen, statt durch eine gleiche ersetzt zu werden.
+     * Do the two lines look the same? The same text, and every visible character in the same colour and with the same formats (a space has no colour that you
+     * can see). Then the server's line stays instead of being replaced by an identical one.
      */
     private static boolean looksTheSame(StyledText a, StyledText b) {
         String plain = a.plain();
@@ -110,9 +110,9 @@ final class PlayerChatFormatter {
     }
 
     /**
-     * Player Rank Hider in einer Zeile, die kein Spielerchat ist (eine Meldung über Freunde, die Party, eine Auktion ...): "[MVP+] Name" wird zu "Name" in Aqua.
+     * Player Rank Hider in a line that is not player chat (a message about friends, the party, an auction ...): "[MVP+] Name" becomes "Name" in aqua.
      *
-     * @return die neue Zeile, oder null, wenn nichts zu ändern war
+     * @return the new line, or null if there was nothing to change
      */
     static StyledText hideRanks(StyledText line) {
         String plain = line.plain();
@@ -120,7 +120,7 @@ final class PlayerChatFormatter {
         Matcher m = RANKED_NAME.matcher(plain);
         List<int[]> hits = new ArrayList<>();
         while (m.find()) {
-            // Der Rang steht in Grün (VIP), Aqua (MVP) oder Gold (MVP++); jede andere Klammer gehört nicht zu einem Rang
+            // The rank is in green (VIP), aqua (MVP) or gold (MVP++); any other bracket does not belong to a rank
             char colour = StyledText.colourCharOf(line.styleAt(m.start()));
             if (colour == 'a' || colour == 'b' || colour == '6') hits.add(new int[] {m.start(), m.end(), m.start(1)});
         }
@@ -134,14 +134,14 @@ final class PlayerChatFormatter {
         return cur;
     }
 
-    // ---- der Name mit seinen Teilen ----
+    // ---- the name with its parts ----
 
-    /** Die Teile vor dem Doppelpunkt in der Reihenfolge der Einstellung, mit einem Leerzeichen verbunden */
+    /** The parts before the colon in the order of the setting, joined with one space */
     private static StyledText nameFormat(Parsed p, PlayerMessagesCategory cfg, ChatPlace place) {
         StyledText author = p.author();
         String authorPlain = author.plain();
 
-        // Ein Zeichen und ein Leerzeichen vor dem Namen ist das Emblem
+        // One character and one space before the name is the emblem
         StyledText emblem = null;
         if (!authorPlain.isEmpty()) {
             int first = Character.charCount(authorPlain.codePointAt(0));
@@ -169,7 +169,7 @@ final class PlayerChatFormatter {
                 case PRIVATE_ISLAND_RANK -> piece = p.privateIslandRank();
                 case PRIVATE_ISLAND_GUEST -> piece = p.privateIslandGuest();
                 case CRIMSON_FACTION, MODE_IRONMAN -> {
-                    // Was die Tab-Liste über den Spieler weiß: erst lesen, wenn ein Teil danach fragt
+                    // What the tab list knows about the player: only read when a part asks for it
                     if (tab == null) {
                         tab = place.tabPlayers();
                         extra = tab.get(TabPlayers.nameOf(author.plain()));
@@ -191,7 +191,7 @@ final class PlayerChatFormatter {
         return out;
     }
 
-    /** Die Stufe als {@code [290]} mit grauen Klammern (oder nur die Zahl); ohne Farbe der Stufe gibt es keine */
+    /** The level as {@code [290]} with grey brackets (or only the number); without the colour of the level there is none */
     private static StyledText levelPart(StyledText level, boolean hideBrackets) {
         if (level == null || level.isEmpty()) return null;
         Style base = level.styleAt(0);
@@ -203,7 +203,7 @@ final class PlayerChatFormatter {
         return StyledText.ofRuns(runs);
     }
 
-    /** Der Name samt Rang: am ersten Leerzeichen geteilt; der Rang bleibt, solange der Rang-Verberger aus ist */
+    /** The name including rank: split at the first space; the rank stays as long as the rank hider is off */
     private static StyledText nameWithRank(StyledText author, TextColor levelColour, PlayerMessagesCategory cfg) {
         String text = author.plain();
         if (text.contains("ADMIN")) return author;

@@ -7,37 +7,37 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat (Teil 4) > Player Messages > Part Order: was die Tab-Liste über die Spieler weiß, die die Chatzeile nicht sagt - ob einer Ironman spielt (das Zeichen
- * {@code ♲} hinter dem Namen) und, auf der Crimson Isle, zu welcher Fraktion er gehört (Barbar {@code ⚒}, Magier {@code ቾ}).
+ * Chat (part 4) > Player Messages > Part Order: what the tab list knows about the players that the chat line does not say - whether someone plays Ironman (the symbol
+ * {@code ♲} after the name) and, on the Crimson Isle, which faction they belong to (Barbarian {@code ⚒}, Mage {@code ቾ}).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code AdvancedPlayerList}: {@code levelPattern}, {@code readPlayerData}, {@code CrimsonIsleFaction}). Von dort stammen die Regel
- * (eine Zeile mit {@code [Stufe] Name ...}, ohne "SB Level"), die Stelle des Namens (das Wort hinter der Stufe, bei einem Rang in Klammern das übernächste) und die
- * Zeichen. Die Umsetzung ist eigene Arbeit: Java, gelesen wird der Klartext der Zeilen, die {@code TabListScanner} schon vorhält.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code AdvancedPlayerList}: {@code levelPattern}, {@code readPlayerData}, {@code CrimsonIsleFaction}). The rule
+ * (a line with {@code [level] Name ...}, without "SB Level"), the position of the name (the word after the level, the one after next for a rank in brackets) and the
+ * symbols come from there. The implementation is original work: Java, what is read is the plain text of the lines that {@code TabListScanner} already holds.
  *
- * <p>Nicht gebaut: das Bingo-Rang-Zeichen (Teil "Bingo Level"). SkyHanni liest die Zeichen und ihre Ränge aus einer Datei seines Repos ({@code BingoRanks}), die nicht
- * im Quelltext liegt.
+ * <p>Not built: the bingo rank symbol (part "Bingo Level"). SkyHanni reads the symbols and their ranks from a file of its repo ({@code BingoRanks}) that is not
+ * in the source code.
  */
 public final class TabPlayers {
 
-    /** Die Fraktion auf der Crimson Isle */
+    /** The faction on the Crimson Isle */
     public enum Faction { NONE, BARBARIAN, MAGE }
 
-    /** Was über einen Spieler bekannt ist */
+    /** What is known about a player */
     public record Extra(boolean ironman, Faction faction) {
     }
 
-    /** "[290] Skirtwearer ꀾ♲" - die Stufe in Klammern, dann der Rest; die Zeile "SB Level: [419] ..." ist keine Spielerzeile */
+    /** "[290] Skirtwearer ꀾ♲" - the level in brackets, then the rest; the line "SB Level: [419] ..." is not a player line */
     private static final Pattern LEVEL_LINE = Pattern.compile("^(?!SB Level).*\\[([\\d,]+)] (.*)$");
 
     private TabPlayers() {
     }
 
     /**
-     * Liest die Zeilen der Tab-Liste (ohne Farbcodes).
+     * Reads the lines of the tab list (without color codes).
      *
-     * @param lines       die Zeilen
-     * @param crimsonIsle ob man auf der Crimson Isle steht (nur dort gibt es Fraktionen)
-     * @return je Spielername, was die Liste über ihn sagt; leer, wenn nichts da ist
+     * @param lines       the lines
+     * @param crimsonIsle whether you are on the Crimson Isle (only there are there factions)
+     * @return per player name, what the list says about them; empty if there is nothing
      */
     public static Map<String, Extra> read(List<String> lines, boolean crimsonIsle) {
         if (lines == null || lines.isEmpty()) return Map.of();
@@ -47,7 +47,7 @@ public final class TabPlayers {
             Matcher m = LEVEL_LINE.matcher(line);
             if (!m.matches()) continue;
             String[] words = m.group(2).split(" ");
-            // Ein Rang in Klammern steht vor dem Namen: der Name ist dann das nächste Wort
+            // A rank in brackets comes before the name: the name is then the next word
             int index = m.group(2).contains("[") ? 1 : 0;
             if (index >= words.length) continue;
             String name = words[index];
@@ -66,7 +66,7 @@ public final class TabPlayers {
     }
 
     /**
-     * Der Spielername aus dem Namen einer Chatzeile ("[MVP+] lrg89" oder "lrg89"): Bei mehr als einem Wort das zweite, sonst das erste; ein {@code 's} fällt weg.
+     * The player name from the name of a chat line ("[MVP+] lrg89" or "lrg89"): With more than one word the second, otherwise the first; an {@code 's} is dropped.
      */
     public static String nameOf(String author) {
         String[] split = author.trim().split(" ");

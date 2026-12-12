@@ -12,19 +12,19 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Chat > Sound Responses: Sagt jemand im Chat "meow" oder "moo", spielt die Mod den Laut des Tiers.
+ * Chat > Sound Responses: if someone says "meow" or "moo" in chat, the mod plays the animal's sound.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}). Von dort stammt die Regel (Art, Wort, Laut: siehe {@link SoundResponseType}); sie gilt nur in
- * SkyBlock. Die Umsetzung ist eigene Arbeit: Java; der Laut wird über seine Kennung in {@code sounds.json} gespielt, weil die Laute der Katzen, Wölfe, Kühe,
- * Schweine und Hühner in dieser Minecraft-Fassung nicht mehr als einzelne Konstanten in {@code SoundEvents} stehen (je Tier mehrere Varianten). Die Lautstärke
- * ist der Regler für alle Alarmtöne ({@link AlertVolume}), damit "Alerts > Alert volume" auch hier gilt - SkyHanni spielt immer in voller Lautstärke.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}). The rule comes from there (kind, word, sound: see {@link SoundResponseType}); it only applies in
+ * SkyBlock. The implementation is our own work: Java; the sound is played via its identifier in {@code sounds.json}, because the sounds of cats, wolves, cows,
+ * pigs and chickens no longer exist as single constants in {@code SoundEvents} in this Minecraft version (several variants per animal). The volume
+ * is the slider for all alert sounds ({@link AlertVolume}), so that "Alerts > Alert volume" applies here too - SkyHanni always plays at full volume.
  */
 public final class ChatSoundResponse {
 
     private ChatSoundResponse() {
     }
 
-    /** Eine Chatzeile (Klartext): spielt ein eingeschalteter Laut dazu? */
+    /** A chat line (plain text): does an enabled sound play for it? */
     public static void onChatMessage(String plain) {
         ChatSoundResponseCategory c = ModConfig.INSTANCE.chatTab.soundResponse;
         if (c == null || !c.enabled || !GameState.Server.isSkyblock()) return;
@@ -32,7 +32,7 @@ public final class ChatSoundResponse {
         if (type != null) play(type);
     }
 
-    /** Ist die Art in der Einstellung eingeschaltet? Sie wirkt erst, wenn "Enabled" an ist - das prüft der Aufrufer */
+    /** Is the kind enabled in the setting? It only takes effect if "Enabled" is on - the caller checks that */
     static boolean isOn(ChatSoundResponseCategory c, SoundResponseType type) {
         return switch (type) {
             case CAT -> c.cat;
@@ -62,7 +62,7 @@ public final class ChatSoundResponse {
             SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(type.soundId()));
             com.shokiteufel.shokimod.util.ModSound.playUi(event, 1.0f, volume);
         } catch (RuntimeException e) {
-            // Ein Laut, der sich nicht spielen lässt, darf den Chat nie stören
+            // A sound that cannot be played must never disturb the chat
             ShokiMod.LOGGER.warn("[Chat] could not play the sound {}: {}", type.soundId(), e.toString());
         }
     }

@@ -8,21 +8,21 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Beim Senden von {@code /gfs}: Unterstriche in einem Sack-Namen werden zu Leerzeichen ("/gfs ENCHANTED_COAL 64" geht als "/gfs ENCHANTED COAL 64" hinaus).
+ * When sending {@code /gfs}: underscores in a sack name become spaces ("/gfs ENCHANTED_COAL 64" goes out as "/gfs ENCHANTED COAL 64").
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GetFromSacksTabComplete.handleUnderlineReplace}). Die Vorschläge hinter {@code /gfs} ({@link SackItems}) nennen die
- * Namen mit Unterstrichen, weil die Chat-Eingabe wortweise vorschlägt; Hypixel will den Namen mit Leerzeichen. SkyHanni setzt sie beim Senden zurück - aber nur,
- * wenn es ein Name aus der Sack-Liste ist, sonst bleibt der Befehl, wie er getippt wurde. Die Umsetzung ist eigene Arbeit: Java.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code GetFromSacksTabComplete.handleUnderlineReplace}). The suggestions after {@code /gfs} ({@link SackItems}) give the
+ * names with underscores because the chat input suggests word by word; Hypixel wants the name with spaces. SkyHanni puts them back when sending - but only
+ * if it is a name from the sack list, otherwise the command stays as it was typed. The implementation is our own work: Java.
  *
- * <p><b>Nur getippte Befehle:</b> Die Mod schickt selbst {@code gfs OIL_BARREL 5} und {@code gfs UMBER_KEY 2} (Tanken, Schlüssel; {@code CommandSequence}). Beide
- * stehen in der Sack-Liste und würden sonst umgeschrieben - dabei sind sie in genau dieser Form bewährt. Darum markiert {@link #asOwn(Runnable)} sie, und die Mod
- * fasst sie nicht an (bei SkyHanni {@code senderIsSkyhanni}).
+ * <p><b>Typed commands only:</b> The mod itself sends {@code gfs OIL_BARREL 5} and {@code gfs UMBER_KEY 2} (refuelling, keys; {@code CommandSequence}). Both
+ * are in the sack list and would otherwise be rewritten - yet they are proven in exactly this form. That is why {@link #asOwn(Runnable)} marks them, and the mod
+ * does not touch them (in SkyHanni {@code senderIsSkyhanni}).
  *
- * <p>Nur mit dem Schalter "/gfs Sack" an, in SkyBlock und mit dem 26.3-Schalter an; sonst geht der Befehl, wie er ist.
+ * <p>Only with the "/gfs Sack" switch on, in SkyBlock and with the 26.3 switch on; otherwise the command goes out as it is.
  */
 public final class GfsUnderscores {
 
-    /** Gerade schickt die Mod einen eigenen Befehl: Der läuft im selben Aufruf durch {@code MODIFY_COMMAND}, darum reicht ein Merker */
+    /** The mod is currently sending a command of its own: It runs through {@code MODIFY_COMMAND} within the same call, so a flag is enough */
     private static boolean own = false;
 
     private GfsUnderscores() {
@@ -32,7 +32,7 @@ public final class GfsUnderscores {
         ClientSendMessageEvents.MODIFY_COMMAND.register(GfsUnderscores::modify);
     }
 
-    /** Führt das Senden aus und gilt dabei als "eigener Befehl der Mod": der wird nie umgeschrieben */
+    /** Performs the sending and counts as "the mod's own command" while doing so: it is never rewritten */
     public static void asOwn(Runnable send) {
         boolean before = own;
         own = true;
@@ -43,7 +43,7 @@ public final class GfsUnderscores {
         }
     }
 
-    /** Was {@code MODIFY_COMMAND} aufruft: der Befehl ohne Schrägstrich, so wie er hinausgeht */
+    /** What {@code MODIFY_COMMAND} calls: the command without slash, just as it goes out */
     static String modify(String command) {
         if (own || command == null) return command;
         try {
@@ -52,20 +52,20 @@ public final class GfsUnderscores {
             if (!sent.equals(command)) ShokiMod.LOGGER.info("[Chat] /{} -> /{}", command, sent);
             return sent;
         } catch (RuntimeException e) {
-            // Ein Fehler hier darf nie einen Befehl kosten: er geht, wie getippt
+            // An error here must never cost a command: it goes out as typed
             return command;
         }
     }
 
     /**
-     * Der Befehl, wie er hinausgeht.
+     * The command as it goes out.
      *
-     * @param command   ohne Schrägstrich ("gfs ENCHANTED_COAL 64")
-     * @param realNames die echten Namen der Sack-Gegenstände, Großbuchstaben, mit Leerzeichen
+     * @param command   without slash ("gfs ENCHANTED_COAL 64")
+     * @param realNames the real names of the sack items, upper case, with spaces
      */
     static String rewrite(String command, Set<String> realNames) {
         String[] words = command.split(" ", -1);
-        // "gfs <Name> <Menge>": mindestens drei Wörter, sonst ist da kein Name zu ersetzen
+        // "gfs <name> <amount>": at least three words, otherwise there is no name to replace
         if (words.length < 3) return command;
         String name = words[0].toLowerCase(Locale.ROOT);
         if (!name.equals("gfs") && !name.equals("getfromsacks")) return command;

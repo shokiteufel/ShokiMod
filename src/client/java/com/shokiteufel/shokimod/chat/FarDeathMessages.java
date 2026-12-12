@@ -7,17 +7,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Hide Far Deaths: die Todesmeldung eines Spielers, den man in den letzten 30 Sekunden nicht in der Nähe (25 Blöcke) gesehen hat, wird nicht
- * angezeigt. Nicht im Dungeon und nicht in Kuudra - das entscheidet der Aufrufer.
+ * Chat > Hide Far Deaths: the death message of a player you have not seen nearby (25 blocks) in the last 30 seconds is not
+ * shown. Not in the Dungeon and not in Kuudra - the caller decides that.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code PlayerDeathMessages}, {@code PlayerDeathManager}). Von dort stammen die Regeln: Die Zeile heißt
- * " ☠ Name was killed by Ashfang." ("You" bin ich selbst); jede Sekunde wird gemerkt, wer im Umkreis von 25 Blöcken steht; wer seit mehr als 30 Sekunden
- * nicht gesehen wurde (oder nie), dessen Tod geht nicht in den Chat. Die Umsetzung ist eigene Arbeit: Java; {@link ChatFilters} liest die Spieler im Tick
- * und gibt sie hier hinein, der Rest (Zeile lesen, Uhr, Entscheidung) läuft ohne Spiel.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code PlayerDeathMessages}, {@code PlayerDeathManager}). The rules come from there: The line reads
+ * " ☠ Name was killed by Ashfang." ("You" is myself); every second it is remembered who stands within 25 blocks; whoever has not been
+ * seen for more than 30 seconds (or never), their death does not go into the chat. The implementation is our own work: Java; {@link ChatFilters} reads the players in the tick
+ * and passes them in here, the rest (reading the line, clock, decision) runs without the game.
  */
 final class FarDeathMessages {
 
-    /** Wie lange ein gesehener Spieler als "in der Nähe" gilt */
+    /** How long a seen player counts as "nearby" */
     static final long NEAR_MS = 30_000L;
 
     private static final Pattern DEATH = Pattern.compile(" ☠ (\\w+) (.+)");
@@ -28,12 +28,12 @@ final class FarDeathMessages {
         seen.clear();
     }
 
-    /** Der Spieler steht jetzt in der Nähe */
+    /** The player is now nearby */
     void seen(String name, long now) {
         if (name != null) seen.put(name, now);
     }
 
-    /** Alte Einträge wegwerfen, damit die Liste nicht wächst */
+    /** Throw away old entries so that the list does not grow */
     void prune(long now) {
         Iterator<Map.Entry<String, Long>> it = seen.entrySet().iterator();
         while (it.hasNext()) {
@@ -41,13 +41,13 @@ final class FarDeathMessages {
         }
     }
 
-    /** Ist die Zeile die Todesmeldung eines Spielers, der nicht in der Nähe war? */
+    /** Is the line the death message of a player who was not nearby? */
     boolean hides(String line, long now) {
         if (!line.startsWith(" ☠ ")) return false;
         Matcher m = DEATH.matcher(line);
         if (!m.matches()) return false;
         String name = m.group(1);
-        // " ☠ You fell into the void." - die eigene Meldung bleibt immer
+        // " ☠ You fell into the void." - your own message always stays
         if (name.equals("You")) return false;
         Long last = seen.get(name);
         return last == null || now - last > NEAR_MS;

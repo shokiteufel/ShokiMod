@@ -4,13 +4,13 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 /**
- * Die Tierlaute, die "Sound Responses" spielt, und die Wörter im Chat, bei denen sie spielen.
+ * The animal sounds that "Sound Responses" plays, and the words in chat on which they play.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}, {@code SoundResponseTypes}). Von dort stammen die fünfzehn Arten, ihre Namen, die Laute
- * (Einträge aus Minecrafts {@code sounds.json}, "entity.cat.ambient" ...) und die Wörter, bei denen sie spielen (als Muster: "m+e*o*w+" trifft "meow", "meooow",
- * "mmeww"). Die Regel: Die Zeile muss das Wort als ganzes Wort enthalten - am Anfang oder hinter einem Leerzeichen, danach höchstens Leerzeichen und "!", "?"
- * und "." bis zum Ende oder zum nächsten Wort, Groß und Klein egal. Die Umsetzung ist eigene Arbeit: Java; gelesen wird die Zeile im Klartext, ohne Farbcodes,
- * darum fehlen im Muster die Farbcodes, die SkyHannis Muster vor und nach dem Wort dulden.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ChatSoundResponse}, {@code SoundResponseTypes}). The fifteen types, their names, the sounds
+ * (entries from Minecraft's {@code sounds.json}, "entity.cat.ambient" ...) and the words on which they play come from there (as patterns: "m+e*o*w+" matches "meow", "meooow",
+ * "mmeww"). The rule: The line must contain the word as a whole word - at the start or after a space, followed at most by spaces and "!", "?"
+ * and "." up to the end or the next word, case does not matter. The implementation is original work: Java; the line is read as plain text, without color codes,
+ * which is why the pattern lacks the color codes that SkyHanni's patterns tolerate before and after the word.
  */
 public enum SoundResponseType {
     CAT("Cat Meow", "entity.cat.ambient", "m+e*o*w+", "m+e*a+o+w+"),
@@ -46,21 +46,21 @@ public enum SoundResponseType {
         return displayName;
     }
 
-    /** Die Kennung des Lauts in {@code sounds.json}, ohne Namensraum ("entity.cat.ambient") */
+    /** The ID of the sound in {@code sounds.json}, without namespace ("entity.cat.ambient") */
     public String soundId() {
         return soundId;
     }
 
-    /** Spielt dieser Laut bei dieser Zeile (Klartext)? */
+    /** Does this sound play for this line (plain text)? */
     public boolean matches(String plain) {
         return plain != null && pattern.matcher(plain).matches();
     }
 
     /**
-     * Die erste eingeschaltete Art, die zu der Zeile passt - in der Reihenfolge von SkyHanni; es spielt nur ein Laut je Zeile.
+     * The first enabled type that matches the line - in SkyHanni's order; only one sound plays per line.
      *
-     * @param enabled welche Arten eingeschaltet sind
-     * @return die Art, oder null, wenn keine passt
+     * @param enabled which types are enabled
+     * @return the type, or null if none matches
      */
     public static SoundResponseType match(String plain, Predicate<SoundResponseType> enabled) {
         if (plain == null || plain.isEmpty()) return null;

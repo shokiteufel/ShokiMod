@@ -11,17 +11,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Shorten Coin Amounts: In einer Chatzeile steht "5,100,000" statt "5.1M" - hier steht die kurze Zahl ("5.1M Coins").
+ * Chat > Shorten Coin Amounts: A chat line says "5,100,000" instead of "5.1M" - here it says the short number ("5.1M Coins").
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ShortenCoins}). Von dort stammt die Regel: gesucht wird im Klartext eine Zahl mit mindestens zwei Zeichen aus
- * Ziffern, Kommas und Punkten, auf die ein Leerzeichen folgt (nicht "10.5k", nicht "991.1M"); ersetzt wird sie nur, wenn sie am ANFANG eines goldenen Teils der
- * Zeile steht - so trifft es Münzen ("§6650,000 Coins") und nichts sonst. Die Umsetzung ist eigene Arbeit: Java, die Zeile wird nicht als Zeichenkette
- * umgebaut, sondern Stück für Stück ({@link StyledText}): Stil, Klick und Text beim Zeigen bleiben, wie sie waren. Das Satzzeichen hinter einer Zahl ("5,000.
- * ") bleibt stehen, und eine Zahl unter 1000, die gleich bleibt ("250"), macht keine neue Zeile.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ShortenCoins}). The rule comes from there: the plain text is searched for a number of at least two characters made of
+ * digits, commas and dots, followed by a space (not "10.5k", not "991.1M"); it is only replaced if it stands at the START of a gold part of the
+ * line - that way it matches coins ("§6650,000 Coins") and nothing else. The implementation is original work: Java, the line is not rebuilt as a
+ * string but piece by piece ({@link StyledText}): style, click and hover text stay as they were. The punctuation mark after a number ("5,000.
+ * ") stays, and a number below 1000 that stays the same ("250") does not produce a new line.
  */
 final class ShortenCoins {
 
-    /** Gold: der Farbwert von {@code §6} */
+    /** Gold: the color value of {@code §6} */
     private static final int GOLD = 0xFFAA00;
 
     private static final Pattern AMOUNT = Pattern.compile("(?<amount>\\d[\\d,.]+)(?![\\d.,kMB]) ");
@@ -29,7 +29,7 @@ final class ShortenCoins {
     private ShortenCoins() {
     }
 
-    /** Steht irgendwo eine Ziffer? Der billige Vorblick, ehe das Muster läuft */
+    /** Is there a digit anywhere? The cheap pre-check before the pattern runs */
     static boolean mayApply(String plain) {
         for (int i = 0; i < plain.length(); i++) {
             char c = plain.charAt(i);
@@ -38,7 +38,7 @@ final class ShortenCoins {
         return false;
     }
 
-    /** Die Zeile mit gekürzten Zahlen, oder null, wenn sich nichts ändert */
+    /** The line with shortened numbers, or null if nothing changes */
     static StyledText rewrite(StyledText line) {
         String plain = line.plain();
         Matcher m = AMOUNT.matcher(plain);
@@ -48,11 +48,11 @@ final class ShortenCoins {
 
         StyledText cur = line;
         boolean changed = false;
-        // Von hinten nach vorn: Was weiter vorn steht, behält seine Stelle
+        // From back to front: whatever is further forward keeps its position
         for (int i = hits.size() - 1; i >= 0; i--) {
             int start = hits.get(i)[0];
             int end = hits.get(i)[1];
-            // Ein Satzzeichen hinter der Zahl gehört nicht zu ihr
+            // A punctuation mark after the number does not belong to it
             while (end > start + 1 && (plain.charAt(end - 1) == '.' || plain.charAt(end - 1) == ',')) end--;
             Double value = parse(plain.substring(start, end));
             if (value == null) continue;

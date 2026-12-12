@@ -7,17 +7,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chat > Show Actual Powder Gained (Crystal Hollows): In der Truhe steht "Gemstone Powder x1,944" - hier steht dahinter in Klammern, was wirklich gutgeschrieben
- * wird ("x3,888"), und beim Zeigen die Rechnung: welche Faktoren (Bohrer, Sky Mall, Scatha ...) sie vervielfachen.
+ * Chat > Show Actual Powder Gained (Crystal Hollows): The chest says "Gemstone Powder x1,944" - here it is followed in parentheses by what is really
+ * credited ("x3,888"), and on hover by the calculation: which factors (drill, Sky Mall, Scatha ...) multiply it.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ActualGemstonePowderDisplay}). Von dort stammt die Rechnung: Jede Quelle ist ein Zuschlag in Prozent; die Zuschläge
- * innerhalb einer Gruppe (Bohrer: Grundwert und Goblin-Egg-Aufwertung) werden addiert, die Gruppen miteinander mal genommen; steht am Ende mehr als 1, ersetzt "Gemstone
- * Powder x1,944 (x3,888)" die Zeile. Der Bohrer zählt nur, wenn er in der Hand liegt und Zeilen wie "Grants +50% Gemstone Powder, and" und "Earn +25% Powder from all
- * sources." tragen; Sky Mall mit 15 Prozent; das legendäre Scatha-Pet mit 0,2 Prozent je Stufe. Die Umsetzung ist eigene Arbeit: Java, die Faktoren kommen aus einem
- * reinen Wert ({@link ChatPlace.PowderContext}), die Zeile wird über den Klartext erkannt.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ActualGemstonePowderDisplay}). The calculation comes from there: every source is a bonus in percent; the bonuses
+ * within a group (drill: base value and Goblin Egg upgrade) are added, the groups are multiplied with each other; if the result is greater than 1, "Gemstone
+ * Powder x1,944 (x3,888)" replaces the line. The drill only counts if it is held in the hand and carries lines such as "Grants +50% Gemstone Powder, and" and "Earn +25% Powder from all
+ * sources."; Sky Mall with 15 percent; the legendary Scatha pet with 0.2 percent per level. The implementation is our own work: Java, the factors come from a
+ * pure value ({@link ChatPlace.PowderContext}), the line is recognized by its plain text.
  *
- * <p>Abweichung: SkyHanni liest auch den HOTM-Zuschlag "Powder Buff", die Attribute (Atomized Crystals und seine Echos) und das Ereignis "2x Powder". ShokiMod liest
- * keines davon. Die Zahl ist deshalb zu klein, wenn man eines davon hat; der Text beim Zeigen sagt, was nicht mitgerechnet ist.
+ * <p>Deviation: SkyHanni also reads the HOTM bonus "Powder Buff", the attributes (Atomized Crystals and its echoes) and the "2x Powder" event. ShokiMod reads
+ * none of these. The number is therefore too small if you have one of them; the hover text says what is not included.
  */
 final class ActualPowder {
 
@@ -25,13 +25,13 @@ final class ActualPowder {
     private static final Pattern DRILL_BASE = Pattern.compile("Grants \\+(\\d+)% Gemstone Powder, and");
     private static final Pattern DRILL_UPGRADE = Pattern.compile("Earn \\+(\\d+)% Powder from all sources\\.");
 
-    /** Was nicht mitgerechnet wird; steht im Text beim Zeigen */
+    /** What is not included; shown in the hover text */
     static final String NOT_COUNTED = "§8Not counted (not read by ShokiMod): HOTM Powder Buff, attribute shards, 2x Powder event";
 
     private ActualPowder() {
     }
 
-    /** Ein Zuschlag: Name, Anteil (0,15 für +15 Prozent) und - bei einer Gruppe - die Zuschläge darin (der Anteil der Gruppe ist ihre Summe) */
+    /** A bonus: name, share (0.15 for +15 percent) and - for a group - the bonuses inside it (the share of the group is their sum) */
     record Factor(String name, double bonus, List<Factor> children) {
 
         static Factor simple(String name, double bonus) {
@@ -48,7 +48,7 @@ final class ActualPowder {
             return 1.0 + bonus;
         }
 
-        /** Die Zeilen des Texts beim Zeigen; leer, wenn der Faktor nichts bringt. {@code level}: 1 für die Gruppen oben, darunter 2 und 3 */
+        /** The lines of the hover text; empty if the factor gains nothing. {@code level}: 1 for the groups at the top, below them 2 and 3 */
         List<String> tooltip(int level) {
             List<String> out = new ArrayList<>();
             boolean group = !children.isEmpty();
@@ -84,7 +84,7 @@ final class ActualPowder {
         }
     }
 
-    /** Die Faktoren, die die Mod kennt */
+    /** The factors the mod knows */
     static List<Factor> factors(ChatPlace.PowderContext c) {
         List<Factor> out = new ArrayList<>();
         List<Factor> hotm = new ArrayList<>();
@@ -108,17 +108,17 @@ final class ActualPowder {
         return out;
     }
 
-    /** Die Beschreibung eines Bohrers endet mit der Zeile "<SELTENHEIT> DRILL" */
+    /** The description of a drill ends with the line "<RARITY> DRILL" */
     private static boolean isDrill(List<String> lore) {
         if (lore.isEmpty()) return false;
         String last = lore.get(lore.size() - 1);
         return last.endsWith("DRILL");
     }
 
-    /** Die Zeile mit der wirklichen Menge, oder null (keine Powder-Zeile, keine Menge, oder nichts vervielfacht sie) */
+    /** The line with the real amount, or null (not a Powder line, no amount, or nothing multiplies it) */
     static StyledText rewrite(StyledText line, ChatPlace.PowderContext context) {
         String plain = line.plain();
-        // Alle Belohnungen stehen mit vier Leerzeichen eingerückt
+        // All rewards are indented by four spaces
         if (plain.length() < 20 || plain.indexOf("Gemstone Powder") < 0) return null;
         Matcher m = REWARD.matcher(plain);
         if (!m.matches() || m.group("amount") == null) return null;
@@ -151,17 +151,17 @@ final class ActualPowder {
         return String.format(Locale.US, "%,d", value);
     }
 
-    /** 2.0 wird "x2", 1.15 wird "x1.15" */
+    /** 2.0 becomes "x2", 1.15 becomes "x1.15" */
     static String multiplierText(double value) {
         return "x" + decimals(value);
     }
 
-    /** 0.2 wird "+20%", 0.155 wird "+15.5%" */
+    /** 0.2 becomes "+20%", 0.155 becomes "+15.5%" */
     static String percentText(double fraction) {
         return "+" + decimals(fraction * 100.0) + "%";
     }
 
-    /** Zwei Nachkommastellen, ohne Nullen am Ende */
+    /** Two decimal places, without trailing zeros */
     private static String decimals(double value) {
         String s = String.format(Locale.US, "%.2f", value);
         while (s.contains(".") && (s.endsWith("0") || s.endsWith("."))) s = s.substring(0, s.length() - 1);

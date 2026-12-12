@@ -17,24 +17,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Namen hinter {@code /ahs} und {@code /bz} (Chat > Tab Complete > Item Search): Tippt man {@code /ahs glo}, soll die Liste die Gegenstände nennen, die so heißen -
- * nicht nur Spieler, wie der Server es tut (Meldung des Users, 28.11.).
+ * The names behind {@code /ahs} and {@code /bz} (Chat > Tab Complete > Item Search): When you type {@code /ahs glo}, the list should name the items that are called that -
+ * not just players, as the server does (user report, 28 November).
  *
- * <p>Zwei Listen, beide aus Daten, die die Mod ohnehin lädt - kein eigener Abruf, keine eigene Datei:
+ * <p>Two lists, both from data the mod loads anyway - no separate request, no separate file:
  * <ul>
- *   <li>{@link #auction()}: jeder Gegenstand der Item-Liste von Hypixel ({@link ItemNames}), unter seinem Anzeigenamen ("Glowstone Dust"), <b>außer dem, was der Basar
- *       führt</b> - Ware des Basars gibt es im Auktionshaus nicht (Meldung des Users, 6.12.: "im BZ soll man nur BZ finden und AH halt nur AH"); so sucht {@code /ahs}. Dazu die
- *       Tränke, die nur die Auktionsliste (lowest BIN) kennt ({@link #potionNamesOf}).</li>
- *   <li>{@link #bazaar()}: jede Ware des Basars ({@link ItemValue#BAZAAR}), unter dem Namen, den {@code /bz} versteht ({@link BazaarFlips#searchName}) - bei Büchern mit
- *       römischer Zahl ("Sunset V"), derselbe Name, mit dem {@code ItemSearch} sucht.</li>
+ *   <li>{@link #auction()}: every item of Hypixel's item list ({@link ItemNames}), under its display name ("Glowstone Dust"), <b>except what the Bazaar
+ *       carries</b> - Bazaar goods do not exist in the Auction House (user report, 6 December: "in the BZ you should only find BZ and in AH just only AH"); this is how {@code /ahs} searches. Plus the
+ *       potions that only the auction list (lowest BIN) knows ({@link #potionNamesOf}).</li>
+ *   <li>{@link #bazaar()}: every Bazaar product ({@link ItemValue#BAZAAR}), under the name that {@code /bz} understands ({@link BazaarFlips#searchName}) - for books with
+ *       a Roman numeral ("Sunset V"), the same name that {@code ItemSearch} searches with.</li>
  * </ul>
- * Beide sind alphabetisch (Groß und Klein egal), ohne Doppelte und ohne Zeichen, die man nicht tippen kann. Eine Liste wird neu gebaut, wenn sich die Zahl der Einträge in
- * ihren Quellen ändert (die Listen laden nach dem Start nach) - sonst gilt die zuletzt gebaute, denn die Vorschläge werden bei jedem Tastendruck gefragt. Solange die
- * Quelle leer ist, ist es die Liste auch; der Befehl bekommt dann keine Vorschläge der Mod, und die des Servers erscheinen wie sonst.
+ * Both are alphabetical (case does not matter), without duplicates and without characters that cannot be typed. A list is rebuilt when the number of entries in
+ * its sources changes (the lists keep loading after startup) - otherwise the last one built applies, because the suggestions are requested on every key press. As long as the
+ * source is empty, so is the list; the command then gets no suggestions from the mod, and the server's appear as usual.
  */
 public final class SearchNames {
 
-    /** Eine gebaute Liste und woran man erkennt, dass sie noch stimmt (die Größe der Quellen) */
+    /** A built list and how to tell that it is still correct (the size of the sources) */
     private record Built(long basis, List<String> names) {
     }
 
@@ -44,18 +44,18 @@ public final class SearchNames {
     private SearchNames() {
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Ein Name, wie man ihn tippt: ohne Farbcodes, nur ASCII (Hypixel stellt manchen Namen ein Zeichen voran), einfache Leerzeichen, ohne Rand */
+    /** A name as you type it: without color codes, ASCII only (Hypixel puts a character in front of some names), single spaces, trimmed */
     static String clean(String name) {
         if (name == null) return "";
         return name.replaceAll("§.", "").replaceAll("[^\\x20-\\x7E]", "").replaceAll(" {2,}", " ").trim();
     }
 
     /**
-     * Die Namen zu diesen Kennungen: gesäubert, ohne leere, ohne Doppelte (Groß und Klein egal - bleibt die erste Schreibweise), alphabetisch (Groß und Klein egal).
+     * The names for these IDs: cleaned, without empty ones, without duplicates (case does not matter - the first spelling stays), alphabetical (case does not matter).
      *
-     * @param nameOf der Name zu einer Kennung, oder null, wo es keinen gibt (die Kennung wird dann übergangen)
+     * @param nameOf the name for an ID, or null where there is none (the ID is then skipped)
      */
     static List<String> namesOf(Collection<String> ids, UnaryOperator<String> nameOf) {
         TreeMap<String, String> byKey = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -66,11 +66,11 @@ public final class SearchNames {
         return new ArrayList<>(byKey.values());
     }
 
-    // ------------------------------------------------------------------ jetzt
+    // ------------------------------------------------------------------ now
 
     /**
-     * Die Kennungen, die ins Auktionshaus gehören: alle der Item-Liste außer denen, die der Basar führt. Die Item-Liste von Hypixel kennt beides, Ware des Basars
-     * (Enchanted Bone, Bücher, Shards ...) steht dort neben den Gegenständen der Auktionen; im Auktionshaus kann man sie nicht verkaufen.
+     * The IDs that belong in the Auction House: all of the item list except those the Bazaar carries. Hypixel's item list knows both, Bazaar goods
+     * (Enchanted Bone, books, shards ...) are listed there next to the auction items; they cannot be sold in the Auction House.
      */
     static List<String> auctionIdsOf(Collection<String> ids, Collection<String> bazaarIds) {
         Set<String> sold = new HashSet<>(bazaarIds);
@@ -82,11 +82,11 @@ public final class SearchNames {
     }
 
     /**
-     * Die Namen hinter {@code /ahs}: die der Gegenstände, die der Basar nicht führt, ohne die Namen, die der Basar unter seinem Suchnamen kennt (Groß und Klein egal) -
-     * so rutscht auch eine Ware nicht durch, deren Kennung in der Item-Liste anders heißt als im Basar.
+     * The names behind {@code /ahs}: those of the items the Bazaar does not carry, without the names the Bazaar knows under its search name (case does not matter) -
+     * so that a product whose ID is different in the item list than in the Bazaar does not slip through either.
      *
-     * @param bazaarIds   die Kennungen des Basars; leer, solange seine Liste nicht geladen ist (dann lässt sich nichts abziehen)
-     * @param bazaarNames die Namen hinter {@code /bz}
+     * @param bazaarIds   the Bazaar's IDs; empty as long as its list is not loaded (then nothing can be subtracted)
+     * @param bazaarNames the names behind {@code /bz}
      */
     static List<String> auctionNamesOf(Collection<String> ids, Collection<String> bazaarIds, UnaryOperator<String> nameOf, Collection<String> bazaarNames) {
         Set<String> bazaarSet = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
@@ -98,10 +98,10 @@ public final class SearchNames {
         return out;
     }
 
-    /** Ein Schlüssel der Auktionsliste (lowest BIN) für einen Trank: HARVEST_HARBINGER_POTION_5, mit Zusätzen HARVEST_HARBINGER_POTION_5_ENHANCED_SPLASH */
+    /** A key of the auction list (lowest BIN) for a potion: HARVEST_HARBINGER_POTION_5, with suffixes HARVEST_HARBINGER_POTION_5_ENHANCED_SPLASH */
     private static final Pattern POTION_KEY = Pattern.compile("^([A-Z0-9_]+)_POTION_(\\d+)(?:_ENHANCED|_EXTENDED|_SPLASH)*$");
 
-    /** HARVEST_HARBINGER wird zu "Harvest Harbinger" */
+    /** HARVEST_HARBINGER becomes "Harvest Harbinger" */
     private static String titleCase(String raw) {
         StringBuilder out = new StringBuilder(raw.length());
         for (String part : raw.toLowerCase(java.util.Locale.ROOT).split("_")) {
@@ -113,9 +113,9 @@ public final class SearchNames {
     }
 
     /**
-     * Rein: Die Namen der Tränke, die die Auktionsliste kennt, so wie das Spiel sie schreibt ("Harvest Harbinger V Potion"): Name, Stufe als römische Zahl, "Potion". Die Item-Liste
-     * von Hypixel führt keine Tränke, im Auktionshaus liegen sie aber (Meldung des Users, 10.12.: die Vorschläge von /ahs fehlten). Die Zusätze (verstärkt, verlängert, geworfen)
-     * bleiben weg: Der Name ist derselbe, die Suche findet sie mit. Alphabetisch (Groß und Klein egal), ohne Doppelte; Schlüssel, die keinen Trank mit Stufe meinen, fallen weg.
+     * Pure: The names of the potions that the auction list knows, the way the game writes them ("Harvest Harbinger V Potion"): name, level as a Roman numeral, "Potion". Hypixel's
+     * item list carries no potions, but they are in the Auction House (user report, 10 December: the suggestions of /ahs were missing). The suffixes (enhanced, extended, splash)
+     * are left out: The name is the same, the search finds them too. Alphabetical (case does not matter), without duplicates; keys that do not mean a potion with a level are dropped.
      */
     static List<String> potionNamesOf(Collection<String> auctionKeys) {
         TreeMap<String, String> byKey = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -135,7 +135,7 @@ public final class SearchNames {
         return new ArrayList<>(byKey.values());
     }
 
-    /** Zwei Namenslisten zu einer: alphabetisch (Groß und Klein egal), ohne Doppelte, bei gleichem Namen gilt die Schreibweise der ersten */
+    /** Two name lists into one: alphabetical (case does not matter), without duplicates, for equal names the spelling of the first applies */
     static List<String> mergeNames(List<String> first, List<String> second) {
         TreeMap<String, String> byKey = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (String name : first) byKey.putIfAbsent(name, name);
@@ -144,12 +144,12 @@ public final class SearchNames {
     }
 
     /**
-     * Die Namen hinter {@code /ahs}: alle Gegenstände der Item-Liste von Hypixel, die der Basar nicht führt, dazu die Tränke der Auktionsliste ({@link #potionNamesOf}); leer, solange
-     * die Item-Liste nicht geladen ist. Ist die Liste des Basars noch nicht da, lässt sich nichts abziehen: dann steht die ganze Liste da, bis sie kommt (die Zahl ihrer Einträge
-     * gehört zur Prüfung, ob neu gebaut wird).
+     * The names behind {@code /ahs}: all items of Hypixel's item list that the Bazaar does not carry, plus the potions of the auction list ({@link #potionNamesOf}); empty as long as
+     * the item list is not loaded. If the Bazaar's list is not there yet, nothing can be subtracted: then the whole list is shown until it arrives (the number of its entries
+     * is part of the check whether to rebuild).
      */
     public static List<String> auction() {
-        // Die Liste des Basars holt sich selbst nach; hier wird sie nur angefragt
+        // The Bazaar's list fetches itself later; here it is only requested
         ItemValue.prefetch();
         Collection<String> ids = ItemNames.allIds();
         Collection<String> bazaarIds = ItemValue.BAZAAR.keys();
@@ -157,18 +157,18 @@ public final class SearchNames {
         long basis = ids.size() * 1_000_003L + bazaarIds.size() + auctionKeys.size() * 1_000_000_007L;
         Built built = auction;
         if (built.basis() == basis) return built.names();
-        // Auch eine leere Liste wird gemerkt: Solange die Quelle leer ist, gibt es nichts neu zu bauen
+        // An empty list is remembered too: As long as the source is empty, there is nothing new to build
         Built fresh = new Built(basis, List.copyOf(mergeNames(auctionNamesOf(ids, bazaarIds, ItemNames::displayName, bazaar()), potionNamesOf(auctionKeys))));
         auction = fresh;
         return fresh.names();
     }
 
-    /** Die Namen hinter {@code /bz}: alle Waren des Basars, unter ihrem Suchnamen; leer, solange die Liste des Basars nicht geladen ist */
+    /** The names behind {@code /bz}: all Bazaar products, under their search name; empty as long as the Bazaar's list is not loaded */
     public static List<String> bazaar() {
-        // Die Liste des Basars holt sich selbst nach; hier wird sie nur angefragt
+        // The Bazaar's list fetches itself later; here it is only requested
         ItemValue.prefetch();
         Collection<String> ids = ItemValue.BAZAAR.keys();
-        // Der Suchname hängt auch an der Item-Liste (ohne sie baut er ihn aus der Kennung): Ändert sich deren Größe, ändern sich vielleicht die Namen
+        // The search name also depends on the item list (without it, it builds the name from the ID): If its size changes, the names may change
         long basis = ids.size() * 1_000_003L + ItemNames.allIds().size();
         Built built = bazaar;
         if (built.basis() == basis) return built.names();
