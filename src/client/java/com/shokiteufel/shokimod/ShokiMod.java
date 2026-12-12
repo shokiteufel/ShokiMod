@@ -284,6 +284,8 @@ public class ShokiMod implements ClientModInitializer {
             com.shokiteufel.shokimod.handler.SlayerKillTime.tick(client);
             // How many shards are in storage, as soon as the box is open
             com.shokiteufel.shokimod.scanner.ShardStock.tick(client);
+            // Stat, Bestiary and attribute menus for the profit calculator, if that export is switched on
+            com.shokiteufel.shokimod.scanner.CalcExport.tick(client);
             // Only if switched on - otherwise the fast Bazaar path runs alone
             // for the profit windows, as long as they are open
             com.shokiteufel.shokimod.util.BazaarLive.tickAlways();
