@@ -8,22 +8,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Das Angebot eines Besuchers im Garden, gelesen aus dem Fenster, das beim Anklicken aufgeht.
+ * A visitor's offer in the Garden, read from the window that opens when you click them.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code VisitorTooltipParser}, {@code GardenVisitorTooltip}, {@code UtilsPatterns}). Von dort stammen die
- * Tatsachen: Das Fenster hat auf Platz 13 das Schild des Besuchers (vier Zeilen, die letzte "Offers Accepted: N"), auf Platz 29 den Knopf "Accept Offer" und auf Platz
- * 33 "Refuse Offer"; in der Beschreibung des ersten steht "Items Required:" mit den verlangten Gegenständen ("Enchanted Carrot x3"), nach einer Leerzeile "Rewards:" mit
- * "+20 Copper", "+15 Garden Experience" und eventuellen Gegenständen, und "Click to give!", sobald alles da ist. Eine Zeile nennt einen Gegenstand mit Menge entweder
- * hinten ("Name x3") oder vorn ("8x Name"); ein Buch heißt "Turbo-Cacti I Book", sein Gegenstand "Turbo-Cacti I". Die Umsetzung ist eigene Arbeit: Java, der Abgleich
- * läuft gegen den Text ohne Farbcodes, alles hier ist rein (ohne Spielzustand).
+ * Source of the idea: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code VisitorTooltipParser}, {@code GardenVisitorTooltip}, {@code UtilsPatterns}). The facts come from
+ * there: the window has the visitor's sign in slot 13 (four lines, the last one "Offers Accepted: N"), the "Accept Offer" button in slot 29 and "Refuse Offer" in slot
+ * 33; the description of the former contains "Items Required:" with the required items ("Enchanted Carrot x3"), after an empty line "Rewards:" with
+ * "+20 Copper", "+15 Garden Experience" and possibly items, and "Click to give!" once you have everything. A line names an item with an amount either
+ * after it ("Name x3") or before it ("8x Name"); a book is called "Turbo-Cacti I Book", its item "Turbo-Cacti I". The implementation is our own work: Java, the matching
+ * runs against the text without colour codes, everything here is pure (no game state).
  */
 public final class VisitorOffer {
 
-    /** Platz mit dem Schild des Besuchers */
+    /** Slot with the visitor's sign */
     public static final int INFO_SLOT = 13;
-    /** Platz mit dem Knopf "Accept Offer" */
+    /** Slot with the "Accept Offer" button */
     public static final int ACCEPT_SLOT = 29;
-    /** Platz mit dem Knopf "Refuse Offer" */
+    /** Slot with the "Refuse Offer" button */
     public static final int REFUSE_SLOT = 33;
 
     public static final String ACCEPT_NAME = "Accept Offer";
@@ -31,28 +31,28 @@ public final class VisitorOffer {
     static final String ITEMS_HEADER = "Items Required:";
     static final String READY_LINE = "Click to give!";
 
-    /** "Enchanted Carrot x3": der Name, dann " x" und die Menge am Ende */
+    /** "Enchanted Carrot x3": the name, then " x" and the amount at the end */
     private static final Pattern AMOUNT_BEHIND = Pattern.compile("^(?<name>.+?) x(?<amount>[\\d,]+)$");
-    /** "8x Enchanted Pork" oder "+8 Name": die Menge vorn, mit k oder m möglich */
+    /** "8x Enchanted Pork" or "+8 Name": the amount in front, possibly with k or m */
     private static final Pattern AMOUNT_BEFORE = Pattern.compile("^\\+?(?<amount>\\d[\\d.,]*[km]?)x? (?<name>.+)$");
     private static final Pattern BOOK = Pattern.compile("^(?<name>.* [IVX]+) Book$");
-    /** Die Garden-Währung: seit dem 08.12. "Brass", vorher "Copper" - gelesen wird beides */
+    /** The Garden currency: since 08.12. "Brass", before that "Copper" - both are read */
     private static final Pattern COPPER = Pattern.compile("^\\+?(?<amount>[\\d,]+) (?:Brass|Copper)(?: .*)?$");
     private static final Pattern GARDEN_EXP = Pattern.compile("^\\+?(?<amount>[\\d,]+) Garden Experience$");
     private static final Pattern OFFERS_ACCEPTED = Pattern.compile("^Offers Accepted: (?<amount>\\d+)$");
 
-    /** Ein Gegenstand mit Menge: der Name ohne Farbcodes und die Zahl (ohne Angabe eins) */
+    /** An item with an amount: the name without colour codes and the number (one if not given) */
     public record ItemAmount(String name, int amount) {
     }
 
     /**
-     * Was in der Beschreibung von "Accept Offer" steht.
+     * What the description of "Accept Offer" says.
      *
-     * @param required     die verlangten Gegenstände in der Reihenfolge der Beschreibung
-     * @param rewards      die Gegenstände unter "Rewards:" (ohne Copper und Garden Experience)
-     * @param copper       die Copper-Belohnung, oder -1, wenn die Beschreibung keine nennt
-     * @param gardenExp    die Garden Experience, oder -1
-     * @param readyToGive  steht "Click to give!" dort - hat man alles dabei?
+     * @param required     the required items in the order of the description
+     * @param rewards      the items under "Rewards:" (without Copper and Garden Experience)
+     * @param copper       the Copper reward, or -1 if the description names none
+     * @param gardenExp    the Garden Experience, or -1
+     * @param readyToGive  does it say "Click to give!" there - do you have everything with you?
      */
     public record Parsed(Map<String, Integer> required, List<ItemAmount> rewards, int copper, int gardenExp, boolean readyToGive) {
 
@@ -64,17 +64,17 @@ public final class VisitorOffer {
     private VisitorOffer() {
     }
 
-    /** Eine Zeile ohne Farbcodes und Rand, ohne das Herz hinter den Belohnungen eines "charmed" Besuchers */
+    /** A line without colour codes and margin, without the heart behind the rewards of a "charmed" visitor */
     static String clean(String raw) {
         if (raw == null) return "";
         return stripMarker(raw.replaceAll("§.", "").trim());
     }
 
     /**
-     * Nimmt das Zeichen weg, das Hypixel hinter eine Belohnung setzt: ein Herz ("Visitors' Gratitude ♥"). Bis 2.5.14 hiess das nur {@code ❤} (U+2764, SkyHannis
-     * Zeichen); Hypixel kann ebenso {@code ♥} (U+2665) oder ein Herz mit Varianten-Zeichen (U+FE0F) schreiben, und dann passte der Name keiner Belohnung mehr - sie
-     * blieb unerkannt und nichts wurde gesperrt. Darum fällt jetzt jedes Zeichen der Art "Symbol" am Ende weg, samt Leerraum und Varianten-Zeichen davor.
-     * Buchstaben, Ziffern und Satzzeichen ("Click to give!", "Rewards:", "Dedication IV") bleiben.
+     * Removes the character that Hypixel puts behind a reward: a heart ("Visitors' Gratitude ♥"). Up to 2.5.14 that meant only {@code ❤} (U+2764, SkyHanni's
+     * character); Hypixel may just as well write {@code ♥} (U+2665) or a heart with a variation selector (U+FE0F), and then the name no longer matched any reward - it
+     * stayed unrecognised and nothing was blocked. So now every character of the kind "symbol" at the end is dropped, along with whitespace and variation selectors before it.
+     * Letters, digits and punctuation ("Click to give!", "Rewards:", "Dedication IV") stay.
      */
     static String stripMarker(String text) {
         if (text == null) return "";
@@ -88,7 +88,7 @@ public final class VisitorOffer {
     }
 
     private static boolean isMarker(int codePoint) {
-        // Leerraum (auch das geschützte Leerzeichen), Varianten-Zeichen und der Verbinder, die ein Herz begleiten können
+        // Whitespace (including the non-breaking space), variation selectors and the joiner that can accompany a heart
         if (Character.isWhitespace(codePoint) || codePoint == 0x00A0 || codePoint == 0x202F) return true;
         if (codePoint == 0xFE0E || codePoint == 0xFE0F || codePoint == 0x200D) return true;
         return Character.getType(codePoint) == Character.OTHER_SYMBOL;
@@ -102,7 +102,7 @@ public final class VisitorOffer {
         }
     }
 
-    /** Eine Menge wie "8", "1,000", "1.5k" oder "2m" als ganze Zahl; -1, wenn sie nicht zu lesen ist */
+    /** An amount such as "8", "1,000", "1.5k" or "2m" as a whole number; -1 if it cannot be read */
     static int amountOf(String text) {
         if (text == null || text.isEmpty()) return -1;
         double factor = 1.0;
@@ -125,8 +125,8 @@ public final class VisitorOffer {
     }
 
     /**
-     * Eine Zeile mit einem Gegenstand und seiner Menge, oder null bei einer leeren Zeile. Ohne Angabe ist die Menge eins.
-     * "Enchanted Carrot x3", "8x Enchanted Pork" und "Dedication IV" sind alle drei Zeilen dieser Art.
+     * A line with an item and its amount, or null for an empty line. If not given, the amount is one.
+     * "Enchanted Carrot x3", "8x Enchanted Pork" and "Dedication IV" are all three lines of this kind.
      */
     public static ItemAmount parseItem(String line) {
         String text = clean(line);
@@ -144,20 +144,20 @@ public final class VisitorOffer {
         return new ItemAmount(bookName(text), 1);
     }
 
-    /** "Turbo-Cacti I Book" ist der Gegenstand "Turbo-Cacti I" (so schreibt ihn auch der Basar) */
+    /** "Turbo-Cacti I Book" is the item "Turbo-Cacti I" (the Bazaar writes it that way too) */
     private static String bookName(String name) {
         Matcher book = BOOK.matcher(name);
         return book.matches() ? book.group("name") : name;
     }
 
-    /** Die Zeilen der Beschreibung von "Accept Offer" lesen. Die Zeilen sind ohne Farbcodes und getrimmt (leere bleiben leer) */
+    /** Read the lines of the description of "Accept Offer". The lines are without colour codes and trimmed (empty ones stay empty) */
     public static Parsed parse(List<String> lore) {
         Map<String, Integer> required = new LinkedHashMap<>();
         List<ItemAmount> rewards = new ArrayList<>();
         int copper = -1;
         int gardenExp = -1;
         boolean ready = false;
-        // 0: vor der Liste, 1: in der Liste der verlangten Gegenstände, 2: unter "Rewards:", 3: dahinter
+        // 0: before the list, 1: in the list of required items, 2: under "Rewards:", 3: after it
         int section = 0;
         if (lore != null) {
             for (String raw : lore) {
@@ -175,7 +175,7 @@ public final class VisitorOffer {
                     continue;
                 }
                 if (line.isEmpty()) {
-                    // Eine Leerzeile beendet die Liste; hinter den Belohnungen steht nichts mehr, was zählt
+                    // An empty line ends the list; after the rewards there is nothing that counts any more
                     if (section == 1) section = 0;
                     else if (section == 2) section = 3;
                     continue;
@@ -202,13 +202,13 @@ public final class VisitorOffer {
         return new Parsed(required, List.copyOf(rewards), copper, gardenExp, ready);
     }
 
-    /** Ist das das Schild eines Besuchers? Vier Zeilen, die letzte "Offers Accepted: N" (SkyHanni: {@code isVisitorInfo}) */
+    /** Is this a visitor's sign? Four lines, the last one "Offers Accepted: N" (SkyHanni: {@code isVisitorInfo}) */
     public static boolean isInfoLore(List<String> lore) {
         if (lore == null || lore.size() != 4) return false;
         return OFFERS_ACCEPTED.matcher(clean(lore.get(3))).matches();
     }
 
-    /** Wie viele Angebote man diesem Besucher schon erfüllt hat, oder -1 */
+    /** How many offers you have already completed for this visitor, or -1 */
     public static int offersAccepted(List<String> lore) {
         if (!isInfoLore(lore)) return -1;
         Matcher m = OFFERS_ACCEPTED.matcher(clean(lore.get(3)));

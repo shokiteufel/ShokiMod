@@ -6,11 +6,11 @@ import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
- * Zeichenhilfen für das Leap Menu, nach {@code Render2D} und {@code Resolution} von NoammAddons (CC0): Alles wird in einer Bezugsauflösung von
- * 960 x 540 gezeichnet und auf das Fenster gezogen, damit das Menü bei jeder GUI-Größe gleich groß wirkt.
+ * Drawing helpers for the Leap Menu, after {@code Render2D} and {@code Resolution} from NoammAddons (CC0): everything is drawn in a reference resolution of
+ * 960 x 540 and stretched to the window, so that the menu looks the same size at every GUI scale.
  *
- * <p>Das Menü zeichnet nur, solange das Fenster des Leaps offen ist (Sekunden, nicht das ganze Spiel); ein Bild darin sind eine Handvoll Flächen
- * und Texte, nichts, was gerechnet und gemerkt werden müsste.
+ * <p>The menu only draws while the leap window is open (seconds, not the whole game); a frame in it is a handful of rectangles
+ * and texts, nothing that would need to be calculated and remembered.
  */
 final class SprungZeichnen {
 
@@ -20,12 +20,12 @@ final class SprungZeichnen {
     private SprungZeichnen() {
     }
 
-    /** Wie viele GUI-Punkte eine Einheit der Bezugsauflösung ist ({@code Resolution.scale}) */
+    /** How many GUI points one unit of the reference resolution is ({@code Resolution.scale}) */
     static float faktor(int guiBreite, int guiHoehe) {
         return Math.min(guiBreite / BEZUG_BREITE, guiHoehe / BEZUG_HOEHE);
     }
 
-    /** Eine Fläche mit Kommazahlen: ein Punkt, gezogen und verschoben ({@code drawRect}) */
+    /** A rectangle with decimal numbers: a point, stretched and shifted ({@code drawRect}) */
     static void rechteck(GuiGraphicsExtractor g, float x, float y, float breite, float hoehe, int argb) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -34,7 +34,7 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Ein Rahmen innerhalb der Fläche, {@code dicke} dick ({@code drawBorder}) */
+    /** A frame inside the rectangle, {@code dicke} thick ({@code drawBorder}) */
     static void rahmen(GuiGraphicsExtractor g, float x, float y, float breite, float hoehe, int argb, float dicke) {
         rechteck(g, x, y, breite, dicke, argb);
         rechteck(g, x, y + hoehe - dicke, breite, dicke, argb);
@@ -42,7 +42,7 @@ final class SprungZeichnen {
         rechteck(g, x + breite - dicke, y + dicke, dicke, hoehe - dicke * 2, argb);
     }
 
-    /** Ein Kasten mit hellem Rand oben links und dunklem unten rechts ({@code drawFloatingRect}); Kommazahlen werden abgeschnitten */
+    /** A box with a light edge top left and a dark one bottom right ({@code drawFloatingRect}); decimal numbers are truncated */
     static void schwebend(GuiGraphicsExtractor g, float x, float y, float breite, float hoehe, int argb) {
         int licht = SprungFarben.heller(argb);
         int dunkel = SprungFarben.dunkler(argb);
@@ -57,7 +57,7 @@ final class SprungZeichnen {
         g.fill(ix + 1, iy + 1, ix + iw - 1, iy + ih - 1, argb);
     }
 
-    /** Eine Linie von (x1, y1) nach (x2, y2) ({@code drawLine}) */
+    /** A line from (x1, y1) to (x2, y2) ({@code drawLine}) */
     static void linie(GuiGraphicsExtractor g, float x1, float y1, float x2, float y2, int argb, float dicke) {
         float dx = x2 - x1;
         float dy = y2 - y1;
@@ -71,7 +71,7 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Text mit Schatten, die linke obere Ecke bei (x, y), im Massstab ({@code drawString}) */
+    /** Text with a shadow, the top left corner at (x, y), at the scale ({@code drawString}) */
     static void text(GuiGraphicsExtractor g, Font font, String s, float x, float y, int argb, float massstab) {
         g.pose().pushMatrix();
         g.pose().translate(x, y);
@@ -80,7 +80,7 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Text, dessen Mitte bei {@code mitteX} liegt, die Oberkante bei {@code y} ({@code drawCenteredString}) */
+    /** Text whose centre is at {@code mitteX}, the top edge at {@code y} ({@code drawCenteredString}) */
     static void mitte(GuiGraphicsExtractor g, Font font, String s, float mitteX, float y, int argb, float massstab) {
         g.pose().pushMatrix();
         g.pose().translate(mitteX, y);
@@ -89,7 +89,7 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Ein Kopf mit Hut-Schicht; ohne Bild ein grauer Platzhalter ({@code drawPlayerHead}) */
+    /** A head with the hat layer; without an image a grey placeholder ({@code drawPlayerHead}) */
     static void kopf(GuiGraphicsExtractor g, PlayerSkin haut, int x, int y, int groesse) {
         if (haut == null) {
             g.fill(x, y, x + groesse, y + groesse, 0xFF555555);
@@ -98,13 +98,13 @@ final class SprungZeichnen {
         PlayerFaceExtractor.extractRenderState(g, haut, x, y, groesse);
     }
 
-    /** Die Zeilen des Ringstücks, das gerade gezeichnet wird: je Stück drei Zahlen (xs, xe, zeile) - wiederverwendet, nicht je Bild neu */
+    /** The rows of the ring segment currently being drawn: three numbers per piece (xs, xe, row) - reused, not new for every frame */
     private static int[] puffer = new int[6 * 600];
 
     /**
-     * Ein Stück eines Rings, von {@code a0} bis {@code a1} (Bogenmaß, weniger als ein halber Kreis), Zeile für Zeile in halben Einheiten
-     * gefüllt ({@code drawAnnularSegment}): Noamm baut es aus Dreiecken; hier gibt es keine freie Fläche, und Zeilen überlappen nie - ein
-     * Stück mit Deckkraft hat darum keine dunkleren Nahtstellen.
+     * A segment of a ring, from {@code a0} to {@code a1} (radians, less than half a circle), filled row by row in half units
+     * ({@code drawAnnularSegment}): Noamm builds it from triangles; here there is no free-form area, and rows never overlap - so a
+     * segment with opacity has no darker seams.
      */
     static void ringstueck(GuiGraphicsExtractor g, float mx, float my, float innen, float aussen, double a0, double a1, int argb) {
         int noetig = ringPlatz(aussen);
@@ -118,24 +118,24 @@ final class SprungZeichnen {
         g.pose().popMatrix();
     }
 
-    /** Wie viele Zahlen {@link #ringZeilen} höchstens schreibt: zwei Stücke je Zeile, je drei Zahlen */
+    /** How many numbers {@link #ringZeilen} writes at most: two pieces per row, three numbers each */
     static int ringPlatz(float aussen) {
         return 6 * ((int) Math.ceil(aussen * 4.0) + 4);
     }
 
     /**
-     * Die Zeilen eines Ringstücks in halben Einheiten, also in einem Raster mit doppelten Koordinaten (Mitte (2*mx, 2*my), Radien mal zwei): je
-     * Zeile ein Stück, oder zwei, wo die Zeile durch das Loch des Rings geht. Reine Rechnung.
+     * The rows of a ring segment in half units, that is, in a grid with doubled coordinates (centre (2*mx, 2*my), radii times two): one
+     * piece per row, or two where the row goes through the hole of the ring. Pure calculation.
      *
-     * @param aus Platz für mindestens {@link #ringPlatz} Zahlen; je Stück steht dort xs, xe (nicht eingeschlossen) und die Zeile
-     * @return wie viele Zahlen geschrieben wurden
+     * @param aus room for at least {@link #ringPlatz} numbers; for each piece it holds xs, xe (exclusive) and the row
+     * @return how many numbers were written
      */
     static int ringZeilen(float mx, float my, float innen, float aussen, double a0, double a1, int[] aus) {
         double cx = mx * 2.0;
         double cy = my * 2.0;
         double ri = innen * 2.0;
         double ra = aussen * 2.0;
-        // Die Grenzen des Keils: Punkte p mit  A*px + B*py >= 0  für beide Kanten
+        // The bounds of the wedge: points p with  A*px + B*py >= 0  for both edges
         double a1x = -Math.sin(a0);
         double b1x = Math.cos(a0);
         double a2x = Math.sin(a1);
@@ -152,7 +152,7 @@ final class SprungZeichnen {
             double innenQuadrat = ri * ri - dy * dy;
             double xi = innenQuadrat > 0 ? Math.sqrt(innenQuadrat) : -1.0;
 
-            // Der Keil begrenzt die Zeile auf ein Stück [lo, hi]
+            // The wedge limits the row to a piece [lo, hi]
             double lo = -Double.MAX_VALUE;
             double hi = Double.MAX_VALUE;
             double c1 = b1x * dy;

@@ -6,11 +6,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
- * Tonhöhe und Lautstärke eines Tons, wie der Erzeuger sie eingestellt hat.
+ * Pitch and volume of a sound, as the producer set them.
  *
- * {@code getPitch()} und {@code getVolume()} rechnen mit dem noch nicht aufgelösten Ton und
- * werfen am Eingang von {@code SoundManager.play}; die Felder selbst stehen schon fest. Die
- * Werte verraten den Erzeuger: Wer Töne baut, stellt sie meist auf eigene Werte.
+ * {@code getPitch()} and {@code getVolume()} calculate with the not yet resolved sound and
+ * throw at the entry of {@code SoundManager.play}; the fields themselves are already fixed. The
+ * values give away the producer: whoever builds sounds usually sets them to their own values.
  */
 @Mixin(AbstractSoundInstance.class)
 public interface AbstractSoundInstanceAccessor {
@@ -21,7 +21,7 @@ public interface AbstractSoundInstanceAccessor {
     @Accessor("volume")
     float shokimod$volume();
 
-    /** Die Lautstärke ändern - vor dem Abspielen (Fishing > Hook display > Quiet other sounds) */
+    /** Change the volume - before playing (Fishing > Hook display > Quiet other sounds) */
     @Accessor("volume")
     void shokimod$setVolume(float volume);
 }

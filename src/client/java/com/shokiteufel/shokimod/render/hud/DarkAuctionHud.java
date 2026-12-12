@@ -9,17 +9,17 @@ import net.minecraft.client.Minecraft;
 import java.util.Locale;
 
 /**
- * Der Zeitkasten zur Dark Auction: wie lange es noch dauert, als Minuten und Sekunden.
+ * The timer panel for the Dark Auction: how long it still takes, as minutes and seconds.
  *
- * Die Zeit kommt von {@link DarkAuctionReminder#millisUntilOpening}, also allein aus der Uhr. Der Kasten ist
- * entweder immer da oder nur in den letzten Sekunden vor der Eröffnung - dann ist er die meiste Zeit weg
- * und stört nicht. Nach der Eröffnung zählt er die nächste Stunde herunter (oder ist, im Modus "nur kurz
- * vorher", wieder weg).
+ * The time comes from {@link DarkAuctionReminder#millisUntilOpening}, that is from the clock alone. The panel is
+ * either always there or only in the last seconds before the opening - then it is gone most of the time
+ * and does not get in the way. After the opening it counts down the next hour (or is, in the mode "only shortly
+ * before", gone again).
  */
 public final class DarkAuctionHud {
 
     private static final int LABEL_COLOUR = HudColours.GOLD;
-    /** Ab hier wird die Zahl gelb, ab zehn Sekunden rot */
+    /** From here on the number turns yellow, from ten seconds red */
     private static final long WARN_MILLIS = 60_000L;
     private static final long URGENT_MILLIS = 10_000L;
 
@@ -30,15 +30,15 @@ public final class DarkAuctionHud {
         return ModConfig.INSTANCE.chat.reminder;
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         boolean editor = Minecraft.getInstance().gui.screen() instanceof com.shokiteufel.shokimod.gui.HudEditorScreen;
         return shownAt(System.currentTimeMillis(), editor);
     }
 
     /**
-     * Dieselbe Frage zu einer vorgegebenen Zeit. Im HUD-Editor ist er immer da, sonst liesse er sich im
-     * Modus "nur kurz vorher" nie setzen.
+     * The same question for a given time. In the HUD editor it is always there, otherwise it could never be positioned in the
+     * mode "only shortly before".
      */
     public static boolean shownAt(long now, boolean editorOpen) {
         ReminderCategory c = cfg();
@@ -47,12 +47,12 @@ public final class DarkAuctionHud {
         return DarkAuctionReminder.millisUntilOpening(now) <= seconds() * 1000L;
     }
 
-    /** Die eingestellten Sekunden, auf 10 bis 60 zurechtgerückt */
+    /** The set seconds, clamped to 10 to 60 */
     private static int seconds() {
         return Math.max(10, Math.min(60, cfg().darkAuctionHudSeconds));
     }
 
-    /** "5:07" - aufgerundet, damit die Anzeige erst auf 0:00 steht, wenn es wirklich so weit ist */
+    /** "5:07" - rounded up, so that the display only shows 0:00 once it is really time */
     public static String countdown(long millis) {
         long s = Math.max(0L, (millis + 999L) / 1000L);
         return String.format(Locale.ROOT, "%d:%02d", s / 60L, s % 60L);

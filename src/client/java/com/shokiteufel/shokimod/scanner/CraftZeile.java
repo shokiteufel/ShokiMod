@@ -4,23 +4,23 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Chatzeile, mit der Hypixel ein Craften meldet: "You Supercrafted Whale Bait x1,298!". Das Ergebnis landet meist direkt im Sack
- * ("[Sacks] +1,298 items, -10,384 items. (Last 5s.)" fünf Sekunden später) und sah für den Profit-Tracker wie ein Fund aus -
- * selbst gebaute Ware ist aber nie Beute (Schiggy, 09.11., 14:00: 1.298 Whale Bait im Tracker).
+ * The chat line with which Hypixel reports a craft: "You Supercrafted Whale Bait x1,298!". The result usually lands directly in the sack
+ * ("[Sacks] +1,298 items, -10,384 items. (Last 5s.)" five seconds later) and looked like a find to the profit tracker -
+ * but self-made goods are never loot (Schiggy, 09.11., 14:00: 1,298 Whale Bait in the tracker).
  */
 final class CraftZeile {
 
-    /** "You Supercrafted Whale Bait x1,298!" - die Menge fehlt bei einem einzelnen Stück */
+    /** "You Supercrafted Whale Bait x1,298!" - the amount is missing for a single item */
     private static final Pattern GECRAFTET = Pattern.compile("^You (?:Super)?[Cc]rafted (.+?)(?: x([\\d,]+))?!?$");
 
     private CraftZeile() {
     }
 
-    /** Was gecraftet wurde und wie viel */
+    /** What was crafted and how much */
     record Gecraftet(String name, int menge) {
     }
 
-    /** Die Angaben einer Craft-Zeile (ohne Farbcodes); null, wenn die Zeile keine ist */
+    /** The details of a craft line (without color codes); null if the line is not one */
     static Gecraftet lesen(String zeile) {
         if (zeile == null) return null;
         Matcher m = GECRAFTET.matcher(zeile.trim());

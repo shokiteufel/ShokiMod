@@ -5,13 +5,13 @@ import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Bestimmt die Verbindungsphase eines <b>ausgehenden</b> Pakets.
+ * Determines the connection phase of an <b>outgoing</b> packet.
  *
- * <p>Der Empfänger der Verbindung allein genügt nicht: Beim Phasenwechsel tauscht das Spiel den Empfänger aus, bevor es das
- * letzte Paket der alten Phase sendet (LoginAcknowledged geht in der Login-Phase raus, der Empfänger ist aber schon der der
- * Konfiguration). Deshalb entscheidet zuerst das Paket selbst: Die Klassen der Phasen liegen in eigenen Paketen
- * ({@code ...protocol.login}, {@code ...configuration}, {@code ...game}, ...). Nur Pakete, die in mehreren Phasen vorkommen
- * ({@code ...common}, {@code ...cookie}, {@code ...ping}, zum Beispiel KeepAlive und CustomPayload), fragen den Empfänger.
+ * <p>The connection's listener alone is not enough: on a phase change the game swaps the listener before it sends the
+ * last packet of the old phase (LoginAcknowledged goes out in the login phase, but the listener is already that of
+ * configuration). Therefore the packet itself decides first: the classes of the phases are in their own packages
+ * ({@code ...protocol.login}, {@code ...configuration}, {@code ...game}, ...). Only packets that occur in several phases
+ * ({@code ...common}, {@code ...cookie}, {@code ...ping}, for example KeepAlive and CustomPayload) ask the listener.
  */
 final class PaketProtokoll {
     private static final ClassValue<ConnectionProtocol> NACH_KLASSE = new ClassValue<>() {
@@ -32,7 +32,7 @@ final class PaketProtokoll {
         return empfaenger == null ? null : empfaenger.protocol();
     }
 
-    /** Die Phase, die der Paketname festlegt; {@code null}, wenn das Paket in mehreren Phasen vorkommt oder unbekannt ist. */
+    /** The phase that the packet name determines; {@code null} if the packet occurs in several phases or is unknown. */
     static ConnectionProtocol nachName(String klassenName) {
         String wurzel = "net.minecraft.network.protocol.";
         if (!klassenName.startsWith(wurzel)) {

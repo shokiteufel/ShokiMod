@@ -3,7 +3,7 @@ package com.shokiteufel.shokimod.verkehr;
 import java.util.Arrays;
 import java.util.UUID;
 
-/** Ergebnis der Einordnung eines Pakets: Beziehung, Basis und die gefundenen Subjekte. */
+/** Result of classifying a packet: relation, basis and the subjects found. */
 public record Einordnung(Beziehung beziehung, Basis basis, int[] ids, UUID[] uuids) {
     @Override
     public String toString() {

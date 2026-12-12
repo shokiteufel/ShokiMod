@@ -1,14 +1,14 @@
-"""Sucht im Auktionshaus die Pets, bei denen sich das Hochleveln am meisten lohnt.
+"""Searches the auction house for the pets that are most worth leveling up.
 
-Läuft nicht auf dem Spieler-PC, sondern als GitHub Action: dort werden die rund vierzig
-Seiten des Auktionshauses geladen und ausgewertet, und heraus fällt eine kleine Datei,
-die die Mod in einem Zug holt. So kostet die Auswertung niemanden Rechenzeit im Spiel.
+Runs not on the player's PC but as a GitHub Action: there the roughly forty pages of
+the auction house are loaded and evaluated, and what comes out is a small file the mod
+fetches in one go. That way the evaluation costs nobody computing time in game.
 
-Gerechnet wird je Auktion: Was kostet dieses Pet jetzt, was kostet dasselbe Pet auf
-Höchststufe, und wie viel Erfahrung liegt dazwischen? Der Gewinn je Erfahrungspunkt
-sagt, wo sich die Arbeit am ehesten lohnt.
+The calculation is per auction: what does this pet cost now, what does the same pet
+cost at max level, and how much experience lies in between? The profit per experience
+point says where the work pays off best.
 
-    python petprofit.py [ziel.json]
+    python petprofit.py [target.json]
 """
 from __future__ import annotations
 
@@ -25,26 +25,26 @@ AUKTIONEN = "https://api.hypixel.net/v2/skyblock/auctions?page={page}"
 PET_DATEN = "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/pets.json"
 KOPF = {"User-Agent": "ShokiMod-petprofit (+https://github.com/shokiteufel/ShokiMod)"}
 
-# "[Lvl 40] Rose Dragon Egg" - Stufe und Name stehen im Auktionstitel
+# "[Lvl 40] Rose Dragon Egg" - level and name are in the auction title
 NAME_MUSTER = re.compile(r"^\[Lvl (?<lvl>\d+)\] (?<name>.+)$".replace("?<", "?P<"))
-# Aus der Beschreibung: "Farming Pet", "Combat Pet" - die Sparte des Pets
+# From the description: "Farming Pet", "Combat Pet" - the pet's category
 SPARTE = re.compile(r"§8(?P<sparte>[A-Za-z ]+) Pet")
 FARBE = re.compile("§.")
-# Die Sparten, nach denen sich die Liste filtern lässt. Was Hypixel sonst noch an
-# Scherz-Pets führt (etwa GABAGOOL), fällt unter SONSTIGE - sonst stünde in der
-# Auswahl irgendwann ein Knopf für ein einziges Pet.
+# The categories the list can be filtered by. Whatever joke pets Hypixel has beyond
+# these (GABAGOOL, for instance) fall under SONSTIGE - otherwise the selection would
+# eventually have a button for a single pet.
 SPARTEN = {"ALCHEMY", "COMBAT", "ENCHANTING", "FARMING", "FISHING", "FORAGING", "MINING", "TAMING"}
 SONSTIGE = "OTHER"
 
-# Ein Pet mit diesem Gegenstand zählt eine Seltenheitsstufe höher, als es ist - sein
-# Preis gehört zu einer anderen Ware und verzerrt jeden Vergleich.
+# A pet with this item counts one rarity higher than it is - its price belongs to a
+# different product and distorts every comparison.
 TIER_BOOST = re.compile(r"Held Item:\s*Tier Boost", re.IGNORECASE)
-# "(2/10) Pet Candy Used" - Bonbons treiben die Stufe, nicht die Erfahrung
+# "(2/10) Pet Candy Used" - candies push the level, not the experience
 PET_CANDY = re.compile(r"\((\d+)/\d+\)\s*Pet Candy Used", re.IGNORECASE)
 
-# Nur diese Stufen gelten als "fertig hochgezogen"
+# Only this level counts as "fully leveled"
 HOECHSTSTUFE = 100
-# Weniger als das ist kein belastbarer Marktpreis, sondern ein Ausreißer
+# Fewer than this is not a reliable market price but an outlier
 MIN_ANGEBOTE = 2
 
 
@@ -57,12 +57,12 @@ def hole(url: str, versuche: int = 3) -> dict:
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             if versuch == versuche - 1:
                 raise
-            print(f"  Versuch {versuch + 1} fehlgeschlagen ({e}), nochmal ...", file=sys.stderr)
+            print(f"  Attempt {versuch + 1} failed ({e}), retrying ...", file=sys.stderr)
     return {}
 
 
 class Erfahrung:
-    """Wie viel Erfahrung eine Stufe kostet - je nach Seltenheit und Pet-Art."""
+    """How much experience a level costs - depending on rarity and pet type."""
 
     def __init__(self, daten: dict) -> None:
         self.stufen: list[int] = daten["pet_levels"]
@@ -71,7 +71,7 @@ class Erfahrung:
         self.sparten: dict[str, str] = daten.get("pet_types", {})
 
     def tabelle(self, pet_id: str, seltenheit: str) -> tuple[list[int], int, int]:
-        """Stufentabelle, Startversatz und Höchststufe für dieses Pet."""
+        """Level table, start offset and max level for this pet."""
         sonder = self.sonderfaelle.get(pet_id, {})
         hoechste = sonder.get("max_level", HOECHSTSTUFE)
         versatz = self.versatz.get(seltenheit, 0)
@@ -81,23 +81,23 @@ class Erfahrung:
         stufen = self.stufen
         eigene = sonder.get("pet_levels")
         if eigene:
-            # Die eigene Tabelle SETZT DIE BASIS FORT, sie ersetzt sie nicht. Die drei
-            # Drachen steigen bis Stufe 100 wie jedes andere Legendäre, erst darüber
-            # gelten ihre eigenen Kosten von je 1.886.700. Ihre Liste hat genau hundert
-            # Einträge - das sind die hundert Schritte von 100 auf 200, nicht die
-            # neunundneunzig davor.
+            # The pet's own table CONTINUES THE BASE, it does not replace it. The three
+            # dragons level to 100 like any other legendary, only above that do their
+            # own costs of 1,886,700 each apply. Their list has exactly one hundred
+            # entries - those are the hundred steps from 100 to 200, not the
+            # ninety-nine before.
             #
-            # Wer sie ersetzt, rechnet die ersten hundert Stufen mit Drachenkosten und
-            # lässt die Liste am Ende auslaufen: Für einen Achtziger kamen so 1.886.700
-            # fehlende Erfahrung heraus statt 208.404.000 - ein einziger Schritt. Im
-            # Fenster stand dann ein Verhältnis von 223 Münzen je Erfahrung neben
-            # 3,18 beim selben Ei auf Stufe 1, und die kaputte Zeile stand ganz oben.
+            # Replacing it calculates the first hundred levels with dragon costs and
+            # lets the list run out at the end: for a level 80 that gave 1,886,700
+            # missing experience instead of 208,404,000 - a single step. The window
+            # then showed a ratio of 223 coins per experience next to 3.18 for the
+            # same egg at level 1, and the broken row sat at the very top.
             stufen = self.stufen[versatz:] + eigene
-            versatz = 0   # der Versatz steckt schon im Ausschnitt
+            versatz = 0   # the offset is already contained in the slice
         return stufen, versatz, hoechste
 
     def gesamt(self, pet_id: str, seltenheit: str, stufe: int) -> float:
-        """Gesamte Erfahrung, die bis zu dieser Stufe schon gesammelt wurde."""
+        """Total experience already collected up to this level."""
         stufen, versatz, hoechste = self.tabelle(pet_id, seltenheit)
         stufe = max(1, min(stufe, hoechste))
         bis = versatz + stufe - 1
@@ -107,25 +107,25 @@ class Erfahrung:
         return self.tabelle(pet_id, seltenheit)[2]
 
 
-# Was Hypixel dem Namen voranstellt, etwa "[119*]" für die Stufen über der
-# Höchststufe. Gehört nicht zum Namen und hat in der Liste nichts verloren.
+# What Hypixel puts in front of the name, such as "[119*]" for the levels above the
+# max level. Not part of the name and has no place in the list.
 VORSATZ = re.compile(r"^(?:\[[^\]]*\]\s*)+")
 
 
 def blosser_name(anzeigename: str) -> str:
-    """Der Name ohne Farben und ohne vorangestellte Klammerangaben."""
+    """The name without colors and without leading bracketed tags."""
     return VORSATZ.sub("", FARBE.sub("", anzeigename or "").strip()).strip()
 
 
 def pet_id(anzeigename: str) -> str:
-    """Aus "Rose Dragon Egg" wird ROSE_DRAGON - so heißt es in den Pet-Daten."""
+    """Turns "Rose Dragon Egg" into ROSE_DRAGON - that is its name in the pet data."""
     name = blosser_name(anzeigename)
     name = re.sub(r"\s+Egg$", "", name, flags=re.IGNORECASE)
     return re.sub(r"[^A-Z0-9]+", "_", name.upper()).strip("_")
 
 
 def sammle_pets() -> tuple[list[dict], int]:
-    """Alle Sofortkauf-Angebote für Pets, über alle Seiten des Auktionshauses."""
+    """All buy-it-now offers for pets, across all pages of the auction house."""
     erste = hole(AUKTIONEN.format(page=0))
     seiten = int(erste.get("totalPages") or 1)
     gefunden: list[dict] = []
@@ -136,20 +136,20 @@ def sammle_pets() -> tuple[list[dict], int]:
         for a in daten.get("auctions", []):
             gesamt += 1
             if not a.get("bin"):
-                continue  # Ein laufendes Gebot ist kein Preis, den man zahlen kann
+                continue  # A running bid is not a price one can pay
             treffer = NAME_MUSTER.match(a.get("item_name", ""))
             if not treffer:
                 continue
             lore = FARBE.sub("", a.get("item_lore", "") or "")
-            # Wer eine geliehene Seltenheit trägt, gehört nicht in den Vergleich
+            # A pet with a borrowed rarity does not belong in the comparison
             if TIER_BOOST.search(lore):
                 continue
             bonbons = PET_CANDY.search(lore)
             sparte = SPARTE.search(a.get("item_lore", ""))
             gefunden.append({
                 "candy": int(bonbons.group(1)) if bonbons else 0,
-                # Die Kennung der Auktion - damit lässt sie sich im Spiel direkt
-                # öffnen (/viewauction), ohne im Auktionshaus zu suchen
+                # The auction's ID - with it the auction can be opened directly in
+                # game (/viewauction), without searching the auction house
                 "auktion": str(a.get("uuid") or ""),
                 "id": pet_id(treffer.group("name")),
                 "name": blosser_name(treffer.group("name")),
@@ -166,16 +166,16 @@ def sammle_pets() -> tuple[list[dict], int]:
 
 
 def sparte_von(pet: dict, kennung: str, xp: Erfahrung) -> str:
-    """Die Sparte des Pets, auf die bekannten Namen gebracht."""
+    """The pet's category, mapped to the known names."""
     roh = (pet.get("sparte") or xp.sparten.get(kennung, "") or "").upper()
     return roh if roh in SPARTEN else SONSTIGE
 
 
 def fertige(pets: list[dict], xp: Erfahrung) -> list[dict]:
-    """Das günstigste Angebot je Pet-Art auf Höchststufe.
+    """The cheapest offer per pet type at max level.
 
-    Beantwortet die Frage "was kostet das billigste fertige Exemplar" - unabhängig
-    davon, ob sich das Hochziehen gerade lohnt.
+    Answers the question "what does the cheapest finished one cost" - regardless
+    of whether leveling is currently worth it.
     """
     beste: dict[tuple[str, str], dict] = {}
     for p in pets:
@@ -200,19 +200,19 @@ def fertige(pets: list[dict], xp: Erfahrung) -> list[dict]:
 
 
 def frische(pets: list[dict], xp: Erfahrung) -> list[dict]:
-    """Das günstigste Angebot je Pet-Art auf Stufe eins.
+    """The cheapest offer per pet type at level one.
 
-    Das Gegenstück zu fertige(). Gebraucht wird es, um den Zugewinn zu beziffern: Wenn
-    im Profit-Tracker ein Pet die Höchststufe erreicht, ist nicht der ganze Preis des
-    fertigen Tiers dazugekommen - das frisch geschlüpfte war schon da und stand dort
-    schon mit seinem Wert. Angewachsen ist nur der Unterschied.
+    The counterpart to fertige(). It is needed to quantify the gain: when a pet
+    reaches max level in the profit tracker, the whole price of the finished pet
+    has not been added - the freshly hatched one was already there and already
+    listed with its value. Only the difference has grown.
     """
     beste: dict[tuple[str, str], dict] = {}
     for p in pets:
         if p["preis"] <= 0 or not p["seltenheit"] or p["stufe"] != 1:
             continue
-        # Bonbons heben die Stufe, ohne dass Erfahrung dahintersteckt - so ein Tier ist
-        # kein frisch geschlüpftes und sein Preis nicht der Einstiegspreis
+        # Candies raise the level without experience behind it - such a pet is not a
+        # freshly hatched one and its price is not the entry price
         if p.get("candy", 0) > 0:
             continue
         schluessel = (p["id"], p["seltenheit"])
@@ -231,13 +231,13 @@ def frische(pets: list[dict], xp: Erfahrung) -> list[dict]:
 
 
 def rechne(pets: list[dict], xp: Erfahrung) -> list[dict]:
-    """Je Angebot: was es kostet, was es fertig wert ist, und was dazwischen liegt."""
+    """Per offer: what it costs, what it is worth finished, and what lies in between."""
     nach_art: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for p in pets:
         if p["preis"] > 0 and p["seltenheit"]:
             nach_art[(p["id"], p["seltenheit"])].append(p)
 
-    # Der günstigste Hundertste je Art - für die Drachen, deren Ziel bei 200 liegt
+    # The cheapest level 100 per type - for the dragons, whose target is 200
     hundert: dict[tuple[str, str], int] = {}
     for p in pets:
         if p["stufe"] != 100 or p["preis"] <= 0 or not p["seltenheit"]:
@@ -251,7 +251,7 @@ def rechne(pets: list[dict], xp: Erfahrung) -> list[dict]:
         hoechste = xp.hoechststufe(kennung, seltenheit)
         fertige = [p["preis"] for p in angebote if p["stufe"] >= hoechste]
         if len(fertige) < MIN_ANGEBOTE:
-            continue  # Ohne Vergleichspreis auf Höchststufe ist der Gewinn geraten
+            continue  # Without a comparison price at max level the profit is guesswork
         zielpreis = min(fertige)
         xp_ziel = xp.gesamt(kennung, seltenheit, hoechste)
 
@@ -267,8 +267,8 @@ def rechne(pets: list[dict], xp: Erfahrung) -> list[dict]:
             ergebnis.append({
                 "auktion": p.get("auktion", ""),
                 "candy": p.get("candy", 0),
-                # Bei den drei Drachen ist die Höchststufe 200; der Preis eines
-                # Hundertsten interessiert trotzdem, weil dort die meisten einsteigen
+                # For the three dragons the max level is 200; the price of a level
+                # 100 is still of interest, because that is where most people get in
                 "preis100": hundert.get((kennung, seltenheit), 0),
                 "id": kennung,
                 "name": p["name"],
@@ -283,11 +283,11 @@ def rechne(pets: list[dict], xp: Erfahrung) -> list[dict]:
                 "proXp": round(gewinn / fehlend, 4),
             })
 
-    # Je Pet und Seltenheit zwei Angebote: das beste überhaupt und das beste auf
-    # Stufe 1. Sonst steht zehnmal dasselbe Pet da - aber mit nur einem Eintrag fiel die
-    # Stufe 1 weg, sobald ein Vierziger das bessere Verhältnis hatte, und wer im Fenster
-    # "Level 1 only" anhakte, sah das Pet gar nicht mehr. Frisch geschlüpft kauft man
-    # aber genau dort, und der Preis dafür ist eine eigene Frage.
+    # Two offers per pet and rarity: the best overall and the best at level 1.
+    # Otherwise the same pet appears ten times - but with only one entry, level 1
+    # dropped out as soon as a level 40 had the better ratio, and whoever ticked
+    # "Level 1 only" in the window no longer saw the pet at all. That is exactly
+    # where one buys freshly hatched, and its price is a question of its own.
     beste: dict[tuple[str, str, bool], dict] = {}
     for e in ergebnis:
         schluessel = (e["id"], e["seltenheit"], e["stufe"] == 1)
@@ -297,18 +297,18 @@ def rechne(pets: list[dict], xp: Erfahrung) -> list[dict]:
 
 
 def kappe(reihen: list[dict], je_topf: int = 40) -> list[dict]:
-    """Kürzt die Liste - aber je Sparte und Einstiegsstufe, nicht über alles.
+    """Shortens the list - but per category and entry level, not across everything.
 
-    Gekappt werden musste bisher global: die hundert besten Verhältnisse, fertig. Das
-    Fenster filtert aber nach Sparte, und dann hängt die Sichtbarkeit eines Foraging-Pets
-    davon ab, wie gut die Combat-Pets gerade stehen. Ein Jade Dragon auf Stufe 1 bringt
-    0,3 Münzen je Erfahrung - ehrlich gerechnet der letzte Platz, aber es ist das einzige
-    Foraging-Pet seiner Art, und wer unter Foraging nachsieht, sucht genau danach.
+    Until now the cut had to be global: the hundred best ratios, done. The window,
+    however, filters by category, and then the visibility of a Foraging pet depends
+    on how well the Combat pets are doing right now. A level 1 Jade Dragon yields
+    0.3 coins per experience - honestly calculated the last place, but it is the only
+    Foraging pet of its kind, and whoever looks under Foraging is looking for exactly it.
 
-    Darum je Sparte ein eigener Topf, und darin noch einmal getrennt nach "Stufe 1" und
-    "Rest": "Level 1 only" ist eine eigene Frage, die nicht daran scheitern soll, dass
-    vierzig hochgezogene Angebote davor liegen. Die Reihenfolge innerhalb der Töpfe
-    steht schon, die Eingabe ist nach Verhältnis sortiert.
+    Hence one bucket per category, split again into "level 1" and "rest": "Level 1
+    only" is a question of its own that should not fail because forty leveled offers
+    are ahead of it. The order within the buckets is already settled, the input is
+    sorted by ratio.
     """
     toepfe: dict[tuple[str, bool], list[dict]] = defaultdict(list)
     for e in reihen:
@@ -319,17 +319,17 @@ def kappe(reihen: list[dict], je_topf: int = 40) -> list[dict]:
 
 def main() -> int:
     ziel = Path(sys.argv[1] if len(sys.argv) > 1 else "petprofit.json")
-    print("Pet-Daten holen ...")
+    print("Fetching pet data ...")
     xp = Erfahrung(hole(PET_DATEN))
-    print("Auktionshaus durchgehen ...")
+    print("Going through the auction house ...")
     pets, gesamt = sammle_pets()
-    print(f"  {gesamt:,} Angebote gesehen, {len(pets):,} davon Pets zum Sofortkauf")
+    print(f"  {gesamt:,} offers seen, {len(pets):,} of them buy-it-now pets")
     reihen = rechne(pets, xp)
-    print(f"  {len(reihen):,} Pets mit Gewinnaussicht, {len(kappe(reihen)):,} davon in der Liste")
+    print(f"  {len(reihen):,} pets with a chance of profit, {len(kappe(reihen)):,} of them in the list")
     fertig = fertige(pets, xp)
-    print(f"  {len(fertig):,} Pet-Arten mit einem Angebot auf Hoechststufe")
+    print(f"  {len(fertig):,} pet types with an offer at max level")
     frisch = frische(pets, xp)
-    print(f"  {len(frisch):,} Pet-Arten mit einem Angebot auf Stufe eins")
+    print(f"  {len(frisch):,} pet types with an offer at level one")
 
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(json.dumps({
@@ -339,7 +339,7 @@ def main() -> int:
         "fertige": fertig[:150],
         "frische": frisch[:300],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"geschrieben: {ziel} ({ziel.stat().st_size:,} Bytes)")
+    print(f"written: {ziel} ({ziel.stat().st_size:,} bytes)")
     return 0
 
 

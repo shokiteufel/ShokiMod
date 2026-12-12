@@ -9,8 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Das Rad ("Wheel" bei NoammAddons, {@code WheelLeapRenderer}, CC0): fünf Stücke eines Rings, alle fünf Spieler samt dem eigenen - so bleibt
- * die Reihenfolge gleich, wenn man die Klasse wechselt. Die Klassen haben feste Stücke; wer keinen Platz findet, rückt in ein freies.
+ * The wheel ("Wheel" in NoammAddons, {@code WheelLeapRenderer}, CC0): five pieces of a ring, all five players including yourself - that way
+ * the order stays the same when you change class. The classes have fixed pieces; whoever finds no place moves into a free one.
  */
 final class SprungRad extends SprungDarstellung {
 
@@ -104,20 +104,20 @@ final class SprungRad extends SprungDarstellung {
         return p == -1 ? null : p;
     }
 
-    /** Welches Stück des Rads liegt in (dx, dy) von der Mitte? Null in der toten Zone um die Mitte */
+    /** Which piece of the wheel lies at (dx, dy) from the centre? Null in the dead zone around the centre */
     static Integer platz(double dx, double dy) {
         if (Math.hypot(dx, dy) <= TOTER_WINKEL) return null;
         return Math.floorMod((int) Math.floor((Math.atan2(dy, dx) + Math.PI / 2.0 + STUECK / 2.0) / STUECK), PLAETZE);
     }
 
-    /** Die fünf Plätze des Rads mit den Spielern des Teams ({@code wheelSlots}) */
+    /** The five slots of the wheel with the team's players ({@code wheelSlots}) */
     static SprungSpieler[] plaetze() {
         return plaetze(SprungTeam.alle(), SprungMenue.cfg().sorting, SprungMenue.eigeneKlasse(), SprungMenue.sortierDaten());
     }
 
     /**
-     * Die Plätze: Bei A-Z Class und Odin hat jede Klasse ihr festes Stück (Archer oben, dann im Uhrzeigersinn), wer dort keinen Platz hat, rückt
-     * in das erste freie; sonst gilt die Sortierung des Menüs, die ersten fünf.
+     * The slots: with A-Z Class and Odin every class has its fixed piece (Archer at the top, then clockwise), whoever has no place there moves
+     * into the first free one; otherwise the menu's sorting applies, the first five.
      */
     static SprungSpieler[] plaetze(List<SprungSpieler> team, LeapOrder sortierung, SprungKlasse eigene, SprungMenue.Sortierdaten daten) {
         SprungSpieler[] plaetze = new SprungSpieler[PLAETZE];
@@ -149,7 +149,7 @@ final class SprungRad extends SprungDarstellung {
         return plaetze;
     }
 
-    /** Für die Taste des Platzes {@code slot} (0 bis 3): welcher Platz des Menüs liegt an dieser Stelle des Rads (ohne einen selbst)? */
+    /** For the key of slot {@code slot} (0 to 3): which menu slot is at this position of the wheel (without yourself)? */
     static Integer tastenPlatz(int slot) {
         SprungSpieler ich = SprungTeam.ich();
         int n = 0;

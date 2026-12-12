@@ -2,15 +2,15 @@ package com.shokiteufel.shokimod.verkehr;
 
 import java.util.Locale;
 
-/** Die vier Arten, in die jedes empfangene Paket eingeordnet wird. */
+/** The four kinds into which every received packet is classified. */
 public enum Beziehung {
-    /** Betrifft den eigenen Spieler (eigene Entity-ID, eigene UUID oder eigener Zustand). */
+    /** Concerns the own player (own entity ID, own UUID or own state). */
     EIGEN,
-    /** Betrifft nur andere Entities oder Spieler. */
+    /** Concerns only other entities or players. */
     FREMD,
-    /** Betrifft den eigenen Spieler und andere zugleich. */
+    /** Concerns the own player and others at the same time. */
     GEMISCHT,
-    /** Hat kein Subjekt (Zeit, Blöcke, Chunks, Meldungen ...). */
+    /** Has no subject (time, blocks, chunks, messages ...). */
     WELT;
 
     public String kurz() {

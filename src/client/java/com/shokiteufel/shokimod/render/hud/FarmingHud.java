@@ -8,22 +8,22 @@ import com.shokiteufel.shokimod.handler.FarmingHudState;
 import java.util.List;
 
 /**
- * Der Kasten zu Farming HUD (Garden > Farming HUD): Yaw, Pitch und BPS - auf Wunsch auch die gezählten Blöcke und das Tempo (siehe {@link FarmingHudState}).
+ * The panel for Farming HUD (Garden > Farming HUD): Yaw, Pitch and BPS - if desired also the counted blocks and the speed (see {@link FarmingHudState}).
  *
- * <p>Gebaut wie der Kasten "Performance": Beschriftung in Gold, der Wert in Weiß; untereinander oder in einer Zeile nebeneinander (dann stecken die Farben als Codes im Text, weil eine
- * Zeile nur eine Farbe kennt). Eigene Funktion, keine der 26.3-Umstellung. Er steht dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat, nur im Garden; im HUD-Editor steht er
- * immer, mit einem Beispiel.
+ * <p>Built like the panel "Performance": label in gold, the value in white; one below the other or side by side in one line (then the colors are embedded as codes in the text, because a
+ * line only knows one color). A feature of its own, not one of the 26.3 migration. It sits where you placed it in the HUD editor ({@code /shoki hud}), only in the Garden; in the HUD editor it is
+ * always there, with an example.
  */
 public final class FarmingHud {
 
     private static final int LABEL_COLOUR = HudColours.GOLD;
-    /** Abstand zwischen zwei Angaben in der einzeiligen Form */
+    /** Spacing between two readings in the single-line form */
     private static final String GAP = "  ";
 
     private FarmingHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.garden.farmingHud.enabled) return false;
         return HudEditorScreen.isOpen() || FarmingHudState.activeNow(System.currentTimeMillis());

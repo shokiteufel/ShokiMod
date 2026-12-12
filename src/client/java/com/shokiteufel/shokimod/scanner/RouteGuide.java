@@ -13,33 +13,33 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Die Runde in den Glacite Tunnels: immer der nächste Punkt, dann der übernächste.
+ * The round in the Glacite Tunnels: always the next point, then the one after that.
  *
- * Eine Spawn-Runde läuft man im Kreis, bis ein Schacht aufgeht. Deshalb führt die
- * Mod nicht zum nächstgelegenen Punkt - der wäre der, an dem man gerade steht -,
- * sondern der Reihe nach: Punkt fünf, dann sechs, dann sieben. Hinter dem letzten
- * fängt sie wieder vorn an.
+ * A spawn round is walked in a circle until a shaft opens. That is why the
+ * mod does not lead to the nearest point - that would be the one you are standing on -
+ * but in order: point five, then six, then seven. After the last one
+ * it starts over from the beginning.
  *
- * Welche Runde gilt, entscheidet die Entfernung: Wer in ihrer Nähe steht, läuft sie.
- * So braucht es keine Gebietsabfrage, die an einem Namen hängt, den Hypixel morgen
- * anders schreibt - und eine zweite Runde für ein anderes Gebiet stört nicht.
+ * Which round applies is decided by distance: whoever stands near it walks it.
+ * That way no area check is needed that hangs on a name which Hypixel may spell
+ * differently tomorrow - and a second round for another area does not get in the way.
  */
 public final class RouteGuide {
 
     /**
-     * So nah muss man an einen Punkt, damit er als abgehakt gilt: zwei Blöcke ringsum.
+     * This close you have to get to a point for it to count as ticked off: two blocks all around.
      *
-     * Also das 5x5x5 um den Punkt. Beim Hineinlaufen soll er früh genug umspringen,
-     * damit die Linie schon weiterzeigt, während man noch ankommt.
+     * So the 5x5x5 around the point. Walking into it, it should switch early enough
+     * that the line already points onward while you are still arriving.
      */
     private static final int REACHED_BLOCKS = 2;
-    /** So weit darf die nächste Runde entfernt sein, damit sie überhaupt gilt */
+    /** This far away the next round may be at most for it to apply at all */
     private static final double ROUTE_NEAR = 300.0;
     /**
-     * Zehnmal je Sekunde.
+     * Ten times per second.
      *
-     * Der Punkt selbst läuft nicht weg, aber man läuft an ihm vorbei: Je seltener
-     * gesehen wird, desto später springt die Linie weiter, obwohl man schon dort ist.
+     * The point itself does not run away, but you walk past it: the less often
+     * a look is taken, the later the line jumps onward although you are already there.
      */
     private static final int INTERVAL_TICKS = 2;
 
@@ -54,18 +54,18 @@ public final class RouteGuide {
         ClientTickEvents.END_CLIENT_TICK.register(RouteGuide::tick);
     }
 
-    /** Der Punkt, zu dem gerade geführt wird - oder null */
+    /** The point currently being led to - or null */
     public static BlockPos target() {
         if (route == null || !enabled(route)) return null;
         return route.points().get(index % route.points().size());
     }
 
     /**
-     * Der Punkt danach - oder null.
+     * The point after that - or null.
      *
-     * Er steht in einer anderen Farbe daneben, damit man schon sieht, wohin es weitergeht,
-     * bevor man am nächsten ankommt. Bei einer Runde aus einem einzigen Punkt gibt es
-     * keinen zweiten.
+     * It is shown next to it in another color so that you can already see where it goes on
+     * before you arrive at the next one. With a round made of a single point there is
+     * no second one.
      */
     public static BlockPos following() {
         if (route == null || !enabled(route)) return null;
@@ -73,24 +73,24 @@ public final class RouteGuide {
         return route.points().get((index + 1) % route.points().size());
     }
 
-    /** Die Farbe der laufenden Runde */
+    /** The color of the running round */
     public static int colour() {
         return route == null ? 0xFF55FF55 : route.argb();
     }
 
-    /** Der wievielte Punkt von wie vielen - für die Beschriftung */
+    /** Which point out of how many - for the label */
     public static String progress() {
         if (route == null) return "";
         return (index % route.points().size() + 1) + "/" + route.points().size();
     }
 
-    /** Ist der Schalter dieser Runde an? Fehlt die Angabe, gilt der der Spawn-Runde */
+    /** Is the toggle of this round on? If the value is missing, that of the spawn round applies */
     static boolean enabled(SpawnRoutes.Route route) {
         if ("coal".equals(route.setting())) return ModConfig.INSTANCE.mining.coalRoute;
         return ModConfig.INSTANCE.mining.spawnRoute;
     }
 
-    /** Gilt die Runde in dieser Welt? Leer heißt: in jeder */
+    /** Does the round apply in this world? Empty means: in every one */
     static boolean inWorld(SpawnRoutes.Route route) {
         String world = route.world();
         if (world == null || world.isEmpty()) return true;
@@ -111,17 +111,17 @@ public final class RouteGuide {
         List<String> sidebar = com.shokiteufel.shokimod.util.ScoreboardUtils.getSidebarLines(client);
         SpawnRoutes.Route passend = nearest(at, sidebar);
         if (passend == null) {
-            // Steht man mitten in einer Runde und sie gilt trotzdem nicht, liegt es am
-            // Gebiet. Einmal je Zone ins Log, damit man den Namen nachsehen kann statt
-            // zu raten, wie Hypixel die Zeile gerade schreibt
+            // If you stand in the middle of a round and it still does not apply, it is due to the
+            // area. Once per zone into the log, so the name can be looked up instead
+            // of guessing how Hypixel currently writes the line
             if (route != null || nearest(at, List.of()) != null) meldeZone(sidebar);
             route = null;
             return;
         }
         if (route == null || !route.name().equals(passend.name())) {
             route = passend;
-            // Angefangen wird beim nächstgelegenen Punkt: Wer mittendrin einsteigt,
-            // soll nicht erst zum Anfang der Runde zurückgeschickt werden
+            // The start is at the nearest point: whoever joins midway
+            // should not first be sent back to the beginning of the round
             index = closestIndex(passend, at);
             ShokiMod.LOGGER.info("[Route] {} taken up at point {}", passend.name(), index + 1);
         }
@@ -132,7 +132,7 @@ public final class RouteGuide {
         }
     }
 
-    /** Die zuletzt gemeldete Zone - damit dieselbe nicht in jeder Sekunde im Log steht */
+    /** The zone reported last - so that the same one is not in the log every second */
     private static String gemeldet = "";
 
     private static void meldeZone(List<String> sidebar) {
@@ -149,7 +149,7 @@ public final class RouteGuide {
         ShokiMod.LOGGER.info("[Route] a round is near but its area does not match. Sidebar: {}", text);
     }
 
-    /** Steht man im 3x3x3 um den Punkt? */
+    /** Are you standing within the 3x3x3 around the point? */
     static boolean reached(BlockPos where, BlockPos point) {
         return Math.abs(where.getX() - point.getX()) <= REACHED_BLOCKS
                 && Math.abs(where.getY() - point.getY()) <= REACHED_BLOCKS
@@ -157,11 +157,11 @@ public final class RouteGuide {
     }
 
     /**
-     * Steht in der Seitenleiste das Gebiet dieser Runde?
+     * Does the sidebar show the area of this round?
      *
-     * Die Seitenleiste nennt die Zone, in der man steht - "⏣ Glacite Tunnels". Eine
-     * Runde ohne Gebietsangabe fällt auf die Entfernung zurück; eine mit Angabe gilt
-     * nur dort, auch wenn man von außerhalb in ihre Nähe kommt.
+     * The sidebar names the zone you are standing in - "⏣ Glacite Tunnels". A
+     * round without an area falls back to distance; one with an area applies only
+     * there, even if you get near it from outside.
      */
     static boolean inArea(List<String> areas, List<String> sidebar) {
         if (areas == null || areas.isEmpty()) return true;
@@ -170,8 +170,8 @@ public final class RouteGuide {
             String gesucht = areas.get(i).toLowerCase(java.util.Locale.ROOT).trim();
             if (gesucht.isEmpty()) continue;
             for (int j = 0; j < sidebar.size(); j++) {
-                // Die Seitenleiste kommt mit Farbcodes: "§7⏣ §bGlacite §bTunnels". Ohne
-                // sie zu entfernen, findet kein Vergleich je ein zusammenhängendes Wort
+                // The sidebar comes with color codes: "§7⏣ §bGlacite §bTunnels". Without
+                // removing them, no comparison ever finds a contiguous word
                 String zeile = com.shokiteufel.shokimod.util.ScoreboardUtils
                         .stripColor(sidebar.get(j)).toLowerCase(java.util.Locale.ROOT);
                 if (zeile.contains(gesucht)) return true;
@@ -180,7 +180,7 @@ public final class RouteGuide {
         return false;
     }
 
-    /** Die Runde, deren nächster Punkt am nächsten liegt - oder keine */
+    /** The round whose next point is nearest - or none */
     static SpawnRoutes.Route nearest(Vec3 at, Minecraft client) {
         List<String> sidebar = com.shokiteufel.shokimod.util.ScoreboardUtils.getSidebarLines(client);
         return nearest(at, sidebar);
@@ -193,7 +193,7 @@ public final class RouteGuide {
         List<SpawnRoutes.Route> alle = SpawnRoutes.all();
         for (int i = 0; i < alle.size(); i++) {
             SpawnRoutes.Route kandidat = alle.get(i);
-            // Eine Runde mit Gebiet gilt nur dort - egal wie nah ihre Punkte liegen
+            // A round with an area applies only there - no matter how close its points are
             if (!enabled(kandidat) || !inWorld(kandidat)) continue;
             if (!inArea(kandidat.areas(), sidebar)) continue;
             for (BlockPos point : kandidat.points()) {
@@ -207,7 +207,7 @@ public final class RouteGuide {
         return beste;
     }
 
-    /** Der Punkt der Runde, der am nächsten liegt */
+    /** The point of the round that is nearest */
     static int closestIndex(SpawnRoutes.Route route, Vec3 at) {
         int beste = 0;
         double bester = Double.MAX_VALUE;

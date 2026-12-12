@@ -7,16 +7,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest aus einer Chatzeile heraus, was gerade passiert ist.
+ * Reads from a chat line what has just happened.
  *
- * Muster wortgleich aus crittermods ChatParser. Der Chat ist die einzige Quelle, die
- * auch die Fänge der Gruppe kennt - im Spiel selbst sieht der Client davon nichts.
+ * Patterns taken verbatim from crittermod's ChatParser. The chat is the only source that
+ * also knows the group's catches - in the game itself the client sees nothing of them.
  */
 public final class ChatParser {
 
-    /** Menge vor dem Namen, etwa "3x Rockmite Shard" */
+    /** Amount before the name, such as "3x Rockmite Shard" */
     private static final Pattern SHARD_AMOUNT = Pattern.compile("(\\d[\\d,]*)x\\s+\\S");
-    /** Wer den Fang gemacht hat, aus der LOOT SHARE-Zeile */
+    /** Who made the catch, from the LOOT SHARE line */
     private static final Pattern LOOT_SHARE_CATCHER =
             Pattern.compile("from\\s+(\\w{1,16})\\s+(?:catching|finding)\\b");
     private static final Pattern ATTEMPT =
@@ -26,8 +26,8 @@ public final class ChatParser {
     private static final Pattern ENTERED =
             Pattern.compile("^(?:\\[[^]]+]\\s*)?(\\w{1,16}) entered Critter Safari!$");
     /**
-     * Von Spielern geschriebene Zeilen. Die müssen aussortiert werden, sonst zählt
-     * jemand, der "CAPTURE! Rockmite" in den Partychat schreibt, als Fang.
+     * Lines written by players. These have to be filtered out, otherwise
+     * someone who writes "CAPTURE! Rockmite" into party chat counts as a catch.
      */
     private static final Pattern PLAYER_SAID = Pattern.compile(
             "^(?:Party|Guild|Officer|Co-op|Team|Friend) >.*"
@@ -37,8 +37,8 @@ public final class ChatParser {
     public enum Type { OWN_CATCH, SHARED_CATCH, ATTEMPT, FAILED, ENTERED_SAFARI }
 
     /**
-     * @param catcher wer gefangen hat; null bedeutet man selbst
-     * @param shards  wie viele Shards die Zeile nennt
+     * @param catcher who caught it; null means yourself
+     * @param shards  how many shards the line names
      */
     public record Event(Type type, Critter critter, String catcher, int shards, boolean sparkling) {
     }
@@ -50,7 +50,7 @@ public final class ChatParser {
         return PLAYER_SAID.matcher(line).matches();
     }
 
-    /** Farbcodes und eine angehängte Stückzahl entfernen */
+    /** Remove colour codes and an appended quantity */
     public static String clean(String raw) {
         String text = raw.replaceAll("§.", "").trim();
         text = text.replaceAll("\\s*(?:\\(\\s*[x×]?\\s*\\d+\\s*\\)|\\[\\s*[x×]?\\s*\\d+\\s*])$", "");
@@ -58,8 +58,8 @@ public final class ChatParser {
     }
 
     /**
-     * @param selfName eigener Spielername, um den Safari-Eintritt von dem anderer zu trennen
-     * @return das Ereignis, oder null wenn die Zeile nichts damit zu tun hat
+     * @param selfName own player name, to tell your own Safari entry apart from that of others
+     * @return the event, or null if the line has nothing to do with it
      */
     public static Event parse(String text, String selfName) {
         if (text.startsWith("CAPTURE!")) {

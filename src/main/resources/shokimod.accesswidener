@@ -1,7 +1,7 @@
 accessWidener v2 official
 
-# Klassifizierung der Pakete: Entity-IDs in Paketen, die keine oeffentliche Zugriffsmethode dafuer haben (Minecraft 26.2).
-# Gelesen aus der Fabric-Fassung von 26.2 (javap): alle Felder sind dort private bzw. protected final.
+# Packet classification: entity IDs in packets that have no public accessor for them (Minecraft 26.2).
+# Read from the Fabric build of 26.2 (javap): all fields there are private or protected final.
 accessible field net/minecraft/network/protocol/game/ClientboundEntityEventPacket entityId I
 accessible field net/minecraft/network/protocol/game/ClientboundMoveEntityPacket entityId I
 accessible field net/minecraft/network/protocol/game/ClientboundRotateHeadPacket entityId I
@@ -9,6 +9,6 @@ accessible field net/minecraft/network/protocol/game/ClientboundSetCameraPacket 
 accessible field net/minecraft/network/protocol/game/ClientboundPlayerLookAtPacket entity I
 accessible field net/minecraft/network/protocol/game/ClientboundPlayerLookAtPacket atEntity Z
 
-# Die Markierungen der Dungeon-Karte (Mitspieler): die Schluessel "player-0" ... gibt es nur im Feld, getDecorations() liefert nur die Werte.
-# Gleich in 26.1.2, 26.2 und 26.3 (javap).
+# The dungeon map markers (teammates): the keys "player-0" ... only exist in the field, getDecorations() only returns the values.
+# Same in 26.1.2, 26.2 and 26.3 (javap).
 accessible field net/minecraft/world/level/saveddata/maps/MapItemSavedData decorations Ljava/util/Map;

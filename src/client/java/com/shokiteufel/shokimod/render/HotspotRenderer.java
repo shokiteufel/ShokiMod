@@ -11,10 +11,10 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 
 /**
- * Der Kreis auf dem Wasser: Rand und Fläche in der Farbe der Hotspot-Art.
+ * The circle on the water: edge and area in the color of the hotspot type.
  *
- * Gezeichnet wird nur, was der Tracker kennt und wozu er schon einen Radius hat.
- * Ohne Radius gibt es keinen Kreis - lieber kurz nichts als etwas Falsches.
+ * Only what the tracker knows and already has a radius for is drawn.
+ * Without a radius there is no circle - rather nothing for a moment than something wrong.
  */
 public final class HotspotRenderer {
 
@@ -40,7 +40,7 @@ public final class HotspotRenderer {
         }
     }
 
-    /** Deckkraft in Prozent auf die Farbe */
+    /** Opacity in percent applied to the color */
     private static int argb(int percent, int rgb) {
         int alpha = (int) Math.round(Math.max(0, Math.min(100, percent)) * 2.55);
         return (alpha << 24) | (rgb & 0xFFFFFF);

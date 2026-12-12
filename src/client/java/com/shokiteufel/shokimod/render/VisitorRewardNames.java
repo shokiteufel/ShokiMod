@@ -27,22 +27,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * "Show over Name" der Belohnungswarnung: Die Belohnung steht über dem Namen des Besuchers in der Welt.
+ * "Show over Name" of the reward warning: the reward is shown above the visitor's name in the world.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Show over Name", {@code VisitorRewardWarning} und {@code GardenVisitorFeatures}). Von dort stammt die Regel: Der Name eines
- * Besuchers schwebt auf einem unsichtbaren Rüstungsständer (der Name ohne Farbcodes ist der des Besuchers) im Bereich der Scheune; der Text steht nur, solange man auf dem
- * Plot der Scheune ist, und nur bei Besuchern, in deren Angebot eine gewählte Belohnung steht. Die Umsetzung ist eigene Arbeit: Java; die Ständer werden alle zehn Ticks
- * gesucht, der Text wird wie die Namensschilder der Mobs ({@link BossNameplateRenderer}) als HUD gezeichnet - ein Punkt über dem Ständer wird auf den Bildschirm
- * gerechnet -, damit ihn der Umriss-Nacheffekt nicht überdeckt. Wie hoch der Text über dem Namen steht, ist geschätzt und im Spiel nicht geprüft.
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Show over Name", {@code VisitorRewardWarning} and {@code GardenVisitorFeatures}). The rule comes from there: a visitor's
+ * name floats on an invisible armor stand (the name without color codes is that of the visitor) in the area of the barn; the text is only shown while one is on the
+ * barn plot, and only for visitors whose offer contains a selected reward. The implementation is original work: Java; the stands are searched for every
+ * ten ticks, the text is drawn as HUD like the mobs' name plates ({@link BossNameplateRenderer}) - a point above the stand is projected onto the
+ * screen -, so that the outline post-effect does not cover it. How high the text is above the name is estimated and not verified in game.
  */
 public final class VisitorRewardNames {
 
-    /** Der Bereich der Scheune: der mittlere Plot, 96 mal 96 Blöcke, über die ganze Höhe */
+    /** The area of the barn: the middle plot, 96 by 96 blocks, over the full height */
     private static final AABB BARN = new AABB(-48.0, 0.0, -48.0, 48.0, 256.0, 48.0);
     private static final int SCAN_TICKS = 10;
-    /** Wie weit über dem Rüstungsständer der Text steht (die Höhe des Ständers und der Abstand für den Namen darunter), in Blöcken */
+    /** How far above the armor stand the text is (the height of the stand and the space for the name below it), in blocks */
     private static final double ABOVE_NAME = 0.9;
-    /** Der Text ist etwas kleiner als der Name eines Mobs */
+    /** The text is a bit smaller than a mob's name */
     private static final double TEXT_SIZE = 0.75;
     private static final double REFERENCE_GUI_SCALE = 4.0;
     private static final double NDC_BEHIND_CAMERA_Z = 1.0;
@@ -58,7 +58,7 @@ public final class VisitorRewardNames {
         ClientTickEvents.END_CLIENT_TICK.register(VisitorRewardNames::tick);
     }
 
-    /** Der Text zu einem Besucher: seine gewählten Belohnungen, durch Komma getrennt, in Gold - oder null, wenn er keine hat oder nicht mehr zählt */
+    /** The text for a visitor: their selected rewards, separated by commas, in gold - or null if they have none or no longer count */
     static String textFor(VisitorBook.Entry entry) {
         if (entry == null || !entry.active() || entry.warned().isEmpty()) return null;
         List<String> names = new ArrayList<>();
@@ -84,7 +84,7 @@ public final class VisitorRewardNames {
         }
     }
 
-    /** Die Rüstungsständer mit dem Namen eines Besuchers, der eine gewählte Belohnung bietet */
+    /** The armor stands with the name of a visitor who offers a selected reward */
     private static void find(Minecraft client) {
         shown.clear();
         Map<String, String> texts = new LinkedHashMap<>();
@@ -101,7 +101,7 @@ public final class VisitorRewardNames {
         }
     }
 
-    /** Vom Ende des Bildes gerufen (HudRenderer), neben den Namensschildern der Mobs */
+    /** Called from the end of the frame (HudRenderer), next to the mobs' name plates */
     public static void render(GuiGraphicsExtractor graphics, Minecraft client, float partialTicks) {
         if (shown.isEmpty()) return;
         try {

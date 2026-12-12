@@ -16,15 +16,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Zwei Stellen der Verbindung, nur lesend:
+ * Two spots of the connection, read only:
  * <ul>
- *   <li>{@code channelRead0}: Eingang jedes Pakets im Netzwerk-Thread. Anfang und Ende merken, ob das Spiel das Paket in die
- *       Warteschlange des Haupt-Threads gestellt hat; wenn nicht, bringt {@link PaketDirekt} es als eigenen Eintrag dorthin.</li>
- *   <li>{@code sendPacket}: die eine Stelle, durch die jedes gesendete Paket geht. Meldet es an {@link PaketAusgang}.</li>
+ *   <li>{@code channelRead0}: entry of every packet on the network thread. Start and end record whether the game put the packet into the
+ *       main thread's queue; if not, {@link PaketDirekt} brings it there as its own entry.</li>
+ *   <li>{@code sendPacket}: the one spot that every sent packet passes through. Reports it to {@link PaketAusgang}.</li>
  * </ul>
- * Zusammen mit {@code ListenerAndPacketMixin} und {@code PacketProcessorMixin} gehört das zu den Dateien, die je
- * Minecraft-Version anders sein können. Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0): Passt eine Stelle
- * in einer anderen Version nicht, läuft die Mod ohne diesen Weg weiter und die Diagnose meldet es.
+ * Together with {@code ListenerAndPacketMixin} and {@code PacketProcessorMixin} this belongs to the files that can differ per
+ * Minecraft version. Not required ({@code shokimod-pakete.mixins.json}, require 0): if a spot does not match
+ * in another version, the mod keeps running without this path and the diagnostics report it.
  */
 @Mixin(Connection.class)
 public abstract class ConnectionMixin {

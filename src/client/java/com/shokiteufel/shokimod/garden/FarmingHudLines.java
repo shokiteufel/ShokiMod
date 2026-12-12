@@ -5,29 +5,29 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Die Zeilen des Farming HUD (Garden > Farming HUD): Yaw, Pitch, BPS, die gezählten Blöcke und das Tempo - je nach Wahl einzeln.
+ * The lines of the Farming HUD (Garden > Farming HUD): yaw, pitch, BPS, the counted blocks and the speed - each individually as chosen.
  *
- * <p>Rein: Was gezeigt werden soll ({@link Show}) und die Werte ({@link Values}) kommen als Parameter; hier steht nur, wie eine Zeile aussieht und in welcher Reihenfolge sie stehen.
- * Die Reihenfolge ist die von SkyHanni und Skyblocker: erst die Winkel, dann das, was man schafft.
+ * <p>Pure: what is to be shown ({@link Show}) and the values ({@link Values}) come in as parameters; here there is only what a line looks like and in which order they stand.
+ * The order is that of SkyHanni and Skyblocker: first the angles, then what one achieves.
  */
 public final class FarmingHudLines {
 
-    /** Eine Zeile: die Beschriftung und der Wert */
+    /** A line: the label and the value */
     public record Line(String label, String value) {
     }
 
-    /** Welche Zeilen an sind, und mit wie vielen Nachkommastellen die Winkel stehen */
+    /** Which lines are on, and with how many decimal places the angles are shown */
     public record Show(boolean yaw, boolean pitch, boolean bps, boolean blocks, boolean speed, int decimals) {
     }
 
-    /** Die Werte, jetzt: Winkel in Grad (der Yaw schon im Bereich -180 bis 180), BPS, die Blöcke seit dem Betreten des Gartens und das Tempo in Blöcken je Sekunde */
+    /** The values, now: angles in degrees (the yaw already in the range -180 to 180), BPS, the blocks since entering the garden and the speed in blocks per second */
     public record Values(float yaw, float pitch, double bps, long blocks, double speed) {
     }
 
     private FarmingHudLines() {
     }
 
-    /** Rein: Die Zeilen in der Reihenfolge Yaw, Pitch, BPS, Blocks, Speed - nur die, die an sind */
+    /** Pure: the lines in the order Yaw, Pitch, BPS, Blocks, Speed - only those that are on */
     public static List<Line> lines(Show show, Values v) {
         List<Line> out = new ArrayList<>(5);
         if (show.yaw()) out.add(new Line("Yaw", FarmingAngles.format(v.yaw(), show.decimals())));
@@ -38,7 +38,7 @@ public final class FarmingHudLines {
         return out;
     }
 
-    /** Rein: Eine Zahl mit einer Nachkommastelle, nie negativ und nie "-0.0" */
+    /** Pure: a number with one decimal place, never negative and never "-0.0" */
     static String oneDecimal(double value) {
         double safe = Double.isNaN(value) || value < 0 ? 0.0 : value;
         return String.format(Locale.US, "%.1f", safe);

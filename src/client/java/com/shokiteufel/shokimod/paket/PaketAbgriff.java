@@ -10,39 +10,39 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 
 /**
- * Wie Pakete in den {@link PaketBus} kommen. Zusammen mit den Mixins in {@code paket.mixin} (und {@link PaketDirekt},
- * {@link PaketAusgang}) die <b>einzige Stelle, die je Minecraft-Version anders sein kann</b> (wie {@code ParticlePacketView}):
- * Auf jedem Zweig unterscheiden sich nur diese Dateien, der Bus und alles, was ihn nutzt, bleibt gleich.
+ * How packets get into the {@link PaketBus}. Together with the mixins in {@code paket.mixin} (and {@link PaketDirekt},
+ * {@link PaketAusgang}) the <b>only place that can differ per Minecraft version</b> (like {@code ParticlePacketView}):
+ * on each branch only these files differ, the bus and everything that uses it stays the same.
  *
- * <p><b>Weg 1, eingehende Pakete, die das Spiel im Haupt-Thread bearbeitet</b> ({@link #vor(Packet, PacketListener)}): Das
- * Spiel hängt sie in einen {@code PacketProcessor} ein und ruft {@code packet.handle(listener)} dann im Haupt-Thread auf,
- * genau einmal je Paket und in Ankunftsreihenfolge. Das Mixin meldet dort {@link #vor} und {@link #nach}. (Die Methoden der
- * {@code ClientPacketListener} laufen dagegen zweimal, erst im Netzwerk-Thread, dann im Haupt-Thread; dort einzuhaken
- * würde jedes Paket doppelt zählen.)
+ * <p><b>Path 1, incoming packets that the game processes on the main thread</b> ({@link #vor(Packet, PacketListener)}): the
+ * game puts them into a {@code PacketProcessor} and then calls {@code packet.handle(listener)} on the main thread,
+ * exactly once per packet and in order of arrival. The mixin reports {@link #vor} and {@link #nach} there. (The methods of the
+ * {@code ClientPacketListener}, in contrast, run twice, first on the network thread, then on the main thread; hooking in there
+ * would count every packet twice.)
  *
- * <p><b>Weg 2, alles andere</b> ({@link #direkt}): Eingehende Pakete, die Vanilla schon im Netzwerk-Thread bearbeitet und nie
- * in den {@code PacketProcessor} stellt (ChunkBatch, KeepAlive, Pong, Disconnect, Custom Payloads unbekannter Kanäle,
- * Pakete der Login- und Konfigurationsphase), und alle ausgehenden Pakete. Sie kommen als eigener Eintrag in dieselbe
- * Warteschlange des {@code PacketProcessor} (siehe {@link PaketDirekt}) und stehen damit in genau der Ankunftsreihenfolge
- * zwischen den anderen Paketen; ausgehende Pakete aus dem Haupt-Thread werden gleich beim Senden geliefert
- * ({@link PaketAusgang}). {@code VOR} und {@code NACH} kommen dort unmittelbar nacheinander ({@link PaketKopf#direkt()}).
+ * <p><b>Path 2, everything else</b> ({@link #direkt}): incoming packets that vanilla already processes on the network thread and never
+ * puts into the {@code PacketProcessor} (ChunkBatch, KeepAlive, Pong, Disconnect, custom payloads of unknown channels,
+ * packets of the login and configuration phases), and all outgoing packets. They go as their own entry into the same
+ * queue of the {@code PacketProcessor} (see {@link PaketDirekt}) and are thus placed in exactly the order of arrival
+ * between the other packets; outgoing packets from the main thread are delivered right at sending time
+ * ({@link PaketAusgang}). {@code VOR} and {@code NACH} come immediately one after the other there ({@link PaketKopf#direkt()}).
  *
- * <p>Bündel: Hypixel schickt viele Pakete als {@code ClientboundBundlePacket}. Das Spiel ruft deren Teilpakete direkt
- * auf, ohne die zentrale Stelle zu passieren. Der Abgriff löst ein Bündel deshalb auf und meldet jedes Teilpaket mit
- * eigener laufender Nummer: {@code VOR} aller Teilpakete vor dem Bündel, {@code NACH} aller danach. Das Bündel selbst und
- * die Trennpakete ({@code BundleDelimiter}) erscheinen nicht.
+ * <p>Bundles: Hypixel sends many packets as {@code ClientboundBundlePacket}. The game calls their sub-packets
+ * directly, without passing the central spot. The interception therefore unpacks a bundle and reports every sub-packet with
+ * its own sequence number: {@code VOR} of all sub-packets before the bundle, {@code NACH} of all of them after it. The bundle itself and
+ * the delimiter packets ({@code BundleDelimiter}) do not appear.
  *
- * <p>Alles hier läuft im Haupt-Thread. Fehler werden gefangen; ein Fehler im Abgriff darf nie die Verarbeitung eines
- * Pakets durch das Spiel stören.
+ * <p>Everything here runs on the main thread. Errors are caught; an error in the interception must never disturb the game's
+ * processing of a packet.
  */
 public final class PaketAbgriff {
-    /** Das Paket (oder Bündel), das gerade bearbeitet wird; null, wenn nichts gemeldet wurde. */
+    /** The packet (or bundle) currently being processed; null if nothing has been reported. */
     private static Packet<?> aktuell;
     private static ConnectionProtocol aktuellesProtokoll;
     private static Packet<?>[] teile = new Packet<?>[8];
-    /** Die vergebenen Nummern je Teilpaket: Sendet ein Abonnent beim {@code VOR} selbst ein Paket, steht dessen Nummer mittendrin. */
+    /** The assigned numbers per sub-packet: if a subscriber sends a packet itself during {@code VOR}, that packet's number lands in the middle. */
     private static long[] nummern = new long[8];
-    /** Die Einordnung je Teilpaket, wie das {@code VOR} sie geliefert hat (null, wenn es keinen Empfänger gab). */
+    /** The classification per sub-packet, as {@code VOR} delivered it (null if there was no recipient). */
     private static Einordnung[] einordnungen = new Einordnung[8];
     private static int anzahl;
 
@@ -50,8 +50,8 @@ public final class PaketAbgriff {
     }
 
     /**
-     * Das Spiel bearbeitet gleich dieses Paket (Weg 1). Meldet nur Pakete, die ein Client-Empfänger bearbeitet; Einträge
-     * des Servers im Einzelspieler und die eigenen Einträge von {@link PaketDirekt} werden nicht gemeldet.
+     * The game is about to process this packet (path 1). Only reports packets that a client listener processes; entries
+     * of the server in singleplayer and the own entries of {@link PaketDirekt} are not reported.
      */
     public static void vor(Packet<?> paket, PacketListener empfaenger) {
         ConnectionProtocol protokoll = null;
@@ -68,8 +68,8 @@ public final class PaketAbgriff {
     }
 
     /**
-     * Wie {@link #vor(Packet, PacketListener)}, wenn der Aufrufer schon weiß, ob es ein Paket der Spiel-Phase des Clients
-     * ist (andere werden nicht gemeldet).
+     * Like {@link #vor(Packet, PacketListener)}, when the caller already knows whether it is a packet of the client's play phase
+     * (others are not reported).
      */
     public static void vor(Packet<?> paket, boolean spielPhase) {
         vorIntern(paket, spielPhase, ConnectionProtocol.PLAY);
@@ -94,14 +94,14 @@ public final class PaketAbgriff {
             }
             aktuell = paket;
             aktuellesProtokoll = protokoll;
-            // Anzahl und Teile stehen fest, bevor ein Abonnent läuft; ein Abonnent darf also senden, ohne die Liste zu stören
+            // Count and parts are fixed before a subscriber runs; a subscriber may therefore send without disturbing the list
             int n = anzahl;
             Packet<?>[] meine = teile;
             long[] nr = nummern;
             Einordnung[] eo = einordnungen;
             for (int i = 0; i < n; i++) {
                 nr[i] = PaketBus.vor(meine[i], PaketRichtung.EINGEHEND, protokoll, false);
-                eo[i] = PaketBus.letzteEinordnung(); // für das NACH: VOR und NACH tragen dieselbe Einordnung
+                eo[i] = PaketBus.letzteEinordnung(); // for NACH: VOR and NACH carry the same classification
             }
         } catch (Throwable t) {
             aktuell = null;
@@ -110,7 +110,7 @@ public final class PaketAbgriff {
         }
     }
 
-    /** Das Spiel hat das Paket bearbeitet. Wird nicht gemeldet, wenn die Bearbeitung einen Fehler geworfen hat. */
+    /** The game has processed the packet. Not reported if the processing threw an error. */
     public static void nach(Packet<?> paket) {
         if (aktuell == null || aktuell != paket) {
             return;
@@ -128,10 +128,10 @@ public final class PaketAbgriff {
     }
 
     /**
-     * Weg 2: Liefert ein Paket, das das Spiel nicht im Haupt-Thread um den Bus herum bearbeitet, mit {@code VOR} und
-     * {@code NACH} unmittelbar nacheinander. Nur im Haupt-Thread aufrufen. Wirft nie.
+     * Path 2: delivers a packet that the game does not process on the main thread around the bus, with {@code VOR} and
+     * {@code NACH} immediately one after the other. Call only on the main thread. Never throws.
      *
-     * @param protokoll Verbindungsphase des Pakets, {@code null} wenn unbekannt
+     * @param protokoll connection phase of the packet, {@code null} if unknown
      */
     static void direkt(Packet<?> paket, PaketRichtung richtung, ConnectionProtocol protokoll) {
         if (paket == null || PaketBus.ausgeschaltet()) {
@@ -139,7 +139,7 @@ public final class PaketAbgriff {
         }
         try {
             if (richtung == PaketRichtung.AUSGEHEND && paket instanceof ClientIntentionPacket) {
-                PaketBus.neueVerbindung(); // das Handshake-Paket eröffnet eine Verbindung und trägt wieder die Nummer 1
+                PaketBus.neueVerbindung(); // the handshake packet opens a connection and carries the number 1 again
             }
             long nummer = PaketBus.vor(paket, richtung, protokoll, true);
             PaketBus.nach(paket, nummer, richtung, protokoll, true, PaketBus.letzteEinordnung());
@@ -157,7 +157,7 @@ public final class PaketAbgriff {
         teile[anzahl++] = teil;
     }
 
-    /** Gibt die gemerkten Pakete frei, damit der Abgriff keines festhält. */
+    /** Releases the remembered packets so that the interception does not hold on to any. */
     private static void leeren() {
         Arrays.fill(teile, 0, anzahl, null);
         Arrays.fill(einordnungen, 0, anzahl, null);

@@ -7,10 +7,10 @@ import com.shokiteufel.shokimod.handler.EstimatedItemValue;
 import java.util.List;
 
 /**
- * Der Kasten zu Estimated Item Value: der Wert des Gegenstands unter der Maus, Posten für Posten.
+ * The panel for Estimated Item Value: the value of the item under the mouse, entry by entry.
  *
- * Herkunft der Idee: SkyHanni ("Estimated Item Value"). Er steht, solange die Maus auf einem Gegenstand liegt, der mehr wert ist als sein Grundpreis, und je
- * nach Einstellung immer oder nur mit der Taste; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt.
+ * Origin of the idea: SkyHanni ("Estimated Item Value"). It is shown as long as the mouse is on an item that is worth more than its base price, and depending
+ * on the setting always or only with the key; in the HUD editor ({@code /shoki hud}) always, with an example, so that it can be positioned.
  */
 public final class EstimatedItemValueHud {
 
@@ -27,7 +27,7 @@ public final class EstimatedItemValueHud {
     private EstimatedItemValueHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.inventory.itemValue.enabled) return false;
         return EstimatedItemValue.visible() || HudEditorScreen.isOpen();
@@ -37,8 +37,8 @@ public final class EstimatedItemValueHud {
         List<String> lines = EstimatedItemValue.display();
         if (lines.isEmpty() && HudEditorScreen.isOpen()) lines = SAMPLE;
         HudPanel panel = new HudPanel();
-        // HUD > Bold numbers: die Coin-Beträge der Posten fett wie die Summe "§6§l...". Die Zeilen selbst (EivCalculator, display()) bleiben
-        // unverändert - Tests prüfen ihren Text; der Fettdruck kommt erst hier, beim Bau des Kastens (nicht in jedem Bild)
+        // HUD > Bold numbers: the coin amounts of the entries bold like the total "§6§l...". The lines themselves (EivCalculator, display()) stay
+        // unchanged - tests check their text; the bold print only comes here, when building the panel (not every frame)
         boolean bold = HudNumbers.bold();
         for (String line : lines) panel.line(bold ? HudNumbers.boldCoins(line) : line, HudColours.WHITE);
         return panel;

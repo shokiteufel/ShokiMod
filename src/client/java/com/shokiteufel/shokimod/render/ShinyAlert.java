@@ -20,35 +20,35 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Einblendung für seltene Critter - und der Ruf an die Party.
+ * Overlay for rare critters - and the call to the party.
  *
- * Hypixel nennt die seltene Variante "Sparkling <Art>"; angezeigt wird "SHINY!".
- * Gezeichnet wird über DropBanner, mit dem Design, das im Sandkasten für den Critter gewählt ist.
+ * Hypixel names the rare variant "Sparkling <Art>"; what is displayed is "SHINY!".
+ * It is drawn through DropBanner, with the design chosen for the critter in the sandbox.
  *
- * Wer einen Shiny sieht, ruft die Party: ein fester Satz geht per /pc hinaus. Und
- * wer diesen Satz im Chat liest - von wem auch immer - hört einen Ton. Der Satz
- * ist absichtlich nicht einstellbar: nur wenn alle denselben schicken, hört auch
- * jeder den Ruf der anderen. Der eigene Ruf, der vom Server zurückkommt, löst
- * den Ton nicht aus; den Fund hat man ja selbst vor Augen.
+ * Whoever sees a Shiny calls the party: a fixed sentence goes out via /pc. And
+ * whoever reads this sentence in chat - from anyone at all - hears a sound. The sentence
+ * is deliberately not configurable: only if everyone sends the same one does everyone
+ * also hear the others' calls. Your own call coming back from the server does not trigger
+ * the sound; you have the find right in front of you anyway.
  */
 public final class ShinyAlert {
 
     private static final String HEADLINE = "SHINY!";
 
-    /** Der Ruf. Fest, damit jede Mod in der Party denselben Satz erkennt */
+    /** The call. Fixed, so that every mod in the party recognizes the same sentence */
     public static final String CALL = "OMG!! WHO IS THAT SHINY?!";
     private static final String CALL_LOWER = CALL.toLowerCase(Locale.ROOT);
 
     /**
-     * Bereits gemeldete Funde. Gemerkt wird die UUID des Namensträgers, nicht die
-     * Position - so löst derselbe Critter nicht bei jeder Bewegung erneut aus.
+     * Finds already reported. What is remembered is the UUID of the name bearer, not the
+     * position - this way the same critter does not trigger again with every movement.
      */
     private static final Set<UUID> announced = new HashSet<>();
 
     private ShinyAlert() {
     }
 
-    /** Beim Serverwechsel vergessen, sonst bleibt ein Fund für immer als gemeldet stehen */
+    /** Forget on server change, otherwise a find would stay marked as reported forever */
     public static void reset() {
         announced.clear();
     }
@@ -76,9 +76,9 @@ public final class ShinyAlert {
     }
 
     /**
-     * Der Ruf eines anderen im Chat.
+     * Another player's call in chat.
      *
-     * @param plain die Chatzeile ohne Farbcodes
+     * @param plain the chat line without color codes
      */
     public static void onChatMessage(String plain) {
         if (!ModConfig.INSTANCE.safari.shinyCallSound || plain == null) return;
@@ -92,8 +92,8 @@ public final class ShinyAlert {
     }
 
     /**
-     * "Party > [MVP+] Name: Text" - steht der eigene Name vor dem Doppelpunkt, ist es
-     * der eigene Ruf, der vom Server zurückkommt.
+     * "Party > [MVP+] Name: Text" - if your own name is in front of the colon, it is
+     * your own call coming back from the server.
      */
     private static boolean isOwnEcho(String line) {
         Minecraft client = Minecraft.getInstance();
@@ -104,17 +104,17 @@ public final class ShinyAlert {
         return line.substring(0, colon).contains(self);
     }
 
-    /** Der Testknopf: derselbe Ton, den ein fremder Ruf auslöst */
+    /** The test button: the same sound that another player's call triggers */
     public static void testCallSound() {
         playCallSound();
     }
 
     /**
-     * Die eingestellte Datei, sonst Minecrafts Notenblock.
+     * The configured file, otherwise Minecraft's note block.
      *
-     * Die Standarddatei liegt der Mod bei und wird beim Start nach
-     * config/shokimod/sounds gelegt, falls dort noch keine liegt. Eine fehlende
-     * Datei soll den Alarm nicht stumm machen, sondern nur anders klingen lassen.
+     * The default file ships with the mod and is placed in
+     * config/shokimod/sounds at startup if there is none there yet. A missing
+     * file should not silence the alarm, only make it sound different.
      */
     private static void playCallSound() {
         String file = ModConfig.INSTANCE.safari.shinyCallSoundFile;

@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
  * DisplayMode.SEE_THROUGH has no FOG bind group,
  * so the display mode is swapped here to keep the text unaffected by fog.
  */
-// 26.2: Der Text läuft nicht mehr über DrawableGizmoPrimitives$Group#renderTexts,
-// sondern über den Glyph-Besucher des GizmoFeatureRenderer
+// 26.2: The text no longer goes through DrawableGizmoPrimitives$Group#renderTexts,
+// but through the glyph visitor of the GizmoFeatureRenderer
 @Mixin(targets = "net.minecraft.client.renderer.feature.GizmoFeatureRenderer$1")
 public class GizmoTextFogMixin {
 

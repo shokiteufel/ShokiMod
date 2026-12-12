@@ -9,32 +9,32 @@ import java.util.function.ToDoubleFunction;
 import java.util.function.UnaryOperator;
 
 /**
- * Der Text der Einkaufsliste der Besucher ("Visitor Shopping List") und die Regel, wo sie steht.
+ * The text of the shopping list of the visitors ("Visitor Shopping List") and the rule for where it is shown.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code GardenVisitorShoppingList}, {@code ShoppingListConfig}). Von dort stammen der Aufbau - eine Kopfzeile mit der Summe
- * der Preise, darunter jeder Gegenstand mit Menge und Preis, dann die neuen Besucher (ohne bekanntes Angebot), dann die übrigen mit Namen - und die Regeln: Besucher, die
- * schon angenommen oder abgelehnt sind, zählen nicht; wer aus der Liste genommen wurde (Klick auf den Namen, durchgestrichen), zählt in der Summe nicht, steht aber weiter
- * da. Die Liste steht im Garden (nur auf dem Plot der Scheune, wenn "Only when Close" an ist), in der Bazaar Alley im Hub und, mit "Farming Areas", auf den Farming Islands
- * und auf dem Hof im Hub. Die Umsetzung ist eigene Arbeit: Java, alles hier ist rein (Preise und Zahlenformat kommen als Funktionen herein); es gibt weder Mengen im Sack
- * noch Super Craft noch die Vorschau, die SkyHanni hat.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code GardenVisitorShoppingList}, {@code ShoppingListConfig}). From there come the structure - a header line with the sum
+ * of the prices, below it every item with amount and price, then the new visitors (without a known offer), then the remaining ones by name - and the rules: visitors who
+ * have already been accepted or refused do not count; whoever was removed from the list (click on the name, struck through) does not count in the sum, but is still
+ * shown. The list is shown in the Garden (only on the plot of the barn if "Only when Close" is on), in the Bazaar Alley in the Hub and, with "Farming Areas", on the Farming Islands
+ * and on the farm in the Hub. The implementation is original work: Java, everything here is pure (prices and number format come in as functions); there are neither amounts in the sack
+ * nor Super Craft nor the preview that SkyHanni has.
  */
 public final class ShoppingListText {
 
-    /** Das Gebiet der Insel "Garden" in der Tab-Liste */
+    /** The area of the island "Garden" in the tab list */
     public static final String MAP_GARDEN = "Garden";
     public static final String MAP_HUB = "Hub";
     public static final String MAP_FARMING_ISLANDS = "The Farming Islands";
-    /** Die Zone (aus der Seitenleiste) in der Bazaar Alley und auf dem Hof im Hub */
+    /** The zone (from the sidebar) in the Bazaar Alley and on the farm in the Hub */
     public static final String ZONE_BAZAAR_ALLEY = "Bazaar Alley";
     public static final String ZONE_FARM = "Farm";
 
     static final String TITLE = "§7Visitor Shopping List:";
 
     /**
-     * Die fertigen Zeilen (mit Farbcodes; eine leere ist eine Leerzeile) und zu jeder, wohin ein Klick geht.
+     * The finished lines (with color codes; an empty one is a blank line) and for each where a click goes.
      *
-     * @param visitorAt zu jeder Zeile der Name des Besuchers, dessen Name dort steht, sonst null
-     * @param itemAt    zu jeder Zeile der Name des Gegenstands, dessen Zeile es ist, sonst null
+     * @param visitorAt for each line the name of the visitor whose name is there, otherwise null
+     * @param itemAt    for each line the name of the item whose line it is, otherwise null
      */
     public record Built(List<String> lines, List<String> visitorAt, List<String> itemAt) {
 
@@ -46,29 +46,29 @@ public final class ShoppingListText {
     private ShoppingListText() {
     }
 
-    /** Eine Zahl mit Tausenderpunkten, wie die Menge in der Liste ("1,280") */
+    /** A number with thousands separators, like the amount in the list ("1,280") */
     static String amount(int value) {
         return String.format(Locale.US, "%,d", value);
     }
 
     /**
-     * Die Liste bauen.
+     * Build the list.
      *
-     * @param book      die Besucher
-     * @param showPrice mit Preisen (Kopfzeile und je Gegenstand)
-     * @param unitPrice Kaufpreis eines Gegenstands nach Namen, unter null: unbekannt (dann steht dort kein Preis)
-     * @param format    schreibt eine Summe kurz ("12.3k")
+     * @param book      the visitors
+     * @param showPrice with prices (header line and per item)
+     * @param unitPrice purchase price of an item by name, below zero: unknown (then no price is shown there)
+     * @param format    writes a sum in short form ("12.3k")
      */
     public static Built build(VisitorBook book, boolean showPrice, ToDoubleFunction<String> unitPrice, DoubleFunction<String> format) {
         return build(book, showPrice, unitPrice, format, UnaryOperator.identity());
     }
 
     /**
-     * Wie {@link #build(VisitorBook, boolean, ToDoubleFunction, DoubleFunction)}, mit einer Schrift für die Mengen.
+     * Like {@link #build(VisitorBook, boolean, ToDoubleFunction, DoubleFunction)}, with a font style for the amounts.
      *
-     * @param amountStyle formt die Zahl einer Menge ("160") für die Anzeige, zum Beispiel fett; steht hinter dem "x" und vor dem nächsten Farbcode, den
-     *                    ein "§l" darin also beendet. Die Preise formt {@code format}. Der Aufrufer macht aus beidem nur bei der Anzeige etwas
-     *                    Besonderes - der Text dieser Klasse selbst bleibt schlicht
+     * @param amountStyle shapes the number of an amount ("160") for the display, for example bold; it stands after the "x" and before the next color code, which
+     *                    therefore also ends a "§l" in it. The prices are shaped by {@code format}. The caller only turns either into something special for the
+     *                    display - the text of this class itself stays plain
      */
     public static Built build(VisitorBook book, boolean showPrice, ToDoubleFunction<String> unitPrice, DoubleFunction<String> format,
                               UnaryOperator<String> amountStyle) {
@@ -134,11 +134,11 @@ public final class ShoppingListText {
     }
 
     /**
-     * Steht die Liste an diesem Ort?
+     * Is the list shown at this location?
      *
-     * @param map            das Gebiet aus der Tab-Liste ("Garden", "Hub", "The Farming Islands")
-     * @param zone           die Zone aus der Seitenleiste ("Bazaar Alley", "Farm"), oder null
-     * @param onBarnPlot     steht man auf dem Plot der Scheune (dem mittleren)?
+     * @param map            the area from the tab list ("Garden", "Hub", "The Farming Islands")
+     * @param zone           the zone from the sidebar ("Bazaar Alley", "Farm"), or null
+     * @param onBarnPlot     is one standing on the plot of the barn (the middle one)?
      */
     public static boolean locationAllows(boolean inBazaarAlley, boolean inFarmingAreas, boolean onlyWhenClose, String map, String zone, boolean onBarnPlot) {
         if (MAP_HUB.equals(map)) {
@@ -149,14 +149,14 @@ public final class ShoppingListText {
         return isGarden(map) && (onBarnPlot || !onlyWhenClose);
     }
 
-    /** Ist das Gebiet der Garden? ("Garden" oder "The Garden") */
+    /** Is the area the Garden? ("Garden" or "The Garden") */
     public static boolean isGarden(String map) {
         if (map == null) return false;
         String lower = map.toLowerCase(Locale.ROOT);
         return lower.equals("garden") || lower.equals("the garden");
     }
 
-    /** Muss die Zone aus der Seitenleiste gelesen werden? Nur im Hub und nur, wenn eine der beiden Hub-Zonen gewählt ist */
+    /** Does the zone have to be read from the sidebar? Only in the Hub and only if one of the two Hub zones is selected */
     public static boolean needsZone(boolean inBazaarAlley, boolean inFarmingAreas, String map) {
         return MAP_HUB.equals(map) && (inBazaarAlley || inFarmingAreas);
     }

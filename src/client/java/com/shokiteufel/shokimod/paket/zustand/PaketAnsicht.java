@@ -21,11 +21,11 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.DisplaySlot;
 
 /**
- * Alle Zugriffe auf die Felder der Pakete, an einer einzigen Stelle (wie {@code ParticlePacketView}).
+ * All accesses to the fields of the packets, in one single place (like {@code ParticlePacketView}).
  *
- * <p>Pakete heißen ihre Felder je nach Minecraft-Version anders (Record-Zugriff {@code owner()} gegen {@code getOwner()},
- * ein Paket wird zum Record, ...). Statt das in jeder Klasse zu wissen, steht es nur hier: Auf jedem Zweig ist diese Datei
- * (mit {@code PaketAbgriff} und dem Mixin) die einzige, die sich unterscheidet. Gebaut und geprüft auf Minecraft 26.2.
+ * <p>Packets name their fields differently depending on the Minecraft version (record access {@code owner()} versus {@code getOwner()},
+ * a packet becomes a record, ...). Instead of knowing this in every class, it is only here: on each branch this file is
+ * (together with {@code PaketAbgriff} and the mixin) the only one that differs. Built and tested on Minecraft 26.2.
  */
 public final class PaketAnsicht {
 
@@ -42,13 +42,13 @@ public final class PaketAnsicht {
         return p.content();
     }
 
-    // ------------------------------------------------------------------ Seitenleiste
+    // ------------------------------------------------------------------ Sidebar
 
     static boolean istSeitenleiste(ClientboundSetDisplayObjectivePacket p) {
         return p.getSlot() == DisplaySlot.SIDEBAR;
     }
 
-    /** Name des angezeigten Ziels; null oder leer, wenn die Seitenleiste leer wird. */
+    /** Name of the displayed objective; null or empty if the sidebar is cleared. */
     static String anzeigeZielName(ClientboundSetDisplayObjectivePacket p) {
         return p.getObjectiveName();
     }
@@ -61,7 +61,7 @@ public final class PaketAnsicht {
         return p.getDisplayName();
     }
 
-    /** 0 anlegen, 1 entfernen, 2 ändern. */
+    /** 0 create, 1 remove, 2 change. */
     static int zielMethode(ClientboundSetObjectivePacket p) {
         return p.getMethod();
     }
@@ -86,7 +86,7 @@ public final class PaketAnsicht {
         return p.owner();
     }
 
-    /** Ziel, in dem gelöscht wird; null = in allen. */
+    /** Objective in which the deletion happens; null = in all. */
     static String loeschenZiel(ClientboundResetScorePacket p) {
         return p.objectiveName();
     }
@@ -130,7 +130,7 @@ public final class PaketAnsicht {
         return p.getParameters().isPresent();
     }
 
-    // ------------------------------------------------------------------ Tab-Liste
+    // ------------------------------------------------------------------ Tab list
 
     static boolean hatAktion(ClientboundPlayerInfoUpdatePacket p, ClientboundPlayerInfoUpdatePacket.Action aktion) {
         EnumSet<ClientboundPlayerInfoUpdatePacket.Action> aktionen = p.actions();
@@ -161,7 +161,7 @@ public final class PaketAnsicht {
         return e.listOrder();
     }
 
-    /** Klartext des Anzeigenamens oder null, wenn keiner gesetzt ist. */
+    /** Plain text of the display name, or null if none is set. */
     static String infoAnzeigename(ClientboundPlayerInfoUpdatePacket.Entry e) {
         return e.displayName() == null ? null : Klartext.von(e.displayName());
     }
@@ -178,9 +178,9 @@ public final class PaketAnsicht {
         return Klartext.von(p.footer());
     }
 
-    // ------------------------------------------------------------------ Welt
+    // ------------------------------------------------------------------ World
 
-    /** Die Welt (Dimension), in die das Paket den Spieler setzt, als Text. Gleicher Text = gleiche Welt. */
+    /** The world (dimension) into which the packet puts the player, as text. Same text = same world. */
     static String welt(ClientboundRespawnPacket p) {
         return String.valueOf(p.commonPlayerSpawnInfo().dimension());
     }
@@ -190,9 +190,9 @@ public final class PaketAnsicht {
     }
 
     /**
-     * Die Dimensionsart als Kennung, zum Beispiel {@code hypixel:dimension_switch} (Hypixels Zwischenwelt beim
-     * Serverwechsel) oder {@code minecraft:overworld}. Aus dem Textbild des Schlüssels gelesen, damit sie unabhängig von
-     * Methodennamen der Minecraft-Version ist.
+     * The dimension type as an id, for example {@code hypixel:dimension_switch} (Hypixel's intermediate world during a
+     * server switch) or {@code minecraft:overworld}. Read from the text form of the key so that it is independent of
+     * method names of the Minecraft version.
      */
     static String weltart(ClientboundRespawnPacket p) {
         String schluessel = p.commonPlayerSpawnInfo().dimensionType().unwrapKey().map(Object::toString).orElse("");
@@ -201,7 +201,7 @@ public final class PaketAnsicht {
         return von >= 0 && bis > von ? schluessel.substring(von + 3, bis) : schluessel;
     }
 
-    /** Ist das neue Entity ein Item am Boden? (26.2: {@code EntityTypes.ITEM}, 26.1.x: {@code EntityType.ITEM}) */
+    /** Is the new entity an item on the ground? (26.2: {@code EntityTypes.ITEM}, 26.1.x: {@code EntityType.ITEM}) */
     public static boolean istItemEntity(net.minecraft.network.protocol.game.ClientboundAddEntityPacket p) {
         return p.getType() == net.minecraft.world.entity.EntityTypes.ITEM;
     }

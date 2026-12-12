@@ -6,11 +6,11 @@ import com.shokiteufel.shokimod.handler.SeaCreatureHp;
 import net.minecraft.client.Minecraft;
 
 /**
- * Die HP der Meeresbewohner in der Nähe: eine Zeile je Bewohner, Name und Lebenspunkte in den Farben
- * ihres Namensschilds - wie bei Feesh, nur ohne die Symbole links und das Herz rechts. Eine Überschrift
- * gibt es dort auch nicht.
+ * The HP of the sea creatures nearby: one line per creature, name and health points in the colours
+ * of its name tag - as with Feesh, only without the symbols on the left and the heart on the right. There is no
+ * heading there either.
  *
- * Welche Bewohner hier stehen, stellt man in /shoki seacreatures ein (Spalte HP).
+ * Which creatures are listed here is set in /shoki seacreatures (column HP).
  */
 public final class SeaHpHud {
 
@@ -24,7 +24,7 @@ public final class SeaHpHud {
             for (SeaCreatureHp.Mob mob : rows) panel.line(mob.display(), HudColours.WHITE);
             return panel;
         }
-        // Im HUD-Editor soll man den Kasten fassen können, auch wenn nichts in der Nähe steht
+        // In the HUD editor you should be able to grab the panel, even if nothing is nearby
         if (Minecraft.getInstance().gui.screen() instanceof HudEditorScreen) {
             for (String line : SeaCreatureHp.sample()) panel.line(line, HudColours.WHITE);
         }

@@ -13,10 +13,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Editor einer einzelnen Chatregel.
+ * Editor of a single chat rule.
  *
- * Links die Bedingung, rechts die Reaktionen - jede für sich abschaltbar,
- * indem man das Feld leer lässt.
+ * On the left the condition, on the right the reactions - each can be disabled on its own
+ * by leaving the field empty.
  */
 public class ChatRuleEditScreen extends Screen {
 
@@ -25,7 +25,7 @@ public class ChatRuleEditScreen extends Screen {
     private static final int COLUMN_WIDTH = 220;
 
     private final ChatRuleScreen parent;
-    /** Voll deckendes Rot - 26.1 liest die Textfarbe als ARGB, ohne Alpha bleibt nichts übrig */
+    /** Fully opaque red - 26.1 reads the text color as ARGB, without alpha nothing is left */
     private static final int INVALID_COLOR = 0xFFFF5555;
 
     private final ChatRule rule;
@@ -42,7 +42,7 @@ public class ChatRuleEditScreen extends Screen {
         int rightColumn = width / 2 + 8;
         int top = 46;
 
-        // ---------- Bedingung ----------
+        // ---------- Condition ----------
         int y = top;
         addRenderableWidget(box(leftColumn, y, "Name", rule.label, 48,
                 value -> rule.label = value, null));
@@ -92,7 +92,7 @@ public class ChatRuleEditScreen extends Screen {
                         + "The list grows as you visit new areas.")));
         addRenderableWidget(areaButton);
 
-        // ---------- Reaktionen ----------
+        // ---------- Reactions ----------
         y = top;
         addRenderableWidget(toggle(rightColumn, y, "Hide message", rule.hideMessage,
                 value -> rule.hideMessage = value, "Removes the original line from chat."));
@@ -141,7 +141,7 @@ public class ChatRuleEditScreen extends Screen {
                 .bounds(width / 2 - 50, height - 30, 100, WIDGET_HEIGHT).build());
     }
 
-    // ---------- Bausteine ----------
+    // ---------- Building blocks ----------
 
     private EditBox box(int x, int y, String hint, String value, int maxLength,
                         java.util.function.Consumer<String> setter, String tooltip) {
@@ -184,8 +184,8 @@ public class ChatRuleEditScreen extends Screen {
     }
 
     /**
-     * Lautstärke: Schieberegler und Zahlenfeld nebeneinander, beide auf denselben Wert.
-     * Intern rechnet der Abspieler mit 0.0 bis 1.0, angezeigt wird 1 bis 100.
+     * Volume: slider and number field side by side, both on the same value.
+     * Internally the player works with 0.0 to 1.0, displayed is 1 to 100.
      */
     private void addVolumeRow(int x, int y) {
         int sliderWidth = 148;
@@ -193,7 +193,7 @@ public class ChatRuleEditScreen extends Screen {
 
         EditBox box = new EditBox(font, x + sliderWidth + 6, y, boxWidth, WIDGET_HEIGHT,
                 Component.literal("Volume"));
-        // Reichlich Platz, sonst lässt sich bei vollem Feld nichts mehr tippen
+        // Plenty of room, otherwise nothing more can be typed when the field is full
         box.setMaxLength(8);
         box.setValue(String.valueOf(percent()));
         box.setTooltip(Tooltip.create(Component.literal("Volume from 1 to 100")));
@@ -222,7 +222,7 @@ public class ChatRuleEditScreen extends Screen {
         return Math.clamp(Math.round(rule.volume * 100f), 1, 100);
     }
 
-    /** Schieberegler, der beim Loslassen das Zahlenfeld nachzieht */
+    /** Slider that updates the number field when released */
     private class VolumeSlider extends AbstractSliderButton {
         private final EditBox box;
 
@@ -246,8 +246,8 @@ public class ChatRuleEditScreen extends Screen {
         protected void applyValue() {
             int percent = (int) Math.round(1 + value * 99.0);
             rule.volume = Math.clamp(percent, 1, 100) / 100f;
-            // Nur den Text setzen, nicht den Responder auslösen - sonst schieben
-            // sich Regler und Feld gegenseitig hin und her
+            // Only set the text, do not trigger the responder - otherwise slider and field
+            // push each other back and forth
             box.setValue(String.valueOf(percent));
             box.setTextColor(EditBox.DEFAULT_TEXT_COLOR);
         }
@@ -282,10 +282,10 @@ public class ChatRuleEditScreen extends Screen {
     }
 
     /**
-     * Ob Filter und Ausnahme als Regex lesbar sind, gemerkt: ChatRule hält ein ungültiges Muster nicht fest (compiled bleibt
-     * null) und übersetzt es deshalb bei jedem Aufruf neu - mit einer PatternSyntaxException, also in jedem Bild, solange der
-     * Fehler dasteht. Neu geprüft wird nur, wenn sich Filtertext, Ausnahmetext oder einer der beiden Schalter geändert hat
-     * (die Texte werden bei jeder Eingabe durch eine neue Zeichenkette ersetzt, darum genügt der Identitätsvergleich).
+     * Whether filter and exception are readable as regex, cached: ChatRule does not keep an invalid pattern (compiled stays
+     * null) and therefore compiles it anew on every call - with a PatternSyntaxException, so in every frame as long as the
+     * error is there. It is only checked anew when the filter text, exception text or one of the two toggles has changed
+     * (the texts are replaced by a new string on every input, so the identity comparison suffices).
      */
     private String geprueftFilter;
     private String geprueftExcept;
@@ -315,7 +315,7 @@ public class ChatRuleEditScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), nicht aus einem neuen Aufbau je Bild
+        // Fixed texts come from the cache (one shared Component per string), not from a new construction per frame
         graphics.text(font, FensterText.dunkelgrau("When"), centerX - COLUMN_WIDTH - 8, 34, 0xFF808080);
         graphics.text(font, FensterText.dunkelgrau("Then"), centerX + 8, 34, 0xFF808080);
 
@@ -324,7 +324,7 @@ public class ChatRuleEditScreen extends Screen {
             graphics.centeredText(font, FensterText.rot("Invalid regex - the rule will not fire"),
                     centerX, height - 44, 0xFFFF5555);
         } else if (!exceptGueltig) {
-            // Eine kaputte Ausnahme hält nichts auf - die Regel feuert dann wieder überall
+            // A broken exception holds nothing up - the rule then fires everywhere again
             graphics.centeredText(font, FensterText.rot("Invalid regex in Except - nothing is excluded"),
                     centerX, height - 44, 0xFFFF5555);
         }

@@ -17,56 +17,56 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Der Kasten zu Recipe cost: über dem Rezept-Fenster die Kosten der Zutaten, je Zutat eine Zeile, unten die Summe (siehe {@link RecipeCost}).
+ * The panel for Recipe cost: above the recipe window the costs of the ingredients, one line per ingredient, the total at the bottom (see {@link RecipeCost}).
  *
- * <p>Wunsch des Users (28.11.): "über dem Craft-Fenster ein extra Fenster, das die Craft-Kosten anzeigt, mit einem kleinen Einstellungs-Knopf wie bei den Trackern, an dem
- * man Insta Buy oder Buy Order einstellen kann - für alle Crafts". Der Knopf ist die unterstrichene Preisart in der Überschrift, wie beim Profit Tracker der unterstrichene
- * Zeitraum: Ein Klick wechselt zwischen Insta Buy und Buy Order ({@link ModConfig.RecipeCostMode#other()}); die Wahl steht auch in den Einstellungen.
+ * <p>The user's request (28.11.): "above the craft window an extra window that shows the craft costs, with a small settings button like with the trackers, where
+ * you can set Insta Buy or Buy Order - for all crafts". The button is the underlined price type in the heading, like the underlined period in the Profit
+ * Tracker: one click switches between Insta Buy and Buy Order ({@link ModConfig.RecipeCostMode#other()}); the choice is also in the settings.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht über dem Fenster, in der Mitte; ist darüber zu wenig Platz (ein hohes
- * Rezept bei großer GUI), wird er kleiner, bis zu {@link #MIN_ABOVE} der gewählten Größe, und passt er auch dann nicht, steht er links neben dem Fenster (wie NPC Shop
- * Values). Oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit einem Beispiel.
+ * <p>A feature of its own, not one of the 26.3 migration. It stands - depending on the "Position" setting - close above the window, in the middle; if there is too little space above it (a tall
+ * recipe with a large GUI), it becomes smaller, down to {@link #MIN_ABOVE} of the chosen size, and if it still does not fit then, it stands to the left of the window (like NPC Shop
+ * Values). Or where it was placed in the HUD editor ({@code /shoki hud}). In the HUD editor it is always there, with an example.
  */
 public final class RecipeCostHud {
 
-    /** Der Abstand zwischen dem Kasten und der Oberkante des Fensters */
+    /** The distance between the panel and the upper edge of the window */
     private static final int GAP_ABOVE = 4;
-    /** Links vom Fenster sitzen oft Knöpfe anderer Mods; derselbe Abstand wie bei NPC Shop Values */
+    /** To the left of the window there are often buttons of other mods; the same distance as with NPC Shop Values */
     private static final int GAP_LEFT = 42;
     private static final int MARGIN = 2;
-    /** Die Breite eines Fensters mit sechs Reihen (bei jedem Truhen-Fenster gleich) */
+    /** The width of a window with six rows (the same for every chest window) */
     static final int WINDOW_WIDTH = 176;
-    /** Kleiner als dieser Anteil der gewählten Größe wird der Kasten über dem Fenster nicht - die Schrift wäre nicht mehr zu lesen */
+    /** The panel above the window does not become smaller than this share of the chosen size - the text could no longer be read */
     static final float MIN_ABOVE = 0.6f;
-    /** Links neben dem Fenster geht er bis hierher herunter, wie NPC Shop Values */
+    /** To the left of the window it goes down to this, like NPC Shop Values */
     static final float MIN_LEFT = 0.35f;
 
     private static final String TITLE = "Craft cost";
-    /** Zwei Leerzeichen zwischen dem Titel und dem Knopf; der Klick misst genau diesen Text */
+    /** Two spaces between the title and the button; the click measures exactly this text */
     private static final String TITLE_GAP = "  ";
 
     private RecipeCostHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.enabled) return false;
         return RecipeCost.active() || HudEditorScreen.isOpen();
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
-    /** Eine Zeile des Kastens: links Menge und Name (mit Farbcode), rechts der Preis, in dieser Farbe */
+    /** A line of the panel: on the left amount and name (with colour code), on the right the price, in this colour */
     record Entry(String label, String value, int valueColour) {
     }
 
-    /** Die Zeilen unter der Überschrift, rein: je Zutat eine, dann die Summe (und bei einem Rezept mit mehreren Ergebnissen der Preis je Stück) */
+    /** The lines below the heading, pure: one per ingredient, then the total (and for a recipe with several results the price per piece) */
     static List<Entry> entries(RecipeCost.Cost cost, boolean loading) {
         List<Entry> out = new ArrayList<>(cost.lines().size() + 3);
         for (RecipeCost.Line line : cost.lines()) {
             out.add(new Entry(labelOf(line.ingredient()), line.priced() ? ItemValue.format(line.total()) + noteOf(line.via()) : "?", line.priced() ? HudColours.GOLD : HudColours.RED));
         }
-        // Eine Summe mit einem Fragezeichen: Es fehlt ein Preis, die Zahl ist also zu klein - das muss dranstehen
+        // A total with a question mark: a price is missing, so the number is too small - that has to be stated
         String total = ItemValue.format(cost.total()) + (cost.complete() ? "" : "+?");
         out.add(new Entry("Total:", total, cost.complete() ? HudColours.GOLD : HudColours.YELLOW));
         if (cost.yield() > 1) {
@@ -76,7 +76,7 @@ public final class RecipeCostHud {
         return out;
     }
 
-    /** Woher der Preis kommt, wenn nicht aus der gewählten Preisart: Der Kaufauftrag würde nicht bedient (siehe {@link BuyOrderPrice}) - das muss an der Zahl stehen */
+    /** Where the price comes from, if not from the chosen price type: the buy order would not be filled (see {@link BuyOrderPrice}) - that has to stand next to the number */
     static String noteOf(BuyOrderPrice.Via via) {
         return switch (via) {
             case CRAFT -> " §7(craft)";
@@ -85,17 +85,17 @@ public final class RecipeCostHud {
         };
     }
 
-    /** Menge und Name einer Zutat, wie sie links in ihrer Zeile stehen: die Menge grau, der Name in seiner Farbe. Der Klick auf diesen Text sucht die Zutat ({@link ItemSearch}) */
+    /** Amount and name of an ingredient, as they stand on the left in its line: the amount grey, the name in its colour. The click on this text searches for the ingredient ({@link ItemSearch}) */
     static String labelOf(RecipeCost.Ingredient ingredient) {
         return "§7" + ingredient.count() + "x §r" + ingredient.colour() + ingredient.name();
     }
 
-    /** Die Überschrift: "Craft cost" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
+    /** The heading: "Craft cost" and after it the price type, underlined, because you can click it */
     static String titleText(ModConfig.RecipeCostMode mode) {
         return TITLE + TITLE_GAP + "§n" + mode + "§r";
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** The example in the HUD editor */
     static RecipeCost.Cost sample() {
         RecipeCost.Ingredient ice = new RecipeCost.Ingredient("ENCHANTED_ICE", "Enchanted Ice", "§a", 16);
         RecipeCost.Ingredient wood = new RecipeCost.Ingredient("ENCHANTED_OAK_LOG", "Enchanted Oak Wood", "§a", 4);
@@ -116,7 +116,7 @@ public final class RecipeCostHud {
         }
         HudPanel panel = new HudPanel();
         panel.title(titleText(cfg.mode), HudColours.AQUA);
-        // Beim Rezept-Fenster ist der Basar-Stand ausschlaggebend; solange er nicht geladen ist, stehen die Fragezeichen nicht für "kein Preis"
+        // For the recipe window the state of the Bazaar is decisive; as long as it is not loaded, the question marks do not stand for "no price"
         boolean loading = !editor && !ItemValue.BAZAAR.ready();
         for (Entry entry : entries(cost, loading)) {
             if (entry.value().isEmpty()) panel.line(entry.label(), HudColours.GRAY);
@@ -125,33 +125,33 @@ public final class RecipeCostHud {
         return panel;
     }
 
-    // ------------------------------------------------------------------ Knopf
+    // ------------------------------------------------------------------ Button
 
     /**
-     * Rein: Liegt der Klick auf der Preisart in der Überschrift? {@code localX} ist der Abstand vom linken Rand der Schrift in den Massen des Kastens (ohne die Skalierung
-     * und ohne den Rand); {@code titleWidth} die Breite von "Craft cost" samt Abstand, {@code labelWidth} die der Preisart.
+     * Pure: is the click on the price type in the heading? {@code localX} is the distance from the left edge of the text in the dimensions of the panel (without the scaling
+     * and without the margin); {@code titleWidth} the width of "Craft cost" including spacing, {@code labelWidth} that of the price type.
      */
     static boolean onButton(double localX, int titleWidth, int labelWidth) {
         return localX >= titleWidth && localX < titleWidth + labelWidth;
     }
 
     /**
-     * Rein: Welche Zutat liegt in dieser Zeile des Kastens? Zeile 0 ist die Überschrift, danach kommt je Zutat eine Zeile (die Zeilen der Summe stehen dahinter); gibt die
-     * Nummer der Zutat zurück, oder -1, wo keine liegt.
+     * Pure: which ingredient is in this line of the panel? Line 0 is the heading, after it comes one line per ingredient (the lines of the total are behind them); returns the
+     * number of the ingredient, or -1 where there is none.
      */
     static int ingredientRow(int row, int lineCount) {
         return row >= 1 && row <= lineCount ? row - 1 : -1;
     }
 
-    /** Rein: Liegt der Klick auf dem Namen der Zutat (Menge und Name, der Text links in der Zeile)? Der Preis rechts und der Leerraum dazwischen zählen nicht */
+    /** Pure: is the click on the name of the ingredient (amount and name, the text on the left in the line)? The price on the right and the empty space in between do not count */
     static boolean onName(double localX, int labelWidth) {
         return localX >= 0 && localX < labelWidth;
     }
 
     /**
-     * Ein Klick: Liegt er auf dem Knopf in der Überschrift, wechselt die Preisart; liegt er auf dem Namen einer Zutat, wird sie gesucht - im Basar, wenn der sie führt, sonst
-     * im Auktionshaus ({@link ItemSearch}). In beiden Fällen ist der Klick verbraucht. Sonst bleibt er beim Fenster - der Kasten schluckt keinen Klick, der nicht auf seinem
-     * Knopf oder einem Namen liegt (er liegt zwar über dem Fenster, aber nicht auf dessen Plätzen).
+     * A click: if it is on the button in the heading, the price type switches; if it is on the name of an ingredient, it is searched for - in the Bazaar if that carries it, otherwise
+     * in the Auction House ({@link ItemSearch}). In both cases the click is consumed. Otherwise it stays with the window - the panel swallows no click that is not on its
+     * button or a name (it does lie over the window, but not on its slots).
      */
     public static boolean handleClick(double mouseX, double mouseY) {
         SafariHud.Panel panel = SafariHud.Panel.RECIPE_COST;
@@ -180,31 +180,31 @@ public final class RecipeCostHud {
         if (index < 0) return false;
         RecipeCost.Ingredient ingredient = cost.lines().get(index).ingredient();
         if (!onName(localX, font.width(labelOf(ingredient)))) return false;
-        // Der Klick ist verbraucht, auch wenn die Suche nicht losgeht (die Basar-Liste lädt noch: dann steht eine Zeile im Chat)
+        // The click is consumed even if the search does not start (the Bazaar list is still loading: then there is a line in chat)
         ItemSearch.start(ingredient.id(), ingredient.name());
         return true;
     }
 
-    // ------------------------------------------------------------------ Lage
+    // ------------------------------------------------------------------ Placement
 
-    /** Wo der Kasten steht: links oben, und mit welcher Größe */
+    /** Where the panel stands: top left, and with which size */
     record Placement(int x, int y, float scale) {
     }
 
     /**
-     * Rein: Wo der Kasten über (oder neben) dem Fenster steht.
+     * Pure: where the panel stands above (or next to) the window.
      *
-     * <p>Erst über dem Fenster, in der Mitte: Passt er der Höhe nach nicht (Platz zwischen dem Bildschirmrand und der Oberkante des Fensters), wird er so viel kleiner, dass
-     * er passt - aber nicht unter {@link #MIN_ABOVE} der gewählten Größe. Reicht auch das nicht, steht er links neben dem Fenster (Abstand {@link #GAP_LEFT}), dort so
-     * klein wie nötig, bis zu {@link #MIN_LEFT}, mit der Oberkante des Fensters. Nie größer als gewählt.
+     * <p>First above the window, in the middle: if it does not fit in height (space between the screen edge and the upper edge of the window), it becomes as much smaller as needed for
+     * it to fit - but not below {@link #MIN_ABOVE} of the chosen size. If that is not enough either, it stands to the left of the window (distance {@link #GAP_LEFT}), there as
+     * small as necessary, down to {@link #MIN_LEFT}, level with the upper edge of the window. Never larger than chosen.
      *
-     * @param leftPos      linke Kante des Fensters
-     * @param topPos       obere Kante des Fensters
-     * @param windowWidth  Breite des Fensters
-     * @param screenWidth  Breite des Bildschirms in GUI-Punkten
-     * @param naturalWidth Breite des Kastens in der gewählten Größe
-     * @param naturalHeight Höhe des Kastens in der gewählten Größe
-     * @param chosen       die gewählte Größe
+     * @param leftPos      left edge of the window
+     * @param topPos       upper edge of the window
+     * @param windowWidth  width of the window
+     * @param screenWidth  width of the screen in GUI points
+     * @param naturalWidth width of the panel in the chosen size
+     * @param naturalHeight height of the panel in the chosen size
+     * @param chosen       the chosen size
      */
     static Placement place(int leftPos, int topPos, int windowWidth, int screenWidth, int naturalWidth, int naturalHeight, float chosen) {
         int roomAbove = topPos - GAP_ABOVE - MARGIN;
@@ -224,7 +224,7 @@ public final class RecipeCostHud {
         return new Placement(Math.max(MARGIN, leftPos - width - GAP_LEFT), Math.max(MARGIN, topPos), leftScale);
     }
 
-    /** Die Lage über dem offenen Fenster, oder null, wenn der gesetzte Platz gilt (Einstellung, HUD-Editor, kein Rezept-Fenster) */
+    /** The placement above the open window, or null if the set position applies (setting, HUD editor, no recipe window) */
     private static Placement placement(SafariHud.Panel panel) {
         if (ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.position != ModConfig.RecipeCostPosition.ABOVE_WINDOW || HudEditorScreen.isOpen()) return null;
         Minecraft client = Minecraft.getInstance();
@@ -238,19 +238,19 @@ public final class RecipeCostHud {
         return place(accessor.shokimod$leftPos(), accessor.shokimod$topPos(), WINDOW_WIDTH, client.getWindow().getGuiScaledWidth(), width, height, chosen);
     }
 
-    /** Die Größe, in der der Kasten gezeichnet wird: die gewählte, oder - über/neben dem Fenster - die, mit der er passt */
+    /** The size in which the panel is drawn: the chosen one, or - above/next to the window - the one with which it fits */
     public static float effectiveScale(SafariHud.Panel panel) {
         Placement placed = placement(panel);
         return placed == null ? panel.scale() : placed.scale();
     }
 
-    /** Die linke Kante des Kastens über dem Fenster, oder null, wenn der gesetzte Platz gilt */
+    /** The left edge of the panel above the window, or null if the set position applies */
     public static Integer anchoredX(SafariHud.Panel panel) {
         Placement placed = placement(panel);
         return placed == null ? null : placed.x();
     }
 
-    /** Die obere Kante des Kastens über dem Fenster, oder null, wenn der gesetzte Platz gilt */
+    /** The upper edge of the panel above the window, or null if the set position applies */
     public static Integer anchoredY(SafariHud.Panel panel) {
         Placement placed = placement(panel);
         return placed == null ? null : placed.y();

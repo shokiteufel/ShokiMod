@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Inventory > Search overlay: der Einsprung, wenn der Server ein Schild zum Bearbeiten öffnet. Am Anfang von {@code LocalPlayer.openTextEdit(SignBlockEntity, SignTextSlot)} (per javap in den Jars von 26.3 nachgesehen; bei Skyblocker auf 26.2 noch mit einem {@code boolean} für die Seite)
- * (Skyblocker springt an derselben Stelle ein): Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafür an, geht {@link SearchOverlay#open} statt des Schildes
- * auf und das Schild wird nicht geöffnet ({@code cancellable}). In jedem anderen Fall, auch bei einem Fehler, geschieht hier nichts.
+ * Inventory > Search overlay: the injection for when the server opens a sign for editing. At the start of {@code LocalPlayer.openTextEdit(SignBlockEntity, SignTextSlot)} (checked via javap in the 26.3 jars; in Skyblocker on 26.2 still with a {@code boolean} for the side)
+ * (Skyblocker injects at the same spot): if it is a search sign in the Bazaar or in the Auction House and the overlay for it is on, {@link SearchOverlay#open} opens instead of the sign
+ * and the sign is not opened ({@code cancellable}). In every other case, also on an error, nothing happens here.
  *
- * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-suche.mixins.json}, in {@code fabric.mod.json} eingetragen): Passt die Stelle in einer Version nicht, fehlt nur das
- * Overlay - der Start bricht nicht ab. Die volle Beschreibung der Methode steht da, weil Mixin bei mehreren gleichnamigen Methoden sonst abbricht.
+ * <p>Own, non-required configuration ({@code shokimod-suche.mixins.json}, registered in {@code fabric.mod.json}): if the spot does not match in some version, only the
+ * overlay is missing - startup does not abort. The full descriptor of the method is given because Mixin otherwise aborts when there are several methods with the same name.
  */
 @Mixin(LocalPlayer.class)
 public abstract class SearchOverlayMixin {

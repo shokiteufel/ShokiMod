@@ -28,63 +28,63 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Was ins Inventar kommt, für den Profit-Tracker: gespeist vom Paket-Kern, nicht vom Abtasten des Inventars.
+ * What comes into the inventory, for the profit tracker: fed by the packet core, not by polling the inventory.
  *
- * <p>Der {@link Kern} baut den Inventarstand aus den Paketen des Servers und ordnet jeden Zugang einer Ursache zu. {@link FundRegel} sagt,
- * welche Zugänge Funde sind; sie gehen sofort an die Hörer ({@link #listen}). Es gibt hier keine Wartezeiten, keinen Vergleich je Tick
- * und keine Zeitfenster-Verrechnung.
+ * <p>The {@link Kern} builds the inventory state from the server's packets and assigns every gain to a cause. {@link FundRegel} says
+ * which gains are finds; they go to the listeners immediately ({@link #listen}). There are no waiting times here, no comparison per tick
+ * and no time-window reconciliation.
  *
- * <p>Drei Quellen stehen nur im Chat, weil der Server dazu kein Platz-Update schickt (gemessen): was direkt in einen Sack fällt
- * ({@code [Sacks]}-Meldung mit der Aufstellung am Mauszeiger), die Beute einer Leiche (Zeile für Zeile) und gefangene Shards.
- * Die Sack-Meldung rechnet sich gegen das Inventar auf: Was kurz zuvor aus dem Inventar ging, ist dort nicht neu
- * ({@link Kern#abgangAbziehen}, das Fenster nennt die Meldung selbst), und was die Leichen-Beute schon gebucht hat, zählt nicht doppelt.
+ * <p>Three sources exist only in chat, because the server sends no slot update for them (measured): what drops straight into a sack
+ * ({@code [Sacks]} message with the breakdown in the hover text), the loot of a corpse (line by line) and caught shards.
+ * The sack message is netted against the inventory: what left the inventory shortly before is not new there
+ * ({@link Kern#abgangAbziehen}, the message itself names the window), and what the corpse loot has already booked is not counted twice.
  */
 public final class ItemChanges {
-    /** Das Menü-Item von SkyBlock: Bedienelement, nie Beute. */
+    /** SkyBlock's menu item: a control, never loot. */
     private static final String MENU_ID = "SKYBLOCK_MENU";
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     private static final Pattern CORPSE_START = Pattern.compile("^[A-Z]{3,12} CORPSE LOOT!?$");
     private static final long CORPSE_NANOS = 5_000_000_000L;
     private static final int CORPSE_MAX_LINES = 40;
-    /** Die Beute einer Leiche steht in der Sack-Meldung bis zu dreißig Sekunden später noch einmal. */
+    /** The loot of a corpse appears once more in the sack message up to thirty seconds later. */
     private static final long VORGEBUCHT_NANOS = 60_000_000_000L;
     private static final String SHARD_PREFIX = "SHARD_";
-    /** Zeilen aus fremden Kanälen erzählen von fremden Funden. */
+    /** Lines from other channels tell of other people's finds. */
     private static final String[] FOREIGN_PREFIXES = {"Party >", "Guild >", "Co-op >", "From ", "To "};
     private static final String CORPSE_LOOT = "corpse loot";
     private static final String DROP_ZEILE = "drop line";
-    /** "You have successfully transferred your items from this stash to your sacks!": der Stash schüttet seinen Inhalt in die Säcke. */
+    /** "You have successfully transferred your items from this stash to your sacks!": the stash empties its contents into the sacks. */
     private static final Pattern STASH_ZU_SAECKEN = Pattern.compile("^You have successfully transferred your items from .+ stash to your sacks!?$");
-    /** Alle Köder enden auf _BAIT (BLESSED, WHALE, CARROT, GLOWY_CHUM ...); Bait Ring und die Ködersäcke gehören nicht dazu. */
+    /** All baits end in _BAIT (BLESSED, WHALE, CARROT, GLOWY_CHUM ...); Bait Ring and the bait sacks are not among them. */
     private static final String KOEDER_ENDUNG = "_BAIT";
     /**
-     * Ein Leichen-Schlüssel (aus der Forge, gekauft, aus dem Sack geholt) ist kein Fund; er zählt nur, wenn die Leiche ihn selbst in ihrer
-     * Beute hat. Der Skeleton Key gehört seit 2.3.8 dazu: Er stand vorher nicht im Filter, und ein Zugang im Schacht hob dann den Abzug
-     * an der Vanguard-Leiche in der Bilanz des Schachts wieder auf (User 16.11.: Skeleton schien nicht abgezogen, Umber und Tungsten schon).
+     * A corpse key (from the Forge, bought, taken out of the sack) is not a find; it only counts if the corpse itself has it in its
+     * loot. The Skeleton Key has been included since 2.3.8: before that it was not in the filter, and a gain in the shaft then cancelled
+     * the deduction at the Vanguard corpse in the shaft's balance again (user 16.11.: Skeleton seemed not to be deducted, Umber and Tungsten were).
      */
     private static final java.util.Set<String> GESCHMIEDETE_SCHLUESSEL = java.util.Set.of("UMBER_KEY", "TUNGSTEN_KEY", "SKELETON_KEY");
 
     /**
-     * Gebiete, in denen ein Zugang ins Inventar nie ein Fund ist. In der Dark Auction wird ersteigert: Das Stück ("You claimed ...!") liegt danach im
-     * Inventar und stand mit seinem Preis von hundert Millionen und mehr als Fund im Tracker (User 18.11.). Dort fällt nichts - kein Mob, kein Abbau,
-     * kein Angeln -, was ein Fund sein könnte. Der Name ist der der Area-Zeile der Tab-Liste (im Log: "Gebiet 'Dark Auction'").
+     * Areas in which a gain into the inventory is never a find. In the Dark Auction things are bought at auction: the item ("You claimed ...!") is in
+     * the inventory afterwards and showed up in the tracker as a find with its price of a hundred million and more (user 18.11.). Nothing drops there - no mob, no mining,
+     * no fishing - that could be a find. The name is that of the Area line of the tab list (in the log: "Area 'Dark Auction'").
      */
     private static final java.util.Set<String> KEIN_FUND_GEBIET = java.util.Set.of("Dark Auction");
 
-    /** Ist das ein Gebiet, in dem nichts als Fund zählt? */
+    /** Is this an area in which nothing counts as a find? */
     static boolean keinFundGebiet(String area) {
         return area != null && KEIN_FUND_GEBIET.contains(area.trim());
     }
 
-    /** Zählt dieser Zugang nicht, weil ein Leichen-Schlüssel nur aus der Beute einer Leiche ein Fund ist? */
+    /** Does this gain not count because a corpse key is only a find when it comes from the loot of a corpse? */
     static boolean schluesselKeinFund(String id, String source) {
         return id != null && !CORPSE_LOOT.equals(source) && GESCHMIEDETE_SCHLUESSEL.contains(id);
     }
 
     private static final List<Consumer<Map<String, Integer>>> listeners = new ArrayList<>(2);
     /**
-     * Drop-Zeilen und Funde zusammenführen. Startwerte: die größten gemessenen Server-Abstände (Tod bis Platz-Update und Klick bis
-     * Platz-Update); der Abstand der Chatzeile selbst ist noch ungemessen, das Protokoll liefert ihn.
+     * Merge drop lines and finds. Starting values: the largest measured server gaps (death to slot update and click to
+     * slot update); the gap of the chat line itself is still unmeasured, the log will deliver it.
      */
     private static final FundBuch BUCH = new FundBuch(Kern.DROP_FENSTER_STANDARD, Kern.KLICK_FENSTER_STANDARD);
     private static final Map<String, Integer> colours = new HashMap<>();
@@ -94,77 +94,77 @@ public final class ItemChanges {
     private static long corpseStart;
     private static int corpseZeilen;
 
-    /** Was ein anderer Weg schon gebucht hat (Leichen-Zeile, Craft, Nachtrag): Sack-Meldung und Zugang ins Inventar zählen es nicht noch einmal */
+    /** What another path has already booked (corpse line, craft, late entry): sack message and gain into the inventory do not count it again */
     private static final List<Vormerkung> vorgebucht = new ArrayList<>();
-    /** Funde des Kerns, die noch keine Leichen-Zeile gedeckt hat (Inventar vor Chat, siehe {@link Vormerkung#gedeckt}) */
+    /** Finds of the core that no corpse line has covered yet (inventory before chat, see {@link Vormerkung#gedeckt}) */
     private static final List<Vormerkung> inventarFunde = new ArrayList<>();
     /**
-     * So weit dürfen Chatzeile der Leichen-Beute und Platz-Update ihrer Ware auseinanderliegen, damit sie für dieselbe Beute gelten. Kurz,
-     * damit eine fremde Ware gleicher Sorte (abgebaut, gekauft) nicht auf eine Vormerkung trifft.
+     * This is how far apart the chat line of the corpse loot and the slot update of its item may be for them to count as the same loot. Short,
+     * so that an unrelated item of the same kind (mined, bought) does not hit a reservation.
      */
     private static final long LEICHE_INVENTAR_NANOS = 10_000_000_000L;
     private static Kern kern;
-    /** Die letzte Craft-Zeile: Die Sack-Meldung kurz danach (Ergebnis plus Zutaten) gehört zum Craften */
+    /** The last craft line: the sack message shortly afterwards (result plus ingredients) belongs to crafting */
     private static final long CRAFT_NANOS = 20_000_000_000L;
     private static boolean craftGesehen;
     private static long craftNanos;
 
-    /** Eine Chatzeile, die eine Ware mit Menge nennt ("You received 22x ... for killing ..."), und wann sie kam (siehe {@link SackErgaenzung}) */
+    /** A chat line that names an item with an amount ("You received 22x ... for killing ..."), and when it came (see {@link SackErgaenzung}) */
     private record Zeitanspruch(ZeilenFunde.Anspruch anspruch, long nanos) {
     }
 
-    /** Was andere Wege kurz zuvor gebucht haben (Inventar, Drop-Zeile, Leichen-Beute ...): ohne die Sack-Meldungen selbst */
+    /** What other paths have booked shortly before (inventory, drop line, corpse loot ...): without the sack messages themselves */
     private record JungerFund(String id, int menge, long nanos) {
     }
 
     /**
-     * Die Stücke, die die Verzauberung Compact kürzlich gemeldet hat ("COMPACT! You found an Enchanted Coal!", eine Zeile ein Stück, siehe
-     * {@link Verdichtung}): ein echter Fund. Im Plus einer Sack-Meldung heben sie sich von dem ab, was der Personal Compactor verdichtet hat
+     * The pieces the Compact enchantment has recently reported ("COMPACT! You found an Enchanted Coal!", one line one piece, see
+     * {@link Verdichtung}): a real find. In the plus of a sack message they stand apart from what the Personal Compactor has compacted
      */
     private static final List<Verdichtung.Eintrag> compactLinien = new ArrayList<>();
 
-    /** Was der Sack kürzlich als herausgenommen gemeldet hat, und der Abgleich einer Rückgabe dagegen (siehe {@link SackRueckgabe}) */
+    /** What the sack recently reported as taken out, and the matching of a return against it (see {@link SackRueckgabe}) */
     private static final SackRueckgabe RUECKGABE = new SackRueckgabe();
     private static final List<Zeitanspruch> ansprueche = new ArrayList<>();
     private static final List<JungerFund> jungeFunde = new ArrayList<>();
-    /** Die aus dem Chat nachgetragenen Drop-Zeilen, die noch auf das Urteil einer Sack-Meldung warten (siehe {@link DropWiderruf}) */
+    /** The drop lines added late from chat that are still waiting for the verdict of a sack message (see {@link DropWiderruf}) */
     private static final List<DropWiderruf.Offen> offeneZeilen = new ArrayList<>();
-    /** Jeder Zugang, den der Kern sah (jede Ursache): Ein Drop, der im Inventar ankam, steht hier, auch wenn er kein Fund war */
+    /** Every gain the core saw (any cause): a drop that arrived in the inventory is listed here, even if it was not a find */
     private static final List<JungerFund> zugangGesehen = new ArrayList<>();
-    /** Kam in dieser Welt schon eine Sack-Meldung? Nur dann ist ein Sack-Ziel auszuschließen, das keine nannte */
+    /** Has there already been a sack message in this world? Only then can a sack destination that none named be ruled out */
     private static boolean sackMeldungGesehen;
-    /** So lange bleibt eine Zeile für eine spätere Sack-Meldung vorgemerkt; die Meldung kommt bis zu dreißig Sekunden danach */
+    /** This is how long a line stays reserved for a later sack message; the message comes up to thirty seconds afterwards */
     private static final long ANSPRUCH_NANOS = 120_000_000_000L;
-    /** Das Fenster einer Sack-Meldung ("Last 30s") ist auf ein paar Sekunden genau */
+    /** The window of a sack message ("Last 30s") is accurate to a few seconds */
     private static final long FENSTER_SPIELRAUM_NANOS = 3_000_000_000L;
     /**
-     * Mehr Spielraum, wenn die Meldung gegen Zugänge ins Inventar rechnet: Die Spanne einer "Last 30s"-Meldung beginnt bei der ersten Änderung
-     * und endet erst mit dem Senden, und das lag im Log vom 12.11. gut 31 s auseinander (vier Entnahmen aus dem Sack, die erste fiel heraus).
-     * Zu weit gefasst schadet das kaum: Was eine frühere Meldung schon verrechnet hat, steht nicht mehr im Konto.
+     * More leeway when the message is netted against gains into the inventory: the span of a "Last 30s" message starts with the first change
+     * and only ends when it is sent, and in the log of 12.11. these were a good 31 s apart (four withdrawals from the sack, the first one fell out).
+     * Drawing it too wide hardly does any harm: what an earlier message has already offset is no longer in the account.
      */
     private static final long ZUGANG_SPIELRAUM_NANOS = 8_000_000_000L;
-    /** Der abgeschnittene Rest einer Sack-Meldung, den keine Zeile belegt: kein Gegenstand, nur eine ehrliche Zahl im Kasten */
+    /** The cut-off rest of a sack message that no line accounts for: not an item, just an honest number in the box */
     public static final String UNGEKLAERT = "SHOKI_UNRESOLVED_SACK";
     private static final String SACK_REST = "sack remainder";
 
     private ItemChanges() {
     }
 
-    /** Wer mitzählen will, meldet sich hier an. Die Karte enthält nur Zugänge. */
+    /** Whoever wants to count along registers here. The map contains only gains. */
     public static void listen(Consumer<Map<String, Integer>> listener) {
         if (listener != null) {
             listeners.add(listener);
         }
     }
 
-    /** Der Anschluss übergibt seinen Kern (für die Aufrechnung der Sack-Meldungen). */
+    /** The adapter hands over its core (for netting the sack messages). */
     public static void verbinden(Kern k) {
         kern = k;
     }
 
     /**
-     * Die Kennung, unter der ein Stapel gezählt wird, oder {@code null} (leer, Bedienelement, Gegenstand eines Geistes).
-     * Alle Wege nehmen dieselbe Regel, damit sie dieselbe Ware meinen.
+     * The ID under which a stack is counted, or {@code null} (empty, control, item of a ghost).
+     * All paths use the same rule so that they mean the same item.
      */
     public static String countedId(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
@@ -177,7 +177,7 @@ public final class ItemChanges {
         return id;
     }
 
-    /** Merkt sich den Farbton des Namens einer Ware (Seltenheit), einmal je Kennung. */
+    /** Remembers the colour of an item's name (rarity), once per ID. */
     public static void beobachte(String id, ItemStack stack) {
         if (id != null && !colours.containsKey(id)) {
             int colour = SkyBlockItems.nameColour(stack);
@@ -187,18 +187,18 @@ public final class ItemChanges {
         }
     }
 
-    /** Die beobachtete Namensfarbe einer Ware, oder 0. */
+    /** The observed name colour of an item, or 0. */
     public static int colourOf(String itemId) {
         Integer colour = colours.get(itemId);
         return colour == null ? 0 : colour;
     }
 
-    /** Woher der letzte Fund kam; steht im Log neben dem ersten Fund einer Ware. */
+    /** Where the last find came from; appears in the log next to the first find of an item. */
     public static String lastSource() {
         return lastSource;
     }
 
-    /** Ein Fund, der nicht über das Inventar kommt (zum Beispiel Essence aus der Tab-Liste oder der Aktionsleiste). */
+    /** A find that does not come via the inventory (for example essence from the tab list or the action bar). */
     public static void report(Map<String, Integer> gains, String source) {
         if (gains == null || gains.isEmpty() || !aktiv()) {
             return;
@@ -207,8 +207,8 @@ public final class ItemChanges {
     }
 
     /**
-     * Beim Verlassen von SkyBlock: der Stand des Kerns geht mit der Welt, die Zählung bleibt. Eine Drop-Zeile, auf deren Platz-Update
-     * noch gewartet wurde, kann in der neuen Welt keins mehr bekommen: sie wird nachgetragen.
+     * When leaving SkyBlock: the core's state goes with the world, the count stays. A drop line whose slot update
+     * was still being waited for can no longer get one in the new world: it is added late.
      */
     public static void reset() {
         for (FundBuch.Rettung r : BUCH.alleSchliessen(0L)) {
@@ -218,8 +218,8 @@ public final class ItemChanges {
     }
 
     /**
-     * Wirft alles Zwischengemerkte weg, ohne etwas zu buchen: Der Kern wird abgeschaltet (niemand braucht die Funde mehr) oder neu gestartet.
-     * Eine Drop-Zeile, die auf ihr Platz-Update wartete, würde sonst beim nächsten Start nachgetragen, lange nachdem sie fiel.
+     * Throws away everything temporarily remembered without booking anything: the core is switched off (nobody needs the finds any more) or restarted.
+     * A drop line that was waiting for its slot update would otherwise be added late on the next start, long after it dropped.
      */
     public static void verwerfen() {
         BUCH.leeren();
@@ -239,8 +239,8 @@ public final class ItemChanges {
     }
 
     /**
-     * Schließt Drop-Zeilen, auf deren Platz-Update lange genug vergeblich gewartet wurde, und trägt sie aus dem Chat nach. Der Anschluss
-     * ruft das mit jedem Ereignis des Kerns, also im Takt der Pakete, nicht der Uhr.
+     * Closes drop lines whose slot update has been waited for in vain long enough, and adds them late from chat. The adapter
+     * calls this with every event of the core, so in step with the packets, not the clock.
      */
     public static void takt(long nr, long nanos) {
         if (!offeneZeilen.isEmpty()) {
@@ -254,7 +254,7 @@ public final class ItemChanges {
         }
     }
 
-    /** Hat eine nachgetragene Zeile ihre Frist überschritten, ohne dass eine Sack-Meldung urteilte? Dann gilt der Zugang des Kerns, sonst ist sie weg */
+    /** Has a late-added line exceeded its deadline without a sack message giving a verdict? Then the core's gain applies, otherwise it is gone */
     private static void veraltetPruefen(long nr, long nanos) {
         DropWiderruf.Urteil urteil = DropWiderruf.veraltet(offeneZeilen, nanos, sackMeldungGesehen,
                 o -> DropWiderruf.nieImSack(o.ids()), ItemChanges::zugangSeit);
@@ -276,31 +276,31 @@ public final class ItemChanges {
         return ModConfig.INSTANCE.logs.profitDiagnostics;
     }
 
-    // ------------------------------------------------------------------ Inventar (Paket-Kern)
+    // ------------------------------------------------------------------ Inventory (packet core)
 
-    /** Ein Zugang des Kerns. Ob er ein Fund ist, sagt {@link FundRegel}. */
+    /** A gain of the core. Whether it is a find is decided by {@link FundRegel}. */
     public static void zugang(Kern.Zugang z) {
         if (!aktiv()) {
             return;
         }
-        // Gemerkt wird jeder Zugang, nicht nur die Funde: Er belegt, dass eine Ware beim Spieler ankam (siehe DropWiderruf)
+        // Every gain is remembered, not only the finds: it proves that an item reached the player (see DropWiderruf)
         long jetzt = System.nanoTime();
         zugangGesehen.removeIf(g -> jetzt - g.nanos > ANSPRUCH_NANOS);
         zugangGesehen.add(new JungerFund(z.id(), z.menge(), jetzt));
         String gebiet = GameState.Server.map;
         if (FundRegel.eigeneWare(z, gebiet) && FundRegel.istFund(z)) {
-            // Auf der eigenen Insel zählt nur ein Mob-Drop: ein abgebauter Beacon V stand mit 74 Mio. als RARE DROP im Tracker und in der Gilde
+            // On your own island only a mob drop counts: a mined Beacon V showed up as a RARE DROP worth 74M in the tracker and in the guild
             ShokiMod.LOGGER.info("[Profit] {} x{} picked up on the {} ({}) - your own item, not counted", z.id(), z.menge(), gebiet,
                     z.ursache().name().toLowerCase(java.util.Locale.ROOT));
         } else if (FundRegel.istFund(z, gebiet)) {
-            // Beute einer Leiche, die der Chat schon gebucht hat und die direkt ins Inventar fiel (Chat vor Platz-Update): nur einmal zählen
+            // Loot of a corpse that the chat has already booked and that fell straight into the inventory (chat before slot update): count only once
             int menge = Vormerkung.vomInventarAbziehen(vorgebucht, z.id(), z.menge(), jetzt, LEICHE_INVENTAR_NANOS);
             if (menge < z.menge()) {
                 ShokiMod.LOGGER.info("[Profit] {} x{} came into the inventory, but the corpse loot line counted {} of it already - counted once",
                         z.id(), z.menge(), z.menge() - menge);
             }
             if (menge > 0) {
-                // Für die andere Reihenfolge: eine Leichen-Zeile, die erst jetzt kommt, findet diesen Fund und bucht ihn nicht noch einmal
+                // For the other order: a corpse line that only comes now finds this find and does not book it again
                 inventarFunde.removeIf(f -> jetzt - f.nanos > LEICHE_INVENTAR_NANOS);
                 inventarFunde.add(new Vormerkung(z.id(), menge, jetzt, null));
                 Map<String, Integer> fund = new LinkedHashMap<>();
@@ -308,7 +308,7 @@ public final class ItemChanges {
                 dispatch(fund, FundRegel.quelle(z.ursache()), z.nr());
             }
         } else if (PetItems.ist(z.id())) {
-            // Ein Pet Item ohne Beute: das alte aus einem Tausch (Rechtsklick mit dem neuen auf das Pet); Hypixel schreibt dazu nichts in den Chat
+            // A pet item without loot: the old one from a swap (right-click on the pet with the new one); Hypixel writes nothing in chat about it
             ShokiMod.LOGGER.info("[Profit] pet item {} x{} not counted ({}: {})", z.id(), z.menge(),
                     z.ursache().name().toLowerCase(java.util.Locale.ROOT), z.beleg());
         } else if (z.container() != 0 && (z.ursache() == Kern.Ursache.UNBEKANNT || z.ursache() == Kern.Ursache.MEHRDEUTIG)) {
@@ -317,42 +317,42 @@ public final class ItemChanges {
         }
     }
 
-    // ------------------------------------------------------------------ Chat (nur, was kein Paket sonst trägt)
+    // ------------------------------------------------------------------ Chat (only what no packet carries otherwise)
 
-    /** Eine Chatzeile aus dem Paketstrom. {@code nanos} ist die Uhr des Abgriffs, {@code nr} die Paketnummer. */
+    /** A chat line from the packet stream. {@code nanos} is the clock of the capture, {@code nr} the packet number. */
     public static void chat(Component message, String plain, long nanos, long nr) {
         if (message == null || plain == null || !aktiv()) {
             return;
         }
         String clean = plain.trim();
-        // Ein geleerter Stash schüttet seinen ganzen Inhalt in die Säcke: die Sack-Meldung dazu ist kein Fund
+        // An emptied stash pours its whole contents into the sacks: the sack message for it is not a find
         if (STASH_ZU_SAECKEN.matcher(clean).matches()) {
             BUCH.stashZeile(nanos);
             KernProtokoll.beleg("stash", nr, clean);
             return;
         }
-        // "COMPACT! You found an Enchanted Coal!" ist die Verzauberung Compact der Spitzhacke: ein echter Fund, ein Stück je Zeile (nicht der
-        // Personal Compactor, der in den Säcken verdichtet und im Chat nichts sagt). Die Zeile geht weiter wie jede "You found"-Zeile; hier wird
-        // sie nur mitgezählt, damit die Sack-Meldung kurz danach ihre Stücke von dem trennen kann, was der Compactor verdichtet hat
+        // "COMPACT! You found an Enchanted Coal!" is the Compact enchantment of the pickaxe: a real find, one piece per line (not the
+        // Personal Compactor, which compacts inside the sacks and says nothing in chat). The line carries on like any "You found" line; here it is
+        // only counted as well, so that the sack message shortly afterwards can separate its pieces from what the compactor has compacted
         String compactFund = Verdichtung.lesen(clean);
         if (compactFund != null) {
             merkeCompactFund(compactFund, nanos);
         }
-        // Selbst Gecraftetes ist nie Beute: Das Ergebnis kommt meist in den Sack, und die Sack-Meldung kurz danach nennt es als Zugang.
-        // Hier wird es vorgemerkt, die Sack-Meldung zieht es ab (wie bei der Beute einer Leiche)
+        // Self-crafted items are never loot: the result usually goes into the sack, and the sack message shortly afterwards lists it as a gain.
+        // Here it is reserved, the sack message deducts it (as with the loot of a corpse)
         CraftZeile.Gecraftet gecraftet = CraftZeile.lesen(clean);
         if (gecraftet != null) {
             gecraftet(gecraftet, nanos, nr);
             return;
         }
-        // Ein abgeholter Basar-Kaufauftrag ist gekaufte Ware, nie Beute: Sie fällt bei Sack-Aufnahme direkt in den Sack, und die Sack-Meldung
-        // danach nannte sie als Zugang (Cobnick 09.12.: 29.760 Ink Sac im Tracker und als RARE DROP in der Gilde)
+        // A claimed Bazaar buy order is bought goods, never loot: with sack pickup it drops straight into the sack, and the sack message
+        // afterwards listed it as a gain (Cobnick 09.12.: 29,760 Ink Sac in the tracker and as a RARE DROP in the guild)
         BazaarZeile.Geholt geholt = BazaarZeile.lesen(clean);
         if (geholt != null) {
             bazaarGeholt(geholt, nanos, nr);
             return;
         }
-        // Ein gemeldeter Drop ist sicher gefallen; das Inventar belegt ihn, oder die Zeile wird nachgetragen
+        // A reported drop has definitely dropped; the inventory proves it, or the line is added late
         dropZeile(clean, nanos, nr);
         if (corpseLoot(clean, nanos, nr)) {
             return;
@@ -366,15 +366,15 @@ public final class ItemChanges {
     }
 
     /**
-     * "RARE DROP! ..." und die anderen Drop-Zeilen: der Server meldet einen Fund, auch wenn kein Platz-Update dazu kommt (Loadout-Wechsel
-     * in derselben Sekunde, volles Inventar im Umbau). Hier wird die Zeile nur vorgemerkt; ob sie ein Fund wird, entscheidet {@link FundBuch}.
+     * "RARE DROP! ..." and the other drop lines: the server reports a find even if no slot update follows (loadout switch
+     * in the same second, full inventory while being rearranged). Here the line is only reserved; whether it becomes a find is decided by {@link FundBuch}.
      */
     private static void dropZeile(String clean, long nanos, long nr) {
         if (com.shokiteufel.shokimod.handler.RareLootHandler.isChatLine(clean)) {
             return;
         }
         Drop drop = RareLootParser.parse(clean);
-        // Pet-Zeilen immer festhalten: ihre genaue Form ist die Unbekannte, und ohne die Zeile im Log lässt sich nicht sagen, warum ein Pet fehlte
+        // Always record pet lines: their exact form is the unknown, and without the line in the log it cannot be said why a pet was missing
         if (clean.toUpperCase(java.util.Locale.ROOT).contains("PET DROP")) {
             ShokiMod.LOGGER.info("[Profit] pet drop line: \"{}\" -> {}", clean, drop == null ? "not understood" : drop.itemIdCandidates());
         }
@@ -385,16 +385,16 @@ public final class ItemChanges {
         if (ids.isEmpty()) {
             return;
         }
-        // Essence ist eine Währung (ein einzelner Fund ist keiner), Shards haben ihre eigene Quelle
+        // Essence is a currency (a single find is none), shards have their own source
         for (String id : ids) {
             if (id.startsWith("ESSENCE_") || id.startsWith(SHARD_PREFIX)) {
                 return;
             }
         }
-        // Die Preise werden gleich gebraucht, um die richtige Kennung zu wählen
+        // The prices are needed right away to choose the correct ID
         ItemValue.prefetch();
         int belegt = BUCH.dropZeile(ids, drop.amount(), nr, nanos);
-        KernProtokoll.beleg(belegt >= drop.amount() ? "drop-zeile belegt (Fund war zuerst)" : "drop-zeile wartet", nr,
+        KernProtokoll.beleg(belegt >= drop.amount() ? "drop line confirmed (find came first)" : "drop line waiting", nr,
                 ids.get(0) + " x" + drop.amount());
         if (debug()) {
             ShokiMod.LOGGER.info("[Profit] chat says {} x{} dropped - {}", ids.get(0), drop.amount(),
@@ -402,17 +402,17 @@ public final class ItemChanges {
         }
     }
 
-    /** Eine Drop-Zeile, die das Inventar nicht belegt hat: aus dem Chat zählen. */
+    /** A drop line that the inventory did not confirm: count it from chat. */
     private static void rette(FundBuch.Rettung r, long nanos, boolean vormerken) {
         String echt = waehle(r.ids());
-        KernProtokoll.beleg("drop-zeile nachgetragen", r.zeilenNr(), echt + " x" + r.menge());
+        KernProtokoll.beleg("drop line added late", r.zeilenNr(), echt + " x" + r.menge());
         ShokiMod.LOGGER.info("[Profit] the inventory never confirmed {} x{} - taking it from the chat line", echt, r.menge());
         if (vormerken) {
-            // Kommt die Ware doch noch in einen Sack, steht sie dort in der Sack-Meldung und zählt nicht noch einmal
+            // If the item still ends up in a sack after all, it is in the sack message there and is not counted again
             for (String id : r.ids()) {
                 vorgebucht.add(new Vormerkung(id, r.menge(), nanos, null));
             }
-            // Die erste Sack-Meldung, die dieses Fenster deckt, urteilt, ob die Ware ihr Ziel erreicht hat (Personal Deletor)
+            // The first sack message that covers this window judges whether the item reached its destination (Personal Deletor)
             offeneZeilen.add(new DropWiderruf.Offen(echt, new ArrayList<>(r.ids()), r.menge(), nanos));
         }
         Map<String, Integer> nachtrag = new LinkedHashMap<>();
@@ -421,11 +421,11 @@ public final class ItemChanges {
     }
 
     /**
-     * Die Beute einer Leiche: "UMBER CORPSE LOOT!", darunter "REWARDS" und je Ware eine Zeile, zum Schluss der Strich. Das meiste fällt in
-     * die Säcke, deren Meldung erst bis zu dreißig Sekunden später kommt (oder nie, wenn man den Schacht vorher verlässt). Deshalb zählt
-     * jede Zeile sofort, und die Menge ist vorgebucht, damit die Sack-Meldung sie nicht noch einmal zählt.
+     * The loot of a corpse: "UMBER CORPSE LOOT!", below it "REWARDS" and one line per item, ending with the divider. Most of it drops into
+     * the sacks, whose message only comes up to thirty seconds later (or never, if you leave the shaft before). That is why
+     * every line counts immediately, and the amount is pre-booked so that the sack message does not count it again.
      *
-     * @return ob die Zeile zur Beute der Leiche gehörte
+     * @return whether the line belonged to the loot of the corpse
      */
     private static boolean corpseLoot(String clean, long nanos, long nr) {
         if (CORPSE_START.matcher(clean).matches()) {
@@ -448,7 +448,7 @@ public final class ItemChanges {
         }
         Drop drop = RareLootParser.parseBundleLine(clean);
         if (drop == null) {
-            return true; // Überschrift oder Leerzeile: die Beute läuft weiter
+            return true; // Heading or blank line: the loot continues
         }
         bucheLeiche(drop, nanos, nr);
         return true;
@@ -457,7 +457,7 @@ public final class ItemChanges {
     private static void bucheLeiche(Drop drop, long nanos, long nr) {
         int menge = drop.amount();
         String name = drop.displayName();
-        // Powder ist eine Währung: kein Preis, kein Sack, nie im Kasten
+        // Powder is a currency: no price, no sack, never in the box
         if (menge <= 0 || name == null || name.isBlank() || name.endsWith(" Powder")) {
             return;
         }
@@ -472,7 +472,7 @@ public final class ItemChanges {
             ShokiMod.LOGGER.info("[Profit] corpse loot: \"{}\" x{} is no known item ({}) - not counted", name, menge, echt);
             return;
         }
-        // Kam die Ware schon als Zugang ins Inventar an (Platz-Update vor der Chatzeile), hat der Kern sie gezählt: nur den Rest buchen
+        // If the item has already arrived as a gain into the inventory (slot update before the chat line), the core has counted it: book only the rest
         int gedeckt = Vormerkung.gedeckt(inventarFunde, ids, menge, nanos, LEICHE_INVENTAR_NANOS);
         int zuBuchen = menge - gedeckt;
         if (gedeckt > 0) {
@@ -481,7 +481,7 @@ public final class ItemChanges {
         if (zuBuchen <= 0) {
             return;
         }
-        // Eine Zeile, eine Menge: alle Kennungen teilen sich die Vormerkung, die Sack-Meldung und der Zugang ins Inventar abziehen
+        // One line, one amount: all IDs share the reservation that the sack message and the gain into the inventory deduct from
         Object linie = new Object();
         for (String id : ids) {
             vorgebucht.add(new Vormerkung(id, zuBuchen, nanos, linie));
@@ -491,7 +491,7 @@ public final class ItemChanges {
         dispatch(fund, CORPSE_LOOT, nr);
     }
 
-    /** Eine Craft-Zeile: die Menge wird vorgemerkt und von der nächsten Sack-Meldung abgezogen (gilt bis {@link #VORGEBUCHT_NANOS}) */
+    /** A craft line: the amount is reserved and deducted from the next sack message (valid until {@link #VORGEBUCHT_NANOS}) */
     private static void gecraftet(CraftZeile.Gecraftet g, long nanos, long nr) {
         List<String> ids = ItemNames.idsFor(g.name());
         if (ids.isEmpty()) {
@@ -508,9 +508,9 @@ public final class ItemChanges {
     }
 
     /**
-     * Eine Abhol-Zeile des Basars: die Menge wird vorgemerkt und von der nächsten Sack-Meldung abgezogen (gilt bis {@link #VORGEBUCHT_NANOS}).
-     * Kam die Ware ins Inventar statt in den Sack, ist das ein Klick im offenen Fenster und für den Kern kein Fund; die Vormerkung verfällt dann
-     * unbenutzt.
+     * A claim line of the Bazaar: the amount is reserved and deducted from the next sack message (valid until {@link #VORGEBUCHT_NANOS}).
+     * If the item went into the inventory instead of the sack, that is a click in the open window and not a find for the core; the reservation then expires
+     * unused.
      */
     private static void bazaarGeholt(BazaarZeile.Geholt g, long nanos, long nr) {
         List<String> ids = ItemNames.idsFor(g.name());
@@ -525,7 +525,7 @@ public final class ItemChanges {
         ShokiMod.LOGGER.info("[Profit] bazaar claim {} x{} - set aside so the sack message does not count it as a find", ids.get(0), g.menge());
     }
 
-    /** Merkt ein Stück der Verzauberung Compact: der Name als Kennungen, und wann es kam. Alte fallen heraus - die Sack-Meldung kommt bis zu dreißig Sekunden später */
+    /** Remembers a piece of the Compact enchantment: the name as IDs, and when it came. Old ones drop out - the sack message comes up to thirty seconds later */
     private static void merkeCompactFund(String name, long nanos) {
         List<String> ids = ItemNames.idsFor(name);
         if (ids.isEmpty()) {
@@ -535,7 +535,7 @@ public final class ItemChanges {
         compactLinien.add(new Verdichtung.Eintrag(new ArrayList<>(ids), nanos));
     }
 
-    /** Welche der möglichen Kennungen ist die echte? Die, für die es einen Preis gibt. */
+    /** Which of the possible IDs is the real one? The one for which there is a price. */
     private static String waehle(List<String> ids) {
         for (String id : ids) {
             if (ItemValue.BAZAAR.get(id) != null) {
@@ -551,18 +551,18 @@ public final class ItemChanges {
         return ids.get(0);
     }
 
-    /** Was die Leichen-Beute schon gebucht hat, von einer Sack-Menge abziehen. */
+    /** Deduct what the corpse loot has already booked from a sack amount. */
     private static int vorgebuchtAbziehen(List<String> ids, int menge, long nanos) {
         return Vormerkung.fuerSack(vorgebucht, ids, menge, nanos, VORGEBUCHT_NANOS);
     }
 
     /**
-     * Die Sammelmeldung der Säcke. Was direkt in einen Sack fällt, kommt nie im Inventar an. Gegengerechnet wird, was kurz zuvor aus dem
-     * Inventar ging (ein Fisch, der erst ins Inventar kam und von dort weiterwanderte, oder eine Hand-Einlagerung) und was die
-     * Leichen-Beute schon gebucht hat.
+     * The summary message of the sacks. What drops straight into a sack never arrives in the inventory. Netted against it is what left the
+     * inventory shortly before (a fish that first came into the inventory and moved on from there, or a manual deposit) and what the
+     * corpse loot has already booked.
      */
     private static void sacks(Component message, String clean, long nanos, long nr) {
-        // Wer Sack-Meldungen sieht, bei dem fällt alles, was in einen Sack geht, in einer von ihnen auf (siehe DropWiderruf.veraltet)
+        // For anyone who sees sack messages, everything that goes into a sack shows up in one of them (see DropWiderruf.veraltet)
         sackMeldungGesehen = true;
         LinkedHashSet<String> bloecke = new LinkedHashSet<>();
         sammleMauszeiger(message, bloecke);
@@ -571,25 +571,25 @@ public final class ItemChanges {
         }
         SackZeilen.Meldung m = SackZeilen.lesen(clean, new ArrayList<>(bloecke));
         long fenster = m.fensterSekunden() * 1_000_000_000L;
-        // Fürs Protokoll (Profit diagnostics): was die Meldung selbst sagt, vor jeder Gegenrechnung - damit sich nachrechnen lässt, was der Tracker
-        // daraus gemacht hat (User 19.11.: "geht es erst als Chatzeile in den Tracker und dann noch einmal als Sack-Meldung?")
+        // For the log (Profit diagnostics): what the message itself says, before any netting - so that it can be recalculated what the tracker
+        // made of it (user 19.11.: "does it first go into the tracker as a chat line and then again as a sack message?")
         if (debug()) {
             ShokiMod.LOGGER.info("[Profit] sack message lists +[{}] -[{}]{} (last {} s)", sackListe(m.hinzu()), sackListe(m.entfernt()),
                     m.versteckt() > 0 ? ", " + m.versteckt() + " more items cut off" : "", m.fensterSekunden());
         }
-        // Was beim Craften aus dem Sack ging, sind Zutaten, kein verbrauchter Köder (Whale Bait entsteht aus Ködern)
+        // What left the sack while crafting are ingredients, not used-up bait (Whale Bait is made from baits)
         boolean nachCraft = craftGesehen && nanos - craftNanos <= CRAFT_NANOS;
         if (!nachCraft) {
             koeder(m.entfernt(), fenster, nr);
         }
-        // Der Schwung aus dem Stash läuft über genau diese Meldung: die Stash-Zeile liegt in dem Zeitraum, den sie zusammenfasst
+        // The batch from the stash runs through exactly this message: the stash line lies within the period it summarises
         if (BUCH.stashGehoert(nanos, fenster)) {
-            KernProtokoll.beleg("stash-sacks", nr, "Sack-Meldung gehört zum Stash, nicht gezählt");
+            KernProtokoll.beleg("stash-sacks", nr, "sack message belongs to the stash, not counted");
             ShokiMod.LOGGER.info("[Profit] sack message skipped, it belongs to the stash");
             return;
         }
         Map<String, Integer> netto = new LinkedHashMap<>();
-        // Das Minus der Meldung, für den Personal Compactor: was dort an Rohware abging, ist in den Enchanted-Stücken im Plus aufgegangen
+        // The minus of the message, for the Personal Compactor: the raw material that left there has gone into the Enchanted pieces in the plus
         List<Verdichtung.Entnommen> entnommenWaren = new ArrayList<>();
         for (SackZeilen.Zeile aus : m.entfernt()) {
             entnommenWaren.add(new Verdichtung.Entnommen(aus.name(), aus.menge()));
@@ -598,27 +598,27 @@ public final class ItemChanges {
         for (int i = 0; i < entnommenUebrig.length; i++) {
             entnommenUebrig[i] = Math.max(0, entnommenWaren.get(i).menge());
         }
-        // Die Rohware, die der Compactor in diesem Fenster aufgebraucht hat: Sie geht vom Tracker ab, das Enchanted-Stück bleibt als Fund
+        // The raw material the compactor used up in this window: it is deducted from the tracker, the Enchanted piece stays as a find
         Map<String, Integer> rohwareAbzug = new LinkedHashMap<>();
         for (SackZeilen.Zeile zeile : m.hinzu()) {
             List<String> ids = ItemNames.idsFor(zeile.name());
             if (ids.isEmpty()) {
                 continue;
             }
-            // Eine Shard der Hunting Box ist nie ein Fund, auch wenn die Sack-Meldung sie nennt: Gefangene Shards zählen über ihre Fang-Zeile
-            // ("CHARM! ...", "You caught a ... Shard!"), alles andere ist Einlagern oder Herausnehmen (Schiggy 09.11., 18:39: 36 Snoozling-Shards
-            // vom Basar, 12 verbraucht, 24 eingelagert, und der Tracker zeigte sie)
+            // A shard of the Hunting Box is never a find, even if the sack message names it: caught shards count via their catch line
+            // ("CHARM! ...", "You caught a ... Shard!"), everything else is depositing or withdrawing (Schiggy 09.11., 18:39: 36 Snoozling shards
+            // from the Bazaar, 12 used up, 24 deposited, and the tracker showed them)
             if (huntingShard(zeile.name(), ids)) {
                 KernProtokoll.beleg("sack-shard ignoriert", nr, zeile.name() + " x" + zeile.menge() + " (" + ids.get(0) + ")");
                 ShokiMod.LOGGER.info("[Profit] sack message names {} x{}: a Hunting Box shard, not a find - not counted", zeile.name(), zeile.menge());
                 continue;
             }
-            // Vom Personal Compactor verdichtet: Steht die Rohware dazu im Minus der Meldung, ist das Enchanted-Stück daraus entstanden - ohne die
-            // Stücke, die die Verzauberung Compact in diesem Fenster als echte Funde gemeldet hat. Die Rohware zählte schon, als sie anfiel
+            // Compacted by the Personal Compactor: if the raw material for it is in the minus of the message, the Enchanted piece was made from it - not counting the
+            // pieces that the Compact enchantment reported as real finds in this window. The raw material already counted when it came in
             int compactFunde = Verdichtung.nimmFunde(compactLinien, ids, nanos - fenster - ZUGANG_SPIELRAUM_NANOS, nanos + FENSTER_SPIELRAUM_NANOS,
                     zeile.menge());
             int verdichtet = Verdichtung.aus(zeile.name(), zeile.menge(), compactFunde, entnommenWaren);
-            // Das Enchanted-Stück zählt als Fund (es liegt jetzt im Sack, das zeigt der Kasten); die Rohware, aus der es wurde, geht ab
+            // The Enchanted piece counts as a find (it is now in the sack, as the box shows); the raw material it was made from is deducted
             int menge = zeile.menge();
             if (verdichtet > 0) {
                 java.util.List<Verdichtung.Entnommen> roh = Verdichtung.rohwareFuer(zeile.name(), verdichtet, entnommenUebrig, entnommenWaren);
@@ -628,8 +628,8 @@ public final class ItemChanges {
                         rohwareAbzug.merge(rohIds.get(0), r.menge(), Integer::sum);
                     }
                 }
-                KernProtokoll.beleg("compactor", nr, ids.get(0) + " x" + verdichtet + " von " + zeile.menge() + " verdichtet, Rohware " + roh
-                        + " (" + compactFunde + " echte Funde der Verzauberung)");
+                KernProtokoll.beleg("compactor", nr, ids.get(0) + " x" + verdichtet + " of " + zeile.menge() + " verdichtet, Rohware " + roh
+                        + " (" + compactFunde + " real finds of the enchantment)");
                 ShokiMod.LOGGER.info("[Profit] {} x{} of {} were compacted in the sack ({} real Compact finds): counted, and the raw items {} taken off",
                         ids.get(0), verdichtet, zeile.menge(), compactFunde, roh);
             }
@@ -639,35 +639,35 @@ public final class ItemChanges {
                         ids.get(0), menge - rest, menge, rest);
             }
             if (rest > 0 && kern != null) {
-                // Das Fenster der Meldung ist auf Sekunden genau, ihr Zeitpunkt streut: ein Abgang vom Anfang der Spanne ist bei ihr
-                // schon so alt wie das Fenster oder knapp älter (Zurücklegen nach der Entnahme-Meldung, Schiggy 09.11., 19:37)
+                // The window of the message is accurate to the second, its point in time scatters: an outflow from the start of the span is, by then,
+                // already as old as the window or just older (putting back after the withdrawal message, Schiggy 09.11., 19:37)
                 rest = kern.abgangAbziehen(ids.get(0), rest, fenster + SackRueckgabe.ABGANG_SPIELRAUM_NANOS);
             }
-            // Was der Spieler selbst bei offenem Menü aus dem Inventar genommen hat, ist eingelagert, auch wenn die Meldung später kam als ihr Fenster
+            // What the player took out of the inventory themselves with a menu open is deposited, even if the message came later than its window
             if (rest > 0 && kern != null) {
                 int vorher = rest;
                 rest = kern.eigeneAbgangAbziehen(ids.get(0), rest, EIGENE_EINLAGERUNG_NANOS);
                 if (rest < vorher) {
-                    KernProtokoll.beleg("sack-einlagerung von hand", nr, ids.get(0) + " x" + (vorher - rest) + " (eigener Klick im Menue, Fenster der Meldung zu knapp)");
+                    KernProtokoll.beleg("manual sack deposit", nr, ids.get(0) + " x" + (vorher - rest) + " (own click in the menu, window of the message too tight)");
                 }
             }
-            // Was kürzlich aus dem Sack genommen wurde und jetzt wieder aus dem Inventar verschwunden ist, ist zurückgelegt, kein Fund
+            // What was recently taken out of the sack and has now disappeared from the inventory again has been put back, not a find
             if (rest > 0 && kern != null) {
                 int vorRueckgabe = rest;
                 rest = RUECKGABE.verrechnen(kern, ids.get(0), rest, nanos);
                 if (rest < vorRueckgabe) {
-                    KernProtokoll.beleg("sack-rueckgabe", nr, ids.get(0) + " x" + (vorRueckgabe - rest) + " (kuerzlich aus dem Sack genommen, Abgang aus dem Inventar)");
+                    KernProtokoll.beleg("sack-rueckgabe", nr, ids.get(0) + " x" + (vorRueckgabe - rest) + " (recently taken out of the sack, outflow from the inventory)");
                     ShokiMod.LOGGER.info("[Profit] {} x{} went back into the sack after it was taken out - not counted", ids.get(0), vorRueckgabe - rest);
                 }
             }
             if (rest > 0 && kern != null) {
-                // Zur Prüfung, falls doch etwas durchrutscht: was das Konto der eigenen Abgänge zu dieser Ware führte
+                // For checking, in case something does slip through: what the account of own outflows held for this item
                 String konto = kern.eigeneAbgaengeText(ids.get(0));
-                KernProtokoll.beleg("sack-rest", nr, ids.get(0) + " x" + rest + " Fenster " + (fenster / 1_000_000_000L) + " s, eigene Abgänge: "
+                KernProtokoll.beleg("sack-rest", nr, ids.get(0) + " x" + rest + " Fenster " + (fenster / 1_000_000_000L) + " s, own outflows: "
                         + (konto.isEmpty() ? "keine" : konto));
             }
-            // Köder, der in den Sack zurückkommt, ist kein Fund: Er wurde nicht verbraucht (die Chance dazu, Schiggy 09.11.: "4 Whale Baits als
-            // Refund im Tracker"). Er gleicht den verbrauchten aus - statt als Gewinn zu stehen
+            // Bait that comes back into the sack is not a find: it was not used up (the chance for that, Schiggy 09.11.: "4 Whale Baits as
+            // refund in the tracker"). It offsets the used-up ones - instead of standing as profit
             if (rest > 0 && ids.get(0).endsWith(KOEDER_ENDUNG)) {
                 if (koederZaehlen()) {
                     koederZurueck(ids.get(0), rest);
@@ -678,14 +678,14 @@ public final class ItemChanges {
                 netto.merge(ids.get(0), rest, Integer::sum);
             }
         }
-        // Was diese Meldung als herausgenommen nennt, ist Grundlage für eine spätere Rückgabe (nicht für diese Meldung selbst)
+        // What this message names as taken out is the basis for a later return (not for this message itself)
         for (SackZeilen.Zeile zeile : m.entfernt()) {
             List<String> entnommenIds = ItemNames.idsFor(zeile.name());
             if (!entnommenIds.isEmpty()) {
                 RUECKGABE.entnommen(entnommenIds.get(0), zeile.menge(), nanos);
             }
         }
-        // Nachgetragene Drop-Zeilen dieses Fensters: Hat die Ware ihr Ziel erreicht? Sonst war sie weg (Personal Deletor) und wird zurückgenommen
+        // Late-added drop lines of this window: has the item reached its destination? Otherwise it was gone (Personal Deletor) and is taken back
         if (!offeneZeilen.isEmpty()) {
             java.util.Set<String> gelisteteIds = new java.util.HashSet<>();
             for (SackZeilen.Zeile zeile : m.hinzu()) {
@@ -699,7 +699,7 @@ public final class ItemChanges {
                 widerrufen(w, nr);
             }
         }
-        // Was der Server abschneidet ("+36 other items."), ergänzen die Chatzeilen dieses Fensters - soweit kein anderer Weg es schon gebucht hat
+        // What the server cuts off ("+36 other items.") is supplemented by the chat lines of this window - as far as no other path has already booked it
         List<ZeilenFunde.Anspruch> imFenster = anspruecheImFenster(nanos, fenster);
         int ungeklaert = 0;
         if (m.versteckt() > 0) {
@@ -717,8 +717,8 @@ public final class ItemChanges {
                     m.versteckt(), m.versteckt() - ungeklaert, erg.dazu(), ungeklaert);
         }
         if (!netto.isEmpty() || ungeklaert > 0) {
-            // Die Sack-Meldung fasst die letzten Sekunden zusammen ("Last 30s"): Wer mit dem Angeln oder Minen anfängt, bekommt die erste
-            // Meldung erst bis zu dreißig Sekunden später. Die Uhr des Profit Trackers schenkt diese Zeit dem Anfang ihrer Reihe
+            // The sack message summarises the last seconds ("Last 30s"): whoever starts fishing or mining only gets the first
+            // message up to thirty seconds later. The profit tracker's clock adds this time to the start of its series
             fensterMillis = m.fensterSekunden() * 1000L;
             try {
                 if (!netto.isEmpty()) {
@@ -733,14 +733,14 @@ public final class ItemChanges {
                 fensterMillis = 0L;
             }
         }
-        // Die Rohware, die der Compactor aufgebraucht hat, geht ab - nach den Funden dieser Meldung: Was in derselben halben Minute anfiel und
-        // gleich verdichtet wurde, wird erst gezählt und dann abgezogen
+        // The raw material the compactor used up is deducted - after the finds of this message: what came in during the same half minute and
+        // was compacted right away is first counted and then deducted
         if (!rohwareAbzug.isEmpty() && !keinFundGebiet(GameState.Server.map)) {
             com.shokiteufel.shokimod.handler.ProfitTracker.deduct(rohwareAbzug);
         }
     }
 
-    /** "Fine Amethyst Gemstone x1, Coal x40" - die Posten einer Sack-Meldung fürs Protokoll */
+    /** "Fine Amethyst Gemstone x1, Coal x40" - the entries of a sack message for the log */
     private static String sackListe(List<SackZeilen.Zeile> zeilen) {
         StringBuilder sb = new StringBuilder();
         for (SackZeilen.Zeile z : zeilen) {
@@ -750,12 +750,12 @@ public final class ItemChanges {
         return sb.toString();
     }
 
-    /** So lange gilt eine Einlagerung von Hand für die Sack-Meldung, die ihr folgt */
+    /** This is how long a manual deposit applies to the sack message that follows it */
     private static final long EIGENE_EINLAGERUNG_NANOS = 60_000_000_000L;
 
     /**
-     * Nennt die Sack-Meldung hier eine Shard der Hunting Box? Das ist so, wenn die Fusionsliste den Namen als Shard kennt, oder wenn der Name auf
-     * " Shard" endet und es für die Kennung keinen Preis gibt (Prismarine Shard und Earth Shard sind Waren mit Preis und bleiben).
+     * Does the sack message here name a shard of the Hunting Box? That is the case if the fusion list knows the name as a shard, or if the name ends in
+     * " Shard" and there is no price for the ID (Prismarine Shard and Earth Shard are items with a price and stay).
      */
     private static boolean huntingShard(String name, List<String> ids) {
         if (name == null || ids == null || ids.isEmpty()) {
@@ -774,19 +774,19 @@ public final class ItemChanges {
         if (hatPreis) {
             return false;
         }
-        // Ohne geladene Preisliste weiß man nicht, ob "Prismarine Shard" eine Ware ist: dann nur die Fusionsliste entscheidet
+        // Without a loaded price list it is unknown whether "Prismarine Shard" is an item: then only the fusion list decides
         if (mitEndung && ItemValue.BAZAAR.ready()) {
             return true;
         }
         return com.shokiteufel.shokimod.util.ShardProfitData.ready() && com.shokiteufel.shokimod.util.ShardProfitData.isShard(stamm);
     }
 
-    /** Zählt Köder im Tracker (Verbrauch als Minus, Rückgabe dagegen)? Von Haus aus nicht */
+    /** Does the tracker count bait (consumption as minus, returns against it)? Not by default */
     private static boolean koederZaehlen() {
         return com.shokiteufel.shokimod.data.ModConfig.INSTANCE.profit.countBait;
     }
 
-    /** Köder, der zurück in den Sack kam: erst den schon verbuchten Verbrauch ausgleichen, der Rest mindert den nächsten Verbrauch */
+    /** Bait that came back into the sack: first offset the consumption already booked, the rest reduces the next consumption */
     private static final java.util.Map<String, Integer> koederGutschrift = new java.util.HashMap<>();
 
     private static void koederZurueck(String id, int menge) {
@@ -805,7 +805,7 @@ public final class ItemChanges {
                 ausgeglichen, menge - ausgeglichen);
     }
 
-    /** Sah der Kern kurz vor oder nach der Zeile einen Zugang einer der Waren (jede Ursache)? Er kommt dann beim Spieler an */
+    /** Did the core see a gain of one of the items (any cause) shortly before or after the line? Then it does arrive at the player */
     private static boolean zugangSeit(DropWiderruf.Offen o) {
         long von = o.nanos() - 10_000_000_000L;
         for (JungerFund f : zugangGesehen) {
@@ -816,18 +816,18 @@ public final class ItemChanges {
         return false;
     }
 
-    /** Eine nachgetragene Drop-Zeile, deren Ware nirgends ankam: aus dem Tracker nehmen */
+    /** A late-added drop line whose item arrived nowhere: remove it from the tracker */
     private static void widerrufen(DropWiderruf.Offen w, long nr) {
         vorgebucht.removeIf(g -> g.nanos == w.nanos() && w.ids().contains(g.id));
         if (com.shokiteufel.shokimod.handler.ProfitTracker.enabled()) {
             com.shokiteufel.shokimod.handler.ProfitTracker.adjust(w.gebuchtAls(), -w.menge());
         }
-        KernProtokoll.beleg("drop-zeile widerrufen", nr, w.gebuchtAls() + " x" + w.menge() + ": nie im Inventar, in keinem Sack");
+        KernProtokoll.beleg("drop line revoked", nr, w.gebuchtAls() + " x" + w.menge() + ": never in the inventory, in no sack");
         ShokiMod.LOGGER.info("[Profit] {} x{} was in a drop line but never reached the inventory or a sack (a deletor, or lost) - taken back",
                 w.gebuchtAls(), w.menge());
     }
 
-    /** Eine Chatzeile, die eine Ware mit Menge nennt, für die nächste Sack-Meldung vormerken */
+    /** Reserve a chat line that names an item with an amount for the next sack message */
     private static void merkeAnspruch(String clean, long nanos) {
         ansprueche.removeIf(a -> nanos - a.nanos > ANSPRUCH_NANOS);
         for (ZeilenFunde.Anspruch a : ZeilenFunde.lesen(clean, name -> !ItemNames.idsFor(name).isEmpty())) {
@@ -835,7 +835,7 @@ public final class ItemChanges {
         }
     }
 
-    /** Die vorgemerkten Zeilen, die in das Fenster einer Sack-Meldung fallen; sie sind damit verbraucht (ältere verfallen) */
+    /** The reserved lines that fall into the window of a sack message; they are thereby used up (older ones expire) */
     private static List<ZeilenFunde.Anspruch> anspruecheImFenster(long nanos, long fensterNanos) {
         List<ZeilenFunde.Anspruch> out = new ArrayList<>();
         long von = nanos - fensterNanos - FENSTER_SPIELRAUM_NANOS;
@@ -852,7 +852,7 @@ public final class ItemChanges {
         return out;
     }
 
-    /** Was andere Wege im Fenster einer Sack-Meldung gebucht haben, je Kennung */
+    /** What other paths have booked in the window of a sack message, per ID */
     private static Map<String, Integer> jungeFundeImFenster(long nanos, long fensterNanos) {
         Map<String, Integer> out = new LinkedHashMap<>();
         long von = nanos - fensterNanos - FENSTER_SPIELRAUM_NANOS;
@@ -866,7 +866,7 @@ public final class ItemChanges {
     }
 
     private static void merkeJungenFund(Map<String, Integer> gains, String source) {
-        // Die Sack-Meldungen selbst nicht: Jede Meldung hat ihr eigenes Fenster, ihre Posten gehören nicht in das der nächsten
+        // Not the sack messages themselves: every message has its own window, its entries do not belong in that of the next one
         if ("sacks".equals(source) || SACK_REST.equals(source)) {
             return;
         }
@@ -877,7 +877,7 @@ public final class ItemChanges {
         }
     }
 
-    /** Die Spanne in Millisekunden, die die Sack-Meldung zurückreicht, deren Funde gerade verteilt werden - sonst 0. Nur während des Verteilens gesetzt */
+    /** The span in milliseconds that the sack message whose finds are currently being distributed reaches back - otherwise 0. Only set during distribution */
     private static long fensterMillis;
 
     public static long fensterMillis() {
@@ -885,10 +885,10 @@ public final class ItemChanges {
     }
 
     /**
-     * Der verbrauchte Köder aus "Removed items". Was aus einem Sack verschwindet, ist meistens kein Verlust: Es wandert ins Inventar, wird
-     * gebaut oder verkauft, und dafür gibt es einen eigenen Schritt, der es erklärt. Beim Köder nicht: Er wird beim Angeln direkt aus dem
-     * Sack verbraucht, und die Sack-Meldung ist das einzige Zeichen davon. Gezählt wurde er beim Hereinfallen, abgezogen wird er hier,
-     * abzüglich dessen, was der Kern als Zugang ins Inventar (Klick im Sack, Befehl) erklärt hat.
+     * The used-up bait from "Removed items". What disappears from a sack is mostly not a loss: it moves into the inventory, is
+     * built into something or sold, and there is a separate step that explains it. Not so with bait: while fishing it is consumed directly from the
+     * sack, and the sack message is the only sign of it. It was counted when it came in, it is deducted here,
+     * minus what the core has explained as a gain into the inventory (click in the sack, command).
      */
     private static void koeder(List<SackZeilen.Zeile> entfernt, long fensterNanos, long nr) {
         if (entfernt.isEmpty() || !com.shokiteufel.shokimod.handler.ProfitTracker.enabled() || !koederZaehlen()) {
@@ -905,7 +905,7 @@ public final class ItemChanges {
             if (geholt > 0) {
                 ShokiMod.LOGGER.info("[Profit] {} left the sack, {} of it came into the inventory - not consumed", id, geholt);
             }
-            // Ein zurückgekommener Köder, der noch keinen verbrauchten ausglich, mindert den nächsten Verbrauch
+            // A returned bait that has not yet offset a used-up one reduces the next consumption
             Integer gutschrift = koederGutschrift.get(id);
             if (gutschrift != null && gutschrift > 0 && verbraucht > 0) {
                 int abzug = Math.min(gutschrift, verbraucht);
@@ -920,12 +920,12 @@ public final class ItemChanges {
         }
     }
 
-    /** Das Fenster, gegen das eine Sack-Meldung die Zugänge ins Inventar rechnet: das genannte plus Spielraum */
+    /** The window against which a sack message nets the gains into the inventory: the stated one plus leeway */
     static long zugangsFenster(long fensterNanos) {
         return fensterNanos + ZUGANG_SPIELRAUM_NANOS;
     }
 
-    /** Jede Aufstellung einmal, ohne Farbcodes. */
+    /** Every breakdown once, without colour codes. */
     private static void sammleMauszeiger(Component component, LinkedHashSet<String> out) {
         HoverEvent hover = component.getStyle().getHoverEvent();
         if (hover instanceof HoverEvent.ShowText showText) {
@@ -940,7 +940,7 @@ public final class ItemChanges {
     }
 
     /**
-     * Ein gefangener Shard zählt immer: die Zeile ist die einzige Meldung zu dem Fang (der Shard kommt in die Box, nicht ins Inventar).
+     * A caught shard always counts: the line is the only message about the catch (the shard goes into the box, not into the inventory).
      */
     private static void shards(Component message, String clean, long nr) {
         for (String prefix : FOREIGN_PREFIXES) {
@@ -955,7 +955,7 @@ public final class ItemChanges {
         String shard = null;
         for (String candidate : drop.itemIdCandidates()) {
             if (candidate != null && candidate.startsWith(SHARD_PREFIX)) {
-                // "Wither Spectre" heißt im Basar SHARD_WITHER_SPECTER
+                // "Wither Spectre" is called SHARD_WITHER_SPECTER in the Bazaar
                 shard = ItemValue.canonicalShard(candidate);
                 break;
             }
@@ -963,7 +963,7 @@ public final class ItemChanges {
         if (shard == null) {
             return;
         }
-        // Die Seltenheit steht in der Farbe des Namens: für Shards die einzige Gelegenheit, sie überhaupt zu erfahren
+        // The rarity is in the colour of the name: for shards the only opportunity to learn it at all
         if (!colours.containsKey(shard)) {
             String name = drop.displayName();
             if (name.endsWith(" Shard")) {
@@ -979,12 +979,12 @@ public final class ItemChanges {
         dispatch(fund, "shard catch", nr);
     }
 
-    /** Welche Safari-Spezialitems schon im Log standen - je Kennung eine Zeile, nicht je Fund */
+    /** Which Safari special items have already appeared in the log - one line per ID, not per find */
     private static final java.util.Set<String> safariGemeldet = new java.util.HashSet<>();
 
-    /** Ob diese Ware ein Safari-Spezialitem ist (siehe {@link SafariSpecials}) und darum nicht in den Tracker kommt */
+    /** Whether this item is a Safari special item (see {@link SafariSpecials}) and therefore does not go into the tracker */
     private static boolean safariSpezial(String id) {
-        // Die abgeschnittene Menge einer Sack-Meldung hat absichtlich keinen Preis und steht ohne Wert im Kasten
+        // The cut-off amount of a sack message deliberately has no price and is shown in the box without a value
         if (id == null || UNGEKLAERT.equals(id)) {
             return false;
         }
@@ -1001,22 +1001,22 @@ public final class ItemChanges {
         return spezial;
     }
 
-    // ------------------------------------------------------------------ Ausgabe
+    // ------------------------------------------------------------------ Output
 
     /**
-     * Gibt Funde an die Hörer.
+     * Passes finds to the listeners.
      *
-     * @param nr Paketnummer des Anlasses, oder -1 (Essence aus Tab-Liste und Aktionsleiste: kein Paketbezug)
+     * @param nr packet number of the trigger, or -1 (essence from tab list and action bar: no packet reference)
      */
     private static void dispatch(Map<String, Integer> gains, String source, long nr) {
-        // In der Dark Auction fällt nichts, es wird gekauft: Was dort ins Inventar kommt (das ersteigerte Stück, ein Stash-Zugang), ist kein Fund.
-        // Das gilt für alle Hörer - Tracker, Alarm und Teilen -, darum steht es hier und nicht im Tracker
+        // Nothing drops in the Dark Auction, things are bought: what comes into the inventory there (the auctioned item, a stash gain) is not a find.
+        // That applies to all listeners - tracker, alert and sharing -, which is why it is here and not in the tracker
         if (keinFundGebiet(GameState.Server.map)) {
             ShokiMod.LOGGER.info("[Profit] {} via {} in the {} - bought or picked up there, not a find, not counted", gains, source, GameState.Server.map);
             return;
         }
-        // Köder steht nur im Tracker, wenn "Count bait as cost" an ist (Schiggy 09.11.: "sowas soll nicht im Tracker stehen"): Weder Rückgabe noch
-        // Craft noch Fund. Die Karte gehört dem Aufrufer, und manche sind nicht änderbar: erst kopieren
+        // Bait only appears in the tracker if "Count bait as cost" is on (Schiggy 09.11.: "that sort of thing shouldn't be in the tracker"): neither return nor
+        // craft nor find. The map belongs to the caller, and some are not modifiable: copy first
         if (!koederZaehlen() && gains.keySet().stream().anyMatch(id -> id.endsWith(KOEDER_ENDUNG))) {
             gains = new LinkedHashMap<>(gains);
             gains.keySet().removeIf(id -> id.endsWith(KOEDER_ENDUNG));
@@ -1024,10 +1024,10 @@ public final class ItemChanges {
                 return;
             }
         }
-        // Ein Schlüssel aus der Forge ist kein Fund: gebaut, geholt und in die Säcke gepackt, das alles sah wie Beute aus. Er kostet erst, wenn
-        // er an einer Leiche verbraucht wird (CorpseKeyCost, im Minus), und kommt nur als Gewinn dazu, wenn die Leiche ihn selbst in ihrer Beute hat
+        // A key from the Forge is not a find: built, collected and packed into the sacks, all of that looked like loot. It only costs when
+        // it is used up on a corpse (CorpseKeyCost, in the minus), and is only added as profit when the corpse itself has it in its loot
         if (gains.keySet().stream().anyMatch(id -> schluesselKeinFund(id, source))) {
-            // Die Karte gehört dem Aufrufer, und manche sind nicht änderbar: erst kopieren
+            // The map belongs to the caller, and some are not modifiable: copy first
             gains = new LinkedHashMap<>(gains);
             gains.keySet().removeIf(id -> schluesselKeinFund(id, source));
             ShokiMod.LOGGER.info("[Profit] Umber/Tungsten/Skeleton key via {} - not a find, not counted (only a corpse's own loot counts it)", source);
@@ -1035,27 +1035,27 @@ public final class ItemChanges {
                 return;
             }
         }
-        // Spezialitems der Safari (Critter Capsule, Gems, Shining Coin ...) haben keinen Preis und standen als Zeilen mit "?" im Tracker (User 11.11.):
-        // kein Fund. Hat eine Ware doch einen Preis (auch einen selbst eingetragenen), bleibt sie
+        // Special items of the Safari (Critter Capsule, Gems, Shining Coin ...) have no price and appeared as lines with "?" in the tracker (user 11.11.):
+        // not a find. If an item does have a price (including one entered yourself), it stays
         if (gains.keySet().stream().anyMatch(ItemChanges::safariSpezial)) {
-            // Die Karte gehört dem Aufrufer, und manche sind nicht änderbar: erst kopieren
+            // The map belongs to the caller, and some are not modifiable: copy first
             gains = new LinkedHashMap<>(gains);
             gains.keySet().removeIf(ItemChanges::safariSpezial);
             if (gains.isEmpty()) {
                 return;
             }
         }
-        // Was eine Drop-Zeile schon gebucht hat, zählt nicht noch einmal; was eine wartende Zeile belegt, zählt mit seiner genauen Kennung
+        // What a drop line has already booked is not counted again; what a waiting line confirms counts with its exact ID
         if (nr >= 0 && !DROP_ZEILE.equals(source)) {
             Map<String, Integer> zaehlt = new LinkedHashMap<>();
-            // Die Uhr gibt dem Fund das Zeitfenster des FundBuchs (Slayer: bis 900 Pakete je Sekunde, das Paketfenster allein ist dort schon nach
-            // 0,1 s zu). Ein Sack-Fund bekommt sie nicht: Er stammt aus einer Sammelmeldung ("Last 21s") und soll keine unabhängige, spätere
-            // Drop-Zeile derselben Ware belegen (Enchanted String aus dem Compactor gegen einen echten RARE DROP davon)
+            // The clock gives the find the time window of the FundBuch (Slayer: up to 900 packets per second, the packet window alone is already
+            // closed there after 0.1 s). A sack find does not get it: it comes from a summary message ("Last 21s") and should not confirm an independent, later
+            // drop line of the same item (Enchanted String from the compactor against a real RARE DROP of it)
             long fundNanos = ("sacks".equals(source) || SACK_REST.equals(source)) ? 0L : System.nanoTime();
             for (Map.Entry<String, Integer> e : gains.entrySet()) {
                 int n = BUCH.fund(e.getKey(), e.getValue(), nr, fundNanos);
                 if (n < e.getValue()) {
-                    KernProtokoll.beleg("fund nach nachtrag", nr, e.getKey() + " x" + e.getValue() + ", davon schon gebucht "
+                    KernProtokoll.beleg("find after late entry", nr, e.getKey() + " x" + e.getValue() + ", of which already booked "
                             + (e.getValue() - n) + ", Fenster jetzt " + BUCH.fenster());
                 }
                 if (n > 0) {

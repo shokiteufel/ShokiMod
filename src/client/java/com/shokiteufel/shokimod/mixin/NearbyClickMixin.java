@@ -10,11 +10,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Fängt den Klick auf den Nearby-Kasten ab, bevor ihn das offene Fenster bekommt.
+ * Intercepts the click on the Nearby box before the open window gets it.
  *
- * Hier statt im Screen: Screen deklariert mouseClicked nicht selbst, es ist eine
- * Standardmethode der Schnittstelle - und ausgerechnet das Inventar überschreibt
- * sie. Durch onButton geht dagegen jeder Klick.
+ * Here instead of in the Screen: Screen does not declare mouseClicked itself, it is a
+ * default method of the interface - and the inventory of all things overrides
+ * it. Every click, however, goes through onButton.
  */
 @Mixin(MouseHandler.class)
 public class NearbyClickMixin {
@@ -22,9 +22,9 @@ public class NearbyClickMixin {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)
     private void shokimod$onButton(long window, MouseButtonInfo info, int action, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        // Nur bei offenem Fenster und nur beim Drücken, nicht beim Loslassen
+        // Only with a window open and only on press, not on release
         if (client.gui.screen() == null || action != 1 || client.getWindow() == null) return;
-        // Ist der Kasten aus, wird hier auch nichts umgerechnet
+        // If the box is off, nothing is converted here either
         if (!NearbyOverlay.anyClickable()) return;
 
         double scaleX = (double) client.getWindow().getGuiScaledWidth()

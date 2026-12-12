@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Welche Plots im Garden gerade befallen sind - der Stand für das "Garden Plots Widget".
+ * Which plots in the Garden are currently infested - the state for the "Garden Plots Widget".
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code GardenPlotsWidget.updateInfestedFromTab}). Von dort stammt die Quelle: das Widget "Pests" der Tab-Liste mit der Zeile
- * "Plots: 4, 12, 13". Die Umsetzung ist eigene Arbeit: Java, der Stand wird bei jeder Änderung der Tab-Liste nachgeführt (nicht alle drei Sekunden gelesen); steht das
- * Widget nicht in der Liste, bleibt der letzte Stand. Das Lesen selbst steht in {@link PlotGrid#parseInfested}.
+ * Origin of the idea: Skyblocker (LGPL-3.0, {@code GardenPlotsWidget.updateInfestedFromTab}). From there comes the source: the widget "Pests" of the tab list with the line
+ * "Plots: 4, 12, 13". The implementation is original work: Java, the state is updated on every change of the tab list (not read every three seconds); if the
+ * widget is not in the list, the last state remains. The reading itself is in {@link PlotGrid#parseInfested}.
  */
 public final class PlotsState {
 
@@ -18,7 +18,7 @@ public final class PlotsState {
     private PlotsState() {
     }
 
-    /** Die Tab-Liste (ohne Farbcodes) lesen und den Stand nachführen */
+    /** Read the tab list (without color codes) and update the state */
     public static void onTabList(List<String> lines) {
         PlotGrid.Infested read = PlotGrid.parseInfested(lines);
         if (!read.known()) return;
@@ -26,12 +26,12 @@ public final class PlotsState {
         known = true;
     }
 
-    /** Die befallenen Plots - nur lesen */
+    /** The infested plots - read only */
     public static Set<Integer> infested() {
         return infested;
     }
 
-    /** Hat die Tab-Liste das Widget "Pests" schon einmal gezeigt? */
+    /** Has the tab list ever shown the widget "Pests"? */
     public static boolean known() {
         return known;
     }

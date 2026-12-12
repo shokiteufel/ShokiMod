@@ -14,16 +14,16 @@ import net.minecraft.gizmos.Gizmos;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Der Wirkungskreis des Fire Veil Wand: ein dicker Ring auf dem Boden oder eine Wand aus Ringen und Strichen.
+ * The area of effect of the Fire Veil Wand: a thick ring on the ground or a wall of rings and strokes.
  *
- * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayFeature} und {@code WorldRenderUtils}
- * ({@code drawThickCircleOutline}, {@code drawCircleWireframeWall}). Übernommen sind die Maße - Radius 3,5 Blöcke, Ringdicke 0,08,
- * 60 Segmente, Wandhöhe 1 Block, drei Ringe auf Boden, halber und voller Höhe, dazu senkrechte Striche (mindestens 8, hier 12), die
- * Mitte an der Spielerfigur (zwischen den Bildern ausgeglichen, 0,02 über dem Boden). Anders ist das Zeichnen selbst: IQ
- * bringt eine eigene Zeichenschicht mit, hier malt Minecrafts Gizmos-System (wie bei den Hotspot-Kreisen); "durch Wände" ist
- * dort {@code setAlwaysOnTop}.
+ * Origin: IQ (Apache-2.0, PeHenrii and DarkJota), {@code FireVeilOverlayFeature} and {@code WorldRenderUtils}
+ * ({@code drawThickCircleOutline}, {@code drawCircleWireframeWall}). Taken over are the dimensions - radius 3.5 blocks, ring thickness 0.08,
+ * 60 segments, wall height 1 block, three rings at ground, half and full height, plus vertical strokes (at least 8, here 12), the
+ * center at the player figure (interpolated between frames, 0.02 above the ground). Different is the drawing itself: IQ
+ * brings its own render layer, here Minecraft's Gizmos system paints (as with the hotspot circles); "through walls" is
+ * {@code setAlwaysOnTop} there.
  *
- * Gezeichnet wird nur in den 5 Sekunden nach dem Wurf und nur, wenn die Funktion an ist und nicht "Default" gewählt ist.
+ * It is only drawn in the 5 seconds after the throw and only if the feature is on and "Default" is not selected.
  */
 public final class FireVeilRenderer {
 
@@ -49,14 +49,14 @@ public final class FireVeilRenderer {
         else ring(centre, argb, cfg.fireVeilThroughWalls);
     }
 
-    /** Die Farbe samt Deckkraft in Prozent */
+    /** The color together with opacity in percent */
     static int argb(IqCategory cfg) {
         int rgb = ColourText.rgb(cfg.fireVeilColour, 0xFFAA00);
         int alpha = (int) Math.round(Math.max(0, Math.min(100, cfg.fireVeilOpacity)) * 2.55);
         return (alpha << 24) | (rgb & 0xFFFFFF);
     }
 
-    /** Ein Ring aus 60 schmalen Vierecken: von Radius - Dicke/2 bis Radius + Dicke/2 */
+    /** A ring of 60 narrow quads: from radius - thickness/2 to radius + thickness/2 */
     private static void ring(Vec3 centre, int argb, boolean throughWalls) {
         double half = Math.min(RING_THICKNESS / 2.0, RADIUS);
         double inner = Math.max(0.0, RADIUS - half);
@@ -68,7 +68,7 @@ public final class FireVeilRenderer {
             double angle = Math.PI * 2.0 * i / SEGMENTS;
             Vec3 innerNext = onCircle(centre, inner, angle);
             Vec3 outerNext = onCircle(centre, outer, angle);
-            // Beide Seiten, wie bei IQ (vier Dreiecke je Stück): Eine Fläche ist sonst nur von einer Seite zu sehen
+            // Both sides, as with IQ (four triangles per piece): otherwise a face can only be seen from one side
             top(Gizmos.rect(innerPrev, outerPrev, outerNext, innerNext, fill), throughWalls);
             top(Gizmos.rect(innerNext, outerNext, outerPrev, innerPrev, fill), throughWalls);
             innerPrev = innerNext;
@@ -76,7 +76,7 @@ public final class FireVeilRenderer {
         }
     }
 
-    /** Drei Ringe (Boden, halbe und volle Höhe) und senkrechte Striche dazwischen */
+    /** Three rings (ground, half and full height) and vertical strokes between them */
     private static void wall(Vec3 centre, int argb, boolean throughWalls) {
         for (double height : new double[]{0.0, WALL_HEIGHT * 0.5, WALL_HEIGHT}) {
             Vec3 level = centre.add(0.0, height, 0.0);

@@ -20,16 +20,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Zwei Reiter: Tasten, die Befehle schicken, und Aliase, die einen kurzen Befehl durch einen längeren ersetzen.
+ * Two tabs: keys that send commands, and aliases that replace a short command with a longer one.
  *
- * <b>Tasten:</b> eine Zeile je Taste mit Haken, Taste und Text. Der Haken schaltet die Zeile an und aus. Liegen mehrere auf derselben Taste, gilt nur die mit
- * Haken - wer bei einer anderen den Haken setzt, nimmt ihn der ersten. So lassen sich Varianten aufheben und mit einem Klick wechseln.
+ * <b>Keys:</b> one line per key with checkbox, key and text. The checkbox turns the line on and off. If several are on the same key, only the one with
+ * the checkbox applies - whoever sets the checkbox on another takes it from the first. This way variants can be kept and switched with one click.
  *
- * <b>Aliase</b> (seit 2.5.13, nach dem Vorbild von Skyblockers Shortcuts): eine Zeile je Alias mit Haken, dem kurzen Befehl und dem Befehl, der stattdessen geschickt
- * wird - {@code /g} wird zu {@code /warp garden}. Was man hinter dem Alias tippt, wird angehängt. Dieselbe Regel mit dem Haken wie bei den Tasten: Dasselbe
- * Alias zweimal, es gilt nur das mit Haken. Die Regel selbst steht in {@link CommandAlias#rewrite}.
+ * <b>Aliases</b> (since 2.5.13, modeled on Skyblocker's shortcuts): one line per alias with checkbox, the short command and the command that is sent
+ * instead - {@code /g} becomes {@code /warp garden}. What you type after the alias is appended. The same rule with the checkbox as for the keys: The same
+ * alias twice, only the one with the checkbox applies. The rule itself is in {@link CommandAlias#rewrite}.
  *
- * Ein einziges Fenster ohne Unterfenster: Die Zeilen sind gleich beschreibbar, und gespeichert wird beim Schließen.
+ * A single window without subwindows: The lines are editable right away, and saving happens on closing.
  */
 public class ShortcutScreen extends Screen {
 
@@ -51,20 +51,20 @@ public class ShortcutScreen extends Screen {
     private static final int COMMAND_WIDTH = 236;
     private static final int ROW_WIDTH = CHECK_WIDTH + GAP + KEY_WIDTH + GAP + COMMAND_WIDTH + GAP + DELETE_WIDTH;
 
-    // Feste Texte: je Zeichenkette ein geteiltes Component aus dem Zwischenspeicher (FensterText), nie je Bild neu gebaut
+    // Fixed texts: one shared Component per string from the cache (FensterText), never rebuilt per frame
     private static final String KEYS_NOTE_1 = "Press a key or a mouse button to send a command or a message  ·  one send per press";
     private static final String KEYS_NOTE_2 = "Several on one key: only the ticked one fires. Ticking another switches.";
     private static final String ALIAS_NOTE_1 = "Type the alias in the chat and the command is sent instead  ·  /g becomes /warp garden";
     private static final String ALIAS_NOTE_2 = "What you type behind the alias is added at the end. The same alias twice: only the ticked one counts.";
 
-    // Tastencodes (GLFW), fest und seit jeher dieselben
+    // Key codes (GLFW), fixed and the same as ever
     private static final int KEY_ESCAPE = 256;
     private static final int KEY_BACKSPACE = 259;
     private static final int KEY_DELETE = 261;
 
     private Tab tab = Tab.KEYS;
     private int page;
-    /** Die Zeile, die gerade auf ihre Taste wartet (nur im Reiter der Tasten) */
+    /** The line that is currently waiting for its key (only in the keys tab) */
     private Shortcut capturing = null;
 
     public ShortcutScreen() {
@@ -80,7 +80,7 @@ public class ShortcutScreen extends Screen {
         return ModConfig.INSTANCE.aliases;
     }
 
-    /** Wie viele Zeilen der Reiter hat, der gerade offen ist */
+    /** How many lines the currently open tab has */
     private int count() {
         return tab == Tab.KEYS ? list().size() : aliases().size();
     }
@@ -102,7 +102,7 @@ public class ShortcutScreen extends Screen {
 
     @Override
     protected void init() {
-        // Die Aliase gehören zu 26.3: Mit dem Schalter aus gibt es nur die Tasten, das Fenster sieht aus wie vor 2.4.10
+        // The aliases belong to 26.3: With the switch off there are only the keys, the window looks as it did before 2.4.10
         boolean aliasesOn = FeatureGate.update263();
         if (!aliasesOn && tab == Tab.ALIASES) tab = Tab.KEYS;
         page = Math.min(page, pageCount() - 1);
@@ -111,7 +111,7 @@ public class ShortcutScreen extends Screen {
         int rows = rowsPerPage();
         int start = page * rows;
 
-        // Die zwei Reiter; der offene ist ausgegraut. Ohne Aliase bleibt der eine, in der Mitte
+        // The two tabs; the open one is grayed out. Without aliases only the one remains, in the middle
         int tabsLeft = aliasesOn ? width / 2 - TAB_WIDTH - GAP / 2 : width / 2 - TAB_WIDTH / 2;
         Button keysTab = Button.builder(Component.literal("Key shortcuts"), button -> switchTab(Tab.KEYS))
                 .bounds(tabsLeft, TAB_Y, TAB_WIDTH, WIDGET_HEIGHT).build();
@@ -155,7 +155,7 @@ public class ShortcutScreen extends Screen {
                 .bounds(left + ROW_WIDTH - 90, y, 90, WIDGET_HEIGHT).build());
     }
 
-    /** Der Reiter der Tasten: Haken, Taste, Befehl, Löschen */
+    /** The keys tab: checkbox, key, command, delete */
     private void initKeyRows(int left, int rows, int start) {
         List<Shortcut> all = list();
         for (int i = 0; i < rows && start + i < all.size(); i++) {
@@ -166,7 +166,7 @@ public class ShortcutScreen extends Screen {
             Button check = Button.builder(checkLabel(shortcut.enabled), button -> {
                 capturing = null;
                 shortcut.enabled = !shortcut.enabled;
-                // Wer anmacht, übernimmt die Taste - der andere auf ihr geht aus
+                // Whoever turns on takes over the key - the other one on it turns off
                 if (shortcut.enabled) shortcut.takeOverKey(all);
                 rebuild();
             }).bounds(x, y, CHECK_WIDTH, WIDGET_HEIGHT).build();
@@ -203,7 +203,7 @@ public class ShortcutScreen extends Screen {
         }
     }
 
-    /** Der Reiter der Aliase: Haken, kurzer Befehl, Befehl, der stattdessen geschickt wird, Löschen */
+    /** The aliases tab: checkbox, short command, command that is sent instead, delete */
     private void initAliasRows(int left, int rows, int start) {
         List<CommandAlias> all = aliases();
         for (int i = 0; i < rows && start + i < all.size(); i++) {
@@ -213,7 +213,7 @@ public class ShortcutScreen extends Screen {
 
             Button check = Button.builder(checkLabel(entry.enabled), button -> {
                 entry.enabled = !entry.enabled;
-                // Wer anmacht, übernimmt das Alias - ein anderer Eintrag mit demselben geht aus
+                // Whoever turns on takes over the alias - another entry with the same one turns off
                 if (entry.enabled) entry.takeOver(all);
                 rebuild();
             }).bounds(x, y, CHECK_WIDTH, WIDGET_HEIGHT).build();
@@ -251,7 +251,7 @@ public class ShortcutScreen extends Screen {
         return on ? Component.literal("✔").withStyle(ChatFormatting.GREEN) : Component.empty();
     }
 
-    /** Der Name der Taste; teilt sie sich eine mit einer anderen Zeile, steht das dabei */
+    /** The name of the key; if it shares one with another line, that is stated */
     private static Component keyLabel(Shortcut shortcut, List<Shortcut> all) {
         String name = ShortcutHandler.keyName(shortcut.key);
         if (shortcut.key == 0) return Component.literal(name).withStyle(ChatFormatting.DARK_GRAY);
@@ -267,7 +267,7 @@ public class ShortcutScreen extends Screen {
         init();
     }
 
-    /** Während eine Zeile auf ihre Taste wartet, gehört die nächste Taste ihr - jede, auch Umschalt */
+    /** While a line is waiting for its key, the next key belongs to it - any key, including Shift */
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (capturing == null) return super.keyPressed(event);
@@ -285,8 +285,8 @@ public class ShortcutScreen extends Screen {
     }
 
     /**
-     * Während eine Zeile auf ihre Taste wartet, belegt sie auch eine Maustaste (seit 2.9.4): Mitte, rechts und die Seitentasten. Die linke bleibt der Klick im Fenster:
-     * Wer noch einmal auf "press a key" klickt, bricht ab wie bisher.
+     * While a line is waiting for its key, it also binds a mouse button (since 2.9.4): middle, right and the side buttons. The left one remains the click in the window:
+     * Whoever clicks "press a key" again cancels as before.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
@@ -300,7 +300,7 @@ public class ShortcutScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    /** Legt die Taste auf die Zeile; wer eine Taste wählt, auf der schon einer liegt und angeschaltet bleibt, übernimmt sie */
+    /** Puts the key on the line; whoever chooses a key that another already has and that stays enabled takes it over */
     private void assign(Shortcut target, int code) {
         target.key = code;
         if (target.enabled) target.takeOverKey(list());
@@ -311,7 +311,7 @@ public class ShortcutScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, TITLE_Y, 0xFFFFFFFF);
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), "2 / 5" wird nur bei neuer Seite gebaut
+        // Fixed texts come from the cache (one shared Component per string), "2 / 5" is only built on a new page
         graphics.centeredText(font, FensterText.dunkelgrau(tab == Tab.KEYS ? KEYS_NOTE_1 : ALIAS_NOTE_1), centerX, NOTE_Y, 0xFF808080);
         graphics.centeredText(font, FensterText.dunkelgrau(tab == Tab.KEYS ? KEYS_NOTE_2 : ALIAS_NOTE_2), centerX, NOTE_Y + 11, 0xFF808080);
 
@@ -325,8 +325,8 @@ public class ShortcutScreen extends Screen {
     }
 
     /**
-     * Gespeichert wird beim Schließen. Es gibt kein Unterfenster, das removed() vorzeitig auslösen
-     * könnte - dieses Fenster verlässt man nur, um es ganz zu verlassen. Beide Reiter werden bereinigt, auch der, der nicht offen war.
+     * Saving happens on closing. There is no subwindow that could trigger removed() prematurely
+     * - you leave this window only to leave it entirely. Both tabs are cleaned up, including the one that was not open.
      */
     @Override
     public void removed() {

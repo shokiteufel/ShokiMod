@@ -44,13 +44,13 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
 
 /**
- * Anschluss des Paket-Kerns an den {@link PaketBus}: die einzige Stelle, die Minecraft-Pakete für das Inventar kennt. Übersetzt sie in
- * neutrale {@link Ereignis}se; was der {@link Kern} daraus liest, geht an den Profit-Tracker ({@link ItemChanges#zugang}) und in das
- * Protokoll ({@link KernProtokoll}, Datei {@code logs/shokimod-kern.jsonl}, von Haus aus aus: Schalter im Reiter Logs oder
+ * Connection of the packet core to the {@link PaketBus}: the only place that knows Minecraft packets for the inventory. Translates them into
+ * neutral {@link Ereignis}se; what the {@link Kern} reads from them goes to the profit tracker ({@link ItemChanges#zugang}) and into the
+ * log ({@link KernProtokoll}, file {@code logs/shokimod-kern.jsonl}, off by default: switch in the Logs tab or
  * {@code -Dshokimod.kern.protokoll=an}).
  *
- * <p>Der Kern ist die einzige Quelle für Funde aus dem Inventar. {@code -Dshokimod.paketzugaenge=aus} schaltet ihn ab (dann zählt
- * nichts aus dem Inventar). Braucht {@link PaketZustaende} (Chat und Weltwechsel). Nur auf dem Haupt-Thread (der Bus ruft dort auf).
+ * <p>The core is the only source for finds from the inventory. {@code -Dshokimod.paketzugaenge=aus} turns it off (then nothing
+ * from the inventory is counted). Needs {@link PaketZustaende} (chat and world change). Only on the main thread (the bus calls there).
  */
 public final class KernAnschluss {
     private static final Kern KERN = new Kern();
@@ -69,14 +69,14 @@ public final class KernAnschluss {
         return wert != null && "aus".equalsIgnoreCase(wert.trim());
     }
 
-    /** Einmal beim Start, nach {@link PaketZustaende#init()}. */
+    /** Once at startup, after {@link PaketZustaende#init()}. */
     public static void init() {
         if (initialisiert) {
             return;
         }
         aus = ausgeschaltet(System.getProperty("shokimod.paketzugaenge"));
         if (aus) {
-            ShokiMod.LOGGER.warn("[Kern] -Dshokimod.paketzugaenge=aus: der Profit-Tracker bekommt keine Funde aus dem Inventar");
+            ShokiMod.LOGGER.warn("[Kern] -Dshokimod.paketzugaenge=aus: the profit tracker gets no finds from the inventory");
             return;
         }
         initialisiert = true;
@@ -106,21 +106,21 @@ public final class KernAnschluss {
             KernProtokoll.summe();
             KERN.bei(new Ereignis.Welt(PaketBus.laufendeNummer()));
         });
-        ShokiMod.LOGGER.info("[Kern] Paket-Kern läuft, Protokoll: {}", KernProtokoll.an() ? KernProtokoll.datei() : "aus (Schalter im Reiter Logs)");
+        ShokiMod.LOGGER.info("[Kern] Packet core is running, log: {}", KernProtokoll.an() ? KernProtokoll.datei() : "off (switch in the Logs tab)");
     }
 
     private static int protokollTakt;
 
-    // ------------------------------------------------------------------ Bedarf
+    // ------------------------------------------------------------------ Demand
 
-    /** Die Frage, ob jemand die Funde aus dem Inventar braucht; nur Tests ersetzen sie */
+    /** The question whether anyone needs the finds from the inventory; only tests replace it */
     private static java.util.function.BooleanSupplier bedarfFrage = com.shokiteufel.shokimod.data.FeatureGate::itemChanges;
     private static boolean bedarfLief;
 
     /**
-     * Braucht jemand die Funde aus dem Inventar (Profit Tracker, Rare-Loot-Inventarüberwachung, Schacht-Bilanz)? Nur dann rechnet der Kern
-     * mit: Von Haus aus ist alles davon aus, und dann kostet ein Inventar-Paket nichts. Geht der Bedarf an, startet der Kern frisch und füllt
-     * seinen Spiegel aus dem eigenen Inventar (sonst zählte das ganze Inventar als neu); geht er aus, wird das Zwischengemerkte verworfen.
+     * Does anyone need the finds from the inventory (Profit Tracker, rare loot inventory monitoring, mineshaft balance)? Only then does the core
+     * compute along: By default all of it is off, and then an inventory packet costs nothing. When demand switches on, the core starts fresh and fills
+     * its mirror from your own inventory (otherwise the whole inventory would count as new); when it switches off, the buffered data is discarded.
      */
     static boolean bedarf() {
         boolean soll = bedarfFrage.getAsBoolean();
@@ -150,8 +150,8 @@ public final class KernAnschluss {
     }
 
     /**
-     * Setzt den Kern zurück und gibt ihm den Stand des Spielerinventars (Container 0) als Ausgangslage: was schon im Inventar liegt, ist kein
-     * Zugang. Ohne Plätze (nicht in einer Welt) bleibt es beim Zurücksetzen; den Ausgangsstand liefert dann der nächste Komplettbestand.
+     * Resets the core and gives it the state of the player inventory (container 0) as the starting point: what is already in the inventory is not an
+     * addition. Without slots (not in a world) it stays at the reset; the next full contents then provide the starting state.
      */
     static void spiegelFuellen(Kern kern, long nr, List<Stapel> lokal) {
         kern.bei(new Ereignis.Welt(nr));
@@ -160,13 +160,13 @@ public final class KernAnschluss {
         }
     }
 
-    /** Nur für Tests: ersetzt die Frage nach dem Bedarf (null = wieder die Einstellungen) und setzt den Stand zurück */
+    /** For tests only: replaces the demand question (null = the settings again) and resets the state */
     static void bedarfFuerTests(java.util.function.BooleanSupplier frage) {
         bedarfFrage = frage != null ? frage : com.shokiteufel.shokimod.data.FeatureGate::itemChanges;
         bedarfLief = false;
     }
 
-    /** Hält das Protokoll im Einklang mit dem Schalter im Reiter Logs (von Haus aus aus): an = Datei offen, aus = zu. */
+    /** Keeps the log in line with the switch in the Logs tab (off by default): on = file open, off = closed. */
     static void protokollAbgleichen() {
         boolean soll = com.shokiteufel.shokimod.data.ModConfig.INSTANCE.logs.kernLog
                 || "an".equalsIgnoreCase(System.getProperty("shokimod.kern.protokoll", "").trim());
@@ -178,15 +178,15 @@ public final class KernAnschluss {
         }
     }
 
-    /** Ein Ereignis an den Kern, mit der Uhr des Abgriffs. */
+    /** An event to the core, with the clock of the tap. */
     private static void bei(PaketKopf kopf, Ereignis e) {
         KERN.uhr(kopf.nanos());
         KERN.bei(e);
-        // Der Takt der Pakete schließt Drop-Zeilen, auf deren Platz-Update vergeblich gewartet wurde
+        // The packet tick closes drop lines whose slot update was waited for in vain
         ItemChanges.takt(kopf.laufendeNummer(), kopf.nanos());
     }
 
-    /** Ein Abonnent des Kerns: läuft nur, wenn jemand die Funde braucht (siehe {@link #bedarf}) */
+    /** A subscriber of the core: runs only when someone needs the finds (see {@link #bedarf}) */
     private static <P extends net.minecraft.network.protocol.Packet<?>> void abo(Class<P> typ, PaketPhase phase, String name,
                                                                                   com.shokiteufel.shokimod.paket.PaketAbonnent<? super P> abonnent) {
         PaketBus.abonnieren(typ, phase, name, (p, k) -> {
@@ -197,11 +197,11 @@ public final class KernAnschluss {
     }
 
     static void anmelden() {
-        abo(ClientboundOpenScreenPacket.class, PaketPhase.VOR, "Kern Menue auf",
+        abo(ClientboundOpenScreenPacket.class, PaketPhase.VOR, "Core menu open",
                 (p, k) -> bei(k, new Ereignis.MenueAuf(k.laufendeNummer(), p.getContainerId(), p.getTitle().getString())));
-        abo(ClientboundContainerClosePacket.class, PaketPhase.VOR, "Kern Menue zu",
+        abo(ClientboundContainerClosePacket.class, PaketPhase.VOR, "Core menu closed",
                 (p, k) -> bei(k, new Ereignis.MenueZu(k.laufendeNummer(), p.getContainerId())));
-        abo(ServerboundContainerClosePacket.class, PaketPhase.VOR, "Kern Menue zu (eigen)",
+        abo(ServerboundContainerClosePacket.class, PaketPhase.VOR, "Core menu closed (own)",
                 (p, k) -> bei(k, new Ereignis.MenueZu(k.laufendeNummer(), p.getContainerId())));
         abo(ServerboundContainerClickPacket.class, PaketPhase.VOR, "Kern Klick", KernAnschluss::klick);
         abo(ServerboundChatCommandPacket.class, PaketPhase.VOR, "Kern Befehl",
@@ -214,11 +214,11 @@ public final class KernAnschluss {
         abo(ClientboundEntityEventPacket.class, PaketPhase.VOR, "Kern Mob-Tod", KernAnschluss::ereignis);
         abo(ClientboundAddEntityPacket.class, PaketPhase.VOR, "Kern Item-Entity", KernAnschluss::entitaet);
         abo(ClientboundTakeItemEntityPacket.class, PaketPhase.VOR, "Kern Aufsammeln", KernAnschluss::aufsammeln);
-        abo(ClientboundSetPlayerInventoryPacket.class, PaketPhase.VOR, "Kern Spielerinventar (nur gemeldet)", (p, k) -> {
-            // Hypixel nutzt dieses Paket in keinem Mitschnitt; seine Platznummern weichen von Container 0 ab, darum nicht verarbeitet
+        abo(ClientboundSetPlayerInventoryPacket.class, PaketPhase.VOR, "Core player inventory (only reported)", (p, k) -> {
+            // Hypixel does not use this packet in any recording; its slot numbers differ from container 0, therefore not processed
             if (!playerInventoryGemeldet) {
                 playerInventoryGemeldet = true;
-                ShokiMod.LOGGER.warn("[Kern] SetPlayerInventory gesehen (Platz {}), der Kern wertet es noch nicht aus", p.slot());
+                ShokiMod.LOGGER.warn("[Kern] SetPlayerInventory seen (slot {}), the core does not evaluate it yet", p.slot());
             }
         });
         PaketZustaende.chatHoeren((klartext, inhalt, kopf) -> {
@@ -235,16 +235,16 @@ public final class KernAnschluss {
         });
     }
 
-    // ------------------------------------------------------------------ Übersetzen
+    // ------------------------------------------------------------------ Translating
 
     static Stapel stapel(ItemStack s) {
         return stapel(s, true);
     }
 
     /**
-     * @param eigenesInventar ob der Stapel aus dem Inventar des Spielers kommt (Fenster 0). Nur dort ist seine Namensfarbe die Seltenheit:
-     *                        Ein Menü färbt Namen nach eigenem Geschmack, und die erste Farbe, die der Tracker merkte, stand dann für immer
-     *                        falsch im Kasten (Gold Ingot in Cyan, User 20.11.)
+     * @param eigenesInventar whether the stack comes from the player's inventory (window 0). Only there is its name color the rarity:
+     *                        A menu colors names to its own taste, and the first color the tracker remembered then stayed
+     *                        wrong in the box forever (Gold Ingot in cyan, user 20.11.)
      */
     static Stapel stapel(ItemStack s, boolean eigenesInventar) {
         if (s == null || s.isEmpty()) {
@@ -257,7 +257,7 @@ public final class KernAnschluss {
             if (eigenesInventar) {
                 ItemChanges.beobachte(id, s);
             }
-            // Pet Items erkennt der Kern an der letzten Zeile der Beschreibung ("LEGENDARY PET ITEM"); einmal je Kennung gelesen
+            // The core recognizes pet items by the last line of the description ("LEGENDARY PET ITEM"); read once per ID
             if (PetItems.lesenNoetig(id)) {
                 ItemLore lore = s.get(DataComponents.LORE);
                 if (lore != null && !lore.lines().isEmpty()) {
@@ -309,7 +309,7 @@ public final class KernAnschluss {
             return;
         }
         Entity tier = p.getEntity(client.level);
-        // Ein Spieler, ein Armorstand (Namensschild, Lebensbalken) oder eine unbekannte Entity lässt nichts fallen
+        // A player, an armor stand (name tag, health bar) or an unknown entity drops nothing
         if (tier instanceof LivingEntity && !(tier instanceof Player) && !(tier instanceof ArmorStand)) {
             bei(kopf, new Ereignis.MobTod(kopf.laufendeNummer(), tier.getId()));
         }

@@ -6,26 +6,26 @@ import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.BORDER_WIDTH;
 import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.DOOR_WIDTH;
 
 /**
- * Malt den Teil der Funny Map, der sich nur bei einer Änderung verändert - Untergrund, Rand, Räume und Türen - einmal in einen Pixelpuffer
- * (ARGB, 128 Punkte breit). Das Bild geht danach als Textur auf den Bildschirm: ein Zeichenaufruf statt bis zu 121 Flächen in jedem Bild.
- * Reine Rechnung ohne Minecraft, deshalb zu prüfen.
+ * Paints the part of the Funny Map that only changes on a change - background, border, rooms and doors - once into a pixel buffer
+ * (ARGB, 128 points wide). The image then goes to the screen as a texture: one draw call instead of up to 121 rectangles in every frame.
+ * Pure calculation without Minecraft, therefore testable.
  *
- * <p>Gemalt wird mit denselben Regeln wie vorher beim direkten Zeichnen: eine Fläche liegt über den vorigen (Alpha-Mischung), und die
- * Textur liegt danach über der Welt - das Ergebnis sieht aus wie die einzelnen Flächen.
+ * <p>Painting follows the same rules as before with direct drawing: a rectangle lies over the previous ones (alpha blending), and the
+ * texture then lies over the world - the result looks like the individual rectangles.
  */
 final class KartenMaler {
 
     static final int BREITE = KartenGeometrie.LEINWAND;
-    /** Mit der Zeile unter der Karte ("Show Extra Info Under Map") ist die Leinwand 140 Punkte hoch */
+    /** With the line below the map ("Show Extra Info Under Map") the canvas is 140 points high */
     static final int HOEHE_MAX = 140;
 
     private KartenMaler() {
     }
 
     /**
-     * @param px     {@code BREITE * HOEHE_MAX} Punkte, wird ganz neu beschrieben
-     * @param hoehe  128 oder 140, die Höhe der Leinwand (der Rest des Puffers bleibt durchsichtig)
-     * @param versch Verschiebung des Rasters auf der Leinwand
+     * @param px     {@code BREITE * HOEHE_MAX} points, gets completely overwritten
+     * @param hoehe  128 or 140, the height of the canvas (the rest of the buffer stays transparent)
+     * @param versch offset of the grid on the canvas
      */
     static void malen(int[] px, int hoehe, Raster raster, int[] versch, KartenEinstellungen e) {
         java.util.Arrays.fill(px, 0);
@@ -48,7 +48,7 @@ final class KartenMaler {
         }
     }
 
-    /** Eine Fläche von (x0, y0) bis ausschließlich (x1, y1) in den Puffer, auf die Leinwand beschnitten, gemischt mit dem, was schon dort liegt */
+    /** A rectangle from (x0, y0) up to but excluding (x1, y1) into the buffer, clipped to the canvas, blended with what is already there */
     static void flaeche(int[] px, int hoehe, int x0, int y0, int x1, int y1, int farbe) {
         int von = Math.max(0, x0);
         int bis = Math.min(BREITE, x1);
@@ -67,7 +67,7 @@ final class KartenMaler {
         }
     }
 
-    /** {@code oben} über {@code unten} (ARGB, nicht vormultipliziert) - dieselbe Mischung wie beim Zeichnen von Flächen übereinander */
+    /** {@code oben} over {@code unten} (ARGB, not premultiplied) - the same blending as when drawing rectangles on top of each other */
     static int ueber(int unten, int oben) {
         int ao = oben >>> 24;
         if (ao == 255) return oben;

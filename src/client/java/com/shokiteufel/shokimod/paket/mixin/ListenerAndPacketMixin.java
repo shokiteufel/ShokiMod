@@ -13,13 +13,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Die Stelle, an der das Spiel im Haupt-Thread ein Paket bearbeitet: {@code packet.handle(listener)} in
- * {@code PacketProcessor.ListenerAndPacket.handle()}. Meldet {@link PaketAbgriff#vor} unmittelbar davor und
- * {@link PaketAbgriff#nach} unmittelbar danach. Zusammen mit {@link PaketAbgriff} die einzige Datei, die je
- * Minecraft-Version anders sein kann.
+ * The spot where the game processes a packet on the main thread: {@code packet.handle(listener)} in
+ * {@code PacketProcessor.ListenerAndPacket.handle()}. Reports {@link PaketAbgriff#vor} immediately before and
+ * {@link PaketAbgriff#nach} immediately after. Together with {@link PaketAbgriff} the only file that can differ per
+ * Minecraft version.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}): Schlägt das Einhängen fehl, läuft der Rest der Mod
- * ohne Paket-Schicht weiter.
+ * <p>Not required ({@code shokimod-pakete.mixins.json}): if hooking in fails, the rest of the mod keeps running
+ * without the packet layer.
  */
 @Mixin(targets = "net.minecraft.network.PacketProcessor$ListenerAndPacket")
 public abstract class ListenerAndPacketMixin {

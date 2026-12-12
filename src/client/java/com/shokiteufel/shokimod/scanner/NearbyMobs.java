@@ -15,24 +15,24 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Die Mobs in der Nähe, zusammengefasst für die Anzeige.
+ * The mobs nearby, summarised for the display.
  *
- * Dieselbe Einteilung wie im Auswahlfenster: benannte Mobs nach ihrem bereinigten
- * Namen, namenlose nach Typ, Variante und Sichtbarkeit. Gleiche kommen als ein
- * Eintrag mit Anzahl - sonst stünden zwanzig Zeilen "Zombie" untereinander.
+ * The same grouping as in the selection window: named mobs by their cleaned
+ * name, unnamed ones by type, variant and visibility. Identical ones come as one
+ * entry with a count - otherwise there would be twenty "Zombie" lines below each other.
  */
 public final class NearbyMobs {
 
-    /** Neu gesucht wird höchstens zweimal je Sekunde; jeder Frame wäre Verschwendung */
+    /** A new search happens at most twice a second; every frame would be a waste */
     private static final long SCAN_INTERVAL_MILLIS = 500L;
 
     /**
-     * Ein gefundener Mob samt allem, was zum Aufnehmen in die eigene Liste nötig ist.
+     * A found mob together with everything needed to add it to your own list.
      *
-     * @param pattern    Suchname bei benannten Mobs, sonst leer
-     * @param typeId     Entity-Typ bei namenlosen, sonst leer
-     * @param count      wie viele davon in Reichweite sind
-     * @param distance   Entfernung zum nächsten
+     * @param pattern    search name for named mobs, otherwise empty
+     * @param typeId     entity type for unnamed ones, otherwise empty
+     * @param count      how many of them are in range
+     * @param distance   distance to the nearest one
      */
     public record Entry(String label, String pattern, String typeId, String variant,
                         boolean invisible, int count, double distance) {
@@ -41,14 +41,14 @@ public final class NearbyMobs {
             return !pattern.isEmpty();
         }
 
-        /** Baut daraus den Eintrag für die eigene Liste */
+        /** Builds the entry for your own list from it */
         public CustomMob toCustomMob() {
             return isNamed()
                     ? CustomMob.byName(pattern, CustomMob.DEFAULT_COLOR)
                     : CustomMob.byType(typeId, label, invisible, variant, CustomMob.DEFAULT_COLOR);
         }
 
-        /** Ist dieser Eintrag der eigenen Liste derselbe Mob? */
+        /** Is this entry of your own list the same mob? */
         public boolean matches(CustomMob mob) {
             return isNamed()
                     ? mob.isNameMode() && mob.pattern.equalsIgnoreCase(pattern)
@@ -56,7 +56,7 @@ public final class NearbyMobs {
                             && variant.equalsIgnoreCase(mob.variant);
         }
 
-        /** Steht der schon in der eigenen Liste? */
+        /** Is it already in your own list? */
         public boolean alreadyAdded() {
             for (CustomMob mob : ModConfig.INSTANCE.mobVisuals.customTargets) {
                 if (matches(mob)) return true;
@@ -79,7 +79,7 @@ public final class NearbyMobs {
         return cached;
     }
 
-    /** Nur die benannten oder nur die namenlosen */
+    /** Only the named ones or only the unnamed ones */
     public static List<Entry> entries(boolean named) {
         return entries().stream().filter(e -> e.isNamed() == named).toList();
     }
@@ -88,8 +88,8 @@ public final class NearbyMobs {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return List.of();
 
-        // Der unter /shoki eingestellte Radius, ungekürzt. Bezahlbar ist das, weil der
-        // Kasten gepuffert wird - gesucht wird zweimal je Sekunde, nicht in jedem Bild
+        // The radius set under /shoki, uncut. This is affordable because the
+        // box is buffered - the search runs twice a second, not in every frame
         double reach = ModConfig.INSTANCE.mobVisuals.pickRadiusBlocks();
         double reachSqr = reach * reach;
         Map<String, Entry> merged = new LinkedHashMap<>();
@@ -109,7 +109,7 @@ public final class NearbyMobs {
                 key = "name|" + pattern;
                 fresh = new Entry(pattern, pattern, "", "", false, 1, distance);
             } else {
-                // Namenlose nach Typ. Spieler und leere Namensschild-Ständer sind keine Mobs
+                // Unnamed ones by type. Players and empty name tag armour stands are not mobs
                 if (entity instanceof Player) continue;
                 if (entity instanceof ArmorStand stand && stand.isMarker()) continue;
 
@@ -117,8 +117,8 @@ public final class NearbyMobs {
                 boolean invisible = entity.isInvisible();
                 String typeId = entity.getType().getDescriptionId();
 
-                // ShokiMod kennt manche dieser Mobs beim Namen - dann den nehmen,
-                // statt dreimal "Tropical Fish" anzuzeigen
+                // ShokiMod knows some of these mobs by name - then use it,
+                // instead of showing "Tropical Fish" three times
                 String known = EntityHighlightManager.describe(entity);
                 String label = known != null
                         ? known

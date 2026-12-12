@@ -3,24 +3,24 @@ package com.shokiteufel.shokimod.verkehr;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Die Einordnung der Pakete, die der Paket-Bus jedem Paket mitgibt: gehört es zum eigenen Spieler, zu anderen, zu beiden oder zu keinem
- * ({@link Einordnung})? Die Regeln stecken im {@code Klassifizierer}.
+ * The classification of packets that the packet bus attaches to every packet: does it belong to your own player, to others, to both or to neither
+ * ({@link Einordnung})? The rules live in the {@code Klassifizierer}.
  *
- * Die Schnittstelle gibt es, damit Tests eine Attrappe einsetzen können, die aufschreibt, wann gelernt und eingeordnet wird.
+ * The interface exists so that tests can plug in a dummy that records when learning and classifying happen.
  */
 public interface Auswertung {
 
     /**
-     * Ordnet ein <b>vom Server kommendes</b> Paket in eigen, fremd, gemischt oder Welt ein (siehe {@link Einordnung}). Wird vom
-     * Paket-Bus im Haupt-Thread aufgerufen, in genau der Reihenfolge, in der das Spiel die Pakete bearbeitet. {@code kontext}
-     * ist dabei der Zustand des Busses (eigene ID und UUID, so gelernt, wie die Pakete in dieser Reihenfolge ankommen).
+     * Classifies a packet <b>coming from the server</b> as own, other, mixed or world (see {@link Einordnung}). It is called by the
+     * packet bus on the main thread, in exactly the order in which the game processes the packets. {@code kontext}
+     * is the state of the bus (own ID and UUID, learned in the way the packets arrive in this order).
      */
     Einordnung einordnen(Packet<?> paket, Kontext kontext);
 
     /**
-     * Lernt aus einem vom Server kommenden Paket den Kontext (die eigene Entity-ID aus dem Login-Paket, die eigene UUID aus der
-     * Spielerliste), ohne es einzuordnen. Der Paket-Bus ruft das für <b>jedes</b> eingehende Paket auf, auch wenn niemand es
-     * abonniert hat, damit der Kontext bei einem späteren Abonnenten stimmt.
+     * Learns the context from a packet coming from the server (the own entity ID from the login packet, the own UUID from the
+     * player list), without classifying it. The packet bus calls this for <b>every</b> incoming packet, even if nobody has
+     * subscribed to it, so that the context is right for a later subscriber.
      */
     void lernen(Packet<?> paket, Kontext kontext);
 }

@@ -10,22 +10,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Eingabefelder der Einstellungen, die ihren Text ganz zeigen.
+ * Input fields of the settings that show their text completely.
  *
- * MoulConfig gibt dem Zahlenfeld neben einem Schieberegler fest 20 Pixel Breite (und dem
- * Textfeld 80). Abzüglich des Rands bleiben beim Zahlenfeld zwei Zeichen: Aus "0.4" wurde
- * "0." zu sehen. Breiter wird das Feld dort nur, solange man tippt.
+ * MoulConfig gives the number field next to a slider a fixed width of 20 pixels (and the
+ * text field 80). Minus the padding, two characters remain in the number field: of "0.4" one got
+ * to see "0.". The field only becomes wider there while one is typing.
  *
- * Hier wächst jedes Feld immer so weit, dass sein Text hineinpasst - nie schmaler als vorher,
- * und nur bis zu einer Grenze, damit es nicht in die Beschreibung daneben ragt. Was dann noch
- * nicht passt, scrollt wie bisher.
+ * Here every field always grows far enough for its text to fit - never narrower than before,
+ * and only up to a limit, so that it does not protrude into the description next to it. What then still
+ * does not fit scrolls as before.
  */
 @Mixin(TextFieldComponent.class)
 public abstract class TextFieldFitMixin {
 
-    /** Breiter als das (in GUI-Pixeln) wird ein Feld nicht, solange es nicht schon breiter ist */
+    /** A field does not get wider than this (in GUI pixels), as long as it is not already wider */
     private static final int MAX_FIT = 88;
-    /** Rand links und rechts, wie ihn das Feld selbst beim Tippen rechnet */
+    /** Padding left and right, as the field itself calculates it while typing */
     private static final int PADDING = 10;
 
     @Inject(method = "getWidth()I", at = @At("RETURN"), cancellable = true, require = 0)

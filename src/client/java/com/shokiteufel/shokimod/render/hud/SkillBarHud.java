@@ -13,38 +13,38 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Der Balken zum Fortschritt der Fähigkeit.
+ * The bar for the skill's progress.
  *
- * Herkunft der Idee: SkyHanni ("Skill Progress > Progress Bar"): Ein Balken, der sich mit dem Fortschritt zur nächsten Stufe füllt, in einer
- * einstellbaren Farbe oder im Regenbogen (Chroma), mit einstellbarer Breite und Höhe. Mit "Overflow > Progress bar" zeigt er den Fortschritt
- * zur nächsten Stufe über der Obergrenze. Er steht nur da, solange auch die Zeile darüber ({@link SkillProgressHud}) da ist; im HUD-Editor
- * immer, mit einem halbvollen Balken.
+ * Origin of the idea: SkyHanni ("Skill Progress > Progress Bar"): a bar that fills with the progress towards the next level, in an
+ * adjustable color or in rainbow (Chroma), with adjustable width and height. With "Overflow > Progress bar" it shows the progress
+ * towards the next level above the cap. It is only shown while the line above it ({@link SkillProgressHud}) is there as well; in the HUD editor
+ * always, with a half-full bar.
  *
- * Er ist ein Kasten des HUD-Editors wie die anderen (Lage und Größe), nur dass er seine Fläche selbst zeichnet; der Untergrund-Regler
- * gilt hier nicht. Der Regenbogen läuft mit dem Tick (SafariHud baut den Kasten dann mit jedem Tick neu), nicht mit der Uhr im Zeichnen: Das
- * Zeichnen liest nur fertige Zahlen.
+ * It is a box of the HUD editor like the others (position and size), except that it draws its area itself; the background slider
+ * does not apply here. The rainbow moves with the tick (SafariHud then rebuilds the box with every tick), not with the clock during drawing: the
+ * drawing only reads finished numbers.
  */
 public final class SkillBarHud {
 
-    /** Der Rand um den Balken und der leere Teil dahinter */
+    /** The border around the bar and the empty part behind it */
     private static final int FRAME = 0xFF000000;
     private static final int EMPTY = 0xFF3A3A3A;
-    /** So viele Stücke hat ein Balken im Regenbogen (je Stück ein Farbton) - nicht je Bildpunkt, das wären bis tausend Aufrufe je Bild */
+    /** A rainbow bar has this many pieces (one hue per piece) - not one per pixel, that would be up to a thousand calls per frame */
     static final int CHROMA_SEGMENTS = 48;
-    /** Ein voller Lauf durch den Regenbogen dauert so viele Ticks (sechs Sekunden) */
+    /** One full pass through the rainbow takes this many ticks (six seconds) */
     static final int CHROMA_PERIOD_TICKS = 120;
 
     private SkillBarHud() {
     }
 
-    /** Soll der Balken jetzt gezeichnet werden? Die Zeile darüber muss da sein und der Balken eingeschaltet */
+    /** Should the bar be drawn now? The line above it must be there and the bar switched on */
     public static boolean shownNow() {
         ModConfig c = ModConfig.INSTANCE;
         if (!c.skillProgress.enabled || !c.skillProgress.bar.enabled) return false;
         return SkillProgressHud.hasContent(System.currentTimeMillis()) || HudEditorScreen.isOpen();
     }
 
-    /** Der Anteil, den der Balken zeigt: im Editor ohne gelesenen Stand die Hälfte */
+    /** The share the bar shows: in the editor without a read value, half */
     static double fraction() {
         SkillProgressCategory c = ModConfig.INSTANCE.skillProgress;
         Skill skill = SkillProgress.activeSkill();
@@ -53,7 +53,7 @@ public final class SkillBarHud {
         return SkillProgress.barFraction(info, c.overflow.inProgressBar);
     }
 
-    /** Die Farbe eines Stücks des Regenbogens: der Farbton läuft über die Breite und mit den Ticks */
+    /** The color of a piece of the rainbow: the hue runs across the width and with the ticks */
     static int chromaColour(int segment, int segments, long tick) {
         float hue = ((float) segment / segments + (tick % CHROMA_PERIOD_TICKS) / (float) CHROMA_PERIOD_TICKS) % 1.0f;
         return 0xFF000000 | (java.awt.Color.HSBtoRGB(hue, 0.85f, 1.0f) & 0xFFFFFF);
@@ -70,14 +70,14 @@ public final class SkillBarHud {
         return new BarPanel(fraction(), bar.width, bar.height, 0xFF000000 | ColourText.rgb(bar.colour, 0xFF0000), palette);
     }
 
-    /** Ein Kasten, der keine Zeilen hat, sondern einen Balken: er misst und zeichnet sich selbst */
+    /** A box that has no lines but a bar: it measures and draws itself */
     private static final class BarPanel extends HudPanel {
 
         private final double fraction;
         private final int barWidth;
         private final int barHeight;
         private final int colour;
-        /** Die Farben der Stücke im Regenbogen, oder null für eine feste Farbe */
+        /** The colors of the pieces in the rainbow, or null for a fixed color */
         private final int[] palette;
 
         BarPanel(double fraction, int barWidth, int barHeight, int colour, int[] palette) {
@@ -117,7 +117,7 @@ public final class SkillBarHud {
             int right = left + barWidth;
             int bottom = top + barHeight;
             graphics.fill(left, top, right, bottom, FRAME);
-            // Der Rand ist einen Bildpunkt breit; bei einem sehr flachen Balken bleibt trotzdem etwas zum Füllen
+            // The border is one pixel wide; with a very flat bar there is still something left to fill
             int inLeft = left + 1;
             int inTop = top + 1;
             int inRight = right - 1;

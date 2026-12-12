@@ -40,7 +40,7 @@ public final class SafariExtras {
 
     // Thresholds for the Mound check. All match the values measured by crittermod
     private static final double MOUND_RANGE_SQR = 4096.0;   // 64 blocks
-    /** Der Cavern liegt unter Tage. Alles darüber ist kein Hügel */
+    /** The Cavern lies underground. Everything above it is not a mound */
     private static final double MOUND_MAX_Y = 65.0;
     private static final double MOUND_MIN_WIDTH = 0.35;
     private static final double MOUND_MAX_WIDTH = 1.1;
@@ -48,10 +48,10 @@ public final class SafariExtras {
     private static final double MOUND_MAX_HEIGHT = 0.95;
     private static final double MOUND_HEIGHT_SLACK = 0.1;
     private static final double BLOCK_CENTRE_TOLERANCE = 0.05;
-    // Ein Mob gilt als "in dieser Box", wenn er fast genau darin steht
+    // A mob counts as "in this box" if it stands almost exactly inside it
     private static final double INSIDE_RADIUS = 0.35;
     private static final double INSIDE_HEIGHT = 1.0;
-    /** Jeden Frame alle Entities durchzugehen wäre Verschwendung */
+    /** Going through all entities every frame would be a waste */
     private static final long MOUND_CACHE_MILLIS = 500L;
 
     private SafariExtras() {
@@ -66,15 +66,15 @@ public final class SafariExtras {
     }
 
     /**
-     * Noch stehende Wände. Geladene Position mit einem Block darin gilt als intakt;
-     * zerschlagene Wände sind Luft und fallen damit von selbst heraus.
+     * Walls still standing. A loaded position with a block in it counts as intact;
+     * smashed walls are air and therefore drop out on their own.
      */
     public static List<BlockPos> intactWalls(Minecraft client) {
         List<BlockPos> out = new ArrayList<>();
         if (client.level == null || client.player == null) return out;
 
-        // Standardmäßig nur die Wände des Bioms zeigen, in dem man gerade steht.
-        // Ohne das leuchten die Icy-Wände auch im Cavern durch die Wand hindurch.
+        // By default only show the walls of the biome you are currently standing in.
+        // Without that the Icy walls would also glow through the wall in the Cavern.
         boolean lock = ModConfig.INSTANCE.safari.safariBiomeOnly;
         BlockPos player = client.player.blockPosition();
 
@@ -97,16 +97,16 @@ public final class SafariExtras {
     }
 
     /**
-     * Rockmite Mounds rein geometrisch.
+     * Rockmite Mounds purely geometrically.
      *
-     * Hypixel legt über jeden anklickbaren Critter eine unsichtbare Interaction-Box.
-     * Ein Hügel ist eine solche Box, in der kein Mob steckt. Dadurch braucht es
-     * weder einen Namen noch eine bestimmte Textur.
+     * Hypixel places an invisible interaction box over every clickable critter.
+     * A mound is such a box with no mob inside. This way neither
+     * a name nor a particular texture is needed.
      */
     private static List<BlockPos> cachedMounds = new ArrayList<>();
     private static long cachedMoundsAt = 0L;
 
-    /** Ergebnis aus dem Zwischenspeicher, höchstens alle halbe Sekunde neu gesucht */
+    /** Result from the cache, searched anew at most every half second */
     public static List<BlockPos> mounds(Minecraft client) {
         long now = System.currentTimeMillis();
         if (now - cachedMoundsAt < MOUND_CACHE_MILLIS) return cachedMounds;
@@ -119,7 +119,7 @@ public final class SafariExtras {
         List<BlockPos> out = new ArrayList<>();
         if (client.level == null || client.player == null) return out;
 
-        // Hügel gibt es nur im Cavern. Mit aktiver Sperre auch nur dort zeigen
+        // Mounds exist only in the Cavern. With the lock active, also show them only there
         if (ModConfig.INSTANCE.safari.safariBiomeOnly
                 && !EntityHighlightManager.inSafariCavern(client.player.blockPosition())) {
             return out;
@@ -149,14 +149,14 @@ public final class SafariExtras {
         return out;
     }
 
-    /** Größenband eines Hügels. Breiter als hoch, und beides in engen Grenzen */
+    /** Size band of a mound. Wider than tall, and both within tight limits */
     private static boolean inBand(double width, double height) {
         return width >= MOUND_MIN_WIDTH && width <= MOUND_MAX_WIDTH
                 && height >= MOUND_MIN_HEIGHT && height <= MOUND_MAX_HEIGHT
                 && height <= width + MOUND_HEIGHT_SLACK;
     }
 
-    /** Hügel sitzen exakt auf Blockmitte, Mobs stehen irgendwo */
+    /** Mounds sit exactly on the block center, mobs stand anywhere */
     private static boolean isBlockCentred(Entity entity) {
         return offsetFromCentre(entity.getX()) < BLOCK_CENTRE_TOLERANCE
                 && offsetFromCentre(entity.getZ()) < BLOCK_CENTRE_TOLERANCE;
@@ -166,7 +166,7 @@ public final class SafariExtras {
         return Math.abs(value - (Math.floor(value) + 0.5));
     }
 
-    /** Alles, was ein echter Mob sein kann - Deko- und Hilfs-Entities zählen nicht */
+    /** Everything that can be a real mob - decoration and helper entities do not count */
     private static boolean isCreature(Entity entity) {
         EntityType<?> type = entity.getType();
         return type != EntityTypes.ARMOR_STAND
@@ -179,10 +179,10 @@ public final class SafariExtras {
     }
 
     /**
-     * Steckt in dieser Box ein Mob? Dann ist es dessen Trefferbox und kein Hügel.
+     * Is there a mob in this box? Then it is its hitbox and not a mound.
      *
-     * Verglichen wird der Standpunkt, nicht die Überschneidung der Boxen - ein Mob, der
-     * nur zufällig neben einem Hügel steht, soll ihn nicht verschwinden lassen.
+     * The position is compared, not the overlap of the boxes - a mob that merely
+     * happens to stand next to a mound should not make it disappear.
      */
     private static boolean wrapsACreature(Entity box, List<Entity> creatures) {
         for (Entity creature : creatures) {

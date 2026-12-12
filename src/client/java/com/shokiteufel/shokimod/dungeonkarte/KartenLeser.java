@@ -1,12 +1,12 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Liest die Karte, die Hypixel dem Spieler in den Hotbar-Platz 9 legt (128 x 128 Farbnummern): welcher Raum wie weit ist.
- * Hypixel zeigt dort nur, was ein Spieler der Gruppe schon gesehen hat - die Räume selbst kennt die Funny Map aus dem Welt-Scan,
- * von der Karte kommt der Zustand (entdeckt, gesperrt, geräumt, fertig, fehlgeschlagen).
+ * Reads the map that Hypixel puts into the player's hotbar slot 9 (128 x 128 color numbers): how far along each room is.
+ * Hypixel only shows there what a player of the party has already seen - the Funny Map knows the rooms themselves from the world scan,
+ * from the map comes the state (discovered, locked, cleared, done, failed).
  *
- * Aufbau der Karte: 6 x 6 Räume zu je 16 oder 18 Pixeln, dazwischen Türen von 4 Pixeln. Wo sie beginnt, hängt vom Stockwerk ab; die
- * Eingangsreihe (Farbe 30, mindestens 16 Pixel am Stück) legt Große und Anfang fest. Die Rechnung folgt NoammAddons (CC0).
+ * Structure of the map: 6 x 6 rooms of 16 or 18 pixels each, with doors of 4 pixels between them. Where it starts depends on the floor; the
+ * entrance row (color 30, at least 16 pixels in a row) determines the size and the start. The calculation follows NoammAddons (CC0).
  */
 public final class KartenLeser {
 
@@ -16,28 +16,28 @@ public final class KartenLeser {
     private KartenLeser() {
     }
 
-    /** Anfang des Rasters in der Karte (Pixel) und Kantenlänge eines Raums (16 oder 18) */
+    /** Start of the grid in the map (pixels) and edge length of a room (16 or 18) */
     public record Kalibrierung(int startX, int startY, int raumGroesse) {
         int halbRaum() {
             return raumGroesse / 2;
         }
 
-        /** Abstand von Mitte zu Mitte zweier benachbarter Rasterplätze */
+        /** Distance from center to center of two neighbouring grid slots */
         int halbKachel() {
             return halbRaum() + 2;
         }
     }
 
-    /** Was an einem Rasterplatz der Karte steht. {@code art} ist null, wo die Karte nichts zeigt */
+    /** What is at a grid slot of the map. {@code art} is null where the map shows nothing */
     public record Zelle(Kachel.Art art, RaumTyp typ, TuerTyp tuer, Zustand zustand) {
         static final Zelle LEER = new Zelle(null, null, null, Zustand.UNENTDECKT);
     }
 
     /**
-     * Die Lage des Rasters in der Karte.
+     * The position of the grid in the map.
      *
-     * @param stockwerk 0 (Eingang) bis 7, oder null, wenn unbekannt
-     * @return null, solange die Eingangsreihe noch nicht zu sehen ist
+     * @param stockwerk 0 (entrance) to 7, or null if unknown
+     * @return null as long as the entrance row cannot be seen yet
      */
     public static Kalibrierung kalibriere(byte[] farben, Integer stockwerk) {
         if (farben == null || farben.length < BREITE * BREITE) return null;
@@ -83,7 +83,7 @@ public final class KartenLeser {
         return new Kalibrierung(sx, sy, groesse);
     }
 
-    /** Alle 121 Rasterplätze (Zeile mal 11 plus Spalte) aus der Karte */
+    /** All 121 grid slots (row times 11 plus column) from the map */
     public static Zelle[] lesen(byte[] farben, Kalibrierung k) {
         Zelle[] aus = new Zelle[121];
         java.util.Arrays.fill(aus, Zelle.LEER);

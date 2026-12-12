@@ -4,14 +4,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Die neutralen Ereignisse, aus denen der {@link Kern} seinen Zustand baut. Der Adapter ({@code KernAnschluss}) übersetzt Minecraft-Pakete
- * hierhin; Aufnahmen und Tests füttern den Kern mit denselben Ereignissen. Jedes Ereignis trägt die laufende Paketnummer des Bus.
+ * The neutral events from which the {@link Kern} builds its state. The adapter ({@code KernAnschluss}) translates Minecraft packets
+ * into these; recordings and tests feed the core with the same events. Each event carries the running packet number of the bus.
  */
 public sealed interface Ereignis {
 
     long nr();
 
-    /** Kurzform eines Stapels in der Vorhersage eines eigenen Klicks: nur Vanilla-Item und Menge. */
+    /** Short form of a stack in the prediction of one's own click: only vanilla item and amount. */
     record Kurz(String vanilla, int menge) {
         public static final Kurz LEER = new Kurz(null, 0);
 
@@ -20,53 +20,53 @@ public sealed interface Ereignis {
         }
     }
 
-    /** Ein neues Menü ist aufgegangen (der Server hat es geöffnet). */
+    /** A new menu has opened (the server opened it). */
     record MenueAuf(long nr, int container, String titel) implements Ereignis {
     }
 
-    /** Das Menü ist zu (Server oder eigene Taste). */
+    /** The menu is closed (server or own key). */
     record MenueZu(long nr, int container) implements Ereignis {
     }
 
-    /** Ein einzelner Platz wurde gesetzt (Container 0 = Spielerinventar, sonst das offene Menü). */
+    /** A single slot was set (container 0 = player inventory, otherwise the open menu). */
     record Platz(long nr, int container, int platz, Stapel stapel) implements Ereignis {
     }
 
-    /** Der komplette Inhalt eines Containers. */
+    /** The complete contents of a container. */
     record Inhalt(long nr, int container, List<Stapel> stapel) implements Ereignis {
     }
 
     /**
-     * Ein eigener Klick.
+     * An own click.
      *
-     * @param art       {@code PICKUP}, {@code QUICK_MOVE}, {@code THROW} ... (Name der Eingabeart)
-     * @param geaendert die Plätze, die der Client selbst vorhergesagt hat, mit ihrem neuen Inhalt
-     * @param cursor    der vorhergesagte Cursor nach dem Klick
+     * @param art       {@code PICKUP}, {@code QUICK_MOVE}, {@code THROW} ... (name of the input type)
+     * @param geaendert the slots the client itself predicted, with their new contents
+     * @param cursor    the predicted cursor after the click
      */
     record Klick(long nr, int container, int platz, String art, Map<Integer, Kurz> geaendert, Kurz cursor) implements Ereignis {
     }
 
-    /** Ein eigener Befehl ({@code /gfs}, {@code /pickupstash} ...): kann Items vom Server holen, wie ein Klick. */
+    /** An own command ({@code /gfs}, {@code /pickupstash} ...): can fetch items from the server, like a click. */
     record Befehl(long nr) implements Ereignis {
     }
 
-    /** Ein Mob ist gestorben (kein Spieler, Armorstand oder Item). */
+    /** A mob has died (not a player, armor stand or item). */
     record MobTod(long nr, int entity) implements Ereignis {
     }
 
-    /** Ein Item-Entity ist aufgetaucht. */
+    /** An item entity has appeared. */
     record ItemEntity(long nr, int entity) implements Ereignis {
     }
 
-    /** Der eigene Spieler hat ein Item-Entity aufgesammelt. */
+    /** Your own player has picked up an item entity. */
     record Aufsammeln(long nr, int itemEntity) implements Ereignis {
     }
 
-    /** Eine Chatzeile (Klartext, ohne Aktionsleiste). */
+    /** A chat line (plain text, without the action bar). */
     record Chat(long nr, String klartext) implements Ereignis {
     }
 
-    /** Neue Welt: der Zustand fängt von vorn an (Login, Weltwechsel). */
+    /** New world: the state starts from scratch (login, world change). */
     record Welt(long nr) implements Ereignis {
     }
 }

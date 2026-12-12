@@ -5,15 +5,15 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.CrystalMap;
 
 /**
- * Der Kasten mit der Karte der Crystal Hollows (Mining > Map > Show map). Er steht in den Crystal Hollows, im HUD-Editor ({@code /shoki hud}) immer - mit ein paar Orten als Beispiel,
- * solange man nicht dort ist. Was die Karte zeigt, steht in {@link CrystalMapPanel}; die Orte stammen aus {@link CrystalMap}.
+ * The panel with the map of the Crystal Hollows (Mining > Map > Show map). It is there in the Crystal Hollows, in the HUD editor ({@code /shoki hud}) always - with a few locations as an example
+ * while you are not there. What the map shows is in {@link CrystalMapPanel}; the locations come from {@link CrystalMap}.
  */
 public final class CrystalMapHud {
 
     private CrystalMapHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.mining.map.showMap) return false;
         return HudEditorScreen.isOpen() || CrystalMap.inHollows();

@@ -9,13 +9,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import java.util.List;
 
 /**
- * Die Zahlen der Abklingzeit (Misc > Hotbar cooldowns) auf den Plätzen der Schnellzugriffsleiste, siehe {@link HotbarCooldown}.
+ * The cooldown numbers (Misc > Hotbar cooldowns) on the slots of the hotbar, see {@link HotbarCooldown}.
  *
- * Gerechnet wird nichts im Bild: Texte, Farben und Breiten baut der Tick ({@link HotbarCooldown#shown()}), das Bild liest sie und zeichnet.
+ * Nothing is calculated in the frame: the tick builds texts, colors and widths ({@link HotbarCooldown#shown()}), the frame reads them and draws.
  *
- * Die Plätze liegen, wie das Spiel sie zeichnet: die Leiste ist 182 breit und sitzt mittig, das Item des Platzes {@code i} steht bei
- * {@code Breite / 2 - 90 + i * 20 + 2} und 19 über dem unteren Rand, 16 mal 16 groß. Die Zahl liegt mittig darauf. Hat ein Item zwei
- * Zähler (zwei Fähigkeiten), stehen sie untereinander, kleiner.
+ * The slots are where the game draws them: the bar is 182 wide and sits centered, the item of slot {@code i} is at
+ * {@code Breite / 2 - 90 + i * 20 + 2} and 19 above the bottom edge, 16 by 16 in size. The number is centered on it. If an item has two
+ * counters (two abilities), they are stacked, smaller.
  */
 public final class HotbarCooldownHud {
 
@@ -25,12 +25,12 @@ public final class HotbarCooldownHud {
     private HotbarCooldownHud() {
     }
 
-    /** Ein Aufruf je Bild: ohne laufenden Zähler ist die Liste leer und es bleibt bei einem Blick darauf */
+    /** One call per frame: without a running counter the list is empty and it stays at one look at it */
     public static void render(GuiGraphicsExtractor graphics) {
         List<HotbarCooldown.Shown> list = HotbarCooldown.shown();
         if (list.isEmpty()) return;
         Minecraft client = Minecraft.getInstance();
-        // Bei offenem Fenster liegt die Leiste hinter ihm
+        // With a window open the bar lies behind it
         if (client.gui.screen() != null) return;
         int left = graphics.guiWidth() / 2 - 90 + 2;
         int top = graphics.guiHeight() - 19;
@@ -42,7 +42,7 @@ public final class HotbarCooldownHud {
         float block = rows.size() * font.lineHeight * scale;
         for (int i = 0; i < rows.size(); i++) {
             HotbarCooldown.Row row = rows.get(i);
-            // Eine lange Zahl ("120") bleibt auf dem Platz: schmaler, statt über die Nachbarn zu ragen
+            // A long number ("120") stays on the slot: narrower, instead of sticking out over the neighbors
             float s = row.width() * scale > 16f ? 16f / row.width() : scale;
             graphics.pose().pushMatrix();
             graphics.pose().translate(x + 8f, y + 8f - block / 2f + i * font.lineHeight * scale);

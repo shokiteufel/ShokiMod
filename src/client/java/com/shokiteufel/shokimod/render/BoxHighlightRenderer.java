@@ -11,15 +11,15 @@ import net.minecraft.world.phys.Vec3;
 import java.util.Map;
 
 /**
- * Die zweite Hervorhebung: ein Kasten um den Mob statt eines Umrisses.
+ * The second kind of highlight: a box around the mob instead of an outline.
  *
- * Der Glow braucht einen sichtbaren Körper und färbt nur dessen Kanten; der
- * Kasten zeichnet die Trefferbox und ist auch bei unsichtbaren oder winzigen
- * Mobs zu sehen. Beide dürfen zugleich an sein.
+ * The Glow needs a visible body and only colors its edges; the
+ * box draws the hitbox and can also be seen on invisible or tiny
+ * mobs. Both may be on at the same time.
  *
- * Wer den Kasten bekommt, entscheidet der Tick (EntityHighlightManager); hier
- * wird nur gezeichnet. Die Box wird um den Bildanteil verschoben, den der Mob
- * seit dem letzten Tick zurückgelegt hat - sonst hinkt sie ihm hinterher.
+ * Who gets the box is decided by the tick (EntityHighlightManager); this
+ * only draws. The box is shifted by the fraction of a frame the mob has moved
+ * since the last tick - otherwise it lags behind it.
  */
 public final class BoxHighlightRenderer {
 

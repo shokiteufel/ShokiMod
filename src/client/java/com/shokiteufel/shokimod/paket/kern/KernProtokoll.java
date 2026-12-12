@@ -10,12 +10,12 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Das Protokoll des Kerns: jede Entscheidung mit ihrem Beleg (JSON je Zeile) und jeder Fund, den der Profit-Tracker bekommen hat.
+ * The core's log: every decision with its evidence (one JSON per line) and every find that the profit tracker received.
  *
- * <p>Zeilen: {@code {"q":"kern","art":"zugang",...}} und {@code "abgang"} für das, was der Kern aus den Paketen liest,
- * {@code {"q":"fund",...}} für jeden Fund, der an den Profit-Tracker ging (Inventar, Sack, Leiche, Shard), und beim Trennen eine
- * Summenzeile. Damit lässt sich nach einer Sitzung prüfen, warum etwas gezählt wurde oder fehlte. Keine Minecraft-Typen. Nur auf dem
- * Haupt-Thread benutzen; ein Fehler beim Schreiben schaltet die Datei ab, nie das Spiel.
+ * <p>Lines: {@code {"q":"kern","art":"zugang",...}} and {@code "abgang"} for what the core reads from the packets,
+ * {@code {"q":"fund",...}} for every find that went to the profit tracker (inventory, sack, corpse, shard), and on disconnect a
+ * totals line. This makes it possible to check after a session why something was counted or was missing. No Minecraft types. Use only on the
+ * main thread; an error while writing switches off the file, never the game.
  */
 public final class KernProtokoll {
     private static BufferedWriter out;
@@ -28,7 +28,7 @@ public final class KernProtokoll {
     private KernProtokoll() {
     }
 
-    /** Öffnet die Datei (anhängend). Ohne Aufruf bleibt alles aus. */
+    /** Opens the file (appending). Without this call everything stays off. */
     public static void init(Path datei) {
         schliessen();
         try {
@@ -50,9 +50,9 @@ public final class KernProtokoll {
     }
 
     /**
-     * Ein Wechsel der Rüstung am Körper (Slots 5 bis 8 des Spielerinventars), den der Kern nicht erklären muss: Wer beim Angeln dauernd
-     * zwischen zwei Sets tauscht, erzeugte 63.000 von 65.000 Zeilen einer Aufnahme (Schiggy, 09.11., Magma Lord gegen Sorrow, 17.000 Wechsel).
-     * Solche Wechsel werden nur gezählt, nicht einzeln geschrieben; die Zahl steht in der Summe ("rüstungswechsel").
+     * A change of the worn armor (slots 5 to 8 of the player inventory) that the core does not need to explain: someone who constantly
+     * switches between two sets while fishing produced 63,000 of 65,000 lines of a recording (Schiggy, 09.11., Magma Lord vs. Sorrow, 17,000 changes).
+     * Such changes are only counted, not written individually; the number is in the totals ("rüstungswechsel").
      */
     private static boolean ruestungsRauschen(int container, int platz, Kern.Ursache u) {
         return container == 0 && Kern.AUSRUESTUNGS_PLAETZE.contains(platz)
@@ -61,7 +61,7 @@ public final class KernProtokoll {
 
     private static long ruestungsWechsel;
 
-    /** Ein Zugang des Kerns. */
+    /** A gain of the core. */
     public static void neu(Kern.Zugang z) {
         if (aus) {
             return;
@@ -77,7 +77,7 @@ public final class KernProtokoll {
                 + ",\"beleg\":" + text(z.beleg()) + "}");
     }
 
-    /** Ein Abgang des Kerns. */
+    /** A loss of the core. */
     public static void neu(Kern.Abgang a) {
         if (aus) {
             return;
@@ -92,7 +92,7 @@ public final class KernProtokoll {
                 + ",\"beleg\":" + text(a.beleg()) + "}");
     }
 
-    /** Ein Fund, der an den Profit-Tracker ging. */
+    /** A find that went to the profit tracker. */
     public static void fund(Map<String, Integer> funde, String quelle) {
         if (aus || funde == null) {
             return;
@@ -105,8 +105,8 @@ public final class KernProtokoll {
     }
 
     /**
-     * Ein Chat-Beleg: Drop-Zeile (gepaart oder nachgetragen), Stash-Zeile, verbrauchter Köder. Die Paketnummer macht den Abstand
-     * zwischen Chatzeile und Platz-Update messbar.
+     * A piece of chat evidence: drop line (paired or added later), stash line, consumed bait. The packet number makes the gap
+     * between chat line and slot update measurable.
      */
     public static void beleg(String art, long nr, String text) {
         if (aus) {
@@ -115,7 +115,7 @@ public final class KernProtokoll {
         schreibe("{\"q\":\"chat\",\"art\":" + text(art) + ",\"nr\":" + nr + ",\"text\":" + text(text) + "}");
     }
 
-    /** Beim Trennen: Summen je Ursache und Ware sowie je Fund. */
+    /** On disconnect: totals per cause and goods as well as per find. */
     public static void summe() {
         if (aus) {
             return;
@@ -132,7 +132,7 @@ public final class KernProtokoll {
             try {
                 out.close();
             } catch (IOException ignored) {
-                // nichts zu retten
+                // nothing to salvage
             }
         }
         out = null;

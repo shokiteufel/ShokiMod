@@ -6,12 +6,12 @@ import com.shokiteufel.shokimod.scanner.MiningState;
 import java.util.List;
 
 /**
- * Der Mining-Kasten: laufende Aufträge, die Spitzhacken-Fähigkeit mit ihrer Abklingzeit
- * und der Sky-Mall-Buff des Tages.
+ * The mining panel: running commissions, the pickaxe ability with its cooldown
+ * and the Sky Mall buff of the day.
  *
- * Jede Zeile lässt sich einzeln abschalten. Steht nichts an, bleibt der Kasten leer -
- * das fängt {@link com.shokiteufel.shokimod.render.hud.SafariHud} ab und zeichnet ihn
- * dann gar nicht erst, damit kein leerer Rahmen herumsteht.
+ * Every line can be switched off individually. If nothing is pending, the panel stays empty -
+ * {@link com.shokiteufel.shokimod.render.hud.SafariHud} catches that and then does not
+ * draw it at all, so that no empty frame stands around.
  */
 public final class MiningHud {
 
@@ -20,16 +20,16 @@ public final class MiningHud {
     private static final int VALUE_COLOUR = HudColours.GREEN;
     private static final int READY_COLOUR = HudColours.AQUA;
 
-    /** Ab diesem Fortschritt wird die Zahl orange statt rot */
+    /** From this progress on the number becomes orange instead of red */
     private static final double ORANGE_FROM = 30.0;
 
     private MiningHud() {
     }
 
     /**
-     * Die Zahl aus "56.9%", oder -1 wenn dort keine steht.
+     * The number from "56.9%", or -1 if there is none.
      *
-     * Hypixel schreibt je nach Sprache mal Punkt, mal Komma - beides wird gelesen.
+     * Depending on the language Hypixel writes a point or a comma - both are read.
      */
     private static double percent(String progress) {
         String clean = progress.replace("%", "").replace(',', '.').trim();
@@ -40,7 +40,7 @@ public final class MiningHud {
         }
     }
 
-    /** Die Farbe der Leichensorte, wie sie im Spiel steht: Lapis blau, Tungsten grau, Umber gold */
+    /** The colour of the corpse type as it appears in the game: Lapis blue, Tungsten grey, Umber gold */
     private static int corpseColour(String type) {
         return switch (type == null ? "" : type.toLowerCase(java.util.Locale.ROOT)) {
             case "lapis" -> 0xFF5555FF;
@@ -69,12 +69,12 @@ public final class MiningHud {
                     }
                     String name = entry.substring(0, split).trim();
                     String progress = entry.substring(split + 1).trim();
-                    // Fertig ist grün, alles andere rot - so sieht man im Vorbeigehen,
-                    // was noch offen ist, ohne die Zahlen zu lesen
+                    // Done is green, everything else red - this way you see in passing
+                    // what is still open, without reading the numbers
                     boolean done = "DONE".equalsIgnoreCase(progress) || "100%".equals(progress);
-                    // Drei Stufen: rot bis 30 Prozent, dann orange, fertig grün. Der Name
-                    // bleibt weiß, damit er lesbar bleibt - erst wenn der Auftrag fertig
-                    // ist, färbt er sich mit, weil dann die ganze Zeile erledigt ist
+                    // Three stages: red up to 30 percent, then orange, done green. The name
+                    // stays white so that it remains readable - only when the commission is done
+                    // does it change colour too, because then the whole line is finished
                     panel.pair(name, progress,
                             done ? HudColours.GREEN : LABEL_COLOUR,
                             done ? HudColours.GREEN
@@ -101,10 +101,10 @@ public final class MiningHud {
         if (!corpses.isEmpty()) {
             if (cfg.showCommissions || ability || cooldown) panel.blank();
             for (MiningState.Corpse corpse : corpses) {
-                // Offen ist rot, geplündert grün - dieselbe Lesart wie bei den Aufträgen
+                // Open is red, looted green - the same reading as with the commissions
                 boolean done = corpse.open() == 0;
                 int looted = corpse.total() - corpse.open();
-                // Ohne Schlüssel steht die Leiche da wie eine Wand: das gehört in die Zeile
+                // Without a key the corpse stands there like a wall: that belongs in the line
                 boolean noKey = !done && com.shokiteufel.shokimod.scanner.CorpseKeys.missing(corpse.type());
                 panel.pair(corpse.type() + (noKey ? " (no key)" : ""), looted + "/" + corpse.total(),
                         corpseColour(corpse.type()), done ? HudColours.GREEN : HudColours.RED);
@@ -116,8 +116,8 @@ public final class MiningHud {
             }
         }
 
-        // Die Adern des Schachts, je Sorte zusammengezählt. Die Frage beim Ausminen ist,
-        // wie viel drin liegt - nicht, was ein einzelner Block bringt
+        // The veins of the shaft, added up per type. The question while mining out is
+        // how much is in there - not what a single block yields
         java.util.List<com.shokiteufel.shokimod.scanner.OreVeins.Vein> veins =
                 com.shokiteufel.shokimod.scanner.OreVeins.veins();
         if (!veins.isEmpty()) {

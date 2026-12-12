@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Inventory > Search overlay: das Fenster, das statt des Schildes aufgeht (siehe {@link SearchOverlay}) - oben das Eingabefeld mit dem Knopf zum Fertigmachen, darunter die
- * Vorschläge zur Eingabe, darunter die letzten Suchen mit je einem Knopf zum Löschen. Ein Klick auf einen Namen setzt ihn ein und macht fertig.
+ * Inventory > Search overlay: the window that opens instead of the sign (see {@link SearchOverlay}) - the input field with the finish button at the top, below it the
+ * suggestions for the input, below them the recent searches, each with a delete button. A click on a name inserts it and finishes.
  *
- * <p>Herkunft der Idee: Skyblockers {@code OverlayScreen} (LGPL-3.0, am Klon gelesen, Stand 23.11.2026). Aufbau und Zeichnung sind eigene Arbeit; das Bild vor jedem Namen kommt
- * aus {@link ItemIcons}. Enter macht fertig, Escape bricht ab.
+ * <p>Origin of the idea: Skyblocker's {@code OverlayScreen} (LGPL-3.0, read from the clone, as of 23.11.2026). Structure and drawing are our own work; the picture before each name comes
+ * from {@link ItemIcons}. Enter finishes, Escape cancels.
  *
- * <p>Gezeichnet wird nur, was fertig in Feldern steht: Namen, Beschriftungen und Bilder werden gebaut, wenn sich die Eingabe oder der Verlauf ändert ({@link #showSuggestions},
- * {@link #showHistory}), nie im Zeichenaufruf.
+ * <p>Only what is stored ready in fields is drawn: names, labels and pictures are built when the input or the history changes ({@link #showSuggestions},
+ * {@link #showHistory}), never in the draw call.
  */
 public class SearchOverlayScreen extends Screen {
 
@@ -36,7 +36,7 @@ public class SearchOverlayScreen extends Screen {
     private static final int PAD = 8;
     private static final int BACKGROUND = 0xE0101010;
     private static final int BORDER = 0xFF555555;
-    /** Links im Knopf bleibt Platz für das Bild des Gegenstands */
+    /** On the left in the button there is room for the picture of the item */
     private static final int ICON_SPACE = 20;
     private static final Component HISTORY_LABEL = Component.literal("Recent searches");
 
@@ -44,10 +44,10 @@ public class SearchOverlayScreen extends Screen {
     private Button[] suggestionButtons = new Button[0];
     private Button[] historyButtons = new Button[0];
     private Button[] deleteButtons = new Button[0];
-    /** Das Bild zu jedem Knopf (null: keines); gesetzt, wenn der Name gesetzt wird, im Bild nur gelesen */
+    /** The picture for each button (null: none); set when the name is set, only read in the frame */
     private ItemStack[] suggestionIcons = new ItemStack[0];
     private ItemStack[] historyIcons = new ItemStack[0];
-    /** Die Bilder zu den Namen, die schon gesucht wurden: nicht bei jeder Eingabe neu gebaut */
+    /** The pictures for the names that have already been looked up: not rebuilt on every input */
     private final Map<String, ItemStack> icons = new HashMap<>();
     private int boxLeft;
     private int boxTop;
@@ -77,7 +77,7 @@ public class SearchOverlayScreen extends Screen {
         boxWidth = rowWidth + 2 * PAD;
         boxHeight = totalHeight + 2 * PAD;
 
-        // Eingabefeld und Knopf zum Fertigmachen
+        // Input field and finish button
         field = new EditBox(font, left, top, rowWidth - ROW - 2, ROW, Component.literal("Search"));
         field.setMaxLength(SearchOverlayRules.MAX_SEARCH);
         field.setValue(SearchOverlay.search());
@@ -91,7 +91,7 @@ public class SearchOverlayScreen extends Screen {
         go.setTooltip(Tooltip.create(Component.literal("Search (Enter). Escape closes without searching.")));
         addRenderableWidget(go);
 
-        // Vorschläge
+        // Suggestions
         suggestionButtons = new Button[suggestionCount];
         suggestionIcons = new ItemStack[suggestionCount];
         for (int i = 0; i < suggestionCount; i++) {
@@ -104,7 +104,7 @@ public class SearchOverlayScreen extends Screen {
             addRenderableWidget(button);
         }
 
-        // Verlauf: je Zeile ein Knopf mit dem Namen und ein kleiner zum Löschen
+        // History: per line a button with the name and a small one for deleting
         int historyTop = top + ROW * (1 + suggestionCount) + labelSpace;
         historyLabelX = left + 2;
         historyLabelY = historyTop - labelSpace + 2;
@@ -137,7 +137,7 @@ public class SearchOverlayScreen extends Screen {
         setInitialFocus(field);
     }
 
-    /** Aus der Eingabe oder beim Aufbau: die Namen und Bilder der Vorschläge setzen */
+    /** From the input or when building: set the names and pictures of the suggestions */
     private void showSuggestions() {
         List<String> names = SearchOverlay.suggestions();
         for (int i = 0; i < suggestionButtons.length; i++) {
@@ -148,7 +148,7 @@ public class SearchOverlayScreen extends Screen {
         }
     }
 
-    /** Beim Aufbau und nach dem Löschen eines Eintrags: die Namen und Bilder des Verlaufs setzen */
+    /** When building and after deleting an entry: set the names and pictures of the history */
     private void showHistory() {
         List<String> names = SearchOverlay.history();
         for (int i = 0; i < historyButtons.length; i++) {
@@ -160,14 +160,14 @@ public class SearchOverlayScreen extends Screen {
         }
     }
 
-    /** Das Bild zum Namen: das erste Item der Liste, das so heißt; null, wo die Liste keines kennt */
+    /** The picture for the name: the first item of the list with that name; null where the list knows none */
     private ItemStack iconFor(String name) {
         if (name == null || name.isEmpty()) return null;
         ItemStack cached = icons.get(name);
         if (cached == null) {
             List<String> ids = ItemNames.idsFor(name);
             cached = ids.isEmpty() ? ItemStack.EMPTY : ItemIcons.stackFor(ids.get(0));
-            // Auch "keines" wird gemerkt: dieselben Namen kommen bei jeder Eingabe wieder
+            // "None" is remembered too: the same names come again on every input
             icons.put(name, cached);
         }
         return cached.isEmpty() ? null : cached;
@@ -215,7 +215,7 @@ public class SearchOverlayScreen extends Screen {
         return false;
     }
 
-    /** Fertig: der Text geht auf das Schild */
+    /** Done: the text goes onto the sign */
     @Override
     public void onClose() {
         if (closing) return;

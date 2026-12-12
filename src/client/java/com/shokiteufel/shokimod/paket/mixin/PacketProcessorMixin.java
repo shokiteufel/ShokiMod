@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Merkt sich im Netzwerk-Thread, welches Paket das Spiel gerade in die Warteschlange des Haupt-Threads stellt. So weiß
- * {@link PaketDirekt}, welche Pakete das Spiel schon im Netzwerk-Thread erledigt hat. Nur lesend; ändert nichts am Einreihen.
+ * Records on the network thread which packet the game is currently putting into the main thread's queue. This way
+ * {@link PaketDirekt} knows which packets the game has already dealt with on the network thread. Read only; changes nothing about the enqueuing.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0).
+ * <p>Not required ({@code shokimod-pakete.mixins.json}, require 0).
  */
 @Mixin(PacketProcessor.class)
 public abstract class PacketProcessorMixin {

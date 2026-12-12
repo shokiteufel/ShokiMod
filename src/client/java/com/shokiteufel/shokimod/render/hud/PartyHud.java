@@ -18,40 +18,40 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Der Kasten zu Guild / Party > Party > Show party panel: wer in der Party ist (siehe {@link PartyPanelLines}), der Leiter zuerst, vor jedem Namen der Kopf des Spielers (Wunsch des Users, 7.12.: "wie bei Skysoft der Player head noch vor dem Namen", {@link PartyHeads}). Bei offenem eigenem Inventar öffnet ein Rechtsklick auf
- * einen Namen ein kleines Menü mit "Player Kick", "Transfer" (nur als Leiter), "Open PV" und "Trade Request" ({@link PartyActions}; Wunsch des Users, 6.12.).
+ * The panel for Guild / Party > Party > Show party panel: who is in the party (see {@link PartyPanelLines}), the leader first, in front of every name the player's head (the user's request, 7.12.: "like with Skysoft the player head in front of the name", {@link PartyHeads}). With your own inventory open, a right-click on
+ * a name opens a small menu with "Player Kick", "Transfer" (only as leader), "Open PV" and "Trade Request" ({@link PartyActions}; the user's request, 6.12.).
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht, solange man in einer Party ist, die die Mod aus dem Chat kennt (Beitritt, Austritt, {@code /party list}); im HUD-Editor
- * ({@code /shoki hud}) immer, mit einem Beispiel. Das Menü geht nur im eigenen Inventar auf ({@link NearbyOverlay#interactive()}), wie die Klicks bei Garden Plots; in jedem anderen Fenster
- * gehört ein Klick dem Fenster. Es gehört zu dem Fenster, in dem es aufging: wird das Fenster zu, ist es weg, und ebenso, wenn der Spieler die Party verlässt.
+ * <p>A feature of its own, not one of the 26.3 migration. It stands as long as you are in a party that the mod knows from the chat (joining, leaving, {@code /party list}); in the HUD editor
+ * ({@code /shoki hud}) always, with an example. The menu only opens in your own inventory ({@link NearbyOverlay#interactive()}), like the clicks with Garden Plots; in every other window
+ * a click belongs to the window. It belongs to the window in which it opened: if the window closes, it is gone, and likewise if the player leaves the party.
  */
 public final class PartyHud {
 
-    /** Das Menü hat einen eigenen Untergrund, auch wenn der Kasten keinen hat: über den Plätzen des Inventars wäre die Schrift sonst nicht zu lesen */
+    /** The menu has its own background, even if the panel has none: over the slots of the inventory the text could otherwise not be read */
     private static final float MENU_ALPHA = 0.85f;
 
-    /** Wessen Menü offen ist (der Name aus der Liste), sonst null */
+    /** Whose menu is open (the name from the list), otherwise null */
     private static String menuName = null;
-    /** Wo der Rechtsklick lag, in Bildschirmpunkten; das Menü wird so geschoben, dass es auf den Bildschirm passt */
+    /** Where the right-click was, in screen points; the menu is pushed so that it fits on the screen */
     private static double menuX = 0;
     private static double menuY = 0;
-    /** In welchem Fenster es aufging; schwach gehalten, ein geschlossenes Fenster bleibt nicht hängen */
+    /** In which window it opened; held weakly, a closed window does not linger */
     private static WeakReference<Object> menuScreen = null;
 
     private PartyHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.guild.party.showPanel) return false;
         return HudEditorScreen.isOpen() || !entries().isEmpty();
     }
 
-    /** Die Plätze jetzt: der Leiter, man selbst, die anderen - leer, wenn die Mod keine Party kennt */
+    /** The places now: the leader, yourself, the others - empty if the mod knows no party */
     static List<PartyPanelLines.Entry> entries() {
         PartyRoster roster = PartyRoster.INSTANCE;
         List<String> others = roster.members();
-        // Keine Party: nichts weiter fragen (der eigene Name braucht das Spiel)
+        // No party: ask nothing further (your own name needs the game)
         if (others.isEmpty()) return List.of();
         return PartyPanelLines.entries(others, roster.leader(), selfName(), roster.offline());
     }
@@ -69,11 +69,11 @@ public final class PartyHud {
             entries = PartyPanelLines.sample();
             sample = true;
         }
-        // Das Beispiel im HUD-Editor hat erfundene Namen: kein Nachschlagen, nur der Standardkopf
+        // The example in the HUD editor has made-up names: no lookup, only the default head
         return panel(entries, ModConfig.INSTANCE.guild.party.showHeads, sample ? PartyHeads::placeholder : PartyHeads::of);
     }
 
-    /** Der Kasten aus den Plätzen: die Überschrift, dann eine Zeile je Platz; {@code heads}: mit dem Kopf davor ({@code headOf} liefert ihn je Name, wird sonst nie gefragt) */
+    /** The panel from the places: the heading, then one line per place; {@code heads}: with the head in front ({@code headOf} supplies it per name, is otherwise never asked) */
     static HudPanel panel(List<PartyPanelLines.Entry> entries, boolean heads, Function<String, HudPanel.Head> headOf) {
         HudPanel panel = new HudPanel();
         panel.title(PartyPanelLines.title(entries.size()), HudColours.AQUA);
@@ -85,20 +85,20 @@ public final class PartyHud {
         return panel;
     }
 
-    // ------------------------------------------------------------------ Menü
+    // ------------------------------------------------------------------ Menu
 
-    /** Steht dieser Platz auf der Freundesliste, soweit die Mod sie kennt? (Die gespeicherte Liste wird dafür bei Bedarf eingesetzt.) */
+    /** Is this place on the friends list, as far as the mod knows it? (The saved list is used for this if needed.) */
     private static boolean friend(PartyPanelLines.Entry entry) {
         TabCompleteRosters.load();
         return FriendRoster.INSTANCE.isFriend(entry.name());
     }
 
-    /** Das Menü: der Name als Überschrift, darunter die Zeilen; die unter dem Zeiger leuchtet gelb ({@code hovered} = Nummer der Zeile, -1: keine); {@code friend}: dann ohne "Add Friend"; {@code youLead}: man ist selbst der Leiter, dann mit "Transfer" */
+    /** The menu: the name as heading, below it the lines; the one under the pointer glows yellow ({@code hovered} = number of the line, -1: none); {@code friend}: then without "Add Friend"; {@code youLead}: you are the leader yourself, then with "Transfer" */
     static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, boolean youLead, int hovered) {
         return menuPanel(entry, friend, youLead, true, hovered);
     }
 
-    /** Wie oben; {@code kick}: mit "Player Kick" (falsch, wenn man laut Hypixel nur Mitglied ist, siehe Kick by role) */
+    /** As above; {@code kick}: with "Player Kick" (false if according to Hypixel you are only a member, see Kick by role) */
     static HudPanel menuPanel(PartyPanelLines.Entry entry, boolean friend, boolean youLead, boolean kick, int hovered) {
         HudPanel panel = new HudPanel();
         panel.title(entry.name(), HudColours.AQUA);
@@ -109,12 +109,12 @@ public final class PartyHud {
         return panel;
     }
 
-    /** Rein: die linke (oder obere) Kante des Menüs - dort, wo geklickt wurde, aber so, dass es ganz auf den Bildschirm passt */
+    /** Pure: the left (or upper) edge of the menu - where the click was, but such that it fits completely on the screen */
     static int fit(double wanted, int size, int screen) {
         return (int) Math.max(0, Math.min(Math.round(wanted), screen - size));
     }
 
-    /** Der Platz, dessen Menü offen ist - oder null (und das Menü ist zu), wenn es sich erledigt hat: anderes Fenster, Party verlassen, Kasten aus */
+    /** The place whose menu is open - or null (and the menu is closed) if it has become obsolete: different window, party left, panel off */
     private static PartyPanelLines.Entry openEntry(Minecraft client) {
         String name = menuName;
         if (name == null) return null;
@@ -135,14 +135,14 @@ public final class PartyHud {
         menuScreen = null;
     }
 
-    /** Wo der Zeiger steht, in Bildschirmpunkten (wie beim Klick-Einsprung) */
+    /** Where the pointer is, in screen points (as with the click injection) */
     private static double[] mouse(Minecraft client) {
         double x = client.mouseHandler.xpos() * client.getWindow().getGuiScaledWidth() / client.getWindow().getScreenWidth();
         double y = client.mouseHandler.ypos() * client.getWindow().getGuiScaledHeight() / client.getWindow().getScreenHeight();
         return new double[] {x, y};
     }
 
-    /** Gezeichnet vom Zeichenweg der Kästen, gleich nach dem Kasten selbst (siehe {@code SafariHud.drawIfShown}): das Menü, wenn eines offen ist */
+    /** Drawn by the drawing path of the panels, right after the panel itself (see {@code SafariHud.drawIfShown}): the menu, if one is open */
     public static void drawMenu(GuiGraphicsExtractor graphics, Minecraft client) {
         PartyPanelLines.Entry entry = openEntry(client);
         if (entry == null || client.getWindow() == null) return;
@@ -165,8 +165,8 @@ public final class PartyHud {
     }
 
     /**
-     * Ein Klick bei offenem Menü: auf einer Zeile führt er den Befehl aus und schließt das Menü; auf der Überschrift ist er verbraucht; daneben schließt er das Menü und geht
-     * weiter (ein Rechtsklick auf einen anderen Namen öffnet dann gleich dessen Menü). Jede Maustaste zählt als "im Menü", nur die linke führt aus.
+     * A click with an open menu: on a line it runs the command and closes the menu; on the heading it is consumed; next to it it closes the menu and goes
+     * on (a right-click on another name then opens that one's menu right away). Every mouse button counts as "in the menu", only the left one runs the command.
      */
     public static boolean handleMenuClick(double mouseX, double mouseY, int button) {
         Minecraft client = Minecraft.getInstance();
@@ -195,8 +195,8 @@ public final class PartyHud {
     }
 
     /**
-     * Ein Klick bei offenem eigenem Inventar auf den Kasten (nicht aufs Menü): Ein Rechtsklick auf einen Namen öffnet dessen Menü. Jeder Klick im Kasten ist verbraucht, damit er nicht auf einem
-     * Platz des Inventars unter dem Kasten landet; einer neben dem Kasten bleibt beim Fenster. Mit "Right-click menu" aus tut der Kasten nichts und schluckt nichts.
+     * A click with your own inventory open on the panel (not on the menu): a right-click on a name opens its menu. Every click in the panel is consumed, so that it does not land on a
+     * slot of the inventory under the panel; one next to the panel stays with the window. With "Right-click menu" off the panel does nothing and swallows nothing.
      */
     public static boolean handleClick(double mouseX, double mouseY, int button) {
         SafariHud.Panel panel = SafariHud.Panel.PARTY_LIST;

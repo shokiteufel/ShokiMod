@@ -4,22 +4,22 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Eine Menge, die ein Weg schon gebucht hat und die ein anderer Weg nicht noch einmal zählen darf. Keine Minecraft-Typen.
+ * An amount that one path has already booked and that another path must not count again. No Minecraft types.
  *
- * <p>Die Beute einer Leiche kommt auf drei Wegen an: als Chatzeile ("UMBER CORPSE LOOT!" ... je Ware eine Zeile), als Zugang ins Inventar
- * (der Kern sieht das Platz-Update) und - was in einen Sack fällt - als Posten der Sack-Meldung. Die Chatzeile bucht sofort und legt eine
- * Vormerkung an; wer die Ware danach auf einem anderen Weg sieht, zieht von der Vormerkung ab, statt noch einmal zu zählen. Bis 2.3.7
- * zog nur die Sack-Meldung ab: Beute, die direkt ins Inventar fiel, stand zweimal im Kasten und in der Bilanz des Schachts (User 16.11.).
+ * <p>The loot of a corpse arrives in three ways: as a chat line ("UMBER CORPSE LOOT!" ... one line per item), as an addition to the inventory
+ * (the core sees the slot update) and - what falls into a sack - as an entry of the sack message. The chat line books immediately and creates a
+ * reservation; whoever sees the item afterwards on another path deducts from the reservation instead of counting once more. Up to 2.3.7
+ * only the sack message deducted: loot that fell directly into the inventory stood twice in the box and in the balance of the shaft (user 16.11.).
  *
- * <p>Beide Reihenfolgen laufen: Chat zuerst ({@link #vomInventarAbziehen}) und Inventar zuerst ({@link #gedeckt}).
+ * <p>Both orders work: chat first ({@link #vomInventarAbziehen}) and inventory first ({@link #gedeckt}).
  */
 final class Vormerkung {
     final String id;
     int menge;
     final long nanos;
     /**
-     * Die Chatzeile der Leiche, aus der die Vormerkung stammt. Eine Zeile mit mehreren möglichen Kennungen legt je Kennung einen Eintrag an,
-     * es ist aber eine Menge: Wer einen davon verbraucht, verbraucht alle. {@code null}: keine Leichen-Zeile (Craft, Nachtrag).
+     * The chat line of the corpse that the reservation comes from. A line with several possible IDs creates one entry per ID,
+     * but it is one amount: whoever consumes one of them consumes all. {@code null}: not a corpse line (craft, late entry).
      */
     final Object linie;
 
@@ -30,7 +30,7 @@ final class Vormerkung {
         this.linie = linie;
     }
 
-    /** Zieht {@code n} von dieser Vormerkung ab, und von allen Einträgen derselben Chatzeile */
+    /** Deducts {@code n} from this reservation, and from all entries of the same chat line */
     private void abbuchen(List<Vormerkung> alle, int n) {
         for (Vormerkung v : alle) {
             if (v == this || (linie != null && v.linie == linie)) {
@@ -40,10 +40,10 @@ final class Vormerkung {
     }
 
     /**
-     * Die Sack-Meldung nennt eine Ware: von der Vormerkung abziehen, was ein anderer Weg schon gebucht hat.
+     * The sack message names an item: deduct from the reservation what another path has already booked.
      *
-     * @param leben so lange bleibt eine Vormerkung stehen; ältere fallen heraus
-     * @return was von {@code menge} noch zählt
+     * @param leben this long a reservation stays; older ones drop out
+     * @return what of {@code menge} still counts
      */
     static int fuerSack(List<Vormerkung> vorgebucht, Collection<String> ids, int menge, long nanos, long leben) {
         int rest = menge;
@@ -60,13 +60,13 @@ final class Vormerkung {
     }
 
     /**
-     * Chat zuerst: Der Kern zählt einen Zugang ins Inventar. Hat eine Leichen-Zeile diese Ware gerade gebucht, ist es dieselbe Beute.
+     * Chat first: the core counts an addition to the inventory. If a corpse line has just booked this item, it is the same loot.
      *
-     * <p>Nur Vormerkungen einer Leichen-Zeile ({@code linie != null}) und nur mit genau dieser Kennung: Craft-Zeilen und Nachträge haben
-     * ihren eigenen Weg. Das Fenster ist kurz - Chatzeile und Platz-Update liegen Ticks auseinander, und eine fremde Ware gleicher Sorte
-     * soll nicht lange auf eine Vormerkung treffen.
+     * <p>Only reservations of a corpse line ({@code linie != null}) and only with exactly this ID: craft lines and late entries have
+     * their own path. The window is short - chat line and slot update are ticks apart, and an unrelated item of the same kind
+     * should not meet a reservation for long.
      *
-     * @return was von {@code menge} noch als Fund zählt
+     * @return what of {@code menge} still counts as a find
      */
     static int vomInventarAbziehen(List<Vormerkung> vorgebucht, String id, int menge, long nanos, long fenster) {
         int rest = menge;
@@ -85,12 +85,12 @@ final class Vormerkung {
     }
 
     /**
-     * Inventar zuerst: Eine Leichen-Zeile kommt, und der Kern hat die Ware schon als Fund gezählt. Die Menge ist gedeckt und wird aus der
-     * Liste genommen, damit sie nicht eine zweite Zeile deckt.
+     * Inventory first: a corpse line arrives, and the core has already counted the item as a find. The amount is covered and is taken out of the
+     * list, so that it does not cover a second line.
      *
-     * @param inventarFunde was der Kern als Fund gezählt hat und noch keine Leichen-Zeile gedeckt hat
-     * @param ids           die möglichen Kennungen der Ware der Zeile
-     * @return wie viel der Zeile das Inventar schon gezählt hat
+     * @param inventarFunde what the core has counted as a find and no corpse line has covered yet
+     * @param ids           the possible IDs of the item of the line
+     * @return how much of the line the inventory has already counted
      */
     static int gedeckt(List<Vormerkung> inventarFunde, Collection<String> ids, int menge, long nanos, long fenster) {
         int rest = menge;

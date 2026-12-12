@@ -8,37 +8,37 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Namen der Besucher im Widget "Visitors: (n)" der Tab-Liste.
+ * The visitor names in the "Visitors: (n)" widget of the tab list.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi.visitorsInTabList}, {@code TabWidget.VISITORS}). Von dort stammt die Regel: Auf die Zeile "Visitors: (3)"
- * folgen so viele Zeilen mit je einem Namen. Die Umsetzung ist eigene Arbeit: Java, gelesen wird der Text ohne Farbcodes, den die Mod aus der Tab-Liste schon hat.
+ * Source of the idea: SkyHanni (LGPL-2.1, {@code VisitorApi.visitorsInTabList}, {@code TabWidget.VISITORS}). The rule comes from there: the line "Visitors: (3)"
+ * is followed by that many lines with one name each. The implementation is our own work: Java, what is read is the text without colour codes that the mod already has from the tab list.
  *
- * <p>Wo die Namen enden, sagt nicht die Kopfzeile allein (seit 2.6.14): Steht dort mehr, als darunter Besucher aufgelistet sind, laufen die nächsten Zeilen der Liste
- * weiter - und das sind Spieler ("[592] Name"), die Kopfzeile des nächsten Widgets ("Players (12)") und Hypixels Füllzeilen. Bis 2.6.13 landeten sie alle als
- * "neue Besucher" in der Einkaufsliste. Jetzt beendet jede Zeile, die kein Besuchername sein kann, das Lesen: ein Doppelpunkt ("Next Visitor: ..."), eine Stufe in
- * Klammern (ein Spieler) und eine Zahl in Klammern am Ende (eine Kopfzeile). Die Füllzeilen, die nur ihren rohen Profilnamen zeigen, nimmt schon der
- * {@code TabListScanner} heraus ({@link TabText#isBareProfileName}); sie kommen hier als Leerzeile an.
+ * <p>The header line alone does not tell where the names end (since 2.6.14): if it says more than the number of visitors listed below it, the next lines of the list just
+ * continue - and those are players ("[592] Name"), the header of the next widget ("Players (12)") and Hypixel's filler lines. Up to 2.6.13 they all ended up as
+ * "new visitors" in the shopping list. Now every line that cannot be a visitor name ends the reading: a colon ("Next Visitor: ..."), a level in
+ * brackets (a player) and a number in parentheses at the end (a header line). The filler lines that only show their raw profile name are already taken out by the
+ * {@code TabListScanner} ({@link TabText#isBareProfileName}); they arrive here as an empty line.
  */
 public final class VisitorTab {
 
     private static final Pattern HEADER = Pattern.compile("^Visitors: \\((\\d+)\\)$");
-    /** "[592] SchiggyMobil" - die Stufe in Klammern: ein Spieler, nie ein Besucher */
+    /** "[592] SchiggyMobil" - the level in brackets: a player, never a visitor */
     private static final Pattern PLAYER = Pattern.compile("\\[[\\d,]+]");
-    /** "Players (12)" - die Kopfzeile eines Widgets ohne Doppelpunkt */
+    /** "Players (12)" - the header line of a widget without a colon */
     private static final Pattern WIDGET_HEAD = Pattern.compile(".*\\(\\d+\\)$");
 
     /**
-     * Was die Tab-Liste über die Besucher sagt.
+     * What the tab list says about the visitors.
      *
-     * @param found ob das Widget in der Liste steht (sonst weiß man nichts und darf das Buch nicht leeren)
-     * @param count die Zahl in der Kopfzeile "Visitors: (n)"
-     * @param names die Namen, in der Reihenfolge der Liste
-     * @param stop  die Zeile, die das Lesen beendet hat, weil sie kein Besuchername sein kann (fürs Log); null, wenn alle Namen der Kopfzeile gelesen wurden oder
-     *              die Liste zu Ende war
+     * @param found whether the widget is in the list (otherwise nothing is known and the book must not be emptied)
+     * @param count the number in the header line "Visitors: (n)"
+     * @param names the names, in the order of the list
+     * @param stop  the line that ended the reading because it cannot be a visitor name (for the log); null if all names of the header line were read or
+     *              the list was over
      */
     public record Result(boolean found, int count, List<String> names, String stop) {
 
-        /** Stehen so viele Namen da, wie die Kopfzeile sagt? Nur dann darf ein fehlender Name als gegangen gelten (die Liste kann mitten im Aufbau stehen) */
+        /** Are there as many names as the header line says? Only then may a missing name count as gone (the list can be halfway through being built) */
         public boolean complete() {
             return found && names.size() == count;
         }
@@ -47,17 +47,17 @@ public final class VisitorTab {
     private VisitorTab() {
     }
 
-    /** Kann diese Zeile (getrimmt, nicht leer) der Name eines Besuchers sein? */
+    /** Can this line (trimmed, not empty) be a visitor's name? */
     static boolean looksLikeName(String line) {
-        // Ein Name hat keinen Doppelpunkt; dort beginnt das nächste Widget oder "Next Visitor:"
+        // A name has no colon; that is where the next widget or "Next Visitor:" begins
         if (line.indexOf(':') >= 0) return false;
-        // Eine Stufe in Klammern hat nur ein Spieler
+        // Only a player has a level in brackets
         if (PLAYER.matcher(line).find()) return false;
-        // Eine Zahl in Klammern am Ende hat die Kopfzeile eines Widgets
+        // A widget's header line has a number in parentheses at the end
         return !WIDGET_HEAD.matcher(line).matches();
     }
 
-    /** Die Zeilen der Tab-Liste (ohne Farbcodes, getrimmt) nach dem Widget der Besucher absuchen */
+    /** Search the lines of the tab list (without colour codes, trimmed) for the visitor widget */
     public static Result read(List<String> lines) {
         List<String> names = new ArrayList<>();
         if (lines == null) return new Result(false, 0, names, null);
@@ -70,7 +70,7 @@ public final class VisitorTab {
             String stop = null;
             for (int j = i + 1; j < lines.size() && remaining > 0; j++) {
                 String line = TabText.tidy(lines.get(j));
-                // Eine Leerzeile gehört nicht zur Liste, zählt aber nicht als Besucher (so kommen auch Hypixels Füllzeilen an)
+                // An empty line is not part of the list, but does not count as a visitor (Hypixel's filler lines arrive this way too)
                 if (line.isEmpty()) continue;
                 if (!looksLikeName(line)) {
                     stop = line;

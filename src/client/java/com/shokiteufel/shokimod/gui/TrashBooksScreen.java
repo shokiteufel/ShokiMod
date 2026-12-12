@@ -19,11 +19,11 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Welche verzauberten Bücher markiert werden - eines je Zeile.
+ * Which enchanted books are marked - one per line.
  *
- * Die Liste sind die Bücher, die schon im eigenen Inventar lagen, und "Corruption I" von Feesh. Wer eines
- * markieren will, das noch nicht dabei war, tippt den Namen unten ein (genau wie im Spiel, mit Stufe: "Frail VI").
- * Aufbau und Bedienung wie bei den anderen Auswahlfenstern: Suchfeld, Seiten, "Done".
+ * The list consists of the books that have already been in your own inventory, and "Corruption I" from Feesh. Whoever wants to mark one
+ * that has not been there yet types its name below (exactly as in the game, with level: "Frail VI").
+ * Structure and operation as in the other selection windows: search field, pages, "Done".
  */
 public class TrashBooksScreen extends Screen {
 
@@ -40,40 +40,40 @@ public class TrashBooksScreen extends Screen {
     private static String typed = "";
     private static int page = 0;
 
-    /** So oft wird das Inventar höchstens nach Büchern abgesucht (Stück holen, Beschreibung lesen) - nicht in jedem Bild */
+    /** How often at most the inventory is searched for books (get stack, read description) - not in every frame */
     private static final long BUECHER_NANOS = 250_000_000L;
 
     /**
-     * Die gefilterte Liste, einmal gebaut und gehalten. TrashBooks.known() baut und sortiert bei jedem Aufruf eine neue Liste, dazu kamen
-     * Suchtext klein schreiben und je Eintrag den Namen klein schreiben - und visible() steckt auch in pageCount(), das das Fenster mehrfach
-     * je Bild fragt.
+     * The filtered list, built once and kept. TrashBooks.known() builds and sorts a new list on every call, on top of that came
+     * lowercasing the search text and lowercasing the name per entry - and visible() is also part of pageCount(), which the window asks
+     * several times per frame.
      *
-     * Ihre Eingaben: Suchtext, "Marked/All" und die Markierungen ändern sich über die Knöpfe dieses Fensters, und jede dieser Aktionen endet
-     * in {@link #rebuild()}, das {@link #init()} neu laufen lässt - dort wird die Liste verworfen. Die Liste der bekannten Bücher wächst aber
-     * auch im Hintergrund: TrashBooks.tick merkt alle 20 Ticks neue Bücher aus dem Inventar (nur Hinzufügen in dieselbe Tabelle). Das zeigt
-     * sich an der Größe der Tabelle (oder daran, dass es eine andere ist, wenn die Einstellungen neu geladen wurden), also wird die Liste
-     * auch dann neu gebaut.
+     * Its inputs: search text, "Marked/All" and the markings change through the buttons of this window, and each of these actions ends
+     * in {@link #rebuild()}, which runs {@link #init()} again - there the list is discarded. But the list of known books also grows
+     * in the background: every 20 ticks TrashBooks.tick remembers new books from the inventory (only additions to the same table). That shows
+     * in the size of the table (or in the fact that it is a different one when the settings were reloaded), so the list
+     * is rebuilt then as well.
      */
     private List<String> sichtbar;
     private Map<String, BookMark> sichtbarQuelle;
     private int sichtbarGroesse = -1;
-    /** Gezählt zusammen mit der Liste: rote, grüne und alle bekannten Bücher */
+    /** Counted together with the list: red, green and all known books */
     private int rot;
     private int gruen;
     private int bekannt;
 
-    /** Wie viele Bücher im Inventar liegen und wie viele davon lesbar sind - höchstens alle 250 ms gelesen, nicht in jedem Bild */
+    /** How many books are in the inventory and how many of them are readable - read at most every 250 ms, not in every frame */
     private int[] buecher = {0, 0};
     private long buecherGelesen;
     private boolean buecherDa;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
-    /** "In your inventory: ..." - neu gebaut nur, wenn sich eine der beiden Zahlen ändert */
+    // Cached texts: built only when their sources change, not in every frame
+    /** "In your inventory: ..." - rebuilt only when one of the two numbers changes */
     private final FensterText.Gemerkt inventar = new FensterText.Gemerkt();
     private int inventarFarbe = 0xFF888888;
-    /** "2 red, 1 green of 14 books ..." - neu gebaut nur, wenn sich eine der drei Zahlen ändert */
+    /** "2 red, 1 green of 14 books ..." - rebuilt only when one of the three numbers changes */
     private final FensterText.Gemerkt zaehler = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
+    /** "Nothing found for ..." - rebuilt only when the search text changes */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     public TrashBooksScreen(Screen parent) {
@@ -104,7 +104,7 @@ public class TrashBooksScreen extends Screen {
         gruen = TrashBooks.count(BookMark.GREEN);
     }
 
-    /** Das Inventar nach Büchern absuchen - höchstens alle 250 ms; dazwischen gilt das Ergebnis von vorhin */
+    /** Search the inventory for books - at most every 250 ms; in between the result from before applies */
     private void buecherLesen() {
         long jetzt = System.nanoTime();
         if (buecherDa && jetzt - buecherGelesen < BUECHER_NANOS) return;
@@ -114,8 +114,8 @@ public class TrashBooksScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahlen, Suchtext) geändert haben. Die Zahlen der Liste
-     * (rot, grün, bekannt) kommen mit der Liste aus visible().
+     * The composed texts of the frame: built only when their sources (numbers, search text) have changed. The numbers of the list
+     * (red, green, known) come with the list from visible().
      */
     private void texteAktualisieren() {
         boolean leer = visible().isEmpty();
@@ -159,9 +159,9 @@ public class TrashBooksScreen extends Screen {
 
     @Override
     protected void init() {
-        // Was gerade im Inventar liegt, soll schon da stehen, wenn das Fenster aufgeht
+        // What is currently in the inventory should already be shown when the window opens
         TrashBooks.scan(Minecraft.getInstance());
-        // Jeder Neuaufbau heißt: Suche, Schalter oder eine Markierung haben sich geändert - die Liste neu bauen lassen
+        // Every rebuild means: search, switch or a marking has changed - have the list rebuilt
         sichtbar = null;
         page = Math.clamp(page, 0, pageCount() - 1);
 
@@ -193,7 +193,7 @@ public class TrashBooksScreen extends Screen {
             int y = LIST_TOP + i * ROW_HEIGHT;
             BookMark mark = TrashBooks.markOf(name);
 
-            // Der Name zeigt, wie das Buch steht, und ein Klick darauf geht weiter: neutral, rot, grün
+            // The name shows how the book stands, and a click on it moves on: neutral, red, green
             Button state = Button.builder(
                     Component.literal((mark == BookMark.NEUTRAL ? "☐ " : "☑ ") + name)
                             .withStyle(mark == BookMark.RED ? ChatFormatting.RED
@@ -249,7 +249,7 @@ public class TrashBooksScreen extends Screen {
             }).bounds(mitte + 40, height - 50, 20, 20).build());
         }
 
-        // Ein Buch von Hand eintragen: genau wie im Spiel, mit Stufe
+        // Enter a book by hand: exactly as in the game, with level
         EditBox add = new EditBox(font, left, height - 28, gridWidth - 128, 20, Component.literal("Add a book"));
         add.setValue(typed);
         add.setHint(Component.literal("Add a book, e.g. Frail VI").withStyle(ChatFormatting.DARK_GRAY));
@@ -279,11 +279,11 @@ public class TrashBooksScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int centerX = width / 2;
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component); Zahlen und Suchtext liegen fertig in gemerkten
-        // Feldern und werden nur neu gebaut, wenn sich ihre Quellen ändern
+        // Fixed texts come from the cache (one shared Component per string); numbers and search text are ready in cached
+        // fields and are only rebuilt when their sources change
         graphics.centeredText(font, FensterText.gold("Trash books"), centerX, 14, 0xFFFFAA00);
         texteAktualisieren();
-        // Eine stille Funktion sieht aus wie eine kaputte: Hier steht, woran es liegt
+        // A silent feature looks like a broken one: Here it says what the reason is
         if (!ModConfig.INSTANCE.fishing.books.enabled) {
             graphics.centeredText(font, FensterText.rot("Switched off - turn it on under Fishing > Trash books > Enabled"),
                     centerX, 24, 0xFFFF5555);

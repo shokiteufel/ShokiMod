@@ -4,16 +4,16 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * Der Kern-Hash eines Raums: die Blocksäule am Mittelpunkt einer Kachel, von y = 140 bis 12, zu einer Zahl verrechnet.
- * Jeder Block geht mit dem Hash seines Registernamens ein ({@code hash = hash * 31 + token}, Start 1); Kisten, Kolben, Wasser, Lava
- * und Feuer zählen als Luft (sie sind je Lauf verschieden oder beweglich), ebenso alle Bretter ({@code *_planks}).
+ * The core hash of a room: the block column at the center point of a tile, from y = 140 to 12, combined into one number.
+ * Every block goes in with the hash of its registry name ({@code hash = hash * 31 + token}, start 1); chests, pistons, water, lava
+ * and fire count as air (they differ per run or are movable), as do all planks ({@code *_planks}).
  *
- * So rechnet NoammAddons, und genau diese Zahlen stehen in seiner Raumtabelle. An Schiggys Lauf nachgerechnet: mit den Blocknamen
- * von Minecraft 26.2 treffen 27 von 36 Rasterplätzen einen Eintrag.
+ * This is how NoammAddons calculates, and exactly these numbers are in his room table. Recalculated on Schiggy's run: with the block names
+ * of Minecraft 26.2, 27 of 36 grid slots hit an entry.
  */
 public final class KernHash {
 
-    /** Oberste und unterste Höhe der Säule */
+    /** Highest and lowest height of the column */
     public static final int OBEN = 140;
     public static final int UNTEN = 12;
 
@@ -26,18 +26,18 @@ public final class KernHash {
     private KernHash() {
     }
 
-    /** Der Block, mit dem ein Registername in den Hash eingeht: die ausgenommenen Namen werden zu Luft */
+    /** The block with which a registry name goes into the hash: the excluded names become air */
     public static String bedeutung(String registername) {
         if (ALS_LUFT.contains(registername) || registername.endsWith("_planks")) return "minecraft:air";
         return registername;
     }
 
-    /** Der Hash-Beitrag eines Blocks: {@link String#hashCode()} der {@link #bedeutung} */
+    /** The hash contribution of a block: {@link String#hashCode()} of {@link #bedeutung} */
     public static int token(String registername) {
         return bedeutung(registername).hashCode();
     }
 
-    /** Der Hash einer Säule, wenn der Beitrag je Höhe schon vorliegt */
+    /** The hash of a column when the contribution per height is already there */
     public static int hashVonTokens(java.util.function.IntUnaryOperator tokenJeHoehe) {
         int hash = 1;
         for (int y = OBEN; y >= UNTEN; y--) {
@@ -46,7 +46,7 @@ public final class KernHash {
         return hash;
     }
 
-    /** Der Hash einer Säule aus den Registernamen je Höhe - für Proben ohne Welt */
+    /** The hash of a column from the registry names per height - for tests without a world */
     public static int hashVonNamen(IntFunction<String> nameJeHoehe) {
         return hashVonTokens(y -> token(nameJeHoehe.apply(y)));
     }

@@ -9,8 +9,8 @@ import java.util.EnumMap;
 import java.util.Map;
 
 /**
- * Alle Einstellungen der Karte auf einmal, so wie sie gelten: entweder die von NoammAddons ({@link #ausNoamm}) oder die eigenen der
- * Funny Map ({@link #ausFeldern}). Die Anzeige fragt nur hier und weiß nicht, woher ein Wert kommt.
+ * All settings of the map at once, as they apply: either those of NoammAddons ({@link #ausNoamm}) or the Funny Map's
+ * own ones ({@link #ausFeldern}). The display only asks here and does not know where a value comes from.
  */
 public final class KartenEinstellungen {
 
@@ -19,7 +19,7 @@ public final class KartenEinstellungen {
     private KartenEinstellungen() {
     }
 
-    /** Noamms Vorgaben, wie sie ohne jede Änderung gelten */
+    /** Noamm's defaults, as they apply without any change */
     public static KartenEinstellungen standard() {
         KartenEinstellungen e = new KartenEinstellungen();
         for (KartenOption o : KartenOption.values()) {
@@ -28,7 +28,7 @@ public final class KartenEinstellungen {
         return e;
     }
 
-    // ------------------------------------------------------------------ Zugriff
+    // ------------------------------------------------------------------ Access
 
     public boolean janein(KartenOption o) {
         return Boolean.TRUE.equals(werte.get(o));
@@ -42,19 +42,19 @@ public final class KartenEinstellungen {
         return ((Number) werte.get(o)).intValue();
     }
 
-    /** Eine Farbe als ARGB */
+    /** A color as ARGB */
     public int farbe(KartenOption o) {
         return ((Number) werte.get(o)).intValue();
     }
 
-    /** Für Tests: der Wert unverändert */
+    /** For tests: the value unchanged */
     public Object roh(KartenOption o) {
         return werte.get(o);
     }
 
-    // ------------------------------------------------------------------ Vergleichen
+    // ------------------------------------------------------------------ Comparing
 
-    /** Sind alle Werte gleich? Zahlen mit Komma auf drei Stellen genau (Gleitkomma-Reste zählen nicht als Änderung) */
+    /** Are all values equal? Decimal numbers exact to three places (floating point residues do not count as a change) */
     public boolean gleich(KartenEinstellungen anderer) {
         if (anderer == null) return false;
         for (KartenOption o : KartenOption.values()) {
@@ -69,13 +69,13 @@ public final class KartenEinstellungen {
         return true;
     }
 
-    // ------------------------------------------------------------------ Schreiben in die eigenen Felder
+    // ------------------------------------------------------------------ Writing into the own fields
 
     /**
-     * Gegenstück zu {@link #ausFeldern}: schreibt die Werte in die Felder der Funny Map (Schalter, Zahlen, Auswahl über ihre Nummer, Farben als
-     * Text des Farbwählers). Was nicht passt, bleibt, wie es ist.
+     * Counterpart to {@link #ausFeldern}: writes the values into the fields of the Funny Map (switches, numbers, choices via their number, colors as
+     * text of the color picker). What does not fit stays as it is.
      *
-     * @return ob sich ein Feld geändert hat
+     * @return whether a field has changed
      */
     public boolean inFelder(Object felder) {
         if (felder == null) return false;
@@ -96,7 +96,7 @@ public final class KartenEinstellungen {
                         yield (Object) ganz(o);
                     }
                     case FARBE -> {
-                        // Der Text des Wählers bleibt, wenn er dieselbe Farbe nennt (er trägt noch Tempo und Schreibweise)
+                        // The picker's text stays if it names the same color (it also carries speed and notation)
                         String text = alt instanceof String s ? s : null;
                         yield text != null && ColourText.argb(text, ~farbe(o)) == farbe(o) ? text : ColourText.ofArgb(farbe(o));
                     }
@@ -107,13 +107,13 @@ public final class KartenEinstellungen {
                     geaendert = true;
                 }
             } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // kein Feld oder nicht beschreibbar: bleibt
+                // no field or not writable: stays
             }
         }
         return geaendert;
     }
 
-    /** Eine Kopie mit einem geänderten Wert - für Tests und den Abgleich */
+    /** A copy with one changed value - for tests and the sync */
     public KartenEinstellungen mit(KartenOption o, Object wert) {
         KartenEinstellungen e = new KartenEinstellungen();
         e.werte.putAll(werte);
@@ -121,16 +121,16 @@ public final class KartenEinstellungen {
         return e;
     }
 
-    /** Der Wert einer Einstellung so, wie er bei Noamm gespeichert wird (Schalter, Zahl, ARGB als Ganzzahl) */
+    /** The value of a setting the way Noamm stores it (switch, number, ARGB as integer) */
     public Object fuerNoamm(KartenOption o) {
         return werte.get(o);
     }
 
-    // ------------------------------------------------------------------ Quelle 1: die Config von Noamm
+    // ------------------------------------------------------------------ Source 1: Noamm's config
 
     /**
-     * Die Einstellungen aus dem Teil {@code configSettings} seiner Config. Was dort fehlt (er schreibt alles, aber eine alte Datei kennt neuere
-     * Einstellungen nicht), bleibt auf seinem Vorgabewert; was nicht zu lesen ist, ebenso.
+     * The settings from the {@code configSettings} part of its config. What is missing there (it writes everything, but an old file does not know newer
+     * settings) stays at its default value; the same goes for what cannot be read.
      */
     public static KartenEinstellungen ausNoamm(JsonObject configSettings) {
         KartenEinstellungen e = standard();
@@ -147,24 +147,24 @@ public final class KartenEinstellungen {
                     case JANEIN -> j.getAsJsonPrimitive().isBoolean() ? (Object) j.getAsBoolean() : null;
                     case KOMMA -> (Object) j.getAsFloat();
                     case GANZ -> (Object) (int) Math.round(j.getAsDouble());
-                    // Seine Farben stehen als Color.getRGB(), also ARGB als vorzeichenbehaftete Ganzzahl
+                    // Its colors are stored as Color.getRGB(), that is, ARGB as a signed integer
                     case FARBE -> (Object) (int) j.getAsLong();
                 };
                 if (wert != null) {
                     e.werte.put(o, o.begrenzt(wert));
                 }
             } catch (RuntimeException ignored) {
-                // nicht lesbar: der Vorgabewert bleibt
+                // not readable: the default value stays
             }
         }
         return e;
     }
 
-    // ------------------------------------------------------------------ Quelle 2: die eigenen Einstellungen der Funny Map
+    // ------------------------------------------------------------------ Source 2: the Funny Map's own settings
 
     /**
-     * Die Einstellungen aus den Feldern der Funny Map. Zu jeder {@link KartenOption} steht dort ein Feld unter dem Namen {@link KartenOption#feld()}:
-     * ein Schalter, eine Zahl, eine Auswahl (ihre Nummer) oder eine Farbe als Text des Farbwählers.
+     * The settings from the fields of the Funny Map. For every {@link KartenOption} there is a field there under the name {@link KartenOption#feld()}:
+     * a switch, a number, a choice (its number) or a color as text of the color picker.
      */
     public static KartenEinstellungen ausFeldern(Object felder) {
         KartenEinstellungen e = standard();
@@ -188,7 +188,7 @@ public final class KartenEinstellungen {
                     e.werte.put(o, o.begrenzt(wert));
                 }
             } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // kein Feld oder nicht lesbar: der Vorgabewert bleibt (der Test stellt sicher, dass es zu jeder Einstellung ein Feld gibt)
+                // no field or not readable: the default value stays (the test ensures that there is a field for every setting)
             }
         }
         return e;

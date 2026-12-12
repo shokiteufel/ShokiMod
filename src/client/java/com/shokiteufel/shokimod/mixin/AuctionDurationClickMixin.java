@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Inventory > Auction duration: der Klick auf den Knopf im Fenster "Auction Duration". Am Anfang von {@code slotClicked}; gilt der Klick dem Knopf, wird er nicht an den Server gegeben,
- * sondern ein Klick auf die Uhr ({@link AuctionDuration#onSlotClick}).
+ * Inventory > Auction duration: the click on the button in the "Auction Duration" window. At the start of {@code slotClicked}; if the click is meant for the button, it is not passed to the server,
+ * but instead a click on the clock ({@link AuctionDuration#onSlotClick}).
  *
- * <p>Die Beschreibung steht vollständig im Ziel, aus demselben Grund wie bei {@code DungeonChestClickMixin}: Auf 26.3 gibt es zwei Methoden namens {@code slotClicked}, und mit dem bloßen
- * Namen bricht Mixin bei der zweiten ab. Eigene, nicht zwingende Konfiguration ({@code shokimod-dauer.mixins.json}): Passt die Stelle in einer Version nicht, fehlt nur der Knopf.
+ * <p>The descriptor is given in full in the target, for the same reason as in {@code DungeonChestClickMixin}: on 26.3 there are two methods named {@code slotClicked}, and with the bare
+ * name Mixin aborts at the second one. Own, non-required configuration ({@code shokimod-dauer.mixins.json}): if the spot does not match in some version, only the button is missing.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class AuctionDurationClickMixin {

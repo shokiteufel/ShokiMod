@@ -10,14 +10,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Die geladene Welt des Spielers als {@link WeltScanner.Welt}. Nur lesen: der Scan fragt Chunks und Blöcke ab, die der Server schon
- * geschickt hat, und fordert nichts an.
+ * The player's loaded world as {@link WeltScanner.Welt}. Read only: the scan queries chunks and blocks that the server has already
+ * sent, and requests nothing.
  *
- * Die Registernamen der Blöcke werden je Blockart nur einmal ausgerechnet; ein Durchgang fragt je Raumplatz 129 Blöcke.
+ * The registry names of the blocks are computed only once per block type; one pass queries 129 blocks per room slot.
  */
 final class ClientWelt implements WeltScanner.Welt {
 
-    /** Der Hash-Beitrag je Block, über alle Durchgänge gemerkt - Blockarten gibt es nur wenige hundert */
+    /** The hash contribution per block, remembered across all passes - there are only a few hundred block types */
     private static final Map<Block, Integer> TOKEN = new IdentityHashMap<>();
     private static final Map<Block, String> NAME = new IdentityHashMap<>();
 

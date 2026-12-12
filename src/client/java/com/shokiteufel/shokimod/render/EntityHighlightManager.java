@@ -45,15 +45,15 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Sucht jeden Tick die Mobs heraus, die markiert werden sollen, und legt das Ergebnis
- * für die drei Anzeigen ab: Glow (über die Mixins), Tracer und Namensschild.
+ * Picks out the mobs to be highlighted every tick and stores the result
+ * for the three displays: Glow (via the mixins), Tracer and nameplate.
  *
- * Gesucht wird zweierlei: selbst hinzugefügte Mobs - nach Name oder nach Entity-Typ -
- * und seltene Critter am Präfix "Sparkling".
+ * Two things are searched for: self-added mobs - by name or by entity type -
+ * and rare critters by the prefix "Sparkling".
  */
 public class EntityHighlightManager {
 
-    /** Grenze zwischen den vier Safari-Biomen. Sie liegen kreuzförmig um diesen Punkt */
+    /** Boundary between the four Safari biomes. They lie in a cross shape around this point */
     private static final double SAFARI_CENTER_X = -50.0;
     private static final double SAFARI_CENTER_Z = 0.0;
 
@@ -67,104 +67,104 @@ public class EntityHighlightManager {
     private static final double HEAD_STAND_ANCHOR = 1.7;
     private static final double SMALL_HEAD_STAND_ANCHOR = 0.85;
 
-    /** Alles, was gerade leuchten soll. Die Mixins fragen genau diese Menge ab */
+    /** Everything that should currently glow. The mixins query exactly this set */
     public static final Set<Entity> highlightedEntities = new HashSet<>();
 
-    /** Leuchtfarbe je Mob. Gleiche Art kann je Eintrag eine andere Farbe haben */
+    /** Glow color per mob. The same species can have a different color per entry */
     public static final Map<Entity, Integer> customGlowColors = new HashMap<>();
 
-    /** Namensschild-Text je Mob */
+    /** Nameplate text per mob */
     public static final Map<Entity, String> nameplateEntities = new LinkedHashMap<>();
 
-    /** Tracer-Ziele mit ihrer Linienfarbe */
+    /** Tracer targets with their line color */
     public static final Map<Entity, Integer> tracerEntities = new LinkedHashMap<>();
 
-    /** Kasten-Ziele mit ihrer Linienfarbe - die zweite Hervorhebung */
+    /** Box targets with their line color - the second kind of highlight */
     public static final Map<Entity, Integer> boxedEntities = new LinkedHashMap<>();
 
-    /** Aufhängehöhe, wenn die Trefferbox nicht zum Aussehen passt */
+    /** Attachment height when the hitbox does not match the appearance */
     public static final Map<Entity, Double> renderAnchors = new HashMap<>();
 
     /**
-     * Armor Stands, deren Umriss auf den Kopf begrenzt werden soll.
-     * Ohne das umreißt der Glow auch Arme, Rumpf und Beine, die gar nicht zu sehen sind.
+     * Armor Stands whose outline should be limited to the head.
+     * Without this the Glow also outlines arms, torso and legs that cannot be seen at all.
      */
     public static final Set<Entity> headOnlyGlowEntities = new HashSet<>();
 
-    // Je Art nur die nächste Linie, sofern nicht "All" eingestellt ist
+    // Per species only the nearest line, unless "All" is set
     private static final Map<Object, Entity> tracerNearest = new HashMap<>();
 
     /**
-     * Sichtbare Mobs werden jeden Tick neu bestimmt.
-     * Armor Stands und Displays lassen sich nicht am Typ erkennen, deshalb diese Merkliste.
+     * Visible mobs are determined anew every tick.
+     * Armor Stands and Displays cannot be recognized by type, hence this memo list.
      */
     private static final Set<Entity> rebuiltVisuals = new HashSet<>();
 
-    /** Damit ein Mob nicht zusätzlich über seinen Typ ein zweites Mal erfasst wird */
+    /** So that a mob is not picked up a second time via its type as well */
     private static final Set<Entity> nametagClaimedEntities = new HashSet<>();
-    /** Die Körper, die in diesem Durchgang schon zu einem Pest gehören - zwei Namensschilder dicht beieinander teilen sich keinen */
+    /** The bodies that already belong to a pest in this pass - two name tags close together do not share one */
     private static final Set<Entity> pestClaimed = new HashSet<>();
-    /** Die Modelle (Armor Stands mit Kopf, Displays), die in diesem Durchgang schon einen Pest tragen - dicht beieinander teilen sich zwei Pests keins */
+    /** The models (Armor Stands with a head, Displays) that already carry a pest in this pass - close together, two pests do not share one */
     private static final Set<Entity> pestModelClaimed = new HashSet<>();
     private static final Set<Integer> pestLogged = new HashSet<>();
-    /** Die Pests, die außerhalb des eigenen Plots standen und deshalb nicht markiert wurden - einmal je Pest im Protokoll */
+    /** The pests that were outside your own plot and therefore not highlighted - once per pest in the log */
     private static final Set<Integer> pestSkipped = new HashSet<>();
     private static final int PEST_LOG_MAX = 60;
-    /** So weit (Blöcke, in jede Richtung) um das Namensschild wird nach dem Körper des Pests gesucht */
+    /** This far (blocks, in every direction) around the name tag the pest's body is searched for */
     private static final double PEST_SEARCH_RADIUS = 3.0;
 
     private static int debugNamedCount = 0;
-    /** Die Prüfung "steht man im Dungeon?" läuft zweimal je Sekunde, nicht in jedem Tick */
+    /** The check "are you in the dungeon?" runs twice per second, not every tick */
     private static int starTicks = 0;
     private static int debugMatchCount = 0;
 
     /**
-     * Der Mob zu einer Zeile "Spawned by" oder einem Namensschild: wie viele Kennungen davor er angelegt sein darf.
+     * The mob for a "Spawned by" line or a name tag: how many IDs before it the mob may have been created.
      *
-     * Hypixel legt den Mob und gleich danach seine Namensschilder an. SkyHanni rechnet mit der zweiten
-     * Zeile hinter dem ersten Namensschild; ob es immer genau so viele sind, ist nicht gesichert, und bei
-     * der Tarantel sitzt noch eine Höhlenspinne dazwischen. Deshalb wird ein Stück weiter zurück gesucht.
+     * Hypixel creates the mob and right after it its name tags. SkyHanni counts with the second
+     * line behind the first name tag; whether it is always exactly that many is not certain, and with
+     * the Tarantula there is also a cave spider in between. That is why it searches a bit further back.
      */
     private static final int SLAYER_ID_SPAN = 6;
     private static final double SLAYER_NEAR_SQR = 16.0;
     private static final double SLAYER_NEAR_Y = 5.0;
     /**
-     * Der Mob, der kurz vor dem Schild angelegt ist, darf weiter weg stehen: Stand und Mob laufen auseinander, wenn der
-     * Boss springt (im Log stand das Schild einmal vier Blöcke neben seinem Mob).
+     * The mob created shortly before the tag may stand farther away: stand and mob drift apart when the
+     * boss jumps (in the log the tag once stood four blocks next to its mob).
      */
     private static final double SLAYER_FAR_SQR = 100.0;
     private static final double SLAYER_FAR_Y = 8.0;
-    /** Gesetzt von slayerBody: Der Mob zu diesem Schild ist gerade gestorben - "kein Mob" ist dann zu erwarten, kein Fehler */
+    /** Set by slayerBody: the mob for this tag has just died - "no mob" is then to be expected, not an error */
     private static boolean bodyDied = false;
     /**
-     * Wie ein Kandidat für den Mob bewertet wird - je kleiner, desto besser. Die Strafen stehen vor der Nähe:
-     * Eine falsche Art ist das stärkste Zeichen gegen einen Mob (ein Huhn neben dem Revenant), dann kommt eine
-     * Kennung weit vor dem Schild, dann ein Mob, der als unsichtbar gilt. Unsichtbar zählt nur wenig: Hypixel
-     * baut manche Mobs unsichtbar und mit Rüstung, SkyHanni und Skyblocker nehmen sie trotzdem.
+     * How a candidate for the mob is scored - the smaller, the better. The penalties come before proximity:
+     * a wrong species is the strongest sign against a mob (a chicken next to the Revenant), then comes an
+     * ID far before the tag, then a mob that counts as invisible. Invisible counts only a little: Hypixel
+     * builds some mobs invisible and with armor, SkyHanni and Skyblocker take them anyway.
      */
     private static final double SLAYER_WRONG_KIND = 10_000.0;
     private static final double SLAYER_NOT_ADJACENT = 5_000.0;
     private static final double SLAYER_INVISIBLE = 2_500.0;
-    /** Wie oft das Log höchstens aufzählt, was um ein Schild herum steht; danach genügt die eine Zeile */
+    /** How often at most the log lists what stands around a tag; after that the single line is enough */
     private static final int SLAYER_DUMP_MAX = 12;
     private static final int SLAYER_DUMP_LINES = 24;
     private static int slayerDumps = 0;
-    /* Die Namen der Slayer-Bosse stehen in SlayerBossTarget.isBossName (dort ohne Spiel prüfbar) */
+    /* The names of the slayer bosses are in SlayerBossTarget.isBossName (testable there without the game) */
     /**
-     * Wofür schon ins Log geschrieben wurde: je Zeile und Mob einmal, nicht jeden Tick.
-     * Zwei eigene Zeilen gleichzeitig kommen vor; mit nur dem letzten Paar im Gedächtnis
-     * würde das Log dann bei jedem Tick füllen. Die Menge bleibt klein und wird geleert.
+     * What has already been written to the log: once per line and mob, not every tick.
+     * Two of your own lines at the same time do happen; with only the last pair in memory
+     * the log would then fill up on every tick. The set stays small and gets cleared.
      */
     private static final Set<Long> slayerLogged = new HashSet<>();
     private static final int SLAYER_LOGGED_MAX = 64;
-    /** Dasselbe für die Minibosse: je Namensschild und Mob einmal */
+    /** The same for the minibosses: once per name tag and mob */
     private static final Set<Long> minibossLogged = new HashSet<>();
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(EntityHighlightManager::updateHighlights);
     }
 
-    /** Liegt aus einem früheren Tick noch etwas herum, das aufgeräumt werden muss? */
+    /** Is there still something left over from an earlier tick that has to be cleaned up? */
     private static boolean nothingHeld() {
         return highlightedEntities.isEmpty() && customGlowColors.isEmpty()
                 && nameplateEntities.isEmpty() && tracerEntities.isEmpty()
@@ -174,12 +174,12 @@ public class EntityHighlightManager {
     }
 
     private static void updateHighlights(Minecraft client) {
-        // Ist nichts eingestellt und liegt auch nichts mehr herum, endet der Tick hier -
-        // ohne jede Sammlung anzufassen. Erst wenn wieder etwas markiert werden soll,
-        // fällt überhaupt Arbeit an
-        // Die Fehlersuche ist selbst eine Funktion: ist sie an, darf sie melden, dass
-        // gerade nichts eingestellt ist - sonst schwiege genau der Fall, den man sucht
-        // Dojo > Discipline helper: läuft nur im Test, schreibt aber in dieselben Mengen - darum hier mit gefragt
+        // If nothing is set and nothing is left over either, the tick ends here -
+        // without touching any collection. Only when something is to be highlighted again
+        // is there any work at all
+        // Debugging is a feature itself: if it is on, it may report that
+        // nothing is currently set - otherwise exactly the case you are looking for would stay silent
+        // Dojo > Discipline helper: only runs in the test, but writes into the same sets - so it is asked here too
         boolean wanted = FeatureGate.mobMarkers() || com.shokiteufel.shokimod.handler.DojoDiscipline.active() || com.shokiteufel.shokimod.handler.DojoForce.active() || com.shokiteufel.shokimod.handler.DojoControl.active() || com.shokiteufel.shokimod.handler.DojoTenacity.active() || com.shokiteufel.shokimod.handler.DojoStamina.active();
         if (!wanted && nothingHeld() && !CustomMobDebug.enabled()) return;
 
@@ -199,10 +199,10 @@ public class EntityHighlightManager {
 
         if (CustomMobDebug.enabled()) {
             List<CustomMob> customs = ModConfig.INSTANCE.mobVisuals.customTargets;
-            // Die Regeln gehören zur Übersicht darüber und werden nur mit ihr
-            // geschrieben. Sonst stehen sie in jedem Durchgang da - bei sechs Regeln
-            // und mehreren Durchgängen je Sekunde ist das Log danach unlesbar, und
-            // genau das ist passiert
+            // The rules belong to the overview above them and are only written
+            // with it. Otherwise they appear in every pass - with six rules
+            // and several passes per second the log is unreadable afterwards, and
+            // exactly that happened
             boolean geschrieben = CustomMobDebug.summary(customs.size(), debugNamedCount,
                     debugMatchCount, highlightedEntities.size(),
                     ModConfig.INSTANCE.mobVisuals.enableHighlight);
@@ -221,17 +221,17 @@ public class EntityHighlightManager {
             return;
         }
 
-        // Dojo: die Zombies zum Schwert in der Hand (vor allen Früh-Enden unten)
+        // Dojo: the zombies matching the sword in hand (before all early exits below)
         com.shokiteufel.shokimod.handler.DojoDiscipline.mark(client);
         com.shokiteufel.shokimod.handler.DojoForce.mark(client);
-        // Dojo > Control helper: alle drei Ticks messen, wohin das Skelett läuft
+        // Dojo > Control helper: every three ticks measure where the skeleton is walking
         com.shokiteufel.shokimod.handler.DojoControl.tick(client);
-        // Dojo > Tenacity helper: die Bahnen der Feuerbälle jeden Tick neu berechnen
+        // Dojo > Tenacity helper: recalculate the paths of the fireballs every tick
         com.shokiteufel.shokimod.handler.DojoTenacity.tick(client);
-        // Dojo > Stamina helper: alle drei Ticks die Wände und ihre Löcher suchen
+        // Dojo > Stamina helper: every three ticks search for the walls and their holes
         com.shokiteufel.shokimod.handler.DojoStamina.tick(client);
 
-        // Die Stern-Mobs im Dungeon: ob man dort steht, kommt aus der Tab-Liste und der Seitenleiste und wird zweimal je Sekunde gelesen
+        // The starred mobs in the dungeon: whether you are there comes from the tab list and the sidebar and is read twice per second
         if (StarMobTarget.enabled() && ++starTicks >= 10) {
             starTicks = 0;
             StarMobTarget.setInDungeon(com.shokiteufel.shokimod.handler.HidePlayers.detectDungeon(
@@ -241,8 +241,8 @@ public class EntityHighlightManager {
             StarMobTarget.setInDungeon(false);
         }
 
-        // Ein Durchgang für beide Fragen, ohne Stream und ohne Lambda: diese Schleife
-        // läuft jeden Tick, und jede Allokation darin wäre eine je Tick
+        // One pass for both questions, without a stream and without a lambda: this loop
+        // runs every tick, and every allocation in it would be one per tick
         boolean scanCustom = false;
         boolean scanCustomType = false;
         List<CustomMob> targets = ModConfig.INSTANCE.mobVisuals.customTargets;
@@ -259,26 +259,26 @@ public class EntityHighlightManager {
         // Rare individuals have a prefixed name, so they can be picked up inside the name loop
         boolean scanSparkling = SparklingTarget.INSTANCE.anyEnabled();
         boolean scanHideyho = HideyhoTarget.enabled();
-        // Die Pests im Garden: nur dort, mit eigenen Schaltern
+        // The pests in the Garden: only there, with their own switches
         boolean scanPests = PestTarget.scanning();
         boolean scanStars = StarMobTarget.scanning();
         if (scanStars) {
             com.shokiteufel.shokimod.util.DungeonLog.zaehlen(com.shokiteufel.shokimod.util.DungeonLog.Zaehler.STERN_MOBS);
             starClaimed.clear();
         }
-        // "Only in my room": der Raum, in dem man steht, einmal je Durchgang; null (nicht bekannt) heißt: alle Stern-Mobs zeigen
+        // "Only in my room": the room you are standing in, once per pass; null (not known) means: show all starred mobs
         boolean nurRaum = scanStars && StarMobTarget.onlyCurrentRoom();
         java.util.List<Integer> meinRaum = nurRaum
                 ? com.shokiteufel.shokimod.dungeonkarte.FunnyKarte.raumPlaetzeAn(client.player.getX(), client.player.getZ()) : null;
-        // Die Runic Ghosts der Mist: Creeper ohne Namen, erkannt am Leben (kein Namensschild zum Suchen)
+        // The Runic Ghosts of the Mist: creepers without a name, recognized by health (no name tag to search for)
         boolean scanRunic = RunicGhostTarget.scanning();
         if (!scanRunic && !runicSeen.isEmpty()) runicSeen.clear();
-        // Der eigene Slayer-Boss: nur in SkyBlock und nur mit dem Schalter. Der eigene Name einmal je Tick
+        // Your own slayer boss: only in SkyBlock and only with the switch. Your own name once per tick
         boolean skyblock = GameState.Server.isSkyblock();
         boolean scanSlayer = SlayerBossTarget.scanning() && skyblock;
         boolean scanMiniboss = SlayerMinibossTarget.scanning() && skyblock;
         String ownName = scanSlayer && client.getUser() != null ? client.getUser().getName() : null;
-        // Sven Stufe V: Was über seine Sichtbarkeit gemerkt ist, gilt nur für den laufenden Kampf
+        // Sven tier V: what is remembered about its visibility only applies to the current fight
         if (!scanSlayer || !SlayerBossSpawn.bossPhase(client)) SvenT5.reset();
 
         if (!scanCustom && !scanSparkling && !scanHideyho && !scanSlayer && !scanMiniboss && !scanPests && !scanStars && !scanRunic) return;
@@ -319,9 +319,9 @@ public class EntityHighlightManager {
             }
         }
 
-        // Die Pest-Namen dieses Durchgangs: welcher Körper zu welchem Namen gehört, lässt sich erst sagen, wenn alle da sind
+        // The pest names of this pass: which body belongs to which name can only be said once all are there
         List<PestName> pestNames = null;
-        // Ebenso die Schilder der Slayer-Bosse: welcher der eigene ist, lässt sich erst sagen, wenn alle da sind
+        // Likewise the tags of the slayer bosses: which one is your own can only be said once all are there
         List<Entity> bossTags = null;
         for (Entity entity : client.level.entitiesForRendering()) {
             Component customName = entity.getCustomName();
@@ -333,19 +333,19 @@ public class EntityHighlightManager {
                 if (bossTags == null) bossTags = new ArrayList<>();
                 bossTags.add(entity);
             }
-            // Die Slayer-Minibosse: das Namensschild nennt sie, der Mob steht daneben - er gehört niemandem
+            // The slayer minibosses: the name tag names them, the mob stands next to it - it belongs to nobody
             if (scanMiniboss && entity instanceof ArmorStand
                     && (SlayerMinibossTarget.matches(nameStr) || SlayerMinibossTarget.isLabel(nameStr))) {
                 markSlayerMiniboss(client, entity, nameStr);
             }
 
-            // Die Pests im Garden: jeder bekommt Umriss und Linie
+            // The pests in the Garden: each gets an outline and a line
             if (scanPests && PestTarget.isPest(nameStr)) {
                 if (PestTarget.inRange(client.player.getX(), client.player.getZ(), entity.getX(), entity.getZ())) {
                     if (pestNames == null) pestNames = new ArrayList<>();
                     pestNames.add(new PestName(entity, nameStr));
                 } else if (pestSkipped.size() < PEST_LOG_MAX && pestSkipped.add(entity.getId())) {
-                    // Einmal je Pest: sonst fragt man sich auf Hypixel, warum einer fehlt
+                    // Once per pest: otherwise you wonder on Hypixel why one is missing
                     com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Pests] {} ({} #{}) at {} {} not marked: not on your plot (you are at {} {})",
                             PestTarget.displayName(nameStr), entity.getType().getDescriptionId(), entity.getId(), (int) entity.getX(),
                             (int) entity.getZ(), (int) client.player.getX(), (int) client.player.getZ());
@@ -367,11 +367,11 @@ public class EntityHighlightManager {
                     nameplateEntities.put(visual,
                             nameplateLabel(target, SparklingTarget.displayName(nameStr)));
                 }
-                // Einmalige Einblendung. Die Entprellung steckt in ShinyAlert
+                // One-time popup. The debouncing is in ShinyAlert
                 ShinyAlert.onSighting(entity, SparklingTarget.displayName(nameStr), visualTarget);
             }
 
-            // Der Hideyho-Finder: Umriss und Linie zum nächsten, sonst nichts
+            // The Hideyho finder: outline and line to the nearest one, nothing else
             if (scanHideyho && HideyhoTarget.isHideyho(nameStr)) {
                 HideyhoTarget target = HideyhoTarget.INSTANCE;
                 Entity visualTarget = customVisual(client, entity);
@@ -384,19 +384,19 @@ public class EntityHighlightManager {
                 registerBox(visual, target);
             }
 
-            // Die Stern-Mobs im Dungeon: das Schild mit dem Sternchen, darunter steht der Mob. Umriss durch die Wände, auf Wunsch Linie und Kasten
+            // The starred mobs in the dungeon: the tag with the little star, the mob stands below it. Outline through walls, line and box if desired
             if (scanStars && entity instanceof ArmorStand && StarMobTarget.isStarTag(nameStr)) {
                 long sternMessung = com.shokiteufel.shokimod.util.DungeonLog.beginn();
                 Entity visualTarget = starBody(client, entity, nameStr);
                 com.shokiteufel.shokimod.util.DungeonLog.ende(com.shokiteufel.shokimod.util.DungeonLog.Zeit.STERN_ARBEIT, sternMessung);
                 Entity visual = visualTarget != null ? visualTarget : entity;
-                // Ein Enderman unter dem Schild ist ein Fel: eigene Farbe (bei Noamm rosa)
+                // An Enderman under the tag is a Fel: its own color (pink with Noamm)
                 MobVisual target = visualTarget != null && visualTarget.getType().getDescriptionId().equals("entity.minecraft.enderman")
                         ? StarMobTarget.FEL : StarMobTarget.INSTANCE;
                 if (visualTarget != null) {
                     nametagClaimedEntities.add(visualTarget);
                 }
-                // Mit der Raum-Regel nur die Mobs im Raum, in dem man steht (den Körper des Mobs fragen, nicht das Schild)
+                // With the room rule only the mobs in the room you are standing in (ask the mob's body, not the tag)
                 if (!nurRaum || com.shokiteufel.shokimod.dungeonkarte.RaumRegel.erlaubt(meinRaum, visual.getX(), visual.getZ())) {
                     if (visualTarget != null && target.highlight()) registerHighlight(visualTarget, target);
                     registerTracer(visual, target);
@@ -406,7 +406,7 @@ public class EntityHighlightManager {
 
             // Mobs the user added via Customize. Not limited to an area, so checked every time.
             // The health display keeps changing, so match by partial match on the name normalized at save time
-            // Der Name wird für alle Regeln einmal aufbereitet (und nur, wenn überhaupt eine Namensregel fragt), nicht je Regel neu
+            // The name is prepared once for all rules (and only if any name rule asks at all), not anew per rule
             String hay = null;
             for (CustomMob custom : ModConfig.INSTANCE.mobVisuals.customTargets) {
                 if (!custom.isUsable()) continue;
@@ -444,16 +444,16 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Der Körper eines Stern-Mobs. Hypixel legt ihn unmittelbar vor seinem Namensschild an: Entity-ID des Schilds minus 1, beim
-     * Withermancer minus 3 (dazwischen stehen die Wither-Schädel, die er schiesst). Im Mitschnitt vom 09.11. stimmte das bei allen
-     * 46 Schildern (27 Zombies, 9 Skelette, 8 Spieler-NPCs, 1 Enderman, 1 Withermancer). Findet sich dort nichts Brauchbares, wird wie bei
-     * den anderen Markierungen in der Nähe gesucht.
+     * The body of a starred mob. Hypixel creates it immediately before its name tag: entity ID of the tag minus 1, for the
+     * Withermancer minus 3 (in between are the wither skulls it shoots). In the recording of 09.11. that was correct for all
+     * 46 tags (27 zombies, 9 skeletons, 8 player NPCs, 1 Enderman, 1 Withermancer). If nothing usable is found there, it searches
+     * nearby as with the other highlights.
      */
     private static Entity starBody(Minecraft client, Entity nameTag, String name) {
         Entity byId = client.level.getEntity(nameTag.getId() - StarMobTarget.bodyIdOffset(name));
         if (byId != null && !(byId instanceof ArmorStand) && byId != client.player && starClaimed.add(byId.getId())) return byId;
-        // Wie bei Noamm (checkStarMob): sonst im Kasten des Schilds, einen Block nach unten verschoben, der erste Körper, den noch kein Schild hat -
-        // kein Rüstungsständer, keine Erfahrungskugel; ein Spieler nur, wenn er sichtbar ist und eine NPC-Kennung (Version 2) hat; kein Wither, kein Pfeil
+        // As with Noamm (checkStarMob): otherwise, in the tag's box shifted one block down, the first body that no tag has yet -
+        // no armor stand, no experience orb; a player only if it is visible and has an NPC ID (version 2); no wither, no arrow
         AABB kasten = nameTag.getBoundingBox().move(0.0, -1.0, 0.0);
         List<Entity> kandidaten = client.level.getEntities(nameTag, kasten, e -> !(e instanceof ArmorStand) && !(e instanceof ExperienceOrb));
         for (int i = 0, n = kandidaten.size(); i < n; i++) {
@@ -476,14 +476,14 @@ public class EntityHighlightManager {
         return null;
     }
 
-    /** Die Körper, die in diesem Durchgang schon ein Stern-Schild bekommen haben (Noamm: {@code starMobs}) - zwei Schilder teilen sich keinen Mob */
+    /** The bodies that have already received a star tag in this pass (Noamm: {@code starMobs}) - two tags do not share a mob */
     private static final Set<Integer> starClaimed = new HashSet<>();
 
     /**
-     * Stern-Mobs ohne Schild und die Fledermäuse (NoammAddons, {@code StarMobESP}): Spieler-Figuren, deren Name in der Spielerliste Shadow
-     * Assassin, Lost Adventurer, Diamond Guy oder King Midas lautet, sind immer Stern-Mobs - sie tragen kein Sternchen-Schild; Umriss auch dann, wenn
-     * sie unsichtbar sind (der Shadow Assassin ist es). Ausnahme: die Räume, in denen diese Namen nur Figuren am Rand sind. Dazu auf Wunsch die
-     * Fledermäuse des Dungeons (Leben 100, 200, 400, 800). Mit "Only in my room" nur die Figuren des eigenen Raums.
+     * Starred mobs without a tag and the bats (NoammAddons, {@code StarMobESP}): player figures whose name in the player list is Shadow
+     * Assassin, Lost Adventurer, Diamond Guy or King Midas are always starred mobs - they carry no star tag; outline even when
+     * they are invisible (the Shadow Assassin is). Exception: the rooms in which these names are only figures on the side. Plus, if desired, the
+     * bats of the dungeon (health 100, 200, 400, 800). With "Only in my room" only the figures of your own room.
      */
     private static void markStarExtras(Minecraft client, boolean nurRaum, List<Integer> meinRaum) {
         boolean fledermaeuse = StarMobTarget.highlightBats();
@@ -507,9 +507,9 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Die Ghosts der Mist, die als Runic gelten: Creeper ohne Namen, die mehr Leben gezeigt haben als ein gewöhnlicher. Gemerkt wird der Mob
-     * selbst (nicht seine ID, die in einer anderen Welt wieder vergeben wird): Wer einmal so viel Leben hatte, bleibt markiert, auch wenn man
-     * ihn danach unter die Grenze schlägt.
+     * The Ghosts of the Mist that count as Runic: creepers without a name that have shown more health than an ordinary one. The mob
+     * itself is remembered (not its ID, which gets reassigned in another world): whoever once had that much health stays highlighted, even if you
+     * then hit it below the limit.
      */
     private static final Set<Entity> runicSeen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
@@ -521,33 +521,33 @@ public class EntityHighlightManager {
             if (!runicSeen.contains(entity)) {
                 if (!(entity instanceof LivingEntity living) || !RunicGhostTarget.isRunicHealth(living.getHealth())) continue;
                 runicSeen.add(entity);
-                // Einmal je Mob: auf Hypixel hat sich die Deutung (Leben über 1,5 Mio. = Runic) noch nicht an einem echten bestätigt
+                // Once per mob: on Hypixel the interpretation (health above 1.5M = Runic) has not yet been confirmed on a real one
                 com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Mist] Runic ghost? {} #{} at {} {} {} with health {}",
                         entity.getType().getDescriptionId(), entity.getId(), (int) entity.getX(), (int) entity.getY(), (int) entity.getZ(),
                         living.getHealth());
             }
-            // Auch unsichtbare Ghosts bekommen den Umriss: Hypixel macht sie unsichtbar (Flag + Effekt), und der Vanilla-Umriss zeichnet ein
-            // leuchtendes Wesen auch dann, wenn sein Körper nicht gezeichnet wird - gerade deshalb sind sie sonst kaum zu finden
+            // Invisible Ghosts also get the outline: Hypixel makes them invisible (flag + effect), and the vanilla outline draws a
+            // glowing creature even when its body is not drawn - that is exactly why they are otherwise hard to find
             if (target.highlight()) registerHighlight(entity, target);
             registerTracer(entity, target);
             registerBox(entity, target);
         }
     }
 
-    /** Ist das ein Silverfisch oder eine Fledermaus - die beiden Körper, die Pests im Garden haben (so führt SkyHanni sie) */
+    /** Is this a silverfish or a bat - the two bodies that pests in the Garden have (that is how SkyHanni lists them) */
     private static boolean isInsect(Entity entity) {
         String type = entity.getType().getDescriptionId();
         return type.equals("entity.minecraft.silverfish") || type.equals("entity.minecraft.bat");
     }
 
     /**
-     * Der Umriss eines Pests - auf dem, was man sieht.
+     * The outline of a pest - on what you see.
      *
-     * Hypixel baut das Aussehen eines Mobs oft aus einem eigenen Modell (ein Armor Stand mit Kopf, oder ein Display) und lässt den eigentlichen Mob,
-     * hier den Silverfisch oder die Fledermaus, unsichtbar als Trefferfläche darunter stehen. Ein Umriss auf dieser Trefferfläche zeigt den
-     * Silverfisch mitten im Modell - das ist es nicht, was man sehen will (so macht es auch die Mob-Liste: nametagVisual). Ist der Körper
-     * unsichtbar, bekommt darum das Modell den Umriss; findet sich keins, gibt es keinen Umriss, Linie und Kasten bleiben. Ein sichtbarer Körper
-     * trägt seinen Umriss selbst.
+     * Hypixel often builds the appearance of a mob from a model of its own (an Armor Stand with a head, or a Display) and leaves the actual mob,
+     * here the silverfish or the bat, standing invisibly underneath as a hit area. An outline on this hit area shows the
+     * silverfish in the middle of the model - that is not what you want to see (the mob list does it this way too: nametagVisual). So if the body
+     * is invisible, the model gets the outline; if none is found, there is no outline, line and box remain. A visible body
+     * carries its outline itself.
      */
     private static void highlightPest(Minecraft client, Entity body, PestTarget target) {
         if (!target.highlight()) return;
@@ -568,9 +568,9 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Das sichtbare Modell zu einem unsichtbaren Pest-Körper: der nächste Armor Stand mit einem Gegenstand auf dem Kopf (die Pests sind
-     * Kopf-Modelle), sonst ein Display. Den Namens-Armor-Stand trägt kein Kopf - er kommt nicht in Frage. Ein Modell, das schon einem anderen
-     * Pest gehört, auch nicht.
+     * The visible model for an invisible pest body: the nearest Armor Stand with an item on its head (the pests are
+     * head models), otherwise a Display. The name Armor Stand is not carried by any head - it is not a candidate. Neither is a model that already
+     * belongs to another pest.
      */
     private static Entity pestModel(Minecraft client, Entity body) {
         AABB box = body.getBoundingBox().inflate(PEST_SEARCH_RADIUS);
@@ -580,25 +580,25 @@ public class EntityHighlightManager {
         return headStandUnderNameTag(client.level.getEntitiesOfClass(Display.class, box, d -> !pestModelClaimed.contains(d)), body);
     }
 
-    /** Ein Name aus dem Garden, der einem Pest gehören könnte: das Entity, das ihn trägt, und sein Text */
+    /** A name from the Garden that could belong to a pest: the entity that carries it, and its text */
     private record PestName(Entity named, String rawName) {
     }
 
-    /** Ein möglicher Körper zu einem Namen, mit dem Abstand zwischen beiden (im Quadrat) */
+    /** A possible body for a name, with the distance between the two (squared) */
     private record PestPairing(PestName name, LivingEntity body, double distanceSq) {
     }
 
     /**
-     * Markiert die Pests im Garden: Umriss auf ihrem Körper, eine Linie zu jedem - und zwar zu jedem, nicht nur zum nächsten.
+     * Highlights the pests in the Garden: outline on their body, a line to each - to each one, not only to the nearest.
      *
-     * Zu einem Pest gehört immer ein Körper, ein Silverfisch oder eine Fledermaus (so führt SkyHanni sie). Das unterscheidet ihn von allem
-     * anderen, das denselben Namen trägt: Das eigene Pet "Mosquito" ist ein Armor Stand mit Kopf und einem Schild gleichen Namens, aber ohne
-     * Silverfisch darunter. Bis 2.1.3 galt ein Name ohne Körper als "besser eine Linie als keine" - und das Pet bekam Linie und Namensschild.
-     * Jetzt wird ohne Körper in der Nähe nichts markiert (und einmal je Schild ins Protokoll geschrieben).
+     * A pest always has a body, a silverfish or a bat (that is how SkyHanni lists them). This distinguishes it from everything
+     * else that carries the same name: your own pet "Mosquito" is an Armor Stand with a head and a tag of the same name, but without a
+     * silverfish underneath. Until 2.1.3 a name without a body counted as "better a line than none" - and the pet got a line and a nameplate.
+     * Now nothing is highlighted without a body nearby (and it is written to the log once per tag).
      *
-     * Der Name steht entweder am Körper selbst oder an einem Armor Stand über ihm (Hypixels übliche Art, einen Namen zu schreiben). Bei den
-     * Armor Stands bekommt jeder Name den nächsten freien Körper, die dichtesten Paare zuerst: Steht ein Pet neben einem echten Pest, gehört
-     * der Silverfisch dem Schild, das ihm am nächsten ist, und nicht dem, das zufällig zuerst an die Reihe kommt.
+     * The name is either on the body itself or on an Armor Stand above it (Hypixel's usual way of writing a name). With the
+     * Armor Stands each name gets the nearest free body, closest pairs first: if a pet stands next to a real pest, the
+     * silverfish belongs to the tag closest to it, and not to the one that happens to come first.
      */
     private static void markPests(Minecraft client, List<PestName> names) {
         Set<Entity> marked = new HashSet<>();
@@ -606,7 +606,7 @@ public class EntityHighlightManager {
         for (PestName pest : names) {
             Entity named = pest.named();
             if (named instanceof LivingEntity && !(named instanceof ArmorStand) && !(named instanceof Player)) {
-                // Der Mob trägt den Namen selbst: er ist der Körper - wenn er ein Silverfisch oder eine Fledermaus ist
+                // The mob carries the name itself: it is the body - if it is a silverfish or a bat
                 if (isInsect(named)) {
                     markPest(client, named, named, pest.rawName());
                     marked.add(named);
@@ -630,7 +630,7 @@ public class EntityHighlightManager {
         for (PestName pest : names) {
             if (marked.contains(pest.named())) continue;
             Entity named = pest.named();
-            // Einmal je Schild: sonst fragt man sich auf Hypixel, warum eines fehlt - und ob es ein Pet war
+            // Once per tag: otherwise you wonder on Hypixel why one is missing - and whether it was a pet
             if (pestSkipped.size() < PEST_LOG_MAX && pestSkipped.add(-named.getId() - 1)) {
                 com.shokiteufel.shokimod.ShokiMod.LOGGER.info("[Pests] {} ({} #{}) at {} {} not marked: no free silverfish or bat within {} blocks"
                         + " (a pet or a decoration with a pest's name?)", PestTarget.displayName(pest.rawName()),
@@ -639,13 +639,13 @@ public class EntityHighlightManager {
         }
     }
 
-    /** Markiert einen Pest: Umriss und Kasten auf seinem Körper, eine Linie zu ihm, das Namensschild an ihm */
+    /** Highlights a pest: outline and box on its body, a line to it, the nameplate on it */
     private static void markPest(Minecraft client, Entity named, Entity body, String rawName) {
         PestTarget target = PestTarget.INSTANCE;
         pestClaimed.add(body);
         highlightPest(client, body, target);
-        // Der Schlüssel ist der Pest selbst, nicht die Art: So bekommt jeder seine Linie. Nur zum nächsten: ein gemeinsamer Schlüssel,
-        // dann behält addTracer die Linie zum Pest, der dem Spieler am nächsten ist
+        // The key is the pest itself, not the species: this way each gets its line. Only to the nearest: a shared key,
+        // then addTracer keeps the line to the pest closest to the player
         if (target.tracer()) addTracer(body, PestTarget.lineToAll() ? body : target, target.tracerColorARGB());
         registerBox(body, target);
         if (target.nameplate()) {
@@ -659,10 +659,10 @@ public class EntityHighlightManager {
         }
     }
 
-    /** So viele Kennungen nach dem Schild eines Bosses kommen die Zeilen darüber: Hypixel legt den Stapel in einem Zug an */
+    /** This many IDs after a boss's tag come the lines above it: Hypixel creates the stack in one go */
     private static final int BOSS_STACK_SPAN = 4;
 
-    /** Die Zeilen bei einem Boss-Schild, ohne Farbcodes: die seines Stapels; nennt keine davon einen Besitzer, alle dicht darüber */
+    /** The lines at a boss tag, without color codes: those of its stack; if none of them names an owner, all closely above it */
     private static List<String> bossLines(Minecraft client, Entity tag) {
         List<ArmorStand> near = client.level.getEntitiesOfClass(ArmorStand.class, tag.getBoundingBox().inflate(1.0, 3.0, 1.0),
                 s -> s != tag && s.hasCustomName());
@@ -681,12 +681,12 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Umreißt den eigenen Boss unter den Schildern mit dem Namen eines Slayer-Bosses.
+     * Outlines your own boss among the tags with the name of a slayer boss.
      *
-     * Wem ein Boss gehört, steht darüber ("Name's SLAYER BOSS", früher "Spawned by: <Name>"). Welcher es ist, entscheidet {@link SlayerOwnBoss}: höchstens einer. Die Zeile
-     * "Spawned by" tragen auch gewöhnliche Mobs der Quest (1.19.0 zeichnete so eine Linie zu einem Crypt Ghoul); darum zählt sie nur neben dem Schild eines Bosses. Der Mob steht
-     * nicht im Schild, er wird in der Nähe gesucht, mit der Art, die der Name nennt. Jede Entscheidung steht einmal im Log, mit den gelesenen Zeilen; wird kein Mob gefunden,
-     * folgt die Aufzählung des Umkreises.
+     * Who a boss belongs to is written above it ("Name's SLAYER BOSS", formerly "Spawned by: <Name>"). Which one it is, is decided by {@link SlayerOwnBoss}: at most one. The line
+     * "Spawned by" is also carried by ordinary mobs of the quest (1.19.0 drew a line to a Crypt Ghoul this way); that is why it only counts next to the tag of a boss. The mob is not
+     * in the tag, it is searched for nearby, with the species the name states. Every decision is written to the log once, with the lines read; if no mob is found,
+     * the listing of the surroundings follows.
      */
     private static void markOwnSlayerBoss(Minecraft client, List<Entity> tags, String ownName) {
         List<SlayerOwnBoss.Candidate> candidates = new ArrayList<>(tags.size());
@@ -707,7 +707,7 @@ public class EntityHighlightManager {
             int bodyId = body == null ? -1 : body.getId();
             SlayerOwnBoss.Owner owner = candidates.get(i).owner();
             if (slayerLogged.size() >= SLAYER_LOGGED_MAX) slayerLogged.clear();
-            // Schild, Mob und Entscheidung in einer Zahl; ohne Mob ist die Kennung -1
+            // Tag, mob and decision in one number; without a mob the ID is -1
             if (slayerLogged.add(tag.getId() * 4_000_000_007L + (bodyId + 1L) * 8L + owner.ordinal() * 2L + (mine ? 1L : 0L))) {
                 com.shokiteufel.shokimod.ShokiMod.LOGGER.info(
                         "[Slayer] boss name tag #{} '{}' at {} {} {}: lines {} say {} -> {}; mob {}",
@@ -721,7 +721,7 @@ public class EntityHighlightManager {
         }
     }
 
-    /** Umriss und Linie für den Mob des eigenen Bosses */
+    /** Outline and line for the mob of your own boss */
     private static void markOwnBossBody(Minecraft client, Entity tag, String tagText, Entity body) {
         if (SvenT5.isBoss(tagText, tagText.contains("Packmaster") ? SlayerBossSpawn.bossQuest(client) : null)) {
             markSvenT5(client, tag, tagText, body);
@@ -731,14 +731,14 @@ public class EntityHighlightManager {
         registerTracer(body, SlayerBossTarget.INSTANCE);
     }
 
-    /** Was beim Sven der Stufe V zuletzt im Log stand, und wie viele Zeilen und Umkreis-Listen es schon sind */
+    /** What was last in the log for the tier V Sven, and how many lines and surroundings lists there already are */
     private static SvenT5.View svenT5Logged = null;
     private static int svenT5LogLines = 0;
     private static int svenT5Dumps = 0;
 
     /**
-     * Umriss und Linie beim Sven der Stufe V (siehe {@link SvenT5}). Der Mob mit der Kennung vor dem Schild zählt mit: Ist er unsichtbar und der gefundene ein anderer (weil er zu
-     * weit vom Schild steht), ist er die echte Hitbox, nicht der andere. Der Sven T5 Helper (ikohS) markiert die echte Hitbox immer, unabhängig von den Schaltern im Slayer-Reiter.
+     * Outline and line for the tier V Sven (see {@link SvenT5}). The mob with the ID before the tag also counts: if it is invisible and the one found is a different one (because it stands too
+     * far from the tag), it is the real hitbox, not the other one. The Sven T5 Helper (ikohS) always highlights the real hitbox, independent of the switches in the Slayer tab.
      */
     private static void markSvenT5(Minecraft client, Entity tag, String tagText, Entity body) {
         Entity anchor = null;
@@ -752,7 +752,7 @@ public class EntityHighlightManager {
         Entity host = invisible && first ? svenHost(client, hitbox) : null;
         SvenT5.View view = SvenT5.view(invisible, first, host != null);
 
-        // Jeder Wechsel einmal ins Log, mit dem Schild (darauf steht das Leben), dazu ein paarmal, was um die Hitbox steht: Daran lässt sich prüfen, ob der Wolf stimmt
+        // Log every change once, with the tag (it shows the health), plus a few times what stands around the hitbox: this can be used to check whether the wolf is right
         if (view != svenT5Logged && svenT5LogLines < 60) {
             svenT5Logged = view;
             svenT5LogLines++;
@@ -779,7 +779,7 @@ public class EntityHighlightManager {
         registerTracer(shown, SlayerBossTarget.INSTANCE);
     }
 
-    /** Der Wolf, in dem die unsichtbare Hitbox steckt: erst, wer auf wem sitzt, sonst der eine Wolf an ihrer Stelle ({@link SvenT5#hostOf}); null, wenn das nicht eindeutig ist */
+    /** The wolf that the invisible hitbox is in: first whoever sits on whom, otherwise the one wolf at its position ({@link SvenT5#hostOf}); null if that is not unambiguous */
     private static Entity svenHost(Minecraft client, Entity hitbox) {
         Entity vehicle = hitbox.getVehicle();
         if (vehicle != null && isMobType(vehicle, "wolf")) return vehicle;
@@ -797,12 +797,12 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Umreißt den Slayer-Miniboss, zu dem dieses Namensschild gehört.
+     * Outlines the slayer miniboss that this name tag belongs to.
      *
-     * Der Mob wird wie beim eigenen Boss gesucht, mit der Art, die der Name des Minibosses nennt. Auch die Zeile
-     * "SLAYER MINIBOSS" darüber löst die Suche aus (ohne Namen, also ohne Art). Eine Gegenprobe gibt es hier nicht -
-     * Name und Zeile sind das Zeichen selbst.
-     * Umriss und Linie sind getrennt zu schalten; gesucht wird, wenn eines von beiden an ist.
+     * The mob is searched for as with your own boss, with the species the miniboss's name states. The line
+     * "SLAYER MINIBOSS" above it also triggers the search (without a name, so without a species). There is no counter-check here -
+     * name and line are the sign itself.
+     * Outline and line can be switched separately; searching happens if either of the two is on.
      */
     private static void markSlayerMiniboss(Minecraft client, Entity tag, String tagName) {
         Entity body = slayerBody(client, tag, SlayerMobKind.of(tagName));
@@ -817,23 +817,23 @@ public class EntityHighlightManager {
         }
         if (body == null) return;
         if (SlayerMinibossTarget.INSTANCE.highlight()) registerHighlight(body, SlayerMinibossTarget.INSTANCE);
-        // Die Linie nur, solange die eigene Quest noch Kills braucht (Wunsch 08.12.): nicht ohne Quest und nicht, während der eigene Boss lebt.
-        // Je Art nur die nächste Linie: sonst füllt ein Rudel von Minibossen den Bildschirm
+        // The line only while your own quest still needs kills (request 08.12.): not without a quest and not while your own boss is alive.
+        // Per species only the nearest line: otherwise a pack of minibosses fills the screen
         if (SlayerBossSpawn.killsOpen(client)) registerTracer(body, SlayerMinibossTarget.INSTANCE);
     }
 
     /**
-     * Der Mob zu einem Namensschild.
+     * The mob for a name tag.
      *
-     * Zuerst nach der Kennung: Auf Hypixel steht der Mob unmittelbar vor seinem Schild (so im Log: Mob #53464, Schild
-     * #53465, Zeile "SLAYER MINIBOSS" #53466; beim Boss Mob #53501, Schild #53502, Restzeit und "SLAYER BOSS" dahinter).
-     * Das ist sicherer als die Nähe, denn im Slayer-Gebiet laufen Mobs derselben Gattung herum, und ein Boss springt. Nach
-     * Kennungen davor wird rückwärts gesucht, ein fremdes Wesen anderer Art dazwischen wird übergangen. Ist der Mob
-     * gerade gestorben (sein Schild bleibt noch kurz stehen), gibt es keinen: Ein anderer Zombie darf nicht einspringen.
+     * First by ID: on Hypixel the mob comes immediately before its tag (as in the log: mob #53464, tag
+     * #53465, line "SLAYER MINIBOSS" #53466; for the boss mob #53501, tag #53502, time left and "SLAYER BOSS" after it).
+     * That is more reliable than proximity, because in the slayer area mobs of the same kind walk around, and a boss jumps. The search goes
+     * backward through the IDs before it, a foreign creature of a different species in between is skipped. If the mob
+     * has just died (its tag stays a moment longer), there is none: another zombie must not step in.
      *
-     * Nur wenn so nichts zu finden ist (die Schilder wurden vor dem Mob angelegt, oder der Mob steht zu weit weg), wird in
-     * der Nähe gesucht und bewertet: nach Art (siehe SlayerMobKind), Kennung kurz vor dem Schild, Sichtbarkeit und Nähe,
-     * in dieser Reihenfolge. Ein als unsichtbar gekennzeichneter Mob ist nicht ausgeschlossen, ein NPC-Spieler auch nicht.
+     * Only if nothing can be found this way (the tags were created before the mob, or the mob stands too far away) is there a search
+     * nearby with scoring: by species (see SlayerMobKind), ID shortly before the tag, visibility and proximity,
+     * in that order. A mob marked as invisible is not excluded, nor is an NPC player.
      */
     private static Entity slayerBody(Minecraft client, Entity line, SlayerMobKind kind) {
         bodyDied = false;
@@ -868,9 +868,9 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Die Tarantel: Ihre Höhlenspinne wird nach der Spinne angelegt und gehört zu ihr, der Körper ist die Spinne - so macht es
-     * SkyHanni (die Höhlenspinne gehört dort zur Tarantel davor). Nur dieser Fall: Bei Zombies etwa stehen oft Mobs derselben
-     * Art mit der Kennung davor, und die gehören nicht dazu.
+     * The Tarantula: its cave spider is created after the spider and belongs to it, the body is the spider - that is how
+     * SkyHanni does it (there the cave spider belongs to the Tarantula before it). Only this case: with zombies, for instance, there are often mobs of the same
+     * species with the ID before, and those do not belong to it.
      */
     private static Entity lowestOfRun(Minecraft client, Entity best, Entity line, SlayerMobKind kind) {
         if (kind != SlayerMobKind.SPIDER || !isMobType(best, "cave_spider")) return best;
@@ -879,14 +879,14 @@ public class EntityHighlightManager {
         return best;
     }
 
-    /** Ist das Wesen von dieser Art? Nach dem Namen der Art statt nach der Konstante: Sie heißt je Spielversion anders */
+    /** Is the creature of this species? By the name of the species instead of the constant: it is named differently depending on the game version */
     private static boolean isMobType(Entity entity, String name) {
         return ("entity.minecraft." + name).equals(entity.getType().getDescriptionId());
     }
 
     /**
-     * Ein echter Spieler (Kennung der Version 4) oder man selbst. Hypixels NPCs tragen keine Version 4: aus ihnen baut
-     * Hypixel viele Mobs - vermutlich auch die Slayer-Bosse und -Minibosse (Menschenkörper mit eigenem Aussehen).
+     * A real player (version 4 ID) or yourself. Hypixel's NPCs do not carry version 4: Hypixel builds
+     * many mobs from them - presumably also the slayer bosses and minibosses (human bodies with their own appearance).
      */
     private static boolean isRealPlayer(Entity entity) {
         if (!(entity instanceof Player)) return false;
@@ -904,7 +904,7 @@ public class EntityHighlightManager {
     private static double slayerBodyScore(LivingEntity mob, Entity line, SlayerMobKind kind) {
         double dx = mob.getX() - line.getX();
         double dz = mob.getZ() - line.getZ();
-        // Die waagerechte Abweichung zählt stark, die Höhe nur wenig - der Mob steht unter seinem Schild
+        // The horizontal deviation counts a lot, the height only a little - the mob stands below its tag
         double score = (dx * dx + dz * dz) * 100.0 + Math.abs(mob.getY() - line.getY());
         int back = line.getId() - mob.getId();
         if (back < 1 || back > SLAYER_ID_SPAN) score += SLAYER_NOT_ADJACENT;
@@ -913,9 +913,9 @@ public class EntityHighlightManager {
         return score;
     }
 
-    /** Passt der Mob zur Art, die das Schild nennt? Ohne Angabe passt jeder */
+    /** Does the mob match the species the tag states? Without a statement, every one matches */
     private static boolean kindMatches(SlayerMobKind kind, Entity mob) {
-        // Ein NPC-Spieler (echte Spieler kommen gar nicht erst in die Auswahl) ist ein Modell für jede Art
+        // An NPC player (real players do not even make it into the selection) is a model for any species
         if (mob instanceof Player) return true;
         EntityType<?> type = mob.getType();
         return switch (kind) {
@@ -929,7 +929,7 @@ public class EntityHighlightManager {
         };
     }
 
-    /** Nennt der Text einen Slayer-Boss? Der Totenkopf allein sagt nichts: Er steht auf jedem Untoten */
+    /** Does the text name a slayer boss? The skull alone says nothing: it is on every undead */
     private static boolean isBossName(String text) {
         return SlayerBossTarget.isBossName(text);
     }
@@ -940,11 +940,11 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Fürs Log: was im Umkreis um eine Zeile oder ein Schild steht, wenn zu ihr kein Mob zu finden war.
+     * For the log: what is around a line or a tag when no mob could be found for it.
      *
-     * Mit Kennung (und ihrem Abstand zur Zeile), Art, Zustand, Abstand und bei Schildern dem Text, die mit der
-     * nächsten Kennung zuerst. Echte Spieler, Gegenstände und Erfahrungskugeln stehen nicht darin: Sie füllten
-     * das Log, und der Mob zum Schild hängt an den Kennungen dicht davor. Nur wenige Male je Sitzung.
+     * With ID (and its distance to the line), species, state, distance and, for tags, the text, those with the
+     * next ID first. Real players, items and experience orbs are not included: they would fill
+     * the log, and the mob for the tag depends on the IDs closely before it. Only a few times per session.
      */
     private static void logAround(Minecraft client, String what, Entity centre) {
         if (slayerDumps >= SLAYER_DUMP_MAX) return;
@@ -952,7 +952,7 @@ public class EntityHighlightManager {
         dumpAround(client, what, centre);
     }
 
-    /** Die Aufzählung selbst; wer sie ruft, begrenzt, wie oft */
+    /** The listing itself; whoever calls it limits how often */
     private static void dumpAround(Minecraft client, String what, Entity centre) {
         List<Entity> near = client.level.getEntitiesOfClass(Entity.class, centre.getBoundingBox().inflate(6.0, 6.0, 6.0),
                 e -> e != centre && !isRealPlayer(e)
@@ -983,7 +983,7 @@ public class EntityHighlightManager {
         return BossNameplateRenderer.buildLabel(label, null);
     }
 
-    /** Ein Umriss für diesen Tick in einer Farbe (0xRRGGBB), ohne eigenes Ziel - für die Dojo-Helfer. Wie registerHighlight wird er jeden Tick neu gesetzt */
+    /** An outline for this tick in a color (0xRRGGBB), without a target of its own - for the Dojo helpers. Like registerHighlight it is set anew every tick */
     public static void markGlow(Entity entity, int rgb) {
         highlightedEntities.add(entity);
         rebuiltVisuals.add(entity);
@@ -1052,8 +1052,8 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Der Mob, der zu einem Namensschild gehört, sofern Hypixel ihn aus einem eigenen
-     * Modell gebaut hat - einem Armor Stand mit Ausrüstung oder einem Display.
+     * The mob that belongs to a name tag, provided Hypixel built it from a model of its
+     * own - an Armor Stand with equipment or a Display.
      */
     private static Entity nametagVisual(Minecraft client, Entity nameTag) {
         AABB box = nameTag.getBoundingBox().inflate(NAMETAG_SEARCH_RADIUS);
@@ -1133,11 +1133,11 @@ public class EntityHighlightManager {
     }
 
     /**
-     * Hypixels Name für einen Mob, den man sonst nur an der Farbe erkennt.
+     * Hypixel's name for a mob that can otherwise only be recognized by its color.
      *
-     * Tropenfische sehen im Auswahlfenster alle gleich aus - Hypixel baut Timil, Ember und
-     * Solar aus demselben Fisch und unterscheidet sie nur über die Farbe. Ohne das hier
-     * stünde dort dreimal "Tropical Fish".
+     * Tropical fish all look the same in the selection window - Hypixel builds Timil, Ember and
+     * Solar from the same fish and distinguishes them only by color. Without this,
+     * it would say "Tropical Fish" three times there.
      */
     public static String describe(Entity entity) {
         if (!(entity instanceof TropicalFish fish)) return null;
@@ -1177,13 +1177,13 @@ public class EntityHighlightManager {
         };
     }
 
-    /** Liegen Punkt und Standort im selben der vier Biome? */
+    /** Are the point and the location in the same one of the four biomes? */
     public static boolean inSameSafariBiome(BlockPos pos, double originX, double originZ) {
         return (pos.getX() > SAFARI_CENTER_X) == (originX > SAFARI_CENTER_X)
                 && (pos.getZ() > SAFARI_CENTER_Z) == (originZ > SAFARI_CENTER_Z);
     }
 
-    // Die vier Safari-Biome liegen kreuzförmig um den Mittelpunkt
+    // The four Safari biomes lie in a cross shape around the center
     public static boolean inSafariCavern(BlockPos pos) {
         return pos.getX() < SAFARI_CENTER_X && pos.getZ() > SAFARI_CENTER_Z;
     }

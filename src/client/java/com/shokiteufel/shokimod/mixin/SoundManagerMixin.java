@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Jeder Ton, den das Spiel abspielt, geht hier vorbei. Der Sound-Spürer ({@link SoundTracer})
- * sieht nach, wer ihn gerade auslöst - und tut nichts, solange er in den Einstellungen aus ist.
+ * Every sound the game plays passes by here. The sound tracer ({@link SoundTracer})
+ * checks who is just triggering it - and does nothing as long as it is off in the settings.
  *
- * Mit {@code require = 0}: Ändert sich die Methode in einer späteren Fassung, fällt nur dieses
- * Werkzeug weg, und das Spiel startet trotzdem.
+ * With {@code require = 0}: if the method changes in a later version, only this
+ * tool is lost, and the game starts anyway.
  */
 @Mixin(SoundManager.class)
 public class SoundManagerMixin {
@@ -24,7 +24,7 @@ public class SoundManagerMixin {
             at = @At("HEAD"), require = 0)
     private void shokimod$trace(SoundInstance sound, CallbackInfoReturnable<?> cir) {
         SoundTracer.onPlay(sound);
-        // Das Fishing log, der Alarm aus dem Biss-Ton und die Lautstärke beim Angeln sitzen seit 2.6.20 in SoundEngine.play (HookSoundMixin): Töne, die
-        // weiter als zehn Blöcke weg sind, laufen über SoundManager.playDelayed und kamen hier nie vorbei
+        // The Fishing log, the alarm from the bite sound and the volume while fishing have been sitting in SoundEngine.play (HookSoundMixin) since 2.6.20: sounds that
+        // are farther away than ten blocks go through SoundManager.playDelayed and never passed by here
     }
 }

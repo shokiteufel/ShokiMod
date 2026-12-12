@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Kasten des Skill-XP-Zählers: je Fähigkeit eine Zeile mit ihrer Erfahrung in dieser Sitzung und der Rate je Stunde, ihre aktive
- * Zeit in der Beschriftung. Unten steht die längste aktive Zeit als "Time", damit man sieht, wie lange gezählt wurde.
+ * The box of the skill XP counter: one line per skill with its experience in this session and the rate per hour, its active
+ * time in the label. At the bottom the longest active time is shown as "Time", so that one can see how long was counted.
  *
- * Im HUD-Editor stehen Beispielzeilen da, solange noch nichts gezählt wurde - sonst liesse sich der Kasten nie setzen.
+ * In the HUD editor example lines are shown as long as nothing has been counted yet - otherwise the box could never be placed.
  */
 public final class SkillXpHud {
 
@@ -24,7 +24,7 @@ public final class SkillXpHud {
     private SkillXpHud() {
     }
 
-    /** Gibt es etwas zu zeigen? Sonst bleibt der Kasten weg */
+    /** Is there anything to show? Otherwise the box stays away */
     public static boolean hasRows() {
         return SkillXpTracker.hasRows();
     }
@@ -33,9 +33,9 @@ public final class SkillXpHud {
     private static final String RESET_LABEL = "§c[Reset]";
 
     /**
-     * Liegt ein Klick in der Überschrift auf dem Reset-Knopf? Wie bei den anderen Trackern: "Skill XP [Reset]", ein Klick im eigenen Inventar.
+     * Is a click in the heading on the reset button? As with the other trackers: "Skill XP [Reset]", one click in your own inventory.
      *
-     * @param localX Abstand vom linken Rand der Schrift, in den Massen des Kastens
+     * @param localX distance from the left edge of the text, in the dimensions of the box
      */
     public static boolean resetAt(net.minecraft.client.gui.Font font, double localX) {
         int start = font.width(TITLE);
@@ -48,7 +48,7 @@ public final class SkillXpHud {
 
         long now = System.currentTimeMillis();
         List<Row> rows = SkillXpTracker.rows(now);
-        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heißt auf 26.2 und 26.3 anders, das Flag nicht
+        // HudEditorScreen.isOpen() instead of Minecraft.screen: access to the latter is named differently on 26.2 and 26.3, the flag is not
         if (rows.isEmpty() && HudEditorScreen.isOpen()) {
             panel.pair("Fishing 12:34", "1.25M  5.97M/h", LABEL_COLOUR, VALUE_COLOUR).boldValue();
             panel.pair("Farming 3:10", "310k  5.9M/h", LABEL_COLOUR, VALUE_COLOUR).boldValue();
@@ -57,20 +57,20 @@ public final class SkillXpHud {
         int shown = Math.max(1, Math.min(12, ModConfig.INSTANCE.skillXp.maxRows));
         for (int i = 0; i < rows.size() && i < shown; i++) {
             Row row = rows.get(i);
-            // Erfahrung und Rate rechts sind fett (HUD > Bold numbers); die aktive Zeit steht in der Beschriftung und bleibt schlicht
+            // Experience and rate on the right are bold (HUD > Bold numbers); the active time is in the label and stays plain
             panel.pair(row.skill() + " " + clock(row.activeMs()), value(row), LABEL_COLOUR, VALUE_COLOUR).boldValue();
         }
         panel.pair("Time", clock(SkillXpTracker.longestActiveMs(now)), HudColours.GRAY, HudColours.GRAY);
         return panel;
     }
 
-    /** "1.25M  5.97M/h" - solange noch zu wenig gezählt ist, steht statt der Rate ein Strich */
+    /** "1.25M  5.97M/h" - as long as too little has been counted, a dash is shown instead of the rate */
     static String value(Row row) {
         String rate = row.perHour() > 0.0 ? HudNumbers.amount(Math.round(row.perHour())) + "/h" : "-";
         return HudNumbers.amount(Math.round(row.xp())) + "  " + rate;
     }
 
-    /** Millisekunden als h:mm:ss, ohne führende Stunde solange noch keine voll ist */
+    /** Milliseconds as h:mm:ss, without a leading hour as long as not a full one has passed */
     static String clock(long millis) {
         long seconds = Math.max(0L, millis / 1000L);
         long hours = seconds / 3600;

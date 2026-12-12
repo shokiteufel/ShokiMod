@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Was der Bazaar zwischen Kaufauftrag und Verkaufsangebot übrig lässt.
+ * What the Bazaar leaves between buy order and sell offer.
  *
- * Gerechnet wird in {@link BazaarFlips}; hier wird ausgewählt, gereiht und gezeigt.
- * Die Preise kommen live von Hypixel, solange das Fenster offen ist - bei einem
- * Geschäft, das von der Spanne zwischen zwei Aufträgen lebt, wäre ein zehn Minuten
- * alter Stand wertlos.
+ * The calculation is done in {@link BazaarFlips}; here the items are selected, ranked and shown.
+ * The prices come live from Hypixel as long as the window is open - for a
+ * business that lives on the spread between two orders, a ten-minute-old
+ * state would be worthless.
  */
 public class FlipProfitScreen extends Screen {
 
@@ -32,7 +32,7 @@ public class FlipProfitScreen extends Screen {
     private static final int LIST_WIDTH = 560;
     private int listTop = 82;
 
-    /** Wonach gereiht wird - überdauert das Schließen des Fensters */
+    /** What it is ranked by - survives closing the window */
     private static Sort sort = Sort.PROFIT;
     private static String search = "";
     private int page = 0;
@@ -41,17 +41,17 @@ public class FlipProfitScreen extends Screen {
     private List<Row> cached = null;
     private int lastLiveAge = -1;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
-    /** Die graue Statuszeile oben ("12 goods worth the spread, live prices 3s old ...") - neu gebaut, wenn sich die Zahl der Waren oder das Alter ändert */
+    // Cached texts: built only when their sources change, not in every frame
+    /** The gray status line at the top ("12 goods worth the spread, live prices 3s old ...") - rebuilt when the number of goods or the age changes */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - gebaut nur, wenn sich der Suchtext ändert */
+    /** "Nothing found for ..." - built only when the search text changes */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekürzter Name, Preise, Marge, Mengen.
+     * The fully formed texts of a line: shortened name, prices, margin, amounts.
      *
-     * Eine {@link Row} ist unveränderlich (ein Record), und eine neue Liste bekommt neue Zeilen - gerechnet wird also einmal, wenn die
-     * Zeile auf die Seite kommt, nicht in jedem Bild.
+     * A {@link Row} is immutable (a record), and a new list gets new lines - so the calculation is done once, when the
+     * line appears on the page, not in every frame.
      */
     private static final class ZeilenText {
         final String name;
@@ -73,20 +73,20 @@ public class FlipProfitScreen extends Screen {
         }
     }
 
-    // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang oder die Zeilenzahl
-    // je Seite ändert
+    // The texts of the lines on the shown page. Rebuilt when the list (new line objects), the start of the page or the number of lines
+    // per page changes
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
     private int zeilenTexteProSeite = -1;
 
     /**
-     * Die drei Fragen, die eine Spanne beantworten kann.
+     * The three questions a spread can answer.
      *
-     * Der Gewinn je Stück sagt, wie viel ein einzelner Durchgang bringt; die Marge
-     * sagt, wie viel Geld dafür gebunden ist; der Tageswert sagt, was die Ware
-     * überhaupt hergibt. Oben steht je nach Frage etwas anderes, und keine der drei
-     * Reihungen ist die richtige für alle.
+     * The profit per unit says how much a single pass brings in; the margin
+     * says how much money is tied up for it; the daily value says what the item
+     * yields at all. Depending on the question something different is at the top, and none of the three
+     * rankings is the right one for everyone.
      */
     private enum Sort {
         PROFIT("Profit"),
@@ -137,7 +137,7 @@ public class FlipProfitScreen extends Screen {
             case MARGIN -> out.sort((a, b) -> Double.compare(b.margin(), a.margin()));
             case PER_DAY -> out.sort((a, b) -> Double.compare(b.perDay(), a.perDay()));
             default -> {
-                // schon nach Gewinn gereiht
+                // already ranked by profit
             }
         }
         cached = out;
@@ -149,8 +149,8 @@ public class FlipProfitScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes (Statuszeile, "Nothing found"): gebaut nur, wenn sich ihre Quellen ändern (Zahl der Waren,
-     * Alter des Live-Stands, Suchtext).
+     * The composed texts of the frame (status line, "Nothing found"): built only when their sources change (number of goods,
+     * age of the live state, search text).
      */
     private void texteAktualisieren(int anzahl) {
         int alter = Math.clamp(BazaarLive.ageSeconds(), 0, 999_999);
@@ -169,7 +169,7 @@ public class FlipProfitScreen extends Screen {
         }
     }
 
-    /** Die Texte der Zeilen auf der gezeigten Seite: gerechnet, wenn eine andere Seite oder Liste gezeigt wird, sonst dasselbe Feld wie im Bild davor */
+    /** The texts of the lines on the shown page: calculated when another page or list is shown, otherwise the same field as in the previous frame */
     private void zeilenTexteAktualisieren(List<Row> zeilen, int start, int proSeite) {
         if (zeilen == zeilenTexteListe && start == zeilenTexteStart && proSeite == zeilenTexteProSeite) return;
         int n = Math.max(0, Math.min(proSeite, zeilen.size() - start));
@@ -219,9 +219,9 @@ public class FlipProfitScreen extends Screen {
                         + "everyone running the same orders.")));
         addRenderableWidget(reihung);
 
-        // Die Steuer sitzt in den Einstellungen, weil sie für jeden Verkauf gilt -
-        // aber sie gehört auch hierher: Wer sie falsch stehen hat, liest eine Liste,
-        // die bei den billigen Waren in der Reihenfolge nicht stimmt
+        // The tax sits in the settings because it applies to every sale -
+        // but it also belongs here: Whoever has it set wrong reads a list
+        // whose order is not right for the cheap goods
         addRenderableWidget(Button.builder(
                 Component.literal("Tax: " + cfg().tax.percent + "%").withStyle(ChatFormatting.GOLD),
                 button -> {
@@ -237,8 +237,8 @@ public class FlipProfitScreen extends Screen {
                 Component.literal("Min/day: " + ItemValue.format((long) cfg().minPerDay))
                         .withStyle(ChatFormatting.GRAY),
                 button -> {
-                    // Die Stufen, nach denen man wirklich entscheidet: gar kein Filter,
-                    // "bewegt sich", "läuft gut", "läuft ständig"
+                    // The steps by which one really decides: no filter at all,
+                    // "it moves", "sells well", "sells constantly"
                     float[] stufen = {0f, 100f, 1000f, 10000f, 50000f};
                     float jetzt = cfg().minPerDay;
                     float naechste = stufen[0];
@@ -277,7 +277,7 @@ public class FlipProfitScreen extends Screen {
         if (minecraft != null) minecraft.setScreenAndShow(parent);
     }
 
-    /** Ein Klick auf eine Zeile öffnet die Ware im Bazaar */
+    /** A click on a line opens the item in the Bazaar */
     @Override
     public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
@@ -313,7 +313,7 @@ public class FlipProfitScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        // Solange jemand hinsieht, werden die Preise direkt bei Hypixel geholt
+        // As long as someone is looking, the prices are fetched directly from Hypixel
         BazaarLive.wanted();
         int alter = BazaarLive.ageSeconds();
         if (alter >= 0 && alter != lastLiveAge) {
@@ -332,7 +332,7 @@ public class FlipProfitScreen extends Screen {
         }
 
         List<Row> zeilen = visible();
-        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen ändern
+        // The status line is prebuilt and only rebuilt when its numbers change
         texteAktualisieren(zeilen.size());
         graphics.centeredText(font, info.component(), centerX, 28, 0xFF77DD77);
 
@@ -341,9 +341,9 @@ public class FlipProfitScreen extends Screen {
         graphics.text(font, "Sell offer", left + 254, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Profit", left + 318, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Margin", left + 374, listTop - 12, 0xFF888888, false);
-        // Beide Seiten, nicht nur eine: Gekauft werden muss ebenso wie verkauft, und
-        // eine Ware, die täglich tausendmal weggeht, aber nur zehnmal hereinkommt,
-        // lässt den eigenen Kaufauftrag stehen
+        // Both sides, not just one: Buying has to happen as well as selling, and
+        // an item that goes out a thousand times a day but only comes in ten times
+        // leaves your own buy order sitting
         graphics.text(font, "Bought/day", left + 428, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Sold/day", left + 500, listTop - 12, 0xFF888888, false);
 
@@ -355,7 +355,7 @@ public class FlipProfitScreen extends Screen {
             return;
         }
 
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
+        // The texts of the shown lines are ready (shortened, formatted) and are only rebuilt when lines or page change
         int proSeite = perPage();
         int start = page * proSeite;
         zeilenTexteAktualisieren(zeilen, start, proSeite);
@@ -380,11 +380,11 @@ public class FlipProfitScreen extends Screen {
     }
 
     /**
-     * Kürzt, und verträgt auch gar keinen Text.
+     * Shortens, and also copes with no text at all.
      *
-     * Ein fehlender Name hat das ganze Spiel abgeschossen, als eine Bazaar-Ware keinen
-     * in der Item-Liste hatte. Namen kommen jetzt aus BazaarFlips.nameOf und sind nie
-     * leer - aber ein Fenster darf an einer von zweitausend Waren nicht sterben.
+     * A missing name once crashed the whole game when a Bazaar item had none
+     * in the item list. Names now come from BazaarFlips.nameOf and are never
+     * empty - but a window must not die because of one of two thousand items.
      */
     private static String cut(String text, int max) {
         if (text == null) return "";

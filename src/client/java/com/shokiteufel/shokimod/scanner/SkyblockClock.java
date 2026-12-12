@@ -8,15 +8,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Datum und Uhrzeit von SkyBlock, aus der Seitenleiste.
+ * Date and time of SkyBlock, from the sidebar.
  *
- * Das ist Hypixels eigene Zeit, nicht die der Minecraft-Welt - die beiden laufen
- * nicht synchron, gemessen lagen sie Minuten auseinander. Die Seitenleiste führt
- * beides überall, auch im Hub, und ist damit die Quelle, auf die man sich verlassen
- * kann.
+ * This is Hypixel's own time, not that of the Minecraft world - the two do not run
+ * in sync, measured they were minutes apart. The sidebar carries
+ * both everywhere, even in the Hub, and is therefore the source one can rely
+ * on.
  *
- * Ein SkyBlock-Tag dauert 20 echte Minuten. Aus der Uhrzeit lässt sich also
- * ausrechnen, wie lange er noch geht.
+ * A SkyBlock day lasts 20 real minutes. So from the time of day one can
+ * work out how long it still goes.
  */
 public final class SkyblockClock {
 
@@ -24,7 +24,7 @@ public final class SkyblockClock {
     private static final Pattern TIME = Pattern.compile("(?<hour>\\d{1,2}):(?<minute>\\d{2})\\s*(?<half>am|pm)", Pattern.CASE_INSENSITIVE);
 
     private static final int MINUTES_PER_DAY = 24 * 60;
-    /** 20 echte Minuten je SkyBlock-Tag */
+    /** 20 real minutes per SkyBlock day */
     private static final double REAL_SECONDS_PER_DAY = 20 * 60;
 
     private static String date = "";
@@ -33,12 +33,12 @@ public final class SkyblockClock {
     private SkyblockClock() {
     }
 
-    /** Das Datum als Text, etwa "Winter 7th". Wechselt es, ist ein Tag vergangen */
+    /** The date as text, for example "Winter 7th". If it changes, a day has passed */
     public static String date() {
         return date;
     }
 
-    /** Minuten seit Mitternacht, oder -1 wenn die Seitenleiste gerade nichts hergibt */
+    /** Minutes since midnight, or -1 if the sidebar currently yields nothing */
     public static int minuteOfDay() {
         return minuteOfDay;
     }
@@ -47,7 +47,7 @@ public final class SkyblockClock {
         return minuteOfDay >= 0;
     }
 
-    /** Echte Sekunden bis zum Tageswechsel */
+    /** Real seconds until the day changes */
     public static long secondsToDayEnd() {
         if (minuteOfDay < 0) return -1;
         double left = (MINUTES_PER_DAY - minuteOfDay) * (REAL_SECONDS_PER_DAY / MINUTES_PER_DAY);
@@ -77,7 +77,7 @@ public final class SkyblockClock {
         minuteOfDay = foundMinute;
     }
 
-    /** 12-Stunden-Angabe in Minuten seit Mitternacht */
+    /** 12-hour notation in minutes since midnight */
     private static int toMinuteOfDay(Matcher matcher) {
         int hour = Integer.parseInt(matcher.group("hour")) % 12;
         int minute = Integer.parseInt(matcher.group("minute"));

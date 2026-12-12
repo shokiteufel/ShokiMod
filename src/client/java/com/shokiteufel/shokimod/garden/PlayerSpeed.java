@@ -1,19 +1,19 @@
 package com.shokiteufel.shokimod.garden;
 
 /**
- * Wie schnell sich der Spieler bewegt, in Blöcken je Sekunde - die Zeile "Speed" des Farming HUD (Garden > Farming HUD).
+ * How fast the player is moving, in blocks per second - the line "Speed" of the Farming HUD (Garden > Farming HUD).
  *
- * <p>Vorbild ist SkyHannis {@code MovementSpeedDisplay} ("Movement Speed", Weg seit dem letzten Tick mal 20). Hier wird über die letzten zehn Ticks (eine halbe Sekunde) gerechnet statt über
- * einen einzelnen: Ein Tick allein springt mit jedem Ruckeln. Gezählt wird nur der Weg auf dem Boden (Ost-West und Nord-Süd), nicht der Fall: Wer fällt, rennt nicht schneller. Ein Sprung
- * von mehr als zehn Blöcken in einem Tick ist ein Teleport (Warp, Plot-Wechsel) und leert die Messung, damit er nicht als Tempo zählt.
+ * <p>The model is SkyHanni's {@code MovementSpeedDisplay} ("Movement Speed", distance since the last tick times 20). Here it is calculated over the last ten ticks (half a second) instead of over
+ * a single one: a single tick jumps with every stutter. Only the distance on the ground is counted (east-west and north-south), not the fall: whoever falls does not run faster. A jump
+ * of more than ten blocks in one tick is a teleport (warp, plot change) and empties the measurement, so that it does not count as speed.
  *
- * <p>Rein: Die Messpunkte kommen als Parameter (einer je Tick), nichts liest das Spiel.
+ * <p>Pure: the measuring points come in as parameters (one per tick), nothing reads the game.
  */
 public final class PlayerSpeed {
 
-    /** Zehn Ticks sind eine halbe Sekunde: zehn Abstände, elf Messpunkte */
+    /** Ten ticks are half a second: ten distances, eleven measuring points */
     static final int TICKS = 10;
-    /** Mehr als so viele Blöcke in einem Tick ist kein Laufen mehr, sondern ein Sprung */
+    /** More than this many blocks in one tick is no longer running, but a jump */
     static final double TELEPORT_BLOCKS = 10.0;
 
     private final double[] xs = new double[TICKS + 1];
@@ -21,7 +21,7 @@ public final class PlayerSpeed {
     private int head = 0;
     private int size = 0;
 
-    /** Der Messpunkt dieses Ticks */
+    /** The measuring point of this tick */
     public void sample(double x, double z) {
         if (size > 0) {
             int last = (head + size - 1) % xs.length;
@@ -37,7 +37,7 @@ public final class PlayerSpeed {
         size++;
     }
 
-    /** Blöcke je Sekunde über die gemessene Zeit; 0 bei weniger als zwei Messpunkten */
+    /** Blocks per second over the measured time; 0 with fewer than two measuring points */
     public double blocksPerSecond() {
         if (size < 2) return 0.0;
         int first = head;

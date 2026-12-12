@@ -3,23 +3,23 @@ package com.shokiteufel.shokimod.garden;
 import java.util.Set;
 
 /**
- * Welche Blöcke im Garden Ernte sind und welches Werkzeug ein Farming-Werkzeug ist - für das Farming HUD (Garden > Farming HUD).
+ * Which blocks in the Garden are crops and which tool is a farming tool - for the Farming HUD (Garden > Farming HUD).
  *
- * <p><b>Blöcke:</b> die Liste ist die von SkyHanni ({@code CropType.getCropType}): Weizen, Karotten, Kartoffeln, der geschnitzte Kürbis, Zuckerrohr, Melone, Kaktus, Kakao, beide Pilze,
- * Netherwarze, Wildrose, Sonnenblume (Mond- und Sonnenblume sind derselbe Block). Der Name ist der Registername ohne "minecraft:".
+ * <p><b>Blocks:</b> the list is that of SkyHanni ({@code CropType.getCropType}): wheat, carrots, potatoes, the carved pumpkin, sugar cane, melon, cactus, cocoa, both mushrooms,
+ * nether wart, wild rose, sunflower (moonflower and sunflower are the same block). The name is the registry name without "minecraft:".
  *
- * <p><b>Junge Pflanzen:</b> Wie bei SkyHanni zählt eine Pflanze im Alter 0 nicht (sie gibt nichts, ein Schlag darauf ist kein Ernten) - außer Zuckerrohr und Kaktus: Sie wachsen in die Höhe,
- * auch ihr unterstes Stück wird geerntet. Blöcke ohne Alter (Melone, Kürbis, Pilze, Wildrose, Sonnenblume) zählen immer.
+ * <p><b>Young plants:</b> as in SkyHanni, a plant at age 0 does not count (it gives nothing, a hit on it is not harvesting) - except sugar cane and cactus: they grow upwards,
+ * and their lowest piece is harvested too. Blocks without an age (melon, pumpkin, mushrooms, wild rose, sunflower) always count.
  *
- * <p><b>Werkzeuge:</b> Die Kennungen sind die in Skyblockers {@code FarmingHudWidget.FARMING_TOOLS} (Hacken mit THEORETICAL_HOE_..., Fungi Cutter, Cactus Knife, Melon Dicer, Pumpkin Dicer,
- * Coco Chopper, die Gartenhacke und die Gartenaxt, die Bingo-Hacke). Verglichen wird der Anfang, damit die Stufen (_1, _2, _3, _2 ...) alle zählen.
+ * <p><b>Tools:</b> the ids are those in Skyblocker's {@code FarmingHudWidget.FARMING_TOOLS} (hoes with THEORETICAL_HOE_..., Fungi Cutter, Cactus Knife, Melon Dicer, Pumpkin Dicer,
+ * Coco Chopper, the garden hoe and the garden axe, the bingo hoe). The beginning is compared, so that the tiers (_1, _2, _3, _2 ...) all count.
  */
 public final class FarmingBlocks {
 
     private static final Set<String> CROPS = Set.of("wheat", "carrots", "potatoes", "carved_pumpkin", "pumpkin", "sugar_cane", "melon", "cactus", "cocoa",
             "red_mushroom", "brown_mushroom", "nether_wart", "rose_bush", "sunflower");
 
-    /** Diese wachsen in die Höhe: auch im Alter 0 ist es Ernte */
+    /** These grow upwards: even at age 0 it is a harvest */
     private static final Set<String> TALL = Set.of("sugar_cane", "cactus");
 
     private static final String[] TOOL_PREFIXES = {"THEORETICAL_HOE", "FUNGI_CUTTER", "CACTUS_KNIFE", "MELON_DICER", "PUMPKIN_DICER", "COCO_CHOPPER",
@@ -28,14 +28,14 @@ public final class FarmingBlocks {
     private FarmingBlocks() {
     }
 
-    /** Rein: Ist das ein Erntestück? (Registername ohne "minecraft:") */
+    /** Pure: is this a crop? (registry name without "minecraft:") */
     public static boolean isCrop(String blockPath) {
         return blockPath != null && CROPS.contains(blockPath);
     }
 
     /**
-     * Rein: Zählt ein Schlag auf diesen Block als geerntet? {@code age} ist das Alter des Blocks, oder -1, wenn er keines hat. Kein Erntestück zählt nie; eine junge Pflanze (Alter 0) nur
-     * bei Zuckerrohr und Kaktus.
+     * Pure: does a hit on this block count as harvested? {@code age} is the age of the block, or -1 if it has none. A non-crop never counts; a young plant (age 0) only
+     * for sugar cane and cactus.
      */
     public static boolean counts(String blockPath, int age) {
         if (!isCrop(blockPath)) return false;
@@ -43,7 +43,7 @@ public final class FarmingBlocks {
         return true;
     }
 
-    /** Rein: Ist die SkyBlock-Kennung die eines Farming-Werkzeugs? Null und leer sind keines. */
+    /** Pure: is the SkyBlock id that of a farming tool? Null and empty are none. */
     public static boolean isFarmingTool(String skyblockId) {
         if (skyblockId == null || skyblockId.isEmpty()) return false;
         for (String prefix : TOOL_PREFIXES) {

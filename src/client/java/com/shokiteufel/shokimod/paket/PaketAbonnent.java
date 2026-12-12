@@ -3,14 +3,14 @@ package com.shokiteufel.shokimod.paket;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Empfänger der Paket-Ereignisse. Wird auf dem Haupt-Thread (Client-Thread) aufgerufen, in der Reihenfolge, in der das
- * Spiel die Pakete bearbeitet, und darf deshalb den Spielzustand lesen.
+ * Recipient of packet events. Called on the main thread (client thread), in the order in which the
+ * game processes the packets, and may therefore read the game state.
  *
- * <p>Der {@link PaketKopf} gilt nur für diesen Aufruf; wer ihn behalten will, kopiert die Zahlen. Das Paket selbst
- * darf nicht verändert werden (es gehört dem Spiel, das es danach noch anwendet).
+ * <p>The {@link PaketKopf} is only valid for this call; whoever wants to keep it copies the numbers. The packet itself
+ * must not be modified (it belongs to the game, which still applies it afterwards).
  *
- * <p>Ein geworfener Fehler stört weder das Spiel noch die anderen Abonnenten: Der Bus fängt ihn, zählt ihn und schaltet
- * den Abonnenten nach {@value PaketBus#MAX_FEHLER_JE_ABONNENT} Fehlern ab.
+ * <p>A thrown error disturbs neither the game nor the other subscribers: the bus catches it, counts it and switches
+ * the subscriber off after {@value PaketBus#MAX_FEHLER_JE_ABONNENT} errors.
  */
 @FunctionalInterface
 public interface PaketAbonnent<P extends Packet<?>> {

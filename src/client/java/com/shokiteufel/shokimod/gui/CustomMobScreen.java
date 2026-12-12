@@ -63,7 +63,7 @@ public class CustomMobScreen extends Screen {
     private int page;
     private boolean hideNpcs = true;
     private List<Candidate> candidates = new ArrayList<>();
-    /** "Named mobs within 48 blocks ..." - neu gebaut nur, wenn sich die Radius-Eingabe in der Config ändert */
+    /** "Named mobs within 48 blocks ..." - rebuilt only when the radius input in the config changes */
     private final FensterText.Gemerkt hinweisNamed = new FensterText.Gemerkt();
 
     /** A candidate grouped from the surroundings. Name mode uses pattern, type mode uses the rest */
@@ -174,7 +174,7 @@ public class CustomMobScreen extends Screen {
         labelBox.setResponder(value -> mob.label = value);
         addRenderableWidget(labelBox);
 
-        // Zurücksetzen auf den Namen, den ShokiMod beim Übernehmen geliefert hat
+        // Reset to the name that ShokiMod supplied when it was taken over
         Button reset = Button.builder(Component.literal("Def"), button -> {
             mob.label = mob.fallbackLabel();
             rebuild();
@@ -206,7 +206,7 @@ public class CustomMobScreen extends Screen {
             addRenderableWidget(info);
         }
 
-        // Die drei Anzeigen dieses einen Mobs. Grün heißt an
+        // The three displays of this one mob. Green means on
         addFlag(x + COLUMN_FLAGS, y, "N", "Name plate", mob.showName, value -> mob.showName = value);
         addFlag(x + COLUMN_FLAGS + 20, y, "H", "Highlight (glow)", mob.showHighlight, value -> mob.showHighlight = value);
         addFlag(x + COLUMN_FLAGS + 40, y, "L", "Line to the nearest one", mob.showLine, value -> mob.showLine = value);
@@ -346,8 +346,8 @@ public class CustomMobScreen extends Screen {
                 String variant = CustomMob.variantOf(entity);
                 boolean invisible = entity.isInvisible();
 
-                // ShokiMod kennt viele dieser Mobs bereits beim Namen. Dann übernehmen wir
-                // dessen Bezeichnung und Farbe als Vorgabe, statt "Tropical Fish" anzuzeigen.
+                // ShokiMod already knows many of these mobs by name. Then we take over
+                // its designation and color as the default instead of showing "Tropical Fish".
                 String known = EntityHighlightManager.describe(entity);
                 String display = known != null
                         ? known
@@ -403,10 +403,10 @@ public class CustomMobScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 10, 0xFFFFFFFF);
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), nicht aus einem neuen Aufbau je Bild
+        // Fixed texts come from the cache (one shared Component per string), not from a new construction per frame
         graphics.centeredText(font, hinweis(), centerX, LIST_TOP - 24, 0xFF808080);
 
-        // Spaltenüberschriften, damit klar ist welches Feld was tut
+        // Column headings, so that it is clear which field does what
         if (tab == Tab.LIST && !targets().isEmpty()) {
             int left = centerX - ROW_WIDTH / 2;
             graphics.text(font, FensterText.dunkelgrau("Shown name"),
@@ -422,15 +422,15 @@ public class CustomMobScreen extends Screen {
         }
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
+            // "2 / 5" is only rebuilt when the page or the number of pages changes
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }
 
     /**
-     * Der Hinweis unter dem Titel. Je Reiter ein fester Text; nur der des Namen-Reiters enthält den Radius, und der kommt aus
-     * einer frei getippten Zeichenkette der Config (pickRadiusBlocks liest sie mit parseDouble) - deshalb über ihre Identität
-     * gemerkt statt in jedem Bild gelesen und umgerechnet.
+     * The hint below the title. One fixed text per tab; only that of the name tab contains the radius, and it comes from
+     * a freely typed string of the config (pickRadiusBlocks reads it with parseDouble) - therefore cached via its identity
+     * instead of being read and converted in every frame.
      */
     private Component hinweis() {
         return switch (tab) {
@@ -448,7 +448,7 @@ public class CustomMobScreen extends Screen {
         };
     }
 
-    /** Was bei leerer Liste dasteht - je Reiter ein fester Text */
+    /** What is shown when the list is empty - one fixed text per tab */
     private Component leerMeldung() {
         return switch (tab) {
             case LIST -> FensterText.grau("No entries yet – use the two tabs above.");

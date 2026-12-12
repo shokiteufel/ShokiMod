@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welche Meeresbewohner im Tracker eine eigene Zeile bekommen - einer je Zeile.
+ * Which sea creatures get their own line in the tracker - one per line.
  *
- * Alle, die hier nicht angehakt sind, werden unter "Others" zusammengezählt. Aufbau
- * und Bedienung wie bei der Auswahl für den Alarm: Suchfeld, "All on" / "Off" und
- * Seiten, denn neunzig Bewohner passen nicht auf einen Bildschirm.
+ * All that are not checked here are added up under "Others". Structure
+ * and operation as in the selection for the alert: search field, "All on" / "Off" and
+ * pages, because ninety creatures do not fit on one screen.
  */
 public class SeaTrackerScreen extends Screen {
 
@@ -39,18 +39,18 @@ public class SeaTrackerScreen extends Screen {
     }
 
     /**
-     * Die gefilterte Liste, einmal gebaut und gehalten.
+     * The filtered list, built once and kept.
      *
-     * Ihre Eingaben ändern sich nur über die Knöpfe und das Suchfeld dieses Fensters (Suchtext, "Picked/All", Haken - auch
-     * {@code SeaCreatureTracker.togglePicked} wird sonst nirgends gerufen), und jede dieser Aktionen endet in {@link #rebuild()},
-     * das {@link #init()} neu laufen lässt. Dort wird sie verworfen und beim nächsten Zugriff neu gebaut - nicht in jedem Bild.
+     * Its inputs change only through the buttons and the search field of this window (search text, "Picked/All", checkboxes - also
+     * {@code SeaCreatureTracker.togglePicked} is called nowhere else), and each of these actions ends in {@link #rebuild()},
+     * which runs {@link #init()} again. There it is discarded and rebuilt on the next access - not in every frame.
      */
     private List<SeaCreatures.Creature> sichtbar;
-    /** Wie viele Bewohner eine eigene Zeile haben (alle, nicht nur die gefilterten) - gezählt zusammen mit der Liste */
+    /** How many creatures have their own line (all, not only the filtered ones) - counted together with the list */
     private int gewaehlt;
-    /** "3 of 90 get their own line ..." - neu gebaut nur, wenn sich die Zahl ändert */
+    /** "3 of 90 get their own line ..." - rebuilt only when the number changes */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
+    /** "Nothing found for ..." - rebuilt only when the search text changes */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     private List<SeaCreatures.Creature> visible() {
@@ -74,7 +74,7 @@ public class SeaTrackerScreen extends Screen {
         gewaehlt = anzahl;
     }
 
-    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (Zahl der Haken, Suchtext) geändert haben */
+    /** The composed texts of the frame: built only when their sources (number of checkboxes, search text) have changed */
     private void texteAktualisieren() {
         boolean leer = visible().isEmpty();
         long schluessel = gewaehlt * 1000L + SeaCreatures.all().size();
@@ -105,7 +105,7 @@ public class SeaTrackerScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heißt: Suche, Schalter oder ein Haken haben sich geändert - die Liste neu bauen lassen
+        // Every rebuild means: search, switch or a checkbox has changed - have the list rebuilt
         sichtbar = null;
         page = Math.clamp(page, 0, pageCount() - 1);
 
@@ -131,7 +131,7 @@ public class SeaTrackerScreen extends Screen {
                     rebuild();
                 }).bounds(left + NAME_WIDTH + 4, 34, COUNT_WIDTH / 2 - 2, 20).build());
 
-        // Alles an oder alles aus: bei neunzig Zeilen spart das viel Klicken
+        // All on or all off: with ninety lines this saves a lot of clicking
         addRenderableWidget(Button.builder(Component.literal("All on"), button -> {
             for (SeaCreatures.Creature c : visible()) {
                 if (!SeaCreatureTracker.picked(c)) SeaCreatureTracker.togglePicked(c);
@@ -197,7 +197,7 @@ public class SeaTrackerScreen extends Screen {
 
         graphics.centeredText(font, FensterText.gold("Sea creature tracker"), centerX, 14, 0xFFFFAA00);
 
-        // Zähler und Suchtext liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen ändern
+        // Counters and search text are ready in cached fields; rebuilding happens only when their sources change
         texteAktualisieren();
         graphics.centeredText(font, info.component(), centerX, 14 + 12, 0xFF888888);
 

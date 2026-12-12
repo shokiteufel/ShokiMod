@@ -1,8 +1,8 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Wie weit ein Raum ist. Die Reihenfolge ist wichtig: Was einem Raum widerfahren kann, steht von "alles erledigt" bis "noch nie gesehen" -
- * {@link Raster#vonKarte} übernimmt einen Zustand der Hypixel-Karte nur, wenn er weiter vorn steht als der gemerkte.
+ * How far along a room is. The order is important: what can happen to a room is listed from "everything done" to "never seen" -
+ * {@link Raster#vonKarte} only adopts a state of the Hypixel map if it is further to the front than the remembered one.
  */
 public enum Zustand {
     GRUEN, GERAEUMT, ENTDECKT, FEHLGESCHLAGEN, GESCHLOSSEN, UNENTDECKT

@@ -10,15 +10,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Wie viel Essence man hat - abgelesen aus der Tab-Liste.
+ * How much Essence one has - read from the tab list.
  *
- * Essence ist kein Gegenstand. Sie liegt im Profil, nicht im Inventar und nicht in
- * einem Sack, und Hypixel schreibt beim Abbauen auch keine Chatzeile dazu. Der
- * Inventar-Vergleich, an dem Profit-Tracker und Schacht-Bilanz hängen, sieht sie
- * deshalb nie - wer Knochenblöcke abbaut, bekommt Fossil Essence und im Kasten
- * steht nichts.
+ * Essence is not an item. It is in the profile, not in the inventory and not in
+ * a sack, and Hypixel does not write a chat line for it when mining either. The
+ * inventory comparison on which the profit tracker and mineshaft summary depend therefore never
+ * sees it - whoever mines bone blocks gets Fossil Essence and the box
+ * shows nothing.
  *
- * Die Tab-Liste kennt den Stand dagegen, sobald das Essence-Widget an ist:
+ * The tab list, on the other hand, knows the amount as soon as the Essence widget is on:
  *
  * <pre>
  * Essence
@@ -26,89 +26,89 @@ import java.util.regex.Pattern;
  *  Undead: 28,439
  * </pre>
  *
- * Gemeldet wird nicht der Stand, sondern sein Zuwachs: Wer von 1.200 auf 1.234 geht,
- * hat 34 gefunden. Der erste gelesene Stand zählt nie mit - sonst stünde beim
- * Einloggen das ganze Profil als Fund im Kasten.
+ * What is reported is not the amount but its increase: whoever goes from 1,200 to 1,234
+ * has found 34. The first amount read never counts - otherwise on
+ * login the whole profile would be in the box as a find.
  *
- * Die Zuordnung "Fossil" zu ESSENCE_FOSSIL macht die Mod selbst: Der Basar führt
- * jede Sorte unter ESSENCE_<NAME>, und so wird aus der Zeile eine Ware mit Preis.
+ * The mod makes the assignment of "Fossil" to ESSENCE_FOSSIL itself: the Bazaar lists
+ * every type under ESSENCE_<NAME>, and so the line becomes a good with a price.
  *
- * Wer das Widget nicht anhat, wird trotzdem gezählt - dann aus der Action Bar, wo beim
- * Abbauen "+3 Fossil Essence" über der Hotbar steht. Das ist die ungenauere Quelle:
- * Dasselbe Segment steht mehrere Sekunden, also zählen zwei gleich große Gewinne
- * direkt hintereinander als einer. Sobald das Widget etwas liefert, gilt nur es - zwei
- * Quellen gleichzeitig würden denselben Fund zweimal zählen.
+ * Whoever does not have the widget on is counted anyway - then from the action bar, where
+ * "+3 Fossil Essence" is shown above the hotbar when mining. That is the less accurate source:
+ * the same segment stays for several seconds, so two gains of the same size
+ * directly one after the other count as one. As soon as the widget delivers something, only it applies - two
+ * sources at the same time would count the same find twice.
  */
 public final class EssenceState {
 
-    /** Die Überschrift des Widgets */
+    /** The heading of the widget */
     private static final Pattern HEADER = Pattern.compile("^\\s*Essence\\s*:?\\s*$", Pattern.CASE_INSENSITIVE);
     /**
-     * Eine Zeile darunter: " Fossil: 1,234".
+     * A line below it: " Fossil: 1,234".
      *
-     * Abgekürzte Zahlen wie "17k" fallen durch - sie hätten keine Genauigkeit, und
-     * ein Zuwachs daraus wäre geraten.
+     * Abbreviated numbers like "17k" fall through - they would have no precision, and
+     * an increase derived from them would be guessed.
      */
     private static final Pattern LINE = Pattern.compile("^\\s*(?<type>[A-Za-z ]{3,20}):\\s*(?<amount>[\\d,.]+)\\s*$");
-    /** Weiter als so viele Zeilen unter der Überschrift steht keine Sorte mehr */
+    /** No type is listed further than this many lines below the heading */
     private static final int MAX_LINES = 20;
 
     /**
-     * Ein Zugang in der Action Bar: "+3 Fossil Essence".
+     * An addition in the action bar: "+3 Fossil Essence".
      *
-     * Er steht zwischen Leben, Abwehr und Mana, deshalb wird überall in der Zeile
-     * gesucht und nicht am Anfang verankert.
+     * It is placed between health, defense and mana, so the whole line
+     * is searched and it is not anchored at the start.
      */
     private static final Pattern BAR_GAIN = Pattern.compile(
             "\\+(?<amount>[\\d,]+)\\s+(?<type>[A-Za-z]+(?: [A-Za-z]+)?)\\s+Essence\\b");
     /**
-     * So lange nach dem letzten Blick in das Widget gilt nur das Widget.
+     * This long after the last look into the widget only the widget applies.
      *
-     * Die Tab-Liste ändert sich ohnehin dauernd - Uhrzeit, Powder, Mitspieler -, also
-     * wird darin auch dauernd gelesen. Eine Minute Nachlauf deckt eine Pause ab und
-     * merkt trotzdem, wenn jemand das Widget abschaltet.
+     * The tab list changes constantly anyway - time of day, Powder, other players -, so
+     * it is also read constantly. A minute of follow-up covers a pause and
+     * still notices when someone switches the widget off.
      */
     private static final long WIDGET_TRUST_MILLIS = 60_000L;
 
-    /** Wann das Widget zuletzt etwas hergab */
+    /** When the widget last yielded something */
     private static long widgetSeenAt;
-    /** Der letzte in der Action Bar gesehene Zugang je Sorte, gegen das Dauer-Segment */
+    /** The last addition seen in the action bar per type, against the persisting segment */
     private static final Map<String, Integer> lastBarGain = new LinkedHashMap<>();
 
-    /** Der zuletzt gelesene Stand je Sorte */
+    /** The last read amount per type */
     private static final Map<String, Long> totals = new LinkedHashMap<>();
 
     private EssenceState() {
     }
 
-    /** Beim Wechsel des Profils oder der Welt gilt der nächste Stand wieder als Anfang */
+    /** When the profile or the world changes, the next amount counts as the start again */
     public static void reset() {
         totals.clear();
         lastBarGain.clear();
         widgetSeenAt = 0L;
     }
 
-    /** Liefert das Widget gerade Zahlen? Dann ist die Action Bar nicht nötig */
+    /** Is the widget currently delivering numbers? Then the action bar is not needed */
     public static boolean widgetInUse() {
         return widgetSeenAt > 0L && System.currentTimeMillis() - widgetSeenAt < WIDGET_TRUST_MILLIS;
     }
 
     /**
-     * Die Action Bar lesen, wenn das Widget aus ist.
+     * Read the action bar when the widget is off.
      *
-     * Dasselbe Segment kommt in jedem Tick wieder an, solange es steht - gezählt wird
-     * deshalb nur, was sich gegenüber dem letzten Mal geändert hat. Verschwindet es,
-     * wird die Sorte vergessen, damit derselbe Betrag später wieder zählt.
+     * The same segment arrives again in every tick as long as it is shown - so only
+     * what has changed compared to the last time is counted. When it disappears,
+     * the type is forgotten, so that the same amount counts again later.
      *
-     * @return was dazugekommen ist, als Ware und Stückzahl
+     * @return what has been added, as good and quantity
      */
     public static Map<String, Integer> processActionBar(String text) {
         if (text == null || text.isEmpty() || !text.contains("Essence")) {
-            // Kein Segment mehr da: Der nächste gleich große Zugang zählt wieder
+            // No segment there anymore: the next addition of the same size counts again
             lastBarGain.clear();
             return Map.of();
         }
-        // Das Widget ist die genauere Quelle. Beides zählen hiesse doppelt zählen
+        // The widget is the more accurate source. Counting both would mean counting twice
         if (widgetInUse()) return Map.of();
 
         Map<String, Integer> gesehen = new LinkedHashMap<>();
@@ -118,7 +118,7 @@ public final class EssenceState {
                 int amount = Integer.parseInt(m.group("amount").replace(",", ""));
                 if (amount > 0) gesehen.merge(m.group("type").trim(), amount, Integer::sum);
             } catch (NumberFormatException e) {
-                // Eine Zahl, die nicht in einen int passt, ist keine Essence
+                // A number that does not fit into an int is not Essence
             }
         }
 
@@ -128,22 +128,22 @@ public final class EssenceState {
             if (entry.getValue().equals(vorher)) continue;
             zuwachs.put(itemId(entry.getKey()), entry.getValue());
         }
-        // Sorten, deren Segment weg ist, wieder vergessen
+        // Forget types whose segment is gone again
         lastBarGain.keySet().retainAll(gesehen.keySet());
 
         if (!zuwachs.isEmpty()) ShokiMod.LOGGER.info("[Essence] action bar +{}", zuwachs);
         return zuwachs;
     }
 
-    /** Der zuletzt gelesene Stand, für die Fehlersuche */
+    /** The last read amount, for troubleshooting */
     public static Map<String, Long> totals() {
         return totals;
     }
 
     /**
-     * Die Tab-Liste lesen und den Zuwachs melden.
+     * Read the tab list and report the increase.
      *
-     * @return was seit dem letzten Lesen dazugekommen ist, als Ware und Stückzahl
+     * @return what has been added since the last read, as good and quantity
      */
     public static Map<String, Integer> processTabList(List<String> lines) {
         Map<String, Long> gelesen = read(lines);
@@ -156,7 +156,7 @@ public final class EssenceState {
             if (vorher == null) continue;
 
             long delta = entry.getValue() - vorher;
-            // Nur nach oben: Wer Essence ausgibt, hat nichts gefunden
+            // Only upwards: whoever spends Essence has found nothing
             if (delta <= 0 || delta > Integer.MAX_VALUE) continue;
             zuwachs.put(itemId(entry.getKey()), (int) delta);
         }
@@ -164,12 +164,12 @@ public final class EssenceState {
         return zuwachs;
     }
 
-    /** "Fossil" wird zu ESSENCE_FOSSIL - so führt der Basar sie */
+    /** "Fossil" becomes ESSENCE_FOSSIL - that is how the Bazaar lists it */
     static String itemId(String type) {
         return "ESSENCE_" + type.trim().toUpperCase(Locale.ROOT).replace(' ', '_');
     }
 
-    /** Die Zeilen unter der Überschrift, bis etwas kommt, das keine Sorte mehr ist */
+    /** The lines below the heading, until something comes that is no longer a type */
     static Map<String, Long> read(List<String> lines) {
         Map<String, Long> out = new LinkedHashMap<>();
         for (int i = 0; i < lines.size(); i++) {

@@ -12,67 +12,67 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Der Kasten des Profit-Trackers: die Funde, darunter die Summe.
+ * The panel of the profit tracker: the drops, below them the total.
  *
- * Die Reihenfolge ist Absicht. Oben steht, was gerade fällt - das ändert sich
- * ständig und wird am häufigsten angesehen. Die Summe darunter ist der Abschluss
- * und steht dort, wo man sie am Ende einer Liste erwartet; so wie es auch andere
- * Tracker halten.
+ * The order is intentional. At the top is what is currently dropping - that changes
+ * constantly and is looked at most often. The total below is the conclusion
+ * and stands where you expect it at the end of a list; other
+ * trackers do it that way too.
  *
- * Jeder Name trägt die Farbe seiner Seltenheit, wie sie im Spiel aussieht: grün
- * ungewöhnlich, blau selten, lila episch. Hinter der Stückzahl steht die
- * Verkaufsart - aber nur, wenn sie von der Voreinstellung abweicht. Wer für alles
- * Sofortverkauf gewählt hat und nur beim Deep Sea Orb abweicht, soll genau das eine
- * Mal etwas dastehen sehen.
+ * Every name carries the colour of its rarity as it looks in the game: green
+ * uncommon, blue rare, purple epic. After the item count there is the
+ * sale type - but only if it differs from the default. Whoever chose
+ * instant sell for everything and deviates only for the Deep Sea Orb should see something
+ * there exactly that one time.
  *
- * Bei offenem Fenster stehen vor jeder Zeile zwei Knöpfe. Der Kasten zeigt, was
- * gezählt wurde, nicht was gefallen ist; geht einmal etwas daneben, zieht man es
- * damit gerade, statt alles zurückzusetzen. Mit gedrückter Umschalttaste in
- * Zehnerschritten.
+ * With an open window there are two buttons in front of every line. The panel shows what
+ * was counted, not what dropped; if something goes wrong once, you straighten it
+ * out with these instead of resetting everything. With Shift held in
+ * steps of ten.
  */
 public final class ProfitHud {
 
     private static final int TITLE_COLOUR = HudColours.GOLD;
     private static final int LABEL_COLOUR = HudColours.WHITE;
     /**
-     * Coins in der Farbe der Überschrift.
+     * Coins in the colour of the heading.
      *
-     * Gold ist im Spiel die Farbe des Geldes - die Münzzeile im Menü, die Preise im
-     * Basar, die Purse. Grün stand vorher da und sah aus wie ein Haken: gut, richtig,
-     * erledigt. Es ist aber ein Betrag.
+     * Gold is the colour of money in the game - the coin line in the menu, the prices in the
+     * Bazaar, the purse. Green was there before and looked like a check mark: good, correct,
+     * done. But it is an amount.
      */
     private static final int VALUE_COLOUR = HudColours.GOLD;
     private static final int TIME_COLOUR = HudColours.AQUA;
 
-    /** Die beiden Knöpfe vor einer Zeile, in der Reihenfolge, in der sie stehen */
+    /** The two buttons in front of a line, in the order in which they stand */
     private static final String MINUS = "[-]";
     private static final String PLUS = "[+]";
     /**
-     * Der Knopf zum Löschen einer Ware.
+     * The button for deleting an item.
      *
-     * Rot, weil er als Einziger etwas wegnimmt - und mit einer Rückfrage im Chat, weil
-     * ein Klick daneben sonst einen Zählstand kostet. Das Ende setzt die Farbe der
-     * Zeile wieder ein, sonst stünde auch der Name in Rot.
+     * Red, because it is the only one that takes something away - and with a confirmation in chat, because
+     * a click next to it would otherwise cost a count. The end restores the colour of the
+     * line, otherwise the name would be in red too.
      */
     private static final String CROSS = "§c[X]§r";
     private static final String GAP = " ";
 
     /**
-     * Welche Ware in welcher Zeile steht - für den Klick.
+     * Which item is in which line - for the click.
      *
-     * Wird bei jedem Bau gefüllt und ist damit so aktuell wie der Kasten selbst. Der
-     * Klick fragt denselben gepufferten Kasten ab, den er auch sieht.
+     * Filled with every build and therefore as current as the panel itself. The
+     * click queries the same buffered panel that it also sees.
      */
     private static List<String> rowIds = new ArrayList<>();
 
-    /** Die Zeile "Negative:" - für den Tooltip */
+    /** The line "Negative:" - for the tooltip */
     private static int negativeRow = -1;
 
     public static int negativeRow() {
         return negativeRow;
     }
 
-    /** Die Zeile "+N more" (oder -1) und die Waren, die sie zusammenfasst - für den Wert dahinter und den Tooltip beim Daraufzeigen */
+    /** The line "+N more" (or -1) and the goods it summarises - for the value after it and the tooltip when pointing at it */
     private static int moreRow = -1;
     private static List<ProfitTracker.Row> hiddenRows = List.of();
 
@@ -84,15 +84,15 @@ public final class ProfitHud {
         return hiddenRows;
     }
 
-    /** Eine Zeile im Tooltip über "+N more": links der Name mit der Menge, rechts der Wert; {@code itemId} bestimmt die Farbe des Namens (null: grau); bei {@code negative} steht der Wert in Rot */
+    /** A line in the tooltip over "+N more": on the left the name with the amount, on the right the value; {@code itemId} determines the colour of the name (null: grey); with {@code negative} the value is in red */
     record RestLine(String name, String value, String itemId, boolean negative) {
     }
 
     /**
-     * Rein: Die Waren, die "+N more" zusammenfasst: alles ab Platz {@code limit} der Liste, aber OHNE die Minusposten (verbrauchte Köder, Schlüssel, Truhen-Coins; Wert unter null). Die haben ihre
-     * eigene Zeile "Negative:" (mit Aufschlüsselung im Tooltip). Sie standen bis 2.10.12 in "+N more" und zogen dessen Wert herunter: "+52 more" zeigte 3,2m, obwohl allein die ersten 25 Waren im
-     * Tooltip darunter rund 10,9m wert waren - der Rest, ein paar Millionen an verbrauchten Ködern, stand ganz hinten unter "+27 more" (Meldung des Users 4.12.: "der Others-Preis stimmt nicht").
-     * So ergeben die Zeile und der Tooltip dasselbe, und Liste, "+N more" und "Negative:" zusammen sind die Summe (Total).
+     * Pure: the goods that "+N more" summarises: everything from place {@code limit} of the list on, but WITHOUT the negative entries (used baits, keys, chest coins; value below zero). These have their
+     * own line "Negative:" (with a breakdown in the tooltip). Until 2.10.12 they were in "+N more" and pulled its value down: "+52 more" showed 3.2m, although the first 25 goods in the
+     * tooltip below it alone were worth around 10.9m - the rest, a few million in used baits, was at the very back under "+27 more" (the user's report 4.12.: "the Others price is wrong").
+     * This way the line and the tooltip give the same result, and list, "+N more" and "Negative:" together are the sum (Total).
      */
     static List<ProfitTracker.Row> restOf(List<ProfitTracker.Row> rows, int limit) {
         List<ProfitTracker.Row> out = new ArrayList<>();
@@ -105,7 +105,7 @@ public final class ProfitHud {
         return out;
     }
 
-    /** Rein: Der Wert der Waren, die "+N more" zusammenfasst; nur Waren mit Preis zählen */
+    /** Pure: the value of the goods that "+N more" summarises; only goods with a price count */
     static double restValue(List<ProfitTracker.Row> rest) {
         double sum = 0.0;
         if (rest == null) return sum;
@@ -116,8 +116,8 @@ public final class ProfitHud {
     }
 
     /**
-     * Rein: Die Zeilen des Tooltips über "+N more": jede Ware mit Menge und Wert, in der Reihenfolge der Liste (die wertvollsten zuerst), höchstens {@code max}; bleibt mehr übrig, steht als
-     * letzte Zeile "+N more". Eine Ware ohne Preis hat ein Fragezeichen statt des Wertes.
+     * Pure: the lines of the tooltip over "+N more": every item with amount and value, in the order of the list (the most valuable first), at most {@code max}; if more remain, the
+     * last line is "+N more". An item without a price has a question mark instead of the value.
      */
     static List<RestLine> restLines(List<ProfitTracker.Row> rest, int max) {
         List<RestLine> out = new ArrayList<>();
@@ -138,18 +138,18 @@ public final class ProfitHud {
         HudPanel panel = new HudPanel();
         ModConfig.ProfitCategory cfg = ModConfig.INSTANCE.profit;
         List<ProfitTracker.Row> rows = ProfitTracker.rows();
-        // Die Start-Kosten eines Slayers haben unten eine eigene Zeile
+        // The starting costs of a Slayer have a line of their own further down
         rows.removeIf(r -> ProfitTracker.SPAWN_COINS.equals(r.itemId()));
         List<String> ids = new ArrayList<>();
         boolean clickable = NearbyOverlay.interactive();
         moreRow = -1;
         hiddenRows = List.of();
 
-        // Der Zeitraum steht in der Überschrift, weil er alles darunter bestimmt, unterstrichen,
-        // weil man ihn anklicken kann - und dahinter der Reset-Knopf, wie beim Sea-Creature-Tracker
+        // The period is in the heading because it determines everything below it, underlined
+        // because you can click it - and behind it the reset button, as with the Sea Creature Tracker
         panel.title(titleText(), TITLE_COLOUR);
         ids.add(null);
-        // Im Auswahlmodus steht hier, was zu tun ist - an der Stelle der Leerzeile, damit sich keine Zeilennummer verschiebt
+        // In selection mode this says what to do - in the place of the blank line, so that no line number shifts
         if (com.shokiteufel.shokimod.handler.InventoryPick.active()) {
             panel.line(HINT, LABEL_COLOUR);
         } else {
@@ -166,8 +166,8 @@ public final class ProfitHud {
             for (int i = 0; i < rows.size() && i < limit; i++) {
                 ProfitTracker.Row row = rows.get(i);
                 String worth = row.priced() ? ItemValue.format(row.value()) : "?";
-                // Ein verbrauchter Köder steht im Minus - und in Rot, damit man es
-                // nicht für einen Fund hält
+                // A used bait is in the negative - and in red, so that it
+                // is not taken for a drop
                 panel.pair(prefix(clickable) + row.name() + " x" + HudNumbers.amount(row.count())
                                 + mark(row.itemId(), row.mode()),
                         worth, ProfitTracker.colourOf(row.itemId()),
@@ -176,8 +176,8 @@ public final class ProfitHud {
             }
             if (rows.size() > limit) {
                 if (cfg.showRestValue) {
-                    // Der Wert der Waren, die nicht in der Liste stehen, und beim Zeigen darauf (Inventar offen) welche es sind - Wunsch des Users, 4.12.
-                    // Ohne die Minusposten: die stehen in "Negative:" (restOf)
+                    // The value of the goods that are not in the list, and when pointing at it (inventory open) which ones they are - the user's request, 4.12.
+                    // Without the negative entries: those are in "Negative:" (restOf)
                     List<ProfitTracker.Row> rest = restOf(rows, limit);
                     if (!rest.isEmpty()) {
                         moreRow = ids.size();
@@ -195,15 +195,15 @@ public final class ProfitHud {
 
         panel.blank();
         ids.add(null);
-        // Was bisher abgezogen wurde; die Aufschlüsselung steht im Tooltip (NearbyOverlay)
+        // What has been deducted so far; the breakdown is in the tooltip (NearbyOverlay)
         negativeRow = ids.size();
-        // Je einmal gerechnet und dann nur noch gelesen: Jede Summe geht sonst durch alle Zeilen
+        // Each calculated once and then only read: otherwise every sum goes through all lines
         double negative = ProfitTracker.negativeTotal();
-        // Die Beträge rechts sind fett (HUD > Bold numbers), die Zeiten und Namen nicht
+        // The amounts on the right are bold (HUD > Bold numbers), the times and names are not
         panel.pair("Negative:", ItemValue.format(negative), LABEL_COLOUR,
                 negative < 0 ? HudColours.RED : VALUE_COLOUR).boldValue();
         ids.add(null);
-        // Nur, wenn im gezeigten Zeitraum schon ein Boss bezahlt wurde
+        // Only if a boss has already been paid for in the shown period
         if (ProfitTracker.spawnCost() < 0) {
             panel.pair("Spawn cost:", ItemValue.format(ProfitTracker.spawnCost()), LABEL_COLOUR, HudColours.RED).boldValue();
             ids.add(null);
@@ -212,15 +212,15 @@ public final class ProfitHud {
         panel.pair("Total:", ItemValue.format(total), LABEL_COLOUR,
                 total < 0 ? HudColours.RED : VALUE_COLOUR).boldValue();
         ids.add(null);
-        // Beide Zeilen einzeln: Wer nur wissen will, wie lange er schon dran ist,
-        // braucht die Coins je Stunde nicht daneben
+        // Both lines separately: whoever only wants to know how long they have been at it
+        // does not need the coins per hour next to it
         if (cfg.timerEnabled && cfg.showPerHour) {
             panel.pair("Profit/h:", ItemValue.format(ProfitTracker.perHour(total)), LABEL_COLOUR, VALUE_COLOUR).boldValue();
             ids.add(null);
         }
         if (cfg.timerEnabled && cfg.showTime) {
-            // "Active Time", nicht "Time": Die Uhr zählt nur, solange etwas hereinkommt,
-            // und die Wartezeit vor einer Pause wird wieder abgezogen
+            // "Active Time", not "Time": the clock only counts while something is coming in,
+            // and the waiting time before a pause is deducted again
             panel.pair("Active Time:", clock(ProfitTracker.uptimeMillis()), LABEL_COLOUR, TIME_COLOUR);
             ids.add(null);
         }
@@ -235,10 +235,10 @@ public final class ProfitHud {
     private static final String HINT = "§eClick an item in your inventory  §7Shift: one piece";
 
     /**
-     * "Profit Tracker Session [Reset]" - der Zeitraum unterstrichen, dahinter der Reset-Knopf.
+     * "Profit Tracker Session [Reset]" - the period underlined, behind it the reset button.
      *
-     * Den Knopf gibt es nur im laufenden Lauf: Tag und Gesamtstand laufen von selbst weiter, ein Knopf,
-     * der sie leert, gehört nicht in den Kasten. Vorher stand er als eigene Zeile "[ Reset ]" ganz unten.
+     * The button only exists in the current run: day and total keep running by themselves, a button
+     * that empties them does not belong in the panel. Before, it was a line of its own "[ Reset ]" at the very bottom.
      */
     private static String titleText() {
         boolean session = ProfitTracker.view() == ModConfig.ProfitView.SESSION;
@@ -247,15 +247,15 @@ public final class ProfitHud {
     }
 
     /**
-     * "[Add]" hinter dem Zeitraum - nur bei offenem Inventar, denn nur dort lässt sich ein Item anklicken. Im Auswahlmodus steht
-     * dort "[Cancel]".
+     * "[Add]" behind the period - only with an open inventory, because only there can an item be clicked. In selection mode
+     * it says "[Cancel]" there.
      */
     private static String addButton() {
         if (!NearbyOverlay.interactive()) return "";
         return "  " + (com.shokiteufel.shokimod.handler.InventoryPick.active() ? CANCEL_LABEL : ADD_LABEL);
     }
 
-    /** Liegt ein Klick in der Überschrift auf "[Add]" (oder "[Cancel]")? Gleiches Maß wie bei resetAt */
+    /** Is a click in the heading on "[Add]" (or "[Cancel]")? Same measure as with resetAt */
     public static boolean addAt(Font font, double localX) {
         if (!NearbyOverlay.interactive()) return false;
         int start = font.width("Profit Tracker " + ProfitTracker.view() + "  ");
@@ -264,46 +264,46 @@ public final class ProfitHud {
     }
 
     /**
-     * Liegt ein Klick in der Überschrift auf dem Reset-Knopf?
+     * Is a click in the heading on the reset button?
      *
-     * @param localX Abstand vom linken Rand der Schrift, in den Massen des Kastens
+     * @param localX distance from the left edge of the text, in the dimensions of the panel
      */
     public static boolean resetAt(Font font, double localX) {
         if (ProfitTracker.view() != ModConfig.ProfitView.SESSION) return false;
-        // Alles, was vor dem Knopf steht: die Überschrift, und bei offenem Inventar "[Add]" mit seinem Abstand
+        // Everything that stands before the button: the heading, and with an open inventory "[Add]" with its spacing
         int start = font.width("Profit Tracker " + ProfitTracker.view() + addButton() + "  ");
         return localX >= start && localX < start + font.width(RESET_LABEL);
     }
 
-    /** Die drei Knöpfe stehen nur da, wo man sie auch drücken kann */
+    /** The three buttons only stand where you can actually press them */
     private static String prefix(boolean clickable) {
         return clickable ? MINUS + GAP + PLUS + GAP + CROSS + GAP : "";
     }
 
-    /** Die Ware in dieser Zeile, oder null wenn dort keine steht */
+    /** The item in this line, or null if there is none */
     public static String itemAt(int row) {
         return row >= 0 && row < rowIds.size() ? rowIds.get(row) : null;
     }
 
     /**
-     * Welcher Knopf sitzt an dieser Stelle? -1 für weniger, +1 für mehr, 0 für keiner.
+     * Which button sits at this spot? -1 for less, +1 for more, 0 for none.
      *
-     * @param localX der Abstand vom linken Rand der Schrift, in den Massen des Kastens
+     * @param localX the distance from the left edge of the text, in the dimensions of the panel
      */
     /**
-     * Welcher Knopf sitzt an dieser Stelle?
+     * Which button sits at this spot?
      *
-     * @return -1 für [-], 1 für [+], 2 für [X], 0 für keinen
+     * @return -1 for [-], 1 for [+], 2 for [X], 0 for none
      */
     public static int buttonAt(Font font, double localX) {
         return buttonAt(font.width(MINUS), font.width(PLUS), font.width(CROSS), font.width(GAP), localX);
     }
 
     /**
-     * Dasselbe, nur mit Breiten statt einer Schrift.
+     * The same, only with widths instead of a font.
      *
-     * Getrennt, damit die Rechnung ohne laufendes Spiel nachvollziehbar ist: Wer hier
-     * danebengreift, löscht im schlimmsten Fall einen Zählstand.
+     * Separated so that the calculation can be followed without a running game: whoever
+     * misses here deletes a count in the worst case.
      */
     static int buttonAt(int minusWidth, int plusWidth, int crossWidth, int gapWidth, double localX) {
         if (localX < 0) return 0;
@@ -317,19 +317,19 @@ public final class ProfitHud {
         return localX >= kreuzAnfang && localX < kreuzAnfang + crossWidth ? 2 : 0;
     }
 
-    /** Ein Kürzel hinter der Stückzahl, wenn dieses Item eine eigene Verkaufsart hat */
+    /** An abbreviation after the item count if this item has its own sale type */
     private static String mark(String itemId, SellMode mode) {
         if (!ProfitTracker.hasOwnMode(itemId)) return "";
         return switch (mode) {
             case INSTANT_SELL -> " (insta)";
             case SELL_ORDER -> " (order)";
             case NPC_SELL -> " (npc)";
-            // Ohne eingetragene Zahl gilt weiter der Markt, und dann steht hier auch nichts
+            // Without an entered number the market still applies, and then nothing is shown here either
             case CUSTOM -> ProfitTracker.customPrice(itemId) > 0 ? " (own)" : "";
         };
     }
 
-    /** Millisekunden als h:mm:ss, ohne führende Stunde wenn noch keine voll ist */
+    /** Milliseconds as h:mm:ss, without a leading hour if not a full one has passed yet */
     private static String clock(long millis) {
         long seconds = Math.max(0L, millis / 1000L);
         long hours = seconds / 3600;

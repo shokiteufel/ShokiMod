@@ -43,6 +43,6 @@ replay_*.log
 
 src/client/java/com/deeply/gankura/dev/
 
-# Das Spiel legt beim Bauen einen leeren Log-Ordner an
+# The game creates an empty log folder during the build
 logs/
 __pycache__/

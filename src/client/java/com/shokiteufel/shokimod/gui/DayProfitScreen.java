@@ -21,15 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Was die vergangenen Tage gebracht haben.
+ * What the past days have yielded.
  *
- * Der Tageswert im Kasten fängt jeden Morgen wieder bei null an, und bis hierher war das
- * ein Verlust: Wer wissen wollte, ob die gestrige Runde sich gelohnt hat, konnte nur
- * raten. Beim Tageswechsel wandert der Stand jetzt ins Archiv, und hier steht er.
+ * The daily value in the box starts again at zero every morning, and until now that was
+ * a loss: whoever wanted to know whether yesterday's round had paid off could only
+ * guess. At the day change the state now moves into the archive, and here it is.
  *
- * Gerechnet wird mit den Preisen von damals: Das Log (siehe ProfitLog) hält zu jeder Ware fest, was sie am
- * Tag der Funde wert war. Nur wo kein Preis festgehalten ist - Tage von vor dem Log, oder kein Preis bekannt -,
- * gilt der von heute. Bis 2.0.5 galt für alle Tage der von heute.
+ * It is computed with the prices of back then: the log (see ProfitLog) records for every item what it was
+ * worth on the day of the finds. Only where no price is recorded - days from before the log, or no price known -
+ * does today's apply. Up to 2.0.5 today's applied to all days.
  */
 public class DayProfitScreen extends Screen {
 
@@ -37,12 +37,12 @@ public class DayProfitScreen extends Screen {
     private static final int LIST_WIDTH = 420;
     private static final int LIST_TOP = 74;
     private static final DateTimeFormatter TAG = DateTimeFormatter.ofPattern("EEE, dd.MM.yyyy");
-    /** Für Zeiträume: ohne Wochentag, der sagt dort nichts */
+    /** For periods: without weekday, it says nothing there */
     private static final DateTimeFormatter KURZ = DateTimeFormatter.ofPattern("dd.MM.");
-    /** Nur die Uhrzeit - für Sätze, die nicht zur Reset-Stunde angefangen haben */
+    /** Only the time of day - for records that did not start at the reset hour */
     private static final DateTimeFormatter UHR = DateTimeFormatter.ofPattern("HH:mm");
 
-    /** Welche Zusammenfassung gerade dasteht */
+    /** Which summary is currently shown */
     private enum Tab {
         DAYS("Days"),
         YEARS("SkyBlock year"),
@@ -55,7 +55,7 @@ public class DayProfitScreen extends Screen {
         }
     }
 
-    /** Überdauert das Schließen - wer beim Jahr war, will dort weitermachen */
+    /** Persists beyond closing - whoever was at the year wants to continue there */
     private static Tab tab = Tab.DAYS;
 
     private final Screen parent;
@@ -74,17 +74,17 @@ public class DayProfitScreen extends Screen {
         return Math.max(1, (height - 60 - LIST_TOP) / ROW_HEIGHT);
     }
 
-    /** Der laufende Tag zuerst, danach die abgeschlossenen */
+    /** The running day first, then the completed ones */
     private List<DayRecord> days() {
         return allDays();
     }
 
-    /** Dasselbe ohne Fenster - für den Sprung aus dem Chat in ein bestimmtes Jahr */
+    /** The same without a window - for the jump from chat into a specific year */
     static List<DayRecord> allDays() {
         List<DayRecord> out = new ArrayList<>();
         ModConfig.ProfitCategory cfg = ProfitTracker.cfg();
         if (!cfg.dayCounts.isEmpty()) {
-            // Mit den Preisen, die der Tag beim Abschluss festhält - damit die Zahl um sechs Uhr nicht springt
+            // With the prices that the day records at its close - so that the number does not jump at six o'clock
             out.add(new DayRecord(cfg.dayStartedAt, cfg.dayUptimeMillis, cfg.dayCounts,
                     com.shokiteufel.shokimod.util.SkyBlockYear.mayor(),
                     ProfitTracker.frozenCoins(cfg.dayCounts, cfg.dayCoins)));
@@ -94,11 +94,11 @@ public class DayProfitScreen extends Screen {
     }
 
     /**
-     * Alles, was in einem SkyBlock-Jahr zusammenkam - oder null, wenn davon nichts steht.
+     * Everything that came together in one SkyBlock year - or null if there is nothing of it.
      *
-     * Gebraucht für den Sprung aus der Zeile, die beim Jahreswechsel im Chat steht:
-     * Sie führt nicht in die Liste der Jahre, sondern gleich in die Waren des eben
-     * abgelaufenen.
+     * Needed for the jump from the line that is in chat at the turn of the year:
+     * it does not lead into the list of years but straight into the items of the one
+     * that has just ended.
      */
     public static DayRecord yearRecord(int jahr) {
         for (DayRecord zeile : group(allDays(), Tab.YEARS)) {
@@ -108,17 +108,17 @@ public class DayProfitScreen extends Screen {
     }
 
     /**
-     * Die Zeilen des gewählten Reiters.
+     * The lines of the selected tab.
      *
-     * Jahre sind gerechnet: 124 Stunden, feste Grenzen. Amtszeiten sind es nicht - ein
-     * Bürgermeister regiert zwar genau ein Jahr, fängt damit aber irgendwo mitten im
-     * Kalender an und hört dort wieder auf. Nach dem Jahr zu gruppieren zerschnitte
-     * deshalb jede Amtszeit in zwei Hälften.
+     * Years are calculated: 124 hours, fixed boundaries. Terms of office are not - a
+     * mayor does govern for exactly one year, but starts somewhere in the middle of the
+     * calendar with it and stops there again. Grouping by year would therefore
+     * cut every term of office into two halves.
      *
-     * Also wird nicht gerechnet, sondern gelesen: Die Tage tragen den Namen, der an ihnen
-     * galt, und ein Wechsel des Namens ist das Ende einer Amtszeit. Kommt derselbe
-     * Bürgermeister Jahre später wieder, sind das zwei Amtszeiten und zwei Zeilen - so
-     * wie es war.
+     * So it is not calculated but read: the days carry the name that applied on
+     * them, and a change of name is the end of a term of office. If the same
+     * mayor comes back years later, that is two terms and two lines - the way
+     * it was.
      */
     private List<DayRecord> rows() {
         long now = System.currentTimeMillis();
@@ -138,11 +138,11 @@ public class DayProfitScreen extends Screen {
     }
 
     /**
-     * Die Zeilen, kurz gemerkt.
+     * The lines, briefly cached.
      *
-     * Das Bild fragt mehrmals je Bild danach, und jede Frage legte alle Tage mit allen Waren neu zusammen - bei dreißig
-     * Tagen mit hunderten Waren mehrere Tausend Rechnungen je Bild. Eine Sekunde ist genug: Der laufende Tag ändert sich
-     * langsam, und ein Reiterwechsel leert den Merker.
+     * The screen asks for them several times per frame, and every request regrouped all days with all items - with thirty
+     * days with hundreds of items several thousand calculations per frame. One second is enough: the running day changes
+     * slowly, and a tab change empties the cache.
      */
     private List<DayRecord> rowsMemo = null;
     private java.util.IdentityHashMap<DayRecord, Double> rowsWorth = new java.util.IdentityHashMap<>();
@@ -151,13 +151,13 @@ public class DayProfitScreen extends Screen {
     private long rowsMemoAt = 0L;
     private static final long ROWS_MEMO_MILLIS = 1_000L;
 
-    /** Die fertigen Texte der Zeilen auf der gezeigten Seite, und wofür sie gebaut sind (Liste, Seite, Zeilen je Seite) */
+    /** The finished texts of the lines on the shown page, and what they were built for (list, page, lines per page) */
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<DayRecord> texteQuelle;
     private int texteSeite = -1;
     private int texteProSeite = -1;
 
-    /** Dieselbe Rechnung ohne Fenster - so lässt sie sich ohne laufendes Spiel prüfen */
+    /** The same calculation without a window - that way it can be tested without a running game */
     static List<DayRecord> group(List<DayRecord> tage, Tab welcher) {
         if (welcher == Tab.DAYS) return tage;
         if (welcher == Tab.MAYORS) return terms(tage);
@@ -173,11 +173,11 @@ public class DayProfitScreen extends Screen {
     }
 
     /**
-     * Die Amtszeiten, neueste zuerst.
+     * The terms of office, newest first.
      *
-     * Gegangen wird die Tagesliste von neu nach alt; solange der Name derselbe bleibt,
-     * gehören die Tage zusammen. Der Anfang der Zeile ist der älteste Tag darin, damit
-     * die Beschriftung sagt, ab wann gezählt wurde.
+     * The day list is walked from new to old; as long as the name stays the same,
+     * the days belong together. The beginning of the line is the oldest day in it, so
+     * that the label says from when counting started.
      */
     static List<DayRecord> terms(List<DayRecord> tage) {
         List<DayRecord> out = new ArrayList<>();
@@ -191,14 +191,14 @@ public class DayProfitScreen extends Screen {
                 laufend = name;
             }
             dazu(ziel, tag);
-            // Der älteste Tag der Gruppe bestimmt, ab wann sie läuft
+            // The oldest day of the group determines since when it has been running
             if (tag.start > 0 && tag.start < ziel.start) ziel.start = tag.start;
             ziel.ende = Math.max(ziel.ende, tag.start);
         }
         return out;
     }
 
-    /** Einen Tag auf eine Zeile draufrechnen */
+    /** Add a day onto a line */
     private static void dazu(DayRecord ziel, DayRecord tag) {
         ziel.add(tag);
     }
@@ -213,7 +213,7 @@ public class DayProfitScreen extends Screen {
         int unten = height - 30;
         int left = left();
 
-        // Die Reiter: derselbe Knopf, der gerade gilt, ist abgeschaltet
+        // The tabs: the same button that currently applies is disabled
         int x = left;
         for (Tab eintrag : Tab.values()) {
             Button knopf = Button.builder(Component.literal(eintrag.label), button -> {
@@ -247,7 +247,7 @@ public class DayProfitScreen extends Screen {
         init();
     }
 
-    /** Ein Klick auf eine Zeile zeigt, woraus der Tag bestand */
+    /** A click on a line shows what the day consisted of */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
@@ -272,7 +272,7 @@ public class DayProfitScreen extends Screen {
         int left = left();
         int centerX = width / 2;
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), nicht aus einem neuen Aufbau je Bild
+        // Fixed texts come from the cache (one shared Component per string), not from a new construction per frame
         graphics.centeredText(font, FensterText.gold("Day profit"), centerX, 14, 0xFFFFAA00);
         graphics.centeredText(font, FensterText.dunkelgrau(
                 "Day's own prices - each find counts 30 s of Active - click a row for its items"),
@@ -287,8 +287,8 @@ public class DayProfitScreen extends Screen {
         graphics.text(font, "Active", left + 240, LIST_TOP - 12, 0xFF888888, false);
         graphics.text(font, "Worth", left + 320, LIST_TOP - 12, 0xFF888888, false);
 
-        // Die Zeilentexte der gezeigten Seite liegen fertig im Feld; gebaut werden sie nur, wenn die Liste neu
-        // zusammengelegt wurde (höchstens einmal je Sekunde) oder die Seite wechselt
+        // The line texts of the shown page are ready in the field; they are only built when the list was
+        // regrouped (at most once per second) or the page changes
         List<DayRecord> tage = zeilenVorbereiten();
         if (tage.isEmpty()) {
             graphics.centeredText(font, FensterText.grau("No day has finished yet"),
@@ -306,36 +306,36 @@ public class DayProfitScreen extends Screen {
             graphics.text(font, zeile.aktiv, left + 240, y, 0xFF55FFFF, false);
             graphics.text(font, zeile.worth, left + 320, y, 0xFF55FF55, false);
 
-            // Im Jahres-Reiter darunter die begünstigten Farben (Text und Farbe stehen in zeile, siehe zeilenVorbereiten)
+            // In the year tab, below it the favored colors (text and color are in zeile, see zeilenVorbereiten)
             if (zeile.farben != null) {
                 graphics.text(font, zeile.farben, left + 4, y + 10, zeile.farbenFarbe, false);
             }
         }
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
+            // "2 / 5" is only rebuilt when the page or the number of pages changes
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 44, 0xFFAAAAAA);
         }
     }
 
-    /** Die Texte einer Zeile, fertig zum Zeichnen */
+    /** The texts of a line, ready for drawing */
     private static final class ZeilenText {
         String name;
         int nameFarbe;
         String items;
         String aktiv;
         String worth;
-        /** Nur im Jahres-Reiter: die begünstigten Farben, sonst null */
+        /** Only in the year tab: the favored colors, otherwise null */
         String farben;
         int farbenFarbe;
     }
 
     /**
-     * Die Zeilentexte der gezeigten Seite: Beschriftung (Datum formatieren), Zähler, Dauer, Wert (String.format) und im
-     * Jahres-Reiter die Farben (Regex je Eintrag) - bisher je Zeile und je Bild neu gebaut. Neu gebaut werden sie, wenn
-     * {@link #rows()} eine neue Liste geliefert hat (Reiterwechsel, neue Version des Logs, spätestens nach einer Sekunde -
-     * dann sind auch Preise, laufender Tag und /dyes-Angaben wieder frisch) oder sich Seite oder Seitengröße ändern.
-     * Liefert die Zeilen des Reiters.
+     * The line texts of the shown page: label (format the date), counter, duration, value (String.format) and in the
+     * year tab the colors (regex per entry) - previously rebuilt per line and per frame. They are rebuilt when
+     * {@link #rows()} has delivered a new list (tab change, new version of the log, at the latest after one second -
+     * then prices, running day and /dyes data are fresh again too) or page or page size change.
+     * Returns the lines of the tab.
      */
     private List<DayRecord> zeilenVorbereiten() {
         List<DayRecord> tage = rows();
@@ -354,10 +354,10 @@ public class DayProfitScreen extends Screen {
                 zeile.aktiv = clock(tag.uptimeMillis);
                 zeile.worth = ItemValue.format(rowsWorth.getOrDefault(tag, 0.0));
 
-                // Im Jahres-Reiter darunter die begünstigten Farben. Sie stehen in keiner
-                // Schnittstelle, nur in der Kiste von /dyes - wer sie einmal im Jahr
-                // öffnet, hat die Angabe für immer. Steht sie noch nicht da, sagt die
-                // Zeile genau das, statt einfach leer zu bleiben
+                // In the year tab, below it the favored colors. They are in no
+                // interface, only in the crate of /dyes - whoever opens it once a year
+                // has the information forever. If it is not there yet, the
+                // line says exactly that instead of just staying empty
                 if (tab == Tab.YEARS) {
                     String farben = com.shokiteufel.shokimod.scanner.DyeRotation.of(
                             com.shokiteufel.shokimod.util.SkyBlockYear.yearOf(tag.start));
@@ -374,7 +374,7 @@ public class DayProfitScreen extends Screen {
         return tage;
     }
 
-    /** Läuft dieser Zeitraum noch? */
+    /** Is this period still running? */
     private static boolean laufend(DayRecord tag) {
         ModConfig.ProfitCategory cfg = ProfitTracker.cfg();
         if (cfg.dayCounts.isEmpty()) return false;
@@ -385,11 +385,11 @@ public class DayProfitScreen extends Screen {
     }
 
     /**
-     * Die Beschriftung einer Zeile - je Reiter eine andere Frage.
+     * The label of a line - a different question per tab.
      *
-     * Beim Tag das Datum, beim Jahr seine Zahl, beim Bürgermeister sein Name und das
-     * Jahr dazu. Wer vor dieser Neuerung gespielt hat, hat keinen Namen in den Daten;
-     * dort steht ein Fragezeichen statt eines geratenen.
+     * For the day the date, for the year its number, for the mayor their name and the
+     * year with it. Whoever played before this addition has no name in the data;
+     * there a question mark stands instead of a guessed one.
      */
     static String label(DayRecord tag) {
         if (tag.start <= 0) return "unknown day";
@@ -399,9 +399,9 @@ public class DayProfitScreen extends Screen {
                 java.time.ZonedDateTime beginn =
                         Instant.ofEpochMilli(tag.start).atZone(ZoneId.systemDefault());
                 String datum = TAG.format(beginn);
-                // Fängt ein Satz nicht zur Reset-Stunde an, steht die Uhrzeit dabei.
-                // Das passiert beim Jahreswechsel: Der bricht den Tag mitten durch, und
-                // dann stünden sonst zwei Zeilen mit demselben Datum untereinander
+                // If a record does not start at the reset hour, the time is shown with it.
+                // That happens at the turn of the year: it breaks the day in the middle, and
+                // otherwise there would be two lines with the same date one below the other
                 yield beginn.getHour() == ProfitTracker.cfg().dayResetHour
                         ? datum
                         : datum + " " + UHR.format(beginn);
@@ -409,7 +409,7 @@ public class DayProfitScreen extends Screen {
             case YEARS -> "Year " + jahr;
             case MAYORS -> {
                 String name = tag.mayor == null || tag.mayor.isBlank() ? "?" : tag.mayor;
-                // Die Amtszeit, wie sie wirklich lag - Anfang und letzter gezählter Tag
+                // The term of office as it really lay - start and last counted day
                 String von = KURZ.format(Instant.ofEpochMilli(tag.start).atZone(ZoneId.systemDefault()));
                 String bis = tag.ende > tag.start
                         ? KURZ.format(Instant.ofEpochMilli(tag.ende).atZone(ZoneId.systemDefault()))

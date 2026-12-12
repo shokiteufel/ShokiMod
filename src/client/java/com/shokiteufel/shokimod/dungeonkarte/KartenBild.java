@@ -10,12 +10,12 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Das Bild der Funny Map (Untergrund, Rand, Räume, Türen) als eigene Textur. Gemalt wird es nur, wenn sich etwas ändert - das Raster, die
- * Einstellungen, die Höhe oder die Verschiebung -, danach gibt jedes Bild nur noch einen Zeichenaufruf mit der fertigen Textur ab. Die
- * Häkchen, Texte und Spieler liegen weiter einzeln darüber: Sie ändern sich mit dem Spieler oder sind Schrift.
+ * The image of the Funny Map (background, border, rooms, doors) as its own texture. It is only painted when something changes - the grid, the
+ * settings, the height or the offset -, after that every frame only issues one draw call with the finished texture. The
+ * checkmarks, texts and players still lie individually on top: they change with the player or are text.
  *
- * <p>Geht beim Anlegen oder Hochladen etwas schief (eine andere Spielfassung, kein Grafikspeicher), meldet {@link #zeichnen} {@code false}, und die
- * Anzeige zeichnet wie bisher jede Fläche einzeln - die Karte bleibt sichtbar.
+ * <p>If something goes wrong while creating or uploading (a different game version, no graphics memory), {@link #zeichnen} returns {@code false}, and the
+ * display draws every area individually as before - the map stays visible.
  */
 final class KartenBild {
 
@@ -25,20 +25,20 @@ final class KartenBild {
     private static DynamicTexture textur;
     private static boolean kaputt;
 
-    // Wofür das Bild gemalt ist
+    // What the image was painted for
     private static Raster gemalFuer;
     private static int rasterStand = -1;
     private static KartenEinstellungen einstellungen;
     private static int hoehe = -1;
     private static int versch0;
     private static int versch1;
-    /** Wie oft gemalt wurde - für die Messung, wie selten das ist */
+    /** How often it has been painted - for measuring how rarely that happens */
     private static int malungen;
 
     private KartenBild() {
     }
 
-    /** Zeichnet das Bild an die Stelle (0, 0) des aktuellen Koordinatensystems; {@code false}, wenn es nicht ging (dann bitte einzeln zeichnen) */
+    /** Draws the image at position (0, 0) of the current coordinate system; {@code false} if it did not work (then please draw individually) */
     static boolean zeichnen(GuiGraphicsExtractor g, Raster raster, int[] versch, KartenEinstellungen e, int hoeheNeu) {
         if (kaputt) return false;
         try {
@@ -56,7 +56,7 @@ final class KartenBild {
         }
     }
 
-    /** Der Weg bei einer Änderung: malen, hochladen, die Schlüssel merken - er wird nur durchlaufen, wenn sich etwas geändert hat */
+    /** The path on a change: paint, upload, remember the keys - it is only taken when something has changed */
     private static void neuMalen(Raster raster, int[] versch, KartenEinstellungen e, int hoeheNeu) {
         KartenMaler.malen(PIXEL, hoeheNeu, raster, versch, e);
         hochladen();
@@ -90,7 +90,7 @@ final class KartenBild {
         textur.upload();
     }
 
-    /** Wie oft das Bild bisher neu gemalt wurde (Prüfung und Messung) */
+    /** How often the image has been repainted so far (check and measurement) */
     static int malungen() {
         return malungen;
     }

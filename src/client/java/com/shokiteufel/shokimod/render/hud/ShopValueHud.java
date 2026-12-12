@@ -14,33 +14,33 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Der Kasten zu NPC Shop Values: neben dem Fenster eines Händlers eine Liste je Währung, die besten Stücke oben (siehe {@link ShopValue}, {@link ShopValues}).
+ * The box for NPC Shop Values: next to a merchant's window a list per currency, the best items at the top (see {@link ShopValue}, {@link ShopValues}).
  *
- * Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des
- * Fensters, oben bei der Oberkante), egal wie groß die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer,
- * mit einem Beispiel, damit er sich setzen lässt.
+ * A feature of its own, not part of the 26.3 migration. Depending on the "Position" setting, it sits either close to the left of the window (right edge of the box at the left edge of the
+ * window, at the top level with its top edge), no matter how large the GUI is, or wherever it was placed in the HUD editor ({@code /shoki hud}). In the HUD editor it is always shown,
+ * with an example, so that it can be placed.
  */
 public final class ShopValueHud {
 
     /**
-     * Der Abstand zum Fenster: Am linken Rand eines Fensters sitzen oft Knöpfe anderer Mods (Schnellzugriffe, 32 Punkte breit, ein paar Punkte vom Fenster entfernt); bei
-     * einem Abstand von vier Punkten lagen sie über dem Ende der Zeilen und schnitten Zahlen ab (Bild des Users, Fear Mongerer, 28.11.).
+     * The distance to the window: at the left edge of a window there are often buttons of other mods (quick access, 32 points wide, a few points away from the window); with
+     * a distance of four points they covered the end of the lines and cut off numbers (user's screenshot, Fear Mongerer, 28.11.).
      */
     static final int GAP = 42;
     static final int MARGIN = 2;
-    /** Kleiner als das macht man den Kasten nicht, um ihn neben das Fenster zu bekommen */
+    /** The box is not made smaller than this in order to fit it next to the window */
     private static final float MIN_FIT = 0.35f;
 
     private ShopValueHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the box be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.inventory.shopValue.enabled) return false;
         return ShopValues.active() || HudEditorScreen.isOpen();
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** The example in the HUD editor */
     static List<String> sample(boolean bold) {
         ShopValue.Currency copper = ShopValue.Currency.COPPER;
         return List.of(
@@ -50,11 +50,11 @@ public final class ShopValueHud {
                 ShopValue.line(copper, new ShopValue.Row("Compost", "§a", 1, 120, 95), 3, bold));
     }
 
-    /** Die Zeilen des Kastens und, gleich lang, der Platz im Fenster zu jeder (-1: Überschrift, Leerzeile, Hinweis) */
+    /** The lines of the box and, of the same length, the slot in the window for each (-1: heading, blank line, hint) */
     record Built(List<String> lines, List<Integer> slots) {
     }
 
-    /** Die Zeilen zu den Listen des offenen Fensters: je Währung eine Überschrift und die Stücke, dazwischen eine Leerzeile - mit dem Platz jedes Stücks im Fenster */
+    /** The lines for the lists of the open window: per currency a heading and the items, with a blank line in between - with the slot of each item in the window */
     static Built built(List<ShopValue.Section> sections, boolean bold) {
         List<String> out = new ArrayList<>();
         List<Integer> slots = new ArrayList<>();
@@ -83,7 +83,7 @@ public final class ShopValueHud {
         return built(sections, bold).lines();
     }
 
-    /** Die Plätze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde - über sie findet der Zeiger sein Stück */
+    /** The slots for the lines of the box as it was last built - through them the pointer finds its item */
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
@@ -106,11 +106,11 @@ public final class ShopValueHud {
         return panel;
     }
 
-    // ------------------------------------------------------------------ Zeiger
+    // ------------------------------------------------------------------ Pointer
 
     /**
-     * In jedem Bild gerufen (nach dem Zeichnen der Kästen): Liegt der Zeiger auf der Zeile eines Stücks, merkt sich {@link ShopValues}, welches Platz es hat; im nächsten
-     * Bild leuchtet es im Fenster auf. Ein Bild Verzug sieht man nicht. Ohne Fenster eines Händlers kostet der Aufruf eine Abfrage.
+     * Called in every frame (after the boxes are drawn): if the pointer is on the line of an item, {@link ShopValues} remembers which slot it has; in the next
+     * frame it lights up in the window. A delay of one frame is not visible. Without a merchant's window the call costs one query.
      */
     public static void updateHover() {
         if (!ShopValues.active()) {
@@ -131,9 +131,9 @@ public final class ShopValueHud {
         ShopValues.setHoverSlot(row >= 0 && row < slots.size() ? slots.get(row) : -1);
     }
 
-    // ------------------------------------------------------------------ Lage
+    // ------------------------------------------------------------------ Placement
 
-    /** Steht der Kasten gerade neben dem Fenster, statt an seinem gesetzten Platz? */
+    /** Is the box currently next to the window instead of at its set position? */
     private static AbstractContainerScreen<?> windowToAnchor() {
         if (ModConfig.INSTANCE.inventory.shopValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
         Screen screen = Minecraft.getInstance().gui.screen();
@@ -141,8 +141,8 @@ public final class ShopValueHud {
     }
 
     /**
-     * Rein: Die Größe des Kastens bei {@code natural} Punkten Breite (mit der gewählten Größe) und {@code room} Punkten Platz links vom Fenster. Passt er, bleibt es die
-     * gewählte Größe; sonst wird er so viel kleiner, dass er passt - aber nicht unter {@link #MIN_FIT} (und nie größer als gewählt).
+     * Pure: the size of the box with {@code natural} points of width (at the chosen size) and {@code room} points of space left of the window. If it fits, it stays at the
+     * chosen size; otherwise it is made small enough to fit - but not below {@link #MIN_FIT} (and never larger than chosen).
      */
     static float fitted(float chosen, int natural, int room) {
         if (natural <= 0 || natural <= room) return chosen;
@@ -151,8 +151,8 @@ public final class ShopValueHud {
     }
 
     /**
-     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon (mit den längeren Zeilen und
-     * einer großen GUI geschieht das), kleiner - so liegt er nie auf dem Fenster.
+     * The size at which the box is drawn: the chosen one; if it is next to the window and too wide for the space to its left (this happens with the longer lines and
+     * a large GUI), smaller - so it never lies on top of the window.
      */
     public static float effectiveScale(SafariHud.Panel panel) {
         float chosen = panel.scale();
@@ -163,7 +163,7 @@ public final class ShopValueHud {
         return fitted(chosen, natural, room);
     }
 
-    /** Die linke Kante des Kastens neben dem Fenster, oder null, wenn der gesetzte Platz gilt */
+    /** The left edge of the box next to the window, or null if the set position applies */
     public static Integer anchoredX(SafariHud.Panel panel) {
         AbstractContainerScreen<?> window = windowToAnchor();
         if (window == null) return null;
@@ -171,7 +171,7 @@ public final class ShopValueHud {
         return Math.max(MARGIN, ((AbstractContainerScreenAccessor) window).shokimod$leftPos() - width - GAP);
     }
 
-    /** Die obere Kante des Kastens neben dem Fenster (gleich der des Fensters), oder null, wenn der gesetzte Platz gilt */
+    /** The top edge of the box next to the window (same as that of the window), or null if the set position applies */
     public static Integer anchoredY() {
         AbstractContainerScreen<?> window = windowToAnchor();
         if (window == null) return null;

@@ -10,9 +10,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * "I hate doors" (siehe {@link IHateDoors}): Der Zeichner eines Chunk-Abschnitts liest die Blöcke durch diese Region. Die Tür-Blöcke werden
- * hier gegen Glas getauscht - nur für das Netz, das gezeichnet wird; die Welt bleibt, wie sie ist. Wie bei NoammAddons ({@code MixinRenderSectionRegion}),
- * mit {@code ModifyReturnValue}: Das wird für jeden gelesenen Block gerufen, ein Rückgabe-Objekt je Aufruf (wie bei einem Rückruf mit Abbruch) wäre zu teuer.
+ * "I hate doors" (see {@link IHateDoors}): the drawer of a chunk section reads the blocks through this region. The door blocks are
+ * swapped for glass here - only for the mesh that is drawn; the world stays as it is. As in NoammAddons ({@code MixinRenderSectionRegion}),
+ * with {@code ModifyReturnValue}: this is called for every block read, one return object per call (as with a callback with cancel) would be too expensive.
  */
 @Mixin(RenderSectionRegion.class)
 public abstract class RenderSectionRegionMixin {

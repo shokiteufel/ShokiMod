@@ -74,7 +74,7 @@ class PetItemTauschTest {
 
         Zugang z = einziger();
         assertEquals(Ursache.UMZUG, z.ursache());
-        assertTrue(z.beleg().contains("Pet-Item-Tausch"), z.beleg());
+        assertTrue(z.beleg().contains("pet item swap"), z.beleg());
         assertFalse(FundRegel.istFund(z));
     }
 

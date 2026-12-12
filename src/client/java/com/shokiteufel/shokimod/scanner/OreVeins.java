@@ -21,54 +21,54 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Die Edelstein-Adern im Schacht, aus den Blöcken selbst gelesen.
+ * The gemstone veins in the shaft, read from the blocks themselves.
  *
- * Eine Ader ist ein Klumpen gefärbtes Glas. Gesucht wird sie nicht in einer Punktliste
- * von aussen, sondern dort, wo sie liegt: in den geladenen Blöcken. Das hat drei
- * Vorteile. Es gilt in jedem Bauplan, auch in denen, für die niemand eine Route
- * aufgeschrieben hat. Es zeigt, was wirklich da ist, nicht was da sein könnte. Und es
- * findet auch die Adern in der Wand, die man von aussen nicht sieht - die haben keinen
- * Luft-Nachbarn und werden als solche angeschrieben.
+ * A vein is a clump of coloured glass. It is not looked up in a point list
+ * from outside, but where it lies: in the loaded blocks. That has three
+ * advantages. It works in every layout, including those for which nobody has written
+ * down a route. It shows what is really there, not what could be there. And it
+ * also finds the veins in the wall that cannot be seen from outside - those have no
+ * air neighbour and are labelled as such.
  *
- * Damit das nicht das Spiel kostet: Ein Abschnitt von 16x16x16 Blöcken wird zuerst
- * gefragt, ob er überhaupt so einen Block enthalten könnte (maybeHas prüft nur die
- * Palette des Abschnitts, nicht seine 4096 Blöcke). Fast alle Abschnitte fallen dabei
- * sofort weg; nur der Rest wird durchgezählt, und das einmal je Sekunde.
+ * So that this does not cost the game: a section of 16x16x16 blocks is first
+ * asked whether it could contain such a block at all (maybeHas only checks the
+ * section's palette, not its 4096 blocks). Almost all sections drop out
+ * right away; only the rest is counted through, and that once a second.
  */
 public final class OreVeins {
 
-    /** Eine Ader: was sie ist, wo sie liegt, wie groß sie ist */
+    /** A vein: what it is, where it lies, how big it is */
     public record Vein(Gemstones.Kind kind, BlockPos anchor, AABB box, int size, boolean hidden, double distance) {
     }
 
-    /** Einmal je Sekunde reicht: Adern wandern nicht */
+    /** Once a second is enough: veins do not wander */
     private static final int SCAN_INTERVAL_TICKS = 20;
     /**
-     * Das Abhaken läuft zweimal je Sekunde, nicht einmal.
+     * Ticking off runs twice a second, not once.
      *
-     * Gesucht wird weiter nur einmal je Sekunde - das Durchsehen der Blöcke ist die
-     * Arbeit. Ob man an einer schon gefundenen Ader steht, sind dagegen ein paar
-     * Abstände, und die entscheiden, wie schnell der Marker weitergeht. Eine Ader ist
-     * groß und steht still: Zweimal je Sekunde trifft sie, ein Vorbeilaufen wie bei
-     * einer Leichen-Stelle gibt es hier nicht.
+     * Searching still happens only once a second - looking through the blocks is the
+     * work. Whether you are standing at an already found vein, on the other hand, is just a few
+     * distances, and they decide how quickly the marker moves on. A vein is
+     * large and stands still: twice a second hits it, there is no walking past here as with
+     * a corpse spot.
      */
     private static final int REACHED_INTERVAL_TICKS = 10;
-    /** Mehr als das zeigt kein Mensch mehr an - und ein Schacht hat nie so viele */
+    /** Nobody looks at more than this any more - and a shaft never has that many */
     private static final int MAX_VEINS = 40;
     /**
-     * Wie weit gesucht wird, in Blöcken.
+     * How far the search goes, in blocks.
      *
-     * Fest, nicht einstellbar: Vierzig deckt einen Schacht ab, ohne dass die Suche je
-     * Sekunde über Abschnitte läuft, in denen man nie sein wird.
+     * Fixed, not configurable: forty covers a shaft without the search running every
+     * second over sections you will never be in.
      */
     private static final int RANGE = 40;
     /**
-     * Ab so vielen Blöcken gilt ein Klumpen als Ader.
+     * From this many blocks on a clump counts as a vein.
      *
-     * Fest, nicht einstellbar: Kleinere Reste stehen in jedem Schacht herum und machen
-     * aus der Führung eine Schnitzeljagd über lauter Einzelblöcke. Gefiltert wird
-     * hier und nicht beim Zeichnen, damit der Kasten dieselben Adern zählt, die auch
-     * markiert werden.
+     * Fixed, not configurable: smaller remnants stand around in every shaft and turn
+     * the guidance into a paper chase over nothing but single blocks. Filtering happens
+     * here and not when drawing, so that the box counts the same veins that are also
+     * marked.
      */
     private static final int MIN_BLOCKS = 10;
 
@@ -77,15 +77,15 @@ public final class OreVeins {
     private static int reachedTicks = 0;
 
     /**
-     * Die Adern, an denen man schon war.
+     * The veins you have already been to.
      *
-     * Jede Ader hat einen festen Andockpunkt - ihren obersten Block. Steht man davor,
-     * gilt sie als erreicht, und die Führung nimmt die nächste. Ohne dieses Gedächtnis
-     * zeigte die Linie immer auf die nächstgelegene, also während des Abbauens
-     * unverrückbar auf die, in der man gerade steht.
+     * Every vein has a fixed docking point - its topmost block. If you stand in front of it,
+     * it counts as reached, and the guidance takes the next one. Without this memory
+     * the line would always point to the closest one, so while mining
+     * immovably to the one you are standing in.
      */
     private static final java.util.Set<BlockPos> reached = new java.util.HashSet<>();
-    /** So nah muss man dem Andockpunkt kommen, damit die Ader als erreicht gilt */
+    /** This close you have to get to the docking point for the vein to count as reached */
     private static final double REACHED_WITHIN = 4.0;
 
     private OreVeins() {
@@ -95,37 +95,37 @@ public final class OreVeins {
         ClientTickEvents.END_CLIENT_TICK.register(OreVeins::tick);
     }
 
-    /** Die gefundenen Adern, die nächste zuerst */
+    /** The found veins, nearest first */
     public static List<Vein> veins() {
         return veins;
     }
 
-    // ---- Ignorierte Adern (der Kristall) ----
+    // ---- Ignored veins (the crystal) ----
 
     private static String layoutKey() {
         return MineshaftState.type() + "_" + MineshaftState.variant();
     }
 
     /**
-     * Die Kristalle, die die Mod schon kennt: je Bauplan und Ausführung ein Kasten, wie bei den eigenen
-     * ignorierten Adern ("minX,minY,minZ,maxX,maxY,maxZ").
+     * The crystals the mod already knows: one box per layout and variant, as with your own
+     * ignored veins ("minX,minY,minZ,maxX,maxY,maxZ").
      *
-     * Der Kristall der Kristall-Ausführung steht in jedem Schacht dieses Bauplans an derselben Stelle (die
-     * Baupläne sind feste Welten, wie bei den Leichen). Wer ihn einmal ignoriert hat, hat ihn damit für sich
-     * weg - für alle anderen soll er von Anfang an weg sein.
+     * The crystal of the Crystal variant stands at the same spot in every shaft of this layout (the
+     * layouts are fixed worlds, as with the corpses). Whoever has ignored it once is thereby rid of it for
+     * themselves - for everyone else it should be gone from the start.
      *
-     * Jasper C: ShokiTeufel hat ihn am 19.10.2026 ignoriert; die Meldung nannte den obersten Block, (-121, 20, -175),
-     * und 182 Blöcke. Der Kasten ist daraus geschätzt, großzügig nach unten und zur Seite, denn ein Haufen am
-     * Rand der Suchweite wird in Stücken gefunden, und auch deren oberster Block muss darin liegen. Eine genauere
-     * Zahl kommt mit der nächsten Meldung "Ignoring the ... vein", die den Kasten jetzt mit nennt.
+     * Jasper C: ShokiTeufel ignored it on 19.10.2026; the message named the topmost block, (-121, 20, -175),
+     * and 182 blocks. The box is estimated from that, generously downwards and to the side, because a clump at the
+     * edge of the search range is found in pieces, and their topmost block has to lie in it too. A more precise
+     * figure comes with the next message "Ignoring the ... vein", which now names the box as well.
      */
     private static final java.util.Map<String, List<String>> KNOWN_CRYSTALS = java.util.Map.of(
             "JASP_C", List.of("-127,8,-181,-115,20,-169"));
 
-    /** Was in den Kästen der ignorierten Adern liegt, fliegt heraus */
+    /** What lies in the boxes of the ignored veins is thrown out */
     private static List<Vein> withoutIgnored(List<Vein> found, ModConfig.MineshaftCategory cfg) {
         if (found.isEmpty() || !MineshaftState.inMineshaft()) return found;
-        // Eigene Kästen und, solange nicht abgeschaltet, die bekannten Kristalle dieses Bauplans
+        // Own boxes and, unless switched off, the known crystals of this layout
         List<String> ignored = new ArrayList<>();
         List<String> own = cfg.ignoredVeins.get(layoutKey());
         if (own != null) ignored.addAll(own);
@@ -144,7 +144,7 @@ public final class OreVeins {
                 for (int i = 0; i < 6; i++) box[i] = Integer.parseInt(part[i].trim());
                 boxes.add(box);
             } catch (NumberFormatException e) {
-                // ein kaputter Eintrag stört die anderen nicht
+                // a broken entry does not disturb the others
             }
         }
         if (boxes.isEmpty()) return found;
@@ -156,7 +156,7 @@ public final class OreVeins {
         return out;
     }
 
-    /** Liegt der Punkt in einem der Kästen - mit einem Block Luft rundherum? */
+    /** Does the point lie in one of the boxes - with one block of air all around? */
     private static boolean insideAny(BlockPos p, List<int[]> boxes) {
         for (int[] b : boxes) {
             if (p.getX() >= b[0] - 1 && p.getX() <= b[3] + 1
@@ -167,9 +167,9 @@ public final class OreVeins {
     }
 
     /**
-     * Die nächste angezeigte Ader auf die Liste setzen.
+     * Put the nearest displayed vein on the list.
      *
-     * @return was dem Spieler gesagt werden soll
+     * @return what the player should be told
      */
     public static String ignoreNearest() {
         if (!MineshaftState.inMineshaft()) return "You are not in a mineshaft.";
@@ -191,7 +191,7 @@ public final class OreVeins {
                 + " from now on. Box " + text + ".";
     }
 
-    /** Alle ignorierten Adern dieses Bauplans wieder zulassen */
+    /** Allow all ignored veins of this layout again */
     public static String clearIgnored() {
         if (!MineshaftState.inMineshaft()) return "You are not in a mineshaft.";
         List<String> removed = ModConfig.INSTANCE.mining.mineshaft.ignoredVeins.remove(layoutKey());
@@ -202,11 +202,11 @@ public final class OreVeins {
     }
 
     /**
-     * Die Größen der gefundenen Adern, einmal je Schacht ins Log.
+     * The sizes of the found veins, once per shaft into the log.
      *
-     * Ein Kristall ist ein großer, frei stehender Haufen aus denselben Blöcken. Welche
-     * Größe ihn von einer echten Ader trennt, steht nirgends - die Zahlen hier sollen es
-     * zeigen, bevor über eine Grenze entschieden wird.
+     * A crystal is a large, free-standing clump of the same blocks. Which
+     * size separates it from a real vein is written nowhere - the numbers here are meant to
+     * show it before a limit is decided on.
      */
     private static void logSizes() {
         if (veins.isEmpty() || !MineshaftState.inMineshaft()) return;
@@ -221,10 +221,10 @@ public final class OreVeins {
     private static String loggedFor = "";
 
     /**
-     * Die Ader, zu der geführt wird: die nächste, an der man noch nicht war.
+     * The vein you are guided to: the nearest one you have not been to yet.
      *
-     * Null heißt: keine offen. Dann führt nichts mehr, die Kästen der Adern stehen
-     * aber weiter da - abgebaut wird ja noch.
+     * Null means: none open. Then nothing guides any more, but the boxes of the veins
+     * stay there - there is still mining going on.
      */
     public static Vein target() {
         return pickTarget(veins, reached);
@@ -237,16 +237,16 @@ public final class OreVeins {
         return null;
     }
 
-    /** Beim Schachtwechsel fängt die Runde von vorn an */
+    /** On a shaft change the round starts over */
     public static void forgetReached() {
         reached.clear();
     }
 
     /**
-     * Steht noch eine Lapis-Leiche offen?
+     * Is a Lapis corpse still open?
      *
-     * Ohne Leichen-Zeilen in der Tab-Liste ist die Antwort nein - lieber zeigen als
-     * wegen einer fehlenden Zahl verschweigen, wie überall sonst auch.
+     * Without corpse lines in the tab list the answer is no - better to show than to
+     * withhold because of a missing number, as everywhere else.
      */
     static boolean lapisOpen(java.util.List<MiningState.Corpse> corpses) {
         for (int i = 0; i < corpses.size(); i++) {
@@ -263,17 +263,17 @@ public final class OreVeins {
             veins = List.of();
             return;
         }
-        // Die Regel entscheidet, ob sich der Schacht lohnt - sonst gar nicht erst suchen
+        // The rule decides whether the shaft is worth it - otherwise do not even search
         if (!cfg.shaftAllowed(MineshaftState.type())) {
             veins = List.of();
             return;
         }
-        // Erst die Leichen, dann der Stein: solange eine Lapis offen ist, nichts anzeigen
+        // Corpses first, then the stone: as long as a Lapis is open, show nothing
         if (cfg.veinAfterLapis && lapisOpen(MiningState.allCorpses())) {
             veins = List.of();
             return;
         }
-        // Vor der Drossel: Das Abhaken ist billig und soll früh greifen
+        // Before the throttle: ticking off is cheap and should take effect early
         if (++reachedTicks >= REACHED_INTERVAL_TICKS) {
             reachedTicks = 0;
             noteReached(client);
@@ -288,10 +288,10 @@ public final class OreVeins {
     }
 
     /**
-     * Was in Reichweite des Andockpunkts liegt, ist abgehakt.
+     * What is within reach of the docking point is ticked off.
      *
-     * Gemessen wird zum Andockpunkt, nicht zur Ader: Sonst gälte eine lange Ader schon
-     * als erreicht, wenn man ihr anderes Ende streift.
+     * The distance is measured to the docking point, not to the vein: otherwise a long vein would already count
+     * as reached when you brush its other end.
      */
     private static void noteReached(Minecraft client) {
         if (client.player == null) return;
@@ -310,7 +310,7 @@ public final class OreVeins {
         Gemstones.Kind only = cfg.veins == ModConfig.VeinFilter.SHAFT
                 ? Gemstones.ofShaft(MineshaftState.type())
                 : null;
-        // "Nur der Stein dieses Bauplans", aber der Bauplan hat keinen - dann ist nichts zu zeigen
+        // "Only the stone of this layout", but the layout has none - then there is nothing to show
         if (cfg.veins == ModConfig.VeinFilter.SHAFT && only == null) return List.of();
 
         Level level = client.level;
@@ -318,7 +318,7 @@ public final class OreVeins {
         int range = RANGE;
         BlockPos middle = client.player.blockPosition();
 
-        // Je Sorte ein eigener Haufen: Zwei Farben, die sich berühren, sind zwei Adern
+        // A separate clump per kind: two colours that touch are two veins
         java.util.Map<Gemstones.Kind, Set<BlockPos>> found = new java.util.EnumMap<>(Gemstones.Kind.class);
         int chunkRadius = (range >> 4) + 1;
         int centerChunkX = middle.getX() >> 4;
@@ -334,9 +334,9 @@ public final class OreVeins {
                     if (section.hasOnlyAir()) continue;
 
                     int baseY = (level.getMinSectionY() + index) << 4;
-                    // Weit weg vom Spieler lohnt der Abschnitt nicht
+                    // Far away from the player the section is not worth it
                     if (baseY + 16 < middle.getY() - range || baseY > middle.getY() + range) continue;
-                    // Die Palette des Abschnitts fragen, nicht seine 4096 Blöcke
+                    // Ask the section's palette, not its 4096 blocks
                     if (!section.maybeHas(state -> matches(state, only))) continue;
 
                     collect(section, cx << 4, baseY, cz << 4, only, middle, range, found);
@@ -356,7 +356,7 @@ public final class OreVeins {
         return out.size() > MAX_VEINS ? List.copyOf(out.subList(0, MAX_VEINS)) : List.copyOf(out);
     }
 
-    /** Passt der Block? Bei "nur dieser Stein" nur der eine, sonst jeder Edelstein */
+    /** Does the block fit? With "only this stone" only that one, otherwise every gemstone */
     private static boolean matches(net.minecraft.world.level.block.state.BlockState state, Gemstones.Kind only) {
         Gemstones.Kind kind = Gemstones.of(state);
         return kind != null && (only == null || kind == only);
@@ -381,11 +381,11 @@ public final class OreVeins {
     }
 
     /**
-     * Aus einzelnen Blöcken werden Adern.
+     * Single blocks are turned into veins.
      *
-     * Was sich berührt, gehört zusammen - auch über die Ecke, denn eine Ader ist
-     * gewachsen und nicht gemauert. Gezählt wird dabei gleich mit, ob irgendein Block
-     * der Ader an Luft grenzt: Wenn nicht, steckt sie in der Wand.
+     * What touches belongs together - also across corners, because a vein has
+     * grown and was not built. While counting it is also noted whether any block
+     * of the vein borders on air: if not, it is stuck in the wall.
      */
     static List<Vein> cluster(Gemstones.Kind kind, Set<BlockPos> found,
                               java.util.function.Predicate<BlockPos> isAir, Vec3 eye) {
@@ -436,7 +436,7 @@ public final class OreVeins {
             maxX = Math.max(maxX, pos.getX());
             maxY = Math.max(maxY, pos.getY());
             maxZ = Math.max(maxZ, pos.getZ());
-            // Die Schrift hängt über dem höchsten Block, nicht mitten in der Ader
+            // The text hangs above the highest block, not in the middle of the vein
             if (pos.getY() > anchor.getY()) anchor = pos;
             if (!open) open = touchesAir(isAir, pos);
         }
@@ -446,7 +446,7 @@ public final class OreVeins {
         return new Vein(kind, anchor, box, blocks.size(), !open, distance);
     }
 
-    /** Grenzt der Block an Luft? Dann kommt man ohne Graben dran */
+    /** Does the block border on air? Then you can reach it without digging */
     private static boolean touchesAir(java.util.function.Predicate<BlockPos> isAir, BlockPos pos) {
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
             if (isAir.test(pos.relative(side))) return true;

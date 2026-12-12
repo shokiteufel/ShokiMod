@@ -8,9 +8,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Stand der Pest-Fallen im Garden, abgelesen aus der Tab-Liste.
+ * The state of the pest traps in the Garden, read from the tab list.
  *
- * Hypixel schreibt ihn dort selbst hin, sobald das Widget eingeschaltet ist:
+ * Hypixel writes it there itself as soon as the widget is switched on:
  *
  * <pre>
  * Pest Traps: 2/3
@@ -18,27 +18,27 @@ import java.util.regex.Pattern;
  * No Bait: None
  * </pre>
  *
- * Damit braucht niemand zu rechnen, wie lange eine Falle bis zur nächsten Pest
- * braucht. Eine solche Rechnung wäre ohnehin eine Behauptung: Die Zeit hängt am
- * Köder und an der Falle, und was davon wie viel ausmacht, steht nirgends. Die
- * Tab-Liste sagt stattdessen, was tatsächlich drin ist - und das ist immer richtig.
+ * This way nobody has to calculate how long a trap takes until the next pest.
+ * Such a calculation would be a mere claim anyway: the time depends on the
+ * bait and on the trap, and how much each of them contributes is written nowhere. The
+ * tab list instead says what is actually inside - and that is always right.
  *
- * Fehlt das Widget, bleibt hier alles leer. Einmal je Welt steht dann ein Hinweis im
- * Log; ohne ihn könnte man ewig auf eine Erinnerung warten, die nie kommt, weil das
- * Spiel die Zahl gar nicht schickt.
+ * If the widget is missing, everything here stays empty. Once per world a note then appears in the
+ * log; without it you could wait forever for a reminder that never comes because the
+ * game does not send the number at all.
  */
 public final class PestTraps {
 
-    // Gesucht wird im Zeilentext, nicht auf die ganze Zeile: Ein vorangestelltes Zeichen oder eine
-    // Schreibweise in Großbuchstaben soll die Erkennung nicht kippen
-    /** "Pest Traps: 2/3" - wie viele Fallen stehen, und wie viele stehen dürften */
+    // The search is within the line text, not against the whole line: a preceding character or a
+    // spelling in capitals should not break the detection
+    /** "Pest Traps: 2/3" - how many traps are placed, and how many could be placed */
     private static final Pattern TRAPS = Pattern.compile("Pest Traps:\\s*(\\d+)\\s*/\\s*(\\d+)", Pattern.CASE_INSENSITIVE);
-    /** "Full Traps: None" oder "Full Traps: #1, #2" */
+    /** "Full Traps: None" or "Full Traps: #1, #2" */
     private static final Pattern FULL = Pattern.compile("Full Traps:\\s*(.+)$", Pattern.CASE_INSENSITIVE);
-    /** "No Bait: None" oder "No Bait: #3" */
+    /** "No Bait: None" or "No Bait: #3" */
     private static final Pattern NO_BAIT = Pattern.compile("No Bait:\\s*(.+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NUMBER = Pattern.compile("#(\\d+)");
-    /** So lange wird auf das Widget gewartet, bevor der Hinweis ins Log geht */
+    /** This long the widget is waited for before the note goes into the log */
     private static final long HINT_AFTER_MILLIS = 60_000L;
 
     private static int placed = 0;
@@ -53,17 +53,17 @@ public final class PestTraps {
     private PestTraps() {
     }
 
-    /** Wie viele Fallen gerade voll sind */
+    /** How many traps are currently full */
     public static int fullCount() {
         return full.size();
     }
 
-    /** Welche - für die Zeile "#1, #2" in der Erinnerung */
+    /** Which ones - for the line "#1, #2" in the reminder */
     public static List<Integer> fullTraps() {
         return List.copyOf(full);
     }
 
-    /** Fallen ohne Köder. Die fangen nichts, egal wie lange man wartet */
+    /** Traps without bait. They catch nothing, no matter how long you wait */
     public static List<Integer> trapsWithoutBait() {
         return List.copyOf(withoutBait);
     }
@@ -76,17 +76,17 @@ public final class PestTraps {
         return maximum;
     }
 
-    /** Stand die Zeile schon einmal in der Tab-Liste? */
+    /** Has the line been in the tab list before? */
     public static boolean available() {
         return seen;
     }
 
     /**
-     * Sucht die drei Zeilen in der Tab-Liste.
+     * Looks for the three lines in the tab list.
      *
-     * Die Liste kommt ohne Farbcodes und in der Reihenfolge des Bildschirms; gesucht
-     * wird nach dem Wortlaut, nicht nach der Position - Hypixel schiebt seine Widgets
-     * gern um eine Spalte.
+     * The list comes without colour codes and in screen order; the search goes
+     * by the wording, not by the position - Hypixel likes to shift its widgets
+     * by a column.
      */
     public static void processTabList(List<String> lines) {
         boolean found = false;
@@ -122,16 +122,16 @@ public final class PestTraps {
             return;
         }
         logUnreadable(lines);
-        // Nichts gefunden: entweder ist der Spieler nicht im Garden, oder das Widget
-        // ist aus. Nach einer Minute im Garden ist das zweite die wahrscheinlichere
-        // Erklärung, und die soll nicht im Stillen bleiben
+        // Nothing found: either the player is not in the Garden, or the widget
+        // is off. After a minute in the Garden the second is the more likely
+        // explanation, and it should not go unmentioned
         if (firstAskedAt == 0L) firstAskedAt = System.currentTimeMillis();
     }
 
     /**
-     * Steht in der Tab-Liste etwas von Fallen, das nicht erkannt wurde, kommt es einmal je Welt
-     * ins Log - samt Zeichencodes. Ohne das bliebe nur zu raten, was Hypixel dort wirklich
-     * schreibt, wenn die Warnung ausbleibt.
+     * If the tab list says something about traps that was not recognised, it goes into the log
+     * once per world - including character codes. Without that one could only guess what Hypixel really
+     * writes there when the warning fails to appear.
      */
     private static void logUnreadable(List<String> lines) {
         if (loggedOdd) return;
@@ -144,7 +144,7 @@ public final class PestTraps {
         }
     }
 
-    /** "None" heißt keine; sonst stehen dort die Nummern */
+    /** "None" means none; otherwise the numbers are there */
     private static void collect(String text, List<Integer> out) {
         out.clear();
         if (text.equalsIgnoreCase("None")) return;
@@ -161,16 +161,16 @@ public final class PestTraps {
         }
     }
 
-    /** Wird lange genug im Garden gesucht, ohne dass eine Zeile kam? */
+    /** Has the Garden been searched long enough without a line coming? */
     public static boolean waitingForWidget() {
         return !seen && firstAskedAt > 0L && System.currentTimeMillis() - firstAskedAt >= HINT_AFTER_MILLIS;
     }
 
     /**
-     * Einmal je Welt: der Hinweis, dass das Widget fehlt.
+     * Once per world: the note that the widget is missing.
      *
-     * Wird von der Erinnerung aufgerufen, damit er nur dort steht, wo jemand auf die
-     * Zahlen wartet.
+     * Called by the reminder, so that it only appears where someone is waiting for the
+     * numbers.
      */
     public static void hintIfMissing() {
         if (seen || hinted || firstAskedAt == 0L) return;

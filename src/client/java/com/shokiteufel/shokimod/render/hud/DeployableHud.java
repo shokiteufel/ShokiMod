@@ -10,11 +10,11 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Der Zeitkasten der Deployables: wie lange die eigenen - oder alle in der Nähe - noch halten, das nächste Ende zuerst.
+ * The timer panel of the deployables: how much longer your own - or all nearby - last, the next to end first.
  *
- * Die Zeit rechnet {@link DeployableTimers} aus den Messwerten der Ständer und läuft gleichmäßig herunter; der Kasten wird mit jedem
- * Tick neu gebaut (siehe SafariHud), damit die Zehntel nicht im Viertelsekundentakt springen. Gelb ab 30, rot ab 10 Sekunden.
- * Im HUD-Editor stehen zwei Beispielzeilen da, sonst liesse sich der Kasten nie setzen.
+ * {@link DeployableTimers} calculates the time from the readings of the stands and it counts down evenly; the panel is rebuilt with every
+ * tick (see SafariHud), so that the tenths do not jump in quarter-second steps. Yellow from 30, red from 10 seconds.
+ * In the HUD editor there are two example lines, otherwise the panel could never be positioned.
  */
 public final class DeployableHud {
 
@@ -28,12 +28,12 @@ public final class DeployableHud {
         return ModConfig.INSTANCE.deployables.hud;
     }
 
-    /** Ist gerade der HUD-Editor offen? Die eine Stelle, die je Minecraft-Version anders heißt (26.1: screen, 26.2/26.3: gui.screen()) */
+    /** Is the HUD editor currently open? The one place that is named differently per Minecraft version (26.1: screen, 26.2/26.3: gui.screen()) */
     private static boolean editorOpen() {
         return Minecraft.getInstance().gui.screen() instanceof com.shokiteufel.shokimod.gui.HudEditorScreen;
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? Nur mit etwas darin - im HUD-Editor immer */
+    /** Should the panel be drawn now? Only with something in it - in the HUD editor always */
     public static boolean shownNow() {
         return cfg().enabled && (editorOpen() || DeployableTimers.hasRows());
     }
@@ -44,7 +44,7 @@ public final class DeployableHud {
         return HudColours.WHITE;
     }
 
-    /** Der Kasten, wie er jetzt gezeichnet wird - nach der Uhr des letzten Ticks */
+    /** The panel as it is drawn now - according to the clock of the last tick */
     public static HudPanel build() {
         return build(DeployableTimers.tickTime(), editorOpen());
     }
@@ -54,14 +54,14 @@ public final class DeployableHud {
         HudPanel panel = new HudPanel();
         List<Row> rows = DeployableTimers.rows(now);
         if (rows.isEmpty() && editorOpen) {
-            // Im Editor stehen Beispiele da, damit man den Kasten sieht und setzen kann
+            // In the editor there are examples, so that you can see and position the panel
             panel.pair("Plasmaflux Power Orb", DeployableTimers.format(27_400L, c.tenths), HudColours.GOLD, colourFor(27_400L));
             panel.pair("Totem of Corruption", DeployableTimers.format(127_000L, c.tenths), HudColours.GOLD, colourFor(127_000L));
             return panel;
         }
         boolean own = c.mode == ModConfig.DeployableHudMode.OWN;
         for (Row row : rows) {
-            // Im Modus "alle in der Nähe" sind die eigenen golden, die der anderen grau
+            // In the mode "all nearby" your own are golden, those of others gray
             int label = own || row.mine() ? HudColours.GOLD : HudColours.GRAY;
             panel.pair(row.name(), DeployableTimers.format(row.remainingMs(), c.tenths), label, colourFor(row.remainingMs()));
         }

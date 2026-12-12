@@ -19,20 +19,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Welche Farben in einem SkyBlock-Jahr häufiger fallen - gelesen aus dem Menü von /dyes.
+ * Which dyes drop more often in a SkyBlock year - read from the menu of /dyes.
  *
- * Hypixel begünstigt in jedem Jahr drei Farben; welche, steht nirgends in einer
- * Schnittstelle, sondern nur in der Kiste, die Vincent öffnet. Jeder Kopf darin trägt
- * in seiner Beschreibung die Zeile "This dye is 3x as common during SkyBlock Year 517".
- * Mehr braucht es nicht: Farbe, Faktor, Jahr.
+ * Hypixel favors three dyes every year; which ones is not stated in any
+ * interface, only in the chest that Vincent opens. Every head in it carries
+ * in its description the line "This dye is 3x as common during SkyBlock Year 517".
+ * Nothing more is needed: dye, factor, year.
  *
- * <p>Gelesen wird von selbst, sobald die Kiste offen ist - ein Befehl wäre zwecklos, weil
- * sich bei offenem Fenster nichts tippen lässt. Dafür merkt sich diese Klasse, welches
- * Menü sie zuletzt gesehen hat, und wartet, bis der Server die Felder gefüllt hat; beim
- * Öffnen sind sie noch leer.
+ * <p>Reading happens on its own as soon as the chest is open - a command would be pointless, because
+ * nothing can be typed while a window is open. Instead, this class remembers which
+ * menu it saw last and waits until the server has filled the slots; when
+ * opening they are still empty.
  *
- * <p>Das Verfahren stammt aus DyeAddons von AlexanderMartens (Apache 2.0), das denselben
- * Satz liest. Nachgebaut, nicht übernommen.
+ * <p>The method comes from DyeAddons by AlexanderMartens (Apache 2.0), which reads the same
+ * sentence. Rebuilt, not adopted.
  */
 public final class DyeRotation {
 
@@ -40,9 +40,9 @@ public final class DyeRotation {
     private static final Pattern BOOST = Pattern.compile(
             "This dye is\\s*(\\d+)x as common during SkyBlock Year\\s*(\\d+)");
 
-    /** Das Fenster, das zuletzt gelesen wurde - damit jedes Menü nur einmal drankommt */
+    /** The window that was read last - so that every menu gets its turn only once */
     private static Screen gelesen = null;
-    /** Auf Wunsch wandert das nächste Menü vollständig ins Log */
+    /** On request the next menu goes into the log in full */
     private static boolean dumpNext = false;
 
     private DyeRotation() {
@@ -53,10 +53,10 @@ public final class DyeRotation {
     }
 
     /**
-     * Beim nächsten Menü alles ins Log schreiben.
+     * Write everything into the log at the next menu.
      *
-     * Der Befehl dafür lässt sich nur bei geschlossenem Fenster tippen, das Menü ist
-     * aber genau dann zu. Also wird vorgemerkt und beim Öffnen ausgelöst.
+     * The command for this can only be typed with no window open, but the menu is
+     * closed exactly then. So it is noted in advance and triggered when opening.
      */
     public static void dumpNextMenu() {
         dumpNext = true;
@@ -70,7 +70,7 @@ public final class DyeRotation {
             return;
         }
         if (screen == gelesen) return;
-        // Beim Öffnen sind die Felder noch leer; der Server schickt den Inhalt nach
+        // When opening, the slots are still empty; the server sends the content afterwards
         List<ItemStack> inhalt = contents(screen);
         if (inhalt.isEmpty()) return;
 
@@ -93,23 +93,23 @@ public final class DyeRotation {
     }
 
     /**
-     * Die Köpfe im Menü durchgehen und jede Zeile mitnehmen, die den Satz trägt.
+     * Go through the heads in the menu and take every line that carries the sentence.
      *
-     * Der Titel wird nicht geprüft. "Dyes" steht auch über einer Bazaar-Seite, und
-     * umgekehrt heißt die Kiste je nach Weg anders; der Satz selbst ist das sichere
-     * Kennzeichen. Findet sich keiner, passiert nichts.
+     * The title is not checked. "Dyes" is also above a Bazaar page, and
+     * conversely the chest is named differently depending on the way there; the sentence itself is the reliable
+     * identifier. If none is found, nothing happens.
      */
-    /** Faktor und Jahr aus einer Beschreibung - getrennt, damit es ohne Spiel prüfbar ist */
+    /** Factor and year from a description - separate, so that it can be tested without the game */
     record Boost(int factor, int year) {
     }
 
     /**
-     * Faktor und Jahr aus der Beschreibung, oder null.
+     * Factor and year from the description, or null.
      *
-     * Gesucht wird in der ganzen Beschreibung am Stück, nicht Zeile für Zeile.
-     * Minecraft bricht lange Sätze um, und "This dye is 3x as common during SkyBlock
-     * Year 518" passt nicht in eine Zeile - wer jede einzeln prüft, findet nie etwas.
-     * Genau daran lag es: Die Kiste war offen, gelesen wurde nichts.
+     * The whole description is searched in one piece, not line by line.
+     * Minecraft wraps long sentences, and "This dye is 3x as common during SkyBlock
+     * Year 518" does not fit in one line - whoever checks each one individually never finds anything.
+     * That was exactly the problem: the chest was open, nothing was read.
      */
     static Boost boostIn(List<String> lore) {
         if (lore == null || lore.isEmpty()) return null;
@@ -119,7 +119,7 @@ public final class DyeRotation {
         try {
             return new Boost(Integer.parseInt(treffer.group(1)), Integer.parseInt(treffer.group(2)));
         } catch (NumberFormatException ignored) {
-            return null;   // eine kaputte Zahl ist keine Angabe
+            return null;   // a broken number is not a value
         }
     }
 
@@ -136,8 +136,8 @@ public final class DyeRotation {
         }
 
         if (jahr <= 0 || gefunden.isEmpty()) {
-            // Stand eine Farbe im Fenster und kam trotzdem nichts an, liegt es am
-            // Wortlaut - und der steht dann im Log, statt dass man raten muss
+            // If a dye was in the window and still nothing arrived, it is due to the
+            // wording - and then it is in the log, instead of having to guess
             for (ItemStack stack : inhalt) {
                 String name = stack.getHoverName().getString().replaceAll("§[0-9a-fk-or]", "").trim();
                 if (!name.toLowerCase(Locale.ROOT).contains("dye")) continue;
@@ -158,7 +158,7 @@ public final class DyeRotation {
                 jahr, describe(gefunden), titel);
     }
 
-    /** Älteste Jahre fallen heraus - die Datei soll nicht ewig wachsen */
+    /** Oldest years drop out - the file should not grow forever */
     private static void trim(Map<Integer, Map<String, Integer>> jahre) {
         while (jahre.size() > ModConfig.ProfitCategory.MAX_DYE_YEARS) {
             int aeltestes = Integer.MAX_VALUE;
@@ -167,7 +167,7 @@ public final class DyeRotation {
         }
     }
 
-    /** "Celeste 3x, Flame 2x, Mango 2x" - oder "", wenn für das Jahr nichts bekannt ist */
+    /** "Celeste 3x, Flame 2x, Mango 2x" - or "" if nothing is known for the year */
     public static String of(int jahr) {
         Map<String, Integer> gefunden = ModConfig.INSTANCE.profit.dyeYears.get(jahr);
         return gefunden == null ? "" : describe(gefunden);
@@ -177,7 +177,7 @@ public final class DyeRotation {
         StringBuilder out = new StringBuilder();
         for (Map.Entry<String, Integer> e : gefunden.entrySet()) {
             if (!out.isEmpty()) out.append(", ");
-            // "Celeste Dye" steht im Menü, "Celeste" genügt in der Zeile
+            // The menu says "Celeste Dye", "Celeste" is enough in the line
             out.append(e.getKey().replaceAll("(?i)\\s+Dye$", "")).append(' ').append(e.getValue()).append('x');
         }
         return out.toString();

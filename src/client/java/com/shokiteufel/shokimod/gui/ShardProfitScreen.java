@@ -19,88 +19,88 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welche Shard-Fusionen etwas abwerfen, nach Sparte auswählbar.
+ * Which shard fusions yield something, selectable by category.
  *
- * Die Preise kommen fertig aus dem Netz (siehe {@link ShardProfitData}), gerechnet wird
- * hier: Für Zutaten und Ergebnis gibt es je zwei Handelswege, und sie lassen sich frei
- * mischen. Deshalb steht der Gewinn nicht in den Daten - er hängt an einer Wahl, die
- * nur der Spieler treffen kann, und ändert sich mit ihr um Millionen.
+ * The prices come ready from the web (see {@link ShardProfitData}), the calculation is done
+ * here: For ingredients and result there are two trading routes each, and they can be mixed
+ * freely. That is why the profit is not in the data - it depends on a choice that
+ * only the player can make, and changes with it by millions.
  *
- * Gereiht wird nach dem Gewinn auf dem gewählten Weg, nicht nach dem, der in den Daten
- * am besten aussah: Sonst stünde oben eine Fusion, die sich für den Betrachter gar
- * nicht lohnt.
+ * It is ranked by the profit on the chosen route, not by the one that looked best in the
+ * data: Otherwise a fusion would be at the top that is not
+ * worth it at all for the viewer.
  */
 public class ShardProfitScreen extends Screen {
 
     private static final int ROW_HEIGHT = 20;
     private static final int LIST_WIDTH = 560;
-    /** Wo die Liste beginnt - wird bei zwei Reihen Reiter nach unten geschoben */
+    /** Where the list begins - is pushed down with two rows of tabs */
     private int listTop = 74;
-    /** Die Sparte, die zuletzt gewählt war - überdauert das Schließen des Fensters */
+    /** The category chosen last - survives closing the window */
     private static String category = "";
-    /** Nur Fusionen, die auf dem gewählten Weg wirklich etwas abwerfen */
+    /** Only fusions that really yield something on the chosen route */
     private static boolean onlyProfitable = true;
     /**
-     * Nur Fusionen, deren Zutaten im Lager liegen.
+     * Only fusions whose ingredients are in storage.
      *
-     * Beantwortet die andere Frage: nicht "was ist am besten", sondern "was kann ich
-     * jetzt machen". Verlangt einen Blick in die Hunting-Box - ohne ihn bleibt der
-     * Schalter wirkungslos, und das Fenster sagt das auch.
+     * Answers the other question: not "what is best" but "what can I
+     * make now". Requires a look into the Hunting Box - without it the
+     * switch has no effect, and the window says so too.
      */
     private static boolean onlyOwned = false;
-    /** Wonach gesucht wird - leer heißt: alles */
+    /** What is searched for - empty means: everything */
     private static String search = "";
     /**
-     * Sucht nur in den Zutaten, nicht im Ergebnis.
+     * Searches only the ingredients, not the result.
      *
-     * Zwei verschiedene Fragen: "was kann ich aus diesem Shard machen" und "wie komme
-     * ich an diesen Shard". Wer das erste meint, will die Fusionen nicht sehen, die
-     * ihn erst herstellen.
+     * Two different questions: "what can I make from this shard" and "how do I
+     * get this shard". Whoever means the first does not want to see the fusions that
+     * only produce it.
      */
     private static boolean searchInputsOnly = false;
 
     /**
-     * Mehr Zeilen liest niemand durch.
+     * Nobody reads through more lines.
      *
-     * Gereiht wird nach Gewinn; was danach kommt, ist entweder schlechter oder
-     * gleich gut. Die Schranke hält auch das Sortieren klein, wenn jemand ohne
-     * Suchbegriff und ohne Sparte durch alles blättert
+     * It is ranked by profit; what comes after is either worse or
+     * equally good. The limit also keeps sorting small when someone browses through
+     * everything without a search term and without a category
      */
     private static final int LIMIT = 2000;
 
     private final Screen parent;
     private EditBox searchBox;
     private List<Row> cached;
-    /** Wie alt der Live-Stand beim letzten Bild war - für das Neuberechnen */
+    /** How old the live state was at the last frame - for recalculating */
     private int lastLiveAge = -1;
-    /** Wurde die Gewinnschranke übergangen, weil sonst nichts dastünde? */
+    /** Was the profit limit bypassed because otherwise nothing would be shown? */
     private boolean fallbackShown = false;
     private int page;
-    /** Zählt mit, wie oft ein neuer Live-Stand eingetroffen ist (das Alter wurde kleiner) - die Spalte "Sold/day" hängt an ihm */
+    /** Counts how often a new live state has arrived (the age got smaller) - the "Sold/day" column depends on it */
     private int liveStand;
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
-    /** Die Zeile zum Bestandsschalter ("12 of 46 shards matched ...") - als Zeichenkette, sie wird mit graphics.text gezeichnet */
+    // Cached texts: built only when their sources change, not in every frame
+    /** The line for the stock switch ("12 of 46 shards matched ...") - as a string, it is drawn with graphics.text */
     private final FensterText.Gemerkt bestand = new FensterText.Gemerkt();
     private String bestandText = "";
     private int bestandFarbe = 0xFFFFAA00;
-    /** Die graue Zeile oben ("40 of 128000 combinations shown - live prices, 3s old") */
+    /** The gray line at the top ("40 of 128000 combinations shown - live prices, 3s old") */
     private final FensterText.Gemerkt preisZeile = new FensterText.Gemerkt();
-    /** Warum die Liste leer ist - gerechnet wird über alle Kombinationen, darum nur bei neuem Bestand oder neuen Fusionsdaten */
+    /** Why the list is empty - calculated over all combinations, therefore only with new stock or new fusion data */
     private final FensterText.Gemerkt leerGrund = new FensterText.Gemerkt();
     /**
-     * Die Altersangaben ("5 minutes ago") laufen mit der Uhr weiter. Sie werden höchstens einmal je Sekunde neu gelesen, und das Ergebnis
-     * bleibt dasselbe String-Objekt, solange der Text gleich ist - daran hängt, ob die Zeile neu gebaut wird.
+     * The age statements ("5 minutes ago") move on with the clock. They are reread at most once per second, and the result
+     * stays the same String object as long as the text is the same - whether the line is rebuilt depends on that.
      */
     private long alterSekunde = Long.MIN_VALUE;
     private String bestandAlter = "";
     private String preisAlter = "";
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekürzte Namen, Zahlen mit "k/m/b", Farben.
+     * The fully formed texts of a line: shortened names, numbers with "k/m/b", colors.
      *
-     * Eine Zeile ändert sich nicht, solange es dieselbe {@link Row} ist (Preise und Mengen stehen in ihr) und dieselben Handelswege gelten;
-     * nur der Tagesumsatz kommt aus den Live-Preisen. Gerechnet wird also einmal, wenn die Zeile auf die Seite kommt, nicht in jedem Bild.
+     * A line does not change as long as it is the same {@link Row} (prices and amounts are in it) and the same trading routes apply;
+     * only the daily volume comes from the live prices. So the calculation is done once, when the line appears on the page, not in every frame.
      */
     private static final class ZeilenText {
         final String zeile;
@@ -116,8 +116,8 @@ public class ShardProfitScreen extends Screen {
 
         ZeilenText(Row row, boolean kaufen, boolean verkaufen, long proTag) {
             long gewinnWert = row.profit(kaufen, verkaufen);
-            // Wie oft das mit dem Vorrat geht - vorangestellt und knapp, damit es
-            // die Zeile nicht sprengt. Ohne Bestandsfilter steht dort nichts
+            // How often this works with the stock - put in front and short, so that it
+            // does not blow up the line. Without the stock filter nothing is shown there
             String text = row.affordable() >= 0
                     ? "(" + row.affordable() + ") " + row.recipe()
                     : row.recipe();
@@ -129,16 +129,16 @@ public class ShardProfitScreen extends Screen {
             erloes = ItemValue.format(row.revenue(verkaufen));
             gewinn = ItemValue.format(gewinnWert);
             gewinnFarbe = gewinnWert > 0 ? 0xFF55FF55 : 0xFFFF5555;
-            // Der Tagesumsatz kommt aus den Live-Daten; die gespeicherte Datei führt
-            // ihn nicht. Liegt keiner vor, steht hier ein Strich statt einer Zahl,
-            // die niemand nachprüfen könnte
+            // The daily volume comes from the live data; the saved file does not
+            // carry it. If there is none, a dash is shown here instead of a number
+            // that nobody could verify
             tag = proTag < 0 ? "-" : ItemValue.format(proTag);
             tagFarbe = mengeFarbe(proTag);
         }
     }
 
-    // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang, die Zeilenzahl je
-    // Seite, die Handelswege, der Live-Zustand der Preise oder der Live-Stand ändert
+    // The texts of the lines on the shown page. Rebuilt when the list (new line objects), the start of the page, the number of lines per
+    // page, the trading routes, the live status of the prices or the live state changes
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
@@ -157,12 +157,12 @@ public class ShardProfitScreen extends Screen {
         return ModConfig.INSTANCE.hunting.fusion;
     }
 
-    /** Werden die Zutaten sofort gekauft? */
+    /** Are the ingredients bought instantly? */
     private static boolean instantBuy() {
         return cfg().ingredientMode == ModConfig.FusionCategory.BuyMode.INSTANT_BUY;
     }
 
-    /** Wird das Ergebnis sofort verkauft? */
+    /** Is the result sold instantly? */
     private static boolean instantSell() {
         return cfg().resultMode == ItemValue.PriceMode.INSTANT_SELL;
     }
@@ -176,12 +176,12 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die Auswahl, festgehalten.
+     * The selection, kept.
      *
-     * Dahinter laufen alle 128.000 Kombinationen durch. Das dauert Millisekunden -
-     * aber das Fenster fragt beim Zeichnen mehrfach nach Zeilenzahl, Seitenzahl und
-     * Inhalt, und dreimal je Bild wäre aus Millisekunden ein Ruckeln geworden.
-     * Neu gerechnet wird nur, wenn sich an den Vorgaben etwas geändert hat.
+     * Behind it, all 128,000 combinations are run through. That takes milliseconds -
+     * but while drawing, the window asks several times for the line count, page count and
+     * content, and three times per frame would have turned milliseconds into stutter.
+     * It is only recalculated when something about the settings has changed.
      */
     private List<Row> visible() {
         if (cached == null) {
@@ -191,10 +191,10 @@ public class ShardProfitScreen extends Screen {
                     onlyProfitable, instantBuy(), instantSell(), LIMIT);
             fallbackShown = false;
 
-            // Was man aus dem eigenen Vorrat machen kann, ist auch dann die Antwort,
-            // wenn nichts davon Gewinn bringt. Der Gewinnfilter lässt die Liste sonst
-            // leer - und "nichts lohnt sich" beantwortet die Frage "was kann ich jetzt
-            // machen" eben nicht. Also noch einmal, ohne ihn
+            // What you can make from your own stock is the answer even when
+            // none of it makes a profit. Otherwise the profit filter leaves the list
+            // empty - and "nothing is worth it" simply does not answer the question "what can I
+            // make now". So once more, without it
             if (cached.isEmpty() && onlyOwned && onlyProfitable && ShardStock.known()) {
                 cached = ShardProfitData.select(
                         category, search, searchInputsOnly,
@@ -205,7 +205,7 @@ public class ShardProfitScreen extends Screen {
         return cached;
     }
 
-    /** Nach jeder Änderung an den Vorgaben gilt die alte Auswahl nicht mehr */
+    /** After every change to the settings the old selection no longer applies */
     private void invalidate() {
         cached = null;
     }
@@ -219,9 +219,9 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die Altersangaben neu lesen - höchstens einmal je Sekunde. Beide Quellen rechnen aus der Uhr (ShardProfitData.age() liest dazu einen
-     * Zeitstempel ein), und geändert hat sich das Wort ("just now", "5 minutes ago") nur selten; wer sie als Schlüssel nimmt, baut den Text
-     * nur dann neu.
+     * Reread the age statements - at most once per second. Both sources calculate from the clock (ShardProfitData.age() parses a
+     * timestamp for that), and the wording ("just now", "5 minutes ago") changes only rarely; whoever takes it as a key builds the text
+     * only then anew.
      */
     private void alterAktualisieren() {
         long sekunde = System.currentTimeMillis() / 1000L;
@@ -234,18 +234,18 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die zusammengesetzten Texte des Bildes (Bestandszeile, Preiszeile, "warum leer"): gebaut nur, wenn sich ihre Quellen ändern - Bestand,
-     * Fusionsdaten, Zahl der Zeilen, Live-Zustand und Alter der Preise, Altersangabe.
+     * The composed texts of the frame (stock line, price line, "why empty"): built only when their sources change - stock,
+     * fusion data, number of lines, live status and age of the prices, age statement.
      *
-     * @param live      liegt ein frischer Live-Stand vor
-     * @param liveAlter wie alt er ist, in Sekunden
+     * @param live      is there a fresh live state
+     * @param liveAlter how old it is, in seconds
      */
     private void texteAktualisieren(boolean live, int liveAlter) {
         alterAktualisieren();
         int daten = ShardProfitData.combinations();
         int zeilenAnzahl = rowCount();
 
-        // Was der Bestandsschalter gerade bedeutet - sonst wundert man sich über eine leere Liste
+        // What the stock switch currently means - otherwise you wonder about an empty list
         if (onlyOwned) {
             if (!ShardStock.known()) {
                 bestandText = "Nothing counted yet - open the box and page through it";
@@ -253,11 +253,11 @@ public class ShardProfitScreen extends Screen {
             } else {
                 long schluessel = ShardStock.stand() * 1_000_000L + daten % 1_000_000L;
                 if (!bestand.gilt(schluessel, bestandAlter)) {
-                    // Drei Angaben, und jede beantwortet eine eigene Frage: Wie viele
-                    // Sorten liegen da, wie viele davon kennt die Fusionsliste, und über
-                    // wie viele Seiten wurde gezählt. Die letzte ist die wichtigste -
-                    // gelesen wird nur, was im Fenster stand, und wer nicht blättert,
-                    // hat nur die erste Seite erwischt
+                    // Three pieces of information, and each answers its own question: How many
+                    // kinds are there, how many of them does the fusion list know, and across
+                    // how many pages was it counted. The last one is the most important -
+                    // only what was shown in the window is read, and whoever does not turn pages
+                    // has only caught the first page
                     int erkannt = ShardProfitData.matched(ShardStock.counts());
                     bestand.setze(schluessel, bestandAlter,
                             erkannt + " of " + ShardStock.kinds() + " shards matched over "
@@ -268,9 +268,9 @@ public class ShardProfitScreen extends Screen {
             }
         }
 
-        // Woher die Preise gerade kommen. Der Unterschied ist keine Kleinigkeit:
-        // Sekunden gegen Minuten, und bei Shards bewegt sich viel in Minuten.
-        // Live zählt das Alter in Sekunden (der Schlüssel hat es), sonst die Altersangabe der Preisdatei (ihr String ist der Bezug)
+        // Where the prices currently come from. The difference is no small matter:
+        // seconds against minutes, and with shards a lot moves within minutes.
+        // Live counts the age in seconds (the key has it), otherwise the age statement of the price file (its String is the reference)
         long preisSchluessel = zeilenAnzahl * 4_000_000L + daten % 4_000_000L;
         preisSchluessel = preisSchluessel * 2 + (live ? 1 : 0);
         preisSchluessel = preisSchluessel * 1_000_000L + (live ? Math.clamp(liveAlter, 0, 999_999) : 0);
@@ -285,9 +285,9 @@ public class ShardProfitScreen extends Screen {
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
 
-        // Mit Bestandsfilter hat eine leere Liste andere Gründe als ohne, und
-        // "versuch den anderen Weg" wäre dort schlicht falsch. Der Grund wird über alle Kombinationen gezählt - also nur neu, wenn sich
-        // der Bestand oder die Fusionsdaten ändern
+        // With the stock filter an empty list has other reasons than without it, and
+        // "try the other route" would simply be wrong there. The reason is counted over all combinations - so only anew when
+        // the stock or the fusion data changes
         if (zeilenAnzahl == 0) {
             boolean ausBestand = onlyOwned && ShardStock.known();
             long leerSchluessel = (ShardStock.stand() * 1_000_000L + daten % 1_000_000L) * 2 + (ausBestand ? 1 : 0);
@@ -304,8 +304,8 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die Texte der Zeilen auf der gezeigten Seite: gerechnet, wenn eine andere Seite oder Liste gezeigt wird, sich die Handelswege oder die
-     * Live-Preise ändern (Sold/day) - sonst kommt dasselbe Feld zurück wie im Bild davor.
+     * The texts of the lines on the shown page: calculated when another page or list is shown, the trading routes or the
+     * live prices change (Sold/day) - otherwise the same field as in the previous frame comes back.
      */
     private void zeilenTexteAktualisieren(List<Row> zeilen, int start, int proSeite, boolean kaufen, boolean verkaufen, boolean live) {
         if (zeilen == zeilenTexteListe && start == zeilenTexteStart && proSeite == zeilenTexteProSeite
@@ -339,7 +339,7 @@ public class ShardProfitScreen extends Screen {
         int left = left();
         int y = 46;
 
-        // "Alle" und je ein Knopf für die Sparten, die wirklich vorkommen
+        // "All" and one button each for the categories that really occur
         List<String> sparten = new ArrayList<>();
         sparten.add("");
         sparten.addAll(ShardProfitData.categories());
@@ -348,7 +348,7 @@ public class ShardProfitScreen extends Screen {
         for (String sparte : sparten) {
             String beschriftung = sparte.isEmpty() ? "All" : pretty(sparte);
             int breite = Math.max(38, font.width(beschriftung) + 12);
-            // Was nicht mehr in die Zeile passt, kommt in die nächste
+            // What no longer fits in the row goes into the next one
             if (x + breite > left + LIST_WIDTH) {
                 x = left;
                 y += 20;
@@ -368,10 +368,10 @@ public class ShardProfitScreen extends Screen {
             x += breite + 2;
         }
 
-        // Unter dem letzten Reiter fängt die Liste an, mit Platz für das Suchfeld
-        // und die Spaltenköpfe darunter
+        // The list begins below the last tab, with room for the search field
+        // and the column headers below it
         int sucheY = y + 24;
-        // Eine Zeile mehr als früher: Darunter steht, was die Box hergegeben hat
+        // One line more than before: Below it is what the box has yielded
         listTop = y + 76;
 
         searchBox = new EditBox(font, left, sucheY, 178, 18, Component.literal("Search"));
@@ -385,7 +385,7 @@ public class ShardProfitScreen extends Screen {
         });
         addRenderableWidget(searchBox);
 
-        // Wo gesucht wird: überall, oder nur in den Zutaten
+        // Where to search: everywhere, or only in the ingredients
         addRenderableWidget(Button.builder(
                 Component.literal(searchInputsOnly ? "as ingredient" : "anywhere")
                         .withStyle(ChatFormatting.AQUA),
@@ -396,8 +396,8 @@ public class ShardProfitScreen extends Screen {
                     rebuild();
                 }).bounds(left + 182, sucheY, 96, 18).build());
 
-        // Nur was im Lager liegt. Der Schalter bleibt sichtbar, auch wenn noch nie
-        // in die Box gesehen wurde - sonst sucht man ihn und findet ihn nicht
+        // Only what is in storage. The switch stays visible even if the box has never been
+        // looked into - otherwise you look for it and do not find it
         addRenderableWidget(Button.builder(
                 Component.literal((onlyOwned ? "☑" : "☐") + " Only what I have")
                         .withStyle(ShardStock.known() ? ChatFormatting.WHITE : ChatFormatting.DARK_GRAY),
@@ -408,16 +408,16 @@ public class ShardProfitScreen extends Screen {
                     rebuild();
                 }).bounds(left + 282, sucheY, 124, 18).build());
 
-        // Der Weg zur Box, direkt von hier. Ohne ihn steht da nur die Aufforderung,
-        // sie zu öffnen - und man muss das Fenster erst schließen, um ihr zu folgen
+        // The way to the box, directly from here. Without it there is only the request
+        // to open it - and you first have to close the window to follow it
         addRenderableWidget(Button.builder(
                 Component.literal(ShardStock.known() ? "Refresh box" : "Open box")
                         .withStyle(ShardStock.known() ? ChatFormatting.GRAY : ChatFormatting.YELLOW),
                 button -> openBox()).bounds(left + LIST_WIDTH - 90, sucheY, 90, 18).build());
 
         int unten = height - 28;
-        // Die Pfeile links und rechts der Seitenzahl, nicht in der Ecke: Wo man ist
-        // und wie man weiterkommt, gehört zusammen
+        // The arrows left and right of the page number, not in the corner: Where you are
+        // and how to get further belong together
         if (pageCount() > 1) {
             int mitte = width / 2;
             addRenderableWidget(Button.builder(Component.literal("◀"), button -> {
@@ -430,8 +430,8 @@ public class ShardProfitScreen extends Screen {
             }).bounds(mitte + 40, height - 50, 20, 20).build());
         }
 
-        // Die beiden Handelswege, jeder für sich umschaltbar. Sie stehen hier und
-        // nicht nur in den Einstellungen, weil man sie beim Lesen der Liste vergleicht
+        // The two trading routes, each switchable on its own. They are here and
+        // not only in the settings, because you compare them while reading the list
         addRenderableWidget(Button.builder(
                 Component.literal("Buy: " + cfg().ingredientMode).withStyle(ChatFormatting.AQUA),
                 button -> {
@@ -470,15 +470,15 @@ public class ShardProfitScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        // Solange jemand hinsieht, werden die Preise direkt bei Hypixel geholt.
-        // Außerhalb dieses Fensters geschieht das nicht - fünfhundert Kilobyte
-        // alle fünfzehn Sekunden für Zahlen, die niemand ansieht, wären Unfug
+        // As long as someone is looking, the prices are fetched directly from Hypixel.
+        // Outside this window that does not happen - five hundred kilobytes
+        // every fifteen seconds for numbers nobody looks at would be nonsense
         BazaarLive.wanted();
-        // Frische Preise heißen andere Zahlen, also muss die Auswahl neu gerechnet
-        // werden. Der Zeitstempel sagt, wann das nötig ist
+        // Fresh prices mean different numbers, so the selection has to be
+        // recalculated. The timestamp says when that is necessary
         int alter = BazaarLive.ageSeconds();
         if (alter >= 0 && alter != lastLiveAge) {
-            // Ein kleineres Alter als zuvor heißt: ein neuer Stand ist eingetroffen - die Zeilentexte (Sold/day) hängen daran
+            // A smaller age than before means: a new state has arrived - the line texts (Sold/day) depend on it
             if (alter < lastLiveAge) liveStand++;
             lastLiveAge = alter;
             if (alter <= 1) invalidate();
@@ -486,7 +486,7 @@ public class ShardProfitScreen extends Screen {
         int left = left();
         int centerX = width / 2;
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component)
+        // Fixed texts come from the cache (one shared Component per string)
         graphics.centeredText(font, FensterText.gold("Shard fusions"), centerX, 14, 0xFFFFAA00);
 
         if (!ShardProfitData.ready()) {
@@ -494,17 +494,17 @@ public class ShardProfitScreen extends Screen {
             return;
         }
 
-        // Bestandszeile, Preiszeile und "warum leer" sind fertig gebaut und werden nur neu gebaut, wenn sich ihre Quellen ändern
+        // Stock line, price line and "why empty" are prebuilt and are only rebuilt when their sources change
         boolean live = BazaarLive.fresh();
         texteAktualisieren(live, alter);
 
-        // Was der Bestandsschalter gerade bedeutet - sonst wundert man sich über
-        // eine leere Liste
+        // What the stock switch currently means - otherwise you wonder about
+        // an empty list
         if (onlyOwned) {
             graphics.text(font, bestandText, left + 4, listTop - 32, bestandFarbe, false);
         }
 
-        // Woher die Preise gerade kommen (die Zeile selbst baut texteAktualisieren)
+        // Where the prices currently come from (the line itself is built by texteAktualisieren)
         graphics.centeredText(font, preisZeile.component(), centerX, 28, live ? 0xFF77DD77 : 0xFF888888);
 
         graphics.text(font, "Fusion", left + 4, listTop - 12, 0xFF888888, false);
@@ -512,16 +512,16 @@ public class ShardProfitScreen extends Screen {
         graphics.text(font, "Cost", left + 320, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Sells for", left + 380, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Profit", left + 444, listTop - 12, 0xFF888888, false);
-        // Wie viele Stück des Ergebnisses täglich weggehen. Der Gewinn allein sagt
-        // nicht, ob sich der Shard überhaupt bewegt - wer zwanzig fusioniert und
-        // täglich zwei verkauft, sitzt eine Woche darauf
+        // How many units of the result sell daily. The profit alone does not
+        // say whether the shard moves at all - whoever fuses twenty and
+        // sells two a day sits on them for a week
         graphics.text(font, "Sold/day", left + 506, listTop - 12, 0xFF888888, false);
 
         boolean kaufen = instantBuy();
         boolean verkaufen = instantSell();
         List<Row> zeilen = visible();
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen, Seite,
-        // Handelswege oder Live-Preise wechseln
+        // The texts of the shown lines are ready (shortened, formatted, with color) and are only rebuilt when lines, page,
+        // trading routes or live prices change
         int proSeite = perPage();
         int start = page * proSeite;
         zeilenTexteAktualisieren(zeilen, start, proSeite, kaufen, verkaufen, live);
@@ -543,30 +543,30 @@ public class ShardProfitScreen extends Screen {
     }
 
     private void drawFooter(GuiGraphicsExtractor graphics, int centerX) {
-        // Ohne diesen Satz sähe es aus, als wäre der Gewinnfilter kaputt
+        // Without this sentence it would look as if the profit filter were broken
         if (fallbackShown) {
             graphics.centeredText(font, FensterText.gelb(
                     "Nothing from your box pays off - showing what you could make anyway"), centerX, listTop - 20, 0xFFFFAA00);
         }
         if (rowCount() == 0) {
-            // Der Satz liegt fertig in leerGrund (texteAktualisieren, vor diesem Aufruf im selben Bild)
+            // The sentence is ready in leerGrund (texteAktualisieren, before this call in the same frame)
             graphics.centeredText(font, leerGrund.component(), centerX, listTop + 20, 0xFFFFAA00);
         }
         if (pageCount() > 1) {
-            // Knapp über der Knopfreihe. Die Knöpfe stehen bei height-28 und sind
-            // zwanzig hoch; zwölf darüber liegt die Zeile frei, ohne den halben
-            // Bildschirm nach oben zu wandern
-            // Mittig zwischen den beiden Pfeilen, auf ihrer Höhe
+            // Just above the button row. The buttons are at height-28 and are
+            // twenty high; twelve above that the line is clear, without wandering
+            // half the screen upwards
+            // Centered between the two arrows, at their height
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 44, 0xFFAAAAAA);
         }
     }
 
     /**
-     * Die Farbe des Tagesumsatzes.
+     * The color of the daily volume.
      *
-     * Rot heißt: Hier bewegt sich fast nichts, und ein Gewinn auf dem Papier nützt
-     * wenig, wenn die Ware tagelang liegt. Die Schwellen sind grob und sollen nur
-     * den Blick lenken.
+     * Red means: Almost nothing moves here, and a profit on paper is of
+     * little use if the item sits for days. The thresholds are rough and are only
+     * meant to guide the eye.
      */
     private static int mengeFarbe(long proTag) {
         if (proTag < 0) return 0xFF666666;
@@ -575,7 +575,7 @@ public class ShardProfitScreen extends Screen {
         return 0xFF55FF55;
     }
 
-    /** Die Farbe der Seltenheit, wie im Spiel */
+    /** The color of the rarity, as in the game */
     private static int colour(String rarity) {
         return switch (rarity) {
             case "COMMON" -> 0xFFFFFFFF;
@@ -589,7 +589,7 @@ public class ShardProfitScreen extends Screen {
         };
     }
 
-    /** "FISHING" liest sich als "Fishing" */
+    /** "FISHING" reads as "Fishing" */
     private static String pretty(String sparte) {
         if (sparte.length() < 2) return sparte;
         return sparte.charAt(0) + sparte.substring(1).toLowerCase(Locale.ROOT);
@@ -600,10 +600,10 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die Hunting-Box aufmachen.
+     * Open the Hunting Box.
      *
-     * Das Fenster geht vorher zu, sonst läge es über dem, was der Server gleich
-     * aufmacht - dieselbe Regel wie beim Sprung in eine Auktion.
+     * The window closes first, otherwise it would lie over what the server
+     * opens right away - the same rule as when jumping into an auction.
      */
     private void openBox() {
         if (minecraft == null || minecraft.player == null) return;
@@ -617,11 +617,11 @@ public class ShardProfitScreen extends Screen {
     }
 
     /**
-     * Die Liste soll sich mit dem Suchtext sofort mitbewegen.
+     * The list should move along with the search text immediately.
      *
-     * Der Responder setzt nur den Text; die Seitenzahl und die Knöpfe darunter hängen
-     * aber an der Trefferzahl. Neu gebaut wird erst hier, nach dem Tastendruck - während
-     * des Responders wäre das Feld selbst noch in Arbeit.
+     * The responder only sets the text; but the page number and the buttons below depend
+     * on the number of matches. Rebuilding happens only here, after the key press - during
+     * the responder the field itself would still be in progress.
      */
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {

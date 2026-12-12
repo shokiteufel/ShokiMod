@@ -16,69 +16,69 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was an Shards im Lager liegt, gelesen aus der offenen Hunting-Box.
+ * The shards in storage, read from the open Hunting Box.
  *
- * Gemerkt wird über das Schließen hinaus: Wer wissen will, welche Fusion er sich
- * jetzt leisten kann, hat die Box in dem Moment nicht offen. Der Stand ist damit so
- * frisch wie der letzte Blick hinein - und genau das sagt die Anzeige auch.
+ * This is remembered beyond closing: whoever wants to know which fusion they can
+ * afford right now does not have the box open at that moment. The stock is thus as
+ * fresh as the last look inside - and that is exactly what the display says.
  *
- * <p><b>Warum über den Namen und nicht über die Kennung:</b> Die Fusionsdaten
- * führen Shards unter ihrem Namen ("Sun Fish"), und der steht im Feld sichtbar da.
- * Die SkyBlock-Kennung steckt dagegen in versteckten Daten, deren Aufbau sich mit
- * jedem Hypixel-Update ändern kann.
+ * <p><b>Why by name and not by ID:</b> The fusion data lists shards under their
+ * name ("Sun Fish"), and that is visibly there in the slot. The SkyBlock ID, on the
+ * other hand, is in hidden data whose structure can change with every
+ * Hypixel update.
  *
- * <p>Die Stückzahl kann an zwei Stellen stehen: als Stapelgröße, oder als Zeile in
- * der Beschreibung. Gesucht wird beides, denn welche von beiden Hypixel benutzt, ist
- * von aussen nicht zu erraten - der Diagnosebericht nennt deshalb, was gefunden wurde.
+ * <p>The count can be in two places: as the stack size, or as a line in the
+ * description. Both are searched, because which of the two Hypixel uses cannot be
+ * guessed from outside - the diagnostic report therefore states what was found.
  */
 public final class ShardStock {
 
     /**
-     * Die Fenster, in denen Shards liegen - so wie Hypixel sie benennt.
+     * The windows in which shards lie - as Hypixel names them.
      *
-     * Vor dem Namen kann eine Seitenangabe stehen: "(2/3) Hunting Box". Sie ist die
-     * wertvollste Angabe im ganzen Fenster, denn aus ihr geht hervor, wie viele Seiten
-     * es überhaupt gibt - und damit, ob man schon alles gesehen hat.
+     * A page indication may stand before the name: "(2/3) Hunting Box". It is the
+     * most valuable information in the whole window, because it shows how many pages
+     * there are at all - and thus whether you have already seen everything.
      */
     private static final Pattern TITLE = Pattern.compile(
             "^(?:\\((?<page>\\d+)/(?<pages>\\d+)\\)\\s*)?"
             + "(?<name>Hunting Box|Attribute Menu|Fusion Box|Oddities\\s*.\\s*Shards)\\s*$",
             Pattern.CASE_INSENSITIVE);
     /**
-     * Der Name eines Shards, ohne die Stufe dahinter.
+     * The name of a shard, without the level behind it.
      *
-     * Im Feld steht "Abyssal Miner IV" - der Name und dahinter die Stufe als römische
-     * Zahl. Wer sie stehen lässt, sucht in den Fusionsdaten nach "Abyssal Miner IV"
-     * und findet nichts; genau daran scheiterten die Sorten, die nicht zugeordnet
-     * werden konnten.
+     * The slot says "Abyssal Miner IV" - the name and behind it the level as a Roman
+     * numeral. Whoever leaves it there searches the fusion data for "Abyssal Miner IV"
+     * and finds nothing; that is exactly why the kinds that could not be matched
+     * failed.
      */
     private static final Pattern SHARD_NAME = Pattern.compile(
             "^(?<name>.+?)\\s+(?<tier>[IVXL]+)$");
     /**
-     * Die Stückzahl in der Beschreibung: "Owned: 157 Shards".
+     * The count in the description: "Owned: 157 Shards".
      *
-     * So schreibt Hypixel sie in der Hunting Box. Das Wort stand lange nicht in
-     * dieser Liste, und weil kein anderes passte, fiel die Zählung auf die
-     * Stapelgröße zurück - die ist dort immer eins. Siebenundachtzig Sorten mit
-     * je einem Stück, und keine einzige Fusion kam zustande, weil jede fünf
-     * braucht.
+     * That is how Hypixel writes it in the Hunting Box. For a long time the word was not in
+     * this list, and because no other matched, counting fell back to the
+     * stack size - which is always one there. Eighty-seven kinds with
+     * one piece each, and not a single fusion came about, because each needs
+     * five.
      *
-     * Die übrigen Wörter bleiben stehen: Andere Fenster schreiben es anders, und
-     * ein Wort zu viel im Muster kostet nichts.
+     * The other words stay: other windows write it differently, and
+     * one word too many in the pattern costs nothing.
      */
     private static final Pattern LORE_AMOUNT = Pattern.compile(
             "^(?:owned|stored|amount|quantity|total)\\s*:?\\s*(?<n>[0-9][0-9,.]*)",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
-    /** Öfter als das lohnt der Blick ins offene Fenster nicht */
+    /** Looking into the open window more often than this is not worth it */
     private static final long GAP_MILLIS = 500L;
     /**
-     * So lange gilt ein Blick als zur selben Sitzung gehörig.
+     * This long a look counts as belonging to the same session.
      *
-     * Die Box hat mehrere Seiten. Wer blättert, öffnet aus Sicht des Spiels jedes
-     * Mal ein neues Fenster - und wenn jede Seite die vorige ersetzt, bleibt am Ende
-     * nur die letzte übrig. Gemeldet wurden dreißig von sechzig Sorten, also genau
-     * eine Seite. Innerhalb dieser Spanne wird deshalb ergänzt statt ersetzt.
+     * The box has several pages. Whoever flips through opens, from the game's point of view,
+     * a new window every time - and if each page replaces the previous one, only the last
+     * remains in the end. Thirty of sixty kinds were reported, so exactly
+     * one page. Within this span, entries are therefore added instead of replaced.
      */
     private static final long SESSION_MILLIS = 60_000L;
 
@@ -88,41 +88,41 @@ public final class ShardStock {
     private static volatile int lastSlots = 0;
     private static volatile String howCounted = "";
     /**
-     * Name und Beschreibung eines Feldes, wie sie wirklich dastehen.
+     * Name and description of a slot, as they really are.
      *
-     * Nur für den Diagnosebericht. Wo Hypixel die Stückzahl hinschreibt, lässt
-     * sich von aussen nicht erraten - und ohne sie zu kennen, ist jede Vermutung
-     * über eine leere Bestandsliste geraten.
+     * Only for the diagnostic report. Where Hypixel writes the count cannot
+     * be guessed from outside - and without knowing it, any assumption
+     * about an empty stock list is guesswork.
      */
     private static volatile String sampleLore = "";
     private static volatile int pages = 0;
     private static volatile int slotsSeen = 0;
     /**
-     * Was auf welcher Seite lag, beim letzten Blick dorthin.
+     * What lay on which page at the last look there.
      *
-     * Der Gesamtbestand entsteht daraus; eine Seite neu zu lesen ersetzt ihren
-     * Beitrag ganz. Nur so kann ein Shard auch wieder verschwinden.
+     * The total stock is built from this; reading a page anew replaces its
+     * contribution entirely. Only that way can a shard also disappear again.
      */
     private static final Map<Integer, Map<String, Integer>> perPage =
             java.util.Collections.synchronizedMap(new java.util.TreeMap<>());
-    /** Wie viele Seiten die Box hat, laut ihrem eigenen Titel */
+    /** How many pages the box has, according to its own title */
     private static volatile int totalPages = 0;
     private static long lastLook = 0L;
-    /** Zählt jede Änderung am Bestand; wer daraus Texte baut, baut sie nur bei einem neuen Stand neu */
+    /** Counts every change to the stock; whoever builds texts from it only rebuilds them on a new state */
     private static volatile int stand;
-    /** Das Fenster, für das {@link #inBox} zuletzt gerechnet hat, und die Antwort - der Titel eines Fensters ändert sich nicht */
+    /** The window for which {@link #inBox} last computed, and the answer - the title of a window does not change */
     private static Object boxFenster;
     private static boolean boxAntwort;
 
     private ShardStock() {
     }
 
-    /** Der ganze Bestand, klein geschrieben - für den Abgleich mit den Fusionen */
+    /** The whole stock, in lower case - for matching against the fusions */
     public static java.util.Map<String, Integer> counts() {
         return java.util.Collections.unmodifiableMap(counts);
     }
 
-    /** Wie viele von diesem Shard im Lager liegen, oder 0 */
+    /** How many of this shard are in storage, or 0 */
     public static int have(String shardName) {
         if (shardName == null || shardName.isBlank()) return 0;
         Integer n = counts.get(key(shardName));
@@ -130,15 +130,15 @@ public final class ShardStock {
     }
 
     /**
-     * Steht gerade eine Shard-Box offen?
+     * Is a shard box currently open?
      *
-     * Gefragt beim Zeichnen, also in jedem Bild - deshalb nur der Blick auf den
-     * Titel des offenen Fensters und keine Zählerei.
+     * Asked while drawing, so in every frame - therefore only a look at the
+     * title of the open window and no counting.
      */
     public static boolean inBox() {
         Minecraft client = Minecraft.getInstance();
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return false;
-        // Der Titel eines Fensters steht fest: je Fenster einmal prüfen, nicht in jedem Bild (Zeichenkette holen, Farbcodes entfernen, Muster)
+        // The title of a window is fixed: check once per window, not in every frame (get the string, remove color codes, pattern)
         if (screen != boxFenster) {
             boxAntwort = TITLE.matcher(clean(screen.getTitle().getString())).matches();
             boxFenster = screen;
@@ -146,22 +146,22 @@ public final class ShardStock {
         return boxAntwort;
     }
 
-    /** Der Stand des Bestands: ändert sich, sobald etwas gelesen oder vergessen wurde */
+    /** The state of the stock: changes as soon as something has been read or forgotten */
     public static int stand() {
         return stand;
     }
 
-    /** Wurde schon einmal hineingesehen? */
+    /** Has it been looked into once already? */
     public static boolean known() {
         return seenAt > 0 && !counts.isEmpty();
     }
 
-    /** Wie viele verschiedene Shards gezählt wurden */
+    /** How many different shards were counted */
     public static int kinds() {
         return counts.size();
     }
 
-    /** Alles vergessen - für den Fall, dass der Stand offensichtlich nicht mehr stimmt */
+    /** Forget everything - in case the state is obviously no longer right */
     public static void forget() {
         perPage.clear();
         counts.clear();
@@ -173,32 +173,32 @@ public final class ShardStock {
     }
 
     /**
-     * Wie viele verschiedene Seiten gelesen wurden.
+     * How many different pages were read.
      *
-     * Gelesen wird nur, was im Fenster steht. Wer die Box öffnet und nicht
-     * blättert, hat genau eine Seite - und diese Zahl sagt es ihm.
+     * Only what is in the window is read. Whoever opens the box and does not
+     * flip through has exactly one page - and this number tells them so.
      */
     public static int pages() {
         return perPage.size();
     }
 
-    /** Wie viele Seiten die Box hat, laut ihrem Titel. 0 heißt: unbekannt */
+    /** How many pages the box has, according to its title. 0 means: unknown */
     public static int totalPages() {
         return totalPages;
     }
 
-    /** Fehlt noch eine Seite? */
+    /** Is a page still missing? */
     public static boolean incomplete() {
         return totalPages > 1 && pages() < totalPages;
     }
 
-    /** "Seite 2 von 3 gelesen" - oder leer, wenn die Box es nicht verrät */
+    /** "Page 2 of 3 read" - or empty if the box does not reveal it */
     public static String pageNote() {
         if (totalPages <= 1) return "";
         return pages() + "/" + totalPages + " pages read";
     }
 
-    /** Wie lange der letzte Blick her ist, in Worten */
+    /** How long ago the last look was, in words */
     public static String age() {
         if (seenAt == 0L) return "";
         long seconds = Math.max(0, (System.currentTimeMillis() - seenAt) / 1000L);
@@ -209,11 +209,11 @@ public final class ShardStock {
     }
 
     /**
-     * Der Blick ins offene Fenster. Aufgerufen im Takt des Spiels.
+     * The look into the open window. Called at the game's tick rate.
      *
-     * Gezählt wird in eine eigene Ablage und erst am Ende übernommen: Ein halb
-     * gelesenes Fenster - etwa während Hypixel die Felder noch füllt - würde sonst
-     * einen Bestand melden, der gerade erst im Entstehen ist.
+     * Counting goes into a separate store and is only taken over at the end: a half-read
+     * window - for instance while Hypixel is still filling the slots - would otherwise
+     * report a stock that is only just coming into being.
      */
     public static void tick(Minecraft client) {
         if (client == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return;
@@ -224,22 +224,22 @@ public final class ShardStock {
         String title = clean(screen.getTitle().getString());
         Matcher kopf = TITLE.matcher(title);
         if (!kopf.matches()) return;
-        // Steht eine Seitenangabe im Titel, weiß die Mod, wie viel noch fehlt
+        // If there is a page indication in the title, the mod knows how much is still missing
         int dieseSeite = kopf.group("page") == null ? 1 : parse(kopf.group("page"));
         int seitenGesamt = kopf.group("pages") == null ? 1 : parse(kopf.group("pages"));
 
-        // Eine Seite, die schon einmal gezählt wurde, darf nicht doppelt zählen -
-        // wer zurückblättert, hätte sonst die doppelte Menge im Lager
+        // A page that has already been counted once must not count twice -
+        // otherwise whoever flips back would have double the amount in storage
         Map<String, Integer> gefunden = new LinkedHashMap<>();
         int felder = 0;
         boolean ausStapel = false;
         boolean ausText = false;
 
-        // Ein offenes Fenster führt beide Inventare: oben die Box, unten den
-        // eigenen Rucksack. Wer alle Felder liest, zählt seine Ausrüstung mit -
-        // im Bericht standen "Fabled Flaming Flay" und ein Gemstone Gauntlet als
-        // Shard-Sorten, und beide lagen nie in der Box. Das Feld weiß, wohin es
-        // gehört; danach wird getrennt
+        // An open window carries both inventories: the box on top, your own
+        // backpack below. Whoever reads all slots counts their equipment too -
+        // the report listed "Fabled Flaming Flay" and a Gemstone Gauntlet as
+        // shard kinds, and neither was ever in the box. The slot knows where it
+        // belongs; the split is made by that
         net.minecraft.world.Container eigenes = client.player.getInventory();
         for (Slot slot : screen.getMenu().slots) {
             if (slot.container == eigenes) continue;
@@ -247,20 +247,20 @@ public final class ShardStock {
             if (stack.isEmpty()) continue;
             String name = clean(stack.getHoverName().getString());
             if (name.isEmpty()) continue;
-            // "Abyssal Miner IV" -> "Abyssal Miner". Die Stufe gehört zum Zustand
-            // des Shards, nicht zu seinem Namen - die Fusionsdaten kennen nur diesen
+            // "Abyssal Miner IV" -> "Abyssal Miner". The level belongs to the state
+            // of the shard, not to its name - the fusion data only knows the latter
             Matcher ohneStufe = SHARD_NAME.matcher(name);
             if (ohneStufe.matches()) name = ohneStufe.group("name");
-            // In der Box liegt auch Ausrüstung. Was die Fusionsliste nicht als Shard
-            // kennt, gehört nicht in den Bestand - sonst steht "Fabled Flaming Flay"
-            // als Sorte im Bericht und verzerrt jede Zahl darüber
+            // The box also holds equipment. What the fusion list does not know as a shard
+            // does not belong in the stock - otherwise "Fabled Flaming Flay" stands
+            // as a kind in the report and distorts every number about it
             if (!com.shokiteufel.shokimod.util.ShardProfitData.isShard(name)) continue;
-            // Die Knöpfe des Fensters tragen keine Mengen und keine Shard-Namen;
-            // sie fallen beim Abgleich mit den Fusionsdaten von selbst heraus
+            // The buttons of the window carry no amounts and no shard names;
+            // they drop out on their own when matching against the fusion data
             int menge = amountOf(stack);
             if (menge <= 0) continue;
-            // Das erste Feld einer Seite als Muster aufheben - mehr braucht es nicht,
-            // um zu sehen, wie Hypixel eine Menge schreibt
+            // Keep the first slot of a page as a sample - no more is needed
+            // to see how Hypixel writes an amount
             if (felder == 0) sampleLore = describe(stack, name);
             if (stack.getCount() > 1) ausStapel = true;
             if (menge != stack.getCount()) ausText = true;
@@ -270,25 +270,25 @@ public final class ShardStock {
 
         if (gefunden.isEmpty()) return;
 
-        // Innerhalb einer Sitzung wird ergänzt, danach neu angefangen. Sonst bliebe
-        // ein Lagerstand von gestern stehen, den es so längst nicht mehr gibt
+        // Within a session entries are added, afterwards it starts anew. Otherwise
+        // a storage state from yesterday would remain that has long ceased to exist
         if (now - seenAt > SESSION_MILLIS) {
             perPage.clear();
             totalPages = 0;
         }
 
-        // Jede Seite für sich, und ein erneuter Blick ersetzt sie vollständig.
+        // Each page on its own, and another look replaces it completely.
         //
-        // Früher wurde zusammengeführt und dabei die größere Zahl behalten - das
-        // hielt beim Blättern alles zusammen, liess aber nie etwas verschwinden. Wer
-        // seine Miner-Shards aus der Box ins Inventar legte und erneut hineinsah,
-        // bekam sie weiter angeboten: Die alte Zahl war größer als die neue Null und
-        // gewann. Seitenweise ersetzt, kann ein Shard auch wieder weg sein.
+        // Formerly the pages were merged and the larger number was kept - that
+        // held everything together while flipping, but never let anything disappear. Whoever
+        // moved their Miner shards from the box into the inventory and looked in again
+        // kept getting them offered: the old number was larger than the new zero and
+        // won. Replaced page by page, a shard can also be gone again.
         perPage.put(dieseSeite, gefunden);
         if (seitenGesamt > 0) totalPages = seitenGesamt;
 
-        // Der Gesamtbestand ist die Summe der Seiten. Addiert, nicht gemaxt: Derselbe
-        // Shard kann durchaus auf zwei Seiten liegen
+        // The total stock is the sum of the pages. Added, not maxed: the same
+        // shard can well lie on two pages
         counts.clear();
         int felderGesamt = 0;
         for (Map<String, Integer> seite : perPage.values()) {
@@ -307,10 +307,10 @@ public final class ShardStock {
     }
 
     /**
-     * Wie viele Stück ein Feld darstellt.
+     * How many units a slot represents.
      *
-     * Ein Lager zeigt die Menge selten als Stapelgröße - mehr als vierundsechzig
-     * passen dort nicht hinein. Steht in der Beschreibung eine Zahl, gilt sie.
+     * A storage rarely shows the amount as stack size - more than sixty-four
+     * do not fit there. If there is a number in the description, that one applies.
      */
     private static int amountOf(ItemStack stack) {
         ItemLore lore = stack.get(DataComponents.LORE);
@@ -335,12 +335,12 @@ public final class ShardStock {
     }
 
     /**
-     * Der Name in der Form, in der ihn die Fusionsdaten wiedererkennen.
+     * The name in the form in which the fusion data recognizes it again.
      *
-     * Im Spiel heißt das Feld "Abyssal Miner Shard", die Fusionsdaten führen
-     * "Abyssal Miner". Wer beide roh vergleicht, findet nie etwas - sechsundvierzig
-     * Sorten in der Box und null Treffer in der Liste sahen genau so aus. Beide
-     * Seiten gehen deshalb durch dieselbe Funktion.
+     * In the game the slot is called "Abyssal Miner Shard", the fusion data lists
+     * "Abyssal Miner". Whoever compares both raw never finds anything - forty-six
+     * kinds in the box and zero hits in the list looked exactly like this. Both
+     * sides therefore go through the same function.
      */
     private static String key(String name) {
         return com.shokiteufel.shokimod.util.ShardProfitData.normalize(name);
@@ -350,7 +350,7 @@ public final class ShardStock {
         return COLOUR_CODE.matcher(text == null ? "" : text).replaceAll("").trim();
     }
 
-    /** Name, Stapelgröße und Beschreibung eines Feldes, für den Diagnosebericht */
+    /** Name, stack size and description of a slot, for the diagnostic report */
     private static String describe(ItemStack stack, String name) {
         StringBuilder out = new StringBuilder();
         out.append('"').append(name).append("\" stack=").append(stack.getCount());
@@ -363,9 +363,9 @@ public final class ShardStock {
         for (Component zeile : lore.lines()) {
             String text = clean(zeile.getString());
             if (text.isEmpty()) continue;
-            // Alles zeigen, nicht nur den Anfang: Die Stückzahl - wenn es sie
-            // überhaupt gibt - steht erfahrungsgemäß unten, hinter Familie,
-            // Beschreibung und Fähigkeit
+            // Show everything, not just the beginning: the count - if there is one
+            // at all - experience shows stands at the bottom, after family,
+            // description and ability
             if (n++ >= 20) {
                 out.append(" | ...");
                 break;
@@ -375,12 +375,12 @@ public final class ShardStock {
         return out.toString();
     }
 
-    /** Wie ein Feld der Box wirklich aussieht - für den Diagnosebericht */
+    /** What a slot of the box really looks like - for the diagnostic report */
     public static String sample() {
         return sampleLore.isEmpty() ? "(nothing read yet)" : sampleLore;
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** One line for the diagnostic report */
     public static String status() {
         if (seenAt == 0L) {
             return "shard stock: never looked into a shard window yet";
@@ -391,12 +391,12 @@ public final class ShardStock {
     }
 
     /**
-     * Wie sich die Mengen verteilen.
+     * How the amounts are distributed.
      *
-     * Die entscheidende Frage bei einem leeren Bestandsfilter: Werden die Stückzahlen
-     * überhaupt richtig gelesen? Stehen überall Einsen, stimmt etwas mit dem Ablesen
-     * nicht - eine Fusion braucht meist fünf je Zutat, und mit lauter Einsen kommt nie
-     * eine zustande.
+     * The decisive question with an empty stock filter: are the counts read
+     * correctly at all? If there are ones everywhere, something is wrong with the reading
+     * - a fusion mostly needs five per ingredient, and with nothing but ones none ever
+     * comes about.
      */
     public static String amounts() {
         if (counts.isEmpty()) return "(nothing)";
@@ -417,7 +417,7 @@ public final class ShardStock {
                 + ", total " + summe;
     }
 
-    /** Die ersten Einträge im Klartext - damit sich prüfen lässt, was gelesen wurde */
+    /** The first entries in plain text - so that what was read can be checked */
     public static String sample(int howMany) {
         if (counts.isEmpty()) return "(nothing)";
         StringBuilder out = new StringBuilder();

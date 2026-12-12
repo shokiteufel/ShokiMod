@@ -14,24 +14,24 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 /**
- * Die Karte der Crystal Hollows (Mining > Map): ein Quadrat, auf dem die gefundenen Orte als farbige Punkte stehen und der Pfeil des Spielers.
+ * The map of the Crystal Hollows (Mining > Map): a square on which the found locations are shown as colored dots, plus the player's arrow.
  *
- * <p>Wunsch des Users (30.11.): "eine Crystalhollows map selber ... unter Mining > Map". Skyblockers Karte ({@code CrystalsHudWidget}, LGPL-3.0, am 30.11.2026 gelesen) legt ein Bild
- * der Welt darunter; hier gibt es kein Bild. Bis 2.9.4 war der Grund dunkel mit einem Raster; seit 2.9.5 liegen die fünf Gebiete darunter (User 3.12.: "da fehlt gewaltig was, bitte
- * die 5 Areas einfügen, mit den gleichen Farben"): vier Viertel (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants) und der Kreis der Nucleus, selbst gezeichnete Flächen
- * in den Farben von Skyblockers Bild ({@link CrystalAreas}) - das Bild selbst ist nicht übernommen. Die Namen stehen klein in den Vierteln; der Kreis ist zu klein für einen Namen.
- * Die Welt reicht von 202 bis 823 in X und Z und wird auf {@link #MAP} Punkte gelegt; Norden ist oben. Die Orte tragen die Farben von Skyblocker ({@link Place}), kleine Orte
- * einen halb so großen Punkt. Der Pfeil ist der der Funny Map (NoammAddons, CC0), gedreht in Blickrichtung.
+ * <p>User request (30.11.): "a Crystal Hollows map itself ... under Mining > Map". Skyblocker's map ({@code CrystalsHudWidget}, LGPL-3.0, read on 30.11.2026) puts an image
+ * of the world underneath; here there is no image. Up to 2.9.4 the ground was dark with a grid; since 2.9.5 the five areas lie underneath (user 3.12.: "something huge is missing there, please
+ * add the 5 areas, with the same colors"): four quarters (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants) and the circle of the Nucleus, self-drawn areas
+ * in the colors of Skyblocker's image ({@link CrystalAreas}) - the image itself is not taken over. The names are written small in the quarters; the circle is too small for a name.
+ * The world extends from 202 to 823 in X and Z and is mapped onto {@link #MAP} pixels; north is up. The locations carry Skyblocker's colors ({@link Place}), small locations
+ * a dot half the size. The arrow is that of the Funny Map (NoammAddons, CC0), rotated to the viewing direction.
  *
- * <p>Seit 2.9.11 steht nur noch die Karte da (User 3.12.: "das Gitter-Muster in den Areas noch weg machen und die Map-Beschreibung drüber und drunter braucht man nicht"): kein Raster
- * in den Gebieten, keine Überschrift "Crystal Hollows" darüber und keine Zeile "Nothing found yet" / "3 of 12 found" darunter. Die Karte steht in einem dunklen Rahmen.
+ * <p>Since 2.9.11 only the map is there (user 3.12.: "also remove the grid pattern in the areas, and the map description above and below is not needed"): no grid
+ * in the areas, no headline "Crystal Hollows" above it and no line "Nothing found yet" / "3 of 12 found" below it. The map sits in a dark frame.
  *
- * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst; Breite und Höhe hängen nur von der Karte ab.
- * Gebaut wird er höchstens viermal je Sekunde (SafariHud) - die Orte stehen dann in Feldern; der Pfeil liest die Stelle des Spielers in jedem Bild, damit er nicht ruckelt.
+ * <p>A panel of the HUD editor like the others: it extends {@link HudPanel} and measures and draws itself; width and height depend only on the map.
+ * It is built at most four times per second (SafariHud) - the locations are then held in fields; the arrow reads the player's position every frame so that it does not stutter.
  */
 final class CrystalMapPanel extends HudPanel {
 
-    /** Kantenlänge der Karte in Punkten */
+    /** Edge length of the map in pixels */
     static final int MAP = 100;
     private static final int PAD = HudPanel.padding();
 
@@ -39,17 +39,17 @@ final class CrystalMapPanel extends HudPanel {
     private static final int TOP_EDGE = 0x50FFFFFF;
     private static final int MAP_EDGE = 0xFF000000;
     private static final int DOT_EDGE = 0xFF000000;
-    /** Die Trennlinien der Viertel und der Rand des Kreises der Nucleus */
+    /** The dividing lines of the quarters and the edge of the Nucleus circle */
     private static final int AREA_LINE = 0xFF000000;
-    /** Die Namen der Gebiete: drei Viertel der Schrifthöhe (6 von 8 Punkten je Zeile) */
+    /** The names of the areas: three quarters of the font height (6 of 8 pixels per line) */
     private static final float LABEL_SCALE = 0.75f;
     private static final int LABEL_LINE = 6;
-    /** Der Kreis der Nucleus und sein Rand (ein Punkt mehr), als Breite je Zeile - einmal gerechnet */
+    /** The circle of the Nucleus and its edge (one pixel more), as width per row - calculated once */
     private static final int NUCLEUS_RADIUS = CrystalAreas.nucleusRadius(MAP);
     private static final int[] NUCLEUS_ROWS = CrystalAreas.halfWidths(NUCLEUS_RADIUS);
     private static final int[] NUCLEUS_EDGE_ROWS = CrystalAreas.halfWidths(NUCLEUS_RADIUS + 1);
 
-    /** Der Pfeil der Funny Map (NoammAddons, CC0): 7 mal 7, schwarzer Rand, heller Kern */
+    /** The arrow of the Funny Map (NoammAddons, CC0): 7 by 7, black edge, light core */
     private static final Identifier ARROW = Identifier.fromNamespaceAndPath("shokimod", "textures/gui/dungeonmap/marker.png");
     private static final int ARROW_SIZE = 10;
 
@@ -57,12 +57,12 @@ final class CrystalMapPanel extends HudPanel {
     private final int[] dotY;
     private final int[] dotColour;
     private final int[] dotSize;
-    /** Im HUD-Editor: der Pfeil steht in der Mitte statt an der Stelle des Spielers */
+    /** In the HUD editor: the arrow is in the middle instead of at the player's position */
     private final boolean sample;
 
     /**
-     * @param found      die gefundenen Orte (null: kein Satz, dann gelten die Beispiele - im HUD-Editor außerhalb der Crystal Hollows)
-     * @param markerSize die Grundgröße eines Punktes in Punkten
+     * @param found      the found locations (null: no set, then the examples apply - in the HUD editor outside the Crystal Hollows)
+     * @param markerSize the base size of a dot in pixels
      */
     CrystalMapPanel(CrystalMap.Found[] found, boolean sample, int markerSize) {
         this.sample = sample;
@@ -82,7 +82,7 @@ final class CrystalMapPanel extends HudPanel {
         }
     }
 
-    /** Ein Ort im Beispiel des HUD-Editors */
+    /** A location in the HUD editor's example */
     private record Sample(Place place, int x, int z) {
     }
 
@@ -95,30 +95,30 @@ final class CrystalMapPanel extends HudPanel {
             new Sample(Place.KHAZAD_DUM, 560, 760)
     };
 
-    // ------------------------------------------------------------------ Maß und Texte (rein)
+    // ------------------------------------------------------------------ Dimensions and texts (pure)
 
-    /** Die Kantenlänge eines Punktes: ein kleiner Ort hat die halbe Größe, nie unter 2 Punkten */
+    /** The edge length of a dot: a small location has half the size, never below 2 pixels */
     static int dotSize(boolean small, int base) {
         int size = Math.max(2, base);
         return small ? Math.max(2, size / 2) : size;
     }
 
-    /** Die Breite des Kastens: die Karte mit ihrem Rand (ein Punkt je Seite) und dem Rahmen */
+    /** The width of the panel: the map with its edge (one pixel per side) and the frame */
     static int widthFor() {
         return MAP + 2 + PAD * 2;
     }
 
-    /** Die Höhe des Kastens: ebenso - der Kasten ist quadratisch, ohne Zeile darüber oder darunter */
+    /** The height of the panel: likewise - the panel is square, without a line above or below */
     static int heightFor() {
         return MAP + 2 + PAD * 2;
     }
 
-    /** Wo die Karte (mit ihrem Rand) im Kasten oben beginnt */
+    /** Where the map (with its edge) starts at the top inside the panel */
     static int mapTop() {
         return PAD + 1;
     }
 
-    /** Die linke Kante der Karte im Kasten */
+    /** The left edge of the map inside the panel */
     static int mapLeft() {
         return PAD + 1;
     }
@@ -138,7 +138,7 @@ final class CrystalMapPanel extends HudPanel {
         return heightFor();
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
     private static int withAlpha(int colour, float alpha) {
         int a = Math.round(((colour >>> 24) & 0xFF) * Math.clamp(alpha, 0f, 1f));
@@ -154,7 +154,7 @@ final class CrystalMapPanel extends HudPanel {
         int mx = left + mapLeft();
         int my = top + mapTop();
         graphics.fill(mx - 1, my - 1, mx + MAP + 1, my + MAP + 1, MAP_EDGE);
-        // Die vier Viertel decken die ganze Karte: ein eigener Grund darunter bräuchte jedes Bild einen Aufruf mehr
+        // The four quarters cover the whole map: a separate ground underneath would need one more call every frame
         drawQuadrants(graphics, mx, my);
         drawDividersAndNucleus(graphics, mx, my);
         drawLabels(graphics, font, mx, my);
@@ -170,7 +170,7 @@ final class CrystalMapPanel extends HudPanel {
         drawPlayer(graphics, mx, my);
     }
 
-    /** Die vier Viertel, jedes in der Farbe seines Gebiets */
+    /** The four quarters, each in the color of its area */
     private static void drawQuadrants(GuiGraphicsExtractor graphics, int mx, int my) {
         for (Area area : Area.values()) {
             if (!area.isQuadrant()) continue;
@@ -179,7 +179,7 @@ final class CrystalMapPanel extends HudPanel {
         }
     }
 
-    /** Die zwei Trennlinien der Viertel und darüber der Kreis der Nucleus (Rand schwarz) in der Mitte */
+    /** The two dividing lines of the quarters and above them the circle of the Nucleus (black edge) in the middle */
     private static void drawDividersAndNucleus(GuiGraphicsExtractor graphics, int mx, int my) {
         int split = CrystalAreas.splitAt(MAP);
         graphics.fill(mx + split, my, mx + split + 1, my + MAP, AREA_LINE);
@@ -199,7 +199,7 @@ final class CrystalMapPanel extends HudPanel {
         }
     }
 
-    /** Die Namen der vier Viertel, klein und in der Mitte des Viertels, hell oder dunkel je nach Grund; je Wort eine Zeile. Der Kreis der Nucleus ist zu klein für einen Namen. */
+    /** The names of the four quarters, small and in the middle of the quarter, light or dark depending on the ground; one line per word. The circle of the Nucleus is too small for a name. */
     private static void drawLabels(GuiGraphicsExtractor graphics, Font font, int mx, int my) {
         for (Area area : Area.values()) {
             if (!area.isQuadrant()) continue;
@@ -220,7 +220,7 @@ final class CrystalMapPanel extends HudPanel {
         }
     }
 
-    /** Der Pfeil des Spielers, in Blickrichtung gedreht (Norden ist oben, wie bei der Funny Map) - die Stelle wird in jedem Bild gelesen, damit er nicht ruckelt */
+    /** The player's arrow, rotated to the viewing direction (north is up, as with the Funny Map) - the position is read every frame so that it does not stutter */
     private void drawPlayer(GuiGraphicsExtractor graphics, int mx, int my) {
         double worldX = (CrystalPlaces.MIN_XZ + CrystalPlaces.MAX_XZ) / 2.0;
         double worldZ = worldX;

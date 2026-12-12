@@ -14,17 +14,17 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Mitspieler des Dungeons für das Leap Menu, wie {@code DungeonListener.dungeonTeammates} bei NoammAddons: aus der Tab-Liste
- * ("[420] [MVP+] Name (Mage XXV)"), in der Reihenfolge, in der sie zuerst dort erschienen; ein Toter hat "(DEAD)" statt der Klasse und behält
- * die, die er hatte. Unabhängig von der Funny Map: das Menü braucht ihre Karte nur im Map-Modus.
+ * The dungeon teammates for the Leap Menu, like {@code DungeonListener.dungeonTeammates} in NoammAddons: from the tab list
+ * ("[420] [MVP+] Name (Mage XXV)"), in the order in which they first appeared there; a dead player has "(DEAD)" instead of the class and keeps
+ * the one they had. Independent of the Funny Map: the menu only needs its map in map mode.
  *
- * <p>Gelesen wird fünfmal je Sekunde, und nur, solange das Leap Menu an ist und man in einem Dungeon steht - sonst bleibt die Liste leer.
+ * <p>It is read five times per second, and only while the Leap Menu is on and you are in a dungeon - otherwise the list stays empty.
  */
 public final class SprungTeam {
 
     private static final Pattern ZEILE = Pattern.compile("^\\[\\d+\\] (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16}) .*\\((\\w+)(?: (\\w+))?\\)$");
     private static final int TAKT = 4;
-    /** Das Bild eines Kopfes wird höchstens alle zwei Sekunden neu aus der Spielerliste gelesen */
+    /** The image of a head is re-read from the player list at most every two seconds */
     private static final long HAUT_NANOS = 2_000_000_000L;
 
     private static final List<SprungSpieler> TEAM = new ArrayList<>();
@@ -64,8 +64,8 @@ public final class SprungTeam {
     }
 
     /**
-     * Die Zeilen der Tab-Liste in die Liste einlesen: Neue kommen hinten an, bekannte werden auf lebend oder tot gestellt, und eine genannte
-     * Klasse ersetzt die alte (bei "(DEAD)" bleibt die alte). Reine Rechnung.
+     * Read the lines of the tab list into the list: new ones are appended at the end, known ones are set to alive or dead, and a named
+     * class replaces the old one (with "(DEAD)" the old one stays). Pure calculation.
      */
     static void lesen(List<SprungSpieler> bestand, List<String> zeilen) {
         if (zeilen == null) return;
@@ -92,17 +92,17 @@ public final class SprungTeam {
         return null;
     }
 
-    /** Alle Mitspieler in der Reihenfolge der Tab-Liste, man selbst eingeschlossen (nicht ändern) */
+    /** All teammates in the order of the tab list, yourself included (do not modify) */
     public static List<SprungSpieler> alle() {
         return TEAM;
     }
 
-    /** Man selbst, oder null (noch nicht in der Tab-Liste) */
+    /** Yourself, or null (not in the tab list yet) */
     public static SprungSpieler ich() {
         return finden(TEAM, ich);
     }
 
-    /** Die anderen Mitspieler in der Reihenfolge der Tab-Liste (eine neue Liste) */
+    /** The other teammates in the order of the tab list (a new list) */
     public static List<SprungSpieler> andere() {
         List<SprungSpieler> aus = new ArrayList<>(TEAM.size());
         for (SprungSpieler s : TEAM) {
@@ -111,7 +111,7 @@ public final class SprungTeam {
         return aus;
     }
 
-    /** Der Mitspieler mit diesem Namen (ohne die eigenen Großbuchstaben zu beachten), oder null */
+    /** The teammate with this name (ignoring upper and lower case), or null */
     public static SprungSpieler mitName(String name) {
         for (SprungSpieler s : TEAM) {
             if (s.name.equalsIgnoreCase(name)) return s;

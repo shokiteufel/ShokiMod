@@ -13,9 +13,9 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Mehrfachauswahl der Gebiete, in denen eine Chatregel greifen soll.
+ * Multiple selection of the areas in which a chat rule should apply.
  *
- * Ist nichts angehakt, gilt die Regel überall - genauso hält es Skyblocker.
+ * If nothing is ticked, the rule applies everywhere - that is how Skyblocker does it too.
  */
 public class AreaPickerScreen extends Screen {
 
@@ -25,7 +25,7 @@ public class AreaPickerScreen extends Screen {
     private static final int LIST_TOP = 56;
 
     private final Screen parent;
-    /** Die Liste, die bearbeitet wird - bei Chatregeln die der Regel, beim HUD die des Kastens */
+    /** The list being edited - for chat rules that of the rule, for the HUD that of the box */
     private final List<String> selection;
     private final String emptyHint;
     private final Runnable onChange;
@@ -36,9 +36,9 @@ public class AreaPickerScreen extends Screen {
     }
 
     /**
-     * Derselbe Wähler für jede Gebietsliste.
+     * The same picker for every area list.
      *
-     * @param onChange wird nach jeder Änderung gerufen - dort gehört das Speichern hin
+     * @param onChange is called after every change - saving belongs there
      */
     public AreaPickerScreen(Screen parent, String title, List<String> selection,
                             String emptyHint, Runnable onChange) {
@@ -62,17 +62,17 @@ public class AreaPickerScreen extends Screen {
     }
 
     /**
-     * Die Gebietsliste, einmal gebaut und gehalten: KnownAreas.all() legt bei jedem Aufruf Set und Liste neu an, und das
-     * Fenster fragt mehrmals je Bild danach. Neu gebaut wird nur, wenn ein Gebiet dazukommt (KnownAreas.observe hängt
-     * betretene Gebiete an die Liste der entdeckten an, sonst ändert sie niemand) oder die Config eine andere Liste hat -
-     * und bei jedem Neuaufbau des Fensters ({@link #init()}).
+     * The area list, built once and kept: KnownAreas.all() creates set and list anew on every call, and the
+     * window asks for it several times per frame. It is only rebuilt when an area is added (KnownAreas.observe appends
+     * entered areas to the list of discovered ones, otherwise nobody changes it) or the config has a different list -
+     * and on every rebuild of the window ({@link #init()}).
      */
     private List<String> gebiete;
     private List<String> gebieteQuelle;
     private int gebieteStand = -1;
-    /** "2 area(s) selected" - neu gebaut nur, wenn sich die Zahl der Haken ändert */
+    /** "2 area(s) selected" - rebuilt only when the number of ticks changes */
     private final FensterText.Gemerkt auswahl = new FensterText.Gemerkt();
-    /** "... 3 area(s) added by visiting them" - neu gebaut nur, wenn ein Gebiet dazukommt */
+    /** "... 3 area(s) added by visiting them" - rebuilt only when an area is added */
     private final FensterText.Gemerkt entdeckt = new FensterText.Gemerkt();
 
     private List<String> areas() {
@@ -86,7 +86,7 @@ public class AreaPickerScreen extends Screen {
         return gebiete;
     }
 
-    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen geändert haben */
+    /** The composed texts of the screen: built only when their sources have changed */
     private void texteAktualisieren() {
         int gewaehlt = selection.size();
         if (!auswahl.gilt(gewaehlt)) {
@@ -106,7 +106,7 @@ public class AreaPickerScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau liest die Liste frisch, wie vorher
+        // Every rebuild reads the list fresh, as before
         gebiete = null;
         page = Math.min(page, pageCount() - 1);
 
@@ -177,13 +177,13 @@ public class AreaPickerScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
 
-        // Beide Zeilen liegen fertig in gemerkten Feldern; neu gebaut wird nur, wenn sich ihre Quellen ändern
+        // Both lines sit ready in cached fields; rebuilt only when their sources change
         texteAktualisieren();
         graphics.centeredText(font, auswahl.component(), centerX, 28, 0xFFAAAAAA);
         graphics.centeredText(font, entdeckt.component(), centerX, 40, 0xFF808080);
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
+            // "2 / 5" is only rebuilt when the page or the number of pages changes
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }

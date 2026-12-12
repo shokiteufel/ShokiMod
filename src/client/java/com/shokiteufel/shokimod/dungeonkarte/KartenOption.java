@@ -1,14 +1,14 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Jede Einstellung der Dungeon Map von NoammAddons (Klasse {@code MapConfig}, Zweig multiversion) - mit dem Namen, unter dem er sie in seiner
- * Config ablegt, ihrer Art, seinem Vorgabewert und dem Feld, das die Funny Map dafür in ihren eigenen Einstellungen hat.
+ * Every setting of the Dungeon Map of NoammAddons (class {@code MapConfig}, branch multiversion) - with the name under which he stores it in his
+ * config, its kind, its default value and the field that the Funny Map has for it in its own settings.
  *
- * Eine Tabelle treibt alles: die Vorgaben, das Lesen seiner Config ({@link NoammLage}), das Lesen der eigenen ({@link KartenEinstellungen})
- * und den Test, dass zu jeder Einstellung von ihm ein Feld bei uns steht. Kommt bei ihm eine dazu, kommt sie hier dazu.
+ * One table drives everything: the defaults, the reading of his config ({@link NoammLage}), the reading of our own ({@link KartenEinstellungen})
+ * and the test that for every setting of his there is a field on our side. If one is added on his side, it gets added here.
  *
- * Nicht dabei: "Map Enabled" (die Funny Map hat ihren eigenen Schalter), "Cheater Map" (die Funny Map ist immer die Karte mit allen Räumen),
- * "Predict Unopened 1x1s" (gilt nur ohne diese Karte), die Mimic-Einstellungen und "Player Clear Info" (brauchen Daten, die die Funny Map nicht hat).
+ * Not included: "Map Enabled" (the Funny Map has its own switch), "Cheater Map" (the Funny Map is always the map with all rooms),
+ * "Predict Unopened 1x1s" (only applies without this map), the Mimic settings and "Player Clear Info" (need data that the Funny Map does not have).
  */
 public enum KartenOption {
 
@@ -56,7 +56,7 @@ public enum KartenOption {
     DOOR_OPEN_WITHER("Opened Wither Door", Art.FARBE, 0xFF72431B, "doorOpenWither"),
     DOOR_ENTRANCE("Entrance Door", Art.FARBE, 0xFF007C00, "doorEntrance");
 
-    /** Wie ein Wert bei ihm gespeichert wird: Schalter, Zahl mit Komma, ganze Zahl (auch die Auswahl einer Liste) oder Farbe (ARGB als Ganzzahl) */
+    /** How a value is stored on his side: switch, decimal number, whole number (also the selection of a list) or color (ARGB as an integer) */
     public enum Art {
         JANEIN, KOMMA, GANZ, FARBE
     }
@@ -81,7 +81,7 @@ public enum KartenOption {
         this.max = max;
     }
 
-    /** Der Name der Einstellung in seiner Config ({@code config[Dungeon Map].configSettings}) */
+    /** The name of the setting in his config ({@code config[Dungeon Map].configSettings}) */
     public String jsonName() {
         return jsonName;
     }
@@ -90,17 +90,17 @@ public enum KartenOption {
         return art;
     }
 
-    /** Sein Vorgabewert: {@link Boolean}, {@link Float} oder {@link Integer} (bei Farben ARGB) */
+    /** His default value: {@link Boolean}, {@link Float} or {@link Integer} (ARGB for colors) */
     public Object vorgabe() {
         return vorgabe;
     }
 
-    /** Das Feld der Funny Map in ihren Einstellungen ({@code FunnyMapCategory}), das dieselbe Einstellung trägt */
+    /** The field of the Funny Map in its settings ({@code FunnyMapCategory}) that holds the same setting */
     public String feld() {
         return feld;
     }
 
-    /** Hält eine Zahl in den Grenzen, die er der Einstellung gibt; Schalter und Farben bleiben, wie sie sind */
+    /** Keeps a number within the limits he gives the setting; switches and colors stay as they are */
     public Object begrenzt(Object wert) {
         if (wert instanceof Number n && !Double.isNaN(min)) {
             double d = Math.max(min, Math.min(max, n.doubleValue()));

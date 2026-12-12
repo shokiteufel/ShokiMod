@@ -6,41 +6,41 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Eine Drop-Zeile, die das Inventar nicht belegt hat und deshalb aus dem Chat gezählt wurde ({@code FundBuch.Rettung}), bekommt eine
- * zweite Prüfung: Hat die Ware ihr Ziel erreicht? Ein "RARE DROP!" nennt, was gefallen ist, nicht, was beim Spieler ankam. Der Personal
- * Deletor zerstört gelistete Ware im Augenblick des Aufsammelns (Schiggy, 09.11.: "Rampart Helmet" und "Rampart Leggings" standen im Chat und
- * im Tracker, waren aber nie im Inventar).
+ * A drop line that the inventory did not confirm and that was therefore counted from chat ({@code FundBuch.Rettung}) gets a
+ * second check: did the goods reach their destination? A "RARE DROP!" names what dropped, not what arrived at the player. The Personal
+ * Deletor destroys listed goods at the moment of pickup (Schiggy, 09.11.: "Rampart Helmet" and "Rampart Leggings" were in chat and
+ * in the tracker, but were never in the inventory).
  *
- * <p>Die Ware kommt entweder ins Inventar (dann sah der Kern einen Zugang dieser Ware) oder direkt in einen Sack (dann nennt die nächste
- * Sack-Meldung sie, vom Vinyl bis zum Enchanted Cactus). Die erste Sack-Meldung, die das Fenster der Zeile deckt, entscheidet:
+ * <p>The goods arrive either in the inventory (then the core saw an addition of these goods) or directly in a sack (then the next
+ * sack message names them, from Vinyl to Enchanted Cactus). The first sack message that covers the line's window decides:
  * <ul>
- *   <li>Die Aufstellung nennt die Ware, oder der Kern sah einen Zugang: bestätigt.</li>
- *   <li>Die Meldung hat einen abgeschnittenen Rest ("+N other items"): unentschieden, die Zeile bleibt gezählt (im Zweifel für den Fund).</li>
- *   <li>Sonst: widerrufen - die Ware kam nirgends an.</li>
+ *   <li>The list names the goods, or the core saw an addition: confirmed.</li>
+ *   <li>The message has a truncated remainder ("+N other items"): undecided, the line stays counted (when in doubt, in favor of the find).</li>
+ *   <li>Otherwise: revoked - the goods did not arrive anywhere.</li>
  * </ul>
- * Ohne Sack-Meldung (der Spieler hat sie ausgeschaltet) wird nie widerrufen: es gibt dann kein Urteil.
+ * Without a sack message (the player has switched them off) nothing is ever revoked: then there is no verdict.
  */
 public final class DropWiderruf {
     /**
-     * So lange darf eine nachgetragene Zeile einer Ware warten, die nie in einen Sack fällt (Rüstung, Waffe, Pet): Sie kommt ins Inventar
-     * oder gar nicht, ein Urteil einer Sack-Meldung braucht es nicht (Schiggy, 09.11. 18:15: die Rampart-Teile standen bis zur nächsten
-     * Sack-Meldung im Tracker, obwohl der Deletor sie schon vernichtet hatte).
+     * This long an added line may wait for goods that never go into a sack (armor, weapon, pet): they arrive in the inventory
+     * or not at all, no verdict from a sack message is needed (Schiggy, 09.11. 18:15: the Rampart pieces stayed in the tracker until the next
+     * sack message, although the Deletor had already destroyed them).
      */
     public static final long GERAET_FRIST_NANOS = 6_000_000_000L;
     /**
-     * So lange wartet eine Zeile einer Ware, die auch in einen Sack fallen kann, auf ihre Sack-Meldung (sie kommt bis zu dreißig Sekunden
-     * später). Danach gilt: Wer Sack-Meldungen sieht und keine nannte die Ware, hat sie nie bekommen.
+     * This long a line for goods that can also go into a sack waits for its sack message (it comes up to thirty seconds
+     * later). After that: whoever sees sack messages and none named the goods never received them.
      */
     public static final long SACK_FRIST_NANOS = 60_000_000_000L;
 
-    /** Kennungen, die nie in einem Sack liegen: Rüstungsteile, Waffen und Werkzeuge, Pets ("BABY_YETI;0") */
+    /** IDs that are never in a sack: armor pieces, weapons and tools, pets ("BABY_YETI;0") */
     private static final java.util.regex.Pattern NIE_IM_SACK = java.util.regex.Pattern.compile(
             ".*_(HELMET|CHESTPLATE|LEGGINGS|BOOTS)|.*_(SWORD|BOW|ROD|PICKAXE|DRILL|AXE|SCYTHE|DAGGER|STAFF|WAND)|.*;\\d");
 
     private DropWiderruf() {
     }
 
-    /** Sind alle Kennungen, die der Name haben kann, Dinge, die nie in einen Sack fallen? */
+    /** Are all IDs the name can have things that never go into a sack? */
     public static boolean nieImSack(List<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return false;
@@ -54,9 +54,9 @@ public final class DropWiderruf {
     }
 
     /**
-     * Das Urteil nach Ablauf der Frist, ohne dass eine Sack-Meldung die Zeile gedeckt hätte. Eine Ware, die nie in einen Sack fällt, wartet
-     * {@link #GERAET_FRIST_NANOS}, jede andere {@link #SACK_FRIST_NANOS} - und nur, wenn der Spieler Sack-Meldungen sieht (sonst gibt es nie
-     * ein Urteil). Sah der Kern einen Zugang der Ware, ist sie angekommen; sonst war sie weg.
+     * The verdict after the deadline has passed without a sack message having covered the line. Goods that never go into a sack wait
+     * {@link #GERAET_FRIST_NANOS}, all others {@link #SACK_FRIST_NANOS} - and only if the player sees sack messages (otherwise there is never
+     * a verdict). If the core saw an addition of the goods, they arrived; otherwise they were gone.
      */
     public static Urteil veraltet(List<Offen> offene, long jetzt, boolean sackMeldungGesehen, Predicate<Offen> geraet,
                                   Predicate<Offen> zugangGesehen) {
@@ -78,31 +78,31 @@ public final class DropWiderruf {
     }
 
     /**
-     * @param gebuchtAls die Kennung, unter der die Zeile gezählt wurde
-     * @param ids        alle Kennungen, die der Name haben kann (die Sack-Meldung kennt die Ware unter einer davon)
-     * @param nanos      wann die Zeile nachgetragen wurde
+     * @param gebuchtAls the ID under which the line was counted
+     * @param ids        all IDs the name can have (the sack message knows the goods under one of them)
+     * @param nanos      when the line was added
      */
     public record Offen(String gebuchtAls, List<String> ids, int menge, long nanos) {
     }
 
-    /** Das Urteil: bestätigt und widerrufen werden aus dem Buch genommen, der Rest wartet auf eine spätere Meldung */
+    /** The verdict: confirmed and revoked ones are removed from the book, the rest waits for a later message */
     public record Urteil(List<Offen> bestaetigt, List<Offen> widerrufen) {
     }
 
     /**
-     * @param offene        die nachgetragenen Zeilen, deren Urteil noch aussteht
-     * @param von           Beginn des Fensters der Sack-Meldung (mit Spielraum), in Nanosekunden
-     * @param bis           Ende (die Meldung selbst)
-     * @param gelisteteIds  die Kennungen aller Waren, die die Aufstellung der Meldung nennt
-     * @param zugangGesehen ob der Kern für diese Zeile einen Zugang derselben Ware sah (jede Ursache, jedes Fenster)
-     * @param abgeschnitten ob die Meldung einen abgeschnittenen Rest hat
+     * @param offene        the added lines whose verdict is still pending
+     * @param von           start of the sack message's window (with leeway), in nanoseconds
+     * @param bis           end (the message itself)
+     * @param gelisteteIds  the IDs of all goods that the message's list names
+     * @param zugangGesehen whether the core saw an addition of the same goods for this line (any cause, any window)
+     * @param abgeschnitten whether the message has a truncated remainder
      */
     public static Urteil urteilen(List<Offen> offene, long von, long bis, Set<String> gelisteteIds, Predicate<Offen> zugangGesehen,
                                   boolean abgeschnitten) {
         List<Offen> bestaetigt = new ArrayList<>();
         List<Offen> widerrufen = new ArrayList<>();
         for (Offen o : offene) {
-            // Später als die Meldung: ein späteres Fenster urteilt. Früher als ihr Fenster: kein Urteil mehr möglich, es bleibt gezählt
+            // Later than the message: a later window decides. Earlier than its window: no verdict possible anymore, it stays counted
             if (o.nanos() > bis) {
                 continue;
             }
@@ -117,7 +117,7 @@ public final class DropWiderruf {
                     break;
                 }
             }
-            // Eine Ware, die nie in einen Sack fällt, steckt auch nicht im abgeschnittenen Rest: Nur ihr Zugang im Inventar zählt
+            // Goods that never go into a sack are not hidden in the truncated remainder either: only their addition in the inventory counts
             boolean imSackMoeglich = !nieImSack(o.ids());
             if (zugangGesehen.test(o) || (imSackMoeglich && (genannt || abgeschnitten))) {
                 bestaetigt.add(o);

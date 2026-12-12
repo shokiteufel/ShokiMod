@@ -7,17 +7,17 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Die Sicherheitsfrage vor dem Reset eines Trackers.
+ * The confirmation question before resetting a tracker.
  *
- * Ein Klick auf [Reset] im Kasten oder auf "Reset" in den Einstellungen löscht Zählstand und Zeit, und das lässt sich nicht
- * rückgängig machen. Darum fragt jeder Tracker erst nach, in demselben Fenster, egal woher der Klick kommt: Die Kästen nehmen
- * Klicks nur im eigenen Inventar an, die Knöpfe sitzen im Einstellungsfenster - in beiden Fällen liegt der Chat hinter dem Fenster,
- * eine Frage dort wäre nicht zu erreichen. Nach der Antwort geht es dorthin zurück, wo der Klick herkam.
+ * A click on [Reset] in the box or on "Reset" in the settings deletes counts and time, and that cannot be
+ * undone. That is why every tracker asks first, in the same window, no matter where the click comes from: The boxes take
+ * clicks only in your own inventory, the buttons sit in the settings window - in both cases the chat is behind the window,
+ * a question there could not be reached. After the answer it goes back to where the click came from.
  *
- * Ausschalten lässt sich die Frage mit "Ask before reset" im Reiter HUD - dann geschieht der Reset wieder sofort. Die Frage vor dem
- * Entfernen einer einzelnen Ware ({@link #confirm}) lässt sich nicht abschalten.
+ * The question can be turned off with "Ask before reset" in the HUD tab - then the reset happens immediately again. The question before
+ * removing a single item ({@link #confirm}) cannot be turned off.
  *
- * Alle Tracker gehen durch diese eine Stelle: Ein neuer braucht nur den Aufruf, keine eigene Frage und keinen eigenen Schalter.
+ * All trackers go through this one place: A new one only needs the call, no question of its own and no switch of its own.
  */
 public final class ResetConfirm {
 
@@ -25,9 +25,9 @@ public final class ResetConfirm {
     }
 
     /**
-     * @param tracker der Name für die Frage, etwa "Profit tracker"
-     * @param effect  was verschwindet - ein Satz, hinter den "This cannot be undone." kommt
-     * @param reset   was bei "Yes" geschieht (oder sofort, wenn die Frage aus ist)
+     * @param tracker the name for the question, such as "Profit tracker"
+     * @param effect  what disappears - one sentence, followed by "This cannot be undone."
+     * @param reset   what happens on "Yes" (or immediately if the question is off)
      */
     public static void ask(String tracker, String effect, Runnable reset) {
         Minecraft client = Minecraft.getInstance();
@@ -39,13 +39,13 @@ public final class ResetConfirm {
     }
 
     /**
-     * Die Frage vor einer einzelnen Sache, die ein Klick aus einem Tracker nimmt - etwa das rote Kreuz an einer Ware im Profit Tracker.
-     * Dasselbe Fenster wie beim Reset, aber ohne Schalter: Diese Frage gab es schon, bevor es "Ask before reset" gab, und sie
-     * ging nie ab - ein Klick daneben soll die Ware nicht kosten.
+     * The question before a single thing that a click removes from a tracker - such as the red cross on an item in the Profit Tracker.
+     * The same window as for the reset, but without a switch: This question already existed before there was "Ask before reset", and it
+     * could never be turned off - a misclick should not cost the item.
      *
-     * @param question die Frage als Überschrift, etwa "Remove Enchanted Hay Bale x120?"
-     * @param effect   was verschwindet - ein Satz, hinter den "This cannot be undone." kommt
-     * @param yes      was bei "Yes" geschieht
+     * @param question the question as a heading, such as "Remove Enchanted Hay Bale x120?"
+     * @param effect   what disappears - one sentence, followed by "This cannot be undone."
+     * @param yes      what happens on "Yes"
      */
     public static void confirm(String question, String effect, Runnable yes) {
         Minecraft client = Minecraft.getInstance();
@@ -56,13 +56,13 @@ public final class ResetConfirm {
     private static void show(Minecraft client, String title, String effect, Runnable yes) {
         Screen back = currentScreen(client);
         client.setScreenAndShow(new ConfirmScreen(answer -> {
-            // Erst zurück, dann die Tat: So steht der Kasten schon wieder da, wenn sich sein Stand ändert
+            // First back, then the action: That way the box is already there again when its state changes
             client.setScreenAndShow(back);
             if (answer) yes.run();
         }, Component.literal(title), Component.literal(effect + " This cannot be undone.")));
     }
 
-    /** Das Fenster, in dem der Klick geschah - oder null, wenn gerade keines offen ist */
+    /** The window in which the click happened - or null if none is open */
     private static Screen currentScreen(Minecraft client) {
         return client.gui.screen();
     }

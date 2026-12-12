@@ -6,13 +6,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 /**
- * Gemerkte Texte für die Fenster der Mod. Ein Fenster zeichnet in jedem Bild; was sich zwischen zwei Bildern nicht ändert (Überschriften,
- * Hinweise, "2 / 5"), wird nicht in jedem Bild neu gebaut, sondern hier einmal und danach nur noch zurückgegeben.
+ * Cached texts for the mod's windows. A window draws in every frame; what does not change between two frames (headings,
+ * hints, "2 / 5") is not rebuilt in every frame but built here once and afterwards only returned.
  *
  * <ul>
- *   <li><b>Feste Texte</b> ({@code gold("Day profit")}): je Zeichenkette und Formatierung ein Component, geteilt - nie verändern.</li>
- *   <li><b>Seitenzahl</b> ({@link #seite}): "2 / 5" in Grau, gebaut nur, wenn sich eine der beiden Zahlen ändert.</li>
- *   <li><b>Zusammengesetzte Texte</b> (Zahlen, Namen im Text): in einem {@link Gemerkt}, gebaut nur, wenn sich sein Schlüssel ändert.</li>
+ *   <li><b>Fixed texts</b> ({@code gold("Day profit")}): one Component per string and formatting, shared - never modify.</li>
+ *   <li><b>Page number</b> ({@link #seite}): "2 / 5" in gray, built only when one of the two numbers changes.</li>
+ *   <li><b>Composed texts</b> (numbers, names in the text): in a {@link Gemerkt}, built only when its key changes.</li>
  * </ul>
  */
 public final class FensterText {
@@ -20,9 +20,9 @@ public final class FensterText {
     private FensterText() {
     }
 
-    // ------------------------------------------------------------------ feste Texte
+    // ------------------------------------------------------------------ fixed texts
 
-    /** Ein Text ohne Formatierung (weiß, wie ihn das Fenster sonst zeichnet) */
+    /** A text without formatting (white, as the window draws it otherwise) */
     public static Component text(String text) {
         return TextCache.literal(text);
     }
@@ -51,18 +51,18 @@ public final class FensterText {
         return TextCache.literal(text, ChatFormatting.GREEN);
     }
 
-    /** Ein Text in einer frei gewählten Formatierung */
+    /** A text in a freely chosen formatting */
     public static Component format(String text, ChatFormatting format) {
         return TextCache.literal(text, format);
     }
 
-    // ------------------------------------------------------------------ Seitenzahl
+    // ------------------------------------------------------------------ page number
 
     private static int seiteSeite = -1;
     private static int seiteSeiten = -1;
     private static Component seiteText;
 
-    /** "2 / 5" in Grau (seite ab 0): gebaut, wenn sich die Seite oder die Zahl der Seiten ändert, sonst dasselbe Component wie im Bild davor */
+    /** "2 / 5" in gray (seite from 0): built when the page or the number of pages changes, otherwise the same Component as in the previous frame */
     public static Component seite(int seite, int seiten) {
         if (seiteText == null || seite != seiteSeite || seiten != seiteSeiten) {
             seiteText = Component.literal((seite + 1) + " / " + seiten).withStyle(ChatFormatting.GRAY);
@@ -72,12 +72,12 @@ public final class FensterText {
         return seiteText;
     }
 
-    // ------------------------------------------------------------------ zusammengesetzte Texte
+    // ------------------------------------------------------------------ composed texts
 
     /**
-     * Ein Text, der aus Zahlen und Namen entsteht und nur neu gebaut wird, wenn sich seine Quellen ändern. Der Schlüssel fasst die Zahlen
-     * zusammen (zum Beispiel {@code gewaehlt * 1000L + gesamt}), dazu kann ein Objekt kommen, das über seine Identität verglichen wird (eine
-     * Zeichenkette aus einem Feld, die sich nur durch eine neue ersetzt).
+     * A text made of numbers and names that is only rebuilt when its sources change. The key combines the numbers
+     * (for example {@code gewaehlt * 1000L + gesamt}), in addition there can be an object that is compared by its identity (a
+     * string from a field that is only changed by replacing it with a new one).
      *
      * <pre>{@code
      * if (!info.gilt(gewaehlt * 1000L + gesamt, filter)) {
@@ -113,7 +113,7 @@ public final class FensterText {
             setze(schluessel, null, component);
         }
 
-        /** Dasselbe für eine einfache Zeichenkette (Text, der mit {@code graphics.text} gezeichnet wird) */
+        /** The same for a plain string (text that is drawn with {@code graphics.text}) */
         public void setze(long schluessel, Object bezug, String text) {
             this.schluessel = schluessel;
             this.bezug = bezug;

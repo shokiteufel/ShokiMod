@@ -1,16 +1,16 @@
 package com.shokiteufel.shokimod.render.hud;
 
 /**
- * Wohin der dunkle Umriss der leuchtenden HUD-Schrift gezeichnet wird, gemessen in Bildpunkten von der Schrift aus.
+ * Where the dark outline of the glowing HUD text is drawn, measured in pixels from the text.
  *
- * Bis 2.4.8 waren es acht Versätze (alle Nachbarn). Jeder Versatz ist ein voller Durchgang durch das Schriftsystem - mit acht Versätzen und der
- * Füllung kostete jede Zeile neun Durchgänge, und ein großes Panel (der Profit Tracker) fraß in einem Mitschnitt die Hälfte der Spielzeit
- * (126 statt etwa 230 FPS). Seit 2.4.9 sind es vier: oben, unten, links, rechts. Die Ecken des Umrisses fehlen dann, bei der kleinen Schrift sieht
- * man das kaum, und die Kosten halbieren sich.
+ * Up to 2.4.8 there were eight offsets (all neighbors). Each offset is a full pass through the font system - with eight offsets and the
+ * fill each line cost nine passes, and a large panel (the Profit Tracker) ate half of the frame rate in one recording
+ * (126 instead of about 230 FPS). Since 2.4.9 there are four: top, bottom, left, right. The corners of the outline are then missing, with the small font you
+ * hardly see that, and the cost is halved.
  */
 final class GlowOffsets {
 
-    /** {dx, dy} je Durchgang */
+    /** {dx, dy} per pass */
     static final int[][] OFFSETS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
     private GlowOffsets() {

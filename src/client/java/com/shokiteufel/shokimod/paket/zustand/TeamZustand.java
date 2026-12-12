@@ -7,12 +7,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Die Teams des Servers, nachgebaut aus den Team-Paketen. Hypixel liefert den sichtbaren Text der Seitenleiste und die
- * Namen der Tab-Liste über Teams: Der Eintrag hat nur einen unsichtbaren Namen, der Text steht im Präfix und Suffix
- * des Teams, dem er angehört.
+ * The server's teams, reconstructed from the team packets. Hypixel delivers the visible text of the sidebar and the
+ * names of the tab list via teams: the entry only has an invisible name, the text is in the prefix and suffix
+ * of the team it belongs to.
  *
- * <p>Reine Logik ohne Minecraft-Typen (testbar). Jede Eingabe liefert die Mitglieder, deren Anzeige sich dadurch
- * geändert haben kann, damit Abhängige nur dann neu rechnen, wenn es sie betrifft. Nur auf dem Haupt-Thread.
+ * <p>Pure logic without Minecraft types (testable). Every input returns the members whose display may have
+ * changed because of it, so that dependents only recompute when it concerns them. Main thread only.
  */
 public final class TeamZustand {
 
@@ -25,7 +25,7 @@ public final class TeamZustand {
     private final Map<String, Team> teams = new HashMap<>();
     private final Map<String, String> teamVon = new HashMap<>();
 
-    /** Team anlegen (oder neu anlegen) mit Mitgliedern. */
+    /** Create a team (or create it anew) with members. */
     public Set<String> anlegen(String name, String praefix, String suffix, Collection<String> mitglieder) {
         Set<String> betroffen = new HashSet<>();
         Team alt = teams.remove(name);
@@ -43,7 +43,7 @@ public final class TeamZustand {
         return betroffen;
     }
 
-    /** Präfix und Suffix eines Teams ändern. Unbekanntes Team: nichts. */
+    /** Change prefix and suffix of a team. Unknown team: nothing. */
     public Set<String> aendern(String name, String praefix, String suffix) {
         Team team = teams.get(name);
         if (team == null) {
@@ -65,7 +65,7 @@ public final class TeamZustand {
         return team.mitglieder;
     }
 
-    /** Mitglieder hinzufügen; ein Mitglied gehört immer nur einem Team und wird aus seinem alten herausgenommen. */
+    /** Add members; a member always belongs to only one team and is removed from its old one. */
     public Set<String> hinzu(String name, Collection<String> mitglieder) {
         Team team = teams.get(name);
         return team == null ? Set.of() : hinzuInnen(name, team, mitglieder);
@@ -102,12 +102,12 @@ public final class TeamZustand {
         return betroffen;
     }
 
-    /** Name des Teams, dem das Mitglied angehört; leer, wenn es in keinem ist. */
+    /** Name of the team the member belongs to; empty if it is in none. */
     public String teamName(String mitglied) {
         return teamVon.getOrDefault(mitglied, "");
     }
 
-    /** Der Text, den das Spiel für das Mitglied zeigt: Präfix, Name, Suffix (ohne Farbcodes). */
+    /** The text that the game shows for the member: prefix, name, suffix (without color codes). */
     public String anzeige(String mitglied) {
         Team team = teams.get(teamVon.get(mitglied));
         return team == null ? Klartext.entfernen(mitglied) : team.praefix + Klartext.entfernen(mitglied) + team.suffix;

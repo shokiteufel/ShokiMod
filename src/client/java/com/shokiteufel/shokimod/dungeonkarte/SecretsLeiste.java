@@ -4,22 +4,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Geheimnisse des Raums, in dem man steht: Hypixel zeigt sie in der Aktionsleiste im Dungeon als "0/1 Secrets" ("§70/1 Secrets" in grau,
- * Mitschnitt 09.11., 17:05). Erste Zahl: schon gefunden, zweite: im Raum. Nur dort steht, wie viele man schon hat - die Karte der Räume
- * kennt nur die Gesamtzahl.
+ * The secrets of the room one is standing in: Hypixel shows them in the action bar in the dungeon as "0/1 Secrets" ("§70/1 Secrets" in grey,
+ * recording 09.11., 17:05). First number: already found, second: in the room. Only there does it say how many one already has - the map of the rooms
+ * only knows the total number.
  */
 public final class SecretsLeiste {
     private SecretsLeiste() {
     }
 
-    /** Gefunden und im Raum insgesamt */
+    /** Found and in the room in total */
     public record Stand(int gefunden, int gesamt) {
     }
 
-    /** Nicht der Schwanz einer längeren Zahl: davor steht "127/127", die Gesundheit-Zahlen derselben Leiste */
+    /** Not the tail of a longer number: before it there is "127/127", the health numbers of the same bar */
     private static final Pattern SECRETS = Pattern.compile("(?<![\\d,])(\\d+)\\s*/\\s*(\\d+)\\s+Secrets?\\b");
 
-    /** Den Stand aus dem Text der Aktionsleiste (ohne Farbcodes) lesen; null, wenn die Leiste keinen nennt */
+    /** Read the state from the text of the action bar (without color codes); null if the bar does not state one */
     public static Stand lesen(String leiste) {
         if (leiste == null) {
             return null;
@@ -38,8 +38,8 @@ public final class SecretsLeiste {
     }
 
     /**
-     * Auf welchem Platz des Rasters (Zeile * 11 + Spalte, immer eine Raummitte: gerade Zeile, gerade Spalte) liegt eine Weltstelle? -1 außerhalb
-     * des Rasters (Boss-Raum, Vorraum). Der erste Raum ist um {@link Raster#START} zentriert, ein Raum ist {@link Raster#RAUM} Blöcke groß.
+     * On which grid slot (row * 11 + column, always a room center: even row, even column) does a world position lie? -1 outside
+     * the grid (boss room, anteroom). The first room is centered on {@link Raster#START}, a room is {@link Raster#RAUM} blocks large.
      */
     public static int platz(double weltX, double weltZ) {
         int spalte = raum(weltX);
@@ -50,7 +50,7 @@ public final class SecretsLeiste {
         return (2 * zeile) * Raster.KANTE + 2 * spalte;
     }
 
-    /** Der Raum (0 bis 5) einer Weltkoordinate in einer Richtung, -1 außerhalb */
+    /** The room (0 to 5) of a world coordinate in one direction, -1 outside */
     static int raum(double welt) {
         int r = (int) Math.floor((welt - Raster.START + Raster.RAUM / 2.0) / Raster.RAUM);
         return r >= 0 && r <= (Raster.KANTE - 1) / 2 ? r : -1;

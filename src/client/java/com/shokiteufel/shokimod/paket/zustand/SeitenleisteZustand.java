@@ -9,20 +9,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Die Seitenleiste, nachgebaut aus den Paketen: welches Ziel angezeigt wird, dessen Titel, die Punkte je Eintrag und die
- * Teams, die den sichtbaren Text liefern ({@link TeamZustand}). Ersetzt das Abtasten der Seitenleiste in jedem Tick:
- * Ein Paket sagt direkt, <i>was</i> sich geändert hat, und der Hörer bekommt genau die geänderten Zeilen.
+ * The sidebar, reconstructed from the packets: which objective is displayed, its title, the scores per entry and the
+ * teams that supply the visible text ({@link TeamZustand}). Replaces polling the sidebar every tick:
+ * a packet says directly <i>what</i> has changed, and the listener receives exactly the changed lines.
  *
- * <p>Regeln wie in Vanilla: Zeilen nach Punkten absteigend, bei Gleichstand nach Name (ohne Groß-/Kleinschreibung);
- * Einträge, deren Name mit {@code #} beginnt, sind versteckt; höchstens 15 Zeilen. Hat ein Punktestand einen eigenen
- * Anzeigetext, gilt der, sonst Präfix, Name und Suffix des Teams.
+ * <p>Rules as in vanilla: lines by score descending, on a tie by name (case-insensitive);
+ * entries whose name starts with {@code #} are hidden; at most 15 lines. If a score has its own
+ * display text, that applies, otherwise prefix, name and suffix of the team.
  *
- * <p>Reine Logik ohne Minecraft-Typen (testbar), nur auf dem Haupt-Thread. Die Texte sind ohne Farbcodes.
+ * <p>Pure logic without Minecraft types (testable), main thread only. The texts are without color codes.
  */
 public final class SeitenleisteZustand {
     public static final int MAX_ZEILEN = 15;
 
-    /** Was sich an der sichtbaren Seitenleiste geändert hat. */
+    /** What has changed in the visible sidebar. */
     public record Aenderung(String titelAlt, String titelNeu, List<String> alt, List<String> neu, List<Integer> geaenderteZeilen) {
     }
 
@@ -57,25 +57,25 @@ public final class SeitenleisteZustand {
         hoerer.clear();
     }
 
-    /** Titel der Seitenleiste (leer, wenn keine angezeigt wird). */
+    /** Title of the sidebar (empty if none is displayed). */
     public String titel() {
         return sichtbarerTitel;
     }
 
-    /** Die sichtbaren Zeilen, oben nach unten, ohne Farbcodes. */
+    /** The visible lines, top to bottom, without color codes. */
     public List<String> zeilen() {
         return zeilen;
     }
 
-    // ------------------------------------------------------------------ Eingaben
+    // ------------------------------------------------------------------ Inputs
 
-    /** Das Ziel, das in der Seitenleiste angezeigt wird; null oder leer = keines. */
+    /** The objective displayed in the sidebar; null or empty = none. */
     public void anzeigeZiel(String name) {
         anzeigeZiel = name == null || name.isEmpty() ? null : name;
         neuBerechnen();
     }
 
-    /** Ziel anlegen (0), entfernen (1) oder ändern (2). */
+    /** Create (0), remove (1) or change (2) an objective. */
     public void ziel(String name, String titelText, int methode) {
         if (methode == 1) {
             titel.remove(name);
@@ -90,7 +90,7 @@ public final class SeitenleisteZustand {
         neuBerechnen();
     }
 
-    /** Punktestand setzen; {@code anzeigeText} ist ein eigener Text des Eintrags oder null. */
+    /** Set a score; {@code anzeigeText} is the entry's own text or null. */
     public void punkte(String ziel, String eintrag, int wert, String anzeigeText) {
         ziele.computeIfAbsent(ziel, k -> new HashMap<>()).put(eintrag, new Eintrag(eintrag, wert,
                 anzeigeText == null ? null : Klartext.entfernen(anzeigeText)));
@@ -99,7 +99,7 @@ public final class SeitenleisteZustand {
         }
     }
 
-    /** Punktestand löschen, in einem Ziel oder (null) in allen. */
+    /** Delete a score, in one objective or (null) in all. */
     public void punkteLoeschen(String eintrag, String ziel) {
         boolean sichtbar = false;
         for (Map.Entry<String, Map<String, Eintrag>> e : ziele.entrySet()) {
@@ -112,7 +112,7 @@ public final class SeitenleisteZustand {
         }
     }
 
-    /** Die Teams haben sich für diese Mitglieder geändert: nur neu rechnen, wenn eines davon in der Seitenleiste steht. */
+    /** The teams have changed for these members: recompute only if one of them is in the sidebar. */
     public void teamGeaendert(Collection<String> betroffeneMitglieder) {
         if (anzeigeZiel == null || betroffeneMitglieder.isEmpty()) {
             return;
@@ -137,7 +137,7 @@ public final class SeitenleisteZustand {
         neuBerechnen();
     }
 
-    // ------------------------------------------------------------------ Berechnen
+    // ------------------------------------------------------------------ Computing
 
     private void neuBerechnen() {
         String neuerTitel = anzeigeZiel == null ? "" : titel.getOrDefault(anzeigeZiel, "");

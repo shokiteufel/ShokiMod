@@ -4,45 +4,45 @@ import com.shokiteufel.shokimod.verkehr.Einordnung;
 import net.minecraft.network.ConnectionProtocol;
 
 /**
- * Wann ein Paket bearbeitet wird: die Angaben, die zu jedem Ereignis des {@link PaketBus} gehören.
+ * When a packet is processed: the details that belong to every event of the {@link PaketBus}.
  *
- * @param laufendeNummer Zählt <b>jedes</b> Paket einer Verbindung ab 1, ein- und ausgehend, in allen Phasen (Handshake,
- *                       Login, Konfiguration, Spiel), in der Reihenfolge, in der der Bus es im Haupt-Thread liefert.
- *                       Die Nummer hängt nicht davon ab, wer abonniert hat. {@code VOR} und {@code NACH} desselben
- *                       Pakets tragen dieselbe Nummer; Teilpakete eines Bündels zählen einzeln. Jede neue Verbindung
- *                       beginnt wieder bei 1 (Beginn: das Handshake-Paket); ein Serverwechsel innerhalb derselben
- *                       Verbindung (Proxy) zählt weiter.
- * @param tick           Zähler der Client-Ticks seit Spielstart. Pakete mit gleichem Wert wurden im selben Tick
- *                       bearbeitet ("kamen zusammen an").
- * @param nanos          {@code System.nanoTime()} beim Abgriff (nur für Abstände, nie für die Uhrzeit)
- * @param phase          {@link PaketPhase#VOR} oder {@link PaketPhase#NACH}
- * @param richtung       {@link PaketRichtung#EINGEHEND} (vom Server) oder {@link PaketRichtung#AUSGEHEND} (zum Server)
- * @param protokoll      Verbindungsphase des Pakets (Handshake, Login, Konfiguration, Spiel, Status); {@code null}, wenn sie
- *                       sich nicht bestimmen liess. Dieselbe Paketklasse kann in mehreren Phasen vorkommen
- *                       (zum Beispiel KeepAlive), dann sagt dieses Feld, in welcher.
- * @param direkt         {@code true}: Das Spiel bearbeitet dieses Paket nicht im Haupt-Thread um den Bus herum, deshalb
- *                       liefert der Bus {@code VOR} und {@code NACH} unmittelbar nacheinander und der Spielzustand
- *                       dazwischen ist unverändert. Gilt für alle ausgehenden Pakete (geliefert, bevor das Spiel sie
- *                       abschickt) und für eingehende, die Vanilla schon im Netzwerk-Thread bearbeitet hat (ChunkBatch,
- *                       KeepAlive, Pong, Disconnect, Custom Payloads unbekannter Kanäle und weitere): Der Bus
- *                       reiht sie an der Stelle ihrer Ankunft in die Reihenfolge des Haupt-Threads ein, ihre
- *                       Bearbeitung durch das Spiel war aber zu dem Zeitpunkt schon geschehen.
- * @param einordnung     Gehört das Paket zum eigenen Spieler ({@code EIGEN}), zu anderen ({@code FREMD}), zu beiden
- *                       ({@code GEMISCHT}) oder zu keinem ({@code WELT})? Dazu die Basis (woraus sich das ergibt: Entity-ID,
- *                       UUID, Art des Pakets ...) und die gefundenen Subjekte ({@code ids}, {@code uuids}). Eingeordnet mit dem
- *                       Stand der eigenen ID und UUID, der in <b>Bus-Reihenfolge</b> gilt (siehe {@code PaketEinordner}).
- *                       Ausgehende Pakete sind immer {@code EIGEN}. {@code null}, wenn die Einordnung fehlschlug.
+ * @param laufendeNummer Counts <b>every</b> packet of a connection from 1, incoming and outgoing, in all phases (handshake,
+ *                       login, configuration, play), in the order in which the bus delivers it on the main thread.
+ *                       The number does not depend on who has subscribed. {@code VOR} and {@code NACH} of the same
+ *                       packet carry the same number; sub-packets of a bundle count individually. Every new connection
+ *                       starts at 1 again (start: the handshake packet); a server switch within the same
+ *                       connection (proxy) keeps counting.
+ * @param tick           Counter of client ticks since game start. Packets with the same value were processed in the
+ *                       same tick ("arrived together").
+ * @param nanos          {@code System.nanoTime()} at interception (only for intervals, never for the time of day)
+ * @param phase          {@link PaketPhase#VOR} or {@link PaketPhase#NACH}
+ * @param richtung       {@link PaketRichtung#EINGEHEND} (from the server) or {@link PaketRichtung#AUSGEHEND} (to the server)
+ * @param protokoll      Connection phase of the packet (handshake, login, configuration, play, status); {@code null} if it
+ *                       could not be determined. The same packet class can occur in several phases
+ *                       (for example KeepAlive), in which case this field says in which one.
+ * @param direkt         {@code true}: the game does not process this packet on the main thread around the bus, therefore
+ *                       the bus delivers {@code VOR} and {@code NACH} immediately one after the other and the game state
+ *                       in between is unchanged. Applies to all outgoing packets (delivered before the game sends
+ *                       them off) and to incoming ones that vanilla has already processed on the network thread (ChunkBatch,
+ *                       KeepAlive, Pong, Disconnect, custom payloads of unknown channels and others): the bus
+ *                       inserts them into the order of the main thread at the point of their arrival, but their
+ *                       processing by the game had already happened at that time.
+ * @param einordnung     Does the packet belong to the own player ({@code EIGEN}), to others ({@code FREMD}), to both
+ *                       ({@code GEMISCHT}) or to none ({@code WELT})? Plus the basis (what this follows from: entity ID,
+ *                       UUID, kind of packet ...) and the subjects found ({@code ids}, {@code uuids}). Classified with the
+ *                       state of own ID and UUID that applies in <b>bus order</b> (see {@code PaketEinordner}).
+ *                       Outgoing packets are always {@code EIGEN}. {@code null} if the classification failed.
  */
 public record PaketKopf(long laufendeNummer, long tick, long nanos, PaketPhase phase,
                         PaketRichtung richtung, ConnectionProtocol protokoll, boolean direkt, Einordnung einordnung) {
 
-    /** Kopf ohne Einordnung. */
+    /** Header without classification. */
     public PaketKopf(long laufendeNummer, long tick, long nanos, PaketPhase phase,
                      PaketRichtung richtung, ConnectionProtocol protokoll, boolean direkt) {
         this(laufendeNummer, tick, nanos, phase, richtung, protokoll, direkt, null);
     }
 
-    /** Kopf eines eingehenden Pakets der Spiel-Phase, das das Spiel im Haupt-Thread bearbeitet (der ursprüngliche Fall). */
+    /** Header of an incoming packet of the play phase that the game processes on the main thread (the original case). */
     public PaketKopf(long laufendeNummer, long tick, long nanos, PaketPhase phase) {
         this(laufendeNummer, tick, nanos, phase, PaketRichtung.EINGEHEND, ConnectionProtocol.PLAY, false, null);
     }

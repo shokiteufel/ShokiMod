@@ -8,12 +8,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Mobs in der Nähe, während des Spielens - mit denselben Reitern wie das
- * Auswahlfenster hinter /shoki.
+ * The mobs nearby, during play - with the same tabs as the
+ * selection window behind /shoki.
  *
- * Während des Spielens nimmt ein HUD keine Klicks entgegen, der Zeiger ist gefangen.
- * Sobald aber irgendein Fenster offen ist - Inventar, Truhe, Menü - ist der Zeiger
- * frei, und dann werden die Zeilen anklickbar. Der Kasten bleibt dabei im Vordergrund.
+ * During play a HUD takes no clicks, the pointer is captured.
+ * But as soon as any window is open - inventory, chest, menu - the pointer
+ * is free, and then the lines become clickable. The panel stays in the foreground.
  */
 public final class NearbyHud {
 
@@ -24,10 +24,10 @@ public final class NearbyHud {
     private static final int ACTIVE_COLOUR = HudColours.GREEN;
     private static final int ADDED_COLOUR = HudColours.GREEN;
 
-    /** Mehr Zeilen verdecken mehr Bild, als sie nützen */
+    /** More lines cover more of the picture than they are useful */
     private static final int MAX_ROWS = 8;
 
-    /** Dieselben Reiter wie im Auswahlfenster */
+    /** The same tabs as in the selection window */
     public enum Tab {
         NAMED("Named"),
         TYPED("Unnamed"),
@@ -46,7 +46,7 @@ public final class NearbyHud {
 
     private static Tab tab = Tab.NAMED;
 
-    /** Was in einer Zeile steht - für den Klick darauf */
+    /** What is in a line - for the click on it */
     private sealed interface Row {
         record Tabs() implements Row {
         }
@@ -61,13 +61,13 @@ public final class NearbyHud {
         }
     }
 
-    /** Zeile für Zeile, gleiche Reihenfolge wie im gebauten Kasten */
+    /** Line by line, same order as in the built panel */
     private static final List<Row> rows = new ArrayList<>();
 
     private NearbyHud() {
     }
 
-    /** Nach einem Klick stimmt der gepufferte Kasten nicht mehr */
+    /** After a click the buffered panel is no longer correct */
     private static void invalidate() {
         SafariHud.invalidate(SafariHud.Panel.NEARBY);
     }
@@ -117,7 +117,7 @@ public final class NearbyHud {
         int shown = Math.min(MAX_ROWS, entries.size());
         for (int i = 0; i < shown; i++) {
             NearbyMobs.Entry entry = entries.get(i);
-            // Was schon in der Liste steht, wird grün markiert statt doppelt aufgenommen
+            // What is already in the list is marked green instead of being added twice
             String prefix = entry.alreadyAdded() ? "§a✔ " : "";
             String label = prefix + entry.label()
                     + (entry.count() > 1 ? " §7x" + entry.count() : "");
@@ -155,9 +155,9 @@ public final class NearbyHud {
     }
 
     /**
-     * Klick auf eine Zeile.
+     * Click on a line.
      *
-     * @return true, wenn der Klick etwas bewirkt hat und nicht weitergereicht werden soll
+     * @return true if the click had an effect and should not be passed on
      */
     public static boolean click(int row) {
         if (row < 0 || row >= rows.size()) return false;
@@ -169,7 +169,7 @@ public final class NearbyHud {
                 return true;
             }
             case Row.Nearby nearby -> {
-                // Derselbe Klick nimmt auf und wieder heraus - das Häkchen zeigt an, was gilt
+                // The same click adds and removes again - the check mark shows what applies
                 NearbyMobs.Entry entry = nearby.entry();
                 List<CustomMob> targets = ModConfig.INSTANCE.mobVisuals.customTargets;
                 if (entry.alreadyAdded()) {
@@ -182,7 +182,7 @@ public final class NearbyHud {
                 return true;
             }
             case Row.Own own -> {
-                // Umschalten statt löschen: ein Fehlklick soll nicht Arbeit vernichten
+                // Toggle instead of delete: a misclick should not destroy work
                 own.mob().enabled = !own.mob().enabled;
                 ModConfig.INSTANCE.saveNow();
                 invalidate();

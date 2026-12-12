@@ -24,7 +24,7 @@ public final class VanguardGuildCall {
 
     /** Plus signs count for this long after the call */
     private static final long WINDOW_MILLIS = 30_000L;
-    private static final String TEXT = "Vanguard!!! write \"+\" if you want";
+    private static final String TEXT = "Vanguard!!! schreibt \"+\" wenn ihr wollt";
     /**
      * This long after your own portal find, a Vanguard shaft counts as your own.
      *

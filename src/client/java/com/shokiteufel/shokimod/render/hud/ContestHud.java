@@ -5,11 +5,11 @@ import com.shokiteufel.shokimod.scanner.SkyblockClock;
 import com.shokiteufel.shokimod.scanner.TabContest;
 
 /**
- * Der laufende Contest mit Punktestand und Restzeit.
+ * The running Contest with score and time left.
  *
- * Beides steht überall zur Verfügung: die Uhr rechnet sich aus dem Tageszyklus, der
- * Punktestand kommt aus dem gemerkten Stand. Die Tab-Liste führt ihn nur am Ort des
- * Contests - wäre sie die einzige Quelle, würde die Anzeige beim Weggehen verschwinden.
+ * Both are available everywhere: the clock is calculated from the day cycle, the
+ * score comes from the remembered state. The tab list only shows it at the location of the
+ * Contest - if it were the only source, the display would disappear when walking away.
  */
 public final class ContestHud {
 
@@ -25,16 +25,16 @@ public final class ContestHud {
         HudPanel panel = new HudPanel();
         if (!SkyblockClock.known() && ContestState.secondsRemaining() < 0) return panel;
 
-        // Fest, nicht aus der Zeile gelesen: das Panel führt genau diesen einen
-        // Contest. Wo Hypixel einen fremden nennt - im Garden Jacobs - soll hier
-        // weder der Name noch die Zahl wechseln
+        // Fixed, not read from the line: the panel tracks exactly this one
+        // Contest. Where Hypixel names a different one - in the Garden Jacob's - neither
+        // the name nor the number should change here
         panel.title(TabContest.HOST + "'s Contest", TITLE_COLOUR);
 
-        // Während der halben Minute dazwischen zählt die Uhr zum nächsten Start
+        // During the half minute in between, the clock counts down to the next start
         panel.pair(ContestState.running() ? "Ends In:" : "Starts In:",
                 ContestState.remaining(), LABEL_COLOUR, TIME_COLOUR);
 
-        // Ohne Bracket ist man noch unter der ersten Schwelle; die Menge steht trotzdem da
+        // Without a bracket you are still below the first threshold; the amount is shown anyway
         String bracket = ContestState.bracket();
         panel.pair(bracket.isEmpty() ? "Collected:" : bracket + ":",
                 String.valueOf(ContestState.amount()), LABEL_COLOUR, AMOUNT_COLOUR).boldValue();

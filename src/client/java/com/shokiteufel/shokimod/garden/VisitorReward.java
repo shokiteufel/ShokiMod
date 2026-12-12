@@ -9,14 +9,14 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Belohnungen der Besucher im Garden, vor denen "Visitor Reward Warning" warnt.
+ * The visitor rewards in the Garden that "Visitor Reward Warning" warns about.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorReward.kt}). Von dort stammt die Liste der Belohnungen (Namen und Kennungen der
- * Gegenstände, die ein Besucher geben kann) und die Vorauswahl: Overgrown Grass, Green Bandana, Dedication IV, Music Rune, Space Helmet,
- * Cultivating I, Replenish I, Copper Dye, Farming Exp Boost und Wild Strawberry Dye. Die Umsetzung ist eigene Arbeit: Java; SkyHanni
- * führt eine ziehbare Liste, hier hat jede Belohnung einen eigenen Schalter in der Einstellung ({@link #chosen}). Erkannt wird eine
- * Belohnung am Namen in der Beschreibung des Knopfes "Accept Offer" (ohne Farbcodes, Groß- und Kleinschreibung egal), nicht an einer
- * Kennung - die Mod kennt die Gegenstände des Fensters nur als Text.
+ * Source of the idea: SkyHanni (LGPL-2.1, {@code VisitorReward.kt}). The list of rewards (names and IDs of the
+ * items a visitor can give) and the preselection come from there: Overgrown Grass, Green Bandana, Dedication IV, Music Rune, Space Helmet,
+ * Cultivating I, Replenish I, Copper Dye, Farming Exp Boost and Wild Strawberry Dye. The implementation is our own work: Java; SkyHanni
+ * keeps a draggable list, here every reward has its own switch in the settings ({@link #chosen}). A reward is recognised
+ * by its name in the description of the "Accept Offer" button (without colour codes, case does not matter), not by an
+ * ID - the mod knows the items of the window only as text.
  */
 public enum VisitorReward {
     FLOWERING_BOUQUET(false, "Flowering Bouquet"),
@@ -65,17 +65,17 @@ public enum VisitorReward {
         this.names = List.copyOf(all);
     }
 
-    /** Der Name ohne Farbcodes, so wie er im Spiel steht ("Dedication IV") */
+    /** The name without colour codes, just as it appears in the game ("Dedication IV") */
     public String displayName() {
         return displayName;
     }
 
-    /** Ist die Belohnung in der Vorauswahl der Einstellung (SkyHannis Vorgabeliste)? */
+    /** Is the reward in the preselection of the settings (SkyHanni's default list)? */
     public boolean byDefault() {
         return byDefault;
     }
 
-    /** Hat der Spieler die Belohnung in der Einstellung gewählt? */
+    /** Has the player chosen the reward in the settings? */
     public boolean chosen(ModConfig.GardenRewardWarningCategory c) {
         return switch (this) {
             case FLOWERING_BOUQUET -> c.rewardFloweringBouquet;
@@ -118,10 +118,10 @@ public enum VisitorReward {
         return displayName;
     }
 
-    /** Ein Name, wie er verglichen wird: ohne Farbcodes und ein Herz (oder ein anderes Symbol) am Ende, kleingeschrieben, mit geraden Hochkommas */
+    /** A name the way it is compared: without colour codes and a heart (or another symbol) at the end, lower-cased, with straight apostrophes */
     static String normalize(String name) {
         if (name == null) return "";
-        // Ein Herz hinten (in jeder Schreibweise, siehe VisitorOffer.stripMarker) gehört nicht zum Namen
+        // A heart at the end (in any spelling, see VisitorOffer.stripMarker) is not part of the name
         String text = VisitorOffer.stripMarker(name.replaceAll("§.", "").trim());
         return text.replace('\u2019', '\'').toLowerCase(Locale.ROOT);
     }
@@ -134,7 +134,7 @@ public enum VisitorReward {
         }
     }
 
-    /** Die Belohnung zu einem Namen aus der Beschreibung ("Dedication IV"), oder null, wenn er keine der bekannten ist */
+    /** The reward for a name from the description ("Dedication IV"), or null if it is none of the known ones */
     public static VisitorReward byName(String name) {
         return BY_NAME.get(normalize(name));
     }

@@ -11,23 +11,23 @@ import java.text.NumberFormat;
 import java.util.Locale;
 
 /**
- * Der Kasten zum Köder: Bild, Anzahl und Name - oder "No Bait", wenn im letzten Platz der Leiste keiner liegt.
+ * The panel for the bait: image, count and name - or "No Bait" if there is none in the last slot of the hotbar.
  *
- * Herkunft der Idee: SkyHanni ("Fishing Bait Display"). Er steht nur da, solange man eine Angel hält; im HUD-Editor ({@code /shoki hud}) immer,
- * mit einem Beispiel, damit er sich setzen lässt.
+ * Origin of the idea: SkyHanni ("Fishing Bait Display"). It is only there while you are holding a fishing rod; in the HUD editor ({@code /shoki hud}) always,
+ * with an example, so that it can be positioned.
  */
 public final class FishingBaitHud {
 
     private FishingBaitHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.fishing.baitDisplay.enabled) return false;
         return FishingBaitDisplay.holdingRod() || HudEditorScreen.isOpen();
     }
 
-    /** "1,234x" in Aqua, dahinter der Name des Köders in seinen Farben */
+    /** "1,234x" in aqua, followed by the name of the bait in its colors */
     static String label(int amount, String name) {
         return "§b" + NumberFormat.getIntegerInstance(Locale.US).format(amount) + "x §r" + name;
     }
@@ -35,7 +35,7 @@ public final class FishingBaitHud {
     public static HudPanel build() {
         HudPanel panel = new HudPanel();
         FishingBaitDisplay.Bait bait = FishingBaitDisplay.current();
-        // Im Editor ohne Angel in der Hand steht ein Beispiel da
+        // In the editor without a fishing rod in hand there is an example
         if (bait == null && !FishingBaitDisplay.holdingRod() && HudEditorScreen.isOpen()) {
             bait = new FishingBaitDisplay.Bait(new ItemStack(Items.COD), 49, "§fCommon Bait");
         }

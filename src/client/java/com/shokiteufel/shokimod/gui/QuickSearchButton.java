@@ -16,10 +16,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Inventory > Quick search: ein Knopf über dem Fenster des Basars oder des Auktionshauses (siehe {@link QuickSearch}). Mit Namen trägt er das Bild des Gegenstands (kennt die Liste
- * ihn nicht, den ersten Buchstaben); ohne Namen ist er ein "+", das einen neuen anlegt. Linksklick sucht, Rechtsklick ändert oder löscht.
+ * Inventory > Quick search: a button above the window of the Bazaar or the Auction House (see {@link QuickSearch}). With a name it carries the picture of the item (if the list
+ * does not know it, the first letter); without a name it is a "+" that creates a new one. Left click searches, right click edits or deletes.
  *
- * <p>Alles, was gezeichnet wird, steht beim Bau fertig in Feldern (Bild, Zeichen, Lage, Hinweis) - im Zeichenaufruf wird nichts gebaut.
+ * <p>Everything that is drawn is stored ready in fields at construction (picture, glyph, position, hint) - nothing is built in the draw call.
  */
 public class QuickSearchButton extends AbstractWidget {
 
@@ -33,14 +33,14 @@ public class QuickSearchButton extends AbstractWidget {
     private static final Component ADD_HINT = Component.literal("Add a quick search").withStyle(ChatFormatting.GREEN)
             .append(Component.literal("\nClick: choose an item name").withStyle(ChatFormatting.GRAY));
 
-    /** Das Bild des Gegenstands, oder null (dann steht {@link #glyph} da) */
+    /** The picture of the item, or null (then {@link #glyph} is shown) */
     private final ItemStack icon;
-    /** Das Zeichen auf dem Knopf ohne Bild: das "+" oder der erste Buchstabe */
+    /** The glyph on the button without a picture: the "+" or the first letter */
     private final Component glyph;
     private final int glyphX;
     private final int glyphY;
     private final int glyphColour;
-    /** Was ein Linksklick tut; null beim "+": Dort ändern beide Tasten */
+    /** What a left click does; null for the "+": There both mouse buttons edit */
     private final Runnable onSearch;
     private final Runnable onEdit;
 
@@ -52,11 +52,11 @@ public class QuickSearchButton extends AbstractWidget {
         this.onSearch = onSearch;
         this.onEdit = onEdit;
         this.glyphX = (QuickSearchRules.SIZE - Minecraft.getInstance().font.width(glyph)) / 2;
-        // Die Schrift ist acht Punkte hoch; ein Punkt tiefer sieht in der Mitte besser aus
+        // The font is eight points high; one point lower looks better in the middle
         this.glyphY = (QuickSearchRules.SIZE - 8) / 2 + 1;
     }
 
-    /** Ein Knopf mit einem gespeicherten Namen */
+    /** A button with a saved name */
     public static QuickSearchButton filled(int x, int y, String name, ItemStack icon, Runnable onSearch, Runnable onEdit) {
         QuickSearchButton button = new QuickSearchButton(x, y, Component.literal(name), icon,
                 Component.literal(QuickSearchRules.letterOf(name)), LETTER_COLOUR, onSearch, onEdit);
@@ -66,16 +66,16 @@ public class QuickSearchButton extends AbstractWidget {
         return button;
     }
 
-    /** Der Knopf ohne Namen: ein "+", das einen neuen anlegt */
+    /** The button without a name: a "+" that creates a new one */
     public static QuickSearchButton empty(int x, int y, Runnable onEdit) {
         QuickSearchButton button = new QuickSearchButton(x, y, Component.literal("Add a quick search"), null, PLUS, PLUS_COLOUR, null, onEdit);
         button.setTooltip(Tooltip.create(ADD_HINT));
         return button;
     }
 
-    // ------------------------------------------------------------------ Klick
+    // ------------------------------------------------------------------ Click
 
-    /** Links und rechts sind Klicks dieses Knopfes (der Standard nimmt nur links) */
+    /** Left and right are clicks of this button (the default only takes left) */
     @Override
     protected boolean isValidClickButton(MouseButtonInfo info) {
         return MouseButtons.isLeft(info.button()) || MouseButtons.isRight(info.button());
@@ -87,7 +87,7 @@ public class QuickSearchButton extends AbstractWidget {
         else onSearch.run();
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {

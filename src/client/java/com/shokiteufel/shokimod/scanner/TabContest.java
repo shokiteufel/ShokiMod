@@ -5,38 +5,38 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Miries Contest aus der Tab-Liste.
+ * Miria's contest from the tab list.
  *
- * Gruppiert wird hier nichts: die Tab-Liste kommt ungeordnet an, im Mitschnitt lagen
- * Kopfzeile und Inhalt sechs Plätze auseinander. Jede Zeile muss sich also an ihrer
- * eigenen Form erkennen lassen, nicht an ihrer Nachbarschaft.
+ * Nothing is grouped here: the tab list arrives unordered, in the recording the
+ * header line and the content were six places apart. So each line has to be recognizable by its
+ * own shape, not by its neighborhood.
  *
- * Hypixel schreibt in dieselben Zeilen auch fremde Contests - im Garden steht dort
- * Jacobs. Der trägt eigene Zahlen und eine eigene Restzeit; übernommen wird deshalb
- * nur, was den hier erwarteten Ausrichter nennt.
+ * Hypixel also writes other contests into the same lines - in the Garden that is
+ * Jacob's. It carries its own numbers and its own remaining time; therefore only
+ * what names the host expected here is taken over.
  */
 public final class TabContest {
 
     private static final java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("§.");
 
-    /** Wessen Contest dieses Panel führt. Alles andere wird überlesen */
+    /** Whose contest this panel carries. Everything else is ignored */
     public static final String HOST = "Miria";
 
     private static final Pattern HEADER = Pattern.compile("(?<who>[A-Za-z]+)'s Contest:");
     /**
-     * Dieselbe Überschrift in der Seitenleiste - dort mit der Restzeit dahinter.
-     * Das ist Hypixels eigene Angabe und damit die einzige verlässliche Quelle dafür.
+     * The same heading in the sidebar - there with the remaining time behind it.
+     * This is Hypixel's own figure and thus the only reliable source for it.
      */
     private static final Pattern SIDEBAR_HEADER =
             Pattern.compile("(?<who>[A-Za-z]+)'s Contest\\s+(?<time>[\\dhms ]+)");
-    /** Vor dem ersten Bracket zeigt Hypixel nur die gesammelte Menge */
+    /** Before the first bracket Hypixel only shows the collected amount */
     private static final Pattern COLLECTED = Pattern.compile("Collected (?<amount>[\\d,.]+)");
-    /** Sobald man in einem Bracket ist: "UNCOMMON with 362" */
+    /** As soon as you are in a bracket: "UNCOMMON with 362" */
     private static final Pattern BRACKET = Pattern.compile("(?<bracket>[A-Z]{4,}) with (?<amount>[\\d,.]+)");
-    /** Und was das nächste kostet: "Rare requires +638" */
+    /** And what the next one costs: "Rare requires +638" */
     private static final Pattern NEXT = Pattern.compile("(?<next>[A-Za-z]+) requires \\+(?<needed>[\\d,.]+)");
 
-    /** So lange gilt die zuletzt gelesene Restzeit weiter, auch ohne neuen Treffer */
+    /** This long the last read remaining time stays valid, even without a new match */
     private static final long TIME_STICKY_MILLIS = 5000L;
 
     private static boolean active = false;
@@ -54,12 +54,12 @@ public final class TabContest {
         return active;
     }
 
-    /** Das erreichte Bracket, leer solange man in keinem ist */
+    /** The reached bracket, empty as long as you are in none */
     public static String bracket() {
         return bracket;
     }
 
-    /** Die eigene Menge - aus der Bracket-Zeile, sonst aus "Collected" */
+    /** Your own amount - from the bracket line, otherwise from "Collected" */
     public static String amount() {
         return amount;
     }
@@ -73,13 +73,13 @@ public final class TabContest {
     }
 
     /**
-     * Restzeit, wie Hypixel sie in der Seitenleiste schreibt ("0m35s"). Leer wenn unbekannt.
+     * Remaining time as Hypixel writes it in the sidebar ("0m35s"). Empty if unknown.
      *
-     * Der Wert hält einige Sekunden nach: Hypixel schreibt die Seitenleiste laufend neu,
-     * dabei fehlt die Zeile immer wieder für einen Moment. Würde sie dann sofort als
-     * unbekannt gelten, schaltete die Uhr ständig zwischen dieser Angabe und der
-     * eigenen Rechnung hin und her - und weil beide leicht auseinanderliegen, zappelt
-     * die Anzeige.
+     * The value holds for a few seconds: Hypixel rewrites the sidebar continuously,
+     * and the line is repeatedly missing for a moment. If it then immediately counted as
+     * unknown, the clock would constantly switch back and forth between this figure and its
+     * own calculation - and because the two differ slightly, the display
+     * jitters.
      */
     public static String time() {
         return System.currentTimeMillis() - timeSeenAt < TIME_STICKY_MILLIS ? time : "";
@@ -96,8 +96,8 @@ public final class TabContest {
     }
 
     /**
-     * Die Seitenleiste führt denselben Contest, aber mit Restzeit - und in
-     * Anzeigereihenfolge, anders als die Tab-Liste.
+     * The sidebar carries the same contest, but with remaining time - and in
+     * display order, unlike the tab list.
      */
     public static void processSidebar(List<String> lines) {
         for (String raw : lines) {
@@ -109,8 +109,8 @@ public final class TabContest {
                 return;
             }
         }
-        // Kein Treffer heißt nicht "weg" - die Zeile kann einen Moment fehlen.
-        // Der Wert altert von selbst aus, siehe time()
+        // No match does not mean "gone" - the line can be missing for a moment.
+        // The value ages out on its own, see time()
     }
 
     public static void processTabList(List<String> lines) {
@@ -126,8 +126,8 @@ public final class TabContest {
 
             Matcher header = HEADER.matcher(line);
             if (header.matches()) {
-                // Ein fremder Ausrichter macht die ganze Liste unbrauchbar: die Zahlen
-                // darunter gehören dann zu seinem Contest, nicht zu unserem
+                // A foreign host makes the whole list unusable: the numbers
+                // below it then belong to its contest, not to ours
                 if (!HOST.equalsIgnoreCase(header.group("who"))) {
                     foundHeader = false;
                     break;
@@ -157,7 +157,7 @@ public final class TabContest {
         }
 
         active = foundHeader;
-        // Ohne Kopfzeile läuft kein Contest; dann gehören auch die Zahlen nicht hierher
+        // Without a header line no contest is running; then the numbers do not belong here either
         bracket = foundHeader ? foundBracket : "";
         amount = foundHeader ? foundAmount : "";
         next = foundHeader ? foundNext : "";

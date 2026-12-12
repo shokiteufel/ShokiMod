@@ -18,67 +18,67 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Das Einstellungsfenster mit Reitern, die nicht in der Liste stehen.
+ * The settings window with tabs that are not in the list.
  *
- * "Mob Visuals" ist vollständig vorhanden und änderbar, taucht links aber nicht
- * auf. Sichtbar wird er erst, wenn im Suchfeld genau das Codewort steht - dann und
- * nur dann gelten alle seine Einstellungen als Suchtreffer. Beim Codewort zählt
- * Groß- und Kleinschreibung.
+ * "Mob Visuals" is fully present and editable, but does not appear
+ * on the left. It only becomes visible when exactly the code word is in the search field - then and
+ * only then do all of its settings count as search matches. For the code word
+ * upper and lower case matter.
  *
- * "ikohS" (ShokiMods eigene Funktionen: Funny Map, The Mist, Stern-Mobs) ist ebenso verborgen und geht mit demselben Codewort auf.
+ * "ikohS" (ShokiMod's own features: Funny Map, The Mist, star mobs) is hidden as well and opens with the same code word.
  *
- * "Bug hunt" (die Werkzeuge zum Fehlersuchen) ist ebenso verborgen und kommt bei der
- * Suche nach "bug" - ohne Rücksicht auf Groß und Klein, denn es ist kein Geheimnis,
- * nur nichts, was man im Alltag braucht.
+ * "Bug hunt" (the tools for troubleshooting) is hidden as well and comes up when
+ * searching for "bug" - regardless of upper and lower case, because it is no secret,
+ * just nothing you need in everyday use.
  *
- * MoulConfig sucht selbst in Kleinbuchstaben, deshalb wird der Rohtext des Suchfelds
- * gelesen und nicht der Suchbegriff, den die Suchfunktion bekommt.
+ * MoulConfig itself searches in lower case, therefore the raw text of the search field
+ * is read and not the search term that the search function receives.
  */
 public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
 
     /**
-     * Der SHA-256 des Codeworts, nicht das Codewort selbst.
+     * The SHA-256 of the code word, not the code word itself.
      *
-     * Wer den Quelltext oder die Jar liest, findet hier nur den Hash - und aus dem
-     * lässt sich das Wort nicht zurückrechnen. Geprüft wird, indem die Eingabe
-     * gehasht und mit diesem Wert verglichen wird.
+     * Whoever reads the source code or the jar only finds the hash here - and from it
+     * the word cannot be computed back. The check is done by hashing the input
+     * and comparing it with this value.
      */
     private static final String SECRET_SHA256 = "a1fff415837736c26b3f69c1c49ef08667ebc0226cbcb3e24295b986b6d12916";
 
-    /** Das Suchwort der Fehlersuche */
+    /** The search word for troubleshooting */
     private static final String BUG_WORD = "bug";
 
-    /** Das Suchwort der Protokolle: Der Reiter "Logs" - und mit ihm der Reiter der Fehlersuche, denn auch der schreibt ins Log */
+    /** The search word for the logs: The "Logs" tab - and with it the troubleshooting tab, because that one writes to the log too */
     private static final String LOG_WORD = "log";
 
     /**
-     * Ein verborgener Reiter: sein Feld in {@link ModConfig} und die Frage, ob das Suchfeld
-     * ihn gerade freigibt.
+     * A hidden tab: its field in {@link ModConfig} and the question whether the search field
+     * currently unlocks it.
      *
-     * MoulConfig führt Kategorien unter {@code Field.toString()}. Derselbe Aufruf
-     * hier liefert denselben Schlüssel - und wirft, sobald das Feld umbenannt wird.
-     * Dann bleibt der Reiter verborgen statt still wieder aufzutauchen.
+     * MoulConfig keeps categories under {@code Field.toString()}. The same call
+     * here returns the same key - and throws as soon as the field is renamed.
+     * Then the tab stays hidden instead of silently showing up again.
      */
     private record Hidden(String id, Predicate<String> unlockedBy) {
     }
 
     private static final List<Hidden> HIDDEN = List.of(
             hidden("mobVisuals", ShokiConfigEditor::isSecret),
-            // ikohS (ShokiMods eigene Funktionen) ist ebenso verborgen und geht mit demselben Codewort auf
+            // ikohS (ShokiMod's own features) is hidden as well and opens with the same code word
             hidden("ikohS", ShokiConfigEditor::isSecret),
             hidden("bugHunt", typed -> BUG_WORD.equalsIgnoreCase(typed.trim()) || LOG_WORD.equalsIgnoreCase(typed.trim())),
             hidden("logs", typed -> LOG_WORD.equalsIgnoreCase(typed.trim())));
 
     /**
-     * Das Codewort-Ergebnis des letzten Suchtexts. Das Menü fragt je Bild an gut zwanzig Stellen, ob ein verborgener Reiter offen ist; jedes Mal SHA-256 zu rechnen
-     * (mit 32 Formatierungen für den Hex-Text) war der teuerste Teil davon. Der Text ändert sich nur beim Tippen.
+     * The code word result of the last search text. The menu asks at well over twenty places per frame whether a hidden tab is open; computing SHA-256 each time
+     * (with 32 formattings for the hex text) was the most expensive part of it. The text only changes while typing.
      */
     private record SecretCheck(String text, boolean match) {
     }
 
     private static volatile SecretCheck lastSecret = new SecretCheck(null, false);
 
-    /** Steht im Suchfeld das Codewort? Das Ergebnis wird für denselben Text gemerkt */
+    /** Is the code word in the search field? The result is remembered for the same text */
     static boolean isSecret(String typed) {
         SecretCheck last = lastSecret;
         if (typed.equals(last.text())) return last.match();
@@ -87,25 +87,25 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         return match;
     }
 
-    /** MoulConfigs Liste der Einträge, die gerade zu sehen sind (privat). Null, wenn sie anders heißt: dann bleiben die Einträge der Liste von 26.3 stehen */
+    /** MoulConfig's list of the entries that are currently visible (private). Null if it is named differently: then the 26.3 entries of the list remain */
     private static final Field VISIBLE_OPTIONS = findVisibleOptions();
 
-    /** Stand des 26.3-Schalters beim letzten Aufbau der Einträge: ändert er sich, werden sie neu aufgebaut */
+    /** State of the 26.3 switch at the last build of the entries: if it changes, they are rebuilt */
     private boolean appliedUpdate263 = true;
 
-    /** Ist der Konstruktor durch? Davor ruft die Oberklasse {@link #updateSearchResults(boolean)} schon, mitten im Aufbau ihrer Tabellen */
+    /** Is the constructor finished? Before that the superclass already calls {@link #updateSearchResults(boolean)}, in the middle of building its tables */
     private boolean constructed = false;
 
-    /** Der Rohtext des Suchfelds. Null, wenn MoulConfig ihn nicht mehr so ablegt */
+    /** The raw text of the search field. Null if MoulConfig no longer stores it this way */
     private final GetSetter<String> searchText;
 
-    /** So lange muss der Suchtext unverändert stehen, bevor er auf die Platte geschrieben wird */
+    /** How long the search text has to stay unchanged before it is written to disk */
     private static final long SEARCH_SAVE_DELAY_MS = 600L;
 
-    /** Der Reiter, der zuletzt gespeichert wurde - damit nur bei einem Wechsel geschrieben wird */
+    /** The tab that was saved last - so that writing happens only on a change */
     private String lastSaved;
 
-    /** Der Suchtext, der zuletzt gespeichert wurde, der, der gerade tippend wartet, und seit wann */
+    /** The search text that was saved last, the one currently waiting while typing, and since when */
     private String savedSearch = "";
     private String waitingSearch = "";
     private long waitingSince = 0L;
@@ -121,18 +121,18 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         this.lastSaved = getSelectedCategory();
         this.savedSearch = typed();
         this.waitingSearch = savedSearch;
-        // Die Oberklasse hat die Einträge schon einmal aufgebaut, aber vor diesem Konstruktor und womöglich vor ihren Nachschlagetabellen: noch einmal
+        // The superclass has already built the entries once, but before this constructor and possibly before its lookup tables: once more
         this.constructed = true;
         this.appliedUpdate263 = FeatureGate.update263();
         hideUpdate263Options();
     }
 
     /**
-     * Mit dem 26.3-Schalter aus: die einzelnen Einträge von 26.3 (in Reitern, die auch Älteres enthalten) nehmen wir aus der Liste der sichtbaren.
+     * With the 26.3 switch off: we take the individual 26.3 entries (in tabs that also contain older things) out of the list of visible ones.
      *
-     * MoulConfig fragt bei leerem Suchfeld gar nicht erst, welche Einträge passen: Es nimmt alle. Darum setzt der Suchfilter hier nicht an, sondern das
-     * Ergebnis: Aus MoulConfigs Menge der sichtbaren Einträge fallen die heraus, die {@link Update263Scope} nennt. Ganze Reiter nimmt
-     * {@link #getCurrentlyVisibleCategories()} heraus. Die Einstellungen selbst bleiben unberührt.
+     * With an empty search field MoulConfig does not even ask which entries match: It takes all of them. So the search filter does not apply here, but the
+     * result does: From MoulConfig's set of visible entries, those named by {@link Update263Scope} drop out. Whole tabs are removed by
+     * {@link #getCurrentlyVisibleCategories()}. The settings themselves stay untouched.
      */
     @Override
     public void updateSearchResults(boolean reset) {
@@ -148,7 +148,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
             if (visible == null) return;
             visible.removeAll(Update263Scope.optionsToHide(getAllOptions(), this::getOptionFromField));
         } catch (ReflectiveOperationException | RuntimeException e) {
-            // Mitten im Aufbau der Oberklasse fehlen die Nachschlagetabellen noch; der Konstruktor ruft es danach noch einmal. Danach ist es ein echter Fehler
+            // In the middle of the superclass's construction the lookup tables are still missing; the constructor calls it again afterwards. After that it is a real error
             if (constructed) ShokiMod.LOGGER.warn("Could not hide the 26.3 entries of the settings.", e);
         }
     }
@@ -165,8 +165,8 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     }
 
     /**
-     * Jedes Bild: Hat der 26.3-Schalter gewechselt, werden die Einträge neu aufgebaut - sonst ginge das Ausblenden (und Zurückholen) erst beim nächsten Tippen
-     * in der Suche.
+     * Every frame: If the 26.3 switch has changed, the entries are rebuilt - otherwise hiding (and bringing back) would only happen at the next typing
+     * in the search.
      */
     void refreshForUpdate263() {
         boolean on = FeatureGate.update263();
@@ -176,12 +176,12 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     }
 
     /**
-     * Das Fenster so aufschlagen, wie es beim letzten Mal war: erst der Suchtext, dann der Reiter.
+     * Open the window the way it was last time: first the search text, then the tab.
      *
-     * Die Reihenfolge zählt. Die verborgenen Reiter (Mob Visuals, ikohS, Bug hunt, Logs) sind nur zu sehen, solange das
-     * Suchfeld ihr Wort enthält - der Text muss also im Feld stehen, bevor der Reiter gewählt wird. Ein
-     * verborgener Reiter kommt nur zurück, wenn er dann auch offen ist; sonst wäre der gemerkte ein leerer.
-     * Ist die Kennung unbekannt (der Reiter wurde umbenannt oder entfernt), bleibt es beim ersten.
+     * The order matters. The hidden tabs (Mob Visuals, ikohS, Bug hunt, Logs) are only visible as long as the
+     * search field contains their word - so the text has to be in the field before the tab is chosen. A
+     * hidden tab only comes back if it is then also open; otherwise the remembered one would be an empty one.
+     * If the identifier is unknown (the tab was renamed or removed), it stays at the first one.
      */
     public void restoreLast() {
         restoreSearch();
@@ -192,7 +192,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         String text = ModConfig.INSTANCE.lastSearch;
         if (searchText != null && text != null && !text.isEmpty()) {
             try {
-                // Erst der Rohtext, den auch die verborgenen Reiter lesen, dann die Suche, die die Liste filtert
+                // First the raw text, which the hidden tabs read too, then the search that filters the list
                 searchText.set(text);
                 search(text);
             } catch (RuntimeException e) {
@@ -208,7 +208,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         if (id != null && !id.isBlank()) {
             try {
                 ProcessedCategory category = getAllCategories().get(id);
-                // Ein Reiter von 26.3 kommt nicht zurück, solange der Schalter aus ist (er steht dann nicht in der Liste)
+                // A 26.3 tab does not come back as long as the switch is off (it is then not in the list)
                 if (category != null && !Update263Scope.categoryHidden(category.getIdentifier(), category.getParentCategoryId())) {
                     Hidden hidden = hiddenOf(category);
                     if (hidden == null || unlocked(hidden)) setSelectedCategory(category);
@@ -221,11 +221,11 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     }
 
     /**
-     * Jedes Bild: Hat sich der Reiter geändert, wird er gemerkt.
+     * Every frame: If the tab has changed, it is remembered.
      *
-     * Gemerkt wird beim Wechseln und nicht erst beim Schließen: Das Fenster hat mehrere Wege zu (Esc, ein Klick
-     * daneben, ModMenu, der HUD-Editor), und ein Weg, der den Merker übergeht, würde den Reiter still vergessen.
-     * Ein Vergleich je Bild kostet nichts; geschrieben wird nur beim Wechsel.
+     * It is remembered on switching and not only on closing: The window has several ways to close (Esc, a click
+     * beside it, ModMenu, the HUD editor), and a way that bypasses the marker would silently forget the tab.
+     * One comparison per frame costs nothing; writing happens only on a switch.
      */
     @Override
     public void render() {
@@ -239,8 +239,8 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         String now = getSelectedCategory();
         if (now == null || now.equals(lastSaved)) return;
         lastSaved = now;
-        // Auch ein verborgener Reiter wird gemerkt: Er ist nur offen, solange das Suchfeld sein Wort enthält, und
-        // das wird mitgemerkt. Fehlt das Wort beim nächsten Mal, kommt er nicht zurück (siehe restoreTab)
+        // A hidden tab is remembered too: It is only open as long as the search field contains its word, and
+        // that is remembered as well. If the word is missing next time, it does not come back (see restoreTab)
         ModConfig.INSTANCE.lastTab = now;
         ModConfig.INSTANCE.lastSearch = typed();
         savedSearch = typed();
@@ -249,17 +249,17 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     }
 
     /**
-     * Jedes Bild: Hat sich der Suchtext geändert, wird er gemerkt.
+     * Every frame: If the search text has changed, it is remembered.
      *
-     * Im Speicher gleich - dann findet ihn ein Fenster, das sofort wieder aufgemacht wird -, auf die Platte erst,
-     * wenn er eine Weile unverändert steht. Sonst würde jeder Buchstabe die ganze Einstellungsdatei neu schreiben.
-     * Ein Wechsel des Reiters schreibt ihn ohnehin mit (rememberTab).
+     * In memory right away - then a window that is reopened immediately finds it -, to disk only
+     * once it has stayed unchanged for a while. Otherwise every letter would rewrite the whole settings file.
+     * A change of tab writes it along anyway (rememberTab).
      */
     void rememberSearch() {
         if (searchText == null) return;
         String now = typed();
         if (now.equals(savedSearch)) {
-            // Auch ein Tippen, das wieder auf den gespeicherten Text zurückführt, zählt
+            // Typing that leads back to the saved text counts too
             waitingSearch = now;
             ModConfig.INSTANCE.lastSearch = now;
             return;
@@ -276,7 +276,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         }
     }
 
-    /** Der Rohtext des Suchfelds, nie null */
+    /** The raw text of the search field, never null */
     private String typed() {
         if (searchText == null) return "";
         String typed = searchText.get();
@@ -287,7 +287,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     public LinkedHashMap<String, ProcessedCategory> getCurrentlyVisibleCategories() {
         LinkedHashMap<String, ProcessedCategory> visible = super.getCurrentlyVisibleCategories();
         visible.entrySet().removeIf(entry -> {
-            // Mit dem 26.3-Schalter aus: die Reiter von 26.3 (und ihre Unter-Reiter) fehlen, das Menü sieht aus wie vor 2.4.10
+            // With the 26.3 switch off: the 26.3 tabs (and their sub-tabs) are missing, the menu looks as it did before 2.4.10
             ProcessedCategory category = entry.getValue();
             if (Update263Scope.categoryHidden(category.getIdentifier(), category.getParentCategoryId())) return true;
             Hidden hidden = hiddenOf(category);
@@ -296,7 +296,7 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
         return visible;
     }
 
-    /** Zu welchem verborgenen Reiter gehört das? Der Reiter selbst und jeder Unterreiter darunter */
+    /** Which hidden tab does this belong to? The tab itself and every sub-tab below it */
     private static Hidden hiddenOf(ProcessedCategory category) {
         if (category == null) return null;
         for (Hidden hidden : HIDDEN) {
@@ -338,12 +338,12 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
     }
 
     /**
-     * Gleich die richtige Ecke aufschlagen.
+     * Open the right corner right away.
      *
-     * Zwei Schritte, denn eines allein genügt nicht: Die Suche blendet aus, was nicht
-     * passt, lässt aber die zuletzt gewählte Kategorie stehen - und die ist beim
-     * Öffnen die erste. Deshalb wird zusätzlich die Kategorie ausgewählt, deren
-     * Anzeigename gesucht wurde.
+     * Two steps, because one alone is not enough: The search hides what does not
+     * match, but leaves the category chosen last in place - and on
+     * opening that is the first one. Therefore the category whose
+     * display name was searched for is selected in addition.
      */
     public void preset(String text) {
         if (text == null || text.isBlank()) return;
@@ -357,14 +357,14 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
                     return;
                 }
             }
-            // Kein genauer Treffer: dann wenigstens die erste der gefilterten Liste (ein ausgeblendeter Reiter von 26.3 zählt nicht)
+            // No exact match: then at least the first one of the filtered list (a hidden 26.3 tab does not count)
             for (ProcessedCategory kategorie : getCurrentlySearchedCategories().values()) {
                 if (Update263Scope.categoryHidden(kategorie.getIdentifier(), kategorie.getParentCategoryId())) continue;
                 setSelectedCategory(kategorie);
                 return;
             }
         } catch (RuntimeException e) {
-            // Die Suche ist Beiwerk - ein Fenster ohne Vorauswahl ist besser als keines
+            // The search is a side matter - a window without a preselection is better than none
             ShokiMod.LOGGER.warn("Could not preselect config category '{}'", text, e);
         }
     }
@@ -376,8 +376,8 @@ public class ShokiConfigEditor extends MoulConfigEditor<ModConfig> {
             field.setAccessible(true);
             return (GetSetter<String>) field.get(this);
         } catch (ReflectiveOperationException | RuntimeException e) {
-            // Ohne den Rohtext lässt sich das Codewort nicht prüfen. Dann bleibt der
-            // Reiter verborgen - lieber unerreichbar als versehentlich sichtbar
+            // Without the raw text the code word cannot be checked. Then the
+            // tab stays hidden - better unreachable than accidentally visible
             ShokiMod.LOGGER.warn("MoulConfig search field not readable, hidden category stays hidden.", e);
             return null;
         }

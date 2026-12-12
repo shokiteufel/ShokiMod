@@ -20,32 +20,32 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.network.protocol.game.ClientboundTabListPacket;
 
 /**
- * Das Fundament für Funktionen aus Paketen: baut aus dem Strom des {@link PaketBus} den Zustand nach, den ShokiMod heute
- * durch Abtasten holt (Seitenleiste, Tab-Liste, Teams), und liefert Chat, Aktionsleiste und Weltwechsel als Ereignisse.
+ * The foundation for features based on packets: reconstructs from the stream of the {@link PaketBus} the state that ShokiMod today
+ * obtains by polling (sidebar, tab list, teams), and delivers chat, action bar and world changes as events.
  *
- * <p>Alle Spiegel hängen an der Phase {@code VOR}: Sie bilden den Zustand <i>einschließlich</i> des gerade eintreffenden
- * Pakets ab, unabhängig vom Spielzustand. Der Zustand wird zurückgesetzt, wo auch Vanilla seine Welt neu anlegt
- * (Login, Respawn in eine andere Dimension, Trennen).
+ * <p>All mirrors hang on the {@code VOR} phase: they represent the state <i>including</i> the packet that is just
+ * arriving, independent of the game state. The state is reset where vanilla also creates its world anew
+ * (login, respawn into another dimension, disconnect).
  *
- * <p>Nur auf dem Haupt-Thread benutzen. Fehler eines Hörers fangen der Bus beziehungsweise die Aufrufe hier ab, sie
- * stören weder das Spiel noch andere Hörer.
+ * <p>Use only on the main thread. Errors of a listener are caught by the bus or by the calls here, they
+ * disturb neither the game nor other listeners.
  */
 public final class PaketZustaende {
 
     @FunctionalInterface
     public interface ChatHoerer {
-        /** Eine Chatzeile ({@code klartext} ohne Farbcodes, {@code inhalt} mit Stil). */
+        /** A chat line ({@code klartext} without color codes, {@code inhalt} with style). */
         void bei(String klartext, Component inhalt, PaketKopf kopf);
     }
 
     @FunctionalInterface
     public interface WeltHoerer {
         /**
-         * Der Server hat den Spieler in eine Welt gesetzt.
+         * The server has put the player into a world.
          *
-         * @param weltart     zum Beispiel {@code hypixel:dimension_switch} oder {@code minecraft:overworld}
-         * @param zwischenwelt ob es Hypixels Zwischenwelt beim Serverwechsel ist
-         * @param neueWelt    ob das Spiel dabei eine neue Welt anlegt (alle Spiegel werden dann geleert)
+         * @param weltart     for example {@code hypixel:dimension_switch} or {@code minecraft:overworld}
+         * @param zwischenwelt whether it is Hypixel's intermediate world during a server switch
+         * @param neueWelt    whether the game creates a new world in the process (all mirrors are then cleared)
          */
         void bei(String weltart, boolean zwischenwelt, boolean neueWelt, PaketKopf kopf);
     }
@@ -80,7 +80,7 @@ public final class PaketZustaende {
         CHAT.add(h);
     }
 
-    /** Die Aktionsleiste (Systemnachricht mit Overlay-Flag), bei Hypixel SkyBlock etwa alle 500 ms. */
+    /** The action bar (system message with overlay flag), on Hypixel SkyBlock about every 500 ms. */
     public static void aktionsleisteHoeren(ChatHoerer h) {
         AKTIONSLEISTE.add(h);
     }
@@ -90,16 +90,16 @@ public final class PaketZustaende {
     }
 
     /**
-     * Laufen die Spiegel (init ist gelaufen, nicht mit {@code -Dshokimod.pakete.zustand=aus} abgeschaltet)? Wer sich auf sie stützt,
-     * muss sonst selbst abtasten.
+     * Are the mirrors running (init has run, not switched off with {@code -Dshokimod.pakete.zustand=aus})? Whoever relies on them
+     * otherwise has to poll on their own.
      */
     public static boolean laeuft() {
         return initialisiert;
     }
 
     /**
-     * Einmal beim Start. Die Spiegel müssen von Beginn der Verbindung an mitlaufen, sonst fehlt ihnen der Anfang; sie kosten
-     * je Paket nur ein paar Tabellenzugriffe. Mit {@code -Dshokimod.pakete.zustand=aus} bleiben sie ganz aus.
+     * Once at startup. The mirrors have to run along from the beginning of the connection, otherwise they miss the start; they cost
+     * only a few table accesses per packet. With {@code -Dshokimod.pakete.zustand=aus} they stay completely off.
      */
     public static void init() {
         if (initialisiert || "aus".equalsIgnoreCase(System.getProperty("shokimod.pakete.zustand"))) {
@@ -114,7 +114,7 @@ public final class PaketZustaende {
         });
     }
 
-    /** Meldet die Spiegel am Bus an (ohne Fabric-Ereignisse; auch für Tests). */
+    /** Registers the mirrors on the bus (without Fabric events; also for tests). */
     static void anmelden() {
         PaketBus.abonnieren(ClientboundSystemChatPacket.class, PaketPhase.VOR, "Zustand Chat", PaketZustaende::chat);
         PaketBus.abonnieren(ClientboundSetDisplayObjectivePacket.class, PaketPhase.VOR, "Zustand Seitenleiste", (p, k) -> {
@@ -142,7 +142,7 @@ public final class PaketZustaende {
         PaketBus.abonnieren(ClientboundRespawnPacket.class, PaketPhase.VOR, "Zustand Welt", PaketZustaende::respawn);
     }
 
-    // ------------------------------------------------------------------ Verarbeiten
+    // ------------------------------------------------------------------ Processing
 
     private static void chat(ClientboundSystemChatPacket p, PaketKopf kopf) {
         List<ChatHoerer> hoerer = PaketAnsicht.aktionsleiste(p) ? AKTIONSLEISTE : CHAT;
@@ -231,7 +231,7 @@ public final class PaketZustaende {
         TEAMS.leeren();
     }
 
-    /** Nur für Tests. */
+    /** For tests only. */
     static void zuruecksetzenFuerTests() {
         alleLeeren();
         SEITENLEISTE.hoererLeeren();

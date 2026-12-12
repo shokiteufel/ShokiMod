@@ -1,11 +1,11 @@
-"""Zählt die Versionsnummer eine Stelle hoch.
+"""Increments the version number by one step.
 
-Gezählt wird zur Basis 20 statt zur Basis 10: eine Stelle läuft von 0 bis 19
-und trägt danach in die nächsthöhere weiter. 1.0.19 wird also zu 1.1.0,
-nicht zu 1.0.20, und 1.19.0 wird zu 2.0.0.
+Counting is in base 20 instead of base 10: a position runs from 0 to 19
+and then carries into the next higher one. So 1.0.19 becomes 1.1.0,
+not 1.0.20, and 1.19.0 becomes 2.0.0.
 
-Aufruf im Projektverzeichnis:  python bump-version.py
-Nur anzeigen, nichts ändern:  python bump-version.py --dry-run
+Run in the project directory:  python bump-version.py
+Show only, change nothing:     python bump-version.py --dry-run
 """
 import io
 import re
@@ -30,7 +30,7 @@ def main():
     text = io.open(PROPERTIES, encoding="utf-8").read()
     match = re.search(r"^mod_version=(\d+)\.(\d+)\.(\d+)(\+.*)?$", text, re.M)
     if not match:
-        print("mod_version nicht gefunden oder unerwartetes Format", file=sys.stderr)
+        print("mod_version not found or unexpected format", file=sys.stderr)
         return 1
 
     major, minor, patch = (int(g) for g in match.group(1, 2, 3))

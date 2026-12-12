@@ -15,12 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Das Fenster des Corpse trackers (/shoki corpsetracker): was die Leichen der Glacite Mineshafts gebracht haben, in vier Reitern - All, Vanguard, Lapis, Tungsten / Umber.
+ * The window of the Corpse tracker (/shoki corpsetracker): what the corpses of the Glacite Mineshafts have yielded, in four tabs - All, Vanguard, Lapis, Tungsten / Umber.
  *
- * <p>Wunsch des Users (29.11.): "bei /shoki corpsetracker soll sich ein extra Fenster öffnen mit dem Loot mit 4 Tabs All - Vanguard - Lapis - Tungsten / Umber". Aufbau wie
- * {@link DayItemScreen} (Spalten Item, Count, Worth, Seiten) und {@link EffectsScreen} (Reiter oben, der gewählte ist abgeschaltet). Gerechnet wird in {@link CorpseView}; hier
- * steht nur das Zeichnen. Die Zeilen und Texte werden einmal je Neuaufbau gebaut - beim Öffnen, bei jedem Klick und im Tick, wenn der Tracker eine Leiche dazugezählt hat
- * (eine kann aufgehen, solange das Fenster offen ist) -, nicht in jedem Bild.
+ * <p>Request from the user (29.11.): "with /shoki corpsetracker a separate window should open with the loot, with 4 tabs All - Vanguard - Lapis - Tungsten / Umber". Layout like
+ * {@link DayItemScreen} (columns Item, Count, Worth, pages) and {@link EffectsScreen} (tabs at the top, the selected one is disabled). The computing is done in {@link CorpseView}; here
+ * there is only the drawing. The lines and texts are built once per rebuild - on opening, on every click and in the tick when the tracker has added a corpse
+ * (one can be opened while the window is open) -, not in every frame.
  */
 public class CorpseTrackerScreen extends Screen {
 
@@ -29,17 +29,17 @@ public class CorpseTrackerScreen extends Screen {
     private static final int NAME_WIDTH = 224;
     private static final int TAB_Y = 44;
     private static final int TAB_GAP = 4;
-    /** Die Texte unter den Reitern: zwei Zeilen Summen, darunter die Hinweise */
+    /** The texts below the tabs: two lines of totals, below them the hints */
     private static final int SUMMARY_Y = 70;
     private static final int LIST_TOP = 112;
 
-    /** Welcher Reiter gilt - überdauert das Schließen */
+    /** Which tab applies - persists beyond closing */
     private static CorpseView.Tab tab = CorpseView.Tab.ALL;
 
     private final Screen parent;
     private int page;
 
-    /** Eine Zeile, fertig zum Zeichnen: der Name auf die Spaltenbreite gekürzt, die Texte und die Farbe des Werts */
+    /** A line, ready for drawing: the name truncated to the column width, the texts and the color of the value */
     private static final class Row {
         final String name;
         final String amount;
@@ -59,7 +59,7 @@ public class CorpseTrackerScreen extends Screen {
     private Component totals = Component.empty();
     private List<Component> notes = List.of();
     private boolean empty = true;
-    /** Woran der Tick merkt, dass der Tracker etwas dazugezählt hat: Zahl der Leichen und Wert der Beute beim letzten Bau */
+    /** How the tick notices that the tracker has added something: number of corpses and value of the loot at the last build */
     private long seen = 0L;
 
     public CorpseTrackerScreen(Screen parent) {
@@ -71,7 +71,7 @@ public class CorpseTrackerScreen extends Screen {
         return ModConfig.INSTANCE.mining.corpseTracker;
     }
 
-    /** Ein Wert, der sich ändert, sobald der Tracker eine Leiche dazugezählt oder zurückgenommen hat */
+    /** A value that changes as soon as the tracker has added or taken back a corpse */
     private static long stand() {
         CorpseTrackerCategory c = cfg();
         return CorpseLedger.totalCorpses(c) * 31L + Double.doubleToLongBits(c.itemsValue) + Double.doubleToLongBits(c.keysCost) * 7L + c.keysSaved;
@@ -89,7 +89,7 @@ public class CorpseTrackerScreen extends Screen {
         return Math.max(1, (rows.size() + perPage() - 1) / perPage());
     }
 
-    /** Alles neu bauen, was das Bild braucht: die Zeilen und die Texte des gewählten Reiters */
+    /** Rebuild everything the screen needs: the lines and the texts of the selected tab */
     private void build() {
         seen = stand();
         CorpseView.View view = CorpseView.build(cfg(), tab);
@@ -118,7 +118,7 @@ public class CorpseTrackerScreen extends Screen {
         build();
         int left = left();
 
-        // Die Reiter, in der Mitte; die Zahl sagt, wie viele Leichen darin stehen. Der gewählte ist abgeschaltet
+        // The tabs, in the middle; the number says how many corpses are in them. The selected one is disabled
         CorpseView.Tab[] tabs = CorpseView.Tab.values();
         int[] widths = new int[tabs.length];
         String[] labels = new String[tabs.length];
@@ -156,7 +156,7 @@ public class CorpseTrackerScreen extends Screen {
                 .bounds(left + LIST_WIDTH - 90, bottom, 90, 20).build());
     }
 
-    /** Hat der Tracker etwas dazugezählt, seit das Fenster gebaut wurde? Dann neu bauen (Zeilen, Texte, die Zahlen in den Reitern) */
+    /** Has the tracker added something since the window was built? Then rebuild (lines, texts, the numbers in the tabs) */
     @Override
     public void tick() {
         super.tick();

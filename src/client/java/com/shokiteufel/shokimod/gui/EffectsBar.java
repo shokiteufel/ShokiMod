@@ -1,9 +1,9 @@
 package com.shokiteufel.shokimod.gui;
 
 /**
- * Die Knopfleiste unten im Fenster /shoki effects: Open /effects, Enabled, Show panel, Sound - und rechts Done. Rein: nur die Breiten, damit sie sich ohne Minecraft prüfen lassen.
+ * The button bar at the bottom of the /shoki effects window: Open /effects, Enabled, Show panel, Sound - and on the right Done. Pure: only the widths, so that they can be tested without Minecraft.
  *
- * <p>Wunsch des Users (7.12., Bild des Fensters): "unten zwischen Enabled und Sound soll noch ein Button sein für 'Show Panel', damit man das auch über den Command an und aus machen kann".
+ * <p>Request from the user (7.12., screenshot of the window): "at the bottom, between Enabled and Sound, there should be another button for 'Show Panel', so that you can turn that on and off via the command too".
  */
 final class EffectsBar {
 
@@ -16,22 +16,22 @@ final class EffectsBar {
 
     private static final int[] WANT_WIDE = {110, 90, 80, 70, 80};
     private static final int[] WANT_NARROW = {92, 76, 62, 52, 56};
-    /** So schmal darf jeder werden: "Open /effects", "Enabled ☑", "Panel ☑", "Sound ♪", "Done" passen noch hinein */
+    /** This narrow each may become: "Open /effects", "Enabled ☑", "Panel ☑", "Sound ♪", "Done" still fit in */
     private static final int[] MIN = {78, 62, 50, 40, 44};
-    /** In dieser Reihenfolge geben die Knöpfe nach, wenn der Platz nicht reicht */
+    /** In this order the buttons give way when the space is not enough */
     private static final int[] GIVE_WAY = {OPEN, ENABLED, SOUND, PANEL, DONE};
 
     private EffectsBar() {
     }
 
-    /** Der Abstand zwischen zwei Knöpfen */
+    /** The spacing between two buttons */
     static int gap(boolean narrow) {
         return narrow ? 4 : 6;
     }
 
     /**
-     * Rein: Die Breiten der fünf Knöpfe bei {@code avail} Pixeln Platz (die Breite der Liste). Zuerst die Wunschbreiten; reicht der Platz nicht (schmales Fenster), geben der Reihe nach
-     * Open /effects, Enabled, Sound, Show panel und Done nach, jeder bis zu seinem Mindestmaß. Dazwischen liegen vier Lücken ({@link #gap}). Wird es auch dann zu eng, bleiben die Mindestmaße.
+     * Pure: the widths of the five buttons with {@code avail} pixels of space (the width of the list). First the preferred widths; if the space is not enough (narrow window), the following give way in turn:
+     * Open /effects, Enabled, Sound, Show panel and Done, each down to its minimum size. Between them are four gaps ({@link #gap}). If it gets too tight even then, the minimum sizes remain.
      */
     static int[] widths(int avail, boolean narrow) {
         int[] width = (narrow ? WANT_NARROW : WANT_WIDE).clone();
@@ -46,7 +46,7 @@ final class EffectsBar {
         return width;
     }
 
-    /** Rein: Die Beschriftung von "Show panel": der lange Name, solange die Breite reicht, sonst "Panel" - mit dem Haken dahinter */
+    /** Pure: the label of "Show panel": the long name as long as the width suffices, otherwise "Panel" - with the tick after it */
     static String panelLabel(int width, boolean on) {
         return (width >= 72 ? "Show panel" : "Panel") + (on ? " ☑" : " ☐");
     }

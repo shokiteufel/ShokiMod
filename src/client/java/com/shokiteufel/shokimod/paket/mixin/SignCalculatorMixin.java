@@ -12,12 +12,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * UI & Visuals > Input Calculator: der Einsprung in das Schildfenster. Zwei Stellen, beide in {@code AbstractSignEditScreen} (per javap in den Jars von 26.3 nachgesehen):
- * Der Anfang von {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} zeichnet die grüne Zeile unter den Titel, der Anfang der privaten {@code onDone()}
- * ersetzt eine Rechnung in der ersten Zeile durch ihr Ergebnis, bevor das Fenster die Zeilen an den Server schickt ({@code removed()}). Das private Feld
- * {@code messages} ist das Feld der vier Zeilen.
+ * UI & Visuals > Input Calculator: the injection into the sign window. Two spots, both in {@code AbstractSignEditScreen} (looked up with javap in the 26.3 jars):
+ * The start of {@code extractRenderState(GuiGraphicsExtractor, int, int, float)} draws the green line below the title, the start of the private {@code onDone()}
+ * replaces a calculation in the first line with its result before the window sends the lines to the server ({@code removed()}). The private field
+ * {@code messages} is the field of the four lines.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, {@code require = 0}): Passt eine Stelle nicht, fehlt nur das Rechnen. Die Regeln stehen in
+ * <p>Not required ({@code shokimod-pakete.mixins.json}, {@code require = 0}): if a spot does not match, only the calculating is missing. The rules are in
  * {@link SignCalculator}.
  */
 @Mixin(AbstractSignEditScreen.class)

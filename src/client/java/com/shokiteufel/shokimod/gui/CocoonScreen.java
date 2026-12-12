@@ -16,14 +16,14 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welcher Meeresbewohner bei einem Cocoon einen Titel und eine Zeile im Gruppenchat bekommt - einer je Zeile.
+ * Which sea creature gets a title and a line in party chat on a cocoon - one per line.
  *
- * Herkunft der Idee: SkyHanni ("Custom Cocoon Settings", die Listen "Warn when cocooned" und "Share cocoon to party"). Hier stehen beide
- * Schalter in einem Fenster nebeneinander: Title (der Banner und der Ton) und Share (die Zeile an die Gruppe). Was nicht ausdrücklich gesetzt
- * ist, folgt der Voreinstellung - die seltenen melden sich, die übrigen nicht. Die Hauptschalter unter Fishing > Cocoon settings müssen
- * zusätzlich an sein.
+ * Origin of the idea: SkyHanni ("Custom Cocoon Settings", the lists "Warn when cocooned" and "Share cocoon to party"). Here both
+ * toggles stand side by side in one window: Title (the banner and the sound) and Share (the line to the party). What is not explicitly set
+ * follows the default - the rare ones report, the others do not. The main toggles under Fishing > Cocoon settings must
+ * also be on.
  *
- * Alles, was im Bild steht, wird beim Aufbau ({@link #init()}) gebaut und gehalten; das Zeichnen liest nur.
+ * Everything on the screen is built and kept during setup ({@link #init()}); drawing only reads.
  */
 public class CocoonScreen extends Screen {
 
@@ -34,15 +34,15 @@ public class CocoonScreen extends Screen {
     private static final int COLUMN_WIDTH = 74;
 
     private final Screen parent;
-    /** Der Suchbegriff überdauert das Schließen - man sucht selten nur einmal */
+    /** The search term persists beyond closing - you rarely search only once */
     private static String filter = "";
     private static int page = 0;
 
     private List<SeaCreatures.Creature> sichtbar;
-    /** Die Namen der Zeilen dieser Seite, in ihren Farben - beim Aufbau gebaut */
+    /** The names of the lines of this page, in their colors - built during setup */
     private final List<Component> zeilenNamen = new ArrayList<>();
     private int nameX, titleX, shareX, gridWidth;
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
+    /** "Nothing found for ..." - rebuilt only when the search text changes */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     public CocoonScreen(Screen parent) {
@@ -105,7 +105,7 @@ public class CocoonScreen extends Screen {
         });
         addRenderableWidget(search);
 
-        // Alles an, je Spalte: bei neunzig Zeilen spart das viel Klicken
+        // Everything on, per column: with ninety lines that saves a lot of clicking
         addRenderableWidget(Button.builder(FensterText.gruen("All on"), button -> {
             for (SeaCreatures.Creature c : visible()) {
                 if (!SeaCreatureCocoon.wantsWarn(c)) SeaCreatureCocoon.toggleWarn(c);

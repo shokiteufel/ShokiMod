@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import java.nio.file.Files;
 import java.util.List;
 
-/** Liste der Chatregeln. Bearbeitet wird eine Regel im ChatRuleEditScreen. */
+/** List of the chat rules. A rule is edited in the ChatRuleEditScreen. */
 public class ChatRuleScreen extends Screen {
 
     private static final int ROW_HEIGHT = 24;
@@ -24,7 +24,7 @@ public class ChatRuleScreen extends Screen {
 
     private final Screen parent;
     private int page;
-    /** Was die letzte Aktion ergeben hat - im Bildschirm, denn der Chat liegt hinter dem Fenster */
+    /** What the last action resulted in - on the screen, because the chat lies behind the window */
     private Component status;
 
     public ChatRuleScreen(Screen parent) {
@@ -81,8 +81,8 @@ public class ChatRuleScreen extends Screen {
                     "Copies this rule as a code you can paste anywhere.")));
             addRenderableWidget(share);
 
-            // Die Reihenfolge entscheidet, welche Regel zuerst zuschlägt - und damit,
-            // welche eine andere aussperren kann
+            // The order decides which rule strikes first - and thus
+            // which one can lock out another
             int index = start + i;
             Button up = Button.builder(Component.literal("▲"), button -> {
                 swap(index, index - 1);
@@ -123,8 +123,8 @@ public class ChatRuleScreen extends Screen {
             }).bounds(left + 120, y, 20, WIDGET_HEIGHT).build());
         }
 
-        // Weitergeben und Holen laufen über die Zwischenablage, weil die von jedem Fenster aus
-        // erreichbar ist - Discord, Chat, Notizzettel. Wie beim Banner-Design
+        // Passing on and fetching go through the clipboard, because it is reachable from every
+        // window - Discord, chat, notepad. As with the banner design
         Button shareAll = Button.builder(Component.literal("Share all").withStyle(ChatFormatting.AQUA),
                 button -> shareAll()).bounds(left + 148, y, 78, WIDGET_HEIGHT).build();
         shareAll.active = rules().stream().anyMatch(rule -> !rule.isUntouched());
@@ -159,19 +159,19 @@ public class ChatRuleScreen extends Screen {
     }
 
     /**
-     * Regeln aus der Zwischenablage ans Ende der Liste.
+     * Rules from the clipboard to the end of the list.
      *
-     * Angehängt wird immer - ein Code soll nie still ersetzen, woran jemand gearbeitet hat.
-     * Ausgeschaltet kommen sie an (ChatRuleShare.decode), denn eine Regel kann Chatzeilen
-     * verschlucken. Eine Sounddatei, die es hier nicht gibt, wird gemeldet: die Regel schweigt
-     * dann an dieser Stelle, und man soll nicht raten müssen, warum.
+     * They are always appended - a code should never silently replace what someone has worked on.
+     * They arrive switched off (ChatRuleShare.decode), because a rule can swallow chat
+     * lines. A sound file that does not exist here is reported: the rule then stays silent
+     * at that point, and you should not have to guess why.
      */
     private void importRules() {
         try {
             List<ChatRule> incoming = ChatRuleShare.decode(minecraft.keyboardHandler.getClipboard());
             int firstNew = rules().size();
             rules().addAll(incoming);
-            // Auf die Seite, auf der die erste neue Regel steht - nicht ans Ende, wo nur die letzte zu sehen wäre
+            // To the page on which the first new rule is - not to the end, where only the last one would be visible
             page = firstNew / rowsPerPage();
 
             long missing = incoming.stream().filter(rule -> !rule.soundFile.isBlank()
@@ -190,20 +190,20 @@ public class ChatRuleScreen extends Screen {
         status = Component.literal(text).withStyle(colour);
     }
 
-    /** Der Name für die Rückmeldung - ein langer soll die Zeile nicht über den Rand schieben */
+    /** The name for the confirmation - a long one should not push the line over the edge */
     private static String shortLabel(ChatRule rule) {
         String label = rule.label();
         return label.length() > 24 ? label.substring(0, 23) + "…" : label;
     }
 
-    /** Zwei Regeln tauschen. Außerhalb der Liste passiert nichts */
+    /** Swap two rules. Outside the list nothing happens */
     private void swap(int from, int to) {
         List<ChatRule> list = rules();
         if (from < 0 || to < 0 || from >= list.size() || to >= list.size()) return;
         list.add(to, list.remove(from));
     }
 
-    /** Kurzzeichen, welche Reaktionen die Regel auslöst */
+    /** Short symbols for which reactions the rule triggers */
     private static String summary(ChatRule rule) {
         StringBuilder out = new StringBuilder();
         if (rule.hideMessage) out.append("hide ");
@@ -231,7 +231,7 @@ public class ChatRuleScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 16, 0xFFFFFFFF);
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component), nicht aus einem neuen Aufbau je Bild
+        // Fixed texts come from the cache (one shared Component per string), not from a new construction per frame
         graphics.centeredText(font, FensterText.dunkelgrau(
                 "React to words in chat  ·  the order decides who goes first"), centerX, 30, 0xFF808080);
 
@@ -243,15 +243,15 @@ public class ChatRuleScreen extends Screen {
             graphics.centeredText(font, status, centerX, height - 58, 0xFFFFFFFF);
         }
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
+            // "2 / 5" is only rebuilt when the page or the number of pages changes
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 46, 0xFFAAAAAA);
         }
     }
 
     /**
-     * Hier wird gespeichert, nicht in removed(): removed() läuft bei jedem Bildschirmwechsel,
-     * also auch beim Sprung in den Editor - eine gerade angelegte Regel wäre damit weg, bevor
-     * man das erste Zeichen tippen kann.
+     * Saving happens here, not in removed(): removed() runs on every screen change,
+     * including the jump into the editor - a rule just created would thus be gone before
+     * you can type the first character.
      */
     @Override
     public void onClose() {

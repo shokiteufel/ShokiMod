@@ -22,43 +22,43 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 /**
- * Der Banner-Sandbox: ein Design auswählen oder anlegen und jede Eigenschaft drehen.
+ * The banner sandbox: choose or create a design and tweak every property.
  *
- * Links die Liste der Designs - die Vorlagen und alles, was man selbst gebaut hat.
- * In der Mitte die Eigenschaften, auf vier Karteikarten verteilt: Aufbau, Form, Schrift,
- * Bewegung. Früher standen alle Regler in zwei langen Spalten untereinander; mit
- * Formen, Schnitten und dem großen Auftritt wären daraus vierzig geworden, und wer
- * die Schriftgröße suchte, scrollte an Kistenarten vorbei. Die Karten trennen, was
- * ohnehin nicht zusammen eingestellt wird.
+ * On the left the list of designs - the templates and everything you have built yourself.
+ * In the middle the properties, spread over four tabs: Layout, Shape, Font,
+ * Motion. Previously all controls stood in two long columns one below the other; with
+ * shapes, styles and the big entrance that would have become forty, and whoever was looking for
+ * the font size scrolled past crate types. The tabs separate what
+ * is not set together anyway.
  *
- * "Preview" zeigt das Banner samt Auftritt sofort hinter dem Fenster; "Tier 1-4"
- * hängt es an eine Stufe. Ort und Größe zieht man im HUD-Editor, hier gibt es nur
- * den Regler.
+ * "Preview" shows the banner including entrance immediately behind the window; "Tier 1-4"
+ * attaches it to a tier. Position and size are dragged in the HUD editor, here there is only
+ * the slider.
  *
- * Kein Abdunkeln des Hintergrunds, damit die Vorschau so aussieht wie im Spiel.
+ * No darkening of the background, so that the preview looks as in the game.
  */
 public class BannerDesignScreen extends Screen {
 
     /**
-     * Woran ein geteilter Code zu erkennen ist.
+     * How a shared code can be recognized.
      *
-     * Die Eins ist die Fassung des Formats. Kommt später eine zweite, lässt sich
-     * am Präfix ablesen, was vorliegt - statt an einem Fehler zu scheitern, den
-     * niemand deuten kann.
+     * The one is the version of the format. If a second one comes later, the
+     * prefix shows what is at hand - instead of failing on an error that
+     * nobody can interpret.
      */
     private static final String SHARE_PREFIX = "SHOKI1:";
     /**
-     * Nur die Felder, die auch gespeichert werden.
+     * Only the fields that are also saved.
      *
-     * Ohne diese Einschränkung wanderten auch die flüchtigen Felder mit, die
-     * MoulConfig für Knöpfe braucht - und ein Code träge Dinge, die auf einem
-     * anderen Rechner nichts bedeuten.
+     * Without this restriction the transient fields that MoulConfig needs for buttons
+     * would travel along too - and a code would carry things that mean nothing on
+     * another computer.
      */
     private static final com.google.gson.Gson SHARE_GSON = new com.google.gson.GsonBuilder()
             .excludeFieldsWithoutExposeAnnotation()
             .create();
 
-    /** Der Titel des Fensters - als Zeichenkette, damit das Bild sie nicht erst aus dem Component herausholen muss */
+    /** The title of the window - as a string, so that the frame does not first have to get it out of the Component */
     private static final String TITEL = "Banner sandbox";
 
     private static final int ROW = 22;
@@ -66,8 +66,8 @@ public class BannerDesignScreen extends Screen {
     private static final int LIST_WIDTH = 150;
     private static final int LIST_TOP = 30;
     /**
-     * Die Breite einer Spalte. Wie breit sie höchstens und mindestens ist, und wie viel Platz die Liste rechts
-     * braucht - die Spalten geben nach, wenn das Fenster schmaler ist, damit die Liste noch hineinpasst.
+     * The width of a column. How wide it is at most and at least, and how much space the list on the right
+     * needs - the columns give way when the window is narrower, so that the list still fits in.
      */
     private static final int MAX_COLUMN = 196;
     private static final int MIN_COLUMN = 140;
@@ -75,10 +75,10 @@ public class BannerDesignScreen extends Screen {
     private static final int USE_GAP = 10;
     private int columnWidth = MAX_COLUMN;
     private static final int COLUMN_GAP = 8;
-    /** Wie breit der Beschriftungsstreifen links in einer Zeile ist */
+    /** How wide the label strip on the left of a row is */
     private static final int LABEL_WIDTH = 90;
 
-    /** Die vier Karteikarten - jede fasst zusammen, was miteinander zu tun hat */
+    /** The four tabs - each groups what belongs together */
     private enum Tab {
         LAYOUT("Layout", "Where it sits, how big, how long"),
         SHAPE("Shape", "Outline, background, frame, colour"),
@@ -97,19 +97,19 @@ public class BannerDesignScreen extends Screen {
     private final Screen parent;
     private int selected = 0;
     private int listPage = 0;
-    /** Die Seite der Liste "Use for", wenn nicht alle Meldungen auf einmal passen */
+    /** The page of the "Use for" list, when not all messages fit at once */
     private int usePage = 0;
     /**
-     * Die offene Karte bleibt über das Fenster hinaus stehen.
+     * The open tab persists beyond the window.
      *
-     * Wer an der Schrift arbeitet, macht das Fenster mehrmals auf und zu. Fällt es
-     * jedesmal auf die erste Karte zurück, sucht man jedesmal von vorn.
+     * Whoever works on the font opens and closes the window several times. If it falls
+     * back to the first tab every time, you search from the start every time.
      */
     private static Tab tab = Tab.LAYOUT;
 
-    /** Rechter Rand des dunklen Grundes hinter Liste und Reglern: hängt nur von Fensterbreite und Spaltenbreite ab, also in init() gerechnet */
+    /** Right edge of the dark background behind list and controls: depends only on window width and column width, so computed in init() */
     private int panelRechts;
-    /** "Design: Name" - neu gebaut nur, wenn sich der Name ändert (Namensfeld, anderes Design gewählt) */
+    /** "Design: Name" - rebuilt only when the name changes (name field, another design chosen) */
     private final FensterText.Gemerkt entwurfName = new FensterText.Gemerkt();
 
     public BannerDesignScreen(Screen parent) {
@@ -162,7 +162,7 @@ public class BannerDesignScreen extends Screen {
         buildFooter(d, col1, col2);
     }
 
-    // ---- Die Liste links ----
+    // ---- The list on the left ----
 
     private void buildList(BannerDesign d) {
         int rowsPerPage = Math.max(1, (height - LIST_TOP - 90) / ROW);
@@ -174,7 +174,7 @@ public class BannerDesignScreen extends Screen {
             BannerDesign entry = designs().get(index);
             String tags = BannerUses.tags(entry.name);
             String rowText = (index == selected ? "▶ " : "") + entry.name + (tags.isEmpty() ? "" : "  [" + tags + "]");
-            // Passt es nicht in die Zeile, wird hinten gekürzt - die ganze Liste steht rechts
+            // If it does not fit in the line, it is truncated at the end - the whole list is on the right
             if (font.width(rowText) > LIST_WIDTH - 12) {
                 rowText = font.plainSubstrByWidth(rowText, LIST_WIDTH - 12 - font.width("…")) + "…";
             }
@@ -221,9 +221,9 @@ public class BannerDesignScreen extends Screen {
         delete.setTooltip(Tooltip.create(Component.literal("Removes this design. Tiers that used it fall back to the first one.")));
         addRenderableWidget(delete);
 
-        // Teilen: Ein Design ist knapp vierhundert Zeichen und passt damit in jede
-        // Nachricht. Der Weg führt über die Zwischenablage, weil der von jedem
-        // Fenster aus funktioniert - Discord, Chat, Notizzettel
+        // Sharing: a design is just under four hundred characters and thus fits into any
+        // message. The way goes through the clipboard, because it works from every
+        // window - Discord, chat, notepad
         Button teilen = Button.builder(Component.literal("Share")
                         .withStyle(ChatFormatting.AQUA), button -> shareDesign(d))
                 .bounds(LIST_LEFT, actionTop + 23, 74, 20).build();
@@ -239,7 +239,7 @@ public class BannerDesignScreen extends Screen {
         addRenderableWidget(holen);
     }
 
-    // ---- Die Karteireiter ----
+    // ---- The tab headers ----
 
     private void buildTabs(int col1) {
         Tab[] tabs = Tab.values();
@@ -258,12 +258,12 @@ public class BannerDesignScreen extends Screen {
         }
     }
 
-    // ---- Die vier Karten ----
+    // ---- The four tabs ----
 
     private void buildLayout(BannerDesign d, int col1, int col2, int y1, int y2) {
         EditBox name = box(col1, y1, "Name", d.name, 40, value -> {
             if (value.isBlank()) return;
-            // Die Meldungen, die dieses Design ziehen, ziehen es auch unter dem neuen Namen
+            // The messages that use this design also use it under the new name
             String old = d.name;
             d.name = value;
             BannerUses.rename(old, value);
@@ -289,8 +289,8 @@ public class BannerDesignScreen extends Screen {
         y2 += ROW;
         toggle(col2, y2, "Show tier", () -> d.showTier, v -> d.showTier = v);
         y2 += ROW;
-        // Nur beim Titel-Aussehen: Alle anderen zeigen den Fangenden ohnehin klein über dem Namen. Eine Wahl
-        // ohne Wirkung stünde hier nur im Weg
+        // Only with the title look: all others show the catcher small above the name anyway. A choice
+        // without effect would only be in the way here
         if (d.background == BannerDesign.Background.TITLE) {
             toggle(col2, y2, "Name above", () -> d.nameAbove, v -> d.nameAbove = v,
                     "Puts the player who caught it above the creature's name instead of below. "
@@ -329,8 +329,8 @@ public class BannerDesignScreen extends Screen {
     }
 
     /**
-     * Die Farbe des Designs: ein Farbfeld statt eines Hexwerts. Ein Klick öffnet das Fenster mit dem Farbrad; das
-     * Kreuz daneben nimmt die eigene Farbe wieder weg, dann gilt die der Stufe (grün, gold, lila oder türkis).
+     * The color of the design: a color swatch instead of a hex value. A click opens the window with the color wheel; the
+     * cross next to it removes your own color again, then that of the tier applies (green, gold, purple or turquoise).
      */
     private void buildColourRow(BannerDesign d, int x, int y) {
         labels.add(new Label(x, y + 6, "Colour"));
@@ -342,7 +342,7 @@ public class BannerDesignScreen extends Screen {
 
         Runnable open = () -> {
             if (minecraft == null) return;
-            // Ohne eigene Farbe fängt das Rad bei Grün an
+            // Without a color of its own the wheel starts at green
             int start = ColourText.rgb(d.colour, 0x55FF55);
             minecraft.setScreenAndShow(ColourPopup.create(this, start, picked -> d.colour = ColourText.toHex(picked)));
         };
@@ -400,8 +400,8 @@ public class BannerDesignScreen extends Screen {
         y2 += ROW;
         toggle(col2, y2, "Show value", () -> d.showValue, v -> d.showValue = v);
         y2 += ROW;
-        // Was um den Wert steht. Leer heißt: nackte Zahl - die Klammern standen
-        // früher fest im Code und liessen sich nicht abwählen
+        // What surrounds the value. Empty means: bare number - the brackets used to be
+        // fixed in the code and could not be deselected
         box(col2, y2, "Value left", d.valuePrefix, 4, value -> d.valuePrefix = value);
         y2 += ROW;
         box(col2, y2, "Value right", d.valueSuffix, 4, value -> d.valueSuffix = value);
@@ -414,8 +414,8 @@ public class BannerDesignScreen extends Screen {
                     rebuild();
                 }, a -> a.label, "How the banner arrives.");
         y1 += ROW;
-        // Nur zeigen, wenn eine Kiste aufspringt - sonst stünde hier eine Wahl
-        // ohne Wirkung, und man suchte später, warum sie nichts tut
+        // Only show when a crate bursts open - otherwise there would be a choice here
+        // without effect, and you would later wonder why it does nothing
         if (d.animation == BannerDesign.Animation.CHEST) {
             cycle(col1, y1, "Chest", BannerDesign.Chest.values(), () -> d.chest,
                     v -> d.chest = v, c -> c.label, "Which container bursts open.");
@@ -431,12 +431,12 @@ public class BannerDesignScreen extends Screen {
         slider(col2, y2, "Particle length", 1f, 60f, () -> (float) d.particleTicks,
                 v -> d.particleTicks = Math.round(v), "%.0f ticks", 1f);
         y2 += ROW;
-        // Der Ton steht bei der Stufe und nicht hier. Zwei Töne aus zwei Quellen
-        // lägen sonst übereinander, und keiner wüsste, welcher woher kam
+        // The sound is set with the tier and not here. Two sounds from two sources
+        // would otherwise overlap, and nobody would know which came from where
         labels.add(new Label(col2, y2 + 6, "§8Sound: per tier, in Rare Loot"));
     }
 
-    // ---- Unten ----
+    // ---- Bottom ----
 
     private void buildFooter(BannerDesign d, int col1, int col2) {
         int bottom = height - 28;
@@ -450,8 +450,8 @@ public class BannerDesignScreen extends Screen {
                 "Plays it once with a drop (3x Ghost Shard), with the flourish and particles. The still preview behind this window runs without them.")));
         addRenderableWidget(vorschau);
 
-        // Der Fang-Alarm im Sandkasten: ein Spieler klein darüber, der Bewohner groß darunter.
-        // Damit stellt man die Größe des Namens so ein, wie sie beim Angeln wirklich steht
+        // The catch alert in the sandbox: a player small above, the inhabitant large below.
+        // This way you set the size of the name as it really stands while fishing
         Button fang = Button.builder(Component.literal(DropBanner.catchSample() ? "✔ Catch" : "Catch"),
                         button -> {
                             DropBanner.useCatchSample(true);
@@ -468,23 +468,23 @@ public class BannerDesignScreen extends Screen {
                 .bounds(col2 + columnWidth - 80, bottom, 80, 20).build());
     }
 
-    // ---- Die Liste rechts: für welche Meldungen dieses Design gilt ----
+    // ---- The list on the right: which messages this design applies to ----
 
     /**
-     * Eine Zeile je Meldung mit Banner, mit Haken, wenn sie das gewählte Design zieht.
+     * One line per message with a banner, with a tick if it uses the chosen design.
      *
-     * Ein Klick auf eine Zeile ohne Haken nimmt dieses Design für die Meldung. Ein Klick auf eine mit Haken
-     * nimmt es ihr wieder weg: Sie fällt auf die eigene Vorgabe zurück - eine Meldung hat immer genau ein
-     * Design, ein Haken ohne Ersatz gäbe es nicht. Die vier Stufen des Fundalarms standen früher als T1 bis
-     * T4 unten im Fenster; sie sind jetzt Zeilen dieser Liste.
+     * A click on a line without a tick takes this design for the message. A click on one with a tick
+     * takes it away again: the message falls back to its own default - a message always has exactly one
+     * design, there would be no tick without a replacement. The four tiers of the find alert used to be T1 to
+     * T4 at the bottom of the window; they are now lines of this list.
      */
     private void buildUses(BannerDesign d, int x) {
         List<BannerUses.Use> all = BannerUses.all();
         int top = LIST_TOP + 22;
-        // Die Fußzeile (Preview, Done) liegt rechts nicht im Weg: Die Liste endet etwas darüber
+        // The footer (Preview, Done) is not in the way on the right: the list ends a bit above it
         int fit = Math.max(3, (height - 34 - top) / 18);
         boolean paged = all.size() > fit;
-        // Mit mehreren Seiten braucht die Blätterzeile einen Platz
+        // With several pages the paging line needs room
         int perPage = paged ? fit - 1 : all.size();
         int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
         usePage = Math.clamp(usePage, 0, pages - 1);
@@ -494,7 +494,7 @@ public class BannerDesignScreen extends Screen {
         for (int i = usePage * perPage; i < Math.min(all.size(), (usePage + 1) * perPage); i++) {
             BannerUses.Use use = all.get(i);
             boolean on = use.uses(d.name);
-            // Mit Haken grün, ohne weiß: Grau sähe aus wie ein Knopf, der nicht geht
+            // Green with a tick, white without: gray would look like a button that does not work
             Component text = on ? Component.literal("✔ " + use.label()).withStyle(ChatFormatting.GREEN)
                     : Component.literal(use.label());
             Button button = Button.builder(text,
@@ -529,15 +529,15 @@ public class BannerDesignScreen extends Screen {
     }
 
     /**
-     * Das Design als Code in die Zwischenablage.
+     * The design as a code to the clipboard.
      *
-     * Zusammengepackt und in Buchstaben umgeschrieben - roh wären es fast
-     * fünfhundert Zeichen JSON mit Anführungszeichen, die beim Einfügen in einen
-     * Chat zerbrechen. So sind es rund vierhundert harmlose Zeichen.
+     * Packed together and rewritten into letters - raw it would be almost
+     * five hundred characters of JSON with quotation marks, which break when pasted into a
+     * chat. This way it is about four hundred harmless characters.
      *
-     * Die Kennung am Anfang sagt, wie der Rest zu lesen ist. Ändert sich das Format
-     * einmal, erkennt eine spätere Fassung am Präfix, was sie vor sich hat, statt
-     * an einem unverständlichen Fehler zu scheitern.
+     * The identifier at the start says how the rest is to be read. If the format ever
+     * changes, a later version recognizes by the prefix what it has in front of it instead
+     * of failing with an incomprehensible error.
      */
     private void shareDesign(BannerDesign d) {
         try {
@@ -557,11 +557,11 @@ public class BannerDesignScreen extends Screen {
     }
 
     /**
-     * Ein geteiltes Design aus der Zwischenablage holen.
+     * Fetch a shared design from the clipboard.
      *
-     * Angelegt wird immer ein neues - ein Code soll nie still überschreiben, woran
-     * jemand gerade gearbeitet hat. Trägt der Code einen Namen, den es schon gibt,
-     * bekommt er eine Nummer.
+     * A new one is always created - a code should never silently overwrite what
+     * someone has just been working on. If the code carries a name that already exists,
+     * it gets a number.
      */
     private void importDesign() {
         String zwischenablage = minecraft.keyboardHandler.getClipboard();
@@ -588,9 +588,9 @@ public class BannerDesignScreen extends Screen {
                 note("The code did not contain a usable design", ChatFormatting.RED);
                 return;
             }
-            // Ein Code kann aus einer älteren Fassung stammen und Felder gar nicht
-            // kennen. repair setzt die auf die Vorgabe, statt sie als null stehen zu
-            // lassen - sonst fällt das Zeichnen darüber
+            // A code can come from an older version and not know fields at all.
+            // repair sets those to the default instead of leaving them as null
+            // - otherwise drawing falls over them
             neu.repair();
             neu.name = uniqueName(neu.name);
             designs().add(neu);
@@ -598,13 +598,13 @@ public class BannerDesignScreen extends Screen {
             note("Added " + neu.name, ChatFormatting.GREEN);
             rebuild();
         } catch (java.io.IOException | RuntimeException e) {
-            // IllegalArgumentException - ein schiefer Base64-Text - ist bereits
-            // eine RuntimeException und darf daneben nicht noch einmal stehen
+            // IllegalArgumentException - a malformed Base64 text - is already
+            // a RuntimeException and must not be listed again next to it
             note("Could not read that code - is it complete?", ChatFormatting.RED);
         }
     }
 
-    /** Eine kurze Rückmeldung im Chat, damit man weiß, ob es geklappt hat */
+    /** A short confirmation in chat, so you know whether it worked */
     private void note(String text, ChatFormatting colour) {
         if (minecraft == null || minecraft.player == null) return;
         minecraft.player.sendSystemMessage(
@@ -618,7 +618,7 @@ public class BannerDesignScreen extends Screen {
         return candidate;
     }
 
-    // ---- Widget-Bauer ----
+    // ---- Widget builder ----
 
     private EditBox box(int x, int y, String label, String value, int maxLength, Consumer<String> apply) {
         EditBox field = new EditBox(font, x + LABEL_WIDTH, y, columnWidth - LABEL_WIDTH, 20, Component.literal(label));
@@ -671,11 +671,11 @@ public class BannerDesignScreen extends Screen {
     }
 
     /**
-     * Fett, kursiv, unterstrichen, durchgestrichen - vier Schalter in einer Zeile.
+     * Bold, italic, underlined, struck through - four toggles in one line.
      *
-     * Vier eigene Zeilen je Text wären acht Zeilen für etwas, das man mit einem
-     * Blick erfassen will. Nebeneinander sieht man den Schnitt, wie man ihn aus jedem
-     * Schreibprogramm kennt: an ist grün, aus ist grau.
+     * Four separate lines per text would be eight lines for something one wants to take in
+     * at a glance. Side by side you see the style as you know it from every
+     * word processor: on is green, off is gray.
      */
     private void styleRow(int x, int y, String label,
                           BooleanSupplier bold, Consumer<Boolean> setBold,
@@ -760,12 +760,12 @@ public class BannerDesignScreen extends Screen {
         labels.clear();
     }
 
-    /** Kein Abdunkeln: die Vorschau soll so aussehen wie im Spiel */
+    /** No darkening: the preview should look as in the game */
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
     }
 
-    /** Das gewählte Design für dieses Bild; der Text "Design: Name" wird dabei nur neu gebaut, wenn sich der Name geändert hat */
+    /** The chosen design for this frame; the text "Design: Name" is only rebuilt when the name has changed */
     private BannerDesign vorbereiten() {
         BannerDesign d = design();
         if (!entwurfName.gilt(0L, d.name)) {
@@ -776,19 +776,19 @@ public class BannerDesignScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        // Ein dunkler Grund hinter Liste und Reglern, damit die Schrift lesbar bleibt (Rand steht seit init() fest)
+        // A dark background behind list and controls, so the text stays readable (the edge is fixed since init())
         graphics.fill(0, 0, panelRechts, height, 0xB0101010);
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         BannerDesign d = vorbereiten();
         graphics.text(font, TITEL, LIST_LEFT, 10, 0xFFFFFFFF, true);
         graphics.text(font, entwurfName.text(), LIST_LEFT + LIST_WIDTH + 16, 10, 0xFFFFAA00, true);
-        // Mit Index statt Iterator: kein Iterator-Objekt je Bild
+        // With an index instead of an iterator: no iterator object per frame
         for (int i = 0; i < labels.size(); i++) {
             Label label = labels.get(i);
             graphics.text(font, label.text(), label.x(), label.y(), 0xFFCCCCCC, true);
         }
-        // Die Vorschau steht, solange das Fenster offen ist, und zuletzt gezeichnet liegt sie
-        // über dem Fenster - der HUD-Durchgang lässt sie hier aus
+        // The preview stands as long as the window is open, and, drawn last, it lies
+        // over the window - the HUD pass leaves it out here
         DropBanner.keepPreview(d);
         DropBanner.render(graphics);
     }

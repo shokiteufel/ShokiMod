@@ -32,7 +32,7 @@ public class ColorPickerScreen extends Screen {
     private static final int MARKER_COLOR = 0xFFFFFFFF;
     private static final int MARKER_SHADOW = 0xFF000000;
     private static final int HUE_SEGMENTS = 6;
-    /** Die Farben an den Grenzen der sechs Abschnitte des Farbbalkens: fest, darum einmal gerechnet statt in jedem Bild */
+    /** The colors at the boundaries of the six segments of the color bar: fixed, so computed once instead of in every frame */
     private static final int[] HUE_COLORS = new int[HUE_SEGMENTS + 1];
 
     static {
@@ -83,7 +83,7 @@ public class ColorPickerScreen extends Screen {
         brightness = hsv[2];
     }
 
-    // Der RGB-Wert zu Farbton/Sättigung/Helligkeit, gemerkt: die Vorschau fragt ihn mehrmals je Bild, er ändert sich nur beim Ziehen/Klicken
+    // The RGB value for hue/saturation/brightness, cached: the preview asks for it several times per frame, it only changes when dragging/clicking
     private float rgbHue = Float.NaN;
     private float rgbSaturation;
     private float rgbBrightness;
@@ -99,8 +99,8 @@ public class ColorPickerScreen extends Screen {
         return rgbWert;
     }
 
-    // Die Farbe jeder Spalte des Sättigung/Helligkeit-Feldes (oben, ohne Helligkeitsverlauf): hängt nur von Farbton und Feldbreite ab,
-    // wird also nur beim Ziehen am Farbbalken oder nach einem Größenwechsel neu gerechnet, nicht in jedem Bild
+    // The color of each column of the saturation/brightness field (top, without the brightness gradient): depends only on hue and field width,
+    // so it is recomputed only when dragging on the color bar or after a size change, not in every frame
     private int[] feldFarben = new int[0];
     private float feldFarbenHue = Float.NaN;
 
@@ -272,7 +272,7 @@ public class ColorPickerScreen extends Screen {
         drawSwatches(graphics);
         drawPreview(graphics);
 
-        // Fester Text aus dem Zwischenspeicher (ein geteiltes Component), nicht neu gebaut in jedem Bild
+        // Fixed text from the cache (a shared Component), not rebuilt in every frame
         graphics.text(font, FensterText.text("Presets"), swatchesX, swatchesY - 11, LABEL_COLOR);
     }
 
@@ -291,7 +291,7 @@ public class ColorPickerScreen extends Screen {
     }
 
     private void drawHueBar(GuiGraphicsExtractor graphics) {
-        // Die Farben der Abschnittsgrenzen stehen fest in HUE_COLORS
+        // The colors of the segment boundaries are fixed in HUE_COLORS
         for (int i = 0; i < HUE_SEGMENTS; i++) {
             int y0 = fieldY + fieldHeight * i / HUE_SEGMENTS;
             int y1 = fieldY + fieldHeight * (i + 1) / HUE_SEGMENTS;

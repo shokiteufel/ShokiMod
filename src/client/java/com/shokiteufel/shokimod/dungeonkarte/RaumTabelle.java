@@ -14,11 +14,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Die Raumtabelle: zu jedem Kern-Hash ({@link KernHash}) der Raum, zu dem er gehört.
+ * The room table: for every core hash ({@link KernHash}) the room it belongs to.
  *
- * Die Daten sind {@code rooms-modern.json} aus NoammAddons (Zweig {@code data}, CC0-1.0, siehe CREDITS.md): 140 Räume mit 240 Hashes.
- * Ein Raum, der mehrere Kacheln belegt, hat je Kachel einen Hash. Geprüft am Dungeon-Lauf von Schiggy (09.11., Catacombs Floor V):
- * 27 von 36 Rasterplätzen fanden ihren Raum, die übrigen lagen außerhalb des Stockwerks.
+ * The data is {@code rooms-modern.json} from NoammAddons (branch {@code data}, CC0-1.0, see CREDITS.md): 140 rooms with 240 hashes.
+ * A room that occupies several tiles has one hash per tile. Checked on Schiggy's dungeon run (09.11., Catacombs Floor V):
+ * 27 of 36 grid slots found their room, the rest were outside the floor.
  */
 public final class RaumTabelle {
 
@@ -31,7 +31,7 @@ public final class RaumTabelle {
     private RaumTabelle() {
     }
 
-    /** Die Tabelle aus dem Jar, einmal geladen. Fehlt sie, ist sie leer: die Karte zeigt dann nur, was die Hypixel-Karte hergibt */
+    /** The table from the jar, loaded once. If it is missing, it is empty: the map then only shows what the Hypixel map provides */
     public static synchronized RaumTabelle standard() {
         if (standard == null) {
             try (InputStream in = RaumTabelle.class.getResourceAsStream(RESSOURCE)) {
@@ -43,7 +43,7 @@ public final class RaumTabelle {
         return standard;
     }
 
-    /** Die Tabelle aus einem JSON-Feld wie dem von NoammAddons */
+    /** The table from a JSON array like that of NoammAddons */
     public static RaumTabelle laden(Reader quelle) {
         RaumTabelle t = new RaumTabelle();
         JsonArray liste = JsonParser.parseReader(quelle).getAsJsonArray();
@@ -70,7 +70,7 @@ public final class RaumTabelle {
         return e == null || e.isJsonNull() ? 0 : e.getAsInt();
     }
 
-    /** Wie viele Kacheln eine Form belegt: "1x1" 1, "1x2" 2, "1x3" 3, "1x4" 4, "2x2" 4, "L" 3 */
+    /** How many tiles a shape occupies: "1x1" 1, "1x2" 2, "1x3" 3, "1x4" 4, "2x2" 4, "L" 3 */
     static int kacheln(String form) {
         if (form == null) return 0;
         return switch (form) {
@@ -82,12 +82,12 @@ public final class RaumTabelle {
         };
     }
 
-    /** Der Raum zu einem Kern-Hash; null, wenn die Tabelle ihn nicht kennt */
+    /** The room for a core hash; null if the table does not know it */
     public RaumDaten nachKern(int hash) {
         return nachKern.get(hash);
     }
 
-    /** Irgendein Kern-Hash des Raums mit diesem Namen (für Proben mit gebauten Welten); null, wenn es ihn nicht gibt */
+    /** Any core hash of the room with this name (for tests with built worlds); null if it does not exist */
     public Integer kernVon(String raumName) {
         for (Map.Entry<Integer, RaumDaten> e : nachKern.entrySet()) {
             if (e.getValue().name().equals(raumName)) return e.getKey();
@@ -95,7 +95,7 @@ public final class RaumTabelle {
         return null;
     }
 
-    /** Der Raum mit diesem Namen (der erste Eintrag); null, wenn es ihn nicht gibt */
+    /** The room with this name (the first entry); null if it does not exist */
     public RaumDaten nachName(String raumName) {
         Integer kern = kernVon(raumName);
         return kern == null ? null : nachKern.get(kern);

@@ -6,34 +6,34 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Zeitquellen für den Contest.
+ * The time sources for the Contest.
  *
- * Zwei gibt es. Hypixel schreibt die Restzeit in die Seitenleiste - das ist die
- * genaue. Fehlt sie, bleibt die Rechnung aus dem Tageszyklus: 19:30 Laufzeit plus
- * 30 Sekunden Pause sind 20 Minuten, also genau ein SkyBlock-Tag. Gemessen liegt die
- * aber daneben, weil der Contest offenbar nicht punktgenau am Tageswechsel beginnt.
- * Sie taugt deshalb nur als Notnagel, bevor man zum ersten Mal etwas gehört hat.
+ * There are two. Hypixel writes the remaining time into the sidebar - that is the
+ * exact one. If it is missing, what remains is the calculation from the day cycle: 19:30 running time plus
+ * 30 seconds of break are 20 minutes, that is exactly one SkyBlock day. Measured, however, it is
+ * off, because the Contest apparently does not start precisely at the change of day.
+ * It is therefore only good as a stopgap before one has heard something for the first time.
  */
 public final class ContestTimer {
 
-    /** Ein Tag in Ticks. Bei 20 Ticks je Sekunde sind das 20 Minuten */
+    /** A day in ticks. At 20 ticks per second that is 20 minutes */
     private static final long DAY_TICKS = 24_000L;
-    /** 19 Minuten 30 Sekunden */
+    /** 19 minutes 30 seconds */
     private static final long RUN_TICKS = 23_400L;
     private static final long TICKS_PER_SECOND = 20L;
 
-    /** Hypixel schreibt die Zeit als "0m35s", gelegentlich mit Stunden */
+    /** Hypixel writes the time as "0m35s", occasionally with hours */
     private static final Pattern STATED = Pattern.compile("(\\d+)([hms])");
 
     private ContestTimer() {
     }
 
-    /** Ticks seit Tagesbeginn, oder -1 wenn keine Welt da ist */
+    /** Ticks since the start of the day, or -1 if there is no world */
     private static long timeOfDay() {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return -1;
-        // 26.1 hat die Tageszeit in das WorldClock-System verschoben; getDayTime gibt es
-        // nicht mehr. getDefaultClockTime liefert die Uhr der aktuellen Dimension
+        // 26.1 moved the time of day into the WorldClock system; getDayTime no longer
+        // exists. getDefaultClockTime returns the clock of the current dimension
         return Math.floorMod(client.level.getDefaultClockTime(), DAY_TICKS);
     }
 
@@ -41,14 +41,14 @@ public final class ContestTimer {
         return timeOfDay() >= 0;
     }
 
-    /** Fortlaufende Tagesnummer. Wechselt sie, fängt ein neuer Contest an */
+    /** Consecutive day number. If it changes, a new Contest begins */
     public static long day() {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return -1;
         return Math.floorDiv(client.level.getDefaultClockTime(), DAY_TICKS);
     }
 
-    /** Restsekunden allein aus dem Tageszyklus - ungenau, nur als Notnagel */
+    /** Remaining seconds from the day cycle alone - inaccurate, only as a stopgap */
     public static long cycleSecondsRemaining() {
         long time = timeOfDay();
         if (time < 0) return -1;
@@ -57,7 +57,7 @@ public final class ContestTimer {
         return ticks / TICKS_PER_SECOND;
     }
 
-    /** Hypixels Angabe aus der Seitenleiste in Sekunden, oder -1 wenn dort nichts steht */
+    /** Hypixel's value from the sidebar in seconds, or -1 if there is nothing there */
     public static long statedSeconds() {
         String stated = TabContest.time();
         if (stated.isEmpty()) return -1;

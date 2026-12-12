@@ -18,39 +18,39 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 /**
- * Die Reichweite eines Deployables, gezeichnet: als Kugel um den Ständer (wie die Lootshare-Reichweite, die Angel-Mods um seltene
- * Seekreaturen zeichnen) oder als flacher Ring. Nur der Rand; auf Wunsch färbt eine Füllung das Innere der Kugel leicht ein.
+ * The range of a deployable, drawn: as a sphere around the stand (like the lootshare range that fishing mods draw around rare
+ * sea creatures) or as a flat ring. Only the edge; if desired, a fill lightly tints the inside of the sphere.
  *
- * Welche es gibt, bestimmt {@link DeployableTimers#rings}: dieselben wie im Zeitkasten, mit der Reichweite der jeweiligen Sorte und
- * keiner im Mineshaft. Die Farbe zeigt, ob man drinsteht: innen in der gewählten Farbe, außerhalb in der zweiten (Vorgabe Weiß).
- * Gemessen wird wie bei der Reichweite selbst, als gerade Strecke von mir zum Ständer.
+ * Which ones exist is determined by {@link DeployableTimers#rings}: the same as in the timer panel, with the range of the respective kind and
+ * none in the Mineshaft. The color shows whether you are standing inside: inside in the chosen color, outside in the second one (default white).
+ * The measurement is the same as for the range itself, as a straight line from me to the stand.
  *
- * Gezeichnet wird als Linienzug und mit Vierecken (Minecrafts Gizmos): Minecrafts fertiger Kreis (Gizmos.circle) hat wenige Ecken und
- * sieht bei 30 Blöcken Radius eckig aus.
+ * It is drawn as a polyline and with quads (Minecraft's Gizmos): Minecraft's ready-made circle (Gizmos.circle) has few corners and
+ * looks angular at a radius of 30 blocks.
  */
 public final class DeployableRangeRenderer {
 
     private static final int SEGMENTS = 120;
     private static final float LINE_WIDTH = 2.5f;
-    /** Ein Hauch über dem Standpunkt, damit der Strich des flachen Rings nicht in der Platte unter dem Ständer verschwindet */
+    /** A touch above the standing point, so the line of the flat ring does not disappear into the plate under the stand */
     private static final double LIFT = 0.05;
     private static final int DEFAULT_RGB = 0x55FF55;
     private static final int DEFAULT_OUTSIDE_RGB = 0xFFFFFF;
 
-    /** Die Kugel: Breitenkreise (ohne die Pole) und Längenkreise von Pol zu Pol, jeder in so viele Stücke zerlegt */
+    /** The sphere: circles of latitude (without the poles) and circles of longitude from pole to pole, each split into this many pieces */
     private static final int STACKS = 16;
     private static final int SLICES = 24;
     private static final int PARALLEL_STEPS = 48;
     private static final int MERIDIAN_STEPS = 32;
-    /** Die Füllung: Streifen und Keile, je ein Viereck */
+    /** The fill: strips and wedges, one quad each */
     private static final int FILL_STACKS = 12;
     private static final int FILL_SLICES = 24;
-    /** Die Füllung ist ein Fünftel so deckend wie der Rand */
+    /** The fill is one fifth as opaque as the edge */
     private static final double FILL_FACTOR = 0.2;
-    /** Weiter weg als Reichweite plus so viel wird nichts gezeichnet: Man sieht die Kugel dort nicht mehr */
+    /** Farther away than range plus this much, nothing is drawn: you can no longer see the sphere there */
     private static final double CULL_MARGIN = 160.0;
 
-    /** Wie viele Linien und Vierecke das letzte Bild gezeichnet hat - für die Prüfung */
+    /** How many lines and quads the last frame drew - for the test */
     private static int emitted = 0;
 
     private DeployableRangeRenderer() {
@@ -72,7 +72,7 @@ public final class DeployableRangeRenderer {
             if (away > ring.range() + CULL_MARGIN) continue;
 
             int rgb = rimRgb(away < ring.range(), cfg);
-            // Die Ringe fremder Deployables halb so deutlich: Der eigene soll der sein, auf den man schaut
+            // The rings of other players' deployables half as clearly: your own should be the one you look at
             int percent = ring.mine() ? cfg.ringOpacity : cfg.ringOpacity / 2;
             if (cfg.ringShape == RingShape.RING) {
                 circle(ring, argb(percent, rgb), cfg.ringThroughWalls);
@@ -83,12 +83,12 @@ public final class DeployableRangeRenderer {
         }
     }
 
-    /** Die Farbe des Rands: innen die gewählte, außerhalb der Reichweite die zweite */
+    /** The color of the edge: inside the chosen one, outside the range the second one */
     public static int rimRgb(boolean inside, DeployableHudCategory cfg) {
         return inside ? ColourText.rgb(cfg.ringColour, DEFAULT_RGB) : ColourText.rgb(cfg.ringColourOutside, DEFAULT_OUTSIDE_RGB);
     }
 
-    /** Wie viele Linien und Vierecke das letzte Bild gezeichnet hat */
+    /** How many lines and quads the last frame drew */
     public static int emittedLastFrame() {
         return emitted;
     }
@@ -106,7 +106,7 @@ public final class DeployableRangeRenderer {
         return new Vec3(ring.x() + Math.cos(angle) * ring.range(), ring.y() + LIFT, ring.z() + Math.sin(angle) * ring.range());
     }
 
-    /** Die Kugel: der Rand als Gitternetz, und mit fill != 0 dazu die Füllung */
+    /** The sphere: the edge as a wireframe, and with fill != 0 also the fill */
     private static void sphere(Vec3 centre, double radius, int rim, int fill, boolean throughWalls) {
         for (int i = 1; i < STACKS; i++) {
             double polar = Math.PI * i / STACKS;
@@ -145,7 +145,7 @@ public final class DeployableRangeRenderer {
         }
     }
 
-    /** Ein Punkt der Kugel: polar vom Nordpol (0) zum Südpol (PI), azimuth um die senkrechte Achse */
+    /** A point on the sphere: polar from the north pole (0) to the south pole (PI), azimuth around the vertical axis */
     private static Vec3 onSphere(Vec3 centre, double radius, double polar, double azimuth) {
         double ring = Math.sin(polar) * radius;
         return new Vec3(centre.x + Math.cos(azimuth) * ring, centre.y + Math.cos(polar) * radius, centre.z + Math.sin(azimuth) * ring);
@@ -157,7 +157,7 @@ public final class DeployableRangeRenderer {
         emitted++;
     }
 
-    /** Deckkraft in Prozent auf die Farbe */
+    /** Opacity in percent applied to the color */
     static int argb(int percent, int rgb) {
         int alpha = (int) Math.round(Math.max(0, Math.min(100, percent)) * 2.55);
         return (alpha << 24) | (rgb & 0xFFFFFF);

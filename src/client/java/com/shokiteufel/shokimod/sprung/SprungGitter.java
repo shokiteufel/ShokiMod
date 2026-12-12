@@ -4,8 +4,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Das gewöhnliche 2x2-Menü ("Default" bei NoammAddons, {@code GridLeapRenderer}, CC0): vier Kästen mit Kopf, Name und Klasse. Unter dem Zeiger
- * liegt der Kasten, in dessen Viertel des Fensters er steht - nicht erst der Kasten selbst.
+ * The ordinary 2x2 menu ("Default" in NoammAddons, {@code GridLeapRenderer}, CC0): four boxes with head, name and class. The box under the
+ * pointer is the one in whose quarter of the window it is - not just the box itself.
  */
 final class SprungGitter extends SprungDarstellung {
 
@@ -71,7 +71,7 @@ final class SprungGitter extends SprungDarstellung {
         return viertel(mausX, mausY, guiBreite, guiHoehe);
     }
 
-    /** Das Viertel des Fensters, in dem der Zeiger steht: 0 oben links, 1 oben rechts, 2 unten links, 3 unten rechts; auf der Mittellinie null */
+    /** The quarter of the window the pointer is in: 0 top left, 1 top right, 2 bottom left, 3 bottom right; null on the centre line */
     static Integer viertel(double mausX, double mausY, double breite, double hoehe) {
         double cx = breite / 2.0;
         double cy = hoehe / 2.0;

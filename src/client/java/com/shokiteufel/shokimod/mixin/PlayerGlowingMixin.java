@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Hypixel baut manche Mobs aus Spieler-Entities (NPCs). Player überschreibt beide Methoden
- * selbst, deshalb greift der Mixin auf Entity dort nicht.
+ * Hypixel builds some mobs out of player entities (NPCs). Player overrides both methods
+ * itself, so the mixin on Entity does not apply there.
  */
 @Mixin(Player.class)
 public class PlayerGlowingMixin {

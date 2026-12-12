@@ -7,38 +7,38 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest die Sammelmeldung der Säcke ({@code [Sacks] +558 items. (Last 5s.)}) und die Aufstellung an ihrem Mauszeiger.
+ * Reads the summary message of the sacks ({@code [Sacks] +558 items. (Last 5s.)}) and the breakdown on its hover.
  *
- * <p>Was Hypixel direkt in einen Sack legt, kommt nie als Platz-Update ins Inventar: Menge und Art stehen nur in dieser Meldung
- * (gemessen am Mitschnitt, siehe Gedächtnis {@code project-hypixel-lokal-attrappe}). Die Aufstellung hat einen Block
- * {@code Added items:} mit Zeilen {@code +327 Seeds (Agronomy Sack ...)} und einen Block {@code Removed items:}. Keine Minecraft-Typen.
+ * <p>What Hypixel puts directly into a sack never arrives as a slot update in the inventory: amount and kind are only in this message
+ * (measured on the recording, see memory {@code project-hypixel-lokal-attrappe}). The breakdown has a block
+ * {@code Added items:} with lines {@code +327 Seeds (Agronomy Sack ...)} and a block {@code Removed items:}. No Minecraft types.
  */
 public final class SackZeilen {
     private SackZeilen() {
     }
 
-    /** Eine Zeile der Aufstellung: Name der Ware (wie im Spiel geschrieben) und Menge. */
+    /** One line of the breakdown: name of the item (as written in the game) and amount. */
     public record Zeile(String name, int menge) {
     }
 
     /**
-     * @param hinzu            die Zeilen unter {@code Added items}
-     * @param entfernt         die Zeilen unter {@code Removed items} (was aus einem Sack verschwand: geholt, gebaut, verkauft, verbraucht)
-     * @param fensterSekunden  der Zeitraum, den die Meldung zusammenfasst ({@code Last 5s}), sonst {@link #STANDARD_FENSTER}
+     * @param hinzu            the lines under {@code Added items}
+     * @param entfernt         the lines under {@code Removed items} (what disappeared from a sack: fetched, crafted, sold, used up)
+     * @param fensterSekunden  the period the message summarizes ({@code Last 5s}), otherwise {@link #STANDARD_FENSTER}
      */
     public record Meldung(List<Zeile> hinzu, List<Zeile> entfernt, int fensterSekunden, int versteckt) {
-        /** Eine Meldung ohne abgeschnittenen Rest */
+        /** A message without a truncated remainder */
         public Meldung(List<Zeile> hinzu, List<Zeile> entfernt, int fensterSekunden) {
             this(hinzu, entfernt, fensterSekunden, 0);
         }
     }
 
-    /** Wenn die Meldung kein Fenster nennt: das größte, das Hypixel zusammenfasst. */
+    /** If the message names no window: the largest one Hypixel summarizes. */
     public static final int STANDARD_FENSTER = 30;
 
     private static final Pattern ZEILE = Pattern.compile("^([+-])\\s*([\\d,.]+)\\s+(.+?)\\s*\\(");
     private static final Pattern FENSTER = Pattern.compile("\\(Last (\\d+)s", Pattern.CASE_INSENSITIVE);
-    /** "+36 other items.": Hypixel zeigt höchstens etwa fünfzehn Posten und nennt den Rest nur als Menge */
+    /** "+36 other items.": Hypixel shows at most about fifteen entries and names the rest only as an amount */
     private static final Pattern ANDERE = Pattern.compile("^\\+\\s*([\\d,.]+)\\s+other items?\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern VORNE = Pattern.compile("^[^\\p{L}\\p{N}]+");
     private static final Pattern HINTEN = Pattern.compile("[^\\p{L}\\p{N}]+$");
@@ -48,8 +48,8 @@ public final class SackZeilen {
     }
 
     /**
-     * @param klartext die Meldung ohne Farbcodes
-     * @param bloecke  die Texte der Mauszeiger-Aufstellungen (je Block eine; Farbcodes schon entfernt)
+     * @param klartext the message without color codes
+     * @param bloecke  the texts of the hover breakdowns (one per block; color codes already removed)
      */
     public static Meldung lesen(String klartext, List<String> bloecke) {
         int fenster = STANDARD_FENSTER;
@@ -61,7 +61,7 @@ public final class SackZeilen {
         List<Zeile> entfernt = new ArrayList<>();
         int versteckt = 0;
         for (String block : bloecke) {
-            // Jeder Block für sich: die Überschrift gilt nur innerhalb ihres Blocks
+            // Each block on its own: the heading applies only within its block
             List<Zeile> ziel = null;
             boolean unterEntfernt = false;
             for (String zeile : block.split("\n")) {
@@ -82,7 +82,7 @@ public final class SackZeilen {
                 }
                 Matcher rest = ANDERE.matcher(sauber);
                 if (rest.find()) {
-                    // Der abgeschnittene Rest der Posten, nicht der entfernten
+                    // The truncated remainder of the entries, not of the removed ones
                     if (!unterEntfernt) {
                         versteckt += zahl(rest.group(1));
                     }
@@ -92,7 +92,7 @@ public final class SackZeilen {
                 if (!m.find()) {
                     continue;
                 }
-                // Unter "Added items" gilt nur "+", unter "Removed items" sagt die Überschrift die Richtung, das Vorzeichen ist egal
+                // Under "Added items" only "+" applies, under "Removed items" the heading states the direction, the sign does not matter
                 if (!unterEntfernt && "-".equals(m.group(1))) {
                     continue;
                 }
@@ -106,7 +106,7 @@ public final class SackZeilen {
         return new Meldung(hinzu, entfernt, fenster, versteckt);
     }
 
-    /** "1,234" und "1.234" lesen, Unsinn gibt 0. */
+    /** Read "1,234" and "1.234", nonsense yields 0. */
     static int zahl(String text) {
         try {
             return Integer.parseInt(text.replace(",", "").replace(".", ""));

@@ -9,15 +9,15 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Chat > Peek Chat, erster Teil: Der Chat im Spielbild wird im Vordergrund-Modus gezeichnet, solange die Taste gehalten wird.
+ * Chat > Peek Chat, first part: the chat on the game screen is drawn in foreground mode while the key is held.
  *
- * {@code Hud.extractChat(GuiGraphicsExtractor, DeltaTracker)} (privat, ab 26.2 in {@code Hud}) zeichnet den Chat nur, wenn kein Chatfenster offen ist, und ruft dazu
- * {@code ChatComponent.extractRenderState(GuiGraphicsExtractor, Font, int, int, int, DisplayMode, boolean)} mit {@code DisplayMode.BACKGROUND} (nur die Zeilen der
- * letzten Sekunden, verblassend). Hier wird dieses sechste Argument (Stelle 5) durch {@code FOREGROUND} ersetzt: alle Zeilen, ohne Verblassen - so zeichnet der Chat
- * auch im Chatfenster. Ziel und Beschreibung sind per javap in den Jars von 26.3 nachgesehen.
+ * {@code Hud.extractChat(GuiGraphicsExtractor, DeltaTracker)} (private, in {@code Hud} since 26.2) draws the chat only when no chat window is open, and for that calls
+ * {@code ChatComponent.extractRenderState(GuiGraphicsExtractor, Font, int, int, int, DisplayMode, boolean)} with {@code DisplayMode.BACKGROUND} (only the lines of the
+ * last few seconds, fading). Here this sixth argument (index 5) is replaced by {@code FOREGROUND}: all lines, without fading - that is also how the chat
+ * draws in the chat window. Target and descriptor were looked up with javap in the 26.3 jars.
  *
- * <p>Nicht erforderlich ({@code shokimod-pakete.mixins.json}, {@code require = 0}): Passt die Stelle in einer anderen Fassung nicht, läuft die Mod ohne Peek Chat
- * weiter. Die Frage, ob gezeigt wird, ist {@link ChatPeek#peek()} - ohne gewählte Taste ein einziger Feldzugriff.
+ * <p>Not required ({@code shokimod-pakete.mixins.json}, {@code require = 0}): if the spot does not match in another version, the mod keeps running without Peek Chat.
+ * The question of whether to show it is {@link ChatPeek#peek()} - without a chosen key a single field access.
  */
 @Mixin(Hud.class)
 public abstract class ChatPeekHudMixin {

@@ -9,7 +9,7 @@ group = project.maven_group
 repositories {
 	maven { url "https://maven.notenoughupdates.org/releases/" }
 	maven { url = "https://maven.terraformersmc.com/releases" }
-	// Hypixels Mod API (nur dieser Eintrag kommt von dort)
+	// Hypixel's Mod API (only this entry comes from there)
 	maven {
 		url = "https://repo.hypixel.net/repository/Hypixel/"
 		content { includeGroup "net.hypixel" }
@@ -19,7 +19,7 @@ repositories {
 loom {
 	splitEnvironmentSourceSets()
 
-	// Klassifizierung der Pakete: sechs private Entity-ID-Felder in Paketen lesbar machen
+	// Packet classification: make six private entity ID fields in packets readable
 	accessWidenerPath = file("src/main/resources/shokimod.accesswidener")
 
 	mods {
@@ -46,19 +46,19 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// 26.3 hat kein GLFW mehr (SDL): modern-26.2 ruft InputConstants.isKeyDown(Window, int) auf, das es dort nicht gibt
-	// (NoSuchMethodError in jedem Frame, sobald das Einstellungsfenster offen ist). Für 26.3 gibt es eine eigene Fassung.
+	// 26.3 no longer has GLFW (SDL): modern-26.2 calls InputConstants.isKeyDown(Window, int), which does not exist there
+	// (NoSuchMethodError in every frame as soon as the settings window is open). There is a separate build for 26.3.
 	implementation("org.notenoughupdates.moulconfig:modern-26.3:4.8.0")
 	include("org.notenoughupdates.moulconfig:modern-26.3:4.8.0")
 
 	implementation("com.terraformersmc:modmenu:20.0.0-beta.4")
 
-	// Hypixels Mod API (optional): nur zum Kompilieren und für die Tests, kein include - nichts davon kommt in die Mod. Zur Laufzeit liefert die
-	// Fabric-Mod "Hypixel Mod API" die Klassen, falls der Spieler sie hat; ohne sie läuft alles über Chat und Tab-Liste (fabric.mod.json: suggests).
-	// 1.0.2 ist die Fassung, gegen die auch die Fabric-Mod für 26.x gebaut ist.
+	// Hypixel's Mod API (optional): only for compiling and for the tests, no include - none of it goes into the mod. At runtime the
+	// Fabric mod "Hypixel Mod API" provides the classes if the player has it; without it everything runs via chat and tab list (fabric.mod.json: suggests).
+	// 1.0.2 is the version the Fabric mod for 26.x is also built against.
 	implementation("net.hypixel:mod-api:1.0.2")
 
-	// Decoder für eigene Sound-Dateien. tritonus-share ist die gemeinsame Basis beider SPIs.
+	// Decoders for custom sound files. tritonus-share is the common base of both SPIs.
 	implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
 	include("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
 	implementation("com.googlecode.soundlibs:jlayer:1.0.1.4")
@@ -73,12 +73,12 @@ dependencies {
 	implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
 	include("org.jetbrains.kotlin:kotlin-stdlib:1.9.22")
 
-	// Tests der Paket-Schicht (Versuch ShokiMod v2). Nur für den Test, nichts davon kommt in die Mod.
+	// Tests of the packet layer (ShokiMod v2 experiment). Test only, none of it goes into the mod.
 	testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 }
 
-// Die Tests brauchen die Klassen der Mod (client und main) samt Minecraft auf dem Testpfad
+// The tests need the mod's classes (client and main) plus Minecraft on the test path
 sourceSets {
 	test {
 		compileClasspath += sourceSets.client.compileClasspath + sourceSets.client.output + sourceSets.main.output
@@ -126,8 +126,8 @@ jar {
 		rename { "${it}_$projectName"}
 	}
 
-	// Herkunft und Lizenztexte der nachgebauten Funktionen (Odin: BSD-3-Clause, IQ: Apache-2.0, ...). Die Lizenzen verlangen, dass der
-	// Text mit der ausgelieferten Mod mitgeht - das Jar ist das Einzige, was ein Release ausliefert
+	// Origin and license texts of the recreated features (Odin: BSD-3-Clause, IQ: Apache-2.0, ...). The licenses require that the
+	// text ships with the distributed mod - the jar is the only thing a release delivers
 	from("CREDITS.md")
 }
 

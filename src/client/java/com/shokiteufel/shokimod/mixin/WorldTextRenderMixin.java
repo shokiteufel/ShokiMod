@@ -26,23 +26,23 @@ public class WorldTextRenderMixin {
     @Inject(at = @At("TAIL"), method = "emitGizmos")
     private void onEmitGizmos(Frustum frustum, double camX, double camY, double camZ, float partialTicks, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        // Die Tasten der Shortcuts in jedem Bild, nicht nur im Tick: kürzere Wartezeit, kein Tipper geht zwischen zwei Ticks verloren
+        // The shortcut keys in every frame, not only in the tick: shorter waiting time, no key tap gets lost between two ticks
         com.shokiteufel.shokimod.handler.ShortcutHandler.pollFrame(client);
         WorldTextRenderer.render(client);
         EntityTracerRenderer.emitGizmos(client, partialTicks);
         BoxHighlightRenderer.emitGizmos(client, partialTicks);
         HotspotRenderer.emitGizmos(client);
-        // Dojo > Force helper: die Zeit über den Zombies
+        // Dojo > Force helper: the time above the zombies
         com.shokiteufel.shokimod.handler.DojoForce.emitLabels(client, partialTicks);
-        // Dojo > Swiftness helper: der Kasten um den neuesten grünen Block
+        // Dojo > Swiftness helper: the box around the newest green block
         com.shokiteufel.shokimod.handler.DojoSwiftness.emitGizmos(client);
-        // Dojo > Mastery helper: der Weg zu den grünen Blöcken und die Zeit zum Loslassen
+        // Dojo > Mastery helper: the path to the green blocks and the time to release
         com.shokiteufel.shokimod.handler.DojoMastery.emitGizmos(client);
-        // Dojo > Control helper: der Zielkasten am Wither-Skelett
+        // Dojo > Control helper: the target box on the wither skeleton
         com.shokiteufel.shokimod.handler.DojoControl.emitGizmos(client, partialTicks);
-        // Dojo > Tenacity helper: die Bahnen der Feuerbälle
+        // Dojo > Tenacity helper: the paths of the fireballs
         com.shokiteufel.shokimod.handler.DojoTenacity.emitGizmos(client);
-        // Dojo > Stamina helper: die Löcher in den Wänden
+        // Dojo > Stamina helper: the holes in the walls
         com.shokiteufel.shokimod.handler.DojoStamina.emitGizmos(client);
         com.shokiteufel.shokimod.render.DeployableRangeRenderer.emitGizmos(client);
         FireVeilRenderer.emitGizmos(client, partialTicks);

@@ -1,19 +1,19 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Der Abgleich der Karteneinstellungen zwischen NoammAddons und der Funny Map in beide Richtungen: Ändert sich bei Noamm etwas, folgt die Funny
- * Map; ändert man bei der Funny Map etwas, folgt Noamm. Zu Beginn gilt, was bei Noamm steht.
+ * The sync of the map settings between NoammAddons and the Funny Map in both directions: if something changes on Noamm's side, the Funny
+ * Map follows; if you change something on the Funny Map, Noamm follows. At the beginning, what Noamm has applies.
  *
- * Der Abgleich merkt sich, wie beide Seiten beim letzten Mal aussahen ({@code letzterNoamm}, {@code letzterEigener}) und vergleicht jede Seite
- * mit ihrem eigenen Stand von damals. So gilt als "geändert", was jemand geändert hat - nicht, was durch Rundung zwischen den beiden Seiten
- * abweicht (die Funny Map hat manche Werte als ganze Zahl, Noamm als Zahl mit Komma). Reine Rechnung, ohne Minecraft.
+ * The sync remembers what both sides looked like the last time ({@code letzterNoamm}, {@code letzterEigener}) and compares each side
+ * with its own state from back then. So "changed" means what someone has changed - not what differs between the two sides because of
+ * rounding (the Funny Map has some values as whole numbers, Noamm as decimal numbers). Pure computation, without Minecraft.
  */
 public final class KartenAbgleich {
 
     private KartenAbgleich() {
     }
 
-    /** Alle Einstellungen der Karte samt Lage (x, y und Größe der Anzeige) */
+    /** All settings of the map including position (x, y and size of the display) */
     public record Stand(KartenEinstellungen einstellungen, float x, float y, float scale) {
         boolean gleich(Stand anderer) {
             return anderer != null
@@ -23,17 +23,17 @@ public final class KartenAbgleich {
     }
 
     public enum Richtung {
-        /** Nichts hat sich geändert */
+        /** Nothing has changed */
         NICHTS,
-        /** Bei Noamm hat sich etwas geändert (oder es ist der Anfang): die Funny Map übernimmt */
+        /** Something has changed on Noamm's side (or it is the beginning): the Funny Map takes it over */
         NOAMM_NACH_UNS,
-        /** Bei der Funny Map hat sich etwas geändert: Noamm bekommt es */
+        /** Something has changed on the Funny Map: Noamm gets it */
         UNS_NACH_NOAMM
     }
 
     /**
-     * Was ist zu tun? Am Anfang (noch nichts gemerkt) gilt Noamm. Haben sich beide Seiten im selben Augenblick geändert, gewinnt Noamm: Dort stehen
-     * die Einstellungen, die man zuerst hatte.
+     * What is to be done? At the start (nothing remembered yet) Noamm applies. If both sides changed at the same moment, Noamm wins: it holds
+     * the settings that you had first.
      */
     public static Richtung entscheide(Stand letzterNoamm, Stand letzterEigener, Stand noammJetzt, Stand eigenerJetzt) {
         if (noammJetzt == null) return Richtung.NICHTS;

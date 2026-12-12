@@ -5,62 +5,62 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Tot im Schacht: Solange der Spieler ein Geist ist, gehört sein Inventar dem Server.
+ * Dead in the mineshaft: as long as the player is a ghost, their inventory belongs to the server.
  *
- * Wer in Kuudra (und ähnlichen Instanzen) stirbt, bekommt für die Wartezeit ein anderes
- * Inventar: Haunt, Open Shop und Purchase Revive in der Schnellleiste, alles Eigene weg.
- * Mit der Wiederbelebung kommt das echte Inventar zurück - und zwar in Häppchen über
- * mehrere Ticks. Der Vergleich in {@link ItemChanges} sah darin Zugänge: im Log vom 05.11.
- * (Kuudra, drei Tode) standen Terminator, Hyperion, Fire Veil Wand, Gemstone Gauntlet und
- * Aspect of the Void als Fund im Kasten, dazu der Fund-Alarm samt Nachricht in Party und
- * Gilde ("OMG!! RARE DROP! Terminator"). Der Sammelschutz ({@code BULK_IDS}) hat nur den
- * großen Teil der Waren abgefangen; das erste Häppchen hatte fünf Sorten und lag
- * darunter. Die drei Gegenstände des Geistes zählten bei jedem Tod außerdem selbst als
- * Funde (Open Shop zu 600k).
+ * Whoever dies in Kuudra (and similar instances) gets a different inventory for the waiting
+ * time: Haunt, Open Shop and Purchase Revive in the hotbar, all their own things gone.
+ * With the revival the real inventory comes back - and in portions over
+ * several ticks. The comparison in {@link ItemChanges} saw additions in that: in the log of 05.11.
+ * (Kuudra, three deaths) Terminator, Hyperion, Fire Veil Wand, Gemstone Gauntlet and
+ * Aspect of the Void were in the box as finds, plus the find alarm including a message in party and
+ * guild ("OMG!! RARE DROP! Terminator"). The bulk protection ({@code BULK_IDS}) only caught the
+ * large part of the goods; the first portion had five types and was
+ * below it. The three items of the ghost also counted as finds themselves at every death
+ * (Open Shop at 600k).
  *
- * Hier steht nur die Frage "ist der Spieler gerade ein Geist?", ohne Minecraft-Klassen,
- * damit sie sich mit dem Zeitverlauf aus dem Log prüfen lässt. Zwei Zeichen zählen:
+ * Here there is only the question "is the player currently a ghost?", without Minecraft classes,
+ * so that it can be tested with the timeline from the log. Two signs count:
  *
  * <ul>
- *   <li><b>Die Gegenstände des Geistes</b> in der Schnellleiste. Das ist das genaue
- *       Zeichen: Es steht da, solange der Spieler tot ist, und ist weg, sobald das echte
- *       Inventar zurück ist.</li>
- *   <li><b>Die Todesmeldung</b> "You died! You will be respawned in N seconds." Sie kommt
- *       vor dem Inventar und deckt auch den Fall, dass die Gegenstände anders heißen.
- *       Sie gilt N Sekunden plus drei, und ein Verschwinden der Gegenstände beendet sie
- *       vorzeitig - wer sich mit Purchase Revive zurückkauft, soll nicht warten.</li>
+ *   <li><b>The ghost's items</b> in the hotbar. This is the exact
+ *       sign: it is there as long as the player is dead, and is gone as soon as the real
+ *       inventory is back.</li>
+ *   <li><b>The death message</b> "You died! You will be respawned in N seconds." It comes
+ *       before the inventory and also covers the case that the items are named differently.
+ *       It applies for N seconds plus three, and a disappearance of the items ends it
+ *       early - whoever buys themselves back with Purchase Revive should not have to wait.</li>
  * </ul>
  */
 final class GhostPhase {
 
-    /** Was der Server dem Geist in die Schnellleiste legt: Bedienelemente, nie Beute */
+    /** What the server puts into the ghost's hotbar: control elements, never loot */
     private static final Set<String> GHOST_ITEMS = Set.of(
             "HAUNT_ABILITY", "KUUDRA_SHOP_ITEM", "AUTO_REVIVE_PERK_ITEM");
 
-    /** "You died! You will be respawned in 20 seconds." - so, und nur so, im Log vom 05.11. */
+    /** "You died! You will be respawned in 20 seconds." - like this, and only like this, in the log of 05.11. */
     private static final Pattern DIED =
             Pattern.compile("^You died! You will be respawned in (\\d{1,3}) seconds?\\.?$");
 
-    /** Zugabe auf die angesagte Zeit: das Inventar kommt kurz vor oder nach ihrem Ablauf zurück */
+    /** Extra on top of the announced time: the inventory comes back shortly before or after it expires */
     static final long MARGIN_MILLIS = 3_000L;
-    /** Gesehen wurden 20 bis 26 Sekunden. Eine Zahl weit darüber ist ein Irrtum und hält den Zustand nicht minutenlang */
+    /** 20 to 26 seconds have been seen. A number far above that is an error and does not keep the state for minutes */
     static final long MAX_SECONDS = 120L;
 
-    /** Was sich im Zustand geändert hat, seit zuletzt gefragt wurde */
+    /** What has changed in the state since it was last queried */
     enum Step { OFF, ENTERED, ON, LEFT }
 
     private boolean active;
-    /** Liegen die Gegenstände des Geistes gerade im Inventar? */
+    /** Are the ghost's items currently in the inventory? */
     private boolean marker;
-    /** Bis wann die Todesmeldung den Zustand hält */
+    /** Until when the death message holds the state */
     private long until;
 
-    /** Ist das ein Gegenstand, den nur ein Geist bei sich hat? */
+    /** Is this an item that only a ghost carries? */
     static boolean isGhostItem(String itemId) {
         return itemId != null && GHOST_ITEMS.contains(itemId);
     }
 
-    /** Eine Chatzeile. Gibt zurück, ob es die eigene Todesmeldung war */
+    /** A chat line. Returns whether it was one's own death message */
     boolean onChat(String plain, long now) {
         if (plain == null) return false;
         Matcher m = DIED.matcher(plain.trim());
@@ -70,18 +70,18 @@ final class GhostPhase {
         return true;
     }
 
-    /** Das Inventar hat sich geändert: Liegen die Gegenstände des Geistes darin? */
+    /** The inventory has changed: are the ghost's items in it? */
     void onInventory(boolean ghostItemsPresent) {
         if (ghostItemsPresent) {
             marker = true;
         } else if (marker) {
             marker = false;
-            // Das echte Inventar ist zurück. Die angesagte Zeit gilt nicht mehr
+            // The real inventory is back. The announced time no longer applies
             until = 0L;
         }
     }
 
-    /** Der Zustand dieses Ticks. ENTERED und LEFT kommen je einmal, beim Wechsel */
+    /** The state of this tick. ENTERED and LEFT each come once, on the change */
     Step step(long now) {
         boolean on = marker || now < until;
         if (on == active) return on ? Step.ON : Step.OFF;

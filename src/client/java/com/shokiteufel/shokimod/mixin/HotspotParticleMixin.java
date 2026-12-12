@@ -9,9 +9,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Die rosa Randpartikel eines Hotspots: aus ihnen liest der Tracker den Radius, und wer
- * will, bekommt sie danach nicht mehr zu sehen. Läuft im Netzwerk-Thread - der Tracker
- * rechnet dort nur und fasst die Welt nicht an.
+ * The pink edge particles of a hotspot: from them the tracker reads the radius, and whoever
+ * wants does not get to see them afterwards. Runs on the network thread - the tracker
+ * only calculates there and does not touch the world.
  */
 @Mixin(ClientPacketListener.class)
 public class HotspotParticleMixin {

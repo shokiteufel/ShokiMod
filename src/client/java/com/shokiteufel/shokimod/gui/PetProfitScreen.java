@@ -16,30 +16,30 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welche Pets sich zu leveln lohnen, nach Sparte auswählbar.
+ * Which pets are worth leveling, selectable by category.
  *
- * Die Zahlen kommen fertig gerechnet aus dem Netz (siehe {@link PetProfitData}); hier
- * wird nur ausgewählt und angezeigt. Gereiht wird nach Gewinn je Erfahrungspunkt -
- * das ist die Zahl, die sagt, wo sich die Arbeit lohnt, nicht der Gewinn allein: ein
- * Drache mit dreihundert Millionen Gewinn braucht auch dreißig Millionen Erfahrung.
+ * The numbers come precalculated from the web (see {@link PetProfitData}); here they are
+ * only selected and displayed. They are ranked by profit per experience point -
+ * that is the number that says where the work pays off, not the profit alone: a
+ * dragon with three hundred million profit also needs thirty million experience.
  */
 public class PetProfitScreen extends Screen {
 
     private static final int ROW_HEIGHT = 20;
-    /** Wo die Liste beginnt - wird bei zwei Reihen Reiter nach unten geschoben */
+    /** Where the list begins - is pushed down with two rows of tabs */
     private int listTop = 74;
     private static final int LIST_WIDTH = 470;
-    /** Die Sparte, die zuletzt gewählt war - überdauert das Schließen des Fensters */
+    /** The category chosen last - survives closing the window */
     private static String category = "";
     /**
-     * Nur frisch geschlüpfte Pets - die ohne Vorgeschichte.
+     * Only freshly hatched pets - those without a history.
      *
-     * Dass dabei Pets fehlten, lag nicht an diesem Haken: Die Liste selbst führte je
-     * Pet nur das beste Angebot, und war das ein Vierziger mit besserem Verhältnis,
-     * kam die Stufe 1 gar nicht erst mit. Seit dem 30.09. liefert der Ablaufplan beides.
+     * That pets were missing was not due to this checkbox: The list itself only carried the best
+     * offer per pet, and if that was a level forty one with a better ratio,
+     * level 1 did not even make it in. Since 30.09. the scheduled job delivers both.
      */
     private static boolean onlyLevelOne = false;
-    /** Pets ohne Bonbons: die Stufe soll erarbeitet sein, nicht gekauft */
+    /** Pets without candy: the level should be earned, not bought */
     private static boolean noCandy = false;
 
     private final Screen parent;
@@ -58,19 +58,19 @@ public class PetProfitScreen extends Screen {
         return Math.max(1, (height - 40 - listTop) / ROW_HEIGHT);
     }
 
-    // Die gefilterte Liste, einmal gebaut und gehalten (vorher baute jede Frage eine neue, und ein Bild fragt mehrmals). Eingaben: die Liste aus
-    // dem Netz (PetProfitData.rows() ist eine unveränderliche Kopie, die bei jedem neuen Stand durch eine neue ersetzt wird - ihre Identität
-    // ist der Versionszähler) und die drei Schalter dieses Fensters (Sparte, "Level 1 only", "No pet candy"). Beides wird in jedem Bild
-    // verglichen, gebaut wird nur bei einer Änderung.
+    // The filtered list, built once and kept (before, every question built a new one, and a frame asks several times). Inputs: the list from
+    // the web (PetProfitData.rows() is an immutable copy that is replaced by a new one with every new state - its identity
+    // is the version counter) and the three switches of this window (category, "Level 1 only", "No pet candy"). Both are compared in every
+    // frame, building happens only on a change.
     private List<Row> sichtbar;
     private List<Row> sichtbarQuelle;
     private String sichtbarSparte;
     private boolean sichtbarNurEins;
     private boolean sichtbarOhneBonbon;
 
-    /** Die Zeilen der gewählten Sparte, beste zuerst */
+    /** The lines of the chosen category, best first */
     private List<Row> visible() {
-        // rows() holt auch nach, solange das Fenster offen ist (prefetch) - deshalb in jedem Bild gerufen, nicht nur beim Bauen
+        // rows() also refetches as long as the window is open (prefetch) - therefore called in every frame, not only when building
         List<Row> quelle = PetProfitData.rows();
         if (sichtbar == null || quelle != sichtbarQuelle || !category.equals(sichtbarSparte)
                 || onlyLevelOne != sichtbarNurEins || noCandy != sichtbarOhneBonbon) {
@@ -90,12 +90,12 @@ public class PetProfitScreen extends Screen {
         return sichtbar;
     }
 
-    // Gemerkte Texte: gebaut nur, wenn sich ihre Quellen ändern, nicht in jedem Bild
-    /** Die graue Statuszeile oben ("123 auctions checked - updated 3 minutes ago ...") */
+    // Cached texts: built only when their sources change, not in every frame
+    /** The gray status line at the top ("123 auctions checked - updated 3 minutes ago ...") */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
     /**
-     * "updated 3 minutes ago": age() parst bei jedem Aufruf den Zeitstempel, also höchstens einmal je Sekunde gefragt (das Alter zählt in
-     * Minuten) und nur bei geändertem Text ein neues Objekt
+     * "updated 3 minutes ago": age() parses the timestamp on every call, so it is asked at most once per second (the age counts in
+     * minutes) and there is a new object only when the text changes
      */
     private String standText = "";
     private String standQuelle;
@@ -121,10 +121,10 @@ public class PetProfitScreen extends Screen {
     }
 
     /**
-     * Die fertig geformten Texte einer Zeile: gekürzter Name, Zahlen mit "k/m/b", Farbe der Seltenheit.
+     * The fully formed texts of a line: shortened name, numbers with "k/m/b", color of the rarity.
      *
-     * Eine {@link Row} ist unveränderlich (ein Record), und ein neuer Stand bringt neue Zeilen - gerechnet wird also einmal, wenn die Zeile
-     * auf die Seite kommt, nicht in jedem Bild.
+     * A {@link Row} is immutable (a record), and a new state brings new lines - so the calculation is done once, when the line
+     * appears on the page, not in every frame.
      */
     private static final class ZeilenText {
         final String name;
@@ -141,8 +141,8 @@ public class PetProfitScreen extends Screen {
             stufe = String.valueOf(row.level());
             preis = ItemValue.format(row.price());
             gewinn = ItemValue.format(row.profit());
-            // Was dasselbe Pet fertig kostet. Die Drachen gehen bis 200, dort steht
-            // zusätzlich der Preis eines Hundertsten - da steigen die meisten ein
+            // What the same pet costs ready-made. The dragons go up to 200, there the
+            // price of a level hundred one is shown as well - that is where most people get in
             ziel = row.twoTargets()
                     ? ItemValue.format(row.price100()) + "/" + ItemValue.format(row.targetPrice())
                     : ItemValue.format(row.targetPrice());
@@ -150,8 +150,8 @@ public class PetProfitScreen extends Screen {
         }
     }
 
-    // Die Texte der Zeilen auf der gezeigten Seite. Neu gebaut, wenn sich die Liste (neue Zeilen-Objekte), der Seitenanfang oder die Zeilenzahl
-    // je Seite ändert
+    // The texts of the lines on the shown page. Rebuilt when the list (new line objects), the start of the page or the number of lines
+    // per page changes
     private ZeilenText[] zeilenTexte = new ZeilenText[0];
     private List<Row> zeilenTexteListe;
     private int zeilenTexteStart = -1;
@@ -186,7 +186,7 @@ public class PetProfitScreen extends Screen {
         int left = left();
         int y = 46;
 
-        // "Alle" und je ein Knopf für die Sparten, die wirklich vorkommen
+        // "All" and one button each for the categories that really occur
         List<String> sparten = new ArrayList<>();
         sparten.add("");
         sparten.addAll(PetProfitData.categories());
@@ -195,8 +195,8 @@ public class PetProfitScreen extends Screen {
         for (String sparte : sparten) {
             String beschriftung = sparte.isEmpty() ? "All" : pretty(sparte);
             int breite = Math.max(38, font.width(beschriftung) + 12);
-            // Was nicht mehr in die Zeile passt, kommt in die nächste. Vorher fiel es
-            // weg - und damit fehlte ausgerechnet Mining, der letzte in der Reihe
+            // What no longer fits in the row goes into the next one. Before, it was
+            // dropped - and so exactly Mining was missing, the last in the row
             if (x + breite > left + LIST_WIDTH) {
                 x = left;
                 y += 20;
@@ -215,14 +215,14 @@ public class PetProfitScreen extends Screen {
             x += breite + 2;
         }
 
-        // Unter dem letzten Reiter fängt die Liste an. Die Reiter sind achtzehn hoch,
-        // darunter brauchen die Spaltenköpfe noch eine Zeile - sonst hängen sie in
-        // den Knöpfen
+        // The list begins below the last tab. The tabs are eighteen high,
+        // below them the column headers need one more line - otherwise they hang in
+        // the buttons
         listTop = y + 40;
 
         int unten = height - 28;
-        // Die Pfeile links und rechts der Seitenzahl, nicht in der Ecke: Wo man ist
-        // und wie man weiterkommt, gehört zusammen
+        // The arrows left and right of the page number, not in the corner: Where you are
+        // and how to get further belong together
         if (pageCount() > 1) {
             int mitte = width / 2;
             addRenderableWidget(Button.builder(Component.literal("◀"), button -> {
@@ -253,17 +253,17 @@ public class PetProfitScreen extends Screen {
     }
 
     /**
-     * Ein Klick auf eine Zeile öffnet die Auktion im Spiel.
+     * A click on a line opens the auction in the game.
      *
-     * Hypixel kennt dafür /viewauction mit der Kennung der Auktion - die steht in den
-     * Daten. Das Fenster schließt sich davor, sonst läge es über dem, was der Server
-     * gleich aufmacht. Ist die Auktion inzwischen verkauft, sagt das der Server selbst;
-     * die Liste ist bis zu eine halbe Stunde alt.
+     * Hypixel has /viewauction with the auction's ID for this - it is in the
+     * data. The window closes first, otherwise it would lie over what the server
+     * opens right away. If the auction has been sold in the meantime, the server says so itself;
+     * the list is up to half an hour old.
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // Erst die Knöpfe fragen. Sonst fängt die Liste einen Klick ab, der einem
-        // Reiter galt - und statt der Sparte öffnete sich die oberste Auktion
+        // Ask the buttons first. Otherwise the list catches a click that was meant for a
+        // tab - and instead of the category the topmost auction opened
         if (super.mouseClicked(event, doubleClick)) return true;
         if (PetProfitData.ready()) {
             int start = page * perPage();
@@ -271,9 +271,9 @@ public class PetProfitScreen extends Screen {
             int left = left();
             double x = event.x();
             double y = event.y();
-            // Nur die Liste selbst zählt. Der gerade gewählte Reiter ist ein
-            // abgeschalteter Knopf und gibt den Klick weiter - ohne diese Grenze
-            // öffnete ein zweiter Klick auf denselben Reiter die oberste Auktion
+            // Only the list itself counts. The currently chosen tab is a
+            // disabled button and passes the click on - without this boundary
+            // a second click on the same tab would open the topmost auction
             if (y >= listTop - 3 && x >= left && x <= left + LIST_WIDTH) {
                 int index = (int) ((y - listTop + 3) / ROW_HEIGHT);
                 if (index >= 0 && index < perPage() && start + index < zeilen.size()) {
@@ -295,7 +295,7 @@ public class PetProfitScreen extends Screen {
         int left = left();
         int centerX = width / 2;
 
-        // Feste Texte: je Zeichenkette einmal gebaut und geteilt, nicht in jedem Bild
+        // Fixed texts: built once per string and shared, not in every frame
         graphics.centeredText(font, FensterText.gold("Best pets to level"), centerX, 14, 0xFFFFAA00);
 
         if (!PetProfitData.ready()) {
@@ -303,12 +303,12 @@ public class PetProfitScreen extends Screen {
             return;
         }
 
-        // Die Statuszeile ist fertig gebaut und wird nur neu gebaut, wenn sich ihre Zahlen oder der Stand ändern
+        // The status line is prebuilt and only rebuilt when its numbers or the state change
         texteAktualisieren();
         graphics.centeredText(font, info.component(), centerX, 28, 0xFF888888);
 
-        // Spaltenköpfe: dieselben x-Werte wie die Zeilen darunter, damit beides nie
-        // auseinanderläuft
+        // Column headers: the same x values as the lines below, so that the two never
+        // drift apart
         graphics.text(font, "Pet", left + 4, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Lvl", left + 186, listTop - 12, 0xFF888888, false);
         graphics.text(font, "Buy", left + 216, listTop - 12, 0xFF888888, false);
@@ -317,7 +317,7 @@ public class PetProfitScreen extends Screen {
         graphics.text(font, "per XP", left + 424, listTop - 12, 0xFF888888, false);
 
         List<Row> zeilen = visible();
-        // Die Texte der gezeigten Zeilen liegen fertig vor (gekürzt, formatiert, mit Farbe) und werden nur neu gebaut, wenn Zeilen oder Seite wechseln
+        // The texts of the shown lines are ready (shortened, formatted, with color) and are only rebuilt when lines or page change
         int proSeite = perPage();
         int start = page * proSeite;
         zeilenTexteAktualisieren(zeilen, start, proSeite);
@@ -344,13 +344,13 @@ public class PetProfitScreen extends Screen {
         }
         int seiten = Math.max(1, (anzahl + perPage() - 1) / perPage());
         if (seiten > 1) {
-            // Mittig zwischen den beiden Pfeilen und über der Knopfreihe. Vorher lag
-            // sie bei height-22 und damit mitten im Knopf "No pet candy"
+            // Centered between the two arrows and above the button row. Before, it was
+            // at height-22 and thus right in the middle of the "No pet candy" button
             graphics.centeredText(font, FensterText.seite(page, seiten), centerX, height - 44, 0xFFAAAAAA);
         }
     }
 
-    /** Die Farbe der Seltenheit, wie im Spiel */
+    /** The color of the rarity, as in the game */
     private static int colour(String rarity) {
         return switch (rarity) {
             case "COMMON" -> 0xFFFFFFFF;
@@ -364,7 +364,7 @@ public class PetProfitScreen extends Screen {
         };
     }
 
-    /** "FISHING" liest sich als "Fishing" */
+    /** "FISHING" reads as "Fishing" */
     private static String pretty(String sparte) {
         if (sparte.length() < 2) return sparte;
         return sparte.charAt(0) + sparte.substring(1).toLowerCase(Locale.ROOT);

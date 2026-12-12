@@ -9,37 +9,37 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Was die Sack-Meldung nicht aufzählt. Hypixel listet an ihrem Mauszeiger höchstens etwa fünfzehn Posten, den Rest nennt es nur als
- * Zahl ("+36 other items."). Gemessen an Schiggys Aufnahme vom 09.11. (13:15 bis 14:46): 26 von 108 Meldungen waren abgeschnitten, im
- * Ganzen 1,9 Prozent der Ware, in der Angelphase bis zu 28 Prozent einer Meldung.
+ * What the sack message does not list. Hypixel lists at most about fifteen entries on its hover, the rest it only names as a
+ * number ("+36 other items."). Measured on Schiggy's recording of 09.11. (13:15 to 14:46): 26 of 108 messages were truncated, in
+ * total 1.9 percent of the goods, in the fishing phase up to 28 percent of a message.
  *
- * <p>Die Zeilen im Chat ({@link ZeilenFunde}) nennen oft genau diese Ware - bei den Pest-Traps jeden Kill einzeln. Hier werden die Ansprüche
- * der Zeilen gegen die abgeschnittene Menge gelegt. Nichts wird doppelt gebucht, weil
+ * <p>The lines in chat ({@link ZeilenFunde}) often name exactly these goods - with the pest traps every single kill. Here the claims
+ * of the lines are set against the truncated amount. Nothing is booked twice, because
  * <ul>
- *   <li>ein Anspruch auf eine Ware, die die Aufstellung nennt, nie zählt (die Aufstellung ist genau);</li>
- *   <li>von jedem Anspruch abgeht, was ein anderer Weg im selben Fenster schon gebucht hat (Inventar, Drop-Zeile, Leichen-Beute);</li>
- *   <li>zusammen höchstens die abgeschnittene Menge dazukommt;</li>
- *   <li>ein Name, der in der Warenliste nicht steht, nichts bucht.</li>
+ *   <li>a claim on an item that the breakdown names never counts (the breakdown is exact);</li>
+ *   <li>from every claim is deducted what another path has already booked in the same window (inventory, drop line, corpse loot);</li>
+ *   <li>altogether at most the truncated amount is added;</li>
+ *   <li>a name that is not in the item list books nothing.</li>
  * </ul>
- * Was dann von der abgeschnittenen Menge bleibt, ist wirklich unbekannt und wird als solches gemeldet, statt zu verschwinden.
+ * What then remains of the truncated amount is truly unknown and is reported as such instead of disappearing.
  */
 public final class SackErgaenzung {
     private SackErgaenzung() {
     }
 
     /**
-     * @param dazu      Kennung -> Menge, die zusätzlich zu den aufgezählten Posten gebucht wird
-     * @param ungeklaert so viele Stück der abgeschnittenen Menge sind durch keine Zeile belegt
+     * @param dazu      ID -> amount that is booked in addition to the listed entries
+     * @param ungeklaert this many units of the truncated amount are not backed by any line
      */
     public record Ergebnis(Map<String, Integer> dazu, int ungeklaert) {
     }
 
     /**
-     * @param versteckt     die Menge der "other items" der Meldung
-     * @param gelistet      die Namen, die die Aufstellung nennt
-     * @param ansprueche    die Ansprüche der Chatzeilen im Fenster der Meldung (ältester zuerst)
-     * @param ids           Name -> Kennungen der Warenliste, leer wenn unbekannt
-     * @param schonGebucht  Kennung -> Menge, die andere Wege im selben Fenster schon gebucht haben; wird dabei verbraucht
+     * @param versteckt     the amount of the "other items" of the message
+     * @param gelistet      the names that the breakdown names
+     * @param ansprueche    the claims of the chat lines in the message's window (oldest first)
+     * @param ids           name -> IDs of the item list, empty if unknown
+     * @param schonGebucht  ID -> amount that other paths have already booked in the same window; is consumed in the process
      */
     public static Ergebnis ergaenzen(int versteckt, Collection<String> gelistet, List<ZeilenFunde.Anspruch> ansprueche,
                                      Function<String, List<String>> ids, Map<String, Integer> schonGebucht) {
@@ -61,7 +61,7 @@ public final class SackErgaenzung {
                 continue;
             }
             int offen = a.menge();
-            // Was ein anderer Weg schon gebucht hat, ist dieser Anspruch selbst: erst das abziehen
+            // What another path has already booked is this very claim: deduct that first
             for (String id : kennungen) {
                 Integer schon = schonGebucht.get(id);
                 if (schon != null && schon > 0 && offen > 0) {

@@ -7,17 +7,17 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Die Kästen über einem offenen Fenster.
+ * The panels above an open window.
  *
- * Sobald ein Fenster offen ist, legt Minecraft einen dunklen Schleier über alles,
- * was vorher gezeichnet wurde - Welt und HUD gleichermassen. Ein Kasten aus dem
- * normalen HUD-Durchgang liegt darunter und wirkt dann grau, obwohl seine Schrift
- * weiß ist. Deshalb werden hier alle Kästen noch einmal darüber gezeichnet.
+ * As soon as a window is open, Minecraft lays a dark veil over everything
+ * that was drawn before - world and HUD alike. A panel from the
+ * normal HUD pass lies underneath it and then looks grey, although its text is
+ * white. That is why all panels are drawn once more on top here.
  *
- * Bewusst eine gewöhnliche Klasse und kein Mixin: die beiden Mixins - einer fürs
- * Zeichnen, einer für den Klick - rufen von hier aus auf. Mixin-Klassen sollten
- * sich nicht gegenseitig aufrufen, ihre Inhalte werden ja in die Zielklassen
- * verschoben.
+ * Deliberately an ordinary class and not a mixin: the two mixins - one for
+ * drawing, one for the click - call from here. Mixin classes should
+ * not call each other, after all their contents are moved into the target
+ * classes.
  */
 public final class NearbyOverlay {
 
@@ -30,16 +30,16 @@ public final class NearbyOverlay {
     }
 
     /**
-     * Ist überhaupt ein Kasten eingeschaltet?
+     * Is any panel switched on at all?
      *
-     * Diese Frage steht vor jedem Bild mit offenem Fenster. Sind alle Kästen aus,
-     * endet der Durchgang hier, ohne die Zeichenroutine anzustoßen.
+     * This question comes before every frame with an open window. If all panels are off,
+     * the pass ends here without starting the drawing routine.
      */
     public static boolean anyPanel() {
-        // Auch dann zeichnen, wenn kein einziger Kasten an ist: Der Hinweis über der
-        // Hunting-Box hängt nicht an ihnen
+        // Draw even if not a single panel is on: the hint above the
+        // Hunting Box does not depend on them
         if (HuntingBoxOverlay.shown()) return true;
-        // Auch die Funny Map: Sie bleibt stehen, wenn man das Inventar oder einen Behälter öffnet
+        // The Funny Map too: it stays when you open the inventory or a container
         if (com.shokiteufel.shokimod.dungeonkarte.FunnyKarte.sichtbar()) return true;
         for (SafariHud.Panel panel : SafariHud.panels()) {
             if (panel.visible()) return true;
@@ -47,17 +47,17 @@ public final class NearbyOverlay {
         return false;
     }
 
-    /** Hat der gewöhnliche Weg (der Einsprung am Ende von Screen.extractRenderState) in diesem Bild gezeichnet? Der Rückfall ({@link #drawIfMissed}) fragt danach. */
+    /** Has the ordinary path (the injection at the end of Screen.extractRenderState) drawn in this frame? The fallback ({@link #drawIfMissed}) asks for this. */
     private static boolean drawnThisFrame = false;
     private static boolean fallbackNoted = false;
 
-    /** Vom Einsprung am Anfang jedes Bildes eines Fensters gerufen: In diesem Bild ist noch nichts gezeichnet */
+    /** Called by the injection at the start of every frame of a window: nothing has been drawn yet in this frame */
     public static void frameStart() {
         drawnThisFrame = false;
         behindDrawnThisFrame = false;
     }
 
-    /** Gemerkt, dass in diesem Bild gezeichnet wurde */
+    /** Noted that drawing happened in this frame */
     static void markDrawn() {
         drawnThisFrame = true;
     }
@@ -67,18 +67,18 @@ public final class NearbyOverlay {
     }
 
     /**
-     * Vom Einsprung am Ende jedes Bildes eines Fensters gerufen (ScreenFallbackMixin): Hat der gewöhnliche Weg die Kästen in diesem Bild nicht gezeichnet - weil ein Fenster ihn
-     * abbricht, wie Skysofts Lager-Übersicht -, zeichnet sie dieser Rückfall, in einer neuen Ebene über allem. Nur über Behälter-Fenstern und nur, wenn ein Kasten an ist.
-     * Lief der gewöhnliche Weg, kostet der Aufruf zwei Abfragen.
+     * Called by the injection at the end of every frame of a window (ScreenFallbackMixin): if the ordinary path has not drawn the panels in this frame - because a window
+     * cancels it, like Skysoft's storage overview -, this fallback draws them, in a new layer above everything. Only above container windows and only if a panel is on.
+     * If the ordinary path ran, the call costs two queries.
      */
     public static void drawIfMissed(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
         if (!(screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?>) || !anyPanel()) return;
         if (drawnThisFrame) {
-            // Der gewöhnliche Weg lief: Die Übersicht bricht ihn nicht mehr ab (sie wurde ausgeschaltet) - die Kästen liegen wieder, wie sonst
+            // The ordinary path ran: the overview no longer cancels it (it was switched off) - the panels lie as usual again
             if (behindOverlay(screen)) forgetOverlay();
             return;
         }
-        // Eine Übersicht bricht den gewöhnlichen Weg ab: Ab dem nächsten Bild zeichnet drawBehindOverlay die Kästen HINTER ihr; hier, über allem, nur Chest value
+        // An overview cancels the ordinary path: from the next frame on drawBehindOverlay draws the panels BEHIND it; here, above everything, only Chest value
         rememberOverlay(screen);
         if (!fallbackNoted) {
             fallbackNoted = true;
@@ -89,38 +89,38 @@ public final class NearbyOverlay {
     }
 
     /**
-     * Das Fenster, dessen gewöhnlicher Weg in einem früheren Bild abgebrochen wurde - Skysofts Lager-Übersicht (Storage Overlay) zeichnet ihr Bild in einer eigenen Ebene über dem Fenster und
-     * bricht {@code Screen.extractRenderState} ab. Bei ihm liegen die Kästen HINTER der Übersicht, nur Chest value davor (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage
-     * overlay sein, nur die Chest value davor"). Schwach gehalten: Ein geschlossenes Fenster bleibt nicht hängen, ein neues ist ein anderes Fenster.
+     * The window whose ordinary path was cancelled in an earlier frame - Skysoft's storage overview (Storage Overlay) draws its picture in a layer of its own above the window and
+     * cancels {@code Screen.extractRenderState}. With it the panels lie BEHIND the overview, only Chest value in front of it (the user's request, 5.12.: "of the whole HUD everything should be behind the Storage
+     * overlay, only the Chest value in front of it"). Held weakly: a closed window does not linger, a new one is a different window.
      */
     private static java.lang.ref.WeakReference<Object> overlayScreen = null;
 
-    /** Hat drawBehindOverlay in diesem Bild die Kästen schon gezeichnet? Dann zeichnet der gewöhnliche Weg, falls er doch lief, nur noch Chest value */
+    /** Has drawBehindOverlay already drawn the panels in this frame? Then the ordinary path, if it did run, only draws Chest value */
     private static boolean behindDrawnThisFrame = false;
 
-    /** Merkt das Fenster, dessen gewöhnlicher Weg abgebrochen wurde */
+    /** Remembers the window whose ordinary path was cancelled */
     static void rememberOverlay(Object screen) {
         if (screen == null) return;
         java.lang.ref.WeakReference<Object> current = overlayScreen;
         if (current == null || current.get() != screen) overlayScreen = new java.lang.ref.WeakReference<>(screen);
     }
 
-    /** Vergisst es: Der gewöhnliche Weg lief wieder */
+    /** Forgets it: the ordinary path ran again */
     static void forgetOverlay() {
         overlayScreen = null;
     }
 
-    /** Liegen die Kästen bei diesem Fenster hinter einer Übersicht, die den gewöhnlichen Weg abbricht? */
+    /** With this window, do the panels lie behind an overview that cancels the ordinary path? */
     static boolean behindOverlay(Object screen) {
         java.lang.ref.WeakReference<Object> current = overlayScreen;
         return screen != null && current != null && current.get() == screen;
     }
 
     /**
-     * Vom Einsprung vor dem Zeichnen des Fensters selbst gerufen (ScreenFallbackMixin: nach dem Hintergrund, vor {@code Screen.extractRenderState} und damit VOR Skysofts Ebene, die vor den
-     * verzögerten Elementen folgt): Bei einem Fenster, dessen gewöhnlicher Weg in einem Bild davor abgebrochen wurde, kommen hier alle Kästen außer Chest value und die Funny Map - sie liegen
-     * dann unter der Übersicht. Chest value zeichnet danach der Rückfall ({@link #drawIfMissed}) darüber. Im ersten Bild eines solchen Fensters weiß noch niemand, dass die Übersicht den Weg
-     * abbricht: Dort fehlen die Kästen ein einziges Bild lang.
+     * Called by the injection before the window itself is drawn (ScreenFallbackMixin: after the background, before {@code Screen.extractRenderState} and therefore BEFORE Skysoft's layer, which follows before the
+     * deferred elements): for a window whose ordinary path was cancelled in a previous frame, all panels except Chest value and the Funny Map come here - they then lie
+     * below the overview. Afterwards the fallback ({@link #drawIfMissed}) draws Chest value above it. In the first frame of such a window nobody knows yet that the overview cancels
+     * the path: there the panels are missing for a single frame.
      */
     public static void drawBehindOverlay(GuiGraphicsExtractor graphics, net.minecraft.client.gui.screens.Screen screen) {
         if (!behindOverlay(screen) || !anyPanel()) return;
@@ -129,7 +129,7 @@ public final class NearbyOverlay {
         com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
     }
 
-    /** Was über der Lager-Übersicht steht: der Hinweis über der Hunting-Box, Chest value und die Hover-Prüfungen der Listen - die anderen Kästen liegen dahinter */
+    /** What stands above the storage overview: the hint above the Hunting Box, Chest value and the hover checks of the lists - the other panels lie behind it */
     private static void drawFront(GuiGraphicsExtractor graphics) {
         markDrawn();
         HuntingBoxOverlay.draw(graphics);
@@ -142,64 +142,64 @@ public final class NearbyOverlay {
 
     public static void draw(GuiGraphicsExtractor graphics) {
         markDrawn();
-        // Der Kasten über der Hunting-Box gehört nicht zu den Kästen des Spiels
-        // und folgt deren Regeln nicht: Er erscheint genau dort, wo er gebraucht wird
+        // The panel above the Hunting Box does not belong to the panels of the game
+        // and does not follow their rules: it appears exactly where it is needed
         HuntingBoxOverlay.draw(graphics);
 
-        // Über einem Spielmenü gehören die Kästen hin - über einem Fenster einer
-        // Mod nicht. Wer die Gewinnliste oder die Einstellungen offen hat, will sie
-        // lesen und nicht durch Kästen hindurchschauen; im Einrichtungsfenster
-        // zeichnen sie sich ohnehin selbst, an der Stelle, an die man sie zieht.
+        // Over a game menu the panels belong there - over a window of a
+        // mod they do not. Whoever has the winnings list or the settings open wants to
+        // read them and not look through panels; in the setup window
+        // they draw themselves anyway, at the spot they are dragged to.
         net.minecraft.client.gui.screens.Screen offen = Minecraft.getInstance().gui.screen();
-        // Der Chat gehört dazu: Bei ihm hört der gewöhnliche Weg auf zu zeichnen
-        // (dort zählt jedes offene Fenster), und hier kam er bisher auch nicht durch,
-        // weil er kein Behälter-Fenster ist. So fielen die Kästen zwischen beiden
-        // Wegen hindurch und verschwanden, sobald jemand etwas tippen wollte
+        // The chat belongs here: with it the ordinary path stops drawing
+        // (every open window counts there), and here it did not get through so far either,
+        // because it is not a container window. So the panels fell through between the two
+        // paths and disappeared as soon as someone wanted to type something
         if (offen != null && !panelsDrawnOver(offen)) {
             return;
         }
-        // Dieselbe Auswahl wie beim Spielen - was eingeschaltet ist und hierher gehört. Bei offenem Chat hat sie schon der Einsprung am Anfang
-        // des Chat-Fensters gezeichnet (drawUnderChat), unter dem Chat; nur wenn der nicht griff, kommen sie hier, über dem Chat
+        // The same selection as during play - what is switched on and belongs here. With the chat open the injection at the start
+        // of the chat window has already drawn them (drawUnderChat), below the chat; only if that did not take effect do they come here, above the chat
         boolean schonUnterDemChat = panelsUnderChat;
         panelsUnderChat = false;
         if (!(offen instanceof net.minecraft.client.gui.screens.ChatScreen && schonUnterDemChat)) {
-            // Haben drawBehindOverlay in diesem Bild die anderen Kästen schon hinter das Fenster gelegt (die Übersicht brach den Weg im Bild davor ab, jetzt lief er), kommt hier nur Chest value
+            // If drawBehindOverlay has already placed the other panels behind the window in this frame (the overview cancelled the path in the previous frame, now it ran), only Chest value comes here
             if (behindDrawnThisFrame) SafariHud.renderFrontOverlay(graphics);
             else SafariHud.render(graphics);
-            // NPC Shop Values: auf welches Stück des Fensters zeigt die Zeile unter dem Zeiger? Im nächsten Bild leuchtet es auf
+            // NPC Shop Values: which piece of the window does the line under the pointer point to? In the next frame it lights up
             ShopValueHud.updateHover();
-            // Sack value: auf welchen Posten des Sacks zeigt die Zeile unter dem Zeiger? Im nächsten Bild leuchtet er auf
+            // Sack value: which item of the sack does the line under the pointer point to? In the next frame it lights up
             SackValueHud.updateHover();
-            // Hunting Box value: auf welchen Shard der Box zeigt die Zeile unter dem Zeiger? Im nächsten Bild leuchtet er auf
+            // Hunting Box value: which shard of the box does the line under the pointer point to? In the next frame it lights up
             HuntingBoxValueHud.updateHover();
-            // Die Funny Map nach den Kästen, wie im Spiel (HudRenderer): bei offenem Inventar oder Behälter bleibt sie sichtbar
+            // The Funny Map after the panels, as in the game (HudRenderer): with an open inventory or container it stays visible
             if (!behindDrawnThisFrame) com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
         }
         drawNegativeTooltip(graphics);
     }
 
     /**
-     * Zeichnen die Kästen über dieses Fenster? Nur über Behälter-Fenster (Inventar, Kisten, Basar ...) und den Chat. Was nicht gezeichnet wird, darf auch keinen Klick
-     * schlucken: Die Einkaufsliste der Besucher stand unsichtbar über dem Einstellungsfenster (/shoki) und nahm dort Klicks auf ihre Zeilen weg (seit 2.6.4 nicht mehr).
+     * Do the panels draw over this window? Only over container windows (inventory, chests, Bazaar ...) and the chat. What is not drawn must not swallow a click
+     * either: the shopping list of the visitors stood invisibly over the settings window (/shoki) and took away clicks on its lines there (no longer since 2.6.4).
      */
     static boolean panelsDrawnOver(net.minecraft.client.gui.screens.Screen screen) {
         return screen != null && panelsDrawnOver(screen.getClass());
     }
 
-    /** Wie {@link #panelsDrawnOver(net.minecraft.client.gui.screens.Screen)}, nach der Klasse des Fensters - so ohne Spiel prüfbar */
+    /** Like {@link #panelsDrawnOver(net.minecraft.client.gui.screens.Screen)}, by the class of the window - testable without the game this way */
     static boolean panelsDrawnOver(Class<?> screen) {
         return screen != null
                 && (net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.isAssignableFrom(screen)
                 || net.minecraft.client.gui.screens.ChatScreen.class.isAssignableFrom(screen));
     }
 
-    /** Hat der Einsprung am Anfang des Chat-Fensters in diesem Bild die Kästen schon gezeichnet? Wird in {@link #draw} zurückgesetzt */
+    /** Has the injection at the start of the chat window already drawn the panels in this frame? Reset in {@link #draw} */
     private static boolean panelsUnderChat = false;
     private static boolean underChatNoted = false;
 
     /**
-     * Bei offenem Chat die Kästen vor dem Chat zeichnen, damit der Chat über ihnen liegt (siehe ChatScreenPanelsMixin). Dieselbe Auswahl und
-     * dieselben Bedingungen wie beim Spielen (SafariHud.render fragt selbst nach SkyBlock, ausgeblendeter Oberfläche und dem, was eingeschaltet ist).
+     * With the chat open, draw the panels before the chat, so that the chat lies above them (see ChatScreenPanelsMixin). The same selection and
+     * the same conditions as during play (SafariHud.render itself asks about SkyBlock, hidden interface and what is switched on).
      */
     public static void drawUnderChat(GuiGraphicsExtractor graphics) {
         if (!anyPanel()) return;
@@ -217,7 +217,7 @@ public final class NearbyOverlay {
     private static java.util.List<String> tooltipZeilen = java.util.List.of();
     private static int tooltipBreite;
 
-    /** Zeiger auf "Negative:" im Profit-Tracker: zeigt, was wie viel abgezogen hat */
+    /** Pointer on "Negative:" in the profit tracker: shows what deducted how much */
     private static void drawNegativeTooltip(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         SafariHud.Panel panel = SafariHud.Panel.PROFIT;
@@ -231,14 +231,14 @@ public final class NearbyOverlay {
         int row = content.rowAt(client.font, SafariHud.originX(panel), SafariHud.originY(panel),
                 panel.scale(), mouseX, mouseY);
         if (row < 0) return;
-        // Zeiger auf "+N more": welche Waren die Zeile zusammenfasst, mit ihrem Wert
+        // Pointer on "+N more": which goods the line summarises, with their value
         if (row == ProfitHud.moreRow()) {
             drawRestTooltip(graphics, client, mouseX, mouseY);
             return;
         }
         if (row != ProfitHud.negativeRow()) return;
 
-        // Die Zeilen gelten, solange der Kasten derselbe ist: SafariHud baut ihn nur neu, wenn sich sein Inhalt ändert - nicht in jedem Bild
+        // The lines apply as long as the panel is the same: SafariHud only rebuilds it when its content changes - not in every frame
         if (content != tooltipKasten || client.font != tooltipSchrift) {
             tooltipKasten = content;
             tooltipSchrift = client.font;
@@ -272,12 +272,12 @@ public final class NearbyOverlay {
         }
     }
 
-    /** So viele Waren nennt der Tooltip über "+N more" höchstens */
+    /** At most this many goods are named by the tooltip over "+N more" */
     private static final int REST_LINES = 25;
 
     /**
-     * Zeiger auf "+N more" im Profit-Tracker: die Waren, die die Zeile zusammenfasst, jede mit ihrem Wert (Wunsch des Users, 4.12.: "bei +x Other noch den Wert der Other Items auflisten, und
-     * wenn man das Inventar aufhat und drüberhovert, soll aufgelistet werden, welche Items mit welchem Wert"). Die Namen in der Farbe ihrer Ware, die Werte rechts in Gold.
+     * Pointer on "+N more" in the profit tracker: the goods that the line summarises, each with its value (the user's request, 4.12.: "at +x Other also list the value of the Other items, and
+     * when you have the inventory open and hover over it, it should list which items with which value"). The names in the colour of their goods, the values on the right in gold.
      */
     private static void drawRestTooltip(GuiGraphicsExtractor graphics, Minecraft client, double mouseX, double mouseY) {
         java.util.List<ProfitHud.RestLine> lines = ProfitHud.restLines(ProfitHud.hiddenRows(), REST_LINES);
@@ -309,39 +309,39 @@ public final class NearbyOverlay {
         }
     }
 
-    /** Hält der Spieler gerade eine Umschalttaste? */
+    /** Is the player currently holding a Shift key? */
     private static boolean shiftDown() {
         return com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
                 || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT);
     }
 
     /**
-     * Nimmt ein Kasten gerade Klicks an?
+     * Does a panel currently accept clicks?
      *
-     * Nur im eigenen Inventar. Die Kästen werden über jedem Behälter gezeichnet, und
-     * das soll auch so bleiben - aber ein Klick in einem fremden Fenster gehört dem
-     * Fenster. Ein Profilbuch, eine Kiste oder das SkyBlock-Menü haben an derselben
-     * Stelle einen Knopf, und dann stand der Zähler auf null, ohne dass jemand ihn
-     * angefasst hatte.
+     * Only in your own inventory. The panels are drawn over every container, and
+     * it should stay that way - but a click in another window belongs to that
+     * window. A profile book, a chest or the SkyBlock menu have a button at the same
+     * spot, and then the counter was at zero without anyone having
+     * touched it.
      */
     public static boolean interactive() {
         return Minecraft.getInstance().gui.screen()
                 instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen;
     }
 
-    /** Gibt es bei offenem Fenster überhaupt etwas Anklickbares? */
+    /** Is there anything clickable at all with an open window? */
     public static boolean anyClickable() {
         boolean own = interactive();
         boolean hunting = HuntingBoxOverlay.shown();
-        // Die Einkaufsliste der Besucher steht auch vor dem Chat, dem Fenster eines Besuchers und dem Basar (siehe VisitorWindow.screenAllowsList)
-        // ... aber nur, wo sie auch gezeichnet wird: nicht über dem Einstellungsfenster, dem HUD-Editor und anderen Fenstern der Mod
-        // ... und die Preisart im Kasten Recipe cost (sein Fenster ist immer ein Behälter-Fenster; er ist nur im Rezept-Fenster sichtbar)
-        // ... und die Preisart im Kasten Sack value (er steht nur im Fenster eines Sacks, ebenfalls ein Behälter-Fenster)
-        // ... und im Kasten Hunting Box value (steht nur in der Hunting Box, ebenfalls ein Behälter-Fenster)
+        // The shopping list of the visitors also stands before the chat, a visitor's window and the Bazaar (see VisitorWindow.screenAllowsList)
+        // ... but only where it is also drawn: not over the settings window, the HUD editor and other windows of the mod
+        // ... and the price type in the Recipe cost panel (its window is always a container window; it is only visible in the recipe window)
+        // ... and the price type in the Sack value panel (it only stands in the window of a sack, also a container window)
+        // ... and in the Hunting Box value panel (only stands in the Hunting Box, also a container window)
         boolean visitors = (SafariHud.Panel.VISITOR_LIST.visible() || SafariHud.Panel.RECIPE_COST.visible() || SafariHud.Panel.SACK_VALUE.visible()
                 || SafariHud.Panel.HUNTING_BOX_VALUE.visible())
                 && panelsDrawnOver(Minecraft.getInstance().gui.screen())
-                // Was hinter der Lager-Übersicht liegt, nimmt keine Klicks: Sie gehören der Übersicht
+                // What lies behind the storage overview takes no clicks: they belong to the overview
                 && !behindOverlay(Minecraft.getInstance().gui.screen());
         if (!own) return anyClickable(false, hunting, false, false, false, false, visitors, false, false);
         return anyClickable(true, hunting, shown(), SafariHud.Panel.PROFIT.visible(), SafariHud.Panel.SEATRACKER.visible(),
@@ -349,10 +349,10 @@ public final class NearbyOverlay {
     }
 
     /**
-     * Rein: Gibt es etwas Anklickbares? Im eigenen Inventar zählt jeder Kasten, der steht; in jedem anderen Fenster gehört ein Klick dem Fenster - außer auf dem
-     * Jagd-Knopf, auf der Einkaufsliste der Besucher und auf dem Preisart-Knopf von Recipe cost ({@code visitorList} steht für beide Kästen, die auch über fremden
-     * Fenstern Klicks annehmen; {@code partyList}: der Party-Kasten, nur im eigenen Inventar). Die Einkaufsliste steht dort, wo man auf ihre Gegenstände wartet (beim Besucher, im Basar), und ihr Klick schluckt nur, wenn er auf einer
-     * Zeile mit Besucher oder Gegenstand liegt; der von Recipe cost nur, wenn er auf dem Knopf in der Überschrift liegt.
+     * Pure: is there anything clickable? In your own inventory every panel that is shown counts; in every other window a click belongs to the window - except on the
+     * hunting button, on the shopping list of the visitors and on the price type button of Recipe cost ({@code visitorList} stands for both panels that also accept clicks over other
+     * windows; {@code partyList}: the party panel, only in your own inventory). The shopping list stands where you wait for its items (at the visitor, in the Bazaar), and its click only swallows if it lies on a
+     * line with a visitor or item; that of Recipe cost only if it lies on the button in the heading.
      */
     static boolean anyClickable(boolean ownInventory, boolean hunting, boolean nearby, boolean profit, boolean seaTracker, boolean skillXp,
                                 boolean visitorList, boolean gardenPlots, boolean partyList) {
@@ -360,31 +360,31 @@ public final class NearbyOverlay {
         return hunting || nearby || profit || seaTracker || skillXp || visitorList || gardenPlots || partyList;
     }
 
-    /** Sitzt der Zeiger auf einer Zeile? Dann handeln und den Klick schlucken (jede Maustaste, außer beim Party-Kasten: dort entscheidet die Taste) */
+    /** Is the pointer on a line? Then act and swallow the click (every mouse button, except for the party panel: there the button decides) */
     public static boolean handleClick(double mouseX, double mouseY) {
         return handleClick(mouseX, mouseY, com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
     }
 
-    /** Wie {@link #handleClick(double, double)}, mit der gedrückten Taste: Der Party-Kasten öffnet sein Menü mit der rechten, der Rest fragt nicht danach */
+    /** Like {@link #handleClick(double, double)}, with the pressed button: the party panel opens its menu with the right one, the rest does not ask for it */
     public static boolean handleClick(double mouseX, double mouseY, int button) {
         if (Minecraft.getInstance().gui.screen() instanceof HudEditorScreen) return false;
-        // Das Menü des Party-Kastens liegt über allem, auch über dem Knopf der Box: Es bekommt den Klick als erstes (nur im eigenen Inventar, dort geht es auf)
+        // The menu of the party panel lies above everything, also above the button of the box: it gets the click first (only in your own inventory, that is where it opens)
         if (interactive() && PartyHud.handleMenuClick(mouseX, mouseY, button)) return true;
-        // Zuerst der Knopf über der Box: Er liegt über allem anderen, also bekommt
-        // er den Klick auch zuerst
+        // First the button above the box: it lies above everything else, so it also
+        // gets the click first
         if (HuntingBoxOverlay.handleClick(mouseX, mouseY)) return true;
 
-        // Alles Weitere gehört dem eigenen Inventar - bis auf die Einkaufsliste der Besucher: Sie steht auch vor dem Chat, dem Fenster eines Besuchers und dem
-        // Basar. Ihr Klick auf einen Gegenstand sucht ihn im Basar; liegt der Klick auf keiner Zeile mit Besucher oder Gegenstand, bleibt er beim Fenster
+        // Everything else belongs to your own inventory - except for the shopping list of the visitors: it also stands before the chat, a visitor's window and the
+        // Bazaar. Its click on an item searches for it in the Bazaar; if the click lies on no line with a visitor or item, it stays with the window
         if (!interactive()) {
             if (!panelsDrawnOver(Minecraft.getInstance().gui.screen())) return false;
-            // Hinter der Lager-Übersicht: Ein Klick gehört der Übersicht, nicht dem Kasten darunter
+            // Behind the storage overview: a click belongs to the overview, not to the panel underneath
             if (behindOverlay(Minecraft.getInstance().gui.screen())) return false;
-            // Der Knopf in der Überschrift von Recipe cost (über dem Rezept-Fenster): wechselt Insta Buy und Buy Order; ein Klick daneben bleibt beim Fenster
+            // The button in the heading of Recipe cost (above the recipe window): switches Insta Buy and Buy Order; a click next to it stays with the window
             if (SafariHud.Panel.RECIPE_COST.visible() && RecipeCostHud.handleClick(mouseX, mouseY)) return true;
-            // Der Knopf in der Überschrift von Sack value (neben dem Fenster eines Sacks): wechselt Insta Sell und Sell Order; ein Klick daneben bleibt beim Fenster
+            // The button in the heading of Sack value (next to the window of a sack): switches Insta Sell and Sell Order; a click next to it stays with the window
             if (SafariHud.Panel.SACK_VALUE.visible() && SackValueHud.handleClick(mouseX, mouseY)) return true;
-            // Der Knopf in der Überschrift von Hunting Box value (neben dem Fenster der Box): wechselt Insta Sell und Sell Order; ein Klick daneben bleibt beim Fenster
+            // The button in the heading of Hunting Box value (next to the window of the box): switches Insta Sell and Sell Order; a click next to it stays with the window
             if (SafariHud.Panel.HUNTING_BOX_VALUE.visible() && HuntingBoxValueHud.handleClick(mouseX, mouseY)) return true;
             return SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY);
         }
@@ -402,11 +402,11 @@ public final class NearbyOverlay {
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
                     SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
-            // In der Überschrift: dahinter der Reset-Knopf (nur im laufenden Lauf), sonst wechselt ein
-            // Klick den Zeitraum - Lauf, Tag, alles
+            // In the heading: behind it the reset button (only in the current run), otherwise a
+            // click switches the period - run, day, all
             if (row == 0) {
                 double titleX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
-                // [Add]: der Auswahlmodus, in dem ein Klick auf einen Stapel im Inventar ihn in den Tracker nimmt
+                // [Add]: the selection mode, in which a click on a stack in the inventory takes it into the tracker
                 if (ProfitHud.addAt(Minecraft.getInstance().font, titleX)) {
                     com.shokiteufel.shokimod.handler.InventoryPick.toggle();
                     SafariHud.invalidate(panel);
@@ -421,22 +421,22 @@ public final class NearbyOverlay {
                 return true;
             }
 
-            // Vor jeder Ware stehen zwei Knöpfe. Welcher gemeint ist, sagt der Abstand
-            // vom linken Rand der Schrift - gerechnet in den Massen des Kastens, denn
-            // gezeichnet wird er vergrößert
+            // In front of every item there are two buttons. Which one is meant is told by the distance
+            // from the left edge of the text - calculated in the dimensions of the panel, because
+            // it is drawn enlarged
             String itemId = ProfitHud.itemAt(row);
             if (itemId != null && panel.scale() > 0) {
                 double localX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
                 int direction = ProfitHud.buttonAt(Minecraft.getInstance().font, localX);
                 if (direction == 2) {
-                    // Das rote Kreuz nimmt die Ware ganz heraus - aber erst nach der
-                    // Rückfrage im Fenster
+                    // The red cross removes the item completely - but only after the
+                    // confirmation in the window
                     com.shokiteufel.shokimod.handler.ProfitTracker.askRemove(itemId);
                     return true;
                 }
                 if (direction != 0) {
-                    // Zehnerschritte mit Umschalt: dreißig Stück einzeln wegzuklicken
-                    // wäre kein Nachbessern mehr
+                    // Steps of ten with Shift: clicking away thirty pieces one by one
+                    // would no longer be a touch-up
                     int step = shiftDown() ? 10 : 1;
                     com.shokiteufel.shokimod.handler.ProfitTracker.adjust(itemId, direction * step);
                     SafariHud.invalidate(panel);
@@ -450,7 +450,7 @@ public final class NearbyOverlay {
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
                     SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
-            // Die Überschrift wechselt zwischen Total und Session
+            // The heading switches between Total and Session
             if (row == 0) {
                 double localX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
                 if (SeaTrackerHud.resetAt(Minecraft.getInstance().font, localX)) {
@@ -468,7 +468,7 @@ public final class NearbyOverlay {
             HudPanel content = panel.build();
             int row = content.rowAt(Minecraft.getInstance().font,
                     SafariHud.originX(panel), SafariHud.originY(panel), panel.scale(), mouseX, mouseY);
-            // Der Reset-Knopf sitzt in der Überschrift, neben dem Namen
+            // The reset button sits in the heading, next to the name
             double titleX = (mouseX - SafariHud.originX(panel)) / panel.scale() - HudPanel.padding();
             if (row == 0 && SkillXpHud.resetAt(Minecraft.getInstance().font, titleX)) {
                 com.shokiteufel.shokimod.handler.SkillXpTracker.askReset();
@@ -477,14 +477,14 @@ public final class NearbyOverlay {
             }
         }
 
-        // Garden: ein Klick auf eine Nummer der Karte der Plots teleportiert; einer auf die Liste der Besucher nimmt einen Namen heraus oder sucht einen Gegenstand im Basar
+        // Garden: a click on a number of the plot map teleports; one on the list of visitors removes a name or searches for an item in the Bazaar
         if (SafariHud.Panel.GARDEN_PLOTS.visible() && GardenPlotsHud.handleClick(mouseX, mouseY)) return true;
         if (SafariHud.Panel.VISITOR_LIST.visible() && VisitorShoppingHud.handleClick(mouseX, mouseY)) return true;
-        // Party: ein Rechtsklick auf einen Namen der Party öffnet dessen Menü (Kick, PV, Trade)
+        // Party: a right-click on a name of the party opens its menu (Kick, PV, Trade)
         if (SafariHud.Panel.PARTY_LIST.visible() && PartyHud.handleClick(mouseX, mouseY, button)) return true;
 
-        // Zuletzt: Ist der Auswahlmodus an, nimmt ein Klick auf einen Stapel im eigenen Inventar ihn in den Profit Tracker. Erst hier,
-        // damit ein Kasten, der über dem Inventar liegt, seine Klicks behält
+        // Last: if the selection mode is on, a click on a stack in your own inventory takes it into the Profit Tracker. Only here,
+        // so that a panel lying over the inventory keeps its clicks
         return com.shokiteufel.shokimod.handler.InventoryPick.handleClick(shiftDown());
     }
 }

@@ -7,10 +7,10 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 /**
- * Der Platz, über dem die Maus gerade steht.
+ * The slot the mouse is currently over.
  *
- * Das Feld ist geschützt, und die Methode, die es berechnet, ist privat. Es wird in jedem Bild neu gesetzt, ist also beim Klick der
- * Platz, den man gerade sieht.
+ * The field is protected, and the method that computes it is private. It is set anew in every frame, so at the click it is the
+ * slot one currently sees.
  */
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
@@ -18,11 +18,11 @@ public interface AbstractContainerScreenAccessor {
     @Accessor("hoveredSlot")
     Slot shokimod$hoveredSlot();
 
-    /** Der linke Rand des Fensters auf dem Bildschirm: Die Plätze (Slot.x) sind von hier aus gezählt */
+    /** The left edge of the window on the screen: the slots (Slot.x) are counted from here */
     @Accessor("leftPos")
     int shokimod$leftPos();
 
-    /** Der obere Rand des Fensters auf dem Bildschirm: Die Plätze (Slot.y) sind von hier aus gezählt */
+    /** The top edge of the window on the screen: the slots (Slot.y) are counted from here */
     @Accessor("topPos")
     int shokimod$topPos();
 }

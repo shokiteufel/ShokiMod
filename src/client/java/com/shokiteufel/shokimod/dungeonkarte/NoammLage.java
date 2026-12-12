@@ -13,28 +13,28 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Wo NoammAddons seine Dungeon-Karte hinlegt: Lage (x, y in Bildschirmpunkten der GUI) und Größe (Faktor) aus seiner Config.
+ * Where NoammAddons places its dungeon map: position (x, y in screen points of the GUI) and size (factor) from its config.
  *
- * Die Funny Map legt sich auf diese Stelle und ersetzt dort seine Karte. Die Datei liegt in {@code config/<NoammAddons>/config.json}
- * (der Ordnername wird beim Bau von Noamm eingesetzt, darum wird jeder Ordner genommen, dessen Name "noamm" enthält); gibt es mehrere
- * Configs, steht der Name der gewählten in {@code currentConfig.json} und die Datei in {@code configs/<Name>.json}. Darin steht unter
- * {@code hud} je Anzeige {@code name, x, y, scale}; die Karte heißt "Dungeon Map".
+ * The Funny Map places itself on this spot and replaces its map there. The file is at {@code config/<NoammAddons>/config.json}
+ * (the folder name is inserted when Noamm is built, so every folder whose name contains "noamm" is taken); if there are several
+ * configs, the name of the selected one is in {@code currentConfig.json} and the file in {@code configs/<Name>.json}. In it, under
+ * {@code hud}, there is {@code name, x, y, scale} for each display; the map is called "Dungeon Map".
  *
- * Grenze: Noamm schreibt seine Config nur alle fünf Minuten und beim Beenden. Wer die Karte dort eben erst verschoben hat, sieht die
- * Funny Map erst nach einer Weile (oder nach dem nächsten Beenden) an der neuen Stelle.
+ * Limit: Noamm only writes its config every five minutes and on exit. Whoever has only just moved the map there will see the
+ * Funny Map at the new spot only after a while (or after the next exit).
  */
 public final class NoammLage {
 
     public static final String HUD_NAME = "Dungeon Map";
 
-    /** Wie der Schalter bei Noamm heißt, der die Zeile unter der Karte einblendet (Vorgabe dort: aus) */
+    /** The name of the switch in Noamm that shows the line below the map (default there: off) */
     private static final String EXTRA_INFO = "Show Extra Info Under Map";
 
-    /** Noamm legt alle HUD-Anzeigen in einer Referenzauflösung von 960 x 540 Punkten an (seine Klasse Resolution) */
+    /** Noamm lays out all HUD displays in a reference resolution of 960 x 540 points (its class Resolution) */
     private static final float REFERENZ_BREITE = 960f;
     private static final float REFERENZ_HOEHE = 540f;
 
-    /** Lage und Größe einer HUD-Anzeige von Noamm; {@code extraInfo}: die Zeile unter der Karte ist an (der Rahmen ist dann 140 statt 128 hoch) */
+    /** Position and size of a HUD display of Noamm; {@code extraInfo}: the line below the map is on (the frame is then 140 high instead of 128) */
     public record Lage(float x, float y, float scale, boolean extraInfo) {
         public Lage(float x, float y, float scale) {
             this(x, y, scale, false);
@@ -45,16 +45,16 @@ public final class NoammLage {
     }
 
     /**
-     * Der Faktor, mit dem Noamm seine Koordinaten auf den Bildschirm legt: x, y und Größe in seiner Config gelten in der Referenzauflösung
-     * 960 x 540 und werden mit {@code min(Breite / 960, Hoehe / 540)} der GUI umgerechnet. Wer sie unverrechnet nimmt, liegt bei jeder anderen
-     * GUI-Größe als 2 auf einem Full-HD-Bild neben der Karte von Noamm (Schiggy, 09.11.: "liegt nicht übereinander").
+     * The factor with which Noamm puts its coordinates onto the screen: x, y and size in its config are valid in the reference resolution
+     * 960 x 540 and are converted with {@code min(Breite / 960, Hoehe / 540)} of the GUI. Whoever takes them unconverted ends up next to
+     * Noamm's map at every GUI size other than 2 on a Full HD screen (Schiggy, 09.11.: "they don't lie on top of each other").
      */
     public static float referenzFaktor(int guiBreite, int guiHoehe) {
         if (guiBreite <= 0 || guiHoehe <= 0) return 1f;
         return Math.min(guiBreite / REFERENZ_BREITE, guiHoehe / REFERENZ_HOEHE);
     }
 
-    /** Die Lage der Anzeige {@code hudName} aus dem Text einer Noamm-Config; null, wenn sie nicht darin steht */
+    /** The position of the display {@code hudName} from the text of a Noamm config; null if it is not in it */
     public static Lage ausJson(String json, String hudName) {
         if (json == null || json.isBlank()) return null;
         try {
@@ -74,14 +74,14 @@ public final class NoammLage {
                 return scale > 0f ? new Lage(x, y, scale, extraInfo(wurzel.getAsJsonObject(), hudName)) : null;
             }
         } catch (RuntimeException e) {
-            // keine lesbare Config: dann gibt es keine Lage
+            // no readable config: then there is no position
         }
         return null;
     }
 
     /**
-     * Alle Einstellungen der Karte aus dem Text einer Noamm-Config: der Teil {@code config[Dungeon Map].configSettings}. Null, wenn die Datei keinen
-     * Eintrag für die Karte hat (dann gelten die eigenen Einstellungen der Funny Map); ein Eintrag ohne einzelne Werte ergibt seine Vorgaben.
+     * All settings of the map from the text of a Noamm config: the part {@code config[Dungeon Map].configSettings}. Null if the file has no
+     * entry for the map (then the Funny Map's own settings apply); an entry without individual values yields its defaults.
      */
     public static KartenEinstellungen einstellungenAusJson(String json, String hudName) {
         if (json == null || json.isBlank()) return null;
@@ -99,12 +99,12 @@ public final class NoammLage {
                 return KartenEinstellungen.ausNoamm(einst != null && einst.isJsonObject() ? einst.getAsJsonObject() : null);
             }
         } catch (RuntimeException e) {
-            // keine lesbare Config: dann gibt es keine Einstellungen
+            // no readable config: then there are no settings
         }
         return null;
     }
 
-    /** Die Einstellungen der Karte aus der laufenden Config von Noamm; null, wenn Noamm nicht da ist oder die Karte nicht darin steht */
+    /** The settings of the map from Noamm's current config; null if Noamm is not there or the map is not in it */
     public static KartenEinstellungen einstellungenLesen(Path configOrdner) {
         Path datei = configDatei(configOrdner);
         if (datei == null) return null;
@@ -115,7 +115,7 @@ public final class NoammLage {
         }
     }
 
-    /** Steht die Zeile unter der Karte an? Unter {@code config[Name der Anzeige].configSettings}; fehlt der Eintrag, gilt Noamms Vorgabe: aus */
+    /** Is the line below the map switched on? Under {@code config[Name of the display].configSettings}; if the entry is missing, Noamm's default applies: off */
     private static boolean extraInfo(JsonObject wurzel, String hudName) {
         JsonElement config = wurzel.get("config");
         if (config == null || !config.isJsonArray()) return false;
@@ -137,7 +137,7 @@ public final class NoammLage {
         return e == null || !e.isJsonPrimitive() ? vorgabe : e.getAsFloat();
     }
 
-    /** Die Config-Datei, die Noamm gerade benutzt; null, wenn keine zu finden ist */
+    /** The config file that Noamm is currently using; null if none can be found */
     public static Path configDatei(Path configOrdner) {
         if (configOrdner == null || !Files.isDirectory(configOrdner)) return null;
         try (Stream<Path> inhalt = Files.list(configOrdner)) {
@@ -150,7 +150,7 @@ public final class NoammLage {
                 if (Files.isRegularFile(standard)) return standard;
             }
         } catch (IOException e) {
-            // Ordner nicht lesbar: keine Datei
+            // folder not readable: no file
         }
         return null;
     }
@@ -171,9 +171,9 @@ public final class NoammLage {
     }
 
     /**
-     * Ein Wert, der sich ändert, sobald Noamm seine Config schreibt oder eine andere Config wählt (der Zeitpunkt der letzten Änderung der
-     * benutzten Datei und des Zeigers darauf); 0, wenn es keine Datei gibt. Noamm schreibt beim Schließen seines HUD-Editors (/na hud),
-     * beim Beenden und alle fünf Minuten - wer das hier jede Sekunde fragt, sieht eine verschobene Karte gleich.
+     * A value that changes as soon as Noamm writes its config or selects a different config (the time of the last modification of the
+     * file in use and of the pointer to it); 0 if there is no file. Noamm writes when its HUD editor is closed (/na hud),
+     * on exit and every five minutes - whoever asks here every second sees a moved map right away.
      */
     public static long aenderung(Path configOrdner) {
         return aenderungVon(configDatei(configOrdner));
@@ -183,13 +183,13 @@ public final class NoammLage {
     private static Path gemerkteDatei;
     private static long gemerktSeit;
     private static boolean gemerkt;
-    /** So lange gilt das Ergebnis des Auflistens (auch "keine Datei") */
+    /** This is how long the result of the listing is valid (also "no file") */
     private static final long GEMERKT_NANOS = 30_000_000_000L;
 
     /**
-     * Wie {@link #configDatei}, aber das Ergebnis gilt 30 Sekunden. Die Funny Map fragt jede Sekunde (auch außerhalb des Dungeons), und das
-     * Auflisten des config-Ordners kostet auf dem Spiel-Thread je Eintrag einen Dateizugriff: gemessen 0,9 ms bei 55, 3,5 ms bei 150 und 7,9 ms
-     * bei 400 Einträgen - jede Sekunde, solange NoammAddons nicht live erreichbar ist.
+     * Like {@link #configDatei}, but the result is valid for 30 seconds. The Funny Map asks every second (also outside the dungeon), and
+     * listing the config folder costs one file access per entry on the game thread: measured 0.9 ms at 55, 3.5 ms at 150 and 7.9 ms
+     * at 400 entries - every second, as long as NoammAddons cannot be reached live.
      */
     public static synchronized Path configDateiGemerkt(Path ordner) {
         long jetzt = System.nanoTime();
@@ -202,14 +202,14 @@ public final class NoammLage {
         return gemerkteDatei;
     }
 
-    /** Das Gemerkte verwerfen: beim Wechsel der Welt und in Tests */
+    /** Discard what was remembered: on a world change and in tests */
     public static synchronized void gemerktesVergessen() {
         gemerkt = false;
         gemerkteDatei = null;
         gemerkterOrdner = null;
     }
 
-    /** Wie {@link #aenderung}, mit dem gemerkten Ergebnis des Auflistens: je Aufruf zwei Abfragen von Dateizeiten statt eines ganzen Ordners */
+    /** Like {@link #aenderung}, with the remembered result of the listing: two queries of file times per call instead of a whole folder */
     public static long aenderungGemerkt(Path configOrdner) {
         return aenderungVon(configDateiGemerkt(configOrdner));
     }
@@ -217,7 +217,7 @@ public final class NoammLage {
     private static long aenderungVon(Path datei) {
         if (datei == null) return 0L;
         long stand = zeit(datei);
-        // Der Zeiger auf die gewählte Config liegt im Ordner von Noamm, neben der Standard-Config oder zwei Ebenen höher neben configs/
+        // The pointer to the selected config is in Noamm's folder, next to the default config or two levels up next to configs/
         Path ordner = datei.getParent();
         if (ordner != null && "configs".equals(ordner.getFileName().toString()) && ordner.getParent() != null) ordner = ordner.getParent();
         if (ordner != null) stand = Math.max(stand, zeit(ordner.resolve("currentConfig.json")));
@@ -232,7 +232,7 @@ public final class NoammLage {
         }
     }
 
-    /** Die Lage der Dungeon-Karte aus der laufenden Config von Noamm; null, wenn Noamm nicht da ist oder die Karte nicht darin steht */
+    /** The position of the dungeon map from Noamm's current config; null if Noamm is not there or the map is not in it */
     public static Lage lesen(Path configOrdner) {
         Path datei = configDatei(configOrdner);
         if (datei == null) return null;

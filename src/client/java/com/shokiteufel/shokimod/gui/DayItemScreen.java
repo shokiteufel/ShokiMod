@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Woraus ein einzelner Tag bestand - eine Zeile je Ware, die wertvollste zuerst.
+ * What a single day consisted of - one line per item, the most valuable first.
  *
- * Dasselbe Bild wie im Kasten, nur für einen Tag, der schon vorbei ist. Gerechnet wird
- * mit den Preisen von damals, wo das Log sie festhält (siehe ProfitLog); eine Ware ohne
- * festgehaltenen Preis zählt mit dem von heute.
+ * The same picture as in the box, only for a day that is already over. It is computed
+ * with the prices of back then, where the log records them (see ProfitLog); an item without
+ * a recorded price counts with today's.
  */
 public class DayItemScreen extends Screen {
 
@@ -29,9 +29,9 @@ public class DayItemScreen extends Screen {
     private static final int LIST_TOP = 60;
 
     /**
-     * Eine Zeile: Ware, Stückzahl, Wert - dazu die Texte und Farben, die das Bild zeichnet. Die werden erst gefüllt, wenn die
-     * Zeile auf der gezeigten Seite steht, und dann einmal je Neuaufbau der Liste (nicht in jedem Bild): "x5" und der Wert als
-     * Zeichenkette (String.format) und die Farbe der Ware (ein regulärer Ausdruck, dazu mehrere Tabellen).
+     * A line: item, count, value - plus the texts and colors that the screen draws. These are only filled when the
+     * line is on the shown page, and then once per rebuild of the list (not in every frame): "x5" and the value as a
+     * string (String.format) and the color of the item (a regular expression, plus several tables).
      */
     private static final class Row {
         private final String itemId;
@@ -71,12 +71,12 @@ public class DayItemScreen extends Screen {
 
     private final Screen parent;
     private final DayRecord tag;
-    /** Die Überschrift (Datum, Jahr, Amtszeit) in Gold - der Titel steht fest, also einmal gebaut */
+    /** The heading (date, year, term of office) in gold - the title is fixed, so built once */
     private final Component titelText;
     private int page;
     /**
-     * "12.3m in 5h 20m - priced at ..." - neu gebaut nur, wenn sich die Summe ändert. Dauer und Vermerk gehören zu {@code tag}, einem
-     * Satz, der beim Öffnen des Fensters feststeht (das Log ersetzt Sätze durch Kopien, es ändert keinen an Ort und Stelle).
+     * "12.3m in 5h 20m - priced at ..." - rebuilt only when the total changes. Duration and note belong to {@code tag}, a
+     * record that is fixed when the window opens (the log replaces records with copies, it changes none in place).
      */
     private final FensterText.Gemerkt untertitel = new FensterText.Gemerkt();
 
@@ -96,13 +96,13 @@ public class DayItemScreen extends Screen {
     }
 
     /**
-     * Die Zeilen, kurz gemerkt: Name und Preis je Ware und eine Sortierung bei jedem Bild wären bei hunderten Waren
-     * Millisekunden auf dem Zeichenfaden. Der Tag, der schon vorbei ist, ändert sich nicht; nur Preise von heute (für
-     * Waren ohne festgehaltenen) und Namen, die nachgeladen werden, können sich bewegen - eine Sekunde reicht dafür.
+     * The lines, briefly cached: name and price per item and a sort in every frame would be, with hundreds of items,
+     * milliseconds on the render thread. The day that is already over does not change; only prices of today (for
+     * items without a recorded one) and names that are loaded later can move - one second is enough for that.
      */
     private List<Row> rowsMemo = null;
     private long rowsMemoAt = 0L;
-    /** Die Summe aller Zeilen von {@link #rowsMemo} - gerechnet beim Neuaufbau der Liste, nicht in jedem Bild */
+    /** The total of all lines of {@link #rowsMemo} - computed when the list is rebuilt, not in every frame */
     private double rowsGesamt;
 
     private List<Row> rows() {
@@ -112,14 +112,14 @@ public class DayItemScreen extends Screen {
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : tag.counts.entrySet()) {
             int count = entry.getValue() == null ? 0 : entry.getValue();
-            // Ein verbrauchter Köder steht im Minus - das gehört in die Liste
+            // A used-up bait is in the minus - that belongs in the list
             if (count == 0 || (count < 0 && !ProfitTracker.isBait(entry.getKey()))) continue;
 
             out.add(new Row(entry.getKey(), ProfitTracker.nameOf(entry.getKey()), count,
                     ProfitTracker.worthOf(tag, entry.getKey(), count)));
         }
         out.sort(Comparator.comparingDouble(Row::worth).reversed().thenComparing(Row::name));
-        // Summiert in der Reihenfolge der sortierten Liste, wie das Bild es vorher je Bild tat
+        // Summed in the order of the sorted list, as the screen previously did per frame
         double summe = 0;
         for (Row row : out) summe += row.worth();
         rowsMemo = out;
@@ -129,8 +129,8 @@ public class DayItemScreen extends Screen {
     }
 
     /**
-     * Alles, was das Bild an gemerkten Texten braucht, und die Zeilen dazu: den Untertitel (neu gebaut nur, wenn sich die Summe
-     * ändert) und die Anzeigetexte der Zeilen auf der gezeigten Seite (gefüllt nur einmal je Neuaufbau der Liste).
+     * Everything the screen needs in cached texts, and the lines for it: the subtitle (rebuilt only when the total
+     * changes) and the display texts of the lines on the shown page (filled only once per rebuild of the list).
      */
     private List<Row> vorbereiten() {
         List<Row> zeilen = rows();
@@ -188,7 +188,7 @@ public class DayItemScreen extends Screen {
 
         List<Row> zeilen = vorbereiten();
 
-        // Titel und Untertitel liegen fertig in Feldern; feste Texte kommen aus dem Zwischenspeicher
+        // Title and subtitle are ready in fields; fixed texts come from the cache
         graphics.centeredText(font, titelText, centerX, 14, 0xFFFFAA00);
         graphics.centeredText(font, untertitel.component(), centerX, 28, 0xFF888888);
 
@@ -214,7 +214,7 @@ public class DayItemScreen extends Screen {
         }
 
         if (pageCount() > 1) {
-            // "2 / 5" wird nur neu gebaut, wenn sich Seite oder Seitenzahl ändern
+            // "2 / 5" is only rebuilt when the page or the number of pages changes
             graphics.centeredText(font, FensterText.seite(page, pageCount()), centerX, height - 44, 0xFFAAAAAA);
         }
     }

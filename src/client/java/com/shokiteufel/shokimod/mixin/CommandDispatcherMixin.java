@@ -12,16 +12,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Für "Chat > Tab Complete": Vor jeder Vorschlagsliste von Brigadier fragt die Mod, ob sie dazu etwas hat.
+ * For "Chat > Tab Complete": before every suggestion list from Brigadier, the mod asks whether it has something for it.
  *
- * Der Weg ist der von SkyHanni ({@code MixinCommandDispatcher}): Die Chat-Eingabe ruft {@code getCompletionSuggestions(parse, cursor)}; hat
- * {@link TabCompleteCommands#complete} für die Eingabe Vorschläge, ersetzen sie die des Servers, sonst läuft alles wie sonst. Anders als bei SkyHanni gibt es
- * keine Ereignisse und keine Zwischenlisten - die Mod rechnet die Vorschläge selbst und braucht dazu weder MixinExtras noch Parameter aus dem Inneren der Methode
- * (nur {@code parse} und {@code cursor}, die beiden Parameter).
+ * The approach is that of SkyHanni ({@code MixinCommandDispatcher}): the chat input calls {@code getCompletionSuggestions(parse, cursor)}; if
+ * {@link TabCompleteCommands#complete} has suggestions for the input, they replace those of the server, otherwise everything runs as usual. Unlike in SkyHanni there are
+ * no events and no intermediate lists - the mod calculates the suggestions itself and needs neither MixinExtras nor parameters from inside the method for that
+ * (only {@code parse} and {@code cursor}, the two parameters).
  *
- * <p>Diese Datei steht in {@code shokimod-tab.mixins.json}, einer Konfiguration, die nicht zwingend ist: Gibt es die Methode in einer Fassung nicht so, passiert
- * nichts ({@code require = 0}), und nur diese Funktion fehlt - der Spielstart bleibt heil. {@code remap = false}, weil Brigadier kein Minecraft-Code ist und keine
- * Namen umgeschrieben werden.
+ * <p>This file is listed in {@code shokimod-tab.mixins.json}, a configuration that is not required: if the method does not exist like this in some version, nothing
+ * happens ({@code require = 0}), and only this feature is missing - game startup stays intact. {@code remap = false}, because Brigadier is not Minecraft code and no
+ * names get rewritten.
  */
 @Mixin(value = CommandDispatcher.class, remap = false)
 public abstract class CommandDispatcherMixin<S> {
@@ -33,7 +33,7 @@ public abstract class CommandDispatcherMixin<S> {
         if (own != null) cir.setReturnValue(CompletableFuture.completedFuture(own));
     }
 
-    /** Zum Befehlswort selbst kommen die Kurzformen von "Shorten /warp" zur Liste des Servers dazu, sie ersetzen sie nicht */
+    /** For the command word itself, the short forms of "Shorten /warp" are added to the server's list, they do not replace it */
     @Inject(method = "getCompletionSuggestions(Lcom/mojang/brigadier/ParseResults;I)Ljava/util/concurrent/CompletableFuture;",
             at = @At("RETURN"), cancellable = true, require = 0)
     private void shokimod$shortWarps(ParseResults<S> parse, int cursor, CallbackInfoReturnable<CompletableFuture<Suggestions>> cir) {

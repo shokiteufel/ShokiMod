@@ -12,12 +12,12 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Der Kasten zu den Gilden-Events: je laufendem Event Name, Wertung, Reward, Restzeit,
- * die vordersten Plätze und der eigene.
+ * The panel for the guild events: per running event name, scoring, reward, time left,
+ * the top places and your own.
  *
- * Nichts wird hier geholt; {@link GuildEvents} liefert den Stand, der Kasten ordnet
- * ihn nur an. Ohne Daten steht drin, woran es liegt - der Tester sieht das Spiel,
- * nicht das Log.
+ * Nothing is fetched here; {@link GuildEvents} supplies the state, the panel only
+ * arranges it. Without data it says what the cause is - the tester sees the game,
+ * not the log.
  */
 public final class GuildEventHud {
 
@@ -42,8 +42,8 @@ public final class GuildEventHud {
         }
 
         List<Event> events = feed.events();
-        // Angekündigte gehören nur dazu, wenn die Einstellung sie will - sonst stünde im
-        // Kasten ein Countdown, den man ausdrücklich abgewählt hat
+        // Announced ones only belong if the setting wants them - otherwise the
+        // panel would show a countdown that was explicitly deselected
         boolean angekuendigt = ModConfig.INSTANCE.guild.events.showUpcoming;
         if (events.isEmpty() && (!angekuendigt || feed.upcoming().isEmpty())) {
             panel.line("No event running", MUTED);
@@ -56,10 +56,10 @@ public final class GuildEventHud {
             addEvent(panel, events.get(i), limit);
         }
         if (!angekuendigt) return panel;
-        // Angekündigte Events: Name, Wertung, Reward und wann es losgeht
+        // Announced events: name, scoring, reward and when it starts
         long nowSeconds = System.currentTimeMillis() / 1000L;
         for (GuildEvents.Upcoming u : feed.upcoming()) {
-            if (u.start() <= nowSeconds) continue; // läuft gleich; der nächste Feed trägt es unter events
+            if (u.start() <= nowSeconds) continue; // starts in a moment; the next feed carries it under events
             panel.blank();
             panel.line(u.name(), NAME_COLOUR);
             if (!u.label().isEmpty()) panel.line(u.label(), MUTED);
@@ -93,7 +93,7 @@ public final class GuildEventHud {
         }
     }
 
-    /** Ganze Zahlen ohne Nachkommastellen, große gekürzt wie Coins */
+    /** Whole numbers without decimals, large ones abbreviated like coins */
     private static String score(double value) {
         if (value < 10_000) return String.valueOf((long) value);
         return ItemValue.format(value);

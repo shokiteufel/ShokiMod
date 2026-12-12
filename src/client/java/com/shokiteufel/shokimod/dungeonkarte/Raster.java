@@ -5,21 +5,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Das Raster des Dungeons: 11 x 11 Plätze (Zeile mal 11 plus Spalte), gerade Zeilen und Spalten sind Räume, die ungeraden Türen,
- * Verbindungen und Mitten. Gefüllt wird es vom {@link WeltScanner} (Räume und Türen aus der Welt) und vom {@link KartenLeser}
- * (Zustand aus der Hypixel-Karte).
+ * The grid of the dungeon: 11 x 11 slots (row times 11 plus column), even rows and columns are rooms, the odd ones doors,
+ * connections and centers. It is filled by the {@link WeltScanner} (rooms and doors from the world) and by the {@link KartenLeser}
+ * (state from the Hypixel map).
  */
 public final class Raster {
 
     public static final int KANTE = 11;
     public static final int PLAETZE = KANTE * KANTE;
-    /** Weltkoordinate der Mitte des ersten Raums (x und z) */
+    /** World coordinate of the center of the first room (x and z) */
     public static final int START = -185;
-    /** Abstand zweier Raummitten in Blöcken */
+    /** Distance between two room centers in blocks */
     public static final int RAUM = 32;
 
     private final Kachel[] kacheln = new Kachel[PLAETZE];
-    /** Zählt jede Änderung des Rasters; die Raumliste gilt nur für den Stand, zu dem sie gerechnet wurde */
+    /** Counts every change of the grid; the room list is only valid for the state for which it was calculated */
     private int stand;
     private List<Raum> raeumeMerk;
     private int raeumeStand = -1;
@@ -28,12 +28,12 @@ public final class Raster {
         return kacheln[index];
     }
 
-    /** Der Stand des Rasters: ändert sich bei jeder Änderung (neue Kachel, anderer Zustand, offene Tür), sonst nie - wer daraus Gerechnetes merkt, rechnet nur dann neu */
+    /** The state of the grid: changes on every change (new tile, different state, open door), otherwise never - whoever remembers something calculated from it only recalculates then */
     public int stand() {
         return stand;
     }
 
-    /** Eine Kachel wurde an Ort und Stelle verändert (zum Beispiel eine Tür ging auf): der Stand zählt weiter */
+    /** A tile was changed in place (for example a door opened): the state counts on */
     public void geaendert() {
         stand++;
     }
@@ -56,15 +56,15 @@ public final class Raster {
         return START + zeile * (RAUM / 2);
     }
 
-    /** Gibt es irgendetwas zu zeigen? */
+    /** Is there anything at all to show? */
     public boolean leer() {
         for (Kachel k : kacheln) if (k != null) return false;
         return true;
     }
 
-    /** Eine Gruppe zusammenhängender Kacheln desselben Raums */
+    /** A group of connected tiles of the same room */
     public record Raum(RaumDaten daten, List<Integer> plaetze, Zustand zustand) {
-        /** Die Mitte der Gruppe in Rasterkoordinaten (Spalte, Zeile) - dort steht der Name oder das Häkchen */
+        /** The center of the group in grid coordinates (column, row) - that is where the name or the checkmark goes */
         public float mitteSpalte() {
             float s = 0;
             for (int p : plaetze) s += p % KANTE;
@@ -79,11 +79,11 @@ public final class Raster {
     }
 
     /**
-     * Die Räume, die das Raster enthält: Kacheln mit demselben Namen, die aneinander stoßen, sind ein Raum (zwei getrennte Räume
-     * mit demselben Namen bleiben zwei). Unbekannte Räume (nur die Karte kennt sie) stehen einzeln.
+     * The rooms that the grid contains: tiles with the same name that touch each other are one room (two separate rooms
+     * with the same name remain two). Unknown rooms (only the map knows them) stand individually.
      */
     public List<Raum> raeume() {
-        // Die Karte wird in jedem Bild gezeichnet, das Raster ändert sich nur ein paar Mal je Sekunde: die Räume nur neu rechnen, wenn es sich änderte
+        // The map is drawn in every frame, the grid only changes a few times per second: recalculate the rooms only when it changed
         if (raeumeMerk == null || raeumeStand != stand) {
             raeumeMerk = java.util.Collections.unmodifiableList(raeumeRechnen());
             raeumeStand = stand;
@@ -137,14 +137,14 @@ public final class Raster {
         return a.daten.name().equals(b.daten.name());
     }
 
-    /** Alle Geheimnisse der erkannten Räume zusammen */
+    /** All secrets of the recognised rooms together */
     public int geheimnisse() {
         int summe = 0;
         for (Raum r : raeume()) summe += r.daten().geheimnisse();
         return summe;
     }
 
-    /** Wie viele Räume erkannt sind und wie viele nur als "Unknown" auf der Karte stehen: {erkannt, unbekannt} */
+    /** How many rooms are recognised and how many are only shown as "Unknown" on the map: {recognised, unknown} */
     public int[] zaehleRaeume() {
         int erkannt = 0;
         int unbekannt = 0;
@@ -156,12 +156,12 @@ public final class Raster {
     }
 
     /**
-     * Der Zustand der Hypixel-Karte kommt ins Raster. Plätze, die der Scan noch nicht kennt, werden aus der Karte angelegt; bei bekannten
-     * gilt der weiter vorn stehende Zustand (siehe {@link Zustand}) - bei Puzzles immer der der Karte, denn dort ist "fehlgeschlagen"
-     * ein Rückschritt, der gelten soll.
+     * The state of the Hypixel map goes into the grid. Slots that the scan does not know yet are created from the map; for known ones
+     * the state further to the front applies (see {@link Zustand}) - for puzzles always that of the map, because there "failed"
+     * is a step backwards that should apply.
      */
     public void vonKarte(KartenLeser.Zelle[] karte) {
-        // Der Stand zählt nur, wenn sich etwas ändert: Die Karte wird oft gelesen (jedes Kartenpaket), meist ohne Neues
+        // The state only counts when something changes: the map is read often (every map packet), mostly with nothing new
         boolean geaendert = false;
         for (int i = 0; i < PLAETZE; i++) {
             KartenLeser.Zelle m = karte[i];

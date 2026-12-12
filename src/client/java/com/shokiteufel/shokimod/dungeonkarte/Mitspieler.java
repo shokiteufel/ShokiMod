@@ -8,24 +8,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Mitspieler eines Dungeons - auch die, die nicht in der Nähe stehen. Das Spiel kennt nur Spieler, die im Sichtbereich geladen sind; wer
- * weiter weg ist, fehlte deshalb auf der Funny Map. Hypixel legt aber alle Mitspieler als Markierungen in die Karte im Hotbar-Platz 9 (die
- * Kopf-Pfeile der gewöhnlichen Karte). Von dort kommt ihr Ort, wie bei NoammAddons (CC0, {@code MapUpdater.updatePlayers}):
+ * The teammates of a dungeon - including those who are not standing nearby. The game only knows players that are loaded within view range; whoever
+ * is farther away was therefore missing on the Funny Map. But Hypixel puts all teammates as markers into the map in hotbar slot 9 (the
+ * head arrows of the ordinary map). Their position comes from there, as in NoammAddons (CC0, {@code MapUpdater.updatePlayers}):
  * <ul>
- *   <li>Die Mitspieler stehen in der Tab-Liste ("[420] [MVP+] Name (Mage XXV)", "(DEAD)" statt der Klasse bei einem Toten), in der
- *       Reihenfolge, in der sie zuerst dort erschienen.</li>
- *   <li>Die Markierung "player-N" der Karte gehört dem N-ten <b>lebenden</b> Mitspieler ohne einen selbst (N ist die letzte Ziffer ihres
- *       Schlüssels); die Markierung vom Typ Rahmen ist man selbst.</li>
- *   <li>Ort und Blickrichtung: Kartenpunkt = (x + 128) / 2, Drehung = rot * 22,5 Grad.</li>
+ *   <li>The teammates are in the tab list ("[420] [MVP+] Name (Mage XXV)", "(DEAD)" instead of the class for a dead one), in the
+ *       order in which they first appeared there.</li>
+ *   <li>The map marker "player-N" belongs to the N-th <b>living</b> teammate excluding oneself (N is the last digit of its
+ *       key); the marker of the frame type is oneself.</li>
+ *   <li>Position and view direction: map point = (x + 128) / 2, rotation = rot * 22.5 degrees.</li>
  * </ul>
- * Die Karte kommt nur ein paar Mal je Sekunde; damit ein Kopf nicht ruckt, geht er in 350 ms vom alten zum neuen Ort (wie bei Noamm).
+ * The map only arrives a few times per second; so that a head does not jerk, it moves from the old to the new position within 350 ms (as in Noamm).
  *
- * <p>Dieser Teil rechnet nur; das Lesen der Karte und der Tab-Liste steht in {@link FunnyKarte}.
+ * <p>This part only calculates; the reading of the map and the tab list is in {@link FunnyKarte}.
  */
 public final class Mitspieler {
 
     private static final Pattern ZEILE = Pattern.compile("^\\[\\d+\\] (?:\\[[^\\]]+\\] )*([A-Za-z0-9_]{1,16}) .*\\((\\w+)(?: (\\w+))?\\)$");
-    /** So lange dauert der Weg vom alten zum neuen Ort */
+    /** This is how long the way from the old to the new position takes */
     static final long GLEITEN_NANOS = 350_000_000L;
 
     private static final List<Eintrag> TEAM = new ArrayList<>();
@@ -34,16 +34,16 @@ public final class Mitspieler {
     private Mitspieler() {
     }
 
-    /** Eine Markierung der Karte: {@code rahmen} ist man selbst; x, y sind die Rohwerte (-128 bis 127), rot die Drehung (0 bis 15) */
+    /** A marker of the map: {@code rahmen} is oneself; x, y are the raw values (-128 to 127), rot is the rotation (0 to 15) */
     public record Marke(boolean rahmen, int x, int y, int rot) {
     }
 
-    /** Ein Mitspieler: Name, Zustand und der Ort (Welt, Blöcke) und die Blickrichtung (Grad) aus der Karte */
+    /** A teammate: name, state and the position (world, blocks) and view direction (degrees) from the map */
     public static final class Eintrag {
         public final String name;
         public boolean tot;
         public boolean ich;
-        /** Ob schon ein Ort aus der Karte da ist */
+        /** Whether a position from the map is there yet */
         public boolean hatOrt;
         private float vonX;
         private float vonZ;
@@ -52,11 +52,11 @@ public final class Mitspieler {
         private float zielZ;
         private float zielGier;
         private long start;
-        /** Der Ort und die Richtung jetzt (von {@link #fortschreiben} gesetzt) */
+        /** The position and direction now (set by {@link #fortschreiben}) */
         public float x;
         public float z;
         public float gier;
-        /** Wofür das Bild des Kopfes gelesen wurde und wann - das Bild kommt aus der Spielerliste und ändert sich selten */
+        /** For what the image of the head was read, and when - the image comes from the player list and rarely changes */
         public Object haut;
         public long hautGelesen;
 
@@ -64,7 +64,7 @@ public final class Mitspieler {
             this.name = name;
         }
 
-        /** Ein neuer Ort aus der Karte: der Kopf gleitet vom Ort, an dem er gerade zu sehen ist, dorthin */
+        /** A new position from the map: the head glides there from the position where it is currently visible */
         void ziel(float neuX, float neuZ, float neuGier, long jetzt) {
             if (!hatOrt) {
                 vonX = neuX;
@@ -87,7 +87,7 @@ public final class Mitspieler {
             start = jetzt;
         }
 
-        /** Setzt {@link #x}, {@link #z} und {@link #gier} für den Zeitpunkt {@code jetzt} (Nanosekunden) */
+        /** Sets {@link #x}, {@link #z} and {@link #gier} for the point in time {@code jetzt} (nanoseconds) */
         public void fortschreiben(long jetzt) {
             if (!hatOrt) return;
             float p = Math.min(1f, Math.max(0f, (jetzt - start) / (float) GLEITEN_NANOS));
@@ -97,7 +97,7 @@ public final class Mitspieler {
         }
     }
 
-    /** Der Winkelunterschied in Grad auf dem kürzesten Weg: -180 bis 180 */
+    /** The angle difference in degrees along the shortest way: -180 to 180 */
     static float kuerzesterWinkel(float unterschied) {
         float u = unterschied % 360f;
         if (u >= 180f) u -= 360f;
@@ -105,11 +105,11 @@ public final class Mitspieler {
         return u;
     }
 
-    // ------------------------------------------------------------------ Tab-Liste
+    // ------------------------------------------------------------------ Tab list
 
     /**
-     * Die Mitspieler aus den Zeilen der Tab-Liste: neue kommen hinten an (Reihenfolge des ersten Erscheinens), bekannte werden auf lebend oder
-     * tot gestellt. {@code eigenerName} ist man selbst.
+     * The teammates from the lines of the tab list: new ones are appended at the end (order of first appearance), known ones are set to alive or
+     * dead. {@code eigenerName} is oneself.
      */
     public static void tabLesen(List<String> zeilen, String eigenerName) {
         if (zeilen == null) return;
@@ -136,15 +136,15 @@ public final class Mitspieler {
         return null;
     }
 
-    // ------------------------------------------------------------------ Karte
+    // ------------------------------------------------------------------ Map
 
     /**
-     * Die Markierungen der Karte den Mitspielern zuordnen und ihre Orte setzen.
+     * Assign the markers of the map to the teammates and set their positions.
      *
-     * @param marken Schlüssel ("player-0" ...) -> Markierung, in der Reihenfolge der Karte
-     * @param k      die Eichung der Karte; ohne sie ist kein Ort zu rechnen
-     * @param jetzt  Nanosekunden (System.nanoTime)
-     * @return wie vielen Mitspielern ein Ort gegeben wurde
+     * @param marken key ("player-0" ...) -> marker, in the order of the map
+     * @param k      the calibration of the map; without it no position can be calculated
+     * @param jetzt  nanoseconds (System.nanoTime)
+     * @return how many teammates were given a position
      */
     public static int markenLesen(Map<String, Marke> marken, KartenLeser.Kalibrierung k, long jetzt) {
         if (marken == null || k == null) return 0;
@@ -169,7 +169,7 @@ public final class Mitspieler {
         return gesetzt;
     }
 
-    /** Die Weltkoordinate (Blöcke, x) eines Kartenpunkts: die Umkehrung dessen, wie die Karte die Welt abbildet (Raumgröße plus 4 Punkte je 32 Blöcke) */
+    /** The world coordinate (blocks, x) of a map point: the inverse of how the map depicts the world (room size plus 4 points per 32 blocks) */
     static float weltX(int kartenPunkt, KartenLeser.Kalibrierung k) {
         return (kartenPunkt - KartenGeometrie.noammEcke(k.startX())) / malFaktor(k) + Raster.START - 15;
     }
@@ -178,19 +178,19 @@ public final class Mitspieler {
         return (kartenPunkt - KartenGeometrie.noammEcke(k.startY())) / malFaktor(k) + Raster.START - 15;
     }
 
-    /** Kartenpunkte je Block */
+    /** Map points per block */
     static float malFaktor(KartenLeser.Kalibrierung k) {
         return (k.raumGroesse() + 4f) / Raster.RAUM;
     }
 
-    // ------------------------------------------------------------------ Zugriff für die Anzeige
+    // ------------------------------------------------------------------ Access for the display
 
-    /** Die Mitspieler in der Reihenfolge der Tab-Liste (nicht ändern) */
+    /** The teammates in the order of the tab list (do not modify) */
     public static List<Eintrag> eintraege() {
         return TEAM_ANSICHT;
     }
 
-    /** Alles vergessen (neuer Lauf, andere Welt) */
+    /** Forget everything (new run, different world) */
     public static void zuruecksetzen() {
         TEAM.clear();
     }

@@ -1,15 +1,15 @@
 package com.shokiteufel.shokimod.paket;
 
 /**
- * Wann ein Abonnent ein Paket sieht.
+ * When a subscriber sees a packet.
  *
- * <p>{@link #VOR}: Das Spiel hat das Paket noch nicht angewendet. Inventar, Seitenleiste, Spielerliste und Co. zeigen
- * den alten Stand; so lassen sich "vorher" und "nachher" direkt vergleichen.
- * <p>{@link #NACH}: Das Spiel hat das Paket angewendet (und damit auch alles, was Fabric und andere Mods dabei
- * ausgelöst haben, zum Beispiel das Chatereignis einer Systemnachricht).
+ * <p>{@link #VOR}: the game has not yet applied the packet. Inventory, sidebar, player list and so on show
+ * the old state; this allows comparing "before" and "after" directly.
+ * <p>{@link #NACH}: the game has applied the packet (and with it everything that Fabric and other mods have
+ * triggered in the process, for example the chat event of a system message).
  *
- * <p>Bei einem Bündel gilt beides für das ganze Bündel: {@code VOR} sieht den Stand vor dem ersten Teilpaket,
- * {@code NACH} den Stand nach dem letzten.
+ * <p>For a bundle both apply to the whole bundle: {@code VOR} sees the state before the first sub-packet,
+ * {@code NACH} the state after the last one.
  */
 public enum PaketPhase {
     VOR,

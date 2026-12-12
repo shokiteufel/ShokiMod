@@ -3,17 +3,17 @@ package com.shokiteufel.shokimod.sprung;
 import net.minecraft.world.entity.player.PlayerSkin;
 
 /**
- * Ein Mitspieler im Leap Menu: Name, Klasse und ob er tot ist - aus der Tab-Liste (siehe {@link SprungTeam}). Wie {@code DungeonPlayer} bei
- * NoammAddons bleibt die Klasse erhalten, wenn er stirbt: Die Tab-Liste schreibt dann "(DEAD)" statt der Klasse.
+ * A teammate in the Leap Menu: name, class and whether they are dead - from the tab list (see {@link SprungTeam}). As with {@code DungeonPlayer} in
+ * NoammAddons, the class is kept when they die: the tab list then writes "(DEAD)" instead of the class.
  */
 public final class SprungSpieler {
 
     public final String name;
     public SprungKlasse klasse;
     public boolean tot;
-    /** Das Bild des Kopfes aus der Spielerliste (null, solange es keins gibt) */
+    /** The image of the head from the player list (null as long as there is none) */
     public PlayerSkin haut;
-    /** Wann das Bild gelesen wurde (Nanosekunden) - es ändert sich selten und wird nur alle paar Sekunden neu gelesen */
+    /** When the image was read (nanoseconds) - it rarely changes and is only re-read every few seconds */
     long hautGelesen;
 
     public SprungSpieler(String name, SprungKlasse klasse, boolean tot) {

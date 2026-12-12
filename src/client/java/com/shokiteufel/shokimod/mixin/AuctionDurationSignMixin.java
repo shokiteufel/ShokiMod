@@ -13,12 +13,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Inventory > Auction duration: das Schild, das nach dem Klick auf die Uhr aufgeht. Am Ende von {@code init()} (per javap in den Jars von 26.3 nachgesehen: {@code protected void init()}
- * in {@code AbstractSignEditScreen} selbst) schreibt {@link AuctionDuration#onSignOpened} die Zeit hinein, wenn eine vorgemerkt ist. Das Textfeld ({@code signField}) schreibt in die Zeile
- * und in das Bild des Schildes zugleich; {@code messages} sind die vier Zeilen.
+ * Inventory > Auction duration: the sign that opens after the click on the clock. At the end of {@code init()} (checked via javap in the 26.3 jars: {@code protected void init()}
+ * in {@code AbstractSignEditScreen} itself) {@link AuctionDuration#onSignOpened} writes the time into it, if one is pending. The text field ({@code signField}) writes into the line
+ * and into the image of the sign at the same time; {@code messages} are the four lines.
  *
- * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-dauer.mixins.json}), getrennt vom Input Calculator ({@code SignCalculatorMixin}): Passen die Felder in einer Version nicht,
- * fällt nur das Vorfüllen aus.
+ * <p>Own, non-required configuration ({@code shokimod-dauer.mixins.json}), separate from the Input Calculator ({@code SignCalculatorMixin}): if the fields do not match in some version,
+ * only the prefilling is lost.
  */
 @Mixin(AbstractSignEditScreen.class)
 public abstract class AuctionDurationSignMixin {

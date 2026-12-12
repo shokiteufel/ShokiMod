@@ -6,18 +6,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wo in einem Raum das Häkchen oder der Text steht - nach NoammAddons ({@code UniqueRoom.addTile}, {@code getCheckmarkPosition}): in der Mitte
- * des Raums ("Center Checkmark/Text" an) oder in seiner oberen linken Ecke (aus). Gerechnet wird mit den Raummitten im 11 x 11 großen Raster
- * (gerade Zeile, gerade Spalte); die Verbindungen innerhalb eines großen Raums zählen nicht.
+ * Where in a room the checkmark or the text goes - following NoammAddons ({@code UniqueRoom.addTile}, {@code getCheckmarkPosition}): in the center
+ * of the room ("Center Checkmark/Text" on) or in its upper left corner (off). The calculation uses the room centers in the 11 x 11 grid
+ * (even row, even column); the connections within a large room do not count.
  *
- * Reine Rechnung, ohne Minecraft. Das Ergebnis ist {Spalte, Zeile} im Raster, bei Noamm "checkPos" (Spalte zuerst).
+ * Pure calculation, without Minecraft. The result is {column, row} in the grid, in Noamm "checkPos" (column first).
  */
 public final class RaumMitte {
 
     private RaumMitte() {
     }
 
-    /** Nur die Raummitten (gerade Zeile und Spalte) der Plätze eines Raums, als {Zeile, Spalte}, in der Reihenfolge der Plätze */
+    /** Only the room centers (even row and column) of the slots of a room, as {row, column}, in the order of the slots */
     static List<int[]> zellen(List<Integer> plaetze) {
         List<int[]> aus = new ArrayList<>();
         for (int p : plaetze) {
@@ -30,7 +30,7 @@ public final class RaumMitte {
         return aus;
     }
 
-    /** Die obere linke Zelle: die kleinste Spalte, bei gleicher die kleinste Zeile */
+    /** The upper left cell: the smallest column, if equal the smallest row */
     public static int[] linksOben(List<Integer> plaetze) {
         List<int[]> z = zellen(plaetze);
         if (z.isEmpty()) {
@@ -47,16 +47,16 @@ public final class RaumMitte {
     }
 
     /**
-     * Die Mitte, wie Noamm sie rechnet: Zeilen und Spalten werden nach der Zahl ihrer Zellen gruppiert und die größte Gruppe maßgebend.
-     * Hat die größte Zeilengruppe keinen Gleichstand, ist die Zeile die der größten Gruppe und die Spalte der gerundete Mittelwert aller
-     * Spalten; sonst entscheiden die Spalten, und zuletzt der Mittelwert der beiden größten Gruppen.
+     * The center as Noamm calculates it: rows and columns are grouped by the number of their cells and the largest group is decisive.
+     * If the largest row group has no tie, the row is that of the largest group and the column is the rounded mean of all
+     * columns; otherwise the columns decide, and lastly the mean of the two largest groups.
      */
     public static int[] mitte(List<Integer> plaetze) {
         List<int[]> z = zellen(plaetze);
         if (z.isEmpty()) {
             return linksOben(plaetze);
         }
-        // groupBy bewahrt die Reihenfolge des ersten Auftretens, sortedByDescending ist stabil
+        // groupBy preserves the order of first occurrence, sortedByDescending is stable
         Map<Integer, Integer> spalten = new LinkedHashMap<>();
         Map<Integer, Integer> zeilen = new LinkedHashMap<>();
         for (int[] c : z) {
@@ -88,7 +88,7 @@ public final class RaumMitte {
         return l;
     }
 
-    /** Wie {@link #mitte} oder {@link #linksOben}, je nach Einstellung */
+    /** Like {@link #mitte} or {@link #linksOben}, depending on the setting */
     public static int[] stelle(List<Integer> plaetze, boolean mittig) {
         return mittig ? mitte(plaetze) : linksOben(plaetze);
     }

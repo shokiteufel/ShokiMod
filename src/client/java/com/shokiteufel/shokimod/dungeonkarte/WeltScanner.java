@@ -3,32 +3,32 @@ package com.shokiteufel.shokimod.dungeonkarte;
 import static com.shokiteufel.shokimod.dungeonkarte.Raster.KANTE;
 
 /**
- * Der Welt-Scan: aus den Chunks, die der Server schon geschickt hat, entsteht das Raster des ganzen Dungeons - auch der Räume, die
- * noch niemand betreten hat. Das ist der Kern der Funny Map.
+ * The world scan: from the chunks that the server has already sent, the grid of the whole dungeon is built - including the rooms that
+ * nobody has entered yet. This is the core of the Funny Map.
  *
- * Je Rasterplatz (an der Weltstelle {@link Raster#weltX}/{@link Raster#weltZ}) gilt, wenn sein Chunk geladen ist:
+ * For every grid slot (at the world position {@link Raster#weltX}/{@link Raster#weltZ}) the following applies, if its chunk is loaded:
  * <ul>
- *   <li>gerade Zeile und gerade Spalte: ein Raum - sein {@link KernHash} nennt in der {@link RaumTabelle} den Raum; kennt sie ihn nicht,
- *       bleibt der Platz offen und wird beim nächsten Durchgang noch einmal versucht,</li>
- *   <li>ungerade Zeile und Spalte: die Mitte eines 2 x 2 großen Raums (nur, wenn links oben ein Raum steht),</li>
- *   <li>sonst: liegt das Dach auf Höhe 73, 74, 81 oder 82, ist es eine Tür (ihre Art sagt der Block auf Höhe 69), sonst die Verbindung
- *       zweier Kacheln desselben großen Raums.</li>
+ *   <li>even row and even column: a room - its {@link KernHash} names the room in the {@link RaumTabelle}; if the table does not know it,
+ *       the slot stays open and is tried again on the next pass,</li>
+ *   <li>odd row and column: the center of a 2 x 2 room (only if there is a room at the upper left),</li>
+ *   <li>otherwise: if the roof is at height 73, 74, 81 or 82, it is a door (its kind is told by the block at height 69), otherwise the connection
+ *       of two tiles of the same large room.</li>
  * </ul>
- * Die Rechnung ist die von NoammAddons (CC0). An Schiggys Dungeon-Lauf (09.11., Floor V) nachgerechnet: 27 von 36 Raumplätzen erkannt.
+ * The calculation is that of NoammAddons (CC0). Recalculated on Schiggy's dungeon run (09.11., Floor V): 27 of 36 room slots recognised.
  */
 public final class WeltScanner {
 
-    /** Was der Scan von der Welt wissen muss - getrennt von Minecraft, damit er sich mit einer gebauten Welt prüfen lässt */
+    /** What the scan needs to know about the world - separated from Minecraft, so that it can be tested with a built world */
     public interface Welt {
         boolean chunkGeladen(int x, int z);
 
-        /** Höhe des obersten Blocks, der weder Luft noch ein Goldblock ist; 0, wenn die Säule leer ist */
+        /** Height of the topmost block that is neither air nor a gold block; 0 if the column is empty */
         int hoechsterBlock(int x, int z);
 
-        /** Der {@link KernHash} der Säule an dieser Stelle */
+        /** The {@link KernHash} of the column at this position */
         int kernHash(int x, int z);
 
-        /** Der Registername des Blocks an dieser Stelle ("minecraft:air", "minecraft:coal_block" ...) */
+        /** The registry name of the block at this position ("minecraft:air", "minecraft:coal_block" ...) */
         String blockName(int x, int y, int z);
     }
 
@@ -38,24 +38,24 @@ public final class WeltScanner {
     private final Raster raster;
     private boolean alleChunks;
     /**
-     * Ein Platz, dessen Chunk geladen ist und der trotzdem nichts ergab (leere Säule, Raum, den die Tabelle nicht kennt, Tür ohne Nachbarn),
-     * wird nicht bei jedem Durchgang neu gefragt: Jede Abfrage ist eine Höhenabfrage von bis zu 257 Blöcken, und die Antwort ändert sich nicht.
-     * Hier steht je Platz der Durchgang, ab dem er wieder gefragt wird. Bringt ein Durchgang etwas Neues, gilt das nicht mehr (siehe
-     * {@link #durchgang}): Ein neuer Raum kann einer Tür den Nachbarn liefern.
+     * A slot whose chunk is loaded and that still yielded nothing (empty column, room that the table does not know, door without neighbours)
+     * is not queried again on every pass: every query is a height query of up to 257 blocks, and the answer does not change.
+     * Here, per slot, is the pass from which on it is queried again. If a pass brings something new, this no longer applies (see
+     * {@link #durchgang}): a new room can provide a door with its neighbour.
      */
     private final int[] ruhtBis = new int[Raster.PLAETZE];
     private int durchgaenge;
     /**
-     * Sind alle Chunks des Rasters geladen und hat der Scan zweimal hintereinander nichts Neues gefunden, ist er fertig: NoammAddons macht es
-     * ebenso ({@code hasScanned}). Danach fragt {@link #durchgang} die Welt nicht mehr. Eine neue Welt braucht einen neuen Scanner.
+     * If all chunks of the grid are loaded and the scan has found nothing new twice in a row, it is finished: NoammAddons does it
+     * the same way ({@code hasScanned}). After that, {@link #durchgang} no longer queries the world. A new world needs a new scanner.
      */
     private boolean fertig;
     private int ruhigeDurchgaenge;
-    /** Wie viele Durchgänge (je ein viertel Sekunde) ein erfolgloser Platz ruht: etwa drei Sekunden */
+    /** How many passes (a quarter of a second each) an unsuccessful slot rests: about three seconds */
     static final int RUHE = 12;
     private final java.util.Map<Integer, Integer> unbekannteKerne = new java.util.TreeMap<>();
 
-    /** Raumplätze, deren Chunk geladen ist, deren Hash die Tabelle aber nicht kennt: Platz (Zeile mal 11 plus Spalte) -> Hash */
+    /** Room slots whose chunk is loaded but whose hash the table does not know: slot (row times 11 plus column) -> hash */
     public java.util.Map<Integer, Integer> unbekannteKerne() {
         return java.util.Collections.unmodifiableMap(unbekannteKerne);
     }
@@ -67,20 +67,20 @@ public final class WeltScanner {
         this.raster = raster;
     }
 
-    /** Waren beim letzten Durchgang alle Chunks des Rasters geladen? Dann gibt es nichts mehr nachzutragen, außer unbekannten Räumen */
+    /** Were all chunks of the grid loaded on the last pass? Then there is nothing left to add, except unknown rooms */
     public boolean alleChunksGeladen() {
         return alleChunks;
     }
 
-    /** Ist der Scan abgeschlossen (alle Chunks geladen, zweimal nichts Neues)? Dann kostet {@link #durchgang} nichts mehr */
+    /** Is the scan complete (all chunks loaded, nothing new twice)? Then {@link #durchgang} costs nothing anymore */
     public boolean fertig() {
         return fertig;
     }
 
     /**
-     * Ein Durchgang über das Raster. Bekannte Plätze werden übersprungen; was noch fehlt, kommt hinzu, sobald sein Chunk da ist.
+     * One pass over the grid. Known slots are skipped; what is still missing is added as soon as its chunk is there.
      *
-     * @return wie viele Plätze neu belegt wurden
+     * @return how many slots were newly filled
      */
     public int durchgang(Welt welt) {
         if (fertig) return 0;
@@ -115,7 +115,7 @@ public final class WeltScanner {
             }
         }
         alleChunks = alle;
-        // Etwas Neues kann den ruhenden Plätzen helfen (eine Tür bekommt ihren Nachbarraum): dann alle wieder fragen
+        // Something new can help the resting slots (a door gets its neighbouring room): then query all again
         if (neu > 0) java.util.Arrays.fill(ruhtBis, 0);
         if (alle && neu == 0) {
             if (++ruhigeDurchgaenge >= 2) fertig = true;
@@ -134,7 +134,7 @@ public final class WeltScanner {
             RaumDaten daten = tabelle.nachKern(hash);
             int platz = zeile * KANTE + spalte;
             if (daten == null) {
-                // Für das Log: so sieht man, welche Räume der Tabelle fehlen
+                // For the log: this way one sees which rooms are missing from the table
                 unbekannteKerne.put(platz, hash);
                 return null;
             }
@@ -142,14 +142,14 @@ public final class WeltScanner {
             return Kachel.raum(wx, wz, daten);
         }
         if (!zeileGerade && !spalteGerade) {
-            // Die Mitte eines 2 x 2 großen Raums: gehört zum Raum links oben
+            // The center of a 2 x 2 room: belongs to the room at the upper left
             Kachel links = raster.get((zeile - 1) * KANTE + (spalte - 1));
             return links != null && links.istRaumTeil() ? Kachel.trenner(wx, wz, links.daten) : null;
         }
         if (dach == 73 || dach == 74 || dach == 81 || dach == 82) {
             return Kachel.tuer(wx, wz, TuerTyp.vonBlock(welt.blockName(wx, TUER_HOEHE, wz)));
         }
-        // Verbindung zweier Kacheln eines großen Raums
+        // Connection of two tiles of a large room
         Kachel nachbar = raster.get(zeileGerade ? zeile * KANTE + spalte - 1 : (zeile - 1) * KANTE + spalte);
         if (nachbar == null || !nachbar.istRaumTeil()) return null;
         if (nachbar.daten != null && nachbar.daten.typ() == RaumTyp.EINGANG) return Kachel.tuer(wx, wz, TuerTyp.EINGANG);
@@ -157,10 +157,10 @@ public final class WeltScanner {
     }
 
     /**
-     * Merkt, welche Wither- und Blut-Türen schon offen sind: Dort, wo auf Höhe 69 Luft oder eine Barriere steht, ist die Tür
-     * aufgemacht. Nur für Plätze, deren Chunk geladen ist.
+     * Remembers which wither and blood doors are already open: where there is air or a barrier at height 69, the door has been
+     * opened. Only for slots whose chunk is loaded.
      */
-    /** Wie oft der Scan bisher die Welt nach der Höhe eines Platzes gefragt hat (für das Dungeon log: es soll nach dem Abschluss ruhen) */
+    /** How often the scan has queried the world for the height of a slot so far (for the Dungeon log: it should rest after completion) */
     public int weltFragen() {
         return fragen;
     }

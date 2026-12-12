@@ -13,21 +13,21 @@ import net.minecraft.client.User;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Gibt jedem Paket des {@link PaketBus} seine Einordnung mit: gehört es zum eigenen Spieler (EIGEN), zu anderen (FREMD),
- * zu beiden (GEMISCHT) oder zu keinem (WELT)? Das ist der Kern dessen, wofür der Bus da ist: Funktionen müssen eigenen von
- * fremdem Verkehr trennen können, ohne die Hypixel-API.
+ * Gives every packet of the {@link PaketBus} its classification: does it belong to the own player (EIGEN), to others (FREMD),
+ * to both (GEMISCHT) or to none (WELT)? This is the core of what the bus is for: features must be able to separate own from
+ * foreign traffic, without the Hypixel API.
  *
- * <p>Die Regeln stecken im {@code Klassifizierer} (Tabelle aller Pakete); der Einordner fragt ihn über {@link Auswertung}.
+ * <p>The rules are in the {@code Klassifizierer} (table of all packets); the classifying class asks it via {@link Auswertung}.
  *
- * <p><b>Warum ein eigener Kontext:</b> Die Einordnung braucht die eigene Entity-ID (aus dem Login-Paket) und die eigene UUID
- * (aus der Spielerliste). Während zum Beispiel ein Proxy wie Hypixel den Server wechselt, stehen im Haupt-Thread noch
- * Pakete der alten Verbindung an. Der Bus lernt deshalb in <b>seiner</b> Reihenfolge, also
- * der, in der das Spiel die Pakete bearbeitet; jedes Paket wird mit dem Stand eingeordnet, der zu diesem Zeitpunkt gilt.
+ * <p><b>Why an own context:</b> the classification needs the own entity ID (from the login packet) and the own UUID
+ * (from the player list). While, for example, a proxy like Hypixel switches servers, packets of the old
+ * connection are still pending on the main thread. The bus therefore learns in <b>its</b> order, that is,
+ * the one in which the game processes the packets; every packet is classified with the state that applies at that moment.
  *
- * <p>Ausgehende Pakete sind immer {@link Beziehung#EIGEN} mit {@link Basis#AUSGEHEND}: Der Client sendet nur für sich.
+ * <p>Outgoing packets are always {@link Beziehung#EIGEN} with {@link Basis#AUSGEHEND}: the client only sends for itself.
  *
- * <p>Nur im Haupt-Thread. Ein Fehler in der Logik wird als Fehler des Abgriffs gemeldet, das Paket kommt dann ohne
- * Einordnung ({@code null}) an.
+ * <p>Main thread only. An error in the logic is reported as an error of the interception, the packet then arrives without
+ * classification ({@code null}).
  */
 final class PaketEinordner {
     private static final Einordnung AUSGEHEND = new Einordnung(Beziehung.EIGEN, Basis.AUSGEHEND, new int[0], new UUID[0]);
@@ -46,14 +46,14 @@ final class PaketEinordner {
     };
     private static Supplier<Auswertung> quelle = () -> STANDARD;
 
-    /** VOR und NACH desselben Pakets liegen meist hintereinander: Das Ergebnis wird einmal gerechnet. */
+    /** VOR and NACH of the same packet usually come back to back: the result is computed once. */
     private static Packet<?> zuletztPaket;
     private static Einordnung zuletztErgebnis;
 
     private PaketEinordner() {
     }
 
-    /** Für jedes eingehende Paket, bevor es geliefert wird: lernt eigene ID und UUID. Auch ohne Abonnenten. */
+    /** For every incoming packet, before it is delivered: learns own ID and UUID. Even without subscribers. */
     static void beobachten(Packet<?> paket) {
         Auswertung logik = null;
         try {
@@ -71,8 +71,8 @@ final class PaketEinordner {
     }
 
     /**
-     * Die Einordnung des Pakets, oder {@code null}, wenn die Logik nicht läuft oder fehlschlug. Ausgehende Pakete sind immer
-     * EIGEN. Eingehende werden mit dem Kontext des Busses eingeordnet (Stand: alle Pakete davor sind gelernt).
+     * The classification of the packet, or {@code null} if the logic is not running or failed. Outgoing packets are always
+     * EIGEN. Incoming ones are classified with the bus's context (state: all packets before it have been learned).
      */
     static Einordnung einordnen(Packet<?> paket, PaketRichtung richtung) {
         if (richtung == PaketRichtung.AUSGEHEND) {
@@ -100,7 +100,7 @@ final class PaketEinordner {
         }
     }
 
-    /** Eine neue Verbindung beginnt oder die alte endet: Die eigene ID und UUID gelten nicht mehr. */
+    /** A new connection begins or the old one ends: the own ID and UUID are no longer valid. */
     static void zuruecksetzen() {
         KONTEXT.zuruecksetzen();
         zuletztPaket = null;
@@ -111,7 +111,7 @@ final class PaketEinordner {
         PaketBus.abgriffFehler(t);
     }
 
-    /** Name und UUID des angemeldeten Kontos: Voraussetzung, die eigene UUID aus der Spielerliste zu erkennen. */
+    /** Name and UUID of the logged-in account: prerequisite for recognizing the own UUID from the player list. */
     private static void kontoLaden() {
         try {
             User konto = Minecraft.getInstance().getUser();
@@ -119,21 +119,21 @@ final class PaketEinordner {
                 KONTEXT.setKonto(konto.getName(), konto.getProfileId());
             }
         } catch (Throwable t) {
-            // Spiel noch nicht bereit (oder kein Spiel, wie in Tests): beim nächsten Paket erneut versuchen
+            // Game not ready yet (or no game, as in tests): try again on the next packet
         }
     }
 
-    /** Nur für Tests: die Standard-Einordnung (der Klassifizierer). */
+    /** For tests only: the default classification (the Klassifizierer). */
     static Auswertung standard() {
         return STANDARD;
     }
 
-    /** Nur für Tests: der Kontext des Busses. */
+    /** For tests only: the bus's context. */
     static Kontext kontextFuerTests() {
         return KONTEXT;
     }
 
-    /** Nur für Tests: ersetzt die Quelle der Logik (null = wieder die Standard-Einordnung) und leert den Zwischenspeicher. */
+    /** For tests only: replaces the source of the logic (null = the default classification again) and empties the cache. */
     static void ersetzenFuerTests(Supplier<Auswertung> neueQuelle) {
         quelle = neueQuelle != null ? neueQuelle : () -> STANDARD;
         KONTEXT.zuruecksetzen();

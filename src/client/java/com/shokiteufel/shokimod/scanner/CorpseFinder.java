@@ -20,36 +20,36 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Leichen, die wirklich dastehen - und die Stellen, die niemand aufgeschrieben hat.
+ * The corpses that are really there - and the spots nobody has written down.
  *
- * Eine gefrorene Leiche ist ein Armorstand mit einem bestimmten Helm: Lapis trägt
+ * A frozen corpse is an armor stand with a particular helmet: Lapis wears
  * LAPIS_ARMOR_HELMET, Umber ARMOR_OF_YOG_HELMET, Tungsten MINERAL_HELMET, Vanguard
- * VANGUARD_HELMET. Das ist eine Tatsache über Hypixel - nachgesehen an SkyHanni, das
- * dieselben vier Helme liest, aber keine Zeile von dort übernommen.
+ * VANGUARD_HELMET. That is a fact about Hypixel - looked up in SkyHanni, which
+ * reads the same four helmets, but not a line was adopted from there.
  *
- * Zwei Dinge kommen dabei heraus. Erstens ist das, was in Sichtweite steht, keine
- * Vermutung mehr, sondern eine Leiche mit Sorte und Ort. Zweitens wird ihre Stelle
- * behalten: Die Liste aus dem Repo kennt fünf Baupläne nur in der ersten Ausführung -
- * Amethyst 2 steht dort leer -, und dort zeigte die Mod bisher nichts und sagte auch
- * nicht, warum. Was man selbst findet, ist beim nächsten Besuch eine bekannte Stelle.
+ * Two things come out of this. First, what is within view is no longer a
+ * guess, but a corpse with type and location. Second, its spot is
+ * kept: the list from the repo knows five layouts only in the first variant -
+ * Amethyst 2 is empty there -, and there the mod previously showed nothing and also did not say
+ * why. What one finds oneself is a known spot on the next visit.
  */
 public final class CorpseFinder {
 
-    /** Welcher Helm welche Sorte ist. Andere Armorstände tragen keinen davon */
+    /** Which helmet is which type. Other armor stands wear none of them */
     private static final Map<String, String> HELMETS = Map.of(
             "LAPIS_ARMOR_HELMET", "Lapis",
             "ARMOR_OF_YOG_HELMET", "Umber",
             "MINERAL_HELMET", "Tungsten",
             "VANGUARD_HELMET", "Vanguard");
 
-    /** Alle halbe Sekunde reicht: Leichen laufen nicht weg */
+    /** Every half second is enough: corpses do not run away */
     private static final int SCAN_INTERVAL_TICKS = 10;
-    /** Wie weit zwei Funde auseinanderliegen müssen, um zwei Stellen zu sein */
+    /** How far apart two finds must be to be two spots */
     private static final int SAME_SPOT_DISTANCE = 2;
-    /** Mehr Stellen als das hat kein Bauplan. Die Grenze schützt die Config vor Müll */
+    /** No layout has more spots than this. The limit protects the config from garbage */
     private static final int MAX_LEARNED = 40;
 
-    /** Eine Leiche, die gerade zu sehen ist */
+    /** A corpse that is currently visible */
     public record Corpse(String type, BlockPos pos) {
     }
 
@@ -57,31 +57,31 @@ public final class CorpseFinder {
     private static int ticks = 0;
 
     /**
-     * Die Stellen des Schachts, einmal je Sekunde zusammengestellt.
+     * The spots of the mineshaft, assembled once per second.
      *
-     * Sie werden jetzt in jedem Tick gebraucht - beim Vorbeilaufen soll eine Stelle
-     * sofort als gesehen gelten - und jedes Mal neu aus den gespeicherten Textzeilen
-     * zu bauen wäre Arbeit für nichts. Eine Sekunde alt darf die Liste sein: Neue
-     * Stellen kommen aus einem Fund, und der braucht länger.
+     * They are now needed in every tick - when running past, a spot should
+     * count as seen immediately - and rebuilding them from the stored text lines every time
+     * would be work for nothing. The list may be one second old: new
+     * spots come from a find, and that takes longer.
      */
     /**
-     * So nah muss man an einer Stelle vorbei, damit sie als gesehen gilt.
+     * One has to pass this close to a spot for it to count as seen.
      *
-     * Fest, nicht einstellbar: Drei Blöcke sind die Entfernung, auf die man im Schacht
-     * hinsieht - näher heißt "man muss draufsteigen", weiter löscht Stellen, an denen
-     * man nur vorbeigelaufen ist, ohne sie gesehen zu haben.
+     * Fixed, not configurable: three blocks is the distance at which one looks
+     * in the mineshaft - closer means "one has to step on it", farther erases spots that
+     * one has only run past without having seen them.
      */
     private static final double VISIT_REACH = 3.0;
-    /** Füße, Rumpf und Kopf einer Leiche - einer davon reicht, um sie zu erkennen */
+    /** Feet, torso and head of a corpse - one of them is enough to recognize it */
     private static final double[] BODY_POINTS = {0.5, 1.2, 1.7};
-    /** So fein wird die Sichtlinie abgeschritten. Feiner als ein halber Block trifft jede Wand */
+    /** This finely the line of sight is stepped along. Finer than half a block hits every wall */
     private static final double STEP = 0.25;
 
     /**
-     * Jeden Tick.
+     * Every tick.
      *
-     * Wer an einer Stelle vorbeirennt, ist in einem Zehntel wieder weg - und dann bleibt
-     * der Marker stehen, obwohl man dort war. Ein paar Abstände je Tick kosten nichts.
+     * Whoever runs past a spot is gone again in a tenth - and then the marker
+     * stays although one was there. A few distance checks per tick cost nothing.
      */
     private static final int VISIT_INTERVAL_TICKS = 1;
     private static int visitTicks = 0;
@@ -91,59 +91,59 @@ public final class CorpseFinder {
     private static final long SPOT_CACHE_MILLIS = 1000L;
 
     /**
-     * Die Stellen dieses Schachts, an denen man schon stand.
+     * The spots of this mineshaft where one has already stood.
      *
-     * Gemerkt nur für diesen Besuch: Beim nächsten Schacht ist die Frage wieder offen.
-     * Wer die fünf Stellen abgeht, sieht dann nur noch, was übrig ist - das ist der
-     * Sinn der Marker, und stehenbleibende erledigte Marker sind ihr Gegenteil.
+     * Remembered only for this visit: in the next mineshaft the question is open again.
+     * Whoever walks the five spots then sees only what is left - that is the
+     * point of the markers, and completed markers that stay are its opposite.
      */
     private static final java.util.Set<BlockPos> visited = new java.util.HashSet<>();
 
 
     /**
-     * Die Stellen, die schon in den Party-Chat gegangen sind.
+     * The spots that have already gone into party chat.
      *
-     * Geteilt wird eine Leiche genau einmal. Dieselbe Stelle zweimal zu schicken ist
-     * kein Dienst an der Party, sondern Spam - und Hypixel sieht das genauso.
+     * A corpse is shared exactly once. Sending the same spot twice is
+     * no service to the party, but spam - and Hypixel sees it the same way.
      */
     private static final java.util.Set<BlockPos> shared = new java.util.HashSet<>();
 
     /**
-     * Was die Party gemeldet hat: Stelle und Sorte.
+     * What the party has reported: spot and type.
      *
-     * Eine Meldung aus dem Party-Chat ist so gut wie ein eigener Blick - der andere hat
-     * die Leiche vor sich, sonst könnte er die Stelle nicht nennen. Deshalb bekommt sie
-     * denselben Marker in der Farbe ihrer Sorte, nur mit "(party)" dahinter, damit man
-     * weiß, woher sie kommt.
+     * A report from party chat is as good as one's own look - the other player has
+     * the corpse in front of them, otherwise they could not name the spot. So it gets
+     * the same marker in the color of its type, only with "(party)" after it, so that one
+     * knows where it comes from.
      */
     private static final java.util.Map<BlockPos, String> reported = new java.util.LinkedHashMap<>();
 
     /**
-     * Jede Leiche, von der dieser Schacht schon weiß - selbst gesehen oder gemeldet.
+     * Every corpse this mineshaft already knows about - seen oneself or reported.
      *
-     * Daran hängt die Frage, ob noch etwas zu suchen ist: Sind so viele bekannt, wie die
-     * Tab-Liste offen nennt, können die restlichen Stellen keine mehr tragen.
+     * The question whether there is anything left to search depends on this: if as many are known as the
+     * tab list names as open, the remaining spots can no longer hold any.
      */
     private static final java.util.Set<BlockPos> seen = new java.util.HashSet<>();
 
-    /** "Party > [MVP+] Name: Lapis corpse at x: -184, y: 9, z: -178" - die Form, die die Mod seit 2.0.14 schickt (siehe ChatCoords) */
+    /** "Party > [MVP+] Name: Lapis corpse at x: -184, y: 9, z: -178" - the form the mod has been sending since 2.0.14 (see ChatCoords) */
     private static final java.util.regex.Pattern PARTY_CORPSE = java.util.regex.Pattern.compile(
             "^Party > .*?: (?<type>Lapis|Umber|Tungsten|Vanguard) corpse at "
                     + "x: (?<x>-?\\d{1,7}), y: (?<y>-?\\d{1,4}), z: (?<z>-?\\d{1,7})$",
             java.util.regex.Pattern.CASE_INSENSITIVE);
-    /** "Party > [MVP+] Name: Lapis corpse at -184 9 -178" - die Form bis 2.0.13; wer die Mod noch nicht erneuert hat, schickt sie weiter */
+    /** "Party > [MVP+] Name: Lapis corpse at -184 9 -178" - the form up to 2.0.13; whoever has not yet updated the mod still sends it */
     private static final java.util.regex.Pattern PARTY_CORPSE_OLD = java.util.regex.Pattern.compile(
             "^Party > .*?: (?<type>Lapis|Umber|Tungsten|Vanguard) corpse at "
                     + "(?<x>-?\\d{1,7}) (?<y>-?\\d{1,4}) (?<z>-?\\d{1,7})$",
             java.util.regex.Pattern.CASE_INSENSITIVE);
 
-    /** Die Zeile für den Party-Chat: "Lapis corpse at x: -184, y: 9, z: -178" */
+    /** The line for party chat: "Lapis corpse at x: -184, y: 9, z: -178" */
     public static String shareText(String type, BlockPos pos) {
         return type + " corpse at " + com.shokiteufel.shokimod.util.ChatCoords.format(pos);
     }
-    /** Zwischen zwei Meldungen liegt mindestens diese Pause */
+    /** Between two reports there is at least this pause */
     private static final long SHARE_GAP_MILLIS = 2500L;
-    /** Mehr als das schickt niemand aus einem Schacht */
+    /** Nobody sends more than this from one mineshaft */
     private static final int MAX_SHARED = 8;
     private static long lastSharedAt = 0L;
 
@@ -154,25 +154,25 @@ public final class CorpseFinder {
         ClientTickEvents.END_CLIENT_TICK.register(CorpseFinder::tick);
     }
 
-    /** Die Leichen in Sichtweite, mit Sorte und Ort */
+    /** The corpses within view, with type and location */
     public static List<Corpse> visible() {
         return visible;
     }
 
-    /** Die Stellen, die die Party gemeldet hat, mit ihrer Sorte */
+    /** The spots the party has reported, with their type */
     public static java.util.Map<BlockPos, String> reported() {
         return reported;
     }
 
     /**
-     * Sind alle Leichen des Schachts bekannt?
+     * Are all corpses of the mineshaft known?
      *
-     * Gefragt wird gegen die Tab-Liste: Sie sagt, wie viele noch offen sind. Weiß man von
-     * so vielen - selbst gesehen oder aus der Party -, tragen die restlichen Stellen keine
-     * mehr, und sie zu zeigen heißt, jemanden umsonst laufen zu lassen.
+     * It is checked against the tab list: it says how many are still open. If one knows of
+     * that many - seen oneself or from the party -, the remaining spots can no longer hold
+     * any, and showing them means making someone walk for nothing.
      *
-     * Ohne Angaben in der Tab-Liste bleibt die Antwort nein: Lieber die Stellen zeigen, als
-     * sie wegen einer fehlenden Zahl zu verschweigen.
+     * Without information in the tab list the answer stays no: better to show the spots than
+     * to withhold them because of a missing number.
      */
     public static boolean allFound() {
         java.util.List<MiningState.Corpse> corpses = MiningState.allCorpses();
@@ -189,11 +189,11 @@ public final class CorpseFinder {
     }
 
     /**
-     * Eine Leichen-Meldung aus dem Party-Chat.
+     * A corpse report from party chat.
      *
-     * Gelesen wird genau die Form, die diese Mod selbst schickt. Die eigene Meldung kommt
-     * vom Server zurück und landet hier ebenfalls - das stört nicht: Die Stelle kennt man
-     * dann schon, und dieselbe Stelle zweimal einzutragen ändert nichts.
+     * Exactly the form that this mod sends itself is read. One's own report comes back
+     * from the server and ends up here too - that does no harm: the spot is already
+     * known by then, and entering the same spot twice changes nothing.
      */
     public static void onChatMessage(String plain) {
         if (plain == null || !ModConfig.INSTANCE.mining.mineshaft.corpseFromParty) return;
@@ -216,11 +216,11 @@ public final class CorpseFinder {
                 ShokiMod.LOGGER.info("[Mineshaft] the party reported a {} corpse at {}", kind, pos);
             }
         } catch (NumberFormatException e) {
-            // Eine krumme Zahl ist keine Stelle - dann eben kein Marker
+            // A malformed number is not a spot - then just no marker
         }
     }
 
-    /** Die Stellen dieses Schachts - Repo und eigene Funde, höchstens eine Sekunde alt */
+    /** The spots of this mineshaft - repo and own finds, at most one second old */
     public static List<BlockPos> spots() {
         long now = System.currentTimeMillis();
         if (spotCache == null || now - spotCacheAt > SPOT_CACHE_MILLIS) {
@@ -230,12 +230,12 @@ public final class CorpseFinder {
         return spotCache;
     }
 
-    /** War man an dieser Stelle schon? */
+    /** Has one already been at this spot? */
     public static boolean wasVisited(BlockPos pos) {
         return visited.contains(pos);
     }
 
-    /** Beim Schachtwechsel ist die Frage wieder offen */
+    /** When the mineshaft changes, the question is open again */
     public static void forgetVisited() {
         visited.clear();
         shared.clear();
@@ -245,10 +245,10 @@ public final class CorpseFinder {
     }
 
     /**
-     * Die selbst gefundenen Stellen dieses Schachts.
+     * The self-found spots of this mineshaft.
      *
-     * Gemerkt wird je Bauplan und Ausführung, denn genau das bestimmt den Bau -
-     * "AMET_2" ist ein anderer Schacht als "AMET_1".
+     * They are remembered per layout and variant, because exactly that determines the structure -
+     * "AMET_2" is a different mineshaft than "AMET_1".
      */
     public static List<BlockPos> learned(String type, String variant) {
         if (type == null || variant == null) return List.of();
@@ -263,7 +263,7 @@ public final class CorpseFinder {
         return out;
     }
 
-    /** Wie viele Stellen für diesen Schacht selbst zusammengekommen sind */
+    /** How many spots have been collected by oneself for this mineshaft */
     public static int learnedCount(String type, String variant) {
         List<String> saved = ModConfig.INSTANCE.mining.mineshaft.learnedCorpses.get(key(type, variant));
         return saved == null ? 0 : saved.size();
@@ -282,8 +282,8 @@ public final class CorpseFinder {
             visible = List.of();
             return;
         }
-        // Vor der Drossel: Wer an einer Stelle vorbeiläuft, ist in einer halben Sekunde
-        // wieder weg. Die paar Abstände kosten nichts, das Entitäten-Durchsuchen schon
+        // Before the throttle: whoever walks past a spot is gone again in
+        // half a second. The few distance checks cost nothing, searching the entities does
         if (++visitTicks >= VISIT_INTERVAL_TICKS) {
             visitTicks = 0;
             noteVisited(client);
@@ -304,43 +304,43 @@ public final class CorpseFinder {
             if (type != null) found.add(new Corpse(type, stand.blockPosition()));
         }
 
-        // Erkannt wird, was man auch selbst erkennen könnte. Ohne diese Grenze steht die
-        // Sorte einer Leiche am anderen Ende des Schachts fest, bevor man hingesehen hat.
-        // Alles Weitere hängt an dieser Auswahl, nicht am Rohfund: Was man nicht
-        // erkennen kann, darf auch nicht gemerkt, geteilt oder mitgezählt werden
+        // Only what one could recognize oneself is detected. Without this limit the
+        // type of a corpse at the other end of the mineshaft is established before one has looked.
+        // Everything further depends on this selection, not on the raw find: what one cannot
+        // recognize must not be remembered, shared or counted either
         boolean durchWaende = ModConfig.INSTANCE.mobVisuals.mineshaft.corpseAnyDistance;
         net.minecraft.world.phys.Vec3 auge = client.player.getEyePosition();
         List<Corpse> nah = withinReach(found, auge, durchWaende
                 ? Double.MAX_VALUE
                 : Math.max(4, ModConfig.INSTANCE.mining.mineshaft.corpseLiveRange));
-        // Nah genug ist nicht dasselbe wie gesehen: Hinter einer Wand steht die Leiche
-        // zwar in Reichweite, erkennen kann man sie aber nicht. Nur im versteckten
-        // Betrieb zählt sie trotzdem - dort ist ja ausdrücklich alles gemeint
+        // Close enough is not the same as seen: behind a wall the corpse is
+        // within range, but one cannot recognize it. Only in hidden
+        // operation does it count anyway - there everything is explicitly meant
         if (!durchWaende) nah = inSight(client, nah, auge);
         visible = nah;
         for (int i = 0; i < nah.size(); i++) seen.add(nah.get(i).pos());
 
         share(nah);
 
-        // Gemerkt wird immer: Die geteilte Liste kennt fünf Baupläne nur in ihrer
-        // ersten Ausführung, und was man selbst findet, füllt genau diese Lücke
+        // It is always remembered: the shared list knows five layouts only in their
+        // first variant, and what one finds oneself fills exactly this gap
         remember(nah);
     }
 
     /**
-     * Eine gesehene Leiche in den Party-Chat schreiben.
+     * Write a seen corpse into party chat.
      *
-     * Geteilt wird nur, was wirklich dasteht - der Armorstand mit seinem Helm, nicht eine
-     * Stelle aus der Liste, an der vielleicht eine sein könnte. Das ist der Unterschied
-     * zwischen einer Nachricht, auf die sich jemand verlassen kann, und einer Vermutung,
-     * für die jemand umsonst läuft.
+     * Only what is really there is shared - the armor stand with its helmet, not a
+     * spot from the list where there might perhaps be one. That is the difference
+     * between a message someone can rely on and a guess
+     * for which someone walks for nothing.
      *
-     * Vanguard geht nie raus, auch nicht bei "All": Dafür braucht man einen Skeleton Key,
-     * und wer keinen hat, verschenkt damit nur seine eigene Chance.
+     * Vanguard never goes out, not even with "All": for that one needs a Skeleton Key,
+     * and whoever has none only gives away their own chance with it.
      */
     private static void share(List<Corpse> found) {
         long now = System.currentTimeMillis();
-        // Eine je Durchlauf: der Rest kommt in den nächsten Sekunden
+        // One per pass: the rest comes in the next few seconds
         Corpse corpse = pickToShare(found, ModConfig.INSTANCE.mining.mineshaft.corpseShare, now);
         if (corpse == null) return;
 
@@ -357,10 +357,10 @@ public final class CorpseFinder {
     }
 
     /**
-     * Welche der gesehenen Leichen jetzt in die Party ginge - oder keine.
+     * Which of the seen corpses would go to the party now - or none.
      *
-     * Getrennt vom Senden, damit die Auswahl ohne laufendes Spiel nachrechenbar ist:
-     * Was geteilt wird, ist eine Entscheidung, und Entscheidungen gehören geprüft.
+     * Separate from sending, so that the selection can be verified without a running game:
+     * what is shared is a decision, and decisions should be tested.
      */
     static Corpse pickToShare(List<Corpse> found, ModConfig.CorpseShare mode, long now) {
         if (mode == null || mode == ModConfig.CorpseShare.OFF || found == null || found.isEmpty()) return null;
@@ -379,11 +379,11 @@ public final class CorpseFinder {
     }
 
     /**
-     * Nur die Leichen in Reichweite.
+     * Only the corpses within range.
      *
-     * Getrennt vom Suchen, damit die Grenze ohne laufendes Spiel nachrechenbar ist.
-     * Gemessen wird vom Auge zur Blockmitte - so zählt eine Leiche, die zwei Blöcke
-     * vor einem steht, auch dann, wenn ihr Fuß einen Block tiefer liegt.
+     * Separate from searching, so that the limit can be verified without a running game.
+     * It is measured from the eye to the block center - so a corpse that is two blocks
+     * in front of one also counts when its foot is one block lower.
      */
     static List<Corpse> withinReach(List<Corpse> found, net.minecraft.world.phys.Vec3 eye, double reach) {
         if (found.isEmpty()) return List.of();
@@ -401,11 +401,11 @@ public final class CorpseFinder {
     }
 
     /**
-     * Nur die Leichen, zu denen die Sicht frei ist.
+     * Only the corpses to which the view is clear.
      *
-     * Gepruft werden drei Punkte - Füße, Rumpf und Kopf -, weil eine Leiche in einer
-     * Nische schon dann erkennbar ist, wenn man einen Teil von ihr sieht. Reicht einer
-     * davon, gilt sie als gesehen.
+     * Three points are checked - feet, torso and head -, because a corpse in a
+     * niche is already recognizable when one sees a part of it. If one of them is
+     * enough, it counts as seen.
      */
     private static List<Corpse> inSight(Minecraft client, List<Corpse> nah,
                                         net.minecraft.world.phys.Vec3 auge) {
@@ -431,17 +431,17 @@ public final class CorpseFinder {
     }
 
     /**
-     * Steht zwischen zwei Punkten eine Wand?
+     * Is there a wall between two points?
      *
-     * Abgeschritten wird die Strecke in kleinen Schritten; jeder Block darauf wird
-     * einmal gefragt, ob er die Sicht nimmt. Gefragt wird nach {@code canOcclude} und
-     * nicht danach, ob dort überhaupt etwas steht: Glas und Edelstein-Adern sind Wand
-     * für den Fuß, aber nicht für das Auge, und durch sie sieht man die Leiche.
+     * The distance is stepped along in small steps; every block on it is asked
+     * once whether it blocks the view. What is asked for is {@code canOcclude} and
+     * not whether there is anything there at all: glass and gemstone veins are a wall
+     * for the foot, but not for the eye, and through them one sees the corpse.
      *
-     * Der erste und der letzte Block zählen nicht mit - im eigenen Kopf und in der
-     * Leiche selbst steht keine Wand, die etwas verdeckt.
+     * The first and the last block do not count - in one's own head and in the
+     * corpse itself there is no wall that hides anything.
      *
-     * Getrennt vom Spiel, damit die Strecke ohne laufende Welt nachrechenbar ist.
+     * Separate from the game, so that the distance can be verified without a running world.
      */
     static boolean clearLine(net.minecraft.world.phys.Vec3 von, net.minecraft.world.phys.Vec3 nach,
                              java.util.function.Predicate<BlockPos> wand) {
@@ -465,7 +465,7 @@ public final class CorpseFinder {
         return true;
     }
 
-    /** Stellen, an denen man gerade steht, als gesehen merken */
+    /** Remember spots where one is currently standing as seen */
     private static void noteVisited(Minecraft client) {
         net.minecraft.world.phys.Vec3 at = client.player.position();
         double reach = VISIT_REACH * VISIT_REACH;
@@ -478,11 +478,11 @@ public final class CorpseFinder {
     }
 
     /**
-     * Neue Stellen in die Config schreiben.
+     * Write new spots into the config.
      *
-     * Zwei Funde im Abstand von einem Block sind dieselbe Stelle: Ein Armorstand steht
-     * nicht auf den Zentimeter dort, wo der nächste stand, und die Leiche wird später
-     * angeklickt, nicht ausgemessen.
+     * Two finds one block apart are the same spot: an armor stand does not stand
+     * to the centimeter where the next one stood, and the corpse is later
+     * clicked, not measured.
      */
     private static void remember(List<Corpse> found) {
         if (found.isEmpty()) return;
@@ -496,7 +496,7 @@ public final class CorpseFinder {
             BlockPos pos = parse(point);
             if (pos != null) known.add(pos);
         }
-        // Die Liste aus dem Repo zählt mit: Was dort steht, muss nicht doppelt hier stehen
+        // The list from the repo counts too: what is there need not be here a second time
         known.addAll(com.shokiteufel.shokimod.util.MineshaftCorpses.forShaft(
                 MineshaftState.type(), MineshaftState.variant()));
 
@@ -524,7 +524,7 @@ public final class CorpseFinder {
         return false;
     }
 
-    /** "x,y,z" - dieselbe Schreibweise wie im Repo, damit man beides vergleichen kann */
+    /** "x,y,z" - the same notation as in the repo, so that both can be compared */
     static BlockPos parse(String point) {
         if (point == null) return null;
         String[] parts = point.split(",");
@@ -539,10 +539,10 @@ public final class CorpseFinder {
     }
 
     /**
-     * Alle Stellen dieses Schachts: die aus dem Repo und die selbst gefundenen.
+     * All spots of this mineshaft: those from the repo and the self-found ones.
      *
-     * Reihenfolge mit Absicht - das Repo zuerst, damit die gewohnten Marker stehen, wo
-     * sie immer standen, und die eigenen Funde hinten dazukommen.
+     * The order is intentional - the repo first, so that the familiar markers are where
+     * they have always been, and one's own finds are added at the end.
      */
     public static List<BlockPos> allSpots(String type, String variant) {
         List<BlockPos> merged = new ArrayList<>(

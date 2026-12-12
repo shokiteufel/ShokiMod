@@ -5,38 +5,38 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.FrozenBlaze;
 
 /**
- * Der Zeitkasten zur Frozen Blazing Aura: wie viele Sekunden sie noch wirkt, bis man sich wieder bewegen muss.
+ * The timer panel for the Frozen Blazing Aura: how many more seconds it is active until you have to move again.
  *
- * Herkunft der Idee: Riccio Fishing Utils (GPL-3.0), "Frozen Blaze aura timer". Die Regel dahinter steht in {@link FrozenBlaze}. Hier ist der
- * Kasten eigene Arbeit: ein Kasten des HUD-Editors ({@code /shoki hud}) mit Lage, Größe und Deckkraft, eigenem Wortlaut und Farbstufen
- * grün, gelb und rot. Er steht nur da, solange man das ganze Set trägt; im Editor immer, sonst liesse er sich nie setzen.
+ * Origin of the idea: Riccio Fishing Utils (GPL-3.0), "Frozen Blaze aura timer". The rule behind it is in {@link FrozenBlaze}. Here the
+ * panel is own work: a panel of the HUD editor ({@code /shoki hud}) with position, size and opacity, its own wording and color steps
+ * green, yellow and red. It is only there while you wear the whole set; in the editor always, otherwise it could never be positioned.
  */
 public final class FrozenBlazeHud {
 
     private FrozenBlazeHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.fishing.frozenBlaze.auraTimer) return false;
-        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heißt auf 26.2 und 26.3 anders, das Flag nicht
+        // HudEditorScreen.isOpen() instead of Minecraft.screen: access to it is named differently on 26.2 and 26.3, the flag is not
         return FrozenBlaze.isWearing() || HudEditorScreen.isOpen();
     }
 
-    /** Die Farbe der Zahl: mehr als zehn Sekunden grün, bis zehn gelb, bis fünf und aus rot */
+    /** The color of the number: more than ten seconds green, up to ten yellow, up to five and off red */
     static int colourFor(int seconds) {
         if (seconds <= 5) return HudColours.RED;
         if (seconds <= 10) return HudColours.YELLOW;
         return HudColours.GREEN;
     }
 
-    /** Der Wert: die Sekunden, und wenn die Aura aus ist, ein Hinweis, was zu tun ist */
+    /** The value: the seconds, and when the aura is off, a hint about what to do */
     static String valueFor(int seconds) {
         return seconds <= 0 ? "OFF - move!" : seconds + "s";
     }
 
     public static HudPanel build() {
-        // Im Editor, ohne das Set am Körper, steht ein Beispiel da
+        // In the editor, without the set worn, there is an example
         int seconds = !FrozenBlaze.isWearing() && HudEditorScreen.isOpen() ? 30 : FrozenBlaze.auraSecondsLeft();
         HudPanel panel = new HudPanel();
         panel.pair("Blazing Aura", valueFor(seconds), HudColours.AQUA, colourFor(seconds));

@@ -10,12 +10,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Reihenfolge der Mitspieler im Leap Menu, eins zu eins nach {@code LeapMenu.sortTeammates} und {@code odinSorting} von NoammAddons (CC0).
- * Reine Rechnung.
+ * The order of the teammates in the Leap Menu, one to one after {@code LeapMenu.sortTeammates} and {@code odinSorting} from NoammAddons (CC0).
+ * Pure calculation.
  */
 public final class SprungSortierung {
 
-    /** Die Plätze, die Odin je eigener Klasse vorsieht: erst die Klasse an Platz 1, dann die an Platz 2 und so weiter */
+    /** The places Odin provides for each own class: first the class at place 1, then the one at place 2 and so on */
     private static final Map<SprungKlasse, List<SprungKlasse>> ODIN = Map.of(
             SprungKlasse.ARCHER, List.of(SprungKlasse.MAGE, SprungKlasse.BERSERK, SprungKlasse.HEALER, SprungKlasse.TANK),
             SprungKlasse.MAGE, List.of(SprungKlasse.ARCHER, SprungKlasse.BERSERK, SprungKlasse.HEALER, SprungKlasse.TANK),
@@ -27,11 +27,11 @@ public final class SprungSortierung {
     }
 
     /**
-     * @param spieler     wer sortiert werden soll (bleibt unverändert)
-     * @param modus       die Wahl "Leap Order"
-     * @param eigene      die eigene Klasse (für Odin), oder null
-     * @param typ         ob die eigene Reihenfolge Namen oder Klassen nennt
-     * @param reihenfolge die eigene Reihenfolge, klein geschrieben (siehe {@link #liste})
+     * @param spieler     who is to be sorted (stays unchanged)
+     * @param modus       the "Leap Order" choice
+     * @param eigene      your own class (for Odin), or null
+     * @param typ         whether the custom order names names or classes
+     * @param reihenfolge the custom order, in lower case (see {@link #liste})
      */
     public static List<SprungSpieler> sortieren(List<SprungSpieler> spieler, LeapOrder modus, SprungKlasse eigene, LeapCustomType typ,
                                                 List<String> reihenfolge) {
@@ -44,15 +44,15 @@ public final class SprungSortierung {
             }
             case CUSTOM -> aus.sort(eigene(typ, reihenfolge));
             case NONE -> {
-                // die Reihenfolge der Tab-Liste
+                // the order of the tab list
             }
         }
         return aus;
     }
 
     /**
-     * Die eigene Reihenfolge: wer in der Liste steht, kommt vor allen anderen, und zwar in ihrer Reihenfolge; wer gleich weit vorn steht (oder gar
-     * nicht), nach Name oder Klasse A-Z.
+     * The custom order: whoever is in the list comes before all others, in the list's order; whoever is equally far up (or not
+     * in it at all), by name or class A-Z.
      */
     private static Comparator<SprungSpieler> eigene(LeapCustomType typ, List<String> reihenfolge) {
         boolean nachName = typ == LeapCustomType.NAME;
@@ -73,8 +73,8 @@ public final class SprungSortierung {
     }
 
     /**
-     * Odins Reihenfolge: Die vier Plätze gehören je einer Klasse (nach der eigenen Klasse); wer dort nicht hinpasst oder dessen Platz schon
-     * besetzt ist, rückt in die freien nach. Ohne bekannte eigene Klasse bleibt es, wie es ist.
+     * Odin's order: the four places each belong to one class (according to your own class); whoever does not fit there, or whose place is already
+     * taken, moves up into the free ones. Without a known own class it stays as it is.
      */
     static List<SprungSpieler> odin(List<SprungSpieler> spieler, SprungKlasse eigene) {
         List<SprungKlasse> noetig = eigene == null ? null : ODIN.get(eigene);
@@ -101,7 +101,7 @@ public final class SprungSortierung {
         return aus;
     }
 
-    /** Die Zeile "Anna, bob ,, Mage" als Liste in Kleinbuchstaben, ohne Leeres: [anna, bob, mage] */
+    /** The line "Anna, bob ,, Mage" as a list in lower case, without empty entries: [anna, bob, mage] */
     public static List<String> liste(String text) {
         List<String> aus = new ArrayList<>();
         if (text == null) return aus;

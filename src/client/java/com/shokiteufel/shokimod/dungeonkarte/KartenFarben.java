@@ -3,9 +3,9 @@ package com.shokiteufel.shokimod.dungeonkarte;
 import static com.shokiteufel.shokimod.dungeonkarte.KartenOption.*;
 
 /**
- * Die Farben der Karte (ARGB). Welche Farbe ein Raum oder eine Tür hat, bestimmen die {@link KartenEinstellungen} - die von NoammAddons oder
- * die eigenen; ohne Angabe gelten seine Vorgaben. Noch nicht betretene Räume werden zur Farbe "Undiscovered Room" hin gemischt, damit man
- * sieht, was schon gesehen wurde.
+ * The colors of the map (ARGB). Which color a room or a door has is determined by the {@link KartenEinstellungen} - those of NoammAddons or
+ * the own ones; without a value its defaults apply. Rooms not yet entered are blended towards the "Undiscovered Room" color so that you
+ * can see what has already been seen.
  */
 public final class KartenFarben {
 
@@ -19,11 +19,11 @@ public final class KartenFarben {
         return OPAK | (r << 16) | (g << 8) | b;
     }
 
-    /** Die Vorgaben von Noamm - für Aufrufer ohne Einstellungen */
+    /** Noamm's defaults - for callers without settings */
     public static final int GESCHLOSSEN = rgb(65, 65, 65);
     public static final int WITHER_TUER = rgb(16, 16, 16);
 
-    // ------------------------------------------------------------------ Räume
+    // ------------------------------------------------------------------ Rooms
 
     public static int raum(RaumTyp typ) {
         return raum(typ, STANDARD);
@@ -42,9 +42,9 @@ public final class KartenFarben {
         });
     }
 
-    // ------------------------------------------------------------------ Türen
+    // ------------------------------------------------------------------ Doors
 
-    /** Die Farbe einer Tür, ohne Rucksicht auf die Räume daneben: Blut rot, Wither schwarz, Eingang grün, sonst wie ein normaler Raum */
+    /** The color of a door, without regard to the adjacent rooms: Blood red, Wither black, entrance green, otherwise like a normal room */
     public static int tuer(TuerTyp typ) {
         return tuer(typ, STANDARD);
     }
@@ -58,7 +58,7 @@ public final class KartenFarben {
         });
     }
 
-    /** Mischt zwei Farben: {@code anteil} 0 gibt {@code a}, 1 gibt {@code b} (nur die Farbkanäle, undurchsichtig) */
+    /** Blends two colors: {@code anteil} 0 gives {@code a}, 1 gives {@code b} (color channels only, opaque) */
     public static int mischen(int a, int b, float anteil) {
         float t = Math.max(0f, Math.min(1f, anteil));
         int r = Math.round(((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t);
@@ -68,11 +68,11 @@ public final class KartenFarben {
     }
 
     /**
-     * Die Farbe einer Tür im Raster. Eine normale Tür trägt die Farbe des besonderen Raums daneben (Puzzle, Miniboss ...; ist es ein
-     * Fairy-Raum und daneben noch ein anderer, der andere), sonst die der normalen Tür. Eine schon geöffnete Wither-Tür hat ihre eigene
-     * Farbe ("Opened Wither Door").
+     * The color of a door in the grid. A normal door carries the color of the special room next to it (puzzle, miniboss ...; if it is a
+     * Fairy room and there is another one next to it, the other one), otherwise that of the normal door. An already opened Wither door has its own
+     * color ("Opened Wither Door").
      *
-     * @param index Platz der Tür im Raster (Zeile mal 11 plus Spalte)
+     * @param index slot of the door in the grid (row times 11 plus column)
      */
     public static int tuer(Raster raster, int index, Kachel k, int dunkelProzent) {
         return tuer(raster, index, k, STANDARD, dunkelProzent);
@@ -108,9 +108,9 @@ public final class KartenFarben {
         return farbe;
     }
 
-    // ------------------------------------------------------------------ Plätze
+    // ------------------------------------------------------------------ Slots
 
-    /** Die Farbe eines Platzes: seine Art, bei noch nicht betretenen Räumen zum Dunklen hin gemischt (Anteil in Prozent) */
+    /** The color of a slot: its type, for rooms not yet entered blended towards dark (share in percent) */
     public static int kachel(Kachel k, int dunkelProzent) {
         return kachel(k, STANDARD, dunkelProzent);
     }

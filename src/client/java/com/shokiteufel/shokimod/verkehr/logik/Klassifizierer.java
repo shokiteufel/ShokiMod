@@ -139,23 +139,23 @@ import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateRecipesPacket;
 
 /**
- * Ordnet ein empfangenes Paket in eigen, fremd, gemischt oder Welt ein.
+ * Classifies a received packet as own, other, mixed or world.
  *
- * Grundlage ist eine geprüft gefüllte Tabelle: Für jede der 124 Spiel-Paketklassen von Minecraft 26.2
- * steht fest, welches Feld eine Entity-ID oder UUID ist, ob das Paket seiner Art nach den eigenen Spieler
- * betrifft (Leben, Inventar, Position ...) oder gar kein Subjekt hat. Namen werden nicht geraten:
- * Viele {@code id}-Felder sind keine Entity-IDs (zum Beispiel die Bestätigungsnummer in
- * ClientboundPlayerPositionPacket oder containerId), und die Benennung ist uneinheitlich.
- * Quelle der Tabelle: minecraft-patched-26.2.0.72-sources.jar, gelesen 2026-11-07.
+ * The basis is a table that was filled with verification: for each of the 124 play packet classes of Minecraft 26.2
+ * it is established which field is an entity ID or UUID, whether by its nature the packet concerns the own player
+ * (health, inventory, position ...) or has no subject at all. Names are not guessed:
+ * many {@code id} fields are not entity IDs (for example the confirmation number in
+ * ClientboundPlayerPositionPacket or containerId), and the naming is inconsistent.
+ * Source of the table: minecraft-patched-26.2.0.72-sources.jar, read 2026-11-07.
  *
- * Neue Pakete einer späteren Version stehen nicht in der Tabelle und erscheinen als UNBEKANNT; der
- * Vollständigkeits-Test (AbdeckungTest) lässt den Bau scheitern, bis sie eingeordnet sind.
+ * New packets of a later version are not in the table and appear as UNBEKANNT; the
+ * completeness test (AbdeckungTest) makes the build fail until they are classified.
  */
 public final class Klassifizierer {
     private Klassifizierer() {
     }
 
-    /** Was ein Paket über seine Subjekte verrät. */
+    /** What a packet reveals about its subjects. */
     private record Teile(int[] ids, UUID[] uuids, boolean eigenImplizit) {
     }
 
@@ -167,21 +167,21 @@ public final class Klassifizierer {
     private static final Map<Class<?>, Function<Packet<?>, Teile>> TABELLE = new HashMap<>();
 
     static {
-        // --- Pakete mit Entity-ID: Zugriff auf genau das Feld, das die ID ist ---
+        // --- Packets with an entity ID: access to exactly the field that is the ID ---
         reg(ClientboundAddEntityPacket.class, p -> ids(p.getId()));
         reg(ClientboundAnimatePacket.class, p -> ids(p.getId()));
-        reg(ClientboundSwingAnimationPacket.class, p -> ids(p.entityId())); // erst ab 26.3
-        reg(ClientboundBlockDestructionPacket.class, p -> ids(p.getId())); // Entity, die den Block abbaut
-        // Schaden: Opfer plus Ursache und direkte Quelle; -1 heißt "keine" und wird von ids() verworfen
+        reg(ClientboundSwingAnimationPacket.class, p -> ids(p.entityId())); // only from 26.3 on
+        reg(ClientboundBlockDestructionPacket.class, p -> ids(p.getId())); // Entity that is breaking the block
+        // Damage: victim plus cause and direct source; -1 means "none" and is discarded by ids()
         reg(ClientboundDamageEventPacket.class, p -> ids(p.entityId(), p.sourceCauseId(), p.sourceDirectId()));
         reg(ClientboundDebugEntityValuePacket.class, p -> ids(p.entityId()));
         reg(ClientboundEntityEventPacket.class, p -> ids(p.entityId)); // Access Transformer
         reg(ClientboundEntityPositionSyncPacket.class, p -> ids(p.id()));
         reg(ClientboundHurtAnimationPacket.class, p -> ids(p.id()));
-        reg(ClientboundMoveEntityPacket.class, p -> ids(p.entityId)); // Access Transformer; gilt auch für Pos, PosRot, Rot
+        reg(ClientboundMoveEntityPacket.class, p -> ids(p.entityId)); // Access Transformer; also applies to Pos, PosRot, Rot
         reg(ClientboundMoveMinecartPacket.class, p -> ids(p.entityId()));
         reg(ClientboundPlayerCombatKillPacket.class, p -> ids(p.playerId()));
-        // Blickrichtung des eigenen Spielers: zum Ziel (Entity) oder zu einem Punkt
+        // Look direction of the own player: towards the target (entity) or towards a point
         reg(ClientboundPlayerLookAtPacket.class, p -> p.atEntity ? idsMitEigenem(p.entity) : EIGEN_IMPLIZIT);
         reg(ClientboundProjectilePowerPacket.class, p -> ids(p.getId()));
         reg(ClientboundRemoveEntitiesPacket.class, p -> ids(p.entityIds().toIntArray()));
@@ -189,26 +189,26 @@ public final class Klassifizierer {
         reg(ClientboundRotateHeadPacket.class, p -> ids(p.entityId)); // Access Transformer
         reg(ClientboundSetCameraPacket.class, p -> ids(p.cameraId)); // Access Transformer
         reg(ClientboundSetEntityDataPacket.class, p -> ids(p.id()));
-        // destId 0 heißt "keine Verbindung"; echte Entity-IDs beginnen bei 1
+        // destId 0 means "no link"; real entity IDs start at 1
         reg(ClientboundSetEntityLinkPacket.class, p -> ids(p.getSourceId(), p.getDestId() == 0 ? -1 : p.getDestId()));
         reg(ClientboundSetEntityMotionPacket.class, p -> ids(p.id()));
         reg(ClientboundSetEquipmentPacket.class, p -> ids(p.getEntity()));
         reg(ClientboundSetPassengersPacket.class, p -> ids(verbinde(p.getVehicle(), p.getPassengers())));
         reg(ClientboundSoundEntityPacket.class, p -> ids(p.getId()));
-        reg(ClientboundTakeItemEntityPacket.class, p -> ids(p.getItemId(), p.getPlayerId())); // Gegenstand, Aufheber
+        reg(ClientboundTakeItemEntityPacket.class, p -> ids(p.getItemId(), p.getPlayerId())); // Item, collector
         reg(ClientboundTeleportEntityPacket.class, p -> ids(p.id()));
         reg(ClientboundUpdateAttributesPacket.class, p -> ids(p.getEntityId()));
         reg(ClientboundUpdateMobEffectPacket.class, p -> ids(p.getEntityId()));
-        reg(ClientboundMountScreenOpenPacket.class, p -> idsMitEigenem(p.getEntityId())); // Reittier-Fenster
-        reg(ClientboundLoginPacket.class, p -> idsMitEigenem(p.playerId())); // nennt die eigene ID
+        reg(ClientboundMountScreenOpenPacket.class, p -> idsMitEigenem(p.getEntityId())); // Mount window
+        reg(ClientboundLoginPacket.class, p -> idsMitEigenem(p.playerId())); // names the own ID
 
-        // --- Pakete mit Spieler-UUID ---
+        // --- Packets with a player UUID ---
         reg(ClientboundPlayerChatPacket.class, p -> uuids(p.sender()));
         reg(ClientboundPlayerInfoRemovePacket.class, p -> uuids(p.profileIds().toArray(new UUID[0])));
         reg(ClientboundPlayerInfoUpdatePacket.class, p -> uuids(p.entries().stream()
                 .map(ClientboundPlayerInfoUpdatePacket.Entry::profileId).toArray(UUID[]::new)));
 
-        // --- Betrifft seiner Art nach den eigenen Spieler, ohne ID (Zustand, Fenster, Antworten auf eigene Handlungen) ---
+        // --- By its nature concerns the own player, without an ID (state, windows, responses to own actions) ---
         implizit(
                 ClientboundContainerClosePacket.class, ClientboundContainerSetContentPacket.class,
                 ClientboundContainerSetDataPacket.class, ClientboundContainerSetSlotPacket.class,
@@ -227,13 +227,13 @@ public final class Klassifizierer {
                 ClientboundMoveVehiclePacket.class, ClientboundCommandSuggestionsPacket.class,
                 ClientboundTagQueryPacket.class);
 
-        // --- Geprüft: kein Subjekt (Welt, Blöcke, Chunks, Meldungen, Anzeigen, Tabellen) ---
+        // --- Checked: no subject (world, blocks, chunks, messages, displays, tables) ---
         ohneSubjekt(
-                ClientboundAddTransientBlockPacket.class, // erst ab 26.3: ein Block auf Zeit, Welt
+                ClientboundAddTransientBlockPacket.class, // only from 26.3 on: a temporary block, world
                 ClientboundBlockEntityDataPacket.class, ClientboundBlockEventPacket.class,
                 ClientboundBlockUpdatePacket.class, ClientboundBossEventPacket.class,
                 ClientboundBundleDelimiterPacket.class,
-                ClientboundBundlePacket.class, // Behälter; der Bus löst ihn auf und ordnet den Inhalt ein
+                ClientboundBundlePacket.class, // Container; the bus unpacks it and classifies the contents
                 ClientboundChangeDifficultyPacket.class, ClientboundChunkBatchFinishedPacket.class,
                 ClientboundChunkBatchStartPacket.class, ClientboundChunksBiomesPacket.class,
                 ClientboundClearTitlesPacket.class, ClientboundCommandsPacket.class,
@@ -241,9 +241,9 @@ public final class Klassifizierer {
                 ClientboundDebugChunkValuePacket.class, ClientboundDebugEventPacket.class,
                 ClientboundDebugSamplePacket.class, ClientboundDeleteChatPacket.class,
                 ClientboundDisguisedChatPacket.class,
-                ClientboundExplodePacket.class, // enthält optional Rückstoß des Spielers; hier bewusst Welt
+                ClientboundExplodePacket.class, // optionally contains knockback of the player; deliberately world here
                 ClientboundForgetLevelChunkPacket.class,
-                ClientboundGameEventPacket.class, // gemischte Ereignisse (Regen, Spielmodus ...); hier bewusst Welt
+                ClientboundGameEventPacket.class, // mixed events (rain, game mode ...); deliberately world here
                 ClientboundGameRuleValuesPacket.class, ClientboundGameTestHighlightPosPacket.class,
                 ClientboundInitializeBorderPacket.class, ClientboundLevelChunkWithLightPacket.class,
                 ClientboundLevelEventPacket.class, ClientboundLevelParticlesPacket.class,
@@ -266,7 +266,7 @@ public final class Klassifizierer {
                 ClientboundUpdateRecipesPacket.class);
     }
 
-    // ---------- Aufbau der Tabelle ----------
+    // ---------- Building the table ----------
 
     private static <P extends Packet<?>> void reg(Class<P> typ, Function<P, Teile> teile) {
         eintragen(typ, packet -> teile.apply(typ.cast(packet)));
@@ -290,14 +290,14 @@ public final class Klassifizierer {
         }
     }
 
-    // ---------- Bausteine für Teile ----------
+    // ---------- Building blocks for parts ----------
 
-    /** Entity-IDs; negative Werte (zum Beispiel -1 für "keine") werden verworfen. */
+    /** Entity IDs; negative values (for example -1 for "none") are discarded. */
     private static Teile ids(int... werte) {
         return new Teile(ohneNegative(werte), KEINE_UUIDS, false);
     }
 
-    /** Wie ids(), aber das Paket betrifft zugleich den eigenen Spieler. */
+    /** Like ids(), but the packet also concerns the own player. */
     private static Teile idsMitEigenem(int... werte) {
         return new Teile(ohneNegative(werte), KEINE_UUIDS, true);
     }
@@ -333,14 +333,14 @@ public final class Klassifizierer {
         return ergebnis;
     }
 
-    // ---------- Öffentliche Schnittstelle ----------
+    // ---------- Public interface ----------
 
-    /** Ob die Paketklasse (oder eine Oberklasse, wie bei den Unterklassen von MoveEntity) in der Tabelle steht. */
+    /** Whether the packet class (or a superclass, as with the subclasses of MoveEntity) is in the table. */
     public static boolean bekannt(Class<?> typ) {
         return suche(typ) != null;
     }
 
-    /** Protokoll-Verkehr außerhalb des Spiels: Konfiguration, Keep-Alive, Ping, Status, Login. */
+    /** Protocol traffic outside the game: configuration, keep-alive, ping, status, login. */
     public static boolean istProtokollKlasse(String klassenname) {
         return klassenname.startsWith("net.minecraft.network.protocol.common.")
                 || klassenname.startsWith("net.minecraft.network.protocol.configuration.")
@@ -352,8 +352,8 @@ public final class Klassifizierer {
     }
 
     /**
-     * Ordnet das Paket ein. Lernt dabei den Kontext: die eigene ID aus dem Login-Paket, die eigene UUID
-     * aus der Spielerliste (Eintrag mit dem Namen des angemeldeten Kontos).
+     * Classifies the packet. Learns the context in the process: the own ID from the login packet, the own UUID
+     * from the player list (entry with the name of the logged-in account).
      */
     public static Einordnung einordnen(Packet<?> packet, Kontext kontext) {
         lernen(packet, kontext);
@@ -405,7 +405,7 @@ public final class Klassifizierer {
         return null;
     }
 
-    /** Lernt den Kontext aus dem Paket (eigene ID, eigene UUID), ohne einzuordnen. Wiederholen schadet nicht. */
+    /** Learns the context from the packet (own ID, own UUID), without classifying. Repeating does no harm. */
     public static void lernen(Packet<?> packet, Kontext kontext) {
         if (packet instanceof ClientboundLoginPacket login) {
             kontext.setEigeneId(login.playerId());

@@ -3,15 +3,15 @@ package com.shokiteufel.shokimod.paket.kern;
 import java.util.Objects;
 
 /**
- * Eine Ware an einem Platz, so wie der Kern sie kennt (keine Minecraft-Typen).
+ * Goods at a slot, as the core knows them (no Minecraft types).
  *
- * @param id      SkyBlock-Kennung ({@code custom_data.id}); {@code null} für Bedienelemente und alles, was nie zählt
- * @param vanilla Vanilla-Item ({@code minecraft:rotten_flesh}); {@code null} heißt leer
- * @param name    Anzeigename ohne Farbcodes, {@code null} wenn unbekannt
- * @param menge   Stückzahl
- * @param uuid    {@code custom_data.uuid} nicht stapelbarer Items, sonst {@code null}
- * @param unklar  Die Identität (Kennung, uuid, Name) ist unbekannt, weil der Stapel nur aus der Vorhersage eines eigenen Klicks
- *                stammt (Vanilla-Item und Menge, sonst nichts). Der nächste volle Stapel am Platz ersetzt ihn ohne Zugang.
+ * @param id      SkyBlock id ({@code custom_data.id}); {@code null} for control elements and everything that never counts
+ * @param vanilla vanilla item ({@code minecraft:rotten_flesh}); {@code null} means empty
+ * @param name    display name without color codes, {@code null} if unknown
+ * @param menge   number of items
+ * @param uuid    {@code custom_data.uuid} of non-stackable items, otherwise {@code null}
+ * @param unklar  The identity (id, uuid, name) is unknown because the stack only comes from the prediction of an own click
+ *                (vanilla item and amount, nothing else). The next full stack at the slot replaces it without a gain.
  */
 public record Stapel(String id, String vanilla, String name, int menge, String uuid, boolean unklar) {
 
@@ -21,17 +21,17 @@ public record Stapel(String id, String vanilla, String name, int menge, String u
         this(id, vanilla, name, menge, uuid, false);
     }
 
-    /** Kein Item am Platz. */
+    /** No item at the slot. */
     public boolean leer() {
         return menge <= 0 || vanilla == null;
     }
 
-    /** Eine Ware, die der Profit-Tracker kennt (SkyBlock-Kennung vorhanden). */
+    /** Goods that the profit tracker knows (SkyBlock id present). */
     public boolean zaehlt() {
         return !leer() && id != null;
     }
 
-    /** Dieselbe Ware (Kennung, Vanilla-Item, uuid), die Menge ist egal. */
+    /** The same goods (id, vanilla item, uuid), the amount does not matter. */
     public boolean gleicheWare(Stapel o) {
         return Objects.equals(vanilla, o.vanilla) && Objects.equals(id, o.id) && Objects.equals(uuid, o.uuid);
     }
@@ -40,7 +40,7 @@ public record Stapel(String id, String vanilla, String name, int menge, String u
         return neueMenge <= 0 ? LEER : new Stapel(id, vanilla, name, neueMenge, uuid, unklar);
     }
 
-    /** Derselbe Stapel, aber als Bedienelement (zählt nie). */
+    /** The same stack, but as a control element (never counts). */
     public Stapel ohneKennung() {
         return leer() ? LEER : new Stapel(null, vanilla, name, menge, null, false);
     }

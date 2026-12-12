@@ -3,17 +3,17 @@ package com.shokiteufel.shokimod.sprung;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Eine Darstellung des Leap Menus (Raster, Karte, Rad), nach {@code LeapMenuRenderer} von NoammAddons */
+/** A presentation of the Leap Menu (grid, map, wheel), after {@code LeapMenuRenderer} from NoammAddons */
 abstract class SprungDarstellung {
 
     /**
-     * Zeichnet das Menü. Die Plätze stehen in {@link SprungMenue#platz}.
+     * Draws the menu. The slots are in {@link SprungMenue#platz}.
      *
-     * @param guiBreite GUI-Punkte des Fensters
-     * @param mausX     Zeigerort in GUI-Punkten
+     * @param guiBreite GUI points of the window
+     * @param mausX     pointer position in GUI points
      */
     abstract void zeichnen(GuiGraphicsExtractor g, Font font, int guiBreite, int guiHoehe, double mausX, double mausY);
 
-    /** Welcher Platz (0 bis 3) unter dem Zeiger liegt, oder null - gerechnet aus denselben Massen wie das Zeichnen */
+    /** Which slot (0 to 3) is under the pointer, or null - calculated from the same measurements as the drawing */
     abstract Integer index(int guiBreite, int guiHoehe, double mausX, double mausY);
 }

@@ -10,14 +10,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Für "Hide Players" (Reiter Odin): Eine Figur, die ausgeblendet werden soll, wird nicht gezeichnet.
+ * For "Hide Players" (tab Odin): a figure that is supposed to be hidden is not drawn.
  *
- * Wie Odin hängt es am Ende von {@code EntityRenderer.shouldRender} und macht aus "ja" ein "nein". Die Methode hat nicht
- * in jeder Version dieselben Parameter (26.1: fünf; Odins neuerer Stand: sechs, mit den Teilticks), und ein Einsprung, dessen
- * Parameter nicht stimmen, bricht den Start ab. Deshalb stehen beide Formen hier, jede mit ihrer genauen Beschreibung: Gibt es
- * die Form in dieser Version nicht, passiert nichts ({@code require = 0}), und diese Datei steht in einer eigenen
- * Mixin-Konfiguration, die nicht zwingend ist - schlägt dort etwas fehl, bleibt es bei einer Warnung im Log, und nur diese
- * Funktion fehlt.
+ * Like Odin, it hooks onto the end of {@code EntityRenderer.shouldRender} and turns "yes" into "no". The method does not have
+ * the same parameters in every version (26.1: five; Odin's newer state: six, with the partial ticks), and an injection whose
+ * parameters are wrong aborts startup. That is why both forms are here, each with its exact descriptor: if the
+ * form does not exist in this version, nothing happens ({@code require = 0}), and this file is in its own
+ * mixin configuration that is not required - if something fails there, it remains a warning in the log, and only this
+ * feature is missing.
  */
 @Mixin(EntityRenderer.class)
 public abstract class HidePlayersMixin {

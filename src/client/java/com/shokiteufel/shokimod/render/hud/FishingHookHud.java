@@ -5,29 +5,29 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.FishingHookDisplay;
 
 /**
- * Der Kasten zur Zeit über dem Angelhaken: nur die Zahl (oder der Alarm), groß, ohne Untergrund.
+ * The panel for the time above the fishing hook: only the number (or the alert), large, without a background.
  *
- * Herkunft der Idee: SkyHanni ("Fishing Hook Display"). Er steht nur da, solange der eigene Haken eine Zahl oder ein "!!!" zeigt; im HUD-Editor
- * ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt. Lage, Größe und Deckkraft sind einstellbar; die Deckkraft steht
- * von Haus aus auf null, es wird also nur die Schrift gezeichnet.
+ * Origin of the idea: SkyHanni ("Fishing Hook Display"). It is only there while your own hook shows a number or a "!!!"; in the HUD editor
+ * ({@code /shoki hud}) always, with an example, so that it can be positioned. Position, size and opacity are adjustable; the opacity is
+ * zero by default, so only the text is drawn.
  */
 public final class FishingHookHud {
 
-    /** Das Beispiel im Editor: eine Zahl, wie Hypixel sie schreibt (gelb, fett) */
+    /** The example in the editor: a number the way Hypixel writes it (yellow, bold) */
     static final String SAMPLE = "§e§l2.1";
 
     private FishingHookHud() {
     }
 
     /**
-     * Rein: Liegt ein Fenster mit Plätzen (Inventar, Kiste, Basar ...) über dem Spiel? Dann steht der Kasten nicht da: Er läge sonst quer über den Gegenständen (Meldung des Users, 4.12.,
-     * Bild des Inventars mit dem Alarmtext "ALARM!" darüber: "der Fishing Hook Display soll nicht über dem Inventar angezeigt werden"). Die Klasse des Fensters, damit es ohne Spiel prüfbar ist.
+     * Pure: is a window with slots (inventory, chest, bazaar ...) over the game? Then the panel is not shown: otherwise it would lie across the items (user report, 4.12.,
+     * picture of the inventory with the alert text "ALARM!" over it: "the Fishing Hook Display should not be shown over the inventory"). The class of the window, so that it can be tested without the game.
      */
     static boolean windowCovers(Class<?> screen) {
         return screen != null && net.minecraft.client.gui.screens.inventory.AbstractContainerScreen.class.isAssignableFrom(screen);
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? Im HUD-Editor immer (mit dem Beispiel); sonst nur mit einer Zahl oder einem Alarm und ohne ein Fenster mit Plätzen darüber */
+    /** Should the panel be drawn now? In the HUD editor always (with the example); otherwise only with a number or an alert and without a window with slots over it */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.fishing.hookDisplay.enabled) return false;
         if (HudEditorScreen.isOpen()) return true;

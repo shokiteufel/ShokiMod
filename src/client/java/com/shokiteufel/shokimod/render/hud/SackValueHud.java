@@ -16,56 +16,56 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Kasten zu Sack value: links neben dem Fenster eines Sacks die wertvollsten Posten, darunter die Summe (siehe {@link SackValue}).
+ * The panel for Sack value: to the left of the window of a sack the most valuable items, below them the total (see {@link SackValue}).
  *
- * <p>Wunsch des Users (28.11.): "links an der Seite eine Liste mit den Items, die im Sack drin sind, von teuer nach billiger (Top 10), mit einem Knopf, an dem man Insta Sell
- * oder Sell Order einstellt, darunter Total Value; über einem Item soll es im Sack aufleuchten". Der Knopf ist die unterstrichene Preisart in der Überschrift, wie bei Recipe
- * cost und beim Profit Tracker: Ein Klick wechselt zwischen Insta Sell und Sell Order ({@link ModConfig.SackValueMode#other()}); die Wahl steht auch in den Einstellungen.
- * Zeigt der Zeiger auf die Zeile eines Postens, leuchtet er im Sack auf ({@link #updateHover}).
+ * <p>The user's request (28.11.): "on the left side a list with the items that are in the sack, from expensive to cheaper (Top 10), with a button where you set Insta Sell
+ * or Sell Order, below that Total Value; hovering over an item should make it light up in the sack". The button is the underlined price type in the heading, as with Recipe
+ * cost and the Profit Tracker: one click switches between Insta Sell and Sell Order ({@link ModConfig.SackValueMode#other()}); the choice is also in the settings.
+ * If the pointer points at the line of an item, it lights up in the sack ({@link #updateHover}).
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht - je nach Einstellung "Position" - dicht links neben dem Fenster (rechter Rand des Kastens am linken Rand des
- * Fensters, oben bei der Oberkante), egal wie groß die GUI ist, oder dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat. Im HUD-Editor steht er immer, mit
- * einem Beispiel, damit er sich setzen lässt.
+ * <p>A feature of its own, not one of the 26.3 migration. It stands - depending on the "Position" setting - close to the left of the window (right edge of the panel at the left edge of the
+ * window, at the top level with the upper edge), no matter how large the GUI is, or where it was placed in the HUD editor ({@code /shoki hud}). In the HUD editor it is always there, with
+ * an example, so that it can be placed.
  */
 public final class SackValueHud {
 
     private static final String TITLE = "Sack value";
-    /** Zwei Leerzeichen zwischen dem Titel und dem Knopf; der Klick misst genau diesen Text */
+    /** Two spaces between the title and the button; the click measures exactly this text */
     private static final String TITLE_GAP = "  ";
 
     private SackValueHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.inventory.sacks.sackValue.enabled) return false;
         return SackValue.active() || HudEditorScreen.isOpen();
     }
 
-    // ------------------------------------------------------------------ Zeilen
+    // ------------------------------------------------------------------ Lines
 
-    /** Eine Zeile des Kastens: links Beschriftung, rechts der Wert in dieser Farbe; {@code slot} ist der Platz des Postens im Sack (-1: keiner) */
+    /** A line of the panel: on the left the label, on the right the value in this colour; {@code slot} is the slot of the item in the sack (-1: none) */
     record Entry(String label, String value, int valueColour, int slot) {
     }
 
-    /** Menge und Name eines Postens, wie sie links in seiner Zeile stehen: die Menge grau, der Name in seiner Farbe */
+    /** Amount and name of an item, as they stand on the left in its line: the amount grey, the name in its colour */
     static String labelOf(SackValue.Row row) {
         return "§7" + amount(row.stack().amount()) + "x §r" + row.stack().colour() + row.stack().name();
     }
 
-    /** Rein: Die Menge mit Tausenderkomma, wie der Sack sie zeigt ("31,441") */
+    /** Pure: the amount with thousands separator, as the sack shows it ("31,441") */
     static String amount(long amount) {
         return String.format(Locale.ROOT, "%,d", amount);
     }
 
-    /** Die Überschrift: "Sack value" und dahinter die Preisart, unterstrichen, weil man sie anklicken kann */
+    /** The heading: "Sack value" and after it the price type, underlined, because you can click it */
     static String titleText(ModConfig.SackValueMode mode) {
         return TITLE + TITLE_GAP + "§n" + mode + "§r";
     }
 
     /**
-     * Die Zeilen unter der Überschrift, rein: je Posten eine (mit seinem Platz im Sack), dann die Summe; dahinter, wenn etwas fehlt, ein Hinweis - Posten ohne Preis stehen
-     * nicht in der Summe, das muss dastehen, sonst gilt eine zu kleine Zahl als die ganze.
+     * The lines below the heading, pure: one per item (with its slot in the sack), then the total; after that, if something is missing, a hint - items without a price are
+     * not in the total, that has to be stated, otherwise a number that is too small passes for the whole.
      */
     static List<Entry> entries(SackValue.Result result, boolean loading) {
         List<Entry> out = new ArrayList<>(result.rows().size() + 3);
@@ -76,12 +76,12 @@ public final class SackValueHud {
         out.add(new Entry("Total value:", ItemValue.format(result.total()) + (result.unpriced() > 0 ? "+?" : ""),
                 result.unpriced() > 0 ? HudColours.YELLOW : HudColours.GOLD, -1));
         if (result.unpriced() > 0) out.add(new Entry(result.unpriced() + " without a price", "", HudColours.GRAY, -1));
-        // Solange der Basar nicht geladen ist, steht "kein Preis" nicht für "kein Preis"
+        // As long as the Bazaar is not loaded, "no price" does not stand for "no price"
         if (loading) out.add(new Entry("Loading prices...", "", HudColours.GRAY, -1));
         return out;
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** The example in the HUD editor */
     static SackValue.Result sample() {
         SackValue.Stack tongue = new SackValue.Stack(10, "Agarimoo Tongue", "§a", 31_441, List.of());
         SackValue.Stack sponge = new SackValue.Stack(11, "Sponge", "§a", 12_800, List.of());
@@ -92,7 +92,7 @@ public final class SackValueHud {
                 new SackValue.Row(flesh, 3.0, 12_288)), 274_143, 0, 3);
     }
 
-    /** Die Plätze zu den Zeilen des Kastens, wie er zuletzt gebaut wurde (Index 0 ist die Überschrift) - über sie findet der Zeiger seinen Posten */
+    /** The slots for the lines of the panel as it was last built (index 0 is the heading) - through them the pointer finds its item */
     private static volatile List<Integer> slotAt = List.of();
 
     public static HudPanel build() {
@@ -120,11 +120,11 @@ public final class SackValueHud {
         return panel;
     }
 
-    // ------------------------------------------------------------------ Knopf
+    // ------------------------------------------------------------------ Button
 
     /**
-     * Ein Klick: Liegt er auf der Preisart in der Überschrift, wechselt sie zwischen Insta Sell und Sell Order, und der Klick ist verbraucht. Sonst bleibt er beim Fenster -
-     * der Kasten steht neben dem Sack und schluckt keinen Klick, der nicht auf seinem Knopf liegt.
+     * A click: if it is on the price type in the heading, it switches between Insta Sell and Sell Order, and the click is consumed. Otherwise it stays with the window -
+     * the panel stands next to the sack and swallows no click that is not on its button.
      */
     public static boolean handleClick(double mouseX, double mouseY) {
         SafariHud.Panel panel = SafariHud.Panel.SACK_VALUE;
@@ -146,11 +146,11 @@ public final class SackValueHud {
         return true;
     }
 
-    // ------------------------------------------------------------------ Zeiger
+    // ------------------------------------------------------------------ Pointer
 
     /**
-     * In jedem Bild gerufen (nach dem Zeichnen der Kästen): Liegt der Zeiger auf der Zeile eines Postens, merkt sich {@link SackValue}, welchen Platz er hat; im nächsten
-     * Bild leuchtet er im Sack auf. Ein Bild Verzug sieht man nicht. Ohne Sack-Fenster kostet der Aufruf eine Abfrage.
+     * Called in every frame (after drawing the panels): if the pointer is on the line of an item, {@link SackValue} remembers which slot it has; in the next
+     * frame it lights up in the sack. A delay of one frame is not visible. Without a sack window the call costs one query.
      */
     public static void updateHover() {
         if (!SackValue.active()) {
@@ -171,9 +171,9 @@ public final class SackValueHud {
         SackValue.setHoverSlot(row >= 0 && row < slots.size() ? slots.get(row) : -1);
     }
 
-    // ------------------------------------------------------------------ Lage
+    // ------------------------------------------------------------------ Placement
 
-    /** Das Fenster, neben dem der Kasten steht, oder null, wenn der gesetzte Platz gilt (Einstellung, HUD-Editor, kein Sack offen) */
+    /** The window next to which the panel stands, or null if the set position applies (setting, HUD editor, no sack open) */
     private static AbstractContainerScreen<?> windowToAnchor() {
         if (ModConfig.INSTANCE.inventory.sacks.sackValue.position != ModConfig.ShopValuePosition.LEFT_OF_WINDOW || HudEditorScreen.isOpen()) return null;
         Screen screen = Minecraft.getInstance().gui.screen();
@@ -181,8 +181,8 @@ public final class SackValueHud {
     }
 
     /**
-     * Die Größe, in der der Kasten gezeichnet wird: die gewählte; steht er neben dem Fenster und ist zu breit für den Platz links davon, kleiner - so liegt er nie auf dem
-     * Fenster. Dieselbe Rechnung wie bei NPC Shop Values ({@link ShopValueHud#fitted}).
+     * The size in which the panel is drawn: the chosen one; if it stands next to the window and is too wide for the space to the left of it, smaller - this way it never lies on the
+     * window. The same calculation as with NPC Shop Values ({@link ShopValueHud#fitted}).
      */
     public static float effectiveScale(SafariHud.Panel panel) {
         float chosen = panel.scale();
@@ -193,7 +193,7 @@ public final class SackValueHud {
         return ShopValueHud.fitted(chosen, natural, room);
     }
 
-    /** Die linke Kante des Kastens neben dem Fenster, oder null, wenn der gesetzte Platz gilt */
+    /** The left edge of the panel next to the window, or null if the set position applies */
     public static Integer anchoredX(SafariHud.Panel panel) {
         AbstractContainerScreen<?> window = windowToAnchor();
         if (window == null) return null;
@@ -201,7 +201,7 @@ public final class SackValueHud {
         return Math.max(ShopValueHud.MARGIN, ((AbstractContainerScreenAccessor) window).shokimod$leftPos() - width - ShopValueHud.GAP);
     }
 
-    /** Die obere Kante des Kastens neben dem Fenster (gleich der des Fensters), oder null, wenn der gesetzte Platz gilt */
+    /** The upper edge of the panel next to the window (the same as that of the window), or null if the set position applies */
     public static Integer anchoredY() {
         AbstractContainerScreen<?> window = windowToAnchor();
         if (window == null) return null;

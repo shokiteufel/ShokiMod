@@ -14,14 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Das Leap Menu ersetzt das Fenster des Spirit Leaps: Es zeichnet statt des Fensters, nimmt den Klick und die Taste. Bei NoammAddons sind das die
- * Ereignisse {@code ScreenEvent.PreRender}, {@code ContainerEvent.MouseClick} und {@code ContainerEvent.Keyboard}.
+ * The Leap Menu replaces the Spirit Leap window: it draws instead of the window and takes the click and the key. In NoammAddons these are the
+ * events {@code ScreenEvent.PreRender}, {@code ContainerEvent.MouseClick} and {@code ContainerEvent.Keyboard}.
  *
- * <p>Alle drei Methoden stehen in {@code AbstractContainerScreen} selbst und haben auf 26.1, 26.2 und 26.3 dieselbe Signatur (in den Jars nachgesehen).
- * Die Signatur steht vollständig im Ziel; fehlt sie in einer anderen Spielversion, wird der Einsprung übersprungen ({@code require = 0}), und
- * diese Datei steht in der Mixin-Konfiguration, die nicht zwingend ist: dann fehlt nur das Leap Menu.
+ * <p>All three methods are in {@code AbstractContainerScreen} itself and have the same signature on 26.1, 26.2 and 26.3 (checked in the jars).
+ * The signature is given in full in the target; if it is missing in a different game version, the injection is skipped ({@code require = 0}), and
+ * this file is in the mixin configuration that is not required: then only the Leap Menu is missing.
  *
- * <p>Ohne Leap Menu (oder in einem anderen Fenster) fragt jeder Einsprung nur {@link SprungMenue#uebernimmt} und tut nichts.
+ * <p>Without the Leap Menu (or in a different window), every injection only asks {@link SprungMenue#uebernimmt} and does nothing.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class SprungMenueMixin {
@@ -30,7 +30,7 @@ public abstract class SprungMenueMixin {
     private void shokimod$zeichnen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
         if (SprungMenue.uebernimmt(screen)) {
-            // Ein Fehler im Menü soll nie das Spiel beenden: dann gilt von jetzt an wieder das Fenster des Servers
+            // An error in the menu should never end the game: then from now on the server's window applies again
             try {
                 SprungMenue.zeichnen(graphics, screen, mouseX, mouseY);
                 ci.cancel();

@@ -19,58 +19,58 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Welcher Meeresbewohner sich meldet - einer je Zeile.
+ * Which sea creature announces itself - one per line.
  *
- * Neunzig Bewohner passen in keine Einstellungsliste: Dort stünden neunzig Schalter
- * untereinander, und wer einen bestimmten sucht, blättert. Also dasselbe Fenster wie
- * bei den Waren des Kastens - mit Suchfeld, einer Zeile je Bewohner und den
- * Schaltern nebeneinander.
+ * Ninety creatures do not fit into a settings list: There would be ninety switches
+ * one below the other, and whoever looks for a particular one scrolls. So the same window as
+ * for the items of the box - with a search field, one line per creature and the
+ * switches side by side.
  *
- * <p>Drei Entscheidungen je Bewohner: ob ein eigener Fang etwas sagt, ob einer aus der
- * Gruppe etwas sagt, und welcher Klang dazu läuft. Was nicht ausdrücklich gesetzt
- * ist, folgt der Voreinstellung - die sechsundzwanzig seltenen melden sich, die
- * übrigen nicht.
+ * <p>Three decisions per creature: whether your own catch says something, whether one from the
+ * party says something, and which sound plays for it. What is not set
+ * explicitly follows the preset - the twenty-six rare ones announce themselves, the
+ * others do not.
  */
 public class SeaCreatureScreen extends Screen {
 
     private static final int ROW_HEIGHT = 22;
     private static final int SOUND_WIDTH = 20;
     private static final int GAP = 4;
-    /** Luft links und rechts vom Text in einem Schalter */
+    /** Space left and right of the text in a switch */
     private static final int BUTTON_PADDING = 10;
-    /** Der Name darf schrumpfen, wenn die Zeile sonst nicht ins Fenster passt - der Schalter scrollt dann den Text */
+    /** The name may shrink if the line otherwise does not fit in the window - the switch then scrolls the text */
     private static final int NAME_MIN_WIDTH = 96;
-    /** Rand, den die Zeile links und rechts mindestens frei lässt */
+    /** Margin that the line leaves free at least on the left and right */
     private static final int SIDE_MARGIN = 8;
     private static final int LIST_TOP = 74;
 
     private final Screen parent;
-    // Das Raster einer Zeile; in layout() aus den Beschriftungen gemessen, damit es mit dem Text wächst statt bei einer Spalte mehr zu überlaufen
+    // The grid of a line; measured in layout() from the labels, so that it grows with the text instead of overflowing with one more column
     private int nameWidth, ownWidth, partyWidth, shareWidth, hpWidth, nearWidth, testWidth;
     private int soundX, nameX, ownX, partyX, shareX, hpX, nearX, testX, gridWidth;
-    /** Der Suchbegriff überdauert das Schließen - man sucht selten nur einmal */
+    /** The search term survives closing - you rarely search only once */
     private static String filter = "";
-    /** Nur die, die sich melden - wer neunzig Zeilen nicht braucht */
+    /** Only those that announce themselves - for those who do not need ninety lines */
     private static boolean onlyPicked = false;
     private static int page = 0;
 
     /**
-     * Die gefilterte Liste, einmal gebaut und gehalten (Suchtext klein schreiben, je Eintrag den Namen klein schreiben und die Auswahl prüfen
-     * liefen sonst in jedem Bild, denn visible() steckt auch in pageCount()).
+     * The filtered list, built once and kept (lowercasing the search text, lowercasing the name per entry and checking the selection
+     * otherwise ran in every frame, because visible() is also part of pageCount()).
      *
-     * Ihre Eingaben ändern sich nur über die Knöpfe und das Suchfeld dieses Fensters (Suchtext, "Picked/All", die Schalter je Bewohner - die
-     * Aufrufe von toggleOwn/toggleParty/toggleShare/toggle gibt es sonst nirgends; der Sound-Dialog ändert nur den Klang), und jede dieser
-     * Aktionen endet in {@link #rebuild()}, das {@link #init()} neu laufen lässt (auch die Rückkehr aus dem Sound-Dialog). Dort wird sie
-     * verworfen und beim nächsten Zugriff neu gebaut - nicht in jedem Bild.
+     * Its inputs change only through the buttons and the search field of this window (search text, "Picked/All", the switches per creature - the
+     * calls of toggleOwn/toggleParty/toggleShare/toggle exist nowhere else; the sound dialog only changes the sound), and each of these
+     * actions ends in {@link #rebuild()}, which runs {@link #init()} again (also on returning from the sound dialog). There it is
+     * discarded and rebuilt on the next access - not in every frame.
      */
     private List<SeaCreatures.Creature> sichtbar;
-    /** Wie viele sich melden (eigener Fang), wie viele in der HP-Liste und im Nähe-Alarm stehen - gezählt zusammen mit der Liste */
+    /** How many announce themselves (own catch), how many are in the HP list and in the proximity alert - counted together with the list */
     private int gewaehlt;
     private int hpGewaehlt;
     private int naheGewaehlt;
-    /** "3 of 90 announce themselves ..." - neu gebaut nur, wenn sich eine der Zahlen ändert */
+    /** "3 of 90 announce themselves ..." - rebuilt only when one of the numbers changes */
     private final FensterText.Gemerkt info = new FensterText.Gemerkt();
-    /** "Nothing found for ..." - neu gebaut nur, wenn sich der Suchtext ändert */
+    /** "Nothing found for ..." - rebuilt only when the search text changes */
     private final FensterText.Gemerkt nichtsGefunden = new FensterText.Gemerkt();
 
     public SeaCreatureScreen(Screen parent) {
@@ -102,7 +102,7 @@ public class SeaCreatureScreen extends Screen {
         naheGewaehlt = nearPicked();
     }
 
-    /** Die zusammengesetzten Texte des Bildes: gebaut nur, wenn sich ihre Quellen (die Zahlen der Haken, der Suchtext) geändert haben */
+    /** The composed texts of the frame: built only when their sources (the numbers of checkboxes, the search text) have changed */
     private void texteAktualisieren() {
         boolean leer = visible().isEmpty();
         int alle = SeaCreatures.all().size();
@@ -133,7 +133,7 @@ public class SeaCreatureScreen extends Screen {
         init();
     }
 
-    /** Breite eines Schalters, in den einer von mehreren Texten kommen kann */
+    /** Width of a switch that can receive one of several texts */
     private int fit(String... texts) {
         int widest = 0;
         for (String text : texts) widest = Math.max(widest, font.width(Component.literal(text)));
@@ -141,8 +141,8 @@ public class SeaCreatureScreen extends Screen {
     }
 
     /**
-     * Die Spalten messen: jede so breit wie ihr breitester Text. Passt die Zeile so nicht ins Fenster - bei der Oberfläche "2" sind es
-     * nur 427 Punkte -, gibt der Name nach, denn nur er hat einen Text, der sich scrollen lässt.
+     * Measure the columns: each as wide as its widest text. If the line does not fit in the window like this - at GUI scale "2" it is
+     * only 427 points -, the name gives way, because only it has a text that can be scrolled.
      */
     private void layout() {
         int widestName = 0;
@@ -174,7 +174,7 @@ public class SeaCreatureScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heißt: Suche, Schalter oder ein Haken haben sich geändert - die Liste neu bauen lassen
+        // Every rebuild means: search, switch or a checkbox has changed - have the list rebuilt
         sichtbar = null;
         page = Math.clamp(page, 0, pageCount() - 1);
 
@@ -201,7 +201,7 @@ public class SeaCreatureScreen extends Screen {
                     rebuild();
                 }).bounds(ownX, 34, ownWidth, 20).build());
 
-        // Alles an oder alles aus - bei neunzig Zeilen spart das viel Klicken
+        // All on or all off - with ninety lines this saves a lot of clicking
         addRenderableWidget(Button.builder(Component.literal("All on"), button -> {
             for (SeaCreatures.Creature c : visible()) {
                 if (!c.hpOnly() && !RareCatchAlert.wantsOwn(c)) RareCatchAlert.toggleOwn(c);
@@ -222,7 +222,7 @@ public class SeaCreatureScreen extends Screen {
             int y = LIST_TOP + i * ROW_HEIGHT;
 
             if (c.hpOnly()) {
-                // Die vier, die man nicht fängt: nur die HP-Anzeige kennt sie
+                // The four that you do not catch: only the HP display knows them
                 Button name = Button.builder(hpNameLabel(c), button -> {
                     SeaCreatureHp.toggle(c);
                     rebuild();
@@ -315,7 +315,7 @@ public class SeaCreatureScreen extends Screen {
                 .withStyle(style -> style.withColor(an ? c.colour() : 0x777777));
     }
 
-    /** Die Spalte HP: steht der Bewohner in der Liste der Lebenspunkte? */
+    /** The HP column: is the creature in the list of health points? */
     private Button hpButton(SeaCreatures.Creature c, int x, int y) {
         Button hp = Button.builder(hpLabel(c), button -> {
             SeaCreatureHp.toggle(c);
@@ -327,7 +327,7 @@ public class SeaCreatureScreen extends Screen {
         return hp;
     }
 
-    /** Die Spalte Near: meldet sich dieser Bewohner, wenn er in der Nähe auftaucht, und bekommt er einen Kasten? */
+    /** The Near column: does this creature announce itself when it appears nearby, and does it get a box? */
     private Button nearButton(SeaCreatures.Creature c, int x, int y) {
         Button near = Button.builder(nearLabel(c), button -> {
             SeaCreatureNear.toggle(c);
@@ -401,16 +401,16 @@ public class SeaCreatureScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int centerX = width / 2;
 
-        // Feste Texte kommen aus dem Zwischenspeicher (je Zeichenkette ein geteiltes Component); die Zähler und der Suchtext liegen fertig in
-        // gemerkten Feldern und werden nur neu gebaut, wenn sich ihre Quellen ändern
+        // Fixed texts come from the cache (one shared Component per string); the counters and the search text are ready in
+        // cached fields and are only rebuilt when their sources change
         graphics.centeredText(font, FensterText.gold("Sea creatures"), centerX, 14, 0xFFFFAA00);
 
         List<SeaCreatures.Creature> liste = visible();
         texteAktualisieren();
-        // Kurze Zeilen statt einer langen: Bei der Oberfläche "2" ist das Fenster nur 427 Punkte breit. Die zwei letzten Spalten stehen unten links
+        // Short lines instead of one long one: At GUI scale "2" the window is only 427 points wide. The last two columns are at the bottom left
         graphics.centeredText(font, FensterText.dunkelgrau(
                 "Own: your catch  ·  Party: others' catch  ·  Share: tell your party"), centerX, 24, 0xFF888888);
-        // Unten steht sie über der Welt statt über dem dunklen Rand, darum heller als die Zeilen oben
+        // At the bottom it is over the world instead of over the dark edge, therefore brighter than the lines at the top
         graphics.text(font, FensterText.grau("HP: the HP list  ·  Near: seen near you"), soundX, height - 22, 0xFFAAAAAA, true);
         graphics.centeredText(font, info.component(), centerX, 60, 0xFF888888);
 

@@ -10,21 +10,21 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Kasten des Sea Creature Trackers, aufgebaut wie bei Feesh: je Bewohner eine Zeile
- * mit Anzahl und Anteil an allen Fängen, daneben die Spalte DH mit den Double Hooks
- * und ihrem Anteil. Zuunterst "Others" und die Summe, darunter die Blood Shots (BS).
- * In der Session-Ansicht folgen Zeit, SC/h und Hooks/h.
+ * The box of the Sea Creature Tracker, laid out like Feesh's: one line per creature
+ * with its count and share of all catches, next to it the DH column with the Double Hooks
+ * and their share. At the very bottom "Others" and the total, below that the Blood Shots (BS).
+ * The Session view additionally shows time, SC/h and Hooks/h.
  *
- * Die Zahl steht weiß, ihr Anteil grau; die Farbe eines Namens ist die Seltenheit des
- * Bewohners. Gezeigt wird nur, was schon gefangen wurde.
+ * The number is white, its share grey; the color of a name is the rarity of the
+ * creature. Only what has already been caught is shown.
  *
- * Unten stehen die Summen in zwei kleineren Zeilen nebeneinander: "Total | DH | BS" und, in der
- * Session, "SC/h | Hooks/h". Jedes Stück hat eine eigene Farbe, und Name und Zahlen gehören
- * zusammen: Total gelb, DH blau (wie "Double Hook Chance"), BS hellrot, SC/h in der Farbe von
+ * At the bottom the totals are in two smaller lines side by side: "Total | DH | BS" and, in the
+ * Session, "SC/h | Hooks/h". Each piece has its own color, and name and numbers belong
+ * together: Total yellow, DH blue (like "Double Hook Chance"), BS light red, SC/h in the color of
  * "Sea Creature Chance".
  *
- * Die Überschrift ist unterstrichen, weil man sie anklicken kann: sie wechselt
- * zwischen Total und Session (im eigenen Inventar, wie bei den anderen Kästen).
+ * The heading is underlined because it can be clicked: it switches
+ * between Total and Session (in your own inventory, as with the other boxes).
  */
 public final class SeaTrackerHud {
 
@@ -36,7 +36,7 @@ public final class SeaTrackerHud {
     private static final int DOUBLE_HOOK_COLOUR = HudColours.DOUBLE_HOOK;
     private static final int BLOOD_SHOT_COLOUR = HudColours.RED;
     private static final int SEA_CREATURE_COLOUR = HudColours.DARK_AQUA;
-    /** Die Summenzeilen sind ein wenig kleiner als die Tabelle darüber */
+    /** The total lines are a little smaller than the table above them */
     private static final float SUMMARY_SCALE = 0.85f;
 
     private SeaTrackerHud() {
@@ -46,7 +46,7 @@ public final class SeaTrackerHud {
         ModConfig.SeaTrackerCategory cfg = ModConfig.INSTANCE.fishing.tracker;
         HudPanel panel = new HudPanel();
         boolean session = SeaCreatureTracker.sessionView();
-        // Zeile 0: ein Klick darauf wechselt die Ansicht (NearbyOverlay)
+        // Line 0: a click on it switches the view (NearbyOverlay)
         panel.title(titleText(session), TITLE_COLOUR);
 
         Count total = SeaCreatureTracker.total();
@@ -58,23 +58,23 @@ public final class SeaTrackerHud {
         Count others = SeaCreatureTracker.others();
         if (others != null && cfg.showOthers) line(panel, "Others:", LABEL_COLOUR, others, total, cfg);
 
-        // Die Summen stehen unten in einer Zeile: Total, Double Hooks und Blood Shots nebeneinander,
-        // jedes mit seinem Anteil. Die Summe selbst hat keinen - der wäre immer hundert.
+        // The totals are at the bottom in one line: Total, Double Hooks and Blood Shots side by side,
+        // each with its share. The total itself has none - it would always be a hundred.
         List<Segment> sums = new ArrayList<>();
-        // Segment.withNumber: der Text bleibt "Total: 5", bei HUD > Bold numbers wird nur die Zahl fett (nicht der Name, nicht der Anteil)
+        // Segment.withNumber: the text stays "Total: 5", with HUD > Bold numbers only the number becomes bold (not the name, not the share)
         sums.add(Segment.withNumber("Total: ", HudNumbers.amount(total.total), "", TOTAL_COLOUR));
         if (cfg.showDoubleHooks) {
             sums.add(Segment.withNumber("DH: ", HudNumbers.amount(total.dh), " " + percent(total.dh, events(total)),
                     DOUBLE_HOOK_COLOUR));
         }
         if (cfg.showBloodShot) {
-            // Anteil an allem, was gefangen wurde: die Blood Shots kommen zu den Fängen hinzu
+            // Share of everything that was caught: the Blood Shots are added on top of the catches
             sums.add(Segment.withNumber("BS: ", HudNumbers.amount(total.cc),
                     " " + percent(total.cc, total.total + total.cc), BLOOD_SHOT_COLOUR));
         }
         panel.segments(SUMMARY_SCALE, sums);
 
-        // Zeit und Raten gibt es nur für die Sitzung: der Gesamtstand hat keine Uhr
+        // Time and rates exist only for the session: the overall total has no clock
         if (session) {
             panel.table("Time:", clock(SeaCreatureTracker.sessionMillis()), "", LABEL_COLOUR, LABEL_COLOUR);
             panel.segments(SUMMARY_SCALE, List.of(
@@ -88,16 +88,16 @@ public final class SeaTrackerHud {
 
     private static final String RESET_LABEL = "§c[Reset]";
 
-    /** "Sea Creatures Session [Reset]" - der Name der Ansicht unterstrichen, dahinter der Reset-Knopf */
+    /** "Sea Creatures Session [Reset]" - the name of the view underlined, followed by the reset button */
     private static String titleText(boolean session) {
         return "Sea Creatures §n" + (session ? "Session" : "Total") + "§r  " + RESET_LABEL
                 + (session && SeaCreatureTracker.isPaused() ? " (paused)" : "");
     }
 
     /**
-     * Liegt ein Klick in der Überschrift auf dem Reset-Knopf?
+     * Is a click in the heading on the reset button?
      *
-     * @param localX Abstand vom linken Rand der Schrift, in den Massen des Kastens
+     * @param localX distance from the left edge of the text, in the dimensions of the box
      */
     public static boolean resetAt(net.minecraft.client.gui.Font font, double localX) {
         String before = "Sea Creatures " + (SeaCreatureTracker.sessionView() ? "Session" : "Total") + "  ";
@@ -109,11 +109,11 @@ public final class SeaTrackerHud {
                              ModConfig.SeaTrackerCategory cfg) {
         String first = share(count.total, total.total);
         String second = cfg.showDoubleHooks ? share(count.dh, events(count)) : "";
-        // Die Zahlen beider Zellen fett, ihr Anteil (hinter CELL_SPLIT) schlicht
+        // The numbers of both cells bold, their share (after CELL_SPLIT) plain
         panel.table(name, first, second, colour, LABEL_COLOUR).boldValue();
     }
 
-    /** Wie oft die Angel ausgeworfen wurde: ein Double Hook bringt zwei Fange auf einmal */
+    /** How often the rod was cast: a Double Hook brings two catches at once */
     private static int events(Count count) {
         return count.total - count.dh;
     }
@@ -122,22 +122,22 @@ public final class SeaTrackerHud {
         return "§f" + HudNumbers.amount(value);
     }
 
-    /** "4 14,29%" - die Zahl weiß, ihr Anteil grau */
+    /** "4 14,29%" - the number white, its share grey */
     private static String share(int part, int of) {
-        // Zahl und Anteil getrennt, damit sie in der Tabelle je in einer eigenen Spalte bündig stehen
+        // Number and share separate, so that in the table each is aligned in its own column
         return white(part) + HudPanel.CELL_SPLIT + "§7" + percent(part, of);
     }
 
     private static String percent(int part, int of) {
         if (of <= 0) return "0%";
         double value = part * 100.0 / of;
-        // Deutsch mit Komma, wie auf dem Vorbild; ein ganzer Wert ohne Nachkommastellen
+        // German style with a comma, as in the model; a whole value without decimal places
         return value == Math.rint(value)
                 ? String.format(Locale.GERMANY, "%.0f%%", value)
                 : String.format(Locale.GERMANY, "%.2f%%", value);
     }
 
-    /** Millisekunden als h:mm:ss, ohne führende Stunde solange noch keine voll ist */
+    /** Milliseconds as h:mm:ss, without a leading hour as long as not a full one has passed */
     private static String clock(long millis) {
         long seconds = Math.max(0L, millis / 1000L);
         long hours = seconds / 3600;

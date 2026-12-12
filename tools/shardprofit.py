@@ -1,31 +1,31 @@
-"""Legt die Daten für die Shard-Fusionen ab: einmal die Rezepte, oft die Preise.
+"""Stores the data for shard fusions: the recipes once, the prices often.
 
-Läuft als GitHub Action, nicht auf dem Spieler-PC - der Bazaar allein sind
-dreieinhalb Megabyte, die niemand im Spieltakt holen will.
+Runs as a GitHub Action, not on the player's PC - the bazaar alone is three and a
+half megabytes that nobody wants to fetch in the game loop.
 
-Herausgeschrieben werden zwei Dateien, und die Trennung ist der ganze Witz:
+Two files are written out, and the separation is the whole point:
 
-    shardrecipes.json   alle rund 128.000 Kombinationen, etwa anderthalb Megabyte.
-                        Ändert sich nur, wenn Hypixel neue Shards bringt.
-    shardprices.json    gut dreihundert Shards mit Preis, Name, Sparte und
-                        Stückzahl - vierzehn Kilobyte, alle zehn Minuten frisch.
+    shardrecipes.json   all of roughly 128,000 combinations, about one and a half
+                        megabytes. Only changes when Hypixel adds new shards.
+    shardprices.json    a good three hundred shards with price, name, category and
+                        quantity - fourteen kilobytes, fresh every ten minutes.
 
-Früher stand hier eine fertig gerechnete Bestenliste mit vierhundert Zeilen. Das
-war bequem und falsch: Wer nach einem bestimmten Shard suchte, fand nichts, weil
-dessen Fusionen nicht unter den besten vierhundert waren - Abyssal Miner etwa kommt
-in 1.373 Kombinationen vor und in keiner einzigen davon. Eine Liste, die nur die
-Spitze kennt, kann die Frage "was mache ich mit diesem Shard" nicht beantworten.
+There used to be a precalculated top list with four hundred rows here. That was
+convenient and wrong: anyone searching for a particular shard found nothing, because
+its fusions were not among the best four hundred - Abyssal Miner, for instance,
+appears in 1,373 combinations and in not a single one of those. A list that only
+knows the top cannot answer the question "what do I do with this shard".
 
-Gerechnet wird deshalb in der Mod. Das klingt nach viel und ist es nicht:
-Hunderttausend Multiplikationen kosten dort weniger als ein einzelnes Bild. Teuer
-war nie das Rechnen, sondern das Holen der Bazaar-Daten - und genau das bleibt hier.
+So the calculation happens in the mod. That sounds like a lot and is not: a hundred
+thousand multiplications cost less there than a single frame. The expensive part was
+never the calculation but fetching the bazaar data - and exactly that stays here.
 
-Die Rezepte kommen von SkyShards (https://github.com/Campionnn/SkyShards, MIT).
-Wie viele Shards eine Fusion verschlingt, steht nicht im Rezept, sondern beim Shard
-selbst: fuse_amount, meist 5, bei manchen 2. Eine Fusion nimmt von jeder Zutat diese
-Menge - "Sun Fish + Sun Fish" heißt fünf plus fünf, nicht eins plus eins.
+The recipes come from SkyShards (https://github.com/Campionnn/SkyShards, MIT).
+How many shards a fusion consumes is not in the recipe but with the shard itself:
+fuse_amount, usually 5, for some 2. A fusion takes this amount of each ingredient -
+"Sun Fish + Sun Fish" means five plus five, not one plus one.
 
-    python shardprofit.py [verzeichnis]
+    python shardprofit.py [directory]
 """
 from __future__ import annotations
 
@@ -43,10 +43,10 @@ EIGENSCHAFTEN = SKYSHARDS + "/fusion-properties.json"
 BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
 KOPF = {"User-Agent": "ShokiMod-shardprofit (+https://github.com/shokiteufel/ShokiMod)"}
 
-# Was seltener als das gehandelt wird, ist keine Gelegenheit, sondern eine Falle:
-# Der Preis stammt dann von einem einzelnen Angebot und hält keiner Menge stand.
-# Aussortiert wird nicht mehr hier - die Mod bekommt den Umsatz mitgeliefert und
-# entscheidet selbst, damit der Wert auch im Fenster sichtbar gemacht werden kann
+# Anything traded less often than this is not an opportunity but a trap: the price
+# then comes from a single offer and does not hold up to any quantity.
+# Filtering no longer happens here - the mod gets the volume delivered and decides
+# for itself, so that the value can also be shown in the window
 MINDESTUMSATZ = 1000
 
 
@@ -57,11 +57,11 @@ def holen(url: str) -> dict:
 
 
 def rezepte_bauen(fusionen: dict, handelbar: set) -> dict:
-    """Alle Kombinationen, deren drei beteiligte Shards sich handeln lassen.
+    """All combinations whose three shards involved can be traded.
 
-    Gruppiert nach Ergebnis und Ausbeute; die Zutaten stehen flach hintereinander,
-    immer paarweise. Das spart gegenüber verschachtelten Paaren ein gutes halbes
-    Megabyte an Klammern, und die Mod liest es in einem Durchlauf.
+    Grouped by result and yield; the ingredients are listed flat one after another,
+    always in pairs. Compared to nested pairs that saves a good half megabyte of
+    brackets, and the mod reads it in a single pass.
     """
     out = {}
     for ergebnis, nach_menge in fusionen["recipes"].items():
@@ -83,17 +83,17 @@ def rezepte_bauen(fusionen: dict, handelbar: set) -> dict:
 
 def preise_bauen(fusionen: dict, eigenschaften: dict, produkte: dict,
                  handelbar: set) -> dict:
-    """Je Shard alles, was die Mod zum Rechnen und Anzeigen braucht.
+    """Per shard, everything the mod needs to calculate and display.
 
-    Die beiden Bazaar-Zahlen heißen je nach Richtung etwas anderes:
+    The two bazaar numbers mean different things depending on the direction:
 
-        buyPrice   was ein Stück kostet, wenn man es sofort nimmt (Instabuy),
-                   und zugleich das, was eine Sell Order einbringt
-        sellPrice  was ein Stück bringt, wenn man es sofort abgibt (Instasell),
-                   und zugleich das, was eine Buy Order kostet
+        buyPrice   what one costs when taken immediately (instabuy),
+                   and at the same time what a sell order brings in
+        sellPrice  what one brings when given away immediately (instasell),
+                   and at the same time what a buy order costs
 
-    Deshalb stehen beide da, statt einer vorgerechneten Spanne. Die Schlüssel sind
-    einbuchstabig: Bei dreihundert Shards macht das ein Drittel der Dateigröße aus.
+    That is why both are there instead of a precalculated spread. The keys are a
+    single letter: with three hundred shards that accounts for a third of the file size.
     """
     shards = fusionen["shards"]
     out = {}
@@ -103,17 +103,17 @@ def preise_bauen(fusionen: dict, eigenschaften: dict, produkte: dict,
         eig = eigenschaften.get(code, {})
         out[code] = {
             "n": s.get("name", code),
-            # Die Bazaar-Kennung: Mit ihr kann die Mod die Preise auch direkt bei
-            # Hypixel holen, statt auf den nächsten Lauf hier zu warten
+            # The bazaar ID: with it the mod can also fetch prices directly from
+            # Hypixel instead of waiting for the next run here
             "i": s["internal_id"],
             "s": (s.get("type") or "").upper(),
             "r": (s.get("rarity") or "").upper(),
-            # Wie viele Stück eine Fusion von diesem Shard nimmt
+            # How many of this shard a fusion takes
             "f": int(s.get("fuse_amount") or 5),
-            # sofort kaufen / sofort verkaufen, je Stück
+            # instant buy / instant sell, per item
             "k": round(q.get("buyPrice") or 0),
             "v": round(q.get("sellPrice") or 0),
-            # Wochenumsatz, der kleinere der beiden Wege
+            # weekly volume, the smaller of the two directions
             "u": int(min(q.get("buyMovingWeek", 0), q.get("sellMovingWeek", 0))),
             "g": eig.get("category") or "",
         }
@@ -128,30 +128,30 @@ def main() -> int:
         eigenschaften = holen(EIGENSCHAFTEN)
         bazaar = holen(BAZAAR)
     except (urllib.error.URLError, json.JSONDecodeError, OSError) as e:
-        print("Daten holen fehlgeschlagen: %s" % e, file=sys.stderr)
+        print("Fetching data failed: %s" % e, file=sys.stderr)
         return 1
 
     produkte = bazaar.get("products") or {}
     if not produkte:
-        print("Der Bazaar hat nichts geliefert", file=sys.stderr)
+        print("The bazaar returned nothing", file=sys.stderr)
         return 1
 
     shards = fusionen["shards"]
     handelbar = {c for c, s in shards.items() if s.get("internal_id") in produkte}
     if not handelbar:
-        print("Kein einziger Shard im Bazaar gefunden", file=sys.stderr)
+        print("Not a single shard found in the bazaar", file=sys.stderr)
         return 1
 
     rezepte = rezepte_bauen(fusionen, handelbar)
     kombinationen = sum(len(f) // 2 for m in rezepte.values() for f in m.values())
     if kombinationen < 1000:
-        print("Nur %d Kombinationen - da stimmt etwas nicht" % kombinationen,
+        print("Only %d combinations - something is wrong" % kombinationen,
               file=sys.stderr)
         return 1
 
-    # Die Kennung der Rezepte: Ändert sie sich nicht, muss die Mod die anderthalb
-    # Megabyte nicht erneut holen. Sie steht in der kleinen Datei, die ohnehin alle
-    # zehn Minuten kommt - so kostet die Prüfung nichts Zusätzliches
+    # The recipes' ID: if it does not change, the mod does not have to fetch the one
+    # and a half megabytes again. It is in the small file that arrives every ten
+    # minutes anyway - so the check costs nothing extra
     roh = json.dumps(rezepte, separators=(",", ":"), sort_keys=True)
     kennung = hashlib.sha256(roh.encode("utf-8")).hexdigest()[:16]
 
@@ -172,7 +172,7 @@ def main() -> int:
 
     gross = (ordner / "shardrecipes.json").stat().st_size
     klein = (ordner / "shardprices.json").stat().st_size
-    print("%d Kombinationen, %d Shards - Rezepte %.1f MB (%s), Preise %.0f KB"
+    print("%d combinations, %d shards - recipes %.1f MB (%s), prices %.0f KB"
           % (kombinationen, len(handelbar), gross / 1e6, kennung, klein / 1e3))
     return 0
 

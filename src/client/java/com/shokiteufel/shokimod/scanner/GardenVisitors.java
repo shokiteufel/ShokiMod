@@ -9,35 +9,35 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Stand der Besucher im Garden, abgelesen aus der Tab-Liste.
+ * The status of the visitors in the Garden, read from the tab list.
  *
- * Hypixel schreibt ihn dort selbst hin, sobald das Widget eingeschaltet ist:
+ * Hypixel writes it there itself as soon as the widget is switched on:
  *
  * <pre>
  * Visitors: (3)
  * Next Visitor: 3m 27s
  * </pre>
  *
- * Ist die Warteschlange voll, steht hinter "Next Visitor:" stattdessen "Queue Full!" - dann
- * kommt kein weiterer, bis einer bedient ist. Und wer die Besucher noch nicht freigeschaltet hat,
- * liest dort "Not Unlocked!".
+ * If the queue is full, "Queue Full!" appears after "Next Visitor:" instead - then
+ * no further one comes until one has been served. And whoever has not unlocked the visitors yet
+ * reads "Not Unlocked!" there.
  *
- * Wie bei den Fallen gilt: Fehlt das Widget, bleibt hier alles leer. Einmal je Welt steht dann
- * ein Hinweis im Log, sonst wartete man ewig auf eine Warnung, die nie kommt.
+ * As with the traps: if the widget is missing, everything here stays empty. Once per world there is then
+ * a note in the log, otherwise one would wait forever for a warning that never comes.
  */
 public final class GardenVisitors {
 
-    /** So viele passten bisher in die Warteschlange: die Vorgabe der Einstellung */
+    /** This many have fit into the queue so far: the default of the setting */
     public static final int DEFAULT_CAPACITY = 6;
-    /** Kleinste und größte Warteschlange, die sich einstellen lässt */
+    /** Smallest and largest queue that can be set */
     public static final int MIN_CAPACITY = 5;
     public static final int MAX_CAPACITY = 10;
 
-    /** "Visitors: (3)" - wie viele gerade warten */
+    /** "Visitors: (3)" - how many are currently waiting */
     private static final Pattern VISITORS = Pattern.compile("Visitors:\\s*\\((\\d+)\\)", Pattern.CASE_INSENSITIVE);
-    /** "Next Visitor: 3m 27s" oder "Next Visitor: Queue Full!" */
+    /** "Next Visitor: 3m 27s" or "Next Visitor: Queue Full!" */
     private static final Pattern NEXT = Pattern.compile("Next Visitor:\\s*(.+)$", Pattern.CASE_INSENSITIVE);
-    /** So lange wird auf das Widget gewartet, bevor der Hinweis ins Log geht */
+    /** This long the widget is awaited before the note goes into the log */
     private static final long HINT_AFTER_MILLIS = 60_000L;
 
     private static int count = 0;
@@ -51,41 +51,41 @@ public final class GardenVisitors {
     private GardenVisitors() {
     }
 
-    /** Der Platz in der Warteschlange laut Einstellung - mehr Besucher kommen nicht */
+    /** The space in the queue according to the setting - no more visitors come */
     public static int capacity() {
         return clampCapacity(ModConfig.INSTANCE.garden.visitors.queueSize);
     }
 
-    /** Eine Zahl auf den Bereich zurechtrücken, den die Warteschlange haben kann */
+    /** Adjust a number to the range the queue can have */
     public static int clampCapacity(int size) {
         return Math.max(MIN_CAPACITY, Math.min(MAX_CAPACITY, size));
     }
 
-    /** Wie viele Besucher gerade warten */
+    /** How many visitors are currently waiting */
     public static int count() {
         return count;
     }
 
-    /** Steht dort "Queue Full!"? Dann ist sie voll, auch wenn die Zahl kleiner aussieht */
+    /** Does it say "Queue Full!"? Then it is full, even if the number looks smaller */
     public static boolean queueFull() {
         return queueFull;
     }
 
-    /** Steht dort "Not Unlocked!"? Dann gibt es hier nichts zu warnen */
+    /** Does it say "Not Unlocked!"? Then there is nothing to warn about here */
     public static boolean notUnlocked() {
         return notUnlocked;
     }
 
-    /** Stand die Zeile schon einmal in der Tab-Liste? */
+    /** Has the line already appeared in the tab list once? */
     public static boolean available() {
         return seen;
     }
 
     /**
-     * Sucht die beiden Zeilen in der Tab-Liste.
+     * Looks for the two lines in the tab list.
      *
-     * Gesucht wird nach dem Wortlaut, nicht nach der Position - Hypixel schiebt seine Widgets
-     * gern um eine Spalte.
+     * The search is by wording, not by position - Hypixel likes to shift its widgets
+     * by a column.
      */
     public static void processTabList(List<String> lines) {
         boolean found = false;
@@ -115,14 +115,14 @@ public final class GardenVisitors {
             return;
         }
         logUnreadable(lines);
-        // Nichts gefunden: entweder ist der Spieler nicht im Garden, oder das Widget ist aus.
-        // Nach einer Minute im Garden ist das zweite die wahrscheinlichere Erklärung
+        // Nothing found: either the player is not in the Garden, or the widget is off.
+        // After a minute in the Garden the second is the more likely explanation
         if (firstAskedAt == 0L) firstAskedAt = System.currentTimeMillis();
     }
 
     /**
-     * Steht in der Tab-Liste etwas von Besuchern, das nicht erkannt wurde, kommt es einmal je
-     * Welt ins Log - samt Zeichencodes.
+     * If the tab list contains something about visitors that was not recognized, it goes into the log once per
+     * world - including character codes.
      */
     private static void logUnreadable(List<String> lines) {
         if (loggedOdd) return;
@@ -143,12 +143,12 @@ public final class GardenVisitors {
         }
     }
 
-    /** Wird lange genug im Garden gesucht, ohne dass eine Zeile kam? */
+    /** Has the search in the Garden gone on long enough without a line having come? */
     public static boolean waitingForWidget() {
         return !seen && firstAskedAt > 0L && System.currentTimeMillis() - firstAskedAt >= HINT_AFTER_MILLIS;
     }
 
-    /** Einmal je Welt: der Hinweis, dass das Widget fehlt */
+    /** Once per world: the note that the widget is missing */
     public static void hintIfMissing() {
         if (seen || hinted || firstAskedAt == 0L) return;
         if (System.currentTimeMillis() - firstAskedAt < HINT_AFTER_MILLIS) return;

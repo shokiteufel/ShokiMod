@@ -3,7 +3,7 @@ package com.shokiteufel.shokimod.dungeonkarte;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Das Stockwerk aus der Seitenleiste: "The Catacombs (F5)" ist 5, "(M7)" (Master) 7, "(E)" der Eingang 0 */
+/** The floor from the sidebar: "The Catacombs (F5)" is 5, "(M7)" (Master) 7, "(E)" the entrance 0 */
 public final class Stockwerk {
 
     private static final Pattern KLAMMER = Pattern.compile("\\((?:[FM](\\d)|(E))\\)");
@@ -11,7 +11,7 @@ public final class Stockwerk {
     private Stockwerk() {
     }
 
-    /** Das Stockwerk einer Zeile ohne Farbcodes; null, wenn keine Angabe darin steht */
+    /** The floor of a line without color codes; null if it contains no indication */
     public static Integer aus(String zeile) {
         if (zeile == null) return null;
         Matcher m = KLAMMER.matcher(zeile);

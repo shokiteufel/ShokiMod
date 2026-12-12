@@ -1,22 +1,22 @@
 package com.shokiteufel.shokimod.garden;
 
 /**
- * Wie viele Blöcke je Sekunde gerade fallen (BPS, "blocks per second") - die Zahl des Farming HUD (Garden > Farming HUD).
+ * How many blocks per second are currently being broken (BPS, "blocks per second") - the number of the Farming HUD (Garden > Farming HUD).
  *
- * <p>Vorbild sind SkyHanni ({@code GardenCropSpeed}: die Schläge je Sekunde, gemittelt, höchstens 20) und Skyblocker ({@code FarmingHud}: die Zeitpunkte der letzten fünf Sekunden). Hier
- * wird wie bei Skyblocker ein gleitendes Fenster geführt, aber ohne dessen Schwäche: Skyblocker teilt durch den Abstand zwischen dem ersten und dem letzten Schlag, die Zahl bliebe nach dem
- * Aufhören bis zum Ende des Fensters stehen und spränge dann auf 0. Hier läuft die Zahl nach dem Aufhören gleichmäßig zurück.
+ * <p>The models are SkyHanni ({@code GardenCropSpeed}: the hits per second, averaged, at most 20) and Skyblocker ({@code FarmingHud}: the timestamps of the last five seconds). Here,
+ * as in Skyblocker, a sliding window is kept, but without its weakness: Skyblocker divides by the gap between the first and the last hit, so after
+ * stopping the number would stay until the end of the window and then jump to 0. Here the number runs back evenly after stopping.
  *
- * <p><b>Rechnung:</b> die Schläge im Fenster, geteilt durch die Zeit seit dem ersten Schlag der laufenden Runde - mindestens eine Sekunde (sonst zeigte der erste Schlag 1000 BPS), höchstens das
- * ganze Fenster. Eine Runde beginnt mit dem Schlag, vor dem das Fenster leer war. Das Spiel schlägt je Tick höchstens einen Block, darum gilt oben die Grenze 20 (wie bei SkyHanni).
+ * <p><b>Calculation:</b> the hits in the window, divided by the time since the first hit of the current round - at least one second (otherwise the first hit would show 1000 BPS), at most the
+ * whole window. A round begins with the hit before which the window was empty. The game breaks at most one block per tick, hence the upper limit of 20 applies (as in SkyHanni).
  *
- * <p>Rein: Die Zeit kommt als Parameter (Millisekunden), nichts liest die Uhr.
+ * <p>Pure: the time comes in as a parameter (milliseconds), nothing reads the clock.
  */
 public final class BlockRate {
 
-    /** Mehr als ein Block je Tick gibt es nicht: ein Doppelklick-Ausreißer soll die Anzeige nicht über 20 treiben */
+    /** There is no more than one block per tick: a double-click outlier should not push the display above 20 */
     public static final double MAX = 20.0;
-    /** Kürzer als diese Zeit wird nie geteilt: der erste Schlag zählt nicht als 1000 BPS */
+    /** It is never divided by anything shorter than this time: the first hit does not count as 1000 BPS */
     static final long MIN_SPAN_MILLIS = 1000L;
     public static final long DEFAULT_WINDOW_MILLIS = 5000L;
 
@@ -26,7 +26,7 @@ public final class BlockRate {
     private long runStart = 0L;
     private long window = DEFAULT_WINDOW_MILLIS;
 
-    /** Das Fenster in Millisekunden (mindestens eine Sekunde); gilt gleich für alle folgenden Aufrufe */
+    /** The window in milliseconds (at least one second); applies equally to all following calls */
     public void window(long millis) {
         window = Math.max(MIN_SPAN_MILLIS, millis);
     }
@@ -35,7 +35,7 @@ public final class BlockRate {
         return window;
     }
 
-    /** Ein Block ist gefallen. Lag der letzte Schlag ein ganzes Fenster zurück (oder gab es keinen), beginnt eine neue Runde. */
+    /** A block has been broken. If the last hit was a whole window ago (or there was none), a new round begins. */
     public void record(long now) {
         prune(now);
         if (size == 0) runStart = now;
@@ -44,7 +44,7 @@ public final class BlockRate {
         size++;
     }
 
-    /** Die Schläge je Sekunde jetzt; 0, solange nichts im Fenster liegt */
+    /** The hits per second now; 0 as long as nothing is in the window */
     public double perSecond(long now) {
         prune(now);
         if (size == 0) return 0.0;
@@ -52,13 +52,13 @@ public final class BlockRate {
         return Math.min(MAX, size * 1000.0 / span);
     }
 
-    /** Wie viele Schläge im Fenster liegen */
+    /** How many hits are in the window */
     public int count(long now) {
         prune(now);
         return size;
     }
 
-    /** Alles vergessen (Garten verlassen, Werkzeug gewechselt) */
+    /** Forget everything (left the garden, switched tools) */
     public void clear() {
         head = 0;
         size = 0;

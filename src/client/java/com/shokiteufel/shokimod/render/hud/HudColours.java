@@ -1,15 +1,15 @@
 package com.shokiteufel.shokimod.render.hud;
 
 /**
- * Die Schriftfarben der Anzeigen - Minecrafts eigene Palette.
+ * The text colors of the displays - Minecraft's own palette.
  *
- * Hypixel schreibt seine Seitenleiste mit den Standard-Farbcodes, und die wirken
- * kräftiger als selbst gemischte Töne. Der Grund ist die Sättigung: 55FF55 hat
- * einen tiefen Boden und volle Spitze, während ein aufgehelltes 7CFF7C Richtung
- * Weiß zieht und dabei matt wird. Wer daneben steht, sieht den Unterschied sofort.
+ * Hypixel writes its sidebar with the standard color codes, and these look
+ * stronger than self-mixed tones. The reason is the saturation: 55FF55 has
+ * a deep floor and a full peak, whereas a lightened 7CFF7C pulls toward
+ * white and turns dull in the process. Whoever stands next to it sees the difference immediately.
  *
- * Deshalb dieselben Werte wie das Spiel, damit die eigenen Kästen neben Hypixels
- * Anzeigen nicht abfallen.
+ * That is why the same values as the game are used, so that the own panels do not look weaker next to Hypixel's
+ * displays.
  */
 public final class HudColours {
 
@@ -22,8 +22,8 @@ public final class HudColours {
     public static final int GOLD = 0xFFFFAA00;          // §6
     public static final int LIGHT_PURPLE = 0xFFFF55FF;  // §d
     public static final int RED = 0xFFFF5555;           // §c
-    public static final int DARK_AQUA = 0xFF00AAAA;     // §3 - die Farbe von "Sea Creature Chance"
-    public static final int DOUBLE_HOOK = 0xFF459BFF;   // das Blau von "Double Hook Chance"
+    public static final int DARK_AQUA = 0xFF00AAAA;     // §3 - the color of "Sea Creature Chance"
+    public static final int DOUBLE_HOOK = 0xFF459BFF;   // the blue of "Double Hook Chance"
 
     private HudColours() {
     }

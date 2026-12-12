@@ -6,31 +6,31 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 
 /**
- * Meldet jedes Paket, das der Client an den Server schickt, an den {@link PaketBus} (Weg 2, siehe {@link PaketAbgriff}).
- * Der Haken sitzt in {@code Connection.sendPacket}, der einen Stelle, durch die jedes gesendete Paket geht (alle
- * {@code send}-Varianten, auch die zurückgestellten vor dem Verbindungsaufbau).
+ * Reports every packet that the client sends to the server to the {@link PaketBus} (path 2, see {@link PaketAbgriff}).
+ * The hook sits in {@code Connection.sendPacket}, the one spot that every sent packet passes through (all
+ * {@code send} variants, including those deferred before the connection is established).
  *
- * <p>Zeitpunkt: gleich beim Senden, <b>bevor</b> das Spiel das Paket abschickt. Sendet der Haupt-Thread (Klick im
- * Inventar, Hotbar, Bewegung, Chat), läuft der Bus synchron an dieser Stelle; damit steht das Paket exakt vor den Antworten
- * des Servers und innerhalb des Ticks, der es ausgelöst hat. Sendet ein anderer Thread (der Verbindungsaufbau, Antworten
- * wie KeepAlive und ChunkBatchReceived aus dem Netzwerk-Thread), kommt es als Eintrag in die Warteschlange des Haupt-Threads
- * ({@link PaketDirekt}) und steht dort in der Reihenfolge des Sendens. {@code VOR} und {@code NACH} kommen unmittelbar
- * nacheinander ({@link PaketKopf#direkt()}).
+ * <p>Timing: right at sending, <b>before</b> the game sends the packet off. If the main thread sends (click in the
+ * inventory, hotbar, movement, chat), the bus runs synchronously at this spot; this places the packet exactly before the server's
+ * answers and within the tick that triggered it. If another thread sends (connection setup, answers
+ * such as KeepAlive and ChunkBatchReceived from the network thread), it goes as an entry into the main thread's queue
+ * ({@link PaketDirekt}) and sits there in the order of sending. {@code VOR} and {@code NACH} come immediately
+ * one after the other ({@link PaketKopf#direkt()}).
  *
- * <p>Nur lesen: Das Paket wird weder verändert noch zurückgehalten. Nur die Pakete des Clients zählen (die Verbindung
- * des eingebauten Servers im Einzelspieler sendet Pakete an den Client und wird ausgelassen).
+ * <p>Read only: the packet is neither modified nor held back. Only the client's packets count (the connection
+ * of the integrated server in singleplayer sends packets to the client and is left out).
  *
- * <p>Absturzschutz: alles in try/catch; Fehler zählt {@link PaketDirekt#fehler}.
+ * <p>Crash protection: everything in try/catch; errors are counted by {@link PaketDirekt#fehler}.
  */
 public final class PaketAusgang {
     private PaketAusgang() {
     }
 
     /**
-     * Beginn von {@code Connection.sendPacket}.
+     * Start of {@code Connection.sendPacket}.
      *
-     * @param empfangeneRichtung die Richtung, in der die Verbindung empfängt ({@code CLIENTBOUND} = Verbindung des Clients)
-     * @param empfaenger         der aktuelle Empfänger der Verbindung (nur für die Phase gemeinsamer Pakete), kann null sein
+     * @param empfangeneRichtung the direction in which the connection receives ({@code CLIENTBOUND} = the client's connection)
+     * @param empfaenger         the current listener of the connection (only for the phase of common packets), may be null
      */
     public static void gesendet(Packet<?> paket, PacketFlow empfangeneRichtung, PacketListener empfaenger) {
         if (paket == null || empfangeneRichtung != PacketFlow.CLIENTBOUND || PaketDirekt.abgeschaltet() || PaketBus.ausgeschaltet()) {

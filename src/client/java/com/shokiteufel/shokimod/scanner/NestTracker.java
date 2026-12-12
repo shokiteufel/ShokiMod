@@ -17,31 +17,31 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Bienenstöcke im Forest-Biom der Critter Safari.
+ * Beehives in the Forest biome of the Critter Safari.
  *
- * Nachbau von crittermods NestTracker. Anders als Wände oder Hügel sind Stöcke echte
- * Blöcke, also reicht ein Blick ins Gelände - dafür bleiben sie nach dem Abernten
- * stehen. Deshalb wird mitgeschrieben, wo schon zugeschlagen wurde: markiert wird nur,
- * was noch unberührt ist.
+ * A recreation of crittermod's NestTracker. Unlike walls or mounds, hives are real
+ * blocks, so a look at the terrain is enough - in return they remain standing after
+ * being harvested. That is why it is recorded where one has already struck: only what
+ * is still untouched gets marked.
  */
 public class NestTracker {
 
-    /** Nur alle zwei Sekunden suchen. Der Kasten ist groß, das reicht völlig */
+    /** Search only every two seconds. The box is large, that is perfectly enough */
     private static final int SCAN_INTERVAL_TICKS = 40;
     private static final int SCAN_RADIUS = 24;
     private static final int SCAN_HEIGHT = 12;
-    /** In so viele Streifen zerfällt ein Durchgang - einer je Tick */
+    /** A pass is split into this many strips - one per tick */
     private static final int SCAN_SLICES = 8;
 
     private static final Set<BlockPos> known = new LinkedHashSet<>();
     private static final Set<BlockPos> punched = new LinkedHashSet<>();
     private static int ticks = 0;
-    /** -1: gerade kein Durchgang. Sonst der Streifen, der als nächstes drankommt */
+    /** -1: no pass at the moment. Otherwise the strip that is up next */
     private static int slice = -1;
-    /** Der Mittelpunkt des laufenden Durchgangs, damit der Kasten nicht mitwandert */
+    /** The centre of the running pass, so that the box does not move along */
     private static BlockPos scanCentre = BlockPos.ZERO;
 
-    /** Ein gefundener Stock mit Entfernung, damit die Liste sinnvoll sortiert werden kann */
+    /** A found hive with distance, so that the list can be sorted sensibly */
     public record Nest(BlockPos pos, boolean unpunched, double distance) {
     }
 
@@ -58,7 +58,7 @@ public class NestTracker {
         punched.clear();
     }
 
-    /** Zuschlagen heißt abernten. Der Stock bleibt stehen, soll aber nicht mehr leuchten */
+    /** Striking means harvesting. The hive stays standing, but should no longer glow */
     private static void onAttack(BlockPos pos) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null) return;
@@ -70,20 +70,20 @@ public class NestTracker {
     }
 
     /**
-     * Der Suchlauf, in Scheiben.
+     * The search run, in slices.
      *
-     * Der Kasten umfasst 49 mal 25 mal 49 Blöcke, also gut sechzigtausend. Die alle in
-     * einem Tick abzufragen war ein Ruckler alle zwei Sekunden. Jetzt wird je Tick eine
-     * Scheibe abgearbeitet; nach {@value #SCAN_SLICES} Ticks ist derselbe Kasten
-     * durchsucht, nur ohne Spitze.
+     * The box spans 49 by 25 by 49 blocks, so a good sixty thousand. Querying all of them in
+     * one tick was a stutter every two seconds. Now one slice is processed
+     * per tick; after {@value #SCAN_SLICES} ticks the same box has been
+     * searched, just without a spike.
      *
-     * Der Mittelpunkt wird beim Start eines Durchgangs festgehalten. Sonst verschöbe
-     * sich der Kasten während des Laufens mit dem Spieler, und zwischen den Scheiben
-     * blieben Lücken.
+     * The centre is fixed at the start of a pass. Otherwise the box would shift
+     * with the player while walking, and gaps would remain
+     * between the slices.
      */
     private static void tick() {
         if (slice < 0) {
-            // Zwischen zwei Durchgängen: warten, bis die Pause um ist
+            // Between two passes: wait until the pause is over
             if (++ticks < SCAN_INTERVAL_TICKS) return;
             ticks = 0;
 
@@ -107,7 +107,7 @@ public class NestTracker {
             return;
         }
 
-        // Die Scheibe dieses Ticks: ein Streifen in X, über die volle Höhe und Tiefe
+        // The slice of this tick: a strip in X, over the full height and depth
         int width = SCAN_RADIUS * 2 + 1;
         int fromOffset = -SCAN_RADIUS + slice * width / SCAN_SLICES;
         int toOffset = -SCAN_RADIUS + (slice + 1) * width / SCAN_SLICES - 1;
@@ -123,14 +123,14 @@ public class NestTracker {
         if (++slice >= SCAN_SLICES) slice = -1;
     }
 
-    /** Alle bekannten Stöcke: unberührte zuerst, danach nach Entfernung */
+    /** All known hives: untouched ones first, then by distance */
     public static List<Nest> nests() {
         List<Nest> out = new ArrayList<>();
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return out;
 
         for (BlockPos pos : known) {
-            // Außerhalb der geladenen Welt lässt sich nichts über den Block sagen
+            // Outside the loaded world nothing can be said about the block
             if (!client.level.isLoaded(pos)) continue;
 
             double distance = Math.sqrt(client.player.position()
@@ -143,7 +143,7 @@ public class NestTracker {
         return out;
     }
 
-    /** Markierungen zeigen? Stöcke gibt es nur im Forest */
+    /** Show markers? Hives only exist in the Forest */
     public static boolean isActive() {
         Minecraft client = Minecraft.getInstance();
         if (!ModConfig.INSTANCE.safari.highlightNests) return false;

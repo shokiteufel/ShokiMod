@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Misc > Fix item double clicks: das Block-Paket eines Rechtsklicks mit einem Blaze-Dolch oder einer Angel wird nicht gesendet.
+ * Misc > Fix item double clicks: the block packet of a right click with a Blaze dagger or a fishing rod is not sent.
  *
- * Derselbe Einsprung wie in {@code ConnectionMixin} ({@code sendPacket}, die eine Stelle, durch die jedes gesendete Paket geht), nur dass dieser
- * das Senden verhindern kann. Nicht erforderlich ({@code shokimod-pakete.mixins.json}, require 0): Passt die Stelle in einer anderen Version
- * nicht, läuft die Mod ohne dieses Auslassen weiter.
+ * The same injection as in {@code ConnectionMixin} ({@code sendPacket}, the one spot that every sent packet passes through), except that this one
+ * can prevent the sending. Not required ({@code shokimod-pakete.mixins.json}, require 0): if the spot does not match in another version,
+ * the mod keeps running without this omission.
  */
 @Mixin(Connection.class)
 public abstract class DoppelklickMixin {

@@ -9,31 +9,31 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Der Rückfall für die Kästen (seit 2.9.13): Zeichnet sie, wenn ein Fenster den gewöhnlichen Weg abbricht.
+ * The fallback for the boxes (since 2.9.13): draws them when a window aborts the ordinary path.
  *
- * <p>Die Kästen werden am Ende von {@code Screen.extractRenderState} gezeichnet ({@link NearbyOverlayMixin}). Skysofts Lager-Übersicht (Storage Overlay) bricht diese Methode
- * am Anfang ab ({@code ScreenMixin.skysoftSuppressStorageOverlayWidgets}, {@code ci.cancel()}) und zeichnet ihr Bild erst später, in einer eigenen Ebene, kurz vor den
- * verzögerten Elementen. Der Einsprung am Ende von {@code extractRenderState} lief dort nie: Kein Kasten der Mod stand über der Übersicht - auch Chest value nicht (Meldung des
- * Users mit {@code latest.log}: "[ChestValue] Ender Chest (9/9): 16 slots with an item, 7 of them with an item id" - gelesen, aber nirgends gezeichnet).
+ * <p>The boxes are drawn at the end of {@code Screen.extractRenderState} ({@link NearbyOverlayMixin}). Skysoft's storage overview (Storage Overlay) aborts this method
+ * at the start ({@code ScreenMixin.skysoftSuppressStorageOverlayWidgets}, {@code ci.cancel()}) and only draws its image later, in its own layer, shortly before the
+ * deferred elements. The injection at the end of {@code extractRenderState} never ran there: no box of the mod was above the overview - not even Chest value (report by the
+ * user with {@code latest.log}: "[ChestValue] Ender Chest (9/9): 16 slots with an item, 7 of them with an item id" - read, but drawn nowhere).
  *
- * <p>{@code Screen.extractRenderStateWithTooltipAndSubtitles} (im 26.3-Jar per javap: nextStratum, extractBackground, nextStratum, extractRenderState, extractDeferredElements)
- * ruft {@code extractRenderState} in jedem Bild genau einmal. Am Anfang wird gemerkt, dass in diesem Bild noch nichts gezeichnet ist ({@link NearbyOverlay#frameStart()}), am
- * Ende - über allem, auch über Skysofts Ebene - zeichnet {@link NearbyOverlay#drawIfMissed} Chest value, falls der gewöhnliche Weg nichts gezeichnet hat (und merkt sich das
- * Fenster). Lief er, geschieht hier nichts.
+ * <p>{@code Screen.extractRenderStateWithTooltipAndSubtitles} (in the 26.3 jar via javap: nextStratum, extractBackground, nextStratum, extractRenderState, extractDeferredElements)
+ * calls {@code extractRenderState} exactly once in every frame. At the start it is noted that nothing has been drawn in this frame yet ({@link NearbyOverlay#frameStart()}), at the
+ * end - above everything, also above Skysoft's layer - {@link NearbyOverlay#drawIfMissed} draws Chest value if the ordinary path drew nothing (and remembers the
+ * window). If it ran, nothing happens here.
  *
- * <p>Seit 2.11.12 liegen alle anderen Kästen HINTER der Übersicht (Wunsch des Users, 5.12.: "von dem ganzen HUD soll alles hinter dem Storage overlay sein, nur die Chest value davor"):
- * Vor dem Aufruf {@code Screen.extractRenderState} - nach dem Hintergrund, vor Skysofts Ebene, die erst vor {@code extractDeferredElements} folgt - zeichnet
- * {@link NearbyOverlay#drawBehindOverlay} sie bei einem Fenster, dessen gewöhnlicher Weg im Bild davor abgebrochen wurde. Die Reihenfolge ist ohne Rangfolge der Mods fest: Beide
- * Stellen liegen an verschiedenen Aufrufen derselben Methode.
+ * <p>Since 2.11.12 all other boxes lie BEHIND the overview (the user's request, 5.12.: "of the whole HUD, everything should be behind the Storage overlay, only the Chest value in front"):
+ * before the call {@code Screen.extractRenderState} - after the background, before Skysoft's layer, which only follows before {@code extractDeferredElements} -
+ * {@link NearbyOverlay#drawBehindOverlay} draws them for a window whose ordinary path was aborted in the previous frame. The order is fixed without any ranking of the mods: the two
+ * spots are at different calls of the same method.
  *
- * <p>Diese Datei steht in {@code shokimod-overlay.mixins.json}, einer Konfiguration, die nicht zwingend ist: Gibt es die Methode in einer Fassung nicht so, passiert nichts - die
- * Kästen fehlen dann nur dort, wo ein Fenster den gewöhnlichen Weg abbricht -, und das Spiel startet.
+ * <p>This file is listed in {@code shokimod-overlay.mixins.json}, a configuration that is not required: if the method does not exist like this in some version, nothing happens - the
+ * boxes are then only missing where a window aborts the ordinary path -, and the game starts.
  */
 @Mixin(Screen.class)
 public class ScreenFallbackMixin {
 
     private static final String TARGET = "extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
-    /** Der Aufruf des Fensters selbst in dieser Methode (per javap: invokevirtual Screen.extractRenderState nach dem zweiten nextStratum) */
+    /** The call of the window itself in this method (via javap: invokevirtual Screen.extractRenderState after the second nextStratum) */
     private static final String BEHIND_TARGET = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V";
 
     @Inject(method = TARGET, at = @At("HEAD"), require = 0)

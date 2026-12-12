@@ -10,10 +10,10 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Welche Klasse ein Spieler im Dungeon spielt - aus der Tab-Liste ("[420] [MVP+] Name (Mage XXV)"), wie NoammAddons sie liest. Die Farben sind
- * seine Vorgaben für "ClassColors" (Archer dunkelrot, Berserk gold, Healer dunkellila, Mage dunkelblaugrün, Tank dunkelgrün).
+ * Which class a player plays in the dungeon - from the tab list ("[420] [MVP+] Name (Mage XXV)"), the way NoammAddons reads it. The colors are
+ * its defaults for "ClassColors" (Archer dark red, Berserk gold, Healer dark purple, Mage dark teal, Tank dark green).
  *
- * Die Tab-Liste wird höchstens einmal je halbe Sekunde ausgewertet: Gezeichnet wird 60-mal je Sekunde.
+ * The tab list is evaluated at most once every half second: drawing happens 60 times per second.
  */
 public final class DungeonKlassen {
 
@@ -25,7 +25,7 @@ public final class DungeonKlassen {
     private DungeonKlassen() {
     }
 
-    /** Die Farbe der Klasse (RGB) von {@code name}, oder null, wenn die Tab-Liste keine nennt */
+    /** The color of the class (RGB) of {@code name}, or null if the tab list names none */
     public static Integer farbe(String name) {
         long jetzt = System.nanoTime();
         if (jetzt - gelesen > 500_000_000L) {
@@ -35,7 +35,7 @@ public final class DungeonKlassen {
         return farben.get(name);
     }
 
-    /** Die Klassen aus den Zeilen der Tab-Liste: Name -> Farbe (RGB). Reine Rechnung. */
+    /** The classes from the lines of the tab list: name -> color (RGB). Pure computation. */
     static Map<String, Integer> lesen(List<String> zeilen) {
         Map<String, Integer> aus = new HashMap<>();
         if (zeilen == null) return aus;

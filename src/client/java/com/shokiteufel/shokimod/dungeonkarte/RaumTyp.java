@@ -1,13 +1,13 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Die Art eines Dungeon-Raums. Die Farbnummern sind die der Hypixel-Karte (Eingang 30, Blut 18, Fairy 82, selten 34,
- * Miniboss 74, Puzzle 66, Falle 62, normal 63), so liest der {@link KartenLeser} sie ab.
+ * The kind of a dungeon room. The color numbers are those of the Hypixel map (entrance 30, blood 18, fairy 82, rare 34,
+ * miniboss 74, puzzle 66, trap 62, normal 63), this is how the {@link KartenLeser} reads them off.
  */
 public enum RaumTyp {
     BLUT, FAIRY, SELTEN, MINIBOSS, PUZZLE, FALLE, NORMAL, EINGANG;
 
-    /** Der Typ zu einer Farbe der Hypixel-Karte; null, wenn die Farbe keinen Raum meint */
+    /** The type for a color of the Hypixel map; null if the color does not mean a room */
     public static RaumTyp vonKartenfarbe(int farbe) {
         return switch (farbe) {
             case 18 -> BLUT;
@@ -22,7 +22,7 @@ public enum RaumTyp {
         };
     }
 
-    /** Der Typ aus der Raumtabelle (BLOOD, FAIRY, RARE, CHAMPION, PUZZLE, TRAP, NORMAL, ENTRANCE); unbekannte Namen gelten als normal */
+    /** The type from the room table (BLOOD, FAIRY, RARE, CHAMPION, PUZZLE, TRAP, NORMAL, ENTRANCE); unknown names count as normal */
     static RaumTyp vonTabelle(String name) {
         if (name == null) return NORMAL;
         return switch (name) {

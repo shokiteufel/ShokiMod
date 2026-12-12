@@ -15,24 +15,24 @@ import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 
 /**
- * Bringt Pakete in den {@link PaketBus}, die das Spiel <b>nicht</b> im Haupt-Thread bearbeitet (Weg 2, siehe
- * {@link PaketAbgriff}), in die richtige Reihenfolge.
+ * Brings packets that the game does <b>not</b> process on the main thread (path 2, see
+ * {@link PaketAbgriff}) into the {@link PaketBus} in the right order.
  *
- * <p>Das Problem: Vanilla ruft bei jedem eingehenden Paket erst im Netzwerk-Thread {@code handle} auf. Die meisten Handler
- * stellen das Paket dabei in die Warteschlange des {@code PacketProcessor} (dort greift {@link PaketAbgriff} ein). Einige
- * tun das nicht und erledigen alles gleich im Netzwerk-Thread: ChunkBatchStart/Finished, KeepAlive, PongResponse,
- * DebugSample, PlayerCombatEnter/End, LowDiskSpaceWarning, Disconnect, Custom Payloads unbekannter Kanäle und die meisten
- * Pakete der Login- und Konfigurationsphase. Der Bus sieht sie auf dem üblichen Weg nie.
+ * <p>The problem: for every incoming packet vanilla first calls {@code handle} on the network thread. Most handlers
+ * put the packet into the queue of the {@code PacketProcessor} in the process (that is where {@link PaketAbgriff} steps in). Some
+ * do not and do everything right on the network thread: ChunkBatchStart/Finished, KeepAlive, PongResponse,
+ * DebugSample, PlayerCombatEnter/End, LowDiskSpaceWarning, Disconnect, custom payloads of unknown channels and most
+ * packets of the login and configuration phases. The bus never sees them on the usual path.
  *
- * <p>Die Lösung, ohne das Verhalten des Spiels zu ändern: Zwei Mixins ({@code ConnectionMixin}, {@code PacketProcessorMixin})
- * merken sich im Netzwerk-Thread je Paket, ob das Spiel es eingereiht hat. Wenn nicht, stellt {@link #ende} einen
- * <b>eigenen</b> Eintrag ({@link Aufgabe}) in dieselbe Warteschlange. Er trägt das Paket nur als Nutzlast; wenn der
- * Haupt-Thread ihn abarbeitet, meldet er es dem Bus. Weil die Warteschlange eine FIFO ist, steht der Eintrag genau dort,
- * wo das Paket angekommen ist, zwischen den übrigen Paketen. Das Paket selbst wird nicht noch einmal bearbeitet und nichts
- * wird verzögert oder verschluckt.
+ * <p>The solution, without changing the game's behavior: two mixins ({@code ConnectionMixin}, {@code PacketProcessorMixin})
+ * record on the network thread for each packet whether the game has enqueued it. If not, {@link #ende} puts an
+ * <b>own</b> entry ({@link Aufgabe}) into the same queue. It carries the packet only as payload; when the
+ * main thread works through it, it reports the packet to the bus. Because the queue is a FIFO, the entry sits exactly
+ * where the packet arrived, between the other packets. The packet itself is not processed again and nothing
+ * is delayed or swallowed.
  *
- * <p>Absturzschutz: Die Hooks fangen alles. Der Eintrag wirft nie (Vanilla macht aus einer Ausnahme in einem Paket-Handler
- * einen Absturzbericht). Nach {@value #MAX_FEHLER} Fehlern schaltet sich dieser Weg ab; der Rest läuft weiter.
+ * <p>Crash protection: the hooks catch everything. The entry never throws (vanilla turns an exception in a packet handler
+ * into a crash report). After {@value #MAX_FEHLER} errors this path switches itself off; the rest keeps running.
  */
 public final class PaketDirekt {
     private static final Logger LOG = LogUtils.getLogger();
@@ -41,7 +41,7 @@ public final class PaketDirekt {
     private static volatile boolean aus;
     private static final Hoerer HOERER = new Hoerer();
 
-    /** Je Netzwerk-Thread: Wurde das Paket eingereiht, und in welcher Phase war der Empfänger, bevor er es bearbeitete? */
+    /** Per network thread: was the packet enqueued, and in which phase was the listener before it processed it? */
     private static final class Zustand {
         Packet<?> eingereiht;
         ConnectionProtocol protokoll;
@@ -49,7 +49,7 @@ public final class PaketDirekt {
 
     private static final ThreadLocal<Zustand> ZUSTAND = ThreadLocal.withInitial(Zustand::new);
 
-    /** Wohin die eigenen Einträge gehen. Im Spiel immer die Warteschlange des Haupt-Threads; nur Tests ersetzen das. */
+    /** Where the own entries go. In the game always the main thread's queue; only tests replace this. */
     @FunctionalInterface
     interface Warteschlange {
         void einreihen(Aufgabe aufgabe);
@@ -63,12 +63,12 @@ public final class PaketDirekt {
     private PaketDirekt() {
     }
 
-    /** Ob der aufrufende Thread der Haupt-Thread ist (der Thread, der die Warteschlange abarbeitet). */
+    /** Whether the calling thread is the main thread (the thread that works through the queue). */
     static boolean imHauptThread() {
         return hauptThread.getAsBoolean();
     }
 
-    /** Nur für Tests: ersetzt Warteschlange und Thread-Prüfung (null = wieder die des Spiels). */
+    /** For tests only: replaces queue and thread check (null = the game's ones again). */
     static void ersetzenFuerTests(Warteschlange neueWarteschlange, BooleanSupplier neuerHauptThread) {
         warteschlange = neueWarteschlange != null ? neueWarteschlange
                 : aufgabe -> Minecraft.getInstance().packetProcessor().scheduleIfPossible(HOERER, aufgabe);
@@ -76,7 +76,7 @@ public final class PaketDirekt {
                 : () -> Minecraft.getInstance().packetProcessor().isSameThread();
     }
 
-    /** Netzwerk-Thread, Beginn von {@code Connection.channelRead0}: merkt die Phase des Empfängers vor der Bearbeitung. */
+    /** Network thread, start of {@code Connection.channelRead0}: records the phase of the listener before processing. */
     public static void beginn(PacketListener empfaenger) {
         try {
             Zustand z = ZUSTAND.get();
@@ -87,7 +87,7 @@ public final class PaketDirekt {
         }
     }
 
-    /** Netzwerk-Thread, Beginn von {@code PacketProcessor.scheduleIfPossible}: Das Spiel reiht dieses Paket ein. */
+    /** Network thread, start of {@code PacketProcessor.scheduleIfPossible}: the game is enqueuing this packet. */
     public static void eingereiht(Packet<?> paket) {
         try {
             ZUSTAND.get().eingereiht = paket;
@@ -97,8 +97,8 @@ public final class PaketDirekt {
     }
 
     /**
-     * Netzwerk-Thread, Ende von {@code Connection.channelRead0}: Hat das Spiel das Paket nicht eingereiht, hat es das Paket
-     * schon bearbeitet, und es kommt als eigener Eintrag in die Warteschlange.
+     * Network thread, end of {@code Connection.channelRead0}: if the game has not enqueued the packet, it has already processed
+     * the packet, and it goes into the queue as its own entry.
      */
     public static void ende(Packet<?> paket) {
         try {
@@ -117,8 +117,8 @@ public final class PaketDirekt {
     }
 
     /**
-     * Reiht ein Paket als eigenen Eintrag in die Warteschlange des Haupt-Threads ein (von jedem Thread aus). Wirft nie.
-     * Auch für ausgehende Pakete, die nicht der Haupt-Thread sendet (zum Beispiel der Verbindungsaufbau).
+     * Puts a packet as its own entry into the main thread's queue (from any thread). Never throws.
+     * Also for outgoing packets that are not sent by the main thread (for example the connection setup).
      */
     static void einreihen(Packet<?> paket, PaketRichtung richtung, ConnectionProtocol protokoll) {
         try {
@@ -127,45 +127,45 @@ public final class PaketDirekt {
             }
             warteschlange.einreihen(new Aufgabe(paket, richtung, protokoll));
         } catch (RejectedExecutionException e) {
-            // Das Spiel fährt herunter: nichts mehr zu melden
+            // The game is shutting down: nothing left to report
         } catch (Throwable t) {
             fehler(t);
         }
     }
 
-    /** Zählt einen Fehler dieses Wegs (von jedem Thread aus); ab {@value #MAX_FEHLER} wird er abgeschaltet. */
+    /** Counts an error of this path (from any thread); after {@value #MAX_FEHLER} it is switched off. */
     static void fehler(Throwable t) {
         int n = FEHLER.incrementAndGet();
         if (n <= 3) {
-            LOG.error("ShokiMod Pakete: Fehler im Direktweg (das Spiel bearbeitet das Paket unverändert weiter), Fehler {}", n, t);
+            LOG.error("ShokiMod Pakete: error in the direct path (the game continues to process the packet unchanged), error {}", n, t);
         }
         if (n >= MAX_FEHLER && !aus) {
             aus = true;
-            LOG.error("ShokiMod Pakete: Direktweg nach {} Fehlern abgeschaltet; eingehende Pakete des Haupt-Threads und der Bus laufen weiter", n);
+            LOG.error("ShokiMod Pakete: direct path switched off after {} errors; incoming packets of the main thread and the bus keep running", n);
         }
     }
 
-    /** Ob dieser Weg wegen Fehlern abgeschaltet wurde. */
+    /** Whether this path has been switched off because of errors. */
     public static boolean abgeschaltet() {
         return aus;
     }
 
-    /** Anzahl bisheriger Fehler dieses Wegs. */
+    /** Number of errors of this path so far. */
     public static int fehlerAnzahl() {
         return FEHLER.get();
     }
 
-    /** Nur für Tests. */
+    /** For tests only. */
     static void zuruecksetzenFuerTests() {
         aus = false;
         FEHLER.set(0);
     }
 
-    // ------------------------------------------------------------------ der eigene Warteschlangeneintrag
+    // ------------------------------------------------------------------ the own queue entry
 
     /**
-     * Der Empfänger des eigenen Eintrags. Tut nichts außer: nie einen Fehler weitergeben. (Vanilla wirft sonst bei einer
-     * Ausnahme im Handler einen Absturzbericht.)
+     * The listener of the own entry. Does nothing except: never pass on an error. (Otherwise vanilla throws a crash report
+     * on an exception in the handler.)
      */
     public static final class Hoerer implements PacketListener {
         @Override
@@ -190,11 +190,11 @@ public final class PaketDirekt {
         @SuppressWarnings("rawtypes")
         @Override
         public void onPacketError(Packet paket, Exception ausnahme) {
-            PaketDirekt.fehler(ausnahme); // verschlucken statt einen Absturzbericht zu erzeugen
+            PaketDirekt.fehler(ausnahme); // swallow instead of producing a crash report
         }
     }
 
-    /** Der eigene Eintrag: trägt ein bereits bearbeitetes oder ausgehendes Paket zum Bus. */
+    /** The own entry: carries an already processed or outgoing packet to the bus. */
     public static final class Aufgabe implements Packet<Hoerer> {
         private static final PacketType<Aufgabe> TYP =
                 new PacketType<>(PacketFlow.CLIENTBOUND, Identifier.fromNamespaceAndPath("shokimod", "verkehr_direkt"));
@@ -219,7 +219,7 @@ public final class PaketDirekt {
             try {
                 PaketAbgriff.direkt(this.paket, this.richtung, this.protokoll);
             } catch (Throwable t) {
-                fehler(t); // nie weiterwerfen
+                fehler(t); // never rethrow
             }
         }
     }

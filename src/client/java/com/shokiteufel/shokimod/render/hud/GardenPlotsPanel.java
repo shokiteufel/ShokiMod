@@ -12,24 +12,24 @@ import java.util.Set;
 import java.util.function.IntFunction;
 
 /**
- * Die Karte der Plots als Raster quadratischer Felder - wie das Fenster "Configure Plots" (Wunsch des Users, 28.11.: "soll eher wie das Fenster aussehen").
+ * The map of the plots as a grid of square cells - like the window "Configure Plots" (user request, 28.11.: "should rather look like the window").
  *
- * <p>Fünf mal fünf Felder, in der Anordnung der Plots ({@link PlotGrid#MAP}), das Feld wie ein Platz im Inventar: dunkler Grund mit Rand. In jedem Feld das Symbol, das man
- * dem Plot im Fenster Configure Plots gegeben hat ({@code PlotIcons}); ist keines bekannt, steht die zweistellige Nummer darin. Der Zustand zeigt sich am Rahmen innen im Feld:
- * befallen rot, der Plot, auf dem man steht, grün, beides rot aussen und grün innen - und am Grund (leicht rot, leicht grün). Der Rahmen liegt außerhalb des Symbols (das Feld
- * ist 22 Punkte groß, das Symbol 16), denn alles, was nach einem Gegenstandsbild gezeichnet wird, kann darunter verschwinden. Bei offenem Inventar hellt das Feld unter dem Zeiger
- * auf, und unter dem Raster steht seine Nummer; ein Klick darauf schickt {@code /plottp} (siehe {@link GardenPlotsHud}).
+ * <p>Five by five cells, in the arrangement of the plots ({@link PlotGrid#MAP}), each cell like a slot in the inventory: dark ground with an edge. In each cell the icon that was
+ * given to the plot in the window Configure Plots ({@code PlotIcons}); if none is known, the two-digit number is in it. The state shows on the frame inside the cell:
+ * infested red, the plot you are standing on green, both red outside and green inside - and on the ground (slightly red, slightly green). The frame lies outside the icon (the cell
+ * is 22 pixels in size, the icon 16), because everything drawn after an item image can disappear underneath it. With the inventory open, the cell under the pointer lights
+ * up, and below the grid is its number; a click on it sends {@code /plottp} (see {@link GardenPlotsHud}).
  *
- * <p>Ein Kasten des HUD-Editors wie die anderen: Er erbt von {@link HudPanel} und misst und zeichnet sich selbst. Höhe und Breite hängen nur von der Schrift der Überschrift ab
- * und ändern sich nicht mit dem Inhalt - sonst würde der Kasten beim Zeigen auf ein Feld springen. Gebaut wird der Kasten wie die anderen höchstens viermal je Sekunde
- * (SafariHud); alles, was vom Inhalt abhängt - die Zahlen, die Rahmen, der Grund je Plot -, entsteht dabei einmal, und die Schriftbreiten werden einmal je Schrift gemessen. Im
- * Bild wird nur gelesen und gezeichnet.
+ * <p>A panel of the HUD editor like the others: it extends {@link HudPanel} and measures and draws itself. Height and width depend only on the font of the headline
+ * and do not change with the content - otherwise the panel would jump when pointing at a cell. The panel is built like the others at most four times per second
+ * (SafariHud); everything that depends on the content - the numbers, the frames, the ground per plot - is created once in the process, and the text widths are measured once per font. In the
+ * frame there is only reading and drawing.
  */
 final class GardenPlotsPanel extends HudPanel {
 
-    /** Kantenlänge eines Felds: 16 Punkte Symbol und zwei Rahmen von je einem Punkt rundherum, dazu der Rand */
+    /** Edge length of a cell: 16 pixels of icon and two frames of one pixel each all around, plus the edge */
     static final int CELL = 22;
-    /** Das ganze Raster */
+    /** The whole grid */
     static final int GRID = CELL * PlotGrid.SIZE;
     private static final int PAD = HudPanel.padding();
     private static final int LINE = 10;
@@ -37,7 +37,7 @@ final class GardenPlotsPanel extends HudPanel {
     static final String TITLE = "Garden Plots";
     private static final int PLOTS = PlotGrid.SIZE * PlotGrid.SIZE;
 
-    /** Wo im Feld das Symbol sitzt: der Rand, ein Punkt, und zwei Rahmen von je einem Punkt */
+    /** Where in the cell the icon sits: the edge, one pixel, and two frames of one pixel each */
     private static final int ICON_OFFSET = 3;
 
     private static final int PANEL_BACKGROUND = 0xFF101010;
@@ -52,28 +52,28 @@ final class GardenPlotsPanel extends HudPanel {
     private final boolean anyIcon;
     private final IntFunction<ItemStack> icons;
 
-    /** Je Plot (0 = Scheune), einmal beim Bau: die Nummer in der Farbe des Zustands, die beiden Rahmen und der Grund */
+    /** Per plot (0 = barn), once when building: the number in the color of the state, the two frames and the ground */
     private final String[] numberText = new String[PLOTS];
     private final int[] frameOuter = new int[PLOTS];
     private final int[] frameInner = new int[PLOTS];
     private final int[] background = new int[PLOTS];
-    /** Das Symbol je Plot, einmal beim Bau gefragt (null: keines bekannt) */
+    /** The icon per plot, queried once when building (null: none known) */
     private final ItemStack[] icon = new ItemStack[PLOTS];
 
-    /** Einmal je Schrift gemessen: die Breite der Überschrift und die der Nummern */
+    /** Measured once per font: the width of the headline and that of the numbers */
     private Font measuredFont = null;
     private int titleWidth = 0;
     private final int[] numberWidth = new int[PLOTS];
 
-    /** Die Zeile unter dem Raster für den Plot unter dem Zeiger: nur neu, wenn der Zeiger auf einen anderen Plot kommt */
+    /** The line below the grid for the plot under the pointer: only new when the pointer moves to another plot */
     private int captionFor = Integer.MIN_VALUE;
     private String captionText = "";
 
     /**
-     * @param infested die befallenen Plots
-     * @param current  der Plot, auf dem man steht, oder -1
-     * @param icons    das Symbol eines Plots (null oder leer: keines bekannt); wird beim Bau einmal je Plot gefragt
-     * @param anyIcon  ob irgendein Symbol bekannt ist (sonst steht unter dem Raster, wie man sie holt)
+     * @param infested the infested plots
+     * @param current  the plot you are standing on, or -1
+     * @param icons    the icon of a plot (null or empty: none known); queried once per plot when building
+     * @param anyIcon  whether any icon is known (otherwise it says below the grid how to get them)
      */
     GardenPlotsPanel(Set<Integer> infested, int current, IntFunction<ItemStack> icons, boolean anyIcon) {
         this.infested = infested == null ? Set.of() : infested;
@@ -96,7 +96,7 @@ final class GardenPlotsPanel extends HudPanel {
         return infested.size();
     }
 
-    /** Die Schriftbreiten einmal je Schrift messen - nicht in jedem Bild */
+    /** Measure the text widths once per font - not every frame */
     private void measure(Font font) {
         if (font == measuredFont) return;
         measuredFont = font;
@@ -104,7 +104,7 @@ final class GardenPlotsPanel extends HudPanel {
         for (int plot = 0; plot < PLOTS; plot++) numberWidth[plot] = font.width(numberText[plot]);
     }
 
-    // ------------------------------------------------------------------ Maß
+    // ------------------------------------------------------------------ Dimensions
 
     static int widthFor(int titleWidth) {
         return Math.max(GRID, titleWidth) + PAD * 2;
@@ -118,7 +118,7 @@ final class GardenPlotsPanel extends HudPanel {
         return PAD + LINE + GAP;
     }
 
-    /** Die linke Kante des Rasters im Kasten: mittig, falls die Überschrift breiter sein sollte als das Raster */
+    /** The left edge of the grid inside the panel: centered, in case the headline should be wider than the grid */
     static int gridLeft(int titleWidth) {
         return PAD + (Math.max(GRID, titleWidth) - GRID) / 2;
     }
@@ -139,14 +139,14 @@ final class GardenPlotsPanel extends HudPanel {
         return heightFor();
     }
 
-    // ------------------------------------------------------------------ Klick und Zeiger
+    // ------------------------------------------------------------------ Click and pointer
 
     /**
-     * Rein: Der Plot unter einem Punkt des Kastens, oder -1 außerhalb des Rasters. Die Felder liegen ohne Lücke nebeneinander.
+     * Pure: the plot under a point of the panel, or -1 outside the grid. The cells lie next to each other without gaps.
      *
-     * @param localX    der Abstand vom linken Rand des Kastens, in seinen Massen (ohne die Skalierung)
-     * @param localY    der Abstand von seiner Oberkante
-     * @param gridLeft  die linke Kante des Rasters im Kasten ({@link #gridLeft})
+     * @param localX    the distance from the left edge of the panel, in its dimensions (without the scaling)
+     * @param localY    the distance from its top edge
+     * @param gridLeft  the left edge of the grid inside the panel ({@link #gridLeft})
      */
     static int plotAt(double localX, double localY, int gridLeft) {
         double x = localX - gridLeft;
@@ -158,13 +158,13 @@ final class GardenPlotsPanel extends HudPanel {
         return PlotGrid.plotInCell(row, column);
     }
 
-    /** Der Plot unter einem Punkt des Kastens (mit der Schrift der Überschrift für die Lage des Rasters), oder -1 */
+    /** The plot under a point of the panel (with the font of the headline for the position of the grid), or -1 */
     int plotAt(Font font, double localX, double localY) {
         measure(font);
         return plotAt(localX, localY, gridLeft(titleWidth));
     }
 
-    /** Der Plot unter dem Zeiger - nur bei offenem Inventar, denn nur dort gilt ein Klick; sonst -1 */
+    /** The plot under the pointer - only with the inventory open, because only there a click counts; otherwise -1 */
     private int hoveredPlot(Font font) {
         if (!NearbyOverlay.interactive() || HudEditorScreen.isOpen()) return -1;
         Minecraft client = Minecraft.getInstance();
@@ -177,11 +177,11 @@ final class GardenPlotsPanel extends HudPanel {
         return plotAt(font, (mouseX - SafariHud.originX(panel)) / scale, (mouseY - SafariHud.originY(panel)) / scale);
     }
 
-    // ------------------------------------------------------------------ Zustand
+    // ------------------------------------------------------------------ State
 
     /**
-     * Rein: Die beiden Rahmen eines Felds, aussen und innen (0: keiner). Befallen rot, hier grün; beides: rot aussen, grün innen - so bleibt auch der Plot, auf dem man
-     * steht und der befallen ist, als beides zu erkennen.
+     * Pure: the two frames of a cell, outer and inner (0: none). Infested red, here green; both: red outside, green inside - this way the plot you are
+     * standing on that is also infested can still be recognized as both.
      */
     static int[] frame(boolean infested, boolean here) {
         if (infested && here) return new int[] {HudColours.RED, HudColours.GREEN};
@@ -190,7 +190,7 @@ final class GardenPlotsPanel extends HudPanel {
         return new int[] {0, 0};
     }
 
-    /** Rein: Der Grund eines Felds: unter dem Zeiger hell, sonst nach Zustand getönt (befallen vor hier) */
+    /** Pure: the ground of a cell: light under the pointer, otherwise tinted by state (infested before here) */
     static int background(boolean hovered, boolean infested, boolean here) {
         if (hovered) return SLOT_HOVER;
         if (infested) return SLOT_INFESTED;
@@ -199,13 +199,13 @@ final class GardenPlotsPanel extends HudPanel {
     }
 
     /**
-     * Rein: Die Zeile unter dem Raster. Zeigt man auf ein Feld, steht seine Nummer da (die Scheune als "Barn", ein befallener Plot mit "infested"); sonst, wenn Plots befallen
-     * sind, wie viele; sonst - solange noch kein Symbol bekannt ist - der Hinweis, wie man die Symbole holt; sonst nichts.
+     * Pure: the line below the grid. When pointing at a cell, its number is shown (the barn as "Barn", an infested plot with "infested"); otherwise, if plots are
+     * infested, how many; otherwise - as long as no icon is known yet - the hint on how to get the icons; otherwise nothing.
      *
-     * @param hovered         der Plot unter dem Zeiger, oder -1
-     * @param hoveredInfested ob dieser Plot befallen ist
-     * @param infestedCount   wie viele Plots befallen sind
-     * @param anyIcon         ob irgendein Symbol bekannt ist
+     * @param hovered         the plot under the pointer, or -1
+     * @param hoveredInfested whether this plot is infested
+     * @param infestedCount   how many plots are infested
+     * @param anyIcon         whether any icon is known
      */
     static String caption(int hovered, boolean hoveredInfested, int infestedCount, boolean anyIcon) {
         if (hovered >= 0) {
@@ -216,9 +216,9 @@ final class GardenPlotsPanel extends HudPanel {
         return "";
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
-    /** Deckkraft nur auf den Grund des Kastens, wie bei den anderen Kästen (die Schrift bleibt voll deckend) */
+    /** Opacity only on the ground of the panel, as with the other panels (the text stays fully opaque) */
     private static int withAlpha(int colour, float alpha) {
         int a = Math.round(((colour >>> 24) & 0xFF) * Math.clamp(alpha, 0f, 1f));
         return (a << 24) | (colour & 0xFFFFFF);
@@ -258,11 +258,11 @@ final class GardenPlotsPanel extends HudPanel {
             graphics.fakeItem(stack, x + ICON_OFFSET, y + ICON_OFFSET);
             return;
         }
-        // Kein Symbol bekannt: die Nummer in der Farbe des Zustands (wie die Karte vorher, als Text)
+        // No icon known: the number in the color of the state (like the map before, as text)
         graphics.text(font, numberText[plot], x + (CELL - numberWidth[plot]) / 2, y + (CELL - font.lineHeight) / 2 + 1, HudColours.WHITE, true);
     }
 
-    /** Ein Rahmen von einem Punkt Stärke: ein Quadrat der Kantenlänge {@code size}, dessen Rand gezeichnet wird */
+    /** A frame one pixel thick: a square of edge length {@code size} whose edge is drawn */
     private static void ring(GuiGraphicsExtractor graphics, int x, int y, int size, int colour) {
         graphics.fill(x, y, x + size, y + 1, colour);
         graphics.fill(x, y + size - 1, x + size, y + size, colour);

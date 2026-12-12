@@ -13,10 +13,10 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Einblendung oben rechts, wahlweise mit Item als Symbol.
+ * Overlay at the top right, optionally with an item as icon.
  *
- * Aufbau nach Skyblockers BasicToast (LGPL-3.0), aber ohne eigene Textur:
- * der Hintergrund wird gefüllt gezeichnet, damit keine Ressourcendatei nötig ist.
+ * Structure based on Skyblocker's BasicToast (LGPL-3.0), but without its own texture:
+ * the background is drawn filled, so that no resource file is needed.
  */
 public class ShokiModToast implements Toast {
 

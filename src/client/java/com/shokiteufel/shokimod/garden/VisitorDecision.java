@@ -8,24 +8,24 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * "Visitor Reward Warning": ob ein Knopf im Besucherfenster gesperrt wird.
+ * "Visitor Reward Warning": whether a button in the visitor window gets blocked.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi.blockReason}, {@code VisitorRewardWarning}). Von dort stammt die Regel, Punkt für Punkt und in dieser
- * Reihenfolge, der erste Treffer gewinnt:
+ * Source of the idea: SkyHanni (LGPL-2.1, {@code VisitorApi.blockReason}, {@code VisitorRewardWarning}). The rule comes from there, point by point and in this
+ * order, the first match wins:
  * <ol>
- * <li>"Block Refusing Reward" und eine der gewählten Belohnungen steht im Angebot: Ablehnen gesperrt.</li>
- * <li>"Block Refusing New Visitors" und man hat mit ihm noch nie ein Angebot erfüllt ("Offers Accepted: 0"; nicht in einem Bingo-Profil): Ablehnen gesperrt.</li>
- * <li>"Block Refusing Copper" und der Preis je Copper liegt bei oder unter "Coins per Copper": Ablehnen gesperrt (billiges Copper).</li>
- * <li>"Block Accepting Copper" und der Preis je Copper liegt über "Coins per Copper": Annehmen gesperrt (teures Copper).</li>
- * <li>"Block Refusing Low Loss" und der Verlust (Preis der Gegenstände minus Wert des Copper) liegt bei oder unter "Acceptable Coin Loss": Ablehnen gesperrt.</li>
- * <li>"Block Accepting High Loss" und der Verlust liegt darüber: Annehmen gesperrt.</li>
+ * <li>"Block Refusing Reward" and one of the chosen rewards is in the offer: refusing blocked.</li>
+ * <li>"Block Refusing New Visitors" and you have never completed an offer with them ("Offers Accepted: 0"; not in a Bingo profile): refusing blocked.</li>
+ * <li>"Block Refusing Copper" and the price per Copper is at or below "Coins per Copper": refusing blocked (cheap Copper).</li>
+ * <li>"Block Accepting Copper" and the price per Copper is above "Coins per Copper": accepting blocked (expensive Copper).</li>
+ * <li>"Block Refusing Low Loss" and the loss (price of the items minus value of the Copper) is at or below "Acceptable Coin Loss": refusing blocked.</li>
+ * <li>"Block Accepting High Loss" and the loss is above it: accepting blocked.</li>
  * </ol>
- * Die Umsetzung ist eigene Arbeit: Java, alles hier ist rein (ohne Spielzustand), die Regeln kommen als {@link Rules} aus der Einstellung. Anders als bei SkyHanni, wo
- * ein Angebot ohne Copper-Zeile einen Fehler wirft, zählen die Punkte drei bis sechs dann einfach nicht.
+ * The implementation is our own work: Java, everything here is pure (no game state), the rules come from the settings as {@link Rules}. Unlike SkyHanni, where
+ * an offer without a Copper line throws an error, points three to six then simply do not count.
  */
 public final class VisitorDecision {
 
-    /** Warum ein Knopf gesperrt ist, mit dem Text für den Spieler und der Seite, die es trifft */
+    /** Why a button is blocked, with the text for the player and the side it affects */
     public enum BlockReason {
         NEVER_ACCEPTED("Never accepted", true),
         RARE_REWARD("Rare visitor reward found", true),
@@ -46,17 +46,17 @@ public final class VisitorDecision {
             return description;
         }
 
-        /** Wahr: gesperrt ist das Ablehnen. Falsch: gesperrt ist das Annehmen */
+        /** True: refusing is what is blocked. False: accepting is what is blocked */
         public boolean blockRefusing() {
             return blockRefusing;
         }
     }
 
-    /** Welcher Knopf des Fensters gemeint ist */
+    /** Which button of the window is meant */
     public enum Button {
         ACCEPT, REFUSE, OTHER;
 
-        /** Der Knopf zu dem Namen, den der Platz trägt (ohne Farbcodes); alles andere ist {@link #OTHER} */
+        /** The button for the name the slot carries (without colour codes); everything else is {@link #OTHER} */
         public static Button of(String plainName) {
             if (plainName == null) return OTHER;
             String name = TextCodes.strip(plainName).trim();
@@ -67,29 +67,29 @@ public final class VisitorDecision {
     }
 
     /**
-     * Die Schalter und Zahlen aus der Einstellung, die die Regel braucht.
+     * The switches and numbers from the settings that the rule needs.
      *
-     * @param bingo ob das Profil ein Bingo-Profil ist (dort gilt "Block Refusing New Visitors" nicht); die Mod kennt es nicht und übergibt falsch
+     * @param bingo whether the profile is a Bingo profile ("Block Refusing New Visitors" does not apply there); the mod does not know this and passes false
      */
     public record Rules(boolean preventRefusing, boolean preventRefusingNew, boolean preventRefusingCopper, boolean preventAcceptingCopper,
                         boolean preventRefusingLowLoss, boolean preventAcceptingHighLoss, int coinsPerCopper, int lossThreshold, boolean bingo) {
 
-        /** Ist überhaupt eine Sperre eingeschaltet? */
+        /** Is any block switched on at all? */
         public boolean any() {
             return preventRefusing || preventRefusingNew || preventRefusingCopper || preventAcceptingCopper || preventRefusingLowLoss || preventAcceptingHighLoss;
         }
     }
 
     /**
-     * Was über ein Angebot bekannt ist.
+     * What is known about an offer.
      *
-     * @param hasWarnedReward  steht eine der gewählten Belohnungen im Angebot?
-     * @param offersAccepted   wie viele Angebote man ihm schon erfüllt hat, oder -1, wenn das nicht bekannt ist
-     * @param hasCopper        nannte die Beschreibung Copper und sind die Preise der verlangten Gegenstände und der Wert des Copper bekannt (sonst gibt es keinen
-     *                         Preis je Copper und keinen Verlust, auf den man sich verlassen könnte)
-     * @param pricePerCopper   Coins je Copper
-     * @param totalPrice       der Preis der verlangten Gegenstände abzüglich der Belohnungen, nie unter null
-     * @param totalReward      der Wert des Copper in Coins
+     * @param hasWarnedReward  is one of the chosen rewards in the offer?
+     * @param offersAccepted   how many offers you have already completed for them, or -1 if that is not known
+     * @param hasCopper        did the description name Copper, and are the prices of the required items and the value of the Copper known (otherwise there is no
+     *                         price per Copper and no loss that one could rely on)
+     * @param pricePerCopper   coins per Copper
+     * @param totalPrice       the price of the required items minus the rewards, never below zero
+     * @param totalReward      the value of the Copper in coins
      */
     public record Facts(boolean hasWarnedReward, int offersAccepted, boolean hasCopper, int pricePerCopper, double totalPrice, double totalReward) {
 
@@ -101,13 +101,13 @@ public final class VisitorDecision {
     private VisitorDecision() {
     }
 
-    /** Die Regeln aus der Einstellung */
+    /** The rules from the settings */
     public static Rules rulesOf(ModConfig.GardenRewardWarningCategory c) {
         return new Rules(c.preventRefusing, c.preventRefusingNew, c.preventRefusingCopper, c.preventAcceptingCopper,
                 c.preventRefusingLowLoss, c.preventAcceptingHighLoss, c.coinsPerCopperPrice, c.coinsLossThreshold, false);
     }
 
-    /** Warum das Angebot einen Knopf sperrt, oder null, wenn es keinen sperrt */
+    /** Why the offer blocks a button, or null if it blocks none */
     public static BlockReason decide(Rules r, Facts f) {
         if (r == null || f == null) return null;
         if (r.preventRefusing() && f.hasWarnedReward()) return BlockReason.RARE_REWARD;
@@ -122,7 +122,7 @@ public final class VisitorDecision {
     }
 
     /**
-     * Wird ein Klick auf diesen Knopf geschluckt? Nur der Knopf, den der Grund trifft, und nur ohne gehaltene Umgehungstaste.
+     * Is a click on this button swallowed? Only the button the reason applies to, and only without the bypass key held.
      */
     public static boolean blocks(BlockReason reason, Button button, boolean bypassHeld) {
         if (reason == null || bypassHeld || button == null || button == Button.OTHER) return false;
@@ -130,9 +130,9 @@ public final class VisitorDecision {
     }
 
     /**
-     * Der Satz für den Spieler: der Grund und, bei den Preisregeln, die Zahl dazu ("Cheap copper (paying 4.5k per)", "Low loss (120k loss)").
+     * The sentence for the player: the reason and, for the price rules, the number that goes with it ("Cheap copper (paying 4.5k per)", "Low loss (120k loss)").
      *
-     * @param format schreibt eine Summe kurz ("12.3k")
+     * @param format writes a sum in short form ("12.3k")
      */
     public static String describe(BlockReason reason, int pricePerCopper, double loss, java.util.function.DoubleFunction<String> format) {
         if (reason == null) return "";
@@ -143,19 +143,19 @@ public final class VisitorDecision {
         };
     }
 
-    /** Der Platz des gesperrten Knopfes im Fenster, oder -1 ohne Grund */
+    /** The slot of the blocked button in the window, or -1 without a reason */
     public static int blockedSlot(BlockReason reason) {
         if (reason == null) return -1;
         return reason.blockRefusing() ? VisitorOffer.REFUSE_SLOT : VisitorOffer.ACCEPT_SLOT;
     }
 
-    /** Der Platz des anderen Knopfes (der bessere Weg): der, der nicht gesperrt ist; -1 ohne Grund */
+    /** The slot of the other button (the better way): the one that is not blocked; -1 without a reason */
     public static int bestSlot(BlockReason reason) {
         if (reason == null) return -1;
         return reason.blockRefusing() ? VisitorOffer.ACCEPT_SLOT : VisitorOffer.REFUSE_SLOT;
     }
 
-    /** Die Belohnungen des Angebots, die der Spieler gewählt hat, in der Reihenfolge der Beschreibung und ohne Doppelte */
+    /** The rewards of the offer that the player has chosen, in the order of the description and without duplicates */
     public static List<VisitorReward> warnedRewards(Collection<String> rewardNames, ModConfig.GardenRewardWarningCategory chosen) {
         List<VisitorReward> out = new ArrayList<>();
         if (rewardNames == null) return out;

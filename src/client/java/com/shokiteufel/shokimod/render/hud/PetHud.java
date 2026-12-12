@@ -11,25 +11,25 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Das aktive Pet: Bild, Name, Stufe und was darüber hinausgeht.
+ * The active pet: image, name, level and whatever goes beyond that.
  *
- * Welche Teile erscheinen, in welcher Reihenfolge und ob neben- oder untereinander,
- * stellt der Baukasten ein (/shoki pet). Die Reihenfolge kommt aus der Einstellung und
- * nicht aus dem Quelltext - wer den Namen vor die Stufe ziehen will, soll das tun
- * können, ohne dass jemand die Mod neu baut.
+ * Which parts appear, in which order and whether side by side or one below the other
+ * is set by the builder (/shoki pet). The order comes from the setting and
+ * not from the source code - whoever wants to move the name before the level should be able
+ * to do so without someone rebuilding the mod.
  *
- * Den Fortschritt kennt nur das Pet-Menü (siehe {@link PetState}); war es noch nie
- * offen, steht hier eben nur, was die Wechselmeldung im Chat hergab. Das Bild wird
- * über das Spielende hinaus gemerkt ({@link PetIcons}).
+ * The progress is only known to the pet menu (see {@link PetState}); if it has never been
+ * open, only what the swap message in chat yielded is shown here. The image is
+ * remembered beyond the end of the game ({@link PetIcons}).
  */
 public final class PetHud {
 
     private static final int LABEL_COLOUR = HudColours.GOLD;
     private static final int VALUE_COLOUR = HudColours.WHITE;
-    /** Der Stern hinter den Überschuss-Stufen, wie ihn die Mods im Spiel setzen */
+    /** The star after the overflow levels, as the mods put it in the game */
     private static final String STAR = "⭐";
 
-    /** Die Teile, aus denen sich der Kasten zusammensetzt */
+    /** The parts the panel is made of */
     public enum Part {
         ICON("Icon"),
         LEVEL("Level"),
@@ -73,7 +73,7 @@ public final class PetHud {
     private PetHud() {
     }
 
-    /** Die Beschriftung vor einem Wert - leer, wenn sie abgeschaltet ist */
+    /** The label in front of a value - empty if it is switched off */
     private static String label(ModConfig.PetHudCategory c, String text) {
         return c.showLabels ? text : "";
     }
@@ -83,10 +83,10 @@ public final class PetHud {
     }
 
     /**
-     * Die Teile in der eingestellten Reihenfolge.
+     * The parts in the configured order.
      *
-     * Was in der Einstellung fehlt, kommt hinten dazu: sonst wäre ein Teil, das eine
-     * spätere Fassung mitbringt, für alle unsichtbar, die schon einmal sortiert haben.
+     * Whatever is missing from the setting is added at the end: otherwise a part that a
+     * later version brings along would be invisible to everyone who has already sorted once.
      */
     public static List<Part> order(ModConfig.PetHudCategory c) {
         List<Part> out = new ArrayList<>();
@@ -96,7 +96,7 @@ public final class PetHud {
                     Part part = Part.valueOf(name);
                     if (!out.contains(part)) out.add(part);
                 } catch (IllegalArgumentException ignored) {
-                    // ein Teil, das es nicht mehr gibt - stillschweigend weglassen
+                    // a part that no longer exists - silently leave it out
                 }
             }
         }
@@ -106,7 +106,7 @@ public final class PetHud {
         return out;
     }
 
-    /** Die Reihenfolge festhalten, wie sie im Baukasten steht */
+    /** Save the order as it stands in the builder */
     public static void saveOrder(ModConfig.PetHudCategory c, List<Part> parts) {
         List<String> names = new ArrayList<>(parts.size());
         for (Part part : parts) names.add(part.name());
@@ -125,14 +125,14 @@ public final class PetHud {
 
         ItemStack bild = icon();
         boolean bildAn = c.showIcon && !bild.isEmpty();
-        // Nebeneinander heißt: alles Geschriebene in eine Zeile, das Bild davor
+        // Side by side means: everything written in one line, the image in front of it
         StringBuilder zeile = c.sameLine ? new StringBuilder() : null;
         boolean bildOffen = bildAn;
 
         for (Part part : order(c)) {
             if (!part.enabled(c)) continue;
             if (part == Part.ICON) {
-                // Auf eigener Zeile - oder untereinander, wo jede Zeile für sich steht
+                // On its own line - or one below the other, where every line stands for itself
                 if (bildOffen && (c.iconPlace == ModConfig.IconPlace.OWN_LINE || !c.sameLine)) {
                     panel.icon(bild, label(c, "Pet:"), "", LABEL_COLOUR, VALUE_COLOUR);
                     bildOffen = false;
@@ -140,7 +140,7 @@ public final class PetHud {
                 continue;
             }
             if (part == Part.PROGRESS) {
-                // Der Balken passt in keine gemeinsame Zeile und steht immer für sich
+                // The bar fits in no shared line and always stands on its own
                 if (zeile != null && zeile.length() > 0) {
                     bildOffen = flush(panel, c, bild, bildOffen, zeile.toString());
                     zeile.setLength(0);
@@ -148,9 +148,9 @@ public final class PetHud {
                 addProgress(panel, c);
                 continue;
             }
-            // Das Pet-Item kann unter dem Pet stehen statt dahinter, und als Bild
-            // statt als Name. Beides zusammen ergibt die Zeile, die SkyblockAddons
-            // zeigt: "Held Item:" und daneben das Bild
+            // The pet item can stand below the pet instead of after it, and as an image
+            // instead of as a name. Both together give the line that SkyblockAddons
+            // shows: "Held Item:" and next to it the image
             if (part == Part.HELD_ITEM && (c.heldItemOwnLine || c.heldItemIcon)
                     && !PetState.heldItem().isEmpty()) {
                 if (zeile != null && zeile.length() > 0) {
@@ -170,7 +170,7 @@ public final class PetHud {
             }
         }
         if (zeile != null && zeile.length() > 0) flush(panel, c, bild, bildOffen, zeile.toString());
-        // Wer alles abschaltet, soll trotzdem sehen, welches Pet draussen ist
+        // Whoever switches everything off should still see which pet is out
         if (panel.isEmpty()) {
             panel.pair(label(c, "Pet:"), PetState.shownName(), LABEL_COLOUR, colour(PetState.rarity()));
         }
@@ -178,15 +178,15 @@ public final class PetHud {
     }
 
     /**
-     * Die gesammelte Zeile in den Kasten schreiben - mit Bild, wenn noch eines aussteht.
+     * Write the collected line into the panel - with image if one is still pending.
      *
-     * @return ob danach noch ein Bild aussteht
+     * @return whether an image is still pending afterwards
      */
     private static boolean flush(HudPanel panel, ModConfig.PetHudCategory c, ItemStack bild,
                                  boolean bildOffen, String text) {
         String vorne = label(c, "Pet:");
         if (bildOffen) {
-            // Hinten heißt: der Text steht links, das Bild rechts davon
+            // At the back means: the text stands on the left, the image to the right of it
             if (c.iconPlace == ModConfig.IconPlace.RIGHT) {
                 panel.icon(bild, vorne.isEmpty() ? text : vorne + " " + text, "",
                            LABEL_COLOUR, colour(PetState.rarity()));
@@ -200,12 +200,12 @@ public final class PetHud {
     }
 
     /**
-     * Das Pet-Item in einer eigenen Zeile - wahlweise als Bild.
+     * The pet item in a line of its own - optionally as an image.
      *
-     * Das Bild kommt nicht aus dem Pet-Menü: Dort steht das Item nur als Zeile in der
-     * Beschreibung, nicht als Feld, das man abgreifen könnte. Gesucht wird es deshalb
-     * über den Namen in der Item-Liste. Findet sich dazu nichts - oder ist das Bild
-     * abgeschaltet -, steht der Name da, und das ist auch kein Verlust.
+     * The image does not come from the pet menu: there the item only appears as a line in the
+     * description, not as a slot that could be grabbed. So it is searched for
+     * by its name in the item list. If nothing is found for it - or the image is
+     * switched off -, the name is shown, and that is no loss either.
      */
     private static void addHeldItem(HudPanel panel, ModConfig.PetHudCategory c) {
         String name = PetState.heldItem();
@@ -215,16 +215,16 @@ public final class PetHud {
         if (c.heldItemIcon) {
             ItemStack stack = heldItemStack(name);
             if (!stack.isEmpty()) {
-                // Kleiner als das Bild des Pets, mittig darunter; auf Wunsch mit dem Namen daneben, bündig mit dem Namen des Pets
+                // Smaller than the image of the pet, centred below it; optionally with the name next to it, flush with the name of the pet
                 panel.subIcon(stack, c.heldItemIconScale, vorne, c.heldItemIconWithName ? name : "", LABEL_COLOUR, VALUE_COLOUR);
                 return;
             }
         }
-        // Bündig mit dem Namen des Pets, nicht am rechten Rand - ShokiTeufel: "das item soll bündig wie der pet name sein"
+        // Flush with the name of the pet, not at the right edge - ShokiTeufel: "the item should be flush like the pet name"
         panel.aligned(vorne, name, LABEL_COLOUR, VALUE_COLOUR);
     }
 
-    /** Das Bild zum Namen des Pet-Items, oder ein leerer Stapel */
+    /** The image for the name of the pet item, or an empty stack */
     private static ItemStack heldItemStack(String name) {
         for (String id : com.shokiteufel.shokimod.util.ItemNames.idsFor(name)) {
             ItemStack stack = com.shokiteufel.shokimod.util.ItemIcons.stackFor(id);
@@ -235,7 +235,7 @@ public final class PetHud {
 
     private static void addProgress(HudPanel panel, ModConfig.PetHudCategory c) {
         double prozent = PetState.percent();
-        // Ein Balken ergibt nur Sinn, solange es noch eine nächste Stufe gibt
+        // A bar only makes sense as long as there is still a next level
         if (PetState.atMaxLevel() || prozent < 0) return;
         panel.bar(String.format(Locale.US, "%.1f%%", prozent),
                 (int) Math.round(prozent * 10), 1000, LABEL_COLOUR, HudColours.GREEN);
@@ -246,14 +246,14 @@ public final class PetHud {
         }
     }
 
-    /** Was ein Teil anzeigt, oder leer wenn es dazu gerade nichts gibt */
+    /** What a part displays, or empty if there is currently nothing for it */
     private static String textOf(Part part) {
         return switch (part) {
             case LEVEL -> PetState.level() > 0 ? "[Lvl " + PetState.level() + "]" : "";
-            // Stufe und Überschuss zusammen: aus 200 und 332 darüber wird 532
-            // Auch bei null Überschuss-Stufen anzeigen, sobald überhaupt Erfahrung
-            // darüber gesammelt wurde: Sonst sieht es aus, als wäre die Rechnung
-            // ausgefallen, dabei reicht die Erfahrung nur noch nicht für eine Stufe
+            // Level and overflow together: 200 and 332 above it become 532
+            // Also display with zero overflow levels as soon as any experience at all
+            // has been collected above it: otherwise it looks as if the calculation had
+            // failed, when the experience is just not enough for a level yet
             case OVERFLOW_LEVEL -> PetState.overflowXp() > 0
                     ? "[" + PetState.combinedLevel() + STAR + "]" : "";
             case NAME -> PetState.shownName();
@@ -272,13 +272,13 @@ public final class PetHud {
         };
     }
 
-    /** Das zuletzt gesehene Bild, sonst das gemerkte aus früheren Sitzungen */
+    /** The last seen image, otherwise the one remembered from earlier sessions */
     private static ItemStack icon() {
         ItemStack aktuell = PetState.icon();
         return aktuell.isEmpty() ? PetIcons.iconFor(PetState.key()) : aktuell;
     }
 
-    /** 23200 liest sich als 23.2k, 1400000 als 1.4M */
+    /** 23200 reads as 23.2k, 1400000 as 1.4M */
     private static String compact(double value) {
         if (value >= 1_000_000_000d) return String.format(Locale.US, "%.1fB", value / 1_000_000_000d);
         if (value >= 1_000_000d) return String.format(Locale.US, "%.1fM", value / 1_000_000d);
@@ -286,7 +286,7 @@ public final class PetHud {
         return String.format(Locale.US, "%.0f", value);
     }
 
-    /** Die Farbe der Seltenheit, wie im Spiel */
+    /** The colour of the rarity, as in the game */
     private static int colour(String rarity) {
         ModConfig.NameColour chosen = cfg().nameColour;
         if (chosen != null && chosen != ModConfig.NameColour.AUTO) rarity = chosen.name();

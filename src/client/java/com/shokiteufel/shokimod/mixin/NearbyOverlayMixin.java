@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Zeichnet den Nearby-Kasten zuletzt, damit er über dem offenen Fenster liegt. */
+/** Draws the Nearby box last, so that it lies over the open window. */
 @Mixin(Screen.class)
 public class NearbyOverlayMixin {
 

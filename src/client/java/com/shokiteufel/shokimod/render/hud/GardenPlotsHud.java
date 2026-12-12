@@ -14,16 +14,16 @@ import net.minecraft.client.gui.screens.Screen;
 import java.util.Set;
 
 /**
- * Der Kasten mit der Karte der Plots (Garden > Garden Plots Widget).
+ * The panel with the map of the plots (Garden > Garden Plots Widget).
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, "Garden Plots Widget"). Was die Karte zeigt und wie sie geklickt wird, regelt {@link PlotGrid}; hier ist der Kasten des
- * HUD-Editors ({@code /shoki hud}) dazu: seit 2.7.12 ein Raster aus quadratischen Feldern wie im Fenster "Configure Plots" ({@link GardenPlotsPanel}), mit den Symbolen, die
- * man den Plots dort gegeben hat ({@link PlotIcons}). Er steht im Garden, im Editor immer (mit ein paar befallenen Plots als Beispiel). Bei offenem Inventar schickt ein Klick
- * auf ein Feld {@code /plottp}.
+ * Origin of the idea: Skyblocker (LGPL-3.0, "Garden Plots Widget"). What the map shows and how it is clicked is governed by {@link PlotGrid}; here is the HUD editor's
+ * ({@code /shoki hud}) panel for it: since 2.7.12 a grid of square cells as in the window "Configure Plots" ({@link GardenPlotsPanel}), with the icons that
+ * were given to the plots there ({@link PlotIcons}). It is there in the Garden, in the editor always (with a few infested plots as an example). With the inventory open, a click
+ * on a cell sends {@code /plottp}.
  */
 public final class GardenPlotsHud {
 
-    /** Welche Plots im HUD-Editor als befallen gezeigt werden, solange man nicht im Garden steht */
+    /** Which plots are shown as infested in the HUD editor while you are not in the Garden */
     static final Set<Integer> SAMPLE_INFESTED = Set.of(4, 12, 18);
 
     private GardenPlotsHud() {
@@ -33,13 +33,13 @@ public final class GardenPlotsHud {
         return ShoppingListText.isGarden(GameState.Server.map);
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.garden.plots.enabled) return false;
         return HudEditorScreen.isOpen() || inGarden();
     }
 
-    /** Auf welchem Plot steht der Spieler, oder -1 */
+    /** Which plot the player is standing on, or -1 */
     static int currentPlot() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return -1;
@@ -52,7 +52,7 @@ public final class GardenPlotsHud {
         return new GardenPlotsPanel(infested, currentPlot(), PlotIcons::of, PlotIcons.anyKnown());
     }
 
-    /** Ein Klick bei offenem Inventar auf ein Feld der Karte: dorthin teleportieren und den Klick schlucken */
+    /** A click with the inventory open on a cell of the map: teleport there and swallow the click */
     public static boolean handleClick(double mouseX, double mouseY) {
         SafariHud.Panel panel = SafariHud.Panel.GARDEN_PLOTS;
         if (HudEditorScreen.isOpen() || !panel.visible() || !panel.showsHere() || !panel.showsNow() || !inGarden()) return false;

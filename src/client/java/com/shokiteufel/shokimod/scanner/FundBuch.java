@@ -5,30 +5,30 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * Das Gegenstück zwischen dem, was der Chat meldet, und dem, was der Paket-Kern als Fund zählt. Keine Minecraft-Typen.
+ * The counterpart between what chat reports and what the packet core counts as a find. No Minecraft types.
  *
- * <p><b>Drop-Zeilen</b> ("RARE DROP! ..."): Steht der Drop im Chat, ist er gefallen. Normalerweise kommt dazu auch das Platz-Update des
- * Inventars, und dann zählt der Fund einmal, mit seiner genauen Kennung. Kommt es nicht (der Server hat es verschluckt, das Inventar war
- * gerade im Umbau), gilt die Chatzeile. Die Zuordnung läuft über Paketnummern, in beiden Reihenfolgen:
+ * <p><b>Drop lines</b> ("RARE DROP! ..."): if the drop is in chat, it has dropped. Normally the inventory's slot update
+ * comes along with it, and then the find counts once, with its exact ID. If it does not come (the server swallowed it, the inventory was
+ * just being rearranged), the chat line applies. The matching runs via packet numbers, in both orders:
  * <ul>
- *   <li>Zeile zuerst: sie wartet {@code fenster} Pakete; kommt in der Zeit ein Fund dieser Ware, ist sie belegt. Sonst wird sie nachgetragen
+ *   <li>Line first: it waits {@code fenster} packets; if a find of these goods comes within that time, it is confirmed. Otherwise it is added
  *       ({@link #takt}).</li>
- *   <li>Fund zuerst: er merkt sich, dass noch keine Zeile ihn belegt hat; die Zeile findet ihn im Rückblick von {@code fenster} Paketen.</li>
- *   <li>Fund nach dem Nachtragen: er ist schon gebucht und zählt nicht noch einmal ({@link #fund} gibt weniger zurück). Der Abstand
- *       zeigt, dass das Fenster zu klein war, und das Fenster wächst auf diesen Abstand (wie das Klick-Fenster des Kerns).</li>
+ *   <li>Find first: it remembers that no line has confirmed it yet; the line finds it looking back {@code fenster} packets.</li>
+ *   <li>Find after the line was added: it is already booked and does not count again ({@link #fund} returns less). The gap
+ *       shows that the window was too small, and the window grows to this gap (like the core's click window).</li>
  * </ul>
  *
- * <p>Der Abstand zwischen Chatzeile und Platz-Update ist an den Mitschnitten noch nicht gemessen (kein Mitschnitt enthält eine Drop-Zeile).
- * Die Startwerte sind die größten gemessenen Server-Abstände ({@code Kern.TOD_FENSTER_STANDARD} und {@code Kern.KLICK_FENSTER_STANDARD});
- * jede Paarung und jede Nachtragung steht im Protokoll, damit der erste Mitschnitt mit einer Drop-Zeile die Zahl liefert.
+ * <p>The gap between chat line and slot update has not yet been measured on the recordings (no recording contains a drop line).
+ * The initial values are the largest measured server gaps ({@code Kern.TOD_FENSTER_STANDARD} and {@code Kern.KLICK_FENSTER_STANDARD});
+ * every pairing and every addition is in the log, so that the first recording with a drop line delivers the number.
  *
- * <p><b>Stash</b>: "You have successfully transferred your items from this stash to your sacks!" schüttet den Stash in die Säcke; die
- * nächste Sack-Meldung gehört dem Stash. Welche Meldung das ist, sagt die Meldung selbst: Sie fasst die letzten {@code N} Sekunden
- * zusammen, und gehört dem Stash, wenn die Stash-Zeile in diesem Zeitraum liegt.
+ * <p><b>Stash</b>: "You have successfully transferred your items from this stash to your sacks!" empties the stash into the sacks; the
+ * next sack message belongs to the stash. Which message that is, the message itself says: it summarizes the last {@code N} seconds,
+ * and belongs to the stash if the stash line lies within this period.
  */
 public final class FundBuch {
 
-    /** Eine Drop-Zeile, die nachgetragen werden muss, weil das Inventar sie nicht belegt hat. */
+    /** A drop line that has to be added because the inventory did not confirm it. */
     public record Rettung(List<String> ids, int menge, long zeilenNr) {
     }
 
@@ -36,7 +36,7 @@ public final class FundBuch {
         final List<String> ids;
         int menge;
         final long nr;
-        /** Uhr des Pakets (nanoTime), oder 0, wenn keine bekannt ist (dann gilt nur das Paketfenster) */
+        /** Clock of the packet (nanoTime), or 0 if none is known (then only the packet window applies) */
         final long nanos;
 
         Posten(List<String> ids, int menge, long nr, long nanos) {
@@ -48,13 +48,13 @@ public final class FundBuch {
     }
 
     /**
-     * Wie lange Zeile und Platz-Update in Zeit höchstens auseinanderliegen dürfen: Es gilt, was weiter reicht - Pakete oder diese Zeit.
+     * How far apart in time line and slot update may be at most: whatever reaches further applies - packets or this time.
      *
-     * Die Pakete allein reichten in dichten Kämpfen nicht: Im Slayer laufen bis zu 500 Pakete je Sekunde, und der Inventar-Zugang der Beute lag
-     * 566 Pakete (eine Sekunde) vor der Zeile "CRAZY RARE DROP! (Severed Hand)" - das Fenster war 84 Pakete weit, der Zugang schon vergessen, die
-     * Zeile wartete vergeblich und wurde nachgetragen: dieselbe Beute zweimal im Tracker (User 20.11.; ebenso Foul Flesh x3, in jedem Fall ein bis
-     * zwei Sekunden Abstand). Gleiches gilt für die Wartezeit einer Zeile, deren Update erst nach dem Paketfenster kommt. Wie beim Klick-Fenster des
-     * Kerns ({@code Kern.KLICK_FENSTER_NANOS}): Ohne Uhr (Tests, ältere Aufrufe) gilt nur das Paketfenster.
+     * The packets alone were not enough in dense fights: in Slayer up to 500 packets per second run, and the inventory addition of the loot was
+     * 566 packets (one second) before the line "CRAZY RARE DROP! (Severed Hand)" - the window was 84 packets wide, the addition already forgotten, the
+     * line waited in vain and was added: the same loot twice in the tracker (user 20.11.; likewise Foul Flesh x3, in each case a gap of one to
+     * two seconds). The same applies to the waiting time of a line whose update only comes after the packet window. As with the core's click window
+     * ({@code Kern.KLICK_FENSTER_NANOS}): without a clock (tests, older calls) only the packet window applies.
      */
     public static final long ZEIT_FENSTER_NANOS = 3_000_000_000L;
 
@@ -68,8 +68,8 @@ public final class FundBuch {
     private long stashNanos;
 
     /**
-     * @param fenster so viele Pakete darf zwischen Drop-Zeile und Platz-Update liegen (Startwert, wächst mit jeder verspäteten Paarung)
-     * @param spaet   so lange (in Paketen ab der Zeile) bleibt ein Nachtrag stehen, um ein verspätetes Platz-Update zu erkennen
+     * @param fenster this many packets may lie between drop line and slot update (initial value, grows with every late pairing)
+     * @param spaet   this long (in packets from the line) an added entry is kept, in order to detect a late slot update
      */
     public FundBuch(int fenster, int spaet) {
         this.fenster = fenster;
@@ -80,23 +80,23 @@ public final class FundBuch {
         return fenster;
     }
 
-    // ------------------------------------------------------------------ Drop-Zeilen
+    // ------------------------------------------------------------------ Drop lines
 
     /**
-     * Die Chat-Zeile meldet einen Drop.
+     * The chat line reports a drop.
      *
-     * @param ids   die möglichen Kennungen der Ware
-     * @param menge die gemeldete Menge
-     * @param nr    Paketnummer der Zeile
-     * @return wie viel davon schon ein gezählter Fund belegt hat (0, wenn die Zeile warten muss)
+     * @param ids   the possible IDs of the goods
+     * @param menge the reported amount
+     * @param nr    packet number of the line
+     * @return how much of it an already counted find has confirmed (0 if the line has to wait)
      */
     public int dropZeile(List<String> ids, int menge, long nr) {
         return dropZeile(ids, menge, nr, 0L);
     }
 
     /**
-     * Wie {@link #dropZeile(List, int, long)}, mit der Uhr der Zeile ({@code nanos}, 0 = unbekannt): Ein Fund zählt als Beleg, solange Paketfenster
-     * ODER Zeitfenster ({@link #ZEIT_FENSTER_NANOS}) ihn noch umfassen.
+     * Like {@link #dropZeile(List, int, long)}, with the clock of the line ({@code nanos}, 0 = unknown): a find counts as evidence as long as the packet window
+     * OR the time window ({@link #ZEIT_FENSTER_NANOS}) still covers it.
      */
     public int dropZeile(List<String> ids, int menge, long nr, long nanos) {
         if (ids == null || ids.isEmpty() || menge <= 0) {
@@ -122,24 +122,24 @@ public final class FundBuch {
     }
 
     /**
-     * Der Kern hat einen Fund gezählt.
+     * The core has counted a find.
      *
-     * @return wie viel davon noch zählt: weniger als {@code menge}, wenn ein Nachtrag aus der Chatzeile den Fund schon gebucht hat
+     * @return how much of it still counts: less than {@code menge} if an addition from the chat line has already booked the find
      */
     public int fund(String id, int menge, long nr) {
         return fund(id, menge, nr, 0L);
     }
 
-    /** Wie {@link #fund(String, int, long)}, mit der Uhr des Fundes ({@code nanos}, 0 = unbekannt) */
+    /** Like {@link #fund(String, int, long)}, with the clock of the find ({@code nanos}, 0 = unknown) */
     public int fund(String id, int menge, long nr, long nanos) {
         if (id == null || menge <= 0) {
             return menge;
         }
         verfall(nr, nanos);
         int rest = menge;
-        // 1. Eine wartende Zeile: der Fund belegt sie und zählt normal, mit seiner genauen Kennung
+        // 1. A waiting line: the find confirms it and counts normally, with its exact ID
         rest -= abziehen(offen, id, rest);
-        // 2. Eine schon nachgetragene Zeile: gebucht ist gebucht, der Fund kommt nur spät
+        // 2. An already added line: booked is booked, the find just comes late
         int nachgebucht = 0;
         for (Iterator<Posten> it = nachgetragen.iterator(); it.hasNext() && rest - nachgebucht > 0; ) {
             Posten b = it.next();
@@ -157,7 +157,7 @@ public final class FundBuch {
             }
         }
         rest -= nachgebucht;
-        // 3. Was keine Zeile belegt hat, merkt sich der Rückblick der nächsten Zeile
+        // 3. What no line has confirmed is remembered by the look-back for the next line
         if (rest > 0) {
             unbelegt.add(new Posten(List.of(id), rest, nr, nanos));
         }
@@ -165,21 +165,21 @@ public final class FundBuch {
     }
 
     /**
-     * Schließt die Zeilen, auf deren Platz-Update lange genug vergeblich gewartet wurde.
+     * Closes the lines whose slot update has been awaited in vain for long enough.
      *
-     * @param nr Paketnummer des letzten Pakets
-     * @return die Zeilen, die nachzutragen sind
+     * @param nr packet number of the last packet
+     * @return the lines that have to be added
      */
     public List<Rettung> takt(long nr) {
         return schliessen(nr, 0L, false);
     }
 
-    /** Wie {@link #takt(long)}, mit der Uhr des letzten Ereignisses ({@code nanos}, 0 = unbekannt): Eine Zeile wartet, solange Paket- oder Zeitfenster sie noch umfasst */
+    /** Like {@link #takt(long)}, with the clock of the last event ({@code nanos}, 0 = unknown): a line waits as long as the packet or time window still covers it */
     public List<Rettung> takt(long nr, long nanos) {
         return schliessen(nr, nanos, false);
     }
 
-    /** Beim Verlassen der Welt: alles, was noch wartet, gilt als nicht mehr belegbar. */
+    /** When leaving the world: everything still waiting counts as no longer confirmable. */
     public List<Rettung> alleSchliessen(long nr) {
         List<Rettung> r = schliessen(nr, 0L, true);
         unbelegt.clear();
@@ -205,7 +205,7 @@ public final class FundBuch {
         return out;
     }
 
-    /** Ist die Frist in Zeit abgelaufen? Fehlt eine der beiden Uhren, sagt die Zeit nichts - dann entscheiden allein die Pakete */
+    /** Has the time limit expired? If one of the two clocks is missing, time says nothing - then the packets alone decide */
     private static boolean zeitUm(long vonNanos, long jetztNanos, long fristNanos) {
         if (vonNanos == 0L || jetztNanos == 0L) {
             return true;
@@ -230,45 +230,45 @@ public final class FundBuch {
     }
 
     /**
-     * So lange bleibt ein Nachtrag stehen, um sein verspätetes Platz-Update zu erkennen: mindestens {@code spaet}, und immer doppelt so
-     * lange wie das Fenster. Mit festem {@code spaet} konnte das Fenster nie über {@code spaet} hinauslernen (ein Update später als
-     * {@code spaet} fand seinen Nachtrag nicht mehr und zählte doppelt, jedes Mal). So wächst die Aufbewahrung mit dem Fenster.
+     * This long an added entry is kept in order to detect its late slot update: at least {@code spaet}, and always twice as
+     * long as the window. With a fixed {@code spaet} the window could never learn beyond {@code spaet} (an update later than
+     * {@code spaet} no longer found its added entry and counted double, every time). This way the retention grows with the window.
      */
     private long behalten() {
         return Math.max(spaet, 2L * fenster);
     }
 
     private void verfall(long nr, long nanos) {
-        // Vergessen wird erst, wenn Pakete UND Zeit die Frist überschritten haben
+        // It is only forgotten when packets AND time have exceeded the limit
         unbelegt.removeIf(g -> nr - g.nr > fenster && zeitUm(g.nanos, nanos, ZEIT_FENSTER_NANOS));
         long frist = behalten();
         nachgetragen.removeIf(b -> nr - b.nr > frist && zeitUm(b.nanos, nanos, 2L * ZEIT_FENSTER_NANOS));
     }
 
-    /** Wie viele Zeilen gerade auf ihr Platz-Update warten (Diagnose, Tests). */
+    /** How many lines are currently waiting for their slot update (diagnostics, tests). */
     public int wartend() {
         return offen.size();
     }
 
     // ------------------------------------------------------------------ Stash
 
-    /** Die Zeile "transferred your items from this stash to your sacks" steht im Chat. */
+    /** The line "transferred your items from this stash to your sacks" is in chat. */
     public void stashZeile(long nanos) {
         stashDa = true;
         stashNanos = nanos;
     }
 
     /**
-     * Gehört diese Sack-Meldung dem Stash? Ja, wenn die Stash-Zeile in dem Zeitraum liegt, den die Meldung zusammenfasst.
+     * Does this sack message belong to the stash? Yes, if the stash line lies within the period the message summarizes.
      *
-     * @param nanos       Uhr der Meldung
-     * @param fensterNanos der Zeitraum, den die Meldung nennt ("Last 5s")
+     * @param nanos       clock of the message
+     * @param fensterNanos the period the message names ("Last 5s")
      */
     public boolean stashGehoert(long nanos, long fensterNanos) {
         return stashDa && nanos >= stashNanos && nanos - stashNanos <= fensterNanos;
     }
 
-    /** Beim Verlassen der Welt. */
+    /** When leaving the world. */
     public void leeren() {
         offen.clear();
         unbelegt.clear();

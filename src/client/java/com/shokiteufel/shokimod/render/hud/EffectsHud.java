@@ -6,9 +6,9 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import com.shokiteufel.shokimod.handler.EffectsTracker;
 
 /**
- * Die gemerkten Effekte mit Restzeit, so wie bei SkyHanni "Non-God Pot Effects": Name links,
- * Zeit rechts. Wer aus ist, steht in Rot. Welche Effekte hier stehen, stellt man in
- * /shoki effects ein.
+ * The remembered effects with time left, like SkyHanni's "Non-God Pot Effects": name on the left,
+ * time on the right. Whatever has run out is shown in red. Which effects appear here is set in
+ * /shoki effects.
  */
 public final class EffectsHud {
 
@@ -18,7 +18,7 @@ public final class EffectsHud {
     private EffectsHud() {
     }
 
-    /** Gibt es etwas zu zeigen? Sonst bleibt der Kasten weg und nur der Alarm meldet sich */
+    /** Is there anything to show? Otherwise the panel stays away and only the alert speaks up */
     public static boolean hasRows() {
         for (EffectEntry e : EffectsTracker.entries()) {
             if (e.hud && EffectsTracker.remaining(e) != null && EffectsTracker.showsHere(e)) return true;
@@ -31,7 +31,7 @@ public final class EffectsHud {
         panel.title("Effects", TITLE_COLOUR);
         ModConfig.EffectsCategory cfg = ModConfig.INSTANCE.effects;
         long early = cfg.alertMinutes * 60_000L;
-        // Im HUD-Editor stehen alle, sonst zeigte die Vorschau nichts, sobald jeder Effekt auf eine andere Map gelegt ist
+        // In the HUD editor all are shown, otherwise the preview would show nothing as soon as every effect is assigned to a different map
         boolean editor = HudEditorScreen.isOpen();
 
         boolean any = false;
@@ -52,7 +52,7 @@ public final class EffectsHud {
         return panel;
     }
 
-    /** "1d 2h", "23m 10s", "45s" - die zwei größten Einheiten */
+    /** "1d 2h", "23m 10s", "45s" - the two largest units */
     public static String format(long millis) {
         long s = Math.max(0L, millis / 1000L);
         long d = s / 86_400L;

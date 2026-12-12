@@ -6,34 +6,34 @@ import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket;
 import net.minecraft.util.Util;
 
 /**
- * Bilder je Sekunde, Server-Takt und Antwortzeit.
+ * Frames per second, server tick rate and response time.
  *
- * Zwei der drei Zahlen liegen bereit: Die Bildrate führt Minecraft selbst, die
- * Antwortzeit steht in der Spielerliste. Der Server-Takt steht nirgends - er wird
- * gemessen.
+ * Two of the three numbers are readily available: Minecraft keeps the frame rate itself, the
+ * response time is in the player list. The server tick rate is nowhere - it is
+ * measured.
  *
- * <p><b>Wie der Takt gemessen wird:</b> Der Server schickt seine Uhrzeit alle zwanzig
- * Ticks, also bei vollem Takt einmal je Sekunde. Kommt sie später, läuft der Server
- * langsamer: Aus dem Abstand zwischen zwei Zeitangaben ergibt sich der Takt. Gemittelt
- * wird über die letzten fünf, sonst zappelt die Zahl bei jedem Netzwerk-Schluckauf.
+ * <p><b>How the tick rate is measured:</b> The server sends its time every twenty
+ * ticks, so once a second at full tick rate. If it comes later, the server is running
+ * slower: the tick rate results from the gap between two time updates. It is averaged
+ * over the last five, otherwise the number jitters at every network hiccup.
  */
 public final class PerformanceState {
 
-    /** Der Server schickt seine Uhrzeit alle zwanzig Ticks */
+    /** The server sends its time every twenty ticks */
     private static final int TICKS_PER_UPDATE = 20;
     private static final int SAMPLES = 5;
-    /** Mehr als das ist kein Takt mehr, sondern ein Aussetzer - solche Werte verzerren */
+    /** More than this is no longer a tick rate but a dropout - such values distort */
     private static final long MAX_GAP_MILLIS = 10_000L;
-    /** Ohne frische Zeitangabe ist die Zahl von gestern */
+    /** Without a fresh time update the number is yesterday's */
     private static final long STALE_MILLIS = 15_000L;
 
     private static final double[] samples = new double[SAMPLES];
     private static int filled = 0;
     private static int next = 0;
     private static long lastUpdateAt = 0L;
-    /** Wie oft eine Ping-Anfrage losgeht - öfter braucht es nicht */
+    /** How often a ping request goes out - no need for more often */
     private static final long PING_GAP_MILLIS = 2_000L;
-    /** Gemittelt wird über so viele Antworten - eine einzelne zappelt zu sehr */
+    /** It is averaged over this many responses - a single one jitters too much */
     private static final int PING_SAMPLES = 5;
     private static final long[] pings = new long[PING_SAMPLES];
     private static int pingFilled = 0;
@@ -44,7 +44,7 @@ public final class PerformanceState {
     private PerformanceState() {
     }
 
-    /** Aufgerufen, sobald der Server seine Uhrzeit schickt */
+    /** Called as soon as the server sends its time */
     public static void onTimeUpdate() {
         long now = System.currentTimeMillis();
         long vorher = lastUpdateAt;
@@ -53,14 +53,14 @@ public final class PerformanceState {
 
         long abstand = now - vorher;
         if (abstand <= 0 || abstand > MAX_GAP_MILLIS) return;
-        // Zwanzig Ticks in dieser Zeit - daraus der Takt je Sekunde
+        // Twenty ticks in this time - from that the ticks per second
         double tps = TICKS_PER_UPDATE * 1000.0 / abstand;
         samples[next] = Math.min(tps, TICKS_PER_UPDATE);
         next = (next + 1) % SAMPLES;
         if (filled < SAMPLES) filled++;
     }
 
-    /** Nach einem Weltwechsel gilt die alte Messung nicht mehr */
+    /** After a world change the old measurement no longer applies */
     public static void reset() {
         filled = 0;
         next = 0;
@@ -71,19 +71,19 @@ public final class PerformanceState {
         lastPingSentAt = 0L;
     }
 
-    /** Bilder je Sekunde, wie Minecraft sie zählt */
+    /** Frames per second, as Minecraft counts them */
     public static int fps() {
         return Minecraft.getInstance().getFps();
     }
 
     /**
-     * Antwortzeit in Millisekunden - selbst gemessen, nicht abgeschrieben.
+     * Response time in milliseconds - measured ourselves, not copied.
      *
-     * Die Zahl in der Spielerliste taugt dafür nicht: Hypixel trägt dort etwas ein,
-     * das mit der Laufzeit zum Server nichts zu tun hat - im Vergleich mit Odin stand
-     * dort 1 ms, während die Strecke tatsächlich 155 ms brauchte. Gemessen wird
-     * deshalb selbst: eine Anfrage hin, die Antwort zurück, die Spanne dazwischen ist
-     * die Umlaufzeit. Gemittelt über die letzten fünf, sonst springt die Zahl.
+     * The number in the player list is no good for this: Hypixel enters something there
+     * that has nothing to do with the travel time to the server - compared with Odin it said
+     * 1 ms there, while the route actually took 155 ms. That is why we measure it
+     * ourselves: a request out, the response back, the span in between is
+     * the round-trip time. Averaged over the last five, otherwise the number jumps.
      */
     public static int ping() {
         if (pingFilled > 0 && Util.getMillis() - lastPingAt < STALE_MILLIS) {
@@ -91,8 +91,8 @@ public final class PerformanceState {
             for (int i = 0; i < pingFilled; i++) summe += pings[i];
             return (int) (summe / pingFilled);
         }
-        // Solange noch nichts zurückkam, lieber die Zahl aus der Spielerliste als gar
-        // keine - auf anderen Servern als Hypixel stimmt sie
+        // As long as nothing has come back yet, better the number from the player list than
+        // none at all - on servers other than Hypixel it is correct
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.getConnection() == null) return -1;
         PlayerInfo info = client.getConnection().getPlayerInfo(client.player.getUUID());
@@ -100,17 +100,17 @@ public final class PerformanceState {
     }
 
     /**
-     * Eine Anfrage losschicken, wenn die letzte lange genug her ist.
+     * Send a request if the last one was long enough ago.
      *
-     * Aufgerufen im Takt des Spiels. Die Zeit steht in der Anfrage selbst, der Server
-     * schickt sie unverändert zurück - daraus ergibt sich die Umlaufzeit, ohne dass
-     * hier etwas gemerkt werden muss.
+     * Called in the game's tick. The time is in the request itself, the server
+     * sends it back unchanged - that gives the round-trip time without anything having
+     * to be remembered here.
      *
-     * <p>Gestempelt wird mit {@link Util#getMillis()}, nicht mit der Kalenderuhr. Das
-     * ist dieselbe Uhr, die Minecraft für seine eigenen Anfragen nimmt (die hinter
-     * F3) - so passen beide zusammen und deren Antworten zählen einfach mit. Die
-     * Kalenderuhr wäre hier ohnehin falsch: Sie kann während der Messung gestellt
-     * werden, die andere läuft immer vorwärts.
+     * <p>It is stamped with {@link Util#getMillis()}, not with the wall clock. That
+     * is the same clock Minecraft uses for its own requests (the ones behind
+     * F3) - so the two fit together and their responses simply count as well. The
+     * wall clock would be wrong here anyway: it can be adjusted during the measurement,
+     * the other one always runs forwards.
      */
     public static void tickPing(Minecraft client) {
         if (client == null || client.player == null || client.getConnection() == null) return;
@@ -120,15 +120,15 @@ public final class PerformanceState {
         try {
             client.getConnection().send(new ServerboundPingRequestPacket(now));
         } catch (RuntimeException e) {
-            // Ein Server, der damit nichts anfangen kann, soll den Takt nicht stören
+            // A server that cannot do anything with it should not disturb the tick
         }
     }
 
-    /** Die Antwort des Servers - sie trägt die Zeit der Anfrage zurück */
+    /** The server's response - it carries the time of the request back */
     public static void onPong(long sentAt) {
         long now = Util.getMillis();
         long dauer = now - sentAt;
-        // Unsinnige Werte verwerfen: negative Zeiten und alles über einer Minute
+        // Discard nonsensical values: negative times and anything over a minute
         if (dauer < 0 || dauer > 60_000L) return;
         pings[pingNext] = dauer;
         pingNext = (pingNext + 1) % PING_SAMPLES;
@@ -136,7 +136,7 @@ public final class PerformanceState {
         lastPingAt = now;
     }
 
-    /** Server-Takt, oder -1 solange noch nicht genug gemessen wurde */
+    /** Server tick rate, or -1 as long as not enough has been measured yet */
     public static double tps() {
         if (filled == 0) return -1;
         if (System.currentTimeMillis() - lastUpdateAt > STALE_MILLIS) return -1;
@@ -145,7 +145,7 @@ public final class PerformanceState {
         return summe / filled;
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** A line for the diagnostic report */
     public static String status() {
         double tps = tps();
         return "performance: " + fps() + " fps, "

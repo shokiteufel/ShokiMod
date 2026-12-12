@@ -7,10 +7,10 @@ import com.shokiteufel.shokimod.handler.ForgeTracker.Row;
 import java.util.List;
 
 /**
- * Der Forge-Kasten: je Platz der Gegenstand und wie lange er noch braucht - auf jeder Map, denn die Zeit liegt gemerkt
- * in {@link ForgeTracker}. Fertig steht grün da, die letzten fünf Minuten gelb.
+ * The Forge panel: per slot the item and how much longer it needs - on every map, because the time is remembered
+ * in {@link ForgeTracker}. Done is shown in green, the last five minutes in yellow.
  *
- * Im HUD-Editor stehen Beispielzeilen da, solange die Forge noch nie gelesen wurde, sonst liesse sich der Kasten nie setzen.
+ * In the HUD editor there are example lines as long as the Forge has never been read, otherwise the panel could never be positioned.
  */
 public final class ForgeHud {
 
@@ -20,7 +20,7 @@ public final class ForgeHud {
     private ForgeHud() {
     }
 
-    /** Gibt es etwas zu zeigen? Sonst bleibt der Kasten weg */
+    /** Is there anything to show? Otherwise the panel stays away */
     public static boolean hasRows() {
         return ForgeTracker.hasRows(System.currentTimeMillis());
     }
@@ -36,7 +36,7 @@ public final class ForgeHud {
         panel.title("Forge", TITLE_COLOUR);
 
         List<Row> rows = ForgeTracker.panelRows(System.currentTimeMillis());
-        // HudEditorScreen.isOpen() statt Minecraft.screen: Der Zugriff darauf heißt auf 26.2 und 26.3 anders, das Flag nicht
+        // HudEditorScreen.isOpen() instead of Minecraft.screen: access to it is named differently on 26.2 and 26.3, the flag is not
         if (rows.isEmpty() && HudEditorScreen.isOpen()) {
             panel.pair("1. Refined Diamond", EffectsHud.format(2 * 3_600_000L + 15 * 60_000L), HudColours.GOLD, HudColours.WHITE);
             panel.pair("2. Mithril Plate", "Ready!", HudColours.GOLD, HudColours.GREEN);

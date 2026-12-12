@@ -6,16 +6,16 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Das Menü als Karte ("Map" bei NoammAddons, {@code MapLeapRenderer}, CC0): Man klickt den Kopf eines Mitspielers auf der Karte an. Bei Noamm
- * zeichnet seine eigene Karte, und er bietet den Modus nur an, wenn sie an ist; hier zeichnet die Funny Map ({@link FunnyKarteHud}), und das
- * Menü hängt nicht an der Karte von NoammAddons.
+ * The menu as a map ("Map" in NoammAddons, {@code MapLeapRenderer}, CC0): you click a teammate's head on the map. In Noamm
+ * his own map does the drawing, and he only offers the mode when it is on; here the Funny Map ({@link FunnyKarteHud}) does the drawing, and the
+ * menu does not depend on the NoammAddons map.
  */
 final class SprungKarte extends SprungDarstellung {
 
     static final SprungKarte INSTANZ = new SprungKarte();
 
     private static final float LEINWAND = 128f;
-    /** Wo das Raster auf der Leinwand beginnt - von {@link FunnyKarteHud#zeichneFuerSprung} gelesen, für die Treffer des Zeigers */
+    /** Where the grid starts on the canvas - read by {@link FunnyKarteHud#zeichneFuerSprung}, for the pointer hits */
     private static int[] verschiebung;
 
     private SprungKarte() {
@@ -53,7 +53,7 @@ final class SprungKarte extends SprungDarstellung {
         g.pose().popMatrix();
     }
 
-    /** Wo der Kopf des Spielers steht, in Einheiten der Bezugsauflösung; null, wenn die Karte ihn nicht kennt */
+    /** Where the player's head is, in units of the reference resolution; null if the map does not know it */
     private static float[] punkt(SprungSpieler spieler, float ox, float oy, float massstab) {
         float[] karte = FunnyKarteHud.punktDesSpielers(spieler.name, verschiebung);
         if (karte == null) return null;
@@ -72,7 +72,7 @@ final class SprungKarte extends SprungDarstellung {
         double my = mausY / s;
         float r = 7f * massstab;
         Integer treffer = null;
-        // Wie bei Noamm gilt der letzte Treffer; ein Toter hat keinen Kopf zum Anklicken
+        // As in Noamm the last hit counts; a dead player has no head to click
         for (int i = 0; i < 4; i++) {
             SprungMenue.Eintrag e = SprungMenue.platz(i);
             if (e == null || e.spieler().tot) continue;

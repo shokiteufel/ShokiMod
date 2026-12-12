@@ -3,8 +3,8 @@ package com.shokiteufel.shokimod.sprung;
 import java.util.Locale;
 
 /**
- * Die Klassen des Dungeons in der Reihenfolge von NoammAddons ({@code DungeonClass}): Archer, Berserk, Healer, Mage, Tank - dahinter "leer" für
- * einen, dessen Klasse die Tab-Liste (noch) nicht nennt. Die Farben sind seine Vorgaben (dieselben wie bei {@code DungeonKlassen} für die Karte).
+ * The dungeon classes in NoammAddons' order ({@code DungeonClass}): Archer, Berserk, Healer, Mage, Tank - followed by "empty" for
+ * one whose class the tab list does not (yet) name. The colours are its defaults (the same as in {@code DungeonKlassen} for the map).
  */
 public enum SprungKlasse {
     ARCHER("Archer", 0xAA0000),
@@ -14,9 +14,9 @@ public enum SprungKlasse {
     TANK("Tank", 0x00AA00),
     LEER("Empty", 0xAAAAAA);
 
-    /** Der Name, wie ihn das Spiel schreibt */
+    /** The name as the game writes it */
     public final String anzeige;
-    /** Die Farbe (RGB) */
+    /** The colour (RGB) */
     public final int farbe;
 
     SprungKlasse(String anzeige, int farbe) {
@@ -24,12 +24,12 @@ public enum SprungKlasse {
         this.farbe = farbe;
     }
 
-    /** Der Name in Kleinbuchstaben ("archer") - so steht die Klasse in der eigenen Reihenfolge */
+    /** The name in lower case ("archer") - that is how the class appears in the custom order */
     public String klein() {
         return anzeige.toLowerCase(Locale.ROOT);
     }
 
-    /** Die Klasse zu einem Namen ("Mage", gleich wie groß geschrieben); unbekannt ist {@link #LEER} */
+    /** The class for a name ("Mage", regardless of upper or lower case); unknown is {@link #LEER} */
     public static SprungKlasse aus(String name) {
         if (name != null) {
             for (SprungKlasse k : values()) {

@@ -7,10 +7,10 @@ import com.shokiteufel.shokimod.handler.PestTimer;
 import java.util.List;
 
 /**
- * Der Kasten zu Pest timer (Garden > Pest Timer): wie lange das letzte Pest her ist und wie lange der Spawn-Cooldown noch dauert (siehe {@link PestTimer}).
+ * The panel for Pest timer (Garden > Pest Timer): how long ago the last pest was and how long the spawn cooldown still lasts (see {@link PestTimer}).
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht dort, wo man ihn im HUD-Editor ({@code /shoki hud}) hingesetzt hat, nur im Garden; im HUD-Editor steht er immer, mit einem
- * Beispiel.
+ * <p>A feature of its own, not one of the 26.3 migration. It stands where it was placed in the HUD editor ({@code /shoki hud}), only in the Garden; in the HUD editor it is always there, with an
+ * example.
  */
 public final class PestTimerHud {
 
@@ -19,7 +19,7 @@ public final class PestTimerHud {
     private PestTimerHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.garden.pestTimer.enabled) return false;
         return PestTimer.inGarden() || HudEditorScreen.isOpen();

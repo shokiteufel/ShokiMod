@@ -12,12 +12,12 @@ import net.minecraft.network.chat.Component;
 import java.util.function.IntConsumer;
 
 /**
- * Das kleine Fenster zum Farbe-Aussuchen: Farbrad, Helligkeit und ein Hexfeld darin - derselbe Baustein, den die
- * Einstellungen (MoulConfig) bei jedem Farbfeld öffnen.
+ * The small window for picking a color: color wheel, brightness and a hex field in it - the same component that the
+ * settings (MoulConfig) open for every color field.
  *
- * Die Einstellungen hängen ihn an ihre eigenen Zeilen; die Fenster dieser Mod haben keine solche Zeile und
- * bekommen ihn hier als eigenes Fenster in der Mitte. Jede Änderung geht sofort an den Empfänger; ein Klick
- * daneben oder Esc bringt zum Fenster davor zurück.
+ * The settings attach it to their own rows; the windows of this mod have no such row and
+ * get it here as a separate window in the middle. Every change goes to the recipient immediately; a click
+ * beside it or Esc brings you back to the window before.
  */
 public final class ColourPopup {
 
@@ -25,13 +25,13 @@ public final class ColourPopup {
     }
 
     /**
-     * @param parent das Fenster, zu dem es zurückgeht
-     * @param rgb    die Farbe, mit der es aufgeht
-     * @param picked bekommt die gewählte Farbe (RGB), sobald sie sich ändert
+     * @param parent the window it goes back to
+     * @param rgb    the color it opens with
+     * @param picked receives the chosen color (RGB) as soon as it changes
      */
     public static Screen create(Screen parent, int rgb, IntConsumer picked) {
         Minecraft client = Minecraft.getInstance();
-        // Die Deckkraft hat ein Banner-Design hier nicht, die Helligkeit schon
+        // A banner design has no opacity here, but it does have brightness
         ColorSelectComponent selector = new ColorSelectComponent(0, 0, ColourText.ofRgb(rgb),
                 text -> picked.accept(ColourText.rgb(text, rgb)),
                 () -> client.setScreenAndShow(parent),

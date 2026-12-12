@@ -12,28 +12,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Jedes Partikel-Paket, das der Server schickt: erst für den Partikel-Mitschreiber (Einstellungen, Reiter "Particles"), dann
- * für das Ausblenden einzelner Items. Der Mitschreiber greift nicht ein; das Ausblenden verwirft nur Pakete, die zu einem
- * eingeschalteten Schalter passen. Ausgeschaltet kostet der Aufruf je Paket wenige Feldzugriffe.
+ * Every particle packet the server sends: first for the particle recorder (settings, tab "Particles"), then
+ * for the hiding of individual items. The recorder does not interfere; the hiding only discards packets that match an
+ * enabled switch. When turned off, the call costs a few field accesses per packet.
  */
 @Mixin(ClientPacketListener.class)
 public class ParticleTraceMixin {
 
     @Inject(method = "handleParticleEvent", at = @At("HEAD"), cancellable = true)
     private void shokimod$traceParticle(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
-        // Erst mitschreiben, dann entscheiden: Der Mitschreiber soll auch zeigen, was der Server geschickt hat und die
-        // Einstellung dann ausblendet
+        // First record, then decide: the recorder should also show what the server sent and the
+        // setting then hides
         ParticleTracer.onPacket(packet);
         ParticleHider.Action action = ParticleHider.decide(packet);
         if (action == ParticleHider.Action.HIDE) {
             ci.cancel();
         } else if (action == ParticleHider.Action.FORCE) {
-            // "Show always": Während dieses Paket verarbeitet wird, erzeugt ParticleEngineForceMixin die Partikel selbst
+            // "Show always": while this packet is being processed, ParticleEngineForceMixin creates the particles itself
             ParticleForce.arm();
         }
     }
 
-    /** Die Markierung gilt nur für dieses eine Paket */
+    /** The marking only applies to this one packet */
     @Inject(method = "handleParticleEvent", at = @At("RETURN"))
     private void shokimod$disarm(ClientboundLevelParticlesPacket packet, CallbackInfo ci) {
         if (Minecraft.getInstance().isSameThread()) ParticleForce.disarm();

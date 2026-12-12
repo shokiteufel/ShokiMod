@@ -1,24 +1,23 @@
-# Rechnet die Marktdaten, die die Mod anzeigt: welche Pets sich zu leveln lohnen
-# und welche Shard-Fusionen etwas abwerfen. Die Rechenarbeit passiert hier und nicht
-# auf dem Rechner des Spielers - die Mod holt nur noch die fertigen Listen.
+# Calculates the market data the mod displays: which pets are worth leveling and
+# which shard fusions yield something. The computing happens here and not on the
+# player's machine - the mod only fetches the finished lists.
 #
-# Das Ergebnis liegt im Zweig "data", der bei jedem Lauf überschrieben wird. So
-# wächst die Geschichte des Hauptzweigs nicht um zweitausend Einträge im Monat.
+# The result lives in the "data" branch, which is overwritten on every run. That way
+# the history of the main branch does not grow by two thousand entries a month.
 #
-# Beides läuft bewusst in EINEM Lauf. Der Zweig wird ohne Vorgeschichte neu gesetzt
-# und mit Gewalt geschoben; ein zweiter Ablaufplan daneben würde die Datei des
-# ersten jedes Mal mitlöschen. Die Datei heißt weiterhin petprofit.yml, weil der
-# Bot sie unter diesem Namen anstößt (petprofit_trigger.py) - der Name ist
-# Geschichte, der Inhalt macht beides.
-name: Marktdaten (Pets und Shards)
+# Both deliberately run in ONE run. The branch is recreated without history and
+# force-pushed; a second workflow beside it would delete the first one's file every
+# time. The file is still called petprofit.yml because the bot triggers it under
+# that name (petprofit_trigger.py) - the name is history, the content does both.
+name: Market data (pets and shards)
 
 on:
   schedule:
-    # Alle zehn Minuten. Die Minuten stehen einzeln statt als */10: GitHub reiht
-    # geplante Läufe in eine gemeinsame Warteschlange ein und lässt sie bei Andrang
-    # aus - je mehr Termine, desto eher kommt einer davon durch. Ein Lauf dauert
-    # zwanzig Sekunden, kostet bei einem öffentlichen Verzeichnis nichts und fragt
-    # Hypixel sechsunddreißig Mal, was der offene Auktions-Zugang gut verträgt.
+    # Every ten minutes. The minutes are listed individually instead of as */10:
+    # GitHub puts scheduled runs into a shared queue and drops them under load - the
+    # more time slots, the more likely one of them gets through. A run takes twenty
+    # seconds, costs nothing on a public repository and queries Hypixel thirty-six
+    # times, which the open auction endpoint handles fine.
     - cron: "0,10,20,30,40,50 * * * *"
   workflow_dispatch:
 
@@ -33,46 +32,46 @@ jobs:
   sammeln:
     runs-on: ubuntu-24.04
     steps:
-      - name: Quelltext holen
+      - name: Check out source
         uses: actions/checkout@v6
 
-      - name: Python bereitstellen
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
 
-      - name: Auktionshaus auswerten
+      - name: Evaluate auction house
         run: python tools/petprofit.py ausgabe/petprofit.json
 
-      # Eine Sekunde Arbeit. Scheitert sie, soll die Pet-Liste trotzdem erscheinen -
-      # deshalb bricht der Lauf hier nicht ab.
+      # One second of work. If it fails, the pet list should still appear -
+      # that is why the run does not abort here.
       #
-      # Herausfallen zwei Dateien: die Rezepte (anderthalb Megabyte, ändern sich nur
-      # bei einem Hypixel-Update) und die Preise (dreißig Kilobyte, jedes Mal neu).
-      # Die Mod holt die große nur, wenn sich deren Kennung geändert hat
-      - name: Shard-Fusionen auswerten
+      # Two files come out: the recipes (one and a half megabytes, only change with
+      # a Hypixel update) and the prices (thirty kilobytes, new every time).
+      # The mod only fetches the large one when its ID has changed
+      - name: Evaluate shard fusions
         continue-on-error: true
         run: python tools/shardprofit.py ausgabe
 
-      # Das Verzeichnis von NotEnoughUpdates: neun Megabyte gepackt, achttausend
-      # Items. Die Rezepte ändern sich nur bei einem Hypixel-Update - der Lauf
-      # kostet trotzdem nur eine Minute, und so bleibt alles in einem Durchgang
-      - name: Handwerks-Rezepte auswerten
+      # The NotEnoughUpdates repository: nine megabytes compressed, eight thousand
+      # items. The recipes only change with a Hypixel update - the run still only
+      # costs a minute, and this way everything stays in one pass
+      - name: Evaluate crafting recipes
         continue-on-error: true
         run: python tools/craftprofit.py ausgabe/craftrecipes.json
 
-      - name: Ergebnis veroeffentlichen
+      - name: Publish result
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Ein Zweig ohne Vorgeschichte: jeder Lauf ersetzt den vorigen Stand
+          # A branch without history: every run replaces the previous state
           git checkout --orphan data
           git rm -rf --cached . >/dev/null
           find . -maxdepth 1 -mindepth 1 -not -name .git -not -name ausgabe -exec rm -rf {} +
           mv ausgabe/petprofit.json petprofit.json
-          # Die Shard-Dateien nur, wenn ihr Schritt durchgekommen ist: Ohne diese
-          # Prüfung risse ein Aussetzer bei SkyShards den ganzen Lauf mit
+          # The shard files only if their step got through: without this check an
+          # outage at SkyShards would take the whole run down with it
           for f in shardrecipes.json shardprices.json craftrecipes.json; do
             if [ -f "ausgabe/$f" ]; then
               mv "ausgabe/$f" "$f"
@@ -81,5 +80,5 @@ jobs:
           done
           rmdir ausgabe
           git add petprofit.json
-          git commit -m "Marktdaten vom $(date -u '+%Y-%m-%d %H:%M UTC')"
+          git commit -m "Market data from $(date -u '+%Y-%m-%d %H:%M UTC')"
           git push --force origin data

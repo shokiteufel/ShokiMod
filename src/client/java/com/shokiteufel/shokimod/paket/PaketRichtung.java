@@ -1,9 +1,9 @@
 package com.shokiteufel.shokimod.paket;
 
-/** In welche Richtung ein Paket unterwegs war, aus Sicht des Clients. */
+/** In which direction a packet was travelling, from the client's point of view. */
 public enum PaketRichtung {
-    /** Vom Server zum Client. */
+    /** From the server to the client. */
     EINGEHEND,
-    /** Vom Client zum Server. */
+    /** From the client to the server. */
     AUSGEHEND
 }

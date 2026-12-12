@@ -16,9 +16,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was in den Minen zählt: Aufträge, die Spitzhacken-Fähigkeit und der Sky-Mall-Buff.
+ * What counts in the mines: commissions, the pickaxe ability and the Sky Mall buff.
  *
- * So sieht der Abschnitt in der Tab-Liste aus (gemessen in den Glacite Mineshafts):
+ * This is what the section in the tab list looks like (measured in the Glacite Mineshafts):
  *
  * <pre>
  * Commissions:
@@ -28,39 +28,39 @@ import java.util.regex.Pattern;
  *  Pickobulus: 26s
  * </pre>
  *
- * Zwei Dinge daran sind wichtig. Erstens ist "Pickaxe Ability:" eine Überschrift und
- * nicht die Angabe selbst - Name und Abklingzeit stehen zusammen in der Zeile darunter.
- * Zweitens wird hier bewusst nicht mehr geprüft, auf welcher Insel der Spieler steht:
- * Hypixel benennt Inseln um und legt neue an, die Überschrift dagegen ist stabil. Steht
- * "Commissions:" in der Liste, ist man dort, wo es Aufträge gibt.
+ * Two things about it are important. First, "Pickaxe Ability:" is a heading and
+ * not the value itself - name and cooldown are together in the line below.
+ * Second, it is deliberately no longer checked which island the player is on:
+ * Hypixel renames islands and adds new ones, the heading on the other hand is stable. If
+ * "Commissions:" is in the list, you are somewhere with commissions.
  *
- * Der Sky-Mall-Buff kommt nicht aus dem Tab, sondern aus der Chatzeile, mit der Hypixel
- * ihn zum Tagesbeginn ankündigt.
+ * The Sky Mall buff does not come from the tab but from the chat line with which Hypixel
+ * announces it at the start of the day.
  */
 public final class MiningState {
 
-    /** Überschriften der beiden Abschnitte */
+    /** Headings of the two sections */
     private static final Pattern COMMISSION_HEADER =
             Pattern.compile("^Commissions?:?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern ABILITY_HEADER =
             Pattern.compile("^(?:Pickaxe )?Ability:?$", Pattern.CASE_INSENSITIVE);
 
-    /** "Mineshaft Explorer: 0%" oder "Scrap Collector: DONE" */
+    /** "Mineshaft Explorer: 0%" or "Scrap Collector: DONE" */
     private static final Pattern COMMISSION_LINE = Pattern.compile(
             "^(?<name>[^:]{3,40}):\\s*(?<progress>DONE|\\d{1,3}(?:[.,]\\d+)?\\s*%)$",
             Pattern.CASE_INSENSITIVE);
 
     /**
-     * Die Zeile unter "Pickaxe Ability:": "Pickobulus: 26s".
+     * The line below "Pickaxe Ability:": "Pickobulus: 26s".
      *
-     * Die Abklingzeit ist freiwillig - ist die Fähigkeit bereit, steht dort je nach Lage
-     * nichts oder ein Wort wie READY.
+     * The cooldown is optional - if the ability is ready, depending on the situation there is
+     * nothing there or a word like READY.
      */
     private static final Pattern ABILITY_LINE = Pattern.compile(
             "^(?<name>[A-Za-z][A-Za-z '-]{2,30})(?::\\s*(?<cooldown>.{1,20}))?$");
 
     /**
-     * Überschrift und Zeilen der gefrorenen Leichen - die gibt es nur in Mineshafts.
+     * Heading and lines of the frozen corpses - these only exist in Mineshafts.
      *
      * <pre>
      * Frozen Corpses:
@@ -68,23 +68,23 @@ public final class MiningState {
      *  Umber: NOT LOOTED
      * </pre>
      *
-     * Derselbe Typ kommt mehrfach vor, deshalb wird gezählt statt aufgelistet.
+     * The same type occurs several times, which is why they are counted instead of listed.
      */
     private static final Pattern CORPSE_HEADER =
             Pattern.compile("^Frozen Corpses?:?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern CORPSE_LINE = Pattern.compile(
             "^(?<type>Lapis|Umber|Tungsten|Vanguard) *: *(?<state>.+)$", Pattern.CASE_INSENSITIVE);
 
-    /** Teile einer Dauer: "1m 20s" besteht aus zwei davon */
+    /** Parts of a duration: "1m 20s" consists of two of them */
     private static final Pattern DURATION = Pattern.compile("(?<value>[0-9]{1,4}) *(?<unit>[hms])");
 
-    /** Was ein Spieler geschrieben hat, ist keine Ankündigung */
+    /** What a player has written is not an announcement */
     private static final Pattern PLAYER_LINE = Pattern.compile(
             "^(?:[A-Za-z-]+ > )?(?:\\[[^\\]]{1,20}\\] )*[A-Za-z0-9_]{3,16}: ");
 
     /**
-     * Die Sky-Mall-Buffs, erkannt an Hypixels Wortlaut - dieselben Textstellen, an denen
-     * auch SkyHanni sie festmacht.
+     * The Sky Mall buffs, recognised by Hypixel's wording - the same text passages by which
+     * SkyHanni identifies them too.
      */
     private static final List<SkyMall> SKY_MALL = List.of(
             new SkyMall("more Powder while mining", "+15% Powder"),
@@ -93,34 +93,34 @@ public final class MiningState {
             new SkyMall("Titanium drops", "5x Titanium"));
 
     /**
-     * "Gain +100 Mining Speed" - Hypixels Wortlaut für die beiden Stat-Buffs.
+     * "Gain +100 Mining Speed" - Hypixel's wording for the two stat buffs.
      *
-     * Angekündigt wird der Buff aber nicht nackt, sondern eingeleitet:
+     * The buff is not announced bare, however, but with an introduction:
      *
      *     New day! Your Sky Mall buff changed!
-     *     New buff: Gain +100\u2618 Mining Speed.
+     *     New buff: Gain +100☘ Mining Speed.
      *
-     * Ein Muster, das "Gain" am Zeilenanfang verlangte, fand das nie. Betroffen waren
-     * allein die beiden Stat-Buffs - die vier übrigen erkennt die Mod an einer
-     * Textstelle mitten im Satz und liefen deshalb immer. Genau daran lag es, dass im
-     * Kasten der Buff von gestern stehenblieb.
+     * A pattern that required "Gain" at the start of the line never found that. Affected were
+     * only the two stat buffs - the other four are recognised by the mod from a
+     * text passage in the middle of the sentence and therefore always worked. That was exactly why
+     * yesterday's buff stayed in the box.
      *
-     * Erlaubt ist jetzt beides: "Gain" am Zeilenanfang oder hinter "New buff:".
-     * Mehrzeilig gelesen, denn Hypixel schickt die Ankündigung mal als eine
-     * Nachricht, mal als zwei. Der Schutz gegen den Gildenchat bleibt: Ein "hab grad
-     * 200 Mining Speed lol" trägt keines von beidem vor sich her - und Zeilen mit
-     * einem Spielernamen sortiert PLAYER_LINE ohnehin vorher aus.
+     * Now both are allowed: "Gain" at the start of the line or after "New buff:".
+     * Read as multiline, because Hypixel sometimes sends the announcement as one
+     * message, sometimes as two. The protection against guild chat remains: a "just got
+     * 200 Mining Speed lol" carries neither of the two in front of it - and PLAYER_LINE filters out
+     * lines with a player name beforehand anyway.
      */
     private static final Pattern SKY_MALL_STAT = Pattern.compile(
             "^(?:.*New buff: )?Gain [+]?(?<amount>[0-9]{1,4})[^A-Za-z0-9]{0,4} *Mining +(?<stat>Speed|Fortune)",
             Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 
     /**
-     * Die Spitzhacken-Fähigkeiten von Hypixel.
+     * Hypixel's pickaxe abilities.
      *
-     * Gebraucht nur für den Fall, dass die Zeile keine Abklingzeit trägt - dann fehlt der
-     * Doppelpunkt, und ohne diese Liste würde jedes beliebige Wort unter der Überschrift
-     * als Fähigkeit durchgehen. Genau so kam einmal "Goblin" ins HUD.
+     * Needed only for the case that the line carries no cooldown - then the
+     * colon is missing, and without this list any random word below the heading would
+     * pass as an ability. That is exactly how "Goblin" once ended up in the HUD.
      */
     private static final List<String> ABILITIES = List.of(
             "mining speed boost", "pickobulus", "vein seeker", "maniac miner",
@@ -130,54 +130,54 @@ public final class MiningState {
     }
 
     /**
-     * Wann die Fähigkeit wieder bereit ist. 0 heißt: nichts bekannt.
+     * When the ability is ready again. 0 means: nothing known.
      *
-     * Gerechnet wird gegen einen festen Zeitpunkt, nicht gegen einen nachgezogenen
-     * Restwert - so fällt die Zahl gleichmäßig, auch wenn die Tab-Liste nur alle paar
-     * Sekunden nachrückt. Dasselbe macht der Contest-Zähler.
+     * It is calculated against a fixed point in time, not against a tracked
+     * remaining value - this way the number drops evenly, even if the tab list only updates every few
+     * seconds. The contest counter does the same.
      */
     private static final int READY_ALERT_COLOUR = 0x55FFFF;
     /**
-     * Der Banner kommt eine halbe Sekunde nach der Bereitschaft.
+     * The banner comes half a second after readiness.
      *
-     * Direkt im Moment des Umschaltens geht er im Blick auf die Zahl unter; mit dem
-     * kurzen Abstand fällt er auf.
+     * Right at the moment of switching it gets lost while looking at the number; with the
+     * short gap it stands out.
      */
     private static final long READY_ALERT_DELAY_MILLIS = 500L;
 
     /**
-     * Im Mineshaft ist die Fähigkeit beim Betreten immer bereit: Hypixel setzt die Abklingzeit zurück. Diese Bereitschaft
-     * sagt nichts, also wird sie weder gezeigt noch gemeldet - bis die Fähigkeit dort einmal eingesetzt wurde. Ab dann
-     * läuft eine echte Abklingzeit, und sie gilt wie überall: Zahl, "Ready" und Banner.
+     * In the Mineshaft the ability is always ready on entering: Hypixel resets the cooldown. This readiness
+     * says nothing, so it is neither shown nor announced - until the ability has been used there once. From then on
+     * a real cooldown is running, and it applies as everywhere: number, "Ready" and banner.
      *
-     * Ein "Ready", das mehr als so viel vor dem erwarteten Ende kommt, ist ein Zurücksetzen und kein Ablauf. Gilt es kurz
-     * nach dem Betreten einer Welt, wird es nicht gemeldet, auch wenn das Gebiet in der Tab-Liste noch nicht nachgekommen ist.
+     * A "Ready" that comes more than this much before the expected end is a reset and not an expiry. If it happens shortly
+     * after entering a world, it is not announced, even if the area in the tab list has not caught up yet.
      */
     private static final long RESET_EARLY_MILLIS = 3_000L;
     private static final long JOIN_WINDOW_MILLIS = 20_000L;
     private static long joinedAt = 0L;
     /**
-     * Einsatz im Mineshaft: Eine Abklingzeit, die in den ersten Sekunden nach dem Betreten steht, ist noch der Rest von
-     * draussen, danach (und wenn sie nicht einfach weiterläuft) ist es ein Einsatz.
+     * Use in the Mineshaft: a cooldown showing in the first seconds after entering is still the rest from
+     * outside, after that (and if it does not simply keep running) it is a use.
      */
     private static final long ENTRY_SETTLE_MILLIS = 3_000L;
-    /** Wie weit eine Zahl von der laufenden Rechnung abweichen darf und noch dieselbe Abklingzeit ist */
+    /** How far a number may deviate from the running calculation and still be the same cooldown */
     private static final long SAME_COUNTDOWN_SLACK_SECONDS = 3L;
-    /** Ob die Fähigkeit in diesem Schacht schon eingesetzt wurde. Fällt mit jeder neuen Welt */
+    /** Whether the ability has already been used in this shaft. Reset with every new world */
     private static boolean usedInShaft = false;
 
     private static long readyAt = 0L;
     /**
-     * Was die Tab-Liste zuletzt sagte.
+     * What the tab list said last.
      *
-     * Zwischen ihren Sprüngen steht die Quelle still: sagt sie "26s", sagt sie das
-     * womöglich eine Sekunde lang. Nur im Moment des Sprungs trägt sie neue Information -
-     * dann, und nur dann, wird der Zielzeitpunkt neu gesetzt.
+     * Between its jumps the source stands still: if it says "26s", it may say so
+     * for a whole second. Only at the moment of the jump does it carry new information -
+     * then, and only then, is the target time set anew.
      */
     private static long lastStatedSeconds = Long.MIN_VALUE;
-    /** Ob für den laufenden Zyklus schon gemeldet wurde - sonst käme das Banner im Dauerlauf */
+    /** Whether the current cycle has already been announced - otherwise the banner would come continuously */
     private static boolean readyAnnounced = true;
-    /** Wann zuletzt etwas aus der Tab-Liste kam - für die Fehlersuche */
+    /** When something last came from the tab list - for troubleshooting */
     private static long lastReadAt = 0L;
 
     private MiningState() {
@@ -188,16 +188,16 @@ public final class MiningState {
     }
 
     /**
-     * Ist der Spieler dort, wo die Tab-Liste diese Angaben führt?
+     * Is the player somewhere the tab list carries this information?
      *
-     * Gemessen wird am Ergebnis: Wurden gerade Aufträge gelesen, ist er es. Das kommt
-     * ohne Liste von Inselnamen aus, die bei jeder neuen Mine nachgepflegt werden müsste.
+     * It is judged by the result: if commissions have just been read, the player is there. That works
+     * without a list of island names that would have to be updated with every new mine.
      */
     public static boolean onMiningIsland() {
         return System.currentTimeMillis() - lastReadAt < 30_000L;
     }
 
-    /** Was zuletzt gelesen wurde, als Text - für /shoki tab */
+    /** What was read last, as text - for /shoki tab */
     public static String diagnostics() {
         long ago = lastReadAt == 0L ? -1 : (System.currentTimeMillis() - lastReadAt) / 1000L;
         return "area=" + GameState.Server.map
@@ -210,7 +210,7 @@ public final class MiningState {
     }
 
     /**
-     * Die Tab-Liste auswerten. Wird bei jeder Änderung gerufen, muss also billig bleiben.
+     * Evaluate the tab list. Called on every change, so it has to stay cheap.
      */
     public static void processTabList(List<String> lines) {
         List<String> commissions = new ArrayList<>();
@@ -245,9 +245,9 @@ public final class MiningState {
                     commissions.add(m.group("name").trim() + ": "
                             + m.group("progress").replace(" ", "").toUpperCase(Locale.ROOT));
                 }
-                // Der Abschnitt endet erst an der nächsten Überschrift, nicht schon an
-                // der ersten fremden Zeile: sonst reißt eine einzelne Lücke die restlichen
-                // Aufträge mit ab
+                // The section only ends at the next heading, not already at
+                // the first unrelated line: otherwise a single gap would cut off the remaining
+                // commissions with it
                 continue;
             }
             if (section == Section.CORPSES) {
@@ -267,20 +267,20 @@ public final class MiningState {
                 if (m.matches()) {
                     String name = m.group("name").trim();
                     String time = m.group("cooldown") == null ? null : m.group("cooldown").trim();
-                    // Ohne Abklingzeit nur, wenn der Name wirklich eine Fähigkeit ist
+                    // Without a cooldown only if the name really is an ability
                     if (time != null || ABILITIES.contains(name.toLowerCase(Locale.ROOT))) {
                         ability = name;
                         cd = time == null ? "Ready" : time;
                     }
                 }
-                // Unter der Überschrift steht genau eine Zeile
+                // There is exactly one line below the heading
                 section = Section.NONE;
                 continue;
             }
         }
 
-        // Die Leichen gibt es nur in Mineshafts; anderswo bleibt die Liste leer, und dann
-        // soll auch der alte Stand verschwinden statt stehenzubleiben
+        // The corpses only exist in Mineshafts; elsewhere the list stays empty, and then
+        // the old state should disappear too instead of staying
         List<Corpse> freshCorpses = new ArrayList<>(foundCorpses.size());
         for (var e : foundCorpses.entrySet()) {
             freshCorpses.add(new Corpse(e.getKey(), e.getValue()[0], e.getValue()[1]));
@@ -288,7 +288,7 @@ public final class MiningState {
         corpses = List.copyOf(freshCorpses);
         if (!freshCorpses.isEmpty()) {
             callParty(freshCorpses);
-            // Umber und Tungsten brauchen einen Schlüssel: die Zeile zum Holen aus dem Sack
+            // Umber and Tungsten need a key: the line for fetching it from the sack
             com.shokiteufel.shokimod.handler.MineshaftKeys.onCorpses(freshCorpses);
         }
 
@@ -305,7 +305,7 @@ public final class MiningState {
             changed = true;
         }
         if (cd != null) noteCooldown(cd);
-        // Der Stand überlebt den Inselwechsel nur, wenn er auch auf der Platte landet
+        // The state only survives the island change if it also ends up on disk
         if (changed) ModConfig.INSTANCE.saveNow();
     }
 
@@ -313,31 +313,31 @@ public final class MiningState {
         NONE, COMMISSIONS, ABILITY, CORPSES
     }
 
-    /** Je Typ: wie viele noch offen sind und wie viele es insgesamt gibt */
+    /** Per type: how many are still open and how many there are in total */
     public record Corpse(String type, int open, int total) {
     }
 
     private static List<Corpse> corpses = List.of();
     /**
-     * Der Schacht, für den die Party schon gerufen wurde.
+     * The shaft for which the party has already been called.
      *
-     * Jeder Mineshaft ist eine eigene Server-Instanz, und deren Kennung steht in der
-     * Tab-Liste. Sie zu merken ist die einfachste Art, genau einmal je Schacht zu rufen -
-     * auch wenn die Liste danach noch hundertmal durchläuft.
+     * Every Mineshaft is its own server instance, and its ID is in the
+     * tab list. Remembering it is the simplest way to call exactly once per shaft -
+     * even if the list runs through a hundred more times afterwards.
      */
     private static String calledFor = "";
 
     /**
-     * Die offenen Leichen, gefiltert nach der Einstellung.
+     * The open corpses, filtered by the setting.
      *
-     * Vanguard bleibt immer aussen vor - die ist dem Auftraggeber egal.
+     * Vanguard always stays out - the client does not care about it.
      */
     /**
-     * Alle Leichen des Schachts, ohne die Anzeige-Einstellung.
+     * All corpses of the shaft, without the display setting.
      *
-     * Die Regel fragt, was drin ist - nicht, was der Kasten davon zeigen soll. Wer
-     * nur Lapis anzeigen lässt, will trotzdem eine Regel über Tungsten stellen
-     * können.
+     * The rule asks what is inside - not what the box should show of it. Whoever
+     * only has Lapis displayed still wants to be able to set a rule about
+     * Tungsten.
      */
     public static List<Corpse> allCorpses() {
         return List.copyOf(corpses);
@@ -357,10 +357,10 @@ public final class MiningState {
     }
 
     /**
-     * Der Party sagen, was in diesem Schacht liegt - einmal beim Betreten.
+     * Tell the party what is in this shaft - once on entering.
      *
-     * Gerufen wird nur, wenn genug Lapis-Leichen da sind: die anderen Sorten laufen
-     * nebenher mit, sind aber kein Grund, die Party anzuschreiben.
+     * The call is only made if there are enough Lapis corpses: the other kinds come
+     * along with it, but are no reason to message the party.
      */
     private static void callParty(List<Corpse> found) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
@@ -373,11 +373,11 @@ public final class MiningState {
             if (c.type().equalsIgnoreCase("Vanguard")) vanguard = true;
         }
 
-        // Die Gilde ruft unabhängig von der Party: ein Vanguard-Schacht ist der Anlass
+        // The guild is called independently of the party: a Vanguard shaft is the occasion
         if (vanguard) com.shokiteufel.shokimod.handler.VanguardGuildCall.onVanguardShaft();
 
-        // Zwei Gründe, die Party zu rufen, und sie gelten einzeln: genug Lapis, oder ein
-        // Vanguard im Schacht. Der zweite hat keine Schwelle - es gibt nur einen
+        // Two reasons to call the party, and they apply separately: enough Lapis, or a
+        // Vanguard in the shaft. The second has no threshold - there is only one
         boolean wegenLapis = threshold > 0 && lapis >= threshold;
         boolean wegenVanguard = cfg.vanguardCall && vanguard;
         if (!wegenLapis && !wegenVanguard) return;
@@ -385,14 +385,14 @@ public final class MiningState {
         String shaft = GameState.Server.id;
         if (shaft == null || shaft.isBlank() || shaft.equals(calledFor)) return;
 
-        // Erst merken, dann senden: schlägt das Senden fehl, soll es trotzdem bei
-        // einem Versuch je Schacht bleiben
+        // Remember first, then send: if sending fails, it should still remain at
+        // one attempt per shaft
         calledFor = shaft;
 
         StringBuilder text = new StringBuilder(wegenVanguard ? "Vanguard in this shaft! " : "Corpses here: ");
         boolean first = true;
         for (Corpse c : found) {
-            // Vanguard steht nur dann in der Zeile, wenn er der Grund für den Ruf ist
+            // Vanguard is only in the line if it is the reason for the call
             if (c.type().equalsIgnoreCase("Vanguard") && !wegenVanguard) continue;
             if (!first) text.append(", ");
             text.append(c.total()).append("x ").append(c.type());
@@ -405,10 +405,10 @@ public final class MiningState {
         com.shokiteufel.shokimod.handler.PartyChat.send(connection, text.toString());
     }
 
-    /** Eine Chatzeile auf die Sky-Mall-Ankündigung prüfen */
+    /** Check a chat line for the Sky Mall announcement */
     public static void onChatMessage(String plain) {
         if (plain == null || plain.isBlank()) return;
-        // Sonst setzt jeder, der im Gildenchat über Titanium redet, den Buff des Tages
+        // Otherwise anyone talking about Titanium in guild chat would set the buff of the day
         if (PLAYER_LINE.matcher(plain).find()) return;
         for (SkyMall buff : SKY_MALL) {
             if (plain.contains(buff.needle())) {
@@ -440,15 +440,15 @@ public final class MiningState {
     }
 
     /**
-     * Den Augenblick abpassen, in dem die Fähigkeit bereit wird.
+     * Catch the moment in which the ability becomes ready.
      *
-     * Wird im Tick gerufen, nicht beim Lesen der Tab-Liste: Der Zielzeitpunkt läuft
-     * lokal ab, die Tab-Liste braucht dafür nicht zu wackeln.
+     * Called in the tick, not when reading the tab list: the target time elapses
+     * locally, the tab list does not need to move for that.
      */
     public static void tick() {
         if (!ModConfig.INSTANCE.mining.hud.readyAlert) return;
         if (readyAnnounced || readyAt <= 0L) return;
-        // Im Mineshaft ist sie beim Betreten immer bereit - das soll kein Banner sein, solange sie dort nicht eingesetzt wurde
+        // In the Mineshaft it is always ready on entering - that should not be a banner as long as it has not been used there
         if (readyMeansNothing()) {
             readyAnnounced = true;
             return;
@@ -461,28 +461,28 @@ public final class MiningState {
                 "Mining Ability Ready!!!", name.isBlank() ? "" : name, "", READY_ALERT_COLOUR, ItemStack.EMPTY);
     }
 
-    /** Ein Serverwechsel: Betritt man einen Mineshaft, setzt Hypixel die Abklingzeit zurück (siehe RESET_EARLY_MILLIS) */
+    /** A server change: when you enter a Mineshaft, Hypixel resets the cooldown (see RESET_EARLY_MILLIS) */
     public static void worldJoined() {
         joinedAt = System.currentTimeMillis();
         usedInShaft = false;
     }
 
     /**
-     * Steht man in einem Glacite Mineshaft? Das Gebiet kommt aus der Tab-Liste, der Schacht aus der Seitenleiste.
+     * Are you standing in a Glacite Mineshaft? The area comes from the tab list, the shaft from the sidebar.
      *
-     * Öffentlich, weil auch der Zeitkasten der Deployables es wissen muss: Die Seitenleiste wird nur gelesen, wenn eine
-     * Schacht-Funktion an ist, das Gebiet aus der Tab-Liste dagegen immer - darum zählt hier beides.
+     * Public because the deployables' time box needs to know it too: the sidebar is only read if a
+     * shaft feature is on, the area from the tab list on the other hand always - which is why both count here.
      */
     public static boolean inShaft() {
         return ModConstants.MAP_GLACITE_MINESHAFTS.equals(GameState.Server.map) || MineshaftState.inMineshaft();
     }
 
-    /** Im Mineshaft, bevor die Fähigkeit dort eingesetzt wurde: Die Bereitschaft ist dann nur der Zustand nach dem Betreten */
+    /** In the Mineshaft, before the ability has been used there: readiness is then only the state after entering */
     private static boolean readyMeansNothing() {
         return !usedInShaft && inShaft();
     }
 
-    /** Die Restzeit, laufend gerechnet: "26s", "1m 20s" oder "Ready" - im frischen Mineshaft ohne das "Ready", das dort nichts sagt */
+    /** The remaining time, calculated continuously: "26s", "1m 20s" or "Ready" - in a fresh Mineshaft without the "Ready" that says nothing there */
     public static String cooldown() {
         if (readyAt <= 0L) return "";
         long left = (readyAt - System.currentTimeMillis() + 999L) / 1000L;
@@ -492,10 +492,10 @@ public final class MiningState {
     }
 
     /**
-     * Den Zielzeitpunkt aus dem setzen, was die Tab-Liste sagt.
+     * Set the target time from what the tab list says.
      *
-     * Nur beim Sprung der Quelle - sonst wanderte der Zeitpunkt bei jedem Durchlauf ein
-     * Stück nach hinten, und die Anzeige bliebe stehen.
+     * Only when the source jumps - otherwise the time would drift back a bit on every
+     * pass, and the display would stand still.
      */
     private static void noteCooldown(String text) {
         long seconds = parseSeconds(text);
@@ -503,21 +503,21 @@ public final class MiningState {
         if (seconds == lastStatedSeconds) return;
         lastStatedSeconds = seconds;
         long now = System.currentTimeMillis();
-        // Eine Abklingzeit im Mineshaft, die nicht einfach die von draussen ist, die weiterläuft: dort eingesetzt
+        // A cooldown in the Mineshaft that is not simply the one from outside continuing to run: used there
         if (seconds > 0L && inShaft() && now - joinedAt > ENTRY_SETTLE_MILLIS
                 && (readyAt <= now || seconds > (readyAt - now) / 1000L + SAME_COUNTDOWN_SLACK_SECONDS)) {
             usedInShaft = true;
         }
-        // Zu früh bereit: zurückgesetzt, nicht abgelaufen - im frischen Mineshaft, oder kurz nach dem Betreten einer Welt
+        // Ready too early: reset, not expired - in a fresh Mineshaft, or shortly after entering a world
         boolean reset = seconds == 0L && readyAt > now + RESET_EARLY_MILLIS
                 && (readyMeansNothing() || now - joinedAt < JOIN_WINDOW_MILLIS);
         readyAt = now + seconds * 1000L;
-        // Ein neuer Cooldown heißt: die nächste Bereitschaft ist wieder eine Meldung wert
+        // A new cooldown means: the next readiness is worth a message again
         if (seconds > 0L) readyAnnounced = false;
         else if (reset) readyAnnounced = true;
     }
 
-    /** "26s", "1m 20s", "2m" oder "Ready" in Sekunden. -1, wenn nichts davon passt */
+    /** "26s", "1m 20s", "2m" or "Ready" in seconds. -1 if none of them fits */
     private static long parseSeconds(String text) {
         String clean = text.trim().toLowerCase(Locale.ROOT);
         if (clean.isEmpty() || clean.startsWith("ready") || clean.startsWith("available")) return 0L;

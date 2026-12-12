@@ -1,7 +1,7 @@
 package com.shokiteufel.shokimod.sprung;
 
 /**
- * Die Farben der Kästen im Leap Menu, nach {@code LeapMenuRenderer.leapBoxColor} von NoammAddons (CC0). Reine Rechnung auf Ganzzahlen (ARGB).
+ * The colours of the boxes in the Leap Menu, after {@code LeapMenuRenderer.leapBoxColor} from NoammAddons (CC0). Pure calculation on integers (ARGB).
  */
 final class SprungFarben {
 
@@ -17,8 +17,8 @@ final class SprungFarben {
     }
 
     /**
-     * Die Farbe eines Kastens, in der Reihenfolge von Noamm: der letzte Tür-Öffner, ein Toter, einer im Kern, sonst die gewöhnliche (heller, wenn
-     * der Zeiger darauf steht).
+     * The colour of a box, in Noamm's order: the last door opener, a dead player, one in the core, otherwise the ordinary one (lighter when
+     * the pointer is over it).
      */
     static int kasten(boolean zeiger, boolean oeffnerMarkieren, boolean istOeffner, boolean totFaerben, boolean tot, boolean kernMarkieren,
                       boolean kernOffen, boolean imKern) {
@@ -31,7 +31,7 @@ final class SprungFarben {
         return zeiger ? KASTEN_ZEIGER : KASTEN;
     }
 
-    /** Von {@code a} nach {@code b} um den Anteil {@code t}, je Kanal; die Deckkraft bleibt die von {@code a} */
+    /** From {@code a} towards {@code b} by the fraction {@code t}, per channel; the opacity stays that of {@code a} */
     static int mischen(int a, int b, float t) {
         int r = Math.round(((a >> 16) & 0xFF) * (1f - t) + ((b >> 16) & 0xFF) * t);
         int g = Math.round(((a >> 8) & 0xFF) * (1f - t) + ((b >> 8) & 0xFF) * t);
@@ -39,7 +39,7 @@ final class SprungFarben {
         return (a & 0xFF000000) | (r << 16) | (g << 8) | bl;
     }
 
-    /** Wie {@code java.awt.Color.brighter()}: jeder Kanal durch 0,7, höchstens 255; reines Schwarz wird dunkelgrau */
+    /** Like {@code java.awt.Color.brighter()}: each channel divided by 0.7, at most 255; pure black becomes dark grey */
     static int heller(int c) {
         int r = (c >> 16) & 0xFF;
         int g = (c >> 8) & 0xFF;
@@ -53,7 +53,7 @@ final class SprungFarben {
                 | Math.min((int) (b / FAKTOR), 255);
     }
 
-    /** Wie {@code java.awt.Color.darker()}: jeder Kanal mal 0,7 */
+    /** Like {@code java.awt.Color.darker()}: each channel times 0.7 */
     static int dunkler(int c) {
         int r = Math.max((int) (((c >> 16) & 0xFF) * FAKTOR), 0);
         int g = Math.max((int) (((c >> 8) & 0xFF) * FAKTOR), 0);
@@ -61,7 +61,7 @@ final class SprungFarben {
         return (c & 0xFF000000) | (r << 16) | (g << 8) | b;
     }
 
-    /** Dieselbe Farbe mit einer anderen Deckkraft (0 bis 255) */
+    /** The same colour with a different opacity (0 to 255) */
     static int mitDeckkraft(int c, int alpha) {
         return (alpha << 24) | (c & 0xFFFFFF);
     }

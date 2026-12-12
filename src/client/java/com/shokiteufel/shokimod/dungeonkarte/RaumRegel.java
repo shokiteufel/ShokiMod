@@ -3,9 +3,9 @@ package com.shokiteufel.shokimod.dungeonkarte;
 import java.util.List;
 
 /**
- * Die Raum-Regel der Stern-Mobs ("Only in my room"): Ein Stern-Mob zählt nur, wenn er im selben Raum steht wie man selbst. Ein Raum ist eine
- * Gruppe von Plätzen des Rasters (ein großer Raum hat mehrere), ein Mob gehört zu dem Platz, auf dem er steht ({@link SecretsLeiste#platz}).
- * Reine Rechnung ohne Minecraft.
+ * The room rule of the star mobs ("Only in my room"): a star mob only counts if it is in the same room as oneself. A room is a
+ * group of slots of the grid (a large room has several), a mob belongs to the slot it is standing on ({@link SecretsLeiste#platz}).
+ * Pure calculation without Minecraft.
  */
 public final class RaumRegel {
 
@@ -13,10 +13,10 @@ public final class RaumRegel {
     }
 
     /**
-     * Darf ein Mob an dieser Stelle gezeigt werden?
+     * May a mob at this spot be shown?
      *
-     * @param meinRaum die Plätze des Raums, in dem man steht; {@code null}, wenn er nicht bekannt ist (dann zeigen alle, damit nichts verschwindet,
-     *                 nur weil der Scan noch nicht so weit ist oder man im Boss-Raum steht)
+     * @param meinRaum the slots of the room one is standing in; {@code null} if it is not known (then all are shown, so that nothing disappears
+     *                 just because the scan is not that far yet or one is standing in the boss room)
      */
     public static boolean erlaubt(List<Integer> meinRaum, double mobX, double mobZ) {
         if (meinRaum == null) return true;

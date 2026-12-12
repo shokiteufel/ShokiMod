@@ -2,7 +2,7 @@ package com.shokiteufel.shokimod.mixin;
 
 import com.shokiteufel.shokimod.render.HudRenderer;
 import net.minecraft.client.DeltaTracker;
-// 26.2: extractRenderState(GuiGraphicsExtractor, DeltaTracker) ist von Gui nach Hud gewandert
+// 26.2: extractRenderState(GuiGraphicsExtractor, DeltaTracker) has moved from Gui to Hud
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor; // Replaced GuiGraphics
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,21 +14,21 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HudRenderMixin {
 
     /**
-     * Einstieg ins Zeichnen ab 26.2 (vorher: Gui#extractRenderState):
+     * Entry point into drawing from 26.2 on (before: Gui#extractRenderState):
      * public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker)
      *
-     * Am Ende, nicht am Anfang. Vorn gezeichnet liegen die Kästen unter allem, was das
-     * Spiel danach noch über den Bildschirm legt - und dazu gehört die Vignette, der
-     * dunkle Saum zu den Rändern hin. Genau dort sitzen die Kästen. Sie hat die Schrift
-     * matt gefärbt, und zwar unterschiedlich stark, weil ihre Stärke am Lichtwert
-     * hängt: in der Höhle dunkler als drüber.
+     * At the end, not at the start. Drawn at the front, the boxes lie below everything that the
+     * game still puts over the screen afterwards - and that includes the vignette, the
+     * dark fringe toward the edges. That is exactly where the boxes sit. It tinted the
+     * text dull, and to varying degrees, because its strength depends on the light
+     * value: darker in the cave than above ground.
      *
-     * Bei offenem Fenster fiel das nie auf - dort zeichnet der NearbyOverlay die Kästen
-     * über das Fenster, also nach allem. Genau so sahen sie aus, wie sie aussehen
-     * sollen, und genau das ist jetzt auch ohne offenes Fenster der Fall.
+     * With a window open this never stood out - there the NearbyOverlay draws the boxes
+     * over the window, so after everything. That is how they looked the way they are
+     * supposed to look, and exactly that is now also the case without an open window.
      *
-     * Seit 2.3.15 zeichnet das Ende des Bildes nur noch Banner und Namensschilder; die Kästen stehen davor, vor dem Chat und der Spielerliste
-     * (siehe {@link #beforeChat}) - auch das liegt hinter der Vignette, die ganz vorn kommt.
+     * Since 2.3.15 the end of the frame only draws banners and nameplates; the boxes come before that, before the chat and the player list
+     * (see {@link #beforeChat}) - that too lies behind the vignette, which comes at the very front.
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void onExtractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
@@ -37,15 +37,15 @@ public class HudRenderMixin {
     }
 
     /**
-     * Die Kästen kommen vor den Chat, damit er und die Spielerliste (Taste Tab) über ihnen liegen (User 18.11. für die Spielerliste, 19.11. für
-     * den Chat).
+     * The boxes come before the chat, so that it and the player list (Tab key) lie above them (user 18.11. for the player list, 19.11. for
+     * the chat).
      *
-     * In extractRenderState folgen aufeinander der Aufruf des privaten extractChat(GuiGraphicsExtractor, DeltaTracker) und der von
-     * extractTabList; was davor extrahiert wird, liegt darunter. Der Chat beginnt dazu eine neue Ebene (nextStratum) - was ihm vorausgeht, kann
-     * ihn also nie übermalen. Banner und Namensschilder bleiben am Ende des Bildes (siehe oben), damit ein Alarm auch bei gedruckter Taste zu
-     * sehen ist. (Ein Chat im Eingabe-Zustand zeichnet extractChat nicht; dafür gibt es den ChatScreenPanelsMixin.)
+     * In extractRenderState the call of the private extractChat(GuiGraphicsExtractor, DeltaTracker) and that of
+     * extractTabList follow one after the other; what is extracted before them lies below. The chat also starts a new layer (nextStratum) for this - what precedes it can
+     * therefore never paint over it. Banners and nameplates stay at the end of the frame (see above), so that an alarm can be seen even while the key is pressed.
+     * (A chat in input state does not draw extractChat; for that there is the ChatScreenPanelsMixin.)
      *
-     * Das Ziel ist per javap in den Jars von 26.1, 26.2 und 26.3 nachgesehen: ein Aufruf, in 26.1 in Gui, ab 26.2 in Hud.
+     * The target was checked via javap in the jars of 26.1, 26.2 and 26.3: one call, in 26.1 in Gui, from 26.2 in Hud.
      */
     @Inject(method = "extractRenderState", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/Hud;extractChat(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))

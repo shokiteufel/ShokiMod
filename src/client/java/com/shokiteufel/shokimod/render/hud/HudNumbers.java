@@ -5,14 +5,14 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import java.util.Locale;
 
 /**
- * Stückzahlen, wie sie in einen Kasten passen.
+ * Item counts in a form that fits into a panel.
  *
- * Ein Kasten ist schmal, und eine Zahl wie 1.284.393 schiebt die Spalte daneben aus dem
- * Bild. Ab zehntausend wird deshalb gekürzt - darunter nicht, weil "9.999" noch passt
- * und genauer ist als "10,0k".
+ * A panel is narrow, and a number like 1,284,393 pushes the column next to it out of the
+ * picture. That is why it is shortened from ten thousand on - not below that, because "9,999" still fits
+ * and is more precise than "10.0k".
  *
- * Abgeschnitten wird nichts, was etwas aussagt: "10k" statt "10,0k", "1,25M" statt
- * "1,3M". Was hinter dem Komma nur eine Null ist, fällt weg.
+ * Nothing that says something is cut off: "10k" instead of "10.0k", "1.25M" instead of
+ * "1.3M". Whatever is only a zero after the decimal point is dropped.
  */
 public final class HudNumbers {
 
@@ -21,7 +21,7 @@ public final class HudNumbers {
 
     private static final double[] TEILER = {1_000.0, 1_000_000.0, 1_000_000_000.0};
     private static final String[] ZEICHEN = {"k", "M", "B"};
-    /** Wie viele Nachkommastellen je Einheit - bei Millionen lohnt eine mehr */
+    /** How many decimal places per unit - for millions one more is worthwhile */
     private static final int[] STELLEN = {1, 2, 1};
 
     /** "9.999", "12.3k", "1.25M", "2.5B" */
@@ -31,7 +31,7 @@ public final class HudNumbers {
 
         int einheit = abs >= 1_000_000_000L ? 2 : abs >= 1_000_000L ? 1 : 0;
         String text = trim(value / TEILER[einheit], STELLEN[einheit]);
-        // Gerundet wird aus 999.999 sonst ein "1000k" - das gehört eine Einheit höher
+        // Otherwise 999,999 gets rounded into a "1000k" - that belongs one unit higher
         if (einheit + 1 < TEILER.length && vierstellig(text)) {
             einheit++;
             text = trim(value / TEILER[einheit], STELLEN[einheit]);
@@ -39,23 +39,23 @@ public final class HudNumbers {
         return text + ZEICHEN[einheit];
     }
 
-    // ------------------------------------------------------------------ Fettdruck (HUD > Bold numbers)
+    // ------------------------------------------------------------------ Bold print (HUD > Bold numbers)
 
     /**
-     * Ist der Schalter "Bold numbers" an? Ohne Konfiguration (ganz früher Start, Test) gilt die Vorgabe: an.
+     * Is the "Bold numbers" switch on? Without a configuration (very early startup, test) the default applies: on.
      *
-     * Fett gibt es nur beim Anzeigen (Kasten, Tooltip): Der Wert selbst - ItemValue.format, ShortenCoins, alles, was auch als Klartext in Chat oder
-     * Befehle geht - bekommt nie ein "§l".
+     * Bold exists only for display (panel, tooltip): the value itself - ItemValue.format, ShortenCoins, everything that also goes into chat or
+     * commands as plain text - never gets a "§l".
      */
     public static boolean bold() {
         ModConfig c = ModConfig.INSTANCE;
         return c == null || c.hud == null || c.hud.boldNumbers;
     }
 
-    /** Das Steuerzeichen für Fettdruck */
+    /** The control character for bold print */
     private static final String BOLD = "§l";
 
-    /** Ein Farbcode oder "Zurück" (§0-9, a-f, r): Er hebt den Fettdruck auf, nach ihm muss er neu gesetzt werden */
+    /** A colour code or "reset" (§0-9, a-f, r): it cancels the bold print, after it the bold print has to be set again */
     private static boolean colourCode(char code) {
         return (code >= '0' && code <= '9') || (code >= 'a' && code <= 'f') || (code >= 'A' && code <= 'F') || code == 'r' || code == 'R';
     }
@@ -65,9 +65,9 @@ public final class HudNumbers {
     }
 
     /**
-     * Den ganzen Text fett: "§l" davor und nach jedem Farbcode noch einmal, denn ein Farbcode nimmt den Fettdruck wieder weg ("§6§l5k" ist fett,
-     * "§l§65k" nicht). Was schon fett ist, bekommt kein zweites "§l"; leer bleibt leer. Gilt immer, ohne den Schalter zu fragen - wer ihn
-     * beachten will, fragt {@link #bold()} selbst.
+     * The whole text in bold: "§l" in front and once more after every colour code, because a colour code takes the bold print away again ("§6§l5k" is bold,
+     * "§l§65k" is not). What is already bold does not get a second "§l"; empty stays empty. Always applies, without asking the switch - whoever wants
+     * to respect it asks {@link #bold()} themselves.
      */
     public static String bolden(String text) {
         if (text == null || text.isEmpty()) return text;
@@ -86,35 +86,35 @@ public final class HudNumbers {
     }
 
     /**
-     * Eine Betragszahl, die gleich hinter einem Farbcode von Gold, Rot oder Grau steht und vor einem weiteren Farbcode, dem Zeilenende oder
-     * " coins" endet: "§6150k", "§c-5.2M", "§61,234". Namen und Beschriftungen beginnen nicht mit einer Ziffer und bleiben damit schlicht.
+     * An amount that stands right after a colour code of gold, red or grey and before another colour code, the end of the line or
+     * " coins": "§6150k", "§c-5.2M", "§61,234". Names and labels do not start with a digit and therefore stay plain.
      */
     private static final java.util.regex.Pattern COINS = java.util.regex.Pattern.compile(
             "(§[67cC])(-?\\d[\\d,]*(?:\\.\\d+)?[kKmMbBtTpPeE]?)(?=§|$| coins)");
 
     /**
-     * Die Beträge in einer fertigen Zeile fett, der Rest bleibt: "§7(§6150k§7)" wird "§7(§6§l150k§7)". Für Zeilen, die ein anderer Teil schon
-     * mit Farbcodes gebaut hat (Estimated Item Value, Basar) und die dort - weil auch Tests ihren Text prüfen - unverändert bleiben. Gilt
-     * immer, ohne den Schalter zu fragen.
+     * The amounts in a finished line in bold, the rest stays: "§7(§6150k§7)" becomes "§7(§6§l150k§7)". For lines that another part has already
+     * built with colour codes (Estimated Item Value, Bazaar) and that stay unchanged there - because tests check their text too. Applies
+     * always, without asking the switch.
      */
     public static String boldCoins(String line) {
         if (line == null || line.indexOf('§') < 0) return line;
         return COINS.matcher(line).replaceAll("$1§l$2");
     }
 
-    /** {@link #boldCoins}, aber nur wenn "Bold numbers" an ist */
+    /** {@link #boldCoins}, but only if "Bold numbers" is on */
     public static String styleCoins(String line) {
         return bold() ? boldCoins(line) : line;
     }
 
-    /** Steht vor dem Komma eine Tausend oder mehr? */
+    /** Is there a thousand or more before the decimal point? */
     private static boolean vierstellig(String text) {
         String zahl = text.startsWith("-") ? text.substring(1) : text;
         int punkt = zahl.indexOf('.');
         return (punkt < 0 ? zahl.length() : punkt) >= 4;
     }
 
-    /** Die Zahl mit höchstens so vielen Stellen, ohne Nullen am Ende */
+    /** The number with at most this many places, without zeros at the end */
     private static String trim(double value, int stellen) {
         String text = String.format(Locale.ROOT, "%." + stellen + "f", value);
         if (text.indexOf('.') < 0) return text;

@@ -1,8 +1,8 @@
 package com.shokiteufel.shokimod.dungeonkarte;
 
 /**
- * Wo ein Rasterplatz auf der 128 x 128 Punkte großen Leinwand der Karte liegt. Die Maße sind die der Hypixel-Karte: Räume zu 16 Punkten,
- * dazwischen Fugen von 4 (ein Raum samt Fuge belegt 20 Punkte, sechs Räume 116). Reine Rechnung, ohne Minecraft.
+ * Where a grid slot lies on the 128 x 128 point canvas of the map. The dimensions are those of the Hypixel map: rooms of 16 points,
+ * with gaps of 4 between them (a room including gap occupies 20 points, six rooms 116). Pure computation, without Minecraft.
  */
 public final class KartenGeometrie {
 
@@ -10,22 +10,22 @@ public final class KartenGeometrie {
     public static final int RAUM = 16;
     public static final int FUGE = 4;
     public static final int SCHRITT = RAUM + FUGE;
-    /** Breite einer Tür, die schmaler ist als die Fuge zwischen zwei Räumen lang ist */
+    /** Width of a door that is narrower than the gap between two rooms is long */
     public static final int TUER = 6;
 
     private KartenGeometrie() {
     }
 
     /**
-     * Das Rechteck {x, y, breite, höhe} eines Rasterplatzes, ohne Verschiebung.
+     * The rectangle {x, y, width, height} of a grid slot, without offset.
      *
-     * @param tuer ob der Platz eine Tür ist (schmaler und in die Mitte der Fuge gesetzt)
+     * @param tuer whether the slot is a door (narrower and placed in the middle of the gap)
      */
     public static int[] rechteck(int zeile, int spalte, boolean tuer) {
         return rechteck(zeile, spalte, tuer, TUER);
     }
 
-    /** Wie {@link #rechteck(int, int, boolean)}, mit einer Türbreite nach Wahl ("Door Width" bei Noamm: 6 bis 10) */
+    /** Like {@link #rechteck(int, int, boolean)}, with a door width of choice ("Door Width" in Noamm: 6 to 10) */
     public static int[] rechteck(int zeile, int spalte, boolean tuer, int tuerBreite) {
         boolean zeileGerade = (zeile & 1) == 0;
         boolean spalteGerade = (spalte & 1) == 0;
@@ -33,22 +33,22 @@ public final class KartenGeometrie {
             return new int[] {(spalte / 2) * SCHRITT, (zeile / 2) * SCHRITT, RAUM, RAUM};
         }
         if (zeileGerade) {
-            // zwischen zwei Räumen nebeneinander
+            // between two rooms side by side
             int x = ((spalte - 1) / 2) * SCHRITT + RAUM;
             int y = (zeile / 2) * SCHRITT;
             return tuer ? new int[] {x, y + (RAUM - tuerBreite) / 2, FUGE, tuerBreite} : new int[] {x, y, FUGE, RAUM};
         }
         if (spalteGerade) {
-            // zwischen zwei Räumen übereinander
+            // between two rooms one above the other
             int x = (spalte / 2) * SCHRITT;
             int y = ((zeile - 1) / 2) * SCHRITT + RAUM;
             return tuer ? new int[] {x + (RAUM - tuerBreite) / 2, y, tuerBreite, FUGE} : new int[] {x, y, RAUM, FUGE};
         }
-        // die Kreuzung von vier Räumen
+        // the crossing of four rooms
         return new int[] {((spalte - 1) / 2) * SCHRITT + RAUM, ((zeile - 1) / 2) * SCHRITT + RAUM, FUGE, FUGE};
     }
 
-    /** Das umschließende Rechteck {links, oben, rechts, unten} aller belegten Plätze; ohne Plätze das ganze 6 x 6 große Raster */
+    /** The bounding rectangle {left, top, right, bottom} of all occupied slots; without slots the whole 6 x 6 grid */
     public static int[] begrenzung(Raster raster) {
         int links = Integer.MAX_VALUE;
         int oben = Integer.MAX_VALUE;
@@ -67,7 +67,7 @@ public final class KartenGeometrie {
         return new int[] {links, oben, rechts, unten};
     }
 
-    /** Wie weit die Karte nach rechts und unten geschoben wird, damit das Belegte in der Mitte der Leinwand steht: {x, y} */
+    /** How far the map is shifted right and down so that the occupied part is in the middle of the canvas: {x, y} */
     public static int[] verschiebung(int[] begrenzung) {
         int breite = begrenzung[2] - begrenzung[0];
         int hoehe = begrenzung[3] - begrenzung[1];
@@ -75,14 +75,14 @@ public final class KartenGeometrie {
     }
 
     /**
-     * Die Ecke, an der Noamm das Raster beginnen lässt: der Anfang aus der Karte von Hypixel, nur eine 5 wird zur 6 (sein Ausgangswert vor
-     * der Eichung ist 5 und gilt als 6: so liegt ein volles Raster von 116 Punkten in den 128 mittig).
+     * The corner at which Noamm lets the grid begin: the start from Hypixel's map, only a 5 becomes a 6 (its initial value before
+     * calibration is 5 and counts as 6: this way a full grid of 116 points lies centered within the 128).
      */
     public static int noammEcke(int anfang) {
         return anfang == 5 ? 6 : anfang;
     }
 
-    /** Die Leinwandstelle einer Weltkoordinate (Block) in einer Richtung, ohne Verschiebung; der erste Raum beginnt bei START - 16 */
+    /** The canvas position of a world coordinate (block) in one direction, without offset; the first room begins at START - 16 */
     public static float weltZuLeinwand(double welt) {
         return (float) ((welt - (Raster.START - RAUM)) * SCHRITT / Raster.RAUM);
     }

@@ -2,21 +2,21 @@ package com.shokiteufel.shokimod.verkehr;
 
 import java.util.Locale;
 
-/** Woraus sich die Einordnung eines Pakets ergibt. Macht sichtbar, wie belastbar sie ist. */
+/** What the classification of a packet is derived from. Makes visible how reliable it is. */
 public enum Basis {
-    /** Entity-IDs im Paket, verglichen mit der eigenen ID. */
+    /** Entity IDs in the packet, compared with the own ID. */
     ID,
-    /** Spieler-UUIDs im Paket, verglichen mit der eigenen UUID. */
+    /** Player UUIDs in the packet, compared with the own UUID. */
     UUID,
-    /** Das Paket betrifft seiner Art nach den eigenen Spieler (Leben, Inventar, Position ...), ohne ID. */
+    /** By its nature the packet concerns the own player (health, inventory, position ...), without an ID. */
     IMPLIZIT,
-    /** Geprüft: das Paket hat kein Subjekt. */
+    /** Checked: the packet has no subject. */
     KEINE,
-    /** Protokoll-Verkehr (Konfiguration, Keep-Alive, Ping ...), kein Spielinhalt. */
+    /** Protocol traffic (configuration, keep-alive, ping ...), no game content. */
     PROTOKOLL,
-    /** Nicht in der Tabelle: Lücke, die gesichtet und eingeordnet werden muss. */
+    /** Not in the table: a gap that has to be reviewed and classified. */
     UNBEKANNT,
-    /** Vom eigenen Client gesendetes Paket: es gehört immer zum eigenen Spieler. */
+    /** Packet sent by the own client: it always belongs to the own player. */
     AUSGEHEND;
 
     public String kurz() {

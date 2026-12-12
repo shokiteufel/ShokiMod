@@ -12,29 +12,29 @@ import java.util.Set;
 import java.util.function.ToDoubleFunction;
 
 /**
- * Das Buch der Besucher im Garden: wer gerade da ist, was er verlangt und was er bietet.
+ * The book of the visitors in the Garden: who is currently there, what they demand and what they offer.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code GardenVisitorTooltip}, {@code GardenVisitorShoppingList}). Von dort stammen die Regeln: Die Namen der
- * Besucher stehen im Widget "Visitors: (n)" der Tab-Liste; wer dort fehlt, ist weg. Was ein Besucher verlangt, steht erst fest, wenn man sein Fenster geöffnet hat -
- * bis dahin ist er "neu". Wer angenommen oder abgelehnt wurde, zählt nicht mehr. Der Preis der Gegenstände ist der Kaufpreis, der Wert des Copper der Preis von Green
- * Thumb I durch 1500; der Preis des Angebots ist der der verlangten Gegenstände abzüglich der Belohnungen (nie unter null). Die Umsetzung ist eigene Arbeit: Java,
- * reiner Zustand ohne Minecraft (Preise kommen als Funktion herein), der Besucher ist über seinen Namen ohne Farbcodes geführt.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code VisitorApi}, {@code GardenVisitorTooltip}, {@code GardenVisitorShoppingList}). From there come the rules: the names of the
+ * visitors are in the widget "Visitors: (n)" of the tab list; whoever is missing there is gone. What a visitor demands is only certain once one has opened their window -
+ * until then they are "new". Whoever was accepted or refused no longer counts. The price of the items is the purchase price, the value of the Copper is the price of Green
+ * Thumb I divided by 1500; the price of the offer is that of the demanded items minus the rewards (never below zero). The implementation is original work: Java,
+ * pure state without Minecraft (prices come in as a function), the visitor is tracked by their name without color codes.
  */
 public final class VisitorBook {
 
-    /** Die Stationen eines Besuchers */
+    /** The stages of a visitor */
     public enum Status {
-        /** In der Tab-Liste, sein Fenster war noch nicht offen */
+        /** In the tab list, their window has not been open yet */
         NEW,
-        /** Fenster gesehen, es fehlt etwas */
+        /** Window seen, something is missing */
         WAITING,
-        /** Fenster gesehen, "Click to give!" stand da */
+        /** Window seen, "Click to give!" was there */
         READY,
         ACCEPTED,
         REFUSED
     }
 
-    /** Ein Besucher */
+    /** A visitor */
     public static final class Entry {
         private final String name;
         private Status status = Status.NEW;
@@ -68,12 +68,12 @@ public final class VisitorBook {
             this.status = status;
         }
 
-        /** Die verlangten Gegenstände, nur lesen */
+        /** The demanded items, read only */
         public Map<String, Integer> required() {
             return java.util.Collections.unmodifiableMap(required);
         }
 
-        /** Hat man sein Fenster schon gesehen - weiß man also, was er verlangt? */
+        /** Has one already seen their window - so does one know what they demand? */
         public boolean known() {
             return !required.isEmpty();
         }
@@ -82,7 +82,7 @@ public final class VisitorBook {
             return rewardNames;
         }
 
-        /** Die gewählten Belohnungen, die in seinem Angebot stehen */
+        /** The selected rewards that are in their offer */
         public List<VisitorReward> warned() {
             return warned;
         }
@@ -91,12 +91,12 @@ public final class VisitorBook {
             return offersAccepted;
         }
 
-        /** Wie viele Angebote man diesem Besucher schon erfüllt hat (-1: unbekannt) */
+        /** How many offers one has already fulfilled for this visitor (-1: unknown) */
         public void offersAccepted(int count) {
             this.offersAccepted = count;
         }
 
-        /** Sind alle Preise der verlangten Gegenstände und der Wert des Copper bekannt? Nur dann gelten die Preisregeln ({@link VisitorDecision}) */
+        /** Are all prices of the demanded items and the value of the Copper known? Only then do the price rules apply ({@link VisitorDecision}) */
         public boolean pricesKnown() {
             return pricesKnown;
         }
@@ -125,42 +125,42 @@ public final class VisitorBook {
             this.ignored = ignored;
         }
 
-        /** Warum der Knopf gesperrt ist, oder null */
+        /** Why the button is locked, or null */
         public VisitorDecision.BlockReason block() {
             return block;
         }
 
-        /** Zählt der Besucher noch (weder angenommen noch abgelehnt)? */
+        /** Does the visitor still count (neither accepted nor refused)? */
         public boolean active() {
             return status != Status.ACCEPTED && status != Status.REFUSED;
         }
 
-        /** Die Fakten für {@link VisitorDecision#decide} */
+        /** The facts for {@link VisitorDecision#decide} */
         public VisitorDecision.Facts facts() {
             return new VisitorDecision.Facts(!warned.isEmpty(), offersAccepted, hasCopper && pricesKnown, pricePerCopper, totalPrice, totalReward);
         }
 
-        /** Die Sperre neu berechnen (die Regeln können sich zwischen zwei Lesungen ändern) */
+        /** Recalculate the lock (the rules can change between two readings) */
         public void decide(VisitorDecision.Rules rules) {
             this.block = VisitorDecision.decide(rules, facts());
         }
 
         /**
-         * Das Angebot aus dem Fenster übernehmen.
+         * Take over the offer from the window.
          *
-         * @param lore         die Beschreibung von "Accept Offer" (ohne Farbcodes) - unverändert seit dem letzten Mal: nichts zu tun
-         * @param offer        das Gelesene
-         * @param unitPrice    Kaufpreis eines Gegenstands nach Namen, oder eine Zahl unter null, wenn er unbekannt ist
-         * @param copperValue  Wert eines Copper in Coins
-         * @param chosen       die Einstellung der Belohnungen
-         * @return die Belohnungen, die dieses Mal zum ersten Mal auftauchten (für "Notify in Chat"); leer, wenn nichts Neues dazukam
+         * @param lore         the description of "Accept Offer" (without color codes) - unchanged since last time: nothing to do
+         * @param offer        what was read
+         * @param unitPrice    purchase price of an item by name, or a number below zero if it is unknown
+         * @param copperValue  value of one Copper in coins
+         * @param chosen       the setting of the rewards
+         * @return the rewards that appeared for the first time this time (for "Notify in Chat"); empty if nothing new was added
          */
         public List<VisitorReward> applyOffer(List<String> lore, VisitorOffer.Parsed offer, ToDoubleFunction<String> unitPrice, double copperValue,
                                               ModConfig.GardenRewardWarningCategory chosen) {
             if (lore != null && lore.equals(lastLore)) {
-                // Dasselbe Angebot - aber die Auswahl der Belohnungen kann sich seit der letzten Lesung geändert haben: Wer eine Belohnung erst einschaltet, nachdem
-                // der Besucher gelesen wurde, wartete bisher, bis sich der Text änderte (oft bis der Besucher ging), und nichts wurde gesperrt. Der Abgleich der
-                // gemerkten Namen mit der Auswahl kostet eine Handvoll Vergleiche; neu gemeldet wird dabei nichts
+                // The same offer - but the selection of rewards may have changed since the last reading: whoever only enabled a reward after
+                // the visitor had been read used to wait until the text changed (often until the visitor left), and nothing was locked. Matching the
+                // remembered names against the selection costs a handful of comparisons; nothing is reported anew in the process
                 warned = List.copyOf(VisitorDecision.warnedRewards(rewardNames, chosen));
                 return List.of();
             }
@@ -168,7 +168,7 @@ public final class VisitorBook {
 
             required.clear();
             required.putAll(offer.required());
-            // Wer schon angenommen oder abgelehnt ist, wird durch ein späteres Lesen nicht wieder zum Wartenden
+            // Whoever is already accepted or refused does not become a waiting one again through a later reading
             if (active()) status = offer.readyToGive() ? Status.READY : Status.WAITING;
 
             double price = 0.0;
@@ -192,7 +192,7 @@ public final class VisitorBook {
 
             List<VisitorReward> now = VisitorDecision.warnedRewards(names, chosen);
             List<VisitorReward> fresh = new ArrayList<>();
-            // Gemeldet wird einmal: wenn die Belohnungen zum ersten Mal bekannt werden
+            // It is reported once: when the rewards become known for the first time
             if (!rewardsKnown && !names.isEmpty()) {
                 rewardsKnown = true;
                 fresh.addAll(now);
@@ -207,17 +207,17 @@ public final class VisitorBook {
         }
     }
 
-    /** Das Buch, das die Mod im Spiel führt */
+    /** The book that the mod keeps in the game */
     public static final VisitorBook INSTANCE = new VisitorBook();
 
     private final Map<String, Entry> entries = new LinkedHashMap<>();
-    /** Namen, die der Spieler aus der Liste genommen hat (Klick auf den Namen); sie überleben das Gehen und Kommen des Besuchers */
+    /** Names that the player has removed from the list (click on the name); they survive the leaving and returning of the visitor */
     private final Set<String> ignoredNames = new LinkedHashSet<>();
 
     public VisitorBook() {
     }
 
-    /** Wer gerade im Buch steht, in der Reihenfolge, in der sie kamen */
+    /** Who is currently in the book, in the order in which they came */
     public Collection<Entry> entries() {
         return entries.values();
     }
@@ -230,7 +230,7 @@ public final class VisitorBook {
         return entries.size();
     }
 
-    /** Wie viele Besucher noch zählen */
+    /** How many visitors still count */
     public int activeCount() {
         int n = 0;
         for (Entry e : entries.values()) {
@@ -243,7 +243,7 @@ public final class VisitorBook {
         entries.clear();
     }
 
-    /** Den Besucher holen, bei Bedarf neu anlegen (sein Fenster kann vor dem Widget der Tab-Liste aufgehen) */
+    /** Get the visitor, creating them anew if needed (their window can open before the widget of the tab list) */
     public Entry getOrCreate(String name) {
         Entry entry = entries.get(name);
         if (entry == null) {
@@ -255,11 +255,11 @@ public final class VisitorBook {
     }
 
     /**
-     * Das Widget der Tab-Liste übernehmen: neue Namen kommen dazu, fehlende gehen.
+     * Take over the widget of the tab list: new names are added, missing ones leave.
      *
-     * @param complete ob die Liste vollständig ist (so viele Namen wie die Kopfzeile sagt): Nur dann gilt ein fehlender Name als gegangen. Eine Liste mitten im
-     *                 Aufbau fügt Namen hinzu, nimmt aber keinen weg - sonst ginge, was man über einen Besucher gelesen hat, mit einem halben Bild verloren
-     * @return ob sich etwas geändert hat
+     * @param complete whether the list is complete (as many names as the header line says): only then does a missing name count as gone. A list in the middle of
+     *                 being built adds names but takes none away - otherwise what one has read about a visitor would be lost with a half picture
+     * @return whether something has changed
      */
     public boolean sync(List<String> namesInTab, boolean complete) {
         boolean changed = false;
@@ -274,7 +274,7 @@ public final class VisitorBook {
         return changed;
     }
 
-    /** Die Besucher aus der Liste nehmen oder wieder hineinnehmen (Klick auf den Namen) */
+    /** Remove the visitors from the list or put them back in (click on the name) */
     public void toggleIgnored(String name) {
         Entry entry = entries.get(name);
         boolean now = !(entry != null ? entry.ignored : ignoredNames.contains(name));
@@ -283,7 +283,7 @@ public final class VisitorBook {
         if (entry != null) entry.ignored = now;
     }
 
-    /** Alle verlangten Gegenstände der Besucher, die noch zählen und nicht aus der Liste genommen sind, summiert nach Namen */
+    /** All demanded items of the visitors who still count and have not been removed from the list, summed by name */
     public Map<String, Integer> shoppingTotals() {
         Map<String, Integer> totals = new LinkedHashMap<>();
         for (Entry e : entries.values()) {

@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Der Baukasten für den Pet-Kasten: was erscheint, in welcher Reihenfolge, wie groß.
+ * The builder for the pet box: what appears, in which order, how large.
  *
- * Links die Teile mit Pfeilen zum Verschieben und einem Schalter zum An- und Abwählen,
- * rechts eine Vorschau, die sich sofort mitändert. Wer sortiert, soll nicht raten
- * müssen, wie es hinterher aussieht - deshalb steht die Vorschau daneben und wird aus
- * demselben Bauplan gezeichnet wie der Kasten im Spiel.
+ * On the left the parts with arrows for moving and a switch for selecting and deselecting,
+ * on the right a preview that changes along immediately. Whoever sorts should not have to
+ * guess what it will look like afterwards - so the preview is next to it and is drawn from
+ * the same layout plan as the box in the game.
  */
 public class PetHudBuilderScreen extends Screen {
 
@@ -42,11 +42,11 @@ public class PetHudBuilderScreen extends Screen {
     }
 
     /**
-     * Die Vorschau, einmal gebaut und gehalten (vorher baute das Bild in jedem Bild einen neuen Kasten mit allen Zeilen).
+     * The preview, built once and kept (before, every frame built a new box with all lines).
      *
-     * Eingaben: die Einstellungen dieses Fensters - jede endet in {@link #rebuild()} und damit in {@link #init()}, das die Vorschau verwirft -
-     * und die Pet-Daten ({@code PetState}: Name, Stufe, Fortschritt, Bild), die im Hintergrund aus Chat und Tab-Liste kommen und keinen
-     * Versionszähler haben. Dafür gilt die Obergrenze von einer Sekunde.
+     * Inputs: the settings of this window - each one ends in {@link #rebuild()} and thus in {@link #init()}, which discards the preview -
+     * and the pet data ({@code PetState}: name, level, progress, picture), which come in the background from chat and tab list and have no
+     * version counter. For that the upper limit of one second applies.
      */
     private HudPanel vorschauCache;
     private long vorschauAt;
@@ -68,7 +68,7 @@ public class PetHudBuilderScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heißt: eine Einstellung hat sich geändert - die Vorschau neu bauen lassen
+        // Every rebuild means: a setting has changed - have the preview rebuilt
         vorschauCache = null;
         ModConfig.PetHudCategory c = cfg();
         List<Part> teile = PetHud.order(c);
@@ -125,7 +125,7 @@ public class PetHudBuilderScreen extends Screen {
                     rebuild();
                 }).bounds(left + LIST_WIDTH / 2 + 2, unten + 24, LIST_WIDTH / 2 - 2, 20).build());
 
-        // Größe in Schritten von einem Zehntel - feiner braucht es niemand
+        // Size in steps of a tenth - nobody needs it finer
         addRenderableWidget(Button.builder(Component.literal("−"), b -> {
             c.hudScale = clamp(Math.round((c.hudScale - 0.1f) * 10f) / 10f);
             rebuild();
@@ -140,7 +140,7 @@ public class PetHudBuilderScreen extends Screen {
             rebuild();
         }).bounds(left + LIST_WIDTH - 20, unten + 48, 20, 20).build());
 
-        // Die Bildgröße getrennt von der Textgröße
+        // The picture size separate from the text size
         addRenderableWidget(Button.builder(Component.literal("−"), b -> {
             c.iconScale = clamp(Math.round((c.iconScale - 0.1f) * 10f) / 10f);
             rebuild();
@@ -163,7 +163,7 @@ public class PetHudBuilderScreen extends Screen {
                 .bounds(left, height - 28, LIST_WIDTH, 20).build());
     }
 
-    /** Ein Teil an eine andere Stelle setzen und die Reihenfolge festhalten */
+    /** Move a part to another place and keep the order */
     private void move(List<Part> teile, int from, int to) {
         if (to < 0 || to >= teile.size()) return;
         Part part = teile.remove(from);
@@ -178,11 +178,11 @@ public class PetHudBuilderScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        // Feste Texte: je Zeichenkette einmal gebaut und geteilt, nicht in jedem Bild
+        // Fixed texts: built once per string and shared, not in every frame
         graphics.centeredText(font, FensterText.gold("Pet display"), width / 2, 14, 0xFFFFAA00);
         graphics.centeredText(font, FensterText.dunkelgrau("Order the parts, pick what shows, set the size"), width / 2, 28, 0xFF888888);
 
-        // Die Vorschau kommt aus demselben Bauplan wie der Kasten im Spiel; sie liegt fertig vor und wird nur neu gebaut, wenn sich etwas ändert
+        // The preview comes from the same layout plan as the box in the game; it is ready and only rebuilt when something changes
         int previewLeft = width / 2 + 12;
         graphics.text(font, "Preview", previewLeft, LIST_TOP - 14, 0xFF888888, false);
         HudPanel vorschau = vorschau();

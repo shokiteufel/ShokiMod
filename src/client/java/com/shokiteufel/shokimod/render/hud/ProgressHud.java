@@ -10,10 +10,10 @@ import net.minecraft.client.Minecraft;
 import java.util.Map;
 
 /**
- * Der Fortschritt eines Laufs: Uhr, Critterdex von Gruppe und einem selbst,
- * ein Balken je Biom, darunter wer wie viel beigetragen hat.
+ * The progress of a run: clock, Critterdex of the group and of yourself,
+ * one bar per biome, below that who contributed how much.
  *
- * Nachbau von crittermods CritterHud.
+ * Replica of crittermod's CritterHud.
  */
 public final class ProgressHud {
 
@@ -30,7 +30,7 @@ public final class ProgressHud {
         SafariSession session = SessionManager.currentOrLast();
         boolean firstCatchIsEnough = ModConfig.INSTANCE.safari.firstCatchIsEnough;
 
-        // Ohne Lauf steht der Kasten trotzdem da, damit man ihn platzieren kann
+        // Without a run the panel is still there so that it can be placed
         boolean noRun = session == null;
         if (noRun) {
             session = new SafariSession(Minecraft.getInstance().getUser() == null
@@ -62,7 +62,7 @@ public final class ProgressHud {
 
         if (ModConfig.INSTANCE.safari.showPerPlayer) {
             Map<String, Integer> perPlayer = session.uniquePerPlayer();
-            // Allein braucht es die Aufschlüsselung nicht - sie steht schon oben als "You"
+            // Alone the breakdown is not needed - it is already at the top as "You"
             if (perPlayer.size() > 1) {
                 panel.blank();
                 perPlayer.forEach((player, count) ->
@@ -78,7 +78,7 @@ public final class ProgressHud {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** Die Biomfarben liegen als reines RGB vor; für Text muss das Alpha-Byte dazu */
+    /** The biome colours are stored as pure RGB; for text the alpha byte has to be added */
     private static int biomeText(SafariBiome biome) {
         return 0xFF000000 | biome.textColour();
     }

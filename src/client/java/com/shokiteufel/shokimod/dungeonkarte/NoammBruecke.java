@@ -10,13 +10,13 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Die Verbindung zur laufenden NoammAddons: seine Karteneinstellungen im Speicher lesen und schreiben, ohne dass seine Klassen beim Bau
- * gebraucht werden (Reflection). Seine Datei liest er nur beim Start und schreibt sie beim Schließen des HUD-Editors, alle fünf Minuten und
- * beim Beenden; eine Änderung dort käme also nie bei ihm an. Im Speicher dagegen wirkt sie sofort.
+ * The connection to the running NoammAddons: read and write his map settings in memory, without needing his classes at build
+ * time (reflection). He only reads his file at startup and writes it when the HUD editor is closed, every five minutes and
+ * on exit; so a change made there would never reach him. In memory, however, it takes effect immediately.
  *
- * Gelesen und geschrieben wird, was in {@link KartenOption} steht, über den Namen, den er in seiner Config benutzt, dazu die Lage seiner Karte
- * (x, y, Größe). Ist etwas nicht zu finden (andere Fassung, anders gebaut), ist die Brücke nicht da, und die Funny Map fällt auf seine
- * Datei zurück - nur lesen, wie bisher. Jede Ausnahme wird zu einer Zeile im Log, nie zu einem Absturz.
+ * What is read and written is what is listed in {@link KartenOption}, via the name he uses in his config, plus the position of his map
+ * (x, y, size). If something cannot be found (different version, built differently), the bridge is not there, and the Funny Map falls back to his
+ * file - read only, as before. Every exception becomes a line in the log, never a crash.
  */
 public final class NoammBruecke {
 
@@ -45,7 +45,7 @@ public final class NoammBruecke {
     private NoammBruecke() {
     }
 
-    /** Ist NoammAddons da, und lassen sich seine Karteneinstellungen erreichen? */
+    /** Is NoammAddons there, and can its map settings be reached? */
     public static synchronized boolean verfuegbar() {
         if (!geprueft) {
             geprueft = true;
@@ -53,7 +53,7 @@ public final class NoammBruecke {
                 suchen();
             } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
                 konfig = null;
-                // ohne NoammAddons ist das der Normalfall und keine Zeile wert
+                // without NoammAddons this is the normal case and not worth a line
                 if (!(e instanceof ClassNotFoundException)) {
                     meldeEinmal("NoammAddons' map settings are not reachable (" + e + ") - only reading its file");
                 }
@@ -83,7 +83,7 @@ public final class NoammBruecke {
         Class<?> v = Class.forName(VERWALTER);
         verwalter = v.getField("INSTANCE").get(null);
         speichern = v.getMethod("save");
-        // Probe: lesbar?
+        // Test: readable?
         Set<?> menge = (Set<?>) einstellungenMethode.invoke(konfig);
         if (menge == null || menge.isEmpty()) throw new IllegalStateException("no settings");
     }
@@ -94,7 +94,7 @@ public final class NoammBruecke {
         ShokiMod.LOGGER.info("[FunnyMap] {}", text);
     }
 
-    /** Die Halter seiner Einstellungen nach ihrem Namen in der Config */
+    /** The holders of its settings by their name in the config */
     private static Map<String, Object> halter() throws ReflectiveOperationException {
         Map<String, Object> nachName = new HashMap<>();
         for (Object h : (Set<?>) einstellungenMethode.invoke(konfig)) {
@@ -104,7 +104,7 @@ public final class NoammBruecke {
         return nachName;
     }
 
-    /** Die Karteneinstellungen und die Lage, wie sie bei Noamm jetzt gerade gelten; null, wenn die Brücke nicht geht */
+    /** The map settings and the position as they currently apply in Noamm; null if the bridge does not work */
     public static synchronized KartenAbgleich.Stand lesen() {
         if (!verfuegbar()) return null;
         try {
@@ -124,10 +124,10 @@ public final class NoammBruecke {
     }
 
     /**
-     * Schreibt die Karteneinstellungen und die Lage in NoammAddons und lässt es sie speichern. Nur, was sich unterscheidet, wird gesetzt (jedes
-     * Setzen ruft seine Listener); die Art der Zahl bleibt die, die der Wert dort hat.
+     * Writes the map settings and the position into NoammAddons and lets it save them. Only what differs is set (every
+     * set calls its listeners); the number type stays the one the value has there.
      *
-     * @return ob es gelang
+     * @return whether it succeeded
      */
     public static synchronized boolean schreiben(KartenAbgleich.Stand stand) {
         if (!verfuegbar() || stand == null) return false;
@@ -155,11 +155,11 @@ public final class NoammBruecke {
     }
 
     /**
-     * Öffnet das Menü von NoammAddons mit dem Einstellungsfenster seiner Dungeon Map (der Knopf "NoammAddons map settings" in den Einstellungen
-     * der Funny Map). Das Menü ist sein {@code ClickGuiScreen}; das Fenster der Karte öffnet {@code openFeatureWindow}, den Bildschirm setzt
-     * er selbst ({@code GuiUtils.setScreen}), damit hier kein Aufruf steht, der je Minecraft-Fassung anders heißt.
+     * Opens the menu of NoammAddons with the settings window of its Dungeon Map (the button "NoammAddons map settings" in the settings
+     * of the Funny Map). The menu is its {@code ClickGuiScreen}; the map's window is opened by {@code openFeatureWindow}, and the screen is set
+     * by it itself ({@code GuiUtils.setScreen}), so that there is no call here that is named differently in each Minecraft version.
      *
-     * @return ob es sich öffnete; sonst steht eine Zeile im Chat
+     * @return whether it opened; otherwise there is a line in the chat
      */
     public static synchronized boolean oeffnen() {
         try {
@@ -192,7 +192,7 @@ public final class NoammBruecke {
         return true;
     }
 
-    /** Den Wert in die Art bringen, die der Halter schon hat: Float bleibt Float, Int bleibt Int, eine Farbe wird zur Color */
+    /** Convert the value to the type the holder already has: Float stays Float, Int stays Int, a color becomes a Color */
     static Object inDerArtVon(Object alt, Object neu, KartenOption o) {
         if (alt instanceof Boolean) return neu instanceof Boolean ? neu : null;
         if (alt instanceof java.awt.Color) return neu instanceof Number n ? new java.awt.Color(n.intValue(), true) : null;

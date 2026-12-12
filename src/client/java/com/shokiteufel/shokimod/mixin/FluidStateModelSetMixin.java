@@ -14,15 +14,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * ikohS > Lava to Water (see-through) und Fishing > Lava to Water (SkyHanni): Gibt für Lava das Modell von Wasser zurück - durchsichtig oder undurchsichtig (siehe {@link LavaFishing}).
+ * ikohS > Lava to Water (see-through) and Fishing > Lava to Water (SkyHanni): returns the model of water for lava - transparent or opaque (see {@link LavaFishing}).
  *
- * <p>Dieselbe Stelle, die NoammAddons für "Lava to Water" nimmt: {@code FluidStateModelSet#get(FluidState)} liefert das {@code FluidModel} - die Texturen, die Schicht und die Färbung -
- * mit dem ein Flüssigkeits-Block gezeichnet wird. Der Mixin hängt sich an den Rückgabewert; ohne die Funktion kostet der Aufruf eine Abfrage des Schalters, und er läuft beim Bauen der
- * Abschnitte, nicht in jedem Bild. Am Bytecode von 26.3 nachgesehen: Methode und Rückgabewert (public FluidModel get(FluidState)) stehen so da. Das Modell von Wasser holt der Mixin mit
- * demselben Aufruf; für Wasser greift er nicht ein, es gibt also keine Schleife.
+ * <p>The same spot that NoammAddons takes for "Lava to Water": {@code FluidStateModelSet#get(FluidState)} returns the {@code FluidModel} - the textures, the layer and the tinting -
+ * with which a fluid block is drawn. The mixin hooks onto the return value; without the feature the call costs one query of the switch, and it runs while the
+ * sections are being built, not in every frame. Checked in the 26.3 bytecode: method and return value (public FluidModel get(FluidState)) are there like that. The mixin fetches the model of water with
+ * the same call; it does not interfere for water, so there is no loop.
  *
- * <p>Der Mixin steht in einer eigenen, nicht zwingenden Konfiguration ({@code shokimod-lava.mixins.json}), wie der von Tab Complete: Er greift in das Zeichnen der Welt ein, und passt die
- * Methode in einer Fassung nicht, fehlt nur diese Funktion - der Spielstart bricht nicht ab ({@code require = 0}).
+ * <p>The mixin is in its own, non-required configuration ({@code shokimod-lava.mixins.json}), like that of Tab Complete: it intervenes in the drawing of the world, and if the
+ * method does not match in some version, only this feature is missing - game startup does not abort ({@code require = 0}).
  */
 @Mixin(FluidStateModelSet.class)
 public abstract class FluidStateModelSetMixin {
@@ -31,7 +31,7 @@ public abstract class FluidStateModelSetMixin {
             at = @At("RETURN"), cancellable = true, require = 0)
     private void shokimod$lavaToWater(FluidState state, CallbackInfoReturnable<FluidModel> cir) {
         boolean lava = LavaFishing.isLava(state.getType());
-        // Die durchsichtige Fassung (ikohS) gewinnt, wenn beide an sind
+        // The transparent version (ikohS) wins if both are on
         boolean seeThrough = LavaFishing.shouldReplace(FeatureGate.lavaToWater(), lava);
         boolean opaque = !seeThrough && LavaFishing.shouldReplace(LavaFishing.opaqueActive(), lava);
         if (!seeThrough && !opaque) return;

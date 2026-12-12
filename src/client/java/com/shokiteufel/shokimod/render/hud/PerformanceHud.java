@@ -9,27 +9,27 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Bilder je Sekunde, Server-Takt, Antwortzeit und der Tageszähler - je nach Wunsch
- * einzeln, untereinander oder nebeneinander.
+ * Frames per second, server tick rate, response time and the day counter - as desired
+ * individually, one below the other or side by side.
  *
- * Die Farbe sagt, ob die Zahl gut ist: Wer hinsieht, will meist wissen, ob es am
- * eigenen Rechner liegt oder am Server, und das steht schneller in der Farbe als in
- * der Zahl. Der Tag hat keine gute oder schlechte Farbe und bleibt weiß.
+ * The colour says whether the number is good: whoever looks mostly wants to know whether it is
+ * their own computer or the server, and that is told faster by the colour than by
+ * the number. The day has no good or bad colour and stays white.
  *
- * Nebeneinander steht alles in einer Zeile. Die Farben stecken dann als Codes im
- * Text, weil eine Zeile nur eine Farbe kennt - dasselbe macht Hypixel in seiner
- * Seitenleiste.
+ * Side by side everything stands in one line. The colours are then codes in
+ * the text, because a line knows only one colour - Hypixel does the same in its
+ * sidebar.
  */
 public final class PerformanceHud {
 
     private static final int LABEL_COLOUR = HudColours.GOLD;
-    /** Abstand zwischen zwei Angaben in der einzeiligen Form */
+    /** Distance between two pieces of information in the single-line form */
     private static final String GAP = "  ";
 
     private PerformanceHud() {
     }
 
-    /** Eine Angabe: Beschriftung, Wert, und welche Farbe der Wert verdient */
+    /** A piece of information: label, value, and which colour the value deserves */
     private record Entry(String label, String value, int colour) {
     }
 
@@ -78,7 +78,7 @@ public final class PerformanceHud {
         return panel;
     }
 
-    /** Der Farbcode zu einer Farbe der Palette - nur diese kommen hier vor */
+    /** The colour code for a colour of the palette - only these occur here */
     private static String code(int colour) {
         if (colour == HudColours.GREEN) return "§a";
         if (colour == HudColours.YELLOW) return "§e";
@@ -88,21 +88,21 @@ public final class PerformanceHud {
         return "§f";
     }
 
-    /** Über sechzig ist flüssig, unter dreißig merkt man es */
+    /** Above sixty is smooth, below thirty you notice it */
     private static int fpsColour(int fps) {
         if (fps >= 60) return HudColours.GREEN;
         if (fps >= 30) return HudColours.YELLOW;
         return HudColours.RED;
     }
 
-    /** Zwanzig ist voller Takt; darunter läuft die Welt langsamer als sie soll */
+    /** Twenty is the full tick rate; below that the world runs slower than it should */
     private static int tpsColour(double tps) {
         if (tps >= 19.5) return HudColours.GREEN;
         if (tps >= 15.0) return HudColours.YELLOW;
         return HudColours.RED;
     }
 
-    /** Bis hundert Millisekunden merkt man nichts, ab dreihundert alles */
+    /** Up to a hundred milliseconds you notice nothing, from three hundred on everything */
     private static int pingColour(int ping) {
         if (ping <= 100) return HudColours.GREEN;
         if (ping <= 300) return HudColours.YELLOW;

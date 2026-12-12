@@ -14,13 +14,13 @@ import net.minecraft.network.chat.Component;
 import java.util.function.BooleanSupplier;
 
 /**
- * Der Knopf eines Reiters über dem Chat (Chat > Chat Tabs, siehe {@code ChatTabs}). Gezeichnet wie die Knöpfe von Quick search (Rahmen, dunkler Grund); der gewählte Reiter hat einen
- * hellen Rahmen und eine helle Schrift, der unter der Maus einen helleren Grund.
+ * The button of a tab above the chat (Chat > Chat Tabs, see {@code ChatTabs}). Drawn like the buttons of Quick search (frame, dark background); the selected tab has a
+ * light frame and light text, the one under the mouse a lighter background.
  *
- * <p><b>Ein Klick nimmt dem Eingabefeld des Chats den Fokus nicht:</b> {@link #mouseClicked} tut, was der Knopf soll, und meldet den Klick dann als nicht behandelt - so setzt das Fenster den
- * Fokus nicht auf den Knopf, und wer gerade tippt, tippt weiter (bei Skysoft ist dafür ein eigener Einsprung nötig).
+ * <p><b>A click does not take the focus away from the chat's input field:</b> {@link #mouseClicked} does what the button is supposed to do and then reports the click as not handled - that way the window does not set the
+ * focus to the button, and whoever is typing keeps typing (Skysoft needs its own injection point for this).
  *
- * <p>Alles, was gezeichnet wird, steht beim Bau fertig in Feldern - im Zeichenaufruf wird nichts gebaut.
+ * <p>Everything that is drawn is ready in fields at construction time - nothing is built in the draw call.
  */
 public class ChatTabButton extends AbstractWidget {
 
@@ -45,23 +45,23 @@ public class ChatTabButton extends AbstractWidget {
         this.selected = selected;
         this.onSelect = onSelect;
         this.labelX = (width - Minecraft.getInstance().font.width(label)) / 2;
-        // Die Schrift ist acht Punkte hoch
+        // The font is eight points high
         this.labelY = (height - 8) / 2 + 1;
     }
 
     /**
-     * Die Pfeil- und die Tab-Taste führen nie auf diesen Knopf (Meldung des Users 11.12.: "pfeil nach oben geht für die vorher geschickten Nachrichten, aber man kann sie nicht mehr
-     * bearbeiten"). In 26.3 verschiebt {@code Screen.keyPressed} bei Pfeil hoch/runter den Fokus zum nächsten fokussierbaren Bauteil und meldet die Taste trotzdem als nicht behandelt
-     * (am Bytecode: {@code iconst_0; ireturn} nach {@code changeFocus}); {@code ChatScreen.keyPressed} läuft danach weiter und schreibt mit {@code moveInHistory} die alte Nachricht ins
-     * Feld. Gab es nur das Eingabefeld, blieb der Fokus dort; mit diesen Knöpfen sprang er auf einen Knopf, und das Feld bekam keine Zeichen mehr. Ein Knopf, der nie einen Pfad
-     * liefert, wird bei der Navigation übergangen - der Fokus bleibt im Eingabefeld, die Maus bedient die Knöpfe wie bisher.
+     * The arrow and Tab keys never lead to this button (report from the user 11.12.: "arrow up works for the previously sent messages, but you can no longer
+     * edit them"). In 26.3, {@code Screen.keyPressed} moves the focus on arrow up/down to the next focusable component and still reports the key as not handled
+     * (seen in the bytecode: {@code iconst_0; ireturn} after {@code changeFocus}); {@code ChatScreen.keyPressed} then continues and writes the old message into the
+     * field with {@code moveInHistory}. If there was only the input field, the focus stayed there; with these buttons it jumped to a button, and the field got no more characters. A button that never delivers a path
+     * is skipped during navigation - the focus stays in the input field, the mouse operates the buttons as before.
      */
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
         return null;
     }
 
-    /** Der Klick: tun, was der Knopf soll, und dem Fenster sagen, dass er nicht behandelt ist (siehe oben) */
+    /** The click: do what the button is supposed to do, and tell the window that it is not handled (see above) */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (!active || !visible || !MouseButtons.isLeft(event.button()) || !isMouseOver(event.x(), event.y())) return false;

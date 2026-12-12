@@ -9,14 +9,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Bei offenem Chat liegen die Kästen unter dem Chat (User 19.11.: "der Chat soll wie Tab auch über den Fenstern von Shoki liegen").
+ * With the chat open, the boxes lie below the chat (user 19.11.: "like Tab, the chat should also be above Shoki's windows").
  *
- * ChatScreen.extractRenderState (26.1, 26.2 und 26.3 gleich, per javap nachgesehen) zeichnet zuerst die Leiste der Eingabe, dann den Chatverlauf
- * und ruft zuletzt Screen.extractRenderState - und dort hängt der NearbyOverlayMixin die Kästen an, also über den Chat. Hier, am Anfang der
- * Methode, kommen sie vor all das: Was danach extrahiert wird, liegt darüber.
+ * ChatScreen.extractRenderState (same in 26.1, 26.2 and 26.3, checked via javap) first draws the input bar, then the chat history
+ * and lastly calls Screen.extractRenderState - and that is where the NearbyOverlayMixin attaches the boxes, so above the chat. Here, at the start of the
+ * method, they come before all that: what is extracted afterwards lies on top.
  *
- * Findet der Einsprung sein Ziel nicht ({@code require = 0}), läuft das Spiel weiter, und der NearbyOverlayMixin zeichnet die Kästen wie bisher
- * über dem Chat - sie fehlen nie.
+ * If the injection does not find its target ({@code require = 0}), the game keeps running, and the NearbyOverlayMixin draws the boxes as before
+ * over the chat - they are never missing.
  */
 @Mixin(ChatScreen.class)
 public class ChatScreenPanelsMixin {

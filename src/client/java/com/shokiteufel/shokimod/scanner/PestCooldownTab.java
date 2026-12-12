@@ -7,9 +7,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Pest-Cooldown im Garden, abgelesen aus dem Widget "Pests" der Tab-Liste (seit 2.9.8).
+ * The pest cooldown in the Garden, read from the "Pests" widget of the tab list (since 2.9.8).
  *
- * <p>Hypixel schreibt dort, sobald das Widget an ist (/widget), unter der Überschrift "Pests:" Zeilen wie
+ * <p>As soon as the widget is on (/widget), Hypixel writes lines there under the heading "Pests:" such as
  *
  * <pre>
  * Pests: (3)
@@ -18,17 +18,17 @@ import java.util.regex.Pattern;
  *  Cooldown: 1m 58s
  * </pre>
  *
- * "Cooldown:" ist die Zeit, die noch bleibt, bis wieder Pests entstehen dürfen - oder "READY", oder "MAX PESTS", wenn schon acht leben ("Alive: 8"). Die Muster sind die von
- * SkyHanni ({@code PestSpawnTimer}, REGEX-TEST-Zeilen: " Cooldown: READY", " Cooldown: 1m 58s", " Cooldown: 1m", " Cooldown: 58s", " Cooldown: MAX PESTS", " Alive: 8").
- * Gesucht wird nach dem Wortlaut hinter der Überschrift, nicht nach der Stelle in der Liste - Hypixel schiebt seine Widgets gern um eine Spalte.
+ * "Cooldown:" is the time still remaining until pests may spawn again - or "READY", or "MAX PESTS" if eight are already alive ("Alive: 8"). The patterns are those of
+ * SkyHanni ({@code PestSpawnTimer}, REGEX-TEST lines: " Cooldown: READY", " Cooldown: 1m 58s", " Cooldown: 1m", " Cooldown: 58s", " Cooldown: MAX PESTS", " Alive: 8").
+ * The search goes by the wording after the heading, not by the position in the list - Hypixel likes to shift its widgets by a column.
  *
- * <p>Gelesen wird nur, was rein ist: {@link #read} und {@link #parseCooldown} kennen das Spiel nicht. Das Ergebnis geht an {@link PestTimer}.
+ * <p>Only pure input is read: {@link #read} and {@link #parseCooldown} do not know the game. The result goes to {@link PestTimer}.
  */
 public final class PestCooldownTab {
 
-    /** So viele Pests leben höchstens zugleich: dann entsteht keiner mehr */
+    /** At most this many pests are alive at the same time: then no more spawn */
     public static final int MAX_PESTS_ALIVE = 8;
-    /** So viele Zeilen hinter der Überschrift gehören noch zum Widget */
+    /** This many lines after the heading still belong to the widget */
     private static final int WIDGET_LINES = 6;
 
     private static final Pattern HEADER = Pattern.compile("^Pests:", Pattern.CASE_INSENSITIVE);
@@ -36,19 +36,19 @@ public final class PestCooldownTab {
     private static final Pattern COOLDOWN = Pattern.compile("^Cooldown:\\s*(.*)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TIME = Pattern.compile("^(?:(\\d{1,2})m)?\\s*(?:(\\d{1,2})s)?\\b");
 
-    /** Was die Zeile sagt: noch so viele Sekunden, bereit, oder zu viele Pests am Leben */
+    /** What the line says: this many seconds left, ready, or too many pests alive */
     public enum Kind {
         SECONDS, READY, MAX_PESTS
     }
 
-    /** Eine Ablesung; {@code seconds} gilt nur bei {@link Kind#SECONDS} */
+    /** One reading; {@code seconds} only applies for {@link Kind#SECONDS} */
     public record Reading(Kind kind, int seconds) {
     }
 
     private PestCooldownTab() {
     }
 
-    /** Rein: Die Ablesung aus einer Zeile "Cooldown: ...", oder null, wenn die Zeile keine ist oder nichts Lesbares sagt */
+    /** Pure: the reading from a "Cooldown: ..." line, or null if the line is not one or says nothing readable */
     static Reading parseCooldown(String line) {
         if (line == null) return null;
         Matcher m = COOLDOWN.matcher(line.trim());
@@ -63,7 +63,7 @@ public final class PestCooldownTab {
         return new Reading(Kind.SECONDS, minutes * 60 + seconds);
     }
 
-    /** Rein: Die Zahl hinter "Alive:", oder -1 */
+    /** Pure: the number after "Alive:", or -1 */
     static int aliveOf(String line) {
         if (line == null) return -1;
         Matcher m = ALIVE.matcher(line.trim());
@@ -76,8 +76,8 @@ public final class PestCooldownTab {
     }
 
     /**
-     * Rein: Die Ablesung aus den Zeilen der Tab-Liste, oder null, wenn das Widget nicht darin steht oder keine lesbare Zeile hat. Leben schon acht Pests ("Alive: 8"), gilt das, auch
-     * wenn eine Zeile "Cooldown:" dabei steht (Hypixel schickt das Widget manchmal nur zum Teil - SkyHanni prüft dasselbe zuerst).
+     * Pure: the reading from the lines of the tab list, or null if the widget is not in it or has no readable line. If eight pests are already alive ("Alive: 8"), that applies, even
+     * if a "Cooldown:" line is there too (Hypixel sometimes sends the widget only partially - SkyHanni checks the same first).
      */
     static Reading read(List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {
@@ -99,7 +99,7 @@ public final class PestCooldownTab {
         return null;
     }
 
-    /** Vom Abtaster der Tab-Liste gerufen: liest das Widget und gibt die Ablesung an den Timer */
+    /** Called by the tab list poller: reads the widget and passes the reading to the timer */
     public static void processTabList(List<String> lines) {
         Reading reading = read(lines);
         if (reading != null) PestTimer.onReading(reading, System.currentTimeMillis());

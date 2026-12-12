@@ -3,18 +3,18 @@ package com.shokiteufel.shokimod.garden;
 import java.util.Locale;
 
 /**
- * Yaw und Pitch für das Farming HUD (Garden > Farming HUD), so gelesen wie bei SkyHanni ({@code GardenYawAndPitch}, {@code LocationUtils.calculatePlayerYaw}).
+ * Yaw and pitch for the Farming HUD (Garden > Farming HUD), read the way SkyHanni does it ({@code GardenYawAndPitch}, {@code LocationUtils.calculatePlayerYaw}).
  *
- * <p>Der Yaw ist die Blickrichtung seitlich: Das Spiel zählt ihn über 360 hinaus weiter, SkyHanni rechnet ihn auf den Bereich von -180 bis 180 zurück (bei genau 180 bleibt 180, nicht
- * -180 wie bei {@code Mth.wrapDegrees}). Der Pitch ist die Neigung (-90 oben bis 90 unten) und braucht keine Umrechnung. Gezeigt werden beide mit einer festen Zahl von Nachkommastellen: Wer
- * einen Winkel nachstellt (Farm-Anleitungen geben ihn auf eine oder zwei Stellen an), will Stellen sehen, nicht ein "-45" einmal und ein "-45.0004" beim nächsten Bild.
+ * <p>The yaw is the sideways view direction: the game keeps counting it beyond 360, SkyHanni converts it back to the range from -180 to 180 (at exactly 180 it stays 180, not
+ * -180 as with {@code Mth.wrapDegrees}). The pitch is the inclination (-90 up to 90 down) and needs no conversion. Both are shown with a fixed number of decimal places: whoever
+ * reproduces an angle (farm guides give it to one or two places) wants to see places, not a "-45" once and a "-45.0004" in the next frame.
  */
 public final class FarmingAngles {
 
     private FarmingAngles() {
     }
 
-    /** Rein: Der Yaw im Bereich -180 bis 180 (SkyHanni: Rest durch 360, negativ plus 360, über 180 minus 360) */
+    /** Pure: the yaw in the range -180 to 180 (SkyHanni: remainder by 360, if negative plus 360, if above 180 minus 360) */
     public static float wrapYaw(float yRot) {
         float yaw = yRot % 360f;
         if (yaw < 0f) yaw += 360f;
@@ -22,7 +22,7 @@ public final class FarmingAngles {
         return yaw;
     }
 
-    /** Rein: Ein Winkel mit {@code decimals} Nachkommastellen (0 bis 6); nie "-0.00" */
+    /** Pure: an angle with {@code decimals} decimal places (0 to 6); never "-0.00" */
     public static String format(float value, int decimals) {
         int places = Math.max(0, Math.min(6, decimals));
         if (Float.isNaN(value) || Float.isInfinite(value)) return "-";

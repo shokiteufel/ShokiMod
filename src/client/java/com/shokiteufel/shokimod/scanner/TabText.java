@@ -3,23 +3,23 @@ package com.shokiteufel.shokimod.scanner;
 import java.util.regex.Pattern;
 
 /**
- * Handgriffe für Tab-Zeilen, die mehrere Leser brauchen.
+ * Operations for tab lines that several readers need.
  *
- * String.trim() lässt geschützte Leerzeichen und Zeichen ohne Breite stehen - und Hypixel
- * schreibt gern damit. Wer eine Zeile mit "Pest Traps:" oder "Visitors:" sucht, soll daran nicht
- * scheitern.
+ * String.trim() leaves non-breaking spaces and zero-width characters in place - and Hypixel
+ * likes to write with them. Whoever searches for a line with "Pest Traps:" or "Visitors:" should not
+ * fail because of that.
  */
 public final class TabText {
 
-    /** Geschützte und schmale Leerzeichen, die String.trim() stehen lässt */
+    /** Non-breaking and narrow spaces that String.trim() leaves in place */
     private static final Pattern ODD_SPACE = Pattern.compile("[\\u00A0\\u2007\\u202F\\u2009\\u200A]");
-    /** Unsichtbare Zeichen ohne Breite */
+    /** Invisible zero-width characters */
     private static final Pattern INVISIBLE = Pattern.compile("[\\u200B-\\u200D\\u2060\\uFEFF]");
 
     private TabText() {
     }
 
-    /** Die Zeile ohne unsichtbare Zeichen und mit gewöhnlichen Leerzeichen */
+    /** The line without invisible characters and with ordinary spaces */
     public static String tidy(String line) {
         if (line == null) return "";
         String text = INVISIBLE.matcher(line).replaceAll("");
@@ -27,14 +27,14 @@ public final class TabText {
     }
 
     /**
-     * Zeigt dieser Eintrag der Tab-Liste nur seinen rohen Profilnamen ("mmo7fa864z")?
+     * Does this entry of the tab list show only its raw profile name ("mmo7fa864z")?
      *
-     * Hypixel füllt die Liste mit Einträgen auf, die keinen Anzeigenamen haben; die Mod zeigt für sie den Profilnamen, und er sah aus wie ein Name in der Liste
-     * (2.6.14: sie kamen als "Besucher" in die Einkaufsliste). Ein echter Eintrag hat einen Anzeigenamen, oder der Text weicht vom Profilnamen ab.
+     * Hypixel pads the list with entries that have no display name; the mod shows the profile name for them, and it looked like a name in the list
+     * (2.6.14: they ended up in the shopping list as "visitors"). A real entry has a display name, or the text differs from the profile name.
      *
-     * @param hasDisplayName ob der Eintrag einen Anzeigenamen hat
-     * @param shown          der Text, den die Mod daraus gemacht hat (samt dem, was das Team davor und dahinter setzt)
-     * @param profileName    der Profilname des Eintrags
+     * @param hasDisplayName whether the entry has a display name
+     * @param shown          the text the mod made of it (including what the team puts before and after it)
+     * @param profileName    the profile name of the entry
      */
     public static boolean isBareProfileName(boolean hasDisplayName, String shown, String profileName) {
         if (hasDisplayName || shown == null || profileName == null || profileName.isEmpty()) return false;
@@ -42,8 +42,8 @@ public final class TabText {
     }
 
     /**
-     * Die Zeile mit Zeichencodes fürs Log: gewöhnliche Zeichen bleiben stehen, alle anderen
-     * kommen als \\uXXXX. So sieht man, was Hypixel wirklich geschickt hat.
+     * The line with character codes for the log: ordinary characters stay, all others
+     * come as Unicode escapes (backslash, the letter u, XXXX). That way you see what Hypixel really sent.
      */
     public static String codes(String raw) {
         StringBuilder codes = new StringBuilder();

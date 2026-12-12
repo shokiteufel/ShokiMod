@@ -10,11 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Ein Safari-Lauf: wer hat was wie oft gefangen.
+ * A Safari run: who caught what how often.
  *
- * Gebucht wird pro Spieler und Art, damit sich sowohl die eigene Ausbeute als auch die
- * der ganzen Gruppe ablesen lässt. Was die Gruppe fängt, zählt für den Critterdex
- * genauso - deshalb sind zwei Sichten nötig und nicht eine.
+ * Entries are booked per player and kind, so that both your own yield and that
+ * of the whole group can be read off. What the group catches counts for the Critterdex
+ * just the same - that is why two views are needed and not one.
  */
 public class SafariSession {
 
@@ -22,7 +22,7 @@ public class SafariSession {
     private final long started;
     private long ended = 0L;
 
-    /** Spielername -> (Art -> Anzahl) */
+    /** Player name -> (kind -> count) */
     private final Map<String, Map<Critter, Integer>> caught = new LinkedHashMap<>();
     private int totalShards = 0;
     private int attempts = 0;
@@ -66,7 +66,7 @@ public class SafariSession {
         return totalShards;
     }
 
-    // ---- eigene Ausbeute ----
+    // ---- own yield ----
 
     public int ownCount(Critter critter) {
         return caught.getOrDefault(self, Map.of()).getOrDefault(critter, 0);
@@ -76,7 +76,7 @@ public class SafariSession {
         return (int) Critters.ALL.stream().filter(c -> ownCount(c) > 0).count();
     }
 
-    // ---- Ausbeute der ganzen Gruppe ----
+    // ---- yield of the whole group ----
 
     public int partyCount(Critter critter) {
         int sum = 0;
@@ -94,7 +94,7 @@ public class SafariSession {
         return (int) Critters.inBiome(biome).stream().filter(c -> partyCount(c) > 0).count();
     }
 
-    /** Wie viele Fänge dieser Art noch fehlen, bis sie erledigt ist */
+    /** How many catches of this kind are still missing until it is done */
     public int remaining(Critter critter, boolean firstCatchIsEnough) {
         return Math.max(0, critter.required(firstCatchIsEnough) - partyCount(critter));
     }
@@ -122,7 +122,7 @@ public class SafariSession {
         return true;
     }
 
-    /** Fangzahl je Spieler, für die Aufschlüsselung unter den Balken */
+    /** Catch count per player, for the breakdown under the bars */
     public Map<String, Integer> uniquePerPlayer() {
         Map<String, Integer> out = new LinkedHashMap<>();
         for (Map.Entry<String, Map<Critter, Integer>> entry : caught.entrySet()) {

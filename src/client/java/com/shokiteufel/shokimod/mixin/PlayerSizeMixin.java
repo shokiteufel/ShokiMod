@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Die Größe der eigenen Figur: Das Matrix-Blatt wird skaliert, bevor der Körper kommt.
- * Gerechnet wird in {@link PlayerSize}.
+ * The size of one's own figure: the matrix sheet is scaled before the body comes.
+ * The calculation is done in {@link PlayerSize}.
  */
 @Mixin(AvatarRenderer.class)
 public class PlayerSizeMixin {

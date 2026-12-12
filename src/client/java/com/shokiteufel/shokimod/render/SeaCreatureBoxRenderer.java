@@ -14,13 +14,13 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Der Kasten um einen seltenen Meeresbewohner in der Nähe: seine Trefferbox, in der Farbe seiner Seltenheit.
+ * The box around a rare sea creature nearby: its hitbox, in the color of its rarity.
  *
- * Wer einen Kasten bekommt, entscheidet {@link SeaCreatureNear}; hier wird nur gezeichnet, und nur, wer
- * näher ist als die eingestellte Reichweite - der Kasten soll zeigen, was neben einem schwimmt, und nicht jeden Bewohner im See.
- * Durch Wände ist er zu sehen, solange "Through walls" an ist (dann liegt er über allem, was davor steht); ohne das
- * verdecken ihn Blöcke wie jede andere Linie. Die Box wird um den Bildanteil verschoben, den der Mob seit dem letzten
- * Tick zurückgelegt hat - sonst hinkt sie ihm hinterher (wie bei {@link BoxHighlightRenderer}).
+ * Who gets a box is decided by {@link SeaCreatureNear}; here it is only drawn, and only for those who
+ * are closer than the set range - the box is meant to show what is swimming next to you, and not every creature in the lake.
+ * It can be seen through walls as long as "Through walls" is on (then it lies over everything in front of it); without that,
+ * blocks hide it like any other line. The box is shifted by the partial frame that the mob has covered since the last
+ * tick - otherwise it lags behind it (as with {@link BoxHighlightRenderer}).
  */
 public final class SeaCreatureBoxRenderer {
 

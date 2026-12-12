@@ -1,38 +1,37 @@
-"""Legt die Handwerks-Rezepte ab, aus denen die Mod den Gewinn rechnet.
+"""Stores the crafting recipes the mod calculates profit from.
 
-Läuft als GitHub Action. Geholt wird das Verzeichnis von NotEnoughUpdates - rund
-neun Megabyte gepackt, achttausend Item-Dateien, davon gut dreitausend mit Rezept.
-Das gehört nicht auf den Rechner eines Spielers; heraus fällt eine Datei, die die
-Mod in einem Zug holt.
+Runs as a GitHub Action. It fetches the NotEnoughUpdates repository - around
+nine megabytes compressed, eight thousand item files, a good three thousand of
+them with a recipe. That does not belong on a player's machine; what comes out is
+one file the mod fetches in one go.
 
-Preise stehen hier bewusst nicht drin. Die Mod führt längst beide Quellen, die es
-dafür braucht - den Bazaar und die Auktions-Tiefstpreise -, und beide sind dort
-frischer als alles, was hier alle paar Minuten entstehen könnte. Rezepte ändern
-sich nur, wenn Hypixel etwas ändert.
+Prices are deliberately not included. The mod already has both sources it needs
+for that - the bazaar and the lowest auction prices - and both are fresher there
+than anything that could be produced here every few minutes. Recipes only change
+when Hypixel changes something.
 
-Zwei Formen kommen vor. Die ältere legt ein einzelnes Rezept unter "recipe" ab,
-die neuere eine Liste unter "recipes" - mit Typ, Ausbeute und mitunter einem
-abweichenden Ergebnis. Beide werden gelesen.
+Two forms occur. The older one stores a single recipe under "recipe", the newer
+one a list under "recipes" - with type, yield and sometimes a different result.
+Both are read.
 
-Die Zutaten stehen ihrerseits auf zwei Weisen da. Am Handwerkstisch sind es die
-neun Felder A1 bis C3; in der Forge eine schlichte Liste unter "inputs", weil dort
-kein Gitter steht, sondern nur ein Trichter. Wer nur die Felder liest, sieht von
-der Forge kein einziges Rezept - und genau das war bisher der Fall.
+The ingredients in turn come in two shapes. At the crafting table they are the
+nine slots A1 to C3; in the Forge a plain list under "inputs", because there is
+no grid there, only a hopper. Anyone who reads only the slots sees not a single
+Forge recipe - and that was exactly the case until now.
 
-Die Forge zählt außerdem in Kommazahlen: "GLOSSY_GEMSTONE:32.0". Wer daraus
-stumpf eine ganze Zahl machen will, bekommt einen Fehler und fällt auf eins
-zurück - zweiunddreißig Gemstones wären zu einem geworden, und die Rechnung
-hätte einen Gewinn behauptet, den es nicht gibt.
+The Forge also counts in decimals: "GLOSSY_GEMSTONE:32.0". Bluntly turning that
+into an integer raises an error and falls back to one - thirty-two Gemstones
+would have become one, and the calculation would have claimed a profit that does
+not exist.
 
-Mit den Forge-Rezepten kommt die Dauer mit, in Sekunden. Ohne sie wäre ein
-Gewinn nichtssagend: Zehn Millionen in dreißig Sekunden und zehn Millionen in
-fünfzig Stunden sind nicht dasselbe Geschäft.
+Forge recipes come with their duration, in seconds. Without it a profit says
+nothing: ten million in thirty seconds and ten million in fifty hours are not the
+same business.
 
-Die neun Felder eines Rezepts werden zusammengefasst: Fünfmal "STRING:32" in
-verschiedenen Feldern ist einmal 160 String. Das spart Platz und ist ohnehin die
-Zahl, die zählt.
+The nine slots of a recipe are summed up: five times "STRING:32" in different
+slots is 160 String once. That saves space and is the number that counts anyway.
 
-    python craftprofit.py [ziel.json]
+    python craftprofit.py [target.json]
 """
 from __future__ import annotations
 
@@ -54,35 +53,35 @@ REPO = ("https://github.com/NotEnoughUpdates/NotEnoughUpdates-REPO"
         "/archive/refs/heads/master.tar.gz")
 KOPF = {"User-Agent": "ShokiMod-craftprofit (+https://github.com/shokiteufel/ShokiMod)"}
 SLOTS = ["A1", "A2", "A3", "B1", "B2", "B3", "C1", "C2", "C3"]
-# "RAW_FISH-1" - alte Minecraft-Kennung mit Schadenswert, im Bazaar "RAW_FISH:1"
+# "RAW_FISH-1" - old Minecraft ID with damage value, "RAW_FISH:1" in the bazaar
 VARIANTE = re.compile(r"^(?P<basis>.+)-(?P<nr>\d+)$")
-# Rezepte mit mehr Zutatenarten als das passen nicht in ein Handwerksfeld und sind
-# meist Sonderformen, die sich nicht rechnen lassen
+# Recipes with more ingredient types than this do not fit a crafting grid and are
+# mostly special forms that cannot be calculated
 MAX_ZUTATEN = 9
 
 
 def holen() -> Path:
-    """Das Verzeichnis holen und auspacken. Gibt den Ordner mit den Items zurück."""
+    """Fetch and unpack the repository. Returns the folder with the items."""
     ziel = Path(tempfile.mkdtemp(prefix="neu-repo-"))
     anfrage = urllib.request.Request(REPO, headers=KOPF)
     with urllib.request.urlopen(anfrage, timeout=300) as antwort:
         daten = antwort.read()
     with tarfile.open(fileobj=io.BytesIO(daten), mode="r:gz") as tar:
-        # Nur die Item-Dateien - alles andere wäre Ballast
+        # Only the item files - everything else would be dead weight
         mitglieder = [m for m in tar.getmembers()
                       if "/items/" in m.name and m.name.endswith(".json")]
         tar.extractall(ziel, members=mitglieder, filter="data")
     for wurzel, ordner, _ in os.walk(ziel):
         if "items" in ordner:
             return Path(wurzel) / "items"
-    raise SystemExit("Im Verzeichnis ist kein items-Ordner")
+    raise SystemExit("The repository has no items folder")
 
 
 def anzahl_aus(text: str) -> int:
-    """"32" und "32.0" sind beide zweiunddreißig.
+    """Both "32" and "32.0" are thirty-two.
 
-    Die Forge schreibt Kommazahlen. int() wirft darauf, und der alte Rückfall auf
-    eins hätte aus zweiunddreißig Gemstones einen gemacht.
+    The Forge writes decimals. int() raises on those, and the old fallback to
+    one would have turned thirty-two Gemstones into one.
     """
     try:
         return int(float(text))
@@ -91,25 +90,25 @@ def anzahl_aus(text: str) -> int:
 
 
 def kennung_aus(text: str) -> str:
-    """Die nackte Kennung aus "STRING:32" oder "RAW_FISH-1;3"."""
+    """The bare ID from "STRING:32" or "RAW_FISH-1;3"."""
     kennung = text.split(":")[0].split(";")[0].strip()
-    # Das Verzeichnis schreibt alte Minecraft-Varianten mit Bindestrich, der
-    # Bazaar mit Doppelpunkt: RAW_FISH-1 dort ist RAW_FISH:1 hier, beides Raw
-    # Salmon. Wer das nicht umschreibt, findet für ein Viertel aller Varianten
-    # keinen Preis - bei Whale Bait war genau das der Grund für "no price".
-    # Abschneiden wäre falsch: RAW_FISH ist Raw Cod und kostet etwas anderes
+    # The repository writes old Minecraft variants with a hyphen, the bazaar
+    # with a colon: RAW_FISH-1 there is RAW_FISH:1 here, both Raw Salmon.
+    # Without rewriting it, a quarter of all variants find no price - for
+    # Whale Bait that was exactly the reason for "no price".
+    # Cutting it off would be wrong: RAW_FISH is Raw Cod and costs something else
     m = VARIANTE.match(kennung)
     return m.group("basis") + ":" + m.group("nr") if m else kennung
 
 
 def zutaten(feld: dict) -> dict:
-    """Die Zutaten zu "Kennung -> Anzahl" zusammenfassen.
+    """Sum up the ingredients into "ID -> count".
 
-    Am Handwerkstisch stehen sie in neun Feldern, in der Forge in einer Liste.
+    At the crafting table they are in nine slots, in the Forge in a list.
     """
     out = defaultdict(int)
 
-    # Die Forge: eine Liste, weil dort kein Gitter steht, sondern ein Trichter
+    # The Forge: a list, because there is no grid there, only a hopper
     if isinstance(feld.get("inputs"), list):
         for eintrag in feld["inputs"]:
             if not isinstance(eintrag, str):
@@ -133,7 +132,7 @@ def zutaten(feld: dict) -> dict:
         text = str(wert).strip()
         if not text:
             continue
-        # "STRING:32" - und manche tragen eine Variante hinter einem Semikolon
+        # "STRING:32" - and some carry a variant after a semicolon
         teile = text.split(":")
         kennung = kennung_aus(text)
         if not kennung:
@@ -145,7 +144,7 @@ def zutaten(feld: dict) -> dict:
 
 
 def lesen(ordner: Path) -> dict:
-    """Alle Rezepte einsammeln, nach Ergebnis geordnet."""
+    """Collect all recipes, grouped by result."""
     rezepte = defaultdict(list)
     namen = {}
     for datei in sorted(os.listdir(ordner)):
@@ -158,14 +157,14 @@ def lesen(ordner: Path) -> dict:
         eigen = d.get("internalname")
         if not eigen:
             continue
-        # Auch hier die Varianten-Schreibweise angleichen, sonst steht der Name unter
-        # "RAW_FISH-1" und die Zutat heißt "RAW_FISH:1" - und im Fenster stünde die
-        # nackte Kennung statt "Raw Salmon"
+        # Align the variant spelling here too, otherwise the name is filed under
+        # "RAW_FISH-1" while the ingredient is "RAW_FISH:1" - and the window would
+        # show the bare ID instead of "Raw Salmon"
         m = VARIANTE.match(eigen)
         if m:
             eigen = m.group("basis") + ":" + m.group("nr")
         anzeige = d.get("displayname") or eigen
-        # Die Farbcodes von Minecraft haben in einer Datenablage nichts zu suchen
+        # Minecraft's color codes have no business in a data file
         namen[eigen] = "".join(
             c for i, c in enumerate(anzeige)
             if c != "§" and (i == 0 or anzeige[i - 1] != "§")).strip()
@@ -185,12 +184,12 @@ def lesen(ordner: Path) -> dict:
             z = zutaten(feld)
             if not z or len(z) > MAX_ZUTATEN or menge <= 0:
                 continue
-            # Ein Rezept, das sich selbst als Zutat hat, führt zu nichts
+            # A recipe that has itself as an ingredient leads nowhere
             if ergebnis in z:
                 continue
             eintrag = {"a": art, "c": menge, "z": z}
-            # Nur wo es eine gibt: Neunzehn Zwanzigstel der Rezepte haben keine
-            # Dauer, und eine Null je Zeile wäre unnötiger Ballast in der Datei
+            # Only where there is one: nineteen out of twenty recipes have no
+            # duration, and a zero per entry would be needless weight in the file
             if dauer > 0:
                 eintrag["d"] = dauer
             rezepte[ergebnis].append(eintrag)
@@ -203,17 +202,17 @@ def main() -> int:
     try:
         ordner = holen()
     except (urllib.error.URLError, tarfile.TarError, OSError) as e:
-        print("Verzeichnis holen fehlgeschlagen: %s" % e, file=sys.stderr)
+        print("Fetching the repository failed: %s" % e, file=sys.stderr)
         return 1
 
     rezepte, namen = lesen(ordner)
     anzahl = sum(len(v) for v in rezepte.values())
     if anzahl < 500:
-        print("Nur %d Rezepte - da stimmt etwas nicht" % anzahl, file=sys.stderr)
+        print("Only %d recipes - something is wrong" % anzahl, file=sys.stderr)
         return 1
 
-    # Nur Namen behalten, die wirklich vorkommen: als Ergebnis oder als Zutat.
-    # Achttausend Anzeigenamen wären dreimal so viel Datei für nichts
+    # Keep only names that actually occur: as a result or as an ingredient.
+    # Eight thousand display names would triple the file size for nothing
     gebraucht = set(rezepte)
     for liste in rezepte.values():
         for r in liste:
@@ -232,7 +231,7 @@ def main() -> int:
         "rezepte": rezepte,
     }, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
 
-    print("%d Rezepte fuer %d Ergebnisse, %d Namen -> %s (%.1f MB, %s)"
+    print("%d recipes for %d results, %d names -> %s (%.1f MB, %s)"
           % (anzahl, len(rezepte), len(namen), ziel,
              ziel.stat().st_size / 1e6, kennung))
     return 0

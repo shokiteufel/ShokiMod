@@ -12,11 +12,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Welche anderen Regeln gesperrt werden, sobald diese hier zuschlägt.
+ * Which other rules are blocked as soon as this one here fires.
  *
- * Gedacht für Zeilen, auf die mehrere Regeln passen und von denen man nur eine
- * Reaktion will. Wer zuerst drankommt, bestimmt die Reihenfolge der Regelliste -
- * eine gesperrte Regel weiter oben kann also nicht mehr ausgesperrt werden.
+ * Meant for lines that several rules match and for which you want only one
+ * reaction. Who gets its turn first is determined by the order of the rule list -
+ * so a blocked rule further up can no longer be locked out.
  */
 public class RuleBlockScreen extends Screen {
 
@@ -29,16 +29,16 @@ public class RuleBlockScreen extends Screen {
     private int page;
 
     /**
-     * Die anderen Regeln, einmal gebaut und gehalten. Stream, Filter und toList je Aufruf liefen sonst in jedem Bild, denn others() steckt in
-     * pageCount(), und das fragt das Fenster mehrfach je Bild.
+     * The other rules, built once and kept. Stream, filter and toList per call otherwise ran in every frame, because others() is part of
+     * pageCount(), and the window asks for that several times per frame.
      *
-     * Die Quelle (die Regelliste) ändert sich nur in den Regel-Fenstern, nicht im Hintergrund: ChatRuleHandler liest sie nur. Verworfen wird
-     * die Liste bei jedem init() (jeder Neuaufbau) und sicherheitshalber, wenn die Regelliste eine andere ist oder ihre Länge wechselt.
+     * The source (the rule list) changes only in the rule windows, not in the background: ChatRuleHandler only reads it. The list is
+     * discarded on every init() (every rebuild) and, to be safe, when the rule list is a different one or its length changes.
      */
     private List<ChatRule> andere;
     private List<ChatRule> andereQuelle;
     private int andereGroesse = -1;
-    /** "These rules stay silent when X fires" - neu gebaut nur, wenn sich der Name der Regel ändert */
+    /** "These rules stay silent when X fires" - rebuilt only when the name of the rule changes */
     private final FensterText.Gemerkt hinweis = new FensterText.Gemerkt();
 
     public RuleBlockScreen(Screen parent, ChatRule rule) {
@@ -59,7 +59,7 @@ public class RuleBlockScreen extends Screen {
         return andere;
     }
 
-    /** Der zusammengesetzte Text des Bildes: gebaut nur, wenn sich der Name der Regel ändert (label() gibt dasselbe String-Objekt zurück, solange er gleich ist) */
+    /** The composed text of the frame: built only when the name of the rule changes (label() returns the same String object as long as it is the same) */
     private void texteAktualisieren() {
         String name = rule.label();
         if (!hinweis.gilt(0L, name)) {
@@ -78,7 +78,7 @@ public class RuleBlockScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau (Knopf, Fenstergröße) lässt die Liste der anderen Regeln neu bauen
+        // Every rebuild (button, window size) has the list of other rules rebuilt
         andere = null;
         page = Math.min(page, pageCount() - 1);
 
@@ -143,7 +143,7 @@ public class RuleBlockScreen extends Screen {
 
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
-        // Der Hinweis mit dem Regelnamen liegt fertig in einem gemerkten Feld; feste Texte und "2 / 5" kommen aus dem Zwischenspeicher
+        // The hint with the rule name is ready in a cached field; fixed texts and "2 / 5" come from the cache
         texteAktualisieren();
         graphics.centeredText(font, hinweis.component(), centerX, 28, 0xFFAAAAAA);
 

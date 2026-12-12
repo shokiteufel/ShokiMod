@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Die Antwort auf die eigene Ping-Anfrage.
+ * The answer to one's own ping request.
  *
- * Der Server schickt die mitgesendete Zeit unverändert zurück; die Spanne bis jetzt
- * ist die Umlaufzeit. Gerechnet wird in {@link PerformanceState} - hier wird die Zahl
- * nur weitergereicht.
+ * The server sends the accompanying time back unchanged; the span up to now
+ * is the round-trip time. The calculation is done in {@link PerformanceState} - here the number
+ * is only passed on.
  */
 @Mixin(ClientPacketListener.class)
 public class PongResponseMixin {

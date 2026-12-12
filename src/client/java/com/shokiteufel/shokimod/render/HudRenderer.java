@@ -7,10 +7,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Alles, was diese Mod über das Spielbild legt. Aufgerufen aus dem HudRenderMixin. */
+/** Everything this mod lays over the game screen. Called from the HudRenderMixin. */
 public class HudRenderer {
 
-    /** Hat der Einsprung vor der Spielerliste in diesem Bild die Kästen schon gezeichnet? Wird mit dem Bildende zurückgesetzt */
+    /** Has the hook before the player list already drawn the panels in this frame? Reset at the end of the frame */
     private static boolean panelsDone = false;
     private static boolean hookNoted = false;
     private static boolean fallbackNoted = false;
@@ -18,12 +18,12 @@ public class HudRenderer {
     public static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         boolean done = panelsDone;
         panelsDone = false;
-        // Fürs Performance log (Reiter Logs): ein Aufruf je Bild, ohne den Schalter kostet es einen Blick auf ein Flag
+        // For the Performance log (Logs tab): one call per frame, without the switch it costs one look at a flag
         com.shokiteufel.shokimod.util.PerfSampler.bild();
         com.shokiteufel.shokimod.util.DungeonLog.bild();
-        // Die Einblendung läuft auch außerhalb von SkyBlock, damit der Testknopf
-        // im Einstellungsfenster überall etwas zeigt.
-        // Der Sandbox zeichnet die Vorschau selbst, über seinem Fenster - hier würde sie darunter liegen
+        // The popup also runs outside SkyBlock, so that the test button
+        // in the settings window shows something everywhere.
+        // The sandbox draws the preview itself, above its window - here it would lie underneath
         if (!(Minecraft.getInstance().gui.screen() instanceof BannerDesignScreen)) DropBanner.render(graphics);
 
         Minecraft client = Minecraft.getInstance();
@@ -31,16 +31,16 @@ public class HudRenderer {
         if (client.level == null) return;
         if (!GameState.Server.isSkyblock()) return;
 
-        // Namensschilder werden als HUD gezeichnet, nicht als Text in der Welt:
-        // so liegen sie sicher vor dem Glow-Nacheffekt
+        // Nameplates are drawn as HUD, not as text in the world:
+        // this way they are reliably in front of the Glow post effect
         BossNameplateRenderer.render(graphics, client, deltaTracker.getGameTimeDeltaPartialTick(true));
-        // Garden > Visitor Reward Warning > Show over Name: die Belohnung über dem Namen des Besuchers
+        // Garden > Visitor Reward Warning > Show over Name: the reward above the visitor's name
         VisitorRewardNames.render(graphics, client, deltaTracker.getGameTimeDeltaPartialTick(true));
-        // Misc > Hotbar cooldowns: die Zahlen auf den Plätzen der Leiste (fertig gerechnet vom Tick, hier nur gezeichnet)
+        // Misc > Hotbar cooldowns: the numbers on the slots of the bar (calculated ready by the tick, only drawn here)
         HotbarCooldownHud.render(graphics);
 
-        // Rückfall: Kam der Aufruf vor der Spielerliste in diesem Bild nicht an (der Einsprung fand sein Ziel in dieser Spielversion nicht),
-        // kommen die Kästen hier, wie bis 2.3.14 - dann liegen sie über der Spielerliste, aber sie fehlen nie
+        // Fallback: if the call before the player list did not arrive in this frame (the hook did not find its target in this game version),
+        // the panels come here, as up to 2.3.14 - then they lie over the player list, but they are never missing
         if (!done) {
             if (!fallbackNoted) {
                 fallbackNoted = true;
@@ -50,7 +50,7 @@ public class HudRenderer {
         }
     }
 
-    /** Der Einsprung vor dem Chat (HudRenderMixin): zeichnet die Kästen und merkt, dass das Bildende es nicht noch einmal tun muss */
+    /** The hook before the chat (HudRenderMixin): draws the panels and remembers that the end of the frame does not have to do it again */
     public static void renderPanelsBeforeChat(GuiGraphicsExtractor graphics) {
         panelsDone = true;
         if (!hookNoted) {
@@ -61,10 +61,10 @@ public class HudRenderer {
     }
 
     /**
-     * Die Kästen dieser Mod, vor dem Chat und der Spielerliste (Taste Tab) gezeichnet statt am Ende des Bildes: So liegen beide über ihnen, statt
-     * dass sie sich durch die Kästen hindurch lesen lassen müssen (User 18.11.: "die Tabs von Shoki sollen hinter dem Tab-Fenster stehen",
-     * 19.11.: "der Chat soll wie Tab auch über den Fenstern von Shoki liegen"). Der Aufruf kommt aus dem HudRenderMixin, genau vor dem Zeichnen des
-     * Chats. Banner und Namensschilder bleiben am Ende des Bildes ({@link #render}): Ein Alarm soll auch bei gedruckter Taste zu sehen sein.
+     * The panels of this mod, drawn before the chat and the player list (Tab key) instead of at the end of the frame: this way both lie over them, instead
+     * of having to be read through the panels (user 18.11.: "Shoki's tabs should be behind the Tab window",
+     * 19.11.: "like Tab, the chat should also lie over Shoki's windows"). The call comes from the HudRenderMixin, exactly before the drawing of the
+     * chat. Banners and nameplates stay at the end of the frame ({@link #render}): an alert should also be visible with the key pressed.
      */
     public static void renderPanels(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
@@ -72,18 +72,18 @@ public class HudRenderer {
         if (client.level == null) return;
         if (!GameState.Server.isSkyblock()) return;
 
-        // Während man Banner oder Kästen einrichtet, sollen die Kästen nicht dazwischenliegen.
-        // Bei jedem anderen offenen Fenster zeichnet sie der NearbyOverlayMixin darüber -
-        // hier noch einmal zu zeichnen kostet dieselbe Arbeit und verschwindet hinter dem Fenster.
-        // Ausnahme: Skill progress und sein Balken liegen bei Inventar, Kiste und Storage UNTER dem Fenster (Wunsch des Users, 4.12.): Dieser Durchgang liegt ohnehin darunter, also zeichnet er
-        // sie, und die Überlagerung über dem Fenster lässt sie aus (SafariHud#drawsInPass)
+        // While setting up banners or panels, the panels should not be in between.
+        // With any other open window the NearbyOverlayMixin draws them on top of it -
+        // drawing them here once more costs the same work and disappears behind the window.
+        // Exception: Skill progress and its bar lie UNDER the window in inventory, chest and storage (user request, 4.12.): this pass lies underneath anyway, so it draws
+        // them, and the overlay above the window leaves them out (SafariHud#drawsInPass)
         net.minecraft.client.gui.screens.Screen open = client.gui.screen();
         if (open != null) {
             if (SafariHud.isWindowWithSlots(open.getClass())) SafariHud.renderBelowWindows(graphics);
             return;
         }
         SafariHud.render(graphics);
-        // Die Funny Map: der ganze Dungeon, nach den Kästen gezeichnet, damit sie über der Karte von NoammAddons liegt
+        // The Funny Map: the whole dungeon, drawn after the panels so that it lies over the map of NoammAddons
         com.shokiteufel.shokimod.dungeonkarte.FunnyKarteHud.render(graphics);
     }
 }

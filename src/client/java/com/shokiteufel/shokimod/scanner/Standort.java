@@ -5,37 +5,37 @@ import com.shokiteufel.shokimod.data.ModConstants;
 import java.util.List;
 
 /**
- * Gebiet, Server-ID und Spielart aus den Zeilen, die Hypixel liefert. Rein (keine Minecraft-Klassen), damit ein Mitschnitt es prüfen kann.
+ * Area, server ID and game mode from the lines Hypixel delivers. Pure (no Minecraft classes), so that a recording can test it.
  *
- * <p>Hypixel legt Gebiet und Server als Anzeigenamen unsichtbarer Einträge in die Tab-Liste ("Area: Garden", "Server: mini123A") und
- * wiederholt sie etwa jede Sekunde; die Spielart steht im Titel der Seitenleiste ("SKYBLOCK"). Der {@link LocationScanner} bekommt sie aus
- * den Paketen (Anzeigename geändert, Seitenleiste geändert) und tastet nur noch ab, solange keine Pakete kommen.
+ * <p>Hypixel puts area and server into the tab list as display names of invisible entries ("Area: Garden", "Server: mini123A") and
+ * repeats them about every second; the game mode is in the title of the sidebar ("SKYBLOCK"). The {@link LocationScanner} gets them from
+ * the packets (display name changed, sidebar changed) and only polls as long as no packets arrive.
  */
 final class Standort {
 
-    /** Gebiet und Server-ID aus einer Liste von Zeilen; je Feld null, wenn keine passende Zeile da ist. */
+    /** Area and server ID from a list of lines; null per field if there is no matching line. */
     record Treffer(String gebiet, String serverId) {
     }
 
     private Standort() {
     }
 
-    /** Das Gebiet, wenn die Zeile eine Area-Zeile mit Inhalt ist, sonst null. */
+    /** The area if the line is an Area line with content, otherwise null. */
     static String gebiet(String zeile) {
         return hinter(zeile, ModConstants.TAB_AREA_PREFIX);
     }
 
-    /** Die Server-ID, wenn die Zeile eine Server-Zeile mit Inhalt ist, sonst null. */
+    /** The server ID if the line is a Server line with content, otherwise null. */
     static String serverId(String zeile) {
         return hinter(zeile, ModConstants.TAB_SERVER_PREFIX);
     }
 
-    /** Sagt die Zeile etwas über den Standort? Billige Vorprüfung, ehe jemand etwas daraus macht. */
+    /** Does the line say anything about the location? Cheap pre-check before anyone does something with it. */
     static boolean istStandortZeile(String zeile) {
         return gebiet(zeile) != null || serverId(zeile) != null;
     }
 
-    /** Die erste Area- und die erste Server-Zeile der Liste (wie die Abtastung bisher: die obere gewinnt). */
+    /** The first Area and the first Server line of the list (as the polling so far: the upper one wins). */
     static Treffer ausZeilen(List<String> zeilen) {
         String gebiet = null;
         String server = null;
@@ -54,8 +54,8 @@ final class Standort {
     }
 
     /**
-     * Die Spielart aus dem Titel der Seitenleiste: {@code SKYBLOCK}, sonst {@code Unknown}. Ein leerer Titel (kurz nach einem Weltwechsel
-     * gibt es noch keine Seitenleiste) sagt nichts und liefert null: dann bleibt der letzte Wert, sonst flackerte die Anzeige.
+     * The game mode from the title of the sidebar: {@code SKYBLOCK}, otherwise {@code Unknown}. An empty title (shortly after a world change
+     * there is no sidebar yet) says nothing and yields null: then the last value stays, otherwise the display would flicker.
      */
     static String spielart(String titel) {
         String sauber = titel == null ? "" : TextCodes.stripLegacy(titel).trim();

@@ -8,28 +8,28 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Die Tab-Liste, nachgebaut aus den Paketen: Einträge mit Name, Anzeigename, Listenordnung, Spielmodus und Sichtbarkeit,
- * dazu Kopf- und Fußzeile. Hypixel legt die Widgets (Area, Server, Profile, Pet, Stats, ...) als Einträge mit
- * Anzeigenamen in die Liste; die Reihenfolge der Zeilen ist die, in der Vanilla sie zeichnet.
+ * The tab list, reconstructed from the packets: entries with name, display name, list order, game mode and visibility,
+ * plus header and footer. Hypixel places the widgets (Area, Server, Profile, Pet, Stats, ...) as entries with
+ * display names into the list; the order of the lines is the one in which vanilla draws them.
  *
- * <p>Sortierung wie in Vanilla (PlayerTabOverlay): höhere Listenordnung zuerst, Zuschauer zuletzt, dann Teamname, dann
- * Name ohne Groß-/Kleinschreibung; nur gelistete Einträge, höchstens 80. Der Text einer Zeile ist der Anzeigename,
- * sonst Präfix, Name und Suffix des Teams ({@link TeamZustand}).
+ * <p>Sorting as in vanilla (PlayerTabOverlay): higher list order first, spectators last, then team name, then
+ * name case-insensitively; only listed entries, at most 80. The text of a line is the display name,
+ * otherwise prefix, name and suffix of the team ({@link TeamZustand}).
  *
- * <p>Teilaktualisierungen: Ein Paket trägt nur die Felder seiner Aktionen; die anderen dürfen nichts verändern. Deshalb
- * gibt es je Aktion eine eigene Eingabe. Reine Logik ohne Minecraft-Typen (testbar), nur auf dem Haupt-Thread.
+ * <p>Partial updates: a packet carries only the fields of its actions; the others must not change anything. Therefore
+ * there is a separate input per action. Pure logic without Minecraft types (testable), main thread only.
  */
 public final class TabListeZustand {
     public static final int MAX_ZEILEN = 80;
 
-    /** Ein Eintrag der Tab-Liste. */
+    /** An entry of the tab list. */
     public static final class Eintrag {
         private final UUID id;
         private String name = "";
         private boolean gelistet;
         private boolean zuschauer;
         private int ordnung;
-        private String anzeigename;      // Klartext oder null
+        private String anzeigename;      // plain text or null
 
         private Eintrag(UUID id) {
             this.id = id;
@@ -51,7 +51,7 @@ public final class TabListeZustand {
             return ordnung;
         }
 
-        /** Klartext des Anzeigenamens oder null, wenn der Server keinen gesetzt hat. */
+        /** Plain text of the display name, or null if the server has not set one. */
         public String anzeigename() {
             return anzeigename;
         }
@@ -59,7 +59,7 @@ public final class TabListeZustand {
 
     @FunctionalInterface
     public interface Hoerer {
-        /** Der Anzeigename eines Eintrags hat sich geändert ({@code alt} oder {@code neu} ist null, wenn keiner gesetzt war). */
+        /** The display name of an entry has changed ({@code alt} or {@code neu} is null if none was set). */
         void anzeigenameGeaendert(UUID id, String name, String alt, String neu);
     }
 
@@ -68,7 +68,7 @@ public final class TabListeZustand {
     private final List<Hoerer> hoerer = new ArrayList<>();
     private String kopf = "";
     private String fuss = "";
-    private List<String> zeilen;     // Zwischenspeicher, null = neu berechnen
+    private List<String> zeilen;     // cache, null = recompute
 
     public TabListeZustand(TeamZustand teams) {
         this.teams = teams;
@@ -82,7 +82,7 @@ public final class TabListeZustand {
         hoerer.clear();
     }
 
-    // ------------------------------------------------------------------ Eingaben, je Aktion
+    // ------------------------------------------------------------------ Inputs, per action
 
     public void hinzufuegen(UUID id, String name) {
         Eintrag e = eintraege.computeIfAbsent(id, Eintrag::new);
@@ -114,7 +114,7 @@ public final class TabListeZustand {
         }
     }
 
-    /** Anzeigename setzen; null löscht ihn. Meldet eine echte Änderung an die Hörer. */
+    /** Set the display name; null deletes it. Reports a real change to the listeners. */
     public void anzeigename(UUID id, String klartext) {
         Eintrag e = eintraege.get(id);
         if (e == null) {
@@ -146,12 +146,12 @@ public final class TabListeZustand {
         fuss = fussText == null ? "" : fussText;
     }
 
-    /** Teams haben sich geändert: Reihenfolge und Texte können sich geändert haben. */
+    /** Teams have changed: order and texts may have changed. */
     public void teamsGeaendert() {
         zeilen = null;
     }
 
-    // ------------------------------------------------------------------ Auskunft
+    // ------------------------------------------------------------------ Information
 
     public String kopf() {
         return kopf;
@@ -169,7 +169,7 @@ public final class TabListeZustand {
         return eintraege.get(id);
     }
 
-    /** Die Zeilen der Tab-Liste in Zeichenreihenfolge, ohne Farbcodes. Wird nur bei Änderungen neu berechnet. */
+    /** The lines of the tab list in drawing order, without color codes. Only recomputed on changes. */
     public List<String> zeilen() {
         if (zeilen == null) {
             List<Eintrag> sichtbar = new ArrayList<>();

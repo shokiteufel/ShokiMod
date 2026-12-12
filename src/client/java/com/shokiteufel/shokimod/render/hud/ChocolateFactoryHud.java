@@ -6,17 +6,17 @@ import com.shokiteufel.shokimod.handler.ChocolateFactory;
 import java.util.List;
 
 /**
- * Der Kasten zu Chocolate Factory stats (Inventory > Chocolate Factory): die Zahlen der Fabrik, solange {@code /cf} offen ist (siehe {@link ChocolateFactory}).
+ * The panel for Chocolate Factory stats (Inventory > Chocolate Factory): the numbers of the factory, as long as {@code /cf} is open (see {@link ChocolateFactory}).
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung. Er steht immer an seiner Standardlage links neben dem Fenster und taucht <b>nicht im HUD-Editor</b> auf (Wunsch des Users, 5.12.: "es reicht mit der
- * Standard-Position, dass es immer da ist, sonst wird /shoki hud so zugemüllt"; siehe {@link SafariHud.Panel#editable()}). Die Zeilen tragen ihre Farben im Text (§-Codes), wie bei SkyHanni.
+ * <p>A feature of its own, not one of the 26.3 migration. It always sits at its default position to the left of the window and does <b>not appear in the HUD editor</b> (user request, 5.12.: "the
+ * default position is enough, that it is always there, otherwise /shoki hud gets so cluttered"; see {@link SafariHud.Panel#editable()}). The lines carry their colors in the text (§ codes), as with SkyHanni.
  */
 public final class ChocolateFactoryHud {
 
     private ChocolateFactoryHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.inventory.chocolateFactory.enabled) return false;
         return ChocolateFactory.showing();

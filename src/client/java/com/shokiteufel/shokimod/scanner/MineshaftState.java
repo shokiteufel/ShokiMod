@@ -16,38 +16,38 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * In welchem Glacite Mineshaft man gerade steht.
+ * Which Glacite Mineshaft you are standing in right now.
  *
- * Hypixel schreibt es in die unterste Zeile der Seitenleiste, hinter Datum und
- * Server: "12/07/25 mini123 TUNG_1". Die vier Buchstaben sind der Bauplan
- * (Tungsten, Peridot, Ruby ...), das Zeichen danach die Ausführung. Beides
- * zusammen sagt, welcher Schacht steht - und damit, wo die Leichen sein können.
+ * Hypixel writes it in the bottom line of the sidebar, after date and
+ * server: "12/07/25 mini123 TUNG_1". The four letters are the layout
+ * (Tungsten, Peridot, Ruby ...), the character after it the variant. Both
+ * together say which shaft it is - and thus where the corpses can be.
  *
- * Woher das Muster stammt: SkyBlock API von thatgravyboat (MIT), die es für
- * dieselbe Sache liest. Es ist eine Tatsache über Hypixels Seitenleiste, kein
- * fremder Code.
+ * Where the pattern comes from: SkyBlock API by thatgravyboat (MIT), which reads it for
+ * the same thing. It is a fact about Hypixel's sidebar, not someone
+ * else's code.
  */
 public final class MineshaftState {
 
-    /** "12/07/25 mini123AB TUNG_1" - Datum, Server, Bauplan und Ausführung */
+    /** "12/07/25 mini123AB TUNG_1" - date, server, layout and variant */
     private static final Pattern SHAFT = Pattern.compile(
             "^\\d+/\\d+/\\d+\\s+\\S+\\s+([A-Za-z]{4})_([A-Za-z0-9])$");
-    /** Nur alle paar Ticks: die Seitenleiste in Text zu verwandeln ist nicht umsonst */
+    /** Only every few ticks: turning the sidebar into text is not free */
     private static final int SCAN_INTERVAL_TICKS = 20;
 
     private static String type = null;
     private static String variant = null;
     private static int ticks = 0;
-    /** Höchstens eine Erklärung je Schacht - sie soll helfen, nicht zutexten */
+    /** At most one explanation per shaft - it is meant to help, not to flood with text */
     private static boolean explained = false;
-    /** Ob in dieser Welt schon gesagt wurde, in welchem Schacht man steht */
+    /** Whether it has already been said in this world which shaft you are in */
     private static boolean announced = false;
-    /** Wie viele Durchgänge in Folge (je etwa eine Sekunde) die Zeile des Schachts fehlte */
+    /** How many passes in a row (about one second each) the shaft's line was missing */
     private static int missingScans = 0;
     private static final int MISSING_SCANS_BEFORE_LEFT = 5;
-    /** Wie oft in diesem Schacht schon keine Leichen-Zeilen in der Tab-Liste standen */
+    /** How often in this shaft there have already been no corpse lines in the tab list */
     private static int blindScans = 0;
-    /** So viele Durchgänge (je etwa eine Sekunde) ohne Zeilen, bevor es als Fehlen gilt */
+    /** This many passes (about one second each) without lines before it counts as missing */
     private static final int BLIND_SCANS_BEFORE_NOTE = 6;
 
     private MineshaftState() {
@@ -57,12 +57,12 @@ public final class MineshaftState {
         ClientTickEvents.END_CLIENT_TICK.register(MineshaftState::tick);
     }
 
-    /** Der Bauplan des Schachts, vierstellig - oder null, wenn man in keinem steht */
+    /** The layout of the shaft, four characters - or null if you are not in one */
     public static String type() {
         return type;
     }
 
-    /** Die Ausführung: 1, 2 oder C */
+    /** The variant: 1, 2 or C */
     public static String variant() {
         return variant;
     }
@@ -71,12 +71,12 @@ public final class MineshaftState {
         return type != null && variant != null;
     }
 
-    /** Die bekannten Stellen für den Schacht, in dem man steht */
+    /** The known spots for the shaft you are standing in */
     public static List<net.minecraft.core.BlockPos> corpses() {
         return inMineshaft() ? CorpseFinder.spots() : List.of();
     }
 
-    /** "TUNG" wird zu "Tungsten" - die Seitenleiste kürzt, Menü und Chat nicht */
+    /** "TUNG" becomes "Tungsten" - the sidebar abbreviates, menu and chat do not */
     public static String readable(String shaft) {
         if (shaft == null) return "";
         return switch (shaft.toUpperCase(java.util.Locale.ROOT)) {
@@ -102,13 +102,13 @@ public final class MineshaftState {
     }
 
     /**
-     * Warum hier keine Marker stehen.
+     * Why there are no markers here.
      *
-     * Ein leerer Schacht sieht aus wie eine kaputte Mod, und genau so wurde er auch
-     * gemeldet: "bei Amethyst mit 2 Lapis keine Waypoints, obwohl ab 1 eingestellt".
-     * Es lag an der geteilten Liste, die Amethyst nur in der ersten Ausführung kennt -
-     * das hätte dastehen müssen, statt es raten zu lassen. Also steht es jetzt da,
-     * höchstens eine Zeile je Schacht.
+     * An empty shaft looks like a broken mod, and that is exactly how it was
+     * reported: "no waypoints for Amethyst with 2 Lapis, although set to from 1".
+     * The cause was the shared list, which knows Amethyst only in the first variant -
+     * that should have been stated instead of leaving people to guess. So now it is stated,
+     * at most one line per shaft.
      */
     private static void explain(Minecraft client) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
@@ -116,7 +116,7 @@ public final class MineshaftState {
         if (!cfg.corpseWaypoints && cfg.veins == ModConfig.VeinFilter.OFF) return;
 
         String where = readable(type) + " " + variant;
-        // Die Regel hält die Erz-Marker zurück, nicht die Leichen-Stellen
+        // The rule holds back the ore markers, not the corpse spots
         if (cfg.veins != ModConfig.VeinFilter.OFF && !cfg.shaftAllowed(type)) {
             MineshaftRule rule = cfg.shaftRules.get(type);
             say(client, where + ": your rule wants " + (rule == null ? "more corpses" : rule.describe())
@@ -124,10 +124,10 @@ public final class MineshaftState {
             explained = true;
             return;
         }
-        // Eine Regel, die nicht geprüft werden konnte: ohne Leichen-Zeilen in der Tab-Liste
-        // gilt der Schacht als erfüllt - und genau so kam es zu "3 eingestellt, 2 Lapis, trotzdem
-        // Marker". Das muss dastehen, statt nach einem Fehler der Regel auszusehen. Ursache ist
-        // meist eine andere Mod oder Einstellung, die die Tab-Liste umbaut oder ausblendet
+        // A rule that could not be checked: without corpse lines in the tab list
+        // the shaft counts as fulfilled - and that is exactly how "3 set, 2 Lapis, markers
+        // anyway" came about. That has to be stated instead of looking like a bug in the rule. The cause is
+        // usually another mod or setting that rebuilds or hides the tab list
         MineshaftRule gestellt = cfg.shaftRules.get(type);
         if (cfg.veins != ModConfig.VeinFilter.OFF && gestellt != null && !gestellt.empty() && !gestellt.never()
                 && MiningState.allCorpses().isEmpty()) {
@@ -142,7 +142,7 @@ public final class MineshaftState {
             }
         }
         if (cfg.corpseWaypoints && corpses().isEmpty()) {
-            // Die Liste kommt aus dem Netz; bevor sie da ist, ist leer keine Aussage
+            // The list comes from the network; before it is there, empty says nothing
             if (!MineshaftCorpses.ready()) return;
             say(client, where + ": no corpse spots known for this layout yet"
                     + " - the ones you find get remembered.");
@@ -158,14 +158,14 @@ public final class MineshaftState {
                         .withStyle(net.minecraft.ChatFormatting.GRAY)));
     }
 
-    /** Ein Serverwechsel: Jeder Schacht ist eine eigene Welt, und in jeder kommt die Meldung einmal */
+    /** A server change: every shaft is its own world, and in each one the message comes once */
     public static void worldJoined() {
         announced = false;
     }
 
     /**
-     * "Tungsten", "Vanguard", "Topaz 2", "Ruby Crystal" - so, wie ihn auch SkyHanni nennt. Die Seitenleiste kürzt auf vier
-     * Buchstaben und eine Ausführung; hier wird daraus der Name. Der Fairy-Schacht heißt im Spiel Vanguard.
+     * "Tungsten", "Vanguard", "Topaz 2", "Ruby Crystal" - the way SkyHanni names it too. The sidebar abbreviates to four
+     * letters and a variant; here this is turned into the name. The Fairy shaft is called Vanguard in the game.
      */
     public static String displayName(String shaft, String variant) {
         if (shaft == null) return "";
@@ -173,7 +173,7 @@ public final class MineshaftState {
         if (code.equals("LITT")) return "Littlefoot's Den";
         String name = code.equals("FAIR") ? "Vanguard" : readable(code);
         if ("C".equalsIgnoreCase(variant)) return name + " Crystal";
-        // Diese Baupläne gibt es nur in einer Ausführung, dort steht keine Zahl
+        // These layouts exist in only one variant, there is no number there
         boolean single = switch (code) {
             case "TITA", "UMBE", "TUNG", "FAIR", "JASP", "OPAL" -> true;
             default -> false;
@@ -181,7 +181,7 @@ public final class MineshaftState {
         return single || variant == null || variant.isEmpty() ? name : name + " " + variant;
     }
 
-    /** Die Farbe des Schachts in der Meldung - dieselbe, die SkyHanni nimmt (Onyx nicht in Schwarz: das ist im Chat nicht zu lesen) */
+    /** The colour of the shaft in the message - the same one SkyHanni uses (Onyx not in black: that cannot be read in chat) */
     private static net.minecraft.ChatFormatting colour(String shaft) {
         return switch (shaft == null ? "" : shaft.toUpperCase(java.util.Locale.ROOT)) {
             case "TOPA", "CITR" -> net.minecraft.ChatFormatting.YELLOW;
@@ -200,7 +200,7 @@ public final class MineshaftState {
         };
     }
 
-    /** Dieselben Farben als Zahl, für das Banner. ChatFormatting.getColor() gibt es nicht in jeder Version */
+    /** The same colours as numbers, for the banner. ChatFormatting.getColor() does not exist in every version */
     private static int rgb(net.minecraft.ChatFormatting colour) {
         return switch (colour) {
             case YELLOW -> 0xFFFF55;
@@ -220,10 +220,10 @@ public final class MineshaftState {
     }
 
     /**
-     * Sagt, in welchem Schacht man ist - einmal je Welt, im Chat, als Banner oder beides (Einstellung "Announce the shaft").
+     * Says which shaft you are in - once per world, in chat, as a banner or both (setting "Announce the shaft").
      *
-     * Wird bei jedem Lesen der Seitenleiste gerufen, solange man im Schacht steht; das Merkzeichen {@link #announced} hält es auf
-     * einmal. Es fällt erst beim Serverwechsel, nicht wenn die Zeile in der Seitenleiste einen Augenblick fehlt.
+     * Is called on every reading of the sidebar while you are standing in the shaft; the flag {@link #announced} limits it to
+     * once. It is only reset on a server change, not when the line in the sidebar is missing for a moment.
      */
     private static void announce(Minecraft client, String shaft, String shaftVariant) {
         ModConfig.MineshaftCategory cfg = ModConfig.INSTANCE.mining.mineshaft;
@@ -281,14 +281,14 @@ public final class MineshaftState {
         }
 
         if (foundType == null) {
-            // Fehlt die Zeile eine Weile, ist man draussen: der nächste Schacht bekommt seine Meldung, auch wenn kein Serverwechsel
-            // bemerkt wurde. Ein einzelner Durchgang ohne Zeile ist noch kein Verlassen
+            // If the line is missing for a while, you are outside: the next shaft gets its message, even if no server change
+            // was noticed. A single pass without the line does not yet mean leaving
             if (++missingScans >= MISSING_SCANS_BEFORE_LEFT) announced = false;
             forget();
             return;
         }
         missingScans = 0;
-        // Die Meldung hat ihren eigenen Schalter: Wer nur sie anhat, bekommt nichts von dem, was sonst am Schacht hängt
+        // The message has its own switch: whoever has only that on gets none of what else hangs on the shaft
         announce(client, foundType, foundVariant);
         if (!known) {
             forget();
@@ -302,7 +302,7 @@ public final class MineshaftState {
             CorpseFinder.forgetVisited();
             OreVeins.forgetReached();
             com.shokiteufel.shokimod.handler.MineshaftProfit.enter(type, variant);
-            // Die Liste liegt auf der Platte; der Abruf läuft nur, wenn sie alt ist
+            // The list is stored on disk; the fetch only runs when it is old
             MineshaftCorpses.prefetch();
             ShokiMod.LOGGER.info("[Mineshaft] {}_{} - {} known corpse spots ({} of them your own finds)",
                     type, variant, corpses().size(), CorpseFinder.learnedCount(type, variant));
@@ -317,7 +317,7 @@ public final class MineshaftState {
         blindScans = 0;
         CorpseFinder.forgetVisited();
         OreVeins.forgetReached();
-        // Beim Hinausgehen die eine Zeile - der Aufruf tut nichts, wenn nichts lief
+        // The one line on the way out - the call does nothing if nothing was running
         com.shokiteufel.shokimod.handler.MineshaftProfit.leave();
     }
 }

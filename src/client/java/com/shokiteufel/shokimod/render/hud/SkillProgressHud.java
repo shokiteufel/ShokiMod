@@ -11,18 +11,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Die Zeile zum Fortschritt der Fähigkeit: "[35] +12.4 Mining (12,345/40,000)", mit dem Symbol der Fähigkeit davor.
+ * The line for the skill's progress: "[35] +12.4 Mining (12,345/40,000)", with the skill's icon in front.
  *
- * Herkunft der Idee: SkyHanni ("Skill Progress Display"). Er steht nach jedem Zugewinn drei Sekunden da (mit "Always show" immer) und nur, wenn
- * der Stand der Fähigkeit gelesen ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt. Der Balken darunter
- * ist ein eigener Kasten ({@link SkillBarHud}).
+ * Origin of the idea: SkyHanni ("Skill Progress Display"). It is shown for three seconds after every gain (with "Always show" all the time) and only if
+ * the skill's current value has been read; in the HUD editor ({@code /shoki hud}) always, with an example, so that it can be placed. The bar below it
+ * is a box of its own ({@link SkillBarHud}).
  */
 public final class SkillProgressHud {
 
     private SkillProgressHud() {
     }
 
-    /** Hat die Anzeige jetzt etwas zu sagen? Ohne den Editor: eine Fähigkeit mit gelesenem Stand, frisch oder mit "Always show" */
+    /** Does the display have something to say now? Without the editor: a skill with a read value, fresh or with "Always show" */
     static boolean hasContent(long now) {
         SkillProgressCategory c = ModConfig.INSTANCE.skillProgress;
         Skill skill = SkillProgress.activeSkill();
@@ -30,13 +30,13 @@ public final class SkillProgressHud {
         return c.alwaysShow || now - SkillProgress.lastUpdateAt() <= SkillProgress.SHOW_MILLIS;
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the box be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.skillProgress.enabled) return false;
         return hasContent(System.currentTimeMillis()) || HudEditorScreen.isOpen();
     }
 
-    /** Das Symbol der Fähigkeit: dasselbe, das SkyHanni nimmt */
+    /** The skill's icon: the same one SkyHanni uses */
     static ItemStack iconOf(Skill skill) {
         return new ItemStack(switch (skill) {
             case COMBAT -> Items.GOLDEN_SWORD;
@@ -52,7 +52,7 @@ public final class SkillProgressHud {
         });
     }
 
-    /** Das Beispiel im Editor, solange noch nichts gelesen ist */
+    /** The example in the editor as long as nothing has been read yet */
     static SkillInfo sample() {
         SkillInfo info = new SkillInfo();
         info.level = 35;

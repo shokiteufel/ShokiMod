@@ -13,31 +13,31 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Welche Leichen-Schlüssel man dabei hat - und für welche Leiche im Schacht keiner da ist.
+ * Which corpse keys one is carrying - and for which corpse in the mineshaft none is there.
  *
- * Eine Lapis-Leiche braucht keinen Schlüssel, eine Tungsten einen TUNGSTEN_KEY, eine
- * Umber einen UMBER_KEY und eine Vanguard einen SKELETON_KEY. Das ist eine Tatsache
- * über Hypixel, nachgesehen in SkyHannis CorpseType (AGPL, kein Code übernommen) -
- * und eine, die man leicht falsch rät: Der Skeleton Key gehört nicht zu Lapis.
+ * A Lapis corpse needs no key, a Tungsten one a TUNGSTEN_KEY, an
+ * Umber one an UMBER_KEY and a Vanguard one a SKELETON_KEY. That is a fact
+ * about Hypixel, looked up in SkyHanni's CorpseType (AGPL, no code adopted) -
+ * and one that is easy to guess wrong: the Skeleton Key does not belong to Lapis.
  *
- * Der Sinn: Vor einer Umber-Leiche zu stehen und den Schlüssel nicht dabei zu haben,
- * merkt man sonst erst dort. Im Schacht steht die Zahl neben der Leiche.
+ * The point: standing in front of an Umber corpse without having the key with you
+ * is otherwise only noticed there. In the mineshaft the number is shown next to the corpse.
  */
 public final class CorpseKeys {
 
-    /** Welche Leichensorte welchen Schlüssel braucht. Lapis steht nicht dabei - sie braucht keinen */
+    /** Which corpse type needs which key. Lapis is not listed - it needs none */
     private static final Map<String, String> KEYS = Map.of(
             "tungsten", "TUNGSTEN_KEY",
             "umber", "UMBER_KEY",
             "vanguard", "SKELETON_KEY");
 
-    /** Der Name, wie er im Kasten stehen soll */
+    /** The name as it should appear in the box */
     private static final Map<String, String> LABELS = Map.of(
             "TUNGSTEN_KEY", "Tungsten",
             "UMBER_KEY", "Umber",
             "SKELETON_KEY", "Skeleton");
 
-    /** Zweimal je Sekunde reicht: Das Inventar durchzuzählen ist billig, aber nicht umsonst */
+    /** Twice per second is enough: counting through the inventory is cheap, but not free */
     private static final long SCAN_INTERVAL_MILLIS = 500L;
 
     private static Map<String, Integer> counts = Map.of();
@@ -47,32 +47,32 @@ public final class CorpseKeys {
     }
 
     /**
-     * Wie viele Schlüssel dieser Art man dabei hat.
+     * How many keys of this kind one is carrying.
      *
-     * @param keyId TUNGSTEN_KEY, UMBER_KEY oder SKELETON_KEY
+     * @param keyId TUNGSTEN_KEY, UMBER_KEY or SKELETON_KEY
      */
     public static int count(String keyId) {
         Integer found = counts().get(keyId);
         return found == null ? 0 : found;
     }
 
-    /** Ist das ein Leichen-Schlüssel? */
+    /** Is this a corpse key? */
     public static boolean isKey(String itemId) {
         return itemId != null && LABELS.containsKey(itemId);
     }
 
-    /** Der Schlüssel, den diese Leichensorte braucht - oder null, wenn keiner nötig ist */
+    /** The key this corpse type needs - or null if none is required */
     public static String keyFor(String corpseType) {
         return corpseType == null ? null : KEYS.get(corpseType.toLowerCase(Locale.ROOT));
     }
 
-    /** Fehlt für diese Leichensorte ein Schlüssel? */
+    /** Is a key missing for this corpse type? */
     public static boolean missing(String corpseType) {
         String key = keyFor(corpseType);
         return key != null && count(key) <= 0;
     }
 
-    /** Was man dabei hat, als Zeile: "1 Umber, 2 Skeleton" - oder leer */
+    /** What one is carrying, as a line: "1 Umber, 2 Skeleton" - or empty */
     public static String summary() {
         StringBuilder out = new StringBuilder();
         for (Map.Entry<String, String> entry : LABELS.entrySet()) {
@@ -85,10 +85,10 @@ public final class CorpseKeys {
     }
 
     /**
-     * Die Schlüssel im Inventar, höchstens zweimal je Sekunde neu gezählt.
+     * The keys in the inventory, recounted at most twice per second.
      *
-     * Gezählt wird nur das Inventar, nicht die Ender-Kiste: Was dort liegt, hilft vor
-     * einer Leiche nicht weiter.
+     * Only the inventory is counted, not the Ender Chest: what lies there does not help
+     * in front of a corpse.
      */
     private static Map<String, Integer> counts() {
         long now = System.currentTimeMillis();
@@ -114,10 +114,10 @@ public final class CorpseKeys {
     }
 
     /**
-     * Die Leichen des Schachts, für die ein Schlüssel fehlt.
+     * The corpses of the mineshaft for which a key is missing.
      *
-     * Gefragt wird nur nach den noch offenen: Eine geplünderte Leiche braucht keinen
-     * Schlüssel mehr.
+     * Only the still open ones are considered: a looted corpse needs no
+     * key anymore.
      */
     public static List<String> missingFor(List<MiningState.Corpse> corpses) {
         if (corpses == null || corpses.isEmpty()) return List.of();

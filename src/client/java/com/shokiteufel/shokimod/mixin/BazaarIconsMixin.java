@@ -10,12 +10,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Inventory > Bazaar > Custom icons: der Einsprung, der das Bild eines Knopfes im Fenster des Basars tauscht. In {@code extractSlot} der Aufruf, der den Gegenstand zeichnet
- * ({@code GuiGraphicsExtractor.item}) - dieselbe Stelle, an der {@code SlotBackgroundMixin} den Untergrund zeichnet (am Bytecode von 26.3 nachgesehen). Der erste Wert des Aufrufs, der
- * Gegenstand, geht durch {@link BazaarCustomIcons#replace}; der Gegenstand im Platz bleibt der echte, nur das gezeichnete Bild ist ein anderes.
+ * Inventory > Bazaar > Custom icons: the injection that swaps the image of a button in the Bazaar window. In {@code extractSlot}, the call that draws the item
+ * ({@code GuiGraphicsExtractor.item}) - the same spot where {@code SlotBackgroundMixin} draws the background (checked in the 26.3 bytecode). The first value of the call, the
+ * item, goes through {@link BazaarCustomIcons#replace}; the item in the slot remains the real one, only the drawn image is a different one.
  *
- * <p>Eigene, nicht zwingende Konfiguration ({@code shokimod-symbole.mixins.json}, in {@code fabric.mod.json} eingetragen): Passt die Stelle in einer Version nicht, fehlen nur die neuen
- * Bilder - der Start bricht nicht ab. Die volle Beschreibung der Methode steht da, weil Mixin bei mehreren gleichnamigen Methoden sonst abbricht.
+ * <p>Own, non-required configuration ({@code shokimod-symbole.mixins.json}, registered in {@code fabric.mod.json}): if the spot does not match in some version, only the new
+ * images are missing - startup does not abort. The full descriptor of the method is given because Mixin otherwise aborts when there are several methods with the same name.
  */
 @Mixin(AbstractContainerScreen.class)
 public abstract class BazaarIconsMixin {

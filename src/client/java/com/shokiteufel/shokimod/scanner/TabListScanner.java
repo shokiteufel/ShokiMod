@@ -22,10 +22,10 @@ public class TabListScanner {
     private static List<String> previousFormattedLines = null;
 
     /**
-     * Die zuletzt gelesene Tab-Liste, ohne Farbcodes.
+     * The tab list read last, without color codes.
      *
-     * Für die Fehlersuche: was Hypixel dort tatsächlich schreibt, lässt sich sonst
-     * nur raten - und die Zeilen ändern sich mit jedem Update.
+     * For troubleshooting: what Hypixel actually writes there can otherwise only
+     * be guessed - and the lines change with every update.
      */
     public static List<String> lastLines() {
         return previousUnformattedLines == null ? List.of() : previousUnformattedLines;
@@ -34,16 +34,16 @@ public class TabListScanner {
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             scanTabList(client);
-            // Der Bereit-Alarm hängt an der lokalen Uhr, nicht an der Tab-Liste - er muss
-            // also auch dann laufen, wenn sich dort gerade nichts rührt
+            // The ready alarm hangs on the local clock, not on the tab list - so it
+            // has to run even when nothing is moving there right now
             if (client.level != null && client.player != null) MiningState.tick();
         });
     }
 
     private static void scanTabList(Minecraft client) {
         if (client.level == null || client.player == null) return;
-        // Ohne Abnehmer wird die Liste gar nicht erst gelesen: jede Zeile in Text zu
-        // verwandeln ist der teuerste Handgriff dieser Mod, und er fällt jeden Tick an
+        // Without a consumer the list is not read at all: turning every line into
+        // text is the most expensive operation of this mod, and it occurs every tick
         if (!FeatureGate.location()) return;
         ClientPacketListener networkHandler = client.getConnection();
         if (networkHandler == null) return;
@@ -55,12 +55,12 @@ public class TabListScanner {
 
         Scoreboard scoreboard = client.level.getScoreboard();
 
-        // Die Sammlung kommt in beliebiger Reihenfolge; erst beim Zeichnen sortiert
-        // Minecraft sie. Wer die Zeilen in Abschnitten liest - "Commissions:" und dann
-        // die Aufträge darunter - braucht aber genau die Reihenfolge vom Bildschirm.
-        // Hypixel steuert sie über die Team-Namen der unsichtbaren Einträge.
-        // Das Team steht je Eintrag einmal fest, bevor sortiert wird: im Vergleich nachgeschlagen waren das bei achtzig
-        // Einträgen rund tausend Griffe ins Scoreboard je Tick, und die Schleife darunter schlug es noch einmal nach
+        // The collection comes in arbitrary order; only when drawing does Minecraft
+        // sort it. Whoever reads the lines in sections - "Commissions:" and then
+        // the commissions below - needs exactly the order from the screen.
+        // Hypixel controls it via the team names of the invisible entries.
+        // The team is determined once per entry before sorting: looked up in the comparison, that was about a thousand
+        // accesses into the scoreboard per tick with eighty entries, and the loop below looked it up once more
         @SuppressWarnings("unchecked")
         TabZeilen.Platz<Seat>[] entries = new TabZeilen.Platz[unsorted.size()];
         int count = 0;
@@ -76,7 +76,7 @@ public class TabListScanner {
         TabZeilen.ordnen(entries);
         List<String> unformattedLines = new ArrayList<>(count);
         List<String> formattedLines = new ArrayList<>(count);
-        // Wie unformattedLines, nur dass Einträge ohne Anzeigenamen (sie zeigen ihren rohen Profilnamen) leer sind: für die Namen der Besucher (2.6.14)
+        // Like unformattedLines, only that entries without a display name (they show their raw profile name) are empty: for the names of the visitors (2.6.14)
         List<String> visitorLines = new ArrayList<>(count);
 
         for (TabZeilen.Platz<Seat> seat : entries) {
@@ -96,7 +96,7 @@ public class TabListScanner {
 
         if (previousUnformattedLines != null && previousFormattedLines != null &&
                 previousUnformattedLines.equals(unformattedLines) && previousFormattedLines.equals(formattedLines)) {
-            // Gleich geblieben heißt für die Forge: das Widget steht noch da (die Zeit dort wechselt in Ruhe nur jede Minute)
+            // Staying the same means for the forge: the widget is still there (the time there changes, when idle, only every minute)
             if (FeatureGate.forge()) com.shokiteufel.shokimod.handler.ForgeTracker.lebenszeichen();
             return;
         }
@@ -104,40 +104,40 @@ public class TabListScanner {
         previousUnformattedLines = new ArrayList<>(unformattedLines);
         previousFormattedLines = new ArrayList<>(formattedLines);
 
-        // Gebiet und Server-ID stehen in der Tab-Liste. Kommen sie schon aus den Paketen (LocationScanner), ist hier nichts zu tun;
-        // die Abtastung ist nur der Rückfall, solange die Paket-Schicht noch nichts geliefert hat oder aus ist
+        // Area and server ID are in the tab list. If they already come from the packets (LocationScanner), there is nothing to do here;
+        // the polling is only the fallback as long as the packet layer has not delivered anything yet or is off
         if (!LocationScanner.tabAusPaketen()) LocationScanner.processTabList(unformattedLines);
-        // Welches Pet draussen ist, samt Überschuss - die verlässlichste Quelle
+        // Which pet is out, including overflow - the most reliable source
         PetState.processTabList(unformattedLines, formattedLines);
-        // Aufträge und Spitzhacken-Fähigkeit stehen dort ebenfalls - aber nur in den Minen
-        // (auch für die Schlüssel-Zeile im Schacht: die liest die Leichen von hier, ohne dass der Kasten an sein muss)
+        // Commissions and pickaxe ability are there too - but only in the mines
+        // (also for the key line in the shaft: it reads the corpses from here, without the box having to be on)
         if (ModConfig.INSTANCE.mining.hud.showHud || FeatureGate.mineshaftKeys()) MiningState.processTabList(unformattedLines);
-        // Der Stand der Pest-Fallen steht ebenfalls dort, sobald das Widget an ist
+        // The state of the pest traps is there too, as soon as the widget is on
         if (FeatureGate.pestTraps()) PestTraps.processTabList(unformattedLines);
-        // Der Pest-Cooldown steht im Widget "Pests" - für den Kasten und die Warnung von Pest Timer
+        // The pest cooldown is in the "Pests" widget - for the box and the warning of Pest Timer
         if (FeatureGate.pestTimer()) PestCooldownTab.processTabList(unformattedLines);
-        // Und die Besucher des Gartens - dasselbe Spiel, andere Zeilen
+        // And the visitors of the garden - the same game, different lines
         if (FeatureGate.gardenVisitors()) GardenVisitors.processTabList(unformattedLines);
-        // Die Namen der Besucher für die Einkaufsliste und die Belohnungswarnung, die befallenen Plots für die Karte der Plots (beides nur im Garden)
+        // The names of the visitors for the shopping list and the reward warning, the infested plots for the plot map (both only in the Garden)
         if (FeatureGate.visitorBook()) com.shokiteufel.shokimod.handler.VisitorWindow.onTabList(visitorLines);
         if (FeatureGate.gardenPlots() && com.shokiteufel.shokimod.garden.ShoppingListText.isGarden(com.shokiteufel.shokimod.data.GameState.Server.map)) {
             com.shokiteufel.shokimod.garden.PlotsState.onTabList(unformattedLines);
         }
-        // Die Plätze der Forge samt Zeit: nur wo das Widget in der Liste steht (in den Dwarven Mines), gemerkt wird es für jede Map
+        // The forge slots including time: only where the widget is in the list (in the Dwarven Mines), it is remembered for every map
         if (FeatureGate.forge()) com.shokiteufel.shokimod.handler.ForgeTracker.processTabList(unformattedLines);
-        // Essence ist kein Gegenstand: Ihr Zuwachs steht nur hier, und von hier geht er
-        // denselben Weg wie ein Fund aus dem Inventar
+        // Essence is not an item: its gain is only here, and from here it goes
+        // the same way as a find from the inventory
         if (FeatureGate.itemChanges()) {
             ItemChanges.report(EssenceState.processTabList(unformattedLines), "essence");
         }
-        // Die Contest-Zeilen nur auswerten, solange sie jemand anzeigt
+        // Only evaluate the contest lines as long as someone displays them
         if (FeatureGate.contest()) {
             TabContest.processTabList(unformattedLines);
             ContestState.observe();
         }
     }
 
-    /** Ein Eintrag der Liste mit seinem Team (null, wenn er in keinem ist) - einmal nachgeschlagen, zum Ordnen und zum Schreiben der Zeile */
+    /** An entry of the list with its team (null if it is in none) - looked up once, for ordering and for writing the line */
     private record Seat(PlayerInfo info, PlayerTeam team) {
     }
 
@@ -146,10 +146,10 @@ public class TabListScanner {
         text.visit((style, part) -> {
             TextColor color = style.getColor();
             if (color != null) {
-                // 26.2: ChatFormatting kennt seine Farbe nicht mehr selbst - isColor(),
-                // getColor() und getChar() sind weg. Die Zuordnung Farbe -> Code liefert
-                // jetzt TextColor.fromLegacyFormat(); sie steht einmal in einer Tabelle
-                // (TabZeilen), statt je farbigem Stück alle ChatFormatting durchzugehen
+                // 26.2: ChatFormatting no longer knows its color itself - isColor(),
+                // getColor() and getChar() are gone. The mapping color -> code is now provided by
+                // TextColor.fromLegacyFormat(); it sits once in a table
+                // (TabZeilen) instead of going through all ChatFormatting for each colored piece
                 String code = TabZeilen.farbcode(color.getValue());
                 if (code != null) sb.append(code);
             }

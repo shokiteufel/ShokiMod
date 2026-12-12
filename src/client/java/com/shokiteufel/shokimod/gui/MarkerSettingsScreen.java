@@ -15,11 +15,11 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
 /**
- * Alternative Darstellung der Marker-Einstellungen.
+ * Alternative presentation of the marker settings.
  *
- * In der Config braucht jede Option eine eigene Zeile, weil MoulConfig pro Eintrag
- * nur ein Bedienelement rendert. Hier liegen Schalter, Name und Farbe nebeneinander,
- * so wie in der Liste der eigenen Mobs.
+ * In the config every option needs its own line, because MoulConfig renders only one
+ * control per entry. Here switch, name and color are side by side,
+ * as in the list of your own mobs.
  */
 public class MarkerSettingsScreen extends Screen {
 
@@ -35,11 +35,11 @@ public class MarkerSettingsScreen extends Screen {
 
     private final Screen parent;
 
-    /** Eine Zeile bindet Schalter und Farbe eines Markers zusammen */
+    /** One line ties together the switch and color of a marker */
     private record Row(String label, String hint,
                        BooleanSupplier enabled, Consumer<Boolean> setEnabled,
                        IntSupplier colour, IntConsumer setColour,
-                       /** Optional: zeigt die Wirkung sofort, ohne auf den Anlass zu warten */
+                       /** Optional: shows the effect immediately, without waiting for the occasion */
                        Runnable preview) {
     }
 
@@ -49,8 +49,8 @@ public class MarkerSettingsScreen extends Screen {
     }
 
     /**
-     * Die Zeilen, einmal gebaut (in {@link #init()}) und gehalten: Beschriftung und Hinweis sind feste Texte, und die Lambdas lesen die
-     * Einstellung erst, wenn man sie ruft. Das Bild baut sie nicht jedes Mal neu (sechs Zeilen mit 17 Lambdas).
+     * The lines, built once (in {@link #init()}) and kept: label and hint are fixed texts, and the lambdas read the
+     * setting only when they are called. The frame does not build them anew each time (six lines with 17 lambdas).
      */
     private List<Row> zeilen;
 
@@ -72,7 +72,7 @@ public class MarkerSettingsScreen extends Screen {
                 new Row("Bee nests", "Nests in the Forest biome; harvested ones stop showing",
                         () -> c.highlightNests, v -> c.highlightNests = v,
                         c::nestColorRGB, rgb -> c.nestColor = hex(rgb), null),
-                // Zeile ohne Farbe: colour bleibt null, dann wird kein Farbfeld gebaut
+                // Line without a color: colour stays null, then no color field is built
                 new Row("Only in matching biome", "Show Safari markers only while you are in their biome",
                         () -> c.safariBiomeOnly, v -> c.safariBiomeOnly = v,
                         null, null, null)
@@ -136,7 +136,7 @@ public class MarkerSettingsScreen extends Screen {
         int centerX = width / 2;
         int left = centerX - ROW_WIDTH / 2;
         graphics.centeredText(font, this.title, centerX, 16, 0xFFFFFFFF);
-        // Feste Texte: je Zeichenkette einmal gebaut und geteilt, nicht in jedem Bild
+        // Fixed texts: built once per string and shared, not in every frame
         graphics.centeredText(font, FensterText.dunkelgrau("Switch and colour side by side"), centerX, 30, 0xFF808080);
 
         List<Row> rows = zeilen;

@@ -9,21 +9,21 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Was beim Blick in die Hunting-Box über ihr steht.
+ * What stands above the Hunting Box when you look into it.
  *
- * Zwei Angaben und ein Knopf. Die Angaben beantworten die Frage, die man sich genau
- * hier stellt - "habe ich schon alles?" -, und der Knopf führt zurück zur Liste,
- * ohne den Umweg über den Chat.
+ * Two pieces of information and one button. The information answers the question you ask
+ * yourself exactly here - "do I have everything already?" -, and the button leads back to the list,
+ * without the detour via the chat.
  *
- * <p>Gelesen wird nur, was im Fenster steht: Eine Seite, die niemand aufgeschlagen
- * hat, sieht die Mod nicht. Automatisch durchzublättern wäre die bequemere Lösung
- * und kommt nicht in Frage - Klicks in Menüs zu schicken, die niemand ausgelöst
- * hat, gilt bei Hypixel als Makro. Also sagt die Anzeige stattdessen offen, was noch
- * fehlt.
+ * <p>Only what is in the window is read: a page that nobody has opened
+ * is not seen by the mod. Flipping through automatically would be the more convenient solution
+ * and is out of the question - sending clicks into menus that nobody has triggered
+ * counts as a macro on Hypixel. So instead the display says openly what is still
+ * missing.
  */
 public final class HuntingBoxOverlay {
 
-    /** Wo der Kasten sitzt: über dem Fenster, in der Mitte */
+    /** Where the panel sits: above the window, in the middle */
     private static final int WIDTH = 260;
     private static final int HEIGHT = 34;
     private static final int BUTTON_WIDTH = 74;
@@ -32,7 +32,7 @@ public final class HuntingBoxOverlay {
     private HuntingBoxOverlay() {
     }
 
-    /** Die beiden Textzeilen, gerechnet für einen Stand des Bestands - neu nur, wenn sich der Bestand ändert, nicht in jedem Bild */
+    /** The two text lines, calculated for one state of the stock - new only when the stock changes, not in every frame */
     private static int textStand = -1;
     private static int erkanntGemerkt;
     private static int sortenGemerkt;
@@ -43,7 +43,7 @@ public final class HuntingBoxOverlay {
     private static Font textSchrift;
 
     private static void textePruefen(Font font) {
-        // Auch die Fusionsdaten gehören zum Stand: kommen sie später als der Bestand, ändert sich die Zahl der erkannten Sorten
+        // The fusion data belongs to the state too: if it arrives later than the stock, the number of recognised types changes
         int stand = ShardStock.stand() * 31 + ShardProfitData.combinations();
         if (stand == textStand && font == textSchrift) return;
         textStand = stand;
@@ -59,7 +59,7 @@ public final class HuntingBoxOverlay {
         fusionenBreite = font.width("Fusions");
     }
 
-    /** Nur sichtbar, solange in der Box gelesen wird */
+    /** Only visible while the box is being read */
     public static boolean shown() {
         return ShardStock.inBox();
     }
@@ -96,8 +96,8 @@ public final class HuntingBoxOverlay {
         graphics.text(font, zeileGemerkt, left + 6, top + 6,
                 erkannt == 0 && sorten > 0 ? 0xFFFF5555 : 0xFF55FF55, false);
 
-        // Was noch fehlt. Die Box nennt ihre Seitenzahl im eigenen Titel, deshalb
-        // lässt sich das genau sagen statt nur zu ahnen
+        // What is still missing. The box states its number of pages in its own title, so
+        // this can be said exactly instead of just guessed
         if (!seitenGemerkt.isEmpty()) {
             graphics.text(font, seitenGemerkt,
                     left + 6, top + 19,
@@ -134,10 +134,10 @@ public final class HuntingBoxOverlay {
     }
 
     /**
-     * Ein Klick auf den Knopf führt zur Liste zurück.
+     * A click on the button leads back to the list.
      *
-     * @return wahr, wenn der Klick hier verbraucht wurde - dann darf ihn das Fenster
-     *         darunter nicht noch einmal bekommen, sonst wandert nebenbei ein Shard
+     * @return true if the click was consumed here - then the window underneath must not
+     *         get it again, otherwise a shard moves on the side
      */
     public static boolean handleClick(double mouseX, double mouseY) {
         if (!shown() || !overButton(mouseX, mouseY)) return false;

@@ -23,7 +23,7 @@ import java.util.Map;
 // Choosing targets and building strings happens on the tick side (EntityHighlightManager); this only draws each frame.
 public class BossNameplateRenderer {
 
-    /** Beschriftung auf ihre Zeilen - gefüllt beim ersten Bild, danach nur gelesen */
+    /** Label split into its lines - filled on the first frame, only read afterwards */
     private static final java.util.Map<String, String[]> SPLIT_CACHE = new java.util.HashMap<>();
     // Line separator
     private static final String LINE_SEPARATOR = "\n";
@@ -144,16 +144,16 @@ public class BossNameplateRenderer {
     }
 
     /**
-     * Die Zeilen eines Namensschilds, einmal zerlegt.
+     * The lines of a nameplate, split once.
      *
-     * Diese Schleife läuft in jedem Bild über jedes markierte Ziel. Der Text ändert
-     * sich dabei so gut wie nie, das Zerlegen aber kostete jedes Mal ein neues Array.
+     * This loop runs every frame over every highlighted target. The text almost never
+     * changes meanwhile, but splitting it cost a new array every time.
      */
     private static String[] splitLines(String label) {
         String[] cached = SPLIT_CACHE.get(label);
         if (cached != null) return cached;
-        // Mehr als eine Handvoll verschiedener Beschriftungen gibt es nie; läuft es doch
-        // voll, fängt der Zwischenspeicher von vorn an statt zu wachsen
+        // There are never more than a handful of different labels; should it still fill
+        // up, the cache starts over instead of growing
         if (SPLIT_CACHE.size() > 64) SPLIT_CACHE.clear();
         String[] lines = label.split(LINE_SEPARATOR);
         SPLIT_CACHE.put(label, lines);

@@ -19,32 +19,32 @@ import java.util.List;
 import java.util.function.IntFunction;
 
 /**
- * Die Symbole der Plots - die, die man im Fenster "Configure Plots" jedem Plot gegeben hat (Melone, Holz, Smaragd ...).
+ * The icons of the plots - those that one has given each plot in the "Configure Plots" window (melon, wood, emerald ...).
  *
- * <p>Wunsch des Users (28.11.): Die Karte des Garden Plots Widget soll "eher wie das Fenster Configure Plots aussehen" (Bild des Fensters: ein Raster aus fünf mal fünf
- * Feldern, in jedem das Symbol des Plots). Skyblocker macht es ebenso: Das Widget zeigt die eigenen Symbole aus diesem Fenster. Hier werden sie gelesen, wenn man das Fenster
- * öffnet, und gemerkt: im Speicher als ganzer Stapel (so bleibt auch ein Kopf mit eigener Textur richtig), in der Einstellungsdatei als Kennung des Gegenstands
- * ({@code minecraft:melon_slice}), damit die Karte nach einem Neustart nicht wieder leer ist. Wer sein Symbol ändert, öffnet das Fenster neu.
+ * <p>The user's request (28.11.): the map of the Garden Plots Widget should "look more like the Configure Plots window" (picture of the window: a grid of five by five
+ * cells, in each the icon of the plot). Skyblocker does the same: the widget shows one's own icons from this window. Here they are read when one opens the window,
+ * and remembered: in memory as a whole stack (so that a head with its own texture also stays correct), in the settings file as the id of the item
+ * ({@code minecraft:melon_slice}), so that the map is not empty again after a restart. Whoever changes their icon opens the window again.
  *
- * <p>Das Fenster hat sechs Reihen; das Raster liegt in den ersten fünf Reihen und den Spalten 2 bis 6 (Plätze 2-6, 11-15, 20-24, 29-33, 38-42), in der Anordnung der Plots
- * ({@link PlotGrid#MAP}): oben links Plot 21, in der Mitte die Scheune. Die Plätze sind aus dem Bild des Users abgeleitet, im Spiel nicht geprüft.
+ * <p>The window has six rows; the grid lies in the first five rows and the columns 2 to 6 (slots 2-6, 11-15, 20-24, 29-33, 38-42), in the arrangement of the plots
+ * ({@link PlotGrid#MAP}): Plot 21 at the top left, the barn in the middle. The slots are derived from the user's picture, not checked in game.
  */
 public final class PlotIcons {
 
-    /** Der Titel des Fensters */
+    /** The title of the window */
     public static final String WINDOW_TITLE = "Configure Plots";
-    /** Das Raster beginnt in der dritten Spalte des Fensters (Spalte 2, von null gezählt) */
+    /** The grid begins in the third column of the window (column 2, counted from zero) */
     static final int FIRST_COLUMN = 2;
     static final int WINDOW_COLUMNS = 9;
-    /** Ein Fenster mit sechs Reihen: die Plätze 0-53 gehören ihm, der Rest dem Inventar */
+    /** A window with six rows: slots 0-53 belong to it, the rest to the inventory */
     static final int WINDOW_SLOTS = 54;
-    /** So viele Plots (mit der Scheune) gibt es */
+    /** This many plots (including the barn) exist */
     public static final int PLOTS = PlotGrid.SIZE * PlotGrid.SIZE;
-    /** Erst ab so vielen belegten Feldern gilt das Fenster als gefüllt (nach dem Öffnen kommen die Stapel auf einmal, aber nicht im selben Tick wie das Fenster) */
+    /** The window only counts as filled from this many occupied cells on (after opening, the stacks arrive all at once, but not in the same tick as the window) */
     static final int MIN_FILLED = 10;
     private static final int TICKS_BETWEEN_READS = 20;
 
-    /** Die ganzen Stapel dieser Sitzung, je Plot (0 = Scheune); null, wo keiner bekannt ist */
+    /** The whole stacks of this session, per plot (0 = barn); null where none is known */
     private static final ItemStack[] stacks = new ItemStack[PLOTS];
     private static boolean open = false;
     private static int ticks = TICKS_BETWEEN_READS;
@@ -58,14 +58,14 @@ public final class PlotIcons {
         ClientTickEvents.END_CLIENT_TICK.register(PlotIcons::tick);
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Der Platz im Fenster zu einer Zeile (0-4) und Spalte (0-4) des Rasters */
+    /** The slot in the window for a row (0-4) and column (0-4) of the grid */
     static int slotOf(int row, int column) {
         return row * WINDOW_COLUMNS + FIRST_COLUMN + column;
     }
 
-    /** Die Nummer des Plots auf einem Platz des Fensters, oder -1, wenn der Platz nicht zum Raster gehört */
+    /** The number of the plot on a slot of the window, or -1 if the slot does not belong to the grid */
     static int plotOfSlot(int slot) {
         if (slot < 0) return -1;
         int row = slot / WINDOW_COLUMNS;
@@ -73,15 +73,15 @@ public final class PlotIcons {
         return PlotGrid.plotInCell(row, column);
     }
 
-    /** Ist das das Fenster "Configure Plots"? */
+    /** Is this the "Configure Plots" window? */
     static boolean isWindow(String title) {
         return title != null && WINDOW_TITLE.equals(title.trim());
     }
 
     /**
-     * Die Kennungen der Gegenstände, die im Raster des Fensters liegen, je Plot (0 = Scheune); null, wo der Platz leer ist.
+     * The ids of the items lying in the grid of the window, per plot (0 = barn); null where the slot is empty.
      *
-     * @param idAtSlot die Kennung des Gegenstands auf einem Platz des Fensters, oder null, wenn er leer ist
+     * @param idAtSlot the id of the item on a slot of the window, or null if it is empty
      */
     static String[] idsFrom(IntFunction<String> idAtSlot) {
         String[] ids = new String[PLOTS];
@@ -94,7 +94,7 @@ public final class PlotIcons {
         return ids;
     }
 
-    /** Wie viele Plots in {@code ids} ein Symbol haben */
+    /** How many plots in {@code ids} have an icon */
     static int filled(String[] ids) {
         int n = 0;
         for (String id : ids) {
@@ -104,9 +104,9 @@ public final class PlotIcons {
     }
 
     /**
-     * Rein: Die gelesenen Kennungen in die gespeicherten schreiben. Was nicht gelesen wurde (leerer Platz), lässt den gespeicherten Wert stehen.
+     * Pure: write the read ids into the stored ones. What was not read (empty slot) leaves the stored value in place.
      *
-     * @return ob sich ein gespeicherter Wert geändert hat (dann ist zu speichern)
+     * @return whether a stored value has changed (then it needs to be saved)
      */
     static boolean merge(String[] stored, String[] read) {
         boolean changed = false;
@@ -119,12 +119,12 @@ public final class PlotIcons {
         return changed;
     }
 
-    // ------------------------------------------------------------------ Fragen der Karte
+    // ------------------------------------------------------------------ Queries of the map
 
     /**
-     * Das Symbol eines Plots: der ganze Stapel dieser Sitzung, sonst - nach einem Neustart - ein Stapel nach der gespeicherten Kennung; null, wenn keines bekannt ist.
+     * The icon of a plot: the whole stack of this session, otherwise - after a restart - a stack from the stored id; null if none is known.
      *
-     * @param plot die Nummer des Plots, 0 für die Scheune
+     * @param plot the number of the plot, 0 for the barn
      */
     public static ItemStack of(int plot) {
         if (plot < 0 || plot >= PLOTS) return null;
@@ -141,7 +141,7 @@ public final class PlotIcons {
         return made;
     }
 
-    /** Ist für irgendeinen Plot ein Symbol bekannt? Sonst zeigt die Karte Nummern und sagt, wie man die Symbole holt */
+    /** Is an icon known for any plot? Otherwise the map shows numbers and says how to get the icons */
     public static boolean anyKnown() {
         for (int plot = 0; plot < PLOTS; plot++) {
             if (of(plot) != null) return true;
@@ -149,7 +149,7 @@ public final class PlotIcons {
         return false;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.gardenPlots() || client.player == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> screen)

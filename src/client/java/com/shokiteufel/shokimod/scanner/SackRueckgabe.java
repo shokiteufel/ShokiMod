@@ -4,26 +4,26 @@ import com.shokiteufel.shokimod.paket.kern.Kern;
 import java.util.ArrayList;
 
 /**
- * Was man aus dem Sack nimmt und wieder hineinlegt, ist nie ein Fund.
+ * What you take out of the sack and put back in is never a find.
  *
- * <p>Die Sack-Meldung fasst eine Spanne zusammen ("Last 5s") und kommt erst an ihrem Ende. Beginnt die Spanne mit dem Zurücklegen, ist der
- * Abgang aus dem Inventar bei der Meldung schon so alt wie ihr Fenster oder knapp älter, und der Abgleich gegen die Abgänge greift nicht
- * (Schiggy 09.11., 19:37: 13 Lotus Gold geholt, auf die Meldung der Entnahme gewartet, wieder eingelegt: gebucht als Fund). Zwei Dinge fangen das:
+ * <p>The sack message summarizes a span ("Last 5s") and only arrives at its end. If the span begins with putting back, the
+ * outflow from the inventory is, at the time of the message, already as old as its window or slightly older, and the matching against the outflows does not take hold
+ * (Schiggy 09.11., 19:37: fetched 13 Lotus Gold, waited for the message of the withdrawal, put them back: booked as a find). Two things catch this:
  *
  * <ul>
- *   <li>Ein Spielraum von {@link #ABGANG_SPIELRAUM_NANOS} auf das Fenster der Meldung (das Fenster ist auf Sekunden genau, ihr Zeitpunkt streut).</li>
- *   <li>Das Konto der Entnahmen: Was der Sack kürzlich als herausgenommen gemeldet hat ("Removed items"), darf bei einer späteren "+"-Meldung
- *       gegen einen Abgang derselben Ware aus dem Inventar bis {@link #RUECKGABE_FENSTER_NANOS} davor verrechnet werden. Es braucht beides,
- *       die Entnahme <b>und</b> den Abgang: Wer nur Beute in den Sack bekommt, ohne dass etwas das Inventar verlässt, verliert nichts.</li>
+ *   <li>A margin of {@link #ABGANG_SPIELRAUM_NANOS} on the message's window (the window is accurate to seconds, its point in time varies).</li>
+ *   <li>The account of withdrawals: what the sack has recently reported as taken out ("Removed items") may, on a later "+" message,
+ *       be offset against an outflow of the same item from the inventory up to {@link #RUECKGABE_FENSTER_NANOS} before it. It takes both,
+ *       the withdrawal <b>and</b> the outflow: whoever only gets loot into the sack without anything leaving the inventory loses nothing.</li>
  * </ul>
  */
 final class SackRueckgabe {
 
-    /** Zugabe zum Fenster der Sack-Meldung beim Abgleich gegen die Abgänge aus dem Inventar */
+    /** Addition to the window of the sack message when matching against the outflows from the inventory */
     static final long ABGANG_SPIELRAUM_NANOS = 3_000_000_000L;
-    /** So lange gilt eine gemeldete Entnahme als Grundlage für eine Rückgabe */
+    /** This long a reported withdrawal counts as the basis for a return */
     static final long ENTNOMMEN_LEBEN_NANOS = 600_000_000_000L;
-    /** So weit darf der Abgang der Rückgabe vor der Meldung liegen, wenn die Ware zuvor aus dem Sack genommen wurde */
+    /** This far the outflow of the return may lie before the message if the goods were previously taken out of the sack */
     static final long RUECKGABE_FENSTER_NANOS = 30_000_000_000L;
 
     private static final int MAX_POSTEN = 128;
@@ -42,7 +42,7 @@ final class SackRueckgabe {
 
     private final ArrayList<Posten> entnommen = new ArrayList<>();
 
-    /** Der Sack hat gemeldet, dass {@code menge} dieser Ware herausgenommen wurde (Zeile unter "Removed items"). */
+    /** The sack has reported that {@code menge} of this item was taken out (line under "Removed items"). */
     void entnommen(String id, int menge, long nanos) {
         if (id == null || menge <= 0) {
             return;
@@ -54,7 +54,7 @@ final class SackRueckgabe {
         entnommen.add(new Posten(id, menge, nanos));
     }
 
-    /** Wie viel dieser Ware der Sack kürzlich als herausgenommen gemeldet hat und noch nicht zurückgerechnet ist */
+    /** How much of this item the sack has recently reported as taken out and has not yet been offset */
     int entnommenOffen(String id, long nanos) {
         int summe = 0;
         for (Posten p : entnommen) {
@@ -66,10 +66,10 @@ final class SackRueckgabe {
     }
 
     /**
-     * Rechnet eine "+"-Meldung ({@code rest} Stück) gegen Waren auf, die zuvor aus dem Sack genommen wurden und jetzt wieder aus dem Inventar
-     * verschwunden sind. Nur so viel, wie die Entnahmen hergeben, und nur gegen Abgänge der letzten {@link #RUECKGABE_FENSTER_NANOS}.
+     * Offsets a "+" message ({@code rest} units) against goods that were previously taken out of the sack and have now disappeared from the
+     * inventory again. Only as much as the withdrawals provide, and only against outflows of the last {@link #RUECKGABE_FENSTER_NANOS}.
      *
-     * @return was übrig bleibt, also was als Fund gilt
+     * @return what is left over, that is, what counts as a find
      */
     int verrechnen(Kern kern, String id, int rest, long nanos) {
         if (kern == null || rest <= 0) {

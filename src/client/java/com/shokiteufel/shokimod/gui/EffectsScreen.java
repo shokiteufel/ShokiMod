@@ -17,15 +17,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die gemerkten Effekte, einer je Zeile: Name, Restzeit, und je Effekt ob er im Kasten steht
- * und ob er Alarm gibt. Gemerkt wird, sobald man /effects öffnet.
+ * The remembered effects, one per line: name, remaining time, and for each effect whether it is shown in the box
+ * and whether it raises an alert. They are remembered as soon as you open /effects.
  *
- * Rechts neben Hide steht "Map": auf welchen Maps der Effekt im Kasten erscheint (derselbe Wähler wie
- * "Areas" im HUD-Editor; ohne Auswahl auf jeder). Das betrifft nur den Kasten, nicht den Alarm.
+ * To the right of Hide is "Map": on which maps the effect appears in the box (the same picker as
+ * "Areas" in the HUD editor; with nothing selected, on every one). This only affects the box, not the alert.
  *
- * Was nicht gebraucht wird, kann versteckt werden: Ein versteckter Effekt steht nicht mehr in der
- * Liste, im Kasten und gibt keinen Alarm - und er kommt nicht zurück, wenn /effects ihn das
- * nächste Mal zeigt. Unter "Hidden" lassen sich alle wieder holen oder ganz vergessen.
+ * What is not needed can be hidden: A hidden effect is no longer in the
+ * list or in the box and raises no alert - and it does not come back when /effects shows it the
+ * next time. Under "Hidden" all of them can be brought back or forgotten entirely.
  */
 public class EffectsScreen extends Screen {
 
@@ -34,48 +34,48 @@ public class EffectsScreen extends Screen {
     private static final int TIME_WIDTH = 74;
     private static final int TOGGLE_WIDTH = 62;
     private static final int HIDE_WIDTH = 36;
-    /** Der Map-Knopf rechts neben Hide: die Gebiete, in denen der Effekt im Kasten stehen darf */
+    /** The Map button to the right of Hide: the areas in which the effect may appear in the box */
     private static final int MAP_WIDTH = 46;
     /**
-     * Zeit, Haken und Map-Knopf, wenn der Platz nicht für die breite Fassung reicht. Zusammen mit Hide und den Lücken sind das
-     * 250 Pixel - genau so viel wie die Zeilen vor dem Map-Knopf brauchten: Wo die Liste vorher passte, passt sie weiter.
+     * Time, checkboxes and Map button when there is not enough room for the wide version. Together with Hide and the gaps this is
+     * 250 pixels - exactly as much as the lines needed before the Map button: Where the list fitted before, it still fits.
      */
     private static final int TIME_WIDTH_TIGHT = 50;
     private static final int TOGGLE_WIDTH_TIGHT = 54;
     private static final int MAP_WIDTH_TIGHT = 36;
-    /** Was rechts vom Namen steht, in der breiten Fassung: Zeit, zwei Haken, Hide, Map und die Lücken dazwischen (8 + 8 + 4) */
+    /** What is to the right of the name, in the wide version: time, two checkboxes, Hide, Map and the gaps between them (8 + 8 + 4) */
     private static final int REST_WIDE = TIME_WIDTH + 2 * TOGGLE_WIDTH + HIDE_WIDTH + MAP_WIDTH + 20;
-    /** So schmal darf die Namensspalte in der breiten Fassung werden; reicht der Platz dafür nicht, rückt der Rest enger zusammen */
+    /** How narrow the name column may get in the wide version; if there is not enough room for that, the rest moves closer together */
     private static final int NAME_MIN = 96;
-    /** Die Reiter sitzen unter der Überschrift, die Liste darunter */
+    /** The tabs sit below the heading, the list below them */
     private static final int TAB_Y = 46;
     private static final int TAB_WIDTH = 84;
     private static final int LIST_TOP = 70;
-    /** Unten bleiben zwei Knopfleisten frei: Auswahl und Seiten, darunter die Schalter */
+    /** Two button bars are kept free at the bottom: selection and pages, below them the switches */
     private static final int BOTTOM_SPACE = 84;
     private static final int GRID_WIDTH = NAME_WIDTH + REST_WIDE;
-    /** Links neben der Liste: die Voreinstellungen, ein Knopf je Platz */
+    /** To the left of the list: the presets, one button per slot */
     private static final int PRESET_X = 6;
     private static final int PRESET_WIDTH = 80;
     private static final int PRESET_WIDTH_NARROW = 62;
     private static final int PRESET_GAP = 12;
-    /** Schmaler als das (in GUI-Pixeln) rückt alles enger zusammen */
+    /** Narrower than this (in GUI pixels) everything moves closer together */
     private static final int NARROW_BELOW = 480;
     private static final int PRESET_TOP = 84;
     private static final int PRESET_STEP = 20;
 
     private final Screen parent;
     private static int page = 0;
-    /** Zeigt die Liste die versteckten Effekte statt der gemerkten? */
+    /** Does the list show the hidden effects instead of the remembered ones? */
     private static boolean showHidden = false;
-    /** Welcher Reiter gilt - überdauert das Schließen, wer bei den Mixins war, will dort weitermachen */
+    /** Which tab applies - survives closing, whoever was at the mixins wants to continue there */
     private static EffectsTracker.Tab tab = EffectsTracker.Tab.ALL;
 
     public EffectsScreen(Screen parent) {
         super(Component.literal("Effects"));
         this.parent = parent;
         showHidden = false;
-        // Die bekannten Mixins stehen im Reiter, bevor man sie getrunken hat
+        // The known mixins are listed in the tab before you have drunk them
         EffectsTracker.seedCatalogue();
     }
 
@@ -87,14 +87,14 @@ public class EffectsScreen extends Screen {
         return narrow() ? PRESET_WIDTH_NARROW : PRESET_WIDTH;
     }
 
-    /** Wo die Liste beginnt: in der Mitte, aber nie unter der Spalte der Voreinstellungen */
+    /** Where the list begins: in the middle, but never under the column of presets */
     private int left() {
         return Math.max(width / 2 - GRID_WIDTH / 2, PRESET_X + presetWidth() + (narrow() ? 8 : PRESET_GAP));
     }
 
     /**
-     * Reicht der Platz nicht für die breite Fassung mit dem Namen in voller Breite? Dann rückt der Rest enger zusammen:
-     * Zeit, die beiden Haken und der Map-Knopf werden schmaler, Hide bleibt.
+     * Is there not enough room for the wide version with the name at full width? Then the rest moves closer together:
+     * time, the two checkboxes and the Map button get narrower, Hide stays.
      */
     private boolean tight() {
         return narrow() || width - left() - 6 - REST_WIDE < NAME_MIN;
@@ -112,12 +112,12 @@ public class EffectsScreen extends Screen {
         return tight() ? MAP_WIDTH_TIGHT : MAP_WIDTH;
     }
 
-    /** Was rechts vom Namen steht, samt den Lücken: Zeit, zwei Haken, Hide, Map */
+    /** What is to the right of the name, including the gaps: time, two checkboxes, Hide, Map */
     private int restWidth() {
         return timeWidth() + 2 * toggleWidth() + HIDE_WIDTH + mapWidth() + 20;
     }
 
-    /** Die Spalte mit den Namen gibt nach, wenn das Fenster zu schmal für die ganze Liste ist - der Rest bleibt, wie er ist */
+    /** The column with the names gives way when the window is too narrow for the whole list - the rest stays as it is */
     private int nameWidth() {
         return Math.clamp(width - left() - (narrow() ? 4 : 6) - restWidth(), narrow() ? 70 : NAME_MIN, NAME_WIDTH);
     }
@@ -135,18 +135,18 @@ public class EffectsScreen extends Screen {
     }
 
     /**
-     * Eine Zeile der Liste: entweder die Überschrift einer Gruppe oder ein Effekt - samt den Texten, die das Bild zeichnet (gekürzter Name,
-     * Restzeit mit Farbe). Die Texte werden mit der Zeile gebaut, nicht in jedem Bild.
+     * One line of the list: either the heading of a group or an effect - together with the texts the frame draws (shortened name,
+     * remaining time with color). The texts are built with the line, not in every frame.
      */
     private static final class Row {
         private final String header;
         private final EffectEntry entry;
-        /** Der Name, auf die Spaltenbreite gekürzt (nur bei Effekten) */
+        /** The name, shortened to the column width (only for effects) */
         String name = "";
-        /** Die Restzeit als Text und ihre Farbe */
+        /** The remaining time as text and its color */
         String time = "";
         int timeColour = 0xFFAAAAAA;
-        /** Zu welcher Sekunde der Restzeit {@link #time} gehört; Long.MIN_VALUE: noch nicht gebaut */
+        /** Which second of the remaining time {@link #time} belongs to; Long.MIN_VALUE: not built yet */
         private long timeKey = Long.MIN_VALUE;
 
         Row(String header, EffectEntry entry) {
@@ -163,9 +163,9 @@ public class EffectsScreen extends Screen {
         }
 
         /**
-         * Die Restzeit als Text, neu gebaut nur, wenn sich ihre Sekunde ändert (oder der Effekt ausgeht) - nicht in jedem Bild. Dieselbe
-         * Rechnung wie {@code EffectsTracker.remaining}: ohne Ende "?", ab 0 "off", sonst die Restzeit; ohne den Long, den remaining
-         * je Bild neu verpackte.
+         * The remaining time as text, rebuilt only when its second changes (or the effect runs out) - not in every frame. The same
+         * calculation as {@code EffectsTracker.remaining}: without an end "?", from 0 on "off", otherwise the remaining time; without the Long that remaining
+         * boxed anew every frame.
          */
         void timeUpdate(long now) {
             long rest = entry.expiry - now;
@@ -189,23 +189,23 @@ public class EffectsScreen extends Screen {
         return showHidden ? EffectsTracker.hiddenEntries() : EffectsTracker.entries();
     }
 
-    // Die Seiten der Liste, einmal gebaut und gehalten. Neu gebaut bei jedem init() (Knopf, Reiter, Größenänderung - jede Eingabe der Liste
-    // läuft über rebuild()), bei geänderter Zahl der gemerkten Effekte oder Zeilen je Seite und sonst spätestens nach einer Sekunde: Der
-    // Tracker liest im Hintergrund /effects und die Tab-Liste und kann einem Mixin im Lauf den echten Namen geben (Sortierung, Name).
+    // The pages of the list, built once and kept. Rebuilt on every init() (button, tab, resize - every input of the list
+    // goes through rebuild()), when the number of remembered effects or lines per page changes, and otherwise at the latest after one second: The
+    // tracker reads /effects and the tab list in the background and can give a mixin its real name while running (sorting, name).
     private List<List<Row>> pagesCache;
     private int pagesListSize = -1;
     private int pagesPer = -1;
     private long pagesAt;
     private static final long PAGES_MILLIS = 1_000L;
-    /** Wie viele Effekte der gewählte Reiter zeigt (statt EffectsTracker.count in jedem Bild) - gezählt zusammen mit den Seiten */
+    /** How many effects the chosen tab shows (instead of EffectsTracker.count in every frame) - counted together with the pages */
     private int pagesEntries;
-    /** Was bei leerer Liste steht - gewählt zusammen mit den Seiten */
+    /** What is shown when the list is empty - chosen together with the pages */
     private String emptyText = "";
 
     /**
-     * Die Seiten der Liste. "All" zeigt zwei Gruppen (ohne God Potion, God Potion), jede mit ihrer Überschrift; die anderen Reiter
-     * zeigen eine Art (Mixins, der Rest, God Potion). Eine Überschrift steht nie als letzte Zeile einer Seite, und eine Gruppe, die auf der
-     * nächsten Seite weitergeht, bekommt dort ihre Überschrift noch einmal.
+     * The pages of the list. "All" shows two groups (without God Potion, God Potion), each with its heading; the other tabs
+     * show one kind (mixins, the rest, God Potion). A heading is never the last line of a page, and a group that continues on the
+     * next page gets its heading there once more.
      */
     private List<List<Row>> pages() {
         long now = System.currentTimeMillis();
@@ -244,7 +244,7 @@ public class EffectsScreen extends Screen {
         }
         if (!page.isEmpty() || pages.isEmpty()) pages.add(page);
 
-        // Der Satz bei leerer Liste: nur dann gebraucht, und nur hier gewählt statt in jedem Bild
+        // The sentence for an empty list: only needed then, and only chosen here instead of in every frame
         String empty = "";
         if (entries == 0) {
             empty = showHidden ? "Nothing hidden"
@@ -275,14 +275,14 @@ public class EffectsScreen extends Screen {
         return button;
     }
 
-    /** Die Auswahl der Maps eines Effekts: derselbe Wähler wie "Areas" im HUD-Editor, gespeichert wird bei jedem Klick */
+    /** The selection of an effect's maps: the same picker as "Areas" in the HUD editor, saved on every click */
     private void openMaps(EffectEntry e) {
         if (minecraft == null) return;
         minecraft.setScreenAndShow(new AreaPickerScreen(this, "Map: " + e.name, EffectsTracker.areasOf(e),
                 "Nothing selected - the effect shows on every map", ModConfig.INSTANCE::saveNow));
     }
 
-    /** Was der Map-Knopf sagt: wo der Effekt steht, und dass nur der Kasten gemeint ist, nicht der Alarm */
+    /** What the Map button says: where the effect is shown, and that only the box is meant, not the alert */
     private static String mapTip(List<String> maps) {
         String where;
         if (maps.isEmpty()) {
@@ -297,14 +297,14 @@ public class EffectsScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau heißt: Knopf, Reiter oder Größe haben sich geändert - die Seiten neu bauen lassen
+        // Every rebuild means: button, tab or size has changed - have the pages rebuilt
         pagesCache = null;
         List<List<Row>> pages = pages();
         page = Math.clamp(page, 0, pages.size() - 1);
         List<Row> rows = pages.get(page);
         int left = left();
 
-        // Die Reiter: derselbe Knopf, der gerade gilt, ist abgeschaltet; die Zahl sagt, wie viele Effekte darin stehen
+        // The tabs: the button that currently applies is disabled; the number says how many effects are in it
         int tabX = left;
         for (EffectsTracker.Tab eintrag : EffectsTracker.Tab.values()) {
             Button knopf = Button.builder(
@@ -321,7 +321,7 @@ public class EffectsScreen extends Screen {
 
         for (int i = 0; i < rows.size(); i++) {
             EffectEntry e = rows.get(i).entry();
-            // Eine Überschrift hat keine Knöpfe
+            // A heading has no buttons
             if (e == null) continue;
             int y = LIST_TOP + i * ROW_HEIGHT;
             int x = left + nameWidth() + timeWidth() + 8;
@@ -365,7 +365,7 @@ public class EffectsScreen extends Screen {
                     }).bounds(hideX, y, HIDE_WIDTH, 20).build(),
                     "Hides the effect: no list entry, no panel row, no alert - and it stays hidden when /effects lists it again."));
 
-            // Auf welchen Maps der Effekt im Kasten steht - derselbe Wähler wie "Areas" im HUD-Editor
+            // On which maps the effect is shown in the box - the same picker as "Areas" in the HUD editor
             List<String> maps = EffectsTracker.areasOf(e);
             addRenderableWidget(withTip(Button.builder(
                     Component.literal(maps.isEmpty() ? "Map" : "Map " + maps.size())
@@ -374,7 +374,7 @@ public class EffectsScreen extends Screen {
                     mapTip(maps)));
         }
 
-        // Auswahl: wegräumen, was nicht gebraucht wird, und die versteckten ansehen
+        // Selection: clear away what is not needed, and look at the hidden ones
         int barY = height - 52;
         if (showHidden) {
             addRenderableWidget(Button.builder(Component.literal("◀ Back to the list"), button -> {
@@ -411,7 +411,7 @@ public class EffectsScreen extends Screen {
             }).bounds(left + gridWidth() - 20, barY, 20, 20).build());
         }
 
-        // Die Schalter unten: Open /effects, Enabled, Show panel, Sound - rechts Done; die Breiten richten sich nach dem Platz (EffectsBar)
+        // The switches at the bottom: Open /effects, Enabled, Show panel, Sound - Done on the right; the widths depend on the space (EffectsBar)
         int gap = EffectsBar.gap(narrow());
         int[] barWidths = EffectsBar.widths(gridWidth(), narrow());
         int openW = barWidths[EffectsBar.OPEN];
@@ -419,7 +419,7 @@ public class EffectsScreen extends Screen {
         int panelW = barWidths[EffectsBar.PANEL];
         int soundW = barWidths[EffectsBar.SOUND];
         int doneW = barWidths[EffectsBar.DONE];
-        // Öffnet /effects, damit die Mod es liest - ohne den Befehl selbst zu tippen
+        // Opens /effects so the mod reads it - without typing the command yourself
         addRenderableWidget(Button.builder(Component.literal("Open /effects"), button -> {
             if (minecraft != null && minecraft.getConnection() != null) {
                 minecraft.setScreenAndShow(null);
@@ -436,7 +436,7 @@ public class EffectsScreen extends Screen {
                     rebuild();
                 }).bounds(left + openW + gap, height - 28, enabledW, 20).build());
 
-        // Den Kasten mit den Zeiten an und aus (dieselbe Wahl wie "Show panel" im Menü) - ohne dass man /shoki hud oder das Menü öffnen muss
+        // Turns the box with the times on and off (the same choice as "Show panel" in the menu) - without having to open /shoki hud or the menu
         boolean panelOn = ModConfig.INSTANCE.effects.showHud;
         addRenderableWidget(withTip(Button.builder(
                 Component.literal(EffectsBar.panelLabel(panelW, panelOn)).withStyle(panelOn ? ChatFormatting.GREEN : ChatFormatting.RED),
@@ -447,7 +447,7 @@ public class EffectsScreen extends Screen {
                 }).bounds(left + openW + gap + enabledW + gap, height - 28, panelW, 20).build(),
                 "Shows or hides the panel with the remaining times on screen. Move it with /shoki hud. The panel only shows while Enabled is on."));
 
-        // Der Ton des Alarms: eine eigene Datei aus config/shokimod/sounds, leer heißt stumm
+        // The alert sound: your own file from config/shokimod/sounds, empty means silent
         boolean hasSound = ModConfig.INSTANCE.effects.sound != null && !ModConfig.INSTANCE.effects.sound.isBlank();
         addRenderableWidget(Button.builder(
                 Component.literal(hasSound ? "Sound ♪" : "Sound").withStyle(
@@ -468,14 +468,14 @@ public class EffectsScreen extends Screen {
     }
 
     /**
-     * Die Voreinstellungen: ein Knopf je Platz (fünf von Anfang an, mit "+ New" bis acht), darüber der Name des gewählten. Wer einen anderen
-     * Platz wählt, sichert den bisherigen und bekommt dessen Haken - so stehen für Farming andere Effekte im Kasten als für Mining.
+     * The presets: one button per slot (five from the start, up to eight with "+ New"), above them the name of the chosen one. Choosing another
+     * slot saves the previous one and gets that slot's checkboxes - so for farming the box shows different effects than for mining.
      */
     private void addPresetColumn() {
         java.util.List<ModConfig.EffectPreset> slots = EffectsTracker.presets();
         int active = EffectsTracker.activePreset();
 
-        // Der Name des gewählten Platzes: tippen ändert ihn, gespeichert wird beim Schließen
+        // The name of the chosen slot: typing changes it, it is saved on closing
         EditBox nameBox = new EditBox(font, PRESET_X, PRESET_TOP - 22, presetWidth(), 16, Component.literal("Preset name"));
         nameBox.setMaxLength(EffectsTracker.PRESET_NAME_MAX);
         nameBox.setValue(slots.get(active).name);
@@ -512,7 +512,7 @@ public class EffectsScreen extends Screen {
 
     @Override
     public void onClose() {
-        // Name und Haken des gewählten Platzes bleiben stehen
+        // Name and checkboxes of the chosen slot stay as they are
         EffectsTracker.captureActive();
         if (minecraft != null) minecraft.setScreenAndShow(parent);
     }
@@ -522,7 +522,7 @@ public class EffectsScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int centerX = width / 2;
         graphics.text(font, "Presets", PRESET_X + 2, PRESET_TOP - 36, 0xFFFFAA00, false);
-        // Feste Texte: je Zeichenkette einmal gebaut und geteilt, nicht in jedem Bild
+        // Fixed texts: built once per string and shared, not in every frame
         graphics.centeredText(font, FensterText.gold(showHidden ? "Effects - hidden" : "Effects"), centerX, 14, 0xFFFFAA00);
         graphics.centeredText(font, FensterText.dunkelgrau(showHidden
                         ? "Hidden effects stay out of the list, the panel and the alerts"
@@ -533,7 +533,7 @@ public class EffectsScreen extends Screen {
                     centerX, 38, 0xFFFF5555);
         }
 
-        // Die gehaltenen Seiten (neu gebaut nur bei Änderung, siehe pages()); die Zahl der Effekte und der Satz bei leerer Liste kommen mit
+        // The kept pages (rebuilt only on change, see pages()); the number of effects and the sentence for an empty list come with them
         List<List<Row>> pages = pages();
         if (pagesEntries == 0) {
             graphics.centeredText(font, FensterText.grau(emptyText), centerX, LIST_TOP + 20, 0xFFAAAAAA);
@@ -548,12 +548,12 @@ public class EffectsScreen extends Screen {
             Row row = rows.get(i);
             int y = LIST_TOP + i * ROW_HEIGHT + 6;
             if (row.entry() == null) {
-                // Die Überschrift einer Gruppe, mit einem Strich darunter
+                // The heading of a group, with a line under it
                 graphics.text(font, row.header(), left, y, 0xFFFFAA00, false);
                 graphics.fill(left, y + 10, left + gridW, y + 11, 0x66FFAA00);
                 continue;
             }
-            // Name und Restzeit liegen in der Zeile; die Restzeit wird nur neu gebaut, wenn eine Sekunde vergangen ist
+            // Name and remaining time are stored in the line; the remaining time is only rebuilt when a second has passed
             row.timeUpdate(now);
             graphics.text(font, row.name, left + 6, y, 0xFFFFFFFF, false);
             graphics.text(font, row.time, left + nameW + 4, y, row.timeColour, false);

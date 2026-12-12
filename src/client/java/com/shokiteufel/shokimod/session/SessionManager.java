@@ -6,20 +6,20 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 
 /**
- * Beginn und Ende eines Safari-Laufs, und die Weiterleitung der Chatzeilen.
+ * Start and end of a Safari run, and the forwarding of chat lines.
  *
- * Ein Lauf beginnt beim Betreten der Safari, nachdem man länger weg war - so zählt
- * ein kurzer Ausflug zum Händler nicht als neuer Lauf. Er endet, wenn man weg ist
- * und längere Zeit nichts mehr passiert ist; sonst würde eine Pause am Rand des
- * Gebiets den Lauf abschneiden.
+ * A run starts when you enter the Safari after having been away for a while - so
+ * a short trip to the merchant does not count as a new run. It ends when you are away
+ * and nothing has happened for a longer time; otherwise a break at the edge of the
+ * area would cut the run off.
  */
 public final class SessionManager {
 
-    /** So lange muss man weg gewesen sein, damit die Rückkehr einen neuen Lauf startet */
+    /** How long you must have been away for the return to start a new run */
     private static final int AWAY_TICKS_FOR_NEW_RUN = 100;
-    /** So lange muss man weg sein, bevor ein Lauf überhaupt enden darf */
+    /** How long you must be away before a run may end at all */
     private static final int AWAY_TICKS_BEFORE_END = 40;
-    /** Und so lange muss dabei Ruhe geherrscht haben */
+    /** And how long it must have been quiet during that time */
     private static final long QUIET_MILLIS_BEFORE_END = 60_000L;
 
     private static SafariSession current = null;
@@ -39,7 +39,7 @@ public final class SessionManager {
         return current;
     }
 
-    /** Der laufende Lauf, sonst der letzte - für die Anzeige nach dem Verlassen */
+    /** The current run, otherwise the last one - for the display after leaving */
     public static SafariSession currentOrLast() {
         return current != null ? current : last;
     }
@@ -89,7 +89,7 @@ public final class SessionManager {
         current = null;
     }
 
-    /** Wird beim Weltwechsel gerufen: der Lauf gehört zur verlassenen Welt */
+    /** Called on a world change: the run belongs to the world being left */
     public static void onWorldChange() {
         endSession();
         ticksAway = AWAY_TICKS_FOR_NEW_RUN;
@@ -97,13 +97,13 @@ public final class SessionManager {
     }
 
     /**
-     * @param formatted die Zeile mit Farbcodes, wie sie im Chat steht
+     * @param formatted the line with colour codes, as it appears in chat
      */
     public static void onChatMessage(String formatted) {
         if (!ModConfig.INSTANCE.safari.trackRuns) return;
 
         String text = ChatParser.clean(formatted);
-        // Von Spielern getippte Zeilen dürfen nichts auslösen
+        // Lines typed by players must not trigger anything
         if (ChatParser.playerSaid(text)) return;
 
         ChatParser.Event event = ChatParser.parse(text, selfName());

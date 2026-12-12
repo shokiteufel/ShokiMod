@@ -7,31 +7,31 @@ import com.shokiteufel.shokimod.gui.HudEditorScreen;
 import net.minecraft.client.Minecraft;
 
 /**
- * Der Kasten zu Chat > Current Chat Display: "Chat: Party (3 members)".
+ * The panel for Chat > Current Chat Display: "Chat: Party (3 members)".
  *
- * Herkunft der Idee: SkyHanni ("Current Chat Display"). Er steht in SkyBlock bei offenem Chat und zwei Sekunden danach, sobald die Mod gelesen hat, in welchem
- * Chat man ist; im HUD-Editor ({@code /shoki hud}) immer, mit einem Beispiel, damit er sich setzen lässt.
+ * Origin of the idea: SkyHanni ("Current Chat Display"). It is shown in SkyBlock while the chat is open and two seconds after, as soon as the mod has read which
+ * chat you are in; in the HUD editor ({@code /shoki hud}) always, with an example, so that it can be positioned.
  *
- * <p>Ort: Standard ist wie bei SkyHanni kurz über der Chat-Eingabe ("Current Chat Display Free Position" aus): links am Rand des Chats, mit zwei Punkten Luft über dem
- * Eingabefeld. Das Feld des Spiels beginnt {@value #INPUT_HEIGHT} Punkte über dem unteren Rand des Bildschirms; die Rechnung hängt also an der Höhe des Bildschirms
- * (in Spielpunkten), nicht an einem festen Bruchteil - der wäre bei jeder Auflösung und Skalierung ein anderer Ort. Mit "Free Position" an gilt die Lage des Kastens
- * aus dem HUD-Editor. (Die Einstellung heißt so herum, weil jeder Schalter dieser Gruppe von Haus aus aus ist.)
+ * <p>Location: the default is, as with SkyHanni, just above the chat input ("Current Chat Display Free Position" off): on the left at the edge of the chat, with two pixels of space above the
+ * input field. The game's field begins {@value #INPUT_HEIGHT} pixels above the bottom edge of the screen; so the calculation depends on the height of the screen
+ * (in game pixels), not on a fixed fraction - that would be a different place at every resolution and scaling. With "Free Position" on, the panel's position
+ * from the HUD editor applies. (The setting is named this way round because every switch of this group is off by default.)
  */
 public final class CurrentChatHud {
 
     static final String SAMPLE = "§aChat: §eAll";
 
-    /** Das Eingabefeld des Chats beginnt so weit über dem unteren Rand des Bildschirms ({@code height - 14}, wie in {@code ChatScreen}) */
+    /** The chat's input field begins this far above the bottom edge of the screen ({@code height - 14}, as in {@code ChatScreen}) */
     static final int INPUT_HEIGHT = 14;
-    /** Luft zwischen dem Kasten und dem Eingabefeld */
+    /** Space between the panel and the input field */
     static final int GAP = 2;
-    /** Der linke Rand des Chats: Der Text der Chatzeilen beginnt bei vier Punkten */
+    /** The left edge of the chat: the text of the chat lines starts at four pixels */
     static final int LEFT_EDGE = 4;
 
     private CurrentChatHud() {
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? */
+    /** Should the panel be drawn now? */
     public static boolean shownNow() {
         if (!ModConfig.INSTANCE.chatTab.currentChatDisplay) return false;
         return HudEditorScreen.isOpen() || CurrentChatDisplay.visibleNow();
@@ -45,11 +45,11 @@ public final class CurrentChatHud {
         return panel;
     }
 
-    // ------------------------------------------------------------------ Ort
+    // ------------------------------------------------------------------ Location
 
     /**
-     * Der linke Rand als Bruchteil der Bildschirmbreite: (Vorgabe) am Rand des Chats, mit "Free Position" aus der Einstellung. Gibt es noch kein Fenster (ein Aufruf vor
-     * dem Start des Spiels, oder ein Test), gilt die Einstellung.
+     * The left edge as a fraction of the screen width: (default) at the edge of the chat, with "Free Position" from the setting. If there is no window yet (a call before
+     * the game has started, or a test), the setting applies.
      */
     public static float x() {
         ModConfig.ChatTabCategory c = ModConfig.INSTANCE.chatTab;
@@ -57,7 +57,7 @@ public final class CurrentChatHud {
         return width > 0 ? anchoredX(width) : c.currentChatHudX;
     }
 
-    /** Der obere Rand als Bruchteil der Bildschirmhöhe: (Vorgabe) so, dass der Kasten auf dem Eingabefeld aufsitzt, mit "Free Position" aus der Einstellung */
+    /** The top edge as a fraction of the screen height: (default) such that the panel sits on top of the input field, with "Free Position" from the setting */
     public static float y() {
         ModConfig.ChatTabCategory c = ModConfig.INSTANCE.chatTab;
         int height = c.currentChatFreePosition ? 0 : guiHeight();
@@ -74,17 +74,17 @@ public final class CurrentChatHud {
         return client == null || client.getWindow() == null ? 0 : client.getWindow().getGuiScaledHeight();
     }
 
-    /** Die Höhe des einzeiligen Kastens auf dem Bildschirm (mit Skalierung), gerundet wie beim Zeichnen */
+    /** The height of the single-line panel on screen (with scaling), rounded as when drawing */
     static int boxHeight(float scale) {
         return Math.round(HudPanel.singleLineHeight() * scale);
     }
 
-    /** Rein: der linke Rand (als Bruchteil), {@link #LEFT_EDGE} Punkte vom Rand */
+    /** Pure: the left edge (as a fraction), {@link #LEFT_EDGE} pixels from the edge */
     static float anchoredX(int guiWidth) {
         return (float) LEFT_EDGE / guiWidth;
     }
 
-    /** Rein: der obere Rand (als Bruchteil) eines Kastens dieser Höhe, der {@link #GAP} Punkte über dem Eingabefeld endet */
+    /** Pure: the top edge (as a fraction) of a panel of this height that ends {@link #GAP} pixels above the input field */
     static float anchoredY(int guiHeight, int boxHeight) {
         return (float) (guiHeight - INPUT_HEIGHT - GAP - boxHeight) / guiHeight;
     }

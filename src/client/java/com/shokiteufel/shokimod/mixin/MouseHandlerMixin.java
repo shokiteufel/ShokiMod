@@ -13,14 +13,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Für "No Cursor Reset" (Reiter Odin): merkt sich, wo der Zeiger stand, als sich das letzte Fenster schloss, und kann ihn dorthin zurückstellen.
+ * For "No Cursor Reset" (tab Odin): remembers where the pointer was when the last window closed, and can put it back there.
  *
- * Odin hängt sich dafür mitten in {@code grabMouse} (an das erste Schreiben von {@code xpos}) und in {@code releaseMouse} (an den
- * Aufruf von {@code getWindow}) - Stellen, die sich mit jeder Umformung der Methoden verschieben. Hier stehen die Einsprünge an
- * den Rändern der Methoden: am Anfang von {@code grabMouse} (die Maus wird gleich gegriffen, wenn das Fenster aktiv ist und sie noch
- * nicht gegriffen war - dann steht der Zeiger noch dort, wo der Spieler ihn zuletzt hatte) und am Anfang und Ende von
- * {@code releaseMouse} (war die Maus vorher gegriffen, öffnet sich gerade ein Fenster). Alle mit {@code require = 0}, und die Datei
- * steht in der nicht zwingenden Mixin-Konfiguration: Passt eine Methode nicht, fehlt nur diese Funktion.
+ * For this, Odin hooks into the middle of {@code grabMouse} (at the first write of {@code xpos}) and into {@code releaseMouse} (at the
+ * call of {@code getWindow}) - spots that shift with every reshaping of the methods. Here the injections are at
+ * the edges of the methods: at the start of {@code grabMouse} (the mouse is about to be grabbed if the window is active and it was
+ * not grabbed yet - then the pointer is still where the player last had it) and at the start and end of
+ * {@code releaseMouse} (if the mouse was grabbed before, a window is just opening). All with {@code require = 0}, and the file
+ * is in the non-required mixin configuration: if a method does not match, only this feature is missing.
  */
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin implements NoCursorReset.Restorer {
@@ -60,7 +60,7 @@ public abstract class MouseHandlerMixin implements NoCursorReset.Restorer {
     public void shokimod$restoreCursor(double x, double y) {
         this.xpos = x;
         this.ypos = y;
-        // 26.3 hat kein GLFW mehr (SDL): Den Zeiger setzt dort dieselbe Methode, die das Spiel selbst beim Freigeben der Maus ruft
+        // 26.3 no longer has GLFW (SDL): there the pointer is set by the same method that the game itself calls when releasing the mouse
         InputConstants.releaseMouse(this.minecraft.getWindow(), x, y);
     }
 }

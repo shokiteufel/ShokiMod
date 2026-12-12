@@ -12,31 +12,31 @@ import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Der große Auftritt neben dem Banner: das Stück fliegt auf, Funken steigen.
+ * The big show next to the banner: the item flies up, sparks rise.
  *
- * Zwei Dinge, die das Spiel schon kann und die kein Banner zeichnen kann, weil sie
- * nicht in seinem Kasten stattfinden. Das Stück fliegt groß über den Bildschirm -
- * dieselbe Vorstellung, die der Totem der Unsterblichkeit macht - und um den Spieler
- * steigen Funken auf.
+ * Two things that the game can already do and that no banner can draw, because they
+ * do not take place inside its box. The item flies large across the screen -
+ * the same show that the Totem of Undying puts on - and sparks rise around the
+ * player.
  *
- * Beides gehört zum {@link BannerDesign} und nicht zur Stufe: Wer sein Banner
- * weitergibt, gibt den ganzen Auftritt weiter. Der Ton bleibt bei der Stufe, wo er
- * schon immer stand; zwei Töne aus zwei Quellen lägen sonst übereinander.
+ * Both belong to the {@link BannerDesign} and not to the tier: whoever passes on their
+ * banner passes on the whole show. The sound stays with the tier, where it has
+ * always been; otherwise two sounds from two sources would lie on top of each other.
  *
- * Angeregt von Skyblockers Special Effects (LGPL-3.0, hysky). Übernommen ist die
- * Erkenntnis, welche zwei Spielfunktionen das können - eine Tatsache über
- * Minecraft, kein Code.
+ * Inspired by Skyblocker's Special Effects (LGPL-3.0, hysky). What was adopted is the
+ * insight as to which two game functions can do this - a fact about
+ * Minecraft, not code.
  */
 public final class SpecialEffects {
 
     /**
-     * So dicht dürfen zwei Auftritte nicht aufeinander folgen.
+     * Two shows must not follow each other more closely than this.
      *
-     * Aus einem Beutebündel fallen fünf Sachen im selben Augenblick. Ohne diese
-     * Sperre startete die Flugbahn des Stücks fünfmal neu - zu sehen wäre nur die
-     * letzte gewesen - und fünf Funkenquellen lägen übereinander. Eine knappe
-     * halbe Sekunde reicht: Wer die Banner nacheinander zeigen lässt, hat zwischen
-     * zwei Funden Sekunden, und dort greift sie nie.
+     * Five things drop from a loot bundle at the same moment. Without this
+     * lock the item's flight path would restart five times - only the
+     * last one would have been visible - and five spark sources would lie on top of each other. Just under
+     * half a second is enough: whoever has the banners shown one after another has
+     * seconds between two finds, and there it never takes effect.
      */
     private static final long COOLDOWN_MILLIS = 400L;
 
@@ -46,9 +46,9 @@ public final class SpecialEffects {
     }
 
     /**
-     * Spielt, was das Design will - oder nichts.
+     * Plays what the design wants - or nothing.
      *
-     * @param icon das Stück, das fliegen soll; leer heißt: nur Funken
+     * @param icon the item that should fly; empty means: sparks only
      */
     public static void play(BannerDesign design, ItemStack icon) {
         if (design == null) return;
@@ -76,15 +76,15 @@ public final class SpecialEffects {
     }
 
     /**
-     * Den Funken zum Namen finden.
+     * Find the spark for the name.
      *
-     * Nachgeschlagen statt fest verdrahtet: Das Design trägt nur den Namen mit sich,
-     * damit ein geteiltes Design nichts aus Minecraft in der Zwischenablage hat.
-     * Kennt das Spiel den Namen nicht - eine spätere Fassung räumt auf -, bleibt es
-     * still, statt mit einer Ausnahme mitten im Fund abzubrechen.
+     * Looked up instead of hard-wired: the design only carries the name with it,
+     * so that a shared design has nothing from Minecraft in the clipboard.
+     * If the game does not know the name - a later version cleans things up -, it stays
+     * quiet instead of aborting with an exception in the middle of a find.
      *
-     * Nur die einfachen Arten kommen in Frage. Staub und Blöcke brauchen zusätzlich
-     * eine Farbe oder einen Block; ohne den wären sie nicht zu bauen.
+     * Only the simple types are eligible. Dust and blocks additionally need
+     * a color or a block; without it they could not be built.
      */
     private static ParticleOptions particleFor(BannerDesign.Particles choice) {
         if (choice == null || choice.particle.isEmpty()) return null;

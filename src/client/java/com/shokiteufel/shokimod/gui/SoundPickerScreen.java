@@ -13,11 +13,11 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Auswahl einer eigenen Sounddatei.
+ * Selection of your own sound file.
  *
- * Zeigt den ganzen Ordner auf einmal, statt durchzublättern - ab einer Handvoll
- * Dateien ist das der einzige Weg, der noch übersichtlich bleibt. Ein Klick wählt
- * aus und spielt sofort an, damit man nicht raten muss, welche Datei welche ist.
+ * Shows the whole folder at once instead of cycling through it - from a handful of
+ * files on, that is the only way that still stays clear. A click selects
+ * and plays right away, so that you do not have to guess which file is which.
  */
 public class SoundPickerScreen extends Screen {
 
@@ -27,23 +27,23 @@ public class SoundPickerScreen extends Screen {
     private static final int LIST_TOP = 52;
 
     private final Screen parent;
-    /** Woher der aktuelle Dateiname kommt und wohin die Wahl geht */
+    /** Where the current file name comes from and where the choice goes */
     private final Supplier<String> current;
     private final Consumer<String> apply;
     private final float volume;
     private int page;
 
-    /** So oft wird der Ordner im Hintergrund höchstens neu gelesen, damit eine Datei, die man hineinlegt, in der Zeile oben auftaucht */
+    /** How often at most the folder is reread in the background, so that a file you put in shows up in the line at the top */
     private static final long NEU_LESEN_NANOS = 1_000_000_000L;
     /**
-     * Die Dateien im Sound-Ordner, einmal gelesen und gehalten. availableSounds() öffnet das Verzeichnis, filtert und sortiert bei jedem
-     * Aufruf - und das Fenster fragte es in jedem Bild mehrfach (Seitenzahl, Zähler). Neu gelesen wird bei jedem init() (Neuaufbau, "Rescan")
-     * und danach höchstens einmal je Sekunde, denn der Ordner kann sich von aussen ändern (der Knopf "Open folder" führt dorthin).
+     * The files in the sound folder, read once and kept. availableSounds() opens the directory, filters and sorts on every
+     * call - and the window asked for it several times in every frame (page count, counter). It is reread on every init() (rebuild, "Rescan")
+     * and after that at most once per second, because the folder can change from outside (the "Open folder" button leads there).
      */
     private List<String> dateien = List.of();
     private long dateienGelesen;
     private boolean dateienDa;
-    /** "3 file(s) in ..." - neu gebaut nur, wenn sich die Zahl der Dateien ändert */
+    /** "3 file(s) in ..." - rebuilt only when the number of files changes */
     private final FensterText.Gemerkt anzahl = new FensterText.Gemerkt();
 
     public SoundPickerScreen(Screen parent, Supplier<String> current, Consumer<String> apply,
@@ -55,7 +55,7 @@ public class SoundPickerScreen extends Screen {
         this.volume = volume;
     }
 
-    /** Den Ordner jetzt lesen. Bleibt der Inhalt gleich, bleibt auch dasselbe Listenobjekt, damit sich nichts grundlos neu baut */
+    /** Read the folder now. If the content stays the same, the same list object stays too, so that nothing is rebuilt for no reason */
     private void dateienLesen() {
         List<String> neu = CustomSoundPlayer.availableSounds();
         if (!dateienDa || !neu.equals(dateien)) dateien = neu;
@@ -68,7 +68,7 @@ public class SoundPickerScreen extends Screen {
         return dateien;
     }
 
-    /** Der Zähler oben: gebaut nur, wenn sich die Zahl der Dateien ändert */
+    /** The counter at the top: built only when the number of files changes */
     private void texteAktualisieren(int count) {
         if (!anzahl.gilt(count)) {
             anzahl.setze(count, Component.literal(count + " file(s) in config/shokimod/sounds  ·  wav, mp3, ogg")
@@ -90,7 +90,7 @@ public class SoundPickerScreen extends Screen {
 
     @Override
     protected void init() {
-        // Jeder Neuaufbau - auch "Rescan" - liest den Ordner neu
+        // Every rebuild - also "Rescan" - rereads the folder
         dateienLesen();
         page = Math.min(page, pageCount() - 1);
 
@@ -160,7 +160,7 @@ public class SoundPickerScreen extends Screen {
         int centerX = width / 2;
         graphics.centeredText(font, this.title, centerX, 14, 0xFFFFFFFF);
 
-        // Die Dateiliste und der Zähler liegen fertig vor (der Ordner wird nicht in jedem Bild gelesen); feste Texte kommen aus dem Zwischenspeicher
+        // The file list and the counter are ready (the folder is not read in every frame); fixed texts come from the cache
         int count = soundDateien().size();
         texteAktualisieren(count);
         graphics.centeredText(font, anzahl.component(), centerX, 28, 0xFF808080);

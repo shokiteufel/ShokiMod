@@ -9,39 +9,39 @@ import net.minecraft.client.Minecraft;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 /**
- * Der gemerkte Stand des laufenden Contests.
+ * The remembered state of the running Contest.
  *
- * Die Tab-Liste führt den Contest nur dort, wo er stattfindet - anderswo fällt sie
- * weg und mit ihr die Zahlen. Gemerkt wird deshalb der zuletzt gesehene Stand, und
- * zwar in der Config: so überlebt er auch einen Neustart mitten im Contest.
+ * The tab list shows the Contest only where it takes place - elsewhere it disappears
+ * and the numbers with it. So the last seen state is remembered, namely
+ * in the config: this way it also survives a restart in the middle of a Contest.
  *
- * Zurückgesetzt wird beim Tageswechsel, denn dann fängt der Contest von vorn an.
+ * It is reset at the change of day, because then the Contest starts over.
  */
 public final class ContestState {
 
-    /** So lange vor Schluss wird gewarnt */
+    /** This long before the end a warning is given */
     private static final long WARN_SECONDS = 60;
-    /** Die halbe Minute Pause zwischen zwei Contests */
+    /** The half-minute break between two Contests */
     private static final long PAUSE_SECONDS = 30;
-    /** Ein SkyBlock-Tag in echten Millisekunden */
+    /** A SkyBlock day in real milliseconds */
     private static final long DAY_MILLIS = 20 * 60 * 1000L;
     /**
-     * Ab dieser Abweichung wird der Endzeitpunkt nachgezogen.
+     * From this deviation on the end time is adjusted.
      *
-     * Die SkyBlock-Uhr springt in Stufen von 8,3 Sekunden, die eigene Rechnung weicht
-     * dadurch um bis zu einer Sekunde ab. Wer bei jeder Abweichung nachzieht, lässt die
-     * Anzeige auf die grobe Quelle einrasten - sichtbar als Sprung um ein, zwei Sekunden.
-     * Nachgezogen wird deshalb nur, wenn die Abweichung größer ist als das Rauschen.
+     * The SkyBlock clock jumps in steps of 8.3 seconds, one's own calculation deviates
+     * from it by up to a second. Whoever adjusts on every deviation makes the
+     * display lock onto the coarse source - visible as a jump by one or two seconds.
+     * So it is only adjusted if the deviation is larger than the noise.
      */
     private static final long RESYNC_TOLERANCE_MILLIS = 2500L;
 
     /**
-     * Der zuletzt gesehene Quellwert.
+     * The last seen source value.
      *
-     * Zwischen ihren Sprüngen steht die Quelle still: sagt sie "noch 20 Sekunden",
-     * sagt sie das acht Sekunden lang. Wer daraus laufend einen Endzeitpunkt rechnet,
-     * bekommt einen, der mitwandert. Verglichen wird deshalb nur im Moment des
-     * Sprungs - dann, und nur dann, trägt die Quelle eine neue Information.
+     * Between its jumps the source stands still: if it says "20 seconds left",
+     * it says so for eight seconds. Whoever continuously calculates an end time from that
+     * gets one that drifts along. So the comparison is only made at the moment of the
+     * jump - then, and only then, does the source carry new information.
      */
     private static long lastSourceSeconds = Long.MIN_VALUE;
 
@@ -56,14 +56,14 @@ public final class ContestState {
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick());
     }
 
-    // ---- gemerkter Stand ----
+    // ---- remembered state ----
 
-    /** Das erreichte Bracket. Leer, solange man in keinem ist */
+    /** The bracket reached. Empty as long as one is in none */
     public static String bracket() {
         return cfg().contestBracket == null ? "" : cfg().contestBracket;
     }
 
-    /** Die eigene Menge. Nie negativ und nie unbekannt - ohne Wissen steht hier 0 */
+    /** One's own amount. Never negative and never unknown - without knowledge it is 0 here */
     public static int amount() {
         return Math.max(0, cfg().contestAmount);
     }
@@ -73,11 +73,11 @@ public final class ContestState {
     }
 
     /**
-     * Restsekunden bis zum nächsten Wechsel.
+     * Remaining seconds until the next change.
      *
-     * Gerechnet wird gegen einen festen Endzeitpunkt, nicht gegen einen nachgezogenen
-     * Restwert. Dadurch fällt die Zahl gleichmäßig, unabhängig davon in welchen
-     * Stufen die Quelle springt.
+     * It is calculated against a fixed end time, not against an adjusted
+     * remaining value. As a result the number falls evenly, regardless of the
+     * steps in which the source jumps.
      */
     public static long secondsRemaining() {
         if (cfg().contestEndsAt <= 0) return -1;
@@ -87,73 +87,73 @@ public final class ContestState {
         if (!cfg().contestRunning) return Math.max(0, left);
         if (left > 0) return left;
 
-        // Der Contest ist gerade abgelaufen, jetzt kommt die halbe Minute Pause
+        // The Contest has just ended, now comes the half-minute break
         return Math.max(0, (cfg().contestEndsAt + PAUSE_SECONDS * 1000L - now) / 1000L);
     }
 
-    /** Läuft gerade einer, oder ist die Pause dazwischen? */
+    /** Is one running right now, or is it the break in between? */
     public static boolean running() {
         return cfg().contestEndsAt > 0 && cfg().contestRunning
                 && cfg().contestEndsAt > System.currentTimeMillis();
     }
 
-    /** Restzeit als "m:ss" */
+    /** Remaining time as "m:ss" */
     public static String remaining() {
         long seconds = Math.max(0, secondsRemaining());
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
 
-    /** Was die Quellen gerade sagen, ohne Glättung. -1 wenn keine etwas hergibt */
+    /** What the sources are currently saying, without smoothing. -1 if none yields anything */
     private static long sourceSeconds() {
         long stated = ContestTimer.statedSeconds();
         if (stated >= 0) return stated;
 
         long toDayEnd = SkyblockClock.secondsToDayEnd();
-        // Der Contest endet eine halbe Minute vor dem Tageswechsel
+        // The Contest ends half a minute before the change of day
         return toDayEnd < 0 ? -1 : Math.max(0, toDayEnd - PAUSE_SECONDS);
     }
 
-    /** Wie viel bis zum nächsten Bracket fehlt, aus der Schwelle abzüglich der Menge */
+    /** How much is missing to the next bracket, from the threshold minus the amount */
     public static int needed() {
         int threshold = nextThreshold();
         return threshold <= 0 ? 0 : Math.max(0, threshold - amount());
     }
 
     /**
-     * Die gelernte Schwelle des nächsten Brackets.
+     * The learned threshold of the next bracket.
      *
-     * Hypixel nennt sie nicht direkt, aber die Tab-Liste verrät sie: steht dort
-     * "COMMON with 205" und "Uncommon requires +45", liegt Uncommon bei 250. Einmal
-     * gesehen, gilt sie den ganzen Contest über - auch wenn die Tab-Liste weg ist.
+     * Hypixel does not state it directly, but the tab list reveals it: if it says
+     * "COMMON with 205" and "Uncommon requires +45", Uncommon is at 250. Once
+     * seen, it applies for the whole Contest - even if the tab list is gone.
      */
     public static int nextThreshold() {
         return Math.max(0, cfg().contestNextThreshold);
     }
 
-    // ---- Fortschreibung ----
+    // ---- Updating ----
 
     private static void tick() {
-        // Weder Kasten noch Warnton: dann braucht es auch keine Uhr und keine
-        // Seitenleiste. Der gemerkte Stand bleibt liegen und altert von selbst aus
+        // Neither box nor warning sound: then neither a clock nor a sidebar
+        // is needed. The remembered state stays where it is and expires on its own
         if (!FeatureGate.contest()) return;
 
         SkyblockClock.tick();
-        // Die Seitenleiste führt die Restzeit; die Tab-Liste tut das nicht
+        // The sidebar shows the remaining time; the tab list does not
         TabContest.processSidebar(ScoreboardUtils.getSidebarLines(Minecraft.getInstance()));
         observe();
 
-        // Der Tageswechsel hängt am SkyBlock-Datum, nicht an der Uhr der Minecraft-Welt:
-        // die beiden laufen nicht synchron
+        // The change of day depends on the SkyBlock date, not on the clock of the Minecraft world:
+        // the two do not run in sync
         String date = SkyblockClock.date();
         if (date.isEmpty()) return;
 
-        // Stimmt das gemerkte Datum nicht mehr, ist ein Tag vergangen - egal ob wir
-        // dabei zugesehen haben oder Minecraft zu war.
+        // If the remembered date is no longer correct, a day has passed - no matter whether we
+        // watched it or Minecraft was closed.
         //
-        // Der Datumsvergleich allein reicht aber nicht: die Namen wiederholen sich alle
-        // 372 SkyBlock-Tage, also alle 5,2 echten Tage. Wäre Minecraft so lange zu,
-        // passte "Winter 7th" wieder und der alte Stand überlebte. Deshalb gilt ein
-        // Stand, der älter als ein SkyBlock-Tag ist, ohnehin als abgelaufen.
+        // The date comparison alone is not enough, though: the names repeat every
+        // 372 SkyBlock days, that is every 5.2 real days. If Minecraft were closed that long,
+        // "Winter 7th" would match again and the old state would survive. That is why a
+        // state older than one SkyBlock day counts as expired anyway.
         boolean stale = cfg().contestEndsAt > 0
                 && System.currentTimeMillis() - cfg().contestEndsAt > DAY_MILLIS;
 
@@ -167,7 +167,7 @@ public final class ContestState {
         warnIfDue(date);
     }
 
-    /** Neuer Tag heißt neuer Contest: die Zahlen von gestern gelten nicht mehr */
+    /** A new day means a new Contest: yesterday's numbers no longer apply */
     private static void startNewDay(String date) {
         cfg().contestDate = date;
         cfg().contestAmount = 0;
@@ -182,10 +182,10 @@ public final class ContestState {
     }
 
     /**
-     * Zieht den Endzeitpunkt nach, wenn die Quelle deutlich etwas anderes sagt.
+     * Adjusts the end time if the source clearly says something different.
      *
-     * Kleine Abweichungen bleiben unbeachtet - sie sind das Rauschen der grob
-     * springenden Quelle und würden die Anzeige zappeln lassen.
+     * Small deviations are ignored - they are the noise of the coarsely
+     * jumping source and would make the display jitter.
      */
     private static void anchorTime() {
         long stated = ContestTimer.statedSeconds();
@@ -193,20 +193,20 @@ public final class ContestState {
         long seconds;
 
         if (stated >= 0) {
-            // Steht der Contest in der Seitenleiste, läuft er auch
+            // If the Contest is in the sidebar, it is also running
             seconds = stated;
             isRunning = true;
         } else {
             long toDayEnd = SkyblockClock.secondsToDayEnd();
             if (toDayEnd < 0) return;
 
-            // Der Contest endet eine halbe Minute vor dem Tageswechsel. Darunter
-            // läuft die Pause, und dann zählt die Uhr bis zum Tagesende selbst
+            // The Contest ends half a minute before the change of day. Below that the
+            // break is running, and then the clock counts to the end of the day by itself
             isRunning = toDayEnd > PAUSE_SECONDS;
             seconds = isRunning ? toDayEnd - PAUSE_SECONDS : toDayEnd;
         }
 
-        // Nur wenn die Quelle etwas Neues sagt, ist ihr Wert überhaupt aussagekräftig
+        // Only if the source says something new is its value meaningful at all
         if (seconds == lastSourceSeconds && isRunning == cfg().contestRunning) return;
         lastSourceSeconds = seconds;
 
@@ -220,10 +220,10 @@ public final class ContestState {
     }
 
     /**
-     * Der Ton eine Minute vor Schluss.
+     * The sound one minute before the end.
      *
-     * Einmal je Contest: das Datum, an dem gewarnt wurde, wird vermerkt - sonst käme
-     * der Ton in jedem Tick der letzten Minute.
+     * Once per Contest: the date on which the warning was given is noted - otherwise
+     * the sound would come in every tick of the last minute.
      */
     private static void warnIfDue(String date) {
         if (!cfg().contestWarning) return;
@@ -243,11 +243,11 @@ public final class ContestState {
     }
 
     /**
-     * Übernimmt, was die Tab-Liste gerade hergibt. Fehlendes bleibt stehen.
+     * Takes over what the tab list currently yields. What is missing stays as it is.
      *
-     * Die Punkte stehen nur im Canyon in der Liste. Außerhalb greift diese Methode
-     * nicht, der gemerkte Stand bleibt also unverändert stehen - er soll ja nur dort
-     * steigen, wo man auch sammelt.
+     * The points are only in the list in the Canyon. Outside of it this method does not
+     * take effect, so the remembered state stays unchanged - it is only supposed to
+     * rise where one is actually collecting.
      */
     public static void observe() {
         if (!TabContest.isActive()) return;
@@ -266,7 +266,7 @@ public final class ContestState {
 
         if (!TabContest.next().isEmpty()) {
             int needed = parse(TabContest.needed());
-            // Die Schwelle steht fest, der Abstand dorthin nicht - also die Schwelle merken
+            // The threshold is fixed, the distance to it is not - so remember the threshold
             int threshold = seen >= 0 && needed >= 0 ? seen + needed : -1;
             if (!TabContest.next().equals(next()) || (threshold >= 0 && threshold != nextThreshold())) {
                 cfg().contestNext = TabContest.next();
@@ -278,7 +278,7 @@ public final class ContestState {
         if (changed) ModConfig.INSTANCE.saveNow();
     }
 
-    /** Hypixel schreibt Tausender mit Trennzeichen */
+    /** Hypixel writes thousands with separators */
     private static int parse(String text) {
         if (text == null || text.isBlank()) return -1;
         try {
