@@ -6,10 +6,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Customize 機能の診断ログ。設定の Debug Logging を入れている間だけ出す。
+ * Diagnostic log for the Customize feature. Output only while Debug Logging is enabled in the config.
  *
- * 目的は「どこで鎖が切れているか」を一度の実行で特定すること。
- * 毎 tick 出すと読めなくなるので、同じ内容は1秒に1回までに絞る。
+ * The goal is to pinpoint "where the chain breaks" in a single run.
+ * Logging every tick would be unreadable, so identical content is limited to once per second.
  */
 public final class CustomMobDebug {
 
@@ -28,7 +28,7 @@ public final class CustomMobDebug {
                 && ModConfig.INSTANCE.logs.mobGlowDiagnostics;
     }
 
-    /** 1秒に1回だけ通す。呼び出し側ごとに別の枠を使う */
+    /** Passes only once per second. Each caller uses its own slot */
     private static boolean pass(long[] slot) {
         long now = System.currentTimeMillis();
         if (now - slot[0] < THROTTLE_MS) return false;
@@ -57,7 +57,7 @@ public final class CustomMobDebug {
         return true;
     }
 
-    /** 各ルールの有効判定。なぜ表示されないかはここでほぼ決まる */
+    /** Enabled state of each rule. This mostly determines why something is not shown */
     public static void rule(String pattern, boolean enabled, boolean anyEnabled,
                             boolean highlight, boolean inList) {
         if (!enabled()) return;
@@ -65,14 +65,14 @@ public final class CustomMobDebug {
                 pattern, enabled, inList, highlight, anyEnabled);
     }
 
-    /** 名前が一致したとき。nameStr の実物を見ないと綴りのズレに気づけない */
+    /** When a name matched. Without seeing the actual nameStr, spelling differences go unnoticed */
     public static void matched(String pattern, String nameStr, Entity nameTag) {
         if (!enabled()) return;
         LOGGER.info("[3/5] Treffer \"{}\" in \"{}\" (Namensträger: {} id={})",
                 pattern, nameStr, nameTag.getClass().getSimpleName(), nameTag.getId());
     }
 
-    /** 本体の解決結果。null なら registerHighlight が呼ばれない */
+    /** Result of resolving the body. If null, registerHighlight is not called */
     public static void resolved(String pattern, Entity nameTag, Entity visual) {
         if (!enabled()) return;
         if (visual == null) {
@@ -87,7 +87,7 @@ public final class CustomMobDebug {
         }
     }
 
-    /** 型ベースの規則が当たったとき。見た目の付け替えが効いているかを見る */
+    /** When a type-based rule matched. Shows whether swapping the visual works */
     public static void typeMatched(String label, Entity matched, Entity visual) {
         if (!enabled()) return;
         long now = System.currentTimeMillis();
@@ -99,7 +99,7 @@ public final class CustomMobDebug {
                 visual.getClass().getSimpleName(), visual.getId(), visual.isInvisible());
     }
 
-    /** registerHighlight を実際に通ったか */
+    /** Whether registerHighlight was actually reached */
     public static void registered(String pattern, Entity visual, int colorRGB) {
         if (!enabled()) return;
         LOGGER.info("[5/5] registerHighlight: \"{}\" -> {} id={} Farbe=#{}",
@@ -108,8 +108,8 @@ public final class CustomMobDebug {
     }
 
     /**
-     * Mixin 側。ここが出なければ isCurrentlyGlowing がそもそも呼ばれていない
-     * = 輪郭の描画経路が他 MOD に置き換えられている可能性がある。
+     * Mixin side. If this does not appear, isCurrentlyGlowing is not being called at all
+     * = the outline rendering path may have been replaced by another mod.
      */
     public static void mixinHit(Entity entity) {
         if (!enabled()) return;

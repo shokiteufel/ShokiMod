@@ -9,15 +9,15 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ユーザーが自分で追加したモブ。
+ * A mob the user added themselves.
  *
- * MobVisual を実装しているので、エリアごとの enum と同じ経路で
- * Highlight / Tracer / Nameplate に流れる。
+ * It implements MobVisual, so it flows into Highlight / Tracer / Nameplate
+ * through the same path as the per-area enums.
  *
- * 判定は2通り。
- *   NAME … ネームタグの語単位の一致(2.0.12〜)。体力表示が変わり続けるので完全一致にはしない。
- *          "Rat" は "Lift Operator" には当たらない
- *   TYPE … エンティティ型。Critter Safari のように名前を持たないモブ用
+ * There are two ways of matching.
+ *   NAME … word-level match on the name tag (since 2.0.12). Not an exact match, as the health display keeps changing.
+ *          "Rat" does not match "Lift Operator"
+ *   TYPE … entity type. For mobs without a name, like those in Critter Safari
  */
 public class CustomMob implements MobVisual {
 
@@ -49,34 +49,34 @@ public class CustomMob implements MobVisual {
     @Expose
     public Mode mode = Mode.NAME;
 
-    /** NAME モードの検索語 */
+    /** Search term for NAME mode */
     @Expose
     public String pattern = "";
 
-    /** TYPE モードの対象。EntityType.getDescriptionId() をそのまま持つ */
+    /** Target of TYPE mode. Holds EntityType.getDescriptionId() as is */
     @Expose
     public String typeId = "";
 
-    /** TYPE モードで、透明な個体だけを狙うか。Hypixel の当たり判定モブがこれにあたる */
+    /** Whether TYPE mode targets only invisible individuals. Hypixel's hitbox mobs are such a case */
     @Expose
     public boolean invisibleOnly = false;
 
     /**
-     * TYPE モードの追加条件。同じ型でも見分けが要る場合に使う。
-     * 現状は TropicalFish の色(DyeColor 名)。空なら型だけで判定する。
-     * Hypixel は Timil / Ember / Solar を同じ熱帯魚の色違いで作っているため、
-     * これが無いと3種をまとめて拾ってしまう。
+     * Extra condition for TYPE mode. Used when mobs of the same type still need to be told apart.
+     * Currently the TropicalFish color (DyeColor name). If empty, only the type is checked.
+     * Hypixel builds Timil / Ember / Solar as differently colored variants of the same tropical fish,
+     * so without this all three would be picked up together.
      */
     @Expose
     public String variant = "";
 
-    /** 一覧に出す見出し。ユーザーが自由に書き換えられる */
+    /** Heading shown in the list. The user can change it freely */
     @Expose
     public String label = "";
 
     /**
-     * 取り込んだ時点での既定の呼び名。ShokiMod が判別できた場合はその呼び名が入る。
-     * 「Default」ボタンで label をここへ戻すために保持する。
+     * The default name at the time of import. If ShokiMod could identify the mob, that name goes here.
+     * Kept so that the "Default" button can reset label to it.
      */
     @Expose
     public String defaultLabel = "";
@@ -129,8 +129,8 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * 追加条件の取り出し。ShokiMod 本体と同じく熱帯魚は色で見分ける。
-     * 対象外の型では空を返し、型だけの判定になる。
+     * Extracts the extra condition. As in ShokiMod itself, tropical fish are told apart by color.
+     * For other types it returns an empty value, so only the type is checked.
      */
     public static String variantOf(Entity entity) {
         if (entity instanceof TropicalFish fish) {
@@ -146,7 +146,7 @@ public class CustomMob implements MobVisual {
         return fallbackLabel();
     }
 
-    /** 「Default」ボタンで戻す先。取り込み時の呼び名、無ければ検索条件そのもの */
+    /** What the "Default" button resets to. The name at import time, or else the search condition itself */
     public String fallbackLabel() {
         if (defaultLabel != null && !defaultLabel.isEmpty()) return defaultLabel;
         return mode == Mode.TYPE ? typeId : pattern;
@@ -157,7 +157,7 @@ public class CustomMob implements MobVisual {
         return color;
     }
 
-    // 個別のオン・オフはリストから外さずに切り替えたいので、機能側の判定に条件を足す
+    // Entries should be toggled individually without removing them from the list, so add a condition to the feature's check
     @Override
     public boolean highlight() {
         return enabled && showHighlight && MobVisual.super.highlight();
@@ -192,14 +192,14 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * 比較用の正規化。
+     * Normalization for comparison.
      *
-     * Hypixel はリソースパックのアイコンを私用領域の文字として名前に混ぜてくる。
-     * 空白ではないので trim() では落ちず、そのまま保存すると永久に一致しない。
+     * Hypixel mixes resource pack icons into names as Private Use Area characters.
+     * They are not whitespace, so trim() does not remove them, and saved as is they would never match.
      *
-     * 範囲を手で書くと BMP の U+E000-U+F8FF しか拾えないため、Unicode カテゴリで指定する。
-     * Co = 私用領域(補助面も含む)、Cf = 書式用の不可視文字。
-     * この書き方は crittermod の SafariLocation.strip() から借りた。
+     * Writing the range by hand would only catch U+E000-U+F8FF in the BMP, so Unicode categories are used.
+     * Co = private use (including supplementary planes), Cf = invisible formatting characters.
+     * This notation is borrowed from SafariLocation.strip() in crittermod.
      */
     public static String normalize(String raw) {
         if (raw == null || raw.isEmpty()) {
@@ -216,8 +216,8 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * ネームタグから安定した部分だけを取り出す。
-     * 例: "[Lv1] Graveyard Zombie 100/100❤" -> "Graveyard Zombie"
+     * Extracts only the stable part of a name tag.
+     * Example: "[Lv1] Graveyard Zombie 100/100❤" -> "Graveyard Zombie"
      */
     public static String cleanPattern(String rawName) {
         String s = normalize(rawName);
@@ -229,7 +229,7 @@ public class CustomMob implements MobVisual {
     }
 
     /**
-     * NAME モードの照合。両辺を同じ土俵に載せてから比べる
+     * Matching for NAME mode. Both sides are brought to the same form before comparing
      *
      * Das eigene Muster ändert sich nur, wenn man es in den Einstellungen anfasst -
      * aufbereitet wird es deshalb einmal und nicht bei jedem Mob in jedem Tick.
@@ -286,14 +286,14 @@ public class CustomMob implements MobVisual {
         return needleCache;
     }
 
-    /** TYPE モードの照合。型・透明条件・追加条件をすべて満たすか */
+    /** Matching for TYPE mode. Whether type, invisibility condition and extra condition are all met */
     public boolean matchesType(Entity entity) {
         if (typeId == null || typeId.isEmpty()) return false;
         if (!typeId.equals(entity.getType().getDescriptionId())) return false;
         if (invisibleOnly && !entity.isInvisible()) return false;
         if (variant == null || variant.isEmpty()) return true;
 
-        // 熱帯魚は本体色と模様色のどちらかが合えば同じ種とみなす(ShokiMod 本体と同じ扱い)
+        // For tropical fish, a match on either body color or pattern color counts as the same species (same as ShokiMod itself)
         if (entity instanceof TropicalFish fish) {
             return matchesColor(fish.getBaseColor()) || matchesColor(fish.getPatternColor());
         }

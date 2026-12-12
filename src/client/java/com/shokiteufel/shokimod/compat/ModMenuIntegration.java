@@ -15,10 +15,10 @@ public class ModMenuIntegration implements ModMenuApi {
 
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        // parent には「ModMenuの画面（閉じた後に戻る画面）」が入ってきます
+        // parent receives the "ModMenu screen (the screen to return to after closing)"
         return parent -> {
             try {
-                // ShokiMod.java で実装したのと同じ手順で MoulConfig の画面を生成します
+                // Create the MoulConfig screen with the same steps as implemented in ShokiMod.java
                 MoulConfigProcessor<ModConfig> processor = MoulConfigProcessor.withDefaults(ModConfig.INSTANCE);
                 ConfigProcessorDriver driver = new ConfigProcessorDriver(processor);
                 driver.processConfig(ModConfig.INSTANCE);
@@ -28,7 +28,7 @@ public class ModMenuIntegration implements ModMenuApi {
                 GuiElementComponent editorComponent = new GuiElementComponent(editor);
                 GuiContext guiContext = new GuiContext(editorComponent);
 
-                // 第3引数に parent を渡すことで、設定画面を閉じた時に ModMenu に戻れるようになります
+                // Passing parent as the third argument makes closing the config screen return to ModMenu
                 return new MoulConfigScreenComponent(
                         Component.literal("ShokiMod Configuration"),
                         guiContext,
@@ -37,7 +37,7 @@ public class ModMenuIntegration implements ModMenuApi {
             } catch (Exception e) {
                 System.err.println("Failed to create MoulConfig screen for ModMenu!");
                 e.printStackTrace();
-                // エラーが起きた場合は安全のため元の画面（ModMenu）をそのまま返します
+                // If an error occurs, return the original screen (ModMenu) unchanged to be safe
                 return parent;
             }
         };

@@ -6,11 +6,11 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
- * Gizmo経由のワールド内テキスト(ボス座標ラベル等)はバニラだと
- * Font.DisplayMode.NORMAL で描画され、これはFOGバインドグループを持つ
- * パイプラインを使うため霧の色に文字色が引っ張られてしまう。
- * DisplayMode.SEE_THROUGH はFOGバインドグループを持たないため、
- * ここで描画モードを差し替えて霧の影響を受けないようにする。
+ * In vanilla, in-world text drawn via Gizmo (boss coordinate labels etc.) is rendered
+ * with Font.DisplayMode.NORMAL, which uses a pipeline that has the FOG bind group,
+ * so the text color gets pulled toward the fog color.
+ * DisplayMode.SEE_THROUGH has no FOG bind group,
+ * so the display mode is swapped here to keep the text unaffected by fog.
  */
 // 26.2: Der Text läuft nicht mehr über DrawableGizmoPrimitives$Group#renderTexts,
 // sondern über den Glyph-Besucher des GizmoFeatureRenderer

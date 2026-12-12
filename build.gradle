@@ -31,8 +31,8 @@ loom {
 
 }
 
-// 開発中の一時的な機能。手元で試すときだけ -PdevFeatures を付ける。
-// 付けずにビルドすると配布用の jar には入らない
+// Temporary features still in development. Add -PdevFeatures only when trying them out locally.
+// A build without it leaves them out of the distributed jar
 if (!project.hasProperty('devFeatures')) {
 	sourceSets.client.java.exclude 'com/deeply/gankura/dev/**'
 }
@@ -121,7 +121,7 @@ jar {
 		rename { "${it}_$projectName"}
 	}
 
-	// LGPL は GPL 本文を参照する形になっているため、両方を同梱する
+	// The LGPL is written as referring to the GPL text, so both are bundled
 	from("COPYING") {
 		rename { "${it}_$projectName"}
 	}

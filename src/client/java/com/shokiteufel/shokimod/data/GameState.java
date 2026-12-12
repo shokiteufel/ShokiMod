@@ -4,8 +4,8 @@ package com.shokiteufel.shokimod.data;
 public class GameState {
 
     public static class Server {
-        // id/map はタブリストの "Server: " / "Area: " 行、gametype はサイドバーのタイトルから取得する。
-        // 取得元が毎tick読めるため、locraw のように参加時1回きりで取りこぼす心配がない
+        // id/map come from the "Server: " / "Area: " lines of the tab list, gametype from the sidebar title.
+        // These sources can be read every tick, so unlike locraw there is no risk of missing a one-time read on join
         public static String id = "Unknown";
         public static String gametype = "Unknown";
         public static String map = "Unknown";
@@ -16,8 +16,8 @@ public class GameState {
             map = "Unknown";
         }
 
-        // エリア判定はここに集約する。表示名(Area:行の値)が唯一の判定材料なので、
-        // Hypixel側の名称が変わった場合もModConstantsの定数1箇所を直せば済むようにしておく
+        // Area checks are gathered here. The display name (value of the Area: line) is the only thing to go by,
+        // so that a rename on Hypixel's side only requires fixing one constant in ModConstants
         public static boolean isSkyblock() {
             return ModConstants.GAME_TYPE_SKYBLOCK.equals(gametype);
         }

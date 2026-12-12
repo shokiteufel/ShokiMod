@@ -39,7 +39,7 @@ replay_*.log
 *.hprof
 *.jfr
 
-# 開発用の一時的な機能(コミットしない)
+# Temporary features for development (do not commit)
 
 src/client/java/com/deeply/gankura/dev/
 

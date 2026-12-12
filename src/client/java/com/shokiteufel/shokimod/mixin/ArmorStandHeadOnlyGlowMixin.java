@@ -10,13 +10,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Hypixel のモブは、頭に skull を被せたアーマースタンドで見た目を作っていることが多い。
- * このアーマースタンドが marker でない場合、Glowing の輪郭が本体(腕・胴・脚)にも出てしまい、
- * 見た目より大きな輪郭になる。
+ * Hypixel mobs often get their looks from an armor stand wearing a skull on its head.
+ * If that armor stand is not a marker, the Glowing outline also appears on the body (arms, torso, legs),
+ * giving an outline larger than what is visible.
  *
- * marker のアーマースタンドは本体モデルが描画されず装備だけが描かれるため、
- * ハイライト中のものに限り描画時だけ marker 扱いにして、輪郭をヘッドだけに絞る。
- * 書き換えるのは描画状態だけなので、当たり判定やクリック判定には影響しない。
+ * A marker armor stand has no body model rendered, only its equipment,
+ * so highlighted ones are treated as markers during rendering only, limiting the outline to the head.
+ * Only the render state is changed, so hitboxes and click detection are unaffected.
  */
 @Mixin(ArmorStandRenderer.class)
 public class ArmorStandHeadOnlyGlowMixin {

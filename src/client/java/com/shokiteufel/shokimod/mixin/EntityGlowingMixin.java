@@ -24,11 +24,11 @@ public class EntityGlowingMixin {
     }
 
     /**
-     * バニラは「当たり判定の平均辺長 × 64 × 描画距離倍率」より遠いエンティティを描画しない。
-     * Glow はエンティティが描画されて初めて輪郭が出るため、この距離を超えると
-     * Tracer だけが表示されて Glow が消える、という食い違いが起きる。
-     * 追跡中のモブに限り距離によるカリングを無効化し、両者の見え方を揃える。
-     * (フラスタム外のカリングは別処理なので、画面外のエンティティは従来どおり描画されない)
+     * Vanilla does not render entities farther than "average hitbox edge length × 64 × render distance multiplier".
+     * A Glow outline only appears once the entity is rendered, so beyond this distance
+     * the Tracer is shown while the Glow disappears, a mismatch.
+     * Distance culling is disabled for tracked mobs only, so that both behave alike.
+     * (Frustum culling is a separate step, so off-screen entities are still not rendered, as before)
      */
     @Inject(method = "shouldRenderAtSqrDistance(D)Z", at = @At("HEAD"), cancellable = true)
     private void forceHighlightRenderDistance(double distanceSqr, CallbackInfoReturnable<Boolean> cir) {
@@ -55,7 +55,7 @@ public class EntityGlowingMixin {
         Entity entity = (Entity) (Object) this;
         if (!EntityHighlightManager.highlightedEntities.contains(entity)) return;
 
-        // 走査時に決めた色。registerHighlight が必ず入れるので、通常は null にならない
+        // Color decided during the scan. registerHighlight always sets it, so it is normally not null
         Integer color = EntityHighlightManager.customGlowColors.get(entity);
         cir.setReturnValue(color != null ? color : 0xFFFFFF);
     }

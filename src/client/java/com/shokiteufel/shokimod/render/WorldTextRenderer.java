@@ -238,7 +238,7 @@ public class WorldTextRenderer {
         }
     }
 
-    // 地面に落ちている採取物。ブロックは置かれておらず、見た目は ItemDisplay の重なり
+    // Gatherables lying on the ground. No block is placed; the visual is overlapping ItemDisplays
     private static void renderFloorDrops() {
         if (!FloorDropHandler.isActive()) return;
 
@@ -250,7 +250,7 @@ public class WorldTextRenderer {
         }
     }
 
-    // 壊せる壁。まだ立っているものだけを出す
+    // Breakable walls. Only show the ones still standing
     private static void renderSafariWalls() {
         if (!SafariExtras.wallsActive()) return;
 
@@ -263,7 +263,7 @@ public class WorldTextRenderer {
         }
     }
 
-    // Rockmite Mound。当たり判定から見つけるので、テクスチャ判定とは独立して効く
+    // Rockmite Mound. Found from hitboxes, so it works independently of the texture check
     private static void renderMounds() {
         if (!SafariExtras.moundsActive()) return;
 
@@ -293,9 +293,9 @@ public class WorldTextRenderer {
     public static void renderGizmoLabel(String text, BlockPos renderPos, int argbColor) {
         Vec3 pos = labelPos(renderPos);
 
-        // 距離に比例して拡大し、見かけの大きさを一定に保つ。
-        // プレイヤーのtick座標を使うと20回/秒でしかスケールが更新されずカクつくため、
-        // フレームごとに補間されるカメラ座標を基準にする
+        // Scale up in proportion to distance to keep the apparent size constant.
+        // Using the player's tick position would update the scale only 20 times/sec and stutter,
+        // so use the camera position, which is interpolated every frame
         Vec3 cameraPos = Minecraft.getInstance().gameRenderer.mainCamera().position();
         float textScale = (float) Math.max(0.02, cameraPos.distanceTo(pos) * 0.0025);
 

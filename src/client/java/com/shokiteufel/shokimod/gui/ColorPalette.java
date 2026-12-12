@@ -3,7 +3,7 @@ package com.shokiteufel.shokimod.gui;
 import java.util.List;
 import java.util.Locale;
 
-// 色見本。16進を打たなくても選べるように用意しているだけの並び
+// Color swatches. Just a set provided so colors can be picked without typing hex
 public final class ColorPalette {
 
     private static final List<Integer> ENTRIES = List.of(
@@ -21,7 +21,7 @@ public final class ColorPalette {
         return String.format(Locale.ROOT, "%06X", rgb & 0xFFFFFF);
     }
 
-    // RRGGBB / #RRGGBB / 短縮形の RGB を受け付ける。色として読めなければ null
+    // Accepts RRGGBB / #RRGGBB / the short form RGB. null if it cannot be read as a color
     public static Integer parse(String value) {
         String text = value.trim();
 

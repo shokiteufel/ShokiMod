@@ -11,10 +11,10 @@ import net.minecraft.util.Mth;
 
 import java.util.List;
 
-// 色を目で見て選ぶ画面。彩度/明度の面と色相のバー、色見本、塗りつぶしの濃さのスライダー
+// Screen for picking a color visually: saturation/brightness area, hue bar, swatches, and a slider for fill opacity
 public class ColorPickerScreen extends Screen {
 
-    // 決定したときに色を受け取る相手
+    // Recipient of the color once confirmed
     @FunctionalInterface
     public interface Result {
         void apply(int rgb, int fillAlpha);
@@ -49,7 +49,7 @@ public class ColorPickerScreen extends Screen {
     private float brightness;
     private int fillAlpha;
 
-    // ここから下は画面サイズに合わせて init() で決める
+    // Everything below is determined in init() according to the screen size
     private int fieldX;
     private int fieldY;
     private int fieldWidth;
@@ -65,7 +65,7 @@ public class ColorPickerScreen extends Screen {
     private EditBox hexBox;
     private boolean draggingField;
     private boolean draggingHue;
-    // 画面側から16進の欄を書き換えている間だけ立てる。入力欄の反応と取り合いにならないようにする
+    // Set only while the screen itself is rewriting the hex box, so it does not fight with the input's change handler
     private boolean updatingHex;
 
     public ColorPickerScreen(Screen parent, int rgb, int fillAlpha, Result result) {
@@ -117,7 +117,7 @@ public class ColorPickerScreen extends Screen {
     @Override
     protected void init() {
         int centerX = width / 2;
-        // 一番横幅を食う色見本の行が収まる幅を先に決め、他はそれに合わせる
+        // First decide the width that fits the swatch row, which is the widest, and fit everything else to it
         int contentWidth = Math.min(width - 16, MAX_FIELD_WIDTH + 8 + HUE_WIDTH);
         swatchesPerRow = Math.max(1, (contentWidth + SWATCH_GAP) / (SWATCH_SIZE + SWATCH_GAP));
         int swatchRows = (ColorPalette.colors().size() + swatchesPerRow - 1) / swatchesPerRow;
@@ -127,7 +127,7 @@ public class ColorPickerScreen extends Screen {
         hueX = fieldX + fieldWidth + 8;
         swatchesX = fieldX;
 
-        // 下の行から順に位置を決め、余った高さを彩度/明度の面に回す
+        // Position the rows from the bottom up, and give the remaining height to the saturation/brightness area
         int buttonsY = height - 28;
         swatchesY = buttonsY - 10 - (swatchRows * (SWATCH_SIZE + SWATCH_GAP) - SWATCH_GAP);
         int hexY = swatchesY - 12 - WIDGET_HEIGHT;
@@ -246,7 +246,7 @@ public class ColorPickerScreen extends Screen {
 
         if (mouseX < swatchesX || mouseY < swatchesY || column >= swatchesPerRow) return -1;
 
-        // 見本と見本の隙間を押しても選んだことにはしない
+        // Clicking the gap between swatches does not count as a selection
         if ((int) (mouseX - swatchesX) % cell >= SWATCH_SIZE || (int) (mouseY - swatchesY) % cell >= SWATCH_SIZE) {
             return -1;
         }
@@ -276,7 +276,7 @@ public class ColorPickerScreen extends Screen {
         graphics.text(font, FensterText.text("Presets"), swatchesX, swatchesY - 11, LABEL_COLOR);
     }
 
-    // 1ピクセル幅の縦グラデーションを横に並べる。左右が彩度、上下が明度
+    // Lay out 1-pixel-wide vertical gradients side by side. Horizontal is saturation, vertical is brightness
     private void drawSaturationValueField(GuiGraphicsExtractor graphics) {
         for (int i = 0; i < fieldWidth; i++) {
             graphics.fillGradient(fieldX + i, fieldY, fieldX + i + 1, fieldY + fieldHeight, feldFarben[i], 0xFF000000);
@@ -316,7 +316,7 @@ public class ColorPickerScreen extends Screen {
         }
     }
 
-    // 明るい下地と暗い下地の上に重ねて、塗りつぶしの濃さを見比べられるようにする
+    // Draw over a light and a dark backdrop so the fill opacity can be compared
     private void drawPreview(GuiGraphicsExtractor graphics) {
         int right = previewX + previewWidth;
         int bottom = previewY + WIDGET_HEIGHT;
@@ -339,7 +339,7 @@ public class ColorPickerScreen extends Screen {
         return false;
     }
 
-    // RGB から色相・彩度・明度へ。いずれも 0〜1 で返す
+    // RGB to hue, saturation and brightness. All returned in the range 0 to 1
     private static float[] toHsv(int rgb) {
         float red = ((rgb >> 16) & 0xFF) / 255.0F;
         float green = ((rgb >> 8) & 0xFF) / 255.0F;

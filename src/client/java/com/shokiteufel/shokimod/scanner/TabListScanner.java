@@ -48,8 +48,8 @@ public class TabListScanner {
         ClientPacketListener networkHandler = client.getConnection();
         if (networkHandler == null) return;
 
-        // 26.1.2 における修正ポイント1:
-        // getListedPlayers() -> getListedPlayerInfos() への変更
+        // Fix 1 for 26.1.2:
+        // changed getListedPlayers() -> getListedPlayerInfos()
         Collection<PlayerInfo> unsorted = networkHandler.getListedOnlinePlayers();
         if (unsorted == null || unsorted.isEmpty()) return;
 
@@ -66,8 +66,8 @@ public class TabListScanner {
         int count = 0;
         for (PlayerInfo info : unsorted) {
             if (count == entries.length) break;
-            // 26.1.2 における修正ポイント2:
-            // getName() -> name() (レコード形式のアクセサ)
+            // Fix 2 for 26.1.2:
+            // getName() -> name() (record-style accessor)
             String profileName = info.getProfile().name();
             PlayerTeam team = scoreboard.getPlayersTeam(profileName);
             entries[count++] = new TabZeilen.Platz<>(team == null ? "" : team.getName(), profileName, new Seat(info, team));

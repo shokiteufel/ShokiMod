@@ -1,252 +1,252 @@
 # ShokiMod
 
-Fabric-Mod für **Hypixel Skyblock** auf **Minecraft 26.2**, gepflegt von
+Fabric mod for **Hypixel Skyblock** on **Minecraft 26.2**, maintained by
 [shokiteufel](https://github.com/shokiteufel).
 
-ShokiMod ist ein Zusammenschnitt: Funktionen, die es in anderen Mods einzeln gibt, in
-einer Mod — dazu ein größerer eigener Teil, vor allem rund um Marktpreise, Gewinn und
-die Einblendungen bei seltenen Funden. Entstanden ist sie als Fork von
-[GanKura](https://github.com/GanKuraDee/GanKura); davon sind heute noch rund fünf
-Prozent des Codes übrig.
+ShokiMod is a compilation: features that exist separately in other mods, brought together in
+one mod — plus a larger part of its own, mainly around market prices, profit and
+the on-screen alerts for rare finds. It started as a fork of
+[GanKura](https://github.com/GanKuraDee/GanKura); only around five
+percent of that code is left today.
 
-**Woher welche Funktion stammt, steht vollständig in [CREDITS.md](CREDITS.md)** — samt
-Lizenz und dem, was genau übernommen wurde.
+**Where each feature comes from is documented in full in [CREDITS.md](CREDITS.md)** — along with
+the license and exactly what was taken over.
 
 ## Download
 
-Die fertige `.jar` liegt bei den **[Releases](https://github.com/shokiteufel/ShokiMod/releases)** —
-immer die oberste Version nehmen, `shokimod-<version>+26.2.jar` herunterladen und in den
-`mods/`-Ordner legen. Die `-sources.jar` wird **nicht** gebraucht, die ist nur der Quelltext.
+The finished `.jar` is in the **[Releases](https://github.com/shokiteufel/ShokiMod/releases)** —
+always take the topmost version, download `shokimod-<version>+26.2.jar` and put it in your
+`mods/` folder. The `-sources.jar` is **not** needed, it is only the source code.
 
-Voraussetzungen: Minecraft 26.2, Fabric Loader 0.19.3+, Fabric API.
+Requirements: Minecraft 26.2, Fabric Loader 0.19.3+, Fabric API.
 
-Wer noch auf **26.1.2** spielt, nimmt eine Datei mit `+26.1.x` im Namen; gepflegt wird dieser
-Stand im Zweig [`26.1.x`](https://github.com/shokiteufel/ShokiMod/tree/26.1.x). Die Mod prüft
-die Spielversion beim Start — die falsche Datei lädt der Loader gar nicht erst.
+If you still play on **26.1.2**, take a file with `+26.1.x` in its name; that version is
+maintained in the [`26.1.x`](https://github.com/shokiteufel/ShokiMod/tree/26.1.x) branch. The mod checks
+the game version at startup — the loader won't even load the wrong file.
 
-## Was die Mod kann
+## What the mod can do
 
 <details>
 <summary><b>Rare Loot</b></summary>
 
-- Liest Hypixels `RARE DROP!`-Zeilen, die Beutebündel aus dem Crystal Nucleus und aus
-  den Leichen der Gletscherschächte, gefangene Shards, die Angel-Fänge
-  (`OUTSTANDING JUNK CATCH! ...`) und die Farbmeldungen (`WOW! ... found a Necron Dye!`).
-- Sieht außerdem ins Inventar: Funde, zu denen Hypixel gar nichts schreibt, lösen
-  trotzdem aus. Ein offener Behälter sperrt ab, damit Gekauftes kein Fund wird.
-- Bewertet jeden Fund im Bazaar, sonst im Auktionshaus, sonst beim Händler. Ein selbst
-  eingetragener Preis geht allen vor.
-- Vier Stufen mit eigener Schwelle, jede mit eigenem Banner, Toast, Chatzeile und Ton. Fallen mehrere Funde fast
-  zugleich an (etwa Tier 1 und Tier 2), laufen die Töne nacheinander, der der höchsten Stufe zuerst (der
-  Dye-Alarm vor allen Stufen; dieselbe Stufe klingt einmal) - oder alle zugleich: `Several sounds`.
-- Eigener Dye-Alarm, der auch dann kommt, wenn die Farbe gerade keinen Preis hat — und
-  auf Wunsch ein Dye-Teilen, das die Schwelle nicht fragt.
-- Teilen in Party und Gilde ab einer eigenen Schwelle - auch für Funde, die nur im Inventar
-  auftauchen (`Share inventory finds`). Ein Fund steht nie doppelt da, und mehrere auf einmal
-  gehen im Abstand von anderthalb Sekunden hinaus.
-- Diagnose-Knopf: schreibt für jeden Fund mit, was die Mod gesehen und entschieden hat.
+- Reads Hypixel's `RARE DROP!` lines, the loot bundles from the Crystal Nucleus and from
+  the corpses in the Glacite Mineshafts, caught shards, fishing catches
+  (`OUTSTANDING JUNK CATCH! ...`) and the dye messages (`WOW! ... found a Necron Dye!`).
+- Also looks into your inventory: finds that Hypixel says nothing about at all still
+  trigger. An open container blocks this, so that purchases don't become finds.
+- Prices every find from the Bazaar, otherwise the Auction House, otherwise the NPC merchant. A price
+  you entered yourself takes precedence over all of them.
+- Four tiers with their own threshold, each with its own banner, toast, chat line and sound. If several finds drop almost
+  at once (say Tier 1 and Tier 2), the sounds play one after another, the highest tier's first (the
+  dye alarm before all tiers; the same tier sounds once) - or all at the same time: `Several sounds`.
+- A separate dye alarm that goes off even when the dye currently has no price — and,
+  if you like, dye sharing that ignores the threshold.
+- Sharing to party and guild from a separate threshold - also for finds that only show up in your
+  inventory (`Share inventory finds`). A find is never posted twice, and several at once
+  go out one and a half seconds apart.
+- Diagnostics button: logs what the mod saw and decided for every find.
 </details>
 
 <details>
 <summary><b>Banner Sandbox</b></summary>
 
-- Ein Design statt fester Stile: Umriss (Rechteck, gerundet, Pille, Oval, Raute,
-  geschnitten), Hintergrund, Rahmen, Akzent, Ausrichtung, Innenabstand.
-- Schriftschnitte fett, kursiv, unterstrichen, durchgestrichen — getrennt für
-  Überschrift und Wert.
-- Animationen bis hin zur Kiste, die aufspringt und den Fund herauswirft.
-- Großer Auftritt: das Stück fliegt über den Bildschirm, Funken steigen auf.
-- Designs lassen sich als Code über die Zwischenablage teilen.
+- One design instead of fixed styles: shape (rectangle, rounded, pill, oval, diamond,
+  cut), background, border, accent, alignment, padding.
+- Font styles bold, italic, underlined, strikethrough — separately for
+  heading and value.
+- Animations all the way up to a chest that springs open and throws out the find.
+- Big entrance: the item flies across the screen, sparks rise.
+- Designs can be shared as a code via the clipboard.
 </details>
 
 <details>
 <summary><b>Profit Windows</b></summary>
 
-- `/shoki shardprofit` — welche Shard-Fusion sich gerade lohnt, mit dem Bestand aus der
-  zuletzt geöffneten Hunting Box.
-- `/shoki craftprofit` — Handwerks- und Forge-Rezepte mit Kosten, Erlös, Forge-Zeit und
-  Coins pro Stunde.
-- `/shoki petprofit` — welche Pets sich zu leveln lohnen.
-- `/shoki corpseprofitcheck` — was eine Leiche im Glacite Mineshaft (Lapis, Umber, Tungsten,
-  Vanguard) gerade im Schnitt abwirft, mit und ohne Frozen Corpse RNG Meter; die Ausgabe
-  steht im Chat.
-- Preise aus dem Bazaar (auf Wunsch live alle 15 Sekunden) und dem Auktionshaus.
+- `/shoki shardprofit` — which shard fusion is worth it right now, with the stock from the
+  Hunting Box you opened last.
+- `/shoki craftprofit` — crafting and Forge recipes with cost, revenue, Forge time and
+  coins per hour.
+- `/shoki petprofit` — which pets are worth leveling.
+- `/shoki corpseprofitcheck` — what a corpse in the Glacite Mineshaft (Lapis, Umber, Tungsten,
+  Vanguard) currently drops on average, with and without the Frozen Corpse RNG Meter; the output
+  appears in chat.
+- Prices from the Bazaar (live every 15 seconds if you like) and the Auction House.
 </details>
 
 <details>
 <summary><b>HUD Panels</b></summary>
 
-- Mining: laufende Aufträge, Spitzhacken-Fähigkeit mit Abklingzeit, Sky-Mall-Buff.
-- Mineshaft: Leichen, Schlüssel und Edelstein-Adern des Schachts — siehe den Abschnitt
+- Mining: active commissions, pickaxe ability with cooldown, Sky Mall buff.
+- Mineshaft: the shaft's corpses, keys and gemstone veins — see the section
   **Glacite Mineshafts**.
-- Pet: Name, Stufe, Fortschritt — samt Overflow-Stufen und Meldung beim Aufstieg.
-- Forge: die Plätze der Forge mit Gegenstand und Restzeit, auf jeder Map. Gelesen wird das Widget "Forges" der
-  Tab-Liste (Dwarven Mines; `/widget`, falls es dort fehlt), je Platz `1) Refined Diamond: 2h 15m`, `EMPTY`, `LOCKED`
-  oder `Ready!`. Gemerkt wird der Zeitpunkt des Endes, nicht die Restzeit: Wer etwas hineinlegt und die Minen verlässt,
-  sieht es weiterlaufen, auch nach einem Neustart. Einstellbar sind 1 bis 7 Plätze (Forge > Slots shown); gesperrte
-  stehen nicht im Kasten, und der Kasten erscheint erst, wenn die Forge einmal gelesen wurde. Die Zeit auf anderen Maps ist
-  eine Rechnung: Ein Stück, das man holt, steht erst als leer da, wenn die Tab-Liste es zeigt. Die Forge gehört zum Profil -
-  nach einem Profilwechsel hilft "Forget saved times" oder ein Besuch der Minen.
-- Leistung: Bilder je Sekunde, Server-Takt, selbst gemessener Ping und auf Wunsch der
-  Tages-Zähler - untereinander oder nebeneinander in einer Zeile.
-- Sammlungen: was die Säcke einsammeln, in Sammlungs-Einheiten und in Coins. Dazu die
-  nächste Stufe der Collection und, aus dem Tempo gerechnet, wann sie erreicht ist.
-- Hunting-Tracker: jeder gefangene Shard, bewertet und auf die Stunde gerechnet.
-- Profit-Tracker: alles, was während eines Laufs ins Inventar oder in einen Sack fällt
-  — auch ohne Chatzeile. Je Item einstellbar, ob es im Kasten steht und ob es sofort
-  verkauft, in eine Order gelegt, dem NPC gegeben oder mit einem eigenen Preis gerechnet
-  wird (`/shoki profit`). Zahlen bei offenem Inventar per `[-]` und `[+]` von Hand
-  richtigstellen, mit dem roten [X] daneben eine Ware ganz herausnehmen, und mit der Note
-  ganz links einen eigenen Klang je Ware einstellen, der beim nächsten Fund läuft — oder per Befehl
-  (`/shoki profittracker <Ware> set|add|remove <Zahl>`), mit Namensvorschlag ab dem ersten
-  Buchstaben. Je Ware einstellbar, als was sie zählt: Bones als Enchanted Bones, Rough
-  und Flawed als Fine, Magmafish und Silber als Gold — die Umrechnung kommt aus dem
-  Bauplan, und die Zeilen werden zusammengelegt. Hochgerechnet wird in ganzen Stücken und
-  nur bis zur eingestellten Stufe: 400 Bones sind zwei Enchanted Bones und achtzig Bones,
-  und wer als Ziel den Block wählt, sieht den Rest als Enchanted Bones statt als Bones.
-  Eingestellt wird es in der Item-Liste (`/shoki profit`) mit dem Knopf `as is` / `x1` /
-  `x2` oder per Befehl. Löschen und
-  Zurücksetzen fragen vorher im Chat nach. Zeit und Profit/h einzeln abschaltbar, die Uhr läuft auf Wunsch durch.
-  Drei Zeiträume — Lauf, Tag und Gesamtstand; ein Klick auf die Überschrift wechselt.
-  Der Tag fängt zur eingestellten Stunde an, voreingestellt sechs Uhr morgens. Beim
-  Tageswechsel wandert der Stand ins Log `config/shokimod/profit-days.log` — eine lesbare Textdatei,
-  ein Block je Tag, eine Zeile je Ware mit Stückzahl und dem Wert zu den Preisen des Tages. Die letzten
-  120 Tage stehen unter `/shoki dayprofit`, mit den Waren jedes einzelnen Tages. Tage aus der Zeit vor
-  dem Log werden beim ersten Start mit Preisen von selbst umgeschrieben (zum Preis von dann, nicht von
-  damals — den kennt keiner), oder auf Befehl mit `/shoki profitlog migrate`. Die Zeit des Tages läuft
-  immer mit, auch wenn der Kasten keine Uhr zeigt: Jeder Fund zählt dreißig Sekunden,
-  dicht aufeinander folgende Funde lassen die Uhr durchlaufen.
-  Wegwerfen und wieder aufheben zählt nicht mit, Umziehen ebenso wenig: Rüstung und
-  Zweithand zählen mit, also ist ein Helm, der vom Kopf ins Inventar wandert, kein Fund —
-  auch dann nicht, wenn der Server ihn über zwei Ticks verteilt umlegt (Loadout-Wechsel)
-  oder sich damit eine Sekunde Zeit lässt: Was eben noch am Körper hing, ist kein Fund.
-  Ware aus einem Sack zu holen zählt auch nicht — sie war schon gezählt, als sie
-  hineinfiel. Ein geleerter Stash und eine eingelöste Basar-Order ebenso wenig: beides
-  ist Ware, die ankommt, ohne gefunden worden zu sein — eine zurückgezogene Verkaufsorder
-  ebenso, die war nie weg. Ein Pet ist nie weniger wert, als George
-  dafür zahlt — ein Baby Yeti also mindestens eine Million. Essence zählt ebenfalls mit — sie
-  liegt nicht im Inventar: Ist das Essence-Widget der Tab-Liste an, wird ihr Stand von
-  dort gelesen, sonst der Zugang aus der Action Bar (`+3 Fossil Essence`). Ein Pet, das seine
-  Höchststufe erreicht, zählt ebenfalls mit — zum Preis eines fertigen Exemplars. Bei
-  Golden, Jade und Rose Dragon ist das die 200, bei allen anderen die 100.
-- Contest, Mobs in der Nähe.
-- Alle Kästen frei verschiebbar im HUD-Editor (`/shoki hud`).
+- Pet: name, level, progress — including overflow levels and a message on level-up.
+- Forge: the Forge slots with item and time remaining, on every map. It reads the "Forges" widget of the
+  tab list (Dwarven Mines; `/widget` if it is missing there), per slot `1) Refined Diamond: 2h 15m`, `EMPTY`, `LOCKED`
+  or `Ready!`. What is remembered is the end time, not the time remaining: if you put something in and leave the mines,
+  you see it keep running, even after a restart. You can set 1 to 7 slots (Forge > Slots shown); locked ones
+  are not shown in the box, and the box only appears once the Forge has been read once. The time on other maps is
+  a calculation: an item you collect only shows as empty once the tab list shows it. The Forge belongs to the profile -
+  after switching profiles, "Forget saved times" or a visit to the mines helps.
+- Performance: frames per second, server tick rate, self-measured ping and, if you like, the
+  day counter - stacked or side by side in one line.
+- Collections: what your sacks pick up, in collection units and in coins. Plus the
+  next collection tier and, calculated from your pace, when you will reach it.
+- Hunting tracker: every caught shard, priced and calculated per hour.
+- Profit tracker: everything that drops into your inventory or a sack during a run
+  — even without a chat line. For each item you can set whether it appears in the box and whether it is
+  valued as sold instantly, placed in an order, given to the NPC or with your own price
+  (`/shoki profit`). Correct numbers by hand with `[-]` and `[+]` while your inventory is open,
+  remove an item entirely with the red [X] next to it, and with the note
+  on the far left set a separate sound per item that plays on the next find — or by command
+  (`/shoki profittracker <item> set|add|remove <number>`), with name suggestions from the first
+  letter on. For each item you can set what it counts as: Bones as Enchanted Bones, Rough
+  and Flawed as Fine, Magmafish and silver as gold — the conversion comes from the
+  recipe, and the lines are merged. Conversion is done in whole items and
+  only up to the set tier: 400 Bones are two Enchanted Bones and eighty Bones,
+  and if you choose the block as the target, you see the rest as Enchanted Bones instead of Bones.
+  It is set in the item list (`/shoki profit`) with the `as is` / `x1` /
+  `x2` button or by command. Deleting and
+  resetting ask for confirmation in chat first. Time and profit/h can be turned off individually, and the clock keeps running if you like.
+  Three time periods — run, day and all-time total; clicking the heading switches between them.
+  The day starts at the set hour, six in the morning by default. When the
+  day changes, the totals move into the log `config/shokimod/profit-days.log` — a readable text file,
+  one block per day, one line per item with quantity and value at that day's prices. The last
+  120 days are available under `/shoki dayprofit`, with the items of each individual day. Days from before
+  the log existed are converted automatically on the first start with prices (at the prices of the time of conversion, not
+  of back then — nobody knows those), or on command with `/shoki profitlog migrate`. The day's time always
+  keeps counting, even if the box shows no clock: every find counts for thirty seconds,
+  and finds in quick succession keep the clock running.
+  Throwing something away and picking it up again doesn't count, and neither does moving it around: armor and
+  off-hand are included, so a helmet that moves from your head into your inventory is not a find —
+  not even if the server moves it spread over two ticks (loadout switch)
+  or takes a second to do it: whatever was just on your body is not a find.
+  Taking items out of a sack doesn't count either — they were already counted when they
+  fell into it. The same goes for an emptied stash and a claimed Bazaar order: both are
+  items that arrive without having been found — as is a cancelled sell order,
+  those were never gone. A pet is never worth less than what George
+  pays for it — so a Baby Yeti is worth at least one million. Essence counts too — it
+  is not in your inventory: if the tab list's Essence widget is on, its amount is read from
+  there, otherwise the gain from the Action Bar (`+3 Fossil Essence`). A pet that reaches its
+  maximum level counts too — at the price of a fully leveled one. For
+  Golden, Jade and Rose Dragon that is level 200, for all others 100.
+- Contest, nearby mobs.
+- All boxes can be moved freely in the HUD editor (`/shoki hud`).
 </details>
 
 <details>
 <summary><b>Glacite Mineshafts</b></summary>
 
-- Zeigt die möglichen Leichen-Stellen des Bauplans, in dem man steht. Den Bauplan nennt
-  die Seitenleiste, die Stellen kommen aus dem Repo von Meowdding.
-- Erkennt die Leichen, die wirklich dastehen, an ihrem Helm — mit Sorte und in ihrer
-  Farbe: Lapis blau, Umber gold, Tungsten grau, Vanguard weiß. Erkannt wird nur, was man
-  auch selbst sehen könnte: in Reichweite und mit freier Sicht, nicht durch eine Wand.
-  Glas und Edelstein-Adern nehmen die Sicht nicht.
-- Merkt sich selbst gefundene Stellen je Bauplan und Ausführung. Die geteilte Liste kennt
-  fünf Baupläne nur in ihrer ersten Ausführung und den Little-Schacht gar nicht — was
-  man selbst findet, steht beim nächsten Besuch da. Export als JSON zum Einreichen.
-- Schlüssel: welche man dabei hat, und `(no key)` an der Leiche, die man nicht aufbekommt.
-  Lapis braucht keinen, Tungsten und Umber ihren eigenen, Vanguard einen Skeleton Key.
-- Stellen, an denen man stand, verschwinden. Sind so viele Leichen bekannt, wie noch offen
-  sind, verschwinden auch die restlichen Stellen.
-- Edelstein-Adern, aus den Blöcken selbst gelesen: Rahmen, Sorte und Größe, bei der
-  nächsten dazu die Entfernung und ein Strich dorthin. Adern ohne Luft daneben stehen als
-  `(in wall)`. Je Bauplan einstellbar oder alle Sorten.
-- Je Bauplan einstellbar, ab wie vielen Leichen sich das Ausminen lohnt — eins bis vier,
-  mehr hat kein Schacht. Die Haken für Umber und Tungsten sagen nur, ob diese Sorten in
-  die Zahl hineinzählen oder ob nur Lapis zählt.
-- Party: eine gesehene Leiche mit Koordinaten teilen (nur Lapis oder alle außer Vanguard),
-  und ein Ruf, wenn eine Vanguard-Leiche im Schacht ist. Wer die Mod ebenfalls hat, bekommt
-  aus der Meldung einen Marker in der Farbe der Sorte. Koordinaten stehen in allen Meldungen
-  als `x: -158, y: 10, z: -165` - diese Form erkennt Skyblocker im Chat und bietet den
-  Wegpunkt per Klick an. Die alte Form (`-158 10 -165`) liest die Mod weiter.
-- Sagt im Chat, warum nichts angezeigt wird — unbekannter Bauplan oder Regel nicht
-  erfüllt — statt stumm zu bleiben.
-- Beim Verlassen eine Chatzeile, was der Schacht an Coins gebracht hat, zur Verkaufsorder
-  gerechnet. Rough und Flawed werden dabei aus dem Fine-Preis hergeleitet (/6400 bzw.
-  /80), weil ihr eigener Basar-Kurs zu dünn gehandelt ist — dasselbe gilt im
-  Profit-Tracker.
+- Shows the possible corpse locations of the layout you are standing in. The sidebar names the
+  layout, the locations come from Meowdding's repo.
+- Recognizes the corpses that are actually there by their helmet — with type and in their
+  color: Lapis blue, Umber gold, Tungsten gray, Vanguard white. It only recognizes what you
+  could see yourself: within range and with a clear line of sight, not through a wall.
+  Glass and gemstone veins don't block the view.
+- Remembers locations you found yourself, per layout and variant. The shared list knows
+  five layouts only in their first variant and doesn't know the Little shaft at all — what
+  you find yourself is there on your next visit. Export as JSON for submitting.
+- Keys: which ones you are carrying, and `(no key)` on the corpse you can't open.
+  Lapis needs none, Tungsten and Umber need their own, Vanguard needs a Skeleton Key.
+- Locations you have stood at disappear. Once as many corpses are known as are still
+  unopened, the remaining locations disappear as well.
+- Gemstone veins, read from the blocks themselves: frame, type and size, and for the
+  nearest one also the distance and a line to it. Veins with no air next to them are marked
+  `(in wall)`. Configurable per layout, or all types.
+- Configurable per layout: from how many corpses on mining out is worth it — one to four,
+  no shaft has more. The checkboxes for Umber and Tungsten only say whether these types
+  count towards that number or whether only Lapis counts.
+- Party: share a corpse you have seen with coordinates (Lapis only, or all except Vanguard),
+  and a call-out when there is a Vanguard corpse in the shaft. Anyone who also has the mod gets
+  a marker in the type's color from the message. Coordinates appear in all messages
+  as `x: -158, y: 10, z: -165` - Skyblocker recognizes this format in chat and offers the
+  waypoint on click. The mod still reads the old format (`-158 10 -165`).
+- Says in chat why nothing is being shown — unknown layout or rule not
+  met — instead of staying silent.
+- When you leave, a chat line with how many coins the shaft earned, valued at sell
+  order prices. Rough and Flawed are derived from the Fine price (/6400 and
+  /80 respectively), because their own Bazaar rate is too thinly traded — the same applies in the
+  profit tracker.
 </details>
 
 <details>
 <summary><b>Fishing</b></summary>
 
-- Hotspots: Kreis in der Farbe seines Bonus, Warnung bevor er verschwindet, samt Ton.
-- Angel-Fänge laufen in Alarm und Profit-Tracker mit — auch die, zu denen Hypixel keine
-  `RARE DROP!`-Zeile schreibt.
+- Hotspots: circle in the color of its bonus, warning before it disappears, including a sound.
+- Fishing catches feed into the alarm and the profit tracker — including those for which Hypixel writes no
+  `RARE DROP!` line.
 </details>
 
 <details>
 <summary><b>Mob Visuals</b></summary>
 
-- Eigene Mobs markieren: Hervorhebung, Tracer-Linie, Namensschild, Welttext. Eine Namensregel
-  greift auf ganze Wörter im Namen ("Rat" trifft die Ratte, nicht den "Lift Operator").
-- Farbe und Stil je Marker frei wählbar.
+- Mark your own mobs: highlight, tracer line, name tag, world text. A name rule
+  matches whole words in the name ("Rat" hits the rat, not the "Lift Operator").
+- Color and style can be chosen freely per marker.
 </details>
 
 <details>
 <summary><b>Critter Safari</b></summary>
 
-- Was im Biom noch fehlt, Fortschritt, Nester, zerstörbare Wände, Rockmite Mounds.
-- Shiny-Alarm mit Ruf an die Party.
+- What is still missing in the biome, progress, nests, breakable walls, Rockmite Mounds.
+- Shiny alarm with a call-out to the party.
 </details>
 
 <details>
 <summary><b>Chat &amp; Reminders</b></summary>
 
-- Chat-Regeln: ausblenden, ersetzen, Action Bar, Einblendung, Toast — mit eigenen
-  Audiodateien.
-- Sound Settings (Alerts): die Lautstärke jeder Datei im Sound-Ordner einzeln, von 0 bis
-  100. Sie gehört zur Datei und gilt, wo immer sie gespielt wird - zusätzlich zum Alert
-  Volume und zur Lautstärke der Regel.
-- Kuchen-Erinnerung mit einem Klick zum Nachholen.
-- Pest-Fallen: Warnung, sobald genug Fallen voll sind, und beim Verlassen des
-  Gartens mit vollen Fallen. Der Stand kommt aus Hypixels Tab-Widget.
-- Pests im Garden: Umriss und Linie zu jedem Pest, der auftaucht (Garden > Pests). Eigenständig,
-  ohne die Schalter der Mob-Liste; die Linie dort geht je Eintrag nur zum nächsten Mob.
-  Reichweite ist immer der ganze Plot (96 x 96), auf dem man steht - nicht einstellbar.
-  Die Linie geht zu allen Pests oder nur zum nächsten (Ausklappfeld `Line to pest`). Der Umriss sitzt auf dem sichtbaren Modell des
-  Pests, nicht auf dem unsichtbaren Silverfisch darunter. Ein Pest braucht seinen Silverfisch oder seine Fledermaus in der Nähe -
-  das eigene Pet mit gleichem Namen (Mosquito, Rat, Slug) bekommt keine Linie.
-- Gilden-Events aus dem ShokiTeufelBot: Banner zum Start, laufende Rangliste im Kasten.
-- Party-Einladungen (Rubrik Guild / Party): eine Taste nimmt die wartende Einladung an (ohne
-  Vorgabe, 60 Sekunden gültig), und ein einstellbares Wort im Gildenchat (Vorgabe `+`, aus)
-  bekommt einen Einladen-Knopf. Eine zweite Taste (`Invite key`, ohne Vorgabe) lädt alle
-  auf einmal ein, die das Wort in den letzten 30 Sekunden geschrieben haben.
+- Chat rules: hide, replace, Action Bar, on-screen popup, toast — with your own
+  audio files.
+- Sound Settings (Alerts): the volume of each file in the sound folder individually, from 0 to
+  100. It belongs to the file and applies wherever it is played - in addition to the Alert
+  Volume and the rule's volume.
+- Cake reminder with one click to catch up.
+- Pest traps: warning as soon as enough traps are full, and when leaving the
+  Garden with full traps. The status comes from Hypixel's tab widget.
+- Pests in the Garden: outline and line to every pest that appears (Garden > Pests). Independent,
+  without the switches of the mob list; the line there only goes to the nearest mob per entry.
+  The range is always the whole plot (96 x 96) you are standing on - not configurable.
+  The line goes to all pests or only to the nearest one (`Line to pest` dropdown). The outline sits on the visible model of the
+  pest, not on the invisible silverfish underneath. A pest needs its silverfish or its bat nearby -
+  your own pet with the same name (Mosquito, Rat, Slug) gets no line.
+- Guild events from the ShokiTeufelBot: banner at the start, live leaderboard in the box.
+- Party invites (Guild / Party category): a key accepts the pending invite (no
+  default, valid for 60 seconds), and a configurable word in guild chat (default `+`, off)
+  gets an invite button. A second key (`Invite key`, no default) invites everyone
+  who wrote the word in the last 30 seconds all at once.
 </details>
 
-## Befehle
+## Commands
 
-| Befehl | Was er tut |
+| Command | What it does |
 |---|---|
-| `/shoki` | Einstellungen |
-| `/shoki hud` (auch `/shoki hub` und `/shoki gui`) | HUD-Editor: Kästen verschieben und skalieren, je Kasten die Maps wählen |
-| `/shoki effects` | Die gemerkten Tränke: je Effekt Kasten, Alarm und die Maps, auf denen er im Kasten steht |
-| `/shoki shardprofit` | Gewinn je Shard-Fusion |
-| `/shoki craftprofit` | Gewinn je Handwerks- und Forge-Rezept |
-| `/shoki petprofit` | Gewinn je Pet; die Liste führt je Pet das beste Angebot und das beste auf Stufe 1 |
-| `/shoki corpseprofitcheck` | Gewinn je Leiche im Glacite Mineshaft (Lapis, Umber, Tungsten, Vanguard) mit und ohne RNG Meter, im Chat |
-| `/shoki topslayer` | Die drei schnellsten Boss-Zeiten je Slayer (und Stufe) im Chat, aus den gespeicherten Zeiten von Slayer > Boss Kill time |
-| `/shoki profit` | Liste des Profit-Trackers: welche Funde zählen und wie sie verkauft werden |
-| `/shoki dayprofit` | Was die vergangenen Tage gebracht haben, wahlweise je SkyBlock-Jahr oder Bürgermeister; ein Klick zeigt die Waren |
-| `/shoki profitlog [migrate]` | Wo das Tages-Log liegt und wie viele Tage drinstehen; `migrate` schreibt Tage aus der Config ins Log |
-| `/shoki pet` | Pet-HUD bauen |
-| `/shoki update` | Neueste Fassung von GitHub holen; eingesetzt wird sie beim Beenden des Spiels |
-| `/shoki profittracker <Ware> set\|add\|remove <Zahl>` | Eine Zahl im Profit-Kasten geradeziehen; der Name wird vorgeschlagen |
-| `/shoki profittracker <Ware> countas <Ziel>` | Die Ware als ihre hochgecraftete Fassung zählen (`none` hebt es auf) |
+| `/shoki` | Settings |
+| `/shoki hud` (also `/shoki hub` and `/shoki gui`) | HUD editor: move and scale boxes, choose the maps for each box |
+| `/shoki effects` | The remembered potions: for each effect, box, alarm and the maps on which it appears in the box |
+| `/shoki shardprofit` | Profit per shard fusion |
+| `/shoki craftprofit` | Profit per crafting and Forge recipe |
+| `/shoki petprofit` | Profit per pet; for each pet the list shows the best offer and the best one at level 1 |
+| `/shoki corpseprofitcheck` | Profit per corpse in the Glacite Mineshaft (Lapis, Umber, Tungsten, Vanguard) with and without RNG Meter, in chat |
+| `/shoki topslayer` | The three fastest boss times per Slayer (and tier) in chat, from the times saved by Slayer > Boss Kill time |
+| `/shoki profit` | The profit tracker's list: which finds count and how they are sold |
+| `/shoki dayprofit` | What the past days earned, optionally by SkyBlock year or mayor; a click shows the items |
+| `/shoki profitlog [migrate]` | Where the day log is and how many days it contains; `migrate` writes days from the config into the log |
+| `/shoki pet` | Build the pet HUD |
+| `/shoki update` | Fetch the newest version from GitHub; it is installed when you close the game |
+| `/shoki profittracker <item> set\|add\|remove <number>` | Straighten out a number in the profit box; the name is suggested |
+| `/shoki profittracker <item> countas <target>` | Count the item as its upcrafted version (`none` undoes it) |
 
-## Ist das sicher?
+## Is it safe?
 
-Der komplette Quelltext liegt hier offen — jede Zeile ist einsehbar und die Jar wird
-genau daraus gebaut. Wer nachsehen will, was die Mod tut, findet den Code unter
+The complete source code is open here — every line can be inspected, and the jar is built
+from exactly that. If you want to check what the mod does, you will find the code under
 [`src/client/java/com/shokiteufel/shokimod/`](src/client/java/com/shokiteufel/shokimod).
-Nach draussen redet die Mod nur mit öffentlichen Skyblock-APIs (`api.hypixel.net`,
-`hysky.de`, das NotEnoughUpdates-Verzeichnis) und mit dem eigenen Daten-Zweig auf
-GitHub. Selber bauen geht mit `./gradlew build`, die Jar landet dann in `build/libs/`.
+To the outside, the mod only talks to public Skyblock APIs (`api.hypixel.net`,
+`hysky.de`, the NotEnoughUpdates repository) and to its own data branch on
+GitHub. You can build it yourself with `./gradlew build`; the jar then ends up in `build/libs/`.
 
-## Lizenz
+## License
 
-LGPL-3.0-or-later, geerbt vom Upstream-Projekt GanKura. Siehe [LICENSE](LICENSE).
+LGPL-3.0-or-later, inherited from the upstream project GanKura. See [LICENSE](LICENSE).
 
-Alle übernommenen Funktionen, ihre Quell-Mods und deren Lizenzen stehen in
+All adopted features, their source mods and their licenses are listed in
 **[CREDITS.md](CREDITS.md)**.

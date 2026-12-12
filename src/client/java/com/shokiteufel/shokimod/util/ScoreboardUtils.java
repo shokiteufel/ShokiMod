@@ -16,12 +16,12 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
-// Hypixelのサイドバーは、各行を Team の Prefix/Suffix にテキストとして載せる形で表示している。
-// Team の集合をそのまま回すと順序が保証されないため、「ある行の1つ下の行」を参照したい機能
-// (Magma Bossのプログレスバー等)のために、表示順(スコア降順 = 上から下)で行を組み立てて返す。
+// Hypixel's sidebar shows each line as text placed in a Team's Prefix/Suffix.
+// Iterating the Team collection does not guarantee order, so for features that need "the line below a given line"
+// (e.g. the Magma Boss progress bar), lines are assembled and returned in display order (score descending = top to bottom).
 public class ScoreboardUtils {
 
-    // 色コード(§x)を保持したままのサイドバー行を、上から順に返す
+    // Returns the sidebar lines from top to bottom, keeping color codes (§x)
     public static List<String> getSidebarLines(Minecraft client) {
         if (client.level == null) return List.of();
 
@@ -30,7 +30,7 @@ public class ScoreboardUtils {
         if (objective == null) return List.of();
 
         List<PlayerScoreEntry> entries = new ArrayList<>(scoreboard.listPlayerScores(objective));
-        // スコアが大きい行ほど上に表示される
+        // Lines with a higher score are shown higher up
         entries.sort(Comparator.comparingInt(PlayerScoreEntry::value).reversed());
 
         List<String> lines = new ArrayList<>(entries.size());
@@ -40,13 +40,13 @@ public class ScoreboardUtils {
                 lines.add("");
                 continue;
             }
-            // owner はHypixel側が行を識別するためのダミー文字列なので連結しない
+            // owner is a dummy string Hypixel uses to identify lines, so do not concatenate it
             lines.add(toLegacyString(team.getPlayerPrefix()) + toLegacyString(team.getPlayerSuffix()));
         }
         return lines;
     }
 
-    // サイドバーのタイトル(SkyBlockでは "SKYBLOCK")。各行と違いObjective側に載っているため別途取得する
+    // Sidebar title ("SKYBLOCK" on SkyBlock). Unlike the lines it lives on the Objective, so it is fetched separately
     public static String getSidebarTitle(Minecraft client) {
         if (client.level == null) return "";
         Objective objective = client.level.getScoreboard().getDisplayObjective(DisplaySlot.SIDEBAR);
@@ -58,8 +58,8 @@ public class ScoreboardUtils {
         return text == null ? "" : TextCodes.stripLegacy(text);
     }
 
-    // Style で表現された装飾を § コードに戻す。
-    // Hypixelは文字列内に直接 § を埋め込む場合もあるが、その分はそのまま残るので両方に対応できる
+    // Converts formatting expressed as Style back into § codes.
+    // Hypixel sometimes embeds § directly in the string; those remain as is, so both cases are handled
     public static String toLegacyString(Component text) {
         StringBuilder sb = new StringBuilder();
         text.visit((Style style, String part) -> {

@@ -17,10 +17,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class WorldTextRenderMixin {
 
     /**
-     * Minecraft 26.1.2 仕様:
-     * DebugRenderer クラスでは render メソッドが廃止され、emitGizmos に統合されました。
+     * Minecraft 26.1.2 specification:
+     * In the DebugRenderer class the render method was removed and merged into emitGizmos.
      *
-     * メソッドシグネチャ (引数):
+     * Method signature (arguments):
      * Frustum frustum, double camX, double camY, double camZ, float partialTicks
      */
     @Inject(at = @At("TAIL"), method = "emitGizmos")

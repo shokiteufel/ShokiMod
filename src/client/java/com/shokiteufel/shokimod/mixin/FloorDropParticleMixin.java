@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Floor Drop はブロックではなく ItemDisplay の重なりでできているため、地形からは見つけられない。
- * 湧いた瞬間に出る HAPPY_VILLAGER のパーティクルが唯一の手掛かりなので、その座標をここで拾う。
+ * A Floor Drop is made of overlapping ItemDisplays rather than a block, so it cannot be found from the terrain.
+ * The HAPPY_VILLAGER particle emitted on spawn is the only clue, so its coordinates are picked up here.
  *
- * このメソッドはネットワークスレッドで呼ばれる。ワールドやエンティティに触ると壊れるので、
- * 座標を控えるだけに留め、実際の照合は tick 側(FloorDropHandler)で行う。
+ * This method is called on the network thread. Touching the world or entities there breaks things,
+ * so it only records the coordinates; the actual matching is done on the tick side (FloorDropHandler).
  */
 @Mixin(ClientPacketListener.class)
 public class FloorDropParticleMixin {

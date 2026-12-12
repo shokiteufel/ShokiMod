@@ -43,7 +43,7 @@ import java.util.Optional;
 
 public class ModConfig extends Config {
 
-    // ★修正1: final を外して、ファイルから読み込んだデータで上書きできるようにします
+    // ★Fix 1: removed final so it can be overwritten with the data loaded from the file
     public static ModConfig INSTANCE = new ModConfig();
 
     /**
@@ -52,7 +52,7 @@ public class ModConfig extends Config {
      */
     public static final float HUD_BACKGROUND = 0.0f;
 
-    // ★修正2: セーブ＆ロード用のGsonを準備 (@Expose が付いた変数だけを処理する設定)
+    // ★Fix 2: set up a Gson for save & load (configured to process only fields marked @Expose)
     /** Paketsichtbar, damit sich das Lesen alter Dateien (Umzüge wie {@link #migrateForge}) mit echtem JSON prüfen lässt */
     static final Gson GSON = new GsonBuilder()
             .excludeFieldsWithoutExposeAnnotation()
@@ -78,20 +78,20 @@ public class ModConfig extends Config {
     @Expose
     public String lastSearch = null;
 
-    // ★修正3: 保存先を config/shokimod/shokimod_config.properties に変更
+    // ★Fix 3: changed the save location to config/shokimod/shokimod_config.properties
     private static File getConfigFile() {
-        // "config/shokimod" というフォルダへのパスを作成
+        // Build the path to the "config/shokimod" folder
         File dir = ModPaths.configDir().toFile();
 
-        // もし "shokimod" フォルダが存在しなければ、新しく作成する
+        // If the "shokimod" folder does not exist, create it
         if (!dir.exists()) {
             dir.mkdirs();
         }
 
-        // そのフォルダの中の "shokimod_config.properties" を指定
+        // Point to "shokimod_config.properties" inside that folder
         return new File(dir, "shokimod_config.properties");
     }
-    // ★修正4: 起動時にファイルを読み込むメソッドを強化
+    // ★Fix 4: improved the method that loads the file at startup
     /**
      * Farben bekamen ihre Kanäle bisher von den Drops: Teilen an Party und Guild war ein
      * Schalter für beides. Wer "Share dyes" an hatte, bekommt die beiden Haken einmalig so
@@ -873,7 +873,7 @@ public class ModConfig extends Config {
             if (loaded != null) INSTANCE = loaded;
         }
 
-        // ★超重要: Gsonでデータを読み込むと、transient（保存除外）にしていた「ボタンの処理」が消滅してしまうため、ここで再セットする！
+        // ★Very important: loading data with Gson wipes the transient (not saved) "button actions", so set them again here!
         if (INSTANCE.mobVisuals == null) INSTANCE.mobVisuals = new MobVisualsCategory();
         if (INSTANCE.chat == null) INSTANCE.chat = new ChatRulesCategory();
         if (INSTANCE.shortcuts == null) INSTANCE.shortcuts = new ArrayList<>();
@@ -1389,7 +1389,7 @@ public class ModConfig extends Config {
         INSTANCE.mobVisuals.customTargets.removeIf(m -> m == null);
         INSTANCE.mobVisuals.customTargets.forEach(m -> {
             m.pattern = CustomMob.normalize(m.pattern);
-            // 後から足したフィールドは旧設定に無いので、読み込み後に補う
+            // Fields added later are missing from old configs, so fill them in after loading
             if (m.mode == null) m.mode = CustomMob.Mode.NAME;
             if (m.typeId == null) m.typeId = "";
             if (m.variant == null) m.variant = "";
@@ -1573,19 +1573,19 @@ public class ModConfig extends Config {
         return StructuredText.of("ShokiTeufel (Release: " + version + ")");
     }
 
-    // ★ バージョンを取得するための専用メソッドを追加
+    // ★ Added a dedicated method for getting the version
     private String getModVersion() {
-        // "shokimod" の部分は、あなたの fabric.mod.json に書かれている "id" に合わせてください
+        // Make the "shokimod" part match the "id" written in your fabric.mod.json
         Optional<ModContainer> container = FabricLoader.getInstance().getModContainer("shokimod");
         if (container.isPresent()) {
-            // モジュールのメタデータからバージョンを文字列として取得
+            // Get the version as a string from the module metadata
             return container.get().getMetadata().getVersion().getFriendlyString();
         }
-        return "Unknown"; // 取得に失敗した場合の保険
+        return "Unknown"; // Fallback in case retrieval fails
     }
 
     // ==========================================
-    // ★追加: 消えてしまっていた「セーブ処理」の本体を復活！
+    // ★Added: restored the body of the "save process" that had gone missing!
     // ==========================================
     @Override
     public synchronized void saveNow() {
@@ -1675,7 +1675,7 @@ public class ModConfig extends Config {
     }
 
     // ==========================================
-    // カテゴリの定義
+    // Category definitions
     //
     // Die Reihenfolge ist die des Menüs, und sie folgt der Frage "wo bin ich
     // gerade": zuerst die Inseln und Tätigkeiten - Mining, Fishing, Hunting,
@@ -10913,7 +10913,7 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Mob Visuals", desc = "Master switch. Off pauses everything in this tab at once, without losing any setting.")
         @ConfigEditorBoolean
         public boolean masterEnabled = true;
-        // ネームプレートの基準サイズ。1.0 でGUIスケール4相当の見え方になる
+        // Base size of the nameplate. 1.0 looks like GUI scale 4
         public static final float DEFAULT_NAMEPLATE_SCALE = 1.0f;
         public static final double MIN_RADIUS = 16.0;
         public static final double MAX_RADIUS = 1024.0;
@@ -10928,7 +10928,7 @@ public class ModConfig extends Config {
         @ConfigEditorText
         public String customInput = "";
 
-        // ボタンは保存対象外なので @Expose を付けず transient にする
+        // Buttons are not saved, so make them transient without @Expose
         @ConfigOption(name = "Add", desc = "Adds the name above to your own list.")
         @ConfigEditorButton(buttonText = "Add")
         public transient Runnable addCustomInput = () -> {
@@ -10954,7 +10954,7 @@ public class ModConfig extends Config {
         @ConfigEditorButton(buttonText = "None")
         public transient Runnable clearCustomTargets = () -> customTargets.clear();
 
-        // MoulConfig のスライダーは数値欄の幅が 55px 固定で 4 桁が入らないため、テキスト入力にする
+        // MoulConfig sliders have a fixed 55px value box that cannot fit 4 digits, so use text input
         @Expose
         @ConfigOption(name = "Search Radius", desc = "How far the pickers look, in blocks (16 - 1024). Beyond about 128 blocks there is usually nothing to find.")
         @ConfigEditorText
@@ -11090,7 +11090,7 @@ public class ModConfig extends Config {
             }
         }
 
-        /** Tracer をどのモブに出すか。表示名はそのまま設定画面の選択肢になる */
+        /** Which mobs get a Tracer. The display names are used directly as the options on the config screen */
     }
 
     public static class ChatRulesCategory {

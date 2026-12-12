@@ -14,15 +14,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Critter Safari の追加マーカー。
+ * Additional markers for Critter Safari.
  *
- * 壊せる壁の座標と Rockmite Mound の判定条件は crittermod (MIT, Rok) から取った。
- * 壁の座標は作者がゲーム内で集めたデータで、こちらで導き出せる類のものではない。
- * Mound の判定はアルゴリズムなので考え方だけ借り、実装は書き直している。
+ * The breakable wall coordinates and the Rockmite Mound criteria were taken from crittermod (MIT, Rok).
+ * The wall coordinates are data the author collected in game, not something we could derive here.
+ * The Mound check is an algorithm, so only the idea is borrowed and the implementation is rewritten.
  */
 public final class SafariExtras {
 
-    /** Snooper の壊せる壁。Cavern バイオーム */
+    /** Snooper's breakable walls. Cavern biome */
     private static final int[][] SNOOPER_WALLS = {
             {-126, 39, 74},
             {-114, 39, 87},
@@ -31,15 +31,15 @@ public final class SafariExtras {
             {-95, 40, 42},
     };
 
-    /** Troodon の壊せる壁。Icy バイオーム */
+    /** Troodon's breakable walls. Icy biome */
     private static final int[][] TROODON_WALLS = {
             {-104, 80, -95},
             {-131, 78, -61},
             {-109, 89, -27},
     };
 
-    // Mound 判定のしきい値。すべて crittermod の実測値に合わせている
-    private static final double MOUND_RANGE_SQR = 4096.0;   // 64 ブロック
+    // Thresholds for the Mound check. All match the values measured by crittermod
+    private static final double MOUND_RANGE_SQR = 4096.0;   // 64 blocks
     /** Der Cavern liegt unter Tage. Alles darüber ist kein Hügel */
     private static final double MOUND_MAX_Y = 65.0;
     private static final double MOUND_MIN_WIDTH = 0.35;

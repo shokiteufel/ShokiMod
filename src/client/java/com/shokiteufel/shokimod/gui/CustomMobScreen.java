@@ -23,10 +23,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * ユーザー定義モブの一覧と、周囲からの取り込み。
+ * List of user-defined mobs, and importing from the surroundings.
  *
- * 取り込みは2通り。名前のあるモブはネームタグから、名前を持たないモブは
- * エンティティ型から拾う。Critter Safari のモブは大半が後者にあたる。
+ * There are two ways to import: mobs with a name are taken from their name tags, mobs without one
+ * by their entity type. Most Critter Safari mobs fall into the latter group.
  */
 public class CustomMobScreen extends Screen {
 
@@ -35,7 +35,7 @@ public class CustomMobScreen extends Screen {
     private static final int WIDGET_HEIGHT = 20;
     private static final int LIST_TOP = 62;
 
-    // 表示名と検索条件を別々に持たせるため、1行を4つに割る
+    // Display name and search condition are held separately, so one row is split into four
     private static final int COLUMN_TOGGLE = 0;
     private static final int COLUMN_LABEL = 36;
     private static final int COLUMN_DEFAULT = 156;
@@ -66,7 +66,7 @@ public class CustomMobScreen extends Screen {
     /** "Named mobs within 48 blocks ..." - neu gebaut nur, wenn sich die Radius-Eingabe in der Config ändert */
     private final FensterText.Gemerkt hinweisNamed = new FensterText.Gemerkt();
 
-    /** 周囲でまとめた候補。名前モードでは pattern を、型モードでは残りを使う */
+    /** A candidate grouped from the surroundings. Name mode uses pattern, type mode uses the rest */
     private record Candidate(String label, String pattern, String typeId, boolean invisible,
                              String variant, int color, int count, double distance) {
         boolean isTypeMode() {
@@ -165,7 +165,7 @@ public class CustomMobScreen extends Screen {
             button.setMessage(onOff(mob.enabled));
         }).bounds(x + COLUMN_TOGGLE, y, 36, WIDGET_HEIGHT).build());
 
-        // 表示名。ネームプレートにもこの文字が出る。検索条件とは独立
+        // Display name. This text also appears on the nameplate. Independent of the search condition
         EditBox labelBox = new EditBox(font, x + COLUMN_LABEL, y, LABEL_WIDTH, WIDGET_HEIGHT,
                 Component.literal("Display name"));
         labelBox.setMaxLength(48);
@@ -185,7 +185,7 @@ public class CustomMobScreen extends Screen {
         addRenderableWidget(reset);
 
         if (mob.isNameMode()) {
-            // 検索条件。ここを変えても表示名は変わらない
+            // Search condition. Changing it does not change the display name
             EditBox matchBox = new EditBox(font, x + COLUMN_MATCH, y, MATCH_WIDTH, WIDGET_HEIGHT,
                     Component.literal("Match"));
             matchBox.setMaxLength(64);
@@ -194,7 +194,7 @@ public class CustomMobScreen extends Screen {
             matchBox.setResponder(value -> mob.pattern = value);
             addRenderableWidget(matchBox);
         } else {
-            // 型ベースは編集させず、何に当たるかだけ見せる
+            // Type-based entries are not editable; only show what they match
             Button info = Button.builder(
                     Component.literal("§7" + shortTypeName(mob)), button -> {
                     }).bounds(x + COLUMN_MATCH, y, MATCH_WIDTH, WIDGET_HEIGHT).build();
@@ -303,7 +303,7 @@ public class CustomMobScreen extends Screen {
 
     private void addCandidate(Candidate candidate) {
         if (isKnown(candidate)) return;
-        // 一覧用の見出しには色コードが入っているので、保存する表示名からは落とす
+        // The list heading contains color codes, so strip them from the display name being saved
         String plainLabel = CustomMob.normalize(candidate.label());
         targets().add(candidate.isTypeMode()
                 ? CustomMob.byType(candidate.typeId(), plainLabel, candidate.invisible(),
@@ -311,13 +311,13 @@ public class CustomMobScreen extends Screen {
                 : CustomMob.byName(candidate.pattern(), candidate.color()));
     }
 
-    /** 周囲を集める。タブによって、名前のあるものと無いものを振り分ける */
+    /** Collects the surroundings. Depending on the tab, splits them into named and unnamed */
     private void scanNearby() {
         candidates = new ArrayList<>();
         if (minecraft == null || minecraft.level == null || minecraft.player == null) return;
 
-        // 大きな半径では AABB 検索が空のセクションまで舐めてしまうので、
-        // 読み込み済みのエンティティを距離で絞る。こちらは半径に関係なく一定の手間で済む
+        // With a large radius an AABB search would crawl through even empty sections,
+        // so filter the loaded entities by distance. This costs the same regardless of the radius
         double reach = radius();
         double reachSqr = reach * reach;
         Map<String, Candidate> merged = new LinkedHashMap<>();
@@ -337,7 +337,7 @@ public class CustomMobScreen extends Screen {
                 merge(merged, cleaned, new Candidate(cleaned, cleaned, null, false, "",
                         CustomMob.DEFAULT_COLOR, 1, distance));
             } else {
-                // 名前を持つものは名前タブ側の担当。ここでは残りを型でまとめる
+                // Named ones are handled by the name tab. Here the rest are grouped by type
                 if (named) continue;
                 if (entity instanceof Player) continue;
                 if (entity instanceof ArmorStand stand && stand.isMarker()) continue;
@@ -374,9 +374,9 @@ public class CustomMobScreen extends Screen {
     }
 
     /**
-     * NPC と Schilder を grob aussortieren.
-     * Hypixel の NPC はプレイヤー実体、案内板は本体を持たないアーマースタンドなので、
-     * 近くに普通のモブがいるかどうかで見分ける。
+     * Roughly filters out NPCs and signs.
+     * Hypixel NPCs are player entities and signs are armor stands without a body,
+     * so they are told apart by whether there is an ordinary mob nearby.
      */
     private boolean looksLikeNpc(Entity nameTag) {
         if (nameTag instanceof Player) return true;

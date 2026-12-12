@@ -4,7 +4,7 @@ import com.shokiteufel.shokimod.render.HudRenderer;
 import net.minecraft.client.DeltaTracker;
 // 26.2: extractRenderState(GuiGraphicsExtractor, DeltaTracker) ist von Gui nach Hud gewandert
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.gui.GuiGraphicsExtractor; // GuiGraphicsから置き換え
+import net.minecraft.client.gui.GuiGraphicsExtractor; // Replaced GuiGraphics
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -32,7 +32,7 @@ public class HudRenderMixin {
      */
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void onExtractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-        // HudRenderer.render も GuiGraphicsExtractor を受け取るように修正済み
+        // HudRenderer.render has also been updated to accept GuiGraphicsExtractor
         HudRenderer.render(graphics, deltaTracker);
     }
 

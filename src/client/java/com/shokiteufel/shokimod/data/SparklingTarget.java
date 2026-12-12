@@ -4,18 +4,18 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Sparkling(レア個体)専用の対象。
+ * Target dedicated to Sparkling (rare individuals).
  *
- * Hypixel は珍しい個体だけ "Sparkling Rockmite" のように接頭辞つきの名前を付ける。
- * 通常個体は名前を持たず色などで見分けるしかないが、Sparkling は名前で確実に分かる。
+ * Hypixel gives only rare individuals a prefixed name such as "Sparkling Rockmite".
+ * Normal ones have no name and can only be told apart by color etc., but Sparkling ones are reliably known by name.
  *
- * 接頭辞だけでは足りない。Hypixel は Critterdex の進捗ホログラムにも
- * "SPARKLING ... Critterdex Progress:" という名前を付けており、これはモブではない。
- * crittermod と同じく、接頭辞の後ろが実在の種名であることまで確かめる。
- * 種名は Safari の enum から作るので、対応種を増やせばここも自動で追従する。
+ * The prefix alone is not enough. Hypixel also names the Critterdex progress hologram
+ * "SPARKLING ... Critterdex Progress:", and that is not a mob.
+ * As in crittermod, we also verify that what follows the prefix is an actual species name.
+ * The species names are built from the Safari enums, so adding supported species updates this automatically.
  *
- * ユーザーのリストには載せず常設の対象として扱うため、
- * targets() に自分だけを返し、表示可否は設定から直接決める。
+ * It is treated as a permanent target that is not put in the user's list,
+ * so targets() returns only itself and visibility is decided directly from the config.
  */
 public final class SparklingTarget implements MobVisual {
 
@@ -26,11 +26,11 @@ public final class SparklingTarget implements MobVisual {
     }
 
     private static ModConfig.MobVisualsCategory visuals() {
-        return ModConfig.INSTANCE.mobVisuals;   // 全体トグル
+        return ModConfig.INSTANCE.mobVisuals;   // Global toggle
     }
 
     private static ModConfig.SafariCategory cfg() {
-        return ModConfig.INSTANCE.safari;    // Sparkling 固有の設定
+        return ModConfig.INSTANCE.safari;    // Settings specific to Sparkling
     }
 
     /**
@@ -50,9 +50,9 @@ public final class SparklingTarget implements MobVisual {
             "wumpa");
 
     /**
-     * 接頭辞の後ろに続く種名。Sparkling でなければ null。
+     * The species name following the prefix. null if not Sparkling.
      *
-     * 体力表示が後ろに付くことがあるので、完全一致ではなく種名で始まるかを見る。
+     * A health display may follow, so check that it starts with the species name rather than matching exactly.
      */
     public static String species(String rawName) {
         String clean = CustomMob.normalize(rawName);
@@ -66,12 +66,12 @@ public final class SparklingTarget implements MobVisual {
         return null;
     }
 
-    /** 名前が Sparkling の個体を指しているか。色コードやアイコンは先に落としてから渡す */
+    /** Whether the name refers to a Sparkling individual. Strip color codes and icons before passing it in */
     public static boolean isSparkling(String rawName) {
         return species(rawName) != null;
     }
 
-    /** ネームプレートには種類まで出す。体力表示などの余計な後ろは落とす */
+    /** The nameplate shows the species too. Extra trailing parts such as the health display are dropped */
     public static String displayName(String rawName) {
         String name = species(rawName);
         if (name == null) return CustomMob.normalize(rawName);
@@ -88,7 +88,7 @@ public final class SparklingTarget implements MobVisual {
         return cfg().sparklingColorRGB();
     }
 
-    // エリア判定や捕獲済み判定は使わないので、shown() を通さず設定だけで決める
+    // No area check or caught check is used, so decide from the config alone without going through shown()
     @Override
     public boolean highlight() {
         return MobVisual.master() && cfg().sparklingEnabled && visuals().enableHighlight;

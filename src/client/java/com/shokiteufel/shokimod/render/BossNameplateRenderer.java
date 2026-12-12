@@ -11,27 +11,27 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 
-// EntityHighlightManagerが検出したボスの視覚エンティティに追従する形で、名前とHPを2行で表示する。
-// 表示位置はモブの当たり判定の中心(足元 + 高さの半分)をスクリーン座標へ投影したもので、
-// バニラのネームタグ(頭上)とは重ならない。
+// Shows name and HP on two lines, following the boss's visual entity detected by EntityHighlightManager.
+// The position is the center of the mob's hitbox (feet + half the height) projected to screen coordinates,
+// so it does not overlap the vanilla name tag (above the head).
 //
-// ワールド内テキスト(TextGizmo)ではなくHUDとして描画している理由:
-// Gizmoはワールド描画パスの中で処理されるため、Glow(エンティティ輪郭)のポストエフェクトに
-// 上書きされてしまう(26.2ではGizmoがmainパス内でsubmitされるため特に顕著)。
-// HUDはワールド描画とポストエフェクトがすべて終わった後に描かれるので、確実に最前面になる。
+// Why this is drawn on the HUD instead of as in-world text (TextGizmo):
+// Gizmos are processed within the world render pass, so the Glow (entity outline) post effect
+// would draw over them (especially noticeable on 26.2, where Gizmos are submitted inside the main pass).
+// The HUD is drawn after all world rendering and post effects, so it is reliably on top.
 //
-// 表示対象と文字列の組み立ては tick 側(EntityHighlightManager)で行い、ここでは毎フレームの描画のみを担当する。
+// Choosing targets and building strings happens on the tick side (EntityHighlightManager); this only draws each frame.
 public class BossNameplateRenderer {
 
     /** Beschriftung auf ihre Zeilen - gefüllt beim ersten Bild, danach nur gelesen */
     private static final java.util.Map<String, String[]> SPLIT_CACHE = new java.util.HashMap<>();
-    // 行の区切り
+    // Line separator
     private static final String LINE_SEPARATOR = "\n";
-    // ネームプレートの基準GUIスケール。実際のGUIスケールでこの値を割った倍率で描画することで、
-    // GUIスケール設定を変えても画面上での大きさが変わらないようにする。
-    // 設定のサイズ(既定1.0)はこの見え方に対する倍率として掛ける
+    // Base GUI scale of the nameplate. Drawing with a factor of this value divided by the actual GUI scale
+    // keeps the on-screen size the same even when the GUI scale setting changes.
+    // The configured size (default 1.0) is applied as a multiplier on top of this appearance
     private static final double REFERENCE_GUI_SCALE = 4.0;
-    // projectPointToScreen の戻り値は正規化デバイス座標。z > 1 はカメラの後方を意味する
+    // projectPointToScreen returns normalized device coordinates. z > 1 means behind the camera
     private static final double NDC_BEHIND_CAMERA_Z = 1.0;
 
     public static void render(GuiGraphicsExtractor graphics, Minecraft client, float partialTicks) {
@@ -42,7 +42,7 @@ public class BossNameplateRenderer {
         Vec3 cameraPos = camera.position();
         float screenWidth = client.getWindow().getGuiScaledWidth();
         float screenHeight = client.getWindow().getGuiScaledHeight();
-        // GUIスケールの影響を打ち消し、設定を変えても常に同じ大きさで表示する
+        // Cancel out the GUI scale so the size stays the same when the setting changes
         float textScale = (float) (REFERENCE_GUI_SCALE / client.getWindow().getGuiScale())
                 * ModConfig.INSTANCE.mobVisuals.nameplateScale;
 
@@ -50,13 +50,13 @@ public class BossNameplateRenderer {
             Entity entity = entry.getKey();
             if (entity.isRemoved()) continue;
 
-            // 補間済み座標を使い、tick間でも滑らかにモブへ追従させる
+            // Use interpolated coordinates to follow the mob smoothly between ticks as well
             Vec3 center = entity.getPosition(partialTicks).add(0, EntityHighlightManager.renderAnchorHeight(entity), 0);
-            // カメラと同じ位置だと投影が破綻するため除外する
+            // Skip when at the same position as the camera, since the projection breaks down
             if (cameraPos.distanceToSqr(center) < 1.0E-4) continue;
 
             Vec3 ndc = client.gameRenderer.projectPointToScreen(center);
-            // カメラの後方にある対象は、投影結果が反転して画面内に現れてしまうので描画しない
+            // Targets behind the camera would show up mirrored on screen after projection, so do not draw them
             if (ndc.z > NDC_BEHIND_CAMERA_Z) continue;
 
             float centerX = (float) (ndc.x * 0.5 + 0.5) * screenWidth;
@@ -65,10 +65,10 @@ public class BossNameplateRenderer {
             String[] lines = splitLines(entry.getValue());
 
             graphics.pose().pushMatrix();
-            // 先にモブの中心へ移動してから縮小する。順序が逆だと表示位置までスケールされてずれる
+            // Move to the mob's center first, then scale down. The other order would scale the position too and shift it
             graphics.pose().translate(centerX, centerY);
             graphics.pose().scale(textScale, textScale);
-            // 以降はスケール後の座標系。2行分の高さの中心が原点に来るように上へずらす
+            // From here on, scaled coordinates. Shift up so the center of the two lines sits at the origin
             int topY = -lines.length * font.lineHeight / 2;
             for (int i = 0; i < lines.length; i++) {
                 graphics.text(font, lines[i], -com.shokiteufel.shokimod.util.TextCache.breite(font, lines[i]) / 2, topY + i * font.lineHeight, 0xFFFFFFFF, true);
@@ -77,8 +77,8 @@ public class BossNameplateRenderer {
         }
     }
 
-    // 1行目に名前、2行目にHPを置いた表示文字列を組み立てる。
-    // HPが未取得(スキャン直後など)の場合は名前のみを返す
+    // Builds the display string with the name on line 1 and HP on line 2.
+    // If HP is not yet known (e.g. right after a scan), returns only the name
     public static String buildLabel(String coloredName, String rawHealth) {
         if (!ModConfig.INSTANCE.mobVisuals.showNameplateHealth) return coloredName;
         return withSecondLine(coloredName, rawHealth);
@@ -89,10 +89,10 @@ public class BossNameplateRenderer {
         return line.isEmpty() ? coloredName : coloredName + LINE_SEPARATOR + line;
     }
 
-    // ハイライト色(ARGB)に対応する§カラーコードを求め、名前部分の色として使う
+    // Finds the § color code matching the highlight color (ARGB) and uses it for the name part
     public static String colorCode(int argb) {
-        // MobVisual が持つ色をすべて網羅する。抜けがあると
-        // ネームプレートだけ白くなり、Highlight/Tracer と色が食い違う
+        // Covers every color a MobVisual has. A missing one would
+        // turn just the nameplate white, mismatching Highlight/Tracer
         return switch (argb & 0xFFFFFF) {
             case 0x555555 -> "§8";
             case 0xAAAAAA -> "§7";
@@ -109,10 +109,10 @@ public class BossNameplateRenderer {
         };
     }
 
-    // 残量に応じて色分けする
+    // Color by the remaining amount
     private static String formatHealth(String raw) {
         if (raw == null || raw.isEmpty()) return "";
-        // Magma Boss のみ、サイドバー由来の色コード込み文字列がそのまま入る
+        // Only for Magma Boss, the string taken from the sidebar, color codes included, is used as is
         if (raw.startsWith(ModConstants.RAW_HEALTH_PREFIX)) return raw.substring(ModConstants.RAW_HEALTH_PREFIX.length());
 
         String[] parts = raw.split("/");
@@ -128,7 +128,7 @@ public class BossNameplateRenderer {
         return color + parts[0] + "§f/§a" + parts[1];
     }
 
-    // 「1.2M」「850k」のような省略表記を数値に戻す
+    // Converts abbreviated notation such as "1.2M" or "850k" back to a number
     private static double parseHealthValue(String s) {
         try {
             s = s.trim().replace(",", "");

@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 
-// 対象と色は tick 側(EntityHighlightManager)で決まっているので、ここでは線を引くだけ。
-// Highlight とは独立した集合を見るため、Highlight を切っていても Tracer 単独で使える
+// Targets and colors are decided on the tick side (EntityHighlightManager), so this only draws lines.
+// It reads a set independent of Highlight, so Tracer works on its own even with Highlight off
 public class EntityTracerRenderer {
 
     public static void emitGizmos(Minecraft client, float partialTicks) {
@@ -22,14 +22,14 @@ public class EntityTracerRenderer {
 
         if (EntityHighlightManager.tracerEntities.isEmpty()) return;
 
-        // 三人称ではカメラがプレイヤーの後方へ離れるため、カメラ位置を始点にすると
-        // 線が背後から伸びているように見えるので、その場合だけプレイヤーの目の位置を使う。
+        // In third person the camera sits behind the player, so starting at the camera position
+        // makes the line seem to come from behind; only then is the player's eye position used.
         //
-        // 一人称ではカメラ位置をそのまま始点にする。しゃがみ中のカメラは
-        // 目の高さへ毎フレーム少しずつ近づく形で補間されており、getEyePosition() の
-        // 高さとは一致しない。その差がそのまま線の向きのずれになるため、
-        // カメラを基準にすることで始点を画面中央に固定する。
-        // 始点がカメラ原点と重なって線が見えなくなる分だけ視線方向へずらす
+        // In first person the camera position is the start point. While sneaking, the camera
+        // is interpolated to approach eye height a little each frame and does not match
+        // the height of getEyePosition(). That difference would directly skew the line's direction,
+        // so the camera is used as the reference to keep the start point at the screen center.
+        // Offset along the view direction, since a start point at the camera origin would make the line invisible
         Camera camera = client.gameRenderer.mainCamera();
         Vec3 basePos = camera.isDetached() ? client.player.getEyePosition(partialTicks) : camera.position();
         Vec3 startPos = basePos.add(client.player.getViewVector(partialTicks).scale(0.2));

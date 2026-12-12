@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.IntSupplier;
 
-// 文字の代わりに色そのものを見せるボタン。押すと色選択画面へ移る
+// A button showing the color itself instead of text. Pressing it opens the color picker
 public class ColorSwatchButton extends Button {
 
     private final IntSupplier color;
@@ -31,7 +31,7 @@ public class ColorSwatchButton extends Button {
         int bottom = getBottom() - 4;
         int middle = (left + right) / 2;
 
-        // 左半分が枠線の色、右半分は塗りつぶしの濃さが分かるように暗い下地の上へ重ねる
+        // Left half is the outline color; the right half is drawn over a dark backdrop to show the fill opacity
         graphics.fill(left, top, middle, bottom, 0xFF000000 | color.getAsInt());
         graphics.fill(middle, top, right, bottom, 0xFF303030);
         graphics.fill(middle, top, right, bottom, (fillAlpha.getAsInt() << 24) | color.getAsInt());

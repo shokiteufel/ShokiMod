@@ -57,13 +57,13 @@ public class EntityHighlightManager {
     private static final double SAFARI_CENTER_X = -50.0;
     private static final double SAFARI_CENTER_Z = 0.0;
 
-    // Display(アイテム/ブロック表示)の表示位置。
-    // Display は原点がそのまま見た目の中心になるため、足元からの補正は要らない
+    // Display position for Display (item/block display) entities.
+    // A Display's origin is its visual center, so no offset from the feet is needed
     private static final double DISPLAY_ANCHOR = 0.0;
-    // ネームタグから本体を探す半径(ブロック)
+    // Radius (blocks) for searching for the body from a name tag
     private static final double NAMETAG_SEARCH_RADIUS = 4.0;
-    // skull を被せたアーマースタンドは、足元ではなく頭の位置に見た目がある。
-    // 表示をそこへ合わせるための、足元からの高さ(ブロック)
+    // An armor stand wearing a skull has its visual at the head, not at the feet.
+    // Height from the feet (blocks) used to move the display there
     private static final double HEAD_STAND_ANCHOR = 1.7;
     private static final double SMALL_HEAD_STAND_ANCHOR = 0.85;
 
@@ -185,7 +185,7 @@ public class EntityHighlightManager {
 
         customGlowColors.clear();
         nameplateEntities.clear();
-        // 型で消せない見た目エンティティは毎 tick 作り直す
+        // Visual entities that cannot be removed by type are rebuilt every tick
         highlightedEntities.removeAll(rebuiltVisuals);
         rebuiltVisuals.clear();
         nametagClaimedEntities.clear();
@@ -250,13 +250,13 @@ public class EntityHighlightManager {
             CustomMob mob = targets.get(i);
             if (mob == null || !mob.isUsable() || !mob.anyEnabled()) continue;
             scanCustom = true;
-            // 型ベースの規則は名前を持たないモブが対象なので、名前フィルタの外で回す必要がある
+            // Type-based rules target mobs without names, so they must run outside the name filter
             if (!mob.isNameMode()) {
                 scanCustomType = true;
                 break;
             }
         }
-        // レア個体は接頭辞つきの名前を持つので、名前ループの中で拾える
+        // Rare individuals have a prefixed name, so they can be picked up inside the name loop
         boolean scanSparkling = SparklingTarget.INSTANCE.anyEnabled();
         boolean scanHideyho = HideyhoTarget.enabled();
         // Die Pests im Garden: nur dort, mit eigenen Schaltern
@@ -296,7 +296,7 @@ public class EntityHighlightManager {
                     if (custom.isNameMode() || !custom.isUsable() || !custom.anyEnabled()) continue;
                     if (!custom.matchesType(entity)) continue;
 
-                    // 透明な個体は当たり判定。見た目を担うスタンドや Display に付け替える
+                    // An invisible individual is a hitbox. Switch to the stand or Display that provides the visual
                     Entity visual = entity;
                     if (entity.isInvisible()) {
                         Entity companion = nametagVisual(client, entity);
@@ -304,7 +304,7 @@ public class EntityHighlightManager {
                     }
                     CustomMobDebug.typeMatched(custom.label(), entity, visual);
 
-                    // 透明なものを光らせても何も見えないので、その場合だけ Glow を見送る
+                    // Glowing something invisible shows nothing, so skip the Glow only in that case
                     if (custom.highlight() && !visual.isInvisible()) {
                         registerHighlight(visual, custom);
                         CustomMobDebug.registered(custom.label(), visual, custom.glowColorRGB());
@@ -352,7 +352,7 @@ public class EntityHighlightManager {
                 }
             }
 
-            // Sparkling(レア個体)。接頭辞と、その後ろの種名の両方で判定する
+            // Sparkling (rare individual). Checked by both the prefix and the species name after it
             if (scanSparkling && SparklingTarget.isSparkling(nameStr)) {
                 SparklingTarget target = SparklingTarget.INSTANCE;
                 Entity visualTarget = customVisual(client, entity);
@@ -404,8 +404,8 @@ public class EntityHighlightManager {
                 }
             }
 
-            // ユーザーが Customize で追加したモブ。エリアを限定しないので毎回見る。
-            // 体力表示が変わり続けるため、判定は保存時に整えた名前の部分一致で行う
+            // Mobs the user added via Customize. Not limited to an area, so checked every time.
+            // The health display keeps changing, so match by partial match on the name normalized at save time
             // Der Name wird für alle Regeln einmal aufbereitet (und nur, wenn überhaupt eine Namensregel fragt), nicht je Regel neu
             String hay = null;
             for (CustomMob custom : ModConfig.INSTANCE.mobVisuals.customTargets) {
@@ -417,11 +417,11 @@ public class EntityHighlightManager {
                 debugMatchCount++;
                 CustomMobDebug.matched(CustomMob.normalize(custom.pattern), CustomMob.normalize(nameStr), entity);
 
-                // Hypixel はネームタグを別のアーマースタンドで持つので、その下の本体を探す
+                // Hypixel keeps the name tag on a separate armor stand, so look for the body below it
                 Entity visualTarget = customVisual(client, entity);
                 CustomMobDebug.resolved(custom.pattern, entity, visualTarget);
-                // 本体が見つからない場合はネームタグ自体を対象にして、
-                // 座標さえあれば描ける Tracer とネームプレートは出す
+                // If no body is found, target the name tag itself,
+                // so that the Tracer and nameplate, which only need coordinates, are still shown
                 Entity visual = visualTarget != null ? visualTarget : entity;
                 if (visualTarget != null) {
                     nametagClaimedEntities.add(visualTarget);
@@ -991,14 +991,14 @@ public class EntityHighlightManager {
     }
 
     private static void registerHighlight(Entity visual, MobVisual target) {
-        // marker でないアーマースタンドは、そのままだと腕・胴・脚の輪郭まで出てしまう。
-        // 描画時だけ marker として扱わせ、ヘッドだけの輪郭にする
+        // A non-marker armor stand would otherwise also show outlines of arms, torso and legs.
+        // Treat it as a marker during rendering only, for a head-only outline
         if (visual instanceof ArmorStand stand && !stand.isMarker()) headOnlyGlowEntities.add(visual);
 
         highlightedEntities.add(visual);
-        // アーマースタンドや Display は型による一括削除ができないので、毎 tick 作り直す集合へ入れる
+        // Armor stands and Displays cannot be cleared in bulk by type, so put them in a set rebuilt every tick
         rebuiltVisuals.add(visual);
-        // 同じ型でも呼び名ごとに色が変わるため、mixin から引けるよう控えておく
+        // The color differs by name even for the same type, so record it for the mixin to look up
         customGlowColors.put(visual, target.glowColorRGB());
     }
 
@@ -1010,10 +1010,10 @@ public class EntityHighlightManager {
         if (target.tracer()) addTracer(entity, target, target.tracerColorARGB());
     }
 
-    // Tracer の対象を登録する。既定では線が乱立しないよう、同じモブ(key)の中では
-    // 自分に最も近い1体だけに絞る。走査順は検出方法ごとにばらばらなので、
-    // より近い個体が来たら差し替える形で絞り込む。
-    // 設定が All のときは絞り込まず、見つかったモブすべてに線を引く
+    // Registers a Tracer target. By default, to avoid a clutter of lines, only the one closest
+    // to the player is kept per mob (key). The scan order differs by detection method,
+    // so narrow down by replacing whenever a closer individual shows up.
+    // When the setting is All, no narrowing: draw a line to every mob found
     private static void addTracer(Entity entity, Object key, int colorARGB) {
         if (entity == null) return;
         Player player = Minecraft.getInstance().player;
@@ -1022,7 +1022,7 @@ public class EntityHighlightManager {
         Entity current = tracerNearest.get(key);
         if (current != null) {
             if (current.distanceToSqr(player) <= entity.distanceToSqr(player)) return;
-            // 差し替えるので、前の個体の線は消す
+            // Replacing, so remove the previous individual's line
             tracerEntities.remove(current);
         }
         tracerNearest.put(key, entity);
@@ -1030,21 +1030,21 @@ public class EntityHighlightManager {
     }
 
     /**
-     * ネームプレートと Tracer を合わせる高さ(足元からのブロック数)。
+     * Height (blocks from the feet) at which the nameplate and Tracer are aligned.
      *
-     * 通常は当たり判定の中心でよいが、Hypixel が「skull を被せたアーマースタンド」で
-     * 見た目を作っているモブは、当たり判定の中心と見た目が一致しない。
+     * Normally the hitbox center is fine, but for mobs whose looks Hypixel builds from an
+     * "armor stand wearing a skull", the hitbox center does not match the visual.
      */
     public static double renderAnchorHeight(Entity entity) {
         Double measured = renderAnchors.get(entity);
         if (measured != null) return measured;
 
-        // Display は当たり判定を持たないので、原点をそのまま表示位置にする
+        // A Display has no hitbox, so use its origin as the display position
         if (entity instanceof Display) return DISPLAY_ANCHOR;
 
         if (entity instanceof ArmorStand stand && !stand.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
-            // marker のアーマースタンドは当たり判定が 0 になるため、当たり判定からは大きさを測れない。
-            // 見た目の大きさは scale 属性で決まるので、そちらを基準にする
+            // A marker armor stand has a hitbox of 0, so its size cannot be measured from the hitbox.
+            // The visual size is set by the scale attribute, so use that as the basis
             double base = stand.isSmall() ? SMALL_HEAD_STAND_ANCHOR : HEAD_STAND_ANCHOR;
             return base * stand.getScale();
         }
@@ -1058,8 +1058,8 @@ public class EntityHighlightManager {
     private static Entity nametagVisual(Minecraft client, Entity nameTag) {
         AABB box = nameTag.getBoundingBox().inflate(NAMETAG_SEARCH_RADIUS);
 
-        // どのスロットで見た目を作っているかはモブによって違うので、スロットは限定しない。
-        // 当たり判定のモブを光らせると見えないエンティティが光ってしまうため、そちらへは切り替えない
+        // Which slot forms the visual differs by mob, so do not restrict the slot.
+        // Glowing the hitbox mob would light up an invisible entity, so do not switch to it
         Entity stand = headStandUnderNameTag(client.level.getEntitiesOfClass(ArmorStand.class, box,
                 EntityHighlightManager::hasAnyEquipment), nameTag);
         if (stand != null) return stand;
@@ -1067,17 +1067,17 @@ public class EntityHighlightManager {
         Entity display = headStandUnderNameTag(client.level.getEntitiesOfClass(Display.class, box, e -> true), nameTag);
         if (display != null) return display;
 
-        // ネームタグ自身が見た目を兼ねている場合もある
+        // The name tag itself may also serve as the visual
         return nameTag instanceof ArmorStand named && hasAnyEquipment(named) ? nameTag : null;
     }
 
     /**
-     * ユーザー定義モブの本体を探す。
+     * Finds the body of a user-defined mob.
      *
-     * nametagVisual は Hypixel が独自モデルで作ったモブ(装備付きアーマースタンド / Display)
-     * だけを返す。Graveyard Zombie のように通常のモブでそのまま作られている相手は
-     * null になるため、その場合は近くの実体を拾い直す。
-     * 当たり判定用の見えない個体を光らせても意味がないので、不可視の個体は除く。
+     * nametagVisual returns only mobs Hypixel built with custom models (equipped armor stand / Display).
+     * For targets built directly from an ordinary mob, like Graveyard Zombie,
+     * it is null, in which case the nearby entity is looked up again.
+     * Glowing an invisible hitbox entity is pointless, so invisible ones are excluded.
      */
     private static Entity customVisual(Minecraft client, Entity nameTag) {
         Entity modelled = nametagVisual(client, nameTag);
@@ -1089,7 +1089,7 @@ public class EntityHighlightManager {
         return getClosestEntity(mobs, nameTag);
     }
 
-    // アーマースタンドが何かを装備しているか。装備が無いものはネームタグ用の透明なスタンド
+    // Whether the armor stand has anything equipped. Ones without are invisible stands for name tags
     private static boolean hasAnyEquipment(ArmorStand stand) {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (!stand.getItemBySlot(slot).isEmpty()) return true;
@@ -1106,9 +1106,9 @@ public class EntityHighlightManager {
             double horizontalSqr = dx * dx + dz * dz;
             double dy = Math.abs(nameTag.getY() - candidate.getY());
 
-            // 水平のずれを強く優先しつつ、高さの差も少しだけ見る。
-            // 条件で弾かずに一番それらしいものを選ぶことで、
-            // ヘッドが少し上にある場合などでも取りこぼさない
+            // Weight horizontal offset heavily while also considering the height difference a little.
+            // Picking the most plausible one instead of rejecting by conditions
+            // avoids misses, e.g. when the head sits slightly higher
             double score = horizontalSqr * 100.0 + dy;
             if (score < bestScore) {
                 bestScore = score;
@@ -1142,7 +1142,7 @@ public class EntityHighlightManager {
     public static String describe(Entity entity) {
         if (!(entity instanceof TropicalFish fish)) return null;
 
-        // Safari の Tepid は白一色。体にオレンジが入るものは別のモブなので先に弾く
+        // Safari's Tepid is plain white. Ones with orange on the body are a different mob, so reject them first
         if (GameState.Server.isSafari()
                 && (fish.getBaseColor() == DyeColor.ORANGE || fish.getPatternColor() == DyeColor.ORANGE)) {
             return null;
@@ -1151,8 +1151,8 @@ public class EntityHighlightManager {
         return byBase != null ? byBase : fishName(fish.getPatternColor());
     }
 
-    // 近い色はまとめて扱い、Hypixel 側がどの色を使っていても拾えるようにする。
-    // 同じ熱帯魚でもエリアごとに呼び名が違うため、エリアで分岐する
+    // Treat similar colors together so it is picked up whichever color Hypixel uses.
+    // The same tropical fish has different names per area, so branch by area
     private static String fishName(DyeColor color) {
         if (color == null) return null;
         if (GameState.Server.isMoongladeMarsh()) {
