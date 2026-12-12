@@ -251,7 +251,7 @@ public class CustomMob implements MobVisual {
         return normalize(rawName).toLowerCase(Locale.ROOT);
     }
 
-    /** Wie {@link #matches}, nur dass der Name schon aufbereitet ist ({@link #haystack}) */
+    /** Like {@link #matches}, except that the name is already prepared ({@link #haystack}) */
     public boolean matchesNormalized(String hay) {
         String needle = preparedNeedle();
         if (needle.isEmpty()) {
