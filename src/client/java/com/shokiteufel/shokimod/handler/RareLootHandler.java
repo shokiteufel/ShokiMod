@@ -67,8 +67,13 @@ import java.util.regex.Pattern;
 public final class RareLootHandler {
 
     private static final long TOAST_MILLIS = 5000L;
-    /** For this long after "LOOT SHARE You received ..." the next find counts as shared */
-    private static final long LOOTSHARE_WINDOW_MILLIS = 2000L;
+    /**
+     * Shared loot comes right behind "LOOT SHARE You received loot for assisting ...": at the same moment and without another line in between
+     * (see {@link #followLootShare}). A wider window made one's own drops count as shared whenever a party member's kill came just before.
+     */
+    private static final long LOOTSHARE_WINDOW_MILLIS = 500L;
+    /** The same for a find that only shows up in the inventory: the recount runs a little behind the chat */
+    private static final long LOOTSHARE_INVENTORY_WINDOW_MILLIS = 2000L;
     /** This many decisions stay in memory for the report */
     private static final int REMEMBERED_EVENTS = 40;
     private static final String DIAGNOSTICS_FILE = "shokimod-diagnostics.txt";
@@ -82,7 +87,8 @@ public final class RareLootHandler {
     private static final int DYE_COLOUR = 0xFF55FF;
 
     private static final Pattern LOOTSHARE_RECEIPT = Pattern.compile(
-            "^LOOT SHARE You received(?: .+?)? for assisting (?<player>[A-Za-z0-9_]{1,16})!(?: \\(\\d+\\))?$",
+            // The name may carry an emblem behind it ("dyedicated ∞!")
+            "^LOOT SHARE!? You received(?: .+?)? for assisting (?<player>[A-Za-z0-9_]{1,16})(?: [^!]{1,4})?!(?: \\(\\d+\\))?$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MULTI_SPACE = Pattern.compile("\\s{2,}");
 
@@ -150,7 +156,7 @@ public final class RareLootHandler {
     }
 
     /** A find from the chat that is waiting for its "Double or Nothing" result: what is needed for sharing, whether sharing is waiting, and its banner (null: none) */
-    private record Held(Drop drop, String clean, boolean dye, boolean shareHeld, BannerRef banner) {
+    private record Held(Drop drop, String clean, boolean dye, boolean lootshare, boolean shareHeld, BannerRef banner) {
     }
 
     /** First the find, then the result: for this long the banner stands unchanged, counted from ITS start (it may be queued behind others), before it crumbles (the RNG animation, user's wish, 5.12.) */
@@ -323,6 +329,8 @@ public final class RareLootHandler {
             if (clean.startsWith(prefix)) return;
         }
 
+        followLootShare(clean, now);
+
         // Double or Nothing: "JACKPOT! You just DOUBLED a X!" / "WOMP WOMP! You just DELETED a X!". The line is not a find; it decides about the find that was just reported
         DoubleOrNothing.Outcome outcome = DoubleOrNothing.parse(clean);
         if (outcome != null) {
@@ -358,7 +366,6 @@ public final class RareLootHandler {
         // get lost
         Drop erhalten = RareLootParser.parseDyeShare(clean);
         if (erhalten != null) {
-            lastLootShareAt = now;
             if (!cfg().dyeDrops) {
                 note("shared dye \"" + clean + "\": dye drops are off");
             } else if (anyRecent(dyeFromLine, candidatesFor(erhalten), now)) {
@@ -409,16 +416,31 @@ public final class RareLootHandler {
         for (String prefix : SKIPPED_PREFIXES) {
             if (clean.startsWith(prefix)) return;
         }
-        if (LOOTSHARE_RECEIPT.matcher(clean).matches()) {
-            lastLootShareAt = now;
-            // Otherwise only a note for the following find. With shards, however, this line
-            // is the only message - then it counts as a find itself and continues
-            if (RareLootParser.parse(clean) == null) return;
-        }
+        // Otherwise only the announcement of the following find. With shards, however, this line
+        // is the only message - then it counts as a find itself and continues
+        if (LOOTSHARE_RECEIPT.matcher(clean).matches() && RareLootParser.parse(clean) == null) return;
 
         Drop drop = RareLootParser.parse(clean);
         if (drop == null) return;
         dispatch(withoutGuessing(clean, drop), clean, now, false);
+    }
+
+    /**
+     * Keeps track of whether the line before this one announced shared loot: the receipt opens the window, further drop lines leave it open,
+     * any other line (an own catch above all) closes it.
+     */
+    static void followLootShare(String clean, long now) {
+        if (clean.isEmpty()) return;
+        // A line that is a find itself (the shard lines) announces nothing that follows
+        if (RareLootParser.parse(clean) != null || clean.startsWith("RARE DROP") || clean.startsWith("PET DROP") || clean.startsWith("LOOT SHARE!")) return;
+        lastLootShareAt = LOOTSHARE_RECEIPT.matcher(clean).matches() ? now : 0L;
+    }
+
+    /** Whether a find is shared loot: its own line says so, or the receipt came right before it */
+    static boolean sharedLoot(String clean, long now, boolean fromInventory) {
+        if (clean.startsWith("LOOT SHARE")) return true;
+        long window = fromInventory ? LOOTSHARE_INVENTORY_WINDOW_MILLIS : LOOTSHARE_WINDOW_MILLIS;
+        return lastLootShareAt > 0L && now - lastLootShareAt <= window;
     }
 
     /**
@@ -440,8 +462,10 @@ public final class RareLootHandler {
     private static void dispatch(Drop drop, String clean, long now, boolean dye) {
         String reason = expecting(now);
         boolean holdShare = reason != null && cfg().shareEnabled;
-        BannerRef banner = evaluate(drop, clean, now, dye, false, true, !holdShare);
-        Held held = new Held(drop, clean, dye, holdShare, banner);
+        // Decided now: a share held back for "Double or Nothing" goes out later, when other lines have passed
+        boolean lootshare = sharedLoot(clean, now, false);
+        BannerRef banner = evaluate(drop, clean, now, dye, false, true, !holdShare, lootshare);
+        Held held = new Held(drop, clean, dye, lootshare, holdShare, banner);
         DoubleOrNothing.Offered offered = outcomes.offer(held, drop.displayName(), now, true);
         if (offered.state() == DoubleOrNothing.State.RESOLVED) {
             resolve(held, offered.outcome(), now);
@@ -475,7 +499,7 @@ public final class RareLootHandler {
             note("  not shared: the find was deleted");
             return;
         }
-        evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true);
+        evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true, held.lootshare());
     }
 
     /** Every tick: finds that have waited in vain for their result are shared unchanged (if sharing was waiting) */
@@ -487,7 +511,7 @@ public final class RareLootHandler {
         for (Held held : outcomes.expire(now)) {
             if (!held.shareHeld()) continue;
             note("drop \"" + held.clean() + "\": no Double or Nothing line came, shared as it is");
-            evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true);
+            evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true, held.lootshare());
         }
     }
 
@@ -575,15 +599,16 @@ public final class RareLootHandler {
      * @param fromInventory whether the find comes from the recount instead of from the chat
      */
     private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory) {
-        evaluate(drop, clean, now, dye, fromInventory, true, true);
+        evaluate(drop, clean, now, dye, fromInventory, true, true, sharedLoot(clean, now, fromInventory));
     }
 
     /**
      * @param alerts whether banner, toast, chat line and sound come (false: only share - the alert already came, the "Double or Nothing" result is now there)
      * @param shares whether sharing to party and guild is allowed (false: sharing is waiting for the result)
+     * @param lootshare whether the shared line calls the find a lootshare
      * @return the banner that was shown in the process (so that it can change later), or null
      */
-    private static BannerRef evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean alerts, boolean shares) {
+    private static BannerRef evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean alerts, boolean shares, boolean lootshare) {
         RareLootCategory cfg = cfg();
         BannerRef banner = null;
         List<String> candidates = candidatesFor(drop);
@@ -594,8 +619,6 @@ public final class RareLootHandler {
         if (value == null) {
             value = ItemValue.resolve(candidates, drop.amount(), cfg.shardPriceMode, cfg.bazaarPriceMode);
         }
-        boolean lootshare = lastLootShareAt > 0L && now - lastLootShareAt <= LOOTSHARE_WINDOW_MILLIS;
-
         note("drop \"" + clean + "\" -> name=" + drop.displayName() + " x" + drop.amount()
                 + " ids=" + candidates
                 + (value == null ? " value=UNKNOWN" : " value=" + ItemValue.format(value.coins())
