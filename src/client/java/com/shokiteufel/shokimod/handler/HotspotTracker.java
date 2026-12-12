@@ -35,19 +35,19 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
- * Angel-Hotspots: wo sie sind, wie groß, und ob der eigene gerade verschwindet.
+ * Fishing hotspots: where they are, how big, and whether one's own is just disappearing.
  *
- * Übernommen aus SkyOcean (Modified MIT, meowdding): Ein Hotspot ist ein unsichtbarer
- * Rüstungsständer, dessen Name den Bonus nennt ("+15% Fishing Speed", "Chance of Ghost
- * Shard"). Aus dem Namen folgt die Art und damit die Farbe. Die Wasseroberfläche darunter
- * ist der Mittelpunkt des Kreises.
+ * Taken over from SkyOcean (Modified MIT, meowdding): A hotspot is an invisible
+ * armor stand whose name states the bonus ("+15% Fishing Speed", "Chance of Ghost
+ * Shard"). The name determines the kind and with it the color. The water surface below
+ * is the center of the circle.
  *
- * Den Radius verrät Hypixel nicht direkt - aber die rosa Partikel am Rand. Jedes dieser
- * Partikel wird dem nächsten Hotspot zugeordnet; die größte Entfernung ist der Radius.
- * Auf der Crimson Isle sind es Rauchpartikel statt rosa Staub.
+ * Hypixel does not reveal the radius directly - but the pink particles at the edge do. Each of these
+ * particles is assigned to the nearest hotspot; the largest distance is the radius.
+ * On the Crimson Isle they are smoke particles instead of pink dust.
  *
- * Der Partikel-Hook läuft im Netzwerk-Thread. Dort wird nur gerechnet und in
- * threadsichere Felder geschrieben; Welt und Entities fasst nur der Tick an.
+ * The particle hook runs in the network thread. There it only computes and writes into
+ * thread-safe fields; only the tick touches the world and entities.
  */
 public final class HotspotTracker {
 
@@ -79,7 +79,7 @@ public final class HotspotTracker {
         }
     }
 
-    /** Ein Hotspot, wie der Renderer ihn braucht. Position und Radius füllen sich nach */
+    /** A hotspot, as the renderer needs it. Position and radius fill in later */
     public static final class Hotspot {
         public final int entityId;
         public final Type type;
@@ -96,7 +96,7 @@ public final class HotspotTracker {
     }
 
     private static final Vector3f PARTICLE_COLOUR = new Vector3f(1.0F, 0.4117647F, 0.7058824F);
-    /** Partikel weiter weg als das gehören zu keinem Hotspot (Quadrat der Blöcke) */
+    /** Particles farther away than this belong to no hotspot (square of the blocks) */
     private static final double MAX_PARTICLE_DISTANCE_SQ = 25.0;
     private static final long WARNING_WINDOW_MILLIS = 30_000L;
     private static final double WARNING_RANGE = 40.0;
@@ -125,7 +125,7 @@ public final class HotspotTracker {
         hotspots.clear();
     }
 
-    // ---- Tick: Ständer finden, Oberfläche suchen, Verschwinden bemerken ----
+    // ---- Tick: find stands, search the surface, notice disappearance ----
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.hotspots()) {
@@ -147,7 +147,7 @@ public final class HotspotTracker {
             if (hotspot.surface == null) hotspot.surface = surfaceBelow(client, pos);
         }
 
-        // Verschwunden: der Ständer ist weg
+        // Disappeared: the stand is gone
         List<Hotspot> gone = new ArrayList<>();
         for (Map.Entry<Long, Hotspot> entry : hotspots.entrySet()) {
             Entity entity = client.level.getEntity(entry.getValue().entityId);
@@ -158,7 +158,7 @@ public final class HotspotTracker {
         }
         for (Hotspot hotspot : gone) onDespawn(client, hotspot);
 
-        // Angelt man gerade in einem? Dann zählt der als "meiner"
+        // Is one fishing in one right now? Then that one counts as "mine"
         FishingHook hook = OwnHook.of(client.player);
         if (hook != null) {
             Hotspot mine = nearest(hook.position(), 3.0);
@@ -169,7 +169,7 @@ public final class HotspotTracker {
         }
     }
 
-    /** Die Wasseroberfläche unter dem Ständer, höchstens drei Blöcke tief */
+    /** The water surface below the stand, at most three blocks deep */
     private static Vec3 surfaceBelow(Minecraft client, Vec3 pos) {
         BlockPos.MutableBlockPos cursor = BlockPos.containing(pos).mutable();
         for (int i = 0; i < 3; i++) {
@@ -182,7 +182,7 @@ public final class HotspotTracker {
         return null;
     }
 
-    /** Der Hotspot, in dessen Kreis (plus einem Block) der Punkt liegt, mit passender Höhe */
+    /** The hotspot in whose circle (plus one block) the point lies, with matching height */
     private static Hotspot nearest(Vec3 point, double maxHeightDifference) {
         Hotspot best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -215,11 +215,11 @@ public final class HotspotTracker {
         }
     }
 
-    // ---- Netzwerk-Thread: Partikel -> Radius ----
+    // ---- Network thread: particles -> radius ----
 
     /**
-     * Ein Partikelpaket. Liefert true, wenn es ein Hotspot-Partikel war und der Spieler
-     * die Partikel ausgeblendet haben will - dann verwirft der Mixin das Paket.
+     * A particle packet. Returns true if it was a hotspot particle and the player
+     * wants the particles hidden - then the mixin discards the packet.
      */
     public static boolean onParticle(ClientboundLevelParticlesPacket packet) {
         if (!FeatureGate.hotspots() || hotspots.isEmpty()) return false;
@@ -239,7 +239,7 @@ public final class HotspotTracker {
         }
         if (nearest == null) return false;
 
-        // Auf halbe Blöcke gerundet, und nur größer werden: die Partikel sitzen am Rand
+        // Rounded to half blocks, and only ever grows: the particles sit at the edge
         double radius = Math.round(Math.sqrt(nearestSq) * 2.0) / 2.0;
         if (radius > nearest.radius) nearest.radius = radius;
         return cfg().hideParticles;

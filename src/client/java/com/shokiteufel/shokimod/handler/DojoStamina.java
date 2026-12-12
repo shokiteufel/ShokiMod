@@ -18,37 +18,37 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Dojo > Stamina helper (Idee und Regeln von Skyblocker, StaminaTestHelper): Im Test of Stamina rasen Wände mit Löchern auf den Spieler zu, durch die er laufen muss.
- * Der Helfer färbt die Löcher ein: grün, solange das Loch noch auf einen zukommt, orange, sobald man schon durch die Wand ist (das Loch entfernt sich).
+ * Dojo > Stamina helper (idea and rules from Skyblocker, StaminaTestHelper): In the Test of Stamina walls with holes race towards the player, who has to run through them.
+ * The helper colors in the holes: green as long as the hole is still coming towards you, orange once you are already through the wall (the hole is moving away).
  *
- * So wird gesucht (jede dritte Tick): Zuerst die Mitte der Arena - der erste Block aus gemeisseltem Stein in der Nähe unter den Füßen. Dann alle Blöcke in der
- * Ebene über ihr (30 x 30), die nicht Luft sind: Liegen davon mindestens 13 in einer Reihe (gleiches x oder gleiches z), ist das eine Wand, fünf Blöcke hoch. In jeder
- * Wand werden die Luftblöcke gesucht, die oben, links, rechts oder unten an Stein stoßen - daraus die Ecken der Löcher. Aus dem Vergleich mit dem letzten Mal folgt,
- * aus welcher Richtung ein Loch kommt (bewegt es sich um einen Block, ist es das alte Loch eine Stelle weiter).
+ * This is how the search works (every third tick): first the middle of the arena - the first block of chiseled stone nearby below your feet. Then all blocks in the
+ * plane above it (30 x 30) that are not air: if at least 13 of them lie in one row (same x or same z), that is a wall, five blocks high. In each
+ * wall the air blocks are searched that border stone above, left, right or below - from these come the corners of the holes. Comparing with the last time shows
+ * from which direction a hole is coming (if it moves by one block, it is the old hole one position further on).
  *
- * Die ganze Suche ist rein (ein {@link Grid} statt der Welt) und deshalb ohne Spiel an einem Testgitter prüfbar; {@link #tick} liest die Welt und {@link #emitGizmos}
- * zeichnet.
+ * The whole search is pure (a {@link Grid} instead of the world) and therefore testable on a test grid without the game; {@link #tick} reads the world and {@link #emitGizmos}
+ * draws.
  */
 public final class DojoStamina {
 
-    /** Wie viele Blöcke in einer Reihe eine Wand ausmachen (Skyblocker: 13) und wie hoch die Wand über ihrer untersten Reihe reicht (5) */
+    /** How many blocks in a row make up a wall (Skyblocker: 13) and how high the wall reaches above its bottom row (5) */
     static final int WALL_THRESHOLD = 13;
     static final int WALL_HEIGHT = 5;
-    /** Die Mitte wird in diesem Umkreis um den Spieler gesucht: waagrecht +-10, die fünf Blöcke unter seinen Füßen */
+    /** The middle is searched for within this area around the player: horizontally +-10, the five blocks below their feet */
     static final int CENTRE_RADIUS = 10;
     static final int CENTRE_DEPTH = 5;
-    /** Die Wände werden in diesem Umkreis um die Mitte gesucht: x und z von -15 bis unter +15 */
+    /** The walls are searched for within this area around the middle: x and z from -15 to below +15 */
     static final int SCAN_RADIUS = 15;
-    /** Alle so viele Ticks wird gesucht (Skyblocker: 3) */
+    /** A search runs every this many ticks (Skyblocker: 3) */
     static final int UPDATE_TICKS = 3;
-    /** Grün (kommt auf einen zu) und orange (schon durch), beide mit 30 % Deckkraft wie bei Skyblocker */
+    /** Green (coming towards you) and orange (already through), both at 30% opacity as in Skyblocker */
     private static final int INCOMING_ARGB = 0x4D00FF00;
     private static final int OUTGOING_ARGB = 0x4DFFA300;
     private static final int LOG_MAX = 8;
 
-    // ------------------------------------------------------------------ Bausteine der Suche (rein)
+    // ------------------------------------------------------------------ Building blocks of the search (pure)
 
-    /** Die Welt, wie die Suche sie sieht: Luft oder nicht, und ob der Block gemeisselter Stein ist (die Mitte) */
+    /** The world as the search sees it: air or not, and whether the block is chiseled stone (the middle) */
     interface Grid {
         boolean air(int x, int y, int z);
 
@@ -58,7 +58,7 @@ public final class DojoStamina {
     record Pos(int x, int y, int z) {
     }
 
-    /** Ein Kasten aus ganzen Blöcken: von minX bis unter maxX usw. (so wie ein Spiel-AABB aus ganzen Blöcken) */
+    /** A box of whole blocks: from minX to below maxX etc. (like a game AABB made of whole blocks) */
     record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         Box move(int dx, int dy, int dz) {
             return new Box(minX + dx, minY + dy, minZ + dz, maxX + dx, maxY + dy, maxZ + dz);
@@ -68,19 +68,19 @@ public final class DojoStamina {
             return maxX - minX;
         }
 
-        /** Der kleinste Kasten aus ganzen Blöcken, der beide Blöcke enthält */
+        /** The smallest box of whole blocks that contains both blocks */
         static Box encapsulating(Pos a, Pos b) {
             return new Box(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.min(a.z(), b.z()),
                     Math.max(a.x(), b.x()) + 1, Math.max(a.y(), b.y()) + 1, Math.max(a.z(), b.z()) + 1);
         }
 
-        /** Nach oben (dy > 0) oder unten (dy < 0) verlängern */
+        /** Extend upwards (dy > 0) or downwards (dy < 0) */
         Box expandY(int dy) {
             return dy < 0 ? new Box(minX, minY + dy, minZ, maxX, maxY, maxZ) : new Box(minX, minY, minZ, maxX, maxY + dy, maxZ);
         }
     }
 
-    /** Aus welcher Richtung ein Loch kommt: POSITIVE_X = von der Seite mit dem größeren x (es wandert zu kleinerem x); NEW = noch nicht gesehen; UNCHANGED = steht still */
+    /** From which direction a hole is coming: POSITIVE_X = from the side with the larger x (it moves towards smaller x); NEW = not seen yet; UNCHANGED = standing still */
     enum Direction {
         POSITIVE_X, POSITIVE_Z, NEGATIVE_X, NEGATIVE_Z, NEW, UNCHANGED
     }
@@ -88,7 +88,7 @@ public final class DojoStamina {
     private DojoStamina() {
     }
 
-    /** Die Mitte der Arena: der erste Block aus gemeisseltem Stein im Umkreis um den Spieler (x, dann y, dann z durchsucht); null, wenn keiner da ist */
+    /** The middle of the arena: the first block of chiseled stone in the area around the player (searched by x, then y, then z); null if none is there */
     static Pos findCentre(Grid grid, int px, int py, int pz) {
         for (int x = px - CENTRE_RADIUS; x < px + CENTRE_RADIUS; x++) {
             for (int y = py - CENTRE_DEPTH; y < py; y++) {
@@ -100,7 +100,7 @@ public final class DojoStamina {
         return null;
     }
 
-    /** Die Blöcke in der Ebene über der Mitte (30 x 30), die nicht Luft sind: die unterste Reihe der Wände */
+    /** The blocks in the plane above the middle (30 x 30) that are not air: the bottom row of the walls */
     static List<Pos> wallBottoms(Grid grid, Pos centre) {
         List<Pos> out = new ArrayList<>();
         int y = centre.y() + 1;
@@ -112,7 +112,7 @@ public final class DojoStamina {
         return out;
     }
 
-    /** Die Wände: jede Reihe aus mindestens {@link #WALL_THRESHOLD} Blöcken mit gleichem x oder gleichem z, als Kasten fünf Blöcke hoch */
+    /** The walls: every row of at least {@link #WALL_THRESHOLD} blocks with the same x or the same z, as a box five blocks high */
     static List<Box> walls(List<Pos> bottoms) {
         TreeMap<Integer, List<Pos>> byX = new TreeMap<>();
         TreeMap<Integer, List<Pos>> byZ = new TreeMap<>();
@@ -146,13 +146,13 @@ public final class DojoStamina {
     }
 
     /**
-     * Die Löcher in einer Wand. Gesucht werden Luftblöcke, die oben (Stein darüber oder oberste Reihe), links oder rechts (in Richtung der Wand) oder unten an Stein
-     * stoßen: oben links und oben rechts geben die obere Reihe eines Lochs, unten links seine Unterkante. Die Ecken werden der Reihe nach zusammengesetzt (Skyblocker:
-     * die i-te mit der i-ten); die Reihenfolge der Suche (z, dann x, dann y) hält sie beieinander.
+     * The holes in a wall. Air blocks are searched that border stone above (stone above them or top row), left or right (in the direction of the wall) or below:
+     * top left and top right give the upper row of a hole, bottom left its lower edge. The corners are put together in order (Skyblocker:
+     * the i-th with the i-th); the order of the search (z, then x, then y) keeps them together.
      */
     static List<Box> holesIn(Grid grid, Box wall) {
         List<Box> holes = new ArrayList<>();
-        // Die Wand verläuft in z-Richtung, wenn sie einen Block dick in x ist, sonst in x-Richtung
+        // The wall runs in the z direction if it is one block thick in x, otherwise in the x direction
         int dx = wall.sizeX() == 1 ? 0 : 1;
         int dz = wall.sizeX() == 1 ? 1 : 0;
         List<Pos> topLeft = new ArrayList<>();
@@ -175,7 +175,7 @@ public final class DojoStamina {
             }
         }
         for (int i = 0; i < topLeft.size(); i++) {
-            // Fehlt eine Ecke, hört die Suche auf (wie bei Skyblocker)
+            // If a corner is missing, the search stops (as in Skyblocker)
             if (topRight.size() <= i || bottomLeft.size() <= i) break;
             Box top = Box.encapsulating(topLeft.get(i), topRight.get(i));
             holes.add(top.expandY(bottomLeft.get(i).y() - topLeft.get(i).y()));
@@ -183,7 +183,7 @@ public final class DojoStamina {
         return holes;
     }
 
-    /** Alle Löcher aller Wände rund um die Mitte */
+    /** All holes of all walls around the middle */
     static List<Box> scan(Grid grid, Pos centre) {
         List<Box> holes = new ArrayList<>();
         for (Box wall : walls(wallBottoms(grid, centre))) holes.addAll(holesIn(grid, wall));
@@ -191,8 +191,8 @@ public final class DojoStamina {
     }
 
     /**
-     * Aus welcher Richtung kommt dieses Loch, verglichen mit den Löchern vom letzten Mal? Steht es wie vorher: UNCHANGED. War es vorher einen Block weiter in +x, ist es nach
-     * -x gewandert, kommt also von +x (POSITIVE_X), usw.; war es nirgends: NEW.
+     * From which direction is this hole coming, compared with the holes from last time? If it is where it was before: UNCHANGED. If before it was one block further in +x, it has moved towards
+     * -x, so it comes from +x (POSITIVE_X), etc.; if it was nowhere: NEW.
      */
     static Direction directionOf(Box hole, Collection<Box> last) {
         if (last.contains(hole)) return Direction.UNCHANGED;
@@ -203,7 +203,7 @@ public final class DojoStamina {
         return Direction.NEW;
     }
 
-    /** Die Richtungen aller Löcher: ein Loch, das still steht, behält seine alte Richtung (kannte man es nicht, gilt NEW) */
+    /** The directions of all holes: a hole that stands still keeps its old direction (if it was not known, NEW applies) */
     static Map<Box, Direction> updateDirections(List<Box> holes, List<Box> last, Map<Box, Direction> lastDirections) {
         Map<Box, Direction> out = new HashMap<>();
         for (Box hole : holes) {
@@ -213,7 +213,7 @@ public final class DojoStamina {
         return out;
     }
 
-    /** Kommt das Loch auf den Spieler zu (steht er vor ihm)? Ein neues oder stilles Loch ohne bekannte Richtung gilt als kommend */
+    /** Is the hole coming towards the player (are they standing in front of it)? A new or still hole without a known direction counts as coming */
     static boolean incoming(Box hole, Direction direction, int playerX, int playerZ) {
         return switch (direction) {
             case POSITIVE_X -> playerX < hole.minX();
@@ -224,12 +224,12 @@ public final class DojoStamina {
         };
     }
 
-    /** Ist das der gemeisselte Stein der Mitte? Nach dem Namen im Register, nicht nach einer Konstante des Spiels */
+    /** Is this the chiseled stone of the middle? By the name in the registry, not by a constant of the game */
     static boolean isChiselledPath(String path) {
         return "chiseled_stone_bricks".equals(path);
     }
 
-    // ------------------------------------------------------------------ Stand
+    // ------------------------------------------------------------------ State
 
     private static Pos centre = null;
     private static List<Box> holes = new ArrayList<>();
@@ -251,7 +251,7 @@ public final class DojoStamina {
         lastLog = "";
     }
 
-    /** Ein neuer Test macht alles ungültig. Gibt zurück, ob geleert wurde */
+    /** A new test invalidates everything. Returns whether it was cleared */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         clear();
@@ -267,9 +267,9 @@ public final class DojoStamina {
         return holes;
     }
 
-    // ------------------------------------------------------------------ Spiel
+    // ------------------------------------------------------------------ Game
 
-    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Stamina? */
+    /** Is the helper currently running: switched on, in the arena and in the Test of Stamina? */
     public static boolean active() {
         return FeatureGate.dojoStamina() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.STAMINA;
     }
@@ -289,7 +289,7 @@ public final class DojoStamina {
         };
     }
 
-    /** Einmal je Tick aus der Mob-Markierung gerufen; gesucht wird bei jedem dritten */
+    /** Called once per tick from the mob highlighting; a search runs on every third */
     public static void tick(Minecraft client) {
         if (client == null || client.level == null || client.player == null || !active()) return;
         syncGeneration(DojoState.generation());
@@ -298,7 +298,7 @@ public final class DojoStamina {
 
         Grid grid = gridOf(client.level);
         if (centre == null) {
-            // Erst die Mitte finden; die Wände folgen im nächsten Durchgang
+            // First find the middle; the walls follow in the next pass
             BlockPos feet = client.player.blockPosition();
             centre = findCentre(grid, feet.getX(), feet.getY(), feet.getZ());
             if (centre != null && logged < LOG_MAX) {
@@ -321,7 +321,7 @@ public final class DojoStamina {
         }
     }
 
-    /** Die Löcher zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
+    /** Draw the holes. Called from the frame (WorldTextRenderMixin) */
     public static void emitGizmos(Minecraft client) {
         if (client == null || client.level == null || client.player == null || holes.isEmpty() || !active()) return;
         syncGeneration(DojoState.generation());
@@ -329,7 +329,7 @@ public final class DojoStamina {
         for (Box hole : holes) {
             Direction direction = directions.getOrDefault(hole, Direction.NEW);
             int argb = incoming(hole, direction, feet.getX(), feet.getZ()) ? INCOMING_ARGB : OUTGOING_ARGB;
-            // Nicht durch Wände (ohne setAlwaysOnTop), wie bei Skyblocker
+            // Not through walls (without setAlwaysOnTop), as in Skyblocker
             Gizmos.cuboid(new AABB(hole.minX(), hole.minY(), hole.minZ(), hole.maxX(), hole.maxY(), hole.maxZ()), GizmoStyle.fill(argb));
         }
     }

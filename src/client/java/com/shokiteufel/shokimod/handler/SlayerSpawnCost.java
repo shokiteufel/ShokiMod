@@ -10,15 +10,15 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was ein Slayer-Boss zu starten kostet - so, wie SkyHanni es rechnet.
+ * What it costs to start a slayer boss - calculated the way SkyHanni does it.
  *
- * Die Kosten kommen nicht als Chatzeile, nur die Purse in der Seitenleiste sinkt. Also wird die
- * Purse beobachtet: Sinkt sie in dem Augenblick, in dem "SLAYER QUEST STARTED!" im Chat steht,
- * sind das die Kosten. Der Chat kommt mal einen Tick vor, mal nach der Seitenleiste, deshalb
- * gilt eine Senkung, die kurz vor oder kurz nach der Zeile liegt. Mehr als 350.000 Coins
- * kostet kein Boss - größere Abzüge (ein Kauf, ein Wurf) werden verworfen.
+ * The cost does not come as a chat line, only the purse in the sidebar goes down. So the
+ * purse is watched: if it drops at the moment "SLAYER QUEST STARTED!" is in the chat,
+ * that is the cost. The chat sometimes comes a tick before, sometimes after the sidebar, which is why
+ * a drop shortly before or shortly after the line counts. No boss costs more than
+ * 350,000 coins - larger deductions (a purchase, a throw) are discarded.
  *
- * Beim Auto-Slayer zieht Hypixel das Geld aus der Bank und sagt es im Chat:
+ * With Auto Slayer, Hypixel takes the money from the bank and says so in chat:
  * "Took 1.9k coins from your bank for auto-slayer...".
  */
 public final class SlayerSpawnCost {
@@ -31,7 +31,7 @@ public final class SlayerSpawnCost {
             "^Took (?<coins>[\\d.,]+[kKmM]?) coins from your bank for auto-slayer");
 
     private static long purse = -1L;
-    /** Die letzte Senkung der Purse und wann sie war - falls die Chatzeile erst danach kommt */
+    /** The last drop of the purse and when it was - in case the chat line only comes afterwards */
     private static long lastDrop = 0L;
     private static long lastDropAt = 0L;
     private static long questStartAt = 0L;
@@ -39,7 +39,7 @@ public final class SlayerSpawnCost {
     private SlayerSpawnCost() {
     }
 
-    /** Einmal je Tick: die Purse in der Seitenleiste lesen */
+    /** Once per tick: read the purse in the sidebar */
     public static void tick(Minecraft client) {
         if (client == null || client.level == null || !ProfitTracker.enabled()) return;
 
@@ -51,7 +51,7 @@ public final class SlayerSpawnCost {
 
         long drop = before - now;
         long at = System.currentTimeMillis();
-        // Kam die Zeile schon, gehört die Senkung dazu; sonst wird sie für die Zeile vorgemerkt
+        // If the line has already come, the drop belongs to it; otherwise it is noted down for the line
         if (at - questStartAt <= WINDOW_MILLIS) {
             book(drop);
             questStartAt = 0L;
@@ -87,7 +87,7 @@ public final class SlayerSpawnCost {
         ShokiMod.LOGGER.info("[Profit] slayer spawn cost -{}", coins);
     }
 
-    /** Die Purse aus der Seitenleiste, oder -1 */
+    /** The purse from the sidebar, or -1 */
     private static long readPurse(Minecraft client) {
         for (String raw : ScoreboardUtils.getSidebarLines(client)) {
             Matcher m = PURSE.matcher(ScoreboardUtils.stripColor(raw).trim());

@@ -22,81 +22,81 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Pet level: bei jedem Pet, das noch nicht auf seiner Höchststufe ist, eine kleine Zahl mit der Stufe im Icon.
+ * Pet level: for every pet that is not yet at its maximum level, a small number with the level in the icon.
  *
- * <p>Wunsch des Users (1.12., Bild des Pet-Menüs "(4/5) Pets"): "bei den Pets, die noch nicht max lvl sind, soll die Level-Zahl klein im Icon mit bei stehen; war bei SH oder
- * Skyblocker mit drin". Beide haben es: bei SkyHanni ist es der "Item Number" "Pet level" (zeigt die Stufe, solange sie nicht die Höchststufe ist), bei Skyblocker der
- * {@code PetLevelAdder} (Zahl in der Farbe CREAM, keine Zahl bei 100 und 200). Übernommen ist die Regel, nicht der Code.
+ * <p>Request from the user (1.12., picture of the pet menu "(4/5) Pets"): "bei den Pets, die noch nicht max lvl sind, soll die Level-Zahl klein im Icon mit bei stehen; war bei SH oder
+ * Skyblocker mit drin". Both have it: with SkyHanni it is the "Item Number" "Pet level" (shows the level as long as it is not the maximum level), with Skyblocker it is the
+ * {@code PetLevelAdder} (number in the colour CREAM, no number at 100 and 200). Adopted is the rule, not the code.
  *
- * <p>Die Stufe steht im Namen des Pets, so wie das Spiel ihn schreibt: "[Lvl 87] Enderman", bei einem Favoriten mit Stern davor ("★ [Lvl 100] Ammonite ✦"), bei einem Pet auf
- * Höchststufe mit einem Zeichen hinter der Zahl. Gelesen wird derselbe Name wie im Pet-Menü-Leser der Mod ({@code PetState}). Die Zahl steht unten rechts im Platz, kleiner als
- * die Menge eines Stapels, und in jedem Fenster mit Plätzen (Pet-Menü, Inventar, Auktionshaus ...), in der Farbe CREAM wie bei Skyblocker.
+ * <p>The level is in the pet's name, the way the game writes it: "[Lvl 87] Enderman", for a favourite with a star in front ("★ [Lvl 100] Ammonite ✦"), for a pet at
+ * maximum level with a symbol after the number. The same name is read as in the mod's pet menu reader ({@code PetState}). The number is at the bottom right of the slot, smaller than
+ * the count of a stack, and in every window with slots (pet menu, inventory, auction house ...), in the colour CREAM as with Skyblocker.
  *
- * <p><b>Wann zählt ein Pet als fertig?</b> Unter hundert ist keines fertig: Jedes Pet geht mindestens bis 100. Ab hundert entscheidet die Höchststufe des Pets, und die steht in
- * den Tabellen der Mod ({@link PetLevels}, aus dem NotEnoughUpdates-Verzeichnis): bei den meisten 100, bei Golden, Jade und Rose Dragon 200. Ein Golden Dragon auf 100 ist also nicht
- * fertig und bekommt seine Zahl; ein Ender Dragon auf 100 schon. Skyblocker hat dafür eine feste Regel im Code ("Dragon" im Namen, aber nicht "Ender Dragon"); hier steht keine
- * Liste von Namen im Code, damit ein viertes Pet mit 200 nicht falsch ist. Sind die Tabellen noch nicht geladen, bekommt ein Pet ab 100 vorerst keine Zahl - lieber keine als eine
- * falsche - und sie erscheint, sobald die Tabellen da sind.
+ * <p><b>When does a pet count as finished?</b> Below one hundred none is finished: Every pet goes up to at least 100. From one hundred on, the pet's maximum level decides, and that is in
+ * the mod's tables ({@link PetLevels}, from the NotEnoughUpdates repository): 100 for most, 200 for Golden, Jade and Rose Dragon. So a Golden Dragon at 100 is not
+ * finished and gets its number; an Ender Dragon at 100 is. Skyblocker has a fixed rule in the code for this ("Dragon" in the name, but not "Ender Dragon"); here there is no
+ * list of names in the code, so that a fourth pet with 200 is not wrong. If the tables are not loaded yet, a pet from 100 on gets no number for now - better none than a
+ * wrong one - and it appears as soon as the tables are there.
  *
- * <p><b>"Choose Pet" (seit 2.9.3):</b> Im Fenster "(4/5) Choose Pet" - dort wählt man ein Pet zum Beispiel für EXP Share oder eine Autopet-Regel - sind die Köpfe keine
- * echten Pets: Sie tragen nicht die Kennung "PET" mit Pet-Angaben, und der Name allein nennt die Stufe nicht immer. Skyblocker hat dafür einen eigenen Leser
- * ({@code ChoosePetLevelAdder}): Dort steht die Stufe in der Beschreibung ("Equip: [Lvl 87] Enderman"), sonst im Namen; bei einer Ausnahme-Regel ("Except if:") steht die Zeile
- * "Equip:" für ein anderes Pet, dann gibt es keine Zahl. Übernommen ist auch das: Nur dort wird die Beschreibung gelesen, nur in den Plätzen 9 bis 44, und es muss keine
- * SkyBlock-Kennung am Kopf sein. Die Zahl steht an derselben Stelle wie sonst.
+ * <p><b>"Choose Pet" (since 2.9.3):</b> In the window "(4/5) Choose Pet" - there you choose a pet, for example for EXP Share or an Autopet rule - the heads are not
+ * real pets: They do not carry the ID "PET" with pet details, and the name alone does not always give the level. Skyblocker has its own reader for this
+ * ({@code ChoosePetLevelAdder}): There the level is in the description ("Equip: [Lvl 87] Enderman"), otherwise in the name; for an exception rule ("Except if:") the line
+ * "Equip:" stands for another pet, then there is no number. That is adopted too: Only there is the description read, only in slots 9 to 44, and no
+ * SkyBlock ID has to be on the head. The number is in the same place as usual.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#petLevel()}), von Haus aus aus. Gezeichnet wird in jedem Bild je Platz, gerechnet nur, wenn dort ein anderes
- * Stück liegt als beim letzten Mal: je Platz wird das Stück (nach Identität) und sein Ergebnis gemerkt. Ohne Kopf im Platz kostet der Aufruf eine Abfrage des Gegenstands.
+ * <p>Own feature, not one of the 26.3 migration ({@link FeatureGate#petLevel()}), off by default. It is drawn in every frame per slot, calculated only when a different
+ * item is there than last time: per slot the item (by identity) and its result are remembered. Without a head in the slot the call costs one query of the item.
  */
 public final class PetLevelNumbers {
 
-    /** Mehr Plätze hat kein Fenster samt Inventar; was darüber liegt, bekommt keine Zahl */
+    /** No window including inventory has more slots; whatever lies beyond that gets no number */
     private static final int MAX_SLOTS = 256;
-    /** Die größte Stufe, die eine Zahl bekommt; die Texte dazu stehen fertig da (die höchste Stufe eines Pets ist 200) */
+    /** The highest level that gets a number; the texts for it are ready-made (the highest level of a pet is 200) */
     static final int MAX_TEXT = 999;
-    /** Unter dieser Stufe ist kein Pet fertig - jedes geht mindestens bis hundert; die Tabelle muss nicht gefragt werden */
+    /** Below this level no pet is finished - each goes up to at least one hundred; the table does not have to be asked */
     static final int ALWAYS_BELOW = 100;
-    /** "Noch nicht zu sagen": die Tabellen sind nicht da, es wird im nächsten Bild neu gefragt */
+    /** "Cannot be said yet": the tables are not there, it is asked again in the next frame */
     static final int UNKNOWN = -1;
-    /** Kleiner als die Menge eines Stapels (Schrifthöhe 8), damit sie kaum etwas vom Bild verdeckt - dieselbe Lage und Größe wie bei Book level */
+    /** Smaller than the count of a stack (font height 8), so that it covers hardly anything of the image - the same position and size as with Book level */
     private static final float SCALE = 0.75f;
-    /** Die rechte Kante der Zahl: wie bei der Menge eines Stapels einen Punkt über das 16er Feld hinaus */
+    /** The right edge of the number: as with the count of a stack, one point beyond the 16 field */
     private static final float RIGHT_EDGE = 17.0f;
-    /** Die obere Kante der Zahl im Feld; unten schließt sie mit dem Feld ab */
+    /** The top edge of the number in the field; at the bottom it is flush with the field */
     private static final float TOP = 10.5f;
-    /** Die Farbe der Zahl: CREAM aus Skyblockers {@code SlotText} (mit voller Deckkraft) */
+    /** The colour of the number: CREAM from Skyblocker's {@code SlotText} (with full opacity) */
     private static final int CREAM = 0xFFFFDDC1;
 
     /**
-     * Der Name eines Pets: "[Lvl 87] Enderman". Davor darf ein Zeichen oder zwei stehen (der Stern eines Favoriten), hinter der Zahl noch etwas bis zur Klammer ("[Lvl 100✦]" bei
-     * einem Pet auf Höchststufe) - dieselbe Toleranz wie im Pet-Menü-Leser. Hinter der Klammer muss der Name des Pets folgen. Die Zahl hat bis zu vier Stellen und endet vor einer
-     * weiteren Ziffer: "[Lvl 12345]" ist keine Stufe (ohne das hiesse es 1234 mit dem "Zeichen" 5).
+     * The name of a pet: "[Lvl 87] Enderman". In front of it there may be a symbol or two (the star of a favourite), after the number something more up to the bracket ("[Lvl 100✦]" for
+     * a pet at maximum level) - the same tolerance as in the pet menu reader. After the bracket the pet's name must follow. The number has up to four digits and ends before a
+     * further digit: "[Lvl 12345]" is not a level (without this it would mean 1234 with the "symbol" 5).
      */
     private static final Pattern NAME = Pattern.compile("^(?:\\W{1,3}\\s*)?\\[Lvl (?<lvl>\\d{1,4})(?!\\d)[^\\]]*\\]\\s*(?<pet>\\S.*)$");
 
-    /** Das Fenster, in dem man ein Pet wählt: "Choose Pet", oder "(4/5) Choose Pet" bei mehreren Seiten */
+    /** The window in which you choose a pet: "Choose Pet", or "(4/5) Choose Pet" with several pages */
     private static final Pattern CHOOSE_TITLE = Pattern.compile("^(?:\\(\\d+/\\d+\\) )?Choose Pet$");
-    /** Die Zeile der Beschreibung, die das Pet nennt: "Equip: [Lvl 87] Enderman" (bei einem Favoriten mit Stern davor) */
+    /** The line of the description that names the pet: "Equip: [Lvl 87] Enderman" (for a favourite with a star in front) */
     private static final Pattern EQUIP_LINE = Pattern.compile("^Equip:\\s*(?<pet>.+)$");
-    /** Die Zeile, die eine Ausnahme-Regel verrät - die Zeile "Equip:" nennt dann ein anderes Pet */
+    /** The line that gives away an exception rule - the line "Equip:" then names another pet */
     private static final String EXCEPT_LINE = "Except if:";
-    /** Die Plätze von "Choose Pet", in denen Pets liegen (die Reihen zwischen Rand und Knopfleiste) */
+    /** The slots of "Choose Pet" that hold pets (the rows between the border and the button bar) */
     private static final int CHOOSE_FIRST = 9;
     private static final int CHOOSE_LAST = 44;
 
-    /** Die fertigen Texte "1" bis "999", damit beim Zeichnen kein Text entsteht */
+    /** The ready-made texts "1" to "999", so that no text is created while drawing */
     private static final String[] TEXT = buildText();
 
     private static final ItemStack[] stackAt = new ItemStack[MAX_SLOTS];
     private static final int[] levelAt = new int[MAX_SLOTS];
     private static final String[] typeAt = new String[MAX_SLOTS];
     private static final String[] rarityAt = new String[MAX_SLOTS];
-    /** Was gezeichnet wird: die Stufe, 0 (keine Zahl) oder {@link #UNKNOWN} */
+    /** What is drawn: the level, 0 (no number) or {@link #UNKNOWN} */
     private static final int[] shownAt = new int[MAX_SLOTS];
 
-    /** Das Fenster, für das {@link #choosePet} gilt; beim Wechsel wird alles Gemerkte verworfen */
+    /** The window for which {@link #choosePet} applies; on change everything remembered is discarded */
     private static Screen lastScreen;
     private static boolean choosePet;
-    /** Ob für dieses Fenster schon ein Kopf ohne Stufe ins Log geschrieben wurde (einer genügt) */
+    /** Whether a head without a level has already been written to the log for this window (one is enough) */
     private static boolean loggedUnread;
 
     private PetLevelNumbers() {
@@ -108,9 +108,9 @@ public final class PetLevelNumbers {
         return out;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Die Stufe aus dem Namen eines Pets ("[Lvl 87] Enderman" -> 87), oder 0 - bei jedem Namen, der kein Pet ist, und bei Stufe 0 */
+    /** The level from the name of a pet ("[Lvl 87] Enderman" -> 87), or 0 - for every name that is not a pet, and for level 0 */
     static int levelOfName(String name) {
         if (name == null) return 0;
         Matcher matcher = NAME.matcher(name.trim());
@@ -118,21 +118,21 @@ public final class PetLevelNumbers {
         return Integer.parseInt(matcher.group("lvl"));
     }
 
-    /** Der Name des Pets ohne die Stufe ("[Lvl 100✦] Golden Dragon ✦" -> "Golden Dragon ✦"), oder "" */
+    /** The pet's name without the level ("[Lvl 100✦] Golden Dragon ✦" -> "Golden Dragon ✦"), or "" */
     static String petNameOf(String name) {
         if (name == null) return "";
         Matcher matcher = NAME.matcher(name.trim());
         return matcher.matches() ? matcher.group("pet") : "";
     }
 
-    /** Die Art des Pets aus der Kennung ("GOLDEN_DRAGON;4" -> "GOLDEN_DRAGON"), oder null, wenn die Kennung keine Art nennt (null, "PET") */
+    /** The pet's kind from the ID ("GOLDEN_DRAGON;4" -> "GOLDEN_DRAGON"), or null if the ID names no kind (null, "PET") */
     static String typeOfId(String id) {
         if (id == null) return null;
         int semicolon = id.indexOf(';');
         return semicolon > 0 ? id.substring(0, semicolon) : null;
     }
 
-    /** Die Seltenheit aus der Kennung ("GOLDEN_DRAGON;4" -> "LEGENDARY"); ohne eine in der Kennung "COMMON" - für die Höchststufe ist sie ohne Belang */
+    /** The rarity from the ID ("GOLDEN_DRAGON;4" -> "LEGENDARY"); without one in the ID "COMMON" - it is irrelevant for the maximum level */
     static String rarityOfId(String id) {
         if (id == null) return "COMMON";
         int semicolon = id.indexOf(';');
@@ -142,11 +142,11 @@ public final class PetLevelNumbers {
     }
 
     /**
-     * Welche Zahl bekommt ein Pet auf dieser Stufe?
+     * Which number does a pet at this level get?
      *
-     * @param level    die Stufe aus dem Namen
-     * @param maxLevel die Höchststufe des Pets aus den Tabellen, oder 0, solange sie nicht da sind
-     * @return die Stufe, wenn sie als Zahl dasteht; 0 bei keiner Zahl (fertig, oder keine Stufe); {@link #UNKNOWN}, wenn erst die Tabelle sagen kann, ob das Pet fertig ist
+     * @param level    the level from the name
+     * @param maxLevel the pet's maximum level from the tables, or 0 as long as they are not there
+     * @return the level, if it is shown as a number; 0 for no number (finished, or no level); {@link #UNKNOWN}, if only the table can say whether the pet is finished
      */
     static int shownLevel(int level, int maxLevel) {
         if (level < 1 || level > MAX_TEXT) return 0;
@@ -155,18 +155,18 @@ public final class PetLevelNumbers {
         return level < maxLevel ? level : 0;
     }
 
-    /** Ob der Titel eines Fensters der von "Choose Pet" ist ("(4/5) Choose Pet"); Farbcodes sind schon entfernt */
+    /** Whether the title of a window is that of "Choose Pet" ("(4/5) Choose Pet"); colour codes are already removed */
     static boolean isChoosePetTitle(String title) {
         return title != null && CHOOSE_TITLE.matcher(title.trim()).matches();
     }
 
     /**
-     * Der Text, aus dem im Fenster "Choose Pet" Stufe und Name des Pets gelesen werden ("[Lvl 87] Enderman"), oder null, wenn dort keine Stufe steht. Wie bei Skyblocker: Bei einer
-     * Ausnahme-Regel ("Except if:" in der Beschreibung) gibt es nichts, denn die Zeile "Equip:" nennt dort ein anderes Pet; sonst gilt die Zeile "Equip:", und fehlt sie (oder nennt sie
-     * keine Stufe), der Name des Kopfes.
+     * The text from which level and name of the pet are read in the "Choose Pet" window ("[Lvl 87] Enderman"), or null if there is no level there. As with Skyblocker: For an
+     * exception rule ("Except if:" in the description) there is nothing, because the line "Equip:" names another pet there; otherwise the line "Equip:" applies, and if it is missing (or names
+     * no level), the name of the head.
      *
-     * @param name die Namenszeile des Kopfes, ohne Farbcodes
-     * @param lore die Beschreibung, Zeile für Zeile und ohne Farbcodes (kann leer sein)
+     * @param name the name line of the head, without colour codes
+     * @param lore the description, line by line and without colour codes (may be empty)
      */
     static String choosePetText(String name, List<String> lore) {
         if (lore != null) {
@@ -181,26 +181,26 @@ public final class PetLevelNumbers {
         return levelOfName(name) > 0 ? name : null;
     }
 
-    /** Der Text zu einer Stufe ("87"), oder null außerhalb von 1 bis {@link #MAX_TEXT} */
+    /** The text for a level ("87"), or null outside of 1 to {@link #MAX_TEXT} */
     static String textOf(int level) {
         return level >= 1 && level <= MAX_TEXT ? TEXT[level] : null;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ reading
 
-    /** Die Höchststufe aus den Tabellen, oder 0, solange sie nicht da sind (oder die Art fehlt, oder die Tabelle nicht zu lesen ist) */
+    /** The maximum level from the tables, or 0 as long as they are not there (or the kind is missing, or the table cannot be read) */
     private static int maxLevelOf(String type, String rarity) {
         if (type == null || type.isEmpty()) return 0;
         try {
             PetLevels.Table table = PetLevels.tableFor(type, rarity);
             return table == null ? 0 : table.maxLevel();
         } catch (RuntimeException e) {
-            // Eine kaputte Tabelle darf kein Bild kosten: dann steht eben keine Zahl da
+            // A broken table must not cost a frame: then there is simply no number
             return 0;
         }
     }
 
-    /** Ob das offene Fenster "Choose Pet" ist; je Fenster einmal gelesen. Beim Wechsel des Fensters wird alles Gemerkte verworfen. */
+    /** Whether the open window is "Choose Pet"; read once per window. When the window changes, everything remembered is discarded. */
     private static boolean inChoosePet() {
         Screen screen = Minecraft.getInstance().gui.screen();
         if (screen != lastScreen) {
@@ -213,8 +213,8 @@ public final class PetLevelNumbers {
     }
 
     /**
-     * Liest ein neues Stück im Platz: Stufe, Art, und - unter hundert sofort - das Ergebnis. In "Choose Pet" (dort in den Plätzen 9 bis 44) steht die Stufe in der Beschreibung
-     * oder im Namen, und der Kopf muss keine SkyBlock-Kennung tragen; sonst steht sie im Namen, und ein SkyBlock-Item muss es sein ("[Lvl 5] ..." auf einem fremden Kopf ist kein Pet).
+     * Reads a new item in the slot: level, kind, and - below one hundred right away - the result. In "Choose Pet" (there in slots 9 to 44) the level is in the description
+     * or in the name, and the head does not have to carry a SkyBlock ID; otherwise it is in the name, and it must be a SkyBlock item ("[Lvl 5] ..." on a foreign head is not a pet).
      */
     private static void parse(ItemStack stack, int index, boolean inChoosePet) {
         stackAt[index] = stack;
@@ -251,8 +251,8 @@ public final class PetLevelNumbers {
     }
 
     /**
-     * Ein Kopf in "Choose Pet", aus dem keine Stufe zu lesen war: einer je Fenster kommt ins Log (Name und Beschreibung), damit beim nächsten Mal sichtbar ist, wie das Spiel
-     * ihn schreibt - statt es zu raten. Ausnahme-Regeln und Köpfe ohne Beschreibung (Knöpfe) werden nicht gemeldet.
+     * A head in "Choose Pet" from which no level could be read: one per window goes to the log (name and description), so that next time it is visible how the game
+     * writes it - instead of guessing. Exception rules and heads without a description (buttons) are not reported.
      */
     private static void noteUnread(int index, String name, List<String> lore) {
         if (loggedUnread || lore.isEmpty() || lore.contains(EXCEPT_LINE)) return;
@@ -260,22 +260,22 @@ public final class PetLevelNumbers {
         ShokiMod.LOGGER.info("[PetLevel] Choose Pet: no level read from slot {} \"{}\", lore {}", index, name, lore);
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ drawing
 
     /**
-     * Vom Einsprung gerufen, nachdem das Stück im Platz gezeichnet ist ({@code SlotBackgroundMixin}): Liegt dort ein Pet, das noch nicht fertig ist, steht die Zahl unten rechts im
-     * Platz, über dem Stück. Je Platz wird das Ergebnis zum Stück gemerkt; es wird neu gelesen, wenn dort ein anderes Stück liegt - und, solange die Tabellen fehlen, bei einem
-     * Pet ab hundert in jedem Bild neu gefragt (ein Blick in eine Tabelle).
+     * Called by the injection point after the item in the slot has been drawn ({@code SlotBackgroundMixin}): If there is a pet that is not finished yet, the number is at the bottom right of the
+     * slot, above the item. Per slot the result is remembered for the item; it is read anew when a different item is there - and, as long as the tables are missing, for a
+     * pet from one hundred on it is asked anew in every frame (a look into a table).
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (!FeatureGate.petLevel()) return;
         ItemStack stack = slot.getItem();
-        // Pets sind Köpfe - wie bei Skyblocker; alles andere kostet nur diese eine Abfrage
+        // Pets are heads - as with Skyblocker; everything else costs only this one query
         if (stack.isEmpty() || !stack.is(Items.PLAYER_HEAD)) return;
         int index = slot.index;
         if (index < 0 || index >= MAX_SLOTS || !GameState.Server.isSkyblock()) return;
 
-        // Das Fenster wird bei jedem Kopf geprüft (eine Abfrage), damit beim Wechsel nichts Altes stehen bleibt
+        // The window is checked for every head (one query), so that nothing old stays when it changes
         boolean choose = inChoosePet();
         if (stackAt[index] != stack) parse(stack, index, choose);
         if (shownAt[index] == UNKNOWN) shownAt[index] = shownLevel(levelAt[index], maxLevelOf(typeAt[index], rarityAt[index]));

@@ -13,47 +13,47 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Hypixels Mod API als Quelle für die Party (optional): Ist die Fabric-Mod "Hypixel Mod API" installiert, fragt die Mod Hypixel selbst, ob man in einer Party ist und welche Rolle jedes Mitglied
- * hat (Leiter, Moderator, Mitglied). Ohne sie ändert sich nichts: alles läuft wie bisher über den Chat.
+ * Hypixel's Mod API as a source for the party (optional): If the Fabric mod "Hypixel Mod API" is installed, the mod asks Hypixel itself whether you are in a party and which role each member
+ * has (leader, moderator, member). Without it nothing changes: everything runs via the chat as before.
  *
- * <p>Wunsch des Users (7.12., nach meiner Liste, was die Mod API verbessern könnte): "ja bau das bei 0" (die Mod API als optionale Abhängigkeit), dazu "ok, auch als Nicht-Lead steht Player Kick".
- * Gelesen bei Skysoft ({@code HypixelPartyApi}): Paket {@code ServerboundPartyInfoPacket}, Antwort {@code ClientboundPartyInfoPacket} mit UUID und Rolle je Mitglied; gefragt wird beim Hello-Paket,
- * alle 30 Sekunden und nach jeder Party-Meldung, nie öfter als alle 5 Sekunden. Eigene Arbeit: keine Klassen der Mod API in dieser Klasse (die stehen nur in {@link PartyInfoBridge}, die erst
- * geladen wird, wenn die Fabric-Mod da ist), ein Fehler beim Anmelden schaltet die Quelle ab statt die Mod zu stören, der Zustand ist ein unveränderlicher Wert.
+ * <p>Request from the user (7.12., after my list of what the Mod API could improve): "ja bau das bei 0" (the Mod API as an optional dependency), plus "ok, auch als Nicht-Lead steht Player Kick".
+ * Read at Skysoft ({@code HypixelPartyApi}): packet {@code ServerboundPartyInfoPacket}, answer {@code ClientboundPartyInfoPacket} with UUID and role per member; it is asked on the Hello packet,
+ * every 30 seconds and after every party message, never more often than every 5 seconds. Own work: no classes of the Mod API in this class (they are only in {@link PartyInfoBridge}, which is only
+ * loaded when the Fabric mod is there), an error while registering turns the source off instead of disturbing the mod, the state is an immutable value.
  *
- * <p>Nur mit einer Funktion, die die Auskunft braucht ({@link FeatureGate#partyInfoApi()}) und nur in SkyBlock; sonst fragt die Mod nie.
+ * <p>Only with a feature that needs the information ({@link FeatureGate#partyInfoApi()}) and only in SkyBlock; otherwise the mod never asks.
  */
 public final class PartyInfoApi {
 
-    /** Die Rollen in einer Party, wie Hypixel sie nennt */
+    /** The roles in a party, as Hypixel names them */
     public enum Role { LEADER, MOD, MEMBER }
 
     /**
-     * Was Hypixel zuletzt gesagt hat.
+     * What Hypixel said last.
      *
-     * @param loaded  ob schon eine Antwort da war (sonst ist nichts bekannt)
-     * @param inParty ob man in einer Party ist
-     * @param members die Rolle je UUID (leer ohne Party)
+     * @param loaded  whether an answer has already arrived (otherwise nothing is known)
+     * @param inParty whether you are in a party
+     * @param members the role per UUID (empty without a party)
      */
     public record State(boolean loaded, boolean inParty, Map<UUID, Role> members) {
         static final State EMPTY = new State(false, false, Map.of());
 
-        /** Die Rolle dieser UUID oder null, wenn sie nicht in der Party steht (oder die Rolle unbekannt ist) */
+        /** The role of this UUID or null if it is not in the party (or the role is unknown) */
         public Role roleOf(UUID id) {
             return id == null ? null : members.get(id);
         }
     }
 
-    /** Die Kennung der Fabric-Mod "Hypixel Mod API" */
+    /** The ID of the Fabric mod "Hypixel Mod API" */
     public static final String MOD_ID = "hypixel-mod-api";
-    /** Nie öfter fragen als alle fünf Sekunden (der Wert von Skysoft) */
+    /** Never ask more often than every five seconds (the value from Skysoft) */
     static final long COOLDOWN_MILLIS = 5_000L;
-    /** Auch ohne Meldung alle dreißig Sekunden fragen (der Wert von Skysoft) */
+    /** Ask every thirty seconds even without a message (the value from Skysoft) */
     static final long REFRESH_MILLIS = 30_000L;
-    /** Nach einer Party-Meldung kurz warten, bis Hypixel die Party selbst geändert hat */
+    /** After a party message, wait briefly until Hypixel has changed the party itself */
     static final long AFTER_LINE_MILLIS = 500L;
 
-    /** Wie eine Frage ausging */
+    /** How a question turned out */
     enum Result { SENT, COOLDOWN, FAILED }
 
     private static volatile State state = State.EMPTY;
@@ -71,23 +71,23 @@ public final class PartyInfoApi {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
     }
 
-    /** Die letzte Auskunft von Hypixel (leer, solange keine da ist) */
+    /** The last information from Hypixel (empty as long as there is none) */
     public static State state() {
         return state;
     }
 
-    // ------------------------------------------------------------------ rein (für Prüfungen)
+    // ------------------------------------------------------------------ pure (for tests)
 
     /**
-     * Rein: Darf "Player Kick" im Menü stehen? Nur dann nicht, wenn Hypixel gesagt hat, dass man in einer Party ist und selbst nur Mitglied (weder Leiter noch Moderator). Ist nichts bekannt
-     * (keine Antwort, keine Party, die eigene UUID oder Rolle fehlt), steht es wie bisher: Hypixel sagt dann selbst, wenn es nicht geht.
+     * Pure: May "Player Kick" be in the menu? Only not if Hypixel has said that you are in a party and only a member yourself (neither leader nor moderator). If nothing is known
+     * (no answer, no party, your own UUID or role missing), it is there as before: Hypixel then says itself when it does not work.
      */
     static boolean kickAllowed(State s, UUID self) {
         if (s == null || !s.loaded() || !s.inParty() || self == null) return true;
         return s.roleOf(self) != Role.MEMBER;
     }
 
-    /** Rein: Die Rolle zum Namen im Paket ("LEADER", "MOD", "MEMBER"); null, wenn der Name unbekannt ist (eine neue Rolle bei Hypixel darf nichts verstecken) */
+    /** Pure: The role for the name in the packet ("LEADER", "MOD", "MEMBER"); null if the name is unknown (a new role at Hypixel must not hide anything) */
     static Role roleNamed(String name) {
         if (name == null) return null;
         return switch (name) {
@@ -98,7 +98,7 @@ public final class PartyInfoApi {
         };
     }
 
-    /** Rein: Wann wird wieder gefragt? Nach einer Frage in dreißig Sekunden, nach einer abgelehnten (zu früh) sobald es wieder geht, nach einem Fehler in fünf Sekunden */
+    /** Pure: When is it asked again? After a question in thirty seconds, after a rejected one (too early) as soon as it is possible again, after an error in five seconds */
     static long nextAfter(Result result, long now, long lastRequest) {
         return switch (result) {
             case SENT -> now + REFRESH_MILLIS;
@@ -107,20 +107,20 @@ public final class PartyInfoApi {
         };
     }
 
-    // ------------------------------------------------------------------ für die Funktionen
+    // ------------------------------------------------------------------ for the features
 
-    /** Darf "Player Kick" jetzt im Menü des Party-Kastens stehen? Ohne den Schalter "Kick by role" immer */
+    /** May "Player Kick" be in the party box menu now? Without the switch "Kick by role" always */
     public static boolean kickAllowed() {
         return !FeatureGate.partyKickByRole() || kickAllowed(state, selfUuid());
     }
 
-    /** Die Mod hat eine Party-Meldung gelesen (Beitritt, Austritt, Rolle ...): bald neu fragen */
+    /** The mod has read a party message (join, leave, role ...): ask again soon */
     public static void partyLineSeen() {
         long soon = System.currentTimeMillis() + AFTER_LINE_MILLIS;
         if (nextRefreshAt > soon) nextRefreshAt = soon;
     }
 
-    // ------------------------------------------------------------------ Takt und Pakete
+    // ------------------------------------------------------------------ timing and packets
 
     private static void tick(Minecraft client) {
         if (client.player == null) return;
@@ -129,7 +129,7 @@ public final class PartyInfoApi {
             return;
         }
         if (!ensureBridge() || !GameState.Server.isSkyblock()) return;
-        // Party from Hypixel: die Auskunft in die Liste der Party übernehmen (jeden Tick nachsehen, bis alle Namen da sind)
+        // Party from Hypixel: apply the information to the party list (check every tick until all names are there)
         if (FeatureGate.partyFromHypixel()) PartyApiRoster.sync(client);
         long now = System.currentTimeMillis();
         if (now < nextRefreshAt) return;
@@ -145,7 +145,7 @@ public final class PartyInfoApi {
         }
     }
 
-    /** Meldet die Handler bei der Mod API an, einmal - erst hier wird {@link PartyInfoBridge} geladen. Ein Fehler (andere Fassung der Mod API) schaltet die Quelle für diese Sitzung ab */
+    /** Registers the handlers with the Mod API, once - only here is {@link PartyInfoBridge} loaded. An error (different version of the Mod API) turns the source off for this session */
     private static boolean ensureBridge() {
         if (bridgeReady) return true;
         try {
@@ -172,12 +172,12 @@ public final class PartyInfoApi {
         }
     }
 
-    /** Von {@link PartyInfoBridge} gerufen, wenn Hypixel sich meldet (Hello-Paket): gleich fragen, wenn die Mod es braucht */
+    /** Called by {@link PartyInfoBridge} when Hypixel reports in (Hello packet): ask right away if the mod needs it */
     static void onHello() {
         nextRefreshAt = 0L;
     }
 
-    /** Von {@link PartyInfoBridge} gerufen: Hypixels Antwort auf die Frage nach der Party */
+    /** Called by {@link PartyInfoBridge}: Hypixel's answer to the question about the party */
     static void update(boolean inParty, Map<UUID, Role> members) {
         State next = new State(true, inParty, inParty ? Map.copyOf(members) : Map.of());
         state = next;
@@ -189,7 +189,7 @@ public final class PartyInfoApi {
         }
     }
 
-    /** Alles vergessen: Verbindung zu Ende, Schalter aus, Mod nicht mehr da */
+    /** Forget everything: connection ended, switch off, mod no longer there */
     static void reset() {
         state = State.EMPTY;
         PartyApiRoster.reset();

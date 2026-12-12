@@ -13,23 +13,23 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Alle Tracker auf einmal zurücksetzen - {@code /shoki resettrackers}.
+ * Reset all trackers at once - {@code /shoki resettrackers}.
  *
- * <p>Wunsch des Users (29.11.): "gibt es einen Reset-Button, um alle Tracker zu resetten? Nur über einen Befehl und mit doppelter Bestätigung, also auch Total usw.". Bis dahin hatte
- * jeder Tracker seinen eigenen Reset ({@code askReset}, mit einer Frage), und der traf nur die Ansicht, die gerade offen war: Beim Profit Tracker die Sitzung ODER den Tag ODER das Total.
- * Hier werden dagegen alle Ansichten aller Tracker auf einmal geleert.
+ * <p>User's request (29 Nov): "is there a reset button to reset all trackers? Only via a command and with double confirmation, so including Total etc.". Until then
+ * every tracker had its own reset ({@code askReset}, with one question), and it only hit the view that was currently open: with the Profit Tracker the session OR the day OR the total.
+ * Here, by contrast, all views of all trackers are emptied at once.
  *
- * <p><b>Zwei Fragen hintereinander</b> ({@link ResetConfirm#confirm}, dasselbe Fenster wie beim einzelnen Reset, aber ohne den Schalter "Ask before reset": Wer alles auf einmal löscht, wird
- * immer zweimal gefragt). Die erste nennt, was verschwindet; die zweite ist die letzte Gelegenheit. Es gibt bewusst keinen Knopf in den Einstellungen, nur den Befehl.
+ * <p><b>Two questions in a row</b> ({@link ResetConfirm#confirm}, the same window as for the single reset, but without the "Ask before reset" switch: whoever deletes everything at once is
+ * always asked twice). The first names what disappears; the second is the last chance. There is deliberately no button in the settings, only the command.
  *
- * <p><b>Was geleert wird:</b> der Profit Tracker (Sitzung, Tag und Total; die Auswahl der Waren bleibt), der Sea-Creature-Tracker (Sitzung, Total und jedes Gebiet), der Skill-XP-Tracker, der
- * Corpse Tracker und die Kill-Zeiten der Slayer (alle persönlichen Bestzeiten) - das sind die Tracker, die auch einzeln einen Reset-Knopf in den Einstellungen haben. <b>Was bleibt:</b> das
- * Tagebuch der Tage des Profit Trackers ({@code config/shokimod/profit-days.log}, eine Datei mit abgelaufenen Tagen - der Reset löscht keine Dateien), der NPC Daily Limit Tracker (er spiegelt,
- * was Hypixel am Tag erlaubt, kein eigener Zähler), die Forge, die Effekte und alles, was die Mod nur aus dem Spiel liest.
+ * <p><b>What is emptied:</b> the Profit Tracker (session, day and total; the selection of goods remains), the Sea Creature Tracker (session, total and every area), the Skill XP Tracker, the
+ * Corpse Tracker and the slayer kill times (all personal best times) - these are the trackers that also individually have a reset button in the settings. <b>What remains:</b> the
+ * Profit Tracker's diary of days ({@code config/shokimod/profit-days.log}, a file with expired days - the reset deletes no files), the NPC Daily Limit Tracker (it mirrors
+ * what Hypixel allows per day, not a counter of its own), the forge, the effects and everything the mod only reads from the game.
  */
 public final class TrackerResetAll {
 
-    /** Was verschwindet, eine Zeile je Tracker - so steht es in der ersten Frage und im Chat danach */
+    /** What disappears, one line per tracker - this is how it appears in the first question and in chat afterwards */
     static final List<String> WHAT = List.of(
             "Profit tracker: session, day and total",
             "Sea creature tracker: session, total and every area",
@@ -40,7 +40,7 @@ public final class TrackerResetAll {
     private TrackerResetAll() {
     }
 
-    /** Die Fragen: erst, was verschwindet, dann die letzte Gelegenheit; erst nach dem zweiten "Yes" wird geleert */
+    /** The questions: first what disappears, then the last chance; only after the second "Yes" is anything emptied */
     public static void ask() {
         ResetConfirm.confirm("Reset ALL trackers?",
                 "This sets back " + String.join("; ", WHAT) + ".",
@@ -50,10 +50,10 @@ public final class TrackerResetAll {
     }
 
     /**
-     * Rein: Jeden Schritt einzeln ausführen; scheitert einer, laufen die anderen trotzdem - ein halber Reset, der nach dem ersten Fehler stehenbleibt, wäre schlimmer als einer mit einem
-     * gemeldeten Fehler.
+     * Pure: run every step individually; if one fails, the others still run - half a reset that stops after the first error would be worse than one with a
+     * reported error.
      *
-     * @return die Namen der Schritte, die gescheitert sind (leer: alles gelungen)
+     * @return the names of the steps that failed (empty: everything succeeded)
      */
     static List<String> runAll(Map<String, Runnable> steps) {
         List<String> failed = new ArrayList<>();
@@ -68,7 +68,7 @@ public final class TrackerResetAll {
         return failed;
     }
 
-    /** Die Schritte in der Reihenfolge von {@link #WHAT} */
+    /** The steps in the order of {@link #WHAT} */
     private static Map<String, Runnable> steps() {
         Map<String, Runnable> steps = new LinkedHashMap<>();
         steps.put("Profit tracker", ProfitTracker::resetEverything);
@@ -79,7 +79,7 @@ public final class TrackerResetAll {
         return steps;
     }
 
-    /** Nach dem zweiten "Yes": alles leeren und es im Chat sagen */
+    /** After the second "Yes": empty everything and say so in chat */
     static void resetAll() {
         List<String> failed = runAll(steps());
         ShokiMod.LOGGER.info("[Trackers] all trackers reset{}", failed.isEmpty() ? "" : ", failed: " + failed);

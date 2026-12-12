@@ -27,25 +27,25 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Die abgeschlossenen Tage des Profit-Trackers, als lesbare Textdatei.
+ * The completed days of the profit tracker, as a readable text file.
  *
- * Bis 2.0.5 standen sie in der Config - jeder Tag mit jeder Ware, bis zu dreißig Tage. Bei einem Spieler mit vielen Waren
- * waren das ein Vielfaches der Zahl, die der Rest der Config ausmacht, und jedes Speichern (alle 15 Sekunden) trug sie mit.
- * Jetzt liegen sie in {@code config/shokimod/profit-days.log}: eine Datei, ein Block je Tag, eine Zeile je Ware, mit
- * Stückzahl und dem, was sie zu den Preisen des Tages wert waren. Die Config bleibt klein, und wer wissen will, was an einem Tag
- * herauskam, kann es nachlesen - auch ohne die Mod.
+ * Up to 2.0.5 they were in the config - every day with every item, up to thirty days. For a player with many items
+ * that was a multiple of the size that the rest of the config takes up, and every save (every 15 seconds) carried them along.
+ * Now they are in {@code config/shokimod/profit-days.log}: one file, one block per day, one line per item, with
+ * quantity and what they were worth at the prices of that day. The config stays small, and whoever wants to know what came out on a
+ * day can look it up - even without the mod.
  *
- * Gelesen wird die Datei einmal, beim Start im Hintergrund; danach liegt sie im Speicher. Geschrieben wird sie nur, wenn ein Tag
- * endet (und beim Umschreiben der alten Tage), im Hintergrund und in einem Zug: Nebendatei, auf die Platte zwingen, austauschen.
- * Ein Tag im Speicher ist fertig und wird nicht mehr verändert - Zusammenlegen heißt, einen neuen Satz zu bauen.
+ * The file is read once, at startup in the background; after that it is in memory. It is written only when a day
+ * ends (and when the old days are converted), in the background and in one go: temporary file, force to disk, swap.
+ * A day in memory is finished and is no longer changed - merging means building a new record.
  *
- * Tage mit demselben Anfang werden aufaddiert: Endet derselbe Tag zweimal (etwa nach einem Wiederherstellen), steht er nicht
- * doppelt da.
+ * Days with the same start are added up: If the same day ends twice (for example after a restore), it does not appear
+ * twice.
  */
 public final class ProfitLog {
 
     public static final String FILE_NAME = "profit-days.log";
-    /** Wie viele Tage die Datei höchstens führt. Für den Tag mit 700 Waren sind das etwa fünf Megabyte */
+    /** How many days the file keeps at most. For a day with 700 items that is about five megabytes */
     public static final int MAX_DAYS = 120;
 
     private static final long CHECK_MILLIS = 10_000L;
@@ -60,11 +60,11 @@ public final class ProfitLog {
             # Days with the same start are added up when they are read.
             """;
 
-    /** Schützt {@link #days} */
+    /** Protects {@link #days} */
     private static final Object LOCK = new Object();
-    /** Ein Schreiber, nie zwei zugleich */
+    /** One writer, never two at once */
     private static final Object FILE_LOCK = new Object();
-    /** Neuester zuerst. Die Sätze darin werden nach dem Einfügen nicht mehr verändert */
+    /** Newest first. The records in it are no longer changed after insertion */
     private static List<DayRecord> days = null;
     private static volatile int version = 0;
 
@@ -79,7 +79,7 @@ public final class ProfitLog {
     });
 
     static {
-        // Beim Beenden darf nichts verloren gehen, was noch wartet
+        // On shutdown nothing that is still waiting may be lost
         Runtime.getRuntime().addShutdownHook(new Thread(ProfitLog::flush, "ShokiMod profit log flush"));
     }
 
@@ -94,12 +94,12 @@ public final class ProfitLog {
         return ModPaths.configDir().resolve(FILE_NAME + ".bak");
     }
 
-    /** Ändert sich mit jeder Änderung der Tagesliste - die Fenster merken sich damit, ob ihre Zeilen noch stimmen */
+    /** Changes with every change of the day list - the windows use it to remember whether their lines are still correct */
     public static int version() {
         return version;
     }
 
-    /** Die Datei beim Start im Hintergrund lesen, damit das Fenster sie nicht erst dann holen muss */
+    /** Read the file in the background at startup, so that the window does not have to fetch it only then */
     public static void preload() {
         Thread thread = new Thread(() -> {
             synchronized (LOCK) {
@@ -111,9 +111,9 @@ public final class ProfitLog {
     }
 
     /**
-     * Die abgeschlossenen Tage, neuester zuerst: das Log, und was noch aus der Zeit vor 2.0.6 in der Config steht.
+     * The completed days, newest first: the log, and what is still in the config from the time before 2.0.6.
      *
-     * Eine neue Liste, die Sätze darin gehören aber dem Log - wer sie zusammenlegen will, kopiert sie.
+     * A new list, but the records in it belong to the log - whoever wants to merge them copies them.
      */
     public static List<DayRecord> days() {
         List<DayRecord> out;
@@ -129,10 +129,10 @@ public final class ProfitLog {
         return out;
     }
 
-    /** Ein abgelaufener Tag kommt ins Log - mit demselben Anfang aufaddiert, sonst neu */
+    /** An expired day goes into the log - added up with the same start, otherwise new */
     public static void archive(DayRecord record) {
         if (record == null) return;
-        // Die alten Tage zuerst: Sonst stünde der neue im Log, und die Altlast hätte keinen Platz mehr in der Reihenfolge
+        // The old days first: Otherwise the new one would already be in the log, and the legacy data would have no place left in the order
         migrate(true);
         synchronized (LOCK) {
             ensureLoaded();
@@ -144,15 +144,15 @@ public final class ProfitLog {
     }
 
     /**
-     * Die Tage aus der Config ins Log schreiben - einmal.
+     * Write the days from the config into the log - once.
      *
-     * Von selbst, sobald Preise da sind (siehe {@link #tick}), sonst auf Befehl. Alte Tage kennen keinen Preis von damals;
-     * sie werden mit dem von jetzt bewertet und tragen den Vermerk "migrated <Datum>". Aus der Config gelöscht wird erst, wenn
-     * die Datei auf der Platte liegt und beim Zurücklesen dasselbe ergibt. Ein Tag, der schon als umgeschrieben im Log
-     * steht, wird nicht noch einmal gezählt (falls das Speichern der Config nach dem Schreiben scheiterte).
+     * Automatically as soon as prices are there (see {@link #tick}), otherwise on command. Old days know no price from back then;
+     * they are valued with the current one and carry the note "migrated <date>". Deletion from the config only happens once
+     * the file is on disk and reading it back gives the same result. A day that is already in the log as converted
+     * is not counted again (in case saving the config failed after writing).
      *
-     * @param force auch ohne Preise
-     * @return wie viele Tage umgeschrieben wurden; 0 = nichts zu tun, -1 = Preise noch nicht da, -2 = Schreiben gescheitert
+     * @param force even without prices
+     * @return how many days were converted; 0 = nothing to do, -1 = prices not there yet, -2 = writing failed
      */
     public static int migrate(boolean force) {
         ModConfig.ProfitCategory cfg = ModConfig.INSTANCE.profit;
@@ -198,7 +198,7 @@ public final class ProfitLog {
         }
     }
 
-    /** Wird jeden Tick gerufen; arbeitet nur alle zehn Sekunden */
+    /** Called every tick; only works every ten seconds */
     public static void tick(long now) {
         if (now - lastCheck < CHECK_MILLIS) return;
         lastCheck = now;
@@ -236,7 +236,7 @@ public final class ProfitLog {
         ProfitTracker.say(Component.literal(text).withStyle(moved == -2 ? ChatFormatting.RED : ChatFormatting.YELLOW));
     }
 
-    // ---- Lesen und Schreiben ----
+    // ---- Reading and writing ----
 
     private static void ensureLoaded() {
         if (days != null) return;
@@ -246,7 +246,7 @@ public final class ProfitLog {
         trim(days);
     }
 
-    /** Null, wenn es die Datei nicht gibt oder sie nichts Brauchbares enthält, obwohl sie nicht leer ist */
+    /** Null if the file does not exist or contains nothing usable although it is not empty */
     private static List<DayRecord> read(Path path) {
         try {
             if (!Files.exists(path)) return null;
@@ -264,7 +264,7 @@ public final class ProfitLog {
         }
     }
 
-    /** Schreiben und zurücklesen; die gelesene Liste, wenn sie dasselbe enthält, sonst null */
+    /** Write and read back; the list read, if it contains the same, otherwise null */
     private static List<DayRecord> writeAndVerify(List<DayRecord> list) {
         if (!writeNow(format(list))) return null;
         try {
@@ -287,9 +287,9 @@ public final class ProfitLog {
 
     private static void writePending() {
         List<DayRecord> snapshot = PENDING.getAndSet(null);
-        if (snapshot == null) return; // ein neuerer Auftrag hat den Stand schon mitgenommen
+        if (snapshot == null) return; // a newer job has already taken the state along
         if (!writeNow(format(snapshot))) {
-            // Der Stand bleibt im Speicher; ein neuerer ersetzt ihn, sonst versucht es tick() in einer Minute noch einmal
+            // The state stays in memory; a newer one replaces it, otherwise tick() tries again in a minute
             PENDING.compareAndSet(null, snapshot);
             failedAt = System.currentTimeMillis();
         } else {
@@ -297,13 +297,13 @@ public final class ProfitLog {
         }
     }
 
-    /** Schreibt, was noch wartet, und kehrt erst zurück, wenn es auf der Platte liegt - für das Beenden und für Proben */
+    /** Writes what is still waiting and only returns once it is on disk - for shutdown and for tests */
     public static void flush() {
         List<DayRecord> snapshot = PENDING.getAndSet(null);
         if (snapshot != null && !writeNow(format(snapshot))) PENDING.compareAndSet(null, snapshot);
     }
 
-    /** Nie direkt in die Datei: erst eine Nebendatei, auf die Platte zwingen, dann in einem Zug austauschen */
+    /** Never directly into the file: first a temporary file, force it to disk, then swap in one go */
     private static boolean writeNow(String text) {
         synchronized (FILE_LOCK) {
             Path target = file();
@@ -329,7 +329,7 @@ public final class ProfitLog {
         }
     }
 
-    /** Eine Kopie der Config, bevor die Tage daraus verschwinden - einmal, und nur, wenn es sie nicht schon gibt */
+    /** A copy of the config before the days disappear from it - once, and only if it does not exist yet */
     private static void safetyCopyOfConfig() {
         try {
             Path config = ModPaths.configDir().resolve("shokimod_config.properties");
@@ -340,9 +340,9 @@ public final class ProfitLog {
         }
     }
 
-    // ---- Zusammenlegen ----
+    // ---- Merging ----
 
-    /** Mit demselben Anfang aufaddieren, sonst einsortieren (neuester zuerst) */
+    /** Add up with the same start, otherwise sort in (newest first) */
     private static void insert(List<DayRecord> list, DayRecord record) {
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).start == record.start) {
@@ -367,7 +367,7 @@ public final class ProfitLog {
         while (list.size() > MAX_DAYS) list.remove(list.size() - 1);
     }
 
-    /** Stehen für ein Drittel der Waren Preise da? Sonst wären die alten Tage ohne Wert eingefroren */
+    /** Are there prices for a third of the items? Otherwise the old days would be frozen without value */
     private static boolean pricesReady(List<DayRecord> legacy) {
         int sampled = 0;
         int priced = 0;
@@ -393,7 +393,7 @@ public final class ProfitLog {
         return text == null ? "" : text.replace('\t', ' ').replace('\n', ' ').replace('\r', ' ');
     }
 
-    /** Die ganze Datei als Text: Kopf, dann je Tag ein Block, die wertvollste Ware zuerst */
+    /** The whole file as text: header, then one block per day, the most valuable item first */
     static String format(List<DayRecord> list) {
         StringBuilder out = new StringBuilder(64 * 1024);
         out.append(HEADER);
@@ -417,7 +417,7 @@ public final class ProfitLog {
         return out.toString();
     }
 
-    /** Die Datei zurück in Sätze, neuester zuerst. Was nicht lesbar ist, wird übersprungen und gezählt, nie geworfen */
+    /** The file back into records, newest first. What cannot be read is skipped and counted, never thrown */
     static List<DayRecord> parse(String text, int[] skipped) {
         List<DayRecord> raw = new ArrayList<>();
         DayRecord current = null;
@@ -447,7 +447,7 @@ public final class ProfitLog {
             }
         }
 
-        // Derselbe Anfang zweimal in der Datei (von Hand bearbeitet?): aufaddieren
+        // The same start twice in the file (edited by hand?): add up
         Map<Long, DayRecord> byStart = new HashMap<>();
         for (DayRecord day : raw) {
             DayRecord first = byStart.get(day.start);
@@ -459,7 +459,7 @@ public final class ProfitLog {
         return out;
     }
 
-    /** Dieselben Tage mit denselben Summen? Die Zeit zählt in Sekunden, so wie sie in der Datei steht */
+    /** The same days with the same sums? Time counts in seconds, as it appears in the file */
     static boolean sameContent(List<DayRecord> a, List<DayRecord> b) {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) {

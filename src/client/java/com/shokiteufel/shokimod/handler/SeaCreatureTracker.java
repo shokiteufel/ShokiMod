@@ -11,44 +11,44 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zählt die eigenen Fänge an Meeresbewohnern: wie viele insgesamt, wie viele davon
- * als Double Hook und wie viele als Cocoon.
+ * Counts your own sea creature catches: how many in total, how many of them
+ * as Double Hook and how many as Cocoon.
  *
- * So liest es Feesh (Apache 2.0, Sleepy-Panda/Feesh), und so wird hier gezählt:
- * "It's a Double Hook!" steht eine Zeile VOR der Meldung des Bewohners und gilt für
- * genau diesen einen Fang - der zählt dann doppelt, und der Double Hook wird einmal
- * vermerkt. "CAUGHT! You cocooned a ...!" ist eine eigene Zeile; sie zählt nicht als
- * Fang, sondern nur im Cocoon-Zähler.
+ * This is how Feesh reads it (Apache 2.0, Sleepy-Panda/Feesh), and this is how it is counted here:
+ * "It's a Double Hook!" appears one line BEFORE the creature's message and applies to
+ * exactly that one catch - which then counts double, and the Double Hook is noted
+ * once. "CAUGHT! You cocooned a ...!" is a line of its own; it does not count as a
+ * catch, only in the cocoon counter.
  *
- * Was in der Auswahl steht, bekommt eine eigene Zeile, alles andere landet in "Others".
- * Gruppenzeilen ("Party > ...") sind nie der eigene Fang und passen auf kein Muster.
+ * Whatever is in the selection gets its own line, everything else ends up in "Others".
+ * Party lines ("Party > ...") are never your own catch and match no pattern.
  */
 public final class SeaCreatureTracker {
 
     private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
     private static final Pattern COCOONED = Pattern.compile("^CAUGHT! You cocooned (?:a|an) (?<name>.+)!$");
 
-    /** Der nächste Fang kommt doppelt */
+    /** The next catch comes double */
     private static boolean doubleHook = false;
 
     /**
-     * Die Zählung dieser Sitzung - sie wird nicht gespeichert, ein neuer Spielstart beginnt
-     * von vorn. Der Gesamtstand (Total) liegt dagegen in der Config.
+     * The count of this session - it is not saved, a new game start begins
+     * from scratch. The overall count (Total), on the other hand, is in the config.
      */
     private static final java.util.Map<String, Count> session = new java.util.HashMap<>();
 
     /**
-     * Die Fischzeit der Sitzung. Sie läuft nur, solange gefangen wird: Kommt länger als
-     * "Pause after" kein Fang, hält die Uhr an, und die Wartezeit seit dem letzten Fang
-     * zählt nicht mit - wie beim Profit Tracker. Sonst würde ein Warp oder eine
-     * Kaffeepause die Rate drücken.
+     * The fishing time of the session. It only runs while catching: if there is no catch for longer than
+     * "Pause after", the clock stops, and the waiting time since the last catch
+     * does not count - as in the Profit Tracker. Otherwise a warp or a
+     * coffee break would push down the rate.
      */
     private static final int PAUSE_MIN_SECONDS = 10;
     private static final int PAUSE_MAX_SECONDS = 60;
     private static long sessionActiveMillis = 0L;
     private static long lastCatchAt = 0L;
 
-    /** Ein Zählstand: Fänge (Double Hook doppelt gerechnet), Double Hooks, Cocoons */
+    /** A tally: catches (Double Hook counted twice), Double Hooks, Cocoons */
     public static final class Count {
         @com.google.gson.annotations.Expose
         public int total = 0;
@@ -58,7 +58,7 @@ public final class SeaCreatureTracker {
         public int cc = 0;
     }
 
-    /** Eine Zeile im Kasten */
+    /** A line in the box */
     public record Row(String name, int colour, Count count) {
     }
 
@@ -73,19 +73,19 @@ public final class SeaCreatureTracker {
         return cfg().view == ModConfig.SeaView.SESSION;
     }
 
-    /** Der Zählstand, den der Kasten gerade zeigt */
+    /** The tally that the box is currently showing */
     private static java.util.Map<String, Count> counts() {
         if (sessionView()) return session;
         return cfg().perArea ? cfg().areaCounts.computeIfAbsent(area(), k -> new java.util.HashMap<>()) : cfg().counts;
     }
 
-    /** Das Gebiet, in dem gerade gefangen wird (Area-Zeile der Tab-Liste) */
+    /** The area in which you are currently fishing (Area line of the tab list) */
     private static String area() {
         String map = GameState.Server.map;
         return map == null || map.isBlank() ? "Unknown" : map;
     }
 
-    /** Verbuchen: in den Gesamtstand und in die Sitzung */
+    /** Book it: into the overall count and into the session */
     private static void bump(String name, boolean doppelt, boolean cocoon) {
         for (java.util.Map<String, Count> map : java.util.List.of(cfg().counts, session,
                 cfg().areaCounts.computeIfAbsent(area(), k -> new java.util.HashMap<>()))) {
@@ -103,85 +103,85 @@ public final class SeaCreatureTracker {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Die Einstellung "Pause after" in Millisekunden, auf den Regler (10 bis 60 s) begrenzt - auch wenn jemand die Config von Hand ändert */
+    /** The "Pause after" setting in milliseconds, limited to the slider (10 to 60 s) - even if someone changes the config by hand */
     static long pauseAfterMillis(int seconds) {
         return Math.max(PAUSE_MIN_SECONDS, Math.min(PAUSE_MAX_SECONDS, seconds)) * 1000L;
     }
 
     /**
-     * Wie viel eines Stücks Zeit seit dem letzten Fang zur Fischzeit gehört: alles, solange die
-     * Pause nicht erreicht ist - danach nichts, denn dann stand die Uhr, und die Wartezeit wird
-     * wieder abgezogen.
+     * How much of a stretch of time since the last catch belongs to the fishing time: all of it as long as the
+     * pause has not been reached - after that nothing, because then the clock was stopped, and the waiting time is
+     * subtracted again.
      */
     static long countedMillis(long sinceLastCatchMillis, long pauseAfterMillis) {
         if (sinceLastCatchMillis <= 0L) return 0L;
         return sinceLastCatchMillis <= pauseAfterMillis ? sinceLastCatchMillis : 0L;
     }
 
-    /** Ein Fang zur Zeit {@code now}: das Stück seit dem letzten Fang kommt zur Fischzeit, wenn die Uhr in der Zwischenzeit lief */
+    /** A catch at time {@code now}: the stretch since the last catch is added to the fishing time if the clock was running in the meantime */
     static void markCatch(long now, long pauseAfterMillis) {
         if (lastCatchAt > 0L) sessionActiveMillis += countedMillis(now - lastCatchAt, pauseAfterMillis);
         lastCatchAt = now;
     }
 
-    /** Die Fischzeit zur Zeit {@code now}; das laufende Stück seit dem letzten Fang zählt mit, solange die Pause nicht erreicht ist */
+    /** The fishing time at time {@code now}; the current stretch since the last catch counts as long as the pause has not been reached */
     static long sessionMillisAt(long now, long pauseAfterMillis) {
         long running = lastCatchAt > 0L ? countedMillis(now - lastCatchAt, pauseAfterMillis) : 0L;
         return sessionActiveMillis + running;
     }
 
-    /** Steht die Uhr wegen einer Pause? Vor dem ersten Fang gibt es nichts zu pausieren */
+    /** Is the clock stopped because of a pause? Before the first catch there is nothing to pause */
     static boolean pausedAt(long now, long pauseAfterMillis) {
         boolean runs = lastCatchAt > 0L && now - lastCatchAt <= pauseAfterMillis;
         return (lastCatchAt > 0L || sessionActiveMillis > 0L) && !runs;
     }
 
-    /** Aktive Fischzeit dieser Sitzung; das laufende Stück seit dem letzten Fang zählt mit */
+    /** Active fishing time of this session; the current stretch since the last catch counts too */
     public static long sessionMillis() {
         return sessionMillisAt(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
     }
 
-    /** Steht die Fischzeit gerade (Pause nach Untätigkeit, Gebiets- oder Serverwechsel)? Der Kasten schreibt dann "(paused)" */
+    /** Is the fishing time currently stopped (pause after inactivity, change of area or server)? The box then writes "(paused)" */
     public static boolean isPaused() {
         return pausedAt(System.currentTimeMillis(), pauseAfterMillis(cfg().pauseAfterSeconds));
     }
 
-    /** Die Uhr auf null: Reset der Sitzung, und die Ausgangslage der Tests */
+    /** The clock to zero: reset of the session, and the starting position for the tests */
     static void clockReset() {
         sessionActiveMillis = 0L;
         lastCatchAt = 0L;
     }
 
-    /** Wie oft die Angel in dieser Sitzung etwas gebracht hat: ein Double Hook zählt zwei Fange, aber ein Auswurf */
+    /** How often the rod has brought something in this session: a Double Hook counts two catches, but one cast */
     public static int sessionHooks() {
         int sum = 0;
         for (Count c : session.values()) sum += c.total - c.dh;
         return sum;
     }
 
-    /** Hooks je Stunde - die Meeresbewohner ohne Double Hooks und ohne Blood Shots */
+    /** Hooks per hour - the sea creatures without Double Hooks and without Blood Shots */
     public static double hooksPerHour() {
         long millis = sessionMillis();
         return millis < 1000L ? 0.0 : sessionHooks() * 3_600_000.0 / millis;
     }
 
-    /** Gebiete, in denen es nichts zu fangen gibt - der Kasten bleibt dort weg (wie bei Feesh) */
+    /** Areas where there is nothing to fish - the box stays away there (as in Feesh) */
     private static final java.util.Set<String> NO_FISHING = java.util.Set.of(
             "The Rift", "Garden", "Kuudra's Hollow", "Dungeons", "Dungeon Hub", "The End",
             "Glacite Mineshafts", "Safari");
-    /** So lange nach dem letzten Wurf in Wasser oder Lava bleibt der Kasten stehen */
+    /** This long after the last cast into water or lava the box stays */
     private static final long HIDE_AFTER_MILLIS = 5L * 60_000L;
     private static long lastHookAt = 0L;
 
     /**
-     * Rein: Wird gemerkt, wann die Angel zuletzt im Wasser lag? Nur der Kasten fragt danach, und nur mit "Hide when idle" ({@link #shownNow}). Ohne Kasten oder ohne die Einstellung
-     * wäre die Suche nach der Angel (eine Entity-Abfrage in einem Würfel von 192 Blöcken, wenn keine Angel draußen ist) in jedem Tick umsonst.
+     * Pure: is it recorded when the rod was last in the water? Only the box asks for it, and only with "Hide when idle" ({@link #shownNow}). Without the box or without the setting
+     * the search for the rod (an entity query in a cube of 192 blocks when no rod is out) would be wasted on every tick.
      */
     static boolean watchesHook(boolean enabled, boolean showHud, boolean hideWhenIdle) {
         return enabled && showHud && hideWhenIdle;
     }
 
-    /** Jeden Tick: liegt die eigene Angel gerade in Wasser oder Lava? Dann wird das gemerkt */
+    /** Every tick: is your own rod currently in water or lava? Then that is noted */
     public static void tick(net.minecraft.client.Minecraft client) {
         if (client == null || client.player == null) return;
         ModConfig.SeaTrackerCategory c = cfg();
@@ -191,11 +191,11 @@ public final class SeaCreatureTracker {
     }
 
     /**
-     * Soll der Kasten gerade stehen?
+     * Should the box be showing right now?
      *
-     * Wie bei Feesh: nur in einem Gebiet, in dem man angeln kann, und nur wenn in den letzten
-     * fünf Minuten eine Angel im Wasser oder in der Lava lag. Ein offenes Fenster (Inventar,
-     * HUD-Editor) zeigt ihn immer, damit man ihn anklicken und verschieben kann.
+     * As in Feesh: only in an area where you can fish, and only if a rod has been in the water or in the lava within the last
+     * five minutes. An open window (inventory,
+     * HUD editor) always shows it, so that you can click and move it.
      */
     public static boolean shownNow() {
         if (!cfg().hideWhenIdle) return true;
@@ -204,13 +204,13 @@ public final class SeaCreatureTracker {
         return lastHookAt > 0L && System.currentTimeMillis() - lastHookAt <= HIDE_AFTER_MILLIS;
     }
 
-    /** Gebiets- oder Serverwechsel: Die Fischzeit hält an und läuft mit dem nächsten Fang weiter; die Wartezeit seit dem letzten Fang zählt nicht */
+    /** Change of area or server: the fishing time stops and continues with the next catch; the waiting time since the last catch does not count */
     public static void pauseNow() {
         lastCatchAt = 0L;
         lastHookAt = 0L;
     }
 
-    /** Wechselt zwischen Total und Session - der Klick auf die Überschrift */
+    /** Switches between Total and Session - the click on the heading */
     public static void toggleView() {
         cfg().view = sessionView() ? ModConfig.SeaView.TOTAL : ModConfig.SeaView.SESSION;
         ModConfig.INSTANCE.saveNow();
@@ -221,14 +221,14 @@ public final class SeaCreatureTracker {
     private static final Pattern PARTY_LINE = Pattern.compile(
             "^(?:Party|\u041f\u0430\u0440\u0442\u0438\u044f|\u041a\u043e\u043c\u043f\u0430\u043d\u0438\u044f) > (?:\\[[^\\]]*\\] )?(?<player>[A-Za-z0-9_]+): (?<text>.+)$");
     private static final Pattern HPH_ASK = Pattern.compile("^(?i:hph\\??)$");
-    /** Mindestens so viel Fischzeit und so viele Hooks, bevor eine Zahl etwas sagt */
+    /** At least this much fishing time and this many hooks before a number says anything */
     private static final long HPH_MIN_MILLIS = 60_000L;
     private static final int HPH_MIN_HOOKS = 10;
-    /** Fragen mehrere, antwortet die Mod nur einmal */
+    /** If several ask, the mod answers only once */
     private static final long HPH_COOLDOWN_MILLIS = 8_000L;
     private static long lastAnswerAt = 0L;
 
-    /** Fragt jemand in der Gruppe "HPH?", gibt es die Antwort in den Gruppenchat */
+    /** If someone in the party asks "HPH?", the answer goes into party chat */
     private static void answerHph(String plain) {
         if (!cfg().answerHph) return;
         Matcher party = PARTY_LINE.matcher(plain.trim());
@@ -236,7 +236,7 @@ public final class SeaCreatureTracker {
 
         net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
         if (client == null || client.player == null || client.getConnection() == null) return;
-        // Auch die eigene Frage wird beantwortet; die Antwort selbst passt nicht auf "HPH?", das gibt keine Schleife
+        // Your own question is answered too; the answer itself does not match "HPH?", so there is no loop
 
         long now = System.currentTimeMillis();
         if (now - lastAnswerAt < HPH_COOLDOWN_MILLIS) return;
@@ -252,7 +252,7 @@ public final class SeaCreatureTracker {
         PartyChat.send(client.getConnection(), text);
     }
 
-    /** Meeresbewohner je Stunde: Double Hooks sind schon doppelt gezählt, Blood Shots kommen dazu */
+    /** Sea creatures per hour: Double Hooks are already counted twice, Blood Shots are added */
     public static double perHour() {
         long millis = sessionMillis();
         if (millis < 1000L) return 0.0;
@@ -263,7 +263,7 @@ public final class SeaCreatureTracker {
 
     public static void onChatMessage(String plain) {
         if (plain == null || plain.isEmpty()) return;
-        // Die Antwort gilt auch bei ausgeschaltetem Tracker: dann sagt sie, dass nichts da ist
+        // The answer also applies with the tracker switched off: then it says that there is nothing
         answerHph(plain);
         if (!cfg().enabled) return;
         String text = plain.trim();
@@ -287,9 +287,9 @@ public final class SeaCreatureTracker {
         bump(caught.name(), doppelt, false);
     }
 
-    // ------------------------------------------------------------------ Anzeige
+    // ------------------------------------------------------------------ Display
 
-    /** Die Summe über alle Bewohner - auch die, die nicht einzeln gezeigt werden */
+    /** The sum over all creatures - including those that are not shown individually */
     public static Count total() {
         Count sum = new Count();
         for (Count c : counts().values()) {
@@ -300,7 +300,7 @@ public final class SeaCreatureTracker {
         return sum;
     }
 
-    /** Die gewählten Bewohner mit Fang, nach Seltenheit sortiert (Mythic zuerst) */
+    /** The chosen creatures with a catch, sorted by rarity (Mythic first) */
     public static List<Row> rows() {
         List<Row> out = new ArrayList<>();
         for (SeaCreatures.Creature creature : SeaCreatures.all()) {
@@ -309,7 +309,7 @@ public final class SeaCreatureTracker {
             if (cfg().onlyThisArea && !SeaCreatures.availableIn(creature.name(), GameState.Server.map)) continue;
             out.add(new Row(creature.name(), 0xFF000000 | creature.colour(), count));
         }
-        // Nach Seltenheit: Mythic zuerst, dann Legendary, Epic ...; innerhalb davon der häufigste
+        // By rarity: Mythic first, then Legendary, Epic ...; within that the most frequent
         out.sort(Comparator.comparingInt((Row r) -> rarityRank(r.name())).reversed()
                 .thenComparing(Comparator.comparingInt((Row r) -> r.count().total).reversed()));
         return out;
@@ -328,12 +328,12 @@ public final class SeaCreatureTracker {
         };
     }
 
-    /** Alles, was nicht einzeln gezeigt wird, zusammengezählt - null, wenn nichts da ist */
+    /** Everything that is not shown individually, added up - null if there is nothing */
     public static Count others() {
         Count sum = new Count();
         for (var entry : counts().entrySet()) {
             SeaCreatures.Creature creature = SeaCreatures.byName(entry.getKey());
-            // Ein Name, den die Liste nicht mehr kennt, gehört zu "Others" und nirgends sonst hin
+            // A name the list no longer knows belongs to "Others" and nowhere else
             if (creature != null && picked(creature)) continue;
             sum.total += entry.getValue().total;
             sum.dh += entry.getValue().dh;
@@ -342,14 +342,14 @@ public final class SeaCreatureTracker {
         return sum.total == 0 && sum.cc == 0 ? null : sum;
     }
 
-    // ------------------------------------------------------------------ Auswahl
+    // ------------------------------------------------------------------ Selection
 
     /**
-     * Bekommt dieser Bewohner eine eigene Zeile?
+     * Does this creature get its own line?
      *
-     * Ohne Eintrag gilt die Voreinstellung: die seltenen ja, die übrigen landen in
-     * "Others". Ein Bewohner, den Hypixel später hinzufügt, verhält sich so von selbst
-     * richtig, statt zu fehlen, bis jemand die Liste pflegt.
+     * Without an entry the default applies: the rare ones yes, the others end up in
+     * "Others". A creature that Hypixel adds later thus behaves correctly by itself,
+     * instead of being missing until someone maintains the list.
      */
     public static boolean picked(SeaCreatures.Creature creature) {
         return cfg().mobs.getOrDefault(creature.name(), creature.rare());
@@ -360,7 +360,7 @@ public final class SeaCreatureTracker {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Setzt die gerade gezeigte Ansicht zurück - den Gesamtstand oder die Sitzung */
+    /** Resets the view currently shown - the overall count or the session */
     public static void reset() {
         if (sessionView()) {
             session.clear();
@@ -373,8 +373,8 @@ public final class SeaCreatureTracker {
     }
 
     /**
-     * Alles leeren: die Sitzung samt Uhr, den Gesamtstand und die Stände aller Gebiete ("Total per area" führt je Gebiet einen eigenen) - nicht nur die Ansicht, die gerade offen ist.
-     * Ohne zu speichern; der Teil von {@link #resetEverything}, der sich ohne Platte prüfen lässt.
+     * Empty everything: the session including the clock, the overall count and the counts of all areas ("Total per area" keeps a separate one per area) - not just the view that is currently open.
+     * Without saving; the part of {@link #resetEverything} that can be tested without a disk.
      */
     static void clearAll() {
         session.clear();
@@ -384,13 +384,13 @@ public final class SeaCreatureTracker {
         doubleHook = false;
     }
 
-    /** Der Reset aller Tracker ({@code /shoki resettrackers}, {@link TrackerResetAll}): Sitzung, Total und jedes Gebiet. Die Frage steht dort, nicht hier */
+    /** The reset of all trackers ({@code /shoki resettrackers}, {@link TrackerResetAll}): session, Total and every area. The question is asked there, not here */
     public static void resetEverything() {
         clearAll();
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Der Reset-Knopf, im Kasten wie in den Einstellungen: erst fragen - und sagen, welche Ansicht es trifft */
+    /** The reset button, in the box as in the settings: ask first - and say which view it affects */
     public static void askReset() {
         com.shokiteufel.shokimod.gui.ResetConfirm.ask("Sea creature tracker",
                 sessionView() ? "Clears the counts of this session and its timer." : "Sets the total counts back to zero.",

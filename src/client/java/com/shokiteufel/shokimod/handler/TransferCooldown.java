@@ -14,38 +14,38 @@ import net.minecraft.network.chat.Component;
 import java.util.Locale;
 
 /**
- * Misc > Transfer cooldown: Wer gleich nach einem Serverwechsel {@code /warp}, {@code /is} oder {@code /hub} tippt, wird von Hypixel abgewiesen - die Mod hält den Befehl zurück und
- * schickt ihn, wenn die Wartezeit um ist.
+ * Misc > Transfer cooldown: whoever types {@code /warp}, {@code /is} or {@code /hub} right after a server switch is rejected by Hypixel - the mod holds the command back and
+ * sends it once the waiting time is over.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code TransferCooldown}; Wunsch des Users, 7.12.: "und einen Warp fix, falls du sowas findest bei SH"). Nach jedem Wechsel des Servers (Lobby, Insel,
- * Hub) läuft eine kurze Sperrzeit für den Spielerwechsel; SkyHanni rechnet mit drei Sekunden. Währenddessen werden {@code /is}, {@code /warp <Ziel>}, {@code /warpforge} und {@code /hub}
- * nicht gesendet, sondern gemerkt - der letzte gewinnt - und gehen nach den drei Sekunden hinaus. Die Umsetzung ist eigene Arbeit: Java, die Fabric-Ereignisse ({@code ALLOW_COMMAND},
- * {@code JOIN}, der Tick) statt SkyHannis Zeitgeber.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code TransferCooldown}; user's request, 7 Dec: "and a warp fix, if you find something like that in SH"). After every switch of the server (lobby, island,
+ * hub) a short lockout for player transfer runs; SkyHanni assumes three seconds. During that time {@code /is}, {@code /warp <Ziel>}, {@code /warpforge} and {@code /hub}
+ * are not sent but remembered - the last one wins - and go out after the three seconds. The implementation is own work: Java, the Fabric events ({@code ALLOW_COMMAND},
+ * {@code JOIN}, the tick) instead of SkyHanni's timers.
  *
- * <p>Abweichungen von SkyHanni, mit Absicht: Ein bloßes {@code /warp} (ohne Ziel) öffnet nur das Menü der Warps und wird nicht gehalten. Wartet ein Befehl und die Welt wechselt noch einmal,
- * verfällt er (er gehörte zur alten Welt). Ob man in SkyBlock ist, merkt sich die Mod über den Wechsel hinweg - gleich nach dem Betreten kennt sie den neuen Ort noch nicht. Mit "Transfer
- * cooldown message" sagt die Mod beim Halten und beim Senden Bescheid (SkyHanni nur am Ende).
+ * <p>Deliberate deviations from SkyHanni: a bare {@code /warp} (without a destination) only opens the warp menu and is not held. If a command is waiting and the world changes once more,
+ * it expires (it belonged to the old world). The mod remembers across the switch whether you are in SkyBlock - right after joining it does not know the new location yet. With "Transfer
+ * cooldown message" the mod lets you know when holding and when sending (SkyHanni only at the end).
  *
- * <p>Der Takt kommt aus dem Tick, nicht aus einem Schlaf oder einem eigenen Thread. Nur mit dem Schalter an.
+ * <p>The timing comes from the tick, not from a sleep or a thread of its own. Only with the switch on.
  */
 public final class TransferCooldown {
 
-    /** So lange nach dem Betreten einer Welt gilt die Sperrzeit für den Spielerwechsel (der Wert von SkyHanni) */
+    /** This long after joining a world the lockout for player transfer applies (SkyHanni's value) */
     static final long COOLDOWN_MILLIS = 3000L;
 
-    /** Wann man diese Welt betreten hat (Millisekunden) - 0 heißt: noch nie, dann gilt keine Sperrzeit */
+    /** When this world was joined (milliseconds) - 0 means: never yet, then no lockout applies */
     private static long joinedAt = 0L;
-    /** Der gemerkte Befehl ohne Schrägstrich - null heißt: keiner wartet */
+    /** The remembered command without the slash - null means: none is waiting */
     private static String pending = null;
-    /** War man in dieser Verbindung schon in SkyBlock? Der Wechsel setzt den Ort der Mod zurück, darum merkt sie es sich */
+    /** Have you already been in SkyBlock during this connection? The switch resets the mod's location, which is why it remembers this */
     private static boolean skyblockSeen = false;
-    /** Gerade schickt die Mod den gemerkten Befehl: Der läuft im selben Aufruf durch {@code ALLOW_COMMAND}, darum reicht ein Merker */
+    /** The mod is sending the remembered command right now: it runs through {@code ALLOW_COMMAND} in the same call, so a flag is enough */
     private static boolean sendingOwn = false;
 
     private TransferCooldown() {
     }
 
-    /** Was beim Halten herauskommt: der Befehl, der später geht, und wie viele Sekunden es noch dauert */
+    /** What comes out of holding: the command that goes later, and how many seconds it still takes */
     record Hold(String command, int seconds) {
     }
 
@@ -59,18 +59,18 @@ public final class TransferCooldown {
         ClientTickEvents.END_CLIENT_TICK.register(TransferCooldown::tick);
     }
 
-    /** Eine neue Welt: die Sperrzeit zählt von jetzt, ein wartender Befehl der alten Welt verfällt */
+    /** A new world: the lockout counts from now, a waiting command of the old world expires */
     static void worldJoined(long now) {
         joinedAt = now;
         pending = null;
     }
 
     /**
-     * Rein: Welcher Befehl wird bei einem getippten Befehl gehalten?
+     * Pure: which command is held for a typed command?
      *
-     * @param command ohne Schrägstrich ("warp hub", "hub", "is", "warpforge")
-     * @return der Befehl, der später hinausgeht, oder null, wenn es keiner der vier ist: {@code is} (ohne alles dahinter), {@code warp <Ziel>} (so, wie getippt), {@code warpforge} als
-     *         {@code warp forge}, {@code hub} als {@code warp hub}
+     * @param command without the slash ("warp hub", "hub", "is", "warpforge")
+     * @return the command that goes out later, or null if it is none of the four: {@code is} (with nothing after it), {@code warp <Ziel>} (as typed), {@code warpforge} as
+     *         {@code warp forge}, {@code hub} as {@code warp hub}
      */
     static String actionFor(String command) {
         String clean = EarlyCommands.clean(command);
@@ -87,12 +87,12 @@ public final class TransferCooldown {
     }
 
     /**
-     * Rein: Wird dieser Befehl jetzt gehalten? Wenn ja, ist er der wartende (ein früherer ist ersetzt).
+     * Pure: is this command held now? If yes, it is the waiting one (an earlier one is replaced).
      *
-     * @param command  ohne Schrägstrich, wie getippt
-     * @param now      die Zeit in Millisekunden
-     * @param skyblock ob man in SkyBlock ist
-     * @return was gehalten wird und wie lange noch - oder null, wenn der Befehl ungehindert hinausgeht (nicht in SkyBlock, die Sperrzeit ist um, oder keiner der vier Befehle)
+     * @param command  without the slash, as typed
+     * @param now      the time in milliseconds
+     * @param skyblock whether you are in SkyBlock
+     * @return what is held and for how much longer - or null if the command goes out unhindered (not in SkyBlock, the lockout is over, or none of the four commands)
      */
     static Hold hold(String command, long now, boolean skyblock) {
         if (!skyblock || joinedAt <= 0L) return null;
@@ -104,7 +104,7 @@ public final class TransferCooldown {
         return new Hold(action, (int) Math.max(1L, (remaining + 999L) / 1000L));
     }
 
-    /** Rein: Der wartende Befehl, wenn seine Zeit gekommen ist - er ist dann auch nicht mehr gemerkt. Sonst null */
+    /** Pure: the waiting command, if its time has come - it is then also no longer remembered. Otherwise null */
     static String due(long now) {
         if (pending == null || joinedAt <= 0L || now < joinedAt + COOLDOWN_MILLIS) return null;
         String out = pending;
@@ -112,12 +112,12 @@ public final class TransferCooldown {
         return out;
     }
 
-    /** Der Hinweis beim Halten, ohne Farben */
+    /** The notice when holding, without colors */
     static String holdNote(String command, int seconds) {
         return "Transfer cooldown: /" + command + " follows in " + seconds + (seconds == 1 ? " second." : " seconds.");
     }
 
-    /** Der Hinweis beim Senden, ohne Farben */
+    /** The notice when sending, without colors */
     static String sentNote(String command) {
         return "Transfer cooldown is over. Sending /" + command + ".";
     }
@@ -131,7 +131,7 @@ public final class TransferCooldown {
     }
 
     private static void tick(Minecraft client) {
-        // Der Ort wird nur gelesen, solange der Schalter an ist (FeatureGate#location sorgt dafür, dass er gelesen wird)
+        // The location is only read while the switch is on (FeatureGate#location makes sure that it gets read)
         if (!skyblockSeen && GameState.Server.isSkyblock()) skyblockSeen = true;
         if (pending == null) return;
         var connection = client.getConnection();
@@ -157,13 +157,13 @@ public final class TransferCooldown {
                 .append(Component.literal(text).withStyle(colour)));
     }
 
-    /** Nur für die Tests: alles auf Anfang */
+    /** Only for the tests: everything back to the beginning */
     static void resetForTests() {
         worldJoined(0L);
         skyblockSeen = false;
     }
 
-    /** Nur für die Tests: der wartende Befehl */
+    /** Only for the tests: the waiting command */
     static String pendingForTests() {
         return pending;
     }

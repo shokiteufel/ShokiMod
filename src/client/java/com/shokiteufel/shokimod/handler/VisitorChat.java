@@ -24,53 +24,53 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Visitor chat (Garden > Visitor chat, seit 2.10.2): die Sprechzeilen der Besucher ausblenden, den Block nach "OFFER ACCEPTED" als eine kurze Zeile zeigen und hinter den Copper-Wert setzen,
- * wie viele Coins man je Copper bezahlt hat.
+ * Visitor chat (Garden > Visitor chat, since 2.10.2): hide the visitors' spoken lines, show the block after "OFFER ACCEPTED" as one short line and put behind the Copper value
+ * how many coins you paid per Copper.
  *
- * <p>Wunsch des Users (4.12., Bild des Chats mit "OFFER ACCEPTED with Jacobus (UNCOMMON)", "REWARDS", +15 Garden Experience, +5.7k Farming XP, +27 Copper, +14 Bits): "bei SH gab es eine
- * Funktion, Visitor-Nachrichten auszublenden und den Reward kürzer aufgelistet zu bekommen, bitte kopieren, so dass man einstellen kann, dass hinter dem Copper-Wert steht, wie viele Coins
- * man pro Copper bezahlt hat (einstellbar auf Material-Preis NPC oder Insta Buy, Basis NPC)". Auf den Hinweis des Users (Bild des Fensters "Accept Offer"): Was der Besucher verlangt, steht im
- * Tooltip des Knopfes - die Mod liest es dort ({@link #offerSeen}, vom Besucher-Fenster bei jedem Lesen des Angebots gerufen) und braucht dafür nicht das Besucherbuch.
+ * <p>User's request (4 Dec, screenshot of the chat with "OFFER ACCEPTED with Jacobus (UNCOMMON)", "REWARDS", +15 Garden Experience, +5.7k Farming XP, +27 Copper, +14 Bits): "in SH there was a
+ * feature to hide visitor messages and to get the reward listed more briefly, please copy it, so that you can set that behind the Copper value it says how many coins
+ * you paid per Copper (selectable between material price NPC or Insta Buy, NPC as the base)". Following the user's hint (screenshot of the "Accept Offer" window): what the visitor demands is in the
+ * tooltip of the button - the mod reads it there ({@link #offerSeen}, called by the visitor window every time it reads the offer) and does not need the visitor book for this.
  *
- * <p>Herkunft: SkyHanni ({@code GardenVisitorChat}: {@code hideChat}, {@code GardenVisitorCompactChat}: {@code compactRewardChat}, {@code VisitorPriceCalculator.calculatePricePerCopper}). Von dort
- * stammt die Regel: Die Zeilen "OFFER ACCEPTED with ...", "REWARDS" und die Belohnungszeilen (vier Leerzeichen davor) werden gesperrt und als eine Zeile gesendet: "OFFER ACCEPTED w/Name!" und
- * die Belohnungen mit Komma; bei Copper, Farming XP, Garden Experience und Bits steht nur die Zahl, bei allem anderen Zahl und Name; die Originalzeilen stehen als Text beim Zeigen. Hier
- * gibt es dazu den Preis je Copper. Die Umsetzung ist eigene Arbeit: Java.
+ * <p>Origin: SkyHanni ({@code GardenVisitorChat}: {@code hideChat}, {@code GardenVisitorCompactChat}: {@code compactRewardChat}, {@code VisitorPriceCalculator.calculatePricePerCopper}). The rule
+ * comes from there: the lines "OFFER ACCEPTED with ...", "REWARDS" and the reward lines (four spaces in front) are blocked and sent as one line: "OFFER ACCEPTED w/Name!" and
+ * the rewards separated by commas; for Copper, Farming XP, Garden Experience and Bits only the number is shown, for everything else number and name; the original lines are there as hover text. Here
+ * the price per Copper is added. The implementation is own work: Java.
  *
- * <p><b>Coins je Copper:</b> die Summe der verlangten Gegenstände ("Items Required" im Tooltip von "Accept Offer"), jeder mal seinem Preis, durch die Copper dieses Angebots. Der Preis kommt aus
- * der Einstellung: <b>NPC</b> (Vorgabe) ist der Preis, den ein NPC für den Gegenstand zahlt (Hypixels Item-Liste); hat der Gegenstand keinen (ein verzauberter Gegenstand etwa), gilt für ihn der
- * Basarpreis. <b>Insta Buy</b> ist der Preis, den man im Basar für den sofortigen Kauf zahlt. Kennt keine Liste den Preis eines verlangten Gegenstands, steht nichts hinter dem Copper - lieber
- * keine Zahl als eine falsche. Die Belohnungen werden nicht abgezogen. Die Zahl steht nur in der kurzen Zeile.
+ * <p><b>Coins per Copper:</b> the sum of the demanded items ("Items Required" in the tooltip of "Accept Offer"), each times its price, divided by the Copper of this offer. The price comes from
+ * the setting: <b>NPC</b> (default) is the price an NPC pays for the item (Hypixel's item list); if the item has none (an enchanted item, for instance), the
+ * Bazaar price applies to it. <b>Insta Buy</b> is the price you pay in the Bazaar for an instant purchase. If no list knows the price of a demanded item, nothing is shown behind the Copper - better
+ * no number than a wrong one. The rewards are not deducted. The number is only in the short line.
  *
- * <p><b>Sprechzeilen:</b> "[NPC] Name: ..." wird ausgeblendet, wenn Name ein Besucher ist (der des offenen Fensters oder einer aus dem Besucherbuch); Jacob und andere feste NPCs bleiben.
- * SkyHanni nimmt dazu eine Liste von Besuchern aus, deren lange Gespräche man lesen will; die gibt es hier nicht.
+ * <p><b>Spoken lines:</b> "[NPC] Name: ..." is hidden if Name is a visitor (the one of the open window or one from the visitor book); Jacob and other fixed NPCs stay.
+ * SkyHanni exempts a list of visitors whose long conversations you want to read; there is none here.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#visitorChat()}), von Haus aus aus.
+ * <p>Its own feature, not one of the 26.3 migration ({@link FeatureGate#visitorChat()}), off by default.
  */
 public final class VisitorChat {
 
-    /** "[NPC] Jacobus: A recipe has no soul." (ohne Farbcodes) */
+    /** "[NPC] Jacobus: A recipe has no soul." (without color codes) */
     static final Pattern SPEECH = Pattern.compile("^\\[NPC] ([^:]+): .*$");
     /** "OFFER ACCEPTED with Jacobus (UNCOMMON)" */
     static final Pattern ACCEPTED = Pattern.compile("^OFFER ACCEPTED with (.+?) \\(([A-Z ]+)\\)$");
-    /** Eine Belohnung ohne die vier Leerzeichen davor: "+27 Copper", "+5.7k Farming XP", "+2x Gold Essence", "Fine Flour x3", "Dead Bush" */
+    /** A reward without the four spaces in front: "+27 Copper", "+5.7k Farming XP", "+2x Gold Essence", "Fine Flour x3", "Dead Bush" */
     static final Pattern REWARD = Pattern.compile("^\\+?(?:(?<amount>\\d[\\d,]*(?:\\.\\d+)?k?)x? )?(?<reward>.+?)(?: x(?<alt>\\d+))?$");
-    /** Bei diesen Belohnungen steht nur die Zahl, der Name ist bekannt */
+    /** For these rewards only the number is shown, the name is known */
     static final Set<String> AMOUNT_ONLY = Set.of("brass", "copper", "farming xp", "farming experience", "garden experience", "bits");
-    /** So lange nach der letzten Belohnungszeile wird gewartet, bevor die kurze Zeile gesendet wird */
+    /** This long after the last reward line it waits before the short line is sent */
     private static final long FLUSH_MILLIS = 250L;
     /**
-     * So lange wird nach "OFFER ACCEPTED" auf die Zeile "REWARDS" gewartet. Bis 2.10.2 galten auch hier nur 250 ms: Kam "REWARDS" später (Meldung des Users 4.12., Bild: "OFFER ACCEPTED w/ Jamie!" allein,
-     * darunter die Belohnungen unverändert), ging die kurze Zeile ohne Belohnungen los, und der Rest blieb stehen.
+     * This long it waits after "OFFER ACCEPTED" for the line "REWARDS". Until 2.10.2 only 250 ms applied here too: if "REWARDS" came later (user's report 4 Dec, screenshot: "OFFER ACCEPTED w/ Jamie!" alone,
+     * the rewards below it unchanged), the short line went out without rewards, and the rest stayed there.
      */
     private static final long REWARDS_WAIT_MILLIS = 3_000L;
 
-    /** Eine Belohnung: Zahl (oder null), Name, die zweite Zahl hinter dem Namen (oder null) und der Farbcode, in dem sie im Chat stand */
+    /** A reward: number (or null), name, the second number behind the name (or null) and the color code in which it appeared in chat */
     record Reward(String amount, String name, String alt, String colour) {
     }
 
     private static boolean collecting = false;
-    /** Ist die Zeile "REWARDS" schon da? Erst dann gilt die kurze Wartezeit nach der letzten Zeile */
+    /** Is the line "REWARDS" already there? Only then does the short waiting time after the last line apply */
     private static boolean rewardsSeen = false;
     private static String visitor = "";
     private static String visitorColour = "§7";
@@ -92,32 +92,32 @@ public final class VisitorChat {
         return ModConfig.INSTANCE.garden.visitorChat;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Eine Belohnungszeile (ohne die Einrückung) als Belohnung, oder null; der Farbcode ist noch weiß */
+    /** Pure: a reward line (without the indentation) as a reward, or null; the color code is still white */
     static Reward parseReward(String line) {
         if (line == null) return null;
         Matcher m = REWARD.matcher(line.trim());
         if (!m.matches()) return null;
         String name = m.group("reward").trim();
-        // Ein Name ohne einen Buchstaben oder eine Ziffer ("+") ist keine Belohnung
+        // A name without a letter or a digit ("+") is not a reward
         if (name.isEmpty() || !name.matches(".*[A-Za-z0-9].*")) return null;
         return new Reward(m.group("amount"), name, m.group("alt"), "§f");
     }
 
-    /** Rein: Hat die Belohnung nur die Zahl zu zeigen (Copper, Farming XP, Garden Experience, Bits)? */
+    /** Pure: does the reward only have to show the number (Copper, Farming XP, Garden Experience, Bits)? */
     static boolean isAmountOnly(String name) {
         return name != null && AMOUNT_ONLY.contains(name.trim().toLowerCase(Locale.ROOT));
     }
 
-    /** Ist das die Garden-Währung? Seit dem 08.12. heißt sie Brass, vorher Copper */
+    /** Is this the Garden currency? Since 08 Dec it is called Brass, before that Copper */
     static boolean isCopper(Reward reward) {
         if (reward == null || reward.name() == null) return false;
         String name = reward.name().trim();
         return name.equalsIgnoreCase("Brass") || name.equalsIgnoreCase("Copper");
     }
 
-    /** Rein: Die Zahl einer Belohnung als Ganzzahl: "27" -> 27, "1,241" -> 1241, "5.7k" -> 5700; -1, wenn keine zu lesen ist */
+    /** Pure: the number of a reward as an integer: "27" -> 27, "1,241" -> 1241, "5.7k" -> 5700; -1 if none can be read */
     static int parseCount(String amount) {
         if (amount == null || amount.isBlank()) return -1;
         String text = amount.replace(",", "").trim().toLowerCase(Locale.ROOT);
@@ -129,12 +129,12 @@ public final class VisitorChat {
         }
     }
 
-    /** Rein: Eine Zahl mit Tausenderkomma */
+    /** Pure: a number with thousands comma */
     static String number(long n) {
         return String.format(Locale.ROOT, "%,d", n);
     }
 
-    /** Rein: Der Text einer Belohnung in der kurzen Zeile (mit Farbcode); {@code suffix} (oder null) steht dahinter - für die Copper */
+    /** Pure: the text of a reward in the short line (with color code); {@code suffix} (or null) is placed behind it - for the Copper */
     static String rewardText(Reward reward, String suffix) {
         String amount = reward.amount();
         String extra = suffix == null ? "" : suffix;
@@ -143,12 +143,12 @@ public final class VisitorChat {
         return reward.colour() + lead + reward.name() + extra;
     }
 
-    /** Rein: Die kurze Zeile: "OFFER ACCEPTED w/ Name! 15, 5.7k, 27 (6,543 coins/copper), 14" */
+    /** Pure: the short line: "OFFER ACCEPTED w/ Name! 15, 5.7k, 27 (6,543 coins/copper), 14" */
     static String compactLine(String nameColour, String name, List<String> parts) {
         return "§6§lOFFER ACCEPTED §7w/ " + (nameColour == null || nameColour.isBlank() ? "§7" : nameColour) + name + "§6§l!§r " + String.join("§7, ", parts);
     }
 
-    /** Rein: Was die verlangten Gegenstände zusammen kosten, oder -1, wenn es keine gibt oder einer keinen Preis hat */
+    /** Pure: what the demanded items cost together, or -1 if there are none or one has no price */
     static double costOf(Map<String, Integer> required, ToDoubleFunction<String> unitPrice) {
         if (required == null || required.isEmpty()) return -1.0;
         double sum = 0.0;
@@ -160,14 +160,14 @@ public final class VisitorChat {
         return sum;
     }
 
-    /** Rein: Coins je Copper, gerundet; -1, wenn Kosten oder Copper fehlen. Kosten von null (die Extra-Items sind so viel wert wie die verlangten) ergeben null Coins je Copper */
+    /** Pure: coins per Copper, rounded; -1 if cost or Copper are missing. A cost of zero (the extra items are worth as much as the demanded ones) gives zero coins per Copper */
     static long perCopper(double cost, int copper) {
         return cost >= 0 && copper > 0 ? Math.round(cost / copper) : -1L;
     }
 
     /**
-     * Rein: Der Wert der zusätzlichen Gegenstände der Belohnung (Honey Jar, Gold Essence ... - alles, was nicht Garden Experience, Farming XP, Copper oder Bits ist). Je Gegenstand Preis mal
-     * Menge (die Zahl vor dem Namen, sonst die hinter dem Namen, sonst eins); ein Gegenstand ohne Preis zählt nicht.
+     * Pure: the value of the additional items of the reward (Honey Jar, Gold Essence ... - everything that is not Garden Experience, Farming XP, Copper or Bits). Per item price times
+     * quantity (the number in front of the name, otherwise the one behind the name, otherwise one); an item without a price does not count.
      */
     static double extraValue(List<Reward> rewards, ToDoubleFunction<String> unitPrice) {
         double sum = 0.0;
@@ -184,29 +184,29 @@ public final class VisitorChat {
         return sum;
     }
 
-    /** Rein: Die Kosten abzüglich des Wertes der Extra-Items, nie unter null; unbekannte Kosten (unter null) bleiben unbekannt */
+    /** Pure: the cost minus the value of the extra items, never below zero; unknown cost (below zero) stays unknown */
     static double netCost(double cost, double extra) {
         return cost < 0 ? cost : Math.max(0.0, cost - extra);
     }
 
-    /** Rein: Der Zusatz hinter der Zahl der Copper: " (6,543 coins/copper)" in Gold und Grau; null ohne Zahl */
+    /** Pure: the addition behind the number of Copper: " (6,543 coins/copper)" in gold and gray; null without a number */
     static String perCopperSuffix(long perCopper) {
         return perCopper < 0 ? null : " §8(§6" + number(perCopper) + " §7coins/brass§8)";
     }
 
-    /** Die Farbe der Belohnung: die des Namens; ist der grau (wie bei den XP-Zeilen), die der Zahl */
+    /** The color of the reward: that of the name; if that is gray (as with the XP lines), that of the number */
     static String rewardColour(Component line, Reward reward) {
         String byName = SackOverview.nameColourOf(line, reward.name());
         if (!"§7".equals(byName)) return byName;
         return reward.amount() == null ? "§f" : SackOverview.nameColourOf(line, reward.amount());
     }
 
-    // ------------------------------------------------------------------ Welche Belohnung steht in der kurzen Zeile
+    // ------------------------------------------------------------------ Which reward appears in the short line
 
-    /** Die Arten von Belohnungen, die man einzeln an- und abschalten kann */
+    /** The kinds of rewards that can be switched on and off individually */
     enum Kind { GARDEN_EXP, FARMING_XP, COPPER, BITS, EXTRA }
 
-    /** Rein: Zu welcher Art gehört eine Belohnung: die vier bekannten nach dem Namen, alles andere sind zusätzliche Gegenstände */
+    /** Pure: which kind a reward belongs to: the four known ones by name, everything else is additional items */
     static Kind kindOf(String name) {
         String n = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
         return switch (n) {
@@ -218,7 +218,7 @@ public final class VisitorChat {
         };
     }
 
-    /** Rein: Steht diese Art nach der Einstellung in der kurzen Zeile? */
+    /** Pure: does this kind appear in the short line according to the setting? */
     static boolean shown(Kind kind, ModConfig.GardenVisitorChatCategory c) {
         return switch (kind) {
             case GARDEN_EXP -> c.showGardenExp;
@@ -230,18 +230,18 @@ public final class VisitorChat {
     }
 
     /**
-     * Rein: Ist es Zeit, die kurze Zeile zu senden? Vor der Zeile "REWARDS" erst nach drei Sekunden (die Belohnungen kommen manchmal spät), danach eine Viertelsekunde nach der letzten Zeile.
+     * Pure: is it time to send the short line? Before the line "REWARDS" only after three seconds (the rewards sometimes come late), after it a quarter of a second after the last line.
      */
     static boolean shouldFlush(boolean rewardsSeen, long now, long lastLineAt) {
         return now - lastLineAt >= (rewardsSeen ? FLUSH_MILLIS : REWARDS_WAIT_MILLIS);
     }
 
-    // ------------------------------------------------------------------ Kurs im Tooltip von "Accept Offer"
+    // ------------------------------------------------------------------ Rate in the tooltip of "Accept Offer"
 
-    /** Die Zeile mit den Copper im Tooltip des Knopfes (ohne Farbcodes): "+43 Copper" */
+    /** The line with the Copper in the tooltip of the button (without color codes): "+43 Copper" */
     private static final Pattern COPPER_LINE = Pattern.compile("^\\s*\\+?[\\d,.]+k?x? (?:Brass|Copper)\\s*$");
 
-    /** Rein: Der Platz der Copper-Zeile in den Zeilen des Tooltips (ohne Farbcodes), oder -1 */
+    /** Pure: the position of the Copper line in the lines of the tooltip (without color codes), or -1 */
     static int copperLineIndex(List<String> plain) {
         if (plain == null) return -1;
         for (int i = 0; i < plain.size(); i++) {
@@ -251,14 +251,14 @@ public final class VisitorChat {
         return -1;
     }
 
-    /** Rein: Das Angehängte an die Copper-Zeile: " (6,543)" - der Kurs, mit dem auch die Sperre rechnet; null ohne Kurs */
+    /** Pure: what is appended to the Copper line: " (6,543)" - the rate that the lock also calculates with; null without a rate */
     static String rateSuffix(int perCopper) {
         return perCopper > 0 ? " §8(§6" + number(perCopper) + "§8)" : null;
     }
 
-    // ------------------------------------------------------------------ Preise
+    // ------------------------------------------------------------------ Prices
 
-    /** Der Preis, den ein NPC für den Gegenstand zahlt, oder -1, wenn Hypixels Liste keinen kennt */
+    /** The price an NPC pays for the item, or -1 if Hypixel's list knows none */
     static double npcPrice(String name) {
         for (String id : BazaarIds.candidates(name)) {
             if (id == null || id.isBlank()) continue;
@@ -268,7 +268,7 @@ public final class VisitorChat {
         return -1.0;
     }
 
-    /** Der Preis je Stück nach der Einstellung: NPC (hat der Gegenstand keinen, der Basarpreis) oder Insta Buy */
+    /** The price per piece according to the setting: NPC (if the item has none, the Bazaar price) or Insta Buy */
     static ToDoubleFunction<String> priceOf(ModConfig.VisitorPriceSource source) {
         if (source == ModConfig.VisitorPriceSource.INSTA_BUY) return VisitorPrices::buyPrice;
         return name -> {
@@ -277,9 +277,9 @@ public final class VisitorChat {
         };
     }
 
-    // ------------------------------------------------------------------ Angebot
+    // ------------------------------------------------------------------ Offer
 
-    /** Vom Besucher-Fenster gerufen, wenn es den Tooltip von "Accept Offer" gelesen hat: Was der Besucher verlangt und welche Copper er bietet, merkt sich der Chat für "OFFER ACCEPTED" */
+    /** Called by the visitor window when it has read the tooltip of "Accept Offer": the chat remembers what the visitor demands and which Copper they offer for "OFFER ACCEPTED" */
     public static void offerSeen(String visitorName, VisitorOffer.Parsed parsed) {
         offerVisitor = visitorName;
         offer = parsed;
@@ -299,11 +299,11 @@ public final class VisitorChat {
     }
 
     /**
-     * Vom Chatweg gerufen (nachdem alle Leser die Zeile gesehen haben): Gibt true zurück, wenn die Zeile nicht angezeigt werden soll - eine Sprechzeile eines Besuchers oder eine Zeile des Blocks
-     * nach "OFFER ACCEPTED", der als eine Zeile gesendet wird.
+     * Called from the chat path (after all readers have seen the line): returns true if the line should not be displayed - a spoken line of a visitor or a line of the block
+     * after "OFFER ACCEPTED", which is sent as one line.
      *
-     * <p>Der Block: "OFFER ACCEPTED with ..." beginnt ihn, dann wird auf "REWARDS" gewartet (bis zu drei Sekunden; fremde Zeilen dazwischen laufen ganz normal durch), danach gehören alle Zeilen mit
-     * vier Leerzeichen davor dazu. Eine andere Zeile nach "REWARDS" oder eine Viertelsekunde ohne Zeile beendet ihn.
+     * <p>The block: "OFFER ACCEPTED with ..." starts it, then it waits for "REWARDS" (up to three seconds; other lines in between pass through normally), after that all lines with
+     * four spaces in front belong to it. Another line after "REWARDS" or a quarter of a second without a line ends it.
      */
     public static boolean onChatMessage(Component message, String plain) {
         if (plain == null || !FeatureGate.visitorChat()) return false;
@@ -324,7 +324,7 @@ public final class VisitorChat {
                 if (reward != null) rewards.add(new Reward(reward.amount(), reward.name(), reward.alt(), rewardColour(message, reward)));
                 return true;
             }
-            // Nach "REWARDS" ist jede andere Zeile das Ende des Blocks: die kurze Zeile kommt vor dieser. Davor warten wir weiter; eine neue Annahme beendet den alten Block
+            // After "REWARDS" every other line is the end of the block: the short line comes before it. Before that we keep waiting; a new acceptance ends the old block
             if (rewardsSeen || ACCEPTED.matcher(trimmed).matches()) flush();
         }
         if (c.compactRewards) {
@@ -352,7 +352,7 @@ public final class VisitorChat {
         if (collecting && shouldFlush(rewardsSeen, System.currentTimeMillis(), lastLineAt)) flush();
     }
 
-    /** Die kurze Zeile in den Chat schreiben und den Block vergessen */
+    /** Write the short line into the chat and forget the block */
     private static void flush() {
         if (!collecting) return;
         collecting = false;
@@ -369,7 +369,7 @@ public final class VisitorChat {
                 if (copper <= 0) copper = parsed.copper();
                 ToDoubleFunction<String> price = priceOf(c.priceSource);
                 double cost = costOf(parsed.required(), price);
-                // Copper und Extra-Items zusammen: Was die zusätzlichen Gegenstände der Belohnung wert sind, geht von den Kosten ab (Wunsch des Users, 4.12.)
+                // Copper and extra items together: what the additional items of the reward are worth is deducted from the cost (user's request, 4 Dec)
                 if (c.valueExtraItems) cost = netCost(cost, extraValue(rewards, price));
                 suffix = perCopperSuffix(perCopper(cost, copper));
             }

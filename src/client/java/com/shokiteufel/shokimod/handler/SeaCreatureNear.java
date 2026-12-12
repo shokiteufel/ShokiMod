@@ -27,40 +27,40 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Seltene Meeresbewohner in der Nähe - gelesen aus den Mobs um einen herum, nicht aus dem Chat.
+ * Rare sea creatures nearby - read from the mobs around you, not from the chat.
  *
- * <p>Die Erkennung ist die der HP-Anzeige ({@link SeaCreatureHp}, nachgebaut aus Feesh): Hypixel stellt über jeden Bewohner ein
- * Namensschild "[Lv600] Name 69M/100M", und der Mob steht darunter (meist mit der Kennung des Schildes minus eins, siehe {@link #mobUnder}). Daraus ergibt sich, wer in der
- * Nähe ist - auch wenn ein anderer ihn hochgezogen hat und nichts in den Gruppenchat schreibt, und auch ohne dass irgendein Satz im Chat
- * vorkommt. Zwei Dinge gibt es dafür: eine Ansage, einmal je Mob, und einen Kasten um den Mob ({@code SeaCreatureBoxRenderer}), der auch
- * durch Wände zu sehen ist, aber nur in einem kleinen Umkreis.
+ * <p>The detection is that of the HP display ({@link SeaCreatureHp}, rebuilt from Feesh): Hypixel puts a name tag
+ * "[Lv600] Name 69M/100M" above each creature, and the mob stands below it (usually with the ID of the tag minus one, see {@link #mobUnder}). From this follows who is
+ * nearby - even if someone else reeled it up and writes nothing into party chat, and even without any sentence appearing
+ * in chat. There are two things for this: an announcement, once per mob, and a box around the mob ({@code SeaCreatureBoxRenderer}), which is also
+ * visible through walls, but only within a small radius.
  *
- * <p>Ansage: Der Mob muss erst eine Sekunde zu sehen sein. In dieser Zeit kommt der Satz im Chat, falls er kommt, und der Alarm im Reiter
- * "Rare catch" sagt ihn an - dann sagt dieser hier es nicht noch einmal (der Kasten bleibt). Ein Mob, der aus dem Umkreis geht und
- * wiederkommt, wird nicht noch einmal angesagt: Er ist derselbe.
+ * <p>Announcement: the mob has to be visible for one second first. In that time the sentence appears in chat, if it appears, and the alert in the
+ * "Rare catch" tab announces it - then this one does not say it again (the box stays). A mob that leaves the radius and
+ * comes back is not announced again: it is the same one.
  */
 public final class SeaCreatureNear {
 
-    /** Alle fünf Ticks nachsehen, wie bei der HP-Anzeige */
+    /** Check every five ticks, as in the HP display */
     private static final int SCAN_TICKS = 5;
-    /** So lange muss ein Mob zu sehen sein, bevor er angesagt wird - damit der Chat-Alarm vorher dran ist */
+    /** A mob has to be visible this long before it is announced - so that the chat alert gets its turn first */
     static final long SETTLE_MILLIS = 1000L;
-    /** Hat der Alarm im Chat den Bewohner in dieser Zeit schon gesagt, schweigt dieser hier */
+    /** If the chat alert has already named the creature within this time, this one stays silent */
     static final long CHAT_ALERT_WINDOW_MILLIS = 10_000L;
-    /** So lange bleibt ein angesagter Mob im Gedächtnis */
+    /** This long an announced mob stays in memory */
     private static final long REMEMBER_MILLIS = 6 * 60 * 1000L;
-    /** Ein Mob, dessen Schild so lange nicht mehr gelesen wurde, ist weg - und bekommt keinen Kasten mehr */
+    /** A mob whose tag has not been read for this long is gone - and no longer gets a box */
     private static final long GONE_MILLIS = 3000L;
-    /** Wie weit die Kennung davor vom Schild entfernt stehen darf, damit sie gilt: großzügig, ein schneller Mob läuft dem Schild um einen Tick voraus */
+    /** How far from the tag the preceding ID may be for it to count: generous, a fast mob runs one tick ahead of the tag */
     private static final double GUESS_RADIUS = 2.5;
-    /** Wie nah ein Mob unter dem Schild stehen muss, wenn die Kennung nichts ergab: knapp, damit es nicht der Nachbar ist */
+    /** How close a mob has to be below the tag if the ID gave nothing: tight, so that it is not the neighbour */
     private static final double SEARCH_RADIUS = 1.0;
 
-    /** Wer gerade in der Nähe steht */
+    /** Who is currently nearby */
     public static final class Sighting {
-        /** Die Kennung des Namensschildes: Es bleibt, solange der Bewohner da ist, und ist darum der Schlüssel */
+        /** The ID of the name tag: it stays as long as the creature is there, and is therefore the key */
         final int standId;
-        /** Die Kennung des Mobs unter dem Schild - die der Kasten umschließt. Wird bei jedem Durchgang neu bestimmt */
+        /** The ID of the mob below the tag - the one the box encloses. Determined anew on every pass */
         public int mobId;
         public final SeaCreatures.Creature creature;
         final long firstSeen;
@@ -77,11 +77,11 @@ public final class SeaCreatureNear {
         }
     }
 
-    /** Kennung des Namensschildes -> was dort steht. Nur im Haupt-Thread angefasst */
+    /** ID of the name tag -> what it says. Only touched on the main thread */
     private static final Map<Integer, Sighting> current = new HashMap<>();
-    /** Wann ein Bewohner angesagt wurde (oder hätte werden sollen), nach der Kennung seines Schildes - damit er nicht noch einmal drankommt */
+    /** When a creature was announced (or should have been), by the ID of its tag - so that it does not get another turn */
     private static final Map<Integer, Long> decidedAt = new HashMap<>();
-    /** Was die Ansage getan hat, für Prüfungen: "Yeti: shown" oder "Yeti: suppressed" */
+    /** What the announcement did, for checks: "Yeti: shown" or "Yeti: suppressed" */
     private static final List<String> decisions = new ArrayList<>();
     private static int ticks = 0;
 
@@ -96,9 +96,9 @@ public final class SeaCreatureNear {
         return ModConfig.INSTANCE.fishing.nearby;
     }
 
-    // ---- Die Auswahl ----
+    // ---- The selection ----
 
-    /** Zählt dieser Bewohner? Ohne eigene Wahl gilt: die seltenen ja, die übrigen nein - wie im Alarm "Rare catch" */
+    /** Does this creature count? Without your own choice: the rare ones yes, the others no - as in the "Rare catch" alert */
     public static boolean wants(SeaCreatures.Creature creature) {
         if (creature == null || creature.hpOnly()) return false;
         return cfg().picks.getOrDefault(creature.name(), creature.rare());
@@ -110,24 +110,24 @@ public final class SeaCreatureNear {
         ModConfig.INSTANCE.saveNow();
     }
 
-    // ---- Was gerade in der Nähe steht (für den Kasten) ----
+    // ---- What is currently nearby (for the box) ----
 
-    /** Steht gerade jemand in der Nähe? Billig: der Zeichner fragt es in jedem Bild, bevor er etwas anfasst */
+    /** Is anyone nearby right now? Cheap: the renderer asks in every frame before touching anything */
     public static boolean hasSightings() {
         return !current.isEmpty();
     }
 
-    /** Die Sichtungen, die jetzt einen Kasten bekommen können. Eine Kopie */
+    /** The sightings that can get a box now. A copy */
     public static List<Sighting> sightings() {
         return new ArrayList<>(current.values());
     }
 
-    /** Für Prüfungen: was die Ansagen entschieden haben */
+    /** For checks: what the announcements decided */
     static List<String> decisions() {
         return decisions;
     }
 
-    /** Für Prüfungen: alles vergessen */
+    /** For checks: forget everything */
     static void reset() {
         current.clear();
         decidedAt.clear();
@@ -152,12 +152,12 @@ public final class SeaCreatureNear {
         try {
             scan(client, System.currentTimeMillis());
         } catch (RuntimeException e) {
-            // Ein Namensschild, das wir nicht kennen, soll den Alarm nicht lahmlegen
+            // A name tag we do not know should not cripple the alert
             ShokiMod.LOGGER.warn("[NearRare] scan failed: {}", e.toString());
         }
     }
 
-    /** Ein Durchgang; die Uhr als Parameter, damit sich die Zeiten ohne Warten prüfen lassen */
+    /** One pass; the clock as a parameter, so that the times can be tested without waiting */
     static void scan(Minecraft client, long now) {
         NearbyRareCategory c = cfg();
         double range = Math.max(c.alertRange, c.hitbox ? c.hitboxRange : 0);
@@ -166,7 +166,7 @@ public final class SeaCreatureNear {
         Set<Integer> seenNow = new HashSet<>();
         for (Entity entity : client.level.entitiesForRendering()) {
             if (!(entity instanceof ArmorStand stand) || stand.getCustomName() == null) continue;
-            // Billig zuerst: ein Namensschild eines Bewohners trägt "Lv"
+            // Cheap first: a creature's name tag contains "Lv"
             String plain = stand.getCustomName().getString();
             if (!plain.contains("Lv")) continue;
             double distance = client.player.distanceTo(stand);
@@ -185,13 +185,13 @@ public final class SeaCreatureNear {
             s.distance = distance;
         }
 
-        // Wer nicht mehr gelesen wird, ist weg
+        // Whoever is no longer read is gone
         current.values().removeIf(s -> !seenNow.contains(s.standId) && now - s.lastSeen > GONE_MILLIS);
         decidedAt.values().removeIf(at -> now - at > REMEMBER_MILLIS);
 
         for (Sighting s : current.values()) {
             if (s.decided || now - s.firstSeen < SETTLE_MILLIS) continue;
-            // Weit weg steht er im Kasten-Umkreis, ist aber noch keine Ansage wert
+            // Far away it is within the box radius, but not yet worth an announcement
             if (s.distance > c.alertRange) continue;
             s.decided = true;
             if (decidedAt.containsKey(s.standId)) continue;
@@ -205,13 +205,13 @@ public final class SeaCreatureNear {
         }
     }
 
-    // ---- Der Mob unter dem Schild ----
+    // ---- The mob below the tag ----
 
     /**
-     * Welcher Mob zu diesem Namensschild gehört. Hypixel spawnt erst den Mob und gleich danach das Schild, also hat der Mob die Kennung des
-     * Schildes minus eins (so liest es auch Feesh). Das gilt aber nur, solange nichts anderes dazwischen entsteht - ein Tier, das irgendwo
-     * in der Nähe aufgeht, schiebt sich in die Zählung und der Mob liegt dann zwei oder drei Kennungen davor. Darum zählt die Kennung nur,
-     * wenn dort wirklich einer unter dem Schild steht; sonst ist es der nächste, der unter dem Schild steht.
+     * Which mob belongs to this name tag. Hypixel spawns the mob first and the tag right after, so the mob has the ID of the
+     * tag minus one (Feesh reads it that way too). But this only holds as long as nothing else is created in between - an animal that spawns
+     * somewhere nearby slips into the count, and the mob is then two or three IDs before. That is why the ID only counts
+     * if there really is one standing below the tag there; otherwise it is the closest one standing below the tag.
      */
     static int mobUnder(Minecraft client, ArmorStand stand) {
         int guessId = stand.getId() - 1;
@@ -230,11 +230,11 @@ public final class SeaCreatureNear {
                 best = e;
             }
         }
-        // Nichts gefunden: bei der Kennung davor bleiben, wie bisher
+        // Nothing found: stay with the preceding ID, as before
         return best != null ? best.getId() : guessId;
     }
 
-    /** Steht dieses Wesen unter dem Schild? Gleiche Stelle von oben gesehen, und das Schild darüber */
+    /** Is this entity below the tag? Same spot seen from above, and the tag above it */
     private static boolean isUnder(Entity e, ArmorStand stand, double radius) {
         if (e == stand || e instanceof ArmorStand || e.isRemoved()) return false;
         double dx = e.getX() - stand.getX();
@@ -243,11 +243,11 @@ public final class SeaCreatureNear {
         return dx * dx + dz * dz <= radius * radius && above >= -1.0 && above <= 8.0;
     }
 
-    // ---- Die Ansage ----
+    // ---- The announcement ----
 
     /**
-     * Banner, Chatzeile und Ton - wie bei einem Fang, nur mit "Nearby" in der Zeile, in der sonst der Fangende steht.
-     * Das Banner nimmt das Design von "Rare catch", damit nicht zwei Sprachen auf dem Bildschirm stehen.
+     * Banner, chat line and sound - as for a catch, only with "Nearby" in the line where the catcher otherwise appears.
+     * The banner takes the design of "Rare catch", so that there are not two languages on the screen.
      */
     static void announce(SeaCreatures.Creature creature, double distance) {
         NearbyRareCategory c = cfg();
@@ -273,7 +273,7 @@ public final class SeaCreatureNear {
                     .append(Component.literal(" nearby - " + blocks + " blocks").withStyle(ChatFormatting.GRAY)));
         }
         if (c.sound) {
-            // Der eigene Klang des Bewohners geht vor; ohne ihn der allgemeine aus "Rare catch"
+            // The creature's own sound takes precedence; without it the general one from "Rare catch"
             String ton = RareCatchAlert.soundOf(creature);
             if (ton.isBlank()) ton = ModConfig.INSTANCE.fishing.rareCatch.sound;
             if (ton != null && !ton.isBlank()) CustomSoundPlayer.play(ton, AlertVolume.factor(), SeaCreatureNear.class);
@@ -281,7 +281,7 @@ public final class SeaCreatureNear {
         ShokiMod.LOGGER.info("[NearRare] {} at {} blocks", creature.name(), blocks);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorführen, mit einem Yeti in zwölf Blöcken */
+    /** The button in the settings: demonstrate once, with a Yeti twelve blocks away */
     public static void test() {
         SeaCreatures.Creature probe = SeaCreatures.byName("Yeti");
         if (probe == null) {

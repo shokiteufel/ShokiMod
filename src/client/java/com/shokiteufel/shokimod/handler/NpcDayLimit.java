@@ -17,20 +17,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der NPC Daily Limit Tracker: wie viel man heute an NPCs verkauft hat, gemessen an der Grenze von 500 Millionen Coins am Tag.
+ * The NPC Daily Limit Tracker: how much one has sold to NPCs today, measured against the limit of 500 million coins per day.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "NPC Daily Limit Tracker"). Von dort stammen die Regel - gezählt wird aus der Chatzeile
- * "You sold Evergreen Chip x64 for 9,600,000 Coins!", der Tag wechselt um Mitternacht GMT - und die Anzeige 400k/500m (kurz) oder
- * 400,000/500,000,000 (lang). Die Umsetzung ist eigene Arbeit: Java, der Zähler liegt in der Einstellungsdatei, gespeichert wird höchstens
- * einmal je Minute, und beim Kürzen wird abgeschnitten statt gerundet (499,999,999 steht als 499.9m da, nicht als 500m - das wäre ein
- * Grenzfall, den es noch nicht gibt).
+ * Origin of the idea: SkyHanni (LGPL-2.1, "NPC Daily Limit Tracker"). The rule comes from there - counting is done from the chat line
+ * "You sold Evergreen Chip x64 for 9,600,000 Coins!", the day changes at midnight GMT - and the display 400k/500m (short) or
+ * 400,000/500,000,000 (long). The implementation is our own work: Java, the counter is kept in the settings file, it is saved at most
+ * once per minute, and shortening truncates instead of rounding (499,999,999 is shown as 499.9m, not as 500m - that would be an
+ * edge case that does not exist yet).
  *
- * <p>Anders als bei SkyHanni gehört der Zähler zum Spieler und nicht zum Profil: Ob Hypixel die Grenze je Profil oder je Konto zählt, ist hier
- * nicht gesehen worden.
+ * <p>Unlike in SkyHanni, the counter belongs to the player and not to the profile: whether Hypixel counts the limit per profile or per account has
+ * not been observed here.
  */
 public final class NpcDayLimit {
 
-    /** Wie viel ein NPC am Tag insgesamt abnimmt */
+    /** How much an NPC buys in total per day */
     public static final long DAILY_LIMIT = 500_000_000L;
 
     private static final Pattern SOLD = Pattern.compile("^You sold .+ for ([\\d,]+) Coins!$");
@@ -46,7 +46,7 @@ public final class NpcDayLimit {
         ClientTickEvents.END_CLIENT_TICK.register(NpcDayLimit::tick);
     }
 
-    /** Die Coins einer Verkaufszeile, oder -1, wenn die Zeile keine ist (Farbcodes sind schon entfernt) */
+    /** The coins of a sale line, or -1 if the line is not one (color codes are already removed) */
     static long parseSale(String plain) {
         if (plain == null) return -1L;
         Matcher m = SOLD.matcher(plain.trim());
@@ -58,12 +58,12 @@ public final class NpcDayLimit {
         }
     }
 
-    /** Der heutige Tag nach GMT, in Tagen seit 1970 */
+    /** Today according to GMT, in days since 1970 */
     static long today() {
         return LocalDate.now(ZoneOffset.UTC).toEpochDay();
     }
 
-    /** Was heute verkauft wurde. Gehört der Zähler zu einem anderen Tag, beginnt er hier bei null */
+    /** What was sold today. If the counter belongs to a different day, it starts at zero here */
     static long soldToday(NpcDayLimitCategory c, long epochDay) {
         if (c.gmtEpochDay != epochDay) {
             c.gmtEpochDay = epochDay;
@@ -72,25 +72,25 @@ public final class NpcDayLimit {
         return c.soldCoins;
     }
 
-    /** Eine Verkaufssumme dazuzählen */
+    /** Add a sale sum */
     static void add(NpcDayLimitCategory c, long coins, long epochDay) {
         soldToday(c, epochDay);
         c.soldCoins += coins;
     }
 
-    /** Was bis zur Grenze noch bleibt, nie unter null */
+    /** What is still left up to the limit, never below zero */
     static long remaining(long sold) {
         return Math.max(0L, DAILY_LIMIT - sold);
     }
 
-    /** Ganze Einheiten und eine Nachkommastelle, abgeschnitten, ohne ".0": 1500 wird 1.5, 400000 wird 400 */
+    /** Whole units and one decimal place, truncated, without ".0": 1500 becomes 1.5, 400000 becomes 400 */
     private static String unit(long coins, long unit) {
         long whole = coins / unit;
         long tenth = (coins % unit) * 10 / unit;
         return tenth == 0 ? Long.toString(whole) : whole + "." + tenth;
     }
 
-    /** 400k, 12.3m, 1.5b - oder die Zahl, wenn sie unter tausend liegt */
+    /** 400k, 12.3m, 1.5b - or the number if it is below a thousand */
     static String shorten(long coins) {
         if (coins >= 1_000_000_000L) return unit(coins, 1_000_000_000L) + "b";
         if (coins >= 1_000_000L) return unit(coins, 1_000_000L) + "m";
@@ -103,18 +103,18 @@ public final class NpcDayLimit {
         return shorten(coins);
     }
 
-    /** Die Zeile im Kasten: "400k/500m", die Zahlen in Gold, der Strich weiß */
+    /** The line in the box: "400k/500m", the numbers in gold, the slash white */
     static String line(long sold, NpcNumberFormat format) {
         return "§6" + format(sold, format) + "§f/§6" + format(DAILY_LIMIT, format);
     }
 
-    /** Die Zeile für den Kasten, mit dem Stand von jetzt */
+    /** The line for the box, with the current state */
     public static String hudLine() {
         NpcDayLimitCategory c = ModConfig.INSTANCE.misc.npcLimit;
         return line(soldToday(c, today()), c.numberFormat);
     }
 
-    /** Eine Chatzeile (ohne Farbcodes): ist es ein Verkauf an einen NPC, geht er in die Summe */
+    /** A chat line (without color codes): if it is a sale to an NPC, it goes into the total */
     public static void onChatMessage(String plain) {
         if (!FeatureGate.npcDayLimit() || !GameState.Server.isSkyblock()) return;
         long coins = parseSale(plain);
@@ -126,7 +126,7 @@ public final class NpcDayLimit {
     private static void tick(Minecraft client) {
         if (!dirty) return;
         long now = System.currentTimeMillis();
-        // Höchstens einmal je Minute schreiben - ein Verkaufsschwung bringt viele Zeilen hintereinander
+        // Write at most once per minute - a burst of sales brings many lines in a row
         if (now - savedAt >= SAVE_EVERY_MILLIS) {
             dirty = false;
             savedAt = now;

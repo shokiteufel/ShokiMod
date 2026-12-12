@@ -22,50 +22,50 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Stats tuning (Inventory > Stats tuning, seit 2.10.16): Im Fenster "Stats Tuning" steht bei jedem Wert eine kleine Zahl mit den Punkten, die man darin hat, und bei dem Gegenstand, der die
- * freien Punkte nennt, deren Zahl.
+ * Stats tuning (Inventory > Stats tuning, since 2.10.16): in the "Stats Tuning" window every stat has a small number with the points you have in it, and on the item that states the
+ * free points, their number.
  *
- * <p>Wunsch des Users (5.12.): "in SH ist ein Tuning Overlay, der zeigt an, wie viele Punkte man pro Stat verteilt hat und wie viele man noch frei hat; einmal gucken, wie das bei SH heißt und
- * kopieren". <b>SkyHanni</b> hat es als "Stats Tuning" mit der Einstellung "Tuning Points" ({@code features/inventory/StatsTuning.kt}, {@code points}): die Punkte je Wert, aus der Zeile
- * "Stat has: N points" der Beschreibung. <b>Skyblocker</b> zeigt dasselbe und dazu die <b>freien</b> Punkte ({@code StatsTuningAdder}, Slot-Text "Stats Tuning": "Displays your assigned and
- * unassigned tuning points"), aus der Zeile "Unassigned Points: N!!!". Übernommen ist beides; SkyHannis drei weitere Einstellungen (die Werte im Thaumaturgy-Fenster, die gewählte Vorlage
- * hervorheben, die Werte der Vorlagen) fehlen.
+ * <p>User's request (5 Dec): "in SH there is a tuning overlay that shows how many points you have distributed per stat and how many you still have free; have a look at what it is called in SH and
+ * copy it". <b>SkyHanni</b> has it as "Stats Tuning" with the setting "Tuning Points" ({@code features/inventory/StatsTuning.kt}, {@code points}): the points per stat, from the line
+ * "Stat has: N points" of the description. <b>Skyblocker</b> shows the same and additionally the <b>free</b> points ({@code StatsTuningAdder}, slot text "Stats Tuning": "Displays your assigned and
+ * unassigned tuning points"), from the line "Unassigned Points: N!!!". Both are adopted; SkyHanni's three further settings (the values in the Thaumaturgy window, highlighting the
+ * selected template, the values of the templates) are missing.
  *
- * <p><b>Erkennung:</b> Das Fenster ist das, dessen Titel mit "Stats Tuning" anfängt (SkyHanni: gleich, Skyblocker: beginnt mit). Ein Platz mit einer Zeile "Stat has: N point(s)" ist ein Wert,
- * einer mit "Unassigned Points: N" nennt die freien Punkte; die Zeilen stehen ohne Farbcodes da ({@link SkyBlockItems#loreOf}). Gerechnet wird je Platz nur, wenn dort ein anderes Stück liegt
- * als beim letzten Mal. Eine Null steht nur mit der Einstellung "Show zero" da (Skyblocker blendet sie aus, SkyHanni zeigt sie).
+ * <p><b>Detection:</b> the window is the one whose title begins with "Stats Tuning" (SkyHanni: equals, Skyblocker: starts with). A slot with a line "Stat has: N point(s)" is a stat,
+ * one with "Unassigned Points: N" states the free points; the lines are there without color codes ({@link SkyBlockItems#loreOf}). A slot is only computed when it holds a different item
+ * than last time. A zero is only shown with the setting "Show zero" (Skyblocker hides it, SkyHanni shows it).
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#statsTuning()}), von Haus aus aus.
+ * <p>Its own feature, not one of the 26.3 migration ({@link FeatureGate#statsTuning()}), off by default.
  */
 public final class StatsTuning {
 
     static final String TITLE = "Stats Tuning";
-    /** Beschreibungszeile eines Wertes ohne Farbcodes: "Stat has: 3 points", bei einem Punkt "Stat has: 1 point" (SkyHanni und Skyblocker) */
+    /** Description line of a stat without color codes: "Stat has: 3 points", with one point "Stat has: 1 point" (SkyHanni and Skyblocker) */
     private static final Pattern ASSIGNED = Pattern.compile("^Stat has:\\s*(\\d+)\\s*points?\\b.*$");
-    /** Beschreibungszeile mit den freien Punkten ohne Farbcodes: "Unassigned Points: 5!!!" (Skyblocker; die Ausrufezeichen sind nicht nötig) */
+    /** Description line with the free points without color codes: "Unassigned Points: 5!!!" (Skyblocker; the exclamation marks are not required) */
     private static final Pattern FREE = Pattern.compile("^Unassigned Points:\\s*(\\d+)\\b.*$");
 
-    /** Die Punkte im Wert: weiß wie die Menge eines Stapels (SkyHanni); die freien in Gold, damit man sie von denen im Wert unterscheidet */
+    /** The points in the stat: white like the count of a stack (SkyHanni); the free ones in gold, to tell them apart from those in the stat */
     static final int COLOUR_ASSIGNED = 0xFFFFFFFF;
     static final int COLOUR_FREE = 0xFFFFAA00;
 
-    /** Mehr Plätze hat kein Fenster samt Inventar */
+    /** No window including the inventory has more slots */
     private static final int MAX_SLOTS = 256;
-    /** Die fertigen Texte "0" bis "999", damit beim Zeichnen kein Text entsteht; größer wird eine Zahl hier nicht */
+    /** The ready-made texts "0" to "999", so that no text is created while drawing; a number does not get bigger here */
     private static final String[] TEXT = buildText();
-    /** Dieselbe Lage und Größe wie bei Heart perks, Book level und Pet level number */
+    /** The same position and size as with Heart perks, Book level and Pet level number */
     private static final float SCALE = 0.75f;
     private static final float RIGHT_EDGE = 17.0f;
     private static final float TOP = 10.5f;
-    /** Wie viele gelesene Plätze je Öffnen des Fensters ins Log kommen: genug, um das Muster der Beschreibung zu sehen */
+    /** How many read slots per opening of the window go into the log: enough to see the pattern of the description */
     private static final int LOG_READS = 4;
 
-    /** Das Ergebnis für einen Platz: die Punkte im Wert und die freien (je -1, wenn die Zeile fehlt) */
+    /** The result for a slot: the points in the stat and the free ones (each -1 if the line is missing) */
     record Read(int assigned, int free) {
         static final Read NONE = new Read(-1, -1);
     }
 
-    /** Was in den Platz geschrieben wird: der Text und seine Farbe (ARGB) */
+    /** What is written into the slot: the text and its color (ARGB) */
     record Shown(String text, int colour) {
     }
 
@@ -91,15 +91,15 @@ public final class StatsTuning {
         return out;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Ist das der Titel des Fensters? (ohne Farbcodes, er darf mit "Stats Tuning" anfangen) */
+    /** Pure: is this the title of the window? (without color codes, it may start with "Stats Tuning") */
     static boolean isTuningTitle(String title) {
         if (title == null) return false;
         return TextCodes.strip(title).trim().startsWith(TITLE);
     }
 
-    /** Rein: Die Punkte aus den Zeilen einer Beschreibung (ohne Farbcodes); je -1, wenn die Zeile fehlt. Eine Zahl, die kein int ist, zählt als fehlend */
+    /** Pure: the points from the lines of a description (without color codes); each -1 if the line is missing. A number that is not an int counts as missing */
     static Read read(List<String> lore) {
         if (lore == null || lore.isEmpty()) return Read.NONE;
         int assigned = -1;
@@ -130,14 +130,14 @@ public final class StatsTuning {
         }
     }
 
-    /** Rein: Der Text zu einer Punktzahl, oder null: bei einer fehlenden Zahl (unter null) und bei einer Null, solange {@code showZero} nicht an ist */
+    /** Pure: the text for a point count, or null: for a missing number (below zero) and for a zero as long as {@code showZero} is not on */
     static String textOf(int value, boolean showZero) {
         if (value < 0 || (value == 0 && !showZero)) return null;
         return value < TEXT.length ? TEXT[value] : Integer.toString(value);
     }
 
     /**
-     * Rein: Was in den Platz kommt, oder null. Die Punkte im Wert gehen vor den freien (ein Platz sagt in der Regel nur eines von beiden); jedes hat seine eigene Einstellung.
+     * Pure: what goes into the slot, or null. The points in the stat take precedence over the free ones (a slot usually states only one of the two); each has its own setting.
      */
     static Shown shown(Read read, boolean showAssigned, boolean showFree, boolean showZero) {
         if (read == null) return null;
@@ -164,9 +164,9 @@ public final class StatsTuning {
         active = now;
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
-    /** Das Ergebnis für das Stück in diesem Platz, aus dem Zwischenspeicher, solange es dasselbe Stück ist */
+    /** The result for the item in this slot, from the cache as long as it is the same item */
     private static Read readOf(Slot slot) {
         int index = slot.index;
         if (index < 0 || index >= MAX_SLOTS) return Read.NONE;
@@ -176,7 +176,7 @@ public final class StatsTuning {
             stackAt[index] = stack;
             Read read = read(SkyBlockItems.loreOf(stack));
             readAt[index] = read;
-            // Die ersten gelesenen Plätze je Öffnen ins Log: So sieht man, ob und wie die Zeilen der Beschreibung ankommen
+            // The first slots read per opening go into the log: that way you can see whether and how the lines of the description arrive
             if (read != Read.NONE && loggedReads < LOG_READS) {
                 loggedReads++;
                 ShokiMod.LOGGER.info("[StatsTuning] slot {} '{}': assigned {}, free {}", index, stack.getHoverName().getString(), read.assigned(), read.free());
@@ -185,7 +185,7 @@ public final class StatsTuning {
         return readAt[index] == null ? Read.NONE : readAt[index];
     }
 
-    /** Vom Einsprung gerufen, nachdem das Stück gezeichnet ist ({@code SlotBackgroundMixin}): die Punkte unten rechts im Platz. Außerhalb des Fensters kostet der Aufruf eine Abfrage. */
+    /** Called from the hook after the item has been drawn ({@code SlotBackgroundMixin}): the points at the bottom right of the slot. Outside the window the call costs one check. */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (!active || slot.container instanceof Inventory) return;
         ModConfig.StatsTuningCategory c = cfg();

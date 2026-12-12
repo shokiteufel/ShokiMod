@@ -35,28 +35,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Hilfen beim Handeln im Basar: Purchase helper, Order helper, Best sell method und die Zwischenablage nach einem abgebrochenen Kaufauftrag.
+ * The helpers for trading in the bazaar: Purchase helper, Order helper, Best sell method and the clipboard after a cancelled buy order.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code BazaarApi}, {@code BazaarOrderHelper}, {@code BazaarBestSellMethod},
- * {@code BazaarCancelledBuyOrderClipboard}, {@code BazaarOrderApi}). Die Regeln von dort:
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code BazaarApi}, {@code BazaarOrderHelper}, {@code BazaarBestSellMethod},
+ * {@code BazaarCancelledBuyOrderClipboard}, {@code BazaarOrderApi}). The rules from there:
  * <ul>
- * <li><b>Purchase helper:</b> Das gesuchte Stück wird in den Listen des Basars (Plätze 9 bis 44) grün markiert; es ist der Name, nach dem man gesucht hat. Er
- * geht aus, sobald man es gekauft hat oder einen Auftrag dafür stellt ("[Bazaar] Bought ...", "Buy Order Setup! ...").</li>
- * <li><b>Order helper:</b> In "Your Bazaar Orders" (und der Liste mit der Gruppe) heißt jeder Auftrag "BUY Name" oder "SELL Name"; die Beschreibung nennt
- * Menge, "Filled: x/y (z%)", "You have n items to claim!" und "Price per unit: p coins". Ein Auftrag mit "100%!" ist fertig (grün); ein Kaufauftrag unter
- * dem besten Kaufauftrag oder ein Verkaufsangebot über dem billigsten Angebot ist überboten (gold). Die Felder sind seit 2.6.10 gleichmäßig und deckend gefüllt, wie
- * bei SkyHanni ({@code Slot.highlight}), nicht mehr durchscheinend mit hartem Rand.</li>
- * <li><b>Order icons</b> (Idee von Skyblocker, LGPL-3.0-or-later, {@code BazaarHelper}): ein kleines Zeichen oben links im Feld eines Auftrags - gelbes Prozentzeichen,
- * wenn schon etwas gekauft ist und zum Abholen bereitliegt, grünes Häckchen bei hundert Prozent, gelber Wecker bei "Expires in ...", roter bei "Expired!"
+ * <li><b>Purchase helper:</b> The item searched for is marked green in the bazaar lists (slots 9 to 44); it is the name that was searched for. It
+ * turns off once you have bought it or placed an order for it ("[Bazaar] Bought ...", "Buy Order Setup! ...").</li>
+ * <li><b>Order helper:</b> In "Your Bazaar Orders" (and the list with the group) every order is called "BUY Name" or "SELL Name"; the description states
+ * the amount, "Filled: x/y (z%)", "You have n items to claim!" and "Price per unit: p coins". An order with "100%!" is done (green); a buy order below
+ * the best buy order or a sell offer above the cheapest offer is outbid (gold). Since 2.6.10 the fields are filled evenly and opaquely, as
+ * in SkyHanni ({@code Slot.highlight}), no longer translucent with a hard border.</li>
+ * <li><b>Order icons</b> (idea from Skyblocker, LGPL-3.0-or-later, {@code BazaarHelper}): a small symbol at the top left of an order's field - yellow percent sign
+ * if something has already been bought and is ready to claim, green check mark at one hundred percent, yellow alarm clock for "Expires in ...", red one for "Expired!"
  * ({@link #iconFor}).</li>
- * <li><b>Best sell method:</b> Im Fenster eines Produkts (Platz 10 "Buy Instantly", Platz 13 das Stück) steht, wie viel man durch Sofortverkauf gegenüber einem
- * eigenen Angebot verliert: (billigstes Angebot - bester Kaufauftrag) mal die Menge im Inventar.</li>
- * <li><b>Cancelled buy order clipboard:</b> In "Order options" nennt der Platz 11 ("Cancel Order") die fehlenden Stücke ("... from 50x missing items."). Nach
- * "[Bazaar] Cancelled! Refunded N coins from cancelling Buy Order!" steht eine anklickbare Zeile da; der Klick sucht das Stück im Basar neu, die Menge liegt in der
- * Zwischenablage.</li>
+ * <li><b>Best sell method:</b> In a product's window (slot 10 "Buy Instantly", slot 13 the item) it shows how much you lose by selling instantly compared with an
+ * offer of your own: (cheapest offer - best buy order) times the amount in the inventory.</li>
+ * <li><b>Cancelled buy order clipboard:</b> In "Order options" slot 11 ("Cancel Order") names the missing items ("... from 50x missing items."). After
+ * "[Bazaar] Cancelled! Refunded N coins from cancelling Buy Order!" a clickable line appears; the click searches for the item in the bazaar again, the amount is in the
+ * clipboard.</li>
  * </ul>
- * Die Umsetzung ist eigene Arbeit: Java, die Markierungen über {@link WindowHighlights} (Einsprung vor dem Stück), die Preise aus den Basarpreisen des
- * Profit-Trackers, welcher Auftrag gemeint ist, merkt sich der Zeiger (statt eines Klick-Ereignisses), die Zeile klickt über {@code /shoki bzreorder}, eigener Wortlaut.
+ * The implementation is our own work: Java, the markings via {@link WindowHighlights} (injection before the item), the prices from the bazaar prices of the
+ * profit tracker, which order is meant is remembered by the pointer (instead of a click event), the line's click goes through {@code /shoki bzreorder}, own wording.
  */
 public final class BazaarHelpers {
 
@@ -66,13 +66,13 @@ public final class BazaarHelpers {
     private static final Pattern ORDER_AMOUNT = Pattern.compile("^(?:Order|Offer) amount: ([\\d,]+)x$");
     private static final Pattern FILLED = Pattern.compile("^Filled: ([\\d,.kKmMbB]+)/[\\d,.kKmMbB]+ (\\S+)$");
     private static final Pattern CLAIMABLE = Pattern.compile("^You have ([\\d,]+) items? to claim!$");
-    /** Die Prozent aus der Zeile "Filled:" - mit und ohne Klammern und Ausrufezeichen ("12/64 18%", "1,200/2,000 (62%)", "64/64 100%!"), wie bei Skyblocker */
+    /** The percentage from the "Filled:" line - with and without brackets and exclamation mark ("12/64 18%", "1,200/2,000 (62%)", "64/64 100%!"), as in Skyblocker */
     private static final Pattern FILLED_PERCENT = Pattern.compile("^Filled: \\S+ \\(?([\\d.]+)%\\)?!?$");
-    /** Die letzte Zeile eines Auftrags, bei dem etwas zum Abholen bereitliegt */
+    /** The last line of an order for which something is ready to claim */
     private static final String CLAIM_LINE = "Click to claim!";
     private static final Pattern PRICE_PER_UNIT = Pattern.compile("^Price per unit: ([\\d,.]+) coins$");
     /**
-     * Die Zahl vor "x missing items." am Ende einer Zeile, gleich was davor steht: Die Beschreibung bricht je nach Breite verschieden um
+     * The number before "x missing items." at the end of a line, no matter what precedes it: The description wraps differently depending on the width
      * ("from 50x missing items.", "22x missing items.", "coins from 2,000x missing items.").
      */
     private static final Pattern MISSING = Pattern.compile("(?:^|\\s)([\\d,]+)x missing items\\.$");
@@ -84,27 +84,27 @@ public final class BazaarHelpers {
     private static final Pattern BAZAAR_TITLE = Pattern.compile(
             "Bazaar ➜ .*|How many do you want\\?|How much do you want to pay\\?|Confirm Buy Order|Confirm Instant Buy|At what price are you selling\\?|Confirm Sell Offer|Order options");
 
-    /** Die Plätze, in denen die Listen des Basars ihre Stücke zeigen (SkyHanni: 9 bis 44) */
+    /** The slots in which the bazaar lists show their items (SkyHanni: 9 to 44) */
     static final int LIST_FIRST = 9;
     static final int LIST_LAST = 44;
     private static final int BUY_INSTANTLY_SLOT = 10;
     private static final int PRODUCT_SLOT = 13;
     private static final int CANCEL_SLOT = 11;
 
-    /** Ein Auftrag aus "Your Bazaar Orders" */
+    /** An order from "Your Bazaar Orders" */
     record Order(boolean buy, String product, int amount, boolean full, int claimable, double pricePerUnit) {
     }
 
-    /** Was das Fenster "Cancel Order" nannte und was danach beim Neu-Bestellen gebraucht wird */
+    /** What the "Cancel Order" window named and what is needed afterwards when re-ordering */
     record Reorder(String product, int amount, String refunded) {
     }
 
     private static String searched = null;
     private static int ticks = 0;
     private static String lastTitle = null;
-    /** Der zuletzt unter dem Zeiger gesehene Auftrag der Liste: Er ist der, der mit dem nächsten Klick gemeint ist */
+    /** The order of the list last seen under the pointer: it is the one meant by the next click */
     private static String hoveredOrderProduct = null;
-    /** Der Auftrag, dessen Fenster "Order options" gerade offen ist, und was in ihm als fehlend steht */
+    /** The order whose "Order options" window is currently open, and what it lists as missing */
     private static String optionProduct = null;
     private static int latestAmount = -1;
     private static Reorder pending = null;
@@ -115,9 +115,9 @@ public final class BazaarHelpers {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(BazaarHelpers::tick);
-        // Eine Suche mit /bz oder /bazaar merken: nach ihr richtet sich der Purchase helper
+        // Remember a search with /bz or /bazaar: the Purchase helper goes by it
         ClientSendMessageEvents.COMMAND.register(BazaarHelpers::onCommand);
-        // Order prices: die Preiszeilen unter einem Auftrag
+        // Order prices: the price lines below an order
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addOrderPrices(stack, lines));
     }
 
@@ -125,7 +125,7 @@ public final class BazaarHelpers {
         return ModConfig.INSTANCE.inventory.bazaarAuction.bazaar;
     }
 
-    // ------------------------------------------------------------------ reine Teile
+    // ------------------------------------------------------------------ pure parts
 
     static String clean(String text) {
         return text == null ? "" : TextCodes.strip(text).trim();
@@ -139,7 +139,7 @@ public final class BazaarHelpers {
         }
     }
 
-    /** Ein Auftrag aus Name ("BUY Wheat") und Zeilen darunter, alles ohne Farbcodes; null, wenn es kein Auftrag ist oder Menge oder Preis fehlen */
+    /** An order from name ("BUY Wheat") and the lines below it, all without colour codes; null if it is not an order or amount or price are missing */
     static Order parseOrder(String name, List<String> lore) {
         Matcher n = ORDER_NAME.matcher(name == null ? "" : name.trim());
         if (!n.matches()) return null;
@@ -159,7 +159,7 @@ public final class BazaarHelpers {
                 try {
                     price = Double.parseDouble(p.group(1).replace(",", ""));
                 } catch (NumberFormatException e) {
-                    // bleibt -1
+                    // stays -1
                 }
                 continue;
             }
@@ -175,7 +175,7 @@ public final class BazaarHelpers {
         return new Order(n.group(1).equals("BUY"), n.group(2), amount, full, claimable, price);
     }
 
-    /** Die letzte Zeile, die etwas sagt (die Beschreibung kann leere Zeilen am Ende haben), oder null */
+    /** The last line that says something (the description may have empty lines at the end), or null */
     private static String lastLine(List<String> lore) {
         for (int i = lore.size() - 1; i >= 0; i--) {
             String line = lore.get(i) == null ? "" : lore.get(i).trim();
@@ -185,12 +185,12 @@ public final class BazaarHelpers {
     }
 
     /**
-     * Welches kleine Symbol ein Auftrag bekommt (Order icons) - die Regeln von Skyblockers {@code BazaarHelper}: Liegt etwas zum Abholen bereit (die letzte Zeile ist
-     * "Click to claim!") und steht "Filled: ... n%" da, ist es ein Prozentzeichen bei unter hundert Prozent und ein Häckchen bei hundert. Sonst: "Expired!" ist ein
-     * roter Wecker, "Expires in ..." ein gelber. Alles ohne Farbcodes.
+     * Which small symbol an order gets (Order icons) - the rules of Skyblocker's {@code BazaarHelper}: If something is ready to claim (the last line is
+     * "Click to claim!") and it says "Filled: ... n%", it is a percent sign below one hundred percent and a check mark at one hundred. Otherwise: "Expired!" is a
+     * red alarm clock, "Expires in ..." a yellow one. All without colour codes.
      *
      * @return {@link WindowHighlights#ICON_PART}, {@link WindowHighlights#ICON_FULL}, {@link WindowHighlights#ICON_EXPIRING}, {@link WindowHighlights#ICON_EXPIRED}
-     *         oder 0
+     *         or 0
      */
     static int iconFor(List<String> lore) {
         if (lore == null || lore.isEmpty()) return 0;
@@ -214,12 +214,12 @@ public final class BazaarHelpers {
         return 0;
     }
 
-    /** Heißt dieser Platz so ("BUY Name", "SELL Name"), dass er ein Auftrag ist? Die Glasscheiben und Knöpfe im Fenster sind es nicht */
+    /** Is this slot named ("BUY Name", "SELL Name") such that it is an order? The glass panes and buttons in the window are not */
     static boolean isOrderName(String name) {
         return name != null && ORDER_NAME.matcher(name.trim()).matches();
     }
 
-    /** Wie ein Auftrag markiert wird: fertig grün, überboten gold, sonst gar nicht (0) */
+    /** How an order is marked: done green, outbid gold, otherwise not at all (0) */
     static int colourFor(Order order, BazaarPrice price) {
         if (order.full()) return WindowHighlights.GREEN;
         if (price == null) return 0;
@@ -229,7 +229,7 @@ public final class BazaarHelpers {
         return outbid ? WindowHighlights.GOLD : 0;
     }
 
-    /** Wie viele Stücke beim Abbrechen als fehlend dastehen, oder -1 */
+    /** How many items are listed as missing when cancelling, or -1 */
     static int missingAmount(List<String> lore) {
         for (String raw : lore) {
             Matcher m = MISSING.matcher(raw.trim());
@@ -238,7 +238,7 @@ public final class BazaarHelpers {
         return -1;
     }
 
-    /** Die Suche aus einem Befehl ("bz coal", "bazaar Enchanted Coal"), sonst null */
+    /** The search from a command ("bz coal", "bazaar Enchanted Coal"), otherwise null */
     static String searchIn(String command) {
         if (command == null) return null;
         Matcher m = SEARCH_COMMAND.matcher(command.trim());
@@ -247,33 +247,33 @@ public final class BazaarHelpers {
         return text.isEmpty() ? null : text;
     }
 
-    /** Der Name, den eine Zeile der Liste trägt, ist der gesuchte (Groß- und Kleinschreibung egal) */
+    /** The name carried by a line of the list is the one searched for (ignoring case) */
     static boolean matchesSearch(String slotName, String search) {
         return search != null && !search.isEmpty() && clean(slotName).equalsIgnoreCase(search.trim());
     }
 
-    /** Das Stück, das eine Kauf- oder Verkaufszeile des Chats nennt, sonst null */
+    /** The item named by a buy or sell line in chat, otherwise null */
     static String transactionItem(String plain) {
         if (plain == null) return null;
         Matcher m = TRANSACTION.matcher(plain.trim());
         return m.matches() ? m.group(1).trim() : null;
     }
 
-    /** Die Erstattung aus der Abbruchzeile von Hypixel ("12,345"), sonst null */
+    /** The refund from Hypixel's cancel line ("12,345"), otherwise null */
     static String refundedIn(String plain) {
         if (plain == null) return null;
         Matcher m = CANCELLED.matcher(plain.trim());
         return m.matches() ? m.group(1) : null;
     }
 
-    /** Der Text des Kastens: "Name sell difference: 1.2m coins" */
+    /** The text of the box: "Name sell difference: 1.2m coins" */
     static String sellDifferenceText(String name, double cheapestOffer, double highestBid, int having) {
         if (having <= 0) return null;
         double diff = (cheapestOffer - highestBid) * having;
         return "§f" + name + "§7 sell difference: §6" + ItemValue.format(diff) + " coins";
     }
 
-    /** Heißt das Fenster so, dass es ein Fenster des Basars ist? */
+    /** Is the window named such that it is a bazaar window? */
     static boolean isBazaarTitle(String title) {
         return title != null && (BAZAAR_TITLE.matcher(title).matches() || ORDERS_TITLE.matcher(title).matches());
     }
@@ -282,7 +282,7 @@ public final class BazaarHelpers {
         return title != null && ORDERS_TITLE.matcher(title).matches();
     }
 
-    /** Ein Preis in Coins: ab tausend ganz, darunter mit einer Stelle - ohne ".0" ('550', '4.5', '12,346') */
+    /** A price in coins: whole from a thousand, below that with one decimal - without ".0" ('550', '4.5', '12,346') */
     static String coins(double value) {
         if (value >= 1000) return String.format(Locale.US, "%,.0f", value);
         String text = String.format(Locale.US, "%.1f", value);
@@ -290,16 +290,16 @@ public final class BazaarHelpers {
     }
 
     /**
-     * Die Zeilen unter einem Auftrag: der höchste Kaufauftrag ("Bazaar Buy"), das billigste Angebot ("Bazaar Sell") und was ein NPC zahlt. Eine Zeile
-     * entfällt, wenn es die Zahl nicht gibt.
+     * The lines below an order: the highest buy order ("Bazaar Buy"), the cheapest offer ("Bazaar Sell") and what an NPC pays. A line
+     * is omitted if the number does not exist.
      */
     static List<String> priceLines(BazaarPrice price, double npc) {
         return priceLines(price, npc, false);
     }
 
     /**
-     * Wie {@link #priceLines(BazaarPrice, double)}; mit {@code bold} steht die Zahl fett ("§6Bazaar Buy: §6§l550", HUD > Bold numbers). Der Text ohne
-     * {@code bold} ist derselbe wie immer: Fett gibt es nur in der Anzeige (Tooltip), nicht in {@link #coins}.
+     * Like {@link #priceLines(BazaarPrice, double)}; with {@code bold} the number is bold ("§6Bazaar Buy: §6§l550", HUD > Bold numbers). The text without
+     * {@code bold} is the same as always: bold exists only in the display (tooltip), not in {@link #coins}.
      */
     static List<String> priceLines(BazaarPrice price, double npc, boolean bold) {
         String style = bold ? "§l" : "";
@@ -310,7 +310,7 @@ public final class BazaarHelpers {
         return out;
     }
 
-    /** Stehen unter dem Gegenstand schon Basarpreise (von einer anderen Mod)? Zeilen ohne Farbcodes */
+    /** Are there already bazaar prices below the item (from another mod)? Lines without colour codes */
     static boolean hasPriceLines(List<String> plain) {
         for (String line : plain) {
             if (line == null) continue;
@@ -320,13 +320,13 @@ public final class BazaarHelpers {
         return false;
     }
 
-    // ------------------------------------------------------------------ Zustand
+    // ------------------------------------------------------------------ State
 
     public static String searched() {
         return searched;
     }
 
-    /** Der Text des Kastens "Best sell method", oder null, wenn gerade nichts zu sagen ist */
+    /** The text of the "Best sell method" box, or null if there is nothing to say right now */
     public static String sellDifference() {
         return sellDifference;
     }
@@ -360,7 +360,7 @@ public final class BazaarHelpers {
         String title = clean(screen.getTitle().getString());
         boolean changed = !title.equals(lastTitle);
         if (changed) {
-            // Von der Liste der Aufträge zu "Order options": Der Auftrag unter dem Zeiger ist der gemeinte
+            // From the list of orders to "Order options": the order under the pointer is the one meant
             if ("Order options".equals(title) && isOrdersTitle(lastTitle) && hoveredOrderProduct != null) {
                 optionProduct = hoveredOrderProduct;
             }
@@ -398,7 +398,7 @@ public final class BazaarHelpers {
         if (m.matches()) hoveredOrderProduct = m.group(2);
     }
 
-    /** Das Fenster lesen: Markierungen setzen, den Kasten füllen, die fehlende Menge merken */
+    /** Read the window: set markings, fill the box, remember the missing amount */
     private static void read(Minecraft client, AbstractContainerScreen<?> screen, String title) {
         List<Slot> slots = screen.getMenu().slots;
         ModConfig.BazaarHelpersCategory c = cfg();
@@ -413,7 +413,7 @@ public final class BazaarHelpers {
                 }
             }
         }
-        // Solange eine Auftragsliste offen ist, wird der Basar frisch geholt - sonst standen hier Preise von vor bis zu zehn Minuten
+        // As long as an order list is open, the bazaar is fetched fresh - otherwise prices up to ten minutes old would be shown here
         boolean orders = isOrdersTitle(title);
         if ((c.orderHelper || c.orderPrices) && orders) BazaarLive.wanted();
         if ((c.orderHelper || c.orderIcons) && orders) {
@@ -440,7 +440,7 @@ public final class BazaarHelpers {
         if (c.cancelledBuyOrderClipboard && "Order options".equals(title)) readCancel(slots);
     }
 
-    /** Der Basarpreis zu einem Auftrag: aus der Kennung des Stücks, sonst aus dem Namen */
+    /** The bazaar price for an order: from the item's ID, otherwise from the name */
     private static BazaarPrice priceOf(ItemStack stack, String product) {
         String id = SkyBlockItems.idOf(stack);
         if (id != null) {
@@ -463,7 +463,7 @@ public final class BazaarHelpers {
         return null;
     }
 
-    /** Order prices: unter einen Auftrag der Liste schreiben, was sein Stück im Basar kostet - auch bei Shards, Essenzen und Büchern */
+    /** Order prices: write below an order of the list what its item costs in the bazaar - also for shards, essences and books */
     private static void addOrderPrices(ItemStack stack, List<Component> lines) {
         if (lines == null || !FeatureGate.bazaarHelpers() || !cfg().orderPrices || !isOrdersTitle(lastTitle)) return;
         Matcher m = ORDER_NAME.matcher(clean(stack.getHoverName().getString()));
@@ -478,7 +478,7 @@ public final class BazaarHelpers {
         for (String line : priceLines(price, ItemNames.npcSellPrice(id), HudNumbers.bold())) lines.add(Component.literal(line));
     }
 
-    /** Das Fenster eines Produkts: Platz 10 "Buy Instantly", Platz 13 das Stück - dann der Unterschied zwischen Sofortverkauf und Angebot */
+    /** A product's window: slot 10 "Buy Instantly", slot 13 the item - then the difference between instant selling and an offer */
     private static void readProduct(Minecraft client, List<Slot> slots) {
         sellDifference = null;
         if (slots.size() <= PRODUCT_SLOT) return;
@@ -498,7 +498,7 @@ public final class BazaarHelpers {
         sellDifference = sellDifferenceText(name, price.cheapestOffer(), price.highestBid(), having);
     }
 
-    /** Wie viele davon im eigenen Inventar liegen - und in der Hand der Maus, denn ein eben angeklicktes Stück liegt dort */
+    /** How many of them are in your own inventory - and held by the mouse, because an item just clicked is there */
     private static int amountOf(Minecraft client, String id, String name) {
         if (client.player == null) return 0;
         int total = 0;
@@ -516,7 +516,7 @@ public final class BazaarHelpers {
         return 0;
     }
 
-    /** "Order options": Platz 11 "Cancel Order" nennt, wie viele Stücke noch fehlen */
+    /** "Order options": slot 11 "Cancel Order" names how many items are still missing */
     private static void readCancel(List<Slot> slots) {
         if (slots.size() <= CANCEL_SLOT) return;
         ItemStack cancel = slots.get(CANCEL_SLOT).getItem();
@@ -528,13 +528,13 @@ public final class BazaarHelpers {
     // ------------------------------------------------------------------ Chat
 
     /**
-     * Eine Chatzeile. Gibt wahr zurück, wenn es die Abbruchzeile von Hypixel war und diese Mod sie durch ihre eigene ersetzt hat - dann bleibt
-     * die Originalzeile weg.
+     * A chat line. Returns true if it was Hypixel's cancel line and this mod replaced it with its own - then
+     * the original line is left out.
      */
     public static boolean onChatMessage(String plain) {
         if (!FeatureGate.bazaarHelpers() || plain == null || !GameState.Server.isSkyblock()) return false;
         if (plain.indexOf('[') < 0) return false;
-        // Der Purchase helper geht aus, sobald das Stück gekauft oder bestellt ist
+        // The Purchase helper turns off once the item has been bought or ordered
         String item = transactionItem(plain);
         if (item != null) {
             if (searched != null && searched.equalsIgnoreCase(item)) searched = null;
@@ -553,9 +553,9 @@ public final class BazaarHelpers {
         return true;
     }
 
-    /** Die Zeile mit dem Klick: "Bazaar buy order cancelled. Click to order it again." und darunter die Menge */
+    /** The line with the click: "Bazaar buy order cancelled. Click to order it again." and below it the amount */
     static Component reorderLine(Reorder reorder) {
-        // Chat (Teil 2) > Hide Clickable Hints: Mit dem Schalter fehlt der Knopf, Klick und Hover liegen auf der ganzen Zeile
+        // Chat (part 2) > Hide Clickable Hints: with the switch on, the button is missing, click and hover are on the whole line
         Component hint = Component.literal("[Click to order again]").withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD)
                 .withStyle(style -> style
                         .withClickEvent(new ClickEvent.RunCommand("/shoki bzreorder"))
@@ -567,7 +567,7 @@ public final class BazaarHelpers {
                 + " for " + reorder.refunded() + " coins").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Der Klick: das Stück im Basar suchen, die Menge liegt schon in der Zwischenablage */
+    /** The click: search for the item in the bazaar, the amount is already in the clipboard */
     public static void reorder() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null || client.getConnection() == null) return;

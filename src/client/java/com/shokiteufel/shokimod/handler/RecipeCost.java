@@ -22,41 +22,41 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Recipe cost: liest das Rezept-Fenster und rechnet aus, was die Zutaten kosten; den Kasten über dem Fenster zeichnet {@code RecipeCostHud}.
+ * Recipe cost: reads the recipe window and works out what the ingredients cost; the box above the window is drawn by {@code RecipeCostHud}.
  *
- * <p>Das Rezept-Fenster ist das, das SkyBlock zu einem Gegenstand öffnet (Rezeptbuch, {@code /viewrecipe}, Klick auf einen Gegenstand in einem Rezept): ein Fenster mit
- * sechs Reihen, die Zutaten im 3x3-Feld (Plätze 10-12, 19-21, 28-30), daneben auf Platz 23 der Handwerkstisch und auf Platz 25 das Ergebnis (Bild des Users, 28.11.:
- * "Blizzard in a Bottle Mixin"). Gelesen wird, was dort steht - die Kennung und die Anzahl jedes Stapels -, nicht eine Liste bestimmter Gegenstände: So gilt es für jedes
- * Rezept ("für alle Crafts, nicht nur der im Screen"). Das richtige Handwerkstisch-Fenster ("Craft Item") ist keines: dort liegt auf Platz 23 das Ergebnis, kein Tisch.
+ * <p>The recipe window is the one SkyBlock opens for an item (recipe book, {@code /viewrecipe}, a click on an item in a recipe): a window with
+ * six rows, the ingredients in the 3x3 grid (slots 10-12, 19-21, 28-30), next to it the crafting table on slot 23 and the result on slot 25 (the user's picture, 28.11.:
+ * "Blizzard in a Bottle Mixin"). What is read is what is there - the ID and the amount of each stack - not a list of particular items: so it works for every
+ * recipe ("for all crafts, not just the one in the screen"). The real crafting table window ("Craft Item") is not one: there the result is on slot 23, not a table.
  *
- * <p>Die Preise kommen aus {@link CraftProfitData#buyPrice} - dieselben wie in der Craft-Profit-Liste: Insta Buy das gewichtete Mittel (man arbeitet sich durch mehrere
- * Angebote), Buy Order das höchste offene Gebot (das man überbieten muss) - wird in die Gebote nicht verkauft, der günstigere Weg aus Selbstherstellen und Sofortkauf
- * ({@link BuyOrderPrice}); wo der Basar nichts führt, das niedrigste BIN. Eigene Funktion, keine der 26.3-Umstellung:
- * gefragt wird nur der eigene Schalter ({@link FeatureGate#recipeCost()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze gefüllt sind, danach alle zehn Ticks.
+ * <p>The prices come from {@link CraftProfitData#buyPrice} - the same as in the Craft Profit list: Insta Buy is the weighted average (you work your way through several
+ * offers), Buy Order is the highest open bid (which you have to outbid) - if nothing is sold into the bids, the cheaper route of crafting it yourself and instant buying
+ * ({@link BuyOrderPrice}); where the Bazaar has nothing, the lowest BIN. A feature of its own, not one of the 26.3 transition:
+ * only its own switch is asked ({@link FeatureGate#recipeCost()}). On opening it is read every tick until the slots are filled, after that every ten ticks.
  */
 public final class RecipeCost {
 
-    /** Die Plätze der Zutaten im 3x3-Feld, reihenweise */
+    /** The slots of the ingredients in the 3x3 grid, row by row */
     static final int[] GRID = {10, 11, 12, 19, 20, 21, 28, 29, 30};
-    /** Auf diesem Platz liegt im Rezept-Fenster der Handwerkstisch */
+    /** The crafting table is on this slot in the recipe window */
     static final int TABLE_SLOT = 23;
-    /** Und auf diesem das Ergebnis */
+    /** And the result is on this one */
     static final int RESULT_SLOT = 25;
-    /** Ein Fenster mit sechs Reihen: die Plätze 0-53 gehören dem Fenster, der Rest dem Inventar */
+    /** A window with six rows: slots 0-53 belong to the window, the rest to the inventory */
     static final int WINDOW_SLOTS = 54;
 
     private static final int TICKS_BETWEEN_READS = 10;
     private static final int TICKS_BETWEEN_PRICE_LOADS = 200;
 
-    /** Eine Zutat, wie das Fenster sie zeigt: Kennung (kann fehlen), Name, Farbcode des Namens und Anzahl */
+    /** An ingredient as the window shows it: ID (may be missing), name, colour code of the name and amount */
     public record Ingredient(String id, String name, String colour, int count) {
     }
 
-    /** Das gelesene Rezept: Name des Gegenstands (der Titel des Fensters), die Zutaten, wie viele Stück das Ergebnis ergibt */
+    /** The recipe that was read: name of the item (the title of the window), the ingredients, how many pieces the result yields */
     public record Recipe(String title, List<Ingredient> ingredients, int yield) {
     }
 
-    /** Eine Zeile der Rechnung: die Zutat, der Preis je Stück (0: keiner), der Preis des ganzen Stapels und woher der Preis stammt */
+    /** One line of the calculation: the ingredient, the price per piece (0: none), the price of the whole stack and where the price comes from */
     public record Line(Ingredient ingredient, long unit, long total, BuyOrderPrice.Via via) {
         public Line(Ingredient ingredient, long unit, long total) {
             this(ingredient, unit, total, BuyOrderPrice.Via.MARKET);
@@ -67,27 +67,27 @@ public final class RecipeCost {
         }
     }
 
-    /** Das Ergebnis: die Zeilen, die Summe der bepreisten, und ob alle einen Preis hatten */
+    /** The result: the lines, the sum of the priced ones, and whether all of them had a price */
     public record Cost(List<Line> lines, long total, boolean complete, int yield) {
-        /** Was ein Stück des Ergebnisses kostet - bei einem Rezept, das mehrere ergibt (Rundung nach oben: lieber einen Coin zu viel) */
+        /** What one piece of the result costs - for a recipe that yields several (rounded up: better one coin too many) */
         public long perItem() {
             return yield <= 1 ? total : (total + yield - 1) / yield;
         }
     }
 
-    /** Woher der Preis kommt - zum Austauschen im Test */
+    /** Where the price comes from - for swapping out in tests */
     @FunctionalInterface
     interface Prices {
-        /** Der Preis je Stück, 0 oder weniger: unbekannt */
+        /** The price per piece, 0 or less: unknown */
         long unit(String id, boolean instantBuy);
 
-        /** Der Preis je Stück samt Herkunft, wenn man {@code amount} Stück braucht */
+        /** The price per piece along with its source, when {@code amount} pieces are needed */
         default BuyOrderPrice.Price buy(String id, boolean instantBuy, long amount) {
             return new BuyOrderPrice.Price(unit(id, instantBuy), BuyOrderPrice.Via.MARKET);
         }
     }
 
-    /** Alle Kennungen, unter denen der Basar das Stück führen könnte, der Reihe nach - die erste mit einem Preis gilt */
+    /** All IDs under which the Bazaar might carry the item, in order - the first one with a price counts */
     static Prices prices = new Prices() {
         @Override
         public long unit(String id, boolean instantBuy) {
@@ -107,7 +107,7 @@ public final class RecipeCost {
     private static Object openScreen = null;
     private static String openTitle = null;
     private static volatile Recipe recipe = null;
-    /** Das Fenster ist gefüllt und war kein Rezept: dann wird nur noch alle zehn Ticks nachgesehen statt in jedem */
+    /** The window is filled and was not a recipe: then it is only checked every ten ticks instead of every tick */
     private static boolean notARecipe = false;
     private static int ticks = TICKS_BETWEEN_READS;
     private static int priceTicks = 0;
@@ -121,30 +121,30 @@ public final class RecipeCost {
         ClientTickEvents.END_CLIENT_TICK.register(RecipeCost::tick);
     }
 
-    // ------------------------------------------------------------------ Fragen an den Zustand
+    // ------------------------------------------------------------------ Questions about the state
 
-    /** Ist gerade ein Rezept-Fenster mit gelesenen Zutaten offen? */
+    /** Is a recipe window with read ingredients open right now? */
     public static boolean active() {
         return recipe != null;
     }
 
-    /** Das Rezept des offenen Fensters, oder null */
+    /** The recipe of the open window, or null */
     public static Recipe recipe() {
         return recipe;
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ Calculating
 
     /**
-     * Rein: Gleiche Zutaten zu einer zusammenzählen. Ein Rezept mit mehr als einem Stapel derselben Ware (acht Stapel Agarimoo Tongue zu je 64) steht im Fenster
-     * auf acht Plätzen; im Kasten soll es eine Zeile sein: "512x Agarimoo Tongue" (Wunsch des Users, 28.11., am Bild des Rezepts "Agarimoo Artifact"). Gleich ist, was dieselbe
-     * Kennung hat; ohne Kennung zählt der Name. Die Reihenfolge bleibt die des ersten Auftretens, Name und Farbe sind die des ersten Stapels. Eine Anzahl unter eins zählt
-     * als eins, so wie die Rechnung sie ohnehin nimmt. Die Eingabe bleibt unverändert.
+     * Pure: add up identical ingredients into one. A recipe with more than one stack of the same goods (eight stacks of Agarimoo Tongue of 64 each) takes up
+     * eight slots in the window; in the box it should be one line: "512x Agarimoo Tongue" (the user's wish, 28.11., on the picture of the "Agarimoo Artifact" recipe). Identical means having the same
+     * ID; without an ID the name counts. The order stays that of first appearance, name and colour are those of the first stack. An amount below one counts
+     * as one, as the calculation takes it anyway. The input stays unchanged.
      */
     static List<Ingredient> merged(List<Ingredient> ingredients) {
         Map<String, Ingredient> byKey = new LinkedHashMap<>();
         for (Ingredient ingredient : ingredients) {
-            // Kennung und Name tragen verschiedene Vorsilben: ein Stapel ohne Kennung wird nie mit einem mit Kennung zusammengezählt, der zufällig so heißt
+            // ID and name carry different prefixes: a stack without an ID is never added to one with an ID that happens to be called that
             String key = ingredient.id() != null ? "id:" + ingredient.id() : "name:" + ingredient.name();
             int count = Math.max(1, ingredient.count());
             Ingredient first = byKey.get(key);
@@ -156,8 +156,8 @@ public final class RecipeCost {
     }
 
     /**
-     * Rein: Was die Zutaten kosten. Gleiche Zutaten werden vorher zusammengezählt ({@link #merged}). Eine Zutat ohne Kennung oder ohne Preis zählt nicht mit und macht die
-     * Summe "unvollständig" - der Kasten schreibt dann ein Fragezeichen dazu, statt eine zu kleine Zahl als die ganze auszugeben.
+     * Pure: what the ingredients cost. Identical ingredients are added up first ({@link #merged}). An ingredient without an ID or without a price does not count and makes the
+     * sum "incomplete" - the box then adds a question mark instead of presenting a number that is too small as the whole one.
      */
     static Cost compute(Recipe recipe, boolean instantBuy, Prices source) {
         List<Ingredient> ingredients = merged(recipe.ingredients());
@@ -176,22 +176,22 @@ public final class RecipeCost {
         return new Cost(List.copyOf(lines), total, complete, Math.max(1, recipe.yield()));
     }
 
-    /** Die Rechnung zum offenen Fenster in der gewählten Preisart, oder null ohne Fenster */
+    /** The calculation for the open window in the chosen price mode, or null without a window */
     public static Cost cost() {
         Recipe current = recipe;
         if (current == null) return null;
         return compute(current, ModConfig.INSTANCE.inventory.bazaarAuction.recipeCost.mode != ModConfig.RecipeCostMode.BUY_ORDER, prices);
     }
 
-    // ------------------------------------------------------------------ Erkennen
+    // ------------------------------------------------------------------ Recognising
 
     /**
-     * Rein: Ist das ein Rezept-Fenster? Ein Fenster mit sechs Reihen, auf Platz 23 der Handwerkstisch, auf Platz 25 ein Ergebnis und mindestens eine Zutat im 3x3-Feld.
+     * Pure: is this a recipe window? A window with six rows, the crafting table on slot 23, a result on slot 25 and at least one ingredient in the 3x3 grid.
      *
-     * @param windowSlots     wie viele Plätze das Fenster selbst hat (ohne das Inventar)
-     * @param tableOnSlot     ob auf Platz 23 ein Handwerkstisch liegt
-     * @param resultOnSlot    ob auf Platz 25 etwas liegt
-     * @param ingredientCount wie viele Plätze des 3x3-Felds belegt sind
+     * @param windowSlots     how many slots the window itself has (without the inventory)
+     * @param tableOnSlot     whether there is a crafting table on slot 23
+     * @param resultOnSlot    whether there is something on slot 25
+     * @param ingredientCount how many slots of the 3x3 grid are occupied
      */
     static boolean isRecipeWindow(int windowSlots, boolean tableOnSlot, boolean resultOnSlot, int ingredientCount) {
         return windowSlots >= WINDOW_SLOTS && tableOnSlot && resultOnSlot && ingredientCount > 0;
@@ -215,10 +215,10 @@ public final class RecipeCost {
             ticks = TICKS_BETWEEN_READS;
             priceTicks = 0;
         }
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden (nur, solange ein Rezept offen ist)
+        // The price lists refresh themselves when they are old; here we only make sure they are requested (only while a recipe is open)
         if (recipe != null && ++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
-            // Die Rezepte gehören dazu (sie holen auch die Preise): Wo ein Kaufauftrag nicht bedient wird, zählt das Selbstherstellen
+            // The recipes belong to it (they also fetch the prices): where a buy order is not filled, crafting it yourself counts
             CraftProfitData.prefetch();
         }
         if ((recipe != null || notARecipe) && ++ticks < TICKS_BETWEEN_READS) return;
@@ -241,11 +241,11 @@ public final class RecipeCost {
         notARecipe = false;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void read(AbstractContainerScreen<?> screen, String title) {
         List<Slot> slots = screen.getMenu().slots;
-        // Nur die Plätze des Fensters zählen, nicht die des Inventars; und ob sich schon etwas darin gefüllt hat (nach dem Öffnen kommen die Stapel erst nach und nach)
+        // Only the slots of the window count, not those of the inventory; and whether something has already appeared in it (after opening, the stacks only arrive bit by bit)
         int windowSlots = 0;
         int filled = 0;
         for (Slot slot : slots) {
@@ -285,7 +285,7 @@ public final class RecipeCost {
         }
     }
 
-    /** Eine Zutat aus ihrem Stapel: die Kennung, der Name ohne Farbcodes, der Farbcode des Namens, die Anzahl */
+    /** An ingredient from its stack: the ID, the name without colour codes, the colour code of the name, the amount */
     static Ingredient ingredientOf(ItemStack stack) {
         String id = SkyBlockItems.idOf(stack);
         String name = BazaarHelpers.clean(stack.getHoverName().getString());

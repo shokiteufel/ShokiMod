@@ -7,29 +7,29 @@ import com.shokiteufel.shokimod.util.ItemValue.BazaarPrice;
 import java.util.List;
 
 /**
- * Die Preise, mit denen die Besucher-Funktionen im Garden rechnen.
+ * The prices the visitor features in the Garden calculate with.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code VisitorPriceCalculator}). Von dort stammt die Regel: Ein verlangter Gegenstand kostet, was man für ihn zahlt (der Preis zum
- * Kaufen), und ein Copper ist so viel wert wie Green Thumb I durch 1500. Die Umsetzung ist eigene Arbeit: Java, die Preise kommen aus den Listen, die die Mod ohnehin
- * holt ({@link ItemValue}); der Name des Gegenstands wird über {@link BazaarIds} zu den Kennungen des Basars (auch Bücher und Shards), der Kaufpreis ist das billigste
- * Angebot im Basar - fehlt es, der Sofortverkauf -, dann der Tiefstpreis aus dem Auktionshaus. Ein Gegenstand ohne Preis ist unbekannt (eine Zahl unter null), nicht null Coins.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code VisitorPriceCalculator}). The rule comes from there: a demanded item costs what you pay for it (the price to
+ * buy), and one Copper is worth as much as Green Thumb I divided by 1500. The implementation is own work: Java, the prices come from the lists the mod
+ * fetches anyway ({@link ItemValue}); the name of the item is turned into the Bazaar IDs via {@link BazaarIds} (including books and shards), the buy price is the cheapest
+ * offer in the Bazaar - if that is missing, the instant sell - then the lowest price from the Auction House. An item without a price is unknown (a number below zero), not zero coins.
  */
 public final class VisitorPrices {
 
-    /** Der Basar führt Green Thumb I unter dieser Kennung (bei SkyHanni GREEN_THUMB;1) */
+    /** The Bazaar lists Green Thumb I under this ID (GREEN_THUMB;1 in SkyHanni) */
     static final String GREEN_THUMB = "ENCHANTMENT_GREEN_THUMB_1";
-    /** So viele Copper bringt Green Thumb I */
+    /** This many Copper Green Thumb I yields */
     static final double COPPER_PER_GREEN_THUMB = 1500.0;
 
     private VisitorPrices() {
     }
 
-    /** Der Kaufpreis eines Gegenstands nach Namen, oder eine Zahl unter null, wenn keine Liste ihn kennt */
+    /** The buy price of an item by name, or a number below zero if no list knows it */
     public static double buyPrice(String name) {
         return buyPrice(BazaarIds.candidates(name));
     }
 
-    /** Der Kaufpreis des ersten Kandidaten, den der Basar oder das Auktionshaus kennt */
+    /** The buy price of the first candidate the Bazaar or the Auction House knows */
     static double buyPrice(List<String> candidates) {
         for (String id : candidates) {
             if (id == null || id.isBlank()) continue;
@@ -44,7 +44,7 @@ public final class VisitorPrices {
         return -1.0;
     }
 
-    /** Was ein Copper in Coins wert ist, oder eine Zahl unter null, wenn der Preis von Green Thumb I nicht bekannt ist */
+    /** What one Copper is worth in coins, or a number below zero if the price of Green Thumb I is not known */
     public static double copperValue() {
         double price = buyPrice(List.of(GREEN_THUMB));
         return price > 0 ? price / COPPER_PER_GREEN_THUMB : -1.0;

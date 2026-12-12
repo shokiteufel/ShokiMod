@@ -24,37 +24,37 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Erinnert daran, wenn ein Kuchen-Buff abgelaufen ist.
+ * Reminds you when a cake buff has expired.
  *
- * <p><b>Herkunft.</b> Der Ablauf stammt aus RiccioFishingUtils ("Outdated cake
- * alert", GPL-3.0, Riccio) - abgeglichen am 13.09.2026 gegen dessen
- * CakeExpiredAlert.kt. Übernommen ist die Vorgehensweise: Wer einen New Year Cake
- * isst, bekommt "Yum! You gain +X ... for 48 hours!" in den Chat; je Kuchen wird der
- * Zeitpunkt gemerkt, nach 48 Stunden gilt er als abgelaufen; neu Abgelaufenes wird
- * sofort gemeldet, danach in Abständen; steht in der Tab-Liste wieder die volle Zahl
- * Century Cakes, wird die Liste geleert.
+ * <p><b>Origin.</b> The procedure comes from RiccioFishingUtils ("Outdated cake
+ * alert", GPL-3.0, Riccio) - compared on 13.09.2026 against its
+ * CakeExpiredAlert.kt. What was adopted is the approach: whoever eats a New Year Cake
+ * gets "Yum! You gain +X ... for 48 hours!" in chat; the time is remembered for each
+ * cake, after 48 hours it counts as expired; newly expired ones are reported
+ * immediately, then at intervals; when the tab list shows the full number of
+ * Century Cakes again, the list is cleared.
  *
- * <p>Die Umsetzung ist eigene Arbeit und sieht anders aus: RFU hängt drei getrennte
- * Tick-Schleifen ein (20, 300, 3000 Ticks) und legt die Kuchen in eigenen
- * Datenklassen mit Instant ab; hier läuft eine Schleife alle zwanzig Ticks und
- * verzweigt darin, und gemerkt wird in der Mod-Einstellung als Name auf Zeitstempel.
- * Der Wiederholungsabstand ist einstellbar statt fest, zurückgesetzt wird über
- * einen Knopf statt über einen eigenen Befehl.
+ * <p>The implementation is our own work and looks different: RFU hooks in three separate
+ * tick loops (20, 300, 3000 ticks) and stores the cakes in its own
+ * data classes with Instant; here one loop runs every twenty ticks and
+ * branches inside it, and the data is remembered in the mod setting as name to timestamp.
+ * The repeat interval is configurable instead of fixed, and resetting is done via
+ * a button instead of a command of its own.
  *
- * <p>Wörtlich gleich sind allein die beiden Muster - und die beschreiben Hypixels
- * Chat- und Tab-Zeilen, nicht RFUs Erfindung. Die Meldungstexte waren anfangs
- * ebenfalls RFUs; sie sind durch eigene ersetzt, damit nichts Geschriebenes aus einer
- * GPL-Mod in dieser LGPL-Mod steht.
+ * <p>Only the two patterns are identical word for word - and they describe Hypixel's
+ * chat and tab lines, not an invention of RFU. The message texts were initially
+ * RFU's too; they have been replaced by our own so that nothing written from a
+ * GPL mod is in this LGPL mod.
  *
- * <p>Neu gegenüber RFU: der anklickbare Text [Get Cakes!], der einen Befehl
- * ausführt - standardmäßig /visit SchiggyMobil -, ein Ton und der Testknopf.
+ * <p>New compared with RFU: the clickable text [Get Cakes!], which runs a
+ * command - by default /visit SchiggyMobil -, a sound and the test button.
  */
 public final class CakeReminder {
 
-    /** Hinter der Zahl steht das Zeichen des Werts, auch eines aus mehreren Teilen */
+    /** After the number comes the stat's symbol, also one made of several parts */
     private static final Pattern EATEN = Pattern.compile(
             "^(?:Big )?Yum! You (?:gain|refresh) \\+\\d+[^\\s\\d]* (.+) for 48 hours!$");
-    /** Kuchen, die Hypixel umbenannt hat: alter Wert auf neuen (Meldung 08.12.: der Pet Luck Cake ist jetzt der Pet Growth Cake) */
+    /** Cakes that Hypixel renamed: old stat to new (report 08.12.: the Pet Luck Cake is now the Pet Growth Cake) */
     private static final Map<String, String> RENAMED = Map.of("Pet Luck", "Pet Growth");
     private static final Pattern CENTURY = Pattern.compile("Century Cakes:\\s*\\d+[hms]\\s*\\((\\d+)/(\\d+)\\)");
     private static final long CAKE_MILLIS = 48L * 60 * 60 * 1000;
@@ -77,7 +77,7 @@ public final class CakeReminder {
         return ModConfig.INSTANCE.chat.reminder;
     }
 
-    /** Eine Chatzeile, ohne Farbcodes. Nur die Yum!-Zeile interessiert */
+    /** A chat line, without colour codes. Only the Yum! line is of interest */
     public static void onChatMessage(String message) {
         if (!FeatureGate.cakeReminder()) return;
         String name = cakeOf(message);
@@ -88,7 +88,7 @@ public final class CakeReminder {
         dirty = true;
     }
 
-    /** Rein: Der Kuchen aus der Yum!-Zeile (sein Wert, unter dem heutigen Namen), oder null */
+    /** Pure: The cake from the Yum! line (its stat, under today's name), or null */
     static String cakeOf(String message) {
         if (message == null) return null;
         Matcher m = EATEN.matcher(message.trim());
@@ -97,7 +97,7 @@ public final class CakeReminder {
         return RENAMED.getOrDefault(name, name);
     }
 
-    /** Rein: Gemerkte Kuchen mit altem Namen unter dem neuen führen; stehen beide da, gilt die spätere Zeit. Wahr, wenn sich etwas geändert hat */
+    /** Pure: Carry remembered cakes with old names under the new one; if both are present, the later time wins. True if something changed */
     static boolean renameCakes(Map<String, Long> cakes) {
         if (cakes == null) return false;
         boolean changed = false;
@@ -157,7 +157,7 @@ public final class CakeReminder {
         return out;
     }
 
-    /** "Century Cakes: 5h (12/12)" in der Tab-Liste heißt: alle wieder aktiv */
+    /** "Century Cakes: 5h (12/12)" in the tab list means: all active again */
     private static boolean allCakesActiveInTab() {
         for (String line : TabListScanner.lastLines()) {
             Matcher m = CENTURY.matcher(line);
@@ -178,7 +178,7 @@ public final class CakeReminder {
         }
     }
 
-    /** Die Zeile: Text, dann der anklickbare Teil, der den Befehl ausführt */
+    /** The line: text, then the clickable part that runs the command */
     static Component message(String text, List<String> outdated) {
         String command = cfg().cakeCommand == null ? "" : cfg().cakeCommand.trim();
         StringBuilder hover = new StringBuilder("Ran out:");
@@ -198,14 +198,14 @@ public final class CakeReminder {
         return line.append(click);
     }
 
-    /** Knopf in den Einstellungen: die Zeile mit einem Beispielkuchen */
+    /** Button in the settings: the line with an example cake */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         remind(client, "1 cake buff just ran out", List.of("Test Cake"));
     }
 
-    /** Knopf in den Einstellungen und Tab-Abgleich: alles vergessen */
+    /** Button in the settings and tab comparison: forget everything */
     public static void clear() {
         if (cfg().cakes != null) cfg().cakes.clear();
         lastOutdated.clear();

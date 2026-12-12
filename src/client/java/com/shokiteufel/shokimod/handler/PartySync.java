@@ -11,22 +11,22 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 
 /**
- * Fragt die Party einmal selbst ab, wenn die Mod sie nicht kennt (Guild / Party > Party > Read party on join) - für den Party-Kasten und Odin > Hide Players > Only party members.
+ * Queries the party once on its own if the mod does not know it (Guild / Party > Party > Read party on join) - for the party box and Odin > Hide Players > Only party members.
  *
- * <p>Herkunft der Idee: Skysoft ({@code PartyDisplay}, {@code HypixelPartyApi}). Skysoft fragt Hypixels Mod-API nach den UUIDs der Party (alle 30 Sekunden und nach jeder Party-Meldung),
- * bekommt die Namen aber nur für Leute, die in derselben Lobby auf der Tab-Liste stehen; für die anderen schickt es selbst {@code /party list} und blendet die Antwort aus. Die Mod-API
- * braucht eine zusätzliche Mod und eine neue Abhängigkeit - hier wird zuerst nur der zweite Teil übernommen (der erste folgt seit 2.13.13 als "Party from Hypixel" - dann ist die Party meist schon bekannt, ehe hier gefragt wird): Weiß {@link PartyRoster} nach dem Betreten von SkyBlock noch nichts (nichts
- * gesehen, kein Beitritt, keine Liste), kommt einmal {@code /party list}; seine Antwort liest die Mod wie jede andere Party-Zeile und blendet sie dann aus ({@link PartyListCapture}).
- * Danach halten die Chatzeilen (Beitritt, Austritt, Rauswurf, Übergabe, Verbindung weg) die Liste auf dem Laufenden.
+ * <p>Origin of the idea: Skysoft ({@code PartyDisplay}, {@code HypixelPartyApi}). Skysoft asks Hypixel's Mod API for the UUIDs of the party (every 30 seconds and after every party message),
+ * but only gets the names for people who are on the tab list in the same lobby; for the others it sends {@code /party list} itself and hides the answer. The Mod API
+ * needs an additional mod and a new dependency - here only the second part is adopted at first (the first follows since 2.13.13 as "Party from Hypixel" - then the party is usually already known before it is asked here): If {@link PartyRoster} still knows nothing after entering SkyBlock (nothing
+ * seen, no join, no list), a {@code /party list} is sent once; the mod reads its answer like any other party line and then hides it ({@link PartyListCapture}).
+ * After that the chat lines (join, leave, kick, transfer, disconnect) keep the list up to date.
  *
- * <p>Nur wenn der Kasten oder "Only party members" an ist und "Read party on join" auch; nur in SkyBlock, fünf Sekunden nach dem Betreten (die Seitenleiste braucht Zeit), einmal je
- * Verbindung. Kommt keine Antwort, bleibt die Liste unbekannt - es gibt keinen zweiten Versuch.
+ * <p>Only if the box or "Only party members" is on and "Read party on join" too; only in SkyBlock, five seconds after entering (the sidebar needs time), once per
+ * connection. If no answer comes, the list stays unknown - there is no second attempt.
  */
 public final class PartySync {
 
-    /** Wie lange SkyBlock stehen muss, ehe gefragt wird (Ticks): fünf Sekunden */
+    /** How long SkyBlock must have been up before asking (ticks): five seconds */
     static final int SETTLE_TICKS = 100;
-    /** So lange wartet das Fenster auf die Antwort */
+    /** This long the window waits for the answer */
     static final long WINDOW_MILLIS = 3_000L;
 
     private static final PartyListCapture CAPTURE = new PartyListCapture();
@@ -38,11 +38,11 @@ public final class PartySync {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(PartySync::tick);
-        // Eine neue Verbindung: die Party kann sich geändert haben, solange man weg war
+        // A new connection: the party may have changed while you were away
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> reset());
     }
 
-    /** Alles zurück auf "nichts gewusst, noch nicht gefragt" */
+    /** Everything back to "knew nothing, not asked yet" */
     static void reset() {
         asked = false;
         settled = 0;
@@ -50,13 +50,13 @@ public final class PartySync {
         PartyRoster.INSTANCE.clear();
     }
 
-    /** Rein: Muss jetzt gefragt werden? Nur wenn die Party unbekannt ist, noch nicht gefragt wurde und SkyBlock lange genug steht */
+    /** Pure: Does it have to be asked now? Only if the party is unknown, has not been asked yet and SkyBlock has been up long enough */
     static boolean shouldAsk(boolean known, boolean alreadyAsked, boolean inSkyblock, int settledTicks) {
         return !known && !alreadyAsked && inSkyblock && settledTicks >= SETTLE_TICKS;
     }
 
     private static void tick(Minecraft client) {
-        // Die billigste Frage zuerst: ist die Funktion aus, kostet der Tick eine Abfrage
+        // The cheapest question first: if the feature is off, the tick costs one check
         if (!FeatureGate.partyAutoList()) return;
         if (asked || PartyRoster.INSTANCE.isKnown()) return;
         if (client.level == null || client.player == null || client.getConnection() == null || !GameState.Server.isSkyblock()) {
@@ -71,7 +71,7 @@ public final class PartySync {
         client.getConnection().sendCommand("party list");
     }
 
-    /** Vom Chat-Weg gerufen, nachdem die Zeile gelesen ist: ist sie die Antwort auf die eigene Abfrage? Dann weg damit */
+    /** Called from the chat path after the line has been read: is it the answer to our own query? Then away with it */
     public static boolean hides(String plain) {
         return CAPTURE.isActive() && CAPTURE.hides(plain, System.currentTimeMillis());
     }

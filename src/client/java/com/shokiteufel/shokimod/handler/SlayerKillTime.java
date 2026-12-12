@@ -21,57 +21,57 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Slayer: wie lange der Boss gedauert hat, in den Chat.
+ * Slayer: how long the boss took, into the chat.
  *
- * <p>Nach jedem Boss kommen zwei Zeilen (jede lässt sich einzeln einschalten):
+ * <p>After every boss come two lines (each can be switched on individually):
  * <ul>
- *   <li>"Boss Kill time": vom Erscheinen des Bosses bis zu seinem Tod, mit dem persönlichen Rang unter allen Zeiten dieses Bosses
- *       und dieser Stufe und "!!NEW PERSONAL BEST!!" bei einem Rekord. Diese Zeiten bleiben über die Sitzung hinaus gespeichert.</li>
- *   <li>"Quest Kill time": von der Annahme der Quest bis zum Tod des Bosses, mit dem Durchschnitt dieser Sitzung dahinter. Die Sitzung
- *       beginnt neu, sobald man die Lobby wechselt, damit nichts zu lange mitgeschleppt wird.</li>
+ *   <li>"Boss Kill time": from the appearance of the boss to its death, with the personal rank among all times of this boss
+ *       and this tier and "!!NEW PERSONAL BEST!!" for a record. These times stay saved beyond the session.</li>
+ *   <li>"Quest Kill time": from accepting the quest to the death of the boss, with the average of this session behind it. The session
+ *       starts over as soon as you switch lobbies, so that nothing is carried along for too long.</li>
  * </ul>
  *
- * <p>Die Uhr selbst ({@link SlayerKillClock}) und die Zahlen ({@link SlayerKillStats}) kennen kein Minecraft; hier liegen nur die Quellen
- * (Seitenleiste, Chat), die Speicherung und die Ausgabe. Wie bei SkyHanni und Skyblocker gilt die Seitenleiste ("Slay the boss!") als Beginn des
- * Kampfes; der Chat ("SLAYER BOSS! The X spawned!") kam in den Mitschnitten nicht bei jeder Quest. Das Ende ist, wenn da, die Zeile "Your Slayer
- * Kill gave you ..." (der Moment des Todes), sonst die erste Todesmeldung im Chat wie bei Skyblocker - siehe {@link SlayerKillClock}.
+ * <p>The clock itself ({@link SlayerKillClock}) and the numbers ({@link SlayerKillStats}) know no Minecraft; here are only the sources
+ * (sidebar, chat), the storage and the output. As with SkyHanni and Skyblocker, the sidebar ("Slay the boss!") counts as the start of the
+ * fight; the chat ("SLAYER BOSS! The X spawned!") did not come with every quest in the recordings. The end is, if present, the line "Your Slayer
+ * Kill gave you ..." (the moment of death), otherwise the first death message in chat as with Skyblocker - see {@link SlayerKillClock}.
  */
 public final class SlayerKillTime {
 
     /**
-     * Jeden Tick die Seitenleiste lesen (50 ms Raster, wie Skyblocker): Mit "alle fünf Ticks" (0,25 s) lagen die Zeiten auf ,00 ,25 ,99, denn der
-     * Beginn kam aus diesem Raster. Der Aufruf kostet wenig: SlayerSpawnCost liest dieselbe Seitenleiste ohnehin jeden Tick.
+     * Read the sidebar every tick (50 ms grid, like Skyblocker): with "every five ticks" (0.25 s) the times ended up on ,00 ,25 ,99, because the
+     * start came from this grid. The call costs little: SlayerSpawnCost reads the same sidebar every tick anyway.
      */
     private static final int READ_EVERY_TICKS = 1;
     /**
-     * Die Zeilen kommen kurz nach der Abschlussmeldung: Hypixel schreibt dazu den Kasten "SLAYER QUEST COMPLETE ..." mit mehreren Zeilen, und
-     * ein Einschub mittendrin sahe falsch aus. Dreiviertel Sekunde danach steht der Kasten.
+     * The lines come shortly after the completion message: Hypixel writes the "SLAYER QUEST COMPLETE ..." box with several lines for it, and
+     * an insert in the middle of it would look wrong. Three quarters of a second later the box is there.
      */
     private static final int OUTPUT_DELAY_TICKS = 15;
     /**
-     * Wurde der Kampf an der Zeile "Slayer Kill" gezählt, kommt der Kasten erst 1 bis 7 s später: Die Zeilen warten darauf (und stehen dann dahinter),
-     * höchstens aber so lange, falls er ausbleibt - zwölf Sekunden.
+     * If the fight was counted at the "Slayer Kill" line, the box only comes 1 to 7 s later: the lines wait for it (and then stand behind it),
+     * but at most this long in case it fails to appear - twelve seconds.
      */
     private static final int WAIT_FOR_BOX_TICKS = 240;
 
     private static final Pattern QUEST_START = Pattern.compile("^SLAYER QUEST STARTED!");
     /**
-     * "Your Slayer Kill gave you 200 HP healing for 10 seconds!": im Moment des Todes (bei allen 69 Kämpfen der Mitschnitte vom 20./21.11.; im
-     * Zombie-Log in derselben Sekunde, in der das Boss-Schild "0/10M" zeigt). Die genaueste Marke, aber ein Vorteil der Slayer-Stufe: nicht jeder sieht sie.
+     * "Your Slayer Kill gave you 200 HP healing for 10 seconds!": at the moment of death (in all 69 fights of the recordings of 20/21 Nov; in the
+     * zombie log in the same second in which the boss nameplate shows "0/10M"). The most precise mark, but a perk of the slayer level: not everyone sees it.
      */
     static final Pattern KILL_PERK = Pattern.compile("^Your Slayer Kill gave you");
-    /** "YOU COCOONED YOUR SLAYER BOSS": bei 15 von 20 Kämpfen im Moment des Todes, bei 5 aber 8 bis 9 s davor - allein kein sicheres Ende */
+    /** "YOU COCOONED YOUR SLAYER BOSS": in 15 of 20 fights at the moment of death, but in 5 it was 8 to 9 s before it - on its own not a reliable end */
     static final Pattern BOSS_COCOON = Pattern.compile("^YOU COCOONED YOUR SLAYER BOSS");
-    /** Die endgültige Todesmeldung: 1 bis 2 s nach dem Tod, nach "COCOONED" 5 bis 7 s; "SLAIN" kam in keinem Kampf */
+    /** The final death message: 1 to 2 s after the death, after "COCOONED" 5 to 7 s; "SLAIN" did not come in any fight */
     static final Pattern BOSS_FINAL = Pattern.compile("^(?:NICE! SLAYER BOSS SLAIN!|SLAYER QUEST COMPLETE!)");
-    /** Das Ende der Quest, wie bei SkyHanni ({@code SlayerApi.questCompletePattern}): nur diese Zeile, nicht "SLAYER BOSS SLAIN!" */
+    /** The end of the quest, as with SkyHanni ({@code SlayerApi.questCompletePattern}): only this line, not "SLAYER BOSS SLAIN!" */
     static final Pattern QUEST_COMPLETE = Pattern.compile("^SLAYER QUEST COMPLETE!");
     static final Pattern QUEST_FAILED = Pattern.compile("^(?:SLAYER QUEST FAILED!|Your Slayer Quest has been cancelled!)");
-    /** "SLAYER BOSS! The ☠ Packmaster Soul spawned!" - das Zeichen davor gibt es nicht bei jedem Boss */
+    /** "SLAYER BOSS! The ☠ Packmaster Soul spawned!" - the symbol in front of it does not exist for every boss */
     static final Pattern BOSS_SPAWN = Pattern.compile("^SLAYER BOSS!\\s+The\\s+(?:\\S{1,2}\\s+)?(.+?)\\s+spawned!");
 
     private static final SlayerKillClock CLOCK = new SlayerKillClock();
-    /** Der Durchschnitt dieser Sitzung, je Boss und Stufe */
+    /** The average of this session, per boss and tier */
     private static final Map<String, SlayerKillStats.Session> SESSION = new HashMap<>();
     private static final List<Component> OUTBOX = new ArrayList<>();
 
@@ -86,13 +86,13 @@ public final class SlayerKillTime {
         return FeatureGate.slayerKillTime();
     }
 
-    /** Einmal je Tick: die Seitenleiste lesen und die wartenden Zeilen ausgeben */
+    /** Once per tick: read the sidebar and output the waiting lines */
     public static void tick(Minecraft client) {
         if (client == null || client.level == null || !enabled() || !GameState.Server.isSkyblock()) {
             return;
         }
         flush(client);
-        // Eine neue Welt (Insel, Lobby) ist eine neue Sitzung
+        // A new world (island, lobby) is a new session
         if (client.level != lastLevel) {
             if (lastLevel != null) {
                 newLobby();
@@ -103,7 +103,7 @@ public final class SlayerKillTime {
             return;
         }
         List<String> lines = ScoreboardUtils.getSidebarLines(client);
-        // Ist die Seitenleiste gerade nicht da, ist das keine Antwort
+        // If the sidebar is not there right now, that is not an answer
         if (lines.isEmpty()) {
             return;
         }
@@ -118,17 +118,17 @@ public final class SlayerKillTime {
         } else {
             CLOCK.bossGone(now);
         }
-        // Eine Todesmeldung, die vergeblich auf die Abschlussmeldung wartete (Lobbywechsel), zählt trotzdem
+        // A death message that waited in vain for the completion message (lobby switch) still counts
         finish(CLOCK.timeout(now), false);
     }
 
-    /** Aus dem Chat: der Beginn der Quest, das Erscheinen des Bosses, sein Tod (die Zeile "Slayer Kill" oder die Todesmeldungen), ein Misserfolg */
+    /** From the chat: the start of the quest, the appearance of the boss, its death (the "Slayer Kill" line or the death messages), a failure */
     public static void onChatMessage(String plain) {
         if (plain == null || !enabled() || !GameState.Server.isSkyblock()) {
             return;
         }
         String line = plain.trim();
-        // Alle Zeilen, die hier zählen, beginnen mit S (SLAYER ...), N (NICE!) oder Y (YOU COCOONED, Your Slayer Quest ...)
+        // All lines that count here start with S (SLAYER ...), N (NICE!) or Y (YOU COCOONED, Your Slayer Quest ...)
         if (line.isEmpty() || "SNY".indexOf(line.charAt(0)) < 0) {
             return;
         }
@@ -156,18 +156,18 @@ public final class SlayerKillTime {
         }
         if (BOSS_FINAL.matcher(line).find()) {
             finish(CLOCK.deathMessage(now, true), true);
-            // Die Quest ist zu Ende: ihre Zeit läuft bis zu dieser Zeile (wie bei SkyHanni), nach dem Boss - erst dort steht fest, welcher es war
+            // The quest is over: its time runs until this line (as with SkyHanni), after the boss - only there is it certain which one it was
             if (QUEST_COMPLETE.matcher(line).find()) {
                 finishQuest(CLOCK.questCompleted(now));
             }
-            // Der Kasten ist da: die wartenden Zeilen folgen dreiviertel Sekunde danach
+            // The box is there: the waiting lines follow three quarters of a second later
             if (!OUTBOX.isEmpty()) {
                 outboxDelay = OUTPUT_DELAY_TICKS;
             }
         }
     }
 
-    /** Ein Lobby-Wechsel: die Sitzung beginnt neu, die persönlichen Zeiten bleiben */
+    /** A lobby switch: the session starts over, the personal times remain */
     public static void newLobby() {
         SESSION.clear();
         CLOCK.lobbyChanged();
@@ -175,8 +175,8 @@ public final class SlayerKillTime {
     }
 
     /**
-     * {@code /shoki topslayer}: die drei schnellsten Boss-Zeiten je Slayer im Chat, nur von der höchsten Stufe (beim Vampire IV und V). Gelesen werden die gespeicherten Zeiten der Funktion "Boss Kill time" - der
-     * Befehl geht auch, wenn ihr Schalter inzwischen aus ist; ohne gespeicherte Zeit sagt er, woher sie kommen.
+     * {@code /shoki topslayer}: the three fastest boss times per slayer in chat, only of the highest tier (IV and V for the Vampire). What is read are the saved times of the "Boss Kill time" feature - the
+     * command also works if its switch is off by now; without a saved time it says where they come from.
      */
     public static void showTop() {
         Minecraft client = Minecraft.getInstance();
@@ -202,7 +202,7 @@ public final class SlayerKillTime {
         }
     }
 
-    /** Der Reset-Knopf: erst fragen, dann alle persönlichen Zeiten löschen */
+    /** The reset button: ask first, then delete all personal times */
     public static void askReset() {
         com.shokiteufel.shokimod.gui.ResetConfirm.ask("Slayer kill times",
                 "Deletes every personal kill time, so the ranks and the personal bests start from nothing.",
@@ -224,15 +224,15 @@ public final class SlayerKillTime {
     }
 
     /**
-     * @param boxSeen ob die Abschlussmeldung ("SLAYER QUEST COMPLETE!") schon da ist: dann folgen die Zeilen gleich, sonst warten sie auf ihren Kasten
+     * @param boxSeen whether the completion message ("SLAYER QUEST COMPLETE!") is already there: then the lines follow right away, otherwise they wait for their box
      */
     private static void finish(SlayerKillClock.Kill kill, boolean boxSeen) {
-        // Keine Zeit: kein Beginn bekannt, der Kampf wartet noch auf seine Zeile, oder er ist schon gezählt (die Abschlussmeldung nach "Slayer Kill")
+        // No time: no start known, the fight is still waiting for its line, or it is already counted (the completion message after "Slayer Kill")
         if (kill == null) {
             return;
         }
         long bossMillis = kill.bossNanos() / 1_000_000L;
-        // Die Zeit von der Annahme bis zum Tod - nur fürs Log; gezeigt wird die bis zur Abschlussmeldung (finishQuest)
+        // The time from acceptance until death - only for the log; what is shown is the one until the completion message (finishQuest)
         long questToDeathMillis = kill.questNanos() < 0L ? -1L : kill.questNanos() / 1_000_000L;
         if (!SlayerKillStats.plausible(bossMillis)) {
             ShokiMod.LOGGER.info("[Slayer] kill time {} ms of '{}' is out of range - ignored", bossMillis, kill.key());
@@ -259,10 +259,10 @@ public final class SlayerKillTime {
     }
 
     /**
-     * Die Zeit der ganzen Quest: von der Annahme bis zur Zeile "SLAYER QUEST COMPLETE!" (wie bei SkyHanni), mit dem Durchschnitt der Sitzung dahinter.
-     * Dauerte die Quest länger als zwei Minuten, steht sie als "not counted" da und geht nicht in den Durchschnitt ein.
+     * The time of the whole quest: from acceptance until the line "SLAYER QUEST COMPLETE!" (as with SkyHanni), with the average of the session behind it.
+     * If the quest took longer than two minutes, it is shown as "not counted" and does not go into the average.
      *
-     * @param done die Quest, oder null (kein Beginn bekannt)
+     * @param done the quest, or null (no start known)
      */
     private static void finishQuest(SlayerKillClock.QuestDone done) {
         if (done == null) {
@@ -271,7 +271,7 @@ public final class SlayerKillTime {
         long questMillis = done.nanos() / 1_000_000L;
         Locale locale = Locale.getDefault(Locale.Category.FORMAT);
         SlayerKillStats.Session session = SESSION.computeIfAbsent(done.key(), k -> new SlayerKillStats.Session());
-        // Eine Quest über zwei Minuten ist "nicht gewertet": Sie steht im Chat, geht aber nicht in den Durchschnitt ein
+        // A quest over two minutes is "not counted": it appears in chat but does not go into the average
         boolean counted = session.addQuest(questMillis);
         long average = session.average();
         ShokiMod.LOGGER.info("[Slayer] {}: {}", done.key(), SlayerKillStats.questLine(questMillis, average, counted, locale));

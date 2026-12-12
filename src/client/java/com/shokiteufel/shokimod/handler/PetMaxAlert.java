@@ -17,17 +17,17 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Die Einblendung, wenn ein Pet seine Höchststufe erreicht.
+ * The overlay when a pet reaches its maximum level.
  *
- * Nachgebaut aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), dort
- * features/alerts/PetLevelUpAlert.kt: ein Titel "X is maxed" mit der Stufe darunter,
- * dazu ein Ton und wahlweise eine Zeile, was das Hochziehen eingebracht hat.
+ * Rebuilt from Feesh by MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), there
+ * features/alerts/PetLevelUpAlert.kt: a title "X is maxed" with the level below it,
+ * plus a sound and optionally a line on what levelling it up has earned.
  *
- * <p>Ein Unterschied bleibt. Feesh meldet bei Stufe 100 und 200 gleichermassen; hier
- * zählt die Höchststufe des jeweiligen Pets, und die liegt bei Golden, Jade und Rose
- * Dragon bei 200. Ein Golden Dragon auf 100 ist nicht fertig, sondern halb fertig -
- * "is maxed" wäre dort schlicht falsch. Welche Stufe die letzte ist, steht in
- * denselben Zahlen, aus denen auch der Pet-Gewinn rechnet.
+ * <p>One difference remains. Feesh reports at level 100 and 200 alike; here
+ * the maximum level of the respective pet counts, and for Golden, Jade and Rose
+ * Dragon it is 200. A Golden Dragon at 100 is not finished but half finished -
+ * "is maxed" would simply be wrong there. Which level is the last one is in
+ * the same numbers that the pet profit is calculated from.
  */
 public final class PetMaxAlert {
 
@@ -39,11 +39,11 @@ public final class PetMaxAlert {
     }
 
     /**
-     * Ein Pet ist fertig.
+     * A pet is finished.
      *
-     * @param petId   Kennung wie GOLDEN_DRAGON
-     * @param rarity  COMMON bis MYTHIC - sie färbt den Namen
-     * @param level   die erreichte Stufe
+     * @param petId   ID such as GOLDEN_DRAGON
+     * @param rarity  COMMON to MYTHIC - it colours the name
+     * @param level   the level reached
      */
     public static void show(String petId, String rarity, int level) {
         if (petId == null || !cfg().enabled) return;
@@ -68,12 +68,12 @@ public final class PetMaxAlert {
     }
 
     /**
-     * Was das Hochziehen eingebracht hat.
+     * What levelling it up has earned.
      *
-     * Feesh zieht dafür zwei Preise aus dem Auktionshaus und nennt beide. Hier kommen
-     * sie aus derselben Auswertung, die auch /shoki petprofit füllt - der Preis des
-     * fertigen Tiers und der des frisch geschlüpften, und dazwischen liegt der Gewinn.
-     * Fehlt einer der beiden, steht das da, statt eine Zahl zu erfinden.
+     * Feesh pulls two prices from the auction house for this and names both. Here they
+     * come from the same evaluation that also fills /shoki petprofit - the price of the
+     * finished pet and that of the freshly hatched one, and the profit lies between them.
+     * If one of the two is missing, it says so instead of inventing a number.
      */
     private static void sayPrice(String petId, String rarity, int level, String name, int farbe) {
         long fertig = PetProfitData.maxedPrice(petId, rarity, level);
@@ -102,7 +102,7 @@ public final class PetMaxAlert {
                 .withStyle(ChatFormatting.DARK_AQUA).append(text));
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorführen */
+    /** The button in the settings: demonstrate once */
     public static void test() {
         boolean vorher = cfg().enabled;
         cfg().enabled = true;
@@ -110,7 +110,7 @@ public final class PetMaxAlert {
         cfg().enabled = vorher;
     }
 
-    /** Die Seltenheit, wie sie in der Kennung steht - für den Testknopf */
+    /** The rarity as it appears in the ID - for the test button */
     static String rarityName(int tier) {
         return switch (tier) {
             case 0 -> "COMMON";

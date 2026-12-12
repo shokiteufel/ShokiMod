@@ -8,24 +8,24 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 
 /**
- * Lässt den Mauszeiger stehen, wenn sich ein Kisten-Fenster schließt und gleich wieder eines öffnet - nach Odins "No Cursor Reset".
+ * Leaves the mouse pointer where it is when a chest window closes and another one opens right away - after Odin's "No Cursor Reset".
  *
- * Herkunft: Odin (BSD-3-Clause, Odtheking), {@code features/impl/skyblock/NoCursorReset.kt} und {@code MouseHandlerMixin}. Das
- * Spiel setzt den Zeiger bei jedem Öffnen eines Fensters in die Mitte; auf Servern wie Hypixel schließt sich ein Menü aber oft
- * und ein anderes öffnet sich im selben Atemzug, und der Zeiger springt jedes Mal weg. Dieselbe Regel wie bei Odin: Öffnet sich ein
- * Kisten-Fenster ({@link ContainerScreen}) weniger als die eingestellte Zeit, nachdem sich das letzte Fenster geschlossen hat, geht
- * der Zeiger an die Stelle zurück, an der er beim Schließen stand.
+ * Origin: Odin (BSD-3-Clause, Odtheking), {@code features/impl/skyblock/NoCursorReset.kt} and {@code MouseHandlerMixin}. The
+ * game puts the pointer in the middle every time a window opens; on servers like Hypixel, however, a menu often closes
+ * and another one opens in the same breath, and the pointer jumps away every time. The same rule as in Odin: if a
+ * chest window ({@link ContainerScreen}) opens less than the configured time after the last window closed,
+ * the pointer goes back to the position where it was on closing.
  *
- * Anders als bei Odin: Die Zeit wird nicht jeden Tick nachgeführt, sondern im Mixin beim Schließen genommen (das ist genauer, und
- * ein Fenster, das nur einen Tick offen war, zählt trotzdem); der Zeiger wird über GLFW gesetzt, weil es {@code InputConstants.releaseMouse}
- * nicht in jeder Version gibt; und welches Fenster sich öffnet, erfährt dieser Handler aus dem Ereignis von Fabric - der Zugriff auf das
- * aktuelle Fenster heißt je Version anders, das Ereignis nicht.
+ * Unlike in Odin: the time is not updated every tick but taken in the mixin on closing (this is more accurate, and
+ * a window that was open for only one tick still counts); the pointer is set via GLFW, because {@code InputConstants.releaseMouse}
+ * does not exist in every version; and which window opens is learned by this handler from the Fabric event - access to the
+ * current window is named differently per version, the event is not.
  *
- * Kostet nichts, solange die Funktion aus ist: ein Schalter im Mixin, mehr wird nicht gelesen.
+ * Costs nothing as long as the feature is off: a switch in the mixin, nothing more is read.
  */
 public final class NoCursorReset {
 
-    /** Vom Mixin in {@code MouseHandler} umgesetzt: setzt den Zeiger (und was das Spiel von ihm weiß) an eine Stelle */
+    /** Implemented by the mixin in {@code MouseHandler}: sets the pointer (and what the game knows about it) to a position */
     public interface Restorer {
         void shokimod$restoreCursor(double x, double y);
     }
@@ -42,7 +42,7 @@ public final class NoCursorReset {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> onScreenInit(client, screen));
     }
 
-    /** Vom Mixin: Die Maus wird gleich gegriffen, ein Fenster schließt sich. Merkt Stelle und Zeit */
+    /** From the mixin: the mouse is about to be grabbed, a window is closing. Remembers position and time */
     public static void onGrab(double x, double y) {
         beforeX = x;
         beforeY = y;
@@ -50,7 +50,7 @@ public final class NoCursorReset {
         pending = false;
     }
 
-    /** Vom Mixin: Die Maus wurde freigegeben, ein Fenster öffnet sich. Ob der Zeiger zurück soll, wird beim Aufbau des Fensters entschieden */
+    /** From the mixin: the mouse was released, a window is opening. Whether the pointer should go back is decided when the window is built */
     public static void onRelease() {
         ModConfig.OdinCategory cfg = ModConfig.INSTANCE.odin;
         pending = cfg.noCursorReset && System.currentTimeMillis() - closedAt < cfg.noCursorResetTimeout;

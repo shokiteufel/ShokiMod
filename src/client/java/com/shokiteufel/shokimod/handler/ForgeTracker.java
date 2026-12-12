@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Merkt sich, was in der Forge steckt und wann es fertig ist.
+ * Remembers what is in the forge and when it will be finished.
  *
- * Die Zeit steht nur in den Dwarven Mines in der Tab-Liste (Widget "Forges", siehe {@link ForgeTab}) - der Kasten soll sie aber auf
- * jeder Map zeigen. Deshalb wird jeder gelesene Platz mit dem Zeitpunkt seines Endes gespeichert: Wer ein Stück hineinlegt und die
- * Minen verlässt, sieht es weiterlaufen, auch nach einem Neustart des Spiels. Gelesen wird nur, wenn sich die Tab-Liste ändert
- * (ein Aufruf je Änderung, kein Takt), geschrieben nur, wenn sich an einem Platz wirklich etwas ändert.
+ * The time is only in the tab list in the Dwarven Mines (widget "Forges", see {@link ForgeTab}) - but the box is supposed to show it on
+ * every map. That is why every slot that is read is saved with the time of its end: whoever puts an item in and leaves
+ * the mines sees it keep running, even after a restart of the game. Reading only happens when the tab list changes
+ * (one call per change, no timer), writing only when something really changes on a slot.
  *
- * Grenzen: Die Zeit auf anderen Maps ist eine Rechnung, keine Messung - ein Stück, das man in den Minen holt, steht erst dann wieder
- * als leer da, wenn die Tab-Liste es dort zeigt. Und die Forge gehört zum Profil: Wer das Profil wechselt, bekommt die Plätze des
- * anderen, bis er in den Minen war (dafür der Knopf "Forget saved times").
+ * Limits: the time on other maps is a calculation, not a measurement - an item that you collect in the mines only shows as
+ * empty again once the tab list shows it there. And the forge belongs to the profile: whoever switches profiles gets the other
+ * one's slots until they have been in the mines (that is what the button "Forget saved times" is for).
  */
 public final class ForgeTracker {
 
@@ -28,46 +28,46 @@ public final class ForgeTracker {
     public static final String LOCKED = "LOCKED";
     public static final String BUSY = "BUSY";
 
-    /** Ein Stück, das fertig ist, bleibt im Kasten "nur kurz vor Ende" noch so lange stehen (und gilt so lange als Meldung wert) */
+    /** A finished item stays in the "only shortly before the end" box for this much longer (and is considered worth reporting for that long) */
     public static final long READY_STAYS_MS = 10 * 60_000L;
-    /** Liegt das neue Ende weiter als das hinter dem alten, ist ein neues Stück eingelegt worden (keine Schätzung wandert so weit) */
+    /** If the new end is further than this past the old one, a new item has been put in (no estimate drifts that far) */
     private static final long NEW_PIECE_MS = 2 * 60_000L;
 
     /**
-     * Ein Platz, wie ihn der Kasten zeigt. {@code remainingMs} gilt nur, solange er läuft, {@code readySinceMs} nur, wenn er fertig ist:
-     * wie lange das schon so ist.
+     * A slot as the box shows it. {@code remainingMs} only applies while it is running, {@code readySinceMs} only when it is finished:
+     * how long it has been that way.
      */
     public record Row(int slot, String item, boolean empty, boolean ready, long remainingMs, long readySinceMs) {
     }
 
-    /** Was die Forge-Warnung melden soll: ein Platz ist gleich fertig oder ist fertig */
+    /** What the forge warning should report: a slot is about to finish or is finished */
     public enum Meldeart { GLEICH, FERTIG }
 
-    /** Eine fällige Meldung. {@code restMs} gilt bei GLEICH */
+    /** A due message. {@code restMs} applies to GLEICH */
     public record Meldung(int slot, String item, Meldeart art, long restMs) {
     }
 
-    /** Unverstandene Zeilen stehen einmal im Log, nicht bei jeder Änderung der Tab-Liste */
+    /** Lines that are not understood are written to the log once, not on every change of the tab list */
     private static final Set<String> reported = new HashSet<>();
     private static boolean sampleLogged = false;
 
-    /** Wie gespeichert wird - ein Haken, damit sich der Tracker ohne Platte prüfen lässt (die Config schreibt über den Fabric-Ordner) */
+    /** How saving is done - a hook, so that the tracker can be tested without a disk (the config writes via the Fabric folder) */
     static Runnable speichern = () -> ModConfig.INSTANCE.saveNow();
 
-    // ------------------------------------------------------------------ Tempo der Anzeige
+    // ------------------------------------------------------------------ pace of the display
 
     /**
-     * Solange der Tab das Forge-Widget zeigt (zuletzt vor höchstens so vielen Millisekunden bestätigt - durch eine Änderung der Liste oder
-     * durch {@link #lebenszeichen}), rechnet der Kasten mit dem gemessenen Tempo; danach in Echtzeit. {@link #widgetWeg} beendet es sofort.
+     * As long as the tab shows the Forge widget (last confirmed at most this many milliseconds ago - by a change of the list or
+     * by {@link #lebenszeichen}), the box calculates with the measured pace; after that in real time. {@link #widgetWeg} ends it immediately.
      */
     static final long LEBEND_MS = 8_000L;
-    /** Das Tempo, mit dem die Anzeige zählt, bleibt zwischen diesen Grenzen (Forge-Sekunden je echte Sekunde) */
+    /** The pace at which the display counts stays between these limits (forge seconds per real second) */
     private static final double TEMPO_MIN = 0.5;
     private static final double TEMPO_MAX = 6.0;
-    /** Zwei Wechsel so dicht beieinander sagen nichts: der Tab liefert die Zeilen der Plätze im Abstand von etwa drei Sekunden */
+    /** Two changes this close together say nothing: the tab delivers the slot lines about three seconds apart */
     private static final long WECHSEL_MIN_MS = 3_000L;
 
-    /** Der laufende Stand eines Platzes aus dem Tab: was er zuletzt nannte, und ab wann die Restzeit von dort aus gerechnet wird */
+    /** The running state of a slot from the tab: what it last said, and from when on the remaining time is calculated from there */
     private static final class Lauf {
         final String item;
         long angezeigt;
@@ -92,9 +92,9 @@ public final class ForgeTracker {
     private static long zuletztGesehen;
 
     /**
-     * Was der Kasten zuletzt als Restzeit eines Platzes gezeigt hat und wann (-1: nichts). Wechselt das Tempo der Anzeige (das Farmen fängt
-     * wieder an), liegt die Rechnung einen Wechsel lang zu hoch, und die Korrektur wäre ein Sprung von bis zu einer Minute. Statt dessen
-     * läuft die Anzeige dann um {@link #GLEIT_PLUS} Sekunden je Sekunde schneller, bis sie den Wert wieder eingeholt hat.
+     * What the box last showed as the remaining time of a slot and when (-1: nothing). If the pace of the display changes (farming starts
+     * again), the calculation is too high for the length of one change, and the correction would be a jump of up to a minute. Instead,
+     * the display then runs faster by {@link #GLEIT_PLUS} seconds per second until it has caught up with the value again.
      */
     private static final long[] sichtbar = newMinusEins();
     private static final long[] sichtbarAt = new long[ForgeCategory.MAX_SLOTS];
@@ -106,7 +106,7 @@ public final class ForgeTracker {
         return a;
     }
 
-    /** Die Restzeit so, wie der Kasten sie zeigt: nie schneller nach unten als {@code Tempo + GLEIT_PLUS}, nach oben (neues Stück) sofort */
+    /** The remaining time as the box shows it: never downward faster than {@code Tempo + GLEIT_PLUS}, upward (new item) immediately */
     private static long gleiten(int index, long ziel, long now) {
         long vorher = sichtbar[index];
         long out = ziel;
@@ -123,7 +123,7 @@ public final class ForgeTracker {
         return gesehen && now - zuletztGesehen <= LEBEND_MS;
     }
 
-    /** Das Tempo, mit dem die Anzeige gerade zählt: Forge-Sekunden je echte Sekunde (1 = Echtzeit) */
+    /** The pace at which the display is currently counting: forge seconds per real second (1 = real time) */
     static double tempo() {
         return tempo;
     }
@@ -131,7 +131,7 @@ public final class ForgeTracker {
     private static void messen(long gefallen, long dauer, long now) {
         if (dauer < WECHSEL_MIN_MS || gefallen <= 0L) return;
         double r = Math.max(TEMPO_MIN, Math.min(TEMPO_MAX, (double) gefallen / dauer));
-        // Ein neues Tempo gilt ab jetzt, nicht rückwirkend: erst alle Plätze auf ihren jetzigen Stand verankern, sonst springt die Anzeige
+        // A new pace applies from now on, not retroactively: first anchor all slots at their current state, otherwise the display jumps
         for (Lauf x : laeufe) {
             if (x == null) continue;
             x.ankerRest = hochgerechnet(x, now);
@@ -141,7 +141,7 @@ public final class ForgeTracker {
         tempoGemessen = true;
     }
 
-    /** Die Restzeit eines Laufs zu einem Zeitpunkt: vom Anker aus mit dem Tempo heruntergezählt, innerhalb dessen, was die Anzeige zulässt */
+    /** The remaining time of a run at a given moment: counted down from the anchor at the pace, within what the display allows */
     private static long hochgerechnet(Lauf l, long at) {
         double rest = l.ankerRest - tempo * (at - l.ankerAt);
         long[] grenzen = ForgeTab.spanne(l.angezeigt);
@@ -149,9 +149,9 @@ public final class ForgeTracker {
     }
 
     /**
-     * Die Restzeit eines Platzes. Zeigt der Tab das Widget, zählt sie vom letzten Anker aus mit dem gemessenen Tempo herunter und bleibt
-     * dabei in der Spanne, die die Anzeige zulässt (bei "56m": zwischen 55m und 56m) - so springt sie bei einem Wechsel nicht; sonst ist es
-     * das gemerkte Ende in Echtzeit.
+     * The remaining time of a slot. If the tab shows the widget, it counts down from the last anchor at the measured pace and stays
+     * within the range the display allows (at "56m": between 55m and 56m) - so it does not jump on a change; otherwise it is
+     * the remembered end in real time.
      */
     private static long restMs(int index, long now) {
         ForgeSlot slot = data().get(index);
@@ -161,8 +161,8 @@ public final class ForgeTracker {
     }
 
     /**
-     * Der Tab zeigt das Widget nicht mehr (anderer Ort): Was zuletzt galt, wird zum Ende in Echtzeit. Das Tempo war das der Anzeige in den Minen
-     * (Farmen verkürzt die Zeit), außerhalb zählt sie in Echtzeit weiter.
+     * The tab no longer shows the widget (different location): what applied last becomes the end in real time. The pace was that of the display in the mines
+     * (farming shortens the time), outside it keeps counting in real time.
      */
     private static void abschliessen() {
         List<ForgeSlot> stored = data();
@@ -186,7 +186,7 @@ public final class ForgeTracker {
         return ModConfig.INSTANCE.mining.forge;
     }
 
-    /** Die sieben Plätze, immer vollzählig - auch bei einer frisch angelegten Config, die load() noch nicht aufgefüllt hat */
+    /** The seven slots, always complete - even with a freshly created config that load() has not filled up yet */
     private static List<ForgeSlot> data() {
         List<ForgeSlot> list = cfg().slotData;
         if (list == null) {
@@ -197,9 +197,9 @@ public final class ForgeTracker {
         return list;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ reading
 
-    /** Die Tab-Liste hat sich geändert: Steht das Forge-Widget darin, werden die Plätze gemerkt */
+    /** The tab list has changed: if the Forge widget is in it, the slots are remembered */
     public static void processTabList(List<String> lines) {
         List<ForgeTab.Slot> slots = ForgeTab.parse(lines);
         if (slots.isEmpty()) {
@@ -210,17 +210,17 @@ public final class ForgeTracker {
     }
 
     /**
-     * Die Tab-Liste hat sich geändert, und das Forge-Widget steht nicht mehr darin (anderer Ort): Das Tempo der Anzeige ist vorbei, was zuletzt
-     * galt, läuft in Echtzeit weiter.
+     * The tab list has changed, and the Forge widget is no longer in it (different location): the pace of the display is over, what applied
+     * last keeps running in real time.
      */
     static void widgetWeg() {
         if (gesehen) abschliessen();
     }
 
     /**
-     * Jeder Tick, an dem die Tab-Liste gelesen wurde und sich NICHT geändert hat: das Widget steht also noch so da wie zuletzt. Ohne das wäre
-     * eine Anzeige, die sich eine halbe Minute nicht ändert (in Ruhe wechselt sie nur jede Minute), von einem verschwundenen Widget nicht zu
-     * unterscheiden. Bleibt das Zeichen aus (Verbindung weg, Spiel hängt), gilt das Widget nach {@link #LEBEND_MS} als weg.
+     * Every tick on which the tab list was read and has NOT changed: so the widget is still there as it was last. Without this,
+     * a display that does not change for half a minute (at rest it only changes every minute) could not be told apart from a widget that has
+     * disappeared. If the signal stops (connection lost, game hangs), the widget counts as gone after {@link #LEBEND_MS}.
      */
     public static void lebenszeichen() {
         lebenszeichen(System.currentTimeMillis());
@@ -230,7 +230,7 @@ public final class ForgeTracker {
         if (gesehen && now - zuletztGesehen <= LEBEND_MS) zuletztGesehen = now;
     }
 
-    /** Die gelesenen Plätze in den Speicher übertragen - getrennt vom Lesen, damit es sich mit eigener Uhr prüfen lässt */
+    /** Transfer the slots that were read into storage - separate from reading, so that it can be tested with its own clock */
     static void processSlots(List<ForgeTab.Slot> slots, long now) {
         if (!sampleLogged) {
             sampleLogged = true;
@@ -239,7 +239,7 @@ public final class ForgeTracker {
             ShokiMod.LOGGER.info("[Forge] tab list shows {} slots: {}", slots.size(), sample);
         }
 
-        // War das Widget zwischendurch weg (anderer Ort), ist das letzte Tempo vorbei: erst die alten Läufe abschließen
+        // If the widget was gone in between (different location), the last pace is over: first close out the old runs
         if (gesehen && now - zuletztGesehen > LEBEND_MS) abschliessen();
         zuletztGesehen = now;
         gesehen = true;
@@ -256,11 +256,11 @@ public final class ForgeTracker {
                 case LOCKED -> set(slot, read.number(), LOCKED, "", 0L);
                 case EMPTY -> set(slot, read.number(), EMPTY, "", 0L);
                 case READY -> {
-                    // Fertig: Hatten wir schon ein Ende für dasselbe Stück, das früher lag, bleibt es; sonst gilt jetzt
+                    // Finished: if we already had an end for the same item that was earlier, it stays; otherwise now applies
                     boolean same = BUSY.equals(slot.state) && slot.item.equals(read.item()) && slot.finishAt > 0L;
                     boolean moved = set(slot, read.number(), BUSY, read.item(), same ? Math.min(slot.finishAt, now) : now);
-                    // Ein Stück, das wir nicht haben laufen sehen, steht fertig in der Tab-Liste: Wer dort steht, sieht es - keine Meldung
-                    // dazu. Lief es dagegen (same), meldet die Warnung das Ende, falls es nicht schon gemeldet ist.
+                    // An item we did not see running is shown as finished in the tab list: whoever stands there sees it - no message
+                    // for it. If it was running, however (same), the warning reports the end, unless it has already been reported.
                     if (!same && (!slot.announced || !slot.warned)) {
                         slot.announced = true;
                         slot.warned = true;
@@ -268,10 +268,10 @@ public final class ForgeTracker {
                     }
                     yield moved;
                 }
-                // Hat das Forge-Fenster dieses Stück schon auf die Sekunde festgelegt, ändert die Tab-Liste das Ende nicht mehr
+                // If the forge window has already pinned this item down to the second, the tab list no longer changes the end
                 case RUNNING -> tabRunning(slot, read, now);
                 case UNKNOWN -> {
-                    // Höchstens fünfzig verschiedene Zeilen merken: Ändert sich eine unverstandene Zeile laufend, wird es sonst unendlich
+                    // Remember at most fifty different lines: if a line that is not understood keeps changing, this would otherwise grow endlessly
                     if (reported.size() < 50 && reported.add(read.raw())) {
                         ShokiMod.LOGGER.warn("[Forge] slot {} not understood: '{}' - please send logs/latest.log", read.number(), read.raw());
                     }
@@ -283,11 +283,11 @@ public final class ForgeTracker {
     }
 
     /**
-     * Ein laufender Platz aus dem Tab. Erstmals gesehen (oder ein neues Stück, oder die Zeit ist gestiegen): die erste Schätzung setzt den
-     * Anker. Wechselt die Anzeige auf einen kleineren Wert, ist die Restzeit in diesem Augenblick genau bekannt (der neue Anker), und aus dem
-     * Abstand zum letzten Wechsel folgt das Tempo. Gleiche Anzeige: nichts zu tun, der Kasten rechnet zwischen den Ankern selbst.
+     * A running slot from the tab. Seen for the first time (or a new item, or the time has gone up): the first estimate sets the
+     * anchor. If the display changes to a smaller value, the remaining time is known exactly at that moment (the new anchor), and the pace follows from the
+     * interval to the last change. Same display: nothing to do, the box calculates by itself between the anchors.
      *
-     * @return ob etwas zu speichern ist
+     * @return whether there is something to save
      */
     private static boolean laeuft(ForgeSlot slot, ForgeTab.Slot read, long now) {
         int index = read.number() - 1;
@@ -314,25 +314,25 @@ public final class ForgeTracker {
         return false;
     }
 
-    // ------------------------------------------------------------------ Das Fenster "The Forge" (genaue Zeit)
+    // ------------------------------------------------------------------ The window "The Forge" (exact time)
 
-    /** Liegt das Ende aus dem Fenster so nah am neuen, bleibt es (die Beschreibung wird laufend neu geschrieben, die Sekunden wackeln) */
+    /** If the end from the window is this close to the new one, it stays (the description is rewritten continuously, the seconds wobble) */
     private static final long WINDOW_SAME_MS = 1_500L;
-    /** Nennt der Tab ein Stück, das um mehr als das länger dauert als das genaue Ende aus dem Fenster, ist es ein neues Stück - das Fenster gilt dann nicht mehr */
+    /** If the tab names an item that takes longer than the exact end from the window by more than this, it is a new item - the window then no longer applies */
     private static final long EXACT_TOLERANCE_MS = 5 * 60_000L;
 
-    /** Was das Fenster zuletzt als Restzeit eines Platzes nannte (-1: nichts): Nennt es beim nächsten Lesen dieselbe, ist die Beschreibung nicht neu geschrieben worden */
+    /** What the window last said was the remaining time of a slot (-1: nothing): if it says the same on the next read, the description has not been rewritten */
     private static final long[] fensterRest = newMinusEins();
 
     /**
-     * Das Forge-Fenster ist gelesen worden (Titel "The Forge", {@link ForgeWindow}). Die Zeit dort steht auf die Sekunde; das Ende ist {@code jetzt + Restzeit} und bleibt
-     * dann so: Die Tab-Liste rundet auf und springt beim Farmen minutenweise, sie ändert ein vom Fenster festgelegtes Ende nicht mehr ({@link #exactHolds}). Ghost-Kills
-     * werden dabei nicht mitgerechnet (Wunsch des Users, 25.11.). Das Fenster gilt überall, wo es aufgeht - auch außerhalb der Dwarven Mines, auch über "/call fred".
+     * The forge window has been read (title "The Forge", {@link ForgeWindow}). The time there is to the second; the end is {@code now + remaining time} and then stays
+     * that way: the tab list rounds up and jumps minute by minute while farming, it no longer changes an end pinned down by the window ({@link #exactHolds}). Ghost kills
+     * are not factored in here (the user's request, 25.11.). The window applies wherever it opens - also outside the Dwarven Mines, also via "/call fred".
      *
-     * Ein leerer Platz im Fenster macht einen belegten zum leeren (abgeholt) - aber nur, wenn das Fenster schon gefüllt ist ({@code populated}), sonst wäre jeder Platz im
-     * Augenblick des Öffnens leer. Ob ein leerer Platz auch gesperrt ist, sagt das Fenster hier nicht; ein nie gesehener oder gesperrter Platz bleibt, wie er ist.
+     * An empty slot in the window turns an occupied one into an empty one (collected) - but only if the window is already filled ({@code populated}), otherwise every slot would be empty at the
+     * moment of opening. Whether an empty slot is also locked is not something the window says here; a slot that was never seen or is locked stays as it is.
      *
-     * @return ob etwas zu speichern ist
+     * @return whether there is something to save
      */
     static boolean processWindow(List<ForgeWindowParser.Entry> entries, boolean populated, long now) {
         if (!populated || entries == null) return false;
@@ -358,15 +358,15 @@ public final class ForgeTracker {
         return changed;
     }
 
-    /** Das Fenster wurde geschlossen: Beim nächsten Öffnen gilt das erste Lesen wieder als frisch */
+    /** The window was closed: on the next opening the first read counts as fresh again */
     static void windowClosed() {
         java.util.Arrays.fill(fensterRest, -1L);
     }
 
-    /** Ein laufender Platz aus dem Fenster: das genaue Ende {@code jetzt + Restzeit} */
+    /** A running slot from the window: the exact end {@code now + remaining time} */
     private static boolean anchorFromWindow(ForgeSlot slot, ForgeWindowParser.Entry e, long now) {
         int index = e.number() - 1;
-        // Dieselbe Restzeit wie beim letzten Lesen: die Beschreibung ist nicht neu geschrieben worden. Das Ende neu zu rechnen liesse es mit jedem Lesen weiterwandern
+        // The same remaining time as on the last read: the description has not been rewritten. Recalculating the end would make it drift further with every read
         if (fensterRest[index] == e.remainingMs() && BUSY.equals(slot.state) && slot.exact) return false;
         fensterRest[index] = e.remainingMs();
         laeufe[index] = null;
@@ -374,7 +374,7 @@ public final class ForgeTracker {
 
         long finishAt = now + e.remainingMs();
         boolean same = BUSY.equals(slot.state) && ForgeWindowParser.sameItem(slot.item, e.item());
-        // Der Name aus der Tab-Liste bleibt, wenn es dasselbe Stück ist: Beide Quellen schreiben ihn vielleicht anders
+        // The name from the tab list stays if it is the same item: the two sources may write it differently
         String name = same ? slot.item : e.item();
         if (same && slot.exact && Math.abs(finishAt - slot.finishAt) <= WINDOW_SAME_MS) return false;
         boolean wasExact = slot.exact;
@@ -386,7 +386,7 @@ public final class ForgeTracker {
         return changed || !wasExact;
     }
 
-    /** Ein fertiger Platz aus dem Fenster: Wer davor steht, sieht es - keine Meldung dazu */
+    /** A finished slot from the window: whoever stands in front of it sees it - no message for it */
     private static boolean readyFromWindow(ForgeSlot slot, ForgeWindowParser.Entry e, long now) {
         int index = e.number() - 1;
         fensterRest[index] = -1L;
@@ -406,7 +406,7 @@ public final class ForgeTracker {
         return changed || !wasExact;
     }
 
-    /** Ein Platz ohne Gegenstand im Fenster: War etwas darin, ist es abgeholt. Sonst bleibt der Platz, wie er ist (leer und gesperrt unterscheidet das Fenster nicht) */
+    /** A slot without an item in the window: if there was something in it, it has been collected. Otherwise the slot stays as it is (the window does not distinguish empty from locked) */
     private static boolean goneFromWindow(ForgeSlot slot, ForgeWindowParser.Entry e) {
         if (!BUSY.equals(slot.state)) return false;
         int index = e.number() - 1;
@@ -417,9 +417,9 @@ public final class ForgeTracker {
     }
 
     /**
-     * Hat das Fenster dieses Stück schon auf die Sekunde festgelegt, und passt das, was der Tab jetzt nennt? Dann bleibt das Ende. Es passt nicht, wenn der Tab ein anderes
-     * Stück nennt oder eine Zeit, die um mehr als fünf Minuten über dem genauen Rest liegt (ein neues Stück, das nicht über das Fenster ging). Eine KUERZERE Zeit im Tab
-     * (das Farmen von Ghosts verkürzt die Anzeige) ändert nichts - Wunsch des Users.
+     * Has the window already pinned this item down to the second, and does what the tab says now match? Then the end stays. It does not match if the tab names a different
+     * item or a time that is more than five minutes above the exact remainder (a new item that did not go through the window). A SHORTER time in the tab
+     * (farming ghosts shortens the display) changes nothing - the user's request.
      */
     private static boolean exactHolds(ForgeSlot slot, ForgeTab.Slot read, long now) {
         if (!slot.exact || !BUSY.equals(slot.state) || !ForgeWindowParser.sameItem(slot.item, read.item())) return false;
@@ -428,8 +428,8 @@ public final class ForgeTracker {
     }
 
     /**
-     * Ein laufender Platz aus dem Tab: Gilt ein genaues Ende aus dem Fenster noch, bleibt es; sonst rechnet {@link #laeuft} aus der Tab-Zeit, und das Ende ist wieder eine
-     * Schätzung (nicht mehr "exact").
+     * A running slot from the tab: if an exact end from the window still applies, it stays; otherwise {@link #laeuft} calculates from the tab time, and the end is an
+     * estimate again (no longer "exact").
      */
     private static boolean tabRunning(ForgeSlot slot, ForgeTab.Slot read, long now) {
         if (exactHolds(slot, read, now)) return holdExact(read.number());
@@ -438,31 +438,31 @@ public final class ForgeTracker {
         return laeuft(slot, read, now) || wasExact;
     }
 
-    /** Der Tab wird für dieses Stück nicht ausgewertet: kein Lauf, keine Gleitrechnung - das genaue Ende läuft in Echtzeit */
+    /** The tab is not evaluated for this item: no run, no gliding calculation - the exact end runs in real time */
     private static boolean holdExact(int number) {
         laeufe[number - 1] = null;
         sichtbar[number - 1] = -1L;
         return false;
     }
 
-    /** Einen Platz setzen. Gibt zurück, ob sich etwas geändert hat - ein Ende, das nur um eine Sekunde abweicht, zählt nicht */
+    /** Set a slot. Returns whether something has changed - an end that differs by only one second does not count */
     private static boolean set(ForgeSlot slot, int number, String state, String item, long finishAt) {
         boolean same = state.equals(slot.state) && item.equals(slot.item) && Math.abs(finishAt - slot.finishAt) <= 1000L;
         if (same) return false;
         boolean wasBusy = BUSY.equals(slot.state);
-        // Ein neues Stück (anderer Gegenstand, vorher nicht belegt, oder ein Ende weit hinter dem alten) darf wieder melden
+        // A new item (different item, not occupied before, or an end far past the old one) may report again
         boolean newPiece = BUSY.equals(state) && (!wasBusy || !item.equals(slot.item) || finishAt > slot.finishAt + NEW_PIECE_MS);
         if (newPiece || !BUSY.equals(state)) {
             slot.warned = false;
             slot.announced = false;
         }
         boolean neu = !state.equals(slot.state) || !item.equals(slot.item);
-        // Ein anderes Stück oder ein leerer Platz: das genaue Ende aus dem Fenster gilt dafür nicht mehr
+        // A different item or an empty slot: the exact end from the window no longer applies to it
         if (neu || !BUSY.equals(state)) slot.exact = false;
         slot.state = state;
         slot.item = item;
         slot.finishAt = finishAt;
-        // Ins Log nur, was neu ist: Bei jedem Wechsel der Anzeige (alle halbe Minute je Platz) würde es sonst volllaufen
+        // Only log what is new: otherwise it would fill up with every change of the display (every half minute per slot)
         if (neu) {
             ShokiMod.LOGGER.info("[Forge] slot {}: {}{}", number, state, BUSY.equals(state)
                     ? " " + item + ", ready at " + java.time.Instant.ofEpochMilli(finishAt) : (wasBusy ? " (was busy)" : ""));
@@ -470,11 +470,11 @@ public final class ForgeTracker {
         return true;
     }
 
-    // ------------------------------------------------------------------ Zeigen
+    // ------------------------------------------------------------------ showing
 
     /**
-     * Die Plätze für den Kasten: Platz 1 bis {@code slots}, gesperrte und noch nie gesehene bleiben weg.
-     * Ein Stück, dessen Ende vorbei ist, steht als fertig da - ob es schon geholt wurde, weiß die Mod erst, wenn die Tab-Liste es wieder zeigt.
+     * The slots for the box: slot 1 to {@code slots}, locked and never-seen ones are left out.
+     * An item whose end has passed is shown as finished - whether it has already been collected, the mod only knows once the tab list shows it again.
      */
     public static List<Row> rows(long now) {
         if (gesehen && !lebendig(now)) abschliessen();
@@ -493,15 +493,15 @@ public final class ForgeTracker {
         return out;
     }
 
-    /** Die Minuten des Fensters "kurz vor Ende", auf 1 bis 5 zurechtgerückt */
+    /** The minutes of the "shortly before the end" window, adjusted to 1 to 5 */
     static long shortlyMillis() {
         return Math.max(1, Math.min(ForgeCategory.MAX_SHORTLY_MINUTES, cfg().shortlyMinutes)) * 60_000L;
     }
 
     /**
-     * Die Plätze, die der Kasten wirklich zeigt. Mit "Only shortly before" nur die belegten, die in den letzten Minuten laufen oder noch
-     * nicht lange fertig sind - sonst alle aus {@link #rows}. Mit "Hud keeps open when done" bleibt ein fertiger Platz, bis die Mod merkt, dass er abgeholt wurde (dann ist er
-     * leer und fällt weg), statt nach {@link #READY_STAYS_MS} zu gehen. Leer heißt: der Kasten bleibt weg.
+     * The slots the box actually shows. With "Only shortly before", only the occupied ones that are in their last minutes or have not been
+     * finished for long - otherwise all from {@link #rows}. With "Hud keeps open when done", a finished slot stays until the mod notices that it was collected (then it is
+     * empty and drops out), instead of leaving after {@link #READY_STAYS_MS}. Empty means: the box stays hidden.
      */
     public static List<Row> panelRows(long now) {
         List<Row> all = rows(now);
@@ -517,25 +517,25 @@ public final class ForgeTracker {
         return out;
     }
 
-    /** Gibt es etwas zu zeigen? Sonst bleibt der Kasten weg - wer die Forge nie benutzt hat, sieht nie einen leeren */
+    /** Is there something to show? Otherwise the box stays hidden - whoever has never used the forge never sees an empty one */
     public static boolean hasRows(long now) {
         return !panelRows(now).isEmpty();
     }
 
-    // ------------------------------------------------------------------ Melden
+    // ------------------------------------------------------------------ reporting
 
-    /** Wie lange vor dem Ende die Vorwarnung kommt, in Millisekunden: 10 Sekunden bis 10 Minuten; 0, wenn die Vorwarnung aus ist */
+    /** How long before the end the advance warning comes, in milliseconds: 10 seconds to 10 minutes; 0 if the advance warning is off */
     static long beforeMillis(ForgeCategory c) {
         if (!c.alertEarly) return 0L;
         return Math.max(ForgeCategory.MIN_ALERT_SECONDS, Math.min(ForgeCategory.MAX_ALERT_SECONDS, c.alertBeforeSeconds)) * 1000L;
     }
 
     /**
-     * Was jetzt zu melden ist, und wird als gemeldet vermerkt: Je Stück kommt höchstens "gleich fertig" (so lange vorher, wie
-     * eingestellt, 10 Sekunden bis 10 Minuten; ohne Vorwarnung entfällt es) und einmal "fertig". Ein Stück, das schon vor dem Fenster {@link #READY_STAYS_MS} fertig war
-     * (Neustart nach langer Pause, Warnung eben erst eingeschaltet), meldet nichts mehr - sonst käme beim Start eine Meldung zu Dingen von gestern.
+     * What has to be reported now, and marks it as reported: per item there is at most one "almost ready" (as long before as
+     * configured, 10 seconds to 10 minutes; omitted without advance warning) and one "ready". An item that was already finished longer than {@link #READY_STAYS_MS} before the window
+     * (restart after a long break, warning only just switched on) reports nothing anymore - otherwise there would be a message about yesterday's things at startup.
      *
-     * Die Meldungen stehen mit im Platz (warned/announced) und überleben so einen Neustart. Wird nur nach Änderungen gespeichert.
+     * The messages are stored with the slot (warned/announced) and so survive a restart. Saving only happens after changes.
      */
     public static List<Meldung> faellige(long now) {
         if (gesehen && !lebendig(now)) abschliessen();
@@ -564,14 +564,14 @@ public final class ForgeTracker {
         return out;
     }
 
-    // ------------------------------------------------------------------ Zustand (/shoki forge)
+    // ------------------------------------------------------------------ state (/shoki forge)
 
     /**
-     * Der Zustand der Forge-Warnung in Zeilen, für {@code /shoki forge}: die Schalter, ob die Warnung gerade geprüft wird, und je Platz, was die Mod weiß - Gegenstand, Restzeit,
-     * ob schon gewarnt und gemeldet wurde, ob das Ende aus dem Forge-Fenster stammt. Gedacht für den Fall "die Warnung kommt nicht": Wer die Zeilen schickt, zeigt, was die Mod in
-     * dem Augenblick sieht (aus, nicht in SkyBlock, schon gemeldet, kein Platz belegt ...), ohne dass man raten muss.
+     * The state of the forge warning in lines, for {@code /shoki forge}: the switches, whether the warning is currently being checked, and per slot what the mod knows - item, remaining time,
+     * whether it has already warned and reported, whether the end comes from the forge window. Meant for the case "the warning does not come": whoever sends the lines shows what the mod
+     * sees at that moment (off, not in SkyBlock, already reported, no slot occupied ...), without anyone having to guess.
      *
-     * @param inSkyblock ob die Mod gerade in SkyBlock ist (die Warnung wird nur dort geprüft)
+     * @param inSkyblock whether the mod is currently in SkyBlock (the warning is only checked there)
      */
     public static List<String> status(long now, boolean inSkyblock) {
         ForgeCategory c = cfg();
@@ -602,9 +602,9 @@ public final class ForgeTracker {
         return out;
     }
 
-    // ------------------------------------------------------------------ Vergessen
+    // ------------------------------------------------------------------ forgetting
 
-    /** Alle gemerkten Plätze löschen - der Knopf "Forget saved times" */
+    /** Delete all remembered slots - the button "Forget saved times" */
     public static void forget() {
         for (ForgeSlot slot : data()) {
             slot.state = "";

@@ -15,17 +15,17 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Misc > Shorten /warp und Replace /warp is: Befehle, die man tippt, werden vor dem Senden durch die richtigen ersetzt.
+ * Misc > Shorten /warp and Replace /warp is: commands you type are replaced by the correct ones before sending.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Shorten /warp" und "Replace /warp is"). Von dort stammt die Regel: Steht ein Befehl ohne alles dahinter
- * in der Liste der Warps ("/wizard"), geht stattdessen "/warp wizard" an den Server; "/warp is" wird zu "/is". Beides nur in SkyBlock, und auf der
- * privaten Insel bleibt "/jerry", was es dort ist. Die Umsetzung ist eigene Arbeit: Java, ein Einsprung in das Senden von Befehlen der Fabric-API
- * ({@code ALLOW_COMMAND}), der den getippten Befehl verwirft und den richtigen schickt.
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Shorten /warp" and "Replace /warp is"). The rule comes from there: if a command with nothing after it is
+ * in the list of warps ("/wizard"), "/warp wizard" is sent to the server instead; "/warp is" becomes "/is". Both only in SkyBlock, and on the
+ * private island "/jerry" stays what it is there. The implementation is own work: Java, a hook into the Fabric API's sending of commands
+ * ({@code ALLOW_COMMAND}) that discards the typed command and sends the correct one.
  *
- * <p>Die Liste der Warps ist die, die SkyHanni führt (96 Namen, von "arachne" bis "workshop"), und "golem" (seit 2.9.9, Wunsch des Users: "/warp golem" zur Golemforge,
- * "Spawn" - bei SkyHanni fehlt er); sie steht fest hier, es wird nichts nachgeladen.
- * Was Hypixel neu dazubringt, fehlt, bis es hier eingetragen ist. SkyHannis Ausnahme für "/barn" im Garten entfällt: Dort gibt es hier keine eigenen
- * Warp-Befehle. Das Vervollständigen mit der Tab-Taste, das SkyHanni dazu anbietet, ist Chat > Tab Complete > Warps (siehe {@link #warps()}).
+ * <p>The list of warps is the one SkyHanni maintains (96 names, from "arachne" to "workshop"), and "golem" (since 2.9.9, user's request: "/warp golem" to the golem forge,
+ * "Spawn" - it is missing in SkyHanni); it is fixed here, nothing is downloaded.
+ * Whatever Hypixel adds is missing until it is entered here. SkyHanni's exception for "/barn" in the Garden is dropped: there are no own
+ * warp commands there here. The completion with the Tab key that SkyHanni offers for this is Chat > Tab Complete > Warps (see {@link #warps()}).
  */
 public final class WarpCommands {
 
@@ -39,7 +39,7 @@ public final class WarpCommands {
             "the_rift", "top", "torrhus", "torrhus_canyon", "tower", "trap", "trapper", "trees", "tunnel", "tunnels", "village", "void",
             "winter", "wiz", "wizard", "wizard_tower", "workshop");
 
-    /** Eigene Kurzformen, die selbst kein Warp-Name sind: "/rest" geht als "/warp restless" (Wunsch des Users, 08.12.) */
+    /** Own short forms that are not a warp name themselves: "/rest" goes as "/warp restless" (user's request, 08 Dec) */
     private static final Map<String, String> SHORT_FORMS = Map.of("rest", "restless");
 
     private WarpCommands() {
@@ -50,10 +50,10 @@ public final class WarpCommands {
     }
 
     /**
-     * Was an die Stelle des getippten Befehls gehen soll, ohne Schrägstrich - oder null, wenn der Befehl bleibt, wie er ist.
+     * What should take the place of the typed command, without the slash - or null if the command stays as it is.
      *
-     * @param command       der getippte Befehl ohne Schrägstrich ("wizard", "warp is")
-     * @param privateIsland ob man auf der privaten Insel ist (dort bleibt "jerry" ein eigener Befehl)
+     * @param command       the typed command without the slash ("wizard", "warp is")
+     * @param privateIsland whether you are on the private island (there "jerry" stays a command of its own)
      */
     static String replacement(String command, boolean shorten, boolean replaceIs, boolean privateIsland) {
         if (command == null) return null;
@@ -68,10 +68,10 @@ public final class WarpCommands {
     }
 
     /**
-     * Was für den getippten Befehl gesendet werden soll, nach den Schaltern und dem Ort - oder null, wenn der Befehl bleibt, wie er ist. Auch der Weg von
-     * Chat > Tab Complete fragt hier, damit {@code /warp is} dort nicht an "Replace /warp is" vorbeigeht.
+     * What should be sent for the typed command, according to the switches and the location - or null if the command stays as it is. The path of
+     * Chat > Tab Complete also asks here, so that {@code /warp is} does not get past "Replace /warp is" there.
      *
-     * @param command der Befehl ohne Schrägstrich
+     * @param command the command without the slash
      */
     public static String rewrite(String command) {
         if (!FeatureGate.warpCommands() || !GameState.Server.isSkyblock()) return null;
@@ -79,12 +79,12 @@ public final class WarpCommands {
         return replacement(command, c.shortenWarp, c.replaceWarpIs, "Private Island".equals(GameState.Server.map));
     }
 
-    /** Die Namen der Warps, alphabetisch - die Vorschläge hinter {@code /warp} (Chat > Tab Complete > Warps) */
+    /** The names of the warps, alphabetically - the suggestions after {@code /warp} (Chat > Tab Complete > Warps) */
     public static List<String> warps() {
         return WARPS.stream().sorted().toList();
     }
 
-    /** Alles, was allein als Befehl zu einem Warp wird, alphabetisch: die Warps und die eigenen Kurzformen - die Vorschläge zum Befehlswort bei "Shorten /warp" */
+    /** Everything that on its own as a command becomes a warp, alphabetically: the warps and the own short forms - the suggestions for the command word with "Shorten /warp" */
     public static List<String> shortNames() {
         return Stream.concat(WARPS.stream(), SHORT_FORMS.keySet().stream()).sorted().toList();
     }
@@ -94,7 +94,7 @@ public final class WarpCommands {
         if (ersatz == null) return true;
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
         if (connection == null) return true;
-        // Der Ersatz geht durch dieselbe Tür wie jeder Befehl; er passt auf keine der beiden Regeln mehr, die Schleife schließt sich also nicht
+        // The replacement goes through the same door as every command; it no longer matches either of the two rules, so the loop does not close
         connection.sendCommand(ersatz);
         return false;
     }

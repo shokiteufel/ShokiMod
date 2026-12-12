@@ -22,23 +22,23 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Liest das Forge-Fenster ("The Forge", {@link ForgeWindowParser}) und schreibt auf, was in Fenstern mit "Forge" im Titel steht.
+ * Reads the forge window ("The Forge", {@link ForgeWindowParser}) and records what is in windows with "Forge" in the title.
  *
- * Wunsch (25.11.): Die Zeit soll aus dem Forge-Fenster kommen statt aus der Tab-Liste, denn dort steht sie auf die Sekunde. Seit 2.7.3 tut sie das: Solange das Fenster
- * offen ist, wird es in jedem Tick gelesen ({@link #readSlots}), und {@link ForgeTracker#processWindow} legt das Ende auf die Sekunde fest. Seit 2.15.2 nicht mehr erst
- * nach einer Sekunde: Wer nach dem Einlegen gleich wieder schloss, dem fehlten die neuen Zeiten. Der
- * Wortlaut stammt aus SkyOcean/SkyblockAPI (siehe {@link ForgeWindowParser}); wie ein FERTIGER Platz aussieht, ist nicht belegt - dafür bleibt das Log: Je
- * Fenstertitel mit "Forge" werden die ersten Öffnungen festgehalten ("[Forge] window ..."), eine Sekunde nach dem Öffnen, wenn der Server die Plätze geliefert hat.
+ * Request (25.11.): the time should come from the forge window instead of the tab list, because there it is to the second. Since 2.7.3 it does: as long as the window
+ * is open, it is read on every tick ({@link #readSlots}), and {@link ForgeTracker#processWindow} pins the end down to the second. Since 2.15.2 no longer only
+ * after one second: whoever closed it again right after inserting was missing the new times. The
+ * wording comes from SkyOcean/SkyblockAPI (see {@link ForgeWindowParser}); what a FINISHED slot looks like is not confirmed - the log remains for that: per
+ * window title with "Forge", the first openings are recorded ("[Forge] window ..."), one second after opening, when the server has delivered the slots.
  *
- * Läuft nur mit eingeschalteter Forge (Mining > Forge > Enabled, von Haus aus aus) und kostet außerhalb solcher Fenster einen Vergleich je Tick.
+ * Only runs with the forge switched on (Mining > Forge > Enabled, off by default) and outside such windows costs one comparison per tick.
  */
 public final class ForgeWindow {
 
-    /** So viele Öffnungen je Fenstertitel kommen ins Log - genug, um laufende, fertige und leere Plätze zu sehen */
+    /** This many openings per window title go into the log - enough to see running, finished and empty slots */
     static final int MAX_OPENINGS_PER_TITLE = 4;
-    /** Und so viele verschiedene Titel höchstens, falls "Forge" in vielen Fenstern steht */
+    /** And at most this many different titles, in case "Forge" appears in many windows */
     static final int MAX_TITLES = 6;
-    /** Ticks zwischen Öffnen und Aufschreiben: der Server liefert die Plätze kurz nach dem Fenster */
+    /** Ticks between opening and recording: the server delivers the slots shortly after the window */
     static final int WAIT_TICKS = 20;
 
     private static final Pattern COLOUR_CODE = Pattern.compile("§.");
@@ -55,8 +55,8 @@ public final class ForgeWindow {
     }
 
     /**
-     * So viele Ticks muss ein Fenster offen sein, bevor ein Platz ohne Gegenstand als leer gilt: Der Server liefert die Plätze kurz nach dem Fenster. Laufende und
-     * fertige Plätze gelten sofort - ein Gegenstand, der da ist, ist da.
+     * A window has to be open for this many ticks before a slot without an item counts as empty: the server delivers the slots shortly after the window. Running and
+     * finished slots count immediately - an item that is there is there.
      */
     static final int EMPTY_AFTER_TICKS = 10;
 
@@ -77,7 +77,7 @@ public final class ForgeWindow {
             closeReading();
             return;
         }
-        // Die Zeit der Plätze kommt aus diesem Fenster (genau, auf die Sekunde) - wo auch immer man es öffnet
+        // The time of the slots comes from this window (exact, to the second) - wherever you open it
         if (ForgeWindowParser.isForgeTitle(title)) readSlots(client, screen);
         else closeReading();
         if (!title.equals(openTitle)) {
@@ -85,17 +85,17 @@ public final class ForgeWindow {
             ticksOpen = 0;
         }
         if (ticksOpen < 0 || ++ticksOpen < WAIT_TICKS) return;
-        ticksOpen = -1;   // einmal je Öffnen
+        ticksOpen = -1;   // once per opening
 
         if (!mayLog(title)) return;
         List<String> lines = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
-            // Der eigene Rucksack unten im Fenster gehört nicht zur Forge
+            // Your own backpack at the bottom of the window does not belong to the forge
             if (slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
             String name = clean(stack.getHoverName().getString());
-            if (name.isEmpty()) continue;   // Füllscheiben haben einen leeren Namen
+            if (name.isEmpty()) continue;   // Filler panes have an empty name
             List<String> lore = new ArrayList<>();
             ItemLore component = stack.get(DataComponents.LORE);
             if (component != null) {
@@ -107,7 +107,7 @@ public final class ForgeWindow {
         for (String line : lines) ShokiMod.LOGGER.info("[Forge] window slot {}", line);
     }
 
-    /** Das Fenster ist zu (oder kein Forge-Fenster mehr): Beim nächsten Öffnen gilt das erste Lesen wieder als frisch */
+    /** The window is closed (or no longer a forge window): on the next opening the first read counts as fresh again */
     private static void closeReading() {
         if (!reading) return;
         reading = false;
@@ -116,9 +116,9 @@ public final class ForgeWindow {
         ForgeTracker.windowClosed();
     }
 
-    /** Die sieben Plätze des Fensters lesen und dem Merker geben ({@link ForgeTracker#processWindow}) */
+    /** Read the seven slots of the window and hand them to the tracker ({@link ForgeTracker#processWindow}) */
     private static void readSlots(Minecraft client, AbstractContainerScreen<?> screen) {
-        // Ein neu geöffnetes Fenster (auch eines, das ein altes ohne Pause ablöst) muss sich erst wieder füllen
+        // A newly opened window (also one that replaces an old one without a pause) has to fill up again first
         if (!reading || screen != readScreen) {
             reading = true;
             readScreen = screen;
@@ -129,7 +129,7 @@ public final class ForgeWindow {
         int filled = 0;
         List<ForgeWindowParser.Entry> entries = new ArrayList<>();
         for (Slot slot : screen.getMenu().slots) {
-            // Der eigene Rucksack unten im Fenster gehört nicht zur Forge
+            // Your own backpack at the bottom of the window does not belong to the forge
             if (slot.container == client.player.getInventory()) continue;
             ItemStack stack = slot.getItem();
             if (!stack.isEmpty()) filled++;
@@ -142,13 +142,13 @@ public final class ForgeWindow {
         ForgeTracker.processWindow(usable(entries, readTicks), ForgeWindowParser.populated(filled), System.currentTimeMillis());
     }
 
-    /** Die Plätze, die nach so vielen Ticks schon gelten: In den ersten {@link #EMPTY_AFTER_TICKS} Ticks fallen die ohne Gegenstand weg */
+    /** The slots that already count after this many ticks: in the first {@link #EMPTY_AFTER_TICKS} ticks those without an item are dropped */
     static List<ForgeWindowParser.Entry> usable(List<ForgeWindowParser.Entry> entries, int ticks) {
         if (ticks > EMPTY_AFTER_TICKS) return entries;
         return entries.stream().filter(e -> e.kind() != ForgeWindowParser.Kind.NONE).toList();
     }
 
-    /** Darf dieses Fenster noch ins Log? Je Titel höchstens {@link #MAX_OPENINGS_PER_TITLE} Mal, und höchstens {@link #MAX_TITLES} Titel */
+    /** May this window still go into the log? At most {@link #MAX_OPENINGS_PER_TITLE} times per title, and at most {@link #MAX_TITLES} titles */
     static boolean mayLog(String title) {
         Integer bisher = openings.get(title);
         if (bisher == null) {
@@ -160,7 +160,7 @@ public final class ForgeWindow {
         return true;
     }
 
-    /** Eine Zeile für das Log: Platz im Fenster, Gegenstand, Name und alle Zeilen darunter, durch " | " getrennt */
+    /** A line for the log: slot in the window, item, name and all lines below it, separated by " | " */
     static String describe(int index, String itemId, int count, String name, List<String> lore) {
         StringBuilder out = new StringBuilder();
         out.append(index).append(": ").append(itemId);
@@ -177,7 +177,7 @@ public final class ForgeWindow {
         return text == null ? "" : COLOUR_CODE.matcher(text).replaceAll("").trim();
     }
 
-    /** Für Tests: das Gedächtnis der Öffnungen leeren */
+    /** For tests: clear the memory of the openings */
     static void reset() {
         openings.clear();
         openTitle = null;

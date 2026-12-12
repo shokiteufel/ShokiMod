@@ -28,55 +28,55 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sack value: liest das Fenster eines Sacks (Fishing Sack, Mining Sack ...) und rechnet aus, was darin liegt - eine Liste der wertvollsten Posten und die Summe; den Kasten
- * links neben dem Fenster zeichnet {@code SackValueHud}.
+ * Sack value: reads the window of a sack (Fishing Sack, Mining Sack ...) and works out what is in it - a list of the most valuable entries and the sum; the box
+ * to the left of the window is drawn by {@code SackValueHud}.
  *
- * <p>Wunsch des Users (28.11.): "wenn man im Sack ist, soll links an der Seite eine Liste stehen mit den Items, die im Sack drin sind, von teuer nach billiger (Top 10), mit
- * einem Knopf, an dem man Insta Sell oder Sell Order einstellt, darunter eine Zeile Total Value - und wenn man über ein Item hovert, soll es im Sack aufleuchten". SkyHanni
- * kennt das als Sack-Anzeige.
+ * <p>The user's wish (28.11.): "when you are in the sack, there should be a list on the left side with the items that are in the sack, from expensive to cheap (top 10), with
+ * a button to set Insta Sell or Sell Order, below it a Total Value line - and when you hover over an item, it should light up in the sack". SkyHanni
+ * knows this as the sack display.
  *
- * <p>Gelesen wird, was im Fenster steht: Jeder Posten im Sack hat in seiner Beschreibung eine Zeile "Stored: 31,441/155.2k" - die erste Zahl ist die Menge, die zweite das
- * Fassungsvermögen. Es gibt keine Liste bestimmter Säcke und keine bestimmter Gegenstände; ein Fenster zählt, wenn sein Titel das Wort "Sack" trägt und mindestens ein
- * Platz eine solche Zeile hat. Die Preise kommen wie bei NPC Shop Values aus {@link ShopPrices} (Basar, sonst die niedrigste BIN): beim Sofortverkauf das, was man jetzt
- * bekommt, bei der Verkaufsorder das, was die Order bringt. Eine Seite des Sacks ist ein eigenes Fenster - die Liste gilt für das, was man gerade sieht.
+ * <p>What is read is what is in the window: every entry in the sack has a line "Stored: 31,441/155.2k" in its description - the first number is the amount, the second the
+ * capacity. There is no list of particular sacks and none of particular items; a window counts if its title contains the word "Sack" and at least one
+ * slot has such a line. The prices come, as in NPC Shop Values, from {@link ShopPrices} (Bazaar, otherwise the lowest BIN): for instant selling what you would
+ * get now, for a sell order what the order brings. One page of the sack is its own window - the list applies to what you are currently seeing.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#sackValue()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze
- * gefüllt sind, danach alle zehn Ticks (die Menge ändert sich, wenn man etwas herausnimmt); gerechnet wird erst, wenn der Kasten gebaut wird, nicht beim Lesen - so gilt ein
- * Wechsel der Preisart sofort.
+ * <p>A feature of its own, not one of the 26.3 transition: only its own switch is asked ({@link FeatureGate#sackValue()}). On opening it is read every tick until the slots
+ * are filled, after that every ten ticks (the amount changes when you take something out); the calculation only happens when the box is built, not when reading - so a
+ * change of price mode takes effect immediately.
  */
 public final class SackValue {
 
     private static final int TICKS_BETWEEN_READS = 10;
     private static final int TICKS_BETWEEN_PRICE_LOADS = 200;
-    /** "Stored: 31,441/155.2k": die erste Zahl ist die Menge im Sack */
+    /** "Stored: 31,441/155.2k": the first number is the amount in the sack */
     private static final Pattern STORED = Pattern.compile("Stored:\\s*([\\d,]+)\\s*/");
-    /** Das Wort "Sack" im Titel - auch "Enchanted Fishing Sack" und "Fishing Sack (Page 1/2)" */
+    /** The word "Sack" in the title - also "Enchanted Fishing Sack" and "Fishing Sack (Page 1/2)" */
     private static final Pattern SACK_WORD = Pattern.compile("\\bSack\\b");
 
-    /** Ein Posten im Sack: Platz im Fenster, Name, Farbcode des Namens, Menge und die Kennungen, unter denen man seinen Preis sucht */
+    /** An entry in the sack: slot in the window, name, colour code of the name, amount and the IDs under which its price is looked up */
     public record Stack(int slot, String name, String colour, long amount, List<String> ids) {
     }
 
-    /** Ein Posten mit Preis: der Preis je Stück und der Wert des ganzen Postens */
+    /** An entry with a price: the price per piece and the value of the whole entry */
     public record Row(Stack stack, double unit, long value) {
     }
 
-    /** Das Ergebnis: die wertvollsten Posten (höchstens so viele, wie gewünscht), die Summe aller bepreisten, wie viele ohne Preis blieben und wie viele Posten etwas enthielten */
+    /** The result: the most valuable entries (at most as many as desired), the sum of all priced ones, how many remained without a price and how many entries contained something */
     public record Result(List<Row> rows, long total, int unpriced, int stored) {
     }
 
-    /** Woher der Preis je Stück kommt - zum Austauschen im Test; 0 oder weniger: kein Preis */
+    /** Where the price per piece comes from - for swapping out in tests; 0 or less: no price */
     @FunctionalInterface
     interface Prices {
         double unit(List<String> ids);
 
-        /** Je Stück im Mittel, wenn man {@code amount} Stück verkauft; ohne eigene Rechnung dasselbe wie für eines */
+        /** Per piece on average when selling {@code amount} pieces; without its own calculation the same as for one */
         default double unit(List<String> ids, long amount) {
             return unit(ids);
         }
     }
 
-    /** Die echten Preise: mit der Menge, denn beim Sofortverkauf reicht der höchste Auftrag nur für seine */
+    /** The real prices: with the amount, because for instant selling the highest order only covers its own */
     static Prices pricesFrom(ShopValue.Prices shop) {
         return new Prices() {
             @Override
@@ -108,23 +108,23 @@ public final class SackValue {
         ClientTickEvents.END_CLIENT_TICK.register(SackValue::tick);
     }
 
-    // ------------------------------------------------------------------ Fragen an den Zustand
+    // ------------------------------------------------------------------ Questions about the state
 
-    /** Ist gerade das Fenster eines Sacks mit mindestens einem Posten offen? */
+    /** Is the window of a sack with at least one entry open right now? */
     public static boolean active() {
         return sack && !stacks.isEmpty();
     }
 
-    /** Die Posten des offenen Sacks, wie sie zuletzt gelesen wurden; leer, solange noch nicht gelesen wurde */
+    /** The entries of the open sack as last read; empty as long as nothing has been read yet */
     public static List<Stack> stacks() {
         return stacks;
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ Calculating
 
     /**
-     * Rein: Ist das der Titel eines Sack-Fensters? Das Wort "Sack" im Titel; "Sack of Sacks" (das Menü, aus dem man einen Sack wählt) ist keines. Ob wirklich Posten
-     * darin liegen, entscheidet erst das Lesen der Plätze.
+     * Pure: is this the title of a sack window? The word "Sack" in the title; "Sack of Sacks" (the menu from which you choose a sack) is not one. Whether there really are
+     * entries in it is only decided by reading the slots.
      */
     static boolean isSackTitle(String title) {
         if (title == null) return false;
@@ -133,7 +133,7 @@ public final class SackValue {
         return SACK_WORD.matcher(trimmed).find();
     }
 
-    /** Rein: Die Menge aus den Zeilen der Beschreibung ("Stored: 31,441/155.2k" -> 31441), oder -1, wenn keine Zeile "Stored:" da ist */
+    /** Pure: the amount from the lines of the description ("Stored: 31,441/155.2k" -> 31441), or -1 if there is no "Stored:" line */
     static long storedOf(List<String> lore) {
         if (lore == null) return -1;
         for (String line : lore) {
@@ -149,9 +149,9 @@ public final class SackValue {
     }
 
     /**
-     * Rein: Die Liste und die Summe. Posten ohne Inhalt (Menge 0) zählen nicht; einer mit Inhalt, aber ohne Preis kommt nicht in die Liste und nicht in die Summe, wird aber
-     * gezählt ({@code unpriced}) - der Kasten sagt es, damit eine zu kleine Summe nicht als die ganze gilt. Sortiert nach dem Wert des Postens, der größte zuerst; bei gleichem
-     * Wert nach dem Namen, damit die Reihenfolge nicht von Bild zu Bild wechselt. Die Liste hat höchstens {@code limit} Zeilen, die Summe zählt alle.
+     * Pure: the list and the sum. Entries without contents (amount 0) do not count; one with contents but without a price does not go into the list or the sum, but is
+     * counted ({@code unpriced}) - the box says so, so that a sum that is too small is not taken as the whole one. Sorted by the value of the entry, the largest first; for equal
+     * value by name, so that the order does not change from frame to frame. The list has at most {@code limit} lines, the sum counts all.
      */
     static Result rank(List<Stack> stacks, Prices prices, int limit) {
         List<Row> priced = new ArrayList<>(stacks.size());
@@ -175,7 +175,7 @@ public final class SackValue {
         return new Result(List.copyOf(priced.subList(0, shown)), total, unpriced, stored);
     }
 
-    /** Die Rechnung zum offenen Sack in der gewählten Preisart, oder null ohne Fenster */
+    /** The calculation for the open sack in the chosen price mode, or null without a window */
     public static Result result() {
         if (!active()) return null;
         ModConfig.SackValueCategory c = ModConfig.INSTANCE.inventory.sacks.sackValue;
@@ -206,7 +206,7 @@ public final class SackValue {
             }
         }
         if (!sack) return;
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
+        // The price lists refresh themselves when they are old; here we only make sure they are requested
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -233,15 +233,15 @@ public final class SackValue {
         sawItems = false;
     }
 
-    // ------------------------------------------------------------------ Aufleuchten
+    // ------------------------------------------------------------------ Highlighting
 
-    /** Die Farbe, in der der Posten aufleuchtet, auf den man in der Liste zeigt: dasselbe Grün wie bei NPC Shop Values, das Feld gleichmäßig gefüllt */
+    /** The colour in which the entry you point at in the list lights up: the same green as in NPC Shop Values, the field filled evenly */
     private static final int HIGHLIGHT = 0xFF55FF55;
 
-    /** Der Platz im Sack, auf dessen Zeile in der Liste der Zeiger gerade liegt, oder -1 */
+    /** The slot in the sack whose line in the list the pointer is currently on, or -1 */
     private static volatile int hoverSlot = -1;
 
-    /** Vom Kasten gesetzt, in jedem Bild: auf welchen Posten die Zeile unter dem Zeiger zeigt (-1: auf keinen) */
+    /** Set by the box, in every frame: which entry the line under the pointer refers to (-1: none) */
     public static void setHoverSlot(int slot) {
         hoverSlot = slot;
     }
@@ -251,9 +251,9 @@ public final class SackValue {
     }
 
     /**
-     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stück im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Posten, auf dessen Zeile man in der Liste
-     * zeigt, bekommt ein gleichmäßig gefülltes Feld dahinter - so findet man ihn im Sack. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur
-     * Plätze des Sacks, nicht die des eigenen Inventars.
+     * Called from the injection in {@code extractSlot}, just before the item in the slot is drawn ({@code SlotBackgroundMixin}): the entry whose line you point at
+     * in the list gets an evenly filled field behind it - that way you find it in the sack. Without a pointer on a line the call costs one number comparison per slot. Only
+     * slots of the sack, not those of your own inventory.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int wanted = hoverSlot;
@@ -261,7 +261,7 @@ public final class SackValue {
         graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, HIGHLIGHT);
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void read(AbstractContainerScreen<?> screen) {
         List<Stack> out = new ArrayList<>();
@@ -274,17 +274,17 @@ public final class SackValue {
             Stack read = stackOf(stack, slot.index);
             if (read != null) out.add(read);
         }
-        // Die Plätze füllen sich erst nach dem Öffnen: noch nichts da, nichts zu lesen
+        // The slots only fill up after opening: nothing there yet, nothing to read
         if (items == 0) return;
         sawItems = true;
         stacks = List.copyOf(out);
-        // Sack overview merkt sich den Inhalt dieses Sacks (dieser Seite) für die Liste im Tooltip von "Sell Sacks Now"
+        // Sack overview remembers the contents of this sack (this page) for the list in the tooltip of "Sell Sacks Now"
         if (sack) SackOverview.update(openTitle, stacks);
-        // Einmal je Fenster ins Log: wie viel gelesen und wie viel davon eine Zeile "Stored:" hatte. Steht dort "0 with a Stored line", passt der Wortlaut nicht
+        // Into the log once per window: how much was read and how much of it had a "Stored:" line. If it says "0 with a Stored line", the wording does not match
         if (!logged) {
             logged = true;
             ShokiMod.LOGGER.info("[SackValue] {}: {} items, {} with a Stored line", openTitle, items, out.size());
-            // Dazu die erste Kennung je Posten, nach der der Preis gesucht wird: Trägt ein Item im Sack die Kennung eines anderen (Whale Bait als COMMON_HOOK), sieht man es hier
+            // Plus the first ID of each entry by which the price is looked up: if an item in the sack carries another item's ID (Whale Bait as COMMON_HOOK), you can see it here
             StringBuilder firstIds = new StringBuilder();
             for (Stack s : out) {
                 if (firstIds.length() > 0) firstIds.append(", ");
@@ -295,13 +295,13 @@ public final class SackValue {
         }
     }
 
-    // ------------------------------------------------------------------ Stück -> Posten
+    // ------------------------------------------------------------------ Item -> entry
 
     /**
-     * Rein: Ein Edelstein im Edelstein-Sack als Posten in Fine, oder null, wenn das Stück keiner der Stufen Rough, Flawed und Fine ist. Die Zeile "Stored:" nennt im Edelstein-Sack die Rough-Gesamtzahl
-     * einer Sorte, und zwar für jeden Filter (None, Rough, Flawed, Fine) dieselbe - nur das Symbol wechselt. Bis 2.9.18 wurde die Zahl bei Filter "Fine" mit dem Fine-Preis mal genommen: 128 Millionen
-     * "Fine Aquamarine" für 4914 Mrd. (Meldung des Users 4.12.). Jetzt zählt der Posten in ganzen Fine, wie Hypixel ihn beim Verkaufen nennt ("20,040x Fine Aquamarine Gemstone"): Menge durch 6.400,
-     * Name und Kennung der Fine-Stufe, Farbe Blau. Weniger als ein Fine ergibt die Menge 0 (der Posten steht dann nicht in der Liste).
+     * Pure: a gemstone in the gemstone sack as an entry in Fine, or null if the item is none of the tiers Rough, Flawed and Fine. In the gemstone sack the "Stored:" line gives the total Rough count
+     * of a type, and the same one for every filter (None, Rough, Flawed, Fine) - only the icon changes. Up to 2.9.18 the number with filter "Fine" was multiplied by the Fine price: 128 million
+     * "Fine Aquamarine" for 4914 billion (the user's report 4.12.). Now the entry counts in whole Fine, as Hypixel names it when selling ("20,040x Fine Aquamarine Gemstone"): amount divided by 6.400,
+     * name and ID of the Fine tier, colour blue. Less than one Fine gives the amount 0 (the entry is then not in the list).
      */
     static Stack fineGem(int slotIndex, String itemId, String name, long storedRough) {
         String fineId = ItemValue.fineGemId(itemId, name);
@@ -309,15 +309,15 @@ public final class SackValue {
         return new Stack(slotIndex, ItemValue.fineGemName(fineId), "§9", ItemValue.fineCountOfRough(storedRough), List.of(fineId));
     }
 
-    /** Der Posten hinter einem Stück im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Zeile "Stored:" hat (Knöpfe, Glasscheiben, Seitenpfeile) */
+    /** The entry behind an item in the window (on the slot with this number), or null if it has no "Stored:" line (buttons, glass panes, page arrows) */
     static Stack stackOf(ItemStack stack, int slotIndex) {
         long amount = storedOf(SkyBlockItems.loreOf(stack));
         if (amount < 0) return null;
         String name = BazaarHelpers.clean(stack.getHoverName().getString());
-        // Im Edelstein-Sack nennt "Stored:" die Rough-Gesamtzahl, welcher Filter auch gewählt ist: Der Posten zählt in ganzen Fine
+        // In the gemstone sack "Stored:" gives the total Rough count, whichever filter is selected: the entry counts in whole Fine
         Stack gem = fineGem(slotIndex, SkyBlockItems.idOf(stack), name, amount);
         if (gem != null) return gem;
-        // Erst die Kennung des Stücks, dann was der Name hergibt: Hat die Kennung keinen Preis, kann es der Name noch haben
+        // First the item's ID, then whatever the name yields: if the ID has no price, the name may still have one
         Set<String> ids = new LinkedHashSet<>();
         String id = SkyBlockItems.idOf(stack);
         if (id != null) ids.addAll(SkyBlockItems.priceCandidates(id));

@@ -27,41 +27,41 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Chest value: liest die Seite einer Enderchest (oder eines Rucksacks), die gerade offen ist, und rechnet aus, was darin liegt - die wertvollsten Gegenstände und die Summe
- * dieser einen Seite; den Kasten links neben dem Fenster zeichnet {@code ChestValueHud}.
+ * Chest value: reads the page of an ender chest (or backpack) that is currently open and works out what is in it - the most valuable items and the total
+ * of this one page; the box to the left of the window is drawn by {@code ChestValueHud}.
  *
- * <p>Wunsch des Users (3.12.): "wenn man eine Enderchest aufhat, soll man die Total Value der Chest sehen, so dass nur die aktive Chest-Seite angezeigt wird, links an der Seite
- * vom Chest-Overlay". SkyHanni kennt das als "Chest Value" (zeigt die Gegenstände des offenen Behälters mit ihrem geschätzten Wert und die Summe; gilt dort auch für die Seiten
- * der Enderchest und der Rucksäcke). Gerechnet wird mit dem Rechner von Estimated Item Value ({@link EivCalculator}): Er kennt auch, was Verzauberungen, Umschmieden, Sterne und
- * Aufwertungen kosten, nicht nur den Preis des Grundgegenstands. Eine Seite ist ein eigenes Fenster - die Summe gilt für das, was man gerade sieht, nicht für alle Seiten.
+ * <p>Request from the user (3.12.): "when you have an ender chest open, you should see the Total Value of the chest, such that only the active chest page is shown, on the left side
+ * of the chest overlay". SkyHanni knows this as "Chest Value" (shows the items of the open container with their estimated value and the total; there it also applies to the pages
+ * of the ender chest and the backpacks). Calculation uses the calculator of Estimated Item Value ({@link EivCalculator}): it also knows what enchantments, reforges, stars and
+ * upgrades cost, not just the price of the base item. A page is a window of its own - the total applies to what you are currently seeing, not to all pages.
  *
- * <p>Welches Fenster zählt: der Titel "Ender Chest (3/9)" und die Rucksäcke ("... Backpack (Slot #3)") - wie bei SkyHanni; es gibt keine Liste bestimmter Gegenstände. Gegenstände,
- * die kein SkyBlock-Item sind (Glasscheiben, Knöpfe), zählen nicht; einer mit Kennung, aber ohne Preis kommt nicht in die Liste und nicht in die Summe, wird aber gezählt - der
- * Kasten sagt es, damit eine zu kleine Summe nicht als die ganze gilt. Gleiche Gegenstände zum gleichen Wert in mehreren Plätzen stehen als eine Zeile mit der Gesamtmenge.
+ * <p>Which window counts: the title "Ender Chest (3/9)" and the backpacks ("... Backpack (Slot #3)") - as in SkyHanni; there is no list of particular items. Items
+ * that are not SkyBlock items (glass panes, buttons) do not count; one with an ID but without a price is neither in the list nor in the total, but is counted - the
+ * box says so, so that a total that is too small is not taken as the whole. Identical items of the same value in several slots appear as one line with the combined amount.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#chestValue()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze
- * gefüllt sind, danach alle zehn Ticks; den Wert eines Stücks rechnet der Rechner nur neu, wenn im Platz ein anderes Stück liegt oder die Preise alt sind (zehn Sekunden, ohne
- * Preis zwei) - so kostet ein Lesen bei gleichem Inhalt kaum etwas.
+ * <p>A feature of its own, not one of the 26.3 transition: only its own switch is checked ({@link FeatureGate#chestValue()}). On opening, reading happens every tick until the slots
+ * are filled, after that every ten ticks; the calculator only recalculates an item's value when a different item is in the slot or the prices are old (ten seconds, without
+ * a price two) - so reading with unchanged contents costs hardly anything.
  */
 public final class ChestValue {
 
     private static final int TICKS_BETWEEN_READS = 10;
     private static final int TICKS_BETWEEN_PRICE_LOADS = 200;
-    /** So lange gilt der gerechnete Wert eines Stücks; ohne Preis kürzer, denn dann fehlen vielleicht nur die Listen, die gerade laden */
+    /** How long the calculated value of an item is valid; shorter without a price, because then perhaps only the lists that are still loading are missing */
     private static final long PRICED_MILLIS = 10_000L;
     private static final long UNPRICED_MILLIS = 2_000L;
-    /** Mehr Plätze hat kein Behälter-Fenster; was darüber liegt, wird nicht gelesen */
+    /** No container window has more slots; anything beyond is not read */
     private static final int MAX_SLOTS = 128;
     /**
-     * "Ender Chest (3/9)" - und "Ender Chest ✦ (3/9)": Hypixel setzt bei manchen Spielern ein Zeichen vor die Klammer (so liest es Skysofts Lager-Übersicht, {@code enderChestTitlePattern}).
-     * Bis 2.9.9 verlangte die Mod "Ender Chest (" ohne etwas dazwischen und erkannte solche Seiten nie. Wie bei Skyblocker ({@code BackpackPreview}) darf zwischen dem Namen und der
-     * Klammer etwas stehen, die Groß- und Kleinschreibung gilt nicht.
+     * "Ender Chest (3/9)" - and "Ender Chest ✦ (3/9)": Hypixel puts a symbol before the bracket for some players (this is how Skysoft's storage overview reads it, {@code enderChestTitlePattern}).
+     * Up to 2.9.9 the mod required "Ender Chest (" with nothing in between and never recognised such pages. As in Skyblocker ({@code BackpackPreview}), something may stand
+     * between the name and the bracket, and case does not matter.
      */
     private static final Pattern ENDER_TITLE = Pattern.compile("^Ender Chest.*\\(\\d+/\\d+\\)", Pattern.CASE_INSENSITIVE);
-    /** "Greater Backpack (Slot #3)" und "Greater Backpack ✦ (Slot #3)" */
+    /** "Greater Backpack (Slot #3)" and "Greater Backpack ✦ (Slot #3)" */
     private static final Pattern BACKPACK_TITLE = Pattern.compile("Backpack.*\\(Slot #\\d+\\)", Pattern.CASE_INSENSITIVE);
 
-    /** Ein Gegenstand in einem Platz: Name, Farbcode des Namens, Menge und Wert je Stück (0 oder weniger: kein Preis) */
+    /** An item in a slot: name, colour code of the name, amount and value per unit (0 or less: no price) */
     record Item(int slot, String name, String colour, long amount, double unit) {
     }
 
@@ -87,24 +87,24 @@ public final class ChestValue {
         ClientTickEvents.END_CLIENT_TICK.register(ChestValue::tick);
     }
 
-    // ------------------------------------------------------------------ Fragen an den Zustand
+    // ------------------------------------------------------------------ Questions about the state
 
-    /** Ist gerade die Seite einer Enderchest oder eines Rucksacks mit mindestens einem Gegenstand offen? */
+    /** Is the page of an ender chest or backpack with at least one item open right now? */
     public static boolean active() {
         return storage && !items.isEmpty();
     }
 
-    /** Der Titel der offenen Seite ("Ender Chest (3/9)"); leer ohne Fenster */
+    /** The title of the open page ("Ender Chest (3/9)"); empty without a window */
     public static String pageTitle() {
         return pageTitle;
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ Calculating
 
     /**
-     * Rein: Ist das der Titel einer Seite der Enderchest oder eines Rucksacks? Die Enderchest heißt "Ender Chest (3/9)", ein Rucksack "... Backpack (Slot #3)" - die Muster von
-     * Skyblocker ({@code BackpackPreview.getStorageIndexFromTitle}); SkyHanni prüft dasselbe etwas enger. Das Fenster "Storage" mit allen Seiten zur Auswahl und "Ender Chest" ohne
-     * Klammer sind keine Seite.
+     * Pure: Is this the title of a page of the ender chest or of a backpack? The ender chest is called "Ender Chest (3/9)", a backpack "... Backpack (Slot #3)" - the patterns of
+     * Skyblocker ({@code BackpackPreview.getStorageIndexFromTitle}); SkyHanni checks the same a bit more narrowly. The "Storage" window with all pages to choose from and "Ender Chest" without
+     * a bracket are not pages.
      */
     static boolean isStorageTitle(String title) {
         if (title == null) return false;
@@ -112,7 +112,7 @@ public final class ChestValue {
         return ENDER_TITLE.matcher(trimmed).find() || BACKPACK_TITLE.matcher(trimmed).find();
     }
 
-    /** Rein: Könnte dieser Titel zu einem Lager gehören, auch wenn er keine Seite ist? Dann steht beim Öffnen eine Zeile im Log, damit man sieht, wie das Spiel ihn schreibt */
+    /** Pure: Could this title belong to a storage even if it is not a page? Then a line is written to the log on opening, so that you can see how the game writes it */
     static boolean looksLikeStorage(String title) {
         if (title == null) return false;
         String lower = title.toLowerCase(Locale.ROOT);
@@ -120,9 +120,9 @@ public final class ChestValue {
     }
 
     /**
-     * Rein: Die Liste und die Summe. Gleiche Gegenstände (derselbe Name zum selben Wert) in mehreren Plätzen werden zu einer Zeile mit der Gesamtmenge. Ohne Preis: nicht in der
-     * Liste und nicht in der Summe, aber gezählt ({@code unpriced}). Sortiert nach dem Wert der Zeile, der größte zuerst, bei gleichem Wert nach dem Namen; die Liste hat höchstens
-     * {@code limit} Zeilen, die Summe zählt alle.
+     * Pure: The list and the total. Identical items (the same name at the same value) in several slots become one line with the combined amount. Without a price: not in the
+     * list and not in the total, but counted ({@code unpriced}). Sorted by the value of the line, the largest first, for equal value by name; the list has at most
+     * {@code limit} lines, the total counts all.
      */
     static SackValue.Result rank(List<Item> items, int limit) {
         Map<String, Item> grouped = new LinkedHashMap<>();
@@ -148,7 +148,7 @@ public final class ChestValue {
         return new SackValue.Result(List.copyOf(priced.subList(0, shown)), total, unpriced, grouped.size());
     }
 
-    /** Die Rechnung zur offenen Seite, oder null ohne Fenster */
+    /** The calculation for the open page, or null without a window */
     public static SackValue.Result result() {
         if (!active()) return null;
         return rank(items, ModConfig.INSTANCE.inventory.sacks.chestValue.entries);
@@ -168,7 +168,7 @@ public final class ChestValue {
             openTitle = title;
             storage = isStorageTitle(title);
             pageTitle = storage ? title : "";
-            // Ein Fenster, das nach Lager aussieht, aber keine Seite ist: einmal ins Log mit dem Titel und der Klasse des Fensters (Fremdfenster wie die Übersicht von Skyblocker heißen anders)
+            // A window that looks like storage but is not a page: once into the log with the title and the window's class (third-party windows such as Skyblocker's overview are named differently)
             if (!storage && looksLikeStorage(title)) {
                 ShokiMod.LOGGER.info("[ChestValue] no storage page: \"{}\" ({}) - a page is titled like \"Ender Chest (3/9)\" or \"... Backpack (Slot #3)\"", title, screen.getClass().getName());
             }
@@ -183,7 +183,7 @@ public final class ChestValue {
             }
         }
         if (!storage) return;
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
+        // The price lists refresh themselves when they are old; here we only make sure that they are requested
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -211,7 +211,7 @@ public final class ChestValue {
         Arrays.fill(cachedStack, null);
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void read(AbstractContainerScreen<?> screen) {
         EivCalculator calculator = new EivCalculator(EivLive.INSTANCE, EstimatedItemValue.options(ModConfig.INSTANCE.inventory.itemValue));
@@ -226,18 +226,18 @@ public final class ChestValue {
             Item item = itemOf(calculator, stack, slot.index, now);
             if (item != null) out.add(item);
         }
-        // Die Plätze füllen sich erst nach dem Öffnen: noch nichts da, nichts zu lesen
+        // The slots only fill after opening: nothing there yet, nothing to read
         if (seen == 0) return;
         sawItems = true;
         items = List.copyOf(out);
-        // Einmal je Fenster ins Log: wie viel gelesen und wie viel davon ein SkyBlock-Gegenstand war. Steht dort "0 items", passt die Kennung nicht
+        // Once per window into the log: how much was read and how much of it was a SkyBlock item. If it says "0 items", the ID does not match
         if (!logged) {
             logged = true;
             ShokiMod.LOGGER.info("[ChestValue] {}: {} slots with an item, {} of them with an item id", openTitle, seen, out.size());
         }
     }
 
-    /** Der Gegenstand hinter einem Stück im Platz, oder null, wenn es kein SkyBlock-Gegenstand ist; der Wert wird nur neu gerechnet, wenn er nicht mehr gilt */
+    /** The item behind a stack in the slot, or null if it is not a SkyBlock item; the value is only recalculated when it is no longer valid */
     private static Item itemOf(EivCalculator calculator, ItemStack stack, int slotIndex, long now) {
         EivCalculator.Subject subject = EivLive.subjectOf(stack);
         if (subject == null) return null;
@@ -262,7 +262,7 @@ public final class ChestValue {
         try {
             return calculator.calculate(subject).total();
         } catch (RuntimeException e) {
-            // Ein Gegenstand mit seltsamen Daten darf das Lesen der Seite nicht brechen: er zählt dann als ohne Preis
+            // An item with strange data must not break reading the page: it then counts as without a price
             return 0.0;
         }
     }

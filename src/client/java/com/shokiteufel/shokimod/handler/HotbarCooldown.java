@@ -21,59 +21,59 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Abklingzeit einer Fähigkeit auf ihrem Platz der Schnellzugriffsleiste, als Zahl, die herunterläuft (Misc > Hotbar cooldowns).
+ * The cooldown of an ability on its hotbar slot, as a number counting down (Misc > Hotbar cooldowns).
  *
- * Die Idee ist SkyHannis ("Item Ability Cooldown", LGPL-2.1): Auf dem Platz des Items steht, wie lange die Fähigkeit noch nicht wieder geht.
- * Dort kommt der Wurf aus einer Tabelle von Klängen und festen Zeiten je Item. Hier ist es anders gelöst, ohne Tabelle: Wer eine Fähigkeit mit
- * Mana nutzt, sieht in der Aktionsleiste "-90 Mana (Cells Alignment)" - das ist der Name der Fähigkeit. Die Zeit steht in der Beschreibung des
- * Items ("Ability: Cells Alignment  RIGHT CLICK" ... "Cooldown: 10s"). Beides zusammen genügt für jedes Item, auch für neue, und für zwei
- * Fähigkeiten eines Items (Gyrokinetic Wand: links und rechts), ohne dass jemand eine Liste pflegt.
+ * The idea is SkyHanni's ("Item Ability Cooldown", LGPL-2.1): the item's slot shows how long it will be until the ability works again.
+ * There the cast comes from a table of sounds and fixed times per item. Here it is solved differently, without a table: whoever uses an ability that costs
+ * mana sees "-90 Mana (Cells Alignment)" in the action bar - that is the name of the ability. The time is in the item's
+ * description ("Ability: Cells Alignment  RIGHT CLICK" ... "Cooldown: 10s"). The two together are enough for every item, new ones included, and for two
+ * abilities of one item (Gyrokinetic Wand: left and right), without anyone maintaining a list.
  *
- * Grenzen: Fähigkeiten ohne Mana-Kosten stehen nicht in der Aktionsleiste und bleiben ohne Zahl; die Zeit ist die der Beschreibung (eine
- * Verkürzung durch die Klasse Mage im Dungeon oder durch Ausrüstung steht dort nicht und wird nicht eingerechnet); nur Items in der
- * Schnellzugriffsleiste bekommen eine Zahl.
+ * Limits: abilities without a mana cost do not appear in the action bar and get no number; the time is that of the description (a
+ * reduction from the Mage class in the dungeon or from equipment is not stated there and is not factored in); only items in the
+ * hotbar get a number.
  *
- * Die Zahl: ab zwei Sekunden ganze Sekunden (aufgerundet), darunter mit einer Stelle nach dem Punkt ("1.3").
+ * The number: from two seconds on whole seconds (rounded up), below that with one decimal place ("1.3").
  */
 public final class HotbarCooldown {
 
-    /** Unter dieser Restzeit steht die Zahl mit einer Stelle nach dem Punkt (Wunsch des Users: "unter 2 Sek") */
+    /** Below this remaining time the number is shown with one decimal place (the user's request: "under 2 sec") */
     static final long DECIMAL_BELOW_MS = 2_000L;
-    /** Unter dieser Restzeit wird die Zahl rot (wie bei SkyHanni) */
+    /** Below this remaining time the number turns red (as in SkyHanni) */
     static final long RED_BELOW_MS = 600L;
 
-    /** Die Aktionsleiste ohne Farbcodes: "... -24 Mana (Instant Transmission) ..." - der Name der Fähigkeit steht in Klammern */
+    /** The action bar without color codes: "... -24 Mana (Instant Transmission) ..." - the name of the ability is in parentheses */
     private static final Pattern ABILITY_USE = Pattern.compile("-[\\d,]+ Mana \\((.+?)\\)");
-    /** "Ability: Cells Alignment  RIGHT CLICK" - der Name ohne die Klick-Angabe dahinter (auch "Item Ability:" in älteren Beschreibungen) */
+    /** "Ability: Cells Alignment  RIGHT CLICK" - the name without the click indication after it (also "Item Ability:" in older descriptions) */
     private static final Pattern ABILITY_LINE = Pattern.compile(
             "^(?:Item )?Ability: (.+?)(?:\\s+(?:SNEAK|RIGHT|LEFT|CLICK)(?:\\s+(?:SNEAK|RIGHT|LEFT|CLICK))*)?\\s*$");
     private static final Pattern COOLDOWN_LINE = Pattern.compile("^Cooldown: (.+)$");
     private static final Pattern DURATION_PART = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*([hms])");
 
-    /** Eine Fähigkeit eines Items, wie die Beschreibung sie nennt: Name und Abklingzeit (Millisekunden, größer als null) */
+    /** An ability of an item as the description names it: name and cooldown (milliseconds, greater than zero) */
     public record Ability(String name, long cooldownMs) {
     }
 
-    /** Eine Zeile der Anzeige: der Text und ob er rot ist */
+    /** A line of the display: the text and whether it is red */
     public record Line(String text, boolean red) {
     }
 
     private record Timer(String itemKey, String ability, long endMs) {
     }
 
-    /** Eine fertige Zeile für das Bild: Text, rot oder nicht, und seine Breite - im Tick gerechnet, das Bild liest sie nur */
+    /** A finished line for the frame: text, red or not, and its width - computed in the tick, the frame only reads it */
     public record Row(String text, boolean red, int width) {
     }
 
-    /** Die Zeilen eines Platzes der Leiste (0 bis 8) */
+    /** The lines of a hotbar slot (0 to 8) */
     public record Shown(int slot, List<Row> rows) {
     }
 
-    /** Je Item und Fähigkeit ein Zähler, in der Reihenfolge, in der sie anfingen */
+    /** One counter per item and ability, in the order in which they started */
     private static final Map<String, Timer> TIMERS = new LinkedHashMap<>();
-    /** Die Fähigkeit aus der letzten Aktionsleiste: Dieselbe Zeile steht mehrere Sekunden da und soll nur einmal zählen */
+    /** The ability from the last action bar: the same line stays for several seconds and should only count once */
     private static String lastAbility = "";
-    /** Was das Bild zeigt: im Tick neu gebaut (alle 50 ms genügen für Zehntel), vom Bild nur gelesen */
+    /** What the frame shows: rebuilt in the tick (every 50 ms is enough for tenths), only read by the frame */
     private static volatile List<Shown> shown = List.of();
 
     private HotbarCooldown() {
@@ -83,14 +83,14 @@ public final class HotbarCooldown {
         ClientTickEvents.END_CLIENT_TICK.register(HotbarCooldown::tick);
     }
 
-    /** Der Stand für das Bild: leer, solange kein Zähler läuft */
+    /** The state for the frame: empty while no counter is running */
     public static List<Shown> shown() {
         return shown;
     }
 
     private static void tick(Minecraft client) {
         if (client.player == null || !FeatureGate.hotbarCooldown()) {
-            // Aus oder nicht im Spiel: nichts bleibt stehen, das später wie frisch aussähe
+            // Off or not in the game: nothing remains that would later look fresh
             clear();
             return;
         }
@@ -112,7 +112,7 @@ public final class HotbarCooldown {
         shown = next == null ? List.of() : List.copyOf(next);
     }
 
-    /** Die Aktionsleiste (ohne Farbcodes): Wurde eine Fähigkeit mit Mana genutzt, beginnt ihr Zähler. Läuft nur mit der Funktion an, in SkyBlock */
+    /** The action bar (without color codes): if an ability was used with mana, its counter starts. Only runs with the feature on, in SkyBlock */
     public static void onActionBar(String plain) {
         if (!FeatureGate.hotbarCooldown() || !GameState.Server.isSkyblock()) return;
         String name = abilityFromActionBar(plain);
@@ -129,13 +129,13 @@ public final class HotbarCooldown {
         start(client.player.getInventory(), name, System.currentTimeMillis());
     }
 
-    /** Welches Item der Leiste hat die Fähigkeit? Das gehaltene zuerst, sonst das erste - und mit seiner Zeit beginnt der Zähler */
+    /** Which item in the hotbar has the ability? The held one first, otherwise the first - and the counter starts with its time */
     private static void start(Inventory inventory, String ability, long now) {
         int selected = inventory.getSelectedSlot();
         int slot = -1;
         long cooldown = 0L;
         for (int i = 0; i < 9; i++) {
-            int index = (selected + i) % 9;   // vom gehaltenen Platz an: das gehaltene Item gewinnt gegen ein zweites gleicher Art
+            int index = (selected + i) % 9;   // starting from the held slot: the held item wins over a second one of the same kind
             ItemStack stack = inventory.getItem(index);
             if (stack.isEmpty()) continue;
             long ms = cooldownOf(SkyBlockItems.loreOf(stack), ability);
@@ -145,11 +145,11 @@ public final class HotbarCooldown {
                 break;
             }
         }
-        if (slot < 0) return;   // keine Fähigkeit eines Items der Leiste (Rüstung, Pet, Zauber ...)
+        if (slot < 0) return;   // not an ability of a hotbar item (armor, pet, spell ...)
         startTimer(itemKey(inventory.getItem(slot)), ability, cooldown, now);
     }
 
-    // ------------------------------------------------------------------ Zähler (ohne Spielklassen, damit sie sich prüfen lassen)
+    // ------------------------------------------------------------------ counters (without game classes, so that they can be tested)
 
     static void startTimer(String itemKey, String ability, long cooldownMs, long now) {
         if (itemKey == null || ability == null || cooldownMs <= 0L) return;
@@ -158,7 +158,7 @@ public final class HotbarCooldown {
         }
     }
 
-    /** Die Zeilen für ein Item: je Fähigkeit mit laufender Zeit eine, mit dem Rest zu {@code now}. Abgelaufene Zähler gehen dabei weg */
+    /** The lines for an item: one per ability with a running time, with the remainder at {@code now}. Expired counters are removed in the process */
     public static List<Line> linesFor(String itemKey, long now) {
         if (itemKey == null) return List.of();
         synchronized (TIMERS) {
@@ -175,7 +175,7 @@ public final class HotbarCooldown {
         }
     }
 
-    /** Läuft überhaupt ein Zähler? Der billige Blick, bevor die Leiste angesehen wird */
+    /** Is any counter running at all? The cheap look before the hotbar is examined */
     public static boolean anyRunning() {
         synchronized (TIMERS) {
             return !TIMERS.isEmpty();
@@ -191,9 +191,9 @@ public final class HotbarCooldown {
         }
     }
 
-    // ------------------------------------------------------------------ Lesen und Schreiben
+    // ------------------------------------------------------------------ reading and writing
 
-    /** Der Name der Fähigkeit aus der Aktionsleiste ohne Farbcodes, oder null wenn dort keine mit Mana genutzt wurde */
+    /** The name of the ability from the action bar without color codes, or null if none was used with mana there */
     static String abilityFromActionBar(String plain) {
         if (plain == null || plain.indexOf("Mana (") < 0) return null;
         Matcher m = ABILITY_USE.matcher(plain);
@@ -202,7 +202,7 @@ public final class HotbarCooldown {
         return name.isEmpty() ? null : name;
     }
 
-    /** Die Fähigkeiten einer Beschreibung (Zeilen ohne Farbcodes), je mit Abklingzeit; eine ohne "Cooldown:" fehlt */
+    /** The abilities of a description (lines without color codes), each with cooldown; one without "Cooldown:" is missing */
     static List<Ability> abilitiesOf(List<String> lore) {
         List<Ability> out = new ArrayList<>(2);
         String current = null;
@@ -224,7 +224,7 @@ public final class HotbarCooldown {
         return out;
     }
 
-    /** Die Abklingzeit der Fähigkeit mit diesem Namen in der Beschreibung, oder 0, wenn das Item sie nicht hat */
+    /** The cooldown of the ability with this name in the description, or 0 if the item does not have it */
     static long cooldownOf(List<String> lore, String ability) {
         if (lore.isEmpty()) return 0L;
         for (Ability a : abilitiesOf(lore)) {
@@ -233,7 +233,7 @@ public final class HotbarCooldown {
         return 0L;
     }
 
-    /** "10s", "1m 30s", "1.5s", "2h": die Summe in Millisekunden, oder -1 wenn keine Zeit darin steht */
+    /** "10s", "1m 30s", "1.5s", "2h": the sum in milliseconds, or -1 if there is no time in it */
     static long parseDuration(String text) {
         if (text == null) return -1L;
         Matcher m = DURATION_PART.matcher(text);
@@ -252,8 +252,8 @@ public final class HotbarCooldown {
     }
 
     /**
-     * Die Zahl für die Restzeit: ab zwei Sekunden ganze Sekunden (aufgerundet: 2,4 s stehen als "3"), darunter mit einer Stelle nach dem
-     * Punkt, ebenfalls aufgerundet ("1.3" heißt: höchstens 1,3 s). Eine Zeit bis null steht als "0.1", nie als "0.0".
+     * The number for the remaining time: from two seconds on whole seconds (rounded up: 2.4 s shows as "3"), below that with one decimal
+     * place, also rounded up ("1.3" means: at most 1.3 s). A time down to zero shows as "0.1", never as "0.0".
      */
     static String format(long restMs) {
         if (restMs >= DECIMAL_BELOW_MS) return Long.toString((restMs + 999L) / 1000L);
@@ -261,7 +261,7 @@ public final class HotbarCooldown {
         return String.format(Locale.ROOT, "%d.%d", tenths / 10L, tenths % 10L);
     }
 
-    /** Woran ein Item erkannt wird: seine eigene Nummer (zwei gleiche Stäbe sind zwei Items), sonst die Kennung, sonst der Name */
+    /** How an item is recognized: its own number (two identical staffs are two items), otherwise the ID, otherwise the name */
     public static String itemKey(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return null;
         String uuid = SkyBlockItems.uuidOf(stack.get(DataComponents.CUSTOM_DATA));

@@ -26,18 +26,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * NPC Shop Values: liest das Fenster eines Händlers (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop, Junker Joel, Grand Bakery, Bits Shop) und rechnet je Währung die Liste aus
- * ({@link ShopValue}); den Kasten daneben zeichnet {@code ShopValueHud}.
+ * NPC Shop Values: reads the window of a merchant (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop, Junker Joel, Grand Bakery, Bits Shop) and works out the list per currency
+ * ({@link ShopValue}); the box next to it is drawn by {@code ShopValueHud}.
  *
- * Eigene Funktion, keine der 26.3-Umstellung: gefragt wird nur der eigene Schalter ({@link FeatureGate#shopValue()}). Gelesen wird beim Öffnen jeden Tick, bis die Plätze
- * gefüllt sind, danach alle zehn Ticks - die Preise bewegen sich langsam, die Beschreibungen gar nicht. Eine Seite des Fensters ist ein eigenes Fenster: "(1/2)" und
- * "(2/2)" werden je einzeln gerechnet, die Liste gilt für das, was man gerade sieht.
+ * A feature of its own, not one of the 26.3 transition: only its own switch is asked ({@link FeatureGate#shopValue()}). On opening it is read every tick until the slots
+ * are filled, after that every ten ticks - the prices move slowly, the descriptions not at all. One page of the window is its own window: "(1/2)" and
+ * "(2/2)" are each calculated separately, the list applies to what you are currently seeing.
  */
 public final class ShopValues {
 
     private static final int TICKS_BETWEEN_READS = 10;
     private static final int TICKS_BETWEEN_PRICE_LOADS = 200;
-    /** "Enchanted Seeds x16": die Menge steht manchmal im Namen */
+    /** "Enchanted Seeds x16": the amount is sometimes in the name */
     private static final Pattern NAME_AMOUNT = Pattern.compile("^(.+?)\\s+x(\\d[\\d,]*)$");
 
     private static Object openScreen = null;
@@ -57,14 +57,14 @@ public final class ShopValues {
         ClientTickEvents.END_CLIENT_TICK.register(ShopValues::tick);
     }
 
-    // ------------------------------------------------------------------ Fragen an den Zustand
+    // ------------------------------------------------------------------ Questions about the state
 
-    /** Ist gerade das Fenster eines Händlers mit einer Liste offen? */
+    /** Is the window of a merchant with a list open right now? */
     public static boolean active() {
         return shop != null;
     }
 
-    /** Die Listen zum offenen Fenster, eine je Währung; leer, solange noch nicht gelesen wurde */
+    /** The lists for the open window, one per currency; empty as long as nothing has been read yet */
     public static List<ShopValue.Section> sections() {
         return sections;
     }
@@ -92,7 +92,7 @@ public final class ShopValues {
             }
         }
         if (shop == null) return;
-        // Die Preislisten holen sich selbst nach, wenn sie alt sind; hier wird nur dafür gesorgt, dass sie angefragt werden
+        // The price lists refresh themselves when they are old; here we only make sure they are requested
         if (++priceTicks >= TICKS_BETWEEN_PRICE_LOADS) {
             priceTicks = 0;
             ItemValue.prefetch();
@@ -119,15 +119,15 @@ public final class ShopValues {
         sawItems = false;
     }
 
-    // ------------------------------------------------------------------ Aufleuchten
+    // ------------------------------------------------------------------ Highlighting
 
-    /** Die Farbe, in der das Stück aufleuchtet, auf das man in der Liste zeigt: dasselbe Grün wie beim Order helper, das Feld gleichmäßig gefüllt */
+    /** The colour in which the item you point at in the list lights up: the same green as in the Order helper, the field filled evenly */
     private static final int HIGHLIGHT = 0xFF55FF55;
 
-    /** Der Platz im Fenster, auf dessen Zeile in der Liste der Zeiger gerade liegt, oder -1 */
+    /** The slot in the window whose line in the list the pointer is currently on, or -1 */
     private static volatile int hoverSlot = -1;
 
-    /** Vom Kasten gesetzt, in jedem Bild: auf welches Stück die Zeile unter dem Zeiger zeigt (-1: auf keines) */
+    /** Set by the box, in every frame: which item the line under the pointer refers to (-1: none) */
     public static void setHoverSlot(int slot) {
         hoverSlot = slot;
     }
@@ -137,9 +137,9 @@ public final class ShopValues {
     }
 
     /**
-     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stück im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Das Stück, auf dessen Zeile man in der
-     * Liste zeigt, bekommt ein gleichmäßig gefülltes Feld dahinter. Ohne Zeiger auf einer Zeile kostet der Aufruf je Platz einen Zahlenvergleich. Nur Plätze des Fensters
-     * des Händlers, nicht die des eigenen Inventars.
+     * Called from the injection in {@code extractSlot}, just before the item in the slot is drawn ({@code SlotBackgroundMixin}): the item whose line you point at in the
+     * list gets an evenly filled field behind it. Without a pointer on a line the call costs one number comparison per slot. Only slots of the merchant's
+     * window, not those of your own inventory.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         int wanted = hoverSlot;
@@ -147,7 +147,7 @@ public final class ShopValues {
         graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, HIGHLIGHT);
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void read(AbstractContainerScreen<?> screen) {
         List<ShopValue.Offer> offers = new ArrayList<>();
@@ -160,7 +160,7 @@ public final class ShopValues {
             ShopValue.Offer offer = offerOf(stack, slot.index);
             if (offer != null) offers.add(offer);
         }
-        // Die Plätze füllen sich erst nach dem Öffnen: noch nichts da, nichts zu rechnen
+        // The slots only fill up after opening: nothing there yet, nothing to calculate
         if (items == 0) return;
         sawItems = true;
 
@@ -174,17 +174,17 @@ public final class ShopValues {
             out.add(new ShopValue.Section(currency, rows));
         }
         sections = out;
-        // Einmal je Fenster ins Log: wie viel gelesen und wie viel davon bepreist wurde. Steht dort "0 with a cost", passt der Wortlaut der Kosten nicht; "0 listed" bei
-        // vielen Kosten heißt: keine Preise
+        // Into the log once per window: how much was read and how much of it was priced. If it says "0 with a cost", the wording of the cost does not match; "0 listed" with
+        // many costs means: no prices
         if (!logged) {
             logged = true;
             ShokiMod.LOGGER.info("[ShopValue] {}: {} items, {} with a cost, {} listed", openTitle, items, offers.size(), ranked);
         }
     }
 
-    // ------------------------------------------------------------------ Stück -> Angebot
+    // ------------------------------------------------------------------ Item -> offer
 
-    /** Das Angebot hinter einem Stück im Fenster (auf dem Platz mit dieser Nummer), oder null, wenn es keine Kostenzeile hat (Glasscheiben, Knöpfe, Seitenpfeile) */
+    /** The offer behind an item in the window (on the slot with this number), or null if it has no cost line (glass panes, buttons, page arrows) */
     static ShopValue.Offer offerOf(ItemStack stack, int slotIndex) {
         List<ShopValue.Cost> costs = ShopValue.readCosts(SkyBlockItems.loreOf(stack));
         if (costs.isEmpty()) return null;
@@ -198,11 +198,11 @@ public final class ShopValues {
             try {
                 amount = Math.max(1, Integer.parseInt(m.group(2).replace(",", "")));
             } catch (NumberFormatException e) {
-                // bleibt bei der Anzahl des Stapels
+                // stays with the count of the stack
             }
         }
 
-        // Erst die Kennung des Stücks, dann was der Name hergibt: Hat die Kennung keinen Preis, kann es der Name noch haben
+        // First the item's ID, then whatever the name yields: if the ID has no price, the name may still have one
         Set<String> ids = new LinkedHashSet<>();
         String id = SkyBlockItems.idOf(stack);
         if (id != null) ids.addAll(SkyBlockItems.priceCandidates(id));
@@ -210,12 +210,12 @@ public final class ShopValues {
         return new ShopValue.Offer(name, legacyColour(SkyBlockItems.nameColour(stack)), amount, List.copyOf(ids), costs, slotIndex);
     }
 
-    /** Die sechzehn Farben der Farbcodes 0 bis f, in dieser Reihenfolge */
+    /** The sixteen colours of the colour codes 0 to f, in this order */
     private static final int[] LEGACY_RGB = {
             0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
             0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF};
 
-    /** Der Farbcode ("§9") zur Farbe eines Namens - die nach Farbabstand nächste der sechzehn; ohne Farbe "§f" */
+    /** The colour code ("§9") for the colour of a name - the closest of the sixteen by colour distance; without a colour "§f" */
     static String legacyColour(int argb) {
         if (argb == 0) return "§f";
         int rgb = argb & 0xFFFFFF;

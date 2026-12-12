@@ -11,16 +11,16 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Die Block-Updates für die Dojo-Helfer, die auf Blöcke schauen (Swiftness, Mastery). Hypixel setzt die grünen Wollblöcke der Tests mit Block-Updates; die
- * Pakete kommen über den Paket-Bus der Mod (wie beim Position log), im Haupt-Thread und vor der Bearbeitung durch das Spiel. Gelesen wird nur, solange ein Dojo-Helfer an
- * ist - und weitergereicht nur an den Helfer, dessen Test gerade läuft.
+ * The block updates for the dojo helpers that look at blocks (Swiftness, Mastery). Hypixel places the green wool blocks of the tests with block updates; the
+ * packets come through the mod's packet bus (as for the position log), on the main thread and before the game processes them. Reading only happens while a dojo helper is
+ * on - and it is only passed on to the helper whose test is currently running.
  */
 public final class DojoBlocks {
 
     private DojoBlocks() {
     }
 
-    /** Beim Start der Mod anmelden (nach PaketBus.init) */
+    /** Register at mod startup (after PaketBus.init) */
     public static void init() {
         PaketBus.abonnieren(ClientboundBlockUpdatePacket.class, PaketPhase.VOR, "Dojo Block",
                 (p, k) -> update(p.getPos(), p.getBlockState()));
@@ -40,12 +40,12 @@ public final class DojoBlocks {
         if (mastery) DojoMastery.onBlockUpdate(pos, lime, state.isAir());
     }
 
-    /** Ist das der grüne Wollblock der Tests? Nach dem Namen im Register, nicht nach einer Konstante: So hängt es an keiner Fassung des Spiels */
+    /** Is this the green wool block of the tests? By the name in the registry, not by a constant: that way it does not depend on any version of the game */
     static boolean isLimeWool(Block block) {
         return block != null && isLimeWoolPath(BuiltInRegistries.BLOCK.getKey(block).getPath());
     }
 
-    /** Der Name im Register ohne "minecraft:" */
+    /** The name in the registry without "minecraft:" */
     static boolean isLimeWoolPath(String path) {
         return "lime_wool".equals(path);
     }

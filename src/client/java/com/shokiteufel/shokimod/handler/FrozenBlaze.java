@@ -16,12 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Trägt der Spieler das ganze Frozen-Blaze-Set? Davon hängen die Funktionen im Reiter Fishing > Frozen Blaze ab.
+ * Is the player wearing the whole Frozen Blaze set? The features in the tab Fishing > Frozen Blaze depend on this.
  *
- * Herkunft: Feesh (Apache-2.0, MoonTheSadFisher), {@code utils/PlayerUtils.kt} ({@code isInFrozenBlaze}). Übernommen ist die Regel: Alle vier
- * Rüstungsplätze tragen ein Stück der Frozen Blaze - erkannt an der Kennung {@code FROZEN_BLAZE_HELMET/CHESTPLATE/LEGGINGS/BOOTS}, ersatzweise
- * am Namen - und das alle fünf Ticks, nicht bei jeder Abfrage. Nachgebaut in Java; anders ist nur, dass das Ergebnis außerhalb der Funktion
- * nirgends gebraucht wird: Ist keine der Funktionen an, liest der Tick gar nichts.
+ * Origin: Feesh (Apache-2.0, MoonTheSadFisher), {@code utils/PlayerUtils.kt} ({@code isInFrozenBlaze}). Adopted is the rule: all four
+ * armor slots hold a piece of the Frozen Blaze - recognized by the ID {@code FROZEN_BLAZE_HELMET/CHESTPLATE/LEGGINGS/BOOTS}, alternatively
+ * by the name - and this every five ticks, not on every query. Rebuilt in Java; the only difference is that the result is not
+ * needed anywhere outside the feature: if none of the features is on, the tick reads nothing at all.
  */
 public final class FrozenBlaze {
 
@@ -54,7 +54,7 @@ public final class FrozenBlaze {
             ticks = 0;
             wearing = client.player != null && fullSet(client.player);
         }
-        // Die Aura-Uhr läuft auch, wenn nur die Lautstärke sie braucht (Frozen Blaze > Quiet other sounds)
+        // The aura clock also runs when only the volume needs it (Frozen Blaze > Quiet other sounds)
         if (ModConfig.INSTANCE.fishing.frozenBlaze.auraTimer || FeatureGate.auraSounds()) {
             Player player = client.player;
             if (player == null) {
@@ -65,23 +65,23 @@ public final class FrozenBlaze {
         }
     }
 
-    // ------------------------------------------------------------------ Aura-Zeitgeber
+    // ------------------------------------------------------------------ aura timer
 
     /**
-     * So lange wirkt die Frozen Blazing Aura nach der letzten Bewegung: dreißig Sekunden. Danach ist sie aus, bis man sich wieder bewegt.
+     * This is how long the Frozen Blazing Aura lasts after the last movement: thirty seconds. After that it is off until you move again.
      *
-     * Herkunft: Riccio Fishing Utils (GPL-3.0, Ricciow/RiccioFishingUtils-Modern, "Frozen Blaze aura timer", Version 1.20.2). Von dort stammt die
-     * Regel: Die Aura braucht beides - eine Bewegung der Blickrichtung (Maus) UND eine des Körpers -, jeweils innerhalb der dreißig Sekunden;
-     * die Restzeit ist die kürzere der beiden. Wird nur der Blick bewegt, läuft die Körper-Uhr ab, und umgekehrt. Beim Anlegen des Sets
-     * beginnen beide Uhren von vorn. Wie genau Hypixel das prüft, ist hier nicht nachgesehen. Die Umsetzung ist eigene Arbeit (Java, eine
-     * Beobachtung je Tick, nachrechenbar ohne Spiel), und der Wortlaut der Anzeige ist ein eigener.
+     * Origin: Riccio Fishing Utils (GPL-3.0, Ricciow/RiccioFishingUtils-Modern, "Frozen Blaze aura timer", version 1.20.2). The rule comes from
+     * there: the aura needs both - a movement of the look direction (mouse) AND one of the body -, each within the thirty seconds;
+     * the remaining time is the shorter of the two. If only the look is moved, the body clock runs out, and vice versa. When the set is put on,
+     * both clocks start over. How exactly Hypixel checks this has not been looked into here. The implementation is our own work (Java, one
+     * observation per tick, verifiable without the game), and the wording of the display is our own.
      */
     static final long AURA_MILLIS = 30_000L;
 
-    /** Wann sich zuletzt der Blick, wann zuletzt der Körper bewegt hat (Uhr: {@link #nowMillis()}) */
+    /** When the look last moved, when the body last moved (clock: {@link #nowMillis()}) */
     private static long lookedAt = 0L;
     private static long movedAt = 0L;
-    /** Gibt es schon eine Stellung vom letzten Tick, mit der verglichen werden kann? */
+    /** Is there already a pose from the last tick to compare against? */
     private static boolean seen = false;
     private static float lastYaw;
     private static float lastPitch;
@@ -89,17 +89,17 @@ public final class FrozenBlaze {
     private static double lastY;
     private static double lastZ;
 
-    /** Eine gleichmäßige Uhr, die auch bei einer Umstellung der Systemzeit nicht springt */
+    /** A steady clock that does not jump even when the system time is changed */
     private static long nowMillis() {
         return System.nanoTime() / 1_000_000L;
     }
 
     /**
-     * Der Stand dieses Ticks. Blick und Körper werden getrennt verglichen: Ändert sich die Blickrichtung, ist die Blick-Uhr neu; ändert sich der Ort, die
-     * Körper-Uhr. Das erste Mal nach einem Neustart der Beobachtung (kein Spieler, Funktion war aus) wird nur die Stellung gemerkt.
+     * The state of this tick. Look and body are compared separately: if the look direction changes, the look clock is new; if the position changes, the
+     * body clock. The first time after a restart of the observation (no player, feature was off) only the pose is remembered.
      */
     static void observe(boolean wearingNow, boolean wasWearing, float yaw, float pitch, double x, double y, double z, long now) {
-        // Frisch angelegt: beide Uhren beginnen mit voller Zeit
+        // Freshly put on: both clocks start with full time
         if (wearingNow && !wasWearing) {
             lookedAt = now;
             movedAt = now;
@@ -116,40 +116,40 @@ public final class FrozenBlaze {
         seen = true;
     }
 
-    /** Wie lange die Aura noch wirkt: dreißig Sekunden abzüglich der längeren der beiden Ruhezeiten, nie unter null und nie über dreißig */
+    /** How long the aura still lasts: thirty seconds minus the longer of the two idle times, never below zero and never above thirty */
     static long auraLeftMillis(long now, long lookedAt, long movedAt) {
         long idle = Math.max(now - lookedAt, now - movedAt);
         return Math.min(AURA_MILLIS, Math.max(0L, AURA_MILLIS - idle));
     }
 
-    /** Ganze Sekunden für die Anzeige, aufgerundet: 0 heißt, die Aura ist aus */
+    /** Whole seconds for the display, rounded up: 0 means the aura is off */
     static int auraSeconds(long leftMillis) {
         return (int) ((Math.max(0L, leftMillis) + 999L) / 1000L);
     }
 
-    /** Die Sekunden, die die Aura jetzt noch wirkt (0 = aus) */
+    /** The seconds the aura still lasts now (0 = off) */
     public static int auraSecondsLeft() {
         return auraSeconds(auraLeftMillis(nowMillis(), lookedAt, movedAt));
     }
 
-    /** Wirkt die Blazing Aura gerade? Nur mit dem ganzen Set und solange noch Zeit auf der Uhr ist. Rein - das Set und die Restzeit kommen herein */
+    /** Is the Blazing Aura active right now? Only with the whole set and as long as there is still time on the clock. Pure - the set and the remaining time are passed in */
     static boolean auraActive(boolean wearingSet, long leftMillis) {
         return wearingSet && leftMillis > 0L;
     }
 
-    /** Wirkt die Blazing Aura gerade (Set an, Zeit auf der Uhr)? Für die Lautstärke beim Angeln */
+    /** Is the Blazing Aura active right now (set on, time on the clock)? For the volume while fishing */
     public static boolean auraActive() {
         return auraActive(wearing, auraLeftMillis(nowMillis(), lookedAt, movedAt));
     }
 
-    /** Nur für Tests: Beobachtung und Uhren zurücksetzen */
+    /** Only for tests: reset observation and clocks */
     static void auraReset() {
         seen = false;
         lookedAt = 0L;
         movedAt = 0L;
     }
 
-    /** Nur für Tests: die beiden Uhren, wie {@link #auraLeftMillis} sie braucht */
+    /** Only for tests: the two clocks, as {@link #auraLeftMillis} needs them */
     static long lookedAtForTests() {
         return lookedAt;
     }
@@ -158,31 +158,31 @@ public final class FrozenBlaze {
         return movedAt;
     }
 
-    /** Trägt der Spieler gerade das ganze Set? Nur zuverlässig, solange eine der Funktionen an ist - sonst bleibt es falsch */
+    /** Is the player currently wearing the whole set? Only reliable while one of the features is on - otherwise it stays false */
     public static boolean isWearing() {
         return wearing;
     }
 
-    /** Sollen fremde Spieler gerade ausgeblendet werden? */
+    /** Should other players currently be hidden? */
     public static boolean hidesPlayers() {
         return wearing && ModConfig.INSTANCE.fishing.frozenBlaze.hidePlayers;
     }
 
     /**
-     * Die Schadenszahl, die über einem getroffenen Mob schwebt: ein Rüstungsständer mit einem Namen, der nur aus einer Zahl besteht, davor und danach höchstens ein
-     * Stern oder ein paar Zeichen (Schwert, Pluszeichen, Herz, Pferd, Komet, ...). Beispiele: "86761", "1234567" mit Sternen links und rechts.
+     * The damage number that floats above a mob that was hit: an armor stand with a name that consists only of a number, with at most a
+     * star or a few characters before and after it (sword, plus sign, heart, horse, comet, ...). Examples: "86761", "1234567" with stars left and right.
      *
-     * Herkunft: SkyHanni (LGPL-2.1), {@code DamageIndicatorManager.isDamageSplash} - dort steht dieselbe Beobachtung als Muster
-     * ({@code damagePattern}); hier selbst hingeschrieben, mit denselben Zeichen, weil es die Form ist, in der Hypixel die Namen schickt. Die Kommas
-     * der Tausender fallen vorher weg, und eine Zahl, die älter als 300 Ticks ist, ist keine Schadenszahl mehr (die schweben nur kurz).
+     * Origin: SkyHanni (LGPL-2.1), {@code DamageIndicatorManager.isDamageSplash} - the same observation is there as a pattern
+     * ({@code damagePattern}); written out here by ourselves, with the same characters, because that is the form in which Hypixel sends the names. The thousands
+     * commas are removed first, and a number older than 300 ticks is no longer a damage number (they only float briefly).
      */
     private static final java.util.regex.Pattern DAMAGE = java.util.regex.Pattern.compile(
             "[✧✯]?\\d+[⚔+✧❤♞☄✷ﬗ✯]*");
     private static final int DAMAGE_MAX_AGE_TICKS = 300;
 
     /**
-     * Soll dieser Rüstungsständer nicht gezeichnet werden, weil er eine Schadenszahl trägt? Vom Einsprung in {@code EntityRenderer.shouldRender}
-     * für jede Figur in jedem Bild gerufen - erst die billigen Schalter, dann der Name.
+     * Should this armor stand not be drawn because it carries a damage number? Called from the injection in {@code EntityRenderer.shouldRender}
+     * for every entity in every frame - first the cheap switches, then the name.
      */
     public static boolean hidesDamage(ArmorStand stand) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideDamage) return false;
@@ -195,32 +195,32 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "LOOT SHARE You received 2 Titanoboa Shards for assisting CuzImCrzz!" - die Zeile, die jeder Kill der Party in der Nähe bringt.
+     * "LOOT SHARE You received 2 Titanoboa Shards for assisting CuzImCrzz!" - the line that every nearby kill of the party brings.
      *
-     * Herkunft: Feesh, {@code features/chat/HideLootshareMessages.kt}: Dort steht dieselbe Zeile als Muster
-     * ({@code LOOTSHARE_ASSIST_PATTERN}), und nur die Zeilen "for assisting" werden ausgeblendet. Hier zusätzlich die Schreibweise, die
-     * Hypixel heute verwendet (ein Ausrufezeichen hinter "LOOT SHARE", ein Zähler in Klammern am Ende) - dieselbe, die auch der
-     * Rare-Loot-Leser und der Jagd-Zähler kennen. Die Zeilen "from ... catching ..." bleiben.
+     * Origin: Feesh, {@code features/chat/HideLootshareMessages.kt}: the same line is there as a pattern
+     * ({@code LOOTSHARE_ASSIST_PATTERN}), and only the "for assisting" lines are hidden. Here additionally the spelling that
+     * Hypixel uses today (an exclamation mark after "LOOT SHARE", a counter in parentheses at the end) - the same one that the
+     * Rare Loot reader and the hunting counter know. The "from ... catching ..." lines stay.
      */
     private static final java.util.regex.Pattern LOOTSHARE_ASSIST = java.util.regex.Pattern.compile(
             "^LOOT SHARE!? +You received .+ for assisting [A-Za-z0-9_]{1,16}!?(?: *[(][0-9]+[)])?$");
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden? Der Aufruf kommt für jede Zeile - erst die billigen Schalter, dann der Text.
-     * Die Zeile ist ohne Farbcodes zu übergeben.
+     * Should this chat line be hidden? The call comes for every line - first the cheap switches, then the text.
+     * The line must be passed without color codes.
      */
     public static boolean hidesLootshare(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideLootshare) return false;
         return unformatted != null && LOOTSHARE_ASSIST.matcher(unformatted.trim()).matches();
     }
 
-    /** Der Anfang jeder Zeile des NPC "Tribe Member": "[NPC] Tribe Member: ..." - klein geschrieben, verglichen wird ohne Beachtung der Schreibweise */
+    /** The start of every line of the NPC "Tribe Member": "[NPC] Tribe Member: ..." - written in lowercase, compared ignoring case */
     private static final String TRIBE_MEMBER = "[npc] tribe member:";
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden, weil der NPC "Tribe Member" spricht? Der Aufruf kommt für jede Zeile - erst die billigen
-     * Schalter, dann der Text. Die Zeile ist ohne Farbcodes zu übergeben. Gemeint ist die Zeile, die auch eine Chat-Regel mit dem Filter
-     * "[NPC] Tribe Member:" trifft; gesucht wird aber nur am Zeilenanfang, damit ein Spieler, der den Satz im Chat anführt, nicht verschwindet.
+     * Should this chat line be hidden because the NPC "Tribe Member" is speaking? The call comes for every line - first the cheap
+     * switches, then the text. The line must be passed without color codes. Meant is the line that a chat rule with the filter
+     * "[NPC] Tribe Member:" also matches; but the search is only at the start of the line, so that a player quoting the sentence in chat does not disappear.
      */
     public static boolean hidesTribeMember(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideTribeMember) return false;
@@ -228,15 +228,15 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "The Agarimoo's fumes are damaging you!" - mit oder ohne den Zähler einer Chat-Mod am Ende ("(134)"). Wunsch des Users (4.12., Bild der Zeile zwischen Angelmeldungen): "die Nachricht auch
-     * mit hiden, einfach bei dem Punkt von Tribe Member Chat Msg Hide mit rein". Der Apostroph darf der gerade oder der typografische sein.
+     * "The Agarimoo's fumes are damaging you!" - with or without the counter of a chat mod at the end ("(134)"). The user's request (4.12., screenshot of the line between fishing messages): "hide the message
+     * too, just include it with the point for Tribe Member Chat Msg Hide". The apostrophe may be the straight or the typographic one.
      */
     private static final java.util.regex.Pattern AGARIMOO_FUMES = java.util.regex.Pattern.compile(
             "^The Agarimoo['\u2019]s fumes are damaging you!(?: *[(][0-9]+[)])?$", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /**
-     * Rein: Gehört diese Zeile (ohne Farbcodes) zu "Hide Tribe Member"? Eine Zeile des NPC "Tribe Member" (am Anfang der Zeile, ohne Beachtung der Schreibweise) oder die Zeile "The Agarimoo's
-     * fumes are damaging you!" (die ganze Zeile).
+     * Pure: does this line (without color codes) belong to "Hide Tribe Member"? A line of the NPC "Tribe Member" (at the start of the line, ignoring case) or the line "The Agarimoo's
+     * fumes are damaging you!" (the whole line).
      */
     static boolean isTribeMemberLine(String unformatted) {
         if (unformatted == null) return false;
@@ -245,16 +245,16 @@ public final class FrozenBlaze {
     }
 
     /**
-     * "Apodosis has sent you a trade request. Click here to accept!" - der Name wechselt, davor kann ein Rang stehen ("[VIP] Apodosis ..."); am Ende kann der Zähler einer Chat-Mod stehen
-     * "(70)". Wunsch des Users (4.12., zwei Bilder: die Anfrage und "The /trade request from [VIP] Apodosis expired!"): Im Set kommen beim Angeln solche Anfragen dazwischen.
+     * "Apodosis has sent you a trade request. Click here to accept!" - the name varies, there may be a rank before it ("[VIP] Apodosis ..."); at the end there may be the counter of a chat mod
+     * "(70)". The user's request (4.12., two screenshots: the request and "The /trade request from [VIP] Apodosis expired!"): while fishing in the set, such requests get in the way.
      */
     private static final java.util.regex.Pattern TRADE_REQUEST = java.util.regex.Pattern.compile(
             "^(?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} has sent you a trade request\\. Click here to accept!(?: *[(][0-9]+[)])?$");
-    /** "The /trade request from [VIP] Apodosis expired!" - mit oder ohne Rang, mit oder ohne Zähler */
+    /** "The /trade request from [VIP] Apodosis expired!" - with or without rank, with or without counter */
     private static final java.util.regex.Pattern TRADE_EXPIRED = java.util.regex.Pattern.compile(
             "^The /trade request from (?:\\[[^\\]]+\\] )?[A-Za-z0-9_]{1,16} expired!(?: *[(][0-9]+[)])?$");
 
-    /** Rein: Ist das eine der beiden Zeilen zu einer Handelsanfrage (die Anfrage selbst, oder dass sie abgelaufen ist)? Die Zeile ohne Farbcodes */
+    /** Pure: is this one of the two lines about a trade request (the request itself, or that it has expired)? The line without color codes */
     static boolean isTradeRequestLine(String unformatted) {
         if (unformatted == null) return false;
         String line = unformatted.trim();
@@ -262,9 +262,9 @@ public final class FrozenBlaze {
     }
 
     /**
-     * Soll diese Chatzeile ausgeblendet werden, weil sie eine Handelsanfrage meldet? Der Aufruf kommt für jede Zeile - erst die billigen Schalter, dann der Text. Die Zeile ist ohne
-     * Farbcodes zu übergeben. Nur diese zwei Zeilen: die Anfrage und "expired"; ein eigener Handel, eine Zusage oder ein Spieler, der den Satz im Chat anführt, bleibt (verglichen wird die
-     * ganze Zeile).
+     * Should this chat line be hidden because it reports a trade request? The call comes for every line - first the cheap switches, then the text. The line must be passed without
+     * color codes. Only these two lines: the request and "expired"; your own trade, an acceptance or a player quoting the sentence in chat stays (the whole
+     * line is compared).
      */
     public static boolean hidesTradeRequests(String unformatted) {
         if (!wearing || !ModConfig.INSTANCE.fishing.frozenBlaze.hideTradeRequests) return false;
@@ -278,7 +278,7 @@ public final class FrozenBlaze {
         return true;
     }
 
-    /** Ein Stück der Frozen Blaze? Kennung zuerst, sonst der Name - wie bei Feesh, für jeden Platz eines der vier Stücke */
+    /** A piece of the Frozen Blaze? ID first, otherwise the name - as in Feesh, one of the four pieces for every slot */
     public static boolean isPiece(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         String id = SkyBlockItems.idOf(stack);

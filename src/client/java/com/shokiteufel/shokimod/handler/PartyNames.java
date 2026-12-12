@@ -19,18 +19,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Die Namen zu den UUIDs, die Hypixels Mod API für die Party nennt (Guild / Party > Party > Party from Hypixel). Zwei Wege, in dieser Reihenfolge:
+ * The names for the UUIDs that Hypixel's Mod API gives for the party (Guild / Party > Party > Party from Hypixel). Two ways, in this order:
  * <ol>
- *   <li>die Tab-Liste: wer in derselben Lobby ist, steht dort mit seinem Namen ({@code ClientPacketListener#getPlayerInfo(UUID)}) - gleich da, ohne Anfrage;</li>
- *   <li>die Profilsuche des Spiels ({@code Services#profileResolver()}, dieselbe, mit der das Spiel Köpfe holt): schlägt die UUID bei Mojang nach, auf einem eigenen Faden, damit der Tick nie
- *       wartet. Eine UUID wird höchstens einmal je Minute gefragt.</li>
+ *   <li>the tab list: whoever is in the same lobby is there with their name ({@code ClientPacketListener#getPlayerInfo(UUID)}) - there right away, without a request;</li>
+ *   <li>the game's profile lookup ({@code Services#profileResolver()}, the same one the game uses to fetch heads): looks up the UUID at Mojang, on its own thread, so that the tick never
+ *       waits. A UUID is asked at most once per minute.</li>
  * </ol>
- * Was einmal bekannt ist, bleibt im Speicher (ein Mitglied in einer anderen Lobby steht nicht auf der Tab-Liste). Bei Skysoft schickt sich die Mod dafür {@code /party list}; hier geht nichts in
- * den Chat. Nur die UUID eines Party-Mitglieds geht an Mojang, wie bei jedem Spielerkopf.
+ * What is once known stays in memory (a member in another lobby is not on the tab list). With Skysoft the mod sends itself {@code /party list} for this; here nothing goes into
+ * the chat. Only the UUID of a party member goes to Mojang, as with every player head.
  */
 public final class PartyNames {
 
-    /** Nach einer Anfrage ohne Erfolg erst nach einer Minute wieder fragen */
+    /** After a request without success, ask again only after one minute */
     static final long RETRY_MILLIS = 60_000L;
 
     private static final Map<UUID, String> RESOLVED = new ConcurrentHashMap<>();
@@ -44,29 +44,29 @@ public final class PartyNames {
     private PartyNames() {
     }
 
-    /** Rein: Soll diese UUID jetzt (wieder) gefragt werden? Noch nie, oder die letzte Anfrage ist eine Minute her */
+    /** Pure: Should this UUID be asked (again) now? Never yet, or the last request was a minute ago */
     static boolean shouldAsk(Long askedAt, long now) {
         return askedAt == null || now - askedAt >= RETRY_MILLIS;
     }
 
-    /** Merkt einen Namen zur UUID; ein Name, der keiner ist, wird übergangen (ein leeres oder fremdes Ergebnis darf nichts verstellen) */
+    /** Remembers a name for the UUID; a name that is none is ignored (an empty or foreign result must not mess anything up) */
     static void remember(UUID id, String name) {
         if (id != null && PlayerNames.isName(name)) RESOLVED.put(id, name);
     }
 
-    /** Der gemerkte Name oder null */
+    /** The remembered name or null */
     static String remembered(UUID id) {
         return id == null ? null : RESOLVED.get(id);
     }
 
-    /** Alles vergessen (Test, Verbindung zu Ende) */
+    /** Forget everything (test, connection ended) */
     static void clear() {
         RESOLVED.clear();
         ASKED.clear();
     }
 
     /**
-     * Der Name zu dieser UUID, oder null, wenn er noch nicht bekannt ist - dann ist eine Anfrage unterwegs (höchstens einmal je Minute). Auf dem Spielfaden rufen.
+     * The name for this UUID, or null if it is not known yet - then a request is on its way (at most once per minute). Call on the game thread.
      */
     static String nameOf(Minecraft client, UUID id, long now) {
         if (id == null) return null;

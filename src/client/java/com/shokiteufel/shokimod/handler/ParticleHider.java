@@ -22,51 +22,51 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Blendet die Partikel einzelner Items aus - auf Wunsch nur die eigenen, auf Wunsch die aller Spieler.
+ * Hides the particles of individual items - if desired only one's own, if desired those of all players.
  *
- * Gemessen (Partikel-Mitschreiber, Datei shokimod-particles.log) ist:
- * - Divan-Rüstung: Staub in Orange (1,0.6,0) und Weiß (1,1,1), dauernd und ohne Rechtsklick, in 0,3 bis 1,3 Blöcken
- *   um den Körper - beim Rennen bis etwa 3, weil die Position des Servers nachhinkt;
- * - Flaming Flay: Staub in Gelb (1,1,0) und Rot (1,0,0), nur nach dem Rechtsklick, als Strahl;
- * - Spaten (gemessen mit dem Deific Spade): nach dem Rechtsklick die Spur zur Grabstelle aus drei Arten:
- *   enchant (Anzahl 10, Tempo -2), firework (Anzahl 1, Tempo 0) und dripping_lava (Anzahl 2, Tempo -0,5).
+ * What has been measured (particle recorder, file shokimod-particles.log) is:
+ * - Divan armor: dust in orange (1,0.6,0) and white (1,1,1), permanently and without right-click, within 0.3 to 1.3 blocks
+ *   around the body - when running up to about 3, because the server's position lags behind;
+ * - Flaming Flay: dust in yellow (1,1,0) and red (1,0,0), only after the right-click, as a beam;
+ * - Spades (measured with the Deific Spade): after the right-click the trail to the burrow of three types:
+ *   enchant (count 10, speed -2), firework (count 1, speed 0) and dripping_lava (count 2, speed -0.5).
  *
- * Wie weit Strahl und Spur reichen, steht nicht in den ersten Messungen: Dort zählte der Mitschreiber nur Partikel
- * bis acht Blöcke Abstand, und die Strahlen reichen etwa vierzehn Blöcke, die Spur bis zur Grabstelle. Die Abstände
- * der Regeln sind deshalb großzügig (Flay 48, Spaten 256 Blöcke): Art, Anzahl, Tempo, die Weitsicht-Markierung und das
- * Fenster nach dem eigenen Rechtsklick grenzen schon eng genug ein.
- * - Wither-Klingen (gemessen mit der Hyperion): nach dem Rechtsklick (Wither Impact) eine Explosion an der eigenen Position
- *   (explosion, Anzahl 8, Tempo 8) und ein Ring aus witch (Anzahl 1, Tempo 0) im Abstand von 0,9 bis 2,3 Blöcken.
- * Alle diese Pakete sind "long" (der Server hat die Weitsicht-Markierung gesetzt) und haben keinen Versatz außer der Farbe.
- * Bei Staub: Anzahl 0, Tempo 1, Größe 1 - je Paket ein Partikel.
+ * How far beam and trail reach is not stated in the first measurements: there the recorder only counted particles
+ * up to eight blocks away, and the beams reach about fourteen blocks, the trail up to the burrow. The distances
+ * of the rules are therefore generous (Flay 48, spades 256 blocks): type, count, speed, the long-distance flag and the
+ * window after one's own right-click already narrow it down enough.
+ * - Wither blades (measured with the Hyperion): after the right-click (Wither Impact) an explosion at one's own position
+ *   (explosion, count 8, speed 8) and a ring of witch (count 1, speed 0) at a distance of 0.9 to 2.3 blocks.
+ * All these packets are "long" (the server has set the long-distance flag) and have no offset apart from the color.
+ * For dust: count 0, speed 1, size 1 - one particle per packet.
  *
- * Weiß ist die allgemeinste Farbe und kommt auch von anderen Quellen. Deshalb wird Staub in Weiß nur ausgeblendet, wenn
- * ein Divan-Träger in der Nähe steht. Das ist eine Näherung, kein Beweis: In einer Menge kann ein weißes Partikel einer
- * anderen Quelle neben einem Divan-Träger mit verschwinden.
+ * White is the most general color and also comes from other sources. Therefore dust in white is only hidden if
+ * a Divan wearer stands nearby. This is an approximation, not a proof: in a crowd a white particle of another
+ * source next to a Divan wearer may disappear along with it.
  *
- * Ein weiteres Item kommt dazu, indem es hier eine Regel in {@link #RULES} bekommt und in der Einstellung einen Schalter -
- * die Arten, Abstände und Kennungen liefert eine Messung mit dem Mitschreiber.
+ * A further item is added by giving it a rule in {@link #RULES} here and a switch in the setting -
+ * the types, distances and identifiers come from a measurement with the recorder.
  *
- * Entschieden wird nur im Haupt-Thread: Das Paket kommt erst im Netzwerk-Thread an und wird dann auf den Haupt-Thread
- * gelegt, und nur dort darf die Welt gelesen werden.
+ * Decisions are made only in the main thread: the packet first arrives in the network thread and is then put onto the main
+ * thread, and only there may the world be read.
  */
 public final class ParticleHider {
 
-    /** So lange nach einem Rechtsklick gilt die Spur oder der Strahl als der eigene */
+    /** For this long after a right-click the trail or the beam counts as one's own */
     private static final long USE_WINDOW_MILLIS = 3_500L;
-    /** Wie weit ein Farbkanal (0 bis 255) abweichen darf - Rundung auf dem Weg, kein anderes Farbspiel */
+    /** How far a color channel (0 to 255) may deviate - rounding along the way, no different color scheme */
     private static final int COLOUR_TOLERANCE = 3;
     private static final double SPEED_TOLERANCE = 0.011;
-    /** So viele Fehler innerhalb einer Sekunde, dann ruht das Ausblenden kurz, statt bei jedem Paket einen Fehler zu bauen */
+    /** This many errors within one second, then hiding rests briefly instead of producing an error with every packet */
     private static final int FAILURES_BEFORE_PAUSE = 20;
     private static final long FAILURE_WINDOW_MILLIS = 1_000L;
     private static final long PAUSE_MILLIS = 10_000L;
-    /** So viele Fehler werden mit ihrer ganzen Spur ins Log geschrieben, danach nur noch die Pausen */
+    /** This many errors are written into the log with their full stack trace, after that only the pauses */
     private static final int FAILURES_LOGGED_IN_FULL = 3;
 
     /**
-     * Wie ein Partikel aussieht: Art, Anzahl, Tempo und - bei Staub - die Farbe als 0xRRGGBB (sonst -1).
-     * Die Anzahl und das Tempo sind die der Pakete, nicht die der Partikel im Spiel.
+     * What a particle looks like: type, count, speed and - for dust - the color as 0xRRGGBB (otherwise -1).
+     * Count and speed are those of the packets, not those of the particles in the game.
      */
     private record Look(String type, int count, double speed, int rgb) {
 
@@ -79,18 +79,18 @@ public final class ParticleHider {
         }
     }
 
-    /** Wer die Partikel trägt: ein Teil der Rüstung mit dieser Kennung (Anfang) oder ein Item in der Hand / beim Rechtsklick */
+    /** Who carries the particles: a piece of armor with this identifier (beginning) or an item in hand / on right-click */
     private enum Source { WORN, HELD }
 
     /**
-     * Ein Item mit seinen Partikeln.
+     * An item with its particles.
      *
-     * @param name   wie es in der Zählung steht
-     * @param mode   welcher Schalter dazugehört
-     * @param source ob das Item getragen oder in der Hand gehalten wird
-     * @param ids    die SkyBlock-Kennungen: bei Rüstung der Anfang, bei Items die ganze Kennung
-     * @param radius wie nah am Träger ein Partikel sein muss, in Blöcken
-     * @param looks  die Arten von Partikeln, die zu dem Item gehören
+     * @param name   how it appears in the count
+     * @param mode   which switch belongs to it
+     * @param source whether the item is worn or held in hand
+     * @param ids    the SkyBlock identifiers: for armor the beginning, for items the whole identifier
+     * @param radius how close to the wearer a particle has to be, in blocks
+     * @param looks  the types of particles that belong to the item
      */
     private static final class Rule {
         final String name;
@@ -100,7 +100,7 @@ public final class ParticleHider {
         final double radius;
         final List<Look> looks;
         int hidden = 0;
-        /** Wie viele Pakete dieser Regel wegen "Show always" durchgesetzt wurden */
+        /** How many packets of this rule were pushed through because of "Show always" */
         int forced = 0;
 
         Rule(String name, Function<ModConfig.ParticlesCategory, HideMode> mode, Source source, List<String> ids,
@@ -122,20 +122,20 @@ public final class ParticleHider {
             new Rule("Spade", c -> c.spadeMode, Source.HELD,
                     List.of("ANCESTRAL_SPADE", "ARCHAIC_SPADE", "DEIFIC_SPADE"), 256.0,
                     List.of(Look.of("enchant", 10, -2.0), Look.of("firework", 1, 0.0), Look.of("dripping_lava", 2, -0.5))),
-            // Wither Impact der Klingen Hyperion, Astraea, Scylla und Valkyrie. Gemessen mit der Hyperion; die anderen drei teilen
-            // die Fähigkeit und werden als gleich angenommen. Die Messung (Radius 8) zeigte nichts weiter als 2,3 Blöcke weg
+            // Wither Impact of the blades Hyperion, Astraea, Scylla and Valkyrie. Measured with the Hyperion; the other three share
+            // the ability and are assumed to be the same. The measurement (radius 8) showed nothing farther than 2.3 blocks away
             new Rule("Hyperion", c -> c.hyperionMode, Source.HELD,
                     List.of("HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE"), 16.0,
                     List.of(Look.of("explosion", 8, 8.0), Look.of("witch", 1, 0.0))));
 
-    /** Die vier Plätze der Rüstung - einmal angelegt, statt je Frage "trägt er das?" ein neues Feld */
+    /** The four armor slots - created once instead of a new array for every "is he wearing it?" question */
     private static final EquipmentSlot[] ARMOUR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     /**
-     * Der Name je Partikel-Art ("dust", "enchant"), wie ihn die Regeln schreiben.
+     * The name per particle type ("dust", "enchant"), as the rules write it.
      *
-     * Er wurde bei jedem Paket neu gebaut: die Kennung aus dem Register als Text, dann "minecraft:" herausgenommen. Die Art ist
-     * ein festes Objekt des Spiels und ihr Name ändert sich nicht - also einmal je Art. Nur im Haupt-Thread (dort entscheidet decide).
+     * It used to be rebuilt for every packet: the identifier from the registry as text, then "minecraft:" taken out. The type is
+     * a fixed object of the game and its name does not change - so once per type. Only in the main thread (decide makes the decision there).
      */
     private static final IdentityHashMap<ParticleType<?>, String> TYPE_NAMES = new IdentityHashMap<>();
 
@@ -148,7 +148,7 @@ public final class ParticleHider {
         return name;
     }
 
-    /** Fehler im laufenden Sekundenfenster, das beim ersten Fehler beginnt */
+    /** Errors in the current one-second window, which starts with the first error */
     private static int failures = 0;
     private static long windowStart = 0L;
     private static int failuresTotal = 0;
@@ -158,7 +158,7 @@ public final class ParticleHider {
     private ParticleHider() {
     }
 
-    /** Wie viele Partikel der Regel dieses Namens seit dem Start ausgeblendet wurden - für den Mitschreiber und die Prüfung */
+    /** How many particles of the rule with this name have been hidden since startup - for the recorder and the check */
     public static int hidden(String rule) {
         for (Rule r : RULES) if (r.name.equals(rule)) return r.hidden;
         return 0;
@@ -185,7 +185,7 @@ public final class ParticleHider {
         return 0;
     }
 
-    /** "Divan 40" - was wegen "Show always" durchgesetzt wurde; leer, wenn noch nichts */
+    /** "Divan 40" - what was pushed through because of "Show always"; empty if nothing yet */
     public static String forcedSummary() {
         StringBuilder out = new StringBuilder();
         for (Rule r : RULES) {
@@ -196,7 +196,7 @@ public final class ParticleHider {
         return out.toString();
     }
 
-    /** "Flay 3, Divan 0, Spade 12" - oder leer, wenn noch nichts ausgeblendet wurde */
+    /** "Flay 3, Divan 0, Spade 12" - or empty if nothing has been hidden yet */
     public static String hiddenSummary() {
         StringBuilder out = new StringBuilder();
         boolean any = false;
@@ -208,33 +208,33 @@ public final class ParticleHider {
         return any ? out.toString() : "";
     }
 
-    /** Was mit einem Paket geschehen soll */
+    /** What should happen to a packet */
     public enum Action {
-        /** Nichts: das Paket geht seinen Weg */
+        /** Nothing: the packet goes its way */
         NONE,
-        /** Verwerfen: das Item steht auf "Hide own" oder "Hide all" und das Paket gehört dazu */
+        /** Discard: the item is set to "Hide own" or "Hide all" and the packet belongs to it */
         HIDE,
-        /** Trotz allem zeigen: das Item steht auf "Show always" - auch wenn Sodium Extra die Art abschaltet */
+        /** Show despite everything: the item is set to "Show always" - even if Sodium Extra switches off the type */
         FORCE
     }
 
-    /** Verwerfen? (Nur die Entscheidung "verwerfen"; "Show always" ist hier ein Nein) */
+    /** Discard? (Only the decision "discard"; "Show always" is a no here) */
     public static boolean shouldHide(ClientboundLevelParticlesPacket packet) {
         return decide(packet) == Action.HIDE;
     }
 
     /**
-     * Was mit diesem Paket geschehen soll. Vom Mixin an {@code handleParticleEvent} - läuft bei jedem Partikel-Paket,
-     * also zuerst die billigen Prüfungen.
+     * What should happen to this packet. From the mixin on {@code handleParticleEvent} - runs for every particle packet,
+     * so the cheap checks first.
      *
-     * "Show always" gilt für das Item überhaupt, nicht nur für die eigenen: Wer die Funken der Divan-Rüstung sehen will,
-     * will auch die der anderen sehen. Zugeordnet wird dabei wie bei "Hide all" - ein fremdes Partikel gleicher Art, das zu
-     * keinem Träger passt, bleibt unberührt.
+     * "Show always" applies to the item as a whole, not only to one's own: whoever wants to see the sparks of the Divan armor
+     * also wants to see those of others. Assignment works as with "Hide all" - a foreign particle of the same type that fits
+     * no wearer stays untouched.
      */
     public static Action decide(ClientboundLevelParticlesPacket packet) {
-        // Fire Veil Overlay (Reiter IQ): Solange der eigene Ring gezeichnet wird, kommen die Flammen des Spiels weg
+        // Fire Veil Overlay (IQ tab): while one's own ring is drawn, the game's flames are removed
         if (isFireVeilFlame(packet)) return Action.HIDE;
-        // Slayer > Spawn particles: die Partikel, mit denen ein Boss erscheint, ausblenden oder trotz Sodium Extra immer zeigen
+        // Slayer > Spawn particles: hide the particles with which a boss appears, or always show them despite Sodium Extra
         Action spawn = SlayerSpawnParticles.decide(packet);
         if (spawn != Action.NONE) return spawn;
         ModConfig.ParticlesCategory cfg = ModConfig.INSTANCE.particles;
@@ -242,18 +242,18 @@ public final class ParticleHider {
 
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null || !client.isSameThread()) return Action.NONE;
-        // Eine Markierung vom vorigen Paket darf nicht stehen bleiben
+        // A mark from the previous packet must not remain
         ParticleForce.disarm();
-        // Nach einer Fehlerserie ruht das Ausblenden ein paar Sekunden - die Einstellung des Spielers bleibt dabei, wie sie ist
+        // After a series of errors hiding rests for a few seconds - the player's setting stays as it is
         if (pausedUntil != 0L) {
             if (System.currentTimeMillis() < pausedUntil) return Action.NONE;
             pausedUntil = 0L;
         }
-        // Ein Schalter für die Optik darf das Spiel nie selbst zum Absturz bringen
+        // A switch for the visuals must never make the game itself crash
         try {
             if (!ParticlePacketView.overrideLimiter(packet)) return Action.NONE;
-            // Wie das Paket aussieht: Art, Anzahl, Tempo und - bei Staub - die Farbe. Hier als einzelne Werte, nicht als
-            // neues Look-Objekt je Paket; eine Art, die keine Regel kennt (Staub nur in Größe 1), geht unberührt durch
+            // What the packet looks like: type, count, speed and - for dust - the color. Here as individual values, not as
+            // a new Look object per packet; a type that no rule knows (dust only in size 1) passes through untouched
             ParticleOptions options = ParticlePacketView.particle(packet);
             String type = typeName(options.getType());
             int rgb = -1;
@@ -285,12 +285,12 @@ public final class ParticleHider {
     }
 
     /**
-     * Ein Fehler beim Prüfen eines Pakets: dieses eine Paket geht unberührt durch.
+     * An error while checking a packet: this one packet passes through untouched.
      *
-     * Bis 2.1.15 stellte das alle vier Schalter auf "Show" und speicherte das mit - der Spieler sah seine Wahl plötzlich verschwunden
-     * (gemeldet: nach einem Warp stand dort wieder "Show"). Jetzt bleiben die Schalter, wie der Spieler sie gestellt hat; eine Serie
-     * von Fehlern (zwanzig in einer Sekunde) legt das Ausblenden nur für ein paar Sekunden still. Der Fehler steht im Log, und einmal je Start auch im Chat,
-     * damit man ihn ohne Log-Datei melden kann.
+     * Until 2.1.15 this set all four switches to "Show" and saved that too - the player suddenly saw their choice gone
+     * (reported: after a warp it said "Show" there again). Now the switches stay as the player set them; a series
+     * of errors (twenty within one second) only disables hiding for a few seconds. The error is in the log, and once per startup also in chat,
+     * so that it can be reported without a log file.
      */
     private static void failed(Throwable e) {
         long now = System.currentTimeMillis();
@@ -320,9 +320,9 @@ public final class ParticleHider {
     }
 
     /**
-     * Ist das eine Flamme, die das Fire Veil Overlay verdrängen soll? Zuerst der billige Zeitvergleich: außerhalb der neun Sekunden
-     * nach einem Wurf kostet das Paket nichts weiter. Wie bei IQ gilt es für jede Flamme, die in dieser Zeit eintrifft - auch für die
-     * von Mitspielern.
+     * Is this a flame that the Fire Veil Overlay should displace? First the cheap time comparison: outside the nine seconds
+     * after a throw the packet costs nothing further. As in IQ it applies to every flame that arrives in this time - also to those
+     * of other players.
      */
     private static boolean isFireVeilFlame(ClientboundLevelParticlesPacket packet) {
         if (!FireVeil.hidesDefaultFlames(System.currentTimeMillis())) return false;
@@ -343,7 +343,7 @@ public final class ParticleHider {
         return false;
     }
 
-    /** Die Farbe eines Staubpartikels als 0xRRGGBB, aus den drei Anteilen zwischen 0 und 1 */
+    /** The color of a dust particle as 0xRRGGBB, from the three components between 0 and 1 */
     static int dustRgb(float red, float green, float blue) {
         int r = Math.round(red * 255f);
         int g = Math.round(green * 255f);
@@ -351,7 +351,7 @@ public final class ParticleHider {
         return (r << 16) | (g << 8) | b;
     }
 
-    /** Gehört ein Partikel dieses Aussehens (Art, Anzahl, Tempo, Farbe oder -1) zu der Regel? */
+    /** Does a particle of this appearance (type, count, speed, color or -1) belong to the rule? */
     private static boolean matches(Rule rule, String type, int count, double speed, int rgb) {
         for (Look wanted : rule.looks) {
             if (!wanted.type().equals(type) || wanted.count() != count) continue;
@@ -362,7 +362,7 @@ public final class ParticleHider {
         return false;
     }
 
-    /** Für die Prüfung: der Name der ersten Regel, zu der ein Partikel dieses Aussehens gehört - oder null */
+    /** For the check: the name of the first rule to which a particle of this appearance belongs - or null */
     static String ruleFor(String type, int count, double speed, int rgb) {
         for (Rule rule : RULES) if (matches(rule, type, count, speed, rgb)) return rule.name;
         return null;
@@ -381,10 +381,10 @@ public final class ParticleHider {
     }
 
     /**
-     * Gehört das Partikel zu mir (Schalter "eigene") oder zu irgendeinem Spieler um mich (Schalter "alle")?
+     * Does the particle belong to me (switch "own") or to any player around me (switch "all")?
      *
-     * Getragene Rüstung: ich trage sie, und das Partikel ist nah. Gehaltenes Item: ich habe es eben benutzt - oder, bei
-     * "alle", irgendein Spieler hält es in der Hand, und das Partikel ist nah an ihm.
+     * Worn armor: I am wearing it, and the particle is close. Held item: I have just used it - or, with
+     * "all", any player is holding it in hand, and the particle is close to them.
      */
     private static boolean belongs(Minecraft client, ClientboundLevelParticlesPacket packet, Rule rule, HideMode mode) {
         Player me = client.player;
@@ -406,7 +406,7 @@ public final class ParticleHider {
         return false;
     }
 
-    /** Trägt der Spieler mindestens ein Teil, dessen Kennung so anfängt? */
+    /** Is the player wearing at least one piece whose identifier starts like this? */
     private static boolean wears(Player player, List<String> prefixes) {
         for (EquipmentSlot slot : ARMOUR) {
             String id = idOf(player.getItemBySlot(slot));

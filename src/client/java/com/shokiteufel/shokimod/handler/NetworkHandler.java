@@ -13,166 +13,166 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.network.chat.Component;
 
-/** Serverwechsel und eingehende Chatnachrichten. */
+/** Server switching and incoming chat messages. */
 public class NetworkHandler {
 
     /**
-     * "[Sacks] +269 items. (Last 5s.)" - die Sammelzeile, die Hypixel alle paar
-     * Sekunden schickt.
+     * "[Sacks] +269 items. (Last 5s.)" - the summary line that Hypixel sends every few
+     * seconds.
      *
-     * Menge und Zeitraum stehen nie fest, und manchmal sind es zwei Hälften:
-     * "+10,144 items, -812,640 items. (Last 10s.)". Das Muster lässt beides zu, bleibt
-     * aber streng genug, dass andere Zeilen mit demselben Kopf stehen bleiben - "Moved
-     * 9 Enchanted Bone from your Sacks to your inventory." etwa soll man weiter sehen.
+     * Amount and time span are never fixed, and sometimes there are two halves:
+     * "+10,144 items, -812,640 items. (Last 10s.)". The pattern allows both, but stays
+     * strict enough that other lines with the same header remain - "Moved
+     * 9 Enchanted Bone from your Sacks to your inventory.", for instance, should still be seen.
      */
     private static final java.util.regex.Pattern SACK_SUMMARY = java.util.regex.Pattern.compile(
             "^\\[Sacks\\]\\s*[+-][\\d,.]+ items?(?:,\\s*[+-][\\d,.]+ items?)*\\.?(?:\\s*\\(Last [^)]*\\))?\\.?$");
 
-    /** Farbcodes einer Chatzeile. Vorbereitet, weil jede Nachricht hier durchläuft */
+    /** Color codes of a chat line. Precompiled, because every message passes through here */
     private static final java.util.regex.Pattern COLOUR_CODE = java.util.regex.Pattern.compile("§[0-9a-fk-or]");
 
     public static void init() {
-        // Chat (Teil 1): der Blick auf die Spieler in der Nähe (Hide Far Deaths)
+        // Chat (part 1): the look at the players nearby (Hide Far Deaths)
         com.shokiteufel.shokimod.chat.ChatFilters.register();
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             GameState.resetAll();
-            // Gemeldete Funde gelten nur für die Welt, in der sie gesehen wurden
+            // Reported finds apply only to the world in which they were seen
             ShinyAlert.reset();
             FloorDropHandler.reset();
             NestTracker.reset();
             SessionManager.onWorldChange();
             RareLootHandler.reset();
             com.shokiteufel.shokimod.scanner.ItemChanges.reset();
-            // Der erste Essence-Stand im neuen Profil ist der Anfang, kein Fund
+            // The first essence count in the new profile is the starting point, not a find
             com.shokiteufel.shokimod.scanner.EssenceState.reset();
             PestReminder.reset();
             VisitorReminder.reset();
             HotspotTracker.reset();
-            // Das Pet bleibt über den Weltwechsel (im Dungeon steht in der Tab-Liste keins); ein anderes Profil meldet sich per "Profile ID"
+            // The pet stays across the world change (in the dungeon the tab list shows none); a different profile announces itself via "Profile ID"
             com.shokiteufel.shokimod.scanner.PetState.worldJoined();
             com.shokiteufel.shokimod.scanner.PerformanceState.reset();
-            // Beim Betreten eines Mineshafts setzt Hypixel die Abklingzeit der Fähigkeit zurück: das ist keine Bereitschaft
+            // On entering a mineshaft Hypixel resets the cooldown of the ability: that is not readiness
             com.shokiteufel.shokimod.scanner.MiningState.worldJoined();
-            // Jeder Mineshaft ist eine eigene Welt: Die Meldung, in welchem man steht, kommt in jedem neuen einmal
+            // Every mineshaft is a world of its own: the message saying which one you are in comes once in each new one
             com.shokiteufel.shokimod.scanner.MineshaftState.worldJoined();
-            // Chat (Teil 1): was ein Chat-Filter über mehrere Zeilen hinweg merkt (offene Blöcke, Stash-Stand), gilt nur für diese Welt
+            // Chat (part 1): what a chat filter remembers across several lines (open blocks, stash state) applies only to this world
             com.shokiteufel.shokimod.chat.ChatFilters.worldChanged();
-            // Dojo: die Arena und der Test gelten nur für diese Welt
+            // Dojo: the arena and the test apply only to this world
             DojoState.reset();
         });
 
-        // Die Action Bar: alle Leser UND die Änderung (Skill progress > Hide in action bar) stehen in MODIFY_GAME. Dort wird das ORIGINAL gelesen, danach erst
-        // geändert; ALLOW_GAME lässt sie nur durch. Wer zuerst läuft, ALLOW_GAME oder MODIFY_GAME, ist damit gleich: Jeder Leser sieht die Leiste genau einmal,
-        // und zwar so, wie Hypixel sie schickte (ein Leser in ALLOW_GAME sähe sie, je nach Reihenfolge, schon ohne den Zugewinn)
+        // The action bar: all readers AND the change (Skill progress > Hide in action bar) are in MODIFY_GAME. There the ORIGINAL is read, only after that is it
+        // changed; ALLOW_GAME just lets it through. So it makes no difference which runs first, ALLOW_GAME or MODIFY_GAME: every reader sees the bar exactly once,
+        // and as Hypixel sent it (a reader in ALLOW_GAME would, depending on the order, see it already without the gain)
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> overlay ? onActionBar(message) : message);
 
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-            // Die Action Bar ist keine Chatzeile, dort greifen keine Regeln: Ihre Leser stehen in onActionBar (MODIFY_GAME)
+            // The action bar is not a chat line, no rules apply there: its readers are in onActionBar (MODIFY_GAME)
             if (overlay) return true;
 
             String msg = message.getString();
 
             String unformattedMsg = COLOUR_CODE.matcher(msg).replaceAll("");
 
-            // Dojo: Master Taos Zeilen sagen, ob man in der Arena steht und welcher Test läuft - nur mit einem Helfer an; sonst bleibt der Stand leer
+            // Dojo: Master Tao's lines say whether one is in the arena and which test is running - only with a helper on; otherwise the state stays empty
             if (com.shokiteufel.shokimod.data.FeatureGate.dojo()) DojoState.onChatMessage(unformattedMsg);
             else DojoState.reset();
-            // Die Lauf-Mitschrift liest nur mit und ändert an der Zeile nichts
+            // The run transcript only reads along and changes nothing about the line
             SessionManager.onChatMessage(msg);
-            // Das Dungeon log merkt sich, was für den Lauf wichtig ist (Türen, Boss, Tode, Wertung) - nur während eines Laufs
+            // The Dungeon log remembers what is important for the run (doors, boss, deaths, score) - only during a run
             com.shokiteufel.shokimod.util.DungeonLog.chat(unformattedMsg);
-            // Das Leap Menu: die Meldung nach einem Sprung (Partychat, Spieler ausblenden) und der Stand von Tür, Blutraum und Kern
+            // The Leap Menu: the message after a leap (party chat, hide players) and the state of door, blood room and core
             com.shokiteufel.shokimod.sprung.SprungMenue.chat(unformattedMsg);
-            // Seltene Funde ebenso: bewerten und melden, die Zeile bleibt
-            // Ein Pet nennt seine Seltenheit nur als Farbe, deshalb bekommt der Alarm sie als Wort. Die von "Pet Drop Rarity" neu geschriebene Zeile ist
-            // derselbe Fund und wird nicht noch einmal gewertet
+            // Rare finds likewise: rate and report them, the line stays
+            // A pet states its rarity only as a color, therefore the alert gets it as a word. The line rewritten by "Pet Drop Rarity" is
+            // the same find and is not counted again
             if (!(com.shokiteufel.shokimod.chat.ChatFilters.isSending() && unformattedMsg.contains("PET DROP!"))) {
                 RareLootHandler.onChatMessage(com.shokiteufel.shokimod.chat.ChatFilters.plainWithPetRarity(message, unformattedMsg));
             }
-            // Die Crystal Hollows: eine Zeile, die einen Ort belegt (ein NPC spricht, ein Kristall wird gemeldet), setzt ihn auf die eigene Stelle
+            // The Crystal Hollows: a line that proves a location (an NPC speaks, a crystal is reported) sets it to one's own position
             com.shokiteufel.shokimod.handler.CrystalMap.onChatMessage(unformattedMsg);
-            // Ein Pet auf Höchststufe gehört in den Kasten - es fällt nie ins Inventar
+            // A pet at max level belongs in the box - it never drops into the inventory
             com.shokiteufel.shokimod.handler.ProfitTracker.onChatMessage(msg, unformattedMsg);
-            // Der Shiny-Ruf eines anderen: nur hören, nichts ändern
+            // Someone else's shiny call: only listen, change nothing
             ShinyAlert.onChatMessage(unformattedMsg);
-            // Der Kuchen-Alarm merkt sich, wann welcher Kuchen gegessen wurde
+            // The cake alert remembers when which cake was eaten
             CakeReminder.onChatMessage(unformattedMsg);
-            // Ubik's Cube: die Zeile mit der Restzeit, wenn man zu früh wiederkommt
+            // Ubik's Cube: the line with the remaining time when one comes back too early
             UbikReminder.onChatMessage(unformattedMsg);
             RareCatchAlert.onChatMessage(unformattedMsg);
-            // Ein eigenes Cocoon: Titel und Gruppenchat, wie eingestellt
+            // One's own cocoon: title and party chat, as configured
             com.shokiteufel.shokimod.handler.SeaCreatureCocoon.onChatMessage(unformattedMsg);
-            // Inventory > Bazaar: Kauf und Verkauf merken; die Abbruchzeile eines Kaufauftrags ersetzt die Mod durch ihre eigene
+            // Inventory > Bazaar: remember buys and sales; the mod replaces the cancel line of a buy order with its own
             boolean bazaarCancelled = com.shokiteufel.shokimod.handler.BazaarHelpers.onChatMessage(unformattedMsg);
-            // Misc: ein Verkauf an einen NPC geht in die Summe des Tages
+            // Misc: a sale to an NPC goes into the total of the day
             com.shokiteufel.shokimod.handler.NpcDayLimit.onChatMessage(unformattedMsg);
-            // Der eigene Slayer-Boss wurde eingesponnen: Titel und Ton
+            // One's own slayer boss was cocooned: title and sound
             com.shokiteufel.shokimod.handler.SlayerCocoon.onChatMessage(unformattedMsg);
-            // Der Zähler für Fänge, Double Hooks und Cocoons liest dieselbe Zeile
+            // The counter for catches, double hooks and cocoons reads the same line
             com.shokiteufel.shokimod.handler.SeaCreatureTracker.onChatMessage(unformattedMsg);
             com.shokiteufel.shokimod.handler.MineshaftProfit.onChatMessage(unformattedMsg);
             com.shokiteufel.shokimod.handler.EffectsTracker.onChatMessage(unformattedMsg);
-            // "Your Plasmaflux Power Orb despawned." - die Meldung, wenn ein Deployable abläuft
+            // "Your Plasmaflux Power Orb despawned." - the message when a deployable expires
             com.shokiteufel.shokimod.handler.DeployableReminder.onChatMessage(unformattedMsg);
-            // Der Wechsel per Autopet ist die einzige Meldung über das aktive Pet,
-            // die ohne offenes Menü kommt
-            // (mit der Komponente: der Mauszeiger-Text der Zeile nennt das Pet-Item)
+            // Switching via Autopet is the only message about the active pet
+            // that comes without an open menu
+            // (with the component: the hover text of the line names the pet item)
             com.shokiteufel.shokimod.scanner.PetState.onChatMessage(message, unformattedMsg);
 
-            // Der Sky-Mall-Buff wird nur einmal am Tag angekündigt - diese Zeile ist
-            // die einzige Gelegenheit, ihn mitzubekommen
+            // The Sky Mall buff is announced only once a day - this line is
+            // the only opportunity to catch it
             MiningState.onChatMessage(unformattedMsg);
-            // Eine Leichen-Stelle aus der Party ist ein Marker wert - sie kommt von
-            // jemandem, der davorsteht
+            // A corpse location from the party is worth a marker - it comes from
+            // someone who is standing in front of it
             com.shokiteufel.shokimod.scanner.CorpseFinder.onChatMessage(unformattedMsg);
-            // Ein Plus im Gildenchat nach dem Vanguard-Ruf bekommt einen Einladen-Knopf
+            // A plus in guild chat after the Vanguard call gets an invite button
             com.shokiteufel.shokimod.handler.VanguardGuildCall.onChatMessage(unformattedMsg);
-            // Party-Einladungen: die wartende merken (Annehmen-Taste) und ein Wort im Gildenchat zum Einladen anbieten
+            // Party invites: remember the pending one (accept key) and offer a word in guild chat for inviting
             PartyInvites.onChatMessage(message, unformattedMsg);
-            // Was ein Slayer-Boss zu starten kostet, geht in die Bilanz
+            // What it costs to start a slayer boss goes into the balance
             com.shokiteufel.shokimod.handler.SlayerSpawnCost.onChatMessage(unformattedMsg);
-            // Wie lange der Boss gedauert hat: Beginn der Quest, Erscheinen und Tod des Bosses
+            // How long the boss took: start of the quest, spawn and death of the boss
             com.shokiteufel.shokimod.handler.SlayerKillTime.onChatMessage(unformattedMsg);
-            // Ein Schlüssel kostet, wenn die Leiche ihre Beute ausschüttet
+            // A key costs when the corpse pours out its loot
             com.shokiteufel.shokimod.handler.CorpseKeyCost.onChatMessage(unformattedMsg);
-            // Mining > Corpse tracker: der Block einer geöffneten Leiche (Beute minus Schlüssel) - nur mit Schalter, liest nur mit
+            // Mining > Corpse tracker: the block of an opened corpse (loot minus key) - only with the switch, only reads along
             com.shokiteufel.shokimod.handler.CorpseTracker.onChatMessage(unformattedMsg);
-            // "Your Divan's Drill has 50% fuel remaining!" bekommt eine Zeile zum Auftanken
+            // "Your Divan's Drill has 50% fuel remaining!" gets a line for refueling
             com.shokiteufel.shokimod.handler.DrillRefuel.onChatMessage(unformattedMsg);
-            // Garden > Pest Timer: "GROSS! A Pest has appeared in Plot - 4!" beginnt den Cooldown - nur mit Schalter, liest nur mit
+            // Garden > Pest Timer: "GROSS! A Pest has appeared in Plot - 4!" starts the cooldown - only with the switch, only reads along
             com.shokiteufel.shokimod.handler.PestTimer.onChatMessage(unformattedMsg);
-            // Chat (Teil 3): Sound Responses, Current Chat Display und die Listen für Tab Complete lesen die Zeile - jeder mit seinem Schalter, vor dem Ausblenden
+            // Chat (part 3): Sound Responses, Current Chat Display and the lists for Tab Complete read the line - each with its own switch, before hiding
             com.shokiteufel.shokimod.chat.ChatLineReaders.onChatMessage(message, unformattedMsg);
-            // Der Profit-Tracker liest seine Chat-Quellen (Säcke, Leichen, Shards) aus dem Paketstrom (KernAnschluss), nicht hier
+            // The Profit Tracker reads its chat sources (sacks, corpses, shards) from the packet stream (KernAnschluss), not here
 
-            // Ein "false" blendet die Originalzeile aus
+            // A "false" hides the original line
             boolean zeigen = ChatRuleHandler.handleMessage(message, msg, unformattedMsg);
-            // Hypixels Zeilen zu den Deployables lassen sich ausblenden - die Meldung hat sie schon gesehen
+            // Hypixel's lines about the deployables can be hidden - the alert has already seen them
             if (zeigen && com.shokiteufel.shokimod.handler.DeployableReminder.hides(unformattedMsg)) zeigen = false;
-            // Fishing > Frozen Blaze: Im ganzen Set kommt mit jedem Kill der Party eine Lootshare-Zeile - sie ist gelesen (Jagd-Zähler, Rare Loot), jetzt darf sie weg
+            // Fishing > Frozen Blaze: in the full set a lootshare line comes with every kill of the party - it has been read (hunting counter, Rare Loot), now it may go
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesLootshare(unformattedMsg)) zeigen = false;
-            // Fishing > Frozen Blaze: Die Zeilen des NPC "Tribe Member" auf Wunsch auch
+            // Fishing > Frozen Blaze: the lines of the NPC "Tribe Member" too, if desired
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesTribeMember(unformattedMsg)) zeigen = false;
-            // Fishing > Frozen Blaze: Handelsanfragen und ihr "expired" auf Wunsch auch
+            // Fishing > Frozen Blaze: trade requests and their "expired" too, if desired
             if (zeigen && com.shokiteufel.shokimod.handler.FrozenBlaze.hidesTradeRequests(unformattedMsg)) zeigen = false;
-            // Party: die Antwort auf den eigenen, stillen /party list ist gelesen (ChatLineReaders oben) und darf weg
+            // Party: the response to one's own silent /party list has been read (ChatLineReaders above) and may go
             if (zeigen && PartySync.hides(unformattedMsg)) zeigen = false;
-            // Misc > Prevent early commands: Hypixels "You may only use this command after Ns on the server!" ist gelesen (der Befehl wartet und geht nochmal hinaus) und darf weg
+            // Misc > Prevent early commands: Hypixel's "You may only use this command after Ns on the server!" has been read (the command waits and goes out again) and may go
             if (zeigen && com.shokiteufel.shokimod.handler.EarlyCommands.hides(unformattedMsg)) zeigen = false;
-            // Garden > Visitor chat: die Sprechzeilen der Besucher weg, der Block nach "OFFER ACCEPTED" als eine kurze Zeile - nach allen Lesern
+            // Garden > Visitor chat: the speech lines of the visitors gone, the block after "OFFER ACCEPTED" as one short line - after all readers
             if (zeigen && com.shokiteufel.shokimod.handler.VisitorChat.onChatMessage(message, unformattedMsg)) zeigen = false;
-            // Inventory > Bazaar: Hypixels Abbruchzeile weicht der Zeile mit dem Klick
+            // Inventory > Bazaar: Hypixel's cancel line gives way to the line with the click
             if (zeigen && bazaarCancelled) zeigen = false;
-            // Chat (Teil 1): ausblenden oder durch eine kompakte Zeile ersetzen - zuletzt, damit jeder Handler oben die Zeile schon gesehen hat
-            // Chat (Teil 2): dazu die Komponente der Zeile - wer sie umschreibt (Münzen kürzen, Pet-Seltenheit ...), baut die neue aus ihren Teilen
+            // Chat (part 1): hide or replace with a compact line - last, so that every handler above has already seen the line
+            // Chat (part 2): in addition the component of the line - whoever rewrites it (shorten coins, pet rarity ...) builds the new one from its parts
             if (zeigen && com.shokiteufel.shokimod.chat.ChatFilters.hides(unformattedMsg, message)) zeigen = false;
 
-            // Die Sammelzeile der Säcke zuletzt - erst muss jeder sie gelesen haben.
+            // The summary line of the sacks last - first everyone has to have read it.
             //
-            // Sie steht hier ganz unten und nicht oben: Was in einen Sack fällt, sieht
-            // das Inventar nie, und diese Zeile ist die einzige Meldung darüber. Wer
-            // sie früher abfangen würde, hätte einen Kasten, der nichts mehr zählt
+            // It is down here at the bottom and not at the top: the inventory never sees what drops
+            // into a sack, and this line is the only message about it. Whoever
+            // intercepted it earlier would have a box that no longer counts anything
             if (zeigen && com.shokiteufel.shokimod.data.ModConfig.INSTANCE.profit.hideSackLine
                     && SACK_SUMMARY.matcher(unformattedMsg.trim()).matches()) {
                 return false;
@@ -182,52 +182,52 @@ public class NetworkHandler {
     }
 
     /**
-     * Die Aktionsleiste: erst lesen alle Leser das ORIGINAL (jeder einmal), dann schneidet "Hide in action bar" auf Wunsch den Zugewinn der Fähigkeit heraus.
-     * Gibt die Zeile zurück, die angezeigt wird: bei ausgeschaltetem Schalter (oder wenn nichts zu entfernen ist) dieselbe Komponente, sonst eine neue.
+     * The action bar: first all readers read the ORIGINAL (each once), then "Hide in action bar" cuts out the skill gain if desired.
+     * Returns the line that is displayed: with the switch off (or if there is nothing to remove) the same component, otherwise a new one.
      *
-     * Beim Abbauen steht der Essence-Zugang dort ("+3 Fossil Essence") und sonst nirgends. Wer das Widget der Tab-Liste nicht anhat, wird nur hier gezählt.
-     * Die Zeile kommt in jedem Tick, deshalb erst der billige Blick auf das Wort und nur dann die Arbeit.
+     * While mining, the essence gain is shown there ("+3 Fossil Essence") and nowhere else. Whoever does not have the tab list widget on is only counted here.
+     * The line comes in every tick, therefore first the cheap look for the word and only then the work.
      */
     static Component onActionBar(Component message) {
         String msg = message.getString();
 
-        // Der Skill-XP-Zähler liest den Zugewinn "+3,909.8 Fishing (...)": nur bei einem Plus, und nur wenn er an ist
+        // The skill XP counter reads the gain "+3,909.8 Fishing (...)": only with a plus, and only if it is on
         if (FeatureGate.skillXp() && msg.indexOf('+') >= 0 && GameState.Server.isSkyblock()) {
             com.shokiteufel.shokimod.handler.SkillXpTracker.onActionBar(COLOUR_CODE.matcher(msg).replaceAll(""));
         }
-        // Skill progress: Stufe und Fortschritt aus derselben Zeile; nur bei einem Plus, und nur wenn es an ist.
-        // skillShown: Der Zugewinn ist in den Kasten gegangen - nur dann darf er unten aus der Leiste
+        // Skill progress: level and progress from the same line; only with a plus, and only if it is on.
+        // skillShown: the gain has gone into the box - only then may it be removed from the bar below
         boolean skillShown = false;
         if (FeatureGate.skillProgress() && msg.indexOf('+') >= 0 && GameState.Server.isSkyblock()) {
             skillShown = com.shokiteufel.shokimod.handler.SkillProgress.onActionBar(COLOUR_CODE.matcher(msg).replaceAll(""));
         }
-        // Chat (Teil 2): SkyBlock XP in Chat - erst der Schalter, dann ein Blick auf das Wort, dann erst wird die Leiste gelesen
+        // Chat (part 2): SkyBlock XP in Chat - first the switch, then a look for the word, only then is the bar read
         if (FeatureGate.skyblockXpInChat() && msg.indexOf("SkyBlock XP") >= 0 && GameState.Server.isSkyblock()) {
             com.shokiteufel.shokimod.chat.SkyblockXpInChat.onActionBar(message);
         }
-        // Im Dungeon steht dort "0/6 Secrets": wie viele des Raums schon gefunden sind (Funny Map: "3/9" statt nur "9")
+        // In the dungeon it says "0/6 Secrets" there: how many of the room have already been found (Funny Map: "3/9" instead of just "9")
         if (msg.indexOf("Secrets") >= 0 && FeatureGate.funnyMap() && GameState.Server.isSkyblock()) {
             com.shokiteufel.shokimod.dungeonkarte.FunnyKarte.onActionBar(COLOUR_CODE.matcher(msg).replaceAll(""));
         }
-        // Misc > Hotbar cooldowns: der Name der Fähigkeit aus "-24 Mana (Name)". Auch die Leiste ohne ihn wird gemeldet (leer): An ihr merkt der Leser,
-        // dass dieselbe Zeile nicht mehr steht
+        // Misc > Hotbar cooldowns: the name of the ability from "-24 Mana (Name)". The bar without it is reported too (empty): by it the reader notices
+        // that the same line is no longer there
         if (FeatureGate.hotbarCooldown()) {
             HotbarCooldown.onActionBar(msg.indexOf("Mana (") >= 0 ? COLOUR_CODE.matcher(msg).replaceAll("") : "");
         }
         if (FeatureGate.itemChanges() && GameState.Server.isSkyblock()) {
-            // Auch die Zeile ohne Essence wird gemeldet: An ihr merkt der
-            // Zähler, dass das Segment weg ist, und lässt denselben Betrag
-            // später wieder zählen
+            // The line without essence is reported too: by it the counter
+            // notices that the segment is gone, and lets the same amount
+            // count again later
             ItemChanges.report(EssenceState.processActionBar(msg.contains("Essence")
                     ? COLOUR_CODE.matcher(msg).replaceAll("")
                     : ""), "essence bar");
         }
 
-        // Zuletzt, nach allen Lesern: Skill progress > Hide in action bar
+        // Last, after all readers: Skill progress > Hide in action bar
         if (!skillShown || !FeatureGate.hideSkillGain()) return message;
         String legacy = ScoreboardUtils.toLegacyString(message);
         String stripped = SkillProgress.stripSkillGain(legacy);
-        // Nichts zu entfernen: dieselbe Komponente, nichts neu gebaut
+        // Nothing to remove: the same component, nothing newly built
         return stripped.equals(legacy) ? message : Component.literal(stripped);
     }
 }

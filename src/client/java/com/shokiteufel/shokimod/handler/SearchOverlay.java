@@ -20,23 +20,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Inventory > Search overlay: Tippt man im Basar oder im Auktionshaus auf "Search", geht kein Schild auf, sondern ein eigenes Fenster mit dem Eingabefeld, ein paar Vorschlägen
- * zum Anklicken und den letzten Suchen. Beim Fertigmachen (Enter oder Knopf) schickt es den Text an den Server, als hätte man ihn auf das Schild getippt.
+ * Inventory > Search overlay: when you click "Search" in the Bazaar or the Auction House, no sign opens but a window of its own with the input field, a few suggestions
+ * to click and the recent searches. On finishing (Enter or button) it sends the text to the server as if you had typed it on the sign.
  *
- * <p>Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code OverlayScreen}, {@code LocalPlayerMixin}, am Klon gelesen, Stand 23.11.2026; Einstellung "AH/BZ
- * Search Overlay"). Die Umsetzung ist eigenes Java; der Einsprung ist ein Mixin in der nicht erforderlichen Konfiguration ({@link
- * com.shokiteufel.shokimod.mixin.SearchOverlayMixin}): Ein Fehler hier kann den Start nicht verhindern, und wo etwas schiefgeht, geht das Schild ganz normal auf. Die Regeln
- * (welches Schild, welche Vorschläge, wie der Text auf die Zeilen kommt) stehen in {@link SearchOverlayRules}.
+ * <p>Origin of the idea: Skyblocker (LGPL-3.0, {@code SearchOverManager}, {@code OverlayScreen}, {@code LocalPlayerMixin}, read from the clone, as of 23.11.2026; setting "AH/BZ
+ * Search Overlay"). The implementation is our own Java; the hook is a mixin in the non-required configuration ({@link
+ * com.shokiteufel.shokimod.mixin.SearchOverlayMixin}): an error here cannot prevent the start, and wherever something goes wrong, the sign opens completely normally. The rules
+ * (which sign, which suggestions, how the text is put onto the lines) are in {@link SearchOverlayRules}.
  *
- * <p><b>Ein Klick oder eine Eingabe ist eine Handlung am Server:</b> Das Fenster schickt genau einmal beim Fertigmachen, nie von selbst. Ein Klick auf einen Vorschlag setzt den
- * Namen ein und macht fertig - wie bei Skyblocker.
+ * <p><b>A click or an input is an action on the server:</b> the window sends exactly once on finishing, never by itself. A click on a suggestion puts in the
+ * name and finishes - as in Skyblocker.
  *
- * <p>Abweichungen von Skyblocker: kein Museum (dafür fehlt der Mod die Liste der Spenden), keine Befehle {@code /ahs} und {@code /bzs}, kein Knopf für Pet-Stufe 100 und keine
- * Sterne; die Vorschläge kommen aus der Item-Liste von Hypixel ({@link SearchNames}), nicht aus dem NEU-Repo, und stehen mit den Namen, die mit der Eingabe beginnen, zuerst.
+ * <p>Deviations from Skyblocker: no museum (the mod lacks the list of donations for that), no commands {@code /ahs} and {@code /bzs}, no button for pet level 100 and no
+ * stars; the suggestions come from Hypixel's item list ({@link SearchNames}), not from the NEU repo, and those whose names start with the input come first.
  */
 public final class SearchOverlay {
 
-    /** Das Schild, das übernommen wurde (null: keines offen) und welche Seite (in 26.3 ein {@link SignTextSlot}, vorn oder hinten) */
+    /** The sign that was taken over (null: none open) and which side (in 26.3 a {@link SignTextSlot}, front or back) */
     private static SignBlockEntity sign;
     private static SignTextSlot slot;
     private static Place place = Place.BAZAAR;
@@ -51,12 +51,12 @@ public final class SearchOverlay {
         return ModConfig.INSTANCE.inventory.bazaarAuction.searchOverlay;
     }
 
-    // ------------------------------------------------------------------ Einsprung
+    // ------------------------------------------------------------------ Entry point
 
     /**
-     * Vom Mixin aus, wenn ein Schild aufgehen soll: Ist es ein Suchschild im Basar oder im Auktionshaus und das Overlay dafür an, geht stattdessen das Fenster auf.
+     * From the mixin, when a sign is about to open: if it is a search sign in the Bazaar or the Auction House and the overlay for it is on, the window opens instead.
      *
-     * @return ob das Schild übernommen wurde (das Mixin lässt dann das Schild zu); false bei jedem Zweifel
+     * @return whether the sign was taken over (the mixin then leaves the sign closed); false in any case of doubt
      */
     public static boolean open(SignBlockEntity signEntity, SignTextSlot side) {
         try {
@@ -86,14 +86,14 @@ public final class SearchOverlay {
         }
     }
 
-    /** Die vier Zeilen eines Schildes als Text; fehlt eine, ist sie leer */
+    /** The four lines of a sign as text; if one is missing, it is empty */
     static String[] linesOf(List<Component> messages) {
         String[] lines = new String[4];
         for (int i = 0; i < 4; i++) lines[i] = messages != null && i < messages.size() && messages.get(i) != null ? messages.get(i).getString() : "";
         return lines;
     }
 
-    // ------------------------------------------------------------------ Zustand für das Fenster
+    // ------------------------------------------------------------------ State for the window
 
     public static Place place() {
         return place;
@@ -103,7 +103,7 @@ public final class SearchOverlay {
         return search;
     }
 
-    /** Die Eingabe hat sich geändert: neu vorschlagen */
+    /** The input has changed: suggest anew */
     public static void setSearch(String text) {
         search = text == null ? "" : text;
         refresh();
@@ -122,14 +122,14 @@ public final class SearchOverlay {
         suggestions = SearchOverlayRules.suggestions(place == Place.BAZAAR ? SearchNames.bazaar() : SearchNames.auction(), search, max);
     }
 
-    /** Die letzten Suchen an diesem Ort, die neueste zuerst, höchstens so viele, wie die Einstellung sagt */
+    /** The recent searches at this place, the newest first, at most as many as the setting says */
     public static List<String> history() {
         List<String> all = place == Place.BAZAAR ? config().bazaarHistory : config().auctionHistory;
         int length = Math.max(0, config().historyLength);
         return all.size() > length ? new ArrayList<>(all.subList(0, length)) : new ArrayList<>(all);
     }
 
-    /** Einen Eintrag aus dem Verlauf löschen (der Index zählt in {@link #history()}) */
+    /** Delete an entry from the history (the index counts in {@link #history()}) */
     public static void removeHistory(int index) {
         List<String> shown = history();
         if (index < 0 || index >= shown.size()) return;
@@ -145,11 +145,11 @@ public final class SearchOverlay {
         else config().auctionHistory = list;
     }
 
-    // ------------------------------------------------------------------ Fertigmachen
+    // ------------------------------------------------------------------ Finishing
 
     /**
-     * Das Fenster schließt: Der Text geht auf das Schild (bei "abgebrochen" ein leerer - wie bei Skyblocker mit Escape; am Spiel ungeprüft, was Hypixel daraus macht).
-     * Geschieht nur einmal je Schild.
+     * The window closes: the text goes onto the sign (on "cancelled" an empty one - as in Skyblocker with Escape; not tested in game what Hypixel makes of it).
+     * Happens only once per sign.
      */
     public static void finish(boolean cancelled) {
         SignBlockEntity target = sign;
@@ -165,7 +165,7 @@ public final class SearchOverlay {
             Minecraft client = Minecraft.getInstance();
             if (client.getConnection() == null) return;
             String[] lines = SearchOverlayRules.splitForSign(SearchOverlayRules.forSign(text));
-            // Die dritte und vierte Zeile bleiben, wie das Schild sie trägt ("^^^^^^^^^^^^^^^", "Enter query"); die Eingabe steht in den ersten beiden
+            // The third and fourth line stay as the sign carries them ("^^^^^^^^^^^^^^^", "Enter query"); the input is in the first two
             String[] kept = linesOf(target.getText(slot).getMessages(client.isTextFilteringEnabled()));
             client.getConnection().send(new ServerboundSignUpdatePacket(target.getBlockPos(), List.of(lines[0], lines[1], kept[2], kept[3]), slot));
         } catch (RuntimeException e) {

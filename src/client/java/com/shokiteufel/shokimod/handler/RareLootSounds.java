@@ -7,42 +7,42 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Die Töne des Rare-Loot-Alarms, wenn sie nacheinander laufen sollen (Rare Loot > Several sounds).
+ * The sounds of the Rare Loot alert when they are to play one after another (Rare Loot > Several sounds).
  *
- * Ein Beutebündel oder zwei Zeilen kurz hintereinander lösen mehrere Töne aus. Hier wird erst einen Augenblick gesammelt - aus einem
- * Bündel kommen die Funde dicht hintereinander, aber nicht im selben Moment, und der erste soll nicht schon laufen, während die anderen noch
- * eintreffen (dieselbe Pause wie bei den Bannern) -, dann kommt die höchste Stufe zuerst und die nächste erst, wenn die laufende zu Ende ist.
- * Wer während eines laufenden Tons dazukommt, steht an und wird eingereiht: der höchste der Wartenden ist als Nächster dran.
+ * A loot bundle or two lines in quick succession trigger several sounds. Here things are first collected for a moment - from a
+ * bundle the finds come close together but not at the same instant, and the first should not already be playing while the others are still
+ * arriving (the same pause as with the banners) -, then the highest tier comes first and the next only when the running one is over.
+ * Whoever joins while a sound is playing queues up and is sorted in: the highest of those waiting is next.
  *
- * Dieselbe Stufe steht nur einmal an: Fünf gleiche Funde aus einem Bündel sind nicht fünfmal derselbe Ton hintereinander.
+ * The same tier is only queued once: five identical finds from a bundle are not the same sound five times in a row.
  */
 final class RareLootSounds {
 
-    /** So lange wird nach dem letzten Zugang noch gesammelt, bevor der erste Ton anfängt */
+    /** For this long after the last addition collecting continues before the first sound starts */
     private static final long GATHER_MILLIS = 200L;
-    /** Notausgang: Meldet sich ein Ton so lange nicht als beendet, läuft die Schlange weiter - sonst bliebe sie für immer stehen */
+    /** Emergency exit: if a sound does not report itself as finished for this long, the queue moves on - otherwise it would be stuck forever */
     private static final long MAX_PLAY_MILLIS = 20_000L;
 
     private record Entry(String file, String channel, double rank, double coins, long arrivedAt) {
     }
 
-    /** Der Rückruf des Players kommt von einem anderen Faden als der Tick: alles hier geht durch diese Sperre */
+    /** The player's callback comes from a different thread than the tick: everything here goes through this lock */
     private static final Object LOCK = new Object();
     private static final List<Entry> waiting = new ArrayList<>();
     private static boolean playing = false;
     private static long playingSince = 0L;
     private static long lastArrival = 0L;
-    /** Zählt die gestarteten Töne: Ein Rückruf eines Tons, den der Notausgang schon abgelöst hat, gilt nicht mehr */
+    /** Counts the started sounds: a callback of a sound that the emergency exit has already replaced no longer counts */
     private static long generation = 0L;
 
     private RareLootSounds() {
     }
 
     /**
-     * Reiht einen Ton ein.
+     * Queues a sound.
      *
-     * @param rank  wonach gereiht wird: die Schwelle der Stufe, beim Farb-Alarm unendlich
-     * @param coins der Wert des Fundes - entscheidet zwischen zwei Tönen gleichen Rangs
+     * @param rank  what the queue is ordered by: the threshold of the tier, infinite for the dye alert
+     * @param coins the value of the find - decides between two sounds of equal rank
      */
     static void add(String file, String channel, double rank, double coins) {
         long now = System.currentTimeMillis();
@@ -51,7 +51,7 @@ final class RareLootSounds {
             for (int i = 0; i < waiting.size(); i++) {
                 Entry old = waiting.get(i);
                 if (!old.channel().equals(channel)) continue;
-                // Dieselbe Stufe steht schon an: der wertvollere Fund hält den Platz
+                // The same tier is already queued: the more valuable find keeps the place
                 if (coins > old.coins()) waiting.set(i, new Entry(file, channel, rank, coins, old.arrivedAt()));
                 return;
             }
@@ -59,7 +59,7 @@ final class RareLootSounds {
         }
     }
 
-    /** Jeden Tick: fangen die Wartenden an, wenn nichts mehr nachkam und gerade nichts läuft? */
+    /** Every tick: do the waiting ones start if nothing more has come in and nothing is running right now? */
     static void tick() {
         long now = System.currentTimeMillis();
         synchronized (LOCK) {
@@ -68,7 +68,7 @@ final class RareLootSounds {
         }
     }
 
-    /** Nach einem Weltwechsel gilt nichts Wartendes mehr. Ein laufender Ton läuft zu Ende */
+    /** After a world change nothing waiting counts anymore. A running sound plays to the end */
     static void clear() {
         synchronized (LOCK) {
             waiting.clear();
@@ -77,7 +77,7 @@ final class RareLootSounds {
         }
     }
 
-    /** Spielt den besten der Wartenden. Die Sperre muss gehalten werden */
+    /** Plays the best of the waiting ones. The lock must be held */
     private static void startNext(long now) {
         Entry best = waiting.get(0);
         for (int i = 1; i < waiting.size(); i++) {
@@ -87,7 +87,7 @@ final class RareLootSounds {
         playing = true;
         playingSince = now;
         long mine = ++generation;
-        // Fehlt die Datei oder scheitert der Ton, ruft der Player den Rückruf sofort: dann geht es mit dem nächsten weiter
+        // If the file is missing or the sound fails, the player calls the callback immediately: then it continues with the next one
         CustomSoundPlayer.playThen(best.file(), AlertVolume.factor(), best.channel(), () -> finished(mine));
     }
 
@@ -95,12 +95,12 @@ final class RareLootSounds {
         synchronized (LOCK) {
             if (mine != generation) return;
             playing = false;
-            // Wer während des Tons dazukam, kommt ohne weitere Pause dran
+            // Whoever joined during the sound gets a turn without another pause
             if (!waiting.isEmpty()) startNext(System.currentTimeMillis());
         }
     }
 
-    /** Höherer Rang zuerst, dann der wertvollere Fund, dann der früher eingetroffene */
+    /** Higher rank first, then the more valuable find, then the one that arrived earlier */
     private static boolean better(Entry a, Entry b) {
         int byRank = Double.compare(a.rank(), b.rank());
         if (byRank != 0) return byRank > 0;

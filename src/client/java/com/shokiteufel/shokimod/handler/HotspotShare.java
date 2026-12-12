@@ -29,39 +29,39 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
- * Bietet an, einen gefundenen Hotspot mit der Gruppe oder allen zu teilen - mit einem Klick.
+ * Offers to share a found hotspot with the party or with everyone - with one click.
  *
- * <p>Nachgebaut aus Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/chat/HotspotFoundMessage.kt} und
- * {@code utils/HotspotUtils.kt}): Wer mit einer Angel in der Hotbar in einer Welt mit Hotspots steht, bekommt, sobald
- * er einem Hotspot auf zehn Blöcke nahe kommt, eine Zeile "You found +15% Fishing Speed Hotspot." und darunter zwei
- * anklickbare Stellen, "[Share to PARTY chat]" und "[Share to ALL chat]". Ein Klick schickt eine Zeile wie
- * "x: 123, y: 64, z: -45 | +15% Fishing Speed Hotspot at Torrhus Springs" an die Gruppe oder - mit einer Kennung
- * dahinter, damit Hypixel sie nicht als doppelt verwirft - an alle.
+ * <p>Recreated from Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/chat/HotspotFoundMessage.kt} and
+ * {@code utils/HotspotUtils.kt}): Anyone standing with a fishing rod in the hotbar in a world with hotspots gets, as soon
+ * as they come within ten blocks of a hotspot, a line "You found +15% Fishing Speed Hotspot." and below it two
+ * clickable spots, "[Share to PARTY chat]" and "[Share to ALL chat]". A click sends a line like
+ * "x: 123, y: 64, z: -45 | +15% Fishing Speed Hotspot at Torrhus Springs" to the party or - with an identifier
+ * behind it, so that Hypixel does not discard it as a duplicate - to everyone.
  *
- * <p>Jeder Hotspot wird einmal angeboten. Gemerkt werden die letzten zwei, damit es beim Hin- und Herlaufen zwischen
- * zwei nahen Hotspots nicht immer wieder kommt.
+ * <p>Each hotspot is offered once. The last two are remembered, so that walking back and forth between
+ * two nearby hotspots does not make it come up again and again.
  *
- * <p>Dazu eine Taste (Feeshs "Share hotspot"): Sie schickt den nächsten Hotspot in zehn Blöcken an die Gruppe, als
- * hätte man auf "[Share to PARTY chat]" geklickt - ohne den Chat zu öffnen. Sie braucht keine Angel und keinen
- * vorherigen Vorschlag; gilt immer der Hotspot, der jetzt am nächsten ist.
+ * <p>In addition there is a key (Feesh's "Share hotspot"): it sends the nearest hotspot within ten blocks to the party, as
+ * if one had clicked "[Share to PARTY chat]" - without opening the chat. It needs no fishing rod and no
+ * previous suggestion; the hotspot that is nearest right now always counts.
  *
- * <p>Gefunden wird er wie bei Feesh: Ein Rüstungsständer mit dem Namen "HOTSPOT", und der Bonus steht auf dem
- * Ständer knapp darunter (gleiches X und Z, bis zu einem Block tiefer, gleicher Neigungswinkel). Das ist ein anderer
- * Weg als der der Hotspot-Kreise ({@link HotspotTracker}), der den Bonus-Ständer sucht - der Vorschlag läuft
- * deshalb auch, wenn die Kreise aus sind.
+ * <p>It is found as in Feesh: an armor stand with the name "HOTSPOT", and the bonus is written on the
+ * stand just below it (same X and Z, up to one block lower, same tilt angle). This is a different
+ * way from that of the hotspot circles ({@link HotspotTracker}), which looks for the bonus stand - so the suggestion
+ * also runs when the circles are off.
  */
 public final class HotspotShare {
 
-    /** So nah muss man sein - Feeshs Wert */
+    /** This is how close one has to be - Feesh's value */
     static final double RANGE = 10.0;
     private static final int SCAN_TICKS = 10;
-    /** Die Welten mit Hotspots - Feeshs Liste */
+    /** The worlds with hotspots - Feesh's list */
     private static final Set<String> WORLDS = Set.of("Backwater Bayou", "Spider's Den", "Hub", "Jerry's Workshop",
             "Lotus Atoll", "The Park", "Crimson Isle", "Torrhus Canyon");
     private static final String ID_CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     private static final Pattern CODE = Pattern.compile("§.");
 
-    /** Ein gefundener Hotspot; der Bonus ist null, wenn kein Ständer darunter steht */
+    /** A found hotspot; the bonus is null if there is no stand below it */
     record Found(UUID id, double x, double y, double z, String perk) {
     }
 
@@ -70,7 +70,7 @@ public final class HotspotShare {
     private static Object lastLevel = null;
     private static int ticks = 0;
 
-    /** Zwischen zwei Sendungen der Taste liegt mindestens so viel Pause - sie ist eine Abkürzung, kein Dauerfeuer */
+    /** There is at least this much pause between two sends of the key - it is a shortcut, not rapid fire */
     private static final long KEY_GAP_MILLIS = 400L;
     private static boolean keyWasDown = false;
     private static long lastKeySent = 0L;
@@ -82,21 +82,21 @@ public final class HotspotShare {
         ClientTickEvents.END_CLIENT_TICK.register(HotspotShare::tick);
     }
 
-    /** Gibt es in dieser Welt Hotspots? */
+    /** Are there hotspots in this world? */
     static boolean applies(String map) {
         return map != null && WORLDS.contains(map);
     }
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.hotspotShare()) return;
-        // Eine neue Welt vergisst, was schon angeboten wurde
+        // A new world forgets what has already been offered
         if (client.level != lastLevel) {
             lastLevel = client.level;
             foundIds.clear();
             lastClosest = null;
         }
         if (client.player == null || !GameState.Server.isSkyblock()) {
-            // Auch außerhalb zählt der Stand der Taste weiter, damit eine gehaltene Taste beim Betreten nicht als Druck zählt
+            // The key state keeps being tracked outside as well, so that a held key does not count as a press on entering
             keyWasDown = shareKey() > 0 && ShortcutHandler.isDown(shareKey());
             return;
         }
@@ -119,18 +119,18 @@ public final class HotspotShare {
         }
     }
 
-    // ---- Die Taste ----
+    // ---- The key ----
 
-    /** Die gewählte Taste, ein GLFW-Code; 0 heißt: keine (auch eine Maustaste zählt hier als keine) */
+    /** The chosen key, a GLFW code; 0 means: none (a mouse button also counts as none here) */
     private static int shareKey() {
         ModConfig.HotspotCategory c = ModConfig.INSTANCE.fishing.hotspot;
         return c.hasShareKey() ? c.shareKey : 0;
     }
 
     /**
-     * Der Augenblick, in dem die Taste unten ankommt: jetzt unten, im Tick davor nicht, und es darf gesendet werden.
-     * Der Stand der Taste wird in jedem Fall weitergeführt - auch bei offenem Fenster -, damit eine noch gehaltene
-     * Taste beim Schließen nicht als neuer Druck zählt.
+     * The moment the key arrives in the down state: down now, not in the previous tick, and sending is allowed.
+     * The key state is carried forward in any case - also with a window open - so that a key still being held
+     * does not count as a new press on closing.
      */
     static boolean pressed(boolean down, boolean canFire) {
         boolean fire = down && !keyWasDown && canFire;
@@ -138,7 +138,7 @@ public final class HotspotShare {
         return fire;
     }
 
-    /** Wurde die Taste in diesem Tick gedrückt? Nur wenn das Spiel die Maus hält und im Vordergrund ist */
+    /** Was the key pressed in this tick? Only if the game holds the mouse and is in the foreground */
     private static boolean pressedNow(Minecraft client) {
         int key = shareKey();
         if (key <= 0) {
@@ -149,18 +149,18 @@ public final class HotspotShare {
         return pressed(ShortcutHandler.isDown(key), canFire);
     }
 
-    /** Für die Probe: den Stand der Taste vergessen */
+    /** For the test: forget the key state */
     static void resetKeyForTest() {
         keyWasDown = false;
         lastKeySent = 0L;
     }
 
-    /** Der Befehl, der an die Gruppe geht: "pchat" und die Zeile, ohne Kennung und ohne den Schrägstrich */
+    /** The command that goes to the party: "pchat" and the line, without identifier and without the slash */
     static String partyCommand(Found found, String zone) {
         return "pchat " + shareMessage(found.x(), found.y(), found.z(), found.perk(), zone, false);
     }
 
-    /** Den nächsten Hotspot an die Gruppe schicken - wie ein Klick auf "[Share to PARTY chat]" */
+    /** Send the nearest hotspot to the party - like a click on "[Share to PARTY chat]" */
     private static void shareToParty(Minecraft client) {
         long time = System.currentTimeMillis();
         if (time - lastKeySent < KEY_GAP_MILLIS) return;
@@ -184,14 +184,14 @@ public final class HotspotShare {
                 .append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
     }
 
-    /** Die Zone aus der Seitenleiste; im Backwater Bayou null, denn es hat nur eine */
+    /** The zone from the sidebar; null in the Backwater Bayou, because it has only one */
     private static String zone(Minecraft client) {
         return "Backwater Bayou".equals(GameState.Server.map)
                 ? null
                 : SoundMute.zoneOf(ScoreboardUtils.getSidebarLines(client));
     }
 
-    /** Eine Angel in der Hotbar - nur dann ist man zum Angeln da und nicht nur auf der Durchreise */
+    /** A fishing rod in the hotbar - only then is one there to fish and not just passing through */
     private static boolean hasRod(Player player) {
         for (int i = 0; i < 9; i++) {
             if (player.getInventory().getItem(i).is(Items.FISHING_ROD)) return true;
@@ -200,10 +200,10 @@ public final class HotspotShare {
     }
 
     /**
-     * Soll dieser Hotspot jetzt angeboten werden? Merkt ihn sich dabei.
+     * Should this hotspot be offered now? Remembers it in the process.
      *
-     * Wie bei Feesh: Steht er unter den letzten zwei, nein. Sonst ja - es sei denn, es ist der, der zuletzt der
-     * nächste war.
+     * As in Feesh: if it is among the last two, no. Otherwise yes - unless it is the one that was the nearest
+     * last time.
      */
     static boolean due(UUID id) {
         if (foundIds.contains(id)) return false;
@@ -216,7 +216,7 @@ public final class HotspotShare {
         return offer;
     }
 
-    /** Für die Probe: das Gedächtnis löschen */
+    /** For the test: clear the memory */
     static void resetForTest() {
         foundIds.clear();
         lastClosest = null;
@@ -224,13 +224,13 @@ public final class HotspotShare {
         ticks = 0;
     }
 
-    // ---- Den nächsten Hotspot finden ----
+    // ---- Finding the nearest hotspot ----
 
-    /** Ein benannter Rüstungsständer, so wie die Suche ihn braucht; der Bonustext wird nur geholt, wenn er gebraucht wird */
+    /** A named armor stand, as the search needs it; the bonus text is only fetched when it is needed */
     record Stand(UUID id, double x, double y, double z, float xRot, String name, Supplier<String> formatted) {
     }
 
-    /** Der nächste Hotspot in zehn Blöcken, samt Bonus - oder null */
+    /** The nearest hotspot within ten blocks, including bonus - or null */
     private static Found findClosest(Minecraft client) {
         double limit = RANGE * RANGE;
         List<Stand> near = new ArrayList<>();
@@ -246,10 +246,10 @@ public final class HotspotShare {
     }
 
     /**
-     * Aus den Ständern in der Nähe den nächsten Hotspot und seinen Bonus heraussuchen.
+     * Pick out the nearest hotspot and its bonus from the stands nearby.
      *
-     * Der Hotspot ist der Ständer, der "HOTSPOT" heißt. Sein Bonus steht auf einem Ständer knapp darunter:
-     * gleiches X und Z, höchstens einen Block tiefer, gleicher Neigungswinkel - so wie bei Feesh.
+     * The hotspot is the stand that is called "HOTSPOT". Its bonus is on a stand just below:
+     * same X and Z, at most one block lower, same tilt angle - as in Feesh.
      */
     static Found pick(List<Stand> stands, double px, double py, double pz) {
         double limit = RANGE * RANGE;
@@ -285,15 +285,15 @@ public final class HotspotShare {
         return text == null ? "" : CODE.matcher(text).replaceAll("").trim();
     }
 
-    // ---- Der Vorschlag ----
+    // ---- The suggestion ----
 
     /**
-     * Die Zeile, die geteilt wird: "x: 123, y: 64, z: -45 | +15% Fishing Speed Hotspot at Torrhus Springs".
+     * The line that gets shared: "x: 123, y: 64, z: -45 | +15% Fishing Speed Hotspot at Torrhus Springs".
      *
-     * @param perk   der Bonus, mit oder ohne Farbcodes; null, wenn keiner da ist
-     * @param zone   die Zone aus der Seitenleiste; null lässt das "at ..." weg
-     * @param withId ob eine Kennung dahinter steht - bei der Nachricht an alle, damit Hypixel sie nicht als
-     *               doppelt verwirft
+     * @param perk   the bonus, with or without color codes; null if there is none
+     * @param zone   the zone from the sidebar; null leaves out the "at ..."
+     * @param withId whether an identifier follows - for the message to everyone, so that Hypixel does not
+     *               discard it as a duplicate
      */
     static String shareMessage(double x, double y, double z, String perk, String zone, boolean withId) {
         String location = "x: " + Math.round(x) + ", y: " + Math.round(y) + ", z: " + Math.round(z);
@@ -302,7 +302,7 @@ public final class HotspotShare {
         return location + " | " + perkText + "Hotspot" + zoneText + (withId ? " | " + messageId() : "");
     }
 
-    /** "@" und zehn zufällige Zeichen - Hypixel lässt dieselbe Zeile nicht zweimal durch */
+    /** "@" and ten random characters - Hypixel does not let the same line through twice */
     static String messageId() {
         StringBuilder id = new StringBuilder("@");
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -311,10 +311,10 @@ public final class HotspotShare {
     }
 
     /**
-     * Die beiden Zeilen im Chat.
+     * The two lines in chat.
      *
-     * @param live ob die Stellen anklickbar sind. Der Testknopf zeigt sie nur: ein Klick auf eine Beispielzeile
-     *             soll nichts an die Gruppe schicken.
+     * @param live whether the spots are clickable. The test button only shows them: a click on a sample line
+     *             should not send anything to the party.
      */
     static List<Component> offer(String perk, String partyMessage, String allMessage, boolean live) {
         MutableComponent found = Component.literal("[ShokiMod] ").withStyle(ChatFormatting.DARK_AQUA)
@@ -333,7 +333,7 @@ public final class HotspotShare {
         return List.of(found, choice);
     }
 
-    /** "[Share to PARTY chat]" - weiß und fett, das Wort in seiner Farbe; ein Klick führt den Befehl aus */
+    /** "[Share to PARTY chat]" - white and bold, the word in its color; a click runs the command */
     private static MutableComponent share(String where, ChatFormatting colour, String command, boolean live) {
         MutableComponent text = Component.empty()
                 .append(Component.literal("[Share to ").withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD))
@@ -357,7 +357,7 @@ public final class HotspotShare {
         ShokiMod.LOGGER.info("[HotspotShare] offered {}", party);
     }
 
-    /** Der Knopf in den Einstellungen: ein Beispiel an der eigenen Stelle - nicht anklickbar */
+    /** The button in the settings: an example at one's own position - not clickable */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;

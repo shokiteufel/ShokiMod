@@ -12,22 +12,22 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
 /**
- * UI & Visuals > Input Calculator: unter "Edit Sign Message" steht in Grün "Eingabe = Ergebnis" (mit Tausenderkommas), solange man auf einem Zahlenschild von SkyBlock
- * tippt (Gebot, Preis, Menge) - und beim Fertigmachen ersetzt das Ergebnis eine Rechnung.
+ * UI & Visuals > Input Calculator: below "Edit Sign Message", "input = result" is shown in green (with thousands separators) while you are
+ * typing on a number sign of SkyBlock (bid, price, amount) - and on finishing, the result replaces a calculation.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code AbstractSignEditScreenMixin}). Wie gerechnet wird, steht in {@link InputCalculator}, welches Schild
- * ein Zahlenschild ist, in {@link SignInputRules}. Die Umsetzung ist eigene Arbeit: Java; der Einsprung ist ein Mixin in der nicht erforderlichen Konfiguration
- * ({@link com.shokiteufel.shokimod.paket.mixin.SignCalculatorMixin}): Ein Fehler hier kann den Start nicht verhindern, es fehlt dann nur die Anzeige.
+ * Origin of the idea: Skyblocker (LGPL-3.0, {@code SignCalculator}, {@code AbstractSignEditScreenMixin}). How it calculates is described in {@link InputCalculator}, which sign
+ * is a number sign in {@link SignInputRules}. The implementation is our own work: Java; the hook is a mixin in the non-required configuration
+ * ({@link com.shokiteufel.shokimod.paket.mixin.SignCalculatorMixin}): an error here cannot prevent the start, only the display is then missing.
  *
- * <p>Abweichungen: Keine Funktionen (sqrt, log ...) und keine Option "Requires Equals" und "Close Signs With Enter"; nur die Schilder, keine Gebots-Eingabe der Auktion
- * und keine Bazaar-Schnellmengen (die kennt die Mod nicht).
+ * <p>Deviations: no functions (sqrt, log ...) and no option "Requires Equals" and "Close Signs With Enter"; only the signs, no bid input of the auction
+ * and no Bazaar quick amounts (the mod does not know those).
  */
 public final class SignCalculator {
 
-    /** Der Text steht auf Höhe 55, mittig - wie bei Skyblocker, unter dem Titel "Edit Sign Message" */
+    /** The text is at height 55, centred - as in Skyblocker, below the title "Edit Sign Message" */
     private static final int TEXT_Y = 55;
 
-    /** Die Eingabe, für die der Text unten gebaut wurde, und der Text (null: nichts zu zeigen). Neu gebaut wird nur bei einer anderen Eingabe, nie je Bild */
+    /** The input for which the text below was built, and the text (null: nothing to show). Rebuilt only for a different input, never per frame */
     private static String lastInput = null;
     private static Component shown = null;
     private static boolean failedOnce = false;
@@ -39,7 +39,7 @@ public final class SignCalculator {
         return FeatureGate.inputCalculator() && GameState.Server.isSkyblock();
     }
 
-    /** Vom Mixin aus, in jedem Bild des Schildfensters: zeichnet die Zeile unter dem Titel */
+    /** From the mixin, in every frame of the sign window: draws the line below the title */
     public static void draw(GuiGraphicsExtractor graphics, String[] lines) {
         try {
             if (!active() || !SignInputRules.isNumberSign(lines)) return;
@@ -54,7 +54,7 @@ public final class SignCalculator {
         }
     }
 
-    /** Vom Mixin aus, beim Fertigmachen des Schildes: Eine Rechnung wird durch ihr Ergebnis ersetzt (die Zeile ist ein Feld des Fensters, das hier geändert wird) */
+    /** From the mixin, when finishing the sign: a calculation is replaced by its result (the line is a field of the window that is changed here) */
     public static void onDone(String[] lines) {
         try {
             if (!active() || !SignInputRules.isNumberSign(lines) || lines[0] == null) return;
@@ -64,7 +64,7 @@ public final class SignCalculator {
         }
     }
 
-    /** Der Text zur Eingabe: grün "Eingabe = Ergebnis", rot der Fehler, null bei leerer Eingabe */
+    /** The text for the input: green "input = result", red the error, null for empty input */
     static Component build(String input) {
         InputCalculator.Result result = InputCalculator.evaluate(input);
         if (result.isEmpty()) return null;

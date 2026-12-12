@@ -37,35 +37,35 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Welche Partikel kommen von welchem Item?
+ * Which particles come from which item?
  *
- * Hypixel schickt jeden Effekt als Partikel-Paket, und die Pakete verraten ihre Herkunft nicht: Das Paket der Flaming
- * Flay, einer Rüstung mit Powder Coating und eines Tranks können gleich aussehen. Wer einen Schalter "Partikel dieses
- * Items ausblenden" bauen will, muss deshalb wissen, woran sich die Quellen unterscheiden - und das lässt sich nicht
- * raten, sondern nur messen.
+ * Hypixel sends every effect as a particle packet, and the packets do not reveal their origin: the packet of the Flaming
+ * Flay, of an armor with Powder Coating and of a potion can look the same. Whoever wants to build a switch "hide particles of this
+ * item" therefore has to know what distinguishes the sources - and that cannot be
+ * guessed, only measured.
  *
- * Der Mitschreiber fasst die Pakete in deiner Nähe nach ihrer Art zusammen (Typ, Farbe, Anzahl, Tempo, Versatz) und
- * schreibt alle zwei Sekunden eine Tabelle ins Log: wie oft, in welchem Abstand, ob sie in den drei Sekunden nach
- * einem Rechtsklick kamen, und dazu das Item in der Hand und die getragene Rüstung. Wer die Rüstung ohne das Item trägt
- * und danach das Item ohne die Rüstung benutzt, sieht an den beiden Tabellen, was die Quellen trennt.
+ * The recorder groups the packets near you by their kind (type, color, count, speed, offset) and
+ * writes a table into the log every two seconds: how often, at what distance, whether they came in the three seconds after
+ * a right-click, and with it the item in hand and the armor worn. Whoever wears the armor without the item
+ * and then uses the item without the armor sees from the two tables what separates the sources.
  *
- * Die Tabellen gehen in eine eigene Datei, {@code logs/shokimod-particles.log} neben der latest.log: Wer sie weitergibt,
- * schickt nur diese eine Datei und nicht das ganze Spiel-Log. Die letzte Tabelle wird auch dann geschrieben, wenn danach
- * kein Partikel mehr kommt.
+ * The tables go into a file of their own, {@code logs/shokimod-particles.log} next to latest.log: whoever passes it on
+ * sends only this one file and not the whole game log. The last table is written even if no
+ * particle arrives after it.
  *
- * Eingeschaltet wird in den Einstellungen im Reiter "Particles"; gespeichert wird der Schalter nicht.
+ * It is switched on in the settings in the "Particles" tab; the switch is not saved.
  */
 public final class ParticleTracer {
 
     private static final long REPORT_MILLIS = 2_000L;
     private static final int REPORT_ROWS = 14;
-    /** So lange nach einem Rechtsklick gilt ein Partikel als "danach gekommen" */
+    /** For this long after a right-click a particle counts as "came after it" */
     private static final long USE_WINDOW_MILLIS = 3_000L;
-    /** Mehr verschiedene Arten merkt sich eine Runde nicht - ein Gewitter von Partikeln soll den Speicher nicht füllen */
+    /** A round does not remember more different kinds than this - a storm of particles should not fill up memory */
     private static final int MAX_ROWS = 500;
     private static final double DEFAULT_RADIUS = 16.0;
     private static final String LOG_NAME = "shokimod-particles.log";
-    /** Ist die Datei so groß, wandert sie nach shokimod-particles.old.log - eine Messung ist nie so lang */
+    /** If the file is this big, it moves to shokimod-particles.old.log - a measurement is never that long */
     private static final long MAX_LOG_BYTES = 8L * 1024 * 1024;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
@@ -83,17 +83,17 @@ public final class ParticleTracer {
     private static long lastReport = 0L;
     private static long lastUseAt = 0L;
     private static String lastUseItem = "-";
-    /** Hat diese Messung schon ihre Kopfzeile in der Datei? */
+    /** Does this measurement already have its header line in the file? */
     private static boolean sessionOpen = false;
     private static boolean fileWarned = false;
 
     private ParticleTracer() {
     }
 
-    /** Beim Start: Rechtsklicks merken, damit zu jedem Partikel steht, wie lange der letzte her war */
+    /** On startup: remember right-clicks, so that each particle shows how long ago the last one was */
     public static void register() {
-        // Nur die Haupthand: Nach einem Rechtsklick fragt der Server oft noch die leere Nebenhand, und deren "Benutzung"
-        // überschriebe sonst, womit man zuletzt benutzt hat
+        // Only the main hand: after a right-click the server often also asks the empty off hand, and its "use"
+        // would otherwise overwrite what was last used
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (hand == InteractionHand.MAIN_HAND) noteUse(player.getItemInHand(hand));
             return InteractionResult.PASS;
@@ -106,13 +106,13 @@ public final class ParticleTracer {
     }
 
     /**
-     * Jeden Tick: eine Messung, die zu Ende ist, wird abgeschlossen, und die Tabelle, die noch aussteht, kommt in die Datei.
+     * Every tick: a measurement that has ended is finalized, and the table that is still pending goes into the file.
      *
-     * Ohne das würde eine Tabelle nur geschrieben, wenn danach noch ein Partikel eintrifft: Hört ein Effekt auf, bliebe
-     * seine letzte Tabelle für immer im Speicher, und gerade sie wollte man lesen.
+     * Without this a table would only be written if another particle arrives after it: if an effect stops, its
+     * last table would stay in memory forever, and that is exactly the one one wanted to read.
      */
     private static void tick(Minecraft client) {
-        // Eine Markierung "Show always" gilt höchstens für ein Paket - bleibt sie je stehen, endet sie spätestens hier
+        // A "Show always" mark applies to at most one packet - should it ever remain, it ends here at the latest
         ParticleForce.disarm();
         ModConfig.LogsCategory cfg = ModConfig.INSTANCE.logs;
         if (!cfg.particleTracer) {
@@ -132,12 +132,12 @@ public final class ParticleTracer {
         }
     }
 
-    /** Die Datei neben der latest.log */
+    /** The file next to latest.log */
     private static Path logFile() {
         return FabricLoader.getInstance().getGameDir().resolve("logs").resolve(LOG_NAME);
     }
 
-    /** Beim ersten Eintrag einer Messung: Kopfzeile in die Datei und der Pfad einmal in den Chat */
+    /** On the first entry of a measurement: header line into the file and the path once into chat */
     private static void ensureSession(Minecraft client) {
         if (sessionOpen) return;
         sessionOpen = true;
@@ -147,7 +147,7 @@ public final class ParticleTracer {
         tell(client, Component.literal("[ShokiMod] Particle log: " + logFile().toAbsolutePath()).withStyle(ChatFormatting.DARK_AQUA));
     }
 
-    /** Die Messung ist aus: was noch aussteht, kommt in die Datei, dann die Schlusszeile */
+    /** The measurement is off: whatever is still pending goes into the file, then the closing line */
     private static void closeSession(Minecraft client) {
         sessionOpen = false;
         try {
@@ -160,10 +160,10 @@ public final class ParticleTracer {
     }
 
     /**
-     * Eine Zeile mit Uhrzeit ans Ende der Datei.
+     * A line with time of day at the end of the file.
      *
-     * Ist die Datei nicht beschreibbar, geht die Zeile ins gewöhnliche Log - eine Messung soll nicht verloren sein,
-     * nur weil ein Ordner gesperrt ist.
+     * If the file is not writable, the line goes into the ordinary log - a measurement should not be lost
+     * just because a folder is locked.
      */
     private static void write(String line) {
         try {
@@ -183,7 +183,7 @@ public final class ParticleTracer {
         }
     }
 
-    /** Ein Rechtsklick mit diesem Item in der Hand */
+    /** A right-click with this item in hand */
     public static void noteUse(ItemStack stack) {
         lastUseAt = System.currentTimeMillis();
         lastUseItem = idOf(stack);
@@ -193,24 +193,24 @@ public final class ParticleTracer {
         write("you used " + lastUseItem);
     }
 
-    /** Wann zuletzt ein Rechtsklick war (Millisekunden) - der Schalter "Hide own" fragt danach */
+    /** When the last right-click was (milliseconds) - the "Hide own" switch asks for it */
     public static long lastUseAt() {
         return lastUseAt;
     }
 
-    /** Mit welchem Item (SkyBlock-Kennung) der letzte Rechtsklick war, "-" wenn mit keinem */
+    /** With which item (SkyBlock identifier) the last right-click was, "-" if with none */
     public static String lastUseItem() {
         return lastUseItem;
     }
 
-    /** Vom Mixin an {@code handleParticleEvent} - läuft bei jedem Partikel-Paket, also zuerst die billigen Prüfungen */
+    /** From the mixin on {@code handleParticleEvent} - runs for every particle packet, so the cheap checks first */
     public static void onPacket(ClientboundLevelParticlesPacket packet) {
         ModConfig.LogsCategory cfg = ModConfig.INSTANCE.logs;
         if (!cfg.particleTracer) return;
         Minecraft client = Minecraft.getInstance();
-        // Das Paket kommt erst im Netzwerk-Thread an und wird dann auf den Haupt-Thread gelegt: Gezählt wird beim zweiten Mal
+        // The packet first arrives in the network thread and is then put onto the main thread: it is counted the second time
         if (client.player == null || !client.isSameThread()) return;
-        // Ein Werkzeug zum Fehlersuchen darf das Spiel nie selbst zum Absturz bringen
+        // A debugging tool must never make the game itself crash
         try {
             trace(client, cfg, packet);
         } catch (RuntimeException | LinkageError e) {
@@ -250,7 +250,7 @@ public final class ParticleTracer {
         }
     }
 
-    /** Die Art eines Pakets in einer Zeile: dasselbe Aussehen ergibt dieselbe Zeile */
+    /** The kind of a packet in one line: the same appearance yields the same line */
     private static String signature(ClientboundLevelParticlesPacket packet) {
         ParticleOptions options = ParticlePacketView.particle(packet);
         String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType())).replace("minecraft:", "");
@@ -273,7 +273,7 @@ public final class ParticleTracer {
         return out.toString();
     }
 
-    /** Die Tabelle seit dem letzten Mal ins Log, die häufigste Art zuerst - und danach von vorn zählen */
+    /** The table since the last time into the log, the most frequent kind first - and then count from the start again */
     private static void report(Player player, long now, boolean toChat) {
         if (rows.isEmpty()) return;
         List<Map.Entry<String, Row>> sorted = new ArrayList<>(rows.entrySet());
@@ -302,7 +302,7 @@ public final class ParticleTracer {
         if (sorted.size() > shown) write("... and " + (sorted.size() - shown) + " more kinds");
     }
 
-    /** Der Knopf "Show": die Tabelle jetzt, auch in den Chat */
+    /** The "Show" button: the table now, also into chat */
     public static void summary() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;

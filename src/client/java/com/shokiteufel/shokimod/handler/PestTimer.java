@@ -19,39 +19,39 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Pest timer (Garden > Pest Timer, seit 2.9.8): wie lange das letzte Pest her ist, wie lange der Spawn-Cooldown noch dauert, eine Warnung kurz vor dem Ende - und auf Wunsch ein
- * eigener Cooldown, der ab dem Spawn zählt.
+ * Pest timer (Garden > Pest Timer, since 2.9.8): how long ago the last pest was, how long the spawn cooldown still lasts, a warning shortly before the end - and on request an
+ * own cooldown that counts from the spawn.
  *
- * <p>Wunsch des Users (3.12.): "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion 'Custom Pest Cooldown' - 70 Sekunden bei
- * Finnegan mit dem Pest-CD-Perk, 130 ohne den Perk - als Beschreibung". Nachgesehen bei SkyHanni ({@code PestSpawnTimer}, {@code PestTimerConfig}; am Klon gelesen): Der Kasten zeigt
- * "Last pest spawned: 8s ago" und "Pest Cooldown: 1m 8s"; die Warnung kommt eine einstellbare Zeit vor dem Ende ("Warn Before Cooldown End", 5 s) oder, wenn sie ausfiel, beim Ende;
- * "Custom Pest Cooldown" ersetzt die Zeit aus der Tab-Liste durch Spawn plus eine feste Zeit (mit dem Perk "Pest Eradicator" von Finnegan eine kürzere). Übernommen sind das Verhalten
- * und die Muster der Zeilen, nicht der Code.
+ * <p>Request from the user (3.12.): "für den Garden nochmal von SkyHanni den Pest Cooldown Timer mit Alert übernehmen und die Funktion 'Custom Pest Cooldown' - 70 Sekunden bei
+ * Finnegan mit dem Pest-CD-Perk, 130 ohne den Perk - als Beschreibung". Looked up at SkyHanni ({@code PestSpawnTimer}, {@code PestTimerConfig}; read from the clone): The box shows
+ * "Last pest spawned: 8s ago" and "Pest Cooldown: 1m 8s"; the warning comes an adjustable time before the end ("Warn Before Cooldown End", 5 s) or, if it was missed, at the end;
+ * "Custom Pest Cooldown" replaces the time from the tab list with spawn plus a fixed time (a shorter one with the perk "Pest Eradicator" from Finnegan). Adopted are the behaviour
+ * and the patterns of the lines, not the code.
  *
- * <p><b>Woher die Zahlen kommen:</b> der Spawn aus der Chatzeile ("GROSS! A Pest has appeared in Plot - 4!", "YUCK! 4 Pest have spawned in The Barn!" - die Zeile "While you were
- * offline" zählt nicht), der Cooldown aus dem Widget "Pests" der Tab-Liste ({@link PestCooldownTab}), der Perk aus der Wahl-API ({@link SkyBlockYear#hasPerk}: der Perk des
- * Bürgermeisters oder des Ministers). Ohne das Widget (mit /widget einzuschalten) gibt es keinen Cooldown zu lesen; mit "Custom Pest Cooldown" geht es auch ohne, sobald ein Pest
- * entstanden ist.
+ * <p><b>Where the numbers come from:</b> the spawn from the chat line ("GROSS! A Pest has appeared in Plot - 4!", "YUCK! 4 Pest have spawned in The Barn!" - the line "While you were
+ * offline" does not count), the cooldown from the "Pests" widget of the tab list ({@link PestCooldownTab}), the perk from the election API ({@link SkyBlockYear#hasPerk}: the perk of the
+ * mayor or the minister). Without the widget (to be turned on with /widget) there is no cooldown to read; with "Custom Pest Cooldown" it also works without, as soon as a pest
+ * has spawned.
  *
- * <p><b>Anders als SkyHanni:</b> Die Warnung ist eine Chatzeile und ein Ton (wie die Erinnerung an volle Pest-Fallen), kein Titel auf dem Bildschirm; es gibt keine Wiederholung der
- * Warnung und keine Durchschnittszeile. Der Standard der eigenen Zeit ist 130 und 70 Sekunden (SkyHanni 135 und 75), beide einstellbar.
+ * <p><b>Unlike SkyHanni:</b> The warning is a chat line and a sound (like the reminder about full pest traps), not a title on the screen; there is no repetition of the
+ * warning and no average line. The default of the own time is 130 and 70 seconds (SkyHanni 135 and 75), both adjustable.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#pestTimer()}), von Haus aus aus. Gerechnet wird nur im Garden.
+ * <p>Own feature, not one of the 26.3 migration ({@link FeatureGate#pestTimer()}), off by default. Calculations happen only in the Garden.
  */
 public final class PestTimer {
 
-    /** Die Zeile bei einem Pest: "GROSS! A (Zeichen) Pest has appeared in Plot - S 4!" oder "... in The Barn!" - das Zeichen ist ein Symbol, das beim Entfernen der Farben bleibt */
+    /** The line for one pest: "GROSS! A (symbol) Pest has appeared in Plot - S 4!" or "... in The Barn!" - the symbol is one that stays when the colours are removed */
     private static final Pattern ONE = Pattern.compile("^\\w+! A\\s+(?:[^\\s\\w]\\s+)?Pest has appeared in (?:Plot - .+|The Barn)!");
-    /** Die Zeile bei mehreren: "YUCK! 4 (Zeichen) Pest have spawned in Plot - 14!" */
+    /** The line for several: "YUCK! 4 (symbol) Pest have spawned in Plot - 14!" */
     private static final Pattern MANY = Pattern.compile("^\\w+! (\\d+)\\s+(?:[^\\s\\w]\\s+)?Pests? have spawned in (?:Plot - .+|The Barn)!");
 
-    /** Der Perk von Finnegan, der den Spawn-Cooldown kürzt */
+    /** Finnegan's perk that shortens the spawn cooldown */
     static final String PERK = "Pest Eradicator";
-    /** So alt darf die letzte Ablesung des Widgets sein, damit der Spieler noch im Garden gilt */
+    /** This old the last reading of the widget may be for the player to still count as in the Garden */
     private static final long WIDGET_FRESH_MILLIS = 15_000L;
     private static final int TICKS_BETWEEN_PERK_LOADS = 200;
 
-    /** Was die Warnung sagt: nichts, kurz vor dem Ende, oder das Ende war schon (die Warnung davor fiel aus) */
+    /** What the warning says: nothing, shortly before the end, or the end has already passed (the warning before it was missed) */
     enum Alert {
         NONE, SOON, EXPIRED
     }
@@ -77,9 +77,9 @@ public final class PestTimer {
         return ModConfig.INSTANCE.garden.pestTimer;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Wie viele Pests entstanden laut dieser Chatzeile (ohne Farbcodes)? 0, wenn sie keinen Spawn meldet - auch die Zeile "While you were offline" und alles, was ein Spieler schickt */
+    /** Pure: How many pests spawned according to this chat line (without colour codes)? 0 if it reports no spawn - also the line "While you were offline" and everything a player sends */
     static int spawnCount(String clean) {
         if (clean == null) return 0;
         String line = clean.trim();
@@ -95,7 +95,7 @@ public final class PestTimer {
         return 0;
     }
 
-    /** Rein: Eine Dauer wie im Spiel: "1h 2m", "1m 8s", "1m", "58s", "0s" (nie negativ) */
+    /** Pure: A duration as in the game: "1h 2m", "1m 8s", "1m", "58s", "0s" (never negative) */
     static String duration(long seconds) {
         long total = Math.max(0, seconds);
         long hours = total / 3600;
@@ -108,15 +108,15 @@ public final class PestTimer {
         return out.toString().trim();
     }
 
-    /** Rein: Die Zeit, die der eigene Cooldown dauert, in Millisekunden; 0, wenn er aus ist */
+    /** Pure: The time the own cooldown lasts, in milliseconds; 0 if it is off */
     static long customMillis(boolean on, boolean perk, int normalSeconds, int perkSeconds) {
         if (!on) return 0L;
         return (perk ? perkSeconds : normalSeconds) * 1000L;
     }
 
     /**
-     * Rein: Muss jetzt gewarnt werden? Nur, wenn das Ende bekannt ist ({@code endAt} größer 0) und noch nicht gewarnt wurde: kurz vor dem Ende ({@code warnBeforeSeconds}) mit
-     * {@link Alert#SOON}, ist das Ende schon da, mit {@link Alert#EXPIRED}.
+     * Pure: Must a warning be given now? Only if the end is known ({@code endAt} greater than 0) and no warning has been given yet: shortly before the end ({@code warnBeforeSeconds}) with
+     * {@link Alert#SOON}, if the end is already there, with {@link Alert#EXPIRED}.
      */
     static Alert alertFor(long now, long endAt, boolean alerted, int warnBeforeSeconds) {
         if (alerted || endAt <= 0) return Alert.NONE;
@@ -125,8 +125,8 @@ public final class PestTimer {
     }
 
     /**
-     * Rein: Die zwei Zeilen des Kastens. Die erste sagt, wie lange das letzte Pest her ist (oder dass seit dem Betreten keines entstand), die zweite den Cooldown: noch so lange,
-     * "Ready!", "Max Pests!", "Unknown" - oder dass das Widget fehlt, wenn es nicht zu lesen ist und auch kein eigener Cooldown gilt.
+     * Pure: The two lines of the box. The first says how long ago the last pest was (or that none has spawned since entering), the second the cooldown: this much longer,
+     * "Ready!", "Max Pests!", "Unknown" - or that the widget is missing, if it cannot be read and no own cooldown applies either.
      */
     static List<String> displayLines(long now, long lastSpawnAt, long endAt, boolean ready, boolean maxPests, boolean widgetSeen, boolean customRunning) {
         String spawned = lastSpawnAt <= 0
@@ -147,9 +147,9 @@ public final class PestTimer {
         return List.of(spawned, cooldown);
     }
 
-    // ------------------------------------------------------------------ Zustand (je Garten-Besuch)
+    // ------------------------------------------------------------------ state (per Garden visit)
 
-    /** Ein Pest ist entstanden: der Cooldown beginnt - mit "Custom Pest Cooldown" steht sein Ende gleich fest, sonst bringt es das Widget */
+    /** A pest has spawned: the cooldown begins - with "Custom Pest Cooldown" its end is fixed right away, otherwise the widget provides it */
     static void applySpawn(long now, long customMillis) {
         lastSpawnAt = now;
         ready = false;
@@ -159,8 +159,8 @@ public final class PestTimer {
     }
 
     /**
-     * Eine Ablesung des Widgets: Bei einer Zeit zählt das Widget - mit "Custom Pest Cooldown" und einem bekannten Spawn aber dessen eigene Zeit (Spawn plus Cooldown). "READY" und
-     * "MAX PESTS" lassen das Ende weg. Beginnt ein neuer Cooldown, nachdem schon gewarnt wurde (mehr als die Vorwarnzeit plus zwei Sekunden bis zum Ende), gilt die Warnung wieder.
+     * A reading of the widget: With a time the widget counts - but with "Custom Pest Cooldown" and a known spawn, its own time (spawn plus cooldown). "READY" and
+     * "MAX PESTS" drop the end. If a new cooldown begins after a warning has already been given (more than the lead time plus two seconds until the end), the warning applies again.
      */
     static void applyReading(PestCooldownTab.Reading reading, long now, long customMillis, int warnBeforeSeconds) {
         widgetSeen = true;
@@ -185,7 +185,7 @@ public final class PestTimer {
         }
     }
 
-    /** Beim Betreten des Gartens: Was vom letzten Besuch stand, gilt nicht mehr. Dass das Widget gelesen wurde, bleibt - es kann auch der Grund sein, dass der Garten erkannt ist. */
+    /** On entering the Garden: What was there from the last visit no longer applies. That the widget has been read remains - it can also be the reason the Garden is recognised. */
     private static void resetVisit() {
         lastSpawnAt = 0L;
         endAt = 0L;
@@ -195,7 +195,7 @@ public final class PestTimer {
         perkTicks = 0;
     }
 
-    /** Alles vergessen - beim Verlassen und in Prüfungen */
+    /** Forget everything - on leaving and in tests */
     static void reset() {
         resetVisit();
         widgetSeen = false;
@@ -223,20 +223,20 @@ public final class PestTimer {
         return alerted;
     }
 
-    /** Nur für Prüfungen: so tun, als sei gewarnt worden (das tut sonst der Tick) */
+    /** Only for tests: pretend that a warning has been given (otherwise the tick does that) */
     static void markAlerted() {
         alerted = true;
     }
 
-    // ------------------------------------------------------------------ vom Spiel gerufen
+    // ------------------------------------------------------------------ called by the game
 
-    /** Eine Chatzeile (ohne Farbcodes): meldet sie ein Pest, beginnt der Cooldown */
+    /** A chat line (without colour codes): if it reports a pest, the cooldown begins */
     public static void onChatMessage(String clean) {
         if (!FeatureGate.pestTimer() || spawnCount(clean) == 0) return;
         applySpawn(System.currentTimeMillis(), customMillisNow());
     }
 
-    /** Vom Leser des Widgets gerufen */
+    /** Called by the widget's reader */
     public static void onReading(PestCooldownTab.Reading reading, long now) {
         if (!FeatureGate.pestTimer()) return;
         applyReading(reading, now, customMillisNow(), cfg().warnBefore);
@@ -247,7 +247,7 @@ public final class PestTimer {
         return customMillis(c.customCooldown, c.customCooldown && SkyBlockYear.hasPerk(PERK), c.customCooldownTime, c.customCooldownTimeFinnegan);
     }
 
-    /** Steht der Spieler im Garden? Die Karte aus der Tab-Liste, oder das Widget wurde eben gelesen */
+    /** Is the player in the Garden? The map from the tab list, or the widget has just been read */
     public static boolean inGarden() {
         if (widgetSeen && System.currentTimeMillis() - widgetSeenAt < WIDGET_FRESH_MILLIS) return true;
         String area = GameState.Server.map;
@@ -256,13 +256,13 @@ public final class PestTimer {
         return lower.equals("garden") || lower.equals("the garden");
     }
 
-    /** Die Zeilen des Kastens, jetzt */
+    /** The lines of the box, now */
     public static List<String> lines(long now) {
         boolean custom = cfg().customCooldown && lastSpawnAt > 0;
         return displayLines(now, lastSpawnAt, endAt, ready, maxPests, widgetSeen, custom);
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** The example in the HUD editor */
     public static List<String> sample() {
         return List.of("§eLast pest spawned: §b8s ago", "§ePest Cooldown: §b1m 8s");
     }
@@ -273,17 +273,17 @@ public final class PestTimer {
             return;
         }
         boolean garden = inGarden();
-        // Beim Betreten des Gartens beginnt alles von vorn: Was vom letzten Besuch stand, gilt nicht mehr
+        // On entering the Garden everything starts over: What was there from the last visit no longer applies
         if (garden && !wasInGarden) {
             resetVisit();
             wasInGarden = true;
         } else if (!garden) {
-            // Draussen gilt auch das Widget nicht mehr: Wer zurückkommt und es ausgeschaltet hat, soll den Hinweis sehen
+            // Outside, the widget no longer applies either: Whoever comes back and has turned it off should see the hint
             wasInGarden = false;
             widgetSeen = false;
             return;
         }
-        // Der Perk steht in der Wahl-API: sie wird mit "Custom Pest Cooldown" gebraucht und holt sich selbst nach, wenn sie alt ist
+        // The perk is in the election API: it is needed with "Custom Pest Cooldown" and refetches itself when it is old
         if (cfg().customCooldown && ++perkTicks >= TICKS_BETWEEN_PERK_LOADS) {
             perkTicks = 0;
             SkyBlockYear.ready();
@@ -296,9 +296,9 @@ public final class PestTimer {
         warn(client, alert, endAt - now);
     }
 
-    // ------------------------------------------------------------------ Warnung
+    // ------------------------------------------------------------------ warning
 
-    /** Der Text der Warnung: noch so viele Sekunden, oder das Ende */
+    /** The text of the warning: this many seconds left, or the end */
     static String alertText(Alert alert, long remainingMillis) {
         if (alert == Alert.EXPIRED) return "Pest spawn cooldown is over - pests can spawn again";
         return "Pest spawn cooldown ends in " + duration((remainingMillis + 999) / 1000);
@@ -310,7 +310,7 @@ public final class PestTimer {
         sound(client);
     }
 
-    /** Der Ton: die gewählte Datei, sonst das eingebaute Pling - eine stumme Warnung ist schlimmer als eine mit dem falschen Ton */
+    /** The sound: the chosen file, otherwise the built-in pling - a silent warning is worse than one with the wrong sound */
     private static void sound(Minecraft client) {
         ModConfig.GardenPestTimerCategory c = cfg();
         if (!c.sound) return;
@@ -322,7 +322,7 @@ public final class PestTimer {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Knopf in den Einstellungen: die Zeile "endet in ..." und der Ton */
+    /** Button in the settings: the line "ends in ..." and the sound */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;

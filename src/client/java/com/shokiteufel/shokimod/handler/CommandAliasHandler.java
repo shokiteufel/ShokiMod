@@ -8,14 +8,14 @@ import com.shokiteufel.shokimod.data.ModConfig;
 import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 
 /**
- * Aliase beim Abschicken: Wer {@code /g} schickt, bekommt {@code /warp garden}, wenn der zweite Reiter von {@code /shoki shortcut} das so sagt.
+ * Aliases on sending: whoever sends {@code /g} gets {@code /warp garden}, if the second tab of {@code /shoki shortcut} says so.
  *
- * Herkunft der Idee: Skyblocker (LGPL-3.0, {@code Shortcuts}, dort hakt sich dieselbe Stelle in {@code ClientSendMessageEvents.MODIFY_COMMAND} ein). Die Regel
- * steht rein in {@link CommandAlias#rewrite}; hier ist nur der Haken ins Senden. Ohne Eintrag in der Liste kostet ein Befehl einen Vergleich.
+ * Origin of the idea: Skyblocker (LGPL-3.0, {@code Shortcuts}, where the same spot hooks into {@code ClientSendMessageEvents.MODIFY_COMMAND}). The rule
+ * is in pure form in {@link CommandAlias#rewrite}; here is only the hook into sending. Without an entry in the list a command costs one comparison.
  *
- * <p>Grenzen: Das Ereignis läuft, nachdem andere Mods den Befehl schon gesehen haben können ({@code ALLOW_COMMAND}, zum Beispiel {@code WarpCommands}); ein Alias, dessen
- * Ziel erst von so einer Stelle umgeschrieben würde, kommt dort nicht mehr an. Ein Ziel, das ein Client-Befehl einer Mod ist (etwa {@code /shoki ...}), geht an den
- * Server statt in die Mod, weil es nach dem Auswerten der Client-Befehle ersetzt wird.
+ * <p>Limits: The event runs after other mods may already have seen the command ({@code ALLOW_COMMAND}, for example {@code WarpCommands}); an alias whose
+ * target would only be rewritten by such a spot no longer arrives there. A target that is a client command of a mod (such as {@code /shoki ...}) goes to the
+ * server instead of into the mod, because it is replaced after client commands have been evaluated.
  */
 public final class CommandAliasHandler {
 
@@ -30,10 +30,10 @@ public final class CommandAliasHandler {
         });
     }
 
-    /** Der Befehl, der wirklich geschickt wird (ohne Schrägstrich) - mit den Einträgen der Einstellungen */
+    /** The command that is actually sent (without slash) - with the entries from the settings */
     static String rewrite(String command) {
         ModConfig config = ModConfig.INSTANCE;
-        // Mit dem 26.3-Schalter aus ersetzt die Mod nichts (die Liste bleibt gespeichert)
+        // With the 26.3 switch off the mod replaces nothing (the list stays saved)
         if (config == null || config.aliases == null || config.aliases.isEmpty() || !FeatureGate.update263()) return command;
         return CommandAlias.rewrite(config.aliases, command);
     }

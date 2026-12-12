@@ -13,20 +13,20 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Steht man gerade in einem Dungeon-Lauf? Die Antwort für Anzeigen, die während eines Laufs weichen sollen (Profit Tracker: "Hide in Dungeons")
- * und für das Dungeon log - dazu, ob man im Boss-Raum steht (außerhalb des Raster-Rechtecks) und in welchem Stockwerk.
+ * Are you currently in a dungeon run? The answer for displays that should give way during a run (Profit Tracker: "Hide in Dungeons")
+ * and for the dungeon log - plus whether you are in the boss room (outside the grid rectangle) and on which floor.
  *
- * Erkannt wird der Dungeon wie bei "Hide Players" ({@link HidePlayers#detectDungeon}): Tab-Liste "Dungeon: Catacombs" oder Seitenleiste
- * "The Catacombs (F7)". Gelesen wird fünfmal je Sekunde und nur, solange eine Einstellung die Antwort braucht - sonst kostet es nichts.
+ * The dungeon is detected as for "Hide Players" ({@link HidePlayers#detectDungeon}): tab list "Dungeon: Catacombs" or sidebar
+ * "The Catacombs (F7)". It is read five times a second and only while a setting needs the answer - otherwise it costs nothing.
  */
 public final class DungeonLauf {
 
     private static final int CHECK_TICKS = 4;
-    /** Außerhalb dieses Rechtecks (Blöcke) steht man nicht mehr im Raster, sondern im Boss-Raum oder sonst wo (wie bei der Funny Map) */
+    /** Outside this rectangle (blocks) you are no longer in the grid but in the boss room or somewhere else (as in the Funny Map) */
     private static final int BOSS_GRENZE_MIN = Raster.START - 40;
     private static final int BOSS_GRENZE_MAX = Raster.START + 10 * (Raster.RAUM / 2) + 40;
 
-    // Von den Zeichenfäden der Chunks gelesen (I hate doors): darum volatile
+    // Read by the chunk drawing threads (I hate doors): hence volatile
     private static volatile boolean drin;
     private static volatile boolean imBoss;
     private static Integer stockwerk;
@@ -39,7 +39,7 @@ public final class DungeonLauf {
         ClientTickEvents.END_CLIENT_TICK.register(DungeonLauf::tick);
     }
 
-    /** Braucht gerade eine Einstellung die Antwort? */
+    /** Does a setting currently need the answer? */
     private static boolean gebraucht() {
         return ModConfig.INSTANCE.profit.hideInDungeons || FeatureGate.dungeonLog() || FeatureGate.iHateDoors() || FeatureGate.leapMenu()
                 || FeatureGate.chatFiltersDungeon();
@@ -81,17 +81,17 @@ public final class DungeonLauf {
         stockwerk = null;
     }
 
-    /** Steht man in einem Dungeon? Gilt nur, solange eine Einstellung danach fragt; sonst immer false */
+    /** Are you in a dungeon? Only valid while a setting asks about it; otherwise always false */
     public static boolean imDungeon() {
         return drin;
     }
 
-    /** Steht man im Boss-Raum (außerhalb des Rasters)? Gilt nur im Dungeon und solange eine Einstellung danach fragt */
+    /** Are you in the boss room (outside the grid)? Only valid in the dungeon and while a setting asks about it */
     public static boolean imBoss() {
         return imBoss;
     }
 
-    /** Das Stockwerk (0 = Eingang, 1 bis 7), oder null, wenn unbekannt oder nicht im Dungeon */
+    /** The floor (0 = Entrance, 1 to 7), or null if unknown or not in the dungeon */
     public static Integer stockwerk() {
         return stockwerk;
     }

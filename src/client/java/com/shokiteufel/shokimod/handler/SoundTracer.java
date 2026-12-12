@@ -19,44 +19,44 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Woher kommt dieser Ton?
+ * Where does this sound come from?
  *
- * Wenn ein Ton ohne erkennbaren Anlass klingt, hilft kein Raten: Jeder Ton, den das Spiel
- * abspielt, geht durch {@code SoundManager.play}. Hier wird in dem Augenblick nachgesehen,
- * wer ihn gerade abspielt - der Aufrufer steht im Aufrufstapel.
+ * When a sound plays for no apparent reason, guessing does not help: every sound the game
+ * plays goes through {@code SoundManager.play}. Here, at that very moment, it is checked
+ * who is playing it - the caller is in the call stack.
  *
  * <ul>
- *   <li>Steht {@code ClientPacketListener.handleSoundEvent} (oder ein anderer
- *       {@code handle...}) im Stapel und kein fremder Code davor, hat ihn der Server geschickt.</li>
- *   <li>Steht davor Code, der nicht zu Minecraft gehört, ist es eine Mod - mit Klasse, Methode,
- *       Zeile und dem Namen der Jar, aus der sie geladen wurde.</li>
- *   <li>Sonst ist es das Spiel selbst, etwa ein Notenblock.</li>
+ *   <li>If {@code ClientPacketListener.handleSoundEvent} (or another
+ *       {@code handle...}) is in the stack and no foreign code before it, the server sent it.</li>
+ *   <li>If there is code before it that does not belong to Minecraft, it is a mod - with class, method,
+ *       line and the name of the jar it was loaded from.</li>
+ *   <li>Otherwise it is the game itself, for example a note block.</li>
  * </ul>
  *
- * Aufgeschrieben wird ins Log, und auf Wunsch einmal je Sekunde in den Chat. Eingeschaltet wird
- * in den Einstellungen unter dem Suchwort "bug"; gespeichert wird der Schalter nicht, jeder
- * Start beginnt mit "aus".
+ * It is written to the log, and if desired once per second into the chat. It is switched on
+ * in the settings under the search term "bug"; the switch is not saved, every
+ * start begins with "off".
  */
 public final class SoundTracer {
 
-    /** Mehr Zeilen je Sekunde kommen nicht ins Log - ein leerer Filter würde es sonst fluten */
+    /** No more lines per second go into the log - an empty filter would otherwise flood it */
     private static final int LOG_PER_SECOND = 20;
-    /** So viele Rahmen des Stapels stehen zur Orientierung im Log */
+    /** This many stack frames are put into the log for orientation */
     private static final int TRAIL_FRAMES = 6;
-    /** So tief wird der Stapel höchstens abgesucht */
+    /** The stack is searched at most this deep */
     private static final int MAX_DEPTH = 80;
     private static final long CHAT_GAP_MILLIS = 1_000L;
 
-    /** Der Ort, von dem ein Ton kam: Art ("server", "mod", "game") und eine Beschreibung */
+    /** The place a sound came from: kind ("server", "mod", "game") and a description */
     private record Origin(String kind, String where, String trail) {
         String label() {
             return kind + ": " + where;
         }
     }
 
-    /** Wie oft welche Quelle einen gefilterten Ton gespielt hat */
+    /** How often which source has played a filtered sound */
     private static final Map<String, Integer> counts = new LinkedHashMap<>();
-    /** Wann dieselbe Quelle zuletzt klang - für den Takt */
+    /** When the same source last played - for the timing */
     private static final Map<String, Long> lastAt = new LinkedHashMap<>();
     private static long secondStart = 0L;
     private static int loggedThisSecond = 0;
@@ -66,11 +66,11 @@ public final class SoundTracer {
     private SoundTracer() {
     }
 
-    /** Vom Mixin an {@code SoundManager.play} - läuft bei jedem Ton, also zuerst die billigen Prüfungen */
+    /** From the mixin on {@code SoundManager.play} - runs for every sound, so the cheap checks come first */
     public static void onPlay(SoundInstance sound) {
         ModConfig.BugHuntCategory cfg = ModConfig.INSTANCE.bugHunt;
         if (!cfg.soundTracer || sound == null) return;
-        // Ein Werkzeug zum Fehlersuchen darf das Spiel nie selbst zum Absturz bringen
+        // A debugging tool must never crash the game itself
         try {
             trace(cfg, sound);
         } catch (RuntimeException | LinkageError e) {
@@ -92,8 +92,8 @@ public final class SoundTracer {
         int total;
         String beat;
         synchronized (counts) {
-            // Mit Tonhöhe und Lautstärke im Schlüssel: dieselbe Mod mit zwei Einstellungen sind
-            // zwei Quellen, und genau daran unterscheidet man ihre Funktionen
+            // With pitch and volume in the key: the same mod with two settings counts as
+            // two sources, and that is exactly how you tell its features apart
             String key = id + " <- " + origin.label() + " | " + made;
             total = counts.merge(key, 1, Integer::sum);
             Long before = lastAt.put(key, now);
@@ -112,8 +112,8 @@ public final class SoundTracer {
         }
 
         if (log) {
-            // Die Lautstärke fehlt mit Absicht: Am Eingang von play ist der Ton noch nicht aufgelöst,
-            // und getVolume() hat dann keinen Wert, auf den es zurückgreifen könnte
+            // The volume is deliberately missing: at the entry of play the sound is not yet resolved,
+            // and getVolume() then has no value it could fall back on
             ShokiMod.LOGGER.info("[SoundTrace] {} source={} {} {} {} area={} <- {}  [{}]", id,
                     sound.getSource(), made, instance, beat, GameState.Server.map, origin.label(), origin.trail());
         }
@@ -123,7 +123,7 @@ public final class SoundTracer {
         }
     }
 
-    /** Die Zusammenfassung seit dem letzten Mal: wer wie oft, die häufigste Quelle zuerst */
+    /** The summary since the last time: who and how often, the most frequent source first */
     public static void summary() {
         List<Map.Entry<String, Integer>> rows;
         synchronized (counts) {
@@ -162,11 +162,11 @@ public final class SoundTracer {
     }
 
     /**
-     * Wie der Erzeuger den Ton eingestellt hat: Tonhöhe und Lautstärke.
+     * How the creator set up the sound: pitch and volume.
      *
-     * Die Instanz-Nummer steht daneben im Log, aber nicht im Schlüssel: Eine Mod, die ihren Ton
-     * einmal baut und immer wieder spielt, zeigt immer dieselbe, eine, die bei jedem Mal einen
-     * neuen baut, jedes Mal eine andere - und beide sollen unter einer Quelle zählen.
+     * The instance number is next to it in the log, but not in the key: a mod that builds its sound
+     * once and plays it again and again always shows the same one, one that builds a new one every
+     * time shows a different one each time - and both should count under one source.
      */
     private static String settingsOf(SoundInstance sound) {
         if (sound instanceof AbstractSoundInstance && sound instanceof AbstractSoundInstanceAccessor accessor) {
@@ -174,22 +174,22 @@ public final class SoundTracer {
                 return String.format(Locale.ROOT, "pitch=%.2f vol=%.2f",
                         accessor.shokimod$pitch(), accessor.shokimod$volume());
             } catch (RuntimeException | LinkageError e) {
-                // Dann eben ohne die Werte
+                // Then just without the values
             }
         }
         return "pitch=? vol=?";
     }
 
-    /** Auf den Haupt-Thread: Töne können von woanders kommen, der Chat nicht */
+    /** Onto the main thread: sounds can come from elsewhere, the chat cannot */
     private static void tell(Minecraft client, Component line) {
         client.execute(() -> {
             if (client.player != null) client.player.sendSystemMessage(line);
         });
     }
 
-    // ------------------------------------------------------------------ Aufrufstapel
+    // ------------------------------------------------------------------ Call stack
 
-    /** Der erste Rahmen, der weder Werkzeug noch Spiel-Innenleben ist, oder der Server-Rahmen davor */
+    /** The first frame that is neither the tool nor game internals, or the server frame before it */
     private static Origin originOfCaller() {
         List<StackWalker.StackFrame> frames;
         try {
@@ -221,7 +221,7 @@ public final class SoundTracer {
         return new Origin(found.kind(), found.where(), trailText);
     }
 
-    /** Rahmen, die nur das Werkzeug selbst, der Mixin und die Maschinerie des Laufzeit-Systems sind */
+    /** Frames that are only the tool itself, the mixin and the machinery of the runtime system */
     private static boolean isNoise(String cls) {
         return cls.equals(SoundTracer.class.getName())
                 || cls.equals("com.shokiteufel.shokimod.mixin.SoundManagerMixin")
@@ -230,7 +230,7 @@ public final class SoundTracer {
                 || cls.startsWith("java.") || cls.startsWith("jdk.") || cls.startsWith("sun.");
     }
 
-    /** Minecraft selbst und der Lader: davon sagt der Name nichts darüber, wer den Ton wollte */
+    /** Minecraft itself and the loader: their name says nothing about who wanted the sound */
     private static boolean isVanilla(String cls) {
         return cls.startsWith("net.minecraft.") || cls.startsWith("com.mojang.")
                 || cls.startsWith("net.fabricmc.");
@@ -246,7 +246,7 @@ public final class SoundTracer {
                 if (file != null) jar = " (" + file + ")";
             }
         } catch (Exception | LinkageError e) {
-            // Ohne Jar-Namen bleibt der Klassenname - der verrät die Mod meistens ebenso
+            // Without a jar name the class name remains - that usually gives away the mod just as well
         }
         return frame.getClassName() + "." + frame.getMethodName() + ":" + frame.getLineNumber() + jar;
     }

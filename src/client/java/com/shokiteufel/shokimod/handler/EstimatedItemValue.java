@@ -29,22 +29,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Estimated Item Value: was der Gegenstand unter der Maus wert ist, mit allem, was daran verbaut ist - in einem Kasten auf dem Bild, auf Wunsch zusätzlich
- * als Zeile im Tooltip, und die Summe eines Satzes im Kleiderschrank (Wardrobe).
+ * Estimated Item Value: what the item under the mouse is worth, with everything that is applied to it - in a box on screen, optionally also
+ * as a line in the tooltip, and the sum of a set in the wardrobe (Wardrobe).
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code EstimatedItemValue}, {@code EstimatedItemValueTooltip}, {@code EstimatedWardrobePrice}). Von dort stammen die
- * Regeln: Gerechnet wird, was unter der Maus liegt; der Kasten erscheint immer oder nur mit einer Taste, bei "Hover Delay" erst nach einer Wartezeit auf dem
- * ersten Gegenstand eines Fensters; es steht nichts da, wenn der Gegenstand nur seinen Grundpreis hat; Bücher, Runen, Dungeon-Pässe, Karten und ein
- * paar andere haben keine Schätzung. Im Kleiderschrank (Fenster "(1/3) Armor Sets" und "(1/2) Equipment Sets") steht unter dem Knopf eines Satzes jedes
- * der vier Stücke mit Wert und die Summe. Die Umsetzung ist eigene Arbeit: Java, der Gegenstand unter der Maus wird im Tick gelesen und alle drei Sekunden
- * neu gerechnet (die Preise bewegen sich), der Kasten ist ein Kasten des HUD-Editors, eigener Wortlaut.
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code EstimatedItemValue}, {@code EstimatedItemValueTooltip}, {@code EstimatedWardrobePrice}). The rules come from
+ * there: what lies under the mouse is calculated; the box appears always or only with a key, with "Hover Delay" only after a wait on the
+ * first item of a window; nothing is shown if the item only has its base price; books, runes, dungeon passes, maps and a
+ * few others have no estimate. In the wardrobe (windows "(1/3) Armor Sets" and "(1/2) Equipment Sets"), below a set's button, each of
+ * the four pieces is listed with its value, and the sum. The implementation is original work: Java, the item under the mouse is read in the tick and recalculated every
+ * three seconds (prices move), the box is a box of the HUD editor, own wording.
  */
 public final class EstimatedItemValue {
 
     private static final long RECOMPUTE_MILLIS = 3_000L;
     private static final Pattern ARMOR_TITLE = Pattern.compile("\\(\\d+/\\d+\\) Armor Sets");
     private static final Pattern EQUIPMENT_TITLE = Pattern.compile("\\(\\d+/\\d+\\) Equipment Sets");
-    /** Im Kleiderschrank liegen die vier Stücke eines Satzes in einer Spalte (0, 9, 18, 27 plus Spalte), der Knopf darunter (36 plus Spalte) */
+    /** In the wardrobe the four pieces of a set lie in one column (0, 9, 18, 27 plus column), the button below them (36 plus column) */
     private static final int WARDROBE_BUTTONS = 36;
 
     private static List<String> display = List.of();
@@ -56,7 +56,7 @@ public final class EstimatedItemValue {
     private static boolean failedOnce = false;
     private static long tickClock = 0L;
 
-    // Das Ergebnis für die Tooltip-Zeile: der Tooltip wird bei jedem Bild gebaut, gerechnet wird aber nur alle drei Sekunden
+    // The result for the tooltip line: the tooltip is built on every frame, but the calculation only happens every three seconds
     private static ItemStack tooltipStack = ItemStack.EMPTY;
     private static long tooltipAt = 0L;
     private static Double tooltipTotal = null;
@@ -73,14 +73,14 @@ public final class EstimatedItemValue {
         return ModConfig.INSTANCE.inventory.itemValue;
     }
 
-    // ------------------------------------------------------------------ reine Teile
+    // ------------------------------------------------------------------ pure parts
 
-    /** Die Einstellungen, wie der Rechner sie braucht */
+    /** The settings as the calculator needs them */
     static EivCalculator.Options options(EstimatedItemValueCategory c) {
         return new EivCalculator.Options(c.priceSource, c.enchantmentsCap, c.starMaterialCap, c.ignoreHelmetSkins, c.ignoreArmorDyes, c.ignoreRunes);
     }
 
-    /** Hat dieser Gegenstand keine Schätzung? ({@code title}: das offene Fenster, {@code inPlayerInventory}: ob er im eigenen Inventar liegt) */
+    /** Does this item have no estimate? ({@code title}: the open window, {@code inPlayerInventory}: whether it is in your own inventory) */
     static boolean ignored(EivCalculator.Subject s, String title, boolean inPlayerInventory) {
         if (s == null) return true;
         String id = s.id();
@@ -104,7 +104,7 @@ public final class EstimatedItemValue {
         return false;
     }
 
-    /** Die Zeilen des Kastens für ein Ergebnis: Überschrift, die Posten, die Summe - oder leer, wenn der Gegenstand nur seinen Grundpreis hat */
+    /** The lines of the box for a result: heading, the items, the sum - or empty if the item only has its base price */
     static List<String> displayOf(EivCalculator.Result r, boolean exactPrice) {
         if (r.base() == r.total()) return List.of();
         List<String> out = new ArrayList<>(r.lines().size() + 2);
@@ -115,7 +115,7 @@ public final class EstimatedItemValue {
         return out;
     }
 
-    /** Die Zeilen unter dem Knopf eines Satzes im Kleiderschrank: je Stück "  - Name: Wert", dann die Summe; leer, wenn alle vier Plätze leer sind */
+    /** The lines below a set's button in the wardrobe: per piece "  - Name: value", then the sum; empty if all four slots are empty */
     static List<String> wardrobeLines(String valueName, List<String> pieceNames, List<Double> pieceTotals) {
         List<String> out = new ArrayList<>();
         double total = 0.0;
@@ -133,9 +133,9 @@ public final class EstimatedItemValue {
         return all;
     }
 
-    // ------------------------------------------------------------------ Zustand
+    // ------------------------------------------------------------------ State
 
-    /** Die Zeilen für den Kasten, so wie sie jetzt gelten (leer, wenn nichts anzuzeigen ist) */
+    /** The lines for the box, as they currently apply (empty if there is nothing to show) */
     public static List<String> display() {
         return display;
     }
@@ -144,7 +144,7 @@ public final class EstimatedItemValue {
         return tickClock;
     }
 
-    /** Soll der Kasten jetzt gezeichnet werden? Mit Taste oder immer, je nach Einstellung, und erst nach der Wartezeit */
+    /** Should the box be drawn now? With a key or always, depending on the setting, and only after the waiting time */
     public static boolean visible() {
         EstimatedItemValueCategory c = cfg();
         if (!c.enabled || display.isEmpty()) return false;
@@ -175,7 +175,7 @@ public final class EstimatedItemValue {
             if (!display.isEmpty() || hovered != ItemStack.EMPTY) reset();
             return;
         }
-        // Die Tabellen holen (im Hintergrund, höchstens einmal je Stand)
+        // Fetch the tables (in the background, at most once per state)
         if (tickClock % 100 == 1 && client.player != null && GameState.Server.isSkyblock()) EivData.prefetch();
 
         EstimatedItemValueCategory c = cfg();
@@ -211,7 +211,7 @@ public final class EstimatedItemValue {
             EivCalculator.Result result = new EivCalculator(EivLive.INSTANCE, options(c)).calculate(subject);
             return displayOf(result, c.exactPrice);
         } catch (RuntimeException e) {
-            // Ein Gegenstand mit seltsamen Daten darf den Tick nicht brechen; einmal ins Log
+            // An item with strange data must not break the tick; into the log once
             if (!failedOnce) {
                 failedOnce = true;
                 com.shokiteufel.shokimod.ShokiMod.LOGGER.warn("[ShokiMod] Estimated Item Value failed for {}: {}", stack.getHoverName().getString(), e.toString());
@@ -232,7 +232,7 @@ public final class EstimatedItemValue {
         if (c.armor || c.equipment) addWardrobe(lines, c);
     }
 
-    /** Der Wert für die Tooltip-Zeile, oder null, wenn der Gegenstand nur seinen Grundpreis hat; alle drei Sekunden neu */
+    /** The value for the tooltip line, or null if the item only has its base price; recalculated every three seconds */
     private static Double tooltipTotalOf(ItemStack stack) {
         long now = System.currentTimeMillis();
         if (tooltipStack != ItemStack.EMPTY && stack == tooltipStack && now - tooltipAt < RECOMPUTE_MILLIS) return tooltipTotal;
@@ -288,7 +288,7 @@ public final class EstimatedItemValue {
         List<String> out = wardrobeLines(valueName, names, totals);
         if (out.isEmpty()) return;
         lines.add(Component.empty());
-        // HUD > Bold numbers: die Beträge der Stücke fett (die Summe ist es schon); wardrobeLines() selbst bleibt unverändert
+        // HUD > Bold numbers: the amounts of the pieces in bold (the sum already is); wardrobeLines() itself stays unchanged
         boolean bold = HudNumbers.bold();
         for (String line : out) lines.add(Component.literal(bold ? HudNumbers.boldCoins(line) : line));
     }

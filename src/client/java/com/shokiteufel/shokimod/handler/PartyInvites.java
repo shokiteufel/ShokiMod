@@ -20,65 +20,65 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Party-Einladungen: annehmen mit einer Taste, und einladen mit einem Klick, wenn jemand im Gildenchat ein Wort schreibt.
+ * Party invites: accept with a key, and invite with one click when someone writes a word in guild chat.
  *
- * Annehmen: Hypixel schreibt "[MVP++] Name has invited you to join their party!" und darunter "Click here to join!". Die Mod merkt sich die
- * Einladung 60 Sekunden lang - so lange gilt sie -, und die gewählte Taste schickt "/party accept Name". Die Taste hat keine Vorgabe
- * (wie beim Hotspot-Teilen: abgefragt, nicht als Tastenbelegung des Spiels eingetragen). Welchen Namen der Befehl bekommt, liest die
- * Mod aus dem Klick der Zeile selbst ("Click to run /party accept Name"), statt zu raten, ob der Einladende oder der Leiter gemeint ist.
+ * Accepting: Hypixel writes "[MVP++] Name has invited you to join their party!" and below it "Click here to join!". The mod remembers the
+ * invite for 60 seconds - that is how long it is valid -, and the chosen key sends "/party accept Name". The key has no default
+ * (as with hotspot sharing: polled, not registered as a key binding of the game). Which name the command gets, the
+ * mod reads from the click of the line itself ("Click to run /party accept Name") instead of guessing whether the inviter or the leader is meant.
  *
- * Einladen: Schreibt jemand im Gildenchat genau das eingestellte Wort (Vorgabe "+"), kommt eine Zeile mit einem Klick, der ihn in die Party
- * einlädt - wie beim Vanguard-Ruf, nur ohne den Ruf und ohne die 30 Sekunden. Nur aus dem Gildenchat; aus ist die Vorgabe.
+ * Inviting: If someone writes exactly the configured word (default "+") in guild chat, a line with a click appears that invites them into the
+ * party - like the Vanguard call, only without the call and without the 30 seconds. Only from guild chat; off is the default.
  *
- * Alle einladen: Eine zweite Taste (auch ohne Vorgabe) lädt jeden ein, der in den letzten 30 Sekunden dieses Wort im Gildenchat geschrieben hat -
- * mit einem Befehl "/party Name1 Name2 ...". Die Taste hört dem Gildenchat selbst zu und braucht den Vorschlag nicht.
+ * Invite all: A second key (also without a default) invites everyone who has written this word in guild chat in the last 30 seconds -
+ * with one command "/party Name1 Name2 ...". The key listens to guild chat itself and does not need the suggestion.
  */
 public final class PartyInvites {
 
-    /** "You have 60 seconds to accept" - so lange gilt eine Einladung */
+    /** "You have 60 seconds to accept" - that is how long an invite is valid */
     static final long INVITE_MILLIS = 60_000L;
-    /** Dasselbe Wort derselben Person bekommt innerhalb dieser Zeit keine zweite Zeile */
+    /** The same word from the same person gets no second line within this time */
     static final long SUGGEST_GAP_MILLIS = 20_000L;
     private static final int SUGGESTED_MAX = 100;
-    /** So kurz nach der Einladungszeile darf die Zeile mit dem Klick folgen, wenn Hypixel sie einzeln schickt */
+    /** This soon after the invite line, the line with the click may follow if Hypixel sends it separately */
     private static final long CLICK_FOLLOW_MILLIS = 5_000L;
 
     /**
-     * "[MVP++] Name has invited you to join their party!" oder, wenn ein anderer als der Leiter einlädt,
-     * "Name has invited you to join [MVP+] Leader's party!". Die Zeile muss mit dem Namen beginnen: Eine Chatzeile eines Spielers
-     * ("[MVP+] Name: ...", "Guild > Name: ...") hat nach dem Namen einen Doppelpunkt und passt nie.
+     * "[MVP++] Name has invited you to join their party!" or, when someone other than the leader invites,
+     * "Name has invited you to join [MVP+] Leader's party!". The line must start with the name: A player's chat line
+     * ("[MVP+] Name: ...", "Guild > Name: ...") has a colon after the name and never matches.
      */
     private static final Pattern INVITE = Pattern.compile(
             "^(?:\\[[^\\]]+\\]\\s*)?(?<name>[A-Za-z0-9_]{1,16}) has invited you to join "
                     + "(?:their|(?:\\[[^\\]]+\\]\\s*)?(?<leader>[A-Za-z0-9_]{1,16})'s) party!$");
-    /** Der Befehl, den Hypixel an den Klick der Zeile hängt */
+    /** The command that Hypixel attaches to the click of the line */
     private static final Pattern ACCEPT_COMMAND = Pattern.compile(
             "^/?party accept (?<name>[A-Za-z0-9_]{1,16})$", Pattern.CASE_INSENSITIVE);
-    /** Wer der Party schon beigetreten ist, braucht die Einladung nicht mehr */
+    /** Whoever has already joined the party no longer needs the invite */
     private static final Pattern JOINED = Pattern.compile(
             "^You have joined (?:\\[[^\\]]+\\]\\s*)?[A-Za-z0-9_]{1,16}'s party!$");
-    /** "Guild > [MVP+] Name [Rang]: Text" - Rang und Titel sind optional. Der Offiziers-Chat ("Officer >") gehört nicht dazu */
+    /** "Guild > [MVP+] Name [Rank]: Text" - rank and title are optional. Officer chat ("Officer >") is not part of it */
     private static final Pattern GUILD_LINE = Pattern.compile(
             "^Guild > (?:\\[[^\\]]+\\]\\s*)?(?<name>[A-Za-z0-9_]{1,16})(?:\\s*\\[[^\\]]+\\])?:\\s*(?<text>.+)$");
 
-    /** Die Einladung, die gerade wartet: wer eingeladen hat, wem der Befehl gilt, bis wann */
+    /** The invite that is currently waiting: who invited, whom the command is for, until when */
     private static String pendingFrom = "";
     private static String pendingTarget = "";
     private static long pendingUntil = 0L;
 
     private static final Map<String, Long> suggested = new HashMap<>();
 
-    /** So lange nach seinem Wort zählt jemand für die Einladen-Taste */
+    /** For this long after their word, someone counts for the invite key */
     static final long WRITER_WINDOW_MILLIS = 30_000L;
     /**
-     * So viele Namen gehen in einen Befehl. "/party Name1 Name2 ..." lädt alle auf einmal ein (so geht es auf Hypixel); eine Chatzeile fasst
-     * etwa 250 Zeichen, zehn Namen zu je höchstens 16 Zeichen bleiben weit darunter. Wer darüber hinaus geschrieben hat, wartet auf den
-     * nächsten Druck.
+     * This many names go into one command. "/party Name1 Name2 ..." invites all of them at once (that is how it works on Hypixel); a chat line holds
+     * about 250 characters, ten names of at most 16 characters each stay far below that. Whoever wrote beyond that waits for the
+     * next press.
      */
     static final int INVITE_MAX = 10;
     private static final int WRITERS_MAX = 50;
 
-    /** Wer das Wort geschrieben hat, und wann - für die Einladen-Taste, in der Reihenfolge des Schreibens */
+    /** Who wrote the word, and when - for the invite key, in the order of writing */
     private record Writer(String name, long at) {
     }
 
@@ -93,15 +93,15 @@ public final class PartyInvites {
         ClientTickEvents.END_CLIENT_TICK.register(PartyInvites::tick);
     }
 
-    /** Eine Chatzeile - mit der Komponente, denn der Befehl der Einladung hängt an ihrem Klick */
+    /** A chat line - with the component, because the invite's command is attached to its click */
     public static void onChatMessage(Component message, String plain) {
         if (plain == null || plain.isEmpty()) return;
-        // Die Zeilen sind billig zu prüfen; erst wenn eine passt, fallen Arbeit und Ausgabe an
+        // The lines are cheap to check; only when one matches do work and output happen
         boolean maybeInvite = plain.contains("invited you to join");
-        // Schickt Hypixel die Zeilen einer Einladung einzeln, steht der Klick erst in der zweiten ("... to accept. Click here to join!")
+        // If Hypixel sends the lines of an invite separately, the click is only in the second ("... to accept. Click here to join!")
         boolean maybeClick = pendingUntil > 0L && plain.contains("to accept");
         boolean maybeJoined = pendingUntil > 0L && plain.contains("You have joined");
-        // Der Gildenchat wird gelesen, wenn der Vorschlag oder die Einladen-Taste das Wort braucht
+        // Guild chat is read when the suggestion or the invite key needs the word
         ModConfig.PartyInvitesCategory party = ModConfig.INSTANCE.guild.party;
         boolean maybeGuild = plain.startsWith("Guild >") && (party.suggestInvites || party.hasInviteKey());
         if (!maybeInvite && !maybeClick && !maybeJoined && !maybeGuild) return;
@@ -135,9 +135,9 @@ public final class PartyInvites {
         }
     }
 
-    /** Eine Einladung ist da: merken, und - wenn eine Taste gewählt ist - sagen, welche */
+    /** An invite has arrived: remember it, and - if a key is chosen - say which */
     private static void noteInvite(Minecraft client, String from, String leader, String clicked, long now) {
-        // Der Klick der Zeile ist die Quelle; fehlt er, gilt der Leiter, und gibt es keinen, der Einladende
+        // The click of the line is the source; if it is missing, the leader applies, and if there is none, the inviter
         String target = clicked != null ? clicked : (leader != null ? leader : from);
         pendingFrom = from;
         pendingTarget = target;
@@ -153,8 +153,8 @@ public final class PartyInvites {
     }
 
     /**
-     * Ein Wort im Gildenchat: Wer es schreibt, wird für die Einladen-Taste gemerkt (30 Sekunden) und bekommt - wenn der Vorschlag an ist -
-     * einen Einladen-Knopf.
+     * A word in guild chat: Whoever writes it is remembered for the invite key (30 seconds) and gets - if the suggestion is on -
+     * an invite button.
      */
     private static void suggest(Minecraft client, String line, long now) {
         ModConfig.PartyInvitesCategory cfg = ModConfig.INSTANCE.guild.party;
@@ -168,12 +168,12 @@ public final class PartyInvites {
         if (!text.equalsIgnoreCase(trigger)) return;
         if (name.equalsIgnoreCase(client.player.getName().getString())) return;
 
-        // Für die Taste: auch im Vanguard-Fenster und auch ohne den Vorschlag - sie hört dem Gildenchat selbst zu. Wer ein zweites Mal
-        // schreibt, rückt mit der neuen Zeit ans Ende
+        // For the key: also in the Vanguard window and also without the suggestion - it listens to guild chat itself. Whoever writes
+        // a second time moves to the end with the new time
         if (cfg.hasInviteKey()) remember(name, now);
 
         if (!cfg.suggestInvites) return;
-        // Im Fenster des Vanguard-Rufs gibt es für das Plus schon eine Zeile, mit dem passenderen Text
+        // In the window of the Vanguard call there is already a line for the plus, with the more fitting text
         if (text.equals("+") && VanguardGuildCall.windowOpen()) return;
 
         String key = name.toLowerCase(Locale.ROOT);
@@ -188,26 +188,26 @@ public final class PartyInvites {
                 .withStyle(style -> style
                         .withClickEvent(new ClickEvent.RunCommand(run))
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal("Click to run " + run))));
-        // Chat (Teil 2) > Hide Clickable Hints: Mit dem Schalter fehlt der Knopf, Klick und Hover liegen auf der ganzen Zeile
+        // Chat (part 2) > Hide Clickable Hints: With the switch the button is missing, click and hover are on the whole line
         chat(client, com.shokiteufel.shokimod.chat.ClickableHints.attach(Component.literal(name + " wrote \"" + text + "\" in the guild chat ").withStyle(ChatFormatting.YELLOW), click));
     }
 
-    /** Merkt einen Schreiber für die Einladen-Taste; alte Einträge fallen dabei heraus */
+    /** Remembers a writer for the invite key; old entries drop out in the process */
     private static void remember(String name, long now) {
         prune(now);
         String key = name.toLowerCase(Locale.ROOT);
-        // Neu eintragen statt ersetzen: Wer noch einmal schreibt, steht wieder hinten (LinkedHashMap behält sonst die alte Stelle)
+        // Re-insert instead of replace: Whoever writes again is at the back again (LinkedHashMap otherwise keeps the old position)
         writers.remove(key);
         if (writers.size() >= WRITERS_MAX) writers.remove(writers.keySet().iterator().next());
         writers.put(key, new Writer(name, now));
     }
 
-    /** Wirft die Schreiber hinaus, deren Wort länger als 30 Sekunden her ist */
+    /** Throws out the writers whose word is more than 30 seconds old */
     private static void prune(long now) {
         writers.values().removeIf(w -> now - w.at() > WRITER_WINDOW_MILLIS);
     }
 
-    /** Wer in den letzten 30 Sekunden das Wort geschrieben hat, in der Reihenfolge des Schreibens. Für die Prüfung */
+    /** Who has written the word in the last 30 seconds, in the order of writing. For the test */
     static List<String> writerNames(long now) {
         prune(now);
         List<String> names = new ArrayList<>();
@@ -216,8 +216,8 @@ public final class PartyInvites {
     }
 
     /**
-     * Der Name aus dem Klick der Zeile: Hypixel hängt an "Click here to join!" den Befehl "/party accept Name". Null, wenn die Zeile keinen
-     * solchen Klick trägt.
+     * The name from the click of the line: Hypixel attaches the command "/party accept Name" to "Click here to join!". Null if the line carries
+     * no such click.
      */
     static String acceptTargetOf(Component component) {
         if (component == null) return null;
@@ -232,15 +232,15 @@ public final class PartyInvites {
         return null;
     }
 
-    // ---- Die Taste ----
+    // ---- The key ----
 
-    /** Die gewählte Taste, ein GLFW-Code; 0 heißt: keine (auch eine Maustaste zählt hier als keine) */
+    /** The chosen key, a GLFW code; 0 means: none (a mouse button also counts as none here) */
     private static int acceptKey() {
         ModConfig.PartyInvitesCategory c = ModConfig.INSTANCE.guild.party;
         return c.hasAcceptKey() ? c.acceptKey : 0;
     }
 
-    /** Die gewählte Einladen-Taste, ein GLFW-Code; 0 heißt: keine */
+    /** The chosen invite key, a GLFW code; 0 means: none */
     private static int inviteKey() {
         ModConfig.PartyInvitesCategory c = ModConfig.INSTANCE.guild.party;
         return c.hasInviteKey() ? c.inviteKey : 0;
@@ -252,12 +252,12 @@ public final class PartyInvites {
         boolean acceptDown = acceptKey > 0 && ShortcutHandler.isDown(acceptKey);
         boolean inviteDown = inviteKey > 0 && ShortcutHandler.isDown(inviteKey);
         if (client.player == null) {
-            // Auch außerhalb zählt der Stand der Tasten weiter, damit eine gehaltene Taste beim Betreten nicht als Druck zählt
+            // The state of the keys keeps being tracked outside as well, so that a held key does not count as a press on entering
             acceptWasDown = acceptDown;
             inviteWasDown = inviteDown;
             return;
         }
-        // Nur wenn das Spiel die Maus hält und im Vordergrund ist: Wer im Chat tippt, löst nichts aus
+        // Only if the game holds the mouse and is in the foreground: Whoever is typing in chat triggers nothing
         boolean canFire = client.mouseHandler.isMouseGrabbed() && client.isWindowActive();
         boolean fireAccept = acceptDown && !acceptWasDown && canFire;
         boolean fireInvite = inviteDown && !inviteWasDown && canFire;
@@ -270,9 +270,9 @@ public final class PartyInvites {
     }
 
     /**
-     * Die Einladen-Taste wurde gedrückt: alle, die in den letzten 30 Sekunden das Wort geschrieben haben, in die Party einladen - ein Befehl
-     * "/party Name1 Name2 ...". Wer eingeladen ist, wird vergessen: Ein zweiter Druck lädt ihn nicht noch einmal ein, es sei denn, er schreibt
-     * das Wort erneut.
+     * The invite key was pressed: invite everyone who has written the word in the last 30 seconds into the party - one command
+     * "/party Name1 Name2 ...". Whoever is invited is forgotten: A second press does not invite them again, unless they write
+     * the word anew.
      */
     static void inviteWriters(Minecraft client, long now) {
         if (client.getConnection() == null || client.player == null) return;
@@ -299,7 +299,7 @@ public final class PartyInvites {
                 .withStyle(ChatFormatting.WHITE));
     }
 
-    /** Die Taste wurde gedrückt: die wartende Einladung annehmen - oder sagen, dass keine wartet */
+    /** The key was pressed: accept the waiting invite - or say that none is waiting */
     static void accept(Minecraft client, long now) {
         if (client.getConnection() == null || client.player == null) return;
         if (pendingTarget.isEmpty() || now > pendingUntil) {
@@ -308,7 +308,7 @@ public final class PartyInvites {
         }
         String command = "party accept " + pendingTarget;
         String from = pendingFrom;
-        // Vor dem Senden vergessen: ein zweiter Druck schickt nicht noch einmal
+        // Forget before sending: a second press does not send again
         pendingUntil = 0L;
         pendingTarget = "";
         ShokiMod.LOGGER.info("[Party] accepting: /{}", command);
@@ -316,12 +316,12 @@ public final class PartyInvites {
         chat(client, Component.literal("Accepting the party invite of " + from + ".").withStyle(ChatFormatting.WHITE));
     }
 
-    /** Die wartende Einladung, falls sie noch gilt - null sonst. Für die Prüfung */
+    /** The waiting invite, if it is still valid - null otherwise. For the test */
     static String pendingCommand(long now) {
         return pendingTarget.isEmpty() || now > pendingUntil ? null : "party accept " + pendingTarget;
     }
 
-    /** Alles vergessen - für die Prüfung und beim Weltwechsel */
+    /** Forget everything - for the test and on world change */
     public static void reset() {
         pendingFrom = "";
         pendingTarget = "";

@@ -10,21 +10,21 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Blendet die Angelhaken anderer Spieler aus - nach Feeshs "Hide other players' fishing hooks".
+ * Hides other players' fishing hooks - after Feesh's "Hide other players' fishing hooks".
  *
- * Herkunft: Feesh (Apache-2.0, Sleepy-Panda), {@code HideOtherPlayersHooks} und der Einsprung in {@code EntityRenderer.shouldRender}.
- * Übernommen ist die Regel: Ein Haken, dessen Besitzer nicht der eigene Spieler ist, wird nicht gezeichnet (Haken und Schnur sind
- * dieselbe Figur), und nur in SkyBlock und nicht dort, wo niemand angelt. Anders ist das Erkennen des Ortes (die Gebietszeile der
- * Tab-Liste, wie bei den anderen Funktionen hier) und der Einsprung: Er läuft über das vorhandene {@code HidePlayersMixin}, das beide
- * bekannten Formen von {@code shouldRender} versucht.
+ * Origin: Feesh (Apache-2.0, Sleepy-Panda), {@code HideOtherPlayersHooks} and the injection in {@code EntityRenderer.shouldRender}.
+ * Adopted is the rule: a hook whose owner is not your own player is not drawn (hook and line are
+ * the same entity), and only in SkyBlock and not where nobody fishes. What differs is how the location is detected (the area line of the
+ * tab list, as in the other features here) and the injection: it goes through the existing {@code HidePlayersMixin}, which tries both
+ * known forms of {@code shouldRender}.
  *
- * {@link #hides} läuft für jeden Haken in jedem Bild: erst die Einstellung, dann der Besitzer, der Ort zuletzt.
+ * {@link #hides} runs for every hook in every frame: first the setting, then the owner, the location last.
  */
 public final class HideOtherHooks {
 
     /**
-     * Wo niemand angelt (Feeshs {@code NO_FISHING_WORLDS}). Beide Schreibweisen stehen drin, die Feeshs und die der Gebietszeile
-     * ("The Rift"/"Rift Dimension", "Dungeons"/"Catacombs", "Glacite Mineshaft(s)"), klein geschrieben verglichen.
+     * Where nobody fishes (Feesh's {@code NO_FISHING_WORLDS}). Both spellings are included, Feesh's and that of the area line
+     * ("The Rift"/"Rift Dimension", "Dungeons"/"Catacombs", "Glacite Mineshaft(s)"), compared in lowercase.
      */
     private static final Set<String> NO_FISHING = Set.of(
             "the rift", "rift dimension", "garden", "kuudra's hollow", "kuudra", "dungeons", "dungeon", "catacombs", "dungeon hub",
@@ -33,7 +33,7 @@ public final class HideOtherHooks {
     private HideOtherHooks() {
     }
 
-    /** Soll dieser Haken nicht gezeichnet werden? Vom Einsprung in {@code EntityRenderer.shouldRender} gerufen */
+    /** Should this hook not be drawn? Called from the injection in {@code EntityRenderer.shouldRender} */
     public static boolean hides(FishingHook hook) {
         if (!ModConfig.INSTANCE.fishing.hooks.hideOthers) return false;
         net.minecraft.client.player.LocalPlayer player = Minecraft.getInstance().player;
@@ -42,9 +42,9 @@ public final class HideOtherHooks {
     }
 
     /**
-     * Gilt der Ort? In SkyBlock und nicht in einem Gebiet ohne Angeln. Ein noch nicht gelesenes Gebiet ("Unknown", leer) zählt als
-     * Angelort: Feesh blendet dann nichts aus, hier schon - sonst sah die Einstellung kaputt aus, solange die Gebietszeile fehlt, und
-     * ein fremder Haken in einem Gebiet ohne Angeln kommt nicht vor.
+     * Does the location apply? In SkyBlock and not in an area without fishing. An area not read yet ("Unknown", empty) counts as a
+     * fishing location: Feesh hides nothing then, this does - otherwise the setting looked broken as long as the area line is missing, and
+     * another player's hook in an area without fishing does not occur.
      */
     public static boolean fishingWorld(boolean skyblock, String map) {
         if (!skyblock) return false;

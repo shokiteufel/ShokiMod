@@ -23,28 +23,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Preis für ein Gebot knapp unter dem niedrigsten, in die Zwischenablage.
+ * The price for a bid just below the lowest one, to the clipboard.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code AuctionHouseCopyUnderbidPrice}). Die Regel von dort:
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code AuctionHouseCopyUnderbidPrice}). The rule from there:
  * <ul>
- * <li>Im Fenster "Create BIN Auction" liegt das Stück, das man einstellt, im Platz 13. Sein Preis (niedrigster BIN mal Stapelgröße) minus ein Coin
- * kommt in die Zwischenablage, einmal je Stück; ist kein Preis bekannt, wird die Zwischenablage geleert.</li>
- * <li>In "Auctions Browser", "Manage Auctions" und "Auctions: ..." kopiert eine Taste den Preis der Auktion unter dem Zeiger minus ein Coin: die Zeile
- * "Buy it now", "Starting bid" oder "Top bid" aus der Beschreibung.</li>
+ * <li>In the "Create BIN Auction" window, the item being listed is in slot 13. Its price (lowest BIN times stack size) minus one coin
+ * goes to the clipboard, once per item; if no price is known, the clipboard is cleared.</li>
+ * <li>In "Auctions Browser", "Manage Auctions" and "Auctions: ..." a key copies the price of the auction under the pointer minus one coin: the line
+ * "Buy it now", "Starting bid" or "Top bid" from the description.</li>
  * </ul>
- * Die Umsetzung ist eigene Arbeit: Java, die Preise sind die niedrigsten BIN des Profit-Trackers ({@link ItemValue#LOWEST_BIN}), die Taste eine Taste dieser
- * Mod (steigende Flanke), eigener Wortlaut. Nicht gleich ist, dass das Fenster beim erneuten Öffnen mit demselben Stück wieder kopiert: SkyHanni
- * merkt sich das letzte Stück bis zu einem anderen.
+ * The implementation is our own work: Java, the prices are the profit tracker's lowest BINs ({@link ItemValue#LOWEST_BIN}), the key is a key of this
+ * mod (rising edge), own wording. One thing differs: the window copies again when reopened with the same item: SkyHanni
+ * remembers the last item until a different one.
  */
 public final class AuctionUnderbid {
 
     static final String CREATE_TITLE = "Create BIN Auction";
-    /** Der Platz des Stücks im Fenster zum Einstellen */
+    /** The slot of the item in the window for listing */
     static final int ITEM_SLOT = 13;
     private static final Pattern PRICE_LINE = Pattern.compile("^(?:Buy it now|Starting bid|Top bid): ([0-9,]+) coins$");
     private static final Pattern BROWSE_TITLE = Pattern.compile("Auctions Browser|Manage Auctions|Auctions: \".*\"?");
 
-    /** Welches Stück zuletzt kopiert wurde (Kennung und Anzahl), solange das Fenster offen ist */
+    /** Which item was copied last (ID and count), as long as the window is open */
     private static String lastCopied = null;
     private static boolean keyWasDown = false;
     private static boolean fetched = false;
@@ -60,12 +60,12 @@ public final class AuctionUnderbid {
         return ModConfig.INSTANCE.inventory.bazaarAuction.auctions;
     }
 
-    /** Ein Coin darunter - nie unter null */
+    /** One coin below - never below zero */
     static long underbid(long price) {
         return Math.max(0L, price - 1L);
     }
 
-    /** Der Preis aus der Beschreibung einer Auktion ("Buy it now: 1,000,000 coins"), oder null. Die Zeilen sind ohne Farbcodes */
+    /** The price from an auction's description ("Buy it now: 1,000,000 coins"), or null. The lines are without colour codes */
     static Long priceInLore(List<String> lore) {
         if (lore == null) return null;
         for (String line : lore) {
@@ -80,12 +80,12 @@ public final class AuctionUnderbid {
         return null;
     }
 
-    /** Ist das ein Fenster, in dem die Taste gilt? */
+    /** Is this a window in which the key applies? */
     static boolean isBrowseTitle(String title) {
         return title != null && BROWSE_TITLE.matcher(title).matches();
     }
 
-    /** Der niedrigste BIN eines Stücks mal die Anzahl, oder -1, wenn er nicht bekannt ist */
+    /** The lowest BIN of an item times the count, or -1 if it is not known */
     static long totalPrice(String itemId, int count) {
         if (itemId == null || count <= 0) return -1L;
         for (String candidate : SkyBlockItems.priceCandidates(itemId)) {
@@ -124,7 +124,7 @@ public final class AuctionUnderbid {
         keyWasDown = down;
     }
 
-    /** Das Stück im Fenster zum Einstellen: einmal je Stück kopieren */
+    /** The item in the window for listing: copy once per item */
     private static void copyForCreate(Minecraft client, AbstractContainerScreen<?> screen) {
         if (!fetched) {
             fetched = true;
@@ -138,7 +138,7 @@ public final class AuctionUnderbid {
         String key = id + "x" + stack.getCount();
         if (key.equals(lastCopied)) return;
         long total = totalPrice(id, stack.getCount());
-        // Ohne Preis ist die Liste vielleicht nur noch nicht da: dann beim nächsten Tick noch einmal versuchen, nicht gleich leeren
+        // Without a price the list may just not be there yet: then try again on the next tick, do not clear right away
         if (total <= 0 && !ItemValue.LOWEST_BIN.ready()) return;
         lastCopied = key;
         if (total <= 0) {
@@ -150,7 +150,7 @@ public final class AuctionUnderbid {
         copy(client, underbid(total));
     }
 
-    /** Die Auktion unter dem Zeiger: ihr Preis minus ein Coin */
+    /** The auction under the pointer: its price minus one coin */
     private static void copyHovered(Minecraft client, AbstractContainerScreen<?> screen) {
         Slot slot = ((AbstractContainerScreenAccessor) screen).shokimod$hoveredSlot();
         if (slot == null) return;

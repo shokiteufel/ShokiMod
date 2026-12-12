@@ -15,33 +15,33 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Items;
 
 /**
- * Andere Töne leiser stellen - zwei voneinander unabhängige Einstellungen, jede mit eigenem Anteil:
+ * Turn other sounds down - two settings independent of each other, each with its own percentage:
  * <ul>
- *   <li><b>Fishing > Hook display > Quiet other sounds</b>: solange der eigene Haken draussen ist (Angel in der Haupthand).</li>
- *   <li><b>Fishing > Frozen Blaze > Quiet other sounds</b> (seit 2.7.2): solange die Blazing Aura wirkt ({@link FrozenBlaze#auraActive()}) - mit dem ganzen Set, die 30
- *       Sekunden nach der letzten Bewegung, auch zwischen den Würfen und ohne Haken. Wunsch des Users (28.11.): "in der Frozen-Blaze-Kategorie und unabhängig von der
- *       anderen".</li>
+ *   <li><b>Fishing > Hook display > Quiet other sounds</b>: while your own hook is out (rod in the main hand).</li>
+ *   <li><b>Fishing > Frozen Blaze > Quiet other sounds</b> (since 2.7.2): while the Blazing Aura is active ({@link FrozenBlaze#auraActive()}) - with the whole set, the 30
+ *       seconds after the last movement, also between casts and without a hook. The user's request (28.11.): "in the Frozen Blaze category and independent of the
+ *       other one".</li>
  * </ul>
- * Treffen beide zu, gilt der stärkere Anteil.
+ * If both apply, the stronger percentage applies.
  *
- * <p>Wunsch des Users (28.11.): "genau diesen Sound lauter machen um 100 % und alles andere um 50-100 % leiser". Minecraft begrenzt die Lautstärke eines Tons auf
- * 100 %; der Biss-Ton kommt schon mit 1.00 (Fishing log), also bleibt er, wie er ist, und alles andere wird um den eingestellten Anteil leiser. Das Ergebnis ist
- * dasselbe: der Biss-Ton ist der laute.
+ * <p>The user's request (28.11.): "make exactly this sound 100 % louder and everything else 50-100 % quieter". Minecraft limits the volume of a sound to
+ * 100 %; the bite sound already comes at 1.00 (Fishing log), so it stays as it is, and everything else is made quieter by the configured percentage. The result is
+ * the same: the bite sound is the loud one.
  *
- * <p><b>Pling louder by</b> (seit 2.7.10, Wunsch des Users, 28.11.: "ein Fishing-Pling-Sound lauter einstellbar, +100 bis +400 %", in beiden Kategorien, je mit eigenem
- * Wert): Der Biss-Ton selbst wird nie leiser, aber auf Wunsch lauter. Eine höhere Lautstärke im Ton bringt nichts - {@code SoundEngine.calculateVolume} klemmt sie
- * vor der Kategorie auf 0 bis 1 (am Bytecode von 26.3 nachgesehen: {@code Mth.clamp(volume, 0, 1) * clamp(Kategorie, 0, 1) * gainBySource}). Mehrere gleichzeitige
- * Töne addieren sich dagegen: +100 % ist eine zusätzliche Kopie in voller Lautstärke, +400 % sind vier, dazwischen die letzte Kopie nur zum Teil ({@link #extraCopies}).
- * Die Kopien spielt {@link ModSound#playCopies} (als Ton der Mod gekennzeichnet: sie lösen weder den Alarm aus dem Biss-Ton noch eine weitere Runde Kopien aus). Gilt
- * unter denselben Bedingungen wie das Leiserstellen - die Einstellung "Quiet other sounds" der jeweiligen Kategorie an, und der Haken draussen bzw. die Aura wirkt.
- * Eine Stummschaltung ({@link SoundMute#wouldCancel}) hat Vorrang: was sie verschluckt, wird nicht verdoppelt.
+ * <p><b>Pling louder by</b> (since 2.7.10, the user's request, 28.11.: "a fishing pling sound that can be set louder, +100 to +400 %", in both categories, each with its own
+ * value): the bite sound itself is never made quieter, but louder on request. A higher volume in the sound achieves nothing - {@code SoundEngine.calculateVolume} clamps it
+ * to 0 to 1 before the category (checked in the 26.3 bytecode: {@code Mth.clamp(volume, 0, 1) * clamp(category, 0, 1) * gainBySource}). Several simultaneous
+ * sounds, however, add up: +100 % is one additional copy at full volume, +400 % is four, in between the last copy is only partial ({@link #extraCopies}).
+ * The copies are played by {@link ModSound#playCopies} (marked as a sound of the mod: they trigger neither the alert from the bite sound nor another round of copies). It applies
+ * under the same conditions as the quieting - the setting "Quiet other sounds" of the respective category on, and the hook out or the aura active.
+ * A mute ({@link SoundMute#wouldCancel}) takes precedence: what it swallows is not doubled.
  *
- * <p>Nie angefasst werden: der Biss-Ton selbst, jeder Ton, den die Mod selbst spielt ({@link ModSound}; Vorgabe des Users: "die Sounds, die von ShokiMod kommen,
- * sollen weiterhin abgespielt werden"), und jeder Ton, den die Stummschaltung ohnehin verschluckt ({@link SoundMute#wouldCancel}; sie erkennt das Geschenk an der
- * unveränderten Lautstärke). Die eigenen Audiodateien der Mod laufen nicht durch Minecrafts Tonsystem und sind davon nicht betroffen.
+ * <p>Never touched: the bite sound itself, every sound the mod plays itself ({@link ModSound}; the user's requirement: "the sounds that come from ShokiMod
+ * should still be played"), and every sound that the mute swallows anyway ({@link SoundMute#wouldCancel}; it recognizes the gift by the
+ * unchanged volume). The mod's own audio files do not go through Minecraft's sound system and are not affected.
  *
- * <p>Der Einsprung ist {@code SoundEngine.play} ({@code HookSoundMixin}; jeder Ton genau einmal, auch die zeitverzögerten weit entfernten), vor dem Abspielen; die
- * Lautstärke wird im Feld des Tons gesetzt.
+ * <p>The injection is {@code SoundEngine.play} ({@code HookSoundMixin}; every sound exactly once, including the delayed far-away ones), before playback; the
+ * volume is set in the sound's field.
  */
 public final class HookSounds {
 
@@ -49,25 +49,25 @@ public final class HookSounds {
     }
 
     /**
-     * Wird dieser Ton leiser gestellt? Rein - jede Bedingung ein Ausschluss.
+     * Is this sound made quieter? Pure - every condition is an exclusion.
      *
-     * @param featureOn   ob irgendeine der beiden Einstellungen jetzt zutrifft (Haken draussen, oder die Aura wirkt)
-     * @param own         ob die Mod den Ton selbst spielt
-     * @param quietTime   ob jetzt eine Zeit ist, in der leiser gestellt wird (siehe {@link #percentFor})
-     * @param bite        ob es der Biss-Ton ist
-     * @param wouldCancel ob die Stummschaltung ihn ohnehin verschluckt
+     * @param featureOn   whether either of the two settings applies now (hook out, or the aura active)
+     * @param own         whether the mod plays the sound itself
+     * @param quietTime   whether now is a time in which sounds are quieted (see {@link #percentFor})
+     * @param bite        whether it is the bite sound
+     * @param wouldCancel whether the mute swallows it anyway
      */
     static boolean shouldQuiet(boolean featureOn, boolean own, boolean quietTime, boolean bite, boolean wouldCancel) {
         return featureOn && quietTime && !own && !bite && !wouldCancel;
     }
 
     /**
-     * Um wie viel Prozent jetzt leiser gestellt wird - der stärkere Anteil der Einstellungen, die gerade zutreffen; eine Zahl unter null, wenn keine zutrifft.
+     * By what percentage sounds are made quieter now - the stronger percentage of the settings that currently apply; a number below zero if none applies.
      *
-     * @param hookQuiet   ob "Quiet other sounds" bei der Hook display an ist UND der eigene Haken draussen ist
-     * @param hookPercent sein Anteil
-     * @param auraQuiet   ob "Quiet other sounds" bei Frozen Blaze an ist UND die Blazing Aura wirkt
-     * @param auraPercent sein Anteil
+     * @param hookQuiet   whether "Quiet other sounds" for the Hook display is on AND your own hook is out
+     * @param hookPercent its percentage
+     * @param auraQuiet   whether "Quiet other sounds" for Frozen Blaze is on AND the Blazing Aura is active
+     * @param auraPercent its percentage
      */
     static float percentFor(boolean hookQuiet, float hookPercent, boolean auraQuiet, float auraPercent) {
         float best = -1.0f;
@@ -80,20 +80,20 @@ public final class HookSounds {
         return Math.max(0.0f, Math.min(100.0f, percent));
     }
 
-    /** Höchstwert von "Pling louder by": 400 % = fünffache Lautstärke, also vier zusätzliche Kopien */
+    /** Maximum of "Pling louder by": 400 % = five times the volume, i.e. four additional copies */
     static final float MAX_LOUDER = 400.0f;
-    /** Mehr Kopien als vier braucht es nie (MAX_LOUDER / 100) */
+    /** More than four copies are never needed (MAX_LOUDER / 100) */
     private static final int MAX_COPIES = 4;
     private static final float[] NO_COPIES = new float[0];
 
     /**
-     * Um wie viel Prozent jetzt der Biss-Ton lauter gemacht wird - der größere Wert der Einstellungen, die gerade zutreffen; 0, wenn keine zutrifft oder keine etwas
-     * will. Ein Unsinn ({@code NaN}) zählt nicht, ein Wert außerhalb von 0 bis 400 wird zurechtgerückt.
+     * By what percentage the bite sound is made louder now - the larger value of the settings that currently apply; 0 if none applies or none wants
+     * anything. Nonsense ({@code NaN}) does not count, a value outside 0 to 400 is adjusted.
      *
-     * @param hookActive   ob "Quiet other sounds" bei der Hook display an ist UND der eigene Haken draussen ist
-     * @param hookPercent  sein "Pling louder by"
-     * @param auraActive   ob "Quiet other sounds" bei Frozen Blaze an ist UND die Blazing Aura wirkt
-     * @param auraPercent  sein "Pling louder by"
+     * @param hookActive   whether "Quiet other sounds" for the Hook display is on AND your own hook is out
+     * @param hookPercent  its "Pling louder by"
+     * @param auraActive   whether "Quiet other sounds" for Frozen Blaze is on AND the Blazing Aura is active
+     * @param auraPercent  its "Pling louder by"
      */
     static float louderFor(boolean hookActive, float hookPercent, boolean auraActive, float auraPercent) {
         float best = 0.0f;
@@ -107,21 +107,21 @@ public final class HookSounds {
     }
 
     /**
-     * Wird zum Biss-Ton jetzt etwas dazugespielt? Rein - jede Bedingung ein Ausschluss. Ein Ton der Mod selbst kommt hier nie an ({@link ModSound#active()} schließt ihn vorher aus).
+     * Is something played along with the bite sound now? Pure - every condition is an exclusion. A sound of the mod itself never gets here ({@link ModSound#active()} excludes it beforehand).
      *
-     * @param louder      "Pling louder by" in Prozent, wie {@link #louderFor} es nennt
-     * @param bite        ob es der Biss-Ton ist
-     * @param wouldCancel ob die Stummschaltung ihn ohnehin verschluckt
+     * @param louder      "Pling louder by" in percent, as {@link #louderFor} states it
+     * @param bite        whether it is the bite sound
+     * @param wouldCancel whether the mute swallows it anyway
      */
     static boolean shouldBoost(float louder, boolean bite, boolean wouldCancel) {
         return louder > 0.0f && bite && !wouldCancel;
     }
 
     /**
-     * Die zusätzlichen Kopien für "Pling louder by": je Kopie der Anteil der Lautstärke des Originals. Gleichzeitige Töne addieren sich, also ergeben das Original
-     * und die Kopien zusammen {@code 1 + percent / 100} mal die Lautstärke: 100 gibt eine volle Kopie (doppelt so laut), 250 zwei volle und eine halbe, 400 vier volle.
+     * The additional copies for "Pling louder by": per copy the share of the original's volume. Simultaneous sounds add up, so the original
+     * and the copies together give {@code 1 + percent / 100} times the volume: 100 gives one full copy (twice as loud), 250 two full ones and a half, 400 four full ones.
      *
-     * @param percent um wie viel Prozent lauter; 0, ein negativer Wert und {@code NaN} geben keine Kopie, über 400 wird auf 400 zurechtgerückt
+     * @param percent by what percentage louder; 0, a negative value and {@code NaN} give no copy, above 400 is adjusted to 400
      */
     static float[] extraCopies(float percent) {
         if (Float.isNaN(percent) || percent <= 0.0f) return NO_COPIES;
@@ -137,22 +137,22 @@ public final class HookSounds {
     }
 
     /**
-     * Die Lautstärke, um den Anteil leiser.
+     * The volume, made quieter by the percentage.
      *
-     * @param percent um wie viel Prozent leiser (0 ändert nichts, 100 macht stumm); außerhalb davon wird auf 0 bis 100 zurechtgerückt, ein Unsinn ({@code NaN})
-     *                ändert nichts
+     * @param percent by what percentage quieter (0 changes nothing, 100 mutes); outside of that it is adjusted to 0 to 100, nonsense ({@code NaN})
+     *                changes nothing
      */
     static float quieter(float volume, float percent) {
         if (Float.isNaN(percent)) return volume;
         return volume * (1.0f - clamp(percent) / 100.0f);
     }
 
-    /** Vom Mixin an {@code SoundEngine.play}: läuft bei jedem Ton, also zuerst der billigste Ausschluss (beide Einstellungen aus) */
+    /** From the mixin on {@code SoundEngine.play}: runs on every sound, so the cheapest exclusion first (both settings off) */
     public static void onPlay(SoundInstance sound) {
         boolean hookFeature = FeatureGate.hookSounds();
         boolean auraFeature = FeatureGate.auraSounds();
         if (sound == null || (!hookFeature && !auraFeature)) return;
-        // Ein Werkzeug darf das Spiel nie selbst zum Absturz bringen: Im Zweifel bleibt der Ton, wie er ist
+        // A tool must never crash the game itself: when in doubt, the sound stays as it is
         try {
             if (ModSound.active()) return;
             if (!(sound instanceof AbstractSoundInstance) || !(sound instanceof AbstractSoundInstanceAccessor accessor)) return;
@@ -162,7 +162,7 @@ public final class HookSounds {
 
             boolean hookOut = false;
             if (hookFeature) {
-                // OwnHook: auch ein Haken, den player.fishing nach schnellem Wiederauswerfen nicht mehr nennt
+                // OwnHook: also a hook that player.fishing no longer names after a quick recast
                 FishingHook hook = OwnHook.of(player);
                 hookOut = hook != null && !hook.isRemoved() && player.getMainHandItem().is(Items.FISHING_ROD);
             }
@@ -179,14 +179,14 @@ public final class HookSounds {
             boolean bite = id != null && FishingHookDisplay.isBiteSound(id.getNamespace(), id.getPath(), pitch, volume);
             boolean mute = SoundMute.wouldCancel(id, volume);
             if (bite) {
-                // Der Biss-Ton selbst wird nie leiser; auf Wunsch lauter, mit zusätzlichen Kopien (eine höhere Lautstärke klemmt Minecraft ab)
+                // The bite sound itself is never made quieter; louder on request, with additional copies (Minecraft clamps off a higher volume)
                 if (shouldBoost(louder, true, mute)) ModSound.playCopies(sound, volume, pitch, extraCopies(louder));
                 return;
             }
             if (percent < 0.0f || !shouldQuiet(true, false, true, false, mute)) return;
             accessor.shokimod$setVolume(quieter(volume, percent));
         } catch (RuntimeException | LinkageError e) {
-            // Dann bleibt der Ton, wie er ist
+            // Then the sound stays as it is
         }
     }
 }

@@ -18,19 +18,19 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.UUID;
 
 /**
- * Legion und Bobbin' Time: wie viele Spieler und wie viele Angelhaken in der Nähe sind, und was die beiden Ultimate-Verzauberungen der
- * Rüstung daraus machen.
+ * Legion and Bobbin' Time: how many players and how many fishing hooks are nearby, and what the two ultimate enchantments of the
+ * armor make of them.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"). Von dort stammen die Regeln: Legion zählt echte Spieler (UUID-Version 4,
- * also keine NPCs) im Umkreis von 30 Blöcken, ohne einen selbst, höchstens 20, und gibt je Stufe 0,07 Prozent je Spieler; Bobbin' Time
- * zählt Angelhaken im Umkreis von 30 Blöcken, höchstens 5, und gibt je Stufe 0,2 Prozent je Haken. Die Stufen stehen in den Daten der
- * vier Rüstungsteile ({@code enchantments}: {@code ultimate_legion}, {@code ultimate_bobbin_time}) und werden addiert. Die Umsetzung ist
- * eigene Arbeit: Java, Zählen alle fünf Ticks und Rüstung lesen einmal je Sekunde statt je Tick, die Zahlen fest im Code (SkyHanni holt
- * sie aus seiner Datenbank; sie lauten dort genauso).
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Legion/Bobbin Overlay"). The rules come from there: Legion counts real players (UUID version 4,
+ * so no NPCs) within a radius of 30 blocks, without oneself, at most 20, and gives 0.07 percent per player per level; Bobbin' Time
+ * counts fishing hooks within a radius of 30 blocks, at most 5, and gives 0.2 percent per hook per level. The levels are in the data of the
+ * four armor pieces ({@code enchantments}: {@code ultimate_legion}, {@code ultimate_bobbin_time}) and are added up. The implementation is
+ * our own work: Java, counting every five ticks and reading the armor once per second instead of per tick, the numbers fixed in the code (SkyHanni fetches
+ * them from its database; they are the same there).
  */
 public final class LegionBobbin {
 
-    /** Umkreis in Blöcken, in dem Spieler und Haken zählen */
+    /** Radius in blocks within which players and hooks count */
     static final double DISTANCE = 30.0;
     static final int LEGION_LIMIT = 20;
     static final double LEGION_PER_LEVEL = 0.07;
@@ -40,7 +40,7 @@ public final class LegionBobbin {
     private static final int ARMOR_EVERY_TICKS = 20;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
-    /** Die Stufen beider Verzauberungen, addiert über die Rüstung (oder eines Teils) */
+    /** The levels of both enchantments, added up over the armor (or one piece) */
     public record Levels(int legion, int bobbin) {
         Levels plus(Levels other) {
             return new Levels(legion + other.legion, bobbin + other.bobbin);
@@ -61,7 +61,7 @@ public final class LegionBobbin {
         ClientTickEvents.END_CLIENT_TICK.register(LegionBobbin::tick);
     }
 
-    /** Die Stufen aus den eigenen Daten eines Gegenstands ({@code custom_data}); fehlt eine Verzauberung, ist ihre Stufe 0 */
+    /** The levels from the item's own data ({@code custom_data}); if an enchantment is missing, its level is 0 */
     static Levels levelsOf(CompoundTag customData) {
         if (customData == null) return new Levels(0, 0);
         CompoundTag enchantments = customData.getCompoundOrEmpty("enchantments");
@@ -70,17 +70,17 @@ public final class LegionBobbin {
         return new Levels(legion, bobbin);
     }
 
-    /** Wie viel Prozent: Stufen mal Wert je Stufe mal Anzahl */
+    /** How many percent: levels times value per level times count */
     static double percent(int levels, double perLevel, int count) {
         return levels * perLevel * count;
     }
 
-    /** Ein echter Spieler hat eine UUID der Version 4; NPCs tragen die Version 2 */
+    /** A real player has a UUID of version 4; NPCs carry version 2 */
     static boolean realPlayer(UUID id) {
         return id != null && id.version() == 4;
     }
 
-    /** Liegt etwas im Umkreis? Gefragt wird mit dem Quadrat des Abstands (ohne Wurzel) */
+    /** Is something within the radius? Asked with the square of the distance (without square root) */
     static boolean inRange(double distanceSquared) {
         return distanceSquared <= DISTANCE * DISTANCE;
     }
@@ -104,7 +104,7 @@ public final class LegionBobbin {
             reset();
             return;
         }
-        // Gleich beim Einschalten lesen (die Zähler stehen nach reset() schon am Ziel), danach im Takt
+        // Read right away on switching on (after reset() the counters are already at the target), then on the cycle
         if (++armorTicks >= ARMOR_EVERY_TICKS) {
             armorTicks = 0;
             Levels sum = new Levels(0, 0);
@@ -137,32 +137,32 @@ public final class LegionBobbin {
         return data == null ? new Levels(0, 0) : levelsOf(data.copyTag());
     }
 
-    /** Trägt die Rüstung Legion? */
+    /** Does the armor carry Legion? */
     public static boolean wearingLegion() {
         return legionLevels > 0;
     }
 
-    /** Trägt die Rüstung Bobbin' Time? */
+    /** Does the armor carry Bobbin' Time? */
     public static boolean wearingBobbin() {
         return bobbinLevels > 0;
     }
 
-    /** Spieler in der Nähe, höchstens 20 (mehr zählen nicht) */
+    /** Players nearby, at most 20 (more do not count) */
     public static int players() {
         return players;
     }
 
-    /** Angelhaken in der Nähe, höchstens 5 (mehr zählen nicht) */
+    /** Fishing hooks nearby, at most 5 (more do not count) */
     public static int bobbers() {
         return bobbers;
     }
 
-    /** Was Legion gerade gibt, in Prozent */
+    /** What Legion currently gives, in percent */
     public static double legionPercent() {
         return percent(legionLevels, LEGION_PER_LEVEL, players);
     }
 
-    /** Was Bobbin' Time gerade gibt, in Prozent */
+    /** What Bobbin' Time currently gives, in percent */
     public static double bobbinPercent() {
         return percent(bobbinLevels, BOBBIN_PER_LEVEL, bobbers);
     }

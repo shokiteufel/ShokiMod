@@ -26,39 +26,39 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Die Zeit über dem eigenen Angelhaken, groß auf dem Bildschirm.
+ * The time above your own fishing hook, large on the screen.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Fishing Hook Display"). Hypixel setzt einen Rüstungsständer über den Haken, dessen Name von etwa 3.0
- * herunterzählt und bei "!!!" steht, sobald man einholen kann. Die Regel von dort: Der Name ist entweder gelb und fett eine Zahl ("3.0")
- * oder ein "!!!" in beliebiger Farbe; jeder andere Rüstungsständer neben dem Haken (Schadenszahlen, Namen von Mobs) ist es nicht. Die
- * Umsetzung ist eigene Arbeit: Java, eine Suche je Tick in der Nähe des eigenen Hakens statt Ereignisse für jede Namensänderung, und
- * der Wortlaut der Einstellungen ist ein eigener.
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Fishing Hook Display"). Hypixel places an armor stand above the hook whose name counts down from about 3.0
+ * and reads "!!!" as soon as you can reel in. The rule from there: the name is either a number in yellow and bold ("3.0")
+ * or a "!!!" in any color; every other armor stand next to the hook (damage numbers, mob names) is not it. The
+ * implementation is our own work: Java, one search per tick near your own hook instead of events for every name change, and
+ * the wording of the settings is our own.
  *
- * Gesucht wird nur, solange die Funktion an ist, man in SkyBlock steht, einen Haken im Wasser (oder in der Lava) hat und die Angel hält.
+ * The search only runs while the feature is on, you are in SkyBlock, have a hook in the water (or in the lava) and are holding the rod.
  */
 public final class FishingHookDisplay {
 
-    /** Wie weit um den Haken nach dem Rüstungsständer gesucht wird - Hypixel setzt ihn unmittelbar darüber */
+    /** How far around the hook the armor stand is searched for - Hypixel places it directly above */
     static final double SEARCH_RANGE = 2.0;
-    /** Gelb und fett eine Zahl: der Name, wie Hypixel ihn schreibt, in Farbcodes (Farbe vor Formatierung) */
+    /** A number in yellow and bold: the name as Hypixel writes it, in color codes (color before formatting) */
     private static final Pattern TIME = Pattern.compile("^(?:§r)?§e§l(\\d+(?:\\.\\d+)?)$");
     private static final Pattern ALERT = Pattern.compile("^(?:§.)*!!!$");
 
-    /** Was ein Name sagt: ein Alarm, oder eine Restzeit in Sekunden */
+    /** What a name says: an alert, or a remaining time in seconds */
     record Reading(boolean alert, double seconds, String legacy) {
     }
 
-    /** Hypixels Biss-Ton: das Pling eines Notenblocks (belegt im Fishing log vom 28.11.: Tonhöhe 1.00, Lautstärke 1.00, rund 30 ms vor dem "!!!") */
+    /** Hypixel's bite sound: the pling of a note block (confirmed in the Fishing log of 28.11.: pitch 1.00, volume 1.00, about 30 ms before the "!!!") */
     static final String BITE_NAMESPACE = "minecraft";
     static final String BITE_PATH = "block.note_block.pling";
-    /** So alt muss der Haken sein, bevor ein Pling als Biss gilt (der Wurf selbst klingt auch) */
+    /** How old the hook has to be before a pling counts as a bite (the cast itself makes a sound too) */
     private static final int BITE_MIN_AGE_TICKS = 10;
 
-    /** Der Haken, bei dem der Biss-Ton gehört wurde, oder -1 */
+    /** The hook at which the bite sound was heard, or -1 */
     private static int soundAlertHook = -1;
     private static int shownId = -1;
     private static String shownText = null;
-    /** Zählt mit jedem Tick, damit der Kasten ebenso oft neu gebaut wird und der Alarm nicht eine Viertelsekunde zu spät kommt */
+    /** Counts up with every tick so that the box is rebuilt just as often and the alert does not come a quarter of a second too late */
     private static long tickClock = 0L;
 
     private FishingHookDisplay() {
@@ -68,15 +68,15 @@ public final class FishingHookDisplay {
         ClientTickEvents.END_CLIENT_TICK.register(FishingHookDisplay::tick);
     }
 
-    /** Die Uhr des letzten Ticks - nach ihr baut der Kasten sich neu (SafariHud, tickgebunden) */
+    /** The clock of the last tick - the box rebuilds itself according to it (SafariHud, tick-bound) */
     public static long tickTime() {
         return tickClock;
     }
 
     /**
-     * Liest einen Namen: eine Restzeit, ein Alarm - oder null, wenn der Name nichts davon ist.
+     * Reads a name: a remaining time, an alert - or null if the name is neither of these.
      *
-     * @param legacy der Name in Farbcodes, wie ihn {@link ScoreboardUtils#toLegacyString} liefert
+     * @param legacy the name in color codes, as {@link ScoreboardUtils#toLegacyString} delivers it
      */
     static Reading read(String legacy) {
         if (legacy == null) return null;
@@ -93,8 +93,8 @@ public final class FishingHookDisplay {
     }
 
     /**
-     * Was auf dem Bildschirm steht: bei einem Alarm - oder wenn die Restzeit die eingestellte Zeit erreicht hat - der eigene Alarmtext
-     * (mit & als Farbzeichen), sonst Hypixels Text unverändert.
+     * What is shown on the screen: on an alert - or when the remaining time has reached the configured time - your own alert text
+     * (with & as the color character), otherwise Hypixel's text unchanged.
      */
     static String textFor(Reading reading, float reelInTime, String customAlert) {
         if (reading == null) return null;
@@ -109,32 +109,32 @@ public final class FishingHookDisplay {
     }
 
     /**
-     * Ein Ton ist gestartet (vom Mixin an {@code SoundManager.play}, jeder Ton läuft hier vorbei): für das Fishing log. Ohne das Protokoll nur ein Vergleich.
+     * A sound has started (from the mixin on {@code SoundManager.play}, every sound passes through here): for the Fishing log. Without the log it is just one comparison.
      */
     public static void onSound(SoundInstance sound) {
         if (sound == null) return;
         boolean log = FishingLog.enabled();
         boolean alert = ModConfig.INSTANCE.fishing.hookDisplay.soundAlert && FeatureGate.hookDisplay();
         if (!log && !alert) return;
-        // Ein Werkzeug darf das Spiel nie selbst zum Absturz bringen
+        // A tool must never crash the game itself
         try {
-            // Ein Ton, den die Mod selbst spielt (ModSound), zählt nie als Biss - auch wenn er ein Pling mit denselben Werten ist
+            // A sound that the mod plays itself (ModSound) never counts as a bite - even if it is a pling with the same values
             boolean own = ModSound.active();
             if (alert && !own) heardBite(sound, log);
             if (log) FishingHookProbe.sound(sound, own);
         } catch (RuntimeException | LinkageError e) {
-            // Dann fehlt eben der Alarm oder die Zeile
+            // Then the alert or the line is simply missing
         }
     }
 
-    /** Ist das Hypixels Biss-Ton? Das Pling eines Notenblocks mit Tonhöhe 1.00 und Lautstärke 1.00; eine Tonfolge mit anderen Werten ist etwas anderes */
+    /** Is this Hypixel's bite sound? The pling of a note block with pitch 1.00 and volume 1.00; a sequence of sounds with other values is something else */
     static boolean isBiteSound(String namespace, String path, float pitch, float volume) {
         return BITE_NAMESPACE.equals(namespace) && BITE_PATH.equals(path) && Math.abs(pitch - 1.0f) < 0.01f && Math.abs(volume - 1.0f) < 0.01f;
     }
 
     /**
-     * Was im Overlay steht, wenn der Biss-Ton gehört wurde: der Alarm, auch wenn der Rüstungsständer keinen (oder noch die Zeit) zeigt. Ohne Ton bleibt
-     * es, wie es ist.
+     * What is shown in the overlay when the bite sound was heard: the alert, even if the armor stand shows nothing (or still the time). Without the sound it stays
+     * as it is.
      */
     static Reading withSoundAlert(Reading reading, boolean heard) {
         if (!heard) return reading;
@@ -142,10 +142,10 @@ public final class FishingHookDisplay {
         return new Reading(true, 0.0, "§c§l!!!");
     }
 
-    /** Der Ton ist gestartet: Ist es der Biss-Ton bei meinem eigenen Haken, merkt sich der nächste Tick den Alarm */
+    /** The sound has started: if it is the bite sound at my own hook, the next tick remembers the alert */
     private static void heardBite(SoundInstance sound, boolean log) {
         Identifier id = sound.getIdentifier();
-        // Zuerst das Billige: Der Pfad. Jeder Ton im Spiel läuft hier vorbei
+        // The cheap check first: the path. Every sound in the game passes through here
         if (id == null || !BITE_PATH.equals(id.getPath())) return;
         if (!(sound instanceof AbstractSoundInstance) || !(sound instanceof AbstractSoundInstanceAccessor accessor)) return;
         float pitch = accessor.shokimod$pitch();
@@ -157,13 +157,13 @@ public final class FishingHookDisplay {
         if (player == null || !GameState.Server.isSkyblock()) return;
         FishingHook hook = OwnHook.of(player);
         if (hook == null || hook.isRemoved() || !player.getMainHandItem().is(Items.FISHING_ROD)) return;
-        // Der Wurf selbst klingt auch - ein Biss kommt erst nach einer Weile
+        // The cast itself makes a sound too - a bite only comes after a while
         if (hook.tickCount < BITE_MIN_AGE_TICKS) return;
         soundAlertHook = hook.getId();
         if (log) FishingLog.line("BITE", "bite sound heard for hook id=" + hook.getId() + " (" + hook.tickCount + " ticks old) - the alert is shown from now on");
     }
 
-    /** Wie die Angel in der Hand heißt, fürs Fishing log: die SkyBlock-Kennung, sonst der Name */
+    /** What the rod in the hand is called, for the Fishing log: the SkyBlock ID, otherwise the name */
     private static String describeItem(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return "nothing";
         String id = SkyBlockItems.idOf(stack);
@@ -174,7 +174,7 @@ public final class FishingHookDisplay {
         tickClock++;
         boolean log = FishingLog.enabled();
         if (log) {
-            // Das Protokoll schreibt auch bei ausgeschalteter Hook display mit: es merkt sich den Haken und die Zeit für die Töne
+            // The log also records when the Hook display is switched off: it remembers the hook and the time for the sounds
             FishingHookProbe.watch(client);
         } else {
             FishingLog.forget();
@@ -193,10 +193,10 @@ public final class FishingHookDisplay {
             if (log) FishingHookProbe.state("not-skyblock", "no player, no world or not in SkyBlock (map: " + GameState.Server.map + ")");
             return;
         }
-        // Das Feld player.fishing allein genügt nicht: Wirft man gleich nach dem Einholen aus, löscht das Entfernen des alten Hakens den Zeiger auf den neuen
-        // (Fishing log vom 28.11.). OwnHook sucht dann den eigenen Haken in der Welt
-        // Ohne Angel in der Hand zeigt die Anzeige nichts (siehe unten), also muss auch nicht in der Welt nach dem Haken gesucht werden: Das war eine Entity-Abfrage in jedem
-        // Tick, auch beim Mining und Farmen. Bei laufendem Fishing log bleibt die Reihenfolge, damit es weiter den genauen Grund nennt
+        // The field player.fishing alone is not enough: if you cast again right after reeling in, the removal of the old hook clears the pointer to the new one
+        // (Fishing log of 28.11.). OwnHook then searches the world for your own hook
+        // Without a rod in hand the display shows nothing (see below), so there is no need to search the world for the hook either: that was an entity query on every
+        // tick, even while mining and farming. While the Fishing log is running the order stays, so that it keeps naming the exact reason
         if (!log && !player.getMainHandItem().is(Items.FISHING_ROD)) {
             clear();
             return;
@@ -219,7 +219,7 @@ public final class FishingHookDisplay {
         if (log) {
             String medium = hook.isInLava() ? "in lava" : hook.isInWater() ? "in water" : "in the air";
             String held = describeItem(player.getMainHandItem());
-            // Vom Feld nicht genannt, nur durch die Suche gefunden: das wäre bis 2.6.18 ein nicht erkannter Haken gewesen
+            // Not named by the field, only found through the search: up to 2.6.18 this would have been an unrecognized hook
             boolean bySearch = OwnHook.foundBySearch(player, hook);
             FishingHookProbe.state("tracking:" + hook.getId() + ":" + medium + ":" + held + (bySearch ? ":search" : ""), String.format(Locale.ROOT,
                     "tracking hook id=%d, %s, holding %s, the hook is %d ticks old%s", hook.getId(), medium, held, hook.tickCount,
@@ -242,7 +242,7 @@ public final class FishingHookDisplay {
             }
         }
         ModConfig.HookDisplayCategory cfg = ModConfig.INSTANCE.fishing.hookDisplay;
-        // Der Biss-Ton bei diesem Haken macht den Alarm, auch wenn der Rüstungsständer nichts Lesbares zeigt
+        // The bite sound at this hook raises the alert, even if the armor stand shows nothing readable
         Reading effective = withSoundAlert(bestReading, cfg.soundAlert && soundAlertHook == hook.getId());
         if (effective == null) {
             clear();
@@ -254,14 +254,14 @@ public final class FishingHookDisplay {
         if (log) FishingHookProbe.scene(client, hook, best, effective, shownText);
     }
 
-    /** Der Text, der gerade auf dem Bildschirm stehen soll - oder null, wenn der Haken nichts zu sagen hat */
+    /** The text that should currently be on the screen - or null if the hook has nothing to say */
     public static String shown() {
         return shownText;
     }
 
     /**
-     * Soll dieser Rüstungsständer nicht gezeichnet werden? Der Text darüber steht schon auf dem Bildschirm. Vom Einsprung in
-     * {@code EntityRenderer.shouldRender} gerufen - für jeden Rüstungsständer in jedem Bild, also nur ein Vergleich.
+     * Should this armor stand not be drawn? The text above it is already on the screen. Called from the injection in
+     * {@code EntityRenderer.shouldRender} - for every armor stand in every frame, so just one comparison.
      */
     public static boolean hides(ArmorStand stand) {
         return shownText != null && stand.getId() == shownId && ModConfig.INSTANCE.fishing.hookDisplay.hideArmorStand;

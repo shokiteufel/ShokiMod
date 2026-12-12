@@ -32,26 +32,26 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Auction duration (Inventory > Auction duration, seit 2.9.18): Im Fenster "Auction Duration" des Auktionshauses sitzt neben "Custom Duration" ein Knopf für die längste Zeit (14 Tage).
+ * Auction duration (Inventory > Auction duration, since 2.9.18): In the auction house's "Auction Duration" window, a button for the longest time (14 days) sits next to "Custom Duration".
  *
- * <p>Wunsch des Users (4.12., drei Bilder: das Fenster mit den Knöpfen bis "2 Days" und der Uhr für die eigene Zeit, der Tooltip von "2 Days" und der von "Duration: 14 Days"): "ist es
- * möglich, hier noch einen Button zu platzieren, mit dem man Items für 14 Tage (max time) ins AH stellt? 2 Days wäre der höchste normale Button, und für Max muss man aktuell Custom
- * drücken und auf einem Sign die Zeit eintragen".
+ * <p>Request from the user (4.12., three screenshots: the window with the buttons up to "2 Days" and the clock for a custom time, the tooltip of "2 Days" and that of "Duration: 14 Days"): "is it
+ * possible to place another button here that puts items up on the AH for 14 days (max time)? 2 Days would be the highest normal button, and for max you currently have to press Custom
+ * and enter the time on a sign".
  *
- * <p><b>Was der Klick tut:</b> Der Knopf liegt auf einem leeren Platz im Fenster, direkt neben der Uhr ("Custom Duration"), im Bild also hinter "2 Days". Ein Klick darauf gibt EINEN Klick
- * an den Server weiter, genau den, den man selbst auf die Uhr machen würde (so wie das Leap Menu einen Klick auf einen Kopf weitergibt); der Server öffnet das Schild. Sobald es aufgeht,
- * schreibt die Mod "14d" hinein - nur in das Textfeld, auf dem Rechner. Bestätigt wird nicht: Enter oder "Done" bleibt dem Spieler, damit aus einem Klick nicht mehrere Handlungen
- * am Server werden (die Regeln von Hypixel für Mods; vorsichtshalber so). Skyblocker füllt Schilder mit Knöpfen auf ähnliche Art ({@code BazaarQuickQuantities}: {@code messages[0] = value}),
- * dort sitzen die Knöpfe aber im Schild selbst.
+ * <p><b>What the click does:</b> The button lies on an empty slot in the window, right next to the clock ("Custom Duration"), so in the screenshot after "2 Days". A click on it passes ONE click
+ * on to the server, exactly the one you would make on the clock yourself (the way the Leap Menu passes on a click on a head); the server opens the sign. As soon as it opens,
+ * the mod writes "14d" into it - only into the text field, on the client machine. It does not confirm: Enter or "Done" is left to the player, so that one click does not turn into several actions
+ * on the server (Hypixel's rules for mods; done this way as a precaution). Skyblocker fills signs with buttons in a similar way ({@code BazaarQuickQuantities}: {@code messages[0] = value}),
+ * but there the buttons sit in the sign itself.
  *
- * <p><b>Woher die Plätze kommen:</b> Die Uhr wird als Platz mit einer Uhr erkannt (vom Namen "Custom" als Rückfall), der Knopf liegt links neben ihr, wenn der Platz leer ist, sonst rechts
- * (immer in derselben Reihe). Ist beides belegt, gibt es keinen Knopf. Der Titel muss "Auction Duration" sein.
+ * <p><b>Where the slots come from:</b> The clock is recognised as the slot holding a clock (with the name "Custom" as a fallback), the button lies to the left of it if that slot is empty, otherwise to the right
+ * (always in the same row). If both are occupied, there is no button. The title must be "Auction Duration".
  *
- * <p><b>Was "leer" heißt (seit 2.11.10):</b> Hypixel füllt die freien Plätze seiner Fenster mit Glasscheiben ohne Namen. Sie sehen leer aus (mit Resourcenpaket oder Mod gar nicht
- * zu sehen), sind aber Gegenstände - bis 2.11.9 galt dort "kein freier Platz", und es gab keinen Knopf (Meldung des Users, 5.12.: "da ist kein Button, obwohl die Funktion an ist";
- * "wenn man draufdrückt, taucht er kurz auf, aber es passiert nichts": Der Klick hob die Scheibe im Client kurz auf, der Platz war einen Augenblick leer, der Server stellte sie
- * wieder her). Jetzt gilt eine Glasscheibe ohne Namen als freier Platz ({@link #isFiller}); der Knopf wird über sie gezeichnet, und sein Tooltip ersetzt den leeren der Scheibe. Eigene Funktion, keine der 26.3-Umstellung
- * ({@link FeatureGate#auctionDuration()}), von Haus aus aus; die Tage sind einstellbar (3 bis 14).
+ * <p><b>What "empty" means (since 2.11.10):</b> Hypixel fills the free slots of its windows with glass panes without a name. They look empty (with a resource pack or mod not visible
+ * at all) but are items - up to 2.11.9 this counted as "no free slot" there, and there was no button (report from the user, 5.12.: "there is no button although the feature is on";
+ * "when you press on it, it shows up briefly, but nothing happens": the click briefly picked up the pane on the client, the slot was empty for a moment, the server put it
+ * back). Now a glass pane without a name counts as a free slot ({@link #isFiller}); the button is drawn over it, and its tooltip replaces the empty one of the pane. A feature of its own, not one of the 26.3 transition
+ * ({@link FeatureGate#auctionDuration()}), off by default; the days are configurable (3 to 14).
  */
 public final class AuctionDuration {
 
@@ -59,17 +59,17 @@ public final class AuctionDuration {
     static final int MIN_DAYS = 3;
     static final int MAX_DAYS = 14;
     private static final int COLUMNS = 9;
-    /** So lange nach dem Klick gilt ein aufgehendes Schild als das für die Dauer */
+    /** For this long after the click, a sign that opens counts as the one for the duration */
     private static final long PENDING_MILLIS = 6_000L;
-    /** Zwei Klicks näher beieinander gelten als einer */
+    /** Two clicks closer together than this count as one */
     private static final long CLICK_GAP_MILLIS = 400L;
     private static final int FILL = 0xFF5A3D00;
     private static final int FILL_HOVER = 0xFF8A5E00;
     private static final int BORDER = 0xFFFFAA00;
 
-    /** Ein Platz im Fenster, so wie ihn die Suche nach den Plätzen braucht: Nummer, leer?, liegt eine Uhr darin?, Name, Kennung des Gegenstands (ohne "minecraft:", "" wenn leer) */
+    /** A slot in the window, as the search for the slots needs it: number, empty?, does it hold a clock?, name, ID of the item (without "minecraft:", "" if empty) */
     record Cell(int index, boolean empty, boolean clock, String name, String item) {
-        /** Ohne Kennung des Gegenstands (für die Suche nach den Plätzen reicht das, solange keine Glasscheibe im Spiel ist) */
+        /** Without the ID of the item (enough for the search for the slots as long as no glass pane is involved) */
         Cell(int index, boolean empty, boolean clock, String name) {
             this(index, empty, clock, name, "");
         }
@@ -77,9 +77,9 @@ public final class AuctionDuration {
 
     private static volatile int customSlot = -1;
     private static volatile int buttonSlot = -1;
-    /** Liegt auf dem Platz des Knopfes eine Füllscheibe (statt nichts)? Im Tick gelesen, im Zeichnen nur abgefragt */
+    /** Is there a filler pane (instead of nothing) on the button's slot? Read in the tick, only queried while drawing */
     private static volatile boolean buttonOnFiller = false;
-    /** Das Zeichen auf dem Knopf und der Tooltip, gebaut wenn sich die Tage ändern - nicht in jedem Bild */
+    /** The label on the button and the tooltip, built when the days change - not in every frame */
     private static int builtDays = -1;
     private static Component builtLabel = Component.empty();
     private static List<Component> builtTooltip = List.of();
@@ -94,7 +94,7 @@ public final class AuctionDuration {
 
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(AuctionDuration::tick);
-        // Die Scheibe unter dem Knopf hat einen (leeren) Tooltip: Er wird durch den des Knopfes ersetzt
+        // The pane under the button has an (empty) tooltip: it is replaced by the button's tooltip
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> onTooltip(stack, lines));
     }
 
@@ -102,41 +102,41 @@ public final class AuctionDuration {
         return clampDays(ModConfig.INSTANCE.inventory.bazaarAuction.auctionDuration.days);
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Ist das der Titel des Fensters "Auction Duration"? (ohne Farbcodes, ohne Groß und Klein) */
+    /** Pure: Is this the title of the "Auction Duration" window? (without colour codes, ignoring case) */
     static boolean isDurationTitle(String title) {
         return title != null && TextCodes.strip(title).trim().equalsIgnoreCase(TITLE);
     }
 
-    /** Rein: Die Tage in den Bereich bringen: 3 (mehr als "2 Days") bis 14 (das Höchste im Auktionshaus) */
+    /** Pure: Bring the days into range: 3 (more than "2 Days") to 14 (the maximum in the auction house) */
     static int clampDays(int days) {
         return Math.max(MIN_DAYS, Math.min(MAX_DAYS, days));
     }
 
-    /** Rein: Der Text für das Schild: "14d" */
+    /** Pure: The text for the sign: "14d" */
     static String durationText(int days) {
         return clampDays(days) + "d";
     }
 
     /**
-     * Rein: Ist das eine Füllscheibe - eine Glasscheibe (jede Farbe, auch die glatte) ohne Namen? So füllt Hypixel die freien Plätze seiner Fenster. Ein Platz mit einer Scheibe, die
-     * einen Namen trägt, oder mit etwas anderem ohne Namen zählt nicht.
+     * Pure: Is this a filler pane - a glass pane (any colour, including the clear one) without a name? This is how Hypixel fills the free slots of its windows. A slot with a pane that
+     * carries a name, or with something else without a name, does not count.
      *
-     * @param item die Kennung des Gegenstands ohne "minecraft:" ("black_stained_glass_pane"); null oder "" für nichts
-     * @param name der Name im Platz (mit Farbcodes)
+     * @param item the ID of the item without "minecraft:" ("black_stained_glass_pane"); null or "" for nothing
+     * @param name the name in the slot (with colour codes)
      */
     static boolean isFiller(String item, String name) {
         if (item == null || !item.endsWith("glass_pane")) return false;
         return name == null || TextCodes.strip(name).isBlank();
     }
 
-    /** Ein Platz, auf dem der Knopf sitzen darf: leer oder eine Füllscheibe */
+    /** A slot on which the button may sit: empty or a filler pane */
     private static boolean isEmptyCell(Cell cell) {
         return cell != null && (cell.empty() || isFiller(cell.item(), cell.name()));
     }
 
-    /** Rein: Der Platz für das Log: "empty" oder "<Kennung> '<Name>'" (Farbcodes weg) */
+    /** Pure: The slot for the log: "empty" or "<ID> '<Name>'" (colour codes removed) */
     static String describe(Cell cell) {
         if (cell == null) return "none";
         if (cell.empty()) return "empty";
@@ -144,8 +144,8 @@ public final class AuctionDuration {
     }
 
     /**
-     * Rein: Wo die Uhr ("Custom Duration") liegt und wo der Knopf hin soll: {Platz der Uhr, Platz des Knopfes}. Die Uhr ist der erste Platz mit einer Uhr, ersatzweise einer, dessen Name
-     * "custom" enthält. Der Knopf liegt links daneben, wenn der Platz leer und in derselben Reihe ist, sonst rechts daneben; ist beides nicht frei, ist er -1. Ohne Uhr {-1, -1}.
+     * Pure: Where the clock ("Custom Duration") is and where the button should go: {slot of the clock, slot of the button}. The clock is the first slot holding a clock, failing that one whose name
+     * contains "custom". The button lies to the left of it if that slot is empty and in the same row, otherwise to the right; if neither is free, it is -1. Without a clock {-1, -1}.
      */
     static int[] layout(List<Cell> cells) {
         Map<Integer, Cell> byIndex = new HashMap<>();
@@ -174,12 +174,12 @@ public final class AuctionDuration {
         return new int[] {custom, button};
     }
 
-    /** Rein: Gilt ein vorgemerktes Schild noch? {@code until} ist 0, wenn keins vorgemerkt ist */
+    /** Pure: Is a pre-noted sign still valid? {@code until} is 0 if none is noted */
     static boolean pendingValid(long until, long now) {
         return until > 0L && now <= until;
     }
 
-    /** Rein: Die Zeilen im Tooltip des Knopfes (mit Farbcodes) */
+    /** Pure: The lines in the button's tooltip (with colour codes) */
     static List<String> tooltipLines(int days) {
         int d = clampDays(days);
         List<String> out = new ArrayList<>();
@@ -222,8 +222,8 @@ public final class AuctionDuration {
     }
 
     /**
-     * Einmal je Änderung ins Log: wo die Uhr liegt und wo der Knopf sitzt. Fehlt der Knopf, steht hier warum: keine Uhr gefunden (dann die belegten Plätze mit Kennung und Namen), oder
-     * kein freier Platz daneben (dann was links und rechts neben der Uhr liegt). Ein Fenster, das noch leer ist, wird nicht gemeldet.
+     * Once per change into the log: where the clock is and where the button sits. If the button is missing, this says why: no clock found (then the occupied slots with ID and name), or
+     * no free slot next to it (then what lies to the left and right of the clock). A window that is still empty is not reported.
      */
     private static void logLayout(List<Cell> cells, int[] at) {
         String summary;
@@ -255,7 +255,7 @@ public final class AuctionDuration {
         }
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
     private static List<Component> components(List<String> texts) {
         List<Component> out = new ArrayList<>(texts.size());
@@ -263,7 +263,7 @@ public final class AuctionDuration {
         return out;
     }
 
-    /** Das Zeichen auf dem Knopf und den Tooltip neu bauen, wenn sich die Tage geändert haben (selten): nie im Zeichenaufruf */
+    /** Rebuild the label on the button and the tooltip if the days have changed (rare): never in the draw call */
     private static void buildTexts() {
         int days = days();
         if (days == builtDays) return;
@@ -273,8 +273,8 @@ public final class AuctionDuration {
     }
 
     /**
-     * Vom Ereignis der Tooltips: Liegt der Zeiger auf dem Knopf und ist darunter eine Füllscheibe, bekommt der Tooltip den Text des Knopfes statt des leeren der Scheibe. Eine Liste,
-     * die sich nicht ändern lässt, bleibt, wie sie ist - dann steht der Tooltip aus dem Zeichnen da.
+     * From the tooltip event: If the pointer is on the button and there is a filler pane underneath, the tooltip gets the button's text instead of the pane's empty one. A list
+     * that cannot be modified stays as it is - then the tooltip from drawing is shown.
      */
     private static void onTooltip(ItemStack stack, List<Component> lines) {
         if (!buttonOnFiller || buttonSlot < 0 || stack == null) return;
@@ -289,7 +289,7 @@ public final class AuctionDuration {
             lines.clear();
             lines.addAll(builtTooltip);
         } catch (RuntimeException e) {
-            // eine unveränderliche Liste: der Tooltip aus dem Zeichnen bleibt
+            // an unmodifiable list: the tooltip from drawing remains
         }
     }
 
@@ -301,13 +301,13 @@ public final class AuctionDuration {
     }
 
     /**
-     * Vom Einsprung gerufen, nachdem der Platz gezeichnet ist ({@code SlotBackgroundMixin}): Auf dem Platz des Knopfes steht ein goldumrandetes Feld mit "14d"; liegt der Zeiger darauf,
-     * kommt der Tooltip dazu. Ohne Knopf kostet der Aufruf je Platz einen Vergleich. Nur Plätze des Fensters, nicht die des eigenen Inventars.
+     * Called by the injection after the slot has been drawn ({@code SlotBackgroundMixin}): On the button's slot there is a gold-framed field with "14d"; if the pointer is on it,
+     * the tooltip is added. Without a button the call costs one comparison per slot. Only slots of the window, not those of your own inventory.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         int target = buttonSlot;
         if (target < 0 || slot.index != target || slot.container instanceof Inventory) return;
-        // Leer, oder eine Füllscheibe (im Tick gelesen); etwas anderes bekommt keinen Knopf
+        // Empty, or a filler pane (read in the tick); anything else gets no button
         if (!slot.getItem().isEmpty() && !buttonOnFiller) return;
         buildTexts();
         Minecraft client = Minecraft.getInstance();
@@ -335,12 +335,12 @@ public final class AuctionDuration {
         }
     }
 
-    // ------------------------------------------------------------------ Klick und Schild
+    // ------------------------------------------------------------------ Click and sign
 
     /**
-     * Vom Einsprung in {@code slotClicked} gerufen (am Anfang, mit der Möglichkeit abzubrechen): Gilt der Klick dem Knopf, wird er nicht an den Server gegeben (auf einen leeren Platz
-     * gäbe es nichts zu tun), sondern ein Klick auf die Uhr, und das Schild wird vorgemerkt. Andere Klickarten auf den Knopf (Umschalt, Mitte) tun nichts. Gibt true zurück, wenn der
-     * Klick damit erledigt ist.
+     * Called by the injection in {@code slotClicked} (at the start, with the option to cancel): If the click is for the button, it is not passed to the server (on an empty slot
+     * there would be nothing to do), instead a click on the clock is, and the sign is noted. Other kinds of click on the button (shift, middle) do nothing. Returns true if the
+     * click is thereby dealt with.
      */
     public static boolean onSlotClick(AbstractContainerScreen<?> screen, Slot slot, ContainerInput type) {
         if (!FeatureGate.auctionDuration()) return false;
@@ -360,15 +360,15 @@ public final class AuctionDuration {
     }
 
     /**
-     * Vom Einsprung in {@code AbstractSignEditScreen.init} gerufen (am Ende): Ist ein Schild vorgemerkt und der Klick noch keine sechs Sekunden her, steht danach "14d" im Textfeld (eine
-     * vorhandene Zeile wird ersetzt, der Cursor steht dahinter). Bestätigt wird nicht. Das vorgemerkte Schild gilt nur für das nächste Schild.
+     * Called by the injection in {@code AbstractSignEditScreen.init} (at the end): If a sign is noted and the click is not yet six seconds old, "14d" is then in the text field (an
+     * existing line is replaced, the cursor is behind it). It does not confirm. The noted sign only applies to the next sign.
      */
     public static void onSignOpened(String[] messages, TextFieldHelper field) {
         long until = pendingUntil;
         if (until == 0L) return;
         pendingUntil = 0L;
         if (!pendingValid(until, System.currentTimeMillis()) || !FeatureGate.auctionDuration() || field == null) return;
-        // Einmal ins Log: die vier Zeilen des Schildes - so sieht man, ob es wirklich das für die Dauer war
+        // Once into the log: the four lines of the sign - this shows whether it really was the one for the duration
         if (!signLogged) {
             signLogged = true;
             ShokiMod.LOGGER.info("[AuctionDuration] sign lines: {}", Arrays.toString(messages));
@@ -377,7 +377,7 @@ public final class AuctionDuration {
         field.insertText(pendingText);
     }
 
-    /** Nur für Prüfungen */
+    /** Only for tests */
     static int buttonSlotForTest() {
         return buttonSlot;
     }

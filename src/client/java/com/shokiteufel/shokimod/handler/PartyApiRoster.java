@@ -15,23 +15,23 @@ import java.util.UUID;
 import java.util.function.Function;
 
 /**
- * Party from Hypixel (Guild / Party > Party): Der Party-Kasten und "Only party members" (Odin und Frozen Blaze) lesen die Party aus Hypixels Mod API ({@link PartyInfoApi}) statt aus dem Chat - ohne
- * dass die Mod {@code /party list} schicken muss.
+ * Party from Hypixel (Guild / Party > Party): The party box and "Only party members" (Odin and Frozen Blaze) read the party from Hypixel's Mod API ({@link PartyInfoApi}) instead of from the chat - without
+ * the mod having to send {@code /party list}.
  *
- * <p>Wunsch des Users (7.12., Punkt 1 der Mod-API-Liste): "party kasten soll ohne /party list funktionieren". Die Mod API nennt UUID und Rolle jedes Mitglieds; die Namen holt {@link PartyNames} (Tab-Liste,
- * sonst die Profilsuche des Spiels). Sind alle Namen da, ersetzt die Liste {@link PartyRoster} ({@link PartyRoster#applyApi}); davor gilt, was der Chat wusste - und kommt kein Name zusammen
- * (Mojang nicht erreichbar), fragt "Read party on join" wie bisher einmal {@code /party list}. Die Chatzeilen halten die Liste weiter auf dem Laufenden, bis Hypixel (kurz nach jeder Party-Meldung)
- * den neuen Stand nennt.
+ * <p>Request from the user (7.12., item 1 of the Mod API list): "party kasten soll ohne /party list funktionieren". The Mod API gives the UUID and role of each member; the names are fetched by {@link PartyNames} (tab list,
+ * otherwise the game's profile lookup). Once all names are there, the list replaces {@link PartyRoster} ({@link PartyRoster#applyApi}); until then what the chat knew applies - and if no name comes together
+ * (Mojang not reachable), "Read party on join" asks for {@code /party list} once, as before. The chat lines keep updating the list until Hypixel (shortly after every party message)
+ * states the new state.
  */
 public final class PartyApiRoster {
 
     /**
-     * Was aus Hypixels Auskunft wird.
+     * What becomes of Hypixel's information.
      *
-     * @param ready   ob die Liste übernommen werden kann (alle Namen bekannt)
-     * @param inParty ob man in einer Party ist
-     * @param others  die anderen Mitglieder (Leiter eingeschlossen, wenn er ein anderer ist), Moderatoren vor Mitgliedern, je Gruppe nach dem Namen
-     * @param leader  der Leiter (bei einem selbst der eigene Name) oder null
+     * @param ready   whether the list can be applied (all names known)
+     * @param inParty whether you are in a party
+     * @param others  the other members (leader included, if it is someone else), moderators before members, each group by name
+     * @param leader  the leader (if it is yourself, your own name) or null
      */
     record Plan(boolean ready, boolean inParty, List<String> others, String leader) {
         static final Plan NOT_READY = new Plan(false, false, List.of(), null);
@@ -44,12 +44,12 @@ public final class PartyApiRoster {
     }
 
     /**
-     * Rein: Die Party nach Hypixels Auskunft. Ohne Antwort oder ohne die eigene UUID noch nichts; ohne Party leer; sonst die anderen Mitglieder - erst wenn {@code nameOf} zu JEDER UUID einen Namen
-     * kennt (es wird für alle gefragt, auch wenn eine fehlt, damit die Anfragen zugleich laufen).
+     * Pure: The party according to Hypixel's information. Without an answer or without your own UUID nothing yet; without a party empty; otherwise the other members - only once {@code nameOf} knows a name for EVERY
+     * UUID (it is asked for all of them, even if one is missing, so that the requests run at the same time).
      *
-     * @param self     die eigene UUID
-     * @param selfName der eigene Name (er steht nie in der Liste, nur als Leiter)
-     * @param nameOf   der Name zu einer UUID oder null
+     * @param self     your own UUID
+     * @param selfName your own name (it is never in the list, only as leader)
+     * @param nameOf   the name for a UUID or null
      */
     static Plan plan(State state, UUID self, String selfName, Function<UUID, String> nameOf) {
         if (state == null || !state.loaded() || self == null) return Plan.NOT_READY;
@@ -79,7 +79,7 @@ public final class PartyApiRoster {
         return new Plan(true, true, List.copyOf(names), leader);
     }
 
-    /** Vom Tick von {@link PartyInfoApi} gerufen, solange "Party from Hypixel" an ist: übernimmt Hypixels Auskunft in {@link PartyRoster}, sobald sie neu ist und alle Namen bekannt sind */
+    /** Called by the tick of {@link PartyInfoApi} as long as "Party from Hypixel" is on: applies Hypixel's information to {@link PartyRoster} as soon as it is new and all names are known */
     static void sync(Minecraft client) {
         State state = PartyInfoApi.state();
         if (!state.loaded() || client.player == null || client.getUser() == null) return;
@@ -87,7 +87,7 @@ public final class PartyApiRoster {
         long now = System.currentTimeMillis();
         Plan plan = plan(state, client.getUser().getProfileId(), client.player.getName().getString(), id -> PartyNames.nameOf(client, id, now));
         if (!plan.ready()) {
-            // Namen fehlen noch: jeden Tick wieder nachsehen (eine Anfrage läuft), bis sie da sind
+            // Names still missing: check again every tick (a request is running) until they are there
             pending = true;
             return;
         }
@@ -97,7 +97,7 @@ public final class PartyApiRoster {
         else PartyRoster.INSTANCE.applyApiEnd();
     }
 
-    /** Alles vergessen: Verbindung zu Ende, Schalter aus */
+    /** Forget everything: connection ended, switch off */
     static void reset() {
         lastApplied = null;
         pending = false;

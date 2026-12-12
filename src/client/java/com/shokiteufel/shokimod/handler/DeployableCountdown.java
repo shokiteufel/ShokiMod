@@ -36,69 +36,69 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest die Restzeit der Deployables in der Nähe, damit die Warnung vor dem Ablauf kommen kann - und
- * nicht erst danach.
+ * Reads the remaining time of the nearby deployables, so that the warning can come before they expire - and
+ * not only afterwards.
  *
- * <p>Die Chatzeile "Your ... despawned." kommt, wenn das Deployable schon weg ist. Eine Warnung davor
- * braucht die Restzeit, und die steht nur in der Welt. Wie die anderen Mods sie lesen (SkyHanni,
- * Riccio's Fishing Utils, SkyCubed - Texte und Rechenwege dort nachgesehen):
+ * <p>The chat line "Your ... despawned." arrives when the deployable is already gone. A warning before that
+ * needs the remaining time, and that is only found in the world. How the other mods read it (SkyHanni,
+ * Riccio's Fishing Utils, SkyCubed - texts and calculations looked up there):
  * <ul>
- * <li>Power Orb, Umberella, Laternen, Black Hole: der Rüstungsständer trägt den Namen mit der
- * Restzeit, "Plasmaflux 28s", "Umberella 298s".</li>
- * <li>Totem of Corruption: drei Ständer übereinander - "Totem of Corruption", "Remaining: 2m 30s" und
+ * <li>Power Orb, Umberella, lanterns, Black Hole: the armor stand carries the name with the
+ * remaining time, "Plasmaflux 28s", "Umberella 298s".</li>
+ * <li>Totem of Corruption: three stands on top of each other - "Totem of Corruption", "Remaining: 2m 30s" and
  * "Owner: Name".</li>
- * <li>Flare: ein Ständer mit einem Kopf (die Textur sagt, welcher), ohne Zeit im Namen. Die Zeit
- * rechnet SkyHanni aus dem Alter des Ständers: drei Minuten abzüglich der Ticks seit dem Erscheinen.</li>
+ * <li>Flare: a stand with a head (the texture says which one), without a time in the name. SkyHanni
+ * calculates the time from the age of the stand: three minutes minus the ticks since it appeared.</li>
  * </ul>
  *
- * <p><b>Welches zählt.</b> Der Ständer sagt nicht, wem das Deployable gehört - nur das Totem nennt
- * seinen Besitzer. Bis 1.17.18 wurde deshalb vor jedem Deployable gewarnt, in dessen Reichweite man steht;
- * wer mit fünf Leuten zusammen angelt, bekam die Warnung fünffach. Jetzt zählt (Einstellung "Only my own",
- * Standard an) nur, was man selbst aufgestellt hat. Das erkennt man am Aufstellen: Ein Ständer, der kurz
- * nach dem eigenen Rechtsklick mit einem Deployable in der Hand in der Nähe zum ersten Mal auftaucht, ist
- * der eigene (siehe {@link #placedByMe}). Was man nicht hat aufstellen sehen, gehört nicht dazu. Beim
- * Totem zählt wie bisher nur das eigene, wenn der Besitzer dabeisteht.
+ * <p><b>Which one counts.</b> The stand does not say whom the deployable belongs to - only the totem names
+ * its owner. Up to 1.17.18 there was therefore a warning for every deployable within whose range you stand;
+ * anyone fishing together with five people got the warning five times over. Now (setting "Only my own",
+ * on by default) only what you placed yourself counts. This is recognized from the placing: a stand that
+ * appears nearby for the first time shortly after your own right-click with a deployable in hand is
+ * your own (see {@link #placedByMe}). What you did not see being placed does not belong to it. For the
+ * totem, as before, only your own counts if the owner is stated with it.
  *
- * <p><b>Nicht beim Vorbeilaufen.</b> Gewarnt wird nur, wenn man den Ständer herunterzählen sah: Wer an
- * einem Deployable mit fünf Sekunden Rest vorbeikommt, bekommt keine Warnung. Beim Flare gilt das Alter
- * seit dem Erscheinen im eigenen Client - wer später hinzukommt, sieht zu viel Restzeit (das hat
- * SkyHanni genauso), und die Warnung kommt dann entsprechend spät.
+ * <p><b>Not when walking past.</b> A warning is only given if you saw the stand counting down: anyone who
+ * passes a deployable with five seconds left gets no warning. For the flare, what counts is the age
+ * since it appeared in your own client - anyone who joins later sees too much remaining time (SkyHanni
+ * has the same), and the warning then comes correspondingly late.
  */
 public final class DeployableCountdown {
 
-    /** "Plasmaflux 28s", "Umberella 298s" - der Name, ein Leerzeichen, die Sekunden */
+    /** "Plasmaflux 28s", "Umberella 298s" - the name, a space, the seconds */
     private static final Pattern STAND = Pattern.compile(
             "^(Radiant|Mana Flux|Overflux|Plasmaflux|Dwarven Lantern|Mithril Lantern|Titanium Lantern"
                     + "|Glacite Lantern|Will-o'-wisp|Black Hole|Umberella) (\\d+)s$");
-    /** "Remaining: 2m 30s" oder "Remaining: 5s" */
+    /** "Remaining: 2m 30s" or "Remaining: 5s" */
     private static final Pattern REMAINING = Pattern.compile("^Remaining: (?:(\\d+)m )?(\\d+)s$");
     private static final Pattern OWNER = Pattern.compile("^Owner: (.+)$");
     private static final String TOTEM_NAME = "Totem of Corruption";
     private static final Pattern COLOUR_CODE = Pattern.compile("§[0-9a-fk-or]");
-    /** Woran man einen Ständertext erkennt, der zu einem Deployable gehört, aber nicht gelesen wird */
+    /** How to recognize a stand text that belongs to a deployable but is not read */
     private static final Pattern LOOKS_LIKE = Pattern.compile(
             "(?i)power orb|flux|radiant|umberella|umbrella|lantern|totem|black hole|flare");
 
-    /** So lange nach einem Rechtsklick gilt ein neu auftauchender Ständer als von mir aufgestellt */
+    /** For this long after a right-click, a newly appearing stand counts as placed by me */
     private static final long PLACE_WINDOW_MILLIS = 3_500L;
-    /** Wie nah am Spieler ein Ständer stehen muss, damit er beim Aufstellen als der eigene gilt */
+    /** How close to the player a stand has to be to count as your own when placing */
     private static final double PLACE_RANGE = 8.0;
     /**
-     * Ein Flare wird in den Himmel geschossen: sein Ständer taucht gut eine Sekunde nach dem Rechtsklick auf und steht dann hoch
-     * über dem Spieler (gemessen: 10,3 Blöcke Abstand, zuerst gesehen 1,65 s nach dem Rechtsklick). Für ihn zählt deshalb der
-     * Abstand auf dem Boden (wie bei den anderen), und nach oben darf er so weit weg sein.
+     * A flare is shot into the sky: its stand appears a good second after the right-click and then stands high
+     * above the player (measured: 10.3 blocks away, first seen 1.65 s after the right-click). For it, therefore, the
+     * distance on the ground counts (as for the others), and upwards it may be this far away.
      */
     private static final double FLARE_SHOT_HEIGHT = 40.0;
     /**
-     * Ohne erkennbares Deployable in der Hand zählt nur, was fast an der eigenen Stelle und fast sofort erscheint.
-     * Das fängt Deployables ab, deren Item-Kennung die Liste unten nicht kennt - und ist eng genug, dass der
-     * Rechtsklick mit der Angel (mehrmals je Minute) nicht jeden Ständer neben einem zum eigenen macht.
+     * Without a recognizable deployable in hand, only what appears almost at your own spot and almost immediately counts.
+     * This catches deployables whose item ID the list below does not know - and is narrow enough that the
+     * right-click with the fishing rod (several times a minute) does not turn every stand next to you into your own.
      */
     private static final long PLACE_STRICT_WINDOW_MILLIS = 1_500L;
     private static final double PLACE_STRICT_RANGE = 2.5;
-    /** So lange bleibt ein eigener Ständer gemerkt, nachdem man ihn zuletzt sah (länger als jedes Deployable hält) */
+    /** For this long a stand of your own stays remembered after you last saw it (longer than any deployable lasts) */
     private static final long MINE_KEEP_MILLIS = 15L * 60_000L;
-    /** Woran man ein Deployable-Item erkennt (SkyBlock-Kennung des Items in der Hand) */
+    /** How to recognize a deployable item (SkyBlock ID of the item in hand) */
     private static final Pattern DEPLOYABLE_ITEM = Pattern.compile(
             "POWER_ORB|FLARE|UMBERELLA|UMBRELLA|LANTERN|WISP|BLACK_HOLE|TOTEM|RADIANT|FLUX");
     private static final int DECISION_LOG_LIMIT = 80;
@@ -107,23 +107,23 @@ public final class DeployableCountdown {
     private static final int FLARE_SECONDS = 180;
     private static final double FLARE_RANGE = 40.0;
     private static final double TOTEM_RANGE = 16.0;
-    /** Zusammengehörige Ständer des Totems stehen fast übereinander */
+    /** Stands of the totem that belong together are almost on top of each other */
     private static final double TOTEM_PART_REACH = 1.5;
     private static final double TOTEM_PART_HEIGHT = 3.5;
     private static final int LOG_LIMIT = 30;
     private static final int CACHE_LIMIT = 4000;
 
-    /** Die Köpfe der drei Flares (der Hash in der Textur-URL), wie sie SkyblockAddons und SkyHanni führen */
+    /** The heads of the three flares (the hash in the texture URL), as SkyblockAddons and SkyHanni list them */
     private static final String WARNING_FLARE = "22e2bf6c1ec330247927ba63479e5872ac66b06903c86c82b52dac9f1c971458";
     private static final String ALERT_FLARE = "9d2bf9864720d87fd06b84efa80b795c48ed539b16523c3b1f1990b40c003f6b";
     private static final String SOS_FLARE = "c0062cc98ebda72a6a4b89783adcef2815b483a01d73ea87b3df76072a89d13b";
 
-    /** Was ein Ständer gerade sagt: welche Sorte, unter welchem Namen, wie viele Sekunden, wie weit reicht es */
+    /** What a stand currently says: which kind, under which name, how many seconds, how far it reaches */
     record Reading(Kind kind, String name, int seconds, double range) {
     }
 
     private static final class Tracked {
-        /** Man hat es herunterzählen sehen, bevor die Warnschwelle erreicht war */
+        /** It was seen counting down before the warning threshold was reached */
         final boolean fresh;
         boolean warned;
 
@@ -133,68 +133,68 @@ public final class DeployableCountdown {
     }
 
     private static final Map<Integer, Tracked> seen = new HashMap<>();
-    /** Ständer-Nummer -> Name des Flares, oder "" für "kein Flare" - der Kopf wird nur einmal entschlüsselt */
+    /** Stand number -> name of the flare, or "" for "no flare" - the head is decoded only once */
     private static final Map<Integer, String> heads = new HashMap<>();
     private static final Set<String> notUnderstood = new HashSet<>();
     private static int ticks = 0;
-    /** Ständer, über die schon entschieden ist, ob sie meine sind (entschieden wird beim ersten Sehen) */
+    /** Stands for which it has already been decided whether they are mine (decided on first sight) */
     private static final Set<Integer> known = new HashSet<>();
-    /** Meine Ständer, mit dem Zeitpunkt, zu dem ich sie zuletzt sah */
+    /** My stands, with the time at which I last saw them */
     private static final Map<Integer, Long> mine = new HashMap<>();
-    /** Alle Deployable-Ständer dieses Durchgangs - damit "known" nicht wächst */
+    /** All deployable stands of this pass - so that "known" does not grow */
     private static final Set<Integer> scanned = new HashSet<>();
     private static int decisionsLogged = 0;
 
     /**
-     * Ein Rechtsklick mit einem Deployable: wann (ParticleTracer.lastUseAt), womit und wo ich stand. Der Flare steigt senkrecht von dort
-     * auf; ein Orb oder eine Laterne erscheint in der Nähe dieses Punkts.
+     * A right-click with a deployable: when (ParticleTracer.lastUseAt), with what, and where I stood. The flare rises vertically from there;
+     * an orb or a lantern appears near this point.
      */
     private record Click(long at, String item, Vec3 pos) {
     }
 
     /**
-     * Mein letzter Rechtsklick mit einem Deployable je Sorte. Ein späterer Rechtsklick mit etwas anderem (Angel, Hyperion) löscht ihn nicht:
-     * Der Flare-Ständer erscheint gut eine Sekunde nach dem Schuss, und dazwischen wird weitergeangelt.
+     * My last right-click with a deployable per kind. A later right-click with something else (fishing rod, Hyperion) does not erase it:
+     * the flare stand appears a good second after the shot, and in between you keep fishing.
      */
     private static final Map<Kind, Click> clicks = new EnumMap<>(Kind.class);
-    /** Der jüngste Rechtsklick mit einem Deployable, gleich welcher Sorte (für das Protokoll) */
+    /** The most recent right-click with a deployable, of whatever kind (for the log) */
     private static Click lastClick = null;
 
     /**
-     * Ein Flare-Schuss, auf dessen Rakete ich noch warte. So erkennt Feesh den Flare: Rechtsklick mit einem Flare in der Hand, kurz danach
-     * eine neue Feuerwerksrakete in der Nähe - dann steht fest, dass einer aufgestellt wurde, ohne den Ständer zu lesen, ohne Abstand
-     * zu raten, und egal, was danach noch geklickt wird. Die Raketen, die schon vor dem Klick da waren, zählen nicht.
+     * A flare shot whose rocket I am still waiting for. This is how Feesh recognizes the flare: right-click with a flare in hand, shortly after that
+     * a new firework rocket nearby - then it is certain that one was placed, without reading the stand, without guessing
+     * a distance, and no matter what gets clicked afterwards. The rockets that were already there before the click do not count.
      */
     private record Shot(long at, String name, Vec3 pos, Set<Integer> rocketsBefore) {
     }
 
     private static Shot pendingShot = null;
     private static long lastShotAt = 0L;
-    /** So nah an mir (oder am Klickpunkt) muss die neue Rakete auftauchen (Feesh: 10 Blöcke) */
+    /** The new rocket has to appear this close to me (or to the click point) (Feesh: 10 blocks) */
     private static final double ROCKET_RANGE = 10.0;
-    /** So lange nach dem Rechtsklick wird auf die Rakete gewartet (Feesh sieht nach 0,5 s nach) */
+    /** For this long after the right-click the rocket is waited for (Feesh checks after 0.5 s) */
     private static final long ROCKET_WAIT_MILLIS = 2_000L;
-    /** Ein zweiter Flare-Klick so kurz danach zählt nicht als neuer Schuss (Feesh: "Prevent multiple clicks") */
+    /** A second flare click this shortly afterwards does not count as a new shot (Feesh: "Prevent multiple clicks") */
     private static final long SHOT_SPAM_MILLIS = 500L;
     /**
-     * Wer für den letzten Rechtsklick den Zuschlag bekam. Ein Rechtsklick stellt höchstens ein Deployable auf (man kann nur eines
-     * seiner Sorte draussen haben): Erscheinen im Fenster zwei Ständer derselben Sorte, ist nur der meiner, der näher am Klickpunkt steht.
+     * Who was awarded the last right-click. A right-click places at most one deployable (you can only have one
+     * of its kind out): if two stands of the same kind appear within the window, only the one closer to the click point is mine.
      */
     private static long claimKey = 0L;
     private static int claimId = -1;
     private static Kind claimKind = null;
     private static double claimScore = 0.0;
-    /** Um so viel muss ein zweiter Ständer näher am Klickpunkt stehen, um dem ersten den Zuschlag abzunehmen (Blöcke) */
+    /** By this much a second stand has to be closer to the click point to take the award away from the first (blocks) */
     private static final double CLAIM_MARGIN = 0.5;
 
     private DeployableCountdown() {
     }
 
     // ==========================================
-    // Ständertexte lesen
+    // Reading stand texts
     // ==========================================
 
-    /** Ein Ständer mit Namen und Restzeit - oder null */
+    /** A stand with name and remaining time - or null */
     static Reading parse(String text) {
         Matcher m = STAND.matcher(text);
         if (!m.matches()) return null;
@@ -211,12 +211,12 @@ public final class DeployableCountdown {
         return new Reading(kind, label(shortName, kind), seconds, rangeOf(shortName, kind));
     }
 
-    /** Der Name, wie ihn Hypixel im Inventar führt: "Plasmaflux" ist ein Plasmaflux Power Orb */
+    /** The name as Hypixel lists it in the inventory: "Plasmaflux" is a Plasmaflux Power Orb */
     static String label(String shortName, Kind kind) {
         return kind == Kind.POWER_ORB ? shortName + " Power Orb" : shortName;
     }
 
-    /** Wie weit ein Deployable wirkt - die Werte, die SkyHanni führt */
+    /** How far a deployable reaches - the values that SkyHanni lists */
     static double rangeOf(String shortName, Kind kind) {
         return switch (kind) {
             case POWER_ORB -> shortName.equals("Plasmaflux") ? 20.0 : 18.0;
@@ -227,7 +227,7 @@ public final class DeployableCountdown {
         };
     }
 
-    /** "Remaining: 2m 30s" in Sekunden, sonst -1 */
+    /** "Remaining: 2m 30s" in seconds, otherwise -1 */
     static int remainingSeconds(String text) {
         Matcher m = REMAINING.matcher(text);
         if (!m.matches()) return -1;
@@ -239,7 +239,7 @@ public final class DeployableCountdown {
         }
     }
 
-    /** Welcher Flare steckt in dieser Textur? Der Wert ist das Base64-JSON der Skin-Eigenschaft */
+    /** Which flare is in this texture? The value is the Base64 JSON of the skin property */
     static String flareFromTexture(String base64) {
         if (base64 == null || base64.isEmpty()) return "";
         String json;
@@ -255,14 +255,14 @@ public final class DeployableCountdown {
     }
 
     // ==========================================
-    // Wann gewarnt wird
+    // When a warning is given
     // ==========================================
 
     /**
-     * Ein Messwert eines Ständers. Liefert true, wenn jetzt zu warnen ist - einmal je Ständer.
+     * One reading of a stand. Returns true if a warning is due now - once per stand.
      *
-     * Gewarnt wird nur, wenn man den Ständer zum ersten Mal sah, solange noch mehr als die Schwelle
-     * übrig war: Wer an einem Deployable mit fünf Sekunden Rest vorbeiläuft, soll nichts hören.
+     * A warning is only given if you saw the stand for the first time while there was still more than the threshold
+     * left: anyone walking past a deployable with five seconds left should hear nothing.
      */
     static boolean observe(int id, Kind kind, String name, int remaining, int warnSeconds) {
         if (warnSeconds <= 0) return false;
@@ -279,7 +279,7 @@ public final class DeployableCountdown {
         return true;
     }
 
-    /** Wie viele Sekunden vorher für diese Sorte gewarnt wird, 0 = gar nicht */
+    /** How many seconds in advance a warning is given for this kind, 0 = not at all */
     static int warnSeconds(Kind kind) {
         return kind == Kind.UMBERELLA ? cfgUmberella() : cfgMain();
     }
@@ -314,11 +314,11 @@ public final class DeployableCountdown {
     }
 
     // ==========================================
-    // Tick: die Ständer der Umgebung durchgehen
+    // Tick: go through the surrounding stands
     // ==========================================
 
     static void tick(Minecraft client, long now) {
-        // Jeden Tick: neue Zahlen der Ständer, die der Zeitkasten kennt - er soll gleichmäßig herunterlaufen
+        // Every tick: new numbers of the stands the timer box knows - it should count down evenly
         DeployableTimers.tick(client, now);
         if (pendingShot != null) checkShot(client, now);
         if (++ticks < SCAN_TICKS) return;
@@ -381,13 +381,13 @@ public final class DeployableCountdown {
             }
         }
 
-        // Das Totem: "Remaining" gehört zu dem Totem-Ständer, der fast darunter oder darüber steht
+        // The totem: "Remaining" belongs to the totem stand that is almost directly below or above it
         for (Part time : remaining) {
             if (next(time, totems) == null) continue;
             Part owner = next(time, owners);
             Reading totem = new Reading(Kind.TOTEM, TOTEM_NAME, remainingSeconds(time.text), TOTEM_RANGE);
             if (owner != null && !OWNER.matcher(owner.text).replaceFirst("$1").trim().equalsIgnoreCase(myName)) {
-                // Das Totem eines anderen: keine Warnung, aber der Zeitkasten im Modus "alle in der Nähe" zeigt es
+                // Someone else's totem: no warning, but the timer box shows it in the "all nearby" mode
                 if (panel) DeployableTimers.seen(time.stand, totem, false, Math.sqrt(time.stand.distanceToSqr(me)), now);
                 continue;
             }
@@ -395,7 +395,7 @@ public final class DeployableCountdown {
         }
 
         seen.keySet().retainAll(present);
-        // Wer nicht mehr zu sehen ist, wird vergessen - außer meinen: Sie kommen wieder, wenn man zurückgeht
+        // Whatever can no longer be seen is forgotten - except mine: they come back when you walk back
         known.retainAll(scanned);
         mine.values().removeIf(lastSeen -> now - lastSeen > MINE_KEEP_MILLIS);
 
@@ -413,20 +413,20 @@ public final class DeployableCountdown {
     }
 
     // ==========================================
-    // Protokoll (Einstellung "Deployable log")
+    // Log (setting "Deployable log")
     // ==========================================
 
     private static String lastStatus = "";
     private static long lastStatusAt = 0L;
-    /** Texte in der Nähe eines Rechtsklicks, die schon im Protokoll stehen */
+    /** Texts near a right-click that are already in the log */
     private static final Set<String> textsLogged = new HashSet<>();
     private static final long STATUS_REPEAT_MILLIS = 15_000L;
-    /** So lange nach einem Rechtsklick mit einem Deployable wird jeder Ständertext nahe bei mir ins Protokoll geschrieben */
+    /** For this long after a right-click with a deployable, every stand text close to me is written to the log */
     private static final long TEXT_WINDOW_MILLIS = 6_000L;
     private static final double TEXT_RANGE = 5.0;
     private static final int TEXT_LIMIT = 200;
 
-    /** Eine Zeile mit dem Stand der Dinge: nur wenn sich die Zahlen geändert haben, sonst alle fünfzehn Sekunden */
+    /** One line with the state of things: only when the numbers have changed, otherwise every fifteen seconds */
     private static void logStatus(String signature, String extra, long now) {
         if (signature.equals(lastStatus) && now - lastStatusAt < STATUS_REPEAT_MILLIS) return;
         lastStatus = signature;
@@ -435,8 +435,8 @@ public final class DeployableCountdown {
     }
 
     /**
-     * Ständertexte dicht bei mir, kurz nachdem ich ein Deployable benutzt habe, auch wenn sie nicht gelesen werden: Ein Power Orb
-     * besteht aus mehreren Ständern, und gerade der, dessen Text die Mod nicht kennt, soll im Protokoll stehen.
+     * Stand texts close to me, shortly after I used a deployable, even if they are not read: a Power Orb
+     * consists of several stands, and precisely the one whose text the mod does not know should be in the log.
      */
     private static void logTextNearUse(ArmorStand stand, String text, Vec3 me, long now) {
         if (text.isEmpty() || textsLogged.size() >= TEXT_LIMIT) return;
@@ -449,10 +449,10 @@ public final class DeployableCountdown {
         DeployableLog.line("TEXT", String.format(Locale.ROOT, "near stand, not read: \"%s\" (%.1f blocks away, %d ms after the right-click)", text, distance, since));
     }
 
-    /** Ein Rechtsklick mit diesem Item (SkyBlock-Kennung) in der Haupthand - nur Deployables kommen ins Protokoll */
+    /** A right-click with this item (SkyBlock ID) in the main hand - only deployables go into the log */
     static void noteUse(String item) {
         if (item == null || !DEPLOYABLE_ITEM.matcher(item).find()) return;
-        // Der Rechtsklick samt Klickpunkt wird gemerkt, auch ohne Protokoll
+        // The right-click including the click point is remembered, even without the log
         Minecraft client = Minecraft.getInstance();
         Click click = new Click(ParticleTracer.lastUseAt(), item, client != null && client.player != null ? client.player.position() : null);
         lastClick = click;
@@ -463,7 +463,7 @@ public final class DeployableCountdown {
         DeployableLog.line("USE", "right-click with " + item + " (panel=" + FeatureGate.deployableHud() + ", skyblock=" + GameState.Server.isSkyblock() + ")");
     }
 
-    /** Der Name des Flares, den dieses Item schiesst - wie ihn auch der Ständer trägt (siehe flareFromTexture) */
+    /** The name of the flare this item shoots - as the stand carries it too (see flareFromTexture) */
     static String flareLabel(String item) {
         String id = item == null ? "" : item.toUpperCase(Locale.ROOT);
         if (id.contains("WARNING")) return "Warning Flare";
@@ -471,7 +471,7 @@ public final class DeployableCountdown {
         return "SOS Flare";
     }
 
-    /** Ein Rechtsklick mit einem Flare: merken, welche Raketen es schon gibt, und auf eine neue warten (siehe Shot) */
+    /** A right-click with a flare: remember which rockets already exist and wait for a new one (see Shot) */
     private static void startShot(String item, Click click) {
         if (click.pos() == null || !FeatureGate.deployableHud() || !GameState.Server.isSkyblock()) return;
         if (click.at() - lastShotAt < SHOT_SPAM_MILLIS) return;
@@ -485,7 +485,7 @@ public final class DeployableCountdown {
         pendingShot = new Shot(click.at(), flareLabel(item), click.pos(), before);
     }
 
-    /** Jeden Tick, solange ein Schuss wartet: ist eine neue Rakete da, läuft der Flare im Zeitkasten an, auch ohne Ständer */
+    /** Every tick while a shot is waiting: if there is a new rocket, the flare starts in the timer box, even without a stand */
     private static void checkShot(Minecraft client, long now) {
         Shot shot = pendingShot;
         if (shot == null) return;
@@ -516,8 +516,8 @@ public final class DeployableCountdown {
     }
 
     /**
-     * Wie weit steht der Ständer vom Klickpunkt? Ein Flare steigt senkrecht auf, zählt also am Boden; alles andere im Raum. Ohne Klickpunkt
-     * (kein Rechtsklick mit einem Deployable gemerkt) der Abstand zu mir.
+     * How far is the stand from the click point? A flare rises vertically, so it is measured on the ground; everything else in space. Without a click point
+     * (no right-click with a deployable remembered), the distance to me.
      */
     private static double clickScore(ArmorStand stand, Reading reading, double distanceToMe, Click click) {
         if (click == null || click.pos() == null) return distanceToMe;
@@ -526,15 +526,15 @@ public final class DeployableCountdown {
         return Math.sqrt(flat * flat + Math.pow(stand.getY() - click.pos().y, 2));
     }
 
-    /** Ein Ständer gilt doch nicht als meiner (ein anderer passt besser zum Rechtsklick): Besitz und Zeitkasten zurücknehmen */
+    /** A stand does not count as mine after all (another one fits the right-click better): take back ownership and timer box */
     private static void revokeMine(int id) {
         mine.remove(id);
         DeployableTimers.revoke(id);
     }
 
     /**
-     * Der Ständer ist nicht mehr meiner, weil ein neues Deployable seiner Sorte ihn ersetzt oder Hypixel ihn für weg erklärt hat. Steht er noch
-     * ein, zwei Ticks da, darf er nicht als meiner wieder auftauchen und das neue verdrängen.
+     * The stand is no longer mine because a new deployable of its kind replaces it or Hypixel has declared it gone. If it stays
+     * for another tick or two, it must not reappear as mine and displace the new one.
      */
     static void forgetMine(int id) {
         mine.remove(id);
@@ -543,7 +543,7 @@ public final class DeployableCountdown {
     private record Part(ArmorStand stand, String text) {
     }
 
-    /** Der nächste Ständer aus der Liste, der zum selben Gebilde gehört - oder null */
+    /** The next stand from the list that belongs to the same structure - or null */
     private static Part next(Part of, List<Part> candidates) {
         Part best = null;
         double bestDistance = Double.MAX_VALUE;
@@ -563,10 +563,10 @@ public final class DeployableCountdown {
 
     private static void watch(ArmorStand stand, Reading reading, Vec3 me, Set<Integer> present, long now,
                               boolean warnings, boolean panel) {
-        // Wem es gehört, wird einmal beim Auftauchen entschieden - für die Warnung ("Only my own") wie für den Zeitkasten
+        // Whom it belongs to is decided once when it appears - for the warning ("Only my own") as well as for the timer box
         boolean mine = owned(stand, reading, me, now);
         if (panel && DeployableTimers.seen(stand, reading, mine, Math.sqrt(stand.distanceToSqr(me)), now) && !mine) {
-            // Der Ersatz für einen meiner Ständer, den Hypixel neu gesetzt hat: er ist auch meiner, die Warnung soll ihm weiter folgen
+            // The replacement for one of my stands that Hypixel has set anew: it is mine too, the warning should keep following it
             DeployableCountdown.mine.put(stand.getId(), now);
             mine = true;
         }
@@ -582,10 +582,10 @@ public final class DeployableCountdown {
     }
 
     /**
-     * Gehört der Ständer mir? Entschieden wird einmal, wenn er zum ersten Mal auftaucht - unabhängig davon, ob die Warnung nur die
-     * eigenen will ("Only my own"): Auch der Zeitkasten im Modus "nur meine" fragt danach.
+     * Does the stand belong to me? This is decided once, when it appears for the first time - regardless of whether the warning only wants
+     * your own ones ("Only my own"): the timer box in the "only mine" mode asks about it too.
      *
-     * Beim Totem, das den Besitzer nennt und anderswo geprüft wird, zählt jeder, der hier ankommt.
+     * For the totem, which names the owner and is checked elsewhere, everyone who arrives here counts.
      */
     private static boolean owned(ArmorStand stand, Reading reading, Vec3 me, long now) {
         if (reading.kind() == Kind.TOTEM) return true;
@@ -602,17 +602,17 @@ public final class DeployableCountdown {
     }
 
     /**
-     * Ist dieser neu aufgetauchte Ständer von mir aufgestellt?
+     * Was this newly appeared stand placed by me?
      *
-     * Ja, wenn mein letzter Rechtsklick (Haupthand) höchstens dreieinhalb Sekunden her ist und der Ständer nah
-     * steht - mit einem Deployable-Item in der Hand bis acht Blöcke weit, sonst nur, wenn er fast sofort und fast
-     * an meiner Stelle erscheint. Jede Entscheidung steht, mit den Zahlen, im Log: Daran sieht man, wenn die
-     * Item-Liste ein Deployable nicht kennt.
+     * Yes, if my last right-click (main hand) is at most three and a half seconds ago and the stand is
+     * close - with a deployable item in hand up to eight blocks away, otherwise only if it appears almost immediately and almost
+     * at my spot. Every decision is in the log, with the numbers: this shows when the
+     * item list does not know a deployable.
      */
     static boolean placedByMe(ArmorStand stand, Reading reading, Vec3 me, long now) {
-        // Der letzte Rechtsklick mit einem Deployable dieser Sorte, solange er im Fenster liegt - auch wenn danach mit der Angel oder dem
-        // Hyperion geklickt wurde. Gemessen: SOS Flare benutzt, 0,2 s später ein Rechtsklick mit der Riesen-Angel, der Flare-Ständer 1,5 s
-        // nach dem Schuss: "not mine - right-click with GIANT_FISHING_ROD", der Kasten blieb leer. Sonst der letzte Rechtsklick, womit auch immer
+        // The last right-click with a deployable of this kind, as long as it is within the window - even if the fishing rod or the
+        // Hyperion was clicked afterwards. Measured: SOS Flare used, 0.2 s later a right-click with the giant fishing rod, the flare stand 1.5 s
+        // after the shot: "not mine - right-click with GIANT_FISHING_ROD", the box stayed empty. Otherwise the last right-click, with whatever it was
         Click click = clicks.get(reading.kind());
         if (click != null && (now - click.at() < 0 || now - click.at() > PLACE_WINDOW_MILLIS)) click = null;
         long clickAt = click != null ? click.at() : ParticleTracer.lastUseAt();
@@ -624,8 +624,8 @@ public final class DeployableCountdown {
         double flat = Math.hypot(stand.getX() - me.x, stand.getZ() - me.z);
         double up = stand.getY() - me.y;
         boolean nearMe = flareShot ? flat <= PLACE_RANGE && Math.abs(up) <= FLARE_SHOT_HEIGHT : distance <= PLACE_RANGE;
-        // Wer nach dem Schuss weitergeht oder sich mit dem Hyperion versetzt, steht beim Erscheinen des Ständers woanders: Er kann auch
-        // beim Klickpunkt stehen, und das reicht
+        // Anyone who walks on after the shot or teleports with the Hyperion is standing elsewhere when the stand appears: it can also
+        // be near the click point, and that is enough
         boolean nearClick = false;
         if (click != null && click.pos() != null) {
             double clickFlat = Math.hypot(stand.getX() - click.pos().x, stand.getZ() - click.pos().z);
@@ -634,17 +634,17 @@ public final class DeployableCountdown {
                     : Math.sqrt(clickFlat * clickFlat + clickUp * clickUp) <= PLACE_RANGE;
         }
         boolean near = nearMe || nearClick;
-        // Ein Item stellt nur seine eigene Sorte auf. Wer einen SOS Flare schiesst, hat keine Laterne hingestellt, auch wenn
-        // eine fremde gerade neben ihm erscheint (gemessen: Will-o'-wisp 1,2 s nach dem Flare, 6 Blöcke weit - für den Kasten
-        // "nur meine" war das ein fremdes Deployable, das als meines galt). Gilt auch für den engen Weg ohne bekanntes Item
+        // An item only places its own kind. Whoever shoots an SOS Flare has not put down a lantern, even if
+        // someone else's appears next to them at that moment (measured: Will-o'-wisp 1.2 s after the flare, 6 blocks away - for the
+        // "only mine" box that was someone else's deployable counted as mine). Also applies to the narrow path without a known item
         Kind itemKind = deployableKind(item);
         boolean wrongKind = itemKind != null && itemKind != reading.kind();
         boolean placed = !wrongKind && since >= 0 && since <= PLACE_WINDOW_MILLIS
                 && ((deployableItem && near)
                 || (since <= PLACE_STRICT_WINDOW_MILLIS && distance <= PLACE_STRICT_RANGE));
-        // Ein Rechtsklick stellt höchstens eines auf: Wer zweimal derselben Sorte im Fenster steht, ist nur der nähere meiner.
-        // Gemessen: ein SOS Flare, zwei Flare-Ständer im selben Durchgang, 4,8 und 0,5 Blöcke vom Standpunkt - der eine war der eines
-        // anderen Spielers daneben. Beide galten als meine
+        // A right-click places at most one: if two of the same kind are in the window, only the closer one is mine.
+        // Measured: one SOS Flare, two flare stands in the same pass, 4.8 and 0.5 blocks from where I stood - one was that of
+        // another player next to me. Both counted as mine
         String contest = "";
         if (placed) {
             long key = clickAt;
@@ -667,7 +667,7 @@ public final class DeployableCountdown {
                 claimScore = score;
             }
         }
-        // Nur was nah genug zum Aufstellen war, ist ein Eintrag wert - fremde Deployables in der Ferne sind Rauschen
+        // Only what was close enough to have been placed is worth an entry - other players' deployables in the distance are noise
         if ((distance <= 12.0 || flareShot) && decisionsLogged < DECISION_LOG_LIMIT) {
             decisionsLogged++;
             ShokiMod.LOGGER.info("[Deployables] {} ({}): {} - right-click {} ms ago with {}, {} blocks away{}{}",
@@ -676,7 +676,7 @@ public final class DeployableCountdown {
                     wrongKind ? " (the item makes " + itemKind + ", not " + reading.kind() + ")" : "", contest);
         }
         if (DeployableLog.enabled()) {
-            // Ein späterer Rechtsklick mit etwas anderem zählt nicht - das Protokoll sagt, dass es ihn gab
+            // A later right-click with something else does not count - the log says that it happened
             String later = click != null && ParticleTracer.lastUseAt() != click.at()
                     ? String.format(Locale.ROOT, ", a later right-click with %s (%d ms ago) did not count", ParticleTracer.lastUseItem(), now - ParticleTracer.lastUseAt())
                     : "";
@@ -692,8 +692,8 @@ public final class DeployableCountdown {
     }
 
     /**
-     * Welche Sorte stellt dieses Item auf? Null, wenn es kein Deployable ist oder die Kennung keiner Sorte zugeordnet werden kann -
-     * dann bleibt es bei den Fenstern oben, ohne Prüfung der Sorte.
+     * Which kind does this item place? Null if it is not a deployable or the ID cannot be assigned to any kind -
+     * then the windows above apply, without checking the kind.
      */
     static Kind deployableKind(String item) {
         if (item == null) return null;
@@ -707,7 +707,7 @@ public final class DeployableCountdown {
         return null;
     }
 
-    /** Ein Flare: Kopf mit der Textur eines der drei, Zeit aus dem Alter des Ständers */
+    /** A flare: head with the texture of one of the three, time from the age of the stand */
     private static Reading flare(ArmorStand stand) {
         ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
         if (head.isEmpty() || !head.is(Items.PLAYER_HEAD)) return null;
@@ -734,7 +734,7 @@ public final class DeployableCountdown {
         return "";
     }
 
-    /** Ein Ständertext, der nach Deployable klingt und nicht gelesen wird - einmal im Log, damit man es merkt */
+    /** A stand text that sounds like a deployable and is not read - once in the log, so that it gets noticed */
     private static void logNotUnderstood(String text) {
         if (text.isEmpty() || !LOOKS_LIKE.matcher(text).find()) return;
         if (notUnderstood.size() < LOG_LIMIT && notUnderstood.add(text.toLowerCase(Locale.ROOT))) {

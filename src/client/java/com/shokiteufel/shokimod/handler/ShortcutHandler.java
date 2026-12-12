@@ -18,62 +18,62 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 
 /**
- * Tasten, die einen Befehl oder Satz abschicken: Taste drücken, Text geht in den Chat.
+ * Keys that send a command or sentence: press the key, the text goes into chat.
  *
- * Auch eine Maustaste kann die Taste sein (seit 2.9.4, Wunsch eines Nutzers): Mitte, rechts und die Seitentasten; sie steht als Tastencode {@link #MOUSE_BASE} plus die Taste
- * des Spiels ({@link #mouseCode}). Ihren Stand liefert {@link MouseButtonState}.
+ * A mouse button can also be the key (since 2.9.4, a user's wish): middle, right and the side buttons; it is stored as key code {@link #MOUSE_BASE} plus the game's
+ * button ({@link #mouseCode}). Its state is supplied by {@link MouseButtonState}.
  *
- * Genau einmal je Druck. Gehalten wird nichts wiederholt, und zwischen zwei Sendungen liegt
- * mindestens eine kurze Pause - die Taste ist eine Abkürzung für das, was man sonst tippt, kein
- * Dauerfeuer. Es zählt nur der Augenblick, in dem die Taste unten ankommt.
+ * Exactly once per press. Nothing is repeated while held, and there is at least a short pause
+ * between two sends - the key is a shortcut for what you would otherwise type, not
+ * rapid fire. Only the moment at which the key arrives at the bottom counts.
  *
- * Die Pause ist {@link #GAP_MILLIS} lang, so wie bei Skyblocker ({@code KEY_BINDING_COOLDOWN}); bis 1.18.9
- * waren es 400, und ein weiterer Druck in dieser Zeit ging verloren. Jetzt wartet er: Eine andere Taste, die in der
- * Pause gedrückt wird, wird gleich danach gesendet; derselbe Druck zweimal (ein Doppeltipper, ein prellender Kontakt)
- * zählt einmal. Und die Tasten werden nicht nur einmal je Tick (alle 50 ms) abgefragt, sondern in jedem Bild
- * ({@link #pollFrame}): Das spart im Schnitt die halbe Tickzeit und lässt keinen kurzen Tipper zwischen zwei Ticks
- * durchrutschen.
+ * The pause is {@link #GAP_MILLIS} long, as in Skyblocker ({@code KEY_BINDING_COOLDOWN}); up to 1.18.9
+ * it was 400, and a further press within this time was lost. Now it waits: another key pressed during the
+ * pause is sent right afterwards; the same press twice (a double tapper, a bouncing contact)
+ * counts once. And the keys are not only polled once per tick (every 50 ms) but in every frame
+ * ({@link #pollFrame}): that saves half the tick time on average and lets no short tap slip through between two
+ * ticks.
  *
- * Gesendet wird nur, wenn der Mauszeiger vom Spiel gehalten wird, also kein Fenster offen ist:
- * Wer im Chat, im Inventar oder in einem Schild tippt, löst nichts aus. Eine noch gehaltene
- * Taste zählt nach dem Schließen eines Fensters nicht als neuer Druck.
+ * Sending only happens when the mouse pointer is grabbed by the game, i.e. no window is open:
+ * whoever is typing in chat, in the inventory or on a sign triggers nothing. A key that is still held
+ * does not count as a new press after a window is closed.
  *
- * Die Tasten werden abgefragt, nicht als Tastenbelegung des Spiels eingetragen: So sind sie frei
- * wählbar und tauchen nicht in den Steuerungs-Einstellungen auf.
+ * The keys are polled, not registered as key bindings of the game: that way they are freely
+ * selectable and do not show up in the controls settings.
  */
 public final class ShortcutHandler {
 
-    /** So viel Pause liegt mindestens zwischen zwei Sendungen: 200 ms wie bei Skyblocker, bis 1.18.9 waren es 400 */
+    /** At least this much pause lies between two sends: 200 ms as in Skyblocker, up to 1.18.9 it was 400 */
     static final long GAP_MILLIS = 200L;
 
     /**
-     * Eine Maustaste als Tastencode: 1000 plus die Taste des Spiels (1002 = Mitte, 1003 = rechts, 1004 = Taste 4 ...). Tastaturcodes gehen nur bis etwa 350 - die beiden
-     * Bereiche berühren sich nicht, und eine Datei aus der Zeit davor bleibt, wie sie war.
+     * A mouse button as a key code: 1000 plus the game's button (1002 = middle, 1003 = right, 1004 = button 4 ...). Keyboard codes only go up to about 350 - the two
+     * ranges do not touch, and a file from before that time stays as it was.
      */
     public static final int MOUSE_BASE = 1000;
 
     /**
-     * Welche Tasten bei der letzten Abfrage unten waren - für den Augenblick des Drücks.
+     * Which keys were down at the last poll - for the moment of the press.
      *
-     * Abgefragt wird in jedem Bild und in jedem Tick. Früher entstanden dabei jedes Mal eine Liste, eine Tabelle Taste -> unten
-     * und eine Menge der schon gesehenen Tasten, alle mit verpackten Zahlen; jetzt sind es drei Mengen aus Zahlen, die bleiben
-     * und nur geleert werden. Was sie aussagen, ist dasselbe: Eine Taste, die hier nicht steht, war nicht unten.
+     * Polling happens in every frame and in every tick. Previously this created a list, a table key -> down
+     * and a set of the keys already seen each time, all with boxed numbers; now there are three sets of numbers that stay
+     * and are only emptied. What they express is the same: a key that is not in here was not down.
      */
     private static IntOpenHashSet wasDown = new IntOpenHashSet();
-    /** Die Tasten, die in diesem Durchgang unten sind - wird nach dem Durchgang zu {@link #wasDown} */
+    /** The keys that are down in this pass - becomes {@link #wasDown} after the pass */
     private static IntOpenHashSet nowDown = new IntOpenHashSet();
-    /** Die Tasten, die in diesem Durchgang schon einen Eintrag hatten: je Taste zählt nur der erste angeschaltete */
+    /** The keys that already had an entry in this pass: per key only the first enabled one counts */
     private static final IntOpenHashSet seenKeys = new IntOpenHashSet();
-    /** Gedrückt, aber wegen der Pause noch nicht gesendet - in der Reihenfolge der Drücke, je Taste höchstens einer */
+    /** Pressed, but not yet sent because of the pause - in the order of the presses, at most one per key */
     private static final java.util.ArrayDeque<Shortcut> queued = new java.util.ArrayDeque<>();
-    /** Weit genug zurück, dass der erste Druck nie in der Pause liegt - und ohne Überlauf bei der Rechnung */
+    /** Far enough back that the first press never falls within the pause - and without overflow in the calculation */
     private static long lastSent = Long.MIN_VALUE / 2;
     private static int lastSentKey = 0;
     private static boolean openRequested = false;
 
-    // Die Abfrage "ist die Taste unten?" heißt in 26.1 und 26.2 isKeyDown(Window, int), ab 26.3
-    // isKeyDown(int). Gebaut wird für 26.3, dort wird sie direkt gerufen (isDown); das Nachschauen
-    // hier ist nur noch der Rückfall, falls es die Methode zur Laufzeit doch nicht gibt.
+    // The query "is the key down?" is called isKeyDown(Window, int) in 26.1 and 26.2, from 26.3 on
+    // isKeyDown(int). The build is for 26.3, where it is called directly (isDown); the lookup
+    // here is now only the fallback in case the method does not exist at runtime after all.
     private static boolean directMissing = false;
     private static boolean resolved = false;
     private static Method isDownKey;
@@ -87,22 +87,22 @@ public final class ShortcutHandler {
         ClientTickEvents.END_CLIENT_TICK.register(ShortcutHandler::tick);
     }
 
-    /** /shoki shortcut: Das Fenster geht im nächsten Tick auf, wenn der Chat zu ist */
+    /** /shoki shortcut: the window opens in the next tick, once the chat is closed */
     public static void requestOpen() {
         openRequested = true;
     }
 
-    /** Der Tastencode einer Maustaste des Spiels (1 = links ... 8): {@link #MOUSE_BASE} plus die Taste */
+    /** The key code of a mouse button of the game (1 = left ... 8): {@link #MOUSE_BASE} plus the button */
     public static int mouseCode(int button) {
         return MOUSE_BASE + button;
     }
 
-    /** Ist dieser Tastencode eine Maustaste? */
+    /** Is this key code a mouse button? */
     public static boolean isMouseCode(int key) {
         return key > MOUSE_BASE && key <= MOUSE_BASE + InputConstants.MOUSE_BUTTON_8;
     }
 
-    /** Der Name einer Maustaste, wie er in der Zeile des Shortcuts steht: "Mouse Middle", "Mouse Right", "Mouse 4" */
+    /** The name of a mouse button as it appears in the line of the shortcut: "Mouse Middle", "Mouse Right", "Mouse 4" */
     static String mouseName(int button) {
         if (button == InputConstants.MOUSE_BUTTON_LEFT) return "Mouse Left";
         if (button == InputConstants.MOUSE_BUTTON_MIDDLE) return "Mouse Middle";
@@ -110,7 +110,7 @@ public final class ShortcutHandler {
         return "Mouse " + button;
     }
 
-    /** Der Name einer Taste, wie ihn das Spiel in der Steuerung schreibt */
+    /** The name of a key as the game writes it in the controls */
     public static String keyName(int key) {
         if (key == 0) return "None";
         if (isMouseCode(key)) return mouseName(key - MOUSE_BASE);
@@ -118,23 +118,23 @@ public final class ShortcutHandler {
         try {
             fromGame = InputConstants.Type.KEYBOARD.getOrCreate(key).getDisplayName().getString();
         } catch (RuntimeException e) {
-            // dann gilt die eigene Tabelle
+            // then our own table applies
         }
         return readableKeyName(key, fromGame);
     }
 
     /**
-     * Rein: der Name einer Taste, wie er angezeigt wird. Das Spiel nennt eine Taste manchmal nur mit ihrem Rohschlüssel ("key.keyboard.341", wenn die Sprachdatei den
-     * Namen nicht kennt - so stand es im Satz "Bypass by holding key.keyboard.341" der gesperrten Besucher-Knöpfe); dann gilt der eigene Name ("Left Control").
+     * Pure: the name of a key as displayed. The game sometimes names a key only by its raw key ("key.keyboard.341" when the language file does not know the
+     * name - that is how it appeared in the sentence "Bypass by holding key.keyboard.341" of the locked visitor buttons); then our own name applies ("Left Control").
      *
-     * @param fromGame was das Spiel als Namen lieferte, oder null
+     * @param fromGame what the game delivered as the name, or null
      */
     static String readableKeyName(int key, String fromGame) {
         if (fromGame != null && !fromGame.isBlank() && !fromGame.startsWith("key.")) return fromGame;
         return fallbackKeyName(key);
     }
 
-    /** Der eigene Name einer Taste (GLFW-Code): Buchstaben, Ziffern, Pfeile, F-Tasten, Umschalt/Strg/Alt, Ziffernblock; sonst "Key 123" */
+    /** Our own name of a key (GLFW code): letters, digits, arrows, F keys, Shift/Ctrl/Alt, numpad; otherwise "Key 123" */
     static String fallbackKeyName(int key) {
         if (key >= 65 && key <= 90) return String.valueOf((char) key);
         if (key >= 48 && key <= 57) return String.valueOf((char) key);
@@ -203,16 +203,16 @@ public final class ShortcutHandler {
     }
 
     /**
-     * Aus dem Zeichnen jedes Bildes gerufen ({@code WorldTextRenderMixin}): Die Tasten werden nicht nur im Tick abgefragt.
-     * Ein Tick ist 50 ms lang; wer die Taste kürzer antippt, hätte zwischen zwei Abfragen gedrückt und losgelassen.
-     * Wann eine Taste unten ist, merkt sich {@code wasDown} - ob Tick oder Bild sie zuerst sieht, ist gleich, gesendet wird einmal.
+     * Called from the drawing of every frame ({@code WorldTextRenderMixin}): the keys are not only polled in the tick.
+     * A tick is 50 ms long; whoever taps the key for less would have pressed and released between two polls.
+     * {@code wasDown} remembers when a key is down - whether tick or frame sees it first does not matter, it is sent once.
      */
     public static void pollFrame(Minecraft client) {
         poll(client);
     }
 
     private static void poll(Minecraft client) {
-        // Ohne Fokus kommt das Loslassen einer Maustaste nicht an: Dann gilt keine als unten
+        // Without focus the release of a mouse button does not arrive: then none counts as down
         if (!client.isWindowActive()) MouseButtonState.clear();
         List<Shortcut> list = ModConfig.INSTANCE.shortcuts;
         ClientPacketListener connection = client.getConnection();
@@ -222,36 +222,36 @@ public final class ShortcutHandler {
             return;
         }
 
-        // Kein Fenster offen und das Spiel im Vordergrund: Dann gilt ein Druck
+        // No window open and the game in the foreground: then a press counts
         boolean canFire = client.mouseHandler.isMouseGrabbed() && client.isWindowActive();
         List<Shortcut> fire = step(list, IS_DOWN, canFire, System.currentTimeMillis());
-        // Fast immer ist nichts zu senden: dann auch keine Schleife über die leere Liste
+        // Almost always there is nothing to send: then no loop over the empty list either
         if (fire.isEmpty()) return;
         for (Shortcut shortcut : fire) send(connection, shortcut);
     }
 
-    /** Die Frage an die Tastatur, einmal angelegt */
+    /** The question to the keyboard, created once */
     private static final java.util.function.IntPredicate IS_DOWN = ShortcutHandler::isDown;
 
-    /** Ein Durchgang: die neuen Drücke erkennen und entscheiden, was jetzt gesendet wird. Mit Uhr und Tastenstand als Parameter, damit sich das ohne Warten prüfen lässt */
+    /** One pass: detect the new presses and decide what is sent now. With clock and key state as parameters, so that this can be tested without waiting */
     static List<Shortcut> step(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire, long now) {
         return schedule(due(list, isDown, canFire), canFire, now);
     }
 
     /**
-     * Wann was gesendet wird.
+     * When what is sent.
      *
-     * Höchstens eine Sendung je Durchgang, und danach {@link #GAP_MILLIS} Pause. Ein Druck in der Pause geht nicht verloren, er
-     * wartet und geht beim ersten Durchgang nach der Pause hinaus - es sei denn, es ist derselbe Druck wie der eben gesendete (ein
-     * Doppeltipper) oder dieselbe Taste wartet schon: Dann zählt er nicht noch einmal. Ist kein Druck mehr erlaubt (ein Fenster ging
-     * auf), verfällt, was wartete: Ein Befehl, der erst im Chat erscheint, ist nicht der, den man meinte.
+     * At most one send per pass, and after it a pause of {@link #GAP_MILLIS}. A press during the pause is not lost, it
+     * waits and goes out on the first pass after the pause - unless it is the same press as the one just sent (a
+     * double tapper) or the same key is already waiting: then it does not count again. If no press is allowed any more (a window
+     * opened), whatever was waiting expires: a command that only appears in chat later is not the one that was meant.
      */
     static List<Shortcut> schedule(List<Shortcut> pressed, boolean canFire, long now) {
         if (!canFire) {
             queued.clear();
             return List.of();
         }
-        // Ohne neuen Druck (der Regelfall, je Bild) gibt es hier nichts durchzugehen
+        // Without a new press (the normal case, per frame) there is nothing to go through here
         if (!pressed.isEmpty()) {
             for (Shortcut press : pressed) {
                 if (press.key == lastSentKey && now - lastSent < GAP_MILLIS) continue;
@@ -273,7 +273,7 @@ public final class ShortcutHandler {
         return List.of(next);
     }
 
-    /** Alles vergessen, was von früher übrig ist - für Prüfungen */
+    /** Forget everything left over from earlier - for checks */
     static void reset() {
         wasDown.clear();
         nowDown.clear();
@@ -284,15 +284,15 @@ public final class ShortcutHandler {
     }
 
     /**
-     * Welche Einträge diesen Tick abgeschickt werden.
+     * Which entries are sent off this tick.
      *
-     * Ein Eintrag ist fällig, wenn seine Taste jetzt unten ist, im Tick davor nicht war und
-     * gesendet werden darf. Der Stand der Tasten wird in jedem Fall weitergeführt - auch wenn ein
-     * Fenster offen ist -, damit eine noch gehaltene Taste beim Schließen nicht als neuer Druck
-     * zählt. Je Taste kommt höchstens ein Eintrag in Frage: der erste angeschaltete.
+     * An entry is due if its key is down now, was not in the tick before and
+     * sending is allowed. The state of the keys is carried forward in any case - even if a
+     * window is open - so that a key that is still held does not count as a new press on
+     * closing. Per key at most one entry comes into question: the first enabled one.
      */
     static List<Shortcut> due(List<Shortcut> list, java.util.function.IntPredicate isDown, boolean canFire) {
-        // Eine Liste entsteht erst mit dem ersten neuen Druck - in fast jedem Durchgang also keine
+        // A list only comes into being with the first new press - so in almost every pass none
         List<Shortcut> out = null;
         IntOpenHashSet now = nowDown;
         now.clear();
@@ -308,7 +308,7 @@ public final class ShortcutHandler {
                 out.add(shortcut);
             }
         }
-        // Erst jetzt gilt der neue Stand - bricht die Abfrage mittendrin ab, bleibt der alte, wie zuvor
+        // Only now the new state applies - if the query breaks off midway, the old one stays, as before
         nowDown = wasDown;
         wasDown = now;
         return out == null ? List.of() : out;
@@ -321,17 +321,17 @@ public final class ShortcutHandler {
         else connection.sendChat(text);
     }
 
-    /** Ist die Taste jetzt unten? Auch für die Hotspot-Taste */
+    /** Is the key down now? Also for the hotspot key */
     public static boolean isDown(int key) {
-        // Eine Maustaste: Stand aus dem Mixin (die Tastatur-Abfrage des Spiels kennt sie nicht)
+        // A mouse button: state from the mixin (the game's keyboard query does not know it)
         if (isMouseCode(key)) return MouseButtonState.isDown(key - MOUSE_BASE);
-        // 26.3: InputConstants.isKeyDown(int), direkt. Über Method.invoke wurde bei jeder Frage die Taste verpackt und ein
-        // Parameterfeld angelegt - und gefragt wird je Bild, je Eintrag. Es ist dieselbe Methode, die das Nachschauen fand
+        // 26.3: InputConstants.isKeyDown(int), directly. Via Method.invoke the key was boxed and a
+        // parameter array created on every query - and it is queried per frame, per entry. It is the same method that the lookup found
         if (!directMissing) {
             try {
                 return InputConstants.isKeyDown(key);
             } catch (LinkageError e) {
-                // Die Methode fehlt in diesem Spiel: ab jetzt der alte Weg über das Nachschauen
+                // The method is missing in this game: from now on the old way via the lookup
                 directMissing = true;
             } catch (RuntimeException e) {
                 if (!warnedKeys) {

@@ -19,20 +19,20 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Warnt, wenn beim Tauchen die Luft knapp wird - bevor man zu ertrinken anfängt.
+ * Warns when air is running low while diving - before one starts to drown.
  *
- * <p>Nachgebaut aus Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/alerts/OutOfAirAlert.kt}): Einmal in
- * der Sekunde wird nachgesehen, wie viel Luft der Spieler noch hat. Fällt sie auf 15 Prozent oder darunter,
- * kommt die Meldung - einmal. Erst wenn die Luft wieder über die Schwelle gestiegen ist, kann sie noch einmal
- * kommen. Wie bei Feesh gilt das nur in den beiden Gebieten, in denen man unter Wasser angelt: im Moonglade
- * Marsh und im Torrhus Canyon.
+ * <p>Recreated from Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/alerts/OutOfAirAlert.kt}): once a
+ * second it is checked how much air the player still has. If it drops to 15 percent or below,
+ * the alert comes - once. Only when the air has risen above the threshold again can it come
+ * once more. As in Feesh this applies only in the two areas where one fishes under water: in the Moonglade
+ * Marsh and in the Torrhus Canyon.
  *
- * <p>15 Prozent von 300 sind 45 Spielschritte, gut zwei Sekunden. Weil nur einmal in der Sekunde nachgesehen
- * wird, bleiben davon ein bis zwei - knapp, aber das ist Feeshs Wert, und er ist auf Absicht fest.
+ * <p>15 percent of 300 are 45 game ticks, a good two seconds. Because the check happens only once a second,
+ * one to two of them remain - tight, but that is Feesh's value, and it is deliberately fixed.
  */
 public final class OutOfAirAlert {
 
-    /** Ab so wenig Luft wird gewarnt - Feeshs Wert, fest */
+    /** The warning comes from this little air - Feesh's value, fixed */
     static final double THRESHOLD_PERCENT = 15.0;
     private static final int CHECK_TICKS = 20;
     private static final long BANNER_MILLIS = 2500L;
@@ -52,14 +52,14 @@ public final class OutOfAirAlert {
         return ModConfig.INSTANCE.fishing.air;
     }
 
-    /** Gilt die Warnung in diesem Gebiet? Nur dort, wo man unter Wasser angelt */
+    /** Does the warning apply in this area? Only where one fishes under water */
     static boolean applies(String map) {
         return ModConstants.MAP_MOONGLADE_MARSH.equals(map) || ModConstants.MAP_TORRHUS_CANYON.equals(map);
     }
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.outOfAir()) return;
-        // Eine neue Welt vergisst, dass schon gewarnt wurde
+        // A new world forgets that a warning was already given
         if (client.level != lastLevel) {
             lastLevel = client.level;
             alerted = false;
@@ -73,10 +73,10 @@ public final class OutOfAirAlert {
     }
 
     /**
-     * Muss jetzt gewarnt werden? Merkt sich dabei, dass gewarnt wurde.
+     * Does a warning have to be given now? Remembers in the process that one was given.
      *
-     * @param air    die Luft, die noch da ist (in Spielschritten)
-     * @param maxAir der volle Vorrat
+     * @param air    the air that is still there (in game ticks)
+     * @param maxAir the full supply
      */
     static boolean evaluate(int air, int maxAir) {
         if (maxAir <= 0) return false;
@@ -90,21 +90,21 @@ public final class OutOfAirAlert {
         return true;
     }
 
-    /** Für die Probe: das Gedächtnis löschen */
+    /** For the test: clear the memory */
     static void resetForTest() {
         alerted = false;
         ticks = 0;
         lastLevel = null;
     }
 
-    // ---- Die Meldung ----
+    // ---- The alert ----
 
     private static void fire(Minecraft client) {
         OutOfAirCategory c = cfg();
         if (c.banner) {
             BannerDesign look = ModConfig.INSTANCE.chat.banner.designOrDefault(c.bannerDesign);
-            // Feesh zeigt den Titel nicht fett: das "§r" setzt die Fettschrift des Designs zurück, die Farbe
-            // (rot, vom Banner) bleibt
+            // Feesh does not show the title in bold: the "§r" resets the bold type of the design, the color
+            // (red, from the banner) stays
             String headline = look.background == BannerDesign.Background.TITLE ? "§rOut of air soon!" : "Out of air soon!";
             DropBanner.show(look, "", headline, "", "", 0xFF5555, ItemStack.EMPTY, 0d);
         }
@@ -118,7 +118,7 @@ public final class OutOfAirAlert {
         ShokiMod.LOGGER.info("[OutOfAir] warned");
     }
 
-    /** Der Ton: die gewählte Datei, sonst der Ertrink-Ton wie bei Feesh */
+    /** The sound: the chosen file, otherwise the drowning sound as in Feesh */
     private static void sound(Minecraft client) {
         OutOfAirCategory c = cfg();
         if (!c.sound) return;
@@ -130,7 +130,7 @@ public final class OutOfAirAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.PLAYER_HURT_DROWN, AlertVolume.factor(), 1.0f);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorführen, auch wenn die Warnung aus ist */
+    /** The button in the settings: demonstrate once, even if the warning is off */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client != null) fire(client);

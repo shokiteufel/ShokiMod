@@ -45,40 +45,40 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Seltene Funde aus dem Chat: Stufen-Alarm und Teilen in Party oder Gilde.
+ * Rare finds from the chat: tier alert and sharing to party or guild.
  *
- * Hypixel meldet jeden seltenen Fund als "RARE DROP!"-Zeile, gefangene Shards als
- * "CHARM!". Daraus wird der Fund gelesen, sein Wert im Basar oder Auktionshaus
- * nachgeschlagen, und dann greift die höchste Stufe, deren Schwelle er erreicht -
- * mit ihrer eigenen Reaktion. Wer 50M findet, bekommt den 50M-Alarm und nicht
- * zusätzlich die beiden darunter.
+ * Hypixel reports every rare find as a "RARE DROP!" line, caught shards as
+ * "CHARM!". The find is read from it, its value looked up in the Bazaar or Auction House,
+ * and then the highest tier whose threshold it reaches takes effect -
+ * with its own reaction. Whoever finds 50M gets the 50M alert and not
+ * additionally the two below it.
  *
- * Das Teilen schickt eine Meldung nach eigener Vorlage in die Party und auf Wunsch
- * in die Gilde, ab einer eigenen Schwelle. Kommt sie als "Party > ..." zurück,
- * wird sie nicht noch einmal gelesen - sonst teilte die Mod ihre eigene Meldung.
+ * Sharing sends a message following one's own template to the party and on request
+ * to the guild, from an own threshold on. If it comes back as "Party > ...",
+ * it is not read again - otherwise the mod would share its own message.
  *
- * Jede Entscheidung wird festgehalten - im Log und in einem kurzen Gedächtnis,
- * das der Diagnoseknopf in eine Datei schreibt. Der Tester sieht das Spiel, nicht
- * den Code; die Datei sagt ihm, was die Mod gesehen und warum sie geschwiegen hat.
+ * Every decision is recorded - in the log and in a short memory
+ * that the diagnostics button writes to a file. The tester sees the game, not
+ * the code; the file tells him what the mod saw and why it stayed silent.
  *
- * Nachbau von Skysofts Rare Drop Titles und Rare Loot Sharing (LGPL-3.0,
- * Akinsoft), mit drei Stufen statt einer.
+ * Rebuild of Skysoft's Rare Drop Titles and Rare Loot Sharing (LGPL-3.0,
+ * Akinsoft), with three tiers instead of one.
  */
 public final class RareLootHandler {
 
     private static final long TOAST_MILLIS = 5000L;
-    /** So lange nach "LOOT SHARE You received ..." gilt der nächste Fund als geteilt */
+    /** For this long after "LOOT SHARE You received ..." the next find counts as shared */
     private static final long LOOTSHARE_WINDOW_MILLIS = 2000L;
-    /** So viele Entscheidungen bleiben für den Bericht im Gedächtnis */
+    /** This many decisions stay in memory for the report */
     private static final int REMEMBERED_EVENTS = 40;
     private static final String DIAGNOSTICS_FILE = "shokimod-diagnostics.txt";
 
-    /** Die Vorlage, wenn das Feld leer ist - Skysofts Wortlaut */
+    /** The template if the field is empty - Skysoft's wording */
     public static final String DEFAULT_SHARE_TEMPLATE = "{prefix} {item} {mf} {value}";
 
-    /** Je Stufe eine Farbe, damit man schon am Banner sieht, welche es war */
+    /** One colour per tier, so that one can already see from the banner which one it was */
     private static final int[] TIER_COLOURS = {0x55FF55, 0xFFD700, 0xFF55FF, 0x55FFFF};
-    /** Hypixel schreibt Farbnamen im Chat hellviolett - der Alarm bleibt dabei */
+    /** Hypixel writes dye names in chat in light purple - the alert stays with that */
     private static final int DYE_COLOUR = 0xFF55FF;
 
     private static final Pattern LOOTSHARE_RECEIPT = Pattern.compile(
@@ -86,16 +86,16 @@ public final class RareLootHandler {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MULTI_SPACE = Pattern.compile("\\s{2,}");
 
-    /** Zeilen anderer Spieler und eigene geteilte Meldungen */
+    /** Lines of other players and one's own shared messages */
     private static final String[] SKIPPED_PREFIXES = {"Party >", "Guild >", "Co-op >", "From ", "To "};
 
     /**
-     * Solange läuft ein angefangenes Beutebündel aus dem Nucleus. Alle Zeilen fallen in
-     * derselben Sekunde; die Frist ist nur das Netz für den Fall, dass die Schlusszeile
-     * ausbleibt - sonst würde die nächste Chatzeile Stunden später noch als Fund gelten.
+     * This is how long a started loot bundle from the Nucleus stays open. All lines arrive in
+     * the same second; the deadline is only the safety net in case the closing line
+     * is missing - otherwise the next chat line hours later would still count as a find.
      */
     private static final long BUNDLE_WINDOW_MILLIS = 10_000L;
-    /** Und so viele Zeilen höchstens, falls Hypixel die Schlusszeile einmal ändert */
+    /** And at most this many lines, in case Hypixel ever changes the closing line */
     private static final int BUNDLE_MAX_LINES = 40;
     private static long bundleUntil = 0L;
     private static int bundleLines = 0;
@@ -105,67 +105,67 @@ public final class RareLootHandler {
     private static final Deque<String> events = new ArrayDeque<>();
     private static long lastLootShareAt = 0L;
     /**
-     * Was gerade schon gemeldet wurde, samt Zeitpunkt.
+     * What has just been reported already, with its time.
      *
-     * Ein Fund aus dem Chat landet kurz darauf auch im Inventar. Ohne dieses
-     * Gedächtnis käme derselbe Hyperion zweimal: einmal von der Zeile, einmal vom
-     * Nachzählen.
+     * A find from the chat shortly afterwards also lands in the inventory. Without this
+     * memory the same Hyperion would come twice: once from the line, once from the
+     * recount.
      */
     private static final Map<String, Long> announced = new HashMap<>();
     private static final long DOUBLE_WINDOW_MILLIS = 20_000L;
     /**
-     * Der umgekehrte Fall: Mob-Beute kommt zuerst ins Inventar, die Chatzeile folgt ein bis zwei Sekunden später. So lange nach dem Alarm des Inventarwegs alarmiert die Chatzeile
-     * desselben Funds nicht noch einmal (siehe {@link InventoryAlerts}; Meldung des Users 5.12.: "2x Loot nachricht und danach dann Doubled").
+     * The reverse case: mob loot comes into the inventory first, the chat line follows one to two seconds later. For this long after the alert of the inventory path the chat line
+     * of the same find does not alert again (see {@link InventoryAlerts}; user's report 5.12.: "2x loot message and then after that Doubled").
      */
     private static final long INVENTORY_FIRST_WINDOW_MILLIS = 10_000L;
     private static final InventoryAlerts<BannerRef> inventoryAlerts = new InventoryAlerts<>(INVENTORY_FIRST_WINDOW_MILLIS);
 
     /**
-     * Was schon in einen Chat gegangen ist, getrennt nach dem Weg, auf dem der Fund kam.
+     * What has already gone into a chat, separated by the path on which the find came.
      *
-     * Ein Fund kommt oft zweimal: als Chatzeile und kurz darauf als Zugang im Inventar. Geteilt wird auf beiden Wegen - damit er nicht zweimal
-     * in der Party steht, merkt sich jeder Weg seine Meldungen, und der andere übergeht, was dort schon steht.
+     * A find often comes twice: as a chat line and shortly afterwards as an addition in the inventory. Sharing happens on both paths - so that it does not stand
+     * twice in the party, each path remembers its messages, and the other one skips what already stands there.
      */
     private static final Map<String, Long> sharedFromChat = new HashMap<>();
     private static final Map<String, Long> sharedFromInventory = new HashMap<>();
-    /** Farben, die der Inventarweg schon als gewöhnlichen Fund gemeldet hat - damit die Farbzeile danach nicht noch einmal meldet */
+    /** Dyes that the inventory path has already reported as an ordinary find - so that the dye line afterwards does not report again */
     private static final Map<String, Long> dyeFromInventory = new HashMap<>();
-    /** Farben, die die Ankündigung ("WOW!"/"SUPER WOW!") schon behandelt hat - die Beleg-Zeile "LOOT SHARE! <Farbe>" meldet sie nicht noch einmal */
+    /** Dyes that the announcement ("WOW!"/"SUPER WOW!") has already handled - the proof line "LOOT SHARE! <dye>" does not report them again */
     private static final Map<String, Long> dyeFromLine = new HashMap<>();
 
     /**
-     * Zwischen zwei Zeilen an den Chat liegt mindestens diese Pause.
+     * Between two lines to the chat there is at least this pause.
      *
-     * Ein Beutebündel oder ein Sack bringt mehrere wertvolle Funde im selben Tick. Als /pc hintereinander abgeschickt, bremst Hypixel die
-     * Zeilen (oder schluckt sie). Die erste geht sofort, die weiteren warten im Ausgang.
+     * A loot bundle or a sack brings several valuable finds in the same tick. Sent as /pc one right after another, Hypixel throttles the
+     * lines (or swallows them). The first goes out immediately, the others wait in the outbox.
      */
     private static final long SEND_GAP_MILLIS = 1500L;
-    /** Mehr als so viele Zeilen warten nicht; was darüber hinausgeht, wird nicht mehr geteilt */
+    /** No more than this many lines wait; what goes beyond that is not shared anymore */
     private static final int OUTBOX_MAX = 10;
     private static final Deque<String> outbox = new ArrayDeque<>();
     private static long lastSentAt = 0L;
 
-    /** Der Banner, den ein Fund ausgelöst hat - damit er sich später ändern kann, wenn "JACKPOT!" oder "WOMP WOMP!" folgt (handle: der Griff auf genau diesen Banner, aus {@link DropBanner#lastShown}) */
+    /** The banner a find has triggered - so that it can change later if "JACKPOT!" or "WOMP WOMP!" follows (handle: the handle to exactly this banner, from {@link DropBanner#lastShown}) */
     private record BannerRef(String name, int amount, double coins, String iconId, Object handle) {
     }
 
-    /** Ein Fund aus dem Chat, der auf sein Ergebnis von "Double or Nothing" wartet: was zum Teilen gebraucht wird, ob das Teilen wartet, und sein Banner (null: keiner) */
+    /** A find from the chat that is waiting for its "Double or Nothing" result: what is needed for sharing, whether sharing is waiting, and its banner (null: none) */
     private record Held(Drop drop, String clean, boolean dye, boolean shareHeld, BannerRef banner) {
     }
 
-    /** Erst der Fund, dann das Ergebnis: So lange steht der Banner unverändert da, gezählt ab SEINEM Beginn (er kann hinter anderen anstehen), bevor er zerbröckelt (die RNG-Animation, Wunsch des Users, 5.12.) */
+    /** First the find, then the result: for this long the banner stands unchanged, counted from ITS start (it may be queued behind others), before it crumbles (the RNG animation, user's wish, 5.12.) */
     private static final long CRUMBLE_AFTER_MILLIS = 1_100L;
-    /** So lange zerbröckelt der Banner; der große Titel beginnt, wenn die Kacheln fast weg sind */
+    /** For this long the banner crumbles; the large title begins when the tiles are almost gone */
     private static final long CRUMBLE_MILLIS = 900L;
     private static final long TITLE_DELAY_MILLIS = 600L;
-    /** So lange steht der Titel "DELETED!!" oder "DOUBLED!!!" */
+    /** For this long the title "DELETED!!" or "DOUBLED!!!" is shown */
     private static final long TITLE_MILLIS = 2_000L;
 
-    /** Wie lange ein Fund auf die Zeile "JACKPOT!" oder "WOMP WOMP!" wartet: Sie folgt ihm unmittelbar, ein paar Ticks genügen */
+    /** How long a find waits for the line "JACKPOT!" or "WOMP WOMP!": it follows it immediately, a few ticks are enough */
     private static final long OUTCOME_HOLD_MILLIS = 500L;
-    /** Wie lange ein Ergebnis auf seinen Fund wartet, falls seine Zeile vor der des Fundes kam */
+    /** How long a result waits for its find in case its line came before that of the find */
     private static final long OUTCOME_MEMORY_MILLIS = 2_000L;
-    /** So lange nach einem Ergebnis rechnet die Mod weiter mit weiteren (auch ohne den Helm an der Rüstung zu erkennen) */
+    /** For this long after a result the mod keeps expecting more (even without recognizing the helmet on the armour) */
     private static final long OUTCOME_SESSION_MILLIS = 10 * 60_000L;
     private static final DoubleOrNothing.Queue<Held> outcomes = new DoubleOrNothing.Queue<>(OUTCOME_HOLD_MILLIS, OUTCOME_MEMORY_MILLIS);
     private static long lastOutcomeAt = 0L;
@@ -174,20 +174,20 @@ public final class RareLootHandler {
     }
 
     public static void register() {
-        // Die Listen sollen dastehen, bevor der erste Fund fällt. Ist alles aus,
-        // wird hier nichts angestoßen und nichts geholt
+        // The lists should be there before the first find drops. If everything is off,
+        // nothing is triggered and nothing fetched here
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || !GameState.Server.isSkyblock()) return;
             if (!active()) return;
             ItemValue.prefetch();
         });
-        // Der zweite Weg zum Fund: was ohne Chatzeile im Inventar landet
+        // The second way to the find: what lands in the inventory without a chat line
         com.shokiteufel.shokimod.scanner.ItemChanges.listen(RareLootHandler::onInventoryGains);
-        // Der Ausgang der geteilten Zeilen: eine je Pause
+        // The outbox of the shared lines: one per pause
         ClientTickEvents.END_CLIENT_TICK.register(RareLootHandler::drainOutbox);
-        // Funde, die vergeblich auf das Ergebnis von "Double or Nothing" gewartet haben, gehen unverändert weiter
+        // Finds that have waited in vain for the "Double or Nothing" result continue unchanged
         ClientTickEvents.END_CLIENT_TICK.register(client -> tickOutcomes());
-        // Die Töne, die nacheinander laufen sollen (Einstellung "Several sounds")
+        // The sounds that are to play one after another (setting "Several sounds")
         ClientTickEvents.END_CLIENT_TICK.register(client -> RareLootSounds.tick());
     }
 
@@ -195,13 +195,13 @@ public final class RareLootHandler {
         return ModConfig.INSTANCE.chat.rareLoot;
     }
 
-    /** Alarm oder Teilen eingeschaltet? */
+    /** Alert or sharing switched on? */
     public static boolean active() {
         RareLootCategory cfg = cfg();
         return cfg.enabled || cfg.shareEnabled;
     }
 
-    /** Nach einem Weltwechsel gilt kein Lootshare-Beleg mehr */
+    /** After a world change no lootshare proof applies anymore */
     public static void reset() {
         lastLootShareAt = 0L;
         bundleUntil = 0L;
@@ -212,7 +212,7 @@ public final class RareLootHandler {
         sharedFromInventory.clear();
         dyeFromInventory.clear();
         dyeFromLine.clear();
-        // Eine Zeile, die auf einen anderen Server wartet, gehört dort nicht mehr hin
+        // A line that is waiting for another server no longer belongs there
         outbox.clear();
         outcomes.clear();
         lastOutcomeAt = 0L;
@@ -220,21 +220,21 @@ public final class RareLootHandler {
     }
 
     /**
-     * Zugänge aus dem Inventar - Funde, zu denen Hypixel nichts gesagt hat.
+     * Additions from the inventory - finds about which Hypixel said nothing.
      *
-     * Bewertet wird genau wie eine Chatzeile: dieselben Stufen, dieselben Schwellen.
-     * Was unter der niedrigsten Stufe liegt, löst nichts aus - und das ist der
-     * Normalfall, denn hier kommt auch jeder Kieselstein vorbei.
+     * They are valued exactly like a chat line: the same tiers, the same thresholds.
+     * What lies below the lowest tier triggers nothing - and that is the
+     * normal case, because every pebble comes through here too.
      *
-     * Geteilt wird von hier aus seit 2.0.16 auch - wenn "Share inventory finds" an ist, mit
-     * denselben Kanälen, Schwellen und Vorlagen wie ein Fund aus dem Chat. Bis 2.0.15 blieb
-     * es beim Banner: Hypixel sagt zu manchen Funden gar nichts im Stil von "RARE DROP!"
-     * (eine "VERY RARE CROP!"-Zeile etwa liest der Parser nicht), und gerade die gingen
-     * mit ihrem Wert an der Party vorbei, obwohl Kasten und Alarm sie zählten.
+     * Since 2.0.16 sharing happens from here too - if "Share inventory finds" is on, with
+     * the same channels, thresholds and templates as a find from the chat. Up to 2.0.15 it
+     * stayed at the banner: Hypixel says nothing at all in the style of "RARE DROP!" for some finds
+     * (the parser does not read a "VERY RARE CROP!" line, for instance), and precisely those went
+     * past the party with their value, although the box and the alert counted them.
      */
     public static void onInventoryGains(Map<String, Integer> gains) {
         RareLootCategory cfg = cfg();
-        // Alarm und Teilen sind zwei Gründe, hinzusehen; es genügt einer
+        // Alert and sharing are two reasons to look; one is enough
         boolean sharing = cfg.shareEnabled && cfg.shareInventory;
         if (!cfg.watchInventory || (!cfg.enabled && !sharing)) return;
         if (!GameState.Server.isSkyblock()) return;
@@ -244,21 +244,21 @@ public final class RareLootHandler {
             String itemId = entry.getKey();
             int amount = entry.getValue() == null ? 0 : entry.getValue();
             if (itemId == null || amount <= 0) continue;
-            // Essence ist eine Währung, kein Fund: Sie wächst beim Minen stetig weiter,
-            // und ein Ruf "seltener Fund" wäre beim nächsten Knochenblock schon wieder
-            // fällig. Kasten und Schacht-Bilanz zählen sie trotzdem
+            // Essence is a currency, not a find: it keeps growing steadily while mining,
+            // and a "rare find" call would be due again at the very next bone block.
+            // The box and the shaft balance count it anyway
             if (itemId.startsWith("ESSENCE_")) continue;
             if (recentlyAnnounced(itemId, now)) continue;
 
             List<String> candidates = SkyBlockItems.priceCandidates(itemId);
-            // Wartet derselbe Fund im Chat mit dem Teilen noch auf sein Ergebnis von "Double or Nothing", überlässt ihm der Inventarweg das Teilen (sonst ginge es doppelt oder für einen gelöschten Fund)
+            // If the same find in the chat is still waiting with sharing for its "Double or Nothing" result, the inventory path leaves the sharing to it (otherwise it would go out twice or for a deleted find)
             if (outcomes.holds(h -> h.shareHeld() && overlaps(candidatesFor(h.drop()), candidates))) {
                 note("inventory " + itemId + " x" + amount + ": the chat line holds the share for Double or Nothing, left to it");
                 continue;
             }
-            // Eine Farbe meldet ihre Chatzeile ("WOW! ... found a ... Dye!"). Hat die Farbe Alarm und Teilen schon
-            // ganz übernommen, bleibt dem Inventarweg nichts zu tun: sonst käme dieselbe Farbe, wenn der Zugang
-            // vor der Zeile eintrifft, ein zweites Mal als gewöhnlicher Fund
+            // A dye is reported by its chat line ("WOW! ... found a ... Dye!"). If the dye has already
+            // taken over alert and sharing completely, nothing is left for the inventory path to do: otherwise the same dye, if the addition
+            // arrives before the line, would come a second time as an ordinary find
             if (isDyeItem(candidates)) {
                 DyeRoute route = dyeRoute(cfg, true);
                 if (!route.tierAlert() && !route.ordinaryShare()) {
@@ -271,7 +271,7 @@ public final class RareLootHandler {
         }
     }
 
-    /** Der eigene Preis einer Ware, wenn einer eingetragen ist */
+    /** The own price of an item, if one is entered */
     private static Value ownPrice(List<String> candidates, int amount) {
         for (int i = 0; i < candidates.size(); i++) {
             String itemId = candidates.get(i);
@@ -283,7 +283,7 @@ public final class RareLootHandler {
         return null;
     }
 
-    /** Der Name, wie ihn Hypixels Liste schreibt - sonst aus der Kennung gebildet */
+    /** The name as Hypixel's list writes it - otherwise formed from the ID */
     private static String readableName(String itemId) {
         String name = ItemNames.displayName(itemId);
         return name == null || name.isBlank() ? SkyBlockItems.readableName(itemId) : name;
@@ -294,7 +294,7 @@ public final class RareLootHandler {
         return at != null && now - at <= DOUBLE_WINDOW_MILLIS;
     }
 
-    /** Merkt sich einen gemeldeten Fund unter allen Schreibweisen, die zu ihm gehören */
+    /** Remembers a reported find under all spellings that belong to it */
     private static void rememberAnnounced(List<String> candidates, long now) {
         if (announced.size() > 200) announced.clear();
         for (int i = 0; i < candidates.size(); i++) {
@@ -303,7 +303,7 @@ public final class RareLootHandler {
     }
 
     /**
-     * @param plain die Chatzeile ohne Farbcodes
+     * @param plain the chat line without colour codes
      */
     public static void onChatMessage(String plain) {
         if (plain == null || !active()) return;
@@ -312,29 +312,29 @@ public final class RareLootHandler {
         String clean = plain.trim();
         long now = System.currentTimeMillis();
 
-        // Fremde Zeilen fliegen zuerst raus, noch vor der Bündel-Erkennung.
+        // Foreign lines are thrown out first, even before the bundle detection.
         //
-        // Vorher stand diese Prüfung weiter unten - eine Zeile im Gildenchat mit dem
-        // Wortlaut einer Bündel-Überschrift hätte also ein Bündel eröffnet, und
-        // was danach im Chat stand, wäre als eigener Fund gewertet worden. Solange es
-        // nur um das Nucleus ging, war die Überschrift zu lang zum Nachtippen; die
-        // Leichen melden sich kürzer, und damit ist es zu einfach geworden
+        // Previously this check stood further down - a line in guild chat with the
+        // wording of a bundle heading would thus have opened a bundle, and
+        // what stood in the chat afterwards would have been rated as one's own find. As long as
+        // it was only about the Nucleus, the heading was too long to retype; the
+        // corpses report more briefly, and with that it became too easy
         for (String prefix : SKIPPED_PREFIXES) {
             if (clean.startsWith(prefix)) return;
         }
 
-        // Double or Nothing: "JACKPOT! You just DOUBLED a X!" / "WOMP WOMP! You just DELETED a X!". Die Zeile ist kein Fund; sie entscheidet über den Fund, der gerade gemeldet wurde
+        // Double or Nothing: "JACKPOT! You just DOUBLED a X!" / "WOMP WOMP! You just DELETED a X!". The line is not a find; it decides about the find that was just reported
         DoubleOrNothing.Outcome outcome = DoubleOrNothing.parse(clean);
         if (outcome != null) {
             onOutcome(outcome, now);
             return;
         }
 
-        // Farben kommen vor dem Bündel dran.
+        // Dyes come before the bundle.
         //
-        // Sonst verschwände eine Farbmeldung, die während eines offenen Bündels
-        // eintrifft, in dessen Zeilenzähler - und dort würde sie als Beutezeile
-        // gelesen, was sie nicht ist
+        // Otherwise a dye message arriving during an open bundle would disappear into
+        // its line counter - and there it would be read as a loot line,
+        // which it is not
         RareLootParser.DyeFind farbe = RareLootParser.parseDye(clean);
         if (farbe != null) {
             if (!cfg().dyeDrops) {
@@ -342,20 +342,20 @@ public final class RareLootHandler {
             } else if (!eigeneFarbe(farbe.player()) && !cfg().dyeDropsFromOthers) {
                 note("dye by " + farbe.player() + ": not me, and other players' dyes are off");
             } else if (farbe.shared() && anyRecent(dyeFromLine, candidatesFor(farbe.drop()), now)) {
-                // Kam die Beleg-Zeile vor der Ankündigung, hat sie die Farbe schon gemeldet
+                // If the proof line came before the announcement, it has already reported the dye
                 note("dye \"" + clean + "\": the lootshare line already dealt with it");
             } else {
-                // Gemerkt, damit die Beleg-Zeile "LOOT SHARE! <Farbe>" gleich danach nicht noch einmal meldet
+                // Remembered, so that the proof line "LOOT SHARE! <dye>" right afterwards does not report again
                 remember(dyeFromLine, candidatesFor(farbe.drop()), now);
                 dispatch(farbe.drop(), clean, now, true);
             }
             return;
         }
 
-        // "LOOT SHARE! Iceberg Dye": Dem Finder war die Farbe nicht genug, er hat sie geteilt - und diese Zeile bekommt nur, wer sie
-        // wirklich erhalten hat. Die Ankündigung davor ("SUPER WOW! ... lootshared an Iceberg Dye!") geht an den ganzen Server und
-        // wird bei fremden Findern gern übergangen (Schalter "Dyes from other players" aus) - die eigene Farbe darf deshalb nicht
-        // verloren gehen
+        // "LOOT SHARE! Iceberg Dye": the dye was not enough for the finder, he shared it - and this line only goes to whoever
+        // really received it. The announcement before it ("SUPER WOW! ... lootshared an Iceberg Dye!") goes to the whole server and
+        // is readily skipped for other finders (switch "Dyes from other players" off) - one's own dye therefore must not
+        // get lost
         Drop erhalten = RareLootParser.parseDyeShare(clean);
         if (erhalten != null) {
             lastLootShareAt = now;
@@ -371,18 +371,18 @@ public final class RareLootHandler {
             return;
         }
 
-        // Eine WOW-Zeile, die nicht passt, wird vermerkt.
+        // A WOW line that does not match is noted.
         //
-        // Ohne diesen Vermerk ginge ein Farbfund, den das Muster nicht kennt, völlig
-        // spurlos vorbei - in der Diagnose stünde nichts, und man könnte nur raten.
-        // So steht die Zeile da, und beim nächsten Mal ist klar, woran es lag
+        // Without this note a dye find that the pattern does not know would pass by completely
+        // without a trace - the diagnostics would show nothing, and one could only guess.
+        // This way the line is there, and next time it is clear what the cause was
         if (clean.regionMatches(true, 0, "WOW!", 0, 4) || clean.regionMatches(true, 0, "SUPER WOW!", 0, 10)) {
             note("unmatched WOW line: \"" + clean + "\"");
         }
 
-        // Das Beutebündel aus dem Crystal Nucleus meldet seine Funde nicht einzeln,
-        // sondern als Liste unter einer Überschrift. Diese Zeilen tragen keines der
-        // Kennzeichen ("RARE DROP!", "You dug out"), auf die der Parser sonst hört.
+        // The loot bundle from the Crystal Nucleus does not report its finds individually
+        // but as a list under a heading. These lines carry none of the
+        // markers ("RARE DROP!", "You dug out") that the parser otherwise listens for.
         if (RareLootParser.isBundleStart(clean)) {
             bundleUntil = now + BUNDLE_WINDOW_MILLIS;
             bundleLines = 0;
@@ -400,8 +400,8 @@ public final class RareLootHandler {
                     evaluate(bundled, clean, now);
                     return;
                 }
-                // Überschrift oder Leerzeile: das Bündel läuft weiter, die Zeile ist
-                // aber auch für die übrigen Regeln keine - hier ist Schluss
+                // Heading or blank line: the bundle goes on, but the line is
+                // none for the other rules either - this is the end
                 return;
             }
         }
@@ -411,8 +411,8 @@ public final class RareLootHandler {
         }
         if (LOOTSHARE_RECEIPT.matcher(clean).matches()) {
             lastLootShareAt = now;
-            // Sonst nur ein Vermerk für den folgenden Fund. Bei Shards aber ist diese Zeile
-            // die einzige Meldung - dann zählt sie selbst als Fund und läuft weiter
+            // Otherwise only a note for the following find. With shards, however, this line
+            // is the only message - then it counts as a find itself and continues
             if (RareLootParser.parse(clean) == null) return;
         }
 
@@ -422,8 +422,8 @@ public final class RareLootHandler {
     }
 
     /**
-     * Ein Pet ohne Seltenheit in der Zeile: Die Kennungen aller Stufen stehen zur Wahl, und die erste mit Preis wäre geraten (ein Common Slug wurde als
-     * Epic für 2,5m gemeldet). Dann gilt nur die niedrigste Stufe; das Pet im Inventar, aus dem auch der Profit Tracker liest, nennt die wahre.
+     * A pet without a rarity in the line: the IDs of all tiers are candidates, and the first with a price would be a guess (a Common Slug was reported as
+     * Epic for 2.5m). Then only the lowest tier applies; the pet in the inventory, from which the profit tracker also reads, names the true one.
      */
     static Drop withoutGuessing(String clean, Drop drop) {
         if (!clean.startsWith("PET DROP!") || drop.itemIdCandidates().size() <= 1) return drop;
@@ -433,9 +433,9 @@ public final class RareLootHandler {
     // ------------------------------------------------------------------ Double or Nothing
 
     /**
-     * Ein Fund aus dem Chat. Der Banner (Alarm) kommt sofort, wie immer. Folgt eine Zeile von "Double or Nothing" - "JACKPOT! You just DOUBLED ..." oder "WOMP WOMP! You just DELETED ..." -, wechselt
-     * er kurz danach: Er zerbröckelt, und mitten auf dem Bildschirm steht groß "DELETED!!" in Rot oder "DOUBLED!!!" in Grün, ohne Kasten (Wunsch des Users, 5.12.: "wie eine RNG-Animation").
-     * Zurückgehalten wird nur das Teilen in Party und Gilde, und nur wenn ein Ergebnis zu erwarten ist (Helm an, oder es kam eben eines): Eine gesendete Zeile lässt sich nicht zurückholen.
+     * A find from the chat. The banner (alert) comes immediately, as always. If a "Double or Nothing" line follows - "JACKPOT! You just DOUBLED ..." or "WOMP WOMP! You just DELETED ..." -, it
+     * changes shortly afterwards: it crumbles, and in the middle of the screen stands large "DELETED!!" in red or "DOUBLED!!!" in green, without a box (user's wish, 5.12.: "like an RNG animation").
+     * Only the sharing to party and guild is held back, and only if a result is to be expected (helmet on, or one came just now): a sent line cannot be taken back.
      */
     private static void dispatch(Drop drop, String clean, long now, boolean dye) {
         String reason = expecting(now);
@@ -446,12 +446,12 @@ public final class RareLootHandler {
         if (offered.state() == DoubleOrNothing.State.RESOLVED) {
             resolve(held, offered.outcome(), now);
         } else {
-            // Warum (nicht) gewartet wird, steht im Vermerk: Fehlt der Wechsel im Banner, sieht man hier, ob und was der Helm war
+            // Why there is (no) waiting is in the note: if the change in the banner is missing, one sees here whether there was a helmet and what it was
             note("drop \"" + clean + "\" waits for a Double or Nothing line (" + (holdShare ? "share held: " + reason : "share not held: " + headInfo()) + ")");
         }
     }
 
-    /** Ein Ergebnis kommt: Wartet sein Fund, ist er jetzt entschieden; sonst wird es kurz gemerkt, bis der Fund kommt */
+    /** A result comes in: if its find is waiting, it is now decided; otherwise it is briefly remembered until the find comes */
     private static void onOutcome(DoubleOrNothing.Outcome outcome, long now) {
         lastOutcomeAt = now;
         DoubleOrNothing.Resolved<Held> resolved = outcomes.outcome(outcome, now);
@@ -462,7 +462,7 @@ public final class RareLootHandler {
         }
     }
 
-    /** Ein Fund ist entschieden: Sein Banner bekommt das Ergebnis mit (er zerbröckelt, wenn seine Zeit da ist); das Teilen, das gewartet hat, geht nicht (DELETED) oder mit der doppelten Menge (DOUBLED) raus */
+    /** A find is decided: its banner is given the result (it crumbles when its time has come); the sharing that was waiting does not go out (DELETED) or goes out with the doubled amount (DOUBLED) */
     private static void resolve(Held held, DoubleOrNothing.Outcome outcome, long now) {
         Drop drop = held.drop();
         boolean deleted = outcome.kind() == DoubleOrNothing.Kind.DELETED;
@@ -478,9 +478,9 @@ public final class RareLootHandler {
         evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true);
     }
 
-    /** Jeden Tick: Funde, die vergeblich auf ihr Ergebnis gewartet haben, werden (falls das Teilen wartete) unverändert geteilt */
+    /** Every tick: finds that have waited in vain for their result are shared unchanged (if sharing was waiting) */
     private static void tickOutcomes() {
-        // Was der Banner zu seinem Ablauf zu sagen hat (Zerbröckeln, Titel, Verdrängung) - ohne das sieht man im Vermerk nur, dass er "bereit" war
+        // What the banner has to say about its course (crumbling, title, displacement) - without this one only sees in the note that it was "ready"
         for (String e = DropBanner.pollEvent(); e != null; e = DropBanner.pollEvent()) note("banner: " + e);
         if (outcomes.isEmpty()) return;
         long now = System.currentTimeMillis();
@@ -492,8 +492,8 @@ public final class RareLootHandler {
     }
 
     /**
-     * Das Ergebnis an den Banner hängen: Er zerbröckelt {@link #CRUMBLE_AFTER_MILLIS} nach SEINEM Beginn, danach steht groß "DELETED!!" in Rot oder "DOUBLED!!!" in Grün auf dem Bildschirm (mit
-     * dem Fund klein darunter). Der Banner zählt selbst: Er kann hinter anderen anstehen, und der Titel soll nie vor ihm kommen.
+     * Attach the result to the banner: it crumbles {@link #CRUMBLE_AFTER_MILLIS} after ITS start, then "DELETED!!" in red or "DOUBLED!!!" in green stands large on the screen (with
+     * the find small below it). The banner counts itself: it may be queued behind others, and the title should never come before it.
      */
     private static void armBanner(BannerRef banner, DoubleOrNothing.Outcome outcome) {
         boolean deleted = outcome.kind() == DoubleOrNothing.Kind.DELETED;
@@ -508,12 +508,12 @@ public final class RareLootHandler {
         String title = deleted ? DoubleOrNothing.DELETED_TITLE : DoubleOrNothing.DOUBLED_TITLE;
         int rgb = deleted ? DoubleOrNothing.DELETED_RGB : DoubleOrNothing.DOUBLED_RGB;
         boolean armed = DropBanner.armOutcome(banner.handle(), CRUMBLE_AFTER_MILLIS, CRUMBLE_MILLIS, title, subtitle, rgb, TITLE_DELAY_MILLIS, TITLE_MILLIS);
-        // Ist der Banner schon weg, kommt der Titel gleich: Der Fund war einen Alarm wert, und das Ergebnis gehört dazu
+        // If the banner is already gone, the title comes right away: the find was worth an alert, and the result belongs to it
         if (!armed) DropBanner.showTitle(title, subtitle, rgb, 0L, TITLE_MILLIS);
         note("banner for " + banner.name() + ": " + (armed ? "armed, crumbles " + CRUMBLE_AFTER_MILLIS + " ms after it starts" : "already gone or fading, title at once") + ", " + outcome.kind());
     }
 
-    /** Ist ein Ergebnis von "Double or Nothing" zu erwarten? Der Helm ist an (Fähigkeit in der Beschreibung des Kopfstücks) oder es kam in den letzten Minuten eines */
+    /** Is a "Double or Nothing" result to be expected? The helmet is on (ability in the description of the head piece) or one came in the last few minutes */
     private static String expecting(long now) {
         if (lastOutcomeAt > 0L && now - lastOutcomeAt <= OUTCOME_SESSION_MILLIS) return "a result came in the last minutes";
         Minecraft client = Minecraft.getInstance();
@@ -521,12 +521,12 @@ public final class RareLootHandler {
         ItemStack head = client.player.getItemBySlot(EquipmentSlot.HEAD);
         if (head.isEmpty()) return null;
         if (DoubleOrNothing.hasAbility(SkyBlockItems.loreOf(head))) return "helmet ability";
-        // Der Name genügt auch, falls die Beschreibung des Kopfstücks nicht (oder anders) ankommt
+        // The name is enough too, in case the description of the head piece does not arrive (or arrives differently)
         if (DoubleOrNothing.isHelmetName(head.getHoverName().getString())) return "helmet name";
         return null;
     }
 
-    /** Für den Vermerk: was auf dem Kopf liegt, damit man sieht, warum der Helm erkannt wurde oder nicht */
+    /** For the note: what is on the head, so that one can see why the helmet was recognized or not */
     private static String headInfo() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return "no player";
@@ -544,10 +544,10 @@ public final class RareLootHandler {
     }
 
     /**
-     * Hat die Farbe der eigene Spieler gefunden?
+     * Did one's own player find the dye?
      *
-     * Ohne bekannten Namen gilt sie als fremd: Lieber eine eigene Farbe verpassen als
-     * bei jeder fremden losgehen - die Meldung geht an den ganzen Server.
+     * Without a known name it counts as foreign: better to miss one's own dye than to
+     * go off for every foreign one - the message goes to the whole server.
      */
     private static boolean eigeneFarbe(String finder) {
         Minecraft client = Minecraft.getInstance();
@@ -556,11 +556,11 @@ public final class RareLootHandler {
     }
 
     /**
-     * Einen erkannten Fund bewerten und melden.
+     * Value a recognized find and report it.
      *
-     * Steht bewusst für sich: Ein Fund aus dem Nucleus-Bündel soll durch dieselben
-     * Preise, Stufen und Meldungen laufen wie ein einzeln gemeldeter, damit beide nie
-     * auseinanderlaufen können.
+     * Deliberately stands on its own: a find from the Nucleus bundle should run through the same
+     * prices, tiers and messages as an individually reported one, so that the two can never
+     * drift apart.
      */
     private static void evaluate(Drop drop, String clean, long now) {
         evaluate(drop, clean, now, false, false);
@@ -571,25 +571,25 @@ public final class RareLootHandler {
     }
 
     /**
-     * @param dye         ob der Fund eine Farbe ist - die hat ihren eigenen Alarm
-     * @param fromInventory ob der Fund vom Nachzählen kommt statt aus dem Chat
+     * @param dye         whether the find is a dye - it has its own alert
+     * @param fromInventory whether the find comes from the recount instead of from the chat
      */
     private static void evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory) {
         evaluate(drop, clean, now, dye, fromInventory, true, true);
     }
 
     /**
-     * @param alerts ob Banner, Toast, Chatzeile und Ton kommen (false: nur Teilen - der Alarm kam schon, das Ergebnis von "Double or Nothing" ist jetzt da)
-     * @param shares ob in Party und Gilde geteilt werden darf (false: das Teilen wartet auf das Ergebnis)
-     * @return der Banner, der dabei eingeblendet wurde (damit er sich später ändern kann), oder null
+     * @param alerts whether banner, toast, chat line and sound come (false: only share - the alert already came, the "Double or Nothing" result is now there)
+     * @param shares whether sharing to party and guild is allowed (false: sharing is waiting for the result)
+     * @return the banner that was shown in the process (so that it can change later), or null
      */
     private static BannerRef evaluate(Drop drop, String clean, long now, boolean dye, boolean fromInventory, boolean alerts, boolean shares) {
         RareLootCategory cfg = cfg();
         BannerRef banner = null;
         List<String> candidates = candidatesFor(drop);
-        // Ein selbst eingetragener Preis geht vor. Er steht in der Liste unter
-        // /shoki profit, und wer ihn dort setzt, sagt damit, was die Ware ihm wert ist -
-        // dann soll der Alarm nicht den Markt fragen und zu einer anderen Zahl kommen
+        // A self-entered price takes precedence. It is in the list under
+        // /shoki profit, and whoever sets it there says what the item is worth to him -
+        // then the alert should not ask the market and arrive at a different number
         Value value = ownPrice(candidates, drop.amount());
         if (value == null) {
             value = ItemValue.resolve(candidates, drop.amount(), cfg.shardPriceMode, cfg.bazaarPriceMode);
@@ -603,20 +603,20 @@ public final class RareLootHandler {
 
         Minecraft client = Minecraft.getInstance();
 
-        // Eine Farbe - aus ihrer Chatzeile oder als Zugang im Inventar - geht immer zuerst durch die Farben-Regeln.
-        // Was sie übernehmen (Alarm, Teilen), läuft für diese Farbe nie noch einmal als gewöhnlicher Fund
+        // A dye - from its chat line or as an addition in the inventory - always goes through the dye rules first.
+        // What they take over (alert, sharing) never runs again for this dye as an ordinary find
         boolean dyeFind = dye || (fromInventory && cfg.dyeDrops && isDyeItem(candidates));
         DyeRoute route = dyeFind ? dyeRoute(cfg, fromInventory) : null;
 
         if (!alerts) {
-            // Nur teilen: Der Alarm kam schon
+            // Share only: the alert already came
         } else if (route != null && route.dyeAlert()) {
-            // Farben laufen nicht über die Schwellen.
+            // Dyes do not go through the thresholds.
             //
-            // Ihr Wert sagt wenig: Eine Tentacle Dye steht heute in keiner Auktion und
-            // hat damit gar keinen Preis - durch die Stufen fällt sie lautlos hindurch,
-            // obwohl gerade sie die ist, die man sehen will. Deshalb feuert der
-            // Farb-Alarm immer, und der Preis ist nur noch eine Zeile im Banner
+            // Their value says little: a Tentacle Dye is in no auction today and
+            // thus has no price at all - it falls through the tiers silently,
+            // although it is precisely the one one wants to see. That is why the
+            // dye alert always fires, and the price is only one more line in the banner
             note("  dye alert" + (value == null ? " (no price known - showing it anyway)" : ""));
             rememberAnnounced(candidates, now);
             announce(client, cfg.dyeBanner, cfg.dyeDesign, cfg.dyeToast, cfg.dyeChat, cfg.dyeSound, DYE_SOUND_RANK,
@@ -625,14 +625,14 @@ public final class RareLootHandler {
                     value == null ? firstId(candidates) : value.itemId());
             if (cfg.dyeBanner) banner = new BannerRef(drop.displayName(), drop.amount(), value == null ? -1 : value.coins(), value == null ? firstId(candidates) : value.itemId(), DropBanner.lastShown());
         } else if (cfg.enabled && (route == null || route.tierAlert())) {
-            // Mob-Beute (Slayer-Boss, RNG-Meter) kommt zuerst ins Inventar, die Chatzeile ein bis zwei Sekunden danach. Hat der Inventarweg schon gemeldet, bestätigt die Zeile nur: kein
-            // zweiter Alarm, aber der Banner des ersten bleibt in der Hand, damit "Double or Nothing" ihn noch ändern kann. Farben haben ihren eigenen Weg (dyeFromInventory)
+            // Mob loot (slayer boss, RNG meter) comes into the inventory first, the chat line one to two seconds after. If the inventory path has already reported, the line only confirms: no
+            // second alert, but the banner of the first one stays in hand so that "Double or Nothing" can still change it. Dyes have their own path (dyeFromInventory)
             InventoryAlerts.Taken<BannerRef> earlier = route == null && !fromInventory ? inventoryAlerts.take(candidates, now) : null;
             if (earlier != null) {
                 note("  no alert: the inventory already announced this find, the chat line only confirms it");
                 banner = earlier.payload();
             } else if (route != null && !fromInventory && anyRecent(dyeFromInventory, candidates, now)) {
-                // Der Zugang im Inventar war vor der Farbzeile da und hat schon gemeldet
+                // The addition in the inventory was there before the dye line and has already reported
                 note("  no alert: the inventory already announced this dye");
             } else if (value == null) {
                 note("  no alert: no price known for any id");
@@ -646,23 +646,23 @@ public final class RareLootHandler {
                     if (route != null && fromInventory) remember(dyeFromInventory, candidates, now);
                     announce(client, tier, headline(drop), value.coins(), value.itemId());
                     if (tier.banner()) banner = new BannerRef(drop.displayName(), drop.amount(), value.coins(), value.itemId(), DropBanner.lastShown());
-                    // Der Alarm des Inventarwegs: die Chatzeile desselben Funds holt ihn ab, statt noch einmal zu alarmieren
+                    // The alert of the inventory path: the chat line of the same find picks it up instead of alerting again
                     if (fromInventory && route == null) inventoryAlerts.remember(candidates, now, banner);
                 }
             }
         }
 
-        // Eine Farbe wird geteilt, wenn ihr eigener Schalter das sagt - auch wenn das Teilen sonst aus ist und auch
-        // ohne den Farb-Alarm. Die Kanäle bleiben die eingestellten
+        // A dye is shared if its own switch says so - even if sharing is otherwise off and even
+        // without the dye alert. The channels remain the configured ones
         if (shares && route != null && route.dyeShare()) share(client, drop, value, lootshare, true);
 
-        // Ein Fund aus dem Inventar wird nur geteilt, wenn "Share inventory finds" an ist - siehe
-        // onInventoryGains. Teilt die Farbe schon selbst, ist der gewöhnliche Weg für sie gesperrt:
-        // zweimal dieselbe Zeile ist Spam, und die Farbe hat Vorrang
+        // A find from the inventory is only shared if "Share inventory finds" is on - see
+        // onInventoryGains. If the dye already shares itself, the ordinary way is blocked for it:
+        // the same line twice is spam, and the dye takes priority
         boolean farbeSchonGeteilt = route != null && !route.ordinaryShare();
         if (shares && cfg.shareEnabled && (!fromInventory || cfg.shareInventory) && !farbeSchonGeteilt) {
-            // Derselbe Fund steht oft als Chatzeile und als Zugang im Inventar da. Was der andere Weg
-            // schon geteilt hat, teilt dieser nicht noch einmal
+            // The same find is often there as a chat line and as an addition in the inventory. What the other path
+            // has already shared, this one does not share again
             Map<String, Long> other = fromInventory ? sharedFromChat : sharedFromInventory;
             if (anyRecent(other, candidates, now)) {
                 note("  not shared: the same find was already shared from the "
@@ -675,27 +675,27 @@ public final class RareLootHandler {
     }
 
     /**
-     * Was ein Fund, der eine Farbe ist, auf einem Weg auslösen darf.
+     * What a find that is a dye may trigger on a path.
      *
-     * Die Farben-Regeln haben Vorrang: Übernimmt der Farb-Alarm, gibt es für diese Farbe keinen Stufen-Alarm, und übernimmt das
-     * Farb-Teilen, keine gewöhnliche Teil-Meldung über die Schwelle. So steht eine Farbe nie zweimal im Chat - weder doppelt aus
-     * Farbzeile und Inventar noch einmal als Farbe und einmal als Beute über der Schwelle.
+     * The dye rules take priority: if the dye alert takes over, there is no tier alert for this dye, and if the
+     * dye sharing takes over, no ordinary share message via the threshold. That way a dye is never in the chat twice - neither doubled from
+     * dye line and inventory, nor once as a dye and once as loot above the threshold.
      *
-     * @param dyeAlert      der Farb-Alarm meldet
-     * @param tierAlert     der Stufen-Alarm darf melden
-     * @param dyeShare      die Farbe geht in die Farb-Kanäle
-     * @param ordinaryShare die gewöhnliche Teil-Meldung (Schwellen, Vorlage der Stufe) darf senden
+     * @param dyeAlert      the dye alert reports
+     * @param tierAlert     the tier alert may report
+     * @param dyeShare      the dye goes into the dye channels
+     * @param ordinaryShare the ordinary share message (thresholds, template of the tier) may send
      */
     record DyeRoute(boolean dyeAlert, boolean tierAlert, boolean dyeShare, boolean ordinaryShare) {
     }
 
     /**
-     * Der Weg einer Farbe.
+     * The path of a dye.
      *
-     * Aus der Chatzeile meldet und teilt die Farbe selbst, wenn ihre Schalter an sind; was aus ist, fällt auf die gewöhnlichen
-     * Regeln zurück. Vom Inventar aus meldet sie nie als Farbe: Ihre Chatzeile ist ihre Meldung, und ein Zugang ohne sie (getauscht,
-     * gekauft, aus der Truhe geholt) ist keine Neuigkeit. Sind Alarm und Teilen der Farbe an (und die Farbzeilen werden gelesen), bleibt
-     * dem Inventarweg deshalb nichts; ist eines von beiden aus, gilt dort für dieses eine die gewöhnliche Regel, wie bisher.
+     * From the chat line the dye reports and shares itself if its switches are on; what is off falls back to the ordinary
+     * rules. From the inventory it never reports as a dye: its chat line is its message, and an addition without it (traded,
+     * bought, taken from the chest) is not news. If alert and sharing of the dye are on (and the dye lines are read), nothing is left
+     * for the inventory path; if one of the two is off, the ordinary rule applies there for that one, as before.
      */
     static DyeRoute dyeRoute(RareLootCategory cfg, boolean fromInventory) {
         if (fromInventory) {
@@ -706,7 +706,7 @@ public final class RareLootHandler {
         return new DyeRoute(cfg.dyeAlert, !cfg.dyeAlert, cfg.dyeShare, !cfg.dyeShare);
     }
 
-    /** Ist eine dieser Kennungen eine Farbe? ("DYE_SANGRIA" ja; "COMPACTED_DYE_SANGRIA" und "DYE_SANGRIA_BLOCK" sind gecraftet und keine) */
+    /** Is one of these IDs a dye? ("DYE_SANGRIA" yes; "COMPACTED_DYE_SANGRIA" and "DYE_SANGRIA_BLOCK" are crafted and not one) */
     static boolean isDyeItem(List<String> candidates) {
         if (candidates == null) return false;
         for (int i = 0; i < candidates.size(); i++) {
@@ -716,7 +716,7 @@ public final class RareLootHandler {
         return false;
     }
 
-    /** Steht eine dieser Schreibweisen in dieser Liste, und ist der Eintrag noch frisch? */
+    /** Is one of these spellings in this list, and is the entry still fresh? */
     private static boolean anyRecent(Map<String, Long> list, List<String> candidates, long now) {
         for (int i = 0; i < candidates.size(); i++) {
             String id = candidates.get(i);
@@ -735,16 +735,16 @@ public final class RareLootHandler {
     }
 
     /**
-     * Woher die Kennung kommt: erst Hypixels Item-Liste, dann das Raten aus dem Namen.
+     * Where the ID comes from: first Hypixel's item list, then guessing from the name.
      *
-     * "Ghostly Boots" heißt GHOST_BOOTS - das steht nur in der Liste. Was die Liste
-     * nicht kennt, etwa Bücher und Shards, liefert der Parser aus dem Namen.
+     * "Ghostly Boots" is called GHOST_BOOTS - that is only in the list. What the list
+     * does not know, such as books and shards, the parser derives from the name.
      */
     /**
-     * Ist das eine Zeile aus einem Chat und damit nicht die eigene Meldung?
+     * Is this a line from a chat and therefore not one's own message?
      *
-     * Dieselbe Liste, die auch den Alarm schützt: Eine Zeile "Party > X: RARE DROP! ..."
-     * ist ein fremder Fund, und der gehört nicht in den eigenen Kasten.
+     * The same list that also protects the alert: a line "Party > X: RARE DROP! ..."
+     * is someone else's find, and it does not belong in one's own box.
      */
     public static boolean isChatLine(String clean) {
         if (clean == null) return false;
@@ -757,7 +757,7 @@ public final class RareLootHandler {
     public static List<String> candidatesFor(Drop drop) {
         LinkedHashSet<String> out = new LinkedHashSet<>(ItemNames.idsFor(drop.displayName()));
         for (String candidate : drop.itemIdCandidates()) {
-            // "Wither Spectre" ist im Basar SHARD_WITHER_SPECTER: die Produktliste weiß es
+            // "Wither Spectre" is SHARD_WITHER_SPECTER in the Bazaar: the product list knows it
             out.add(ItemValue.canonicalShard(candidate));
         }
         return new ArrayList<>(out);
@@ -768,11 +768,11 @@ public final class RareLootHandler {
     }
 
     /**
-     * Die höchste Stufe, deren Schwelle der Betrag erreicht - oder null.
+     * The highest tier whose threshold the amount reaches - or null.
      *
-     * Höchste heißt höchste Schwelle, nicht höchste Nummer: die Reihenfolge im
-     * Menü ist nur eine Anzeige. Eine Stufe ohne gültige Schwelle oder mit
-     * Schalter aus zählt nicht mit.
+     * Highest means highest threshold, not highest number: the order in the
+     * menu is only a display. A tier without a valid threshold or with its
+     * switch off does not count.
      */
     static Tier tierFor(double coins) {
         Tier best = null;
@@ -791,10 +791,10 @@ public final class RareLootHandler {
     }
 
     /**
-     * Der Testknopf: feuert eine Stufe einmal mit einem Beispiel.
+     * The test button: fires a tier once with an example.
      *
-     * Ohne echten Fund, ohne Preisliste - genau die Reaktion, die eingestellt ist.
-     * Der Betrag ist die Schwelle der Stufe selbst, damit man sieht, ab wann sie greift.
+     * Without a real find, without a price list - exactly the reaction that is configured.
+     * The amount is the threshold of the tier itself, so that one sees from when it takes effect.
      */
     public static void test(int number) {
         Tier tier = cfg().tier(number);
@@ -802,8 +802,8 @@ public final class RareLootHandler {
         Minecraft client = Minecraft.getInstance();
         client.execute(() -> {
             announce(client, tier, "Test: 3x Ghost Shard", Math.max(threshold, 0), "SHARD_GHOST");
-            // Beim Testen soll man sehen, welches Design wirklich gezogen wird - und ob es eine
-            // eigene Farbe hat oder die der Stufe nimmt
+            // When testing one should see which design is really drawn - and whether it has an
+            // own colour or takes that of the tier
             BannerDesign used = ModConfig.INSTANCE.chat.banner.designOrDefault(tier.design());
             String wanted = tier.design() == null ? "" : tier.design().trim();
             String colourNote = used.colour == null || used.colour.isBlank() ? "tier colour" : "colour " + used.colour;
@@ -814,10 +814,10 @@ public final class RareLootHandler {
     }
 
     /**
-     * Der Testknopf für den Farb-Alarm.
+     * The test button for the dye alert.
      *
-     * Mit einer Farbe ohne Preis - denn genau darauf kommt es an: Der Alarm soll auch
-     * dann kommen, wenn gerade niemand eine anbietet.
+     * With a dye without a price - because that is exactly what matters: the alert should also
+     * come when nobody is currently offering one.
      */
     public static void testDye() {
         RareLootCategory cfg = cfg();
@@ -827,11 +827,11 @@ public final class RareLootHandler {
                 "Emerald Dye", 65_000_000d, "DYE_EMERALD"));
     }
 
-    /** Davor kommt der Name der Stufe ("Tier 1", "Dye") - das ist der Kanal im CustomSoundPlayer */
+    /** The name of the tier comes before it ("Tier 1", "Dye") - that is the channel in the CustomSoundPlayer */
     private static final String SOUND_CHANNEL_PREFIX = "rare-loot/";
     /**
-     * Der Rang des Farb-Alarms, wenn Töne nacheinander laufen: vor jeder Stufe. Sein Preis sagt wenig (eine Tentacle Dye kann heute keinen haben) -
-     * dafür gibt es den eigenen Alarm, und den will man als Erstes hören
+     * The rank of the dye alert when sounds play one after another: before every tier. Its price says little (a Tentacle Dye may have none today) -
+     * for that there is its own alert, and that is the one one wants to hear first
      */
     private static final double DYE_SOUND_RANK = Double.POSITIVE_INFINITY;
 
@@ -843,16 +843,16 @@ public final class RareLootHandler {
     }
 
     /**
-     * Die Meldung selbst - für jede Stufe und für den Farb-Alarm dieselbe.
+     * The report itself - the same for every tier and for the dye alert.
      *
-     * Früher stand hier eine Stufe; der Farb-Alarm ist aber keine. Ausgepackt sind
-     * deshalb die vier Reaktionen und das, was im Banner steht - so gibt es weiter
-     * genau einen Weg zur Einblendung, statt zweier, die auseinanderlaufen können.
+     * A tier used to stand here; but the dye alert is not one. Therefore the four reactions and
+     * what stands in the banner are unpacked - that way there is still
+     * exactly one path to the pop-up, instead of two that can drift apart.
      *
-     * @param soundRank wonach die Töne gereiht werden, wenn sie nacheinander laufen: die Schwelle der Stufe;
-     *                  der Farb-Alarm geht allen Stufen vor
-     * @param coins ein Betrag unter null heißt: kein Preis bekannt. Dann bleibt die
-     *              Wertzeile leer, statt eine Null zu behaupten
+     * @param soundRank by what the sounds are ordered when they play one after another: the threshold of the tier;
+     *                  the dye alert goes before all tiers
+     * @param coins an amount below zero means: no price known. Then the
+     *              value line stays empty instead of claiming a zero
      */
     private static void announce(Minecraft client, boolean banner, String design, boolean toast,
                                  boolean chat, String sound, double soundRank, String label, int colour,
@@ -860,10 +860,10 @@ public final class RareLootHandler {
         String worth = coins < 0 ? "" : ItemValue.format(coins);
 
         if (banner) {
-            // Der Wert geht mit: Fallen mehrere auf einmal, reiht die Einblendung danach
+            // The value goes along: if several drop at once, the pop-up orders by it
             DropBanner.show(ModConfig.INSTANCE.chat.banner.designOrDefault(design), "",
-                    // Ohne Klammern: Was links und rechts vom Wert steht, gehört
-                    // zum Aussehen und damit ins Design, nicht hierher
+                    // Without parentheses: what stands left and right of the value belongs
+                    // to the appearance and therefore into the design, not here
                     headline, worth, label, colour,
                     ItemIcons.stackFor(itemId), Math.max(coins, 0), 0L, itemId);
         }
@@ -880,12 +880,12 @@ public final class RareLootHandler {
         }
 
         if (sound != null && !sound.isBlank()) {
-            // Ein Kanal je Stufe (und für den Farb-Alarm): Zwei Funde fast zugleich - Tier 1 und Tier 2 - sollen beide zu hören sein. Mit einem
-            // gemeinsamen Kanal ersetzt der spätere Sound den frühren sofort, und man hört nur einen von beiden. Dieselbe Stufe zweimal
-            // startet weiter neu, statt sich auf sich selbst zu legen
+            // One channel per tier (and for the dye alert): two finds almost at the same time - Tier 1 and Tier 2 - should both be audible. With a
+            // shared channel the later sound replaces the earlier one immediately, and one only hears one of the two. The same tier twice
+            // still restarts instead of layering over itself
             String channel = SOUND_CHANNEL_PREFIX + label;
             if (cfg().soundOrder == RareLootCategory.SoundOrder.RICH_FIRST) {
-                // Nacheinander: die Schlange sammelt einen Augenblick und spielt dann die höchste Stufe zuerst
+                // One after another: the queue collects for a moment and then plays the highest tier first
                 RareLootSounds.add(sound, channel, soundRank, Math.max(coins, 0));
             } else {
                 CustomSoundPlayer.play(sound, AlertVolume.factor(), channel);
@@ -893,29 +893,29 @@ public final class RareLootHandler {
         }
     }
 
-    /** Die erste Kennung, damit wenigstens das Bild stimmt, wenn der Preis fehlt */
+    /** The first ID, so that at least the image is right when the price is missing */
     private static String firstId(List<String> candidates) {
         return candidates.isEmpty() ? "" : candidates.get(0);
     }
 
     /**
-     * Schickt den Fund in die gewählten Kanäle, sobald er die Teil-Schwelle erreicht.
+     * Sends the find to the chosen channels as soon as it reaches the share threshold.
      *
-     * Schwelle 0 heißt: jeden Fund teilen, auch ohne bekannten Wert. Sonst braucht
-     * es einen Wert - ein Fund ohne Preis ist nicht "wertlos", nur unbekannt, und
-     * wird deshalb nicht geteilt.
+     * Threshold 0 means: share every find, even without a known value. Otherwise a value
+     * is required - a find without a price is not "worthless", only unknown, and
+     * is therefore not shared.
      */
     private static boolean share(Minecraft client, Drop drop, Value value, boolean lootshare) {
         return share(client, drop, value, lootshare, false);
     }
 
     /**
-     * @param dye eine Farbe geht an der Schwelle vorbei
-     * @return ob der Fund in mindestens einen Chat ging (oder im Ausgang darauf wartet)
+     * @param dye a dye goes past the threshold
+     * @return whether the find went into at least one chat (or is waiting for that in the outbox)
      */
     private static boolean share(Minecraft client, Drop drop, Value value, boolean lootshare, boolean dye) {
         RareLootCategory cfg = cfg();
-        // Die Vorlage der erreichten Stufe, damit ein 50M-Fund anders klingt als ein 1M-Fund
+        // The template of the tier reached, so that a 50M find sounds different from a 1M find
         Tier reached = value == null ? null : tierFor(value.coins());
         String template = reached == null ? cfg.shareTemplate : cfg.shareTemplateFor(reached.number());
         String message = shareText(drop, value, lootshare, template, cfg.shareMagicFind, cfg.shareValue);
@@ -953,9 +953,9 @@ public final class RareLootHandler {
     }
 
     /**
-     * Schickt eine Zeile an einen Chat - sofort, wenn die Pause seit der letzten um ist und nichts wartet, sonst in den Ausgang.
+     * Sends a line to a chat - immediately if the pause since the last one is over and nothing is waiting, otherwise into the outbox.
      *
-     * @return false, wenn der Ausgang voll ist und die Zeile deshalb verworfen wurde
+     * @return false if the outbox is full and the line was therefore discarded
      */
     private static boolean send(ClientPacketListener connection, String command) {
         long now = System.currentTimeMillis();
@@ -973,7 +973,7 @@ public final class RareLootHandler {
         return true;
     }
 
-    /** Pro Tick höchstens eine wartende Zeile, und erst nach der Pause */
+    /** At most one waiting line per tick, and only after the pause */
     private static void drainOutbox(Minecraft client) {
         if (outbox.isEmpty()) return;
         ClientPacketListener connection = client.getConnection();
@@ -987,18 +987,18 @@ public final class RareLootHandler {
         lastSentAt = now;
     }
 
-    /** In welchen Chat ein Fund geht - und, wenn in keinen, warum nicht */
+    /** Which chat a find goes to - and, if to none, why not */
     record Channels(boolean party, boolean guild, String reason) {
     }
 
     /**
-     * Welche Chats diesen Fund bekommen.
+     * Which chats get this find.
      *
-     * Jeder Chat entscheidet für sich. Bei Drops hat jeder seine eigene Schwelle: Party ab
-     * zehn Millionen und Guild ab fünfunddreißig heißt, dass ein Fund von zwölf nur in
-     * die Party geht und einer von vierzig in beide. Farben haben keine Schwelle - ihr Wert
-     * sagt wenig, eine Tentacle Dye steht heute in keiner Auktion -, dafür zwei eigene
-     * Schalter, die von denen der Drops unabhängig sind.
+     * Every chat decides for itself. For drops each has its own threshold: party from
+     * ten million and guild from thirty-five means that a find of twelve only goes to
+     * the party and one of forty to both. Dyes have no threshold - their value
+     * says little, a Tentacle Dye is in no auction today -, but instead two own
+     * switches that are independent of those of the drops.
      */
     static Channels shareChannels(RareLootCategory cfg, Value value, boolean dye) {
         if (dye) {
@@ -1018,7 +1018,7 @@ public final class RareLootHandler {
         return new Channels(party, guild, null);
     }
 
-    /** Die Schwelle der Guild: das eigene Feld, und nur wenn das leer ist, die allgemeine */
+    /** The threshold of the guild: its own field, and only if that is empty, the general one */
     static String guildThreshold(RareLootCategory cfg) {
         String own = cfg.shareGuildThreshold;
         return own == null || own.isBlank() ? cfg.shareThreshold : own;
@@ -1028,7 +1028,7 @@ public final class RareLootHandler {
         return ItemValue.parseAmount(text);
     }
 
-    /** Erreicht der Fund diese Schwelle? Null heißt: alles, auch ohne bekannten Preis */
+    /** Does the find reach this threshold? Zero means: everything, even without a known price */
     private static boolean reaches(Value value, String threshold) {
         double schwelle = parseThreshold(threshold);
         if (schwelle <= 0) return true;
@@ -1036,12 +1036,12 @@ public final class RareLootHandler {
     }
 
     /**
-     * Warum diese Meldung nicht in die Chats geht - oder null, wenn sie darf.
+     * Why this message does not go into the chats - or null if it may.
      *
-     * Getrennt vom Senden, damit die Entscheidung ohne laufendes Spiel nachrechenbar ist.
-     * Eine Farbe geht an der Schwelle vorbei: Sie hat oft gar keinen Preis, käme also
-     * über keine Schwelle - und gerade sie ist der Fund, den man erzählt. Die Kanäle
-     * gelten weiter, ohne Ziel wird nichts geschickt.
+     * Separated from sending, so that the decision can be verified without a running game.
+     * A dye goes past the threshold: it often has no price at all, so it would get over
+     * no threshold - and precisely it is the find one tells about. The channels
+     * still apply, without a target nothing is sent.
      */
     static String shareBlocked(RareLootCategory cfg, Value value, boolean dye, String message) {
         String reason = shareChannels(cfg, value, dye).reason();
@@ -1051,13 +1051,13 @@ public final class RareLootHandler {
     }
 
     /**
-     * Die Meldung nach Vorlage.
+     * The message following a template.
      *
-     * Platzhalter: {prefix} wird "RARE DROP!" oder "LOOTSHARE DROP!", {item} der Fund
-     * mit Stückzahl, {name} nur der Name, {amount} nur die Zahl, {mf} der
-     * Magic-Find-Zusatz in Klammern, {value} der Wert in Klammern, {coins} der
-     * blanke Betrag. Was abgeschaltet oder unbekannt ist, wird leer - und die
-     * Lücke geschlossen, damit keine doppelten Leerzeichen bleiben.
+     * Placeholders: {prefix} becomes "RARE DROP!" or "LOOTSHARE DROP!", {item} the find
+     * with quantity, {name} only the name, {amount} only the number, {mf} the
+     * Magic Find addition in parentheses, {value} the value in parentheses, {coins} the
+     * bare amount. What is switched off or unknown becomes empty - and the
+     * gap is closed so that no double spaces remain.
      */
     static String shareText(Drop drop, Value value, boolean lootshare, String template,
                             boolean withMagicFind, boolean withValue) {
@@ -1078,7 +1078,7 @@ public final class RareLootHandler {
         return MULTI_SPACE.matcher(out).replaceAll(" ").trim();
     }
 
-    /** Ins Log und ins Gedächtnis - beides, damit der Bericht auch ohne Log etwas sagt */
+    /** Into the log and into memory - both, so that the report says something even without the log */
     private static void note(String text) {
         ShokiMod.LOGGER.info("[RareLoot] {}", text);
         synchronized (events) {
@@ -1088,11 +1088,11 @@ public final class RareLootHandler {
     }
 
     /**
-     * Der Diagnoseknopf: schreibt alles Wissenswerte neben latest.log und öffnet den Ordner.
+     * The diagnostics button: writes everything worth knowing next to latest.log and opens the folder.
      *
-     * Version, Ort, Einstellungen, Zustand der drei Listen und die letzten
-     * Entscheidungen. Eine Datei, die man einfach weiterschicken kann - der Tester
-     * muss nichts suchen und nichts abtippen.
+     * Version, location, settings, state of the three lists and the latest
+     * decisions. A file that one can simply send on - the tester
+     * does not have to search for anything or type anything off.
      */
     public static void writeDiagnostics() {
         Path logs = FabricLoader.getInstance().getGameDir().resolve("logs");

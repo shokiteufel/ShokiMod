@@ -15,38 +15,38 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Meldet, dass der eigene Slayer-Boss erschienen ist.
+ * Reports that your own slayer boss has appeared.
  *
- * Hypixel schreibt es in die Seitenleiste: Im Kasten "Slayer Quest" steht erst der Fortschritt
- * ("(2/12) Kills"), und sobald der Boss da ist, an derselben Stelle "Slay the boss!". Der Kasten
- * ist der einzige Hinweis, den der Client bekommt - die Partikel des Spawns taugen nicht dazu: SkyHanni
- * nutzt sie nur, um sie auszublenden. Dieselbe Zeile lesen SkyHanni und Skyblocker, um den Boss-Kampf
- * zu erkennen.
+ * Hypixel writes it into the sidebar: the "Slayer Quest" box first shows the progress
+ * ("(2/12) Kills"), and as soon as the boss is there, "Slay the boss!" in the same place. The box
+ * is the only hint the client gets - the particles of the spawn are no good for this: SkyHanni
+ * only uses them in order to hide them. SkyHanni and Skyblocker read the same line to detect
+ * the boss fight.
  *
- * Gemeldet wird einmal, wenn die Zeile erscheint - nur dass der Boss da ist, nicht welcher: Man weiß,
- * welchen Slayer man gerufen hat. Damit nichts doppelt kommt:
- * - Was beim ersten Lesen schon da ist (Welt betreten, Schalter eingeschaltet), ist nur die Ausgangslage.
- * - Eine kurze Lücke in der Seitenleiste (sie wird Zeile für Zeile neu gebaut) zählt nicht als Ende;
- *   erst wenn die Zeile eine Sekunde fehlt, gilt der nächste Boss wieder als neu.
- * - Fehlt die Seitenleiste ganz, wird nichts geschlossen.
+ * It is reported once, when the line appears - only that the boss is there, not which one: you know
+ * which slayer you called. So that nothing comes twice:
+ * - Whatever is already there on the first read (world joined, switch turned on) is only the starting state.
+ * - A short gap in the sidebar (it is rebuilt line by line) does not count as the end;
+ *   only when the line has been missing for one second does the next boss count as new again.
+ * - If the sidebar is missing entirely, nothing is concluded.
  */
 public final class SlayerBossSpawn {
 
     private static final String BOSS_LINE = "Slay the boss!";
-    /** Alle fünf Ticks lesen reicht: Das Banner kommt höchstens eine Viertelsekunde nach der Zeile */
+    /** Reading every five ticks is enough: the banner comes at most a quarter of a second after the line */
     private static final int READ_EVERY_TICKS = 5;
-    /** So viele Lesungen ohne die Zeile, bis der nächste Boss wieder neu ist: eine Sekunde */
+    /** This many reads without the line until the next boss is new again: one second */
     private static final int ABSENT_READS = 4;
     private static final int COLOUR = 0xFF5555;
 
     private static int ticks = 0;
-    /** Ist die Ausgangslage gelesen? */
+    /** Has the starting state been read? */
     private static boolean known = false;
-    /** Darf der nächste Spawn gemeldet werden? */
+    /** May the next spawn be reported? */
     private static boolean armed = false;
     private static int absentReads = 0;
     private static Object lastLevel = null;
-    /** Für bossPhase: wann zuletzt gelesen und was dabei herauskam */
+    /** For bossPhase: when it was last read and what came out of it */
     private static long phaseReadAt = 0L;
     private static boolean phase = false;
     private static String quest = null;
@@ -54,7 +54,7 @@ public final class SlayerBossSpawn {
     private static final Set<String> unreadQuests = new HashSet<>();
 
     private static final String QUEST_HEADER = "Slayer Quest";
-    /** So viele Zeilen unter der Überschrift gehören zum Kasten: Boss mit Stufe, Stand, eine Reserve */
+    /** This many lines below the heading belong to the box: boss with tier, progress, one spare */
     private static final int QUEST_BOX_LINES = 3;
     private static final Pattern KILL_COUNT = Pattern.compile("\\d[\\d.,]*[kKmM]?\\s*/\\s*\\d[\\d.,]*[kKmM]?\\)?\\s*(?:Kills|Combat XP)");
 
@@ -62,12 +62,12 @@ public final class SlayerBossSpawn {
     }
 
     public static void tick(Minecraft client) {
-        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim nächsten Mal neu anfangen
+        // Switched off or not in SkyBlock: read nothing, and start over next time
         if (client == null || client.level == null || !FeatureGate.slayerSpawn() || !GameState.Server.isSkyblock()) {
             known = false;
             return;
         }
-        // Eine neue Welt (Insel gewechselt) ist eine neue Ausgangslage
+        // A new world (island switched) is a new starting state
         if (client.level != lastLevel) {
             lastLevel = client.level;
             known = false;
@@ -75,7 +75,7 @@ public final class SlayerBossSpawn {
         if (++ticks % READ_EVERY_TICKS != 0) return;
 
         List<String> lines = ScoreboardUtils.getSidebarLines(client);
-        // Ist die Seitenleiste gerade nicht da, ist das keine Antwort
+        // If the sidebar is not there right now, that is not an answer
         if (lines.isEmpty()) return;
 
         int at = bossLine(lines);
@@ -98,11 +98,11 @@ public final class SlayerBossSpawn {
     }
 
     /**
-     * Zeigt die Seitenleiste gerade "Slay the boss!" - ist der eigene Boss da?
+     * Is the sidebar currently showing "Slay the boss!" - is your own boss there?
      *
-     * Für die Markierung des Bosses (EntityHighlightManager): Hypixel schreibt dem eigenen Boss keine Zeile "Spawned by" mehr
-     * unter das Schild - nur "SLAYER BOSS" und die Restzeit (so auf Bildern gesehen); die Seitenleiste sagt es dann. Höchstens
-     * viermal je Sekunde gelesen; ist die Seitenleiste gerade nicht da, gilt der letzte Stand.
+     * For marking the boss (EntityHighlightManager): Hypixel no longer writes a "Spawned by" line under the nameplate of
+     * your own boss - only "SLAYER BOSS" and the remaining time (as seen on screenshots); the sidebar then says it. Read at
+     * most four times per second; if the sidebar is not there right now, the last state applies.
      */
     public static boolean bossPhase(Minecraft client) {
         long now = System.currentTimeMillis();
@@ -119,13 +119,13 @@ public final class SlayerBossSpawn {
         return phase;
     }
 
-    /** Müssen gerade Mobs für die eigene Slayer-Quest erlegt werden? So wie {@link #bossPhase} die Seitenleiste zuletzt gelesen hat */
+    /** Do mobs for your own slayer quest still need to be killed right now? As {@link #bossPhase} last read the sidebar */
     public static boolean killsOpen(Minecraft client) {
         bossPhase(client);
         return killsOpen;
     }
 
-    /** Rein: Steht im Kasten "Slayer Quest" ein Zählstand ("38/40 Kills", "(0/4.8k) Combat XP")? Ohne Quest, mit Boss oder nach dem Boss steht dort keiner */
+    /** Pure: does the "Slayer Quest" box contain a count ("38/40 Kills", "(0/4.8k) Combat XP")? Without a quest, with the boss or after the boss there is none there */
     static boolean killsOpen(List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {
             if (!QUEST_HEADER.equals(ScoreboardUtils.stripColor(lines.get(i)).trim())) continue;
@@ -136,7 +136,7 @@ public final class SlayerBossSpawn {
         return false;
     }
 
-    /** Fürs Log: ein Kasten "Slayer Quest" ohne Boss und ohne verstandenen Zählstand, jeder Wortlaut einmal - so fällt eine neue Schreibweise auf */
+    /** For the log: a "Slayer Quest" box without a boss and without an understood count, each wording once - that way a new spelling gets noticed */
     private static void noteUnreadQuest(List<String> lines) {
         for (int i = 0; i + 2 < lines.size(); i++) {
             if (!QUEST_HEADER.equals(ScoreboardUtils.stripColor(lines.get(i)).trim())) continue;
@@ -147,13 +147,13 @@ public final class SlayerBossSpawn {
         }
     }
 
-    /** Boss und Stufe aus der Seitenleiste ("Sven Packmaster V"), so wie {@link #bossPhase} sie zuletzt gelesen hat; null ohne Boss */
+    /** Boss and tier from the sidebar ("Sven Packmaster V"), as {@link #bossPhase} last read them; null without a boss */
     public static String bossQuest(Minecraft client) {
         bossPhase(client);
         return phase ? quest : null;
     }
 
-    /** Die Stelle der Zeile "Slay the boss!" in der Seitenleiste, oder -1 */
+    /** The position of the "Slay the boss!" line in the sidebar, or -1 */
     static int bossLine(List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {
             if (BOSS_LINE.equals(ScoreboardUtils.stripColor(lines.get(i)).trim())) return i;
@@ -167,7 +167,7 @@ public final class SlayerBossSpawn {
         ShokiMod.LOGGER.info("[Slayer] boss spawned - banner shown");
     }
 
-    /** Der Testknopf: einmal, im eingestellten Design */
+    /** The test button: once, in the configured design */
     public static void test() {
         announce();
     }

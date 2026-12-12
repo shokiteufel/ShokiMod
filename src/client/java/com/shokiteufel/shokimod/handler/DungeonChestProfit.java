@@ -19,36 +19,36 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was eine Belohnungstruhe aus einem Dungeon oder von Kuudra gebracht und gekostet hat.
+ * What a reward chest from a dungeon or from Kuudra has yielded and cost.
  *
- * Gelesen wird in dem Augenblick, in dem man auf "Open Reward Chest" klickt: Die Beute
- * liegt dann als Gegenstände in der Truhe, der Preis steht in der Lore des Knopfes.
- * So machen es auch Skyblocker und SkyBlockAddons - die zeigen es nur vorher an, statt es
- * zu buchen (nachgelesen im Bytecode, kein Code übernommen).
+ * It is read at the moment you click "Open Reward Chest": the loot
+ * is then in the chest as items, the price is in the lore of the button.
+ * Skyblocker and SkyBlockAddons do it this way too - they only show it beforehand instead of
+ * booking it (looked up in the bytecode, no code taken over).
  *
- * Gebucht wird die Beute als Zugang, die Coins der Truhe als Ausgabe und der Dungeon
- * Chest Key, wenn die Truhe einen braucht, als verbrauchte Ware. Der Inventar-Vergleich
- * sieht davon nichts: Die Beute kommt durch das Truhen-Fenster, die Coins sind kein Item.
+ * The loot is booked as income, the chest's coins as an expense, and the Dungeon
+ * Chest Key, if the chest needs one, as consumed goods. The inventory comparison
+ * sees none of this: the loot comes through the chest window, the coins are not an item.
  */
 public final class DungeonChestProfit {
 
-    /** Der Knopf, der die Truhe öffnet */
+    /** The button that opens the chest */
     private static final String OPEN_BUTTON = "Open Reward Chest";
-    /** Knöpfe und Füllmaterial in der Truhe: keine Beute */
+    /** Buttons and filler material in the chest: not loot */
     private static final java.util.Set<String> NOT_LOOT = java.util.Set.of(
             "Open Reward Chest", "Reroll Chest", "Close", "Go Back", "Rewards", "Reward Chest");
     private static final Pattern COINS = Pattern.compile("^([0-9][0-9,]*) Coins?$");
     private static final Pattern ESSENCE = Pattern.compile("^(?<type>[A-Za-z]+) Essence(?: x(?<amount>[0-9]+))?$");
     private static final Pattern KUUDRA_KEY = Pattern.compile("(?:(Hot|Burning|Fiery|Infernal) )?Kuudra Key");
 
-    /** Zwei Klicks auf denselben Knopf kurz hintereinander sind einer */
+    /** Two clicks on the same button in quick succession are one */
     private static long lastBookedAt = 0L;
     private static final long DEBOUNCE_MILLIS = 2_500L;
 
     private DungeonChestProfit() {
     }
 
-    /** Vom Klick-Mixin: ein Platz im offenen Fenster wurde angeklickt */
+    /** From the click mixin: a slot in the open window was clicked */
     public static void onSlotClick(AbstractContainerScreen<?> screen, Slot slot) {
         if (slot == null || screen == null || !GameState.Server.isSkyblock()) return;
         ItemStack clicked = slot.getItem();
@@ -62,7 +62,7 @@ public final class DungeonChestProfit {
 
         Map<String, Integer> loot = new LinkedHashMap<>();
         for (Slot other : screen.getMenu().slots) {
-            // Nur die Truhe, nicht das eigene Inventar darunter
+            // Only the chest, not your own inventory below it
             if (other.container instanceof Inventory) continue;
             ItemStack stack = other.getItem();
             if (stack == null || stack.isEmpty() || other == slot) continue;
@@ -104,7 +104,7 @@ public final class DungeonChestProfit {
         ProfitTracker.chestOpened(loot, coins, key);
     }
 
-    /** Eine Zeile Beute: Essence nach dem Namen, alles andere nach der SkyBlock-Kennung */
+    /** One line of loot: essence by name, everything else by the SkyBlock ID */
     private static void collect(ItemStack stack, Map<String, Integer> loot) {
         String name = stack.getHoverName().getString().trim();
         if (NOT_LOOT.contains(name)) return;
@@ -121,7 +121,7 @@ public final class DungeonChestProfit {
         loot.merge(id, Math.max(1, stack.getCount()), Integer::sum);
     }
 
-    /** Glasscheiben und Barrieren füllen die Lücken im Fenster */
+    /** Glass panes and barriers fill the gaps in the window */
     private static boolean isFiller(ItemStack stack) {
         String path = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
         return path.endsWith("glass_pane") || path.equals("barrier");

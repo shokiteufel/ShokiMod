@@ -11,11 +11,11 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * Die Erinnerung, wenn die Pest-Fallen voll sind.
+ * The reminder when the pest traps are full.
  *
- * Eine volle Falle fängt nichts mehr - sie steht herum, bis jemand sie leert. Wann gewarnt wird,
- * und warum nur im Garten und beim Verlassen, steht in {@link GardenReminder}; hier steht, was
- * nur die Fallen betrifft: welche Zeilen gelesen werden und wie die Warnung klingt.
+ * A full trap catches nothing more - it just sits there until someone empties it. When the warning happens,
+ * and why only in the Garden and on leaving, is described in {@link GardenReminder}; here is what
+ * concerns only the traps: which lines are read and how the warning sounds.
  */
 public final class PestReminder extends GardenReminder {
 
@@ -36,7 +36,7 @@ public final class PestReminder extends GardenReminder {
         INSTANCE.clear();
     }
 
-    /** Knopf in den Einstellungen: die Zeilen mit einem Beispiel */
+    /** Button in the settings: the lines with an example */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
@@ -65,7 +65,7 @@ public final class PestReminder extends GardenReminder {
         return PestTraps.fullCount();
     }
 
-    /** Gestellte Fallen. Ohne gestellte gibt es nichts, was voll werden könnte */
+    /** Placed traps. Without placed ones there is nothing that could get full */
     @Override
     int total() {
         return PestTraps.placed();
@@ -127,7 +127,7 @@ public final class PestReminder extends GardenReminder {
         return message(count, PestTraps.fullTraps(), afterLeaving);
     }
 
-    /** Die Zeile: wie viele voll sind, welche das sind, und ein Knopf zum Hinreisen */
+    /** The line: how many are full, which ones they are, and a button to travel there */
     Component message(int full, List<Integer> traps, boolean afterLeaving) {
         StringBuilder hover = new StringBuilder("Full traps:");
         if (traps.isEmpty()) hover.append(" ").append(full);
@@ -145,7 +145,7 @@ public final class PestReminder extends GardenReminder {
         return line(text, hover.toString());
     }
 
-    /** Die Zeile nach der Frist: Die Fallen sind voraussichtlich voll */
+    /** The line after the deadline: The traps are presumably full */
     @Override
     Component awayMessage(long minutes, int full, int placed) {
         String hover = "When you left: " + full + " of " + placed + " traps full"

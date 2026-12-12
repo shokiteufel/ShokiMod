@@ -20,11 +20,11 @@ import java.util.Set;
 import java.util.regex.Matcher;
 
 /**
- * Wendet die eigenen Chatregeln an.
+ * Applies your own chat rules.
  *
- * Funktionsumfang nach Skyblockers Chat Rules (LGPL-3.0): ausblenden, ersetzen,
- * Action Bar, Einblendung, Toast und Ton - dazu eigene Audiodateien, die Skyblocker
- * nicht abspielen kann. Umgesetzt mit Vanilla-APIs statt Skyblockers Innereien.
+ * Feature set modelled on Skyblocker's Chat Rules (LGPL-3.0): hide, replace,
+ * action bar, on-screen overlay, toast and sound - plus your own audio files, which Skyblocker
+ * cannot play. Implemented with vanilla APIs instead of Skyblocker's internals.
  */
 public final class ChatRuleHandler {
 
@@ -32,7 +32,7 @@ public final class ChatRuleHandler {
     }
 
     /**
-     * @return false, wenn die Originalnachricht unterdrückt werden soll
+     * @return false if the original message should be suppressed
      */
     public static boolean handleMessage(Component message, String formatted, String plain) {
         var rules = ModConfig.INSTANCE.chat.chatRules;
@@ -42,8 +42,8 @@ public final class ChatRuleHandler {
         String area = GameState.Server.map;
         boolean keepOriginal = true;
 
-        // Regeln, die eine vorherige gesperrt hat. Die Reihenfolge der Liste entscheidet
-        // also, wer zuerst zuschlägt und damit wen aussperren darf
+        // Rules that a previous one has blocked. So the order of the list decides
+        // who strikes first and thus whom it may lock out
         Set<String> blocked = new HashSet<>();
 
         for (ChatRule rule : rules) {
@@ -56,7 +56,7 @@ public final class ChatRuleHandler {
 
             apply(client, rule, matcher);
 
-            // Ersetzen bedeutet: Original weg, eigener Text hin
+            // Replace means: original gone, own text in its place
             if (!rule.replacement.isBlank()) {
                 String text = ChatRule.applyGroups(rule.replacement, matcher);
                 if (client.player != null) {
@@ -77,7 +77,7 @@ public final class ChatRuleHandler {
         }
 
         if (!rule.announcement.isBlank()) {
-            // Die Dauer stellt man je Regel ein und sie geht vor; das Aussehen ist eines für alle Regeln
+            // The duration is set per rule and takes precedence; the appearance is one for all rules
             DropBanner.show(ModConfig.INSTANCE.chat.banner.designOrDefault(ModConfig.INSTANCE.chat.announcementDesign),
                     "", ChatRule.applyGroups(rule.announcement, matcher), "", "", 0xFFFFFF, ItemStack.EMPTY, 0d,
                     rule.announcementMillis);
@@ -95,12 +95,12 @@ public final class ChatRuleHandler {
         }
 
         if (!rule.soundFile.isBlank()) {
-            // Jede Regel ist ein eigener Kanal - zwei Treffer kurz nacheinander sollen beide hörbar sein
+            // Every rule is its own channel - two hits in quick succession should both be audible
             CustomSoundPlayer.play(rule.soundFile, AlertVolume.scale(rule.volume), rule);
         }
     }
 
-    /** Item-Kennung wie bei /give. Unbekannte Kennung ergibt kein Symbol statt eines Fehlers */
+    /** Item ID as with /give. An unknown ID gives no icon instead of an error */
     private static ItemStack iconOf(String id) {
         if (id == null || id.isBlank()) return null;
         try {
@@ -116,7 +116,7 @@ public final class ChatRuleHandler {
         try {
             Identifier identifier = Identifier.parse(id.trim());
             SoundEvent registered = BuiltInRegistries.SOUND_EVENT.getValue(identifier);
-            // Nicht registrierte Kennungen lassen sich trotzdem abspielen
+            // Unregistered IDs can still be played
             return registered != null ? registered : SoundEvent.createVariableRangeEvent(identifier);
         } catch (RuntimeException e) {
             return null;

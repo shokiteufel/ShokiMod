@@ -14,17 +14,17 @@ import net.minecraft.world.entity.player.Player;
 import java.util.List;
 
 /**
- * Blendet andere Spieler in der Nähe aus - nach Odins "Hide Players".
+ * Hides other players nearby - after Odin's "Hide Players".
  *
- * Herkunft: Odin (BSD-3-Clause, Odtheking), {@code features/impl/render/HidePlayers.kt} und {@code EntityRendererMixin}.
- * Übernommen ist die Regel: Ein Spieler wird nicht gezeichnet, wenn er ein echter Spieler ist (Version-4-Kennung - NPCs
- * haben eine andere), nicht man selbst, und entweder alle ausgeblendet werden oder er näher als die Entfernung steht;
- * auf Wunsch nur im Dungeon. Nachgebaut in Java; anders ist das Erkennen des Dungeons (siehe {@link #detectDungeon}), die
- * Einstellung (eine Klappe im Reiter Odin) und der Einsprung ({@code HidePlayersMixin}, der beide bekannten Formen von
- * {@code shouldRender} versucht, weil sich die Parameter zwischen den Versionen ändern).
+ * Origin: Odin (BSD-3-Clause, Odtheking), {@code features/impl/render/HidePlayers.kt} and {@code EntityRendererMixin}.
+ * Adopted is the rule: a player is not drawn if they are a real player (version 4 UUID - NPCs
+ * have a different one), not yourself, and either all are hidden or they are closer than the distance;
+ * optionally only in the dungeon. Rebuilt in Java; what differs is how the dungeon is detected (see {@link #detectDungeon}), the
+ * setting (a fold-out in the Odin tab) and the injection ({@code HidePlayersMixin}, which tries both known forms of
+ * {@code shouldRender} because the parameters change between versions).
  *
- * {@link #shouldRender} läuft für jede Figur in jedem Bild - es rechnet nichts aus, was sich nicht schnell lesen lässt; den
- * Dungeon prüft der Tick zweimal je Sekunde und merkt sich das Ergebnis.
+ * {@link #shouldRender} runs for every entity in every frame - it computes nothing that cannot be read quickly; the
+ * tick checks the dungeon twice per second and remembers the result.
  */
 public final class HidePlayers {
 
@@ -57,9 +57,9 @@ public final class HidePlayers {
     }
 
     /**
-     * Steht man im Dungeon? Odin liest die Zeile der Tab-Liste, die mit "Area: " oder "Dungeon: " anfängt und
-     * "Catacombs" enthält. Hier zusätzlich der Kasten der Seitenleiste ("The Catacombs (F7)") - er steht dort, solange man
-     * im Dungeon ist, auch wenn die Tab-Liste gerade nicht gelesen wurde.
+     * Are you in the dungeon? Odin reads the line of the tab list that starts with "Area: " or "Dungeon: " and
+     * contains "Catacombs". Here additionally the sidebar box ("The Catacombs (F7)") - it is there as long as you are
+     * in the dungeon, even if the tab list has not just been read.
      */
     public static boolean detectDungeon(List<String> tabLines, List<String> sidebarLines) {
         if (tabLines != null) {
@@ -78,32 +78,32 @@ public final class HidePlayers {
     }
 
     /**
-     * Rein: Darf dieser Spieler ausgeblendet werden? Ohne "Only party members" jeder; mit nur einer, der in der eigenen Party ist. Entfernung, "Hide all" und "Only in Dungeons" entscheiden danach,
-     * wann und wie weit - die Auswahl der Spieler und das Wann/Wie weit sind zwei getrennte Fragen.
+     * Pure: may this player be hidden? Without "Only party members" anyone; with it only one who is in your own party. Distance, "Hide all" and "Only in Dungeons" then decide
+     * when and how far - the selection of players and the when/how far are two separate questions.
      */
     static boolean inScope(boolean onlyParty, boolean partyMember) {
         return !onlyParty || partyMember;
     }
 
     /**
-     * Rein: Was sagt Fishing > Frozen Blaze > Hide players zu einer Spielerfigur, solange das Set getragen wird? FALSE = nicht zeichnen; TRUE = zeichnen (Only party members, die Figur ist nicht in
-     * der Party, und Odins Hide Players ist aus); null = Odins Hide Players entscheidet (Entfernung, Only in Dungeons, Hide all). Ohne Only party members ist es immer FALSE - wie bisher.
+     * Pure: what does Fishing > Frozen Blaze > Hide players say about a player entity while the set is worn? FALSE = do not draw; TRUE = draw (Only party members, the entity is not in
+     * the party, and Odin's Hide Players is off); null = Odin's Hide Players decides (distance, Only in Dungeons, Hide all). Without Only party members it is always FALSE - as before.
      */
     static Boolean frozenBlazeVerdict(boolean onlyParty, boolean partyMember, boolean odinHidePlayers) {
         if (inScope(onlyParty, partyMember)) return Boolean.FALSE;
         return odinHidePlayers ? null : Boolean.TRUE;
     }
 
-    /** Soll diese Figur gezeichnet werden? Vom Einsprung in {@code EntityRenderer.shouldRender} gerufen */
+    /** Should this entity be drawn? Called from the injection in {@code EntityRenderer.shouldRender} */
     public static boolean shouldRender(Entity entity) {
-        // Fishing > Hooks > Hide other players' fishing hooks: Ein fremder Haken wird nicht gezeichnet (nach Feesh)
+        // Fishing > Hooks > Hide other players' fishing hooks: another player's hook is not drawn (after Feesh)
         if (entity instanceof net.minecraft.world.entity.projectile.FishingHook hook) return !HideOtherHooks.hides(hook);
-        // Fishing > Frozen Blaze > Hide damage numbers: Ein Rüstungsständer mit einer Schadenszahl als Namen wird nicht gezeichnet
-        // Fishing > Hook display: Der Text über dem eigenen Haken steht schon groß auf dem Bildschirm
+        // Fishing > Frozen Blaze > Hide damage numbers: an armor stand with a damage number as its name is not drawn
+        // Fishing > Hook display: the text above your own hook is already shown large on the screen
         if (entity instanceof net.minecraft.world.entity.decoration.ArmorStand stand) {
             return !FrozenBlaze.hidesDamage(stand) && !FishingHookDisplay.hides(stand);
         }
-        // Leap Menu > Hide Players: nach einem Sprung sind die Mitspieler nebenan ein paar Sekunden weg (ein Vergleich, solange es nicht läuft)
+        // Leap Menu > Hide Players: after a leap the teammates next to you are gone for a few seconds (one comparison while it is not running)
         if (com.shokiteufel.shokimod.sprung.SprungMenue.versteckenAktiv() && entity instanceof Player figur
                 && com.shokiteufel.shokimod.sprung.SprungMenue.versteckt(figur)) {
             return false;
@@ -112,18 +112,18 @@ public final class HidePlayers {
         boolean frozenBlaze = FrozenBlaze.hidesPlayers();
         if (!cfg.hidePlayers && !frozenBlaze) return true;
         if (!(entity instanceof Player)) return true;
-        // NPCs tragen keine Version-4-Kennung: Nur echte Spieler werden ausgeblendet
+        // NPCs do not have a version 4 UUID: only real players are hidden
         if (entity.getUUID().version() != 4) return true;
         Minecraft client = Minecraft.getInstance();
         if (entity == client.player) return true;
-        // Fishing > Frozen Blaze: Im ganzen Set werden alle echten Spieler ausgeblendet, ganz gleich wie weit und ob im Dungeon - mit Only party members nur die der eigenen Party
+        // Fishing > Frozen Blaze: in the full set all real players are hidden, no matter how far away and whether in the dungeon - with Only party members only those of your own party
         if (frozenBlaze) {
             boolean onlyParty = ModConfig.INSTANCE.fishing.frozenBlaze.hidePlayersOnlyParty;
             Boolean verdict = frozenBlazeVerdict(onlyParty, onlyParty && PartyRoster.INSTANCE.contains(entity.getName().getString()), cfg.hidePlayers);
             if (verdict != null) return verdict;
         }
         if (cfg.hidePlayersOnlyInDungeons && !inDungeons) return true;
-        // Only party members: wer nicht in der eigenen Party ist, bleibt sichtbar (die Frage nach dem Namen erst hier, nach allem Billigen)
+        // Only party members: whoever is not in your own party stays visible (the question about the name only here, after all the cheap checks)
         if (!inScope(cfg.hidePlayersOnlyParty, cfg.hidePlayersOnlyParty && PartyRoster.INSTANCE.contains(entity.getName().getString()))) return true;
         if (cfg.hidePlayersAll) return false;
         if (client.player == null) return true;

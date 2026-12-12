@@ -16,13 +16,13 @@ import java.time.ZoneId;
 import java.util.List;
 
 /**
- * Calendar real time: im Fenster "Calendar and Events" steht unter der Zeile "Starts in: 1d 14h 58m 9s" in grauer Schrift, wann das Ereignis in echt anfängt ("Wed Dec 2 2026 07:55").
+ * Calendar real time: in the "Calendar and Events" window, below the line "Starts in: 1d 14h 58m 9s", grey text shows when the event starts in real time ("Wed Dec 2 2026 07:55").
  *
- * <p>Wunsch des Users (1.12.): "in SkyBlock Calendar steht immer Event starts in xh ... bei SH wurde darunter noch angezeigt, wann in Reallife es startet; kannst du das kopieren". Die
- * Zeile gibt es aber nicht bei SkyHanni, sondern bei Skyblocker ({@code DateCalculatorTooltip}, "Date Calculator"); siehe CREDITS.md. Das Rechnen steht in {@link CalendarDates}.
+ * <p>Request from the user (1.12.): "the SkyBlock Calendar always says Event starts in xh ... SH additionally showed underneath when it starts in real life; can you copy that". However, the
+ * line does not exist in SkyHanni but in Skyblocker ({@code DateCalculatorTooltip}, "Date Calculator"); see CREDITS.md. The calculation is in {@link CalendarDates}.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#calendarRealTime()}), von Haus aus aus. Braucht keinen Ort, nur "in SkyBlock". Die Zeile kommt nur in der
- * Beschreibung eines Stücks im Kalender-Fenster dazu; die Beschreibung selbst bleibt, wie sie ist.
+ * <p>A feature of its own, not one of the 26.3 transition ({@link FeatureGate#calendarRealTime()}), off by default. Needs no location, only "in SkyBlock". The line is only added to the
+ * description of an item in the calendar window; the description itself stays as it is.
  */
 public final class CalendarRealTime {
 
@@ -39,7 +39,7 @@ public final class CalendarRealTime {
         if (lines == null || stack == null || stack.isEmpty() || lines.size() < 2 || !FeatureGate.calendarRealTime() || !GameState.Server.isSkyblock()) return;
         if (!(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen) || !CalendarDates.isCalendarTitle(screen.getTitle().getString())) return;
         try {
-            // Je Stück ein Schlüssel: zwei Ereignisse gleichen Namens bringen sich nicht durcheinander
+            // One key per item: two events with the same name do not get in each other's way
             String key = lines.get(0).getString() + "#" + System.identityHashCode(stack);
             long now = System.currentTimeMillis();
             boolean hour24 = ModConfig.INSTANCE.inventory.calendarRealTime.hour24;
@@ -49,12 +49,12 @@ public final class CalendarRealTime {
                 if (seconds < 0) continue;
                 long base = BASELINES.baseFor(screen, key, text, now);
                 String date = CalendarDates.format(CalendarDates.startMillis(base, seconds), hour24, ZoneId.systemDefault());
-                // Direkt unter der Zeile "Starts in:", grau und schräg wie bei Skyblocker
+                // Directly below the "Starts in:" line, grey and italic as in Skyblocker
                 lines.add(i + 1, Component.literal(date).withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
                 return;
             }
         } catch (RuntimeException e) {
-            // Eine Beschreibung darf nie wegen dieser Zeile fehlen (zum Beispiel eine Liste, die sich nicht ändern lässt)
+            // A description must never go missing because of this line (for example a list that cannot be modified)
         }
     }
 }

@@ -13,43 +13,43 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Chocolate Factory stats (Inventory > Chocolate Factory, seit 2.10.17): der reine Teil - die Muster der Beschreibungen, das Lesen in ein Datenpaket und die Zeilen des Kastens. Ohne Spiel,
- * damit er sich prüfen lässt; das Lesen der Plätze und das Zeichnen stehen in {@link ChocolateFactory} und {@code ChocolateFactoryHud}.
+ * Chocolate Factory stats (Inventory > Chocolate Factory, since 2.10.17): the pure part - the patterns of the descriptions, reading into a data packet and the lines of the box. Without the game,
+ * so that it can be tested; reading the slots and drawing are in {@link ChocolateFactory} and {@code ChocolateFactoryHud}.
  *
- * <p>Vorbild ist SkyHannis "Chocolate Factory Stats" ({@code features/inventory/chocolatefactory/CFStats.kt}, gespeist von {@code CFDataLoader}, {@code CFTimeTowerManager} und {@code HitmanApi}).
- * Die Muster der Zeilen sind die von SkyHanni (dort mit Farbcodes, hier ohne: {@code SkyBlockItems.loreOf} liefert die Zeilen ohne Farbcodes), aber nicht an feste Platznummern gebunden - gelesen
- * wird jeder Platz des Fensters, den ein Muster trifft. Die Rechnung "Zeit bis zum Prestige" ist die von SkyHanni ({@code CFApi.timeUntilNeed}) ohne das Kaninchen Mu (+0,7 beim Time Tower),
- * dessen Besitz das Fenster nicht verrät.
+ * <p>The model is SkyHanni's "Chocolate Factory Stats" ({@code features/inventory/chocolatefactory/CFStats.kt}, fed by {@code CFDataLoader}, {@code CFTimeTowerManager} and {@code HitmanApi}).
+ * The patterns of the lines are SkyHanni's (there with colour codes, here without: {@code SkyBlockItems.loreOf} returns the lines without colour codes), but not tied to fixed slot numbers - every
+ * slot of the window that a pattern matches is read. The "time until prestige" calculation is SkyHanni's ({@code CFApi.timeUntilNeed}) without the rabbit Mu (+0.7 for the Time Tower),
+ * whose ownership the window does not reveal.
  *
- * <p><b>Nicht übernommen</b> (SkyHanni hat es, hier fehlt es): die Zeit bis zum besten Upgrade (braucht die Tabelle, wie viel Schokolade jedes Kaninchen bringt), "Full Hitman Slots" und
- * "Hitman Claims" (brauchen den Plan der Eier), die Chocolate-bis-Prestige- und Raw-Per-Second-Zeile.
+ * <p><b>Not adopted</b> (SkyHanni has it, here it is missing): the time until the best upgrade (needs the table of how much chocolate each rabbit brings), "Full Hitman Slots" and
+ * "Hitman Claims" (need the schedule of the eggs), the Chocolate-until-Prestige and Raw-Per-Second lines.
  */
 final class ChocolateFactoryStats {
 
-    /** Welches Fenster ist offen? */
+    /** Which window is open? */
     enum Window { NONE, FACTORY, PAUSED, HITMAN }
 
-    /** Welche Gruppen der Liste stehen (die Kopfzeilen mit der Schokolade und dem Prestige immer) */
+    /** Which groups of the list are shown (the header lines with the chocolate and the prestige always) */
     record Groups(boolean production, boolean barn, boolean timeTower, boolean leaderboard, boolean hitman) {
         static final Groups ALL = new Groups(true, true, true, true, true);
     }
 
-    /** Ein Time-Tower-Ladung dauert 8 Stunden (mit dem Kaninchen Einstein 7: das Fenster verrät es nicht) */
+    /** A Time Tower charge lasts 8 hours (with the rabbit Einstein 7: the window does not reveal it) */
     static final long CHARGE_MILLIS = 8L * 3_600_000L;
-    /** Ein Hitman-Platz ist nach 20 echten Minuten (ein SkyBlock-Tag) wieder frei */
+    /** A Hitman slot is free again after 20 real minutes (one SkyBlock day) */
     static final long HITMAN_SLOT_MILLIS = 20L * 60_000L;
-    /** Die höchste Prestige-Stufe (SkyHanni: maxPrestige aus den Daten des Repos, Vorgabe 6) */
+    /** The highest prestige level (SkyHanni: maxPrestige from the repo's data, default 6) */
     static final int MAX_PRESTIGE = 6;
-    /** Ohne gelesenen Wert gilt die erste Schwelle (SkyHanni: chocolateForPrestige = 150.000.000) */
+    /** Without a read value the first threshold applies (SkyHanni: chocolateForPrestige = 150,000,000) */
     static final long FIRST_PRESTIGE_COST = 150_000_000L;
 
-    // ------------------------------------------------------------------ Muster (ohne Farbcodes; Groß- und Kleinschreibung gilt gleich, nur die Namen der Plätze sind streng)
+    // ------------------------------------------------------------------ Patterns (without colour codes; case is ignored, only the slot names are strict)
 
-    /** "74.15 per second" im Chocolate-Platz; Name des Platzes "5,272,230 Chocolate" */
+    /** "74.15 per second" in the Chocolate slot; name of the slot "5,272,230 Chocolate" */
     private static final Pattern NAME_CHOCOLATE = Pattern.compile("^([\\d,.]+[kKmMbBtT]?) Chocolate$");
     private static final Pattern PER_SECOND = Pattern.compile("^([\\d,.]+) per second$", Pattern.CASE_INSENSITIVE);
     private static final Pattern ALL_TIME = Pattern.compile("^All-time Chocolate: ([\\d,]+)$", Pattern.CASE_INSENSITIVE);
-    /** Name des Prestige-Platzes "Chocolate Factory III" */
+    /** Name of the prestige slot "Chocolate Factory III" */
     private static final Pattern NAME_PRESTIGE = Pattern.compile("^Chocolate Factory ([IVX]+)$");
     private static final Pattern THIS_PRESTIGE = Pattern.compile("^Chocolate this Prestige: ([\\d,]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern MAX_CHOCOLATE = Pattern.compile("^Max Chocolate: (.+)$", Pattern.CASE_INSENSITIVE);
@@ -58,7 +58,7 @@ final class ChocolateFactoryStats {
     private static final Pattern LB_PLACE = Pattern.compile("^You are #([\\d,]+)(?: in all-time)?(?: Chocolate\\.)?$", Pattern.CASE_INSENSITIVE);
     private static final Pattern LB_PERCENT = Pattern.compile("^You are in the top ([\\d.]+)% of players!$", Pattern.CASE_INSENSITIVE);
     private static final Pattern BARN = Pattern.compile("^Your Barn: (\\d+)/(\\d+) Rabbits$", Pattern.CASE_INSENSITIVE);
-    /** Name des Time-Tower-Platzes "Time Tower III" (die Stufe des Upgrades) */
+    /** Name of the Time Tower slot "Time Tower III" (the level of the upgrade) */
     private static final Pattern NAME_TOWER = Pattern.compile("^Time Tower ([IVX]+)$");
     private static final Pattern TOWER_CHARGES = Pattern.compile("^Charges: (\\d+)/(\\d+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern TOWER_EMPTY = Pattern.compile("^What does it do\\? Nobody knows\\.\\.\\.$", Pattern.CASE_INSENSITIVE);
@@ -69,18 +69,18 @@ final class ChocolateFactoryStats {
     private static final Pattern HITMAN_SLOT_CD = Pattern.compile("^Slot cooldown: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern HITMAN_ALL_CD = Pattern.compile("^All slots in: ([\\w ]+)$", Pattern.CASE_INSENSITIVE);
     private static final Pattern DURATION_PART = Pattern.compile("(\\d{1,9})\\s*([dhms])");
-    /** Name eines Mitarbeiters: "Rabbit Bro - [14] Employee" (ein Kaninchen ohne Stufe heißt "Rabbit Bro - Unemployed") */
+    /** Name of an employee: "Rabbit Bro - [14] Employee" (a rabbit without a level is called "Rabbit Bro - Unemployed") */
     private static final Pattern EMPLOYEE = Pattern.compile("^Rabbit \\S+ - \\[(\\d+)\\].*$");
-    /** Name eines Upgrades mit Stufe als römischer Zahl hinten: "Time Tower III", "Rabbit Barn CCXXI", auch "Chocolate Factory VI" (das Prestige) */
+    /** Name of an upgrade with the level as a Roman numeral at the end: "Time Tower III", "Rabbit Barn CCXXI", also "Chocolate Factory VI" (the prestige) */
     private static final Pattern TIERED = Pattern.compile("^(.+)\\s([IVXLCDM]+)$");
 
     private static final DateTimeFormatter HAPPENS_AT = DateTimeFormatter.ofPattern("EEEE, MMM d h:mm a", Locale.ENGLISH);
 
-    // ------------------------------------------------------------------ Daten
+    // ------------------------------------------------------------------ Data
 
-    /** Was bisher aus den Plätzen gelesen ist; -1 (Zeiten 0) heißt: nicht gelesen. Zeiten sind Millisekunden der Systemuhr */
+    /** What has been read from the slots so far; -1 (times 0) means: not read. Times are milliseconds of the system clock */
     static final class Data {
-        /** Wann der Chocolate-Platz zuletzt gelesen wurde: ab da läuft die Schokolade weiter */
+        /** When the Chocolate slot was last read: from then on the chocolate keeps running */
         long readAt;
         long chocolate = -1;
         double perSecond = -1;
@@ -105,7 +105,7 @@ final class ChocolateFactoryStats {
         long slotCooldownAt;
         long allSlotsAt;
 
-        /** Ist schon irgendetwas gelesen? */
+        /** Has anything at all been read yet? */
         boolean any() {
             return chocolate >= 0 || perSecond >= 0 || barnCurrent >= 0 || towerCharges >= 0 || hitmanSeen || prestige > 0 || leaderboard >= 0 || multiplier >= 0;
         }
@@ -140,16 +140,16 @@ final class ChocolateFactoryStats {
             allSlotsAt = 0;
         }
 
-        /** Eine Zeile fürs Log: der Stand, an dem man sieht, was gelesen wurde */
+        /** A line for the log: the state, showing what was read */
         String summary() {
             return "chocolate=" + chocolate + " perSecond=" + perSecond + " prestige=" + prestige + " multiplier=" + multiplier + " barn=" + barnCurrent + "/" + barnMax
                     + " tower=" + towerCharges + "/" + towerMax + " level=" + towerLevel + " leaderboard=" + leaderboard + " hitman=" + (hitmanSeen ? eggs + " eggs, " + purchased + " slots" : "none");
         }
     }
 
-    // ------------------------------------------------------------------ Fenster
+    // ------------------------------------------------------------------ Windows
 
-    /** Rein: Welches Fenster ist das? "Chocolate Factory" ist das Hauptfenster; "Hoppity" und "Chocolate Factory Milestones" zeigen den letzten Stand weiter; "Rabbit Hitman" liefert die Eier */
+    /** Pure: Which window is this? "Chocolate Factory" is the main window; "Hoppity" and "Chocolate Factory Milestones" keep showing the last state; "Rabbit Hitman" provides the eggs */
     static Window windowOf(String title) {
         if (title == null) return Window.NONE;
         String clean = TextCodes.strip(title).trim();
@@ -159,9 +159,9 @@ final class ChocolateFactoryStats {
         return Window.NONE;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
-    /** Rein: Die Zahl einer Menge wie "4B", "60B", "150M", "1.5M", "12k" oder "1,234,567"; -1, wenn es keine ist */
+    /** Pure: The number of an amount such as "4B", "60B", "150M", "1.5M", "12k" or "1,234,567"; -1 if it is not one */
     static long parseAmount(String text) {
         if (text == null) return -1;
         String t = text.trim().replace(",", "");
@@ -182,7 +182,7 @@ final class ChocolateFactoryStats {
         }
     }
 
-    /** Rein: Die Dauer aus "7h59m58s", "8h 8m 6s" oder "59m58s" in Millisekunden; -1, wenn keine Einheit darin steht */
+    /** Pure: The duration from "7h59m58s", "8h 8m 6s" or "59m58s" in milliseconds; -1 if it contains no unit */
     static long parseDuration(String text) {
         if (text == null) return -1;
         Matcher m = DURATION_PART.matcher(text);
@@ -221,10 +221,10 @@ final class ChocolateFactoryStats {
     }
 
     /**
-     * Rein: Liest einen Platz in das Datenpaket. Gibt zurück, ob ein Muster getroffen hat.
+     * Pure: Reads a slot into the data packet. Returns whether a pattern matched.
      *
-     * <p>Der Chocolate-Platz (Name "N Chocolate") und der Prestige-Platz (Name "Chocolate Factory III") lesen ihre Zeilen nur unter diesem Namen; die Zeilen der übrigen Plätze sind so
-     * eigen, dass ihr Wortlaut genügt. Der Hitman-Platz des Hauptfensters beginnt bei jedem Lesen von vorn (wie bei SkyHanni): Fehlt die Zeile eines Zeitgebers, ist er abgelaufen.
+     * <p>The Chocolate slot (name "N Chocolate") and the prestige slot (name "Chocolate Factory III") read their lines only under this name; the lines of the other slots are so
+     * distinctive that their wording is enough. The Hitman slot of the main window starts from scratch on every read (as in SkyHanni): if a timer's line is missing, it has expired.
      */
     static boolean apply(Data d, Window window, String rawName, List<String> lore, long now) {
         if (d == null || window == Window.NONE) return false;
@@ -263,7 +263,7 @@ final class ChocolateFactoryStats {
                 hit = true;
             }
         }
-        // Der Time-Tower-Platz: sein Name nennt die Stufe, seine Zeilen die Ladungen; "Status" allein ist zu allgemein
+        // The Time Tower slot: its name states the level, its lines the charges; "Status" alone is too generic
         towerItem = towerItem || has(lines, TOWER_CHARGES, TOWER_EMPTY, TOWER_NEXT);
         if (window == Window.FACTORY && has(lines, HITMAN_EGGS, HITMAN_PURCHASED, HITMAN_SLOT_CD, HITMAN_ALL_CD)) d.resetHitman();
         if (has(lines, LB_PLACE)) d.percentile = -1;
@@ -278,7 +278,7 @@ final class ChocolateFactoryStats {
                         d.perSecond = Double.parseDouble(m.group(1).replace(",", ""));
                         hit = true;
                     } catch (NumberFormatException ignored) {
-                        // keine Zahl: bleibt, wie es war
+                        // no number: stays as it was
                     }
                     continue;
                 }
@@ -310,7 +310,7 @@ final class ChocolateFactoryStats {
                     d.multiplier = Double.parseDouble(m.group(1));
                     hit = true;
                 } catch (NumberFormatException ignored) {
-                    // keine Zahl: bleibt
+                    // no number: stays
                 }
                 continue;
             }
@@ -324,7 +324,7 @@ final class ChocolateFactoryStats {
                     d.percentile = Double.parseDouble(m.group(1));
                     hit = true;
                 } catch (NumberFormatException ignored) {
-                    // keine Zahl: bleibt
+                    // no number: stays
                 }
                 continue;
             }
@@ -390,24 +390,24 @@ final class ChocolateFactoryStats {
         return hit;
     }
 
-    // ------------------------------------------------------------------ Rechnen
+    // ------------------------------------------------------------------ Calculating
 
-    /** Rein: Die Schokolade, die seit dem Lesen dazugekommen ist: die Menge je Sekunde mal die Sekunden - außer auf dem Höchststand (SkyHanni: chocolateSinceUpdate) */
+    /** Pure: The chocolate added since reading: the amount per second times the seconds - except at the maximum (SkyHanni: chocolateSinceUpdate) */
     static long sinceRead(Data d, long now) {
         if (d.perSecond <= 0 || d.readAt <= 0 || (d.maxChocolate >= 0 && d.maxChocolate == d.chocolate)) return 0;
         long seconds = Math.max(0, (now - d.readAt) / 1000);
         return (long) (d.perSecond * seconds);
     }
 
-    /** Rein: Die Produktion ohne den Multiplikator, ganzzahlig (SkyHanni: rawChocPerSecond) */
+    /** Pure: The production without the multiplier, as an integer (SkyHanni: rawChocPerSecond) */
     static int rawPerSecond(Data d) {
         if (d.perSecond <= 0 || d.multiplier <= 0) return 0;
         return (int) (d.perSecond / d.multiplier + 0.01);
     }
 
     /**
-     * Rein: Sekunden, bis {@code goal} erreicht ist (zählend ab dem Prestige-Stand beim Lesen); {@code +Unendlich}, wenn nichts produziert wird. Port von {@code CFApi.timeUntilNeed} und
-     * {@code ChocolateAmount.timeUntilGoal}: Solange der Time Tower läuft, gilt die Produktion mit ihm, danach die ohne ihn; abgezogen wird, was seit dem Lesen vergangen ist.
+     * Pure: Seconds until {@code goal} is reached (counting from the prestige state at reading time); {@code +Unendlich} if nothing is produced. Port of {@code CFApi.timeUntilNeed} and
+     * {@code ChocolateAmount.timeUntilGoal}: while the Time Tower is running, production with it applies, afterwards without it; what has elapsed since reading is subtracted.
      */
     static double secondsUntil(Data d, long goal, long now) {
         int raw = rawPerSecond(d);
@@ -431,7 +431,7 @@ final class ChocolateFactoryStats {
         return seconds - sinceRead;
     }
 
-    /** Rein: Die Ladungen des Time Towers jetzt: Seit dem Lesen kann eine weitere dazugekommen sein (alle 8 Stunden eine), höchstens bis zum Maximum */
+    /** Pure: The Time Tower's charges now: since reading, another one may have been added (one every 8 hours), at most up to the maximum */
     static int chargesNow(Data d, long now) {
         if (d.towerCharges < 0) return -1;
         int charges = d.towerCharges;
@@ -441,17 +441,17 @@ final class ChocolateFactoryStats {
         return d.towerMax > 0 ? Math.min(charges, d.towerMax) : charges;
     }
 
-    /** Rein: Wann der Time Tower voll ist (Millisekunden), oder 0, wenn er es schon ist oder der Stand fehlt */
+    /** Pure: When the Time Tower is full (milliseconds), or 0 if it already is or the state is missing */
     static long towerFullAt(Data d, long now) {
         int charges = chargesNow(d, now);
         if (charges < 0 || d.towerMax <= 0 || charges >= d.towerMax || d.towerNextAt <= 0) return 0;
         long next = d.towerNextAt;
-        // Eine Ladung, die inzwischen dazukam, hat die nächste verschoben
+        // A charge added in the meantime has shifted the next one
         while (next <= now) next += CHARGE_MILLIS;
         return next + CHARGE_MILLIS * (d.towerMax - (charges + 1));
     }
 
-    /** Rein: Die offenen Plätze des Hitmans jetzt: gekaufte, minus die Eier zum Abholen, minus die auf Wartezeit (je 20 Minuten); nie unter null (Port von getOpenSlots) */
+    /** Pure: The Hitman's open slots now: bought ones, minus the eggs to claim, minus those on cooldown (20 minutes each); never below zero (port of getOpenSlots) */
     static int openSlots(Data d, long now) {
         int base = d.purchased - Math.max(0, d.eggs);
         if (d.allSlotsAt > now) {
@@ -461,14 +461,14 @@ final class ChocolateFactoryStats {
         return Math.max(0, base);
     }
 
-    // ------------------------------------------------------------------ Schreiben
+    // ------------------------------------------------------------------ Writing
 
-    /** Rein: Eine ganze Zahl mit Tausenderpunkten ("5,272,230") */
+    /** Pure: A whole number with thousands separators ("5,272,230") */
     static String separated(long value) {
         return String.format(Locale.ROOT, "%,d", value);
     }
 
-    /** Rein: Eine Zahl mit höchstens zwei Stellen und Tausenderpunkten, ohne nachlaufende Nullen ("3,780.72", "226,843.2", "13,610,592") */
+    /** Pure: A number with at most two decimals and thousands separators, without trailing zeros ("3,780.72", "226,843.2", "13,610,592") */
     static String number(double value) {
         if (value == Math.rint(value) && Math.abs(value) < 1e15) return separated((long) value);
         String s = String.format(Locale.ROOT, "%,.2f", value);
@@ -479,7 +479,7 @@ final class ChocolateFactoryStats {
         return s;
     }
 
-    /** Rein: Der Multiplikator mit höchstens drei Stellen ("1.399", "1.77") */
+    /** Pure: The multiplier with at most three decimals ("1.399", "1.77") */
     static String multiplierText(double value) {
         String s = String.format(Locale.ROOT, "%.3f", value);
         s = s.replaceAll("0+$", "");
@@ -487,7 +487,7 @@ final class ChocolateFactoryStats {
         return s;
     }
 
-    /** Rein: Eine Dauer wie "1d 13h 59m 4s"; Einheiten mit null fehlen, eine Dauer unter einer Sekunde ist "0s" */
+    /** Pure: A duration such as "1d 13h 59m 4s"; units of zero are omitted, a duration under one second is "0s" */
     static String duration(long millis) {
         long total = Math.max(0, millis / 1000);
         long days = total / 86_400;
@@ -502,7 +502,7 @@ final class ChocolateFactoryStats {
         return sb.toString().trim();
     }
 
-    /** Rein: Eine römische Zahl bis 3999 ("III"); sonst die Zahl */
+    /** Pure: A Roman numeral up to 3999 ("III"); otherwise the number */
     static String roman(int n) {
         if (n <= 0 || n >= 4000) return Integer.toString(n);
         int[] values = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
@@ -518,7 +518,7 @@ final class ChocolateFactoryStats {
         return sb.toString();
     }
 
-    /** Rein: Der Text zu einer Zeit bis zum Ziel: "Never" ohne Produktion, "Now" wenn erreicht, sonst die Dauer (Farben wie bei SkyHanni) */
+    /** Pure: The text for a time until the goal: "Never" without production, "Now" if reached, otherwise the duration (colours as in SkyHanni) */
     static String goalText(double seconds) {
         if (Double.isInfinite(seconds) || Double.isNaN(seconds)) return "§cNever";
         if (seconds <= 0) return "§aNow";
@@ -526,15 +526,15 @@ final class ChocolateFactoryStats {
     }
 
     /**
-     * Rein: Die Zeilen des Kastens (mit Farbcodes wie bei SkyHanni; eine leere Zeile ist eine Leerzeile), in der Reihenfolge von SkyHannis Standardliste: Kopf, Schokolade, Prestige,
-     * Produktion, Multiplikator, Barn, Time Tower, Leaderboard - und darunter der Hitman. Leer, wenn noch nichts gelesen ist.
+     * Pure: The lines of the box (with colour codes as in SkyHanni; an empty line is a blank line), in the order of SkyHanni's default list: header, chocolate, prestige,
+     * production, multiplier, barn, Time Tower, leaderboard - and below that the Hitman. Empty if nothing has been read yet.
      */
     static List<String> lines(Data d, long now, Groups groups) {
         List<String> out = new ArrayList<>();
         if (d == null || !d.any()) return out;
         long since = sinceRead(d, now);
 
-        // Kopf, Schokolade und Prestige
+        // Header, chocolate and prestige
         out.add("§6§lChocolate Factory" + (d.prestige > 0 ? " " + roman(d.prestige) : ""));
         if (d.chocolate >= 0) {
             boolean max = d.maxChocolate >= 0 && d.maxChocolate == d.chocolate;
@@ -547,7 +547,7 @@ final class ChocolateFactoryStats {
             out.add("§eTime To Prestige: " + goalText(secondsUntil(d, goal, now)));
         }
 
-        // Produktion
+        // Production
         if (groups.production() && d.perSecond >= 0) {
             out.add("");
             out.add("§ePer Second: §6" + number(d.perSecond));
@@ -556,7 +556,7 @@ final class ChocolateFactoryStats {
             out.add("§ePer Day: §6" + number(d.perSecond * 86_400));
         }
 
-        // Multiplikator, Barn, Time Tower, Leaderboard
+        // Multiplier, barn, Time Tower, leaderboard
         List<String> middle = new ArrayList<>();
         if (d.multiplier >= 0) middle.add("§eChocolate Multiplier: §6" + multiplierText(d.multiplier));
         if (groups.barn() && d.barnCurrent >= 0) middle.add("§eBarn: §6" + d.barnCurrent + "/" + d.barnMax + " Rabbits");
@@ -581,14 +581,14 @@ final class ChocolateFactoryStats {
         return out;
     }
 
-    /** Rein: Die Zeilen zum Time Tower: wie viele Ladungen, ob er läuft, wann er voll ist */
+    /** Pure: The lines about the Time Tower: how many charges, whether it is running, when it is full */
     static List<String> towerLines(Data d, long now) {
         List<String> out = new ArrayList<>();
         int charges = chargesNow(d, now);
         if (charges < 0) return out;
         String count = charges + "/" + Math.max(d.towerMax, charges) + " Charges";
         boolean active = d.towerEndsAt > now;
-        // SkyHanni schreibt bei laufendem Time Tower nur "Active"; hier steht die Zahl der Ladungen dahinter, damit man sie immer sieht
+        // With a running Time Tower SkyHanni only writes "Active"; here the number of charges follows, so that you always see it
         out.add("§eTime Tower: " + (active ? "§d§lActive §6(" + count + ")" : "§6" + count));
         if (d.towerMax <= 0) return out;
         long fullAt = towerFullAt(d, now);
@@ -602,17 +602,17 @@ final class ChocolateFactoryStats {
         return out;
     }
 
-    // ------------------------------------------------------------------ Zahlen auf den Icons
+    // ------------------------------------------------------------------ Numbers on the icons
 
-    /** Was auf ein Icon geschrieben wird: der Text und seine Farbe (ARGB) */
+    /** What is written on an icon: the text and its colour (ARGB) */
     record Tip(String text, int colour) {
     }
 
     static final int TIP_WHITE = 0xFFFFFFFF;
-    /** Das Häkchen auf der höchsten Stufe (SkyHanni: "§a✔") */
+    /** The check mark at the highest level (SkyHanni: "§a✔") */
     static final Tip MAXED = new Tip("✔", 0xFF55FF55);
 
-    /** Rein: Die Farbe der Stufe eines Mitarbeiters nach seinem Rang (SkyHanni: stackTip eines Kaninchens); unter 10 weiß */
+    /** Pure: The colour of an employee's level according to its rank (SkyHanni: stackTip of a rabbit); white below 10 */
     static int employeeColour(int level) {
         if (level < 10) return TIP_WHITE;
         if (level <= 74) return 0xFF55FF55;
@@ -624,7 +624,7 @@ final class ChocolateFactoryStats {
         return 0xFFFF5555;
     }
 
-    /** Rein: Die römische Zahl bis 3999 ("CCXXI" wird 221); 0, wenn es keine gültige ist */
+    /** Pure: The Roman numeral up to 3999 ("CCXXI" becomes 221); 0 if it is not a valid one */
     static int romanToInt(String token) {
         if (token == null || token.isEmpty()) return 0;
         int total = 0;
@@ -648,11 +648,11 @@ final class ChocolateFactoryStats {
                 previous = value;
             }
         }
-        // "MIX" oder "IIII" sind keine Zahlen: gültig ist nur die übliche Schreibweise
+        // "MIX" or "IIII" are not numbers: only the usual spelling is valid
         return total > 0 && roman(total).equals(token) ? total : 0;
     }
 
-    /** Rein: Kostet das Stück noch Schokolade? Dann steht unter "Cost" eine Zeile mit "Chocolate"; ein Upgrade auf der höchsten Stufe hat keine (SkyHanni: price == null) */
+    /** Pure: Does the item still cost chocolate? Then there is a line with "Chocolate" under "Cost"; an upgrade at the highest level has none (SkyHanni: price == null) */
     static boolean hasChocolateCost(List<String> lines) {
         for (ShopValue.Cost cost : ShopValue.readCosts(lines)) {
             if (cost.name().toLowerCase(Locale.ROOT).contains("chocolate")) return true;
@@ -660,7 +660,7 @@ final class ChocolateFactoryStats {
         return false;
     }
 
-    /** Rein: Die erste Zeile, die das Muster trifft, oder null */
+    /** Pure: The first line that matches the pattern, or null */
     private static Matcher firstMatch(List<String> lines, Pattern pattern) {
         for (String raw : lines) {
             if (raw == null) continue;
@@ -674,18 +674,18 @@ final class ChocolateFactoryStats {
     static final int TIP_RED = 0xFFFF5555;
 
     /**
-     * Rein: Die Zahl auf dem Icon eines Platzes, oder null (SkyHanni: "Show Stack Sizes", {@code CFUpgrade.stackTip}). Ein Mitarbeiter ("Rabbit Bro - [14] Employee") zeigt seine Stufe in der Farbe seines
-     * Ranges (weiß, grün, blau, lila, gold, hellrot, aqua, rot); ein Upgrade mit römischer Stufe im Namen ("Time Tower III") und das Prestige ("Chocolate Factory VI") zeigen die Stufe in Weiß. Auf der
-     * höchsten Stufe steht ein grünes Häkchen: bei Mitarbeitern und Upgrades, wenn keine Schokolade mehr kostet; beim Prestige, wenn die Zeile "Requires ... Chocolate this Prestige" fehlt. Ein Kaninchen
-     * ohne Stufe und alles andere bekommt nichts. Zwei Plätze gehen eigene Wege (Wunsch des Users, 5.12.): Der Time Tower zeigt seine Ladungen "1/3" - grün, solange er läuft, sonst rot - und der Hitman
-     * die Eier zum Abholen (nur, wenn es welche gibt). Beides hat SkyHanni nicht. Anders als bei SkyHanni sind es keine festen Platznummern aus dem Repo, sondern die Namen der Plätze.
+     * Pure: The number on a slot's icon, or null (SkyHanni: "Show Stack Sizes", {@code CFUpgrade.stackTip}). An employee ("Rabbit Bro - [14] Employee") shows its level in the colour of its
+     * rank (white, green, blue, purple, gold, light red, aqua, red); an upgrade with a Roman level in the name ("Time Tower III") and the prestige ("Chocolate Factory VI") show the level in white. At the
+     * highest level there is a green check mark: for employees and upgrades when it no longer costs chocolate; for the prestige when the line "Requires ... Chocolate this Prestige" is missing. A rabbit
+     * without a level and everything else gets nothing. Two slots go their own way (request from the user, 5.12.): the Time Tower shows its charges "1/3" - green while it is running, otherwise red - and the Hitman
+     * the eggs to claim (only if there are any). SkyHanni has neither. Unlike SkyHanni, these are not fixed slot numbers from the repo but the names of the slots.
      */
     static Tip stackTip(String rawName, List<String> lore) {
         String name = rawName == null ? "" : TextCodes.strip(rawName).trim();
         if (name.isEmpty()) return null;
         List<String> lines = lore == null ? List.of() : lore;
 
-        // Der Time Tower: seine Ladungen statt der Stufe, grün solange er läuft ("Status: ACTIVE ..."), sonst rot
+        // The Time Tower: its charges instead of the level, green while it is running ("Status: ACTIVE ..."), otherwise red
         Matcher charges = firstMatch(lines, TOWER_CHARGES);
         if (charges != null) {
             int current = toInt(charges.group(1));
@@ -695,7 +695,7 @@ final class ChocolateFactoryStats {
             boolean active = status != null && status.group(1).equalsIgnoreCase("ACTIVE");
             return new Tip(current + "/" + max, active ? TIP_GREEN : TIP_RED);
         }
-        // Der Hitman: die Eier, die man abholen kann
+        // The Hitman: the eggs that can be claimed
         Matcher eggs = firstMatch(lines, HITMAN_EGGS);
         if (eggs != null) {
             int count = toInt(eggs.group(1));

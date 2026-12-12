@@ -9,20 +9,20 @@ import net.minecraft.core.particles.ParticleOptions;
 import java.lang.reflect.Method;
 
 /**
- * Erzwingt ein Partikel - für "Show always".
+ * Forces a particle - for "Show always".
  *
- * Sodium Extra schaltet Partikel je Art ab, indem es {@code ParticleEngine.createParticle} gleich am Anfang abbricht.
- * Wer dort einen Schalter "Dust aus" hat, sieht auch den Staub der Divan-Rüstung nicht - egal, was diese Mod
- * einstellt. Für ein Item, das auf "Show always" steht, soll das nicht gelten.
+ * Sodium Extra switches off particles per type by aborting {@code ParticleEngine.createParticle} right at the start.
+ * Whoever has a switch "dust off" there does not see the dust of the Divan armor either - no matter what this mod
+ * is set to. For an item that is set to "Show always", this should not apply.
  *
- * So geht es: Der Mixin an {@code handleParticleEvent} setzt die Markierung ({@link #arm()}), sobald ein Paket zu so
- * einem Item gehört, und nimmt sie nach der Verarbeitung wieder weg. Solange sie steht, greift der Einsprung
- * {@code ParticleEngineForceMixin} - mit höherer Priorität als Sodium Extra, also vor dessen Abbruch - und erzeugt das
- * Partikel selbst, genau so wie {@code createParticle} es tut: {@code makeParticle}, dann {@code add}.
+ * This is how it works: the mixin on {@code handleParticleEvent} sets the mark ({@link #arm()}) as soon as a packet belongs to such
+ * an item, and removes it again after processing. While it is set, the injection
+ * {@code ParticleEngineForceMixin} takes effect - with a higher priority than Sodium Extra, so before its abort - and creates the
+ * particle itself, exactly as {@code createParticle} does: {@code makeParticle}, then {@code add}.
  *
- * {@code makeParticle} ist privat und steht deshalb nur per Reflection im Zugriff - kein {@code @Shadow}: Ein Mixin, das auf
- * eine umbenannte Methode zeigt, lässt das Spiel beim Start abstürzen; eine Reflection, die ins Leere greift, schaltet nur
- * dieses eine Feature ab ("Show always" tut dann nichts) und schreibt eine Zeile ins Log.
+ * {@code makeParticle} is private and therefore only accessible via reflection - no {@code @Shadow}: a mixin that
+ * points at a renamed method makes the game crash on startup; a reflection that reaches into the void only switches off
+ * this one feature ("Show always" then does nothing) and writes a line into the log.
  */
 public final class ParticleForce {
 
@@ -30,13 +30,13 @@ public final class ParticleForce {
     private static boolean broken = false;
     private static Method make;
     private static Method add;
-    /** Wie viele Partikel auf diesem Weg erzeugt wurden - für die Prüfung und den Mitschreiber */
+    /** How many particles were created this way - for the check and the recorder */
     private static int created = 0;
 
     private ParticleForce() {
     }
 
-    /** Die nächsten Partikel, die die Engine bekommt, werden erzwungen - bis {@link #disarm()} */
+    /** The next particles the engine receives are forced - until {@link #disarm()} */
     public static void arm() {
         armed = true;
     }
@@ -53,14 +53,14 @@ public final class ParticleForce {
         return created;
     }
 
-    /** Ob das Erzwingen auf dieser Version geht (nein, wenn die Reflection nichts fand) */
+    /** Whether forcing works on this version (no if the reflection found nothing) */
     public static boolean works() {
         return !broken;
     }
 
     /**
-     * Das Partikel selbst erzeugen und in die Engine legen. Null, wenn es nicht geht - dann läuft das Original weiter,
-     * und was Sodium Extra abbricht, bleibt abgebrochen.
+     * Create the particle itself and put it into the engine. Null if it does not work - then the original keeps running,
+     * and what Sodium Extra aborts stays aborted.
      */
     public static Particle create(ParticleEngine engine, ParticleOptions options, double x, double y, double z,
                                   double xd, double yd, double zd) {

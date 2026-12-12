@@ -12,16 +12,16 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Locale;
 
 /**
- * Dojo > Discipline helper (Idee und Regeln von Skyblocker, DisciplineTestHelper): In Master Taos Test of Discipline tragen die Zombies den Namen eines Schwerts
- * (Wood, Iron, Gold, Diamond). Treffen darf man jeden nur mit dem passenden Schwert; ein falscher Schlag kostet Punkte. Der Helfer umrandet die Zombies, die zu
- * dem Schwert in der Hand passen, in der Farbe dieses Schwerts - wechselt man das Schwert, wechselt der Umriss.
+ * Dojo > Discipline helper (idea and rules from Skyblocker, DisciplineTestHelper): In Master Tao's Test of Discipline the zombies carry the name of a sword
+ * (Wood, Iron, Gold, Diamond). Each may only be hit with the matching sword; a wrong hit costs points. The helper outlines the zombies that match
+ * the sword in hand, in the color of that sword - if you switch swords, the outline switches.
  *
- * Der Name steht nicht am Zombie selbst, sondern an einem Armor Stand darüber (DojoNames). Die Zuordnung und das Schwert sind rein und ohne Spiel prüfbar;
- * {@link #mark} läuft im Tick der Mob-Markierung (EntityHighlightManager) und schreibt nur in dessen Umriss-Mengen.
+ * The name is not on the zombie itself but on an armor stand above it (DojoNames). The assignment and the sword are pure and testable without the game;
+ * {@link #mark} runs in the tick of the mob highlighting (EntityHighlightManager) and only writes into its outline sets.
  */
 public final class DojoDiscipline {
 
-    /** Die vier Schwerter: Kennung bei SkyBlock, Name des Gegenstands im Spiel (falls die Kennung fehlt) und die Farbe des Umrisses (Skyblocker: braun, silber, gold, cyan) */
+    /** The four swords: SkyBlock ID, name of the in-game item (in case the ID is missing) and the color of the outline (Skyblocker: brown, silver, gold, cyan) */
     enum Sword {
         WOOD("WOOD_SWORD", "wooden_sword", 0xA52A2A),
         IRON("IRON_SWORD", "iron_sword", 0xC0C0C0),
@@ -39,7 +39,7 @@ public final class DojoDiscipline {
         }
     }
 
-    /** Wie viele Zeilen das Protokoll höchstens schreibt: Es soll zeigen, ob die Namen gefunden werden, nicht jeden Tick füllen */
+    /** How many lines the log writes at most: it is meant to show whether the names are found, not fill up every tick */
     private static final int LOG_MAX = 12;
     private static int logged = 0;
     private static String lastLog = "";
@@ -47,13 +47,13 @@ public final class DojoDiscipline {
     private DojoDiscipline() {
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Welches Schwert verlangt ein Zombie mit diesem Namen ("<Zeichen> Wood" usw.)? null, wenn der Name keins nennt */
+    /** Which sword does a zombie with this name ("<symbol> Wood" etc.) require? null if the name mentions none */
     static Sword needed(String zombieName) {
         if (zombieName == null) return null;
         String text = DojoNames.plain(zombieName);
-        // Nur die Buchstaben zählen: Das Zeichen vor dem Namen (Untoten-Symbol) und die Abstände sind Beiwerk
+        // Only the letters count: the symbol before the name (undead icon) and the spacing are trimmings
         StringBuilder letters = new StringBuilder();
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -66,7 +66,7 @@ public final class DojoDiscipline {
         return null;
     }
 
-    /** Das Schwert in der Hand: nach der SkyBlock-Kennung, sonst nach dem Gegenstand im Spiel; null, wenn es keins der vier ist */
+    /** The sword in hand: by the SkyBlock ID, otherwise by the in-game item; null if it is none of the four */
     static Sword held(String skyblockId, String vanillaPath) {
         if (skyblockId != null) {
             for (Sword s : Sword.values()) {
@@ -81,19 +81,19 @@ public final class DojoDiscipline {
         return null;
     }
 
-    /** Soll dieser Zombie umrandet werden? Nur wenn er ein Schwert verlangt und genau das in der Hand liegt */
+    /** Should this zombie be outlined? Only if it requires a sword and exactly that one is in hand */
     static boolean shouldGlow(Sword needed, Sword held) {
         return needed != null && needed == held;
     }
 
-    // ------------------------------------------------------------------ Spiel
+    // ------------------------------------------------------------------ Game
 
-    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Discipline? */
+    /** Is the helper currently running: switched on, in the arena and in the Test of Discipline? */
     public static boolean active() {
         return FeatureGate.dojoDiscipline() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.DISCIPLINE;
     }
 
-    /** Die Zombies zu dem Schwert in der Hand umranden. Aus dem Tick der Mob-Markierung gerufen, einmal je Tick */
+    /** Outline the zombies matching the sword in hand. Called from the tick of the mob highlighting, once per tick */
     public static void mark(Minecraft client) {
         if (client == null || client.level == null || client.player == null || !active()) return;
 
@@ -117,14 +117,14 @@ public final class DojoDiscipline {
         log(scene.zombies().size(), named, marked, held, scene);
     }
 
-    /** Das Protokoll: wenn sich der Stand ändert, höchstens zwolfmal; ohne Zeile zu "Zombies, aber keine Namen" bliebe ein falsches Namensformat unsichtbar */
+    /** The log: when the state changes, at most twelve times; without a line on "zombies, but no names" a wrong name format would stay invisible */
     private static void log(int zombies, int named, int marked, Sword held, DojoNames.Scene scene) {
         if (logged >= LOG_MAX) return;
         String key = zombies + "/" + named + "/" + marked + "/" + held;
         if (key.equals(lastLog)) return;
         lastLog = key;
         logged++;
-        // Kein Name erkannt: ein paar Namen aus der Nähe zeigen, damit das Format sichtbar wird
+        // No name recognized: show a few names from nearby so that the format becomes visible
         String sample = named == 0 ? DojoNames.sample(scene.stands()) : "";
         ShokiMod.LOGGER.info("[Dojo] Discipline: {} zombies, {} with a sword name, {} outlined, sword in hand {}{}",
                 zombies, named, marked, held == null ? "none of the four" : held, sample);

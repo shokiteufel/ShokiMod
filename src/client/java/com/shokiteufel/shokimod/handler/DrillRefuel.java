@@ -16,37 +16,37 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Drill hat nur noch wenig Treibstoff: eine Chatzeile mit einem Klick zum Auftanken.
+ * The drill has only little fuel left: a chat line with a click to refuel.
  *
- * Hypixel schreibt "Your Auspicious Divan's Drill has 50% fuel remaining!". Darauf folgt eine
- * Zeile mit {@code [Refuel ...]}; der Klick holt die fehlenden Oil Barrels aus dem Sack
- * ({@code /gfs OIL_BARREL 5}), wartet eine Sekunde und ruft dann Jotraeline an
- * ({@code /call jotraeline}), die den Drill füllt (siehe {@link CommandSequence}).
+ * Hypixel writes "Your Auspicious Divan's Drill has 50% fuel remaining!". This is followed by a
+ * line with {@code [Refuel ...]}; the click gets the missing Oil Barrels from the sack
+ * ({@code /gfs OIL_BARREL 5}), waits one second and then calls Jotraeline
+ * ({@code /call jotraeline}), who fills the drill (see {@link CommandSequence}).
  *
- * Die Rechnung nach Angabe des Users: Ein Tank fasst 100.000 Treibstoff, ein Oil Barrel füllt 10.000
- * nach - also zehn Prozentpunkte. Bei 50 % fehlen 50.000, das sind 5 Barrels. Es wird abgerundet: Ein
- * Barrel zu viel liefe über und ginge verloren. Bei 95 % ist kein ganzes Barrel nötig, dann kommt keine Zeile.
+ * The calculation as stated by the user: a tank holds 100,000 fuel, an Oil Barrel refills 10,000
+ * - that is, ten percentage points. At 50% there are 50,000 missing, that is 5 barrels. It is rounded down: one
+ * barrel too many would overflow and be lost. At 95% no whole barrel is needed, so no line comes.
  *
- * Der Klick führt zu {@code /shoki refuel}, nicht zu den Befehlen selbst: Die Menge steht in der Mod, nicht in
- * der Zeile, und ein zweiter Klick auf dieselbe Zeile holt nicht noch einmal Barrels.
+ * The click leads to {@code /shoki refuel}, not to the commands themselves: the amount is stored in the mod, not in
+ * the line, and a second click on the same line does not fetch barrels again.
  */
 public final class DrillRefuel {
 
-    /** Das Kommando, das die Chatzeile ausführt */
+    /** The command that the chat line runs */
     public static final String CLICK_COMMAND = "/shoki refuel";
 
-    /** "Your Auspicious Divan's Drill has 50% fuel remaining!" - der Name des Drills wechselt, die Prozent auch */
+    /** "Your Auspicious Divan's Drill has 50% fuel remaining!" - the drill's name varies, so does the percentage */
     private static final Pattern LOW = Pattern.compile(
             "^Your (?<drill>.+?) has (?<percent>\\d{1,3})% fuel remaining!$");
 
-    /** So viel Treibstoff fasst der Tank, und so viel füllt ein Oil Barrel nach (Angabe des Users) */
+    /** This much fuel the tank holds, and this much an Oil Barrel refills (as stated by the user) */
     static final int TANK_FUEL = 100_000;
     static final int BARREL_FUEL = 10_000;
     static final String BARREL_ID = "OIL_BARREL";
-    /** Wer den Drill auftankt: der Kontakt der Abiphone, angerufen mit /call */
+    /** Who refuels the drill: the Abiphone contact, called with /call */
     static final String CONTACT = "jotraeline";
 
-    /** Was der Klick holt: der Drill, sein Stand und die Zahl der Barrels */
+    /** What the click fetches: the drill, its level and the number of barrels */
     record Refill(String drill, int percent, int barrels) {
     }
 
@@ -55,14 +55,14 @@ public final class DrillRefuel {
     private DrillRefuel() {
     }
 
-    /** Wie viele ganze Barrels in den Tank passen, wenn er bei {@code percent} Prozent steht. Abgerundet; 0 heißt: es lohnt sich nicht */
+    /** How many whole barrels fit into the tank when it is at {@code percent} percent. Rounded down; 0 means: not worth it */
     static int barrels(int percent) {
         if (percent < 0 || percent >= 100) return 0;
         long missing = (long) TANK_FUEL * (100 - percent) / 100;
         return (int) (missing / BARREL_FUEL);
     }
 
-    /** Die Meldung "Your X has N% fuel remaining!" erkennen - oder null */
+    /** Recognize the message "Your X has N% fuel remaining!" - or null */
     static Refill parse(String plain) {
         if (plain == null) return null;
         Matcher m = LOW.matcher(plain.trim());
@@ -73,12 +73,12 @@ public final class DrillRefuel {
         return new Refill(m.group("drill").trim(), percent, barrels);
     }
 
-    /** Die Befehle, die der Klick ausführt: erst die Barrels holen, dann anrufen (eine Sekunde dazwischen macht die Folge) */
+    /** The commands that the click runs: first fetch the barrels, then call (the sequence puts one second in between) */
     static List<String> commands(Refill refill) {
         return List.of("gfs " + BARREL_ID + " " + refill.barrels(), "call " + CONTACT);
     }
 
-    /** Eine Chatzeile, ohne Farbcodes */
+    /** A chat line, without color codes */
     public static void onChatMessage(String plain) {
         if (!FeatureGate.drillRefuel() || !GameState.Server.isSkyblock()) return;
         Refill refill = parse(plain);
@@ -91,12 +91,12 @@ public final class DrillRefuel {
         client.player.sendSystemMessage(message(refill));
     }
 
-    /** "[Refuel: 5 Oil Barrels]" - der anklickbare Teil nennt gleich, wie viele geholt werden */
+    /** "[Refuel: 5 Oil Barrels]" - the clickable part says right away how many are fetched */
     static String clickText(Refill refill) {
         return "[Refuel: " + refill.barrels() + (refill.barrels() == 1 ? " Oil Barrel]" : " Oil Barrels]");
     }
 
-    /** Die Zeile: der Stand und der Klick */
+    /** The line: the level and the click */
     static Component message(Refill refill) {
         StringBuilder hover = new StringBuilder("Runs, one second apart:");
         for (String command : commands(refill)) hover.append("\n/").append(command);
@@ -111,7 +111,7 @@ public final class DrillRefuel {
                 .append(click);
     }
 
-    /** Der Klick: Barrels holen und anrufen - einmal je Zeile */
+    /** The click: fetch barrels and call - once per line */
     public static void run() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -126,7 +126,7 @@ public final class DrillRefuel {
         CommandSequence.enqueue(commands(refill));
     }
 
-    /** Nur für die Tests */
+    /** Only for the tests */
     static void resetForTests() {
         pending = null;
     }

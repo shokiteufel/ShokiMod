@@ -26,19 +26,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Inventory > Bazaar > Custom icons: Im Fenster des Basars bekommen einzelne Knöpfe ein Bild, das man auf einen Blick erkennt (Wunsch des Users, 5.12.): "Create Buy Order" und "Create
- * Sell Offer" jedes Produkts sind ein Zettel mit "Buy" und ein Zettel mit "Sell" statt der zwei Karten, und die Karte links von der Fackel in der unteren Reihe ist eine Uhr statt
- * einer Karte (für die Historie). Welcher Platz gemeint ist, sagen die Regeln in {@link BazaarIconRules}.
+ * Inventory > Bazaar > Custom icons: In the bazaar window some buttons get an image you recognise at a glance (request from the user, 5.12.): "Create Buy Order" and "Create
+ * Sell Offer" of every product are a slip of paper with "Buy" and a slip with "Sell" instead of the two maps, and the map to the left of the torch in the bottom row is a clock instead
+ * of a map (for the history). Which slot is meant is determined by the rules in {@link BazaarIconRules}.
  *
- * <p><b>Es ändert nur, was man sieht.</b> Der Gegenstand im Platz bleibt der echte: Beschreibung (Tooltip) und Klick sind die des Knopfes, der Server merkt nichts. Gezeichnet wird in
- * zwei Schritten: Der Einsprung {@link com.shokiteufel.shokimod.mixin.BazaarIconsMixin} tauscht beim Zeichnen des Platzes den Gegenstand gegen ein Papier oder eine Uhr ({@link
- * #replace}, am Gegenstand selbst erkannt - dieselbe Instanz wie im Platz); danach schreibt {@link #onSlotDrawn} "Buy" oder "Sell" auf das Papier.
+ * <p><b>It only changes what you see.</b> The item in the slot remains the real one: description (tooltip) and click are those of the button, the server notices nothing. Drawing happens in
+ * two steps: The injection {@link com.shokiteufel.shokimod.mixin.BazaarIconsMixin} swaps the item for a paper or a clock while the slot is drawn ({@link
+ * #replace}, recognised by the item itself - the same instance as in the slot); after that {@link #onSlotDrawn} writes "Buy" or "Sell" on the paper.
  *
- * <p>Gelesen wird in jedem Tick, solange ein Fenster des Basars offen ist (Hypixel füllt die Plätze erst nach dem Öffnen). Zeichen, Breiten und Papier stehen fertig in Feldern: Im
- * Zeichenaufruf wird nichts gebaut und nichts gemessen. Die Namen der Karten eines Fensters stehen einmal je Änderung im Log ({@code [BazaarIcons]}) - so steht dort auch, wie die
- * Karte neben der Fackel wirklich heißt.
+ * <p>Reading happens in every tick as long as a bazaar window is open (Hypixel only fills the slots after opening). Labels, widths and paper are ready in fields: nothing
+ * is built and nothing is measured in the draw call. The names of a window's maps are in the log once per change ({@code [BazaarIcons]}) - so it also shows there what the
+ * map next to the torch is really called.
  *
- * <p>Teil des Ordners Bazaar (Inventory > Bazaar / Auction House) und damit eine Funktion der 26.3-Umstellung: ruht mit dem 26.3-Schalter aus; von Haus aus aus.
+ * <p>Part of the Bazaar folder (Inventory > Bazaar / Auction House) and therefore a feature of the 26.3 transition: dormant when the 26.3 switch is off; off by default.
  */
 public final class BazaarCustomIcons {
 
@@ -48,13 +48,13 @@ public final class BazaarCustomIcons {
     private static final Component BUY_LABEL = Component.literal("Buy").withStyle(ChatFormatting.BOLD);
     private static final Component SELL_LABEL = Component.literal("Sell").withStyle(ChatFormatting.BOLD);
 
-    /** Der Gegenstand im Platz (dieselbe Instanz) -> Bild. Im Tick neu gebaut, im Zeichnen nur gelesen */
+    /** The item in the slot (the same instance) -> image. Rebuilt in the tick, only read while drawing */
     private static volatile Map<ItemStack, Kind> byStack = new IdentityHashMap<>();
-    /** Nummer des Platzes -> Bild; null wo nichts ersetzt wird */
+    /** Slot number -> image; null where nothing is replaced */
     private static volatile Kind[] bySlot = new Kind[0];
     private static ItemStack paper;
     private static ItemStack clock;
-    /** Die Breite der Zeichen bei {@link #LABEL_SCALE}: im Tick gemessen (die Schrift ändert sich nicht), im Zeichnen nur gelesen */
+    /** The width of the labels at {@link #LABEL_SCALE}: measured in the tick (the font does not change), only read while drawing */
     private static volatile float buyWidth;
     private static volatile float sellWidth;
     private static String lastLog = "";
@@ -72,7 +72,7 @@ public final class BazaarCustomIcons {
         lastLog = "";
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.bazaarCustomIcons() || client.player == null || !GameState.Server.isSkyblock()
@@ -114,8 +114,8 @@ public final class BazaarCustomIcons {
     }
 
     /**
-     * Einmal je Änderung ins Log: wie viele Zettel und welcher Platz die Historie ist - und alle Karten des Fensters mit Nummer und Namen, damit man sieht, wie die Karte neben der
-     * Fackel wirklich heißt (höchstens sechs). Ein Fenster, das noch leer ist, wird nicht gemeldet.
+     * Once per change into the log: how many slips and which slot is the history - and all maps of the window with number and name, so that you can see what the map next to the
+     * torch is really called (six at most). A window that is still empty is not reported.
      */
     private static void log(String title, List<Info> infos, Map<Integer, Kind> found) {
         if (infos.isEmpty()) return;
@@ -140,11 +140,11 @@ public final class BazaarCustomIcons {
         }
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
     /**
-     * Vom Einsprung beim Zeichnen eines Platzes: der Gegenstand, der gezeichnet wird. Ein Knopf, der ein anderes Bild bekommt, liefert ein Papier (Buy, Sell) oder eine Uhr (Historie);
-     * alles andere kommt unverändert zurück. Je Platz ein Blick in eine Tabelle - ohne offenes Fenster des Basars ist sie leer.
+     * From the injection while a slot is drawn: the item that gets drawn. A button that gets a different image returns a paper (Buy, Sell) or a clock (history);
+     * everything else is returned unchanged. One lookup in a table per slot - without an open bazaar window it is empty.
      */
     public static ItemStack replace(ItemStack stack) {
         Map<ItemStack, Kind> table = byStack;
@@ -152,21 +152,21 @@ public final class BazaarCustomIcons {
         Kind kind = table.get(stack);
         if (kind == null) return stack;
         if (kind == Kind.HISTORY) {
-            if (clock == null) clock = new ItemStack(Items.CLOCK); // frame-ok: einmal beim ersten Treffer, danach liegt es im Feld
+            if (clock == null) clock = new ItemStack(Items.CLOCK); // frame-ok: once on the first hit, after that it is in the field
             return clock;
         }
-        if (paper == null) paper = new ItemStack(Items.PAPER); // frame-ok: einmal beim ersten Treffer, danach liegt es im Feld
+        if (paper == null) paper = new ItemStack(Items.PAPER); // frame-ok: once on the first hit, after that it is in the field
         return paper;
     }
 
-    /** Vom Einsprung nach dem Zeichnen eines Platzes: "Buy" (grün) oder "Sell" (rot) mittig auf das Papier */
+    /** From the injection after a slot has been drawn: "Buy" (green) or "Sell" (red) centred on the paper */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         Kind[] kinds = bySlot;
         int index = slot.index;
         if (index < 0 || index >= kinds.length) return;
         Kind kind = kinds[index];
         if ((kind != Kind.BUY && kind != Kind.SELL) || slot.container instanceof Inventory) return;
-        // Der Gegenstand im Platz muss noch der sein, der gelesen wurde (ein Bild lang kann er gewechselt haben)
+        // The item in the slot must still be the one that was read (it may have changed within one frame)
         if (byStack.get(slot.getItem()) != kind) return;
         boolean buy = kind == Kind.BUY;
         float width = buy ? buyWidth : sellWidth;

@@ -4,12 +4,12 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 
 /**
- * Die Felder eines Partikel-Pakets, an einer einzigen Stelle gelesen.
+ * The fields of a particle packet, read in one single place.
  *
- * Das Paket heißt seine Felder je nach Minecraft-Version anders (auf 26.1 und 26.2 getX(), auf 26.3 x() - ein Record).
- * Statt das in jeder Klasse zu wissen, die ein Paket liest, steht es nur hier: Auf jedem Zweig ist diese Datei die
- * einzige, die sich unterscheidet, und die Übernahme einer neuen Version auf einen anderen Zweig kollidiert nicht mehr
- * in den Klassen, die das Paket auswerten.
+ * The packet names its fields differently depending on the Minecraft version (on 26.1 and 26.2 getX(), on 26.3 x() - a record).
+ * Instead of knowing this in every class that reads a packet, it is only here: on each branch this file is the
+ * only one that differs, and carrying over a new version to another branch no longer collides
+ * in the classes that evaluate the packet.
  */
 public final class ParticlePacketView {
 

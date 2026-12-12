@@ -9,31 +9,31 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest den Chat-Block einer geöffneten Leiche: Überschrift "UMBER CORPSE LOOT!", darunter "REWARDS" und je Ware eine Zeile, zum Schluss die Strichzeile -
- * ohne Minecraft-Klassen, damit es sich mit Beispielzeilen prüfen lässt.
+ * Reads the chat block of an opened corpse: heading "UMBER CORPSE LOOT!", below it "REWARDS" and one line per item, finally the line of dashes -
+ * without Minecraft classes, so that it can be tested with sample lines.
  *
- * Das Format steht seit 2.1.13 aus Schiggys latest.log fest ({@link com.shokiteufel.shokimod.scanner.ItemChanges}, {@link CorpseKeyCost}: Strichzeile, Überschrift,
- * Leerzeile, "REWARDS", je Ware eine Zeile - Gemstones mit Symbol davor, die Menge als "x20" -, Strichzeile) und stimmt mit dem überein, was Skyblockers
- * Corpse-Tracker liest. Die einzelnen Zeilen liest {@link RareLootParser#parseBundleLine}, dieselbe Regel wie beim Profit Tracker: So gelten dieselben Namen und
- * Kennungen, und "+1 bonus drop!" und die HotM-XP-Zeilen sind keine Ware.
+ * The format has been established since 2.1.13 from Schiggy's latest.log ({@link com.shokiteufel.shokimod.scanner.ItemChanges}, {@link CorpseKeyCost}: line of dashes, heading,
+ * blank line, "REWARDS", one line per item - gemstones with a symbol before them, the amount as "x20" -, line of dashes) and matches what Skyblocker's
+ * corpse tracker reads. The individual lines are read by {@link RareLootParser#parseBundleLine}, the same rule as in the Profit Tracker: so the same names and
+ * IDs apply, and "+1 bonus drop!" and the HotM XP lines are not items.
  *
- * Ein Block ohne Strichzeile am Ende (der Chat wurde unterbrochen) verfällt nach {@link #TIMEOUT_MS}, damit eine später gelesene Strichzeile nicht fremde Zeilen
- * dazurechnet.
+ * A block without a line of dashes at the end (the chat was interrupted) lapses after {@link #TIMEOUT_MS}, so that a line of dashes read later does not
+ * add unrelated lines.
  */
 final class CorpseReader {
 
-    /** "UMBER CORPSE LOOT!" - mit oder ohne Ausrufezeichen, die Sorte vorn */
+    /** "UMBER CORPSE LOOT!" - with or without exclamation mark, the type first */
     private static final Pattern START = Pattern.compile("^(?<type>LAPIS|TUNGSTEN|UMBER|VANGUARD) CORPSE LOOT!?");
-    /** Die Rettung des Schlüssels durch den Resourceful-Perk (so schreibt es auch {@link CorpseKeyCost}) */
+    /** The saving of the key by the Resourceful perk (this is also how {@link CorpseKeyCost} writes it) */
     private static final Pattern SAVED = Pattern.compile("^LUCKY! Your Resourceful perk saved your key from being consumed!");
-    /** Zeilen aus einem Chat dazwischen sind keine Beute */
+    /** Lines from a chat in between are not loot */
     private static final String[] FOREIGN_PREFIXES = {"Party >", "Guild >", "Co-op >", "From ", "To "};
 
-    /** So lange darf ein Block dauern, bis seine Strichzeile da ist - die Zeilen kommen im Abstand von Ticks */
+    /** How long a block may take until its line of dashes is there - the lines arrive a few ticks apart */
     static final long TIMEOUT_MS = 8_000L;
     static final int MAX_LINES = 60;
 
-    /** Die fertige Beute einer Leiche. {@code saved}: Der Perk hat den Schlüssel gerettet, bevor die Strichzeile kam */
+    /** The finished loot of a corpse. {@code saved}: the perk saved the key before the line of dashes came */
     record Loot(String type, List<Drop> drops, boolean saved) {
     }
 
@@ -44,20 +44,20 @@ final class CorpseReader {
     private int lines = 0;
     private boolean saved = false;
 
-    /** Steht gerade ein Block offen? */
+    /** Is a block currently open? */
     boolean active() {
         return in;
     }
 
-    /** Ist das die Zeile "LUCKY! Your Resourceful perk saved your key ..."? */
+    /** Is this the line "LUCKY! Your Resourceful perk saved your key ..."? */
     static boolean isSaved(String plain) {
         return plain != null && SAVED.matcher(plain.trim()).find();
     }
 
     /**
-     * Eine Chatzeile (ohne Farbcodes).
+     * A chat line (without colour codes).
      *
-     * @return die fertige Beute, wenn die Strichzeile am Ende kommt; sonst null
+     * @return the finished loot when the line of dashes at the end arrives; otherwise null
      */
     Loot feed(String plain, long now) {
         if (plain == null) return null;
@@ -65,7 +65,7 @@ final class CorpseReader {
 
         Matcher start = START.matcher(line);
         if (start.find()) {
-            // Eine neue Überschrift verwirft einen angefangenen Block
+            // A new heading discards a block already started
             in = true;
             type = start.group("type");
             drops.clear();
@@ -96,7 +96,7 @@ final class CorpseReader {
         return null;
     }
 
-    /** Alles vergessen - nach dem Ausschalten und im Test */
+    /** Forget everything - after switching off and in the test */
     void reset() {
         in = false;
         drops.clear();

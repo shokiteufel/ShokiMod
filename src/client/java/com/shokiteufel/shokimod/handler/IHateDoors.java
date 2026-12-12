@@ -21,30 +21,30 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * "I hate doors": die Türen des Dungeons (Eingang, Wither, Blut) werden im Client durch Glas ersetzt. Eins zu eins von NoammAddons
- * (CC0, {@code IHateDoors.kt} samt den Mixins {@code MixinRenderSectionRegion} und {@code MixinSodiumLevelSlice}; dort gehört es zum "cheat"-Bau).
+ * "I hate doors": the doors of the dungeon (entrance, wither, blood) are replaced by glass in the client. One to one from NoammAddons
+ * (CC0, {@code IHateDoors.kt} along with the mixins {@code MixinRenderSectionRegion} and {@code MixinSodiumLevelSlice}; there it belongs to the "cheat" build).
  *
- * <p>Es ist nur die Darstellung: Die Mixins tauschen den Block, den der Zeichner eines Chunk-Abschnitts beim Bauen des Netzes liest
- * ({@code RenderSectionRegion.getBlockState}, bei Sodium {@code LevelSlice.getBlockState}). Die Welt, die Kollision und alles, was der Server
- * sieht, bleiben wie sie sind. Ersetzt wird nur im Dungeon und nicht im Boss-Raum, nur in Höhe 69 bis 72 und nur dort, wo ein Tür-Platz des
- * Rasters liegt (jeder zweite Platz in Schritten von 16 Blöcken, ab dem ersten Raum).
+ * <p>It is only the rendering: the mixins swap the block that the renderer of a chunk section reads while building the mesh
+ * ({@code RenderSectionRegion.getBlockState}, with Sodium {@code LevelSlice.getBlockState}). The world, the collision and everything the server
+ * sees stay as they are. Replacement happens only in the dungeon and not in the boss room, only at height 69 to 72 and only where a door slot of the
+ * grid lies (every second slot in steps of 16 blocks, starting from the first room).
  *
- * <p>Damit ein Wechsel (Einstellung, Betreten des Dungeons) sichtbar wird, markiert {@link #tick} die Abschnitte der Türen zum Neuzeichnen -
- * genau wie bei Noamm nur dort, wo sich der Block wirklich anders darstellt.
+ * <p>So that a change (setting, entering the dungeon) becomes visible, {@link #tick} marks the sections of the doors for redrawing -
+ * just like in Noamm only where the block really renders differently.
  */
 public final class IHateDoors {
 
-    /** Der Abstand zwischen zwei Rasterplätzen: eine halbe Raumgröße (bei Noamm {@code DungeonScanner.roomSize / 2}) */
+    /** The distance between two grid slots: half a room size (in Noamm {@code DungeonScanner.roomSize / 2}) */
     static final int TUER_SCHRITT = Raster.RAUM / 2;
     private static final int UNTEN = 69;
     private static final int OBEN = 72;
-    /** Zehn Plätze in Schritten, dazu die zwei Blöcke einer Tür hinter dem letzten Platz (Noamm: {@code 10 * doorStep + 2}) */
+    /** Ten slots in steps, plus the two blocks of a door behind the last slot (Noamm: {@code 10 * doorStep + 2}) */
     private static final int GRENZE = 10 * TUER_SCHRITT + 2;
-    /** Höhe 69 bis 72 liegt im Abschnitt mit dem Index 4 (Höhe 64 bis 79) */
+    /** Height 69 to 72 lies in the section with index 4 (height 64 to 79) */
     private static final int ABSCHNITT_Y = 4;
 
     private static final Map<Block, BlockState> LEER = Map.of();
-    /** Welcher Block als welches Glas gezeichnet wird; wird atomar getauscht, weil die Zeichenfäden der Chunks mitlesen */
+    /** Which block is drawn as which glass; swapped atomically, because the chunk render threads read along */
     private static volatile Map<Block, BlockState> ersatz = LEER;
 
     private static int ticks;
@@ -59,11 +59,11 @@ public final class IHateDoors {
         ClientTickEvents.END_CLIENT_TICK.register(IHateDoors::tick);
     }
 
-    // ------------------------------------------------------------------ der Hook der Mixins (von den Zeichenfäden gerufen)
+    // ------------------------------------------------------------------ the hook of the mixins (called by the render threads)
 
     /**
-     * Der Block, den der Zeichner an dieser Stelle sehen soll. Gerufen für jeden Block, den der Zeichner liest: darum zuerst die billigen
-     * Fragen (ist etwas eingestellt, liegt die Höhe richtig), dann die Zuordnung des Blocks, zuletzt der Ort.
+     * The block that the renderer should see at this position. Called for every block the renderer reads: therefore first the cheap
+     * questions (is something set, is the height right), then the mapping of the block, and the location last.
      */
     public static BlockState renderState(int x, int y, int z, BlockState original) {
         Map<Block, BlockState> karte = ersatz;
@@ -76,8 +76,8 @@ public final class IHateDoors {
     }
 
     /**
-     * Liegt diese Stelle auf einem Tür-Platz des Rasters? Die Rechnung von Noamm: von der Ecke des ersten Raums (eins davor) an in Schritten von
-     * 16 Blöcken; ein Platz zählt als Tür, wenn Zeile und Spalte zusammen ungerade sind, und die Tür ist drei Blöcke breit.
+     * Does this position lie on a door slot of the grid? Noamm's calculation: from the corner of the first room (one before it) in steps of
+     * 16 blocks; a slot counts as a door if row and column together are odd, and the door is three blocks wide.
      */
     static boolean tuerPlatz(int x, int y, int z) {
         if (y < UNTEN || y > OBEN) return false;
@@ -90,13 +90,13 @@ public final class IHateDoors {
         return ((gitterX / TUER_SCHRITT + gitterZ / TUER_SCHRITT) & 1) != 0;
     }
 
-    // ------------------------------------------------------------------ Einstellungen und Neuzeichnen
+    // ------------------------------------------------------------------ settings and redrawing
 
     private static void tick(Minecraft client) {
         if (++ticks % 10 != 0) return;
         ClientLevel welt = client.level;
         if (welt == null || !FeatureGate.iHateDoors()) {
-            // Ausgeschaltet: das Glas muss wieder zur Tür werden - die schon gebauten Abschnitte neu zeichnen lassen (nur wenn man im Dungeon stand)
+            // Switched off: the glass has to turn back into a door - have the already built sections redrawn (only if one was in the dungeon)
             Map<Block, BlockState> vorher = ersatz;
             if (vorher != LEER) {
                 ersatz = LEER;
@@ -118,16 +118,16 @@ public final class IHateDoors {
             Map<Block, BlockState> vorher = ersatz;
             Map<Block, BlockState> nachher = bauen(c);
             ersatz = nachher;
-            // Noamm: eine Änderung der Einstellung markiert die Türen nur im Dungeon (außerhalb gibt es keine)
+            // Noamm: a change of the setting marks the doors only in the dungeon (outside there are none)
             if (imDungeon) tuerenNeuZeichnen(welt, vorher, nachher);
         } else if (imDungeon && !warImDungeon && ersatz != LEER) {
-            // Beim Betreten des Dungeons waren die ersten Chunk-Abschnitte schon gebaut, bevor klar war, dass man im Dungeon steht
+            // On entering the dungeon the first chunk sections had already been built before it was clear that one is in the dungeon
             tuerenNeuZeichnen(welt, LEER, ersatz);
         }
         warImDungeon = imDungeon;
     }
 
-    /** Ein Zahlenwert, der sich ändert, sobald sich etwas an den Einstellungen ändert - so wird die Karte nicht in jedem Takt neu gebaut */
+    /** A numeric value that changes as soon as something changes in the settings - so the map is not rebuilt in every tick */
     private static int unterschrift(IHateDoorsCategory c) {
         int u = (c.glassEntrance ? 1 : 0) | (c.glassWither ? 2 : 0) | (c.glassBlood ? 4 : 0);
         u = u * 32 + ordinal(c.entranceGlass);
@@ -140,7 +140,7 @@ public final class IHateDoors {
         return g == null ? GlassColour.DEFAULT.ordinal() : g.ordinal();
     }
 
-    /** Welcher Block als welches Glas gezeichnet wird, nach den Einstellungen (leer, wenn keine Türart gewählt ist) */
+    /** Which block is drawn as which glass, according to the settings (empty if no door type is chosen) */
     private static Map<Block, BlockState> bauen(IHateDoorsCategory c) {
         Map<Block, BlockState> karte = new HashMap<>();
         if (c.glassEntrance) karte.put(block("infested_chiseled_stone_bricks"), glas(c.entranceGlass));
@@ -149,7 +149,7 @@ public final class IHateDoors {
         return karte.isEmpty() ? LEER : Map.copyOf(karte);
     }
 
-    /** Ein Block über seinen Namen: 26.1 hat je Farbe ein Feld in {@code Blocks}, 26.2 eine Farbsammlung - nur das Register kennt in allen Fassungen denselben Weg */
+    /** A block by its name: 26.1 has a field per color in {@code Blocks}, 26.2 a color collection - only the registry knows the same way in all versions */
     private static Block block(String name) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.parse("minecraft:" + name));
     }
@@ -159,8 +159,8 @@ public final class IHateDoors {
     }
 
     /**
-     * Die Abschnitte der Türen neu zeichnen lassen, deren Blocks sich in der Darstellung unterscheiden (vorher gegen nachher) - wie
-     * {@code invalidateDoors} bei Noamm. Eine Tür ist drei mal drei Blöcke breit und vier hoch (Höhe 69 bis 72).
+     * Have the sections of the doors redrawn whose blocks differ in rendering (before against after) - like
+     * {@code invalidateDoors} in Noamm. A door is three by three blocks wide and four high (height 69 to 72).
      */
     private static void tuerenNeuZeichnen(ClientLevel welt, Map<Block, BlockState> vorher, Map<Block, BlockState> nachher) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

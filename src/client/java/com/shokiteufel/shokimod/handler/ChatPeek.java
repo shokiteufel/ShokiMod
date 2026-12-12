@@ -11,16 +11,16 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import java.util.function.BooleanSupplier;
 
 /**
- * Chat > Peek Chat: Solange die Taste gehalten wird, zeigt der Chat sich wie bei offenem Chatfenster - alle Zeilen in der hohen Fassung -, ohne dass die Tastatur
- * vom Spiel genommen wird.
+ * Chat > Peek Chat: While the key is held, the chat appears as with the chat window open - all lines in the tall version - without the keyboard
+ * being taken away from the game.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code ChatPeek}). Von dort stammt die Regel: Taste gewählt und gehalten, Spieler in der Welt, nicht beim Tippen auf einem
- * Schild und nicht in den Einstellungsfenstern; dann zeichnet das Spiel den Chat im Vordergrund-Modus und rechnet mit der Höhe des offenen Chats. Die
- * Umsetzung ist eigene Arbeit: Java; die Frage steht hier, die zwei Einsprünge ins Spiel sind dünn ({@code ChatPeekHudMixin}, {@code ChatPeekHeightMixin} in der
- * nicht zwingenden Mixin-Konfiguration: Passt eine Stelle nicht, fehlt nur diese Funktion).
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code ChatPeek}). The rule comes from there: key chosen and held, player in the world, not while typing on a
+ * sign and not in the settings windows; then the game draws the chat in foreground mode and calculates with the height of the open chat. The
+ * implementation is our own work: Java; the question is here, the two injections into the game are thin ({@code ChatPeekHudMixin}, {@code ChatPeekHeightMixin} in the
+ * non-mandatory mixin configuration: if a spot does not match, only this feature is missing).
  *
- * <p>Abweichung: Der Chat zeigt sich nur ohne Fenster oder bei einem Inventar oder Behälter - in jedem anderen Fenster (Einstellungen, HUD-Editor, Amboss, Schild)
- * kann man tippen, und die Taste soll dann nichts tun. SkyHanni schließt nur Schild, Einstellungen und HUD-Editor aus.
+ * <p>Deviation: The chat only appears without a window or with an inventory or container - in every other window (settings, HUD editor, anvil, sign)
+ * you can type, and the key should then do nothing. SkyHanni only excludes sign, settings and HUD editor.
  */
 public final class ChatPeek {
 
@@ -28,44 +28,44 @@ public final class ChatPeek {
     }
 
     /**
-     * Soll der Chat jetzt offen gezeigt werden? Wird in jedem Bild mehrfach gefragt: Ohne gewählte Taste kostet es einen Feldzugriff.
+     * Should the chat be shown open now? Asked several times in every frame: without a chosen key it costs one field access.
      */
     public static boolean peek() {
         int key = ModConfig.INSTANCE.chatTab.peekChat;
-        // Mit dem 26.3-Schalter aus zeigt die Taste nichts (die gewählte Taste bleibt gespeichert)
+        // With the 26.3 switch off the key shows nothing (the chosen key stays saved)
         if (!isKey(key) || !FeatureGate.update263()) return false;
         Minecraft client = Minecraft.getInstance();
         boolean playerPresent = client != null && client.player != null;
-        // Erst die Regel, dann die Tastatur - wie in peeking(), nur ohne je Frage (mehrmals je Bild) ein Objekt für die Tastenfrage anzulegen
+        // First the rule, then the keyboard - as in peeking(), only without creating an object for the key query per question (several times per frame)
         return allowed(key, playerPresent, playerPresent && screenAllows(client.gui.screen())) && ShortcutHandler.isDown(key);
     }
 
-    /** Die Höhe des offenen Chats in Pixeln (die der Spieler eingestellt hat) - mit ihr wird gerechnet, solange der Chat gezeigt wird */
+    /** The height of the open chat in pixels (the one the player has set) - used for calculation while the chat is shown */
     public static int focusedHeight() {
         return ChatComponent.getHeight(Minecraft.getInstance().options.chatHeightFocused().get());
     }
 
-    /** Ist der Wert eine Taste? (Werte unter 32 sind keine Tasten; -1 heißt: keine gewählt) */
+    /** Is the value a key? (Values below 32 are not keys; -1 means: none chosen) */
     static boolean isKey(int key) {
         return key >= 32;
     }
 
-    /** Hinter welchem Fenster darf der Chat gezeigt werden? Ohne Fenster und hinter Inventar und Behältern */
+    /** Behind which window may the chat be shown? Without a window and behind inventory and containers */
     private static boolean screenAllows(Screen screen) {
         return screen == null || screen instanceof AbstractContainerScreen<?>;
     }
 
     /**
-     * Die Regel, rein: gewählte Taste, Spieler in der Welt, ein Fenster, das das Tippen nicht braucht - und erst dann wird gefragt, ob die Taste unten ist.
+     * The rule, pure: chosen key, player in the world, a window that does not need typing - and only then is it asked whether the key is down.
      *
-     * @param screenAllows ob das offene Fenster (oder keines) den Chat zulässt
-     * @param keyDown      fragt die Tastatur
+     * @param screenAllows whether the open window (or none) permits the chat
+     * @param keyDown      asks the keyboard
      */
     static boolean peeking(int key, boolean playerPresent, boolean screenAllows, BooleanSupplier keyDown) {
         return allowed(key, playerPresent, screenAllows) && keyDown.getAsBoolean();
     }
 
-    /** Der Teil der Regel vor der Tastatur: gewählte Taste, Spieler in der Welt, ein Fenster, das das Tippen nicht braucht */
+    /** The part of the rule before the keyboard: chosen key, player in the world, a window that does not need typing */
     static boolean allowed(int key, boolean playerPresent, boolean screenAllows) {
         return isKey(key) && playerPresent && screenAllows;
     }

@@ -15,34 +15,34 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * Zwei Töne stumm schalten, die beim Angeln stören.
+ * Mute two sounds that are annoying while fishing.
  *
- * <p>Nachgebaut aus Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/sounds/MuteJadeDragonSound} und
- * {@code MuteReindrakeGifts}): Der Mixin in {@code SoundEngine.play} fragt hier für jeden Ton, ob er
- * verschluckt werden soll.
+ * <p>Rebuilt from Feesh (Apache 2.0, Sleepy-Panda/Feesh, {@code features/sounds/MuteJadeDragonSound} and
+ * {@code MuteReindrakeGifts}): the mixin in {@code SoundEngine.play} asks here for every sound whether it
+ * should be swallowed.
  * <ul>
- *   <li><b>Jade Dragon:</b> alle Töne {@code minecraft:entity.ender_dragon.*}, solange man im Moonglade Marsh
- *       in einer der beiden Zonen seiner Höhle steht, "Dragon's Lair" oder "Murkwater Depths".</li>
- *   <li><b>Reindrake-Geschenke:</b> der laute Ton {@code minecraft:item.totem.use}, wenn man in Jerry's
- *       Workshop ein Geschenk aufhebt. Er wird an der Lautstärke erkannt: nur der mit genau 0,5 ist das
- *       Geschenk; ein echter Totem der Unsterblichkeit klingt anders und bleibt hörbar.</li>
+ *   <li><b>Jade Dragon:</b> all {@code minecraft:entity.ender_dragon.*} sounds while you are in the Moonglade Marsh
+ *       in one of the two zones of its cave, "Dragon's Lair" or "Murkwater Depths".</li>
+ *   <li><b>Reindrake gifts:</b> the loud sound {@code minecraft:item.totem.use} when you pick up a gift in Jerry's
+ *       Workshop. It is recognized by its volume: only the one with exactly 0.5 is the
+ *       gift; a real Totem of Undying sounds different and stays audible.</li>
  * </ul>
  *
- * <p>Die Zone steht nicht in der Tab-Liste, sondern in der Seitenleiste ("⏣ Murkwater Depths"). Sie wird
- * einmal in der Sekunde gelesen, und nur, wenn der Jade-Dragon-Schalter an ist und man im Moonglade Marsh steht.
+ * <p>The zone is not in the tab list but in the sidebar ("⏣ Murkwater Depths"). It is
+ * read once per second, and only if the Jade Dragon switch is on and you are in the Moonglade Marsh.
  */
 public final class SoundMute {
 
     static final String JADE_DRAGON_PREFIX = "entity.ender_dragon.";
     static final String REINDRAKE_SOUND = "item.totem.use";
-    /** Die Lautstärke, mit der Hypixel den Ton beim Geschenk spielt */
+    /** The volume at which Hypixel plays the sound for the gift */
     static final float REINDRAKE_VOLUME = 0.5f;
     static final String DRAGON_LAIR = "Dragon's Lair";
     static final String MURKWATER_DEPTHS = "Murkwater Depths";
 
     private static final int SCAN_TICKS = 20;
     private static final Pattern CODE = Pattern.compile("§.");
-    /** Die Zone steht hinter einem Zeichen außerhalb von ASCII, und manche haben ein Bild dazwischen */
+    /** The zone stands behind a non-ASCII character, and some have an icon in between */
     private static final Pattern NON_ASCII = Pattern.compile("[^\\u0000-\\u007F]");
 
     private static boolean inDragonCave = false;
@@ -60,12 +60,12 @@ public final class SoundMute {
         return ModConfig.INSTANCE.fishing.mute;
     }
 
-    /** Wie viele Töne bisher verschluckt wurden - zum Nachsehen im Log und für die Probe */
+    /** How many sounds have been swallowed so far - for looking up in the log and for the test */
     public static int mutedCount() {
         return muted;
     }
 
-    // ---- Wo steht man? ----
+    // ---- Where are you? ----
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.mute()) {
@@ -85,8 +85,8 @@ public final class SoundMute {
     }
 
     /**
-     * Die Zone aus den Zeilen der Seitenleiste: die Zeile mit dem Ortszeichen, ohne dieses und ohne alles,
-     * was nicht ASCII ist. "⏣ Abandoned🐍 Quarry" wird zu "Abandoned Quarry".
+     * The zone from the lines of the sidebar: the line with the location symbol, without it and without anything
+     * that is not ASCII. "⏣ Abandoned🐍 Quarry" becomes "Abandoned Quarry".
      */
     static String zoneOf(List<String> lines) {
         for (String raw : lines) {
@@ -99,10 +99,10 @@ public final class SoundMute {
     }
 
     /**
-     * Steht in der Zeile eines der Zeichen, die Hypixel vor die Zone setzt? Wie bei Feesh ({@code WorldUtils.zonePrefixes}): das Ortszeichen
-     * (U+23E3), das kyrillische "ф" der Rift und zwei Zeichen aus dem privaten Bereich (U+E067, U+E020), die der Server mit seinem Resourcepack
-     * zu Bildern macht. Im Moonglade Marsh steht vor der Zone das U+E067 - mit dem Ortszeichen allein fand die Mod die Höhle nie
-     * (Aufnahme Schiggy 09.11., 18:00: " §7 §2Murkwater§2 Loch").
+     * Does the line contain one of the characters Hypixel puts in front of the zone? As with Feesh ({@code WorldUtils.zonePrefixes}): the location symbol
+     * (U+23E3), the Cyrillic "ф" of the Rift and two characters from the private use area (U+E067, U+E020), which the server turns into
+     * images with its resource pack. In the Moonglade Marsh the zone is preceded by U+E067 - with the location symbol alone the mod never found the cave
+     * (recording by Schiggy 09 Nov, 18:00: " §7 §2Murkwater§2 Loch").
      */
     static boolean hasZoneSymbol(String line) {
         for (int i = 0; i < line.length(); i++) {
@@ -112,18 +112,18 @@ public final class SoundMute {
         return false;
     }
 
-    /** Für die Probe: so tun, als stünde man in der Höhle */
+    /** For the test: act as if you were in the cave */
     static void setInDragonCaveForTest(boolean in) {
         inDragonCave = in;
     }
 
-    // ---- Der Ton ----
+    // ---- The sound ----
 
     /**
-     * Soll dieser Ton verschluckt werden?
+     * Should this sound be swallowed?
      *
-     * @param id     der Ton, mit Namensraum ("minecraft:item.totem.use")
-     * @param volume die Lautstärke, die der Erzeuger eingestellt hat
+     * @param id     the sound, with namespace ("minecraft:item.totem.use")
+     * @param volume the volume set by whoever created it
      */
     public static boolean shouldCancel(Identifier id, float volume) {
         boolean cancel = wouldCancel(id, volume);
@@ -132,8 +132,8 @@ public final class SoundMute {
     }
 
     /**
-     * Würde dieser Ton verschluckt? Wie {@link #shouldCancel}, nur ohne mitzuzählen - für die, die nur wissen wollen, ob er noch kommt (die Lautstärke beim
-     * Angeln fasst einen Ton nicht an, den die Stummschaltung ohnehin verschluckt: sie erkennt das Geschenk an der unveränderten Lautstärke 0,5).
+     * Would this sound be swallowed? Like {@link #shouldCancel}, only without counting it - for those who only want to know whether it is still coming (the fishing
+     * volume feature does not touch a sound that the mute swallows anyway: the mute recognizes the gift by the unchanged volume 0.5).
      */
     public static boolean wouldCancel(Identifier id, float volume) {
         MuteCategory c = cfg();

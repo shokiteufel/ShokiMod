@@ -21,31 +21,31 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Pet exp tooltip: Hält man Umschalt, während man über einem Pet zeigt, steht in seiner Beschreibung, wie viel Erfahrung es von der Stufe 100 (bei den Pets, die bis 200
- * gehen, danach von der Stufe 200) schon hat - der Fortschritt in Prozent, ein Balken und "Erfahrung/Ziel".
+ * Pet exp tooltip: If you hold Shift while pointing at a pet, its description shows how much experience it already has of level 100 (for pets that go up to 200,
+ * afterwards of level 200) - the progress in percent, a bar and "experience/target".
  *
- * <p>Wunsch des Users (3.12.): "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt (sollte SH einmal
- * selber überprüfen)". Nachgesehen bei SkyHanni ({@code features/pets/PetExpTooltip.kt}, am Klon gelesen): Dort hängt sich die Mod an die Beschreibung jedes Pets und fügt bei
- * gehaltener Umschalttaste (oder immer, mit "Show always") zwei Zeilen ein - "Progress to Level 100: 48.7%" und einen Balken mit "Erfahrung/Ziel" -, und zwar hinter der Zeile
- * "MAX LEVEL" oder der Zeile "Progress to Level" des Spiels. Die Erfahrung kommt aus den eigenen Daten des Pet-Items ({@code petInfo}). Übernommen ist die Anzeige, nicht der
- * Code.
+ * <p>Request from the user (3.12.): "bei einer Mod sollte es eine Anzeige geben, wie viel EXP das Pet hat von Lvl 100, sobald man über ein Pet hovert und Shift drückt (sollte SH einmal
+ * selber überprüfen)". Looked up at SkyHanni ({@code features/pets/PetExpTooltip.kt}, read from the clone): There the mod hooks into the description of every pet and, with
+ * Shift held (or always, with "Show always"), inserts two lines - "Progress to Level 100: 48.7%" and a bar with "experience/target" -, namely after the line
+ * "MAX LEVEL" or the game's line "Progress to Level". The experience comes from the pet item's own data ({@code petInfo}). Adopted is the display, not the
+ * code.
  *
- * <p><b>Anders als SkyHanni:</b> SkyHanni rechnet für jede Seltenheit außer Bingo mit den Zahlen eines legendären Pets (25.353.230 bis Stufe 100); die Erfahrung bis Stufe 100
- * ist aber je Seltenheit eine andere (ein seltenes Pet braucht 12.626.665, ein gewöhnliches 5.624.785). Hier kommt das Ziel aus den Tabellen der Mod ({@link PetLevels}, aus dem
- * NotEnoughUpdates-Verzeichnis): je Art und Seltenheit genau. Bei einem Pet, das bis 200 geht (Golden, Jade, Rose Dragon), gilt erst die Stufe 100 als Ziel und danach die Stufe 200
- * - SkyHanni hat dafür eine eigene Einstellung ("Show Dragon Egg"), hier ist es der Verlauf selbst. Ein Pet auf seiner letzten Stufe bekommt keine Zeilen.
+ * <p><b>Unlike SkyHanni:</b> SkyHanni calculates for every rarity except Bingo with the numbers of a legendary pet (25,353,230 up to level 100); the experience up to level 100
+ * is however different per rarity (a rare pet needs 12,626,665, a common one 5,624,785). Here the target comes from the mod's tables ({@link PetLevels}, from the
+ * NotEnoughUpdates repository): exact per kind and rarity. For a pet that goes up to 200 (Golden, Jade, Rose Dragon), level 100 is the target first and afterwards level 200
+ * - SkyHanni has its own setting for this ("Show Dragon Egg"), here it is the progression itself. A pet at its last level gets no lines.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#petExpTooltip()}), von Haus aus aus. Die Tabellen laden im Hintergrund: Solange sie nicht da sind, bekommt ein Pet
- * keine Zeilen, und sie erscheinen, sobald sie da sind. Die Daten eines Stücks werden je Stück (nach Identität) gemerkt, damit das Lesen nicht in jedem Bild neu geschieht.
+ * <p>Own feature, not one of the 26.3 migration ({@link FeatureGate#petExpTooltip()}), off by default. The tables load in the background: As long as they are not there, a pet
+ * gets no lines, and they appear as soon as they are there. The data of an item is remembered per item (by identity), so that it is not read anew in every frame.
  */
 public final class PetExpTooltip {
 
-    /** Die Stufe, bis zu der jedes Pet geht; die, die weiter gehen, haben danach ihre letzte Stufe als Ziel */
+    /** The level up to which every pet goes; those that go further have their last level as the target afterwards */
     static final int LEVEL_100 = 100;
-    /** So viele Zeichen hat der Balken */
+    /** This many characters the bar has */
     static final int BAR_WIDTH = 20;
 
-    /** Was das Pet-Item über sich weiß: Art ("GOLDEN_DRAGON"), Seltenheit ("LEGENDARY") und die Erfahrung auf die Nachkommastelle genau */
+    /** What the pet item knows about itself: kind ("GOLDEN_DRAGON"), rarity ("LEGENDARY") and the experience exact to the decimal place */
     record Info(String type, String tier, double exp) {
     }
 
@@ -59,9 +59,9 @@ public final class PetExpTooltip {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> onTooltip(stack, lines));
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Art, Seltenheit und Erfahrung aus dem Text von {@code petInfo}, oder null, wenn etwas davon fehlt oder der Text kein Json ist */
+    /** Pure: Kind, rarity and experience from the text of {@code petInfo}, or null if any of it is missing or the text is not Json */
     static Info parse(String petInfo) {
         if (petInfo == null || petInfo.isBlank()) return null;
         try {
@@ -80,8 +80,8 @@ public final class PetExpTooltip {
     }
 
     /**
-     * Rein: Auf welche Stufe zielt die Anzeige? Auf die 100, solange das Pet sie nicht hat; hat es sie und geht bis 200, auf die 200; hat es auch die, oder geht es nicht weiter,
-     * auf keine (0). Die Stufe ist höchstens die letzte des Pets - ein Pet, das nur bis 100 geht, zielt nie weiter.
+     * Pure: Which level does the display aim for? 100 as long as the pet does not have it; if it has it and goes up to 200, 200; if it has that too, or does not go any further,
+     * none (0). The level is at most the pet's last one - a pet that only goes up to 100 never aims further.
      */
     static int goalLevel(double exp, PetLevels.Table table) {
         int max = table.maxLevel();
@@ -91,29 +91,29 @@ public final class PetExpTooltip {
         return 0;
     }
 
-    /** Rein: Anteil als Text mit einer Nachkommastelle, abgerundet - "100.0%" steht nie da, solange das Ziel nicht erreicht ist */
+    /** Pure: Share as text with one decimal place, rounded down - "100.0%" never appears as long as the target is not reached */
     static String percent(double ratio) {
         double clamped = Math.max(0.0, Math.min(ratio, 1.0));
         return String.format(Locale.ROOT, "%.1f%%", Math.floor(clamped * 1000.0) / 10.0);
     }
 
-    /** Rein: Die Zahl der gefüllten Zeichen des Balkens, abgerundet, von 0 bis {@link #BAR_WIDTH} */
+    /** Pure: The number of filled characters of the bar, rounded down, from 0 to {@link #BAR_WIDTH} */
     static int filled(double ratio) {
         return Math.max(0, Math.min(BAR_WIDTH, (int) Math.floor(ratio * BAR_WIDTH)));
     }
 
-    /** Rein: Eine ganze Zahl mit Tausenderkomma ("12,345,678") */
+    /** Pure: A whole number with thousands comma ("12,345,678") */
     static String number(double value) {
         return String.format(Locale.ROOT, "%,d", Math.round(value));
     }
 
     /**
-     * Rein: Die Zeilen, die in die Beschreibung kommen: der Fortschritt in Prozent, der Balken mit "Erfahrung/Ziel", und eine leere Zeile dahinter. Der Balken ist wie der des Spiels
-     * (durchgestrichene Leerzeichen: grün der gefüllte Teil, weiß der Rest).
+     * Pure: The lines that go into the description: the progress in percent, the bar with "experience/target", and an empty line after it. The bar is like the game's
+     * (struck-through spaces: green the filled part, white the rest).
      *
-     * @param exp     die Erfahrung des Pets
-     * @param level   die Stufe, auf die die Anzeige zielt (100 oder 200)
-     * @param goalExp die Erfahrung, die bis zu dieser Stufe insgesamt gesammelt sein muss
+     * @param exp     the pet's experience
+     * @param level   the level the display aims for (100 or 200)
+     * @param goalExp the experience that must have been collected in total up to this level
      */
     static List<String> linesFor(double exp, int level, double goalExp) {
         double ratio = goalExp <= 0 ? 0.0 : exp / goalExp;
@@ -126,8 +126,8 @@ public final class PetExpTooltip {
     }
 
     /**
-     * Rein: Wo die Zeilen in die Beschreibung kommen, oder -1, wenn es keinen Anhaltspunkt gibt: zwei Zeilen hinter "MAX LEVEL", drei hinter "Progress to Level" (dort stehen
-     * der Balken und eine leere Zeile dazwischen) - wie bei SkyHanni. Kann hinter das Ende der Liste zeigen; der Aufrufer kürzt.
+     * Pure: Where the lines go in the description, or -1 if there is no point of reference: two lines after "MAX LEVEL", three after "Progress to Level" (there the
+     * bar and an empty line are in between) - as with SkyHanni. May point beyond the end of the list; the caller truncates.
      */
     static int insertIndex(List<String> plain) {
         for (int i = 0; i < plain.size(); i++) {
@@ -139,13 +139,13 @@ public final class PetExpTooltip {
         return -1;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ reading
 
     private static boolean shiftDown() {
         return ShortcutHandler.isDown(InputConstants.KEY_LSHIFT) || ShortcutHandler.isDown(InputConstants.KEY_RSHIFT);
     }
 
-    /** Die Daten des Pets im Stück, oder null, wenn es kein Pet ist; je Stück (nach Identität) einmal gelesen */
+    /** The data of the pet in the item, or null if it is not a pet; read once per item (by identity) */
     private static Info infoOf(ItemStack stack) {
         if (stack == lastStack) return lastInfo;
         lastStack = stack;
@@ -159,7 +159,7 @@ public final class PetExpTooltip {
         if (!ModConfig.INSTANCE.inventory.pets.petExpTooltip.showAlways && !shiftDown()) return;
         Info info = infoOf(stack);
         if (info == null) return;
-        // Die Tabellen laden im Hintergrund; solange sie fehlen, gibt es nichts zu zeigen
+        // The tables load in the background; as long as they are missing, there is nothing to show
         PetLevels.Table table = PetLevels.tableFor(info.type(), info.tier());
         if (table == null) return;
         int goal = goalLevel(info.exp(), table);

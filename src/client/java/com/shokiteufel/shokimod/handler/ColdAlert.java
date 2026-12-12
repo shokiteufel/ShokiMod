@@ -22,19 +22,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Warnt, wenn die Kälte in den eisigen Gebieten auf 90 steigt - kurz bevor man bei 100 erfriert.
+ * Warns when the cold in the icy areas rises to 90 - shortly before you freeze to death at 100.
  *
- * Gelesen wird die Zeile "Cold" in der Seitenleiste (so auch bei SkyHanni, dessen Muster dafür als Vorbild
- * diente); die Rechnung steht in {@link ColdWatch}. Viermal je Sekunde nachzusehen reicht: Die Kälte steigt
- * langsam, und zwischen 90 und 100 bleibt Zeit genug für das nächste Lagerfeuer.
+ * The "Cold" line in the sidebar is read (as in SkyHanni, whose pattern served as the model
+ * for this); the calculation is in {@link ColdWatch}. Checking four times a second is enough: the cold rises
+ * slowly, and between 90 and 100 there is enough time for the next campfire.
  *
- * Wie bei den anderen Warnungen gilt: nur in SkyBlock, nur wenn der Schalter an ist, ein Banner, auf Wunsch
- * eine Chatzeile und ein Ton - die gewählte Datei, sonst der Ton, mit dem das Spiel das Frieren anzeigt.
+ * As with the other warnings: only in SkyBlock, only when the switch is on, a banner, optionally
+ * a chat line and a sound - the chosen file, otherwise the sound the game uses to indicate freezing.
  */
 public final class ColdAlert {
 
     private static final int READ_EVERY_TICKS = 5;
-    /** Eisblau: die Farbe der Kälte in der Seitenleiste */
+    /** Ice blue: the colour of the cold in the sidebar */
     private static final int COLOUR = 0x55FFFF;
 
     private static final ColdWatch watch = new ColdWatch();
@@ -53,13 +53,13 @@ public final class ColdAlert {
     }
 
     private static void tick(Minecraft client) {
-        // Abgeschaltet oder nicht in SkyBlock: nichts lesen, und beim nächsten Mal neu anfangen
+        // Switched off or not in SkyBlock: read nothing, and start afresh next time
         if (client == null || client.level == null || client.player == null || !FeatureGate.coldAlert()
                 || !GameState.Server.isSkyblock()) {
             watch.reset();
             return;
         }
-        // Eine neue Welt (Insel gewechselt) vergisst, dass schon gewarnt wurde
+        // A new world (island changed) forgets that a warning was already given
         if (client.level != lastLevel) {
             lastLevel = client.level;
             watch.reset();
@@ -67,26 +67,26 @@ public final class ColdAlert {
         if (++ticks % READ_EVERY_TICKS != 0) return;
 
         List<String> lines = ScoreboardUtils.getSidebarLines(client);
-        // Ist die Seitenleiste gerade nicht da, ist das keine Antwort
+        // If the sidebar is not there right now, that is no answer
         if (lines.isEmpty()) return;
 
         int cold = ColdWatch.read(plain(lines));
         if (watch.feed(cold, threshold())) fire(client, cold);
     }
 
-    /** Die Zeilen ohne Farbcodes */
+    /** The lines without colour codes */
     private static List<String> plain(List<String> lines) {
         List<String> out = new ArrayList<>(lines.size());
         for (String line : lines) out.add(ScoreboardUtils.stripColor(line));
         return out;
     }
 
-    /** Die Schwelle aus den Einstellungen, auf 1 bis 99 begrenzt: Bei 100 ist es schon zu spät */
+    /** The threshold from the settings, limited to 1 to 99: at 100 it is already too late */
     static int threshold() {
         return Math.max(1, Math.min(99, cfg().atCold));
     }
 
-    // ---- Die Meldung ----
+    // ---- The message ----
 
     private static void fire(Minecraft client, int cold) {
         ColdAlertCategory c = cfg();
@@ -105,7 +105,7 @@ public final class ColdAlert {
         ShokiMod.LOGGER.info("[Cold] warned at {}", cold);
     }
 
-    /** Der Ton: die gewählte Datei, sonst der Frier-Ton des Spiels */
+    /** The sound: the chosen file, otherwise the game's freezing sound */
     private static void sound(Minecraft client) {
         ColdAlertCategory c = cfg();
         if (!c.sound) return;
@@ -117,7 +117,7 @@ public final class ColdAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.PLAYER_HURT_FREEZE, AlertVolume.factor(), 1.0f);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorführen, auch wenn die Warnung aus ist */
+    /** The button in the settings: demonstrate once, even if the warning is off */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client != null) fire(client, threshold());

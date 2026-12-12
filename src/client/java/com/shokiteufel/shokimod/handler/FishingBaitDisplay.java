@@ -16,20 +16,20 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Der Köder, mit dem man gerade angelt: Bild, Anzahl und Name, solange man eine Angel hält.
+ * The bait you are currently fishing with: icon, count and name, as long as you hold a fishing rod.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Fishing Bait Display"). Von dort stammt die Regel: Der Köder liegt im letzten Platz der
- * Schnellzugriffsleiste (dem neunten, Index 8), und in seiner Beschreibung steht "Bait Remaining: 49". Liegt dort kein Köder, steht "No Bait"
- * da. Die Umsetzung ist eigene Arbeit: Java, ein Lesen alle fünf Ticks statt Ereignissen für jede Inventaränderung, eigene Anzeige.
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Fishing Bait Display"). The rule comes from there: the bait is in the last slot of the
+ * hotbar (the ninth, index 8), and its description says "Bait Remaining: 49". If there is no bait there, "No Bait" is
+ * shown. The implementation is original work: Java, one read every five ticks instead of events for every inventory change, own display.
  */
 public final class FishingBaitDisplay {
 
-    /** Der Platz der Leiste, in den der Köder gehört (0 bis 8) */
+    /** The hotbar slot in which the bait belongs (0 to 8) */
     static final int BAIT_SLOT = 8;
     private static final int READ_EVERY_TICKS = 5;
     private static final Pattern REMAINING = Pattern.compile("^Bait Remaining: ([\\d,]+)$");
 
-    /** Der Köder: sein Bild (ein Stück), seine Anzahl und sein Name in Farbcodes */
+    /** The bait: its icon (one piece), its count and its name in color codes */
     public record Bait(ItemStack icon, int amount, String name) {
     }
 
@@ -45,8 +45,8 @@ public final class FishingBaitDisplay {
     }
 
     /**
-     * Wie viele Köder noch da sind, nach der Beschreibung des Gegenstands - oder -1, wenn dort kein "Bait Remaining" steht und der
-     * Gegenstand also kein Köder ist. Die Zeilen kommen ohne Farbcodes.
+     * How much bait is left, according to the item's description - or -1 if there is no "Bait Remaining" there and the
+     * item therefore is not a bait. The lines come without color codes.
      */
     static int amountOf(List<String> lore) {
         if (lore == null) return -1;
@@ -76,7 +76,7 @@ public final class FishingBaitDisplay {
             return;
         }
         boolean rod = player.getMainHandItem().is(Items.FISHING_ROD);
-        // Beim Wechsel zur Angel sofort lesen, sonst im Takt
+        // Read immediately when switching to the rod, otherwise at the regular interval
         if (rod == holdingRod && ++ticks < READ_EVERY_TICKS) return;
         ticks = 0;
         holdingRod = rod;
@@ -95,12 +95,12 @@ public final class FishingBaitDisplay {
         bait = new Bait(icon, amount, ScoreboardUtils.toLegacyString(stack.getHoverName()));
     }
 
-    /** Hält der Spieler eine Angel? Dann hat der Kasten etwas zu sagen: den Köder oder "No Bait" */
+    /** Is the player holding a fishing rod? Then the box has something to say: the bait or "No Bait" */
     public static boolean holdingRod() {
         return holdingRod;
     }
 
-    /** Der Köder, oder null, wenn im letzten Platz keiner liegt */
+    /** The bait, or null if there is none in the last slot */
     public static Bait current() {
         return bait;
     }

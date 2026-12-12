@@ -16,28 +16,28 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Was ein Schacht gebracht hat - eine Zeile beim Hinausgehen, sonst nichts.
+ * What a shaft has brought in - one line on leaving, nothing else.
  *
- * Kein Kasten, keine Einstellung, kein Zähler, der irgendwo mitläuft: Die Frage
- * kommt genau einmal auf, nämlich wenn man den Schacht verlässt, und dann soll die
- * Antwort dastehen. Gezählt wird dasselbe, was auch der Profit-Tracker zählt - was
- * wirklich im Inventar oder in einem Sack ankommt -, bewertet zur Verkaufsorder.
+ * No box, no setting, no counter running along somewhere: the question
+ * comes up exactly once, namely when one leaves the shaft, and then the
+ * answer should be there. The same is counted as what the Profit Tracker counts - what
+ * actually arrives in the inventory or in a sack -, valued at sell order.
  *
- * Die Verkaufsorder, nicht der Sofortverkauf: Der Schacht ist eine Stunde Arbeit, und
- * wer eine Stunde gearbeitet hat, stellt seine Ware ein, statt sie zu verschleudern.
+ * Sell order, not instant sell: the shaft is an hour of work, and
+ * whoever has worked for an hour lists their goods instead of dumping them.
  */
 public final class MineshaftProfit {
 
-    /** Was seit dem Betreten hereingekommen ist */
+    /** What has come in since entering */
     private static final Map<String, Integer> gains = new LinkedHashMap<>();
-    /** Die Schlüssel, die in diesem Schacht verbraucht wurden */
+    /** The keys that were used up in this shaft */
     private static final Map<String, Integer> keys = new LinkedHashMap<>();
-    /** Die Lagerfeuer, die in diesem Schacht aufgestellt wurden - jedes ist eine Ausgabe */
+    /** The campfires that were placed in this shaft - each one is an expense */
     private static int campfires = 0;
     private static final String CAMPFIRE = "PORTABLE_CAMPFIRE";
     private static final java.util.regex.Pattern CAMPFIRE_PLACED =
             java.util.regex.Pattern.compile("^You placed a Portable Campfire!");
-    /** Der Schacht, in dem gezählt wird - leer heißt: gerade keiner */
+    /** The shaft in which counting happens - empty means: none right now */
     private static String shaft = "";
 
     private MineshaftProfit() {
@@ -47,7 +47,7 @@ public final class MineshaftProfit {
         ItemChanges.listen(MineshaftProfit::onGains);
     }
 
-    /** Ein neuer Schacht: was vom letzten übrig ist, ist erledigt */
+    /** A new shaft: whatever is left of the last one is done with */
     public static void enter(String type, String variant) {
         String name = type + "_" + variant;
         if (name.equals(shaft)) return;
@@ -60,8 +60,8 @@ public final class MineshaftProfit {
     }
 
     /**
-     * "You placed a Portable Campfire!" im Schacht: das Lagerfeuer kostet, und der Preis
-     * gehört in die Bilanz - im Schacht wie im Profit-Tracker.
+     * "You placed a Portable Campfire!" in the shaft: the campfire costs money, and the price
+     * belongs in the balance - in the shaft as well as in the Profit Tracker.
      */
     public static void onChatMessage(String plain) {
         if (plain == null || !CAMPFIRE_PLACED.matcher(plain.trim()).find()) return;
@@ -73,14 +73,14 @@ public final class MineshaftProfit {
     }
 
     /**
-     * Die Zeile für den Party-Chat. Bis 2.0.13 "Campfire Placed! (x, y, z)"; jetzt in der Form, die Skyblocker im Chat erkennt
-     * und mit einem Klick auf einen Wegpunkt anbietet (ChatCoords)
+     * The line for party chat. Until 2.0.13 "Campfire Placed! (x, y, z)"; now in the form that Skyblocker recognizes in chat
+     * and offers as a waypoint with one click (ChatCoords)
      */
     public static String campfireText(net.minecraft.core.BlockPos at) {
         return "Campfire Placed! " + com.shokiteufel.shokimod.util.ChatCoords.format(at);
     }
 
-    /** "Campfire Placed! x: ..., y: ..., z: ..." in den Partychat - dorthin, wo man gerade steht */
+    /** "Campfire Placed! x: ..., y: ..., z: ..." into party chat - to where one is standing right now */
     private static void shareCampfire() {
         if (!com.shokiteufel.shokimod.data.ModConfig.INSTANCE.mining.mineshaft.shareCampfire) return;
         Minecraft client = Minecraft.getInstance();
@@ -92,23 +92,23 @@ public final class MineshaftProfit {
         PartyChat.send(client.getConnection(), text);
     }
 
-    /** Ein Schlüssel wurde an einer Leiche verbraucht: zieht von der Bilanz des Schachts ab */
+    /** A key was used up on a corpse: deducted from the balance of the shaft */
     public static void keySpent(String keyId, int amount) {
         if (shaft.isEmpty() || amount <= 0) return;
         keys.merge(keyId, amount, Integer::sum);
     }
 
-    /** Der Schlüssel wurde gerettet: er kostet nichts */
+    /** The key was saved: it costs nothing */
     public static void keyRefunded(String keyId, int amount) {
         if (shaft.isEmpty() || amount <= 0) return;
         keys.computeIfPresent(keyId, (k, v) -> v - amount > 0 ? v - amount : null);
     }
 
     /**
-     * Raus aus dem Schacht: einmal Bescheid sagen.
+     * Out of the shaft: say it once.
      *
-     * Wird bei jedem Tick außerhalb eines Schachts gerufen, darf also nichts tun, wenn
-     * gerade nichts läuft - sonst stünde die Zeile zwanzigmal je Sekunde da.
+     * Is called on every tick outside a shaft, so it must do nothing when
+     * nothing is running - otherwise the line would be there twenty times per second.
      */
     public static void leave() {
         if (shaft.isEmpty()) return;
@@ -139,19 +139,19 @@ public final class MineshaftProfit {
                 .append(Component.literal(" coins in that mineshaft.").withStyle(ChatFormatting.YELLOW)));
     }
 
-    /** Was die Beute zur Verkaufsorder wert ist. Was keinen Preis hat, zählt null */
+    /** What the loot is worth at sell order. Whatever has no price counts zero */
     static double worth() {
         double sum = 0.0;
         for (Map.Entry<String, Integer> entry : gains.entrySet()) {
             double unit = ItemValue.trackedUnitPrice(entry.getKey(), SellMode.SELL_ORDER);
             if (unit > 0) sum += unit * entry.getValue();
         }
-        // Die aufgestellten Lagerfeuer
+        // The placed campfires
         if (campfires > 0) {
             double unit = ItemValue.trackedUnitPrice(CAMPFIRE, SellMode.INSTANT_SELL);
             if (unit > 0) sum -= unit * campfires;
         }
-        // Und was die Schlüssel gekostet haben, wenn der Tracker sie mitrechnet
+        // And what the keys cost, if the tracker includes them
         if (com.shokiteufel.shokimod.handler.ProfitTracker.keysCounted()) {
             for (Map.Entry<String, Integer> entry : keys.entrySet()) {
                 double unit = ItemValue.trackedUnitPrice(entry.getKey(), SellMode.SELL_ORDER);
@@ -161,7 +161,7 @@ public final class MineshaftProfit {
         return sum;
     }
 
-    /** Was der Inventar-Vergleich meldet, solange man in einem Schacht steht */
+    /** What the inventory comparison reports while one is in a shaft */
     private static void onGains(Map<String, Integer> found) {
         if (shaft.isEmpty() || !FeatureGate.mineshaftKnown() || !MineshaftState.inMineshaft()) return;
 
@@ -171,12 +171,12 @@ public final class MineshaftProfit {
         }
     }
 
-    /** Nur für die Probe: der Zählstand */
+    /** Only for the test: the count */
     static Map<String, Integer> gains() {
         return gains;
     }
 
-    /** Nur für die Probe: den Schacht setzen, ohne Seitenleiste */
+    /** Only for the test: set the shaft, without sidebar */
     static void openFor(String name) {
         shaft = name;
         gains.clear();

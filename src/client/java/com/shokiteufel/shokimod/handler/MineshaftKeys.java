@@ -19,37 +19,37 @@ import java.util.Locale;
 import java.util.function.ToIntFunction;
 
 /**
- * Beim Betreten eines Glacite Mineshafts: die Schlüssel für die Leichen aus dem Sack holen.
+ * On entering a Glacite Mineshaft: get the keys for the corpses out of the sack.
  *
- * Steht in der Tab-Liste, dass im Schacht zwei Umber- und eine Tungsten-Leiche liegen, kommt
- * einmal je Schacht eine Chatzeile mit einem Klick: {@code [Get Keys from Sacks]}. Der Klick
- * führt {@code /gfs UMBER_KEY 2} und {@code /gfs TUNGSTEN_KEY 1} aus, eine Sekunde auseinander
- * (siehe {@link CommandSequence}).
+ * If the tab list says that there are two Umber and one Tungsten corpse in the shaft, a chat line
+ * with a click comes once per shaft: {@code [Get Keys from Sacks]}. The click
+ * runs {@code /gfs UMBER_KEY 2} and {@code /gfs TUNGSTEN_KEY 1}, one second apart
+ * (see {@link CommandSequence}).
  *
- * Gezählt wird, was noch zu holen ist: Wer schon einen Umber-Schlüssel im Inventar hat, holt bei
- * zwei Leichen nur einen. Lapis braucht keinen Schlüssel; Vanguard (Skeleton Key) war nicht
- * gewünscht und bleibt aussen vor.
+ * What is still to be fetched is what gets counted: whoever already has an Umber key in the inventory fetches only one for
+ * two corpses. Lapis needs no key; Vanguard (Skeleton Key) was not
+ * wanted and stays left out.
  *
- * Der Klick führt zu {@code /shoki sackkeys}, nicht zu den Befehlen selbst: Was geholt wird, steht
- * in dieser Klasse, nicht in der Chatzeile, und die Zeile gilt nur für den Schacht, in dem sie kam
- * und nur einmal - ein zweiter Klick holt nichts doppelt.
+ * The click leads to {@code /shoki sackkeys}, not to the commands themselves: what gets fetched is stored
+ * in this class, not in the chat line, and the line applies only to the shaft in which it came
+ * and only once - a second click fetches nothing twice.
  */
 public final class MineshaftKeys {
 
-    /** Das Kommando, das die Chatzeile ausführt */
+    /** The command that the chat line runs */
     public static final String CLICK_COMMAND = "/shoki sackkeys";
     private static final String CLICK_TEXT = "[Get Keys from Sacks]";
 
-    /** Eine Schlüsselsorte im Schacht: wie viele Leichen, wie viele Schlüssel man schon dabei hat */
+    /** A key type in the shaft: how many corpses, how many keys one already has with them */
     record Need(String keyId, String label, int corpses, int carried) {
         int missing() {
             return Math.max(0, corpses - carried);
         }
     }
 
-    /** Der Schacht, für den die Zeile schon kam - einmal je Schacht */
+    /** The shaft for which the line has already come - once per shaft */
     private static String announcedFor = "";
-    /** Was der Klick holt, und für welchen Schacht */
+    /** What the click fetches, and for which shaft */
     private static List<Need> pending = List.of();
     private static String pendingFor = "";
 
@@ -57,8 +57,8 @@ public final class MineshaftKeys {
     }
 
     /**
-     * Was in diesem Schacht an Schlüsseln gebraucht wird: Umber, dann Tungsten - nur die Sorten, die vorkommen.
-     * Offene Leichen zählen, nicht die schon geleerten: für die braucht es nichts mehr.
+     * Which keys are needed in this shaft: Umber, then Tungsten - only the types that occur.
+     * Open corpses count, not the already emptied ones: those need nothing anymore.
      */
     static List<Need> plan(List<MiningState.Corpse> found, ToIntFunction<String> carried) {
         int umber = 0;
@@ -74,7 +74,7 @@ public final class MineshaftKeys {
         return out;
     }
 
-    /** Die Befehle, die der Klick ausführt: je Sorte mit fehlenden Schlüsseln einer, ohne Schrägstrich */
+    /** The commands that the click runs: one per type with missing keys, without slash */
     static List<String> commands(List<Need> plan) {
         List<String> out = new ArrayList<>(plan.size());
         for (Need need : plan) {
@@ -83,7 +83,7 @@ public final class MineshaftKeys {
         return out;
     }
 
-    /** "2 Umber, 1 Tungsten" - was im Schacht liegt */
+    /** "2 Umber, 1 Tungsten" - what lies in the shaft */
     static String corpsesText(List<Need> plan) {
         StringBuilder out = new StringBuilder();
         for (Need need : plan) {
@@ -93,7 +93,7 @@ public final class MineshaftKeys {
         return out.toString();
     }
 
-    /** "1 Umber" - was man schon im Inventar hat, oder leer */
+    /** "1 Umber" - what one already has in the inventory, or empty */
     static String carriedText(List<Need> plan) {
         StringBuilder out = new StringBuilder();
         for (Need need : plan) {
@@ -104,7 +104,7 @@ public final class MineshaftKeys {
         return out.toString();
     }
 
-    /** Die Liste aus der Tab-Liste, bei jedem Lesen gerufen (MiningState). Meldet einmal je Schacht */
+    /** The list from the tab list, called on every read (MiningState). Reports once per shaft */
     public static void onCorpses(List<MiningState.Corpse> found) {
         if (!FeatureGate.mineshaftKeys() || found.isEmpty()) return;
         String shaft = GameState.Server.id;
@@ -113,11 +113,11 @@ public final class MineshaftKeys {
         if (client == null || client.player == null) return;
 
         List<Need> plan = plan(found, CorpseKeys::count);
-        // Keine Umber- und keine Tungsten-Leiche (oder die Liste ist noch nicht ganz da): nichts zu melden, beim nächsten Lesen nochmal
+        // No Umber and no Tungsten corpse (or the list is not fully there yet): nothing to report, try again on the next read
         if (plan.isEmpty()) return;
-        // Erst merken, dann senden: Die Zeile kommt höchstens einmal je Schacht
+        // Remember first, then send: the line comes at most once per shaft
         announcedFor = shaft;
-        // Alle Schlüssel schon im Inventar: nichts zu holen, nur ein Vermerk im Log
+        // All keys already in the inventory: nothing to fetch, just a note in the log
         if (commands(plan).isEmpty()) {
             ShokiMod.LOGGER.info("[Mineshaft] keys: nothing to fetch ({} corpses, carrying {})", corpsesText(plan), carriedText(plan));
             return;
@@ -128,7 +128,7 @@ public final class MineshaftKeys {
         client.player.sendSystemMessage(message(plan));
     }
 
-    /** Die Zeile: was im Schacht liegt, und der Klick */
+    /** The line: what lies in the shaft, and the click */
     static Component message(List<Need> plan) {
         StringBuilder hover = new StringBuilder("Runs, one second apart:");
         for (String command : commands(plan)) hover.append("\n/").append(command);
@@ -144,7 +144,7 @@ public final class MineshaftKeys {
                 .append(click);
     }
 
-    /** Der Klick: die Schlüssel holen - einmal, und nur im Schacht, in dem die Zeile kam */
+    /** The click: fetch the keys - once, and only in the shaft in which the line came */
     public static void run() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -160,7 +160,7 @@ public final class MineshaftKeys {
         CommandSequence.enqueue(commands);
     }
 
-    /** Nur für die Tests */
+    /** Only for the tests */
     static void resetForTests() {
         announcedFor = "";
         pending = List.of();

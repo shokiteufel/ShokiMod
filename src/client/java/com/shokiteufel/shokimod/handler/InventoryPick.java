@@ -12,44 +12,44 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Ein Item aus dem Inventar in den Profit Tracker nehmen: "Add" in der Überschrift des Kastens, dann einen Stapel anklicken.
+ * Take an item from the inventory into the Profit Tracker: "Add" in the heading of the box, then click a stack.
  *
- * Der Tracker zählt, was ins Inventar kommt - aber nicht, was durch ein Fenster hereinkommt (Truhe, NPC, Craft, Auktionshaus), und
- * die Auswahlliste zeigt nur, was seit dem Reset angekommen ist. Was der Tracker also nicht bekommen hat, lässt sich hier von Hand
- * nachtragen, ohne die Menge zu erraten: Man sieht ja, was im Inventar liegt.
+ * The tracker counts what comes into the inventory - but not what comes in through a window (chest, NPC, craft, Auction House), and
+ * the selection list only shows what has arrived since the reset. So what the tracker did not get can be added here by hand
+ * without guessing the amount: after all, one sees what is in the inventory.
  *
- * Der Weg ist der von Skysofts Profit Tracker ("Add Item", Betriebsart "Inventory": ein Item im eigenen Inventar anklicken,
- * ProfitTrackerHudControls.wasInventoryItemAdded, LGPL-3.0, Akinsoft). Gebucht wird anders: Skysoft nimmt das Item in eine feste Liste
- * auf, hier zählt ohnehin alles - also kommt der Stapel als Fund in den Kasten und wird sichtbar gemacht (siehe
+ * The way is that of Skysoft's Profit Tracker ("Add Item", mode "Inventory": click an item in one's own inventory,
+ * ProfitTrackerHudControls.wasInventoryItemAdded, LGPL-3.0, Akinsoft). The booking is different: Skysoft adds the item to a fixed
+ * list, here everything counts anyway - so the stack goes into the box as a find and is made visible (see
  * {@link ProfitTracker#takeIn}).
  *
- * Der Modus gilt nur für das Inventar, in dem er eingeschaltet wurde. Wer es schließt, ist ihn los - ohne dass irgendwo ein
- * Haken stehen bleibt, der beim nächsten Öffnen den ersten Klick verschluckt.
+ * The mode applies only to the inventory in which it was switched on. Whoever closes it is rid of it - without any
+ * checkmark remaining somewhere that swallows the first click at the next opening.
  */
 public final class InventoryPick {
 
-    /** Das Inventar, in dem der Modus eingeschaltet wurde - null, wenn er aus ist */
+    /** The inventory in which the mode was switched on - null if it is off */
     private static Screen screen;
 
     private InventoryPick() {
     }
 
-    /** Ist der Modus an - und im selben Inventar, das gerade offen ist? */
+    /** Is the mode on - and in the same inventory that is currently open? */
     public static boolean active() {
         Minecraft client = Minecraft.getInstance();
         return screen != null && client.gui.screen() == screen && ProfitTracker.enabled();
     }
 
-    /** Der Knopf in der Überschrift: an, wenn er aus war, aus, wenn er an war */
+    /** The button in the heading: on if it was off, off if it was on */
     public static void toggle() {
         screen = active() ? null : Minecraft.getInstance().gui.screen();
     }
 
     /**
-     * Ein Klick im Inventar. Nimmt den Stapel unter der Maus in den Tracker, wenn der Modus an ist.
+     * A click in the inventory. Takes the stack under the mouse into the tracker if the mode is on.
      *
-     * @param onePiece mit gedrückter Umschalttaste: nur ein Stück statt des ganzen Stapels
-     * @return true, wenn der Klick verbraucht ist - dann nimmt das Spiel keinen Stapel auf
+     * @param onePiece with the shift key held: only one piece instead of the whole stack
+     * @return true if the click is consumed - then the game does not pick up a stack
      */
     public static boolean handleClick(boolean onePiece) {
         if (!active()) return false;
@@ -57,7 +57,7 @@ public final class InventoryPick {
         if (client.player == null || !(client.gui.screen() instanceof AbstractContainerScreen<?> container)) return false;
 
         Slot slot = ((AbstractContainerScreenAccessor) container).shokimod$hoveredSlot();
-        // Nur das eigene Inventar: Was in einer Truhe oder im Craftfeld liegt, gehört dem Spieler noch nicht
+        // Only one's own inventory: what lies in a chest or in the crafting grid does not belong to the player yet
         if (slot == null || slot.container != client.player.getInventory() || !slot.hasItem()) return false;
 
         ItemStack stack = slot.getItem();

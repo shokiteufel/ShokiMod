@@ -13,37 +13,37 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 
 /**
- * HUD > Editor key: Die Taste, die den HUD-Editor öffnet - dasselbe wie {@code /shoki hud}.
+ * HUD > Editor key: the key that opens the HUD editor - the same as {@code /shoki hud}.
  *
- * <p>Wunsch des Users (29.11.): "füge die Möglichkeit hinzu, dass man /shoki hud auf einen Hotkey setzen kann" und, nach der ersten Fassung (2.8.4, die nur ohne offenes Fenster
- * ging): "der Key soll immer klappen, guck mal, wie die Regel bei SH aussieht". Die Regel von SkyHanni ({@code GuiEditManager.onKeyPress}) und damit auch hier: Die Taste gilt, wenn
- * kein Fenster offen ist, im eigenen Inventar und in den Kisten-Fenstern (so sind die Menüs von Hypixel: Basar, Auktionshaus, Sack, Hunting Box ...) - nicht im Chat, nicht in
- * Schildern und nicht in anderen Fenstern, in denen man Text tippt (Amboss, Suche). {@code Enter} ist als Taste nicht erlaubt (SkyHanni sagt es im Chat, hier auch), und nach dem
- * Öffnen gilt eine halbe Sekunde Sperre, damit ein Druck nicht zweimal öffnet. Im Editor selbst tut die Taste nichts (er ist keines dieser Fenster) und schließt ihn nicht: Er
- * schließt sich wie sonst.
+ * <p>Request of the user (29.11.): "add the possibility to put /shoki hud on a hotkey" and, after the first version (2.8.4, which only worked without an open
+ * window): "the key should always work, have a look at what the rule in SH looks like". The rule of SkyHanni ({@code GuiEditManager.onKeyPress}) and thus here too: the key applies when
+ * no window is open, in one's own inventory and in the chest windows (that is what the Hypixel menus are: Bazaar, Auction House, sack, Hunting Box ...) - not in chat, not in
+ * signs and not in other windows in which one types text (anvil, search). {@code Enter} is not allowed as the key (SkyHanni says so in chat, here too), and after
+ * opening there is a lock of half a second, so that one press does not open twice. In the editor itself the key does nothing (it is none of these windows) and does not close it: it
+ * closes as usual.
  *
- * <p>Gefragt wird in jedem Tick, wie bei den anderen Tasten der Mod ({@link ShortcutHandler#isDown}); der Editor geht erst auf, wenn die Taste von oben nach unten wechselt (einmal
- * je Druck, nicht solange man sie hält). Von Haus aus ist keine Taste gewählt ({@link FeatureGate#hudEditorKey}), dann kostet der Tick eine Abfrage. Sie gilt auch außerhalb von
- * SkyBlock, wie der Befehl. Der Editor öffnet sich wie nach dem Befehl ohne Vorgänger ({@code HudEditorScreen(null, false)}); ein offenes Inventar oder eine Kiste schließt sich
- * dabei, wie bei jedem Fensterwechsel.
+ * <p>It is checked in every tick, as with the other keys of the mod ({@link ShortcutHandler#isDown}); the editor only opens when the key changes from up to down (once
+ * per press, not as long as it is held). By default no key is chosen ({@link FeatureGate#hudEditorKey}), in which case the tick costs one check. It also applies outside of
+ * SkyBlock, like the command. The editor opens as after the command without a predecessor ({@code HudEditorScreen(null, false)}); an open inventory or a chest closes
+ * in the process, as with every window change.
  */
 public final class HudEditorKey {
 
-    /** Wo man gerade ist, soweit es für die Taste zählt */
+    /** Where one is right now, as far as it matters for the key */
     enum Where {
-        /** Kein Fenster offen */
+        /** No window open */
         NO_SCREEN,
-        /** Das eigene Inventar */
+        /** One's own inventory */
         INVENTORY,
-        /** Ein Kisten-Fenster: so sind die Menüs von Hypixel */
+        /** A chest window: that is what the Hypixel menus are */
         CONTAINER,
-        /** Jedes andere Fenster: Chat, Schilder, Menüs, der Editor selbst, Fenster mit einem Eingabefeld */
+        /** Every other window: chat, signs, menus, the editor itself, windows with an input field */
         OTHER
     }
 
-    /** Die Taste "Enter" (GLFW 257, {@code InputConstants.KEY_RETURN}) darf nicht der Taste des Editors sein: Mit ihr würde jede Eingabe im Inventar oder in einem Menü den Editor aufmachen */
+    /** The "Enter" key (GLFW 257, {@code InputConstants.KEY_RETURN}) must not be the editor's key: with it every input in the inventory or in a menu would open the editor */
     static final int KEY_ENTER = 257;
-    /** Nach dem Öffnen gilt diese Sperre in Millisekunden, wie bei SkyHanni */
+    /** This lock in milliseconds applies after opening, as in SkyHanni */
     static final long DEBOUNCE_MILLIS = 500L;
 
     private static boolean keyWasDown = false;
@@ -56,27 +56,27 @@ public final class HudEditorKey {
         ClientTickEvents.END_CLIENT_TICK.register(HudEditorKey::tick);
     }
 
-    /** Rein: Hat jemand die Taste gerade erst gedrückt? Nur der Wechsel von oben nach unten zählt, nicht das Halten */
+    /** Pure: has someone only just pressed the key? Only the change from up to down counts, not holding it */
     static boolean pressed(boolean down, boolean wasDown) {
         return down && !wasDown;
     }
 
     /**
-     * Rein: Soll die Taste jetzt etwas tun? Mit einem Spieler in der Welt und ohne offenes Fenster, im eigenen Inventar oder in einem Kisten-Fenster - in jedem anderen Fenster nicht.
+     * Pure: should the key do something now? With a player in the world and no open window, in one's own inventory or in a chest window - not in any other window.
      *
-     * @param playerInWorld ob ein Spieler da ist (nicht im Titelbild oder beim Laden)
-     * @param where         wo man ist
+     * @param playerInWorld whether there is a player (not in the title screen or while loading)
+     * @param where         where one is
      */
     static boolean mayOpen(boolean playerInWorld, Where where) {
         return playerInWorld && where != Where.OTHER;
     }
 
-    /** Rein: Ist der Druck zu kurz nach dem letzten Öffnen? Gilt eine halbe Sekunde ({@link #DEBOUNCE_MILLIS}) */
+    /** Pure: is the press too soon after the last opening? Applies for half a second ({@link #DEBOUNCE_MILLIS}) */
     static boolean tooSoon(long now, long lastOpenAt) {
         return now - lastOpenAt < DEBOUNCE_MILLIS;
     }
 
-    /** Wo man ist, aus dem offenen Fenster */
+    /** Where one is, from the open window */
     static Where whereOf(Screen screen) {
         if (screen == null) return Where.NO_SCREEN;
         if (screen instanceof InventoryScreen) return Where.INVENTORY;

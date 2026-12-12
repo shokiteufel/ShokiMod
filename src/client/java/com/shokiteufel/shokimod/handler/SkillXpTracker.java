@@ -12,43 +12,43 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Zählt, wie viel Erfahrung jede Fähigkeit (Fishing, Farming, Mining ...) in dieser Sitzung gebracht hat, und rechnet sie auf die Stunde um.
+ * Counts how much experience each skill (Fishing, Farming, Mining ...) has brought in this session, and converts it to a per-hour figure.
  *
- * Die Zahlen kommen aus der Aktionsleiste: Bei jedem Zugewinn steht dort "+3,909.8 Fishing (1,846,023,505/0)" - der Zugewinn, der Name,
- * dahinter Stand und Ziel der Stufe (bei einer vollen Fähigkeit steht das Ziel auf 0). Hypixel schickt dieselbe Leiste mehrmals,
- * solange sie steht (im Mitschnitt vom 09.11. 114 Mal dieselbe Zeile); gezählt wird darum jeder Zugewinn nur einmal: ein neuer, wenn
- * sich Stand oder Ziel gegenüber dem letzten dieser Fähigkeit geändert haben.
+ * The numbers come from the action bar: on every gain it shows "+3,909.8 Fishing (1,846,023,505/0)" - the gain, the name,
+ * followed by current amount and target of the level (for a maxed skill the target is 0). Hypixel sends the same bar several times
+ * while it is shown (in the recording of 09.11. the same line 114 times); therefore every gain is counted only once: a new one when
+ * current amount or target have changed compared with the last one of this skill.
  *
- * Die Zeit je Fähigkeit ist die aktive: zwischen zwei Zugewinnen zählt der Abstand, höchstens aber die eingestellte Pause (Vorgabe 60 s) -
- * wer zwischendurch AFK ist oder etwas anderes macht, drückt die Rate nicht. Das laufende Stück seit dem letzten Zugewinn zählt mit,
- * auch hier bis zur Pause. Es gibt keine Datei dazu: Der Stand gilt für diese Sitzung und geht mit dem Reset oder dem Beenden.
+ * The time per skill is the active time: between two gains the interval counts, but at most the configured pause (default 60 s) -
+ * being AFK in between or doing something else does not push down the rate. The current stretch since the last gain counts too,
+ * here also up to the pause. There is no file for this: the state applies to this session and goes with the reset or on exit.
  */
 public final class SkillXpTracker {
 
-    /** "+3,909.8 Fishing (1,846,023,505/0)" - das Wort davor und dahinter darf alles sein, die Leiste trägt auch Leben und Mana */
+    /** "+3,909.8 Fishing (1,846,023,505/0)" - anything may come before and after the word, the bar also carries health and mana */
     private static final Pattern GAIN = Pattern.compile("\\+([\\d,]+(?:\\.\\d+)?)\\s+([A-Za-z]+)\\s+\\(([\\d,.]+)/([\\d,.]+)\\)");
-    /** Mehr Fähigkeiten gibt es nicht; die Grenze schützt vor einer Leiste, die jedes Mal anders aussieht */
+    /** There are no more skills than this; the limit protects against a bar that looks different every time */
     private static final int MAX_SKILLS = 24;
-    /** Eine Rate sagt erst etwas, wenn so lange gezählt wurde */
+    /** A rate only says something once counting has gone on this long */
     static final long MIN_ACTIVE_FOR_RATE_MS = 5_000L;
 
     /**
-     * Zwei Zugewinne kurz hintereinander zeigt die Leiste nur mit dem letzten (bei einem Double Hook kommen beide Fänge im selben Augenblick),
-     * der Stand dahinter steigt aber um beide. Steigt er zwischen zwei Leisten desselben Ziels um mehr als der gezeigte Zugewinn, zählt die
-     * Differenz - aber nur, wenn die Leisten nicht weiter als dieses Fenster auseinanderliegen und die Differenz nicht absurd groß ist
-     * (anderes Profil, lange Pause). An Schiggys Aufnahme vom 09.11.: Fishing 271.760 gezeigt gegen 323.200 nach dem Stand, in 12 von 68
-     * Zugewinnen war der Stand doppelt so weit gestiegen wie gezeigt.
+     * The bar shows two gains in quick succession only with the last one (on a Double Hook both catches arrive at the same moment),
+     * but the current amount after it rises by both. If it rises by more than the gain shown between two bars with the same target, the
+     * difference counts - but only if the bars are no farther apart than this window and the difference is not absurdly large
+     * (different profile, long pause). In Schiggy's recording of 09.11.: Fishing 271.760 shown versus 323.200 by the current amount, in 12 of 68
+     * gains the amount had risen twice as far as shown.
      */
     static final long STAND_FENSTER_MS = 15_000L;
     static final double STAND_MAX_FAKTOR = 10.0;
-    /** Der Stand ist auf ganze Zahlen gerundet, der Zugewinn hat eine Nachkommastelle: darunter ist es dasselbe */
+    /** The current amount is rounded to whole numbers, the gain has one decimal place: below that it is the same */
     static final double STAND_TOLERANZ = 1.0;
 
-    /** Ein erkannter Zugewinn: {@code key} ist "Stand/Ziel" der Leiste, damit dieselbe Leiste nicht zweimal zählt */
+    /** A detected gain: {@code key} is "current/target" of the bar, so that the same bar does not count twice */
     record Gain(String skill, double xp, String key, double stand, double ziel) {
     }
 
-    /** Eine Zeile des Kastens: die Fähigkeit, ihre Erfahrung, die aktive Zeit und die Rate je Stunde (0, solange noch zu wenig gezählt ist) */
+    /** A line of the box: the skill, its experience, the active time and the rate per hour (0 while too little has been counted) */
     public record Row(String skill, double xp, long activeMs, double perHour) {
     }
 
@@ -70,14 +70,14 @@ public final class SkillXpTracker {
         return ModConfig.INSTANCE.skillXp;
     }
 
-    /** Die Pause in Millisekunden, auf 10 bis 600 Sekunden zurechtgerückt */
+    /** The pause in milliseconds, clamped to 10 to 600 seconds */
     static long gapMillis() {
         return Math.max(10, Math.min(SkillXpCategory.MAX_IDLE_SECONDS, cfg().idleSeconds)) * 1000L;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
-    /** Die Zugewinn-Zeile einer Aktionsleiste (ohne Farbcodes); null, wenn keine darin steht */
+    /** The gain line of an action bar (without colour codes); null if there is none in it */
     static Gain parse(String plain) {
         if (plain == null || plain.indexOf('+') < 0) return null;
         Matcher m = GAIN.matcher(plain);
@@ -92,7 +92,7 @@ public final class SkillXpTracker {
         }
     }
 
-    /** Eine Aktionsleiste ist gekommen (der Text ohne Farbcodes). Bei ausgeschaltetem Tracker wird sie gar nicht erst gelesen */
+    /** An action bar has arrived (the text without colour codes). With the tracker switched off it is not even read */
     public static void onActionBar(String plain) {
         onActionBar(plain, System.currentTimeMillis());
     }
@@ -106,10 +106,10 @@ public final class SkillXpTracker {
             entry = new Entry();
             entries.put(gain.skill(), entry);
         }
-        // Dieselbe Leiste noch einmal: schon gezählt
+        // The same bar again: already counted
         if (gain.key().equals(entry.lastKey)) return;
         double add = gain.xp();
-        // Gleiches Ziel, kurz nach der letzten Leiste, und der Stand ist weiter gestiegen als gezeigt: Es kamen Zugewinne dazwischen
+        // Same target, shortly after the last bar, and the current amount has risen further than shown: there were gains in between
         if (entry.lastAt > 0L && now - entry.lastAt <= STAND_FENSTER_MS && gain.ziel() == entry.lastZiel && gain.stand() > entry.lastStand) {
             double diff = gain.stand() - entry.lastStand;
             if (diff > gain.xp() + STAND_TOLERANZ && diff <= gain.xp() * STAND_MAX_FAKTOR) add = diff;
@@ -122,14 +122,14 @@ public final class SkillXpTracker {
         entry.lastAt = now;
     }
 
-    // ------------------------------------------------------------------ Zeigen
+    // ------------------------------------------------------------------ Showing
 
     private static long active(Entry e, long now) {
-        // Das laufende Stück seit dem letzten Zugewinn zählt bis zur Pause mit
+        // The current stretch since the last gain counts up to the pause
         return e.activeMs + (e.lastAt > 0L ? Math.min(Math.max(0L, now - e.lastAt), gapMillis()) : 0L);
     }
 
-    /** Die Fähigkeiten dieser Sitzung, die mit der meisten Erfahrung zuerst */
+    /** The skills of this session, those with the most experience first */
     public static synchronized List<Row> rows(long now) {
         List<Row> out = new ArrayList<>();
         for (Map.Entry<String, Entry> e : entries.entrySet()) {
@@ -142,7 +142,7 @@ public final class SkillXpTracker {
         return out;
     }
 
-    /** Wie lange der Tracker in dieser Sitzung gearbeitet hat: die längste aktive Zeit einer Fähigkeit */
+    /** How long the tracker has been working in this session: the longest active time of a skill */
     public static synchronized long longestActiveMs(long now) {
         long longest = 0L;
         for (Entry e : entries.values()) longest = Math.max(longest, active(e, now));
@@ -153,13 +153,13 @@ public final class SkillXpTracker {
         return !entries.isEmpty();
     }
 
-    // ------------------------------------------------------------------ Zurücksetzen
+    // ------------------------------------------------------------------ Resetting
 
     public static synchronized void reset() {
         entries.clear();
     }
 
-    /** Der Reset-Knopf: erst fragen */
+    /** The reset button: ask first */
     public static void askReset() {
         com.shokiteufel.shokimod.gui.ResetConfirm.ask("Skill XP tracker",
                 "Clears the experience of every skill in this session and its timers.", SkillXpTracker::reset);

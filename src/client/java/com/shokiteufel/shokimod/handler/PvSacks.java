@@ -20,30 +20,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sack overview: der Voll-Scan über die Mod SkyBlockPv ({@code /pv}, Reiter "Sacks"), seit 2.9.20.
+ * Sack overview: the full scan via the mod SkyBlockPv ({@code /pv}, tab "Sacks"), since 2.9.20.
  *
- * <p>Wunsch des Users (4.12.): "wenn ich mit der Profile-View-Mod /pv nutze, seh ich die ganzen Sack-Inhalte, und jeder nutzt diese Mod - kannst du die Infos davon nehmen? (ohne selber PV
- * einzubauen, nur sagen: /pv for full scan)". SkyBlockPv (Meowdding, {@code me.owdding.skyblockpv}) holt die Profildaten aus der Hypixel-API und zeigt sie in eigenen Fenstern; das Fenster
- * "Sacks" ist {@code SacksScreen} mit der öffentlichen Methode {@code getRawInventory()}: Kennung des Gegenstands zu Anzahl, alle Säcke zusammen (am Jar von 1.8.9 mit javap
- * nachgesehen). Dazu liefert {@code BasePvScreen.getProfile()} das angezeigte Profil mit {@code getId()}, {@code getUserId()} und {@code isOwnProfile()}.
+ * <p>The user's wish (4.12.): "when I use /pv with the Profile View mod, I see all the sack contents, and everyone uses this mod - can you take the info from it? (without building PV
+ * in yourself, just say: /pv for full scan)". SkyBlockPv (Meowdding, {@code me.owdding.skyblockpv}) fetches the profile data from the Hypixel API and shows it in its own windows; the window
+ * "Sacks" is {@code SacksScreen} with the public method {@code getRawInventory()}: item ID to amount, all sacks together (checked in the jar of 1.8.9 with
+ * javap). In addition {@code BasePvScreen.getProfile()} provides the displayed profile with {@code getId()}, {@code getUserId()} and {@code isOwnProfile()}.
  *
- * <p>Die Mod hängt nicht an SkyBlockPv: Es gibt keinen Verweis auf dessen Klassen, nur Reflexion auf die Namen oben, und das erst, wenn das offene Fenster genau diese Klasse ist. Fehlt die
- * Mod oder passt ein Name nicht mehr, passiert nichts (ein Eintrag im Log, einmal). Gemerkt wird nur das Profil des eigenen Kontos. Die Daten sind so frisch wie die der API (Hypixel hält
- * sie ein paar Minuten); die Mod merkt sich, wann sie das Fenster gesehen hat, und {@link SackOverview} nimmt je Gegenstand den neueren Stand: einen Sack, den man danach selbst öffnet, oder
- * den Scan.
+ * <p>The mod does not depend on SkyBlockPv: there is no reference to its classes, only reflection on the names above, and that only when the open window is exactly this class. If the
+ * mod is missing or a name no longer matches, nothing happens (one entry in the log, once). Only the profile of one's own account is remembered. The data is as fresh as that of the API (Hypixel keeps
+ * it for a few minutes); the mod remembers when it saw the window, and {@link SackOverview} takes the newer state per item: a sack that one opens oneself afterwards, or
+ * the scan.
  */
 public final class PvSacks {
 
-    /** Das Fenster "Sacks" von SkyBlockPv */
+    /** The window "Sacks" of SkyBlockPv */
     static final String SCREEN = "me.owdding.skyblockpv.screens.windowed.tabs.inventory.SacksScreen";
-    /** Die Kennung der Mod für den Hinweis "/pv > Sacks for a full scan" */
+    /** The mod's ID for the hint "/pv > Sacks for a full scan" */
     static final String MOD_ID = "skyblockpv";
-    /** So oft (in Ticks) wird das offene Fenster gelesen */
+    /** How often (in ticks) the open window is read */
     private static final int SCAN_TICKS = 20;
     private static final Pattern DASHED = Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
     private static final Pattern PLAIN = Pattern.compile("(?<![0-9a-fA-F])[0-9a-fA-F]{32}(?![0-9a-fA-F])");
 
-    /** Was das Fenster zeigt: die Kennung des Profils (oder null), ob es das eigene Konto ist, und die Gegenstände mit ihrer Anzahl */
+    /** What the window shows: the ID of the profile (or null), whether it is one's own account, and the items with their amounts */
     public record Scan(String profileKey, boolean own, Map<String, Long> counts) {
     }
 
@@ -54,12 +54,12 @@ public final class PvSacks {
     private PvSacks() {
     }
 
-    /** Rein: Ist das das Fenster "Sacks" von SkyBlockPv? Nach dem Klassennamen, ohne die Klasse zu laden */
+    /** Pure: is this the window "Sacks" of SkyBlockPv? By the class name, without loading the class */
     static boolean isSacksScreen(Object screen) {
         return screen != null && SCREEN.equals(screen.getClass().getName());
     }
 
-    /** Rein: Die erste UUID in einem Text ("ProfileId(id=833f3e3c-...)"), klein geschrieben und mit Strichen; auch eine ohne Striche (32 Zeichen) wird erkannt; sonst null */
+    /** Pure: the first UUID in a text ("ProfileId(id=833f3e3c-...)"), in lower case and with dashes; one without dashes (32 characters) is recognized too; otherwise null */
     static String uuidIn(String text) {
         if (text == null) return null;
         Matcher dashed = DASHED.matcher(text);
@@ -72,7 +72,7 @@ public final class PvSacks {
         return null;
     }
 
-    /** Rein: Der Farbcode zur Seltenheit ("LEGENDARY" -> "§6"); unbekannt gilt als gewöhnlich (weiß) */
+    /** Pure: the colour code for the rarity ("LEGENDARY" -> "§6"); unknown counts as common (white) */
     static String colourOfTier(String tier) {
         if (tier == null) return "§f";
         return switch (tier.toUpperCase(Locale.ROOT)) {
@@ -87,7 +87,7 @@ public final class PvSacks {
         };
     }
 
-    /** Rein: Ein lesbarer Name aus der Kennung, wenn Hypixels Liste sie nicht kennt: "ENCHANTED_RAW_SALMON" -> "Enchanted Raw Salmon" */
+    /** Pure: a readable name from the ID if Hypixel's list does not know it: "ENCHANTED_RAW_SALMON" -> "Enchanted Raw Salmon" */
     static String prettify(String id) {
         if (id == null || id.isBlank()) return "";
         StringBuilder out = new StringBuilder();
@@ -100,9 +100,9 @@ public final class PvSacks {
     }
 
     /**
-     * Rein: Die Posten zu den Anzahlen aus dem Fenster. Edelsteine kommen je Sorte in einen Posten in ganzen Fine (Rough durch 6.400, Flawed durch 80, Fine eins zu eins - die Anzahlen der
-     * API sind je Stufe), so wie Hypixels "Sell Sacks Now" sie nennt; alle anderen mit dem Namen aus Hypixels Liste ({@code nameOf}, ersatzweise aus der Kennung), der Farbe der Seltenheit
-     * ({@code tierOf}) und den Kennungen für den Preis ({@code idsOf}). Anzahlen ab null werden übergangen.
+     * Pure: the entries for the amounts from the window. Gemstones come into one entry per type in whole Fine (Rough divided by 6,400, Flawed by 80, Fine one to one - the amounts of the
+     * API are per tier), as Hypixel's "Sell Sacks Now" names them; all others with the name from Hypixel's list ({@code nameOf}, alternatively from the ID), the colour of the rarity
+     * ({@code tierOf}) and the IDs for the price ({@code idsOf}). Amounts from zero down are skipped.
      */
     static List<SackOverview.Entry> entriesOf(Map<String, Long> counts, Function<String, String> nameOf, Function<String, String> tierOf, Function<String, List<String>> idsOf) {
         Map<String, Long> gems = new LinkedHashMap<>();
@@ -128,7 +128,7 @@ public final class PvSacks {
         return out;
     }
 
-    // ------------------------------------------------------------------ Reflexion
+    // ------------------------------------------------------------------ Reflection
 
     private static Object call(Object target, String name) throws ReflectiveOperationException {
         Method method = target.getClass().getMethod(name);
@@ -145,8 +145,8 @@ public final class PvSacks {
     }
 
     /**
-     * Liest das Fenster "Sacks": die Anzahlen ({@code getRawInventory}), das Profil ({@code getProfile}) mit Kennung, Besitzer und "eigenes Profil". Null, wenn die Anzahlen nicht zu lesen sind
-     * (die Namen passen nicht mehr, oder die Daten sind noch nicht geladen); Besitzer und Kennung sind freiwillig: Fehlt der Besitzer, gilt {@code isOwnProfile}, fehlt auch das, ist es nicht eigen.
+     * Reads the window "Sacks": the amounts ({@code getRawInventory}), the profile ({@code getProfile}) with ID, owner and "own profile". Null if the amounts cannot be read
+     * (the names no longer match, or the data is not loaded yet); owner and ID are optional: if the owner is missing, {@code isOwnProfile} applies, if that is missing too, it is not one's own.
      */
     static Scan read(Object screen, UUID self) {
         try {
@@ -177,7 +177,7 @@ public final class PvSacks {
 
     // ------------------------------------------------------------------ Tick
 
-    /** Ist das offene Fenster das "Sacks" von SkyBlockPv, wird es alle zwanzig Ticks gelesen und, wenn es das eigene Profil zeigt und sich etwas geändert hat, an {@link SackOverview} gegeben */
+    /** If the open window is the "Sacks" of SkyBlockPv, it is read every twenty ticks and, if it shows one's own profile and something has changed, passed to {@link SackOverview} */
     public static void tick(Minecraft client) {
         if (client.player == null || !FeatureGate.sackOverview()) return;
         Object screen = client.gui.screen();

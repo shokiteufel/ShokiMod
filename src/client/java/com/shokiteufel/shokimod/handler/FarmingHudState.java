@@ -23,25 +23,25 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * Der Stand hinter dem Farming HUD (Garden > Farming HUD, seit 2.12.9): Yaw und Pitch, die Schläge auf Ernteblöcke (BPS und die Summe) und das Tempo.
+ * The state behind the Farming HUD (Garden > Farming HUD, since 2.12.9): yaw and pitch, the hits on crop blocks (BPS and the total) and the speed.
  *
- * <p>Wunsch des Users (6.12.): "guck bitte wie SH Yaw, Pitch + BPS ausliest und bring eine art vom Performance HUD für Farming raus (Garden -> Farming Hud)". Nachgesehen bei SkyHanni
- * ({@code GardenYawAndPitch}, {@code GardenCropSpeed}, {@code GardenBpsTracker}, {@code MovementSpeedDisplay}) und Skyblocker ({@code FarmingHud}, {@code FarmingHudWidget}; beide am Klon
- * gelesen):
+ * <p>The user's request (Dec 6): "please look how SH reads yaw, pitch + BPS and make a kind of Performance HUD for farming out of it (Garden -> Farming Hud)". Looked up in SkyHanni
+ * ({@code GardenYawAndPitch}, {@code GardenCropSpeed}, {@code GardenBpsTracker}, {@code MovementSpeedDisplay}) and Skyblocker ({@code FarmingHud}, {@code FarmingHudWidget}; both read from
+ * the clone):
  * <ul>
- *   <li><b>Yaw/Pitch:</b> beide lesen den Spieler selbst, jedes Bild bzw. jeden Tick; SkyHanni rechnet den Yaw auf -180 bis 180 um ({@link FarmingAngles#wrapYaw}), zeigt ihn nur mit einem
- *       Farming-Werkzeug in der Hand und blendet ihn nach fünf Sekunden ohne Bewegung aus.</li>
- *   <li><b>BPS:</b> SkyHanni zählt die Linksklicks auf einen Erntestock (ein Haken in den Klick-Wegen des Spiels: ein Schlag auf einen neuen Block), nicht die Blöcke, die der Server
- *       entfernt; derselbe Block hintereinander zählt einmal, junge Pflanzen (Alter 0) gar nicht. Skyblocker zählt die Abbrüche, die der Client selbst macht. Hier gilt SkyHannis Weg
- *       ({@link AttackBlockCallback}: er feuert bei jedem neuen Block, auch beim gehaltenen Schlag), damit auch der Kaktus mit dem Cactus Knife zählt, den der Server abräumt.</li>
- *   <li><b>Tempo:</b> SkyHannis {@code MovementSpeedDisplay} (Weg je Tick mal 20), hier gemittelt über eine halbe Sekunde ({@link PlayerSpeed}).</li>
+ *   <li><b>Yaw/Pitch:</b> both read the player itself, every frame or every tick; SkyHanni converts the yaw to -180 to 180 ({@link FarmingAngles#wrapYaw}), shows it only with a
+ *       farming tool in hand and hides it after five seconds without movement.</li>
+ *   <li><b>BPS:</b> SkyHanni counts the left-clicks on a crop plant (a hook in the game's click paths: a hit on a new block), not the blocks that the server
+ *       removes; the same block in a row counts once, young plants (age 0) not at all. Skyblocker counts the block breaks the client itself makes. Here SkyHanni's way applies
+ *       ({@link AttackBlockCallback}: it fires on every new block, also with a held hit), so that the cactus with the Cactus Knife, which the server clears, counts too.</li>
+ *   <li><b>Speed:</b> SkyHanni's {@code MovementSpeedDisplay} (distance per tick times 20), here averaged over half a second ({@link PlayerSpeed}).</li>
  * </ul>
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#farmingHud()}), von Haus aus aus. Gerechnet wird nur im Garden.
+ * <p>A feature of its own, not one of the 26.3 migration ({@link FeatureGate#farmingHud()}), off by default. Calculations only happen in the Garden.
  */
 public final class FarmingHudState {
 
-    /** So lange nach dem letzten Schlag gilt der Kasten noch als "beim Farmen", auch mit einem Werkzeug, das die Liste nicht kennt */
+    /** For this long after the last hit the box still counts as "farming", even with a tool that the list does not know */
     private static final long RECENT_BREAK_MILLIS = 5000L;
 
     private static final BlockRate RATE = new BlockRate();
@@ -72,11 +72,11 @@ public final class FarmingHudState {
         return ModConfig.INSTANCE.garden.farmingHud;
     }
 
-    // ------------------------------------------------------------------ rein (für Prüfungen)
+    // ------------------------------------------------------------------ pure (for checks)
 
     /**
-     * Zählt dieser Schlag? Nur auf ein Erntestück ({@link FarmingBlocks#counts}), und nicht auf denselben Block wie der letzte gezählte Schlag (SkyHanni: {@code lastLocation == position}).
-     * {@code posKey} ist {@code BlockPos.asLong()}. Zählt er, geht er ins Fenster der BPS, in die Summe und in die Zeit des letzten Schlags.
+     * Does this hit count? Only on a crop ({@link FarmingBlocks#counts}), and not on the same block as the last counted hit (SkyHanni: {@code lastLocation == position}).
+     * {@code posKey} is {@code BlockPos.asLong()}. If it counts, it goes into the BPS window, into the total and into the time of the last hit.
      */
     static boolean countBreak(String blockPath, int age, long posKey, long now) {
         if (!FarmingBlocks.counts(blockPath, age)) return false;
@@ -89,7 +89,7 @@ public final class FarmingHudState {
         return true;
     }
 
-    /** Alles vergessen: beim Betreten und beim Verlassen des Gartens, und in Prüfungen */
+    /** Forget everything: on entering and leaving the Garden, and in checks */
     static void reset() {
         RATE.clear();
         RATE.window(BlockRate.DEFAULT_WINDOW_MILLIS);
@@ -102,7 +102,7 @@ public final class FarmingHudState {
         wasInGarden = false;
     }
 
-    /** Nur für Prüfungen: so tun, als stünde der Spieler im Garten (das stellt sonst der Tick fest) */
+    /** Only for checks: pretend the player is standing in the Garden (otherwise the tick determines that) */
     static void enterGardenForTest() {
         wasInGarden = true;
     }
@@ -115,16 +115,16 @@ public final class FarmingHudState {
         return RATE.perSecond(now);
     }
 
-    // ------------------------------------------------------------------ vom Spiel gerufen
+    // ------------------------------------------------------------------ called by the game
 
-    /** Steht der Spieler im Garden? (Gebiet aus der Tab-Liste: "Garden" oder "The Garden") */
+    /** Is the player in the Garden? (area from the tab list: "Garden" or "The Garden") */
     public static boolean inGarden() {
         return ShoppingListText.isGarden(GameState.Server.map);
     }
 
     /**
-     * Soll der Kasten jetzt gezeichnet werden (ohne den HUD-Editor)? Im Garden - und, solange "Only with a farming tool" an ist, nur mit einem Farming-Werkzeug in der Hand oder kurz nach
-     * dem letzten Schlag (so zeigt er sich auch mit einem Werkzeug, das die Liste noch nicht kennt).
+     * Should the box be drawn now (without the HUD editor)? In the Garden - and, as long as "Only with a farming tool" is on, only with a farming tool in hand or shortly after
+     * the last hit (that way it also shows with a tool that the list does not know yet).
      */
     public static boolean activeNow(long now) {
         if (!inGarden()) return false;
@@ -132,23 +132,23 @@ public final class FarmingHudState {
         return holding || (lastBreakAt > 0 && now - lastBreakAt < RECENT_BREAK_MILLIS);
     }
 
-    /** Die Werte, jetzt */
+    /** The values, now */
     public static FarmingHudLines.Values values(long now) {
         return new FarmingHudLines.Values(yaw, pitch, RATE.perSecond(now), blocks, SPEED.blocksPerSecond());
     }
 
-    /** Das Beispiel im HUD-Editor */
+    /** The example in the HUD editor */
     public static FarmingHudLines.Values sample() {
         return new FarmingHudLines.Values(-45.0f, 2.5f, 11.3, 1234L, 5.6);
     }
 
-    /** Die Uhr des letzten Ticks: der Kasten wird mit jedem Tick neu gebaut (die Winkel laufen mit der Maus), nicht im Viertelsekundentakt */
+    /** The clock of the last tick: the box is rebuilt with every tick (the angles follow the mouse), not at a quarter-second rate */
     public static long tickTime() {
         return ticks;
     }
 
     private static void tick(Minecraft client) {
-        // Zuerst weiterzählen, auch außerhalb des Gartens: Der gepufferte Kasten (SafariHud) baut sich nur neu, wenn sich diese Zahl ändert - im HUD-Editor außerhalb des Gartens sonst nie
+        // First keep counting, even outside the Garden: the buffered box (SafariHud) only rebuilds when this number changes - in the HUD editor outside the Garden it otherwise never would
         ticks++;
         if (!FeatureGate.farmingHud() || client.player == null || !GameState.Server.isSkyblock() || !inGarden()) {
             if (wasInGarden) reset();
@@ -169,7 +169,7 @@ public final class FarmingHudState {
     }
 
     private static void onAttack(Level level, BlockPos pos) {
-        // Erst der billige Teil: außerhalb des Gartens (oder ohne den Kasten) wird kein Block angesehen
+        // First the cheap part: outside the Garden (or without the box) no block is looked at
         if (!wasInGarden || !FeatureGate.farmingHud()) return;
         BlockState state = level.getBlockState(pos);
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
@@ -177,7 +177,7 @@ public final class FarmingHudState {
         countBreak(path, ageOf(state), pos.asLong(), System.currentTimeMillis());
     }
 
-    /** Das Alter eines Blocks (Weizen, Karotten, Kakao ...), oder -1, wenn er keines hat (Melone, Pilze, Wildrose ...) */
+    /** The age of a block (wheat, carrots, cocoa ...), or -1 if it has none (melon, mushrooms, wild rose ...) */
     private static int ageOf(BlockState state) {
         Property<?> property = state.getBlock().getStateDefinition().getProperty("age");
         return property instanceof IntegerProperty age ? state.getValue(age) : -1;

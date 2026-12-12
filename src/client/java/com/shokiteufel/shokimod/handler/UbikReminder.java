@@ -27,45 +27,45 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Erinnert daran, dass Ubik's Cube im Rift wieder spielbar ist, und weiß, wie lange es noch dauert (für den Kasten {@code UbikHud} und {@code /shoki ubik}).
+ * Reminds you that Ubik's Cube in the Rift can be played again, and knows how much longer it takes (for the {@code UbikHud} box and {@code /shoki ubik}).
  *
- * <p><b>Herkunft.</b> Die Idee und die Regeln stammen aus SkyHanni ("Ubik's Cube Reminder", hannibal002/SkyHanni, LGPL-2.1, Datei
- * {@code UbikReminder.kt}), abgeglichen am 09.12.2026: Der Würfel hat zwei Stunden Wartezeit. Sie beginnt, sobald das Fenster
- * "Split or Steal" aufgeht; wer zu früh wiederkommt, bekommt die Zeile "SPLIT! You need to wait 1h 23m before you can play again."
- * und damit die genaue Restzeit. Ist die Zeit um, kommt eine Meldung - einmal, danach bleibt es still, bis das Fenster wieder aufgeht.
+ * <p><b>Origin.</b> The idea and the rules come from SkyHanni ("Ubik's Cube Reminder", hannibal002/SkyHanni, LGPL-2.1, file
+ * {@code UbikReminder.kt}), checked against it on 09.12.2026: the cube has a two-hour waiting time. It begins as soon as the window
+ * "Split or Steal" opens; whoever comes back too early gets the line "SPLIT! You need to wait 1h 23m before you can play again."
+ * and with it the exact remaining time. When the time is up, a message comes - once, after that it stays quiet until the window opens again.
  *
- * <p>Die Umsetzung ist eigene Arbeit: Java statt Kotlin, die Zeit als Zeitstempel in der Mod-Einstellung, Ton mit der
- * Alarmlautstärke und ein Testknopf. Die Anzeige ("Ubik's Cube GUI", "Only Show When Ready") ist ein Kasten des HUD-Editors, ohne das Würfel-Symbol.
- * SkyHanni merkt die Zeit je Profil; die Mod kennt das Profil nicht, deshalb gilt hier ein einziger Stand (die Zeile mit der Restzeit richtet ihn wieder).
+ * <p>The implementation is own work: Java instead of Kotlin, the time as a timestamp in the mod settings, sound with the
+ * alarm volume and a test button. The display ("Ubik's Cube GUI", "Only Show When Ready") is a box of the HUD editor, without the cube icon.
+ * SkyHanni remembers the time per profile; the mod does not know the profile, so a single state applies here (the line with the remaining time corrects it again).
  *
- * <p>Der Zeitpunkt {@code ubikReadyAt} bleibt nach der Meldung stehen (bis das Fenster wieder aufgeht): Der Kasten zeigt dann READY, und
- * {@code /shoki ubik} kann sagen, was die Mod weiß. Dass der Zeitpunkt schon abgehandelt ist, steht in {@code ubikAnnounced}.
+ * <p>The timestamp {@code ubikReadyAt} stays after the message (until the window opens again): the box then shows READY, and
+ * {@code /shoki ubik} can say what the mod knows. That the timestamp has already been dealt with is recorded in {@code ubikAnnounced}.
  */
 public final class UbikReminder {
 
-    /** Zwei Stunden Wartezeit ab dem Öffnen des Fensters */
+    /** Two hours of waiting time from the opening of the window */
     static final long COOLDOWN_MILLIS = 2L * 60 * 60 * 1000;
-    /** Der Titel des Fensters, in dem gespielt wird */
+    /** The title of the window in which you play */
     static final String WINDOW_TITLE = "Split or Steal";
-    /** Einmal je Sekunde nachsehen reicht: Die Meldung kommt auf die Minute genau gut genug */
+    /** Checking once per second is enough: the message comes accurate to the minute, which is good enough */
     private static final int CHECK_TICKS = 20;
 
     private static final Pattern WAIT_LINE = Pattern.compile("^SPLIT! You need to wait (.+) before you can play again\\.$");
 
     private static int ticks = 0;
-    /** Das Fenster, das die Wartezeit schon gestartet hat: Ein Neuaufbau desselben Fensters (Größe geändert) startet sie nicht noch einmal */
+    /** The window that has already started the waiting time: a rebuild of the same window (size changed) does not start it again */
     private static Screen lastScreen = null;
-    /** Wann in dieser Sitzung das Fenster aufging und wann die Zeile mit der Restzeit kam (0: noch nicht) - für {@code /shoki ubik}: "wurde es erkannt?" */
+    /** When the window opened in this session and when the line with the remaining time came (0: not yet) - for {@code /shoki ubik}: "was it detected?" */
     private static long windowSeenAt = 0L;
     private static long lineSeenAt = 0L;
 
-    /** Was die Mod über den Würfel weiß */
+    /** What the mod knows about the cube */
     public enum Phase {
-        /** Nichts gemerkt: Das Fenster ging noch nie auf, und die Zeile mit der Restzeit kam nicht */
+        /** Nothing remembered: the window has never opened, and the line with the remaining time did not come */
         UNKNOWN,
-        /** Die Wartezeit läuft */
+        /** The waiting time is running */
         WAITING,
-        /** Die Wartezeit ist um; der Würfel ist spielbar, bis das Fenster wieder aufgeht */
+        /** The waiting time is over; the cube can be played until the window opens again */
         READY
     }
 
@@ -81,12 +81,12 @@ public final class UbikReminder {
         return ModConfig.INSTANCE.chat.reminder;
     }
 
-    /** Rein: Ist das der Titel des Fensters, in dem gespielt wird? Ohne Farbcodes, ohne Beachtung der Groß- und Kleinschreibung */
+    /** Pure: is this the title of the window in which you play? Without color codes, ignoring upper and lower case */
     static boolean isGameTitle(String title) {
         return title != null && WINDOW_TITLE.equalsIgnoreCase(TextCodes.strip(title).trim());
     }
 
-    /** Rein: Die Restzeit aus der Zeile "SPLIT! You need to wait 1h 23m before you can play again." in Millisekunden; -1, wenn die Zeile keine ist */
+    /** Pure: the remaining time from the line "SPLIT! You need to wait 1h 23m before you can play again." in milliseconds; -1 if the line is not one */
     static long waitOf(String message) {
         if (message == null) return -1L;
         Matcher m = WAIT_LINE.matcher(message.trim());
@@ -95,35 +95,35 @@ public final class UbikReminder {
         return millis > 0L ? millis : -1L;
     }
 
-    /** Rein: Ist die gemerkte Zeit um? 0 heißt: nichts gemerkt oder schon gemeldet */
+    /** Pure: is the remembered time up? 0 means: nothing remembered or already announced */
     static boolean due(long readyAt, long now) {
         return readyAt > 0L && now >= readyAt;
     }
 
-    /** Rein: Steht ein Zeitpunkt an, der noch nicht abgehandelt ist? Die Zeit ist um und es wurde noch nicht gemeldet (oder still abgehakt) */
+    /** Pure: is there a timestamp pending that has not been dealt with yet? The time is up and it has not been announced yet (or silently ticked off) */
     static boolean pending(boolean announced, long readyAt, long now) {
         return !announced && due(readyAt, now);
     }
 
-    /** Rein: Was weiß die Mod? 0 oder weniger: nichts gemerkt; sonst läuft die Zeit noch oder ist um */
+    /** Pure: what does the mod know? 0 or less: nothing remembered; otherwise the time is still running or is up */
     public static Phase phaseOf(long readyAt, long now) {
         if (readyAt <= 0L) return Phase.UNKNOWN;
         return now >= readyAt ? Phase.READY : Phase.WAITING;
     }
 
-    /** Die Phase jetzt, aus dem gemerkten Zeitpunkt */
+    /** The phase now, from the remembered timestamp */
     public static Phase phase(long now) {
         return phaseOf(cfg().ubikReadyAt, now);
     }
 
-    /** Wann der Würfel wieder spielbar ist (Millisekunden seit 1970); 0: nichts gemerkt */
+    /** When the cube can be played again (milliseconds since 1970); 0: nothing remembered */
     public static long readyAt() {
         return cfg().ubikReadyAt;
     }
 
     /**
-     * Rein: Eine Dauer als "1h 23m 45s". Die Sekunden werden aufgerundet, damit eine laufende Wartezeit nie "0s" zeigt, ehe sie wirklich um ist;
-     * Einheiten ohne Wert vorne entfallen ("12m 5s", "40s"), zwischen den Stufen bleiben sie ("1h 0m 5s").
+     * Pure: a duration as "1h 23m 45s". The seconds are rounded up, so that a running waiting time never shows "0s" before it is really over;
+     * units without a value at the front are dropped ("12m 5s", "40s"), between the levels they stay ("1h 0m 5s").
      */
     public static String span(long millis) {
         long total = Math.max(0L, (millis + 999L) / 1000L);
@@ -135,7 +135,7 @@ public final class UbikReminder {
         return s + "s";
     }
 
-    /** Ein Fenster ist aufgegangen: Ist es das Spiel, beginnt die Wartezeit von zwei Stunden */
+    /** A window has opened: if it is the game, the two-hour waiting time begins */
     private static void onScreen(Screen screen) {
         if (!FeatureGate.ubikTracking()) return;
         if (screen == lastScreen || !(screen instanceof AbstractContainerScreen<?>)) return;
@@ -146,7 +146,7 @@ public final class UbikReminder {
         remember(now + COOLDOWN_MILLIS);
     }
 
-    /** Eine Chatzeile, ohne Farbcodes. Nur die Zeile mit der Restzeit interessiert */
+    /** A chat line, without color codes. Only the line with the remaining time is of interest */
     public static void onChatMessage(String message) {
         if (!FeatureGate.ubikTracking()) return;
         long wait = waitOf(message);
@@ -156,7 +156,7 @@ public final class UbikReminder {
         remember(now + wait);
     }
 
-    /** Ein neuer Zeitpunkt: Er ist noch nicht abgehandelt (nicht gemeldet) */
+    /** A new timestamp: it has not been dealt with yet (not announced) */
     private static void remember(long readyAt) {
         cfg().ubikReadyAt = readyAt;
         cfg().ubikAnnounced = false;
@@ -170,19 +170,19 @@ public final class UbikReminder {
         if (client.player == null || !GameState.Server.isSkyblock()) return;
         ReminderCategory c = cfg();
         if (!pending(c.ubikAnnounced, c.ubikReadyAt, System.currentTimeMillis())) return;
-        // Einmal abhandeln: Bis das Fenster wieder aufgeht, steht nichts mehr an. Der Zeitpunkt bleibt stehen, der Kasten zeigt READY.
-        // Ohne die Meldung (nur der Kasten ist an) geht der Zeitpunkt still vorbei, damit sie nicht später aus heiterem Himmel kommt
+        // Deal with it once: until the window opens again, nothing more is pending. The timestamp stays, the box shows READY.
+        // Without the message (only the box is on) the timestamp passes silently, so that it does not come out of the blue later
         c.ubikAnnounced = true;
         ModConfig.INSTANCE.saveNow();
         if (c.ubikAlert) remind(client);
     }
 
     /**
-     * Rein: Der Zustand in Zeilen, für {@code /shoki ubik}: ob mitgelesen wird, wie lange es noch dauert und ob Fenster oder Zeile in dieser Sitzung erkannt wurden.
-     * Gedacht für den Fall "es kommt nichts": Wer die Zeilen schickt, zeigt, was die Mod in dem Augenblick weiß.
+     * Pure: the state in lines, for {@code /shoki ubik}: whether it is being read along, how much longer it takes and whether window or line were detected in this session.
+     * Intended for the case "nothing comes": whoever sends the lines shows what the mod knows at that moment.
      *
-     * @param windowSeen wann das Fenster in dieser Sitzung aufging (0: nicht)
-     * @param lineSeen   wann die Zeile mit der Restzeit in dieser Sitzung kam (0: nicht)
+     * @param windowSeen when the window opened in this session (0: it did not)
+     * @param lineSeen   when the line with the remaining time came in this session (0: it did not)
      */
     static List<String> statusLines(long now, boolean inSkyblock, boolean alert, boolean panel, boolean onlyReady, long readyAt, boolean announced,
             long windowSeen, long lineSeen, ZoneId zone) {
@@ -205,7 +205,7 @@ public final class UbikReminder {
         return out;
     }
 
-    /** Der Zustand jetzt, für {@code /shoki ubik} */
+    /** The state now, for {@code /shoki ubik} */
     public static List<String> status(long now, boolean inSkyblock) {
         ReminderCategory c = cfg();
         return statusLines(now, inSkyblock, c.ubikAlert, c.ubikHud, c.ubikHudOnlyReady, c.ubikReadyAt, c.ubikAnnounced, windowSeenAt, lineSeenAt, ZoneId.systemDefault());
@@ -219,14 +219,14 @@ public final class UbikReminder {
         }
     }
 
-    /** Knopf in den Einstellungen: die Meldung einmal */
+    /** Button in the settings: the message once */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         remind(client);
     }
 
-    /** Knopf in den Einstellungen: die gemerkte Wartezeit vergessen - zum Beispiel nach dem Wechsel auf ein anderes Profil */
+    /** Button in the settings: forget the remembered waiting time - for example after switching to another profile */
     public static void clear() {
         cfg().ubikReadyAt = 0L;
         cfg().ubikAnnounced = false;

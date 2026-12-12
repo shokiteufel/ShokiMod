@@ -29,24 +29,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Stufe und Fortschritt der Fähigkeit, die gerade Erfahrung bekommt - samt Overflow über die Obergrenze hinaus.
+ * Level and progress of the skill that is currently gaining experience - including overflow beyond the cap.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, "Skill Progress", {@code SkillApi}, {@code SkillProgress}, {@code SkillTooltip}). Von dort stammt die Regel:
+ * Origin of the idea: SkyHanni (LGPL-2.1, "Skill Progress", {@code SkillApi}, {@code SkillProgress}, {@code SkillTooltip}). The rule comes from there:
  * <ul>
- * <li>Die Aktionsleiste schreibt bei jedem Zugewinn "+3.5 Mining (12,345/40,000)" - Stand und Preis der nächsten Stufe - oder
- * "+1.1 Mining (48.39%)". Aus dem Preis der nächsten Stufe folgt die Stufe (die Tabelle der Preise ist eindeutig), aus der Prozentform
- * die Stufe aus dem Widget der Tab-Liste ("Farming 35: 12.4%").</li>
- * <li>Bei einer vollen Fähigkeit steht als Ziel 0 und als Stand die Erfahrung über der Obergrenze; zur Gesamterfahrung kommt dann die Erfahrung bis zur Obergrenze.</li>
- * <li>Das Menü der Fähigkeiten ("Your Skills") liefert den Stand, bevor die erste Erfahrung kommt.</li>
- * <li>Overflow: Stufen über der Obergrenze zählen weiter ({@link SkillLevels}).</li>
+ * <li>On every gain the action bar writes "+3.5 Mining (12,345/40,000)" - current amount and cost of the next level - or
+ * "+1.1 Mining (48.39%)". The level follows from the cost of the next level (the table of costs is unambiguous), and for the percentage form
+ * the level comes from the widget of the tab list ("Farming 35: 12.4%").</li>
+ * <li>For a maxed skill the target is 0 and the current amount is the experience above the cap; the total experience then additionally includes the experience up to the cap.</li>
+ * <li>The skills menu ("Your Skills") supplies the current state before the first experience arrives.</li>
+ * <li>Overflow: levels above the cap keep counting ({@link SkillLevels}).</li>
  * </ul>
- * Die Umsetzung ist eigene Arbeit: Java, die Anzeige in zwei Kästen des HUD-Editors, die Zahlen in der Mod-Einstellung gespeichert, eigener
- * Wortlaut und eigene Tests. Nicht übernommen sind die Zeile mit allen Fähigkeiten, die Zeit bis zur nächsten Stufe, die Wunschstufe und die
- * Erfahrung aus Geschenken (Jerry-Box, Lily-Splosion).
+ * The implementation is our own work: Java, the display in two boxes of the HUD editor, the numbers saved in the mod setting, our own
+ * wording and our own tests. Not adopted are the line with all skills, the time until the next level, the goal level and the
+ * experience from gifts (Jerry-Box, Lily-Splosion).
  */
 public final class SkillProgress {
 
-    /** Zwei oder mehr Leerzeichen trennen die Teile der Aktionsleiste (Leben, Mana, Erfahrung ...) */
+    /** Two or more spaces separate the parts of the action bar (health, mana, experience ...) */
     private static final Pattern PART_SPLIT = Pattern.compile("\\s{2,}");
     private static final Pattern PERCENT = Pattern.compile(
             "^\\+(?<gained>[\\d.,]+) (?<skill>.+?) \\((?<progress>[\\d.,]+)%\\)$");
@@ -62,15 +62,15 @@ public final class SkillProgress {
 
     private static final String MAX_REACHED = "Max Skill level reached!";
     private static final String SKILLS_MENU = "Your Skills";
-    /** So lange bleibt das Feld nach einem Zugewinn stehen */
+    /** This long the field stays after a gain */
     public static final long SHOW_MILLIS = 3_000L;
-    /** Der Preis der nächsten Stufe jenseits der Tabelle, wenn die Tab-Liste nichts anderes sagt (SkyHanni: 7,6 Mio.) */
+    /** The cost of the next level beyond the table, if the tab list says nothing else (SkyHanni: 7,6 million) */
     private static final long FALLBACK_NEXT_COST = 7_600_000L;
     private static final long SAVE_EVERY_MILLIS = 60_000L;
     private static final int MENU_WAIT_TICKS = 20;
     private static final int MAX_STACK_COUNT = 99_999;
 
-    /** Was ein gelesener Zugewinn geändert hat */
+    /** What a gain that was read has changed */
     record Update(Skill skill, SkillInfo info, int oldOverflowLevel, boolean overflowLevelUp) {
     }
 
@@ -80,9 +80,9 @@ public final class SkillProgress {
     private static long savedAt = 0L;
     private static String menuTitle = null;
     private static int menuTicks = 0;
-    /** Zählt jede Änderung, damit der Kasten sich genau dann neu baut */
+    /** Counts every change, so that the box rebuilds exactly then */
     private static int version = 0;
-    /** Zählt mit jedem Tick - nach ihr baut sich der Balken im Regenbogen neu */
+    /** Counts with every tick - the bar in rainbow colours is rebuilt according to it */
     private static long tickClock = 0L;
 
     private SkillProgress() {
@@ -97,9 +97,9 @@ public final class SkillProgress {
         return ModConfig.INSTANCE.skillProgress;
     }
 
-    // ------------------------------------------------------------------ Zustand
+    // ------------------------------------------------------------------ State
 
-    /** Die Fähigkeit, die zuletzt Erfahrung bekam - aus dieser Sitzung oder, solange keine kam, aus der Einstellung */
+    /** The skill that last gained experience - from this session or, as long as none came, from the setting */
     public static Skill activeSkill() {
         if (active == null) active = Skill.byName(cfg().lastSkill);
         return active;
@@ -113,12 +113,12 @@ public final class SkillProgress {
         return version;
     }
 
-    /** Die Uhr des letzten Ticks */
+    /** The clock of the last tick */
     public static long tickTime() {
         return tickClock;
     }
 
-    /** Der gelesene Stand einer Fähigkeit, oder null, wenn noch nichts gelesen wurde */
+    /** The read state of a skill, or null if nothing has been read yet */
     public static SkillInfo infoOf(Skill skill) {
         if (skill == null) return null;
         SkillInfo info = cfg().skills.get(key(skill));
@@ -129,7 +129,7 @@ public final class SkillProgress {
         return skill.displayName().toLowerCase(Locale.ROOT);
     }
 
-    /** Für die Probe: alles vergessen */
+    /** For the trial: forget everything */
     static void resetForTest() {
         active = null;
         lastUpdateAt = 0L;
@@ -140,12 +140,12 @@ public final class SkillProgress {
         menuTicks = 0;
     }
 
-    // ------------------------------------------------------------------ Lesen der Aktionsleiste
+    // ------------------------------------------------------------------ Reading the action bar
 
     /**
-     * Eine Aktionsleiste ist gekommen (der Text ohne Farbcodes). Bei ausgeschaltetem Skill progress wird sie gar nicht erst gelesen.
+     * An action bar has arrived (the text without colour codes). With Skill progress switched off it is not even read.
      *
-     * @return ob die Leiste einen Zugewinn trug, der in den Kasten ging - nur dann steht die Zahl dort und darf "Hide in action bar" sie aus der Leiste nehmen
+     * @return whether the bar carried a gain that went into the box - only then is the number shown there and may "Hide in action bar" take it out of the bar
      */
     public static boolean onActionBar(String plain) {
         if (plain == null || plain.indexOf('+') < 0) return false;
@@ -163,7 +163,7 @@ public final class SkillProgress {
 
     // ------------------------------------------------------------------ Hide in action bar
 
-    /** Ist dieser Teil der Aktionsleiste (ohne Farbcodes, ohne Randleerzeichen) der Zugewinn einer bekannten Fähigkeit: "+881.8 Fishing (99.61%)" oder "(1,234/0)"? */
+    /** Is this part of the action bar (without colour codes, without surrounding spaces) the gain of a known skill: "+881.8 Fishing (99.61%)" or "(1,234/0)"? */
     static boolean isGainSegment(String part) {
         if (part == null) return false;
         Matcher fraction = FRACTION.matcher(part);
@@ -177,18 +177,18 @@ public final class SkillProgress {
     }
 
     /**
-     * Schneidet den Zugewinn der Fähigkeit aus dem Text einer Aktionsleiste - "Hide in action bar". Die Leiste ist Text MIT Farbcodes ({@code §3+881.8 Fishing (99.61%)});
-     * erkannt wird der Zugewinn im Klartext (zwei oder mehr Leerzeichen trennen die Teile, wie beim Lesen in {@link #apply}), entfernt wird er samt seinen Farbcodes und den
-     * Leerzeichen davor, und der Rest wird getrimmt. Alles andere (Leben, Mana, Defense ...) bleibt mit seinen Codes. Steht kein Zugewinn darin, kommt derselbe Text
-     * (dieselbe Zeichenkette) zurück.
+     * Cuts the skill's gain out of the text of an action bar - "Hide in action bar". The bar is text WITH colour codes ({@code §3+881.8 Fishing (99.61%)});
+     * the gain is recognised in the plain text (two or more spaces separate the parts, as when reading in {@link #apply}), it is removed along with its colour codes and the
+     * spaces before it, and the rest is trimmed. Everything else (health, mana, Defense ...) stays with its codes. If there is no gain in it, the same text
+     * (the same string) is returned.
      *
-     * Die Idee ist SkyHannis ({@code SkillProgress.onActionBar}: das Stück mit Leerzeichen davor entfernen, dann trimmen); dort wird nach einem Muster mit
-     * Farbcodes zwischen den Zeichen gesucht, hier über die Zuordnung Klartext-Stelle zu Stelle im Text mit Codes.
+     * The idea is SkyHanni's ({@code SkillProgress.onActionBar}: remove the piece with the spaces before it, then trim); there the search uses a pattern with
+     * colour codes between the characters, here it uses the mapping from plain text position to position in the text with codes.
      */
     public static String stripSkillGain(String legacyText) {
         if (legacyText == null || legacyText.indexOf('+') < 0) return legacyText;
         int length = legacyText.length();
-        // Der Klartext und, zu jedem seiner Zeichen, die Stelle im Text mit Codes
+        // The plain text and, for each of its characters, the position in the text with codes
         StringBuilder plain = new StringBuilder(length);
         int[] at = new int[length + 1];
         for (int i = 0; i < length; i++) {
@@ -203,7 +203,7 @@ public final class SkillProgress {
         at[plain.length()] = length;
         String clear = plain.toString();
 
-        // Die Teile mit ihrer Lage im Klartext (ohne Randleerzeichen)
+        // The parts with their position in the plain text (without surrounding spaces)
         List<int[]> gains = new ArrayList<>();
         Matcher separator = PART_SPLIT.matcher(clear);
         int from = 0;
@@ -221,25 +221,25 @@ public final class SkillProgress {
         if (gains.isEmpty()) return legacyText;
 
         StringBuilder out = new StringBuilder(legacyText);
-        // Von hinten nach vorn, damit die Stellen vorn stimmen bleiben
+        // From back to front, so that the positions at the front stay correct
         for (int g = gains.size() - 1; g >= 0; g--) {
             int[] part = gains.get(g);
             int start = at[part[0]];
             int end = at[part[1] - 1] + 1;
-            // Die Codes unmittelbar vor dem Stück gehören zu ihm, dann die Leerzeichen davor
+            // The codes immediately before the piece belong to it, then the spaces before those
             while (start >= 2 && legacyText.charAt(start - 2) == '§' && isCodeLetter(legacyText.charAt(start - 1))) start -= 2;
             while (start > 0 && Character.isWhitespace(legacyText.charAt(start - 1))) start--;
             out.delete(start, end);
         }
-        // Stand der Zugewinn vorn, bleiben die Leerzeichen dahinter - sie liegen hinter den Codes, die nicht zu ihm gehörten
+        // If the gain was at the front, the spaces after it stay - they lie after the codes that did not belong to it
         String rest = out.toString().replaceFirst("^((?:§[0-9a-fk-orA-FK-OR])*)\\s+", "$1");
         return rest.trim();
     }
 
     /**
-     * Liest eine Aktionsleiste und ändert den Stand der betroffenen Fähigkeit in {@code store}. Null, wenn nichts Passendes darin steht.
+     * Reads an action bar and changes the state of the affected skill in {@code store}. Null if there is nothing suitable in it.
      *
-     * @param tabLines die Tab-Liste ohne Farbcodes - gebraucht für die Prozentform, die die Stufe nicht nennt
+     * @param tabLines the tab list without colour codes - needed for the percentage form, which does not state the level
      */
     static Update apply(String plain, List<String> tabLines, Map<String, SkillInfo> store) {
         for (String part : PART_SPLIT.split(plain.trim())) {
@@ -264,13 +264,13 @@ public final class SkillProgress {
         return store.computeIfAbsent(skill.displayName().toLowerCase(Locale.ROOT), k -> new SkillInfo());
     }
 
-    /** "(12,345/40,000)": Stand und Preis der nächsten Stufe - daraus die Stufe, dann die Gesamterfahrung */
+    /** "(12,345/40,000)": current amount and cost of the next level - from that the level, then the total experience */
     private static Update fromFraction(Skill skill, Map<String, SkillInfo> store, String gained, String currentText, String neededText) {
         Long current = SkillLevels.parseAmount(currentText);
         Long needed = SkillLevels.parseAmount(neededText);
         if (current == null || needed == null) return null;
         SkillInfo info = infoIn(store, skill);
-        // Bei einer vollen Fähigkeit steht das Ziel auf 0 - dann gibt es keine "nächste Stufe" abzuziehen
+        // For a maxed skill the target is 0 - then there is no "next level" to subtract
         int minus = needed == 0L ? 0 : 1;
         int costLevel = SkillLevels.levelWithCost(needed);
         if (costLevel < 0) costLevel = skill.maxLevel();
@@ -292,7 +292,7 @@ public final class SkillProgress {
         return new Update(skill, info, oldOverflow, up);
     }
 
-    /** "(48.39%)": die Stufe steht im Widget der Tab-Liste, der Fortschritt in Prozent der nächsten Stufe */
+    /** "(48.39%)": the level is in the widget of the tab list, the progress in percent of the next level */
     private static Update fromPercent(Skill skill, Map<String, SkillInfo> store, String gained, String progressText, List<String> tabLines) {
         double percent;
         try {
@@ -311,7 +311,7 @@ public final class SkillProgress {
                 percentFound = true;
                 break;
             }
-            // "Farming 60: MAX": über die Obergrenze sagt die Prozentform nichts Verlässliches - die Bruchform ("(.../0)") dagegen schon
+            // "Farming 60: MAX": the percentage form says nothing reliable beyond the cap - the fraction form ("(.../0)") does
             Matcher tm = TAB_MAX.matcher(line);
             if (tm.matches() && tm.group("type").equals(skill.displayName())) return null;
             Matcher tf = TAB_FRACTION.matcher(line);
@@ -345,7 +345,7 @@ public final class SkillProgress {
         return finish(skill, info, level, xpNow, xpMax, total, gained);
     }
 
-    /** Die Felder setzen und den Overflow rechnen; {@code total} ist die gesamte Erfahrung, nicht die über der Obergrenze */
+    /** Set the fields and compute the overflow; {@code total} is the entire experience, not that above the cap */
     private static Update finish(Skill skill, SkillInfo info, int level, long xpNow, long xpMax, long total, String gained) {
         SkillLevels.Level calc = SkillLevels.calculate(total, skill.maxLevel());
         int oldOverflow = info.overflowLevel;
@@ -362,16 +362,16 @@ public final class SkillProgress {
         return new Update(skill, info, oldOverflow, up);
     }
 
-    // ------------------------------------------------------------------ das Menü der Fähigkeiten
+    // ------------------------------------------------------------------ the skills menu
 
-    /** Ein Gegenstand des Menüs: sein Name und die Zeilen darunter, beides ohne Farbcodes */
+    /** An item of the menu: its name and the lines below it, both without colour codes */
     record MenuItem(String name, List<String> lore) {
     }
 
     /**
-     * Liest einen Gegenstand des Menüs "Your Skills": Name "Mining XIV" (Fähigkeit und Stufe als römische Zahl) und die Zeilen
-     * "Progress to Level XV: 48.4%" und darunter "12,345/40,000" - oder, bei einer vollen Fähigkeit, "Max Skill level reached!" und darunter
-     * die gesamte Erfahrung. Null, wenn es kein Eintrag einer Fähigkeit ist.
+     * Reads an item of the "Your Skills" menu: name "Mining XIV" (skill and level as a Roman numeral) and the lines
+     * "Progress to Level XV: 48.4%" and below that "12,345/40,000" - or, for a maxed skill, "Max Skill level reached!" and below that
+     * the total experience. Null if it is not an entry of a skill.
      */
     static Skill readMenuItem(MenuItem item, Map<String, SkillInfo> store) {
         List<String> lore = item.lore();
@@ -409,7 +409,7 @@ public final class SkillProgress {
         return null;
     }
 
-    /** Eine volle Fähigkeit: die Zahl im Menü ist die gesamte Erfahrung */
+    /** A maxed skill: the number in the menu is the total experience */
     private static void menuMax(Skill skill, SkillInfo info, int level, long totalXp) {
         long atCap = SkillLevels.xpRequiredForLevel(skill.maxLevel());
         SkillLevels.Level calc = SkillLevels.calculate(totalXp, skill.maxLevel());
@@ -444,7 +444,7 @@ public final class SkillProgress {
             return;
         }
         long now = System.currentTimeMillis();
-        // Was gelesen wurde, wird höchstens einmal je Minute gespeichert (und beim Beenden) - die Leiste kommt in jedem Tick
+        // What was read is saved at most once per minute (and on exit) - the bar arrives every tick
         if (dirty && now - savedAt >= SAVE_EVERY_MILLIS) {
             dirty = false;
             savedAt = now;
@@ -463,7 +463,7 @@ public final class SkillProgress {
             menuTitle = title;
             menuTicks = 0;
         }
-        // Eine Sekunde nach dem Öffnen einmal lesen: der Server liefert die Plätze kurz nach dem Fenster
+        // Read once one second after opening: the server delivers the slots shortly after the window
         if (menuTicks >= 0 && ++menuTicks >= MENU_WAIT_TICKS) {
             menuTicks = -1;
             readMenu(client, screen);
@@ -487,7 +487,7 @@ public final class SkillProgress {
         }
     }
 
-    /** Die Zahl auf dem Gegenstand ist die Stufe (mit Overflow): im Menü ist sie sonst 1 */
+    /** The number on the item is the level (with overflow): otherwise it is 1 in the menu */
     private static void applyStackSizes(Minecraft client, AbstractContainerScreen<?> screen) {
         for (Slot slot : screen.getMenu().slots) {
             if (slot.container == client.player.getInventory()) continue;
@@ -503,7 +503,7 @@ public final class SkillProgress {
         }
     }
 
-    // ------------------------------------------------------------------ Tooltips im Menü
+    // ------------------------------------------------------------------ Tooltips in the menu
 
     private static void adjustTooltip(ItemStack stack, List<Component> lines) {
         if (!FeatureGate.skillProgress() || !cfg().overflow.inSkillMenuTooltip) return;
@@ -529,8 +529,8 @@ public final class SkillProgress {
     }
 
     /**
-     * Die Zeilen des Tooltips mit dem Overflow: "Max Skill level reached!" wird zum Fortschritt zur nächsten Stufe, darunter steht der Balken mit
-     * den Zahlen und die Erfahrung über der Obergrenze. Null, wenn die Fähigkeit noch nicht voll ist (dann gilt der Tooltip des Spiels).
+     * The lines of the tooltip with the overflow: "Max Skill level reached!" becomes the progress to the next level, below it is the bar with
+     * the numbers and the experience above the cap. Null if the skill is not maxed yet (then the game's tooltip applies).
      */
     static List<Component> overflowTooltip(List<String> plain, List<Component> original, Skill skill, SkillInfo info, boolean roman) {
         int at = -1;
@@ -547,7 +547,7 @@ public final class SkillProgress {
         String next = roman ? SkillLevels.toRoman(level + 1) : Integer.toString(level + 1);
         List<Component> out = new ArrayList<>(original);
         out.set(at, Component.literal("§7Progress to Level " + next + ": §e" + percentText(fraction)));
-        // Der Balken steht in der Zeile darunter (Hypixel schreibt ihn mit durchgestrichenen Leerzeichen)
+        // The bar is in the line below (Hypixel writes it with struck-through spaces)
         for (int i = at + 1; i < plain.size(); i++) {
             if (plain.get(i).startsWith("          ") || plain.get(i).contains("/")) {
                 out.set(i, Component.literal(bar(fraction) + " §e" + format(info.overflowCurrentXp) + "§6/§e" + format(info.overflowCurrentXpMax)));
@@ -562,7 +562,7 @@ public final class SkillProgress {
 
     // ------------------------------------------------------------------ Text
 
-    /** Ein Balken aus Zeichen für den Tooltip: zwanzig Stellen, soviel davon grün wie der Anteil */
+    /** A bar made of characters for the tooltip: twenty positions, as many of them green as the share */
     static String bar(double fraction) {
         int filled = (int) Math.round(Math.max(0.0, Math.min(1.0, fraction)) * 20);
         return "§2§m" + " ".repeat(filled) + "§f§m" + " ".repeat(20 - filled) + "§r";
@@ -576,7 +576,7 @@ public final class SkillProgress {
         return String.format(Locale.US, "%,d", number);
     }
 
-    /** Der Anteil des Balkens: bei Ziel 0 voll, sonst Stand durch Ziel (je nach Einstellung mit oder ohne Overflow) */
+    /** The share of the bar: full for target 0, otherwise current amount divided by target (with or without overflow depending on the setting) */
     public static double barFraction(SkillInfo info, boolean overflow) {
         long cur = overflow ? info.overflowCurrentXp : info.currentXp;
         long max = overflow ? info.overflowCurrentXpMax : info.currentXpMax;
@@ -585,8 +585,8 @@ public final class SkillProgress {
     }
 
     /**
-     * Der Text des Kastens: "[35] +12.4 Mining (12,345/40,000)". Die Teile ergeben sich aus den Einstellungen; {@code name} (mit Farbe) steht nur, wenn
-     * "Use skill name" an ist, Stufe und Fortschritt je nach "Overflow > Display" bis zur Obergrenze oder mit Overflow.
+     * The text of the box: "[35] +12.4 Mining (12,345/40,000)". The parts result from the settings; {@code name} (with colour) is only shown if
+     * "Use skill name" is on, level and progress up to the cap or with overflow depending on "Overflow > Display".
      */
     public static String displayText(Skill skill, SkillInfo info, SkillProgressCategory c) {
         boolean overflow = c.overflow.inDisplay;
@@ -609,7 +609,7 @@ public final class SkillProgress {
         return sb.toString();
     }
 
-    /** Wie viele Handlungen von der Größe des letzten Zugewinns noch bis zur nächsten Stufe fehlen */
+    /** How many actions of the size of the last gain are still needed until the next level */
     static String actionsLeft(String lastGain, long max, long cur) {
         if (lastGain != null && !lastGain.isEmpty()) {
             try {
@@ -619,13 +619,13 @@ public final class SkillProgress {
                     if (left >= 0) return "§6" + format(left) + " Left";
                 }
             } catch (NumberFormatException e) {
-                // fallt durch
+                // falls through
             }
         }
         return "§6∞ Left";
     }
 
-    // ------------------------------------------------------------------ Meldung bei einer neuen Stufe über der Obergrenze
+    // ------------------------------------------------------------------ Message on a new level above the cap
 
     private static void announceLevelUp(Skill skill, int oldLevel, int newLevel) {
         Minecraft client = Minecraft.getInstance();

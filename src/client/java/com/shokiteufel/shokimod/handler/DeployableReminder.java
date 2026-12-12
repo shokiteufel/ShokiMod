@@ -30,75 +30,75 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Meldet, wenn eines deiner Deployables verschwindet: Power Orb, Flare, Umberella, Laterne, Totem of
- * Corruption oder Black Hole.
+ * Reports when one of your deployables disappears: Power Orb, Flare, Umberella, lantern, Totem of
+ * Corruption or Black Hole.
  *
- * <p>Gelesen werden die Zeilen, die Hypixel selbst in den Chat schreibt - "Your Plasmaflux Power Orb
- * despawned." oder "Your Umberella despawned." (abgelaufen), "Your previous X was removed!" (durch ein
- * neues ersetzt) und "Your flare disappeared because you were too far away!" (zu weit weg). Sie kommen
- * nur für das eigene Deployable. Ein fremder Orb in der Nähe, der abläuft, steht dort nicht, und den
- * muss man auch nicht ersetzen.
+ * <p>The lines that Hypixel itself writes into the chat are read - "Your Plasmaflux Power Orb
+ * despawned." or "Your Umberella despawned." (expired), "Your previous X was removed!" (replaced by a
+ * new one) and "Your flare disappeared because you were too far away!" (too far away). They only
+ * come for your own deployable. Someone else's orb nearby that expires is not listed there, and you
+ * do not have to replace that one either.
  *
- * <p><b>Wie andere Mods es machen.</b> SkyHanni (Deployable.kt), Riccio's Fishing Utils und SkyCubed
- * lesen den Namen des Rüstungsständers über dem Deployable ("Umberella 298s", "Plasmaflux 28s") und
- * rechnen die Restzeit selbst. Das taugt für eine Anzeige der Restzeit, aber für "ist abgelaufen" ist es
- * der Umweg: Der Ständer ist nur da, solange er gerendert wird - wer weitergelaufen ist, verliert ihn,
- * und ein fremdes Deployable in Reichweite sieht genauso aus wie das eigene (SkyHanni fragt deshalb nach
- * der Entfernung). Die Chatzeile nennt den Zeitpunkt, an dem das eigene Deployable wirklich verschwindet,
- * und sonst nichts. Die beiden Zeilen "previous ... removed" und "too far away" kennt auch Feesh
- * (DeployablesTimer.kt, Apache 2.0); beides sind Texte von Hypixel.
+ * <p><b>How other mods do it.</b> SkyHanni (Deployable.kt), Riccio's Fishing Utils and SkyCubed
+ * read the name of the armor stand above the deployable ("Umberella 298s", "Plasmaflux 28s") and
+ * calculate the remaining time themselves. That is good for a remaining-time display, but for "has expired" it is
+ * the detour: the stand is only there as long as it is rendered - whoever has walked on loses it,
+ * and someone else's deployable within range looks exactly like your own (which is why SkyHanni asks about
+ * the distance). The chat line states the moment at which your own deployable actually disappears,
+ * and nothing else. Feesh also knows the two lines "previous ... removed" and "too far away"
+ * (DeployablesTimer.kt, Apache 2.0); both are texts from Hypixel.
  *
- * <p><b>Die Warnung vorher.</b> Die Chatzeile kommt erst, wenn das Deployable weg ist. Die Warnung davor
- * (standardmäßig zehn Sekunden) braucht die Restzeit, und die liest {@link DeployableCountdown} von den
- * Ständern in der Welt. Hat sie gewarnt, bleibt die Zeile "despawned" ohne eigene Meldung; sie springt nur
- * ein, wenn es keine Warnung gab - das Deployable war nicht in Reichweite, oder die Warnung ist aus (0).
+ * <p><b>The warning beforehand.</b> The chat line only comes once the deployable is gone. The warning before that
+ * (ten seconds by default) needs the remaining time, and {@link DeployableCountdown} reads that from the
+ * stands in the world. If it has warned, the "despawned" line produces no message of its own; it only
+ * steps in if there was no warning - the deployable was not within range, or the warning is off (0).
  *
- * <p><b>Kein Alarm beim Kartenwechsel.</b> Wer die Insel wechselt, lässt alles zurück, was er
- * aufgestellt hat - und Hypixel schreibt dazu seine Zeilen. Das ist kein Ablauf. Ob die Zeile vor oder
- * nach dem Wechsel kommt, weiß man nicht, deshalb gilt beides: Kommt sie kurz nach einem Wechsel, wird
- * sie nicht gemeldet; und jede Meldung wartet ein paar Sekunden und verfällt, wenn in dieser Zeit die
- * Welt wechselt. Ein Wechsel ist, wenn sich das Welt-Objekt des Clients ändert - jede Insel, jede
- * Lobby, jeder Serverwechsel erzeugt ein neues.
+ * <p><b>No alarm on a map change.</b> Whoever changes island leaves behind everything they have
+ * placed - and Hypixel writes its lines about it. That is not an expiry. Whether the line comes before or
+ * after the change is not known, so both apply: if it comes shortly after a change, it is
+ * not reported; and every message waits a few seconds and lapses if the world
+ * changes during this time. A change is when the client's world object changes - every island, every
+ * lobby, every server switch creates a new one.
  *
- * <p><b>Die Sorten.</b> Welche man hören will, steht in den Einstellungen. Die Umberella ist nur für
- * Trophy Fishing und hat deshalb einen eigenen Reiter mit eigenem Schalter, Ton und Banner. Ein Name,
- * den keine Sorte kennt, wird nicht gemeldet, aber einmal im Log genannt - so fällt auf, wenn Hypixel
- * ein neues Deployable bringt.
+ * <p><b>The kinds.</b> Which ones you want to hear about is in the settings. The Umberella is only for
+ * Trophy Fishing and therefore has its own tab with its own switch, sound and banner. A name
+ * that no kind knows is not reported, but is mentioned once in the log - that way you notice when Hypixel
+ * brings out a new deployable.
  *
- * <p><b>Ausblenden.</b> Hypixels eigene Zeilen lassen sich verstecken (je Reiter einzeln, aus). Das
- * geht auch bei ausgeschaltetem Alarm, und die Meldung sieht die Zeile vorher.
+ * <p><b>Hiding.</b> Hypixel's own lines can be hidden (individually per tab, off). This
+ * also works with the alarm switched off, and the message sees the line beforehand.
  */
 public final class DeployableReminder {
 
-    /** "Your Plasmaflux Power Orb despawned." - ohne Farbcodes */
+    /** "Your Plasmaflux Power Orb despawned." - without color codes */
     private static final Pattern DESPAWNED = Pattern.compile("^Your (.+) despawned\\.$");
     private static final Pattern REPLACED = Pattern.compile("^Your previous (.+) was removed!$");
     private static final Pattern FLARE_TOO_FAR = Pattern.compile(
             "^Your flare disappeared because you were too far away!$");
     private static final int UNKNOWN_LIMIT = 50;
-    /** So lange nach einem Wechsel der Welt kommt keine Meldung */
+    /** For this long after a change of world no message comes */
     static final long QUIET_MILLIS = 10_000L;
-    /** So lange wartet eine Meldung, ob gleich die Welt wechselt */
+    /** For this long a message waits to see whether the world is about to change */
     static final long DELAY_MILLIS = 3_000L;
 
-    /** So lange nach einer Warnung vorher bleibt die Zeile "despawned" der Sorte stumm */
+    /** For this long after an advance warning the "despawned" line of that kind stays silent */
     static final long DEDUPE_MILLIS = 75_000L;
-    /** So lange kann dieselbe Sorte nicht zweimal vorher warnen (zwei Orbs, die zugleich auslaufen) */
+    /** For this long the same kind cannot warn in advance twice (two orbs that run out at the same time) */
     static final long EARLY_COOLDOWN_MILLIS = 15_000L;
 
     private static final Set<String> unknownLogged = new HashSet<>();
     private static final Map<Kind, Long> warnedAt = new EnumMap<>(Kind.class);
     private static final List<Pending> pending = new ArrayList<>();
 
-    /** Das Welt-Objekt vom letzten Tick - ein anderes heißt: Kartenwechsel */
+    /** The world object from the last tick - a different one means: map change */
     private static Object lastLevel;
     private static long changedAt = 0L;
 
-    /** Für die Zeile, die zweimal durchläuft: einmal fürs Melden, einmal fürs Ausblenden */
+    /** For the line that runs through twice: once for reporting, once for hiding */
     private static String lastText;
     private static Hit lastHit;
 
-    /** Die Sorten, aus denen man wählt. Die Farbe ist die des Banners */
+    /** The kinds to choose from. The color is that of the banner */
     public enum Kind {
         POWER_ORB(0xFF55FF),
         FLARE(0xFF5555),
@@ -114,26 +114,26 @@ public final class DeployableReminder {
         }
     }
 
-    /** Wie es verschwunden ist */
+    /** How it disappeared */
     enum Ending {
-        /** Die Zeit läuft gleich ab - die Warnung vorher, aus dem Ständer gelesen */
+        /** The time is about to run out - the advance warning, read from the stand */
         SOON,
-        /** Die Zeit ist um */
+        /** The time is up */
         RAN_OUT,
-        /** Ein neues wurde aufgestellt */
+        /** A new one was placed */
         REPLACED,
-        /** Der Flare blieb zurück */
+        /** The flare was left behind */
         TOO_FAR
     }
 
     /**
-     * Was gemeldet wird: welche Sorte, unter welchem Namen, wie es verschwindet oder verschwand, und -
-     * bei der Warnung vorher - wie viele Sekunden noch bleiben.
+     * What is reported: which kind, under which name, how it disappears or disappeared, and -
+     * for the advance warning - how many seconds are left.
      */
     record Hit(Kind kind, String name, Ending ending, int seconds) {
     }
 
-    /** Wie gemeldet wird: die Schalter des Reiters, der zur Meldung gehört */
+    /** How it is reported: the switches of the tab that belongs to the message */
     record Style(boolean banner, boolean chatLine, boolean sound, String soundFile, String design) {
     }
 
@@ -152,12 +152,12 @@ public final class DeployableReminder {
     }
 
     // ==========================================
-    // Zeilen lesen
+    // Reading lines
     // ==========================================
 
     /**
-     * Was die Zeile meldet - oder null, wenn sie mit Deployables nichts zu tun hat oder den Namen
-     * keine Sorte kennt.
+     * What the line reports - or null if it has nothing to do with deployables or no kind
+     * knows the name.
      */
     static Hit read(String message) {
         String text = message == null ? "" : message.trim();
@@ -193,7 +193,7 @@ public final class DeployableReminder {
         return lastHit;
     }
 
-    /** Die Sorte zu einem Namen wie "Plasmaflux Power Orb", "Glacite Lantern" oder "Umberella" */
+    /** The kind for a name like "Plasmaflux Power Orb", "Glacite Lantern" or "Umberella" */
     static Kind kindOf(String name) {
         String n = name.toLowerCase(Locale.ROOT);
         if (n.contains("power orb") || n.contains("radiant") || n.contains("flux")) return Kind.POWER_ORB;
@@ -206,12 +206,12 @@ public final class DeployableReminder {
     }
 
     // ==========================================
-    // Wer gemeldet wird, und wie
+    // Who is reported, and how
     // ==========================================
 
     /**
-     * Will man von dieser Sorte hören? Die Umberella entscheidet ihr eigener Reiter, alle anderen der
-     * Hauptschalter und der Haken der Sorte.
+     * Do you want to hear about this kind? The Umberella is decided by its own tab, all others by the
+     * main switch and the kind's checkbox.
      */
     static boolean kindOn(Kind kind) {
         DeployablesCategory c = cfg();
@@ -240,7 +240,7 @@ public final class DeployableReminder {
         return new Style(e.banner, e.chatLine, e.sound, e.soundFile, e.bannerDesign);
     }
 
-    /** Wie diese Zeile gemeldet wird - oder null, wenn sie keine Meldung bekommt */
+    /** How this line is reported - or null if it gets no message */
     static Style styleFor(Hit hit) {
         if (!kindOn(hit.kind())) return null;
 
@@ -253,10 +253,10 @@ public final class DeployableReminder {
     }
 
     // ==========================================
-    // Chat, Kartenwechsel, Tick
+    // Chat, map change, tick
     // ==========================================
 
-    /** Eine Chatzeile, ohne Farbcodes */
+    /** A chat line, without color codes */
     public static void onChatMessage(String message) {
         onChatMessage(message, System.currentTimeMillis());
     }
@@ -264,7 +264,7 @@ public final class DeployableReminder {
     static void onChatMessage(String message, long now) {
         if (!GameState.Server.isSkyblock()) return;
 
-        // Der Zeitkasten folgt Hypixels Zeilen, auch wenn kein Alarm an ist: Ein ersetztes oder zurückgelassenes Deployable steht nicht mehr da
+        // The timer box follows Hypixel's lines even when no alarm is on: a replaced or left-behind deployable is no longer there
         if (FeatureGate.deployableHud()) {
             Hit ended = readCached(message);
             if (ended != null) DeployableTimers.ended(ended.kind(), ended.ending(), now);
@@ -288,8 +288,8 @@ public final class DeployableReminder {
     }
 
     /**
-     * Soll Hypixels eigene Zeile verschwinden? Je Reiter ein Schalter, alle aus. Das gilt auch bei
-     * ausgeschaltetem Alarm - wer nur die rote Zeile los sein will, braucht ihn nicht.
+     * Should Hypixel's own line disappear? One switch per tab, all off. This also applies with the
+     * alarm switched off - whoever only wants to get rid of the red line does not need it.
      */
     public static boolean hides(String message) {
         DeployablesCategory c = cfg();
@@ -304,7 +304,7 @@ public final class DeployableReminder {
         };
     }
 
-    /** Merkt sich den Wechsel der Welt und verwirft, was noch wartet */
+    /** Remembers the change of world and discards what is still waiting */
     static void track(Object level, long now) {
         if (level == lastLevel) return;
         lastLevel = level;
@@ -317,7 +317,7 @@ public final class DeployableReminder {
         }
     }
 
-    /** Bringt die Meldungen, deren Wartezeit um ist */
+    /** Delivers the messages whose waiting time is up */
     static void due(long now) {
         if (pending.isEmpty()) return;
         for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
@@ -335,7 +335,7 @@ public final class DeployableReminder {
         DeployableCountdown.tick(client, now);
     }
 
-    /** Die Warnung vorher: gelesen aus dem Ständer, kommt sofort und braucht keine Wartezeit */
+    /** The advance warning: read from the stand, comes immediately and needs no waiting time */
     static boolean early(Kind kind, String name, int seconds, long now) {
         Long last = warnedAt.get(kind);
         if (last != null && now - last < EARLY_COOLDOWN_MILLIS) return false;
@@ -354,13 +354,13 @@ public final class DeployableReminder {
         return last != null && now - last < DEDUPE_MILLIS;
     }
 
-    /** Für die Probe: wie viele Meldungen warten gerade */
+    /** For the probe: how many messages are currently waiting */
     static int waiting() {
         return pending.size();
     }
 
     // ==========================================
-    // Meldung
+    // Message
     // ==========================================
 
     private static void fire(Hit hit, Style style) {
@@ -394,7 +394,7 @@ public final class DeployableReminder {
                     headline, hit.name(), where, hit.kind().rgb, ItemStack.EMPTY);
         }
 
-        // Chat und Ton brauchen eine Welt
+        // Chat and sound need a world
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
         if (style.chatLine()) {
@@ -408,10 +408,10 @@ public final class DeployableReminder {
     }
 
     /**
-     * Der Ton: die gewählte Datei, sonst das eingebaute Pling.
+     * The sound: the chosen file, otherwise the built-in pling.
      *
-     * Fehlt die gewählte Datei (umbenannt, gelöscht), fällt es aufs Pling zurück - eine Meldung,
-     * die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
+     * If the chosen file is missing (renamed, deleted), it falls back to the pling - a message
+     * that stays silent is worse than one with the wrong sound.
      */
     private static void sound(Minecraft client, Style style) {
         if (!style.sound()) return;
@@ -424,17 +424,17 @@ public final class DeployableReminder {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Knopf in den Einstellungen: einmal vorführen, mit einem Plasmaflux Power Orb */
+    /** Button in the settings: demonstrate once, with a Plasmaflux Power Orb */
     public static void test() {
         fire(new Hit(Kind.POWER_ORB, "Plasmaflux Power Orb", Ending.SOON, Math.max(1, cfg().warnSeconds)), mainStyle());
     }
 
-    /** Knopf im Reiter Umberella */
+    /** Button in the Umberella tab */
     public static void testUmberella() {
         fire(new Hit(Kind.UMBERELLA, "Umberella", Ending.SOON, Math.max(1, cfg().umberellaAlert.warnSeconds)), umberellaStyle());
     }
 
-    /** Knopf im Reiter Other endings: ein Flare, der zu weit weg war */
+    /** Button in the Other endings tab: a flare that was too far away */
     public static void testEndings() {
         fire(new Hit(Kind.FLARE, "Flare", Ending.TOO_FAR, 0), endingsStyle());
     }

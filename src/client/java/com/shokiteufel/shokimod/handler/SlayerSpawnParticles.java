@@ -20,32 +20,32 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Die Partikel, mit denen ein Slayer-Boss erscheint: ausblenden, oder trotz Sodium Extra immer zeigen.
+ * The particles with which a slayer boss appears: hide them, or always show them despite Sodium Extra.
  *
- * Herkunft der Idee: SkyHanni (LGPL-2.1, {@code HideSlayerSpawnParticles}, "Spawn Particles"). Die Regel von dort: Wenn der letzte Quest-Mob stirbt,
- * steigen an seiner Stelle drei Arten Partikel auf - weiße (enchant), lila (witch) und die "Slayer specific" (entity_effect, je Slayer anders gefärbt).
- * Sie gelten nur, solange man eine Slayer-Quest hat, und nur nahe einem Mob, der eben gestorben ist (hier: zwei Blöcke und etwas, drei Sekunden lang).
+ * Origin of the idea: SkyHanni (LGPL-2.1, {@code HideSlayerSpawnParticles}, "Spawn Particles"). The rule from there: when the last quest mob dies,
+ * three kinds of particles rise in its place - white (enchant), purple (witch) and the "Slayer specific" ones (entity_effect, colored differently per slayer).
+ * They only apply while you have a slayer quest, and only near a mob that has just died (here: a bit over two blocks, for three seconds).
  *
- * Anders als bei SkyHanni, das sie nur ausblenden kann, hat jede Art hier drei Stellungen: wie es ist, ausblenden oder immer zeigen. "Immer zeigen"
- * läuft über denselben Weg wie "Show always" im Reiter Particles ({@link ParticleForce}): Das Partikel wird selbst erzeugt, bevor Sodium Extra
- * die Art abbrechen kann - wer dort "Verzauberung" oder "Hexe" abgeschaltet hat, sieht den Spawn trotzdem.
+ * Unlike SkyHanni, which can only hide them, every kind has three positions here: as it is, hide, or always show. "Always show"
+ * goes the same way as "Show always" in the Particles tab ({@link ParticleForce}): the particle is created by the mod itself before Sodium Extra
+ * can cancel the kind - whoever has switched off "Enchantment" or "Witch" there still sees the spawn.
  *
- * Gefragt wird im Haupt-Thread beim Eintreffen eines Pakets ({@link ParticleHider#decide}); die toten Mobs sucht ein Tick alle zwei Ticks, nur
- * solange eine Einstellung eingreift und eine Quest läuft.
+ * The question is asked on the main thread when a packet arrives ({@link ParticleHider#decide}); the dead mobs are searched for by a tick every two ticks, only
+ * as long as a setting intervenes and a quest is running.
  */
 public final class SlayerSpawnParticles {
 
-    /** Die drei Arten, wie SkyHanni sie nennt: "White", "Purple", "Slayer Specific" */
+    /** The three kinds as SkyHanni names them: "White", "Purple", "Slayer Specific" */
     enum Kind { WHITE, PURPLE, SLAYER }
 
-    /** So lange gilt ein Mob als eben gestorben */
+    /** This is how long a mob counts as having just died */
     static final long DEATH_MEMORY_MILLIS = 3_000L;
-    /** Quadrat des Abstands, bis zu dem ein Partikel zum Tod gehört (SkyHanni: unter 5) */
+    /** Square of the distance up to which a particle belongs to the death (SkyHanni: under 5) */
     static final double NEAR_DISTANCE_SQ = 5.0;
     private static final int MAX_DEATHS = 32;
     private static final int SCAN_EVERY_TICKS = 2;
     private static final int QUEST_EVERY_TICKS = 10;
-    /** Weiter als das weg sieht man den Spawn nicht */
+    /** Farther away than that you do not see the spawn */
     private static final double SCAN_RANGE_SQ = 48.0 * 48.0;
     private static final String QUEST_LINE = "Slayer Quest";
 
@@ -55,14 +55,14 @@ public final class SlayerSpawnParticles {
     private static final long[] deathAt = new long[MAX_DEATHS];
     private static int deaths = 0;
     private static int nextSlot = 0;
-    /** Welche Mobs schon als tot vermerkt sind (Kennung und Zeitpunkt) - ein toter Mob steht eine Weile da */
+    /** Which mobs are already noted as dead (ID and time) - a dead mob stays standing for a while */
     private static final Map<Integer, Long> noted = new HashMap<>();
 
     private static boolean questActive = false;
     private static int ticks = 0;
     private static Object lastLevel = null;
 
-    /** Wie viele Pakete ausgeblendet, wie viele durchgesetzt wurden - für die Prüfung */
+    /** How many packets were hidden, how many were forced through - for checking */
     private static int hidden = 0;
     private static int forced = 0;
 
@@ -81,7 +81,7 @@ public final class SlayerSpawnParticles {
         return forced;
     }
 
-    /** Welche Art ist das? Der Name der Partikelart ohne "minecraft:" - oder null, wenn es keine der drei ist */
+    /** Which kind is this? The name of the particle type without "minecraft:" - or null if it is none of the three */
     static Kind kindOf(String type) {
         if (type == null) return null;
         return switch (type) {
@@ -92,7 +92,7 @@ public final class SlayerSpawnParticles {
         };
     }
 
-    /** Was die Einstellung für diese Art sagt */
+    /** What the setting says for this kind */
     static SpawnParticleMode modeOf(Kind kind, ModConfig.SlayerCategory c) {
         return switch (kind) {
             case WHITE -> c.spawnWhite;
@@ -101,16 +101,16 @@ public final class SlayerSpawnParticles {
         };
     }
 
-    /** Was mit dem Paket geschehen soll, wenn es zu einem Tod gehört und die Stellung so ist */
+    /** What should happen to the packet if it belongs to a death and the position is as follows */
     static ParticleHider.Action actionFor(SpawnParticleMode mode) {
         if (mode == SpawnParticleMode.HIDE) return ParticleHider.Action.HIDE;
         if (mode == SpawnParticleMode.SHOW_ALWAYS) return ParticleHider.Action.FORCE;
         return ParticleHider.Action.NONE;
     }
 
-    // ---------------------------------------------------------------- tote Mobs
+    // ---------------------------------------------------------------- dead mobs
 
-    /** Einen Tod vermerken; die Liste ist ein Ring, der älteste Eintrag wird überschrieben */
+    /** Note a death; the list is a ring, the oldest entry is overwritten */
     static void recordDeath(double x, double y, double z, long now) {
         deathX[nextSlot] = x;
         deathY[nextSlot] = y;
@@ -120,7 +120,7 @@ public final class SlayerSpawnParticles {
         if (deaths < MAX_DEATHS) deaths++;
     }
 
-    /** Liegt ein Tod der letzten drei Sekunden nah genug am Punkt? */
+    /** Is a death of the last three seconds close enough to the point? */
     static boolean nearRecentDeath(double x, double y, double z, long now) {
         for (int i = 0; i < deaths; i++) {
             if (now - deathAt[i] > DEATH_MEMORY_MILLIS) continue;
@@ -132,7 +132,7 @@ public final class SlayerSpawnParticles {
         return false;
     }
 
-    /** Für die Probe: alles vergessen */
+    /** For the test: forget everything */
     static void resetForTest() {
         deaths = 0;
         nextSlot = 0;
@@ -144,7 +144,7 @@ public final class SlayerSpawnParticles {
         forced = 0;
     }
 
-    /** Ist unter der Überschrift der Seitenleiste eine Slayer-Quest zu sehen? Die Zeile heißt "Slayer Quest" */
+    /** Is a slayer quest visible under the heading of the sidebar? The line is called "Slayer Quest" */
     static boolean questIn(List<String> sidebarLines) {
         for (String line : sidebarLines) {
             if (QUEST_LINE.equals(ScoreboardUtils.stripColor(line).trim())) return true;
@@ -161,7 +161,7 @@ public final class SlayerSpawnParticles {
             questActive = false;
             return;
         }
-        // Eine neue Welt vergisst alles
+        // A new world forgets everything
         if (client.level != lastLevel) {
             lastLevel = client.level;
             deaths = 0;
@@ -172,7 +172,7 @@ public final class SlayerSpawnParticles {
         ticks++;
         if (ticks % QUEST_EVERY_TICKS == 0) {
             List<String> lines = ScoreboardUtils.getSidebarLines(client);
-            // Ist die Seitenleiste gerade nicht da, gilt der letzte Stand
+            // If the sidebar is not there right now, the last state applies
             if (!lines.isEmpty()) questActive = questIn(lines);
         }
         if (!questActive || ticks % SCAN_EVERY_TICKS != 0) return;
@@ -185,7 +185,7 @@ public final class SlayerSpawnParticles {
                 recordDeath(mob.getX(), mob.getY(), mob.getZ(), now);
             }
         }
-        // Wer länger als die Gedächtniszeit zurückliegt, wird vergessen - die Liste bleibt klein
+        // Whatever lies further back than the memory time is forgotten - the list stays small
         Iterator<Map.Entry<Integer, Long>> it = noted.entrySet().iterator();
         while (it.hasNext()) {
             if (now - it.next().getValue() > 2 * DEATH_MEMORY_MILLIS) it.remove();
@@ -193,8 +193,8 @@ public final class SlayerSpawnParticles {
     }
 
     /**
-     * Was mit diesem Partikel-Paket geschehen soll. Vom Einsprung in {@link ParticleHider#decide} gerufen - bei jedem Paket, deshalb als Erstes die
-     * billigen Prüfungen: ob eine Einstellung eingreift und ob eine Quest läuft.
+     * What should happen to this particle packet. Called from the hook in {@link ParticleHider#decide} - for every packet, which is why the
+     * cheap checks come first: whether a setting intervenes and whether a quest is running.
      */
     static ParticleHider.Action decide(ClientboundLevelParticlesPacket packet) {
         ModConfig.SlayerCategory c = ModConfig.INSTANCE.slayer;

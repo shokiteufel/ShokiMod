@@ -30,21 +30,21 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Die Gilden-Events des ShokiTeufelBot im Spiel.
+ * The guild events of the ShokiTeufelBot in the game.
  *
- * Der Bot legt seinen Stand als events.json ab (Aufbau: feed.py im Bot-Projekt). Die
- * Mod holt die Datei alle N Sekunden - erst vom PC des Bot-Betreibers (mit dem
- * gemeinsamen Schlüssel im Header), dann vom Gist als Reserve. Antwortet keiner,
- * bleibt der letzte Stand stehen.
+ * The bot stores its state as events.json (structure: feed.py in the bot project). The
+ * mod fetches the file every N seconds - first from the PC of the bot operator (with the
+ * shared key in the header), then from the gist as a backup. If neither answers,
+ * the last state stays.
  *
- * Aus der Datei kommen drei Dinge: das laufende Event mit allen Plätzen (der Kasten
- * zeigt die Top 3 und den eigenen Platz), das Gesamt-Leaderboard, und Ankündigungen.
- * Jede Ankündigung hat eine Kennung; die Mod merkt sich, welche sie schon gezeigt hat,
- * und zeigt jede genau einmal als Banner - so kommt der Event-Start auch dann an,
- * wenn man erst Stunden später einloggt.
+ * Three things come from the file: the running event with all placements (the box
+ * shows the top 3 and your own place), the overall leaderboard, and announcements.
+ * Every announcement has an ID; the mod remembers which ones it has already shown,
+ * and shows each exactly once as a banner - so the event start still arrives
+ * when you only log in hours later.
  *
- * Geholt wird in einem eigenen Thread; im Tick wird nur das fertige Ergebnis
- * übernommen. Aus heißt: kein Request, kein Thread, kein Kasten.
+ * Fetching happens in its own thread; in the tick only the finished result is
+ * taken over. Off means: no request, no thread, no box.
  */
 public final class GuildEvents {
 
@@ -52,12 +52,12 @@ public final class GuildEvents {
     private static final Duration PRIMARY_TIMEOUT = Duration.ofSeconds(3);
     private static final Duration FALLBACK_TIMEOUT = Duration.ofSeconds(6);
     private static final long RETRY_MILLIS = 30_000L;
-    /** Der Zehn-Minuten-Block des Bots und der Platz der Mod darin: xx:x4:50 */
+    /** The bot's ten-minute block and the mod's slot in it: xx:x4:50 */
     private static final long SLOT_BLOCK_SECONDS = 600L;
     private static final long SLOT_OFFSET_SECONDS = 290L;
-    /** So lange nach dem Zeitpunkt wird er noch nachgeholt */
+    /** For this long after the point in time it is still made up for */
     private static final long SLOT_GRACE_SECONDS = 120L;
-    /** Sicherheitsnetz: länger als das war der Stand nie ohne Grund alt */
+    /** Safety net: the state was never older than this without a reason */
     private static final long STALE_MILLIS = 12 * 60 * 1000L;
     private static final int REMEMBERED_ANNOUNCEMENTS = 60;
     private static final int BANNER_COLOUR = 0x55FFFF;
@@ -72,14 +72,14 @@ public final class GuildEvents {
     public record Upcoming(String id, String name, String label, String reward, long start, long end) {
     }
 
-    /** Eine Ankündigung trägt alles fürs Banner mit: Wertung, Reward, Zeitraum */
+    /** An announcement carries everything for the banner with it: scoring, reward, period */
     public record Announcement(String id, String kind, String event, String label, String reward,
                                long start, long end, long at) {
     }
 
     /**
-     * {@code events}: alle laufenden Events; {@code event}: das mit dem nächsten Ende, oder null;
-     * {@code upcoming}: alle geplanten, der nächste Start zuerst
+     * {@code events}: all running events; {@code event}: the one with the next end, or null;
+     * {@code upcoming}: all scheduled ones, the next start first
      */
     public record Feed(long updated, List<Event> events, List<Upcoming> upcoming, List<Row> leaderboard,
                        List<Announcement> announcements, String origin) {
@@ -113,17 +113,17 @@ public final class GuildEvents {
         return ModConfig.INSTANCE.guild.events;
     }
 
-    /** Der zuletzt geholte Stand, oder null */
+    /** The last fetched state, or null */
     public static Feed current() {
         return current;
     }
 
     /**
-     * Läuft gerade ein Event?
+     * Is an event currently running?
      *
-     * Gezählt wird nur, was noch nicht vorbei ist. Der Feed kann alt sein - ist der Bot
-     * aus, bleibt der letzte Stand liegen, und dort stünde ein Event, das längst zu Ende
-     * ist. Ohne diesen Blick aufs Ende bliebe der Kasten dann stehen, mit "Ends in: now".
+     * Only what is not over yet is counted. The feed can be old - if the bot is
+     * off, the last state stays, and it would contain an event that ended long
+     * ago. Without this look at the end the box would then remain, with "Ends in: now".
      */
     public static boolean eventRunning() {
         Feed feed = current;
@@ -136,10 +136,10 @@ public final class GuildEvents {
     }
 
     /**
-     * Ist ein Event angekündigt, das noch nicht angefangen hat?
+     * Is an event announced that has not started yet?
      *
-     * Nur Starts in der Zukunft zählen - ein Event, dessen Start vorbei ist, steht mit
-     * dem nächsten Feed unter den laufenden und wird dort gezählt.
+     * Only starts in the future count - an event whose start has passed is listed with
+     * the next feed among the running ones and is counted there.
      */
     public static boolean eventAnnounced() {
         Feed feed = current;
@@ -152,11 +152,11 @@ public final class GuildEvents {
     }
 
     /**
-     * Soll der Kasten gerade zu sehen sein?
+     * Should the box be visible right now?
      *
-     * Ein laufendes Event immer; ein angekündigtes nur, wenn die Einstellung "Show
-     * announced" es will. Diese eine Stelle entscheidet, damit Zeichnen und Inhalt nie
-     * auseinanderlaufen.
+     * A running event always; an announced one only if the setting "Show
+     * announced" wants it. This single place decides, so that drawing and content never
+     * drift apart.
      */
     public static boolean panelWanted() {
         return eventRunning() || (cfg().showUpcoming && eventAnnounced());
@@ -168,9 +168,9 @@ public final class GuildEvents {
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.guildEvents()) return;
-        // Der Tick läuft schon im Hauptmenü, wo Minecraft die Item-Registry noch bindet.
-        // Ein Banner wäre dort nicht nur sinnlos - es hat den Client abgeschossen
-        // ("Components not bound yet" beim Bau des Drachenkopfs). Erst in der Welt arbeiten
+        // The tick already runs in the main menu, where Minecraft is still binding the item registry.
+        // A banner there would not only be pointless - it shot down the client
+        // ("Components not bound yet" while building the dragon head). Only work once in the world
         if (client.level == null || client.player == null) return;
 
         Feed fresh = pending.getAndSet(null);
@@ -196,14 +196,14 @@ public final class GuildEvents {
     }
 
     /**
-     * Ist es Zeit für eine neue Abfrage?
+     * Is it time for a new query?
      *
-     * Im Takt des Bots: der schreibt seinen Stand jede zehnte Minute bei xx:x4:00 und
-     * aktualisiert Discord bei xx:x5:00. Die Mod holt dazwischen, bei xx:x4:50 - zehn
-     * Sekunden vor dem Kanal, und mit frischen Zahlen. Verpasst sie den Zeitpunkt (Spiel
-     * pausiert, Server neu geladen), greift nach zwölf Minuten das Sicherheitsnetz.
+     * In step with the bot: it writes its state every tenth minute at xx:x4:00 and
+     * updates Discord at xx:x5:00. The mod fetches in between, at xx:x4:50 - ten
+     * seconds before the channel, and with fresh numbers. If it misses that point (game
+     * paused, server reloaded), the safety net kicks in after twelve minutes.
      *
-     * Ohne Takt-Bindung gilt schlicht der eingestellte Abstand.
+     * Without tick binding the configured interval simply applies.
      */
     private static boolean due(long now) {
         if (current == null && lastError != null && now - attemptedAt < RETRY_MILLIS) return false;
@@ -221,7 +221,7 @@ public final class GuildEvents {
         return now - attemptedAt >= STALE_MILLIS;
     }
 
-    /** Erst der PC, dann der Gist - der erste, der antwortet, gewinnt */
+    /** First the PC, then the gist - the first one to answer wins */
     private static void fetch(String primary, String fallback, String key) {
         try {
             String firstError = null;
@@ -235,7 +235,7 @@ public final class GuildEvents {
             }
             if (!fallback.isEmpty()) {
                 try {
-                    // Ein wechselnder Parameter umgeht den Zwischenspeicher des Gist-Hosts (sonst bis zu 5 Minuten alt)
+                    // A changing parameter bypasses the cache of the gist host (otherwise up to 5 minutes old)
                     String fresh = fallback + (fallback.contains("?") ? "&" : "?") + "t=" + System.currentTimeMillis();
                     pending.set(load(fresh, "", FALLBACK_TIMEOUT, "fallback"));
                     if (firstError != null) lastError = firstError + " (fallback answered)";
@@ -267,7 +267,7 @@ public final class GuildEvents {
         return feed;
     }
 
-    /** Liest die Datei tolerant: fehlende Felder sind leer, nicht tot */
+    /** Reads the file tolerantly: missing fields are empty, not fatal */
     static Feed parse(String body, String from) {
         JsonObject root = GSON.fromJson(body, JsonObject.class);
         if (root == null) return null;
@@ -278,7 +278,7 @@ public final class GuildEvents {
                 if (element.isJsonObject()) events.add(eventOf(element.getAsJsonObject()));
             }
         } else if (root.has("event") && root.get("event").isJsonObject()) {
-            // Ältere Bot-Stände kennen nur ein Event
+            // Older bot versions only know one event
             events.add(eventOf(root.getAsJsonObject("event")));
         }
         List<Upcoming> upcoming = new ArrayList<>();
@@ -343,7 +343,7 @@ public final class GuildEvents {
         }
     }
 
-    /** Im Tick: neuen Stand übernehmen, ungesehene Ankündigungen als Banner zeigen */
+    /** In the tick: take over the new state, show unseen announcements as banners */
     private static void apply(Minecraft client, Feed feed) {
         current = feed;
         origin = feed.origin();
@@ -359,8 +359,8 @@ public final class GuildEvents {
             if (a.id().isEmpty() || cfg.seenAnnouncements.contains(a.id())) continue;
             cfg.seenAnnouncements.add(a.id());
             changed = true;
-            // Beim allerersten Kontakt nicht die ganze Vergangenheit nachspielen -
-            // nur, was noch zu einem laufenden Event gehört
+            // On the very first contact do not replay the whole past -
+            // only what still belongs to a running event
             if (firstContact && !belongsToRunning(a, feed)) continue;
             showAnnouncement(client, a, feed);
         }
@@ -369,9 +369,9 @@ public final class GuildEvents {
     }
 
     /**
-     * Der Start kommt nicht erst mit der nächsten Abfrage: die Mod kennt die geplanten Events
-     * samt Startzeit und zeigt das Banner selbst, sobald die Uhr es sagt. Die Kennung ist dieselbe
-     * wie die der Bot-Ankündigung, deshalb erscheint es später nicht noch einmal.
+     * The start does not wait for the next query: the mod knows the scheduled events
+     * including their start time and shows the banner itself as soon as the clock says so. The ID is the same
+     * as that of the bot announcement, so it does not appear again later.
      */
     private static void startDueEvents(Minecraft client) {
         Feed feed = current;
@@ -406,8 +406,8 @@ public final class GuildEvents {
     }
 
     /**
-     * Das große Banner: Name in der Überschrift, darunter Wertung und Reward, in der
-     * dritten Zeile die Dauer. Am Ende stattdessen der eigene Platz.
+     * The big banner: name in the heading, below it scoring and reward, in the
+     * third line the duration. At the end your own place instead.
      */
     private static void showAnnouncement(Minecraft client, Announcement a, Feed feed) {
         GuildEventsCategory cfg = cfg();
@@ -427,10 +427,10 @@ public final class GuildEvents {
     }
 
     /**
-     * Der Drachenkopf fürs Banner, oder null.
+     * The dragon head for the banner, or null.
      *
-     * Zweite Sicherung neben der Prüfung in {@link #tick}: Ein Bild ist ein Bild - es darf
-     * unter keinen Umständen den Client beenden. Ohne Bild zeichnet das Banner nur den Text.
+     * A second safeguard besides the check in {@link #tick}: an image is an image - it must
+     * under no circumstances terminate the client. Without an image the banner only draws the text.
      */
     private static ItemStack dragonHead() {
         try {
@@ -450,12 +450,12 @@ public final class GuildEvents {
         return Math.max(1, minutes) + "m";
     }
 
-    /** Knopf in den Einstellungen: das Start-Banner mit einem Beispiel */
+    /** Button in the settings: the start banner with an example */
     public static void testBanner() {
         banner("Guild Event: Kill Ender Dragon", "Mob kills: Dragon  |  Reward: 10M Coins", "Duration: 5d");
     }
 
-    /** Der eigene Platz im laufenden Event, oder null wenn nicht dabei */
+    /** Your own place in the running event, or null if not taking part */
     public static Row ownRow(Minecraft client, Event event) {
         if (event == null || client.player == null) return null;
         String me = client.getUser() == null ? "" : client.getUser().getName();
@@ -465,7 +465,7 @@ public final class GuildEvents {
         return null;
     }
 
-    /** Eine Zeile für den Diagnosebericht */
+    /** A line for the diagnostic report */
     public static String status() {
         StringBuilder out = new StringBuilder("guild events: ");
         if (!FeatureGate.guildEvents()) return out.append("off").toString();

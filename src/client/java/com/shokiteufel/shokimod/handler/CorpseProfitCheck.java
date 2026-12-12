@@ -12,18 +12,18 @@ import net.minecraft.network.chat.MutableComponent;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * /shoki corpseprofitcheck - was eine Leiche im Glacite Mineshaft gerade im Schnitt abwirft.
+ * /shoki corpseprofitcheck - what a corpse in the Glacite Mineshaft currently yields on average.
  *
- * Die Rechnung steht in {@link CorpseProfit}; hier werden nur die Preise geholt und das Ergebnis in
- * den Chat geschrieben. Geholt wird frisch: der Bazaar direkt bei Hypixel (wie in den Profit-Fenstern),
- * die niedrigsten BINs aus der Liste, die die Mod ohnehin führt. Gewartet wird in einem eigenen Thread,
- * nie im Tick.
+ * The calculation is in {@link CorpseProfit}; here only the prices are fetched and the result is written
+ * to chat. They are fetched fresh: the bazaar directly from Hypixel (as in the profit windows),
+ * the lowest BINs from the list the mod maintains anyway. Waiting happens in a thread of its own,
+ * never in the tick.
  */
 public final class CorpseProfitCheck {
 
-    /** So lange wird auf einen frischen Bazaar-Stand gewartet, danach gilt der vorhandene */
+    /** How long to wait for a fresh bazaar snapshot, after that the existing one applies */
     private static final long WAIT_MILLIS = 20_000L;
-    /** Ein Stand bis zu dieser Sekundenzahl gilt als frisch genug */
+    /** A snapshot up to this number of seconds old counts as fresh enough */
     private static final int FRESH_SECONDS = 20;
 
     private static final AtomicBoolean running = new AtomicBoolean(false);
@@ -51,7 +51,7 @@ public final class CorpseProfitCheck {
         try {
             long start = System.currentTimeMillis();
             while (System.currentTimeMillis() - start < WAIT_MILLIS) {
-                // Das Gesuch muss erneuert werden, solange wir warten - es läuft sonst nach 30 s aus
+                // The request must be renewed while we wait - otherwise it expires after 30 s
                 BazaarLive.wanted();
                 int age = BazaarLive.ageSeconds();
                 if (age >= 0 && age <= FRESH_SECONDS && ItemValue.LOWEST_BIN.ready()) break;
@@ -62,7 +62,7 @@ public final class CorpseProfitCheck {
             int age = BazaarLive.ageSeconds();
             CorpseProfit.Result result = CorpseProfit.compute(prices(live));
             Component text = describe(result, live, age);
-            // Dieselbe Auskunft ins Log: Der Tester schickt Logs, keine Bilder des Chats
+            // The same information into the log: the tester sends logs, not screenshots of the chat
             ShokiMod.LOGGER.info("[CorpseProfit] {}", text.getString().replace("\n", " | "));
             Minecraft client = Minecraft.getInstance();
             client.execute(() -> ProfitTracker.say(text));
@@ -78,7 +78,7 @@ public final class CorpseProfitCheck {
         }
     }
 
-    /** Frischer Bazaar-Stand, wo es einen gibt, sonst der gespeicherte; BINs aus der Liste der Mod */
+    /** Fresh bazaar snapshot where there is one, otherwise the saved one; BINs from the mod's list */
     private static CorpseProfit.Prices prices(boolean live) {
         return new CorpseProfit.Prices() {
             @Override
@@ -145,7 +145,7 @@ public final class CorpseProfitCheck {
         return out;
     }
 
-    /** +353k grün, -5.9m rot */
+    /** +353k green, -5.9m red */
     private static Component amount(double coins) {
         String text = (coins >= 0 ? "+" : "") + ItemValue.format(coins);
         return Component.literal(text).withStyle(coins >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED);

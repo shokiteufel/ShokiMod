@@ -3,28 +3,28 @@ package com.shokiteufel.shokimod.handler;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * Welche Maustaste ist ein Klick? Auf 26.3 zählt das Spiel die Tasten nach SDL: links = 1, Mitte = 2, rechts = 3 (vorher, mit GLFW: links = 0, rechts = 1).
- * Eine feste Zahl im Code - "button() == 1" für rechts - trifft dort die LINKE Taste und lässt die rechte aus. Darum fragt jede Stelle der Mod hier nach,
- * und die Zahlen kommen aus den Konstanten des Spiels ({@link InputConstants}), nicht aus dem Kopf.
+ * Which mouse button is a click? On 26.3 the game counts the buttons according to SDL: left = 1, middle = 2, right = 3 (before, with GLFW: left = 0, right = 1).
+ * A fixed number in the code - "button() == 1" for right - hits the LEFT button there and leaves out the right one. Therefore every place in the mod asks here,
+ * and the numbers come from the game's constants ({@link InputConstants}), not from memory.
  */
 public final class MouseButtons {
 
     private MouseButtons() {
     }
 
-    /** Die linke Taste */
+    /** The left button */
     public static boolean isLeft(int button) {
         return button == InputConstants.MOUSE_BUTTON_LEFT;
     }
 
-    /** Die rechte Taste */
+    /** The right button */
     public static boolean isRight(int button) {
         return button == InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
     /**
-     * Eine Maustaste, die sich als Taste für einen Shortcut belegen lässt (seit 2.9.4): Mitte, rechts und die Seitentasten bis Taste 8. Die linke nicht - sie ist in
-     * den Fenstern der Mod der Klick; wer in "press a key" noch einmal links klickt, bricht ab wie bisher.
+     * A mouse button that can be bound as the key for a shortcut (since 2.9.4): middle, right and the side buttons up to button 8. Not the left one - in
+     * the windows of the mod it is the click; whoever left-clicks once more in "press a key" cancels as before.
      */
     public static boolean isBindable(int button) {
         return button > InputConstants.MOUSE_BUTTON_LEFT && button <= InputConstants.MOUSE_BUTTON_8;

@@ -16,28 +16,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Meldet, wenn ein seltener Meeresbewohner auftaucht - der eigene und der der Gruppe.
+ * Reports when a rare sea creature appears - one's own and that of the party.
  *
- * Nachgebaut aus Feesh von MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), dort
- * features/alerts/RareCatchAlert.kt. Übernommen ist das Verfahren: Jeder Fang hat
- * seinen eigenen Satz im Chat, und wer alle Sätze kennt, erkennt den Fang daran. Dazu
- * die Muster, mit denen Feesh und SkyHanni ihre Funde in den Gruppenchat schreiben -
- * so sieht man auch, was die anderen aus dem Wasser ziehen.
+ * Rebuilt from Feesh by MoonTheSadFisher (Apache 2.0, Sleepy-Panda/Feesh), there
+ * features/alerts/RareCatchAlert.kt. What was taken over is the method: every catch has
+ * its own sentence in the chat, and whoever knows all the sentences recognizes the catch by it. Plus
+ * the patterns with which Feesh and SkyHanni write their finds into party chat -
+ * that way one also sees what the others pull out of the water.
  *
- * <p>Die Einblendung selbst kommt aus dieser Mod: dasselbe Banner und derselbe Ton wie
- * bei einem seltenen Fund, damit nicht zwei verschiedene Sprachen auf dem Bildschirm
- * stehen.
+ * <p>The pop-up itself comes from this mod: the same banner and the same sound as
+ * for a rare find, so that there are not two different languages on the
+ * screen.
  */
 public final class RareCatchAlert {
 
-    /** "It's a Double Hook!" - gilt für den nächsten Fang */
+    /** "It's a Double Hook!" - applies to the next catch */
     private static final Pattern DOUBLE_HOOK = Pattern.compile("^It's a Double Hook!");
 
     /**
-     * Was Feesh und SkyHanni in den Gruppenchat schreiben (und RFU, siehe {@link #PARTY_RFU}).
+     * What Feesh and SkyHanni write into party chat (and RFU, see {@link #PARTY_RFU}).
      *
-     * Alle melden ihre Fänge, nur anders formuliert. Wer mit Leuten fischt, die das
-     * eine oder das andere benutzen, sieht so trotzdem, was gerade hochkommt.
+     * All of them report their catches, only worded differently. Whoever fishes with people who use
+     * the one or the other still sees what is coming up.
      */
     private static final Pattern PARTY_FEESH = Pattern.compile(
             "^--> (?:A|An) (?<name>.+?) has spawned ?.*<--$");
@@ -46,20 +46,20 @@ public final class RareCatchAlert {
     private static final Pattern PARTY_SKYHANNI = Pattern.compile(
             "^(?<dh>(?:DOUBLE HOOK: )?)I caught (?:a|an) (?<name>.+)!$");
     /**
-     * Was RFU (RiccioFishingUtils von Riccio, GPL-3.0) in den Gruppenchat schreibt:
-     * "WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!". Der Satz ist bei RFU eine Vorlage ("WOAH! A {name} just surfaced!
-     * {dh}Catch #{count} after {time}!"); {name} bekommt "A"/"An" vorgesetzt, außer der Name beginnt mit "The" ("WOAH! The Loch Emperor just
-     * surfaced!"), {dh} ist bei einem Double Hook "(Double Hook) " und sonst leer, {time} ist "First Catch" oder eine Dauer wie "1d 9h".
-     * Wer die Vorlage umschreibt, wird nicht erkannt; gelesen wird nur der Ausgangswortlaut, darum nach Kennzeichen und nicht nach Wörtern
-     * der Vorlage: Name zwischen "WOAH!" und "just surfaced!", Double Hook, wenn zwischen "surfaced!" und "Catch #" etwas steht.
+     * What RFU (RiccioFishingUtils by Riccio, GPL-3.0) writes into party chat:
+     * "WOAH! A Water Hydra just surfaced! Catch #261 after 1d 9h!". In RFU the sentence is a template ("WOAH! A {name} just surfaced!
+     * {dh}Catch #{count} after {time}!"); {name} gets "A"/"An" put in front, unless the name starts with "The" ("WOAH! The Loch Emperor just
+     * surfaced!"), {dh} is "(Double Hook) " for a Double Hook and empty otherwise, {time} is "First Catch" or a duration like "1d 9h".
+     * Whoever rewrites the template is not recognized; only the original wording is read, therefore by markers and not by the words
+     * of the template: name between "WOAH!" and "just surfaced!", Double Hook if something stands between "surfaced!" and "Catch #".
      */
     private static final Pattern PARTY_RFU = Pattern.compile(
             "^WOAH! (?:(?i:an?) )?(?<name>.+?) just surfaced! (?<dh>.*?)Catch #\\d+ after .+$");
-    /** Die Zeile, mit der Hypixel eine Gruppennachricht kennzeichnet */
+    /** The line with which Hypixel marks a party message */
     static final Pattern PARTY_LINE = Pattern.compile(
             "^(?:Party|Партия|Компания) > (?:\\[[^\\]]*\\] )?(?<player>[A-Za-z0-9_]+): (?<text>.+)$");
 
-    /** Der nächste Fang kommt doppelt - die Meldung dazu steht eine Zeile vorher */
+    /** The next catch comes doubled - the message for it is one line earlier */
     private static boolean doubleHook = false;
 
     private RareCatchAlert() {
@@ -78,8 +78,8 @@ public final class RareCatchAlert {
             return;
         }
 
-        // Erst die Gruppe: Eine Zeile von dort ist nie der eigene Fang, und der Name
-        // des Bewohners steht darin anders als in Hypixels eigener Meldung
+        // The party first: a line from there is never one's own catch, and the name
+        // of the creature is written differently in it than in Hypixel's own message
         Matcher party = PARTY_LINE.matcher(text);
         if (party.matches()) {
             if (cfg().fromParty) fromParty(party.group("player"), party.group("text").trim());
@@ -90,17 +90,17 @@ public final class RareCatchAlert {
         if (gefangen == null) return;
         boolean doppelt = doubleHook;
         doubleHook = false;
-        // Teilen und anzeigen sind zwei Entscheidungen: Wer einen Fang meldet, will
-        // ihn nicht zwangsläufig auch selbst eingeblendet bekommen - und umgekehrt
+        // Sharing and showing are two decisions: whoever reports a catch does not
+        // necessarily want it popped up for oneself too - and vice versa
         if (wantsShare(gefangen)) shareToParty(gefangen, doppelt);
         if (!wantsOwn(gefangen)) return;
         announce(gefangen, doppelt, "");
     }
 
-    /** Was ein Mitglied der Gruppe gemeldet hat */
+    /** What a member of the party has reported */
     private static void fromParty(String spieler, String nachricht) {
         Minecraft client = Minecraft.getInstance();
-        // Die eigene Meldung kommt doppelt an - einmal als Fang, einmal aus der Gruppe
+        // One's own message arrives twice - once as a catch, once from the party
         if (client != null && client.player != null
                 && client.player.getName().getString().equalsIgnoreCase(spieler)) {
             return;
@@ -110,14 +110,14 @@ public final class RareCatchAlert {
         if (fang != null) melde(fang.name(), fang.doppelt(), spieler);
     }
 
-    /** Ein Fang, den ein Mitglied der Gruppe gemeldet hat: der Name des Bewohners, ob doppelt */
+    /** A catch that a member of the party has reported: the name of the creature, whether doubled */
     record GruppenFang(String name, boolean doppelt) {
     }
 
     /**
-     * Liest den Text hinter "Party > Name:" in einem der drei Wortlaute (Feesh, RFU, SkyHanni). Ohne Spielstand, darum prüfbar.
+     * Reads the text behind "Party > Name:" in one of the three wordings (Feesh, RFU, SkyHanni). Without game state, therefore testable.
      *
-     * @return der Fang, oder null, wenn der Text keinen meldet
+     * @return the catch, or null if the text reports none
      */
     static GruppenFang lesen(String nachricht) {
         if (nachricht == null) return null;
@@ -131,12 +131,12 @@ public final class RareCatchAlert {
         }
         m = PARTY_RFU.matcher(nachricht);
         if (m.matches()) {
-            // {dh} ist bei RFU leer, wenn es kein Double Hook war; was dort steht, ist darum immer das Zeichen für einen doppelten Fang
+            // {dh} is empty in RFU if it was not a Double Hook; what stands there is therefore always the sign of a doubled catch
             return new GruppenFang(m.group("name").trim(), !m.group("dh").isBlank());
         }
         m = PARTY_SKYHANNI.matcher(nachricht);
         if (m.matches()) {
-            // SkyHanni nennt den Loch Emperor beim alten Namen
+            // SkyHanni calls the Loch Emperor by its old name
             String name = m.group("name");
             if ("The Sea Emperor".equalsIgnoreCase(name)) name = "The Loch Emperor";
             return new GruppenFang(name, !m.group("dh").isEmpty());
@@ -151,32 +151,32 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Soll sich dieser Bewohner beim eigenen Fang melden?
+     * Should this creature report itself on one's own catch?
      *
-     * Steht er nicht in der Auswahl, gilt die Voreinstellung: die seltenen ja, die
-     * übrigen nein. Dadurch bekommt ein Bewohner, den Hypixel später hinzufügt, von
-     * selbst das Richtige, statt stumm zu bleiben, bis jemand die Liste pflegt.
+     * If it is not in the selection, the default applies: the rare ones yes, the
+     * others no. That way a creature that Hypixel adds later gets the right thing by
+     * itself instead of staying silent until someone maintains the list.
      */
     public static boolean wantsOwn(SeaCreatures.Creature creature) {
         if (creature == null) return false;
         return cfg().own.getOrDefault(creature.name(), creature.rare());
     }
 
-    /** Dasselbe für einen Fang aus der Gruppe - der Hauptschalter geht vor */
+    /** The same for a catch from the party - the main switch takes precedence */
     public static boolean wantsParty(SeaCreatures.Creature creature) {
         if (creature == null || !cfg().fromParty) return false;
         return cfg().party.getOrDefault(creature.name(), creature.rare());
     }
 
-    /** Den Schalter für den eigenen Fang umlegen */
+    /** Flip the switch for one's own catch */
     public static void toggleOwn(SeaCreatures.Creature creature) {
         if (creature == null) return;
         cfg().own.put(creature.name(), !wantsOwn(creature));
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Dasselbe für die Gruppe - unabhängig vom Hauptschalter, sonst liesse es sich
-     *  bei ausgeschalteter Gruppe nicht vorbereiten */
+    /** The same for the party - independent of the main switch, otherwise it could not be
+     *  prepared while the party is switched off */
     public static void toggleParty(SeaCreatures.Creature creature) {
         if (creature == null) return;
         boolean jetzt = cfg().party.getOrDefault(creature.name(), creature.rare());
@@ -184,18 +184,18 @@ public final class RareCatchAlert {
         ModConfig.INSTANCE.saveNow();
     }
 
-    /** Ob die Gruppe für diesen Bewohner angehakt ist - ohne den Hauptschalter */
+    /** Whether the party is ticked for this creature - without the main switch */
     public static boolean partyPicked(SeaCreatures.Creature creature) {
         if (creature == null) return false;
         return cfg().party.getOrDefault(creature.name(), creature.rare());
     }
 
     /**
-     * Soll dieser Fang in den Gruppenchat?
+     * Should this catch go into party chat?
      *
-     * Anders als die beiden anderen Schalter ist dieser von Haus aus aus - auch bei den
-     * seltenen. Die anderen ändern, was auf dem eigenen Bildschirm steht; dieser
-     * schickt etwas an andere Leute.
+     * Unlike the two other switches, this one is off by default - even for the
+     * rare ones. The others change what is on one's own screen; this one
+     * sends something to other people.
      */
     public static boolean wantsShare(SeaCreatures.Creature creature) {
         if (creature == null) return false;
@@ -209,12 +209,12 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Den Fang in den Gruppenchat schreiben - in der Schreibweise von Feesh.
+     * Write the catch into party chat - in Feesh's spelling.
      *
-     * Absichtlich deren Wortlaut: "--> A YETI has spawned <--". Wer in der Gruppe Feesh
-     * benutzt, bekommt die Meldung damit genauso eingeblendet wie von einem
-     * Feesh-Nutzer, und diese Mod liest sie ohnehin schon. Ein eigener Wortlaut hätte
-     * nur erreicht, dass niemand ihn versteht.
+     * Deliberately their wording: "--> A YETI has spawned <--". Whoever in the party uses
+     * Feesh gets the message popped up with it just as from a
+     * Feesh user, and this mod reads it anyway. An own wording would only
+     * have achieved that nobody understands it.
      */
     private static void shareToParty(SeaCreatures.Creature creature, boolean doppelt) {
         Minecraft client = Minecraft.getInstance();
@@ -227,12 +227,12 @@ public final class RareCatchAlert {
         if (PartyChat.send(client.getConnection(), text)) ShokiMod.LOGGER.info("[RareCatch] shared to party: {}", text);
     }
 
-    /** "An" vor einem Selbstlaut, sonst "A" - so steht es auch in Feeshs Zeilen */
+    /** "An" before a vowel, otherwise "A" - that is how it is in Feesh's lines too */
     private static String artikel(String name) {
         return name.isEmpty() || "AEIOU".indexOf(name.charAt(0)) < 0 ? "A" : "An";
     }
 
-    /** Der eigene Klang dieses Bewohners, oder leer */
+    /** The own sound of this creature, or empty */
     public static String soundOf(SeaCreatures.Creature creature) {
         if (creature == null) return "";
         String ton = cfg().sounds.get(creature.name());
@@ -247,20 +247,20 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Die Einblendung.
+     * The pop-up.
      *
-     * Der Name des Bewohners steht groß, darunter wer ihn hat - bei einem eigenen Fang
-     * bleibt die Zeile leer, denn dann ist es klar.
+     * The name of the creature stands large, below it who has it - on one's own catch
+     * the line stays empty, because then it is clear.
      */
     /**
-     * Das Aussehen der Einblendung.
+     * The appearance of the pop-up.
      *
-     * Wer eines benennt, bekommt es. Ohne Angabe aber nicht die allgemeine Vorlage,
-     * sondern die fürs Angeln gebaute ("Sea creature", der Titel mit dem Fangenden
-     * darüber): Beim Angeln taucht alle paar Minuten etwas auf, und dann will man lesen,
-     * was da ist, statt einer Kiste beim Öffnen zuzusehen. Ein eigenes Design mit diesem
-     * Namen geht der Vorlage vor - so lässt es sich im Sandkasten umbauen, ohne dass hier
-     * etwas zu ändern wäre.
+     * Whoever names one gets it. Without a specification, however, not the general template
+     * but the one built for fishing ("Sea creature", the title with the catcher
+     * above it): while fishing something appears every few minutes, and then one wants to read
+     * what is there instead of watching a chest open. An own design with this
+     * name takes precedence over the template - that way it can be rebuilt in the sandbox without anything
+     * having to be changed here.
      */
     public static com.shokiteufel.shokimod.data.BannerDesign design() {
         String name = cfg().bannerDesign;
@@ -281,12 +281,12 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Die Überschrift des Banners: "2x Yeti", bei einem Fang aus der Gruppe
+     * The heading of the banner: "2x Yeti", for a catch from the party
      * "Schiggy: 2x Yeti".
      *
-     * Der Name steht vorn in der Überschrift und nicht in einer zweiten Zeile: Die
-     * schlichte Vorlage zeigt die klein, und im Vorbeigehen liest man sie nicht. Wer
-     * etwas gezogen hat, ist beim Angeln mit anderen die halbe Meldung.
+     * The name stands at the front of the heading and not in a second line: the
+     * plain template shows that one small, and in passing one does not read it. Who
+     * pulled something is half the message when fishing with others.
      */
     static String headline(SeaCreatures.Creature creature, boolean doppelt, String spieler) {
         String fang = (doppelt ? "2x " : "") + creature.name();
@@ -294,11 +294,11 @@ public final class RareCatchAlert {
     }
 
     /**
-     * Die Überschrift, wie Feesh sie schreibt: der Name fett, bei einem Double Hook dahinter ein rotes X2,
-     * bei einem Mythic davor und dahinter ein flackerndes goldenes x.
+     * The heading as Feesh writes it: the name bold, on a Double Hook a red X2 behind it,
+     * on a Mythic a flickering golden x before and behind it.
      *
-     * Die Farbe des Namens kommt vom Banner (die der Seltenheit): Nach jedem Zurücksetzen gilt sie wieder,
-     * und die Fettschrift muss neu gesetzt werden.
+     * The colour of the name comes from the banner (that of the rarity): after every reset it applies again,
+     * and the bold type has to be set anew.
      */
     static String feeshTitle(SeaCreatures.Creature creature, boolean doppelt) {
         String base = "§l" + creature.name() + (doppelt ? " §r§c§lX2" : "");
@@ -306,17 +306,17 @@ public final class RareCatchAlert {
         return "§6§kx§r " + base + "§r §6§kx";
     }
 
-    /** Wer es gefangen hat: bei einem eigenen Fang der eigene Name */
+    /** Who caught it: on one's own catch one's own name */
     private static String catcher(String spieler) {
         if (spieler != null && !spieler.isEmpty()) return spieler;
         Minecraft client = Minecraft.getInstance();
         return client == null || client.player == null ? "" : client.player.getName().getString();
     }
 
-    /** Wann zuletzt ein Bewohner angesagt wurde (eigener Fang oder Gruppe) - daran erkennt der Alarm in der Nähe, dass es schon gesagt ist */
+    /** When a creature was last announced (own catch or party) - by this the nearby alert recognizes that it has already been said */
     private static final java.util.Map<String, Long> announcedAt = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Wurde dieser Bewohner in den letzten Millisekunden schon angesagt? */
+    /** Was this creature already announced in the last milliseconds? */
     public static boolean announcedRecently(String name, long withinMillis) {
         Long at = name == null ? null : announcedAt.get(name);
         return at != null && System.currentTimeMillis() - at <= withinMillis;
@@ -324,7 +324,7 @@ public final class RareCatchAlert {
 
     private static void announce(SeaCreatures.Creature creature, boolean doppelt, String spieler) {
         announcedAt.put(creature.name(), System.currentTimeMillis());
-        // Der Spieler steht hinten in "caught by", nicht noch einmal vorn
+        // The player stands at the back in "caught by", not once more at the front
         String kopf = (doppelt ? "2x " : "") + creature.name();
         String unten = "";
         String vonWem = spieler.isEmpty() ? "" : " - caught by " + spieler;
@@ -332,13 +332,13 @@ public final class RareCatchAlert {
         if (cfg().banner) {
             com.shokiteufel.shokimod.data.BannerDesign look = design();
             if (look.background == com.shokiteufel.shokimod.data.BannerDesign.Background.TITLE) {
-                // Wie bei Feesh: der Bewohner groß, darunter wer ihn gefangen hat - auch bei einem eigenen Fang.
-                // Der Fangende kommt als der Fangende herein und nicht als Wert: So kann das Design ihn auch
-                // über den Namen stellen (nameAbove)
+                // As in Feesh: the creature large, below it who caught it - also on one's own catch.
+                // The catcher comes in as the catcher and not as a value: that way the design can also put
+                // it above the name (nameAbove)
                 DropBanner.show(look, catcher(spieler), feeshTitle(creature, doppelt), "", "",
                         creature.colour(), ItemStack.EMPTY, 0d);
             } else {
-                // Der Fangende steht klein und grau darüber, der Bewohner groß darunter
+                // The catcher stands small and grey above, the creature large below
                 DropBanner.show(look, spieler, (doppelt ? "2x " : "") + creature.name(), unten,
                         creature.rarity(), creature.colour(), ItemStack.EMPTY, 0d);
             }
@@ -353,7 +353,7 @@ public final class RareCatchAlert {
                         .append(Component.literal(vonWem).withStyle(ChatFormatting.GRAY)));
             }
         }
-        // Der eigene Klang des Bewohners geht vor; ohne ihn der allgemeine
+        // The creature's own sound takes precedence; without it the general one
         String ton = soundOf(creature);
         if (ton.isBlank()) ton = cfg().sound;
         if (ton != null && !ton.isBlank()) {
@@ -363,8 +363,8 @@ public final class RareCatchAlert {
                 spieler.isEmpty() ? " (own)" : " by " + spieler);
     }
 
-    /** Der Knopf in den Einstellungen: einmal vorführen */
-    /** Einen einzelnen Bewohner vorführen - der Knopf in der Auswahl */
+    /** The button in the settings: demonstrate once */
+    /** Demonstrate a single creature - the button in the selection */
     public static void preview(SeaCreatures.Creature creature) {
         if (creature != null) announce(creature, false, "");
     }

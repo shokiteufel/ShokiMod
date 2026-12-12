@@ -10,22 +10,22 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Die einzige Stelle, die Klassen von Hypixels Mod API kennt (Fabric-Mod "Hypixel Mod API", Maven {@code net.hypixel:mod-api}, MIT). {@link PartyInfoApi} lädt diese Klasse erst, wenn die Fabric-Mod
- * da ist: ohne sie wird sie nie angefasst, und die Mod läuft ohne die Klassen der Mod API. Nur Anmelden, Fragen und Antwort umsetzen - alles andere steht in {@link PartyInfoApi}.
+ * The only place that knows classes of Hypixel's Mod API (Fabric mod "Hypixel Mod API", Maven {@code net.hypixel:mod-api}, MIT). {@link PartyInfoApi} only loads this class once the Fabric mod
+ * is there: without it, it is never touched, and the mod runs without the classes of the Mod API. Only registering, asking and converting the answer - everything else is in {@link PartyInfoApi}.
  */
 final class PartyInfoBridge {
 
     private PartyInfoBridge() {
     }
 
-    /** Meldet die Handler an: das Hello-Paket (Hypixel ist da) und die Antwort auf die Frage nach der Party */
+    /** Registers the handlers: the Hello packet (Hypixel is there) and the answer to the question about the party */
     static void register() {
         HypixelModAPI api = HypixelModAPI.getInstance();
         api.createHandler(ClientboundHelloPacket.class, packet -> PartyInfoApi.onHello());
         api.createHandler(ClientboundPartyInfoPacket.class, PartyInfoBridge::onParty);
     }
 
-    /** Fragt Hypixel nach der Party (die Antwort kommt als {@link ClientboundPartyInfoPacket}) */
+    /** Asks Hypixel about the party (the answer arrives as {@link ClientboundPartyInfoPacket}) */
     static void request() {
         HypixelModAPI.getInstance().sendPacket(new ServerboundPartyInfoPacket());
     }

@@ -8,21 +8,21 @@ import java.util.List;
 import java.util.function.ToIntFunction;
 
 /**
- * Der eigene Angelhaken - auch dann, wenn das Feld {@code player.fishing} ihn nicht (mehr) nennt.
+ * One's own fishing hook - even when the field {@code player.fishing} does not (or no longer) name it.
  *
- * Anlass (28.11.2026, Fishing log des Users, "letzter Hook wurde nicht erkannt"): Wirft man gleich nach dem Einholen wieder aus, kam im Log der neue Haken
- * (id 288094) und 100 ms später {@code player.fishing == null}, obwohl der Haken im Spiel noch da war (Screenshot: Schnur und "!!" am Haken). Minecraft setzt das Feld
- * beim Entfernen eines Hakens auf der Client-Seite unbedingt auf {@code null} ({@code FishingHook.onClientRemoval}); trifft das Entfernen des alten Hakens nach dem
- * neuen ein, löscht es den Zeiger auf den neuen. Alles, was am Feld hing - die Hook display, der Alarm aus dem Ton, die Lautstärke beim Angeln -, sah den neuen
- * Haken dann nicht.
+ * Occasion (28.11.2026, the user's Fishing log, "the last hook was not detected"): if one casts again right after reeling in, the new hook appeared in the log
+ * (id 288094) and 100 ms later {@code player.fishing == null}, although the hook was still there in the game (screenshot: line and "!!" on the hook). Minecraft sets the field
+ * unconditionally to {@code null} when a hook is removed on the client side ({@code FishingHook.onClientRemoval}); if the removal of the old hook arrives after the
+ * new one, it deletes the pointer to the new one. Everything that depended on the field - the Hook display, the alert from the sound, the volume while fishing - then did not see the new
+ * hook.
  *
- * Deshalb: Nennt das Feld einen lebenden Haken, gilt er. Sonst wird die Welt nach Haken abgesucht, die dem Spieler gehören ({@code getPlayerOwner() == player}); gibt es
- * mehrere (der alte, noch nicht entfernte und der neue), gewinnt der jüngste - Entitätsnummern wachsen mit der Zeit. Die Suche läuft höchstens einmal je Tick
- * (Zwischenspeicher), und nur wenn das Feld leer ist.
+ * Therefore: if the field names a living hook, it counts. Otherwise the world is searched for hooks that belong to the player ({@code getPlayerOwner() == player}); if there are
+ * several (the old one, not yet removed, and the new one), the youngest wins - entity numbers grow over time. The search runs at most once per tick
+ * (cache), and only if the field is empty.
  */
 public final class OwnHook {
 
-    /** So weit um den Spieler wird gesucht (ein Haken mit der Riesenangel kann weit draussen liegen) */
+    /** This far around the player the search goes (a hook with the giant rod can lie far out) */
     private static final double SEARCH_RANGE = 96.0;
 
     private static Object cachedFor = null;
@@ -32,7 +32,7 @@ public final class OwnHook {
     private OwnHook() {
     }
 
-    /** Der eigene Haken, oder null, wenn keiner draussen ist */
+    /** One's own hook, or null if none is out */
     public static FishingHook of(LocalPlayer player) {
         if (player == null) return null;
         FishingHook field = player.fishing;
@@ -49,12 +49,12 @@ public final class OwnHook {
         return cached;
     }
 
-    /** Kam der Haken nur durch die Suche zustande - nennt das Feld ihn nicht? Fürs Fishing log */
+    /** Did the hook only come about through the search - does the field not name it? For the Fishing log */
     public static boolean foundBySearch(LocalPlayer player, FishingHook hook) {
         return player != null && hook != null && player.fishing != hook;
     }
 
-    /** Das jüngste Stück der Liste (die höchste Nummer); null bei einer leeren Liste. Rein, damit sich die Wahl ohne Spiel prüfen lässt */
+    /** The youngest item of the list (the highest number); null for an empty list. Pure, so that the choice can be tested without the game */
     static <T> T newest(List<T> items, ToIntFunction<T> id) {
         T best = null;
         for (T item : items) {

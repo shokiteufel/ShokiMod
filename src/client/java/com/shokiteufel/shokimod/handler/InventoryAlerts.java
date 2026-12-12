@@ -5,51 +5,51 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Rare Loot: Alarme, die der Inventarweg schon gemeldet hat - damit die Chatzeile desselben Funds nicht noch einmal alarmiert.
+ * Rare Loot: alerts that the inventory path has already reported - so that the chat line of the same find does not raise the alert again.
  *
- * <p>Ein Fund kommt auf zwei Wegen: als Zugang im Inventar und als Chatzeile ("CRAZY RARE DROP! (Overflux Capacitor)"). Welcher zuerst da ist, hängt von der Beute ab. Bei Mob-Beute
- * (Slayer-Boss, RNG-Meter) kommt der Zugang zuerst und die Chatzeile ein bis zwei Sekunden danach (Kern-Protokoll: "drop-zeile belegt (Fund war zuerst)"). Der Inventarweg kannte schon
- * "Chat zuerst, Inventar danach" ({@code announced} in {@code RareLootHandler}); der umgekehrte Fall fehlte - der Fund alarmierte zweimal. Meldung des Users (5.12.): "bei einem einzelnen
- * boss kam jetzt 2x Loot nachricht und danach dann Doubled"; im Log vom 6.12. steht dieselbe Beute zweimal als "alert tier 1", einmal von "inventory ..." und eine Sekunde später von der
- * Chatzeile.
+ * <p>A find arrives in two ways: as a gain in the inventory and as a chat line ("CRAZY RARE DROP! (Overflux Capacitor)"). Which one is there first depends on the loot. With mob loot
+ * (slayer boss, RNG meter) the gain comes first and the chat line one to two seconds after it (core log: "drop-zeile belegt (Fund war zuerst)"). The inventory path already knew
+ * "chat first, inventory after" ({@code announced} in {@code RareLootHandler}); the reverse case was missing - the find raised the alert twice. Report of the user (5.12.): "with a single
+ * boss there was now 2x loot message and after that then Doubled"; in the log of 6.12. the same loot appears twice as "alert tier 1", once from "inventory ..." and one second later from the
+ * chat line.
  *
- * <p>Hier merkt sich der Inventarweg seinen Alarm, und die Chatzeile holt ihn ab ({@link #take}): Sie alarmiert dann nicht noch einmal und übernimmt den Banner des ersten Alarms, damit "Double or
- * Nothing" ihn danach noch ändern kann ("DOUBLED!!!" oder "DELETED!!"). Ein Alarm gilt nur für eine Chatzeile - eine zweite Beute derselben Ware wird wieder gemeldet - und nur eine begrenzte Zeit.
+ * <p>Here the inventory path remembers its alert, and the chat line collects it ({@link #take}): it then does not raise the alert again and takes over the banner of the first alert, so that "Double or
+ * Nothing" can still change it afterwards ("DOUBLED!!!" or "DELETED!!"). An alert applies to only one chat line - a second drop of the same item is reported again - and only for a limited time.
  *
- * <p>Rein (ohne Minecraft): Der Banner kommt als beliebiger Wert {@code T} (null: der Alarm hatte keinen Banner). Die Kennungen einer Ware sind ihre Preis-Schreibweisen ({@code candidates}); ein
- * Treffer in einer genügt.
+ * <p>Pure (without Minecraft): the banner comes as an arbitrary value {@code T} (null: the alert had no banner). The identifiers of an item are its price spellings ({@code candidates}); a
+ * match in one of them is enough.
  *
- * @param <T> was der Alarm eingeblendet hat (in der Mod: der Banner)
+ * @param <T> what the alert showed (in the mod: the banner)
  */
 final class InventoryAlerts<T> {
 
-    /** Ein gemeldeter Alarm: wann, und was er eingeblendet hat */
+    /** A reported alert: when, and what it showed */
     private record Entry<T>(long at, T payload) {
     }
 
-    /** Das Ergebnis von {@link #take}: Es gab einen Alarm. {@code payload} ist, was er eingeblendet hat - null, wenn keiner Banner hatte */
+    /** The result of {@link #take}: there was an alert. {@code payload} is what it showed - null if it had no banner */
     record Taken<T>(T payload) {
     }
 
-    /** Mehr als so viele Einträge werden nicht gehalten; vorher fliegt das Abgelaufene heraus */
+    /** No more than this many entries are kept; before that the expired ones are thrown out */
     private static final int MAX_ENTRIES = 200;
 
     private final long windowMillis;
     private final Map<String, Entry<T>> byId = new HashMap<>();
 
     /**
-     * @param windowMillis so lange nach dem Alarm darf die Chatzeile ihn abholen
+     * @param windowMillis for this long after the alert the chat line may collect it
      */
     InventoryAlerts(long windowMillis) {
         this.windowMillis = windowMillis;
     }
 
     /**
-     * Der Inventarweg hat gemeldet.
+     * The inventory path has reported.
      *
-     * @param candidates die Schreibweisen der Ware
-     * @param now        die Uhr in Millisekunden
-     * @param payload    was der Alarm eingeblendet hat (null: nichts)
+     * @param candidates the spellings of the item
+     * @param now        the clock in milliseconds
+     * @param payload    what the alert showed (null: nothing)
      */
     synchronized void remember(List<String> candidates, long now, T payload) {
         if (candidates == null || candidates.isEmpty()) return;
@@ -61,9 +61,9 @@ final class InventoryAlerts<T> {
     }
 
     /**
-     * Die Chatzeile fragt: Hat der Inventarweg diese Ware eben gemeldet? Wenn ja, ist der Alarm abgeholt - ein zweites Mal gibt es ihn nicht.
+     * The chat line asks: has the inventory path just reported this item? If so, the alert is collected - there is no second time.
      *
-     * @return der abgeholte Alarm, oder null, wenn keiner (oder keiner mehr) da war
+     * @return the collected alert, or null if there was none (or none left)
      */
     synchronized Taken<T> take(List<String> candidates, long now) {
         if (candidates == null) return null;
@@ -77,7 +77,7 @@ final class InventoryAlerts<T> {
             }
         }
         if (found == null) return null;
-        // Der Alarm gilt für alle Schreibweisen der Ware auf einmal: er ist weg
+        // The alert applies to all spellings of the item at once: it is gone
         Entry<T> gone = found;
         byId.values().removeIf(e -> e == gone);
         return new Taken<>(found.payload());
@@ -92,7 +92,7 @@ final class InventoryAlerts<T> {
         return byId.size();
     }
 
-    /** Neue Welt: Was noch gemerkt war, gehört nicht mehr hierher */
+    /** New world: whatever was still remembered no longer belongs here */
     synchronized void clear() {
         byId.clear();
     }

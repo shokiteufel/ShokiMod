@@ -18,16 +18,16 @@ import net.minecraft.world.item.component.CustomData;
 import java.util.Locale;
 
 /**
- * Der Wurf des Fire Veil Wand und was danach kommt - nach IQs "Fire Veil Overlay".
+ * The cast of the Fire Veil Wand and what comes after it - modeled on IQ's "Fire Veil Overlay".
  *
- * Herkunft: IQ (Apache-2.0, PeHenrii und DarkJota), {@code FireVeilOverlayFeature} und {@code FireVeilOverlayManager}. Übernommen sind
- * die Zahlen und die Regeln: Der Zauber wirkt 5 Sekunden, die Flammen des Spiels werden 9 Sekunden lang ausgeblendet (solange etwas
- * Eigenes gezeichnet wird), und in den 2 Sekunden nach dem Ende steht "READY" da und einmal ein Ton. Erkannt wird der Wurf wie bei IQ:
- * Rechtsklick mit dem Stab in der Haupthand, am Item {@code FIRE_VEIL_WAND} oder - wie bei IQ als Rückfall - am Namen.
+ * Origin: IQ (Apache-2.0, PeHenrii and DarkJota), {@code FireVeilOverlayFeature} and {@code FireVeilOverlayManager}. The numbers
+ * and the rules are taken over: the spell lasts 5 seconds, the game's flames are hidden for 9 seconds (as long as something
+ * of our own is drawn), and in the 2 seconds after the end "READY" is shown with one sound. The cast is detected as in IQ:
+ * right-click with the wand in the main hand, by the item {@code FIRE_VEIL_WAND} or - as IQ does as a fallback - by the name.
  *
- * Anders als bei IQ: Der Wurf kommt aus dem Rechtsklick-Ereignis von Fabric statt aus einem eigenen Ereignis; ausgeblendet werden die
- * Flammen, die der Server schickt (das Partikel-Paket), nicht jede Flamme, die im Spiel entsteht - Fackeln und Feuer in der Welt
- * bleiben, wie sie sind. Die Zeiten sind Methoden mit der Uhrzeit als Parameter, damit sie sich ohne Warten prüfen lassen.
+ * Unlike in IQ: the cast comes from Fabric's right-click event instead of an event of its own; what is hidden are the
+ * flames that the server sends (the particle packet), not every flame that arises in the game - torches and fire in the world
+ * stay as they are. The times are methods with the clock time as a parameter, so that they can be checked without waiting.
  */
 public final class FireVeil {
 
@@ -40,14 +40,14 @@ public final class FireVeil {
 
     private static long lastCastMs = 0L;
     private static boolean readySoundPlayed = false;
-    /** Die Uhrzeit des letzten Ticks - danach rechnet der Zeitkasten, siehe tickTime() */
+    /** The clock time of the last tick - the timer box calculates from it, see tickTime() */
     private static long tickMs = 0L;
 
     private FireVeil() {
     }
 
     public static void register() {
-        // Nur die Haupthand: Nach einem Rechtsklick fragt der Server oft noch die leere Nebenhand
+        // Only the main hand: after a right-click the server often still asks about the empty off hand
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (hand == InteractionHand.MAIN_HAND && FeatureGate.fireVeilCast() && isWand(player.getItemInHand(hand))) {
                 recordCast(System.currentTimeMillis());
@@ -71,14 +71,14 @@ public final class FireVeil {
     }
 
     /**
-     * Soll der Ton kommen, wenn der Stab wieder bereit ist? Jede der beiden Funktionen hat ihren eigenen Ton: Er gilt, solange die Funktion an
-     * ist und ihren Ton an hat - der Timer also auch ganz ohne das Overlay.
+     * Should the sound play when the wand is ready again? Each of the two features has its own sound: it applies as long as the feature is
+     * on and has its sound on - so the timer too, entirely without the overlay.
      */
     static boolean soundWanted(boolean overlay, boolean overlaySound, boolean timer, boolean timerSound) {
         return (overlay && overlaySound) || (timer && timerSound);
     }
 
-    /** Ist das der Fire Veil Wand? Kennung zuerst (auch in der alten Form unter ExtraAttributes), sonst der Name */
+    /** Is this the Fire Veil Wand? ID first (also in the old form under ExtraAttributes), otherwise the name */
     public static boolean isWand(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         if (WAND_ID.equals(SkyBlockItems.idOf(stack))) return true;
@@ -98,30 +98,30 @@ public final class FireVeil {
     }
 
     /**
-     * Die Uhrzeit, nach der der Zeitkasten rechnet: die des letzten Ticks, nicht die des Bildes.
+     * The clock time the timer box calculates with: that of the last tick, not that of the frame.
      *
-     * Bei IQ setzt das Widget die Zahl in jedem Tick (zwanzigmal je Sekunde), und das HUD zeichnet den gemerkten
-     * Text. Rechnete der Kasten mit der Uhr jedes Bildes, sprangen die Hundertstel so schnell, dass man sie nicht lesen
-     * kann; hier wechselt die Zahl in gleichmäßigen Schritten, alle fünfzig Millisekunden. Nach dem Wurf gilt
-     * dessen Zeit, bis der erste Tick kommt - zuerst steht "5.00s" da und nie mehr als das.
+     * In IQ the widget sets the number in every tick (twenty times a second), and the HUD draws the remembered
+     * text. If the box calculated with the clock of every frame, the hundredths would jump so fast that you could not
+     * read them; here the number changes in even steps, every fifty milliseconds. After the cast, its time applies
+     * until the first tick comes - at first "5.00s" is shown and never more than that.
      */
     public static long tickTime() {
         return Math.max(tickMs, lastCastMs);
     }
 
-    /** Wirkt der Zauber gerade? (Dann wird der Ring gezeichnet) */
+    /** Is the spell currently active? (Then the ring is drawn) */
     public static boolean isAbilityActive(long now) {
         return lastCastMs > 0L && now - lastCastMs <= ABILITY_MS;
     }
 
-    /** Stehen die Flammen des Spiels gerade unter Verschluss? Nur wenn etwas Eigenes gezeichnet wird, nicht bei "Default" */
+    /** Are the game's flames currently locked away? Only when something of our own is drawn, not with "Default" */
     public static boolean hidesDefaultFlames(long now) {
         if (lastCastMs <= 0L || now - lastCastMs > HIDE_PARTICLES_MS) return false;
         ModConfig.IqCategory cfg = ModConfig.INSTANCE.iq;
         return cfg.fireVeil && cfg.fireVeilRender != ModConfig.IqCategory.FireVeilRender.DEFAULT;
     }
 
-    /** In den zwei Sekunden nach dem Ende des Zaubers: "READY" */
+    /** In the two seconds after the end of the spell: "READY" */
     public static boolean isReadyVisible(long now) {
         long elapsed = now - lastCastMs;
         return lastCastMs > 0L && elapsed > ABILITY_MS && elapsed <= ABILITY_MS + READY_VISIBLE_MS;
@@ -136,7 +136,7 @@ public final class FireVeil {
         return Math.max(0L, ABILITY_MS - (now - lastCastMs));
     }
 
-    /** Einmal je Wurf: wahr, sobald der Stab wieder bereit ist - und danach nicht mehr */
+    /** Once per cast: true as soon as the wand is ready again - and not again after that */
     public static boolean consumeReadySound(long now) {
         if (readySoundPlayed || !isReadyVisible(now)) return false;
         readySoundPlayed = true;

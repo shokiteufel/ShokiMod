@@ -23,50 +23,50 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Mining > Corpse tracker: Nach jeder geöffneten Leiche eine Chatzeile mit dem Gewinn oder Verlust - der Schlüssel schon abgezogen -, dazu die Summe aller Leichen:
- * was man bekommen hat, wie viele Leichen und wie viele Schlüssel.
+ * Mining > Corpse tracker: after every opened corpse a chat line with the profit or loss - the key already deducted -, plus the total over all corpses:
+ * what you have received, how many corpses and how many keys.
  *
- * Wunsch des Users (28.11.2026): "bei Mining Corpse soll nach dem Öffnen von einem Corpse im Chat eine Nachricht stehen, wie viel man + oder - gemacht hat; von der
- * Menge soll der Key-Preis schon abgezogen sein" und "bei Skyblocker /skyblocker rewardTrackers corpse list - das als extra Tracker nur für Corpse, damit man genau
- * sieht, was man bekommen hat, wie viele Corpse man geöffnet hat und wie viele Keys man verbraucht hat". Die Idee ist Skyblockers Corpse-Profit-Tracker (LGPL-3.0);
- * die Umsetzung ist eigene Arbeit.
+ * Request from the user (28.11.2026): "for Mining Corpse, after opening a corpse there should be a message in chat saying how much you made + or -; the
+ * key price should already be deducted from the amount" and "in Skyblocker /skyblocker rewardTrackers corpse list - that as an extra tracker just for corpses, so that you can see
+ * exactly what you have received, how many corpses you have opened and how many keys you have used". The idea is Skyblocker's corpse profit tracker (LGPL-3.0);
+ * the implementation is our own work.
  *
- * <p>Gelesen wird der Chat-Block der Leiche ({@link CorpseReader}), bewertet wird mit denselben Preisen wie im Profit Tracker ({@link ItemValue#trackedUnitPrice}):
- * die Waren beim Fund, der Schlüssel zum Preis, den er jetzt kostet. Lapis braucht keinen Schlüssel. Rettet der Resourceful-Perk den Schlüssel, kostet er nichts - die
- * Meldung dazu kommt vor oder bis zu fünf Sekunden nach dem Block ({@link CorpseKeyCost} kennt beides), darum steht die Chatzeile erst {@link #MESSAGE_DELAY_MS} nach
- * der Strichzeile; kommt die Rettung noch später, wird nur der Stand berichtigt.
+ * <p>The corpse's chat block is read ({@link CorpseReader}), and valued with the same prices as in the Profit Tracker ({@link ItemValue#trackedUnitPrice}):
+ * the items at the time of finding, the key at the price it costs now. Lapis needs no key. If the Resourceful perk saves the key, it costs nothing - the
+ * message about it comes before or up to five seconds after the block ({@link CorpseKeyCost} knows both), which is why the chat line only appears {@link #MESSAGE_DELAY_MS} after
+ * the line of dashes; if the rescue comes even later, only the state is corrected.
  *
- * <p>Der Profit Tracker und die Schacht-Bilanz laufen unabhängig davon weiter; der Corpse tracker liest nur mit und ändert dort nichts.
+ * <p>The Profit Tracker and the mineshaft balance continue to run independently of this; the corpse tracker only reads along and changes nothing there.
  */
 public final class CorpseTracker {
 
-    /** Die Chatzeile kommt so lange nach der Strichzeile, damit eine Rettung des Schlüssels sie noch beeinflusst */
+    /** The chat line comes this long after the line of dashes, so that a rescue of the key can still affect it */
     static final long MESSAGE_DELAY_MS = 1_500L;
-    /** So lange nach der Strichzeile nimmt eine Rettungsmeldung den Schlüssel noch aus dem Stand (wie in CorpseKeyCost) */
+    /** For this long after the line of dashes a rescue message still removes the key from the state (as in CorpseKeyCost) */
     static final long SAVE_WINDOW_MS = 5_000L;
-    /** So viele Waren stehen in der Liste im Chat einzeln */
+    /** This many items are listed individually in the list in chat */
     static final int LIST_ITEMS = 14;
     static final String COMMAND = "/shoki corpsetracker";
 
-    /** Der Preis je Stück - ein Haken, damit sich die Rechnung ohne Spiel prüfen lässt. 0 oder weniger: kein Preis */
+    /** The price per unit - a hook, so that the calculation can be tested without the game. 0 or less: no price */
     interface Prices {
         double unit(String id);
     }
 
     static Prices prices = id -> ItemValue.trackedUnitPrice(id, mode());
-    /** Die Kennungen, unter denen eine Ware im Preis gesucht wird - für den Test austauschbar */
+    /** The IDs under which an item is looked up in the prices - replaceable for the test */
     static Function<Drop, List<String>> idsFor = RareLootHandler::candidatesFor;
     static Runnable speichern = () -> ModConfig.INSTANCE.saveNow();
-    /** Die Preislisten warm halten, wenn eine Leiche aufgeht - für den Test austauschbar (er soll nichts aus dem Netz holen) */
+    /** Keep the price lists warm when a corpse is opened - replaceable for the test (it should not fetch anything from the network) */
     static Runnable warm = ItemValue::prefetch;
-    /** Wie die Meldung zum User kommt - für den Test austauschbar */
+    /** How the message reaches the user - replaceable for the test */
     static Consumer<Corpse> zeigen = CorpseTracker::send;
 
     private static final CorpseReader reader = new CorpseReader();
-    /** Die zuletzt gezählte Leiche: Eine verspätete Rettungsmeldung berichtigt sie */
+    /** The last counted corpse: a late rescue message corrects it */
     private static Corpse last = null;
     private static long lastAt = 0L;
-    /** Die Leiche, deren Chatzeile noch aussteht, und wann sie kommt */
+    /** The corpse whose chat line is still pending, and when it comes */
     private static Corpse pending = null;
     private static long pendingAt = 0L;
 
@@ -85,9 +85,9 @@ public final class CorpseTracker {
         return cfg().source == CorpsePriceSource.INSTANT_SELL ? SellMode.INSTANT_SELL : SellMode.SELL_ORDER;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
-    /** Eine Chatzeile (ohne Farbcodes) - vom NetworkHandler, neben {@link CorpseKeyCost} */
+    /** A chat line (without colour codes) - from the NetworkHandler, next to {@link CorpseKeyCost} */
     public static void onChatMessage(String plain) {
         if (!FeatureGate.corpseTracker()) {
             if (reader.active()) reader.reset();
@@ -99,7 +99,7 @@ public final class CorpseTracker {
     static void onChatMessage(String plain, long now) {
         boolean wasOpen = reader.active();
         CorpseReader.Loot loot = reader.feed(plain, now);
-        if (!wasOpen && reader.active()) warm.run();   // eine Leiche geht auf: die Preislisten warm halten
+        if (!wasOpen && reader.active()) warm.run();   // a corpse is being opened: keep the price lists warm
         if (loot != null) {
             finish(loot, now);
         } else if (!wasOpen && CorpseReader.isSaved(plain)) {
@@ -107,7 +107,7 @@ public final class CorpseTracker {
         }
     }
 
-    /** Aus der Beute eine Leiche machen, zählen und die Chatzeile vormerken */
+    /** Turn the loot into a corpse, count it and schedule the chat line */
     static void finish(CorpseReader.Loot loot, long now) {
         String keyId = CorpseKeys.keyFor(loot.type());
         double keyPrice = keyId == null ? 0.0 : Math.max(0.0, prices.unit(keyId));
@@ -122,7 +122,7 @@ public final class CorpseTracker {
                 keyId == null ? "none" : keyId, corpse.keySaved() ? " (saved by Resourceful)" : " at " + (long) keyPrice, (long) corpse.profit());
     }
 
-    /** Die Waren einer Leiche mit ihrem Preis: der erste Preis, den eine der Kennungen hat; keiner, dann bleibt die Ware ohne Preis (Menge null) */
+    /** The items of a corpse with their price: the first price one of the IDs has; if none, the item stays without a price (amount zero) */
     static List<Reward> rewards(List<Drop> drops) {
         List<Reward> out = new ArrayList<>();
         for (Drop drop : drops) {
@@ -142,21 +142,21 @@ public final class CorpseTracker {
         return out;
     }
 
-    /** "LUCKY! Your Resourceful perk saved your key ..." nach der Strichzeile: der Schlüssel hat nichts gekostet */
+    /** "LUCKY! Your Resourceful perk saved your key ..." after the line of dashes: the key cost nothing */
     static void lateSaved(long now) {
         if (last == null || now - lastAt > SAVE_WINDOW_MS || !last.usedKey()) return;
         Corpse fixed = new Corpse(last.type(), last.at(), last.rewards(), last.keyId(), last.keyPrice(), true);
         CorpseLedger.refundKey(cfg(), last);
         speichern.run();
-        // Steht die Chatzeile noch aus, nennt sie schon den richtigen Gewinn
+        // If the chat line is still pending, it already states the correct profit
         if (pending == last) pending = fixed;
         last = fixed;
         ShokiMod.LOGGER.info("[Corpse] {} key saved by Resourceful after the loot - taken out of the count", fixed.keyId());
     }
 
-    // ------------------------------------------------------------------ Melden
+    // ------------------------------------------------------------------ Reporting
 
-    /** Jeden Tick: ist die vorgemerkte Chatzeile an der Reihe? */
+    /** Every tick: is the scheduled chat line due? */
     static void tick(long now) {
         if (pending == null || now < pendingAt) return;
         Corpse corpse = pending;
@@ -164,7 +164,7 @@ public final class CorpseTracker {
         if (cfg().message && FeatureGate.corpseTracker()) zeigen.accept(corpse);
     }
 
-    /** Die Chatzeile nach einer Leiche: Gewinn oder Verlust, der Schlüssel schon abgezogen; beim Zeigen die Beute, ein Klick öffnet die Liste */
+    /** The chat line after a corpse: profit or loss, the key already deducted; on hover the loot, a click opens the list */
     private static void send(Corpse corpse) {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -172,9 +172,9 @@ public final class CorpseTracker {
         client.player.sendSystemMessage(LegacyChat.of("§3[ShokiMod] " + CorpseLedger.message(corpse), hover, COMMAND));
     }
 
-    // ------------------------------------------------------------------ Liste und Reset
+    // ------------------------------------------------------------------ List and reset
 
-    /** Die Liste aller Leichen im Chat - /shoki corpsetracker, und der Klick auf die Meldung */
+    /** The list of all corpses in chat - /shoki corpsetracker, and the click on the message */
     public static void printList() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;
@@ -188,7 +188,7 @@ public final class CorpseTracker {
         }
     }
 
-    /** Alles auf null - ohne Frage. Die Frage steht in {@link #askReset} */
+    /** Everything to zero - without asking. The question is in {@link #askReset} */
     static void reset() {
         cfg().clear();
         last = null;
@@ -198,13 +198,13 @@ public final class CorpseTracker {
         ShokiMod.LOGGER.info("[Corpse] tracker reset");
     }
 
-    /** Der Reset-Knopf und /shoki corpsetracker reset: erst fragen */
+    /** The reset button and /shoki corpsetracker reset: ask first */
     public static void askReset() {
         com.shokiteufel.shokimod.gui.ResetConfirm.ask("Corpse tracker",
                 "Sets the count of corpses, keys and loot back to zero.", CorpseTracker::reset);
     }
 
-    /** Nur für Tests: die austauschbaren Haken wieder auf die echten Werte setzen */
+    /** Only for tests: set the replaceable hooks back to the real values */
     static void restoreDefaults() {
         prices = id -> ItemValue.trackedUnitPrice(id, mode());
         idsFor = RareLootHandler::candidatesFor;
@@ -213,7 +213,7 @@ public final class CorpseTracker {
         zeigen = CorpseTracker::send;
     }
 
-    /** Nur für Tests: den Zustand vergessen */
+    /** Only for tests: forget the state */
     static void forgetForTests() {
         last = null;
         lastAt = 0L;

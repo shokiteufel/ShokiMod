@@ -16,37 +16,37 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 /**
- * Book level: bei jedem verzauberten Buch eine kleine Zahl mit der Stufe, in der Farbe der Seltenheit des Buches.
+ * Book level: on every enchanted book a small number with the level, in the colour of the book's rarity.
  *
- * <p>Wunsch des Users (28.11.): "bei Büchern soll bei dem Icon eine kleine Zahl stehen von der Stufe, die sie haben, in der Farbe der Rarity vom Buch; war vorher, glaube ich,
- * auch bei SkyHanni mit drin" - dort heißt es "Item Number". Die Zahl steht in der rechten unteren Ecke des Platzes, kleiner als die Menge eines Stapels, und in jedem Fenster mit
- * Plätzen: Inventar, Kisten, Basar (auch die Liste einer Suche, "Bazaar > sunset"), Auktionshaus, Sack ...
+ * <p>Request from the user (28.11.): "for books there should be a small number on the icon showing the level they have, in the colour of the book's rarity; I think it was
+ * in SkyHanni before too" - there it is called "Item Number". The number is in the bottom right corner of the slot, smaller than a stack's count, and in every window with
+ * slots: inventory, chests, bazaar (also the list of a search, "Bazaar > sunset"), auction house, sack ...
  *
- * <p>Woher die Stufe kommt, der Reihe nach: (1) die Kennung des Buches - ein Buch mit genau einer Verzauberung trägt sie ({@code ENCHANTMENT_SHARPNESS_5}, siehe {@link
- * SkyBlockItems#idOf}); (2) der Name des Stücks, wenn er auf eine Stufe endet ("Sunset V" oder "Sunset 5"); (3) die erste Zeile der Beschreibung, wo bei einem Buch die
- * Verzauberung steht ("Sharpness VII"). Ein Buch mit mehreren Verzauberungen hat keine einzelne Stufe und bekommt keine Zahl. Die Farbe ist die des Namens, wie das Spiel sie
- * schreibt - die Seltenheit.
+ * <p>Where the level comes from, in order: (1) the book's ID - a book with exactly one enchantment carries it ({@code ENCHANTMENT_SHARPNESS_5}, see {@link
+ * SkyBlockItems#idOf}); (2) the item's name, if it ends in a level ("Sunset V" or "Sunset 5"); (3) the first line of the description, where a book states the
+ * enchantment ("Sharpness VII"). A book with several enchantments has no single level and gets no number. The colour is that of the name, as the game
+ * writes it - the rarity.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link FeatureGate#bookLevel()}), von Haus aus aus. Gezeichnet wird in jedem Bild je Platz, gerechnet nur, wenn dort ein anderes
- * Stück liegt als beim letzten Mal: je Platz wird das Stück (nach Identität) und sein Ergebnis gemerkt. Ohne Buch im Platz kostet der Aufruf eine Abfrage des Gegenstands.
+ * <p>A feature of its own, not one of the 26.3 transition ({@link FeatureGate#bookLevel()}), off by default. Drawing happens in every frame per slot, calculation only when a different
+ * item is there than last time: per slot the item (by identity) and its result are remembered. Without a book in the slot the call costs one query of the item.
  */
 public final class BookLevels {
 
-    /** Mehr Plätze hat kein Fenster samt Inventar; was darüber liegt, bekommt keine Zahl */
+    /** No window including inventory has more slots; anything beyond gets no number */
     private static final int MAX_SLOTS = 256;
-    /** Die größte Stufe, die eine Zahl bekommt; die Texte dazu stehen fertig da */
+    /** The largest level that gets a number; the texts for them are ready */
     static final int MAX_LEVEL = 99;
-    /** Kleiner als die Menge eines Stapels (Schrifthöhe 8), damit sie kaum etwas vom Bild verdeckt */
+    /** Smaller than a stack's count (font height 8), so that it hides hardly any of the image */
     private static final float SCALE = 0.75f;
-    /** Die rechte Kante der Zahl: wie bei der Menge eines Stapels einen Punkt über das 16er Feld hinaus */
+    /** The right edge of the number: as with a stack's count, one point beyond the 16 field */
     private static final float RIGHT_EDGE = 17.0f;
-    /** Die obere Kante der Zahl im Feld; unten schließt sie mit dem Feld ab */
+    /** The top edge of the number in the field; at the bottom it is flush with the field */
     private static final float TOP = 10.5f;
 
     private static final Pattern ROMAN = Pattern.compile("^X{0,3}(IX|IV|V?I{0,3})$");
     private static final Pattern ARABIC = Pattern.compile("^\\d{1,2}$");
 
-    /** Die fertigen Texte "1" bis "99", damit beim Zeichnen kein Text entsteht */
+    /** The ready texts "1" to "99", so that no text is created while drawing */
     private static final String[] TEXT = buildText();
 
     private static final ItemStack[] stackAt = new ItemStack[MAX_SLOTS];
@@ -62,11 +62,11 @@ public final class BookLevels {
         return out;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
     /**
-     * Die Stufe aus der Kennung eines Buches ({@code ENCHANTMENT_SHARPNESS_5} -> 5, {@code ENCHANTMENT_ULTIMATE_WISE_5} -> 5), oder 0 - bei einer Kennung, die kein Buch ist,
-     * ohne Zahl am Ende oder mit einer Stufe über {@link #MAX_LEVEL}.
+     * The level from a book's ID ({@code ENCHANTMENT_SHARPNESS_5} -> 5, {@code ENCHANTMENT_ULTIMATE_WISE_5} -> 5), or 0 - for an ID that is not a book,
+     * without a number at the end or with a level above {@link #MAX_LEVEL}.
      */
     static int levelOfId(String id) {
         if (id == null || !id.startsWith("ENCHANTMENT_")) return 0;
@@ -77,12 +77,12 @@ public final class BookLevels {
         return Integer.parseInt(tail);
     }
 
-    /** Die Stufe aus dem letzten Wort eines Namens: römisch ("Sunset V" -> 5) oder arabisch ("Sunset 5" -> 5); sonst 0. Nur Großbuchstaben zählen als römisch */
+    /** The level from the last word of a name: Roman ("Sunset V" -> 5) or Arabic ("Sunset 5" -> 5); otherwise 0. Only capital letters count as Roman */
     static int levelOfName(String name) {
         if (name == null) return 0;
         String trimmed = name.trim();
         int space = trimmed.lastIndexOf(' ');
-        // Ein einziges Wort ist ein Name, keine Stufe ("V" allein sagt nichts)
+        // A single word is a name, not a level ("V" alone says nothing)
         if (space < 0) return 0;
         String last = trimmed.substring(space + 1);
         if (ARABIC.matcher(last).matches()) {
@@ -92,7 +92,7 @@ public final class BookLevels {
         return romanValue(last);
     }
 
-    /** Der Wert einer römischen Zahl bis 39 ("IV" -> 4, "XIX" -> 19), oder 0, wenn es keine ist (leer, Kleinbuchstaben, Unsinn wie "IIII") */
+    /** The value of a Roman numeral up to 39 ("IV" -> 4, "XIX" -> 19), or 0 if it is not one (empty, lowercase letters, nonsense like "IIII") */
     static int romanValue(String token) {
         if (token == null || token.isEmpty() || !ROMAN.matcher(token).matches()) return 0;
         int total = 0;
@@ -114,13 +114,13 @@ public final class BookLevels {
     }
 
     /**
-     * Rein: Die Stufe eines Buches - erst aus der Kennung, dann aus dem Namen, dann aus der ersten Zeile der Beschreibung; 0, wenn keine etwas sagt.
+     * Pure: The level of a book - first from the ID, then from the name, then from the first line of the description; 0 if none of them says anything.
      *
-     * @param id        die SkyBlock-Kennung des Stücks, oder null
-     * @param hoverName der Name des Stücks ohne Farbcodes ("Enchanted Book" sagt nichts, dann zählt die Beschreibung)
-     * @param firstLine die erste Zeile der Beschreibung, die etwas sagt (ohne den Hinweis "Combinable in Anvil"), oder null; wird nur gefragt, wenn Kennung und Name nichts
-     *                  gesagt haben - die Beschreibung zu lesen kostet mehr. Bei einem Buch mit mehreren Verzauberungen (Kennung {@code ENCHANTED_BOOK}) wird sie gar nicht
-     *                  gefragt: Es hat keine einzelne Stufe, und die erste Zeile wäre nur eine von mehreren.
+     * @param id        the SkyBlock ID of the item, or null
+     * @param hoverName the item's name without colour codes ("Enchanted Book" says nothing, then the description counts)
+     * @param firstLine the first line of the description that says something (without the hint "Combinable in Anvil"), or null; only asked for if ID and name have said
+     *                  nothing - reading the description costs more. For a book with several enchantments (ID {@code ENCHANTED_BOOK}) it is not asked for
+     *                  at all: it has no single level, and the first line would be only one of several.
      */
     static int levelOf(String id, String hoverName, Supplier<String> firstLine) {
         int level = levelOfId(id);
@@ -131,14 +131,14 @@ public final class BookLevels {
         return levelOfName(firstLine.get());
     }
 
-    /** Der Text zu einer Stufe ("5"), oder null außerhalb von 1 bis {@link #MAX_LEVEL} */
+    /** The text for a level ("5"), or null outside 1 to {@link #MAX_LEVEL} */
     static String textOf(int level) {
         return level >= 1 && level <= MAX_LEVEL ? TEXT[level] : null;
     }
 
-    // ------------------------------------------------------------------ Lesen
+    // ------------------------------------------------------------------ Reading
 
-    /** Das Ergebnis für ein Stück: Stufe (0: keine) und Farbe des Namens (ARGB, 0: keine) */
+    /** The result for an item: level (0: none) and colour of the name (ARGB, 0: none) */
     private record Read(int level, int colour) {
     }
 
@@ -149,11 +149,11 @@ public final class BookLevels {
         return new Read(level, level > 0 ? SkyBlockItems.nameColour(stack) : 0);
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
     /**
-     * Vom Einsprung gerufen, nachdem das Stück im Platz gezeichnet ist ({@code SlotBackgroundMixin}): Liegt dort ein verzaubertes Buch mit einer Stufe, steht die Zahl unten
-     * rechts im Platz, über dem Stück. Je Platz wird das Ergebnis zum Stück gemerkt; es wird neu gelesen, wenn dort ein anderes Stück liegt.
+     * Called by the injection after the item in the slot has been drawn ({@code SlotBackgroundMixin}): If there is an enchanted book with a level, the number is at the bottom
+     * right of the slot, above the item. Per slot the result is remembered with the item; it is read anew when a different item is there.
      */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (!FeatureGate.bookLevel()) return;

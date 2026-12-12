@@ -8,13 +8,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Was die Schlüssel einer geplünderten Leiche kosten - nach dem Chat, nicht nach dem Inventar.
+ * What the keys of a looted corpse cost - going by the chat, not by the inventory.
  *
- * Frühere Fassung: Ein Schlüssel, der aus dem Inventar verschwand, zählte als verbraucht. Die
- * Leiche öffnet aber ein Fenster, und bei offenem Fenster vergleicht die Mod das Inventar nicht -
- * Umber, Tungsten und Skeleton Key blieben so oft ungezählt. SkyHanni macht es wie hier: Eine
- * Leiche, die ihre Beute ausschüttet ("UMBER CORPSE LOOT!" ... Strich), hat ihren Schlüssel
- * gekostet, außer der Resourceful-Perk hat ihn gerettet. Lapis braucht keinen.
+ * Earlier version: a key that disappeared from the inventory counted as used up. But the
+ * corpse opens a window, and with a window open the mod does not compare the inventory -
+ * so Umber, Tungsten and Skeleton Keys often went uncounted. SkyHanni does it as done here: a
+ * corpse that pours out its loot ("UMBER CORPSE LOOT!" ... line of dashes) has cost its
+ * key, unless the Resourceful perk saved it. Lapis needs none.
  */
 public final class CorpseKeyCost {
 
@@ -22,12 +22,12 @@ public final class CorpseKeyCost {
     private static final Pattern END = Pattern.compile("^▬{20,}$");
     private static final Pattern SAVED = Pattern.compile(
             "^LUCKY! Your Resourceful perk saved your key from being consumed!");
-    /** So lange nach der Buchung kann eine verspätete Rettungs-Meldung sie noch zurücknehmen */
+    /** For this long after booking, a late rescue message can still take it back */
     private static final long SAVE_WINDOW_MILLIS = 5_000L;
 
     private static boolean inLoot = false;
     private static String type = "";
-    /** Die Rettung kam, bevor die Beute zu Ende war (oder kurz davor) */
+    /** The rescue came before the loot had ended (or shortly before) */
     private static long savedAt = 0L;
     private static String lastKey = null;
     private static long lastKeyAt = 0L;
@@ -49,7 +49,7 @@ public final class CorpseKeyCost {
         if (SAVED.matcher(line).find()) {
             long now = System.currentTimeMillis();
             if (lastKey != null && now - lastKeyAt < SAVE_WINDOW_MILLIS) {
-                // Die Beute war schon gebucht: die Rettung kam hinterher
+                // The loot had already been booked: the rescue came afterwards
                 ProfitTracker.keyRefunded(lastKey, 1);
                 MineshaftProfit.keyRefunded(lastKey, 1);
                 lastKey = null;

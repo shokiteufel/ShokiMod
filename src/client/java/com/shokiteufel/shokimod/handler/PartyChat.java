@@ -8,34 +8,34 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import java.util.function.Consumer;
 
 /**
- * Der Weg, auf dem die Mod in den Party-Chat schreibt ({@code /pc ...}): Rare Loot, Shiny-Alert, Mineshaft, Cocoon, Leap-Menü und die anderen. Mit "Skip party chat without party" (Guild / Party >
- * Party) schickt die Mod nichts, solange Hypixel gesagt hat, dass man in keiner Party ist - sonst antwortet Hypixel mit "You are not in a party" (Wunsch des Users, 7.12.: "5. ja, wäre gut,
+ * The way the mod writes into party chat ({@code /pc ...}): Rare Loot, Shiny alert, Mineshaft, Cocoon, Leap menu and the others. With "Skip party chat without party" (Guild / Party >
+ * Party) the mod sends nothing as long as Hypixel has said that you are in no party - otherwise Hypixel answers with "You are not in a party" (request from the user, 7.12.: "5. ja, wäre gut,
  * dann hat man die Meldung nicht mit 'you are not in a party'").
  *
- * <p>Die Auskunft kommt aus Hypixels Mod API ({@link PartyInfoApi}); ohne die Fabric-Mod, ohne Antwort oder mit dem Schalter aus geht alles hinaus wie vorher. Nur Nachrichten der Mod laufen hier
- * durch, nie ein Befehl, den der Spieler selbst tippt.
+ * <p>The information comes from Hypixel's Mod API ({@link PartyInfoApi}); without the Fabric mod, without an answer or with the switch off, everything goes out as before. Only messages from the mod pass
+ * through here, never a command the player types themselves.
  */
 public final class PartyChat {
 
     private PartyChat() {
     }
 
-    /** Rein: Darf die Mod in den Party-Chat schreiben? Nur dann nicht, wenn Hypixel gesagt hat, dass man in keiner Party ist (kein Stand, keine Antwort: ja - Hypixel sagt dann selbst, wenn es nicht geht) */
+    /** Pure: May the mod write into party chat? Only not if Hypixel has said that you are in no party (no state, no answer: yes - Hypixel then says itself when it does not work) */
     static boolean allowed(PartyInfoApi.State state) {
         return state == null || !state.loaded() || state.inParty();
     }
 
-    /** Darf die Mod jetzt in den Party-Chat schreiben? Ohne den Schalter immer */
+    /** May the mod write into party chat now? Without the switch always */
     public static boolean allowed() {
         return !FeatureGate.partySkipChat() || allowed(PartyInfoApi.state());
     }
 
-    /** Schickt {@code text} an den Party-Chat, wenn das erlaubt ist ({@link #allowed()}); {@code connection} ist die Verbindung des Spiels. @return ob gesendet wurde */
+    /** Sends {@code text} to party chat if that is allowed ({@link #allowed()}); {@code connection} is the game's connection. @return whether it was sent */
     public static boolean send(ClientPacketListener connection, String text) {
         return sendVia(connection == null ? null : connection::sendCommand, text);
     }
 
-    /** Wie {@link #send}, mit dem Weg, auf dem ein Befehl (ohne Schrägstrich) hinausgeht; null heißt: keine Verbindung */
+    /** Like {@link #send}, with the way a command (without slash) goes out; null means: no connection */
     static boolean sendVia(Consumer<String> sender, String text) {
         if (sender == null || text == null) return false;
         if (!allowed()) {

@@ -5,21 +5,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Dojo auf der Crimson Isle (Master Tao): steht man in der Arena, und welcher Test läuft? Alle Helfer des Reiters "Dojo" fragen hier.
+ * Dojo on the Crimson Isle (Master Tao): are you standing in the arena, and which test is running? All helpers of the "Dojo" tab ask here.
  *
- * Das Wissen kommt nur aus dem Chat (Idee und Zeilen von Skyblocker, DojoManager): Master Taos Startzeile öffnet die Arena, die Zeile "Test of ... OBJECTIVES"
- * nennt den Test, "CHALLENGE COMPLETED" oder "CHALLENGE FAILED" beendet ihn. Ein Weltwechsel setzt alles zurück. Weder Tab-Liste noch Ortserkennung werden
- * gebraucht - die Dojo-Helfer machen die Mod nicht teurer.
+ * The knowledge comes only from the chat (idea and lines from Skyblocker, DojoManager): Master Tao's start line opens the arena, the line "Test of ... OBJECTIVES"
+ * names the test, "CHALLENGE COMPLETED" or "CHALLENGE FAILED" ends it. A world change resets everything. Neither the tab list nor location detection is
+ * needed - the dojo helpers do not make the mod more expensive.
  *
- * Die Auswertung der Zeilen ist rein (ohne Spiel prüfbar); nur das Protokoll schreibt.
+ * The evaluation of the lines is pure (testable without the game); only the log writes.
  */
 public final class DojoState {
 
-    /** Die sieben Tests von Master Tao; NONE = keiner (oder einer, den die Mod nicht kennt) */
+    /** The seven tests of Master Tao; NONE = none (or one that the mod does not know) */
     public enum Challenge {
         NONE, FORCE, STAMINA, MASTERY, DISCIPLINE, SWIFTNESS, CONTROL, TENACITY;
 
-        /** Der Test zu dem Wort in "Test of Force OBJECTIVES"; NONE, wenn es keiner der sieben ist */
+        /** The test for the word in "Test of Force OBJECTIVES"; NONE if it is none of the seven */
         static Challenge named(String word) {
             if (word == null) return NONE;
             String key = word.trim().toUpperCase(Locale.ROOT);
@@ -30,64 +30,64 @@ public final class DojoState {
         }
     }
 
-    /** Die Zeile, mit der Master Tao den Spieler in die Arena bringt (ohne Farbcodes) */
+    /** The line with which Master Tao brings the player into the arena (without color codes) */
     static final String START_LINE = "[NPC] Master Tao: Ahhh, here we go! Let's get you into the Arena.";
     private static final Pattern TEST_OF = Pattern.compile("^\\s*Test of (\\w+) OBJECTIVES\\s*$");
     private static final Pattern FINISHED = Pattern.compile("^\\s*CHALLENGE (?:COMPLETED|FAILED)\\s*$");
 
     private static boolean inArena = false;
     private static Challenge challenge = Challenge.NONE;
-    /** Zählt hoch, wenn sich Arena oder Test ändern: Wer sich Nummern von Wesen merkt (Force), leert seine Liste, sobald die Zahl eine andere ist */
+    /** Counts up when the arena or the test changes: whoever remembers entity numbers (Force) clears its list as soon as the number is a different one */
     private static int generation = 0;
 
     private DojoState() {
     }
 
-    /** Die Zahl, die bei jedem Beginn und Ende von Arena und Test eine andere wird */
+    /** The number that becomes a different one at every start and end of arena and test */
     public static int generation() {
         return generation;
     }
 
-    /** Steht man in der Arena (Startzeile gesehen, Ende noch nicht)? */
+    /** Are you standing in the arena (start line seen, end not yet)? */
     public static boolean inArena() {
         return inArena;
     }
 
-    /** Der laufende Test; NONE, solange keiner genannt wurde oder man nicht in der Arena steht */
+    /** The running test; NONE as long as none has been named or you are not in the arena */
     public static Challenge challenge() {
         return challenge;
     }
 
-    /** Alles vergessen: beim Weltwechsel und wenn kein Dojo-Helfer mehr an ist */
+    /** Forget everything: on world change and when no dojo helper is on any more */
     public static void reset() {
-        // Ohne Änderung bleibt die Zahl (reset läuft bei jeder Chatzeile, solange kein Helfer an ist)
+        // Without a change the number stays (reset runs on every chat line as long as no helper is on)
         if (inArena || challenge != Challenge.NONE) generation++;
         inArena = false;
         challenge = Challenge.NONE;
     }
 
-    // ------------------------------------------------------------------ Zeilen lesen (rein)
+    // ------------------------------------------------------------------ Reading lines (pure)
 
-    /** Ist das Master Taos Zeile, die die Arena öffnet? */
+    /** Is this Master Tao's line that opens the arena? */
     static boolean isStart(String line) {
         return line != null && START_LINE.equals(line.trim());
     }
 
-    /** Der Test, den eine Zeile "Test of ... OBJECTIVES" nennt; null, wenn die Zeile keine solche ist, NONE bei einem unbekannten Wort */
+    /** The test that a line "Test of ... OBJECTIVES" names; null if the line is not such a line, NONE for an unknown word */
     static Challenge challengeIn(String line) {
         if (line == null) return null;
         Matcher m = TEST_OF.matcher(line);
         return m.matches() ? Challenge.named(m.group(1)) : null;
     }
 
-    /** Beendet diese Zeile den Test ("CHALLENGE COMPLETED" oder "CHALLENGE FAILED")? */
+    /** Does this line end the test ("CHALLENGE COMPLETED" or "CHALLENGE FAILED")? */
     static boolean isFinished(String line) {
         return line != null && FINISHED.matcher(line).matches();
     }
 
     /**
-     * Eine Chatzeile (ohne Farbcodes) lesen. Wie bei Skyblocker: den Test nennt nur eine Zeile nach der Startzeile, und er gilt, bis er endet - eine zweite
-     * "Test of"-Zeile mitten im Test ändert nichts.
+     * Read a chat line (without color codes). As in Skyblocker: only a line after the start line names the test, and it applies until it ends - a second
+     * "Test of" line in the middle of the test changes nothing.
      */
     public static void onChatMessage(String line) {
         if (line == null) return;

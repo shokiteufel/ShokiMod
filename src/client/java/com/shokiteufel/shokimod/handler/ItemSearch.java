@@ -18,38 +18,38 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
- * Die Suche nach einem Gegenstand im Basar oder im Auktionshaus - dahin, wo er verkauft wird.
+ * The search for an item in the Bazaar or in the Auction House - to where it is sold.
  *
- * <p>Wunsch des Users (28.11.): "wenn man im Craft cost auf den Item-Namen klickt, öffnet sich der Basar oder das Auktionshaus damit, je nachdem, wo es drin ist" - und eine
- * Suche per Taste für den Gegenstand unter dem Zeiger ({@link ItemSearchKey}). Beides geht durch diese Klasse. Die Regel: Führt der Basar den Gegenstand, geht {@code /bz <Name>};
- * sonst das Auktionshaus mit {@code /ahs <Name>}. Der Basar kennt seine Waren unter dem Namen aus der Item-Liste ({@link BazaarFlips#searchName}: "Sunset 1" heißt dort anders
- * als in der Anzeige), das Auktionshaus sucht nach dem Namen des Gegenstands ohne Veredelung ("Hyperion", nicht "Withered Hyperion mit drei Sternen").
+ * <p>Request of the user (28.11.): "when one clicks on the item name in Craft cost, the Bazaar or the Auction House opens with it, depending on where it is" - and a
+ * search by key for the item under the pointer ({@link ItemSearchKey}). Both go through this class. The rule: if the Bazaar lists the item, {@code /bz <Name>} is used;
+ * otherwise the Auction House with {@code /ahs <Name>}. The Bazaar knows its goods under the name from the item list ({@link BazaarFlips#searchName}: "Sunset 1" is called differently there
+ * than in the display), the Auction House searches for the name of the item without reforge ("Hyperion", not "Withered Hyperion with three stars").
  *
- * <p>Ob der Basar den Gegenstand führt, sagt dieselbe Liste wie bei den Preisen ({@link ItemValue#bazaarPrice}): Jede Kennung, die der Gegenstand haben kann (siehe
- * {@link SkyBlockItems#priceCandidates} und {@link BazaarIds#candidates}), wird der Reihe nach gefragt, die erste im Basar gilt. Ist die Liste noch nicht geladen, wird nichts
- * gesucht und es steht eine Zeile im Chat - sonst ginge ein Basar-Gegenstand ins Auktionshaus, weil die Liste leer ist.
+ * <p>Whether the Bazaar lists the item is told by the same list as for the prices ({@link ItemValue#bazaarPrice}): every identifier the item may have (see
+ * {@link SkyBlockItems#priceCandidates} and {@link BazaarIds#candidates}) is asked for in turn, the first one in the Bazaar counts. If the list is not loaded yet, nothing is
+ * searched and a line appears in chat - otherwise a Bazaar item would go to the Auction House because the list is empty.
  */
 public final class ItemSearch {
 
-    /** Wo gesucht wird */
+    /** Where the search happens */
     public enum Where {
         BAZAAR,
         AUCTION_HOUSE
     }
 
-    /** Die Suche: wo, und der Befehl (ohne Schrägstrich) */
+    /** The search: where, and the command (without slash) */
     public record Search(Where where, String command) {
     }
 
-    /** Länger ist kein Name eines Gegenstands; die Grenze schützt den Befehl vor Unsinn aus fremden Beschreibungen */
+    /** No item name is longer; the limit protects the command from nonsense from foreign descriptions */
     static final int MAX_NAME = 100;
 
     private ItemSearch() {
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Ein Name für einen Befehl: ohne Farbcodes, ohne Steuerzeichen, Leerraum auf ein Leerzeichen, nicht länger als {@link #MAX_NAME} */
+    /** A name for a command: without color codes, without control characters, whitespace to one space, not longer than {@link #MAX_NAME} */
     static String sanitize(String name) {
         if (name == null) return "";
         String text = name.replaceAll("§.", "").replaceAll("\\p{Cntrl}", " ").replaceAll("\\s+", " ").trim();
@@ -58,13 +58,13 @@ public final class ItemSearch {
     }
 
     /**
-     * Rein: Wo und womit gesucht wird.
+     * Pure: where and with what to search.
      *
-     * @param candidates     die Kennungen, die der Gegenstand im Basar haben kann, die wahrscheinlichste zuerst
-     * @param onBazaar       ob der Basar diese Kennung führt
-     * @param bazaarName     der Name, unter dem der Basar die Kennung findet
-     * @param auctionName    der Name für das Auktionshaus
-     * @return die Suche, oder null, wenn kein Name da ist
+     * @param candidates     the identifiers the item may have in the Bazaar, the most likely first
+     * @param onBazaar       whether the Bazaar lists this identifier
+     * @param bazaarName     the name under which the Bazaar finds the identifier
+     * @param auctionName    the name for the Auction House
+     * @return the search, or null if there is no name
      */
     static Search plan(List<String> candidates, Predicate<String> onBazaar, UnaryOperator<String> bazaarName, String auctionName) {
         for (String id : candidates) {
@@ -76,7 +76,7 @@ public final class ItemSearch {
         return name.isEmpty() ? null : new Search(Where.AUCTION_HOUSE, "ahs " + name);
     }
 
-    /** Alle Kennungen, unter denen der Basar den Gegenstand führen könnte: erst die aus seiner SkyBlock-Kennung, dann die aus dem Namen */
+    /** All identifiers under which the Bazaar might list the item: first those from its SkyBlock identifier, then those from the name */
     static List<String> candidatesOf(String id, String name) {
         Set<String> out = new LinkedHashSet<>();
         if (id != null && !id.isBlank()) out.addAll(SkyBlockItems.priceCandidates(id));
@@ -84,20 +84,20 @@ public final class ItemSearch {
         return new ArrayList<>(out);
     }
 
-    /** Der Name für das Auktionshaus: der Name aus der Item-Liste, sonst der gezeigte */
+    /** The name for the Auction House: the name from the item list, otherwise the shown one */
     static String auctionNameOf(String id, String name) {
         String listed = id == null ? null : ItemNames.displayName(id);
         return listed == null || listed.isBlank() ? name : listed;
     }
 
-    // ------------------------------------------------------------------ Suchen
+    // ------------------------------------------------------------------ searching
 
     /**
-     * Den Gegenstand suchen: im Basar, wenn der ihn führt, sonst im Auktionshaus.
+     * Search for the item: in the Bazaar if it lists it, otherwise in the Auction House.
      *
-     * @param id   die SkyBlock-Kennung des Gegenstands, oder null (ein Gegenstand ohne, etwa aus dem Namen allein)
-     * @param name der gezeigte Name (mit oder ohne Farbcodes)
-     * @return ob eine Suche geschickt wurde
+     * @param id   the SkyBlock identifier of the item, or null (an item without one, for instance from the name alone)
+     * @param name the shown name (with or without color codes)
+     * @return whether a search was sent
      */
     public static boolean start(String id, String name) {
         Minecraft client = Minecraft.getInstance();
@@ -105,7 +105,7 @@ public final class ItemSearch {
         String shown = sanitize(name);
         if (shown.isEmpty() && (id == null || id.isBlank())) return false;
 
-        // Die Liste der Basar-Waren holt sich selbst nach; hier wird sie nur angefragt
+        // The list of Bazaar goods refreshes itself; here it is only requested
         ItemValue.prefetch();
         if (!ItemValue.BAZAAR.ready()) {
             tell(client, "The Bazaar list is still loading - try again in a moment.");

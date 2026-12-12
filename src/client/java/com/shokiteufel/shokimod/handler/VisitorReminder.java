@@ -9,11 +9,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 /**
- * Die Erinnerung, wenn die Besucher im Garten Schlange stehen.
+ * The reminder when the visitors in the Garden are queuing up.
  *
- * Ist die Warteschlange voll, kommt kein weiterer Besucher, bis einer bedient ist - jede Minute
- * danach ist verschenkt. Wann gewarnt wird, und warum nur im Garten und beim Verlassen, steht in
- * {@link GardenReminder}; hier steht, was nur die Besucher betrifft.
+ * If the queue is full, no further visitor comes until one has been served - every minute
+ * after that is wasted. When to warn, and why only in the Garden and when leaving it, is described in
+ * {@link GardenReminder}; here is what concerns only the visitors.
  */
 public final class VisitorReminder extends GardenReminder {
 
@@ -34,7 +34,7 @@ public final class VisitorReminder extends GardenReminder {
         INSTANCE.clear();
     }
 
-    /** Knopf in den Einstellungen: die Zeilen mit einem Beispiel */
+    /** Button in the settings: the lines with an example */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
@@ -63,15 +63,15 @@ public final class VisitorReminder extends GardenReminder {
         return GardenVisitors.count();
     }
 
-    /** Der Platz in der Warteschlange. Ohne freigeschaltete Besucher gibt es nichts, was voll werden könnte */
+    /** The number of places in the queue. Without unlocked visitors there is nothing that could become full */
     @Override
     int total() {
         return GardenVisitors.notUnlocked() ? 0 : GardenVisitors.capacity();
     }
 
     /**
-     * "Queue Full!" zählt immer: Dann ist sie voll, auch wenn "Warn at" höher steht. Das gilt auch für eine
-     * Zahl über dem Platz der Warteschlange: Mehr als voll gibt es nicht, also reicht dann die volle.
+     * "Queue Full!" always counts: then it is full, even if "Warn at" is set higher. This also applies to a
+     * number above the size of the queue: there is no more than full, so the full one is enough then.
      */
     @Override
     boolean reached() {
@@ -126,7 +126,7 @@ public final class VisitorReminder extends GardenReminder {
         GardenVisitors.reset();
     }
 
-    /** Die Zeile: wie viele warten, und ein Knopf zum Hinreisen */
+    /** The line: how many are waiting, and a button to travel there */
     @Override
     Component message(int count, boolean afterLeaving) {
         StringBuilder hover = new StringBuilder("Visitors waiting: ").append(count)
@@ -140,7 +140,7 @@ public final class VisitorReminder extends GardenReminder {
         return line(text, hover.toString());
     }
 
-    /** Die Zeile nach der Frist: Die Warteschlange ist voraussichtlich voll */
+    /** The line after the deadline: the queue is presumably full */
     @Override
     Component awayMessage(long minutes, int count, int total) {
         String hover = "When you left: " + count + " of " + total + " visitors waiting"

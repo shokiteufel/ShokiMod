@@ -10,14 +10,14 @@ import net.minecraft.client.Minecraft;
 import java.util.List;
 
 /**
- * Steht man in einem Dungeon (Catacombs) oder in Kuudra's Hollow? Die Antwort für die Uhr des Profit Trackers: Dort läuft sie von der Tür bis zur Truhe durch.
+ * Is one in a dungeon (Catacombs) or in Kuudra's Hollow? The answer for the clock of the Profit Tracker: there it runs continuously from the door to the chest.
  *
- * Ohne das zählt die Uhr nur ab dem ersten Fund, und im Dungeon kommt die Beute am Ende (die Truhe): Profit/h stünde dann auf wenigen Sekunden statt auf dem ganzen Lauf.
- * Wunsch des Users (6.12.): "wenn erkannt wird das man im Dungeon oder in Kuudra soll der Tracker laufen damit es mit dem Money/h mit den Kisten richtig passt".
+ * Without this the clock only counts from the first find, and in the dungeon the loot comes at the end (the chest): profit/h would then be based on a few seconds instead of on the whole run.
+ * Request of the user (6.12.): "when it is detected that one is in the dungeon or in Kuudra, the tracker should run so that the Money/h with the chests comes out right".
  *
- * Erkannt wird an der Seitenleiste, fünfmal je Sekunde und nur, solange {@link FeatureGate#profitInstanceClock()} es braucht: "The Catacombs (F7)" im Dungeon (wie bei
- * {@link DungeonLauf} und Hide Players), " ⏣ Kuudra's Hollow (T5)" in Kuudra (so liest es auch SkyHanni, {@code KuudraApi}). Die Seitenleiste braucht weder die Tab-Liste noch die
- * Ortserkennung der Mod, der Profit Tracker bleibt also ohne die teure Abtastung der Tab-Liste.
+ * It is detected from the sidebar, five times per second and only as long as {@link FeatureGate#profitInstanceClock()} needs it: "The Catacombs (F7)" in the dungeon (as with
+ * {@link DungeonLauf} and Hide Players), " ⏣ Kuudra's Hollow (T5)" in Kuudra (SkyHanni reads it this way too, {@code KuudraApi}). The sidebar needs neither the tab list nor the
+ * location detection of the mod, so the Profit Tracker stays without the expensive scanning of the tab list.
  */
 public final class InstanceClock {
 
@@ -35,7 +35,7 @@ public final class InstanceClock {
         ClientTickEvents.END_CLIENT_TICK.register(InstanceClock::tick);
     }
 
-    /** Rein: Sagt eine Zeile der Seitenleiste, dass man im Dungeon ("The Catacombs (F7)") oder in Kuudra (" ⏣ Kuudra's Hollow (T5)") ist? */
+    /** Pure: does a line of the sidebar say that one is in the dungeon ("The Catacombs (F7)") or in Kuudra (" ⏣ Kuudra's Hollow (T5)")? */
     static boolean insideBy(List<String> sidebarLines) {
         if (sidebarLines == null) return false;
         for (String line : sidebarLines) {
@@ -61,7 +61,7 @@ public final class InstanceClock {
         inside = insideBy(ScoreboardUtils.getSidebarLines(client));
     }
 
-    /** Steht man in einem Dungeon oder in Kuudra? Gilt nur, solange der Profit Tracker und sein Schalter an sind; sonst immer false */
+    /** Is one in a dungeon or in Kuudra? Applies only as long as the Profit Tracker and its switch are on; otherwise always false */
     public static boolean inside() {
         return inside;
     }

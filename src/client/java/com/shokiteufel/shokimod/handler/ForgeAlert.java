@@ -19,25 +19,25 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Meldet, wenn ein Forge-Platz gleich fertig ist und wenn er fertig ist - auf jeder Map, denn die Zeiten liegen gemerkt in
- * {@link ForgeTracker} (gelesen werden sie nur in den Dwarven Mines, aus der Tab-Liste).
+ * Reports when a forge slot is about to finish and when it is finished - on every map, because the times are remembered in
+ * {@link ForgeTracker} (they are only read in the Dwarven Mines, from the tab list).
  *
- * Alle zehn Ticks (eine halbe Sekunde) nachzusehen reicht: Die kleinste Vorwarnung ist zehn Sekunden. Was zu melden ist, entscheidet
- * {@link ForgeTracker#faellige}; hier steht nur, wie es auf den Bildschirm kommt. Mehrere Plätze zugleich (sieben Stück, die zusammen
- * eingelegt wurden, werden zusammen fertig) geben ein Banner und einen Ton, nicht sieben.
+ * Checking every ten ticks (half a second) is enough: the smallest advance warning is ten seconds. What has to be reported is decided by
+ * {@link ForgeTracker#faellige}; here is only how it gets onto the screen. Several slots at once (seven items that were put in together
+ * finish together) give one banner and one sound, not seven.
  *
- * <p>Werden die Plätze nacheinander fertig (zwei Sekunden Abstand reichen), wären es sieben Banner hintereinander. Darum liegt zwischen zwei Meldungen ein Abstand (Vorgabe 20
- * Sekunden, einstellbar): Was in der Wartezeit fällig wird, bleibt liegen - {@link ForgeTracker#faellige} wird in der Zeit gar nicht gefragt, damit nichts als gemeldet gilt, was nicht
- * gezeigt wurde - und kommt danach gemeinsam in einer Meldung ("3 slots are ready!").
+ * <p>If the slots finish one after another (two seconds apart is enough), there would be seven banners in a row. That is why there is a gap between two messages (default 20
+ * seconds, configurable): whatever becomes due during the waiting time stays pending - {@link ForgeTracker#faellige} is not even asked during that time, so that nothing counts as reported that was not
+ * shown - and then comes together in one message ("3 slots are ready!").
  */
 public final class ForgeAlert {
 
     private static final int CHECK_TICKS = 10;
-    /** Das Orange der Forge-Überschrift im Kasten */
+    /** The orange of the Forge heading in the box */
     private static final int COLOUR = 0xFFAA00;
 
     private static int ticks = 0;
-    /** Wann zuletzt eine Meldung kam (Millisekunden seit 1970); 0: noch keine */
+    /** When the last message came (milliseconds since 1970); 0: none yet */
     private static long lastAlertAt = 0L;
 
     private ForgeAlert() {
@@ -59,22 +59,22 @@ public final class ForgeAlert {
         announce(client, dueNow(System.currentTimeMillis()));
     }
 
-    /** Der Abstand zwischen zwei Meldungen in Millisekunden: 0 bis 120 Sekunden; 0 heißt: keiner */
+    /** The gap between two messages in milliseconds: 0 to 120 seconds; 0 means: none */
     static long gapMillis(ForgeCategory c) {
         return Math.max(0, Math.min(ForgeCategory.MAX_GAP_SECONDS, c.alertGapSeconds)) * 1000L;
     }
 
     /**
-     * Rein: Ist seit der letzten Meldung genug Zeit vergangen? Ohne Abstand, ohne früheres Melden und bei einer Uhr, die zurückgestellt wurde (sonst wartete man auf eine Zeit, die nie
-     * kommt), immer.
+     * Pure: has enough time passed since the last message? Without a gap, without an earlier message and with a clock that was set back (otherwise one would wait for a time that never
+     * comes), always.
      */
     static boolean gapOver(long now, long lastAt, long gap) {
         return gap <= 0L || lastAt <= 0L || now < lastAt || now - lastAt >= gap;
     }
 
     /**
-     * Was jetzt gemeldet werden darf: nichts, solange der Abstand seit der letzten Meldung nicht vorbei ist - dann wird {@link ForgeTracker#faellige} nicht gefragt, und was inzwischen
-     * fällig wird, bleibt liegen und kommt gemeinsam, sobald der Abstand vorbei ist. Gibt es etwas, beginnt damit der Abstand neu.
+     * What may be reported now: nothing as long as the gap since the last message is not over - then {@link ForgeTracker#faellige} is not asked, and whatever becomes
+     * due in the meantime stays pending and comes together as soon as the gap is over. If there is something, the gap starts again with it.
      */
     static List<Meldung> dueNow(long now) {
         if (!gapOver(now, lastAlertAt, gapMillis(cfg()))) return List.of();
@@ -83,12 +83,12 @@ public final class ForgeAlert {
         return due;
     }
 
-    /** Nur für Tests: so tun, als sei noch nie gemeldet worden */
+    /** Only for tests: act as if nothing had ever been reported */
     static void resetGapForTests() {
         lastAlertAt = 0L;
     }
 
-    /** Die Überschrift des Banners für die Meldungen eines Durchgangs; leer, wenn es nichts zu melden gibt */
+    /** The heading of the banner for the messages of one pass; empty if there is nothing to report */
     static String text(List<Meldung> list) {
         if (list == null || list.isEmpty()) return "";
         int ready = 0;
@@ -114,8 +114,8 @@ public final class ForgeAlert {
     }
 
     /**
-     * Die Restzeit für das Banner: unter einer Minute in Sekunden ("30s"), sonst in Minuten ("2m"), und mit den Sekunden dahinter, wenn
-     * mehr als ein paar übrig sind ("1m 30s"). Die Vorwarnung kommt seit 2.4.8 auch 10 bis 59 Sekunden vor dem Ende.
+     * The remaining time for the banner: under a minute in seconds ("30s"), otherwise in minutes ("2m"), and with the seconds after it if
+     * more than a few are left ("1m 30s"). Since 2.4.8 the advance warning also comes 10 to 59 seconds before the end.
      */
     static String inTime(long ms) {
         long seconds = Math.max(1L, Math.round(ms / 1000.0));
@@ -128,9 +128,9 @@ public final class ForgeAlert {
     private static boolean failedOnce = false;
 
     /**
-     * Zeigt die Meldung. Ins Log kommt sie zuerst: Die Merker "gewarnt" und "gemeldet" sind zu diesem Zeitpunkt schon gesetzt ({@link ForgeTracker#faellige}), eine Meldung, die jetzt
-     * scheitert, kommt nicht wieder - dann soll wenigstens im Log stehen, dass sie fällig war. Banner und Ton sind getrennt abgesichert: Scheitert das eine (ein kaputtes Design, eine
-     * Ton-Datei, die sich nicht abspielen lässt), soll das andere trotzdem kommen.
+     * Shows the message. It goes into the log first: the "warned" and "reported" markers are already set at this point ({@link ForgeTracker#faellige}), a message that fails
+     * now will not come again - then the log should at least say that it was due. Banner and sound are secured separately: if one fails (a broken design, a
+     * sound file that cannot be played), the other should still come.
      */
     private static void announce(Minecraft client, List<Meldung> list) {
         String text = text(list);
@@ -158,8 +158,8 @@ public final class ForgeAlert {
     }
 
     /**
-     * Der Ton: die gewählte Datei, sonst das Pling. Fehlt die Datei (umbenannt, gelöscht), fällt es aufs Pling zurück - eine
-     * Warnung, die stumm bleibt, ist schlimmer als eine mit dem falschen Ton.
+     * The sound: the chosen file, otherwise the pling. If the file is missing (renamed, deleted), it falls back to the pling - a
+     * warning that stays silent is worse than one with the wrong sound.
      */
     private static void sound(Minecraft client) {
         ForgeCategory c = cfg();
@@ -172,7 +172,7 @@ public final class ForgeAlert {
         com.shokiteufel.shokimod.util.ModSound.play(client.player, SoundEvents.NOTE_BLOCK_PLING.value(), AlertVolume.factor(), 0.8f);
     }
 
-    /** Der Testknopf: die Warnung einmal, so wie sie kurz vor dem Ende käme - auch bei ausgeschalteter Warnung */
+    /** The test button: the warning once, as it would come shortly before the end - even with the warning switched off */
     public static void test() {
         Minecraft client = Minecraft.getInstance();
         if (client == null || client.player == null) return;

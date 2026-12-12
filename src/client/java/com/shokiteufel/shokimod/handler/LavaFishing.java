@@ -23,67 +23,67 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * ikohS > Lava to Water (see-through): Lava wird als Wasser gezeichnet, man sieht hinein und hindurch (bis 2.8.15 unter Fishing > Lava fishing).
+ * ikohS > Lava to Water (see-through): lava is drawn as water, one can look into and through it (until 2.8.15 under Fishing > Lava fishing).
  *
- * <p>Wunsch des Users (29.11.): "bei dem Mod Noamm Version 1.3.2 ist ein Water to Lava replace" - und dann die Korrektur: "ich habe mich vertan, es soll Lava to Water sein, nicht
- * andersrum, so dass man auch durch die Lava gucken kann, quasi genau das von Noamm". Die Vorlage ist {@code LavaToWater} in NoammAddons (1.2.4 gelesen, Einstellungen "Color Tint", "Tint
- * Color", "Hide fog"); die Umsetzung hier ist eigene Arbeit (siehe CREDITS.md).
+ * <p>Request of the user (29.11.): "in the mod Noamm version 1.3.2 there is a Water to Lava replace" - and then the correction: "I was wrong, it should be Lava to Water, not
+ * the other way round, so that one can also look through the lava, basically exactly the one from Noamm". The model is {@code LavaToWater} in NoammAddons (1.2.4 read, settings "Color Tint", "Tint
+ * Color", "Hide fog"); the implementation here is our own work (see CREDITS.md).
  *
- * <p><b>Das Modell:</b> Minecraft zeichnet eine Flüssigkeit nach einem {@code FluidModel} (Schicht, Texturen, Färbung), das {@code FluidStateModelSet#get(FluidState)} je Flüssigkeit
- * liefert. {@code FluidStateModelSetMixin} hängt sich an den Rückgabewert: Ist die Funktion an und die Flüssigkeit Lava (stehend oder fließend), gibt er das Modell von Wasser zurück
- * ({@link #tinted}: auf Wunsch mit eigener Farbe). Weil das Modell von Wasser in der durchsichtigen Schicht liegt, sieht man durch die Lava hindurch.
+ * <p><b>The model:</b> Minecraft draws a fluid according to a {@code FluidModel} (layer, textures, tinting), which {@code FluidStateModelSet#get(FluidState)} delivers per
+ * fluid. {@code FluidStateModelSetMixin} hooks into the return value: if the feature is on and the fluid is lava (still or flowing), it returns the model of water
+ * ({@link #tinted}: with a custom color if desired). Because the model of water is in the translucent layer, one can see through the lava.
  *
- * <p><b>Der Nebel:</b> Steckt der Kopf in Lava, nimmt Minecraft den dichten roten Lava-Nebel ({@code LavaFogEnvironment}). {@code LavaFogEnvironmentMixin} nimmt mit "Hide fog" den
- * Nebel weg ({@link #hideFog}: Deckkraft 0, Anfang und Ende des Nebels in der Sichtweite) und gibt als Farbe der Sicht die von Wasser oder den eigenen Farbton ({@link #baseColor}).
- * Auf 26.3 liefert {@code getBaseColor} einen {@code Vector3fc} (bei Noamms 26.1.2 noch einen {@code int}), und der Nebel setzt auch {@code skyEnd} und {@code cloudEnd}.
+ * <p><b>The fog:</b> if the head is in lava, Minecraft takes the dense red lava fog ({@code LavaFogEnvironment}). With "Hide fog", {@code LavaFogEnvironmentMixin} removes the
+ * fog ({@link #hideFog}: opacity 0, start and end of the fog at the view distance) and gives as the color of the view that of water or the custom tint ({@link #baseColor}).
+ * On 26.3 {@code getBaseColor} returns a {@code Vector3fc} (in Noamm's 26.1.2 still an {@code int}), and the fog also sets {@code skyEnd} and {@code cloudEnd}.
  *
- * <p>Das ist rein optisch und nur auf diesem Rechner: Die Lava bleibt für das Spiel und den Server Lava - sie verbrennt wie sonst.
+ * <p>This is purely visual and only on this computer: the lava remains lava for the game and the server - it burns as usual.
  *
- * <p><b>Beim Umschalten:</b> Fertig gebaute Abschnitte merken ihre Flüssigkeits-Modelle; ein Wechsel der Einstellung fällt erst auf, wenn ein Abschnitt neu gebaut wird. Darum schaut der
- * Tick auf den Zustand (an, Farbton, Farbe) und lässt die Abschnitte in Sichtweite neu bauen ({@code ClientLevel#setSectionRangeDirty}) - aber erst, wenn der Zustand eine halbe Sekunde
- * gleich geblieben ist: Zieht man im Farbwähler an der Farbe, ändert sie sich in jedem Tick, und jedes Mal die ganze Sichtweite neu zu bauen, würde das Spiel ruckeln lassen. Beim
- * Betreten einer Welt mit eingeschalteter Funktion ist nichts neu zu bauen: Dort gilt der Zustand schon, wenn die Abschnitte entstehen.
+ * <p><b>On switching:</b> finished sections remember their fluid models; a change of the setting is only noticed when a section is rebuilt. Therefore the
+ * tick looks at the state (on, tint, color) and has the sections within view distance rebuilt ({@code ClientLevel#setSectionRangeDirty}) - but only once the state has stayed
+ * the same for half a second: if one drags the color in the color picker, it changes in every tick, and rebuilding the whole view distance every time would make the game stutter. On
+ * entering a world with the feature switched on there is nothing to rebuild: there the state already applies when the sections are created.
  *
- * <p>Eigene Funktion, keine der 26.3-Umstellung ({@link com.shokiteufel.shokimod.data.FeatureGate#lavaToWater()}), von Haus aus aus.
+ * <p>A feature of its own, none of the 26.3 switchover ({@link com.shokiteufel.shokimod.data.FeatureGate#lavaToWater()}), off by default.
  *
- * <p><b>Die zweite Fassung (seit 2.8.17, Fishing > Lava to Water):</b> die von SkyHanni ({@code LavaReplacement}). Lava bekommt ebenfalls das Modell von Wasser, aber in der
- * undurchsichtigen Schicht ({@link ChunkSectionLayer#SOLID}) - man sieht nicht hindurch, und der Nebel bleibt, wie er ist. Sie gilt nur in SkyBlock und je nach Einstellung überall oder auf den
- * gewählten Inseln ({@link #opaqueFor}); der Tick rechnet das einmal je Tick und merkt es sich ({@link #opaqueActive()}), die Mixins fragen nur das Gemerkte. Wechselt die Insel oder die Welt,
- * baut der Tick die Abschnitte neu ({@link Watch}): In einer neuen Welt beginnt der Zustand dort, wo er beim Bauen der ersten Abschnitte war ({@link Watch#reset}), und ein Wechsel danach
- * - die Insel wird erst von der Tab-Liste gemeldet - löst den Neubau aus. Sind beide Fassungen an, gilt die durchsichtige aus ikohS.
+ * <p><b>The second version (since 2.8.17, Fishing > Lava to Water):</b> that of SkyHanni ({@code LavaReplacement}). Lava also gets the model of water, but in the
+ * opaque layer ({@link ChunkSectionLayer#SOLID}) - one cannot see through, and the fog stays as it is. It applies only in SkyBlock and, depending on the setting, everywhere or on the
+ * chosen islands ({@link #opaqueFor}); the tick computes this once per tick and remembers it ({@link #opaqueActive()}), the mixins only ask for the remembered value. If the island or the world changes,
+ * the tick rebuilds the sections ({@link Watch}): in a new world the state starts where it was when the first sections were built ({@link Watch#reset}), and a change after that
+ * - the island is only reported by the tab list later - triggers the rebuild. If both versions are on, the see-through one from ikohS applies.
  */
 public final class LavaFishing {
 
-    /** Wie viele Ticks der Zustand gleich bleiben muss, bevor die Abschnitte neu gebaut werden (10 = eine halbe Sekunde) */
+    /** How many ticks the state has to stay the same before the sections are rebuilt (10 = half a second) */
     static final int SETTLE_TICKS = 10;
 
-    /** Die Vorgabe-Farbe von Noamm: 63 / 118 / 228 */
+    /** The default color of Noamm: 63 / 118 / 228 */
     static final int DEFAULT_TINT = 0x3F76E4;
 
     private static final Watch WATCH = new Watch();
 
-    /** Der Farbton, den die Mixins lesen: -1 = kein Farbton. Der Tick führt ihn nach, damit der Mixin beim Bauen keinen Text lesen muss */
+    /** The tint the mixins read: -1 = no tint. The tick keeps it up to date, so that the mixin does not have to read text while building */
     private static volatile int tintRgb = -1;
 
-    /** Das zuletzt gebaute Modell mit Farbton; das Modell von Wasser darunter wird nur einmal geliefert, der Bau ginge sonst in jedem Aufruf neu los */
+    /** The last built model with tint; the model of water beneath it is only delivered once, otherwise the build would start anew on every call */
     private static volatile Tinted cache;
 
     private record Tinted(FluidModel base, int rgb, FluidModel result) {
     }
 
-    /** Gilt die undurchsichtige Fassung (SkyHanni) gerade? Der Tick führt es nach, damit der Mixin beim Bauen keine Insel nachschlagen muss */
+    /** Does the opaque version (SkyHanni) currently apply? The tick keeps it up to date, so that the mixin does not have to look up an island while building */
     private static volatile boolean opaqueActive = false;
 
-    /** Das zuletzt gebaute undurchsichtige Modell; das Modell von Wasser darunter wird nur einmal geliefert, der Bau ginge sonst in jedem Aufruf neu los */
+    /** The last built opaque model; the model of water beneath it is only delivered once, otherwise the build would start anew on every call */
     private static volatile Opaque opaqueCache;
 
     private record Opaque(FluidModel base, FluidModel result) {
     }
 
-    /** Die Welt, mit der der Tick zuletzt rechnete: ein Wechsel der Welt setzt den Zustand des Neubaus zurück */
+    /** The world the tick last computed with: a change of world resets the rebuild state */
     private static ClientLevel lastLevel;
 
-    /** Das Nebel-Objekt von Wasser, erst beim ersten Gebrauch gebaut (nicht beim Laden dieser Klasse) */
+    /** The fog object of water, built only on first use (not when this class is loaded) */
     private static final class WaterFog {
         static final WaterFogEnvironment INSTANCE = new WaterFogEnvironment();
     }
@@ -95,31 +95,31 @@ public final class LavaFishing {
         ClientTickEvents.END_CLIENT_TICK.register(LavaFishing::tick);
     }
 
-    // ------------------------------------------------------------------ was getauscht wird
+    // ------------------------------------------------------------------ what gets swapped
 
-    /** Rein: Wird dieses Modell getauscht? Nur mit eingeschalteter Funktion und nur für Lava */
+    /** Pure: is this model swapped? Only with the feature switched on and only for lava */
     public static boolean shouldReplace(boolean enabled, boolean lava) {
         return enabled && lava;
     }
 
-    /** Ist das Lava - stehend oder fließend? (Wasser bleibt Wasser) */
+    /** Is this lava - still or flowing? (Water stays water) */
     public static boolean isLava(Fluid fluid) {
         return fluid == Fluids.LAVA || fluid == Fluids.FLOWING_LAVA;
     }
 
-    /** Der Farbton, den die Mixins gerade lesen: -1 = kein Farbton */
+    /** The tint the mixins are currently reading: -1 = no tint */
     public static int tintRgb() {
         return tintRgb;
     }
 
-    /** Das Modell von Wasser, auf Wunsch mit dem eigenen Farbton (der Tick führt ihn nach) */
+    /** The model of water, with the custom tint if desired (the tick keeps it up to date) */
     public static FluidModel tinted(FluidModel water) {
         return tinted(water, tintRgb);
     }
 
     /**
-     * Das Modell von Wasser mit konstanter Farbe {@code rgb} (Farbe und Partikelfarbe gleich, wie bei Noamm); {@code rgb < 0} liefert das Modell unverändert. Dasselbe Modell kommt
-     * wieder, solange Modell und Farbe dieselben sind - der Aufruf geschieht für jeden Flüssigkeits-Block beim Bauen eines Abschnitts, von mehreren Threads.
+     * The model of water with constant color {@code rgb} (color and particle color equal, as in Noamm); {@code rgb < 0} returns the model unchanged. The same model comes
+     * back as long as model and color are the same - the call happens for every fluid block when building a section, from several threads.
      */
     static FluidModel tinted(FluidModel water, int rgb) {
         if (rgb < 0) return water;
@@ -130,16 +130,16 @@ public final class LavaFishing {
         return made;
     }
 
-    // ------------------------------------------------------------------ die undurchsichtige Fassung (SkyHanni)
+    // ------------------------------------------------------------------ the opaque version (SkyHanni)
 
-    /** Gilt die undurchsichtige Fassung gerade? Vom Mixin gefragt, einmal je Flüssigkeits-Block beim Bauen: nur ein Feldzugriff */
+    /** Does the opaque version currently apply? Asked by the mixin, once per fluid block while building: just one field access */
     public static boolean opaqueActive() {
         return opaqueActive;
     }
 
     /**
-     * Das Modell von Wasser in der undurchsichtigen Schicht (Texturen und Färbung unverändert, wie SkyHanni es baut). Dasselbe Modell kommt wieder, solange das von Wasser dasselbe ist - der
-     * Aufruf geschieht für jeden Flüssigkeits-Block beim Bauen eines Abschnitts, von mehreren Threads.
+     * The model of water in the opaque layer (textures and tinting unchanged, as SkyHanni builds it). The same model comes back as long as that of water is the same - the
+     * call happens for every fluid block when building a section, from several threads.
      */
     public static FluidModel opaque(FluidModel water) {
         Opaque c = opaqueCache;
@@ -150,8 +150,8 @@ public final class LavaFishing {
     }
 
     /**
-     * Rein: Gilt die undurchsichtige Fassung hier? Nur in SkyBlock und nur mit dem Schalter; dann überall oder auf einer der gewählten Inseln. Ein noch nicht gelesenes Gebiet ("Unknown", leer)
-     * zählt zu keiner Insel.
+     * Pure: does the opaque version apply here? Only in SkyBlock and only with the switch; then everywhere or on one of the chosen islands. An area not read yet ("Unknown", empty)
+     * belongs to no island.
      */
     static boolean opaqueFor(boolean skyblock, boolean enabled, boolean everywhere, List<ModConfig.LavaIsland> islands, String map) {
         if (!skyblock || !enabled) return false;
@@ -164,7 +164,7 @@ public final class LavaFishing {
     }
 
     /**
-     * Rein: Ist das Gebiet der Tab-Liste diese Insel? Klein geschrieben verglichen, beide Schreibweisen der Gebietszeile ("Dungeons"/"Catacombs", "Kuudra's Hollow"/"Kuudra", wie bei
+     * Pure: is the area of the tab list this island? Compared in lower case, both spellings of the area line ("Dungeons"/"Catacombs", "Kuudra's Hollow"/"Kuudra", as with
      * {@code HideOtherHooks}).
      */
     static boolean inIsland(ModConfig.LavaIsland island, String map) {
@@ -177,9 +177,9 @@ public final class LavaFishing {
         };
     }
 
-    // ------------------------------------------------------------------ der Nebel
+    // ------------------------------------------------------------------ the fog
 
-    /** Nimmt den Lava-Nebel weg: durchsichtige Farbe, Anfang und Ende des Nebels - auch für Himmel und Wolken - dort, wo die Sichtweite endet */
+    /** Removes the lava fog: transparent color, start and end of the fog - also for sky and clouds - where the view distance ends */
     public static void hideFog(FogData fog, float renderDistance) {
         fog.color.set(fog.color.x, fog.color.y, fog.color.z, 0f);
         fog.environmentalStart = renderDistance;
@@ -188,7 +188,7 @@ public final class LavaFishing {
         fog.cloudEnd = renderDistance;
     }
 
-    /** Die Farbe der Sicht in der Lava: der eigene Farbton, sonst die des Wassers */
+    /** The color of the view in the lava: the custom tint, otherwise that of the water */
     public static Vector3fc baseColor(ClientLevel level, Camera camera, int renderDistance, float partialTicks) {
         return baseColor(tintRgb, level, camera, renderDistance, partialTicks);
     }
@@ -197,16 +197,16 @@ public final class LavaFishing {
         return rgb >= 0 ? ARGB.vector3fFromRGB24(rgb) : WaterFog.INSTANCE.getBaseColor(level, camera, renderDistance, partialTicks);
     }
 
-    // ------------------------------------------------------------------ der Farbton
+    // ------------------------------------------------------------------ the tint
 
-    /** Rein: Welcher Farbton gilt? -1, wenn die Funktion oder der Farbton aus ist, sonst die Farbe ohne Deckkraft */
+    /** Pure: which tint applies? -1 if the feature or the tint is off, otherwise the color without opacity */
     static int tintFor(boolean enabled, boolean colorTint, String colour) {
         return enabled && colorTint ? staticRgb(colour, DEFAULT_TINT) : -1;
     }
 
     /**
-     * Rein: Die feste Farbe aus dem Text des Wählers ("Tempo:Deckkraft:R:G:B") oder aus sechs Hexstellen. Das Tempo, mit dem der Wähler eine Farbe durch den Regenbogen laufen lässt,
-     * zählt hier nicht: Eine Farbe, die sich je Tick ändert, liesse die Abschnitte je Tick neu bauen.
+     * Pure: the fixed color from the picker's text ("Tempo:Deckkraft:R:G:B") or from six hex digits. The speed with which the picker cycles a color through the rainbow
+     * does not count here: a color that changes every tick would have the sections rebuilt every tick.
      */
     static int staticRgb(String text, int fallback) {
         if (text != null && text.indexOf(':') >= 0) {
@@ -225,40 +225,40 @@ public final class LavaFishing {
         return ColourText.rgb(text, fallback);
     }
 
-    // ------------------------------------------------------------------ der Tick
+    // ------------------------------------------------------------------ the tick
 
-    /** Rein: Ein Zahlenwert für den Zustand, der die Abschnitte beeinflusst: 0 = aus, sonst an (mit oder ohne Farbton, jede Farbe einzeln) */
+    /** Pure: a numeric value for the state that affects the sections: 0 = off, otherwise on (with or without tint, each color separately) */
     static long key(boolean enabled, int tint) {
         if (!enabled) return 0L;
         return 1L | ((tint >= 0 ? (long) (tint & 0xFFFFFF) + 1L : 0L) << 1);
     }
 
-    /** Rein: Der Zahlenwert mit der undurchsichtigen Fassung: Gilt die durchsichtige, zählt nur sie (sie gewinnt); sonst ist die undurchsichtige ein eigener Zustand */
+    /** Pure: the numeric value with the opaque version: if the see-through one applies, only it counts (it wins); otherwise the opaque one is a state of its own */
     static long key(boolean enabled, int tint, boolean opaque) {
         if (enabled) return key(true, tint);
         return opaque ? 1L << 40 : 0L;
     }
 
     /**
-     * Merkt, was zuletzt umgesetzt wurde, und sagt, wann die Abschnitte neu zu bauen sind: Der Zustand muss sich von dem unterscheiden, womit zuletzt gebaut wurde, und
-     * {@link #SETTLE_TICKS} Ticks lang gleich geblieben sein.
+     * Remembers what was applied last and says when the sections have to be rebuilt: the state has to differ from the one they were last built with, and
+     * have stayed the same for {@link #SETTLE_TICKS} ticks.
      */
     static final class Watch {
         long applied = 0L;
         private long seen = 0L;
         private int stable = 0;
 
-        /** In einer neuen Welt: Die ersten Abschnitte entstehen mit dem Zustand von jetzt, es gibt nichts neu zu bauen - erst ein Wechsel danach löst es aus */
+        /** In a new world: the first sections are created with the current state, there is nothing to rebuild - only a change after that triggers it */
         void reset(long now) {
             applied = now;
             seen = now;
             stable = SETTLE_TICKS;
         }
 
-        /** @return true, wenn jetzt neu zu bauen ist (einmal je Wechsel) */
+        /** @return true if a rebuild is due now (once per change) */
         boolean tick(long now) {
             if (now != seen) {
-                // Der Tick, in dem der neue Zustand zum ersten Mal da ist, zählt als erster gleicher Tick
+                // The tick in which the new state is there for the first time counts as the first equal tick
                 seen = now;
                 stable = 1;
             } else if (stable < Integer.MAX_VALUE) {
@@ -273,12 +273,12 @@ public final class LavaFishing {
     }
 
     /**
-     * Rein: Die Abschnitte, die neu gebaut werden sollen - ein Quadrat um den Spieler, so breit wie die Sichtweite (mit einem Abschnitt Rand), in Abschnittskoordinaten
-     * ({@code Position >> 4}). Gibt {@code {minX, minZ, maxX, maxZ}} zurück, beide Ecken eingeschlossen.
+     * Pure: the sections that are to be rebuilt - a square around the player, as wide as the view distance (with one section of margin), in section coordinates
+     * ({@code Position >> 4}). Returns {@code {minX, minZ, maxX, maxZ}}, both corners included.
      *
-     * @param playerX    Block-X des Spielers
-     * @param playerZ    Block-Z des Spielers
-     * @param renderDist die Sichtweite in Abschnitten (Chunks)
+     * @param playerX    block X of the player
+     * @param playerZ    block Z of the player
+     * @param renderDist the view distance in sections (chunks)
      */
     static int[] area(int playerX, int playerZ, int renderDist) {
         int radius = Math.max(0, renderDist) + 1;
@@ -296,7 +296,7 @@ public final class LavaFishing {
         opaqueActive = opaque;
         long key = key(c.lavaToWater, tint, opaque);
         if (client.level != lastLevel) {
-            // Eine andere Welt (oder keine): ihre Abschnitte entstehen mit dem Zustand von jetzt
+            // A different world (or none): its sections are created with the current state
             lastLevel = client.level;
             WATCH.reset(key);
         } else if (WATCH.tick(key)) {
@@ -304,7 +304,7 @@ public final class LavaFishing {
         }
     }
 
-    /** Alle Abschnitte in Sichtweite neu bauen lassen; ohne Welt oder Spieler gibt es nichts neu zu bauen (die nächste Welt entsteht schon mit dem Zustand) */
+    /** Have all sections within view distance rebuilt; without world or player there is nothing to rebuild (the next world is already created with the state) */
     private static void rebuild(Minecraft client) {
         ClientLevel level = client.level;
         if (level == null || client.player == null) return;

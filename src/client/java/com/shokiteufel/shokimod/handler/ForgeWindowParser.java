@@ -6,28 +6,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Das Fenster "The Forge" lesen - ohne Minecraft-Klassen, damit es sich mit Beispielzeilen prüfen lässt.
+ * Read the window "The Forge" - without Minecraft classes, so that it can be tested with sample lines.
  *
- * Herkunft der Idee: SkyOcean (meowdding/SkyOcean, Forge Reminder, Quelltext unter MIT) und die Bibliothek SkyblockAPI (SkyblockAPI/SkyblockAPI, MIT, {@code ForgeAPI}), auf der
- * sie aufbaut. Von dort stammen die Regeln: Das Fenster heißt "The Forge"; die sieben Plätze liegen auf den Plätzen 10 bis 16 des Fensters (Platz 1 = 10, Platz 7 = 16:
- * die erste Reihe im Inneren, ohne Rand); ein belegter Platz trägt den Gegenstand, der gerade geschmiedet wird (mit SkyBlock-Kennung), und in seiner Beschreibung steht
- * die Zeile "Time Remaining: 2h 20m 24s". Ohne Gegenstand ist der Platz leer oder gesperrt. Die Umsetzung ist eigene Arbeit: Java, ohne Bibliothek, und wir speichern wie
- * dort das Ende (jetzt + Restzeit), nicht die Restzeit.
+ * Origin of the idea: SkyOcean (meowdding/SkyOcean, Forge Reminder, source under MIT) and the library SkyblockAPI (SkyblockAPI/SkyblockAPI, MIT, {@code ForgeAPI}), on which
+ * it is built. The rules come from there: the window is called "The Forge"; the seven slots are in slots 10 to 16 of the window (slot 1 = 10, slot 7 = 16:
+ * the first row inside, without the border); an occupied slot holds the item that is currently being forged (with SkyBlock ID), and its description contains
+ * the line "Time Remaining: 2h 20m 24s". Without an item the slot is empty or locked. The implementation is our own work: Java, without a library, and as
+ * there we store the end (now + remaining time), not the remaining time.
  *
- * Die Zeit im Fenster steht auf die Sekunde. Der Tab ({@link ForgeTab}) rundet auf die Einheit auf, ab zwei Stunden sogar auf volle Stunden ab, und ihre Anzeige springt
- * beim Farmen minutenweise - das Fenster ist die genaue Quelle. Ein Mitschnitt des Users vom 09.11. nennt "Time Remaining: 2h 20m 24s" für ein Stück, das der Tab mit "2h" zeigte.
+ * The time in the window is to the second. The tab ({@link ForgeTab}) rounds up to the unit, from two hours on even down to full hours, and its display jumps
+ * minute by minute while farming - the window is the exact source. A recording by the user from 09.11. shows "Time Remaining: 2h 20m 24s" for an item that the tab showed as "2h".
  *
- * Belegt ist nur das "Time Remaining:" eines laufenden Platzes (SkyblockAPI und der Mitschnitt). Wie ein FERTIGER Platz beschrieben wird, ist es nicht: SkyblockAPI findet bei
- * ihm keine Zeit und vergisst den Platz. Hier gilt ein Platz mit Gegenstand und einer Zeile mit "collect" oder "ready" als fertig; alles andere ist UNKNOWN und wird nicht
- * angefasst, sondern einmal ins Log geschrieben ({@link ForgeWindow}).
+ * Only the "Time Remaining:" of a running slot is confirmed (SkyblockAPI and the recording). How a FINISHED slot is described is not: SkyblockAPI finds no
+ * time for it and forgets the slot. Here a slot with an item and a line with "collect" or "ready" counts as finished; everything else is UNKNOWN and is not
+ * touched, but written to the log once ({@link ForgeWindow}).
  */
 final class ForgeWindowParser {
 
     static final String TITLE = "The Forge";
-    /** Platz 1 liegt auf Platz 10 des Fensters, Platz 7 auf 16 */
+    /** Slot 1 is in slot 10 of the window, slot 7 in 16 */
     static final int FIRST_CONTAINER_SLOT = 10;
     static final int LAST_CONTAINER_SLOT = 16;
-    /** Ein Fenster, in dem weniger Plätze belegt sind, ist noch nicht gefüllt: Der Server liefert die Plätze kurz nach dem Öffnen. Das Fenster hat Rand und Knöpfe, auch bei leerer Forge */
+    /** A window in which fewer slots are occupied is not filled yet: the server delivers the slots shortly after opening. The window has a border and buttons, even with an empty forge */
     static final int POPULATED_AT_LEAST = 10;
 
     private static final Pattern TIME_REMAINING = Pattern.compile("^Time Remaining:\\s*(.+)$", Pattern.CASE_INSENSITIVE);
@@ -39,44 +39,44 @@ final class ForgeWindowParser {
     private ForgeWindowParser() {
     }
 
-    /** Was ein Platz im Fenster ist. UNKNOWN: Gegenstand da, aber weder eine Zeit noch ein Hinweis zum Abholen */
+    /** What a slot in the window is. UNKNOWN: item present, but neither a time nor a hint to collect */
     enum Kind { RUNNING, READY, NONE, UNKNOWN }
 
     /**
-     * Ein gelesener Platz.
+     * A slot that was read.
      *
-     * @param number      1 bis 7
-     * @param item        der Name des Gegenstands, leer bei NONE
-     * @param remainingMs die Restzeit auf die Sekunde, nur bei RUNNING
-     * @param raw         die Zeilen der Beschreibung, durch " | " getrennt - fürs Log, wenn sie unverstanden bleiben
+     * @param number      1 to 7
+     * @param item        the name of the item, empty for NONE
+     * @param remainingMs the remaining time to the second, only for RUNNING
+     * @param raw         the lines of the description, separated by " | " - for the log if they are not understood
      */
     record Entry(int number, Kind kind, String item, long remainingMs, String raw) {
     }
 
-    /** Ist das das Fenster der Forge? Der Titel ohne Farbcodes, ohne Beachtung der Groß- und Kleinschreibung */
+    /** Is this the forge window? The title without color codes, ignoring upper and lower case */
     static boolean isForgeTitle(String title) {
         return title != null && TITLE.equalsIgnoreCase(COLOUR_CODE.matcher(title).replaceAll("").trim());
     }
 
-    /** Der Platz der Forge (1 bis 7) zu einem Platz des Fensters; 0, wenn er nicht dazugehört */
+    /** The forge slot (1 to 7) for a slot of the window; 0 if it does not belong to it */
     static int numberOf(int containerIndex) {
         if (containerIndex < FIRST_CONTAINER_SLOT || containerIndex > LAST_CONTAINER_SLOT) return 0;
         return containerIndex - FIRST_CONTAINER_SLOT + 1;
     }
 
-    /** Ist das Fenster gefüllt, so dass ein leerer Platz wirklich leer ist? Zählt die belegten Plätze der Forge selbst, ohne den Rucksack */
+    /** Is the window filled, so that an empty slot is really empty? Counts the occupied slots of the forge itself, without the backpack */
     static boolean populated(int filledSlots) {
         return filledSlots >= POPULATED_AT_LEAST;
     }
 
     /**
-     * Einen Platz des Fensters lesen.
+     * Read one slot of the window.
      *
-     * @param containerIndex   der Platz im Fenster (nicht im Rucksack)
-     * @param hasSkyBlockId    ob der Gegenstand eine SkyBlock-Kennung hat - Rand, Knöpfe und leere Plätze haben keine
-     * @param name             der Name des Gegenstands ohne Farbcodes
-     * @param lore             die Zeilen seiner Beschreibung ohne Farbcodes
-     * @return der Platz, oder null, wenn der Platz des Fensters nicht zur Forge gehört
+     * @param containerIndex   the slot in the window (not in the backpack)
+     * @param hasSkyBlockId    whether the item has a SkyBlock ID - border, buttons and empty slots have none
+     * @param name             the name of the item without color codes
+     * @param lore             the lines of its description without color codes
+     * @return the slot, or null if the window slot does not belong to the forge
      */
     static Entry read(int containerIndex, boolean hasSkyBlockId, String name, List<String> lore) {
         int number = numberOf(containerIndex);
@@ -103,15 +103,15 @@ final class ForgeWindowParser {
                 }
             }
         }
-        // Eine Zeit gibt es nur, solange das Stück läuft; "Time Remaining: 0s" ist schon fertig
+        // There is only a time while the item is running; "Time Remaining: 0s" is already finished
         if (timeLine && remaining > 0L) return new Entry(number, Kind.RUNNING, item, remaining, raw.toString());
         if (timeLine || collect) return new Entry(number, Kind.READY, item, 0L, raw.toString());
         return new Entry(number, Kind.UNKNOWN, item, 0L, raw.toString());
     }
 
     /**
-     * Der Name eines Gegenstands in einer Form, die zwischen Fenster und Tab-Liste gleich ist: klein, ohne Farbcodes, ohne eine Anzahl davor ("2x ") oder dahinter
-     * (" x2") und ohne Zeichen, die keine Buchstaben oder Ziffern sind.
+     * The name of an item in a form that is the same between window and tab list: lowercase, without color codes, without a quantity before it ("2x ") or after it
+     * (" x2") and without characters that are not letters or digits.
      */
     static String normal(String name) {
         if (name == null) return "";
@@ -121,7 +121,7 @@ final class ForgeWindowParser {
         return text.replaceAll("[^a-z0-9]", "");
     }
 
-    /** Ist es derselbe Gegenstand - nach {@link #normal}? Nur Gleichheit: ein Name, der nur ENTHALTEN ist, ist ein anderer ("Refined Diamond" und "Refined Diamond Block") */
+    /** Is it the same item - according to {@link #normal}? Only equality: a name that is only CONTAINED is a different one ("Refined Diamond" and "Refined Diamond Block") */
     static boolean sameItem(String a, String b) {
         String x = normal(a);
         return !x.isEmpty() && x.equals(normal(b));

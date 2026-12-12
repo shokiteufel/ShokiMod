@@ -9,30 +9,30 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Die Zahlen hinter den Kill-Zeiten: persönlicher Rang und Bestzeit, der Durchschnitt der Sitzung und die Schreibweise. Keine
- * Minecraft-Typen.
+ * The numbers behind the kill times: personal rank and best time, the average of the session and the notation. No
+ * Minecraft types.
  *
- * <p>Die Zeiten eines Bosses (Name und Stufe) liegen aufsteigend in einer Liste, die schnellste zuerst; so ist der Rang die Stelle, an
- * der die neue Zeit einsortiert wird. Gleiche Zeit gleicher Rang: Wer eine bestehende Bestzeit nur einholt, hat keinen neuen Rekord.
+ * <p>The times of a boss (name and tier) are kept in ascending order in a list, the fastest first; so the rank is the position at
+ * which the new time is inserted. Same time, same rank: whoever only ties an existing best time has no new record.
  */
 public final class SlayerKillStats {
 
-    /** So viele Zeiten je Boss bleiben gespeichert; die langsamsten fallen weg */
+    /** This many times per boss stay saved; the slowest are dropped */
     public static final int KEEP = 500;
-    /** Was schneller ist, kann kein Kampf sein (falsch erkannter Beginn): nicht zählen */
+    /** Anything faster cannot be a fight (wrongly detected start): do not count */
     public static final long MIN_MILLIS = 500L;
-    /** Was länger ist, ist kein Kampf, sondern ein verlorener Beginn: nicht zählen */
+    /** Anything longer is not a fight but a lost start: do not count */
     public static final long MAX_MILLIS = 30L * 60_000L;
 
     public static final String BEST_TEXT = "!!NEW PERSONAL BEST!!";
 
     /**
-     * Wo die neue Zeit steht.
+     * Where the new time stands.
      *
-     * @param rank     Platz unter allen Zeiten dieses Bosses (1 = die schnellste)
-     * @param total    wie viele Zeiten es jetzt gibt, die neue eingerechnet
-     * @param best     ob es ein neuer Rekord ist (schneller als jede bisherige; die allererste Zeit ist keiner)
-     * @param previous die bisherige Bestzeit in ms, oder -1
+     * @param rank     place among all times of this boss (1 = the fastest)
+     * @param total    how many times there are now, including the new one
+     * @param best     whether it is a new record (faster than any previous one; the very first time is not one)
+     * @param previous the previous best time in ms, or -1
      */
     public record Standing(int rank, int total, boolean best, long previous) {
     }
@@ -40,15 +40,15 @@ public final class SlayerKillStats {
     private SlayerKillStats() {
     }
 
-    /** Ist die Zeit eine glaubwürdige Kampfzeit? */
+    /** Is the time a plausible fight time? */
     public static boolean plausible(long millis) {
         return millis >= MIN_MILLIS && millis <= MAX_MILLIS;
     }
 
     /**
-     * Sortiert die Zeit in die Liste ein und sagt, wo sie steht. Die Liste bleibt aufsteigend und höchstens {@link #KEEP} lang.
+     * Inserts the time into the list and says where it stands. The list stays in ascending order and at most {@link #KEEP} long.
      *
-     * @param times die Zeiten dieses Bosses (veränderbar, aufsteigend; null ist erlaubt und wird nicht gespeichert)
+     * @param times the times of this boss (mutable, ascending; null is allowed and is not saved)
      */
     public static Standing record(List<Long> times, long millis) {
         if (times == null) {
@@ -61,7 +61,7 @@ public final class SlayerKillStats {
                 rank++;
             }
         }
-        // Einsortieren hinter den gleich schnellen
+        // Insert behind the equally fast ones
         int at = 0;
         while (at < times.size() && times.get(at) <= millis) {
             at++;
@@ -75,7 +75,7 @@ public final class SlayerKillStats {
         return new Standing(rank, total, best, previous);
     }
 
-    /** Der Durchschnitt einer Sitzung - je Boss einer; beginnt neu, wenn die Lobby wechselt */
+    /** The average of a session - one per boss; starts over when the lobby changes */
     public static final class Session {
         private int count;
         private long sum;
@@ -86,10 +86,10 @@ public final class SlayerKillStats {
         }
 
         /**
-         * Eine Quest in die Sitzung aufnehmen - nur, wenn sie höchstens {@link SlayerKillStats#SESSION_MAX_MILLIS} (zwei Minuten) dauerte: eine längere ist "nicht
-         * gewertet" und verfälscht den Durchschnitt nicht.
+         * Add a quest to the session - only if it took at most {@link SlayerKillStats#SESSION_MAX_MILLIS} (two minutes): a longer one is "not
+         * counted" and does not distort the average.
          *
-         * @return ob die Quest gewertet wurde
+         * @return whether the quest was counted
          */
         public boolean addQuest(long millis) {
             if (!countsForSession(millis)) {
@@ -103,17 +103,17 @@ public final class SlayerKillStats {
             return count;
         }
 
-        /** Der Durchschnitt in ms, oder -1 ohne Zeiten */
+        /** The average in ms, or -1 without times */
         public long average() {
             return count == 0 ? -1L : Math.round((double) sum / count);
         }
     }
 
-    // ------------------------------------------------------------------ Schreibweise
+    // ------------------------------------------------------------------ Notation
 
     /**
-     * Eine Zeit in der Schreibweise des Users: "15,05Sec" unter einer Minute, darüber "1m 05,20Sec". Auf Hundertstel gerundet, das
-     * Dezimalzeichen folgt der Sprache (Komma im Deutschen).
+     * A time in the user's notation: "15,05Sec" under a minute, above that "1m 05,20Sec". Rounded to hundredths, the
+     * decimal separator follows the language (comma in German).
      */
     public static String format(long millis, Locale locale) {
         long cs = Math.round(Math.max(0L, millis) / 10.0);
@@ -134,7 +134,7 @@ public final class SlayerKillStats {
         return "Rank #" + standing.rank() + " of " + standing.total();
     }
 
-    /** Die ganze Zeile zur Bosszeit, ohne Farben (Log und Tests); die Farben setzt der Aufrufer aus denselben Teilen */
+    /** The whole line about the boss time, without colors (log and tests); the caller sets the colors from the same parts */
     public static String bossLine(long millis, Standing standing, Locale locale) {
         StringBuilder out = new StringBuilder("Boss Kill time: ").append(format(millis, locale));
         if (standing.best()) {
@@ -143,20 +143,20 @@ public final class SlayerKillStats {
         return out.append("  (").append(rankText(standing)).append(')').toString();
     }
 
-    // ------------------------------------------------------------------ Die schnellsten Zeiten (/shoki topslayer)
+    // ------------------------------------------------------------------ The fastest times (/shoki topslayer)
 
-    /** Die schnellsten Zeiten eines Bosses (mit Stufe), die schnellste zuerst */
+    /** The fastest times of a boss (with tier), the fastest first */
     public record Top(String key, List<Long> best) {
     }
 
-    /** Die Slayer in der Reihenfolge des Spiels; was hier nicht steht, kommt dahinter, alphabetisch */
+    /** The slayers in the order of the game; whatever is not listed here comes after them, alphabetically */
     private static final List<String> SLAYER_ORDER = List.of("Revenant Horror", "Tarantula Broodfather", "Sven Packmaster", "Voidgloom Seraph", "Inferno Demonlord",
             "Riftstalker Bloodfiend");
 
-    /** Wie viele Zeiten {@code /shoki topslayer} je Boss zeigt */
+    /** How many times {@code /shoki topslayer} shows per boss */
     public static final int TOP_COUNT = 3;
 
-    /** Die Stufe am Ende des Namens ("Tarantula Broodfather V" = 5), oder 0, wenn dort keine römische Zahl steht */
+    /** The tier at the end of the name ("Tarantula Broodfather V" = 5), or 0 if there is no Roman numeral there */
     static int tierOf(String key) {
         if (key == null) {
             return 0;
@@ -181,14 +181,14 @@ public final class SlayerKillStats {
         };
     }
 
-    /** Der Vampire-Slayer (Rift): Von ihm zeigt {@code /shoki topslayer} Stufe IV und V, von allen anderen nur die höchste Stufe */
+    /** The Vampire slayer (Rift): for it {@code /shoki topslayer} shows tier IV and V, for all others only the highest tier */
     static final String VAMPIRE = "Riftstalker Bloodfiend";
-    /** Ab dieser Stufe zeigt die Liste den Vampire-Slayer mit jeder Stufe (IV und V) */
+    /** From this tier on, the list shows the Vampire slayer with every tier (IV and V) */
     static final int VAMPIRE_FIRST_TIER = 4;
 
     /**
-     * Der Slayer ohne Stufe: "Sven Packmaster V" ist "Sven Packmaster". Ein Schlüssel ohne Stufe ("Atoned Horror") ist sein eigener Slayer und bleibt, wie er ist -
-     * die Mod kann nicht wissen, zu welchem anderen er gehört.
+     * The slayer without tier: "Sven Packmaster V" is "Sven Packmaster". A key without a tier ("Atoned Horror") is its own slayer and stays as it is -
+     * the mod cannot know which other one it belongs to.
      */
     static String slayerOf(String key) {
         if (key == null) {
@@ -202,11 +202,11 @@ public final class SlayerKillStats {
         return space > 0 ? name.substring(0, space).trim() : name;
     }
 
-    /** Steht dieser Boss in der Liste, wenn die höchste Stufe seines Slayers {@code highest} ist? */
+    /** Is this boss in the list if the highest tier of its slayer is {@code highest}? */
     private static boolean shown(String key, int highest) {
         int tier = tierOf(key);
         if (VAMPIRE.equals(slayerOf(key))) {
-            // IV und V; hat der Vampire-Slayer noch keine Stufe IV, steht seine höchste da
+            // IV and V; if the Vampire slayer has no tier IV yet, its highest one is shown
             return tier >= Math.min(VAMPIRE_FIRST_TIER, highest);
         }
         return tier == highest;
@@ -222,13 +222,13 @@ public final class SlayerKillStats {
     }
 
     /**
-     * Die {@code count} schnellsten Zeiten je Slayer, und zwar nur von der höchsten Stufe, zu der es Zeiten gibt (seit 2.6.9; vorher stand jede Stufe da): Hat man
-     * bei Sven Packmaster Stufe V geschafft, steht dort nur V, nicht mehr IV; gibt es erst IV, steht IV. Ausnahme der Vampire-Slayer (Riftstalker Bloodfiend, Rift):
-     * Von ihm stehen Stufe IV und V. Sortiert: die Slayer in der Reihenfolge des Spiels (Revenant, Tarantula, Sven, Voidgloom, Inferno, Riftstalker), dann nach
-     * Stufe aufsteigend. Die Zeiten verschiedener Stufen werden nicht vermischt - eine Stufe 3 und eine Stufe 5 lassen sich nicht vergleichen; die niedrigeren
-     * bleiben gespeichert und stehen wieder da, wenn die höhere Stufe zurückgesetzt wird. Ein Boss ohne Zeiten steht nicht darin.
+     * The {@code count} fastest times per slayer, and only of the highest tier for which there are times (since 2.6.9; before that every tier was shown): if you
+     * have done tier V of Sven Packmaster, only V is shown there, no longer IV; if there is only IV so far, IV is shown. The exception is the Vampire slayer (Riftstalker Bloodfiend, Rift):
+     * tier IV and V are shown for it. Sorted: the slayers in the order of the game (Revenant, Tarantula, Sven, Voidgloom, Inferno, Riftstalker), then by
+     * tier in ascending order. The times of different tiers are not mixed - a tier 3 and a tier 5 cannot be compared; the lower ones
+     * stay saved and are shown again when the higher tier is reset. A boss without times is not included.
      *
-     * @param records die gespeicherten Zeiten je Boss (aufsteigend); null ist erlaubt
+     * @param records the saved times per boss (ascending); null is allowed
      */
     public static List<Top> top(Map<String, List<Long>> records, int count) {
         List<Top> out = new ArrayList<>();
@@ -251,7 +251,7 @@ public final class SlayerKillStats {
             java.util.Collections.sort(sorted);
             out.add(new Top(entry.getKey(), List.copyOf(sorted.subList(0, Math.min(count, sorted.size())))));
         }
-        // Je Slayer nur die höchste Stufe (beim Vampire IV und V): die Zeiten der niedrigeren bleiben gespeichert, stehen nur nicht in der Liste
+        // Only the highest tier per slayer (IV and V for the Vampire): the times of the lower ones stay saved, they are just not in the list
         Map<String, Integer> highest = new HashMap<>();
         for (Top top : out) {
             highest.merge(slayerOf(top.key()), tierOf(top.key()), Math::max);
@@ -261,7 +261,7 @@ public final class SlayerKillStats {
         return out;
     }
 
-    /** Eine Zeile zu einem Boss, ohne Farben: "Revenant Horror V: #1 1,03Sec  #2 1,10Sec  #3 1,12Sec" */
+    /** One line about a boss, without colors: "Revenant Horror V: #1 1,03Sec  #2 1,10Sec  #3 1,12Sec" */
     public static String topLine(Top top, Locale locale) {
         StringBuilder out = new StringBuilder(top.key()).append(':');
         for (int i = 0; i < top.best().size(); i++) {
@@ -270,27 +270,27 @@ public final class SlayerKillStats {
         return out.toString();
     }
 
-    /** Die Zeile zur Questzeit mit dem Durchschnitt der Sitzung dahinter, ohne Farben */
+    /** The line about the quest time with the average of the session behind it, without colors */
     public static String questLine(long millis, long average, Locale locale) {
         return questLine(millis, average, true, locale);
     }
 
-    /** Eine Quest, die länger als zwei Minuten dauert, geht nicht in den Durchschnitt der Sitzung ein: Sie ist "nicht gewertet" (Wunsch des Users, 27.11.) */
+    /** A quest that takes longer than two minutes does not go into the average of the session: it is "not counted" (user's request, 27 Nov) */
     public static final long SESSION_MAX_MILLIS = 2L * 60_000L;
 
-    /** Wertet die Sitzung diese Quest? Höchstens zwei Minuten zählen; genau zwei Minuten noch */
+    /** Does the session count this quest? At most two minutes count; exactly two minutes still does */
     public static boolean countsForSession(long questMillis) {
         return questMillis <= SESSION_MAX_MILLIS;
     }
 
-    /** Der Zusatz hinter einer Questzeit, die nicht in den Durchschnitt eingeht */
+    /** The addition behind a quest time that does not go into the average */
     public static final String NOT_COUNTED_TEXT = "not counted - over 2 min";
 
     /**
-     * Die Zeile zur Questzeit ohne Farben.
+     * The line about the quest time without colors.
      *
-     * @param average der Durchschnitt der Sitzung (ohne diese Quest, wenn sie nicht gewertet wird), oder -1, wenn es noch keinen gibt
-     * @param counted ob die Quest in den Durchschnitt einging; sonst steht "(not counted - over 2 min)" dabei
+     * @param average the average of the session (without this quest if it is not counted), or -1 if there is none yet
+     * @param counted whether the quest went into the average; otherwise "(not counted - over 2 min)" is added
      */
     public static String questLine(long millis, long average, boolean counted, Locale locale) {
         StringBuilder out = new StringBuilder("Quest Kill time: ").append(format(millis, locale));

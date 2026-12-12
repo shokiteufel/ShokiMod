@@ -48,89 +48,89 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sack overview (Inventory > Sack overview, seit 2.9.15): Im Tooltip von "Sell Sacks Now" im Basar stehen unter Hypixels zehn besten Posten alle weiteren ("Other items"), je zehn
- * auf einer Seite, mit Pfeiltasten zu blättern und zwischen Insta Sell und Sell Order umzustellen.
+ * Sack overview (Inventory > Sack overview, since 2.9.15): in the tooltip of "Sell Sacks Now" in the Bazaar, all further entries ("Other items") are listed below Hypixel's ten best ones, ten
+ * per page, to be paged through with arrow keys and switched between Insta Sell and Sell Order.
  *
- * <p>Wunsch des Users (4.12., Bild des Tooltips: zehn Zeilen und "5,499,365x Other items for 5,178,250,806 coins"): "alle Items von Other anzeigen, so dass man 10 pro Seite hat und mit
- * Pfeiltasten auf Seite 2 geht, um die nächsten Items im Wert anzuzeigen, und auch von Insta Sell auf Sell Order stellen". Hypixels Tooltip nennt für "Other items" nur die Summe; die
- * Einzelposten gibt es nirgends außer in den Fenstern der Säcke selbst.
+ * <p>The user's wish (4.12., picture of the tooltip: ten lines and "5,499,365x Other items for 5,178,250,806 coins"): "show all items from Other, so that there are 10 per page and you go
+ * to page 2 with arrow keys to show the next items by value, and also switch from Insta Sell to Sell Order". For "Other items" Hypixel's tooltip only gives the sum; the
+ * individual entries are not available anywhere except in the windows of the sacks themselves.
  *
- * <p><b>Woher die Posten kommen:</b> aus den Säcken, die du geöffnet hast. Sack value liest jedes Sack-Fenster ({@link SackValue}); mit dieser Funktion merkt sich die Mod den Inhalt
- * je Sack (und je Seite eines Sacks) in {@code config/shokimod/sack-cache.json}, je Profil. Skysoft macht es genauso ({@code SkyBlockSackContents}: gelesen werden die Fenster, deren Titel
- * auf "Sack" endet, außer "Sack of Sacks"); in "Used Software" von Skysoft steht nichts, was Sack-Inhalte liefert (nur Daten-Repositories und Bibliotheken). Die Liste ist also so
- * vollständig wie die Säcke, die du geöffnet hast, und so aktuell wie das letzte Öffnen; der Tooltip sagt, wie viele Säcke gelesen sind.
+ * <p><b>Where the entries come from:</b> from the sacks you have opened. Sack value reads every sack window ({@link SackValue}); with this feature the mod remembers the contents
+ * per sack (and per page of a sack) in {@code config/shokimod/sack-cache.json}, per profile. Skysoft does it the same way ({@code SkyBlockSackContents}: the windows read are those whose title
+ * ends in "Sack", except "Sack of Sacks"); Skysoft's "Used Software" lists nothing that provides sack contents (only data repositories and libraries). So the list is as
+ * complete as the sacks you have opened, and as current as the last opening; the tooltip says how many sacks have been read.
  *
- * <p><b>Was die Liste zeigt:</b> alle Posten mit Preis, nach Wert sortiert (die Preise wie bei Sack value: {@link ShopPrices}, Edelsteine aus dem Fine-Preis). Die ersten zehn sind die, die
- * Hypixel selbst oben nennt; ab dem elften läuft die Liste in Hypixels Format weiter ("N x Name for W coins", gleiche Einrückung), direkt vor Hypixels Zeile "Other items" - so wie
- * der User es wollte: "so als würde die erste Liste einfach weitergeführt". Darunter stehen die Seite, die Tasten, "Total: Insta Sell" und "Total: Sell Order" (alle gemerkten
- * Säcke zusammen, in beiden Preisarten) und wie viele Säcke gelesen sind.
+ * <p><b>What the list shows:</b> all entries with a price, sorted by value (the prices as in Sack value: {@link ShopPrices}, gemstones from the Fine price). The first ten are the ones that
+ * Hypixel itself names at the top; from the eleventh on the list continues in Hypixel's format ("N x Name for W coins", same indentation), directly before Hypixel's "Other items" line - the way
+ * the user wanted it: "as if the first list were simply continued". Below are the page, the keys, "Total: Insta Sell" and "Total: Sell Order" (all remembered
+ * sacks together, in both price modes) and how many sacks have been read.
  *
- * <p><b>Welche Säcke fehlen (seit 2.9.17, Frage des Users: "welche Sack-Inventare fehlen? vielleicht rot markiert?"):</b> Im Menü "Sack of Sacks" ({@code /sacks}) liegt ein Knopf je Sack,
- * den es für dich gibt (Name endet auf " Sack"; so erkennen es auch SkyHanni, {@code ItemUtils.isSack}, und Skysoft, {@code SACK_OF_SACKS_MENU}). Die Mod merkt sich die Namen je Profil;
- * was dort steht, aber noch nie als Fenster gelesen wurde, fehlt: Es wird im Menü rot hinterlegt ({@link #onSlot}) und im Tooltip mit Namen genannt. Ob das stimmt, hängt daran, dass der Name
- * des Knopfes dem Titel des Sack-Fensters entspricht. Gäbe es dazu nichts Besseres, müsste man jeden Sack öffnen. Seit 2.9.20 gibt es den Weg über die Mod SkyBlockPv: Im Fenster "Sacks"
- * von {@code /pv} stehen alle Säcke auf einmal, und {@link PvSacks} liest sie von dort (Reflexion, ohne Verweis auf die Mod). Der Scan zählt als ein Sack mit dem Namen {@link #PV_KEY};
- * je Gegenstand gilt der neuere Stand, der Scan oder ein danach geöffneter Sack ({@link #mergeSources}).
+ * <p><b>Which sacks are missing (since 2.9.17, the user's question: "which sack inventories are missing? maybe marked red?"):</b> the "Sack of Sacks" menu ({@code /sacks}) holds one button for each sack
+ * that exists for you (name ends in " Sack"; SkyHanni, {@code ItemUtils.isSack}, and Skysoft, {@code SACK_OF_SACKS_MENU}, recognise it that way too). The mod remembers the names per profile;
+ * whatever is listed there but has never been read as a window is missing: it is highlighted red in the menu ({@link #onSlot}) and named in the tooltip. Whether that is right depends on the name
+ * of the button matching the title of the sack window. Unless there were something better, you would have to open every sack. Since 2.9.20 there is the way through the mod SkyBlockPv: the "Sacks" window
+ * of {@code /pv} shows all sacks at once, and {@link PvSacks} reads them from there (reflection, without a reference to the mod). The scan counts as a sack with the name {@link #PV_KEY};
+ * for each item the newer state applies, the scan or a sack opened afterwards ({@link #mergeSources}).
  *
- * <p><b>Eine Liste (seit 2.9.20, Wunsch des Users: "die Base-Top-Items sollen genau so zur Liste gehören wie die unteren"):</b> Hypixels eigene zehn Posten im Tooltip werden gelesen
- * ({@link #parseItemLine}), mit den Posten aus den Säcken zusammengeführt und aus dem Tooltip genommen; die ganze Liste steht, nach Wert sortiert, in Seiten zu zehn Zeilen im Format von
- * Hypixels Liste. Auf Seite 1 stehen also (fast) dieselben zehn wie vorher, und die Pfeiltasten blättern durch alle. Die Rangfolge ist die der Mod - sie kann von Hypixels um eine Stelle abweichen. Eigene Funktion, keine der
- * 26.3-Umstellung ({@link FeatureGate#sackOverview()}), von Haus aus aus.
+ * <p><b>One list (since 2.9.20, the user's wish: "the base top items should belong to the list just like the lower ones"):</b> Hypixel's own ten entries in the tooltip are read
+ * ({@link #parseItemLine}), merged with the entries from the sacks and removed from the tooltip; the whole list is shown, sorted by value, in pages of ten lines in the format of
+ * Hypixel's list. So page 1 shows (almost) the same ten as before, and the arrow keys page through all of them. The ranking is the mod's - it may differ from Hypixel's by one place. A feature of its own, not one of the
+ * 26.3 transition ({@link FeatureGate#sackOverview()}), off by default.
  */
 public final class SackOverview {
 
-    /** So viele Posten stehen von Haus aus auf einer Seite (einstellbar von {@link #MIN_PAGE_SIZE} bis {@link #MAX_PAGE_SIZE}) */
+    /** This many entries are on one page by default (adjustable from {@link #MIN_PAGE_SIZE} to {@link #MAX_PAGE_SIZE}) */
     static final int PAGE_SIZE = 10;
     static final int MIN_PAGE_SIZE = 5;
     static final int MAX_PAGE_SIZE = 20;
-    /** So lange gilt eine gerechnete Rangfolge, bevor sie neu gerechnet wird (die Preise ändern sich nicht im Sekundentakt) */
+    /** A computed ranking is valid this long before it is computed again (the prices do not change every second) */
     private static final long RANK_MILLIS = 3_000L;
-    /** So selten wird der Cache höchstens geschrieben */
+    /** The cache is written at most this often */
     private static final long SAVE_MILLIS = 5_000L;
     private static final String UNKNOWN_PROFILE = "unknown";
-    /** Der Name, unter dem der Scan von /pv im Cache steht (wie ein Sack); kein echter Fenstertitel */
+    /** The name under which the scan of /pv is stored in the cache (like a sack); not a real window title */
     static final String PV_KEY = "PV scan";
-    /** Quellen eines Postens: ein Sack-Fenster, der Scan von /pv, Hypixels eigene Zeile im Tooltip */
+    /** Sources of an entry: a sack window, the scan of /pv, Hypixel's own line in the tooltip */
     static final int WINDOW = 0;
     static final int SCAN = 1;
     static final int HYPIXEL = 2;
-    /** Stufenwörter vor dem Namen eines Sacks, die der Titel seines Fensters nicht trägt ("Large Mining Sack" öffnet "Mining Sack") */
+    /** Tier words before the name of a sack that the title of its window does not carry ("Large Mining Sack" opens "Mining Sack") */
     private static final Pattern TIER_WORDS = Pattern.compile("^(?:(?:small|medium|large) )+");
-    /** Eine Zeile mit einem Posten in Hypixels Tooltip: "20,040x Fine Aquamarine Gemstone for 751,504,319 coins" */
+    /** A line with an entry in Hypixel's tooltip: "20,040x Fine Aquamarine Gemstone for 751,504,319 coins" */
     private static final Pattern ITEM_LINE = Pattern.compile("^([\\d,]+)x (.+) for ([\\d,]+) coins$");
-    /** Edelsteine, die früher in Rough oder Flawed gemerkt wurden (bis 2.9.18): Sie werden beim nächsten Öffnen des Sacks in Fine neu gelesen und zählen bis dahin nicht */
+    /** Gemstones that used to be remembered as Rough or Flawed (up to 2.9.18): they are re-read as Fine the next time the sack is opened and do not count until then */
     private static final Pattern LEGACY_GEM = Pattern.compile("^(ROUGH|FLAWED)_[A-Z]+_GEM$");
-    /** Das Menü, aus dem man einen Sack wählt (SkyHanni prüft mit startsWith, Skysoft nimmt den Titel ganz) */
+    /** The menu from which you choose a sack (SkyHanni checks with startsWith, Skysoft takes the whole title) */
     private static final String MENU_TITLE = "Sack of Sacks";
-    /** So oft (in Ticks) wird das Menü neu gelesen */
+    /** This often (in ticks) the menu is re-read */
     private static final int MENU_TICKS = 5;
-    /** So viele fehlende Säcke nennt der Tooltip mit Namen, der Rest steht als Zahl */
+    /** The tooltip names this many missing sacks, the rest is given as a number */
     static final int MISSING_LINES = 6;
-    /** Rot, deckend, das Feld gleichmäßig gefüllt - wie die Markierungen der anderen Hilfen */
+    /** Red, opaque, the field filled evenly - like the markings of the other helpers */
     private static final int MISSING_FILL = 0xFFFF5555;
-    /** "(Page 1/2)" oder "(1/2)" am Ende eines Titels */
+    /** "(Page 1/2)" or "(1/2)" at the end of a title */
     private static final Pattern PAGE_SUFFIX = Pattern.compile("\\s*\\((?:Page\\s*)?\\d+/\\d+\\)\\s*$", Pattern.CASE_INSENSITIVE);
-    /** Die Zeile in Hypixels Tooltip: "5,499,365x Other items for 5,178,250,806 coins" */
+    /** The line in Hypixel's tooltip: "5,499,365x Other items for 5,178,250,806 coins" */
     private static final Pattern OTHER_LINE = Pattern.compile("^[\\d,]+x Other items for [\\d,]+ coins$");
 
-    /** Ein Posten in einem Sack: Name, Farbcode des Namens, Menge und die Kennungen, unter denen sein Preis gesucht wird */
+    /** An entry in a sack: name, colour code of the name, amount and the IDs under which its price is looked up */
     public record Entry(String name, String colour, long amount, List<String> ids, long fixedValue) {
-        /** Ein Posten ohne festen Wert (aus einem Sack gelesen) */
+        /** An entry without a fixed value (read from a sack) */
         public Entry(String name, String colour, long amount, List<String> ids) {
             this(name, colour, amount, ids, -1L);
         }
     }
 
-    /** Ein Posten mit Preis: der Wert des ganzen Postens */
+    /** An entry with a price: the value of the whole entry */
     public record Row(Entry entry, double unit, long value) {
     }
 
-    /** Die Datei: je Profil je Sack (je Seite) die Posten */
+    /** The file: the entries per profile per sack (per page) */
     static final class Store {
         Map<String, Map<String, List<Stored>>> profiles = new LinkedHashMap<>();
-        /** Je Profil die Namen der Säcke, die das Menü "Sack of Sacks" gezeigt hat */
+        /** Per profile, the names of the sacks that the "Sack of Sacks" menu has shown */
         Map<String, List<String>> owned = new LinkedHashMap<>();
-        /** Je Profil, wann der Scan von /pv zuletzt gesehen wurde (Millisekunden) */
+        /** Per profile, when the scan of /pv was last seen (milliseconds) */
         Map<String, Long> scanAt = new LinkedHashMap<>();
     }
 
@@ -139,7 +139,7 @@ public final class SackOverview {
         String colour;
         long amount;
         List<String> ids;
-        /** Wann der Posten gelesen wurde (Millisekunden); 0 bei Dateien vor 2.9.20 */
+        /** When the entry was read (milliseconds); 0 in files from before 2.9.20 */
         long at;
     }
 
@@ -149,7 +149,7 @@ public final class SackOverview {
     private static long savedAt = 0L;
 
     private static int page = 0;
-    /** Die ganze Liste in beiden Preisarten und die Summen; alle paar Sekunden neu gerechnet */
+    /** The whole list in both price modes and the sums; recomputed every few seconds */
     private static List<Row> listInsta = List.of();
     private static List<Row> listOrder = List.of();
     private static long totalInsta = 0L;
@@ -158,7 +158,7 @@ public final class SackOverview {
     private static int rankedKey = 0;
     private static String rankedProfile = "";
 
-    /** Die Plätze im Menü "Sack of Sacks", deren Sack noch nicht geöffnet wurde (rot) */
+    /** The slots in the "Sack of Sacks" menu whose sack has not been opened yet (red) */
     private static volatile Set<Integer> redSlots = Set.of();
     private static int menuTicks = 0;
     private static String lastMenuLog = "";
@@ -180,19 +180,19 @@ public final class SackOverview {
         return ModConfig.INSTANCE.inventory.sacks.sackOverview;
     }
 
-    // ------------------------------------------------------------------ rein
+    // ------------------------------------------------------------------ pure
 
-    /** Rein: Der Name eines Sacks (mit Seite), wie er im Cache steht - ohne Farbcodes und Leerraum am Rand */
+    /** Pure: the name of a sack (with page) as stored in the cache - without colour codes and surrounding whitespace */
     static String sackKey(String title) {
         return title == null ? "" : TextCodes.strip(title).trim();
     }
 
-    /** Rein: Der Titel ohne die Seite ("Fishing Sack (Page 1/2)" -> "Fishing Sack"), für die Zahl der gelesenen Säcke */
+    /** Pure: the title without the page ("Fishing Sack (Page 1/2)" -> "Fishing Sack"), for the number of sacks read */
     static String sackName(String title) {
         return PAGE_SUFFIX.matcher(sackKey(title)).replaceFirst("").trim();
     }
 
-    /** Rein: Wie viele verschiedene Säcke im Cache stehen (die Seiten eines Sacks zählen als einer) */
+    /** Pure: how many different sacks are in the cache (the pages of a sack count as one) */
     static int sacksRead(Map<String, List<Stored>> sacks) {
         java.util.Set<String> names = new java.util.HashSet<>();
         for (String key : sacks.keySet()) {
@@ -201,12 +201,12 @@ public final class SackOverview {
         return names.size();
     }
 
-    /** Rein: Ist das der Name des Knopfes "Sell Sacks Now" im Basar? */
+    /** Pure: is this the name of the "Sell Sacks Now" button in the Bazaar? */
     static boolean isSellSacks(String hoverName) {
         return hoverName != null && TextCodes.strip(hoverName).trim().equalsIgnoreCase("Sell Sacks Now");
     }
 
-    /** Rein: Die Posten aus den Stücken eines Sack-Fensters (Menge größer null) */
+    /** Pure: the entries from the items of a sack window (amount greater than zero) */
     static List<Entry> entriesOf(List<SackValue.Stack> stacks) {
         List<Entry> out = new ArrayList<>(stacks.size());
         for (SackValue.Stack stack : stacks) {
@@ -217,8 +217,8 @@ public final class SackOverview {
     }
 
     /**
-     * Rein: Wie {@link #entriesOf}, aber mit den leeren Posten (Menge 0). Ein leerer Posten sagt, dass der Sack diesen Gegenstand jetzt nicht mehr hat: ein älterer Scan von /pv, der noch eine
-     * Menge nennt, darf dann nicht mehr gelten (Meldung des Users 7.12., Bild: Red Gift 19.319x in der Liste, im Events Sack "Stored: 0/155.2k - Empty sack!").
+     * Pure: like {@link #entriesOf}, but with the empty entries (amount 0). An empty entry says that the sack no longer has this item now: an older scan of /pv that still names an
+     * amount must then no longer apply (the user's report 7.12., picture: Red Gift 19.319x in the list, in the Events Sack "Stored: 0/155.2k - Empty sack!").
      */
     static List<Entry> entriesWithEmpty(List<SackValue.Stack> stacks) {
         List<Entry> out = new ArrayList<>(stacks.size());
@@ -230,22 +230,22 @@ public final class SackOverview {
     }
 
     /**
-     * Rein: Alle Posten mit Preis, nach Wert sortiert, der größte zuerst (bei gleichem Wert nach dem Namen). Posten ohne Preis stehen nicht darin. {@code price} nennt den Preis je Stück
-     * zu den Kennungen eines Postens, oder null/0/negativ, wenn es keinen gibt.
+     * Pure: all entries with a price, sorted by value, the largest first (for equal value by name). Entries without a price are not included. {@code price} gives the price per piece
+     * for the IDs of an entry, or null/0/negative if there is none.
      */
     static List<Row> rank(List<Entry> entries, ToDoubleFunction<List<String>> price) {
         return rank(entries, price, true);
     }
 
     /**
-     * Rein: Wie oben; {@code useFixed} sagt, ob der feste Wert eines Postens ({@link Entry#fixedValue}: Hypixels eigener Wert aus dem Tooltip, im Sofortverkauf) vor dem eigenen Preis gilt.
-     * Ohne feste Werte sind beide gleich. In Sell Order ({@code useFixed} falsch) gilt der eigene Preis, und nur wenn es keinen gibt, der feste Wert.
+     * Pure: as above; {@code useFixed} says whether the fixed value of an entry ({@link Entry#fixedValue}: Hypixel's own value from the tooltip, for instant selling) takes precedence over our own price.
+     * Without fixed values both are the same. In Sell Order ({@code useFixed} false) our own price applies, and only if there is none, the fixed value.
      */
     static List<Row> rank(List<Entry> entries, ToDoubleFunction<List<String>> price, boolean useFixed) {
         return rankByAmount(entries, (ids, amount) -> price.applyAsDouble(ids), useFixed);
     }
 
-    /** Rein: Wie {@link #rank(List, ToDoubleFunction, boolean)}, der Preis je Stück darf von der Menge des Postens abhängen (Sofortverkauf durch die Aufträge) */
+    /** Pure: like {@link #rank(List, ToDoubleFunction, boolean)}, the price per piece may depend on the amount of the entry (instant selling through the orders) */
     static List<Row> rankByAmount(List<Entry> entries, ToDoubleBiFunction<List<String>, Long> price, boolean useFixed) {
         List<Row> rows = new ArrayList<>(entries.size());
         for (Entry entry : entries) {
@@ -263,23 +263,23 @@ public final class SackOverview {
         return rows;
     }
 
-    /** Rein: Die Zahl der Posten je Seite in den erlaubten Bereich bringen (5 bis 20) */
+    /** Pure: bring the number of entries per page into the allowed range (5 to 20) */
     static int clampPageSize(int size) {
         return Math.max(MIN_PAGE_SIZE, Math.min(MAX_PAGE_SIZE, size));
     }
 
-    /** Rein: Wie viele Seiten es bei {@code n} Posten gibt (mindestens eine), mit zehn je Seite */
+    /** Pure: how many pages there are for {@code n} entries (at least one), with ten per page */
     static int pageCount(int n) {
         return pageCount(n, PAGE_SIZE);
     }
 
-    /** Rein: Wie viele Seiten es bei {@code n} Posten und {@code size} je Seite gibt (mindestens eine) */
+    /** Pure: how many pages there are for {@code n} entries and {@code size} per page (at least one) */
     static int pageCount(int n, int size) {
         int s = clampPageSize(size);
         return Math.max(1, (Math.max(n, 0) + s - 1) / s);
     }
 
-    /** Rein: Die Seite in den Bereich bringen: 0 bis letzte (zehn je Seite) */
+    /** Pure: bring the page into range: 0 to last (ten per page) */
     static int clampPage(int page, int n) {
         return clampPage(page, n, PAGE_SIZE);
     }
@@ -288,12 +288,12 @@ public final class SackOverview {
         return Math.max(0, Math.min(page, pageCount(n, size) - 1));
     }
 
-    /** Rein: Die Posten einer Seite (null-basiert), zehn je Seite */
+    /** Pure: the entries of a page (zero-based), ten per page */
     static List<Row> slice(List<Row> rows, int page) {
         return slice(rows, page, PAGE_SIZE);
     }
 
-    /** Rein: Die Posten einer Seite (null-basiert) mit {@code size} Posten je Seite (5 bis 20) */
+    /** Pure: the entries of a page (zero-based) with {@code size} entries per page (5 to 20) */
     static List<Row> slice(List<Row> rows, int page, int size) {
         int s = clampPageSize(size);
         int from = clampPage(page, rows.size(), s) * s;
@@ -301,7 +301,7 @@ public final class SackOverview {
         return from >= to ? List.of() : rows.subList(from, to);
     }
 
-    /** Rein: Der Platz von Hypixels Zeile "N x Other items for ... coins" (davor kommen die Posten, dahinter der Fuß), oder -1, wenn der Tooltip sie nicht hat */
+    /** Pure: the position of Hypixel's line "N x Other items for ... coins" (the entries come before it, the footer after it), or -1 if the tooltip does not have it */
     static int otherLineIndex(List<String> plain) {
         for (int i = 0; i < plain.size(); i++) {
             if (OTHER_LINE.matcher(TextCodes.strip(plain.get(i)).trim()).matches()) return i;
@@ -309,7 +309,7 @@ public final class SackOverview {
         return -1;
     }
 
-    /** Rein: Die Leerzeichen am Anfang einer Zeile (ohne Farbcodes) - die Posten stehen genauso eingerückt wie Hypixels */
+    /** Pure: the spaces at the start of a line (without colour codes) - the entries are indented just like Hypixel's */
     static String indentOf(String line) {
         if (line == null) return "";
         String plain = TextCodes.strip(line);
@@ -318,12 +318,12 @@ public final class SackOverview {
         return plain.substring(0, n);
     }
 
-    /** Rein: Eine Menge mit Tausenderkomma */
+    /** Pure: an amount with thousands separator */
     static String amount(long amount) {
         return String.format(Locale.ROOT, "%,d", amount);
     }
 
-    /** Rein: Der Wert aller Posten zusammen */
+    /** Pure: the value of all entries together */
     static long total(List<Row> rows) {
         long sum = 0L;
         for (Row row : rows) sum += row.value();
@@ -331,11 +331,11 @@ public final class SackOverview {
     }
 
     /**
-     * Rein: Die Zeilen mit den Posten einer Seite, im Format von Hypixels eigener Liste ("2,021x Precursor Apparatus for 482,817,010 coins": Menge grün, Name in der Farbe des Postens,
-     * Wert in Gold mit allen Stellen), damit sie aussehen wie die Fortsetzung dieser Liste.
+     * Pure: the lines with the entries of a page, in the format of Hypixel's own list ("2,021x Precursor Apparatus for 482,817,010 coins": amount green, name in the colour of the entry,
+     * value in gold with all digits), so that they look like the continuation of that list.
      *
-     * @param pageRows die Posten dieser Seite
-     * @param indent   die Einrückung von Hypixels Zeilen
+     * @param pageRows the entries of this page
+     * @param indent   the indentation of Hypixel's lines
      */
     static List<String> rowLines(List<Row> pageRows, String indent) {
         List<String> out = new ArrayList<>(pageRows.size());
@@ -346,7 +346,7 @@ public final class SackOverview {
         return out;
     }
 
-    /** Rein: Der Name auf einem Knopf im Menü "Sack of Sacks", wenn es ein Sack ist (ohne Farbcodes, Name endet auf " Sack"), sonst null */
+    /** Pure: the name on a button in the "Sack of Sacks" menu if it is a sack (without colour codes, name ends in " Sack"), otherwise null */
     static String sackButtonName(String hoverName) {
         if (hoverName == null) return null;
         String name = TextCodes.strip(hoverName).trim();
@@ -354,18 +354,18 @@ public final class SackOverview {
         return name;
     }
 
-    /** Rein: Ist das der Titel des Menüs "Sack of Sacks"? */
+    /** Pure: is this the title of the "Sack of Sacks" menu? */
     static boolean isMenuTitle(String title) {
         return title != null && TextCodes.strip(title).trim().startsWith(MENU_TITLE);
     }
 
-    /** Rein: Ein Sackname zum Vergleichen: ohne Farbcodes, ohne Leerraum am Rand, kleingeschrieben */
+    /** Pure: a sack name for comparison: without colour codes, without surrounding whitespace, lower case */
     static String normalize(String name) {
         if (name == null) return "";
         return TIER_WORDS.matcher(TextCodes.strip(name).trim().toLowerCase(Locale.ROOT)).replaceFirst("");
     }
 
-    /** Rein: Die gemerkten Namen und die eben gesehenen zusammen, ohne Doppelte (ohne Rucksicht auf Groß und Klein), in der Reihenfolge des Erscheinens */
+    /** Pure: the remembered names and the ones just seen together, without duplicates (ignoring upper and lower case), in order of appearance */
     static List<String> mergeOwned(List<String> existing, List<String> seen) {
         List<String> out = new ArrayList<>();
         Set<String> keys = new HashSet<>();
@@ -382,7 +382,7 @@ public final class SackOverview {
         return out;
     }
 
-    /** Rein: Welche Säcke des Besitzes noch nicht gelesen sind; {@code readNames} sind die gelesenen, schon mit {@link #normalize} gebracht */
+    /** Pure: which of the owned sacks have not been read yet; {@code readNames} are the ones read, already passed through {@link #normalize} */
     static List<String> missingSacks(Collection<String> owned, Collection<String> readNames) {
         List<String> out = new ArrayList<>();
         if (owned == null) return out;
@@ -392,7 +392,7 @@ public final class SackOverview {
         return out;
     }
 
-    /** Rein: Die Zeilen zu den fehlenden Säcken: Überschrift mit der Zahl, die ersten Namen in Rot, der Rest als Zahl; keine fehlenden: eine grüne Zeile */
+    /** Pure: the lines for the missing sacks: heading with the number, the first names in red, the rest as a number; none missing: one green line */
     static List<String> missingLines(List<String> missing) {
         List<String> out = new ArrayList<>();
         if (missing == null || missing.isEmpty()) {
@@ -406,10 +406,10 @@ public final class SackOverview {
         return out;
     }
 
-    /** Der Hinweis auf den Voll-Scan, wenn SkyBlockPv da ist */
+    /** The hint about the full scan when SkyBlockPv is present */
     static final String PV_HINT = "§8/pv > Sacks for a full scan";
 
-    /** Rein: Wie alt ein Scan ist, in Worten: "just now", "3 min ago", "2 h ago" */
+    /** Pure: how old a scan is, in words: "just now", "3 min ago", "2 h ago" */
     static String ageText(long millis) {
         if (millis < 60_000L) return "just now";
         if (millis < 3_600_000L) return (millis / 60_000L) + " min ago";
@@ -417,25 +417,25 @@ public final class SackOverview {
     }
 
     /**
-     * Rein: Die Zeilen hinter Hypixels Zeile "Other items": eine Leerzeile, die Seite und die Tasten, der Stand der Daten (Scan von /pv, oder welche Säcke fehlen), "Total: Insta Sell" und
-     * "Total: Sell Order" und die Herkunft. Ohne Daten (kein Sack gelesen, kein Scan) steht nur ein Hinweis, wie man die Liste füllt.
+     * Pure: the lines after Hypixel's "Other items" line: a blank line, the page and the keys, the state of the data (scan of /pv, or which sacks are missing), "Total: Insta Sell" and
+     * "Total: Sell Order" and the source. Without data (no sack read, no scan) there is only a hint on how to fill the list.
      *
-     * @param page          die Seite (null-basiert)
-     * @param total         wie viele Posten die Liste hat (alle, auch Hypixels zehn)
-     * @param sellOrder     ob die Posten gerade in Sell Order gerechnet sind
-     * @param sacksRead     wie viele Säcke gelesen sind
-     * @param insta         der Wert aller Posten im Sofortverkauf
-     * @param order         der Wert aller Posten per Verkaufsorder
-     * @param missing       die Säcke, die das Menü zeigt und die noch nicht gelesen sind
-     * @param sacksOwned    wie viele Säcke das Menü gezeigt hat; 0, wenn das Menü noch nie gelesen wurde
-     * @param scanAgeMillis wie alt der Scan von /pv ist; negativ, wenn es keinen gibt
-     * @param pvMod         ob SkyBlockPv geladen ist (dann steht der Hinweis auf {@code /pv})
+     * @param page          the page (zero-based)
+     * @param total         how many entries the list has (all, including Hypixel's ten)
+     * @param sellOrder     whether the entries are currently computed in Sell Order
+     * @param sacksRead     how many sacks have been read
+     * @param insta         the value of all entries when instant selling
+     * @param order         the value of all entries via sell order
+     * @param missing       the sacks that the menu shows and that have not been read yet
+     * @param sacksOwned    how many sacks the menu has shown; 0 if the menu has never been read
+     * @param scanAgeMillis how old the scan of /pv is; negative if there is none
+     * @param pvMod         whether SkyBlockPv is loaded (then the hint about {@code /pv} is shown)
      */
     static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order, List<String> missing, int sacksOwned, long scanAgeMillis, boolean pvMod) {
         return footerLines(page, total, sellOrder, sacksRead, insta, order, missing, sacksOwned, scanAgeMillis, pvMod, PAGE_SIZE);
     }
 
-    /** Wie oben, mit der Zahl der Posten je Seite (für "page 3/58" bei fünf je Seite) */
+    /** As above, with the number of entries per page (for "page 3/58" with five per page) */
     static List<String> footerLines(int page, int total, boolean sellOrder, int sacksRead, long insta, long order, List<String> missing, int sacksOwned, long scanAgeMillis, boolean pvMod,
                                     int pageSize) {
         List<String> out = new ArrayList<>(12);
@@ -469,13 +469,13 @@ public final class SackOverview {
         return out;
     }
 
-    // ------------------------------------------------------------------ rein: Hypixels Posten und das Zusammenführen
+    // ------------------------------------------------------------------ pure: Hypixel's entries and merging
 
-    /** Ein Posten, so wie Hypixel ihn im Tooltip nennt: Menge, Name (mit dem Zeichen davor, wenn eins da ist), Wert */
+    /** An entry the way Hypixel names it in the tooltip: amount, name (with the symbol before it, if there is one), value */
     record Parsed(long amount, String name, long value) {
     }
 
-    /** Rein: Die Zeile "20,040x Fine Aquamarine Gemstone for 751,504,319 coins" als Posten; null bei allem anderen, auch bei der Zeile "Other items" */
+    /** Pure: the line "20,040x Fine Aquamarine Gemstone for 751,504,319 coins" as an entry; null for everything else, including the "Other items" line */
     static Parsed parseItemLine(String plain) {
         if (plain == null) return null;
         Matcher m = ITEM_LINE.matcher(TextCodes.strip(plain).trim());
@@ -491,20 +491,20 @@ public final class SackOverview {
         }
     }
 
-    /** Rein: Wo Hypixels Posten beginnen: die Zeilen unmittelbar vor "Other items", die ein Posten sind (so weit zurück, wie es welche gibt); gibt es keine, ist es {@code otherAt} selbst */
+    /** Pure: where Hypixel's entries begin: the lines immediately before "Other items" that are an entry (as far back as there are any); if there are none, it is {@code otherAt} itself */
     static int firstItemLine(List<String> plain, int otherAt) {
         int first = otherAt;
         while (first > 0 && parseItemLine(plain.get(first - 1)) != null) first--;
         return first;
     }
 
-    /** Die sechzehn Farben des Spiels in der Reihenfolge ihrer Codes 0 bis f (RGB); in 26.3 hat ChatFormatting keine Getter dafür mehr */
+    /** The sixteen colours of the game in the order of their codes 0 to f (RGB); in 26.3 ChatFormatting no longer has getters for them */
     private static final int[] LEGACY_RGB = {
         0x000000, 0x0000AA, 0x00AA00, 0x00AAAA, 0xAA0000, 0xAA00AA, 0xFFAA00, 0xAAAAAA,
         0x555555, 0x5555FF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55, 0xFFFFFF,
     };
 
-    /** Rein: Der Farbcode zu einer Farbe (RGB), wenn sie eine der sechzehn des Spiels ist; sonst weiß */
+    /** Pure: the colour code for a colour (RGB) if it is one of the game's sixteen; otherwise white */
     static String legacyCodeOfRgb(int rgb) {
         for (int i = 0; i < LEGACY_RGB.length; i++) {
             if (LEGACY_RGB[i] == (rgb & 0xFFFFFF)) return "§" + "0123456789abcdef".charAt(i);
@@ -512,7 +512,7 @@ public final class SackOverview {
         return "§f";
     }
 
-    /** Die Farbe des Namens in einer Zeile von Hypixel: die Farbe des Stücks, in dem sein letztes Zeichen steht (davor kann ein Zeichen in anderer Farbe stehen); weiß, wenn sie keine hat */
+    /** The colour of the name in a line from Hypixel: the colour of the segment containing its last character (a symbol in another colour may come before it); white if it has none */
     static String nameColourOf(Component line, String name) {
         StringBuilder text = new StringBuilder();
         List<Object[]> parts = new ArrayList<>();
@@ -532,19 +532,19 @@ public final class SackOverview {
         return colour == null ? "§f" : legacyCodeOfRgb(colour.getValue());
     }
 
-    /** Rein: Der Name ohne Farbcodes und ohne die Zeichen davor ("⛁ Fine Ruby Gemstone" -> "Fine Ruby Gemstone") */
+    /** Pure: the name without colour codes and without the symbols before it ("⛁ Fine Ruby Gemstone" -> "Fine Ruby Gemstone") */
     static String plainName(String name) {
         return name == null ? "" : TextCodes.strip(name).replaceAll("^[^A-Za-z0-9]+", "").trim();
     }
 
-    /** Die Kennungen, unter denen der Preis eines Postens mit diesem Namen gesucht wird: bei einem Edelstein die Fine-Kennung, sonst was der Name hergibt */
+    /** The IDs under which the price of an entry with this name is looked up: for a gemstone the Fine ID, otherwise whatever the name yields */
     static List<String> idsOfName(String name) {
         String plain = plainName(name);
         String gem = ItemValue.fineGemId(null, plain);
         return gem != null ? List.of(gem) : com.shokiteufel.shokimod.util.BazaarIds.candidates(plain);
     }
 
-    /** Rein: Hypixels Posten aus den Zeilen {@code first} bis {@code otherAt} (ohne die Zeile "Other items"), mit Farbe, festem Wert (Sofortverkauf) und den Kennungen, die {@code idsOf} findet */
+    /** Pure: Hypixel's entries from lines {@code first} to {@code otherAt} (without the "Other items" line), with colour, fixed value (instant sell) and the IDs that {@code idsOf} finds */
     static List<Entry> hypixelEntries(List<Component> lines, int first, int otherAt, java.util.function.Function<String, List<String>> idsOf) {
         List<Entry> out = new ArrayList<>();
         for (int i = first; i < otherAt && i < lines.size(); i++) {
@@ -555,12 +555,12 @@ public final class SackOverview {
         return out;
     }
 
-    /** Rein: Ein Name zum Vergleichen der Posten über alle Quellen: ohne Farbcodes, nur Buchstaben und Ziffern, klein ("⛁ Fine Ruby Gemstone" = "Fine Ruby Gemstone") */
+    /** Pure: a name for comparing entries across all sources: without colour codes, only letters and digits, lower case ("⛁ Fine Ruby Gemstone" = "Fine Ruby Gemstone") */
     static String itemKey(String name) {
         return name == null ? "" : TextCodes.strip(name).toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
-    /** Ein Posten mit seiner Quelle ({@link #WINDOW}, {@link #SCAN}, {@link #HYPIXEL}) und dem Zeitpunkt, an dem er gelesen wurde */
+    /** An entry with its source ({@link #WINDOW}, {@link #SCAN}, {@link #HYPIXEL}) and the time at which it was read */
     record Tagged(Entry entry, long at, int source) {
     }
 
@@ -579,16 +579,16 @@ public final class SackOverview {
     }
 
     /**
-     * Rein: Die Posten aller Quellen zu einer Liste, ein Posten je Name ({@link #itemKey}). Hypixels eigene Zeile gilt immer (sie ist gerade gelesen). Sonst gilt je Name der neuere Stand: der
-     * Scan von /pv, wenn er nicht älter ist als das zuletzt gelesene Sack-Fenster mit diesem Gegenstand, sonst dieses Fenster.
+     * Pure: the entries of all sources into one list, one entry per name ({@link #itemKey}). Hypixel's own line always applies (it has just been read). Otherwise the newer state applies per name: the
+     * scan of /pv if it is not older than the most recently read sack window with this item, otherwise that window.
      *
-     * <p>Ein Gegenstand hat nur einen Bestand, auch wenn mehrere Säcke ihn zeigen (Hunk of Blue Ice steht im Events Sack und im Winter Sack, Netherrack im Mining, Lava Fishing und Nether Sack, jedes Mal
-     * mit derselben Zahl). Bis 2.13.14 wurden die Fenster addiert: Blue Ice zählte 1.926 + 1.921 = 3.847 (Meldung des Users 8.12., sack-cache.json). Jetzt zählt nur das zuletzt gelesene Fenster; bei
-     * gleichem Zeitpunkt die größere Menge.
+     * <p>An item has only one stock, even if several sacks show it (Hunk of Blue Ice is in the Events Sack and in the Winter Sack, Netherrack in the Mining, Lava Fishing and Nether Sack, each time
+     * with the same number). Up to 2.13.14 the windows were added together: Blue Ice counted 1.926 + 1.921 = 3.847 (the user's report 8.12., sack-cache.json). Now only the most recently read window counts; for
+     * the same time, the larger amount.
      *
-     * <p>Ein leerer Posten (Menge 0) aus einem Sack-Fenster zählt mit: ist er das neueste Fenster und neuer als der Scan, steht der Gegenstand nicht in der Liste. Fehlt ein Gegenstand im Scan
-     * und alle Fenster, die ihn kennen, sind älter als der Scan, ist er weg (der Scan nennt alle Säcke; Red Gift 19.319x aus dem Winter Sack vom 4.12. blieb sonst für immer stehen). Leere Posten
-     * aus anderen Quellen werden übergangen.
+     * <p>An empty entry (amount 0) from a sack window counts too: if it is the newest window and newer than the scan, the item is not in the list. If an item is missing from the scan
+     * and all windows that know it are older than the scan, it is gone (the scan names all sacks; Red Gift 19.319x from the Winter Sack of 4.12. would otherwise have stayed forever). Empty entries
+     * from other sources are skipped.
      */
     static List<Entry> mergeSources(List<Tagged> all) {
         Map<String, Group> groups = new LinkedHashMap<>();
@@ -610,7 +610,7 @@ public final class SackOverview {
                     scanTime = Math.max(scanTime, t.at());
                 }
                 default -> {
-                    // Ein Gegenstand, ein Bestand: das zuletzt gelesene Fenster gilt, die anderen Säcke mit demselben Gegenstand werden nicht dazugezählt
+                    // One item, one stock: the most recently read window applies, the other sacks with the same item are not added
                     if (g.window == null || t.at() > g.windowAt || (t.at() == g.windowAt && entry.amount() > g.windowAmount)) {
                         g.window = entry;
                         g.windowAmount = entry.amount();
@@ -631,7 +631,7 @@ public final class SackOverview {
         return out;
     }
 
-    /** Rein: Der Cache als Text und zurück (Gson); ein kaputter Text gibt einen leeren Cache */
+    /** Pure: the cache as text and back (Gson); a broken text gives an empty cache */
     static String toJson(Store data) {
         return GSON.toJson(data);
     }
@@ -676,7 +676,7 @@ public final class SackOverview {
         return data().profiles.computeIfAbsent(profile(), key -> new LinkedHashMap<>());
     }
 
-    /** Von Sack value gerufen, wenn ein Sack-Fenster gelesen wurde: merkt sich den Inhalt dieses Sacks (dieser Seite) */
+    /** Called by Sack value when a sack window has been read: remembers the contents of this sack (this page) */
     static void update(String title, List<SackValue.Stack> stacks) {
         if (!FeatureGate.sackOverview()) return;
         String key = sackKey(title);
@@ -694,7 +694,7 @@ public final class SackOverview {
         synchronized (SackOverview.class) {
             Map<String, List<Stored>> sacks = current();
             if (sameContents(sacks.get(key), now)) {
-                // Derselbe Inhalt, aber jetzt gelesen: Der Zeitpunkt zählt gegen einen älteren Scan von /pv
+                // The same contents, but read now: the time counts against an older scan of /pv
                 for (Stored old : sacks.get(key)) old.at = System.currentTimeMillis();
                 dirty = true;
                 return;
@@ -715,12 +715,12 @@ public final class SackOverview {
         return true;
     }
 
-    /** Rein: Wurde dieser Posten bis 2.9.18 in Rough oder Flawed gemerkt? Dann wird er beim nächsten Öffnen des Sacks in Fine neu gelesen und zählt bis dahin nicht */
+    /** Pure: was this entry remembered as Rough or Flawed up to 2.9.18? Then it is re-read as Fine the next time the sack is opened and does not count until then */
     static boolean isLegacyGem(Stored stored) {
         return stored.ids != null && !stored.ids.isEmpty() && stored.ids.get(0) != null && LEGACY_GEM.matcher(stored.ids.get(0)).matches();
     }
 
-    /** Alle gemerkten Posten dieses Profils mit Quelle und Zeitpunkt, dazu Hypixels eigene Zeilen aus dem Tooltip */
+    /** All remembered entries of this profile with source and time, plus Hypixel's own lines from the tooltip */
     private static synchronized List<Tagged> tagged(List<Entry> hypixel, long now) {
         List<Tagged> out = new ArrayList<>();
         for (Map.Entry<String, List<Stored>> sack : current().entrySet()) {
@@ -747,8 +747,8 @@ public final class SackOverview {
     private static String lastScanLog = "";
 
     /**
-     * Von {@link PvSacks} gerufen: Der Scan aus dem Fenster "Sacks" von SkyBlockPv ersetzt den vorigen Scan dieses Profils (als Sack mit dem Namen {@link #PV_KEY}) und merkt, wann er gesehen
-     * wurde. {@code profileKey} ist die Kennung des Profils, wie das Fenster sie nennt; ohne sie gilt das aktuelle Profil.
+     * Called by {@link PvSacks}: the scan from the "Sacks" window of SkyBlockPv replaces the previous scan of this profile (as a sack with the name {@link #PV_KEY}) and remembers when it was
+     * seen. {@code profileKey} is the ID of the profile as the window names it; without it the current profile applies.
      */
     static void importScan(String profileKey, List<Entry> entries, long now) {
         if (!FeatureGate.sackOverview()) return;
@@ -770,7 +770,7 @@ public final class SackOverview {
         }
     }
 
-    /** Wie alt der Scan von /pv für das aktuelle Profil ist, oder -1, wenn es keinen gibt */
+    /** How old the scan of /pv for the current profile is, or -1 if there is none */
     static synchronized long scanAgeMillis(long now) {
         Long at = data().scanAt.get(profile());
         return at == null ? -1L : Math.max(0L, now - at);
@@ -788,7 +788,7 @@ public final class SackOverview {
         return sacksRead(current());
     }
 
-    /** Die gelesenen Säcke dieses Profils, zum Vergleichen gebracht (ohne Seite, ohne Farbcodes, kleingeschrieben) */
+    /** The sacks of this profile that have been read, prepared for comparison (without page, without colour codes, lower case) */
     private static synchronized Set<String> readNames() {
         Set<String> names = new HashSet<>();
         for (String key : current().keySet()) {
@@ -797,13 +797,13 @@ public final class SackOverview {
         return names;
     }
 
-    /** Die Säcke, die das Menü gezeigt hat, dieses Profils (leer, wenn es noch nie gelesen wurde) */
+    /** The sacks of this profile that the menu has shown (empty if it has never been read) */
     private static synchronized List<String> ownedNow() {
         List<String> owned = data().owned.get(profile());
         return owned == null ? List.of() : List.copyOf(owned);
     }
 
-    /** Die Säcke, die fehlen: keine, wenn es einen Scan von /pv gibt (er kennt alle Säcke) */
+    /** The sacks that are missing: none if there is a scan of /pv (it knows all sacks) */
     private static synchronized List<String> missingNow() {
         return scanAgeMillis(System.currentTimeMillis()) >= 0 ? List.of() : missingSacks(ownedNow(), readNames());
     }
@@ -826,8 +826,8 @@ public final class SackOverview {
     }
 
     /**
-     * Die ganze Liste in beiden Preisarten, alle paar Sekunden neu gerechnet (und neu, wenn sich Hypixels Zeilen ändern): Sofortverkauf mit Hypixels eigenen Werten für seine Zeilen,
-     * Sell Order mit den eigenen Preisen (Hypixels Wert nur, wo es keinen gibt). Dazu die Summen beider Arten.
+     * The whole list in both price modes, recomputed every few seconds (and again when Hypixel's lines change): instant sell with Hypixel's own values for its lines,
+     * Sell Order with our own prices (Hypixel's value only where there is none). Plus the sums of both modes.
      */
     private static void refresh(long now, List<Entry> hypixel, int key) {
         String profile = profile();
@@ -842,7 +842,7 @@ public final class SackOverview {
         rankedProfile = profile;
     }
 
-    // ------------------------------------------------------------------ Tooltip und Tasten
+    // ------------------------------------------------------------------ Tooltip and keys
 
     private static void onTooltip(String hoverName, List<Component> lines) {
         if (lines == null || !FeatureGate.sackOverview() || !GameState.Server.isSkyblock() || !isSellSacks(hoverName)) return;
@@ -850,7 +850,7 @@ public final class SackOverview {
         for (Component line : lines) plain.add(line.getString());
         int other = otherLineIndex(plain);
         if (other < 0) return;
-        // Hypixels eigene Posten oben im Tooltip gehören zur Liste wie alle anderen: gelesen, mit denen aus den Säcken zusammengeführt, aus dem Tooltip genommen
+        // Hypixel's own entries at the top of the tooltip belong to the list like all others: read, merged with those from the sacks, removed from the tooltip
         int first = firstItemLine(plain, other);
         List<Entry> hypixel = hypixelEntries(lines, first, other, SackOverview::idsOfName);
         long now = System.currentTimeMillis();
@@ -863,7 +863,7 @@ public final class SackOverview {
         List<String> owned = ownedNow();
         List<String> foot = footerLines(page, list.size(), sellOrder, sacksNow(), totalInsta, totalOrder, missingNow(), owned.size(), scanAgeMillis(now), pvModLoaded(), size);
         lines.subList(first, other).clear();
-        // Hypixels Zeile "Other items" steht jetzt auf dem Platz first: der Fuß dahinter, dann die Posten davor
+        // Hypixel's "Other items" line is now at position first: the footer after it, then the entries before it
         lines.addAll(Math.min(first + 1, lines.size()), components(foot));
         lines.addAll(Math.min(first, lines.size()), components(rows));
     }
@@ -875,8 +875,8 @@ public final class SackOverview {
     }
 
     /**
-     * Im Menü "Sack of Sacks": die Knöpfe der Säcke lesen (welche Säcke es gibt), je Profil merken und die, die noch nie als Fenster gelesen wurden, rot hinterlegen. Alle fünf
-     * Ticks; außerhalb des Menüs werden die Markierungen gelöscht. Ein Menü ohne einen einzigen Sack-Knopf (noch nicht gefüllt) ändert nichts.
+     * In the "Sack of Sacks" menu: read the sack buttons (which sacks exist), remember them per profile and highlight in red those that have never been read as a window. Every five
+     * ticks; outside the menu the markings are cleared. A menu without a single sack button (not filled yet) changes nothing.
      */
     private static void readMenu(Minecraft client) {
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen) || !isMenuTitle(screen.getTitle().getString())) {
@@ -915,7 +915,7 @@ public final class SackOverview {
             }
         }
         redSlots = red;
-        // Einmal je Änderung ins Log: was das Menü zeigt und was davon fehlt. Stimmt hier etwas nicht (alles "fehlt"), passen die Namen der Knöpfe nicht zu den Titeln der Fenster
+        // Into the log once per change: what the menu shows and what is missing from it. If something is wrong here (everything "missing"), the names of the buttons do not match the titles of the windows
         String summary = buttons.size() + " sacks in the menu, " + missing.size() + " not opened: " + missing;
         if (!summary.equals(lastMenuLog)) {
             lastMenuLog = summary;
@@ -924,8 +924,8 @@ public final class SackOverview {
     }
 
     /**
-     * Vom Einsprung in {@code extractSlot} gerufen, kurz bevor das Stück im Platz gezeichnet wird ({@code SlotBackgroundMixin}): Der Knopf eines Sacks, den es gibt und den man noch nie
-     * geöffnet hat, bekommt ein rotes Feld dahinter. Ohne Markierung kostet der Aufruf je Platz einen Vergleich. Nur Plätze des Menüs, nicht die des eigenen Inventars.
+     * Called from the injection in {@code extractSlot}, just before the item in the slot is drawn ({@code SlotBackgroundMixin}): the button of a sack that exists and has never been
+     * opened gets a red field behind it. Without a marking the call costs one comparison per slot. Only slots of the menu, not those of your own inventory.
      */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         Set<Integer> red = redSlots;
@@ -933,14 +933,14 @@ public final class SackOverview {
         graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, MISSING_FILL);
     }
 
-    /** Liegt der Zeiger auf dem Knopf "Sell Sacks Now"? */
+    /** Is the pointer on the "Sell Sacks Now" button? */
     private static boolean overSellSacks(Minecraft client) {
         if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) return false;
         Slot slot = ((AbstractContainerScreenAccessor) screen).shokimod$hoveredSlot();
         return slot != null && !slot.getItem().isEmpty() && isSellSacks(slot.getItem().getHoverName().getString());
     }
 
-    /** Rein: Hat jemand die Taste gerade erst gedrückt? Nur der Wechsel von oben nach unten zählt, nicht das Halten */
+    /** Pure: has someone only just pressed the key? Only the change from up to down counts, not holding it */
     static boolean pressed(boolean down, boolean wasDown) {
         return down && !wasDown;
     }
@@ -954,7 +954,7 @@ public final class SackOverview {
         readMenu(client);
         PvSacks.tick(client);
         if (!overSellSacks(client)) {
-            // Auch eine noch gehaltene Taste zählt nicht als Druck, wenn der Zeiger später auf den Knopf kommt
+            // Even a key that is still held does not count as a press when the pointer later gets onto the button
             leftWasDown = ShortcutHandler.isDown(InputConstants.KEY_LEFT);
             rightWasDown = ShortcutHandler.isDown(InputConstants.KEY_RIGHT);
             upWasDown = ShortcutHandler.isDown(InputConstants.KEY_UP);
@@ -978,7 +978,7 @@ public final class SackOverview {
         downWasDown = down;
     }
 
-    /** Nur für Prüfungen: alles Gemerkte vergessen */
+    /** Only for checks: forget everything remembered */
     static synchronized void resetForTest() {
         store = null;
         dirty = false;

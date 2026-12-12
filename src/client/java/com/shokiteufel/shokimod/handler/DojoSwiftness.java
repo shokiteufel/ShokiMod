@@ -9,17 +9,17 @@ import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 
 /**
- * Dojo > Swiftness helper (Idee und Regeln von Skyblocker, SwiftnessTestHelper): Im Test of Swiftness setzt Hypixel immer den nächsten grünen Wollblock, zu dem man
- * laufen muss. Der Helfer legt einen grünen Kasten, auch durch Wände zu sehen, um den neuesten.
+ * Dojo > Swiftness helper (idea and rules from Skyblocker, SwiftnessTestHelper): In the Test of Swiftness Hypixel keeps placing the next green wool block that you have
+ * to run to. The helper puts a green box, visible through walls too, around the newest one.
  *
- * Die Blöcke kommen von {@link DojoBlocks} (Block-Updates); hier wird nur der neueste gemerkt und gezeichnet. Ein neuer Test vergisst den alten Block
+ * The blocks come from {@link DojoBlocks} (block updates); here only the newest one is remembered and drawn. A new test forgets the old block
  * (DojoState.generation()).
  */
 public final class DojoSwiftness {
 
-    /** Grün, halb durchsichtig (Skyblocker: 0/1/0, Deckkraft 0,5) */
+    /** Green, half transparent (Skyblocker: 0/1/0, opacity 0.5) */
     private static final int FILL_ARGB = 0x8000FF00;
-    /** So viele Blöcke schreibt das Protokoll je Test: Es soll zeigen, dass die Updates ankommen, nicht jeden Block aufzählen */
+    /** This many blocks the log writes per test: it is meant to show that the updates arrive, not list every block */
     private static final int LOG_MAX = 5;
 
     private static BlockPos lastBlock = null;
@@ -29,12 +29,12 @@ public final class DojoSwiftness {
     private DojoSwiftness() {
     }
 
-    /** Läuft der Helfer gerade: eingeschaltet, in der Arena und im Test of Swiftness? */
+    /** Is the helper currently running: switched on, in the arena and in the Test of Swiftness? */
     public static boolean active() {
         return FeatureGate.dojoSwiftness() && DojoState.inArena() && DojoState.challenge() == DojoState.Challenge.SWIFTNESS;
     }
 
-    /** Ein neuer Test macht den alten Block ungültig. Gibt zurück, ob vergessen wurde */
+    /** A new test invalidates the old block. Returns whether it was forgotten */
     static boolean syncGeneration(int current) {
         if (current == generation) return false;
         generation = current;
@@ -43,7 +43,7 @@ public final class DojoSwiftness {
         return true;
     }
 
-    /** Der neueste grüne Block dieses Tests, oder null, wenn noch keiner kam (für den Test) */
+    /** The newest green block of this test, or null if none has come yet (for the test) */
     static BlockPos lastBlock() {
         return lastBlock;
     }
@@ -54,11 +54,11 @@ public final class DojoSwiftness {
         logged = 0;
     }
 
-    /** Ein Block-Update im laufenden Test: ein grüner Wollblock ist der neue Zielblock, alles andere ändert nichts */
+    /** A block update in the running test: a green wool block is the new target block, everything else changes nothing */
     public static void onBlockUpdate(BlockPos pos, boolean limeWool) {
         syncGeneration(DojoState.generation());
         if (!limeWool || pos == null) return;
-        // Das Paket reicht seine Position ggf. wieder und wieder weiter: eine eigene, feste Kopie
+        // The packet may reuse its position object again and again: a fixed copy of our own
         lastBlock = pos.immutable();
         if (logged < LOG_MAX) {
             logged++;
@@ -66,7 +66,7 @@ public final class DojoSwiftness {
         }
     }
 
-    /** Den Kasten um den neuesten Block zeichnen. Aus dem Bild gerufen (WorldTextRenderMixin) */
+    /** Draw the box around the newest block. Called from the frame (WorldTextRenderMixin) */
     public static void emitGizmos(Minecraft client) {
         if (client == null || client.level == null || !active()) return;
         syncGeneration(DojoState.generation());

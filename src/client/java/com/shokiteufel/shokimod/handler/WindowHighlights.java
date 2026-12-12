@@ -5,56 +5,56 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * Farbige Quadrate hinter einzelnen Plätzen eines offenen Behälters - für die Hilfen im Basar (Purchase helper, Order helper) und im Auktionshaus
+ * Colored squares behind individual slots of an open container - for the helpers in the Bazaar (Purchase helper, Order helper) and in the Auction House
  * (Highlight Auctions, Highlight Underbid Auctions).
  *
- * Wer etwas markieren will, setzt mit {@link #mark} die Plätze (Nummer im Fenster) und löscht sie mit {@link #clear}, sobald das Fenster zu ist. Das sind die zwei
- * festen Farben {@link #GREEN} und {@link #GOLD}. Daneben kann ein Platz eine freie Farbe tragen ({@link #markColour}, ARGB; gelöscht mit {@link #clearColours}): die
- * Farben, die man im Farbwähler der Einstellungen gewählt hat. Beide Listen sind getrennt, damit eine Hilfe die Markierungen der anderen nicht löscht, wenn sie
- * ihr Fenster verlässt (der Basar löscht seine in jedem Tick, in dem er kein Fenster des Basars sieht). Trägt ein Platz beides, gilt die freie Farbe.
+ * Whoever wants to mark something sets the slots (number in the window) with {@link #mark} and deletes them with {@link #clear} as soon as the window is closed. These are the two
+ * fixed colors {@link #GREEN} and {@link #GOLD}. Besides that, a slot can carry a free color ({@link #markColour}, ARGB; deleted with {@link #clearColours}): the
+ * colors chosen in the color picker of the settings. The two lists are separate, so that one helper does not delete the markings of the other when it
+ * leaves its window (the Bazaar deletes its own in every tick in which it sees no Bazaar window). If a slot carries both, the free color applies.
  *
- * Gezeichnet wird vom Einsprung in {@code AbstractContainerScreen.extractSlot} ({@code SlotBackgroundMixin}) vor dem Stück, damit es oben liegt; nur Plätze
- * des Behälters, nicht die des eigenen Inventars. Ohne Markierung kostet der Aufruf je Platz einen Zahlenvergleich.
+ * Drawing is done from the hook in {@code AbstractContainerScreen.extractSlot} ({@code SlotBackgroundMixin}) before the item, so that the item lies on top; only slots
+ * of the container, not those of your own inventory. Without a marking the call costs one number comparison per slot.
  *
- * <p>Die festen Farben füllen das Feld gleichmäßig und deckend (seit 2.6.10; vorher ein durchscheinendes Feld mit hartem Rand, das wie ein Leuchten aussah). Die freien
- * Farben tun es seit 2.7.14 auch (Wunsch des Users, 28.11., mit zwei Bildern: Basar "sehr gut geworden, das bitte auch beim AH so machen"): Das Auktionshaus hatte bis dahin
- * die alte Form, ein Drittel Deckkraft mit einem ganz deckenden Rand. Dazu gibt es kleine Symbole oben links im Platz ({@link #markIcon}), die nach dem Stück gezeichnet
- * werden: die Order icons im Basar.
+ * <p>The fixed colors fill the field evenly and opaquely (since 2.6.10; before that a translucent field with a hard border that looked like a glow). The free
+ * colors have done so too since 2.7.14 (user's request, 28 Nov, with two screenshots: Bazaar "turned out very well, please do it like that in the AH too"): until then the Auction House had
+ * the old form, one third opacity with a fully opaque border. In addition there are small symbols at the top left of the slot ({@link #markIcon}), which are drawn after the item:
+ * the order icons in the Bazaar.
  */
 public final class WindowHighlights {
 
-    /** Grün: fertig, oder das gesuchte Stück */
+    /** Green: done, or the item you are looking for */
     public static final int GREEN = 1;
-    /** Gold: überboten */
+    /** Gold: outbid */
     public static final int GOLD = 2;
 
     /**
-     * Die zwei festen Farben füllen das ganze Feld gleichmäßig und deckend, ohne Rand - wie bei SkyHanni ({@code Slot.highlight}: ein Rechteck 16 mal 16 in
-     * {@code LorenzColor.GREEN} (85, 255, 85) und {@code GOLD} (255, 170, 0)). Bis 2.6.9 war es ein Drittel Deckkraft mit einem ganz deckenden Rand, und das sah aus
-     * wie ein Leuchten um das Feld (Meldung des Users 28.11.: "der Glow gefällt mir noch nicht, der Kasten soll mit der Farbe gleichmäßig ausgefüllt sein").
+     * The two fixed colors fill the whole field evenly and opaquely, without a border - as with SkyHanni ({@code Slot.highlight}: a 16 by 16 rectangle in
+     * {@code LorenzColor.GREEN} (85, 255, 85) and {@code GOLD} (255, 170, 0)). Until 2.6.9 it was one third opacity with a fully opaque border, and that looked
+     * like a glow around the field (user's report 28 Nov: "I don't like the glow yet, the box should be filled evenly with the color").
      */
     private static final int FILL_GREEN = 0xFF55FF55;
     private static final int FILL_GOLD = 0xFFFFAA00;
-    /** Mehr Plätze hat auch die größte Kiste nicht (sechs Reihen und das Inventar) */
+    /** Even the largest chest has no more slots (six rows and the inventory) */
     private static final int MAX_SLOTS = 128;
 
     private static final byte[] kinds = new byte[MAX_SLOTS];
     private static int count = 0;
-    /** Die freien Farben je Platz (ARGB), 0 = keine */
+    /** The free colors per slot (ARGB), 0 = none */
     private static final int[] colours = new int[MAX_SLOTS];
     private static int colourCount = 0;
 
     private WindowHighlights() {
     }
 
-    /** Einen Platz in einer der festen Farben markieren; Nummern außerhalb des Fensters werden übergangen */
+    /** Mark a slot in one of the fixed colors; numbers outside the window are skipped */
     public static void mark(int slotIndex, int kind) {
         if (slotIndex < 0 || slotIndex >= MAX_SLOTS || (kind != GREEN && kind != GOLD)) return;
         if (kinds[slotIndex] == 0) count++;
         kinds[slotIndex] = (byte) kind;
     }
 
-    /** Alle Markierungen in den festen Farben löschen, auch die Symbole (die freien Farben bleiben) */
+    /** Delete all markings in the fixed colors, including the symbols (the free colors stay) */
     public static void clear() {
         clearIcons();
         if (count == 0) return;
@@ -62,26 +62,26 @@ public final class WindowHighlights {
         count = 0;
     }
 
-    /** Die Farbe, in der ein Feld der festen Farbe gefüllt wird (ARGB, deckend): {@link #GREEN} oder {@link #GOLD}; sonst 0 */
+    /** The color in which a field of the fixed color is filled (ARGB, opaque): {@link #GREEN} or {@link #GOLD}; otherwise 0 */
     static int fillOfKind(int kind) {
         return kind == GREEN ? FILL_GREEN : kind == GOLD ? FILL_GOLD : 0;
     }
 
-    /** Wie viele Plätze gerade in einer der festen Farben markiert sind */
+    /** How many slots are currently marked in one of the fixed colors */
     public static int count() {
         return count;
     }
 
-    /** Wie ein Platz markiert ist: {@link #GREEN}, {@link #GOLD} oder 0 */
+    /** How a slot is marked: {@link #GREEN}, {@link #GOLD} or 0 */
     public static int kindOf(int slotIndex) {
         return slotIndex >= 0 && slotIndex < MAX_SLOTS ? kinds[slotIndex] : 0;
     }
 
-    // ------------------------------------------------------------------ freie Farben
+    // ------------------------------------------------------------------ free colors
 
     /**
-     * Einen Platz in einer freien Farbe markieren. {@code argb} ist die Farbe samt Deckkraft ({@code 0xFF55FF55}); das Feld wird damit gleichmäßig gefüllt, ohne Rand
-     * (wie bei den festen Farben, siehe {@link #fillOfColour}). Eine Farbe ohne Deckkraft (Alpha 0) und Nummern außerhalb des Fensters werden übergangen.
+     * Mark a slot in a free color. {@code argb} is the color including opacity ({@code 0xFF55FF55}); the field is filled evenly with it, without a border
+     * (as with the fixed colors, see {@link #fillOfColour}). A color without opacity (alpha 0) and numbers outside the window are skipped.
      */
     public static void markColour(int slotIndex, int argb) {
         if (slotIndex < 0 || slotIndex >= MAX_SLOTS || (argb >>> 24) == 0) return;
@@ -89,34 +89,34 @@ public final class WindowHighlights {
         colours[slotIndex] = argb;
     }
 
-    /** Alle Markierungen in freien Farben löschen (die festen bleiben) */
+    /** Delete all markings in free colors (the fixed ones stay) */
     public static void clearColours() {
         if (colourCount == 0) return;
         java.util.Arrays.fill(colours, 0);
         colourCount = 0;
     }
 
-    /** Wie viele Plätze gerade in einer freien Farbe markiert sind */
+    /** How many slots are currently marked in a free color */
     public static int colourCount() {
         return colourCount;
     }
 
-    /** Die freie Farbe eines Platzes (ARGB) oder 0 */
+    /** The free color of a slot (ARGB) or 0 */
     public static int colourOf(int slotIndex) {
         return slotIndex >= 0 && slotIndex < MAX_SLOTS ? colours[slotIndex] : 0;
     }
 
     /**
-     * Die Füllung zu einer freien Farbe: die Farbe selbst, so wie sie gewählt ist - das Feld gleichmäßig gefüllt, ohne Rand, wie bei Grün und Gold. Die Auktionen
-     * geben ihre Farben ganz deckend ({@code 0xFF000000 | rgb}); wer eine durchscheinende Farbe setzt, bekommt sie so, wie er sie gesetzt hat.
+     * The fill for a free color: the color itself, just as it is chosen - the field filled evenly, without a border, as with green and gold. The auctions
+     * give their colors fully opaque ({@code 0xFF000000 | rgb}); whoever sets a translucent color gets it the way they set it.
      */
     static int fillOfColour(int argb) {
         return argb;
     }
 
-    // ------------------------------------------------------------------ Zeichnen
+    // ------------------------------------------------------------------ Drawing
 
-    /** Vom Einsprung gerufen, kurz bevor das Stück im Platz gezeichnet wird: das ganze Feld gleichmäßig gefüllt, ohne Rand - die freie Farbe geht vor der festen */
+    /** Called from the hook shortly before the item in the slot is drawn: the whole field filled evenly, without a border - the free color takes precedence over the fixed one */
     public static void onSlot(GuiGraphicsExtractor graphics, Slot slot) {
         if ((count == 0 && colourCount == 0) || slot.container instanceof Inventory) return;
         int colour = colourOf(slot.index);
@@ -124,45 +124,45 @@ public final class WindowHighlights {
         if (fill != 0) graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, fill);
     }
 
-    // ------------------------------------------------------------------ Symbole (Order icons)
+    // ------------------------------------------------------------------ Symbols (order icons)
 
-    /** Teilweise gekauft, und es liegt etwas zum Abholen bereit: ein gelbes Prozentzeichen */
+    /** Partially bought, and something is ready to be picked up: a yellow percent sign */
     public static final int ICON_PART = 1;
-    /** Ganz erfüllt, bereit zum Abholen: ein grünes Häckchen */
+    /** Completely filled, ready to be picked up: a green check mark */
     public static final int ICON_FULL = 2;
-    /** Läuft bald ab: ein gelber Wecker */
+    /** Expires soon: a yellow alarm clock */
     public static final int ICON_EXPIRING = 3;
-    /** Abgelaufen: ein roter Wecker */
+    /** Expired: a red alarm clock */
     public static final int ICON_EXPIRED = 4;
 
     private static final byte[] icons = new byte[MAX_SLOTS];
     private static int iconCount = 0;
 
-    /** Ein kleines Zeichen in die linke obere Ecke eines Platzes setzen; Nummern außerhalb des Fensters und unbekannte Zeichen werden übergangen */
+    /** Put a small symbol into the top left corner of a slot; numbers outside the window and unknown symbols are skipped */
     public static void markIcon(int slotIndex, int icon) {
         if (slotIndex < 0 || slotIndex >= MAX_SLOTS || icon < ICON_PART || icon > ICON_EXPIRED) return;
         if (icons[slotIndex] == 0) iconCount++;
         icons[slotIndex] = (byte) icon;
     }
 
-    /** Alle Symbole löschen */
+    /** Delete all symbols */
     public static void clearIcons() {
         if (iconCount == 0) return;
         java.util.Arrays.fill(icons, (byte) 0);
         iconCount = 0;
     }
 
-    /** Wie viele Plätze gerade ein Symbol tragen */
+    /** How many slots currently carry a symbol */
     public static int iconCount() {
         return iconCount;
     }
 
-    /** Das Symbol eines Platzes ({@link #ICON_PART} ... {@link #ICON_EXPIRED}) oder 0 */
+    /** The symbol of a slot ({@link #ICON_PART} ... {@link #ICON_EXPIRED}) or 0 */
     public static int iconOf(int slotIndex) {
         return slotIndex >= 0 && slotIndex < MAX_SLOTS ? icons[slotIndex] : 0;
     }
 
-    /** Der Text zu einem Symbol, fett und in der Farbe von Skyblockers Basar-Hilfe; einmal gebaut, nicht je Bild */
+    /** The text for a symbol, bold and in the color of Skyblocker's Bazaar helper; built once, not per frame */
     private static final class Icons {
         private static final int RED = 0xE60B1E;
         private static final int YELLOW = 0xE6BA0B;
@@ -188,7 +188,7 @@ public final class WindowHighlights {
         }
     }
 
-    /** Vom Einsprung gerufen, nachdem das Stück gezeichnet ist: Das Symbol liegt oben links im Platz, kleiner als die Schrift sonst, und über dem Stück */
+    /** Called from the hook after the item has been drawn: the symbol lies at the top left of the slot, smaller than the font otherwise, and above the item */
     public static void onSlotDrawn(GuiGraphicsExtractor graphics, Slot slot) {
         if (iconCount == 0 || slot.container instanceof Inventory) return;
         net.minecraft.network.chat.Component text = Icons.of(iconOf(slot.index));

@@ -8,24 +8,24 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Schickt Befehle nacheinander, mit Abstand.
+ * Sends commands one after another, with a gap.
  *
- * Ein Klick im Chat führt nur einen Befehl aus. Wo mehrere gebraucht werden - erst
- * {@code /gfs OIL_BARREL 5}, eine Sekunde später {@code /call ...} - übernimmt diese Folge:
- * Der erste Befehl geht im nächsten Tick, jeder weitere erst {@link #GAP_MILLIS} nach dem
- * vorigen. Der Abstand gilt auch zwischen zwei Folgen, die kurz hintereinander kommen, damit
- * Hypixel keine Befehle verschluckt oder bremst.
+ * A click in chat runs only one command. Where several are needed - first
+ * {@code /gfs OIL_BARREL 5}, a second later {@code /call ...} - this sequence takes over:
+ * the first command goes out in the next tick, each further one only {@link #GAP_MILLIS} after the
+ * previous one. The gap also applies between two sequences that arrive in quick succession, so that
+ * Hypixel does not swallow or throttle commands.
  *
- * Der Takt kommt aus dem Tick, nicht aus einem Schlaf oder einem eigenen Thread: Es läuft alles
- * auf dem Hauptthread, und wer die Welt verlässt, lässt die Reste verfallen.
+ * The timing comes from the tick, not from a sleep or a thread of its own: everything runs
+ * on the main thread, and whoever leaves the world lets the rest lapse.
  */
 public final class CommandSequence {
 
-    /** So lange nach einem Befehl wartet der nächste. Eine Sekunde, wie vom User für das Auftanken gewünscht */
+    /** How long after a command the next one waits. One second, as requested by the user for refuelling */
     public static final long GAP_MILLIS = 1000L;
 
     private static final ArrayDeque<String> queue = new ArrayDeque<>();
-    /** Frühestens dann darf der nächste Befehl hinaus */
+    /** The earliest time at which the next command may go out */
     private static long nextAt = 0L;
 
     private CommandSequence() {
@@ -35,7 +35,7 @@ public final class CommandSequence {
         ClientTickEvents.END_CLIENT_TICK.register(CommandSequence::tick);
     }
 
-    /** Hängt Befehle hinten an. Mit oder ohne führenden Schrägstrich - gesendet wird ohne */
+    /** Appends commands at the end. With or without a leading slash - they are sent without */
     public static void enqueue(List<String> commands) {
         for (String command : commands) {
             if (command == null) continue;
@@ -45,7 +45,7 @@ public final class CommandSequence {
         }
     }
 
-    /** Wie viele Befehle noch warten */
+    /** How many commands are still waiting */
     public static int pending() {
         return queue.size();
     }
@@ -56,24 +56,24 @@ public final class CommandSequence {
 
     private static void tick(Minecraft client) {
         if (queue.isEmpty()) return;
-        // Ohne Verbindung (Welt verlassen, Verbindung weg) hat der Rest keinen Sinn mehr
+        // Without a connection (world left, connection gone) the rest makes no sense any more
         if (client.player == null || client.getConnection() == null) {
             queue.clear();
             return;
         }
         var connection = client.getConnection();
-        // Die Befehle dieser Folge sind die der Mod (/gfs OIL_BARREL 5): Tab Complete darf ihre Unterstriche nicht anfassen
+        // The commands of this sequence are the mod's own (/gfs OIL_BARREL 5): Tab Complete must not touch their underscores
         step(System.currentTimeMillis(), command -> com.shokiteufel.shokimod.chat.GfsUnderscores.asOwn(() -> connection.sendCommand(command)));
     }
 
-    /** Ein Schritt der Folge: sendet den nächsten Befehl, wenn der Abstand vorbei ist. Getrennt vom Tick, damit es sich ohne Spiel prüfen lässt */
+    /** One step of the sequence: sends the next command once the gap has passed. Separate from the tick, so that it can be tested without the game */
     static void step(long now, Consumer<String> sender) {
         if (queue.isEmpty() || now < nextAt) return;
         sender.accept(queue.poll());
         nextAt = now + GAP_MILLIS;
     }
 
-    /** Nur für die Tests: leer und ohne Wartezeit */
+    /** Only for the tests: empty and without waiting time */
     static void resetForTests() {
         queue.clear();
         nextAt = 0L;
