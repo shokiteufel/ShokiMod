@@ -43,6 +43,17 @@ class ForgeWindowTest {
     }
 
     @Test
+    void runningSlotsCountAtOnceAndEmptyOnesOnlyAfterTheWindowHasFilled() {
+        var running = new ForgeWindowParser.Entry(1, ForgeWindowParser.Kind.RUNNING, "Refined Diamond", 60_000L, "");
+        var none = new ForgeWindowParser.Entry(2, ForgeWindowParser.Kind.NONE, "", 0L, "");
+        var both = List.of(running, none);
+
+        assertEquals(List.of(running), ForgeWindow.usable(both, 1), "schon im ersten Tick steht die neue Zeit");
+        assertEquals(List.of(running), ForgeWindow.usable(both, ForgeWindow.EMPTY_AFTER_TICKS), "ein noch ladender Platz loescht nichts");
+        assertEquals(both, ForgeWindow.usable(both, ForgeWindow.EMPTY_AFTER_TICKS + 1));
+    }
+
+    @Test
     void onlyAFewDifferentTitlesAreKept() {
         for (int i = 0; i < ForgeWindow.MAX_TITLES; i++) assertTrue(ForgeWindow.mayLog("Forge " + i));
         assertFalse(ForgeWindow.mayLog("Forge one more"), "sonst wuerde jedes Fenster mit Forge im Titel ein Eintrag");

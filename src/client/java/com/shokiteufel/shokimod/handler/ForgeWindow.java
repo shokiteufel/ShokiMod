@@ -24,8 +24,9 @@ import java.util.regex.Pattern;
 /**
  * Liest das Forge-Fenster ("The Forge", {@link ForgeWindowParser}) und schreibt auf, was in Fenstern mit "Forge" im Titel steht.
  *
- * Wunsch (25.11.): Die Zeit soll aus dem Forge-Fenster kommen statt aus der Tab-Liste, denn dort steht sie auf die Sekunde. Seit 2.7.3 tut sie das: Das Fenster wird
- * zehn Ticks nach dem Öffnen und dann alle zehn Ticks gelesen ({@link #readSlots}), und {@link ForgeTracker#processWindow} legt das Ende auf die Sekunde fest. Der
+ * Wunsch (25.11.): Die Zeit soll aus dem Forge-Fenster kommen statt aus der Tab-Liste, denn dort steht sie auf die Sekunde. Seit 2.7.3 tut sie das: Solange das Fenster
+ * offen ist, wird es in jedem Tick gelesen ({@link #readSlots}), und {@link ForgeTracker#processWindow} legt das Ende auf die Sekunde fest. Seit 2.15.2 nicht mehr erst
+ * nach einer Sekunde: Wer nach dem Einlegen gleich wieder schloss, dem fehlten die neuen Zeiten. Der
  * Wortlaut stammt aus SkyOcean/SkyblockAPI (siehe {@link ForgeWindowParser}); wie ein FERTIGER Platz aussieht, ist nicht belegt - dafür bleibt das Log: Je
  * Fenstertitel mit "Forge" werden die ersten Öffnungen festgehalten ("[Forge] window ..."), eine Sekunde nach dem Öffnen, wenn der Server die Plätze geliefert hat.
  *
@@ -53,12 +54,15 @@ public final class ForgeWindow {
         ClientTickEvents.END_CLIENT_TICK.register(ForgeWindow::tick);
     }
 
-    /** Erstes Lesen der Plätze nach dem Öffnen, dann alle so viele Ticks: Der Server liefert die Plätze kurz nach dem Fenster, und die Zeit dort läuft weiter */
-    static final int READ_FIRST_TICKS = 10;
-    static final int READ_EVERY_TICKS = 10;
+    /**
+     * So viele Ticks muss ein Fenster offen sein, bevor ein Platz ohne Gegenstand als leer gilt: Der Server liefert die Plätze kurz nach dem Fenster. Laufende und
+     * fertige Plätze gelten sofort - ein Gegenstand, der da ist, ist da.
+     */
+    static final int EMPTY_AFTER_TICKS = 10;
 
     private static boolean reading = false;
     private static int readTicks = 0;
+    private static Object readScreen = null;
 
     private static void tick(Minecraft client) {
         if (!FeatureGate.forge() || client == null || client.player == null
@@ -108,16 +112,19 @@ public final class ForgeWindow {
         if (!reading) return;
         reading = false;
         readTicks = 0;
+        readScreen = null;
         ForgeTracker.windowClosed();
     }
 
     /** Die sieben Plätze des Fensters lesen und dem Merker geben ({@link ForgeTracker#processWindow}) */
     private static void readSlots(Minecraft client, AbstractContainerScreen<?> screen) {
-        if (!reading) {
+        // Ein neu geöffnetes Fenster (auch eines, das ein altes ohne Pause ablöst) muss sich erst wieder füllen
+        if (!reading || screen != readScreen) {
             reading = true;
+            readScreen = screen;
             readTicks = 0;
         }
-        if (readTicks++ < READ_FIRST_TICKS || (readTicks - READ_FIRST_TICKS) % READ_EVERY_TICKS != 0) return;
+        readTicks++;
 
         int filled = 0;
         List<ForgeWindowParser.Entry> entries = new ArrayList<>();
@@ -132,7 +139,13 @@ public final class ForgeWindow {
                     stack.isEmpty() ? List.of() : SkyBlockItems.loreOf(stack));
             if (entry != null) entries.add(entry);
         }
-        ForgeTracker.processWindow(entries, ForgeWindowParser.populated(filled), System.currentTimeMillis());
+        ForgeTracker.processWindow(usable(entries, readTicks), ForgeWindowParser.populated(filled), System.currentTimeMillis());
+    }
+
+    /** Die Plätze, die nach so vielen Ticks schon gelten: In den ersten {@link #EMPTY_AFTER_TICKS} Ticks fallen die ohne Gegenstand weg */
+    static List<ForgeWindowParser.Entry> usable(List<ForgeWindowParser.Entry> entries, int ticks) {
+        if (ticks > EMPTY_AFTER_TICKS) return entries;
+        return entries.stream().filter(e -> e.kind() != ForgeWindowParser.Kind.NONE).toList();
     }
 
     /** Darf dieses Fenster noch ins Log? Je Titel höchstens {@link #MAX_OPENINGS_PER_TITLE} Mal, und höchstens {@link #MAX_TITLES} Titel */
@@ -171,5 +184,6 @@ public final class ForgeWindow {
         ticksOpen = 0;
         reading = false;
         readTicks = 0;
+        readScreen = null;
     }
 }
