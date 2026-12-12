@@ -1,5 +1,6 @@
 package com.shokiteufel.shokimod.chat;
 
+import net.minecraft.network.chat.Component;
 import com.shokiteufel.shokimod.data.ModConfig.ChatTabCategory;
 import com.shokiteufel.shokimod.data.ModConfig.RareDropMessagesCategory;
 
@@ -109,6 +110,16 @@ final class RareDropMessages {
             return out.replace(at, at, StyledText.ofLegacy("§" + code + "§l" + rarity + " "));
         }
         return null;
+    }
+
+    /**
+     * Die Zeile ohne Farbcodes, bei einem Pet mit der Seltenheit aus der Farbe des Namens ("PET DROP! COMMON Slug"). Für Leser, die nur den Text bekommen:
+     * Hypixel nennt die Seltenheit nur als Farbe. Unabhängig vom Schalter "Pet Drop Rarity"; ohne erkennbare Farbe bleibt {@code plain}.
+     */
+    public static String plainWithPetRarity(Component message, String plain) {
+        if (!plain.contains("PET DROP!")) return plain;
+        StyledText marked = petRarity(StyledText.of(message));
+        return marked == null ? plain : marked.plain();
     }
 
     /** Der billige Blick vor den Mustern: Eines der fünf Stücke muss in der Zeile stehen */

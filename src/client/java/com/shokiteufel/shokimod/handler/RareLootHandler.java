@@ -418,7 +418,16 @@ public final class RareLootHandler {
 
         Drop drop = RareLootParser.parse(clean);
         if (drop == null) return;
-        dispatch(drop, clean, now, false);
+        dispatch(withoutGuessing(clean, drop), clean, now, false);
+    }
+
+    /**
+     * Ein Pet ohne Seltenheit in der Zeile: Die Kennungen aller Stufen stehen zur Wahl, und die erste mit Preis wäre geraten (ein Common Slug wurde als
+     * Epic für 2,5m gemeldet). Dann gilt nur die niedrigste Stufe; das Pet im Inventar, aus dem auch der Profit Tracker liest, nennt die wahre.
+     */
+    static Drop withoutGuessing(String clean, Drop drop) {
+        if (!clean.startsWith("PET DROP!") || drop.itemIdCandidates().size() <= 1) return drop;
+        return new Drop(drop.displayName(), drop.amount(), drop.context(), List.of(drop.itemIdCandidates().get(0)));
     }
 
     // ------------------------------------------------------------------ Double or Nothing

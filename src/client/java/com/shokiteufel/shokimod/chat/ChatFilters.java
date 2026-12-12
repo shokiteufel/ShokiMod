@@ -72,6 +72,16 @@ public final class ChatFilters {
     private ChatFilters() {
     }
 
+    /** Wird gerade eine Zeile der Mod in den Chat geschrieben? Wer Hypixels Zeilen auswertet, hat das Original dann schon gesehen */
+    public static boolean isSending() {
+        return sending;
+    }
+
+    /** {@link RareDropMessages#plainWithPetRarity} für Leser außerhalb dieses Pakets */
+    public static String plainWithPetRarity(Component message, String plain) {
+        return RareDropMessages.plainWithPetRarity(message, plain);
+    }
+
     /** Der Blick auf die Spieler in der Nähe, einmal in der Sekunde - nur wenn Hide Far Deaths an ist */
     public static void register() {
         ClientTickEvents.END_CLIENT_TICK.register(ChatFilters::tick);

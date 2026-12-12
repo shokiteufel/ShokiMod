@@ -85,7 +85,11 @@ public class NetworkHandler {
             // Das Leap Menu: die Meldung nach einem Sprung (Partychat, Spieler ausblenden) und der Stand von Tür, Blutraum und Kern
             com.shokiteufel.shokimod.sprung.SprungMenue.chat(unformattedMsg);
             // Seltene Funde ebenso: bewerten und melden, die Zeile bleibt
-            RareLootHandler.onChatMessage(unformattedMsg);
+            // Ein Pet nennt seine Seltenheit nur als Farbe, deshalb bekommt der Alarm sie als Wort. Die von "Pet Drop Rarity" neu geschriebene Zeile ist
+            // derselbe Fund und wird nicht noch einmal gewertet
+            if (!(com.shokiteufel.shokimod.chat.ChatFilters.isSending() && unformattedMsg.contains("PET DROP!"))) {
+                RareLootHandler.onChatMessage(com.shokiteufel.shokimod.chat.ChatFilters.plainWithPetRarity(message, unformattedMsg));
+            }
             // Die Crystal Hollows: eine Zeile, die einen Ort belegt (ein NPC spricht, ein Kristall wird gemeldet), setzt ihn auf die eigene Stelle
             com.shokiteufel.shokimod.handler.CrystalMap.onChatMessage(unformattedMsg);
             // Ein Pet auf Höchststufe gehört in den Kasten - es fällt nie ins Inventar
