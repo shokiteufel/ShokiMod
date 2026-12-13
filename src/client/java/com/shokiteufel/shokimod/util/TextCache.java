@@ -4,7 +4,10 @@ import java.util.HashMap;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Cached answers for what the interface asks in every frame and rarely changes: how wide a text is, what it looks like without colour
@@ -26,6 +29,10 @@ public final class TextCache {
     private static final HashMap<String, String> OHNE_FARBEN = new HashMap<>();
     private static final HashMap<String, String[]> ZELLEN = new HashMap<>();
     private static final HashMap<ChatFormatting, HashMap<String, Component>> TEXTE = new HashMap<>();
+    private static final HashMap<String, FormattedCharSequence> VISUAL = new HashMap<>();
+    private static Language visualLanguage;
+    private static long visualExpires;
+    private static int visualRequests;
     private static Font schrift;
     private static long verfaelltNach;
     private static int anfragen;
@@ -44,6 +51,31 @@ public final class TextCache {
             BREITEN.put(text, b);
         }
         return b;
+    }
+
+    /**
+     * The text in the order in which it is drawn, like Minecraft builds it for every {@code text(font, String, ...)} call - but only once per
+     * text. Building it runs the right-to-left check over the whole string; in a profile that was a third of the time of all HUD text
+     * (spark, 13.12.). The result depends on the language, so a change of language clears the table; it also expires like the widths, so that
+     * a mod that changes how strings are read does not stay unseen for long.
+     */
+    public static FormattedCharSequence visualOrder(String text) {
+        Language language = Language.getInstance();
+        if (language != visualLanguage) {
+            VISUAL.clear();
+            visualLanguage = language;
+            visualExpires = System.nanoTime() + GUELTIG_NANOS;
+        } else if ((++visualRequests & UHR_MASKE) == 0 && System.nanoTime() - visualExpires > 0L) {
+            VISUAL.clear();
+            visualExpires = System.nanoTime() + GUELTIG_NANOS;
+        }
+        FormattedCharSequence sequence = VISUAL.get(text);
+        if (sequence == null) {
+            if (VISUAL.size() >= GRENZE) VISUAL.clear();
+            sequence = language.getVisualOrder(FormattedText.of(text));
+            VISUAL.put(text, sequence);
+        }
+        return sequence;
     }
 
     /**
@@ -97,7 +129,7 @@ public final class TextCache {
 
     /** How many entries are cached - for checking that the tables stay bounded */
     static int groesse() {
-        int n = BREITEN.size() + OHNE_FARBEN.size() + ZELLEN.size();
+        int n = BREITEN.size() + OHNE_FARBEN.size() + ZELLEN.size() + VISUAL.size();
         for (HashMap<String, Component> t : TEXTE.values()) n += t.size();
         return n;
     }
@@ -108,6 +140,8 @@ public final class TextCache {
         OHNE_FARBEN.clear();
         ZELLEN.clear();
         TEXTE.clear();
+        VISUAL.clear();
+        visualLanguage = null;
         schrift = null;
         verfaelltNach = 0L;
         anfragen = 0;

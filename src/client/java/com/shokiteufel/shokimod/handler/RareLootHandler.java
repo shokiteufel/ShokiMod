@@ -156,8 +156,17 @@ public final class RareLootHandler {
     }
 
     /** A find from the chat that is waiting for its "Double or Nothing" result: what is needed for sharing, whether sharing is waiting, and its banner (null: none) */
-    private record Held(Drop drop, String clean, boolean dye, boolean lootshare, boolean shareHeld, BannerRef banner) {
+    private record Held(Drop drop, String clean, boolean dye, boolean lootshare, boolean shareHeld, BannerRef banner, long at) {
     }
+
+    /**
+     * A find whose share waits for the name tags: the chat called it shared loot, and whether only own creatures died around its line is known
+     * {@link MobOwnership#DECIDE_AFTER_MILLIS} later (see {@link MobOwnership})
+     */
+    private record Recheck(Drop drop, String clean, boolean dye, long at) {
+    }
+
+    private static final java.util.ArrayDeque<Recheck> rechecks = new java.util.ArrayDeque<>();
 
     /** First the find, then the result: for this long the banner stands unchanged, counted from ITS start (it may be queued behind others), before it crumbles (the RNG animation, user's wish, 5.12.) */
     private static final long CRUMBLE_AFTER_MILLIS = 1_100L;
@@ -193,6 +202,12 @@ public final class RareLootHandler {
         ClientTickEvents.END_CLIENT_TICK.register(RareLootHandler::drainOutbox);
         // Finds that have waited in vain for the "Double or Nothing" result continue unchanged
         ClientTickEvents.END_CLIENT_TICK.register(client -> tickOutcomes());
+        // Whose creature died (own or loot share), and the shares that wait for that answer
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (!active()) return;
+            MobOwnership.tick(client);
+            tickRechecks();
+        });
         // The sounds that are to play one after another (setting "Several sounds")
         ClientTickEvents.END_CLIENT_TICK.register(client -> RareLootSounds.tick());
     }
@@ -210,6 +225,8 @@ public final class RareLootHandler {
     /** After a world change no lootshare proof applies anymore */
     public static void reset() {
         lastLootShareAt = 0L;
+        MobOwnership.reset();
+        rechecks.clear();
         bundleUntil = 0L;
         bundleLines = 0;
         announced.clear();
@@ -330,6 +347,7 @@ public final class RareLootHandler {
         }
 
         followLootShare(clean, now);
+        MobOwnership.onChatMessage(clean, now);
 
         // Double or Nothing: "JACKPOT! You just DOUBLED a X!" / "WOMP WOMP! You just DELETED a X!". The line is not a find; it decides about the find that was just reported
         DoubleOrNothing.Outcome outcome = DoubleOrNothing.parse(clean);
@@ -464,8 +482,12 @@ public final class RareLootHandler {
         boolean holdShare = reason != null && cfg().shareEnabled;
         // Decided now: a share held back for "Double or Nothing" goes out later, when other lines have passed
         boolean lootshare = sharedLoot(clean, now, false);
-        BannerRef banner = evaluate(drop, clean, now, dye, false, true, !holdShare, lootshare);
-        Held held = new Held(drop, clean, dye, lootshare, holdShare, banner);
+        // The chat says "shared" only because a receipt stood right before the line. If name tags are being read, the share waits a moment for
+        // them: one's own creature may have died right after someone else's
+        boolean recheck = !holdShare && lootshare && !clean.startsWith("LOOT SHARE") && MobOwnership.watching(now);
+        BannerRef banner = evaluate(drop, clean, now, dye, false, true, !holdShare && !recheck, lootshare);
+        if (recheck) rechecks.addLast(new Recheck(drop, clean, dye, now));
+        Held held = new Held(drop, clean, dye, lootshare, holdShare, banner, now);
         DoubleOrNothing.Offered offered = outcomes.offer(held, drop.displayName(), now, true);
         if (offered.state() == DoubleOrNothing.State.RESOLVED) {
             resolve(held, offered.outcome(), now);
@@ -499,7 +521,30 @@ public final class RareLootHandler {
             note("  not shared: the find was deleted");
             return;
         }
-        evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true, held.lootshare());
+        evaluate(new Drop(drop.displayName(), amount, drop.context(), drop.itemIdCandidates()), held.clean(), now, held.dye(), false, false, true,
+                confirmedShare(held.lootshare(), held.clean(), held.at()));
+    }
+
+    /**
+     * The chat's answer, corrected by the name tags: a find the chat calls shared is one's own if only own creatures died around its line
+     * ({@link MobOwnership.Verdict#OWN}). Everything else stays as the chat says.
+     */
+    static boolean confirmedShare(boolean chatSaysShared, String clean, long lineAt) {
+        if (!chatSaysShared || clean.startsWith("LOOT SHARE")) return chatSaysShared;
+        MobOwnership.Verdict verdict = MobOwnership.verdict(lineAt);
+        note("  loot share check for \"" + clean + "\": " + verdict + " (" + MobOwnership.describe(lineAt) + ")"
+                + (verdict == MobOwnership.Verdict.OWN ? " - shared as my own drop" : " - stays a loot share"));
+        return verdict != MobOwnership.Verdict.OWN;
+    }
+
+    /** Every tick: shares that waited for the name tags go out now */
+    private static void tickRechecks() {
+        if (rechecks.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        while (!rechecks.isEmpty() && now - rechecks.peekFirst().at() >= MobOwnership.DECIDE_AFTER_MILLIS) {
+            Recheck r = rechecks.removeFirst();
+            evaluate(r.drop(), r.clean(), now, r.dye(), false, false, true, confirmedShare(true, r.clean(), r.at()));
+        }
     }
 
     /** Every tick: finds that have waited in vain for their result are shared unchanged (if sharing was waiting) */
@@ -511,7 +556,7 @@ public final class RareLootHandler {
         for (Held held : outcomes.expire(now)) {
             if (!held.shareHeld()) continue;
             note("drop \"" + held.clean() + "\": no Double or Nothing line came, shared as it is");
-            evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true, held.lootshare());
+            evaluate(held.drop(), held.clean(), now, held.dye(), false, false, true, confirmedShare(held.lootshare(), held.clean(), held.at()));
         }
     }
 

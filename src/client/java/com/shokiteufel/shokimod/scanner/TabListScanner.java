@@ -22,6 +22,14 @@ public class TabListScanner {
     private static List<String> previousFormattedLines = null;
 
     /**
+     * The list is read on every fifth tick (four times a second), not on every one: reading means turning about eighty entries into text,
+     * sorting them and comparing them with the last reading, and in a profile that alone was half a percent of the frame time (spark, 13.12.).
+     * Nothing that hangs on the list needs it faster - area, pet, commissions and timers change by the second at most.
+     */
+    static final int SCAN_EVERY_TICKS = 5;
+    private static int ticksSinceScan = SCAN_EVERY_TICKS;
+
+    /**
      * The tab list read last, without color codes.
      *
      * For troubleshooting: what Hypixel actually writes there can otherwise only
@@ -41,7 +49,13 @@ public class TabListScanner {
     }
 
     private static void scanTabList(Minecraft client) {
-        if (client.level == null || client.player == null) return;
+        if (client.level == null || client.player == null) {
+            // The first tick in a world reads at once
+            ticksSinceScan = SCAN_EVERY_TICKS;
+            return;
+        }
+        if (++ticksSinceScan < SCAN_EVERY_TICKS) return;
+        ticksSinceScan = 0;
         // Without a consumer the list is not read at all: turning every line into
         // text is the most expensive operation of this mod, and it occurs every tick
         if (!FeatureGate.location()) return;

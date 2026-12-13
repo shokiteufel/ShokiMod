@@ -32,6 +32,8 @@ public final class FishingHookHud {
         if (!ModConfig.INSTANCE.fishing.hookDisplay.enabled) return false;
         if (HudEditorScreen.isOpen()) return true;
         if (FishingHookDisplay.shown() == null) return false;
+        // "Show Timer over Inventory": the user wants the number there too, also over the items
+        if (ModConfig.INSTANCE.fishing.hookDisplay.showOverInventory) return true;
         net.minecraft.client.gui.screens.Screen screen = net.minecraft.client.Minecraft.getInstance().gui.screen();
         return screen == null || !windowCovers(screen.getClass());
     }

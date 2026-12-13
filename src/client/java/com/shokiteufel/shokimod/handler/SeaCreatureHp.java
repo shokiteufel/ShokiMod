@@ -345,7 +345,7 @@ public final class SeaCreatureHp {
         return sb.toString();
     }
 
-    private static String plainOf(String formatted) {
+    static String plainOf(String formatted) {
         return FORMAT.matcher(formatted).replaceAll("");
     }
 

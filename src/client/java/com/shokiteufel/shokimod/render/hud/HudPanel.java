@@ -669,16 +669,21 @@ public class HudPanel {
     private static void text(GuiGraphicsExtractor graphics, Font font, String text, String plain,
                              int x, int y, int colour) {
         int fill = opaque(colour);
+        if (text == null) return;
+        // The drawing order of a line is built once per text (TextCache), not in every frame as the String overload does
         if (!ModConfig.INSTANCE.hud.glowingHudText) {
-            graphics.text(font, text, x, y, fill, true);
+            graphics.text(font, TextCache.visualOrder(text), x, y, fill, true);
             return;
         }
 
         int outline = outlineOf(colour);
-        for (int[] offset : GlowOffsets.OFFSETS) {
-            graphics.text(font, plain, x + offset[0], y + offset[1], outline, false);
+        if (plain != null) {
+            net.minecraft.util.FormattedCharSequence dark = TextCache.visualOrder(plain);
+            for (int[] offset : GlowOffsets.OFFSETS) {
+                graphics.text(font, dark, x + offset[0], y + offset[1], outline, false);
+            }
         }
-        graphics.text(font, text, x, y, fill, false);
+        graphics.text(font, TextCache.visualOrder(text), x, y, fill, false);
     }
 
     /**

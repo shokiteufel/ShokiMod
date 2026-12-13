@@ -2979,6 +2979,11 @@ public class ModConfig extends Config {
         @ConfigEditorBoolean
         public boolean hideArmorStand = true;
 
+        @Expose
+        @ConfigOption(name = "Show Timer over Inventory", desc = "Keeps the hook timer on screen while your inventory, a chest or a menu is open. Off hides it there so it does not cover items.")
+        @ConfigEditorBoolean
+        public boolean showOverInventory = false;
+
         // Position of the box, set via /shoki hud; no background (opacity 0), only the text
         @Expose
         public float hudX = 0.5f;
