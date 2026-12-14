@@ -3,7 +3,8 @@
 	"package": "com.shokiteufel.shokimod.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ChatComponentTabsMixin"
+		"ChatComponentTabsMixin",
+		"ChatNameMenuMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

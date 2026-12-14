@@ -5131,6 +5131,11 @@ public class ModConfig extends Config {
         public boolean kickByRole = false;
 
         @Expose
+        @ConfigOption(name = "Chat name menu", desc = "Left click a player's name in chat for a menu: Party invite, View Profile, Guild invite, Msg Player. Shift + click works as before.")
+        @ConfigEditorBoolean
+        public boolean chatNameMenu = false;
+
+        @Expose
         @ConfigOption(name = "Skip party chat without party", desc = "Mod messages to the party chat (rare loot, cocoon, shiny, ...) are skipped while Hypixel says you are in no party. Needs Hypixel Mod API.")
         @ConfigEditorBoolean
         public boolean skipPartyChat = false;
