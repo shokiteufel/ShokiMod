@@ -64,7 +64,7 @@ public final class ProfitPartyCommand {
 
     /** Every chat line, without colour codes */
     public static void onChatMessage(String unformatted) {
-        ModConfig.PartyCategory cfg = ModConfig.INSTANCE.guild.party;
+        var cfg =ModConfig.INSTANCE.guild.party;
         if (!cfg.profitCommand || unformatted == null || !unformatted.startsWith("Party >")) return;
         String sender = senderOf(unformatted);
         if (sender == null) return;
