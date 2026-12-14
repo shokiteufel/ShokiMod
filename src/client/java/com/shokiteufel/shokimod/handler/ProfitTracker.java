@@ -1195,6 +1195,23 @@ public final class ProfitTracker {
     }
 
     /**
+     * The total of the Session, whatever the panel is showing (Day, Total) - for the party command "!sprofit". Computed freshly and past the memo of {@link #rows()}; only on the
+     * client thread, because the view is switched for the moment of the computation.
+     */
+    public static double sessionTotal() {
+        if (view() == ModConfig.ProfitView.SESSION) return total();
+        ModConfig.ProfitView shown = cfg().view;
+        cfg().view = ModConfig.ProfitView.SESSION;
+        try {
+            double sum = 0;
+            for (Row row : computeRows()) sum += row.value();
+            return sum;
+        } finally {
+            cfg().view = shown;
+        }
+    }
+
+    /**
      * What has been deducted so far, by origin: chest (coins and keys), corpse keys,
      * campfires, baits. The values are negative; whatever cost nothing is missing.
      */

@@ -5136,6 +5136,16 @@ public class ModConfig extends Config {
         public boolean chatNameMenu = false;
 
         @Expose
+        @ConfigOption(name = "!sprofit", desc = "Write !sprofit in party chat to post your Profit Tracker Session there: total profit, profit/h and active time. Only works in party chat.")
+        @ConfigEditorBoolean
+        public boolean profitCommand = false;
+
+        @Expose
+        @ConfigOption(name = "Answer party members", desc = "With !sprofit on, also answers when someone else in your party writes !sprofit. Off: only your own line counts.")
+        @ConfigEditorBoolean
+        public boolean profitCommandOthers = false;
+
+        @Expose
         @ConfigOption(name = "Skip party chat without party", desc = "Mod messages to the party chat (rare loot, cocoon, shiny, ...) are skipped while Hypixel says you are in no party. Needs Hypixel Mod API.")
         @ConfigEditorBoolean
         public boolean skipPartyChat = false;

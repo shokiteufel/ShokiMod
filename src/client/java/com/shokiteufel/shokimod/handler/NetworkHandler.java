@@ -130,6 +130,8 @@ public class NetworkHandler {
             com.shokiteufel.shokimod.handler.VanguardGuildCall.onChatMessage(unformattedMsg);
             // Party invites: remember the pending one (accept key) and offer a word in guild chat for inviting
             PartyInvites.onChatMessage(message, unformattedMsg);
+            // "!sprofit" in the party chat: the Session of the Profit Tracker goes into the party chat
+            com.shokiteufel.shokimod.handler.ProfitPartyCommand.onChatMessage(unformattedMsg);
             // What it costs to start a slayer boss goes into the balance
             com.shokiteufel.shokimod.handler.SlayerSpawnCost.onChatMessage(unformattedMsg);
             // How long the boss took: start of the quest, spawn and death of the boss
