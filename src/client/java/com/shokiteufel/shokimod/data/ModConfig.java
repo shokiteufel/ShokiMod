@@ -5136,9 +5136,10 @@ public class ModConfig extends Config {
         public boolean chatNameMenu = false;
 
         @Expose
-        @ConfigOption(name = "!sprofit", desc = "Write !sprofit in party chat to post your Profit Tracker Session there: total profit, profit/h and active time. Only works in party chat.")
+        @ConfigOption(name = "!sprofit", desc = "Write !sprofit in party chat to post your Profit Tracker Session there: total profit, profit/h, active time and top item. On from the start.")
         @ConfigEditorBoolean
-        public boolean profitCommand = false;
+        // On from the start (the user's request, 14.12.). The name of the field is new since 2.15.12, so that the "off" which 2.15.11 saved as its default does not stay
+        public boolean sprofit = true;
 
         @Expose
         @ConfigOption(name = "Answer party members", desc = "With !sprofit on, also answers when someone else in your party writes !sprofit. Off: only your own line counts.")

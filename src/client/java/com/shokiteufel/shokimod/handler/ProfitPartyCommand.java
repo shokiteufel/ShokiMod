@@ -62,10 +62,20 @@ public final class ProfitPartyCommand {
         return text + " | Profit/h: " + ItemValue.format(perHour) + " | Active: " + duration(uptimeMillis);
     }
 
+    /**
+     * Pure: the answer with the most valuable item of the Session behind it ("... | Top: x11 Emperor's Skull") - the user's request (14.12.): "the top 1 item from the Session tracker
+     * should be posted along, x11 Emperor's Skull as an example". Without an item (nothing found yet, or no name) the answer stays as it is.
+     */
+    static String withTop(String answer, long count, String name) {
+        if (name == null || count <= 0) return answer;
+        String clean = name.replaceAll("§.", "").trim();
+        return clean.isEmpty() ? answer : answer + " | Top: x" + count + " " + clean;
+    }
+
     /** Every chat line, without colour codes */
     public static void onChatMessage(String unformatted) {
         var cfg =ModConfig.INSTANCE.guild.party;
-        if (!cfg.profitCommand || unformatted == null || !unformatted.startsWith("Party >")) return;
+        if (!cfg.sprofit ||unformatted == null || !unformatted.startsWith("Party >")) return;
         String sender = senderOf(unformatted);
         if (sender == null) return;
         Minecraft client = Minecraft.getInstance();
@@ -75,7 +85,13 @@ public final class ProfitPartyCommand {
         long now = System.currentTimeMillis();
         if (now - lastAnswer < COOLDOWN_MILLIS) return;
         lastAnswer = now;
-        String text = answer(ProfitTracker.sessionTotal(), ProfitTracker.cfg().uptimeMillis);
+        java.util.List<ProfitTracker.Row> rows = ProfitTracker.sessionRows();
+        double total = 0;
+        for (ProfitTracker.Row row : rows) total += row.value();
+        String answer = answer(total, ProfitTracker.cfg().uptimeMillis);
+        // The rows come sorted by value: the first one is the top item - if it is worth something at all
+        ProfitTracker.Row top = rows.isEmpty() || rows.get(0).value() <= 0 ? null : rows.get(0);
+        String text = top == null ? answer : withTop(answer, top.count(), top.name());
         // Not from inside the handling of the incoming line: the answer goes out with the next pass of the game
         client.execute(() -> PartyChat.send(client.getConnection(), text));
     }

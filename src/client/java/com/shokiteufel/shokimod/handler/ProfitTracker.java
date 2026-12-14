@@ -1199,13 +1199,18 @@ public final class ProfitTracker {
      * client thread, because the view is switched for the moment of the computation.
      */
     public static double sessionTotal() {
-        if (view() == ModConfig.ProfitView.SESSION) return total();
+        double sum = 0;
+        for (Row row : sessionRows()) sum += row.value();
+        return sum;
+    }
+
+    /** The rows of the Session, highest value first, whatever the panel is showing - see {@link #sessionTotal()} */
+    public static List<Row> sessionRows() {
+        if (view() == ModConfig.ProfitView.SESSION) return rows();
         ModConfig.ProfitView shown = cfg().view;
         cfg().view = ModConfig.ProfitView.SESSION;
         try {
-            double sum = 0;
-            for (Row row : computeRows()) sum += row.value();
-            return sum;
+            return computeRows();
         } finally {
             cfg().view = shown;
         }

@@ -13,10 +13,20 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProfitPartyCommandTest {
 
     @Test
-    void offFromTheStart() {
+    void theCommandIsOnFromTheStartAnsweringOthersIsNot() {
         ModConfig c = new ModConfig();
-        assertFalse(c.guild.party.profitCommand);
+        assertTrue(c.guild.party.sprofit);
         assertFalse(c.guild.party.profitCommandOthers);
+    }
+
+    @Test
+    void theTopItemComesLast() {
+        String answer = ProfitPartyCommand.answer(30_000_000d, 150 * 60_000L);
+        assertEquals("Session Profit: 30m | Profit/h: 12m | Active: 2h 30m | Top: x11 Emperor's Skull",
+                ProfitPartyCommand.withTop(answer, 11, "§6Emperor's Skull"));
+        assertEquals(answer, ProfitPartyCommand.withTop(answer, 0, "Emperor's Skull"));
+        assertEquals(answer, ProfitPartyCommand.withTop(answer, 3, null));
+        assertEquals(answer, ProfitPartyCommand.withTop(answer, 3, " "));
     }
 
     @Test
