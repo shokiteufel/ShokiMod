@@ -96,6 +96,8 @@ public final class HidePlayers {
 
     /** Should this entity be drawn? Called from the injection in {@code EntityRenderer.shouldRender} */
     public static boolean shouldRender(Entity entity) {
+        // Fishing > Frozen Blaze > Hide fishing mobs: a picked sea creature and its name tag are not drawn (one comparison while nothing is hidden)
+        if (HideFishingMobs.any() && HideFishingMobs.hides(entity)) return false;
         // Fishing > Hooks > Hide other players' fishing hooks: another player's hook is not drawn (after Feesh)
         if (entity instanceof net.minecraft.world.entity.projectile.FishingHook hook) return !HideOtherHooks.hides(hook);
         // Fishing > Frozen Blaze > Hide damage numbers: an armor stand with a damage number as its name is not drawn

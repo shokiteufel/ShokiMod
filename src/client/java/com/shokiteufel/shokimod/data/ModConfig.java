@@ -1272,6 +1272,9 @@ public class ModConfig extends Config {
                 com.shokiteufel.shokimod.handler.SeaCreatureTracker::askReset);
         // The HP display takes the same selection window as the alert: one more column
         INSTANCE.fishing.hp.openPicker = INSTANCE.fishing.rareCatch.openPicker;
+        INSTANCE.fishing.frozenBlaze.openHideMobs = () -> Minecraft.getInstance().execute(() ->
+                Minecraft.getInstance().setScreenAndShow(new com.shokiteufel.shokimod.gui.HideMobsScreen(
+                        Minecraft.getInstance().gui.screen())));
         INSTANCE.fishing.hp.openSound = soundPicker(() -> INSTANCE.fishing.hp.soundFile,
                 picked -> INSTANCE.fishing.hp.soundFile = picked);
         INSTANCE.fishing.hp.test = () -> Minecraft.getInstance().execute(
@@ -3135,6 +3138,20 @@ public class ModConfig extends Config {
         @ConfigOption(name = "Hide damage numbers", desc = "Hides all floating damage numbers in full Frozen Blaze armor, yours and others'. The aura hits every mob each second. Idea from SkyHanni.")
         @ConfigEditorBoolean
         public boolean hideDamage = false;
+
+        @Expose
+        @ConfigOption(name = "Hide fishing mobs", desc = "Hides the sea creatures you pick, with their name tag, in full Frozen Blaze armor. They can still be hit and the aura still kills them.")
+        @ConfigEditorBoolean
+        public boolean hideMobs = false;
+
+        @ConfigOption(name = "Pick mobs", desc = "Which sea creatures Hide fishing mobs hides. None is picked from the start.")
+        @ConfigEditorButton(buttonText = "Open")
+        public transient Runnable openHideMobs = () -> {
+        };
+
+        /** The names of the sea creatures that Hide fishing mobs hides (as in SeaCreatures) */
+        @Expose
+        public List<String> hiddenMobs = new ArrayList<>();
 
         @Expose
         @ConfigOption(name = "Aura timer", desc = "Shows how long the Blazing Aura keeps working: it goes off after 30 seconds without moving body and view. Only in full armor. Idea from Riccio Fishing Utils.")
