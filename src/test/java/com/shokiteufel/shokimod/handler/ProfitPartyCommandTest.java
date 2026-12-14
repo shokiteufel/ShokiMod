@@ -13,10 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProfitPartyCommandTest {
 
     @Test
-    void theCommandIsOnFromTheStartAnsweringOthersIsNot() {
+    void theCommandAndAnsweringOthersAreOnFromTheStart() {
         ModConfig c = new ModConfig();
         assertTrue(c.guild.party.sprofit);
-        assertFalse(c.guild.party.profitCommandOthers);
+        assertTrue(c.guild.party.sprofitOthers);
     }
 
     @Test

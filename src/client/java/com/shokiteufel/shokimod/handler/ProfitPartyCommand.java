@@ -79,7 +79,7 @@ public final class ProfitPartyCommand {
         String sender = senderOf(unformatted);
         if (sender == null) return;
         Minecraft client = Minecraft.getInstance();
-        if (client.player == null || !counts(sender, client.player.getName().getString(), cfg.profitCommandOthers)) return;
+        if (client.player == null || !counts(sender, client.player.getName().getString(), cfg.sprofitOthers)) return;
         // Without the Profit Tracker there is no Session to report
         if (!ProfitTracker.enabled()) return;
         long now = System.currentTimeMillis();
