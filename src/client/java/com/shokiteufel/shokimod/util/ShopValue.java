@@ -36,6 +36,9 @@ public final class ShopValue {
         RUSTY_COIN("Rusty Coin", "§6", "rusty coin"),
         BUSTED_BELT_BUCKLE("Busted Belt Buckle", "§e", "busted belt buckle"),
         OLD_LEATHER_BOOT("Old Leather Boot", "§a", "old leather boot"),
+        // Moby (Glowing Mushroom Cave) takes Glowing Mushrooms (request from the user, Dec 14, screenshot of the window). An Enchanted Glowing Mushroom in the costs
+        // counts as the 160 mushrooms it is crafted from (see unitsOf), so that everything stands in one list
+        GLOWING_MUSHROOM("Glowing Mushroom", "§a", "glowing mushroom"),
         /** Not a means of payment, but the list of Junker Joel's items that cost two or three types of Junk together: coins per piece of Junk, no matter which type */
         JUNK_COMBINED("Junk (combined)", "§7");
 
@@ -62,6 +65,19 @@ public final class ShopValue {
         /** Is this the name of this currency as it appears in a cost line? With and without plural s, without apostrophe, regardless of upper or lower case */
         public boolean matches(String costName) {
             return keys.contains(normal(costName));
+        }
+
+        /** This many Glowing Mushrooms are in one Enchanted Glowing Mushroom */
+        static final int MUSHROOMS_PER_ENCHANTED = 160;
+
+        /**
+         * How many units of this currency one piece of this cost line is: 1 for the currency itself, 0 for everything else. Only the Glowing Mushroom has a second
+         * form, the enchanted one, which counts as {@link #MUSHROOMS_PER_ENCHANTED}.
+         */
+        public long unitsOf(String costName) {
+            if (matches(costName)) return 1;
+            if (this == GLOWING_MUSHROOM && "enchanted glowing mushroom".equals(normal(costName))) return MUSHROOMS_PER_ENCHANTED;
+            return 0;
         }
 
         /** One of the three types of Junk from Junker Joel? */
@@ -159,6 +175,8 @@ public final class ShopValue {
             case "Junker Joel" -> new Shop(name, List.of(Currency.RUSTY_COIN, Currency.BUSTED_BELT_BUCKLE, Currency.OLD_LEATHER_BOOT, Currency.JUNK_COMBINED));
             // Grand Bakery: one list, coins per Kernel (window title according to the user's screenshot, Dec 6)
             case "Grand Bakery" -> new Shop(name, List.of(Currency.KERNEL));
+            // Moby: one list, coins per Glowing Mushroom (window title according to the user's screenshot, Dec 14)
+            case "Moby" -> new Shop(name, List.of(Currency.GLOWING_MUSHROOM));
             default -> null;
         };
     }
@@ -269,7 +287,7 @@ public final class ShopValue {
     private static Row rowOf(Currency currency, Offer offer, Prices prices, boolean subtractMaterials) {
         long spent = 0;
         for (Cost cost : offer.costs()) {
-            if (currency.matches(cost.name())) spent += cost.amount();
+            spent += cost.amount() * currency.unitsOf(cost.name());
         }
         // Junk (Junker Joel): if an item costs two or three types together, it appears only in the combined list (coins per piece of Junk, no matter which type) and not in the
         // individual ones - not even when the other costs are not deducted: the other type would otherwise be missing unnoticed
@@ -303,7 +321,7 @@ public final class ShopValue {
 
         if (subtractMaterials) {
             for (Cost cost : offer.costs()) {
-                if (currency.matches(cost.name())) continue;
+                if (currency.unitsOf(cost.name()) > 0) continue;
                 // In the combined list all types of Junk are the currency, not raw materials
                 if (currency.combined() && isJunkName(cost.name())) continue;
                 if (isCoins(cost.name())) {

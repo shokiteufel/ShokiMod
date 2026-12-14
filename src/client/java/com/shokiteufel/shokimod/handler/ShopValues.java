@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * NPC Shop Values: reads the window of a merchant (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop, Junker Joel, Grand Bakery, Bits Shop) and works out the list per currency
+ * NPC Shop Values: reads the window of a merchant (SkyMart, Pesthunter's Wares, Fear Mongerer, Agatha's Shop, Miria's Shop, Junker Joel, Grand Bakery, Bits Shop, Moby) and works out the list per currency
  * ({@link ShopValue}); the box next to it is drawn by {@code ShopValueHud}.
  *
  * A feature of its own, not one of the 26.3 transition: only its own switch is asked ({@link FeatureGate#shopValue()}). On opening it is read every tick until the slots
