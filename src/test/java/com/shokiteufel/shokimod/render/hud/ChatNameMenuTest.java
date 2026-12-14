@@ -30,6 +30,8 @@ class ChatNameMenuTest {
         assertEquals("21bkz", ChatNameMenu.nameFrom(id, "Click here to view 21bkz's profile"));
         assertEquals("0NE_HAND", ChatNameMenu.nameFrom("/viewprofile 0b6c6f5e1f4f4c5a9d0a1234567890ab",
                 "Click to open 0NE_HAND's profile in SkyBlock Profile Viewer."));
+        // The user's report (14.12., guild chat): the menu was headed "e" - the colour code before "'s profile"
+        assertEquals("Zugut07", ChatNameMenu.nameFrom(id, "§eClick here to view §bZugut07§e's profile"));
         assertNull(ChatNameMenu.nameFrom(id, null));
         assertNull(ChatNameMenu.nameFrom(id, "Click here"));
     }

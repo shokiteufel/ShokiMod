@@ -58,6 +58,7 @@ public final class ChatNameMenu {
     private static final Set<String> PROFILE_COMMANDS = Set.of(
             "socialoptions", "viewprofile", "pv", "sbpv", "skyblockpv", "profileviewer", "sbprofile");
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    private static final Pattern COLOUR_CODE = Pattern.compile("§.");
     /** "Click here to view Name's profile", "Click to open Name's profile in SkyBlock Profile Viewer." */
     private static final Pattern HOVER_NAME = Pattern.compile("([A-Za-z0-9_]{1,16})['’]s (?:SkyBlock )?profile", Pattern.CASE_INSENSITIVE);
 
@@ -86,7 +87,8 @@ public final class ChatNameMenu {
             if (last.length() <= 16 && PlayerNames.isName(last)) return last;
         }
         if (hover != null) {
-            Matcher m = HOVER_NAME.matcher(hover);
+            // Hypixel writes colour codes into the hover text ("§bName§e's profile"): without removing them the "e" of the code would be read as the name
+            Matcher m = HOVER_NAME.matcher(COLOUR_CODE.matcher(hover).replaceAll(""));
             if (m.find() && PlayerNames.isName(m.group(1))) return m.group(1);
         }
         return null;
